@@ -49,18 +49,28 @@ const parallel = k("\\parallel", "Parallel"), perp = k("\\perp", "Perpendicular"
 const congruent = k("\\cong", "Congruent"), similar = k("\\sim", "Similar");
 const segment = k("\\overline{#0}", "Line segment", "\\overline{AB}");
 
-/** Everyday keys, plus the Specialist course's vectors, 2D matrices and geometry. */
-export const BASIC: Key[] = [
-  fraction, power, square, sqrt, nthRoot, abs, parens, subscript,
-  k("\\pi", "Pi"), k("e", "e"), k("i", "i"), k("\\infty", "Infinity"),
-  k("\\pm", "Plus or minus"), k("\\times", "Times"), k("\\div", "Divide"), k("\\cdot", "Dot"),
-  k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"), k("\\ne", "Not equal"), k("\\approx", "Approximately"),
-  k("^{\\circ}", "Degrees", "\\square^{\\circ}"), k("\\theta", "Theta"),
-  fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("ln", "Natural log"), fn("log", "Log"),
-  k("e^{#?}", "e to the power"), k("\\binom{#?}{#?}", "Choose"), k("!", "Factorial", "n!"),
-  tildeVector, arrowVector, unitVector, unitI, unitJ, unitK, column, row, matrix2, inverse, transpose, det,
-  triangle, angle, parallel, perp, congruent, similar, segment,
+/**
+ * Everyday keys, plus the Specialist course's vectors, 2D matrices and geometry, in labelled groups.
+ * Sized so pairs share a row on a computer: Structures; Operators and Symbols; Functions and Geometry; Vectors and matrices.
+ */
+export const BASIC_GROUPS: KeyGroup[] = [
+  {
+    name: "Structures",
+    keys: [fraction, square, power, k("e^{#?}", "e to the power"), sqrt, nthRoot, parens, abs, subscript, k("!", "Factorial", "n!"), k("\\binom{#?}{#?}", "Choose")],
+  },
+  {
+    name: "Operators",
+    keys: [
+      k("\\pm", "Plus or minus"), k("\\times", "Times"), k("\\div", "Divide"), k("\\cdot", "Dot"),
+      k("\\ne", "Not equal"), k("\\approx", "Approximately"), k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"),
+    ],
+  },
+  { name: "Symbols", keys: [k("\\pi", "Pi"), k("e", "e"), k("i", "i"), k("\\infty", "Infinity"), k("\\theta", "Theta")] },
+  { name: "Functions", keys: [fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("ln", "Natural log"), fn("log", "Log")] },
+  { name: "Geometry", keys: [k("^{\\circ}", "Degrees", "\\square^{\\circ}"), triangle, angle, segment, parallel, perp, congruent, similar] },
+  { name: "Vectors and matrices", keys: [tildeVector, arrowVector, unitVector, unitI, unitJ, unitK, column, row, matrix2, inverse, transpose, det] },
 ];
+export const BASIC: Key[] = BASIC_GROUPS.flatMap((g) => g.keys);
 
 const greek = (pairs: [string, string][]) => pairs.map(([cmd, name]) => k(`\\${cmd}`, name));
 export const GREEK: KeyGroup[] = [

@@ -5,7 +5,7 @@
    * Shown or hidden by the student; the choice is remembered in this browser.
    */
   import katex from "katex";
-  import { BASIC, FULL, GREEK, faceOf, type Key, type KeyGroup } from "$lib/keypad";
+  import { BASIC_GROUPS, FULL, GREEK, faceOf, type Key, type KeyGroup } from "$lib/keypad";
 
   import { currentEconomy } from "$lib/profile.svelte";
   import { styleOf } from "$lib/economy.svelte";
@@ -47,7 +47,7 @@
     if (!html) faces.set(f, (html = katex.renderToString(f, { throwOnError: false, strict: "ignore" })));
     return html;
   };
-  const groups = $derived<KeyGroup[]>(tab === "basic" ? [{ name: "", keys: BASIC }] : tab === "greek" ? GREEK : FULL);
+  const groups = $derived<KeyGroup[]>(tab === "basic" ? BASIC_GROUPS : tab === "greek" ? GREEK : FULL);
 </script>
 
 {#snippet keyButton(key: Key)}
@@ -67,10 +67,12 @@
     <button type="button" class="btn link toggle" onpointerdown={(e) => e.preventDefault()} onclick={() => (open = !open)} aria-expanded={open}>{open ? "Hide keypad" : "Maths keypad"}</button>
   </div>
   {#if open}
-    <div class="body" class:scroll={tab === "full"} role="tabpanel">
+    <div class="body" class:scroll={tab === "full"} class:flow={tab === "basic"} role="tabpanel">
       {#each groups as g (g.name)}
-        {#if g.name}<p class="group">{g.name}</p>{/if}
-        <div class="keys">{#each g.keys as key (key.name + key.insert)}{@render keyButton(key)}{/each}</div>
+        <div class="grp">
+          {#if g.name}<p class="group">{g.name}</p>{/if}
+          <div class="keys">{#each g.keys as key (key.name + key.insert)}{@render keyButton(key)}{/each}</div>
+        </div>
       {/each}
     </div>
   {/if}
@@ -88,8 +90,20 @@
   .body { margin-top: 6px; }
   .body.scroll { max-height: 280px; overflow-y: auto; padding-right: 2px; }
   .group { margin: 8px 2px 4px; font-size: 11px; color: var(--muted); }
-  .group:first-child { margin-top: 2px; }
+  .grp:first-child .group { margin-top: 2px; }
   .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; }
+  /* Basic: small groups side by side where they fit, each wrapping on its own. */
+  .flow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 12px; }
+  .flow .group, .flow .grp:first-child .group { margin: 2px 2px 3px; }
+  .flow .keys { display: flex; flex-wrap: wrap; }
+  .flow .key { width: 45px; }
+  /* Narrow keypads: one group per row, keys in even columns across the full width. */
+  @media (max-width: 640px) {
+    .flow { display: block; }
+    .flow .grp + .grp .group { margin-top: 8px; }
+    .flow .keys { display: grid; }
+    .flow .key { width: auto; }
+  }
   .key {
     height: 40px; min-width: 0; padding: 0 4px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink);
     cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 16px;
