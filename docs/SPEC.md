@@ -1545,7 +1545,7 @@ Three sub-tabs.
 
 #### Profile hero
 - **Layout:** the banner runs across the top. The name sits in its frame, with the equipped title under it, overlapping the banner's lower edge. The three showcase cards sit on the right (below on phones). Collection and Axioms proven follow further down.
-- **Your own profile:** every editable field (display name, title, frame, banner, showcase) has an **Edit** button. Each opens a picker sheet (silhouettes for locked items, as in the Wardrobe), and a change saves at once with the next batched write.
+- **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. Every editable field (display name, title, frame, banner, showcase) has an **Edit** button. Each opens a picker sheet (silhouettes for locked items, as in the Wardrobe), and a change saves at once with the next batched write.
 
 #### Result row
 - **+24 XP** and **+48 ∴** side by side on one line, not joined by a dot (the row breaks them apart) (§16.4). The answer that fires the Time Warp adds **Time Warp +12 h, +5.4 k∴** under it.

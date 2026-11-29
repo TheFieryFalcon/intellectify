@@ -32,7 +32,27 @@
   });
   $effect(() => void loadAchievementDefs().then((d) => (defs = d)));
 
-  const p = $derived(all?.find((x) => x.uid === uid) ?? null);
+  const isMe = $derived(session.user?.uid === uid);
+  /**
+   * Your own profile shows from the start: until your first answer writes the public copy (or for an
+   * account kept off the boards), it is built from your account, empty where nothing is earned yet.
+   */
+  const own = $derived(isMe ? profileFor(session.backend, session.user) : null);
+  const p = $derived.by((): PublicProfile | null => {
+    const found = all?.find((x) => x.uid === uid) ?? null;
+    if (found || !isMe || !session.user) return found;
+    return {
+      uid,
+      displayName: session.user.displayName,
+      xp: own?.profile.xp ?? 0,
+      stats: own?.profile.stats ?? null,
+      daily: null,
+      achievements: {},
+      courses: {},
+      updatedAt: 0,
+      ...(session.user.joined ? { joined: session.user.joined } : {}),
+    };
+  });
   $effect(() => {
     for (const id of Object.keys(p?.courses ?? {})) if (!courses[id]) void loadCourse(fetch, id).then((c) => (courses = { ...courses, [id]: c })).catch(() => {});
   });
@@ -57,7 +77,6 @@
       .filter((d): d is AchievementT => !!d)
       .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name)),
   );
-  const isMe = $derived(session.user?.uid === uid);
 
   // The economy on profiles (SPEC §12.3, §13.11): banner, framed name, title, showcase, collection, Axioms.
   let eco = $state<EconomyData | null>(null);
@@ -78,7 +97,7 @@
   {#if all === null}
     <p class="muted">Loading…</p>
   {:else if !p}
-    <p class="muted">{isMe ? "Your profile appears here after your first answer" : "No profile here"}</p>
+    <p class="muted">No profile here</p>
   {:else}
     <ProfileHero
       name={isMe && session.user ? session.user.displayName : p.displayName}
