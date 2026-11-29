@@ -145,8 +145,8 @@ export interface EconomyConfig {
   };
   shop: CosmeticDef[];
   colors: ColorDef[];
-  /** Hub tabs: lifetime Lemmas for Research, Research per day for Conjectures (SPEC §13.11). */
-  tabs: { research: number; conjecturesRate: number };
+  /** Hub tabs: Research per day for Conjectures (SPEC §13.11). Research is open from the start. */
+  tabs: { conjecturesRate: number };
 }
 
 export interface CardDef {

@@ -3,7 +3,6 @@
    * The Lemmas hub (SPEC §13.11): a summary strip over seven tabs, in the archive look. Tabs open as the
    * economy grows; the rest wait as quiet silhouettes under Later.
    */
-  import { onMount } from "svelte";
   import { lemmasShort, type BuyAmount } from "@intellectify/engine";
   import { profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
@@ -34,10 +33,9 @@
   const ready = $derived(!!economy?.loaded && !!cfg && !economy.failed);
 
   const openTabs = $derived.by(() => {
-    if (!economy || !cfg) return new Set<TabId>(["theorems", "packs", "collection", "shop"]);
+    const set = new Set<TabId>(["theorems", "research", "packs", "collection", "shop"]);
+    if (!economy || !cfg) return set;
     const s = economy.state;
-    const set = new Set<TabId>(["theorems", "packs", "collection", "shop"]);
-    if (s.lemmasEarned >= cfg.tabs.research) set.add("research");
     if (economy.reached > 0) set.add("axioms");
     if (economy.rate >= cfg.tabs.conjecturesRate || s.conjectures > 0) set.add("conjectures");
     return set;
@@ -47,7 +45,7 @@
     packs: "",
     collection: "",
     shop: "",
-    research: cfg ? `${lemmasShort(cfg.tabs.research)} earned` : "",
+    research: "",
     axioms: cfg ? `${lemmasShort(cfg.axioms.list[0]!.at)} earned` : "",
     conjectures: cfg ? `Research ${lemmasShort(cfg.tabs.conjecturesRate)}/day` : "",
   });
@@ -82,26 +80,13 @@
     return () => clearTimeout(t);
   });
 
-  // Since last visit: from the end of the last visit; it resets when the student leaves or hides the page.
+  // Research is credited on arrival (Since last visit counts site visits: the economy store tracks them).
   let entered = false;
   $effect(() => {
     if (ready && economy && !entered) {
       entered = true;
-      economy.enterHub();
+      void economy.creditResearch();
     }
-  });
-  onMount(() => {
-    const hide = () => {
-      if (document.visibilityState === "hidden" && economy?.loaded) {
-        economy.leaveHub();
-        economy.enterHub();
-      }
-    };
-    document.addEventListener("visibilitychange", hide);
-    return () => {
-      document.removeEventListener("visibilitychange", hide);
-      if (economy?.loaded && !economy.failed) economy.leaveHub();
-    };
   });
 
   const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || !!t.closest("math-field"));

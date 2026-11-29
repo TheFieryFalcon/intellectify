@@ -160,7 +160,7 @@
     <p class="muted">No daily problem for Year {year} yet</p>
   {:else}
     {#if done && !summary && !job}<p class="status">{done === "solved" ? "Solved today. Try it again if you like." : done === "revealed" ? "Solution shown: today's problem can't count as solved now, but you can still practise it." : "Tried today. Have another go."}</p>{/if}
-    <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={served.question.skills.primary} /><ShareButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /><ReportButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /></span></div>
+    <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={served.question.skills.primary} /><a class="btn link" href="/{data.course.id}/discussions/{key}">Discussion</a><ShareButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /><ReportButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /></span></div>
     {#key attempt}
       {#if isRubricMarked(served.question)}
         <WrittenAnswerCard question={served.question} onsubmit={submitWritten} submitted={jobId !== null} previous={lastWritten} />

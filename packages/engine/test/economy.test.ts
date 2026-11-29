@@ -81,7 +81,7 @@ export const CFG: EconomyConfig = {
   },
   shop: [],
   colors: [{ id: "glow", name: "Glow", description: "", axiom: "a1", style: { kind: "theme", hue: 10, sat: 0.5 } }],
-  tabs: { research: 2000, conjecturesRate: 250e3 },
+  tabs: { conjecturesRate: 250e3 },
 };
 
 const CTX: EconomyContext = { questions: 0, dailyDays: 0, tiers: 0, eraSets: 0 };

@@ -1422,7 +1422,7 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
   - unopened packs per era, packs opened per era and Diamond and Platinum pity counters per era;
   - cards (id → count, foil) and staff slots per institute (slot → card id);
   - owned cosmetics, unlocked titles and the equipped title, frame, banner, keypad skin, celebration, node theme and showcase;
-  - `lastVisit`: the balance, lifetime Lemmas and Research credited at the end of the last hub visit, for the hub's **Since last visit** line (§13.11).
+  - `lastVisit`: the balance, lifetime Lemmas and Research credited at the end of the last visit to the site, for the hub's **Since last visit** line (§13.11). It is written whenever the page is hidden or closed.
 - **Balance** = `lemmasEarned − lemmasSpent`.
 - **Firestore rules** refuse any write that lowers `lemmasEarned`, `lemmasSpent`, `axiomsProven` or a packs-opened count, or that makes `lemmasSpent` exceed `lemmasEarned`. This is the same guard as XP (§17.2). A purchase raises `lemmasSpent`, so every counter only goes up.
 - **Saving:** changes are saved in the same batched write as XP and the public mirror (§12.2).
@@ -1451,16 +1451,15 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 
 #### Hub summary
 - **Contents, in order:** balance, **Research 11.5 k∴/day**, **Time Warp 420 / 600 XP** (a thin meter), next Axiom (**Union 440 k∴ / 500 k∴**, or the **Prove Union** / **Prove 3** button once reached), buy amount **×1 / ×10 / Max**, **Multipliers**.
-- **Since last visit: +12.3 k∴, Research 14 h** heads the summary when anything changed since the last hub visit (from `lastVisit`, §13.10). It stays for the whole visit and resets when the student leaves the hub or hides the page. It appears nowhere else: there is no return toast.
+- **Since last visit: +12.3 k∴, Research 14 h** heads the summary when anything changed since the last visit to the site (from `lastVisit`, §13.10). A visit starts when the app loads, or when the page comes back after being hidden for 30 minutes or more; the line stays for the whole visit, however often the hub is opened. It appears nowhere else: there is no return toast.
 - **Multipliers** opens a panel listing every active multiplier by source: theorems, corollaries (achievements, level tiers, era sets), Axioms and, for Research, Conjectures and staff, with each source's total.
 - **Sticky** at the top of the hub on wider screens; not sticky on phones (below).
 
 #### Tabs: unlock and peek
-- **From the start:** Theorems, Packs, Collection and Shop.
-- **Research:** at 2 k∴ lifetime earned (an Academy is affordable).
+- **From the start:** Theorems, Research, Packs, Collection and Shop.
 - **Axioms:** when the first Axiom is reached.
 - **Conjectures:** once Research reaches 250 k∴/day (half the first Conjecture's price per 100 days).
-- **Later:** a final, quiet tab item lists the tabs not yet open as silhouettes with their bare-label condition ("Research (2 k∴ earned)"). It disappears once every tab is open.
+- **Later:** a final, quiet tab item lists the tabs not yet open as silhouettes with their bare-label condition ("Axioms (7 k∴ earned)"). It disappears once every tab is open.
 - **First-open note:** the first time a tab opens, one marginal sentence says what it's for (e.g. "Institutes earn Lemmas while you're away; cards you place in their slots boost them."). × dismisses it for good (localStorage, like the Paper first tip, §16.5a).
 - **Keys:** Shift+1–7 switch tabs. Every hub shortcut is off while typing in a field or while a sheet or overlay is open; buttons name theirs in their tooltip ("Max (M)").
 
@@ -1586,7 +1585,7 @@ Three sub-tabs.
 
 ### 14.1 Solution discussions
 - Discussions exist **only for daily and monthly problems**, and each thread is **open and visible the whole time**, including while the problem is live.
-- **Not pushed at students:** problem screens, results and notifications never link to or preview discussions. Students reach them only through the **Discussions** page, which has search by date, problem and text.
+- **Not pushed at students:** results and notifications never link to or preview discussions. Students reach them through the **Discussions** page, which has search by date, problem and text, or the daily problem's quiet **Discussion** button (beside Tutorial, Share and Report), which opens that day's thread.
 - **Spoilers rely on good faith.** There is no automated spoiler blocking.
 - **Spoiler tags:** `||label: hidden text||`, or `||hidden text||` without a label. Hidden text renders as a blurred block that is revealed on click. Hovering (or long-pressing on touch) shows a **tooltip with the author's label** describing what's hidden, e.g. "full solution to (b)" or "hint: consider parity". With no label, the tooltip says "Spoiler". LaTeX inside spoilers is supported.
 - **Anyone** can post and comment. Posts support Markdown and LaTeX.
@@ -1910,6 +1909,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 ### 16.4c Share a problem
 - **Share** on every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) and on each question in the Questions lists sends a link to **that exact problem**: `/<course>/problem/<question id>?v=<variant>&w=<slot>.<index>,…`. The link carries the numeric variant and word picks, so the person opening it sees the same numbers and names. Nothing is stored; no reads or writes.
 - On phones the system share sheet opens; elsewhere the link is copied ("Link copied").
+- **Link previews:** pasted into Discord, Slack, iMessage and the like, the link unfurls with the question's title and **Try this Tier 3 Mathematics Specialist problem in Intellectify** under it. The site is a single-page app, so a Netlify edge function (`netlify/edge-functions/share-preview.ts`) adds these Open Graph tags to index.html for link-preview crawlers only, reading the title and tier from the course's question index. People get the page unchanged.
 - Opening the link shows the problem with its skill, to answer like practice (θ, XP, achievements; written answers are marked as usual; history mode "Shared"). If the question has changed since the link was made (a variant or word list no longer fits), it is served with fresh numbers and names and says so.
 
 ### 16.4d The current question stays until answered

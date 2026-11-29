@@ -161,7 +161,7 @@ export class EconomyStore {
   /** Research per day, all multipliers included. */
   rate = $derived(this.data && this.loaded ? researchRate(this.data.config, this.state, this.cardMap, this.ctx) : 0);
   balance = $derived(balanceOf(this.state));
-  /** Snapshot at the start of this hub visit (SPEC §13.11 Since last visit). */
+  /** Snapshot at the end of the last visit to the site (SPEC §13.11 Since last visit). */
   visitStart = $state<EconomyState["lastVisit"]>(null);
 
   /** Earned and spent since the last successful save; they go out as increments. */
@@ -180,12 +180,34 @@ export class EconomyStore {
     else this.queued.push(fn);
   }
   private researchTimer: ReturnType<typeof setInterval> | null = null;
+  /** When the page was last hidden, to tell a short tab switch from the end of a visit. */
+  private hiddenAt: number | null = null;
+  private stopWatching: (() => void) | null = null;
 
   constructor(
     private readonly backend: Backend,
     private readonly user: User,
     private readonly profile: ProfileStore,
-  ) {}
+  ) {
+    // Registered before the profile's own save-on-hide, so the visit's end goes out with that save.
+    if (typeof document !== "undefined") {
+      const visibility = () => {
+        if (document.visibilityState === "hidden") {
+          this.hiddenAt = Date.now();
+          this.endVisit();
+        } else if (this.hiddenAt !== null && Date.now() - this.hiddenAt >= VISIT_GAP_MS) {
+          this.startVisit();
+        }
+      };
+      const pagehide = () => this.endVisit();
+      document.addEventListener("visibilitychange", visibility);
+      addEventListener("pagehide", pagehide);
+      this.stopWatching = () => {
+        document.removeEventListener("visibilitychange", visibility);
+        removeEventListener("pagehide", pagehide);
+      };
+    }
+  }
 
   get config(): EconomyConfig | null {
     return this.data?.config ?? null;
@@ -234,6 +256,7 @@ export class EconomyStore {
       return;
     }
     this.loaded = true;
+    this.visitStart = this.state.lastVisit;
     this.saveLocal();
     // Lemmas from a session that closed before its batched save go out with the next one.
     if (this.pendingEarned || this.pendingSpent) this.profile.touch();
@@ -472,13 +495,18 @@ export class EconomyStore {
     this.apply(setStaff(this.data.config, this.state, era, slot, card));
   }
 
-  /** Start a hub visit: remember where the last one ended, for Since last visit. */
-  enterHub() {
+  /**
+   * A visit to the site starts when the app loads, or when the page comes back after being hidden for
+   * VISIT_GAP_MS: Since last visit then counts from where the last visit ended.
+   */
+  private startVisit() {
+    if (!this.loaded || this.failed) return;
     this.visitStart = this.state.lastVisit;
     void this.creditResearch();
   }
-  /** End a hub visit (leaving it, or hiding the page). */
-  leaveHub() {
+  /** Where this visit is now, saved whenever the page is hidden or closed: the next visit counts from it. */
+  private endVisit() {
+    if (!this.loaded || this.failed) return;
     this.apply({ ...this.state, lastVisit: { balance: this.balance, earned: this.state.lemmasEarned, researchHours: this.state.researchHours } });
   }
 
@@ -583,8 +611,12 @@ export class EconomyStore {
 
   dispose() {
     if (this.researchTimer) clearInterval(this.researchTimer);
+    this.stopWatching?.();
   }
 }
+
+/** Hidden for this long, the page coming back is a new visit (a quick tab switch isn't). */
+const VISIT_GAP_MS = 30 * 60_000;
 
 /** Hours a duration in ms is, for "Research 14 h". */
 export const hoursOf = (ms: number) => Math.floor(ms / HOUR_MS);

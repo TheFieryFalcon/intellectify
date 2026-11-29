@@ -55,7 +55,7 @@
   {/if}
   <div class="row">
     <span class="bal num"><LemmaAmount value={economy.balance} /></span>
-    {#if s.lemmasEarned >= cfg.tabs.research || economy.rate > 0}<span class="chip">Research <LemmaAmount value={economy.rate} per="/day" /></span>{/if}
+    <span class="chip">Research <LemmaAmount value={economy.rate} per="/day" /></span>
     <span class="warp" title="Every {cfg.timeWarp.xp} XP credits {cfg.timeWarp.hours} hours of Research">
       Time Warp <span class="num">{Math.round(s.warpXp)} / {cfg.timeWarp.xp} XP</span>
       <span class="meter" aria-hidden="true"><span style="width:{(100 * s.warpXp) / cfg.timeWarp.xp}%"></span></span>
