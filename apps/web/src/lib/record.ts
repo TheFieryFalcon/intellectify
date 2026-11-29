@@ -6,7 +6,7 @@ import { takeSignals } from "./paste";
 import { tierOf, XP, type AnswerMode, type RankLevel } from "@intellectify/engine";
 import type { CourseBundle } from "./content";
 import { indexSkills } from "./content";
-import { computeRollups, getStartTier, reviseMarked, scoreMarked, scoreQuestion, type PartResult, type ResultSummary, type Served, type WrittenTerms } from "./practice";
+import { computeRollups, getStartTier, reachedRank, reviseMarked, scoreMarked, scoreQuestion, type PartResult, type ResultSummary, type Served, type WrittenTerms } from "./practice";
 import type { MarkResult } from "@intellectify/content/marking";
 import type { QuestionT } from "./content";
 import type { ProfileStore } from "./profile.svelte";
@@ -14,7 +14,7 @@ import type { CourseProgressStore } from "./session.svelte";
 import type { AchievementsStore } from "./achievements.svelte";
 import { addHistory, type HistoryMode } from "./history";
 import { onAppeal, onMarked } from "./achievements";
-import { beginAnswer } from "./economy.svelte";
+import { answerLemmas, beginAnswer } from "./economy.svelte";
 import { toast } from "./celebrations.svelte";
 import { playCelebration } from "./fx.svelte";
 import { RANK_LABEL } from "./ranks";
@@ -92,13 +92,7 @@ export async function recordResult(opts: {
     ...(answerMode === "iterate" ? { iterate: true } : {}),
   });
 
-  // Rank-up XP for every rank newly reached, in content skills and response skills.
-  let rankXp = 0;
-  const gained = (before: RankLevel, now: RankLevel) => {
-    for (let r = before + 1; r <= now; r++) rankXp += XP.rankUp(r);
-  };
-  for (const [id, st] of Object.entries(result.changes.skills)) gained((store.progress.skills[id]?.rank ?? 0) as RankLevel, st.rank as RankLevel);
-  for (const [id, st] of Object.entries(result.changes.responseSkills)) gained((store.progress.responseSkills[id]?.rank ?? 0) as RankLevel, st.rank as RankLevel);
+  const rankXp = rankUpXp(course, store, result);
   if (!peeked) celebrateResult(course, store, result, result.outcome > 0.6);
 
   await store.save(
@@ -145,15 +139,23 @@ export async function recordResult(opts: {
   return { summary: result, xp, peeked };
 }
 
-/** XP for every rank newly reached across the changed skills (content and response skills). */
-function rankUpXp(store: CourseProgressStore, result: ResultSummary): number {
-  let xp = 0;
-  const gained = (before: RankLevel, now: RankLevel) => {
-    for (let r = before + 1; r <= now; r++) xp += XP.rankUp(r);
+/**
+ * XP for every rank reached for the first time across the changed skills (SPEC §12.4): a skill that slips
+ * below a rank and climbs back doesn't pay it again. A live answer lists each paying rank-up on its result row.
+ */
+function rankUpXp(course: CourseBundle, store: CourseProgressStore, result: ResultSummary, live = true): number {
+  const names = new Map([...indexSkills(course)].map(([id, x]) => [id, x.skill.name]));
+  const ups: { label: string; xp: number }[] = [];
+  const gained = (label: string, before: RankLevel, now: RankLevel, pay: (rank: number) => number) => {
+    let xp = 0;
+    for (let r = before + 1; r <= now; r++) xp += pay(r);
+    if (xp > 0) ups.push({ label: `${label} ${RANK_LABEL[now]}`, xp });
   };
-  for (const [id, st] of Object.entries(result.changes.skills)) gained((store.progress.skills[id]?.rank ?? 0) as RankLevel, st.rank as RankLevel);
-  for (const [id, st] of Object.entries(result.changes.responseSkills)) gained((store.progress.responseSkills[id]?.rank ?? 0) as RankLevel, st.rank as RankLevel);
-  return xp;
+  for (const [id, st] of Object.entries(result.changes.skills)) gained(names.get(id) ?? id, reachedRank(store.progress.skills[id]), st.rank, XP.rankUp);
+  for (const [id, st] of Object.entries(result.changes.responseSkills))
+    gained(course.responseSkills.find((r) => r.id === id)?.name ?? id, reachedRank(store.progress.responseSkills[id]), st.rank, XP.responseRankUp);
+  if (live && answerLemmas.current) answerLemmas.current.rankUps = ups;
+  return ups.reduce((t, u) => t + u.xp, 0);
 }
 
 /**
@@ -188,7 +190,7 @@ export async function recordMarked(opts: {
   const scored = scoreMarked(store.progress, question, opts.mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id), opts.terms);
   const result = peeked ? practiceOnly(scored) : scored;
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
-  const rankXp = rankUpXp(store, result);
+  const rankXp = rankUpXp(course, store, result);
   if (!peeked) celebrateResult(course, store, result, result.outcome > 0.6);
   await store.save(
     { ...result.changes, rollupRanks: computeRollups(course, after).ranks },
@@ -251,7 +253,7 @@ export async function recordAppeal(opts: {
   const index = indexSkills(course);
   const result = reviseMarked(store.progress, question, opts.first, opts.second, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id), opts.credit ?? 1);
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
-  const rankXp = rankUpXp(store, result);
+  const rankXp = rankUpXp(course, store, result, false);
   await store.save({ ...result.changes, rollupRanks: computeRollups(course, after).ranks }, null);
   opts.profile?.publishCourse(course, store.progress);
   await opts.achievements?.event((st) => onAppeal(st, { before: opts.first.score, after: opts.second.score }), store, profile);

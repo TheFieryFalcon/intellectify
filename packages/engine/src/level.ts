@@ -94,8 +94,16 @@ export const XP = {
     return 20 + Math.round((20 * tier) / 3);
   },
   monthlyMilestone: 67,
+  /** A skill reaching `rank` for the first time. */
   rankUp(rank: number): number {
     return RANK_UP_XP[rank] ?? 0;
+  },
+  /**
+   * A response skill reaching `rank` for the first time: a third of a skill's. Every question in the course
+   * feeds all four response skills, so they rank up far sooner than any one skill.
+   */
+  responseRankUp(rank: number): number {
+    return Math.round((RANK_UP_XP[rank] ?? 0) / 3);
   },
   achievement(points: number): number {
     return Math.round((8 * points) / 3);

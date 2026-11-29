@@ -23,6 +23,11 @@ export interface StoredSkillState extends SkillState {
   /** Question IDs answered in this skill, most recent last (bounded). */
   seen: string[];
   updatedAt: number;
+  /**
+   * Highest rank ever reached (missing on older states: use `rank`). Rank-up XP pays only above it, so a
+   * skill that slips below a rank's floor and climbs back doesn't pay that rank again.
+   */
+  best?: RankLevel;
 }
 
 export interface AttemptRecord {

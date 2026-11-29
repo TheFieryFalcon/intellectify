@@ -29,7 +29,15 @@ import { partRating } from "@intellectify/content/schema";
 const SEEN_LIMIT = 200;
 const RECENT = 20;
 
-export const toStored = (s: ReturnType<typeof newSkillState>, seen: string[] = []): StoredSkillState => ({ ...s, seen, updatedAt: Date.now() });
+export const toStored = (s: ReturnType<typeof newSkillState> & { best?: RankLevel }, seen: string[] = []): StoredSkillState => ({
+  ...s,
+  best: Math.max(s.best ?? 0, s.rank) as RankLevel,
+  seen,
+  updatedAt: Date.now(),
+});
+
+/** The highest rank a stored skill has ever reached (SPEC §12.4: each rank pays its XP once). */
+export const reachedRank = (s: StoredSkillState | undefined): RankLevel => (s ? (Math.max(s.rank, s.best ?? 0) as RankLevel) : 0);
 
 /** The student's starting tier per course from onboarding (SPEC §5.3); Tier 3 until they've given a mark. */
 let startTiers: Record<string, Tier> = {};
