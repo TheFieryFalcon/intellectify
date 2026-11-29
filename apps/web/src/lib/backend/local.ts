@@ -1,3 +1,4 @@
+import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type CourseProgress, type MarkingJob, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
 
 /**
@@ -7,7 +8,22 @@ import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type
 const USER_KEY = "intellectify:guest";
 const progressKey = (uid: string, course: string) => `intellectify:progress:${uid}:${course}`;
 const attemptsKey = (uid: string, course: string) => `intellectify:attempts:${uid}:${course}`;
-const profileKey = (uid: string) => `intellectify:profile:${uid}`;
+/**
+ * The guest's whole profile. Not `intellectify:profile:<uid>`: the profile store keeps its local-first copy of
+ * XP and counters under that key, and sharing it let every copy overwrite the saved placement and settings.
+ */
+const profileKey = (uid: string) => `intellectify:local-profile:${uid}`;
+/** Profiles saved before the rename: copied across once, then the new key is used. */
+const migrateProfile = (uid: string) => {
+  try {
+    if (localStorage.getItem(profileKey(uid)) === null) {
+      const old = localStorage.getItem(`intellectify:profile:${uid}`);
+      if (old) localStorage.setItem(profileKey(uid), old);
+    }
+  } catch {
+    /* storage blocked */
+  }
+};
 const achievementsKey = (uid: string, course: string) => `intellectify:achievements:${uid}:${course}`;
 const markingKey = (uid: string) => `intellectify:marking:${uid}`;
 const THREADS_KEY = "intellectify:discuss:threads";
@@ -15,6 +31,7 @@ const postsKey = (key: string) => `intellectify:discuss:posts:${key}`;
 const REPORTS_KEY = "intellectify:reports";
 const PUBLIC_PREFIX = "intellectify:public:";
 const publicKey = (uid: string) => `${PUBLIC_PREFIX}${uid}`;
+const economyKey = (uid: string) => `intellectify:economy:${uid}`;
 const challengeKey = (uid: string, course: string, section: string) => `intellectify:challenge:${uid}:${course}:${section}`;
 
 const read = <T>(key: string, fallback: T): T => {
@@ -36,6 +53,7 @@ const write = (key: string, value: unknown) => {
 export function createLocalBackend(): Backend {
   const listeners = new Set<(u: User | null) => void>();
   let user: User | null = read<User | null>(USER_KEY, null);
+  if (user) migrateProfile(user.uid);
   const emit = () => listeners.forEach((l) => l(user));
 
   return {
@@ -100,6 +118,7 @@ export function createLocalBackend(): Backend {
       const p = { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(u.uid), {}) };
       p.xp += grant.amount;
       if (grant.questionId) p.questionXpAt = { ...p.questionXpAt, [grant.questionId]: Date.now() };
+      if (grant.generationId) p.questionXpAt = { ...p.questionXpAt, [grant.generationId]: Date.now() };
       if (grant.visitDay) p.lastVisitDay = grant.visitDay;
       write(profileKey(u.uid), p);
     },
@@ -109,10 +128,31 @@ export function createLocalBackend(): Backend {
     async saveDaily(u, daily) {
       write(profileKey(u.uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(u.uid), {}), daily });
     },
-    async savePublic(u, stats, pub) {
+    async savePublic(u, stats, pub, economy) {
       write(profileKey(u.uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(u.uid), {}), stats });
+      if (economy) {
+        const prev = { ...emptyEconomy(), ...read<Partial<EconomyState>>(economyKey(u.uid), {}) };
+        write(economyKey(u.uid), { ...prev, ...economy.fields, researchCreditedAt: prev.researchCreditedAt, lemmasEarned: prev.lemmasEarned + economy.earned, lemmasSpent: prev.lemmasSpent + economy.spent });
+      }
       const prev = read<Partial<PublicProfile>>(publicKey(u.uid), {});
       write(publicKey(u.uid), { ...prev, ...pub, courses: { ...prev.courses, ...pub.courses }, achievements: { ...prev.achievements, ...pub.achievements } });
+    },
+    async savePeeks(uid, peeks) {
+      write(profileKey(uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}), peeks });
+    },
+    async saveSettings(uid, settings) {
+      write(profileKey(uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}), ...settings });
+    },
+    async loadEconomy(uid) {
+      const e = read<Partial<EconomyState> | null>(economyKey(uid), null);
+      return e ? { ...emptyEconomy(), ...e } : null;
+    },
+    async creditResearch(uid, credit) {
+      const saved = { ...emptyEconomy(), ...read<Partial<EconomyState>>(economyKey(uid), {}) };
+      const r = credit(saved, Date.now());
+      const next = { ...saved, lemmasEarned: saved.lemmasEarned + r.lemmas, researchHours: saved.researchHours + r.hours, researchCreditedAt: r.creditedAt };
+      write(economyKey(uid), next);
+      return next;
     },
     async addReport(u, r) {
       const report: Report = { ...r, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, uid: u.uid, name: u.displayName, at: Date.now(), status: "open" };

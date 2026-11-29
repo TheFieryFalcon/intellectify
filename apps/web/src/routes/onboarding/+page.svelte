@@ -10,6 +10,7 @@
   import { cleanName, NAME_MAX, nameError } from "$lib/names";
   import RankDot from "$lib/components/RankDot.svelte";
   import { RANK_FLOOR, type RankLevel } from "@intellectify/engine";
+  import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
 
   const YEARS: { year: 11 | 12; options: { id: MarkSource; label: string }[] }[] = [
     { year: 11, options: [{ id: "y11-methods", label: "Methods" }, { id: "y11-specialist", label: "Specialist" }] },
@@ -35,7 +36,7 @@
   let banned = $state<string[]>([]);
   $effect(() => void loadBannedWords().then((w) => (banned = w)));
   const nameErr = $derived(needsName ? nameError(name, banned) : null);
-  /** A short tour after the maths mark (SPEC §15.5): the map, tiers, ranks and gates, the score. */
+  /** A short tour after the maths mark (SPEC §16.5): the map, tiers, ranks and gates, the score. */
   let touring = $state(false);
   let slide = $state(0);
   const SLIDES = ["The map", "Tiers", "Ranks", "Score"] as const;
@@ -47,8 +48,11 @@
     [5, "1700–1999", "Beyond the exam"],
     [6, "2000+", "Monthly problems"],
   ] as const;
-  /** One step at a time: the name first (Google sign-ups), then the maths mark, then the tour. */
-  const step = $derived(touring ? "tour" : needsName ? "name" : needsPlacement ? "placement" : "done");
+  /** Iterate Mode (docs/proposal-iterate-mode.md §1): asked once, after the maths mark, default off. */
+  let iterating = $state(false);
+  let iterateChoice = $state(false);
+  /** One step at a time: the name first (Google sign-ups), then the maths mark, Iterate Mode, then the tour. */
+  const step = $derived(touring ? "tour" : iterating ? "iterate" : needsName ? "name" : needsPlacement ? "placement" : "done");
   const valid = $derived(step === "name" ? !nameErr : step === "placement" ? mark !== null && source !== null : true);
   const invalid = $derived(text.trim() !== "" && mark === null);
 
@@ -64,6 +68,13 @@
     } else if (step === "placement") {
       await profile.setPlacement({ mark: mark!, source: source!, tiers: { ...placementTiers(mark!, source!) }, at: Date.now() });
       saving = false;
+      iterating = true;
+      return;
+    } else if (step === "iterate") {
+      // The same switch as Settings, one per enrolled course.
+      if (iterateChoice) await Promise.all(ENROLLED_COURSES.map((c) => profile.setIterate(c.id, true))).catch(() => {});
+      saving = false;
+      iterating = false;
       touring = true;
       return;
     } else if (step === "tour" && slide < SLIDES.length - 1) {
@@ -110,13 +121,13 @@
               </tbody>
             </table>
           {:else}
-            <p>Your score, 0–100, is your chance of solving a typical exam question (rating 1500). 50 is about exam-ready.</p>
-            <p class="score-demo"><span class="big">50</span><span class="muted">θ 1500</span></p>
+            <p>Your score, 0–100, is your chance of solving a typical exam question (rating 1425). A student averaging 85% in Specialist scores about 75.</p>
+            <p class="score-demo"><span class="big">75</span><span class="muted">θ 1535</span></p>
           {/if}
         </div>
       {/key}
     {:else}
-    <h1>{step === "placement" && session.user?.google ? "Your maths mark" : "Welcome"}</h1>
+    <h1>{step === "iterate" ? "Iterate Mode" : step === "placement" && session.user?.google ? "Your maths mark" : "Welcome"}</h1>
     {/if}
 
     {#if step === "name"}
@@ -124,6 +135,14 @@
         <label for="name">Display name</label>
         <input id="name" class="name" type="text" autocomplete="nickname" maxlength={NAME_MAX} bind:value={name} aria-invalid={!!nameErr && name.trim() !== ""} />
         {#if nameErr && name.trim() !== ""}<p class="err">{nameErr}</p>{:else}<p class="hint">Shown on leaderboards and in discussions</p>{/if}
+      </div>
+    {/if}
+
+    {#if step === "iterate"}
+      <div class="field">
+        <label class="switch"><input type="checkbox" bind:checked={iterateChoice} /> Iterate Mode</label>
+        <p class="hint">{ITERATE_FACTS}</p>
+        <p class="hint">Changeable in Settings</p>
       </div>
     {/if}
 
@@ -213,6 +232,7 @@
   .name[aria-invalid="true"] { border-color: var(--bad); }
   .hint, .err { margin: -4px 0 0; font-size: 12px; }
   .hint { color: var(--muted); }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
   .err { color: var(--bad); }
   label[for="name"], label[for="mark"], legend { font-size: 13px; color: var(--muted); padding: 0; margin-bottom: 10px; }
   fieldset legend { float: left; width: 100%; }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "./backend/types";
-import { computeRollups, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew } from "./practice";
+import { computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored } from "./practice";
+import { newSkillState, XP } from "@intellectify/engine";
 import type { CourseBundle, QuestionT } from "./content";
 
 const q = (over: Partial<QuestionT> = {}): QuestionT => ({
@@ -149,5 +150,24 @@ describe("per-part ratings", () => {
     // Tier 5 allows 5 attempts; a Tier 2 part allows 2. Solving (b) on attempt 2 earns Tier 2's second-attempt credit.
     const r = scoreQuestion(emptyProgress(), two(1300), [{ id: "a", marks: 5, solvedOn: 1 }, { id: "b", marks: 2, solvedOn: 2 }]);
     expect(r.outcome).toBeCloseTo((5 * 1 + 2 * 0.3) / 7);
+  });
+});
+
+describe("rank-up XP is paid once per rank (SPEC §12.4)", () => {
+  it("remembers the highest rank reached after a demotion", () => {
+    const gold = toStored({ ...newSkillState(), rank: 3 });
+    expect(gold.best).toBe(3);
+    const demoted = toStored({ ...gold, rank: 2 });
+    expect(demoted.rank).toBe(2);
+    expect(demoted.best).toBe(3);
+    expect(reachedRank(demoted)).toBe(3);
+  });
+  it("falls back to the rank for states saved before best existed", () => {
+    const { best: _, ...old } = toStored({ ...newSkillState(), rank: 2 });
+    expect(reachedRank(old)).toBe(2);
+    expect(reachedRank(undefined)).toBe(0);
+  });
+  it("pays a third for response skills", () => {
+    expect([1, 2, 3, 4, 5].map(XP.responseRankUp)).toEqual([9, 18, 36, 62, 111]);
   });
 });

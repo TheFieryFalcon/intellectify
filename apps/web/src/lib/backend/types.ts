@@ -1,5 +1,5 @@
 import type { WordPicks } from "@intellectify/content/template";
-import type { MarkSource, RankLevel, SkillState, Tier } from "@intellectify/engine";
+import type { AnswerMode, EconomyState, Equipped, MarkSource, RankLevel, SkillState, Tier } from "@intellectify/engine";
 import type { MarkResult } from "@intellectify/content/marking";
 import type { ActivityStats } from "../activity";
 export type { ActivityStats };
@@ -23,6 +23,11 @@ export interface StoredSkillState extends SkillState {
   /** Question IDs answered in this skill, most recent last (bounded). */
   seen: string[];
   updatedAt: number;
+  /**
+   * Highest rank ever reached (missing on older states: use `rank`). Rank-up XP pays only above it, so a
+   * skill that slips below a rank's floor and climbs back doesn't pay that rank again.
+   */
+  best?: RankLevel;
 }
 
 export interface AttemptRecord {
@@ -70,6 +75,18 @@ export interface Profile {
   nameSet?: boolean;
   /** Phone keyboard Shift keys the student changed from the defaults (SPEC §7.2); null = Shift types the key. */
   shiftKeys?: Record<string, string | null>;
+  /** Settings › Show rewards (SPEC §13): false hides the whole Lemma economy for this student. */
+  showRewards?: boolean;
+  /** Solutions shown before answering (docs/proposal-solution-peek.md): question or generation key → time. */
+  peeks?: Record<string, number>;
+  /** Iterate Mode per course (docs/proposal-iterate-mode.md): on or off, and when it was last changed. */
+  iterate?: Record<string, IterateSetting>;
+}
+
+/** One course's Iterate Mode switch; the later `at` wins when two copies meet. */
+export interface IterateSetting {
+  on: boolean;
+  at: number;
 }
 
 /** A skill's rank and θ (null until resolved), as shown to other students. */
@@ -90,7 +107,7 @@ export interface PublicCourse {
 
 /**
  * The public mirror of a student (publicProfiles/{uid}): everything leaderboards and profile pages show,
- * in one document, so a board costs one read per student (SPEC §12.2–12.3, §16.3).
+ * in one document, so a board costs one read per student (SPEC §12.2–12.3, §17.3).
  */
 export interface PublicProfile {
   uid: string;
@@ -104,15 +121,37 @@ export interface PublicProfile {
   updatedAt: number;
   /** When the account was created (ms). */
   joined?: number;
+  /** The Lemma economy's public side (SPEC §13.10): what's equipped, the collection, and two board values. */
+  economy?: PublicEconomy;
 }
+
+export interface PublicEconomy {
+  equipped: Pick<Equipped, "title" | "frame" | "banner" | "nameOrnament" | "showcase">;
+  /** Collected card ids: 1 for a foil, 0 otherwise. */
+  cards: Record<string, 0 | 1>;
+  lemmasEarned: number;
+  axiomsProven: number;
+}
+
+/** One batched save of users/{uid}/meta/economy: everything but the two counters, which move by increments. */
+export interface EconomySave {
+  fields: Omit<EconomyState, "lemmasEarned" | "lemmasSpent" | "researchCreditedAt">;
+  earned: number;
+  spent: number;
+}
+
+export type DailyState = "solved" | "tried" | "revealed";
 
 export interface DailyRecord {
   /** Perth date of the last solved daily problem. */
   lastSolved: string | null;
   streak: number;
   best: number;
-  /** Recent daily problems by "<day>:<course>:<year group>": solved, or tried without solving. */
-  done: Record<string, "solved" | "tried">;
+  /**
+   * Recent daily problems by "<day>:<course>:<year group>": solved; tried without solving; or revealed
+   * (the solution was shown before solving, so that day's problem can no longer count as solved).
+   */
+  done: Record<string, DailyState>;
 }
 
 export interface Placement {
@@ -129,6 +168,8 @@ export interface XpGrant {
   amount: number;
   /** Question that earned it, recorded for the repeat rule. */
   questionId?: string;
+  /** The exact generation (variant and words) that earned it, when it differs from the question (SPEC §12.4). */
+  generationId?: string;
   /** Set when this grant is the first-visit bonus for that day. */
   visitDay?: string;
 }
@@ -164,6 +205,8 @@ export interface MarkingJob {
   words?: WordPicks | null;
   /** Set for a daily problem (SPEC §8.5): "<day>:<course>:<year group>", so the mark can extend the streak. */
   daily?: string | null;
+  /** For a daily problem: no earlier attempt at it that day (SPEC §8.5), so a solve counts as first-try. Missing means true. */
+  dailyFirst?: boolean;
   answers: Record<string, string>;
   createdAt: number;
   /** pending: waiting to be marked; marked: has a result; failed: can't be marked (e.g. the question was removed). */
@@ -175,9 +218,26 @@ export interface MarkingJob {
   /** The result has been applied to θ, ranks, XP and achievements. */
   applied: boolean;
   /** What applying it did, shown under the mark like an auto-marked result (XP includes a daily bonus). */
-  effect?: { xp: number; outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number } | null;
+  effect?: { peeked?: boolean; xp: number; lemmas?: number; outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number } | null;
   /** Paste detector signals (SPEC §7.2): blocked outside pastes, bursts, seconds to answer. */
   signals?: { blocked: number; bursts: number; seconds: number } | null;
+  /**
+   * Written submissions (docs/proposal-iterate-mode.md §6, §9.1). `submission` is 1-based (missing = 1) and
+   * `credit` its share of the score (missing = 1). `decision`: "pending" waits for the student to keep the
+   * score or resubmit; "resubmitted" was replaced by `nextJobId` and is never applied; "dropped" was an Iterate
+   * proof left 7 days without a passing mark (never applied); missing means kept
+   * (older answers, and the daily, which has its own Try again).
+   */
+  answerMode?: AnswerMode;
+  submission?: number;
+  credit?: number;
+  decision?: "pending" | "kept" | "resubmitted" | "dropped";
+  previousJobId?: string | null;
+  nextJobId?: string | null;
+  /** Where it was answered (practice, quiz, …), so a resubmission is logged the same way. */
+  from?: "practice" | "quiz" | "challenge" | "daily" | "revision" | "shared";
+  /** When the mark arrived; an undecided mark (normal mode) is kept automatically 24 hours later. */
+  markedAt?: number;
   /** One appeal per marked answer (SPEC §10.3). */
   appeal: {
     argument: string;
@@ -190,7 +250,7 @@ export interface MarkingJob {
   } | null;
 }
 
-/** A discussion thread for one daily problem (SPEC §13.1): key "<day>:<course>:<year group>". */
+/** A discussion thread for one daily problem (SPEC §14.1): key "<day>:<course>:<year group>". */
 export interface ThreadSummary {
   key: string;
   day: string;
@@ -273,11 +333,24 @@ export interface Backend {
    * Save the activity counters and the public mirror together (one batch). Called at most every few
    * seconds, not per answer. Anonymous accounts keep their counters but stay off the public mirror.
    */
-  savePublic(user: User, stats: ActivityStats | null, pub: PublicProfile): Promise<void>;
+  savePublic(user: User, stats: ActivityStats | null, pub: PublicProfile, economy?: EconomySave | null): Promise<void>;
+  /** Save the solution peeks (replaces the whole map). */
+  savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
+  /** Save profile settings (Show rewards). */
+  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate">>): Promise<void>;
+
+  /** The Lemma economy (SPEC §13.10), from the server only; null before the first save. */
+  loadEconomy(uid: string): Promise<EconomyState | null>;
+  /**
+   * Credit Research (SPEC §13.3) in one transaction, using the server's clock: `credit` gets the saved
+   * state and the server time (ms) and returns the Lemmas to add and where crediting moves to.
+   * Returns the saved state afterwards.
+   */
+  creditResearch(uid: string, credit: (saved: EconomyState, now: number) => { lemmas: number; hours: number; creditedAt: number }): Promise<EconomyState>;
   /** Every public profile, for leaderboards and profile pages. */
   listPublic(): Promise<PublicProfile[]>;
 
-  /** Discussion threads with posts, most recently active first (SPEC §13). */
+  /** Discussion threads with posts, most recently active first (SPEC §14). */
   listThreads(): Promise<ThreadSummary[]>;
   loadPosts(key: string): Promise<Post[]>;
   /** Add a post or comment, creating the thread on its first post. */

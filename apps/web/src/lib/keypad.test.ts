@@ -8,6 +8,17 @@ describe("maths keypad", () => {
     expect(keys.length).toBeGreaterThan(150);
     for (const key of keys) expect(() => katex.renderToString(faceOf(key), { throwOnError: true }), key.name).not.toThrow();
   });
+  it("Basic covers Specialist: vectors, 2D matrices (2×2, 1×2, 2×1) and geometry", () => {
+    const names = new Set(BASIC.map((key) => key.name));
+    for (const n of ["Vector (tilde under)", "Vector between points", "Unit vector", "Unit vector i", "Unit vector j", "Unit vector k", "Absolute value", "Dot", "Times"]) expect(names.has(n), n).toBe(true);
+    for (const n of ["2 by 2 matrix", "Row matrix (1 by 2)", "Column vector (2 by 1)", "Inverse", "Transpose", "Determinant"]) expect(names.has(n), n).toBe(true);
+    for (const n of ["Triangle", "Angle", "Parallel", "Perpendicular", "Congruent", "Similar", "Line segment", "Degrees"]) expect(names.has(n), n).toBe(true);
+    // The same keys as the Full tab's, so they behave the same.
+    const full = FULL.flatMap((g) => g.keys);
+    for (const key of BASIC.filter((x) => /matrix|vector|Inverse|Transpose|Determinant|Triangle|Parallel/i.test(x.name))) expect(full).toContain(key);
+    // One key per name and symbol on the tab.
+    expect(new Set(BASIC.map((key) => key.name + key.insert)).size).toBe(BASIC.length);
+  });
   it("defaults Shift to notation: ClassPad shifts that make notation, its CAS shifts translated, common symbols elsewhere", () => {
     const d = Object.fromEntries(SHIFT_SLOTS.map((s) => [s.id, s.defaultShift]));
     expect([d["1"], d["5"], d["0"], d.dot]).toEqual(["\\sin\\left(#0\\right)", "\\ln\\left(#0\\right)", "\\pi", "i"]); // ClassPad's own

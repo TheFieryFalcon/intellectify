@@ -3,7 +3,7 @@
  * Going from L to L + 1 costs 101 + 2L, plus an early-levels extra that is 60 at level 1 and shrinks
  * evenly to 0 at level 50: new students earn fast (first-visit, tutorial, rank-up and daily bonuses), so
  * the first levels take about 10 minutes each instead of a few. From level 50 the curve is unchanged.
- * At about 600 XP per hour, level 500 (Solarium) takes about 500 hours.
+ * At about 400 XP per hour, level 500 (Solarium) takes about 750 hours.
  */
 const CURVE = 101;
 /** The early-levels extra: EARLY_EXTRA × (EARLY_UNTIL − L) / (EARLY_UNTIL − 1) on top of level L's cost, for L < EARLY_UNTIL. */
@@ -70,39 +70,65 @@ export function levelProgress(xp: number): LevelProgress {
 }
 
 /* ───────────────────────── XP sources (SPEC §12.4, starting values) ───────────────────────── */
+// Every source was cut to two thirds of its earlier value (rounded); Lemmas follow XP, so they fell too.
 
-const CORRECT_XP: Record<number, number> = { 1: 10, 2: 16, 3: 24, 4: 36, 5: 60 };
-const RANK_UP_XP: Record<number, number> = { 1: 40, 2: 80, 3: 160, 4: 280, 5: 500 };
-const EFFORT_XP = 4;
+const CORRECT_XP: Record<number, number> = { 1: 7, 2: 11, 3: 16, 4: 24, 5: 40 };
+const RANK_UP_XP: Record<number, number> = { 1: 27, 2: 53, 3: 107, 4: 187, 5: 333 };
+const EFFORT_XP = 3;
 
 export const XP = {
   /** A resolved auto-marked question. `outcome` > 0 counts as correct, scaled by credit. */
   question(tier: number, outcome: number): number {
     if (outcome <= 0) return EFFORT_XP;
-    return Math.max(EFFORT_XP, Math.round((CORRECT_XP[Math.min(tier, 5)] ?? 60) * outcome));
+    return Math.max(EFFORT_XP, Math.round((CORRECT_XP[Math.min(tier, 5)] ?? 40) * outcome));
   },
   /** A marked free-response answer with rubric score s ∈ [0, 1]. */
   freeResponse(tier: number, s: number): number {
-    return Math.round(24 * tier * s);
+    return Math.round(16 * tier * s);
   },
-  tutorialFirstRead: 40,
-  sectionQuiz: 50,
-  unitQuiz: 100,
-  sectionChallenge: 200,
+  tutorialFirstRead: 27,
+  sectionQuiz: 33,
+  unitQuiz: 67,
+  sectionChallenge: 133,
   daily(tier: number): number {
-    return 30 + 10 * tier;
+    return 20 + Math.round((20 * tier) / 3);
   },
-  monthlyMilestone: 100,
+  monthlyMilestone: 67,
+  /** A skill reaching `rank` for the first time. */
   rankUp(rank: number): number {
     return RANK_UP_XP[rank] ?? 0;
   },
-  achievement(points: number): number {
-    return 4 * points;
+  /**
+   * A response skill reaching `rank` for the first time: a third of a skill's. Every question in the course
+   * feeds all four response skills, so they rank up far sooner than any one skill.
+   */
+  responseRankUp(rank: number): number {
+    return Math.round((RANK_UP_XP[rank] ?? 0) / 3);
   },
-  discussionPost: 20,
-  confirmedReport: 50,
-  firstVisitOfDay: 20,
+  achievement(points: number): number {
+    return Math.round((8 * points) / 3);
+  },
+  discussionPost: 13,
+  confirmedReport: 33,
+  firstVisitOfDay: 13,
 } as const;
 
-/** A question answered again within this window earns no XP. */
+/** Repeat discounts apply within this window of the last XP for a question; after it, full XP again (SPEC §12.4). */
 export const XP_REPEAT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+/** An auto-marked question answered again with different numbers or words, within the window. */
+export const NEW_GENERATION_REPEAT_RATE = 0.5;
+/** A written question answered again (any generation), within the window: it's much easier the second time. */
+export const WRITTEN_REPEAT_RATE = 0.2;
+
+/**
+ * Share of the XP a repeat earns (SPEC §12.4). `questionAt` is the last XP for the question (any generation),
+ * `generationAt` the last XP for this exact generation (auto-marked only). Within 30 days: auto-marked
+ * same generation 0, a different generation ½; written ⅕. After 30 days, full.
+ */
+export function repeatXpRate(opts: { written: boolean; questionAt?: number | null; generationAt?: number | null; now?: number }): number {
+  const now = opts.now ?? Date.now();
+  const recent = (t?: number | null) => !!t && now - t < XP_REPEAT_WINDOW_MS;
+  if (opts.written) return recent(opts.questionAt) ? WRITTEN_REPEAT_RATE : 1;
+  if (recent(opts.generationAt)) return 0;
+  return recent(opts.questionAt) ? NEW_GENERATION_REPEAT_RATE : 1;
+}

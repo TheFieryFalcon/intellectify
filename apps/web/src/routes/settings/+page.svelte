@@ -7,6 +7,7 @@
   import { loadByok, loadEffort, PROVIDER_LABEL, saveByok, saveEffort, testKey, type ByokProvider } from "$lib/byok";
   import { profileFor } from "$lib/profile.svelte";
   import ShiftKeySettings from "$lib/components/ShiftKeySettings.svelte";
+  import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
   import { quotaOut, setStylus, stylusOn } from "$lib/ink";
   import { session } from "$lib/session.svelte";
   import { loadBannedWords } from "$lib/moderation";
@@ -40,7 +41,7 @@
     }
   }
 
-  /** Handwriting pad (SPEC §7.2, §15.5): on unless turned off, per browser. */
+  /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off, per browser. */
   let stylus = $state(stylusOn());
   const handwritingOut = quotaOut();
 
@@ -108,6 +109,30 @@
       </form>
     </section>
   {/if}
+  {#if session.user && profile}
+    <section class="card">
+      <h2>Rewards</h2>
+      <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
+      <dl class="facts">
+        <dt>Off</dt>
+        <dd>Hides Lemmas and packs. You still earn, and your cosmetics still show.</dd>
+      </dl>
+    </section>
+  {/if}
+  {#if session.user && profile}
+    <section class="card">
+      <h2>Iterate Mode</h2>
+      {#each ENROLLED_COURSES as c (c.id)}
+        <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> {c.name}</label>
+      {/each}
+      <dl class="facts">
+        <dt>On</dt>
+        <dd>{ITERATE_FACTS}</dd>
+        <dt>Applies</dt>
+        <dd>Practice and shared problems, from the next question</dd>
+      </dl>
+    </section>
+  {/if}
   {#if session.user}<ShiftKeySettings {profile} />{/if}
   <section class="card">
     <h2>Handwriting</h2>
@@ -121,7 +146,7 @@
     <h2>Marking key</h2>
     <dl class="facts">
       <dt>Marking</dt>
-      <dd>{current ? `Your ${PROVIDER_LABEL[current.provider]} key · ${masked(current.key)}` : "Free (shared, may queue)"}</dd>
+      <dd>{current ? `Your ${PROVIDER_LABEL[current.provider]} key (${masked(current.key)})` : "Free (shared, may queue)"}</dd>
       <dt>Stored</dt>
       <dd>This browser only</dd>
       <dt>Sent to</dt>

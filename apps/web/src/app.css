@@ -1,5 +1,9 @@
-/* Clean, academic (docs/SPEC.md §15.1). Every color is a token; dark mode redefines tokens only. */
-:root {
+/* Clean, academic (docs/SPEC.md §16.1). Every color is a token; dark mode redefines tokens only. */
+/* The Lemma sign ∴ (U+2234) isn't in the served STIX or Inter subsets, so it fell back to whatever symbol font
+   the system had, and some of those clip it. Draw it from KaTeX's AMS font, which ships with MathLive's fonts. */
+@font-face { font-family: "Therefore"; src: url("/mathlive/fonts/KaTeX_AMS-Regular.woff2") format("woff2"); unicode-range: U+2234; font-display: swap; }
+/* .site-look puts the site's own tokens back inside the archive hub (cosmetic previews show the profile look). */
+:root, .site-look {
   --bg: #fafbfc;
   --surface: #ffffff;
   --ink: #1c2330;
@@ -23,12 +27,12 @@
   --lvl-basic: #9aa3b0; --lvl-bronze: var(--bronze); --lvl-silver: var(--silver); --lvl-gold: var(--gold);
   --lvl-platinum: var(--platinum); --lvl-diamond: var(--diamond); --lvl-ruby: #b3204f; --lvl-tanzanite: #4f4fc2;
   --lvl-vibranium: #6d6896; --lvl-solarium: #e09a12; --lvl-antimatter: #1f1238;
-  --font-display: "STIX Two Text", Georgia, serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Therefore", "STIX Two Text", Georgia, serif;
+  --font-body: "Therefore", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root, .site-look {
     --bg: #12161d; --surface: #1a1f28; --ink: #e5e9f0; --muted: #8b94a4; --line: #262d38; --edge: #3a4352;
     --region: #171c24; --accent: #86a5ff; --accent-soft: #1f2a44; --on-accent: #0f1420; --good: #5cc28a; --bad: #ef7d73; --track: #2b3340;
     --unranked: #12161d;
@@ -101,3 +105,19 @@ input[type="email"], input[type="text"] { font: inherit; padding: 9px 12px; bord
   font-size: 9px !important; line-height: 1 !important;
   color: var(--accent) !important; opacity: 0.85; pointer-events: none; white-space: nowrap;
 }
+
+/* MathLive's right-click menu lives in each math-field's shadow root; its colors follow the site's (and the
+   equipped color's) tokens, light and dark. Rules on the host element override MathLive's :host defaults. */
+math-field {
+  --ui-menu-bg: var(--surface);
+  --ui-menu-text: var(--ink);
+  --ui-menu-bg-hover: var(--region);
+  --ui-menu-text-hover: var(--ink);
+  --ui-menu-bg-active: var(--accent);
+  --ui-menu-text-active: var(--on-accent);
+  --ui-menu-bg-active-muted: var(--accent-soft);
+  --ui-menu-text-active-muted: var(--ink);
+  --ui-menu-divider: 1px solid var(--line);
+  --ui-menu-shadow: 0 10px 28px rgba(15, 22, 35, 0.22), 0 0 0 1px var(--line);
+}
+math-field::part(ui-menu-container) { font-family: var(--font-body); }

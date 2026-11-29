@@ -4,7 +4,7 @@
   import Markdown from "$lib/components/Markdown.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import { indexSkills, type QuestionT } from "$lib/content";
-  import { jobQuestion, markingFor } from "$lib/marking.svelte";
+  import { jobQuestion, markingFor, settled } from "$lib/marking.svelte";
   import { session } from "$lib/session.svelte";
 
   let { data } = $props();
@@ -41,7 +41,8 @@
       {/each}
       <h2>Marking</h2>
       <MarkView {job} queue={marking} />
-      {#if question && job.status !== "pending"}
+      <!-- The solution waits until the answer's latest submission is kept (docs/proposal-iterate-mode.md §6). -->
+      {#if question && settled(marking.head(job.id) ?? job)}
         <h2>Solution</h2>
         <Markdown text={question.solution} />
       {/if}
