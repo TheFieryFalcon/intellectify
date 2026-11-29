@@ -303,3 +303,16 @@ describe("per-part ratings", () => {
     expect(revised.gates).toEqual(applyParts(start, parts(1, 1)).state.gates);
   });
 });
+
+describe("rank gates", () => {
+  it("adds the skill-size extra to every gate but Diamond's", async () => {
+    const { gateCount, SKILL_SIZE } = await import("../src/config");
+    expect(gateCount(4, "cornerstone")).toBe(5);
+    expect(gateCount(4, "large")).toBe(4);
+    for (const size of ["small", "medium", "large", "cornerstone"] as const) {
+      expect(gateCount(5, size)).toBe(3);
+      // Every skill's minimum of Tier 5 questions is enough to reach Diamond.
+      expect(SKILL_SIZE[size].minTier5).toBeGreaterThanOrEqual(gateCount(5, size));
+    }
+  });
+});
