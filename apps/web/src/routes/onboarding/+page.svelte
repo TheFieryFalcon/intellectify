@@ -110,8 +110,8 @@
               </tbody>
             </table>
           {:else}
-            <p>Your score, 0–100, is your chance of solving a typical exam question (rating 1500). 50 is about exam-ready.</p>
-            <p class="score-demo"><span class="big">50</span><span class="muted">θ 1500</span></p>
+            <p>Your score, 0–100, is your chance of solving a typical exam question (rating 1425). A student averaging 85% in Specialist scores about 75.</p>
+            <p class="score-demo"><span class="big">75</span><span class="muted">θ 1535</span></p>
           {/if}
         </div>
       {/key}
