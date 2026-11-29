@@ -314,7 +314,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
   - `w` = skill weight: 1.0 for the primary skill, 0.5 for secondary skills on cross-skill problems
 
 ### 5.2 Displayed numbers (everything is visible)
-- **Score (0–100)**, the Alcumus-style headline number: `round(100 · P(correct on a reference question of rating 1500))`. It is anchored to a fixed reference in the middle of Tier 3 (a typical exam question), so a score of 50 reads as roughly "exam-ready", and it stays stable as content is added. The reference rating is configurable.
+- **Score (0–100)**, the Alcumus-style headline number: `round(100 · P(correct on a reference question of rating 1425))`. It is anchored to a fixed reference in low Tier 3 (a typical exam question), so it stays stable as content is added. The reference rating is configurable. **Calibration:** a student averaging 85% in the real Specialist course (about 92% on the exam) settles around θ 1530–1550 on these ratings and should score **70–80**; the anchor is set for that (it was 1500, which gave that student high 50s to low 60s). Question ratings and tiers are unchanged by it.
 - **Raw θ** is shown next to the score.
 - **Question rating `d`** and tier are shown on every question.
 - **Δθ** is shown after every answer, e.g. "+14 → 1523".
@@ -2003,7 +2003,7 @@ netlify/functions/     mark, transcribe, ink
 - *Drop a tier:* non-destructive selection shift (§5.3, §5.7). Rank loss only happens through the hidden per-rank buffer (§5.4).
 - *Gate threshold:* outcome > 0.6 (§5.4).
 - *Pasting:* blocked from outside the site in every answer, not just monthly ones (§7.2).
-- *Score anchor:* reference rating 1500 (§5.2).
+- *Score anchor:* reference rating 1425 (§5.2).
 - *Monthly free-tier cap:* generous (20 per day to start), tuned as usage shows (§8.6).
 - *LLM strictness:* the marker and appeal prompts are strict (§10.1, §10.3).
 

@@ -72,8 +72,11 @@ export const CONFIG = {
   /** θ clamp. */
   thetaMin: 800,
   thetaMax: 2300,
-  /** Reference rating for the 0–100 score (SPEC §5.2). */
-  scoreAnchor: 1500,
+  /**
+   * Reference rating for the 0–100 score (SPEC §5.2). Calibrated so a student averaging 85% in the real
+   * Specialist course (whose θ settles around 1530–1550 on our ratings) scores 70–80.
+   */
+  scoreAnchor: 1425,
   /** Default starting tier for a new skill (SPEC §5.3). */
   defaultStartTier: 3 as Tier,
   /** Target probability of success when picking the next question (SPEC §5.7). */
