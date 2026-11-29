@@ -4,7 +4,7 @@ The product spec is `docs/SPEC.md`; it is the source of truth. Update it alongsi
 
 ## Writing (screens, settings, tooltips, emails, content)
 
-- Never use • or · to string phrases together. Use a comma, a line break or a short sentence. (· as multiplication in formulas is fine, and so is the pack summary's "New 2 · Duplicates 1".)
+- Never use •. Use · only between two separate but related facts about one event that are useful in the same way ("New 2 · Duplicates 1", "+24 XP · +48 ∴", "Diamond by 72 · Platinum by 9"). Anything else (a list of rules, a fact and a caveat, different kinds of information) gets a comma, a line break or a short sentence. (· as multiplication in formulas is fine.)
 - Keep it short. Say what the student needs to know, not every rule behind it.
   - Good: "Take your time. Unlimited attempts, but you must get every part right."
   - Bad: "Unlimited attempts · no Give up · θ moves at half speed"
