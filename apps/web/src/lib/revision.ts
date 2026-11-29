@@ -97,6 +97,8 @@ export function pickNext(
   used: ReadonlySet<string>,
   answered: ReadonlySet<string>,
   rand: () => number = Math.random,
+  /** Questions to leave until no others remain (a peeked solution, docs/proposal-solution-peek.md). */
+  avoid: (id: string) => boolean = () => false,
 ): QuestionIndexEntry | null {
   let from = pool;
   if (s.mode === "exam") {
@@ -108,7 +110,9 @@ export function pickNext(
   if (!from.length) return null;
   const unused = from.filter((e) => !used.has(e.id));
   const tierA = unused.length ? unused : from;
-  const neverAnswered = tierA.filter((e) => !answered.has(e.id));
-  const best = neverAnswered.length ? neverAnswered : tierA;
+  const clear = tierA.filter((e) => !avoid(e.id));
+  const ok = clear.length ? clear : tierA;
+  const neverAnswered = ok.filter((e) => !answered.has(e.id));
+  const best = neverAnswered.length ? neverAnswered : ok;
   return best[Math.floor(rand() * best.length)] ?? null;
 }

@@ -17,6 +17,7 @@
   import { indexSkills, loadIndexedQuestion, loadQuestionIndex, loadWords, type QuestionIndexEntry } from "$lib/content";
   import { answeredIds, serveOne, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
+  import { activePeek, currentPeeks } from "$lib/peeks.svelte";
   import { profileFor } from "$lib/profile.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
@@ -77,7 +78,10 @@
     summary = null;
     jobId = null;
     const waiting = new Set((marking?.jobs ?? []).filter((j) => j.status === "pending").map((j) => j.questionId));
-    const e = pickNext(pool.filter((x) => !waiting.has(x.id)), spec, used, answeredIds(store.progress));
+    // A peeked question with one fixed form (or a written one) waits while others remain; a generated
+    // one is served in another generation instead (serveOne).
+    const peeks = currentPeeks();
+    const e = pickNext(pool.filter((x) => !waiting.has(x.id)), spec, used, answeredIds(store.progress), Math.random, (id) => activePeek(peeks, id));
     const q = e ? await loadIndexedQuestion(fetch, data.course.id, e) : null;
     if (e) used.add(e.id);
     served = q ? serveOne(q) : null;

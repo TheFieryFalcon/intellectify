@@ -19,6 +19,7 @@ import {
 import { fillServed, pickWords, type WordPicks } from "@intellectify/content/template";
 import type { CourseProgress, StoredSkillState } from "./backend";
 import { wordLists, type CourseBundle, type QuestionT } from "./content";
+import { activePeek, currentPeeks, isGenerated, peekKey } from "./peeks.svelte";
 import type { MarkResult } from "@intellectify/content/marking";
 import { partRating } from "@intellectify/content/schema";
 
@@ -50,11 +51,21 @@ export interface Served {
   words: WordPicks | null;
 }
 
-/** Serve a question: a random numeric variant and freshly picked words. */
+/**
+ * Serve a question: a random numeric variant and freshly picked words. A random serve avoids a generation
+ * whose solution the student peeked at (peeks.svelte.ts) when it can; a seeded one (the daily) never changes.
+ */
 export function serveOne(q: QuestionT, rand: () => number = Math.random): Served {
-  const variant = q.variants?.length ? Math.floor(rand() * q.variants.length) : null;
-  const words = pickWords(q.words, wordLists(), rand);
-  return { question: fillServed(q, variant, words, wordLists()), variant, words };
+  const pick = () => {
+    const variant = q.variants?.length ? Math.floor(rand() * q.variants.length) : null;
+    return { variant, words: pickWords(q.words, wordLists(), rand) };
+  };
+  let g = pick();
+  if (rand === Math.random && isAutoMarked(q)) {
+    const peeks = currentPeeks();
+    for (let i = 0; i < 12 && isGenerated(g.variant, g.words) && activePeek(peeks, peekKey(q.id, g.variant, g.words)); i++) g = pick();
+  }
+  return { question: fillServed(q, g.variant, g.words, wordLists()), ...g };
 }
 
 /** Rebuild a served question from its stored variant and words. */

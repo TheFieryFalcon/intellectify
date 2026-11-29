@@ -1,6 +1,6 @@
 # Proposal: solution peeking in Custom revision (BUGS.md E8)
 
-Status: **proposal, with the owner's decisions written in.** Not implemented yet.
+Status: **approved and implemented** (`apps/web/src/lib/peeks.svelte.ts`, tests in `peeks.test.ts`).
 
 ## The problem
 
@@ -46,5 +46,7 @@ that, answers still count as practice but never as a solve.
 - Touches `QuestionList.svelte`, `lib/record.ts`, `lib/revision.ts`, the practice page's `?q=` serve, the
   progress type and its merge in `lib/profile.svelte.ts`, and the marking hook for written answers. No
   content or server changes.
+- The daily: a peeked answer doesn't count as the day's solve or earn its bonus either.
+- A written answer's appeal re-mark changes nothing for a peeked answer (θ was never moved).
 - Quiz and Challenge questions are in the Questions list too (no "Practice this", but the solution
   shows). Because the check sits in `recordResult`, the same rule covers them with no extra work.

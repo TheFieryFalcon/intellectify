@@ -108,7 +108,8 @@
     const r = await recordResult({ course: data.course, store, profile, served, parts, answers, achievements, mode: "daily" });
     summary = r.summary;
     xpGained = r.xp;
-    const d = await profile.recordDaily(key, day, dailySolved(r.summary.outcome), tierOf(served.question.rating));
+    // A peeked answer counts as practice only, so not as the day's solve either (docs/proposal-solution-peek.md).
+    const d = await profile.recordDaily(key, day, dailySolved(r.summary.outcome) && !r.peeked, tierOf(served.question.rating));
     dailyBonus = d.bonus;
     const solved = d.solved;
     await achievements?.event(

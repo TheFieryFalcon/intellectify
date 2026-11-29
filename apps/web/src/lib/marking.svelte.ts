@@ -350,13 +350,14 @@ export class MarkingQueue {
           answers: job.answers,
           mark: job.result!,
           jobId: job.id,
+          answeredAt: job.createdAt,
         });
         // A written daily problem counts as solved only at full marks, and not once its solution was shown (SPEC §8.5).
-        const daily = job.daily && profile ? await profile.recordDaily(job.daily, job.daily.split(":")[0]!, dailySolved(job.result!.score), tierOf(question.rating)) : null;
+        const daily = job.daily && profile ? await profile.recordDaily(job.daily, job.daily.split(":")[0]!, dailySolved(job.result!.score) && !r.peeked, tierOf(question.rating)) : null;
         const dailyXp = daily?.bonus ?? 0;
         const p = r.summary.primary;
         const lemmas = answerLemmas.current ? answerLemmas.current.parts.reduce((t, p) => t + p.lemmas, 0) + (answerLemmas.current.warp?.lemmas ?? 0) : 0;
-        const effect = { xp: r.xp + dailyXp, lemmas, outcome: r.summary.outcome, theta: p.after.theta, deltaTheta: p.deltaTheta, rankBefore: p.rankBefore, rankAfter: p.rankAfter };
+        const effect = { ...(r.peeked ? { peeked: true } : {}), xp: r.xp + dailyXp, lemmas, outcome: r.summary.outcome, theta: p.after.theta, deltaTheta: p.deltaTheta, rankBefore: p.rankBefore, rankAfter: p.rankAfter };
         await this.put({ ...(this.job(job.id) ?? job), applied: true, effect });
         if (job.daily && profile) {
           const day = job.daily.split(":")[0]!;
@@ -368,6 +369,10 @@ export class MarkingQueue {
             profile,
           );
         }
+      } else if (job.effect?.peeked) {
+        // A peeked answer left θ alone (docs/proposal-solution-peek.md), so its re-mark has nothing to correct.
+        const cur = this.job(job.id) ?? job;
+        await this.put({ ...cur, appeal: { ...cur.appeal!, applied: true } });
       } else {
         await recordAppeal({ course, store, profile, question, first: job.result!, second: job.appeal!.result!, achievements: achievementsFor(this.backend, this.user, course) });
         const cur = this.job(job.id) ?? job;

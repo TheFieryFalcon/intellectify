@@ -10,6 +10,7 @@ import { publicCourse } from "./public";
 import { loadBannedWords, safeName } from "./moderation";
 import { nextStreak } from "./daily";
 import { setStartTiers } from "./practice";
+import { activePeek, addPeek, clearPeek, setPeekSource } from "./peeks.svelte";
 
 /** Today's date in Perth (YYYY-MM-DD): days roll over at local midnight for WA students. */
 export const perthDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(d);
@@ -222,6 +223,25 @@ export class ProfileStore {
     void this.economy.load();
   }
 
+  /**
+   * A solution was shown before the question was answered (docs/proposal-solution-peek.md): answering that
+   * question, or that generation of it, within 7 days counts as practice only.
+   */
+  peek(key: string) {
+    if (!this.loaded || this.failed || activePeek(this.profile.peeks, key)) return;
+    const peeks = addPeek(this.profile.peeks ?? {}, key);
+    this.profile = { ...this.profile, peeks };
+    void this.backend.savePeeks(this.user.uid, peeks).catch(() => {});
+  }
+  /** The peeked question (or generation) was answered: later answers count in full again. */
+  answeredPeek(key: string) {
+    const prev = this.profile.peeks ?? {};
+    const peeks = clearPeek(prev, key);
+    if (peeks === prev || this.failed) return;
+    this.profile = { ...this.profile, peeks };
+    void this.backend.savePeeks(this.user.uid, peeks).catch(() => {});
+  }
+
   /** Settings › Show rewards (SPEC §13). */
   async setShowRewards(on: boolean) {
     this.profile = { ...this.profile, showRewards: on };
@@ -403,6 +423,7 @@ export function profileFor(backend: Backend | null, user: User | null): ProfileS
   if (!backend || !user) return null;
   if (current?.key !== user.uid) {
     current = { key: user.uid, store: new ProfileStore(backend, user) };
+    setPeekSource(() => current?.store.profile.peeks ?? {});
     void current.store.load();
   }
   return current.store;
