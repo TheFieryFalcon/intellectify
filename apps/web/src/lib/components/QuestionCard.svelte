@@ -23,6 +23,7 @@
   import { handOffSignals, newSignals, provideSignals } from "$lib/paste";
   import InkPad from "./InkPad.svelte";
   import { stylusOn } from "$lib/ink";
+  import { clearDraft, draftKey, loadDraft, pruneDrafts, saveDraft } from "$lib/draft";
 
   /**
    * `previous`: the answers from an earlier try (as given to `onresolve`), put back so "Try again" can build on them.
@@ -96,7 +97,28 @@
   }
   /** The stuck prompt has been shown for this question (once per question, §7). */
   let stuckShown = $state(false);
-  let parts = $state<PartState[]>(restore(question));
+  /** What has been entered so far (SPEC §16.4e), kept over a reload until the question is resolved. */
+  type Draft = Pick<PartState, "answer" | "choice" | "features" | "none">[];
+  const key = draftKey(question);
+  pruneDrafts();
+  /** The draft is newer than `previous` or a restored attempt's answer, so it wins. */
+  function withDraft(base: PartState[]): PartState[] {
+    const d = loadDraft<Draft>(key);
+    if (!Array.isArray(d) || d.length !== base.length) return base;
+    return base.map((st, i) => {
+      const p = d[i];
+      if (!p) return st;
+      const same = (a: unknown, n: number) => Array.isArray(a) && a.length === n;
+      return {
+        ...st,
+        answer: typeof p.answer === "string" ? p.answer : "",
+        choice: Array.isArray(p.choice) ? p.choice.filter((c) => typeof c === "string") : [],
+        features: same(p.features, st.features.length) ? p.features.map(String) : st.features,
+        none: same(p.none, st.none.length) ? p.none.map(Boolean) : st.none,
+      };
+    });
+  }
+  let parts = $state<PartState[]>(withDraft(restore(question)));
   let checking = $state(false);
   /** Paste detector signals for this answer (SPEC §7.2), shared with its fields. */
   const signals = newSignals();
@@ -137,6 +159,13 @@
     return st.answer.replace(/\s+/g, "");
   };
   const resolved = $derived(parts.length > 0 && parts.every((p) => p.done));
+
+  $effect(() => {
+    if (resolved) return clearDraft(key);
+    const d: Draft = parts.map(({ answer, choice, features, none }) => ({ answer, choice: [...choice], features: [...features], none: [...none] }));
+    if (d.some((p) => p.answer.trim() || p.choice.length || p.features.some((f) => f.trim()) || p.none.some(Boolean))) saveDraft(key, d);
+    else clearDraft(key);
+  });
 
   /** One keypad per question (computers; phones use the field's own keyboard): it types into the last answer box used. */
   const touch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;

@@ -99,6 +99,7 @@
   - [16.4b Answer history and Back](#164b-answer-history-and-back)
   - [16.4c Share a problem](#164c-share-a-problem)
   - [16.4d The current question stays until answered](#164d-the-current-question-stays-until-answered)
+  - [16.4e The answer being typed stays until answered](#164e-the-answer-being-typed-stays-until-answered)
   - [16.5 Other screens](#165-other-screens)
   - [16.5a Paper first](#165a-paper-first)
   - [16.6 Platform and accessibility](#166-platform-and-accessibility)
@@ -1915,6 +1916,10 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 ### 16.4d The current question stays until answered
 - Practice remembers the question it is showing in each skill (id, variant and word picks; in the browser only). Leaving the page and pressing **Practice** again, or reloading, shows the same question with the same numbers and names. Once it is answered (resolved, given up or submitted for marking), it is forgotten and the next visit serves a new one.
 - If the question has changed or been removed since, a new question is served.
+
+### 16.4e The answer being typed stays until answered
+- Every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) keeps what has been entered so far in this browser: typed answers, the options picked, feature entries and None ticks, and written answers. Reloading or coming back to the same question (same numbers and names) shows them again, on top of an earlier try's answers. Photos waiting to be read are not kept.
+- The kept answer is dropped once the question is resolved, given up or submitted for marking, when every box is emptied, and after a week unanswered. A different variant of the question starts empty.
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).

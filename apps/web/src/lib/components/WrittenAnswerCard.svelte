@@ -20,6 +20,7 @@
   import PaperTip from "./PaperTip.svelte";
   import { MAX_IMAGES, shrinkPhoto, transcribePhotos } from "$lib/photo";
   import { session } from "$lib/session.svelte";
+  import { clearDraft, draftKey, loadDraft, pruneDrafts, saveDraft } from "$lib/draft";
 
   /** `previous`: the answers from an earlier try, put back so "Try again" can build on them. */
   let {
@@ -42,7 +43,17 @@
   const parts = $derived(question.parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
   const points = $derived(parts.reduce((a, p) => a + p.rubric!.criteria.reduce((b, c) => b + c.points, 0), 0));
-  let answers = $state<Record<string, string>>({ ...previous });
+  /** The written answers so far (SPEC §16.4e), kept over a reload until submitted. Photos are not kept. */
+  const key = draftKey(question);
+  pruneDrafts();
+  const kept = loadDraft<Record<string, string>>(key);
+  /** The draft is newer than `previous` (an earlier try), so it wins part by part. */
+  let answers = $state<Record<string, string>>({
+    ...previous,
+    ...(kept && typeof kept === "object" ? Object.fromEntries(Object.entries(kept).filter(([id, v]) => typeof v === "string" && question.parts.some((p) => p.id === id && p.rubric))) : {}),
+  });
+  /** Set once the submission went through, so the draft is dropped and not written again. */
+  let sent = false;
   /**
    * Photo answers (SPEC §10.5), per part: a tray of pages (camera shots or uploads, in order), read
    * together into text for the student to check. Photos stay on the device until read, then are dropped.
@@ -106,12 +117,20 @@
   provideSignals(signals);
   const ready = $derived(parts.every((p) => (answers[p.id] ?? "").trim().length > 0));
 
+  $effect(() => {
+    const d = Object.fromEntries(parts.map((p) => [p.id, answers[p.id] ?? ""]).filter(([, v]) => v.trim()));
+    if (submitted || sent || !Object.keys(d).length) clearDraft(key);
+    else saveDraft(key, d);
+  });
+
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     if (!ready || sending || submitted) return;
     sending = true;
     handOffSignals(signals);
     await onsubmit(Object.fromEntries(parts.map((p) => [p.id, answers[p.id]!.trim()])));
+    sent = true;
+    clearDraft(key);
     sending = false;
   }
 
