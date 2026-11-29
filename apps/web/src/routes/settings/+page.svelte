@@ -114,7 +114,7 @@
       <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
       <dl class="facts">
         <dt>Off</dt>
-        <dd>Hides Lemmas, the hub, packs and their celebrations. Earnings and Research keep accruing; equipped cosmetics and titles still show.</dd>
+        <dd>Hides Lemmas and packs. You still earn, and your cosmetics still show.</dd>
       </dl>
     </section>
   {/if}

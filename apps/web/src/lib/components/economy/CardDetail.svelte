@@ -56,7 +56,7 @@
         </dl>
       {/if}
       {#if held && card.portrait}
-        <p class="credit">Portrait: {card.portrait.author ? `${card.portrait.author.slice(0, 120)}${card.portrait.author.length > 120 ? "…" : ""}, ` : ""}{card.portrait.license}{adapted(card.portrait.license)}, {#if isUrl(card.portrait.source)}<a href={card.portrait.source} target="_blank" rel="noopener noreferrer">Source</a>{:else}{card.portrait.source}{/if}</p>
+        <p class="credit">Portrait: {card.portrait.author ? `${card.portrait.author.slice(0, 120)}${card.portrait.author.length > 120 ? "…" : ""}, ` : ""}{card.portrait.license}{adapted(card.portrait.license)}, {#if isUrl(card.portrait.source)}<a href={card.portrait.source} target="_blank" rel="noopener noreferrer">Source</a>{:else}Source: {card.portrait.source}{/if}</p>
       {/if}
     </div>
   </div>

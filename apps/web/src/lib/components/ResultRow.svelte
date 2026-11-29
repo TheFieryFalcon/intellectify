@@ -9,12 +9,16 @@
   import { answerLemmas } from "$lib/economy.svelte";
   import { currentEconomy } from "$lib/profile.svelte";
   import LemmaAmount from "./economy/LemmaAmount.svelte";
+  import { peekedAnswer } from "$lib/peeks.svelte";
 
-  let { outcome, theta, deltaTheta, rankBefore, rankAfter, xp, lemmas }: { outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number; xp: number; lemmas?: number | null } = $props();
+  let { outcome, theta, deltaTheta, rankBefore, rankAfter, xp, lemmas, peeked }: { outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number; xp: number; lemmas?: number | null; peeked?: boolean } = $props();
   const fmtDelta = (d: number) => `${d >= 0 ? "+" : "−"}${Math.abs(Math.round(d))}`;
   const economy = currentEconomy();
   // The answer just recorded, unless a stored amount was passed (a written answer's mark, shown later).
   const live = lemmas === undefined ? answerLemmas.current : null;
+  // Solution seen first (docs/proposal-solution-peek.md): the answer just recorded, unless one was passed.
+  const livePeeked = lemmas === undefined && peekedAnswer.current;
+  const practiceOnly = $derived(peeked ?? livePeeked);
   const total = $derived(lemmas ?? live?.parts.reduce((t, p) => t + p.lemmas, 0) ?? 0);
   const show = $derived(economy?.visible !== false && (total > 0 || !!live?.warp));
   const breakdown = $derived(
@@ -32,6 +36,9 @@
   <div><span class="k">Rank</span><span class="v"><RankDot rank={rankAfter as RankLevel} label /></span></div>
   <div><span class="k">{show ? "Earned" : "XP"}</span><span class="v xp">+{xp}{show ? " XP" : ""}{#if show} <button type="button" class="chip" title={breakdown || undefined}><LemmaAmount value={total} sign /></button>{/if}</span></div>
 </div>
+{#if practiceOnly}
+  <p class="peeked">Solution seen first: counted as practice.</p>
+{/if}
 {#if show && live?.warp}
   <p class="warp">Time Warp +{live.warp.hours} h, <LemmaAmount value={live.warp.lemmas} sign /></p>
 {/if}
@@ -56,4 +63,5 @@
   .warp { margin: 8px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .rank-up { font-weight: 600; color: var(--accent); margin: 10px 0 0; }
   .rank-down { margin: 10px 0 0; }
+  .peeked { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 </style>

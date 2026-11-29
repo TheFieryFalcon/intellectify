@@ -19,6 +19,17 @@ import { toast } from "./celebrations.svelte";
 import { playCelebration } from "./fx.svelte";
 import { RANK_LABEL } from "./ranks";
 import { currentEconomy } from "./profile.svelte";
+import { isRubricMarked } from "@intellectify/content/marking";
+import { activePeek, peekedAnswer, peekKey } from "./peeks.svelte";
+
+/**
+ * A peeked answer (peeks.svelte.ts) counts as practice only: θ and ranks stay as they were. The summary
+ * shows no change, and nothing is saved to the skills.
+ */
+function practiceOnly(result: ResultSummary): ResultSummary {
+  const p = result.primary;
+  return { ...result, primary: { ...p, after: p.before, deltaTheta: 0, rankAfter: p.rankBefore }, changes: { skills: {}, responseSkills: {} } };
+}
 
 /** Rank-up toasts, one per skill that ranked up, and the equipped celebration (SPEC §13.11). */
 function celebrateResult(course: CourseBundle, store: CourseProgressStore, result: ResultSummary, correct: boolean) {
@@ -49,13 +60,19 @@ export async function recordResult(opts: {
   answers: string[];
   achievements?: AchievementsStore | null;
   mode?: HistoryMode;
-}): Promise<{ summary: ResultSummary; xp: number }> {
+}): Promise<{ summary: ResultSummary; xp: number; peeked: boolean }> {
   const { course, store, profile, served, parts } = opts;
   beginAnswer();
   const question = served.question;
   const index = indexSkills(course);
   const before = store.progress.skills[question.skills.primary];
-  const result = scoreQuestion(store.progress, question, parts, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  // Solution shown first (docs/proposal-solution-peek.md): practice only, then the peek is used up.
+  const key = peekKey(question.id, served.variant, served.words, isRubricMarked(question));
+  const peeked = activePeek(profile?.profile.peeks, key);
+  peekedAnswer.current = peeked;
+  if (peeked) profile?.answeredPeek(key);
+  const scored = scoreQuestion(store.progress, question, parts, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  const result = peeked ? practiceOnly(scored) : scored;
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rollups = computeRollups(course, after);
   addHistory({
@@ -78,7 +95,7 @@ export async function recordResult(opts: {
   };
   for (const [id, st] of Object.entries(result.changes.skills)) gained((store.progress.skills[id]?.rank ?? 0) as RankLevel, st.rank as RankLevel);
   for (const [id, st] of Object.entries(result.changes.responseSkills)) gained((store.progress.responseSkills[id]?.rank ?? 0) as RankLevel, st.rank as RankLevel);
-  celebrateResult(course, store, result, result.outcome > 0.6);
+  if (!peeked) celebrateResult(course, store, result, result.outcome > 0.6);
 
   await store.save(
     { ...result.changes, rollupRanks: rollups.ranks },
@@ -98,6 +115,7 @@ export async function recordResult(opts: {
   );
   profile?.countProblem();
   profile?.publishCourse(course, store.progress);
+  if (peeked) return { summary: result, xp: 0, peeked };
   await opts.achievements?.question(
     {
       skill: question.skills.primary,
@@ -118,7 +136,7 @@ export async function recordResult(opts: {
     xp = (await profile.grantQuestion(question.id, tierOf(question.rating), result.outcome)) + rankXp;
     if (rankXp) await profile.grant(rankXp, {}, "rankUp");
   }
-  return { summary: result, xp };
+  return { summary: result, xp, peeked };
 }
 
 /** XP for every rank newly reached across the changed skills (content and response skills). */
@@ -147,15 +165,22 @@ export async function recordMarked(opts: {
   answers: Record<string, string>;
   mark: MarkResult;
   jobId: string;
-}): Promise<{ summary: ResultSummary; xp: number }> {
+  /** When the answer was submitted: a solution shown after that doesn't count against it. */
+  answeredAt?: number;
+}): Promise<{ summary: ResultSummary; xp: number; peeked: boolean }> {
   const { course, store, profile, question } = opts;
   beginAnswer();
   const index = indexSkills(course);
   const before = store.progress.skills[question.skills.primary];
-  const result = scoreMarked(store.progress, question, opts.mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  // A written question is flagged as a whole (docs/proposal-solution-peek.md).
+  const peeked = activePeek(profile?.profile.peeks, question.id, opts.answeredAt ?? Date.now());
+  peekedAnswer.current = peeked;
+  if (peeked) profile?.answeredPeek(question.id);
+  const scored = scoreMarked(store.progress, question, opts.mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  const result = peeked ? practiceOnly(scored) : scored;
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rankXp = rankUpXp(store, result);
-  celebrateResult(course, store, result, result.outcome > 0.6);
+  if (!peeked) celebrateResult(course, store, result, result.outcome > 0.6);
   await store.save(
     { ...result.changes, rollupRanks: computeRollups(course, after).ranks },
     {
@@ -174,6 +199,7 @@ export async function recordMarked(opts: {
   );
   profile?.countProblem();
   profile?.publishCourse(course, store.progress);
+  if (peeked) return { summary: result, xp: 0, peeked };
   await opts.achievements?.question(
     {
       skill: question.skills.primary,
@@ -195,7 +221,7 @@ export async function recordMarked(opts: {
     xp = (await profile.grantWritten(question.id, tierOf(question.rating), opts.mark.score)) + rankXp;
     if (rankXp) await profile.grant(rankXp, {}, "rankUp");
   }
-  return { summary: result, xp };
+  return { summary: result, xp, peeked };
 }
 
 /** Correct an applied mark after its appeal (SPEC §10.3). The re-mark is final, up or down; XP isn't clawed back. */

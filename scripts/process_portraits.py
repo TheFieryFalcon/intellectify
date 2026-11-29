@@ -201,7 +201,8 @@ def contact_sheet(ids: list[str], path: Path) -> None:
 def portrait_block(r: fp.Result) -> str:
     def q(text: str) -> str:
         return json.dumps(text, ensure_ascii=False)
-    author = r.author or "Unknown"
+    # Commons "Own work" names no one (and there is no own work in this project): show Unknown.
+    author = r.author if r.author and r.author.strip().lower() != "own work" else "Unknown"
     if len(author) > 200:
         author = author[:199] + "…"
     return ("    portrait:\n"

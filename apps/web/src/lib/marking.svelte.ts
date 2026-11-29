@@ -23,7 +23,7 @@ import { addHistory, type HistoryMode } from "./history";
 import { fillServed, type WordPicks } from "@intellectify/content/template";
 import type { Backend, MarkingJob, User } from "./backend";
 import { loadByok, loadEffort, type Byok } from "./byok";
-import { loadCourse, loadQuestions, loadWords, type QuestionT } from "./content";
+import { loadCourse, loadQuestions, loadSectionReviews, loadUnitReviews, loadWords, type QuestionT } from "./content";
 import { achievementsFor } from "./achievements.svelte";
 import { onDaily } from "./achievements";
 import { dailySolved } from "./daily";
@@ -46,9 +46,24 @@ export function nextDelay(attempts: number, retryAfterMs = 0): number {
 /** The filled question a job was answered on (null if it no longer exists). */
 export async function jobQuestion(job: Pick<MarkingJob, "course" | "skill" | "questionId" | "variant" | "words">): Promise<QuestionT | null> {
   const [pool, lists] = await Promise.all([loadQuestions(fetch, job.course, job.skill), loadWords(fetch)]);
-  const q = pool.find((x) => x.id === job.questionId);
+  const q = pool.find((x) => x.id === job.questionId) ?? (await reviewQuestion(job.course, job.skill, job.questionId));
   if (!q || (job.variant !== null && !q.variants?.[job.variant])) return null;
   return fillServed(q, job.variant, job.words ?? null, lists);
+}
+
+/**
+ * Quiz and Challenge questions (SPEC §8) live in review files, not practice pools: look in the review pools
+ * of the skill's section and unit, as the server does (netlify/lib/mark.ts).
+ */
+async function reviewQuestion(course: string, skill: string, id: string): Promise<QuestionT | undefined> {
+  const bundle = await loadCourse(fetch, course);
+  for (const unit of bundle.units) {
+    const section = unit.sections.find((s) => s.skills.some((k) => k.id === skill));
+    if (!section) continue;
+    const [sec, uni] = await Promise.all([loadSectionReviews(fetch, course, section.id), loadUnitReviews(fetch, course, unit.number)]);
+    return [...(sec.sectionQuiz ?? []), ...(sec.challenge ?? []), ...(uni.unitQuiz ?? [])].find((x) => x.id === id);
+  }
+  return undefined;
 }
 
 class RetryLater extends Error {
@@ -335,13 +350,14 @@ export class MarkingQueue {
           answers: job.answers,
           mark: job.result!,
           jobId: job.id,
+          answeredAt: job.createdAt,
         });
         // A written daily problem counts as solved only at full marks, and not once its solution was shown (SPEC §8.5).
-        const daily = job.daily && profile ? await profile.recordDaily(job.daily, job.daily.split(":")[0]!, dailySolved(job.result!.score), tierOf(question.rating)) : null;
+        const daily = job.daily && profile ? await profile.recordDaily(job.daily, job.daily.split(":")[0]!, dailySolved(job.result!.score) && !r.peeked, tierOf(question.rating)) : null;
         const dailyXp = daily?.bonus ?? 0;
         const p = r.summary.primary;
         const lemmas = answerLemmas.current ? answerLemmas.current.parts.reduce((t, p) => t + p.lemmas, 0) + (answerLemmas.current.warp?.lemmas ?? 0) : 0;
-        const effect = { xp: r.xp + dailyXp, lemmas, outcome: r.summary.outcome, theta: p.after.theta, deltaTheta: p.deltaTheta, rankBefore: p.rankBefore, rankAfter: p.rankAfter };
+        const effect = { ...(r.peeked ? { peeked: true } : {}), xp: r.xp + dailyXp, lemmas, outcome: r.summary.outcome, theta: p.after.theta, deltaTheta: p.deltaTheta, rankBefore: p.rankBefore, rankAfter: p.rankAfter };
         await this.put({ ...(this.job(job.id) ?? job), applied: true, effect });
         if (job.daily && profile) {
           const day = job.daily.split(":")[0]!;
@@ -353,6 +369,10 @@ export class MarkingQueue {
             profile,
           );
         }
+      } else if (job.effect?.peeked) {
+        // A peeked answer left θ alone (docs/proposal-solution-peek.md), so its re-mark has nothing to correct.
+        const cur = this.job(job.id) ?? job;
+        await this.put({ ...cur, appeal: { ...cur.appeal!, applied: true } });
       } else {
         await recordAppeal({ course, store, profile, question, first: job.result!, second: job.appeal!.result!, achievements: achievementsFor(this.backend, this.user, course) });
         const cur = this.job(job.id) ?? job;

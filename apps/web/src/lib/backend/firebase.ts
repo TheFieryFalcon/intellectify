@@ -113,7 +113,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
   async function importInto(uid: string, from: Awaited<ReturnType<typeof exportAccount>>) {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(new Date());
     const merged = mergeProfile(await api.loadProfile(uid), from.profile, day);
-    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, daily: merged.daily, stats: merged.stats })), { merge: true });
+    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {} })), { merge: true });
     for (const { c, progress, achievements } of from.perCourse) {
       const changes = mergeProgress(await api.loadProgress(uid, c), progress);
       if (Object.keys(changes.skills).length || Object.keys(changes.responseSkills).length) await api.saveResult(uid, c, changes, null);
@@ -215,6 +215,10 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     async saveShiftKeys(uid, keys) {
       // mergeFields replaces the whole map, so keys set back to their default disappear.
       await setDoc(doc(db, "users", uid), { shiftKeys: keys }, { mergeFields: ["shiftKeys"] });
+    },
+    async savePeeks(uid, peeks) {
+      // mergeFields replaces the whole map, so answered and expired peeks disappear.
+      await setDoc(doc(db, "users", uid), { peeks }, { mergeFields: ["peeks"] });
     },
     async setPlacement(uid, placement) {
       await setDoc(doc(db, "users", uid), { placement }, { merge: true });

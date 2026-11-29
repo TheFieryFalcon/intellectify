@@ -5,6 +5,7 @@
  */
 import type { AchievementRecord, CourseProgress, Profile, StoredSkillState } from "./backend/types";
 import { roll } from "./activity";
+import { mergePeeks } from "./peeks.svelte";
 
 /** The state with more resolved questions wins (the more practiced one); ties go to the newer. */
 const better = (a: StoredSkillState | undefined, b: StoredSkillState | undefined): StoredSkillState | undefined => {
@@ -51,6 +52,7 @@ export function mergeProfile(target: Profile, from: Profile, day: string): Profi
     placement: target.placement ?? from.placement,
     daily: target.daily ?? from.daily,
     stats,
+    peeks: mergePeeks(target.peeks, from.peeks),
   };
 }
 

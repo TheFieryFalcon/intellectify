@@ -125,15 +125,11 @@
       <p class="muted">No questions yet</p>
       {#if entry.skill.hasTutorial}<p><a class="btn" href="/{data.course.id}/learn/{entry.skill.id}">Learn</a></p>{/if}
     {:else}
+      {@const learnFirst = !skillState && entry.skill.hasTutorial}
       <div class="actions">
-        {#if !skillState && entry.skill.hasTutorial}
-          <!-- First visit: Learn comes first, but is never required (SPEC §16.3). -->
-          <a class="btn primary" href="/{data.course.id}/learn/{entry.skill.id}">Learn</a>
-          <button class="btn" onclick={start}>Practice</button>
-        {:else}
-          <button class="btn primary" onclick={start}>Practice</button>
-          {#if entry.skill.hasTutorial}<a class="btn" href="/{data.course.id}/learn/{entry.skill.id}">Learn</a>{/if}
-        {/if}
+        <!-- Practice, then Learn. On a first visit Learn is the highlighted one, but never required (SPEC §16.3). -->
+        <button class="btn" class:primary={!learnFirst} onclick={start}>Practice</button>
+        {#if entry.skill.hasTutorial}<a class="btn" class:primary={learnFirst} href="/{data.course.id}/learn/{entry.skill.id}">Learn</a>{/if}
         {#if skillState}
           <label class="drop"><input type="checkbox" checked={skillState.dropTier} onchange={toggleDrop} /> Easier questions</label>
         {/if}

@@ -72,6 +72,8 @@ export interface Profile {
   shiftKeys?: Record<string, string | null>;
   /** Settings › Show rewards (SPEC §13): false hides the whole Lemma economy for this student. */
   showRewards?: boolean;
+  /** Solutions shown before answering (docs/proposal-solution-peek.md): question or generation key → time. */
+  peeks?: Record<string, number>;
 }
 
 /** A skill's rank and θ (null until resolved), as shown to other students. */
@@ -201,7 +203,7 @@ export interface MarkingJob {
   /** The result has been applied to θ, ranks, XP and achievements. */
   applied: boolean;
   /** What applying it did, shown under the mark like an auto-marked result (XP includes a daily bonus). */
-  effect?: { xp: number; lemmas?: number; outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number } | null;
+  effect?: { peeked?: boolean; xp: number; lemmas?: number; outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number } | null;
   /** Paste detector signals (SPEC §7.2): blocked outside pastes, bursts, seconds to answer. */
   signals?: { blocked: number; bursts: number; seconds: number } | null;
   /** One appeal per marked answer (SPEC §10.3). */
@@ -300,6 +302,8 @@ export interface Backend {
    * seconds, not per answer. Anonymous accounts keep their counters but stay off the public mirror.
    */
   savePublic(user: User, stats: ActivityStats | null, pub: PublicProfile, economy?: EconomySave | null): Promise<void>;
+  /** Save the solution peeks (replaces the whole map). */
+  savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
   saveSettings(uid: string, settings: Pick<Profile, "showRewards">): Promise<void>;
 
