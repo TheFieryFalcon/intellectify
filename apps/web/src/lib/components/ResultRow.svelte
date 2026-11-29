@@ -1,14 +1,11 @@
 <script lang="ts">
   /**
    * What answering did (SPEC §6.1, §13.11): outcome, θ and its change, score, rank, XP and Lemmas. Shown after
-   * an auto-marked question resolves and under a written answer's mark once it's applied. While it shows, a
-   * level-tier celebration waits (it plays after Next, or when the screen is left).
+   * an auto-marked question resolves and under a written answer's mark once it's applied.
    */
   import type { RankLevel } from "@intellectify/engine";
-  import { onMount } from "svelte";
   import RankDot from "./RankDot.svelte";
   import { RANK_LABEL, score } from "$lib/ranks";
-  import { hold } from "$lib/celebrations.svelte";
   import { answerLemmas } from "$lib/economy.svelte";
   import { currentEconomy } from "$lib/profile.svelte";
   import LemmaAmount from "./economy/LemmaAmount.svelte";
@@ -26,10 +23,6 @@
       .map((p) => [`${p.xp} XP${p.flat ? ` + ${p.flat} (Successor Function)` : ""}`, ...p.multipliers.map((m) => `× ${m.factor.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")} ${m.label}`), `= ${p.lemmas} ∴`].join(" "))
       .join("\n"),
   );
-  onMount(() => {
-    hold.count++;
-    return () => void (hold.count = Math.max(0, hold.count - 1));
-  });
 </script>
 
 <div class="result-row" class:lemmas={show}>
@@ -37,7 +30,7 @@
   <div><span class="k">θ</span><span class="v">{Math.round(theta)} <span class:up={deltaTheta >= 0} class:down={deltaTheta < 0}>{fmtDelta(deltaTheta)}</span></span></div>
   <div><span class="k">Score</span><span class="v">{score(theta)}</span></div>
   <div><span class="k">Rank</span><span class="v"><RankDot rank={rankAfter as RankLevel} label /></span></div>
-  <div><span class="k">{show ? "Earned" : "XP"}</span><span class="v xp">+{xp}{show ? " XP" : ""}{#if show} · <button type="button" class="chip" title={breakdown || undefined}><LemmaAmount value={total} sign /></button>{/if}</span></div>
+  <div><span class="k">{show ? "Earned" : "XP"}</span><span class="v xp">+{xp}{show ? " XP" : ""}{#if show} <button type="button" class="chip" title={breakdown || undefined}><LemmaAmount value={total} sign /></button>{/if}</span></div>
 </div>
 {#if show && live?.warp}
   <p class="warp">Time Warp +{live.warp.hours} h, <LemmaAmount value={live.warp.lemmas} sign /></p>

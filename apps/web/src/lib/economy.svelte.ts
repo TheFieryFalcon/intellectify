@@ -330,12 +330,17 @@ export class EconomyStore {
     return part;
   }
 
-  /** A level tier was reached (SPEC §13.7): its packs, in its era. */
-  onTier(key: string) {
+  /** A level tier was reached (SPEC §13.7): its packs, in its era. Returns how many packs it granted now (0 if it had to wait for loading). */
+  onTier(key: string): number {
+    let packs = 0;
     this.whenLoaded(() => {
       const idx = tierIndex(key);
-      if (idx > this.state.tierReached) this.apply(tierPacks(this.data!.config, this.state, idx, this.released).state);
+      if (idx <= this.state.tierReached) return;
+      const r = tierPacks(this.data!.config, this.state, idx, this.released);
+      packs = r.grants.reduce((t, g) => t + g.packs, 0);
+      this.apply(r.state);
     });
+    return packs;
   }
 
   /**
