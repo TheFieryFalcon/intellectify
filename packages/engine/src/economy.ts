@@ -707,7 +707,7 @@ export function openPack(cfg: EconomyConfig, s: EconomyState, uid: string, era: 
     if (!pool.length) pool = eraCards;
     if (rarity === "diamond") {
       // No duplicate Diamonds until every Diamond in the era is collected.
-      const missing = pool.filter((c) => !(cards[c.id]?.n > 0));
+      const missing = pool.filter((c) => !((cards[c.id]?.n ?? 0) > 0));
       if (missing.length) pool = missing;
     }
     const card = pool[Math.floor(rand() * pool.length)]!;
