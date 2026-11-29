@@ -186,7 +186,7 @@ describe("Lemma awards (SPEC §13.1)", () => {
   });
   it("adds Successor Function's flat bonus to resolved questions only", () => {
     const s = { ...emptyEconomy(), theorems: { successor: 3 } };
-    expect(lemmaAward(CFG, s, "question", 24, CTX).lemmas).toBe(30);
+    expect(lemmaAward(CFG, s, "question", 24, CTX).lemmas).toBe(28); // +4 flat at level 3
     expect(lemmaAward(CFG, s, "other", 20, CTX).lemmas).toBe(20);
   });
   it("multiplies by source theorems, Harmonic Series, Golden Ratio, corollaries and Axioms", () => {

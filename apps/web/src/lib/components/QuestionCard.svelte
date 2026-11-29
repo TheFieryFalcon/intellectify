@@ -31,7 +31,33 @@
     });
   /** A feature-entry part's answers, one per feature ("none" where None is ticked). */
   const featureAnswers = (st: PartState) => st.features.map((f, j) => (st.none[j] ? "none" : f));
-  let parts = $state<PartState[]>(fresh(question));
+  /**
+   * Attempts are kept in this browser until the question is resolved, so a reload doesn't give the
+   * tries back (keyed by question and its stem, so another variant starts fresh).
+   */
+  const SAVED_FOR_MS = 7 * 86_400_000;
+  const savedKey = (q: QuestionT) => `intellectify:attempts:${q.id}`;
+  const fingerprint = (q: QuestionT) => `${q.stem}\u0000${q.parts.map((p) => JSON.stringify(p.answer ?? null)).join("\u0000")}`;
+  function restore(q: QuestionT): PartState[] {
+    const base = fresh(q);
+    try {
+      const raw = JSON.parse(localStorage.getItem(savedKey(q)) ?? "null") as { f: string; at: number; parts: Pick<PartState, "attempts" | "solvedOn" | "done" | "message" | "marks">[] } | null;
+      if (!raw || raw.f !== fingerprint(q) || Date.now() - raw.at > SAVED_FOR_MS || raw.parts.length !== base.length) return base;
+      return base.map((st, i) => ({ ...st, ...raw.parts[i]! }));
+    } catch {
+      return base;
+    }
+  }
+  function saveAttempts() {
+    try {
+      const k = savedKey(question);
+      if (parts.every((p) => p.done) || parts.every((p) => p.attempts === 0 && !p.done)) localStorage.removeItem(k);
+      else localStorage.setItem(k, JSON.stringify({ f: fingerprint(question), at: Date.now(), parts: parts.map(({ attempts, solvedOn, done, message, marks }) => ({ attempts, solvedOn, done, message, marks })) }));
+    } catch {
+      /* storage blocked: attempts last until the page goes */
+    }
+  }
+  let parts = $state<PartState[]>(restore(question));
   let checking = $state(false);
   /** Paste detector signals for this answer (SPEC §7.2), shared with its fields. */
   const signals = newSignals();
@@ -95,6 +121,7 @@
       if (st.done && feats) st.marks = checker!.checkFeatures(feats, featureAnswers(st));
     });
     checking = false;
+    saveAttempts();
     if (parts.every((p) => p.done)) await finish();
   }
 
@@ -105,6 +132,7 @@
         p.message = null;
       }
     });
+    saveAttempts();
     await finish();
   }
 

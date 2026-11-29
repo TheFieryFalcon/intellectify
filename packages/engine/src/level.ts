@@ -3,7 +3,7 @@
  * Going from L to L + 1 costs 101 + 2L, plus an early-levels extra that is 60 at level 1 and shrinks
  * evenly to 0 at level 50: new students earn fast (first-visit, tutorial, rank-up and daily bonuses), so
  * the first levels take about 10 minutes each instead of a few. From level 50 the curve is unchanged.
- * At about 600 XP per hour, level 500 (Solarium) takes about 500 hours.
+ * At about 400 XP per hour, level 500 (Solarium) takes about 750 hours.
  */
 const CURVE = 101;
 /** The early-levels extra: EARLY_EXTRA × (EARLY_UNTIL − L) / (EARLY_UNTIL − 1) on top of level L's cost, for L < EARLY_UNTIL. */
@@ -70,38 +70,39 @@ export function levelProgress(xp: number): LevelProgress {
 }
 
 /* ───────────────────────── XP sources (SPEC §12.4, starting values) ───────────────────────── */
+// Every source was cut to two thirds of its earlier value (rounded); Lemmas follow XP, so they fell too.
 
-const CORRECT_XP: Record<number, number> = { 1: 10, 2: 16, 3: 24, 4: 36, 5: 60 };
-const RANK_UP_XP: Record<number, number> = { 1: 40, 2: 80, 3: 160, 4: 280, 5: 500 };
-const EFFORT_XP = 4;
+const CORRECT_XP: Record<number, number> = { 1: 7, 2: 11, 3: 16, 4: 24, 5: 40 };
+const RANK_UP_XP: Record<number, number> = { 1: 27, 2: 53, 3: 107, 4: 187, 5: 333 };
+const EFFORT_XP = 3;
 
 export const XP = {
   /** A resolved auto-marked question. `outcome` > 0 counts as correct, scaled by credit. */
   question(tier: number, outcome: number): number {
     if (outcome <= 0) return EFFORT_XP;
-    return Math.max(EFFORT_XP, Math.round((CORRECT_XP[Math.min(tier, 5)] ?? 60) * outcome));
+    return Math.max(EFFORT_XP, Math.round((CORRECT_XP[Math.min(tier, 5)] ?? 40) * outcome));
   },
   /** A marked free-response answer with rubric score s ∈ [0, 1]. */
   freeResponse(tier: number, s: number): number {
-    return Math.round(24 * tier * s);
+    return Math.round(16 * tier * s);
   },
-  tutorialFirstRead: 40,
-  sectionQuiz: 50,
-  unitQuiz: 100,
-  sectionChallenge: 200,
+  tutorialFirstRead: 27,
+  sectionQuiz: 33,
+  unitQuiz: 67,
+  sectionChallenge: 133,
   daily(tier: number): number {
-    return 30 + 10 * tier;
+    return 20 + Math.round((20 * tier) / 3);
   },
-  monthlyMilestone: 100,
+  monthlyMilestone: 67,
   rankUp(rank: number): number {
     return RANK_UP_XP[rank] ?? 0;
   },
   achievement(points: number): number {
-    return 4 * points;
+    return Math.round((8 * points) / 3);
   },
-  discussionPost: 20,
-  confirmedReport: 50,
-  firstVisitOfDay: 20,
+  discussionPost: 13,
+  confirmedReport: 33,
+  firstVisitOfDay: 13,
 } as const;
 
 /** A question answered again within this window earns no XP. */

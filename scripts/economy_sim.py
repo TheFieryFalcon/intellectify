@@ -33,7 +33,7 @@ import math
 import sys
 from dataclasses import dataclass, field, replace
 
-XP_PER_HOUR = 600  # §12.4: typical practice rate
+XP_PER_HOUR = 400  # §12.4: typical practice rate (two thirds of the earlier 600)
 
 
 @dataclass(frozen=True)
@@ -57,8 +57,8 @@ class Params:
     # The simulated student buys them, a tenth of the era's packs at a time, when they're the best value.
     pack_price0: float = 250
     buy_packs: bool = True
-    # Time Warp: days of Research credited per active hour (12 hours = 0.5).
-    time_warp: float = 0.5
+    # Time Warp: days of Research credited per active hour (12 hours every 600 XP, at 400 XP an hour).
+    time_warp: float = 1 / 3
     # Conjectures: first costs conj_cost0, each next costs conj_cost_step times more, each multiplies Research.
     conj_cost0: float = 50e6
     conj_cost_step: float = 10

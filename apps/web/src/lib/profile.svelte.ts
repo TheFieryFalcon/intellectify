@@ -40,6 +40,34 @@ const writeAnonPlacement = (p: Placement) => {
   }
 };
 
+/**
+ * The browser copy of the numbers the profile keeps (local-first): XP, activity counters, the daily record
+ * and when each question last earned XP. Written on every change; on load it's combined with the saved
+ * profile so a reload never lowers them, and XP the server missed is sent again.
+ */
+type LocalProfile = Pick<Profile, "xp" | "stats" | "daily" | "questionXpAt" | "lastVisitDay">;
+const localProfileKey = (uid: string) => `intellectify:profile:${uid}`;
+export function readLocalProfile(uid: string): LocalProfile | null {
+  try {
+    const l = JSON.parse(localStorage.getItem(localProfileKey(uid)) ?? "null") as LocalProfile | null;
+    return l && typeof l.xp === "number" ? l : null;
+  } catch {
+    return null;
+  }
+}
+/** The saved profile with the browser copy taken in; `xpMissing` is XP the browser has and the server doesn't. */
+export function combineProfile(saved: Profile, local: LocalProfile | null): { profile: Profile; xpMissing: number; visitMissing: boolean } {
+  if (!local) return { profile: saved, xpMissing: 0, visitMissing: false };
+  const times = { ...saved.questionXpAt };
+  for (const [k, t] of Object.entries(local.questionXpAt ?? {})) times[k] = Math.max(times[k] ?? 0, t);
+  const visit = (local.lastVisitDay ?? "") > (saved.lastVisitDay ?? "") ? local.lastVisitDay : saved.lastVisitDay;
+  return {
+    profile: { ...saved, xp: Math.max(saved.xp, local.xp), stats: mergeStats(saved.stats, local.stats), daily: newerDaily(saved.daily, local.daily ?? null), questionXpAt: times, lastVisitDay: visit },
+    xpMissing: Math.max(0, local.xp - saved.xp),
+    visitMissing: visit !== saved.lastVisitDay,
+  };
+}
+
 export interface LevelUp {
   level: number;
   tier: LevelTier;
@@ -87,6 +115,7 @@ export class ProfileStore {
   static readonly CONFIRM_NEW_MS = 1500;
 
   private schedule() {
+    this.saveLocal();
     this.dirty = true;
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.flush(), ProfileStore.PUBLISH_DELAY_MS);
@@ -146,12 +175,25 @@ export class ProfileStore {
         ...(this.user.joined ? { joined: this.user.joined } : {}),
         ...(eco ? { economy: eco } : {}),
       }, economy);
+      if (economy) this.economy.confirmSave(economy);
+      this.saveLocal();
     } catch {
       if (economy) this.economy.restoreSave(economy);
       // Keep the changes for the next try.
       this.pendingCourses = { ...courses, ...this.pendingCourses };
       this.pendingAchievements = { ...achievements, ...this.pendingAchievements };
       this.dirty = true;
+    }
+  }
+
+  /** Write the browser copy (see LocalProfile). */
+  saveLocal() {
+    if (!this.loaded || this.failed) return;
+    try {
+      const { xp, stats, daily, questionXpAt, lastVisitDay } = $state.snapshot(this.profile) as Profile;
+      localStorage.setItem(localProfileKey(this.user.uid), JSON.stringify({ xp, stats, daily, questionXpAt, lastVisitDay } satisfies LocalProfile));
+    } catch {
+      /* storage blocked: the server copy still saves */
     }
   }
 
@@ -191,7 +233,15 @@ export class ProfileStore {
         const again = await this.backend.loadProfile(this.user.uid).catch(() => null);
         if (again && (again.placement?.tiers || again.lastVisitDay || again.xp > loaded.xp)) loaded = again;
       }
-      this.profile = loaded;
+      const c = combineProfile(loaded, readLocalProfile(this.user.uid));
+      this.profile = c.profile;
+      // XP this browser earned that never reached the server (the page closed mid-save) goes out again.
+      if (c.xpMissing || c.visitMissing) {
+        void this.backend
+          .grantXp(this.user, { amount: c.xpMissing, ...(c.visitMissing && c.profile.lastVisitDay ? { visitDay: c.profile.lastVisitDay } : {}) })
+          .catch(() => {});
+        this.dirty = true;
+      }
     } catch (err) {
       this.loadError = (err as { code?: string }).code ?? (err as Error).message ?? null;
       // Not "a new student": the saved profile just didn't load. Save nothing this session, so nothing
@@ -215,6 +265,9 @@ export class ProfileStore {
     if (this.profile.shiftKeys) storeShiftOverrides(this.profile.shiftKeys);
     this.profile = { ...this.profile, stats: roll(this.profile.stats, perthDay()) };
     this.loaded = true;
+    // Counters only this browser had are saved with the next batched write.
+    if (this.dirty) this.schedule();
+    else this.saveLocal();
     const today = perthDay();
     if (this.profile.lastVisitDay !== today) await this.grant(XP.firstVisitOfDay, { visitDay: today });
     // Only now that the profile has loaded: name, email and last seen.

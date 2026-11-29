@@ -97,6 +97,59 @@ export const beginAnswer = () => (answerLemmas.current = { parts: [], warp: null
 
 const tierIndex = (key: string) => LEVEL_TIERS.findIndex((t) => t.key === key);
 
+/**
+ * The browser copy of the economy (local-first): the state as this browser last saw it, the Lemmas earned
+ * and spent that haven't reached the server yet, and the saves sent but not yet confirmed. It's written on
+ * every change, so a reload inside the batched-save window loses nothing.
+ */
+interface LocalEconomy {
+  state: EconomyState;
+  pendingEarned: number;
+  pendingSpent: number;
+  inflight: InFlight[];
+}
+/** A save sent with id `id`; it landed once the saved copy lists the id in `saveIds`. */
+interface InFlight {
+  id: string;
+  earned: number;
+  spent: number;
+}
+/** How many recent save ids the saved copy keeps. */
+const SAVE_IDS = 20;
+const localKey = (uid: string) => `intellectify:economy:${uid}`;
+export function readLocalEconomy(uid: string): LocalEconomy | null {
+  try {
+    const l = JSON.parse(localStorage.getItem(localKey(uid)) ?? "null") as LocalEconomy | null;
+    return l?.state ? { state: { ...emptyEconomy(), ...l.state }, pendingEarned: l.pendingEarned || 0, pendingSpent: l.pendingSpent || 0, inflight: l.inflight ?? [] } : null;
+  } catch {
+    return null;
+  }
+}
+const newSaveId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+/**
+ * The browser copy combined with the saved copy: never lower than either, with this browser's unsaved
+ * increments (and sends that never landed) on top of the saved counters.
+ */
+export function combineEconomy(local: LocalEconomy | null, saved: EconomyState | null): { state: EconomyState; pendingEarned: number; pendingSpent: number } {
+  if (!local) return { state: saved ?? emptyEconomy(), pendingEarned: 0, pendingSpent: 0 };
+  const landed = new Set(saved?.saveIds ?? []);
+  let pendingEarned = local.pendingEarned;
+  let pendingSpent = local.pendingSpent;
+  for (const f of local.inflight) {
+    if (landed.has(f.id)) continue;
+    pendingEarned += f.earned;
+    pendingSpent += f.spent;
+  }
+  const base = saved ?? emptyEconomy();
+  const merged = saved ? mergeEconomy(local.state, saved) : local.state;
+  return {
+    state: { ...merged, lemmasEarned: base.lemmasEarned + pendingEarned, lemmasSpent: base.lemmasSpent + pendingSpent, researchCreditedAt: saved?.researchCreditedAt ?? local.state.researchCreditedAt, saveIds: saved?.saveIds ?? [] },
+    pendingEarned,
+    pendingSpent,
+  };
+}
+
 export class EconomyStore {
   state = $state<EconomyState>(emptyEconomy());
   data = $state<EconomyData | null>(null);
@@ -112,6 +165,10 @@ export class EconomyStore {
   /** Earned and spent since the last successful save; they go out as increments. */
   private pendingEarned = 0;
   private pendingSpent = 0;
+  /** Saves sent and not yet confirmed (see LocalEconomy). */
+  private inflight: InFlight[] = [];
+  private sending = false;
+  private retouch = false;
   /** Awards and events that arrived before the economy loaded, applied once it has. */
   private queued: (() => void)[] = [];
   /** Run now if loaded, else once loaded (never if the load failed). */
@@ -164,13 +221,20 @@ export class EconomyStore {
     try {
       this.data = await loadEconomyData();
       const saved = await withRetry(() => this.backend.loadEconomy(this.user.uid));
-      this.state = saved ?? emptyEconomy();
+      const c = combineEconomy(readLocalEconomy(this.user.uid), saved);
+      this.state = c.state;
+      this.pendingEarned = c.pendingEarned;
+      this.pendingSpent = c.pendingSpent;
+      this.inflight = [];
     } catch {
       this.failed = true;
       this.loaded = true;
       return;
     }
     this.loaded = true;
+    this.saveLocal();
+    // Lemmas from a session that closed before its batched save go out with the next one.
+    if (this.pendingEarned || this.pendingSpent) this.profile.touch();
     // Packs for level tiers already reached before the economy existed count once.
     const idx = tierIndex(this.profile.progress.tier.key);
     if (idx > this.state.tierReached) this.apply(tierPacks(this.data.config, this.state, idx, this.released).state);
@@ -196,6 +260,7 @@ export class EconomyStore {
       });
       // The transaction wrote lemmasEarned directly: take it in without counting it as pending.
       this.state = { ...this.state, lemmasEarned: this.state.lemmasEarned + credited.lemmas, researchHours: this.state.researchHours + credited.hours, researchCreditedAt: saved.researchCreditedAt };
+      this.saveLocal();
     } catch {
       /* offline or refused: tried again later; being away never loses anything */
     }
@@ -207,6 +272,7 @@ export class EconomyStore {
     this.pendingSpent += Math.max(0, next.lemmasSpent - this.state.lemmasSpent);
     this.state = next;
     if (!this.failed) {
+      this.saveLocal();
       this.profile.touch();
       for (const fn of changeListeners) fn();
     }
@@ -428,27 +494,61 @@ export class EconomyStore {
    */
   async takeSave(): Promise<EconomySave | null> {
     if (!this.loaded || this.failed) return null;
+    // One save at a time: a second would send the first's increments again.
+    if (this.sending) {
+      this.retouch = true;
+      return null;
+    }
     let saved: EconomyState | null;
     try {
       saved = await this.backend.loadEconomy(this.user.uid);
     } catch {
       throw new Error("economy: couldn't read the saved copy");
     }
-    const earned = this.pendingEarned;
-    const spent = this.pendingSpent;
-    if (saved) {
-      const merged = mergeEconomy(this.state, saved);
-      this.state = { ...merged, lemmasEarned: saved.lemmasEarned + earned, lemmasSpent: saved.lemmasSpent + spent, researchCreditedAt: saved.researchCreditedAt ?? this.state.researchCreditedAt };
-    }
+    // Earlier sends that never landed (a failed save may still have committed: the saved ids tell) go
+    // back into the increments.
+    const c = combineEconomy({ state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight }, saved);
+    this.inflight = [];
+    const earned = c.pendingEarned;
+    const spent = c.pendingSpent;
+    const id = newSaveId();
+    this.state = { ...c.state, saveIds: [...(saved?.saveIds ?? []), id].slice(-SAVE_IDS) };
     this.pendingEarned = 0;
     this.pendingSpent = 0;
+    this.inflight = [{ id, earned, spent }];
+    this.sending = true;
+    this.saveLocal();
     const { lemmasEarned: _e, lemmasSpent: _s, researchCreditedAt: _r, ...fields } = $state.snapshot(this.state) as EconomyState;
     return { fields, earned, spent };
   }
-  /** The save failed: keep the increments for the next one. */
-  restoreSave(s: EconomySave) {
-    this.pendingEarned += s.earned;
-    this.pendingSpent += s.spent;
+  /** The save went through. */
+  confirmSave(s: EconomySave) {
+    this.inflight = this.inflight.filter((f) => !s.fields.saveIds?.includes(f.id));
+    this.sending = false;
+    this.saveLocal();
+    if (this.retouch) this.profile.touch();
+    this.retouch = false;
+  }
+  /**
+   * The save failed. It stays in flight: the next save reads the saved copy and sends it again unless it
+   * landed after all, so it's never lost or counted twice.
+   */
+  restoreSave(_s: EconomySave) {
+    this.sending = false;
+    this.retouch = false;
+    this.saveLocal();
+    this.profile.touch();
+  }
+
+  /** Write the browser copy (local-first: every change lands here at once). */
+  private saveLocal() {
+    if (this.failed || !this.loaded) return;
+    try {
+      const l: LocalEconomy = { state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight };
+      localStorage.setItem(localKey(this.user.uid), JSON.stringify(l));
+    } catch {
+      /* storage blocked or full: the batched save still runs */
+    }
   }
 
   /** The public mirror's economy (SPEC §13.10). */

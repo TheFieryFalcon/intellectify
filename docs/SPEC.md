@@ -999,48 +999,48 @@ A public profile shows:
 Phase 1: `/profile/<uid>` (the name in the header links to your own) shows name, level, tier and XP; problems, daily streak and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
 
 ### 12.4 Global level
-One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 500 hours of activity over an ATAR career. There is no level cap.
+One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 750 hours of activity over an ATAR career. There is no level cap.
 
 **Level curve.**
 - The XP needed to go from level L to L + 1 is **101 + 2L**, plus an **early extra** below level 50: 60 at level 1, shrinking evenly to 0 at level 50 (each level's extra rounded to a whole number). New students earn much faster than the long-run rate (first-visit, first-read, rank-up and daily bonuses all come early), so without it the first levels came every few minutes; with it, level 1 → 2 costs 163 XP, about **10 minutes** of early play, and costs rise to 200 by level 49. From level 50 the curve is unchanged.
 - So the total XP needed to reach level L is **(L − 1)(L + 101)** plus the early extras of levels 1 to L − 1 (1,500 in all from level 50 on).
-- The hours below assume about **600 XP per hour** of typical practice (tunable).
+- The hours below assume about **400 XP per hour** of typical practice (tunable). Every XP source was cut to two thirds of its earlier value (from about 600 XP an hour); the curve didn't change.
 
 **Level tiers** use the same ladder as ranks and achievements, with Unranked called **Basic** here. The tier designs match the rank and achievement visuals (§12.1).
 
 | Tier | Levels | Total XP to reach | ≈ Hours |
 |---|---|---|---|
 | Basic | 1–9 | 0 | 0 |
-| Bronze | 10–24 | 1,495 | 2.5 |
-| Silver | 25–49 | 4,127 | 7 |
-| Gold | 50–99 | 8,899 | 15 |
-| Platinum | 100–149 | 21,399 | 36 |
-| Diamond | 150–199 | 38,899 | 65 |
-| Ruby | 200–299 | 61,399 | 102 |
-| Tanzanite | 300–399 | 121,399 | 202 |
-| Vibranium | 400–499 | 201,399 | 336 |
-| Solarium | 500–749 | 301,399 | 502 |
-| Antimatter | 750+ | 638,899 | 1,065 |
+| Bronze | 10–24 | 1,495 | 3.7 |
+| Silver | 25–49 | 4,127 | 10 |
+| Gold | 50–99 | 8,899 | 22 |
+| Platinum | 100–149 | 21,399 | 53 |
+| Diamond | 150–199 | 38,899 | 97 |
+| Ruby | 200–299 | 61,399 | 153 |
+| Tanzanite | 300–399 | 121,399 | 303 |
+| Vibranium | 400–499 | 201,399 | 503 |
+| Solarium | 500–749 | 301,399 | 753 |
+| Antimatter | 750+ | 638,899 | 1,597 |
 
 **XP sources** (starting values, tunable):
 
 | Activity | XP |
 |---|---|
-| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 10, Tier 2 → 16, Tier 3 → 24, Tier 4 → 36, Tier 5 → 60. Wrong or given up: 4 (effort) |
-| Free-response marked | 24 × tier × rubric score; a fifth of that for a question already answered (any time) |
-| Read a tutorial (first time per skill; re-reads earn 0) | 40, once the end is reached **and** the page has been in view for the tutorial's reading time at 600 words a minute (maths counts as one word, diagrams none), so scrolling straight to the end earns nothing |
-| Finish a section quiz / unit quiz | +50 / +100 bonus |
-| Finish a Section Challenge | +200 bonus |
-| Solve the daily problem | 30 + 10 × tier (on the first solve of each day's problem, per year group; solved means 100%, auto-marked or written) |
-| Score a monthly Tier 6 milestone | 100 per milestone |
-| Rank up in a skill or response skill | Bronze 40, Silver 80, Gold 160, Platinum 280, Diamond 500 |
-| Earn an achievement | 4 × its points |
-| Play a Frontline game | 80, plus 40 for first place |
-| Play a 1v1 minigame (Divide, Draft, Exam Board) | 50, plus 30 for a win |
-| Play a Race game | 20, plus 10 for a win |
-| Post a solution in a discussion | 20 (max 3 a day) |
-| An error report confirmed by the owner (§11.4) | 50 |
-| First visit of the day | 20 |
+| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 7, Tier 2 → 11, Tier 3 → 16, Tier 4 → 24, Tier 5 → 40. Wrong or given up: 3 (effort) |
+| Free-response marked | 16 × tier × rubric score; a fifth of that for a question already answered (any time) |
+| Read a tutorial (first time per skill; re-reads earn 0) | 27, once the end is reached **and** the page has been in view for the tutorial's reading time at 600 words a minute (maths counts as one word, diagrams none), so scrolling straight to the end earns nothing |
+| Finish a section quiz / unit quiz | +33 / +67 bonus |
+| Finish a Section Challenge | +133 bonus |
+| Solve the daily problem | 20 + ⅔ × 10 × tier, rounded (on the first solve of each day's problem, per year group; solved means 100%, auto-marked or written) |
+| Score a monthly Tier 6 milestone | 67 per milestone |
+| Rank up in a skill or response skill | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333 |
+| Earn an achievement | ⅔ × 4 × its points, rounded |
+| Play a Frontline game | 53, plus 27 for first place |
+| Play a 1v1 minigame (Divide, Draft, Exam Board) | 33, plus 20 for a win |
+| Play a Race game | 13, plus 7 for a win |
+| Post a solution in a discussion | 13 (max 3 a day) |
+| An error report confirmed by the owner (§11.4) | 33 |
+| First visit of the day | 13 |
 
 **Rules.**
 - **XP per minute is roughly the same across tiers.** A Tier 4 question takes longer than a Tier 1 but pays more, so there is no XP reason to farm easy questions. Hard work is never punished.
@@ -1092,7 +1092,7 @@ Theorems are bought with Lemmas and have levels. Level n + 1 costs **base × gro
 
 | Theorem | Boosts | Per level | Base cost | Growth | Requires |
 |---|---|---|---|---|---|
-| Successor Function | Resolved questions | +2 ∴ flat per question | 50 | 1.15 | — |
+| Successor Function | Resolved questions | +⁴⁄₃ ∴ flat per question per level, rounded (two thirds of the earlier +2) | 50 | 1.15 | — |
 | Distributive Law | Quiz, unit quiz and Challenge bonuses | +10% | 200 | 1.15 | Successor Function 5 |
 | Geometric Series | Daily problem | +1% × (1 + r + r² + … + r^(k−1)), r = 0.95, k = days solved ever (approaches +20%) | 300 | 1.15 | Successor Function 5 |
 | Intermediate Value Theorem | Rank-ups (skills and response skills) | +15% | 400 | 1.15 | Distributive Law 3 |
@@ -1126,7 +1126,7 @@ Research comes from **institutes**: one per era, bought with Lemmas and staffed 
   - **Why this schedule:** it was fitted with `scripts/economy_sim.py` to the calibration targets below. With a slot only every second copy, a day of Research at 400 hours would be worth about 10 hours of practice instead of 20, because a newly built institute starts with 1 copy and its era's packs have only just unlocked (§13.7). Above 12, a higher cap moves Rank-into-Rank by less than 10 hours.
   - A card fills one slot at most. **Unslotted cards give nothing to Research**; collecting still counts toward set completion (its corollary and frame) and the Cards collected board.
   - A new card never replaces a slotted one by itself.
-- **Time Warp.** Every 600 XP earned (about one active hour of practice) instantly credits **12 hours of Research** at the current rate.
+- **Time Warp.** Every 600 XP earned (about 1.5 active hours of practice) instantly credits **12 hours of Research** at the current rate.
   - It inherits XP's repeat rules and daily caps, so it rewards practice and can't be farmed.
   - Over a day, Research comes to about (1 + ½ × hours played) days' worth. Students who practice more keep pace in active hours, not just in calendar time.
   - Shown as a meter in the hub summary (**Time Warp 420 / 600 XP**), and in the result row of the answer that fires it: **Time Warp +12 h, +5.4 k∴** (§13.11).
@@ -1139,25 +1139,25 @@ Research comes from **institutes**: one per era, bought with Lemmas and staffed 
 
   | Hours played | Practice (∴/hour) | Research (∴/day) | Ratio | Axioms | Conjectures |
   |---|---|---|---|---|---|
-  | 100 | 5.88 k | 377 | 0.06 | 4 | 0 |
-  | 200 | 9.59 k | 11.5 k | 1.2 | 6 | 0 |
-  | 300 | 15.0 k | 87.1 k | 5.8 | 8 | 0 |
-  | 400 | 22.9 k | 673 k | 29 | 10 | 0 |
-  | 500 | 34.9 k | 13.1 M | 370 | 14 | 1 |
-  | 600 | 89.4 k | 167 T | 1.9 billion | 18 | 8 |
-  | 700 | 158 k | 2.43 P | 15 billion | 18 | 10 |
+  | 100 | 3.30 k | 40 | 0.01 | 3 | 0 |
+  | 200 | 5.58 k | 3.94 k | 0.7 | 5 | 0 |
+  | 300 | 8.23 k | 27.0 k | 3.3 | 7 | 0 |
+  | 400 | 12.9 k | 208 k | 16 | 9 | 0 |
+  | 500 | 17.8 k | 628 k | 35 | 12 | 0 |
+  | 600 | 29.6 k | 306 M | 10,000 | 15 | 2 |
+  | 700 | 79.4 k | 630 T | 7.9 billion | 18 | 9 |
 
   - **Early game:** practice is how Lemmas are earned.
-  - **Around 200 hours:** a student who skips a day loses little, because Research already out-earns their typical 45 minutes of practice.
-  - **From about 400 hours:** a day of Research equals about 30 hours of practice, so Lemmas stop being a constraint.
-  - **From about 450 hours:** Conjectures take over. Each one multiplies Research by 2.5 and helps pay for the next, so growth compounds through the large cardinals.
-- **The end goal: Rank-into-Rank after about 1.4 years of 1.5 hours a day** (about 750 active hours). The Axiom thresholds were fitted to that student's curve before bought packs joined the model; buying packs makes it faster, and that's intended. Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
+  - **Around 250 hours:** a student who skips a day loses little, because Research already out-earns their typical 45 minutes of practice.
+  - **From about 500 hours:** a day of Research equals about 35 hours of practice, so Lemmas stop being a constraint.
+  - **From about 500 hours:** Conjectures take over. Each one multiplies Research by 2.5 and helps pay for the next, so growth compounds through the large cardinals.
+- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 840 active hours). The Axiom thresholds were fitted to that student's curve (then about 750 hours) before bought packs joined the model and before XP and Lemma gains were cut to two thirds; they weren't refitted after the cut. Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
 
   | Play per day | Rank-into-Rank (active hours) | Calendar time |
   |---|---|---|
-  | 45 minutes | about 595 | 2.2 years |
-  | 1.5 hours | about 750 | 1.4 years |
-  | 3 hours | about 905 | 0.8 years |
+  | 45 minutes | about 665 | 2.4 years |
+  | 1.5 hours | about 840 | 1.5 years |
+  | 3 hours | about 1,030 | 0.9 years |
 
   Playing more gets there sooner on the calendar but takes more active hours, because there are fewer days for Research to run. The Time Warp keeps that gap small.
 - **Crediting:** in whole hours, whenever the app next loads. There's no cap and no collect button. Elapsed time comes from Firestore server timestamps, so changing the device clock gains nothing.
@@ -1169,7 +1169,7 @@ Conjectures are famous problems that the student's institutes "prove", one at a 
 - **Effect:** each proven Conjecture **multiplies Research by 2.5**, permanently. The multipliers stack (×2.5, ×6.25, ×15.6, …).
 - **Why the numbers work:** costs grow 10× while Research grows only 2.5×, so each Conjecture takes longer to reach than the one before. Growth compounds without running away, and the large cardinals arrive spread out rather than all at once.
 - **Shown:** the Conjectures list shows every entry with its cost, its statement in one plain line, and when and by whom it was really proved. Proven ones carry a **Proved** chip.
-- **The last two are the very end of the ladder**, after Rank-into-Rank: at 1.5 hours a day, about 1,050 and 1,550 active hours. The Riemann Hypothesis was proved only in November 2026, and P versus NP is still open: in Intellectify, Research can settle it; in the real world, nobody has.
+- **The last two are the very end of the ladder**, after Rank-into-Rank: at 1.5 hours a day, about 1,180 and 1,680 active hours. The Riemann Hypothesis was proved only in November 2026, and P versus NP is still open: in Intellectify, Research can settle it; in the real world, nobody has.
 
 | # | Conjecture | Cost | Statement | Really proved |
 |---|---|---|---|---|
@@ -1416,6 +1416,8 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
 - **Implementation notes:**
   - The store is `apps/web/src/lib/economy.svelte.ts`, created with the profile. Every XP grant names its source (question, quiz, daily, rank-up, achievement, other) and pays its Lemmas there; awards that arrive before the economy loads wait for it.
   - `lemmasEarned` and `lemmasSpent` are saved as **increments**, so two tabs never overwrite each other's earnings or purchases; everything else is merged with the latest saved copy before each save (counters take the larger value, collections the union).
+  - **Local-first:** every change is written at once to a browser copy (`localStorage`: the state, the increments not yet sent, and the saves sent but not yet confirmed); the batched save reaches Firestore within 15 seconds. On load the browser copy is combined with the saved one (never lowering either), so a reload inside the save window loses nothing. Each save carries an id, and the saved copy keeps the last 20 (`saveIds`): a send the server never confirmed is sent again unless its id is there, so it's never lost or counted twice. The profile keeps the same kind of copy of XP, the activity counters, the daily record and question XP times; XP the server missed is granted again on the next load.
+  - **Attempts** used on a question are kept in the browser until it's resolved, so a reload doesn't give tries back.
   - **Research** is credited in a Firestore transaction: the app stamps a server timestamp on the document, reads it back, and moves `researchCreditedAt` forward by whole hours, keeping the remainder. The rules refuse a `researchCreditedAt` after `request.time` or before the saved one. Crediting runs on load and every 10 minutes while the app is open.
   - **Retroactive grants:** level tiers and achievements reached before the economy existed pay their packs once, the first time the economy loads.
   - **Pack prices:** Antiquity 250 ∴, then an eighth of each era's institute (×15 an era). `economy_sim.py` includes buying them.
@@ -2020,7 +2022,7 @@ netlify/functions/     mark, transcribe, ink
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
 **To tune in Phase 1**
-- XP values and the ~600 XP/hour assumption, checked against real usage so that level 500 stays at roughly 500 hours (§12.4).
+- XP values and the ~400 XP/hour assumption, checked against real usage so that level 500 stays at roughly 750 hours (§12.4).
 
 **To tune when the economy ships**
 - Lemma rates, institute and Conjecture costs and outputs, and the Time Warp (against the calibration targets in §13.3, including Rank-into-Rank after about 1.4 years of 1.5 hours a day, with bought packs), theorem costs and effects, corollary sizes, Axiom thresholds, pack sources, odds, pity (80 packs) and shop prices, per-era pack prices, and the staff-slot schedule (copies per extra slot and the cap, §13.3) (§13), so that an era set takes weeks, not days, and the whole collection stays a long-term goal.

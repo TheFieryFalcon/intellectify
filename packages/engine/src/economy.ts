@@ -230,6 +230,8 @@ export interface EconomyState {
   fullWeeks: string[];
   /** The end of the last hub visit (SPEC §13.11 "Since last visit"). */
   lastVisit: { balance: number; earned: number; researchHours: number } | null;
+  /** Ids of the latest batched saves that reached the server, so a browser knows which of its sends landed. */
+  saveIds?: string[];
 }
 
 export const emptyEquipped = (): Equipped => ({ theme: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
@@ -394,7 +396,8 @@ export const geometricPerLevel = (k: number) => (0.01 * (1 - 0.95 ** Math.max(0,
 export function theoremEffect(id: TheoremId, level: number, ctx: Pick<EconomyContext, "questions" | "dailyDays">): number {
   switch (id) {
     case "successor":
-      return 2 * level;
+      // Two thirds of the earlier 2 a level, like every other Lemma gain.
+      return Math.round((4 * level) / 3);
     case "distributive":
       return 0.1 * level;
     case "geometric":
