@@ -60,12 +60,14 @@
   .hero { margin-bottom: 12px; }
   .banner-wrap { position: relative; height: 140px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
   .banner-wrap :global(.banner) { height: 140px; }
-  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: -34px; padding: 0 16px; position: relative; flex-wrap: wrap; }
-  .namebox { display: inline-flex; align-items: center; gap: 10px; background: var(--surface); padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); flex-wrap: wrap; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: -34px; padding: 0 16px 0 0; position: relative; flex-wrap: wrap; }
+  .namebox { margin-left: 16px; display: inline-flex; align-items: center; gap: 10px; background: var(--surface); padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); flex-wrap: wrap; }
   .name { margin: 0; font-size: 28px; position: relative; }
-  .titleline { display: flex; gap: 8px; align-items: center; margin: 6px 0 0 4px; min-height: 22px; }
+  .titleline { display: flex; gap: 8px; align-items: center; margin: 6px 0 0; min-height: 22px; }
   .showcase { display: flex; gap: 8px; align-items: flex-end; }
   .edit { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; padding: 2px 4px; cursor: pointer; text-decoration: underline; }
+  /* Add title starts the line, so its text sits on the content edge. */
+  .titleline .edit:first-child { padding-left: 0; }
   .edit.b { position: absolute; top: 8px; right: 10px; background: var(--surface); border-radius: 6px; padding: 3px 8px; text-decoration: none; border: 1px solid var(--line); }
   .edits { display: inline-flex; gap: 4px; }
   /* Era frames (SPEC §13.7): from completed sets only. */

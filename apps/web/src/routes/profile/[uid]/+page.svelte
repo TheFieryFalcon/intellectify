@@ -171,7 +171,7 @@
 </div>
 
 <style>
-  .lvl { font-size: 13px; display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 0 4px; }
+  .lvl { font-size: 13px; display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 0; }
   .in { font-family: var(--font-display); color: #9aa4b1; }
   .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 18px; }
   .facts div { display: flex; flex-direction: column; }

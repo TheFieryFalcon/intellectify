@@ -170,7 +170,7 @@
   header { border-bottom: 1px solid var(--line); background: var(--surface); }
   .bar { max-width: 1320px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; }
-  nav { display: flex; align-items: center; gap: 14px; }
+  nav { display: flex; align-items: baseline; gap: 14px; }
   nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
   nav a.who { font-size: 13px; color: var(--muted); font-weight: 400; }
   nav a.settings { font-size: 13px; color: var(--muted); font-weight: 400; }

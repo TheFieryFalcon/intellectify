@@ -164,8 +164,9 @@
 <style>
   .hub { position: relative; padding-top: 8px; }
   .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(6px); padding-bottom: 4px; }
-  .tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 8px 0 0; margin: 0; align-items: center; }
-  .tab { font: inherit; font-family: var(--font-display); font-size: 15px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-archive); padding: 6px 10px; cursor: pointer; min-height: 40px; }
+  .tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 8px 0 0; margin: 0; align-items: center; }
+  .tab { font: inherit; font-family: var(--font-display); font-size: 15px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-archive); padding: 6px 0; cursor: pointer; min-height: 40px; }
+  /* No side padding: the first tab's text and its underline start on the content edge. */
   .tab .pl { font-size: 12px; }
   .tab.on { border-bottom-color: var(--gilt); }
   .tab:focus-visible { outline: 2px solid var(--gilt); }
@@ -179,7 +180,7 @@
   @media (max-width: 640px) {
     .top { position: static; }
     .tabs { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 6px 0; border-bottom: 1px solid var(--line); }
-    .menu-btn { display: flex; gap: 8px; align-items: center; font: inherit; font-family: var(--font-display); font-size: 16px; background: none; border: 0; color: var(--ink-archive); min-height: 44px; cursor: pointer; }
+    .menu-btn { display: flex; gap: 8px; align-items: center; font: inherit; font-family: var(--font-display); font-size: 16px; background: none; border: 0; padding: 0; color: var(--ink-archive); min-height: 44px; cursor: pointer; }
     .tabs ul { display: none; flex-direction: column; align-items: stretch; }
     .tabs ul.shown { display: flex; }
     .later { margin: 6px 0 0; }

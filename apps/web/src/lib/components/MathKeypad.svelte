@@ -51,7 +51,7 @@
 </script>
 
 {#snippet keyButton(key: Key)}
-  <button type="button" class="key" title={key.name} aria-label={key.name} onpointerdown={(e) => e.preventDefault()} onclick={() => oninsert(key)}>{@html face(key)}</button>
+  <button type="button" class="key" class:fit={faceOf(key).includes("matrix")} title={key.name} aria-label={key.name} onpointerdown={(e) => e.preventDefault()} onclick={() => oninsert(key)}>{@html face(key)}</button>
 {/snippet}
 
 <div class="keypad {skinClass}" style={skinVars} class:closed={!open}>
@@ -99,6 +99,8 @@
   .key:active { background: var(--accent-soft); }
   .key:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .key :global(.katex) { font-size: 1em; }
+  /* Vectors and matrices are taller and wider than other faces: smaller, so their brackets stay inside the key. */
+  .key.fit { font-size: 10.5px; }
 
   /* Keypad skins (SPEC §13.6, §13.8): cosmetic only. Every skin sets its own key, text and chrome colors, so
      glyphs stay readable on light and dark pages. Shop skins are geometric, in the student's color. */

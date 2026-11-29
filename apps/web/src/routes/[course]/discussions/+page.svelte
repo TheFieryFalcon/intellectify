@@ -108,7 +108,7 @@
   .search { flex: 1 1 200px; max-width: 320px; }
   .threads { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
   .threads li + li { border-top: 1px solid var(--line); }
-  .threads a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; color: var(--ink); text-decoration: none; }
+  .threads a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 14px; color: var(--ink); text-decoration: none; }
   .threads a:hover { background: var(--region); }
   .title { font-weight: 500; }
   .meta { font-size: 12px; grid-column: 1; }
