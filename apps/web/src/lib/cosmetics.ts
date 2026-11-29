@@ -1,6 +1,6 @@
 /**
  * Every cosmetic by slot (SPEC §13.8–13.9): shop items, Axiom cosmetics, era frames and titles, with the
- * condition a locked one shows ("Axiom Union, 700 k∴", "Machine Age set", "Achievement: Keystone").
+ * condition a locked one shows ("Axiom Union, 500 k∴", "Machine Age set", "Achievement: Keystone").
  */
 import { lemmasShort, themeTokens, type CosmeticSlot, type CosmeticStyle, type EconomyConfig, type ThemeTokens } from "@intellectify/engine";
 import type { TitleInfo } from "./titles.svelte";

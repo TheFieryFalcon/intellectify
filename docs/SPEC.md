@@ -1139,25 +1139,25 @@ Research comes from **institutes**: one per era, bought with Lemmas and staffed 
 
   | Hours played | Practice (∴/hour) | Research (∴/day) | Ratio | Axioms | Conjectures |
   |---|---|---|---|---|---|
-  | 100 | 3.30 k | 40 | 0.01 | 3 | 0 |
-  | 200 | 5.58 k | 3.94 k | 0.7 | 5 | 0 |
-  | 300 | 8.23 k | 27.0 k | 3.3 | 7 | 0 |
-  | 400 | 12.9 k | 208 k | 16 | 9 | 0 |
-  | 500 | 17.8 k | 628 k | 35 | 12 | 0 |
-  | 600 | 29.6 k | 306 M | 10,000 | 15 | 2 |
+  | 100 | 3.45 k | 85 | 0.02 | 4 | 0 |
+  | 200 | 5.81 k | 4.90 k | 0.8 | 6 | 0 |
+  | 300 | 8.54 k | 29.2 k | 3.4 | 8 | 0 |
+  | 400 | 13.4 k | 260 k | 19 | 10 | 0 |
+  | 500 | 18.4 k | 646 k | 35 | 13 | 0 |
+  | 600 | 32.1 k | 1.43 G | 45,000 | 16 | 3 |
   | 700 | 79.4 k | 630 T | 7.9 billion | 18 | 9 |
 
   - **Early game:** practice is how Lemmas are earned.
   - **Around 250 hours:** a student who skips a day loses little, because Research already out-earns their typical 45 minutes of practice.
   - **From about 500 hours:** a day of Research equals about 35 hours of practice, so Lemmas stop being a constraint.
   - **From about 500 hours:** Conjectures take over. Each one multiplies Research by 2.5 and helps pay for the next, so growth compounds through the large cardinals.
-- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 840 active hours). The Axiom thresholds were fitted to that student's curve (then about 750 hours) before bought packs joined the model and before XP and Lemma gains were cut to two thirds; they weren't refitted after the cut. Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
+- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 825 active hours). The Axiom thresholds are fitted to that student's curve, bought packs included (refitted after XP and Lemma gains were cut to two thirds). Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
 
   | Play per day | Rank-into-Rank (active hours) | Calendar time |
   |---|---|---|
-  | 45 minutes | about 665 | 2.4 years |
-  | 1.5 hours | about 840 | 1.5 years |
-  | 3 hours | about 1,030 | 0.9 years |
+  | 45 minutes | about 650 | 2.4 years |
+  | 1.5 hours | about 825 | 1.5 years |
+  | 3 hours | about 1,010 | 0.9 years |
 
   Playing more gets there sooner on the calendar but takes more active hours, because there are fewer days for Research to run. The Time Warp keeps that gap small.
 - **Crediting:** in whole hours, whenever the app next loads. There's no cap and no collect button. Elapsed time comes from Firestore server timestamps, so changing the device clock gains nothing.
@@ -1169,7 +1169,7 @@ Conjectures are famous problems that the student's institutes "prove", one at a 
 - **Effect:** each proven Conjecture **multiplies Research by 2.5**, permanently. The multipliers stack (×2.5, ×6.25, ×15.6, …).
 - **Why the numbers work:** costs grow 10× while Research grows only 2.5×, so each Conjecture takes longer to reach than the one before. Growth compounds without running away, and the large cardinals arrive spread out rather than all at once.
 - **Shown:** the Conjectures list shows every entry with its cost, its statement in one plain line, and when and by whom it was really proved. Proven ones carry a **Proved** chip.
-- **The last two are the very end of the ladder**, after Rank-into-Rank: at 1.5 hours a day, about 1,180 and 1,680 active hours. The Riemann Hypothesis was proved only in November 2026, and P versus NP is still open: in Intellectify, Research can settle it; in the real world, nobody has.
+- **The last two are the very end of the ladder**, after Rank-into-Rank: at 1.5 hours a day, about 1,170 and 1,670 active hours. The Riemann Hypothesis was proved only in November 2026, and P versus NP is still open: in Intellectify, Research can settle it; in the real world, nobody has.
 
 | # | Conjecture | Cost | Statement | Really proved |
 |---|---|---|---|---|
@@ -1201,33 +1201,33 @@ Axioms are **milestones of lifetime Lemmas earned**, starting at 10 kilolemmas. 
   - Mahlo's extras include the **Quantifier ∴** Lemma icon: ∀ turns into ∃ and back, the quantifiers of higher-order logic.
 - **Some Axioms also give a title** (see Titles).
 - **Spacing:**
-  - **Fitted to a curve:** thresholds follow the growth curve of a student who plays 1.5 hours a day, so that Rank-into-Rank arrived after 1.5 years before bought packs were modelled; with them it comes after about 1.4.
-  - **The nine ZFC axioms** (10 k to 15 M) spread over the first 405 or so active hours, starting with an early taste about 14 hours in.
-  - **The nine large cardinals** (20 M to 1 P) then arrive about every 20–70 active hours, up to Rank-into-Rank at about 750. Conjectures carry students through them.
-- **Display:** the hub summary shows the next Axiom and its progress, e.g. **Union 640 k∴ / 700 k∴**; once reached it becomes a **Prove Union** button (§13.11).
+  - **Fitted to a curve:** thresholds follow the growth curve of a student who plays 1.5 hours a day (bought packs included), so that Rank-into-Rank arrives after about 1.5 years. They were refitted after XP and Lemma gains were cut to two thirds; Research wasn't changed.
+  - **The nine ZFC axioms** (7 k to 7 M) spread over the first 410 or so active hours, starting with an early taste about 15 hours in.
+  - **The nine large cardinals** (15 M to 700 T) then arrive about every 25–60 active hours, up to Rank-into-Rank at about 825. Conjectures carry students through them.
+- **Display:** the hub summary shows the next Axiom and its progress, e.g. **Union 440 k∴ / 500 k∴**; once reached it becomes a **Prove Union** button (§13.11).
 - **Statements:** each Axiom's card shows its statement in one plain line, as flavor and a glimpse of set theory.
-- **The "≈ Hours" column** is the simulation's estimate in **active hours** for a student playing 1.5 hours a day. At 45 minutes a day the late Axioms come sooner in active hours (Rank-into-Rank at about 595).
+- **The "≈ Hours" column** is the simulation's estimate in **active hours** for a student playing 1.5 hours a day. At 45 minutes a day the late Axioms come sooner in active hours (Rank-into-Rank at about 650).
 
 | # | Axiom | At | ≈ Hours | Statement | Cosmetic | Title |
 |---|---|---|---|---|---|---|
-| 1 | Extensionality | 10 k | 14 | Sets with the same elements are equal | **Venn** banner: two circles slide together and become one | — |
-| 2 | Regularity | 30 k | 26 | Every nonempty set has an element disjoint from it, so there's no endless ∈-descent | **Well-Founded** node theme: the tech tree stands on a drawn ground line, with roots under the first skills | — |
-| 3 | Specification | 100 k | 50 | Any definable property carves a subset out of a set | **Set-Builder** keypad skin: keys framed like { x ∣ … }, with a fine sieve texture | — |
-| 4 | Pairing | 300 k | 100 | For any a and b, {a, b} is a set | **Pair** celebration: two sparks spiral together into one | — |
-| 5 | Union | 700 k | 150 | The members of a set's members form a set | **Union** banner: many small sets drift together into one | — |
-| 6 | Replacement | 1.5 M | 215 | The image of a set under a definable function is a set | **Image** celebration: each symbol of the answer maps, one to one, onto a star | — |
-| 7 | Infinity | 3 M | 275 | There is an infinite (inductive) set | **∞ Lemma icon**: the ∴ in the header becomes a slowly tracing ∞ | Inductive |
-| 8 | Power Set | 5 M | 320 | Every set has a set of all its subsets | **Hasse** node theme: tree edges drawn as the lattice of a power set | — |
-| 9 | Choice | 15 M | 405 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
-| 10 | Inaccessible | 20 M | 425 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
-| 11 | Mahlo | 50 M | 495 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
-| 12 | Weakly Compact | 70 M | 520 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows from the root to the top of the tech tree | — |
-| 13 | Measurable | 100 M | 555 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
-| 14 | Strong | 500 M | 610 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
-| 15 | Woodin | 1.5 G | 650 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
-| 16 | Supercompact | 50 G | 690 | Embeddings whose targets are closed under sequences of any chosen length | **Supercompact** node theme: the whole tree folds into a single point and unfolds when the map opens | — |
-| 17 | Huge | 50 T | 730 | An embedding whose target is closed under sequences as long as the image of its critical point | **Huge** celebration: the celebration fills the whole screen | Huge |
-| 18 | Rank-into-Rank | 1 P | 750 | A rank of the universe embeds into itself: one step short of what Kunen proved inconsistent | **Edge** name ornament: a hairline of light flickers along the name's edge | Edge of Consistency |
+| 1 | Extensionality | 7 k | 15 | Sets with the same elements are equal | **Venn** banner: two circles slide together and become one | — |
+| 2 | Regularity | 20 k | 28 | Every nonempty set has an element disjoint from it, so there's no endless ∈-descent | **Well-Founded** node theme: the tech tree stands on a drawn ground line, with roots under the first skills | — |
+| 3 | Specification | 50 k | 50 | Any definable property carves a subset out of a set | **Set-Builder** keypad skin: keys framed like { x ∣ … }, with a fine sieve texture | — |
+| 4 | Pairing | 150 k | 92 | For any a and b, {a, b} is a set | **Pair** celebration: two sparks spiral together into one | — |
+| 5 | Union | 500 k | 170 | The members of a set's members form a set | **Union** banner: many small sets drift together into one | — |
+| 6 | Replacement | 700 k | 198 | The image of a set under a definable function is a set | **Image** celebration: each symbol of the answer maps, one to one, onto a star | — |
+| 7 | Infinity | 1.5 M | 267 | There is an infinite (inductive) set | **∞ Lemma icon**: the ∴ in the header becomes a slowly tracing ∞ | Inductive |
+| 8 | Power Set | 3 M | 332 | Every set has a set of all its subsets | **Hasse** node theme: tree edges drawn as the lattice of a power set | — |
+| 9 | Choice | 7 M | 408 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
+| 10 | Inaccessible | 15 M | 466 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
+| 11 | Mahlo | 30 M | 519 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
+| 12 | Weakly Compact | 50 M | 560 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows from the root to the top of the tech tree | — |
+| 13 | Measurable | 70 M | 586 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
+| 14 | Strong | 150 M | 640 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
+| 15 | Woodin | 500 M | 680 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
+| 16 | Supercompact | 3 G | 730 | Embeddings whose targets are closed under sequences of any chosen length | **Supercompact** node theme: the whole tree folds into a single point and unfolds when the map opens | — |
+| 17 | Huge | 150 G | 777 | An embedding whose target is closed under sequences as long as the image of its critical point | **Huge** celebration: the celebration fills the whole screen | Huge |
+| 18 | Rank-into-Rank | 700 T | 825 | A rank of the universe embeds into itself: one step short of what Kunen proved inconsistent | **Edge** name ornament: a hairline of light flickers along the name's edge | Edge of Consistency |
 
 ### 13.7 Packs and cards
 Cards are scientists, mathematicians and philosophers, sorted into **era sets**. A pack holds 3 cards from one era.
@@ -1435,7 +1435,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 - **Show rewards off** (§13 rules) removes the nav link, header count, pip and hub; `/lemmas` shows "Rewards hidden (Settings)".
 
 #### Hub summary
-- **Contents, in order:** balance, **Research 11.5 k∴/day**, **Time Warp 420 / 600 XP** (a thin meter), next Axiom (**Union 640 k∴ / 700 k∴**, or the **Prove Union** / **Prove 3** button once reached), buy amount **×1 / ×10 / Max**, **Multipliers**.
+- **Contents, in order:** balance, **Research 11.5 k∴/day**, **Time Warp 420 / 600 XP** (a thin meter), next Axiom (**Union 440 k∴ / 500 k∴**, or the **Prove Union** / **Prove 3** button once reached), buy amount **×1 / ×10 / Max**, **Multipliers**.
 - **Since last visit: +12.3 k∴, Research 14 h** heads the summary when anything changed since the last hub visit (from `lastVisit`, §13.10). It stays for the whole visit and resets when the student leaves the hub or hides the page. It appears nowhere else: there is no return toast.
 - **Multipliers** opens a panel listing every active multiplier by source: theorems, corollaries (achievements, level tiers, era sets), Axioms and, for Research, Conjectures and staff, with each source's total.
 - **Sticky** at the top of the hub on wider screens; not sticky on phones (below).
@@ -2025,7 +2025,7 @@ netlify/functions/     mark, transcribe, ink
 - XP values and the ~400 XP/hour assumption, checked against real usage so that level 500 stays at roughly 750 hours (§12.4).
 
 **To tune when the economy ships**
-- Lemma rates, institute and Conjecture costs and outputs, and the Time Warp (against the calibration targets in §13.3, including Rank-into-Rank after about 1.4 years of 1.5 hours a day, with bought packs), theorem costs and effects, corollary sizes, Axiom thresholds, pack sources, odds, pity (80 packs) and shop prices, per-era pack prices, and the staff-slot schedule (copies per extra slot and the cap, §13.3) (§13), so that an era set takes weeks, not days, and the whole collection stays a long-term goal.
+- Lemma rates, institute and Conjecture costs and outputs, and the Time Warp (against the calibration targets in §13.3, including Rank-into-Rank after about 1.5 years of 1.5 hours a day, with bought packs), theorem costs and effects, corollary sizes, Axiom thresholds, pack sources, odds, pity (80 packs) and shop prices, per-era pack prices, and the staff-slot schedule (copies per extra slot and the cap, §13.3) (§13), so that an era set takes weeks, not days, and the whole collection stays a long-term goal.
 
 **Owner to specify later**
 - **Science answer types** (before Phase 5): unit-aware numeric answers, significant-figure rules, chemical formula and equation input, balanced-equation checking.

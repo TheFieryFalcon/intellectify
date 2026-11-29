@@ -67,8 +67,8 @@ class Params:
     # Axioms: bonus to all sources each, at these lifetime-Lemma thresholds.
     axiom_bonus: float = 0.05
     axiom_thresholds: tuple[float, ...] = (
-        10e3, 30e3, 100e3, 300e3, 700e3, 1.5e6, 3e6, 5e6, 15e6,       # ZFC
-        20e6, 50e6, 70e6, 100e6, 500e6, 1.5e9, 50e9, 50e12, 1e15,     # large cardinals
+        7e3, 20e3, 50e3, 150e3, 500e3, 700e3, 1.5e6, 3e6, 7e6,       # ZFC
+        15e6, 30e6, 50e6, 70e6, 150e6, 500e6, 3e9, 150e9, 700e12,     # large cardinals (refitted after the XP cut)
     )
     # Corollaries, approximated: +0.6 per 100 active hours.
     corollary_per_100h: float = 0.6
