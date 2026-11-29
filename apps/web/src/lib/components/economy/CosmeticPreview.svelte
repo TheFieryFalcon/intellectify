@@ -33,7 +33,8 @@
   const progress = $derived(store?.progress ?? emptyProgress());
 </script>
 
-<div class="preview">
+<!-- The site look with the equipped color, as on the profile page, not the hub's archive look. -->
+<div class="preview site-look">
   {#if item.slot === "keypad"}
     <p class="sample num">{typed || "Type with the keys"}</p>
     <MathKeypad skin={item.id} oninsert={(k) => (typed = `${typed}${k.insert.replace(/\\[a-z]+/g, (m) => m.slice(1)).replace(/[{}#?]/g, "")}`.slice(-40))} />
@@ -55,7 +56,7 @@
 </div>
 
 <style>
-  .preview { margin: 12px 0; }
+  .preview { margin: 12px 0; padding: 10px; border-radius: 8px; background: var(--bg); color: var(--ink); font-variant-numeric: normal; }
   .sample { min-height: 24px; font-family: var(--font-display); font-size: 18px; border-bottom: 1px solid var(--line); margin: 0 0 6px; }
   .answer { display: flex; gap: 10px; align-items: center; font-size: 18px; }
   .ok { color: var(--good); font-size: 13px; font-weight: 600; }

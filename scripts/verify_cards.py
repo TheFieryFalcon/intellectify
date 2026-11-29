@@ -172,6 +172,8 @@ def main(root: str = "content") -> int:
                 no_portrait += 1
             elif not all(portrait.get(k) for k in ("file", "source", "author", "license")):
                 errors.append(f"{at}: portrait needs file, source, author and license")
+            elif str(portrait["author"]).strip().lower() == "own work" or "project owner" in str(portrait["source"]).lower():
+                errors.append(f"{at}: portrait credit says '{portrait['author']}' / '{portrait['source']}'; use Unknown")
             elif str(portrait["license"]).startswith("Non-free"):
                 pass  # the owner's decision (overrides.yaml); the license field keeps the record
             elif not PORTRAIT_LICENSE.match(str(portrait["license"])):

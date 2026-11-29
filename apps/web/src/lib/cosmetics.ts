@@ -47,9 +47,10 @@ export const buildLabel = (institute: string) => `Build ${/^[AEIOU]/.test(instit
 export function themeVars(t: ThemeTokens): string {
   return `--bg:${t.bg};--surface:${t.surface};--region:${t.region};--line:${t.line};--edge:${t.edge};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-soft:${t.accentSoft};--on-accent:${t.onAccent};--track:${t.track};--unranked:${t.bg};`;
 }
-/** The stylesheet that applies an equipped theme to the whole site, light and dark (SPEC §13.8). */
+/** The stylesheet that applies an equipped theme to the whole site, light and dark (SPEC §13.8), and to
+ *  .site-look boxes inside the archive hub. */
 export function themeCss(style: CosmeticStyle): string {
   const t = themeTokens(style);
   const dark = style.mode === "dark";
-  return `:root:root{${themeVars(t.light)}color-scheme:${dark ? "dark" : "light"}}@media (prefers-color-scheme: dark){:root:root{${themeVars(t.dark)}color-scheme:dark}}`;
+  return `:root:root,.site-look.site-look{${themeVars(t.light)}color-scheme:${dark ? "dark" : "light"}}@media (prefers-color-scheme: dark){:root:root,.site-look.site-look{${themeVars(t.dark)}color-scheme:dark}}`;
 }

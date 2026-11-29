@@ -13,10 +13,12 @@
   let { economy }: { economy: EconomyStore } = $props();
   const cfg = $derived(economy.config!);
   const s = $derived(economy.state);
-  let opening = $state<{ era: string; results: PackResult[] } | null>(null);
+  /** `n` counts openings, so each one mounts a fresh PackOpening (its flips start face down again). */
+  let opening = $state<{ era: string; results: PackResult[]; n: number } | null>(null);
+  let openings = 0;
   const open = (era: string, n: number) => {
     const results = economy.openPacks(era, n);
-    if (results.length) opening = { era, results };
+    if (results.length) opening = { era, results, n: ++openings };
   };
   const odds = $derived(cfg.packs.odds);
   const ROWS = ["silver", "gold", "platinum", "diamond"] as const;
@@ -63,15 +65,17 @@
 
 {#if opening}
   {@const o = opening}
+  {#key o.n}
   <PackOpening
     results={o.results}
     cards={economy.cardMap}
     diamondIn={diamondIn(cfg, s, o.era)}
     platinumIn={platinumIn(cfg, s, o.era)}
     canAnother={unopened(s, o.era) > 0}
-    onanother={() => { opening = null; queueMicrotask(() => open(o.era, 1)); }}
+    onanother={() => open(o.era, 1)}
     onclose={() => (opening = null)}
   />
+  {/key}
 {/if}
 
 <style>

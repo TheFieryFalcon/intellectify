@@ -23,7 +23,7 @@ import { addHistory, type HistoryMode } from "./history";
 import { fillServed, type WordPicks } from "@intellectify/content/template";
 import type { Backend, MarkingJob, User } from "./backend";
 import { loadByok, loadEffort, type Byok } from "./byok";
-import { loadCourse, loadQuestions, loadWords, type QuestionT } from "./content";
+import { loadCourse, loadQuestions, loadSectionReviews, loadUnitReviews, loadWords, type QuestionT } from "./content";
 import { achievementsFor } from "./achievements.svelte";
 import { onDaily } from "./achievements";
 import { dailySolved } from "./daily";
@@ -46,9 +46,24 @@ export function nextDelay(attempts: number, retryAfterMs = 0): number {
 /** The filled question a job was answered on (null if it no longer exists). */
 export async function jobQuestion(job: Pick<MarkingJob, "course" | "skill" | "questionId" | "variant" | "words">): Promise<QuestionT | null> {
   const [pool, lists] = await Promise.all([loadQuestions(fetch, job.course, job.skill), loadWords(fetch)]);
-  const q = pool.find((x) => x.id === job.questionId);
+  const q = pool.find((x) => x.id === job.questionId) ?? (await reviewQuestion(job.course, job.skill, job.questionId));
   if (!q || (job.variant !== null && !q.variants?.[job.variant])) return null;
   return fillServed(q, job.variant, job.words ?? null, lists);
+}
+
+/**
+ * Quiz and Challenge questions (SPEC §8) live in review files, not practice pools: look in the review pools
+ * of the skill's section and unit, as the server does (netlify/lib/mark.ts).
+ */
+async function reviewQuestion(course: string, skill: string, id: string): Promise<QuestionT | undefined> {
+  const bundle = await loadCourse(fetch, course);
+  for (const unit of bundle.units) {
+    const section = unit.sections.find((s) => s.skills.some((k) => k.id === skill));
+    if (!section) continue;
+    const [sec, uni] = await Promise.all([loadSectionReviews(fetch, course, section.id), loadUnitReviews(fetch, course, unit.number)]);
+    return [...(sec.sectionQuiz ?? []), ...(sec.challenge ?? []), ...(uni.unitQuiz ?? [])].find((x) => x.id === id);
+  }
+  return undefined;
 }
 
 class RetryLater extends Error {
