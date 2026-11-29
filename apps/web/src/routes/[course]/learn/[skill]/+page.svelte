@@ -111,5 +111,5 @@
   article :global(table) { border-collapse: collapse; margin: 10px 0; }
   article :global(th), article :global(td) { border: 1px solid var(--line); padding: 6px 10px; }
   .xp { color: var(--accent); font-weight: 600; font-size: 14px; }
-  .end { margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .end { max-width: 68ch; margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 </style>

@@ -50,10 +50,19 @@ describe("rating", () => {
     expect(updateTheta(801, 2000, 0)).toBeGreaterThanOrEqual(800);
   });
 
-  it("anchors the 0–100 score at 1500", () => {
-    expect(score(1500)).toBe(50);
-    expect(score(1700)).toBeGreaterThan(85);
-    expect(score(1250)).toBeLessThan(10);
+  it("anchors the 0–100 score at 1425", () => {
+    expect(score(1425)).toBe(50);
+    expect(score(1700)).toBeGreaterThan(90);
+    expect(score(1150)).toBeLessThan(10);
+  });
+
+  it("gives a student averaging 85% in Specialist a score of 70–80 (BUGS F1)", () => {
+    // On the old 1500 anchor that student scored high 50s to low 60s everywhere: θ ≈ 1500 + 100·logit(s).
+    for (const old of [57, 58, 59, 60, 61, 62, 63]) {
+      const theta = 1500 + 100 * Math.log(old / (100 - old));
+      expect(score(theta)).toBeGreaterThanOrEqual(70);
+      expect(score(theta)).toBeLessThanOrEqual(80);
+    }
   });
 
   it("maps ratings to exam-anchored tiers", () => {

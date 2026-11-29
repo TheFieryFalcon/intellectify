@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Discussions (SPEC §13.1): one thread per daily problem, open the whole time. Reached only from here
+   * Discussions (SPEC §14.1): one thread per daily problem, open the whole time. Reached only from here
    * (never from problem screens). Search by date, problem and text.
    */
   import { goto } from "$app/navigation";
@@ -88,7 +88,7 @@
         <li>
           <a href="/{data.course.id}/discussions/{t.key}">
             <span class="title">{q?.title ?? t.questionId}</span>
-            <span class="meta muted">{dayLabel(t.day)} · Year {t.year}{q ? ` · Tier ${q.tier}` : ""}</span>
+            <span class="meta muted">{dayLabel(t.day)}, Year {t.year}{q ? `, Tier ${q.tier}` : ""}</span>
             <span class="count" class:none={!t.posts}>{t.posts} post{t.posts === 1 ? "" : "s"}</span>
             {#if t.updatedAt}<span class="when muted">{ago(t.updatedAt)}</span>{/if}
           </a>
@@ -108,7 +108,7 @@
   .search { flex: 1 1 200px; max-width: 320px; }
   .threads { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
   .threads li + li { border-top: 1px solid var(--line); }
-  .threads a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; color: var(--ink); text-decoration: none; }
+  .threads a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 14px; color: var(--ink); text-decoration: none; }
   .threads a:hover { background: var(--region); }
   .title { font-weight: 500; }
   .meta { font-size: 12px; grid-column: 1; }

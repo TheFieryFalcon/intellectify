@@ -7,42 +7,18 @@
   import { loadByok, loadEffort, PROVIDER_LABEL, saveByok, saveEffort, testKey, type ByokProvider } from "$lib/byok";
   import { profileFor } from "$lib/profile.svelte";
   import ShiftKeySettings from "$lib/components/ShiftKeySettings.svelte";
-  import { quotaOut, setStylus, stylusOn } from "$lib/ink";
+  import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
+  import { setStylus, stylusOn } from "$lib/ink";
+  import HelpTip from "$lib/components/HelpTip.svelte";
   import { session } from "$lib/session.svelte";
-  import { loadBannedWords } from "$lib/moderation";
-  import { cleanName, NAME_MAX, nameError } from "$lib/names";
 
-  /** Display name (SPEC §12.3): shown on leaderboards, profiles and discussions. */
+  /** The account's profile: Iterate Mode, Show rewards and Shift keys are saved to it. */
   const profile = $derived(profileFor(session.backend, session.user));
   /** The owner's account (the `admin` claim) gets a link to the error reports. */
   let admin = $state(false);
   $effect(() => void session.backend?.isAdmin().then((a) => (admin = a)).catch(() => {}));
-  let name = $state(session.user?.displayName ?? "");
-  let banned = $state<string[]>([]);
-  $effect(() => void loadBannedWords().then((w) => (banned = w)));
-  const nameErr = $derived(nameError(name, banned));
-  const nameChanged = $derived(cleanName(name) !== session.user?.displayName);
-  let nameNote = $state<string | null>(null);
-  let renaming = $state(false);
-  async function rename(e: SubmitEvent) {
-    e.preventDefault();
-    if (!profile || nameErr || !nameChanged || renaming) return;
-    renaming = true;
-    nameNote = null;
-    try {
-      await profile.rename(cleanName(name));
-      name = cleanName(name);
-      nameNote = "Saved";
-    } catch {
-      nameNote = "Couldn't save. Try again.";
-    } finally {
-      renaming = false;
-    }
-  }
-
-  /** Handwriting pad (SPEC §7.2, §15.5): on unless turned off, per browser. */
+  /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off, per browser. */
   let stylus = $state(stylusOn());
-  const handwritingOut = quotaOut();
 
   const saved = loadByok();
   let provider = $state<ByokProvider>(saved?.provider ?? "gemini");
@@ -93,35 +69,32 @@
 <div class="wrap narrow">
   <h1>Settings</h1>
   {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a></p>{/if}
-  {#if session.user}
-    <section class="card">
-      <h2>Profile</h2>
-      <form class="name-form" onsubmit={rename}>
-        <div class="field">
-          <label for="name">Display name</label>
-          <div class="keyrow">
-            <input id="name" class="text" type="text" autocomplete="nickname" maxlength={NAME_MAX} bind:value={name} oninput={() => (nameNote = null)} aria-invalid={!!nameErr} />
-            <button class="btn primary" disabled={!!nameErr || !nameChanged || renaming}>Save</button>
-          </div>
-        </div>
-        {#if nameErr && name.trim()}<p class="err">{nameErr}</p>{:else if nameNote}<p class="note">{nameNote}</p>{/if}
-      </form>
-    </section>
-  {/if}
-  {#if session.user}<ShiftKeySettings {profile} />{/if}
   <section class="card">
-    <h2>Handwriting</h2>
-    <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
-    <dl class="facts">
-      <dt>Reader</dt>
-      <dd>{handwritingOut ? "AI (MyScript's free quota is used up this month)" : "MyScript, then AI if it's busy"}</dd>
-    </dl>
+    <h2>General</h2>
+    <div class="toggles">
+      <div class="toggle">
+        <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
+        <HelpTip text="Adds Handwrite under answers, so you can write maths with a pen or finger." />
+      </div>
+      {#if session.user && profile}
+        {#each ENROLLED_COURSES as c (c.id)}
+          <div class="toggle">
+            <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({c.name})</label>
+            <HelpTip text="{ITERATE_FACTS} Starts from your next practice question." />
+          </div>
+        {/each}
+        <div class="toggle">
+          <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
+          <HelpTip text="Shows Lemmas and packs. You earn them either way, and your cosmetics always show." />
+        </div>
+      {/if}
+    </div>
   </section>
   <section class="card">
     <h2>Marking key</h2>
     <dl class="facts">
       <dt>Marking</dt>
-      <dd>{current ? `Your ${PROVIDER_LABEL[current.provider]} key · ${masked(current.key)}` : "Free (shared, may queue)"}</dd>
+      <dd>{current ? `Your ${PROVIDER_LABEL[current.provider]} key (${masked(current.key)})` : "Free (shared, may queue)"}</dd>
       <dt>Stored</dt>
       <dd>This browser only</dd>
       <dt>Sent to</dt>
@@ -154,7 +127,6 @@
       </div>
     </form>
   </section>
-
   <section class="card">
     <h2>Marking effort</h2>
     <div class="effort">
@@ -191,6 +163,9 @@
       </dl>
     {/if}
   </section>
+  <!-- Set on any device; the keys work on the phone keyboard (SPEC §7.2), saved to the account. -->
+  {#if session.user}<ShiftKeySettings {profile} />{/if}
+
 </div>
 
 <style>
@@ -199,6 +174,9 @@
   h2 { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 600; }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 14px; }
   .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+  .toggles { display: flex; flex-direction: column; gap: 12px; }
+  /* Each setting's row anchors its (?) tip, so the tip opens above the row inside the card. */
+  .toggle { position: relative; display: flex; align-items: center; gap: 8px; }
   .facts dt { color: var(--muted); }
   .facts dd { margin: 0; }
   form { display: flex; flex-direction: column; gap: 10px; }
@@ -211,10 +189,6 @@
   .provider:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .keyrow { display: flex; align-items: center; gap: 12px; }
   .field label { display: block; }
-  label[for="name"] { font-size: 12px; color: var(--muted); padding: 0; margin-bottom: 6px; }
-  .name-form { display: flex; flex-direction: column; gap: 8px; }
-  .text { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
-  .text[aria-invalid="true"] { border-color: var(--bad); }
   .err, .note { margin: 0; font-size: 12px; }
   .err { color: var(--bad); }
   .note { color: var(--good); }

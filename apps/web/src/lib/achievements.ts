@@ -75,6 +75,8 @@ export interface QuestionEvent {
   /** Every skill state this question changed. */
   after: Record<string, StoredSkillState>;
   at: number;
+  /** Answered in Iterate Mode: it can't give up, so the no-give-up streak and Last Gasp ignore it. */
+  iterate?: boolean;
 }
 
 const bump = (s: AchievementStats, key: string, by = 1) => (s.counts[key] = (s.counts[key] ?? 0) + by);
@@ -95,7 +97,8 @@ export function onQuestion(prev: AchievementStats, e: QuestionEvent): Achievemen
   if (e.tier >= 3) streak(s, "firstTryStreakT3", e.firstTry);
   if (e.tier >= 4) streak(s, "firstTryStreakT4", e.firstTry);
   if (e.tier === 5) streak(s, "firstTryStreakT5", e.firstTry);
-  if (e.tier >= 3) streak(s, "noGiveUpStreakT3", e.outcome > 0);
+  // Iterate Mode (docs/proposal-iterate-mode.md §8): pauses the no-give-up streak, neither extending nor breaking it.
+  if (e.tier >= 3 && !e.iterate) streak(s, "noGiveUpStreakT3", e.outcome > 0);
 
   // Calendar week.
   const key = weekKey(e.at);
@@ -110,7 +113,8 @@ export function onQuestion(prev: AchievementStats, e: QuestionEvent): Achievemen
   // One-off events.
   const before = e.before;
   const after = e.after[e.skill];
-  if (e.tier === 5 && correct && e.lastSolvedOn === 5) s.flags.lastGasp = true;
+  // Last Gasp needs a 5th and final attempt: in Iterate Mode no attempt is final.
+  if (e.tier === 5 && correct && e.lastSolvedOn === 5 && !e.iterate) s.flags.lastGasp = true;
   if (e.tier === 5 && e.firstTry && (before?.rank ?? 0) === 0) s.flags.contradiction = true;
   for (const [id, st] of Object.entries(e.after)) {
     if (Math.round(st.theta) === 1729) s.flags.taxicab = true;
@@ -211,7 +215,7 @@ export function onAppeal(prev: AchievementStats, e: { before: number; after: num
   return s;
 }
 
-/** A post or comment in a discussion thread (SPEC §13). */
+/** A post or comment in a discussion thread (SPEC §14). */
 export function onPost(prev: AchievementStats, threadKey: string): AchievementStats {
   const s: AchievementStats = structuredClone(prev);
   if (!s.discussed.includes(threadKey)) s.discussed = [...s.discussed, threadKey].slice(-1000);
@@ -243,6 +247,8 @@ export interface EvalContext {
   progress: CourseProgress;
   rollups: Rollups;
   now: number;
+  /** The student's Lemma economy (SPEC §13), for its achievements; absent before it loads. */
+  economy?: { stats: Record<string, number>; feats: string[] } | null;
 }
 
 /** Diamond Hands needs to know how long every skill has been at Diamond; update that, then check every rule. */
@@ -265,6 +271,10 @@ export function evaluate(defs: AchievementT[], stats: AchievementStats, ctx: Eva
     switch (r.kind) {
       case "pending":
         return false;
+      case "economy":
+        return (ctx.economy?.stats[r.stat] ?? 0) >= r.gte;
+      case "economyFeat":
+        return !!ctx.economy?.feats.includes(r.feat);
       case "count":
         return (s.counts[r.stat] ?? 0) >= r.gte;
       case "best":

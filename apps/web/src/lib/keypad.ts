@@ -33,15 +33,44 @@ const abs = k("\\left|#0\\right|", "Absolute value");
 const parens = k("\\left(#0\\right)", "Brackets");
 const subscript = k("#@_{#?}", "Subscript");
 
-export const BASIC: Key[] = [
-  fraction, power, square, sqrt, nthRoot, abs, parens, subscript,
-  k("\\pi", "Pi"), k("e", "e"), k("i", "i"), k("\\infty", "Infinity"),
-  k("\\pm", "Plus or minus"), k("\\times", "Times"), k("\\div", "Divide"), k("\\cdot", "Dot"),
-  k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"), k("\\ne", "Not equal"), k("\\approx", "Approximately"),
-  k("^{\\circ}", "Degrees", "\\square^{\\circ}"), k("\\theta", "Theta"),
-  fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("ln", "Natural log"), fn("log", "Log"),
-  k("e^{#?}", "e to the power"), k("\\binom{#?}{#?}", "Choose"), k("!", "Factorial", "n!"),
+/** Specialist notation, shared by Basic and the Full tab's groups. */
+const tildeVector = k("\\underset{\\sim}{#0}", "Vector (tilde under)", "\\underset{\\sim}{a}");
+const arrowVector = k("\\overrightarrow{#0}", "Vector between points", "\\overrightarrow{AB}");
+const unitVector = k("\\hat{#0}", "Unit vector", "\\hat{a}");
+const unitI = k("\\mathbf{i}", "Unit vector i"), unitJ = k("\\mathbf{j}", "Unit vector j"), unitK = k("\\mathbf{k}", "Unit vector k");
+const column = k("\\begin{pmatrix}#0\\\\#?\\end{pmatrix}", "Column vector (2 by 1)");
+const row = k("\\begin{pmatrix}#0&#?\\end{pmatrix}", "Row matrix (1 by 2)");
+const matrix2 = k("\\begin{pmatrix}#0&#?\\\\#?&#?\\end{pmatrix}", "2 by 2 matrix");
+const inverse = k("#@^{-1}", "Inverse", "A^{-1}");
+const transpose = k("#@^{T}", "Transpose", "A^{T}");
+const det = k("\\det\\left(#0\\right)", "Determinant", "\\det");
+const triangle = k("\\triangle", "Triangle"), angle = k("\\angle", "Angle");
+const parallel = k("\\parallel", "Parallel"), perp = k("\\perp", "Perpendicular");
+const congruent = k("\\cong", "Congruent"), similar = k("\\sim", "Similar");
+const segment = k("\\overline{#0}", "Line segment", "\\overline{AB}");
+
+/**
+ * Everyday keys, plus the Specialist course's vectors, 2D matrices and geometry, in labelled groups.
+ * Sized so pairs share a row on a computer: Structures; Operators and Symbols; Functions and Geometry; Vectors and matrices.
+ */
+export const BASIC_GROUPS: KeyGroup[] = [
+  {
+    name: "Structures",
+    keys: [fraction, square, power, k("e^{#?}", "e to the power"), sqrt, nthRoot, parens, abs, subscript, k("!", "Factorial", "n!"), k("\\binom{#?}{#?}", "Choose")],
+  },
+  {
+    name: "Operators",
+    keys: [
+      k("\\pm", "Plus or minus"), k("\\times", "Times"), k("\\div", "Divide"), k("\\cdot", "Dot"),
+      k("\\ne", "Not equal"), k("\\approx", "Approximately"), k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"),
+    ],
+  },
+  { name: "Symbols", keys: [k("\\pi", "Pi"), k("e", "e"), k("i", "i"), k("\\infty", "Infinity"), k("\\theta", "Theta")] },
+  { name: "Functions", keys: [fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("ln", "Natural log"), fn("log", "Log")] },
+  { name: "Geometry", keys: [k("^{\\circ}", "Degrees", "\\square^{\\circ}"), triangle, angle, segment, parallel, perp, congruent, similar] },
+  { name: "Vectors and matrices", keys: [tildeVector, arrowVector, unitVector, unitI, unitJ, unitK, column, row, matrix2, inverse, transpose, det] },
 ];
+export const BASIC: Key[] = BASIC_GROUPS.flatMap((g) => g.keys);
 
 const greek = (pairs: [string, string][]) => pairs.map(([cmd, name]) => k(`\\${cmd}`, name));
 export const GREEK: KeyGroup[] = [
@@ -80,7 +109,7 @@ export const FULL: KeyGroup[] = [
     keys: [
       k("+", "Plus"), k("-", "Minus"), k("\\times", "Times"), k("\\div", "Divide"), k("\\cdot", "Dot"), k("\\pm", "Plus or minus"), k("\\mp", "Minus or plus"),
       k("=", "Equals"), k("\\ne", "Not equal"), k("\\approx", "Approximately"), k("\\equiv", "Identical to"), k("\\propto", "Proportional to"),
-      k("<", "Less than"), k(">", "Greater than"), k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"), k("\\circ", "Composed with"), k("\\%", "Percent"),
+      k(",", "Comma"), k("<", "Less than"), k(">", "Greater than"), k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"), k("\\circ", "Composed with"), k("\\%", "Percent"),
     ],
   },
   {
@@ -102,8 +131,7 @@ export const FULL: KeyGroup[] = [
   {
     name: "Geometry",
     keys: [
-      k("\\triangle", "Triangle"), k("\\angle", "Angle"), k("^{\\circ}", "Degrees", "\\square^{\\circ}"), k("\\parallel", "Parallel"), k("\\perp", "Perpendicular"),
-      k("\\cong", "Congruent"), k("\\sim", "Similar"), k("\\overline{#0}", "Line segment", "\\overline{AB}"),
+      triangle, angle, k("^{\\circ}", "Degrees", "\\square^{\\circ}"), parallel, perp, congruent, similar, segment,
       k("\\overleftrightarrow{#0}", "Line", "\\overleftrightarrow{AB}"), k("\\overrightarrow{#0}", "Ray or vector", "\\overrightarrow{AB}"),
       k("\\overset{\\frown}{#0}", "Arc", "\\overset{\\frown}{AB}"), k("\\square", "Square"),
     ],
@@ -111,12 +139,10 @@ export const FULL: KeyGroup[] = [
   {
     name: "Vectors and matrices",
     keys: [
-      k("\\underset{\\sim}{#0}", "Vector (tilde under)", "\\underset{\\sim}{a}"), k("\\vec{#0}", "Vector (arrow)", "\\vec{a}"), k("\\mathbf{#0}", "Vector (bold)", "\\mathbf{a}"),
-      k("\\overrightarrow{#0}", "Vector between points", "\\overrightarrow{AB}"), k("\\hat{#0}", "Unit vector", "\\hat{a}"),
-      k("\\mathbf{i}", "i"), k("\\mathbf{j}", "j"), k("\\mathbf{k}", "k"), k("\\left|#0\\right|", "Magnitude"),
-      k("\\begin{pmatrix}#0\\\\#?\\end{pmatrix}", "Column vector"), k("\\begin{pmatrix}#0\\\\#?\\\\#?\\end{pmatrix}", "3D column vector"),
-      k("\\begin{pmatrix}#0&#?\\\\#?&#?\\end{pmatrix}", "2 by 2 matrix"), k("#@^{-1}", "Inverse", "A^{-1}"), k("#@^{T}", "Transpose", "A^{T}"),
-      k("\\det\\left(#0\\right)", "Determinant", "\\det"), k("\\cdot", "Dot product"), k("\\times", "Cross product"),
+      tildeVector, k("\\vec{#0}", "Vector (arrow)", "\\vec{a}"), k("\\mathbf{#0}", "Vector (bold)", "\\mathbf{a}"),
+      arrowVector, unitVector, unitI, unitJ, unitK, k("\\left|#0\\right|", "Magnitude"),
+      column, k("\\begin{pmatrix}#0\\\\#?\\\\#?\\end{pmatrix}", "3D column vector"), row,
+      matrix2, inverse, transpose, det, k("\\cdot", "Dot product"), k("\\times", "Cross product"),
     ],
   },
   {
@@ -125,6 +151,7 @@ export const FULL: KeyGroup[] = [
       fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("sec", "Secant"), fn("csc", "Cosecant"), fn("cot", "Cotangent"),
       k("\\sin^{-1}\\left(#0\\right)", "Inverse sine", "\\sin^{-1}"), k("\\cos^{-1}\\left(#0\\right)", "Inverse cosine", "\\cos^{-1}"), k("\\tan^{-1}\\left(#0\\right)", "Inverse tangent", "\\tan^{-1}"),
       fn("ln", "Natural log"), fn("log", "Log"), k("\\log_{#?}\\left(#0\\right)", "Log base", "\\log_{b}"), k("e^{#?}", "e to the power"),
+      k("f\\left(x\\right)", "f(x)"),
       k("\\frac{d}{dx}", "Derivative"), k("\\frac{dy}{dx}", "dy by dx"), k("\\frac{d^2y}{dx^2}", "Second derivative"),
       k("\\int #0\\,dx", "Integral", "\\int"), k("\\int_{#?}^{#?} #0\\,dx", "Definite integral", "\\int_a^b"),
       k("\\sum_{#?}^{#?}", "Sum", "\\sum"), k("\\lim_{#?\\to #?}", "Limit", "\\lim"), k("\\infty", "Infinity"), k("\\Delta", "Change in", "\\Delta"),
@@ -138,22 +165,6 @@ export const FULL: KeyGroup[] = [
     ],
   },
   {
-    name: "ClassPad",
-    keys: [
-      k("\\operatorname{solve}\\left(#0\\right)", "solve(", "\\operatorname{solve}"),
-      k("\\operatorname{Define}\\,f\\left(x\\right)=", "Define f(x)=", "\\operatorname{Def}"),
-      k("f\\left(x\\right)", "f(x)"),
-      k("0\\le x\\le 2\\pi", "0 ≤ x ≤ 2π", "{\\scriptstyle 0\\le x\\le 2\\pi}"),
-      k("\\operatorname{diff}\\left(#0\\right)", "diff(", "\\operatorname{diff}"),
-      k("\\operatorname{approx}\\left(#0\\right)", "approx(", "\\operatorname{approx}"),
-      op("cis", "cis"),
-      k("\\operatorname{expand}\\left(#0\\right)", "expand(", "\\operatorname{expand}"),
-      k("\\operatorname{factor}\\left(#0\\right)", "factor(", "\\operatorname{factor}"),
-      k("\\operatorname{combine}\\left(#0\\right)", "combine(", "{\\scriptstyle\\operatorname{combine}}"),
-      k("\\operatorname{ans}", "ans"),
-    ],
-  },
-  {
     name: "Statistics",
     keys: [k("\\bar{x}", "x bar"), k("\\hat{p}", "p hat"), k("\\mu", "Mu"), k("\\sigma", "Sigma"), k("\\sigma^2", "Variance"), k("\\sum", "Sum"), k("\\mathrm{P}\\left(#0\\right)", "Probability", "P(A)"), k("\\mathrm{E}\\left(#0\\right)", "Expected value", "E(X)")],
   },
@@ -163,12 +174,12 @@ export const FULL: KeyGroup[] = [
 export const faceOf = (key: Key) => key.face ?? key.insert.replace(/#[0?@]/g, "\\square");
 
 /**
- * Shift keys on the phone keyboard's 123 tab (in the spirit of a Casio ClassPad): each key's shifted symbol
- * can be chosen in Settings. `null` means Shift types the key itself; "@copy", "@cut", "@paste" and "@undo"
- * are editing commands. Defaults are for writing answers, not computing:
+ * Shift keys on the phone keyboard's 123 tab (SPEC §7.2): each key's shifted symbol can be chosen in Settings
+ * (on any device; the choices follow the account to the phone). `null` means Shift types the key itself;
+ * "@copy", "@cut", "@paste" and "@undo" are editing commands. Defaults are for writing answers, not computing:
  * - the ClassPad II's own shifts that produce notation: 1–3 sin cos tan, 4 eˣ, 5 ln, 6 log base, 0 π, . i,
  *   ÷ fraction, ^ √, ( [, ) ], and (−) ⇒ on ∀;
- * - its Specialist CAS shifts as the notation they stand for: 7 diff( → d/dx, 8 approx( → ≈, 9 cis, y f(x);
+ * - its Specialist shifts as the notation they stand for: 7 diff( → d/dx, 8 approx( → ≈, 9 cis, y f(x);
  * - common answer symbols in memorable pairs elsewhere: + ±, − ∓, = ≠, × ·, z ≤, n ≥, e ∞, x θ, π °,
  *   i |z|, x² prime, √ nth root, ∫ without limits.
  */
@@ -213,6 +224,18 @@ export const SHIFT_SLOTS: ShiftSlot[] = [
   { id: "eq", base: "=", name: "Equals", defaultShift: "\\ne" },
   { id: "plus", base: "+", name: "Plus", defaultShift: "\\pm" },
 ];
+
+/**
+ * The 123 tab, row by row, shared by the phone keyboard and Settings › Shift keys (which draws a copy of it).
+ * Slot ids, "|" for the gap between blocks, and "@…" for MathLive's own keys (Shift, Backspace, arrows, Enter).
+ */
+export const NUMERIC_ROWS: string[][] = [
+  ["x", "n", "|", "7", "8", "9", "div", "|", "e", "i", "pi"],
+  ["y", "z", "|", "4", "5", "6", "times", "|", "square", "power", "sqrt"],
+  ["open", "close", "|", "1", "2", "3", "minus", "|", "int", "forall", "@backspace"],
+  ["@shift", "|", "0", "dot", "eq", "plus", "|", "@left", "@right", "@action"],
+];
+export const slotById = (id: string) => SHIFT_SLOTS.find((s) => s.id === id);
 const SHIFT_STORE = "intellectify:shift-keys";
 export type ShiftMap = Record<string, string | null>;
 /** The student's shift keys: their choices over the defaults. */
@@ -223,7 +246,8 @@ export function loadShiftMap(): ShiftMap {
   } catch {
     // Unreadable or blocked: defaults.
   }
-  return Object.fromEntries(SHIFT_SLOTS.map((s) => [s.id, s.id in saved ? saved[s.id]! : s.defaultShift]));
+  const offered = choiceValues();
+  return Object.fromEntries(SHIFT_SLOTS.map((s) => [s.id, s.id in saved && (saved[s.id] === null || offered.has(saved[s.id]!)) ? saved[s.id]! : s.defaultShift]));
 }
 /** Only the keys changed from their defaults, which is what's stored. */
 export function shiftOverrides(map: ShiftMap): ShiftMap {
@@ -257,6 +281,13 @@ export function shiftChoices(): KeyGroup[] {
   ];
 }
 
+let offeredCache: Set<string> | null = null;
+let namesCache: Map<string, string> | null = null;
+/** Everything a Shift key can be set to. */
+const choiceValues = () => (offeredCache ??= new Set(shiftChoices().flatMap((g) => g.keys.map((key) => key.insert))));
+/** A Shift choice's spoken name ("Inverse sine"). */
+export const choiceName = (insert: string) => (namesCache ??= new Map(shiftChoices().flatMap((g) => g.keys.map((key) => [key.insert, key.name] as const)))).get(insert);
+
 /** The face to show for some inserted LaTeX: its keypad key's face if it has one ("\\sin" for sin(□)). */
 export function faceForInsert(insert: string): string {
   const key = [...BASIC, ...GREEK.flatMap((g) => g.keys), ...FULL.flatMap((g) => g.keys)].find((k) => k.insert === insert && k.face);
@@ -266,14 +297,17 @@ export function faceForInsert(insert: string): string {
 /** A key face as plain text for small labels: "\\sin" → "sin", "\\frac{□}{□}" → "a/b". */
 export function plainFace(latex: string): string {
   const SYM: Record<string, string> = {
-    pi: "π", theta: "θ", infty: "∞", le: "≤", ge: "≥", ne: "≠", pm: "±", mp: "∓", cdot: "·", approx: "≈", Rightarrow: "⇒",
+    pi: "π", theta: "θ", infty: "∞", le: "≤", ge: "≥", ne: "≠", pm: "±", mp: "∓", cdot: "·", approx: "≈", Rightarrow: "⇒", Leftrightarrow: "⇔",
     times: "×", div: "÷", circ: "°", exists: "∃", forall: "∀", int: "∫", alpha: "α", beta: "β", lambda: "λ", mu: "μ", sigma: "σ",
   };
   const special: [RegExp, string][] = [
     [/^\\frac\{d\}\{dx\}$/, "d/dx"], [/^\\frac\{/, "a/b"], [/^\\sqrt\[/, "ⁿ√"], [/^\\sqrt/, "√"], [/^e\^/, "eˣ"], [/\^\{\\circ\}$/, "°"],
-    [/^#\?'$/, "′"], [/^\\log_/, "log"], [/^\\left\|/, "|z|"], [/^f\\left\(x\\right\)$/, "f(x)"], [/^\\int /, "∫"],
+    [/^\\(sin|cos|tan)\^\{-1\}/, "$1⁻¹"], [/^#\?'$/, "′"], [/^#\?_/, "xₙ"], [/^\\log_/, "log"], [/^\\left\|/, "|z|"], [/^f\\left\(x\\right\)$/, "f(x)"], [/^\\int /, "∫"],
   ];
-  for (const [re, out] of special) if (re.test(latex)) return out;
+  for (const [re, out] of special) {
+    const m = re.exec(latex);
+    if (m) return out.replace("$1", m[1] ?? "");
+  }
   return latex
     .replace(/\\operatorname\{(\w+)\}/g, "$1")
     .replace(/\\(left|right)/g, "")
@@ -293,7 +327,6 @@ const GLYPH: Record<string, string> = {
   "Vectors and matrices": "<b>v</b>",
   "Functions and calculus": "∫",
   "Complex numbers": "ℂ",
-  ClassPad: "CAS",
   Statistics: "σ",
 };
 
@@ -307,29 +340,22 @@ export function phoneLayouts(shift: ShiftMap = Object.fromEntries(SHIFT_SLOTS.ma
   };
   /** What Shift types, shown small on the key (like the labels above calculator keys). */
   const aside = (sh: string) => shiftCommand(sh)?.name ?? plainFace(faceForInsert(sh));
-  /** Faces too wide for a key at full size (CAS words, ranges) get MathLive's small keycap text. */
+  /** Faces too wide for a key at full size get MathLive's small keycap text. */
   const long = (face: string) => /\\operatorname\{\w{5,}\}|\\le|\\scriptstyle/.test(face);
   const slot = (id: string) => {
-    const s = SHIFT_SLOTS.find((x) => x.id === id)!;
+    const s = slotById(id)!;
     const sh = shift[id];
+    const cmd = sh ? shiftCommand(sh) : undefined;
     return {
       latex: s.face ?? s.base.replace(/#@/g, "#?"),
       insert: s.base,
       tooltip: s.name,
       ...(sh ? { aside: aside(sh) } : {}),
-      ...(sh ? { shift: shiftCommand(sh) ? { label: `<span class="cmd">${shiftCommand(sh)!.name}</span>`, command: shiftCommand(sh)!.command } : { latex: faceForInsert(sh), insert: sh, ...(long(faceForInsert(sh)) ? { class: "small" } : {}) } } : {}),
+      ...(sh ? { shift: cmd ? { label: `<span class="cmd">${cmd.name}</span>`, command: cmd.command } : { latex: faceForInsert(sh), insert: sh, ...(long(faceForInsert(sh)) ? { class: "small" } : {}) } } : {}),
     };
   };
-  const numeric = {
-    label: "123",
-    tooltip: "Numbers",
-    rows: [
-      [slot("x"), slot("n"), "[separator-5]", slot("7"), slot("8"), slot("9"), slot("div"), "[separator-5]", slot("e"), slot("i"), slot("pi")],
-      [slot("y"), slot("z"), "[separator-5]", slot("4"), slot("5"), slot("6"), slot("times"), "[separator-5]", slot("square"), slot("power"), slot("sqrt")],
-      [slot("open"), slot("close"), "[separator-5]", slot("1"), slot("2"), slot("3"), slot("minus"), "[separator-5]", slot("int"), slot("forall"), { label: "[backspace]", width: 1 }],
-      [{ label: "[shift]", width: 2 }, "[separator-5]", slot("0"), slot("dot"), slot("eq"), slot("plus"), "[separator-5]", "[left]", "[right]", { label: "[action]", width: 1 }],
-    ],
-  };
+  const SPECIAL: Record<string, unknown> = { "|": "[separator-5]", "@shift": { label: "[shift]", width: 2 }, "@backspace": { label: "[backspace]", width: 1 }, "@left": "[left]", "@right": "[right]", "@action": { label: "[action]", width: 1 } };
+  const numeric = { label: "123", tooltip: "Numbers", rows: NUMERIC_ROWS.map((r) => r.map((id) => SPECIAL[id] ?? slot(id))) };
   return [
     numeric,
     "alphabetic",

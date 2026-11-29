@@ -1,7 +1,8 @@
 <script lang="ts">
   import { checkGate, gateReady } from "$lib/gate.svelte";
   /**
-   * A free-response question (SPEC §6.3): one written answer per rubric part, one submission.
+   * A free-response question (SPEC §6.3): one written answer per rubric part. Two submissions in normal mode
+   * (one on the daily, which has its own Try again); Iterate Mode resubmits until it passes (SPEC §6.4).
    * Answers are edited as they read, with maths inline (MathTextEditor), and stored with maths between $…$.
    */
   import { tierOf } from "@intellectify/engine";
@@ -19,13 +20,40 @@
   import PaperTip from "./PaperTip.svelte";
   import { MAX_IMAGES, shrinkPhoto, transcribePhotos } from "$lib/photo";
   import { session } from "$lib/session.svelte";
+  import { clearDraft, draftKey, loadDraft, pruneDrafts, saveDraft } from "$lib/draft";
 
-  let { question, onsubmit, submitted = false }: { question: QuestionT; onsubmit: (answers: Record<string, string>) => void | Promise<void>; submitted?: boolean } = $props();
+  /** `previous`: the answers from an earlier try, put back so "Try again" can build on them. */
+  let {
+    question,
+    onsubmit,
+    submitted = false,
+    previous,
+    submissions = "1 submission",
+    iterate = false,
+  }: {
+    question: QuestionT;
+    onsubmit: (answers: Record<string, string>) => void | Promise<void>;
+    submitted?: boolean;
+    previous?: Record<string, string>;
+    /** The header's submissions label: "2 submissions" in normal practice, "1 submission" on the daily. */
+    submissions?: string;
+    iterate?: boolean;
+  } = $props();
 
   const parts = $derived(question.parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
   const points = $derived(parts.reduce((a, p) => a + p.rubric!.criteria.reduce((b, c) => b + c.points, 0), 0));
-  let answers = $state<Record<string, string>>({});
+  /** The written answers so far (SPEC §16.4e), kept over a reload until submitted. Photos are not kept. */
+  const key = draftKey(question);
+  pruneDrafts();
+  const kept = loadDraft<Record<string, string>>(key);
+  /** The draft is newer than `previous` (an earlier try), so it wins part by part. */
+  let answers = $state<Record<string, string>>({
+    ...previous,
+    ...(kept && typeof kept === "object" ? Object.fromEntries(Object.entries(kept).filter(([id, v]) => typeof v === "string" && question.parts.some((p) => p.id === id && p.rubric))) : {}),
+  });
+  /** Set once the submission went through, so the draft is dropped and not written again. */
+  let sent = false;
   /**
    * Photo answers (SPEC §10.5), per part: a tray of pages (camera shots or uploads, in order), read
    * together into text for the student to check. Photos stay on the device until read, then are dropped.
@@ -89,12 +117,20 @@
   provideSignals(signals);
   const ready = $derived(parts.every((p) => (answers[p.id] ?? "").trim().length > 0));
 
+  $effect(() => {
+    const d = Object.fromEntries(parts.map((p) => [p.id, answers[p.id] ?? ""]).filter(([, v]) => v.trim()));
+    if (submitted || sent || !Object.keys(d).length) clearDraft(key);
+    else saveDraft(key, d);
+  });
+
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     if (!ready || sending || submitted) return;
     sending = true;
     handOffSignals(signals);
     await onsubmit(Object.fromEntries(parts.map((p) => [p.id, answers[p.id]!.trim()])));
+    sent = true;
+    clearDraft(key);
     sending = false;
   }
 
@@ -111,10 +147,11 @@
   <div class="meta">
     <span class="tier">Tier {tier}</span>
     <span class="muted">Rating {question.rating}</span>
-    <span class="muted">Written · {points} point{points === 1 ? "" : "s"}</span>
+    <span class="muted">Written, {points} point{points === 1 ? "" : "s"}</span>
     {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
     <PaperFirst />
-    <span class="muted right">1 submission</span>
+    {#if iterate}<span class="chip iterate" title="Iterate Mode: resubmit until it passes">Iterate</span>{/if}
+    <span class="muted right">{iterate ? "Resubmit until it passes" : submissions}</span>
   </div>
   <PaperTip written />
 
@@ -174,7 +211,7 @@
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 V3 M4.8 6.2 L8 3 L11.2 6.2 M2.5 10.5 V13 H13.5 V10.5" /></svg>
                 Upload
               </label>
-              {#if fromPhoto[p.id] && !reading[p.id]}<span class="from-photo">From photo · check it</span>{/if}
+              {#if fromPhoto[p.id] && !reading[p.id]}<span class="from-photo">From photo: check it</span>{/if}
               {#if photoError[p.id]}<span class="photo-error" role="status">{photoError[p.id]}</span>{/if}
               <span class="count muted" class:bad={(answers[p.id] ?? "").length > MAX_ANSWER}>{(answers[p.id] ?? "").length} / {MAX_ANSWER}</span>
             </div>
@@ -195,6 +232,7 @@
 </article>
 
 <style>
+  .chip.iterate { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
   .question { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
   .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; margin-bottom: 14px; }
   .tier { font-weight: 600; color: var(--accent); }

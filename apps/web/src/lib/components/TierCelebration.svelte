@@ -3,7 +3,7 @@
   import TierGem from "./TierGem.svelte";
 
   /** Full-screen moment for reaching a new level tier (SPEC §12.4). Bigger and brighter at higher tiers. */
-  let { levelUp, onclose }: { levelUp: LevelUp; onclose: () => void } = $props();
+  let { levelUp, packs = 0, onclose }: { levelUp: LevelUp; /** Free card packs this tier granted. */ packs?: number; onclose: () => void } = $props();
   const key = $derived(levelUp.tier.key);
   const grand = $derived(["ruby", "tanzanite", "vibranium", "solarium", "antimatter"].includes(key));
 </script>
@@ -18,6 +18,7 @@
     <p class="eyebrow">New tier</p>
     <h2>{levelUp.tier.name}</h2>
     <p class="level">Level {levelUp.level}</p>
+    {#if packs > 0}<p class="packs">You got {packs === 1 ? "a free card pack" : `${packs} free card packs`}. <a href="/lemmas" onclick={onclose}>Open {packs === 1 ? "it" : "them"} in Lemmas</a></p>{/if}
     <button class="btn" onclick={onclose}>Continue</button>
   </div>
 </div>
@@ -36,6 +37,7 @@
   .grand h2 { font-size: 44px; }
   .antimatter h2 { background: linear-gradient(90deg, #ff4fd8, #7c4dff, #3ad8ff, #59ffa0, #ff4fd8); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 3s linear infinite; }
   .level { margin: 0 0 12px; color: var(--muted); position: relative; font-variant-numeric: tabular-nums; }
+  .packs { margin: -6px 0 12px; position: relative; font-size: 14px; text-align: center; }
   .btn { position: relative; }
   @keyframes fade { from { opacity: 0; } }
   @keyframes pop { from { transform: scale(0.7); opacity: 0; } }

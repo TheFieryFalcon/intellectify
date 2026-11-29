@@ -13,10 +13,11 @@
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import { isRubricMarked } from "@intellectify/content/marking";
-  import { markingFor } from "$lib/marking.svelte";
+  import { isKept, markingFor, settled } from "$lib/marking.svelte";
   import { indexSkills, loadIndexedQuestion, loadQuestionIndex, loadWords, type QuestionIndexEntry } from "$lib/content";
   import { answeredIds, serveOne, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
+  import { activePeek, currentPeeks } from "$lib/peeks.svelte";
   import { profileFor } from "$lib/profile.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
@@ -35,10 +36,10 @@
     if (s.kind === "unit") return `Unit ${s.unit}`;
     if (s.kind === "section") return data.course.units.flatMap((u) => u.sections).find((x) => x.id === s.id)?.name ?? s.id;
     if (s.kind === "skill") return skills.get(s.id)?.skill.name ?? s.id;
-    if (s.kind === "subsection") return `${skills.get(s.skill)?.skill.name ?? s.skill} · ${s.name}`;
+    if (s.kind === "subsection") return `${skills.get(s.skill)?.skill.name ?? s.skill}: ${s.name}`;
     return "Whole course";
   });
-  const title = $derived(spec.mode === "exam" ? `Exam revision · ${spec.level === "hard" ? "Hard" : "Easy"}` : "Custom revision");
+  const title = $derived(spec.mode === "exam" ? `Exam revision (${spec.level === "hard" ? "hard" : "easy"})` : "Custom revision");
   const tierLabel = $derived(spec.mode === "exam" ? `Tiers ${EXAM_TIERS[spec.level].join(" and ")}` : spec.tiers.length ? `Tiers ${spec.tiers.join(", ")}` : "Any tier");
 
   let pool = $state<QuestionIndexEntry[] | null>(null);
@@ -46,14 +47,20 @@
   let summary = $state<ResultSummary | null>(null);
   let gained = $state(0);
   let jobId = $state<string | null>(null);
-  const job = $derived(jobId && marking ? marking.job(jobId) : null);
+  const job = $derived(jobId && marking ? marking.head(jobId) : null);
   let round = $state(0);
   let loading = $state(false);
   const used = new Set<string>();
   /** This session's tally: outcomes of auto-marked answers; written ones count once marked. */
   let tally = $state<number[]>([]);
   let writtenJobs = $state<string[]>([]);
-  const writtenScores = $derived(writtenJobs.map((id) => marking?.job(id)).map((j) => (j?.appeal?.result ?? j?.result)?.score).filter((x): x is number => x !== undefined));
+  // A written answer counts once its score is kept, at the kept submission's credit (docs/proposal-iterate-mode.md §9.1).
+  const writtenScores = $derived(
+    writtenJobs
+      .map((id) => marking?.head(id))
+      .map((j) => (j && isKept(j) ? ((j.appeal?.result ?? j.result)?.score ?? undefined) && (j.appeal?.result ?? j.result)!.score * (j.credit ?? 1) : undefined))
+      .filter((x): x is number => typeof x === "number"),
+  );
   const scores = $derived([...tally, ...writtenScores]);
   const mean = $derived(scores.length ? Math.round((100 * scores.reduce((a, b) => a + b, 0)) / scores.length) : null);
 
@@ -77,7 +84,10 @@
     summary = null;
     jobId = null;
     const waiting = new Set((marking?.jobs ?? []).filter((j) => j.status === "pending").map((j) => j.questionId));
-    const e = pickNext(pool.filter((x) => !waiting.has(x.id)), spec, used, answeredIds(store.progress));
+    // A peeked question with one fixed form (or a written one) waits while others remain; a generated
+    // one is served in another generation instead (serveOne).
+    const peeks = currentPeeks();
+    const e = pickNext(pool.filter((x) => !waiting.has(x.id)), spec, used, answeredIds(store.progress), Math.random, (id) => activePeek(peeks, id));
     const q = e ? await loadIndexedQuestion(fetch, data.course.id, e) : null;
     if (e) used.add(e.id);
     served = q ? serveOne(q) : null;
@@ -124,7 +134,7 @@
     </div>
     {#key round}
       {#if isRubricMarked(q)}
-        <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} />
+        <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} submissions="2 submissions" />
       {:else}
         <QuestionCard question={q} onresolve={resolve} />
       {/if}
@@ -132,8 +142,10 @@
     {#if job && marking}
       <section class="card">
         <MarkView {job} queue={marking} />
-        <h2>Solution</h2>
-        <Markdown text={q.solution} />
+        {#if settled(job)}
+          <h2>Solution</h2>
+          <Markdown text={q.solution} />
+        {/if}
         <div class="actions"><button class="btn primary" onclick={next}>Next question</button></div>
       </section>
     {/if}

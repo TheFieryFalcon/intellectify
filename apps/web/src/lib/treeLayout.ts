@@ -3,7 +3,7 @@ import type { CourseBundle } from "./content";
 
 /** Node box: progress shape on top, label below. */
 export const NODE_W = 112;
-/** Height of the shape area by skill size (SPEC §15.2): small circle, medium circle, small diamond, large diamond. */
+/** Height of the shape area by skill size (SPEC §16.2): small circle, medium circle, small diamond, large diamond. */
 export const SHAPE_H = { small: 32, medium: 44, large: 50, cornerstone: 68 } as const;
 /** Label metrics (must match .label in TechTree.svelte). */
 export const LABEL_W = 108;
@@ -27,9 +27,12 @@ export function labelLines(text: string): number {
 export const nodeHeight = (size: keyof typeof SHAPE_H, name: string) => SHAPE_H[size] + LABEL_GAP + labelLines(name) * LABEL_LINE + 4;
 const SECTION_LABEL = 30;
 /** Row at the foot of each section for its quiz and Challenge (with clear space above it), and one below each unit for its quiz. */
-const REVIEW_ROW = 110;
-/** From a region's bottom edge up to its review icons' centers. */
-const REVIEW_FROM_BOTTOM = 45;
+const REVIEW_ROW = 124;
+/**
+ * From a region's bottom edge up to its review icons' centers: half the tile (19), the gap (6),
+ * the label (14.5) and ~18px of padding below it, about the region's corner radius.
+ */
+const REVIEW_FROM_BOTTOM = 58;
 const UNIT_QUIZ_ROW = 86;
 /** Review icon size (must match .review in TechTree.svelte). */
 export const REVIEW_SIZE = 38;
@@ -87,7 +90,7 @@ export interface TreeLayout {
 }
 
 /**
- * One map per course (SPEC §15.2): units stacked top to bottom, Year 11 above Year 12.
+ * One map per course (SPEC §16.2): units stacked top to bottom, Year 11 above Year 12.
  * Each section is its own layered graph (dagre), so skills branch the way their prerequisites do;
  * a unit's sections sit side by side, top-aligned.
  */
