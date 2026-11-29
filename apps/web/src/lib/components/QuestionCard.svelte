@@ -20,18 +20,36 @@
   import InkPad from "./InkPad.svelte";
   import { stylusOn } from "$lib/ink";
 
-  let { question, onresolve, header = true }: { question: QuestionT; onresolve: (parts: PartResult[], answers: string[]) => void | Promise<void>; header?: boolean } = $props();
+  /** `previous`: the answers from an earlier try (as given to `onresolve`), put back so "Try again" can build on them. */
+  let {
+    question,
+    onresolve,
+    header = true,
+    previous,
+  }: { question: QuestionT; onresolve: (parts: PartResult[], answers: string[]) => void | Promise<void>; header?: boolean; previous?: string[] } = $props();
 
   type PartState = { answer: string; choice: string[]; features: string[]; none: boolean[]; attempts: number; solvedOn: number | null; done: boolean; message: string | null; marks: boolean[] | null };
+  const isChoice = (spec: AnswerSpec | undefined) => spec?.type === "mcq" || spec?.type === "multi-select";
   const featuresOf = (spec: AnswerSpec | undefined) => (spec?.type === "features" ? spec.features : null);
-  const fresh = (q: QuestionT): PartState[] =>
-    q.parts.map((p) => {
+  const fresh = (q: QuestionT, before?: string[]): PartState[] =>
+    q.parts.map((p, i) => {
       const n = featuresOf(p.answer as AnswerSpec | undefined)?.length ?? 0;
-      return { answer: "", choice: [], features: Array(n).fill(""), none: Array(n).fill(false), attempts: 0, solvedOn: null, done: false, message: null, marks: null };
+      const st: PartState = { answer: "", choice: [], features: Array(n).fill(""), none: Array(n).fill(false), attempts: 0, solvedOn: null, done: false, message: null, marks: null };
+      const prev = before?.[i] ?? "";
+      if (!prev) return st;
+      if (n) {
+        const given = prev.split("\n");
+        st.features = st.features.map((_, j) => (given[j] === "none" ? "" : (given[j] ?? "")));
+        st.none = st.none.map((_, j) => given[j] === "none");
+      } else if (isChoice(p.answer as AnswerSpec | undefined)) {
+        const ids = new Set((p.options ?? []).map((o) => o.id));
+        st.choice = prev.split(",").filter((c) => ids.has(c));
+      } else st.answer = prev;
+      return st;
     });
   /** A feature-entry part's answers, one per feature ("none" where None is ticked). */
   const featureAnswers = (st: PartState) => st.features.map((f, j) => (st.none[j] ? "none" : f));
-  let parts = $state<PartState[]>(fresh(question));
+  let parts = $state<PartState[]>(fresh(question, previous));
   let checking = $state(false);
   /** Paste detector signals for this answer (SPEC §7.2), shared with its fields. */
   const signals = newSignals();
@@ -46,7 +64,6 @@
   const allowedFor = (i: number) => maxAttempts(partTiers[i] ?? tier);
   const allowed = $derived(maxAttempts(tier));
   const resolved = $derived(parts.length > 0 && parts.every((p) => p.done));
-  const isChoice = (spec: AnswerSpec | undefined) => spec?.type === "mcq" || spec?.type === "multi-select";
 
   /** One keypad per question (computers; phones use the field's own keyboard): it types into the last answer box used. */
   const touch = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;

@@ -68,6 +68,13 @@
     await save(ch);
   }
 
+  /**
+   * Answers given in this visit, by question and variant: "Try again" restarts the Challenge, and a problem
+   * served the same way again gets its answer back to build on.
+   */
+  const tried = new Map<string, { answers?: string[]; written?: Record<string, string> }>();
+  const triedKey = (s: Served) => JSON.stringify([s.question.id, s.variant, s.words]);
+
   /** The current question, rebuilt from its saved ID and variant. */
   const current = $derived.by((): Served | null => {
     if (!ch || !pool || ch.finishedAt) return null;
@@ -79,6 +86,7 @@
 
   async function resolve(parts: PartResult[], answers: string[]) {
     if (!store || !current || !ch) return;
+    tried.set(triedKey(current), { answers });
     const r = await recordResult({ course: data.course, store, profile, served: current, parts, answers, achievements, mode: MODE });
     lastOutcome = r.summary.outcome;
     lastResult = r;
@@ -89,6 +97,7 @@
 
   async function submitWritten(answers: Record<string, string>) {
     if (!marking || !current || !ch) return;
+    tried.set(triedKey(current), { written: answers });
     const q = current.question;
     const job = await marking.submit({ course: data.course.id, skill: q.skills.primary, question: q, variant: current.variant, words: current.words, mode: MODE, answers });
     ch = { ...ch, results: [...ch.results, { id: q.id, outcome: null, firstTry: false, jobId: job.id }] };
@@ -214,9 +223,9 @@
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={current.question.skills.primary} /><ShareButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /><ReportButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /></span></div>
     {#key shown}
       {#if isRubricMarked(current.question)}
-        <WrittenAnswerCard question={current.question} onsubmit={submitWritten} submitted={resolved} />
+        <WrittenAnswerCard question={current.question} onsubmit={submitWritten} submitted={resolved} previous={tried.get(triedKey(current))?.written} />
       {:else}
-        <QuestionCard question={current.question} onresolve={resolve} />
+        <QuestionCard question={current.question} onresolve={resolve} previous={tried.get(triedKey(current))?.answers} />
       {/if}
     {/key}
     {#if resolved}

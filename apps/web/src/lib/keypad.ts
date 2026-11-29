@@ -33,6 +33,23 @@ const abs = k("\\left|#0\\right|", "Absolute value");
 const parens = k("\\left(#0\\right)", "Brackets");
 const subscript = k("#@_{#?}", "Subscript");
 
+/** Specialist notation, shared by Basic and the Full tab's groups. */
+const tildeVector = k("\\underset{\\sim}{#0}", "Vector (tilde under)", "\\underset{\\sim}{a}");
+const arrowVector = k("\\overrightarrow{#0}", "Vector between points", "\\overrightarrow{AB}");
+const unitVector = k("\\hat{#0}", "Unit vector", "\\hat{a}");
+const unitI = k("\\mathbf{i}", "Unit vector i"), unitJ = k("\\mathbf{j}", "Unit vector j"), unitK = k("\\mathbf{k}", "Unit vector k");
+const column = k("\\begin{pmatrix}#0\\\\#?\\end{pmatrix}", "Column vector (2 by 1)");
+const row = k("\\begin{pmatrix}#0&#?\\end{pmatrix}", "Row matrix (1 by 2)");
+const matrix2 = k("\\begin{pmatrix}#0&#?\\\\#?&#?\\end{pmatrix}", "2 by 2 matrix");
+const inverse = k("#@^{-1}", "Inverse", "A^{-1}");
+const transpose = k("#@^{T}", "Transpose", "A^{T}");
+const det = k("\\det\\left(#0\\right)", "Determinant", "\\det");
+const triangle = k("\\triangle", "Triangle"), angle = k("\\angle", "Angle");
+const parallel = k("\\parallel", "Parallel"), perp = k("\\perp", "Perpendicular");
+const congruent = k("\\cong", "Congruent"), similar = k("\\sim", "Similar");
+const segment = k("\\overline{#0}", "Line segment", "\\overline{AB}");
+
+/** Everyday keys, plus the Specialist course's vectors, 2D matrices and geometry. */
 export const BASIC: Key[] = [
   fraction, power, square, sqrt, nthRoot, abs, parens, subscript,
   k("\\pi", "Pi"), k("e", "e"), k("i", "i"), k("\\infty", "Infinity"),
@@ -41,6 +58,8 @@ export const BASIC: Key[] = [
   k("^{\\circ}", "Degrees", "\\square^{\\circ}"), k("\\theta", "Theta"),
   fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("ln", "Natural log"), fn("log", "Log"),
   k("e^{#?}", "e to the power"), k("\\binom{#?}{#?}", "Choose"), k("!", "Factorial", "n!"),
+  tildeVector, arrowVector, unitVector, unitI, unitJ, unitK, column, row, matrix2, inverse, transpose, det,
+  triangle, angle, parallel, perp, congruent, similar, segment,
 ];
 
 const greek = (pairs: [string, string][]) => pairs.map(([cmd, name]) => k(`\\${cmd}`, name));
@@ -102,8 +121,7 @@ export const FULL: KeyGroup[] = [
   {
     name: "Geometry",
     keys: [
-      k("\\triangle", "Triangle"), k("\\angle", "Angle"), k("^{\\circ}", "Degrees", "\\square^{\\circ}"), k("\\parallel", "Parallel"), k("\\perp", "Perpendicular"),
-      k("\\cong", "Congruent"), k("\\sim", "Similar"), k("\\overline{#0}", "Line segment", "\\overline{AB}"),
+      triangle, angle, k("^{\\circ}", "Degrees", "\\square^{\\circ}"), parallel, perp, congruent, similar, segment,
       k("\\overleftrightarrow{#0}", "Line", "\\overleftrightarrow{AB}"), k("\\overrightarrow{#0}", "Ray or vector", "\\overrightarrow{AB}"),
       k("\\overset{\\frown}{#0}", "Arc", "\\overset{\\frown}{AB}"), k("\\square", "Square"),
     ],
@@ -111,12 +129,10 @@ export const FULL: KeyGroup[] = [
   {
     name: "Vectors and matrices",
     keys: [
-      k("\\underset{\\sim}{#0}", "Vector (tilde under)", "\\underset{\\sim}{a}"), k("\\vec{#0}", "Vector (arrow)", "\\vec{a}"), k("\\mathbf{#0}", "Vector (bold)", "\\mathbf{a}"),
-      k("\\overrightarrow{#0}", "Vector between points", "\\overrightarrow{AB}"), k("\\hat{#0}", "Unit vector", "\\hat{a}"),
-      k("\\mathbf{i}", "i"), k("\\mathbf{j}", "j"), k("\\mathbf{k}", "k"), k("\\left|#0\\right|", "Magnitude"),
-      k("\\begin{pmatrix}#0\\\\#?\\end{pmatrix}", "Column vector"), k("\\begin{pmatrix}#0\\\\#?\\\\#?\\end{pmatrix}", "3D column vector"),
-      k("\\begin{pmatrix}#0&#?\\\\#?&#?\\end{pmatrix}", "2 by 2 matrix"), k("#@^{-1}", "Inverse", "A^{-1}"), k("#@^{T}", "Transpose", "A^{T}"),
-      k("\\det\\left(#0\\right)", "Determinant", "\\det"), k("\\cdot", "Dot product"), k("\\times", "Cross product"),
+      tildeVector, k("\\vec{#0}", "Vector (arrow)", "\\vec{a}"), k("\\mathbf{#0}", "Vector (bold)", "\\mathbf{a}"),
+      arrowVector, unitVector, unitI, unitJ, unitK, k("\\left|#0\\right|", "Magnitude"),
+      column, k("\\begin{pmatrix}#0\\\\#?\\\\#?\\end{pmatrix}", "3D column vector"), row,
+      matrix2, inverse, transpose, det, k("\\cdot", "Dot product"), k("\\times", "Cross product"),
     ],
   },
   {
