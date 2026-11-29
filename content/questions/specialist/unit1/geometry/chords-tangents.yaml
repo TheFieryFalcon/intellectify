@@ -788,3 +788,40 @@
     Let $TA$ and $TB$ meet the small circle again at $P$ and $Q$. Let $\ell$ be the common tangent at $T$.
     By the alternate segment theorem in each circle, the angle between $\ell$ and $TA$ equals both $\angle TBA$ (large circle) and $\angle TQP$ (small circle). So $\angle TQP = \angle TBA$, and $PQ \parallel AB$.
     Now $AB$ touches the small circle at $C$. By the alternate segment theorem, $\angle ACP = \angle CTP$, i.e. $\angle ACP = \angle ATC$. Also $\angle ACP = \angle CPQ$ (alternate angles, $PQ \parallel AB$), and $\angle CPQ = \angle CTQ$ (same arc $CQ$ of the small circle). So $\angle ATC = \angle CTQ = \angle CTB$: $TC$ bisects $\angle ATB$.
+
+- id: spec.geometry.chords-tangents.circle-in-the-gap
+  title: "A Circle in the Gap"
+  skills: {primary: spec.geometry.chords-tangents}
+  subsection: "Tangent and radius"
+  rating: 1780
+  responseSkills: {calculation: 1730, reasoning: 1770, synthesis: 1780}
+  stem: |
+    Circles of radius 9 and 4 touch each other on the outside, and both sit on a straight line that touches each of them. A third, smaller circle fits in the gap: it touches both circles on the outside and touches the same line. Find its radius.
+
+    ```diagram
+    view: [-2.6, 4.6, -0.6, 4.7]
+    width: 260
+    points: { P: [0, 2.25], Q: [3, 1], R: [1.8, 0.36], L1: [-2.6, 0], L2: [4.6, 0] }
+    draw:
+      - { type: circle, center: P, radius: 2.25 }
+      - { type: circle, center: Q, radius: 1 }
+      - { type: circle, center: R, radius: 0.36 }
+      - { type: segment, from: L1, to: L2 }
+    ```
+  parts:
+  - id: a
+    answer: {type: numeric, key: '\frac{36}{25}'}
+  solution: |
+    First find the distance along the line between the points where two touching circles, of radii $R$ and $r$, touch it. Their centers are $R + r$ apart, and the radii to the line are both perpendicular to it, so they differ in height by $R - r$. By Pythagoras the distance along the line is $\sqrt{(R + r)^2 - (R - r)^2} = \sqrt{4Rr} = 2\sqrt{Rr}$.
+
+    The big circles touch the line $2\sqrt{9 \times 4} = 12$ apart. The small circle, radius $r$, touches it between them: $2\sqrt{9r} = 6\sqrt{r}$ from the first and $2\sqrt{4r} = 4\sqrt{r}$ from the second. These add to 12, so $10\sqrt{r} = 12$, $\sqrt{r} = \tfrac{6}{5}$ and $r = \tfrac{36}{25}$.
+  verify: |
+    def answers():
+        r, x = symbols("r x", positive=True)
+        # Line y = 0; big circles at (0, 9) and (12, 4) (they touch: distance 13 = 9 + 4).
+        assert sqrt(12**2 + 5**2) == 13
+        # Small circle at (x, r): touches both big circles on the outside.
+        sol = solve([sqrt(x**2 + (9 - r)**2) - (9 + r), sqrt((12 - x)**2 + (4 - r)**2) - (4 + r)], [x, r], dict=True)
+        rs = [s[r] for s in sol if 0 < s[x] < 12]
+        assert len(rs) == 1
+        return {"a": rs[0]}

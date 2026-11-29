@@ -291,3 +291,30 @@
   verify: |
     def answers():
         return {"a": sum(1 for n in range(8) for k in range(n + 1) if binomial(n, k) % 2)}
+
+- id: spec.combinatorics.pascal.ratio-one-two-three
+  title: "Three Neighbors in the Ratio 1 : 2 : 3"
+  skills: {primary: spec.combinatorics.pascal}
+  subsection: "Pascal's triangle"
+  rating: 1720
+  responseSkills: {calculation: 1670, reasoning: 1710, synthesis: 1720}
+  stem: |
+    Three neighboring entries in one row of Pascal's triangle, $\dbinom{n}{k-1}$, $\dbinom{n}{k}$ and $\dbinom{n}{k+1}$, are in the ratio $1 : 2 : 3$. Find $n$ and $k$.
+  parts:
+  - id: n
+    prompt: $n$
+    answer: {type: numeric, key: '14'}
+  - id: k
+    prompt: $k$
+    answer: {type: numeric, key: '5'}
+  solution: |
+    Dividing neighboring entries: $\dfrac{\binom{n}{k}}{\binom{n}{k-1}} = \dfrac{n!}{k!\,(n-k)!} \cdot \dfrac{(k-1)!\,(n-k+1)!}{n!} = \dfrac{n - k + 1}{k}$, and likewise $\dfrac{\binom{n}{k+1}}{\binom{n}{k}} = \dfrac{n - k}{k + 1}$.
+
+    So $\dfrac{n - k + 1}{k} = 2$, giving $n = 3k - 1$, and $\dfrac{n - k}{k + 1} = \dfrac{3}{2}$, giving $2n - 2k = 3k + 3$. Substituting: $2(3k - 1) - 2k = 3k + 3$, so $k = 5$ and $n = 14$.
+
+    Check: $\binom{14}{4} = 1001$, $\binom{14}{5} = 2002$, $\binom{14}{6} = 3003$.
+  verify: |
+    def answers():
+        sols = [(n, k) for n in range(2, 200) for k in range(1, n) if binomial(n, k) == 2 * binomial(n, k - 1) and 2 * binomial(n, k + 1) == 3 * binomial(n, k)]
+        assert len(sols) == 1
+        return {"n": sols[0][0], "k": sols[0][1]}

@@ -624,3 +624,80 @@
         r = w / w.norm() * sqrt(65)
         assert simplify(r.dot(u) / u.norm() - r.dot(v) / v.norm()) == 0
         return {"a": [simplify(r[0]), simplify(r[1])]}
+
+- id: spec.vectors-2d.components.shortest-bounce
+  title: "The Shortest Path Via the x-Axis"
+  skills: {primary: spec.vectors-2d.components}
+  subsection: "Magnitude and direction"
+  rating: 1740
+  responseSkills: {calculation: 1690, reasoning: 1730, synthesis: 1740}
+  stem: |
+    $A$ is $(1, 3)$ and $B$ is $(5, 1)$. $P$ is a point on the $x$-axis. Find the position of $P$ that makes $|\overrightarrow{AP}| + |\overrightarrow{PB}|$ as small as possible, and that smallest value.
+  parts:
+  - id: p
+    prompt: $P$ (position vector)
+    answer: {type: vector, key: ['4', '0']}
+  - id: v
+    prompt: Smallest value
+    answer: {type: numeric, key: '4\sqrt{2}', form: [exact]}
+  solution: |
+    Reflect $B$ in the $x$-axis to $B'(5, -1)$. Every point $P$ on the axis is as far from $B$ as from $B'$, so $AP + PB = AP + PB'$, which is smallest when $P$ is on the straight line from $A$ to $B'$.
+
+    Points on that line are $(1, 3) + t(4, -4) = (1 + 4t, 3 - 4t)$, which is on the axis when $t = \tfrac{3}{4}$: $P$ is $(4, 0)$, position vector $4\mathbf{i}$. The smallest value is $|\overrightarrow{AB'}| = |4\mathbf{i} - 4\mathbf{j}| = 4\sqrt{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = sqrt((x - 1)**2 + 9) + sqrt((x - 5)**2 + 1)
+        crit = [c for c in solve(diff(f, x), x) if c.is_real]
+        assert len(crit) == 1
+        xm = crit[0]
+        assert all(f.subs(x, xm) <= f.subs(x, xv) for xv in [-3, 0, 2, 3.9, 4.1, 6, 10])
+        return {"p": [xm, 0], "v": simplify(f.subs(x, xm))}
+
+- id: spec.vectors-2d.components.parabola-not-collinear
+  title: "Three Points on y = x² Are Never in Line"
+  skills: { primary: spec.vectors-2d.components }
+  subsection: "Points and parallel vectors"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1640 }
+  stem: |
+    $a$, $b$ and $c$ are three different real numbers. Use vectors to prove that the points $A(a, a^2)$, $B(b, b^2)$ and $C(c, c^2)$ never lie on one straight line.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: vectors, description: "Writes two of the joining vectors in components (e.g. AB = (b − a)i + (b² − a²)j and AC = (c − a)i + (c² − a²)j)", points: 1, dimension: reasoning }
+          - { id: factor, description: "Rewrites them usefully (e.g. AB = (b − a)(i + (a + b)j) and AC = (c − a)(i + (a + c)j))", points: 2, dimension: reasoning }
+          - { id: parallel, description: "Uses the condition for collinearity correctly (e.g. on one line means AB and AC are parallel, so i + (a + b)j and i + (a + c)j are multiples of each other)", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows that forces b = c, a contradiction (e.g. equal i-components make the multiple 1, so a + b = a + c)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    $\overrightarrow{AB} = (b - a)\mathbf{i} + (b^2 - a^2)\mathbf{j} = (b - a)\big(\mathbf{i} + (a + b)\mathbf{j}\big)$ and likewise $\overrightarrow{AC} = (c - a)\big(\mathbf{i} + (a + c)\mathbf{j}\big)$, with $b - a \ne 0$ and $c - a \ne 0$.
+
+    Suppose, for contradiction, that $A$, $B$, $C$ lie on one line. Then $\overrightarrow{AB}$ and $\overrightarrow{AC}$ are parallel, so $\mathbf{i} + (a + b)\mathbf{j} = k\big(\mathbf{i} + (a + c)\mathbf{j}\big)$ for some $k$. The $\mathbf{i}$-components give $k = 1$, and then the $\mathbf{j}$-components give $a + b = a + c$, so $b = c$. That contradicts the numbers being different, so the three points never lie on one line.
+
+- id: spec.vectors-2d.components.unique-combination
+  title: "Every Vector, Exactly One Way"
+  skills: { primary: spec.vectors-2d.components }
+  subsection: "Notation and arithmetic"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1680 }
+  stem: |
+    $\mathbf{a} = a_1\mathbf{i} + a_2\mathbf{j}$ and $\mathbf{b} = b_1\mathbf{i} + b_2\mathbf{j}$ are non-zero vectors that are not parallel. Prove that every vector $\mathbf{c} = c_1\mathbf{i} + c_2\mathbf{j}$ can be written as $\lambda\mathbf{a} + \mu\mathbf{b}$ in exactly one way.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: equations, description: "Writes the condition in components (e.g. λa₁ + μb₁ = c₁ and λa₂ + μb₂ = c₂)", points: 1, dimension: reasoning }
+          - { id: nonzero, description: "Shows a₁b₂ − a₂b₁ ≠ 0 from 'not parallel' (e.g. if it were 0, b would be a multiple of a, checking the case where a component of a is 0)", points: 2, dimension: proof }
+          - { id: solve, description: "Solves for λ and μ (e.g. λ = (c₁b₂ − c₂b₁)/(a₁b₂ − a₂b₁) and μ = (a₁c₂ − a₂c₁)/(a₁b₂ − a₂b₁)), showing a solution exists", points: 1, dimension: reasoning }
+          - { id: unique, description: "Shows there is only one way (e.g. two ways would give (λ − λ′)a = (μ′ − μ)b, which forces both differences to be 0 as a and b aren't parallel)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    $\lambda\mathbf{a} + \mu\mathbf{b} = \mathbf{c}$ means $\lambda a_1 + \mu b_1 = c_1$ and $\lambda a_2 + \mu b_2 = c_2$.
+
+    **$D = a_1b_2 - a_2b_1 \ne 0$.** Suppose $D = 0$. If $a_1 \ne 0$, then $\mathbf{b} = \tfrac{b_1}{a_1}\mathbf{a}$ (the $\mathbf{j}$-components match because $b_2 = \tfrac{a_2b_1}{a_1}$). If $a_1 = 0$, then $a_2 \ne 0$ and $D = 0$ gives $b_1 = 0$, so $\mathbf{b} = \tfrac{b_2}{a_2}\mathbf{a}$. Either way $\mathbf{b}$ is a multiple of $\mathbf{a}$, so they are parallel: a contradiction.
+
+    **Existence.** Multiply the first equation by $b_2$, the second by $b_1$ and subtract: $\lambda D = c_1b_2 - c_2b_1$. Similarly $\mu D = a_1c_2 - a_2c_1$. Since $D \ne 0$, $\lambda = \tfrac{c_1b_2 - c_2b_1}{D}$ and $\mu = \tfrac{a_1c_2 - a_2c_1}{D}$, and substituting back shows they work.
+
+    **Only one way.** If $\lambda\mathbf{a} + \mu\mathbf{b} = \lambda'\mathbf{a} + \mu'\mathbf{b}$, then $(\lambda - \lambda')\mathbf{a} = (\mu' - \mu)\mathbf{b}$. If $\lambda \ne \lambda'$, $\mathbf{a}$ would be a multiple of $\mathbf{b}$, so they'd be parallel; so $\lambda = \lambda'$, and then $(\mu' - \mu)\mathbf{b} = \mathbf{0}$ with $\mathbf{b} \ne \mathbf{0}$ gives $\mu = \mu'$.

@@ -896,3 +896,54 @@
                 best = max(best, d(v[0], v[1]) + d(v[1], v[2]) + d(v[2], v[0]))
         assert best <= s + 1e-9
         return {"a": s}
+
+- id: spec.vectors-2d.scalar-product.unit-vectors-bound
+  title: "Three Unit Vectors in Pairs"
+  skills: { primary: spec.vectors-2d.scalar-product }
+  subsection: "Magnitudes and the scalar product"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1720 }
+  stem: |
+    $\mathbf{a}$, $\mathbf{b}$ and $\mathbf{c}$ are unit vectors in the plane. Prove that
+    $$|\mathbf{a} + \mathbf{b}|^2 + |\mathbf{b} + \mathbf{c}|^2 + |\mathbf{c} + \mathbf{a}|^2 \ge 3,$$
+    with equality exactly when $\mathbf{a} + \mathbf{b} + \mathbf{c} = \mathbf{0}$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands the left side (e.g. 6 + 2S, where S = a·b + b·c + c·a, using |a|² = |b|² = |c|² = 1)", points: 1, dimension: reasoning }
+          - { id: link, description: "Finds a quantity that can't be negative and involves S (e.g. |a + b + c|² = 3 + 2S ≥ 0)", points: 2, dimension: reasoning }
+          - { id: bound, description: "Concludes the inequality (e.g. 6 + 2S = 3 + |a + b + c|² ≥ 3)", points: 1, dimension: proof }
+          - { id: equality, description: "Finds when equality holds: exactly when |a + b + c| = 0, i.e. a + b + c = 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    Each vector has $\mathbf{x}\cdot\mathbf{x} = 1$, so $|\mathbf{a} + \mathbf{b}|^2 = 1 + 2\,\mathbf{a}\cdot\mathbf{b} + 1$, and likewise. Writing $S = \mathbf{a}\cdot\mathbf{b} + \mathbf{b}\cdot\mathbf{c} + \mathbf{c}\cdot\mathbf{a}$, the left side is $6 + 2S$.
+
+    Also $|\mathbf{a} + \mathbf{b} + \mathbf{c}|^2 = 3 + 2S$. So the left side is $6 + 2S = 3 + |\mathbf{a} + \mathbf{b} + \mathbf{c}|^2 \ge 3$, since a squared length is never negative.
+
+    Equality holds exactly when $|\mathbf{a} + \mathbf{b} + \mathbf{c}|^2 = 0$, that is, when $\mathbf{a} + \mathbf{b} + \mathbf{c} = \mathbf{0}$.
+
+- id: spec.vectors-2d.scalar-product.largest-on-circle
+  title: "The Largest Scalar Product Around a Circle"
+  skills: {primary: spec.vectors-2d.scalar-product}
+  subsection: "Calculating the scalar product"
+  rating: 1760
+  responseSkills: {calculation: 1710, reasoning: 1750, synthesis: 1760}
+  stem: |
+    $A$ is $(1, 0)$ and $B$ is $(0, 1)$. The point $P$ moves around the circle $x^2 + y^2 = 1$. Find the largest possible value of $\overrightarrow{PA} \cdot \overrightarrow{PB}$.
+  parts:
+  - id: a
+    answer: {type: numeric, key: '1+\sqrt{2}', form: [exact]}
+  solution: |
+    With position vectors, $\overrightarrow{PA}\cdot\overrightarrow{PB} = (\mathbf{a} - \mathbf{p})\cdot(\mathbf{b} - \mathbf{p}) = \mathbf{a}\cdot\mathbf{b} - \mathbf{p}\cdot(\mathbf{a} + \mathbf{b}) + |\mathbf{p}|^2$.
+
+    Here $\mathbf{a}\cdot\mathbf{b} = 0$ and $|\mathbf{p}| = 1$, so the value is $1 - \mathbf{p}\cdot(\mathbf{i} + \mathbf{j})$. Since $|\mathbf{p}| = 1$ and $|\mathbf{i} + \mathbf{j}| = \sqrt{2}$, $\mathbf{p}\cdot(\mathbf{i} + \mathbf{j}) = \sqrt{2}\cos\theta \ge -\sqrt{2}$, with equality when $\mathbf{p}$ points opposite to $\mathbf{i} + \mathbf{j}$, at $P\left(-\tfrac{1}{\sqrt{2}}, -\tfrac{1}{\sqrt{2}}\right)$.
+
+    The largest value is $1 + \sqrt{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        p = Matrix([cos(t), sin(t)])
+        f = simplify((Matrix([1, 0]) - p).dot(Matrix([0, 1]) - p))
+        vals = [simplify(f.subs(t, c)) for c in solve(diff(f, t), t)]
+        return {"a": max(vals, key=lambda v: v.evalf())}

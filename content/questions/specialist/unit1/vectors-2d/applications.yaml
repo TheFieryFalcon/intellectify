@@ -926,3 +926,26 @@
     def answers():
         r = Matrix([9, 0]) - Matrix([0, 12])
         return {"a": r.norm(), "b": round(float(deg(atan2(r[0], r[1])) % 360), 1)}
+
+- id: spec.vectors-2d.applications.slowest-intercept
+  title: "The Slowest Boat That Can Intercept"
+  skills: {primary: spec.vectors-2d.applications}
+  subsection: "Collision and closest approach"
+  rating: 1750
+  responseSkills: {calculation: 1700, reasoning: 1740, synthesis: 1750}
+  stem: |
+    At noon, ship $A$ is at the origin, moving with constant velocity $4\mathbf{i} + 3\mathbf{j}$ km/h. Also at noon, a boat leaves the point $20\mathbf{i}$ km and travels in a straight line at constant velocity. What is the slowest speed at which the boat can meet ship $A$?
+  parts:
+  - id: a
+    answer: {type: numeric, key: '3'}
+  solution: |
+    If they meet after $t$ hours, the ship is at $4t\,\mathbf{i} + 3t\,\mathbf{j}$, so the boat's velocity is $\dfrac{(4t - 20)\mathbf{i} + 3t\,\mathbf{j}}{t} = \left(4 - \tfrac{20}{t}\right)\mathbf{i} + 3\mathbf{j}$.
+
+    Its speed is $\sqrt{\left(4 - \tfrac{20}{t}\right)^2 + 9} \ge 3$, with equality when $t = 5$. So the slowest possible speed is 3 km/h: the boat heads due north and meets the ship at $20\mathbf{i} + 15\mathbf{j}$ at 5 pm.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        speed2 = (Matrix([4 * t, 3 * t]) - Matrix([20, 0])).dot(Matrix([4 * t, 3 * t]) - Matrix([20, 0])) / t**2
+        crit = solve(diff(speed2, t), t)
+        assert len(crit) == 1
+        return {"a": sqrt(simplify(speed2.subs(t, crit[0])))}

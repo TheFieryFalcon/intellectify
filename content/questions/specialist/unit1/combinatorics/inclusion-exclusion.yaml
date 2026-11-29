@@ -512,3 +512,74 @@
   verify: |
     def answers():
         return {"a": sum(1 for k in range(1, 10001) if integer_nthroot(k, 2)[1] or integer_nthroot(k, 3)[1] or integer_nthroot(k, 5)[1])}
+
+- id: spec.combinatorics.inclusion-exclusion.exactly-one-of-three
+  title: "Divisible by Exactly One of 2, 3 and 5"
+  skills: { primary: spec.combinatorics.inclusion-exclusion }
+  subsection: "Three sets"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1700 }
+  stem: |
+    How many integers from 1 to 1000 are divisible by **exactly one** of 2, 3 and 5?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '468' }
+  solution: |
+    Let $S_1$ be the sum of the single counts, $S_2$ the sum of the pair counts and $S_3$ the triple count:
+    $S_1 = 500 + 333 + 200 = 1033$, $S_2 = 166 + 100 + 66 = 332$ (multiples of 6, 10, 15), $S_3 = 33$ (multiples of 30).
+
+    A number in exactly one set is counted once in $S_1$. A number in exactly two is counted twice in $S_1$ and once in $S_2$; a number in all three, three times in $S_1$, three times in $S_2$ and once in $S_3$. So $S_1 - 2S_2 + 3S_3$ counts each number in exactly one set once and every other number $2 - 2 = 0$ or $3 - 6 + 3 = 0$ times:
+    $$1033 - 2 \times 332 + 3 \times 33 = 468.$$
+  verify: |
+    def answers():
+        return {"a": sum(1 for n in range(1, 1001) if sum(n % p == 0 for p in (2, 3, 5)) == 1)}
+
+- id: spec.combinatorics.inclusion-exclusion.no-climbing-pair
+  title: "No Number Followed by the Next One"
+  skills: { primary: spec.combinatorics.inclusion-exclusion, secondary: [spec.combinatorics.permutations] }
+  subsection: "Arrangements with conditions"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1760 }
+  stem: |
+    The numbers 1 to 6 are arranged in a row. In how many arrangements is **no** number immediately followed by the next number up? (So 1 is never directly followed by 2, 2 never by 3, and so on up to 5 and 6.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '309' }
+  solution: |
+    Let $A_i$ be the arrangements in which $i$ is immediately followed by $i + 1$, for $i = 1, \dots, 5$.
+
+    If $k$ of these conditions must hold, glue each required pair together. The glued pieces join into blocks (for example $A_1$ and $A_2$ together glue $1\,2\,3$), and whatever the choice, $6 - k$ objects remain, arranged in $(6 - k)!$ ways. So every intersection of $k$ of the sets has $(6 - k)!$ arrangements, and there are $\binom{5}{k}$ such intersections.
+
+    By inclusion–exclusion, the number with none of the conditions is
+    $$6! - \binom{5}{1}5! + \binom{5}{2}4! - \binom{5}{3}3! + \binom{5}{4}2! - \binom{5}{5}1! = 720 - 600 + 240 - 60 + 10 - 1 = 309.$$
+  verify: |
+    def answers():
+        from itertools import permutations
+        return {"a": sum(1 for p in permutations(range(1, 7)) if all(p[j + 1] != p[j] + 1 for j in range(5)))}
+
+- id: spec.combinatorics.inclusion-exclusion.not-perfect-powers
+  title: "Numbers That Aren't Perfect Powers"
+  skills: { primary: spec.combinatorics.inclusion-exclusion }
+  subsection: "Divisibility"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1800 }
+  stem: |
+    A **perfect power** is a number $m^k$ with whole numbers $m \ge 2$ and $k \ge 2$, such as $8 = 2^3$ or $36 = 6^2$. How many integers from 2 to 10 000 are **not** perfect powers?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '9875' }
+  solution: |
+    Every perfect power is a $p$th power for some **prime** $p$ (if $k = pq$, then $m^k = (m^q)^p$). Up to 10 000, with $m \ge 2$: squares $2^2, \dots, 100^2$ give 99; cubes, up to $21^3$, give 20; fifth powers, up to $6^5$, give 5; seventh powers $2^7, 3^7$ give 2; eleventh: $2^{11}$, 1; thirteenth: $2^{13}$, 1. Higher primes give none.
+
+    A number that is both a $p$th and a $q$th power is a $pq$th power. Sixth powers: $2^6, 3^6, 4^6$, so 3. Tenth powers: $2^{10}$, so 1. All other overlaps ($14$th, $15$th, … powers, and triple overlaps) are above 10 000.
+
+    Perfect powers: $(99 + 20 + 5 + 2 + 1 + 1) - (3 + 1) = 124$. Of the 9999 integers from 2 to 10 000, $9999 - 124 = 9875$ are not perfect powers.
+  verify: |
+    def answers():
+        powers = set()
+        for m in range(2, 101):
+            v = m * m
+            while v <= 10000:
+                powers.add(v)
+                v *= m
+        return {"a": 9999 - len(powers)}
