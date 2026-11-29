@@ -52,19 +52,52 @@
     const track = () => {
       const sel = document.getSelection();
       if (!sel?.rangeCount) return;
+      // Dragging a selection of the words over a piece of maths takes all of it (the browser stops short).
+      if (dragOver && root.contains(dragOver) && sel.anchorNode && inWords(sel.anchorNode)) extendOver(sel, dragOver);
       const r = sel.getRangeAt(0);
       if (inWords(r.startContainer)) saved = r.cloneRange();
       // Maths inside a selection of the words is shown selected too.
       for (const wrap of root.querySelectorAll<HTMLElement>(".m")) wrap.classList.toggle("picked", !sel.isCollapsed && inWords(r.commonAncestorContainer) && sel.containsNode(wrap, false));
     };
     document.addEventListener("selectionchange", track);
+    const move = (e: PointerEvent) => {
+      if (!dragging) return;
+      const wrap = (e.target as Element | null)?.closest?.(".m");
+      dragOver = wrap instanceof HTMLElement && root.contains(wrap) ? wrap : null;
+      if (dragOver) track();
+    };
+    const up = () => {
+      dragging = false;
+      dragOver = null;
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
     // No pasting or dropping text from outside the site (SPEC §7.2); text copied here still pastes.
     const unguard = guardPaste(root, blocked);
     return () => {
       document.removeEventListener("selectionchange", track);
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
       unguard();
     };
   });
+
+  /** A drag selecting the words is under way (it started in the words), and the maths it's over, if any. */
+  let dragging = false;
+  let dragOver: HTMLElement | null = null;
+
+  /** Extend the selection over the whole of a piece of maths, away from where the selection started. */
+  function extendOver(sel: Selection, wrap: HTMLElement) {
+    const parent = wrap.parentNode;
+    if (!parent || !sel.anchorNode) return;
+    const i = Array.prototype.indexOf.call(parent.childNodes, wrap) as number;
+    const forward = sel.anchorNode === wrap || !!(wrap.compareDocumentPosition(sel.anchorNode) & Node.DOCUMENT_POSITION_PRECEDING);
+    const offset = forward ? i + 1 : i;
+    if (sel.focusNode === parent && sel.focusOffset === offset) return;
+    sel.extend(parent, offset);
+  }
 
   // Build the editor from `value` when it changes from outside.
   $effect(() => {
@@ -80,6 +113,7 @@
 
   function render(text: string) {
     root.replaceChildren(...build(text));
+    holders(root);
     activeMath = null;
   }
   /** Stored text as editor nodes: words (with line breaks) and maths. */
@@ -148,14 +182,30 @@
   function leave(wrap: HTMLElement, side: "before" | "after") {
     activeMath = null;
     if (isEmpty(fieldOf(wrap))) return removeMath(wrap, side);
-    let target = side === "after" ? wrap.nextSibling : wrap.previousSibling;
-    if (!(target instanceof Text)) {
-      target = document.createTextNode(ZWSP);
-      if (side === "after") wrap.after(target);
-      else wrap.before(target);
-    }
-    caretAt(target, side === "after" ? "start" : "end");
+    caretAt(holder(wrap, side), side === "after" ? "start" : "end");
     sync();
+  }
+  /**
+   * The text just before or after a piece of maths, for the caret to sit in. An empty text node (left by
+   * splitting the words to put maths in) can't show a caret, so it gets a caret placeholder.
+   */
+  function holder(wrap: HTMLElement, side: "before" | "after"): Text {
+    const n = side === "after" ? wrap.nextSibling : wrap.previousSibling;
+    if (n instanceof Text) {
+      if (!n.data) n.data = ZWSP;
+      return n;
+    }
+    const t = document.createTextNode(ZWSP);
+    if (side === "after") wrap.after(t);
+    else wrap.before(t);
+    return t;
+  }
+  /** Every piece of maths in `within` gets a place for the caret on both sides (so the blank space beside it can be reached). */
+  function holders(within: ParentNode) {
+    for (const wrap of within.querySelectorAll<HTMLElement>(".m")) {
+      holder(wrap, "before");
+      holder(wrap, "after");
+    }
   }
   function removeMath(wrap: HTMLElement, side: "before" | "after") {
     activeMath = null;
@@ -271,7 +321,7 @@
     }
     r.deleteContents();
     r.insertNode(wrap);
-    if (!(wrap.nextSibling instanceof Text)) wrap.after(document.createTextNode(ZWSP));
+    holder(wrap, "after");
     const mf = fieldOf(wrap);
     requestAnimationFrame(() => {
       mf.focus();
@@ -374,6 +424,15 @@
       e.preventDefault();
       document.execCommand("insertLineBreak");
       sync();
+    } else if (sel && plain && e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight") && sel.focusNode) {
+      // Shift+arrow next to maths selects all of it, as it would a character of the words.
+      const at = document.createRange();
+      at.setStart(sel.focusNode, sel.focusOffset);
+      const wrap = beside(at, e.key === "ArrowLeft" ? "before" : "after");
+      if (!wrap?.parentNode) return;
+      e.preventDefault();
+      const i = Array.prototype.indexOf.call(wrap.parentNode.childNodes, wrap) as number;
+      sel.extend(wrap.parentNode, e.key === "ArrowLeft" ? i : i + 1);
     } else if (r && plain && !e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       // Into the maths next to the caret, at the end nearest it.
       const wrap = beside(r, e.key === "ArrowLeft" ? "before" : "after");
@@ -407,8 +466,12 @@
       const frag = document.createDocumentFragment();
       frag.append(...nodes);
       r.insertNode(frag);
+      for (const n of nodes) {
+        if (!isMath(n)) continue;
+        holder(n, "before");
+        holder(n, "after");
+      }
       const end = nodes[nodes.length - 1];
-      if (isMath(end) && !(end.nextSibling instanceof Text)) end.after(document.createTextNode(ZWSP));
       caretAt(isMath(end) ? end.nextSibling : (end ?? null), isMath(end) ? "start" : "end");
       // The new maths gets its value in a microtask (makeMath); store the text after that.
       return queueMicrotask(() => {
@@ -466,6 +529,9 @@
     if (!fromMath(e)) sync();
   }}
   {onkeydown}
+  onpointerdown={(e) => {
+    dragging = e.button === 0 && !fromMath(e);
+  }}
   {onpaste}
   oncopy={(e) => copy(e, false)}
   oncut={(e) => copy(e, true)}

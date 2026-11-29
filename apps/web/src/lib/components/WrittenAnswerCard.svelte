@@ -20,12 +20,18 @@
   import { MAX_IMAGES, shrinkPhoto, transcribePhotos } from "$lib/photo";
   import { session } from "$lib/session.svelte";
 
-  let { question, onsubmit, submitted = false }: { question: QuestionT; onsubmit: (answers: Record<string, string>) => void | Promise<void>; submitted?: boolean } = $props();
+  /** `previous`: the answers from an earlier try, put back so "Try again" can build on them. */
+  let {
+    question,
+    onsubmit,
+    submitted = false,
+    previous,
+  }: { question: QuestionT; onsubmit: (answers: Record<string, string>) => void | Promise<void>; submitted?: boolean; previous?: Record<string, string> } = $props();
 
   const parts = $derived(question.parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
   const points = $derived(parts.reduce((a, p) => a + p.rubric!.criteria.reduce((b, c) => b + c.points, 0), 0));
-  let answers = $state<Record<string, string>>({});
+  let answers = $state<Record<string, string>>({ ...previous });
   /**
    * Photo answers (SPEC §10.5), per part: a tray of pages (camera shots or uploads, in order), read
    * together into text for the student to check. Photos stay on the device until read, then are dropped.

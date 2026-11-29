@@ -178,6 +178,25 @@ export function setUpField(el: MathfieldEl) {
   if (Array.isArray(mf.keybindings)) mf.keybindings = [...mf.keybindings, { key: "ctrl+alt+[KeyS]", command: ["speak", "all", { withHighlighting: false }] }];
   // No pasting from MathLive's own menu (SPEC §7.2): the keyboard paste is checked instead.
   if (Array.isArray(mf.menuItems)) mf.menuItems = mf.menuItems.filter((m) => m.id !== "paste");
+  el.addEventListener("pointerdown", (e) => clickBeside(el, e), true);
+}
+
+/**
+ * A click in a field's blank space (its padding, or past the end of the maths) goes into the field, at the
+ * nearer end. MathLive ignores clicks outside the maths itself, so focus stayed where it was (another
+ * part's field kept its caret and the typing) or landed on the field without a caret.
+ */
+function clickBeside(el: MathfieldEl, e: PointerEvent) {
+  if (e.button !== 0 || e.shiftKey || el.hasAttribute("read-only")) return;
+  const content = el.shadowRoot?.querySelector("[part=content]")?.getBoundingClientRect();
+  if (!content) return;
+  if (e.clientX >= content.left && e.clientX <= content.right && e.clientY >= content.top && e.clientY <= content.bottom) return;
+  // MathLive's own buttons (menu, keyboard) keep working.
+  const target = e.composedPath()[0];
+  if (target instanceof Element && target.closest("[part=menu-toggle], [part=virtual-keyboard-toggle], [part=ui-menu-container]")) return;
+  e.preventDefault();
+  (el as MathfieldEl & { focus: (o?: FocusOptions) => void }).focus({ preventScroll: true });
+  el.executeCommand(e.clientX < content.left ? "moveToMathfieldStart" : "moveToMathfieldEnd");
 }
 
 /** Typed commands that take arguments, inserted with a box for each, the caret in the first. */

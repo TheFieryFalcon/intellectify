@@ -56,6 +56,9 @@
   const job = $derived(jobId && marking ? marking.job(jobId) : null);
   /** Bumped by "Try again" to serve the same question afresh. */
   let attempt = $state(0);
+  /** The last try's answers, put back by "Try again" so the student can build on them. */
+  let lastAnswers = $state<string[] | undefined>();
+  let lastWritten = $state<Record<string, string> | undefined>();
   let showSolution = $state(false);
   const solvedNow = $derived(summary ? dailySolved(summary.outcome) : !!job?.result && dailySolved(job.result.score));
   const revealed = $derived(done === "revealed");
@@ -91,6 +94,7 @@
     summary = null;
     jobId = null;
     showSolution = false;
+    lastAnswers = lastWritten = undefined;
     if (!t) {
       loading = false;
       return;
@@ -103,6 +107,7 @@
 
   async function resolve(parts: PartResult[], answers: string[]) {
     if (!store || !served || !profile) return;
+    lastAnswers = answers;
     // First try only if nothing was recorded for today's problem before this attempt.
     const first = !profile.profile.daily?.done[key];
     const r = await recordResult({ course: data.course, store, profile, served, parts, answers, achievements, mode: "daily" });
@@ -120,6 +125,7 @@
 
   async function submitWritten(answers: Record<string, string>) {
     if (!marking || !served || !profile) return;
+    lastWritten = answers;
     const dailyFirst = !profile.profile.daily?.done[key];
     const j = await marking.submit({ course: data.course.id, skill: served.question.skills.primary, question: served.question, variant: served.variant, words: served.words, daily: key, dailyFirst, answers });
     jobId = j.id;
@@ -156,9 +162,9 @@
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={served.question.skills.primary} /><ShareButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /><ReportButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /></span></div>
     {#key attempt}
       {#if isRubricMarked(served.question)}
-        <WrittenAnswerCard question={served.question} onsubmit={submitWritten} submitted={jobId !== null} />
+        <WrittenAnswerCard question={served.question} onsubmit={submitWritten} submitted={jobId !== null} previous={lastWritten} />
       {:else}
-        <QuestionCard question={served.question} onresolve={resolve} />
+        <QuestionCard question={served.question} onresolve={resolve} previous={lastAnswers} />
       {/if}
     {/key}
     {#if (job && marking) || summary}
