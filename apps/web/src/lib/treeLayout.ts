@@ -27,9 +27,12 @@ export function labelLines(text: string): number {
 export const nodeHeight = (size: keyof typeof SHAPE_H, name: string) => SHAPE_H[size] + LABEL_GAP + labelLines(name) * LABEL_LINE + 4;
 const SECTION_LABEL = 30;
 /** Row at the foot of each section for its quiz and Challenge (with clear space above it), and one below each unit for its quiz. */
-const REVIEW_ROW = 110;
-/** From a region's bottom edge up to its review icons' centers. */
-const REVIEW_FROM_BOTTOM = 45;
+const REVIEW_ROW = 124;
+/**
+ * From a region's bottom edge up to its review icons' centers: half the tile (19), the gap (6),
+ * the label (14.5) and ~18px of padding below it, about the region's corner radius.
+ */
+const REVIEW_FROM_BOTTOM = 58;
 const UNIT_QUIZ_ROW = 86;
 /** Review icon size (must match .review in TechTree.svelte). */
 export const REVIEW_SIZE = 38;
