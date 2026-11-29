@@ -13,8 +13,8 @@ export const ENROLLED_COURSES: readonly { id: string; name: string }[] = [{ id: 
 /** The rules a new question in this course is served under, from the student's setting. */
 export const answerModeFor = (profile: ProfileStore | null | undefined, course: string): AnswerMode => (profile?.iterateOn(course) ? "iterate" : "normal");
 
-/** Settings description, as data (SPEC §16 copy rule). */
-export const ITERATE_FACTS = "Unlimited attempts · no Give up · θ moves at half speed";
+/** What Iterate Mode means for the student, in Settings and onboarding (SPEC §16.1: plain and short, no dot separators). */
+export const ITERATE_FACTS = "Take your time. Unlimited attempts, but you must get every part right.";
 
 /**
  * The stuck prompt shown on the current question (§7): "tutorial" highlights the Tutorial button (Tier ≤ 3),
