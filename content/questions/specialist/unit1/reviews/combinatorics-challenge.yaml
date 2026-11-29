@@ -23,6 +23,41 @@
     def answers():
         return {"a": sum(1 for cols in product(range(3), repeat=4) if len(set(cols)) == 3)}
 
+- id: spec.combinatorics.ch.grid-two-blocks
+  title: "Avoiding Two Closed Corners"
+  pool: challenge
+  skills: { primary: spec.combinatorics.combinations, secondary: [spec.combinatorics.inclusion-exclusion] }
+  subsection: "Paths on a grid"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1620 }
+  stem: |
+    A path on a grid goes from $(0, 0)$ to $(4, 4)$ using steps of one unit right or one unit up. How many such paths pass through **neither** $(1, 1)$ nor $(3, 3)$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '14' }
+  solution: |
+    All paths: $\binom{8}{4} = 70$.
+
+    Through $(1, 1)$: $\binom{2}{1}\binom{6}{3} = 2 \times 20 = 40$. Through $(3, 3)$: $\binom{6}{3}\binom{2}{1} = 40$. Through both: $\binom{2}{1}\binom{4}{2}\binom{2}{1} = 2 \times 6 \times 2 = 24$.
+
+    By inclusion–exclusion, the paths through at least one are $40 + 40 - 24 = 56$, so $70 - 56 = 14$ avoid both.
+  verify: |
+    def answers():
+        from itertools import combinations
+        count = 0
+        for ups in combinations(range(8), 4):
+            x = y = 0
+            ok = True
+            for i in range(8):
+                if i in ups:
+                    y += 1
+                else:
+                    x += 1
+                if (x, y) in ((1, 1), (3, 3)):
+                    ok = False
+            count += ok
+        return {"a": count}
+
 - id: spec.combinatorics.ch.domino-tilings
   title: "Tiling a Strip with Dominoes"
   pool: challenge
@@ -68,6 +103,28 @@
     $$\binom{n+3}{4} = \frac{(n+3)(n+2)(n+1)n}{4!}.$$
     $\binom{n+3}{4}$ counts the groups of 4 that can be chosen from $n + 3$ objects, so it is a whole number. Hence $n(n+1)(n+2)(n+3) = 24\binom{n+3}{4}$ is a multiple of 24.
 
+- id: spec.combinatorics.ch.rooks-off-diagonal
+  title: "Eight Rooks Off the Diagonal"
+  pool: challenge
+  skills: { primary: spec.combinatorics.inclusion-exclusion, secondary: [spec.combinatorics.permutations] }
+  subsection: "Arrangements with conditions"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670, synthesis: 1680 }
+  stem: |
+    Eight rooks are placed on an $8 \times 8$ chessboard so that no two share a row or a column. In how many ways can this be done if no rook is on the diagonal from the bottom-left corner to the top-right corner?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '14833' }
+  solution: |
+    Number the rows and columns 1 to 8. A placement puts one rook in each row: row $i$ gets column $c_i$, with all the $c_i$ different, so it is an arrangement of 1 to 8. The diagonal squares are row $i$, column $i$, so we need $c_i \ne i$ for every $i$.
+
+    Let $A_i$ be the arrangements with $c_i = i$. Any $k$ of these fix $k$ columns and leave $(8 - k)!$ arrangements. By inclusion–exclusion, the number with no $c_i = i$ is
+    $$\sum_{k=0}^{8} (-1)^k \binom{8}{k}(8 - k)! = 8!\left(1 - \tfrac{1}{1!} + \tfrac{1}{2!} - \dots + \tfrac{1}{8!}\right) = 14\,833.$$
+  verify: |
+    def answers():
+        from itertools import permutations
+        return {"a": sum(1 for p in permutations(range(8)) if all(p[i] != i for i in range(8)))}
+
 - id: spec.combinatorics.ch.no-three-alike
   title: "A–B Strings with No Three in a Row"
   pool: challenge
@@ -88,6 +145,81 @@
     from itertools import product
     def answers():
         return {"a": sum(1 for s in product("AB", repeat=10) if "AAA" not in "".join(s) and "BBB" not in "".join(s))}
+
+- id: spec.combinatorics.ch.acute-in-twelve-gon
+  title: "Acute Triangles in a Regular 12-gon"
+  pool: challenge
+  skills: { primary: spec.combinatorics.combinations, secondary: [spec.geometry.circle-angles] }
+  subsection: "Counting shapes"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770, synthesis: 1780 }
+  stem: |
+    Three of the twelve corners of a regular 12-sided polygon are chosen to make a triangle. How many of the possible triangles are **acute** (all three angles less than $90^\circ$)?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '40' }
+  solution: |
+    The corners lie on a circle, each side of the polygon cutting off an arc of $30^\circ$. An angle of the triangle is half the arc it stands on (the arc opposite it), so it is a right angle when that arc is a semicircle and obtuse when the arc is more than a semicircle.
+
+    - **Right triangles:** one side is a diameter. There are 6 diameters, and the third corner is any of the other 10 points: $60$.
+    - **Obtuse triangles:** all three corners fit on an arc of less than a semicircle, which here means within 5 steps going clockwise from one of them. Choose that first corner (12 ways), then the other two from the next 5 corners clockwise: $12 \times \binom{5}{2} = 120$. Each obtuse triangle has exactly one such first corner, so none is counted twice.
+
+    Of the $\binom{12}{3} = 220$ triangles, $220 - 60 - 120 = 40$ are acute.
+  verify: |
+    def answers():
+        from itertools import combinations
+        P = [Matrix([cos(2 * pi * k / 12), sin(2 * pi * k / 12)]) for k in range(12)]
+        def acute(i, j, k):
+            for a, b, c in ((i, j, k), (j, k, i), (k, i, j)):
+                if (P[b] - P[a]).dot(P[c] - P[a]).evalf() <= 1e-12:
+                    return False
+            return True
+        return {"a": sum(1 for t in combinations(range(12), 3) if acute(*t))}
+
+- id: spec.combinatorics.ch.three-by-eight-dominoes
+  title: "Dominoes on a 3 by 8 Board"
+  pool: challenge
+  skills: { primary: spec.combinatorics.counting-principles }
+  subsection: "Cases and the addition principle"
+  rating: 1870
+  responseSkills: { calculation: 1820, reasoning: 1860, synthesis: 1870 }
+  stem: |
+    In how many ways can a $3 \times 8$ rectangle (3 rows, 8 columns) be covered exactly by twelve $1 \times 2$ dominoes, each lying flat either horizontally or vertically?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '153' }
+  solution: |
+    Let $a_n$ be the number of tilings of a $3 \times n$ rectangle ($a_0 = 1$), and $b_n$ the number of tilings of a $3 \times n$ rectangle with its top-left square removed (by symmetry, the same as with the bottom-left removed).
+
+    **$a_n$.** Look at the left column. Either three horizontal dominoes cover the first two columns completely (leaving a $3 \times (n - 2)$ rectangle: $a_{n-2}$ ways), or a vertical domino covers the top two or the bottom two squares of the first column, with a horizontal domino on the remaining square, leaving a $3 \times (n - 1)$ rectangle with a corner removed: $b_{n-1}$ ways each. So $a_n = a_{n-2} + 2b_{n-1}$.
+
+    **$b_n$.** With the top-left square missing, the two squares below it are covered either by one vertical domino (leaving $a_{n-1}$) or by two horizontal dominoes, which forces a third horizontal domino along the top of columns 2 and 3 (leaving a $3 \times (n - 2)$ rectangle with a corner removed: $b_{n-2}$). So $b_n = a_{n-1} + b_{n-2}$, with $b_1 = 1$.
+
+    Then $a_2 = 1 + 2 = 3$, $b_3 = 3 + 1 = 4$, $a_4 = 3 + 8 = 11$, $b_5 = 11 + 4 = 15$, $a_6 = 11 + 30 = 41$, $b_7 = 41 + 15 = 56$, $a_8 = 41 + 112 = 153$.
+  verify: |
+    def answers():
+        from functools import lru_cache
+        rows, cols = 3, 8
+        @lru_cache(None)
+        def f(col, mask):
+            # mask: squares of this column already covered by dominoes from the previous column.
+            if col == cols:
+                return 1 if mask == 0 else 0
+            nexts = []
+            def fill(r, cur, nxt):
+                if r == rows:
+                    nexts.append(nxt)
+                    return
+                if cur >> r & 1:
+                    fill(r + 1, cur, nxt)
+                    return
+                if col + 1 < cols:
+                    fill(r + 1, cur | 1 << r, nxt | 1 << r)
+                if r + 1 < rows and not cur >> (r + 1) & 1:
+                    fill(r + 2, cur | 1 << r | 1 << (r + 1), nxt)
+            fill(0, mask, 0)
+            return sum(f(col + 1, m) for m in nexts)
+        return {"a": f(0, 0)}
 
 - id: spec.combinatorics.ch.colored-rectangle
   title: "A One-Color Rectangle in a Two-Color Grid"
