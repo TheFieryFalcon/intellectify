@@ -236,7 +236,7 @@ export interface MarkingJob {
   nextJobId?: string | null;
   /** Where it was answered (practice, quiz, …), so a resubmission is logged the same way. */
   from?: "practice" | "quiz" | "challenge" | "daily" | "revision" | "shared";
-  /** When the mark arrived; an undecided mark is kept automatically 7 days later. */
+  /** When the mark arrived; an undecided mark (normal mode) is kept automatically 24 hours later. */
   markedAt?: number;
   /** One appeal per marked answer (SPEC §10.3). */
   appeal: {

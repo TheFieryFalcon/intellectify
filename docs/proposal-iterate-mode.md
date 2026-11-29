@@ -310,7 +310,7 @@ Watch the Groq quota and the retry queue (§10.2).
   stays the skill's current question until it passes or the 7-day expiry drops it (§6).
 - **One credit for a whole written answer:** a submission covers every part, so all parts and every rubric
   dimension take the credit of the question's headline tier.
-- **Undecided written marks are kept after 7 days**, so an answer the student never comes back to still counts.
+- **Undecided written marks are kept 24 hours after they arrive** (normal mode; owner's choice), so an answer the student never comes back to still counts.
   Pressing Next doesn't decide; the mark waits on the marked-answer page (`/{course}/marked/{id}`), where it
   can be kept or revised. Quiz summaries and Challenge averages show **Waiting** (linked there) until then.
 - **A failed resubmission** (the question can't be marked) counts as settled: quizzes score it 0, as before.

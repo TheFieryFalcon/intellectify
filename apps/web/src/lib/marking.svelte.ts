@@ -5,7 +5,7 @@
  * applied to θ, ranks, XP and achievements when it lands, using θ as it is then.
  */
 import { takeSignals } from "./paste";
-import { CONFIG, ITERATE, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
+import { CONFIG, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
 import {
   GEMINI_ENDPOINT,
   MARK_SCHEMA,
@@ -193,8 +193,8 @@ export const jobFirstTry = (job: MarkingJob | null | undefined): boolean => {
   const res = job?.appeal?.result ?? job?.result;
   return !!job && !!res && isKept(job) && (job.submission ?? 1) === 1 && res.score >= 0.6;
 };
-/** An undecided mark is kept automatically after this long. */
-const KEEP_AFTER_MS = ITERATE.expiryDays * 86_400_000;
+/** An undecided first mark (normal mode) is kept automatically this long after it arrives. */
+export const KEEP_AFTER_MS = 24 * 3_600_000;
 
 export class MarkingQueue {
   jobs = $state<MarkingJob[]>([]);
@@ -401,7 +401,7 @@ export class MarkingQueue {
   private async tick() {
     this.timer = null;
     if (this.busy) return;
-    // An undecided mark is kept after 7 days, so its answer still counts. Not in Iterate Mode: a proof that
+    // An undecided mark is kept after 24 hours, so its answer still counts. Not in Iterate Mode: a proof that
     // hasn't passed is never kept (practice drops it after 7 days instead).
     for (const job of this.jobs) {
       if (job.status === "marked" && job.decision === "pending" && job.answerMode !== "iterate" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS)
