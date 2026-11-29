@@ -1,6 +1,6 @@
 # Proposal: solution peeking in Custom revision (BUGS.md E8)
 
-Status: **proposal only, waiting for the owner's approval.** Nothing here is implemented.
+Status: **proposal, with the owner's decisions written in.** Not implemented yet.
 
 ## The problem
 
@@ -12,35 +12,39 @@ achievements all move as if they had worked it out.
 The daily already handles this (a4b2504): showing the solution sets the day's record to `revealed`. After
 that, answers still count as practice but never as a solve.
 
-## Proposed fix: reuse the daily's "revealed" approach, per question
+## The fix: reuse the daily's "revealed" approach
 
-1. **Record the peek.** When a solution is shown for a question the student hasn't answered yet (opening
-   it in the Questions list, or any other "show solution before answering"), save
-   `revealed[questionId] = timestamp` in the course progress. Same local-first save and the same merge rule
-   as the daily ("solved" beats "revealed" beats nothing). Keep only the last ~200 entries.
-2. **Make a peeked answer count as practice only.** In `recordResult`, if the question was revealed and
-   not answered since:
+1. **What gets flagged as seen.**
+   - A question whose answers are generated (numeric variants and/or word picks): only **the generation
+     that was shown** is flagged, keyed by question ID + variant + word picks. The Questions list always
+     shows variant 0 with the first words (`QuestionList.svelte` picks them with `() => 0`), so in practice
+     that is the generation that gets flagged. Any other generation of the same question still counts in full.
+   - A question with one fixed form, and every written (AI-marked) question: the whole question is flagged.
+
+   The flag is saved as `revealed[key] = timestamp` in the course progress, with the same local-first save
+   and the same merge rule as the daily ("solved" beats "revealed" beats nothing). Only the last ~200 entries
+   are kept.
+2. **A peeked answer counts as practice only.** In `recordResult`, if the served generation (or fixed
+   question) is flagged:
+   - **θ is left alone:** no update, so rank can't move from it either way;
    - no XP, no Lemmas, and no first-try or achievement credit;
-   - θ treats the result as a fail (outcome 0), not a solve, so rank can't climb from it. (A softer option is
-     to skip the θ update entirely. Ignoring it is fairer to the student but lets them see the question again
-     with no cost.)
-   - The result row says "Solution seen first: counted as practice."
+   - the result row says "Solution seen first: counted as practice."
+
    Written answers get the same rule when the mark arrives, as the daily does today.
-3. **Clear it after a cooling-off period.** A reveal stops counting after 14 days, or once the question has
-   been answered after the reveal. So re-learning a question later is rewarded again.
-4. **Keep peeked questions out of the way.** Custom and Exam revision skip revealed questions while other
-   candidates remain (`pickNext` already prefers unanswered questions, so this is one more filter).
+3. **The cooling-off period is 7 days.** A flag stops counting 7 days after the peek, or once that
+   generation has been answered after the peek, so working through the question again later earns credit
+   again.
+4. **Revision avoids peeked generations.** When Custom or Exam revision serves a question with a flagged
+   generation, it serves a different generation if one exists. A fixed or written question that's flagged
+   is skipped while other candidates remain. `pickNext` already prefers unanswered questions, so this is
+   one more filter. "Practice this" also serves a fresh generation instead of the one shown.
 5. **Say what it does.** Under "Solution" in the Questions list, for an unanswered question, add a note:
-   "Answering this soon after counts as practice only." The solution stays one click away, as now.
+   "Answering this version within 7 days counts as practice only." The solution stays one click away.
 
 ## Scope and cost
 
-- Touches `QuestionList.svelte`, `lib/record.ts`, `lib/revision.ts`, the progress type and its merge in
-  `lib/profile.svelte.ts`, and the daily's marking hook for written answers. No content or server changes.
+- Touches `QuestionList.svelte`, `lib/record.ts`, `lib/revision.ts`, the practice page's `?q=` serve, the
+  progress type and its merge in `lib/profile.svelte.ts`, and the marking hook for written answers. No
+  content or server changes.
 - Quiz and Challenge questions are in the Questions list too (no "Practice this", but the solution
   shows). Because the check sits in `recordResult`, the same rule covers them with no extra work.
-
-## Questions for the owner
-
-- Should a peeked answer be a fail for θ (proposed) or leave θ alone?
-- Is 14 days the right cooling-off period?
