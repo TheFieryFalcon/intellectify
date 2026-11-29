@@ -10,7 +10,7 @@
   const index = $derived(indexSkills(data.course));
   const fmt = (t: number) => new Date(t).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const state = (j: (typeof jobs)[number]) =>
-    j.status === "pending" ? "Waiting" : j.status === "failed" ? "Not marked" : j.appeal?.status === "pending" ? "Appealed" : `${Math.round((j.appeal?.result ?? j.result)!.score * 100)}%${j.decision === "pending" ? " · keep?" : j.decision === "resubmitted" ? " · resubmitted" : ""}`;
+    j.status === "pending" ? "Waiting" : j.status === "failed" ? "Not marked" : j.appeal?.status === "pending" ? "Appealed" : `${Math.round((j.appeal?.result ?? j.result)!.score * 100)}%${j.decision === "pending" ? ", keep?" : j.decision === "resubmitted" ? ", resubmitted" : ""}`;
 </script>
 
 <div class="wrap narrow">

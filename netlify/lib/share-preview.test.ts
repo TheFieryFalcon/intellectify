@@ -12,7 +12,7 @@ describe("share link previews (SPEC §16.4c)", () => {
     expect(out).toContain('<meta property="og:title" content="Triangles &quot;Between&quot; Lines" />');
     expect(out).toContain('content="Try this Tier 3 Mathematics Specialist problem in Intellectify"');
     expect(out).toContain('content="https://x.test/specialist/problem/a?v=1&amp;w=who.2"');
-    expect(out).toContain("<title>Triangles &quot;Between&quot; Lines · Intellectify</title>");
+    expect(out).toContain("<title>Triangles &quot;Between&quot; Lines – Intellectify</title>");
     expect(out.indexOf("og:title")).toBeLessThan(out.indexOf("</head>"));
   });
   it("only treats preview crawlers as bots", () => {

@@ -114,7 +114,7 @@
     {#if earnedAchievements.length}
       <dl>
         {#each earnedAchievements as a (a.key)}
-          <dt>{a.name}{#if manyCourses}<span class="sub"> · {a.course}</span>{/if}</dt><dd>{a.points} pts, {pct(a.points * cfg.corollaries.perAchievementPoint)}</dd>
+          <dt>{a.name}{#if manyCourses}<span class="sub"> ({a.course})</span>{/if}</dt><dd>{a.points} pts, {pct(a.points * cfg.corollaries.perAchievementPoint)}</dd>
         {/each}
       </dl>
     {:else}<p class="none">None yet</p>{/if}

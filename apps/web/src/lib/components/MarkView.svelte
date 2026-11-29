@@ -87,7 +87,7 @@
       <span class="k">Score</span>
       <span class="v">{pct(final.score)}</span>
       {#if job.appeal?.status === "marked" && job.result}<span class="muted small">Appeal: {pct(job.result.score)} → {pct(final.score)}</span>{/if}
-      {#if job.decision && (limit > 1 || n > 1)}<span class="muted small">Submission {n}{Number.isFinite(limit) ? `/${limit}` : ""}{(job.credit ?? 1) < 1 ? ` · credit ${pct(job.credit ?? 1)}` : ""}</span>{/if}
+      {#if job.decision && (limit > 1 || n > 1)}<span class="muted small">Submission {n}{Number.isFinite(limit) ? `/${limit}` : ""}{(job.credit ?? 1) < 1 ? `, ${pct(job.credit ?? 1)} credit` : ""}</span>{/if}
       {#if iterate}<span class="iter">Iterate</span>{/if}
     </div>
     <table class="criteria">
@@ -105,7 +105,7 @@
     </table>
     {#if final.feedback}<div class="overall"><Markdown text={final.feedback} /></div>{/if}
     {#if job.decision === "resubmitted"}
-      <p class="small muted">Resubmitted{#if job.nextJobId}{" · "}<a href="/{job.course}/marked/{job.nextJobId}">Submission {n + 1}</a>{/if}</p>
+      <p class="small muted">Resubmitted{#if job.nextJobId} as <a href="/{job.course}/marked/{job.nextJobId}">Submission {n + 1}</a>{/if}</p>
     {:else if job.decision === "pending"}
       {#if prompt}<p class="stuck-line" role="status">{STUCK_COPY[prompt]}</p>{/if}
       {#if revising && question}
@@ -118,7 +118,7 @@
           {#if !iterate}<button type="button" class="btn" onclick={() => queue.keep(job.id)}>Keep this score</button>{/if}
         </div>
         {#if iterate}<p class="small muted">Passes at {pct(0.6)}</p>{/if}
-        {#if capped}<p class="small muted">{ITERATE.freeWrittenSubmissions} free submissions a day · More tomorrow, or <a href="/settings">add your own key</a></p>{/if}
+        {#if capped}<p class="small muted">{ITERATE.freeWrittenSubmissions} free submissions a day. More tomorrow, or <a href="/settings">add your own key</a>.</p>{/if}
       {/if}
     {/if}
     {#if job.effect}

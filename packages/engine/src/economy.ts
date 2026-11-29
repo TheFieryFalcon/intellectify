@@ -427,11 +427,11 @@ const pct = (f: number) => {
   return `+${s}%`;
 };
 
-/** The effect as a bare label: "+24 ∴/question", "+30%", "Diamond by 72 · Platinum by 9". */
+/** The effect as a bare label: "+24 ∴/question", "+30%", "Diamond by 72, Platinum by 9". */
 export function theoremEffectLabel(cfg: EconomyConfig, id: TheoremId, level: number, ctx: Pick<EconomyContext, "questions" | "dailyDays">): string {
   const v = theoremEffect(id, level, ctx);
   if (id === "successor") return `+${v} ∴/question`;
-  if (id === "lln") return `Diamond by ${pityThreshold(cfg, level)} · Platinum by ${pityThreshold(cfg, level, "platinum")}`;
+  if (id === "lln") return `Diamond by ${pityThreshold(cfg, level)}, Platinum by ${pityThreshold(cfg, level, "platinum")}`;
   return pct(v);
 }
 

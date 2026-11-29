@@ -7,8 +7,10 @@
   import { loadByok, loadEffort, PROVIDER_LABEL, saveByok, saveEffort, testKey, type ByokProvider } from "$lib/byok";
   import { profileFor } from "$lib/profile.svelte";
   import ShiftKeySettings from "$lib/components/ShiftKeySettings.svelte";
+  import { isTouch } from "$lib/mathlive";
   import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
-  import { quotaOut, setStylus, stylusOn } from "$lib/ink";
+  import { setStylus, stylusOn } from "$lib/ink";
+  import HelpTip from "$lib/components/HelpTip.svelte";
   import { session } from "$lib/session.svelte";
   import { loadBannedWords } from "$lib/moderation";
   import { cleanName, NAME_MAX, nameError } from "$lib/names";
@@ -43,7 +45,6 @@
 
   /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off, per browser. */
   let stylus = $state(stylusOn());
-  const handwritingOut = quotaOut();
 
   const saved = loadByok();
   let provider = $state<ByokProvider>(saved?.provider ?? "gemini");
@@ -94,6 +95,63 @@
 <div class="wrap narrow">
   <h1>Settings</h1>
   {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a></p>{/if}
+  <section class="card">
+    <h2>General</h2>
+    <div class="toggles">
+      <div class="toggle">
+        <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
+        <HelpTip text="Adds Handwrite under answers, so you can write maths with a pen or finger." />
+      </div>
+      {#if session.user && profile}
+        {#each ENROLLED_COURSES as c (c.id)}
+          <div class="toggle">
+            <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({c.name})</label>
+            <HelpTip text="{ITERATE_FACTS} Starts from your next practice question." />
+          </div>
+        {/each}
+        <div class="toggle">
+          <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
+          <HelpTip text="Shows Lemmas and packs. You earn them either way, and your cosmetics always show." />
+        </div>
+      {/if}
+    </div>
+  </section>
+  <section class="card">
+    <h2>Marking effort</h2>
+    <div class="effort">
+      <div class="slider">
+      <input
+        id="effort"
+        type="range"
+        min="1"
+        max={EFFORT_MAX}
+        step="1"
+        value={effort}
+        style="--fill: {(100 * (effort - 1)) / (EFFORT_MAX - 1)}%; --cap: {(100 * (top - 1)) / (EFFORT_MAX - 1)}%"
+        aria-label="Marking effort"
+        aria-valuetext={top < EFFORT_MAX ? `${effort} of ${EFFORT_MAX}, up to ${top} without your own key` : `${effort} of ${EFFORT_MAX}`}
+        oninput={(e) => {
+          // Levels above the cap show but can't be chosen: the thumb stops at the cap.
+          const v = Math.min(Number(e.currentTarget.value), top);
+          e.currentTarget.value = String(v);
+          setEffort(v);
+        }}
+      />
+      <div class="ticks" aria-hidden="true">
+        {#each Array.from({ length: EFFORT_MAX }, (_, i) => i + 1) as n (n)}<span class:locked={n > top}>{n}</span>{/each}
+      </div>
+      </div>
+      <output for="effort">{effort}</output>
+    </div>
+    {#if top < EFFORT_MAX}
+      <dl class="facts">
+        <dt>Free</dt>
+        <dd>1–{top}</dd>
+        <dt>Own key</dt>
+        <dd>1–{EFFORT_MAX}</dd>
+      </dl>
+    {/if}
+  </section>
   {#if session.user}
     <section class="card">
       <h2>Profile</h2>
@@ -109,39 +167,8 @@
       </form>
     </section>
   {/if}
-  {#if session.user && profile}
-    <section class="card">
-      <h2>Rewards</h2>
-      <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
-      <dl class="facts">
-        <dt>Off</dt>
-        <dd>Hides Lemmas and packs. You still earn, and your cosmetics still show.</dd>
-      </dl>
-    </section>
-  {/if}
-  {#if session.user && profile}
-    <section class="card">
-      <h2>Iterate Mode</h2>
-      {#each ENROLLED_COURSES as c (c.id)}
-        <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> {c.name}</label>
-      {/each}
-      <dl class="facts">
-        <dt>On</dt>
-        <dd>{ITERATE_FACTS}</dd>
-        <dt>Applies</dt>
-        <dd>Practice and shared problems, from the next question</dd>
-      </dl>
-    </section>
-  {/if}
-  {#if session.user}<ShiftKeySettings {profile} />{/if}
-  <section class="card">
-    <h2>Handwriting</h2>
-    <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
-    <dl class="facts">
-      <dt>Reader</dt>
-      <dd>{handwritingOut ? "AI (MyScript's free quota is used up this month)" : "MyScript, then AI if it's busy"}</dd>
-    </dl>
-  </section>
+  <!-- Shift keys only exist on the phone keyboard (SPEC §7.2). -->
+  {#if session.user && isTouch()}<ShiftKeySettings {profile} />{/if}
   <section class="card">
     <h2>Marking key</h2>
     <dl class="facts">
@@ -180,42 +207,6 @@
     </form>
   </section>
 
-  <section class="card">
-    <h2>Marking effort</h2>
-    <div class="effort">
-      <div class="slider">
-      <input
-        id="effort"
-        type="range"
-        min="1"
-        max={EFFORT_MAX}
-        step="1"
-        value={effort}
-        style="--fill: {(100 * (effort - 1)) / (EFFORT_MAX - 1)}%; --cap: {(100 * (top - 1)) / (EFFORT_MAX - 1)}%"
-        aria-label="Marking effort"
-        aria-valuetext={top < EFFORT_MAX ? `${effort} of ${EFFORT_MAX}, up to ${top} without your own key` : `${effort} of ${EFFORT_MAX}`}
-        oninput={(e) => {
-          // Levels above the cap show but can't be chosen: the thumb stops at the cap.
-          const v = Math.min(Number(e.currentTarget.value), top);
-          e.currentTarget.value = String(v);
-          setEffort(v);
-        }}
-      />
-      <div class="ticks" aria-hidden="true">
-        {#each Array.from({ length: EFFORT_MAX }, (_, i) => i + 1) as n (n)}<span class:locked={n > top}>{n}</span>{/each}
-      </div>
-      </div>
-      <output for="effort">{effort}</output>
-    </div>
-    {#if top < EFFORT_MAX}
-      <dl class="facts">
-        <dt>Free</dt>
-        <dd>1–{top}</dd>
-        <dt>Own key</dt>
-        <dd>1–{EFFORT_MAX}</dd>
-      </dl>
-    {/if}
-  </section>
 </div>
 
 <style>
@@ -224,6 +215,9 @@
   h2 { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 600; }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 14px; }
   .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+  .toggles { display: flex; flex-direction: column; gap: 12px; }
+  /* Each setting's row anchors its (?) tip, so the tip opens above the row inside the card. */
+  .toggle { position: relative; display: flex; align-items: center; gap: 8px; }
   .facts dt { color: var(--muted); }
   .facts dd { margin: 0; }
   form { display: flex; flex-direction: column; gap: 10px; }

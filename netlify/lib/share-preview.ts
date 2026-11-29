@@ -44,7 +44,7 @@ export function previewTags(info: PreviewInfo, url: string): string {
 
 /** index.html with the preview tags in its head and the problem's title as the page title. */
 export function withPreview(html: string, info: PreviewInfo, url: string): string {
-  const title = `<title>${esc(info.title)} · Intellectify</title>`;
+  const title = `<title>${esc(info.title)} – Intellectify</title>`;
   const titled = /<title>[^<]*<\/title>/.test(html) ? html.replace(/<title>[^<]*<\/title>/, title) : html.replace("</head>", `${title}\n  </head>`);
   return titled.replace("</head>", `    ${previewTags(info, url)}\n  </head>`);
 }

@@ -172,7 +172,7 @@
       <section class="card">
         {#if job && marking}<MarkView {job} queue={marking} />{/if}
         {#if summary}
-          <p class="status">{solvedNow && revealed ? "100%, but the solution was shown, so it doesn't count today" : solvedNow ? "Solved" : "Not solved yet: a daily problem needs 100%"}{#if dailyBonus} · daily bonus +{dailyBonus} XP{/if}</p>
+          <p class="status">{solvedNow && revealed ? "100%, but the solution was shown, so it doesn't count today" : solvedNow ? "Solved" : "Not solved yet: a daily problem needs 100%"}{#if dailyBonus}. Daily bonus +{dailyBonus} XP{/if}</p>
           <ResultRow outcome={summary.outcome} theta={summary.primary.after.theta} deltaTheta={summary.primary.deltaTheta} rankBefore={summary.primary.rankBefore} rankAfter={summary.primary.rankAfter} xp={xpGained + dailyBonus} />
         {/if}
         {#if canRetry}
