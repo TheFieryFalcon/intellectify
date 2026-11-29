@@ -19,12 +19,12 @@ describe("maths keypad", () => {
     // One key per name and symbol on the tab.
     expect(new Set(BASIC.map((key) => key.name + key.insert)).size).toBe(BASIC.length);
   });
-  it("defaults Shift to answer notation in memorable pairs, never CAS words", () => {
+  it("defaults Shift to notation: ClassPad shifts that make notation, its Specialist shifts as notation, common symbols elsewhere", () => {
     const d = Object.fromEntries(SHIFT_SLOTS.map((s) => [s.id, s.defaultShift]));
-    expect([d["1"], d["2"], d["3"]]).toEqual(["\\sin\\left(#0\\right)", "\\cos\\left(#0\\right)", "\\tan\\left(#0\\right)"]);
-    expect([d["4"], d["5"], d["6"]]).toEqual(["\\sin^{-1}\\left(#0\\right)", "\\cos^{-1}\\left(#0\\right)", "\\tan^{-1}\\left(#0\\right)"]); // inverses just above
-    expect([d.plus, d.minus, d.eq, d.lt, d.gt, d.dot]).toEqual(["\\pm", "\\mp", "\\ne", "\\le", "\\ge", ","]);
-    for (const v of Object.values(d)) expect(String(v)).not.toMatch(/solve|expand|factor|combine|Define|diff|approx\(|ans|^@/);
+    expect([d["1"], d["5"], d["0"], d.dot]).toEqual(["\\sin\\left(#0\\right)", "\\ln\\left(#0\\right)", "\\pi", "i"]);
+    expect([d["7"], d["8"], d.y]).toEqual(["\\frac{d}{dx}", "\\approx", "f\\left(x\\right)"]);
+    expect([d.plus, d.minus, d.eq, d.z, d.n]).toEqual(["\\pm", "\\mp", "\\ne", "\\le", "\\ge"]);
+    for (const v of Object.values(d)) expect(String(v)).not.toMatch(/solve|expand|factor|combine|approx\(|^@/);
     // Every default is a named choice in Settings, and every slot is on the 123 tab exactly once.
     const named = new Set(shiftChoices().flatMap((g) => g.keys.map((k) => k.insert)));
     for (const v of Object.values(d)) if (v) expect(named.has(v), v).toBe(true);
@@ -39,29 +39,27 @@ describe("maths keypad", () => {
   it("labels each 123 key with what Shift types", () => {
     const row = (phoneLayouts() as { rows: { aside?: string }[][] }[])[0]!.rows;
     expect(row[2]!.slice(3, 6).map((c) => c.aside)).toEqual(["sin", "cos", "tan"]); // 1 2 3
-    expect(row[1]!.slice(3, 6).map((c) => c.aside)).toEqual(["sin⁻¹", "cos⁻¹", "tan⁻¹"]); // 4 5 6
     expect(plainFace("\\frac{d}{dx}")).toBe("d/dx");
     expect(plainFace("\\square^{\\circ}")).toBe("°");
   });
-  it("gives phones a 123 tab with x, y, < and >, letters, Basic, Greek and each Full group", () => {
+  it("gives phones a 123 tab with y, z and Shift keys, letters, Basic, Greek and each Full group", () => {
     const l = phoneLayouts() as { label?: string; rows?: { latex?: string; shift?: { insert: string } }[][] }[];
     expect(l.length).toBe(4 + FULL.length);
     expect(l[1]).toBe("alphabetic");
-    expect(l[0]!.rows![0]!.slice(0, 2).map((c) => c.latex)).toEqual(["x", "y"]);
-    expect(l[0]!.rows![1]!.slice(0, 2).map((c) => c.latex)).toEqual(["<", ">"]);
-    expect(l[0]!.rows![1]![0]!.shift!.insert).toBe("\\le");
-    // Tabs are glyphs, not words, so they fit on a phone.
+    const row2 = l[0]!.rows![1]!;
+    expect(row2.slice(0, 2).map((c) => c.latex)).toEqual(["y", "z"]);
+    expect(row2[0]!.shift!.insert).toBe("f\\left(x\\right)");
     for (const t of l.slice(2)) expect((t.label ?? "").replace(/<[^>]+>/g, "").length).toBeLessThanOrEqual(3);
   });
   it("keeps a student's own Shift keys over the defaults, and drops choices no longer offered", () => {
     const store = new Map<string, string>();
     globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } as Storage;
-    expect(loadShiftMap()["7"]).toBe("\\ln\\left(#0\\right)");
+    expect(loadShiftMap()["7"]).toBe("\\frac{d}{dx}");
     saveShiftMap({ ...loadShiftMap(), "7": "\\sin\\left(#0\\right)", y: null });
     const m = loadShiftMap();
     expect(m["7"]).toBe("\\sin\\left(#0\\right)");
     expect(m.y).toBeNull(); // turned off
-    expect(m.x).toBe(SHIFT_SLOTS.find((s) => s.id === "x")!.defaultShift);
+    expect(m.z).toBe(SHIFT_SLOTS.find((s) => s.id === "z")!.defaultShift);
     const shifted = (phoneLayouts(m) as { rows: { shift?: { insert: string } }[][] }[])[0]!.rows[0]![3]!;
     expect(shifted.shift!.insert).toBe("\\sin\\left(#0\\right)");
     // An old account's CAS word falls back to the default.

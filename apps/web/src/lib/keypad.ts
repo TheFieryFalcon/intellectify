@@ -174,11 +174,14 @@ export const FULL: KeyGroup[] = [
 export const faceOf = (key: Key) => key.face ?? key.insert.replace(/#[0?@]/g, "\\square");
 
 /**
- * Shift keys on the phone keyboard's 123 tab (SPEC §7.2): each key's shifted symbol can be chosen in Settings.
- * `null` means Shift types the key itself; "@copy", "@cut", "@paste" and "@undo" are editing commands.
- * Defaults are answer notation in memorable pairs: a symbol's variant (+ ±, = ≠, < ≤, √ ⁿ√, ( [), the
- * trig functions on 1–3 with their inverses on 4–6 just above, logs on 7 and 8, and the rest by meaning
- * (e eˣ, i |z|, π °, x θ, y f(x), 0 ∞, . comma).
+ * Shift keys on the phone keyboard's 123 tab (SPEC §7.2): each key's shifted symbol can be chosen in Settings
+ * (on any device; the choices follow the account to the phone). `null` means Shift types the key itself;
+ * "@copy", "@cut", "@paste" and "@undo" are editing commands. Defaults are for writing answers, not computing:
+ * - the ClassPad II's own shifts that produce notation: 1–3 sin cos tan, 4 eˣ, 5 ln, 6 log base, 0 π, . i,
+ *   ÷ fraction, ^ √, ( [, ) ], and (−) ⇒ on ∀;
+ * - its Specialist shifts as the notation they stand for: 7 diff( → d/dx, 8 approx( → ≈, 9 cis, y f(x);
+ * - common answer symbols in memorable pairs elsewhere: + ±, − ∓, = ≠, × ·, z ≤, n ≥, e ∞, x θ, π °,
+ *   i |z|, x² prime, √ nth root, ∫ without limits.
  */
 export interface ShiftSlot {
   id: string;
@@ -189,25 +192,24 @@ export interface ShiftSlot {
   name: string;
   defaultShift: string | null;
 }
-const inv = (f: string) => `\\${f}^{-1}\\left(#0\\right)`;
 export const SHIFT_SLOTS: ShiftSlot[] = [
   { id: "x", base: "x", name: "x", defaultShift: "\\theta" },
-  { id: "y", base: "y", name: "y", defaultShift: "f\\left(x\\right)" },
-  { id: "7", base: "7", name: "7", defaultShift: "\\ln\\left(#0\\right)" },
-  { id: "8", base: "8", name: "8", defaultShift: "\\log_{#?}\\left(#0\\right)" },
-  { id: "9", base: "9", name: "9", defaultShift: "\\approx" },
+  { id: "n", base: "n", name: "n", defaultShift: "\\ge" },
+  { id: "7", base: "7", name: "7", defaultShift: "\\frac{d}{dx}" },
+  { id: "8", base: "8", name: "8", defaultShift: "\\approx" },
+  { id: "9", base: "9", name: "9", defaultShift: "\\operatorname{cis}\\left(#0\\right)" },
   { id: "div", base: "\\frac{#@}{#?}", face: "\\div", name: "Divide", defaultShift: "\\frac{#0}{#?}" },
-  { id: "e", base: "e", name: "e", defaultShift: "e^{#?}" },
+  { id: "e", base: "e", name: "e", defaultShift: "\\infty" },
   { id: "i", base: "i", name: "i", defaultShift: "\\left|#0\\right|" },
   { id: "pi", base: "\\pi", name: "Pi", defaultShift: "^{\\circ}" },
-  { id: "lt", base: "<", name: "Less than", defaultShift: "\\le" },
-  { id: "gt", base: ">", name: "Greater than", defaultShift: "\\ge" },
-  { id: "4", base: "4", name: "4", defaultShift: inv("sin") },
-  { id: "5", base: "5", name: "5", defaultShift: inv("cos") },
-  { id: "6", base: "6", name: "6", defaultShift: inv("tan") },
+  { id: "y", base: "y", name: "y", defaultShift: "f\\left(x\\right)" },
+  { id: "z", base: "z", name: "z", defaultShift: "\\le" },
+  { id: "4", base: "4", name: "4", defaultShift: "e^{#?}" },
+  { id: "5", base: "5", name: "5", defaultShift: "\\ln\\left(#0\\right)" },
+  { id: "6", base: "6", name: "6", defaultShift: "\\log_{#?}\\left(#0\\right)" },
   { id: "times", base: "\\times", name: "Times", defaultShift: "\\cdot" },
   { id: "square", base: "#@^2", name: "Squared", defaultShift: "#@'" },
-  { id: "power", base: "#@^{#?}", name: "Power", defaultShift: "#@_{#?}" },
+  { id: "power", base: "#@^{#?}", name: "Power", defaultShift: "\\sqrt{#0}" },
   { id: "sqrt", base: "\\sqrt{#0}", name: "Square root", defaultShift: "\\sqrt[#?]{#0}" },
   { id: "open", base: "(", name: "Open bracket", defaultShift: "[" },
   { id: "close", base: ")", name: "Close bracket", defaultShift: "]" },
@@ -216,9 +218,9 @@ export const SHIFT_SLOTS: ShiftSlot[] = [
   { id: "3", base: "3", name: "3", defaultShift: "\\tan\\left(#0\\right)" },
   { id: "minus", base: "-", name: "Minus", defaultShift: "\\mp" },
   { id: "int", base: "\\int_{#?}^{#?}#0\\,dx", face: "\\int_a^b", name: "Definite integral", defaultShift: "\\int #0\\,dx" },
-  { id: "implies", base: "\\Rightarrow", name: "Implies", defaultShift: "\\Leftrightarrow" },
-  { id: "0", base: "0", name: "0", defaultShift: "\\infty" },
-  { id: "dot", base: ".", name: "Point", defaultShift: "," },
+  { id: "forall", base: "\\forall", name: "For all", defaultShift: "\\Rightarrow" },
+  { id: "0", base: "0", name: "0", defaultShift: "\\pi" },
+  { id: "dot", base: ".", name: "Point", defaultShift: "i" },
   { id: "eq", base: "=", name: "Equals", defaultShift: "\\ne" },
   { id: "plus", base: "+", name: "Plus", defaultShift: "\\pm" },
 ];
@@ -228,9 +230,9 @@ export const SHIFT_SLOTS: ShiftSlot[] = [
  * Slot ids, "|" for the gap between blocks, and "@…" for MathLive's own keys (Shift, Backspace, arrows, Enter).
  */
 export const NUMERIC_ROWS: string[][] = [
-  ["x", "y", "|", "7", "8", "9", "div", "|", "e", "i", "pi"],
-  ["lt", "gt", "|", "4", "5", "6", "times", "|", "square", "power", "sqrt"],
-  ["open", "close", "|", "1", "2", "3", "minus", "|", "int", "implies", "@backspace"],
+  ["x", "n", "|", "7", "8", "9", "div", "|", "e", "i", "pi"],
+  ["y", "z", "|", "4", "5", "6", "times", "|", "square", "power", "sqrt"],
+  ["open", "close", "|", "1", "2", "3", "minus", "|", "int", "forall", "@backspace"],
   ["@shift", "|", "0", "dot", "eq", "plus", "|", "@left", "@right", "@action"],
 ];
 export const slotById = (id: string) => SHIFT_SLOTS.find((s) => s.id === id);
@@ -338,8 +340,8 @@ export function phoneLayouts(shift: ShiftMap = Object.fromEntries(SHIFT_SLOTS.ma
   };
   /** What Shift types, shown small on the key (like the labels above calculator keys). */
   const aside = (sh: string) => shiftCommand(sh)?.name ?? plainFace(faceForInsert(sh));
-  /** Function words get MathLive's small keycap text so they fit under the key's own face. */
-  const long = (face: string) => /\\operatorname\{\w{4,}\}|\^\{-1\}/.test(face);
+  /** Faces too wide for a key at full size get MathLive's small keycap text. */
+  const long = (face: string) => /\\operatorname\{\w{5,}\}|\\le|\\scriptstyle/.test(face);
   const slot = (id: string) => {
     const s = slotById(id)!;
     const sh = shift[id];

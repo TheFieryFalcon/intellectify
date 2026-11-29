@@ -2,7 +2,7 @@
   /**
    * Shift keys for the phone keyboard's 123 tab (SPEC §7.2), shown as a copy of that tab: each key carries
    * its shifted symbol in the corner, and tapping it opens a picker of every keypad key. Saved to the account,
-   * so it follows the student. Phones only (the settings page shows it on touch screens).
+   * so it can be set on any device and works on the phone keyboard.
    */
   import katex from "katex";
   import { NUMERIC_ROWS, SHIFT_SLOTS, choiceName, faceForInsert, faceOf, loadShiftMap, shiftChoices, shiftCommand, slotById, type KeyGroup, type ShiftMap, type ShiftSlot } from "$lib/keypad";
@@ -59,7 +59,7 @@
 
 <section class="card">
   <h2>Shift keys</h2>
-  <p class="muted small">Tap a key to change what Shift types on it.</p>
+  <p class="muted small">Mobile only</p>
   <div class="pad" role="group" aria-label="123 keyboard">
     {#each NUMERIC_ROWS as row, r (r)}
       {#each row as id, c (`${r}.${c}`)}
@@ -118,7 +118,8 @@
   h2 { margin: 0; font-size: 18px; }
   .small { font-size: 13px; margin: -4px 0 0; }
   /* The 123 tab: 9 keys a row in three blocks (2, 4, 3), as on the phone keyboard. */
-  .pad { display: grid; grid-template-columns: repeat(2, 1fr) 6px repeat(4, 1fr) 6px repeat(3, 1fr); gap: 5px; padding: 8px; border-radius: 10px; background: var(--region); }
+  /* Phone-keyboard width, even on a computer, so it reads as the keyboard it sets. */
+  .pad { max-width: 440px; display: grid; grid-template-columns: repeat(2, 1fr) 6px repeat(4, 1fr) 6px repeat(3, 1fr); gap: 5px; padding: 8px; border-radius: 10px; background: var(--region); }
   .key { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 15px; cursor: pointer; overflow: hidden; }
   .key:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .key.custom { border-color: var(--accent); }

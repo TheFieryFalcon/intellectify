@@ -7,7 +7,6 @@
   import { loadByok, loadEffort, PROVIDER_LABEL, saveByok, saveEffort, testKey, type ByokProvider } from "$lib/byok";
   import { profileFor } from "$lib/profile.svelte";
   import ShiftKeySettings from "$lib/components/ShiftKeySettings.svelte";
-  import { isTouch } from "$lib/mathlive";
   import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
   import { setStylus, stylusOn } from "$lib/ink";
   import HelpTip from "$lib/components/HelpTip.svelte";
@@ -117,6 +116,43 @@
     </div>
   </section>
   <section class="card">
+    <h2>Marking key</h2>
+    <dl class="facts">
+      <dt>Marking</dt>
+      <dd>{current ? `Your ${PROVIDER_LABEL[current.provider]} key (${masked(current.key)})` : "Free (shared, may queue)"}</dd>
+      <dt>Stored</dt>
+      <dd>This browser only</dd>
+      <dt>Sent to</dt>
+      <dd>{current ? PROVIDER_LABEL[current.provider] : "—"}</dd>
+    </dl>
+
+    <form onsubmit={save}>
+      <fieldset>
+        <legend>Provider</legend>
+        <div class="providers">
+          {#each Object.entries(PROVIDER_LABEL) as [id, name] (id)}
+            <label class="provider" class:on={provider === id}>
+              <input type="radio" name="provider" value={id} checked={provider === id} onchange={() => (provider = id as ByokProvider)} />{name}
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="key">API key</label>
+        <div class="keyrow">
+          <input id="key" type={show ? "text" : "password"} autocomplete="off" spellcheck="false" bind:value={key} placeholder={current ? "Replace key" : "Paste key"} />
+          <button type="button" class="btn link" onclick={() => (show = !show)}>{show ? "Hide" : "Show"}</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" disabled={!key.trim()}>Save</button>
+        <button type="button" class="btn" onclick={test} disabled={testing || (!key.trim() && !current)}>{testing ? "Testing" : "Test key"}</button>
+        {#if current}<button type="button" class="btn quiet" onclick={remove}>Remove key</button>{/if}
+        {#if tested}<span class="note" class:err={tested !== "Key works"} role="status">{tested}</span>{/if}
+      </div>
+    </form>
+  </section>
+  <section class="card">
     <h2>Marking effort</h2>
     <div class="effort">
       <div class="slider">
@@ -167,45 +203,8 @@
       </form>
     </section>
   {/if}
-  <!-- Shift keys only exist on the phone keyboard (SPEC §7.2). -->
-  {#if session.user && isTouch()}<ShiftKeySettings {profile} />{/if}
-  <section class="card">
-    <h2>Marking key</h2>
-    <dl class="facts">
-      <dt>Marking</dt>
-      <dd>{current ? `Your ${PROVIDER_LABEL[current.provider]} key (${masked(current.key)})` : "Free (shared, may queue)"}</dd>
-      <dt>Stored</dt>
-      <dd>This browser only</dd>
-      <dt>Sent to</dt>
-      <dd>{current ? PROVIDER_LABEL[current.provider] : "—"}</dd>
-    </dl>
-
-    <form onsubmit={save}>
-      <fieldset>
-        <legend>Provider</legend>
-        <div class="providers">
-          {#each Object.entries(PROVIDER_LABEL) as [id, name] (id)}
-            <label class="provider" class:on={provider === id}>
-              <input type="radio" name="provider" value={id} checked={provider === id} onchange={() => (provider = id as ByokProvider)} />{name}
-            </label>
-          {/each}
-        </div>
-      </fieldset>
-      <div class="field">
-        <label for="key">API key</label>
-        <div class="keyrow">
-          <input id="key" type={show ? "text" : "password"} autocomplete="off" spellcheck="false" bind:value={key} placeholder={current ? "Replace key" : "Paste key"} />
-          <button type="button" class="btn link" onclick={() => (show = !show)}>{show ? "Hide" : "Show"}</button>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn primary" disabled={!key.trim()}>Save</button>
-        <button type="button" class="btn" onclick={test} disabled={testing || (!key.trim() && !current)}>{testing ? "Testing" : "Test key"}</button>
-        {#if current}<button type="button" class="btn quiet" onclick={remove}>Remove key</button>{/if}
-        {#if tested}<span class="note" class:err={tested !== "Key works"} role="status">{tested}</span>{/if}
-      </div>
-    </form>
-  </section>
+  <!-- Set on any device; the keys work on the phone keyboard (SPEC §7.2), saved to the account. -->
+  {#if session.user}<ShiftKeySettings {profile} />{/if}
 
 </div>
 
