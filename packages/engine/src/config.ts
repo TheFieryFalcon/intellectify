@@ -51,13 +51,16 @@ export type SkillSize = "small" | "medium" | "large" | "cornerstone";
 export const SKILL_SIZES: readonly SkillSize[] = ["small", "medium", "large", "cornerstone"];
 export const SKILL_SIZE: Record<SkillSize, { minQuestions: number; minTier5: number; gateExtra: number; kScale: number }> = {
   small: { minQuestions: 10, minTier5: 3, gateExtra: 0, kScale: 1 },
-  medium: { minQuestions: 15, minTier5: 4, gateExtra: 0, kScale: 1 },
-  large: { minQuestions: 25, minTier5: 5, gateExtra: 1, kScale: 0.85 },
-  cornerstone: { minQuestions: 40, minTier5: 7, gateExtra: 2, kScale: 0.7 },
+  medium: { minQuestions: 15, minTier5: 3, gateExtra: 0, kScale: 1 },
+  large: { minQuestions: 25, minTier5: 3, gateExtra: 1, kScale: 0.85 },
+  cornerstone: { minQuestions: 40, minTier5: 3, gateExtra: 2, kScale: 0.7 },
 };
 
-/** Correct answers at Tier ≥ k needed for rank k in a skill of this size. */
-export const gateCount = (rank: Exclude<RankLevel, 0>, size: SkillSize = "medium"): number => GATE_BASE[rank] + SKILL_SIZE[size].gateExtra;
+/**
+ * Correct answers at Tier ≥ k needed for rank k in a skill of this size. Diamond needs 3 Tier 5 answers in
+ * every skill, whatever its size, so the 3 Tier 5 questions every skill has are always enough (SPEC §5.4).
+ */
+export const gateCount = (rank: Exclude<RankLevel, 0>, size: SkillSize = "medium"): number => GATE_BASE[rank] + (rank === 5 ? 0 : SKILL_SIZE[size].gateExtra);
 
 /** An outcome must exceed this to count toward a gate (SPEC §5.4). */
 export const GATE_OUTCOME = 0.6;

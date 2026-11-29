@@ -1,75 +1,50 @@
 # Section Challenge: Combinatorics (1.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
 
-- id: spec.combinatorics.ch.zero-determinant
-  title: "0–1 Matrices with Zero Determinant"
+- id: spec.combinatorics.ch.matrix-every-column
+  title: "0–1 Arrays with Every Column Used"
   pool: challenge
-  requires: [matrices]
+  skills: { primary: spec.combinatorics.inclusion-exclusion, secondary: [spec.combinatorics.counting-principles] }
+  subsection: "Arrangements with conditions"
+  rating: 1550
+  responseSkills: { reading: 1540, calculation: 1520, reasoning: 1540, synthesis: 1530 }
+  stem: |
+    An array of 0s and 1s has 4 rows and 3 columns. Each row contains exactly one 1. How many such arrays have at least one 1 in every column?
+  parts:
+    - id: a
+      answer: { type: numeric, key: 36 }
+  solution: |
+    Each row chooses the column of its 1: $3^4 = 81$ arrays in all.
+
+    Let $A_j$ be the arrays with column $j$ empty. $|A_j| = 2^4 = 16$, $|A_j \cap A_k| = 1^4 = 1$, and no array has all three columns empty. Arrays with some empty column: $3 \times 16 - 3 \times 1 + 0 = 45$.
+
+    So $81 - 45 = 36$ arrays have a 1 in every column.
+  verify: |
+    from itertools import product
+    def answers():
+        return {"a": sum(1 for cols in product(range(3), repeat=4) if len(set(cols)) == 3)}
+
+- id: spec.combinatorics.ch.domino-tilings
+  title: "Tiling a Strip with Dominoes"
+  pool: challenge
   skills: { primary: spec.combinatorics.counting-principles }
   subsection: "Cases and the addition principle"
-  rating: 1580
-  responseSkills: { reading: 1570, calculation: 1550, reasoning: 1570 }
+  rating: 1650
+  responseSkills: { reading: 1630, calculation: 1620, reasoning: 1640 }
   stem: |
-    A $2 \times 2$ matrix $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ is a square array of four numbers. Its determinant is $ad - bc$.
-
-    Each of $a, b, c, d$ is 0 or 1. How many of these 16 matrices have determinant 0?
+    A $2 \times 10$ rectangle is to be covered exactly by ten $1 \times 2$ dominoes, each lying flat either horizontally or vertically. In how many ways can this be done?
   parts:
     - id: a
-      answer: { type: numeric, key: 10 }
+      answer: { type: numeric, key: 89 }
   solution: |
-    $ad - bc = 0$ means $ad = bc$, and each product is 0 or 1.
+    Let $t_n$ be the number of tilings of a $2 \times n$ rectangle. Look at the left end: either one vertical domino fills it, leaving a $2 \times (n-1)$ rectangle, or two horizontal dominoes stacked together fill a $2 \times 2$ block, leaving $2 \times (n-2)$. These cases don't overlap, so $t_n = t_{n-1} + t_{n-2}$, with $t_1 = 1$ and $t_2 = 2$.
 
-    - $ad = bc = 1$: all four entries are 1. That's 1 matrix.
-    - $ad = bc = 0$: $ad = 0$ for 3 of the 4 choices of $(a, d)$, and likewise $bc = 0$ for 3 choices of $(b, c)$. That's $3 \times 3 = 9$.
-
-    Total $1 + 9 = 10$.
-  verify: |
-    from itertools import product
-    def answers():
-        return {"a": sum(1 for a, b, c, d in product((0, 1), repeat=4) if a * d - b * c == 0)}
-
-- id: spec.combinatorics.ch.spaced-ones
-  title: "Binary Strings with Spaced-Out 1s"
-  pool: challenge
-  skills: { primary: spec.combinatorics.combinations, secondary: [spec.combinatorics.permutations] }
-  subsection: "Counting by a clever choice"
-  rating: 1620
-  responseSkills: { reading: 1600, calculation: 1590, reasoning: 1610, synthesis: 1600 }
-  stem: |
-    A string of 8 digits uses only 0s and 1s, with exactly three 1s and no two 1s next to each other. How many such strings are there?
-  parts:
-    - id: a
-      answer: { type: numeric, key: 20 }
-  solution: |
-    Write the five 0s first. They leave 6 gaps (4 between them and 2 at the ends). Putting the three 1s in three different gaps keeps them apart, and each choice of gaps gives exactly one string: $\binom{6}{3} = 20$.
-  verify: |
-    from itertools import product
-    def answers():
-        return {"a": sum(1 for s in product("01", repeat=8) if s.count("1") == 3 and "11" not in "".join(s))}
-
-- id: spec.combinatorics.ch.round-robin
-  title: "Results of a Round-Robin Tournament"
-  pool: challenge
-  skills: { primary: spec.combinatorics.counting-principles, secondary: [spec.combinatorics.combinations] }
-  subsection: "Cases and the addition principle"
-  rating: 1660
-  responseSkills: { reading: 1640, calculation: 1630, reasoning: 1650, synthesis: 1640 }
-  stem: |
-    In a tournament, each of 6 teams plays every other team exactly once, and every game has a winner (no draws).
-  parts:
-    - id: a
-      prompt: How many games are played?
-      answer: { type: numeric, key: 15 }
-    - id: b
-      prompt: How many different lists of results (who won each game) are possible?
-      answer: { type: numeric, key: 32768 }
-  solution: |
-    (a) Each game is a pair of teams: $\binom{6}{2} = 15$.
-
-    (b) Each of the 15 games has 2 possible winners, independently: $2^{15} = 32768$.
+    That gives $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$, so $t_{10} = 89$.
   verify: |
     def answers():
-        g = sympy.binomial(6, 2)
-        return {"a": g, "b": 2 ** g}
+        t = {0: 1, 1: 1}
+        for n in range(2, 11):
+            t[n] = t[n - 1] + t[n - 2]
+        return {"a": t[10]}
 
 - id: spec.combinatorics.ch.four-consecutive-24
   title: "Four Consecutive Integers and 24"
@@ -93,80 +68,26 @@
     $$\binom{n+3}{4} = \frac{(n+3)(n+2)(n+1)n}{4!}.$$
     $\binom{n+3}{4}$ counts the groups of 4 that can be chosen from $n + 3$ objects, so it is a whole number. Hence $n(n+1)(n+2)(n+3) = 24\binom{n+3}{4}$ is a multiple of 24.
 
-- id: spec.combinatorics.ch.permutation-matrices
-  title: "Counting Permutation Matrices"
-  pool: challenge
-  requires: [matrices]
-  skills: { primary: spec.combinatorics.permutations }
-  subsection: "Arranging different objects"
-  rating: 1720
-  responseSkills: { reading: 1710, calculation: 1690, reasoning: 1710 }
-  stem: |
-    A square array of 0s and 1s with exactly one 1 in every row and every column is called a permutation matrix.
-  parts:
-    - id: a
-      prompt: How many $4 \times 4$ permutation matrices are there?
-      answer: { type: numeric, key: 24 }
-    - id: b
-      prompt: How many $3 \times 3$ arrays of 0s and 1s have exactly two 1s in every row and every column?
-      answer: { type: numeric, key: 6 }
-  solution: |
-    (a) The 1 in row 1 can go in any of 4 columns, the 1 in row 2 in any of the 3 columns left, and so on: $4! = 24$.
-
-    (b) Swap every 0 and 1. An array with two 1s in every row and column becomes one with exactly one 1 in every row and column, a $3 \times 3$ permutation matrix, and the swap pairs them up exactly. So there are as many as there are $3 \times 3$ permutation matrices: $3! = 6$.
-  verify: |
-    from itertools import product
-    def answers():
-        def count(n, k):
-            rows = [r for r in product((0, 1), repeat=n) if sum(r) == k]
-            return sum(1 for m in product(rows, repeat=n) if all(sum(col) == k for col in zip(*m)))
-        return {"a": count(4, 1), "b": count(3, 2)}
-
-- id: spec.combinatorics.ch.matrix-every-column
-  title: "0–1 Arrays with Every Column Used"
-  pool: challenge
-  skills: { primary: spec.combinatorics.inclusion-exclusion, secondary: [spec.combinatorics.counting-principles] }
-  subsection: "Arrangements with conditions"
-  rating: 1760
-  responseSkills: { reading: 1750, calculation: 1730, reasoning: 1750, synthesis: 1740 }
-  stem: |
-    An array of 0s and 1s has 4 rows and 3 columns. Each row contains exactly one 1. How many such arrays have at least one 1 in every column?
-  parts:
-    - id: a
-      answer: { type: numeric, key: 36 }
-  solution: |
-    Each row chooses the column of its 1: $3^4 = 81$ arrays in all.
-
-    Let $A_j$ be the arrays with column $j$ empty. $|A_j| = 2^4 = 16$, $|A_j \cap A_k| = 1^4 = 1$, and no array has all three columns empty. Arrays with some empty column: $3 \times 16 - 3 \times 1 + 0 = 45$.
-
-    So $81 - 45 = 36$ arrays have a 1 in every column.
-  verify: |
-    from itertools import product
-    def answers():
-        return {"a": sum(1 for cols in product(range(3), repeat=4) if len(set(cols)) == 3)}
-
-- id: spec.combinatorics.ch.domino-tilings
-  title: "Tiling a Strip with Dominoes"
+- id: spec.combinatorics.ch.no-three-alike
+  title: "A–B Strings with No Three in a Row"
   pool: challenge
   skills: { primary: spec.combinatorics.counting-principles }
   subsection: "Cases and the addition principle"
-  rating: 1870
-  responseSkills: { reading: 1850, calculation: 1840, reasoning: 1860 }
+  rating: 1750
+  responseSkills: { reading: 1730, calculation: 1730, reasoning: 1740 }
   stem: |
-    A $2 \times 10$ rectangle is to be covered exactly by ten $1 \times 2$ dominoes, each lying flat either horizontally or vertically. In how many ways can this be done?
+    How many strings of 10 letters, each A or B, have no three equal letters in a row?
   parts:
     - id: a
-      answer: { type: numeric, key: 89 }
+      answer: { type: numeric, key: 178 }
   solution: |
-    Let $t_n$ be the number of tilings of a $2 \times n$ rectangle. Look at the left end: either one vertical domino fills it, leaving a $2 \times (n-1)$ rectangle, or two horizontal dominoes stacked together fill a $2 \times 2$ block, leaving $2 \times (n-2)$. These cases don't overlap, so $t_n = t_{n-1} + t_{n-2}$, with $t_1 = 1$ and $t_2 = 2$.
+    Split a string into runs of equal letters, e.g. AABAB... Here every run has length 1 or 2, and the runs alternate between A and B, so a string is fixed by its first letter and its list of run lengths.
 
-    That gives $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$, so $t_{10} = 89$.
+    The number of ways to write 10 as an ordered sum of 1s and 2s satisfies $f(n) = f(n-1) + f(n-2)$ (the last run has length 1 or 2), with $f(1) = 1$, $f(2) = 2$: $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$. So $f(10) = 89$, and with 2 choices of first letter there are $2 \times 89 = 178$ strings.
   verify: |
+    from itertools import product
     def answers():
-        t = {0: 1, 1: 1}
-        for n in range(2, 11):
-            t[n] = t[n - 1] + t[n - 2]
-        return {"a": t[10]}
+        return {"a": sum(1 for s in product("AB", repeat=10) if "AAA" not in "".join(s) and "BBB" not in "".join(s))}
 
 - id: spec.combinatorics.ch.colored-rectangle
   title: "A One-Color Rectangle in a Two-Color Grid"
@@ -190,27 +111,6 @@
     Each column has 3 squares and only 2 colors, so two of its squares share a color. Label the column by one such pair of rows and their color. There are $\binom{3}{2} = 3$ pairs of rows and 2 colors, so $3 \times 2 = 6$ possible labels.
 
     7 columns with 6 labels: two columns share a label, the same pair of rows and the same color. In those two rows and two columns, all four crossing squares have that color.
-
-- id: spec.combinatorics.ch.no-three-alike
-  title: "A–B Strings with No Three in a Row"
-  pool: challenge
-  skills: { primary: spec.combinatorics.counting-principles }
-  subsection: "Cases and the addition principle"
-  rating: 1920
-  responseSkills: { reading: 1900, calculation: 1900, reasoning: 1910 }
-  stem: |
-    How many strings of 10 letters, each A or B, have no three equal letters in a row?
-  parts:
-    - id: a
-      answer: { type: numeric, key: 178 }
-  solution: |
-    Split a string into runs of equal letters, e.g. AABAB... Here every run has length 1 or 2, and the runs alternate between A and B, so a string is fixed by its first letter and its list of run lengths.
-
-    The number of ways to write 10 as an ordered sum of 1s and 2s satisfies $f(n) = f(n-1) + f(n-2)$ (the last run has length 1 or 2), with $f(1) = 1$, $f(2) = 2$: $1, 2, 3, 5, 8, 13, 21, 34, 55, 89$. So $f(10) = 89$, and with 2 choices of first letter there are $2 \times 89 = 178$ strings.
-  verify: |
-    from itertools import product
-    def answers():
-        return {"a": sum(1 for s in product("AB", repeat=10) if "AAA" not in "".join(s) and "BBB" not in "".join(s))}
 
 - id: spec.combinatorics.ch.central-divisible
   title: "The Middle Binomial Coefficient and n + 1"

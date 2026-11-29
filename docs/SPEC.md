@@ -273,9 +273,9 @@ Every skill has a **size**, set in the curriculum file. Bigger skills are founda
 | Size | Tree node | Questions (min) | Tier 5 (min) | Extra correct answers per rank gate (§5.4) | θ speed |
 |---|---|---|---|---|---|
 | Small | small circle | 10 | 3 | +0 | ×1 |
-| Medium | circle | 15 | 4 | +0 | ×1 |
-| Large | small diamond | 25 | 5 | +1 | ×0.85 |
-| Cornerstone | large diamond | 40 | 7 | +2 | ×0.7 |
+| Medium | circle | 15 | 3 | +0 | ×1 |
+| Large | small diamond | 25 | 3 | +1 (not Diamond) | ×0.85 |
+| Cornerstone | large diamond | 40 | 3 | +2 (not Diamond) | ×0.7 |
 
 - There is **no maximum**: a skill that deserves more questions gets them.
 - "θ speed" scales K in the rating update (§5.1), so θ moves more slowly in bigger skills and each rank takes more questions to earn.
@@ -350,7 +350,7 @@ Ranks per skill: **Unranked → Bronze → Silver → Gold → Platinum → Diam
 | Diamond | 1700 | ≥ 3 correct at Tier 5 or higher |
 
 - Rank floors match the tier floors (§4).
-- **Skill size adds to every gate** (§3.2): +1 for Large skills and +2 for Cornerstone skills. Response skills use the Small/Medium numbers.
+- **Skill size adds to every gate except Diamond's** (§3.2): +1 for Large skills and +2 for Cornerstone skills. Diamond needs 3 correct at Tier 5 in every skill, so a skill's minimum of 3 Tier 5 questions is always enough to reach it. Response skills use the Small/Medium numbers.
 - **Ranks are earned in order:** rank *k* also needs every lower rank's floor and gate.
 
 - **Correct** (for gates) means a resolved question with **outcome > 0.6**. Some consequences:
