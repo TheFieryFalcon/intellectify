@@ -100,7 +100,7 @@
         <a href="/leaderboards">Leaderboards</a>
         {#if rewards}<a href="/lemmas">Lemmas</a>{/if}
         <a class="who muted" href="/profile/{session.user.uid}">{session.user.displayName}</a>
-        {#if profile?.loaded}<a class="lvl" href="/profile/{session.user.uid}" aria-label="Your profile"><LevelBadge progress={profile.progress} bar /></a>{/if}
+        {#if profile?.loaded}<a class="lvl" href="/profile/{session.user.uid}" aria-label="Your profile"><LevelBadge progress={profile.progress} xp={profile.profile.xp} bar /></a>{/if}
         {#if rewards && economy?.loaded}
           <a class="balance" href="/lemmas" title={lemmasLong(economy.balance)} aria-label="Lemmas: {lemmasLong(economy.balance)}{economy.toProve ? ', Axiom to prove' : ''}">
             <CountUp value={economy.balance} /><LemmaIcon id={economy.state.equipped.lemmaIcon} />
@@ -145,7 +145,7 @@
 
 {#if moment?.kind === "tier"}
   {@const m = moment}
-  <TierCelebration levelUp={{ level: m.level, tier: m.tier, newTier: true }} onclose={() => dismissMoment(m)} />
+  <TierCelebration levelUp={{ level: m.level, tier: m.tier, newTier: true }} packs={rewards ? (m.packs ?? 0) : 0} onclose={() => dismissMoment(m)} />
 {:else if moment?.kind === "axiom" && rewards}
   {@const m = moment}
   <AxiomMoment axioms={m.axioms} onclose={() => dismissMoment(m)} />

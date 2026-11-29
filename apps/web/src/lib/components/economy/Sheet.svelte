@@ -8,11 +8,18 @@
     panel?.focus();
     return () => prev?.focus?.();
   });
+  // A fixed panel is laid out against the nearest ancestor with a filter or transform, so inside the hub's
+  // sticky bar (backdrop-filter) it was cut to the bar's box. Move it to the page root, which keeps the
+  // archive look's tokens but has no such ancestor.
+  function portal(node: HTMLElement) {
+    (node.parentElement?.closest(".page") ?? document.body).appendChild(node);
+    return { destroy: () => node.remove() };
+  }
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onclose(); } }} />
 
-<div class="sheet-root" data-overlay>
+<div class="sheet-root" data-overlay use:portal>
   <button class="scrim" aria-label="Close" onclick={onclose}></button>
   <div class="sheet" class:wide role="dialog" aria-modal="true" aria-label={label} tabindex="-1" bind:this={panel}>
     <button class="close btn link" onclick={onclose} aria-label="Close">×</button>

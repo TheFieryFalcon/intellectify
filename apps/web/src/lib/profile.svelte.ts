@@ -246,8 +246,8 @@ export class ProfileStore {
       const newTier = after.tier.key !== before.tier.key;
       this.levelUp = { level: after.level, tier: after.tier, newTier };
       if (newTier) {
-        celebrate({ kind: "tier", level: after.level, tier: after.tier });
-        this.economy.onTier(after.tier.key);
+        const packs = this.economy.onTier(after.tier.key);
+        celebrate({ kind: "tier", level: after.level, tier: after.tier, packs });
       } else toast({ kind: "levelUp", level: after.level, tier: after.tier });
     }
     try {
