@@ -1033,7 +1033,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Finish a Section Challenge | +133 bonus |
 | Solve the daily problem | 20 + ⅔ × 10 × tier, rounded (on the first solve of each day's problem, per year group; solved means 100%, auto-marked or written) |
 | Score a monthly Tier 6 milestone | 67 per milestone |
-| Rank up in a skill or response skill | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333 |
+| Reach a rank in a skill for the first time | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333. A response skill pays a third (9, 18, 36, 62, 111): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
 | Play a Frontline game | 53, plus 27 for first place |
 | Play a 1v1 minigame (Divide, Draft, Exam Board) | 33, plus 20 for a win |

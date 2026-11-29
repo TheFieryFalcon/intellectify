@@ -19,6 +19,8 @@
   // Solution seen first (docs/proposal-solution-peek.md): the answer just recorded, unless one was passed.
   const livePeeked = lemmas === undefined && peekedAnswer.current;
   const practiceOnly = $derived(peeked ?? livePeeked);
+  // Ranks reached for the first time with this answer: their XP is part of the total shown.
+  const rankUps = $derived(live?.rankUps ?? []);
   const total = $derived(lemmas ?? live?.parts.reduce((t, p) => t + p.lemmas, 0) ?? 0);
   const show = $derived(economy?.visible !== false && (total > 0 || !!live?.warp));
   const breakdown = $derived(
@@ -34,8 +36,11 @@
   <div><span class="k">θ</span><span class="v">{Math.round(theta)} <span class:up={deltaTheta >= 0} class:down={deltaTheta < 0}>{fmtDelta(deltaTheta)}</span></span></div>
   <div><span class="k">Score</span><span class="v">{score(theta)}</span></div>
   <div><span class="k">Rank</span><span class="v"><RankDot rank={rankAfter as RankLevel} label /></span></div>
-  <div><span class="k">{show ? "Earned" : "XP"}</span><span class="v xp">+{xp}{show ? " XP" : ""}{#if show} <button type="button" class="chip" title={breakdown || undefined}><LemmaAmount value={total} sign /></button>{/if}</span></div>
+  <div class="earned"><span class="k">{show ? "Earned" : "XP"}</span><span class="v xp"><span>+{xp}{show ? " XP" : ""}</span>{#if show}<button type="button" class="chip" title={breakdown || undefined}><LemmaAmount value={total} sign /></button>{/if}</span></div>
 </div>
+{#if rankUps.length}
+  <p class="rank-xp">Includes rank-up XP: {rankUps.map((u) => `${u.label} +${u.xp}`).join(", ")}</p>
+{/if}
 {#if practiceOnly}
   <p class="peeked">Solution seen first: counted as practice.</p>
 {/if}
@@ -50,16 +55,20 @@
 
 <style>
   .result-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-  .result-row.lemmas { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr); }
-  @media (max-width: 520px) { .result-row, .result-row.lemmas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .result-row.lemmas { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(max-content, 2.2fr); }
+  @media (max-width: 520px) {
+    .result-row, .result-row.lemmas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .result-row.lemmas .earned { grid-column: 1 / -1; }
+  }
   .result-row div { display: flex; flex-direction: column; gap: 2px; }
   .k { font-size: 11px; color: var(--muted); }
   .v { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .up { color: var(--good); font-size: 13px; }
   .down { color: var(--bad); font-size: 13px; }
-  .xp { color: var(--accent); white-space: nowrap; }
+  .xp { color: var(--accent); white-space: nowrap; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
   .chip { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: help; }
   .chip:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+  .rank-xp { margin: 8px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .warp { margin: 8px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .rank-up { font-weight: 600; color: var(--accent); margin: 10px 0 0; }
   .rank-down { margin: 10px 0 0; }

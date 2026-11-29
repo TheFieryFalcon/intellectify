@@ -90,10 +90,12 @@ export const onEconomyChange = (fn: () => void) => changeListeners.add(fn);
 export interface AnswerLemmas {
   parts: AwardPart[];
   warp: { hours: number; lemmas: number } | null;
+  /** Ranks reached for the first time with this answer and the XP each paid (included in the answer's XP). */
+  rankUps: { label: string; xp: number }[];
 }
 export const answerLemmas = $state<{ current: AnswerLemmas | null }>({ current: null });
 /** A new answer is being recorded: its Lemmas start from zero. */
-export const beginAnswer = () => (answerLemmas.current = { parts: [], warp: null });
+export const beginAnswer = () => (answerLemmas.current = { parts: [], warp: null, rankUps: [] });
 
 const tierIndex = (key: string) => LEVEL_TIERS.findIndex((t) => t.key === key);
 
