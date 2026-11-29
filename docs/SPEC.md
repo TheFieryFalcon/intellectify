@@ -1548,7 +1548,7 @@ Three sub-tabs.
 - **Your own profile:** every editable field (display name, title, frame, banner, showcase) has an **Edit** button. Each opens a picker sheet (silhouettes for locked items, as in the Wardrobe), and a change saves at once with the next batched write.
 
 #### Result row
-- **+24 XP · +48 ∴** on one line (§16.4). The answer that fires the Time Warp adds **Time Warp +12 h, +5.4 k∴** under it.
+- **+24 XP** and **+48 ∴** side by side on one line, not joined by a dot (the row breaks them apart) (§16.4). The answer that fires the Time Warp adds **Time Warp +12 h, +5.4 k∴** under it.
 - **Breakdown tooltip** on the ∴ chip: base, flat bonuses (Successor Function), each multiplier, and the total.
 - **Rewards off:** XP only, and the row reflows with no gap.
 
@@ -1860,7 +1860,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 - **Spelling:** all product copy, content (tutorials, questions, solutions, skill names) and code use standard **American** spelling (practice, color, center, factored, modeling). Mathematical notation still follows WACE conventions (§3.1).
 - **Copy is minimal:** labels over sentences, no explanatory filler on screens; show a number or a status rather than describe it.
 - **Non-learning information is data, not sentences.** Design rule, applied everywhere (screens, tutorials, questions, emails): metadata such as dot points, prerequisites, counts, dates, statuses and modes is shown as a bare label, list or chip, never wrapped in a sentence. Write "1.2.2, 1.2.3", not "Dot points 1.2.2 and 1.2.3."; "Local mode: saved in this browser", not "Local mode: progress is saved in this browser."; "No questions yet" with no full stop. Full sentences are reserved for learning content: explanations, worked solutions and feedback.
-- **Dot separators only between twins.** · may join two separate but related facts about one event that are useful in the same way: "New 2 · Duplicates 1" (one pack's cards), "+24 XP · +48 ∴" (one answer's rewards), "Diamond by 72 · Platinum by 9" (the pity counters). Never use it to string a list of rules, a fact and its caveat, or different kinds of information ("Unlimited attempts · no Give up · θ moves at half speed", "80% · keep?"): use a comma, a line break or a short sentence. Never use •. (· as multiplication in formulas is fine.)
+- **Dot separators only between twins.** · may join two separate but related facts about one event that are useful in the same way: "New 2 · Duplicates 1" (one pack's cards), "Diamond by 72 · Platinum by 9" (the pity counters). Only where the two stay on one line: where the layout can split them (the result row's XP and ∴), show them side by side instead. Never use it to string a list of rules, a fact and its caveat, or different kinds of information ("Unlimited attempts · no Give up · θ moves at half speed", "80% · keep?"): use a comma, a line break or a short sentence. Never use •. (· as multiplication in formulas is fine.)
 - **Say it plainly, in as few words as it takes.** A description says what the student needs to know, not every rule behind it: "Take your time. Unlimited attempts, but you must get every part right.", not "Unlimited attempts · no Give up · θ moves at half speed".
 - **Clean and academic:** light theme, minimal, plenty of white space. In the spirit of Khan Academy or Brilliant, but the design is original.
 - Rank colors are the main accent: Unranked gray, Bronze, Silver, Gold, Platinum, Diamond.
