@@ -134,7 +134,7 @@
     </div>
     {#key round}
       {#if isRubricMarked(q)}
-        <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} />
+        <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} submissions="2 submissions" />
       {:else}
         <QuestionCard question={q} onresolve={resolve} />
       {/if}

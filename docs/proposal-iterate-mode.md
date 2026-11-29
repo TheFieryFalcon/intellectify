@@ -107,26 +107,23 @@ discount expires after 30 days.
 
 ## 6. Written (LLM-marked) answers in Iterate Mode
 
-- **Submissions:** up to **3 on the free marker**; **unlimited with the student's own key** (§10.4).
-- **Flow:** after each mark arrives, the student sees the score and the marker's feedback and chooses
-  **Revise and resubmit** or **Keep this score**. The worked solution stays hidden until a score is kept.
-  Each resubmission is a new marking job (`users/{uid}/markingJobs`), keeping a reference to the previous
-  one.
-- **Outcome:** `outcome = (s ≥ 0.6 ? s : 0) × credit(tier, n)`, where *s* is the raw rubric score of the
-  **kept** (latest) submission and *n* is its submission number. The pass line applies to the raw score,
-  before decay. `credit` is the same function as auto-marked Iterate (§4.1). Per-part scores are scaled the
-  same way, part by part.
-- θ, gates, response skills (each rubric dimension with its own score × the same credit), XP and Lemmas are
-  applied **once**, when the score is kept.
-- **Cap reached** (3rd free submission): the 3rd mark is kept automatically and applied, with the line
-  "Add your own key for unlimited resubmissions" (linking to Settings).
+- **Resubmit until it passes** (owner, during implementation): the student can't move on until a proof is
+  marked at or above the pass line, **60%**. Below it, the mark and feedback show with one button, **Revise and
+  resubmit**: no Keep, no Next, no solution. The proof stays the skill's current question (practice blocks that
+  skill; other skills and modes stay open), even after leaving and coming back.
+- The first passing mark is **kept automatically**: `outcome = s × credit(tier, n)` with *n* its submission
+  number (`credit` as auto-marked Iterate, §4.1). θ, gates, response skills, XP and Lemmas are applied once, then.
+- **Free marker: 3 submissions per question per day** (Perth); after that, "More tomorrow, or add your own key".
+  With an own key, unlimited. Each resubmission is a new marking job linked to the previous one.
 - **No appeals** in Iterate Mode: resubmitting replaces appealing.
+- An Iterate mark is never auto-kept. The 7-day expiry (§7) drops a proof with no submission for 7 days: its
+  latest job is marked `dropped` and never applied.
 
 ## 7. When the student is stuck
 
 There is no Give up and no Skip. Two prompts, each shown **once per question**:
 
-| Tier | Prompt | Auto-marked: after this many wrong attempts on a part | Written: after |
+| Tier | Prompt | Auto-marked: after this many wrong attempts on a part | Written: after (if not passed) |
 |---|---|---|---|
 | 1–3 | **Tutorial**: a line under the feedback, "Stuck? Read the tutorial", with the Tutorial button highlighted (it doesn't open by itself) | 2 (the tier's normal limit) | the 2nd submission's mark |
 | 4–5 | **Share**: the Share button highlighted, "Stuck? Ask a friend! Maths isn't done alone." | T4: 3 · T5: 5 (the tier's normal limit) | the 2nd submission's mark |
@@ -296,7 +293,7 @@ Watch the Groq quota and the retry queue (§10.2).
 | Toggling | Locked per question at serve |
 | Scope | Per enrolled course; Settings and onboarding; default off; synced; latest change wins on merge |
 | Modes | Skill practice and shared problems only |
-| Written (Iterate) | 3 free submissions, unlimited with own key; keep or resubmit; latest × credit; pass line on raw score; no appeals; cap auto-keeps with key nudge |
+| Written (Iterate) | Resubmit until it passes (60%); kept automatically at that submission's credit; 3 free submissions per question per day, unlimited with own key; no appeals; skill blocked until it passes or expires (changed during implementation) |
 | Written (everyone) | 2 submissions in practice, shared, revision, quizzes, Challenges; second at the tier's attempt-2 credit; one appeal on the kept score |
 | XP | `max(3, correctXP × outcome)`, as coded |
 | Repeat XP (everyone) | Auto: same generation 0 / new generation ½ within 30 days; written ⅕ within 30 days; full after 30 days |
@@ -308,6 +305,9 @@ Watch the Groq quota and the retry queue (§10.2).
 ## Changes during implementation
 
 - **No result row in Iterate Mode** (owner, 2026-11-29): the whole row is hidden, not just XP (§10).
+- **Written proofs must pass before moving on** (owner, 2026-11-29): no Keep in Iterate Mode; the first mark at
+  60% or more is kept automatically; the free cap became 3 per question per day; a proof that hasn't passed
+  stays the skill's current question until it passes or the 7-day expiry drops it (§6).
 - **One credit for a whole written answer:** a submission covers every part, so all parts and every rubric
   dimension take the credit of the question's headline tier.
 - **Undecided written marks are kept after 7 days**, so an answer the student never comes back to still counts.

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { checkGate, gateReady } from "$lib/gate.svelte";
   /**
-   * A free-response question (SPEC §6.3): one written answer per rubric part, one submission.
+   * A free-response question (SPEC §6.3): one written answer per rubric part. Two submissions in normal mode
+   * (one on the daily, which has its own Try again); Iterate Mode resubmits until it passes (SPEC §6.4).
    * Answers are edited as they read, with maths inline (MathTextEditor), and stored with maths between $…$.
    */
   import { tierOf } from "@intellectify/engine";
@@ -26,7 +27,17 @@
     onsubmit,
     submitted = false,
     previous,
-  }: { question: QuestionT; onsubmit: (answers: Record<string, string>) => void | Promise<void>; submitted?: boolean; previous?: Record<string, string> } = $props();
+    submissions = "1 submission",
+    iterate = false,
+  }: {
+    question: QuestionT;
+    onsubmit: (answers: Record<string, string>) => void | Promise<void>;
+    submitted?: boolean;
+    previous?: Record<string, string>;
+    /** The header's submissions label: "2 submissions" in normal practice, "1 submission" on the daily. */
+    submissions?: string;
+    iterate?: boolean;
+  } = $props();
 
   const parts = $derived(question.parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
@@ -120,7 +131,8 @@
     <span class="muted">Written, {points} point{points === 1 ? "" : "s"}</span>
     {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
     <PaperFirst />
-    <span class="muted right">1 submission</span>
+    {#if iterate}<span class="chip iterate" title="Iterate Mode: resubmit until it passes">Iterate</span>{/if}
+    <span class="muted right">{iterate ? "Resubmit until it passes" : submissions}</span>
   </div>
   <PaperTip written />
 
@@ -201,6 +213,7 @@
 </article>
 
 <style>
+  .chip.iterate { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
   .question { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
   .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; margin-bottom: 14px; }
   .tier { font-weight: 600; color: var(--accent); }

@@ -224,7 +224,7 @@
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={current.question.skills.primary} /><ShareButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /><ReportButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /></span></div>
     {#key shown}
       {#if isRubricMarked(current.question)}
-        <WrittenAnswerCard question={current.question} onsubmit={submitWritten} submitted={resolved} previous={tried.get(triedKey(current))?.written} />
+        <WrittenAnswerCard question={current.question} submissions="2 submissions" onsubmit={submitWritten} submitted={resolved} previous={tried.get(triedKey(current))?.written} />
       {:else}
         <QuestionCard question={current.question} onresolve={resolve} previous={tried.get(triedKey(current))?.answers} />
       {/if}
