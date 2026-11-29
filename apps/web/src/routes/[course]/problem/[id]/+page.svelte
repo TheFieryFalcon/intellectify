@@ -97,7 +97,7 @@
   {:else}
     {@const q = served.question}
     {#if isRubricMarked(q)}
-      <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} />
+      <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} submissions="2 submissions" iterate={answerMode === "iterate"} />
     {:else}
       <QuestionCard question={q} onresolve={resolve} mode={answerMode ?? "normal"} />
     {/if}

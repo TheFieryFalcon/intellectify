@@ -67,7 +67,10 @@ export function writtenOutcome(s: number, credit = 1): number {
   return freeResponseOutcome(s) * credit;
 }
 
-/** Written submissions allowed per question: 2 in normal mode; Iterate 3 on the free marker, unlimited with an own key. */
+/**
+ * Written submissions allowed: 2 per question in normal mode. Iterate Mode: 3 per question per day on the free
+ * marker, unlimited with an own key (the student resubmits until the proof passes).
+ */
 export function writtenSubmissions(mode: AnswerMode = "normal", ownKey = false): number {
   if (mode === "iterate") return ownKey ? Infinity : ITERATE.freeWrittenSubmissions;
   return WRITTEN_SUBMISSIONS;

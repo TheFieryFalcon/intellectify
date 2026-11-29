@@ -6,7 +6,7 @@
   import { MAX_ARGUMENT, type MarkResult } from "@intellectify/content/marking";
   import { ITERATE, tierOf } from "@intellectify/engine";
   import type { MarkingJob } from "$lib/backend";
-  import { canResubmit, isKept, jobQuestion, submissionLimit, type MarkingQueue } from "$lib/marking.svelte";
+  import { cappedToday, isKept, jobQuestion, submissionLimit, type MarkingQueue } from "$lib/marking.svelte";
   import { loadByok } from "$lib/byok";
   import type { QuestionT } from "$lib/content";
   import { STUCK_COPY, stuck, stuckPromptFor } from "$lib/iterate.svelte";
@@ -18,16 +18,16 @@
 
   const iterate = $derived(job.answerMode === "iterate");
   const n = $derived(job.submission ?? 1);
-  /** Allowed submissions for this answer; shown only when there's a choice to make. */
-  const limit = $derived(job.decision ? submissionLimit(job) : 1);
-  const resubmittable = $derived(canResubmit(job));
+  /** Allowed submissions for this answer (normal mode); Iterate has a daily cap instead, so no total is shown. */
+  const limit = $derived(job.decision && !iterate ? submissionLimit(job) : Infinity);
+  const resubmittable = $derived(queue.canResubmit(job));
   let revising = $state(false);
   let question = $state<QuestionT | null>(null);
   $effect(() => {
     if (job.decision && !question) jobQuestion(job).then((q) => (question = q));
   });
-  /** Iterate Mode's stuck prompt, once, with the 2nd submission's mark (§7). */
-  const prompt = $derived(iterate && n === 2 && job.status === "marked" && question ? stuckPromptFor(tierOf(question.rating)) : null);
+  /** Iterate Mode's stuck prompt, once, with the 2nd submission's mark if it didn't pass (§7). */
+  const prompt = $derived(iterate && n === 2 && job.status === "marked" && job.decision === "pending" && question ? stuckPromptFor(tierOf(question.rating)) : null);
   $effect(() => {
     if (!prompt) return;
     stuck.current = prompt;
@@ -35,8 +35,8 @@
       if (stuck.current === prompt) stuck.current = null;
     };
   });
-  /** The free marker's Iterate cap was reached (§6): the 3rd mark was kept for the student. */
-  const capped = $derived(iterate && job.status === "marked" && isKept(job) && n >= ITERATE.freeWrittenSubmissions && !loadByok());
+  /** Iterate's free daily cap is used up (§6): more tomorrow, or with an own key. */
+  const capped = $derived(cappedToday(job, !!loadByok(), queue.usedToday(job)));
 
   async function resubmit(answers: Record<string, string>) {
     await queue.resubmit(job.id, answers);
@@ -77,6 +77,8 @@
       {#if !busy && job.attempts > 0}<button class="btn quiet" onclick={() => queue.retryNow(job.id)}>Retry now</button>{/if}
     </div>
     {#if !own && job.attempts > 0}<p class="small muted">Free marking is busy. <a href="/settings">Add your own key</a> for instant marking.</p>{/if}
+  {:else if job.decision === "dropped"}
+    <p class="muted">Dropped: no passing proof within 7 days</p>
   {:else if job.status === "failed"}
     <p class="bad">Not marked: {job.lastError}</p>
     <button class="btn link" onclick={() => queue.retryNow(job.id)}>Try again</button>
@@ -107,16 +109,18 @@
     {:else if job.decision === "pending"}
       {#if prompt}<p class="stuck-line" role="status">{STUCK_COPY[prompt]}</p>{/if}
       {#if revising && question}
-        <WrittenAnswerCard {question} onsubmit={resubmit} previous={job.answers} />
+        <WrittenAnswerCard {question} onsubmit={resubmit} previous={job.answers} submissions="Last submission" {iterate} />
         <div class="actions"><button type="button" class="btn quiet" onclick={() => (revising = false)}>Cancel</button></div>
       {:else}
         <div class="actions">
           {#if resubmittable}<button type="button" class="btn primary" disabled={!question} onclick={() => (revising = true)}>Revise and resubmit</button>{/if}
-          <button type="button" class="btn" onclick={() => queue.keep(job.id)}>Keep this score</button>
+          <!-- Iterate Mode: a proof must pass (60%) before moving on, so there's no Keep. -->
+          {#if !iterate}<button type="button" class="btn" onclick={() => queue.keep(job.id)}>Keep this score</button>{/if}
         </div>
+        {#if iterate}<p class="small muted">Passes at {pct(0.6)}</p>{/if}
+        {#if capped}<p class="small muted">{ITERATE.freeWrittenSubmissions} free submissions a day · More tomorrow, or <a href="/settings">add your own key</a></p>{/if}
       {/if}
     {/if}
-    {#if capped}<p class="small muted">Kept: the last free submission. <a href="/settings">Add your own key for unlimited resubmissions</a></p>{/if}
     {#if job.effect}
       {@const e = job.effect}
       <div class="effect"><ResultRow outcome={e.outcome} theta={e.theta} deltaTheta={e.deltaTheta} rankBefore={e.rankBefore} rankAfter={e.rankAfter} xp={e.xp} lemmas={e.lemmas ?? null} peeked={!!e.peeked} {iterate} /></div>

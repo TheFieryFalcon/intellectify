@@ -13,6 +13,8 @@ export interface CurrentQuestion {
   mode?: AnswerMode;
   /** When it was served or last attempted, for Iterate Mode's 7-day expiry (§7). */
   at?: number;
+  /** An Iterate proof that hasn't passed yet: its first marking job (resubmissions follow from it). */
+  jobId?: string;
 }
 
 /** An Iterate question with no attempt for 7 days is dropped (docs/proposal-iterate-mode.md §7). */

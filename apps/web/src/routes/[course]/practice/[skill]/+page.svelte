@@ -59,7 +59,8 @@
   let loadedFor = "";
   $effect(() => {
     // The Iterate setting is on the profile, so wait for it before serving.
-    if (!store?.loaded || (profile && !profile.loaded) || loadedFor === skillId) return;
+    // The marking queue too: an Iterate proof that hasn't passed stays the current question (§6).
+    if (!store?.loaded || (profile && !profile.loaded) || (marking && !marking.loaded) || loadedFor === skillId) return;
     loadedFor = skillId;
     pool = null;
     Promise.all([loadQuestions(fetch, data.course.id, skillId), loadWords(fetch)]).then(([qs]) => {
@@ -69,8 +70,14 @@
       const q = wanted ? qs.find((x) => x.id === wanted) : undefined;
       // Otherwise the question left unanswered here last time comes back, numbers and words included.
       let kept = loadCurrent(data.course.id, skillId);
+      // An Iterate proof waiting to pass: its latest submission counts as the last attempt.
+      if (!q && kept?.jobId) {
+        const head = marking?.head(kept.jobId);
+        kept = head ? { ...kept, at: Math.max(kept.at ?? 0, head.createdAt) } : { ...kept, jobId: undefined };
+      }
       // An Iterate question untouched for 7 days is dropped: nothing recorded, but it counts as seen (§7).
       if (!q && kept && expired(kept)) {
+        if (kept.jobId) void marking?.drop(kept.jobId);
         dropExpired(kept.id);
         kept = null;
       }
@@ -80,10 +87,10 @@
       if (q || keptOk) {
         served = q ? serve(q) : reserve(keptQ!, kept!.variant, kept!.words);
         answerMode = q ? answerModeFor(profile, data.course.id) : (kept!.mode ?? "normal");
+        summary = null;
+        jobId = q ? null : (kept!.jobId ?? null);
         remember(q ? Date.now() : kept!.at);
         snapshot();
-        summary = null;
-        jobId = null;
         round++;
       } else next();
     });
@@ -106,7 +113,18 @@
 
   /** Keep the served question until it's answered (SPEC §16.4d); forget it once it is. */
   const remember = (at = Date.now()) =>
-    saveCurrent(data.course.id, skillId, served ? { id: served.question.id, variant: served.variant, words: served.words, mode: answerMode, at: at ?? Date.now() } : null);
+    saveCurrent(
+      data.course.id,
+      skillId,
+      served ? { id: served.question.id, variant: served.variant, words: served.words, mode: answerMode, at: at ?? Date.now(), ...(jobId ? { jobId } : {}) } : null,
+    );
+  // Iterate Mode (docs/proposal-iterate-mode.md §6): a proof stays the current question until it passes. Each
+  // resubmission restarts the 7-day clock; once it passes (or can't be marked) it's forgotten and Next appears.
+  $effect(() => {
+    if (answerMode !== "iterate" || !job) return;
+    if (settled(job)) forget();
+    else remember(job.createdAt);
+  });
   /** Add an expired question to the skill's seen list, so it isn't served again straight away. */
   function dropExpired(id: string) {
     if (!store) return;
@@ -119,7 +137,8 @@
     if (!marking || !served) return;
     const j = await marking.submit({ course: data.course.id, skill: skillId, question: served.question, variant: served.variant, words: served.words, answers, answerMode });
     jobId = j.id;
-    forget();
+    if (answerMode === "iterate") remember();
+    else forget();
   }
 
   async function resolve(parts: PartResult[], answers: string[]) {
@@ -156,7 +175,7 @@
     <div hidden={back > 0}>
     {#key round}
       {#if isRubricMarked(question)}
-        <WrittenAnswerCard {question} onsubmit={submitWritten} submitted={jobId !== null} />
+        <WrittenAnswerCard {question} onsubmit={submitWritten} submitted={jobId !== null} previous={job?.answers} submissions="2 submissions" iterate={answerMode === "iterate"} />
       {:else}
         <QuestionCard {question} onresolve={resolve} mode={answerMode} onattempt={() => remember()} />
       {/if}
@@ -171,7 +190,8 @@
           <Markdown text={question.solution} />
         {/if}
         <div class="actions">
-          <button class="btn primary" onclick={next}>Next question</button>
+          <!-- Iterate Mode: no moving on until the proof passes. -->
+          {#if answerMode !== "iterate" || settled(job)}<button class="btn primary" onclick={next}>Next question</button>{/if}
           <a class="btn quiet" href="/{data.course.id}/marked/{job.id}">Open</a>
         </div>
       </section>

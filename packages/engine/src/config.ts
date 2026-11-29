@@ -108,7 +108,7 @@ export const ITERATE = {
   loss: 0.25,
   decay: 0.9,
   floor: 0.2,
-  /** Written submissions per question on the free marker; unlimited with an own key. */
+  /** Written submissions per question per day (Perth) on the free marker; unlimited with an own key. */
   freeWrittenSubmissions: 3,
   /** An unsolved Iterate question with no attempt for this long is dropped. */
   expiryDays: 7,

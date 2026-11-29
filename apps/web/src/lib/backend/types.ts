@@ -224,13 +224,14 @@ export interface MarkingJob {
   /**
    * Written submissions (docs/proposal-iterate-mode.md §6, §9.1). `submission` is 1-based (missing = 1) and
    * `credit` its share of the score (missing = 1). `decision`: "pending" waits for the student to keep the
-   * score or resubmit; "resubmitted" was replaced by `nextJobId` and is never applied; missing means kept
+   * score or resubmit; "resubmitted" was replaced by `nextJobId` and is never applied; "dropped" was an Iterate
+   * proof left 7 days without a passing mark (never applied); missing means kept
    * (older answers, and the daily, which has its own Try again).
    */
   answerMode?: AnswerMode;
   submission?: number;
   credit?: number;
-  decision?: "pending" | "kept" | "resubmitted";
+  decision?: "pending" | "kept" | "resubmitted" | "dropped";
   previousJobId?: string | null;
   nextJobId?: string | null;
   /** Where it was answered (practice, quiz, …), so a resubmission is logged the same way. */

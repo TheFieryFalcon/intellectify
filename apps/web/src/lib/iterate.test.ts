@@ -4,7 +4,7 @@ import { emptyProfile, emptyProgress, type Backend, type MarkingJob, type Stored
 import { scoreMarked, scoreQuestion } from "./practice";
 import { mergeIterate } from "./claim";
 import { emptyStats, onQuestion, type QuestionEvent } from "./achievements";
-import { canResubmit, isKept, jobFirstTry, jobOutcome, settled, submissionLimit } from "./marking.svelte";
+import { canResubmit, cappedToday, isKept, jobFirstTry, jobOutcome, passes, settled, submissionLimit } from "./marking.svelte";
 import { expired } from "./current";
 import { ProfileStore } from "./profile.svelte";
 import type { QuestionT } from "./content";
@@ -82,13 +82,24 @@ describe("written submissions (§6, §9.1)", () => {
     credit: 1,
     ...over,
   });
-  it("normal mode allows 2; Iterate 3 on the free marker, unlimited with an own key", () => {
+  it("normal mode allows 2; Iterate 3 a day on the free marker, unlimited with an own key", () => {
     expect(submissionLimit(job(), false)).toBe(2);
     expect(submissionLimit(job({ answerMode: "iterate" }), false)).toBe(3);
     expect(submissionLimit(job({ answerMode: "iterate" }), true)).toBe(Infinity);
     expect(canResubmit(job({ submission: 2 }), false)).toBe(false);
-    expect(canResubmit(job({ answerMode: "iterate", submission: 2 }), false)).toBe(true);
-    expect(canResubmit(job({ answerMode: "iterate", submission: 9 }), true)).toBe(true);
+    // Iterate counts today's submissions, not the total.
+    expect(canResubmit(job({ answerMode: "iterate", submission: 7 }), false, 2)).toBe(true);
+    expect(canResubmit(job({ answerMode: "iterate", submission: 3 }), false, 3)).toBe(false);
+    expect(cappedToday(job({ answerMode: "iterate", submission: 3 }), false, 3)).toBe(true);
+    expect(canResubmit(job({ answerMode: "iterate", submission: 9 }), true, 9)).toBe(true);
+  });
+  it("an Iterate proof passes at 60%", () => {
+    expect(passes(0.6)).toBe(true);
+    expect(passes(0.59)).toBe(false);
+  });
+  it("a dropped proof never counts", () => {
+    expect(isKept(job({ answerMode: "iterate", decision: "dropped" }))).toBe(false);
+    expect(jobOutcome(job({ answerMode: "iterate", decision: "dropped" }))).toBeNull();
   });
   it("counts only once kept; a resubmitted job never counts", () => {
     expect(jobOutcome(job())).toBeNull();

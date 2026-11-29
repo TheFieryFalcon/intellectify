@@ -5,7 +5,7 @@
  * applied to θ, ranks, XP and achievements when it lands, using θ as it is then.
  */
 import { takeSignals } from "./paste";
-import { ITERATE, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
+import { CONFIG, ITERATE, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
 import {
   GEMINI_ENDPOINT,
   MARK_SCHEMA,
@@ -28,7 +28,7 @@ import { achievementsFor } from "./achievements.svelte";
 import { onDaily } from "./achievements";
 import { dailySolved } from "./daily";
 import { answerLemmas } from "./economy.svelte";
-import { profileFor } from "./profile.svelte";
+import { perthDay, profileFor } from "./profile.svelte";
 import { recordAppeal, recordMarked } from "./record";
 import { courseProgress } from "./session.svelte";
 
@@ -161,11 +161,22 @@ async function markOnServer(backend: Backend, job: MarkingJob, appeal?: Appeal):
 export const isKept = (job: MarkingJob) => (job.decision ?? "kept") === "kept";
 /** Done with: the mark is kept (or it can't be marked). The solution shows from here on (docs/proposal-iterate-mode.md §6). */
 export const settled = (job: MarkingJob) => job.status === "failed" || (job.status === "marked" && isKept(job));
-/** Submissions allowed for this answer now: 2 in normal mode; Iterate 3 on the free marker, unlimited with an own key. */
+/**
+ * Submissions allowed: 2 per answer in normal mode; in Iterate Mode, 3 per question per day on the free marker
+ * (`usedToday` counts them), unlimited with an own key.
+ */
 export const submissionLimit = (job: MarkingJob, ownKey = !!loadByok()) => writtenSubmissions(job.answerMode ?? "normal", ownKey);
+/** An Iterate proof must pass before the student moves on (docs/proposal-iterate-mode.md §6). */
+export const passes = (score: number) => score >= CONFIG.freeResponseThreshold;
 /** The student can still revise and resubmit this answer. */
-export const canResubmit = (job: MarkingJob, ownKey = !!loadByok()) =>
-  job.status === "marked" && job.decision === "pending" && (job.submission ?? 1) < submissionLimit(job, ownKey);
+export const canResubmit = (job: MarkingJob, ownKey = !!loadByok(), usedToday = 0) => {
+  if (job.status !== "marked" || job.decision !== "pending") return false;
+  if (job.answerMode === "iterate") return usedToday < submissionLimit(job, ownKey);
+  return (job.submission ?? 1) < submissionLimit(job, ownKey);
+};
+/** The Iterate free cap is used up for today: more tomorrow, or with an own key. */
+export const cappedToday = (job: MarkingJob, ownKey = !!loadByok(), usedToday = 0) =>
+  job.answerMode === "iterate" && job.status === "marked" && job.decision === "pending" && usedToday >= submissionLimit(job, ownKey);
 /**
  * A written answer's outcome for quiz summaries and Challenge averages: null until the score is kept,
  * then the pass line on the final score times the kept submission's credit; 0 if it can't be marked.
@@ -213,6 +224,24 @@ export class MarkingQueue {
 
   job(id: string) {
     return this.jobs.find((j) => j.id === id) ?? null;
+  }
+
+  /** Iterate submissions of this job's question made today (Perth), for the free daily cap. */
+  usedToday(job: MarkingJob) {
+    const today = perthDay();
+    return this.jobs.filter((j) => j.course === job.course && j.questionId === job.questionId && j.answerMode === "iterate" && perthDay(new Date(j.createdAt)) === today).length;
+  }
+
+  /** The student can resubmit now (normal limit, or Iterate's free daily cap). */
+  canResubmit(job: MarkingJob) {
+    return canResubmit(job, !!loadByok(), this.usedToday(job));
+  }
+
+  /** Drop an Iterate proof left 7 days without a passing mark: never applied (docs/proposal-iterate-mode.md §7). */
+  async drop(jobId: string) {
+    const job = this.head(jobId);
+    if (!job || isKept(job) || job.decision === "dropped") return;
+    await this.put({ ...job, decision: "dropped", status: job.status === "pending" ? "failed" : job.status, lastError: job.status === "pending" ? "Dropped after 7 days" : job.lastError });
   }
 
   /** The latest submission of the answer `id` started: follows resubmissions to the newest job. */
@@ -312,7 +341,7 @@ export class MarkingQueue {
   /** Revise and resubmit: a new job for the same question, numbers and words; this one is never applied. */
   async resubmit(jobId: string, answers: Record<string, string>): Promise<MarkingJob | null> {
     const job = this.job(jobId);
-    if (!job || !canResubmit(job)) return null;
+    if (!job || !this.canResubmit(job)) return null;
     const question = await jobQuestion(job);
     if (!question) return null;
     const next = await this.submit({
@@ -339,7 +368,7 @@ export class MarkingQueue {
   /** Try now (the "Retry now" and "Try again" buttons). */
   retryNow(jobId: string) {
     const job = this.job(jobId);
-    if (!job) return;
+    if (!job || job.decision === "dropped") return;
     if (job.status === "pending") void this.put({ ...job, nextTryAt: Date.now() });
     // A failed answer (e.g. the server couldn't find the question) gets a fresh start.
     else if (job.status === "failed") void this.put({ ...job, status: "pending", attempts: 0, nextTryAt: Date.now(), lastError: null });
@@ -372,9 +401,11 @@ export class MarkingQueue {
   private async tick() {
     this.timer = null;
     if (this.busy) return;
-    // An undecided mark is kept after 7 days, so its answer still counts.
+    // An undecided mark is kept after 7 days, so its answer still counts. Not in Iterate Mode: a proof that
+    // hasn't passed is never kept (practice drops it after 7 days instead).
     for (const job of this.jobs) {
-      if (job.status === "marked" && job.decision === "pending" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS) await this.put({ ...job, decision: "kept" });
+      if (job.status === "marked" && job.decision === "pending" && job.answerMode !== "iterate" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS)
+        await this.put({ ...job, decision: "kept" });
     }
     // Apply any results not yet applied (e.g. marked on another device, or before a reload).
     for (const job of this.jobs) void this.apply(job);
@@ -409,8 +440,9 @@ export class MarkingQueue {
             lastError: null,
             attempts: job.attempts + 1,
             markedAt: Date.now(),
-            // The last submission allowed is kept as soon as it's marked.
-            ...(job.decision === "pending" && (job.submission ?? 1) >= submissionLimit(job) ? { decision: "kept" as const } : {}),
+            // Normal mode: the last submission allowed is kept as soon as it's marked. Iterate Mode: a passing
+            // proof is kept at once; below the pass line the student must revise (docs/proposal-iterate-mode.md §6).
+            ...(job.decision === "pending" && (job.answerMode === "iterate" ? passes(result.score) : (job.submission ?? 1) >= submissionLimit(job)) ? { decision: "kept" as const } : {}),
           };
       await this.put(updated);
       await this.apply(updated);
