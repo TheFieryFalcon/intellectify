@@ -109,7 +109,7 @@ export const FULL: KeyGroup[] = [
     keys: [
       k("+", "Plus"), k("-", "Minus"), k("\\times", "Times"), k("\\div", "Divide"), k("\\cdot", "Dot"), k("\\pm", "Plus or minus"), k("\\mp", "Minus or plus"),
       k("=", "Equals"), k("\\ne", "Not equal"), k("\\approx", "Approximately"), k("\\equiv", "Identical to"), k("\\propto", "Proportional to"),
-      k("<", "Less than"), k(">", "Greater than"), k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"), k("\\circ", "Composed with"), k("\\%", "Percent"),
+      k(",", "Comma"), k("<", "Less than"), k(">", "Greater than"), k("\\le", "Less than or equal"), k("\\ge", "Greater than or equal"), k("\\circ", "Composed with"), k("\\%", "Percent"),
     ],
   },
   {
@@ -151,6 +151,7 @@ export const FULL: KeyGroup[] = [
       fn("sin", "Sine"), fn("cos", "Cosine"), fn("tan", "Tangent"), fn("sec", "Secant"), fn("csc", "Cosecant"), fn("cot", "Cotangent"),
       k("\\sin^{-1}\\left(#0\\right)", "Inverse sine", "\\sin^{-1}"), k("\\cos^{-1}\\left(#0\\right)", "Inverse cosine", "\\cos^{-1}"), k("\\tan^{-1}\\left(#0\\right)", "Inverse tangent", "\\tan^{-1}"),
       fn("ln", "Natural log"), fn("log", "Log"), k("\\log_{#?}\\left(#0\\right)", "Log base", "\\log_{b}"), k("e^{#?}", "e to the power"),
+      k("f\\left(x\\right)", "f(x)"),
       k("\\frac{d}{dx}", "Derivative"), k("\\frac{dy}{dx}", "dy by dx"), k("\\frac{d^2y}{dx^2}", "Second derivative"),
       k("\\int #0\\,dx", "Integral", "\\int"), k("\\int_{#?}^{#?} #0\\,dx", "Definite integral", "\\int_a^b"),
       k("\\sum_{#?}^{#?}", "Sum", "\\sum"), k("\\lim_{#?\\to #?}", "Limit", "\\lim"), k("\\infty", "Infinity"), k("\\Delta", "Change in", "\\Delta"),
@@ -164,22 +165,6 @@ export const FULL: KeyGroup[] = [
     ],
   },
   {
-    name: "ClassPad",
-    keys: [
-      k("\\operatorname{solve}\\left(#0\\right)", "solve(", "\\operatorname{solve}"),
-      k("\\operatorname{Define}\\,f\\left(x\\right)=", "Define f(x)=", "\\operatorname{Def}"),
-      k("f\\left(x\\right)", "f(x)"),
-      k("0\\le x\\le 2\\pi", "0 ≤ x ≤ 2π", "{\\scriptstyle 0\\le x\\le 2\\pi}"),
-      k("\\operatorname{diff}\\left(#0\\right)", "diff(", "\\operatorname{diff}"),
-      k("\\operatorname{approx}\\left(#0\\right)", "approx(", "\\operatorname{approx}"),
-      op("cis", "cis"),
-      k("\\operatorname{expand}\\left(#0\\right)", "expand(", "\\operatorname{expand}"),
-      k("\\operatorname{factor}\\left(#0\\right)", "factor(", "\\operatorname{factor}"),
-      k("\\operatorname{combine}\\left(#0\\right)", "combine(", "{\\scriptstyle\\operatorname{combine}}"),
-      k("\\operatorname{ans}", "ans"),
-    ],
-  },
-  {
     name: "Statistics",
     keys: [k("\\bar{x}", "x bar"), k("\\hat{p}", "p hat"), k("\\mu", "Mu"), k("\\sigma", "Sigma"), k("\\sigma^2", "Variance"), k("\\sum", "Sum"), k("\\mathrm{P}\\left(#0\\right)", "Probability", "P(A)"), k("\\mathrm{E}\\left(#0\\right)", "Expected value", "E(X)")],
   },
@@ -189,14 +174,11 @@ export const FULL: KeyGroup[] = [
 export const faceOf = (key: Key) => key.face ?? key.insert.replace(/#[0?@]/g, "\\square");
 
 /**
- * Shift keys on the phone keyboard's 123 tab (in the spirit of a Casio ClassPad): each key's shifted symbol
- * can be chosen in Settings. `null` means Shift types the key itself; "@copy", "@cut", "@paste" and "@undo"
- * are editing commands. Defaults are for writing answers, not computing:
- * - the ClassPad II's own shifts that produce notation: 1–3 sin cos tan, 4 eˣ, 5 ln, 6 log base, 0 π, . i,
- *   ÷ fraction, ^ √, ( [, ) ], and (−) ⇒ on ∀;
- * - its Specialist CAS shifts as the notation they stand for: 7 diff( → d/dx, 8 approx( → ≈, 9 cis, y f(x);
- * - common answer symbols in memorable pairs elsewhere: + ±, − ∓, = ≠, × ·, z ≤, n ≥, e ∞, x θ, π °,
- *   i |z|, x² prime, √ nth root, ∫ without limits.
+ * Shift keys on the phone keyboard's 123 tab (SPEC §7.2): each key's shifted symbol can be chosen in Settings.
+ * `null` means Shift types the key itself; "@copy", "@cut", "@paste" and "@undo" are editing commands.
+ * Defaults are answer notation in memorable pairs: a symbol's variant (+ ±, = ≠, < ≤, √ ⁿ√, ( [), the
+ * trig functions on 1–3 with their inverses on 4–6 just above, logs on 7 and 8, and the rest by meaning
+ * (e eˣ, i |z|, π °, x θ, y f(x), 0 ∞, . comma).
  */
 export interface ShiftSlot {
   id: string;
@@ -207,24 +189,25 @@ export interface ShiftSlot {
   name: string;
   defaultShift: string | null;
 }
+const inv = (f: string) => `\\${f}^{-1}\\left(#0\\right)`;
 export const SHIFT_SLOTS: ShiftSlot[] = [
   { id: "x", base: "x", name: "x", defaultShift: "\\theta" },
-  { id: "n", base: "n", name: "n", defaultShift: "\\ge" },
-  { id: "7", base: "7", name: "7", defaultShift: "\\frac{d}{dx}" },
-  { id: "8", base: "8", name: "8", defaultShift: "\\approx" },
-  { id: "9", base: "9", name: "9", defaultShift: "\\operatorname{cis}\\left(#0\\right)" },
+  { id: "y", base: "y", name: "y", defaultShift: "f\\left(x\\right)" },
+  { id: "7", base: "7", name: "7", defaultShift: "\\ln\\left(#0\\right)" },
+  { id: "8", base: "8", name: "8", defaultShift: "\\log_{#?}\\left(#0\\right)" },
+  { id: "9", base: "9", name: "9", defaultShift: "\\approx" },
   { id: "div", base: "\\frac{#@}{#?}", face: "\\div", name: "Divide", defaultShift: "\\frac{#0}{#?}" },
-  { id: "e", base: "e", name: "e", defaultShift: "\\infty" },
+  { id: "e", base: "e", name: "e", defaultShift: "e^{#?}" },
   { id: "i", base: "i", name: "i", defaultShift: "\\left|#0\\right|" },
   { id: "pi", base: "\\pi", name: "Pi", defaultShift: "^{\\circ}" },
-  { id: "y", base: "y", name: "y", defaultShift: "f\\left(x\\right)" },
-  { id: "z", base: "z", name: "z", defaultShift: "\\le" },
-  { id: "4", base: "4", name: "4", defaultShift: "e^{#?}" },
-  { id: "5", base: "5", name: "5", defaultShift: "\\ln\\left(#0\\right)" },
-  { id: "6", base: "6", name: "6", defaultShift: "\\log_{#?}\\left(#0\\right)" },
+  { id: "lt", base: "<", name: "Less than", defaultShift: "\\le" },
+  { id: "gt", base: ">", name: "Greater than", defaultShift: "\\ge" },
+  { id: "4", base: "4", name: "4", defaultShift: inv("sin") },
+  { id: "5", base: "5", name: "5", defaultShift: inv("cos") },
+  { id: "6", base: "6", name: "6", defaultShift: inv("tan") },
   { id: "times", base: "\\times", name: "Times", defaultShift: "\\cdot" },
   { id: "square", base: "#@^2", name: "Squared", defaultShift: "#@'" },
-  { id: "power", base: "#@^{#?}", name: "Power", defaultShift: "\\sqrt{#0}" },
+  { id: "power", base: "#@^{#?}", name: "Power", defaultShift: "#@_{#?}" },
   { id: "sqrt", base: "\\sqrt{#0}", name: "Square root", defaultShift: "\\sqrt[#?]{#0}" },
   { id: "open", base: "(", name: "Open bracket", defaultShift: "[" },
   { id: "close", base: ")", name: "Close bracket", defaultShift: "]" },
@@ -233,12 +216,24 @@ export const SHIFT_SLOTS: ShiftSlot[] = [
   { id: "3", base: "3", name: "3", defaultShift: "\\tan\\left(#0\\right)" },
   { id: "minus", base: "-", name: "Minus", defaultShift: "\\mp" },
   { id: "int", base: "\\int_{#?}^{#?}#0\\,dx", face: "\\int_a^b", name: "Definite integral", defaultShift: "\\int #0\\,dx" },
-  { id: "forall", base: "\\forall", name: "For all", defaultShift: "\\Rightarrow" },
-  { id: "0", base: "0", name: "0", defaultShift: "\\pi" },
-  { id: "dot", base: ".", name: "Point", defaultShift: "i" },
+  { id: "implies", base: "\\Rightarrow", name: "Implies", defaultShift: "\\Leftrightarrow" },
+  { id: "0", base: "0", name: "0", defaultShift: "\\infty" },
+  { id: "dot", base: ".", name: "Point", defaultShift: "," },
   { id: "eq", base: "=", name: "Equals", defaultShift: "\\ne" },
   { id: "plus", base: "+", name: "Plus", defaultShift: "\\pm" },
 ];
+
+/**
+ * The 123 tab, row by row, shared by the phone keyboard and Settings › Shift keys (which draws a copy of it).
+ * Slot ids, "|" for the gap between blocks, and "@…" for MathLive's own keys (Shift, Backspace, arrows, Enter).
+ */
+export const NUMERIC_ROWS: string[][] = [
+  ["x", "y", "|", "7", "8", "9", "div", "|", "e", "i", "pi"],
+  ["lt", "gt", "|", "4", "5", "6", "times", "|", "square", "power", "sqrt"],
+  ["open", "close", "|", "1", "2", "3", "minus", "|", "int", "implies", "@backspace"],
+  ["@shift", "|", "0", "dot", "eq", "plus", "|", "@left", "@right", "@action"],
+];
+export const slotById = (id: string) => SHIFT_SLOTS.find((s) => s.id === id);
 const SHIFT_STORE = "intellectify:shift-keys";
 export type ShiftMap = Record<string, string | null>;
 /** The student's shift keys: their choices over the defaults. */
@@ -249,7 +244,8 @@ export function loadShiftMap(): ShiftMap {
   } catch {
     // Unreadable or blocked: defaults.
   }
-  return Object.fromEntries(SHIFT_SLOTS.map((s) => [s.id, s.id in saved ? saved[s.id]! : s.defaultShift]));
+  const offered = choiceValues();
+  return Object.fromEntries(SHIFT_SLOTS.map((s) => [s.id, s.id in saved && (saved[s.id] === null || offered.has(saved[s.id]!)) ? saved[s.id]! : s.defaultShift]));
 }
 /** Only the keys changed from their defaults, which is what's stored. */
 export function shiftOverrides(map: ShiftMap): ShiftMap {
@@ -283,6 +279,13 @@ export function shiftChoices(): KeyGroup[] {
   ];
 }
 
+let offeredCache: Set<string> | null = null;
+let namesCache: Map<string, string> | null = null;
+/** Everything a Shift key can be set to. */
+const choiceValues = () => (offeredCache ??= new Set(shiftChoices().flatMap((g) => g.keys.map((key) => key.insert))));
+/** A Shift choice's spoken name ("Inverse sine"). */
+export const choiceName = (insert: string) => (namesCache ??= new Map(shiftChoices().flatMap((g) => g.keys.map((key) => [key.insert, key.name] as const)))).get(insert);
+
 /** The face to show for some inserted LaTeX: its keypad key's face if it has one ("\\sin" for sin(□)). */
 export function faceForInsert(insert: string): string {
   const key = [...BASIC, ...GREEK.flatMap((g) => g.keys), ...FULL.flatMap((g) => g.keys)].find((k) => k.insert === insert && k.face);
@@ -292,14 +295,17 @@ export function faceForInsert(insert: string): string {
 /** A key face as plain text for small labels: "\\sin" → "sin", "\\frac{□}{□}" → "a/b". */
 export function plainFace(latex: string): string {
   const SYM: Record<string, string> = {
-    pi: "π", theta: "θ", infty: "∞", le: "≤", ge: "≥", ne: "≠", pm: "±", mp: "∓", cdot: "·", approx: "≈", Rightarrow: "⇒",
+    pi: "π", theta: "θ", infty: "∞", le: "≤", ge: "≥", ne: "≠", pm: "±", mp: "∓", cdot: "·", approx: "≈", Rightarrow: "⇒", Leftrightarrow: "⇔",
     times: "×", div: "÷", circ: "°", exists: "∃", forall: "∀", int: "∫", alpha: "α", beta: "β", lambda: "λ", mu: "μ", sigma: "σ",
   };
   const special: [RegExp, string][] = [
     [/^\\frac\{d\}\{dx\}$/, "d/dx"], [/^\\frac\{/, "a/b"], [/^\\sqrt\[/, "ⁿ√"], [/^\\sqrt/, "√"], [/^e\^/, "eˣ"], [/\^\{\\circ\}$/, "°"],
-    [/^#\?'$/, "′"], [/^\\log_/, "log"], [/^\\left\|/, "|z|"], [/^f\\left\(x\\right\)$/, "f(x)"], [/^\\int /, "∫"],
+    [/^\\(sin|cos|tan)\^\{-1\}/, "$1⁻¹"], [/^#\?'$/, "′"], [/^#\?_/, "xₙ"], [/^\\log_/, "log"], [/^\\left\|/, "|z|"], [/^f\\left\(x\\right\)$/, "f(x)"], [/^\\int /, "∫"],
   ];
-  for (const [re, out] of special) if (re.test(latex)) return out;
+  for (const [re, out] of special) {
+    const m = re.exec(latex);
+    if (m) return out.replace("$1", m[1] ?? "");
+  }
   return latex
     .replace(/\\operatorname\{(\w+)\}/g, "$1")
     .replace(/\\(left|right)/g, "")
@@ -319,7 +325,6 @@ const GLYPH: Record<string, string> = {
   "Vectors and matrices": "<b>v</b>",
   "Functions and calculus": "∫",
   "Complex numbers": "ℂ",
-  ClassPad: "CAS",
   Statistics: "σ",
 };
 
@@ -333,29 +338,22 @@ export function phoneLayouts(shift: ShiftMap = Object.fromEntries(SHIFT_SLOTS.ma
   };
   /** What Shift types, shown small on the key (like the labels above calculator keys). */
   const aside = (sh: string) => shiftCommand(sh)?.name ?? plainFace(faceForInsert(sh));
-  /** Faces too wide for a key at full size (CAS words, ranges) get MathLive's small keycap text. */
-  const long = (face: string) => /\\operatorname\{\w{5,}\}|\\le|\\scriptstyle/.test(face);
+  /** Function words get MathLive's small keycap text so they fit under the key's own face. */
+  const long = (face: string) => /\\operatorname\{\w{4,}\}|\^\{-1\}/.test(face);
   const slot = (id: string) => {
-    const s = SHIFT_SLOTS.find((x) => x.id === id)!;
+    const s = slotById(id)!;
     const sh = shift[id];
+    const cmd = sh ? shiftCommand(sh) : undefined;
     return {
       latex: s.face ?? s.base.replace(/#@/g, "#?"),
       insert: s.base,
       tooltip: s.name,
       ...(sh ? { aside: aside(sh) } : {}),
-      ...(sh ? { shift: shiftCommand(sh) ? { label: `<span class="cmd">${shiftCommand(sh)!.name}</span>`, command: shiftCommand(sh)!.command } : { latex: faceForInsert(sh), insert: sh, ...(long(faceForInsert(sh)) ? { class: "small" } : {}) } } : {}),
+      ...(sh ? { shift: cmd ? { label: `<span class="cmd">${cmd.name}</span>`, command: cmd.command } : { latex: faceForInsert(sh), insert: sh, ...(long(faceForInsert(sh)) ? { class: "small" } : {}) } } : {}),
     };
   };
-  const numeric = {
-    label: "123",
-    tooltip: "Numbers",
-    rows: [
-      [slot("x"), slot("n"), "[separator-5]", slot("7"), slot("8"), slot("9"), slot("div"), "[separator-5]", slot("e"), slot("i"), slot("pi")],
-      [slot("y"), slot("z"), "[separator-5]", slot("4"), slot("5"), slot("6"), slot("times"), "[separator-5]", slot("square"), slot("power"), slot("sqrt")],
-      [slot("open"), slot("close"), "[separator-5]", slot("1"), slot("2"), slot("3"), slot("minus"), "[separator-5]", slot("int"), slot("forall"), { label: "[backspace]", width: 1 }],
-      [{ label: "[shift]", width: 2 }, "[separator-5]", slot("0"), slot("dot"), slot("eq"), slot("plus"), "[separator-5]", "[left]", "[right]", { label: "[action]", width: 1 }],
-    ],
-  };
+  const SPECIAL: Record<string, unknown> = { "|": "[separator-5]", "@shift": { label: "[shift]", width: 2 }, "@backspace": { label: "[backspace]", width: 1 }, "@left": "[left]", "@right": "[right]", "@action": { label: "[action]", width: 1 } };
+  const numeric = { label: "123", tooltip: "Numbers", rows: NUMERIC_ROWS.map((r) => r.map((id) => SPECIAL[id] ?? slot(id))) };
   return [
     numeric,
     "alphabetic",
