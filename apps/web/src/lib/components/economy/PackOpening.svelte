@@ -95,7 +95,7 @@
     {#if !done}
       <button class="btn link reveal" onclick={revealAll}>Reveal all</button>
     {:else}
-      <p class="sum">{pack.cards.filter((c) => c.result === "new").length} new, {pack.cards.filter((c) => c.result !== "new").length} duplicate{pack.cards.filter((c) => c.result !== "new").length === 1 ? "" : "s"}, <LemmaAmount value={pack.lemmas} sign /><br />Diamond in ≤ {diamondIn}, Platinum in ≤ {platinumIn}</p>
+      <p class="sum">New {pack.cards.filter((c) => c.result === "new").length} · Duplicates {pack.cards.filter((c) => c.result !== "new").length}, <LemmaAmount value={pack.lemmas} sign /><br />Diamond in ≤ {diamondIn}, Platinum in ≤ {platinumIn}</p>
       <div class="actions">{#if canAnother}<button class="btn" onclick={onanother}>Open another</button>{/if}<button class="btn primary" onclick={onclose}>Done</button></div>
     {/if}
   {:else}

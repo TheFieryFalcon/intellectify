@@ -1513,7 +1513,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
   - **Flipping:** click or tap a card, or press Space or Enter, to flip the next one (a 3D turn of about 300 ms; a crossfade with reduced motion). **Reveal all** flips the rest.
   - **Duplicates** flip like any card and carry a count badge (**×2**). A foil duplicate of a held card shows **Foil upgrade**.
   - **A Diamond** flips like the others, then gets a crystal burst of about 1.5 s behind it as it enlarges to the center with its portrait large. A click or any key settles it back into the fan.
-  - **The end** shows one line, **2 new, 1 duplicate, +20 ∴**, the pity counters below it, and **Open another** (same era, if any are left) and **Done**. Escape first reveals all, then closes.
+  - **The end** shows one line, **New 2 · Duplicates 1, +20 ∴**, the pity counters below it, and **Open another** (same era, if any are left) and **Done**. Escape first reveals all, then closes.
 - **Open 10 / Open all** skip the flips and end on a grid of the **newly collected cards only** (rarity-sorted, foils marked), then one line: **New 6, Duplicates 14, +2.1 k∴**, with the pity counters below it.
 - Screen readers hear each reveal ("Euler, Platinum, New"); face-down cards are buttons ("Card 2 of 3").
 
@@ -1860,7 +1860,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 - **Spelling:** all product copy, content (tutorials, questions, solutions, skill names) and code use standard **American** spelling (practice, color, center, factored, modeling). Mathematical notation still follows WACE conventions (§3.1).
 - **Copy is minimal:** labels over sentences, no explanatory filler on screens; show a number or a status rather than describe it.
 - **Non-learning information is data, not sentences.** Design rule, applied everywhere (screens, tutorials, questions, emails): metadata such as dot points, prerequisites, counts, dates, statuses and modes is shown as a bare label, list or chip, never wrapped in a sentence. Write "1.2.2, 1.2.3", not "Dot points 1.2.2 and 1.2.3."; "Local mode: saved in this browser", not "Local mode: progress is saved in this browser."; "No questions yet" with no full stop. Full sentences are reserved for learning content: explanations, worked solutions and feedback.
-- **No dot separators.** Copy never strings phrases together with • or ·. Use a comma, a line break or a short sentence instead. (· as multiplication in formulas is fine.)
+- **No dot separators.** Copy never strings phrases together with • or ·. Use a comma, a line break or a short sentence instead. (· as multiplication in formulas is fine, and so is the pack summary's "New 2 · Duplicates 1", §13.11.)
 - **Say it plainly, in as few words as it takes.** A description says what the student needs to know, not every rule behind it: "Take your time. Unlimited attempts, but you must get every part right.", not "Unlimited attempts · no Give up · θ moves at half speed".
 - **Clean and academic:** light theme, minimal, plenty of white space. In the spirit of Khan Academy or Brilliant, but the design is original.
 - Rank colors are the main accent: Unranked gray, Bronze, Silver, Gold, Platinum, Diamond.
