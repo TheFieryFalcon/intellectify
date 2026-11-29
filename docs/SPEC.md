@@ -31,6 +31,7 @@
   - [6.1 Flow](#61-flow)
   - [6.2 Attempts and credit (auto-marked)](#62-attempts-and-credit-auto-marked)
   - [6.3 Free-response](#63-free-response)
+  - [6.4 Iterate Mode (implemented)](#64-iterate-mode-implemented)
 - [7. Answer formats and input](#7-answer-formats-and-input)
   - [7.1 Formats (all required for the Specialist pilot)](#71-formats-all-required-for-the-specialist-pilot)
   - [7.2 Input methods](#72-input-methods)
@@ -405,7 +406,7 @@ In a rubric, a deductive step ("so ∠XAC = ∠XDB") is a Reasoning criterion, a
 2. The student answers via the math keyboard, stylus, MCQ, feature-entry or free-response.
 3. Auto-marked answers are checked **client-side, instantly**. Free-response answers go to LLM marking (§10).
 4. If wrong and attempts remain, the student sees "Incorrect, N attempts left". No hints are given.
-5. Once resolved (correct, out of attempts, or **Give up**, which gives outcome 0), the student sees:
+5. Once resolved (correct, out of attempts, or **Give up**, which gives outcome 0), the student sees (Iterate Mode differs, §6.4):
    - the **full worked solution**;
    - Δθ, the new score, any rank change and achievements earned;
    - **Report error** (§11.4), which is also there before resolving.
@@ -429,8 +430,22 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 - Written parts are scored the same way: the marker returns each part's score, and appeals revise part by part.
 
 ### 6.3 Free-response
-- **One attempt**, plus an **appeal** (§10.3).
-- Outcome from rubric score `s`: `outcome = s` if `s ≥ 0.6`, otherwise `0`.
+- **Two submissions (implemented)** in practice, shared problems, revision, quizzes and Section Challenges, in case a step was forgotten. After the first mark the student chooses **Revise and resubmit** (the answer comes back to edit) or **Keep this score**; the second mark is kept automatically. An undecided mark is kept automatically after 7 days. The worked solution stays hidden until a score is kept. The daily keeps its own unlimited **Try again** (§8.5).
+- Outcome: the pass line on the raw rubric score `s`, then the kept submission's credit: `outcome = (s ≥ 0.6 ? s : 0) × credit`. Credit is 1 for the first submission and **the tier's attempt-2 credit** for the second (T1–2 0.3, T3 0.5, T4 0.7, T5 0.9). One submission covers the whole answer, so every part (and every rubric dimension's response skill) takes the same credit; θ, XP, Lemmas and achievements are applied once, when the score is kept. A second submission is never first-try.
+- One **appeal** (§10.3), on the kept submission; the re-mark keeps that submission's credit.
+- Quiz summaries and Challenge averages fill in from kept marks; while a mark waits to be kept they show **Waiting**, linked to `/{course}/marked`, where each answer's latest submission can be kept or revised.
+
+### 6.4 Iterate Mode (implemented)
+A per-course setting for students who find attempt limits stressful (full rules and rationale: `docs/proposal-iterate-mode.md`).
+- **Where:** skill practice and shared problems only. Revision, quizzes, Challenges, the daily, monthly problems and competitive play keep their own rules.
+- **Setting:** **Settings › Iterate Mode**, one switch per enrolled course (Specialist for now), default off, and asked once in onboarding. Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
+- **Locked per question:** read when a question is served and kept with the remembered current question (§16.4d) until it's answered. A change applies from the next question.
+- **Auto-marked:** no **Give up**; unlimited attempts per part. Credit follows the tier's table (§6.2), then keeps falling ×0.9 per attempt to a floor of 0.2. MCQ and multi-select get at most options − 1 attempts, then resolve at the floor (tried MCQ choices are greyed out). An answer the same as an earlier wrong one in that part says **Already tried** and uses no attempt. Wrong attempts say the checker's message and the attempt number ("Not correct. Attempt 4").
+- **θ:** the update is computed as usual, then scaled by its sign: **gains × 0.5, losses × 0.25**, for every skill the question touches (primary, secondary, response skills). Rank gates are unchanged (outcome > 0.6), so Tiers 1–3 count only first-try solves, Tier 4 attempts 1–2 and Tier 5 attempts 1–5. Selection is unchanged.
+- **Written:** up to **3 submissions on the free marker, unlimited with an own key**, with the same Keep / Revise flow as §6.3 and the same credit function as auto-marked Iterate. Reaching the free cap keeps the third mark and offers "Add your own key for unlimited resubmissions". **No appeals**: resubmitting replaces them.
+- **Stuck prompts, once per question:** at the tier's normal attempt limit (written: with the second mark), Tier ≤ 3 shows "Stuck? Read the tutorial" and highlights **Tutorial**; Tier ≥ 4 shows "Stuck? Ask a friend! Maths isn't done alone." and highlights **Share**. There is no Skip: an Iterate question with no attempt for **7 days** is dropped (no θ, XP or achievement change; it stays in the skill's seen list) and a new one is served.
+- **What shows:** an **Iterate** chip in the question header ("Unlimited attempts", or "N attempts" for choice types). **No result row** after an Iterate answer (outcome, θ, score, rank, XP and Lemmas are all hidden, though they're still recorded and earned); the worked solution and Next show as usual. History marks Iterate answers and can filter by them.
+- **XP and achievements:** XP is `max(3, correct XP × outcome)` as usual. Iterate answers pause the no-give-up streak (D19: neither extend nor break it) and can't earn Last Gasp (P23); everything else counts normally.
 
 ---
 
@@ -706,7 +721,7 @@ Word problems change their story each time, not just their numbers, so they don'
   - The key is the Netlify environment variable `GEMINI_API_KEY`, scoped to Functions.
 
 ### 10.3 Appeals
-- One appeal per marked submission. The student writes an argument.
+- One appeal per answer, on the kept submission (§6.3); none in Iterate Mode (§6.4). The student writes an argument.
 - The **same model** re-marks with the original submission, rubric, first verdict and the student's argument.
 - The re-mark is **final and can go up or down**. There is no manual review.
 - The appeal prompt keeps the strict stance. It changes a mark only if the student's argument identifies a concrete error in the original marking. Persuasive or emotional appeals without substance don't move the mark.
@@ -852,7 +867,7 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 | P20 | Synthesist | 10 cross-skill problems correct |
 | P21 | Broad Base | Gold in at least one skill in every section of a unit |
 | P22 | Explorer | Resolve at least 10 questions in every skill of a unit |
-| P23 | 🔒 Last Gasp | Solve a Tier 5 question on its 5th and final attempt |
+| P23 | 🔒 Last Gasp | Solve a Tier 5 question on its 5th and final attempt (not in Iterate Mode, §6.4) |
 | P24 | First Edition | Open a card pack (§13.7) |
 | P25 | Research Grant | Build an institute (§13.3) |
 | P26 | Lemma by Lemma | Buy 25 theorem levels (§13.2) |
@@ -878,7 +893,7 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 | D16 | Sunday Best | 8 Sunday daily problems solved first-try |
 | D17 | Ascent | Raise one skill's θ by 300 within 7 days |
 | D18 | Cross-Pollinator | 50 cross-skill problems correct |
-| D19 | Steady Hand | 50 consecutive resolved questions at T3+ with outcome > 0 (no give-ups) |
+| D19 | Steady Hand | 50 consecutive resolved questions at T3+ with outcome > 0 (no give-ups; Iterate answers neither extend nor break it, §6.4) |
 | D20 | Annotator | Post solutions in 25 different daily/monthly discussions |
 | D21 | 🔒 Counterexample | A confirmed report on a Tier 5 or Tier 6 question |
 | D22 | 🔒 Contradiction | Solve a Tier 5 question first-try in a skill where you are Unranked |
@@ -1026,7 +1041,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 
 | Activity | XP |
 |---|---|
-| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 7, Tier 2 → 11, Tier 3 → 16, Tier 4 → 24, Tier 5 → 40. Wrong or given up: 3 (effort) |
+| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 7, Tier 2 → 11, Tier 3 → 16, Tier 4 → 24, Tier 5 → 40, × the outcome (so a later attempt pays less), never below 3. Wrong or given up: 3 (effort) |
 | Free-response marked | 16 × tier × rubric score; a fifth of that for a question already answered (any time) |
 | Read a tutorial (first time per skill; re-reads earn 0) | 27, once the end is reached **and** the page has been in view for the tutorial's reading time at 600 words a minute (maths counts as one word, diagrams none), so scrolling straight to the end earns nothing |
 | Finish a section quiz / unit quiz | +33 / +67 bonus |
@@ -1044,7 +1059,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 
 **Rules.**
 - **XP per minute is roughly the same across tiers.** A Tier 4 question takes longer than a Tier 1 but pays more, so there is no XP reason to farm easy questions. Hard work is never punished.
-- **Repeats:** an auto-marked question answered again within 30 days earns no XP; a written question answered again earns a fifth, however long ago (it's much easier the second time). A tutorial pays once.
+- **Repeats (implemented):** within 30 days of the last XP for a question, an auto-marked question answered again with **the same numbers and words** earns nothing, and with **a different variant or word pick** earns half; a written question answered again earns **a fifth**, whatever the numbers. After 30 days, full XP again. A question with one fixed form has one generation. A resubmission is the same answer, not a repeat: it pays once, on the kept score. A tutorial pays once.
 - **Daily caps on quick or social sources:** discussion posts as above, and Race XP for at most 10 games a day.
 - XP never decreases.
 
@@ -1879,7 +1894,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 ### 16.4 Problem screen
 - **Header:** tier, rating, calculator flag, skill(s).
 - **Body:** stem, diagram, and answer inputs per part.
-- Attempts remaining, **Check**, **Give up** (written answers: **Submit for marking**).
+- Attempts remaining, **Check**, **Give up** (written answers: **Submit for marking**). Iterate Mode (§6.4): an **Iterate** chip, no Give up, and no result row after answering.
 - **After resolving:** a result row (outcome, θ and its change, score, rank, **+XP** and, with the economy, **+∴** and any Time Warp on the same line (§13.11), the daily bonus included on the daily problem) on every question screen (practice, quizzes, Challenges, daily, revision, shared problems); worked solution; rank and achievement toasts; Next. A written answer shows the same row under its mark once the mark is applied (it can arrive later; it's kept on the marking job, so it also shows on the marked-answer page). **Tutorial**, **Share** and **Report error** sit above the question; on the practice screen **← Back** returns to the map.
 - **Tutorial (implemented)** opens the question's skill tutorial in a side panel (a bottom sheet on phones) that doesn't block the question, so the student can read and answer at once; × or Escape closes it.
 - Free-response pending state: "Marking…", with a BYO-key nudge.
@@ -1903,10 +1918,10 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
-- **Settings:** display name; Shift keys (§7.2); handwriting pad on/off (§7.2); BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; marking effort; **Show rewards** (with the economy, §13).
+- **Settings:** display name; Shift keys (§7.2); handwriting pad on/off (§7.2); BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; marking effort; **Show rewards** (with the economy, §13); **Iterate Mode**, one switch per enrolled course (§6.4).
   - **Display name** (Phase 1): 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
-- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
+- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
@@ -1940,7 +1955,7 @@ Answer checking, θ updates, rank, gate and roll-up computation, question select
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings, course enrollments, total XP (§12.4)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts
@@ -1949,7 +1964,7 @@ users/{uid}/courses/{course}/attempts/{attemptId}        question id/version/var
 users/{uid}/courses/{course}/challenges/{sectionId}      Section Challenge progress
 users/{uid}/courses/{course}/meta/achievements           achievement counters and earned dates (§12.1)
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
-users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals
+users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
 monthly/{yyyy-mm}/problems/{course-year} (with monthly problems) problem id; submissions/{uid} (best milestones, writing history, follow-up answers, signals, moderation status)
 discussions/{day}:{course}:{year}        post count, last activity, posts' text (search)
@@ -2023,6 +2038,7 @@ netlify/functions/     mark, transcribe, ink
 
 **To tune in Phase 1**
 - XP values and the ~400 XP/hour assumption, checked against real usage so that level 500 stays at roughly 750 hours (§12.4).
+- Iterate Mode's factors (gains × 0.5, losses × 0.25), decay (× 0.9) and floor (0.2), checked against Iterate students' later first-try rates. A simulation put Iterate θ about +100 to +140 above ability after 100–200 questions (normal mode +45 to +70); the owner judged that acceptable because Iterate students spend longer and improve as they go. If θ proves inflated, the first levers are a larger loss factor or a lower floor (`docs/proposal-iterate-mode.md` §13).
 
 **To tune when the economy ships**
 - Lemma rates, institute and Conjecture costs and outputs, and the Time Warp (against the calibration targets in §13.3, including Rank-into-Rank after about 1.5 years of 1.5 hours a day, with bought packs), theorem costs and effects, corollary sizes, Axiom thresholds, pack sources, odds, pity (80 packs) and shop prices, per-era pack prices, and the staff-slot schedule (copies per extra slot and the cap, §13.3) (§13), so that an era set takes weeks, not days, and the whole collection stays a long-term goal.

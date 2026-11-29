@@ -7,6 +7,7 @@
   import { loadByok, loadEffort, PROVIDER_LABEL, saveByok, saveEffort, testKey, type ByokProvider } from "$lib/byok";
   import { profileFor } from "$lib/profile.svelte";
   import ShiftKeySettings from "$lib/components/ShiftKeySettings.svelte";
+  import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
   import { quotaOut, setStylus, stylusOn } from "$lib/ink";
   import { session } from "$lib/session.svelte";
   import { loadBannedWords } from "$lib/moderation";
@@ -115,6 +116,20 @@
       <dl class="facts">
         <dt>Off</dt>
         <dd>Hides Lemmas and packs. You still earn, and your cosmetics still show.</dd>
+      </dl>
+    </section>
+  {/if}
+  {#if session.user && profile}
+    <section class="card">
+      <h2>Iterate Mode</h2>
+      {#each ENROLLED_COURSES as c (c.id)}
+        <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> {c.name}</label>
+      {/each}
+      <dl class="facts">
+        <dt>On</dt>
+        <dd>{ITERATE_FACTS}</dd>
+        <dt>Applies</dt>
+        <dd>Practice and shared problems, from the next question</dd>
       </dl>
     </section>
   {/if}

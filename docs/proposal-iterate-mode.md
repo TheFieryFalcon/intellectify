@@ -1,6 +1,7 @@
 # Proposal: Iterate Mode (unlimited attempts, no Give up, gentler θ)
 
-Status: **spec agreed with the owner (design interview, 2026-11-29); not implemented.**
+Status: **implemented** (SPEC §6.3–6.4). Agreed with the owner in a design interview on 2026-11-29; changes
+made while building it are listed under "Changes during implementation" at the end.
 
 Iterate Mode is a per-course setting for students who find the attempt limits stressful. A question is
 never lost: there is no **Give up**, attempts are unlimited, and each try is worth a little less. θ moves
@@ -189,8 +190,9 @@ Replaces §12.4 **Repeats**:
 - **Wrong attempt:** the checker's message and the attempt number, e.g. "Not equivalent · Attempt 4". No
   "left" count.
 - **Repeated answer:** "Already tried" (no attempt used).
-- **Result row:** an **Iterate** chip beside Δθ, so the smaller change makes sense. The result row also shows
-  "Correct on attempt n" as today.
+- **Result row:** **not shown** after an Iterate answer (owner's decision during implementation): outcome, θ
+  and Δθ, score, rank, XP and Lemmas are all hidden, though still recorded and earned. The question card still
+  says "Correct on attempt n", and the solution and Next show as usual.
 - **History** (§16.4b): Iterate answers are marked, with a filter (Iterate / normal). The log entry stores
   `mode: "iterate"`, the attempt each part was solved on, and for written answers every submission's job.
 - **Settings** and **onboarding** as in §1.
@@ -239,7 +241,7 @@ Replaces §12.4 **Repeats**:
   `grantWritten` with the 30-day window.
 - `settings/+page.svelte`, onboarding: the switch.
 - History page: the mode filter.
-- `firestore.rules`: allow `iterate` on `users/{uid}` (map of course → `{on: bool, at: number}`); never on
+- `firestore.rules`: no change needed: `users/{uid}` has no field allow-list. `iterate` is never written to
   `publicProfiles`.
 
 **SPEC.md sections to update:** §6.1–6.3, §8.1, §12.1 (no-give-up streak, Last Gasp notes), §12.4 (XP table
@@ -302,3 +304,16 @@ Watch the Groq quota and the retry queue (§10.2).
 | Visibility | Private; Iterate chip in the question header and result row; history filter |
 | Selection target | Unchanged at 0.65 |
 | Name | Iterate Mode |
+
+## Changes during implementation
+
+- **No result row in Iterate Mode** (owner, 2026-11-29): the whole row is hidden, not just XP (§10).
+- **One credit for a whole written answer:** a submission covers every part, so all parts and every rubric
+  dimension take the credit of the question's headline tier.
+- **Undecided written marks are kept after 7 days**, so an answer the student never comes back to still counts.
+  Pressing Next doesn't decide; the mark waits on the marked-answer page (`/{course}/marked/{id}`), where it
+  can be kept or revised. Quiz summaries and Challenge averages show **Waiting** (linked there) until then.
+- **A failed resubmission** (the question can't be marked) counts as settled: quizzes score it 0, as before.
+- **Local mode fix:** the local backend stored the guest's profile under the same key as the profile store's
+  local-first copy (`intellectify:profile:<uid>`), so every XP save wiped the saved placement and settings.
+  The backend now uses `intellectify:local-profile:<uid>`, copying an old profile across once.

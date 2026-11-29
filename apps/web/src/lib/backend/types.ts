@@ -1,5 +1,5 @@
 import type { WordPicks } from "@intellectify/content/template";
-import type { EconomyState, Equipped, MarkSource, RankLevel, SkillState, Tier } from "@intellectify/engine";
+import type { AnswerMode, EconomyState, Equipped, MarkSource, RankLevel, SkillState, Tier } from "@intellectify/engine";
 import type { MarkResult } from "@intellectify/content/marking";
 import type { ActivityStats } from "../activity";
 export type { ActivityStats };
@@ -74,6 +74,14 @@ export interface Profile {
   showRewards?: boolean;
   /** Solutions shown before answering (docs/proposal-solution-peek.md): question or generation key → time. */
   peeks?: Record<string, number>;
+  /** Iterate Mode per course (docs/proposal-iterate-mode.md): on or off, and when it was last changed. */
+  iterate?: Record<string, IterateSetting>;
+}
+
+/** One course's Iterate Mode switch; the later `at` wins when two copies meet. */
+export interface IterateSetting {
+  on: boolean;
+  at: number;
 }
 
 /** A skill's rank and θ (null until resolved), as shown to other students. */
@@ -155,6 +163,8 @@ export interface XpGrant {
   amount: number;
   /** Question that earned it, recorded for the repeat rule. */
   questionId?: string;
+  /** The exact generation (variant and words) that earned it, when it differs from the question (SPEC §12.4). */
+  generationId?: string;
   /** Set when this grant is the first-visit bonus for that day. */
   visitDay?: string;
 }
@@ -206,6 +216,22 @@ export interface MarkingJob {
   effect?: { peeked?: boolean; xp: number; lemmas?: number; outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number } | null;
   /** Paste detector signals (SPEC §7.2): blocked outside pastes, bursts, seconds to answer. */
   signals?: { blocked: number; bursts: number; seconds: number } | null;
+  /**
+   * Written submissions (docs/proposal-iterate-mode.md §6, §9.1). `submission` is 1-based (missing = 1) and
+   * `credit` its share of the score (missing = 1). `decision`: "pending" waits for the student to keep the
+   * score or resubmit; "resubmitted" was replaced by `nextJobId` and is never applied; missing means kept
+   * (older answers, and the daily, which has its own Try again).
+   */
+  answerMode?: AnswerMode;
+  submission?: number;
+  credit?: number;
+  decision?: "pending" | "kept" | "resubmitted";
+  previousJobId?: string | null;
+  nextJobId?: string | null;
+  /** Where it was answered (practice, quiz, …), so a resubmission is logged the same way. */
+  from?: "practice" | "quiz" | "challenge" | "daily" | "revision" | "shared";
+  /** When the mark arrived; an undecided mark is kept automatically 7 days later. */
+  markedAt?: number;
   /** One appeal per marked answer (SPEC §10.3). */
   appeal: {
     argument: string;
@@ -305,7 +331,7 @@ export interface Backend {
   /** Save the solution peeks (replaces the whole map). */
   savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
-  saveSettings(uid: string, settings: Pick<Profile, "showRewards">): Promise<void>;
+  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate">>): Promise<void>;
 
   /** The Lemma economy (SPEC §13.10), from the server only; null before the first save. */
   loadEconomy(uid: string): Promise<EconomyState | null>;

@@ -13,7 +13,7 @@
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import { isRubricMarked } from "@intellectify/content/marking";
-  import { markingFor } from "$lib/marking.svelte";
+  import { isKept, markingFor, settled } from "$lib/marking.svelte";
   import { indexSkills, loadIndexedQuestion, loadQuestionIndex, loadWords, type QuestionIndexEntry } from "$lib/content";
   import { answeredIds, serveOne, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
@@ -47,14 +47,20 @@
   let summary = $state<ResultSummary | null>(null);
   let gained = $state(0);
   let jobId = $state<string | null>(null);
-  const job = $derived(jobId && marking ? marking.job(jobId) : null);
+  const job = $derived(jobId && marking ? marking.head(jobId) : null);
   let round = $state(0);
   let loading = $state(false);
   const used = new Set<string>();
   /** This session's tally: outcomes of auto-marked answers; written ones count once marked. */
   let tally = $state<number[]>([]);
   let writtenJobs = $state<string[]>([]);
-  const writtenScores = $derived(writtenJobs.map((id) => marking?.job(id)).map((j) => (j?.appeal?.result ?? j?.result)?.score).filter((x): x is number => x !== undefined));
+  // A written answer counts once its score is kept, at the kept submission's credit (docs/proposal-iterate-mode.md §9.1).
+  const writtenScores = $derived(
+    writtenJobs
+      .map((id) => marking?.head(id))
+      .map((j) => (j && isKept(j) ? ((j.appeal?.result ?? j.result)?.score ?? undefined) && (j.appeal?.result ?? j.result)!.score * (j.credit ?? 1) : undefined))
+      .filter((x): x is number => typeof x === "number"),
+  );
   const scores = $derived([...tally, ...writtenScores]);
   const mean = $derived(scores.length ? Math.round((100 * scores.reduce((a, b) => a + b, 0)) / scores.length) : null);
 
@@ -136,8 +142,10 @@
     {#if job && marking}
       <section class="card">
         <MarkView {job} queue={marking} />
-        <h2>Solution</h2>
-        <Markdown text={q.solution} />
+        {#if settled(job)}
+          <h2>Solution</h2>
+          <Markdown text={q.solution} />
+        {/if}
         <div class="actions"><button class="btn primary" onclick={next}>Next question</button></div>
       </section>
     {/if}

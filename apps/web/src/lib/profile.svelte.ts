@@ -1,4 +1,4 @@
-import { levelProgress, XP, XP_REPEAT_WINDOW_MS, type LemmaSource, type LevelTier } from "@intellectify/engine";
+import { levelProgress, repeatXpRate, XP, type LemmaSource, type LevelTier } from "@intellectify/engine";
 import { EconomyStore } from "./economy.svelte";
 import { celebrate, toast } from "./celebrations.svelte";
 import { withRetry } from "./retry";
@@ -295,6 +295,19 @@ export class ProfileStore {
     void this.backend.savePeeks(this.user.uid, peeks).catch(() => {});
   }
 
+  /** Iterate Mode for a course (docs/proposal-iterate-mode.md). */
+  iterateOn(course: string): boolean {
+    return this.profile.iterate?.[course]?.on === true;
+  }
+
+  /** Settings › Iterate Mode, per course: saved to the account with the time, so the latest change wins. */
+  async setIterate(course: string, on: boolean) {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    const iterate = { ...this.profile.iterate, [course]: { on, at: Date.now() } };
+    this.profile = { ...this.profile, iterate };
+    await this.backend.saveSettings(this.user.uid, { iterate });
+  }
+
   /** Settings › Show rewards (SPEC §13). */
   async setShowRewards(on: boolean) {
     this.profile = { ...this.profile, showRewards: on };
@@ -302,13 +315,16 @@ export class ProfileStore {
   }
 
   /** Add XP (and its Lemmas, SPEC §13.1), update the level immediately, and persist. */
-  async grant(amount: number, extra: { questionId?: string; visitDay?: string } = {}, source: LemmaSource = "other") {
+  async grant(amount: number, extra: { questionId?: string; generationId?: string; visitDay?: string } = {}, source: LemmaSource = "other") {
     if (this.failed || (amount <= 0 && !extra.visitDay)) return;
     const before = levelProgress(this.profile.xp);
+    const stamp = Date.now();
     this.profile = {
       ...this.profile,
       xp: this.profile.xp + amount,
-      questionXpAt: extra.questionId ? { ...this.profile.questionXpAt, [extra.questionId]: Date.now() } : this.profile.questionXpAt,
+      questionXpAt: extra.questionId
+        ? { ...this.profile.questionXpAt, [extra.questionId]: stamp, ...(extra.generationId ? { [extra.generationId]: stamp } : {}) }
+        : this.profile.questionXpAt,
       lastVisitDay: extra.visitDay ?? this.profile.lastVisitDay,
       stats: addXp(this.profile.stats, perthDay(), amount),
     };
@@ -410,12 +426,12 @@ export class ProfileStore {
   }
 
   /**
-   * XP for a marked written answer (SPEC §12.4: 24 × tier × rubric score). A proof already written once
-   * earns a fifth of that, however long ago: it's much easier the second time.
+   * XP for a marked written answer (SPEC §12.4: 16 × tier × rubric score, the score taking the kept
+   * submission's credit). Answered again within 30 days: a fifth, whatever the numbers. After that, full.
    */
   async grantWritten(questionId: string, tier: number, score: number): Promise<number> {
     const full = XP.freeResponse(tier, score);
-    const amount = this.profile.questionXpAt[questionId] ? Math.round(full * WRITTEN_REPEAT_RATE) : full;
+    const amount = Math.round(full * repeatXpRate({ written: true, questionAt: this.profile.questionXpAt[questionId] }));
     await this.grant(amount, { questionId }, "question");
     return amount;
   }
@@ -437,11 +453,16 @@ export class ProfileStore {
     return XP.discussionPost;
   }
 
-  /** XP for a resolved question, applying the 30-day repeat rule. Returns the amount granted. */
-  async grantQuestion(questionId: string, tier: number, outcome: number): Promise<number> {
-    const last = this.profile.questionXpAt[questionId];
-    const amount = last && Date.now() - last < XP_REPEAT_WINDOW_MS ? 0 : XP.question(tier, outcome);
-    await this.grant(amount, { questionId }, "question");
+  /**
+   * XP for a resolved question, applying the repeat rules (SPEC §12.4): within 30 days, the same generation
+   * (variant and words) earns nothing and a different one half. `generationId` is the generation's key; for
+   * a question with one fixed form it's the question id.
+   */
+  async grantQuestion(questionId: string, tier: number, outcome: number, generationId: string = questionId): Promise<number> {
+    const times = this.profile.questionXpAt;
+    const rate = repeatXpRate({ written: false, questionAt: times[questionId], generationAt: times[generationId] });
+    const amount = Math.round(XP.question(tier, outcome) * rate);
+    await this.grant(amount, { questionId, ...(generationId !== questionId ? { generationId } : {}) }, "question");
     return amount;
   }
 }
@@ -468,7 +489,7 @@ export function fullWeek(daily: DailyRecord, day: string): string | null {
 }
 
 /** A repeated written answer earns this share of its XP (SPEC §12.4). */
-export const WRITTEN_REPEAT_RATE = 0.2;
+export { WRITTEN_REPEAT_RATE } from "@intellectify/engine";
 
 let current: { key: string; store: ProfileStore } | null = null;
 /** The profile store for the signed-in user, created and loaded on first use. */

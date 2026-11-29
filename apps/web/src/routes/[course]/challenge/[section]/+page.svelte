@@ -6,11 +6,11 @@
   const MODE = "challenge" as const;
   /** Section Challenge: Tier 4–5 problems across a section, untimed and resumable (SPEC §8.4). */
   import { page } from "$app/state";
-  import { freeResponseOutcome, XP } from "@intellectify/engine";
+  import { XP } from "@intellectify/engine";
   import { isRubricMarked } from "@intellectify/content/marking";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
-  import { markingFor } from "$lib/marking.svelte";
+  import { jobFirstTry, jobOutcome, markingFor, settled as jobSettled } from "$lib/marking.svelte";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
   import RankDot from "$lib/components/RankDot.svelte";
@@ -122,9 +122,10 @@
   const settled = $derived(
     (ch?.results ?? []).map((r) => {
       if (!r.jobId) return r;
-      const job = marking?.job(r.jobId);
-      const res = job?.appeal?.result ?? job?.result;
-      return { ...r, outcome: job?.status === "failed" ? 0 : res ? freeResponseOutcome(res.score) : r.outcome, firstTry: res ? res.score >= 0.6 : r.firstTry };
+      // The latest submission, once its score is kept (docs/proposal-iterate-mode.md §9.1).
+      const job = marking?.head(r.jobId);
+      if (!job) return r;
+      return { ...r, outcome: jobOutcome(job), firstTry: jobFirstTry(job) };
     }),
   );
   const pending = $derived(settled.filter((r) => r.outcome === null && !r.skipped).length);
@@ -199,7 +200,7 @@
       <h1>Section Challenge: {section.name}</h1>
       <div class="stats">
         <div><span class="k">Average outcome</span><span class="v">{pending ? "…" : `${Math.round(average * 100)}%`}</span></div>
-        <div><span class="k">{pending ? "Marking" : "First try"}</span><span class="v">{pending || `${attempted.filter((r) => r.firstTry).length} / ${attempted.length}`}</span></div>
+        <div><span class="k">{pending ? "Waiting" : "First try"}</span><span class="v">{#if pending}<a href="/{data.course.id}/marked">{pending}</a>{:else}{`${attempted.filter((r) => r.firstTry).length} / ${attempted.length}`}{/if}</span></div>
         {#if skipped}<div><span class="k">Skipped</span><span class="v">{skipped}</span></div>{/if}
         <div><span class="k">Bonus XP</span><span class="v xp">+{XP.sectionChallenge}</span></div>
       </div>
@@ -230,15 +231,17 @@
     {/key}
     {#if resolved}
       {@const last = ch.results.at(-1)}
-      {@const job = last?.jobId && marking ? marking.job(last.jobId) : null}
+      {@const job = last?.jobId && marking ? marking.head(last.jobId) : null}
       <section class="card after">
         {#if job && marking}
           <MarkView {job} queue={marking} />
         {:else}
           {#if lastResult}<ResultRow outcome={lastResult.summary.outcome} theta={lastResult.summary.primary.after.theta} deltaTheta={lastResult.summary.primary.deltaTheta} rankBefore={lastResult.summary.primary.rankBefore} rankAfter={lastResult.summary.primary.rankAfter} xp={lastResult.xp} />{/if}
         {/if}
-        <h2>Solution</h2>
-        <Markdown text={current.question.solution} />
+        {#if !job || jobSettled(job)}
+          <h2>Solution</h2>
+          <Markdown text={current.question.solution} />
+        {/if}
         <div class="actions"><button class="btn primary" disabled={finishing} onclick={next}>{ch.results.length < ch.questions.length ? "Next problem" : "Finish"}</button></div>
       </section>
     {/if}

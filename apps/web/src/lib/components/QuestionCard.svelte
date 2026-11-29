@@ -3,8 +3,12 @@
   /**
    * One question: stem, parts and answer inputs, with attempts per part (SPEC §16.4).
    * Calls `onresolve` once every part is solved, out of attempts, or given up.
+   * Iterate Mode (docs/proposal-iterate-mode.md §4): no Give up, unlimited attempts (choice types options − 1),
+   * a repeated wrong answer uses no attempt, and a stuck prompt shows once at the tier's normal limit.
    */
-  import { maxAttempts, tierOf } from "@intellectify/engine";
+  import { maxAttempts, tierOf, type AnswerMode } from "@intellectify/engine";
+  import { STUCK_COPY, stuck, stuckPromptFor } from "$lib/iterate.svelte";
+  import { onDestroy } from "svelte";
   import type { AnswerSpec } from "@intellectify/checker";
   import type { QuestionT } from "$lib/content";
   import { partRating } from "@intellectify/content/schema";
@@ -20,21 +24,35 @@
   import InkPad from "./InkPad.svelte";
   import { stylusOn } from "$lib/ink";
 
-  /** `previous`: the answers from an earlier try (as given to `onresolve`), put back so "Try again" can build on them. */
+  /**
+   * `previous`: the answers from an earlier try (as given to `onresolve`), put back so "Try again" can build on them.
+   * `mode`: the rules this question was served under. `onattempt`: called after every attempt that counts.
+   */
   let {
     question,
     onresolve,
     header = true,
     previous,
-  }: { question: QuestionT; onresolve: (parts: PartResult[], answers: string[]) => void | Promise<void>; header?: boolean; previous?: string[] } = $props();
+    mode = "normal",
+    onattempt,
+  }: {
+    question: QuestionT;
+    onresolve: (parts: PartResult[], answers: string[]) => void | Promise<void>;
+    header?: boolean;
+    previous?: string[];
+    mode?: AnswerMode;
+    onattempt?: () => void;
+  } = $props();
+  const iterate = $derived(mode === "iterate");
 
-  type PartState = { answer: string; choice: string[]; features: string[]; none: boolean[]; attempts: number; solvedOn: number | null; done: boolean; message: string | null; marks: boolean[] | null };
+  /** `tried`: wrong answers already given to this part (Iterate Mode), so repeating one uses no attempt. */
+  type PartState = { answer: string; choice: string[]; features: string[]; none: boolean[]; attempts: number; solvedOn: number | null; done: boolean; message: string | null; marks: boolean[] | null; tried: string[] };
   const isChoice = (spec: AnswerSpec | undefined) => spec?.type === "mcq" || spec?.type === "multi-select";
   const featuresOf = (spec: AnswerSpec | undefined) => (spec?.type === "features" ? spec.features : null);
   const fresh = (q: QuestionT, before?: string[]): PartState[] =>
     q.parts.map((p, i) => {
       const n = featuresOf(p.answer as AnswerSpec | undefined)?.length ?? 0;
-      const st: PartState = { answer: "", choice: [], features: Array(n).fill(""), none: Array(n).fill(false), attempts: 0, solvedOn: null, done: false, message: null, marks: null };
+      const st: PartState = { answer: "", choice: [], features: Array(n).fill(""), none: Array(n).fill(false), attempts: 0, solvedOn: null, done: false, message: null, marks: null, tried: [] };
       const prev = before?.[i] ?? "";
       if (!prev) return st;
       if (n) {
@@ -59,9 +77,10 @@
   function restore(q: QuestionT): PartState[] {
     const base = fresh(q, previous);
     try {
-      const raw = JSON.parse(localStorage.getItem(savedKey(q)) ?? "null") as { f: string; at: number; parts: Pick<PartState, "attempts" | "solvedOn" | "done" | "message" | "marks">[] } | null;
+      const raw = JSON.parse(localStorage.getItem(savedKey(q)) ?? "null") as { f: string; at: number; stuck?: boolean; parts: Pick<PartState, "attempts" | "solvedOn" | "done" | "message" | "marks" | "tried">[] } | null;
       if (!raw || raw.f !== fingerprint(q) || Date.now() - raw.at > SAVED_FOR_MS || raw.parts.length !== base.length) return base;
-      return base.map((st, i) => ({ ...st, ...raw.parts[i]! }));
+      stuckShown = !!raw.stuck;
+      return base.map((st, i) => ({ ...st, ...raw.parts[i]!, tried: raw.parts[i]!.tried ?? [] }));
     } catch {
       return base;
     }
@@ -70,11 +89,13 @@
     try {
       const k = savedKey(question);
       if (parts.every((p) => p.done) || parts.every((p) => p.attempts === 0 && !p.done)) localStorage.removeItem(k);
-      else localStorage.setItem(k, JSON.stringify({ f: fingerprint(question), at: Date.now(), parts: parts.map(({ attempts, solvedOn, done, message, marks }) => ({ attempts, solvedOn, done, message, marks })) }));
+      else localStorage.setItem(k, JSON.stringify({ f: fingerprint(question), at: Date.now(), stuck: stuckShown, parts: parts.map(({ attempts, solvedOn, done, message, marks, tried }) => ({ attempts, solvedOn, done, message, marks, tried })) }));
     } catch {
       /* storage blocked: attempts last until the page goes */
     }
   }
+  /** The stuck prompt has been shown for this question (once per question, §7). */
+  let stuckShown = $state(false);
   let parts = $state<PartState[]>(restore(question));
   let checking = $state(false);
   /** Paste detector signals for this answer (SPEC §7.2), shared with its fields. */
@@ -87,8 +108,34 @@
   /** Ratings are per part (SPEC §5.1): each part has its own tier and attempts. */
   const partTiers = $derived(question.parts.map((p) => tierOf(partRating(question, p))));
   const mixed = $derived(new Set(partTiers).size > 1);
-  const allowedFor = (i: number) => maxAttempts(partTiers[i] ?? tier);
-  const allowed = $derived(maxAttempts(tier));
+  const kindOf = (i: number) => {
+    const p = question.parts[i];
+    return { type: p?.answer?.type, options: p?.options?.length };
+  };
+  const allowedFor = (i: number) => maxAttempts(partTiers[i] ?? tier, mode, kindOf(i));
+  /** The header's count: one part's own limit, or the tier's when every part shares it. */
+  const allowed = $derived(question.parts.length === 1 ? allowedFor(0) : maxAttempts(tier, mode));
+  /** Normal mode's limit for a part: where Iterate Mode's stuck prompt appears (§7). */
+  const normalLimit = (i: number) => maxAttempts(partTiers[i] ?? tier);
+  /** The stuck prompt for this question, once shown: Tutorial for Tier ≤ 3, Share for Tier ≥ 4. */
+  let prompt = $state<"tutorial" | "share" | null>(null);
+  /** A new question clears any stuck highlight; a reload brings it back. */
+  stuck.current = null;
+  $effect(() => {
+    if (iterate && stuckShown && prompt === null) {
+      const i = parts.findIndex((p, j) => !p.done && p.attempts >= normalLimit(j));
+      prompt = stuckPromptFor(partTiers[i < 0 ? 0 : i] ?? tier);
+      stuck.current = prompt;
+    }
+  });
+  onDestroy(() => (stuck.current = null));
+  /** What a part's answer is, for spotting a repeat: choices in any order, typed answers ignoring spaces. */
+  const answerKey = (i: number, st: PartState): string => {
+    const spec = question.parts[i]?.answer as AnswerSpec | undefined;
+    if (isChoice(spec)) return [...st.choice].sort().join(",");
+    if (featuresOf(spec)) return featureAnswers(st).map((a) => a.replace(/\s+/g, "")).join("\n");
+    return st.answer.replace(/\s+/g, "");
+  };
   const resolved = $derived(parts.length > 0 && parts.every((p) => p.done));
 
   /** One keypad per question (computers; phones use the field's own keyboard): it types into the last answer box used. */
@@ -113,6 +160,7 @@
   async function check() {
     if (resolved || checking) return;
     checking = true;
+    let counted = false;
     checker ??= await import("@intellectify/checker");
     question.parts.forEach((p, i) => {
       const st = parts[i]!;
@@ -123,15 +171,25 @@
         st.message = "Enter an answer first.";
         return;
       }
+      const key = answerKey(i, st);
+      if (iterate && st.tried.includes(key)) {
+        st.message = "Already tried";
+        return;
+      }
       const verdict = checker!.checkAnswer(p.answer as AnswerSpec, given);
       st.attempts += 1;
+      counted = true;
       if (verdict.correct) {
         st.solvedOn = st.attempts;
         st.done = true;
         st.message = null;
       } else {
         const left = allowedFor(i) - st.attempts;
-        st.message = left > 0 ? `${verdict.message} ${left} attempt${left === 1 ? "" : "s"} left.` : verdict.message;
+        if (iterate) {
+          st.tried = [...st.tried, key];
+          st.message = `${verdict.message} Attempt ${st.attempts}`;
+          if (!stuckShown && !st.done && left > 0 && st.attempts >= normalLimit(i)) stuckShown = true;
+        } else st.message = left > 0 ? `${verdict.message} ${left} attempt${left === 1 ? "" : "s"} left.` : verdict.message;
         if (left <= 0) st.done = true;
       }
       // Once a feature-entry part is over, show which features were right.
@@ -139,6 +197,7 @@
     });
     checking = false;
     saveAttempts();
+    if (counted) onattempt?.();
     if (parts.every((p) => p.done)) await finish();
   }
 
@@ -177,7 +236,8 @@
       <span class="muted">Rating {question.rating}</span>
       {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
       {#if paperFirst(question)}<PaperFirst />{/if}
-      {#if !resolved && !mixed}<span class="muted attempts">{allowed === Infinity ? "Unlimited attempts" : `${allowed} attempt${allowed === 1 ? "" : "s"} per part`}</span>{/if}
+      {#if iterate}<span class="chip iterate" title="Iterate Mode: unlimited attempts, no Give up">Iterate</span>{/if}
+      {#if !resolved && (!mixed || iterate)}<span class="muted attempts">{allowed === Infinity ? "Unlimited attempts" : iterate ? `${allowed} attempt${allowed === 1 ? "" : "s"}` : `${allowed} attempt${allowed === 1 ? "" : "s"} per part`}</span>{/if}
     </div>
     {#if paperFirst(question)}<PaperTip />{/if}
   {/if}
@@ -194,9 +254,9 @@
           {#if isChoice(p.answer)}
             <div class="options" role={p.answer?.type === "mcq" ? "radiogroup" : "group"}>
               {#each p.options ?? [] as o (o.id)}
-                <label class="option" class:picked={st.choice.includes(o.id)}>
+                <label class="option" class:picked={st.choice.includes(o.id)} class:tried={iterate && p.answer?.type === "mcq" && st.tried.includes(o.id)}>
                   {#if p.answer?.type === "mcq"}
-                    <input type="radio" name="part-{p.id}" value={o.id} disabled={st.done} checked={st.choice[0] === o.id} onchange={() => (st.choice = [o.id])} />
+                    <input type="radio" name="part-{p.id}" value={o.id} disabled={st.done || (iterate && st.tried.includes(o.id))} checked={st.choice[0] === o.id} onchange={() => (st.choice = [o.id])} />
                   {:else}
                     <input type="checkbox" value={o.id} disabled={st.done} checked={st.choice.includes(o.id)}
                       onchange={(e) => (st.choice = e.currentTarget.checked ? [...st.choice, o.id] : st.choice.filter((c) => c !== o.id))} />
@@ -237,10 +297,11 @@
       <InkPad bind:this={pad} oninsert={(latex) => press({ insert: latex } as Key)} />
     {/if}
 
+    {#if !resolved && prompt}<p class="stuck-line" role="status">{STUCK_COPY[prompt]}</p>{/if}
     {#if !resolved}
       <div class="actions">
         <button class="btn primary" disabled={checking}>Check</button>
-        <button type="button" class="btn quiet" onclick={giveUp}>Give up</button>
+        {#if !iterate}<button type="button" class="btn quiet" onclick={giveUp}>Give up</button>{/if}
       </div>
     {/if}
   </form>
@@ -261,6 +322,9 @@
   .options { display: flex; flex-direction: column; gap: 6px; }
   .option { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; }
   .option.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .option.tried { opacity: 0.45; cursor: default; text-decoration: line-through; }
+  .chip.iterate { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
+  .stuck-line { margin: 0; font-size: 13px; color: var(--accent); }
   .features { display: flex; flex-direction: column; gap: 8px; }
   .feature { display: grid; grid-template-columns: minmax(110px, 30%) 1fr auto; align-items: center; gap: 10px; }
   @media (max-width: 520px) { .feature { grid-template-columns: 1fr auto; } .flabel { grid-column: 1 / -1; } }

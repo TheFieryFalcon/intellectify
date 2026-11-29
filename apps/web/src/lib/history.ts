@@ -25,6 +25,8 @@ export interface HistoryEntry {
   jobId?: string;
   /** Paste detector signals (SPEC §7.2): blocked outside pastes, bursts, seconds to answer. */
   signals?: SubmittedSignals | null;
+  /** Answered in Iterate Mode (docs/proposal-iterate-mode.md). */
+  iterate?: boolean;
 }
 
 export const MAX = 500;

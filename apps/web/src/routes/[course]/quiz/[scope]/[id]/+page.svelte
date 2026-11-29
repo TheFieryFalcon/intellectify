@@ -6,11 +6,11 @@
   const MODE = "quiz" as const;
   /** Section quiz (8) and unit quiz (15): a fixed tier mix across the skills (SPEC §8.2, §8.3). */
   import { page } from "$app/state";
-  import { freeResponseOutcome, XP, type RankLevel } from "@intellectify/engine";
+  import { XP, type RankLevel } from "@intellectify/engine";
   import { isRubricMarked } from "@intellectify/content/marking";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
-  import { markingFor } from "$lib/marking.svelte";
+  import { jobFirstTry, jobOutcome, markingFor, settled as jobSettled } from "$lib/marking.svelte";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
   import RankDot from "$lib/components/RankDot.svelte";
@@ -49,9 +49,9 @@
   const settled = $derived(
     results.map((r) => {
       if (!r.jobId) return r;
-      const job = marking?.job(r.jobId);
-      const res = job?.appeal?.result ?? job?.result;
-      return { ...r, outcome: job?.status === "failed" ? 0 : res ? freeResponseOutcome(res.score) : null, firstTry: !!res && res.score >= 0.6 };
+      // The latest submission, once its score is kept (docs/proposal-iterate-mode.md §9.1).
+      const job = marking?.head(r.jobId);
+      return { ...r, outcome: jobOutcome(job), firstTry: jobFirstTry(job) };
     }),
   );
   const pending = $derived(settled.filter((r) => r.outcome === null).length);
@@ -144,7 +144,7 @@
       <h1>{scope === "unit" ? "Unit quiz" : "Section quiz"}: {target.name}</h1>
       <div class="stats">
         <div><span class="k">Correct</span><span class="v">{correct} / {quiz.length}</span></div>
-        <div><span class="k">{pending ? "Marking" : "First try"}</span><span class="v">{pending || settled.filter((r) => r.firstTry).length}</span></div>
+        <div><span class="k">{pending ? "Waiting" : "First try"}</span><span class="v">{#if pending}<a href="/{data.course.id}/marked">{pending}</a>{:else}{settled.filter((r) => r.firstTry).length}{/if}</span></div>
         <div><span class="k">XP</span><span class="v xp">+{xp}</span></div>
       </div>
       <table>
@@ -179,15 +179,17 @@
     {#if resolved}
       {@const lastResult = last}
       {@const done = results.at(-1)!}
-      {@const job = done.jobId && marking ? marking.job(done.jobId) : null}
+      {@const job = done.jobId && marking ? marking.head(done.jobId) : null}
       <section class="card after">
         {#if job && marking}
           <MarkView {job} queue={marking} />
         {:else}
           {#if lastResult}<ResultRow outcome={lastResult.summary.outcome} theta={lastResult.summary.primary.after.theta} deltaTheta={lastResult.summary.primary.deltaTheta} rankBefore={lastResult.summary.primary.rankBefore} rankAfter={lastResult.summary.primary.rankAfter} xp={lastResult.xp} />{/if}
         {/if}
-        <h2>Solution</h2>
-        <Markdown text={current.question.solution} />
+        {#if !job || jobSettled(job)}
+          <h2>Solution</h2>
+          <Markdown text={current.question.solution} />
+        {/if}
         <div class="actions"><button class="btn primary" onclick={next}>{index + 1 < quiz.length ? "Next question" : "Finish"}</button></div>
       </section>
     {/if}

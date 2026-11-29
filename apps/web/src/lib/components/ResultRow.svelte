@@ -11,7 +11,18 @@
   import LemmaAmount from "./economy/LemmaAmount.svelte";
   import { peekedAnswer } from "$lib/peeks.svelte";
 
-  let { outcome, theta, deltaTheta, rankBefore, rankAfter, xp, lemmas, peeked }: { outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number; xp: number; lemmas?: number | null; peeked?: boolean } = $props();
+  /** `iterate`: answered in Iterate Mode (docs/proposal-iterate-mode.md §10): the row isn't shown at all. */
+  let {
+    outcome,
+    theta,
+    deltaTheta,
+    rankBefore,
+    rankAfter,
+    xp,
+    lemmas,
+    peeked,
+    iterate = false,
+  }: { outcome: number; theta: number; deltaTheta: number; rankBefore: number; rankAfter: number; xp: number; lemmas?: number | null; peeked?: boolean; iterate?: boolean } = $props();
   const fmtDelta = (d: number) => `${d >= 0 ? "+" : "−"}${Math.abs(Math.round(d))}`;
   const economy = currentEconomy();
   // The answer just recorded, unless a stored amount was passed (a written answer's mark, shown later).
@@ -29,6 +40,7 @@
   );
 </script>
 
+{#if !iterate}
 <div class="result-row" class:lemmas={show}>
   <div><span class="k">Outcome</span><span class="v">{Math.round(outcome * 100)}%</span></div>
   <div><span class="k">θ</span><span class="v">{Math.round(theta)} <span class:up={deltaTheta >= 0} class:down={deltaTheta < 0}>{fmtDelta(deltaTheta)}</span></span></div>
@@ -48,6 +60,7 @@
   <p class="muted rank-down">Rank down: {RANK_LABEL[rankBefore as RankLevel]} → {RANK_LABEL[rankAfter as RankLevel]}</p>
 {/if}
 
+{/if}
 <style>
   .result-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .result-row.lemmas { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr); }

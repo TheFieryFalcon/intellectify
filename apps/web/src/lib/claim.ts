@@ -53,7 +53,17 @@ export function mergeProfile(target: Profile, from: Profile, day: string): Profi
     daily: target.daily ?? from.daily,
     stats,
     peeks: mergePeeks(target.peeks, from.peeks),
+    iterate: mergeIterate(target.iterate, from.iterate),
   };
+}
+
+/** Iterate Mode switches per course: the most recently changed wins (docs/proposal-iterate-mode.md §1). */
+export function mergeIterate(a: Profile["iterate"], b: Profile["iterate"]): Profile["iterate"] {
+  if (!a) return b;
+  if (!b) return a;
+  const out = { ...a };
+  for (const [course, s] of Object.entries(b)) if (!out[course] || s.at > out[course]!.at) out[course] = s;
+  return out;
 }
 
 /** Earned achievements combine (earliest date wins); the stats with more recorded activity are kept. */

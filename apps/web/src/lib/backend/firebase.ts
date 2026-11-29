@@ -113,7 +113,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
   async function importInto(uid: string, from: Awaited<ReturnType<typeof exportAccount>>) {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(new Date());
     const merged = mergeProfile(await api.loadProfile(uid), from.profile, day);
-    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {} })), { merge: true });
+    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {} })), { merge: true });
     for (const { c, progress, achievements } of from.perCourse) {
       const changes = mergeProgress(await api.loadProgress(uid, c), progress);
       if (Object.keys(changes.skills).length || Object.keys(changes.responseSkills).length) await api.saveResult(uid, c, changes, null);
@@ -234,7 +234,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     async grantXp(u, grant) {
       const batch = writeBatch(db);
       const own: Record<string, unknown> = { xp: increment(grant.amount) };
-      if (grant.questionId) own.questionXpAt = { [grant.questionId]: Date.now() };
+      if (grant.questionId) own.questionXpAt = { [grant.questionId]: Date.now(), ...(grant.generationId ? { [grant.generationId]: Date.now() } : {}) };
       if (grant.visitDay) own.lastVisitDay = grant.visitDay;
       batch.set(doc(db, "users", u.uid), own, { merge: true });
       await batch.commit();

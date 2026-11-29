@@ -3,10 +3,10 @@
  * Shared by practice, quizzes and Section Challenges.
  */
 import { takeSignals } from "./paste";
-import { tierOf, XP, type RankLevel } from "@intellectify/engine";
+import { tierOf, XP, type AnswerMode, type RankLevel } from "@intellectify/engine";
 import type { CourseBundle } from "./content";
 import { indexSkills } from "./content";
-import { computeRollups, getStartTier, reviseMarked, scoreMarked, scoreQuestion, type PartResult, type ResultSummary, type Served } from "./practice";
+import { computeRollups, getStartTier, reviseMarked, scoreMarked, scoreQuestion, type PartResult, type ResultSummary, type Served, type WrittenTerms } from "./practice";
 import type { MarkResult } from "@intellectify/content/marking";
 import type { QuestionT } from "./content";
 import type { ProfileStore } from "./profile.svelte";
@@ -60,8 +60,11 @@ export async function recordResult(opts: {
   answers: string[];
   achievements?: AchievementsStore | null;
   mode?: HistoryMode;
+  /** The rules it was served under (docs/proposal-iterate-mode.md); normal by default. */
+  answerMode?: AnswerMode;
 }): Promise<{ summary: ResultSummary; xp: number; peeked: boolean }> {
   const { course, store, profile, served, parts } = opts;
+  const answerMode = opts.answerMode ?? "normal";
   beginAnswer();
   const question = served.question;
   const index = indexSkills(course);
@@ -71,7 +74,7 @@ export async function recordResult(opts: {
   const peeked = activePeek(profile?.profile.peeks, key);
   peekedAnswer.current = peeked;
   if (peeked) profile?.answeredPeek(key);
-  const scored = scoreQuestion(store.progress, question, parts, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  const scored = scoreQuestion(store.progress, question, parts, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id), answerMode);
   const result = peeked ? practiceOnly(scored) : scored;
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rollups = computeRollups(course, after);
@@ -86,6 +89,7 @@ export async function recordResult(opts: {
     solvedOn: parts.map((p) => p.solvedOn),
     outcome: result.outcome,
     signals: takeSignals(),
+    ...(answerMode === "iterate" ? { iterate: true } : {}),
   });
 
   // Rank-up XP for every rank newly reached, in content skills and response skills.
@@ -127,13 +131,15 @@ export async function recordResult(opts: {
       before,
       after: result.changes.skills,
       at: Date.now(),
+      iterate: answerMode === "iterate",
     },
     store,
     profile,
   );
   let xp = 0;
   if (profile) {
-    xp = (await profile.grantQuestion(question.id, tierOf(question.rating), result.outcome)) + rankXp;
+    // The repeat rule tells generations apart (SPEC §12.4): the same numbers and words earn nothing within 30 days.
+    xp = (await profile.grantQuestion(question.id, tierOf(question.rating), result.outcome, peekKey(question.id, served.variant, served.words))) + rankXp;
     if (rankXp) await profile.grant(rankXp, {}, "rankUp");
   }
   return { summary: result, xp, peeked };
@@ -167,8 +173,11 @@ export async function recordMarked(opts: {
   jobId: string;
   /** When the answer was submitted: a solution shown after that doesn't count against it. */
   answeredAt?: number;
+  /** The rules and the kept submission's credit (docs/proposal-iterate-mode.md §6, §9.1). */
+  terms?: WrittenTerms;
 }): Promise<{ summary: ResultSummary; xp: number; peeked: boolean }> {
   const { course, store, profile, question } = opts;
+  const credit = opts.terms?.credit ?? 1;
   beginAnswer();
   const index = indexSkills(course);
   const before = store.progress.skills[question.skills.primary];
@@ -176,7 +185,7 @@ export async function recordMarked(opts: {
   const peeked = activePeek(profile?.profile.peeks, question.id, opts.answeredAt ?? Date.now());
   peekedAnswer.current = peeked;
   if (peeked) profile?.answeredPeek(question.id);
-  const scored = scoreMarked(store.progress, question, opts.mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  const scored = scoreMarked(store.progress, question, opts.mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id), opts.terms);
   const result = peeked ? practiceOnly(scored) : scored;
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rankXp = rankUpXp(store, result);
@@ -205,12 +214,14 @@ export async function recordMarked(opts: {
       skill: question.skills.primary,
       tier: tierOf(question.rating),
       outcome: result.outcome,
-      firstTry: result.outcome > 0.6,
+      // A later submission is like a later attempt: not first-try.
+      firstTry: result.outcome > 0.6 && credit === 1,
       lastSolvedOn: result.outcome > 0 ? 1 : 0,
       crossSkill: question.skills.secondary.length > 0,
       before,
       after: result.changes.skills,
       at: Date.now(),
+      iterate: opts.terms?.mode === "iterate",
     },
     store,
     profile,
@@ -218,7 +229,7 @@ export async function recordMarked(opts: {
   );
   let xp = 0;
   if (profile) {
-    xp = (await profile.grantWritten(question.id, tierOf(question.rating), opts.mark.score)) + rankXp;
+    xp = (await profile.grantWritten(question.id, tierOf(question.rating), opts.mark.score * credit)) + rankXp;
     if (rankXp) await profile.grant(rankXp, {}, "rankUp");
   }
   return { summary: result, xp, peeked };
@@ -233,10 +244,12 @@ export async function recordAppeal(opts: {
   first: MarkResult;
   second: MarkResult;
   achievements?: AchievementsStore | null;
+  /** The appealed submission's credit: the re-mark keeps it. */
+  credit?: number;
 }): Promise<{ summary: ResultSummary; xp: number }> {
   const { course, store, profile, question } = opts;
   const index = indexSkills(course);
-  const result = reviseMarked(store.progress, question, opts.first, opts.second, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  const result = reviseMarked(store.progress, question, opts.first, opts.second, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id), opts.credit ?? 1);
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rankXp = rankUpXp(store, result);
   await store.save({ ...result.changes, rollupRanks: computeRollups(course, after).ranks }, null);

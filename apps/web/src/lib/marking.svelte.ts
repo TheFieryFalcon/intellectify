@@ -5,7 +5,7 @@
  * applied to θ, ranks, XP and achievements when it lands, using θ as it is then.
  */
 import { takeSignals } from "./paste";
-import { tierOf } from "@intellectify/engine";
+import { ITERATE, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
 import {
   GEMINI_ENDPOINT,
   MARK_SCHEMA,
@@ -157,6 +157,34 @@ async function markOnServer(backend: Backend, job: MarkingJob, appeal?: Appeal):
   throw new RetryLater(body.error ?? `HTTP ${res.status}`, retryAfter);
 }
 
+/** Kept, so its mark counts (older jobs and the daily have no decision: kept). */
+export const isKept = (job: MarkingJob) => (job.decision ?? "kept") === "kept";
+/** Done with: the mark is kept (or it can't be marked). The solution shows from here on (docs/proposal-iterate-mode.md §6). */
+export const settled = (job: MarkingJob) => job.status === "failed" || (job.status === "marked" && isKept(job));
+/** Submissions allowed for this answer now: 2 in normal mode; Iterate 3 on the free marker, unlimited with an own key. */
+export const submissionLimit = (job: MarkingJob, ownKey = !!loadByok()) => writtenSubmissions(job.answerMode ?? "normal", ownKey);
+/** The student can still revise and resubmit this answer. */
+export const canResubmit = (job: MarkingJob, ownKey = !!loadByok()) =>
+  job.status === "marked" && job.decision === "pending" && (job.submission ?? 1) < submissionLimit(job, ownKey);
+/**
+ * A written answer's outcome for quiz summaries and Challenge averages: null until the score is kept,
+ * then the pass line on the final score times the kept submission's credit; 0 if it can't be marked.
+ */
+export function jobOutcome(job: MarkingJob | null | undefined): number | null {
+  if (!job) return null;
+  if (job.status === "failed") return 0;
+  const res = job.appeal?.result ?? job.result;
+  if (job.status !== "marked" || !res || !isKept(job)) return null;
+  return writtenOutcome(res.score, job.credit ?? 1);
+}
+/** First-try for achievements: kept, on the first submission, at the pass line. */
+export const jobFirstTry = (job: MarkingJob | null | undefined): boolean => {
+  const res = job?.appeal?.result ?? job?.result;
+  return !!job && !!res && isKept(job) && (job.submission ?? 1) === 1 && res.score >= 0.6;
+};
+/** An undecided mark is kept automatically after this long. */
+const KEEP_AFTER_MS = ITERATE.expiryDays * 86_400_000;
+
 export class MarkingQueue {
   jobs = $state<MarkingJob[]>([]);
   loaded = $state(false);
@@ -187,16 +215,51 @@ export class MarkingQueue {
     return this.jobs.find((j) => j.id === id) ?? null;
   }
 
+  /** The latest submission of the answer `id` started: follows resubmissions to the newest job. */
+  head(id: string) {
+    let job = this.job(id);
+    for (let i = 0; job?.nextJobId && i < 100; i++) job = this.job(job.nextJobId) ?? job;
+    return job;
+  }
+
   /** Answers waiting for a mark (first marks and appeals). */
   get waiting() {
     return this.jobs.filter((j) => j.status === "pending" || j.appeal?.status === "pending").length;
   }
 
   /** Queue an answer for marking. Saved before anything else, so it survives closing the app. */
-  async submit(input: { course: string; skill: string; question: QuestionT; variant: number | null; words?: WordPicks | null; daily?: string | null; dailyFirst?: boolean; mode?: HistoryMode; answers: Record<string, string> }): Promise<MarkingJob> {
+  async submit(input: {
+    course: string;
+    skill: string;
+    question: QuestionT;
+    variant: number | null;
+    words?: WordPicks | null;
+    daily?: string | null;
+    dailyFirst?: boolean;
+    mode?: HistoryMode;
+    answers: Record<string, string>;
+    /** The rules it was answered under (docs/proposal-iterate-mode.md). */
+    answerMode?: AnswerMode;
+    /** Internal: a resubmission of an earlier job. */
+    previous?: MarkingJob;
+  }): Promise<MarkingJob> {
     await this.load();
     const now = Date.now();
     const signals = takeSignals();
+    const answerMode = input.answerMode ?? input.previous?.answerMode ?? "normal";
+    const from: HistoryMode = input.mode ?? input.previous?.from ?? (input.daily ? "daily" : "practice");
+    const submission = (input.previous?.submission ?? 0) + 1;
+    // The daily keeps its own Try again, so its answers are kept as soon as they're marked.
+    const terms = input.daily
+      ? {}
+      : {
+          answerMode,
+          submission,
+          credit: writtenCredit(tierOf(input.question.rating), submission, answerMode),
+          decision: "pending" as const,
+          previousJobId: input.previous?.id ?? null,
+          from,
+        };
     const job: MarkingJob = {
       id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
       course: input.course,
@@ -216,6 +279,7 @@ export class MarkingQueue {
       applied: false,
       appeal: null,
       ...(signals ? { signals } : {}),
+      ...terms,
     };
     await this.put(job);
     addHistory({
@@ -224,21 +288,50 @@ export class MarkingQueue {
       questionId: input.question.id,
       variant: input.variant,
       words: input.words ?? null,
-      mode: input.mode ?? (input.daily ? "daily" : "practice"),
+      mode: from,
       answers: input.question.parts.map((p) => input.answers[p.id] ?? ""),
       solvedOn: null,
       outcome: null,
       jobId: job.id,
       at: now,
+      ...(answerMode === "iterate" ? { iterate: true } : {}),
     });
     this.schedule(0);
     return job;
   }
 
-  /** One appeal per marked answer (SPEC §10.3). */
+  /** Keep this mark: it's applied to θ, ranks, XP and achievements now (docs/proposal-iterate-mode.md §6). */
+  async keep(jobId: string) {
+    const job = this.job(jobId);
+    if (!job || job.decision !== "pending" || job.status !== "marked") return;
+    const kept: MarkingJob = { ...job, decision: "kept" };
+    await this.put(kept);
+    await this.apply(kept);
+  }
+
+  /** Revise and resubmit: a new job for the same question, numbers and words; this one is never applied. */
+  async resubmit(jobId: string, answers: Record<string, string>): Promise<MarkingJob | null> {
+    const job = this.job(jobId);
+    if (!job || !canResubmit(job)) return null;
+    const question = await jobQuestion(job);
+    if (!question) return null;
+    const next = await this.submit({
+      course: job.course,
+      skill: job.skill,
+      question,
+      variant: job.variant,
+      words: job.words ?? null,
+      answers,
+      previous: job,
+    });
+    await this.put({ ...(this.job(job.id) ?? job), decision: "resubmitted", nextJobId: next.id });
+    return next;
+  }
+
+  /** One appeal per kept mark (SPEC §10.3); none in Iterate Mode, where resubmitting replaces appealing. */
   async appeal(jobId: string, argument: string) {
     const job = this.job(jobId);
-    if (!job || job.status !== "marked" || job.appeal) return;
+    if (!job || job.status !== "marked" || job.appeal || !isKept(job) || job.answerMode === "iterate") return;
     await this.put({ ...job, appeal: { argument, status: "pending", attempts: 0, nextTryAt: Date.now(), lastError: null, result: null, applied: false } });
     this.schedule(0);
   }
@@ -279,6 +372,10 @@ export class MarkingQueue {
   private async tick() {
     this.timer = null;
     if (this.busy) return;
+    // An undecided mark is kept after 7 days, so its answer still counts.
+    for (const job of this.jobs) {
+      if (job.status === "marked" && job.decision === "pending" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS) await this.put({ ...job, decision: "kept" });
+    }
     // Apply any results not yet applied (e.g. marked on another device, or before a reload).
     for (const job of this.jobs) void this.apply(job);
 
@@ -305,7 +402,16 @@ export class MarkingQueue {
       const result = byok ? await markWithOwnKey(byok, question, job.answers, appeal) : await markOnServer(this.backend, job, appeal);
       const updated: MarkingJob = isAppeal
         ? { ...job, appeal: { ...job.appeal!, status: "marked", result, lastError: null, attempts: job.appeal!.attempts + 1 } }
-        : { ...job, status: "marked", result, lastError: null, attempts: job.attempts + 1 };
+        : {
+            ...job,
+            status: "marked",
+            result,
+            lastError: null,
+            attempts: job.attempts + 1,
+            markedAt: Date.now(),
+            // The last submission allowed is kept as soon as it's marked.
+            ...(job.decision === "pending" && (job.submission ?? 1) >= submissionLimit(job) ? { decision: "kept" as const } : {}),
+          };
       await this.put(updated);
       await this.apply(updated);
       markingToasts.push({ jobId: job.id, course: job.course, score: result.score, appeal: isAppeal });
@@ -329,7 +435,7 @@ export class MarkingQueue {
 
   /** Apply a mark (or an appeal's correction) to progress, once. */
   private async apply(job: MarkingJob) {
-    const first = job.status === "marked" && job.result && !job.applied;
+    const first = job.status === "marked" && job.result && !job.applied && isKept(job);
     const appeal = job.applied && job.appeal?.status === "marked" && job.appeal.result && !job.appeal.applied;
     if ((!first && !appeal) || this.applying.has(job.id)) return;
     this.applying.add(job.id);
@@ -351,6 +457,7 @@ export class MarkingQueue {
           mark: job.result!,
           jobId: job.id,
           answeredAt: job.createdAt,
+          terms: { mode: job.answerMode ?? "normal", credit: job.credit ?? 1 },
         });
         // A written daily problem counts as solved only at full marks, and not once its solution was shown (SPEC §8.5).
         const daily = job.daily && profile ? await profile.recordDaily(job.daily, job.daily.split(":")[0]!, dailySolved(job.result!.score) && !r.peeked, tierOf(question.rating)) : null;
@@ -374,7 +481,7 @@ export class MarkingQueue {
         const cur = this.job(job.id) ?? job;
         await this.put({ ...cur, appeal: { ...cur.appeal!, applied: true } });
       } else {
-        await recordAppeal({ course, store, profile, question, first: job.result!, second: job.appeal!.result!, achievements: achievementsFor(this.backend, this.user, course) });
+        await recordAppeal({ course, store, profile, question, first: job.result!, second: job.appeal!.result!, achievements: achievementsFor(this.backend, this.user, course), credit: job.credit ?? 1 });
         const cur = this.job(job.id) ?? job;
         await this.put({ ...cur, appeal: { ...cur.appeal!, applied: true } });
       }

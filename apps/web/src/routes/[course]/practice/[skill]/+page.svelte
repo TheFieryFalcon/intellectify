@@ -9,7 +9,7 @@
   import MarkView from "$lib/components/MarkView.svelte";
   import ResultRow from "$lib/components/ResultRow.svelte";
   import { isRubricMarked } from "@intellectify/content/marking";
-  import { markingFor } from "$lib/marking.svelte";
+  import { markingFor, settled } from "$lib/marking.svelte";
   import { indexSkills, loadQuestions, loadWords, wordLists, type QuestionT } from "$lib/content";
   import { getStartTier, reserve, serveQuestion, stateOrNew, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
@@ -19,7 +19,9 @@
   import { courseProgress, session } from "$lib/session.svelte";
   import PastAnswer from "$lib/components/PastAnswer.svelte";
   import { listHistory, type HistoryEntry } from "$lib/history";
-  import { loadCurrent, saveCurrent } from "$lib/current";
+  import { expired, loadCurrent, saveCurrent } from "$lib/current";
+  import { answerModeFor, stuck } from "$lib/iterate.svelte";
+  import type { AnswerMode } from "@intellectify/engine";
   import { validPicks } from "@intellectify/content/template";
 
   let { data } = $props();
@@ -31,7 +33,8 @@
   const marking = $derived(markingFor(session.backend, session.user));
   /** The marking job for the current written answer, once submitted. */
   let jobId = $state<string | null>(null);
-  const job = $derived(jobId && marking ? marking.job(jobId) : null);
+  /** The answer's latest submission (a resubmission replaces it, docs/proposal-iterate-mode.md §6). */
+  const job = $derived(jobId && marking ? marking.head(jobId) : null);
 
   let pool = $state<QuestionT[] | null>(null);
   let served = $state<Served | null>(null);
@@ -40,6 +43,8 @@
   /** Bumped for every new question, so the card resets. */
   let round = $state(0);
   const question = $derived(served?.question ?? null);
+  /** The rules the current question was served under, fixed until it's answered (docs/proposal-iterate-mode.md §3). */
+  let answerMode = $state<AnswerMode>("normal");
 
   /** Back (SPEC §16.4b): earlier answers in this skill, from local history, newest first. 0 = the current question. */
   let past = $state<HistoryEntry[]>([]);
@@ -53,7 +58,8 @@
   // Load the pool when the skill changes, once progress is available.
   let loadedFor = "";
   $effect(() => {
-    if (!store?.loaded || loadedFor === skillId) return;
+    // The Iterate setting is on the profile, so wait for it before serving.
+    if (!store?.loaded || (profile && !profile.loaded) || loadedFor === skillId) return;
     loadedFor = skillId;
     pool = null;
     Promise.all([loadQuestions(fetch, data.course.id, skillId), loadWords(fetch)]).then(([qs]) => {
@@ -62,13 +68,19 @@
       const wanted = page.url.searchParams.get("q");
       const q = wanted ? qs.find((x) => x.id === wanted) : undefined;
       // Otherwise the question left unanswered here last time comes back, numbers and words included.
-      const kept = loadCurrent(data.course.id, skillId);
-      const keptQ = !q && kept ? qs.find((x) => x.id === kept.id) : undefined;
+      let kept = loadCurrent(data.course.id, skillId);
+      // An Iterate question untouched for 7 days is dropped: nothing recorded, but it counts as seen (§7).
+      if (!q && kept && expired(kept)) {
+        dropExpired(kept.id);
+        kept = null;
+      }
+      const keptQ = !q && kept ? qs.find((x) => x.id === kept!.id) : undefined;
       const keptOk =
         keptQ && kept && (keptQ.variants?.length ? kept.variant !== null && kept.variant < keptQ.variants.length : kept.variant === null) && validPicks(keptQ.words, kept.words, wordLists());
       if (q || keptOk) {
         served = q ? serve(q) : reserve(keptQ!, kept!.variant, kept!.words);
-        remember();
+        answerMode = q ? answerModeFor(profile, data.course.id) : (kept!.mode ?? "normal");
+        remember(q ? Date.now() : kept!.at);
         snapshot();
         summary = null;
         jobId = null;
@@ -82,21 +94,30 @@
     summary = null;
     xpGained = 0;
     jobId = null;
+    stuck.current = null;
     // Written answers still waiting to be marked count as seen (SPEC §5.4): don't serve them again meanwhile.
     const waiting = new Set((marking?.jobs ?? []).filter((j) => j.status === "pending").map((j) => j.questionId));
     served = serveQuestion(pool, stateOrNew(store.progress, skillId, getStartTier(data.course.id)), waiting);
+    answerMode = answerModeFor(profile, data.course.id);
     remember();
     snapshot();
     round++;
   }
 
   /** Keep the served question until it's answered (SPEC §16.4d); forget it once it is. */
-  const remember = () => saveCurrent(data.course.id, skillId, served ? { id: served.question.id, variant: served.variant, words: served.words } : null);
+  const remember = (at = Date.now()) =>
+    saveCurrent(data.course.id, skillId, served ? { id: served.question.id, variant: served.variant, words: served.words, mode: answerMode, at: at ?? Date.now() } : null);
+  /** Add an expired question to the skill's seen list, so it isn't served again straight away. */
+  function dropExpired(id: string) {
+    if (!store) return;
+    const st = stateOrNew(store.progress, skillId, getStartTier(data.course.id));
+    if (!st.seen.includes(id)) void store.saveSkill(skillId, { ...st, seen: [...st.seen, id].slice(-200) });
+  }
   const forget = () => saveCurrent(data.course.id, skillId, null);
 
   async function submitWritten(answers: Record<string, string>) {
     if (!marking || !served) return;
-    const j = await marking.submit({ course: data.course.id, skill: skillId, question: served.question, variant: served.variant, words: served.words, answers });
+    const j = await marking.submit({ course: data.course.id, skill: skillId, question: served.question, variant: served.variant, words: served.words, answers, answerMode });
     jobId = j.id;
     forget();
   }
@@ -104,7 +125,7 @@
   async function resolve(parts: PartResult[], answers: string[]) {
     if (!store || !served) return;
     forget();
-    const r = await recordResult({ course: data.course, store, profile, served, parts, answers, achievements });
+    const r = await recordResult({ course: data.course, store, profile, served, parts, answers, achievements, answerMode });
     summary = r.summary;
     xpGained = r.xp;
   }
@@ -137,15 +158,18 @@
       {#if isRubricMarked(question)}
         <WrittenAnswerCard {question} onsubmit={submitWritten} submitted={jobId !== null} />
       {:else}
-        <QuestionCard {question} onresolve={resolve} />
+        <QuestionCard {question} onresolve={resolve} mode={answerMode} onattempt={() => remember()} />
       {/if}
     {/key}
 
     {#if job && marking}
       <section class="result">
         <MarkView {job} queue={marking} />
-        <h2>Solution</h2>
-        <Markdown text={question.solution} />
+        <!-- The solution waits until a score is kept: the answer may still be revised. -->
+        {#if settled(job)}
+          <h2>Solution</h2>
+          <Markdown text={question.solution} />
+        {/if}
         <div class="actions">
           <button class="btn primary" onclick={next}>Next question</button>
           <a class="btn quiet" href="/{data.course.id}/marked/{job.id}">Open</a>
@@ -156,7 +180,7 @@
     {#if summary}
       {@const p = summary.primary}
       <section class="result">
-        <ResultRow outcome={summary.outcome} theta={p.after.theta} deltaTheta={p.deltaTheta} rankBefore={p.rankBefore} rankAfter={p.rankAfter} xp={xpGained} />
+        <ResultRow outcome={summary.outcome} theta={p.after.theta} deltaTheta={p.deltaTheta} rankBefore={p.rankBefore} rankAfter={p.rankAfter} xp={xpGained} iterate={answerMode === "iterate"} />
         {#if store.error}<p class="feedback bad">{store.error}</p>{/if}
         <h2>Solution</h2>
         <Markdown text={question.solution} />

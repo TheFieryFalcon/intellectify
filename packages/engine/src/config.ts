@@ -95,3 +95,24 @@ export const ATTEMPT_CREDIT: Record<Exclude<Tier, 6>, readonly number[]> = {
   4: [1, 0.7, 0.49],
   5: [1, 0.9, 0.81, 0.729, 0.6561],
 };
+
+/** How a question is answered: the normal rules, or Iterate Mode (docs/proposal-iterate-mode.md). */
+export type AnswerMode = "normal" | "iterate";
+
+/**
+ * Iterate Mode (docs/proposal-iterate-mode.md): unlimited attempts, no Give up. Credit follows the tier's
+ * table, then keeps decaying ×`decay` per attempt down to `floor`. θ gains are scaled by `gain`, losses by `loss`.
+ */
+export const ITERATE = {
+  gain: 0.5,
+  loss: 0.25,
+  decay: 0.9,
+  floor: 0.2,
+  /** Written submissions per question on the free marker; unlimited with an own key. */
+  freeWrittenSubmissions: 3,
+  /** An unsolved Iterate question with no attempt for this long is dropped. */
+  expiryDays: 7,
+} as const;
+
+/** Written submissions per question in normal mode (SPEC §6.3). */
+export const WRITTEN_SUBMISSIONS = 2;
