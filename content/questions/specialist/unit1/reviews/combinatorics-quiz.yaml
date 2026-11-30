@@ -401,3 +401,48 @@
             rows = [r for r in product((0, 1), repeat=n) if sum(r) == k]
             return sum(1 for m in product(rows, repeat=n) if all(sum(col) == k for col in zip(*m)))
         return {"a": count(4, 1), "b": count(3, 2)}
+
+- id: spec.combinatorics.sq.girls-apart
+  title: "No Two Girls Side by Side"
+  pool: section-quiz
+  skills: { primary: spec.combinatorics.permutations }
+  subsection: "Objects together or apart"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  stem: |
+    4 boys and 4 girls, all different, sit in a row of 8 seats. In how many ways can they sit if no two girls sit next to each other?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2880' }
+  solution: |
+    Seat the boys first: $4! = 24$ ways. That leaves 5 gaps (between the boys and at the ends), and the girls go into 4 different gaps in order: $^{5}P_{4} = 120$ ways. Total $24 \times 120 = 2880$.
+  verify: |
+    def answers():
+        from itertools import permutations
+        patterns = {"".join(p) for p in permutations("BBBBGGGG")}
+        return {"a": sum(1 for s in patterns if "GG" not in s) * factorial(4) * factorial(4)}
+
+- id: spec.combinatorics.sq.books-three-two-two
+  title: "Books into a Three and Two Twos"
+  pool: section-quiz
+  skills: { primary: spec.combinatorics.combinations }
+  subsection: "Splitting into groups and roles"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1570, synthesis: 1580 }
+  stem: |
+    In how many ways can 7 different books be split into a group of 3 and two groups of 2? (The groups have no labels: only which books go together matters.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '105' }
+  solution: |
+    Choose the group of 3: $\binom{7}{3} = 35$. Split the other 4 into two pairs: choosing one pair, $\binom{4}{2} = 6$, fixes the other, but each split is then counted twice (once from each pair), so 3 ways. Total $35 \times 3 = 105$.
+  verify: |
+    def answers():
+        from itertools import combinations
+        books, seen = range(7), set()
+        for g3 in combinations(books, 3):
+            rest = [b for b in books if b not in g3]
+            for g2 in combinations(rest, 2):
+                other = tuple(b for b in rest if b not in g2)
+                seen.add((g3, frozenset([g2, other])))
+        return {"a": len(seen)}

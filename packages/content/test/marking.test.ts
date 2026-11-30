@@ -88,6 +88,11 @@ describe("markingMessages", () => {
     expect(user!.content.match(/<\/student_response>/g)).toHaveLength(1);
     expect(user!.content).toContain('id "a.x" (2 points, proof)');
   });
+  it("lets routine algebra be done in one step", () => {
+    const [system] = markingMessages(q, { a: "work" });
+    expect(system!.content).toContain("Routine algebra needn't be shown");
+    expect(system!.content).toContain("Skipped routine algebra (see above) is not a gap.");
+  });
   it("adds the earlier verdict and argument on appeal", () => {
     const previous = scoreMarking(q, { criteria: [], feedback: "weak" }, "m");
     const [system, user] = markingMessages(q, { a: "work" }, { argument: "You missed line 2.", previous });

@@ -714,3 +714,54 @@
         # Circle through (0, 0), (p, 0), (0, q): center (p/2, q/2) from the perpendicular bisectors.
         cx, cy = Rational(p, 2), Rational(q, 2)
         return {"a": sqrt(cx ** 2 + cy ** 2)}
+
+- id: spec.geometry.sq.tangent-meets-diameter-25
+  title: "A Tangent Meeting a Diameter Extended"
+  pool: section-quiz
+  skills: { primary: spec.geometry.chords-tangents, secondary: [spec.geometry.circle-angles] }
+  subsection: "Tangent and radius"
+  rating: 1430
+  responseSkills: { reading: 1390, calculation: 1410, reasoning: 1430, synthesis: 1420 }
+  stem: |
+    $AB$ is a diameter of a circle with center $O$, and $C$ is a point on the circle with $\angle CAB = 25^\circ$. The tangent at $C$ meets $AB$ extended beyond $B$ at $T$. Find $\angle CTA$, in degrees.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '40' }
+  solution: |
+    $\angle COB = 2\angle CAB = 50^\circ$ (angle at the center on arc $CB$). The tangent is perpendicular to the radius, so $\angle OCT = 90^\circ$. In triangle $OCT$: $\angle CTO = 180^\circ - 90^\circ - 50^\circ = 40^\circ$, and $\angle CTA$ is the same angle.
+  verify: |
+    def answers():
+        O, A, C = Matrix([0, 0]), Matrix([-1, 0]), Matrix([cos(rad(50)), sin(rad(50))])
+        # Tangent at C meets the x-axis where (X - C)·C = 0.
+        x = symbols("x", real=True)
+        T = Matrix([solve((Matrix([x, 0]) - C).dot(C), x)[0], 0])
+        ang = acos((C - T).dot(A - T) / ((C - T).norm() * (A - T).norm())) * 180 / pi
+        return {"a": round(float(ang))}
+
+- id: spec.geometry.sq.negate-implication
+  title: "The Negation of an Implication"
+  pool: section-quiz
+  skills: { primary: spec.geometry.logic }
+  subsection: "Negation"
+  rating: 1420
+  responseSkills: { reading: 1380, reasoning: 1410, precision: 1420 }
+  stem: |
+    Which statement is the negation of "If $P$, then $Q$"?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'If not $P$, then not $Q$' }
+        - { id: b, text: 'If $Q$, then $P$' }
+        - { id: c, text: '$P$ and not $Q$' }
+        - { id: d, text: 'Not $P$ and not $Q$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    "If $P$, then $Q$" is false exactly when $P$ is true and $Q$ is false, so its negation is "$P$ and not $Q$". (a) is the inverse and (b) the converse, which are different statements, not negations; (d) is false in a case where the implication is false.
+  verify: |
+    def answers():
+        from itertools import product
+        implies = lambda p, q: (not p) or q
+        options = {"a": lambda p, q: implies(not p, not q), "b": lambda p, q: implies(q, p), "c": lambda p, q: p and not q, "d": lambda p, q: (not p) and (not q)}
+        good = [k for k, f in options.items() if all(f(p, q) == (not implies(p, q)) for p, q in product([True, False], repeat=2))]
+        assert good == ["c"]
+        return {"a": "c"}

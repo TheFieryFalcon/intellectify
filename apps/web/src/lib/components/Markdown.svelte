@@ -2,9 +2,9 @@
   import { renderMarkdown } from "$lib/markdown";
   import { glossaryTerms } from "$lib/glossary.svelte";
 
-  /** `glossary={false}` for a student's own writing: no definition hovers, and the line breaks they typed are kept. */
+  /** `glossary={false}` for a student's own writing: no definition hovers, the line breaks they typed are kept, and HTML-like text shows as typed. */
   let { text, inline = false, glossary = true }: { text: string; inline?: boolean; glossary?: boolean } = $props();
-  const html = $derived(renderMarkdown(text, { inline, breaks: !glossary, glossary: glossary ? glossaryTerms() : undefined }));
+  const html = $derived(renderMarkdown(text, { inline, breaks: !glossary, escapeHtml: !glossary, glossary: glossary ? glossaryTerms() : undefined }));
 </script>
 
 {#if inline}
