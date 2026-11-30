@@ -10,7 +10,7 @@
   const index = $derived(indexSkills(data.course));
   const fmt = (t: number) => new Date(t).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const state = (j: (typeof jobs)[number]) =>
-    j.status === "pending" ? "Waiting" : j.status === "failed" ? "Not marked" : j.appeal?.status === "pending" ? "Appealed" : `${Math.round((j.appeal?.result ?? j.result)!.score * 100)}%`;
+    j.status === "pending" ? "Waiting" : j.status === "failed" ? "Not marked" : j.appeal?.status === "pending" ? "Appealed" : `${Math.round((j.appeal?.result ?? j.result)!.score * 100)}%${j.decision === "pending" ? ", keep?" : j.decision === "resubmitted" ? ", resubmitted" : ""}`;
 </script>
 
 <div class="wrap narrow">
@@ -27,7 +27,7 @@
           <a href="/{data.course.id}/marked/{j.id}">
             <span class="name">{index.get(j.skill)?.skill.name ?? j.skill}</span>
             <span class="muted when">{fmt(j.createdAt)}</span>
-            <span class="state" class:wait={j.status === "pending" || j.appeal?.status === "pending"}>{state(j)}</span>
+            <span class="state" class:wait={j.status === "pending" || j.appeal?.status === "pending" || j.decision === "resubmitted"}>{state(j)}</span>
           </a>
         </li>
       {/each}

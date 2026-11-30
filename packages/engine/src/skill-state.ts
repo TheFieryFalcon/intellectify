@@ -1,5 +1,5 @@
-import { CONFIG, SKILL_SIZE, type RankLevel, type SkillSize, type Tier } from "./config.js";
-import { clampTheta, pCorrect, placementTheta, tierOf, updateTheta } from "./rating.js";
+import { CONFIG, ITERATE, SKILL_SIZE, type AnswerMode, type RankLevel, type SkillSize, type Tier } from "./config.js";
+import { clampTheta, pCorrect, placementTheta, tierOf } from "./rating.js";
 import { countsForGate, emptyGates, nextRank, recordGate, type GateCounts } from "./ranks.js";
 
 /** Per-student, per-skill state (content skills and response skills share this shape). */
@@ -18,6 +18,18 @@ export function newSkillState(startTier: Tier = CONFIG.defaultStartTier): SkillS
   return { theta: placementTheta(startTier), rank: 0, gates: emptyGates(), resolved: 0, dropTier: false };
 }
 
+/** How fast θ moves: gains and losses are scaled separately (Iterate Mode, docs/proposal-iterate-mode.md). */
+export interface Speed {
+  gain: number;
+  loss: number;
+}
+export const NORMAL_SPEED: Speed = { gain: 1, loss: 1 };
+export const ITERATE_SPEED: Speed = { gain: ITERATE.gain, loss: ITERATE.loss };
+export const speedFor = (mode: AnswerMode = "normal"): Speed => (mode === "iterate" ? ITERATE_SPEED : NORMAL_SPEED);
+
+/** Scale an update by its sign. */
+const scaled = (delta: number, speed: Speed) => delta * (delta > 0 ? speed.gain : delta < 0 ? speed.loss : 1);
+
 export interface ApplyResult {
   state: SkillState;
   deltaTheta: number;
@@ -31,10 +43,12 @@ export interface ApplyResult {
  * @param outcome final outcome in [0, 1]
  * @param weight 1 for the primary skill, CONFIG.secondaryWeight for secondary skills
  * @param size the skill's size (SPEC §3.2): bigger skills move θ more slowly and need more correct answers per rank
+ * @param speed gains and losses scaled separately (Iterate Mode); normal speed by default
  */
-export function applyOutcome(state: SkillState, rating: number, outcome: number, weight = 1, size: SkillSize = "medium"): ApplyResult {
+export function applyOutcome(state: SkillState, rating: number, outcome: number, weight = 1, size: SkillSize = "medium", speed: Speed = NORMAL_SPEED): ApplyResult {
+  if (outcome < 0 || outcome > 1 || Number.isNaN(outcome)) throw new RangeError(`outcome must be in [0, 1], got ${outcome}`);
   const rules = SKILL_SIZE[size];
-  const theta = updateTheta(state.theta, rating, outcome, weight * rules.kScale);
+  const theta = clampTheta(state.theta + scaled(CONFIG.k * weight * rules.kScale * (outcome - pCorrect(state.theta, rating)), speed));
   const gates = recordGate(state.gates, tierOf(rating), outcome);
   const rank = nextRank(state.rank, theta, gates, size);
   return {
@@ -80,7 +94,7 @@ export interface PartOutcome {
  * count as easier: it only adds a small, honest update of its own. With one part this is applyOutcome.
  * Each part counts toward the rank gate at its own tier.
  */
-export function applyParts(state: SkillState, parts: PartOutcome[], weight = 1, size: SkillSize = "medium"): ApplyResult {
+export function applyParts(state: SkillState, parts: PartOutcome[], weight = 1, size: SkillSize = "medium", speed: Speed = NORMAL_SPEED): ApplyResult {
   const rules = SKILL_SIZE[size];
   let delta = 0;
   let gates = state.gates;
@@ -89,7 +103,7 @@ export function applyParts(state: SkillState, parts: PartOutcome[], weight = 1, 
     delta += CONFIG.k * weight * rules.kScale * p.share * (p.outcome - pCorrect(state.theta, p.rating));
     gates = recordGate(gates, tierOf(p.rating), p.outcome);
   }
-  const theta = clampTheta(state.theta + delta);
+  const theta = clampTheta(state.theta + scaled(delta, speed));
   const rank = nextRank(state.rank, theta, gates, size);
   return { state: { ...state, theta, gates, rank, resolved: state.resolved + 1 }, deltaTheta: theta - state.theta, rankBefore: state.rank, rankAfter: rank };
 }

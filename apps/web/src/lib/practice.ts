@@ -15,17 +15,29 @@ import {
   type RollupChild,
   type SkillSize,
   type Tier,
+  type AnswerMode,
+  type Speed,
+  speedFor,
 } from "@intellectify/engine";
 import { fillServed, pickWords, type WordPicks } from "@intellectify/content/template";
 import type { CourseProgress, StoredSkillState } from "./backend";
 import { wordLists, type CourseBundle, type QuestionT } from "./content";
+import { activePeek, currentPeeks, isGenerated, peekKey } from "./peeks.svelte";
 import type { MarkResult } from "@intellectify/content/marking";
 import { partRating } from "@intellectify/content/schema";
 
 const SEEN_LIMIT = 200;
 const RECENT = 20;
 
-export const toStored = (s: ReturnType<typeof newSkillState>, seen: string[] = []): StoredSkillState => ({ ...s, seen, updatedAt: Date.now() });
+export const toStored = (s: ReturnType<typeof newSkillState> & { best?: RankLevel }, seen: string[] = []): StoredSkillState => ({
+  ...s,
+  best: Math.max(s.best ?? 0, s.rank) as RankLevel,
+  seen,
+  updatedAt: Date.now(),
+});
+
+/** The highest rank a stored skill has ever reached (SPEC §12.4: each rank pays its XP once). */
+export const reachedRank = (s: StoredSkillState | undefined): RankLevel => (s ? (Math.max(s.rank, s.best ?? 0) as RankLevel) : 0);
 
 /** The student's starting tier per course from onboarding (SPEC §5.3); Tier 3 until they've given a mark. */
 let startTiers: Record<string, Tier> = {};
@@ -50,11 +62,21 @@ export interface Served {
   words: WordPicks | null;
 }
 
-/** Serve a question: a random numeric variant and freshly picked words. */
+/**
+ * Serve a question: a random numeric variant and freshly picked words. A random serve avoids a generation
+ * whose solution the student peeked at (peeks.svelte.ts) when it can; a seeded one (the daily) never changes.
+ */
 export function serveOne(q: QuestionT, rand: () => number = Math.random): Served {
-  const variant = q.variants?.length ? Math.floor(rand() * q.variants.length) : null;
-  const words = pickWords(q.words, wordLists(), rand);
-  return { question: fillServed(q, variant, words, wordLists()), variant, words };
+  const pick = () => {
+    const variant = q.variants?.length ? Math.floor(rand() * q.variants.length) : null;
+    return { variant, words: pickWords(q.words, wordLists(), rand) };
+  };
+  let g = pick();
+  if (rand === Math.random && isAutoMarked(q)) {
+    const peeks = currentPeeks();
+    for (let i = 0; i < 12 && isGenerated(g.variant, g.words) && activePeek(peeks, peekKey(q.id, g.variant, g.words)); i++) g = pick();
+  }
+  return { question: fillServed(q, g.variant, g.words, wordLists()), ...g };
 }
 
 /** Rebuild a served question from its stored variant and words. */
@@ -83,6 +105,12 @@ export interface PartResult {
   solvedOn: number | null;
 }
 
+/** How a written answer counts: its rules and the credit of the submission kept (docs/proposal-iterate-mode.md §6, §9.1). */
+export interface WrittenTerms {
+  mode?: AnswerMode;
+  credit?: number;
+}
+
 export interface ResultSummary {
   outcome: number;
   tier: Tier;
@@ -108,25 +136,29 @@ export function scoreQuestion(
   parts: PartResult[],
   sizeOf: (skillId: string) => SkillSize = () => "medium",
   startTier: Tier = CONFIG.defaultStartTier,
+  mode: AnswerMode = "normal",
 ): ResultSummary {
   const share = shares(parts);
   const outcomes: PartOutcome[] = parts.map((p, i) => {
     const rating = partRating(question, question.parts[i] ?? {});
-    return { rating, outcome: autoMarkedOutcome(tierOf(rating), p.solvedOn), share: share[i]! };
+    return { rating, outcome: autoMarkedOutcome(tierOf(rating), p.solvedOn, mode), share: share[i]! };
   });
   // Auto-marked: every listed response skill gets the question's overall outcome.
   const outcome = overall(outcomes);
   const rs = Object.fromEntries(Object.keys(question.responseSkills).map((id) => [id, outcome]));
-  return applyOutcomes(progress, question, outcomes, rs, sizeOf, startTier);
+  return applyOutcomes(progress, question, outcomes, rs, sizeOf, startTier, speedFor(mode));
 }
 
-/** A marked answer's part outcomes: freeResponseOutcome of each rubric part's score (SPEC §6.3). */
-export function markedParts(question: QuestionT, result: MarkResult): PartOutcome[] {
+/**
+ * A marked answer's part outcomes: freeResponseOutcome of each rubric part's score (SPEC §6.3), times the
+ * kept submission's credit. One submission covers the whole answer, so every part takes the same credit.
+ */
+export function markedParts(question: QuestionT, result: MarkResult, credit = 1): PartOutcome[] {
   const parts = question.parts.filter((p) => p.rubric);
   const share = shares(parts);
   return parts.map((p, i) => {
     const s = Math.min(1, Math.max(0, result.parts?.[p.id] ?? result.score));
-    return { rating: partRating(question, p), outcome: freeResponseOutcome(s), share: share[i]! };
+    return { rating: partRating(question, p), outcome: freeResponseOutcome(s) * credit, share: share[i]! };
   });
 }
 
@@ -140,8 +172,11 @@ export function scoreMarked(
   result: MarkResult,
   sizeOf: (skillId: string) => SkillSize = () => "medium",
   startTier: Tier = CONFIG.defaultStartTier,
+  terms: WrittenTerms = {},
 ): ResultSummary {
-  return applyOutcomes(progress, question, markedParts(question, result), result.dimensions, sizeOf, startTier);
+  const credit = terms.credit ?? 1;
+  const dims = Object.fromEntries(Object.entries(result.dimensions).map(([id, s]) => [id, s * credit]));
+  return applyOutcomes(progress, question, markedParts(question, result, credit), dims, sizeOf, startTier, speedFor(terms.mode));
 }
 
 function applyOutcomes(
@@ -151,22 +186,23 @@ function applyOutcomes(
   responseOutcomes: Record<string, number>,
   sizeOf: (skillId: string) => SkillSize,
   startTier: Tier,
+  speed: Speed,
 ): ResultSummary {
   const skills: Record<string, StoredSkillState> = {};
   const primaryId = question.skills.primary;
   const before = stateOrNew(progress, primaryId, startTier);
-  const primary = applyParts(before, parts, 1, sizeOf(primaryId));
+  const primary = applyParts(before, parts, 1, sizeOf(primaryId), speed);
   skills[primaryId] = toStored(primary.state, [...before.seen, question.id].slice(-SEEN_LIMIT));
 
   for (const id of question.skills.secondary) {
     const s = stateOrNew(progress, id, startTier);
-    skills[id] = toStored(applyParts(s, parts, CONFIG.secondaryWeight, sizeOf(id)).state, s.seen);
+    skills[id] = toStored(applyParts(s, parts, CONFIG.secondaryWeight, sizeOf(id), speed).state, s.seen);
   }
 
   const responseSkills: Record<string, StoredSkillState> = {};
   for (const [id, o] of Object.entries(responseOutcomes)) {
     const s = progress.responseSkills[id] ?? toStored(newSkillState());
-    responseSkills[id] = toStored(applyOutcome(s, question.responseSkills[id] ?? question.rating, Math.min(1, Math.max(0, o))).state);
+    responseSkills[id] = toStored(applyOutcome(s, question.responseSkills[id] ?? question.rating, Math.min(1, Math.max(0, o)), 1, "medium", speed).state);
   }
 
   return {
@@ -185,9 +221,11 @@ export function reviseMarked(
   after: MarkResult,
   sizeOf: (skillId: string) => SkillSize = () => "medium",
   startTier: Tier = CONFIG.defaultStartTier,
+  credit = 1,
 ): ResultSummary {
-  const p1 = markedParts(question, before);
-  const p2 = markedParts(question, after);
+  // An appeal keeps the submission's credit (docs/proposal-iterate-mode.md §9.1).
+  const p1 = markedParts(question, before, credit);
+  const p2 = markedParts(question, after, credit);
   const skills: Record<string, StoredSkillState> = {};
   const primaryId = question.skills.primary;
   const prev = stateOrNew(progress, primaryId, startTier);
@@ -201,7 +239,7 @@ export function reviseMarked(
   for (const id of new Set([...Object.keys(before.dimensions), ...Object.keys(after.dimensions)])) {
     const s = progress.responseSkills[id];
     if (!s) continue;
-    responseSkills[id] = toStored(reviseOutcome(s, question.responseSkills[id] ?? question.rating, before.dimensions[id] ?? 0, after.dimensions[id] ?? 0).state);
+    responseSkills[id] = toStored(reviseOutcome(s, question.responseSkills[id] ?? question.rating, (before.dimensions[id] ?? 0) * credit, (after.dimensions[id] ?? 0) * credit).state);
   }
   return {
     outcome: overall(p2),

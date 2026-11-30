@@ -35,7 +35,7 @@
   });
 
 
-  /** Every rank's floor and gate, and how far the student is (SPEC §15.3). */
+  /** Every rank's floor and gate, and how far the student is (SPEC §16.3). */
   const ladder = $derived(
     ([1, 2, 3, 4, 5] as const).map((r) => {
       const need = gateFor(r, entry?.skill.size);
@@ -44,7 +44,7 @@
     }),
   );
 
-  /** The last answers in this skill, from this browser's history (SPEC §15.4b). */
+  /** The last answers in this skill, from this browser's history (SPEC §16.4b). */
   const marking = $derived(markingFor(session.backend, session.user));
   let recent = $state<HistoryEntry[]>([]);
   $effect(() => {
@@ -59,7 +59,7 @@
   const when = (at: number) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
   const nameOf = (id: string) => listed.find((q) => q.id === id)?.title ?? id;
 
-  /** Overview, or the skill's Questions tab (SPEC §15.3a). */
+  /** Overview, or the skill's Questions tab (SPEC §16.3a). */
   const tab = $derived(page.url.searchParams.get("tab") === "questions" ? "questions" : "overview");
   let listed = $state<QuestionIndexEntry[]>([]);
   $effect(() => {
@@ -96,7 +96,7 @@
     <h1>Skill not found</h1>
     <p><a href="/{data.course.id}">Back to the map</a></p>
   {:else}
-    <a class="back" href="/{data.course.id}">← Unit {entry.unit} · {entry.section.name}</a>
+    <a class="back" href="/{data.course.id}">← Unit {entry.unit}: {entry.section.name}</a>
     <h1>{entry.skill.name}</h1>
     <p class="summary">{entry.skill.summary}</p>
     <nav class="tabs" aria-label="Skill">
@@ -125,15 +125,11 @@
       <p class="muted">No questions yet</p>
       {#if entry.skill.hasTutorial}<p><a class="btn" href="/{data.course.id}/learn/{entry.skill.id}">Learn</a></p>{/if}
     {:else}
+      {@const learnFirst = !skillState && entry.skill.hasTutorial}
       <div class="actions">
-        {#if !skillState && entry.skill.hasTutorial}
-          <!-- First visit: Learn comes first, but is never required (SPEC §15.3). -->
-          <a class="btn primary" href="/{data.course.id}/learn/{entry.skill.id}">Learn</a>
-          <button class="btn" onclick={start}>Practice</button>
-        {:else}
-          <button class="btn primary" onclick={start}>Practice</button>
-          {#if entry.skill.hasTutorial}<a class="btn" href="/{data.course.id}/learn/{entry.skill.id}">Learn</a>{/if}
-        {/if}
+        <!-- Practice, then Learn. On a first visit Learn is the highlighted one, but never required (SPEC §16.3). -->
+        <button class="btn" class:primary={!learnFirst} onclick={start}>Practice</button>
+        {#if entry.skill.hasTutorial}<a class="btn" class:primary={learnFirst} href="/{data.course.id}/learn/{entry.skill.id}">Learn</a>{/if}
         {#if skillState}
           <label class="drop"><input type="checkbox" checked={skillState.dropTier} onchange={toggleDrop} /> Easier questions</label>
         {/if}

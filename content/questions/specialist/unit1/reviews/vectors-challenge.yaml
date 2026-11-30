@@ -1,203 +1,42 @@
 # Section Challenge: Vectors in the plane (1.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
 
-- id: spec.vectors-2d.ch.matrix-times-vector
-  title: "A Matrix Acting on a Vector"
+- id: spec.vectors-2d.ch.inside-and-outside
+  title: "Dividing a Line Inside and Outside"
   pool: challenge
-  requires: [matrices]
-  skills: { primary: spec.vectors-2d.components }
-  subsection: "Notation and arithmetic"
-  rating: 1570
-  responseSkills: { reading: 1560, calculation: 1540 }
+  skills: { primary: spec.vectors-2d.geometric, secondary: [spec.vectors-2d.components] }
+  subsection: "Points dividing a line"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1580 }
   stem: |
-    A $2 \times 2$ matrix acts on a vector by $\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}$.
-
-    Find $\begin{pmatrix} 2 & 1 \\ -1 & 3 \end{pmatrix}\begin{pmatrix} 4 \\ -2 \end{pmatrix}$.
+    $A$ is $(2, 1)$ and $B$ is $(8, 4)$. Find the position vectors of the two points $P$ on the line $AB$ that are twice as far from $A$ as from $B$: one between $A$ and $B$, and one beyond $B$.
   parts:
-    - id: a
-      answer: { type: vector, key: ['6', '-10'] }
+    - id: p
+      prompt: Between $A$ and $B$
+      answer: { type: vector, key: ['6', '3'] }
+    - id: q
+      prompt: Beyond $B$
+      answer: { type: vector, key: ['14', '7'] }
   solution: |
-    $\begin{pmatrix} 2(4) + 1(-2) \\ -1(4) + 3(-2) \end{pmatrix} = \begin{pmatrix} 6 \\ -10 \end{pmatrix}$.
+    $\overrightarrow{AB} = 6\mathbf{i} + 3\mathbf{j}$. Points on the line are $\overrightarrow{OA} + t\,\overrightarrow{AB}$, at distance $|t|\,AB$ from $A$ and $|1 - t|\,AB$ from $B$.
+
+    Between $A$ and $B$ ($0 < t < 1$): $t = 2(1 - t)$, so $t = \tfrac{2}{3}$ and the point is $(2 + 4)\mathbf{i} + (1 + 2)\mathbf{j} = 6\mathbf{i} + 3\mathbf{j}$.
+
+    Beyond $B$ ($t > 1$): $t = 2(t - 1)$, so $t = 2$ and the point is $(2 + 12)\mathbf{i} + (1 + 6)\mathbf{j} = 14\mathbf{i} + 7\mathbf{j}$.
   verify: |
     def answers():
-        M = sympy.Matrix([[2, 1], [-1, 3]])
-        return {"a": list(M * sympy.Matrix([4, -2]))}
-
-- id: spec.vectors-2d.ch.quarter-turn
-  title: "Turning a Vector Through 90°"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.scalar-product, secondary: [spec.vectors-2d.components] }
-  subsection: "Perpendicular and parallel vectors"
-  rating: 1600
-  responseSkills: { reading: 1580, calculation: 1570, reasoning: 1590, synthesis: 1580 }
-  stem: |
-    The vector $3\mathbf{i} + 4\mathbf{j}$ is turned through $90^\circ$ anticlockwise. Find the new vector.
-  parts:
-    - id: a
-      answer: { type: vector, key: ['-4', '3'] }
-  solution: |
-    The new vector has the same length, 5, and is perpendicular to $3\mathbf{i} + 4\mathbf{j}$, so it is $\pm(-4\mathbf{i} + 3\mathbf{j})$ (dot product $-12 + 12 = 0$). Turning anticlockwise from a vector pointing into the first quadrant lands in the second quadrant: $-4\mathbf{i} + 3\mathbf{j}$.
-  verify: |
-    def answers():
-        R = sympy.Matrix([[0, -1], [1, 0]])
-        return {"a": list(R * sympy.Matrix([3, 4]))}
-
-- id: spec.vectors-2d.ch.sum-equals-difference
-  title: "Equal Sum and Difference Lengths"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.scalar-product }
-  subsection: "Magnitudes and the scalar product"
-  rating: 1630
-  responseSkills: { reasoning: 1620, calculation: 1600 }
-  stem: |
-    Non-zero vectors $\mathbf{a}$ and $\mathbf{b}$ satisfy $|\mathbf{a} + \mathbf{b}| = |\mathbf{a} - \mathbf{b}|$. Find $\mathbf{a} \cdot \mathbf{b}$.
-  parts:
-    - id: a
-      answer: { type: numeric, key: 0 }
-  solution: |
-    Square both sides: $|\mathbf{a}|^2 + 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2 = |\mathbf{a}|^2 - 2\,\mathbf{a} \cdot \mathbf{b} + |\mathbf{b}|^2$, so $4\,\mathbf{a} \cdot \mathbf{b} = 0$ and $\mathbf{a} \cdot \mathbf{b} = 0$: a parallelogram with equal diagonals is a rectangle.
-  verify: |
-    def answers():
-        a1, a2, b1, b2 = sympy.symbols("a1 a2 b1 b2", real=True)
-        lhs = (a1 + b1)**2 + (a2 + b2)**2 - (a1 - b1)**2 - (a2 - b2)**2
-        return {"a": sympy.simplify(lhs / 4 - (a1 * b1 + a2 * b2))}
-
-- id: spec.vectors-2d.ch.distance-to-line
-  title: "Distance from a Point to a Line"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.projection, secondary: [spec.vectors-2d.geometric] }
-  subsection: "Distance to a line"
-  rating: 1660
-  responseSkills: { reading: 1640, calculation: 1640, reasoning: 1650, synthesis: 1640 }
-  stem: |
-    Find the shortest distance from the point $P(7, 4)$ to the line through $A(1, 1)$ in the direction of $3\mathbf{i} + 4\mathbf{j}$.
-  parts:
-    - id: a
-      answer: { type: numeric, key: 3 }
-  solution: |
-    $\overrightarrow{AP} = 6\mathbf{i} + 3\mathbf{j}$, with $|\overrightarrow{AP}|^2 = 45$. Its scalar projection onto the line's direction is $\dfrac{18 + 12}{5} = 6$. By Pythagoras, the distance is $\sqrt{45 - 36} = 3$.
-  verify: |
-    def answers():
-        ap = sympy.Matrix([6, 3]); d = sympy.Matrix([3, 4])
-        proj = ap.dot(d) / d.norm()
-        return {"a": sympy.sqrt(ap.dot(ap) - proj**2)}
-
-- id: spec.vectors-2d.ch.forces-5-8-7
-  title: "Angle Between Two Forces from the Resultant"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.applications, secondary: [spec.vectors-2d.scalar-product] }
-  subsection: "Forces, equilibrium and work"
-  rating: 1690
-  responseSkills: { reading: 1670, calculation: 1670, reasoning: 1680, synthesis: 1670 }
-  stem: |
-    Two forces of 5 N and 8 N act on a particle, and their resultant has magnitude 7 N. Find the angle between the two forces, in degrees.
-  parts:
-    - id: a
-      answer: { type: numeric, key: 120 }
-  solution: |
-    $|\mathbf{F}_1 + \mathbf{F}_2|^2 = 25 + 64 + 2(5)(8)\cos\theta = 49$, so $\cos\theta = -\tfrac{1}{2}$ and $\theta = 120^\circ$.
-  verify: |
-    def answers():
-        c = sympy.Rational(49 - 25 - 64, 2 * 5 * 8)
-        return {"a": sympy.deg(sympy.acos(c))}
-
-- id: spec.vectors-2d.ch.two-a-minus-three-b
-  title: "Length of a Combination of Unit Vectors"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.scalar-product }
-  subsection: "Magnitudes and the scalar product"
-  rating: 1720
-  responseSkills: { calculation: 1700, reasoning: 1710 }
-  stem: |
-    $\mathbf{a}$ and $\mathbf{b}$ are unit vectors with an angle of $60^\circ$ between them. Find $|2\mathbf{a} - 3\mathbf{b}|$ exactly.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '\sqrt{7}', form: [exact] }
-  solution: |
-    $|2\mathbf{a} - 3\mathbf{b}|^2 = 4|\mathbf{a}|^2 - 12\,\mathbf{a} \cdot \mathbf{b} + 9|\mathbf{b}|^2 = 4 - 12 \times \tfrac{1}{2} + 9 = 7$, so the length is $\sqrt{7}$.
-  verify: |
-    def answers():
-        return {"a": sympy.sqrt(4 - 12 * sympy.Rational(1, 2) + 9)}
-
-- id: spec.vectors-2d.ch.unit-sum-root3
-  title: "Angle Between Unit Vectors from Their Sum"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.scalar-product }
-  subsection: "Magnitudes and the scalar product"
-  rating: 1750
-  responseSkills: { calculation: 1730, reasoning: 1740 }
-  stem: |
-    Unit vectors $\mathbf{u}$ and $\mathbf{v}$ satisfy $|\mathbf{u} + \mathbf{v}| = \sqrt{3}$. Find the angle between them, in degrees.
-  parts:
-    - id: a
-      answer: { type: numeric, key: 60 }
-  solution: |
-    $|\mathbf{u} + \mathbf{v}|^2 = 1 + 2\,\mathbf{u} \cdot \mathbf{v} + 1 = 3$, so $\mathbf{u} \cdot \mathbf{v} = \tfrac{1}{2} = \cos\theta$, and $\theta = 60^\circ$.
-  verify: |
-    def answers():
-        return {"a": sympy.deg(sympy.acos(sympy.Rational(3 - 2, 2)))}
-
-- id: spec.vectors-2d.ch.rotation-matrix-proof
-  title: "A Matrix That Turns Vectors Through 90°"
-  pool: challenge
-  requires: [matrices]
-  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
-  subsection: "Setting up a vector proof"
-  rating: 1780
-  responseSkills: { reasoning: 1770, proof: 1760, clarity: 1720, synthesis: 1750 }
-  stem: |
-    A $2 \times 2$ matrix acts on a vector by $\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}$.
-
-    Prove that $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ turns every non-zero vector $\begin{pmatrix} x \\ y \end{pmatrix}$ into a vector of the same length that is perpendicular to it.
-  parts:
-    - id: a
-      rubric:
-        criteria:
-          - { id: product, description: "Computes the image: (0x − y, x + 0y) = (−y, x)", points: 1, dimension: reasoning }
-          - { id: perp, description: "Dot product with (x, y): −xy + yx = 0, so perpendicular", points: 2, dimension: reasoning }
-          - { id: length, description: "Length √(y² + x²) = √(x² + y²), the same", points: 1, dimension: reasoning }
-          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
-  solution: |
-    The image is $\begin{pmatrix} 0x - 1y \\ 1x + 0y \end{pmatrix} = \begin{pmatrix} -y \\ x \end{pmatrix}$.
-
-    Its dot product with $\begin{pmatrix} x \\ y \end{pmatrix}$ is $-yx + xy = 0$, so it is perpendicular to the original vector. Its length is $\sqrt{(-y)^2 + x^2} = \sqrt{x^2 + y^2}$, the same as the original.
-
-- id: spec.vectors-2d.ch.centroid-squares
-  title: "Distances to the Meeting Point of the Medians"
-  pool: challenge
-  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
-  subsection: "Triangles and circles"
-  rating: 1810
-  responseSkills: { reasoning: 1790, proof: 1780, clarity: 1740, synthesis: 1790 }
-  stem: |
-    In triangle $ABC$, the three lines from each corner to the midpoint of the opposite side meet at $G$, the point with position vector $\tfrac{1}{3}(\mathbf{a} + \mathbf{b} + \mathbf{c})$, where $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$ are the position vectors of $A$, $B$, $C$. Use vectors to prove that
-    $$GA^2 + GB^2 + GC^2 = \tfrac{1}{3}\left(AB^2 + BC^2 + CA^2\right).$$
-  parts:
-    - id: a
-      rubric:
-        criteria:
-          - { id: setup, description: "Takes vectors from G: u = GA, v = GB, w = GC, and shows u + v + w = 0", points: 1, dimension: proof }
-          - { id: sides, description: "AB² = |v − u|² = |u|² + |v|² − 2u·v, and likewise for BC² and CA²", points: 1, dimension: reasoning }
-          - { id: sum, description: "AB² + BC² + CA² = 2(|u|² + |v|² + |w|²) − 2(u·v + v·w + w·u)", points: 1, dimension: reasoning }
-          - { id: zero, description: "Squares u + v + w = 0 to get u·v + v·w + w·u = −½(|u|² + |v|² + |w|²)", points: 2, dimension: reasoning }
-          - { id: conclude, description: "So AB² + BC² + CA² = 3(GA² + GB² + GC²)", points: 1, dimension: proof }
-          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
-  solution: |
-    Let $\mathbf{u} = \overrightarrow{GA}$, $\mathbf{v} = \overrightarrow{GB}$ and $\mathbf{w} = \overrightarrow{GC}$, with $\mathbf{g} = \tfrac{1}{3}(\mathbf{a} + \mathbf{b} + \mathbf{c})$. Then
-    $$\mathbf{u} + \mathbf{v} + \mathbf{w} = (\mathbf{a} + \mathbf{b} + \mathbf{c}) - 3\mathbf{g} = \mathbf{0}.$$
-
-    $\overrightarrow{AB} = \mathbf{v} - \mathbf{u}$, so $AB^2 = |\mathbf{v} - \mathbf{u}|^2 = |\mathbf{u}|^2 + |\mathbf{v}|^2 - 2\,\mathbf{u}\cdot\mathbf{v}$. Doing the same for $BC$ and $CA$ and adding,
-    $$AB^2 + BC^2 + CA^2 = 2\left(|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2\right) - 2\left(\mathbf{u}\cdot\mathbf{v} + \mathbf{v}\cdot\mathbf{w} + \mathbf{w}\cdot\mathbf{u}\right).$$
-
-    Squaring $\mathbf{u} + \mathbf{v} + \mathbf{w} = \mathbf{0}$: $|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2 + 2\left(\mathbf{u}\cdot\mathbf{v} + \mathbf{v}\cdot\mathbf{w} + \mathbf{w}\cdot\mathbf{u}\right) = 0$, so the second bracket is $-\tfrac{1}{2}\left(|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2\right)$. Substituting,
-    $$AB^2 + BC^2 + CA^2 = 3\left(|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2\right) = 3\left(GA^2 + GB^2 + GC^2\right).$$
+        t = symbols("t", real=True)
+        A, B = Matrix([2, 1]), Matrix([8, 4])
+        sols = sorted(solve(t**2 - 4 * (1 - t)**2, t))
+        assert sols == [Rational(2, 3), 2]
+        return {"p": list(A + sols[0] * (B - A)), "q": list(A + sols[1] * (B - A))}
 
 - id: spec.vectors-2d.ch.closest-approach-3
   title: "Closest Approach of Two Ships"
   pool: challenge
   skills: { primary: spec.vectors-2d.applications }
   subsection: "Collision and closest approach"
-  rating: 1840
-  responseSkills: { reading: 1830, calculation: 1820, reasoning: 1830 }
+  rating: 1600
+  responseSkills: { reading: 1590, calculation: 1580, reasoning: 1590 }
   stem: |
     At noon, ship $A$ is at the origin with velocity $3\mathbf{i} + 4\mathbf{j}$ km/h, and ship $B$ is at $10\mathbf{i} + 3\mathbf{j}$ km with velocity $-\mathbf{i} + 4\mathbf{j}$ km/h. Find the closest the ships come to each other, in km.
   parts:
@@ -212,13 +51,76 @@
         tm = sympy.solve(sympy.diff(d2, t), t)[0]
         return {"a": sympy.sqrt(d2.subs(t, tm))}
 
+- id: spec.vectors-2d.ch.center-by-dot-products
+  title: "The Center Through Three Points"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.scalar-product, secondary: [spec.vectors-2d.components] }
+  subsection: "Magnitudes and the scalar product"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1600 }
+  stem: |
+    Find the position vector of the center of the circle through $O(0, 0)$, $A(6, 0)$ and $B(2, 4)$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['3', '1'] }
+  solution: |
+    The center $\mathbf{p}$ is equally far from all three points. With $\mathbf{a} = 6\mathbf{i}$ and $\mathbf{b} = 2\mathbf{i} + 4\mathbf{j}$:
+
+    $|\mathbf{p}|^2 = |\mathbf{p} - \mathbf{a}|^2$ expands to $0 = -2\,\mathbf{p}\cdot\mathbf{a} + |\mathbf{a}|^2$, so $\mathbf{p}\cdot\mathbf{a} = 18$. Likewise $|\mathbf{p}|^2 = |\mathbf{p} - \mathbf{b}|^2$ gives $\mathbf{p}\cdot\mathbf{b} = \tfrac{1}{2}|\mathbf{b}|^2 = 10$.
+
+    With $\mathbf{p} = x\mathbf{i} + y\mathbf{j}$: $6x = 18$, so $x = 3$; and $2x + 4y = 10$, so $y = 1$. The center is $3\mathbf{i} + \mathbf{j}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        p = Matrix([x, y])
+        pts = [Matrix([0, 0]), Matrix([6, 0]), Matrix([2, 4])]
+        d = [(p - q).dot(p - q) for q in pts]
+        sol = solve([d[0] - d[1], d[0] - d[2]], [x, y])
+        return {"a": [sol[x], sol[y]]}
+
+- id: spec.vectors-2d.ch.land-downstream
+  title: "Landing a Set Distance Downstream"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.applications }
+  subsection: "Navigation with wind and current"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1640 }
+  requiresCalculator: true
+  stem: |
+    A river is 200 m wide with straight, parallel banks, and flows at 3 m/s. A boat moves at 5 m/s through the water and must land exactly 100 m downstream of the point directly opposite its start. Find the angle between the boat's heading and the line straight across, correct to one decimal place, and say whether it points upstream or downstream. Then find the time the crossing takes, correct to one decimal place.
+  parts:
+    - id: a
+      prompt: Angle from straight across (°)
+      answer: { type: numeric, key: 5.9 }
+    - id: b
+      prompt: Direction
+      options:
+        - { id: a, text: Upstream }
+        - { id: b, text: Downstream }
+      answer: { type: mcq, key: a }
+    - id: c
+      prompt: Time (s)
+      answer: { type: numeric, key: 40.2 }
+  solution: |
+    Take $\mathbf{i}$ downstream and $\mathbf{j}$ straight across. Let the heading make angle $\theta$ with straight across, measured downstream. The ground velocity is $(5\sin\theta + 3)\mathbf{i} + 5\cos\theta\,\mathbf{j}$, and it must point along $100\mathbf{i} + 200\mathbf{j}$, so
+    $$\frac{5\sin\theta + 3}{5\cos\theta} = \frac{1}{2}, \quad\text{i.e.}\quad 5\cos\theta - 10\sin\theta = 6.$$
+    The current alone would carry it 120 m downstream in a straight-across crossing of 40 s, which is too far, so $\theta$ is negative: the boat points upstream. Solving, $\theta \approx -5.9^\circ$: $5.9^\circ$ upstream of straight across.
+
+    The crossing speed is $5\cos 5.9^\circ \approx 4.974$ m/s, so the time is $200 \div 4.974 \approx 40.2$ s.
+  verify: |
+    def answers():
+        th = symbols("th", real=True)
+        s = nsolve(5 * cos(th) - 10 * sin(th) - 6, th, -0.1)
+        assert -pi / 2 < s < 0
+        return {"a": round(float(-s * 180 / pi), 1), "b": "a", "c": round(float(200 / (5 * cos(s))), 1)}
+
 - id: spec.vectors-2d.ch.max-3x-4y
   title: "Largest Value of 3x + 4y on a Circle"
   pool: challenge
   skills: { primary: spec.vectors-2d.scalar-product, secondary: [spec.vectors-2d.components] }
   subsection: "Magnitudes and the scalar product"
-  rating: 1870
-  responseSkills: { reasoning: 1860, calculation: 1840, synthesis: 1850 }
+  rating: 1650
+  responseSkills: { reasoning: 1640, calculation: 1620, synthesis: 1630 }
   stem: |
     Real numbers $x$ and $y$ satisfy $x^2 + y^2 = 1$. Find the largest possible value of $3x + 4y$.
   parts:
@@ -232,62 +134,79 @@
         f = 3 * sympy.cos(t) + 4 * sympy.sin(t)
         return {"a": sympy.maximum(f, t, sympy.Interval(0, 2 * sympy.pi))}
 
-- id: spec.vectors-2d.ch.dot-forces-equality
-  title: "A Vector from Its Length and a Scalar Product"
+- id: spec.vectors-2d.ch.chord-from-projection
+  title: "The Chord a Line Cuts from a Circle"
   pool: challenge
-  skills: { primary: spec.vectors-2d.scalar-product }
-  subsection: "Magnitudes and the scalar product"
-  rating: 1880
-  responseSkills: { reasoning: 1870, calculation: 1850 }
+  skills: { primary: spec.vectors-2d.projection, secondary: [spec.vectors-2d.scalar-product] }
+  subsection: "Distance to a line"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, synthesis: 1650 }
   stem: |
-    A vector $\mathbf{v}$ has $|\mathbf{v}| = \sqrt{5}$ and $\mathbf{v} \cdot (\mathbf{i} + 2\mathbf{j}) = 5$. Find $\mathbf{v}$.
+    The line $\ell$ passes through $A(1, 2)$ in the direction $3\mathbf{i} + 4\mathbf{j}$. The circle with center $P(6, 2)$ and radius 5 cuts $\ell$ at two points. Find the distance between them.
   parts:
     - id: a
-      answer: { type: vector, key: ['1', '2'] }
+      answer: { type: numeric, key: '6' }
   solution: |
-    $|\mathbf{i} + 2\mathbf{j}| = \sqrt{5}$, so $\mathbf{v} \cdot (\mathbf{i} + 2\mathbf{j}) = \sqrt{5} \times \sqrt{5} \cos\theta = 5\cos\theta = 5$. Then $\cos\theta = 1$: $\mathbf{v}$ points the same way as $\mathbf{i} + 2\mathbf{j}$ and has the same length, so $\mathbf{v} = \mathbf{i} + 2\mathbf{j}$.
-  verify: |
-    def answers():
-        x, y = sympy.symbols("x y", real=True)
-        s = sympy.solve([x**2 + y**2 - 5, x + 2 * y - 5], [x, y], dict=True)
-        return {"a": [s[0][x], s[0][y]]}
+    $\overrightarrow{AP} = 5\mathbf{i}$. Its scalar projection onto $\ell$ is $\dfrac{5\mathbf{i}\cdot(3\mathbf{i} + 4\mathbf{j})}{5} = 3$, so the distance from $P$ to $\ell$ is $\sqrt{5^2 - 3^2} = 4$.
 
-- id: spec.vectors-2d.ch.triangle-area-determinant
-  title: "Area of a Triangle from Its Vectors"
-  pool: challenge
-  requires: [matrices]
-  skills: { primary: spec.vectors-2d.components, secondary: [spec.vectors-2d.geometric] }
-  subsection: "Notation and arithmetic"
-  rating: 1890
-  responseSkills: { reading: 1880, calculation: 1870, reasoning: 1880, synthesis: 1870 }
-  stem: |
-    The parallelogram with sides $\mathbf{a} = a_1\mathbf{i} + a_2\mathbf{j}$ and $\mathbf{b} = b_1\mathbf{i} + b_2\mathbf{j}$ from one corner has area $|a_1 b_2 - a_2 b_1|$, the size of the determinant of the matrix with columns $\mathbf{a}$ and $\mathbf{b}$. Use this to find the area of the triangle with corners $(1, 2)$, $(5, 3)$ and $(2, 7)$.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '\frac{19}{2}', form: [exact] }
-  solution: |
-    From $(1, 2)$, the sides are $\mathbf{a} = 4\mathbf{i} + \mathbf{j}$ and $\mathbf{b} = \mathbf{i} + 5\mathbf{j}$. The parallelogram has area $|4 \times 5 - 1 \times 1| = 19$, and the triangle is half of it: $\tfrac{19}{2}$.
+    The perpendicular from the center bisects the chord, and each half is $\sqrt{5^2 - 4^2} = 3$ by Pythagoras. So the chord has length 6.
   verify: |
     def answers():
-        return {"a": sympy.Rational(abs(4 * 5 - 1 * 1), 2)}
+        t = symbols("t", real=True)
+        X = Matrix([1, 2]) + t * Matrix([3, 4])
+        ts = solve((X - Matrix([6, 2])).dot(X - Matrix([6, 2])) - 25, t)
+        assert len(ts) == 2
+        return {"a": sqrt((X.subs(t, ts[0]) - X.subs(t, ts[1])).dot(X.subs(t, ts[0]) - X.subs(t, ts[1])))}
+
+- id: spec.vectors-2d.ch.shortest-combination
+  title: "The Shortest a + tb"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.scalar-product, secondary: [spec.vectors-2d.projection] }
+  subsection: "Magnitudes and the scalar product"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1700 }
+  stem: |
+    $|\mathbf{a}| = 1$, $|\mathbf{b}| = 2$, and the angle between $\mathbf{a}$ and $\mathbf{b}$ is $60^\circ$. Find the real number $t$ that makes $|\mathbf{a} + t\mathbf{b}|$ as small as possible, that smallest value, and the angle between $\mathbf{a} + t\mathbf{b}$ (for that $t$) and $\mathbf{b}$.
+  parts:
+    - id: t
+      prompt: $t$
+      answer: { type: numeric, key: '-\frac{1}{4}' }
+    - id: m
+      prompt: Smallest value
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{2}', form: [exact] }
+    - id: angle
+      prompt: Angle (°)
+      answer: { type: numeric, key: '90' }
+  solution: |
+    $\mathbf{a}\cdot\mathbf{b} = 1 \times 2 \times \cos 60^\circ = 1$, so $|\mathbf{a} + t\mathbf{b}|^2 = 1 + 2t + 4t^2 = 4\left(t + \tfrac{1}{4}\right)^2 + \tfrac{3}{4}$.
+
+    This is smallest when $t = -\tfrac{1}{4}$, where $|\mathbf{a} + t\mathbf{b}| = \tfrac{\sqrt{3}}{2}$. Then $(\mathbf{a} - \tfrac{1}{4}\mathbf{b})\cdot\mathbf{b} = 1 - \tfrac{1}{4} \times 4 = 0$: the shortest $\mathbf{a} + t\mathbf{b}$ is perpendicular to $\mathbf{b}$, an angle of $90^\circ$. ($t\mathbf{b}$ then cancels exactly the part of $\mathbf{a}$ along $\mathbf{b}$, its vector projection.)
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        a, b = Matrix([1, 0]), Matrix([2 * cos(pi / 3), 2 * sin(pi / 3)])
+        f = (a + t * b).dot(a + t * b)
+        tm = solve(diff(f, t), t)[0]
+        v = a + tm * b
+        return {"t": tm, "m": sqrt(simplify(f.subs(t, tm))), "angle": simplify(acos(v.dot(b) / (v.norm() * b.norm())) * 180 / pi)}
 
 - id: spec.vectors-2d.ch.altitudes-concurrent
   title: "The Three Altitudes Meet by Vectors"
   pool: challenge
   skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
   subsection: "Triangles and circles"
-  rating: 1920
-  responseSkills: { reasoning: 1910, proof: 1910, clarity: 1860, synthesis: 1900 }
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1680, synthesis: 1720 }
   stem: |
     In triangle $ABC$, let $H$ be the point where the altitude from $A$ (perpendicular to $BC$) meets the altitude from $B$ (perpendicular to $CA$). Use vectors to prove that $CH$ is perpendicular to $AB$, so all three altitudes pass through $H$.
   parts:
     - id: a
       rubric:
         criteria:
-          - { id: given, description: "Writes the two altitudes as (h − a) · (b − c) = 0 and (h − b) · (c − a) = 0, with position vectors a, b, c, h", points: 1, dimension: proof }
-          - { id: add, description: "Adds and expands the two equations", points: 1, dimension: reasoning }
-          - { id: simplify, description: "Simplifies the sum to (h − c) · (b − a) = 0", points: 2, dimension: reasoning }
-          - { id: conclude, description: "So CH ⟂ AB: H lies on the third altitude", points: 1, dimension: proof }
+          - { id: given, description: "Writes the two altitude conditions with vectors (e.g. (h − a) · (b − c) = 0 and (h − b) · (c − a) = 0, with position vectors a, b, c, h)", points: 1, dimension: proof }
+          - { id: add, description: "Combines the two conditions (e.g. adds and expands them)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Reaches the third altitude's condition (e.g. (h − c) · (b − a) = 0)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes CH ⟂ AB, so H lies on the third altitude", points: 1, dimension: proof }
           - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
   solution: |
     Use position vectors $\mathbf{a}, \mathbf{b}, \mathbf{c}, \mathbf{h}$. The two altitudes give
@@ -296,13 +215,68 @@
     $$\mathbf{h} \cdot \mathbf{b} - \mathbf{h} \cdot \mathbf{c} - \mathbf{a} \cdot \mathbf{b} + \mathbf{a} \cdot \mathbf{c} + \mathbf{h} \cdot \mathbf{c} - \mathbf{h} \cdot \mathbf{a} - \mathbf{b} \cdot \mathbf{c} + \mathbf{a} \cdot \mathbf{b} = \mathbf{h} \cdot (\mathbf{b} - \mathbf{a}) - \mathbf{c} \cdot (\mathbf{b} - \mathbf{a}) = 0,$$
     i.e. $(\mathbf{h} - \mathbf{c}) \cdot (\mathbf{b} - \mathbf{a}) = 0$. So $CH \perp AB$, and $H$ lies on the third altitude too.
 
+- id: spec.vectors-2d.ch.midpoints-concurrent
+  title: "Three Lines Through One Point in Any Quadrilateral"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.geometric] }
+  subsection: "Setting up a vector proof"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1720, synthesis: 1760 }
+  stem: |
+    $ABCD$ is any quadrilateral. $P$, $Q$, $R$ and $S$ are the midpoints of $AB$, $BC$, $CD$ and $DA$, and $M$ and $N$ are the midpoints of the diagonals $AC$ and $BD$. Use vectors to prove that the segments $PR$, $QS$ and $MN$ all pass through one point.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes the six midpoints with position vectors (e.g. p = ½(a + b), r = ½(c + d), m = ½(a + c), n = ½(b + d))", points: 1, dimension: reasoning }
+          - { id: pr, description: "Finds the midpoint of PR (e.g. ½(p + r) = ¼(a + b + c + d))", points: 1, dimension: proof }
+          - { id: others, description: "Finds the midpoints of QS and MN and shows they are the same point (e.g. both are ¼(a + b + c + d))", points: 2, dimension: synthesis }
+          - { id: conclude, description: "Concludes all three segments pass through that point (each contains its own midpoint)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    With position vectors, $\mathbf{p} = \tfrac{1}{2}(\mathbf{a} + \mathbf{b})$, $\mathbf{q} = \tfrac{1}{2}(\mathbf{b} + \mathbf{c})$, $\mathbf{r} = \tfrac{1}{2}(\mathbf{c} + \mathbf{d})$, $\mathbf{s} = \tfrac{1}{2}(\mathbf{d} + \mathbf{a})$, $\mathbf{m} = \tfrac{1}{2}(\mathbf{a} + \mathbf{c})$ and $\mathbf{n} = \tfrac{1}{2}(\mathbf{b} + \mathbf{d})$.
+
+    The midpoint of $PR$ is $\tfrac{1}{2}(\mathbf{p} + \mathbf{r}) = \tfrac{1}{4}(\mathbf{a} + \mathbf{b} + \mathbf{c} + \mathbf{d})$. The midpoints of $QS$ and of $MN$ work out to the same $\tfrac{1}{4}(\mathbf{a} + \mathbf{b} + \mathbf{c} + \mathbf{d})$.
+
+    Each segment contains its own midpoint, so all three segments pass through the point $\tfrac{1}{4}(\mathbf{a} + \mathbf{b} + \mathbf{c} + \mathbf{d})$ (and each is cut in half there).
+
+- id: spec.vectors-2d.ch.centroid-squares
+  title: "Distances to the Meeting Point of the Medians"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
+  subsection: "Triangles and circles"
+  rating: 1800
+  responseSkills: { reasoning: 1780, proof: 1770, clarity: 1730, synthesis: 1780 }
+  stem: |
+    In triangle $ABC$, the three lines from each corner to the midpoint of the opposite side meet at $G$, the point with position vector $\tfrac{1}{3}(\mathbf{a} + \mathbf{b} + \mathbf{c})$, where $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$ are the position vectors of $A$, $B$, $C$. Use vectors to prove that
+    $$GA^2 + GB^2 + GC^2 = \tfrac{1}{3}\left(AB^2 + BC^2 + CA^2\right).$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: setup, description: "Sets up vectors that make the centroid easy to use (e.g. u = GA, v = GB, w = GC with u + v + w = 0)", points: 1, dimension: proof }
+          - { id: sides, description: "Writes each side squared in terms of them (e.g. AB² = |v − u|² = |u|² + |v|² − 2u·v, and likewise BC², CA²)", points: 1, dimension: reasoning }
+          - { id: sum, description: "Adds the three (e.g. AB² + BC² + CA² = 2(|u|² + |v|² + |w|²) − 2(u·v + v·w + w·u))", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the centroid condition to remove the dot products (e.g. squaring u + v + w = 0 gives u·v + v·w + w·u = −½(|u|² + |v|² + |w|²))", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes AB² + BC² + CA² = 3(GA² + GB² + GC²)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    Let $\mathbf{u} = \overrightarrow{GA}$, $\mathbf{v} = \overrightarrow{GB}$ and $\mathbf{w} = \overrightarrow{GC}$, with $\mathbf{g} = \tfrac{1}{3}(\mathbf{a} + \mathbf{b} + \mathbf{c})$. Then
+    $$\mathbf{u} + \mathbf{v} + \mathbf{w} = (\mathbf{a} + \mathbf{b} + \mathbf{c}) - 3\mathbf{g} = \mathbf{0}.$$
+
+    $\overrightarrow{AB} = \mathbf{v} - \mathbf{u}$, so $AB^2 = |\mathbf{v} - \mathbf{u}|^2 = |\mathbf{u}|^2 + |\mathbf{v}|^2 - 2\,\mathbf{u}\cdot\mathbf{v}$. Doing the same for $BC$ and $CA$ and adding,
+    $$AB^2 + BC^2 + CA^2 = 2\left(|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2\right) - 2\left(\mathbf{u}\cdot\mathbf{v} + \mathbf{v}\cdot\mathbf{w} + \mathbf{w}\cdot\mathbf{u}\right).$$
+
+    Squaring $\mathbf{u} + \mathbf{v} + \mathbf{w} = \mathbf{0}$: $|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2 + 2\left(\mathbf{u}\cdot\mathbf{v} + \mathbf{v}\cdot\mathbf{w} + \mathbf{w}\cdot\mathbf{u}\right) = 0$, so the second bracket is $-\tfrac{1}{2}\left(|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2\right)$. Substituting,
+    $$AB^2 + BC^2 + CA^2 = 3\left(|\mathbf{u}|^2 + |\mathbf{v}|^2 + |\mathbf{w}|^2\right) = 3\left(GA^2 + GB^2 + GC^2\right).$$
+
 - id: spec.vectors-2d.ch.dot-bound
   title: "Scalar Product at Most the Product of Lengths"
   pool: challenge
   skills: { primary: spec.vectors-2d.scalar-product, secondary: [spec.vectors-2d.proofs] }
   subsection: "Magnitudes and the scalar product"
-  rating: 1975
-  responseSkills: { reasoning: 1960, proof: 1960, clarity: 1910, synthesis: 1950 }
+  rating: 1800
+  responseSkills: { reasoning: 1785, proof: 1785, clarity: 1735, synthesis: 1775 }
   stem: |
     Without using angles, prove that $|\mathbf{a} \cdot \mathbf{b}| \le |\mathbf{a}|\,|\mathbf{b}|$ for all vectors $\mathbf{a}$ and $\mathbf{b}$ in the plane.
 
@@ -311,12 +285,120 @@
     - id: a
       rubric:
         criteria:
-          - { id: zero, description: "Deals with b = 0 (both sides are 0)", points: 1, dimension: proof }
-          - { id: expand, description: "Expands |a − tb|² = |a|² − 2t(a · b) + t²|b|² ≥ 0 for every t", points: 1, dimension: reasoning }
-          - { id: choose, description: "Chooses t = (a · b)/|b|² (or uses the discriminant) to get |a|² − (a · b)²/|b|² ≥ 0", points: 2, dimension: reasoning }
-          - { id: conclude, description: "Rearranges to (a · b)² ≤ |a|²|b|², and takes square roots", points: 1, dimension: proof }
+          - { id: zero, description: "Deals with the case b = 0 (or an equivalent degenerate case)", points: 1, dimension: proof }
+          - { id: expand, description: "Uses a quantity that can't be negative (e.g. |a − tb|² = |a|² − 2t(a · b) + t²|b|² ≥ 0 for every t), or another valid route", points: 1, dimension: reasoning }
+          - { id: choose, description: "Turns it into the inequality (e.g. t = (a · b)/|b|², or the discriminant, gives |a|² − (a · b)²/|b|² ≥ 0)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes |a · b| ≤ |a||b| (e.g. rearranging to (a · b)² ≤ |a|²|b|² and taking square roots)", points: 1, dimension: proof }
           - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
   solution: |
     If $\mathbf{b} = \mathbf{0}$, both sides are 0. Otherwise, for every real $t$,
     $$0 \le |\mathbf{a} - t\mathbf{b}|^2 = |\mathbf{a}|^2 - 2t\,(\mathbf{a} \cdot \mathbf{b}) + t^2|\mathbf{b}|^2.$$
     Take $t = \dfrac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{b}|^2}$: then $0 \le |\mathbf{a}|^2 - \dfrac{(\mathbf{a} \cdot \mathbf{b})^2}{|\mathbf{b}|^2}$, so $(\mathbf{a} \cdot \mathbf{b})^2 \le |\mathbf{a}|^2|\mathbf{b}|^2$. Taking square roots, $|\mathbf{a} \cdot \mathbf{b}| \le |\mathbf{a}|\,|\mathbf{b}|$.
+
+- id: spec.vectors-2d.ch.equal-dot-products
+  title: "Equal Scalar Products from One Point"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
+  subsection: "Triangles and circles"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790, clarity: 1740, synthesis: 1780 }
+  stem: |
+    $P$ is a point inside triangle $ABC$ with $\overrightarrow{PA}\cdot\overrightarrow{PB} = \overrightarrow{PB}\cdot\overrightarrow{PC} = \overrightarrow{PC}\cdot\overrightarrow{PA}$. Prove that $P$ lies on each of the three lines through a corner perpendicular to the opposite side.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: subtract, description: "Combines two of the equal products (e.g. PA·PB − PB·PC = PB·(PA − PC) = 0)", points: 2, dimension: synthesis }
+          - { id: identify, description: "Recognizes the difference as a side (e.g. PA − PC = CA), so PB ⟂ CA", points: 1, dimension: reasoning }
+          - { id: altitude, description: "Concludes P is on the line through B perpendicular to CA", points: 1, dimension: proof }
+          - { id: others, description: "Does the same for the other two corners (e.g. PC·(PB − PA) = 0 gives PC ⟂ AB, and PA ⟂ BC)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    From $\overrightarrow{PA}\cdot\overrightarrow{PB} = \overrightarrow{PB}\cdot\overrightarrow{PC}$: $\overrightarrow{PB}\cdot(\overrightarrow{PA} - \overrightarrow{PC}) = 0$. And $\overrightarrow{PA} - \overrightarrow{PC} = \overrightarrow{CA}$, so $\overrightarrow{PB}\cdot\overrightarrow{CA} = 0$. $P$ is inside the triangle, so $\overrightarrow{PB} \ne \mathbf{0}$, and $PB$ is perpendicular to $CA$: $P$ is on the line through $B$ perpendicular to $CA$.
+
+    In the same way, $\overrightarrow{PB}\cdot\overrightarrow{PC} = \overrightarrow{PC}\cdot\overrightarrow{PA}$ gives $\overrightarrow{PC}\cdot\overrightarrow{AB} = 0$, so $P$ is on the line through $C$ perpendicular to $AB$; and $\overrightarrow{PC}\cdot\overrightarrow{PA} = \overrightarrow{PA}\cdot\overrightarrow{PB}$ gives $\overrightarrow{PA}\cdot\overrightarrow{BC} = 0$, so $P$ is on the line through $A$ perpendicular to $BC$.
+
+- id: spec.vectors-2d.ch.slow-ship-closest
+  title: "How Close Can the Slower Ship Get?"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.applications, secondary: [spec.vectors-2d.projection] }
+  subsection: "Relative velocity"
+  rating: 1880
+  responseSkills: { calculation: 1830, reasoning: 1870, synthesis: 1880 }
+  stem: |
+    Ship $B$ is 10 km due east of ship $A$. $A$ sails due north at 5 km/h. $B$ can sail at 3 km/h, in any fixed direction it chooses. How close can $B$ get to $A$?
+  parts:
+    - id: a
+      prompt: Closest distance (km)
+      answer: { type: numeric, key: '8' }
+  solution: |
+    Work relative to $A$. $B$ starts at $10\mathbf{i}$, and its velocity relative to $A$ is $\mathbf{w} = \mathbf{v} - 5\mathbf{j}$, where $|\mathbf{v}| = 3$. So the tip of $\mathbf{w}$ lies on the circle of radius 3 around $-5\mathbf{j}$, and $\mathbf{w}$ can point at most $\sin^{-1}\tfrac{3}{5}$ away from due south (when $\mathbf{w}$ touches that circle, at right angles to $\mathbf{v}$).
+
+    Relative to $A$, $B$ moves in a straight line from $10\mathbf{i}$ along $\mathbf{w}$. The closest it gets to $A$ is the distance from $A$ to that line, $10\sin\varphi$, where $\varphi$ is the angle between $\mathbf{w}$ and the direction from $B$ to $A$ (due west). Due west is $90^\circ$ from due south, so the smallest possible $\varphi$ has $\cos\varphi = \sin\left(\sin^{-1}\tfrac{3}{5}\right)$, i.e. $\cos\varphi = \tfrac{3}{5}$ and $\sin\varphi = \tfrac{4}{5}$.
+
+    The closest distance is $10 \times \tfrac{4}{5} = 8$ km.
+  verify: |
+    def answers():
+        import math
+        best = 10**9
+        for k in range(20000):
+            a = 2 * math.pi * k / 20000
+            w = (3 * math.cos(a), 3 * math.sin(a) - 5)
+            t = max(0.0, -10 * w[0] / (w[0]**2 + w[1]**2))
+            best = min(best, math.hypot(10 + t * w[0], t * w[1]))
+        assert abs(best - 8) < 1e-6
+        return {"a": 8}
+
+- id: spec.vectors-2d.ch.three-corners-sum
+  title: "The Sum of Three Radii"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
+  subsection: "Triangles and circles"
+  rating: 1900
+  responseSkills: { reasoning: 1890, proof: 1890, clarity: 1840, synthesis: 1880 }
+  stem: |
+    Triangle $ABC$ has its corners on a circle with center $O$. Take $O$ as the origin, so the corners have position vectors $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$. Let $H$ be the point with position vector $\mathbf{h} = \mathbf{a} + \mathbf{b} + \mathbf{c}$ and $G$ the point with position vector $\tfrac{1}{3}(\mathbf{a} + \mathbf{b} + \mathbf{c})$.
+
+    Prove that $H$ lies on all three lines through a corner perpendicular to the opposite side, and that $O$, $G$ and $H$ lie on one straight line with $OH = 3\,OG$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: radii, description: "Uses that the corners are equally far from O (e.g. |a| = |b| = |c|)", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows AH ⟂ BC (e.g. (h − a)·(c − b) = (b + c)·(c − b) = |c|² − |b|² = 0)", points: 2, dimension: synthesis }
+          - { id: others, description: "Shows the same for the other two corners (e.g. (h − b)·(a − c) = |a|² − |c|² = 0, and likewise at C)", points: 1, dimension: proof }
+          - { id: line, description: "Shows O, G, H are collinear with OH = 3 OG (e.g. h = 3g, a multiple of g)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    $O$ is the center, so $|\mathbf{a}| = |\mathbf{b}| = |\mathbf{c}|$.
+
+    $\overrightarrow{AH} = \mathbf{h} - \mathbf{a} = \mathbf{b} + \mathbf{c}$ and $\overrightarrow{BC} = \mathbf{c} - \mathbf{b}$, so $\overrightarrow{AH}\cdot\overrightarrow{BC} = (\mathbf{c} + \mathbf{b})\cdot(\mathbf{c} - \mathbf{b}) = |\mathbf{c}|^2 - |\mathbf{b}|^2 = 0$. So $H$ is on the line through $A$ perpendicular to $BC$ (if $H = A$ it is on it trivially). In the same way $\overrightarrow{BH}\cdot\overrightarrow{CA} = (\mathbf{a} + \mathbf{c})\cdot(\mathbf{a} - \mathbf{c}) = 0$ and $\overrightarrow{CH}\cdot\overrightarrow{AB} = (\mathbf{a} + \mathbf{b})\cdot(\mathbf{b} - \mathbf{a}) = 0$.
+
+    Finally $\mathbf{h} = 3 \times \tfrac{1}{3}(\mathbf{a} + \mathbf{b} + \mathbf{c}) = 3\mathbf{g}$: $\overrightarrow{OH}$ is 3 times $\overrightarrow{OG}$, so $O$, $G$, $H$ lie on one line with $OH = 3\,OG$.
+
+- id: spec.vectors-2d.ch.rectangle-every-point
+  title: "A Rectangle from Every Point"
+  pool: challenge
+  skills: { primary: spec.vectors-2d.proofs, secondary: [spec.vectors-2d.scalar-product] }
+  subsection: "Lengths and the parallelogram law"
+  rating: 1960
+  responseSkills: { reasoning: 1950, proof: 1950, clarity: 1900, synthesis: 1940 }
+  stem: |
+    $ABCD$ is a quadrilateral (corners in that order). Prove that $PA^2 + PC^2 = PB^2 + PD^2$ for **every** point $P$ in the plane if and only if $ABCD$ is a rectangle.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes the difference with vectors and expands it (e.g. with position vectors: PA² + PC² − PB² − PD² = |a|² + |c|² − |b|² − |d|² − 2p·(a + c − b − d))", points: 1, dimension: synthesis }
+          - { id: if, description: "Proves 'if' (e.g. a rectangle's diagonals share a midpoint and are equal; with that midpoint as origin c = −a, d = −b and |a| = |b|, so the difference is 0)", points: 2, dimension: proof }
+          - { id: midpoint, description: "From 'every P', deduces the diagonals share a midpoint (e.g. P = O gives the constant term 0, then P = a + c − b − d gives |a + c − b − d|² = 0, so a + c = b + d)", points: 2, dimension: reasoning }
+          - { id: equal, description: "Deduces the diagonals are equal (e.g. with the shared midpoint as origin, |a|² + |c|² = |b|² + |d|² becomes |a| = |b|)", points: 1, dimension: reasoning }
+          - { id: rect, description: "Concludes ABCD is a rectangle (e.g. diagonals that bisect each other give a parallelogram, and a parallelogram with equal diagonals is a rectangle)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with both directions shown and a concluding sentence", points: 1, dimension: clarity }
+  solution: |
+    Use position vectors $\mathbf{a}, \mathbf{b}, \mathbf{c}, \mathbf{d}, \mathbf{p}$. Since $|\mathbf{x} - \mathbf{p}|^2 = |\mathbf{x}|^2 - 2\mathbf{p}\cdot\mathbf{x} + |\mathbf{p}|^2$,
+    $$PA^2 + PC^2 - PB^2 - PD^2 = k - 2\,\mathbf{p}\cdot\mathbf{v}, \quad k = |\mathbf{a}|^2 + |\mathbf{c}|^2 - |\mathbf{b}|^2 - |\mathbf{d}|^2,\ \mathbf{v} = \mathbf{a} + \mathbf{c} - \mathbf{b} - \mathbf{d}.$$
+
+    **If.** In a rectangle the diagonals bisect each other and are equal. Take their shared midpoint as the origin: $\mathbf{c} = -\mathbf{a}$, $\mathbf{d} = -\mathbf{b}$ and $|\mathbf{a}| = |\mathbf{b}|$. Then $\mathbf{v} = \mathbf{0}$ and $k = 2|\mathbf{a}|^2 - 2|\mathbf{b}|^2 = 0$, so the difference is 0 for every $P$.
+
+    **Only if.** Suppose $k - 2\,\mathbf{p}\cdot\mathbf{v} = 0$ for every $\mathbf{p}$. Taking $\mathbf{p} = \mathbf{0}$ gives $k = 0$. Then taking $\mathbf{p} = \mathbf{v}$ gives $-2|\mathbf{v}|^2 = 0$, so $\mathbf{v} = \mathbf{0}$: $\tfrac{1}{2}(\mathbf{a} + \mathbf{c}) = \tfrac{1}{2}(\mathbf{b} + \mathbf{d})$, so the diagonals share a midpoint and $ABCD$ is a parallelogram. Take that midpoint as the origin: $\mathbf{c} = -\mathbf{a}$, $\mathbf{d} = -\mathbf{b}$, and $k = 0$ becomes $2|\mathbf{a}|^2 = 2|\mathbf{b}|^2$, so $|\mathbf{a}| = |\mathbf{b}|$ and the diagonals $AC = 2|\mathbf{a}|$ and $BD = 2|\mathbf{b}|$ are equal. A parallelogram with equal diagonals is a rectangle.

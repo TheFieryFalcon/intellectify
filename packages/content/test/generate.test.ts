@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { SKILL_SIZE } from "@intellectify/engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildContent } from "../src/build.js";
 import { collect, planJobs, loadContent, submit, DEFAULTS } from "../src/generate/batch.js";
@@ -36,7 +37,9 @@ describe("planning", () => {
     const place = { skill: { id: "spec.vectors-3d.lines", size: "medium" }, section: { id: "vectors-3d" } } as unknown as SkillPlace;
     const jobs = fillJobs(place, []);
     const byTier = Object.fromEntries(jobs.map((j) => [j.tier, j.count]));
-    expect(byTier).toEqual({ 1: 2, 2: 2, 3: 4, 4: 3, 5: 4 });
+    const { minQuestions, minTier5 } = SKILL_SIZE.medium;
+    const middle = minQuestions - minTier5 - 4;
+    expect(byTier).toEqual({ 1: 2, 2: 2, 3: Math.ceil(middle / 2), 4: Math.floor(middle / 2), 5: minTier5 });
     expect(jobs.every((j) => j.written === 0)).toBe(true);
   });
 

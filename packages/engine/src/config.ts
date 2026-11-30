@@ -51,13 +51,16 @@ export type SkillSize = "small" | "medium" | "large" | "cornerstone";
 export const SKILL_SIZES: readonly SkillSize[] = ["small", "medium", "large", "cornerstone"];
 export const SKILL_SIZE: Record<SkillSize, { minQuestions: number; minTier5: number; gateExtra: number; kScale: number }> = {
   small: { minQuestions: 10, minTier5: 3, gateExtra: 0, kScale: 1 },
-  medium: { minQuestions: 15, minTier5: 4, gateExtra: 0, kScale: 1 },
-  large: { minQuestions: 25, minTier5: 5, gateExtra: 1, kScale: 0.85 },
-  cornerstone: { minQuestions: 40, minTier5: 7, gateExtra: 2, kScale: 0.7 },
+  medium: { minQuestions: 15, minTier5: 3, gateExtra: 0, kScale: 1 },
+  large: { minQuestions: 25, minTier5: 3, gateExtra: 1, kScale: 0.85 },
+  cornerstone: { minQuestions: 40, minTier5: 3, gateExtra: 2, kScale: 0.7 },
 };
 
-/** Correct answers at Tier ≥ k needed for rank k in a skill of this size. */
-export const gateCount = (rank: Exclude<RankLevel, 0>, size: SkillSize = "medium"): number => GATE_BASE[rank] + SKILL_SIZE[size].gateExtra;
+/**
+ * Correct answers at Tier ≥ k needed for rank k in a skill of this size. Diamond needs 3 Tier 5 answers in
+ * every skill, whatever its size, so the 3 Tier 5 questions every skill has are always enough (SPEC §5.4).
+ */
+export const gateCount = (rank: Exclude<RankLevel, 0>, size: SkillSize = "medium"): number => GATE_BASE[rank] + (rank === 5 ? 0 : SKILL_SIZE[size].gateExtra);
 
 /** An outcome must exceed this to count toward a gate (SPEC §5.4). */
 export const GATE_OUTCOME = 0.6;
@@ -72,8 +75,11 @@ export const CONFIG = {
   /** θ clamp. */
   thetaMin: 800,
   thetaMax: 2300,
-  /** Reference rating for the 0–100 score (SPEC §5.2). */
-  scoreAnchor: 1500,
+  /**
+   * Reference rating for the 0–100 score (SPEC §5.2). Calibrated so a student averaging 85% in the real
+   * Specialist course (whose θ settles around 1530–1550 on our ratings) scores 70–80.
+   */
+  scoreAnchor: 1425,
   /** Default starting tier for a new skill (SPEC §5.3). */
   defaultStartTier: 3 as Tier,
   /** Target probability of success when picking the next question (SPEC §5.7). */
@@ -92,3 +98,24 @@ export const ATTEMPT_CREDIT: Record<Exclude<Tier, 6>, readonly number[]> = {
   4: [1, 0.7, 0.49],
   5: [1, 0.9, 0.81, 0.729, 0.6561],
 };
+
+/** How a question is answered: the normal rules, or Iterate Mode (docs/proposal-iterate-mode.md). */
+export type AnswerMode = "normal" | "iterate";
+
+/**
+ * Iterate Mode (docs/proposal-iterate-mode.md): unlimited attempts, no Give up. Credit follows the tier's
+ * table, then keeps decaying ×`decay` per attempt down to `floor`. θ gains are scaled by `gain`, losses by `loss`.
+ */
+export const ITERATE = {
+  gain: 0.5,
+  loss: 0.25,
+  decay: 0.9,
+  floor: 0.2,
+  /** Written submissions per question per day (Perth) on the free marker; unlimited with an own key. */
+  freeWrittenSubmissions: 3,
+  /** An unsolved Iterate question with no attempt for this long is dropped. */
+  expiryDays: 7,
+} as const;
+
+/** Written submissions per question in normal mode (SPEC §6.3). */
+export const WRITTEN_SUBMISSIONS = 2;

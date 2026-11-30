@@ -1,10 +1,11 @@
 <script lang="ts">
   /**
-   * The skill's tutorial beside the question (SPEC §15.4): a side panel on computers, a bottom sheet on
+   * The skill's tutorial beside the question (SPEC §16.4): a side panel on computers, a bottom sheet on
    * phones. It doesn't block the question, so the student can read and answer at once.
    */
   import Markdown from "./Markdown.svelte";
   import { indexSkills, loadTutorial, type CourseBundle, type TutorialT } from "$lib/content";
+  import { stuck } from "$lib/iterate.svelte";
 
   let { course, skill }: { course: CourseBundle; skill: string } = $props();
 
@@ -32,7 +33,7 @@
 
 <svelte:window {onkeydown} />
 {#if entry?.skill.hasTutorial}
-  <button type="button" class="btn link" onclick={open} aria-controls={uid}>Tutorial</button>
+  <button type="button" class="btn link" class:stuck={stuck.current === "tutorial"} onclick={open} aria-controls={uid}>Tutorial</button>
   <dialog bind:this={panel} id={uid} class="panel" aria-labelledby="{uid}-title">
     <header>
       <h2 id="{uid}-title">{entry.skill.name}</h2>
@@ -47,6 +48,8 @@
 {/if}
 
 <style>
+  /* Iterate Mode's stuck prompt (docs/proposal-iterate-mode.md §7). */
+  .stuck { color: var(--accent); background: var(--accent-soft); border-radius: 6px; font-weight: 600; }
   .panel {
     position: fixed;
     inset: 0 0 0 auto;

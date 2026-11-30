@@ -1,5 +1,5 @@
 /**
- * Answer history (SPEC §15.4b): every answer a student gives, kept in this browser only.
+ * Answer history (SPEC §16.4b): every answer a student gives, kept in this browser only.
  * Never synced, so it costs no Firestore reads or writes. Oldest entries drop past MAX per course.
  */
 import type { SubmittedSignals } from "./paste";
@@ -25,6 +25,8 @@ export interface HistoryEntry {
   jobId?: string;
   /** Paste detector signals (SPEC §7.2): blocked outside pastes, bursts, seconds to answer. */
   signals?: SubmittedSignals | null;
+  /** Answered in Iterate Mode (docs/proposal-iterate-mode.md). */
+  iterate?: boolean;
 }
 
 export const MAX = 500;

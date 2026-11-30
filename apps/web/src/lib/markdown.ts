@@ -32,7 +32,11 @@ export function linkGlossary(text: string, terms: { term: string; definition: st
  * `breaks`: a single newline is a line break (a student's own writing keeps the lines they typed);
  * otherwise Markdown joins lines into one paragraph, as authored content expects.
  */
-export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: boolean; glossary?: { term: string; definition: string }[] } = {}): string {
+/**
+ * `escapeHtml`: HTML-like text (`<b>`, `&lt;`) shows exactly as typed instead of being applied, for a
+ * student's own writing. Maths is set aside first, so `$a<b$` still typesets.
+ */
+export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: boolean; escapeHtml?: boolean; glossary?: { term: string; definition: string }[] } = {}): string {
   // Diagrams first (SPEC §9.4): their YAML must not be touched by the math or Markdown passes.
   const figures: string[] = [];
   const tex = (t: string) => katex.renderToString(t, { throwOnError: false, strict: "ignore" });
@@ -50,7 +54,8 @@ export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: b
     .replace(/\$\$([\s\S]+?)\$\$/g, (_, t: string) => keep(t, true))
     .replace(/(?<!\\)\$([^$]+?)\$/g, (_, t: string) => keep(t, false))
     .replace(/\\\$/g, "$");
-  const linked = opts.glossary?.length ? linkGlossary(protectedSrc, opts.glossary) : protectedSrc;
+  const safe = opts.escapeHtml ? protectedSrc.replace(/&/g, "&amp;").replace(/</g, "&lt;") : protectedSrc;
+  const linked = opts.glossary?.length ? linkGlossary(safe, opts.glossary) : safe;
   const breaks = !!opts.breaks;
   const html = opts.inline ? (marked.parseInline(linked, { async: false, breaks }) as string) : (marked.parse(linked, { async: false, breaks }) as string);
   return html
@@ -59,7 +64,7 @@ export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: b
 }
 
 /**
- * A student's own writing (discussion posts, SPEC §13.1): Markdown and LaTeX, no diagrams or glossary,
+ * A student's own writing (discussion posts, SPEC §14.1): Markdown and LaTeX, no diagrams or glossary,
  * sanitized by `purify` (DOMPurify in the browser) before KaTeX output is swapped back in.
  * Spoilers: `||label: hidden||` or `||hidden||` become blurred spans revealed on click, with the label
  * (or "Spoiler") as a tooltip. Math and Markdown work inside them.
