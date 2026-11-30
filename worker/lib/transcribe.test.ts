@@ -1,6 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { handleTranscribe } from "./transcribe";
 import type { Deps } from "./mark";
+
+/** Captures console.error for a test that expects the code to log an error, so CI output shows only real problems. */
+function expectErrorLog() {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  return (pattern: RegExp) => {
+    expect(spy.mock.calls.map((c) => c.join(" ")).some((line) => pattern.test(line))).toBe(true);
+    spy.mockRestore();
+  };
+}
 
 const png = "data:image/png;base64,iVBORw0KGgo=";
 function deps(reply: () => Response, extra: Partial<Deps> = {}): Deps & { calls: unknown[] } {
@@ -38,6 +47,8 @@ describe("/api/transcribe", () => {
     expect((await handleTranscribe(post({ images: Array(7).fill(png) }), d)).status).toBe(400);
   });
   it("passes quota errors on as 429", async () => {
+    const logged = expectErrorLog();
     expect((await handleTranscribe(post({ image: png }), deps(() => new Response("q", { status: 429 })))).status).toBe(429);
+    logged(/^transcription failed: .*HTTP 429/);
   });
 });

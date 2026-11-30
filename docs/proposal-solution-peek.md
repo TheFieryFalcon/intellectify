@@ -38,8 +38,9 @@ that, answers still count as practice but never as a solve.
    generation, it serves a different generation if one exists. A fixed or written question that's flagged
    is skipped while other candidates remain. `pickNext` already prefers unanswered questions, so this is
    one more filter. "Practice this" also serves a fresh generation instead of the one shown.
-5. **Say what it does.** Under "Solution" in the Questions list, for an unanswered question, add a note:
-   "Answering this version within 7 days counts as practice only." The solution stays one click away.
+5. **Say what it does.** In the Questions list the solution stays hidden behind **Show solution**, and only
+   that press records the peek (opening a row records nothing). Beside the button, for an unanswered question:
+   "Answering this version within 7 days of seeing it counts as practice only."
 
 ## Scope and cost
 

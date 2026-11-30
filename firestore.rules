@@ -62,6 +62,16 @@ service cloud.firestore {
 
     // Daily (later monthly) problem discussions (SPEC §14). A thread document holds counts and the
     // posts' text for search; its posts live under it. Anyone signed in can read and post.
+    // A monthly problem's thread ("<yyyy>-<mm>:<course>:<year>") takes only short posts (questions and
+    // answers to them, not solutions) until the month ends at midnight Perth time (SPEC §14.1).
+    function monthlyOpen(key) {
+      return key.matches('^[0-9]{4}-[0-9]{2}:.*')
+        && request.time < monthEnd(int(key[0:4]), int(key[5:7]));
+    }
+    function monthEnd(y, m) {
+      return (m == 12 ? timestamp.date(y + 1, 1, 1) : timestamp.date(y, m + 1, 1)) - duration.value(8, 'h');
+    }
+
     match /discussions/{key} {
       allow read: if signedIn();
       allow create, update: if signedIn()
@@ -76,6 +86,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid', 'name', 'body', 'at', 'parent'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 8000
+          && (!monthlyOpen(key) || request.resource.data.body.size() <= 200)
           && request.resource.data.name is string && request.resource.data.name.size() <= 80
           && (request.resource.data.parent == null || request.resource.data.parent is string)
           && clean(request.resource.data.body) && clean(request.resource.data.name);
@@ -85,6 +96,25 @@ service cloud.firestore {
 
     // Error reports on questions and tutorials (SPEC §11.4). Students create their own and can read them
     // back (for achievements); only the owner sees every report and sets its status.
+    // Monthly problems (SPEC §8.6): one record per student per problem (best milestones, follow-up check,
+    // the moderator's review). Signed-in students read them for the leaderboard; only the student writes
+    // their own, and only a moderator writes `review`. Answers live in `submissions`, for the student and
+    // moderators only.
+    match /monthly/{key}/students/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid && !('review' in request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80 && clean(request.resource.data.name);
+      allow update: if (signedIn() && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['review'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80 && clean(request.resource.data.name))
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review']));
+
+      match /submissions/{id} {
+        allow read: if admin() || (signedIn() && request.auth.uid == uid);
+        allow create: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
     match /reports/{id} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'course', 'kind', 'target', 'variant', 'words', 'tier', 'note', 'at', 'status'])

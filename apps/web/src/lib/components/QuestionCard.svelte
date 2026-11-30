@@ -12,7 +12,7 @@
   import type { AnswerSpec } from "@intellectify/checker";
   import type { QuestionT } from "$lib/content";
   import { partRating } from "@intellectify/content/schema";
-  import type { PartResult } from "$lib/practice";
+  import { answerHint, type PartResult } from "$lib/practice";
   import Markdown from "./Markdown.svelte";
   import MathField from "./MathField.svelte";
   import MathKeypad from "./MathKeypad.svelte";
@@ -310,6 +310,7 @@
             </div>
           {:else}
             <MathField bind:this={fields[`${i}`]} bind:value={st.answer} disabled={st.done} label="Answer{question.parts.length > 1 ? ` to part ${p.id}` : ''}" onsubmit={check} onfocus={() => (active = `${i}`)} />
+            {#if answerHint(p.answer) && !st.done}<p class="field-hint">{answerHint(p.answer)}</p>{/if}
           {/if}
           {#if st.solvedOn !== null}
             <p class="feedback good">Correct{st.solvedOn > 1 ? ` on attempt ${st.solvedOn}` : ""}</p>
@@ -363,6 +364,7 @@
   .feature.good :global(.field), .feature.good .none-box { border-color: var(--good); }
   .feature.bad :global(.field), .feature.bad .none-box { border-color: var(--bad); }
   .feedback { margin: 0; font-size: 13px; }
+  .field-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
   .good { color: var(--good); }
   .bad { color: var(--bad); }
   .actions { display: flex; gap: 8px; }

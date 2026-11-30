@@ -308,6 +308,14 @@ export class ProfileStore {
     await this.backend.saveSettings(this.user.uid, { iterate });
   }
 
+  /** The monthly problems' honor pledge (SPEC §8.6), agreed once before the first submission. */
+  async pledgeMonthly() {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    const at = Date.now();
+    this.profile = { ...this.profile, monthlyPledge: at };
+    await this.backend.saveSettings(this.user.uid, { monthlyPledge: at });
+  }
+
   /** Settings › Show rewards (SPEC §13). */
   async setShowRewards(on: boolean) {
     this.profile = { ...this.profile, showRewards: on };
@@ -315,8 +323,9 @@ export class ProfileStore {
   }
 
   /** Add XP (and its Lemmas, SPEC §13.1), update the level immediately, and persist. */
-  async grant(amount: number, extra: { questionId?: string; generationId?: string; visitDay?: string } = {}, source: LemmaSource = "other") {
-    if (this.failed || (amount <= 0 && !extra.visitDay)) return;
+  /** `stamp`: record `questionId` as earned even with no XP (a monthly result applied once, SPEC §8.6). */
+  async grant(amount: number, extra: { questionId?: string; generationId?: string; visitDay?: string; stamp?: boolean } = {}, source: LemmaSource = "other") {
+    if (this.failed || (amount <= 0 && !extra.visitDay && !(extra.stamp && extra.questionId))) return;
     const before = levelProgress(this.profile.xp);
     const stamp = Date.now();
     this.profile = {
@@ -340,7 +349,8 @@ export class ProfileStore {
       } else toast({ kind: "levelUp", level: after.level, tier: after.tier });
     }
     try {
-      await this.backend.grantXp(this.user, { amount, ...extra });
+      const { stamp: _stamp, ...saved } = extra;
+      await this.backend.grantXp(this.user, { amount, ...saved });
     } catch {
       // A failed save loses this grant on reload; practice itself is unaffected.
     }

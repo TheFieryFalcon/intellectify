@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Discussions (SPEC §14.1): one thread per daily problem, open the whole time. Reached only from here
+   * Discussions (SPEC §14.1): one thread per daily and per monthly problem, open the whole time. Reached only from here
    * (never from problem screens). Search by date, problem and text.
    */
   import { goto } from "$app/navigation";
@@ -13,6 +13,8 @@
   import { perthDay } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
   import type { YearGroup } from "$lib/daily";
+  import { monthLabel, monthlyThreadKey } from "$lib/monthly";
+  import { perthMonth } from "@intellectify/content/monthly-marking";
 
   let { data } = $props();
   const today = perthDay();
@@ -48,16 +50,25 @@
     });
   });
 
+  /** Monthly problems (SPEC §8.6): titles by problem ID, and a thread for each one that has opened. */
+  const monthlyTitle = $derived(new Map((data.course.monthly ?? []).map((e) => [e.id, e.title])));
+  const monthlyRows = $derived(
+    (data.course.monthly ?? [])
+      .filter((e) => e.month <= perthMonth())
+      .map((e) => ({ key: monthlyThreadKey(e.month, data.course.id, e.yearGroup), day: e.month, course: data.course.id, year: e.yearGroup, questionId: e.id, posts: 0, updatedAt: 0, text: "" })),
+  );
+  const isMonth = (day: string) => day.length === 7;
+
   const rows = $derived.by(() => {
     const have = new Set((threads ?? []).map((t) => t.key));
-    const all = [...extra.filter((t) => !have.has(t.key)), ...(threads ?? [])];
+    const all = [...[...extra, ...monthlyRows].filter((t) => !have.has(t.key)), ...(threads ?? [])];
     const text = get("q").toLowerCase();
     return all
       .filter(
         (t) =>
-          (!get("date") || t.day === get("date")) &&
+          (!get("date") || t.day === get("date") || (isMonth(t.day) && get("date").startsWith(t.day))) &&
           (!get("year") || t.year === Number(get("year"))) &&
-          (!text || t.text.toLowerCase().includes(text) || (index.get(t.questionId)?.title ?? t.questionId).toLowerCase().includes(text)),
+          (!text || t.text.toLowerCase().includes(text) || (index.get(t.questionId)?.title ?? monthlyTitle.get(t.questionId) ?? t.questionId).toLowerCase().includes(text)),
       )
       .sort((a, b) => b.day.localeCompare(a.day) || a.year - b.year);
   });
@@ -87,8 +98,8 @@
         {@const q = index.get(t.questionId)}
         <li>
           <a href="/{data.course.id}/discussions/{t.key}">
-            <span class="title">{q?.title ?? t.questionId}</span>
-            <span class="meta muted">{dayLabel(t.day)}, Year {t.year}{q ? `, Tier ${q.tier}` : ""}</span>
+            <span class="title">{q?.title ?? monthlyTitle.get(t.questionId) ?? t.questionId}</span>
+            <span class="meta muted">{#if isMonth(t.day)}Monthly, {monthLabel(t.day)}, Year {t.year}, Tier 6{:else}{dayLabel(t.day)}, Year {t.year}{q ? `, Tier ${q.tier}` : ""}{/if}</span>
             <span class="count" class:none={!t.posts}>{t.posts} post{t.posts === 1 ? "" : "s"}</span>
             {#if t.updatedAt}<span class="when muted">{ago(t.updatedAt)}</span>{/if}
           </a>

@@ -81,6 +81,8 @@ export interface Profile {
   peeks?: Record<string, number>;
   /** Iterate Mode per course (docs/proposal-iterate-mode.md): on or off, and when it was last changed. */
   iterate?: Record<string, IterateSetting>;
+  /** When the student agreed to the monthly problems' honor pledge (SPEC §8.6); missing until then. */
+  monthlyPledge?: number;
 }
 
 /** One course's Iterate Mode switch; the later `at` wins when two copies meet. */
@@ -138,6 +140,66 @@ export interface EconomySave {
   fields: Omit<EconomyState, "lemmasEarned" | "lemmasSpent" | "researchCreditedAt">;
   earned: number;
   spent: number;
+}
+
+/** A moderator's decision on a monthly record (SPEC §8.6). */
+export interface MonthlyReview {
+  status: "verified" | "rejected" | "needs-follow-up";
+  /** Milestone ID → points the moderator accepts (at most the student's best). */
+  milestones: Record<string, number>;
+  points: number;
+  /** A full solve, or the top finisher, explained live (Specialist). */
+  liveExplained: boolean;
+  note: string;
+  at: number;
+  by: string;
+}
+
+/** The follow-up check on a monthly answer (SPEC §8.6). */
+export interface MonthlyFollowUp {
+  /** The submission it asked about. */
+  submission: string;
+  questions: string[];
+  replies: string[];
+  /** Seconds taken to answer, against the limit. */
+  seconds: number;
+  result: { answers: { ok: boolean; note: string }[]; verdict: "consistent" | "doubtful"; summary: string } | null;
+  at: number;
+}
+
+/** A student's record for one monthly problem: monthly/{key}/students/{uid} (SPEC §8.6). */
+export interface MonthlyRecord {
+  uid: string;
+  name: string;
+  course: string;
+  month: string;
+  yearGroup: number;
+  problemId: string;
+  /** The best milestone set: milestone ID → most points awarded in any submission. */
+  best: Record<string, number>;
+  points: number;
+  total: number;
+  submissions: number;
+  /** Free-marker submissions on one Perth day, for the daily cap. */
+  today: { day: string; count: number };
+  /** The submission that reached the current best points. */
+  bestSubmission: string | null;
+  firstAt: number;
+  updatedAt: number;
+  followUp?: MonthlyFollowUp;
+  review?: MonthlyReview;
+}
+
+/** One marked monthly submission: monthly/{key}/students/{uid}/submissions/{id}. */
+export interface MonthlySubmission {
+  id: string;
+  at: number;
+  answer: string;
+  result: import("@intellectify/content/marking").MarkResult;
+  /** "free", or the provider of a lent key. */
+  marker: string;
+  /** Paste detector signals (SPEC §7.2). */
+  signals: { blocked: number; bursts: number; seconds: number } | null;
 }
 
 export type DailyState = "solved" | "tried" | "revealed";
@@ -337,7 +399,7 @@ export interface Backend {
   /** Save the solution peeks (replaces the whole map). */
   savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
-  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate">>): Promise<void>;
+  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "monthlyPledge">>): Promise<void>;
 
   /** The Lemma economy (SPEC §13.10), from the server only; null before the first save. */
   loadEconomy(uid: string): Promise<EconomyState | null>;
@@ -384,6 +446,22 @@ export interface Backend {
   /** Section Challenge progress; `null` clears it (to start again). */
   loadChallenge(uid: string, course: string, section: string): Promise<ChallengeState | null>;
   saveChallenge(uid: string, course: string, section: string, state: ChallengeState | null): Promise<void>;
+
+  /** Monthly problems (SPEC §8.6), by key ("specialist-2026-12-y11"). */
+  loadMonthly(key: string, uid: string): Promise<MonthlyRecord | null>;
+  /** Every student's record for one problem, for the leaderboard and moderation. */
+  listMonthly(key: string): Promise<MonthlyRecord[]>;
+  /**
+   * Save a marked submission and the record in one transaction: `update` gets the saved record (null if
+   * none) and returns the new one, so a stale copy in the page never overwrites a newer best.
+   */
+  addMonthlySubmission(key: string, uid: string, submission: MonthlySubmission, update: (saved: MonthlyRecord | null) => MonthlyRecord): Promise<MonthlyRecord>;
+  /** Save the follow-up check on the student's own record. */
+  saveMonthlyFollowUp(key: string, uid: string, followUp: MonthlyFollowUp): Promise<void>;
+  /** A student's submissions, newest first (the student, or a moderator). */
+  listMonthlySubmissions(key: string, uid: string): Promise<MonthlySubmission[]>;
+  /** A moderator's decision (admin only). */
+  reviewMonthly(key: string, uid: string, review: MonthlyReview): Promise<void>;
 
   /** Recent marking jobs, newest first. */
   loadMarkingJobs(uid: string): Promise<MarkingJob[]>;

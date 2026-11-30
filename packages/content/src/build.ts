@@ -9,8 +9,9 @@ import { diagramErrors } from "./diagram-check.js";
 import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
 import { loadTutorials, type Tutorial } from "./tutorials.js";
+import { loadMonthly, monthlyIndex, type MonthlyIndexEntry } from "./monthly.js";
 import { CHALLENGE_RATING, challengeLength, QUIZ_MIX, QUIZ_POOL_FACTOR, slopeOf, type SectionReviews, type UnitReviews } from "./reviews.js";
-import { CourseManifest, CurriculumVersion, Question, ResponseSkills, WordListsFile, type CourseManifestT, type CurriculumVersionT, type QuestionT } from "./schema.js";
+import { CourseManifest, CurriculumVersion, Question, ResponseSkills, WordListsFile, type CourseManifestT, type CurriculumVersionT, type MonthlyProblemT, type QuestionT } from "./schema.js";
 
 /* The bundle the web app loads. One per course. */
 export interface BundleSkill {
@@ -46,6 +47,8 @@ export interface CourseBundle {
   schedules: CourseSchedule[];
   /** WA school years from content/calendar (SPEC §8.6): term dates and exam periods. */
   calendars?: SchoolYear[];
+  /** Monthly problems (SPEC §8.6), oldest first; each is served from monthly/<month>-y<yearGroup>.json. */
+  monthly?: MonthlyIndexEntry[];
 }
 /** A course outline: blocks of skills by school week (12-slot order, from parseTermWeek). */
 export interface CourseSchedule {
@@ -111,6 +114,8 @@ export interface BuildResult {
     sectionReviews: Record<string, SectionReviews<QuestionT>>;
     unitReviews: Record<number, UnitReviews<QuestionT>>;
     tutorials: Tutorial[];
+    /** Monthly problems (SPEC §8.6): public part, with the secret part sealed until the month is over. */
+    monthly: MonthlyProblemT[];
   }[];
   achievements: AchievementT[];
   /** The Lemma economy (SPEC §13): values and cards. */
@@ -133,7 +138,7 @@ const listYaml = (dir: string): string[] => {
 };
 
 /** Load, validate and assemble all content under `contentDir`. Never throws on bad content; reports errors instead. */
-export function buildContent(contentDir: string): BuildResult {
+export function buildContent(contentDir: string, now = Date.now()): BuildResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   const bundles: BuildResult["bundles"] = [];
@@ -364,6 +369,13 @@ export function buildContent(contentDir: string): BuildResult {
       schedules.push({ yearGroup: parsed.data.yearGroup, year: parsed.data.year, blocks });
     }
 
+    // Monthly problems (SPEC §8.6).
+    const monthly = loadMonthly(
+      contentDir,
+      { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skillUnit, dotPoints: knownDots, responseSkills: rsIds, calendars, now },
+      errors,
+    );
+
     const unitYear = new Map<number, number>();
     versions.forEach((v) => v.units.forEach((u) => unitYear.set(u.number, v.year)));
     const course: CourseBundle = {
@@ -373,6 +385,7 @@ export function buildContent(contentDir: string): BuildResult {
       responseSkills,
       schedules,
       calendars,
+      monthly: monthlyIndex(monthly),
       units: versions
         .flatMap((v) => v.units)
         .sort((a, b) => a.number - b.number)
@@ -437,7 +450,7 @@ export function buildContent(contentDir: string): BuildResult {
         if (cross * 3 < len) warnings.push(`${s.id} Challenge: ${cross} cross-skill problems; needs ${Math.ceil(len / 3)}`);
       }
     }
-    bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()] });
+    bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly });
   }
   const achievements = loadAchievements(contentDir, errors);
   const skillIds = new Set(bundles.flatMap((b) => b.course.units.flatMap((u) => u.sections.flatMap((s) => s.skills.map((k) => k.id)))));

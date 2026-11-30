@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "./backend/types";
-import { computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored } from "./practice";
+import { answerHint, computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored } from "./practice";
 import { newSkillState, XP } from "@intellectify/engine";
 import type { CourseBundle, QuestionT } from "./content";
 
@@ -169,5 +169,14 @@ describe("rank-up XP is paid once per rank (SPEC §12.4)", () => {
   });
   it("pays a third for response skills", () => {
     expect([1, 2, 3, 4, 5].map(XP.responseRankUp)).toEqual([9, 18, 36, 62, 111]);
+  });
+});
+
+describe("answerHint", () => {
+  it("tells students how to give several answers, and says nothing for one", () => {
+    expect(answerHint({ type: "set" })).toBe("Every answer, separated by commas");
+    expect(answerHint({ type: "list" })).toBe("Every answer in order, separated by commas");
+    expect(answerHint({ type: "numeric" })).toBeNull();
+    expect(answerHint(undefined)).toBeNull();
   });
 });

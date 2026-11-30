@@ -461,7 +461,7 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Expression | Symbolic equivalence by numeric sampling plus form rules (§9) |
 | Complex number | Value equivalence plus required form (Cartesian / polar / exponential); polar and exponential answers need r > 0 and the principal argument, −π < θ ≤ π |
 | Vector / matrix | Componentwise expression checks |
-| Set / list | Order-insensitive (set) or ordered (list), element by element; elements are expressions, equations or points |
+| Set / list | Order-insensitive (set) or ordered (list), element by element; elements are expressions, equations or points. Answers are separated by commas, and the line under the box says so ("Every answer, separated by commas"; for a list, "Every answer in order, separated by commas") |
 | Interval | A set of reals in interval notation ((−∞, 2] ∪ (3, 5), ℝ, ∅) or as inequalities in one variable (x ≤ 2 or 3 < x < 5); pieces are merged, so equal sets match; a question can require one notation |
 | Equation | Equivalence up to rearrangement or scaling |
 | MCQ / multi-select | Exact set match |
@@ -551,17 +551,16 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - Within a session no question repeats until the mix runs out, and questions the student has never answered come first.
 
 ### 8.6 Monthly problems (Tier 6)
-- **Two problems per course each month**, both open for the whole month:
+- **Up to two problems per course each month**, each open for the whole month:
   - a **Year 11** problem;
-  - a **Year 12** problem.
-- **Scope: the previous unit.** Each problem covers the unit its year group finished most recently. Every unit is treated as **15 school weeks**:
+  - a **Year 12** problem, except in a month that starts after Year 12's exams are over (December: Year 12s have finished WACE). The engine's `monthlyYearGroups` reads this from the exam periods tagged with a year group in the calendar files.
+- **Scope: the previous unit.** Each problem covers the unit its year group finished most recently, judged on the first day of the month. Every unit is treated as **15 school weeks**:
 
-  | Year group is currently in | Monthly problem covers |
-  |---|---|
-  | Unit 1 (Year 11) | Year 10 content (Australian Curriculum, including 10A) |
-  | Unit 2 (Year 11) | Unit 1 |
-  | Unit 3 (Year 12) | Unit 2 |
-  | Unit 4 (Year 12) | Unit 3 |
+  | School week (first of the month) | Year 11 problem covers | Year 12 problem covers |
+  |---|---|---|
+  | Before Term 1, or weeks 1–15 | Year 10 content (Australian Curriculum, including 10A) | Unit 2 |
+  | Weeks 16–30 | Unit 1 | Unit 3 |
+  | Week 31 on (Term 4) | Unit 2 | Unit 4 |
 
   - A problem may also use anything from earlier units and years.
   - A Specialist problem may assume Methods content up to the same point, since Specialist students study Methods concurrently.
@@ -569,15 +568,41 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Difficulty differs by course:**
   - **Specialist:** rated 2000+, up to second-year undergraduate level in difficulty.
   - **Methods:** **substantially easier**: about 1800–2000 on the shared scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
-- **School calendar (implemented).** Which unit each year group is in comes from `content/calendar/<year>.yaml`: WA public-school term dates (first and last school day), semesters (Terms 1–2 and 3–4) and exam periods (e.g. the ATAR practical and written examinations), from the Department of Education and SCSA. Units are counted as **15 school weeks** from the start of the school year, skipping holidays: Year 11 is in Unit 1 for weeks 1–15 and Unit 2 after, Year 12 in Units 3 and 4; before Term 1, each year group is still in last year's final unit (Year 11 counts as Year 10). The build checks the dates (four terms in order, within the year, on weekdays) and notes where a file differs from the WA rule; the engine gives the school week, the unit (`unitAt`), the monthly scope (`monthlyScope`) and the exams running on a date. Files exist for 2026 and 2027 (2027's later terms follow the rule until published).
+- **Time standard (Year 11 Specialist):** a gifted Year 11 student scoring 85–90% in Specialist should be able to fully solve the problem in **about 5–10 hours** of work over the month, write-up included. Before a problem is sealed, its author checks this:
+  1. Rate it against [`docs/rating-criteria.md`](rating-criteria.md) and the hardest Tier 5 questions in the sections it draws on.
+  2. Estimate hours for each step of the intended solution, as a low–high range for that student, counting exploration and dead ends for steps that need an idea, then add the write-up.
+  3. The central estimate falls in 5–10 hours, and the first milestone is reachable in about 1–2 hours, so partial progress comes early.
+  4. If it falls outside, add or remove a scaffold in the stem and estimate again.
+  5. Where possible, someone (the owner or a teacher) attempts it cold before it goes live.
+
+  The per-step estimates stay with the sealed part of the problem, since they outline the solution.
+- **School calendar (implemented).** Which unit each year group is in comes from `content/calendar/<year>.yaml`: WA public-school term dates (first and last school day), semesters (Terms 1–2 and 3–4) and exam periods (e.g. the ATAR practical and written examinations), from the Department of Education and SCSA. Units are counted as **15 school weeks** from the start of the school year, skipping holidays: Year 11 is in Unit 1 for weeks 1–15 and Unit 2 after, Year 12 in Units 3 and 4; before Term 1, each year group is still in last year's final unit (Year 11 counts as Year 10). The build checks the dates (four terms in order, within the year, on weekdays) and notes where a file differs from the WA rule; the engine gives the school week, the unit (`unitAt`), the units finished (`unitsFinished`), the monthly scope (`monthlyScope`), the year groups with a monthly problem (`monthlyYearGroups`) and the exams running on a date. Files exist for 2026 and 2027 (2027's later terms follow the rule until published).
 - **Milestone scoring:** the problem defines **5–7 named checkpoints** (e.g. "find a useful invariant", "reduce to a recurrence", "prove the lower bound", "prove the upper bound", "handle the edge cases", "full solution"), each worth points.
 - **Unlimited submissions with no penalty.** Each submission is LLM-marked against the milestones, and the student's score is the best milestone set achieved.
-  - Free-tier marking gets a **generous** daily per-user cap (starting value 20, configurable). Quotas are opaque and change often, so the cap is tuned as usage shows. BYO-key users are unlimited.
+  - Marking always runs on the Worker (`/api/monthly/mark`), because only it can open the sealed marking guide. Free marking uses **Gemini Flash** on the owner's key (`GEMINI_API_KEY`; `MARKING_MODELS`, or `MONTHLY_MODELS` if set), not Groq, which in testing gave a correct but messy proof 0%; it makes **one request per answer** at either free effort level (1 or 2), to spare the quota. It has a **generous** daily cap per student (starting value 20 per Perth day, `MONTHLY_DAILY_CAP`), and shares Gemini's free quota with reading photos (§10.5), so a busy day can run it out: the page then says to try later or use an own key. The follow-up check stays on Groq. A student with an own key (§10.4) can instead **lend** it for each monthly answer (a box under the answer, on by default). A lent key is sent with that one request, used once for marking, and never stored or logged, and has no cap. Quotas are opaque and change often, so the cap is tuned as usage shows.
 - **Answers must be the student's own work, definitely not AI-generated** (see Moderation below).
 - At month end, after moderation:
   - θ updates for the tagged skills (outcome = milestone points fraction);
   - the official solution is revealed (the discussion thread has been open all month);
   - the monthly leaderboards are finalized, one per course and year group.
+
+#### Monthly problem files (implemented)
+- **One file per course, month and year group:** `content/monthly/<course>/<month>-y<yearGroup>.yaml` (e.g. `specialist/2026-12-y11.yaml`), ID `<prefix>.monthly.<month>-y<yearGroup>`.
+- **Public part**, committed as is: title, skills, the dot points it relies on, rating, response skills, stem, and 5–7 milestones (ID, name, points, rubric dimension).
+- **Secret part**, sealed: what earns each milestone (a rubric criterion each), the solution, a SymPy `verify` check, and the time estimate. The repository is public, so it's encrypted to the owner's public key (`content/monthly/public-key.json`; ECDH P-256, HKDF and AES-256-GCM, bound to the problem ID) and committed only as `sealed:`. The Worker opens it with the secret `MONTHLY_PRIVATE_KEY`; the owner keeps a copy of the private key.
+- **`pnpm monthly`:** `seal <source.yaml>` checks a plaintext source (the public fields plus `course:` and `secret:`) against the time standard and its milestones, runs its `verify` check and writes the sealed file. `open <file>` gives the source back to the key's holder. `reveal <file>` puts the secret part in the open (`revealed:`) once the month has ended. `keygen` makes a key pair, once. Plaintext sources and the private key are refused inside the repository.
+- **Build checks:** file name and ID, that the year group has a problem that month, every dot point and skill within the month's scope, the course's rating band, milestones (5–7, unique, dimensions among the response skills), a well-formed sealed part, and no `revealed:` part before the month ends (Perth time). The public part is served as `/content/<course>/monthly/<month>-y<yearGroup>.json`, listed in the course bundle's `monthly`.
+
+#### The monthly page (implemented)
+- **Monthly** is a tile above the map (`/<course>/monthly`) showing this month's problem's rating for the student's year group ("Rating 2050, Dec 2026", or "None in Nov 2026"). The page opens on the student's year group, with a Year 11/Year 12 switch; earlier months are linked at the foot (`?m=<month>`).
+- It shows the problem, the milestones with the student's best on each, their submissions (time, marker, points), and the leaderboard. A year group with no problem that month says why (e.g. Year 12 in December).
+- **Honor pledge:** the rules and an "I'll follow these rules" tick, once, before the first submission (saved on the profile as `monthlyPledge`).
+- **Submitting:** the written-answer card (typing, handwriting, photos, paste blocking, §7.2). Each marked submission is saved with its mark and paste signals, and the record keeps the best points per milestone, in one transaction, so a stale page never lowers it. A record that didn't load blocks submitting until a reload.
+- **Follow-up check:** once the best submission scores, the page offers it: `/api/monthly/follow-up` asks one or two questions about that submission (never about the official solution), the student answers in **10 minutes** (pasting blocked; it submits itself when time runs out), and the same endpoint judges the replies (consistent or doubtful, with notes for the moderator). A new best submission is asked about again.
+- **After the month:** **Show solution** fetches the official solution and the milestone guide from `/api/monthly/solution`, which refuses before the month ends. The board shows everyone's best, marked unverified, until the moderation window ends; then only verified scores, at the points the moderator accepted.
+- **Results:** once the window has passed, opening the course or the problem applies a verified record once: θ for the tagged skills with outcome = accepted points ÷ total (each response skill by its milestones), and 67 XP per milestone accepted **in full** (§12.4; a partly accepted milestone earns none). The grant stamps the problem ID even when it's 0 XP, so a result is never applied twice; nothing is applied for no accepted points, or while the profile failed to load.
+- **Moderation page** (`/admin/monthly`, linked from Settings for the owner): every scoring record for a chosen problem, its submissions with marks and signals, the follow-up questions and replies, and a review form: points accepted per milestone (at most the student's best), "Explained live", a note to the student, and **Verify**, **Needs follow-up** or **Reject**. On Specialist, Verify is refused for a full solve or the top score until "Explained live" is ticked. The student sees the decision and note on the page.
+- **Not built yet:** the writing-history replay, and the similarity and style signals.
 
 #### Moderation of monthly answers
 Monthly answers must be **definitely not AI-generated**. Automated AI-text detectors can't prove that on their own, since they misfire on genuine student writing. So the burden of proof is on the submission: it must carry evidence of being the student's own work, and a person verifies it before it counts.
@@ -731,12 +756,12 @@ Word problems change their story each time, not just their numbers, so they don'
 
 ### 10.4 Bring-your-own key
 - Providers: **Gemini, Claude, OpenAI**.
-- The key is stored **only on the device** (localStorage) and never sent to the owner's servers.
+- The key is stored **only on the device** (localStorage) and never sent to the owner's servers, except when the student lends it for a monthly answer (§8.6): then it goes with that one request to the Worker, which marks with it and doesn't store or log it.
 - Calls go **directly from the browser** to the provider (e.g. Anthropic's direct-browser-access header).
 - As built: Claude uses `claude-opus-5-5` at medium effort, with structured output and the default server-side refusal fallback. Gemini uses the same model chain as the free tier. OpenAI uses `gpt-5-mini`. The key is set at `/settings`.
 - BYO keys also enable:
+  - unlimited monthly-problem submissions, marked with the lent key (§8.6);
   - instant marking, with no queue;
-  - unlimited monthly-problem submissions;
   - their own vision model for reading handwriting when the MyScript quota runs out (§7.2), instead of the free photo reader.
 
 ### 10.5 Photo answers
@@ -768,7 +793,7 @@ Each question in `content/questions/<course>/<unit>/<section>/<skill>.yaml` has:
 | `params`, `variants` | For parameterized questions |
 | `solution` | Full worked solution |
 | `rubric` | Free-response only |
-| `milestones` | Tier 6 only |
+| `milestones` | Monthly problems only, in their own files (§8.6) |
 | `verify` | SymPy script that recomputes every answer key |
 
 Emphasis by tier:
@@ -835,11 +860,12 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 - **Secret achievements (🔒)** are fully visible: name, tier and points are shown like any other achievement. Only the **criterion is hidden** ("???") until earned, so the **name serves as the hint**. Secrets are esoteric and skew toward the high tiers.
 - **Course scope:** achievements are earned once per course. When new courses launch, the course-scoped set is instantiated for each one, and cross-course ones (e.g. daily streaks) stay global. The economy ones (P24–P26, D23–D25, R19–R21, T17, V14) read the account-wide Lemma economy (§13) and are checked shortly after it changes.
 - **Definitions:** criteria are declarative in `content/achievements.yaml` (generated from the tables below; the build checks tier counts, secrets and points against them) and evaluated client-side after each resolved question, quiz, challenge or daily/monthly result. Counters (first-try streaks, per-tier correct counts, weekly counts, one-off flags) and earned dates live in `users/{uid}/courses/{course}/meta/achievements`.
-- Achievements whose feature doesn't exist yet (monthly problems) have `pending` rules: they're listed as "Not available yet" and can't be earned until the feature ships.
+- Achievements whose feature doesn't exist yet have `pending` rules: they're listed as "Not available yet" and can't be earned until the feature ships. None are pending now.
 - **Feature events (Phase 1).** Daily problems, written answers, appeals, discussion posts and the leaderboards feed the same stats:
   - **Daily:** each solved day is kept (first try or not; a day counts once, whichever year group's problem it was). Full Week and Perfect Week check the Mon–Sun week; Calendar Month every day of the month; Weekend Warrior and Sunday Best count weekend and first-try Sunday solves; the streak achievements use the daily streak. A solve is first-try only if it was the day's first attempt at that problem (a written answer is one submission, so a 100% first submission is a first-try solve).
   - **Written answers:** 100% answers in total and in a row (an appeal that lifts a score to 100% counts toward the total). An appeal from below 60% to 100% earns its achievement.
   - **Discussions:** each thread posted in counts once (any post or comment). The week-and-discussions achievement needs a perfect week with a post in a thread for each of its days.
+  - **Monthly problems:** a verified result feeds the stats when it's applied, after the moderation window (§8.6), keeping points, total and whether it was a full solve per month. A milestone means any accepted points; a full solve, every milestone in full; ≥ 50% counts accepted points. "Consecutive" counts back over the months that had a problem for the student's year group, so a month with none (Year 12 in December) doesn't break a run, and a missed one does. Single submission: the record has exactly one. Within 72 hours: the best-so-far across submissions first had every milestone in full within 72 hours of the problem opening (Perth). The only full solver: the only verified full solve on that problem. Annus Mirabilis: every day of the calendar year solved first-try, and every problem that year for the student's year group fully solved.
   - **Top of the Month:** checked when the leaderboards open on the last day of a month (Perth): #1 on that course's board, alone, with at least one other student on it.
 - Earning one grants XP (4 × points) and shows a toast.
 - **Tier designs continue the rank ladder:** the Platinum and Diamond achievement tiers deliberately parallel the Platinum and Diamond mastery ranks (§5.4). Their designs are **very similar**:
@@ -972,7 +998,7 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 | V7 | Challenge Master | Every Section Challenge in the course at average outcome ≥ 0.9 |
 | V8 | Diamond Everywhere | Every skill in the course at Diamond simultaneously |
 | V9 | 🔒 Flawless Frontier | 25 consecutive Tier 5 questions first-try correct |
-| V10 | 🔒 Lone Wolf | The only user to fully solve that month's Tier 6 problem (≥ 5 users attempted) |
+| V10 | 🔒 Lone Wolf | The only user to fully solve that month's Tier 6 problem |
 | V11 | 🔒 QED | 15 consecutive free-response answers at 100% |
 | V12 | 🔒 Unblemished | A calendar week with ≥ 100 questions, at least half T4+, every one first-try correct |
 | V13 | 🔒 Speed of Thought | Fully solve a monthly Tier 6 problem within 72 hours of release |
@@ -1012,7 +1038,7 @@ Group-wide boards:
 **Implementation (Phase 1).** Each student has one `publicProfiles/{uid}` document holding everything the boards and profile pages show: display name, XP, activity counters (problems total, today and this week; XP this week and this month, by Perth day, Monday-start week and month), daily streak (current, best, last solved), earned achievement ids and points per course, and per course the course rank and θ, started skills' and response skills' rank and θ, and the roll-up ranks.
 - **Writes:** changes collect in the browser and are saved together 15 seconds after the last one (and when the page is hidden), in one batch with the private counters on `users/{uid}`. A run of answers costs one write, not one per answer. Each course is also refreshed once per tab session when its map opens, so older progress appears. Anonymous test accounts stay off the mirror.
 - **Reads:** the boards and every profile page share one read of the collection, cached for five minutes per tab (memory and sessionStorage); **Refresh** re-reads. Boards are sorted in the browser; ties share a position; a student with nothing on a board isn't listed. The top 100 show, plus the student's own row if lower.
-- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday). Monthly, Elo and Race boards arrive with those features.
+- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
 
 ### 12.3 Profile page
 A public profile shows:
@@ -1060,7 +1086,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Finish a section quiz / unit quiz | +33 / +67 bonus |
 | Finish a Section Challenge | +133 bonus |
 | Solve the daily problem | 20 + ⅔ × 10 × tier, rounded (on the first solve of each day's problem, per year group; solved means 100%, auto-marked or written) |
-| Score a monthly Tier 6 milestone | 67 per milestone |
+| Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
 | Reach a rank in a skill for the first time | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333. A response skill pays a third (9, 18, 36, 62, 111): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
 | Play a Frontline game | 53, plus 27 for first place |
@@ -1598,13 +1624,14 @@ Three sub-tabs.
 
 ### 14.1 Solution discussions
 - Discussions exist **only for daily and monthly problems**, and each thread is **open and visible the whole time**, including while the problem is live.
+- **Monthly threads take short posts while the problem is open:** at most **200 characters** per post or comment, room for a question or an answer to one but not a solution. The limit lifts when the month ends (midnight Perth time); the composer shows the count, and `firestore.rules` enforces it.
 - **Not pushed at students:** results and notifications never link to or preview discussions. Students reach them through the **Discussions** page, which has search by date, problem and text, or the daily problem's quiet **Discussion** button (beside Tutorial, Share and Report), which opens that day's thread.
 - **Spoilers rely on good faith.** There is no automated spoiler blocking.
 - **Spoiler tags:** `||label: hidden text||`, or `||hidden text||` without a label. Hidden text renders as a blurred block that is revealed on click. Hovering (or long-pressing on touch) shows a **tooltip with the author's label** describing what's hidden, e.g. "full solution to (b)" or "hint: consider parity". With no label, the tooltip says "Spoiler". LaTeX inside spoilers is supported.
 - **Anyone** can post and comment. Posts support Markdown and LaTeX.
 
-- **Phase 1 implementation.** `/<course>/discussions` lists threads (most recently active first) plus today's two daily problems (Year 11 and Year 12), and filters by date (a past date shows that day's problems even with no posts yet), year group and text (problem name and every post's text). A thread page shows the problem as served that day (rebuilt from the same seed as the daily page), its solution behind **Solution**, the posts with their comments (one level), and a composer with **Preview**. Authors can delete their own posts.
-- **Storage:** `discussions/{day}:{course}:{year}` holds the post count, last activity and every post's text (for search, capped at 200,000 characters); its `posts` subcollection holds each post and comment (`parent` names the post a comment is on). Posting is one transaction (the post plus the thread's count and text). The thread list and each thread's posts are read once and kept for two minutes; your own posts update the copies without a re-read.
+- **Phase 1 implementation.** `/<course>/discussions` lists threads (most recently active first) plus today's two daily problems (Year 11 and Year 12), and filters by date (a past date shows that day's problems even with no posts yet), year group and text (problem name and every post's text). Each monthly problem that has opened is listed too ("Monthly, December 2026, Year 11, Tier 6"; a date filter matches its month). A thread page shows the problem as served that day (rebuilt from the same seed as the daily page), its solution behind **Solution** (for a monthly problem, **Show solution** once the month has ended), the posts with their comments (one level), and a composer with **Preview**. Authors can delete their own posts.
+- **Storage:** `discussions/{day}:{course}:{year}` (a monthly thread: `{month}:{course}:{year}`) holds the post count, last activity and every post's text (for search, capped at 200,000 characters); its `posts` subcollection holds each post and comment (`parent` names the post a comment is on). Posting is one transaction (the post plus the thread's count and text). The thread list and each thread's posts are read once and kept for two minutes; your own posts update the copies without a re-read.
 - **Safety:** posts are students' own writing, so raw HTML shows as typed, links are limited to safe protocols, and the HTML is sanitized (DOMPurify) before KaTeX output is added. KaTeX runs with `trust: false`.
 
 ### 14.2 Moderation
@@ -1881,19 +1908,20 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
   - **Selecting a skill** opens a compact panel: name, rank, score, θ, summary, suggested first, leads to.
   - Section and unit rolled-up ranks show on the region and unit labels.
 - **Table view toggle:** a sortable table of Unit / Section / Skill with rank, score, θ, gate progress (e.g. "Silver 2/3") and question counts.
-- The daily problem (tier, streak, solved) and Revision, Questions and leaderboard links are tiles above the map; the monthly problem joins them when it ships.
+- The daily problem (tier, streak, solved), the monthly problem (its rating and the month) and Revision, Questions and leaderboard links are tiles above the map, in rows of six (three on narrower screens, two on phones) so no tile sits alone on a row.
 
 ### 16.3 Skill page
 - Shows rank, score, θ, what the next rank needs, **every rank's floor and gate progress** (e.g. "Gold, θ 1400, 2/3 at Tier 3+", earned ranks ticked), size, dot points covered, suggested prerequisites (with their ranks, for information only), leads to, and the **last five answers** in the skill from this browser's history (date, question, score), linking to History.
 - **Learn** opens the skill's tutorial (§3.1): a clean reading view with glossary hovers and links to prerequisite tutorials. On a student's first visit to a skill (never practiced) it is the main button, ahead of Practice, but never required.
 - **Practice** is the main action otherwise. There is no tier chooser: the starting tier comes from onboarding (§5.3). **Drop a tier** is the "Easier questions" switch.
 - No quiz or Challenge links here: the section quiz, unit quiz and Section Challenge are reached from their nodes on the map.
-- **Tabs: Overview and Questions.** Questions lists every question whose skills include this one (practice, quiz and Challenge pools), easiest first: tier badge, name, type, pool, rating, and "Answered" once seen. A row expands to the stem and worked solution; a practice question has **Practice this**.
+- **Tabs: Overview and Questions.** Questions lists every question whose skills include this one (practice, quiz and Challenge pools), easiest first: tier badge, name, type, pool, rating, and "Answered" once seen. A row expands to the stem, with the worked solution behind **Show solution**; a practice question has **Practice this**. Showing the solution of an unanswered question is a peek (§16.3a).
 
 ### 16.3a Questions page
 - `/<course>/questions` lists every question in the course, from a small `question-index.json` built with the content (id, name, skill(s), subsection, section, unit, year, rating, tier, type, response-skill tags, pool, whether it needs a later unit's content). The full question loads only when a row is expanded.
 - **Filter** by search text, tier, type (auto-marked or written), tag, year, unit, section, skill, subsection, pool, later units needed, and answered. **Sort** easiest or hardest first, by name, or by tag. **Group** by tier, tag, skill, subsection (in curriculum order), section or answered; a question with several tags or skills appears in each of their groups.
 - The subsection filter lists the chosen skill's subsections, or every skill's grouped by skill; choosing another skill clears it. Each row shows its subsection. A skill's Questions tab has the same subsection filter.
+- **Show solution.** An expanded row shows the question; its worked solution stays hidden until **Show solution** is pressed. Only that press counts as seeing it: for an unanswered question it records a peek (docs/proposal-solution-peek.md), so answering that question (or that version of a generated one) within 7 days counts as practice only. The note beside the button says so. Opening a row records nothing.
 - Filters live in the URL, so a view can be bookmarked or shared. "Answered" comes from local progress: no extra reads.
 - **Every question has a `title`** (the build requires one): a short name in title case that says what the question is about ("Grid Paths That Stay Below the Diagonal", "Tangent Meets Radius at a Right Angle"), describing the situation rather than the method, and never naming a number or word that changes between variants or word picks. Titles are unique in a course: a quiz-pool question that would share a practice question's name adds **(Quiz)**, e.g. "Angle in a Semicircle (Quiz)".
 
@@ -1931,6 +1959,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
 - **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
+- **Privacy Policy** (`/privacy`): opens without signing in (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, Google Fonts, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
 - **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
 
@@ -1957,11 +1986,12 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 | Auth | Firebase Auth (Google + email; anonymous to try it: 5 questions, then sign up or log in with progress kept (§2.1a); no limit on deploy previews; kept off public leaderboards) |
 | Database | Cloud Firestore (Spark free plan) |
 | Hosting | **Cloudflare Workers** with static assets at **intellectify.net** (app + content bundles; §17.1a) |
-| Server functions | **The same Worker**: `/api/mark`, `/api/transcribe`, `/api/ink` (hold the marking, photo and handwriting keys as Worker secrets); Phase 3 adds game creation, server-side answer checking and round resolution (§15.6) |
+| Server functions | **The same Worker**: `/api/mark`, `/api/transcribe`, `/api/ink` (hold the marking, photo and handwriting keys as Worker secrets), and `/api/monthly/mark`, `/follow-up`, `/solution` (open sealed monthly problems with `MONTHLY_PRIVATE_KEY`); Phase 3 adds game creation, server-side answer checking and round resolution (§15.6) |
 | Offline tooling | Node/TS scripts + Python (SymPy) for verification |
 
 ### 17.1a Hosting (implemented)
-- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*` and `/<course>/problem/*` (link previews, §16.4c) run Worker code; everything else is a static file.
+- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, `/<course>/problem/*` (link previews, §16.4c) and Firebase Auth's paths run Worker code; everything else is a static file.
+- **Sign-in domain:** the Firebase `authDomain` is **intellectify.net**, so Google's sign-in screen names our site. The Worker passes `/__/auth/*` and `/__/firebase/*` through unchanged to `intellectify-4357c.firebaseapp.com`, where Firebase's sign-in handler lives. This needs intellectify.net in Firebase Auth's authorized domains, and on the Google OAuth web client `https://intellectify.net` as a JavaScript origin and `https://intellectify.net/__/auth/handler` as a redirect URI. Previews and local dev sign in through intellectify.net too.
 - **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
 - **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
 - **Builds:** Cloudflare Workers Builds, connected to the GitHub repository; Node 22 (`.node-version`). `main` deploys production (`npx wrangler deploy`). Other branches build a Worker Preview (`npx wrangler preview`) at `<preview name>.preview.intellectify.net`, built with `deploy-preview` context (no anonymous limit, §2.1a). Previews don't inherit production secrets: the same four are set once as the **Previews Base** (Worker settings, Variables and secrets), which each new Preview copies.
@@ -1984,7 +2014,8 @@ users/{uid}/courses/{course}/meta/achievements           achievement counters an
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
 users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
-monthly/{yyyy-mm}/problems/{course-year} (with monthly problems) problem id; submissions/{uid} (best milestones, writing history, follow-up answers, signals, moderation status)
+monthly/{course}-{yyyy-mm}-y{year}/students/{uid}   name, best milestones, points, submission counts, follow-up check, review (moderators only write it)
+monthly/{key}/students/{uid}/submissions/{id}      answer, mark, marker, paste signals (the student and moderators only)
 discussions/{day}:{course}:{year}        post count, last activity, posts' text (search)
 discussions/{key}/posts/{postId}         uid, name, body, at, parent (null, or the post a comment is on)
 reports/{reportId}                       uid, name, course, kind, target, variant, words, tier, note, at, status
@@ -2006,7 +2037,7 @@ content/schedules/     course outlines by school week (§8.5)
 content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
-scripts/               SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py)
+scripts/               SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
 worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview)
 netlify/               redirect page for the old Netlify address
 ```
@@ -2041,7 +2072,7 @@ netlify/               redirect page for the old Netlify address
 - *Gate threshold:* outcome > 0.6 (§5.4).
 - *Pasting:* blocked from outside the site in every answer, not just monthly ones (§7.2).
 - *Score anchor:* reference rating 1425 (§5.2).
-- *Monthly free-tier cap:* generous (20 per day to start), tuned as usage shows (§8.6).
+- *Monthly free-tier cap:* generous (20 per day to start), tuned as usage shows (§8.6). It's counted in the browser, so a determined student could get round it; a lent key has no cap.
 - *LLM strictness:* the marker and appeal prompts are strict (§10.1, §10.3).
 
 **Accepted risks (handle as they come)**

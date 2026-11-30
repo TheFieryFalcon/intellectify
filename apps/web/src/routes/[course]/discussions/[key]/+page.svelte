@@ -1,5 +1,8 @@
 <script lang="ts">
-  /** One daily problem's discussion (SPEC §14.1): the problem, posts with comments, and a composer. */
+  /**
+   * One daily or monthly problem's discussion (SPEC §14.1): the problem, posts with comments, and a composer.
+   * While a monthly problem is open, posts are short (questions and answers to them, not solutions).
+   */
   import { page } from "$app/state";
   import { dateOfDay } from "@intellectify/engine";
   import Markdown from "$lib/components/Markdown.svelte";
@@ -13,10 +16,33 @@
   import { achievementsFor } from "$lib/achievements.svelte";
   import { onPost } from "$lib/achievements";
   import { profileFor } from "$lib/profile.svelte";
+  import type { MonthlyProblemT } from "@intellectify/content";
+  import { monthEnd } from "@intellectify/content/monthly-marking";
+  import { loadMonthlyProblem, monthLabel, monthlyApi, parseMonthlyThreadKey, postLimit } from "$lib/monthly";
 
   let { data } = $props();
   const key = $derived(page.params.key!);
   const parsed = $derived(parseDailyKey(key));
+  const monthly = $derived(parseMonthlyThreadKey(key));
+  let mproblem = $state<MonthlyProblemT | null | undefined>(undefined);
+  let msolution = $state<string | null>(null);
+  let msolutionError = $state("");
+  const limit = $derived(postLimit(key));
+  const mclosed = $derived(!!monthly && Date.now() >= monthEnd(monthly.month));
+  $effect(() => {
+    const m = monthly;
+    if (!m || m.course !== data.course.id) return void (mproblem = null);
+    loadMonthlyProblem(fetch, data.course.id, m.month, m.year).then((p) => (mproblem = p));
+  });
+  async function showMonthlySolution() {
+    if (!session.backend || !monthly) return;
+    msolutionError = "";
+    try {
+      msolution = (await monthlyApi<{ solution: string }>(session.backend, "solution", { course: data.course.id, month: monthly.month, yearGroup: monthly.year })).solution;
+    } catch (e) {
+      msolutionError = (e as Error).message;
+    }
+  }
 
   let served = $state<Served | null | undefined>(undefined);
   let tier = $state(0);
@@ -49,9 +75,14 @@
 
   async function send(body: string, parent: string | null) {
     const user = session.user;
-    if (!session.backend || !user || !parsed || !served || busy) return false;
+    const where = parsed ? { day: parsed.day, course: parsed.course, year: parsed.year, questionId: served?.question.id } : monthly ? { day: monthly.month, course: monthly.course, year: monthly.year, questionId: mproblem?.id } : null;
+    if (!session.backend || !user || !where?.questionId || busy) return false;
     body = body.trim();
     if (!body) return false;
+    if (body.length > limit) {
+      error = `Up to ${limit} characters while the problem is open: a question, or an answer to one.`;
+      return false;
+    }
     if (findBanned(body)) {
       error = "That post has a word that isn't allowed here.";
       return false;
@@ -59,7 +90,7 @@
     busy = true;
     error = null;
     try {
-      const post = await session.backend.addPost(user, { key, day: parsed.day, course: parsed.course, year: parsed.year, questionId: served.question.id }, body, parent, safeName(user.displayName));
+      const post = await session.backend.addPost(user, { key, day: where.day, course: where.course, year: where.year, questionId: where.questionId }, body, parent, safeName(user.displayName));
       posts = [...(posts ?? []), post];
       noteChange(key, posts);
       const store = courseProgress(data.course.id);
@@ -95,6 +126,41 @@
   const when = (t: number) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 </script>
 
+{#snippet thread()}
+      <h2>Posts <span class="muted">{posts?.length ?? ""}</span></h2>
+      {#if failed}<p class="bad">Couldn't load posts</p>{/if}
+      {#if posts === null}
+        <p class="muted">Loading…</p>
+      {:else if !top.length}
+        <p class="muted">No posts yet</p>
+      {:else}
+        {#each top as p (p.id)}
+          <div class="thread">
+            {#if p.parent}<p class="muted small">Reply to a deleted post</p>{/if}
+            {@render postView(p, false)}
+            {#each commentsOf(p.id) as c (c.id)}{@render postView(c, true)}{/each}
+          </div>
+        {/each}
+      {/if}
+
+      <section class="compose">
+        <div class="tabs">
+          <button class:on={!preview} onclick={() => (preview = false)}>Write</button>
+          <button class:on={preview} onclick={() => (preview = true)} disabled={!draft.trim()}>Preview</button>
+        </div>
+        {#if preview}
+          <div class="preview"><PostBody text={draft} /></div>
+        {:else}
+          <textarea bind:value={draft} rows={limit < 1000 ? 3 : 6} maxlength={limit} placeholder={limit < 1000 ? "Ask a question, or answer one" : "Share a solution, hint or question"} aria-label="Post"></textarea>
+        {/if}
+        <div class="row">
+          {#if limit < 1000}<span class="muted small">Questions and answers only until the month ends, {draft.length}/{limit}</span>{:else}<span class="muted small">Markdown and LaTeX, spoilers: <code>||hint: hidden text||</code></span>{/if}
+          <button class="btn primary" disabled={busy || !draft.trim()} onclick={postTop}>Post</button>
+        </div>
+        {#if error}<p class="bad small">{error}</p>{/if}
+      </section>
+{/snippet}
+
 {#snippet postView(p: Post, isComment: boolean)}
   <article class="post" class:comment={isComment}>
     <header>
@@ -106,7 +172,7 @@
     {#if !isComment}
       <div class="post-actions">
         {#if replyTo === p.id}
-          <textarea bind:value={reply} rows="3" placeholder="Comment" aria-label="Comment"></textarea>
+          <textarea bind:value={reply} rows="3" maxlength={limit} placeholder="Comment" aria-label="Comment"></textarea>
           <div class="row">
             <button class="btn primary small" disabled={busy || !reply.trim()} onclick={() => postReply(p.id)}>Comment</button>
             <button class="btn quiet small" onclick={() => ((replyTo = null), (reply = ""))}>Cancel</button>
@@ -122,7 +188,34 @@
 <div class="wrap narrow">
   <p class="crumbs"><a href="/{data.course.id}">{data.course.name}</a> › <a href="/{data.course.id}/discussions">Discussions</a></p>
 
-  {#if !parsed}
+  {#if monthly}
+    <h1>Monthly problem</h1>
+    <dl class="facts">
+      <div><dt>Month</dt><dd>{monthLabel(monthly.month)}</dd></div>
+      <div><dt>Year</dt><dd>{monthly.year}</dd></div>
+      <div><dt>Tier</dt><dd>6</dd></div>
+    </dl>
+    {#if mproblem === undefined}
+      <p class="muted">Loading…</p>
+    {:else if mproblem === null}
+      <p class="muted">No monthly problem that month</p>
+    {:else}
+      <section class="card problem">
+        <Markdown text={mproblem.stem} />
+        {#if mclosed}
+          {#if msolution}
+            <details open><summary>Solution</summary><Markdown text={msolution} /></details>
+          {:else}
+            <button class="link sol" onclick={showMonthlySolution}>Show solution</button>
+            {#if msolutionError}<p class="bad small">{msolutionError}</p>{/if}
+          {/if}
+        {:else}
+          <p class="muted small sol">The solution is revealed when the month ends.</p>
+        {/if}
+      </section>
+      {@render thread()}
+    {/if}
+  {:else if !parsed}
     <p class="muted">No discussion here</p>
   {:else}
     <h1>Daily problem</h1>
@@ -148,38 +241,7 @@
         </details>
       </section>
 
-      <h2>Posts <span class="muted">{posts?.length ?? ""}</span></h2>
-      {#if failed}<p class="bad">Couldn't load posts</p>{/if}
-      {#if posts === null}
-        <p class="muted">Loading…</p>
-      {:else if !top.length}
-        <p class="muted">No posts yet</p>
-      {:else}
-        {#each top as p (p.id)}
-          <div class="thread">
-            {#if p.parent}<p class="muted small">Reply to a deleted post</p>{/if}
-            {@render postView(p, false)}
-            {#each commentsOf(p.id) as c (c.id)}{@render postView(c, true)}{/each}
-          </div>
-        {/each}
-      {/if}
-
-      <section class="compose">
-        <div class="tabs">
-          <button class:on={!preview} onclick={() => (preview = false)}>Write</button>
-          <button class:on={preview} onclick={() => (preview = true)} disabled={!draft.trim()}>Preview</button>
-        </div>
-        {#if preview}
-          <div class="preview"><PostBody text={draft} /></div>
-        {:else}
-          <textarea bind:value={draft} rows="6" placeholder="Share a solution, hint or question" aria-label="Post"></textarea>
-        {/if}
-        <div class="row">
-          <span class="muted small">Markdown and LaTeX, spoilers: <code>||hint: hidden text||</code></span>
-          <button class="btn primary" disabled={busy || !draft.trim()} onclick={postTop}>Post</button>
-        </div>
-        {#if error}<p class="bad small">{error}</p>{/if}
-      </section>
+      {@render thread()}
     {/if}
   {/if}
 </div>
@@ -217,4 +279,5 @@
   .btn.small { padding: 4px 10px; font-size: 13px; }
   code { font-size: 12px; }
   .bad { color: var(--bad); }
+  .sol { margin-top: 12px; display: block; }
 </style>
