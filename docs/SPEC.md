@@ -191,7 +191,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 | Tier 6 | 2000+ | Reserved for the **monthly problems** (§8.6). Exceptionally difficult, **up to second-year undergraduate level** in difficulty, but never needing unlearned knowledge (§8.6). |
 
 - Tiers are displayed as plain numbers ("Tier 1" … "Tier 6").
-- The rating is estimated when the question is written, and the owner adjusts it during review.
+- The rating is estimated when the question is written, and the owner adjusts it during review. **How to rate** (the scale in detail, the method, adjustments, rules and calibration anchors) is in [`docs/rating-criteria.md`](rating-criteria.md).
 - **Bookwork is rated 100 lower.** A question whose whole task is to reproduce a proof the textbook teaches (a syllabus theorem such as "the perpendicular from the center bisects a chord", or a standard worked proof such as the vector proof of the angle in a semicircle) is rated **100 below** what its difficulty would otherwise be: a student who has studied can recall it. The penalty applies to the question, its parts and its rubric dimensions, and the question is marked `bookwork: true`. A proof of the same result by a different, unfamiliar route (e.g. equal tangents from the tangent–secant theorem) is not bookwork.
 - Content mix per skill: at least **10–40 questions** depending on skill size (§3.2), with no maximum. Tiers 1–2 need only a couple of items each, since they are mostly parameterized templates where only the numbers change. The bulk of authored items sit in **Tiers 3–5**. A parameterized template counts as one item.
 
@@ -673,6 +673,16 @@ Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for concisio
 3. **The owner reviews** at `/admin/reports` (linked from Settings for the owner's account, named by its uid in `firestore.rules` and `OWNER_UIDS`; an `admin` custom claim also works, for moderators later). Each report links to the exact problem it describes (a share link, §15.4c) or the tutorial. **Confirm** or **Dismiss**; either can be reopened.
 4. Fixes ship in the next content release; nothing is hidden automatically. No server function, model call or GitHub token is involved.
 5. **Rewards:** the next time a reporter opens the course (once per session), each newly confirmed report earns 50 XP and counts toward Spot the Flaw (P18) and, on a Tier 5 or 6 question, Counterexample (D21).
+
+### 11.5 Batch question generation
+Drafting questions at volume goes through the **Claude Message Batches API**, at half the price of normal requests; answers come back within 24 hours, usually within one. `pnpm generate` (`packages/content/src/generate/`) runs it, from a checkout or from the **Generate Questions** GitHub workflow.
+
+- **What to ask for:** `--skill <id> --tier <1–5> --count <n>` (repeat `--skill` for several), or `--fill`, which asks for what each skill still needs to meet its size targets (§3.2): the Tier 5 minimum first, a couple each at Tiers 1–2, the rest split between Tiers 3 and 4. `--unit`, `--section` and `--skill` narrow `--fill`. Geometry skills get enough written questions to keep their 55% share. Tier 6 is never generated. One request asks for at most 5 questions; a batch of more than 40 requests needs `--max-requests`. `pnpm generate plan` prints the requests without sending anything (`--dump` writes them to `content/drafts/requests.json`).
+- **Prompt:** the system prompt is the same for every request and cached for an hour. It is read from the files that define the rules, so it never drifts from them: the SPEC sections on skill sizes, tiers, response skills, answer formats, checking, question files and verification; [`docs/rating-criteria.md`](rating-criteria.md); the question schema; the SymPy verify convention and geometry helpers; the response skills and word lists; and the first practice question of each kind (variants, words, diagram, written, MCQ, expression, vector, multi-part) as examples. Each request's message carries its skill: place in the course, summary, dot points, subsections with their question counts, suggested-first skills, the glossary terms taught so far, the tutorial, every existing question (title, subsection, rating, kind) and the two existing questions closest to the requested tier.
+- **Model:** `claude-opus-5-5` at high effort, 32,000 output tokens per request (`--model`, `--effort`, `--max-tokens` change them). Batches can't use server-side refusal fallbacks, so a refused request is reported for rerunning.
+- **Collecting:** `pnpm generate collect [batch-id] [--wait]` (default: the last batch submitted from this checkout). Each draft is checked exactly as committed content is: the content build and the SymPy verification, in a scratch copy of `content/`. Drafts that pass are appended to their skill's question file (written ones to `<skill>-proofs.yaml` where it exists; a skill with no file gets `unit<N>/<section>/<skill>.yaml`) under a header naming the batch and date, with any `ratingNote` from the model as a comment above the question. Drafts that fail go to `content/drafts/<batch>/<skill>.yaml` (gitignored) with their errors above them, and answers with no usable YAML are saved there as text with a rerun command. `content/drafts/<batch>/report.md` lists what was added, what failed, the tokens used and the estimated cost.
+- **Review:** added questions are drafts like any other: the owner reviews them in git before merging (§11.2).
+- **GitHub workflow** (`.github/workflows/generate-questions.yml`, run by hand from the Actions tab): submits a batch from its inputs, waits for it (up to 5 hours), collects it, checks the content again, and pushes the result to a new branch `questions/<batch-id>` for review. Given a batch ID instead, it only collects. It needs the repository secret `ANTHROPIC_API_KEY`.
 
 ---
 
@@ -1337,7 +1347,7 @@ Leaderboards read `publicProfiles` once per tab every five minutes and sort in t
 apps/web/              SvelteKit app
 packages/engine/       rating, selection, ranks, roll-up, level, school calendar (pure TS, unit-tested)
 packages/checker/      answer checkers, intervals, form rules
-packages/content/      content schema and build, diagrams (spec → SVG), marking prompts, verify runner
+packages/content/      content schema and build, diagrams (spec → SVG), marking prompts, verify runner, batch question generator (generate/)
 content/curriculum/    <course>/course.yaml + <version>.yaml
 content/syllabus/      source PDFs (gitignored)
 content/questions/     <course>/<unit>/<section>/<skill>.yaml

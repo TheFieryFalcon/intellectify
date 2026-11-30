@@ -1,0 +1,84 @@
+# Rating Criteria for Specialist Questions (Year 11 WACE)
+
+Every question gets a rating d, and the tier comes from the rating (SPEC §4). Rate what the question demands of a student who has learned the course up to that skill. Never rate by a question's position in a file, by how many hard questions a pool needs, or by how long the solution is.
+
+The question generator (`pnpm generate`, SPEC §11.5) puts this file in its prompt word for word.
+
+## 1. The scale
+
+**Tier 1, 1000 to 1249: recall.** One definition, one formula, or one routine step. Examples: evaluate C(9, 2); the angle at the center is twice the angle at the circumference, find one angle; add two vectors in components; how many PINs of 4 digits.
+
+**Tier 2, 1250 to 1399: routine application.** Two or three standard steps of a method the student has practiced, with no choices to make. Examples: a committee with exactly 2 women; tape two letters together and arrange; the alternate segment theorem followed by an angle sum; find k so that two vectors are perpendicular; a scalar projection.
+
+**Tier 3, 1400 to 1549: a typical WACE exam question.** The student chooses between methods, combines two or three ideas, or splits into a few cases. Examples: "at least" committees done by the complement or by cases; a three-set inclusion–exclusion count; intersecting chords with a quadratic; the angle between vectors from given lengths (|a − b| known); relative velocity on two bearings.
+
+**Tier 4, 1550 to 1699: the hardest WACE exam questions.** A step the student has to see: an auxiliary construction, a converse, a non-obvious case split, a substitution (such as giving each child one sweet first), an extraneous root to reject, or a lemma proved along the way. Examples: groups that have no labels (divide by the repeats); derangements of 5 by inclusion–exclusion; the circumradius of an isosceles triangle; closest approach of two moving particles.
+
+**Tier 5, 1700 to 1999: beyond the exam.** An unfamiliar setting or a genuine idea, or several Tier 4 steps combined. It never needs knowledge the course hasn't taught, and never goes beyond first-year university level. Examples: the smallest number with exactly 24 divisors; the reflection trick for the shortest path via a line; counting numbers that aren't perfect powers (overlaps by least common multiple of the exponents); Ptolemy's theorem. Within the challenge grades: 1700 to 1849 is yellow, 1850 to 1949 red, 1950 to 1999 black (very hard).
+
+**Tier 6, 2000 and up: monthly problems only.** Do not generate these unless asked.
+
+## 2. How to rate a question
+
+(a) Write the shortest correct solution a strong student would write. Count the ideas, not the lines. A step a student would do automatically (expanding brackets, a·a = |a|², arithmetic) adds nothing.
+
+(b) Find the hardest single step, and ask whether it is something the course practices (Tiers 1 to 3), something a good exam would make you find (Tier 4), or something that needs an idea the student hasn't been shown (Tier 5).
+
+(c) Pick the tier from that hardest step, then place the rating within the band by how much else the question needs: the number of steps, the cases to keep track of, and the chance of a slip.
+
+(d) Apply these adjustments:
+
+- A hint or given fact in the stem lowers the rating, because it removes a step. For example, "You may use that x^k − 1 = (x − 1)(...)", "Because the slanted sides are equal, the angles at A and B are equal", or a stated method such as "use the tangent–secant theorem".
+- Bookwork is 100 lower, and the question is marked `bookwork: true`. This means reproducing a proof the course itself teaches, such as the perpendicular from the center bisecting a chord, the tangent–secant theorem, or the vector proof of the angle in a semicircle. Proving the same result by an unfamiliar route is not bookwork.
+- Multiple choice is not automatically easier, but if the options let a student test each one, rate the testing, not the full derivation.
+- A calculator-assumed question is not harder for needing a calculator. Rate the reasoning.
+
+(e) Check for consistency before finalizing. Find the existing questions closest to the new one (same skill, same method) and make sure the rating sits sensibly among them. Identical problems with different numbers must have the same rating, within about 20. A variant that only changes numbers keeps the rating.
+
+## 3. Auto-marked questions
+
+Rate the work needed to reach the answer.
+
+- One formula or one definition: Tier 1.
+- A standard procedure with two or three steps: Tier 2.
+- Choosing the approach, such as complement versus cases, or adding up several cases: Tier 3.
+- A setup that has to be seen: Tier 4. Examples are unlabeled groups (divide out the repeats), a cap on a sharing count (inclusion–exclusion on top of the dividers method), an extraneous root to reject, or a construction such as dropping a perpendicular or reflecting a point.
+- A real idea: Tier 5. Examples are a recurrence (domino tilings), an extremal or reflection argument, overlaps found by least common multiple, or a bijection.
+
+A multi-part question is rated by its hardest part, plus a little if the parts build on each other.
+
+## 4. Written questions (proofs and explanations)
+
+Rate the proof the student must produce, not the rubric's point count.
+
+- Tier 2: one taught fact applied directly, such as the angle in a semicircle giving 90° and then an angle sum, or writing the converse and giving a counterexample.
+- Tier 3: chaining two or three taught facts with no construction, such as equal tangents plus an isosceles triangle plus an angle sum.
+- Tier 4: needs a construction (join a radius, drop a perpendicular, extend a line), a converse (for example, that four points are concyclic), a proof by contradiction or contrapositive the student has to set up, a case split by remainder, or an untaught lemma proved on the way.
+- Tier 5: several of those together, or an idea the student hasn't met. Examples are descent (no solutions to a² + b² = 3c²), pairing divisors d and n/d, Miquel's theorem, or a vector identity that needs a clever origin or choice of vectors.
+
+A stated method lowers the rating ("Prove by contradiction", "Use vectors", "Use the tangent–secant theorem"). So does giving the key fact in the stem.
+
+## 5. Rules a rating must not break
+
+- **Only facts the course has taught.** A question may rely only on facts from the syllabus up to that skill, its tutorials, and core Years 7 to 10 geometry and algebra: angles at a point and on parallel lines, angle sums, congruence and similarity tests, Pythagoras, isosceles triangles, parallelograms. Any other fact must be stated in the stem, or the solution must prove it in a line or two. Examples of facts that need this: an isosceles trapezium has equal base angles; a rhombus's diagonal bisects its angle; points equidistant from A and B lie on the perpendicular bisector. Difficulty comes from insight, never from recalling something obscure.
+- **Never raise a rating to fill a quota.** If a pool is short of hard questions, write harder questions. The quotas are: Challenge problems must be Tier 4 to 5; each skill needs at least 3 Tier 5 questions (more for bigger skills, SPEC §3.2); quiz pools need a tier mix.
+- **Response-skill ratings follow the question rating.** Set each one near the question rating: calculation about 50 below, reasoning or proof about 10 below, clarity about 50 below, synthesis about 0 to 20 below, reading about 40 below. Include only the skills the question actually exercises. Cross-skill questions must include synthesis, and questions with numeric answers must include calculation.
+- **The rating is an estimate.** When unsure between two tiers, choose the lower one and say why in a note. Inflated ratings do more harm than deflated ones: they make the top ranks impossible to reach and make students' ratings look worse than their work deserves.
+
+## 6. Calibration anchors
+
+- 1050: evaluate C(n, r).
+- 1200: a tangent from a point given the distance to the center and the radius.
+- 1300: a committee with exactly 2 of one group; a cyclic quadrilateral angle from opposite angles.
+- 1380: at least one of a group (complement).
+- 1420: a three-set Venn count; the radius from a tangent and a secant through the center.
+- 1450: tape vowels together and arrange; the angle between two vectors from |a − b|.
+- 1500: a vector projection used to find the distance to a line through two points.
+- 1550: a circle through two corners of a square, touching the opposite side; a regular pentagon diagonal angle.
+- 1600: derangements of 5; the vector projection of a found from the projection and the length.
+- 1650: no equal neighbors in 112233 by inclusion–exclusion; the slowest interception speed with a given relative setup.
+- 1700: points on y = x² are never collinear (proof); every vector can be written as λa + μb in exactly one way (proof).
+- 1760: no number followed by the next one up (inclusion–exclusion with glued blocks); squares have an odd number of divisors (iff proof).
+- 1800: a² + b² = 3c² has no solutions (descent); numbers that aren't perfect powers.
+- 1880: how close a slower ship can get (relative velocity and a tangent to a circle of velocities); perpendicular diagonals and a midpoint (Brahmagupta).
+- 1950 to 1999: Ptolemy's theorem; C(2n, n) is divisible by n + 1.
