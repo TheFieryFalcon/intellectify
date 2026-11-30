@@ -91,6 +91,13 @@ export const settled = (job: MarkingJob) => job.status === "failed" || (job.stat
 export const submissionLimit = (job: MarkingJob, ownKey = !!loadByok()) => writtenSubmissions(job.answerMode ?? "normal", ownKey);
 /** An Iterate proof must pass before the student moves on (docs/proposal-iterate-mode.md §6). */
 export const passes = (score: number) => score >= CONFIG.freeResponseThreshold;
+/**
+ * A mark that's kept the moment it arrives. Normal mode: full marks (nothing left to revise) or the last
+ * submission allowed. Iterate Mode: a passing proof (docs/proposal-iterate-mode.md §6).
+ */
+export const keptOnMark = (job: MarkingJob, score: number, ownKey = !!loadByok()) =>
+  job.decision === "pending" &&
+  (job.answerMode === "iterate" ? passes(score) : score >= 1 - 1e-9 || (job.submission ?? 1) >= submissionLimit(job, ownKey));
 /** The student can still revise and resubmit this answer. */
 export const canResubmit = (job: MarkingJob, ownKey = !!loadByok(), usedToday = 0) => {
   if (job.status !== "marked" || job.decision !== "pending") return false;
@@ -325,10 +332,12 @@ export class MarkingQueue {
     this.timer = null;
     if (this.busy) return;
     // An undecided mark is kept after 24 hours, so its answer still counts. Not in Iterate Mode: a proof that
-    // hasn't passed is never kept (practice drops it after 7 days instead).
+    // hasn't passed is never kept (practice drops it after 7 days instead). A full mark left undecided (marked
+    // before full marks were kept at once) is kept now.
     for (const job of this.jobs) {
-      if (job.status === "marked" && job.decision === "pending" && job.answerMode !== "iterate" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS)
-        await this.put({ ...job, decision: "kept" });
+      if (job.status !== "marked" || job.decision !== "pending" || !job.result) continue;
+      const stale = job.answerMode !== "iterate" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS;
+      if (stale || keptOnMark(job, job.result.score)) await this.put({ ...job, decision: "kept" });
     }
     // Apply any results not yet applied (e.g. marked on another device, or before a reload).
     for (const job of this.jobs) void this.apply(job);
@@ -363,9 +372,7 @@ export class MarkingQueue {
             lastError: null,
             attempts: job.attempts + 1,
             markedAt: Date.now(),
-            // Normal mode: the last submission allowed is kept as soon as it's marked. Iterate Mode: a passing
-            // proof is kept at once; below the pass line the student must revise (docs/proposal-iterate-mode.md §6).
-            ...(job.decision === "pending" && (job.answerMode === "iterate" ? passes(result.score) : (job.submission ?? 1) >= submissionLimit(job)) ? { decision: "kept" as const } : {}),
+            ...(keptOnMark(job, result.score) ? { decision: "kept" as const } : {}),
           };
       await this.put(updated);
       await this.apply(updated);

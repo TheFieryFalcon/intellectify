@@ -1,5 +1,6 @@
 import { levelProgress, repeatXpRate, XP, type LemmaSource, type LevelTier } from "@intellectify/engine";
 import { EconomyStore } from "./economy.svelte";
+import { detached } from "./detached.svelte";
 import { celebrate, toast } from "./celebrations.svelte";
 import { withRetry } from "./retry";
 import { shiftOverrides, storeShiftOverrides, type ShiftMap } from "./keypad";
@@ -502,13 +503,21 @@ export function fullWeek(daily: DailyRecord, day: string): string | null {
 export { WRITTEN_REPEAT_RATE } from "@intellectify/engine";
 
 let current: { key: string; store: ProfileStore } | null = null;
-/** The profile store for the signed-in user, created and loaded on first use. */
+/**
+ * The profile store for the signed-in user, created and loaded on first use. It's built detached, so a
+ * caller's `$derived` re-running (Firebase reports the same user more than once) can't destroy its deriveds.
+ */
 export function profileFor(backend: Backend | null, user: User | null): ProfileStore | null {
   if (!backend || !user) return null;
   if (current?.key !== user.uid) {
-    current = { key: user.uid, store: new ProfileStore(backend, user) };
+    // The old store's root is left alone: a save it started may still read its deriveds.
+    const store = detached(() => {
+      const s = new ProfileStore(backend, user);
+      void s.load();
+      return s;
+    });
+    current = { key: user.uid, store };
     setPeekSource(() => current?.store.profile.peeks ?? {});
-    void current.store.load();
   }
   return current.store;
 }
