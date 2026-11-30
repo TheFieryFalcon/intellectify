@@ -69,3 +69,64 @@ describe("monthly dates (Perth)", () => {
     expect(resultsFinal("2026-12", monthEnd("2026-12") + 7 * 86_400_000)).toBe(true);
   });
 });
+
+import { emptyStats, onMonthly, onPost, type MonthlyEvent } from "./achievements";
+import { fullAt, MONTHLY_POST_LIMIT, monthlyThreadKey, parseMonthlyThreadKey, postLimit } from "./monthly";
+
+describe("monthly threads", () => {
+  it("are keyed by month, apart from daily threads", () => {
+    const key = monthlyThreadKey("2026-12", "specialist", 11);
+    expect(key).toBe("2026-12:specialist:11");
+    expect(parseMonthlyThreadKey(key)).toEqual({ month: "2026-12", course: "specialist", year: 11 });
+    expect(parseMonthlyThreadKey("2026-12-03:specialist:11")).toBeNull();
+  });
+  it("take only short posts while the month is open", () => {
+    expect(postLimit("2026-12:specialist:11", Date.UTC(2026, 11, 20))).toBe(MONTHLY_POST_LIMIT);
+    expect(postLimit("2026-12:specialist:11", monthEnd("2026-12"))).toBe(8000);
+    expect(postLimit("2026-12-03:specialist:11", Date.UTC(2026, 11, 3))).toBe(8000);
+  });
+  it("count toward Annotator without touching the daily week checks", () => {
+    const s = onPost(onPost(emptyStats(), "2026-12:specialist:11"), "2026-12-03:specialist:11");
+    expect(s.counts.discussions).toBe(2);
+  });
+});
+
+describe("monthly achievements", () => {
+  const ev = (month: string, points: number, extra: Partial<MonthlyEvent> = {}): MonthlyEvent => ({
+    month,
+    points,
+    total: 20,
+    full: points === 20,
+    available: [],
+    oneShot: false,
+    quick: false,
+    sole: false,
+    yearMonths: [],
+    ...extra,
+  });
+  it("counts milestones, half marks and full solves", () => {
+    const s = onMonthly(emptyStats(), ev("2026-12", 10));
+    expect(s.counts.monthlyMilestone).toBe(1);
+    expect(s.flags.monthlyHalf).toBe(true);
+    expect(s.counts.monthlyFull).toBe(0);
+    const t = onMonthly(s, ev("2027-01", 20, { oneShot: true, quick: true, sole: true }));
+    expect(t.counts.monthlyFull).toBe(1);
+    expect([t.flags.monthlyOneShot, t.flags.monthlyQuick, t.flags.monthlySole]).toEqual([true, true, true]);
+    expect(onMonthly(emptyStats(), ev("2027-01", 18, { oneShot: true })).flags.monthlyOneShot).toBeUndefined();
+  });
+  it("runs over consecutive available months, skipping months with no problem", () => {
+    let s = emptyStats();
+    const months = ["2026-10", "2026-11", "2027-01"]; // no problem for this year group in December
+    for (const [i, m] of months.entries()) s = onMonthly(s, ev(m, 20, { available: months.slice(0, i + 1) }));
+    expect(s.best.monthlyFullRun).toBe(3);
+    // A missed problem breaks the run.
+    const gap = onMonthly(onMonthly(emptyStats(), ev("2026-10", 4, { available: ["2026-10"] })), ev("2027-01", 4, { available: ["2026-10", "2026-11", "2027-01"] }));
+    expect(gap.best.monthlyMilestoneRun).toBe(1);
+  });
+  it("finds when the best-so-far first became a full solve", () => {
+    const p = { milestones: [{ id: "x", name: "X", points: 5, dimension: "proof" }, { id: "y", name: "Y", points: 5, dimension: "proof" }] };
+    const sub = (at: number, x: number, y: number) => ({ at, result: mark({ x, y }) });
+    expect(fullAt(p, [sub(30, 0, 5), sub(10, 5, 0)])).toBe(30);
+    expect(fullAt(p, [sub(10, 5, 4)])).toBeNull();
+  });
+});

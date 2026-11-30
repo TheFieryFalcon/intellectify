@@ -36,6 +36,8 @@ export interface AchievementStats {
   daily: Record<string, "first" | "solved">;
   /** Discussion threads posted in ("<day>:<course>:<year>"). */
   discussed: string[];
+  /** Verified monthly results by month (SPEC §8.6): points, total, and whether every milestone was full. */
+  monthly?: Record<string, { points: number; total: number; full: boolean }>;
 }
 
 export const emptyStats = (): AchievementStats => ({
@@ -215,12 +217,63 @@ export function onAppeal(prev: AchievementStats, e: { before: number; after: num
   return s;
 }
 
-/** A post or comment in a discussion thread (SPEC §14). */
+/** A post or comment in a discussion thread (SPEC §14): daily ("<day>:…") or monthly ("<month>:…"). */
 export function onPost(prev: AchievementStats, threadKey: string): AchievementStats {
   const s: AchievementStats = structuredClone(prev);
   if (!s.discussed.includes(threadKey)) s.discussed = [...s.discussed, threadKey].slice(-1000);
   s.counts.discussions = s.discussed.length;
-  checkWeek(s, threadKey.slice(0, 10));
+  if (/^\d{4}-\d{2}-\d{2}:/.test(threadKey)) checkWeek(s, threadKey.slice(0, 10));
+  return s;
+}
+
+/** A verified monthly result, applied once its month is final (SPEC §8.6, §12.1). */
+export interface MonthlyEvent {
+  month: string;
+  points: number;
+  total: number;
+  /** Every milestone accepted in full. */
+  full: boolean;
+  /** Months up to and including this one with a problem for the student's year group, oldest first. */
+  available: string[];
+  /** Exactly one submission. */
+  oneShot: boolean;
+  /** Fully solved within 72 hours of the problem opening. */
+  quick: boolean;
+  /** The only full solve that month, with at least 5 students attempting it. */
+  sole: boolean;
+  /** Every month of this calendar year with a problem for the student's year group. */
+  yearMonths: string[];
+}
+
+/** Consecutive available months, ending with the latest, that pass `ok`. */
+function runOf(log: NonNullable<AchievementStats["monthly"]>, available: string[], ok: (r: { points: number; full: boolean }) => boolean): number {
+  let n = 0;
+  for (const m of [...available].sort().reverse()) {
+    const r = log[m];
+    if (!r || !ok(r)) break;
+    n++;
+  }
+  return n;
+}
+
+export function onMonthly(prev: AchievementStats, e: MonthlyEvent): AchievementStats {
+  const s: AchievementStats = structuredClone(prev);
+  const log = { ...(s.monthly ?? {}), [e.month]: { points: e.points, total: e.total, full: e.full } };
+  s.monthly = log;
+  const results = Object.values(log);
+  s.counts.monthlyMilestone = results.filter((r) => r.points > 0).length;
+  s.counts.monthlyFull = results.filter((r) => r.full).length;
+  if (e.total && e.points / e.total >= 0.5) s.flags.monthlyHalf = true;
+  s.best.monthlyMilestoneRun = Math.max(s.best.monthlyMilestoneRun ?? 0, runOf(log, e.available, (r) => r.points > 0));
+  s.best.monthlyFullRun = Math.max(s.best.monthlyFullRun ?? 0, runOf(log, e.available, (r) => r.full));
+  if (e.full && e.oneShot) s.flags.monthlyOneShot = true;
+  if (e.full && e.quick) s.flags.monthlyQuick = true;
+  if (e.full && e.sole) s.flags.monthlySole = true;
+  // Annus Mirabilis (A3): a calendar year with every daily first-try and every monthly problem fully solved.
+  const year = Number(e.month.slice(0, 4));
+  const days = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000;
+  const everyDay = [...Array(days)].every((_, i) => s.daily[new Date(Date.UTC(year, 0, 1 + i)).toISOString().slice(0, 10)] === "first");
+  if (everyDay && e.yearMonths.length && e.yearMonths.every((m) => log[m]?.full)) s.flags.annusMirabilis = true;
   return s;
 }
 

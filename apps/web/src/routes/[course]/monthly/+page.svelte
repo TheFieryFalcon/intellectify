@@ -29,6 +29,7 @@
   import { yearGroupOf, type YearGroup } from "$lib/daily";
   import { followUpDue, freeLeft, loadMonthlyProblem, monthLabel, monthlyApi, monthlyBoard, withSubmission, type FollowUpResult } from "$lib/monthly";
   import { settleMonthly, type Settled } from "$lib/monthly-settle";
+  import { achievementsFor } from "$lib/achievements.svelte";
   import { takeSignals } from "$lib/paste";
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
@@ -110,7 +111,7 @@
   // Verified results from earlier months count once their window has passed.
   $effect(() => {
     if (!store?.loaded || !profile?.loaded || !session.backend || !session.user) return;
-    settleMonthly({ course: data.course, store, profile, backend: session.backend, user: session.user }).then((s) => s.length && (settled = [...settled, ...s]));
+    settleMonthly({ course: data.course, store, profile, achievements: achievementsFor(session.backend, session.user, data.course), backend: session.backend, user: session.user }).then((s) => s.length && (settled = [...settled, ...s]));
   });
 
   /* ───────────── Submitting ───────────── */

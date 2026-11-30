@@ -3,7 +3,7 @@
  * student's best milestone set, the leaderboard, and applying a verified result once the month is final.
  */
 import type { MonthlyProblemT } from "@intellectify/content";
-import { bestMilestones, milestonesOf, MONTHLY_DAILY_CAP, pointsOf, type FollowUpResult } from "@intellectify/content/monthly-marking";
+import { bestMilestones, milestonesOf, MONTHLY_DAILY_CAP, monthEnd, pointsOf, type FollowUpResult } from "@intellectify/content/monthly-marking";
 import type { MarkResult } from "@intellectify/content/marking";
 import type { Backend, MonthlyRecord, MonthlySubmission } from "./backend";
 
@@ -149,5 +149,33 @@ export function verifiedMark(problem: MonthlyProblemT, record: MonthlyRecord): M
 /** Milestones scored for XP (SPEC §12.4: per milestone): those the moderator accepted any points for. */
 export const milestonesScored = (problem: MonthlyProblemT, record: MonthlyRecord) =>
   record.review?.status === "verified" ? problem.milestones.filter((m) => (record.review!.milestones[m.id] ?? 0) > 0).length : 0;
+
+/** When the best-so-far across submissions first had every milestone in full; null if it never did. */
+export function fullAt(problem: Pick<MonthlyProblemT, "milestones">, subs: Pick<MonthlySubmission, "at" | "result">[]): number | null {
+  let best: Record<string, number> = {};
+  for (const s of [...subs].sort((a, b) => a.at - b.at)) {
+    best = bestMilestones(best, milestonesOf(s.result.criteria));
+    if (problem.milestones.every((m) => (best[m.id] ?? 0) >= m.points)) return s.at;
+  }
+  return null;
+}
+
+/* ───────────── Discussion threads (SPEC §14.1) ───────────── */
+
+/** A monthly problem's thread: "<month>:<course>:<year group>" (daily threads use the day). */
+export const monthlyThreadKey = (month: string, course: string, year: number) => `${month}:${course}:${year}`;
+export function parseMonthlyThreadKey(key: string): { month: string; course: string; year: 11 | 12 } | null {
+  const m = /^(\d{4}-(?:0[1-9]|1[0-2])):([\w-]+):(11|12)$/.exec(key);
+  return m ? { month: m[1]!, course: m[2]!, year: Number(m[3]) as 11 | 12 } : null;
+}
+/**
+ * While a monthly problem is open, its thread takes only short posts, room for a question or an answer to
+ * one but not a solution (SPEC §14.1). firestore.rules has the same limit.
+ */
+export const MONTHLY_POST_LIMIT = 200;
+export const postLimit = (key: string, at = Date.now()) => {
+  const m = parseMonthlyThreadKey(key);
+  return m && at < monthEnd(m.month) ? MONTHLY_POST_LIMIT : 8000;
+};
 
 export type { FollowUpResult };

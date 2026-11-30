@@ -2,10 +2,12 @@
  * Apply verified monthly results once their month is final (SPEC §8.6): after the moderation window, each
  * verified record updates θ and earns XP, once. Runs when the student opens the course or the problem.
  */
-import { monthlyKey, monthlyQuestion, resultsFinal } from "@intellectify/content/monthly-marking";
+import { monthlyKey, monthlyQuestion, monthOpens, resultsFinal } from "@intellectify/content/monthly-marking";
+import type { AchievementsStore } from "./achievements.svelte";
+import { onMonthly } from "./achievements";
 import type { Backend, User } from "./backend";
 import type { CourseBundle } from "./content";
-import { loadMonthlyProblem, milestonesScored, verifiedMark } from "./monthly";
+import { fullAt, loadMonthlyProblem, milestonesScored, verifiedMark } from "./monthly";
 import type { ProfileStore } from "./profile.svelte";
 import { recordMonthly } from "./record";
 import type { CourseProgressStore } from "./session.svelte";
@@ -22,7 +24,15 @@ export interface Settled {
 }
 
 /** Results applied on this call (shown by the page that called it). */
-export async function settleMonthly(opts: { course: CourseBundle; store: CourseProgressStore; profile: ProfileStore; backend: Backend; user: User; now?: number }): Promise<Settled[]> {
+export async function settleMonthly(opts: {
+  course: CourseBundle;
+  store: CourseProgressStore;
+  profile: ProfileStore;
+  achievements?: AchievementsStore | null;
+  backend: Backend;
+  user: User;
+  now?: number;
+}): Promise<Settled[]> {
   const now = opts.now ?? Date.now();
   const applied: Settled[] = [];
   // A profile that didn't load can't stamp the XP grant, so θ would be applied again next time.
@@ -39,7 +49,37 @@ export async function settleMonthly(opts: { course: CourseBundle; store: CourseP
       const mark = problem && verifiedMark(problem, record);
       if (!problem || !mark) continue;
       const done = await recordMonthly({ course: opts.course, store: opts.store, profile: opts.profile, question: monthlyQuestion(problem), mark, milestones: milestonesScored(problem, record), key });
-      if (done) applied.push({ title: problem.title, points: record.review.points, total: record.total, xp: done.xp });
+      const review = record.review;
+      if (!done || !review) continue;
+      applied.push({ title: problem.title, points: review.points, total: record.total, xp: done.xp });
+      // Achievements (SPEC §12.1) from the verified result.
+      const full = problem.milestones.every((m) => (review.milestones[m.id] ?? 0) >= m.points);
+      const index = (opts.course.monthly ?? []).filter((x) => x.yearGroup === e.yearGroup);
+      let quick = false;
+      let sole = false;
+      if (full) {
+        const [mine, everyone] = await Promise.all([opts.backend.listMonthlySubmissions(key, opts.user.uid), opts.backend.listMonthly(key)]);
+        const at = fullAt(problem, mine);
+        quick = at !== null && at <= monthOpens(e.month) + 72 * 3_600_000;
+        const fullSolvers = everyone.filter((r) => r.review?.status === "verified" && r.review.points >= r.total);
+        sole = everyone.filter((r) => r.submissions > 0).length >= 5 && fullSolvers.length === 1 && fullSolvers[0]!.uid === opts.user.uid;
+      }
+      await opts.achievements?.event(
+        (s) =>
+          onMonthly(s, {
+            month: e.month,
+            points: review.points,
+            total: record.total,
+            full,
+            available: index.map((x) => x.month).filter((m) => m <= e.month),
+            oneShot: record.submissions === 1,
+            quick,
+            sole,
+            yearMonths: index.map((x) => x.month).filter((m) => m.startsWith(e.month.slice(0, 4))),
+          }),
+        opts.store,
+        opts.profile,
+      );
     } catch {
       // A failed read applies nothing; the next visit tries again.
       checked.delete(`${opts.user.uid}:${key}`);

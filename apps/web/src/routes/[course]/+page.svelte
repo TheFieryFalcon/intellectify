@@ -38,7 +38,7 @@
   // Verified monthly results count once their month is final (SPEC §8.6).
   $effect(() => {
     if (!store?.loaded || !profile?.loaded || !session.backend || !session.user) return;
-    void settleMonthly({ course: data.course, store, profile, backend: session.backend, user: session.user });
+    void settleMonthly({ course: data.course, store, profile, achievements: achievementsFor(session.backend, session.user, data.course), backend: session.backend, user: session.user });
   });
   const challengeBest = $derived(Object.fromEntries(Object.entries(achievements?.stats.challenges ?? {}).map(([k, v]) => [k, v.best])));
 
