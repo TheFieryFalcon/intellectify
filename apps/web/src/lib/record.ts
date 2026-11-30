@@ -263,8 +263,8 @@ export async function recordAppeal(opts: {
 
 /**
  * Apply a verified monthly result once its month is final (SPEC §8.6): θ for the tagged skills with outcome
- * = the accepted milestone points fraction, and 67 XP per milestone scored (SPEC §12.4). The XP grant stamps
- * the problem ID, so it's applied once; nothing is applied for a result with no points.
+ * = the accepted milestone points fraction, and 67 XP per milestone accepted in full (SPEC §12.4). The grant
+ * stamps the problem ID even when it's 0 XP, so the result is applied once; nothing is applied for no points.
  */
 export async function recordMonthly(opts: {
   course: CourseBundle;
@@ -276,7 +276,7 @@ export async function recordMonthly(opts: {
   key: string;
 }): Promise<{ xp: number } | null> {
   const { course, store, profile, question, mark } = opts;
-  if (profile.profile.questionXpAt[question.id] || mark.score <= 0 || opts.milestones <= 0) return null;
+  if (profile.profile.questionXpAt[question.id] || mark.score <= 0) return null;
   const index = indexSkills(course);
   const result = scoreMarked(store.progress, question, mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
@@ -298,6 +298,6 @@ export async function recordMonthly(opts: {
   );
   profile.publishCourse(course, store.progress);
   const xp = XP.monthlyMilestone * opts.milestones;
-  await profile.grant(xp, { questionId: question.id }, "question");
+  await profile.grant(xp, { questionId: question.id, stamp: true }, "question");
   return { xp };
 }

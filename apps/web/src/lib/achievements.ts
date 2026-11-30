@@ -239,7 +239,7 @@ export interface MonthlyEvent {
   oneShot: boolean;
   /** Fully solved within 72 hours of the problem opening. */
   quick: boolean;
-  /** The only full solve that month, with at least 5 students attempting it. */
+  /** The only verified full solve of that problem. */
   sole: boolean;
   /** Every month of this calendar year with a problem for the student's year group. */
   yearMonths: string[];

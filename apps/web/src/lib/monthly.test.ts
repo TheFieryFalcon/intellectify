@@ -54,7 +54,8 @@ describe("monthly records", () => {
     const m = verifiedMark(problem, r)!;
     expect(m.score).toBe(0.75);
     expect(m.dimensions).toEqual({ proof: 1, synthesis: 0.5 });
-    expect(milestonesScored(problem, r)).toBe(2);
+    // XP counts only milestones accepted in full: y got 2.5 of 5.
+    expect(milestonesScored(problem, r)).toBe(1);
     expect(verifiedMark(problem, { review: { ...r.review!, status: "rejected" } } as MonthlyRecord)).toBeNull();
   });
 });
@@ -128,5 +129,25 @@ describe("monthly achievements", () => {
     const sub = (at: number, x: number, y: number) => ({ at, result: mark({ x, y }) });
     expect(fullAt(p, [sub(30, 0, 5), sub(10, 5, 0)])).toBe(30);
     expect(fullAt(p, [sub(10, 5, 4)])).toBeNull();
+  });
+});
+
+describe("applying a verified monthly result", () => {
+  it("applies θ once even when no milestone was accepted in full (0 XP)", async () => {
+    const { recordMonthly } = await import("./record");
+    const grants: unknown[] = [];
+    const saves: unknown[] = [];
+    const profile = { profile: { questionXpAt: {} as Record<string, number> }, publishCourse() {}, async grant(amount: number, extra: { questionId?: string; stamp?: boolean }) { grants.push({ amount, ...extra }); if (extra.stamp && extra.questionId) this.profile.questionXpAt[extra.questionId] = 1; } };
+    const store = { progress: { skills: {}, responseSkills: {}, rollupRanks: {} }, async save(...a: unknown[]) { saves.push(a); } };
+    const course = { id: "specialist", units: [] } as never;
+    const { monthlyQuestion } = await import("@intellectify/content/monthly-marking");
+    const question = monthlyQuestion({ ...problem, version: 1, skills: { primary: "s.x.y", secondary: [] }, rating: 2050, responseSkills: { proof: 2040, synthesis: 2040 }, title: "P", stem: "S" } as MonthlyProblemT);
+    const mark: MarkResult = { criteria: [{ id: "a.x", awarded: 3, points: 5, dimension: "proof", feedback: "" }, { id: "a.y", awarded: 0, points: 5, dimension: "synthesis", feedback: "" }], feedback: "", score: 0.3, parts: { a: 0.3 }, dimensions: { proof: 0.6, synthesis: 0 }, model: "moderator", at: 0 };
+    const first = await recordMonthly({ course, store: store as never, profile: profile as never, question, mark, milestones: 0, key: "k" });
+    expect(first).toEqual({ xp: 0 });
+    expect(grants).toEqual([{ amount: 0, questionId: "p", stamp: true }]);
+    expect(saves.length).toBe(1);
+    expect(await recordMonthly({ course, store: store as never, profile: profile as never, question, mark, milestones: 0, key: "k" })).toBeNull();
+    expect(saves.length).toBe(1);
   });
 });

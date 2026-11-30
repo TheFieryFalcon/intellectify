@@ -146,9 +146,9 @@ export function verifiedMark(problem: MonthlyProblemT, record: MonthlyRecord): M
   };
 }
 
-/** Milestones scored for XP (SPEC §12.4: per milestone): those the moderator accepted any points for. */
+/** Milestones scored for XP (SPEC §12.4: 67 per milestone): only those the moderator accepted in full. */
 export const milestonesScored = (problem: MonthlyProblemT, record: MonthlyRecord) =>
-  record.review?.status === "verified" ? problem.milestones.filter((m) => (record.review!.milestones[m.id] ?? 0) > 0).length : 0;
+  record.review?.status === "verified" ? problem.milestones.filter((m) => (record.review!.milestones[m.id] ?? 0) >= m.points).length : 0;
 
 /** When the best-so-far across submissions first had every milestone in full; null if it never did. */
 export function fullAt(problem: Pick<MonthlyProblemT, "milestones">, subs: Pick<MonthlySubmission, "at" | "result">[]): number | null {

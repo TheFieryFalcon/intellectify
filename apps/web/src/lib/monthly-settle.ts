@@ -62,7 +62,7 @@ export async function settleMonthly(opts: {
         const at = fullAt(problem, mine);
         quick = at !== null && at <= monthOpens(e.month) + 72 * 3_600_000;
         const fullSolvers = everyone.filter((r) => r.review?.status === "verified" && r.review.points >= r.total);
-        sole = everyone.filter((r) => r.submissions > 0).length >= 5 && fullSolvers.length === 1 && fullSolvers[0]!.uid === opts.user.uid;
+        sole = fullSolvers.length === 1 && fullSolvers[0]!.uid === opts.user.uid;
       }
       await opts.achievements?.event(
         (s) =>
