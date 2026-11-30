@@ -1,0 +1,133 @@
+# Modeling periodic motion (2.1.9): Tier 1–3 practice. Tiers 4–5 are in periodic-models-advanced.yaml.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.trigonometry.periodic-models.period-of-model
+  title: "Period of a Sinusoidal Model"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Reading period and amplitude"
+  rating: 1060
+  responseSkills: { calculation: 1010, reading: 1020 }
+  variants:
+    - { k: '\dfrac{\pi}{6}', kv: 'pi/6', v: '12' }
+    - { k: '\dfrac{\pi}{12}', kv: 'pi/12', v: '24' }
+    - { k: '\dfrac{\pi}{2}', kv: 'pi/2', v: '4' }
+  stem: |
+    The depth of water in a harbor, in meters, $t$ hours after midnight is $d = 6 + 2\sin\left({{k}}\,t\right)$. Find the period of the depth, in hours.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The angle grows by $2\pi$ over one cycle, so the period is $\dfrac{2\pi}{{{k}}} = {{v}}$ hours.
+  verify: |
+    def answers(k, kv, v):
+        return {"a": 2*pi / sympify(kv)}
+
+- id: spec.trigonometry.periodic-models.greatest-value-model
+  title: "Greatest Value of a Model"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Reading period and amplitude"
+  rating: 1110
+  responseSkills: { calculation: 1060, reading: 1070 }
+  variants:
+    - { A: 3, D: 8, v: 11 }
+    - { A: 5, D: 20, v: 25 }
+    - { A: 1.5, D: 4, v: 5.5 }
+  stem: |
+    A spring's height above the floor, in centimeters, is $h = {{D}} + {{A}}\cos\left(\dfrac{\pi t}{2}\right)$ at $t$ seconds. Find its greatest height.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The midline is ${{D}}$ and the amplitude is ${{A}}$, so the greatest height is ${{D}} + {{A}} = {{v}}$ cm.
+  verify: |
+    def answers(A, D, v):
+        return {"a": nsimplify(A + D)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.trigonometry.periodic-models.build-ferris-wheel
+  title: "Building a Model for a Ferris Wheel"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Building a model from data"
+  rating: 1320
+  responseSkills: { calculation: 1270, reading: 1280 }
+  stem: |
+    A Ferris wheel's lowest point is 2 m above the ground and its highest is 20 m. It turns once every 12 minutes, and a rider starts at the lowest point. The rider's height after $t$ minutes is $h = D - A\cos(kt)$, with $A > 0$.
+  parts:
+    - id: a
+      prompt: "Find $A$."
+      answer: { type: numeric, key: '9' }
+    - id: b
+      prompt: "Find $D$."
+      answer: { type: numeric, key: '11' }
+    - id: c
+      prompt: "Find $k$."
+      answer: { type: numeric, key: '\frac{\pi}{6}', form: [exact] }
+  solution: |
+    (a) $A = \dfrac{20 - 2}{2} = 9$.
+    (b) $D = \dfrac{20 + 2}{2} = 11$.
+    (c) The period is 12, so $k = \dfrac{2\pi}{12} = \dfrac{\pi}{6}$.
+  verify: |
+    def answers():
+        return {"a": Rational(20 - 2, 2), "b": Rational(20 + 2, 2), "c": 2*pi/12}
+
+- id: spec.trigonometry.periodic-models.evaluate-model
+  title: "Evaluating a Model at a Given Time"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Solving problems with models"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { t: 1, v: '\frac{13}{2}' }
+    - { t: 2, v: '5+\frac{3\sqrt{3}}{2}' }
+    - { t: 3, v: '8' }
+  stem: |
+    The depth of water at a jetty, in meters, is $d = 5 + 3\sin\left(\dfrac{\pi t}{6}\right)$, where $t$ is the time in hours after midnight. Find the depth at $t = {{t}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    $d = 5 + 3\sin\left(\dfrac{{{t}}\pi}{6}\right) = {{v}}$ m.
+  verify: |
+    def answers(t, v):
+        return {"a": 5 + 3*sin(pi*t/6)}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.trigonometry.periodic-models.first-times-depth
+  title: "Times When the Depth Reaches 7 m"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Solving problems with models"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1400 }
+  stem: |
+    The depth of water at a jetty, in meters, is $d = 6 + 2\cos\left(\dfrac{\pi t}{6}\right)$, where $t$ is the time in hours after midnight. Find every time in the first 12 hours when the depth is 7 m.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: set, key: ['2', '10'] }
+  solution: |
+    $6 + 2\cos\left(\dfrac{\pi t}{6}\right) = 7$ gives $\cos\left(\dfrac{\pi t}{6}\right) = \dfrac{1}{2}$. Let $u = \dfrac{\pi t}{6}$, which runs from $0$ to $2\pi$. Then $u = \dfrac{\pi}{3}$ or $\dfrac{5\pi}{3}$, so $t = 2$ or $t = 10$ hours.
+  verify: |
+    def answers():
+        t = symbols("t")
+        return {"a": sorted(solveset(Eq(6 + 2*cos(pi*t/6), 7), t, Interval(0, 12)), key=float)}
+
+- id: spec.trigonometry.periodic-models.temperature-model
+  title: "Building a Daily Temperature Model"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Building a model from data"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1420, clarity: 1370 }
+  stem: |
+    A town's temperature in °C is lowest, 10, at 3 am and highest, 30, at 3 pm. Model it as $T = A\cos(k(t - h)) + D$ with $A > 0$, where $t$ is the number of hours after midnight. Find $A$, $D$, $k$ and a suitable $h$, then use the model to find the temperature at 9 am.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: ad, description: "Finds the midline and amplitude from the greatest and least values (D = 20, A = 10)", points: 1, dimension: calculation }
+          - { id: k, description: "Finds k from the period (3 am to 3 pm is half a period, so the period is 24 and k = π/12)", points: 1, dimension: reasoning }
+          - { id: h, description: "Gives a valid h, a time of a maximum (e.g. h = 15)", points: 1, dimension: reasoning }
+          - { id: nine, description: "Evaluates the model at t = 9 to get 20 °C", points: 1, dimension: calculation }
+          - { id: clear, description: "Clearly set out, with the model written in full", points: 1, dimension: clarity }
+  solution: |
+    $D = \dfrac{30 + 10}{2} = 20$ and $A = \dfrac{30 - 10}{2} = 10$. From the lowest to the highest takes 12 hours, which is half a period, so the period is 24 and $k = \dfrac{2\pi}{24} = \dfrac{\pi}{12}$. The maximum is at 3 pm, so $h = 15$.
+    $T = 10\cos\left(\dfrac{\pi}{12}(t - 15)\right) + 20$. At $t = 9$: $T = 10\cos\left(-\dfrac{\pi}{2}\right) + 20 = 20$ °C.
