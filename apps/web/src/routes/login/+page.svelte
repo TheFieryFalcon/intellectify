@@ -96,6 +96,7 @@
     {#if notice}<p class="notice" role="status">{notice}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
+  <p class="legal"><a href="/privacy">Privacy Policy</a></p>
 </div>
 
 <style>
@@ -112,4 +113,6 @@
   .link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; }
   .notice { color: var(--good); font-size: 13px; }
   .error { color: var(--bad); font-size: 13px; }
+  .legal { text-align: center; margin: -32px 0 0; font-size: 12px; }
+  .legal a { color: var(--muted); }
 </style>

@@ -25,6 +25,7 @@
   import { profileFor } from "$lib/profile.svelte";
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
+  import { isPublicPath } from "$lib/routes";
 
   let { children } = $props();
   startSession();
@@ -68,7 +69,7 @@
     return () => clearTimeout(t);
   });
 
-  const publicRoute = $derived(page.url.pathname.startsWith("/login") || page.url.pathname.startsWith("/auth"));
+  const publicRoute = $derived(isPublicPath(page.url.pathname));
   $effect(() => {
     if (session.ready && !session.user && !publicRoute) goto("/login", { replaceState: true });
   });

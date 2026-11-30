@@ -166,6 +166,7 @@
   <!-- Set on any device; the keys work on the phone keyboard (SPEC §7.2), saved to the account. -->
   {#if session.user}<ShiftKeySettings {profile} />{/if}
 
+  <p class="legal"><a href="/privacy">Privacy Policy</a></p>
 </div>
 
 <style>
@@ -196,6 +197,8 @@
   .actions { display: flex; gap: 8px; }
   .wrap > .card + .card { margin-top: 16px; }
   .admin { margin: -8px 0 16px; font-size: 14px; }
+  .legal { margin: 20px 0 0; font-size: 13px; }
+  .legal a { color: var(--muted); }
   .effort { display: flex; align-items: flex-start; gap: 14px; }
   .slider { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   /* Track: chosen (accent), available (track), locked without an own key (hatched). */
