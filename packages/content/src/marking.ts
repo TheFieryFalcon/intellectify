@@ -1,6 +1,6 @@
 /**
- * LLM rubric marking (SPEC §10): prompt, response schema and scoring. Shared by the /api/mark
- * Netlify function and the browser (bring-your-own key), so both mark the same way.
+ * LLM rubric marking (SPEC §10): prompt, response schema and scoring. Shared by the Worker
+ * (/api/mark) and the browser (bring-your-own key), so both mark the same way.
  * Browser-safe: no Node imports, and only type imports from the schema.
  */
 import type { QuestionT } from "./schema";
@@ -403,7 +403,7 @@ export async function markWithModels(opts: {
   reasoningEffort?: "low" | "medium" | "high";
   /** Per-model time limit, in ms. */
   timeout?: number;
-  /** Time limit for all attempts together, in ms (a Netlify function has 60 s). */
+  /** Time limit for all attempts together, in ms (kept from the old 60 s function limit; Workers have no wall-clock limit while the client waits). */
   budget?: number;
   /** Independent marks per answer, combined by consensus(). */
   samples?: number;
@@ -439,7 +439,7 @@ export async function markWithModels(opts: {
 
 /** Largest photo accepted for transcription, as a data URL (≈ 3 MB of image). */
 export const MAX_IMAGE_DATA_URL = 4_000_000;
-/** Photos per transcription (pages of one answer), and their combined size (a Netlify function takes 6 MB). */
+/** Photos per transcription (pages of one answer), and their combined size (kept from the old 6 MB function limit; Workers take 100 MB). */
 export const MAX_IMAGES = 6;
 export const MAX_IMAGES_TOTAL = 5_500_000;
 

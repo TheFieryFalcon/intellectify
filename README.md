@@ -56,13 +56,14 @@ known skills, and each answer key passing its own checker). Nothing is written i
 
 ## Deploy
 
-Netlify project: `intellectify-klkn` (https://intellectify-klkn.netlify.app). It builds with `pnpm build` and
-publishes `apps/web/build` (see `netlify.toml`).
+Cloudflare Worker `intellectify` (https://intellectify.net), built by Cloudflare Workers Builds from this
+repository with `pnpm build`, then `npx wrangler deploy` (config: `wrangler.jsonc`). See SPEC §17.1a.
 
-The free plan allows about 20 production deploys a month (15 of 300 credits each), so:
+- `main` deploys production, and merging to `main` is the release step. Other branches get a preview URL.
+- Secrets (Worker → Settings → Variables and Secrets): `GROQ_API_KEY`, `GEMINI_API_KEY`,
+  `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`.
+- Firebase **Authentication → Settings → Authorized domains** must list `intellectify.net` (and the
+  `workers.dev` address for previews) so Google sign-in works there.
+- Run it locally: `pnpm build`, then `npx wrangler dev --var MARK_SKIP_AUTH:1`.
 
-- the production branch is `main`, and merging to `main` is the release step;
-- branch deploys stay off, so day-to-day pushes to working branches cost nothing, and deploy previews for pull requests are free;
-- `netlify.toml` cancels builds when a push changes nothing that ends up on the site (for example docs only). No environment
-variables are needed. Add the Netlify domain to Firebase **Authentication → Settings → Authorized domains**
-so Google sign-in works there.
+The old Netlify project (`intellectify-klkn`) only redirects to intellectify.net (`netlify.toml`).

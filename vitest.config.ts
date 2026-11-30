@@ -17,7 +17,7 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ["packages/*/test/**/*.test.ts", "apps/web/src/**/*.test.ts", "netlify/**/*.test.ts"],
+    include: ["packages/*/test/**/*.test.ts", "apps/web/src/**/*.test.ts", "worker/**/*.test.ts"],
     testTimeout: 20000,
   },
 });

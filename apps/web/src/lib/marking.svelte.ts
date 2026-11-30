@@ -53,7 +53,7 @@ export async function jobQuestion(job: Pick<MarkingJob, "course" | "skill" | "qu
 
 /**
  * Quiz and Challenge questions (SPEC §8) live in review files, not practice pools: look in the review pools
- * of the skill's section and unit, as the server does (netlify/lib/mark.ts).
+ * of the skill's section and unit, as the server does (worker/lib/mark.ts).
  */
 async function reviewQuestion(course: string, skill: string, id: string): Promise<QuestionT | undefined> {
   const bundle = await loadCourse(fetch, course);

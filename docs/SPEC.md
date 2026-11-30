@@ -105,6 +105,7 @@
   - [16.6 Platform and accessibility](#166-platform-and-accessibility)
 - [17. Architecture](#17-architecture)
   - [17.1 Stack](#171-stack)
+  - [17.1a Hosting (implemented)](#171a-hosting-implemented)
   - [17.2 Client-side logic](#172-client-side-logic)
   - [17.3 Firestore data model (sketch)](#173-firestore-data-model-sketch)
   - [17.4 Repository layout](#174-repository-layout)
@@ -162,7 +163,7 @@ Sign-in uses **Google** or **email and password** (Firebase Auth, project `intel
 - **Continue anonymously** (Firebase anonymous auth) lets anyone try the site without an account. Anonymous accounts stay off leaderboards; their maths-mark placement is asked once per browser and reused by later anonymous accounts.
 - **Limit: 5 questions.** Once an anonymous account has answered 5 questions (resolved in any mode, or written answers submitted for marking), the next question opens a **Keep your progress** dialog that can't be closed: continue with Google, sign up with email, or log in. Pages without a question (the map, leaderboards, tutorials) stay open. The count is kept in the browser as each answer lands, so a reload doesn't reset it.
 - **Progress comes along.** Signing up (Google or email) adds the login to the anonymous account, so the account and all its data stay as they are. Logging in to an account that already exists (or choosing a Google account that already has one) merges the anonymous progress into it: per skill, the state with more resolved questions wins; XP and problem counts add up; earned achievements combine; written answers and their marks are copied; the account keeps its own placement, daily record and name. The anonymous account's data is left behind, unused. The page then reloads as the permanent account.
-- **Deploy previews have no limit**, for testing (Netlify builds them with `CONTEXT=deploy-preview`).
+- **Deploy previews have no limit**, for testing (Cloudflare Workers Builds of any branch but `main`; §17.1a).
 
 ---
 
@@ -476,7 +477,7 @@ Graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are handled t
   - **Shift keys:** every key on the 123 tab has a shifted symbol, shown small in the key's top corner (like the labels printed above calculator keys). The app writes answers rather than computing, so the defaults are notation: the ClassPad II's own shifts that produce notation (1–3 sin cos tan, 4 eˣ, 5 ln, 6 log base, 0 π, . i, ÷ fraction, ^ √, ( [, ) ], and (−) ⇒ on ∀); its Specialist shifts as the notation they stand for (7 d/dx, 8 ≈, 9 cis, y f(x)); and common answer symbols in memorable pairs elsewhere (+ ±, − ∓, = ≠, × ·, z ≤, n ≥, e ∞, x θ, π °, i |z|, x² prime, √ nth root, ∫ without limits). **Settings › Shift keys** (marked "Mobile only", but shown and editable on every device) draws a copy of the 123 tab, each key showing its Shift symbol in the corner (outlined when changed); tapping or clicking a key opens a picker with **Default**, **Same key**, the editing commands (Copy, Cut, Paste, Undo) and every keypad key by group. Choices are saved to the account (only those changed from the defaults), so a student can set them on a computer and use them on their phone; a saved choice that is no longer offered falls back to the default.
   - **Written answers are edited as they read (WYSIWYG):** words are plain text and mathematics sits inline as live maths, never raw LaTeX. Maths starts where a keypad key is pressed, where **Maths** is pressed, or where **$** is typed; arrow keys past either end, Enter or $ of a piece of maths go back to the words, and Backspace in empty maths removes it. Pasted text with $…$ becomes maths. The answer is stored, marked and shown elsewhere as text with mathematics between $ signs. On computers the keypad sits under the answer; on phones the maths keyboard appears inside the maths.
 - **Handwriting (implemented).** **Handwrite** under any answer opens a pad: write with a stylus (or a finger or mouse; once a pen is used, touches are ignored), then **Read**. The typeset result is shown to check, then **Use this** puts it in the answer box last used (as maths in a written answer). Undo and Clear work on strokes.
-  - **MyScript iink** reads the strokes, through the Netlify Function **`/api/ink`**: it holds the owner's application and HMAC keys (`MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`), signs each request (HMAC-SHA512 of the body, keyed by both keys), and calls the Cloud REST batch API for LaTeX. Signed-in students only; at most 400 strokes and 20,000 points; nothing is stored.
+  - **MyScript iink** reads the strokes, through the Worker route **`/api/ink`**: it holds the owner's application and HMAC keys (`MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`), signs each request (HMAC-SHA512 of the body, keyed by both keys), and calls the Cloud REST batch API for LaTeX. Signed-in students only; at most 400 strokes and 20,000 points; nothing is stored.
   - **AI fallback:** when MyScript's shared monthly quota (2,000 requests on the free tier) runs out, the function answers 429 and that browser skips MyScript until next month; a picture of the ink goes to the vision reader instead (the student's own key, else the free photo reader, §10.5), marked "Read by AI: check it". Any other MyScript failure falls back the same way for that one request.
   - **Settings › General › Handwriting pad** turns the pad on or off (on by default).
 - **Paste detector (implemented, every answer).** Answers are the student's own writing, in every mode (practice, quizzes, Challenges, daily, revision, shared problems, and monthly problems when they arrive):
@@ -699,7 +700,7 @@ Word problems change their story each time, not just their numbers, so they don'
 - **Any valid method.** A part judged complete gets every criterion in full. Otherwise each criterion is met by the step in the student's own method that serves the same purpose (different origin, base vectors, theorem…); points are lost only for listed errors and missing steps, and an error loses points once, where it happens: a later step that correctly applies a valid method to the student's own earlier result keeps its points (follow-through), unless the error made it trivial. Rubric criteria name their purpose and give the model solution's way as an example.
 
 ### 10.2 Providers and transport
-- **Default: free tier.** A **Netlify Function `/api/mark`** holds the owner's free-tier key (Groq; see As built) and calls the model **synchronously**. Over quota, it returns **429**.
+- **Default: free tier.** The Worker route **`/api/mark`** holds the owner's free-tier key (Groq; see As built) and calls the model **synchronously**. Over quota, it returns **429**.
 - **Async UX with a client retry queue:**
   - The submission is saved as a pending job in Firestore (`users/{uid}/markingJobs`).
   - The UI shows "Marking…" and the student **keeps practicing**.
@@ -719,7 +720,7 @@ Word problems change their story each time, not just their numbers, so they don'
   - Jobs live in `users/{uid}/markingJobs`. The open app marks one at a time and retries with backoff (15 s, doubling, up to 30 min; Retry-After wins if longer).
   - Every written answer is listed at `/{course}/marked`.
   - An appeal moves θ by K·w·(new − old), which is exact because the expected score is unchanged, and corrects the gate count. XP isn't clawed back.
-  - The key is the Netlify environment variable `GEMINI_API_KEY`, scoped to Functions.
+  - The key is the Worker secret `GEMINI_API_KEY`.
 
 ### 10.3 Appeals
 - One appeal per answer, on the kept submission (§6.3); none in Iterate Mode (§6.4). The student writes an argument.
@@ -791,7 +792,7 @@ There is **no second-model cross-check** (another model solving every question i
 Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for concision.
 
 ### 11.3 Build
-`npm run build:content` validates everything and emits static JSON bundles (per course, per skill) deployed with the site to the Netlify CDN. This costs no Firestore reads.
+`npm run build:content` validates everything and emits static JSON bundles (per course, per skill) deployed with the site as Cloudflare static files. This costs no Firestore reads.
 
 ### 11.4 Error reports (implemented)
 1. **Report error** sits next to Share on every question (practice, quizzes, Challenges, daily, revision, shared problems, the Questions page) and at the end of every tutorial. It opens a dialog with one field, *What's wrong?* (up to 2,000 characters).
@@ -1077,7 +1078,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
   From Ruby up, the level number and progress bar also take on the tier's material. All motion respects reduced-motion settings. A preview of every tier is at `/dev/tiers`.
 - XP has its own **leaderboard** (§12.2): all time, this month and this week.
 
-**Storage.** Total XP lives on `users/{uid}` and is mirrored to `publicProfiles/{uid}` for leaderboards (§12.2: batched, not per answer). Practice XP is computed client-side, so it falls under the accepted client-side trust risk (§19). Competitive XP is awarded by Netlify Functions.
+**Storage.** Total XP lives on `users/{uid}` and is mirrored to `publicProfiles/{uid}` for leaderboards (§12.2: batched, not per answer). Practice XP is computed client-side, so it falls under the accepted client-side trust risk (§19). Competitive XP is awarded by the Worker.
 
 ---
 
@@ -1816,7 +1817,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Why speed is allowed here:** Race is the one place where speed matters, deliberately limited to retrieval-level questions, as a warm-up and fluency drill.
 
 ### 15.6 Architecture for competitive play
-- **Server-checked.** In games, answers are checked and recorded by Netlify Functions, which also resolve every round, so the game state can't be edited by a client.
+- **Server-checked.** In games, answers are checked and recorded by the Worker, which also resolve every round, so the game state can't be edited by a client.
   - Because competitive questions share the practice pool, their answer keys are in the public content bundle. A determined player could look one up mid-game.
   - This is accepted for a small group, like the client-side trust risk (§19). If it becomes a problem, the fix is to move all answer keys server-side.
 - **Functions:**
@@ -1828,7 +1829,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
   - `games/{gameId}/orders/{uid_round}`: each player's orders, written by that player and validated by the resolver;
   - only functions write game state.
 - **Live updates:** clients follow game documents with real-time listeners.
-- **Netlify credits:** functions use a small amount of compute, well within the free plan's credits (§17.5). No extra production deploys are needed.
+- **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
 - **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
 
 ### 15.7 Elo ratings
@@ -1849,7 +1850,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 
 **Display and storage:**
 - Elo shows next to names in lobbies, on profiles (current and peak, per mode) and on per-mode leaderboards (§12.2).
-- Ratings live in `users/{uid}/ratings/{mode}` (rating, games played, peak, provisional) and are written only by Netlify Functions, never by clients (§15.6).
+- Ratings live in `users/{uid}/ratings/{mode}` (rating, games played, peak, provisional) and are written only by the Worker, never by clients (§15.6).
 - Elo is shared across all courses for now. If course scope turns out to matter, ratings could be split per course later (§19).
 
 ---
@@ -1912,7 +1913,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 ### 16.4c Share a problem
 - **Share** on every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) and on each question in the Questions lists sends a link to **that exact problem**: `/<course>/problem/<question id>?v=<variant>&w=<slot>.<index>,…`. The link carries the numeric variant and word picks, so the person opening it sees the same numbers and names. Nothing is stored; no reads or writes.
 - On phones the system share sheet opens; elsewhere the link is copied ("Link copied").
-- **Link previews:** pasted into Discord, Slack, iMessage and the like, the link unfurls with the question's title and **Try this Tier 3 Mathematics Specialist problem in Intellectify** under it. The site is a single-page app, so a Netlify edge function (`netlify/edge-functions/share-preview.ts`) adds these Open Graph tags to index.html for link-preview crawlers only, reading the title and tier from the course's question index. People get the page unchanged.
+- **Link previews:** pasted into Discord, Slack, iMessage and the like, the link unfurls with the question's title and **Try this Tier 3 Mathematics Specialist problem in Intellectify** under it. The site is a single-page app, so the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) adds these Open Graph tags to index.html for link-preview crawlers only, reading the title and tier from the course's question index. People get the page unchanged.
 - Opening the link shows the problem with its skill, to answer like practice (θ, XP, achievements; written answers are marked as usual; history mode "Shared"). If the question has changed since the link was made (a variant or word list no longer fits), it is served with fresh numbers and names and says so.
 
 ### 16.4d The current question stays until answered
@@ -1952,9 +1953,16 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 | Handwriting | MyScript iink (Cloud REST, free tier), via `/api/ink`; a vision model when its quota runs out |
 | Auth | Firebase Auth (Google + email; anonymous to try it: 5 questions, then sign up or log in with progress kept (§2.1a); no limit on deploy previews; kept off public leaderboards) |
 | Database | Cloud Firestore (Spark free plan) |
-| Hosting | **Netlify** (static site + CDN for content bundles) |
-| Server functions | **Netlify Functions**: `/api/mark`, `/api/transcribe`, `/api/ink` (hold the marking, photo and handwriting keys as env vars); Phase 3 adds game creation, server-side answer checking and round resolution (§15.6) |
+| Hosting | **Cloudflare Workers** with static assets at **intellectify.net** (app + content bundles; §17.1a) |
+| Server functions | **The same Worker**: `/api/mark`, `/api/transcribe`, `/api/ink` (hold the marking, photo and handwriting keys as Worker secrets); Phase 3 adds game creation, server-side answer checking and round resolution (§15.6) |
 | Offline tooling | Node/TS scripts + Python (SymPy) for verification |
+
+### 17.1a Hosting (implemented)
+- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*` and `/<course>/problem/*` (link previews, §16.4c) run Worker code; everything else is a static file.
+- **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
+- **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
+- **Builds:** Cloudflare Workers Builds, connected to the GitHub repository. `main` deploys production; other branches upload a preview version with its own URL, built with `deploy-preview` context (no anonymous limit, §2.1a).
+- **Old address:** `intellectify-klkn.netlify.app` answers every path with a 301 to the same path on intellectify.net (`netlify.toml`). Browser storage and sign-ins belong to each address, so people sign in again once on the new one; an anonymous trial left on the old address isn't carried over.
 
 ### 17.2 Client-side logic
 - **Saved progress is never overwritten by a failed or stale load (implemented).** Progress that is later saved back (profile, course progress, achievements, Challenge progress, marking jobs) is read **from the server only**, never Firestore's local cache: at sign-in the app writes the "last seen" fields, which leaves a partial copy of the profile in the cache, and a cached read on a slow connection once returned that partial copy as the whole profile, resetting a student. Loading retries twice (after 0.6 s and 1.8 s; a read straight after switching from an anonymous session to a real account can go out with the old sign-in and be refused). If it still fails, that session saves nothing (no XP, daily record, public mirror, counters, skill states or achievements), skips onboarding, and a banner says so with the error code and a Reload button. XP is saved by increment; the daily record, the activity counters and the public mirror are saved whole, so before saving them the app reads the latest saved profile and keeps the newer daily record, the higher XP and, per period, the newer or larger counters: an out-of-date tab or device never lowers them. **Sign-in writes nothing until the profile has loaded:** the "last seen" name and email are saved only after the load, because written at sign-in, at the same moment, they let Firestore answer the load with just those few fields (it reran onboarding and granted a second visit bonus). The app also waits for Firebase to restore the session before deciding whether anyone is signed in, and a profile that looks new (no maths mark, never visited) is read once more, 1.5 s later, before it is believed. Two more guards: **Firestore rules refuse any write that lowers XP** on `users/{uid}` or `publicProfiles/{uid}` (the whole batch fails, so the counters saved with it are kept too), and the app **checks for a new deploy every minute** and loads it at the next page change, so a tab never keeps running an old version.
@@ -1996,12 +2004,14 @@ content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
 scripts/               SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py)
-netlify/functions/     mark, transcribe, ink
+worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview)
+netlify/               redirect page for the old Netlify address
 ```
 
 ### 17.5 Free-tier budget notes
 - Firestore Spark: 50k reads / 20k writes per day. That's comfortable for a small group, because content is served from the CDN, not Firestore.
-- Netlify free plan: 300 credits a month. Each production deploy costs 15, so merging to `main` is the release step and doc-only changes skip the build (`netlify.toml`). Functions (marking, Phase 3 game rounds) use a small amount of compute credit.
+- Cloudflare Workers free plan: 100,000 Worker requests a day and about 10 ms of CPU per request; static files don't count as Worker requests, and time spent waiting on the marking models isn't CPU time. Merging to `main` is the release step.
+- Netlify free plan (redirect only): it rebuilds only when `netlify.toml` or `netlify/` changes, so it costs no deploy credits day to day.
 - Groq free tier (marking) and Gemini free tier (photos and the handwriting fallback): rate-limited, so the client retry queue absorbs bursts.
 - MyScript: a shared monthly quota (2,000 requests); past it, the AI reader takes over until next month (§7.2).
 

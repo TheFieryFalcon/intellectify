@@ -1,4 +1,4 @@
-/** Netlify's build context: "production", "deploy-preview", "branch-deploy", or "dev" locally (vite.config.ts). */
+/** The build's deploy context: "production", "deploy-preview" (Workers Builds of any branch but main), or "dev" locally (vite.config.ts). */
 export const deployContext = typeof __DEPLOY_CONTEXT__ !== "undefined" ? __DEPLOY_CONTEXT__ : "dev";
 
 /** The owner's Firebase account; firestore.rules `admin()` names the same IDs. */

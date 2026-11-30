@@ -34,14 +34,13 @@ export interface Deps {
   transcribeModels?: string[];
   fetch: typeof fetch;
   verify?: (token: string) => Promise<string>;
-  /** Read a built content file (path under content/) from disk; null if it isn't bundled. */
+  /** Read a built content file (path under content/) from the deploy's static files; null if it isn't there. */
   readContent?: (path: string) => Promise<unknown | null>;
 }
 
 /**
- * A built content file: from the files bundled with the function, else over HTTP from this deploy.
- * Disk first, because deploys behind a login (e.g. previews with team SSO) refuse the function's own
- * HTTP request with a 401.
+ * A built content file: from the Worker's static files, else over HTTP from this deploy (tests, or a host
+ * without them). Static files first: no request to itself, and nothing a login in front of a preview can refuse.
  */
 async function loadContent(deps: Deps, origin: string, path: string): Promise<unknown | null> {
   const local = await deps.readContent?.(path).catch(() => null);
@@ -69,7 +68,7 @@ export async function verifyFirebaseToken(token: string, project: string): Promi
 }
 
 /** Only signed-in students (a valid Firebase ID token) may use the owner's key. Returns a 401, or null if allowed. */
-export async function authorize(req: Request, deps: Deps): Promise<Response | null> {
+export async function authorize(req: Request, deps: Pick<Deps, "firebaseProject" | "verify">): Promise<Response | null> {
   if (!deps.firebaseProject) return null;
   const token = req.headers.get("Authorization")?.match(/^Bearer (.+)$/)?.[1];
   if (!token) return fail(401, "sign in to use marking");
@@ -176,21 +175,17 @@ export async function handleMark(req: Request, deps: Deps): Promise<Response> {
   }
 }
 
-export const depsFromEnv = (get: (k: string) => string | undefined): Deps => ({
+/**
+ * Deps from the Worker's environment. `readContent` reads a built content file from the Worker's own static
+ * files (no HTTP request to itself). `fetch` is wrapped because Workers refuse it called as `deps.fetch`.
+ */
+export const depsFromEnv = (get: (k: string) => string | undefined, readContent?: Deps["readContent"]): Deps => ({
   key: get("GEMINI_API_KEY"),
   firebaseProject: get("MARK_SKIP_AUTH") === "1" ? null : (get("FIREBASE_PROJECT_ID") ?? "intellectify-4357c"),
   models: MARKING_MODELS,
   groqKey: get("GROQ_API_KEY"),
   groqModels: get("GROQ_MODELS")?.split(",").map((s) => s.trim()).filter(Boolean),
   transcribeModels: get("TRANSCRIBE_MODELS")?.split(",").map((s) => s.trim()).filter(Boolean) ?? TRANSCRIBE_MODELS,
-  fetch,
-  readContent: async (path) => {
-    const { readFile } = await import("node:fs/promises");
-    const { join } = await import("node:path");
-    try {
-      return JSON.parse(await readFile(join(process.cwd(), "apps/web/build/content", path), "utf8"));
-    } catch {
-      return null;
-    }
-  },
+  fetch: (input, init) => fetch(input, init),
+  readContent,
 });

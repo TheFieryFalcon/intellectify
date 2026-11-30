@@ -15,7 +15,7 @@ declare namespace svelteHTML {
   }
 }
 declare global {
-  /** Netlify build context: "production", "deploy-preview", "branch-deploy", or "dev" locally (vite.config.ts). */
+  /** Deploy context: "production", "deploy-preview", or "dev" locally (vite.config.ts, backend/deploy-context.ts). */
   const __DEPLOY_CONTEXT__: string;
 }
 export {};
