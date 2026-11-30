@@ -68,7 +68,12 @@
     (c) The period is 12, so $k = \dfrac{2\pi}{12} = \dfrac{\pi}{6}$.
   verify: |
     def answers():
-        return {"a": Rational(20 - 2, 2), "b": Rational(20 + 2, 2), "c": 2*pi/12}
+        lo, hi, period = 2, 20, 12
+        A, D, k = Rational(hi - lo, 2), Rational(hi + lo, 2), 2*pi/period
+        t = symbols("t")
+        h = D - A*cos(k*t)
+        assert h.subs(t, 0) == lo and h.subs(t, period/2) == hi and simplify(h.subs(t, t + period) - h) == 0
+        return {"a": A, "b": D, "c": k}
 
 - id: spec.trigonometry.periodic-models.evaluate-model
   title: "Evaluating a Model at a Given Time"
@@ -116,18 +121,37 @@
   skills: { primary: spec.trigonometry.periodic-models }
   subsection: "Building a model from data"
   rating: 1450
-  responseSkills: { calculation: 1400, reasoning: 1420, clarity: 1370 }
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
   stem: |
-    A town's temperature in °C is lowest, 10, at 3 am and highest, 30, at 3 pm. Model it as $T = A\cos(k(t - h)) + D$ with $A > 0$, where $t$ is the number of hours after midnight. Find $A$, $D$, $k$ and a suitable $h$, then use the model to find the temperature at 9 am.
+    A town's temperature in °C runs through one cycle each day. It is lowest, 10, at 3 am and highest, 30, at 3 pm. Model it as $T = A\cos(k(t - h)) + D$ with $A > 0$, $k > 0$ and $0 \le h < 24$, where $t$ is the number of hours after midnight.
   parts:
     - id: a
-      rubric:
-        criteria:
-          - { id: ad, description: "Finds the midline and amplitude from the greatest and least values (D = 20, A = 10)", points: 1, dimension: calculation }
-          - { id: k, description: "Finds k from the period (3 am to 3 pm is half a period, so the period is 24 and k = π/12)", points: 1, dimension: reasoning }
-          - { id: h, description: "Gives a valid h, a time of a maximum (e.g. h = 15)", points: 1, dimension: reasoning }
-          - { id: nine, description: "Evaluates the model at t = 9 to get 20 °C", points: 1, dimension: calculation }
-          - { id: clear, description: "Clearly set out, with the model written in full", points: 1, dimension: clarity }
+      prompt: "Find $A$."
+      answer: { type: numeric, key: '10' }
+    - id: b
+      prompt: "Find $D$."
+      answer: { type: numeric, key: '20' }
+    - id: c
+      prompt: "Find $k$."
+      answer: { type: numeric, key: '\frac{\pi}{12}', form: [exact] }
+    - id: d
+      prompt: "Find $h$."
+      answer: { type: numeric, key: '15' }
+    - id: e
+      prompt: "Use the model to find the temperature at 9 am."
+      answer: { type: numeric, key: '20' }
   solution: |
-    $D = \dfrac{30 + 10}{2} = 20$ and $A = \dfrac{30 - 10}{2} = 10$. From the lowest to the highest takes 12 hours, which is half a period, so the period is 24 and $k = \dfrac{2\pi}{24} = \dfrac{\pi}{12}$. The maximum is at 3 pm, so $h = 15$.
-    $T = 10\cos\left(\dfrac{\pi}{12}(t - 15)\right) + 20$. At $t = 9$: $T = 10\cos\left(-\dfrac{\pi}{2}\right) + 20 = 20$ °C.
+    (a), (b) $A = \dfrac{30 - 10}{2} = 10$ and $D = \dfrac{30 + 10}{2} = 20$.
+    (c) One cycle a day means the period is 24 hours, so $k = \dfrac{2\pi}{24} = \dfrac{\pi}{12}$.
+    (d) The cosine is greatest when $t - h = 0$, and the greatest temperature is at 3 pm, so $h = 15$.
+    (e) $T = 10\cos\left(\dfrac{\pi}{12}(9 - 15)\right) + 20 = 10\cos\left(-\dfrac{\pi}{2}\right) + 20 = 20$ °C.
+  verify: |
+    def answers():
+        t = symbols("t")
+        lo, t_lo, hi, t_hi = 10, 3, 30, 15
+        A, D = Rational(hi - lo, 2), Rational(hi + lo, 2)
+        k = 2*pi/24
+        h = t_hi
+        T = A*cos(k*(t - h)) + D
+        assert T.subs(t, t_lo) == lo and T.subs(t, t_hi) == hi
+        return {"a": A, "b": D, "c": k, "d": h, "e": T.subs(t, 9)}

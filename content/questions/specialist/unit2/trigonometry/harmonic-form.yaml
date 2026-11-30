@@ -30,11 +30,11 @@
   rating: 1150
   responseSkills: { calculation: 1100 }
   variants:
-    - { a: '1', b: '1', av: '1', bv: '1', v: '\frac{\pi}{4}' }
-    - { a: '1', b: '\sqrt{3}', av: '1', bv: 'sqrt(3)', v: '\frac{\pi}{3}' }
-    - { a: '\sqrt{3}', b: '1', av: 'sqrt(3)', bv: '1', v: '\frac{\pi}{6}' }
+    - { a: '1', b: '1', av: '1', bv: '1', e: '\cos x + \sin x', v: '\frac{\pi}{4}' }
+    - { a: '1', b: '\sqrt{3}', av: '1', bv: 'sqrt(3)', e: '\cos x + \sqrt{3}\sin x', v: '\frac{\pi}{3}' }
+    - { a: '\sqrt{3}', b: '1', av: 'sqrt(3)', bv: '1', e: '\sqrt{3}\cos x + \sin x', v: '\frac{\pi}{6}' }
   stem: |
-    ${{a}}\cos x + {{b}}\sin x = R\cos(x - \alpha)$, where $R > 0$ and $0 < \alpha < \dfrac{\pi}{2}$. Find $\alpha$.
+    ${{e}} = R\cos(x - \alpha)$, where $R > 0$ and $0 < \alpha < \dfrac{\pi}{2}$. Find $\alpha$.
   parts:
     - id: a
       prompt: $\alpha =$
@@ -42,7 +42,7 @@
   solution: |
     Matching coefficients gives $\tan\alpha = \dfrac{{{b}}}{{{a}}}$, so $\alpha = {{v}}$.
   verify: |
-    def answers(a, b, av, bv, v):
+    def answers(a, b, av, bv, e, v):
         return {"a": atan(sympify(bv) / sympify(av))}
 
 # ─────────────── Tier 2 ───────────────
@@ -53,19 +53,19 @@
   rating: 1290
   responseSkills: { calculation: 1240 }
   variants:
-    - { a: 5, b: 12, v: 13 }
-    - { a: 2, b: 2, v: '2\sqrt{2}' }
-    - { a: -6, b: 8, v: 10 }
-    - { a: 1, b: -1, v: '\sqrt{2}' }
+    - { a: 5, b: 12, e: '5\cos x + 12\sin x', v: 13 }
+    - { a: 2, b: 2, e: '2\cos x + 2\sin x', v: '2\sqrt{2}' }
+    - { a: -6, b: 8, e: '-6\cos x + 8\sin x', v: 10 }
+    - { a: 1, b: -1, e: '\cos x - \sin x', v: '\sqrt{2}' }
   stem: |
-    Find the greatest value of $y = ({{a}})\cos x + ({{b}})\sin x$.
+    Find the greatest value of $y = {{e}}$.
   parts:
     - id: a
       answer: { type: numeric, key: '{{v}}', form: [exact] }
   solution: |
     The greatest value is $R = \sqrt{({{a}})^2 + ({{b}})^2} = {{v}}$.
   verify: |
-    def answers(a, b, v):
+    def answers(a, b, e, v):
         return {"a": sqrt(a**2 + b**2)}
 
 - id: spec.trigonometry.harmonic-form.express-sine-form
@@ -92,8 +92,8 @@
   title: "Solving √3 sin x − cos x = 1"
   skills: { primary: spec.trigonometry.harmonic-form }
   subsection: "Solving a cos x + b sin x = c"
-  rating: 1380
-  responseSkills: { calculation: 1330, reasoning: 1350 }
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
   stem: |
     Solve $\sqrt{3}\sin x - \cos x = 1$ for $0 \le x \le 2\pi$.
   parts:
@@ -108,6 +108,10 @@
         x = symbols("x")
         sols = sorted(solveset(Eq(2*sin(x - pi/6), 1), x, Interval(0, 2*pi)), key=float)
         assert all(simplify(sqrt(3)*sin(v) - cos(v) - 1) == 0 for v in sols)
+        import math
+        g = lambda v: math.sqrt(3)*math.sin(v) - math.cos(v) - 1
+        grid = [2*math.pi*i/19997 for i in range(19998)]
+        assert len(sols) == sum(1 for p, q in zip(grid, grid[1:]) if g(p)*g(q) < 0), "a root is missing"
         return {"a": sols}
 
 # ─────────────── Tier 3 ───────────────
@@ -115,8 +119,8 @@
   title: "Solving 3 cos x + 3√3 sin x = 3√3"
   skills: { primary: spec.trigonometry.harmonic-form }
   subsection: "Solving a cos x + b sin x = c"
-  rating: 1440
-  responseSkills: { calculation: 1390, reasoning: 1410 }
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
   stem: |
     Solve $3\cos x + 3\sqrt{3}\sin x = 3\sqrt{3}$ for $0 \le x \le 2\pi$.
   parts:
@@ -131,6 +135,10 @@
         x = symbols("x")
         sols = sorted(solveset(Eq(6*cos(x - pi/3), 3*sqrt(3)), x, Interval(0, 2*pi)), key=float)
         assert all(simplify(3*cos(v) + 3*sqrt(3)*sin(v) - 3*sqrt(3)) == 0 for v in sols)
+        import math
+        g = lambda v: 3*math.cos(v) + 3*math.sqrt(3)*math.sin(v) - 3*math.sqrt(3)
+        grid = [2*math.pi*i/19997 for i in range(19998)]
+        assert len(sols) == sum(1 for p, q in zip(grid, grid[1:]) if g(p)*g(q) < 0), "a root is missing"
         return {"a": sols}
 
 - id: spec.trigonometry.harmonic-form.least-value-and-where

@@ -90,27 +90,28 @@
   rating: 1340
   responseSkills: { calculation: 1290, reading: 1300 }
   variants:
-    - { a: 3, c: 1, v: 4 }
-    - { a: 2, c: -3, v: -1 }
-    - { a: 5, c: 2, v: 7 }
+    - { a: 3, c: 1, cs: '+ 1', v: 4 }
+    - { a: 2, c: -3, cs: '- 3', v: -1 }
+    - { a: 5, c: 2, cs: '+ 2', v: 7 }
   stem: |
-    The graph of $y = {{a}}\sec x + ({{c}})$ has branches that open upward and branches that open downward. Find the least value of $y$ on the branches that open upward.
+    The graph of $y = {{a}}\sec x {{cs}}$ has branches that open upward and branches that open downward. Find the least value of $y$ on the branches that open upward.
   parts:
     - id: a
       answer: { type: numeric, key: '{{v}}' }
   solution: |
-    The upward branches start where $\sec x = 1$, so the least value is ${{a}}(1) + ({{c}}) = {{v}}$.
+    The upward branches start where $\sec x = 1$, so the least value is ${{a}}(1) {{cs}} = {{v}}$.
   verify: |
-    def answers(a, c, v):
-        return {"a": a*1 + c}
+    def answers(a, c, cs, v):
+        x = symbols("x")
+        return {"a": minimum(a*sec(x) + c, x, Interval.open(-pi/2, pi/2))}
 
 # ─────────────── Tier 3 ───────────────
 - id: spec.trigonometry.reciprocal.cosec-double-angle
   title: "Solving cosec 2x = −2"
   skills: { primary: spec.trigonometry.reciprocal }
   subsection: "Exact values and equations"
-  rating: 1440
-  responseSkills: { calculation: 1390, reasoning: 1410 }
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
   stem: |
     Solve $\operatorname{cosec} 2x = -2$ for $0 \le x \le \pi$.
   parts:
@@ -128,8 +129,8 @@
   title: "Asymptotes of a Shifted sec Graph"
   skills: { primary: spec.trigonometry.reciprocal }
   subsection: "Transformed reciprocal graphs"
-  rating: 1470
-  responseSkills: { calculation: 1420, reasoning: 1440 }
+  rating: 1390
+  responseSkills: { calculation: 1340, reasoning: 1380 }
   stem: |
     Find the $x$-values of the vertical asymptotes of $y = \sec\left(2x - \dfrac{\pi}{3}\right)$ for $0 \le x \le \pi$.
   parts:
@@ -147,8 +148,8 @@
   title: "Matching a Cosecant Graph to Its Equation"
   skills: { primary: spec.trigonometry.reciprocal }
   subsection: "Graphs of sec, cosec and cot"
-  rating: 1400
-  responseSkills: { reading: 1360 }
+  rating: 1320
+  responseSkills: { reading: 1280 }
   stem: |
     ```diagram
     view: [-0.6, 6.9, -5, 6]
@@ -178,18 +179,22 @@
   title: "Where sec x + tan x Is Undefined"
   skills: { primary: spec.trigonometry.reciprocal }
   subsection: "Defining sec, cosec and cot"
-  rating: 1420
-  responseSkills: { reasoning: 1410, calculation: 1370, clarity: 1330 }
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
   stem: |
-    Let $f(x) = \sec x + \tan x$. Find the values of $x$ in $0 \le x \le 2\pi$ where $f(x)$ is undefined, explaining why, and find the exact value of $f\left(\dfrac{\pi}{4}\right)$.
+    Let $f(x) = \sec x + \tan x$.
   parts:
     - id: a
-      rubric:
-        criteria:
-          - { id: rewrite, description: "Writes both functions with a denominator of cos x (e.g. sec x = 1/cos x and tan x = sin x / cos x), so that only cos x = 0 can cause trouble", points: 1, dimension: reasoning }
-          - { id: undefined, description: "Gives x = π/2 and x = 3π/2 as the only values", points: 1, dimension: reasoning }
-          - { id: value, description: "Finds f(π/4) = √2 + 1", points: 1, dimension: calculation }
-          - { id: clear, description: "Clearly set out and explained", points: 1, dimension: clarity }
+      prompt: "Find every $x$ in $0 \\le x \\le 2\\pi$ where $f(x)$ is undefined."
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{3\pi}{2}'], form: [exact] }
+    - id: b
+      prompt: "Find the exact value of $f\\left(\\dfrac{\\pi}{4}\\right)$."
+      answer: { type: numeric, key: '\sqrt{2}+1', form: [exact] }
   solution: |
-    $\sec x = \dfrac{1}{\cos x}$ and $\tan x = \dfrac{\sin x}{\cos x}$, so $f(x) = \dfrac{1 + \sin x}{\cos x}$. This is undefined only where $\cos x = 0$, that is $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$.
-    At $x = \dfrac{\pi}{4}$: $\sec\dfrac{\pi}{4} = \sqrt{2}$ and $\tan\dfrac{\pi}{4} = 1$, so $f\left(\dfrac{\pi}{4}\right) = \sqrt{2} + 1$.
+    (a) $\sec x = \dfrac{1}{\cos x}$ and $\tan x = \dfrac{\sin x}{\cos x}$, so $f(x) = \dfrac{1 + \sin x}{\cos x}$. This is undefined only where $\cos x = 0$, that is $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$.
+    (b) $\sec\dfrac{\pi}{4} = \sqrt{2}$ and $\tan\dfrac{\pi}{4} = 1$, so $f\left(\dfrac{\pi}{4}\right) = \sqrt{2} + 1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = sec(x) + tan(x)
+        return {"a": sorted(singularities(f, x, Interval(0, 2*pi)), key=float), "b": f.subs(x, pi/4)}
