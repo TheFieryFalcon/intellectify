@@ -1,6 +1,15 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { handleInk, hmacHex, type InkDeps } from "./ink";
+
+/** Captures console.error for a test that expects the code to log an error, so CI output shows only real problems. */
+function expectErrorLog() {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  return (pattern: RegExp) => {
+    expect(spy.mock.calls.map((c) => c.join(" ")).some((line) => pattern.test(line))).toBe(true);
+    spy.mockRestore();
+  };
+}
 
 const stroke = { x: [10, 20, 30], y: [10, 20, 10], t: [0, 10, 20] };
 function deps(reply: () => Response, extra: Partial<InkDeps> = {}): InkDeps & { calls: { url: string; init: RequestInit }[] } {
@@ -34,8 +43,10 @@ describe("/api/ink", () => {
     expect(d.calls).toHaveLength(0);
   });
   it("reports an exhausted quota as 429 and missing keys as 503", async () => {
+    const logged = expectErrorLog();
     const quota = deps(() => Response.json({ code: "quota.exceeded", message: "Monthly quota exceeded" }, { status: 403 }));
     expect((await handleInk(post({ strokes: [stroke], width: 300, height: 120 }), quota)).status).toBe(429);
+    logged(/^MyScript 403: .*quota\.exceeded/);
     expect((await handleInk(post({ strokes: [stroke], width: 300, height: 120 }), deps(() => new Response("x"), { hmacKey: undefined }))).status).toBe(503);
   });
   it("computes HMAC-SHA512 in hex", async () => {
