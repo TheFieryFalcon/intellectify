@@ -166,3 +166,52 @@ export type AnswerSpecT = z.infer<typeof AnswerSpec>;
 
 /** A part's rating: its own, or the question's (SPEC §5.1). */
 export const partRating = (q: { rating: number }, p: { rating?: number }): number => p.rating ?? q.rating;
+
+/* ───────────────────────── Monthly problems (docs/SPEC.md §8.6) ───────────────────────── */
+
+/** A named checkpoint (5–7 per problem). Its name and points are public; how it's earned is sealed. */
+export const MonthlyMilestone = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1).max(60),
+  points: z.number().int().positive(),
+  /** The response skill it exercises (SPEC §5.6), as a rubric dimension. */
+  dimension: z.string(),
+});
+
+/** The secret part: sealed until the month is over (SPEC §8.6). */
+export const MonthlySecret = z.object({
+  /** Milestone ID → what earns it, as a rubric criterion (a purpose, with the model solution's way as an example). */
+  criteria: z.record(z.string().min(1)),
+  solution: z.string().min(1),
+  /** Python (SymPy) that checks the claim; raises if it's wrong. Run when the problem is sealed. */
+  verify: z.string().optional(),
+  /** Time standard (SPEC §8.6): hours per step of the intended solution, low and high, write-up included. */
+  estimate: z.array(z.object({ step: z.string().min(1), hours: z.tuple([z.number().nonnegative(), z.number().nonnegative()]) })).min(1),
+});
+
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "months look like 2026-12");
+
+/** The public part of a monthly problem file: content/monthly/<course>/<month>-y<yearGroup>.yaml. */
+export const MonthlyProblem = z
+  .object({
+    id: z.string().regex(/^[a-z0-9.-]+$/),
+    version: z.number().int().positive().default(1),
+    month,
+    yearGroup: z.union([z.literal(11), z.literal(12)]),
+    title: z.string().min(1),
+    skills: z.object({ primary: z.string(), secondary: z.array(z.string()).default([]) }),
+    /** Every dot point the problem relies on; the build checks they're all in the month's scope. */
+    dotPoints: z.array(z.string().regex(/^\d+\.\d+\.\d+$/)).min(1),
+    rating: z.number().int().min(1800).max(2400),
+    responseSkills: z.record(z.number().int().min(1000).max(2400)),
+    stem: z.string().min(1),
+    milestones: z.array(MonthlyMilestone).min(5).max(7),
+    /** The secret part, sealed to content/monthly/public-key.json (packages/content/src/seal.ts). */
+    sealed: z.string().optional(),
+    /** The secret part in the open, once the month is over (`pnpm monthly reveal`). */
+    revealed: MonthlySecret.optional(),
+  })
+  .refine((p) => Boolean(p.sealed) !== Boolean(p.revealed), "a monthly problem needs exactly one of `sealed` or `revealed`");
+
+export type MonthlyProblemT = z.infer<typeof MonthlyProblem>;
+export type MonthlySecretT = z.infer<typeof MonthlySecret>;

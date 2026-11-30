@@ -579,12 +579,19 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **School calendar (implemented).** Which unit each year group is in comes from `content/calendar/<year>.yaml`: WA public-school term dates (first and last school day), semesters (Terms 1–2 and 3–4) and exam periods (e.g. the ATAR practical and written examinations), from the Department of Education and SCSA. Units are counted as **15 school weeks** from the start of the school year, skipping holidays: Year 11 is in Unit 1 for weeks 1–15 and Unit 2 after, Year 12 in Units 3 and 4; before Term 1, each year group is still in last year's final unit (Year 11 counts as Year 10). The build checks the dates (four terms in order, within the year, on weekdays) and notes where a file differs from the WA rule; the engine gives the school week, the unit (`unitAt`), the units finished (`unitsFinished`), the monthly scope (`monthlyScope`), the year groups with a monthly problem (`monthlyYearGroups`) and the exams running on a date. Files exist for 2026 and 2027 (2027's later terms follow the rule until published).
 - **Milestone scoring:** the problem defines **5–7 named checkpoints** (e.g. "find a useful invariant", "reduce to a recurrence", "prove the lower bound", "prove the upper bound", "handle the edge cases", "full solution"), each worth points.
 - **Unlimited submissions with no penalty.** Each submission is LLM-marked against the milestones, and the student's score is the best milestone set achieved.
-  - Free-tier marking gets a **generous** daily per-user cap (starting value 20, configurable). Quotas are opaque and change often, so the cap is tuned as usage shows. BYO-key users are unlimited.
+  - Marking always runs on the server (`/api/mark`), because only the Worker can open the sealed marking guide; an own key (§10.4) isn't used for monthly answers. Each student gets a **generous** daily cap (starting value 20, configurable). Quotas are opaque and change often, so the cap is tuned as usage shows.
 - **Answers must be the student's own work, definitely not AI-generated** (see Moderation below).
 - At month end, after moderation:
   - θ updates for the tagged skills (outcome = milestone points fraction);
   - the official solution is revealed (the discussion thread has been open all month);
   - the monthly leaderboards are finalized, one per course and year group.
+
+#### Monthly problem files (implemented)
+- **One file per course, month and year group:** `content/monthly/<course>/<month>-y<yearGroup>.yaml` (e.g. `specialist/2026-12-y11.yaml`), ID `<prefix>.monthly.<month>-y<yearGroup>`.
+- **Public part**, committed as is: title, skills, the dot points it relies on, rating, response skills, stem, and 5–7 milestones (ID, name, points, rubric dimension).
+- **Secret part**, sealed: what earns each milestone (a rubric criterion each), the solution, a SymPy `verify` check, and the time estimate. The repository is public, so it's encrypted to the owner's public key (`content/monthly/public-key.json`; ECDH P-256, HKDF and AES-256-GCM, bound to the problem ID) and committed only as `sealed:`. The Worker opens it with the secret `MONTHLY_PRIVATE_KEY`; the owner keeps a copy of the private key.
+- **`pnpm monthly`:** `seal <source.yaml>` checks a plaintext source (the public fields plus `course:` and `secret:`) against the time standard and its milestones, runs its `verify` check and writes the sealed file. `open <file>` gives the source back to the key's holder. `reveal <file>` puts the secret part in the open (`revealed:`) once the month has ended. `keygen` makes a key pair, once. Plaintext sources and the private key are refused inside the repository.
+- **Build checks:** file name and ID, that the year group has a problem that month, every dot point and skill within the month's scope, the course's rating band, milestones (5–7, unique, dimensions among the response skills), a well-formed sealed part, and no `revealed:` part before the month ends (Perth time). The public part is served as `/content/<course>/monthly/<month>-y<yearGroup>.json`, listed in the course bundle's `monthly`.
 
 #### Moderation of monthly answers
 Monthly answers must be **definitely not AI-generated**. Automated AI-text detectors can't prove that on their own, since they misfire on genuine student writing. So the burden of proof is on the submission: it must carry evidence of being the student's own work, and a person verifies it before it counts.
@@ -743,7 +750,6 @@ Word problems change their story each time, not just their numbers, so they don'
 - As built: Claude uses `claude-opus-5-5` at medium effort, with structured output and the default server-side refusal fallback. Gemini uses the same model chain as the free tier. OpenAI uses `gpt-5-mini`. The key is set at `/settings`.
 - BYO keys also enable:
   - instant marking, with no queue;
-  - unlimited monthly-problem submissions;
   - their own vision model for reading handwriting when the MyScript quota runs out (§7.2), instead of the free photo reader.
 
 ### 10.5 Photo answers
@@ -775,7 +781,7 @@ Each question in `content/questions/<course>/<unit>/<section>/<skill>.yaml` has:
 | `params`, `variants` | For parameterized questions |
 | `solution` | Full worked solution |
 | `rubric` | Free-response only |
-| `milestones` | Tier 6 only |
+| `milestones` | Monthly problems only, in their own files (§8.6) |
 | `verify` | SymPy script that recomputes every answer key |
 
 Emphasis by tier:
