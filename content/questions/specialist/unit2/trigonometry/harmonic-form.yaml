@@ -1,0 +1,209 @@
+# Harmonic form (2.1.7): Tier 1–3 practice. Tiers 4–5 are in harmonic-form-advanced.yaml.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.trigonometry.harmonic-form.find-r
+  title: "Finding R in Harmonic Form"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Converting to harmonic form"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  variants:
+    - { a: 3, b: 4, v: 5 }
+    - { a: 5, b: 12, v: 13 }
+    - { a: 8, b: 15, v: 17 }
+  stem: |
+    ${{a}}\cos x + {{b}}\sin x = R\cos(x - \alpha)$, where $R > 0$. Find $R$.
+  parts:
+    - id: a
+      prompt: $R =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Expanding, $R\cos\alpha = {{a}}$ and $R\sin\alpha = {{b}}$. Squaring and adding gives $R^2 = {{a}}^2 + {{b}}^2$, so $R = {{v}}$.
+  verify: |
+    def answers(a, b, v):
+        return {"a": sqrt(a**2 + b**2)}
+
+- id: spec.trigonometry.harmonic-form.find-alpha
+  title: "Finding the Angle α in Harmonic Form"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Converting to harmonic form"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { a: '1', b: '1', av: '1', bv: '1', v: '\frac{\pi}{4}' }
+    - { a: '1', b: '\sqrt{3}', av: '1', bv: 'sqrt(3)', v: '\frac{\pi}{3}' }
+    - { a: '\sqrt{3}', b: '1', av: 'sqrt(3)', bv: '1', v: '\frac{\pi}{6}' }
+  stem: |
+    ${{a}}\cos x + {{b}}\sin x = R\cos(x - \alpha)$, where $R > 0$ and $0 < \alpha < \dfrac{\pi}{2}$. Find $\alpha$.
+  parts:
+    - id: a
+      prompt: $\alpha =$
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Matching coefficients gives $\tan\alpha = \dfrac{{{b}}}{{{a}}}$, so $\alpha = {{v}}$.
+  verify: |
+    def answers(a, b, av, bv, v):
+        return {"a": atan(sympify(bv) / sympify(av))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.trigonometry.harmonic-form.greatest-value
+  title: "Greatest Value of a cos x + b sin x"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Maximum and minimum values"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { a: 5, b: 12, v: 13 }
+    - { a: 2, b: 2, v: '2\sqrt{2}' }
+    - { a: -6, b: 8, v: 10 }
+    - { a: 1, b: -1, v: '\sqrt{2}' }
+  stem: |
+    Find the greatest value of $y = ({{a}})\cos x + ({{b}})\sin x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The greatest value is $R = \sqrt{({{a}})^2 + ({{b}})^2} = {{v}}$.
+  verify: |
+    def answers(a, b, v):
+        return {"a": sqrt(a**2 + b**2)}
+
+- id: spec.trigonometry.harmonic-form.express-sine-form
+  title: "Expressing √3 sin x + cos x as R sin(x + α)"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Converting to harmonic form"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  stem: |
+    Express $\sqrt{3}\sin x + \cos x$ in the form $R\sin(x + \alpha)$, where $R > 0$ and $0 < \alpha < \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '2\sin\left(x+\frac{\pi}{6}\right)', vars: { x: {} } }
+  solution: |
+    $R\sin(x + \alpha) = R\cos\alpha\sin x + R\sin\alpha\cos x$. Matching, $R\cos\alpha = \sqrt{3}$ and $R\sin\alpha = 1$. So $R = \sqrt{3 + 1} = 2$ and $\tan\alpha = \dfrac{1}{\sqrt{3}}$, giving $\alpha = \dfrac{\pi}{6}$. The result is $2\sin\left(x + \dfrac{\pi}{6}\right)$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        R = sqrt(3 + 1)
+        al = atan(1 / sqrt(3))
+        return {"a": R*sin(x + al)}
+
+- id: spec.trigonometry.harmonic-form.solve-root-three-sin
+  title: "Solving √3 sin x − cos x = 1"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1350 }
+  stem: |
+    Solve $\sqrt{3}\sin x - \cos x = 1$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{3}', '\pi'], form: [exact] }
+  solution: |
+    Write $\sqrt{3}\sin x - \cos x = R\sin(x - \alpha)$, so $R\cos\alpha = \sqrt{3}$ and $R\sin\alpha = 1$. Then $R = 2$ and $\alpha = \dfrac{\pi}{6}$, so $2\sin\left(x - \dfrac{\pi}{6}\right) = 1$.
+    Let $u = x - \dfrac{\pi}{6}$, which runs from $-\dfrac{\pi}{6}$ to $\dfrac{11\pi}{6}$. Then $\sin u = \dfrac{1}{2}$ gives $u = \dfrac{\pi}{6}$ or $\dfrac{5\pi}{6}$, so $x = \dfrac{\pi}{3}$ or $\pi$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        sols = sorted(solveset(Eq(2*sin(x - pi/6), 1), x, Interval(0, 2*pi)), key=float)
+        assert all(simplify(sqrt(3)*sin(v) - cos(v) - 1) == 0 for v in sols)
+        return {"a": sols}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.trigonometry.harmonic-form.solve-three-and-root-three
+  title: "Solving 3 cos x + 3√3 sin x = 3√3"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  stem: |
+    Solve $3\cos x + 3\sqrt{3}\sin x = 3\sqrt{3}$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{6}', '\frac{\pi}{2}'], form: [exact] }
+  solution: |
+    Write the left side as $R\cos(x - \alpha)$, so $R\cos\alpha = 3$ and $R\sin\alpha = 3\sqrt{3}$. Then $R = \sqrt{9 + 27} = 6$ and $\tan\alpha = \sqrt{3}$, so $\alpha = \dfrac{\pi}{3}$.
+    Then $6\cos\left(x - \dfrac{\pi}{3}\right) = 3\sqrt{3}$ gives $\cos\left(x - \dfrac{\pi}{3}\right) = \dfrac{\sqrt{3}}{2}$. With $u = x - \dfrac{\pi}{3}$ running from $-\dfrac{\pi}{3}$ to $\dfrac{5\pi}{3}$, $u = \pm\dfrac{\pi}{6}$, so $x = \dfrac{\pi}{6}$ or $\dfrac{\pi}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        sols = sorted(solveset(Eq(6*cos(x - pi/3), 3*sqrt(3)), x, Interval(0, 2*pi)), key=float)
+        assert all(simplify(3*cos(v) + 3*sqrt(3)*sin(v) - 3*sqrt(3)) == 0 for v in sols)
+        return {"a": sols}
+
+- id: spec.trigonometry.harmonic-form.least-value-and-where
+  title: "Least Value of 5 + cos x − √3 sin x"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Maximum and minimum values"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  stem: |
+    Let $y = 5 + \cos x - \sqrt{3}\sin x$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: "Find the least value of $y$."
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: "Find the value of $x$ at which it occurs."
+      answer: { type: numeric, key: '\frac{2\pi}{3}', form: [exact] }
+  solution: |
+    Write $\cos x - \sqrt{3}\sin x = R\cos(x + \alpha)$, so $R\cos\alpha = 1$ and $R\sin\alpha = \sqrt{3}$. Then $R = 2$ and $\alpha = \dfrac{\pi}{3}$, so $y = 5 + 2\cos\left(x + \dfrac{\pi}{3}\right)$.
+    (a) The least value is $5 - 2 = 3$.
+    (b) It occurs when $\cos\left(x + \dfrac{\pi}{3}\right) = -1$, so $x + \dfrac{\pi}{3} = \pi$ and $x = \dfrac{2\pi}{3}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 5 + cos(x) - sqrt(3)*sin(x)
+        pts = list(solveset(diff(f, x), x, Interval(0, 2*pi)))
+        best = min(pts, key=lambda p: float(f.subs(x, p)))
+        return {"a": simplify(f.subs(x, best)), "b": best}
+
+- id: spec.trigonometry.harmonic-form.which-sum
+  title: "Which Sum Gives This Wave"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Sketching from harmonic form"
+  rating: 1420
+  responseSkills: { reading: 1380, reasoning: 1390 }
+  stem: |
+    ```diagram
+    view: [-0.6, 6.9, -2.8, 2.8]
+    width: 300
+    axes: { ticks: ['pi/2', 1] }
+    grid: true
+    alt: "A cosine-shaped wave with greatest value 2 at x = pi/6 and least value -2 at x = 7pi/6, crossing the y-axis at about 1.7"
+    draw:
+      - { type: function, fn: '2cos(x - pi/6)', domain: [0, 6.3] }
+    ```
+    The graph is of $y = a\cos x + b\sin x$. Which values of $a$ and $b$ fit?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$a = \sqrt{3}$, $b = 1$' }
+        - { id: b, text: '$a = 1$, $b = \sqrt{3}$' }
+        - { id: c, text: '$a = \sqrt{3}$, $b = -1$' }
+        - { id: d, text: '$a = 2$, $b = 2$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    The amplitude is 2, so $a^2 + b^2 = 4$ (this rules out d). The graph is $y = 2\cos\left(x - \dfrac{\pi}{6}\right) = 2\cos\dfrac{\pi}{6}\cos x + 2\sin\dfrac{\pi}{6}\sin x = \sqrt{3}\cos x + \sin x$. Check with $x = 0$: $y = a$, and the graph starts near $1.7 \approx \sqrt{3}$.
+
+- id: spec.trigonometry.harmonic-form.no-solution
+  title: "Showing 3 cos x − 4 sin x = 6 Has No Solution"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1450
+  responseSkills: { reasoning: 1440, calculation: 1390, clarity: 1370 }
+  stem: |
+    Express $3\cos x - 4\sin x$ in the form $R\cos(x + \alpha)$, giving $R$ and $\tan\alpha$. Hence show that $3\cos x - 4\sin x = 6$ has no solutions.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: match, description: "Matches coefficients with the expansion of R cos(x + α) (e.g. R cos α = 3 and R sin α = 4)", points: 1, dimension: reasoning }
+          - { id: values, description: "Finds R = 5 and tan α = 4/3", points: 1, dimension: calculation }
+          - { id: conclude, description: "Uses the range of 5 cos(x + α), from −5 to 5, to explain that the value 6 is never reached (e.g. cos(x + α) = 6/5 is more than 1)", points: 1, dimension: reasoning }
+          - { id: clear, description: "Clearly set out and justified", points: 1, dimension: clarity }
+  solution: |
+    $R\cos(x + \alpha) = R\cos\alpha\cos x - R\sin\alpha\sin x$, so $R\cos\alpha = 3$ and $R\sin\alpha = 4$. Then $R = \sqrt{9 + 16} = 5$ and $\tan\alpha = \dfrac{4}{3}$.
+    So $3\cos x - 4\sin x = 5\cos(x + \alpha)$, which is at most 5. The equation would need $\cos(x + \alpha) = \dfrac{6}{5} > 1$, which is impossible. So there are no solutions.
