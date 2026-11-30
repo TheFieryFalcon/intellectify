@@ -1,0 +1,284 @@
+# Compound and double angles (2.1.3): Tier 4–5 practice. Tiers 1–3 are in compound-angles.yaml.
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.trigonometry.compound-angles.sum-of-two-arctangents
+  title: "Adding Two Angles Known by Their Tangents"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Exact values from compound angles"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $A$ and $B$ are acute angles with $\tan A = 2$ and $\tan B = 3$. Find the exact value of $A + B$, in radians.
+  parts:
+    - id: a
+      prompt: $A + B =$
+      answer: { type: numeric, key: '\frac{3\pi}{4}', form: [exact] }
+  solution: |
+    $\tan(A + B) = \dfrac{2 + 3}{1 - 2 \times 3} = -1$.
+
+    Both angles are acute, so $0 < A + B < \pi$. In that range $\tan\theta = -1$ only at $\theta = \dfrac{3\pi}{4}$ (not $-\dfrac{\pi}{4}$). In fact both angles are more than $\dfrac{\pi}{4}$, since their tangents are more than 1, which agrees.
+  verify: |
+    def answers():
+        r = nsimplify(N((atan(2) + atan(3))/pi, 50))
+        assert r == Rational(3, 4)
+        return {"a": r*pi}
+
+- id: spec.trigonometry.compound-angles.tan-pi-over-eight
+  title: "Exact Value of tan(π/8)"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Use a double-angle identity to find the exact value of $\tan\dfrac{\pi}{8}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{2}-1', form: [exact] }
+  solution: |
+    Let $t = \tan\dfrac{\pi}{8}$. Since $\tan\dfrac{\pi}{4} = 1$, the double-angle identity gives $\dfrac{2t}{1 - t^2} = 1$, so $t^2 + 2t - 1 = 0$.
+
+    Then $t = -1 \pm \sqrt{2}$. The angle $\dfrac{\pi}{8}$ is acute, so $t > 0$, and we reject $-1 - \sqrt{2}$. So $\tan\dfrac{\pi}{8} = \sqrt{2} - 1$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        roots = [r for r in solve(2*t/(1 - t**2) - 1, t) if r > 0]
+        assert len(roots) == 1 and abs(N(roots[0] - tan(pi/8))) < 1e-12
+        return {"a": roots[0]}
+
+- id: spec.trigonometry.compound-angles.square-the-sum
+  title: "sin 2x from sin x + cos x"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { k: '\frac{1}{3}', kv: '1/3', v: '-\frac{8}{9}' }
+    - { k: '\frac{1}{2}', kv: '1/2', v: '-\frac{3}{4}' }
+    - { k: '\frac{1}{4}', kv: '1/4', v: '-\frac{15}{16}' }
+    - { k: '\frac{7}{5}', kv: '7/5', v: '\frac{24}{25}' }
+    - { k: '\frac{6}{5}', kv: '6/5', v: '\frac{11}{25}' }
+  stem: |
+    $\sin x + \cos x = {{k}}$. Find the exact value of $\sin 2x$.
+  parts:
+    - id: a
+      prompt: $\sin 2x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Square both sides: $\sin^2 x + 2\sin x\cos x + \cos^2 x = \left({{k}}\right)^2$.
+
+    Since $\sin^2 x + \cos^2 x = 1$ and $2\sin x\cos x = \sin 2x$, this is $1 + \sin 2x = \left({{k}}\right)^2$, so $\sin 2x = \left({{k}}\right)^2 - 1 = {{v}}$.
+  verify: |
+    def answers(k, kv, v):
+        x = symbols("x")
+        c = sympify(kv)
+        assert c**2 <= 2
+        sq = expand((sin(x) + cos(x))**2)
+        assert simplify(sq - (1 + sin(2*x))) == 0
+        return {"a": c**2 - 1}
+
+- id: spec.trigonometry.compound-angles.cos-from-half-angle-tan
+  title: "cos x in Terms of tan(x/2)"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Let $t = \tan\dfrac{x}{2}$. Write $\cos x$ in terms of $t$ only.
+  parts:
+    - id: a
+      prompt: $\cos x =$
+      answer: { type: expression, key: '\frac{1-t^2}{1+t^2}', vars: { t: { domain: [-3, 3] } } }
+  solution: |
+    By the double-angle identity, $\cos x = \cos^2\dfrac{x}{2} - \sin^2\dfrac{x}{2}$.
+
+    The trick is to divide by $1 = \cos^2\dfrac{x}{2} + \sin^2\dfrac{x}{2}$, which changes nothing:
+    $$\cos x = \frac{\cos^2\frac{x}{2} - \sin^2\frac{x}{2}}{\cos^2\frac{x}{2} + \sin^2\frac{x}{2}}.$$
+    Divide the top and bottom by $\cos^2\dfrac{x}{2}$: $\cos x = \dfrac{1 - t^2}{1 + t^2}$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        return {"a": simplify(expand_trig(cos(2*atan(t))))}
+
+- id: spec.trigonometry.compound-angles.cos-difference-from-sums
+  title: "cos(x − y) from Two Sums"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Angle sum and difference identities"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { p: '1', q: '\frac{1}{2}', pv: '1', qv: '1/2', v: '-\frac{3}{8}' }
+    - { p: '\frac{1}{2}', q: '\frac{1}{2}', pv: '1/2', qv: '1/2', v: '-\frac{3}{4}' }
+    - { p: '1', q: '1', pv: '1', qv: '1', v: '0' }
+    - { p: '\frac{1}{2}', q: '1', pv: '1/2', qv: '1', v: '-\frac{3}{8}' }
+    - { p: '\frac{3}{2}', q: '\frac{1}{2}', pv: '3/2', qv: '1/2', v: '\frac{1}{4}' }
+  stem: |
+    $\sin x + \sin y = {{p}}$ and $\cos x + \cos y = {{q}}$. Find the exact value of $\cos(x - y)$.
+  parts:
+    - id: a
+      prompt: $\cos(x - y) =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Square both equations and add:
+    $$(\sin^2 x + \cos^2 x) + (\sin^2 y + \cos^2 y) + 2(\cos x\cos y + \sin x\sin y) = \left({{p}}\right)^2 + \left({{q}}\right)^2.$$
+    The brackets are each 1, and the last bracket is $\cos(x - y)$. So $2 + 2\cos(x - y) = \left({{p}}\right)^2 + \left({{q}}\right)^2$, giving $\cos(x - y) = {{v}}$.
+  verify: |
+    def answers(p, q, pv, qv, v):
+        x, y = symbols("x y")
+        P, Q = sympify(pv), sympify(qv)
+        lhs = expand((sin(x) + sin(y))**2 + (cos(x) + cos(y))**2)
+        assert simplify(lhs - (2 + 2*cos(x - y))) == 0
+        r = (P**2 + Q**2 - 2)/2
+        assert abs(r) <= 1
+        return {"a": r}
+
+- id: spec.trigonometry.compound-angles.tangents-in-a-triangle
+  title: "Tangents of the Angles of a Triangle"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Proving compound-angle results"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    $A$, $B$ and $C$ are the angles of a triangle, and none of them is a right angle. Prove that
+    $$\tan A + \tan B + \tan C = \tan A\tan B\tan C.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: link, description: "Relates tan(A + B) to tan C using the angle sum (e.g. A + B = π − C, so tan(A + B) = −tan C)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands tan(A + B) and clears the fraction (e.g. tan A + tan B = −tan C(1 − tan A tan B)), noting the denominator isn't 0", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Rearranges to the required identity and states the conclusion", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with each step justified", points: 1, dimension: clarity }
+  solution: |
+    The angles add to $\pi$, so $A + B = \pi - C$ and $\tan(A + B) = \tan(\pi - C) = -\tan C$. ($C$ isn't a right angle, so $\tan C$ exists, and then neither is $A + B$, so $1 - \tan A\tan B \ne 0$.)
+
+    Expanding, $\dfrac{\tan A + \tan B}{1 - \tan A\tan B} = -\tan C$, so $\tan A + \tan B = -\tan C + \tan A\tan B\tan C$.
+
+    Adding $\tan C$ to both sides gives $\tan A + \tan B + \tan C = \tan A\tan B\tan C$.
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.trigonometry.compound-angles.sine-of-eighteen
+  title: "The Exact Value of sin 18°"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Exact values from compound angles"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    Let $\theta = 18^\circ$, so that $2\theta = 90^\circ - 3\theta$. Use this to find the exact value of $\sin 18^\circ$.
+  parts:
+    - id: a
+      prompt: $\sin 18^\circ =$
+      answer: { type: numeric, key: '\frac{\sqrt{5}-1}{4}', form: [exact] }
+  solution: |
+    Take the sine of both sides: $\sin 2\theta = \sin(90^\circ - 3\theta) = \cos 3\theta$.
+
+    Expand $\cos 3\theta = \cos(2\theta + \theta) = \cos 2\theta\cos\theta - \sin 2\theta\sin\theta = (1 - 2s^2)c - 2s^2c = c(1 - 4s^2)$, where $s = \sin\theta$ and $c = \cos\theta$.
+
+    So $2sc = c(1 - 4s^2)$. Divide by $c$, which isn't 0: $4s^2 + 2s - 1 = 0$, so $s = \dfrac{-1 \pm \sqrt{5}}{4}$.
+
+    $\sin 18^\circ > 0$, so $\sin 18^\circ = \dfrac{\sqrt{5} - 1}{4}$.
+  verify: |
+    def answers():
+        s = symbols("s")
+        root = [r for r in solve(4*s**2 + 2*s - 1, s) if r > 0][0]
+        assert abs(N(root - sin(pi/10))) < 1e-12
+        return {"a": root}
+
+- id: spec.trigonometry.compound-angles.tan-one-degree-irrational
+  title: "tan 1° Is Irrational"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Proving compound-angle results"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    Prove that $\tan 1^\circ$ is irrational. You may use that $\sqrt{3}$ is irrational, and that sums, differences, products and quotients of rational numbers are rational (dividing by a non-zero number).
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Sets up a proof by contradiction (e.g. supposes tan 1° is rational)", points: 1, dimension: proof }
+          - { id: step, description: "Shows that if tan n° is rational then so is tan (n + 1)° (e.g. tan((n + 1)°) = (tan n° + tan 1°)/(1 − tan n° tan 1°), with a non-zero denominator for n + 1 < 90)", points: 2, dimension: reasoning }
+          - { id: contradiction, description: "Repeats this up to tan 30° = 1/√3 and reaches a contradiction with √3 being irrational", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with the conclusion stated", points: 1, dimension: clarity }
+  solution: |
+    Suppose, for a contradiction, that $t = \tan 1^\circ$ is rational.
+
+    If $\tan n^\circ$ is rational for some whole number $n < 89$, then
+    $$\tan(n + 1)^\circ = \frac{\tan n^\circ + t}{1 - t\tan n^\circ}.$$
+    The denominator isn't 0, because $(n + 1)^\circ$ isn't a right angle, so $\tan(n + 1)^\circ$ is rational too.
+
+    Starting from $n = 1$ and repeating, $\tan 2^\circ, \tan 3^\circ, \dots, \tan 30^\circ$ are all rational. But $\tan 30^\circ = \dfrac{1}{\sqrt{3}}$, which would make $\sqrt{3}$ rational. That is a contradiction, so $\tan 1^\circ$ is irrational.
+
+- id: spec.trigonometry.compound-angles.cosine-product-sevenths
+  title: "A Product of Cosines of Sevenths"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    Find the exact value of $\cos\dfrac{\pi}{7}\cos\dfrac{2\pi}{7}\cos\dfrac{4\pi}{7}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-\frac{1}{8}' }
+  solution: |
+    Call the product $P$ and multiply by $\sin\dfrac{\pi}{7}$, so the double-angle identity $2\sin\theta\cos\theta = \sin 2\theta$ can be used three times:
+    $$8\sin\tfrac{\pi}{7}\,P = 4\sin\tfrac{2\pi}{7}\cos\tfrac{2\pi}{7}\cos\tfrac{4\pi}{7} = 2\sin\tfrac{4\pi}{7}\cos\tfrac{4\pi}{7} = \sin\tfrac{8\pi}{7}.$$
+    Now $\sin\dfrac{8\pi}{7} = \sin\left(\pi + \dfrac{\pi}{7}\right) = -\sin\dfrac{\pi}{7}$. Dividing by $8\sin\dfrac{\pi}{7} \ne 0$ gives $P = -\dfrac{1}{8}$.
+  verify: |
+    def answers():
+        P = cos(pi/7)*cos(2*pi/7)*cos(4*pi/7)
+        assert abs(N(P + Rational(1, 8), 50)) < 1e-40
+        return {"a": Rational(-1, 8)}
+
+- id: spec.trigonometry.compound-angles.tangents-as-roots
+  title: "Tangents That Are Roots of a Quadratic"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Angle sum and difference identities"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    $\tan\alpha$ and $\tan\beta$ are the two roots of $x^2 + px + q = 0$, where $q \ne 1$. Find, in terms of $p$ and $q$,
+    $$\sin^2(\alpha + \beta) + p\sin(\alpha + \beta)\cos(\alpha + \beta) + q\cos^2(\alpha + \beta).$$
+  parts:
+    - id: a
+      answer: { type: expression, key: 'q', vars: { p: { domain: [-4, 4] }, q: { domain: [-4, 0.5] } } }
+  solution: |
+    The roots add to $-p$ and multiply to $q$, so $T = \tan(\alpha + \beta) = \dfrac{-p}{1 - q}$.
+
+    Factor out $\cos^2(\alpha + \beta) = \dfrac{1}{1 + T^2}$ (from $1 + \tan^2 = \sec^2$, which is $\sin^2 + \cos^2 = 1$ divided by $\cos^2$). The expression is $\dfrac{T^2 + pT + q}{1 + T^2}$.
+
+    With $T = \dfrac{-p}{1 - q}$:
+    $$T^2 + pT + q = \frac{p^2 - p^2(1 - q) + q(1 - q)^2}{(1 - q)^2} = \frac{q\left(p^2 + (1 - q)^2\right)}{(1 - q)^2}, \qquad 1 + T^2 = \frac{p^2 + (1 - q)^2}{(1 - q)^2}.$$
+    Dividing, the expression equals $q$.
+  verify: |
+    def answers():
+        p, q = symbols("p q")
+        T = -p/(1 - q)
+        return {"a": simplify((T**2 + p*T + q)/(1 + T**2))}
+
+- id: spec.trigonometry.compound-angles.tangent-product-twenty-forty-eighty
+  title: "The Product tan 20° tan 40° tan 80°"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Exact values from compound angles"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790 }
+  stem: |
+    Find the exact value of $\tan 20^\circ\tan 40^\circ\tan 80^\circ$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{3}', form: [exact] }
+  solution: |
+    Note $40^\circ = 60^\circ - 20^\circ$ and $80^\circ = 60^\circ + 20^\circ$. With $t = \tan\theta$,
+    $$\tan(60^\circ - \theta)\tan(60^\circ + \theta) = \frac{\sqrt{3} - t}{1 + \sqrt{3}t}\cdot\frac{\sqrt{3} + t}{1 - \sqrt{3}t} = \frac{3 - t^2}{1 - 3t^2}.$$
+    So $\tan\theta\tan(60^\circ - \theta)\tan(60^\circ + \theta) = \dfrac{3t - t^3}{1 - 3t^2}$.
+
+    That is $\tan 3\theta$: $\tan 2\theta = \dfrac{2t}{1 - t^2}$, and $\tan(2\theta + \theta) = \dfrac{\frac{2t}{1 - t^2} + t}{1 - \frac{2t^2}{1 - t^2}} = \dfrac{3t - t^3}{1 - 3t^2}$.
+
+    With $\theta = 20^\circ$ the product is $\tan 60^\circ = \sqrt{3}$.
+  verify: |
+    def answers():
+        P = tan(pi/9)*tan(2*pi/9)*tan(4*pi/9)
+        assert abs(N(P - sqrt(3), 50)) < 1e-40
+        t = symbols("t")
+        lemma = t*(sqrt(3) - t)/(1 + sqrt(3)*t)*(sqrt(3) + t)/(1 - sqrt(3)*t)
+        assert simplify(lemma - (3*t - t**3)/(1 - 3*t**2)) == 0
+        return {"a": sqrt(3)}

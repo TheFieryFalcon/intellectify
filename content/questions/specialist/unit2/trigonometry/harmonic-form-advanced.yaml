@@ -1,0 +1,176 @@
+# Harmonic form (2.1.7): Tier 4–5 practice. Tiers 1–3 are in harmonic-form.yaml.
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.trigonometry.harmonic-form.exactly-two-solutions
+  title: "Exactly Two Solutions in Half a Turn"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { a: 3, b: 4, lo: 3, hi: 5 }
+    - { a: 5, b: 12, lo: 5, hi: 13 }
+    - { a: 8, b: 15, lo: 8, hi: 17 }
+    - { a: 7, b: 24, lo: 7, hi: 25 }
+    - { a: 6, b: 8, lo: 6, hi: 10 }
+  stem: |
+    Find all values of $k$ for which ${{a}}\cos x + {{b}}\sin x = k$ has exactly two solutions with $0 \le x \le \pi$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[{{lo}}, {{hi}})' }
+  solution: |
+    ${{a}}\cos x + {{b}}\sin x = {{hi}}\cos(x - \alpha)$, where $\cos\alpha = \dfrac{ {{a}} }{ {{hi}} }$ and $\sin\alpha = \dfrac{ {{b}} }{ {{hi}} }$, so $\alpha$ is acute.
+
+    As $x$ runs from $0$ to $\pi$, $x - \alpha$ runs from $-\alpha$ to $\pi - \alpha$. The left side starts at ${{a}}$ (at $x = 0$), rises to its maximum ${{hi}}$ at $x = \alpha$, then falls to $-{{a}}$ at $x = \pi$.
+
+    A horizontal line $y = k$ meets this twice exactly when it is at or above the starting height and below the peak: ${{lo}} \le k < {{hi}}$. (At $k = {{hi}}$ there is one solution; below ${{lo}}$ there is at most one.)
+  verify: |
+    def answers(a, b, lo, hi):
+        x = symbols("x", real=True)
+        f = a*cos(x) + b*sin(x)
+        R = sqrt(a**2 + b**2)
+        assert R == hi and f.subs(x, 0) == lo and f.subs(x, pi) == -lo
+        def count(k):
+            return len(solveset(f - k, x, Interval(0, pi)))
+        assert count(lo) == 2 and count(Rational(lo + hi, 2)) == 2 and count(hi) == 1 and count(lo - Rational(1, 2)) == 1
+        return {"a": Interval.Ropen(lo, hi)}
+
+- id: spec.trigonometry.harmonic-form.reciprocal-of-a-wave
+  title: "Largest and Smallest Values of a Reciprocal Wave"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Maximum and minimum values"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { p: '\sqrt{3}', q: '1', c: 3, pv: 'sqrt(3)', qv: '1', mx: '1', mn: '\frac{1}{5}' }
+    - { p: '3', q: '4', c: 7, pv: '3', qv: '4', mx: '\frac{1}{2}', mn: '\frac{1}{12}' }
+    - { p: '5', q: '12', c: 15, pv: '5', qv: '12', mx: '\frac{1}{2}', mn: '\frac{1}{28}' }
+    - { p: '1', q: '\sqrt{3}', c: 4, pv: '1', qv: 'sqrt(3)', mx: '\frac{1}{2}', mn: '\frac{1}{6}' }
+  stem: |
+    Find the largest and smallest values of $y = \dfrac{1}{ {{c}} + {{p}}\cos x + {{q}}\sin x}$.
+  parts:
+    - id: max
+      prompt: Largest
+      answer: { type: numeric, key: '{{mx}}' }
+    - id: min
+      prompt: Smallest
+      answer: { type: numeric, key: '{{mn}}' }
+  solution: |
+    Write ${{p}}\cos x + {{q}}\sin x = R\cos(x - \alpha)$ with $R = \sqrt{\left({{p}}\right)^2 + \left({{q}}\right)^2}$. It runs from $-R$ to $R$, so the denominator runs from ${{c}} - R$ to ${{c}} + R$, which are both positive.
+
+    $y$ is largest when the denominator is smallest, and smallest when it is largest: the largest value is ${{mx}}$ and the smallest is ${{mn}}$.
+  verify: |
+    def answers(p, q, c, pv, qv, mx, mn):
+        P, Q = sympify(pv), sympify(qv)
+        R = sqrt(P**2 + Q**2)
+        assert c - R > 0
+        return {"max": 1/(c - R), "min": 1/(c + R)}
+
+- id: spec.trigonometry.harmonic-form.wave-equals-double-angle
+  title: "cos x + sin x = √2 cos 2x"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Solve $\cos x + \sin x = \sqrt{2}\cos 2x$ for $0 \le x < 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{12}', '\frac{3\pi}{4}', '\frac{17\pi}{12}', '\frac{7\pi}{4}'], form: [exact] }
+  solution: |
+    $\cos x + \sin x = \sqrt{2}\cos\left(x - \dfrac{\pi}{4}\right)$, so the equation is $\cos\left(x - \dfrac{\pi}{4}\right) = \cos 2x$.
+
+    Two angles have the same cosine when $2x = \pm\left(x - \dfrac{\pi}{4}\right) + 2n\pi$.
+
+    With $+$: $x = -\dfrac{\pi}{4} + 2n\pi$, giving $x = \dfrac{7\pi}{4}$.
+
+    With $-$: $3x = \dfrac{\pi}{4} + 2n\pi$, so $x = \dfrac{\pi}{12} + \dfrac{2n\pi}{3}$, giving $\dfrac{\pi}{12}$, $\dfrac{3\pi}{4}$ and $\dfrac{17\pi}{12}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solveset(cos(x) + sin(x) - sqrt(2)*cos(2*x), x, Interval.Ropen(0, 2*pi))
+        return {"a": sorted([pi*nsimplify(re(N(v/pi, 40)), rational=True, tolerance=1e-25) for v in s], key=float)}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.trigonometry.harmonic-form.range-of-a-ratio
+  title: "Range of a Ratio of Waves"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Maximum and minimum values"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    Find the set of values taken by $y = \dfrac{\sin x + 2}{\cos x + 2}$ as $x$ runs over all real numbers.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '\left[\frac{4-\sqrt{7}}{3}, \frac{4+\sqrt{7}}{3}\right]' }
+  solution: |
+    The denominator is never 0. A value $y$ is taken exactly when $y(\cos x + 2) = \sin x + 2$ has a solution, that is when
+    $$\sin x - y\cos x = 2y - 2$$
+    has a solution. The left side is a wave of amplitude $\sqrt{1 + y^2}$ (harmonic form), so it can equal $2y - 2$ exactly when $|2y - 2| \le \sqrt{1 + y^2}$.
+
+    Square: $4y^2 - 8y + 4 \le 1 + y^2$, so $3y^2 - 8y + 3 \le 0$. The roots are $y = \dfrac{4 \pm \sqrt{7}}{3}$, so the values taken are $\dfrac{4 - \sqrt{7}}{3} \le y \le \dfrac{4 + \sqrt{7}}{3}$.
+  verify: |
+    def answers():
+        import math
+        y = symbols("y", real=True)
+        s = solveset(3*y**2 - 8*y + 3 <= 0, y, S.Reals)
+        vals = [(math.sin(t) + 2)/(math.cos(t) + 2) for t in [k*0.0001 for k in range(62832)]]
+        assert abs(min(vals) - float(s.inf)) < 1e-6 and abs(max(vals) - float(s.sup)) < 1e-6
+        return {"a": s}
+
+- id: spec.trigonometry.harmonic-form.sum-plus-product
+  title: "sin x + cos x + sin x cos x = 1"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1730
+  responseSkills: { calculation: 1680, reasoning: 1720 }
+  stem: |
+    Solve $\sin x + \cos x + \sin x\cos x = 1$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['0', '\frac{\pi}{2}', '2\pi'], form: [exact] }
+  solution: |
+    Let $t = \sin x + \cos x$. Then $t^2 = 1 + 2\sin x\cos x$, so $\sin x\cos x = \dfrac{t^2 - 1}{2}$.
+
+    The equation becomes $t + \dfrac{t^2 - 1}{2} = 1$, so $t^2 + 2t - 3 = 0$ and $t = 1$ or $t = -3$.
+
+    In harmonic form $t = \sqrt{2}\sin\left(x + \dfrac{\pi}{4}\right)$, which is never below $-\sqrt{2}$, so $t = -3$ is impossible.
+
+    $\sqrt{2}\sin\left(x + \dfrac{\pi}{4}\right) = 1$ gives $x + \dfrac{\pi}{4} = \dfrac{\pi}{4}, \dfrac{3\pi}{4}$ or $\dfrac{9\pi}{4}$ (with $x + \dfrac{\pi}{4}$ between $\dfrac{\pi}{4}$ and $\dfrac{9\pi}{4}$), so $x = 0$, $\dfrac{\pi}{2}$ or $2\pi$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solveset(sin(x) + cos(x) + sin(x)*cos(x) - 1, x, Interval(0, 2*pi))
+        return {"a": sorted([pi*nsimplify(re(N(v/pi, 40)), rational=True, tolerance=1e-25) for v in s], key=float)}
+
+- id: spec.trigonometry.harmonic-form.product-of-two-waves
+  title: "The Peak of a Product of Two Waves"
+  skills: { primary: spec.trigonometry.harmonic-form, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Maximum and minimum values"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1690 }
+  stem: |
+    Let $f(x) = (\sin x + \sqrt{3}\cos x)(\sqrt{3}\sin x - \cos x)$.
+  parts:
+    - id: max
+      prompt: The largest value of $f(x)$
+      answer: { type: numeric, key: 2 }
+    - id: x
+      prompt: The smallest positive $x$ where it occurs
+      rating: 1710
+      answer: { type: numeric, key: '\frac{5\pi}{12}', form: [exact] }
+  solution: |
+    In harmonic form, $\sin x + \sqrt{3}\cos x = 2\sin\left(x + \dfrac{\pi}{3}\right)$ and $\sqrt{3}\sin x - \cos x = 2\sin\left(x - \dfrac{\pi}{6}\right)$.
+
+    Let $u = x - \dfrac{\pi}{6}$. Then $x + \dfrac{\pi}{3} = u + \dfrac{\pi}{2}$, and $\sin\left(u + \dfrac{\pi}{2}\right) = \cos u$. So
+    $$f(x) = 4\cos u\sin u = 2\sin 2u = 2\sin\left(2x - \frac{\pi}{3}\right).$$
+    The largest value is 2, when $2x - \dfrac{\pi}{3} = \dfrac{\pi}{2} + 2n\pi$. The smallest positive such $x$ is $\dfrac{5\pi}{12}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = (sin(x) + sqrt(3)*cos(x))*(sqrt(3)*sin(x) - cos(x))
+        crit = solveset(diff(f, x), x, Interval.Lopen(0, pi))
+        best = max(crit, key=lambda c: float(f.subs(x, c)))
+        return {"max": simplify(f.subs(x, best)), "x": best}

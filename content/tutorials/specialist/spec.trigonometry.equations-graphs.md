@@ -2,87 +2,83 @@
 skill: spec.trigonometry.equations-graphs
 status: draft
 terms:
-  - term: period
-    definition: The length of one full cycle of a repeating graph. For y = sin(bx) and y = cos(bx) it is 2π/b, and for y = tan(bx) it is π/b.
+  - term: general solution
+    definition: A formula that lists every solution of an equation, using an integer n (n = 0, ±1, ±2, …).
   - term: amplitude
-    definition: Half the distance from the least value to the greatest value of a sine or cosine graph. For y = a sin x it is |a|.
+    definition: Half the distance between the maximum and minimum values of a periodic graph.
+  - term: period
+    definition: The length of one full cycle; the graph repeats every period.
   - term: midline
-    definition: The horizontal line halfway between the greatest and least values of a sine or cosine graph.
-  - term: periodic function
-    definition: A function whose graph repeats exactly after a fixed horizontal distance, its period.
+    definition: The horizontal line halfway between the maximum and minimum of a sine or cosine graph.
 ---
 ## Key ideas
 
-**Basic solutions.** On the unit circle, $\cos\theta$ is the $x$-coordinate and $\sin\theta$ the $y$-coordinate of the point at angle $\theta$. Equal $y$-values give two angles, mirror images in the $y$-axis, and equal $x$-values give two angles, mirror images in the $x$-axis. The exact values come from the $30^\circ$–$60^\circ$ and $45^\circ$ triangles:
+**The unit circle.** For the point at angle $\theta$ (radians, measured counterclockwise from the positive $x$-axis) on the circle of radius 1, $\cos\theta$ is its $x$-coordinate, $\sin\theta$ its $y$-coordinate, and $\tan\theta = \dfrac{\sin\theta}{\cos\theta}$. Reflecting the point in the axes gives the symmetries used to find every solution:
+$$\sin(\pi - \theta) = \sin\theta, \qquad \cos(-\theta) = \cos\theta, \qquad \tan(\pi + \theta) = \tan\theta.$$
 
-| $\theta$ | $0$ | $\dfrac{\pi}{6}$ | $\dfrac{\pi}{4}$ | $\dfrac{\pi}{3}$ | $\dfrac{\pi}{2}$ |
-|---|---|---|---|---|---|
-| $\sin\theta$ | $0$ | $\dfrac12$ | $\dfrac{\sqrt2}{2}$ | $\dfrac{\sqrt3}{2}$ | $1$ |
-| $\cos\theta$ | $1$ | $\dfrac{\sqrt3}{2}$ | $\dfrac{\sqrt2}{2}$ | $\dfrac12$ | $0$ |
-| $\tan\theta$ | $0$ | $\dfrac{\sqrt3}{3}$ | $1$ | $\sqrt3$ | undefined |
+**Basic equations.** Let $\alpha$ be the calculator (inverse) value. One full turn changes nothing, so adding $2\pi$ (or $\pi$ for tan) gives every other solution. The **general solution**, with $n$ any integer:
 
-Let $\alpha$ be the acute angle with the same size of value (the reference angle).
+| Equation | Solutions in one cycle | General solution |
+|---|---|---|
+| $\sin x = k$, $-1 \le k \le 1$ | $\alpha$ and $\pi - \alpha$ | $x = \alpha + 2n\pi$ or $x = \pi - \alpha + 2n\pi$ |
+| $\cos x = k$, $-1 \le k \le 1$ | $\alpha$ and $-\alpha$ | $x = \pm\alpha + 2n\pi$ |
+| $\tan x = k$, any $k$ | $\alpha$ | $x = \alpha + n\pi$ |
 
-- $\sin\theta = c$: $\theta = \alpha$ or $\pi - \alpha$ (for $c > 0$), or $\pi + \alpha$ or $2\pi - \alpha$ (for $c < 0$).
-- $\cos\theta = c$: $\theta = \alpha$ or $2\pi - \alpha$ (for $c > 0$), or $\pi - \alpha$ or $\pi + \alpha$ (for $c < 0$).
-- $\tan\theta = c$: one solution per half turn, $\theta = \alpha$ or $\pi + \alpha$ (for $c > 0$), or $\pi - \alpha$ or $2\pi - \alpha$ (for $c < 0$).
+If $|k| > 1$, $\sin x = k$ and $\cos x = k$ have no solutions.
 
-**All solutions.** Sine and cosine repeat every $2\pi$ and tangent every $\pi$, so add whole cycles, with $n$ an integer:
-$$\sin\theta = \sin\alpha \iff \theta = \alpha + 2n\pi \text{ or } \theta = \pi - \alpha + 2n\pi,$$
-$$\cos\theta = \cos\alpha \iff \theta = \pm\alpha + 2n\pi,\qquad \tan\theta = \tan\alpha \iff \theta = \alpha + n\pi.$$
+**Transformed angles.** To solve $f(a(x - b)) = c$, where $f$ is sin, cos or tan, put $u = a(x - b)$. Solve $f(u) = c$, then convert back with $x = \dfrac{u}{a} + b$. If $x$ lies in an interval, first find the interval for $u$: for $a > 0$, $x$ from $p$ to $q$ gives $u$ from $a(p - b)$ to $a(q - b)$. Multiplying by $a$ stretches the interval, so there are about $a$ times as many solutions.
 
-**Transformed graphs.** The graph of $y = a\,f(b(x - h)) + k$ is the graph of $y = f(x)$ after:
+**Transformed graphs.** For $y = A\sin(a(x - b)) + c$ or $y = A\cos(a(x - b)) + c$, with $a > 0$:
 
-- a stretch by factor $|a|$ away from the $x$-axis (reflected in the $x$-axis if $a < 0$);
-- a stretch by factor $1/|b|$ along the $x$-axis (reflected in the $y$-axis if $b < 0$);
-- a shift $h$ to the right and $k$ up.
+| Feature | Value | Why |
+|---|---|---|
+| **Amplitude** | $\lvert A\rvert$ | sin and cos run from $-1$ to $1$, so $A$ scales that |
+| **Period** | $\dfrac{2\pi}{a}$ (tan: $\dfrac{\pi}{a}$) | the angle $a(x - b)$ grows by $2\pi$ when $x$ grows by $\dfrac{2\pi}{a}$ |
+| Horizontal shift | right by $b$ | the graph does at $x = b$ what $y = \sin x$ does at $0$ |
+| **Midline** | $y = c$ | every height is raised by $c$ |
 
-For sine and cosine, the **amplitude** is $|a|$, the **period** is $2\pi/|b|$ and the **midline** is $y = k$. The greatest and least values are $k \pm |a|$. For tangent the period is $\pi/|b|$, and the vertical asymptotes shift with the graph.
+A negative $A$ also reflects the graph in its midline. For $y = A\tan(a(x - b)) + c$, the vertical asymptotes are where $a(x - b) = \dfrac{\pi}{2} + n\pi$.
 
 ```diagram
-view: [-0.4, 6.7, -1.6, 4.4]
+view: [-0.5, 6.8, -1.6, 3.6]
 width: 300
-axes: { ticks: [pi/2, 1] }
-grid: true
-alt: "Graph of y = 2 sin(2(x - pi/4)) + 1 with midline y = 1"
+axes: { ticks: ['pi/2', 1] }
+alt: "y = 2 sin(2(x - pi/6)) + 1: midline y = 1, amplitude 2, period pi, starting a cycle at x = pi/6"
 draw:
+  - { type: function, fn: '2sin(2(x - pi/6)) + 1', domain: [0, 6.6], label: 'y = 2\sin\left(2\left(x - \tfrac{\pi}{6}\right)\right) + 1', labelAt: 4.4 }
   - { type: line, y: 1, dashed: true, color: muted }
-  - { type: function, fn: '2sin(2(x - pi/4)) + 1' }
 ```
-
-This graph is $y = 2\sin\bigl(2(x - \tfrac{\pi}{4})\bigr) + 1$: amplitude 2, period $\pi$, midline $y = 1$, shifted $\tfrac{\pi}{4}$ right.
 
 ## Method
 
-1. For an equation with an inside expression such as $\sin(2x - \tfrac{\pi}{3})$, treat the inside as one angle $\theta$.
-2. Convert the interval for $x$ into the interval for $\theta$ (multiply and shift the end points). A wider interval for $\theta$ means more cycles and more solutions.
-3. List every $\theta$ in that interval, then solve back for $x$.
-4. To read an equation from a graph: amplitude is half the height, $k$ is the midline, $b$ comes from the period, and $h$ from where a cycle starts or peaks.
+1. Rearrange to $f(u) = c$ with $u = a(x - b)$, and find the interval for $u$.
+2. Find the first value $\alpha$, use the symmetry for the other solution in the cycle, then add or subtract periods until you leave the interval.
+3. Convert each $u$ back to $x$.
+4. To sketch, draw the midline, mark the maximum and minimum heights $c \pm A$, start a cycle at $x = b$, and mark every quarter period.
 
 ## Worked examples
 
 ### Example 1
-Solve $2\sin x = -\sqrt{3}$ for $0 \le x \le 2\pi$.
+Solve $2\cos x + \sqrt{3} = 0$ for $0 \le x \le 2\pi$.
 
-1. Rearrange: $\sin x = -\dfrac{\sqrt3}{2}$. The reference angle is $\dfrac{\pi}{3}$.
-2. Sine is negative in the third and fourth quadrants: $x = \pi + \dfrac{\pi}{3}$ or $x = 2\pi - \dfrac{\pi}{3}$.
-3. So $x = \dfrac{4\pi}{3}$ or $x = \dfrac{5\pi}{3}$.
+1. Rearrange: $\cos x = -\dfrac{\sqrt{3}}{2}$.
+2. The base angle (for $+\dfrac{\sqrt{3}}{2}$) is $\dfrac{\pi}{6}$. Cosine is negative in the second and third quadrants.
+3. So $x = \pi - \dfrac{\pi}{6} = \dfrac{5\pi}{6}$ or $x = \pi + \dfrac{\pi}{6} = \dfrac{7\pi}{6}$.
 
 ### Example 2
-Solve $\tan\bigl(2x - \tfrac{\pi}{4}\bigr) = 1$ for $0 \le x \le \pi$.
+Solve $\sin\left(2\left(x - \dfrac{\pi}{6}\right)\right) = \dfrac{1}{2}$ for $0 \le x \le \pi$.
 
-1. Let $\theta = 2x - \tfrac{\pi}{4}$. Then $-\tfrac{\pi}{4} \le \theta \le \tfrac{7\pi}{4}$.
-2. $\tan\theta = 1$ gives $\theta = \tfrac{\pi}{4} + n\pi$. In the interval: $\theta = \tfrac{\pi}{4}$ or $\tfrac{5\pi}{4}$.
-3. Solve for $x$: $2x = \theta + \tfrac{\pi}{4}$, so $x = \dfrac{\theta}{2} + \dfrac{\pi}{8}$, giving $x = \dfrac{\pi}{4}$ or $x = \dfrac{3\pi}{4}$.
+1. Let $u = 2\left(x - \dfrac{\pi}{6}\right)$. As $x$ runs from $0$ to $\pi$, $u$ runs from $-\dfrac{\pi}{3}$ to $\dfrac{5\pi}{3}$.
+2. $\sin u = \dfrac{1}{2}$ gives $u = \dfrac{\pi}{6}$ or $u = \pi - \dfrac{\pi}{6} = \dfrac{5\pi}{6}$. Adding $2\pi$ to either leaves the interval, and subtracting $2\pi$ does too.
+3. $x = \dfrac{u}{2} + \dfrac{\pi}{6}$, so $x = \dfrac{\pi}{4}$ or $x = \dfrac{7\pi}{12}$.
 
 ### Example 3
-A graph has greatest value 5 at $x = \tfrac{\pi}{12}$, and its next least value $-1$ at $x = \tfrac{7\pi}{12}$. Find an equation.
+Find the general solution of $\tan 3x = -1$.
 
-1. Midline $k = \dfrac{5 + (-1)}{2} = 2$ and amplitude $a = \dfrac{5 - (-1)}{2} = 3$.
-2. Greatest to least is half a period, so the period is $2\left(\tfrac{7\pi}{12} - \tfrac{\pi}{12}\right) = \pi$ and $b = \dfrac{2\pi}{\pi} = 2$.
-3. A cosine graph peaks at its start, so shift it to $x = \tfrac{\pi}{12}$: $y = 3\cos\bigl(2(x - \tfrac{\pi}{12})\bigr) + 2$.
+1. $\tan u = -1$ gives $u = -\dfrac{\pi}{4} + n\pi$.
+2. Divide everything by 3, including $n\pi$: $x = -\dfrac{\pi}{12} + \dfrac{n\pi}{3}$, $n$ an integer.
 
 ## Watch out
-- Widen the interval before listing solutions: for $\sin 2x$ on $0 \le x \le 2\pi$, the angle $2x$ runs over $0$ to $4\pi$, so there are twice as many solutions.
-- Find $\theta$ first, then undo the shift and the stretch. In $\sin(2x - \tfrac{\pi}{3})$, the shift is $\tfrac{\pi}{6}$, not $\tfrac{\pi}{3}$.
-- Tangent has solutions every $\pi$, not every $2\pi$.
+- Change the interval to one for $u$ before solving, or you will lose solutions.
+- tan repeats every $\pi$, not $2\pi$.
+- When converting back, divide the whole general solution by $a$, including the $2n\pi$ or $n\pi$.

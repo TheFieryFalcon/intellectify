@@ -1,0 +1,80 @@
+# Section quiz pool, Tier 4: Trigonometry (2.1). Never served in practice (SPEC §8.1a). Tiers 1–3 are in trigonometry-quiz.yaml.
+
+- id: spec.trigonometry.sq.tan-plus-cot-equals-four
+  title: "tan x + cot x = 4"
+  pool: section-quiz
+  skills: { primary: spec.trigonometry.identities }
+  subsection: "Equations using identities"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Solve $\tan x + \cot x = 4$ for $0 < x < \pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{12}', '\frac{5\pi}{12}'], form: [exact] }
+  solution: |
+    In sines and cosines: $\dfrac{\sin x}{\cos x} + \dfrac{\cos x}{\sin x} = \dfrac{\sin^2 x + \cos^2 x}{\sin x\cos x} = \dfrac{1}{\sin x\cos x} = \dfrac{2}{\sin 2x}$.
+
+    So $\sin 2x = \dfrac{1}{2}$, with $0 < 2x < 2\pi$: $2x = \dfrac{\pi}{6}$ or $\dfrac{5\pi}{6}$, and $x = \dfrac{\pi}{12}$ or $\dfrac{5\pi}{12}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solveset(tan(x) + cot(x) - 4, x, Interval.open(0, pi))
+        return {"a": sorted([pi*nsimplify(re(N(v/pi, 40)), rational=True, tolerance=1e-25) for v in s], key=float)}
+
+- id: spec.trigonometry.sq.wave-at-least-one
+  title: "When sin x + √3 cos x Is at Least 1"
+  pool: section-quiz
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find the values of $x$ in $0 \le x \le 2\pi$ for which $\sin x + \sqrt{3}\cos x \ge 1$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '\left[0, \frac{\pi}{2}\right] \cup \left[\frac{11\pi}{6}, 2\pi\right]' }
+  solution: |
+    In harmonic form, $\sin x + \sqrt{3}\cos x = 2\sin\left(x + \dfrac{\pi}{3}\right)$, so we need $\sin u \ge \dfrac{1}{2}$ with $u = x + \dfrac{\pi}{3}$ running from $\dfrac{\pi}{3}$ to $\dfrac{7\pi}{3}$.
+
+    That holds for $\dfrac{\pi}{3} \le u \le \dfrac{5\pi}{6}$ and $\dfrac{13\pi}{6} \le u \le \dfrac{7\pi}{3}$.
+
+    Subtract $\dfrac{\pi}{3}$: $0 \le x \le \dfrac{\pi}{2}$ or $\dfrac{11\pi}{6} \le x \le 2\pi$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = 1 - (sin(x) + sqrt(3)*cos(x))
+        a, b = S(0), 2*pi
+        g = lambdify(x, f)
+        grid = [k*float(b)/2000 for k in range(2001)]
+        roots = [nsolve(f, x, (l + r)/2) for l, r in zip(grid, grid[1:]) if g(l)*g(r) <= 0]
+        roots = [pi*nsimplify(N(v/pi, 30), rational=True, tolerance=1e-20) for v in roots]
+        pts = sorted(set([a, b]) | set(roots), key=float)
+        pieces = [Interval(l, r) for l, r in zip(pts, pts[1:]) if f.subs(x, (l + r)/2).evalf() < 0]
+        return {"a": Union(*pieces)}
+
+- id: spec.trigonometry.sq.cos-triple-equals-sin-double
+  title: "cos 3x = sin 2x"
+  pool: section-quiz
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "General solutions"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Solve $\cos 3x = \sin 2x$ for $0 \le x \le \pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{10}', '\frac{\pi}{2}', '\frac{9\pi}{10}'], form: [exact] }
+  solution: |
+    Write $\sin 2x = \cos\left(\dfrac{\pi}{2} - 2x\right)$. Two angles have the same cosine when $3x = \pm\left(\dfrac{\pi}{2} - 2x\right) + 2n\pi$.
+
+    With $+$: $5x = \dfrac{\pi}{2} + 2n\pi$, so $x = \dfrac{\pi}{10} + \dfrac{2n\pi}{5}$, giving $\dfrac{\pi}{10}$, $\dfrac{\pi}{2}$ and $\dfrac{9\pi}{10}$.
+
+    With $-$: $x = -\dfrac{\pi}{2} + 2n\pi$, which has no value in $[0, \pi]$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solveset(cos(3*x) - sin(2*x), x, Interval(0, pi))
+        return {"a": sorted([pi*nsimplify(re(N(v/pi, 40)), rational=True, tolerance=1e-25) for v in s], key=float)}
