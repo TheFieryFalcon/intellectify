@@ -85,6 +85,25 @@ service cloud.firestore {
 
     // Error reports on questions and tutorials (SPEC §11.4). Students create their own and can read them
     // back (for achievements); only the owner sees every report and sets its status.
+    // Monthly problems (SPEC §8.6): one record per student per problem (best milestones, follow-up check,
+    // the moderator's review). Signed-in students read them for the leaderboard; only the student writes
+    // their own, and only a moderator writes `review`. Answers live in `submissions`, for the student and
+    // moderators only.
+    match /monthly/{key}/students/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid && !('review' in request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80 && clean(request.resource.data.name);
+      allow update: if (signedIn() && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['review'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80 && clean(request.resource.data.name))
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review']));
+
+      match /submissions/{id} {
+        allow read: if admin() || (signedIn() && request.auth.uid == uid);
+        allow create: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
     match /reports/{id} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'course', 'kind', 'target', 'variant', 'words', 'tier', 'note', 'at', 'status'])

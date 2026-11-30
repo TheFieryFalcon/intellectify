@@ -68,7 +68,7 @@
 
 <div class="wrap narrow">
   <h1>Settings</h1>
-  {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a></p>{/if}
+  {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a> · <a href="/admin/monthly">Monthly moderation</a></p>{/if}
   <section class="card">
     <h2>General</h2>
     <div class="toggles">

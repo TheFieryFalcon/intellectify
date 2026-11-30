@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Tiles above the map: modes outside the skill tree (daily problem, revision, questions, boards). */
+  /** Tiles above the map: modes outside the skill tree (daily and monthly problems, revision, questions, boards). */
   import { currentStreak, dailyTier } from "$lib/daily";
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
@@ -11,11 +11,14 @@
   const streak = $derived(currentStreak(profile?.profile.daily, day));
   const solvedToday = $derived(Object.entries(profile?.profile.daily?.done ?? {}).some(([k, v]) => k.startsWith(`${day}:${course}:`) && v === "solved"));
 
+  /** The monthly problem's month, "Dec 2026" (SPEC §8.6). */
+  const monthName = new Intl.DateTimeFormat("en-AU", { month: "short", year: "numeric", timeZone: "Australia/Perth" }).format(new Date());
   let answers = $state(0);
   $effect(() => void (answers = listHistory(course).length));
 
   const tiles = $derived([
     { href: `/${course}/daily`, title: "Daily", meta: [`Tier ${dailyTier(day)}`, `Streak ${streak}`, ...(solvedToday ? ["Solved"] : [])] },
+    { href: `/${course}/monthly`, title: "Monthly", meta: ["Tier 6", monthName] },
     { href: `/${course}/revision`, title: "Revision", meta: ["Exam", "Custom"] },
     { href: `/${course}/questions`, title: "Questions", meta: ["Every question", "Solutions"] },
     { href: `/${course}/discussions`, title: "Discussions", meta: ["Daily problems"] },

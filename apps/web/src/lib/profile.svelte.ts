@@ -308,6 +308,14 @@ export class ProfileStore {
     await this.backend.saveSettings(this.user.uid, { iterate });
   }
 
+  /** The monthly problems' honor pledge (SPEC §8.6), agreed once before the first submission. */
+  async pledgeMonthly() {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    const at = Date.now();
+    this.profile = { ...this.profile, monthlyPledge: at };
+    await this.backend.saveSettings(this.user.uid, { monthlyPledge: at });
+  }
+
   /** Settings › Show rewards (SPEC §13). */
   async setShowRewards(on: boolean) {
     this.profile = { ...this.profile, showRewards: on };

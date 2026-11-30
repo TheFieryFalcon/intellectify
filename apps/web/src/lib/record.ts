@@ -260,3 +260,44 @@ export async function recordAppeal(opts: {
   if (profile && rankXp) await profile.grant(rankXp, {}, "rankUp");
   return { summary: result, xp: rankXp };
 }
+
+/**
+ * Apply a verified monthly result once its month is final (SPEC §8.6): θ for the tagged skills with outcome
+ * = the accepted milestone points fraction, and 67 XP per milestone scored (SPEC §12.4). The XP grant stamps
+ * the problem ID, so it's applied once; nothing is applied for a result with no points.
+ */
+export async function recordMonthly(opts: {
+  course: CourseBundle;
+  store: CourseProgressStore;
+  profile: ProfileStore;
+  question: QuestionT;
+  mark: MarkResult;
+  milestones: number;
+  key: string;
+}): Promise<{ xp: number } | null> {
+  const { course, store, profile, question, mark } = opts;
+  if (profile.profile.questionXpAt[question.id] || mark.score <= 0 || opts.milestones <= 0) return null;
+  const index = indexSkills(course);
+  const result = scoreMarked(store.progress, question, mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
+  const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
+  await store.save(
+    { ...result.changes, rollupRanks: computeRollups(course, after).ranks },
+    {
+      id: `monthly-${opts.key}`,
+      course: course.id,
+      questionId: question.id,
+      questionVersion: question.version,
+      variant: null,
+      skill: question.skills.primary,
+      rating: question.rating,
+      outcome: result.outcome,
+      parts: [{ id: "a", solvedOn: 1, answers: [] }],
+      deltaTheta: result.primary.deltaTheta,
+      at: Date.now(),
+    },
+  );
+  profile.publishCourse(course, store.progress);
+  const xp = XP.monthlyMilestone * opts.milestones;
+  await profile.grant(xp, { questionId: question.id }, "question");
+  return { xp };
+}

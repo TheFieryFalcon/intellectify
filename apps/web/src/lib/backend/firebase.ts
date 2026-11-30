@@ -20,7 +20,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocFromServer, getDocs, 
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
 import { OWNER_UIDS } from "./context";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type MarkingJob, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -67,6 +67,8 @@ function friendly(err: unknown): never | void {
  *   users/{uid}/courses/{course}/challenges/{sectionId}   Section Challenge progress
  *   users/{uid}/courses/{course}/meta/achievements         achievement stats and earned dates
  *   users/{uid}/markingJobs/{jobId}                         free-response answers and their LLM marks
+ *   monthly/{key}/students/{uid}                            a monthly problem record (SPEC §8.6)
+ *   monthly/{key}/students/{uid}/submissions/{id}           its marked submissions
  */
 export function createFirebaseBackend(config: FirebaseConfig): Backend {
   const app = initializeApp(config);
@@ -340,6 +342,36 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     },
     async saveAchievements(uid, course, record) {
       await setDoc(doc(courseDoc(uid, course), "meta", "achievements"), record);
+    },
+    async loadMonthly(key, uid) {
+      const d = await getDocFromServer(doc(db, "monthly", key, "students", uid));
+      return d.exists() ? (d.data() as MonthlyRecord) : null;
+    },
+    async listMonthly(key) {
+      const snap = await getDocsFromServer(collection(db, "monthly", key, "students"));
+      return snap.docs.map((d) => d.data() as MonthlyRecord);
+    },
+    async addMonthlySubmission(key, uid, submission, update) {
+      const ref = doc(db, "monthly", key, "students", uid);
+      return runTransaction(db, async (tx) => {
+        const saved = await tx.get(ref);
+        const next = update(saved.exists() ? (saved.data() as MonthlyRecord) : null);
+        // The moderator's review is theirs to write: never send it back.
+        const { review: _review, ...mine } = next;
+        tx.set(doc(ref, "submissions", submission.id), JSON.parse(JSON.stringify(submission)));
+        tx.set(ref, JSON.parse(JSON.stringify(mine)), { merge: true });
+        return next;
+      });
+    },
+    async saveMonthlyFollowUp(key, uid, followUp) {
+      await updateDoc(doc(db, "monthly", key, "students", uid), { followUp: JSON.parse(JSON.stringify(followUp)) });
+    },
+    async listMonthlySubmissions(key, uid) {
+      const snap = await getDocsFromServer(query(collection(db, "monthly", key, "students", uid, "submissions"), orderBy("at", "desc")));
+      return snap.docs.map((d) => d.data() as MonthlySubmission);
+    },
+    async reviewMonthly(key, uid, review) {
+      await updateDoc(doc(db, "monthly", key, "students", uid), { review: JSON.parse(JSON.stringify(review)) });
     },
     async loadMarkingJobs(uid) {
       const snap = await getDocsFromServer(query(collection(db, "users", uid, "markingJobs"), orderBy("createdAt", "desc"), limit(100)));

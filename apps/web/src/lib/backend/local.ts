@@ -1,5 +1,5 @@
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type CourseProgress, type MarkingJob, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
 
 /**
  * Local backend: a single guest user whose progress lives in this browser's localStorage.
@@ -26,6 +26,8 @@ const migrateProfile = (uid: string) => {
 };
 const achievementsKey = (uid: string, course: string) => `intellectify:achievements:${uid}:${course}`;
 const markingKey = (uid: string) => `intellectify:marking:${uid}`;
+const monthlyKey = (key: string) => `intellectify:monthly:${key}`;
+const monthlySubsKey = (key: string, uid: string) => `intellectify:monthly-subs:${key}:${uid}`;
 const THREADS_KEY = "intellectify:discuss:threads";
 const postsKey = (key: string) => `intellectify:discuss:posts:${key}`;
 const REPORTS_KEY = "intellectify:reports";
@@ -226,6 +228,30 @@ export function createLocalBackend(): Backend {
     },
     async saveAchievements(uid, course, record) {
       write(achievementsKey(uid, course), record);
+    },
+    async loadMonthly(key, uid) {
+      return read<Record<string, MonthlyRecord>>(monthlyKey(key), {})[uid] ?? null;
+    },
+    async listMonthly(key) {
+      return Object.values(read<Record<string, MonthlyRecord>>(monthlyKey(key), {}));
+    },
+    async addMonthlySubmission(key, uid, submission, update) {
+      const all = read<Record<string, MonthlyRecord>>(monthlyKey(key), {});
+      const next = update(all[uid] ?? null);
+      write(monthlyKey(key), { ...all, [uid]: next });
+      write(monthlySubsKey(key, uid), [submission, ...read<MonthlySubmission[]>(monthlySubsKey(key, uid), [])]);
+      return next;
+    },
+    async saveMonthlyFollowUp(key, uid, followUp) {
+      const all = read<Record<string, MonthlyRecord>>(monthlyKey(key), {});
+      if (all[uid]) write(monthlyKey(key), { ...all, [uid]: { ...all[uid], followUp } });
+    },
+    async listMonthlySubmissions(key, uid) {
+      return read<MonthlySubmission[]>(monthlySubsKey(key, uid), []).sort((a, b) => b.at - a.at);
+    },
+    async reviewMonthly(key, uid, review) {
+      const all = read<Record<string, MonthlyRecord>>(monthlyKey(key), {});
+      if (all[uid]) write(monthlyKey(key), { ...all, [uid]: { ...all[uid], review } });
     },
     async loadMarkingJobs(uid) {
       return read<MarkingJob[]>(markingKey(uid), []).sort((a, b) => b.createdAt - a.createdAt);

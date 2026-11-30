@@ -579,7 +579,7 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **School calendar (implemented).** Which unit each year group is in comes from `content/calendar/<year>.yaml`: WA public-school term dates (first and last school day), semesters (Terms 1–2 and 3–4) and exam periods (e.g. the ATAR practical and written examinations), from the Department of Education and SCSA. Units are counted as **15 school weeks** from the start of the school year, skipping holidays: Year 11 is in Unit 1 for weeks 1–15 and Unit 2 after, Year 12 in Units 3 and 4; before Term 1, each year group is still in last year's final unit (Year 11 counts as Year 10). The build checks the dates (four terms in order, within the year, on weekdays) and notes where a file differs from the WA rule; the engine gives the school week, the unit (`unitAt`), the units finished (`unitsFinished`), the monthly scope (`monthlyScope`), the year groups with a monthly problem (`monthlyYearGroups`) and the exams running on a date. Files exist for 2026 and 2027 (2027's later terms follow the rule until published).
 - **Milestone scoring:** the problem defines **5–7 named checkpoints** (e.g. "find a useful invariant", "reduce to a recurrence", "prove the lower bound", "prove the upper bound", "handle the edge cases", "full solution"), each worth points.
 - **Unlimited submissions with no penalty.** Each submission is LLM-marked against the milestones, and the student's score is the best milestone set achieved.
-  - Marking always runs on the server (`/api/mark`), because only the Worker can open the sealed marking guide; an own key (§10.4) isn't used for monthly answers. Each student gets a **generous** daily cap (starting value 20, configurable). Quotas are opaque and change often, so the cap is tuned as usage shows.
+  - Marking always runs on the Worker (`/api/monthly/mark`), because only it can open the sealed marking guide. It uses the free marker, with a **generous** daily cap per student (starting value 20 per Perth day, `MONTHLY_DAILY_CAP`), or, if the student has an own key (§10.4), that key: the student **lends** it for each monthly answer (a box under the answer, on by default). A lent key is sent with that one request, used once for marking, and never stored or logged, and has no cap. Quotas are opaque and change often, so the cap is tuned as usage shows.
 - **Answers must be the student's own work, definitely not AI-generated** (see Moderation below).
 - At month end, after moderation:
   - θ updates for the tagged skills (outcome = milestone points fraction);
@@ -592,6 +592,17 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Secret part**, sealed: what earns each milestone (a rubric criterion each), the solution, a SymPy `verify` check, and the time estimate. The repository is public, so it's encrypted to the owner's public key (`content/monthly/public-key.json`; ECDH P-256, HKDF and AES-256-GCM, bound to the problem ID) and committed only as `sealed:`. The Worker opens it with the secret `MONTHLY_PRIVATE_KEY`; the owner keeps a copy of the private key.
 - **`pnpm monthly`:** `seal <source.yaml>` checks a plaintext source (the public fields plus `course:` and `secret:`) against the time standard and its milestones, runs its `verify` check and writes the sealed file. `open <file>` gives the source back to the key's holder. `reveal <file>` puts the secret part in the open (`revealed:`) once the month has ended. `keygen` makes a key pair, once. Plaintext sources and the private key are refused inside the repository.
 - **Build checks:** file name and ID, that the year group has a problem that month, every dot point and skill within the month's scope, the course's rating band, milestones (5–7, unique, dimensions among the response skills), a well-formed sealed part, and no `revealed:` part before the month ends (Perth time). The public part is served as `/content/<course>/monthly/<month>-y<yearGroup>.json`, listed in the course bundle's `monthly`.
+
+#### The monthly page (implemented)
+- **Monthly** is a tile above the map (`/<course>/monthly`), with the student's year group by default and a Year 11/Year 12 switch; earlier months are linked at the foot (`?m=<month>`).
+- It shows the problem, the milestones with the student's best on each, their submissions (time, marker, points), and the leaderboard. A year group with no problem that month says why (e.g. Year 12 in December).
+- **Honor pledge:** the rules and an "I'll follow these rules" tick, once, before the first submission (saved on the profile as `monthlyPledge`).
+- **Submitting:** the written-answer card (typing, handwriting, photos, paste blocking, §7.2). Each marked submission is saved with its mark and paste signals, and the record keeps the best points per milestone, in one transaction, so a stale page never lowers it. A record that didn't load blocks submitting until a reload.
+- **Follow-up check:** once the best submission scores, the page offers it: `/api/monthly/follow-up` asks one or two questions about that submission (never about the official solution), the student answers in **10 minutes** (pasting blocked; it submits itself when time runs out), and the same endpoint judges the replies (consistent or doubtful, with notes for the moderator). A new best submission is asked about again.
+- **After the month:** **Show solution** fetches the official solution and the milestone guide from `/api/monthly/solution`, which refuses before the month ends. The board shows everyone's best, marked unverified, until the moderation window ends; then only verified scores, at the points the moderator accepted.
+- **Results:** once the window has passed, opening the course or the problem applies a verified record once: θ for the tagged skills with outcome = accepted points ÷ total (each response skill by its milestones), and 67 XP per milestone with accepted points (§12.4). The XP grant stamps the problem ID, so it's never applied twice, and nothing is applied while the profile failed to load.
+- **Moderation page** (`/admin/monthly`, linked from Settings for the owner): every scoring record for a chosen problem, its submissions with marks and signals, the follow-up questions and replies, and a review form: points accepted per milestone (at most the student's best), "Explained live", a note to the student, and **Verify**, **Needs follow-up** or **Reject**. On Specialist, Verify is refused for a full solve or the top score until "Explained live" is ticked. The student sees the decision and note on the page.
+- **Not built yet:** the writing-history replay, the similarity and style signals, achievements for monthly problems (still `pending`), and discussion threads for monthly problems.
 
 #### Moderation of monthly answers
 Monthly answers must be **definitely not AI-generated**. Automated AI-text detectors can't prove that on their own, since they misfire on genuine student writing. So the burden of proof is on the submission: it must carry evidence of being the student's own work, and a person verifies it before it counts.
@@ -745,10 +756,11 @@ Word problems change their story each time, not just their numbers, so they don'
 
 ### 10.4 Bring-your-own key
 - Providers: **Gemini, Claude, OpenAI**.
-- The key is stored **only on the device** (localStorage) and never sent to the owner's servers.
+- The key is stored **only on the device** (localStorage) and never sent to the owner's servers, except when the student lends it for a monthly answer (§8.6): then it goes with that one request to the Worker, which marks with it and doesn't store or log it.
 - Calls go **directly from the browser** to the provider (e.g. Anthropic's direct-browser-access header).
 - As built: Claude uses `claude-opus-5-5` at medium effort, with structured output and the default server-side refusal fallback. Gemini uses the same model chain as the free tier. OpenAI uses `gpt-5-mini`. The key is set at `/settings`.
 - BYO keys also enable:
+  - unlimited monthly-problem submissions, marked with the lent key (§8.6);
   - instant marking, with no queue;
   - their own vision model for reading handwriting when the MyScript quota runs out (§7.2), instead of the free photo reader.
 
@@ -1025,7 +1037,7 @@ Group-wide boards:
 **Implementation (Phase 1).** Each student has one `publicProfiles/{uid}` document holding everything the boards and profile pages show: display name, XP, activity counters (problems total, today and this week; XP this week and this month, by Perth day, Monday-start week and month), daily streak (current, best, last solved), earned achievement ids and points per course, and per course the course rank and θ, started skills' and response skills' rank and θ, and the roll-up ranks.
 - **Writes:** changes collect in the browser and are saved together 15 seconds after the last one (and when the page is hidden), in one batch with the private counters on `users/{uid}`. A run of answers costs one write, not one per answer. Each course is also refreshed once per tab session when its map opens, so older progress appears. Anonymous test accounts stay off the mirror.
 - **Reads:** the boards and every profile page share one read of the collection, cached for five minutes per tab (memory and sessionStorage); **Refresh** re-reads. Boards are sorted in the browser; ties share a position; a student with nothing on a board isn't listed. The top 100 show, plus the student's own row if lower.
-- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday). Monthly, Elo and Race boards arrive with those features.
+- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
 
 ### 12.3 Profile page
 A public profile shows:
@@ -1902,7 +1914,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
   - **Selecting a skill** opens a compact panel: name, rank, score, θ, summary, suggested first, leads to.
   - Section and unit rolled-up ranks show on the region and unit labels.
 - **Table view toggle:** a sortable table of Unit / Section / Skill with rank, score, θ, gate progress (e.g. "Silver 2/3") and question counts.
-- The daily problem (tier, streak, solved) and Revision, Questions and leaderboard links are tiles above the map; the monthly problem joins them when it ships.
+- The daily problem (tier, streak, solved), the monthly problem (Tier 6, the month) and Revision, Questions and leaderboard links are tiles above the map.
 
 ### 16.3 Skill page
 - Shows rank, score, θ, what the next rank needs, **every rank's floor and gate progress** (e.g. "Gold, θ 1400, 2/3 at Tier 3+", earned ranks ticked), size, dot points covered, suggested prerequisites (with their ranks, for information only), leads to, and the **last five answers** in the skill from this browser's history (date, question, score), linking to History.
@@ -1980,7 +1992,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 | Auth | Firebase Auth (Google + email; anonymous to try it: 5 questions, then sign up or log in with progress kept (§2.1a); no limit on deploy previews; kept off public leaderboards) |
 | Database | Cloud Firestore (Spark free plan) |
 | Hosting | **Cloudflare Workers** with static assets at **intellectify.net** (app + content bundles; §17.1a) |
-| Server functions | **The same Worker**: `/api/mark`, `/api/transcribe`, `/api/ink` (hold the marking, photo and handwriting keys as Worker secrets); Phase 3 adds game creation, server-side answer checking and round resolution (§15.6) |
+| Server functions | **The same Worker**: `/api/mark`, `/api/transcribe`, `/api/ink` (hold the marking, photo and handwriting keys as Worker secrets), and `/api/monthly/mark`, `/follow-up`, `/solution` (open sealed monthly problems with `MONTHLY_PRIVATE_KEY`); Phase 3 adds game creation, server-side answer checking and round resolution (§15.6) |
 | Offline tooling | Node/TS scripts + Python (SymPy) for verification |
 
 ### 17.1a Hosting (implemented)
@@ -2008,7 +2020,8 @@ users/{uid}/courses/{course}/meta/achievements           achievement counters an
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
 users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
-monthly/{yyyy-mm}/problems/{course-year} (with monthly problems) problem id; submissions/{uid} (best milestones, writing history, follow-up answers, signals, moderation status)
+monthly/{course}-{yyyy-mm}-y{year}/students/{uid}   name, best milestones, points, submission counts, follow-up check, review (moderators only write it)
+monthly/{key}/students/{uid}/submissions/{id}      answer, mark, marker, paste signals (the student and moderators only)
 discussions/{day}:{course}:{year}        post count, last activity, posts' text (search)
 discussions/{key}/posts/{postId}         uid, name, body, at, parent (null, or the post a comment is on)
 reports/{reportId}                       uid, name, course, kind, target, variant, words, tier, note, at, status
@@ -2065,7 +2078,7 @@ netlify/               redirect page for the old Netlify address
 - *Gate threshold:* outcome > 0.6 (§5.4).
 - *Pasting:* blocked from outside the site in every answer, not just monthly ones (§7.2).
 - *Score anchor:* reference rating 1425 (§5.2).
-- *Monthly free-tier cap:* generous (20 per day to start), tuned as usage shows (§8.6).
+- *Monthly free-tier cap:* generous (20 per day to start), tuned as usage shows (§8.6). It's counted in the browser, so a determined student could get round it; a lent key has no cap.
 - *LLM strictness:* the marker and appeal prompts are strict (§10.1, §10.3).
 
 **Accepted risks (handle as they come)**

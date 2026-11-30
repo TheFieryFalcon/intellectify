@@ -9,6 +9,7 @@
   import { courseProgress, session } from "$lib/session.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { currentEconomy, profileFor } from "$lib/profile.svelte";
+  import { settleMonthly } from "$lib/monthly-settle";
 
   let { data } = $props();
   const store = $derived(courseProgress(data.course.id));
@@ -33,6 +34,11 @@
     profile.publishCourse(data.course, store.progress);
     const ids = Object.keys(achievements.earned);
     profile.publishAchievements(data.course.id, ids, achievements.defs.filter((a) => ids.includes(a.id)).reduce((t, a) => t + a.points, 0));
+  });
+  // Verified monthly results count once their month is final (SPEC §8.6).
+  $effect(() => {
+    if (!store?.loaded || !profile?.loaded || !session.backend || !session.user) return;
+    void settleMonthly({ course: data.course, store, profile, backend: session.backend, user: session.user });
   });
   const challengeBest = $derived(Object.fromEntries(Object.entries(achievements?.stats.challenges ?? {}).map(([k, v]) => [k, v.best])));
 
