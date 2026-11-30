@@ -191,3 +191,105 @@
     def answers():
         x = symbols("x")
         return {"a": sorted(solveset(Eq(sin(3*x), Rational(1, 2)), x, Interval(0, 2*pi)), key=float)}
+
+# ─────────────── Tier 3 (review additions) ───────────────
+- id: spec.trigonometry.equations-graphs.quadratic-in-sine
+  title: "A Quadratic in sin x"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Basic trig equations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Solve $2\sin^2 x - \sin x - 1 = 0$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{7\pi}{6}', '\frac{11\pi}{6}'], form: [exact] }
+  solution: |
+    This is a quadratic in $\sin x$: $(2\sin x + 1)(\sin x - 1) = 0$.
+    $\sin x = 1$ gives $x = \dfrac{\pi}{2}$. $\sin x = -\dfrac{1}{2}$ gives the third- and fourth-quadrant angles with reference angle $\dfrac{\pi}{6}$: $x = \dfrac{7\pi}{6}$ and $\dfrac{11\pi}{6}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        s = symbols("s")
+        # SymPy's solveset drops roots of this equation in x, so solve the quadratic in sin x, then each basic equation.
+        sols = set()
+        for v in solve(2*s**2 - s - 1, s):
+            sols |= set(solveset(Eq(sin(x), v), x, Interval(0, 2*pi)))
+        assert all(simplify(2*sin(r)**2 - sin(r) - 1) == 0 for r in sols)
+        return {"a": sorted(sols, key=float)}
+
+- id: spec.trigonometry.equations-graphs.shift-to-fit-minimum
+  title: "Shifting a Cosine to Place Its Minimum"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Transformed graphs"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1420 }
+  stem: |
+    The graph of $y = 3\cos\big(2(x - b)\big) + 1$, where $0 < b < \pi$, has its first minimum to the right of the $y$-axis at $x = \dfrac{5\pi}{6}$. Find $b$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+  solution: |
+    The minimum value is $-3 + 1 = -2$, reached when $\cos\big(2(x - b)\big) = -1$, that is $2(x - b) = \pi + 2n\pi$, or $x = b + \dfrac{\pi}{2} + n\pi$. Minima are $\pi$ apart.
+    Putting $x = \dfrac{5\pi}{6}$: $b = \dfrac{\pi}{3} - n\pi$, and the only value with $0 < b < \pi$ is $b = \dfrac{\pi}{3}$.
+    Check: the minima are then at $\dfrac{5\pi}{6} + n\pi$, and the one before $\dfrac{5\pi}{6}$ is at $-\dfrac{\pi}{6}$, left of the $y$-axis, so $\dfrac{5\pi}{6}$ is the first.
+  verify: |
+    def answers():
+        x, b = symbols("x b")
+        cands = solveset(Eq(cos(2*(5*pi/6 - b)), -1), b, Interval.open(0, pi))
+        good = [v for v in cands if min(solveset(Eq(cos(2*(x - v)), -1), x, Interval.open(0, 3*pi)), key=float) == 5*pi/6]
+        assert len(good) == 1
+        return {"a": good[0]}
+
+- id: spec.trigonometry.equations-graphs.graph-from-features
+  title: "Finding a, b and c from a Cosine Graph's Features"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Transformed graphs"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  stem: |
+    The graph of $y = a\cos(bx) + c$, with $a > 0$ and $b > 0$, passes through $(0, 5)$ and has least value $-1$. After $x = 0$, it next reaches $y = 5$ at $x = \dfrac{4\pi}{3}$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '\frac{3}{2}', form: [exact] }
+    - id: c
+      prompt: $c =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    With $a > 0$, $y = a\cos(bx) + c$ is greatest where $\cos(bx) = 1$, which includes $x = 0$. So 5 is the greatest value and $-1$ the least: $a + c = 5$ and $c - a = -1$, giving $c = 2$ and $a = 3$.
+    The graph next returns to its greatest value one period later, so the period is $\dfrac{4\pi}{3}$ and $b = \dfrac{2\pi}{4\pi/3} = \dfrac{3}{2}$.
+  verify: |
+    def answers():
+        a, c = symbols("a c")
+        sol = solve([a + c - 5, c - a + 1], [a, c])
+        b = 2*pi / (4*pi/3)
+        x = symbols("x")
+        y = sol[a]*cos(b*x) + sol[c]
+        assert y.subs(x, 0) == 5 and y.subs(x, 4*pi/3) == 5 and simplify(y.subs(x, 2*pi/3)) == -1
+        return {"a": sol[a], "b": b, "c": sol[c]}
+
+- id: spec.trigonometry.equations-graphs.first-solution-past-pi
+  title: "First Solution of 2 cos 3x = √2 After π"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "General solutions"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    Find the smallest solution of $2\cos 3x = \sqrt{2}$ that is greater than $\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\frac{5\pi}{4}', form: [exact] }
+  solution: |
+    $\cos 3x = \dfrac{\sqrt{2}}{2}$, so $3x = \pm\dfrac{\pi}{4} + 2n\pi$ and $x = \pm\dfrac{\pi}{12} + \dfrac{2n\pi}{3}$.
+    Listing the solutions in order: $\dfrac{\pi}{12}, \dfrac{7\pi}{12}, \dfrac{3\pi}{4}, \dfrac{5\pi}{4}, \dfrac{17\pi}{12}, \dots$ The first one greater than $\pi$ is $\dfrac{5\pi}{4}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": min(solveset(Eq(2*cos(3*x), sqrt(2)), x, Interval.open(pi, 3*pi)), key=float)}

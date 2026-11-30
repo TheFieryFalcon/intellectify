@@ -198,3 +198,110 @@
         x = symbols("x")
         f = sec(x) + tan(x)
         return {"a": sorted(singularities(f, x, Interval(0, 2*pi)), key=float), "b": f.subs(x, pi/4)}
+
+# ─────────────── Tier 3 (review additions) ───────────────
+- id: spec.trigonometry.reciprocal.quadratic-in-sec
+  title: "A Quadratic in sec x"
+  skills: { primary: spec.trigonometry.reciprocal }
+  subsection: "Exact values and equations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Solve $\sec^2 x - \sec x - 2 = 0$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{3}', '\pi', '\frac{5\pi}{3}'], form: [exact] }
+  solution: |
+    This is a quadratic in $\sec x$: $(\sec x - 2)(\sec x + 1) = 0$.
+    $\sec x = 2$ means $\cos x = \dfrac{1}{2}$, so $x = \dfrac{\pi}{3}$ or $\dfrac{5\pi}{3}$. $\sec x = -1$ means $\cos x = -1$, so $x = \pi$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        s = symbols("s")
+        # SymPy's solveset drops a root of this equation in x, so solve the quadratic in sec x, then cos x = 1/sec x.
+        sols = set()
+        for v in solve(s**2 - s - 2, s):
+            sols |= set(solveset(Eq(cos(x), 1/v), x, Interval(0, 2*pi)))
+        assert all(simplify(sec(r)**2 - sec(r) - 2) == 0 for r in sols)
+        return {"a": sorted(sols, key=float)}
+
+- id: spec.trigonometry.reciprocal.cosec-equals-twice-sine
+  title: "Solving cosec x = 2 sin x"
+  skills: { primary: spec.trigonometry.reciprocal }
+  subsection: "Exact values and equations"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    Solve $\operatorname{cosec} x = 2\sin x$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{4}', '\frac{3\pi}{4}', '\frac{5\pi}{4}', '\frac{7\pi}{4}'], form: [exact] }
+  solution: |
+    $\operatorname{cosec} x = \dfrac{1}{\sin x}$, which needs $\sin x \ne 0$. Multiplying by $\sin x$: $1 = 2\sin^2 x$, so $\sin x = \dfrac{1}{\sqrt{2}}$ or $-\dfrac{1}{\sqrt{2}}$.
+    Each sign gives two angles with reference angle $\dfrac{\pi}{4}$: $x = \dfrac{\pi}{4}, \dfrac{3\pi}{4}$ (positive) and $\dfrac{5\pi}{4}, \dfrac{7\pi}{4}$ (negative). None has $\sin x = 0$, so all four stand.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": sorted(solveset(Eq(csc(x), 2*sin(x)), x, Interval(0, 2*pi)), key=float)}
+
+- id: spec.trigonometry.reciprocal.shifted-sec-features
+  title: "Asymptotes and a Turning Point of a Shifted sec Graph"
+  skills: { primary: spec.trigonometry.reciprocal }
+  subsection: "Transformed reciprocal graphs"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1400 }
+  stem: |
+    Consider $y = 2\sec\left(x - \dfrac{\pi}{4}\right) + 1$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: "Find the $x$-values of the vertical asymptotes."
+      answer: { type: set, key: ['\frac{3\pi}{4}', '\frac{7\pi}{4}'], form: [exact] }
+    - id: b
+      prompt: "Between the two asymptotes the graph opens downward. Find the $x$-value of its highest point there."
+      answer: { type: numeric, key: '\frac{5\pi}{4}', form: [exact] }
+    - id: c
+      prompt: "Find the $y$-value of that highest point."
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    Let $u = x - \dfrac{\pi}{4}$, which runs from $-\dfrac{\pi}{4}$ to $\dfrac{7\pi}{4}$.
+    (a) The asymptotes are where $\cos u = 0$: $u = \dfrac{\pi}{2}$ or $\dfrac{3\pi}{2}$, so $x = \dfrac{3\pi}{4}$ and $\dfrac{7\pi}{4}$.
+    (b) Between them $\cos u < 0$, so $\sec u \le -1$, with $\sec u = -1$ at $u = \pi$. That is $x = \dfrac{5\pi}{4}$.
+    (c) $y = 2(-1) + 1 = -1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 2*sec(x - pi/4) + 1
+        asym = sorted(singularities(f, x, Interval(0, 2*pi)), key=float)
+        top = maximum(f, x, Interval.open(asym[0], asym[1]))
+        (where,) = tuple(solveset(Eq(f, top), x, Interval.open(asym[0], asym[1])))
+        return {"a": asym, "b": where, "c": top}
+
+- id: spec.trigonometry.reciprocal.sec-cosec-from-cot
+  title: "sec x and cosec x from cot x and a Sign"
+  skills: { primary: spec.trigonometry.reciprocal }
+  subsection: "Defining sec, cosec and cot"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $\cot x = -2$ and $\sin x > 0$.
+  parts:
+    - id: a
+      prompt: "Find the exact value of $\\operatorname{cosec} x$."
+      answer: { type: numeric, key: '\sqrt{5}', form: [exact] }
+    - id: b
+      prompt: "Find the exact value of $\\sec x$."
+      answer: { type: numeric, key: '-\frac{\sqrt{5}}{2}', form: [exact] }
+  solution: |
+    $\cot x < 0$ and $\sin x > 0$ put $x$ in the second quadrant, where $\cos x < 0$. There $\cot x = \dfrac{\cos x}{\sin x} = -2$, so take the point $(-2, 1)$ on the angle's arm, at distance $\sqrt{(-2)^2 + 1^2} = \sqrt{5}$ from the origin.
+    So $\sin x = \dfrac{1}{\sqrt{5}}$ and $\cos x = -\dfrac{2}{\sqrt{5}}$.
+    (a) $\operatorname{cosec} x = \sqrt{5}$.
+    (b) $\sec x = -\dfrac{\sqrt{5}}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        sols = [v for v in solveset(Eq(cot(x), -2), x, Interval(0, 2*pi)) if sin(v).evalf() > 0]
+        assert len(sols) == 1
+        v = sols[0]
+        return {"a": simplify(csc(v)), "b": simplify(sec(v))}
