@@ -3,22 +3,37 @@ on:
   push:
   pull_request:
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Only the checks this change needs (scripts/checks-plan.mjs). A base that can't be diffed runs everything.
+      - name: Plan
+        id: plan
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/checks.mjs --plan --github-output --base "$BASE"
+      - if: steps.plan.outputs.install == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.plan.outputs.install == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
           cache: pnpm
-      - uses: actions/setup-python@v5
+      - if: steps.plan.outputs.install == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.plan.outputs.python == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install sympy pyyaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm content
-      - run: pnpm verify
-      - run: pnpm --filter @intellectify/web typecheck
-      - run: pnpm --filter @intellectify/web build
+      - if: steps.plan.outputs.python == 'true'
+        run: pip install sympy pyyaml
+      - name: Checks
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/checks.mjs --base "$BASE"

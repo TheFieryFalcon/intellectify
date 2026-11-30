@@ -10,3 +10,16 @@ The product spec is `docs/SPEC.md`; it is the source of truth. Update it alongsi
   - Bad: "Unlimited attempts · no Give up · θ moves at half speed"
 - Metadata (counts, dates, statuses, modes) is a bare label, not a sentence (SPEC §16.1).
 - American spelling. Say "points", never "marks" (SPEC §16.1, §16.4).
+
+## Checks before committing
+
+Run `pnpm check`. It runs only what the change needs, from the files changed since the branch's upstream (plus uncommitted ones); CI runs the same script. The rules are in `scripts/checks-plan.mjs`:
+
+- Questions (`content/questions/`): the content build and SymPy (`pnpm verify`). No tests or type check.
+- Other content: the content build; curriculum, cards and economy also run the card checks and the real-content tests.
+- Code: the type check and tests of the changed package and of everything that imports it, then the web build if the web app is reached. SymPy only when the code that checks answers changes (`packages/checker`, the content schema, template and verify code, `scripts/verify_*.py`).
+- Infrastructure (workflows, hosting config, Firebase rules): no SymPy; hosting config runs the worker checks and the web build.
+- Docs: nothing, except `docs/SPEC.md`, whose table of contents is checked.
+- A path with no rule runs everything. Add a rule when adding a new kind of file.
+
+`pnpm check --plan` shows the plan without running it; `pnpm check --all` runs everything.

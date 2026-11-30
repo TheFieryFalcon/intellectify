@@ -23,8 +23,12 @@ pnpm install
 ```
 
 ```bash
-pnpm test
+pnpm check
 ```
+
+`pnpm check` runs only the checks your changes need (tests, type checks, the content build, SymPy, the web build), chosen
+from the changed files by `scripts/checks-plan.mjs`; CI runs the same. `pnpm check --all` runs everything, and
+`pnpm test` runs every test.
 
 ```bash
 pnpm dev
