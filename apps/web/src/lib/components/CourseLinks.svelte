@@ -47,7 +47,7 @@
 
 <style>
   /* Six tiles: one row of 6, else rows of 3, else of 2, so no row is left with a single tile. */
-  .links { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; max-width: 900px; }
+  .links { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
   @media (max-width: 900px) { .links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .links { grid-template-columns: 1fr 1fr; } }
   .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 0.15s; }
