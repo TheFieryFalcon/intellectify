@@ -61,6 +61,7 @@
   - [11.2 Verification (all must pass before merge)](#112-verification-all-must-pass-before-merge)
   - [11.3 Build](#113-build)
   - [11.4 Error reports (implemented)](#114-error-reports-implemented)
+  - [11.5 Batch question generation](#115-batch-question-generation)
 - [12. Gamification](#12-gamification)
   - [12.1 Achievements](#121-achievements)
   - [12.2 Leaderboards](#122-leaderboards)
@@ -274,9 +275,9 @@ Every skill has a **size**, set in the curriculum file. Bigger skills are founda
 | Size | Tree node | Questions (min) | Tier 5 (min) | Extra correct answers per rank gate (§5.4) | θ speed |
 |---|---|---|---|---|---|
 | Small | small circle | 10 | 3 | +0 | ×1 |
-| Medium | circle | 15 | 4 | +0 | ×1 |
-| Large | small diamond | 25 | 5 | +1 | ×0.85 |
-| Cornerstone | large diamond | 40 | 7 | +2 | ×0.7 |
+| Medium | circle | 15 | 3 | +0 | ×1 |
+| Large | small diamond | 25 | 3 | +1 (not Diamond) | ×0.85 |
+| Cornerstone | large diamond | 40 | 3 | +2 (not Diamond) | ×0.7 |
 
 - There is **no maximum**: a skill that deserves more questions gets them.
 - "θ speed" scales K in the rating update (§5.1), so θ moves more slowly in bigger skills and each rank takes more questions to earn.
@@ -299,7 +300,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 | Tier 6 | 2000+ | Reserved for the **monthly problems** (§8.6). Exceptionally difficult, **up to second-year undergraduate level** in difficulty, but never needing unlearned knowledge (§8.6). |
 
 - Tiers are displayed as plain numbers ("Tier 1" … "Tier 6").
-- The rating is estimated when the question is written, and the owner adjusts it during review.
+- The rating is estimated when the question is written, and the owner adjusts it during review. **How to rate** (the scale in detail, the method, adjustments, rules and calibration anchors) is in [`docs/rating-criteria.md`](rating-criteria.md).
 - **Rating a proof.** Rate by what the proof needs, not by its place in a file or a pool's quota: one taught fact applied directly is Tier 2 (about 1250–1350); chaining two or three taught facts with no construction is Tier 3 (about 1380–1500); needing a construction, a converse, a case split, a contradiction set-up of its own, or an untaught lemma proved on the way is Tier 4 (about 1550–1680); several of those together, or an unfamiliar idea, is Tier 5. A hint or a given fact in the stem lowers the rating, since it removes the step. If honest ratings leave a pool short (a Challenge grade, a quiz pool's tier mix, a skill's Tier 5 count), write harder questions; never raise a rating to fill a quota.
 - **Bookwork is rated 100 lower.** A question whose whole task is to reproduce a proof the textbook teaches (a syllabus theorem such as "the perpendicular from the center bisects a chord", or a standard worked proof such as the vector proof of the angle in a semicircle) is rated **100 below** what its difficulty would otherwise be: a student who has studied can recall it. The penalty applies to the question, its parts and its rubric dimensions, and the question is marked `bookwork: true`. A proof of the same result by a different, unfamiliar route (e.g. equal tangents from the tangent–secant theorem) is not bookwork.
 - Content mix per skill: at least **10–40 questions** depending on skill size (§3.2), with no maximum. Tiers 1–2 need only a couple of items each, since they are mostly parameterized templates where only the numbers change. The bulk of authored items sit in **Tiers 3–5**. A parameterized template counts as one item.
@@ -351,7 +352,7 @@ Ranks per skill: **Unranked → Bronze → Silver → Gold → Platinum → Diam
 | Diamond | 1700 | ≥ 3 correct at Tier 5 or higher |
 
 - Rank floors match the tier floors (§4).
-- **Skill size adds to every gate** (§3.2): +1 for Large skills and +2 for Cornerstone skills. Response skills use the Small/Medium numbers.
+- **Skill size adds to every gate except Diamond's** (§3.2): +1 for Large skills and +2 for Cornerstone skills. Diamond needs 3 correct at Tier 5 in every skill, so a skill's minimum of 3 Tier 5 questions is always enough to reach it. Response skills use the Small/Medium numbers.
 - **Ranks are earned in order:** rank *k* also needs every lower rank's floor and gate.
 
 - **Correct** (for gates) means a resolved question with **outcome > 0.6**. Some consequences:
@@ -520,8 +521,8 @@ An endless adaptive stream for one skill (§5.7).
   |---|---|---|
   | Green | 1550–1699 (Tier 4) | circle |
   | Yellow | 1700–1849 | square |
-  | Red | 1850–1949 | triangle |
-  | Black | 1950–1999 | diamond |
+  | Red | 1850–1899 | triangle |
+  | Black | 1900–2000 | diamond |
 
   Each Challenge ends on **exactly one black problem**. The build enforces the length, the rising order and the single black finale, and warns if a grade is missing or fewer than a third of the problems are cross-skill.
 - **Later-unit content.** A problem may draw on a later unit of the **same year**, declared by `requires` (section IDs, e.g. `requires: [matrices]`). The problem shows "Uses Unit 2: Matrices" and can be **skipped**: a skipped problem changes no θ and is left out of the average, though it rules out a first-try sweep. The build rejects `requires` outside Section Challenges, on a section that isn't in a later unit, and **any Year 11 Challenge problem that requires Year 12 content**.
@@ -800,6 +801,16 @@ Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for concisio
 3. **The owner reviews** at `/admin/reports` (linked from Settings for the owner's account, named by its uid in `firestore.rules` and `OWNER_UIDS`; an `admin` custom claim also works, for moderators later). Each report links to the exact problem it describes (a share link, §16.4c) or the tutorial. **Confirm** or **Dismiss**; either can be reopened.
 4. Fixes ship in the next content release; nothing is hidden automatically. No server function, model call or GitHub token is involved.
 5. **Rewards:** the next time a reporter opens the course (once per session), each newly confirmed report earns 50 XP and counts toward Spot the Flaw (P18) and, on a Tier 5 or 6 question, Counterexample (D21).
+
+### 11.5 Batch question generation
+Drafting questions at volume goes through the **Claude Message Batches API**, at half the price of normal requests; answers come back within 24 hours, usually within one. `pnpm generate` (`packages/content/src/generate/`) runs it, from a checkout or from the **Generate Questions** GitHub workflow.
+
+- **What to ask for:** `--skill <id> --tier <1–5> --count <n>` (repeat `--skill` for several), or `--fill`, which asks for what each skill still needs to meet its size targets (§3.2): the Tier 5 minimum first, a couple each at Tiers 1–2, the rest split between Tiers 3 and 4. `--unit`, `--section` and `--skill` narrow `--fill`. Geometry skills get enough written questions to keep their 55% share. Tier 6 is never generated. One request asks for at most 5 questions; a batch of more than 40 requests needs `--max-requests`. `pnpm generate plan` prints the requests without sending anything (`--dump` writes them to `content/drafts/requests.json`).
+- **Prompt:** the system prompt is the same for every request and cached for an hour. It is read from the files that define the rules, so it never drifts from them: the SPEC sections on skill sizes, tiers, response skills, answer formats, checking, question files and verification; [`docs/rating-criteria.md`](rating-criteria.md); the question schema; the SymPy verify convention and geometry helpers; the response skills and word lists; and the first practice question of each kind (variants, words, diagram, written, MCQ, expression, vector, multi-part) as examples. Each request's message carries its skill: place in the course, summary, dot points, subsections with their question counts, suggested-first skills, the glossary terms taught so far, the tutorial, every existing question (title, subsection, rating, kind) and the two existing questions closest to the requested tier.
+- **Model:** `claude-opus-5-5` at high effort, 32,000 output tokens per request (`--model`, `--effort`, `--max-tokens` change them). Batches can't use server-side refusal fallbacks, so a refused request is reported for rerunning.
+- **Collecting:** `pnpm generate collect [batch-id] [--wait]` (default: the last batch submitted from this checkout). Each draft is checked exactly as committed content is: the content build and the SymPy verification, in a scratch copy of `content/`. Drafts that pass are appended to their skill's question file (written ones to `<skill>-proofs.yaml` where it exists; a skill with no file gets `unit<N>/<section>/<skill>.yaml`) under a header naming the batch and date, with any `ratingNote` from the model as a comment above the question. Drafts that fail go to `content/drafts/<batch>/<skill>.yaml` (gitignored) with their errors above them, and answers with no usable YAML are saved there as text with a rerun command. `content/drafts/<batch>/report.md` lists what was added, what failed, the tokens used and the estimated cost.
+- **Review:** added questions are drafts like any other: the owner reviews them in git before merging (§11.2).
+- **GitHub workflow** (`.github/workflows/generate-questions.yml`, run by hand from the Actions tab): submits a batch from its inputs, waits for it (up to 5 hours), collects it, checks the content again, and pushes the result to a new branch `questions/<batch-id>` for review. Given a batch ID instead, it only collects. It needs the repository secret `ANTHROPIC_API_KEY`.
 
 ---
 
@@ -1994,7 +2005,7 @@ Leaderboards read `publicProfiles` once per tab every five minutes and sort in t
 apps/web/              SvelteKit app
 packages/engine/       rating, selection, ranks, roll-up, level, economy, school calendar (pure TS, unit-tested)
 packages/checker/      answer checkers, intervals, form rules
-packages/content/      content schema and build, diagrams (spec → SVG), marking prompts, verify runner
+packages/content/      content schema and build, diagrams (spec → SVG), marking prompts, verify runner, batch question generator (generate/)
 content/curriculum/    <course>/course.yaml + <version>.yaml
 content/syllabus/      source PDFs (gitignored)
 content/questions/     <course>/<unit>/<section>/<skill>.yaml

@@ -431,7 +431,7 @@ export function buildContent(contentDir: string): BuildResult {
         if (ch.length !== len) warnings.push(`${s.id} Challenge: ${ch.length} problems; should be ${len}`);
         ch.forEach((q, i) => i > 0 && q.rating < ch[i - 1]!.rating && errors.push(`${s.id} Challenge: ${q.id} is easier than the problem before it`));
         const blacks = ch.filter((q) => slopeOf(q.rating) === "black");
-        if (blacks.length !== 1 || slopeOf(ch.at(-1)!.rating) !== "black") errors.push(`${s.id} Challenge: needs exactly one black problem (rated 1950–1999), last`);
+        if (blacks.length !== 1 || slopeOf(ch.at(-1)!.rating) !== "black") errors.push(`${s.id} Challenge: needs exactly one black problem (rated 1900–2000), last`);
         for (const g of ["green", "yellow", "red"] as const) if (!ch.some((q) => slopeOf(q.rating) === g)) warnings.push(`${s.id} Challenge: no ${g} problem`);
         const cross = ch.filter((q) => q.skills.secondary.length).length;
         if (cross * 3 < len) warnings.push(`${s.id} Challenge: ${cross} cross-skill problems; needs ${Math.ceil(len / 3)}`);

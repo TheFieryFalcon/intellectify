@@ -1,0 +1,299 @@
+# Section Challenge: Trigonometry (2.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: spec.trigonometry.ch.when-a-wave-reaches-twice-k
+  title: "When Can a Wave Reach 2k?"
+  pool: challenge
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Solving a cos x + b sin x = c"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find all real numbers $k$ for which the equation $\sin x + k\cos x = 2k$ has at least one solution $x$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '\left[-\frac{\sqrt{3}}{3}, \frac{\sqrt{3}}{3}\right]' }
+  solution: |
+    In harmonic form, $\sin x + k\cos x = \sqrt{1 + k^2}\,\sin(x + \alpha)$ for some angle $\alpha$, which takes every value from $-\sqrt{1 + k^2}$ to $\sqrt{1 + k^2}$.
+
+    So there is a solution exactly when $|2k| \le \sqrt{1 + k^2}$, that is $4k^2 \le 1 + k^2$, or $k^2 \le \dfrac{1}{3}$: $-\dfrac{\sqrt{3}}{3} \le k \le \dfrac{\sqrt{3}}{3}$.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        return {"a": solveset(4*k**2 - (1 + k**2) <= 0, k, S.Reals)}
+
+- id: spec.trigonometry.ch.clock-hands-level
+  title: "Clock Hands at the Same Height"
+  pool: challenge
+  skills: { primary: spec.trigonometry.periodic-models, secondary: [spec.trigonometry.equations-graphs] }
+  subsection: "Solving problems with models"
+  rating: 1600
+  responseSkills: { reading: 1560, calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  stem: |
+    A wall clock has its hour hand and minute hand the same length. At 12:00 both point straight up. How many minutes after 12:00 are the tips of the two hands next at the same height? Give the exact value.
+  parts:
+    - id: a
+      prompt: Time (minutes)
+      answer: { type: numeric, key: '\frac{720}{13}' }
+  solution: |
+    After $t$ minutes the minute hand has turned $\dfrac{2\pi t}{60}$ and the hour hand $\dfrac{2\pi t}{720}$ from straight up. With hands of length $L$ and center height $c$, the tips are at heights $c + L\cos\dfrac{\pi t}{30}$ and $c + L\cos\dfrac{\pi t}{360}$.
+
+    They are level when $\cos\dfrac{\pi t}{30} = \cos\dfrac{\pi t}{360}$, so $\dfrac{\pi t}{30} = \pm\dfrac{\pi t}{360} + 2n\pi$.
+
+    With $-$: $t\left(\dfrac{1}{30} - \dfrac{1}{360}\right) = 2n$, so $t = \dfrac{720n}{11}$. With $+$: $t\left(\dfrac{1}{30} + \dfrac{1}{360}\right) = 2n$, so $t = \dfrac{720n}{13}$.
+
+    The first positive time is $t = \dfrac{720}{13} \approx 55.4$ minutes, with the minute hand on the left and the hour hand on the right, mirror images in the vertical line.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        s = solveset(cos(pi*t/30) - cos(pi*t/360), t, Interval.Lopen(0, 60))
+        first = min(s, key=lambda v: float(v))
+        return {"a": nsimplify(N(first, 40), rational=True, tolerance=1e-25)}
+
+- id: spec.trigonometry.ch.dodecagon-long-diagonal
+  title: "A Diagonal of a Regular Dodecagon"
+  pool: challenge
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Exact values from compound angles"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    A regular 12-sided polygon has sides of length 1. Find the exact distance between two of its corners that are five sides apart.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2+\sqrt{3}', form: [exact] }
+  solution: |
+    The corners lie on a circle of radius $R$, and neighboring corners are $\dfrac{2\pi}{12} = \dfrac{\pi}{6}$ apart around the center. A chord whose ends are an angle $\phi$ apart at the center has length $2R\sin\dfrac{\phi}{2}$ (split the isosceles triangle into two right triangles).
+
+    A side has $\phi = \dfrac{\pi}{6}$: $1 = 2R\sin\dfrac{\pi}{12}$. The diagonal has $\phi = \dfrac{5\pi}{6}$: $d = 2R\sin\dfrac{5\pi}{12} = 2R\cos\dfrac{\pi}{12}$.
+
+    So $d = \dfrac{\cos\frac{\pi}{12}}{\sin\frac{\pi}{12}} = \dfrac{1}{\tan\frac{\pi}{12}}$. With $\tan\dfrac{\pi}{12} = \tan\left(\dfrac{\pi}{3} - \dfrac{\pi}{4}\right) = \dfrac{\sqrt{3} - 1}{1 + \sqrt{3}} = 2 - \sqrt{3}$, $d = \dfrac{1}{2 - \sqrt{3}} = 2 + \sqrt{3}$.
+  verify: |
+    def answers():
+        corners = [Matrix([cos(k*pi/6), sin(k*pi/6)]) for k in range(12)]
+        side = (corners[1] - corners[0]).norm()
+        d = (corners[5] - corners[0]).norm()/side
+        assert abs(N(d - (2 + sqrt(3)), 40)) < 1e-30
+        return {"a": 2 + sqrt(3)}
+
+- id: spec.trigonometry.ch.sec-plus-cosec-two-root-two
+  title: "sec x + cosec x = 2√2"
+  pool: challenge
+  skills: { primary: spec.trigonometry.reciprocal, secondary: [spec.trigonometry.harmonic-form, spec.trigonometry.identities] }
+  subsection: "Exact values and equations"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670, synthesis: 1670 }
+  stem: |
+    Solve $\sec x + \operatorname{cosec} x = 2\sqrt{2}$ for $0 < x < 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{4}', '\frac{11\pi}{12}', '\frac{19\pi}{12}'], form: [exact] }
+  solution: |
+    Multiply by $\sin x\cos x$: $\sin x + \cos x = 2\sqrt{2}\sin x\cos x$.
+
+    Let $t = \sin x + \cos x$. Squaring gives $\sin x\cos x = \dfrac{t^2 - 1}{2}$, so $t = \sqrt{2}(t^2 - 1)$, or $\sqrt{2}t^2 - t - \sqrt{2} = 0$. Then $t = \dfrac{1 \pm 3}{2\sqrt{2}}$: $t = \sqrt{2}$ or $t = -\dfrac{1}{\sqrt{2}}$.
+
+    In harmonic form $t = \sqrt{2}\sin\left(x + \dfrac{\pi}{4}\right)$, with $x + \dfrac{\pi}{4}$ between $\dfrac{\pi}{4}$ and $\dfrac{9\pi}{4}$.
+
+    $t = \sqrt{2}$: $\sin\left(x + \dfrac{\pi}{4}\right) = 1$, so $x = \dfrac{\pi}{4}$.
+
+    $t = -\dfrac{1}{\sqrt{2}}$: $\sin\left(x + \dfrac{\pi}{4}\right) = -\dfrac{1}{2}$, so $x + \dfrac{\pi}{4} = \dfrac{7\pi}{6}$ or $\dfrac{11\pi}{6}$, giving $x = \dfrac{11\pi}{12}$ or $\dfrac{19\pi}{12}$.
+
+    None of these makes $\sin x$ or $\cos x$ zero, so all three are solutions.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solveset(1/cos(x) + 1/sin(x) - 2*sqrt(2), x, Interval.open(0, 2*pi))
+        return {"a": sorted([pi*nsimplify(re(N(v/pi, 40)), rational=True, tolerance=1e-25) for v in s], key=float)}
+
+- id: spec.trigonometry.ch.pentagon-squared-distances
+  title: "Squared Distances to a Pentagon's Corners"
+  pool: challenge
+  skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Products as sums and differences"
+  rating: 1720
+  responseSkills: { reading: 1680, calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    $A_1, A_2, A_3, A_4, A_5$ are the corners of a regular pentagon drawn inside a circle of radius 1, with its corners on the circle. $P$ is any point on the same circle. Find $PA_1^2 + PA_2^2 + PA_3^2 + PA_4^2 + PA_5^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: 10 }
+  solution: |
+    Put the center at the origin, $P = (\cos\theta, \sin\theta)$ and $A_k = (\cos\phi_k, \sin\phi_k)$ with $\phi_k = \dfrac{2\pi k}{5}$. Then
+    $$PA_k^2 = (\cos\theta - \cos\phi_k)^2 + (\sin\theta - \sin\phi_k)^2 = 2 - 2\cos(\theta - \phi_k).$$
+    So the total is $10 - 2\sum_k \cos(\theta - \phi_k)$.
+
+    The sum of cosines is 0. Multiply it by $2\sin\dfrac{\pi}{5}$ and use $2\sin A\cos B = \sin(B + A) - \sin(B - A)$: each term becomes $\sin\left(\theta - \phi_k + \dfrac{\pi}{5}\right) - \sin\left(\theta - \phi_k - \dfrac{\pi}{5}\right)$, and since the $\phi_k$ are $\dfrac{2\pi}{5}$ apart, these telescope around the full circle to 0.
+
+    The total is 10, wherever $P$ is.
+  verify: |
+    def answers():
+        th = symbols("theta", real=True)
+        total = sum((cos(th) - cos(2*pi*k/5))**2 + (sin(th) - sin(2*pi*k/5))**2 for k in range(5))
+        assert all(abs(N(total.subs(th, v), 30) - 10) < 1e-20 for v in (0, Rational(2, 5), Rational(13, 10), Rational(29, 10), Rational(51, 10)))
+        return {"a": 10}
+
+- id: spec.trigonometry.ch.nested-square-roots
+  title: "Nested Square Roots as a Cosine"
+  pool: challenge
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    There is exactly one angle $\theta$ with $0 < \theta < \dfrac{\pi}{2}$ such that
+    $$\sqrt{2 + \sqrt{2 + \sqrt{2}}} = 2\cos\theta.$$
+    Find $\theta$.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: numeric, key: '\frac{\pi}{16}', form: [exact] }
+  solution: |
+    From $\cos 2A = 2\cos^2 A - 1$: $2 + 2\cos 2A = 4\cos^2 A$, so $\sqrt{2 + 2\cos 2A} = 2\cos A$ when $\cos A > 0$.
+
+    Start with $\sqrt{2} = 2\cos\dfrac{\pi}{4}$. Then $\sqrt{2 + \sqrt{2}} = \sqrt{2 + 2\cos\frac{\pi}{4}} = 2\cos\dfrac{\pi}{8}$, and $\sqrt{2 + \sqrt{2 + \sqrt{2}}} = \sqrt{2 + 2\cos\frac{\pi}{8}} = 2\cos\dfrac{\pi}{16}$.
+
+    So $\theta = \dfrac{\pi}{16}$ (unique, since cos is decreasing on that interval).
+  verify: |
+    def answers():
+        v = acos(sqrt(2 + sqrt(2 + sqrt(2)))/2)
+        return {"a": pi*nsimplify(N(v/pi, 40), rational=True, tolerance=1e-25)}
+
+- id: spec.trigonometry.ch.cos-five-x-and-its-roots
+  title: "cos 5x as a Polynomial, and Its Roots"
+  pool: challenge
+  skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Multiple-angle identities"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1780 }
+  stem: |
+    (a) Write $\cos 5x$ as a polynomial in $c = \cos x$.
+
+    (b) Hence find the exact value of $\cos\dfrac{\pi}{10}\cos\dfrac{3\pi}{10}\cos\dfrac{7\pi}{10}\cos\dfrac{9\pi}{10}$.
+  parts:
+    - id: a
+      prompt: $\cos 5x =$
+      rating: 1700
+      answer: { type: expression, key: '16c^5-20c^3+5c', vars: { c: { domain: [-1, 1] } } }
+    - id: b
+      prompt: Product
+      answer: { type: numeric, key: '\frac{5}{16}' }
+  solution: |
+    (a) $\cos 5x = \cos 3x\cos 2x - \sin 3x\sin 2x$. With $s^2 = 1 - c^2$: $\cos 3x = 4c^3 - 3c$, $\cos 2x = 2c^2 - 1$, $\sin 3x = s(3 - 4s^2) = s(4c^2 - 1)$ and $\sin 2x = 2sc$. So
+    $$\cos 5x = (4c^3 - 3c)(2c^2 - 1) - 2c(1 - c^2)(4c^2 - 1) = 16c^5 - 20c^3 + 5c.$$
+
+    (b) $\cos 5x = 0$ when $5x = \dfrac{\pi}{2} + n\pi$, so for $x = \dfrac{\pi}{10}, \dfrac{3\pi}{10}, \dfrac{\pi}{2}, \dfrac{7\pi}{10}, \dfrac{9\pi}{10}$, whose cosines are five different numbers. They are the five roots of $c(16c^4 - 20c^2 + 5) = 0$.
+
+    $\cos\dfrac{\pi}{2} = 0$ is the root of the factor $c$, so the other four are the roots of $16c^4 - 20c^2 + 5 = 0$. Their product is $\dfrac{5}{16}$ (the constant term over the leading coefficient, for a quartic).
+  verify: |
+    def answers():
+        x, c = symbols("x c")
+        poly = expand(expand_trig(cos(5*x)).subs(sin(x)**2, 1 - cos(x)**2))
+        poly = expand(poly.rewrite(cos).subs(cos(x), c))
+        assert all(abs(N(poly.subs(c, cos(v)) - cos(5*v))) < 1e-12 for v in (0.2, 0.9, 2.3))
+        prod = cos(pi/10)*cos(3*pi/10)*cos(7*pi/10)*cos(9*pi/10)
+        assert abs(N(prod - Rational(5, 16), 40)) < 1e-30
+        return {"a": poly, "b": Rational(5, 16)}
+
+- id: spec.trigonometry.ch.squares-of-seventh-cosines
+  title: "Squares of the Cosines of Sevenths"
+  pool: challenge
+  skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Products as sums and differences"
+  rating: 1860
+  responseSkills: { calculation: 1810, reasoning: 1850, synthesis: 1840 }
+  stem: |
+    Find the exact value of $\cos^2\dfrac{2\pi}{7} + \cos^2\dfrac{4\pi}{7} + \cos^2\dfrac{6\pi}{7}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{4}' }
+  solution: |
+    Let $S = \cos\dfrac{2\pi}{7} + \cos\dfrac{4\pi}{7} + \cos\dfrac{6\pi}{7}$. Multiplying by $2\sin\dfrac{\pi}{7}$ and using $2\sin A\cos B = \sin(B + A) - \sin(B - A)$, the terms telescope:
+    $$2\sin\tfrac{\pi}{7}\,S = \left(\sin\tfrac{3\pi}{7} - \sin\tfrac{\pi}{7}\right) + \left(\sin\tfrac{5\pi}{7} - \sin\tfrac{3\pi}{7}\right) + \left(\sin\pi - \sin\tfrac{5\pi}{7}\right) = -\sin\tfrac{\pi}{7},$$
+    so $S = -\dfrac{1}{2}$.
+
+    Now use $\cos^2\theta = \dfrac{1 + \cos 2\theta}{2}$: the sum of squares is $\dfrac{3}{2} + \dfrac{1}{2}\left(\cos\dfrac{4\pi}{7} + \cos\dfrac{8\pi}{7} + \cos\dfrac{12\pi}{7}\right)$.
+
+    Since $\cos(2\pi - \theta) = \cos\theta$, $\cos\dfrac{8\pi}{7} = \cos\dfrac{6\pi}{7}$ and $\cos\dfrac{12\pi}{7} = \cos\dfrac{2\pi}{7}$. So the bracket is $S$ again, and the answer is $\dfrac{3}{2} - \dfrac{1}{4} = \dfrac{5}{4}$.
+  verify: |
+    def answers():
+        total = cos(2*pi/7)**2 + cos(4*pi/7)**2 + cos(6*pi/7)**2
+        assert abs(N(total - Rational(5, 4), 50)) < 1e-40
+        return {"a": Rational(5, 4)}
+
+- id: spec.trigonometry.ch.sines-of-a-triangle-bounded
+  title: "The Sines of a Triangle's Angles Are Bounded"
+  pool: challenge
+  skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Products as sums and differences"
+  rating: 1890
+  responseSkills: { reasoning: 1880, proof: 1880, synthesis: 1870, clarity: 1840 }
+  stem: |
+    $A$, $B$ and $C$ are the angles of a triangle. Prove that
+    $$\sin A + \sin B + \sin C \le \frac{3\sqrt{3}}{2}.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: pair-bound, description: "Shows that a sum of two sines is at most twice the sine of the average angle, for angles in the right range (e.g. sin P + sin Q = 2 sin((P + Q)/2) cos((P − Q)/2) ≤ 2 sin((P + Q)/2) when sin((P + Q)/2) ≥ 0)", points: 2, dimension: reasoning }
+          - { id: fourth-angle, description: "Finds a way to deal with three angles (e.g. adds a fourth angle π/3 so the four angles average to π/3)", points: 2, dimension: synthesis }
+          - { id: combine, description: "Applies the pair bound twice to get sin A + sin B + sin C + sin(π/3) ≤ 4 sin(π/3), justifying that each average angle is in range", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Rearranges to the required inequality and states the conclusion", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with the range of each angle checked", points: 1, dimension: clarity }
+  solution: |
+    **A bound for two sines.** If $0 \le P, Q \le \pi$, then $\dfrac{P + Q}{2}$ is between $0$ and $\pi$, so $\sin\dfrac{P + Q}{2} \ge 0$, and
+    $$\sin P + \sin Q = 2\sin\frac{P + Q}{2}\cos\frac{P - Q}{2} \le 2\sin\frac{P + Q}{2},$$
+    because $\cos\dfrac{P - Q}{2} \le 1$.
+
+    **A fourth angle.** Let $D = \dfrac{\pi}{3}$, so that $A + B + C + D = \dfrac{4\pi}{3}$ and the four angles average to $\dfrac{\pi}{3}$. All four lie between $0$ and $\pi$. Using the bound three times:
+    $$\sin A + \sin B + \sin C + \sin D \le 2\sin\frac{A + B}{2} + 2\sin\frac{C + D}{2} \le 4\sin\frac{A + B + C + D}{4} = 4\sin\frac{\pi}{3} = 2\sqrt{3}.$$
+    (The averages $\dfrac{A + B}{2}$ and $\dfrac{C + D}{2}$ are between $0$ and $\pi$, so the bound applies to them too.)
+
+    Subtracting $\sin D = \dfrac{\sqrt{3}}{2}$ gives $\sin A + \sin B + \sin C \le 2\sqrt{3} - \dfrac{\sqrt{3}}{2} = \dfrac{3\sqrt{3}}{2}$. Equality holds for the equilateral triangle.
+
+- id: spec.trigonometry.ch.six-functions-closest-to-zero
+  title: "All Six Trig Functions Added Together"
+  pool: challenge
+  skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.reciprocal, spec.trigonometry.harmonic-form] }
+  subsection: "Pythagorean identities"
+  rating: 1950
+  responseSkills: { calculation: 1900, reasoning: 1940, synthesis: 1940 }
+  stem: |
+    Let $f(x) = \sin x + \cos x + \tan x + \cot x + \sec x + \operatorname{cosec} x$, and let $t = \sin x + \cos x$.
+  parts:
+    - id: t
+      prompt: (a) Write $f(x)$ in terms of $t$ only, as simply as you can.
+      rating: 1750
+      answer: { type: expression, key: 't+\frac{2}{t-1}', vars: { t: { domain: [-1.4, 1.4], avoid: [1, -1] } } }
+    - id: a
+      prompt: (b) Find the smallest possible value of $|f(x)|$, over all real $x$ where $f$ is defined. Give the exact value.
+      answer: { type: numeric, key: '2\sqrt{2}-1', form: [exact] }
+  solution: |
+    Let $t = \sin x + \cos x = \sqrt{2}\sin\left(x + \dfrac{\pi}{4}\right)$, so $-\sqrt{2} \le t \le \sqrt{2}$, and $\sin x\cos x = \dfrac{t^2 - 1}{2}$. The expression is defined when $\sin x\cos x \ne 0$, that is $t \ne \pm 1$.
+
+    In terms of $t$: $\tan x + \cot x = \dfrac{\sin^2 x + \cos^2 x}{\sin x\cos x} = \dfrac{2}{t^2 - 1}$ and $\sec x + \operatorname{cosec} x = \dfrac{\sin x + \cos x}{\sin x\cos x} = \dfrac{2t}{t^2 - 1}$. So the inside is
+    $$f = t + \frac{2(1 + t)}{t^2 - 1} = t + \frac{2}{t - 1}.$$
+    Let $u = t - 1$, which can be anything in $[-1 - \sqrt{2}, \sqrt{2} - 1]$ except $0$ and $-2$. Then $f = 1 + u + \dfrac{2}{u}$.
+
+    If $u > 0$: $u \le \sqrt{2} - 1 < 1$, so $\dfrac{2}{u} > 2$ and $f > 3$.
+
+    If $u < 0$, write $w = -u > 0$: $f = 1 - \left(w + \dfrac{2}{w}\right)$. Since $\left(\sqrt{w} - \sqrt{2/w}\right)^2 \ge 0$, $w + \dfrac{2}{w} \ge 2\sqrt{2}$, so $f \le 1 - 2\sqrt{2} < 0$ and $|f| \ge 2\sqrt{2} - 1$. Equality needs $w = \sqrt{2}$, that is $t = 1 - \sqrt{2}$, which is allowed (it is in $[-\sqrt{2}, \sqrt{2}]$ and isn't $\pm 1$).
+
+    Since $2\sqrt{2} - 1 \approx 1.83 < 3$, the smallest value is $2\sqrt{2} - 1$.
+  verify: |
+    def answers():
+        import math
+        best = 10.0
+        for k in range(1, 400000):
+            x = 2*math.pi*k/400000
+            s, c = math.sin(x), math.cos(x)
+            if abs(s) < 1e-6 or abs(c) < 1e-6:
+                continue
+            best = min(best, abs(s + c + s/c + c/s + 1/c + 1/s))
+        assert abs(best - (2*math.sqrt(2) - 1)) < 1e-6
+        x, t = symbols("x t", real=True)
+        s, c = sin(x), cos(x)
+        f = s + c + s/c + c/s + 1/c + 1/s
+        g = t + 2/(t - 1)
+        assert all(abs(N(f.subs(x, v) - g.subs(t, s.subs(x, v) + c.subs(x, v)))) < 1e-12 for v in (0.3, 1.2, 2.5, 4.0, 5.5))
+        return {"t": g, "a": 2*sqrt(2) - 1}

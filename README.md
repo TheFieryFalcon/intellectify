@@ -32,6 +32,10 @@ pnpm dev
 
 `pnpm dev` builds the content bundles and starts the app at http://localhost:5173.
 
+In Claude Code cloud sessions, `.claude/hooks/session-start.sh` runs first: it fast-forwards the session's branch to
+its latest version on GitHub when that's safe (never over local changes or local commits), then installs the Node
+packages and SymPy if they're missing or out of date.
+
 ## Firebase
 
 The app uses the Firebase project **intellectify-4357c** (web app "intellectify"):
@@ -53,6 +57,28 @@ Local mode (one guest user, progress saved in the browser) is used only if the c
 Run `pnpm content` after editing anything under `content/`. It validates the curriculum (every dot point
 covered once, no prerequisite cycles, prerequisites never in a later unit) and every question (schema,
 known skills, and each answer key passing its own checker). Nothing is written if there are errors.
+
+## Generate Questions
+
+`pnpm generate` drafts practice questions with the Claude Message Batches API (half price, results usually within an
+hour). Every draft is checked by the content build and SymPy; the ones that pass are added to the question files for
+review, and the rest go to `content/drafts/` with their errors. See [`docs/SPEC.md`](docs/SPEC.md) §11.5. It needs
+`ANTHROPIC_API_KEY`, and python3 with sympy and pyyaml.
+
+```bash
+pnpm generate plan --fill --unit 2
+```
+
+```bash
+pnpm generate submit --skill spec.real-complex.induction --tier 3 --count 5
+```
+
+```bash
+pnpm generate collect --wait
+```
+
+The **Generate Questions** workflow (Actions tab) does the same in GitHub and pushes the passing questions to a
+`questions/<batch-id>` branch. It needs the repository secret `ANTHROPIC_API_KEY`.
 
 ## Deploy
 

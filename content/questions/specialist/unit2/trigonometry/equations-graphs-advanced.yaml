@@ -1,0 +1,172 @@
+# Trig equations and transformed graphs (2.1.1, 2.1.2): Tier 4–5 practice. Tiers 1–3 are in equations-graphs.yaml.
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.trigonometry.equations-graphs.sine-triple-equals-cosine
+  title: "Sine of a Triple Angle Equals a Cosine"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Equations with transformed angles"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Solve $\sin 3x = \cos x$ for $0 \le x \le \pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{8}', '\frac{\pi}{4}', '\frac{5\pi}{8}'], form: [exact] }
+  solution: |
+    Write the cosine as a sine: $\cos x = \sin\left(\dfrac{\pi}{2} - x\right)$. Two angles have the same sine when they are equal up to a multiple of $2\pi$, or when they add to $\pi$ up to a multiple of $2\pi$ (the general solution of $\sin u = k$).
+
+    Case 1: $3x = \dfrac{\pi}{2} - x + 2n\pi$, so $x = \dfrac{\pi}{8} + \dfrac{n\pi}{2}$, giving $\dfrac{\pi}{8}$ and $\dfrac{5\pi}{8}$.
+
+    Case 2: $3x = \pi - \left(\dfrac{\pi}{2} - x\right) + 2n\pi$, so $2x = \dfrac{\pi}{2} + 2n\pi$ and $x = \dfrac{\pi}{4} + n\pi$, giving $\dfrac{\pi}{4}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solveset(sin(3*x) - cos(x), x, Interval(0, pi))
+        return {"a": sorted([pi*nsimplify(re(N(v/pi, 40)), rational=True, tolerance=1e-25) for v in s], key=float)}
+
+- id: spec.trigonometry.equations-graphs.cosine-inequality-two-pieces
+  title: "A Cosine Inequality in Two Pieces"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Equations with transformed angles"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Find the values of $x$ in $0 \le x \le 2\pi$ for which $\sqrt{2}\cos\left(2x + \dfrac{\pi}{4}\right) \le -1$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '\left[\frac{\pi}{4}, \frac{\pi}{2}\right] \cup \left[\frac{5\pi}{4}, \frac{3\pi}{2}\right]' }
+  solution: |
+    Let $u = 2x + \dfrac{\pi}{4}$, which runs from $\dfrac{\pi}{4}$ to $\dfrac{17\pi}{4}$ (two full turns). We need $\cos u \le -\dfrac{\sqrt{2}}{2}$.
+
+    On the unit circle that is $\dfrac{3\pi}{4} \le u \le \dfrac{5\pi}{4}$, and one turn later $\dfrac{11\pi}{4} \le u \le \dfrac{13\pi}{4}$.
+
+    Convert with $x = \dfrac{u}{2} - \dfrac{\pi}{8}$: $\dfrac{\pi}{4} \le x \le \dfrac{\pi}{2}$ or $\dfrac{5\pi}{4} \le x \le \dfrac{3\pi}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = sqrt(2)*cos(2*x + pi/4) + 1
+        a, b = 0, 2*pi
+        pts = sorted(set([S(a), b]) | set(solveset(f, x, Interval(a, b))), key=lambda v: float(v))
+        pieces = [Interval(l, r) for l, r in zip(pts, pts[1:]) if f.subs(x, (l + r)/2).evalf() < 0]
+        return {"a": Union(*pieces)}
+
+- id: spec.trigonometry.equations-graphs.sum-of-solutions-n
+  title: "Sum of All Solutions of sin nx = 1/2"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "General solutions"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  stem: |
+    $n$ is a positive integer. Find, in terms of $n$, the sum of all the solutions of $\sin nx = \dfrac{1}{2}$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: Sum
+      answer: { type: expression, key: '(2n-1)\pi', vars: { n: { domain: [1, 9] } } }
+  solution: |
+    Let $u = nx$, which runs from $0$ to $2n\pi$: $n$ full turns. In each turn there are two solutions, $u = \dfrac{\pi}{6} + 2k\pi$ and $u = \dfrac{5\pi}{6} + 2k\pi$, for $k = 0, 1, \dots, n - 1$.
+
+    Each pair adds to $\pi + 4k\pi$, so the $u$-values add to $n\pi + 4\pi(0 + 1 + \dots + (n - 1)) = n\pi + 2\pi n(n - 1)$.
+
+    Divide by $n$ to get the sum of the $x$-values: $\pi + 2\pi(n - 1) = (2n - 1)\pi$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        n = symbols("n")
+        for k in range(1, 6):
+            s = solveset(sin(k*x) - Rational(1, 2), x, Interval(0, 2*pi))
+            assert len(s) == 2*k
+            assert simplify(sum(s) - (2*k - 1)*pi) == 0
+        return {"a": (2*n - 1)*pi}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.trigonometry.equations-graphs.exactly-three-peaks
+  title: "Exactly Three Solutions of sin ax = 1"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Transformed graphs"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Find all values of $a > 0$ for which the equation $\sin ax = 1$ has exactly three solutions with $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: a, key: '\left[\frac{9}{4}, \frac{13}{4}\right)' }
+  solution: |
+    The solutions are $ax = \dfrac{\pi}{2} + 2k\pi$, that is $x = \dfrac{(4k + 1)\pi}{2a}$ for $k = 0, 1, 2, \dots$ (negative $k$ gives negative $x$).
+
+    These grow with $k$, so there are exactly three in $[0, 2\pi]$ when the third one ($k = 2$) is in it and the fourth ($k = 3$) is not:
+    $$\frac{9\pi}{2a} \le 2\pi < \frac{13\pi}{2a}.$$
+    So $a \ge \dfrac{9}{4}$ and $a < \dfrac{13}{4}$. At $a = \dfrac{9}{4}$ the third solution is exactly $x = 2\pi$, which counts.
+  verify: |
+    def answers():
+        def count(a):
+            return sum(1 for k in range(0, 50) if (Rational(1, 2) + 2*k)*pi/a <= 2*pi)
+        assert count(Rational(9, 4)) == 3 and count(Rational(9, 4) - Rational(1, 100)) == 2
+        assert count(Rational(13, 4) - Rational(1, 100)) == 3 and count(Rational(13, 4)) == 4
+        return {"a": Interval.Ropen(Rational(9, 4), Rational(13, 4))}
+
+- id: spec.trigonometry.equations-graphs.degrees-meet-radians
+  title: "When Degrees and Radians Agree"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "General solutions"
+  rating: 1760
+  responseSkills: { reading: 1720, calculation: 1710, reasoning: 1750 }
+  stem: |
+    Find the smallest positive number $x$ for which the sine of $x$ degrees equals the sine of $x$ radians. Give the exact value.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\frac{180\pi}{180+\pi}', form: [exact] }
+  solution: |
+    $x$ degrees is $\dfrac{\pi x}{180}$ radians, so we need $\sin\dfrac{\pi x}{180} = \sin x$. Two angles have the same sine when:
+
+    Case 1: $\dfrac{\pi x}{180} = x + 2n\pi$, so $x\left(1 - \dfrac{\pi}{180}\right) = -2n\pi$ and $x = \dfrac{-360n\pi}{180 - \pi}$. The smallest positive value ($n = -1$) is $\dfrac{360\pi}{180 - \pi} \approx 6.39$.
+
+    Case 2: $\dfrac{\pi x}{180} = \pi - x + 2n\pi$, so $x\left(1 + \dfrac{\pi}{180}\right) = (2n + 1)\pi$ and $x = \dfrac{180(2n + 1)\pi}{180 + \pi}$. The smallest positive value ($n = 0$) is $\dfrac{180\pi}{180 + \pi} \approx 3.088$.
+
+    The smaller is $x = \dfrac{180\pi}{180 + \pi}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        cands = []
+        for n in range(-4, 5):
+            cands += solve(pi*x/180 - x - 2*n*pi, x)
+            cands += solve(pi*x/180 - (pi - x) - 2*n*pi, x)
+        best = min((c for c in cands if c > 0), key=lambda v: float(v))
+        assert abs(N(sin(pi*best/180) - sin(best))) < 1e-12
+        return {"a": simplify(best)}
+
+- id: spec.trigonometry.equations-graphs.sine-meets-slow-line
+  title: "Where a Sine Wave Meets a Gentle Line"
+  skills: { primary: spec.trigonometry.equations-graphs }
+  subsection: "Transformed graphs"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, reading: 1660 }
+  stem: |
+    How many real solutions does the equation $\sin x = \dfrac{x}{10}$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: 7 }
+  solution: |
+    Count where the line $y = \dfrac{x}{10}$ crosses $y = \sin x$. Since $-1 \le \sin x \le 1$, any solution has $-10 \le x \le 10$.
+
+    ```diagram
+    view: [-11, 11, -1.6, 1.6]
+    width: 320
+    axes: { ticks: ['pi', 1] }
+    alt: "y = sin x and the line y = x/10 crossing at the origin and three times on each side"
+    draw:
+      - { type: function, fn: 'sin(x)', label: 'y = \sin x', labelAt: 1.6 }
+      - { type: function, fn: 'x/10', color: good, label: 'y = \tfrac{x}{10}', labelAt: 9.5 }
+    ```
+
+    For $x > 0$: on $(0, \pi)$ the sine starts above the line (it rises faster) and is below it at $\pi$, so they cross once. On $(\pi, 2\pi)$ the sine is negative and the line positive: no crossing. On $(2\pi, 3\pi)$, about $(6.28, 9.42)$, the sine rises to 1 above the line (which is below 1 there) and falls back to 0: two crossings. From $3\pi$ to $10$ the sine is negative: none.
+
+    That is 3 positive solutions. Both sides are odd functions, so there are 3 negative ones too, plus $x = 0$: 7 in total.
+  verify: |
+    def answers():
+        import math
+        f = lambda t: math.sin(t) - t/10
+        pts = [-10.5 + 0.001*k + 0.0005 for k in range(21000)]
+        changes = sum(1 for p, q in zip(pts, pts[1:]) if f(p)*f(q) < 0)
+        return {"a": changes}

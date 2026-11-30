@@ -11,6 +11,11 @@ Values may be SymPy expressions, ints, Fractions/Rationals, lists (vectors, list
 strings (MCQ option IDs). The Node side (packages/content/src/verify.ts) checks each value
 against the question's answer key using the app's own checker.
 
+Trig equations: SymPy's solveset can silently drop roots (for example of 2sin(x)**2 - sin(x) - 1 = 0
+or sec(x)**2 - sec(x) - 2 = 0 on [0, 2pi]), and a check that only substitutes the roots found never
+notices. Solve a polynomial in sin, cos or sec first and then each basic equation, or count the roots
+numerically across the interval, so a missing root fails.
+
 Usage: python3 scripts/verify_questions.py content/questions > out.jsonl
 """
 import json
