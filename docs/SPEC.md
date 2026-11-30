@@ -594,7 +594,7 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Build checks:** file name and ID, that the year group has a problem that month, every dot point and skill within the month's scope, the course's rating band, milestones (5–7, unique, dimensions among the response skills), a well-formed sealed part, and no `revealed:` part before the month ends (Perth time). The public part is served as `/content/<course>/monthly/<month>-y<yearGroup>.json`, listed in the course bundle's `monthly`.
 
 #### The monthly page (implemented)
-- **Monthly** is a tile above the map (`/<course>/monthly`), with the student's year group by default and a Year 11/Year 12 switch; earlier months are linked at the foot (`?m=<month>`).
+- **Monthly** is a tile above the map (`/<course>/monthly`) showing this month's problem's rating for the student's year group ("Rating 2050, Dec 2026", or "None in Nov 2026"). The page opens on the student's year group, with a Year 11/Year 12 switch; earlier months are linked at the foot (`?m=<month>`).
 - It shows the problem, the milestones with the student's best on each, their submissions (time, marker, points), and the leaderboard. A year group with no problem that month says why (e.g. Year 12 in December).
 - **Honor pledge:** the rules and an "I'll follow these rules" tick, once, before the first submission (saved on the profile as `monthlyPledge`).
 - **Submitting:** the written-answer card (typing, handwriting, photos, paste blocking, §7.2). Each marked submission is saved with its mark and paste signals, and the record keeps the best points per milestone, in one transaction, so a stale page never lowers it. A record that didn't load blocks submitting until a reload.
@@ -1916,7 +1916,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
   - **Selecting a skill** opens a compact panel: name, rank, score, θ, summary, suggested first, leads to.
   - Section and unit rolled-up ranks show on the region and unit labels.
 - **Table view toggle:** a sortable table of Unit / Section / Skill with rank, score, θ, gate progress (e.g. "Silver 2/3") and question counts.
-- The daily problem (tier, streak, solved), the monthly problem (Tier 6, the month) and Revision, Questions and leaderboard links are tiles above the map.
+- The daily problem (tier, streak, solved), the monthly problem (its rating and the month) and Revision, Questions and leaderboard links are tiles above the map, in rows of six (three on narrower screens, two on phones) so no tile sits alone on a row.
 
 ### 16.3 Skill page
 - Shows rank, score, θ, what the next rank needs, **every rank's floor and gate progress** (e.g. "Gold, θ 1400, 2/3 at Tier 3+", earned ranks ticked), size, dot points covered, suggested prerequisites (with their ranks, for information only), leads to, and the **last five answers** in the skill from this browser's history (date, question, score), linking to History.
