@@ -256,14 +256,17 @@
   pool: challenge
   skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.reciprocal, spec.trigonometry.harmonic-form] }
   subsection: "Pythagorean identities"
-  rating: 1960
-  responseSkills: { calculation: 1910, reasoning: 1950, synthesis: 1950 }
+  rating: 1950
+  responseSkills: { calculation: 1900, reasoning: 1940, synthesis: 1940 }
   stem: |
-    Find the smallest possible value of
-    $$\left|\sin x + \cos x + \tan x + \cot x + \sec x + \operatorname{cosec} x\right|$$
-    over all real $x$ where it is defined. Give the exact value.
+    Let $f(x) = \sin x + \cos x + \tan x + \cot x + \sec x + \operatorname{cosec} x$, and let $t = \sin x + \cos x$.
   parts:
+    - id: t
+      prompt: (a) Write $f(x)$ in terms of $t$ only, as simply as you can.
+      rating: 1750
+      answer: { type: expression, key: 't+\frac{2}{t-1}', vars: { t: { domain: [-1.4, 1.4], avoid: [1, -1] } } }
     - id: a
+      prompt: (b) Find the smallest possible value of $|f(x)|$, over all real $x$ where $f$ is defined. Give the exact value.
       answer: { type: numeric, key: '2\sqrt{2}-1', form: [exact] }
   solution: |
     Let $t = \sin x + \cos x = \sqrt{2}\sin\left(x + \dfrac{\pi}{4}\right)$, so $-\sqrt{2} \le t \le \sqrt{2}$, and $\sin x\cos x = \dfrac{t^2 - 1}{2}$. The expression is defined when $\sin x\cos x \ne 0$, that is $t \ne \pm 1$.
@@ -288,4 +291,9 @@
                 continue
             best = min(best, abs(s + c + s/c + c/s + 1/c + 1/s))
         assert abs(best - (2*math.sqrt(2) - 1)) < 1e-6
-        return {"a": 2*sqrt(2) - 1}
+        x, t = symbols("x t", real=True)
+        s, c = sin(x), cos(x)
+        f = s + c + s/c + c/s + 1/c + 1/s
+        g = t + 2/(t - 1)
+        assert all(abs(N(f.subs(x, v) - g.subs(t, s.subs(x, v) + c.subs(x, v)))) < 1e-12 for v in (0.3, 1.2, 2.5, 4.0, 5.5))
+        return {"t": g, "a": 2*sqrt(2) - 1}
