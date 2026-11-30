@@ -551,17 +551,16 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - Within a session no question repeats until the mix runs out, and questions the student has never answered come first.
 
 ### 8.6 Monthly problems (Tier 6)
-- **Two problems per course each month**, both open for the whole month:
+- **Up to two problems per course each month**, each open for the whole month:
   - a **Year 11** problem;
-  - a **Year 12** problem.
-- **Scope: the previous unit.** Each problem covers the unit its year group finished most recently. Every unit is treated as **15 school weeks**:
+  - a **Year 12** problem, except in a month that starts after Year 12's exams are over (December: Year 12s have finished WACE). The engine's `monthlyYearGroups` reads this from the exam periods tagged with a year group in the calendar files.
+- **Scope: the previous unit.** Each problem covers the unit its year group finished most recently, judged on the first day of the month. Every unit is treated as **15 school weeks**:
 
-  | Year group is currently in | Monthly problem covers |
-  |---|---|
-  | Unit 1 (Year 11) | Year 10 content (Australian Curriculum, including 10A) |
-  | Unit 2 (Year 11) | Unit 1 |
-  | Unit 3 (Year 12) | Unit 2 |
-  | Unit 4 (Year 12) | Unit 3 |
+  | School week (first of the month) | Year 11 problem covers | Year 12 problem covers |
+  |---|---|---|
+  | Before Term 1, or weeks 1–15 | Year 10 content (Australian Curriculum, including 10A) | Unit 2 |
+  | Weeks 16–30 | Unit 1 | Unit 3 |
+  | Week 31 on (Term 4) | Unit 2 | Unit 4 |
 
   - A problem may also use anything from earlier units and years.
   - A Specialist problem may assume Methods content up to the same point, since Specialist students study Methods concurrently.
@@ -569,7 +568,15 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Difficulty differs by course:**
   - **Specialist:** rated 2000+, up to second-year undergraduate level in difficulty.
   - **Methods:** **substantially easier**: about 1800–2000 on the shared scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
-- **School calendar (implemented).** Which unit each year group is in comes from `content/calendar/<year>.yaml`: WA public-school term dates (first and last school day), semesters (Terms 1–2 and 3–4) and exam periods (e.g. the ATAR practical and written examinations), from the Department of Education and SCSA. Units are counted as **15 school weeks** from the start of the school year, skipping holidays: Year 11 is in Unit 1 for weeks 1–15 and Unit 2 after, Year 12 in Units 3 and 4; before Term 1, each year group is still in last year's final unit (Year 11 counts as Year 10). The build checks the dates (four terms in order, within the year, on weekdays) and notes where a file differs from the WA rule; the engine gives the school week, the unit (`unitAt`), the monthly scope (`monthlyScope`) and the exams running on a date. Files exist for 2026 and 2027 (2027's later terms follow the rule until published).
+- **Time standard (Year 11 Specialist):** a gifted Year 11 student scoring 85–90% in Specialist should be able to fully solve the problem in **about 5–10 hours** of work over the month, write-up included. Before a problem is sealed, its author checks this:
+  1. Rate it against [`docs/rating-criteria.md`](rating-criteria.md) and the hardest Tier 5 questions in the sections it draws on.
+  2. Estimate hours for each step of the intended solution, as a low–high range for that student, counting exploration and dead ends for steps that need an idea, then add the write-up.
+  3. The central estimate falls in 5–10 hours, and the first milestone is reachable in about 1–2 hours, so partial progress comes early.
+  4. If it falls outside, add or remove a scaffold in the stem and estimate again.
+  5. Where possible, someone (the owner or a teacher) attempts it cold before it goes live.
+
+  The per-step estimates stay with the sealed part of the problem, since they outline the solution.
+- **School calendar (implemented).** Which unit each year group is in comes from `content/calendar/<year>.yaml`: WA public-school term dates (first and last school day), semesters (Terms 1–2 and 3–4) and exam periods (e.g. the ATAR practical and written examinations), from the Department of Education and SCSA. Units are counted as **15 school weeks** from the start of the school year, skipping holidays: Year 11 is in Unit 1 for weeks 1–15 and Unit 2 after, Year 12 in Units 3 and 4; before Term 1, each year group is still in last year's final unit (Year 11 counts as Year 10). The build checks the dates (four terms in order, within the year, on weekdays) and notes where a file differs from the WA rule; the engine gives the school week, the unit (`unitAt`), the units finished (`unitsFinished`), the monthly scope (`monthlyScope`), the year groups with a monthly problem (`monthlyYearGroups`) and the exams running on a date. Files exist for 2026 and 2027 (2027's later terms follow the rule until published).
 - **Milestone scoring:** the problem defines **5–7 named checkpoints** (e.g. "find a useful invariant", "reduce to a recurrence", "prove the lower bound", "prove the upper bound", "handle the edge cases", "full solution"), each worth points.
 - **Unlimited submissions with no penalty.** Each submission is LLM-marked against the milestones, and the student's score is the best milestone set achieved.
   - Free-tier marking gets a **generous** daily per-user cap (starting value 20, configurable). Quotas are opaque and change often, so the cap is tuned as usage shows. BYO-key users are unlimited.

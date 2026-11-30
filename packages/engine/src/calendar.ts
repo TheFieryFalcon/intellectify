@@ -151,11 +151,38 @@ export function unitAt(date: Date, yearGroup: 11 | 12, calendars: readonly Schoo
   return { unit: week <= UNIT_WEEKS ? first : first + 1, week };
 }
 
-/** What a monthly problem covers (SPEC §8.6): the unit its year group finished most recently. */
+/** Units a year group has finished by a date (0–2): one every 15 school weeks (SPEC §8.6). */
+export function unitsFinished(date: Date, calendars: readonly SchoolYear[] = []): 0 | 1 | 2 {
+  const week = schoolWeek(date, calendars);
+  return Math.min(2, Math.floor(Math.max(0, week - 1) / UNIT_WEEKS)) as 0 | 1 | 2;
+}
+
+/**
+ * What a monthly problem covers (SPEC §8.6): the unit its year group finished most recently, judged on the
+ * first day of the month. Year 11 covers Year 10 until Unit 1 is done, then Unit 1, then (from week 31,
+ * Term 4) Unit 2; Year 12 covers Unit 2, then 3, then 4. Before Term 1, Year 11 still counts as Year 10.
+ */
 export function monthlyScope(date: Date, yearGroup: 11 | 12, calendars: readonly SchoolYear[] = []): number | "year10" {
-  const { unit } = unitAt(date, yearGroup, calendars);
-  if (unit === "year10") return "year10";
-  return unit === 1 ? "year10" : unit - 1;
+  const done = unitsFinished(date, calendars);
+  if (yearGroup === 11) return done === 0 ? "year10" : done;
+  return 2 + done;
+}
+
+/** The first day of a month ("2026-12") as this module's UTC-midnight date. */
+export const monthStart = (month: string) => dateOfDay(`${month}-01`);
+
+/**
+ * Year groups with a monthly problem in a month (SPEC §8.6). A year group has none in a month that starts
+ * after its last exam period of that year has ended: Year 12 has finished its WACE exams by December.
+ */
+export function monthlyYearGroups(month: string, calendars: readonly SchoolYear[] = []): (11 | 12)[] {
+  const first = monthStart(month);
+  const cal = calendars.find((c) => c.year === first.getUTCFullYear());
+  const finished = (y: number) => {
+    const ends = (cal?.exams ?? []).filter((e) => e.yearGroups?.includes(y)).map((e) => dateOfDay(e.end).getTime());
+    return ends.length > 0 && first.getTime() > Math.max(...ends);
+  };
+  return ([11, 12] as const).filter((y) => !finished(y));
 }
 
 /** Exam periods running on a date. */
