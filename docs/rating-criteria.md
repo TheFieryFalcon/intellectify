@@ -14,7 +14,7 @@ The question generator (`pnpm generate`, SPEC §11.5) puts this file in its prom
 
 **Tier 4, 1550 to 1699: the hardest WACE exam questions.** A step the student has to see: an auxiliary construction, a converse, a non-obvious case split, a substitution (such as giving each child one sweet first), an extraneous root to reject, or a lemma proved along the way. Examples: groups that have no labels (divide by the repeats); derangements of 5 by inclusion–exclusion; the circumradius of an isosceles triangle; closest approach of two moving particles.
 
-**Tier 5, 1700 to 1999: beyond the exam.** An unfamiliar setting or a genuine idea, or several Tier 4 steps combined. It never needs knowledge the course hasn't taught, and never goes beyond first-year university level. Examples: the smallest number with exactly 24 divisors; the reflection trick for the shortest path via a line; counting numbers that aren't perfect powers (overlaps by least common multiple of the exponents); Ptolemy's theorem. Within the challenge grades: 1700 to 1849 is yellow, 1850 to 1949 red, 1950 to 1999 black (very hard).
+**Tier 5, 1700 to 1999: beyond the exam.** An unfamiliar setting or a genuine idea, or several Tier 4 steps combined. It never needs knowledge the course hasn't taught, and never goes beyond first-year university level. Examples: the smallest number with exactly 24 divisors; the reflection trick for the shortest path via a line; counting numbers that aren't perfect powers (overlaps by least common multiple of the exponents); Ptolemy's theorem. Within the challenge grades: 1700 to 1849 is yellow, 1850 to 1899 red, 1900 to 2000 black (very hard).
 
 **Tier 6, 2000 and up: monthly problems only.** Do not generate these unless asked.
 
