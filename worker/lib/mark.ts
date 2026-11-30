@@ -36,13 +36,17 @@ export interface Deps {
   verify?: (token: string) => Promise<string>;
   /** Read a built content file (path under content/) from the deploy's static files; null if it isn't there. */
   readContent?: (path: string) => Promise<unknown | null>;
+  /** The private key (JWK as JSON) that opens monthly problems' sealed parts (SPEC §8.6). */
+  monthlyKey?: string;
+  /** The clock, for tests. */
+  now?: () => number;
 }
 
 /**
  * A built content file: from the Worker's static files, else over HTTP from this deploy (tests, or a host
  * without them). Static files first: no request to itself, and nothing a login in front of a preview can refuse.
  */
-async function loadContent(deps: Deps, origin: string, path: string): Promise<unknown | null> {
+export async function loadContent(deps: Deps, origin: string, path: string): Promise<unknown | null> {
   const local = await deps.readContent?.(path).catch(() => null);
   if (local != null) return local;
   const res = await deps.fetch(`${origin}/content/${path}`);
@@ -188,4 +192,5 @@ export const depsFromEnv = (get: (k: string) => string | undefined, readContent?
   transcribeModels: get("TRANSCRIBE_MODELS")?.split(",").map((s) => s.trim()).filter(Boolean) ?? TRANSCRIBE_MODELS,
   fetch: (input, init) => fetch(input, init),
   readContent,
+  monthlyKey: get("MONTHLY_PRIVATE_KEY"),
 });

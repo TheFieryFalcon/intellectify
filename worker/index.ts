@@ -2,12 +2,14 @@
  * The Cloudflare Worker (SPEC §17.1a). Static files (the built app and its content bundles) are served by
  * Workers static assets without running this code; wrangler.jsonc sends only these paths here first:
  * - POST /api/mark, /api/transcribe, /api/ink: marking, photo reading and handwriting (worker/lib).
+ * - POST /api/monthly/mark, /follow-up, /solution: monthly problems (worker/lib/monthly.ts).
  * - /<course>/problem/<id>: link previews for chat-app crawlers (SPEC §16.4c); everyone else gets the app.
  * - /__/auth/*, /__/firebase/*: Firebase Auth's sign-in pages, passed through to firebaseapp.com (lib/auth-proxy).
  */
 import { isAuthPath, proxyAuth } from "./lib/auth-proxy";
 import { handleInk, inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv, handleMark } from "./lib/mark";
+import { handleMonthlyFollowUp, handleMonthlyMark, handleMonthlySolution } from "./lib/monthly";
 import { parseProblemPath, PREVIEW_BOT, withPreview } from "./lib/share-preview";
 import { handleTranscribe } from "./lib/transcribe";
 
@@ -35,6 +37,9 @@ const API: Record<string, (req: Request, env: Env) => Promise<Response>> = {
   "/api/mark": (req, env) => handleMark(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
   "/api/transcribe": (req, env) => handleTranscribe(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
   "/api/ink": (req, env) => handleInk(req, inkDepsFromEnv(envGetter(env))),
+  "/api/monthly/mark": (req, env) => handleMonthlyMark(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
+  "/api/monthly/follow-up": (req, env) => handleMonthlyFollowUp(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
+  "/api/monthly/solution": (req, env) => handleMonthlySolution(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
 };
 
 const envGetter = (env: Env) => (k: string) => (typeof env[k] === "string" ? (env[k] as string) : undefined);

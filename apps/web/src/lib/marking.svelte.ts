@@ -6,23 +6,12 @@
  */
 import { takeSignals } from "./paste";
 import { CONFIG, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
-import {
-  GEMINI_ENDPOINT,
-  MARK_SCHEMA,
-  allCriteria,
-  consensus,
-  effortLevel,
-  markingMessages,
-  markWithModels,
-  MarkingError,
-  scoreMarking,
-  type Appeal,
-  type MarkResult,
-} from "@intellectify/content/marking";
+import { effortLevel, type Appeal, type MarkResult } from "@intellectify/content/marking";
 import { addHistory, type HistoryMode } from "./history";
 import { fillServed, type WordPicks } from "@intellectify/content/template";
 import type { Backend, MarkingJob, User } from "./backend";
-import { loadByok, loadEffort, type Byok } from "./byok";
+import { loadByok, loadEffort } from "./byok";
+import { GiveUp, markWithOwnKey as markWithKey, RetryLater, type OwnKey } from "@intellectify/content/own-key";
 import { loadCourse, loadQuestions, loadSectionReviews, loadUnitReviews, loadWords, type QuestionT } from "./content";
 import { achievementsFor } from "./achievements.svelte";
 import { onDaily } from "./achievements";
@@ -66,75 +55,9 @@ async function reviewQuestion(course: string, skill: string, id: string): Promis
   return undefined;
 }
 
-class RetryLater extends Error {
-  constructor(
-    message: string,
-    readonly retryAfterMs = 0,
-  ) {
-    super(message);
-  }
-}
-class GiveUp extends Error {}
-
 /** Mark with the student's own key, straight from the browser, at their chosen effort (SPEC §10.4). */
-async function markWithOwnKey(byok: Byok, question: QuestionT, answers: Record<string, string>, appeal?: Appeal): Promise<MarkResult> {
-  const level = effortLevel(byok.provider, loadEffort(byok.provider));
-  if (byok.provider === "anthropic") {
-    const { default: Anthropic } = await import("@anthropic-ai/sdk");
-    const client = new Anthropic({ apiKey: byok.key, dangerouslyAllowBrowser: true, maxRetries: 1 });
-    const [system, user] = markingMessages(question, answers, appeal);
-    const model = level.models[0]!;
-    // One run: a refusal is final, a cut-off reply is retried later.
-    const run = async () => {
-      const res = await client.beta.messages
-        .stream({
-          model,
-          max_tokens: 64000,
-          // Haiku has no server-side fallback for refusals.
-          ...(model.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
-          output_config: { effort: level.effort, format: { type: "json_schema", schema: MARK_SCHEMA as unknown as Record<string, unknown> } },
-          system: system!.content,
-          messages: [{ role: "user", content: user!.content }],
-        })
-        .finalMessage();
-      if (res.stop_reason === "refusal") throw new GiveUp("Claude declined to mark this answer.");
-      if (res.stop_reason === "max_tokens") throw new RetryLater("Claude's reply was cut off.");
-      return { reply: JSON.parse(res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("")) as unknown, model: res.model };
-    };
-    try {
-      const settled = await Promise.allSettled(Array.from({ length: level.runs }, run));
-      const ok = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-      if (!ok.length) throw (settled[0] as PromiseRejectedResult).reason;
-      return scoreMarking(question, consensus(ok.map((o) => o.reply), Object.fromEntries(allCriteria(question).map((c) => [c.id, c.points]))), ok[0]!.model);
-    } catch (e) {
-      if (e instanceof GiveUp || e instanceof RetryLater) throw e;
-      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) throw new GiveUp("Your Claude key was refused. Check it in Settings.");
-      if (e instanceof Anthropic.RateLimitError) throw new RetryLater("Your Claude key is rate-limited.", 60_000);
-      if (e instanceof Anthropic.APIError) throw new RetryLater(`Claude: ${e.message}`);
-      throw new RetryLater((e as Error).message);
-    }
-  }
-  const openai = byok.provider === "openai";
-  try {
-    return await markWithModels({
-      question,
-      answers,
-      appeal,
-      endpoint: openai ? "https://api.openai.com/v1/chat/completions" : GEMINI_ENDPOINT,
-      key: byok.key,
-      models: level.models,
-      reasoningEffort: level.effort as "low" | "medium" | "high",
-      samples: level.runs,
-      // No 60 s function limit in the browser: room for slower models and more runs.
-      timeout: 90_000,
-      budget: 180_000,
-    });
-  } catch (e) {
-    const err = e instanceof MarkingError ? e : new MarkingError((e as Error).message, 503);
-    if (err.status === 401 || err.status === 403) throw new GiveUp(`Your ${openai ? "OpenAI" : "Gemini"} key was refused. Check it in Settings.`);
-    throw new RetryLater(err.message, err.status === 429 ? 60_000 : 0);
-  }
-}
+const markWithOwnKey = (byok: OwnKey, question: QuestionT, answers: Record<string, string>, appeal?: Appeal) =>
+  markWithKey(byok, effortLevel(byok.provider, loadEffort(byok.provider)), question, answers, appeal);
 
 /** Mark with the free shared key on the server. */
 async function markOnServer(backend: Backend, job: MarkingJob, appeal?: Appeal): Promise<MarkResult> {

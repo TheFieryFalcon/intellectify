@@ -9,6 +9,8 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { monthlyScope, monthlyYearGroups, monthStart, type SchoolYear } from "@intellectify/engine";
 import { readEnvelope } from "./seal.js";
+import { monthEnd } from "./monthly-marking.js";
+export { monthEnd };
 import { MonthlyProblem, type MonthlyProblemT, type MonthlySecretT } from "./schema.js";
 
 /** What the app lists: one entry per problem. */
@@ -43,12 +45,6 @@ export function secretErrors(course: string, p: Pick<MonthlyProblemT, "yearGroup
   if (band && (hours < band[0] || hours > band[1]))
     errors.push(`central estimate ${hours} hours is outside the Year ${p.yearGroup} time standard of ${band[0]}–${band[1]} hours`);
   return errors;
-}
-
-/** The moment a month closes: midnight at the start of the next month, Perth time (UTC+8), in ms. */
-export function monthEnd(month: string): number {
-  const [y, m] = month.split("-").map(Number) as [number, number];
-  return Date.UTC(y, m, 1) - 8 * 3_600_000;
 }
 
 /** Rating bands by course (SPEC §8.6): Specialist 2000+, Methods about 1800–2000. */

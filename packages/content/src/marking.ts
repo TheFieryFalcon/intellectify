@@ -318,6 +318,8 @@ export async function chatJson(opts: {
   fetch?: typeof fetch;
   /** "low" keeps thinking models fast enough for a 60 s function. */
   reasoningEffort?: "low" | "medium" | "high";
+  /** The reply's JSON schema; the marking schema unless given (the monthly follow-up check has its own). */
+  schema?: { name: string; schema: object };
 }): Promise<unknown> {
   const res = await (opts.fetch ?? fetch)(opts.endpoint, {
     method: "POST",
@@ -328,7 +330,7 @@ export async function chatJson(opts: {
       messages: opts.messages,
       temperature: 0,
       ...(opts.reasoningEffort ? { reasoning_effort: opts.reasoningEffort } : {}),
-      response_format: { type: "json_schema", json_schema: { name: "marking", strict: true, schema: MARK_SCHEMA } },
+      response_format: { type: "json_schema", json_schema: { name: opts.schema?.name ?? "marking", strict: true, schema: opts.schema?.schema ?? MARK_SCHEMA } },
     }),
   });
   if (!res.ok) {
