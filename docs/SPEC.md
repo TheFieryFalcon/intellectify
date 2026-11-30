@@ -461,7 +461,7 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Expression | Symbolic equivalence by numeric sampling plus form rules (§9) |
 | Complex number | Value equivalence plus required form (Cartesian / polar / exponential); polar and exponential answers need r > 0 and the principal argument, −π < θ ≤ π |
 | Vector / matrix | Componentwise expression checks |
-| Set / list | Order-insensitive (set) or ordered (list), element by element; elements are expressions, equations or points |
+| Set / list | Order-insensitive (set) or ordered (list), element by element; elements are expressions, equations or points. Answers are separated by commas, and the line under the box says so ("Every answer, separated by commas"; for a list, "Every answer in order, separated by commas") |
 | Interval | A set of reals in interval notation ((−∞, 2] ∪ (3, 5), ℝ, ∅) or as inequalities in one variable (x ≤ 2 or 3 < x < 5); pieces are merged, so equal sets match; a question can require one notation |
 | Equation | Equivalence up to rearrangement or scaling |
 | MCQ / multi-select | Exact set match |

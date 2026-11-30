@@ -287,3 +287,10 @@ export function computeRollups(course: CourseBundle, progress: CourseProgress): 
   ranks["course"] = cr.rank;
   return { sections, units, course: cr, ranks };
 }
+
+/** The line under an answer box that takes several answers (SPEC §7.1), or null for one answer. */
+export function answerHint(spec: { type: string } | undefined): string | null {
+  if (spec?.type === "set") return "Every answer, separated by commas";
+  if (spec?.type === "list") return "Every answer in order, separated by commas";
+  return null;
+}
