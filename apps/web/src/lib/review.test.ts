@@ -34,7 +34,7 @@ describe("reviews (SPEC §8.2–8.4)", () => {
   });
 
   it("grades Challenge problems green, yellow, red, black; Challenges are 10–15 long", () => {
-    expect([1560, 1699, 1700, 1849, 1850, 1949, 1950, 1999].map(slopeOf)).toEqual(["green", "green", "yellow", "yellow", "red", "red", "black", "black"]);
+    expect([1560, 1699, 1700, 1849, 1850, 1899, 1900, 2000].map(slopeOf)).toEqual(["green", "green", "yellow", "yellow", "red", "red", "black", "black"]);
     expect(challengeLength(3)).toBe(10);
     expect(challengeLength(12)).toBe(12);
     expect(challengeLength(40)).toBe(15);

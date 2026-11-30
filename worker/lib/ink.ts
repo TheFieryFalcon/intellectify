@@ -53,7 +53,7 @@ const finiteList = (v: unknown, n?: number): v is number[] => Array.isArray(v) &
 export async function handleInk(req: Request, deps: InkDeps): Promise<Response> {
   if (req.method !== "POST") return fail(405, "POST only", { Allow: "POST" });
   if (!deps.applicationKey || !deps.hmacKey) return fail(503, "handwriting is not configured");
-  const denied = await authorize(req, deps as Deps);
+  const denied = await authorize(req, deps);
   if (denied) return denied;
 
   let body: { strokes?: unknown; width?: unknown; height?: unknown };
@@ -109,5 +109,6 @@ export const inkDepsFromEnv = (get: (k: string) => string | undefined): InkDeps 
   applicationKey: get("MYSCRIPT_APPLICATION_KEY"),
   hmacKey: get("MYSCRIPT_HMAC_KEY"),
   firebaseProject: get("MARK_SKIP_AUTH") === "1" ? null : (get("FIREBASE_PROJECT_ID") ?? "intellectify-4357c"),
-  fetch,
+  // Wrapped: Workers refuse fetch called as `deps.fetch`.
+  fetch: (input, init) => fetch(input, init),
 });

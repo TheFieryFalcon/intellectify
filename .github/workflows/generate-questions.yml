@@ -1,0 +1,128 @@
+# Draft practice questions with the Claude Message Batches API (docs/SPEC.md §11.5).
+# Run by hand from the Actions tab. Submits a batch, waits for it, checks the drafts and pushes the ones that pass
+# to a new branch questions/<batch-id> for review. Give a batch ID to collect a batch submitted earlier.
+# Needs the repository secret ANTHROPIC_API_KEY.
+name: Generate Questions
+on:
+  workflow_dispatch:
+    inputs:
+      skills:
+        description: "Skill IDs, separated by spaces (with tier and count, or to narrow fill)"
+        type: string
+        default: ""
+      tier:
+        description: "Tier (with skills and count)"
+        type: choice
+        options: ["", "1", "2", "3", "4", "5"]
+        default: ""
+      count:
+        description: "Questions per skill (with skills and tier)"
+        type: string
+        default: ""
+      fill:
+        description: "Fill skills up to their size targets instead"
+        type: boolean
+        default: false
+      unit:
+        description: "Unit number (narrows fill)"
+        type: string
+        default: ""
+      section:
+        description: "Section ID, such as real-complex (narrows fill)"
+        type: string
+        default: ""
+      effort:
+        description: "Effort"
+        type: choice
+        options: ["high", "xhigh", "medium", "max", "low"]
+        default: "high"
+      max_requests:
+        description: "Most requests to send"
+        type: string
+        default: "40"
+      batch_id:
+        description: "Batch ID to collect instead of submitting a new batch"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency: generate-questions
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install sympy pyyaml
+      - run: pnpm install --frozen-lockfile
+
+      - name: Submit
+        id: submit
+        if: inputs.batch_id == ''
+        env:
+          SKILLS: ${{ inputs.skills }}
+          TIER: ${{ inputs.tier }}
+          COUNT: ${{ inputs.count }}
+          FILL: ${{ inputs.fill }}
+          UNIT: ${{ inputs.unit }}
+          SECTION: ${{ inputs.section }}
+          EFFORT: ${{ inputs.effort }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+        run: |
+          args=(--effort "$EFFORT" --max-requests "$MAX_REQUESTS")
+          for s in $SKILLS; do args+=(--skill "$s"); done
+          [ -n "$TIER" ] && args+=(--tier "$TIER")
+          [ -n "$COUNT" ] && args+=(--count "$COUNT")
+          [ "$FILL" = "true" ] && args+=(--fill)
+          [ -n "$UNIT" ] && args+=(--unit "$UNIT")
+          [ -n "$SECTION" ] && args+=(--section "$SECTION")
+          pnpm -s generate submit "${args[@]}"
+
+      - name: Wait and collect
+        env:
+          BATCH_ID: ${{ inputs.batch_id || steps.submit.outputs.batch_id }}
+        run: |
+          echo "BATCH_ID=$BATCH_ID" >> "$GITHUB_ENV"
+          pnpm -s generate collect "$BATCH_ID" --wait
+          cat "content/drafts/$BATCH_ID/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep failed drafts
+        if: always() && env.BATCH_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: drafts-${{ env.BATCH_ID }}
+          path: content/drafts/${{ env.BATCH_ID }}/
+          if-no-files-found: ignore
+
+      - name: Check the content
+        run: |
+          pnpm content
+          pnpm verify
+
+      - name: Push to a review branch
+        run: |
+          if git diff --quiet -- content/questions && [ -z "$(git ls-files --others --exclude-standard content/questions)" ]; then
+            echo "No questions passed the checks; nothing to push." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="questions/$BATCH_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add content/questions
+          git commit -m "Draft questions from batch $BATCH_ID" -m "Checked by the content build and SymPy; for review before merging."
+          git push -u origin "$branch"
+          echo "Pushed to \`$branch\`." >> "$GITHUB_STEP_SUMMARY"

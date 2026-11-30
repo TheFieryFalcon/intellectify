@@ -15,7 +15,7 @@ Commit once per batch (or once per bug if it's large) and push to your branch. D
 4. Cut XP gains and lemma gains to 2/3 of their current values. XP: `packages/engine/src/level.ts` (`CORRECT_XP`, `EFFORT_XP`, `freeResponse`, the fixed grants); XP was doubled in 5b17a0c. Lemmas: `packages/engine/src/economy.ts` and `content/economy.yaml`. Update the tests and the spec numbers that pin these.
 
 ## B. AI marking
-Where: client queue `lib/marking.svelte.ts`, server `netlify/lib/mark.ts` (`/api/mark`), rubrics in `packages/content/src/marking.ts`.
+Where: client queue `lib/marking.svelte.ts`, server `worker/lib/mark.ts` (`/api/mark`), rubrics in `packages/content/src/marking.ts`.
 1. Clicking Marking or Settings while the AI is busy gives Error 500.
 2. The user's answer is cut off while the AI is busy.
 3. Proof marking is too harsh: it gave 33% because the student didn't show the step a·a − a·b + b·a − b·b = a·a − b·b. Routine algebra like that shouldn't be required. Recent commits made the marker "check every line first" (629ac3a) and gave every rubric criterion a "model way" example (938f222); either may be the cause.

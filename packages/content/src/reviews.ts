@@ -20,13 +20,13 @@ export const challengeLength = (dotPointCount: number) => Math.max(10, Math.min(
 export const CHALLENGE_RATING: [number, number] = [1550, 2000];
 
 /**
- * Section Challenge grades: green (Tier 4), yellow (1700–1849), red (1850–1949), black (1950–1999).
+ * Section Challenge grades: green (Tier 4), yellow (1700–1849), red (1850–1899), black (1900–2000).
  * A Challenge is a fixed, authored sequence that climbs green → yellow → red and ends on one black problem.
  */
 export type Slope = "green" | "yellow" | "red" | "black";
 export const SLOPES: Slope[] = ["green", "yellow", "red", "black"];
-export const SLOPE_FLOOR: Record<Slope, number> = { green: 1550, yellow: 1700, red: 1850, black: 1950 };
-export const slopeOf = (rating: number): Slope => (rating >= 1950 ? "black" : rating >= 1850 ? "red" : rating >= 1700 ? "yellow" : "green");
+export const SLOPE_FLOOR: Record<Slope, number> = { green: 1550, yellow: 1700, red: 1850, black: 1900 };
+export const slopeOf = (rating: number): Slope => (rating >= 1900 ? "black" : rating >= 1850 ? "red" : rating >= 1700 ? "yellow" : "green");
 
 /** Review content for one section and one unit, as written by the build. */
 export interface SectionReviews<Q> {

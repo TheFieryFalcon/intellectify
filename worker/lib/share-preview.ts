@@ -1,7 +1,7 @@
 /**
  * Link previews for shared problems (SPEC §16.4c). The site is a single-page app, so every URL serves the
  * same index.html: chat apps that unfurl a link (Discord, Slack, iMessage, …) would see only "Intellectify".
- * For their crawlers, the edge function adds Open Graph tags naming the problem and its tier.
+ * For their crawlers, the Worker (worker/index.ts) adds Open Graph tags naming the problem and its tier.
  */
 
 /** Crawlers that build link previews. People get the page untouched. */

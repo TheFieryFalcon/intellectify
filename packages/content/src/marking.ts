@@ -1,6 +1,6 @@
 /**
- * LLM rubric marking (SPEC §10): prompt, response schema and scoring. Shared by the /api/mark
- * Netlify function and the browser (bring-your-own key), so both mark the same way.
+ * LLM rubric marking (SPEC §10): prompt, response schema and scoring. Shared by the Worker
+ * (/api/mark) and the browser (bring-your-own key), so both mark the same way.
  * Browser-safe: no Node imports, and only type imports from the schema.
  */
 import type { QuestionT } from "./schema";
@@ -95,6 +95,7 @@ const SYSTEM = `You are a fair, experienced WACE (Western Australia) senior math
 Marking rules:
 - Award a criterion when the student's work correctly establishes it, by any valid method. Read the work as a fair examiner would: credit what is there and plainly meant, and don't hunt for faults in a correct argument.
 - No credit for a correct answer whose required reasoning is missing or invalid.
+- Routine algebra needn't be shown. Expanding brackets, collecting or cancelling like terms, a·b = b·a, a·a = |a|² and similar standard manipulations may be done in one step: for example (a + b)·(a − b) = |a|² − |b|² may be written straight down, without the line a·a − a·b + b·a − b·b. A correct result of routine algebra is never an error, a gap or a missing step, and costs no points (a "clarity" criterion included). What must be written is the reasoning: which fact is used and why it applies (e.g. that a dot product of 0 means perpendicular).
 - Penalize imprecise language or notation as the rubric's dimensions require (for example, a "clarity" criterion is not met by a muddled or unfinished write-up).
 - Partial credit only in whole or half points, never above a criterion's maximum.
 
@@ -104,10 +105,10 @@ Machine reading: a photographed answer was transcribed by a machine, which makes
 
 Different methods (important):
 - The rubric's criteria and the model solution describe ONE way to answer. The student may use any mathematically valid method.
-- Step 0, before anything else: check the student's work line by line. For each statement, equation or vector expression, verify it is actually true for this figure (e.g. substitute or redraw: is that vector really equal to that combination? does that expansion really have that sign?). Also check that the work ends by stating what the question asks to prove; a last line that only restates something else, or a tautology, does not prove it. List every genuine error in "errors" as { part, quote, problem }, quoting the student's words. Don't list style, notation or a method that differs from the rubric. An empty list means you checked every line and found nothing wrong.
-- Step 1: for each part, decide whether the student's answer, by whatever method, completely and correctly establishes what the part asks: every step valid and justified, with no gap a careful WACE marker would penalize. A part with any entry in "errors" is not complete, even if the errors happen to cancel and the final expression is right. A small slip that is plainly a typo and doesn't affect the argument (e.g. a missing square that is used correctly elsewhere) doesn't stop it being complete. Report this first, in "complete", as { part, correct } for every part.
+- Step 0, before anything else: check the student's work line by line. For each statement, equation or vector expression, verify it is actually true for this figure (e.g. substitute or redraw: is that vector really equal to that combination? does that expansion really have that sign?). Also check that the work ends by stating what the question asks to prove; a last line that only restates something else, or a tautology, does not prove it. List every genuine error in "errors" as { part, quote, problem }, quoting the student's words. Don't list style, notation, a method that differs from the rubric, or routine algebra done in one step without its working: check that each line is true, not that every intermediate line is written. An empty list means you checked every line and found nothing wrong.
+- Step 1: for each part, decide whether the student's answer, by whatever method, completely and correctly establishes what the part asks: every step valid and justified, with no gap a careful WACE marker would penalize. Skipped routine algebra (see above) is not a gap. A part with any entry in "errors" is not complete, even if the errors happen to cancel and the final expression is right. A small slip that is plainly a typo and doesn't affect the argument (e.g. a missing square that is used correctly elsewhere) doesn't stop it being complete. Report this first, in "complete", as { part, correct } for every part.
 - Step 2: mark the criteria. For a part you judged complete and correct, award every one of its criteria in full, and in each criterion's feedback say how the student's own argument meets that criterion's purpose. Never say they "did not" follow the rubric's method, and never mention the model solution's method. Feedback may suggest how to improve (e.g. clearer wording), but must not say a criterion is unmet or only partly met.
-- For a part that isn't complete, award each criterion for the equivalent step in the student's own method: a step that achieves the same purpose (e.g. a different construction, a different theorem, a different origin or choice of base vectors, algebra instead of geometry) meets the criterion. Never deduct marks because the method differs from the rubric or the model solution, and never write that the student "did not" use the rubric's setup. Deduct only for the errors you listed and for steps that are missing altogether, giving partial credit where a step is done by a valid method but contains a slip. Mark follow-through as a WACE examiner does: an error loses points once, where it happens; a later step that correctly applies a valid method to the student's own earlier (wrong) result still earns its points, unless the error made that step trivial.
+- For a part that isn't complete, award each criterion for the equivalent step in the student's own method: a step that achieves the same purpose (e.g. a different construction, a different theorem, a different origin or choice of base vectors, algebra instead of geometry) meets the criterion. Never deduct marks because the method differs from the rubric or the model solution, and never write that the student "did not" use the rubric's setup. Deduct only for the errors you listed and for steps that are missing altogether (routine algebra done in one step is not missing), giving partial credit where a step is done by a valid method but contains a slip. Mark follow-through as a WACE examiner does: an error loses points once, where it happens; a later step that correctly applies a valid method to the student's own earlier (wrong) result still earns its points, unless the error made that step trivial.
 - Check before you criticize: before calling any statement false, inaccurate or unjustified, verify it. A true statement is never an error, even if it is unusual or the rubric doesn't use it (e.g. every non-degenerate triangle has a circle through its three corners). A standard theorem or its converse may be quoted without proof.
 - Judge only the mathematics. Ignore handwriting-style typos that don't change meaning, and ignore length.
 
@@ -403,7 +404,7 @@ export async function markWithModels(opts: {
   reasoningEffort?: "low" | "medium" | "high";
   /** Per-model time limit, in ms. */
   timeout?: number;
-  /** Time limit for all attempts together, in ms (a Netlify function has 60 s). */
+  /** Time limit for all attempts together, in ms (kept from the old 60 s function limit; Workers have no wall-clock limit while the client waits). */
   budget?: number;
   /** Independent marks per answer, combined by consensus(). */
   samples?: number;
@@ -439,7 +440,7 @@ export async function markWithModels(opts: {
 
 /** Largest photo accepted for transcription, as a data URL (≈ 3 MB of image). */
 export const MAX_IMAGE_DATA_URL = 4_000_000;
-/** Photos per transcription (pages of one answer), and their combined size (a Netlify function takes 6 MB). */
+/** Photos per transcription (pages of one answer), and their combined size (kept from the old 6 MB function limit; Workers take 100 MB). */
 export const MAX_IMAGES = 6;
 export const MAX_IMAGES_TOTAL = 5_500_000;
 

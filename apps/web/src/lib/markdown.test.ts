@@ -32,3 +32,19 @@ describe("line breaks", () => {
     expect(renderMarkdown("AD = AB Given\nCD = CB Given")).not.toContain("<br>");
   });
 });
+
+describe("a student's own writing (escapeHtml)", () => {
+  const student = (t: string) => renderMarkdown(t, { breaks: true, escapeHtml: true });
+  it("shows HTML-like text exactly as typed", () => {
+    expect(student("so <b>this</b> & <i>that")).toBe("<p>so &lt;b&gt;this&lt;/b&gt; &amp; &lt;i&gt;that</p>\n");
+    expect(student("typed &lt; here")).toBe("<p>typed &amp;lt; here</p>\n");
+  });
+  it("still typesets maths and keeps line breaks", () => {
+    const html = student("We have $a<b$\nnext <line>");
+    expect(html).toContain("katex");
+    expect(html).toContain("<br>next &lt;line&gt;");
+  });
+  it("leaves authored content alone", () => {
+    expect(renderMarkdown("a <b>bold</b> word")).toBe("<p>a <b>bold</b> word</p>\n");
+  });
+});

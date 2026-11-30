@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker for the site (SPEC §17.1a): static app + content bundles, and the /api functions.
+  "name": "intellectify",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "apps/web/build",
+    "binding": "ASSETS",
+    // Single-page app: any path that isn't a file serves index.html.
+    "not_found_handling": "single-page-application",
+    // Only these run the Worker; every other request is a static file, which costs no Worker request.
+    "run_worker_first": ["/api/*", "/*/problem/*"]
+  },
+  "routes": [
+    { "pattern": "intellectify.net", "custom_domain": true },
+    // Branch previews only, at <preview name>.preview.intellectify.net (not production traffic).
+    { "pattern": "preview.intellectify.net", "custom_domain": true, "previews_enabled": true, "enabled": false }
+  ],
+  // Previews don't inherit production settings. No extra vars; their secrets are set as the Previews Base
+  // in the dashboard (SPEC §17.1a).
+  "previews": {},
+  "observability": { "enabled": true }
+}
