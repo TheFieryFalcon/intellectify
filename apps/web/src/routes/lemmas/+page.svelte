@@ -109,7 +109,12 @@
     tab = id;
     menu = false;
   }
-  const dismissNote = (id: TabId) => (seen = [...seen, id]);
+  const dismissNote = (id: TabId) => {
+    seen = [...seen, id];
+    profile?.dismissHubNote(id);
+  };
+  // Dismissed in this browser or on any device signed in to the account.
+  const dismissed = (id: TabId) => seen.includes(id) || !!profile?.profile.hubNotes?.includes(id);
   const current = $derived(TABS.find((t) => t.id === tab)!);
   const later = $derived(TABS.filter((t) => !openTabs.has(t.id)));
 </script>
@@ -144,7 +149,7 @@
         </div>
 
         <h1 class="sr">Lemmas: {current.name}</h1>
-        {#if !seen.includes(tab)}
+        {#if !dismissed(tab)}
           <p class="note margin">{current.note} <button class="btn link" aria-label="Dismiss" onclick={() => dismissNote(tab)}>×</button></p>
         {/if}
 

@@ -40,3 +40,19 @@ describe("sameUser", () => {
     expect(sameUser(null, null)).toBe(true);
   });
 });
+
+describe("hub notes", () => {
+  it("a dismissed note is saved to the account once", async () => {
+    const { ProfileStore } = await import("./profile.svelte");
+    const { vi } = await import("vitest");
+    const dismissHubNote = vi.fn().mockResolvedValue(undefined);
+    const backend = { dismissHubNote } as unknown as Backend;
+    const s = new ProfileStore(backend, { uid: "u2", displayName: "B", email: null, local: false });
+    s.loaded = true;
+    s.dismissHubNote("theorems");
+    s.dismissHubNote("theorems");
+    expect(s.profile.hubNotes).toEqual(["theorems"]);
+    expect(dismissHubNote).toHaveBeenCalledTimes(1);
+    expect(dismissHubNote).toHaveBeenCalledWith("u2", "theorems");
+  });
+});

@@ -145,6 +145,10 @@ export function createLocalBackend(): Backend {
     async saveSettings(uid, settings) {
       write(profileKey(uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}), ...settings });
     },
+    async dismissHubNote(uid, id) {
+      const p = { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}) };
+      write(profileKey(uid), { ...p, hubNotes: [...new Set([...(p.hubNotes ?? []), id])] });
+    },
     async loadEconomy(uid) {
       const e = read<Partial<EconomyState> | null>(economyKey(uid), null);
       return e ? { ...emptyEconomy(), ...e } : null;

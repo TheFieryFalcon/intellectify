@@ -317,6 +317,13 @@ export class ProfileStore {
     await this.backend.saveSettings(this.user.uid, { monthlyPledge: at });
   }
 
+  /** A Lemmas hub tab note was dismissed (SPEC §13.11): saved to the account, so other devices skip it too. */
+  dismissHubNote(id: string) {
+    if (this.profile.hubNotes?.includes(id)) return;
+    this.profile = { ...this.profile, hubNotes: [...(this.profile.hubNotes ?? []), id] };
+    if (this.loaded && !this.failed) void this.backend.dismissHubNote(this.user.uid, id).catch(() => {});
+  }
+
   /** Settings › Show rewards (SPEC §13). */
   async setShowRewards(on: boolean) {
     this.profile = { ...this.profile, showRewards: on };

@@ -1499,7 +1499,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 - **Axioms:** when the first Axiom is reached.
 - **Conjectures:** once Research reaches 250 k∴/day (half the first Conjecture's price per 100 days).
 - **Later:** a final, quiet tab item lists the tabs not yet open as silhouettes with their bare-label condition ("Axioms (7 k∴ earned)"). It disappears once every tab is open.
-- **First-open note:** the first time a tab opens, one marginal sentence says what it's for (e.g. "Institutes earn Lemmas while you're away; cards you place in their slots boost them."). × dismisses it for good (localStorage, like the Paper first tip, §16.5a).
+- **First-open note:** the first time a tab opens, one marginal sentence says what it's for (e.g. "Institutes earn Lemmas while you're away; cards you place in their slots boost them."). × dismisses it for good, on every device: it's saved to the account (`hubNotes`, add-only) as well as the browser.
 - **Keys:** Shift+1–7 switch tabs. Every hub shortcut is off while typing in a field or while a sheet or overlay is open; buttons name theirs in their tooltip ("Max (M)").
 
 #### Buying
