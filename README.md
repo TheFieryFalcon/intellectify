@@ -32,6 +32,10 @@ pnpm dev
 
 `pnpm dev` builds the content bundles and starts the app at http://localhost:5173.
 
+In Claude Code cloud sessions, `.claude/hooks/session-start.sh` runs first: it fast-forwards the session's branch to
+its latest version on GitHub when that's safe (never over local changes or local commits), then installs the Node
+packages and SymPy if they're missing or out of date.
+
 ## Firebase
 
 The app uses the Firebase project **intellectify-4357c** (web app "intellectify"):
