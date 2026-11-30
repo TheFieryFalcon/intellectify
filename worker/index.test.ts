@@ -48,8 +48,12 @@ describe("Cloudflare Worker routing", () => {
     const body = { course: "maths", skill: "s.k", questionId: "s.k.q1", variant: 0, answers: { a: "1" } };
     const fetches: string[] = [];
     vi.stubGlobal("fetch", async (u: string) => (fetches.push(String(u)), new Response("no", { status: 404 })));
+    // The test has no question file, so the worker logs the missing file; keep that expected log out of CI output.
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     await worker.fetch(new Request("https://intellectify.net/api/mark", { method: "POST", body: JSON.stringify(body) }), e);
     expect((e.ASSETS as ReturnType<typeof assets>).seen).toContain("/content/maths/questions/s.k.json");
+    expect(errors).toHaveBeenCalledWith("content maths/questions/s.k.json: HTTP 404");
+    errors.mockRestore();
   });
 
   it("gives link-preview crawlers a problem's title, and people the app unchanged", async () => {

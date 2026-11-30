@@ -1,5 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { handleMark, type Deps } from "./mark";
+
+/** Captures console.error for a test that expects the code to log an error, so CI output shows only real problems. */
+function expectErrorLog() {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  return (pattern: RegExp) => {
+    expect(spy.mock.calls.map((c) => c.join(" ")).some((line) => pattern.test(line))).toBe(true);
+    spy.mockRestore();
+  };
+}
 
 const question = {
   id: "s.k.q1",
@@ -88,7 +97,9 @@ describe("/api/mark", () => {
       ...d,
       fetch: (async (url: string, init?: RequestInit) => (url.includes("/content/") ? new Response("login", { status: 401 }) : d.fetch(url, init))) as unknown as typeof globalThis.fetch,
     };
+    const logged = expectErrorLog();
     expect((await handleMark(post(body), walled)).status).toBe(404);
+    logged(/^content specialist\/questions\/s\.k\.json: HTTP 401/);
     const disk = { ...walled, readContent: async (path: string) => (path === "specialist/questions/s.k.json" ? [question, auto] : null) };
     expect((await handleMark(post(body), disk)).status).toBe(200);
   });
@@ -109,8 +120,10 @@ describe("/api/mark", () => {
   });
 
   it("passes quota errors on as 429 so the client queues the job", async () => {
+    const logged = expectErrorLog();
     const res = await handleMark(post(body), deps(() => new Response("quota", { status: 429 })));
     expect(res.status).toBe(429);
+    logged(/^marking failed: .*HTTP 429/);
     expect(res.headers.get("Retry-After")).toBe("60");
   });
   it("is off without a key, and POST only", async () => {
