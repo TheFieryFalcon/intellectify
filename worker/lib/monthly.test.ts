@@ -48,13 +48,14 @@ const post = (path: string, body: unknown) => new Request(`https://site.test${pa
 const base = { course: "specialist", month: "2026-12", yearGroup: 11 };
 
 describe("/api/monthly/mark", () => {
-  it("marks with Gemini Flash on the owner's key, against the sealed milestone guide", async () => {
+  it("marks with one Gemini Flash request on the owner's key, against the sealed milestone guide", async () => {
     const { d, calls } = deps(() => marked(1));
-    const res = await handleMonthlyMark(post("/api/monthly/mark", { ...base, answer: "my proof", effort: 1 }), d);
+    const res = await handleMonthlyMark(post("/api/monthly/mark", { ...base, answer: "my proof", effort: 2 }), d);
     expect(res.status).toBe(200);
     const { result, marker } = (await res.json()) as { result: { score: number; criteria: { id: string }[] }; marker: string };
     expect(result.score).toBe(0.5);
     expect(marker).toBe("free");
+    // One request per answer, even at effort 2 (which is three runs elsewhere).
     expect(calls.length).toBe(1);
     expect(calls[0]!.url).toContain("generativelanguage.googleapis.com");
     expect(calls[0]!.auth).toBe("Bearer gemini-key");

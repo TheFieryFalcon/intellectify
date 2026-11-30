@@ -97,9 +97,9 @@ export async function handleMonthlyMark(req: Request, deps: Deps): Promise<Respo
       result = await markWithOwnKey(r.key, effortLevel(r.key.provider, r.effort), question, answers, undefined, deps.fetch);
     } else {
       // Gemini Flash, not Groq: in testing Groq gave a correct but messy proof 0% where Flash gave it full
-      // marks, and a monthly mark matters too much for that. The free effort setting picks 1 run or 3.
+      // marks, and a monthly mark matters too much for that. One request per answer at either free effort
+      // level, to spare Gemini's free quota (shared with reading photos).
       if (!deps.key) return fail(503, "marking is not configured");
-      const level = effortLevel("free", r.effort ?? 2);
       result = await markWithModels({
         question,
         answers,
@@ -107,7 +107,7 @@ export async function handleMonthlyMark(req: Request, deps: Deps): Promise<Respo
         key: deps.key,
         models: deps.monthlyModels ?? MARKING_MODELS,
         reasoningEffort: "medium",
-        samples: level.runs,
+        samples: 1,
         fetch: deps.fetch,
         timeout: 40_000,
         budget: 90_000,
