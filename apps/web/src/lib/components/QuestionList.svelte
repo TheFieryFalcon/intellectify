@@ -24,6 +24,8 @@
   let loading = $state(false);
   let shownVariant = $state<number | null>(null);
   let shownWords = $state<WordPicks | null>(null);
+  /** The open row's solution has been shown (it stays hidden until Show solution is pressed). */
+  let revealed = $state(false);
 
   async function toggle(e: QuestionIndexEntry) {
     if (open === e.id) {
@@ -32,6 +34,7 @@
     }
     open = e.id;
     shown = null;
+    revealed = false;
     loading = true;
     const [q] = await Promise.all([loadIndexedQuestion(fetch, course, e), loadWords(fetch)]);
     // The first variant, with the first word of each list: a stable version to read.
@@ -39,8 +42,13 @@
     shownWords = q ? pickWords(q.words, wordLists(), () => 0) : null;
     shown = q ? fillServed(q, shownVariant, shownWords, wordLists()) : null;
     loading = false;
-    // The solution shows with the question: before it's answered, that's a peek (docs/proposal-solution-peek.md).
-    if (q && open === e.id && !answered.has(e.id)) currentProfile()?.peek(peekKey(q.id, shownVariant, shownWords, isRubricMarked(q)));
+  }
+
+  /** Show the open row's solution. Before the question is answered, that's a peek (docs/proposal-solution-peek.md). */
+  function reveal(e: QuestionIndexEntry) {
+    if (!shown || open !== e.id) return;
+    revealed = true;
+    if (!answered.has(e.id)) currentProfile()?.peek(peekKey(shown.id, shownVariant, shownWords, isRubricMarked(shown)));
   }
 
   const POOL: Record<string, string> = { practice: "", "section-quiz": "Section quiz", "unit-quiz": "Unit quiz", challenge: "Challenge" };
@@ -72,8 +80,14 @@
               {#if p.prompt}<div class="part"><span class="pid">({p.id})</span> <Markdown text={p.prompt} inline /></div>{/if}
             {/each}
             <h3>Solution</h3>
-            {#if !answered.has(e.id)}<p class="peek muted">{!isRubricMarked(shown) && isGenerated(shownVariant, shownWords) ? "Answering this version" : "Answering this"} within 7 days counts as practice only.</p>{/if}
-            <Markdown text={shown.solution} />
+            {#if revealed}
+              <Markdown text={shown.solution} />
+            {:else}
+              <p class="reveal">
+                <button type="button" class="btn" onclick={() => reveal(e)}>Show solution</button>
+                {#if !answered.has(e.id)}<span class="peek muted">{!isRubricMarked(shown) && isGenerated(shownVariant, shownWords) ? "Answering this version" : "Answering this"} within 7 days of seeing it counts as practice only.</span>{/if}
+              </p>
+            {/if}
             <p class="row-actions">
               {#if e.pool === "practice"}<a class="btn" href="/{course}/practice/{e.skill}?q={e.id}">Practice this</a>{/if}
               <span class="tools"><ShareButton {course} question={shown} variant={shownVariant} words={shownWords} /><ReportButton {course} question={shown} variant={shownVariant} words={shownWords} /></span>
@@ -86,7 +100,8 @@
 </ul>
 
 <style>
-  .peek { margin: 0 0 6px; font-size: 12px; }
+  .reveal { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; }
+  .peek { font-size: 12px; }
   .qlist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
   li + li { border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; width: 100%; padding: 9px 14px; background: none; border: 0; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
