@@ -3,7 +3,9 @@
  * Workers static assets without running this code; wrangler.jsonc sends only these paths here first:
  * - POST /api/mark, /api/transcribe, /api/ink: marking, photo reading and handwriting (worker/lib).
  * - /<course>/problem/<id>: link previews for chat-app crawlers (SPEC §16.4c); everyone else gets the app.
+ * - /__/auth/*, /__/firebase/*: Firebase Auth's sign-in pages, passed through to firebaseapp.com (lib/auth-proxy).
  */
+import { isAuthPath, proxyAuth } from "./lib/auth-proxy";
 import { handleInk, inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv, handleMark } from "./lib/mark";
 import { parseProblemPath, PREVIEW_BOT, withPreview } from "./lib/share-preview";
@@ -60,6 +62,7 @@ async function sharePreview(req: Request, env: Env): Promise<Response> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url);
+    if (isAuthPath(pathname)) return proxyAuth(req);
     const api = API[pathname];
     if (api) return req.method === "POST" ? api(req, env) : fail(405, "use POST", { Allow: "POST" });
     if (pathname.startsWith("/api/")) return fail(404, "no such endpoint");
