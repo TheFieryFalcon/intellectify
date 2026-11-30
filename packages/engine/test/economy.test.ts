@@ -369,6 +369,16 @@ describe("merging copies", () => {
     expect(m.owned.sort()).toEqual(["x", "y"]);
     expect(m.packs.antiquity).toEqual({ granted: 6, opened: 3, pity: 0 });
   });
+  it("takes equipped items and staff from whichever copy changed them last", () => {
+    const a: EconomyState = { ...rich(100), equipped: { ...rich(0).equipped, banner: "old" }, staff: { antiquity: ["c1"] }, choicesAt: 1000 };
+    const b: EconomyState = { ...rich(100), equipped: { ...rich(0).equipped, banner: "new" }, staff: { antiquity: ["c2"] }, choicesAt: 2000 };
+    expect(mergeEconomy(a, b).equipped.banner).toBe("new");
+    expect(mergeEconomy(a, b).staff).toEqual({ antiquity: ["c2"] });
+    expect(mergeEconomy(b, a).equipped.banner).toBe("new");
+    // Copies saved before choices were stamped: this tab's stay.
+    const { choicesAt: _, ...old } = a;
+    expect(mergeEconomy(old, { ...b, choicesAt: undefined }).equipped.banner).toBe("old");
+  });
 });
 
 describe("site themes (SPEC §13.8)", () => {
