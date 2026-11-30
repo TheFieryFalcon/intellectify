@@ -85,11 +85,12 @@ The **Generate Questions** workflow (Actions tab) does the same in GitHub and pu
 Cloudflare Worker `intellectify` (https://intellectify.net), built by Cloudflare Workers Builds from this
 repository with `pnpm build`, then `npx wrangler deploy` (config: `wrangler.jsonc`). See SPEC §17.1a.
 
-- `main` deploys production, and merging to `main` is the release step. Other branches get a preview URL.
+- `main` deploys production, and merging to `main` is the release step. Other branches get a Preview at
+  `<preview name>.preview.intellectify.net` (preview command `npx wrangler preview`).
 - Secrets (Worker → Settings → Variables and Secrets): `GROQ_API_KEY`, `GEMINI_API_KEY`,
-  `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`.
-- Firebase **Authentication → Settings → Authorized domains** must list `intellectify.net` (and the
-  `workers.dev` address for previews) so Google sign-in works there.
+  `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`, for production and again for the Previews Base.
+- Firebase **Authentication → Settings → Authorized domains** must list `intellectify.net` and each
+  preview hostname you sign in on, so Google sign-in works there.
 - Run it locally: `pnpm build`, then `npx wrangler dev --var MARK_SKIP_AUTH:1`.
 
 The old Netlify project (`intellectify-klkn`) only redirects to intellectify.net (`netlify.toml`).
