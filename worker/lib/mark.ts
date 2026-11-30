@@ -36,6 +36,8 @@ export interface Deps {
   verify?: (token: string) => Promise<string>;
   /** Read a built content file (path under content/) from the deploy's static files; null if it isn't there. */
   readContent?: (path: string) => Promise<unknown | null>;
+  /** Gemini models that mark monthly answers on the free marker (SPEC §8.6); MARKING_MODELS unless set. */
+  monthlyModels?: string[];
   /** The private key (JWK as JSON) that opens monthly problems' sealed parts (SPEC §8.6). */
   monthlyKey?: string;
   /** The clock, for tests. */
@@ -193,4 +195,5 @@ export const depsFromEnv = (get: (k: string) => string | undefined, readContent?
   fetch: (input, init) => fetch(input, init),
   readContent,
   monthlyKey: get("MONTHLY_PRIVATE_KEY"),
+  monthlyModels: get("MONTHLY_MODELS")?.split(",").map((s) => s.trim()).filter(Boolean),
 });

@@ -41,21 +41,23 @@ function deps(model: (url: string, body: { messages: { content: string }[] }, au
     calls.push({ url, prompt: body.messages.map((m: { content: string }) => m.content).join("\n"), auth });
     return model(url, body, auth);
   }) as unknown as typeof globalThis.fetch;
-  const d: Deps = { key: "k", firebaseProject: "p", models: [], groqKey: "groq-key", fetch, verify: async () => "uid", monthlyKey: privateKey, now: () => DEC_5, ...extra };
+  const d: Deps = { key: "gemini-key", firebaseProject: "p", models: [], groqKey: "groq-key", fetch, verify: async () => "uid", monthlyKey: privateKey, now: () => DEC_5, ...extra };
   return { d, calls };
 }
 const post = (path: string, body: unknown) => new Request(`https://site.test${path}`, { method: "POST", headers: { Authorization: "Bearer t" }, body: JSON.stringify(body) });
 const base = { course: "specialist", month: "2026-12", yearGroup: 11 };
 
 describe("/api/monthly/mark", () => {
-  it("marks with the free marker against the sealed milestone guide", async () => {
+  it("marks with Gemini Flash on the owner's key, against the sealed milestone guide", async () => {
     const { d, calls } = deps(() => marked(1));
     const res = await handleMonthlyMark(post("/api/monthly/mark", { ...base, answer: "my proof", effort: 1 }), d);
     expect(res.status).toBe(200);
     const { result, marker } = (await res.json()) as { result: { score: number; criteria: { id: string }[] }; marker: string };
     expect(result.score).toBe(0.5);
     expect(marker).toBe("free");
-    expect(calls[0]!.url).toContain("groq");
+    expect(calls.length).toBe(1);
+    expect(calls[0]!.url).toContain("generativelanguage.googleapis.com");
+    expect(calls[0]!.auth).toBe("Bearer gemini-key");
     expect(calls[0]!.prompt).toContain("SECRET-CRITERION one");
   });
 

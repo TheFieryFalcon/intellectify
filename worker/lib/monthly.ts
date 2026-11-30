@@ -3,12 +3,13 @@
  * content files; only this Worker opens them, with the secret MONTHLY_PRIVATE_KEY, so they never reach a
  * browser while the month is open.
  *
- *   POST /api/monthly/mark        mark a submission against the milestones: the free marker, or a key the
- *                                 student lends for this one request (used once, never stored or logged)
+ *   POST /api/monthly/mark        mark a submission against the milestones: Gemini Flash on the owner's key
+ *                                 (not Groq, which marks long proofs too harshly), or a key the student lends
+ *                                 for this one request (used once, never stored or logged)
  *   POST /api/monthly/follow-up   ask, then judge, one or two questions about the student's own solution
  *   POST /api/monthly/solution    the official solution and milestone guide, once the month has ended
  */
-import { effortLevel, GROQ_ENDPOINT, MAX_ANSWER, markWithModels, MarkingError, type MarkResult } from "../../packages/content/src/marking";
+import { effortLevel, GEMINI_ENDPOINT, GROQ_ENDPOINT, MARKING_MODELS, MAX_ANSWER, markWithModels, MarkingError, type MarkResult } from "../../packages/content/src/marking";
 import { askFollowUp, markFollowUp, MODERATION_DAYS, monthEnd, monthlyFile, monthlyQuestion, monthOpen, type FollowUpOpts } from "../../packages/content/src/monthly-marking";
 import { GiveUp, markWithOwnKey, RetryLater, type OwnKey } from "../../packages/content/src/own-key";
 import { MonthlySecret, type MonthlyProblemT, type MonthlySecretT } from "../../packages/content/src/schema";
@@ -63,9 +64,10 @@ const groq = (deps: Deps): FollowUpOpts | null => (deps.groqKey ? { endpoint: GR
 const busy = (e: unknown) => {
   const err = e instanceof MarkingError ? e : new MarkingError(String(e), 503);
   console.error("monthly:", err.message);
-  if (err.status === 429) return fail(429, "the free marker is busy; it will retry", { "Retry-After": "60" });
-  if (err.status === 401 || err.status === 403) return fail(503, "marking is not configured");
-  return fail(503, "marking is unavailable; it will retry", { "Retry-After": "20" });
+  // The monthly page doesn't retry by itself, so these say what to do.
+  if (err.status === 429) return fail(429, "The free marker has used its quota for now. Try again later, or mark with your own key.", { "Retry-After": "60" });
+  if (err.status === 401 || err.status === 403) return fail(503, "Marking isn't set up yet.");
+  return fail(503, "The marker didn't answer. Try again in a minute.", { "Retry-After": "20" });
 };
 
 export interface MonthlyMarkRequest extends Base {
@@ -94,14 +96,16 @@ export async function handleMonthlyMark(req: Request, deps: Deps): Promise<Respo
     if (r.key) {
       result = await markWithOwnKey(r.key, effortLevel(r.key.provider, r.effort), question, answers, undefined, deps.fetch);
     } else {
-      if (!deps.groqKey) return fail(503, "marking is not configured");
+      // Gemini Flash, not Groq: in testing Groq gave a correct but messy proof 0% where Flash gave it full
+      // marks, and a monthly mark matters too much for that. The free effort setting picks 1 run or 3.
+      if (!deps.key) return fail(503, "marking is not configured");
       const level = effortLevel("free", r.effort ?? 2);
       result = await markWithModels({
         question,
         answers,
-        endpoint: GROQ_ENDPOINT,
-        key: deps.groqKey,
-        models: deps.groqModels ?? level.models,
+        endpoint: GEMINI_ENDPOINT,
+        key: deps.key,
+        models: deps.monthlyModels ?? MARKING_MODELS,
         reasoningEffort: "medium",
         samples: level.runs,
         fetch: deps.fetch,
