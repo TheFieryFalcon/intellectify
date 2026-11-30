@@ -1795,20 +1795,12 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
   - plant problems you can solve where a failure lets you steal;
   - weigh pile size against your time bank.
 
-**Draft** (pick and assign, about 12–15 min).
-- **Setup:** 8 problems laid face-up, with skill, tier and full stem visible.
-- **Draft:** players alternately take one, assigning it **to their own set or to their opponent's**, until each set has 4.
-- **Solve:** both solve their sets at the same time.
-- **Scoring:** points are scaled to the solver's rating (correct scores (1 − p) × 10, where p is the solver's probability of success; wrong scores 0), so dumping a hard problem on a strong opponent can hand them points.
-- **Strategy:** every pick is a trade-off between keeping a question you're sure of and sending one your opponent is weak at.
-
 **Exam Board** (paper construction, about 12–15 min).
 - **Pool:** 14 problems with visible stems and ratings, spanning a unit's sections.
 - **Build:** each player secretly builds a 4-question paper for the other, under these constraints:
   - total rating no more than 4 × 1500;
   - at least one question per section in scope;
   - at least one Tier 1–2 question.
-- **Appeal:** on receiving the paper, the sitter may swap **one** question for any unused pool question of equal or lower rating.
 - **Sit:** both sit their papers at the same time.
 - **Strategy:**
   - set questions with the biggest gap between their rating and *this* opponent's ability in that skill;
