@@ -27,6 +27,10 @@ export function siteJsonLd(): string {
       about: ["WACE", "ATAR", "Mathematics Specialist", "Western Australia"],
     },
   ];
-  // "<" escaped so nothing in the data can close the script element.
+  return jsonLdScript(data);
+}
+
+/** schema.org data as a script element for <svelte:head>. "<" is escaped so nothing in it can close the element. */
+export function jsonLdScript(data: unknown): string {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }

@@ -24,6 +24,7 @@ interface Skill {
   name: string;
   summary?: string;
   questionCount?: number;
+  hasTutorial?: boolean;
 }
 interface Section {
   id: string;
@@ -63,7 +64,7 @@ function findSection(course: Course, id: string) {
 
 /**
  * The preview for a page, or null to leave index.html's site-wide tags. Paths: /<course>, and under it
- * problem/<id>, learn|practice|skill/<skill>, challenge/<section>, quiz/section|unit/<id>, daily, monthly,
+ * problem/<id>, learn, learn|practice|skill/<skill>, challenge/<section>, quiz/section|unit/<id>, daily, monthly,
  * discussions and discussions/<key>.
  */
 export async function previewFor(url: URL, read: ReadContent, now = Date.now()): Promise<Preview | null> {
@@ -91,6 +92,11 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
     if (!q) return null;
     const skill = q.skill ? findSkill(course, q.skill)?.skill.name : undefined;
     return { title: q.title, description: `Tier ${q.tier} of 6${skill ? ` in ${skill}` : ""}, ${name}. Can you solve it?` };
+  }
+
+  if (page === "learn" && parts.length === 2) {
+    const tutorials = course.units.flatMap((u) => u.sections.flatMap((s) => s.skills)).filter((k) => k.hasTutorial).length;
+    return { title: `${name} Tutorials`, description: `${tutorials} tutorial${tutorials === 1 ? "" : "s"} for WACE ATAR. Each teaches a skill from scratch, up to a typical exam question.` };
   }
 
   if ((page === "learn" || page === "practice" || page === "skill") && arg && parts.length === 3) {
@@ -166,7 +172,6 @@ export function previewTags(preview: Preview, url: string): string {
     `<meta property="og:title" content="${esc(preview.title)}" />`,
     `<meta property="og:description" content="${esc(preview.description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
-    `<meta name="description" content="${esc(preview.description)}" />`,
     `<meta name="twitter:card" content="summary" />`,
   ].join("\n    ");
 }

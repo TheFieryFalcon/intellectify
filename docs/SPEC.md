@@ -231,6 +231,8 @@ Course (e.g. Mathematics Specialist)
 ### 3.1 Tutorials
 Every skill has a tutorial. Together the tutorials do the job of a very good WA community textbook (in the vein of Lucarelli or O.T. Lee): a student who has never met a topic can learn it here, then practice it.
 
+**Public.** Tutorials open without signing in, so anyone can read them and search engines can index them (§16.5b). `/<course>/learn` lists every tutorial by unit and section ("24 tutorials, Years 11 and 12"), with **Start practicing** at the foot when signed out. Signed out, a tutorial's back link goes to that list, prerequisite skills without a tutorial aren't links, **Practice this skill** goes to sign in and then to practice, and there's no XP or report button. Every tutorial links to the previous and next one in map order. Its search description is the skill's summary.
+
 **Scope**
 - A tutorial covers everything a student needs to reach **low-to-mid Tier 3** (ratings up to about 1480): every dot point the skill covers, including review dot points mapped onto it (§3).
 - It stops there. Harder technique and insight are learned through Tier 4–6 problems and their worked solutions, not the tutorial.
@@ -1951,6 +1953,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
   |---|---|---|
   | `/<course>` | Course name | WACE ATAR mastery practice, skill and question counts |
   | `problem/<id>` | Question title | Tier, skill, course |
+  | `learn` | **<Course> Tutorials** | Tutorial count, what they teach |
   | `learn/<skill>`, `practice/<skill>`, `skill/<skill>` | **Tutorial:** / **Practice:** / skill name | Skill summary (clipped to 200 characters), course, unit and section |
   | `challenge/<section>` | **Section Challenge:** section | Problem count, course and unit |
   | `quiz/section/<id>`, `quiz/unit/<n>` | **Section Quiz:** section / **Unit N Quiz** | Course and unit / the unit's sections and course |
@@ -1983,11 +1986,19 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 - The first time a student meets one, a one-time tip says so (and, for written questions, that the answer can be photographed). "Got it" dismisses it for good in that browser.
 
 ### 16.5b Home page and search
-- **Home page** (`/`): signed in, it goes straight to the course map. Signed out, it describes the site for visitors and search engines: **The WACE ATAR study app for Western Australian students**, the site description, "Free, no ads", **Start practicing** (to the login page), six features (skill tree, adaptive practice, instant checking, written answers marked, quizzes and revision, daily and monthly problems) and each course with its year groups, skill and question counts, and units with their sections (from the content files). It never promises the site stays free.
-- **Page title:** "Intellectify: WACE ATAR Study App for Western Australia". **Description** (`SITE_DESCRIPTION` in `lib/seo.ts`, also in `app.html` as the site-wide description and link preview): "Practice WACE ATAR Mathematics Specialist skill by skill, from first steps to harder than any exam, with adaptive questions, instant checking and marked written answers."
-- **Structured data** on the home page (schema.org JSON-LD): a `WebSite` (the site name in results) and a `WebApplication` (educational, in a web browser, price 0 AUD, for WACE ATAR students in Western Australia, Years 11 and 12). A canonical link points at `https://intellectify.net/`.
-- **Indexing:** only the home page and the privacy policy open without signing in, so they're the pages in search. Every other page sends signed-out visitors to the login page, which is `noindex`, so those addresses stay out of results rather than showing as copies of a sign-in form.
-- **robots.txt and sitemap.xml** come from the Worker (`worker/lib/robots.ts`). On `intellectify.net`: everything allowed except `/api/`, `/admin`, `/dev` and `/__/`, and the sitemap (the home page and the privacy policy). On any other host (branch previews): `Disallow: /` and no sitemap, so previews are never indexed.
+- **Home page** (`/`): signed in, it goes straight to the course map. Signed out, it shows the site in the app's own style and copy rules (§16.1: labels, not sentences), with real content and live counts from the content files:
+  - **WACE ATAR practice for Western Australia**, "Mathematics Specialist, Years 11 and 12", **Start practicing** (login), **Tutorials** and "Free, no ads". It never promises the site stays free. Under it, the counts: questions, skills, tutorials, tiers 1–6.
+  - **Something for everybody** ("Tier 1 to Tier 6"): a gallery that scrolls on its own, in rising rating: hand-picked questions (`SHOWCASE` in `lib/showcase.ts`, at least two per tier from 1 to 5, auto-marked and written, served with a fixed seed so they never change between visits; a test checks they exist), then the latest monthly problems as Tier 6. Each card shows "Tier N" (with "monthly" or "written answer" where it applies), the title and the statement, and links to the problem (a share link, §16.4c) or the monthly page; both send a signed-out visitor to sign in first and back after. Hovering or focusing pauses it; with reduced motion it doesn't move and scrolls by hand. A renamed or removed question drops out.
+  - **Skill tree** ("Every SCSA dot point, with its prerequisites", the rank key): the real course map, read-only, with example progress (labeled).
+  - **Tiers** ("Matched to your rating after every answer"): the six tiers (§4), one row each.
+  - **Features**, a name and a label each: Tutorials (linked), Instant checking, Written answers, Verified answer keys, Quizzes and Challenges, Exam revision, Daily and monthly problems, Progress.
+  - **The course** with its units and sections, then a footer: **Start practicing**, Tutorials, Privacy Policy.
+- **Header, signed out:** **Tutorials** and **Sign in** (hidden on the login page).
+- **After signing in**, the login page goes back to the page that sent the student there (`?next=`, a path on this site only), else the course map.
+- **Page title:** "Intellectify: WACE ATAR Study App for Western Australia". **Description** (`SITE_DESCRIPTION` in `lib/seo.ts`): "Practice WACE ATAR Mathematics Specialist skill by skill, from first steps to harder than any exam, with adaptive questions, instant checking and marked written answers." The layout writes one description tag per page: the page's own (its load's `meta.description`) or this one. `app.html` has it only as the site-wide `og:description`.
+- **Structured data** (schema.org JSON-LD, `jsonLdScript` in `lib/seo.ts`): on the home page a `WebSite` (the site name in results) and a `WebApplication` (educational, in a web browser, price 0 AUD, for WACE ATAR students in Western Australia, Years 11 and 12); on the tutorials index a `Course` listing its tutorials; on each tutorial a `LearningResource` and a breadcrumb trail. Each public page has a canonical link on `https://intellectify.net`.
+- **Indexing:** the home page, the tutorials (§3.1) and the privacy policy open without signing in, so they're the pages in search. Every other page sends signed-out visitors to the login page, which is `noindex`, so those addresses stay out of results rather than showing as copies of a sign-in form.
+- **robots.txt and sitemap.xml** come from the Worker (`worker/lib/robots.ts`). On `intellectify.net`: everything allowed except `/api/`, `/admin`, `/dev` and `/__/`, and the sitemap: the home page, the privacy policy, and each course's tutorials index and tutorials (read from the content files). On any other host (branch previews): `Disallow: /` and no sitemap, so previews are never indexed.
 - **Search Console** (owner, by hand): verify `intellectify.net` as a domain property and submit `https://intellectify.net/sitemap.xml`.
 
 ### 16.6 Platform and accessibility

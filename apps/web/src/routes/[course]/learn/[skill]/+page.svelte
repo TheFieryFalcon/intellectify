@@ -6,11 +6,50 @@
   import { profileFor } from "$lib/profile.svelte";
   import { readingSeconds } from "$lib/reading";
   import { session } from "$lib/session.svelte";
+  import { SITE, jsonLdScript } from "$lib/seo";
 
   let { data } = $props();
   const index = $derived(indexSkills(data.course));
   const entry = $derived(index.get(page.params.skill));
   const prereqs = $derived((entry?.skill.prereqs ?? []).map((id) => index.get(id)?.skill).filter((k) => k !== undefined));
+  // Tutorials are public (SPEC §3.1): signed out, links to pages behind sign-in go to the tutorials list or the login page.
+  const signedIn = $derived(!!session.user);
+  // The course's tutorials in map order, for the links to the previous and next one.
+  const tutorials = $derived([...index.values()].filter((e) => e.skill.hasTutorial));
+  const at = $derived(tutorials.findIndex((e) => e.skill.id === page.params.skill));
+  const prev = $derived(at > 0 ? tutorials[at - 1] : undefined);
+  const next = $derived(at >= 0 ? tutorials[at + 1] : undefined);
+  const practiceHref = $derived(`/${data.course.id}/practice/${page.params.skill}`);
+  const url = $derived(`${SITE}/${data.course.id}/learn/${page.params.skill}`);
+  /** schema.org data: a free tutorial in the course, and where it sits (SPEC §16.5b). */
+  const jsonLd = $derived.by(() => {
+    if (!entry) return "";
+    const ld = [
+      {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        name: entry.skill.name,
+        description: entry.skill.summary,
+        url,
+        learningResourceType: "Tutorial",
+        educationalLevel: `Year ${entry.year}`,
+        inLanguage: "en-AU",
+        isAccessibleForFree: true,
+        isPartOf: { "@type": "Course", name: `${data.course.name} (WACE ATAR)`, url: `${SITE}/${data.course.id}/learn` },
+        provider: { "@type": "Organization", name: "Intellectify", url: `${SITE}/` },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Intellectify", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: `${data.course.name} Tutorials`, item: `${SITE}/${data.course.id}/learn` },
+          { "@type": "ListItem", position: 3, name: entry.skill.name, item: url },
+        ],
+      },
+    ];
+    return jsonLdScript(ld);
+  });
   let tutorial = $state<TutorialT | null | undefined>(undefined);
   $effect(() => {
     const id = page.params.skill;
@@ -61,8 +100,18 @@
   });
 </script>
 
+<svelte:head>
+  <title>{entry ? `${entry.skill.name}: ${data.course.name} Tutorial · Intellectify` : "Tutorial · Intellectify"}</title>
+  <link rel="canonical" href={url} />
+  {@html jsonLd}
+</svelte:head>
+
 <div class="wrap narrow">
-  <a class="back" href="/{data.course.id}/skill/{page.params.skill}">← {entry?.skill.name ?? "Skill"}</a>
+  {#if signedIn}
+    <a class="back" href="/{data.course.id}/skill/{page.params.skill}">← {entry?.skill.name ?? "Skill"}</a>
+  {:else}
+    <a class="back" href="/{data.course.id}/learn">← {data.course.name} tutorials</a>
+  {/if}
   {#if tutorial === undefined}
     <p class="muted">Loading…</p>
   {:else if tutorial === null}
@@ -76,7 +125,9 @@
           <span class="dp">{[...entry.skill.dotPoints, ...entry.skill.reviewDotPoints].join(", ")}</span>
           {#if prereqs.length || entry.skill.external.length}
             <span class="label">Builds on</span>
-            {#each prereqs as k (k.id)}<a class="chip" href="/{data.course.id}/{k.hasTutorial ? "learn" : "skill"}/{k.id}">{k.name}</a>{/each}
+            {#each prereqs as k (k.id)}
+              {#if k.hasTutorial || signedIn}<a class="chip" href="/{data.course.id}/{k.hasTutorial ? "learn" : "skill"}/{k.id}">{k.name}</a>{:else}<span class="chip">{k.name}</span>{/if}
+            {/each}
             {#each entry.skill.external as e (e.dotPoints.join())}<span class="chip ext" title={e.note}>Methods {e.dotPoints.join(", ")}</span>{/each}
           {/if}
         </p>
@@ -85,9 +136,19 @@
     </article>
     <p class="end" bind:this={end}>
       {#if earned}<span class="xp">+{earned} XP</span>{/if}
-      <a class="btn primary" href="/{data.course.id}/practice/{page.params.skill}">Practice this skill</a>
-      <ReportButton course={data.course.id} tutorial={page.params.skill!} />
+      {#if signedIn}
+        <a class="btn primary" href={practiceHref}>Practice this skill</a>
+        <ReportButton course={data.course.id} tutorial={page.params.skill!} />
+      {:else}
+        <a class="btn primary" href="/login?next={encodeURIComponent(practiceHref)}">Practice this skill</a>
+      {/if}
     </p>
+  {/if}
+  {#if prev || next}
+    <nav class="pager" aria-label="Other tutorials">
+      {#if prev}<a class="prev" href="/{data.course.id}/learn/{prev.skill.id}"><span class="muted">Previous</span>{prev.skill.name}</a>{:else}<span></span>{/if}
+      {#if next}<a class="next" href="/{data.course.id}/learn/{next.skill.id}"><span class="muted">Next</span>{next.skill.name}</a>{/if}
+    </nav>
   {/if}
 </div>
 
@@ -111,5 +172,10 @@
   article :global(table) { border-collapse: collapse; margin: 10px 0; }
   article :global(th), article :global(td) { border: 1px solid var(--line); padding: 6px 10px; }
   .xp { color: var(--accent); font-weight: 600; font-size: 14px; }
+  .pager { max-width: 68ch; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
+  .pager a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); font-weight: 500; max-width: 48%; }
+  .pager a:hover { color: var(--accent); }
+  .pager .next { text-align: right; margin-left: auto; }
+  .pager span.muted { font-size: 12px; font-weight: 400; }
   .end { max-width: 68ch; margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 </style>

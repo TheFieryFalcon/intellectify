@@ -14,7 +14,7 @@ const course = {
           id: "combinatorics",
           name: "Combinatorics",
           skills: [
-            { id: "spec.comb.combinations", name: "Combinations", summary: "Choosing groups when order doesn't matter.", questionCount: 30 },
+            { id: "spec.comb.combinations", name: "Combinations", summary: "Choosing groups when order doesn't matter.", questionCount: 30, hasTutorial: true },
             { id: "spec.comb.pigeonhole", name: "Pigeonhole principle", summary: "x".repeat(300), questionCount: 10 },
           ],
         },
@@ -59,6 +59,10 @@ describe("link previews (SPEC §16.4c)", () => {
     expect(long?.description.split("\n")[0]).toHaveLength(200);
     expect(long?.description).toContain("…");
     expect(await at("/specialist/learn/nope")).toBeNull();
+    expect(await at("/specialist/learn")).toEqual({
+      title: "Mathematics Specialist Tutorials",
+      description: "1 tutorial for WACE ATAR. Each teaches a skill from scratch, up to a typical exam question.",
+    });
   });
 
   it("names quizzes and Challenges", async () => {
@@ -132,7 +136,7 @@ describe("link previews (SPEC §16.4c)", () => {
     const root = new URL("../../", import.meta.url);
     const config = readFileSync(new URL("wrangler.jsonc", root), "utf8");
     const patterns = JSON.parse(/"run_worker_first":\s*(\[[^\]]*\])/.exec(config)![1]!) as string[];
-    for (const p of ["/*/problem/*", "/*/learn/*", "/*/practice/*", "/*/skill/*", "/*/challenge/*", "/*/quiz/*", "/*/daily", "/*/monthly", "/*/discussions", "/*/discussions/*"]) expect(patterns).toContain(p);
+    for (const p of ["/*/problem/*", "/*/learn", "/*/learn/*", "/*/practice/*", "/*/skill/*", "/*/challenge/*", "/*/quiz/*", "/*/daily", "/*/monthly", "/*/discussions", "/*/discussions/*"]) expect(patterns).toContain(p);
     for (const id of readdirSync(new URL("content/curriculum/", root))) expect(patterns).toContain(`/${id}`);
   });
 

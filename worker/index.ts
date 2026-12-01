@@ -66,7 +66,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url);
     if (isAuthPath(pathname)) return proxyAuth(req);
-    const seo = seoFile(req);
+    const seo = await seoFile(req, (p) => readAsset(env.ASSETS, p));
     if (seo) return seo;
     const api = API[pathname];
     if (api) return req.method === "POST" ? api(req, env) : fail(405, "use POST", { Allow: "POST" });
