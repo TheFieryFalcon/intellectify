@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
    * The home page (SPEC §16.5b). Signed in: straight to the course map. Signed out (and for search engines):
-   * the site as the opening pages of a mathematics text, with real problems, the real skill tree, live counts
-   * from the content files, the principles it's built on (SPEC §1) and the mathematicians of the card collection.
+   * what it stands for first (rote learning and test-passing crossed out, "Think deeply, think critically"), then
+   * real problems, the tiers, the principles it's built on (SPEC §1), the real skill tree, thinkers from the card
+   * collection and the course, with live counts from the content files.
    */
   import { goto } from "$app/navigation";
   import Markdown from "$lib/components/Markdown.svelte";
@@ -13,7 +14,7 @@
   import { progressFromPublic } from "$lib/public";
   import { session } from "$lib/session.svelte";
   import { SITE, siteJsonLd } from "$lib/seo";
-  import { loadMathematicians, loadShowcase, type Mathematician, type ShowcaseItem } from "$lib/showcase";
+  import { loadShowcase, loadThinkers, type ShowcaseItem, type Thinker } from "$lib/showcase";
   import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
 
@@ -26,7 +27,7 @@
   let index = $state<CourseEntry[]>([]);
   let courses = $state<CourseBundle[]>([]);
   let gallery = $state<ShowcaseItem[]>([]);
-  let people = $state<Mathematician[]>([]);
+  let people = $state<Thinker[]>([]);
   let cardCount = $state(0);
   $effect(() => {
     void fetch("/content/index.json")
@@ -40,7 +41,7 @@
         if (courses[0]) void loadShowcase(fetch, courses[0]).then((g) => (gallery = g)).catch(() => {});
       })
       .catch(() => {});
-    void loadMathematicians(fetch)
+    void loadThinkers(fetch)
       .then((m) => ((people = m.people), (cardCount = m.cards)))
       .catch(() => {});
   });
@@ -81,15 +82,18 @@
     { tier: 6, name: "Monthly", text: "Up to second-year university" },
   ];
 
-  // SPEC §1.1, §1.2 and §13: what the site holds to, set like theorem statements.
+  // SPEC §1, §3.1 and §10: what the site holds to, set like theorem statements.
   const PRINCIPLES = [
-    { name: "Honest ratings", text: "A rank means work shown at that difficulty" },
-    { name: "No hints", text: "The full worked solution, once the question is done" },
-    { name: "Your choice", text: "No recommendations, you choose what to practice" },
-    { name: "Nothing decays", text: "A rating changes only through more practice" },
+    { name: "Understanding first", text: "Tutorials teach why each method works, proofs included" },
+    { name: "No hints", text: "You think it through, then read the full worked solution" },
+    { name: "Reasoning counts", text: "Proofs and explanations are marked, not just final answers" },
     { name: "Hard means creative", text: "The top tiers need ideas, not longer working" },
-    { name: "Rewards stay rewards", text: "Nothing earned or collected changes a rating, and nothing is sold" },
+    { name: "Honest ratings", text: "A rank means you've done the thinking at that level" },
+    { name: "Your choice", text: "No recommendations, you decide what to work on" },
   ];
+
+  // What the site was built against: the drift to recall and rote learning, worksheet tutoring, and studying to pass.
+  const STRUCK = ["Memorize the definition", "Recall the formula", "Rote learning", "Kumon-style worksheets", "Just study to pass the test"];
 
   // The gallery scrolls on its own; a second copy of the cards follows the first so the loop is seamless.
   const loop = $derived(gallery.length ? [...gallery, ...gallery] : []);
@@ -104,10 +108,16 @@
 
 {#if session.ready && !session.user}
   <div class="home">
-    <section class="wrap title-page">
-      <h1><span class="name">Intellectify</span> <span class="subtitle">WACE ATAR practice for Western Australia</span></h1>
-      <p class="muted">Mathematics Specialist, Years 11 and 12</p>
-      <hr />
+    <section class="wrap hero">
+      <!-- What the site was built against, crossed out like wrong working (SPEC §16.5b) -->
+      <ul class="struck" aria-label="Not this">
+        {#each STRUCK as w, i (w)}<li style="--i: {i}"><s>{w}</s></li>{/each}
+      </ul>
+      <h1><span class="name">Intellectify</span> <span class="claim">Think deeply, think critically</span></h1>
+      <p class="why">
+        Built out of a love for mathematics, philosophy and problem solving, for students who want to understand the ideas, not just pass the test
+      </p>
+      <p class="muted course">WACE ATAR Mathematics Specialist, Western Australia, Years 11 and 12</p>
       {#if total}
         <p class="sum" aria-label="{fmt(total)} questions: {terms.map((t) => `${fmt(t.n)} ${t.label}`).join(', ')}">
           <span class="term"><strong>{fmt(total)}</strong><small>questions</small></span>
@@ -148,7 +158,28 @@
 
     <section class="wrap split">
       <div>
-        <h2><span class="sec">§2</span> Skill tree</h2>
+        <h2><span class="sec">§2</span> Tiers</h2>
+        <p class="muted label">From recall to creativity, matched to your rating after every answer</p>
+      </div>
+      <dl class="panel rows">
+        {#each TIERS as t (t.tier)}
+          <div><dt><span class="muted">Tier {t.tier}</span> {t.name}</dt><dd class="muted">{t.text}</dd></div>
+        {/each}
+      </dl>
+    </section>
+
+    <section class="wrap">
+      <h2><span class="sec">§3</span> Principles</h2>
+      <ol class="principles">
+        {#each PRINCIPLES as p, i (p.name)}
+          <li><span class="head"><strong>Principle {i + 1}</strong> ({p.name})</span><em>{p.text}</em></li>
+        {/each}
+      </ol>
+    </section>
+
+    <section class="wrap split">
+      <div>
+        <h2><span class="sec">§4</span> Skill tree</h2>
         <p class="muted label">{skills.length || ""} skills, every SCSA dot point</p>
         <p class="key">{#each RANK_NAMES as _, i (i)}<RankDot rank={i as RankLevel} label />{/each}</p>
       </div>
@@ -160,31 +191,10 @@
       {/if}
     </section>
 
-    <section class="wrap split">
-      <div>
-        <h2><span class="sec">§3</span> Tiers</h2>
-        <p class="muted label">Matched to your rating after every answer</p>
-      </div>
-      <dl class="panel rows">
-        {#each TIERS as t (t.tier)}
-          <div><dt><span class="muted">Tier {t.tier}</span> {t.name}</dt><dd class="muted">{t.text}</dd></div>
-        {/each}
-      </dl>
-    </section>
-
-    <section class="wrap">
-      <h2><span class="sec">§4</span> Principles</h2>
-      <ol class="principles">
-        {#each PRINCIPLES as p, i (p.name)}
-          <li><span class="head"><strong>Principle {i + 1}</strong> ({p.name})</span><em>{p.text}</em></li>
-        {/each}
-      </ol>
-    </section>
-
     {#if people.length}
       <section class="wrap">
-        <h2><span class="sec">§5</span> Mathematicians</h2>
-        <p class="muted label">{cardCount} cards to collect, Antiquity to the Space Age</p>
+        <h2><span class="sec">§5</span> Thinkers</h2>
+        <p class="muted label">Mathematicians and philosophers, {cardCount} cards to collect, Antiquity to the Space Age</p>
         <ol class="people">
           {#each people as m (m.id)}
             <li>
@@ -239,13 +249,22 @@
   .label { margin: 0 0 16px; }
   .panel { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 
-  /* The title page */
-  .title-page { margin-top: 72px; text-align: center; }
-  h1 { margin: 0 0 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .name { font-size: clamp(44px, 8vw, 64px); letter-spacing: -0.01em; line-height: 1; }
-  .subtitle { font-size: clamp(18px, 2.4vw, 22px); font-weight: 400; font-style: italic; color: var(--ink); }
-  .title-page > .muted { margin: 0; }
-  hr { width: 56px; margin: 28px auto; border: 0; border-top: 1px solid var(--edge); }
+  /* Hero: the stance */
+  .hero { margin-top: 64px; text-align: center; }
+  .struck { list-style: none; margin: 0 auto 26px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; max-width: 760px; font-family: var(--font-display); font-size: clamp(17px, 2.2vw, 21px); color: var(--muted); }
+  .struck s { position: relative; text-decoration: none; white-space: nowrap; }
+  /* The line is drawn across each phrase in turn, like a correction in red pen. */
+  .struck s::after {
+    content: ""; position: absolute; left: -3px; right: -3px; top: 52%; height: 2px; border-radius: 2px; background: var(--bad);
+    transform: scaleX(1) rotate(-1.5deg); transform-origin: left center; animation: strike 0.45s ease-out calc(0.35s + var(--i) * 0.28s) both;
+  }
+  @keyframes strike { from { transform: scaleX(0) rotate(-1.5deg); } to { transform: scaleX(1) rotate(-1.5deg); } }
+  @media (prefers-reduced-motion: reduce) { .struck s::after { animation: none; } }
+  h1 { margin: 0 0 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .name { font-size: 17px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+  .claim { font-size: clamp(38px, 6.5vw, 60px); line-height: 1.05; letter-spacing: -0.01em; }
+  .why { font-size: 17px; line-height: 1.55; max-width: 620px; margin: 0 auto 10px; }
+  .course { margin: 0 0 30px; font-size: 13px; }
   .sum { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 32px; font-family: var(--font-display); }
   .term { display: flex; flex-direction: column; align-items: center; min-width: 48px; }
   .term strong { font-size: 30px; font-weight: 500; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
@@ -273,7 +292,7 @@
   .title { font-size: 15px; line-height: 1.35; font-weight: 600; }
   .stem { flex: 1; overflow: hidden; font-size: 13px; line-height: 1.55; color: var(--muted); mask-image: linear-gradient(#000 65%, transparent); }
 
-  /* §2, §3 */
+  /* §2 Tiers, §4 Skill tree */
   .split { display: grid; grid-template-columns: 2fr 3fr; gap: 40px; align-items: start; }
   .split > * { min-width: 0; }
   .split .label { margin-bottom: 0; }
@@ -287,14 +306,14 @@
   .rows dt .muted { font-weight: 400; margin-right: 6px; }
   .rows dd { margin: 0; }
 
-  /* §4 Principles, set like theorem statements */
+  /* §3 Principles, set like theorem statements */
   .principles { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 48px; }
   .principles li { display: flex; flex-direction: column; gap: 2px; }
   .principles .head { font-size: 14px; }
   .principles .head strong { font-weight: 600; }
   .principles em { font-family: var(--font-display); font-size: 17px; line-height: 1.45; }
 
-  /* §5 Mathematicians */
+  /* §5 Thinkers */
   .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; }
   .people li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
   .people img { width: 100%; max-width: 120px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 6px; }
@@ -326,7 +345,8 @@
   }
   @media (max-width: 520px) {
     section { margin-top: 48px; }
-    .title-page { margin-top: 44px; }
+    .hero { margin-top: 40px; }
+    .why { font-size: 16px; }
     .units { grid-template-columns: 1fr; }
     .rows div { grid-template-columns: 1fr; gap: 2px; }
     .problem { width: 270px; }

@@ -2,7 +2,7 @@
  * The home page's problem gallery (SPEC §16.5b): hand-picked problems from Tier 1 to Tier 5, then the
  * monthly problems (Tier 6). Loaded live from the content files, so a problem that's renamed or removed
  * simply drops out. Numbers and names are filled from a fixed seed, so the gallery never changes between visits.
- * Also the home page's mathematicians: one from each era of the card collection (SPEC §13.7).
+ * Also the home page's thinkers: one mathematician or philosopher from each era of the card collection (SPEC §13.7).
  */
 import { tierOf } from "@intellectify/engine";
 import { loadQuestions, loadWords, type CourseBundle, type QuestionT } from "./content";
@@ -81,8 +81,8 @@ export async function loadShowcase(fetchFn: typeof fetch, course: CourseBundle):
   return items;
 }
 
-/** One mathematician per era, Antiquity to the Space Age (card ids in content/cards). */
-export const MATHEMATICIANS = ["euclid", "brahmagupta", "descartes", "euler", "gauss", "noether", "terence-tao"];
+/** One thinker per era, Antiquity to the Space Age (card ids in content/cards). */
+export const THINKERS = ["socrates", "brahmagupta", "descartes", "leibniz", "gauss", "noether", "terence-tao"];
 
 export const ERA_NAMES: Record<string, string> = {
   antiquity: "Antiquity",
@@ -94,7 +94,7 @@ export const ERA_NAMES: Record<string, string> = {
   "space-age": "Space Age",
 };
 
-export interface Mathematician {
+export interface Thinker {
   id: string;
   name: string;
   era: string;
@@ -109,12 +109,12 @@ interface EconomyCard {
   portrait?: { file?: string; author?: string; license?: string; source?: string };
 }
 
-/** The chosen mathematicians and their portrait credits (shown for every portrait, SPEC §13.11), plus the card count. */
-export async function loadMathematicians(fetchFn: typeof fetch): Promise<{ people: Mathematician[]; cards: number }> {
+/** The chosen thinkers and their portrait credits (shown for every portrait, SPEC §13.11), plus the card count. */
+export async function loadThinkers(fetchFn: typeof fetch): Promise<{ people: Thinker[]; cards: number }> {
   const economy = (await fetchFn("/content/economy.json").then((r) => (r.ok ? r.json() : null))) as { cards?: EconomyCard[] } | null;
   const cards = economy?.cards ?? [];
   const byId = new Map(cards.map((c) => [c.id, c]));
-  const people = MATHEMATICIANS.flatMap((id) => {
+  const people = THINKERS.flatMap((id) => {
     const c = byId.get(id);
     if (!c?.portrait?.file) return [];
     const { author, license, source } = c.portrait;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildContent } from "@intellectify/content";
 import { tierOf } from "@intellectify/engine";
 import { existsSync } from "node:fs";
-import { ERA_NAMES, MATHEMATICIANS, SHOWCASE } from "./showcase";
+import { ERA_NAMES, SHOWCASE, THINKERS } from "./showcase";
 
 describe("home page problem gallery (SPEC §16.5b)", () => {
   const { bundles } = buildContent(resolve(__dirname, "../../../../content"));
@@ -25,10 +25,10 @@ describe("home page problem gallery (SPEC §16.5b)", () => {
     }
   });
 
-  it("shows one mathematician from each era, each with a portrait", () => {
+  it("shows one thinker from each era, each with a portrait", () => {
     const { economy } = buildContent(resolve(__dirname, "../../../../content"));
     const cards = new Map(economy!.cards.map((c) => [c.id, c]));
-    const eras = MATHEMATICIANS.map((id) => {
+    const eras = THINKERS.map((id) => {
       const c = cards.get(id);
       expect(c, id).toBeDefined();
       expect(c!.portrait?.file, id).toBeTruthy();
