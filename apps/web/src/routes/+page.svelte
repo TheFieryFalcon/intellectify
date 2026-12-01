@@ -93,7 +93,7 @@
   ];
 
   // What the site was built against: the drift to recall and rote learning, worksheet tutoring, and studying to pass.
-  const STRUCK = ["Memorize the definition", "Recall the formula", "Rote learning", "Kumon-style worksheets", "Just study to pass the test"];
+  const STRUCK = ["Memorizing definitions", "Rote learning", "Worksheet drills", "Studying just to pass"];
 
   // The gallery scrolls on its own; a second copy of the cards follows the first so the loop is seamless.
   const loop = $derived(gallery.length ? [...gallery, ...gallery] : []);
