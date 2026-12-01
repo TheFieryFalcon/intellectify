@@ -53,6 +53,9 @@
   }
 </script>
 
+<!-- Signed-out visits to any other page land here, so it stays out of search results (SPEC §16.5b). -->
+<svelte:head><title>Sign In · Intellectify</title><meta name="robots" content="noindex" /></svelte:head>
+
 <div class="wrap narrow">
   <div class="card">
     <h1>{mode === "sign-up" ? "Create account" : mode === "reset" ? "Reset password" : "Sign in"}</h1>

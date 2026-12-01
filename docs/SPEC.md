@@ -103,6 +103,7 @@
   - [16.4e The answer being typed stays until answered](#164e-the-answer-being-typed-stays-until-answered)
   - [16.5 Other screens](#165-other-screens)
   - [16.5a Paper first](#165a-paper-first)
+  - [16.5b Home page and search](#165b-home-page-and-search)
   - [16.6 Platform and accessibility](#166-platform-and-accessibility)
 - [17. Architecture](#17-architecture)
   - [17.1 Stack](#171-stack)
@@ -1944,7 +1945,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 ### 16.4c Share a problem
 - **Share** on every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) and on each question in the Questions lists sends a link to **that exact problem**: `/<course>/problem/<question id>?v=<variant>&w=<slot>.<index>,…`. The link carries the numeric variant and word picks, so the person opening it sees the same numbers and names. Nothing is stored; no reads or writes.
 - On phones the system share sheet opens; elsewhere the link is copied ("Link copied").
-- **Link previews:** pasted into Discord, Slack, iMessage and the like, a link unfurls with a title and a line or two under it. A shared problem shows its title and **Tier 3 of 6 in Combinations, Mathematics Specialist. Can you solve it?** The site is a single-page app, so `index.html` carries site-wide tags (**Intellectify**, "Mastery practice for WACE ATAR courses: …"), which every other page shows. For link-preview crawlers only, the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) swaps in tags naming the page, read from the content files (never Firestore, so no student's name or post appears). People get the page unchanged.
+- **Link previews:** pasted into Discord, Slack, iMessage and the like, a link unfurls with a title and a line or two under it. A shared problem shows its title and **Tier 3 of 6 in Combinations, Mathematics Specialist. Can you solve it?** The site is a single-page app, so `index.html` carries site-wide tags (**Intellectify** and the site description, §16.5b), which every other page shows. For link-preview crawlers only, the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) swaps in tags naming the page, read from the content files (never Firestore, so no student's name or post appears). People get the page unchanged.
 
   | Page | Title | Under it |
   |---|---|---|
@@ -1973,13 +1974,21 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
 - **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
-- **Privacy Policy** (`/privacy`): opens without signing in (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, Google Fonts, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
+- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, Google Fonts, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
 - **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
 - The first time a student meets one, a one-time tip says so (and, for written questions, that the answer can be photographed). "Got it" dismisses it for good in that browser.
+
+### 16.5b Home page and search
+- **Home page** (`/`): signed in, it goes straight to the course map. Signed out, it describes the site for visitors and search engines: **The WACE ATAR study app for Western Australian students**, the site description, "Free, no ads", **Start practicing** (to the login page), six features (skill tree, adaptive practice, instant checking, written answers marked, quizzes and revision, daily and monthly problems) and each course with its year groups, skill and question counts, and units with their sections (from the content files). It never promises the site stays free.
+- **Page title:** "Intellectify: WACE ATAR Study App for Western Australia". **Description** (`SITE_DESCRIPTION` in `lib/seo.ts`, also in `app.html` as the site-wide description and link preview): "Practice WACE ATAR Mathematics Specialist skill by skill, from first steps to harder than any exam, with adaptive questions, instant checking and marked written answers."
+- **Structured data** on the home page (schema.org JSON-LD): a `WebSite` (the site name in results) and a `WebApplication` (educational, in a web browser, price 0 AUD, for WACE ATAR students in Western Australia, Years 11 and 12). A canonical link points at `https://intellectify.net/`.
+- **Indexing:** only the home page and the privacy policy open without signing in, so they're the pages in search. Every other page sends signed-out visitors to the login page, which is `noindex`, so those addresses stay out of results rather than showing as copies of a sign-in form.
+- **robots.txt and sitemap.xml** come from the Worker (`worker/lib/robots.ts`). On `intellectify.net`: everything allowed except `/api/`, `/admin`, `/dev` and `/__/`, and the sitemap (the home page and the privacy policy). On any other host (branch previews): `Disallow: /` and no sitemap, so previews are never indexed.
+- **Search Console** (owner, by hand): verify `intellectify.net` as a domain property and submit `https://intellectify.net/sitemap.xml`.
 
 ### 16.6 Platform and accessibility
 - Responsive web app, desktop-first but usable on phones and tablets. Stylus input is supported on tablets.
@@ -2004,7 +2013,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 | Offline tooling | Node/TS scripts + Python (SymPy) for verification |
 
 ### 17.1a Hosting (implemented)
-- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, the pages with link previews (§16.4c) and Firebase Auth's paths run Worker code; everything else is a static file.
+- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, the pages with link previews (§16.4c), `robots.txt` and `sitemap.xml` (§16.5b) and Firebase Auth's paths run Worker code; everything else is a static file.
 - **Sign-in domain:** the Firebase `authDomain` is **intellectify.net**, so Google's sign-in screen names our site. The Worker passes `/__/auth/*` and `/__/firebase/*` through unchanged to `intellectify-4357c.firebaseapp.com`, where Firebase's sign-in handler lives. This needs intellectify.net in Firebase Auth's authorized domains, and on the Google OAuth web client `https://intellectify.net` as a JavaScript origin and `https://intellectify.net/__/auth/handler` as a redirect URI. Previews and local dev sign in through intellectify.net too.
 - **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
 - **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
@@ -2052,7 +2061,7 @@ content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
 scripts/               SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
-worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview)
+worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview, robots)
 netlify/               redirect page for the old Netlify address
 ```
 
