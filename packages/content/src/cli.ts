@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent } from "./build.js";
-import { buildQuestionIndex } from "./question-index.js";
+import { buildQuestionIndex, questionCounts } from "./question-index.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const contentDir = join(root, "content");
@@ -58,4 +58,8 @@ const banned = existsSync(bannedFile)
   : [];
 writeFileSync(join(outDir, "banned-words.json"), JSON.stringify(banned));
 console.log(`achievements: ${achievements.length} (${achievements.filter((a) => a.rule.kind !== "pending").length} earnable now)`);
-writeFileSync(join(outDir, "index.json"), JSON.stringify(bundles.map((b) => ({ id: b.course.id, name: b.course.name }))));
+// The course list, with each course's question count per pool (the home page shows them, SPEC §16.5b).
+writeFileSync(
+  join(outDir, "index.json"),
+  JSON.stringify(bundles.map((b) => ({ id: b.course.id, name: b.course.name, questions: questionCounts(b.questions, b.sectionReviews, b.unitReviews) }))),
+);

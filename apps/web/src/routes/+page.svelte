@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
    * The home page (SPEC §16.5b). Signed in: straight to the course map. Signed out (and for search engines):
-   * what Intellectify does, shown with real problems, the real skill tree and live counts from the content files.
+   * the site as the opening pages of a mathematics text, with real problems, the real skill tree, live counts
+   * from the content files, the principles it's built on (SPEC §1) and the mathematicians of the card collection.
    */
   import { goto } from "$app/navigation";
   import Markdown from "$lib/components/Markdown.svelte";
@@ -12,7 +13,8 @@
   import { progressFromPublic } from "$lib/public";
   import { session } from "$lib/session.svelte";
   import { SITE, siteJsonLd } from "$lib/seo";
-  import { loadShowcase, type ShowcaseItem } from "$lib/showcase";
+  import { loadMathematicians, loadShowcase, type Mathematician, type ShowcaseItem } from "$lib/showcase";
+  import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
 
   // One course for now: go straight to its map.
@@ -20,36 +22,52 @@
     if (session.user) goto("/specialist", { replaceState: true });
   });
 
+  type CourseEntry = { id: string; name: string; questions?: QuestionCounts };
+  let index = $state<CourseEntry[]>([]);
   let courses = $state<CourseBundle[]>([]);
   let gallery = $state<ShowcaseItem[]>([]);
+  let people = $state<Mathematician[]>([]);
+  let cardCount = $state(0);
   $effect(() => {
     void fetch("/content/index.json")
-      .then((r) => (r.ok ? (r.json() as Promise<{ id: string }[]>) : []))
-      .then((ids) => Promise.all(ids.map((c) => loadCourse(fetch, c.id).catch(() => null))))
+      .then((r) => (r.ok ? (r.json() as Promise<CourseEntry[]>) : []))
+      .then((list) => {
+        index = list;
+        return Promise.all(list.map((c) => loadCourse(fetch, c.id).catch(() => null)));
+      })
       .then((list) => {
         courses = list.filter((c): c is CourseBundle => !!c);
         if (courses[0]) void loadShowcase(fetch, courses[0]).then((g) => (gallery = g)).catch(() => {});
       })
       .catch(() => {});
+    void loadMathematicians(fetch)
+      .then((m) => ((people = m.people), (cardCount = m.cards)))
+      .catch(() => {});
   });
 
-  const counts = $derived.by(() => {
-    const skills = courses.flatMap((c) => c.units.flatMap((u) => u.sections.flatMap((s) => s.skills)));
+  /** The question count as a sum over the pools: total = practice + section quiz + unit quiz + Challenge. */
+  const terms = $derived.by(() => {
+    const total = { practice: 0, sectionQuiz: 0, unitQuiz: 0, challenge: 0 };
+    for (const c of index) for (const k of Object.keys(total) as (keyof QuestionCounts)[]) total[k] += c.questions?.[k] ?? 0;
     return [
-      { n: skills.reduce((a, s) => a + (s.questionCount ?? 0), 0).toLocaleString("en-AU"), label: "questions" },
-      { n: String(skills.length), label: "skills" },
-      { n: String(skills.filter((s) => s.hasTutorial).length), label: "tutorials" },
-      { n: "1–6", label: "tiers" },
+      { n: total.practice, label: "practice" },
+      { n: total.sectionQuiz, label: "section quiz" },
+      { n: total.unitQuiz, label: "unit quiz" },
+      { n: total.challenge, label: "Challenge" },
     ];
   });
+  const total = $derived(terms.reduce((a, t) => a + t.n, 0));
+  const skills = $derived(courses.flatMap((c) => c.units.flatMap((u) => u.sections.flatMap((s) => s.skills))));
+  const tutorials = $derived(skills.filter((s) => s.hasTutorial).length);
+  const fmt = (n: number) => n.toLocaleString("en-AU");
 
   // The skill tree with example progress: the first skills ranked, from Diamond down, the rest untouched.
   const RANKS: RankLevel[] = [5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1];
   const example = $derived.by(() => {
     const course = courses[0];
     if (!course) return null;
-    const skills = course.units.flatMap((u) => u.sections.flatMap((s) => s.skills));
-    const ranked = Object.fromEntries(skills.slice(0, RANKS.length).map((s, i) => [s.id, { r: RANKS[i]!, t: 1000 + RANKS[i]! * 130 }]));
+    const list = course.units.flatMap((u) => u.sections.flatMap((s) => s.skills));
+    const ranked = Object.fromEntries(list.slice(0, RANKS.length).map((s, i) => [s.id, { r: RANKS[i]!, t: 1000 + RANKS[i]! * 130 }]));
     const progress = progressFromPublic({ rank: 0, theta: null, skills: ranked, responseSkills: {}, rollupRanks: {} });
     return { course, progress, rollups: computeRollups(course, progress) };
   });
@@ -63,15 +81,14 @@
     { tier: 6, name: "Monthly", text: "Up to second-year university" },
   ];
 
-  const FEATURES = [
-    { name: "Tutorials", text: "From scratch to exam level", href: "/specialist/learn" },
-    { name: "Instant checking", text: "Worked solution for every question" },
-    { name: "Written answers", text: "Marked with feedback, typed or photographed" },
-    { name: "Verified answer keys", text: "Checked by computer algebra" },
-    { name: "Quizzes and Challenges", text: "Every section and unit" },
-    { name: "Exam revision", text: "Any unit, section or skill" },
-    { name: "Daily and monthly problems", text: "Daily for everyone, monthly at Tier 6" },
-    { name: "Progress", text: "Levels, achievements, leaderboards, cards" },
+  // SPEC §1.1, §1.2 and §13: what the site holds to, set like theorem statements.
+  const PRINCIPLES = [
+    { name: "Honest ratings", text: "A rank means work shown at that difficulty" },
+    { name: "No hints", text: "The full worked solution, once the question is done" },
+    { name: "Your choice", text: "No recommendations, you choose what to practice" },
+    { name: "Nothing decays", text: "A rating changes only through more practice" },
+    { name: "Hard means creative", text: "The top tiers need ideas, not longer working" },
+    { name: "Rewards stay rewards", text: "Nothing earned or collected changes a rating, and nothing is sold" },
   ];
 
   // The gallery scrolls on its own; a second copy of the cards follows the first so the loop is seamless.
@@ -87,25 +104,30 @@
 
 {#if session.ready && !session.user}
   <div class="home">
-    <section class="wrap intro">
-      <h1>WACE ATAR practice for Western Australia</h1>
-      <p class="muted lede">Mathematics Specialist, Years 11 and 12</p>
+    <section class="wrap title-page">
+      <h1><span class="name">Intellectify</span> <span class="subtitle">WACE ATAR practice for Western Australia</span></h1>
+      <p class="muted">Mathematics Specialist, Years 11 and 12</p>
+      <hr />
+      {#if total}
+        <p class="sum" aria-label="{fmt(total)} questions: {terms.map((t) => `${fmt(t.n)} ${t.label}`).join(', ')}">
+          <span class="term"><strong>{fmt(total)}</strong><small>questions</small></span>
+          {#each terms as t, i (t.label)}
+            <span class="op" aria-hidden="true">{i === 0 ? "=" : "+"}</span>
+            <span class="term"><strong>{fmt(t.n)}</strong><small>{t.label}</small></span>
+          {/each}
+        </p>
+      {/if}
       <div class="actions">
         <a class="btn primary" href="/login">Start practicing</a>
         <a class="btn" href="/specialist/learn">Tutorials</a>
-        <span class="muted note">Free, no ads</span>
       </div>
-      {#if courses.length}
-        <p class="counts">
-          {#each counts as c (c.label)}<span><strong>{c.n}</strong> <span class="muted">{c.label}</span></span>{/each}
-        </p>
-      {/if}
+      <p class="muted note">Free, no ads</p>
     </section>
 
     <section class="gallery-section">
-      <div class="wrap heading">
-        <h2>Something for everybody</h2>
-        <p class="muted">Tier 1 to Tier 6</p>
+      <div class="wrap">
+        <h2><span class="sec">§1</span> Something for everybody</h2>
+        <p class="muted label">Tier 1 to Tier 6</p>
       </div>
       {#if gallery.length}
         <div class="gallery" style="--duration: {seconds}s">
@@ -126,8 +148,8 @@
 
     <section class="wrap split">
       <div>
-        <h2>Skill tree</h2>
-        <p class="muted">Every SCSA dot point, with its prerequisites</p>
+        <h2><span class="sec">§2</span> Skill tree</h2>
+        <p class="muted label">{skills.length || ""} skills, every SCSA dot point</p>
         <p class="key">{#each RANK_NAMES as _, i (i)}<RankDot rank={i as RankLevel} label />{/each}</p>
       </div>
       {#if example}
@@ -140,8 +162,8 @@
 
     <section class="wrap split">
       <div>
-        <h2>Tiers</h2>
-        <p class="muted">Matched to your rating after every answer</p>
+        <h2><span class="sec">§3</span> Tiers</h2>
+        <p class="muted label">Matched to your rating after every answer</p>
       </div>
       <dl class="panel rows">
         {#each TIERS as t (t.tier)}
@@ -151,21 +173,44 @@
     </section>
 
     <section class="wrap">
-      <h2>Features</h2>
-      <dl class="included">
-        {#each FEATURES as f (f.name)}
-          <div>
-            <dt>{#if f.href}<a href={f.href}>{f.name}</a>{:else}{f.name}{/if}</dt>
-            <dd class="muted">{f.text}</dd>
-          </div>
+      <h2><span class="sec">§4</span> Principles</h2>
+      <ol class="principles">
+        {#each PRINCIPLES as p, i (p.name)}
+          <li><span class="head"><strong>Principle {i + 1}</strong> ({p.name})</span><em>{p.text}</em></li>
         {/each}
-      </dl>
+      </ol>
     </section>
+
+    {#if people.length}
+      <section class="wrap">
+        <h2><span class="sec">§5</span> Mathematicians</h2>
+        <p class="muted label">{cardCount} cards to collect, Antiquity to the Space Age</p>
+        <ol class="people">
+          {#each people as m (m.id)}
+            <li>
+              <img src={m.portrait} alt="Portrait of {m.name}" width="120" height="150" loading="lazy" />
+              <span class="era muted">{m.era}</span>
+              <span class="who">{m.name}</span>
+            </li>
+          {/each}
+        </ol>
+        <details class="credits">
+          <summary class="muted">Portrait credits</summary>
+          <ul>
+            {#each people as m (m.id)}
+              <li class="muted">
+                {m.name}: {m.credit.author ?? "Unknown"}, {m.credit.license ?? "license unknown"}{#if m.credit.source}, <a href={m.credit.source} rel="noopener" target="_blank">source</a>{/if}
+              </li>
+            {/each}
+          </ul>
+        </details>
+      </section>
+    {/if}
 
     {#each courses as c (c.id)}
       <section class="wrap">
-        <h2>{c.name}</h2>
-        <p class="muted sub">Years 11 and 12, SCSA syllabus</p>
+        <h2><span class="sec">§6</span> {c.name}</h2>
+        <p class="muted label">Years 11 and 12, SCSA syllabus, {tutorials} tutorials</p>
         <div class="units">
           {#each c.units as u (u.number)}
             <div class="panel unit">
@@ -178,10 +223,9 @@
     {/each}
 
     <footer class="wrap">
-      <div class="foot">
-        <a class="btn primary" href="/login">Start practicing</a>
-        <nav><a href="/specialist/learn">Tutorials</a><a href="/privacy">Privacy Policy</a></nav>
-      </div>
+      <p class="therefore" aria-hidden="true">∴</p>
+      <a class="btn primary" href="/login">Start practicing</a>
+      <nav><a href="/specialist/learn">Tutorials</a><a href="/privacy">Privacy Policy</a></nav>
     </footer>
   </div>
 {/if}
@@ -189,20 +233,28 @@
 <style>
   .home { overflow-x: clip; }
   .home .wrap { max-width: 1040px; padding-top: 0; padding-bottom: 0; }
-  section { margin-top: 56px; }
-  h2 { font-size: 22px; margin: 0 0 6px; }
+  section { margin-top: 64px; }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  .sec { color: var(--muted); font-weight: 400; margin-right: 6px; font-variant-numeric: oldstyle-nums; }
+  .label { margin: 0 0 16px; }
   .panel { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 
-  .intro { margin-top: 64px; }
-  h1 { font-size: 36px; margin: 0 0 12px; max-width: 720px; }
-  .lede { font-size: 16px; margin: 0 0 20px; }
-  .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .note { font-size: 13px; margin-left: 6px; }
-  .counts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 36px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
-  .counts strong { font-family: var(--font-display); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* The title page */
+  .title-page { margin-top: 72px; text-align: center; }
+  h1 { margin: 0 0 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .name { font-size: clamp(44px, 8vw, 64px); letter-spacing: -0.01em; line-height: 1; }
+  .subtitle { font-size: clamp(18px, 2.4vw, 22px); font-weight: 400; font-style: italic; color: var(--ink); }
+  .title-page > .muted { margin: 0; }
+  hr { width: 56px; margin: 28px auto; border: 0; border-top: 1px solid var(--edge); }
+  .sum { display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 32px; font-family: var(--font-display); }
+  .term { display: flex; flex-direction: column; align-items: center; min-width: 48px; }
+  .term strong { font-size: 30px; font-weight: 500; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+  .term small { font-family: var(--font-body); font-size: 12px; color: var(--muted); }
+  .op { font-size: 26px; line-height: 1.2; color: var(--muted); }
+  .actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .note { margin: 12px 0 0; font-size: 13px; }
 
-  .heading { margin-bottom: 16px; }
-  .heading p { margin: 0; }
+  /* §1 Problems */
   .gallery { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
   .track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 2px 0; list-style: none; animation: scroll var(--duration) linear infinite; }
   .gallery:hover .track, .gallery:focus-within .track { animation-play-state: paused; }
@@ -221,10 +273,11 @@
   .title { font-size: 15px; line-height: 1.35; font-weight: 600; }
   .stem { flex: 1; overflow: hidden; font-size: 13px; line-height: 1.55; color: var(--muted); mask-image: linear-gradient(#000 65%, transparent); }
 
+  /* §2, §3 */
   .split { display: grid; grid-template-columns: 2fr 3fr; gap: 40px; align-items: start; }
   .split > * { min-width: 0; }
-  .split p { margin: 0; }
-  .key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px !important; font-size: 12px; color: var(--muted); }
+  .split .label { margin-bottom: 0; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
   .tree { height: 340px; overflow: hidden; padding: 12px; mask-image: linear-gradient(#000 80%, transparent); }
   .tree > :global(*) { zoom: 0.7; }
   figcaption { padding: 8px 14px; font-size: 12px; border-top: 1px solid var(--line); }
@@ -234,20 +287,31 @@
   .rows dt .muted { font-weight: 400; margin-right: 6px; }
   .rows dd { margin: 0; }
 
-  .included { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; margin: 12px 0 0; }
-  .included div { padding: 12px 0; border-top: 1px solid var(--line); }
-  .included dt { font-weight: 600; }
-  .included dt a { color: var(--accent); text-decoration: none; }
-  .included dd { margin: 2px 0 0; font-size: 14px; }
+  /* §4 Principles, set like theorem statements */
+  .principles { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 48px; }
+  .principles li { display: flex; flex-direction: column; gap: 2px; }
+  .principles .head { font-size: 14px; }
+  .principles .head strong { font-weight: 600; }
+  .principles em { font-family: var(--font-display); font-size: 17px; line-height: 1.45; }
 
-  .sub { margin: 0 0 14px; }
+  /* §5 Mathematicians */
+  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; }
+  .people li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+  .people img { width: 100%; max-width: 120px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 6px; }
+  .era { font-size: 12px; }
+  .who { font-family: var(--font-display); font-size: 15px; line-height: 1.25; }
+  .credits { margin-top: 16px; font-size: 12px; }
+  .credits summary { cursor: pointer; }
+  .credits ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+
+  /* §6 */
   .units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .unit { padding: 14px 16px; }
   .unit span { font-size: 12px; }
   .unit ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
 
-  footer { margin-top: 56px; padding-bottom: 48px !important; }
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); }
+  footer { margin-top: 64px; padding-bottom: 56px !important; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .therefore { margin: 0; font-family: var(--font-display); font-size: 28px; color: var(--muted); }
   footer nav { display: flex; gap: 20px; font-size: 13px; }
   footer nav a { color: var(--muted); text-decoration: none; }
   footer nav a:hover { color: var(--ink); }
@@ -255,16 +319,21 @@
   @media (max-width: 820px) {
     .split { grid-template-columns: 1fr; gap: 16px; }
     .units { grid-template-columns: repeat(2, 1fr); }
-    .included { grid-template-columns: 1fr; }
+    .principles { grid-template-columns: 1fr; }
+    /* The seven eras stay in one row, scrolled sideways, so none sits alone. */
+    .people { display: flex; overflow-x: auto; gap: 14px; margin: 0 -16px; padding: 0 16px 6px; scroll-snap-type: x proximity; }
+    .people li { flex: 0 0 104px; scroll-snap-align: start; }
   }
   @media (max-width: 520px) {
-    section { margin-top: 44px; }
-    .intro { margin-top: 36px; }
-    h1 { font-size: 28px; }
+    section { margin-top: 48px; }
+    .title-page { margin-top: 44px; }
     .units { grid-template-columns: 1fr; }
     .rows div { grid-template-columns: 1fr; gap: 2px; }
     .problem { width: 270px; }
-    .note { flex-basis: 100%; margin: 4px 0 0; }
-    .counts { gap: 6px 18px; }
+    .sum { flex-wrap: nowrap; gap: 0 5px; }
+    .term { min-width: 0; }
+    .term strong { font-size: 22px; }
+    .term small { font-size: 11px; line-height: 1.25; text-align: center; max-width: 52px; }
+    .op { font-size: 19px; }
   }
 </style>

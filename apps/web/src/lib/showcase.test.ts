@@ -1,8 +1,9 @@
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildContent } from "@intellectify/content";
 import { tierOf } from "@intellectify/engine";
-import { SHOWCASE } from "./showcase";
+import { existsSync } from "node:fs";
+import { ERA_NAMES, MATHEMATICIANS, SHOWCASE } from "./showcase";
 
 describe("home page problem gallery (SPEC §16.5b)", () => {
   const { bundles } = buildContent(resolve(__dirname, "../../../../content"));
@@ -22,5 +23,18 @@ describe("home page problem gallery (SPEC §16.5b)", () => {
       });
       for (const t of [1, 2, 3, 4, 5]) expect(tiers.filter((x) => x === t).length, `Tier ${t}`).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it("shows one mathematician from each era, each with a portrait", () => {
+    const { economy } = buildContent(resolve(__dirname, "../../../../content"));
+    const cards = new Map(economy!.cards.map((c) => [c.id, c]));
+    const eras = MATHEMATICIANS.map((id) => {
+      const c = cards.get(id);
+      expect(c, id).toBeDefined();
+      expect(c!.portrait?.file, id).toBeTruthy();
+      expect(existsSync(join(resolve(__dirname, "../../../../content/cards"), c!.portrait!.file!)), id).toBe(true);
+      return c!.era;
+    });
+    expect(eras).toEqual(Object.keys(ERA_NAMES));
   });
 }, 60_000);

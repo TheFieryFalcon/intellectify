@@ -173,3 +173,19 @@ describe("economy content (SPEC §13)", () => {
     expect(buildWith((d) => replaceIn(join(d, "economy.yaml"), "      at: 20000\n", "      at: 2000\n")).errors.join("\n")).toMatch(/Regularity: threshold must be above/);
   });
 });
+
+describe("question counts (SPEC §16.5b)", () => {
+  it("counts practice, section quiz, unit quiz and Challenge questions separately", async () => {
+    const { questionCounts } = await import("../src/question-index.js");
+    const q = (n: number) => new Array(n).fill({});
+    expect(
+      questionCounts({ a: q(3), b: q(2) }, { s1: { sectionQuiz: q(4), challenge: q(1) }, s2: { sectionQuiz: q(2), challenge: q(5) } }, { "1": { unitQuiz: q(7) } }),
+    ).toEqual({ practice: 5, sectionQuiz: 6, unitQuiz: 7, challenge: 6 });
+  });
+  it("covers every pool of the real content", async () => {
+    const { questionCounts } = await import("../src/question-index.js");
+    const b = buildContent(contentDir).bundles.find((x) => x.course.id === "specialist")!;
+    const c = questionCounts(b.questions, b.sectionReviews, b.unitReviews);
+    for (const n of Object.values(c)) expect(n).toBeGreaterThan(0);
+  });
+});
