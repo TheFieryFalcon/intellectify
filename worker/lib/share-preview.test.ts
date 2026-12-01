@@ -1,22 +1,143 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseProblemPath, PREVIEW_BOT, withPreview } from "./share-preview";
+import { PREVIEW_BOT, previewFor, withPreview, type ReadContent } from "./share-preview";
 
-describe("share link previews (SPEC §16.4c)", () => {
-  it("reads the course and question id from a share link", () => {
-    expect(parseProblemPath("/specialist/problem/spec.combinatorics.combinations.triangles-two-lines")).toEqual({ course: "specialist", id: "spec.combinatorics.combinations.triangles-two-lines" });
-    expect(parseProblemPath("/specialist/practice/x")).toBeNull();
+const course = {
+  id: "specialist",
+  name: "Mathematics Specialist",
+  units: [
+    {
+      number: 1,
+      year: 11,
+      sections: [
+        {
+          id: "combinatorics",
+          name: "Combinatorics",
+          skills: [
+            { id: "spec.comb.combinations", name: "Combinations", summary: "Choosing groups when order doesn't matter.", questionCount: 30 },
+            { id: "spec.comb.pigeonhole", name: "Pigeonhole principle", summary: "x".repeat(300), questionCount: 10 },
+          ],
+        },
+        { id: "geometry", name: "Geometry", skills: [] },
+      ],
+    },
+  ],
+  monthly: [
+    { month: "2026-12", yearGroup: 12, title: "A Year 12 Problem" },
+    { month: "2026-12", yearGroup: 11, title: "Average Path of a Hesitant Robot" },
+  ],
+};
+const files: Record<string, unknown> = {
+  "specialist/course.json": course,
+  "specialist/question-index.json": [{ id: "spec.comb.combinations.a", title: "Triangles Between Lines", tier: 3, skill: "spec.comb.combinations" }],
+  "specialist/reviews/section-combinatorics.json": { challenge: new Array(12).fill({}) },
+};
+const read: ReadContent = async (p) => files[p] ?? null;
+const at = (path: string) => previewFor(new URL(`https://intellectify.net${path}`), read, Date.UTC(2026, 11, 15));
+
+describe("link previews (SPEC §16.4c)", () => {
+  it("names a shared problem, its tier and its skill", async () => {
+    expect(await at("/specialist/problem/spec.comb.combinations.a?v=1&w=who.2")).toEqual({
+      title: "Triangles Between Lines",
+      description: "Tier 3 of 6 in Combinations, Mathematics Specialist. Can you solve it?",
+    });
+    expect(await at("/specialist/problem/nope")).toBeNull();
   });
-  it("adds the problem's title and tier to the page head", () => {
-    const html = "<html><head><title>Intellectify</title></head><body></body></html>";
-    const out = withPreview(html, { title: 'Triangles "Between" Lines', tier: 3, course: "Mathematics Specialist" }, "https://x.test/specialist/problem/a?v=1&w=who.2");
+
+  it("describes a course's home", async () => {
+    expect(await at("/specialist")).toEqual({ title: "Mathematics Specialist", description: "WACE ATAR mastery practice. 2 skills, 40 questions." });
+  });
+
+  it("names a skill on its tutorial, practice and skill pages, with a long summary clipped", async () => {
+    expect(await at("/specialist/learn/spec.comb.combinations")).toEqual({
+      title: "Tutorial: Combinations",
+      description: "Choosing groups when order doesn't matter.\nMathematics Specialist, Unit 1: Combinatorics",
+    });
+    expect((await at("/specialist/practice/spec.comb.combinations"))?.title).toBe("Practice: Combinations");
+    expect((await at("/specialist/skill/spec.comb.combinations"))?.title).toBe("Combinations");
+    const long = await at("/specialist/skill/spec.comb.pigeonhole");
+    expect(long?.description.split("\n")[0]).toHaveLength(200);
+    expect(long?.description).toContain("…");
+    expect(await at("/specialist/learn/nope")).toBeNull();
+  });
+
+  it("names quizzes and Challenges", async () => {
+    expect(await at("/specialist/challenge/combinatorics")).toEqual({
+      title: "Section Challenge: Combinatorics",
+      description: "12 hard problems in rising difficulty.\nMathematics Specialist, Unit 1",
+    });
+    expect((await at("/specialist/challenge/geometry"))?.description).toMatch(/^Hard problems/);
+    expect(await at("/specialist/quiz/section/geometry")).toEqual({ title: "Section Quiz: Geometry", description: "Mathematics Specialist, Unit 1" });
+    expect(await at("/specialist/quiz/unit/1")).toEqual({ title: "Unit 1 Quiz", description: "Combinatorics, Geometry\nMathematics Specialist" });
+    expect(await at("/specialist/quiz/unit/9")).toBeNull();
+  });
+
+  it("names the month's problems on the monthly page, or the month asked for", async () => {
+    expect(await at("/specialist/monthly")).toEqual({
+      title: "Monthly Problem: December 2026",
+      description: "Year 11: Average Path of a Hesitant Robot\nYear 12: A Year 12 Problem\nTier 6, Mathematics Specialist",
+    });
+    expect((await at("/specialist/monthly?m=2026-11"))?.title).toBe("Monthly Problem");
+    // The month is Perth's: 4pm UTC on 30 Nov is already December there.
+    expect((await previewFor(new URL("https://x.test/specialist/monthly"), read, Date.UTC(2026, 10, 30, 16)))?.title).toBe("Monthly Problem: December 2026");
+  });
+
+  it("describes the daily problem and discussion threads", async () => {
+    expect((await at("/specialist/daily"))?.title).toBe("Daily Problem");
+    expect((await at("/specialist/discussions"))?.title).toBe("Discussions");
+    expect(await at("/specialist/discussions/2026-12-01:specialist:11")).toEqual({ title: "Daily Problem Discussion: 1 Dec 2026", description: "Year 11, Mathematics Specialist" });
+    expect(await at("/specialist/discussions/2026-12%3Aspecialist%3A11")).toEqual({
+      title: "Discussion: Average Path of a Hesitant Robot",
+      description: "Monthly problem, December 2026\nYear 11, Mathematics Specialist",
+    });
+    expect((await at("/specialist/discussions/2027-01:specialist:12"))?.title).toBe("Monthly Problem Discussion: January 2027");
+    expect(await at("/specialist/discussions/2026-12-01:other:11")).toBeNull();
+  });
+
+  it("leaves other pages, unknown courses and bad paths to the site-wide tags", async () => {
+    expect(await at("/specialist/history")).toBeNull();
+    expect(await at("/nope/daily")).toBeNull();
+    expect(await at("/specialist/learn/%E0%A4%A")).toBeNull();
+  });
+
+  it("replaces the site-wide tags and title in index.html", () => {
+    const html = [
+      "<html><head>",
+      "    <title>Intellectify</title>",
+      '    <meta property="og:site_name" content="Intellectify" />',
+      '    <meta property="og:title" content="Intellectify" />',
+      '    <meta property="og:description" content="Mastery practice" />',
+      '    <meta name="description" content="Mastery practice" />',
+      '    <meta name="twitter:card" content="summary" />',
+      "</head><body></body></html>",
+    ].join("\n");
+    const out = withPreview(html, { title: 'Triangles "Between" Lines', description: "Line one\nLine two" }, "https://x.test/specialist/problem/a?v=1&w=who.2");
     expect(out).toContain('<meta property="og:title" content="Triangles &quot;Between&quot; Lines" />');
-    expect(out).toContain('content="Try this Tier 3 Mathematics Specialist problem in Intellectify"');
+    expect(out).toContain('<meta property="og:description" content="Line one&#10;Line two" />');
     expect(out).toContain('content="https://x.test/specialist/problem/a?v=1&amp;w=who.2"');
     expect(out).toContain("<title>Triangles &quot;Between&quot; Lines – Intellectify</title>");
+    expect(out).toContain('<meta property="og:site_name" content="Intellectify" />');
+    expect(out).not.toContain("Mastery practice");
+    expect(out.match(/og:title/g)).toHaveLength(1);
+    expect(out.match(/twitter:card/g)).toHaveLength(1);
     expect(out.indexOf("og:title")).toBeLessThan(out.indexOf("</head>"));
   });
+
   it("only treats preview crawlers as bots", () => {
     expect(PREVIEW_BOT.test("Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)")).toBe(true);
     expect(PREVIEW_BOT.test("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36")).toBe(false);
+  });
+
+  it("runs the Worker first on every previewed page and every course's home (wrangler.jsonc)", () => {
+    const root = new URL("../../", import.meta.url);
+    const config = readFileSync(new URL("wrangler.jsonc", root), "utf8");
+    const patterns = JSON.parse(/"run_worker_first":\s*(\[[^\]]*\])/.exec(config)![1]!) as string[];
+    for (const p of ["/*/problem/*", "/*/learn/*", "/*/practice/*", "/*/skill/*", "/*/challenge/*", "/*/quiz/*", "/*/daily", "/*/monthly", "/*/discussions", "/*/discussions/*"]) expect(patterns).toContain(p);
+    for (const id of readdirSync(new URL("content/curriculum/", root))) expect(patterns).toContain(`/${id}`);
+  });
+
+  it("ships site-wide tags in index.html for every other page", () => {
+    const html = readFileSync(new URL("../../apps/web/src/app.html", import.meta.url), "utf8");
+    for (const tag of ["og:site_name", "og:title", "og:description", "twitter:card", "theme-color"]) expect(html).toContain(tag);
   });
 });

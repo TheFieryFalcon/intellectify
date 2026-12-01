@@ -4,7 +4,7 @@ import { emptyProfile, emptyProgress, type Backend, type MarkingJob, type Stored
 import { scoreMarked, scoreQuestion } from "./practice";
 import { mergeIterate } from "./claim";
 import { emptyStats, onQuestion, type QuestionEvent } from "./achievements";
-import { canResubmit, cappedToday, isKept, jobFirstTry, jobOutcome, passes, settled, submissionLimit } from "./marking.svelte";
+import { canResubmit, cappedToday, isKept, jobFirstTry, jobOutcome, keptOnMark, passes, settled, submissionLimit } from "./marking.svelte";
 import { expired } from "./current";
 import { ProfileStore } from "./profile.svelte";
 import type { QuestionT } from "./content";
@@ -92,6 +92,14 @@ describe("written submissions (§6, §9.1)", () => {
     expect(canResubmit(job({ answerMode: "iterate", submission: 3 }), false, 3)).toBe(false);
     expect(cappedToday(job({ answerMode: "iterate", submission: 3 }), false, 3)).toBe(true);
     expect(canResubmit(job({ answerMode: "iterate", submission: 9 }), true, 9)).toBe(true);
+  });
+  it("a full mark is kept at once; anything less waits for Keep or a resubmission until the last submission", () => {
+    expect(keptOnMark(job(), 1, false)).toBe(true);
+    expect(keptOnMark(job(), 0.99, false)).toBe(false);
+    expect(keptOnMark(job({ submission: 2 }), 0.4, false)).toBe(true);
+    expect(keptOnMark(job({ answerMode: "iterate" }), 0.6, false)).toBe(true);
+    expect(keptOnMark(job({ answerMode: "iterate" }), 0.5, false)).toBe(false);
+    expect(keptOnMark(job({ decision: "kept" }), 1, false)).toBe(false);
   });
   it("an Iterate proof passes at 60%", () => {
     expect(passes(0.6)).toBe(true);

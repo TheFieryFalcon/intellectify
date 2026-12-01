@@ -2,6 +2,7 @@ import { FirebaseError, initializeApp } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
+  connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
   linkWithCredential,
@@ -16,7 +17,7 @@ import {
   updateProfile,
   type User as FirebaseUser,
 } from "firebase/auth";
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
 import { OWNER_UIDS } from "./context";
@@ -74,6 +75,11 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
   const app = initializeApp(config);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  // Local testing against the Firebase emulators (auth 9099, Firestore 8089): VITE_FIREBASE_EMULATOR=1 pnpm dev.
+  if (import.meta.env.DEV && import.meta.env.VITE_FIREBASE_EMULATOR === "1") {
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    connectFirestoreEmulator(db, "127.0.0.1", 8089);
+  }
   const courseDoc = (uid: string, course: string) => doc(db, "users", uid, "courses", course);
   const economyDoc = (uid: string) => doc(db, "users", uid, "meta", "economy");
   /** The saved economy, with server timestamps as ms. */
@@ -264,6 +270,9 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     },
     async saveSettings(uid, settings) {
       await setDoc(doc(db, "users", uid), settings, { merge: true });
+    },
+    async dismissHubNote(uid, id) {
+      await setDoc(doc(db, "users", uid), { hubNotes: arrayUnion(id) }, { merge: true });
     },
     async loadEconomy(uid) {
       return toEconomy((await getDocFromServer(economyDoc(uid))).data());

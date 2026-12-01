@@ -433,7 +433,7 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 - Written parts are scored the same way: the marker returns each part's score, and appeals revise part by part.
 
 ### 6.3 Free-response
-- **Two submissions (implemented)** in practice, shared problems, revision, quizzes and Section Challenges, in case a step was forgotten. After the first mark the student chooses **Revise and resubmit** (the answer comes back to edit) or **Keep this score**; the second mark is kept automatically. An undecided first mark is kept automatically 24 hours after it arrives. The worked solution stays hidden until a score is kept. The daily keeps its own unlimited **Try again** (§8.5).
+- **Two submissions (implemented)** in practice, shared problems, revision, quizzes and Section Challenges, in case a step was forgotten. A full mark (100%) is kept automatically, since there's nothing to revise. Otherwise, after the first mark the student chooses **Revise and resubmit** (the answer comes back to edit) or **Keep this score**; the second mark is kept automatically. An undecided first mark is kept automatically 24 hours after it arrives. The worked solution stays hidden until a score is kept. The daily keeps its own unlimited **Try again** (§8.5).
 - Outcome: the pass line on the raw rubric score `s`, then the kept submission's credit: `outcome = (s ≥ 0.6 ? s : 0) × credit`. Credit is 1 for the first submission and **the tier's attempt-2 credit** for the second (T1–2 0.3, T3 0.5, T4 0.7, T5 0.9). One submission covers the whole answer, so every part (and every rubric dimension's response skill) takes the same credit; θ, XP, Lemmas and achievements are applied once, when the score is kept. A second submission is never first-try.
 - One **appeal** (§10.3), on the kept submission; the re-mark keeps that submission's credit.
 - Quiz summaries and Challenge averages fill in from kept marks; while a mark waits to be kept they show **Waiting**, linked to `/{course}/marked`, where each answer's latest submission can be kept or revised.
@@ -1470,7 +1470,7 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
 - **Implementation notes:**
   - The store is `apps/web/src/lib/economy.svelte.ts`, created with the profile. Every XP grant names its source (question, quiz, daily, rank-up, achievement, other) and pays its Lemmas there; awards that arrive before the economy loads wait for it.
   - `lemmasEarned` and `lemmasSpent` are saved as **increments**, so two tabs never overwrite each other's earnings or purchases; everything else is merged with the latest saved copy before each save (counters take the larger value, collections the union).
-  - **Local-first:** every change is written at once to a browser copy (`localStorage`: the state, the increments not yet sent, and the saves sent but not yet confirmed); the batched save reaches Firestore within 15 seconds. On load the browser copy is combined with the saved one (never lowering either), so a reload inside the save window loses nothing. Each save carries an id, and the saved copy keeps the last 20 (`saveIds`): a send the server never confirmed is sent again unless its id is there, so it's never lost or counted twice. The profile keeps the same kind of copy of XP, the activity counters, the daily record and question XP times; XP the server missed is granted again on the next load.
+  - **Local-first:** every change is written at once to a browser copy (`localStorage`: the state, the increments not yet sent, and the saves sent but not yet confirmed); the batched save reaches Firestore within 15 seconds. On load the browser copy is combined with the saved one (never lowering either), so a reload inside the save window loses nothing. Choices (equipped items, showcase, staff) come from whichever copy changed them last, so a pick made on another device isn't undone. Each save carries an id, and the saved copy keeps the last 20 (`saveIds`): a send the server never confirmed is sent again unless its id is there, so it's never lost or counted twice. The profile keeps the same kind of copy of XP, the activity counters, the daily record and question XP times; XP the server missed is granted again on the next load.
   - **Attempts** used on a question are kept in the browser until it's resolved, so a reload doesn't give tries back.
   - **Research** is credited in a Firestore transaction: the app stamps a server timestamp on the document, reads it back, and moves `researchCreditedAt` forward by whole hours, keeping the remainder. The rules refuse a `researchCreditedAt` after `request.time` or before the saved one. Crediting runs on load and every 10 minutes while the app is open.
   - **Retroactive grants:** level tiers and achievements reached before the economy existed pay their packs once, the first time the economy loads.
@@ -1499,7 +1499,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 - **Axioms:** when the first Axiom is reached.
 - **Conjectures:** once Research reaches 250 k∴/day (half the first Conjecture's price per 100 days).
 - **Later:** a final, quiet tab item lists the tabs not yet open as silhouettes with their bare-label condition ("Axioms (7 k∴ earned)"). It disappears once every tab is open.
-- **First-open note:** the first time a tab opens, one marginal sentence says what it's for (e.g. "Institutes earn Lemmas while you're away; cards you place in their slots boost them."). × dismisses it for good (localStorage, like the Paper first tip, §16.5a).
+- **First-open note:** the first time a tab opens, one marginal sentence says what it's for (e.g. "Institutes earn Lemmas while you're away; cards you place in their slots boost them."). × dismisses it for good, on every device: it's saved to the account (`hubNotes`, add-only) as well as the browser.
 - **Keys:** Shift+1–7 switch tabs. Every hub shortcut is off while typing in a field or while a sheet or overlay is open; buttons name theirs in their tooltip ("Max (M)").
 
 #### Buying
@@ -1602,8 +1602,8 @@ Three sub-tabs.
   - **Numerals:** STIX Two Text with old-style figures in prose; lining tabular figures for prices and counts.
   - **Marginalia:** statements set as margin notes beside their entries at 1024 px and up; inline, in italics, below that.
 - **Escalation**, in three stages; the student doesn't choose:
-  1. **Eras.** Each era is unmistakable, in light and dark: its own palette, a band across the top of the hub (a Greek key, a lapis-and-gold border, engraved hatching, a printer's double rule, brass rivets, a measured blueprint scale) and its own lettering. The hub takes the style of the latest unlocked era: Antiquity, parchment and ink; Golden Age, illuminated manuscript; Renaissance, copperplate; Enlightenment, printed folio; Steam Age, lithograph and brass; Machine Age, blueprint; Space Age, back to the site's own minimalist look (§16.1): the present day.
-  2. **Axioms**, once every era is unlocked. Each proven large cardinal darkens the minimalist page a step toward night, with the ink turning to starlight. Large cardinals already proven count at once.
+  1. **Eras.** Each era is unmistakable, in light and dark: its own palette, a band across the top of the hub (a Greek key, a lapis-and-gold border, engraved hatching, a printer's double rule, brass rivets, a measured blueprint scale) and its own lettering. The hub takes the style of the latest era whose own institute is built (Antiquity until then; the Golden Age look comes with the first House of Wisdom, not the Academy that opens the era): Antiquity, parchment and ink; Golden Age, illuminated manuscript; Renaissance, copperplate; Enlightenment, printed folio; Steam Age, lithograph and brass; Machine Age, blueprint; Space Age, back to the site's own minimalist look (§16.1): the present day.
+  2. **Axioms**, once every era's institute is built. Each proven large cardinal darkens the minimalist page a step toward night, with the ink turning to starlight. Large cardinals already proven count at once.
   3. **Conjectures**, once all 18 Axioms are proven. Each proven Conjecture adds a constellation, ending in an Antimatter-like void (§12.4) at P versus NP.
 
 #### Phones (≤ 640 px)
@@ -1944,7 +1944,21 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 ### 16.4c Share a problem
 - **Share** on every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) and on each question in the Questions lists sends a link to **that exact problem**: `/<course>/problem/<question id>?v=<variant>&w=<slot>.<index>,…`. The link carries the numeric variant and word picks, so the person opening it sees the same numbers and names. Nothing is stored; no reads or writes.
 - On phones the system share sheet opens; elsewhere the link is copied ("Link copied").
-- **Link previews:** pasted into Discord, Slack, iMessage and the like, the link unfurls with the question's title and **Try this Tier 3 Mathematics Specialist problem in Intellectify** under it. The site is a single-page app, so the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) adds these Open Graph tags to index.html for link-preview crawlers only, reading the title and tier from the course's question index. People get the page unchanged.
+- **Link previews:** pasted into Discord, Slack, iMessage and the like, a link unfurls with a title and a line or two under it. A shared problem shows its title and **Tier 3 of 6 in Combinations, Mathematics Specialist. Can you solve it?** The site is a single-page app, so `index.html` carries site-wide tags (**Intellectify**, "Mastery practice for WACE ATAR courses: …"), which every other page shows. For link-preview crawlers only, the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) swaps in tags naming the page, read from the content files (never Firestore, so no student's name or post appears). People get the page unchanged.
+
+  | Page | Title | Under it |
+  |---|---|---|
+  | `/<course>` | Course name | WACE ATAR mastery practice, skill and question counts |
+  | `problem/<id>` | Question title | Tier, skill, course |
+  | `learn/<skill>`, `practice/<skill>`, `skill/<skill>` | **Tutorial:** / **Practice:** / skill name | Skill summary (clipped to 200 characters), course, unit and section |
+  | `challenge/<section>` | **Section Challenge:** section | Problem count, course and unit |
+  | `quiz/section/<id>`, `quiz/unit/<n>` | **Section Quiz:** section / **Unit N Quiz** | Course and unit / the unit's sections and course |
+  | `daily` | **Daily Problem** | "A new problem every day, the same for everyone.", course |
+  | `monthly` (`?m=` or this Perth month) | **Monthly Problem:** month | Each year group's problem title, Tier 6 and course |
+  | `discussions` | **Discussions** | What they're for, course |
+  | `discussions/<key>` | **Daily Problem Discussion:** day, or **Discussion:** monthly problem title | Year group and course |
+
+  Each course's home is listed by name in `wrangler.jsonc` (a test checks every course is there).
 - Opening the link shows the problem with its skill, to answer like practice (θ, XP, achievements; written answers are marked as usual; history mode "Shared"). If the question has changed since the link was made (a variant or word list no longer fits), it is served with fresh numbers and names and says so.
 
 ### 16.4d The current question stays until answered
@@ -1990,7 +2004,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 | Offline tooling | Node/TS scripts + Python (SymPy) for verification |
 
 ### 17.1a Hosting (implemented)
-- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, `/<course>/problem/*` (link previews, §16.4c) and Firebase Auth's paths run Worker code; everything else is a static file.
+- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, the pages with link previews (§16.4c) and Firebase Auth's paths run Worker code; everything else is a static file.
 - **Sign-in domain:** the Firebase `authDomain` is **intellectify.net**, so Google's sign-in screen names our site. The Worker passes `/__/auth/*` and `/__/firebase/*` through unchanged to `intellectify-4357c.firebaseapp.com`, where Firebase's sign-in handler lives. This needs intellectify.net in Firebase Auth's authorized domains, and on the Google OAuth web client `https://intellectify.net` as a JavaScript origin and `https://intellectify.net/__/auth/handler` as a redirect URI. Previews and local dev sign in through intellectify.net too.
 - **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
 - **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.

@@ -485,14 +485,14 @@ export class EconomyStore {
   }
   /** Equip a cosmetic or title (null = Default). */
   equip(slot: CosmeticSlot, id: string | null) {
-    this.apply({ ...this.state, equipped: { ...this.state.equipped, [slot]: id } });
+    this.apply({ ...this.state, equipped: { ...this.state.equipped, [slot]: id }, choicesAt: Date.now() });
   }
   setShowcase(ids: string[]) {
-    this.apply({ ...this.state, equipped: { ...this.state.equipped, showcase: ids.slice(0, 3) } });
+    this.apply({ ...this.state, equipped: { ...this.state.equipped, showcase: ids.slice(0, 3) }, choicesAt: Date.now() });
   }
   setStaff(era: string, slot: number, card: string | null) {
     if (!this.data) return;
-    this.apply(setStaff(this.data.config, this.state, era, slot, card));
+    this.apply({ ...setStaff(this.data.config, this.state, era, slot, card), choicesAt: Date.now() });
   }
 
   /**

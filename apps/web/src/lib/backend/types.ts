@@ -83,6 +83,8 @@ export interface Profile {
   iterate?: Record<string, IterateSetting>;
   /** When the student agreed to the monthly problems' honor pledge (SPEC §8.6); missing until then. */
   monthlyPledge?: number;
+  /** Lemmas hub tab notes the student dismissed (SPEC §13.11), so they stay dismissed on every device. */
+  hubNotes?: string[];
 }
 
 /** One course's Iterate Mode switch; the later `at` wins when two copies meet. */
@@ -400,6 +402,8 @@ export interface Backend {
   savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
   saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "monthlyPledge">>): Promise<void>;
+  /** Add a dismissed hub note to the account (only ever adds, so two devices can't undo each other). */
+  dismissHubNote(uid: string, id: string): Promise<void>;
 
   /** The Lemma economy (SPEC §13.10), from the server only; null before the first save. */
   loadEconomy(uid: string): Promise<EconomyState | null>;

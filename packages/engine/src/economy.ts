@@ -232,6 +232,8 @@ export interface EconomyState {
   lastVisit: { balance: number; earned: number; researchHours: number } | null;
   /** Ids of the latest batched saves that reached the server, so a browser knows which of its sends landed. */
   saveIds?: string[];
+  /** When equipped items or staff last changed (ms): in a merge, the newer copy's choices win. */
+  choicesAt?: number;
 }
 
 export const emptyEquipped = (): Equipped => ({ theme: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
@@ -894,9 +896,11 @@ const maxRecord = (a: Record<string, number>, b: Record<string, number>) => {
 
 /**
  * Combine this tab's state with the latest saved one, so an out-of-date tab never lowers anything:
- * counters take the larger value, collections the union. Choices (equipped, staff, last visit) are this tab's.
+ * counters take the larger value, collections the union. Choices (equipped, staff) come from whichever copy
+ * changed them last, so another device's newer pick isn't undone by this tab's older one; last visit is this tab's.
  */
 export function mergeEconomy(mine: EconomyState, saved: EconomyState): EconomyState {
+  const theirs = (saved.choicesAt ?? 0) > (mine.choicesAt ?? 0);
   const packs: Record<string, PackCounts> = { ...mine.packs };
   for (const [era, p] of Object.entries(saved.packs)) {
     const m = packs[era];
@@ -929,6 +933,7 @@ export function mergeEconomy(mine: EconomyState, saved: EconomyState): EconomySt
     tierReached: Math.max(mine.tierReached, saved.tierReached),
     dailyDays: Math.max(mine.dailyDays, saved.dailyDays),
     fullWeeks: [...new Set([...mine.fullWeeks, ...saved.fullWeeks])],
+    ...(theirs ? { equipped: saved.equipped, staff: saved.staff, choicesAt: saved.choicesAt } : {}),
   };
 }
 

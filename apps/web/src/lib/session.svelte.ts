@@ -5,6 +5,14 @@ import { getBackend, emptyProgress, type AttemptRecord, type Backend, type Cours
 /** App-wide session: the signed-in user and the backend in use. */
 export const session = $state<{ ready: boolean; user: User | null; backend: Backend | null }>({ ready: false, user: null, backend: null });
 
+/** The same signed-in user, with nothing about them changed. */
+export function sameUser(a: User | null, b: User | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)] as (keyof User)[]);
+  return [...keys].every((k) => a[k] === b[k]);
+}
+
 let started = false;
 export function startSession() {
   if (started) return;
@@ -12,7 +20,8 @@ export function startSession() {
   getBackend().then((b) => {
     session.backend = b;
     b.onUser((u) => {
-      session.user = u;
+      // Firebase reports the same user more than once; a new but equal object would re-run everything that reads it.
+      if (!sameUser(session.user, u)) session.user = u;
       session.ready = true;
     });
   });
