@@ -35,6 +35,28 @@ export interface QuestionIndexEntry {
   source: string;
 }
 
+/** How many questions a course has in each pool (SPEC §8.1a), for the home page's count (SPEC §16.5b). */
+export interface QuestionCounts {
+  practice: number;
+  sectionQuiz: number;
+  unitQuiz: number;
+  challenge: number;
+}
+
+export function questionCounts(
+  questions: Record<string, unknown[]>,
+  sectionReviews: Record<string, SectionReviews<unknown>>,
+  unitReviews: Record<string, UnitReviews<unknown>>,
+): QuestionCounts {
+  const sum = (lists: unknown[][]) => lists.reduce((a, l) => a + l.length, 0);
+  return {
+    practice: sum(Object.values(questions)),
+    sectionQuiz: sum(Object.values(sectionReviews).map((r) => r.sectionQuiz)),
+    unitQuiz: sum(Object.values(unitReviews).map((r) => r.unitQuiz)),
+    challenge: sum(Object.values(sectionReviews).map((r) => r.challenge)),
+  };
+}
+
 /** A question's `title` (every question has one; the build checks), else its id in title case. */
 export const questionTitle = (q: Pick<QuestionT, "id"> & { title?: string }) =>
   q.title ?? q.id.split(".").pop()!.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");

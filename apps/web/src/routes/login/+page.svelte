@@ -1,5 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import { afterLogin } from "$lib/routes";
   import { firebaseConfigured } from "$lib/backend";
   import { session } from "$lib/session.svelte";
   import { findBanned, loadBannedWords } from "$lib/moderation";
@@ -14,7 +16,7 @@
   let notice = $state<string | null>(null);
 
   $effect(() => {
-    if (session.user) goto("/specialist", { replaceState: true });
+    if (session.user) goto(afterLogin(page.url.searchParams.get("next")), { replaceState: true });
   });
 
   function switchTo(m: Mode) {
@@ -52,6 +54,9 @@
       });
   }
 </script>
+
+<!-- Signed-out visits to any other page land here, so it stays out of search results (SPEC §16.5b). -->
+<svelte:head><title>Sign In · Intellectify</title><meta name="robots" content="noindex" /></svelte:head>
 
 <div class="wrap narrow">
   <div class="card">

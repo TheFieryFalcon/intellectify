@@ -48,8 +48,8 @@ const RULES = [
   [/^packages\/content\/src\/(build|cli|diagram|diagram-check|expr|tutorials|reviews|achievements|economy|question-index|index)\.ts$/, { units: ["content"], content: true }],
   [/^packages\/content\//, { units: ["content"] }],
   [/^packages\/engine\//, { units: ["engine"], content: true }],
-  // The worker imports one web file.
-  [/^apps\/web\/src\/lib\/backend\/deploy-context/, { units: ["web", "worker"], build: true }],
+  // The worker imports two web files.
+  [/^apps\/web\/src\/lib\/(backend\/deploy-context|seo)/, { units: ["web", "worker"], build: true }],
   [/^apps\/web\//, { units: ["web"], build: true }],
   [/^worker\//, { units: ["worker"] }],
   // Dependencies, the toolchain and shared config can change anything but the answers SymPy checks.

@@ -5,6 +5,7 @@
  * - POST /api/monthly/mark, /follow-up, /solution: monthly problems (worker/lib/monthly.ts).
  * - /<course> and its shareable pages (problem, learn, practice, skill, challenge, quiz, daily, monthly,
  *   discussions): link previews for chat-app crawlers (SPEC §16.4c); everyone else gets the app.
+ * - /robots.txt, /sitemap.xml: search engines in on production, out on previews (lib/robots, SPEC §16.5b).
  * - /__/auth/*, /__/firebase/*: Firebase Auth's sign-in pages, passed through to firebaseapp.com (lib/auth-proxy).
  */
 import { isAuthPath, proxyAuth } from "./lib/auth-proxy";
@@ -12,6 +13,7 @@ import { handleInk, inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv, handleMark } from "./lib/mark";
 import { handleMonthlyFollowUp, handleMonthlyMark, handleMonthlySolution } from "./lib/monthly";
 import { PREVIEW_BOT, previewFor, withPreview } from "./lib/share-preview";
+import { seoFile } from "./lib/robots";
 import { handleTranscribe } from "./lib/transcribe";
 
 /** The static-files binding: only the part of Cloudflare's Fetcher this Worker uses. */
@@ -64,6 +66,8 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url);
     if (isAuthPath(pathname)) return proxyAuth(req);
+    const seo = await seoFile(req, (p) => readAsset(env.ASSETS, p));
+    if (seo) return seo;
     const api = API[pathname];
     if (api) return req.method === "POST" ? api(req, env) : fail(405, "use POST", { Allow: "POST" });
     if (pathname.startsWith("/api/")) return fail(404, "no such endpoint");

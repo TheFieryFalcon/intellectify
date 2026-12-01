@@ -26,6 +26,7 @@
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
   import { isPublicPath } from "$lib/routes";
+  import { SITE_DESCRIPTION } from "$lib/seo";
 
   let { children } = $props();
   startSession();
@@ -71,7 +72,7 @@
 
   const publicRoute = $derived(isPublicPath(page.url.pathname));
   $effect(() => {
-    if (session.ready && !session.user && !publicRoute) goto("/login", { replaceState: true });
+    if (session.ready && !session.user && !publicRoute) goto(`/login?next=${encodeURIComponent(page.url.pathname + page.url.search)}`, { replaceState: true });
   });
   // Onboarding: signed-in students give their maths mark once, before anything else (SPEC §5.3).
   $effect(() => {
@@ -86,7 +87,8 @@
   });
 </script>
 
-<svelte:head>{@html colorCss}</svelte:head>
+<!-- A page's own description (its load's `meta`), else the site's (SPEC §16.5b). -->
+<svelte:head><meta name="description" content={page.data.meta?.description ?? SITE_DESCRIPTION} />{@html colorCss}</svelte:head>
 
 <!-- On the Lemmas hub the whole page, header included, takes the archive look (SPEC §13.11). -->
 <div class="page" class:archive={onHub} data-era={onHub ? stage.era : undefined} data-night={onHub && stage.night ? stage.night : undefined} data-stars={onHub && stage.stars ? stage.stars : undefined}>
@@ -110,6 +112,11 @@
         {/if}
         <a class="settings" href="/settings">Settings</a>
         <button class="btn link signout" onclick={() => session.backend?.signOut()}>Sign out</button>
+      </nav>
+    {:else if session.ready && !page.url.pathname.startsWith("/login")}
+      <nav class="visitor">
+        <a href="/specialist/learn">Tutorials</a>
+        <a class="btn primary" href="/login">Sign in</a>
       </nav>
     {/if}
   </div>
@@ -177,6 +184,8 @@
   nav a.settings { font-size: 13px; color: var(--muted); font-weight: 400; }
   .local { margin: 0; padding: 6px 16px; text-align: center; font-size: 12px; color: var(--muted); background: var(--region); }
   .loading { text-align: center; padding: 64px 16px; }
+  nav.visitor { align-items: center; }
+  nav.visitor a.btn { color: var(--on-accent); padding: 6px 14px; }
   nav a.balance { white-space: nowrap; position: relative; display: inline-flex; align-items: baseline; gap: 2px; font-size: 13px; color: var(--ink); }
   .pip { position: absolute; top: -2px; right: -7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .toast.marked { bottom: calc(env(safe-area-inset-bottom, 0px) + 128px); }
@@ -188,6 +197,7 @@
   @media (max-width: 640px) {
     .bar { flex-wrap: wrap; row-gap: 4px; padding: 8px 16px; }
     nav { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+    nav.visitor { width: auto; gap: 14px; }
     nav a.who { display: none; }
     nav a.lvl :global(.track) { display: none; }
   }
