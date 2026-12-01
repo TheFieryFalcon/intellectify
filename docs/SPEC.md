@@ -1944,7 +1944,21 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 ### 16.4c Share a problem
 - **Share** on every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) and on each question in the Questions lists sends a link to **that exact problem**: `/<course>/problem/<question id>?v=<variant>&w=<slot>.<index>,…`. The link carries the numeric variant and word picks, so the person opening it sees the same numbers and names. Nothing is stored; no reads or writes.
 - On phones the system share sheet opens; elsewhere the link is copied ("Link copied").
-- **Link previews:** pasted into Discord, Slack, iMessage and the like, the link unfurls with the question's title and **Try this Tier 3 Mathematics Specialist problem in Intellectify** under it. The site is a single-page app, so the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) adds these Open Graph tags to index.html for link-preview crawlers only, reading the title and tier from the course's question index. People get the page unchanged.
+- **Link previews:** pasted into Discord, Slack, iMessage and the like, a link unfurls with a title and a line or two under it. A shared problem shows its title and **Tier 3 of 6 in Combinations, Mathematics Specialist. Can you solve it?** The site is a single-page app, so `index.html` carries site-wide tags (**Intellectify**, "Mastery practice for WACE ATAR courses: …"), which every other page shows. For link-preview crawlers only, the Worker (`worker/index.ts`, `worker/lib/share-preview.ts`) swaps in tags naming the page, read from the content files (never Firestore, so no student's name or post appears). People get the page unchanged.
+
+  | Page | Title | Under it |
+  |---|---|---|
+  | `/<course>` | Course name | WACE ATAR mastery practice, skill and question counts |
+  | `problem/<id>` | Question title | Tier, skill, course |
+  | `learn/<skill>`, `practice/<skill>`, `skill/<skill>` | **Tutorial:** / **Practice:** / skill name | Skill summary (clipped to 200 characters), course, unit and section |
+  | `challenge/<section>` | **Section Challenge:** section | Problem count, course and unit |
+  | `quiz/section/<id>`, `quiz/unit/<n>` | **Section Quiz:** section / **Unit N Quiz** | Course and unit / the unit's sections and course |
+  | `daily` | **Daily Problem** | "A new problem every day, the same for everyone.", course |
+  | `monthly` (`?m=` or this Perth month) | **Monthly Problem:** month | Each year group's problem title, Tier 6 and course |
+  | `discussions` | **Discussions** | What they're for, course |
+  | `discussions/<key>` | **Daily Problem Discussion:** day, or **Discussion:** monthly problem title | Year group and course |
+
+  Each course's home is listed by name in `wrangler.jsonc` (a test checks every course is there).
 - Opening the link shows the problem with its skill, to answer like practice (θ, XP, achievements; written answers are marked as usual; history mode "Shared"). If the question has changed since the link was made (a variant or word list no longer fits), it is served with fresh numbers and names and says so.
 
 ### 16.4d The current question stays until answered
@@ -1990,7 +2004,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 | Offline tooling | Node/TS scripts + Python (SymPy) for verification |
 
 ### 17.1a Hosting (implemented)
-- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, `/<course>/problem/*` (link previews, §16.4c) and Firebase Auth's paths run Worker code; everything else is a static file.
+- **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files. Any path that isn't a file serves `index.html` (single-page app). Only `/api/*`, the pages with link previews (§16.4c) and Firebase Auth's paths run Worker code; everything else is a static file.
 - **Sign-in domain:** the Firebase `authDomain` is **intellectify.net**, so Google's sign-in screen names our site. The Worker passes `/__/auth/*` and `/__/firebase/*` through unchanged to `intellectify-4357c.firebaseapp.com`, where Firebase's sign-in handler lives. This needs intellectify.net in Firebase Auth's authorized domains, and on the Google OAuth web client `https://intellectify.net` as a JavaScript origin and `https://intellectify.net/__/auth/handler` as a redirect URI. Previews and local dev sign in through intellectify.net too.
 - **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
 - **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.

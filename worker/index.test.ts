@@ -56,15 +56,15 @@ describe("Cloudflare Worker routing", () => {
     errors.mockRestore();
   });
 
-  it("gives link-preview crawlers a problem's title, and people the app unchanged", async () => {
+  it("gives link-preview crawlers a page's title, and people the app unchanged", async () => {
     const files = {
       "/content/specialist/question-index.json": [{ id: "spec.a", title: "Triangles Between Lines", tier: 3 }],
-      "/content/specialist/course.json": { name: "Mathematics Specialist" },
+      "/content/specialist/course.json": { id: "specialist", name: "Mathematics Specialist", units: [] },
     };
     const url = "https://intellectify.net/specialist/problem/spec.a";
     const bot = await (await worker.fetch(new Request(url, { headers: { "user-agent": BOT } }), env(files))).text();
     expect(bot).toContain('<meta property="og:title" content="Triangles Between Lines" />');
-    expect(bot).toContain("Tier 3 Mathematics Specialist");
+    expect(bot).toContain("Tier 3 of 6, Mathematics Specialist");
     expect(await (await worker.fetch(new Request(url, { headers: { "user-agent": BROWSER } }), env(files))).text()).toBe(INDEX);
     // An unknown problem serves the page unchanged.
     const other = await worker.fetch(new Request("https://intellectify.net/specialist/problem/nope", { headers: { "user-agent": BOT } }), env(files));

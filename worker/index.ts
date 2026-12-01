@@ -3,14 +3,15 @@
  * Workers static assets without running this code; wrangler.jsonc sends only these paths here first:
  * - POST /api/mark, /api/transcribe, /api/ink: marking, photo reading and handwriting (worker/lib).
  * - POST /api/monthly/mark, /follow-up, /solution: monthly problems (worker/lib/monthly.ts).
- * - /<course>/problem/<id>: link previews for chat-app crawlers (SPEC §16.4c); everyone else gets the app.
+ * - /<course> and its shareable pages (problem, learn, practice, skill, challenge, quiz, daily, monthly,
+ *   discussions): link previews for chat-app crawlers (SPEC §16.4c); everyone else gets the app.
  * - /__/auth/*, /__/firebase/*: Firebase Auth's sign-in pages, passed through to firebaseapp.com (lib/auth-proxy).
  */
 import { isAuthPath, proxyAuth } from "./lib/auth-proxy";
 import { handleInk, inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv, handleMark } from "./lib/mark";
 import { handleMonthlyFollowUp, handleMonthlyMark, handleMonthlySolution } from "./lib/monthly";
-import { parseProblemPath, PREVIEW_BOT, withPreview } from "./lib/share-preview";
+import { PREVIEW_BOT, previewFor, withPreview } from "./lib/share-preview";
 import { handleTranscribe } from "./lib/transcribe";
 
 /** The static-files binding: only the part of Cloudflare's Fetcher this Worker uses. */
@@ -44,21 +45,16 @@ const API: Record<string, (req: Request, env: Env) => Promise<Response>> = {
 
 const envGetter = (env: Env) => (k: string) => (typeof env[k] === "string" ? (env[k] as string) : undefined);
 
-/** index.html with Open Graph tags for a shared problem, for link-preview crawlers only. */
+/** index.html with Open Graph tags naming the page, for link-preview crawlers only (SPEC §16.4c). */
 async function sharePreview(req: Request, env: Env): Promise<Response> {
   const page = await env.ASSETS.fetch(req);
-  const path = parseProblemPath(new URL(req.url).pathname);
-  if (!path || !PREVIEW_BOT.test(req.headers.get("user-agent") ?? "")) return page;
+  if (!PREVIEW_BOT.test(req.headers.get("user-agent") ?? "") || !(page.headers.get("content-type") ?? "").includes("text/html")) return page;
   try {
-    const [index, course] = await Promise.all([
-      readAsset(env.ASSETS, `${path.course}/question-index.json`) as Promise<{ id: string; title: string; tier: number }[] | null>,
-      readAsset(env.ASSETS, `${path.course}/course.json`) as Promise<{ name: string } | null>,
-    ]);
-    const q = index?.find((e) => e.id === path.id);
-    if (!q || !course || !(page.headers.get("content-type") ?? "").includes("text/html")) return page;
+    const preview = await previewFor(new URL(req.url), (p) => readAsset(env.ASSETS, p));
+    if (!preview) return page;
     const headers = new Headers(page.headers);
     headers.delete("content-length");
-    return new Response(withPreview(await page.text(), { title: q.title, tier: q.tier, course: course.name }, req.url), { status: page.status, headers });
+    return new Response(withPreview(await page.text(), preview, req.url), { status: page.status, headers });
   } catch {
     return page;
   }
