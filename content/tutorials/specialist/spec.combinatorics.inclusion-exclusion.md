@@ -55,7 +55,7 @@ So every element in the union is counted exactly once. This is the **inclusionâ€
 1. Name the sets clearly (e.g. $A$ = numbers divisible by 3).
 2. Find the size of each set, then of each overlap.
 3. Apply the formula. Subtract from the total if the question asks for "neither" or "none".
-4. If the question gives "only" or "exactly" counts, draw a Venn diagram and fill it from the middle outwards.
+4. If the question gives "only" or "exactly" counts, draw a Venn diagram and fill it from the middle outward.
 
 ## Worked examples
 

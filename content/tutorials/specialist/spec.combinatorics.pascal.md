@@ -60,7 +60,7 @@ draw:
 
 Each row starts and ends with 1, and every other entry is the sum of the two entries above it. The patterns in the triangle are **identities**: equations true for every allowed $n$ and $r$.
 
-**Symmetry:** $\binom{n}{r} = \binom{n}{n-r}$. Each row reads the same forwards and backwards. Reason: taking a group of $r$ objects out of $n$ leaves a group of $n - r$ behind. Matching each group taken with the group left behind pairs them up exactly, so there are equally many of each.
+**Symmetry:** $\binom{n}{r} = \binom{n}{n-r}$. Each row reads the same forward and backward. Reason: taking a group of $r$ objects out of $n$ leaves a group of $n - r$ behind. Matching each group taken with the group left behind pairs them up exactly, so there are equally many of each.
 
 **Pascal's rule:** $\binom{n}{r} + \binom{n}{r+1} = \binom{n+1}{r+1}$. Reason: $\binom{n+1}{r+1}$ counts the groups of $r + 1$ from $n + 1$ objects. Pick out one particular object, $X$. A group either contains $X$ or it doesn't.
 - If it contains $X$, its other $r$ members come from the remaining $n$ objects, so there are $\binom{n}{r}$ such groups.

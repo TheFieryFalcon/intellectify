@@ -126,7 +126,7 @@ draw:
 
 1. Head to tail, the two legs form a right-angled triangle.
 2. Distance: $\sqrt{3^2 + 4^2} = 5$ km.
-3. Direction: the angle at the start, measured from north towards east, is $\theta$ with $\tan\theta = \tfrac{3}{4}$, so $\theta \approx 36.9^\circ$.
+3. Direction: the angle at the start, measured from north toward east, is $\theta$ with $\tan\theta = \tfrac{3}{4}$, so $\theta \approx 36.9^\circ$.
 4. The displacement is 5 km on a bearing of about $037^\circ\text{T}$.
 
 ### Example 3

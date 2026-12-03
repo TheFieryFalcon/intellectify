@@ -7,33 +7,44 @@ terms:
 ---
 ## Key ideas
 
-**The quadratic formula still works.** For $az^2 + bz + c = 0$ with real $a \ne 0$, $b$, $c$, completing the square gives
+**Every quadratic now has roots.** With real numbers only, $z^2 + 2z + 10 = 0$ has no solution: the quadratic formula asks for $\sqrt{-36}$. With complex numbers that square root exists, $\sqrt{-36} = 6i$, so the formula works for every quadratic.
+
+**The quadratic formula.** For $az^2 + bz + c = 0$ with $a$, $b$, $c$ real and $a \ne 0$,
 $$z = \frac{-b \pm \sqrt{\Delta}}{2a}, \qquad \Delta = b^2 - 4ac.$$
-The **discriminant** $\Delta$ decides the nature of the roots:
+The number $\Delta$ under the square root is called the **discriminant**.
 
-| $\Delta$ | Roots |
-|---|---|
-| $\Delta > 0$ | two different real roots |
-| $\Delta = 0$ | one repeated real root, $-\dfrac{b}{2a}$ |
-| $\Delta < 0$ | two non-real roots, $\dfrac{-b \pm i\sqrt{-\Delta}}{2a}$, a conjugate pair |
+**What the discriminant tells you.** Its sign decides what kind of roots there are.
+- **$\Delta > 0$:** $\sqrt{\Delta}$ is a positive real number, so $\pm\sqrt{\Delta}$ gives two different real roots.
+- **$\Delta = 0$:** the $\pm$ part is 0, so there is one repeated real root, $z = -\dfrac{b}{2a}$.
+- **$\Delta < 0$:** $\Delta$ is negative, so $-\Delta$ is positive and $\sqrt{\Delta} = i\sqrt{-\Delta}$. (Check: $\left(i\sqrt{-\Delta}\right)^2 = i^2 \times (-\Delta) = \Delta$.) The roots are
+$$z = \frac{-b}{2a} \pm \frac{\sqrt{-\Delta}}{2a}\,i.$$
+These are two non-real roots with the same real part and opposite imaginary parts: a conjugate pair.
 
-When $\Delta < 0$, write $\sqrt{\Delta} = i\sqrt{-\Delta}$, since $\left(i\sqrt{-\Delta}\right)^2 = -(-\Delta) = \Delta$.
+For example, $z^2 - 6z + 9$ has $\Delta = 36 - 36 = 0$ (one repeated root, 3), and $z^2 + z + 1$ has $\Delta = 1 - 4 = -3$ (two non-real roots).
 
-**Conjugate roots.** If the coefficients are real and $z$ is a root, then so is $\bar{z}$. Taking conjugates of $az^2 + bz + c = 0$, and using $\overline{zw} = \bar{z}\bar{w}$ with $\bar{a} = a$ for real $a$:
+**Why non-real roots come in conjugate pairs.** This holds whenever the coefficients are real, and here is why. Suppose $z$ is a root, so $az^2 + bz + c = 0$. Take the conjugate of both sides. The conjugate of 0 is 0. On the left, conjugates of sums and products are sums and products of conjugates, and a real number is its own conjugate ($\bar{a} = a$, and so on). So
 $$a\bar{z}^2 + b\bar{z} + c = \overline{az^2 + bz + c} = \bar{0} = 0.$$
-So non-real roots of real quadratics come in conjugate pairs $p \pm qi$.
+That says $\bar{z}$ is a root too. So if $p + qi$ is a root of a real quadratic, $p - qi$ is the other one.
 
-**Linear factors over $\mathbb{C}$.** If $\alpha$ and $\beta$ are the roots, then
+**Factoring into linear factors.** If $\alpha$ and $\beta$ are the two roots of $az^2 + bz + c$, then
 $$az^2 + bz + c = a(z - \alpha)(z - \beta).$$
-So every real quadratic splits into linear factors once complex numbers are allowed, for example $z^2 + 4 = (z - 2i)(z + 2i)$. Expanding, $(z - \alpha)(z - \beta) = z^2 - (\alpha + \beta)z + \alpha\beta$, so the roots have sum $-\dfrac{b}{a}$ and product $\dfrac{c}{a}$.
+Once complex numbers are allowed, every real quadratic splits into linear factors like this. For example, $z^2 + 4$ has roots $\pm 2i$, so $z^2 + 4 = (z - 2i)(z + 2i)$.
 
-For the conjugate pair $p \pm qi$: sum $2p$ and product $p^2 + q^2$, so the monic quadratic with these roots is
+**Sum and product of roots.** Expanding the factors, $(z - \alpha)(z - \beta) = z^2 - (\alpha + \beta)z + \alpha\beta$. Comparing with $z^2 + \dfrac{b}{a}z + \dfrac{c}{a}$:
+- the sum of the roots is $\alpha + \beta = -\dfrac{b}{a}$;
+- the product of the roots is $\alpha\beta = \dfrac{c}{a}$.
+
+**Building a quadratic from a conjugate pair.** For the roots $p + qi$ and $p - qi$:
+- the sum is $2p$;
+- the product is $(p + qi)(p - qi) = p^2 + q^2$.
+
+So the quadratic with these roots and leading coefficient 1 is
 $$z^2 - 2pz + (p^2 + q^2).$$
 
 ## Method
 
 1. Find $\Delta$ to see what kind of roots to expect.
-2. Use the formula (or complete the square), writing $\sqrt{\Delta} = i\sqrt{-\Delta}$ when $\Delta < 0$.
+2. Use the formula, writing $\sqrt{\Delta} = i\sqrt{-\Delta}$ when $\Delta < 0$.
 3. Given one non-real root of a real quadratic, the other is its conjugate; build the quadratic from their sum and product.
 4. To factor, write $a(z - \alpha)(z - \beta)$.
 
@@ -42,16 +53,17 @@ $$z^2 - 2pz + (p^2 + q^2).$$
 ### Example 1
 Solve $z^2 + 2z + 10 = 0$ and factor $z^2 + 2z + 10$ over the complex numbers.
 
-1. $\Delta = 4 - 40 = -36 < 0$, so the roots are a non-real conjugate pair.
-2. $z = \dfrac{-2 \pm \sqrt{-36}}{2} = \dfrac{-2 \pm 6i}{2} = -1 \pm 3i$.
-3. So $z^2 + 2z + 10 = (z + 1 - 3i)(z + 1 + 3i)$.
+1. $\Delta = 2^2 - 4(1)(10) = 4 - 40 = -36$. It is negative, so the roots are a non-real conjugate pair.
+2. $\sqrt{-36} = 6i$, so $z = \dfrac{-2 \pm 6i}{2} = -1 \pm 3i$.
+3. The roots are $\alpha = -1 + 3i$ and $\beta = -1 - 3i$, and $a = 1$. So $z^2 + 2z + 10 = (z - (-1 + 3i))(z - (-1 - 3i)) = (z + 1 - 3i)(z + 1 + 3i)$.
 
 ### Example 2
 $2 + 5i$ is a root of $z^2 + bz + c = 0$, where $b$ and $c$ are real. Find $b$ and $c$.
 
-1. The coefficients are real, so $2 - 5i$ is the other root.
-2. Sum $= 4$ and product $= 4 + 25 = 29$, so the quadratic is $z^2 - 4z + 29$.
-3. $b = -4$ and $c = 29$.
+1. The coefficients are real, so the other root is the conjugate, $2 - 5i$.
+2. Sum of the roots: $(2 + 5i) + (2 - 5i) = 4$. Product: $2^2 + 5^2 = 29$.
+3. The quadratic is $z^2 - (\text{sum})z + \text{product} = z^2 - 4z + 29$.
+4. So $b = -4$ and $c = 29$.
 
 ## Watch out
 - The conjugate-pair rule needs real coefficients.
