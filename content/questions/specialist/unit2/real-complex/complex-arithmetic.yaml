@@ -1,0 +1,969 @@
+# Complex numbers in Cartesian form (2.3.7, 2.3.8, 2.3.9, 2.3.10): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.real-complex.complex-arithmetic.power-of-i
+  title: "A Power of i"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "The number i"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { n: 7, v: '-i' }
+    - { n: 10, v: '-1' }
+    - { n: 13, v: 'i' }
+    - { n: 2024, v: '1' }
+  stem: |
+    Simplify $i^{ {{n}} }$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}' }
+  solution: |
+    Powers of $i$ repeat every four ($i, -1, -i, 1$), so $i^{ {{n}} }$ depends on the remainder of {{n}} on division by 4: $i^{ {{n}} } = {{v}}$.
+  verify: |
+    def answers(n, v):
+        return {"a": I**n}
+
+- id: spec.real-complex.complex-arithmetic.add-and-subtract
+  title: "Adding and Subtracting Complex Numbers"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { e: '(3 + 2i) - (5 - 4i)', x: '(3 + 2*I) - (5 - 4*I)', v: '-2 + 6i' }
+    - { e: '(-1 + 7i) + (4 - 9i)', x: '(-1 + 7*I) + (4 - 9*I)', v: '3 - 2i' }
+    - { e: '2(1 - 3i) - (6 + i)', x: '2*(1 - 3*I) - (6 + I)', v: '-4 - 7i' }
+  stem: |
+    Simplify ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}' }
+  solution: |
+    Collect the real parts and the imaginary parts separately: ${{e}} = {{v}}$.
+  verify: |
+    def answers(e, x, v):
+        return {"a": expand(sympify(x))}
+
+- id: spec.real-complex.complex-arithmetic.multiply
+  title: "Multiplying Two Complex Numbers"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { e: '(2 + 3i)(4 - i)', x: '(2 + 3*I)*(4 - I)', v: '11 + 10i' }
+    - { e: '(1 - 2i)(3 + 5i)', x: '(1 - 2*I)*(3 + 5*I)', v: '13 - i' }
+    - { e: '(-2 + i)(-2 - 3i)', x: '(-2 + I)*(-2 - 3*I)', v: '7 + 4i' }
+  stem: |
+    Expand and simplify ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}' }
+  solution: |
+    Expand as with any brackets, then replace $i^2$ by $-1$: ${{e}} = {{v}}$.
+  verify: |
+    def answers(e, x, v):
+        return {"a": expand(sympify(x))}
+
+- id: spec.real-complex.complex-arithmetic.conjugate-and-product
+  title: "A Conjugate and z Times Its Conjugate"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { z: '5 - 2i', x: '5 - 2*I', c: '5 + 2i', p: 29 }
+    - { z: '-3 + 4i', x: '-3 + 4*I', c: '-3 - 4i', p: 25 }
+    - { z: '1 + 6i', x: '1 + 6*I', c: '1 - 6i', p: 37 }
+  stem: |
+    $z = {{z}}$.
+  parts:
+    - id: a
+      prompt: $\bar{z} =$
+      answer: { type: complex, key: '{{c}}' }
+    - id: b
+      prompt: $z\bar{z} =$
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    Change the sign of the imaginary part: $\bar{z} = {{c}}$. Then $z\bar{z} = a^2 + b^2 = {{p}}$.
+  verify: |
+    def answers(z, x, c, p):
+        w = sympify(x)
+        return {"a": conjugate(w), "b": expand(w*conjugate(w))}
+
+- id: spec.real-complex.complex-arithmetic.square-root-of-negative
+  title: "Solving x² = −k"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "The number i"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  variants:
+    - { k: 16, v1: '4i', v2: '-4i' }
+    - { k: 25, v1: '5i', v2: '-5i' }
+    - { k: 12, v1: '2\sqrt{3}i', v2: '-2\sqrt{3}i' }
+  stem: |
+    Solve $x^2 = -{{k}}$ over the complex numbers.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{v1}}', '{{v2}}'], form: [exact] }
+  solution: |
+    $x^2 = {{k}}i^2$, so $x = \pm\sqrt{ {{k}} }\,i$: $x = {{v1}}$ or $x = {{v2}}$.
+  verify: |
+    def answers(k, v1, v2):
+        x = symbols("x")
+        return {"a": solve(x**2 + k, x)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.real-complex.complex-arithmetic.divide
+  title: "Dividing Complex Numbers"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { e: '\frac{3 + 4i}{1 + 2i}', x: '(3 + 4*I)/(1 + 2*I)', v: '\frac{11}{5} - \frac{2}{5}i' }
+    - { e: '\frac{5 + i}{2 - 3i}', x: '(5 + I)/(2 - 3*I)', v: '\frac{7}{13} + \frac{17}{13}i' }
+    - { e: '\frac{2 - 6i}{1 - i}', x: '(2 - 6*I)/(1 - I)', v: '4 - 2i' }
+  stem: |
+    Write ${{e}}$ in the form $a + bi$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}', form: [cartesian] }
+  solution: |
+    Multiply the top and bottom by the conjugate of the bottom, which makes the bottom real. Simplifying gives ${{v}}$.
+  verify: |
+    def answers(e, x, v):
+        return {"a": expand(simplify(sympify(x)))}
+
+- id: spec.real-complex.complex-arithmetic.binomial-power
+  title: "Powers of 1 ± i"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { e: '(1 + i)^4', x: '(1 + I)**4', v: '-4' }
+    - { e: '(1 - i)^6', x: '(1 - I)**6', v: '8i' }
+    - { e: '(1 + i)^8', x: '(1 + I)**8', v: '16' }
+  stem: |
+    Simplify ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}' }
+  solution: |
+    Square first: $(1 \pm i)^2 = 1 \pm 2i + i^2 = \pm 2i$. Then raise that to the remaining power: ${{e}} = {{v}}$.
+  verify: |
+    def answers(e, x, v):
+        return {"a": expand(sympify(x))}
+
+- id: spec.real-complex.complex-arithmetic.equate-parts
+  title: "Equating Real and Imaginary Parts"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1280
+  responseSkills: { calculation: 1230, reasoning: 1270 }
+  stem: |
+    $x$ and $y$ are real, and $(x + 2y) + (x - y)i = 7 + i$. Find $x$ and $y$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    Equate real parts: $x + 2y = 7$. Equate imaginary parts: $x - y = 1$. Subtracting, $3y = 6$, so $y = 2$ and $x = 3$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        e = (x + 2*y) + (x - y)*I - (7 + I)
+        s = solve([re(e), im(e)], [x, y], dict=True)[0]
+        return {"a": s[x], "b": s[y]}
+
+- id: spec.real-complex.complex-arithmetic.substitute-into-quadratic
+  title: "Substituting 2 − 3i Into z² − 4z + 13"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    $z = 2 - 3i$. Find $z^2 - 4z + 13$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '0' }
+  solution: |
+    $z^2 = 4 - 12i + 9i^2 = -5 - 12i$ and $-4z = -8 + 12i$. So $z^2 - 4z + 13 = -5 - 12i - 8 + 12i + 13 = 0$: $2 - 3i$ is a root of $z^2 - 4z + 13 = 0$.
+  verify: |
+    def answers():
+        z = 2 - 3*I
+        return {"a": expand(z**2 - 4*z + 13)}
+
+- id: spec.real-complex.complex-arithmetic.sum-of-reciprocals
+  title: "Adding 1/z and 1/w"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1380
+  responseSkills: { calculation: 1330 }
+  stem: |
+    $z = 1 + 2i$ and $w = 2 - i$. Write $\dfrac{1}{z} + \dfrac{1}{w}$ in the form $a + bi$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '\frac{3}{5} - \frac{1}{5}i', form: [cartesian] }
+  solution: |
+    $\dfrac{1}{1 + 2i} = \dfrac{1 - 2i}{5}$ and $\dfrac{1}{2 - i} = \dfrac{2 + i}{5}$. Adding, $\dfrac{3 - i}{5} = \dfrac{3}{5} - \dfrac{1}{5}i$.
+  verify: |
+    def answers():
+        return {"a": expand(simplify(1/(1 + 2*I) + 1/(2 - I)))}
+
+- id: spec.real-complex.complex-arithmetic.square-purely-imaginary
+  title: "When (2 + ki)² Is Purely Imaginary"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  stem: |
+    $k$ is real and $z = 2 + ki$. Find every $k$ for which $z^2$ is purely imaginary.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['2', '-2'] }
+  solution: |
+    $z^2 = 4 + 4ki + k^2i^2 = (4 - k^2) + 4ki$. Purely imaginary means the real part is 0 and the imaginary part isn't: $k^2 = 4$, so $k = \pm 2$ (and then $4k \ne 0$).
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        w = expand((2 + k*I)**2)
+        return {"a": [v for v in solve(re(w), k) if im(w).subs(k, v) != 0]}
+
+- id: spec.real-complex.complex-arithmetic.conjugate-of-product-proof
+  title: "The Conjugate of a Product"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1340
+  responseSkills: { reasoning: 1330, proof: 1330, clarity: 1290 }
+  stem: |
+    Prove that $\overline{zw} = \bar{z}\,\bar{w}$ for all complex numbers $z$ and $w$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes z = a + bi and w = c + di with a, b, c, d real", points: 1, dimension: reasoning }
+          - { id: compute, description: "Finds zw and its conjugate, and finds z̄ w̄, both equal to (ac − bd) − (ad + bc)i", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes they are equal", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $z = a + bi$ and $w = c + di$. Then $zw = (ac - bd) + (ad + bc)i$, so $\overline{zw} = (ac - bd) - (ad + bc)i$.
+
+    Also $\bar{z}\,\bar{w} = (a - bi)(c - di) = ac - adi - bci + bdi^2 = (ac - bd) - (ad + bc)i$. The two are equal.
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.real-complex.complex-arithmetic.square-roots-of-five-minus-twelve-i
+  title: "Square Roots of 5 − 12i"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Find both complex numbers $z$ with $z^2 = 5 - 12i$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['3 - 2i', '-3 + 2i'] }
+  solution: |
+    Let $z = a + bi$ with $a, b$ real. Then $a^2 - b^2 + 2abi = 5 - 12i$, so $a^2 - b^2 = 5$ and $ab = -6$.
+
+    Substituting $b = -\dfrac{6}{a}$: $a^2 - \dfrac{36}{a^2} = 5$, so $a^4 - 5a^2 - 36 = 0$, $(a^2 - 9)(a^2 + 4) = 0$. Since $a$ is real, $a^2 = 9$: $a = 3, b = -2$ or $a = -3, b = 2$.
+
+    So $z = 3 - 2i$ or $z = -3 + 2i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**2 - (5 - 12*I), z)}
+
+- id: spec.real-complex.complex-arithmetic.equation-with-conjugate
+  title: "Solving 2z − iz̄ = 3 + 3i"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Find the complex number $z$ with $2z - i\bar{z} = 3 + 3i$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: complex, key: '3 + 3i' }
+  solution: |
+    Let $z = a + bi$. Then $2(a + bi) - i(a - bi) = 2a + 2bi - ai + bi^2 = (2a - b) + (2b - a)i$.
+
+    Equate parts: $2a - b = 3$ and $2b - a = 3$. Solving, $a = 3$ and $b = 3$, so $z = 3 + 3i$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        e = expand(2*(a + b*I) - I*(a - b*I) - (3 + 3*I))
+        s = solve([re(e), im(e)], [a, b], dict=True)[0]
+        return {"a": s[a] + s[b]*I}
+
+- id: spec.real-complex.complex-arithmetic.quotient-purely-imaginary
+  title: "Making (k + 2i)/(1 − i) Purely Imaginary"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $k$ is real. Find $k$ so that $\dfrac{k + 2i}{1 - i}$ is purely imaginary.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\dfrac{k + 2i}{1 - i} = \dfrac{(k + 2i)(1 + i)}{2} = \dfrac{(k - 2) + (k + 2)i}{2}$. Purely imaginary needs $k - 2 = 0$ (with $k + 2 \ne 0$), so $k = 2$, giving $2i$.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        w = expand((k + 2*I)*(1 + I)/2)
+        assert simplify(w - (k + 2*I)/(1 - I)) == 0
+        return {"a": [v for v in solve(re(w), k) if im(w).subs(k, v) != 0][0]}
+
+- id: spec.real-complex.complex-arithmetic.z-zbar-minus-two-iz
+  title: "Solving zz̄ − 2iz = 7 − 4i"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    Find every complex number $z$ with $z\bar{z} - 2iz = 7 - 4i$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['2 + i', '2 - 3i'] }
+  solution: |
+    Let $z = a + bi$. Then $z\bar{z} = a^2 + b^2$ and $-2iz = -2ai + 2b$, so the left side is $(a^2 + b^2 + 2b) - 2ai$.
+
+    Imaginary parts: $-2a = -4$, so $a = 2$. Real parts: $4 + b^2 + 2b = 7$, so $b^2 + 2b - 3 = 0$ and $b = 1$ or $b = -3$.
+
+    So $z = 2 + i$ or $z = 2 - 3i$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        z = a + b*I
+        e = expand(z*conjugate(z) - 2*I*z - (7 - 4*I))
+        return {"a": [s[a] + s[b]*I for s in solve([re(e), im(e)], [a, b], dict=True)]}
+
+- id: spec.real-complex.complex-arithmetic.sum-of-powers-of-i
+  title: "i + i² + ⋯ + i²⁰²⁶"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "The number i"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Simplify $i + i^2 + i^3 + \cdots + i^{2026}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-1 + i' }
+  solution: |
+    Every four consecutive powers add to $i - 1 - i + 1 = 0$. Since $2026 = 4 \times 506 + 2$, the first $2024$ terms cancel, leaving $i^{2025} + i^{2026} = i + i^2 = -1 + i$.
+  verify: |
+    def answers():
+        return {"a": sum(I**k for k in range(1, 2027))}
+
+- id: spec.real-complex.complex-arithmetic.two-unknowns
+  title: "Solving for z and w Together"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Find the complex numbers $z$ and $w$ with $z + w = 3 + i$ and $z - iw = 2$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: complex, key: '2 + i' }
+    - id: b
+      prompt: $w =$
+      answer: { type: complex, key: '1' }
+  solution: |
+    From the first equation, $w = 3 + i - z$. Substituting: $z - i(3 + i - z) = 2$, so $z - 3i + 1 + iz = 2$ and $z(1 + i) = 1 + 3i$.
+
+    Then $z = \dfrac{1 + 3i}{1 + i} = \dfrac{(1 + 3i)(1 - i)}{2} = \dfrac{4 + 2i}{2} = 2 + i$, and $w = 3 + i - (2 + i) = 1$.
+  verify: |
+    def answers():
+        z, w = symbols("z w")
+        s = solve([z + w - (3 + I), z - I*w - 2], [z, w], dict=True)[0]
+        return {"a": expand(s[z]), "b": expand(s[w])}
+
+- id: spec.real-complex.complex-arithmetic.quotient-to-tenth-power
+  title: "((1 + i)/(1 − i))¹⁰"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Simplify $\left(\dfrac{1 + i}{1 - i}\right)^{10}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-1' }
+  solution: |
+    $\dfrac{1 + i}{1 - i} = \dfrac{(1 + i)^2}{(1 - i)(1 + i)} = \dfrac{2i}{2} = i$, so the expression is $i^{10} = i^2 = -1$.
+  verify: |
+    def answers():
+        return {"a": simplify(((1 + I)/(1 - I))**10)}
+
+- id: spec.real-complex.complex-arithmetic.cube-of-one-plus-root-three-i
+  title: "Cubing 1 + i√3"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Simplify $\left(1 + i\sqrt{3}\right)^3$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-8' }
+  solution: |
+    $\left(1 + i\sqrt{3}\right)^2 = 1 + 2i\sqrt{3} - 3 = -2 + 2i\sqrt{3}$. Multiplying by $1 + i\sqrt{3}$: $-2 - 2i\sqrt{3} + 2i\sqrt{3} + 2(3)i^2 = -2 - 6 = -8$.
+  verify: |
+    def answers():
+        return {"a": expand((1 + I*sqrt(3))**3)}
+
+- id: spec.real-complex.complex-arithmetic.square-of-a-quotient
+  title: "Squaring (3 + i)/(2 − i)"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    $z = \dfrac{3 + i}{2 - i}$. Find $z^2$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '2i' }
+  solution: |
+    $z = \dfrac{(3 + i)(2 + i)}{5} = \dfrac{5 + 5i}{5} = 1 + i$, so $z^2 = 1 + 2i + i^2 = 2i$.
+  verify: |
+    def answers():
+        return {"a": expand(simplify(((3 + I)/(2 - I))**2))}
+
+- id: spec.real-complex.complex-arithmetic.solve-a-fractional-equation
+  title: "Solving (z − 1)/(z + 1) = i"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Solve $\dfrac{z - 1}{z + 1} = i$ for the complex number $z$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: complex, key: 'i' }
+  solution: |
+    $z - 1 = i(z + 1) = iz + i$, so $z(1 - i) = 1 + i$ and $z = \dfrac{1 + i}{1 - i} = \dfrac{(1 + i)^2}{2} = i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        s = solve((z - 1) - I*(z + 1), z)
+        assert len(s) == 1
+        return {"a": simplify(s[0])}
+
+- id: spec.real-complex.complex-arithmetic.z-over-its-conjugate
+  title: "z Divided by Its Conjugate"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    $z = 3 + 4i$. Write $\dfrac{z}{\bar{z}}$ in the form $a + bi$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-\frac{7}{25} + \frac{24}{25}i', form: [cartesian] }
+  solution: |
+    $\dfrac{z}{\bar{z}} = \dfrac{z \cdot z}{\bar{z} \cdot z} = \dfrac{(3 + 4i)^2}{25} = \dfrac{9 + 24i - 16}{25} = -\dfrac{7}{25} + \dfrac{24}{25}i$.
+  verify: |
+    def answers():
+        z = 3 + 4*I
+        return {"a": expand(simplify(z/conjugate(z)))}
+
+- id: spec.real-complex.complex-arithmetic.two-fractions-sum-to-one
+  title: "Real a and b With a/(1 + i) + b/(1 − 2i) = 1"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    $a$ and $b$ are real numbers with $\dfrac{a}{1 + i} + \dfrac{b}{1 - 2i} = 1$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '\frac{4}{3}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '\frac{5}{3}' }
+  solution: |
+    $\dfrac{a}{1 + i} = \dfrac{a(1 - i)}{2}$ and $\dfrac{b}{1 - 2i} = \dfrac{b(1 + 2i)}{5}$.
+
+    Real parts: $\dfrac{a}{2} + \dfrac{b}{5} = 1$. Imaginary parts: $-\dfrac{a}{2} + \dfrac{2b}{5} = 0$. Adding, $\dfrac{3b}{5} = 1$, so $b = \dfrac{5}{3}$, and then $a = \dfrac{4b}{5} = \dfrac{4}{3}$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        e = expand(a*(1 - I)/2 + b*(1 + 2*I)/5 - 1)
+        s = solve([re(e), im(e)], [a, b], dict=True)[0]
+        return {"a": s[a], "b": s[b]}
+
+- id: spec.real-complex.complex-arithmetic.real-powers-of-one-plus-i
+  title: "How Often (1 + i)ⁿ Is Real"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    For how many integers $n$ from 1 to 100 is $(1 + i)^n$ a real number?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '25' }
+  solution: |
+    $(1 + i)^2 = 2i$, so $(1 + i)^{2m} = 2^m i^m$, which is real exactly when $m$ is even. And $(1 + i)^{2m+1} = 2^m i^m(1 + i)$ is $2^m(1 + i)$ times a power of $i$, never real.
+
+    So $(1 + i)^n$ is real exactly when $n$ is a multiple of 4: $n = 4, 8, \ldots, 100$, which is 25 values.
+  verify: |
+    def answers():
+        return {"a": sum(1 for n in range(1, 101) if im(expand((1 + I)**n)) == 0)}
+
+- id: spec.real-complex.complex-arithmetic.quotient-real-values
+  title: "When (t + i)/(1 + ti) Is Real"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Division"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    $t$ is real. Find every $t$ for which $\dfrac{t + i}{1 + ti}$ is real.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: set, key: ['1', '-1'] }
+  solution: |
+    Multiply top and bottom by $1 - ti$:
+    $$\frac{(t + i)(1 - ti)}{1 + t^2} = \frac{t - t^2i + i - ti^2}{1 + t^2} = \frac{2t + (1 - t^2)i}{1 + t^2}.$$
+    It is real when $1 - t^2 = 0$, so $t = \pm 1$ (both giving the value $\pm 1$).
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        w = simplify((t + I)*(1 - t*I)/(1 + t**2))
+        return {"a": solve(im(expand(w)), t)}
+
+- id: spec.real-complex.complex-arithmetic.real-square-proof
+  title: "When z² Is Real"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove that $z^2$ is real if and only if $z$ is real or purely imaginary (taking 0 as real).
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes z = a + bi and z² = (a² − b²) + 2abi", points: 1, dimension: reasoning }
+          - { id: iff, description: "Shows z² is real exactly when ab = 0, so a = 0 or b = 0", points: 2, dimension: reasoning }
+          - { id: both, description: "Covers both directions of the 'if and only if'", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $z = a + bi$. Then $z^2 = (a^2 - b^2) + 2abi$, which is real exactly when $2ab = 0$, that is $a = 0$ or $b = 0$.
+
+    $b = 0$ means $z$ is real; $a = 0$ (with $b \ne 0$) means $z$ is purely imaginary. Each step is reversible, so both directions hold.
+
+- id: spec.real-complex.complex-arithmetic.quotient-times-conjugate
+  title: "(x − i)/(x + i) Times Its Conjugate"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1460
+  responseSkills: { reasoning: 1450, proof: 1450, clarity: 1410 }
+  stem: |
+    $x$ is real and $w = \dfrac{x - i}{x + i}$. Prove that $w\bar{w} = 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: conj, description: "Finds w̄ = (x + i)/(x − i), using that the conjugate of a quotient is the quotient of conjugates (or by writing w in a + bi form)", points: 2, dimension: reasoning }
+          - { id: product, description: "Multiplies to get 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Write $w$ in the form $a + bi$: $w = \dfrac{(x - i)^2}{x^2 + 1} = \dfrac{x^2 - 1}{x^2 + 1} - \dfrac{2x}{x^2 + 1}i$.
+
+    Then $w\bar{w} = \dfrac{(x^2 - 1)^2 + 4x^2}{(x^2 + 1)^2} = \dfrac{(x^2 + 1)^2}{(x^2 + 1)^2} = 1$.
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.real-complex.complex-arithmetic.fourth-roots-of-minus-four
+  title: "Solving z⁴ = −4"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find every complex number $z$ with $z^4 = -4$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['1 + i', '1 - i', '-1 + i', '-1 - i'] }
+  solution: |
+    $(z^2)^2 = -4$, so $z^2 = 2i$ or $z^2 = -2i$.
+
+    $z^2 = 2i$: with $z = a + bi$, $a^2 - b^2 = 0$ and $2ab = 2$, so $a = b = \pm 1$: $z = \pm(1 + i)$.
+
+    $z^2 = -2i$: $a^2 = b^2$ and $ab = -1$, so $z = \pm(1 - i)$.
+
+    The four solutions are $\pm 1 \pm i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": [expand(v) for v in solve(z**4 + 4, z)]}
+
+- id: spec.real-complex.complex-arithmetic.square-equals-conjugate
+  title: "Solving z² = z̄"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find every complex number $z$ with $z^2 = \bar{z}$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['0', '1', '-\frac{1}{2} + \frac{\sqrt{3}}{2}i', '-\frac{1}{2} - \frac{\sqrt{3}}{2}i'], form: [exact] }
+  solution: |
+    With $z = a + bi$: $a^2 - b^2 + 2abi = a - bi$, so $a^2 - b^2 = a$ and $2ab = -b$.
+
+    The second gives $b = 0$ or $a = -\tfrac{1}{2}$.
+    - $b = 0$: $a^2 = a$, so $a = 0$ or $1$: $z = 0$ or $z = 1$.
+    - $a = -\tfrac{1}{2}$: $\tfrac{1}{4} - b^2 = -\tfrac{1}{2}$, so $b^2 = \tfrac{3}{4}$ and $b = \pm\tfrac{\sqrt{3}}{2}$.
+
+    So $z = 0$, $1$ or $-\tfrac{1}{2} \pm \tfrac{\sqrt{3}}{2}i$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        z = a + b*I
+        e = expand(z**2 - conjugate(z))
+        return {"a": [s[a] + s[b]*I for s in solve([re(e), im(e)], [a, b], dict=True)]}
+
+- id: spec.real-complex.complex-arithmetic.z-plus-reciprocal-real
+  title: "When z + 1/z Is Real"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610, clarity: 1570 }
+  stem: |
+    $z$ is a nonzero complex number and $z + \dfrac{1}{z}$ is real. Prove that $z$ is real or $z\bar{z} = 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: reciprocal, description: "Writes 1/z = z̄/(zz̄) = (a − bi)/(a² + b²)", points: 1, dimension: reasoning }
+          - { id: imag, description: "Finds the imaginary part b − b/(a² + b²) and sets it to 0", points: 2, dimension: reasoning }
+          - { id: factor, description: "Factors b(1 − 1/(a² + b²)) = 0 and concludes b = 0 or a² + b² = 1", points: 1, dimension: proof }
+          - { id: interpret, description: "Interprets these as z real or zz̄ = 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $z = a + bi \ne 0$. Then $\dfrac{1}{z} = \dfrac{\bar{z}}{z\bar{z}} = \dfrac{a - bi}{a^2 + b^2}$, so
+    $$\operatorname{Im}\left(z + \frac{1}{z}\right) = b - \frac{b}{a^2 + b^2} = b\left(1 - \frac{1}{a^2 + b^2}\right).$$
+    This is 0, so $b = 0$ (and $z$ is real) or $a^2 + b^2 = 1$, that is $z\bar{z} = 1$.
+
+- id: spec.real-complex.complex-arithmetic.quadratic-with-complex-coefficient
+  title: "Solving z² + 2iz − 5 = 0"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Solve $z^2 + 2iz - 5 = 0$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['2 - i', '-2 - i'] }
+  solution: |
+    Complete the square: $z^2 + 2iz = (z + i)^2 - i^2 = (z + i)^2 + 1$. So $(z + i)^2 + 1 - 5 = 0$, that is $(z + i)^2 = 4$.
+
+    Then $z + i = \pm 2$, so $z = 2 - i$ or $z = -2 - i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**2 + 2*I*z - 5, z)}
+
+- id: spec.real-complex.complex-arithmetic.integer-cube-root
+  title: "An Integer Cube Root of 2 + 11i"
+  skills: { primary: spec.real-complex.complex-arithmetic, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Real and imaginary parts"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    $a$ and $b$ are integers with $(a + bi)^3 = 2 + 11i$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    $(a + bi)^3 = (a^3 - 3ab^2) + (3a^2b - b^3)i$, so $a(a^2 - 3b^2) = 2$ and $b(3a^2 - b^2) = 11$.
+
+    11 is prime, so $b$ is $\pm 1$ or $\pm 11$.
+    - $b = 1$: $3a^2 - 1 = 11$, so $a = \pm 2$; the real part needs $a(a^2 - 3) = 2$, so $a = 2$.
+    - $b = -1$: $3a^2 - 1 = -11$, impossible. $b = \pm 11$: $3a^2 = 121 \pm 1$, not a multiple of 3 times a square.
+
+    So $a = 2$ and $b = 1$: $(2 + i)^3 = 2 + 11i$.
+  verify: |
+    def answers():
+        sols = [(a, b) for a in range(-20, 21) for b in range(-20, 21) if expand((a + b*I)**3) == 2 + 11*I]
+        assert len(sols) == 1
+        return {"a": sols[0][0], "b": sols[0][1]}
+
+- id: spec.real-complex.complex-arithmetic.high-power-of-root-of-unity
+  title: "The 2026th Power of (1 + i√3)/2"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $z = \dfrac{1 + i\sqrt{3}}{2}$. Find $z^{2026}$ in the form $a + bi$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-\frac{1}{2} - \frac{\sqrt{3}}{2}i', form: [exact] }
+  solution: |
+    $z^2 = \dfrac{1 + 2i\sqrt{3} - 3}{4} = \dfrac{-1 + i\sqrt{3}}{2}$ and $z^3 = z \cdot z^2 = \dfrac{(1 + i\sqrt{3})(-1 + i\sqrt{3})}{4} = \dfrac{-1 - 3}{4} = -1$.
+
+    So $z^6 = 1$, and powers repeat every 6. Since $2026 = 6 \times 337 + 4$, $z^{2026} = z^4 = z^3 z = -z = -\dfrac{1}{2} - \dfrac{\sqrt{3}}{2}i$.
+  verify: |
+    def answers():
+        z = (1 + I*sqrt(3))/2
+        return {"a": expand(z**2026)}
+
+- id: spec.real-complex.complex-arithmetic.sums-of-two-squares
+  title: "Products of Sums of Two Squares"
+  skills: { primary: spec.real-complex.complex-arithmetic, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Conjugates"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610, clarity: 1570, synthesis: 1600 }
+  stem: |
+    Use complex numbers to prove that if two integers are each a sum of two squares of integers, then so is their product: $(a^2 + b^2)(c^2 + d^2) = p^2 + q^2$ for some integers $p$ and $q$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes a² + b² = zz̄ and c² + d² = ww̄ with z = a + bi, w = c + di", points: 1, dimension: reasoning }
+          - { id: product, description: "Uses (zw)(conjugate of zw) = zz̄ ww̄, via the conjugate of a product", points: 2, dimension: reasoning }
+          - { id: identify, description: "Computes zw = (ac − bd) + (ad + bc)i to give p = ac − bd and q = ad + bc, both integers", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $z = a + bi$ and $w = c + di$. Then $a^2 + b^2 = z\bar{z}$ and $c^2 + d^2 = w\bar{w}$.
+
+    Since $\overline{zw} = \bar{z}\,\bar{w}$, $(a^2 + b^2)(c^2 + d^2) = z\bar{z}w\bar{w} = (zw)\overline{(zw)}$.
+
+    Now $zw = (ac - bd) + (ad + bc)i$, so $(zw)\overline{(zw)} = (ac - bd)^2 + (ad + bc)^2$. With $p = ac - bd$ and $q = ad + bc$, both integers, the product is $p^2 + q^2$. (For example, $5 \times 13 = (2 + i)(3 + 2i)$ gives $65 = 4^2 + 7^2$.)
+
+- id: spec.real-complex.complex-arithmetic.conjugate-powers-cancel
+  title: "When (1 + i)ⁿ + (1 − i)ⁿ = 0"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    For how many integers $n$ from 1 to 50 is $(1 + i)^n + (1 - i)^n = 0$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '13' }
+  solution: |
+    $1 - i$ is the conjugate of $1 + i$, so $(1 - i)^n = \overline{(1 + i)^n}$ and the sum is $2\operatorname{Re}\big((1 + i)^n\big)$.
+
+    $(1 + i)^2 = 2i$, so the powers of $1 + i$ are, in turn, a positive multiple of $1 + i$, $i$, $-1 + i$, $-1$, $-1 - i$, $-i$, $1 - i$, $1$, repeating every 8. The real part is 0 for $n = 2$ and $n = 6$ in each block of 8, that is for $n$ leaving remainder 2 on division by 4.
+
+    From 1 to 50: $n = 2, 6, 10, \ldots, 50$, which is 13 values.
+  verify: |
+    def answers():
+        return {"a": sum(1 for n in range(1, 51) if expand((1 + I)**n + (1 - I)**n) == 0)}
+
+- id: spec.real-complex.complex-arithmetic.weighted-power-sum
+  title: "1 + 2i + 3i² + ⋯ + 100i⁹⁹"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "The number i"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Simplify $1 + 2i + 3i^2 + 4i^3 + \cdots + 100i^{99}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-50 - 50i' }
+  solution: |
+    Group the terms in fours. A group starting at $(4m + 1)i^{4m}$ is
+    $$(4m + 1) + (4m + 2)i - (4m + 3) - (4m + 4)i = -2 - 2i,$$
+    since $i^{4m} = 1$. There are 25 groups, so the sum is $25(-2 - 2i) = -50 - 50i$.
+  verify: |
+    def answers():
+        return {"a": expand(sum((k + 1)*I**k for k in range(100)))}
+
+- id: spec.real-complex.complex-arithmetic.sum-of-cubes-from-sums
+  title: "z³ + w³ From z + w and z² + w²"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Complex numbers $z$ and $w$ satisfy $z + w = 2$ and $z^2 + w^2 = -4$. Find $z^3 + w^3$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-16' }
+  solution: |
+    $(z + w)^2 = z^2 + w^2 + 2zw$, so $4 = -4 + 2zw$ and $zw = 4$.
+
+    Then $z^3 + w^3 = (z + w)^3 - 3zw(z + w) = 8 - 24 = -16$.
+
+    (The numbers themselves are $1 \pm i\sqrt{3}$, but they aren't needed.)
+  verify: |
+    def answers():
+        z, w = symbols("z w")
+        sols = solve([z + w - 2, z**2 + w**2 + 4], [z, w], dict=True)
+        vals = {simplify(expand(s[z]**3 + s[w]**3)) for s in sols}
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.real-complex.complex-arithmetic.cube-equals-conjugate-count
+  title: "How Many z Have z³ = z̄"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    How many complex numbers $z$ satisfy $z^3 = \bar{z}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5' }
+  solution: |
+    Multiply both sides by $z$: $z^4 = z\bar{z}$, a real number $r \ge 0$.
+
+    Take conjugates of $z^3 = \bar{z}$: $\bar{z}^3 = z$. Multiplying the two equations, $(z\bar{z})^3 = z\bar{z}$, so $r^3 = r$ and $r = 0$ or $r = 1$.
+    - $r = 0$: $z = 0$, which works.
+    - $r = 1$: $z^4 = 1$, so $(z^2 - 1)(z^2 + 1) = 0$ and $z = \pm 1, \pm i$. Each has $z\bar{z} = 1$, so $\bar{z} = \dfrac{1}{z} = z^3$: all four work.
+
+    So there are 5 solutions: $0, 1, -1, i, -i$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        z = a + b*I
+        e = expand(z**3 - conjugate(z))
+        return {"a": len(solve([re(e), im(e)], [a, b], dict=True))}
+
+- id: spec.real-complex.complex-arithmetic.product-with-cube-root-of-one
+  title: "A Product Built From w With w³ = 1"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    $w = \dfrac{-1 + i\sqrt{3}}{2}$. Find $(1 + w)(1 + w^2)(1 + w^4)(1 + w^8)$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '1' }
+  solution: |
+    $w^2 = \dfrac{1 - 2i\sqrt{3} - 3}{4} = \dfrac{-1 - i\sqrt{3}}{2}$, so $1 + w + w^2 = 0$, and $w^3 = w \cdot w^2 = \dfrac{1 + 3}{4} = 1$.
+
+    Then $w^4 = w$ and $w^8 = w^2$, and $1 + w = -w^2$, $1 + w^2 = -w$. The product is
+    $$(-w^2)(-w)(-w^2)(-w) = w^6 = 1.$$
+  verify: |
+    def answers():
+        w = (-1 + I*sqrt(3))/2
+        return {"a": simplify(expand((1 + w)*(1 + w**2)*(1 + w**4)*(1 + w**8)))}
+
+- id: spec.real-complex.complex-arithmetic.powers-of-i-at-squares
+  title: "Adding i to Square Powers"
+  skills: { primary: spec.real-complex.complex-arithmetic, secondary: [spec.real-complex.number-proofs] }
+  subsection: "The number i"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    Simplify $\displaystyle\sum_{k=0}^{2026} i^{k^2} = i^0 + i^1 + i^4 + i^9 + \cdots + i^{2026^2}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '1014 + 1013i' }
+  solution: |
+    $i^{k^2}$ depends on the remainder of $k^2$ on division by 4.
+    - $k$ even: $k^2 = 4m^2$, remainder 0, so $i^{k^2} = 1$.
+    - $k$ odd: $k^2 = 4(m^2 + m) + 1$, remainder 1, so $i^{k^2} = i$.
+
+    From 0 to 2026 there are 1014 even and 1013 odd values of $k$, so the sum is $1014 + 1013i$.
+  verify: |
+    def answers():
+        return {"a": sum(I**(k*k) for k in range(2027))}
+
+- id: spec.real-complex.complex-arithmetic.no-ordering
+  title: "Why Complex Numbers Can't Be Ordered"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "The number i"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750, clarity: 1710 }
+  stem: |
+    Suppose some complex numbers are called "positive", following two rules:
+    - for every $z$, exactly one of these holds: $z$ is positive, $z = 0$, or $-z$ is positive;
+    - sums and products of positive numbers are positive.
+
+    Prove that no such choice is possible.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: cases, description: "Applies the first rule to z = i: i positive or −i positive", points: 1, dimension: proof }
+          - { id: square, description: "In either case squares it to show −1 is positive", points: 2, dimension: reasoning }
+          - { id: one, description: "Shows 1 is positive too (e.g. 1 = (−1)(−1))", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Notes 1 and −1 both positive breaks the first rule for z = 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $i \ne 0$, so by the first rule either $i$ or $-i$ is positive.
+    - If $i$ is positive, then $i \cdot i = -1$ is positive.
+    - If $-i$ is positive, then $(-i)(-i) = i^2 = -1$ is positive.
+
+    Either way $-1$ is positive. Then $(-1)(-1) = 1$ is positive too. But then for $z = 1$, both $z$ and $-z$ are positive, which the first rule forbids. So no such choice exists: the complex numbers can't be ordered like the reals.
+
+- id: spec.real-complex.complex-arithmetic.real-sum-and-product
+  title: "Real Sum and Real Product"
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Conjugates"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    $z$ and $w$ are complex numbers such that $z + w$ and $zw$ are both real. Prove that $z$ and $w$ are both real, or $w = \bar{z}$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: sum, description: "From z + w real, deduces the imaginary parts are opposite: w = c − bi when z = a + bi", points: 1, dimension: reasoning }
+          - { id: product, description: "Computes Im(zw) = b(c − a) (or similar)", points: 2, dimension: reasoning }
+          - { id: cases, description: "Concludes b = 0 (both real) or c = a (w = z̄)", points: 2, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $z = a + bi$ and $w = c + di$. $z + w$ is real, so $b + d = 0$ and $w = c - bi$.
+
+    Then $zw = (a + bi)(c - bi) = (ac + b^2) + (bc - ab)i$, and $\operatorname{Im}(zw) = b(c - a) = 0$.
+
+    So $b = 0$, in which case $z = a$ and $w = c$ are both real, or $c = a$, in which case $w = a - bi = \bar{z}$.
+
+- id: spec.real-complex.complex-arithmetic.cube-with-given-imaginary-part
+  title: "A Cube With Imaginary Part 46"
+  skills: { primary: spec.real-complex.complex-arithmetic, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Real and imaginary parts"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    $z = a + bi$ where $a$ and $b$ are positive integers, and $z^3 = c + 46i$ for a real number $c$. Find $c$.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '-9' }
+  solution: |
+    $z^3 = (a^3 - 3ab^2) + (3a^2b - b^3)i$, so $b(3a^2 - b^2) = 46 = 2 \times 23$, and $b$ is a positive factor of 46.
+    - $b = 1$: $3a^2 = 47$, no.
+    - $b = 2$: $3a^2 - 4 = 23$, so $a^2 = 9$ and $a = 3$.
+    - $b = 23$ or $46$: $3a^2 = 23^2 + 2$ or $46^2 + 1$, neither a multiple of 3.
+
+    So $z = 3 + 2i$ and $c = a^3 - 3ab^2 = 27 - 36 = -9$.
+  verify: |
+    def answers():
+        cs = [re(expand((a + b*I)**3)) for a in range(1, 60) for b in range(1, 60) if im(expand((a + b*I)**3)) == 46]
+        assert len(cs) == 1
+        return {"a": cs[0]}
