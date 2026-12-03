@@ -425,6 +425,87 @@
         assert len(s) == 1
         return {"a": s[0][b], "b": s[0][c]}
 
+- id: spec.matrices.sq.axa-equals-b
+  title: "Solving AXA = B"
+  pool: section-quiz
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $A = \begin{bmatrix} 2 & 1 \\ 3 & 2 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 0 \\ 4 & 1 \end{bmatrix}$. Find the matrix $X$ with $AXA = B$.
+  parts:
+    - id: a
+      prompt: $X =$
+      answer: { type: matrix, key: [['-1', '0'], ['4', '-1']] }
+  solution: |
+    $\det A = 4 - 3 = 1$, so $A^{-1} = \begin{bmatrix} 2 & -1 \\ -3 & 2 \end{bmatrix}$.
+
+    Multiply both sides by $A^{-1}$ on the left and by $A^{-1}$ on the right. Matrix products depend on order, so each $A^{-1}$ goes on the same side as the $A$ it cancels: $X = A^{-1}BA^{-1}$.
+
+    $A^{-1}B = \begin{bmatrix} -2 & -1 \\ 5 & 2 \end{bmatrix}$, and then $X = \begin{bmatrix} -2 & -1 \\ 5 & 2 \end{bmatrix}\begin{bmatrix} 2 & -1 \\ -3 & 2 \end{bmatrix} = \begin{bmatrix} -1 & 0 \\ 4 & -1 \end{bmatrix}$.
+  verify: |
+    def answers():
+        X = MatrixSymbol("X", 2, 2).as_explicit()
+        A = Matrix([[2, 1], [3, 2]])
+        B = Matrix([[1, 0], [4, 1]])
+        return {"a": X.subs(solve(list(A*X*A - B), list(X), dict=True)[0])}
+
+- id: spec.matrices.sq.turn-and-enlarge
+  title: "A Rotation and a Dilation From One Point"
+  pool: section-quiz
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1430
+  responseSkills: { reading: 1390, calculation: 1380, reasoning: 1420 }
+  stem: |
+    A rotation about the origin is followed by a dilation by factor $k > 0$ from the origin. Together they map $(2, 0)$ to $(2, 2\sqrt{3})$. Find the image of $(1, 1)$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['1 - \sqrt{3}', '1 + \sqrt{3}'] }
+  solution: |
+    The rotation by $\theta$ has matrix $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$, and the dilation multiplies every entry by $k$. So the combined matrix has the form $\begin{bmatrix} a & -b \\ b & a \end{bmatrix}$, with $a = k\cos\theta$ and $b = k\sin\theta$.
+
+    It maps $(2, 0)$ to $(2a, 2b) = (2, 2\sqrt{3})$, so $a = 1$ and $b = \sqrt{3}$. The image of $(1, 1)$ is $(a - b, b + a) = (1 - \sqrt{3}, 1 + \sqrt{3})$.
+
+    (The transformation is a rotation by $60^\circ$ and a dilation by factor 2.)
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        M = Matrix([[a, -b], [b, a]])
+        s = solve(list(M*Matrix([2, 0]) - Matrix([2, 2*sqrt(3)])), [a, b], dict=True)[0]
+        return {"a": list(M.subs(s)*Matrix([1, 1]))}
+
+- id: spec.matrices.sq.nonzero-solutions-k
+  title: "When a Homogeneous System Has Other Solutions"
+  pool: section-quiz
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Consider the system $kx + 2y = 0$, $2x + (k - 3)y = 0$.
+  parts:
+    - id: a
+      prompt: Every $k$ for which the system has a solution other than $x = y = 0$
+      answer: { type: set, key: ['-1', '4'] }
+    - id: b
+      prompt: For the positive value of $k$, the value of $y$ when $x = 1$
+      answer: { type: numeric, key: -2 }
+  solution: |
+    $x = y = 0$ is always a solution. If the coefficient matrix has an inverse, it is the only one, so other solutions need
+    $$\det\begin{bmatrix} k & 2 \\ 2 & k - 3 \end{bmatrix} = k^2 - 3k - 4 = (k - 4)(k + 1) = 0.$$
+    So $k = 4$ or $k = -1$. Then the two equations are multiples of each other, and there are infinitely many solutions.
+
+    With $k = 4$, the first equation is $4x + 2y = 0$, so $y = -2x$, and $x = 1$ gives $y = -2$. (The second, $2x + y = 0$, says the same.)
+  verify: |
+    def answers():
+        k, x, y = symbols("k x y")
+        ks = sorted(solve(Matrix([[k, 2], [2, k - 3]]).det(), k))
+        kp = max(ks)
+        s = solve([kp*x + 2*y, 2*x + (kp - 3)*y, x - 1], [x, y], dict=True)[0]
+        return {"a": ks, "b": s[y]}
+
 # ─────────────── Tier 4 ───────────────
 - id: spec.matrices.sq.two-quarter-turns-about-points
   title: "Two Quarter Turns About Different Centers"
