@@ -7,7 +7,7 @@ Convention for a question's `verify` field (Python):
         # params are the variant's parameters ({} for questions without variants)
         return {"a": sympy_value, "b": [x, y], "c": "option-id"}
 
-Values may be SymPy expressions, ints, Fractions/Rationals, lists (vectors, lists, sets) or
+Values may be SymPy expressions, Matrices (matrix answers), ints, Fractions/Rationals, lists (vectors, lists, sets) or
 strings (MCQ option IDs). The Node side (packages/content/src/verify.ts) checks each value
 against the question's answer key using the app's own checker.
 
@@ -31,6 +31,9 @@ import verify_geometry  # noqa: E402
 
 
 def to_payload(value):
+    if isinstance(value, sympy.MatrixBase):
+        # SymPy's default \left[\begin{matrix}…\right] doesn't parse as a matrix in the checker; bmatrix does.
+        return {"kind": "latex", "value": sympy.latex(value, mat_str="bmatrix", mat_delim="")}
     if isinstance(value, str):
         return {"kind": "choice", "value": value}
     if isinstance(value, (list, tuple)):

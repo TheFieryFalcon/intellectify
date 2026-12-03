@@ -1,0 +1,425 @@
+# Composing and inverting transformations (2.2.7, 2.2.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.composition.matrix-of-a-then-b
+  title: "Matrix for A Followed by B"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { A: '\begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}', B: '\begin{bmatrix} 0 & 1 \\ -1 & 3 \end{bmatrix}', a: '[[1,2],[0,1]]', b: '[[0,1],[-1,3]]', p: 0, q: 1, r: -1, s: 1 }
+    - { A: '\begin{bmatrix} 2 & 0 \\ 1 & -1 \end{bmatrix}', B: '\begin{bmatrix} 1 & 3 \\ 0 & 2 \end{bmatrix}', a: '[[2,0],[1,-1]]', b: '[[1,3],[0,2]]', p: 5, q: -3, r: 2, s: -2 }
+    - { A: '\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}', B: '\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}', a: '[[0,-1],[1,0]]', b: '[[3,0],[0,2]]', p: 0, q: -3, r: 2, s: 0 }
+  stem: |
+    A transformation with matrix $A = {{A}}$ is followed by one with matrix $B = {{B}}$. Find the matrix of the composition.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['{{p}}', '{{q}}'], ['{{r}}', '{{s}}']] }
+  solution: |
+    A point $X$ goes to $AX$ and then to $B(AX) = (BA)X$. The first matrix goes on the right:
+    $$BA = \begin{bmatrix} {{p}} & {{q}} \\ {{r}} & {{s}} \end{bmatrix}.$$
+  verify: |
+    def answers(A, B, a, b, p, q, r, s):
+        x, y = symbols("x y")
+        X = Matrix([x, y])
+        img = Matrix(sympify(b))*(Matrix(sympify(a))*X)
+        return {"a": Matrix([[img[i].coeff(v) for v in (x, y)] for i in range(2)])}
+
+- id: spec.matrices.composition.undo-a-transformation
+  title: "Matrix of an Inverse Transformation"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Inverse transformations"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { T: 'the rotation by $30^\circ$ anticlockwise about the origin', kind: rot, p1: 30, p2: 0, a: '\frac{\sqrt{3}}{2}', b: '\frac{1}{2}', c: '-\frac{1}{2}', d: '\frac{\sqrt{3}}{2}' }
+    - { T: 'the dilation by factor 2 in the $x$-direction and $\frac{1}{3}$ in the $y$-direction', kind: dil, p1: 2, p2: '1/3', a: '\frac{1}{2}', b: '0', c: '0', d: '3' }
+    - { T: 'the rotation by $90^\circ$ anticlockwise about the origin', kind: rot, p1: 90, p2: 0, a: '0', b: '1', c: '-1', d: '0' }
+  stem: |
+    Find the matrix of the transformation that undoes {{T}}.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['{{a}}', '{{b}}'], ['{{c}}', '{{d}}']], form: [exact] }
+  solution: |
+    The inverse transformation has the inverse matrix. A rotation is undone by rotating back the same angle, and a dilation by dividing by each factor:
+    $$\begin{bmatrix} {{a}} & {{b}} \\ {{c}} & {{d}} \end{bmatrix}.$$
+  verify: |
+    def answers(T, kind, p1, p2, a, b, c, d):
+        if kind == "rot":
+            t = rad(p1)
+            M = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        else:
+            M = Matrix([[sympify(p1), 0], [0, sympify(p2)]])
+        return {"a": simplify(M.inv())}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.composition.reflect-then-rotate
+  title: "Reflect in the x-Axis, Then Rotate 90°"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Find the single matrix for a reflection in the $x$-axis followed by a rotation of $90^\circ$ anticlockwise about the origin.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['0', '1'], ['1', '0']] }
+  solution: |
+    Reflection $F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ first, then rotation $R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$:
+    $$RF = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},$$
+    which is the reflection in $y = x$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        # Do it point by point: reflect (x, y) → (x, −y), then rotate (u, v) → (−v, u).
+        u, v = x, -y
+        img = [-v, u]
+        return {"a": Matrix([[e.coeff(w) for w in (x, y)] for e in img])}
+
+- id: spec.matrices.composition.where-did-it-come-from
+  title: "Finding a Point From Its Image After Two Steps"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Inverse transformations"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  stem: |
+    A point $P$ is reflected in the $y$-axis and then dilated by factor 3 in the $y$-direction. Its image is $(6, -9)$. Find $P$.
+  parts:
+    - id: a
+      prompt: $P =$
+      answer: { type: vector, key: ['-6', '-3'] }
+  solution: |
+    Undo the steps in reverse order. Undo the dilation (divide $y$ by 3): $(6, -3)$. Undo the reflection (reflect in the $y$-axis again): $(-6, -3)$.
+
+    With matrices: the composition is $\begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix}\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} -1 & 0 \\ 0 & 3 \end{bmatrix}$, and its inverse gives $P = \begin{bmatrix} -1 & 0 \\ 0 & \tfrac{1}{3} \end{bmatrix}\begin{bmatrix} 6 \\ -9 \end{bmatrix} = \begin{bmatrix} -6 \\ -3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        M = Matrix([[1, 0], [0, 3]])*Matrix([[-1, 0], [0, 1]])
+        sol = solve(list(M*Matrix([x, y]) - Matrix([6, -9])), [x, y], dict=True)[0]
+        return {"a": [sol[x], sol[y]]}
+
+- id: spec.matrices.composition.order-changes-the-image
+  title: "Same Two Transformations, Different Order"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Order of composition"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1320 }
+  stem: |
+    $F$ is the reflection in the $x$-axis and $R$ is the rotation by $90^\circ$ anticlockwise about the origin.
+  parts:
+    - id: a
+      prompt: Image of $(2, 5)$ under $F$ followed by $R$
+      answer: { type: vector, key: ['5', '2'] }
+    - id: b
+      prompt: Image of $(2, 5)$ under $R$ followed by $F$
+      answer: { type: vector, key: ['-5', '-2'] }
+  solution: |
+    (a) $F$: $(2, 5) \to (2, -5)$. Then $R$: $(2, -5) \to (5, 2)$.
+
+    (b) $R$: $(2, 5) \to (-5, 2)$. Then $F$: $(-5, 2) \to (-5, -2)$.
+
+    The matrices are $RF = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ (reflection in $y = x$) and $FR = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}$ (reflection in $y = -x$): different, so order matters.
+  verify: |
+    def answers():
+        F = Matrix([[1, 0], [0, -1]])
+        R = Matrix([[0, -1], [1, 0]])
+        P = Matrix([2, 5])
+        return {"a": list(R*(F*P)), "b": list(F*(R*P))}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.composition.matrix-from-two-images
+  title: "A Matrix From the Images of Two Points"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Finding a transformation from images"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A linear transformation maps $(2, 1)$ to $(3, 4)$ and $(1, 1)$ to $(1, 3)$. Find its matrix.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['2', '-1'], ['1', '2']] }
+  solution: |
+    Put the points side by side as columns: $M\begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 \\ 4 & 3 \end{bmatrix}$.
+
+    $\begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$, so
+    $$M = \begin{bmatrix} 3 & 1 \\ 4 & 3 \end{bmatrix}\begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        M = MatrixSymbol("M", 2, 2).as_explicit()
+        eqs = list(M*Matrix([2, 1]) - Matrix([3, 4])) + list(M*Matrix([1, 1]) - Matrix([1, 3]))
+        return {"a": M.subs(solve(eqs, list(M), dict=True)[0])}
+
+- id: spec.matrices.composition.two-reflections-one-rotation
+  title: "Reflect in y = x, Then in the x-Axis"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    A reflection in $y = x$ is followed by a reflection in the $x$-axis. The result is a rotation about the origin by $\theta$, where $-180^\circ < \theta \le 180^\circ$. Find $\theta$ in degrees.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: numeric, key: '-90' }
+  solution: |
+    $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$.
+
+    Matching $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$: $\cos\theta = 0$ and $\sin\theta = -1$, so $\theta = -90^\circ$, a quarter turn clockwise.
+  verify: |
+    def answers():
+        M = Matrix([[1, 0], [0, -1]])*Matrix([[0, 1], [1, 0]])
+        assert M[0, 0] == M[1, 1] and M[0, 1] == -M[1, 0]
+        return {"a": deg(atan2(M[1, 0], M[0, 0]))}
+
+- id: spec.matrices.composition.three-steps-with-a-translation
+  title: "Reflect, Translate, Then Rotate"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    The point $(2, 4)$ is reflected in the $y$-axis, then translated by $\begin{bmatrix} 3 \\ -1 \end{bmatrix}$, then rotated $90^\circ$ anticlockwise about the origin. Find its final image.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-3', '1'] }
+  solution: |
+    Reflect: $(2, 4) \to (-2, 4)$. Translate: $(-2 + 3, 4 - 1) = (1, 3)$. Rotate: $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 1 \\ 3 \end{bmatrix} = \begin{bmatrix} -3 \\ 1 \end{bmatrix}$.
+
+    The final image is $(-3, 1)$.
+  verify: |
+    def answers():
+        P = Matrix([[-1, 0], [0, 1]])*Matrix([2, 4]) + Matrix([3, -1])
+        t = pi/2
+        return {"a": list(Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])*P)}
+
+- id: spec.matrices.composition.preimage-under-composition
+  title: "The Point That Lands on (6, 3)"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Inverse transformations"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $T$ is a rotation of $90^\circ$ anticlockwise about the origin followed by a dilation by factor 2 in the $x$-direction. Find the point that $T$ maps to $(6, 3)$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['3', '-3'] }
+  solution: |
+    $T$ has matrix $DR = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & -2 \\ 1 & 0 \end{bmatrix}$.
+
+    $\det(DR) = 2$, so $(DR)^{-1} = \dfrac{1}{2}\begin{bmatrix} 0 & 2 \\ -1 & 0 \end{bmatrix}$, and the point is $\dfrac{1}{2}\begin{bmatrix} 0 & 2 \\ -1 & 0 \end{bmatrix}\begin{bmatrix} 6 \\ 3 \end{bmatrix} = \begin{bmatrix} 3 \\ -3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        T = Matrix([[2, 0], [0, 1]])*Matrix([[0, -1], [1, 0]])
+        sol = solve(list(T*Matrix([x, y]) - Matrix([6, 3])), [x, y], dict=True)[0]
+        return {"a": [sol[x], sol[y]]}
+
+- id: spec.matrices.composition.parabola-reflected-and-moved
+  title: "Reflecting and Translating y = x²"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Order of composition"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    The parabola $y = x^2$ is reflected in the $x$-axis and then translated by $\begin{bmatrix} 2 \\ 3 \end{bmatrix}$. Find the equation of its image.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 3 - (x - 2)^2', vars: { x: {}, y: {} } }
+  solution: |
+    A point $(x, y)$ goes to $(x, -y)$ and then to $(x', y') = (x + 2, -y + 3)$. So $x = x' - 2$ and $y = 3 - y'$.
+
+    Substitute into $y = x^2$: $3 - y' = (x' - 2)^2$. The image is $y = 3 - (x - 2)^2$.
+  verify: |
+    def answers():
+        x, y, X, Y = symbols("x y X Y")
+        # Image point (X, Y) = (x + 2, −y + 3); solve back for x and y.
+        back = solve([X - (x + 2), Y - (-y + 3)], [x, y], dict=True)[0]
+        img = solve(back[y] - back[x]**2, Y)[0]
+        return {"a": Eq(y, img.subs(X, x))}
+
+- id: spec.matrices.composition.undo-two-steps
+  title: "Undoing a Reflection and a Dilation"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Inverse transformations"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $T$ is a reflection in $y = x$ followed by a dilation by factor 3 in the $y$-direction. Find the matrix of the transformation that undoes $T$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['0', '\frac{1}{3}'], ['1', '0']] }
+  solution: |
+    $T$ has matrix $DF = \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix}\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 3 & 0 \end{bmatrix}$.
+
+    Undoing it means undoing the dilation first, then the reflection: $(DF)^{-1} = F^{-1}D^{-1} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & \tfrac{1}{3} \end{bmatrix} = \begin{bmatrix} 0 & \tfrac{1}{3} \\ 1 & 0 \end{bmatrix}$.
+  verify: |
+    def answers():
+        T = Matrix([[1, 0], [0, 3]])*Matrix([[0, 1], [1, 0]])
+        return {"a": T.inv()}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.composition.center-of-rotate-and-shift
+  title: "The Center of a Rotation Then a Shift"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    A rotation of $60^\circ$ anticlockwise about the origin is followed by the translation $\begin{bmatrix} 2 \\ 0 \end{bmatrix}$. The result is a rotation about some point $C$. Find $C$.
+  parts:
+    - id: a
+      prompt: $C =$
+      answer: { type: vector, key: ['1', '\sqrt{3}'], form: [exact] }
+  solution: |
+    The center of a rotation is the one point that doesn't move. So solve $RX + \begin{bmatrix} 2 \\ 0 \end{bmatrix} = X$, that is $(I - R)X = \begin{bmatrix} 2 \\ 0 \end{bmatrix}$.
+
+    $I - R = \begin{bmatrix} \tfrac{1}{2} & \tfrac{\sqrt{3}}{2} \\ -\tfrac{\sqrt{3}}{2} & \tfrac{1}{2} \end{bmatrix}$ has determinant $\tfrac{1}{4} + \tfrac{3}{4} = 1$, so
+    $$X = \begin{bmatrix} \tfrac{1}{2} & -\tfrac{\sqrt{3}}{2} \\ \tfrac{\sqrt{3}}{2} & \tfrac{1}{2} \end{bmatrix}\begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ \sqrt{3} \end{bmatrix}.$$
+    $C = (1, \sqrt{3})$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        t = pi/3
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        X = Matrix([x, y])
+        sol = solve(list(R*X + Matrix([2, 0]) - X), [x, y], dict=True)[0]
+        return {"a": [simplify(sol[x]), simplify(sol[y])]}
+
+- id: spec.matrices.composition.rotation-commuting-with-reflections
+  title: "A Rotation That Swaps the Order of Two Reflections"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Order of composition"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    $R$ is the rotation by $\theta$ about the origin, where $0^\circ \le \theta < 360^\circ$. Rotating by $R$ and then reflecting in the line $y = x$ has the same effect as reflecting in the $x$-axis and then rotating by $R$. Find every possible $\theta$, in degrees.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: set, key: ['45', '225'] }
+  solution: |
+    The condition is $F_{45^\circ}R = RF_{0}$, with $F_{45^\circ} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ and $F_0 = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$.
+
+    $F_{45^\circ}R = \begin{bmatrix} \sin\theta & \cos\theta \\ \cos\theta & -\sin\theta \end{bmatrix}$ and $RF_0 = \begin{bmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{bmatrix}$.
+
+    These are equal when $\sin\theta = \cos\theta$, so $\tan\theta = 1$: $\theta = 45^\circ$ or $225^\circ$.
+  verify: |
+    def answers():
+        import math
+        t = symbols("t", real=True)
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        D = Matrix([[0, 1], [1, 0]])*R - R*Matrix([[1, 0], [0, -1]])
+        sols = sorted(solveset(D[0, 0], t, Interval.Ropen(0, 2*pi)), key=float)
+        assert all(simplify(D.subs(t, v)) == zeros(2) for v in sols)
+        g = lambda v: math.sin(v) - math.cos(v)
+        grid = [2*math.pi*i/20000 for i in range(20001)]
+        assert len(sols) == sum(1 for p, q in zip(grid, grid[1:]) if g(p)*g(q) < 0), "a root is missing"
+        return {"a": [deg(v) for v in sols]}
+
+- id: spec.matrices.composition.line-before-transformation
+  title: "Finding a Line From Its Image"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Inverse transformations"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A line $\ell$ is reflected in $y = x$ and then dilated by factor 2 from the origin. Its image is the line $y = 4x - 6$. Find the equation of $\ell$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = \frac{x + 3}{4}', vars: { x: {}, y: {} } }
+  solution: |
+    The composition maps $(x, y) \to (y, x) \to (2y, 2x)$. So a point $(x, y)$ of $\ell$ has image $(x', y') = (2y, 2x)$, which lies on $y' = 4x' - 6$:
+    $$2x = 4(2y) - 6, \quad\text{so}\quad x = 4y - 3.$$
+    $\ell$ is $y = \dfrac{x + 3}{4}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        M = 2*eye(2)*Matrix([[0, 1], [1, 0]])
+        img = M*Matrix([x, y])
+        return {"a": Eq(y, solve(img[1] - (4*img[0] - 6), y)[0])}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.matrices.composition.square-root-of-quarter-turn
+  title: "Transformations Whose Square Is a Quarter Turn"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    $R$ is the rotation of $90^\circ$ anticlockwise about the origin. Find every real $2 \times 2$ matrix $M$ such that doing $M$ twice is the same as doing $R$, and prove there are no others.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: commute, description: "Finds a restriction on M, such as M commuting with M² = R, so MR = RM", points: 2, dimension: reasoning }
+          - { id: form, description: "Deduces from MR = RM that M has the form [[a, −b], [b, a]] (or an equivalent form)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves M² = R to get M = ±(1/√2)[[1, −1], [1, 1]]", points: 2, dimension: reasoning }
+          - { id: answer, description: "States the two answers, the rotations by 45° and by 225° (−135°), and that no others exist", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ and we need $M^2 = R$.
+
+    $M$ commutes with $M^2 = R$: $MR = M^3 = RM$. With $M = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, $MR = \begin{bmatrix} b & -a \\ d & -c \end{bmatrix}$ and $RM = \begin{bmatrix} -c & -d \\ a & b \end{bmatrix}$. So $c = -b$ and $d = a$: $M = \begin{bmatrix} a & b \\ -b & a \end{bmatrix}$.
+
+    Then $M^2 = \begin{bmatrix} a^2 - b^2 & 2ab \\ -2ab & a^2 - b^2 \end{bmatrix} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, so $a^2 = b^2$ and $ab = -\tfrac{1}{2}$. So $b = -a$ and $a^2 = \tfrac{1}{2}$.
+
+    $M = \pm\dfrac{1}{\sqrt{2}}\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}$: the rotation by $45^\circ$ or by $225^\circ$ about the origin, and no others.
+
+- id: spec.matrices.composition.three-reflections
+  title: "Three Reflections in a Row"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    A point is reflected in the line through the origin at $10^\circ$ to the positive $x$-axis, then in the line at $40^\circ$, then in the line at $70^\circ$. The result is a single reflection in a line through the origin at angle $\alpha$, where $0^\circ \le \alpha < 180^\circ$. Find $\alpha$ in degrees.
+  parts:
+    - id: a
+      prompt: $\alpha =$
+      answer: { type: numeric, key: '40' }
+  solution: |
+    Write $F_\theta$ for the reflection in the line at angle $\theta$. Multiplying the matrices (with the compound angle formulas):
+    $$F_\beta F_\alpha = \begin{bmatrix} \cos 2\beta & \sin 2\beta \\ \sin 2\beta & -\cos 2\beta \end{bmatrix}\begin{bmatrix} \cos 2\alpha & \sin 2\alpha \\ \sin 2\alpha & -\cos 2\alpha \end{bmatrix} = \begin{bmatrix} \cos 2(\beta - \alpha) & -\sin 2(\beta - \alpha) \\ \sin 2(\beta - \alpha) & \cos 2(\beta - \alpha) \end{bmatrix},$$
+    the rotation by $2(\beta - \alpha)$. So the first two reflections make the rotation by $2(40^\circ - 10^\circ) = 60^\circ$.
+
+    In the same way, $F_\gamma R_\varphi = \begin{bmatrix} \cos(2\gamma - \varphi) & \sin(2\gamma - \varphi) \\ \sin(2\gamma - \varphi) & -\cos(2\gamma - \varphi) \end{bmatrix} = F_{\gamma - \varphi/2}$. With $\gamma = 70^\circ$ and $\varphi = 60^\circ$, the result is $F_{40^\circ}$: $\alpha = 40^\circ$.
+  verify: |
+    def answers():
+        F = lambda d: Matrix([[cos(2*rad(d)), sin(2*rad(d))], [sin(2*rad(d)), -cos(2*rad(d))]])
+        M = F(70)*F(40)*F(10)
+        Mn = M.evalf(40)
+        assert abs(Mn.det() + 1) < 1e-30 and max(abs(v) for v in (Mn*Mn - eye(2))) < 1e-30
+        a = (atan2(Mn[1, 0], Mn[0, 0])*180/pi/2).evalf(40) % 180
+        return {"a": nsimplify(a, rational=True, tolerance=1e-25)}
+
+- id: spec.matrices.composition.fixed-points-of-rotate-then-reflect
+  title: "Points Unmoved by a Rotation Then a Reflection"
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Every point is rotated $90^\circ$ anticlockwise about the origin and then reflected in the line $y = 2x$. The points that end where they started form a line. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = \frac{x}{3}', vars: { x: {}, y: {} } }
+  solution: |
+    The reflection in $y = 2x$ has $\cos 2\theta = -\tfrac{3}{5}$ and $\sin 2\theta = \tfrac{4}{5}$ (from $\tan\theta = 2$), so
+    $$M = FR = \begin{bmatrix} -\tfrac{3}{5} & \tfrac{4}{5} \\ \tfrac{4}{5} & \tfrac{3}{5} \end{bmatrix}\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} \tfrac{4}{5} & \tfrac{3}{5} \\ \tfrac{3}{5} & -\tfrac{4}{5} \end{bmatrix}.$$
+    This has the reflection form with $\cos 2\varphi = \tfrac{4}{5}$, $\sin 2\varphi = \tfrac{3}{5}$, so the composition is itself a reflection, and its unmoved points are its mirror line.
+
+    Solving $MX = X$: $\tfrac{4}{5}x + \tfrac{3}{5}y = x$ gives $3y = x$. The line is $y = \dfrac{x}{3}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        u = Matrix([1, 2]) / sqrt(5)
+        X = Matrix([x, y])
+        R = Matrix([[0, -1], [1, 0]])
+        RX = R*X
+        img = 2*(RX.dot(u))*u - RX
+        eqs = [e for e in simplify(img - X) if e != 0]
+        sol = solve(eqs, y, dict=True)
+        assert len(sol) == 1
+        return {"a": Eq(y, sol[0][y])}

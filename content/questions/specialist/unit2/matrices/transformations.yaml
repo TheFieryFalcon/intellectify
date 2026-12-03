@@ -1,0 +1,647 @@
+# Transformations of the plane (2.2.4, 2.2.5, 2.2.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.transformations.translate-a-point
+  title: "Translating a Point by a Column Vector"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Translations"
+  rating: 1020
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { px: 3, py: -2, h: -5, k: 4, x: -2, y: 2 }
+    - { px: -1, py: 6, h: 2, k: -3, x: 1, y: 3 }
+    - { px: 0, py: 4, h: -3, k: -7, x: -3, y: -3 }
+  stem: |
+    Find the image of $P({{px}}, {{py}})$ under the translation by $\begin{bmatrix} {{h}} \\ {{k}} \end{bmatrix}$.
+  parts:
+    - id: a
+      prompt: $P' =$
+      answer: { type: vector, key: ['{{x}}', '{{y}}'] }
+  solution: |
+    Add the vector: $P' = \begin{bmatrix} {{px}} \\ {{py}} \end{bmatrix} + \begin{bmatrix} {{h}} \\ {{k}} \end{bmatrix} = \begin{bmatrix} {{x}} \\ {{y}} \end{bmatrix}$, so $P' = ({{x}}, {{y}})$.
+  verify: |
+    def answers(px, py, h, k, x, y):
+        v = Matrix([px, py]) + Matrix([h, k])
+        return {"a": list(v)}
+
+- id: spec.matrices.transformations.image-under-a-matrix
+  title: "Image of a Point Under a Matrix"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { M: '\begin{bmatrix} 2 & -1 \\ 3 & 4 \end{bmatrix}', m: '[[2,-1],[3,4]]', px: 1, py: 5, x: -3, y: 23 }
+    - { M: '\begin{bmatrix} 0 & 3 \\ -2 & 1 \end{bmatrix}', m: '[[0,3],[-2,1]]', px: -2, py: 4, x: 12, y: 8 }
+    - { M: '\begin{bmatrix} -1 & 2 \\ 5 & 0 \end{bmatrix}', m: '[[-1,2],[5,0]]', px: 3, py: -3, x: -9, y: 15 }
+  stem: |
+    The linear transformation with matrix ${{M}}$ maps $P({{px}}, {{py}})$ to $P'$. Find $P'$.
+  parts:
+    - id: a
+      prompt: $P' =$
+      answer: { type: vector, key: ['{{x}}', '{{y}}'] }
+  solution: |
+    ${{M}}\begin{bmatrix} {{px}} \\ {{py}} \end{bmatrix} = \begin{bmatrix} {{x}} \\ {{y}} \end{bmatrix}$, so $P' = ({{x}}, {{y}})$.
+  verify: |
+    def answers(M, m, px, py, x, y):
+        return {"a": list(Matrix(sympify(m))*Matrix([px, py]))}
+
+- id: spec.matrices.transformations.standard-reflection-matrix
+  title: "Matrix of a Reflection in an Axis or Diagonal"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Reflections in lines through the origin"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { line: 'the $x$-axis', deg: 0, a: 1, b: 0, c: 0, d: -1 }
+    - { line: 'the $y$-axis', deg: 90, a: -1, b: 0, c: 0, d: 1 }
+    - { line: 'the line $y = -x$', deg: 135, a: 0, b: -1, c: -1, d: 0 }
+  stem: |
+    Write down the matrix of the reflection in {{line}}.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['{{a}}', '{{b}}'], ['{{c}}', '{{d}}']] }
+  solution: |
+    The columns are the images of $\begin{bmatrix} 1 \\ 0 \end{bmatrix}$ and $\begin{bmatrix} 0 \\ 1 \end{bmatrix}$ in the mirror line: $\begin{bmatrix} {{a}} \\ {{c}} \end{bmatrix}$ and $\begin{bmatrix} {{b}} \\ {{d}} \end{bmatrix}$. So the matrix is $\begin{bmatrix} {{a}} & {{b}} \\ {{c}} & {{d}} \end{bmatrix}$.
+  verify: |
+    def answers(line, deg, a, b, c, d):
+        # Reflect each unit vector in the line through the origin with direction u: v → 2(v·u)u − v.
+        u = Matrix([cos(rad(deg)), sin(rad(deg))])
+        img = lambda v: 2*(v.dot(u))*u - v
+        return {"a": simplify(Matrix.hstack(img(Matrix([1, 0])), img(Matrix([0, 1]))))}
+
+- id: spec.matrices.transformations.matrix-from-unit-images
+  title: "A Matrix From the Images of i and j"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1200
+  responseSkills: { calculation: 1150, reading: 1160 }
+  stem: |
+    A linear transformation maps $(1, 0)$ to $(3, -1)$ and $(0, 1)$ to $(2, 5)$. Find its matrix.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['3', '2'], ['-1', '5']] }
+  solution: |
+    The columns of the matrix are the images of $(1, 0)$ and $(0, 1)$: $\begin{bmatrix} 3 & 2 \\ -1 & 5 \end{bmatrix}$.
+  verify: |
+    def answers():
+        M = MatrixSymbol("M", 2, 2).as_explicit()
+        eqs = list(M*Matrix([1, 0]) - Matrix([3, -1])) + list(M*Matrix([0, 1]) - Matrix([2, 5]))
+        return {"a": M.subs(solve(eqs, list(M), dict=True)[0])}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.transformations.rotate-a-point
+  title: "Rotating a Point About the Origin"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { px: 2, py: 4, deg: 60, turn: '$60^\circ$ anticlockwise', x: '1-2\sqrt{3}', y: '2+\sqrt{3}' }
+    - { px: 4, py: 2, deg: -90, turn: '$90^\circ$ clockwise', x: '2', y: '-4' }
+    - { px: -2, py: 6, deg: 180, turn: '$180^\circ$', x: '2', y: '-6' }
+    - { px: 6, py: 0, deg: 135, turn: '$135^\circ$ anticlockwise', x: '-3\sqrt{2}', y: '3\sqrt{2}' }
+  stem: |
+    Find the image of $P({{px}}, {{py}})$ under the rotation about the origin by {{turn}}.
+  parts:
+    - id: a
+      prompt: $P' =$
+      answer: { type: vector, key: ['{{x}}', '{{y}}'], form: [exact] }
+  solution: |
+    Use $R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$ with $\theta = {{deg}}^\circ$ (clockwise turns are negative). Multiplying, $P' = \left({{x}}, {{y}}\right)$.
+  verify: |
+    def answers(px, py, deg, turn, x, y):
+        t = rad(deg)
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        return {"a": list(R*Matrix([px, py]))}
+
+- id: spec.matrices.transformations.dilate-a-triangle
+  title: "Dilating a Triangle"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Dilations"
+  rating: 1260
+  responseSkills: { calculation: 1210, reading: 1220 }
+  stem: |
+    A triangle has vertices $(1, 2)$, $(-2, 4)$ and $(3, -6)$. Find the vertices of its image under the dilation by factor 3 in the $x$-direction and factor $\dfrac{1}{2}$ in the $y$-direction.
+  parts:
+    - id: a
+      prompt: Vertices
+      answer: { type: set, element: point, key: ['(3, 1)', '(-6, 2)', '(9, -3)'] }
+  solution: |
+    The matrix is $\begin{bmatrix} 3 & 0 \\ 0 & \tfrac{1}{2} \end{bmatrix}$, which maps $(x, y)$ to $\left(3x, \tfrac{1}{2}y\right)$. The vertices go to $(3, 1)$, $(-6, 2)$ and $(9, -3)$.
+  verify: |
+    def answers():
+        D = Matrix([[3, 0], [0, Rational(1, 2)]])
+        return {"a": [Tuple(*(D*Matrix(p))) for p in [[1, 2], [-2, 4], [3, -6]]]}
+
+- id: spec.matrices.transformations.reflect-in-thirty-degree-line
+  title: "Reflection in y = x/√3"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Reflections in lines through the origin"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  stem: |
+    Find the matrix of the reflection in the line $y = \dfrac{x}{\sqrt{3}}$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['\frac{1}{2}', '\frac{\sqrt{3}}{2}'], ['\frac{\sqrt{3}}{2}', '-\frac{1}{2}']], form: [exact] }
+  solution: |
+    The line has gradient $\tan\theta = \dfrac{1}{\sqrt{3}}$, so $\theta = 30^\circ$ and $2\theta = 60^\circ$:
+    $$\begin{bmatrix} \cos 60^\circ & \sin 60^\circ \\ \sin 60^\circ & -\cos 60^\circ \end{bmatrix} = \begin{bmatrix} \tfrac{1}{2} & \tfrac{\sqrt{3}}{2} \\ \tfrac{\sqrt{3}}{2} & -\tfrac{1}{2} \end{bmatrix}.$$
+  verify: |
+    def answers():
+        u = Matrix([sqrt(3), 1]) / 2
+        img = lambda v: 2*(v.dot(u))*u - v
+        return {"a": simplify(Matrix.hstack(img(Matrix([1, 0])), img(Matrix([0, 1]))))}
+
+- id: spec.matrices.transformations.angle-from-rotation-matrix
+  title: "Reading the Angle of a Rotation Matrix"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1350
+  responseSkills: { calculation: 1300, reading: 1310 }
+  stem: |
+    The matrix $\begin{bmatrix} -\tfrac{1}{2} & -\tfrac{\sqrt{3}}{2} \\ \tfrac{\sqrt{3}}{2} & -\tfrac{1}{2} \end{bmatrix}$ is the rotation about the origin by $\theta$ anticlockwise, where $0^\circ \le \theta < 360^\circ$. Find $\theta$ in degrees.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: numeric, key: '120' }
+  solution: |
+    Matching with $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$: $\cos\theta = -\dfrac{1}{2}$ and $\sin\theta = \dfrac{\sqrt{3}}{2}$. The sine is positive and the cosine negative, so $\theta$ is in the second quadrant: $\theta = 120^\circ$.
+  verify: |
+    def answers():
+        c, s = -Rational(1, 2), sqrt(3)/2
+        return {"a": deg(atan2(s, c))}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.transformations.mirror-from-matrix
+  title: "Finding the Mirror Line From a Reflection Matrix"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Reflections in lines through the origin"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    $\begin{bmatrix} -\tfrac{5}{13} & \tfrac{12}{13} \\ \tfrac{12}{13} & \tfrac{5}{13} \end{bmatrix}$ is the matrix of a reflection in a line through the origin. Find the gradient of the mirror line.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{3}{2}' }
+  solution: |
+    Matching with $\begin{bmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{bmatrix}$: $\cos 2\theta = -\dfrac{5}{13}$ and $\sin 2\theta = \dfrac{12}{13}$.
+
+    Then $\cos^2\theta = \dfrac{1 + \cos 2\theta}{2} = \dfrac{4}{13}$ and $2\sin\theta\cos\theta = \dfrac{12}{13}$, so $\tan\theta = \dfrac{2\sin\theta\cos\theta}{2\cos^2\theta} = \dfrac{12/13}{8/13} = \dfrac{3}{2}$.
+
+    (Or: points on the mirror line are unchanged, so solve $F\begin{bmatrix} 1 \\ m \end{bmatrix} = \begin{bmatrix} 1 \\ m \end{bmatrix}$: $-\tfrac{5}{13} + \tfrac{12}{13}m = 1$ gives $m = \tfrac{3}{2}$.)
+  verify: |
+    def answers():
+        m = symbols("m")
+        F = Matrix([[-5, 12], [12, 5]]) / 13
+        sol = solve(list(F*Matrix([1, m]) - Matrix([1, m])), m, dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][m]}
+
+- id: spec.matrices.transformations.dilate-a-hyperbola
+  title: "Image of y = 1/x Under a Dilation"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Dilations"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  stem: |
+    Find the equation of the image of $y = \dfrac{1}{x}$ under the dilation $(x, y) \to \left(3x, \dfrac{y}{2}\right)$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = \frac{3}{2x}', vars: { x: { avoid: [0] }, y: {} } }
+  solution: |
+    The image point is $(x', y') = \left(3x, \dfrac{y}{2}\right)$, so $x = \dfrac{x'}{3}$ and $y = 2y'$.
+
+    Substitute into $y = \dfrac{1}{x}$: $2y' = \dfrac{3}{x'}$. Dropping the dashes, the image is $y = \dfrac{3}{2x}$.
+  verify: |
+    def answers():
+        x, y, X, Y = symbols("x y X Y")
+        D = Matrix([[3, 0], [0, Rational(1, 2)]])
+        pre = D.inv()*Matrix([X, Y])
+        img = solve(Eq(pre[1], 1/pre[0]), Y)[0]
+        return {"a": Eq(y, img.subs(X, x))}
+
+- id: spec.matrices.transformations.rotate-a-circle
+  title: "Rotating a Circle a Quarter Turn"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  stem: |
+    The circle $(x - 3)^2 + y^2 = 4$ is rotated $90^\circ$ anticlockwise about the origin. Find the equation of its image.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^2 + (y - 3)^2 = 4', vars: { x: {}, y: {} } }
+  solution: |
+    A rotation keeps distances, so the image is a circle of the same radius 2. Its center is the image of $(3, 0)$: $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 3 \\ 0 \end{bmatrix} = \begin{bmatrix} 0 \\ 3 \end{bmatrix}$.
+
+    So the image is $x^2 + (y - 3)^2 = 4$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        R = Matrix([[0, -1], [1, 0]])
+        pre = R.inv()*Matrix([x, y])
+        return {"a": Eq(expand((pre[0] - 3)**2 + pre[1]**2), 4)}
+
+- id: spec.matrices.transformations.rotate-a-line-forty-five
+  title: "Rotating the Line x + y = 2 by 45°"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    The line $x + y = 2$ is rotated $45^\circ$ anticlockwise about the origin. Find the equation of its image.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = \sqrt{2}', vars: { x: {}, y: {} } }
+  solution: |
+    Take two points on the line, $(2, 0)$ and $(0, 2)$. With $R_{45^\circ} = \dfrac{1}{\sqrt{2}}\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}$, they go to $(\sqrt{2}, \sqrt{2})$ and $(-\sqrt{2}, \sqrt{2})$.
+
+    Both images have $y = \sqrt{2}$, so the image is the horizontal line $y = \sqrt{2}$. (The line $x + y = 2$ makes $135^\circ$ with the $x$-axis, and turning it $45^\circ$ more makes it horizontal.)
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        t = pi/4
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        pre = R.inv()*Matrix([x, y])
+        e = expand(pre[0] + pre[1] - 2)
+        return {"a": Eq(y, solve(e, y)[0])}
+
+- id: spec.matrices.transformations.complete-a-rotation-matrix
+  title: "Completing a Rotation Matrix"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    $\begin{bmatrix} a & \tfrac{3}{5} \\ b & \tfrac{4}{5} \end{bmatrix}$ is the matrix of a rotation about the origin. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '\frac{4}{5}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '-\frac{3}{5}' }
+  solution: |
+    A rotation matrix has the form $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$. So $\cos\theta = \dfrac{4}{5}$ (bottom right) and $-\sin\theta = \dfrac{3}{5}$ (top right).
+
+    Then $a = \cos\theta = \dfrac{4}{5}$ and $b = \sin\theta = -\dfrac{3}{5}$: a clockwise rotation by about $36.9^\circ$.
+  verify: |
+    def answers():
+        c, s = symbols("c s", real=True)
+        sol = solve([c - Rational(4, 5), -s - Rational(3, 5)], [c, s], dict=True)[0]
+        assert sol[c]**2 + sol[s]**2 == 1
+        return {"a": sol[c], "b": sol[s]}
+
+- id: spec.matrices.transformations.reflect-in-y-equals-two-x
+  title: "Reflecting a Point in y = 2x"
+  skills: { primary: spec.matrices.transformations, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Reflections in lines through the origin"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1460 }
+  stem: |
+    Find the image of $(5, 5)$ under the reflection in the line $y = 2x$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['1', '7'] }
+  solution: |
+    The line makes angle $\theta$ with the $x$-axis where $\tan\theta = 2$, so $\cos\theta = \dfrac{1}{\sqrt{5}}$ and $\sin\theta = \dfrac{2}{\sqrt{5}}$.
+
+    Then $\cos 2\theta = \cos^2\theta - \sin^2\theta = -\dfrac{3}{5}$ and $\sin 2\theta = 2\sin\theta\cos\theta = \dfrac{4}{5}$, so
+    $$F = \begin{bmatrix} -\tfrac{3}{5} & \tfrac{4}{5} \\ \tfrac{4}{5} & \tfrac{3}{5} \end{bmatrix}, \qquad F\begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 1 \\ 7 \end{bmatrix}.$$
+    Check: the midpoint $(3, 6)$ is on $y = 2x$.
+  verify: |
+    def answers():
+        # Reflect by geometry: the foot of the perpendicular from P to the line, then go the same distance again.
+        P = Matrix([5, 5])
+        u = Matrix([1, 2]) / sqrt(5)
+        foot = P.dot(u)*u
+        return {"a": list(simplify(2*foot - P))}
+
+- id: spec.matrices.transformations.square-to-parallelogram
+  title: "The Matrix That Turns a Square Into a Parallelogram"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    A linear transformation maps $(1, 0)$ to $(2, 1)$ and $(1, 1)$ to $(3, 4)$. Find its matrix.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['2', '1'], ['1', '3']] }
+  solution: |
+    $(0, 1) = (1, 1) - (1, 0)$, and a matrix product respects subtraction, so the image of $(0, 1)$ is $(3, 4) - (2, 1) = (1, 3)$.
+
+    The columns are the images of $(1, 0)$ and $(0, 1)$: $\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        M = MatrixSymbol("M", 2, 2).as_explicit()
+        eqs = list(M*Matrix([1, 0]) - Matrix([2, 1])) + list(M*Matrix([1, 1]) - Matrix([3, 4]))
+        return {"a": M.subs(solve(eqs, list(M), dict=True)[0])}
+
+- id: spec.matrices.transformations.rotation-onto-the-axis
+  title: "The Rotation Taking (3, 4) to (5, 0)"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Find the matrix of the rotation about the origin that maps $(3, 4)$ to $(5, 0)$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['\frac{3}{5}', '\frac{4}{5}'], ['-\frac{4}{5}', '\frac{3}{5}']] }
+  solution: |
+    $(3, 4)$ is at distance 5 and angle $\alpha$ with $\cos\alpha = \dfrac{3}{5}$, $\sin\alpha = \dfrac{4}{5}$. To land on the positive $x$-axis it turns by $\theta = -\alpha$, so $\cos\theta = \dfrac{3}{5}$ and $\sin\theta = -\dfrac{4}{5}$:
+    $$R = \begin{bmatrix} \tfrac{3}{5} & \tfrac{4}{5} \\ -\tfrac{4}{5} & \tfrac{3}{5} \end{bmatrix}.$$
+    Check: $R\begin{bmatrix} 3 \\ 4 \end{bmatrix} = \begin{bmatrix} 5 \\ 0 \end{bmatrix}$.
+  verify: |
+    def answers():
+        c, s = symbols("c s", real=True)
+        R = Matrix([[c, -s], [s, c]])
+        sol = solve(list(R*Matrix([3, 4]) - Matrix([5, 0])), [c, s], dict=True)
+        assert len(sol) == 1
+        return {"a": R.subs(sol[0])}
+
+- id: spec.matrices.transformations.rotate-a-parabola
+  title: "Rotating y = x² a Quarter Turn"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The parabola $y = x^2$ is rotated $90^\circ$ anticlockwise about the origin. Find the equation of its image.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x = -y^2', vars: { x: {}, y: {} } }
+  solution: |
+    The rotation maps $(x, y)$ to $(x', y') = (-y, x)$. So $x = y'$ and $y = -x'$.
+
+    Substitute into $y = x^2$: $-x' = (y')^2$. The image is $x = -y^2$, a parabola opening to the left.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        R = Matrix([[0, -1], [1, 0]])
+        pre = R.inv()*Matrix([x, y])
+        return {"a": Eq(x, solve(pre[1] - pre[0]**2, x)[0])}
+
+- id: spec.matrices.transformations.circle-to-ellipse
+  title: "Dilating the Unit Circle"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Dilations"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Find the equation of the image of the circle $x^2 + y^2 = 1$ under the transformation with matrix $\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '\frac{x^2}{9} + \frac{y^2}{4} = 1', vars: { x: {}, y: {} } }
+  solution: |
+    The image point is $(x', y') = (3x, 2y)$, so $x = \dfrac{x'}{3}$ and $y = \dfrac{y'}{2}$. Substituting, $\dfrac{x'^2}{9} + \dfrac{y'^2}{4} = 1$.
+
+    The image is $\dfrac{x^2}{9} + \dfrac{y^2}{4} = 1$, an oval 6 wide and 4 high.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        pre = Matrix([[3, 0], [0, 2]]).inv()*Matrix([x, y])
+        return {"a": Eq(pre[0]**2 + pre[1]**2, 1)}
+
+- id: spec.matrices.transformations.sheared-square-diagonal
+  title: "A Slanted Square With a Diagonal of 5"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    The square with vertices $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$ is transformed by $\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}$, where $k > 0$. The longer diagonal of the image has length 5. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '2\sqrt{6} - 1', form: [exact] }
+  solution: |
+    The matrix maps $(x, y)$ to $(x + ky, y)$, so the image vertices are $(0, 0)$, $(1, 0)$, $(1 + k, 1)$ and $(k, 1)$.
+
+    The diagonals have lengths $\sqrt{(1 + k)^2 + 1}$ and $\sqrt{(k - 1)^2 + 1}$; for $k > 0$ the first is longer.
+
+    $(1 + k)^2 + 1 = 25$ gives $1 + k = \sqrt{24} = 2\sqrt{6}$, so $k = 2\sqrt{6} - 1$.
+  verify: |
+    def answers():
+        k = symbols("k", positive=True)
+        M = Matrix([[1, k], [0, 1]])
+        V = [M*Matrix(p) for p in [[0, 0], [1, 0], [1, 1], [0, 1]]]
+        d1 = (V[2] - V[0]).norm()
+        d2 = (V[3] - V[1]).norm()
+        sols = [s for s in solve(d1**2 - 25, k) if (d1 - d2).subs(k, s) > 0] + [s for s in solve(d2**2 - 25, k) if (d2 - d1).subs(k, s) > 0]
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.transformations.reflection-swapping-two-points
+  title: "The Reflection Taking (3, 4) to (5, 0)"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Reflections in lines through the origin"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the matrix of the reflection, in a line through the origin, that maps $(3, 4)$ to $(5, 0)$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['\frac{3}{5}', '\frac{4}{5}'], ['\frac{4}{5}', '-\frac{3}{5}']] }
+  solution: |
+    The mirror line passes through the origin and the midpoint of $(3, 4)$ and $(5, 0)$, which is $(4, 2)$. So it is $y = \dfrac{x}{2}$, with $\tan\theta = \dfrac{1}{2}$.
+
+    Then $\cos\theta = \dfrac{2}{\sqrt{5}}$, $\sin\theta = \dfrac{1}{\sqrt{5}}$, so $\cos 2\theta = \dfrac{3}{5}$ and $\sin 2\theta = \dfrac{4}{5}$:
+    $$F = \begin{bmatrix} \tfrac{3}{5} & \tfrac{4}{5} \\ \tfrac{4}{5} & -\tfrac{3}{5} \end{bmatrix}.$$
+    Check: $F\begin{bmatrix} 3 \\ 4 \end{bmatrix} = \begin{bmatrix} 5 \\ 0 \end{bmatrix}$.
+  verify: |
+    def answers():
+        c, s = symbols("c s", real=True)
+        F = Matrix([[c, s], [s, -c]])
+        sol = [v for v in solve(list(F*Matrix([3, 4]) - Matrix([5, 0])), [c, s], dict=True)]
+        assert len(sol) == 1 and sol[0][c]**2 + sol[0][s]**2 == 1
+        return {"a": F.subs(sol[0])}
+
+- id: spec.matrices.transformations.rotate-about-another-point
+  title: "Rotating About a Point Other Than the Origin"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Translations"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the image of $P(5, 3)$ under the rotation by $90^\circ$ anticlockwise about the point $C(2, 1)$.
+  parts:
+    - id: a
+      prompt: $P' =$
+      answer: { type: vector, key: ['0', '4'] }
+  solution: |
+    Translate so that $C$ moves to the origin: $P - C = \begin{bmatrix} 3 \\ 2 \end{bmatrix}$.
+
+    Rotate: $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 3 \\ 2 \end{bmatrix} = \begin{bmatrix} -2 \\ 3 \end{bmatrix}$.
+
+    Translate back: $\begin{bmatrix} -2 \\ 3 \end{bmatrix} + \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 4 \end{bmatrix}$, so $P' = (0, 4)$.
+  verify: |
+    def answers():
+        # P' is as far from C as P is, and CP' is CP turned a quarter turn anticlockwise.
+        x, y = symbols("x y", real=True)
+        CP = Matrix([5 - 2, 3 - 1])
+        CQ = Matrix([x - 2, y - 1])
+        sol = solve([CQ.dot(CP), CP[0]*CQ[1] - CP[1]*CQ[0] - CP.dot(CP)], [x, y], dict=True)
+        assert len(sol) == 1
+        return {"a": [sol[0][x], sol[0][y]]}
+
+- id: spec.matrices.transformations.reflect-in-offset-line
+  title: "Reflecting in the Line y = x + 2"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Translations"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Find the image of $P(4, 0)$ under the reflection in the line $y = x + 2$.
+  parts:
+    - id: a
+      prompt: $P' =$
+      answer: { type: vector, key: ['-2', '6'] }
+  solution: |
+    The mirror line doesn't pass through the origin, so translate by $\begin{bmatrix} 0 \\ -2 \end{bmatrix}$ to move it onto $y = x$. $P$ moves to $(4, -2)$.
+
+    Reflect in $y = x$ (swap the coordinates): $(-2, 4)$.
+
+    Translate back by $\begin{bmatrix} 0 \\ 2 \end{bmatrix}$: $P' = (-2, 6)$. Check: the midpoint $(1, 3)$ is on $y = x + 2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        # The midpoint lies on the line, and PP' is perpendicular to its direction (1, 1).
+        sol = solve([(0 + y)/2 - ((4 + x)/2 + 2), (x - 4)*1 + (y - 0)*1], [x, y], dict=True)[0]
+        return {"a": [sol[x], sol[y]]}
+
+- id: spec.matrices.transformations.rotate-onto-a-line
+  title: "Rotations That Put (2, 1) on y = 3x"
+  skills: { primary: spec.matrices.transformations, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Rotations about the origin"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    The point $(2, 1)$ is rotated about the origin by $\theta$, where $0^\circ \le \theta < 360^\circ$, and its image lies on the line $y = 3x$. Find every possible $\theta$, in degrees.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: set, key: ['45', '225'] }
+  solution: |
+    The image is $(2\cos\theta - \sin\theta,\ 2\sin\theta + \cos\theta)$. On $y = 3x$:
+    $$2\sin\theta + \cos\theta = 6\cos\theta - 3\sin\theta, \quad\text{so}\quad 5\sin\theta = 5\cos\theta,$$
+    and $\tan\theta = 1$: $\theta = 45^\circ$ or $225^\circ$.
+
+    (Or with angles: $(2, 1)$ is at angle $\alpha$ with $\tan\alpha = \tfrac{1}{2}$, the line at $\beta$ with $\tan\beta = 3$, and $\tan(\beta - \alpha) = \dfrac{3 - \tfrac12}{1 + \tfrac32} = 1$. Adding $180^\circ$ reaches the other half of the line.)
+  verify: |
+    def answers():
+        import math
+        t = symbols("t", real=True)
+        f = (2*sin(t) + cos(t)) - 3*(2*cos(t) - sin(t))
+        sols = sorted(solveset(f, t, Interval.Ropen(0, 2*pi)), key=float)
+        g = lambda v: (2*math.sin(v) + math.cos(v)) - 3*(2*math.cos(v) - math.sin(v))
+        grid = [2*math.pi*i/20000 for i in range(20001)]
+        assert len(sols) == sum(1 for p, q in zip(grid, grid[1:]) if g(p)*g(q) < 0), "a root is missing"
+        return {"a": [deg(v) for v in sols]}
+
+- id: spec.matrices.transformations.rotate-a-hyperbola
+  title: "Rotating the Curve xy = 1 by 45°"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The curve $xy = 1$ is rotated $45^\circ$ anticlockwise about the origin. Find the equation of its image.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y^2 - x^2 = 2', vars: { x: {}, y: {} } }
+  solution: |
+    Undo the rotation: $\begin{bmatrix} x \\ y \end{bmatrix} = R_{-45^\circ}\begin{bmatrix} x' \\ y' \end{bmatrix} = \dfrac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix}\begin{bmatrix} x' \\ y' \end{bmatrix}$, so $x = \dfrac{x' + y'}{\sqrt{2}}$ and $y = \dfrac{y' - x'}{\sqrt{2}}$.
+
+    Then $xy = \dfrac{(y' + x')(y' - x')}{2} = \dfrac{y'^2 - x'^2}{2} = 1$. The image is $y^2 - x^2 = 2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        t = pi/4
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        pre = R.inv()*Matrix([x, y])
+        return {"a": Eq(expand(pre[0]*pre[1]), 1)}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.matrices.transformations.invariant-lines
+  title: "Lines a Matrix Maps Onto Themselves"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    The transformation with matrix $\begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}$ maps some lines through the origin onto themselves. Find the gradient of each such line.
+  parts:
+    - id: a
+      prompt: Gradients
+      answer: { type: set, key: ['1', '-2'] }
+  solution: |
+    A line $y = mx$ through the origin is mapped onto itself when the image of its point $(1, m)$ lies on it. The image is $\begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}\begin{bmatrix} 1 \\ m \end{bmatrix} = \begin{bmatrix} 3 + m \\ 2 + 2m \end{bmatrix}$, so we need $2 + 2m = m(3 + m)$, that is $m^2 + m - 2 = 0$: $m = 1$ or $m = -2$.
+
+    The vertical line $x = 0$ doesn't work: $(0, 1)$ maps to $(1, 2)$. So the gradients are $1$ and $-2$.
+  verify: |
+    def answers():
+        m = symbols("m")
+        M = Matrix([[3, 1], [2, 2]])
+        img = M*Matrix([1, m])
+        assert (M*Matrix([0, 1]))[0] != 0
+        return {"a": solve(img[1] - m*img[0], m)}
+
+- id: spec.matrices.transformations.mirror-making-a-line-level
+  title: "Mirror Lines That Make y = 2x + 5 Horizontal"
+  skills: { primary: spec.matrices.transformations, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Reflections in lines through the origin"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    A reflection in a line through the origin maps the line $y = 2x + 5$ onto a horizontal line. Find every possible gradient of the mirror line.
+  parts:
+    - id: a
+      prompt: Gradients
+      answer: { type: set, key: ['\frac{\sqrt{5}-1}{2}', '-\frac{\sqrt{5}+1}{2}'], form: [exact] }
+  solution: |
+    Only the direction matters. The line has direction $(1, 2)$, and its image is horizontal when $F\begin{bmatrix} 1 \\ 2 \end{bmatrix}$ has second entry 0: $\sin 2\theta - 2\cos 2\theta = 0$, so $\tan 2\theta = 2$.
+
+    With $m = \tan\theta$, $\tan 2\theta = \dfrac{2m}{1 - m^2} = 2$, so $m^2 + m - 1 = 0$ and $m = \dfrac{-1 \pm \sqrt{5}}{2}$.
+
+    The two mirror lines are perpendicular (their gradients multiply to $-1$), as expected: they bisect the two angles between $y = 2x$ and the horizontal.
+  verify: |
+    def answers():
+        m = symbols("m", real=True)
+        u = Matrix([1, m]) / sqrt(1 + m**2)
+        v = Matrix([1, 2])
+        img = 2*(v.dot(u))*u - v
+        # The vertical mirror (x = 0) maps (1, 2) to (−1, 2), which isn't horizontal.
+        return {"a": solve(simplify(img[1]*(1 + m**2)), m)}
+
+- id: spec.matrices.transformations.circle-preserving-matrices
+  title: "Every Matrix That Maps the Unit Circle to Itself"
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790, clarity: 1750 }
+  stem: |
+    A $2 \times 2$ matrix $M$ maps every point of the circle $x^2 + y^2 = 1$ to a point of the same circle. Prove that $M$ is the matrix of a rotation about the origin or of a reflection in a line through the origin.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: columns, description: "Uses the images of (1, 0) and (0, 1) to show both columns of M are unit vectors", points: 1, dimension: reasoning }
+          - { id: perpendicular, description: "Uses a third point (e.g. (1/√2, 1/√2)) to show the columns are perpendicular", points: 2, dimension: reasoning }
+          - { id: form, description: "Writes the first column as (cos φ, sin φ) and deduces the second is ±(−sin φ, cos φ)", points: 1, dimension: reasoning }
+          - { id: identify, description: "Identifies the two cases as a rotation by φ and a reflection in the line at angle φ/2", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $M = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$.
+
+    $(1, 0)$ maps to $(a, c)$ and $(0, 1)$ to $(b, d)$, both on the circle: $a^2 + c^2 = 1$ and $b^2 + d^2 = 1$.
+
+    $\left(\tfrac{1}{\sqrt{2}}, \tfrac{1}{\sqrt{2}}\right)$ maps to $\tfrac{1}{\sqrt{2}}(a + b, c + d)$, so $\tfrac{1}{2}\left((a + b)^2 + (c + d)^2\right) = 1$. Expanding and using the first two facts, $1 + 1 + 2(ab + cd) = 2$, so $ab + cd = 0$: the columns are perpendicular unit vectors.
+
+    Write $(a, c) = (\cos\varphi, \sin\varphi)$. The unit vectors perpendicular to it are $(-\sin\varphi, \cos\varphi)$ and $(\sin\varphi, -\cos\varphi)$. So
+    $$M = \begin{bmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \cos\varphi \end{bmatrix} \quad\text{or}\quad M = \begin{bmatrix} \cos\varphi & \sin\varphi \\ \sin\varphi & -\cos\varphi \end{bmatrix}.$$
+    The first is the rotation by $\varphi$, and the second is the reflection in the line at angle $\dfrac{\varphi}{2}$ to the $x$-axis.

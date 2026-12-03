@@ -1,0 +1,480 @@
+# Section quiz pool: Matrices (2.2). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.sq.three-a-plus-i
+  title: "Evaluating 3A + I"
+  pool: section-quiz
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Adding, subtracting and scalar multiples"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  stem: |
+    $A = \begin{bmatrix} 1 & -2 \\ 0 & 4 \end{bmatrix}$. Find $3A + I$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['4', '-6'], ['0', '13']] }
+  solution: |
+    $3A = \begin{bmatrix} 3 & -6 \\ 0 & 12 \end{bmatrix}$, and adding $I$ adds 1 to each leading-diagonal entry: $\begin{bmatrix} 4 & -6 \\ 0 & 13 \end{bmatrix}$.
+  verify: |
+    def answers():
+        return {"a": 3*Matrix([[1, -2], [0, 4]]) + eye(2)}
+
+- id: spec.matrices.sq.reflect-in-y-axis
+  title: "Reflecting (3, −1) in the y-Axis"
+  pool: section-quiz
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Reflections in lines through the origin"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  stem: |
+    Find the image of $(3, -1)$ under the reflection in the $y$-axis.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-3', '-1'] }
+  solution: |
+    $\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} -3 \\ -1 \end{bmatrix}$: the $x$-coordinate changes sign.
+  verify: |
+    def answers():
+        return {"a": list(Matrix([[-1, 0], [0, 1]])*Matrix([3, -1]))}
+
+- id: spec.matrices.sq.coefficient-matrix-rearranged
+  title: "Coefficient Matrix After Rearranging"
+  pool: section-quiz
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Writing a system in matrix form"
+  rating: 1120
+  responseSkills: { reading: 1080, calculation: 1070 }
+  stem: |
+    Write the coefficient matrix $A$ for the system $x = 2y + 1$, $3x + y = 4$, with the unknowns in the order $x$, $y$.
+  parts:
+    - id: a
+      prompt: $A =$
+      answer: { type: matrix, key: [['1', '-2'], ['3', '1']] }
+  solution: |
+    Rearrange the first equation as $x - 2y = 1$. The rows of coefficients are $(1, -2)$ and $(3, 1)$: $A = \begin{bmatrix} 1 & -2 \\ 3 & 1 \end{bmatrix}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        A, B = linear_eq_to_matrix([x - (2*y + 1), 3*x + y - 4], [x, y])
+        return {"a": A}
+
+- id: spec.matrices.sq.area-after-reflection
+  title: "Area After a Reflection"
+  pool: section-quiz
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  stem: |
+    A shape of area 3 square units is reflected in the $x$-axis. Find the area of its image.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '3' }
+  solution: |
+    The reflection has determinant $-1$, so the area scale factor is $|-1| = 1$. The area stays 3 square units.
+  verify: |
+    def answers():
+        return {"a": abs(Matrix([[1, 0], [0, -1]]).det())*3}
+
+- id: spec.matrices.sq.undo-a-stretch
+  title: "Undoing a Stretch by 4"
+  pool: section-quiz
+  skills: { primary: spec.matrices.composition }
+  subsection: "Inverse transformations"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  stem: |
+    Find the matrix of the transformation that undoes the dilation $(x, y) \to (4x, y)$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['\frac{1}{4}', '0'], ['0', '1']] }
+  solution: |
+    The dilation has matrix $\begin{bmatrix} 4 & 0 \\ 0 & 1 \end{bmatrix}$. Undoing it divides $x$ by 4: $\begin{bmatrix} \tfrac{1}{4} & 0 \\ 0 & 1 \end{bmatrix}$.
+  verify: |
+    def answers():
+        return {"a": Matrix([[4, 0], [0, 1]]).inv()}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.sq.determinant-equals-one
+  title: "When det [[x, 4], [2, x]] = 1"
+  pool: section-quiz
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  stem: |
+    Find every value of $x$ for which $\det\begin{bmatrix} x & 4 \\ 2 & x \end{bmatrix} = 1$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['3', '-3'] }
+  solution: |
+    $x^2 - 8 = 1$, so $x^2 = 9$ and $x = \pm 3$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": solve(Matrix([[x, 4], [2, x]]).det() - 1, x)}
+
+- id: spec.matrices.sq.ab-minus-ba
+  title: "Computing AB − BA"
+  pool: section-quiz
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  stem: |
+    $A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}$. Find $AB - BA$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['1', '0'], ['0', '-1']] }
+  solution: |
+    $AB = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$ and $BA = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$, so $AB - BA = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$.
+  verify: |
+    def answers():
+        A = Matrix([[1, 1], [0, 1]])
+        B = Matrix([[1, 0], [1, 1]])
+        return {"a": A*B - B*A}
+
+- id: spec.matrices.sq.solve-four-and-three
+  title: "Solving 4x − y = 6 and 3x + 2y = 10"
+  pool: section-quiz
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  stem: |
+    Use matrices to solve $4x - y = 6$ and $3x + 2y = 10$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\det\begin{bmatrix} 4 & -1 \\ 3 & 2 \end{bmatrix} = 11$, so
+    $$\begin{bmatrix} x \\ y \end{bmatrix} = \frac{1}{11}\begin{bmatrix} 2 & 1 \\ -3 & 4 \end{bmatrix}\begin{bmatrix} 6 \\ 10 \end{bmatrix} = \frac{1}{11}\begin{bmatrix} 22 \\ 22 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        s = solve([4*x - y - 6, 3*x + 2*y - 10], [x, y], dict=True)[0]
+        return {"a": s[x], "b": s[y]}
+
+- id: spec.matrices.sq.three-quarter-turn
+  title: "Rotating (−3, 1) by 270°"
+  pool: section-quiz
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Find the image of $(-3, 1)$ under the rotation by $270^\circ$ anticlockwise about the origin.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['1', '3'] }
+  solution: |
+    $R_{270^\circ} = \begin{bmatrix} \cos 270^\circ & -\sin 270^\circ \\ \sin 270^\circ & \cos 270^\circ \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$, and $\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}\begin{bmatrix} -3 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        t = 3*pi/2
+        return {"a": list(Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])*Matrix([-3, 1]))}
+
+- id: spec.matrices.sq.triangle-area-general
+  title: "Area of the Triangle (2, 1), (5, 3), (1, 6)"
+  pool: section-quiz
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find the area of the triangle with vertices $(2, 1)$, $(5, 3)$ and $(1, 6)$.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '\frac{17}{2}' }
+  solution: |
+    From $(2, 1)$ the sides are $(3, 2)$ and $(-1, 5)$. The area is $\tfrac{1}{2}|3(5) - (-1)(2)| = \tfrac{17}{2}$ square units.
+  verify: |
+    def answers():
+        V = [Matrix(p) for p in [[2, 1], [5, 3], [1, 6]]]
+        s = sum(V[i][0]*V[(i + 1) % 3][1] - V[(i + 1) % 3][0]*V[i][1] for i in range(3))
+        return {"a": abs(s)/2}
+
+- id: spec.matrices.sq.rotation-from-one-point
+  title: "A Rotation Known From One Point"
+  pool: section-quiz
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Rotations about the origin"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1340 }
+  stem: |
+    A rotation about the origin maps $(1, 2)$ to $(-2, 1)$. Find the image of $(3, 4)$ under the same rotation.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-4', '3'] }
+  solution: |
+    $R\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} \cos\theta - 2\sin\theta \\ \sin\theta + 2\cos\theta \end{bmatrix} = \begin{bmatrix} -2 \\ 1 \end{bmatrix}$ gives $\cos\theta = 0$ and $\sin\theta = 1$: the rotation by $90^\circ$.
+
+    Then $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 3 \\ 4 \end{bmatrix} = \begin{bmatrix} -4 \\ 3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        c, s = symbols("c s", real=True)
+        R = Matrix([[c, -s], [s, c]])
+        sol = solve(list(R*Matrix([1, 2]) - Matrix([-2, 1])), [c, s], dict=True)[0]
+        return {"a": list(R.subs(sol)*Matrix([3, 4]))}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.sq.xa-equals-x-plus-b
+  title: "Solving XA = X + B"
+  pool: section-quiz
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$ and $B = \begin{bmatrix} 8 & 4 \\ 6 & 6 \end{bmatrix}$. Find the matrix $X$ with $XA = X + B$.
+  parts:
+    - id: a
+      prompt: $X =$
+      answer: { type: matrix, key: [['2', '1'], ['0', '3']] }
+  solution: |
+    $XA - XI = B$, so $X(A - I) = B$, with $X$ on the left. $A - I = \begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}$ has determinant 4 and inverse $\dfrac{1}{4}\begin{bmatrix} 2 & -1 \\ -2 & 3 \end{bmatrix}$.
+
+    Multiply on the right: $X = B(A - I)^{-1} = \dfrac{1}{4}\begin{bmatrix} 8 & 4 \\ 0 & 12 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        X = MatrixSymbol("X", 2, 2).as_explicit()
+        A = Matrix([[4, 1], [2, 3]])
+        B = Matrix([[8, 4], [6, 6]])
+        return {"a": X.subs(solve(list(X*A - X - B), list(X), dict=True)[0])}
+
+- id: spec.matrices.sq.consistent-value-of-m
+  title: "The Value of m That Makes a System Solvable"
+  pool: section-quiz
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Find the value of $m$ for which the system $2x - y = m$, $6x - 3y = 9$ has a solution.
+  parts:
+    - id: a
+      prompt: $m =$
+      answer: { type: numeric, key: '3' }
+  solution: |
+    The coefficient matrix has determinant $-6 + 6 = 0$, so there is no unique solution. Dividing the second equation by 3 gives $2x - y = 3$. The system is consistent only if $m = 3$, and then it has infinitely many solutions.
+  verify: |
+    def answers():
+        x, y, m = symbols("x y m")
+        good = [mv for mv in range(-20, 21) if solve([2*x - y - mv, 6*x - 3*y - 9], [x, y], dict=True)]
+        assert len(good) == 1
+        return {"a": good[0]}
+
+- id: spec.matrices.sq.rotate-line-clockwise
+  title: "Rotating y = x + 3 a Quarter Turn Clockwise"
+  pool: section-quiz
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    The line $y = x + 3$ is rotated $90^\circ$ clockwise about the origin. Find the equation of its image.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 3 - x', vars: { x: {}, y: {} } }
+  solution: |
+    The rotation by $-90^\circ$ has matrix $\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$, so $(x', y') = (y, -x)$. Then $y = x'$ and $x = -y'$.
+
+    Substitute: $x' = -y' + 3$. The image is $y = 3 - x$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        t = -pi/2
+        pre = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]]).inv()*Matrix([x, y])
+        return {"a": Eq(y, solve(pre[1] - pre[0] - 3, y)[0])}
+
+- id: spec.matrices.sq.reflect-then-rotate-identify
+  title: "Naming a Reflection Then a Rotation"
+  pool: section-quiz
+  skills: { primary: spec.matrices.composition }
+  subsection: "Composing transformations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    A reflection in the $y$-axis is followed by a rotation of $90^\circ$ anticlockwise about the origin. Which single transformation has the same effect?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Reflection in $y = x$' }
+        - { id: b, text: 'Reflection in $y = -x$' }
+        - { id: c, text: 'Rotation by $90^\circ$ clockwise' }
+        - { id: d, text: 'Rotation by $180^\circ$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}$, which maps $(x, y)$ to $(-y, -x)$: the reflection in $y = -x$.
+  verify: |
+    def answers():
+        M = Matrix([[0, -1], [1, 0]])*Matrix([[-1, 0], [0, 1]])
+        assert M == Matrix([[0, -1], [-1, 0]])
+        return {"a": "b"}
+
+- id: spec.matrices.sq.square-to-area-twenty
+  title: "A Square Mapped to Area 20"
+  pool: section-quiz
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    $M = \begin{bmatrix} 2 & k \\ 1 & 3 \end{bmatrix}$ maps a square of side 2 to a parallelogram of area 20. Find every possible value of $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['1', '11'] }
+  solution: |
+    The square has area 4, so $|\det M| = \dfrac{20}{4} = 5$. $\det M = 6 - k$, so $6 - k = \pm 5$ and $k = 1$ or $k = 11$.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        d = Matrix([[2, k], [1, 3]]).det()
+        return {"a": solve(d - 5, k) + solve(d + 5, k)}
+
+- id: spec.matrices.sq.symmetric-square-is-double
+  title: "When [[a, b], [b, a]]² = 2[[a, b], [b, a]]"
+  pool: section-quiz
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    $A = \begin{bmatrix} a & b \\ b & a \end{bmatrix}$ with $b \ne 0$, and $A^2 = 2A$. Find $a$ and every possible $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: $b =$
+      answer: { type: set, key: ['1', '-1'] }
+  solution: |
+    $A^2 = \begin{bmatrix} a^2 + b^2 & 2ab \\ 2ab & a^2 + b^2 \end{bmatrix} = \begin{bmatrix} 2a & 2b \\ 2b & 2a \end{bmatrix}$.
+
+    $2ab = 2b$ with $b \ne 0$ gives $a = 1$. Then $1 + b^2 = 2$, so $b = \pm 1$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        A = Matrix([[a, b], [b, a]])
+        sols = [s for s in solve(list(A*A - 2*A), [a, b], dict=True) if s[b] != 0]
+        avals = {s[a] for s in sols}
+        assert len(avals) == 1
+        return {"a": avals.pop(), "b": [s[b] for s in sols]}
+
+- id: spec.matrices.sq.infinitely-many-k
+  title: "The k That Gives Infinitely Many Solutions"
+  pool: section-quiz
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the value of $k$ for which the system $kx + y = k^2$, $x + ky = 1$ has infinitely many solutions.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The determinant is $k^2 - 1$, so a unique solution exists unless $k = \pm 1$.
+
+    $k = 1$: both equations are $x + y = 1$, so there are infinitely many solutions.
+
+    $k = -1$: $-x + y = 1$ and $x - y = 1$, that is $-x + y = -1$, a contradiction: no solution. So $k = 1$.
+  verify: |
+    def answers():
+        x, y, k = symbols("x y k")
+        many = []
+        for kv in solve(k**2 - 1, k):
+            s = solve([kv*x + y - kv**2, x + kv*y - 1], [x, y], dict=True)
+            if s and len(s[0]) < 2:
+                many.append(kv)
+        assert len(many) == 1
+        return {"a": many[0]}
+
+- id: spec.matrices.sq.square-is-zero
+  title: "Completing a Matrix Whose Square Is O"
+  pool: section-quiz
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $A = \begin{bmatrix} 3 & 1 \\ b & c \end{bmatrix}$ and $A^2 = O$. Find $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: numeric, key: '-9' }
+    - id: b
+      prompt: $c =$
+      answer: { type: numeric, key: '-3' }
+  solution: |
+    $A^2 = \begin{bmatrix} 9 + b & 3 + c \\ 3b + bc & b + c^2 \end{bmatrix} = O$. The top row gives $b = -9$ and $c = -3$. Check the bottom row: $3(-9) + (-9)(-3) = 0$ and $-9 + 9 = 0$.
+  verify: |
+    def answers():
+        b, c = symbols("b c")
+        A = Matrix([[3, 1], [b, c]])
+        s = solve(list(A*A), [b, c], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][b], "b": s[0][c]}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.sq.two-quarter-turns-about-points
+  title: "Two Quarter Turns About Different Centers"
+  pool: section-quiz
+  skills: { primary: spec.matrices.composition, secondary: [spec.matrices.transformations] }
+  subsection: "Composing transformations"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    A point is rotated $90^\circ$ anticlockwise about $(1, 0)$, then $90^\circ$ anticlockwise about $(0, 1)$. The result is a rotation of $180^\circ$ about some point $C$. Find $C$.
+  parts:
+    - id: a
+      prompt: $C =$
+      answer: { type: vector, key: ['1', '1'] }
+  solution: |
+    A rotation about $P$ maps $X$ to $R(X - P) + P$, with $R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$.
+
+    After both: $X \to R\big(R(X - P) + P - Q\big) + Q = R^2X - R^2P + RP - RQ + Q$, with $P = (1, 0)$ and $Q = (0, 1)$. Since $R^2 = -I$, $RP = (0, 1)$ and $RQ = (-1, 0)$, this is $-X + (1, 0) + (0, 1) + (1, 0) + (0, 1) = -X + (2, 2)$.
+
+    The center is the unmoved point: $X = -X + (2, 2)$, so $C = (1, 1)$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        R = Matrix([[0, -1], [1, 0]])
+        P, Q = Matrix([1, 0]), Matrix([0, 1])
+        X = Matrix([x, y])
+        img = R*((R*(X - P) + P) - Q) + Q
+        s = solve(list(img - X), [x, y], dict=True)[0]
+        return {"a": [s[x], s[y]]}
+
+- id: spec.matrices.sq.inverse-without-finding-a
+  title: "A⁻¹ of (1, 1) From Two Images"
+  pool: section-quiz
+  skills: { primary: spec.matrices.determinant-inverse, secondary: [spec.matrices.composition] }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    $A\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}$ and $A\begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 3 \end{bmatrix}$. Find $A^{-1}\begin{bmatrix} 1 \\ 1 \end{bmatrix}$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['\frac{7}{9}', '\frac{8}{9}'] }
+  solution: |
+    $A^{-1}$ undoes $A$: $A^{-1}\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$ and $A^{-1}\begin{bmatrix} 0 \\ 3 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$.
+
+    Write $\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \tfrac{1}{3}\begin{bmatrix} 3 \\ 1 \end{bmatrix} + \tfrac{2}{9}\begin{bmatrix} 0 \\ 3 \end{bmatrix}$. Then
+    $$A^{-1}\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \tfrac{1}{3}\begin{bmatrix} 1 \\ 2 \end{bmatrix} + \tfrac{2}{9}\begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} \tfrac{7}{9} \\ \tfrac{8}{9} \end{bmatrix}.$$
+  verify: |
+    def answers():
+        A = MatrixSymbol("A", 2, 2).as_explicit()
+        eqs = list(A*Matrix([1, 2]) - Matrix([3, 1])) + list(A*Matrix([2, 1]) - Matrix([0, 3]))
+        An = A.subs(solve(eqs, list(A), dict=True)[0])
+        return {"a": list(An.inv()*Matrix([1, 1]))}

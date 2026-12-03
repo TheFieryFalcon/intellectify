@@ -1,0 +1,420 @@
+# Matrix arithmetic (2.2.1, 2.2.2): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.arithmetic.order-and-entry
+  title: "Order and Entries of a Matrix"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix notation and order"
+  rating: 1030
+  responseSkills: { reading: 1000, calculation: 1000 }
+  variants:
+    - { M: '\begin{bmatrix} 7 & -2 \\ 4 & 0 \\ 1 & 6 \end{bmatrix}', m: '[[7,-2],[4,0],[1,6]]', i: 3, j: 2, r: 3, c: 2, e: 6 }
+    - { M: '\begin{bmatrix} 5 & 0 & -3 & 2 \\ 1 & 8 & 4 & -6 \end{bmatrix}', m: '[[5,0,-3,2],[1,8,4,-6]]', i: 2, j: 3, r: 2, c: 4, e: 4 }
+    - { M: '\begin{bmatrix} -1 & 9 & 2 \\ 3 & 0 & 7 \\ 4 & -5 & 1 \end{bmatrix}', m: '[[-1,9,2],[3,0,7],[4,-5,1]]', i: 1, j: 2, r: 3, c: 3, e: 9 }
+  stem: |
+    $A = {{M}}$.
+  parts:
+    - id: a
+      prompt: Number of rows
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: Number of columns
+      answer: { type: numeric, key: '{{c}}' }
+    - id: c
+      prompt: $a_{ {{i}}{{j}} } =$
+      answer: { type: numeric, key: '{{e}}' }
+  solution: |
+    $A$ has {{r}} rows and {{c}} columns, so its order is ${{r}} \times {{c}}$. The entry $a_{ {{i}}{{j}} }$ is in row {{i}}, column {{j}}: it is ${{e}}$.
+  verify: |
+    def answers(M, m, i, j, r, c, e):
+        A = Matrix(sympify(m))
+        return {"a": A.rows, "b": A.cols, "c": A[i - 1, j - 1]}
+
+- id: spec.matrices.arithmetic.two-a-minus-three-b
+  title: "Evaluating 2A − 3B"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Adding, subtracting and scalar multiples"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { A: '\begin{bmatrix} 1 & 4 \\ -2 & 3 \end{bmatrix}', B: '\begin{bmatrix} 2 & 0 \\ 1 & -1 \end{bmatrix}', a: '[[1,4],[-2,3]]', b: '[[2,0],[1,-1]]', p: -4, q: 8, r: -7, s: 9 }
+    - { A: '\begin{bmatrix} 0 & -3 \\ 5 & 2 \end{bmatrix}', B: '\begin{bmatrix} 1 & -2 \\ 4 & 1 \end{bmatrix}', a: '[[0,-3],[5,2]]', b: '[[1,-2],[4,1]]', p: -3, q: 0, r: -2, s: 1 }
+    - { A: '\begin{bmatrix} 3 & 1 \\ 2 & -4 \end{bmatrix}', B: '\begin{bmatrix} -1 & 2 \\ 0 & -3 \end{bmatrix}', a: '[[3,1],[2,-4]]', b: '[[-1,2],[0,-3]]', p: 9, q: -4, r: 4, s: 1 }
+  stem: |
+    $A = {{A}}$ and $B = {{B}}$. Find $2A - 3B$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['{{p}}', '{{q}}'], ['{{r}}', '{{s}}']] }
+  solution: |
+    Double every entry of $A$, triple every entry of $B$, and subtract entry by entry:
+    $$2A - 3B = \begin{bmatrix} {{p}} & {{q}} \\ {{r}} & {{s}} \end{bmatrix}.$$
+  verify: |
+    def answers(A, B, a, b, p, q, r, s):
+        return {"a": 2*Matrix(sympify(a)) - 3*Matrix(sympify(b))}
+
+- id: spec.matrices.arithmetic.product-of-two-by-two
+  title: "Product of Two 2×2 Matrices"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1180
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { A: '\begin{bmatrix} 3 & -1 \\ 2 & 4 \end{bmatrix}', B: '\begin{bmatrix} 1 & 5 \\ -2 & 0 \end{bmatrix}', a: '[[3,-1],[2,4]]', b: '[[1,5],[-2,0]]', p: 5, q: 15, r: -6, s: 10 }
+    - { A: '\begin{bmatrix} -2 & 1 \\ 0 & 3 \end{bmatrix}', B: '\begin{bmatrix} 4 & -1 \\ 2 & 6 \end{bmatrix}', a: '[[-2,1],[0,3]]', b: '[[4,-1],[2,6]]', p: -6, q: 8, r: 6, s: 18 }
+    - { A: '\begin{bmatrix} 1 & 2 \\ -3 & 5 \end{bmatrix}', B: '\begin{bmatrix} 0 & -4 \\ 3 & 1 \end{bmatrix}', a: '[[1,2],[-3,5]]', b: '[[0,-4],[3,1]]', p: 6, q: -2, r: 15, s: 17 }
+  stem: |
+    $A = {{A}}$ and $B = {{B}}$. Find $AB$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['{{p}}', '{{q}}'], ['{{r}}', '{{s}}']] }
+  solution: |
+    Each entry is a row of $A$ times a column of $B$ (multiply matching entries and add):
+    $$AB = \begin{bmatrix} {{p}} & {{q}} \\ {{r}} & {{s}} \end{bmatrix}.$$
+  verify: |
+    def answers(A, B, a, b, p, q, r, s):
+        return {"a": Matrix(sympify(a)) * Matrix(sympify(b))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.arithmetic.which-products-defined
+  title: "Which Matrix Expressions Are Defined"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1280
+  responseSkills: { reasoning: 1270, reading: 1240 }
+  stem: |
+    $A$ is a $2 \times 3$ matrix, $B$ is $3 \times 2$ and $C$ is $2 \times 2$. Select every expression that is defined.
+  parts:
+    - id: a
+      options:
+        - { id: ab, text: '$AB$' }
+        - { id: ba, text: '$BA$' }
+        - { id: ac, text: '$AC$' }
+        - { id: ca, text: '$CA$' }
+        - { id: aa, text: '$A^2$' }
+        - { id: bc, text: '$BC$' }
+        - { id: apb, text: '$A + B$' }
+      answer: { type: multi-select, key: [ab, ba, ca, bc] }
+  solution: |
+    A product $PQ$ needs the columns of $P$ to match the rows of $Q$; a sum needs equal orders.
+    - $AB$: $(2 \times 3)(3 \times 2)$, defined, $2 \times 2$.
+    - $BA$: $(3 \times 2)(2 \times 3)$, defined, $3 \times 3$.
+    - $AC$: $(2 \times 3)(2 \times 2)$, 3 columns but 2 rows, not defined.
+    - $CA$: $(2 \times 2)(2 \times 3)$, defined, $2 \times 3$.
+    - $A^2 = AA$: $(2 \times 3)(2 \times 3)$, not defined.
+    - $BC$: $(3 \times 2)(2 \times 2)$, defined, $3 \times 2$.
+    - $A + B$: different orders, not defined.
+
+- id: spec.matrices.arithmetic.quadratic-in-a
+  title: "Evaluating A² − 3A + 2I"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Identity and inverse matrices"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    $A = \begin{bmatrix} 2 & 1 \\ -1 & 3 \end{bmatrix}$. Find $A^2 - 3A + 2I$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['-1', '2'], ['-2', '1']] }
+  solution: |
+    $A^2 = \begin{bmatrix} 2 & 1 \\ -1 & 3 \end{bmatrix}\begin{bmatrix} 2 & 1 \\ -1 & 3 \end{bmatrix} = \begin{bmatrix} 3 & 5 \\ -5 & 8 \end{bmatrix}$.
+
+    $A^2 - 3A + 2I = \begin{bmatrix} 3 & 5 \\ -5 & 8 \end{bmatrix} - \begin{bmatrix} 6 & 3 \\ -3 & 9 \end{bmatrix} + \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} -1 & 2 \\ -2 & 1 \end{bmatrix}$.
+  verify: |
+    def answers():
+        A = Matrix([[2, 1], [-1, 3]])
+        return {"a": A**2 - 3*A + 2*eye(2)}
+
+- id: spec.matrices.arithmetic.complete-the-inverse
+  title: "Completing an Inverse Matrix"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Identity and inverse matrices"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1340 }
+  stem: |
+    $A = \begin{bmatrix} 2 & 1 \\ 5 & 3 \end{bmatrix}$ and $B = \begin{bmatrix} 3 & p \\ q & 2 \end{bmatrix}$. Find $p$ and $q$ so that $AB = I$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '-1' }
+    - id: b
+      prompt: $q =$
+      answer: { type: numeric, key: '-5' }
+  solution: |
+    $AB = \begin{bmatrix} 6 + q & 2p + 2 \\ 15 + 3q & 5p + 6 \end{bmatrix}$. Setting this equal to $I$: $6 + q = 1$ gives $q = -5$, and $2p + 2 = 0$ gives $p = -1$.
+
+    Check the other entries: $15 + 3(-5) = 0$ and $5(-1) + 6 = 1$. So $B$ is the inverse matrix of $A$.
+  verify: |
+    def answers():
+        p, q = symbols("p q")
+        A = Matrix([[2, 1], [5, 3]])
+        B = Matrix([[3, p], [q, 2]])
+        sol = solve(list(A*B - eye(2)), [p, q], dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][p], "b": sol[0][q]}
+
+- id: spec.matrices.arithmetic.square-equals-seven-a
+  title: "When A² = 7A"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  stem: |
+    $A = \begin{bmatrix} 1 & 2 \\ 3 & k \end{bmatrix}$. Find the value of $k$ for which $A^2 = 7A$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '6' }
+  solution: |
+    $A^2 = \begin{bmatrix} 1 + 6 & 2 + 2k \\ 3 + 3k & 6 + k^2 \end{bmatrix} = \begin{bmatrix} 7 & 2 + 2k \\ 3 + 3k & 6 + k^2 \end{bmatrix}$ and $7A = \begin{bmatrix} 7 & 14 \\ 21 & 7k \end{bmatrix}$.
+
+    $2 + 2k = 14$ gives $k = 6$. Check: $3 + 18 = 21$ and $6 + 36 = 42 = 7(6)$. So $k = 6$.
+  verify: |
+    def answers():
+        k = symbols("k")
+        A = Matrix([[1, 2], [3, k]])
+        sol = solve(list(A**2 - 7*A), k, dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][k]}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.arithmetic.high-power-by-cycle
+  title: "The 2026th Power of a Matrix"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    $A = \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}$. Find $A^{2026}$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['-1', '1'], ['-1', '0']] }
+  solution: |
+    Find a few powers: $A^2 = \begin{bmatrix} 0 & -1 \\ 1 & -1 \end{bmatrix}$ and $A^3 = A^2A = \begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix} = -I$.
+
+    So $A^6 = (A^3)^2 = I$, and powers repeat every 6. Since $2026 = 6 \times 337 + 4$, $A^{2026} = A^4 = A^3A = -A = \begin{bmatrix} -1 & 1 \\ -1 & 0 \end{bmatrix}$.
+  verify: |
+    def answers():
+        return {"a": Matrix([[1, -1], [1, 0]])**2026}
+
+- id: spec.matrices.arithmetic.symmetric-square-root
+  title: "Square Roots of a Symmetric Matrix"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    Find every pair of real numbers $(a, b)$ such that
+    $$\begin{bmatrix} a & b \\ b & a \end{bmatrix}^2 = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix}.$$
+  parts:
+    - id: a
+      prompt: $(a, b) =$
+      answer: { type: set, element: point, key: ['(2, 1)', '(1, 2)', '(-2, -1)', '(-1, -2)'] }
+  solution: |
+    The square is $\begin{bmatrix} a^2 + b^2 & 2ab \\ 2ab & a^2 + b^2 \end{bmatrix}$, so $a^2 + b^2 = 5$ and $2ab = 4$.
+
+    Adding and subtracting: $(a + b)^2 = 9$ and $(a - b)^2 = 1$, so $a + b = \pm 3$ and $a - b = \pm 1$. The four sign choices give $(2, 1)$, $(1, 2)$, $(-1, -2)$ and $(-2, -1)$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        M = Matrix([[a, b], [b, a]])**2 - Matrix([[5, 4], [4, 5]])
+        sols = solve(list(M), [a, b], dict=True)
+        return {"a": [Tuple(s[a], s[b]) for s in sols]}
+
+- id: spec.matrices.arithmetic.difference-of-squares
+  title: "When (A + B)(A − B) = A² − B²"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    $A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ and $B = \begin{bmatrix} x & 1 \\ 0 & y \end{bmatrix}$. Find $y$ in terms of $x$ so that $(A + B)(A - B) = A^2 - B^2$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: 'x', vars: { x: {} } }
+  solution: |
+    Expanding in order, $(A + B)(A - B) = A^2 - AB + BA - B^2$. This equals $A^2 - B^2$ exactly when $AB = BA$.
+
+    $AB = \begin{bmatrix} x & 1 + 2y \\ 0 & y \end{bmatrix}$ and $BA = \begin{bmatrix} x & 2x + 1 \\ 0 & y \end{bmatrix}$. These agree when $1 + 2y = 2x + 1$, so $y = x$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        A = Matrix([[1, 2], [0, 1]])
+        B = Matrix([[x, 1], [0, y]])
+        sol = solve([e for e in expand((A + B)*(A - B) - (A**2 - B**2)) if e != 0], y, dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][y]}
+
+- id: spec.matrices.arithmetic.cube-of-i-plus-a
+  title: "(I + A)³ When A² = A"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Identity and inverse matrices"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A square matrix $A$ satisfies $A^2 = A$. Find the numbers $p$ and $q$ with $(I + A)^3 = pI + qA$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: $q =$
+      answer: { type: numeric, key: '7' }
+  solution: |
+    $I$ and $A$ commute ($IA = AI = A$), so $(I + A)^3$ expands like an ordinary cube: $I + 3A + 3A^2 + A^3$.
+
+    $A^2 = A$, and so $A^3 = A^2A = A^2 = A$. Then $(I + A)^3 = I + 3A + 3A + A = I + 7A$, so $p = 1$ and $q = 7$.
+  verify: |
+    def answers():
+        # Check on a matrix with A**2 = A that isn't 0 or I, so p and q are fixed.
+        A = Matrix([[1, 1], [0, 0]])
+        assert A**2 == A
+        p, q = symbols("p q")
+        sol = solve(list((eye(2) + A)**3 - (p*eye(2) + q*A)), [p, q], dict=True)
+        return {"a": sol[0][p], "b": sol[0][q]}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.arithmetic.reduce-powers
+  title: "Powers and Inverse From A² = 4A − I"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Identity and inverse matrices"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    A $2 \times 2$ matrix $A$ satisfies $A^2 = 4A - I$.
+  parts:
+    - id: a
+      prompt: $A^3 = rA + sI$. Find $r$.
+      answer: { type: numeric, key: '15' }
+    - id: b
+      prompt: Find $s$.
+      answer: { type: numeric, key: '-4' }
+    - id: c
+      prompt: $A^{-1} = mA + nI$. Find $m$.
+      answer: { type: numeric, key: '-1' }
+    - id: d
+      prompt: Find $n$.
+      answer: { type: numeric, key: '4' }
+  solution: |
+    $A^3 = A \cdot A^2 = A(4A - I) = 4A^2 - A = 4(4A - I) - A = 15A - 4I$, so $r = 15$ and $s = -4$.
+
+    Rearrange $A^2 = 4A - I$ as $4A - A^2 = I$, that is $A(4I - A) = I$, and likewise $(4I - A)A = I$. So $A^{-1} = 4I - A$: $m = -1$ and $n = 4$.
+  verify: |
+    def answers():
+        # A matrix that satisfies A**2 = 4A - I and isn't a multiple of I.
+        A = Matrix([[0, -1], [1, 4]])
+        assert A**2 == 4*A - eye(2)
+        r, s, m, n = symbols("r s m n")
+        s1 = solve(list(A**3 - (r*A + s*eye(2))), [r, s], dict=True)[0]
+        s2 = solve(list(A.inv() - (m*A + n*eye(2))), [m, n], dict=True)[0]
+        return {"a": s1[r], "b": s1[s], "c": s2[m], "d": s2[n]}
+
+- id: spec.matrices.arithmetic.nth-power-upper-triangular
+  title: "The nth Power of a Triangular Matrix"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    $A = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}$. Find $A^n$ for every positive integer $n$.
+  parts:
+    - id: a
+      prompt: $A^n =$
+      answer: { type: matrix, key: [['2^{n}', 'n\cdot 2^{n-1}'], ['0', '2^{n}']], vars: { n: { domain: [1, 8] } } }
+  solution: |
+    The powers begin $A^2 = \begin{bmatrix} 4 & 4 \\ 0 & 4 \end{bmatrix}$, $A^3 = \begin{bmatrix} 8 & 12 \\ 0 & 8 \end{bmatrix}$, $A^4 = \begin{bmatrix} 16 & 32 \\ 0 & 16 \end{bmatrix}$.
+
+    The diagonal entries are $2^n$. The top-right entries $1, 4, 12, 32$ are $1 \cdot 2^0, 2 \cdot 2^1, 3 \cdot 2^2, 4 \cdot 2^3$.
+
+    Another way to see it: $A = 2I + N$ with $N = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ and $N^2 = O$. Since $2I$ and $N$ commute, the binomial expansion holds and every term with $N^2$ or higher vanishes: $A^n = 2^nI + n2^{n-1}N$.
+
+    So $A^n = \begin{bmatrix} 2^n & n2^{n-1} \\ 0 & 2^n \end{bmatrix}$.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True, integer=True)
+        A = Matrix([[2, 1], [0, 2]])
+        guess = Matrix([[2**n, n*2**(n - 1)], [0, 2**n]])
+        for k in range(1, 12):
+            assert A**k == guess.subs(n, k)
+        return {"a": guess}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.matrices.arithmetic.commutes-with-everything
+  title: "Matrices That Commute With Every Matrix"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    Prove that a $2 \times 2$ matrix $X$ satisfies $XM = MX$ for every $2 \times 2$ matrix $M$ if and only if $X = kI$ for some number $k$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: easy, description: "Shows that kI commutes with every M (e.g. kI·M = kM = M·kI)", points: 1, dimension: reasoning }
+          - { id: test, description: "Chooses particular matrices M to test (e.g. [[1, 0], [0, 0]] and [[0, 1], [0, 0]]) and computes both products", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Deduces from the equal entries that the off-diagonal entries of X are 0 and the diagonal entries are equal, so X = kI", points: 2, dimension: proof }
+          - { id: both, description: "Proves both directions of the 'if and only if'", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **If.** $(kI)M = kM = M(kI)$ for every $M$.
+
+    **Only if.** Let $X = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ commute with every $M$.
+
+    Take $M = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$: $XM = \begin{bmatrix} a & 0 \\ c & 0 \end{bmatrix}$ and $MX = \begin{bmatrix} a & b \\ 0 & 0 \end{bmatrix}$. Equal, so $b = 0$ and $c = 0$.
+
+    Take $M = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$: $XM = \begin{bmatrix} 0 & a \\ 0 & c \end{bmatrix}$ and $MX = \begin{bmatrix} c & d \\ 0 & 0 \end{bmatrix}$. Equal, so $a = d$.
+
+    So $X = \begin{bmatrix} a & 0 \\ 0 & a \end{bmatrix} = aI$.
+
+- id: spec.matrices.arithmetic.all-square-roots-of-identity
+  title: "Every Matrix Whose Square Is I"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    Find every real $2 \times 2$ matrix $X$ with $X^2 = I$. Justify that your list is complete.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: square, description: "Writes X with unknown entries and finds X² (e.g. entries a² + bc, b(a + d), c(a + d), d² + bc)", points: 1, dimension: reasoning }
+          - { id: cases, description: "Splits into the cases a + d ≠ 0 and a + d = 0, covering every possibility", points: 2, dimension: proof }
+          - { id: case1, description: "Shows the first case gives only X = I or X = −I", points: 1, dimension: reasoning }
+          - { id: case2, description: "Shows the second case gives exactly the matrices [[a, b], [c, −a]] with a² + bc = 1", points: 1, dimension: reasoning }
+          - { id: clear, description: "States the complete answer clearly", points: 1, dimension: clarity }
+  solution: |
+    Let $X = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$. Then $X^2 = \begin{bmatrix} a^2 + bc & b(a + d) \\ c(a + d) & d^2 + bc \end{bmatrix}$, and $X^2 = I$ means
+    $$a^2 + bc = 1, \quad d^2 + bc = 1, \quad b(a + d) = 0, \quad c(a + d) = 0.$$
+
+    **Case $a + d \ne 0$.** Then $b = c = 0$, so $a^2 = d^2 = 1$. With $a + d \ne 0$, $a = d = 1$ or $a = d = -1$: $X = I$ or $X = -I$.
+
+    **Case $a + d = 0$.** Then $d = -a$, the last two equations hold, and the first two both say $a^2 + bc = 1$.
+
+    So $X^2 = I$ exactly when $X = \pm I$, or $X = \begin{bmatrix} a & b \\ c & -a \end{bmatrix}$ with $a^2 + bc = 1$ (for example $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ or $\begin{bmatrix} 3 & 4 \\ -2 & -3 \end{bmatrix}$).
+
+- id: spec.matrices.arithmetic.commutator-never-identity
+  title: "AB − BA Can Never Be I"
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750, clarity: 1710 }
+  stem: |
+    Prove that there are no $2 \times 2$ matrices $A$ and $B$ with $AB - BA = I$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a quantity that AB and BA share (e.g. the sum of the leading-diagonal entries)", points: 2, dimension: reasoning }
+          - { id: compute, description: "Shows by computing with general entries that this quantity is the same for AB and BA", points: 2, dimension: reasoning }
+          - { id: contradiction, description: "Concludes that AB − BA has diagonal sum 0 but I has diagonal sum 2, a contradiction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ and $B = \begin{bmatrix} p & q \\ r & s \end{bmatrix}$.
+
+    The leading-diagonal entries of $AB$ are $ap + br$ and $cq + ds$, summing to $ap + br + cq + ds$.
+
+    The leading-diagonal entries of $BA$ are $pa + qc$ and $rb + sd$, which sum to the same total.
+
+    So the diagonal entries of $AB - BA$ add to 0. But the diagonal entries of $I$ add to 2, so $AB - BA \ne I$ for any $A$ and $B$.

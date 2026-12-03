@@ -1,0 +1,1071 @@
+# Proof by induction (2.3.4, 2.3.5, 2.3.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.real-complex.induction.which-initial-statement
+  title: "Choosing the Initial Statement"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "The structure of induction"
+  rating: 1050
+  responseSkills: { reasoning: 1040, reading: 1010 }
+  stem: |
+    A proof by induction shows that $2^n > 3n$ for every integer $n \ge 4$. Which is the initial statement?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$2^1 > 3(1)$' }
+        - { id: b, text: '$2^4 > 3(4)$' }
+        - { id: c, text: '$2^k > 3k$ for some $k \ge 4$' }
+        - { id: d, text: '$2^{k+1} > 3(k + 1)$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The statement starts at $n = 4$, so the initial statement is $P(4)$: $2^4 = 16 > 12 = 3(4)$. (It is false at $n = 1$, which is why the claim starts at 4.) The third option is the assumption in the inductive step and the fourth is its goal.
+
+- id: spec.real-complex.induction.write-the-next-case
+  title: "Writing P(k + 1) for a Sum"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "The structure of induction"
+  rating: 1100
+  responseSkills: { reading: 1060, calculation: 1050 }
+  stem: |
+    $P(n)$ is the statement $1 \times 2 + 2 \times 3 + \cdots + n(n + 1) = \dfrac{n(n + 1)(n + 2)}{3}$. In the inductive step you prove $P(k + 1)$.
+  parts:
+    - id: a
+      prompt: The last term on the left of $P(k + 1)$
+      answer: { type: expression, key: '(k+1)(k+2)', vars: { k: {} } }
+    - id: b
+      prompt: The right side of $P(k + 1)$
+      answer: { type: expression, key: '\frac{(k+1)(k+2)(k+3)}{3}', vars: { k: {} } }
+  solution: |
+    Replace $n$ by $k + 1$ everywhere. The last term $n(n + 1)$ becomes $(k + 1)(k + 2)$, and the right side becomes $\dfrac{(k + 1)(k + 2)(k + 3)}{3}$.
+  verify: |
+    def answers():
+        n, k = symbols("n k")
+        return {"a": (n*(n + 1)).subs(n, k + 1), "b": (n*(n + 1)*(n + 2)/3).subs(n, k + 1)}
+
+- id: spec.real-complex.induction.next-power-from-assumption
+  title: "Using the Assumption for 3ⁿ − 1"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1180
+  responseSkills: { calculation: 1130, reasoning: 1170 }
+  stem: |
+    In a proof that $3^n - 1$ is even, the inductive step assumes $3^k - 1 = 2m$ for an integer $m$. Write $3^{k+1} - 1$ in terms of $m$.
+  parts:
+    - id: a
+      prompt: $3^{k+1} - 1 =$
+      answer: { type: expression, key: '6m+2', vars: { m: {} } }
+  solution: |
+    $3^k = 2m + 1$, so $3^{k+1} - 1 = 3 \cdot 3^k - 1 = 3(2m + 1) - 1 = 6m + 2$, which is $2(3m + 1)$, even.
+  verify: |
+    def answers():
+        m = symbols("m")
+        p = 2*m + 1
+        return {"a": expand(3*p - 1)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.real-complex.induction.sum-of-odd-numbers
+  title: "The Odd Numbers Add Up to n²"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1300
+  responseSkills: { reasoning: 1290, proof: 1290, clarity: 1250 }
+  stem: |
+    Prove by induction that $1 + 3 + 5 + \cdots + (2n - 1) = n^2$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks the initial statement n = 1 (1 = 1²)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption P(k) and the goal P(k + 1)", points: 1, dimension: proof }
+          - { id: step, description: "Adds the next term 2k + 1 to k² to get (k + 1)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 = 1^2$.
+
+    **Inductive step.** Assume $1 + 3 + \cdots + (2k - 1) = k^2$ for some $k \ge 1$. Then
+    $$1 + 3 + \cdots + (2k - 1) + (2k + 1) = k^2 + 2k + 1 = (k + 1)^2,$$
+    which is $P(k + 1)$.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.four-to-the-n-minus-one
+  title: "4ⁿ − 1 Is Divisible by 3"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1300
+  responseSkills: { reasoning: 1290, proof: 1290, clarity: 1250 }
+  stem: |
+    Prove by induction that $4^n - 1$ is divisible by 3 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (4 − 1 = 3)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 4ᵏ − 1 = 3a for an integer a", points: 1, dimension: proof }
+          - { id: step, description: "Shows 4ᵏ⁺¹ − 1 is a multiple of 3 using the assumption (e.g. 4(3a + 1) − 1 = 3(4a + 1))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $4^1 - 1 = 3$.
+
+    **Inductive step.** Assume $4^k - 1 = 3a$ for an integer $a$, so $4^k = 3a + 1$. Then $4^{k+1} - 1 = 4(3a + 1) - 1 = 12a + 3 = 3(4a + 1)$, a multiple of 3.
+
+    By induction, $3 \mid 4^n - 1$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.powers-of-two-sum
+  title: "1 + 2 + 4 + ⋯ + 2ⁿ⁻¹ = 2ⁿ − 1"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1300
+  responseSkills: { reasoning: 1290, proof: 1290, clarity: 1250 }
+  stem: |
+    Prove by induction that $1 + 2 + 4 + \cdots + 2^{n-1} = 2^n - 1$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 = 2 − 1)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: step, description: "Adds 2ᵏ to 2ᵏ − 1 to get 2ᵏ⁺¹ − 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 = 2^1 - 1$.
+
+    **Inductive step.** Assume $1 + 2 + \cdots + 2^{k-1} = 2^k - 1$. Adding the next term, $2^k - 1 + 2^k = 2 \cdot 2^k - 1 = 2^{k+1} - 1$, which is $P(k + 1)$.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.spot-the-flaw
+  title: "Spotting the Flaw in an Induction"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "The structure of induction"
+  rating: 1350
+  responseSkills: { reasoning: 1340, reading: 1310 }
+  stem: |
+    A student "proves" that $n^2 + n$ is odd for every positive integer $n$:
+
+    *Assume $k^2 + k$ is odd. Then $(k + 1)^2 + (k + 1) = (k^2 + k) + 2(k + 1)$, which is odd plus even, so it is odd. By induction, $n^2 + n$ is always odd.*
+
+    Which statement is correct?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The proof is valid' }
+        - { id: b, text: 'The inductive step is wrong' }
+        - { id: c, text: 'The inductive step is correct, but the initial statement is false' }
+        - { id: d, text: 'Both the step and the initial statement are wrong' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The algebra in the step is right: if $k^2 + k$ were odd, $(k + 1)^2 + (k + 1)$ would be too. But the initial statement fails: $1^2 + 1 = 2$ is even. In fact $n^2 + n = n(n + 1)$ is always even. A correct step with no true starting case proves nothing.
+
+- id: spec.real-complex.induction.guess-from-recurrence
+  title: "A Formula From a Recurrence"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    A sequence has $a_1 = 1$ and $a_{n+1} = 2a_n + 1$ for $n \ge 1$. Find a formula for $a_n$ in terms of $n$.
+  parts:
+    - id: a
+      prompt: $a_n =$
+      answer: { type: expression, key: '2^n - 1', vars: { n: { domain: [1, 8] } } }
+  solution: |
+    The terms are $1, 3, 7, 15, 31, \ldots$, each one less than a power of 2: $a_n = 2^n - 1$.
+
+    It can be proved by induction: $a_1 = 2 - 1$, and if $a_k = 2^k - 1$ then $a_{k+1} = 2(2^k - 1) + 1 = 2^{k+1} - 1$.
+  verify: |
+    def answers():
+        n = symbols("n", integer=True)
+        a = Function("a")
+        sol = rsolve(a(n + 1) - 2*a(n) - 1, a(n), {a(1): 1})
+        return {"a": simplify(sol)}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.real-complex.induction.sum-of-squares
+  title: "The Sum of the First n Squares"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370 }
+  stem: |
+    Prove by induction that $1^2 + 2^2 + \cdots + n^2 = \dfrac{n(n + 1)(2n + 1)}{6}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 = 1·2·3/6)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal (k + 1)(k + 2)(2k + 3)/6", points: 1, dimension: proof }
+          - { id: step, description: "Adds (k + 1)² and simplifies to the goal (e.g. factor out (k + 1)/6 to get (k + 1)(2k² + 7k + 6)/6)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 = \dfrac{1 \cdot 2 \cdot 3}{6}$.
+
+    **Inductive step.** Assume $1^2 + \cdots + k^2 = \dfrac{k(k + 1)(2k + 1)}{6}$. Then
+    $$1^2 + \cdots + k^2 + (k + 1)^2 = \frac{k(k + 1)(2k + 1)}{6} + (k + 1)^2 = \frac{(k + 1)\big(k(2k + 1) + 6(k + 1)\big)}{6} = \frac{(k + 1)(2k^2 + 7k + 6)}{6}.$$
+    Since $2k^2 + 7k + 6 = (k + 2)(2k + 3)$, this is $\dfrac{(k + 1)(k + 2)(2k + 3)}{6}$, which is $P(k + 1)$.
+
+    By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.sum-of-cubes
+  title: "The Sum of the First n Cubes"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove by induction that $1^3 + 2^3 + \cdots + n^3 = \dfrac{n^2(n + 1)^2}{4}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: step, description: "Adds (k + 1)³ and simplifies to (k + 1)²(k + 2)²/4 (e.g. factor (k + 1)²/4 to get k² + 4k + 4)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 = \dfrac{1 \cdot 4}{4}$.
+
+    **Inductive step.** Assume $1^3 + \cdots + k^3 = \dfrac{k^2(k + 1)^2}{4}$. Then
+    $$\frac{k^2(k + 1)^2}{4} + (k + 1)^3 = \frac{(k + 1)^2(k^2 + 4k + 4)}{4} = \frac{(k + 1)^2(k + 2)^2}{4},$$
+    which is $P(k + 1)$. By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.sum-of-consecutive-products
+  title: "1·2 + 2·3 + ⋯ + n(n + 1)"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370 }
+  stem: |
+    Prove by induction that $1 \times 2 + 2 \times 3 + \cdots + n(n + 1) = \dfrac{n(n + 1)(n + 2)}{3}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (2 = 1·2·3/3)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: step, description: "Adds (k + 1)(k + 2) and factors to (k + 1)(k + 2)(k + 3)/3", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $2 = \dfrac{1 \cdot 2 \cdot 3}{3}$.
+
+    **Inductive step.** Assume the formula for $n = k$. Then
+    $$\frac{k(k + 1)(k + 2)}{3} + (k + 1)(k + 2) = \frac{(k + 1)(k + 2)(k + 3)}{3},$$
+    taking out the common factor $(k + 1)(k + 2)$. This is $P(k + 1)$. By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.telescoping-fractions
+  title: "Sum of 1/(k(k + 1))"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1430
+  responseSkills: { reasoning: 1420, proof: 1420, clarity: 1380 }
+  stem: |
+    Prove by induction that $\dfrac{1}{1 \times 2} + \dfrac{1}{2 \times 3} + \cdots + \dfrac{1}{n(n + 1)} = \dfrac{n}{n + 1}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1/2 = 1/2)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal (k + 1)/(k + 2)", points: 1, dimension: proof }
+          - { id: step, description: "Adds 1/((k + 1)(k + 2)) and simplifies over a common denominator to (k + 1)/(k + 2)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $\dfrac{1}{2} = \dfrac{1}{2}$.
+
+    **Inductive step.** Assume the formula for $n = k$. Then
+    $$\frac{k}{k + 1} + \frac{1}{(k + 1)(k + 2)} = \frac{k(k + 2) + 1}{(k + 1)(k + 2)} = \frac{(k + 1)^2}{(k + 1)(k + 2)} = \frac{k + 1}{k + 2},$$
+    which is $P(k + 1)$. By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.k-times-two-to-the-k
+  title: "Sum of k·2ᵏ"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove by induction that $1 \cdot 2^1 + 2 \cdot 2^2 + \cdots + n \cdot 2^n = (n - 1)2^{n+1} + 2$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (2 = 0 + 2)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal k·2ᵏ⁺² + 2", points: 1, dimension: proof }
+          - { id: step, description: "Adds (k + 1)2ᵏ⁺¹ and collects to 2k·2ᵏ⁺¹ + 2 = k·2ᵏ⁺² + 2", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 \cdot 2 = 2 = 0 \cdot 4 + 2$.
+
+    **Inductive step.** Assume the formula for $n = k$. Then
+    $$(k - 1)2^{k+1} + 2 + (k + 1)2^{k+1} = 2k \cdot 2^{k+1} + 2 = k \cdot 2^{k+2} + 2 = \big((k + 1) - 1\big)2^{(k+1)+1} + 2,$$
+    which is $P(k + 1)$. By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.k-times-k-factorial
+  title: "Sum of k·k!"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove by induction that $1 \cdot 1! + 2 \cdot 2! + \cdots + n \cdot n! = (n + 1)! - 1$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 = 2! − 1)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal (k + 2)! − 1", points: 1, dimension: proof }
+          - { id: step, description: "Adds (k + 1)(k + 1)! and uses (k + 1)!(k + 2) = (k + 2)!", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 \cdot 1! = 1 = 2! - 1$.
+
+    **Inductive step.** Assume the formula for $n = k$. Then
+    $$(k + 1)! - 1 + (k + 1)(k + 1)! = (k + 1)!\,(1 + k + 1) - 1 = (k + 2)! - 1,$$
+    which is $P(k + 1)$. By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.sum-of-odd-squares
+  title: "Sum of the Squares of the Odd Numbers"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving sum formulas"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove by induction that $1^2 + 3^2 + \cdots + (2n - 1)^2 = \dfrac{n(2n - 1)(2n + 1)}{3}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 = 1·1·3/3)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal (k + 1)(2k + 1)(2k + 3)/3", points: 1, dimension: proof }
+          - { id: step, description: "Adds (2k + 1)², factors out (2k + 1)/3 and factors 2k² + 5k + 3 = (k + 1)(2k + 3)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 = \dfrac{1 \cdot 1 \cdot 3}{3}$.
+
+    **Inductive step.** Assume the formula for $n = k$. The next term is $(2k + 1)^2$, and
+    $$\frac{k(2k - 1)(2k + 1)}{3} + (2k + 1)^2 = \frac{(2k + 1)\big(2k^2 - k + 6k + 3\big)}{3} = \frac{(2k + 1)(k + 1)(2k + 3)}{3},$$
+    which is $P(k + 1)$. By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.three-and-two-powers-by-five
+  title: "3²ⁿ⁺⁴ − 2²ⁿ Is Divisible by 5"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove by induction that $3^{2n+4} - 2^{2n}$ is divisible by 5 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (729 − 4 = 725 = 5 × 145)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 3²ᵏ⁺⁴ − 2²ᵏ = 5a", points: 1, dimension: proof }
+          - { id: step, description: "Rewrites 3²ᵏ⁺⁶ − 2²ᵏ⁺² as 9(3²ᵏ⁺⁴ − 2²ᵏ) + 5·2²ᵏ (or substitutes 3²ᵏ⁺⁴ = 5a + 2²ᵏ) to show a multiple of 5", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $3^6 - 2^2 = 729 - 4 = 725 = 5 \times 145$.
+
+    **Inductive step.** Assume $3^{2k+4} - 2^{2k} = 5a$ for an integer $a$. Then
+    $$3^{2k+6} - 2^{2k+2} = 9 \cdot 3^{2k+4} - 4 \cdot 2^{2k} = 9\left(3^{2k+4} - 2^{2k}\right) + 5 \cdot 2^{2k} = 5\left(9a + 2^{2k}\right),$$
+    a multiple of 5. By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.seven-minus-three-powers
+  title: "7ⁿ − 3ⁿ Is Divisible by 4"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    Prove by induction that $7^n - 3^n$ is divisible by 4 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (7 − 3 = 4)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 7ᵏ − 3ᵏ = 4a", points: 1, dimension: proof }
+          - { id: step, description: "Rewrites 7ᵏ⁺¹ − 3ᵏ⁺¹ as 7(7ᵏ − 3ᵏ) + 4·3ᵏ (or similar) and concludes it is a multiple of 4", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $7 - 3 = 4$.
+
+    **Inductive step.** Assume $7^k - 3^k = 4a$. Then
+    $$7^{k+1} - 3^{k+1} = 7 \cdot 7^k - 3 \cdot 3^k = 7(7^k - 3^k) + 4 \cdot 3^k = 4(7a + 3^k).$$
+    By induction, $4 \mid 7^n - 3^n$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.cube-plus-two-n
+  title: "n³ + 2n Is Divisible by 3"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370 }
+  stem: |
+    Prove by induction that $n^3 + 2n$ is divisible by 3 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (3)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes k³ + 2k = 3a", points: 1, dimension: proof }
+          - { id: step, description: "Expands (k + 1)³ + 2(k + 1) = (k³ + 2k) + 3(k² + k + 1)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $1 + 2 = 3$.
+
+    **Inductive step.** Assume $k^3 + 2k = 3a$. Then
+    $$(k + 1)^3 + 2(k + 1) = k^3 + 3k^2 + 5k + 3 = (k^3 + 2k) + 3(k^2 + k + 1) = 3(a + k^2 + k + 1).$$
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.five-to-the-n-plus-three
+  title: "5ⁿ + 3 Is Divisible by 4"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1400
+  responseSkills: { reasoning: 1390, proof: 1390, clarity: 1350 }
+  stem: |
+    Prove by induction that $5^n + 3$ is divisible by 4 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (8)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 5ᵏ + 3 = 4a", points: 1, dimension: proof }
+          - { id: step, description: "Shows 5ᵏ⁺¹ + 3 = 5(5ᵏ + 3) − 12 is a multiple of 4", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $5 + 3 = 8$.
+
+    **Inductive step.** Assume $5^k + 3 = 4a$. Then $5^{k+1} + 3 = 5(5^k + 3) - 12 = 20a - 12 = 4(5a - 3)$.
+
+    By induction, $4 \mid 5^n + 3$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.eight-to-the-n-minus-one
+  title: "2³ⁿ − 1 Is Divisible by 7"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1410
+  responseSkills: { reasoning: 1400, proof: 1400, clarity: 1360 }
+  stem: |
+    Prove by induction that $2^{3n} - 1$ is divisible by 7 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (7)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 2³ᵏ − 1 = 7a", points: 1, dimension: proof }
+          - { id: step, description: "Shows 2³ᵏ⁺³ − 1 = 8(2³ᵏ − 1) + 7 is a multiple of 7", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $2^3 - 1 = 7$.
+
+    **Inductive step.** Assume $2^{3k} - 1 = 7a$. Then $2^{3k+3} - 1 = 8 \cdot 2^{3k} - 1 = 8(2^{3k} - 1) + 7 = 7(8a + 1)$.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.shear-matrix-power
+  title: "Powers of [[1, 1], [0, 1]]"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.matrices.arithmetic] }
+  subsection: "Other results by induction"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370, synthesis: 1400 }
+  stem: |
+    Prove by induction that $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}^n = \begin{bmatrix} 1 & n \\ 0 & 1 \end{bmatrix}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: step, description: "Multiplies the assumed power by the matrix to get [[1, k + 1], [0, 1]]", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$.
+
+    **Initial statement.** $A^1 = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$.
+
+    **Inductive step.** Assume $A^k = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}$. Then $A^{k+1} = A^kA = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & k + 1 \\ 0 & 1 \end{bmatrix}$.
+
+    By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.three-to-the-n-at-least
+  title: "3ⁿ ≥ 2n + 1"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1500
+  responseSkills: { reasoning: 1490, proof: 1490, clarity: 1450 }
+  stem: |
+    Prove by induction that $3^n \ge 2n + 1$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (3 ≥ 3)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal 3ᵏ⁺¹ ≥ 2k + 3", points: 1, dimension: proof }
+          - { id: step, description: "Uses 3ᵏ⁺¹ = 3·3ᵏ ≥ 3(2k + 1) = 6k + 3 and 6k + 3 ≥ 2k + 3", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $3^1 = 3 \ge 3$.
+
+    **Inductive step.** Assume $3^k \ge 2k + 1$ for some $k \ge 1$. Then $3^{k+1} = 3 \cdot 3^k \ge 3(2k + 1) = 6k + 3 \ge 2k + 3 = 2(k + 1) + 1$, since $k \ge 0$.
+
+    By induction, $3^n \ge 2n + 1$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.product-of-one-minus-reciprocal-squares
+  title: "A Product That Starts at n = 2"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1460
+  responseSkills: { reasoning: 1450, proof: 1450, clarity: 1410 }
+  stem: |
+    Prove by induction that $\left(1 - \dfrac{1}{2^2}\right)\left(1 - \dfrac{1}{3^2}\right)\cdots\left(1 - \dfrac{1}{n^2}\right) = \dfrac{n + 1}{2n}$ for every integer $n \ge 2$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks the initial statement at n = 2 (3/4 = 3/4)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption for some k ≥ 2 and the goal (k + 2)/(2(k + 1))", points: 1, dimension: proof }
+          - { id: step, description: "Multiplies by 1 − 1/(k + 1)² = k(k + 2)/(k + 1)² and simplifies to the goal", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction for n ≥ 2", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 2$: $1 - \dfrac{1}{4} = \dfrac{3}{4} = \dfrac{2 + 1}{4}$.
+
+    **Inductive step.** Assume the product up to $k$ is $\dfrac{k + 1}{2k}$ for some $k \ge 2$. Multiplying by the next factor, $1 - \dfrac{1}{(k + 1)^2} = \dfrac{k(k + 2)}{(k + 1)^2}$:
+    $$\frac{k + 1}{2k}\cdot\frac{k(k + 2)}{(k + 1)^2} = \frac{k + 2}{2(k + 1)},$$
+    which is $P(k + 1)$. By induction, the formula holds for every $n \ge 2$.
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.real-complex.induction.two-to-the-n-beats-n-squared
+  title: "2ⁿ > n² From n = 5"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530 }
+  stem: |
+    Prove by induction that $2^n > n^2$ for every integer $n \ge 5$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 5 (32 > 25)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 2ᵏ > k² for some k ≥ 5", points: 1, dimension: proof }
+          - { id: double, description: "Gets 2ᵏ⁺¹ > 2k²", points: 1, dimension: reasoning }
+          - { id: lemma, description: "Shows 2k² ≥ (k + 1)² for k ≥ 5 (e.g. k² − 2k − 1 = (k − 1)² − 2 > 0)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction for n ≥ 5", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $2^5 = 32 > 25 = 5^2$.
+
+    **Inductive step.** Assume $2^k > k^2$ for some $k \ge 5$. Then $2^{k+1} = 2 \cdot 2^k > 2k^2$.
+
+    Also $2k^2 - (k + 1)^2 = k^2 - 2k - 1 = (k - 1)^2 - 2 > 0$ for $k \ge 5$. So $2^{k+1} > 2k^2 > (k + 1)^2$.
+
+    By induction, $2^n > n^2$ for every $n \ge 5$.
+
+- id: spec.real-complex.induction.factorial-beats-power-of-two
+  title: "n! > 2ⁿ From n = 4"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    Prove by induction that $n! > 2^n$ for every integer $n \ge 4$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 4 (24 > 16)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes k! > 2ᵏ for some k ≥ 4", points: 1, dimension: proof }
+          - { id: step, description: "Uses (k + 1)! = (k + 1)k! > (k + 1)2ᵏ ≥ 2·2ᵏ, noting k + 1 ≥ 2", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction for n ≥ 4", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $4! = 24 > 16 = 2^4$.
+
+    **Inductive step.** Assume $k! > 2^k$ for some $k \ge 4$. Then $(k + 1)! = (k + 1)\,k! > (k + 1)2^k \ge 2 \cdot 2^k = 2^{k+1}$, since $k + 1 \ge 2$.
+
+    By induction, $n! > 2^n$ for every $n \ge 4$.
+
+- id: spec.real-complex.induction.nine-to-the-n-by-sixty-four
+  title: "9ⁿ − 8n − 1 Is Divisible by 64"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610, clarity: 1570 }
+  stem: |
+    Prove by induction that $9^n - 8n - 1$ is divisible by 64 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (0, which is divisible by 64)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 9ᵏ − 8k − 1 = 64a", points: 1, dimension: proof }
+          - { id: step, description: "Rewrites 9ᵏ⁺¹ − 8(k + 1) − 1 as 9(9ᵏ − 8k − 1) + 64k", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes it is a multiple of 64, and by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $9 - 8 - 1 = 0 = 64 \times 0$.
+
+    **Inductive step.** Assume $9^k - 8k - 1 = 64a$. Then
+    $$9^{k+1} - 8(k + 1) - 1 = 9 \cdot 9^k - 8k - 9 = 9(9^k - 8k - 1) + 72k - 8k = 9 \cdot 64a + 64k = 64(9a + k).$$
+    By induction, $64 \mid 9^n - 8n - 1$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.four-to-the-n-plus-fifteen-n
+  title: "4ⁿ + 15n − 1 Is Divisible by 9"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Proving divisibility"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    Prove by induction that $4^n + 15n - 1$ is divisible by 9 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (18)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes 4ᵏ + 15k − 1 = 9a", points: 1, dimension: proof }
+          - { id: step, description: "Rewrites the next case as 4(4ᵏ + 15k − 1) − 45k + 18 (or similar) and shows it is a multiple of 9", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $4 + 15 - 1 = 18 = 9 \times 2$.
+
+    **Inductive step.** Assume $4^k + 15k - 1 = 9a$. Then
+    $$4^{k+1} + 15(k + 1) - 1 = 4 \cdot 4^k + 15k + 14 = 4(4^k + 15k - 1) - 45k + 18 = 9(4a - 5k + 2).$$
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.fibonacci-partial-sums
+  title: "Adding Up Fibonacci Numbers"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510, reading: 1520 }
+  stem: |
+    The Fibonacci numbers are $F_1 = F_2 = 1$ and $F_{n+2} = F_{n+1} + F_n$ for $n \ge 1$. Prove by induction that $F_1 + F_2 + \cdots + F_n = F_{n+2} - 1$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 = F₃ − 1 = 2 − 1)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal F_{k+3} − 1", points: 1, dimension: proof }
+          - { id: step, description: "Adds F_{k+1} and uses the defining rule F_{k+2} + F_{k+1} = F_{k+3}", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $F_1 = 1$ and $F_3 - 1 = 2 - 1 = 1$.
+
+    **Inductive step.** Assume $F_1 + \cdots + F_k = F_{k+2} - 1$. Then $F_1 + \cdots + F_k + F_{k+1} = F_{k+2} + F_{k+1} - 1 = F_{k+3} - 1$, by the rule for Fibonacci numbers. This is $P(k + 1)$.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.bernoulli-inequality
+  title: "(1 + x)ⁿ ≥ 1 + nx"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    $x$ is a real number with $x > -1$. Prove by induction that $(1 + x)^n \ge 1 + nx$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (equality)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: multiply, description: "Multiplies the assumption by 1 + x, justifying that 1 + x > 0 keeps the inequality's direction", points: 2, dimension: reasoning }
+          - { id: finish, description: "Expands (1 + kx)(1 + x) = 1 + (k + 1)x + kx² and drops kx² ≥ 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 + x \ge 1 + x$.
+
+    **Inductive step.** Assume $(1 + x)^k \ge 1 + kx$. Since $1 + x > 0$, multiplying both sides by it keeps the direction:
+    $$(1 + x)^{k+1} \ge (1 + kx)(1 + x) = 1 + (k + 1)x + kx^2 \ge 1 + (k + 1)x,$$
+    because $kx^2 \ge 0$. By induction, the inequality holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.triangular-matrix-power-proof
+  title: "Proving the nth Power of [[2, 1], [0, 2]]"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.matrices.arithmetic] }
+  subsection: "Other results by induction"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510, synthesis: 1540 }
+  stem: |
+    Prove by induction that $\begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}^n = \begin{bmatrix} 2^n & n2^{n-1} \\ 0 & 2^n \end{bmatrix}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: step, description: "Multiplies and simplifies the top-right entry 2ᵏ + 2k·2ᵏ⁻¹ = (k + 1)2ᵏ", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $A = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}$.
+
+    **Initial statement.** $n = 1$: $\begin{bmatrix} 2 & 1 \cdot 2^0 \\ 0 & 2 \end{bmatrix} = A$.
+
+    **Inductive step.** Assume the formula for $n = k$. Then
+    $$A^{k+1} = A^kA = \begin{bmatrix} 2^k & k2^{k-1} \\ 0 & 2^k \end{bmatrix}\begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} 2^{k+1} & 2^k + k2^k \\ 0 & 2^{k+1} \end{bmatrix} = \begin{bmatrix} 2^{k+1} & (k + 1)2^k \\ 0 & 2^{k+1} \end{bmatrix}.$$
+    By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.rotation-powers
+  title: "Repeating a Rotation n Times"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.matrices.transformations, spec.trigonometry.compound-angles] }
+  subsection: "Other results by induction"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530, synthesis: 1560 }
+  stem: |
+    Prove by induction that $\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}^n = \begin{bmatrix} \cos n\theta & -\sin n\theta \\ \sin n\theta & \cos n\theta \end{bmatrix}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: multiply, description: "Multiplies the matrices correctly", points: 1, dimension: reasoning }
+          - { id: identities, description: "Uses the compound angle identities to write each entry with (k + 1)θ", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$ is the matrix itself.
+
+    **Inductive step.** Assume the result for $n = k$. Then
+    $$\begin{bmatrix} \cos k\theta & -\sin k\theta \\ \sin k\theta & \cos k\theta \end{bmatrix}\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix} = \begin{bmatrix} \cos k\theta\cos\theta - \sin k\theta\sin\theta & -(\cos k\theta\sin\theta + \sin k\theta\cos\theta) \\ \sin k\theta\cos\theta + \cos k\theta\sin\theta & \cos k\theta\cos\theta - \sin k\theta\sin\theta \end{bmatrix}.$$
+    By the compound angle identities the entries are $\cos(k + 1)\theta$, $-\sin(k + 1)\theta$, $\sin(k + 1)\theta$ and $\cos(k + 1)\theta$, which is $P(k + 1)$.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.reciprocal-squares-bound
+  title: "The Sum of 1/k² Stays Below 2"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    Prove by induction that $1 + \dfrac{1}{2^2} + \dfrac{1}{3^2} + \cdots + \dfrac{1}{n^2} \le 2 - \dfrac{1}{n}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 ≤ 1)", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal 2 − 1/(k + 1)", points: 1, dimension: proof }
+          - { id: reduce, description: "Reduces the step to showing 1/(k + 1)² ≤ 1/k − 1/(k + 1)", points: 2, dimension: reasoning }
+          - { id: lemma, description: "Proves it: 1/k − 1/(k + 1) = 1/(k(k + 1)) ≥ 1/(k + 1)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $1 \le 2 - 1$.
+
+    **Inductive step.** Assume the sum to $k$ is at most $2 - \dfrac{1}{k}$. Then the sum to $k + 1$ is at most $2 - \dfrac{1}{k} + \dfrac{1}{(k + 1)^2}$, and this is at most $2 - \dfrac{1}{k + 1}$ provided
+    $$\frac{1}{(k + 1)^2} \le \frac{1}{k} - \frac{1}{k + 1} = \frac{1}{k(k + 1)},$$
+    which is true because $k(k + 1) \le (k + 1)^2$. So $P(k + 1)$ holds.
+
+    By induction, the inequality holds for every $n \ge 1$. (So the sum never reaches 2, however many terms are added.)
+
+- id: spec.real-complex.induction.threes-and-fives
+  title: "Paying Any Amount With 3c and 5c Coins"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1650
+  responseSkills: { reasoning: 1640, proof: 1640, clarity: 1600 }
+  stem: |
+    Prove by induction that every whole number of cents from 8 upward can be paid exactly using only 3c and 5c coins.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks the initial statement 8 = 3 + 5", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes k cents (k ≥ 8) can be paid", points: 1, dimension: proof }
+          - { id: cases, description: "Splits into the cases where the payment for k uses a 5c coin or doesn't", points: 1, dimension: proof }
+          - { id: swap, description: "Gives a swap in each case adding 1c: one 5c for two 3c, or three 3c for two 5c (noting at least three 3c coins are there when k ≥ 8)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $8 = 3 + 5$.
+
+    **Inductive step.** Assume $k$ cents can be paid with 3c and 5c coins, for some $k \ge 8$.
+    - If the payment uses a 5c coin, swap it for two 3c coins: the total goes up by 1c.
+    - If it uses no 5c coin, it is all 3c coins, and since $k \ge 8$ there are at least three of them. Swap three 3c coins (9c) for two 5c coins (10c): up by 1c.
+
+    Either way, $k + 1$ cents can be paid. By induction, every amount from 8c upward can be paid.
+
+- id: spec.real-complex.induction.harmonic-half-sums
+  title: "1/(n + 1) + ⋯ + 1/(2n) Is at Least 7/12"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    Let $S_n = \dfrac{1}{n + 1} + \dfrac{1}{n + 2} + \cdots + \dfrac{1}{2n}$. Prove by induction that $S_n \ge \dfrac{7}{12}$ for every integer $n \ge 2$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 2 (1/3 + 1/4 = 7/12)", points: 1, dimension: proof }
+          - { id: difference, description: "Finds S_{k+1} − S_k = 1/(2k + 1) + 1/(2k + 2) − 1/(k + 1), noting which terms are gained and lost", points: 2, dimension: reasoning }
+          - { id: positive, description: "Shows this equals 1/(2k + 1) − 1/(2k + 2) > 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes S_{k+1} > S_k ≥ 7/12, and by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $S_2 = \dfrac{1}{3} + \dfrac{1}{4} = \dfrac{7}{12}$.
+
+    **Inductive step.** Assume $S_k \ge \dfrac{7}{12}$ for some $k \ge 2$. Going from $S_k$ to $S_{k+1}$ loses the term $\dfrac{1}{k + 1}$ and gains $\dfrac{1}{2k + 1}$ and $\dfrac{1}{2k + 2}$. Since $\dfrac{1}{k + 1} = \dfrac{2}{2k + 2}$,
+    $$S_{k+1} - S_k = \frac{1}{2k + 1} + \frac{1}{2k + 2} - \frac{2}{2k + 2} = \frac{1}{2k + 1} - \frac{1}{2k + 2} > 0.$$
+    So $S_{k+1} > S_k \ge \dfrac{7}{12}$. By induction, $S_n \ge \dfrac{7}{12}$ for every $n \ge 2$.
+
+- id: spec.real-complex.induction.fifth-power-minus-n
+  title: "n⁵ − n Is Divisible by 5"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Proving divisibility"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550, synthesis: 1580 }
+  stem: |
+    Prove by induction that $n^5 - n$ is divisible by 5 for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (0)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes k⁵ − k = 5a", points: 1, dimension: proof }
+          - { id: expand, description: "Expands (k + 1)⁵ − (k + 1) = (k⁵ − k) + 5k⁴ + 10k³ + 10k² + 5k", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Shows the result is a multiple of 5, and concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $1 - 1 = 0$, a multiple of 5.
+
+    **Inductive step.** Assume $k^5 - k = 5a$. Expanding,
+    $$(k + 1)^5 - (k + 1) = k^5 + 5k^4 + 10k^3 + 10k^2 + 5k + 1 - k - 1 = (k^5 - k) + 5(k^4 + 2k^3 + 2k^2 + k),$$
+    which is $5(a + k^4 + 2k^3 + 2k^2 + k)$. By induction, $5 \mid n^5 - n$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.doubling-cosines
+  title: "A Product of Doubling Cosines"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Other results by induction"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610, clarity: 1570, synthesis: 1600 }
+  stem: |
+    Prove by induction that for every integer $n \ge 1$ and every $x$ with $\sin x \ne 0$,
+    $$\cos x\cos 2x\cos 4x\cdots\cos 2^{n-1}x = \frac{\sin 2^nx}{2^n\sin x}.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 with sin 2x = 2 sin x cos x", points: 1, dimension: proof }
+          - { id: assume, description: "States the assumption and the goal", points: 1, dimension: proof }
+          - { id: step, description: "Multiplies by cos 2ᵏx and uses sin 2ᵏx cos 2ᵏx = ½ sin 2ᵏ⁺¹x", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $n = 1$: $\dfrac{\sin 2x}{2\sin x} = \dfrac{2\sin x\cos x}{2\sin x} = \cos x$.
+
+    **Inductive step.** Assume the product up to $\cos 2^{k-1}x$ is $\dfrac{\sin 2^kx}{2^k\sin x}$. Multiplying by the next factor $\cos 2^kx$:
+    $$\frac{\sin 2^kx\cos 2^kx}{2^k\sin x} = \frac{\tfrac{1}{2}\sin 2^{k+1}x}{2^k\sin x} = \frac{\sin 2^{k+1}x}{2^{k+1}\sin x},$$
+    which is $P(k + 1)$. By induction, the result holds for every $n \ge 1$.
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.real-complex.induction.products-of-primes
+  title: "Every Integer From 2 Up Is a Product of Primes"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Other results by induction"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    Prove that every integer $n \ge 2$ is a prime or a product of primes. (A single step from $n$ to $n + 1$ won't be enough: assume the result for **every** integer from 2 to $k$.)
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 2 (prime)", points: 1, dimension: proof }
+          - { id: assume, description: "Assumes the result for every integer from 2 to k", points: 1, dimension: proof }
+          - { id: cases, description: "Splits k + 1 into prime or not prime", points: 1, dimension: proof }
+          - { id: factor, description: "If not prime, writes k + 1 = ab with 2 ≤ a, b ≤ k and applies the assumption to both", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes k + 1 is a product of primes, and by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $2$ is prime.
+
+    **Inductive step.** Assume every integer from 2 to $k$ is a prime or a product of primes, for some $k \ge 2$. Consider $k + 1$.
+    - If $k + 1$ is prime, we are done.
+    - Otherwise $k + 1 = ab$ with $2 \le a, b \le k$. By the assumption, $a$ and $b$ are each primes or products of primes, so their product $k + 1$ is a product of primes.
+
+    By induction, every integer $n \ge 2$ is a prime or a product of primes.
+
+- id: spec.real-complex.induction.tower-of-discs
+  title: "The Fewest Moves to Shift a Tower of Discs"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700, reading: 1710 }
+  stem: |
+    A tower of $n$ discs of different sizes sits on one of three pegs, largest at the bottom. A move takes the top disc from one peg and puts it on another peg, never on a smaller disc. Prove that the fewest moves needed to shift the whole tower to another peg is $2^n - 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (one move)", points: 1, dimension: proof }
+          - { id: upper, description: "Shows 2ᵏ⁺¹ − 1 moves suffice: move the top k discs away, move the largest, move the k discs back on top", points: 2, dimension: reasoning }
+          - { id: lower, description: "Shows at least 2ᵏ⁺¹ − 1 are needed: before the largest disc first moves, the other k discs must all be on the third peg; after its last move they must all come onto it", points: 2, dimension: reasoning }
+          - { id: count, description: "Combines: at least (2ᵏ − 1) + 1 + (2ᵏ − 1) = 2ᵏ⁺¹ − 1", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $M(n)$ be the fewest moves for $n$ discs. We prove $M(n) = 2^n - 1$.
+
+    **Initial statement.** One disc takes one move: $M(1) = 1 = 2^1 - 1$.
+
+    **Inductive step.** Assume $M(k) = 2^k - 1$, and take $k + 1$ discs.
+
+    *Enough:* move the top $k$ discs to the spare peg ($2^k - 1$ moves, as the largest disc never gets in the way), move the largest disc (1 move), then move the $k$ discs onto it ($2^k - 1$ moves). Total $2^{k+1} - 1$.
+
+    *Necessary:* when the largest disc first moves, nothing can be on it or on the peg it goes to, so the other $k$ discs are all on the third peg: getting them there took at least $M(k)$ moves. After the largest disc's last move, the $k$ discs must all be moved onto it, at least $M(k)$ more moves. With at least 1 move of the largest disc, $M(k + 1) \ge 2(2^k - 1) + 1 = 2^{k+1} - 1$.
+
+    So $M(k + 1) = 2^{k+1} - 1$. By induction, $M(n) = 2^n - 1$ for every $n \ge 1$.
+
+- id: spec.real-complex.induction.lines-cutting-the-plane
+  title: "How Many Regions n Lines Make"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    $n$ straight lines are drawn in the plane so that no two are parallel and no three pass through one point. Prove that they cut the plane into $\dfrac{n^2 + n + 2}{2}$ regions.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (2 regions)", points: 1, dimension: proof }
+          - { id: crossings, description: "Shows a new line crosses the k existing lines at k different points", points: 1, dimension: reasoning }
+          - { id: pieces, description: "Deduces the new line is cut into k + 1 pieces, each splitting one region into two", points: 2, dimension: reasoning }
+          - { id: algebra, description: "Adds k + 1 to (k² + k + 2)/2 to get ((k + 1)² + (k + 1) + 2)/2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** One line makes 2 regions, and $\dfrac{1 + 1 + 2}{2} = 2$.
+
+    **Inductive step.** Assume $k$ such lines make $\dfrac{k^2 + k + 2}{2}$ regions, and add a line $\ell$ keeping the conditions. $\ell$ isn't parallel to any of the $k$ lines, so it crosses each once, and no three lines meet at a point, so these $k$ crossings are different points. They cut $\ell$ into $k + 1$ pieces. Each piece runs through one old region and splits it in two, so the number of regions goes up by $k + 1$:
+    $$\frac{k^2 + k + 2}{2} + (k + 1) = \frac{k^2 + 3k + 4}{2} = \frac{(k + 1)^2 + (k + 1) + 2}{2}.$$
+    By induction, the formula holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.repunits-and-powers-of-three
+  title: "3ⁿ Ones Is Divisible by 3ⁿ"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Proving divisibility"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790, clarity: 1750, synthesis: 1780 }
+  stem: |
+    Prove that for every integer $n \ge 1$, the number written with $3^n$ ones, $11\ldots1$, is divisible by $3^n$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (111 = 3 × 37)", points: 1, dimension: proof }
+          - { id: factor, description: "Writes the number with 3ᵏ⁺¹ ones as the number with 3ᵏ ones times 100…0100…01 (three blocks)", points: 2, dimension: reasoning }
+          - { id: three, description: "Shows the second factor is divisible by 3 (digit sum 3)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Combines 3ᵏ and 3 to get 3ᵏ⁺¹, and concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $R_m$ be the number with $m$ ones. Write $N = 3^k$.
+
+    **Initial statement.** $R_3 = 111 = 3 \times 37$.
+
+    **Inductive step.** Assume $3^k \mid R_N$. The number with $3N$ ones is three copies of $R_N$ side by side:
+    $$R_{3N} = R_N \times 10^{2N} + R_N \times 10^N + R_N = R_N\left(10^{2N} + 10^N + 1\right).$$
+    The second factor is $100\ldots0100\ldots01$, with digit sum 3, so it is divisible by 3 (a number is divisible by 3 when its digit sum is, since $10^j - 1$ is a multiple of 3). So $R_{3^{k+1}}$ is divisible by $3^k \times 3 = 3^{k+1}$.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.l-shaped-tiles
+  title: "Tiling a Board With L-Shaped Pieces"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    An L-piece covers three squares of a grid in an L shape (a $2 \times 2$ block with one square missing). Prove that for every $n \ge 1$, a $2^n \times 2^n$ board with any one square removed can be covered exactly by L-pieces.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (a 2 × 2 board minus a square is one L-piece)", points: 1, dimension: proof }
+          - { id: split, description: "Splits the 2ᵏ⁺¹ board into four 2ᵏ quarters, one containing the removed square", points: 1, dimension: reasoning }
+          - { id: center, description: "Places one L-piece on the three central squares of the other three quarters", points: 2, dimension: reasoning }
+          - { id: apply, description: "Applies the assumption to each quarter, now each missing one square", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** A $2 \times 2$ board with one square removed is exactly one L-piece.
+
+    **Inductive step.** Assume every $2^k \times 2^k$ board with one square removed can be covered. Take a $2^{k+1} \times 2^{k+1}$ board with one square removed and cut it into four $2^k \times 2^k$ quarters. One quarter contains the removed square.
+
+    The other three quarters each have a corner at the center of the board. Place one L-piece covering those three corner squares. Now each of the four quarters has exactly one square removed or already covered, so each can be covered by L-pieces by the assumption.
+
+    By induction, the result holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.reciprocal-roots-bound
+  title: "Sum of 1/√k Is Less Than 2√n"
+  skills: { primary: spec.real-complex.induction }
+  subsection: "Other results by induction"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    Prove by induction that $1 + \dfrac{1}{\sqrt{2}} + \dfrac{1}{\sqrt{3}} + \cdots + \dfrac{1}{\sqrt{n}} < 2\sqrt{n}$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (1 < 2)", points: 1, dimension: proof }
+          - { id: reduce, description: "Reduces the step to 2√k + 1/√(k + 1) ≤ 2√(k + 1)", points: 1, dimension: reasoning }
+          - { id: surds, description: "Proves it, e.g. 2(√(k + 1) − √k) = 2/(√(k + 1) + √k) ≥ 1/√(k + 1)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes the strict inequality by induction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Initial statement.** $1 < 2$.
+
+    **Inductive step.** Assume the sum to $k$ is less than $2\sqrt{k}$. Then the sum to $k + 1$ is less than $2\sqrt{k} + \dfrac{1}{\sqrt{k + 1}}$, so it is enough to show $\dfrac{1}{\sqrt{k + 1}} \le 2\left(\sqrt{k + 1} - \sqrt{k}\right)$.
+
+    Rationalizing, $2\left(\sqrt{k + 1} - \sqrt{k}\right) = \dfrac{2}{\sqrt{k + 1} + \sqrt{k}} \ge \dfrac{2}{2\sqrt{k + 1}} = \dfrac{1}{\sqrt{k + 1}}$, since $\sqrt{k} \le \sqrt{k + 1}$.
+
+    So the sum to $k + 1$ is less than $2\sqrt{k + 1}$. By induction, the inequality holds for every $n \ge 1$.
+
+- id: spec.real-complex.induction.cassini-by-matrices
+  title: "Cassini's Identity From a Matrix"
+  skills: { primary: spec.real-complex.induction, secondary: [spec.matrices.arithmetic, spec.matrices.determinant-inverse] }
+  subsection: "Other results by induction"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    The Fibonacci numbers are $F_0 = 0$, $F_1 = 1$ and $F_{n+1} = F_n + F_{n-1}$. Prove that $F_{n+1}F_{n-1} - F_n^2 = (-1)^n$ for every integer $n \ge 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: matrix, description: "Introduces a matrix such as A = [[1, 1], [1, 0]] (or argues directly by induction)", points: 1, dimension: reasoning }
+          - { id: power, description: "Proves by induction that Aⁿ = [[F_{n+1}, F_n], [F_n, F_{n−1}]]", points: 2, dimension: proof }
+          - { id: det, description: "Takes determinants: det(Aⁿ) = (det A)ⁿ = (−1)ⁿ", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Reads off F_{n+1}F_{n−1} − F_n² = (−1)ⁿ", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $A = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}$. We first prove $A^n = \begin{bmatrix} F_{n+1} & F_n \\ F_n & F_{n-1} \end{bmatrix}$ by induction.
+
+    **Initial statement.** $A^1 = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} F_2 & F_1 \\ F_1 & F_0 \end{bmatrix}$.
+
+    **Inductive step.** Assume the formula for $n = k$. Then
+    $$A^{k+1} = A^kA = \begin{bmatrix} F_{k+1} + F_k & F_{k+1} \\ F_k + F_{k-1} & F_k \end{bmatrix} = \begin{bmatrix} F_{k+2} & F_{k+1} \\ F_{k+1} & F_k \end{bmatrix}.$$
+    So the formula holds for every $n \ge 1$.
+
+    Taking determinants, $\det(A^n) = (\det A)^n = (-1)^n$, and $\det(A^n) = F_{n+1}F_{n-1} - F_n^2$. So $F_{n+1}F_{n-1} - F_n^2 = (-1)^n$.
