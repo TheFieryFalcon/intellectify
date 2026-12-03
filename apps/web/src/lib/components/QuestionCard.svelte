@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setGlossarySkill } from "$lib/glossary.svelte";
   import { checkGate, gateReady } from "$lib/gate.svelte";
   /**
    * One question: stem, parts and answer inputs, with attempts per part (SPEC §16.4).
@@ -44,6 +45,8 @@
     mode?: AnswerMode;
     onattempt?: () => void;
   } = $props();
+  // Glossary terms in this question mean its own section's ones (SPEC §3.1).
+  setGlossarySkill(() => question.skills.primary);
   const iterate = $derived(mode === "iterate");
 
   /** `tried`: wrong answers already given to this part (Iterate Mode), so repeating one uses no attempt. */

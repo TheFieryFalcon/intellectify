@@ -48,3 +48,22 @@ describe("a student's own writing (escapeHtml)", () => {
     expect(renderMarkdown("a <b>bold</b> word")).toBe("<p>a <b>bold</b> word</p>\n");
   });
 });
+
+describe("glossary terms in context (SPEC §3.1)", () => {
+  const terms = [
+    { term: "inverse", definition: "Of an implication.", skill: "spec.geometry.logic" },
+    { term: "inverse matrix", definition: "AB = BA = I.", skill: "spec.matrices.determinant-inverse" },
+    { term: "identity", definition: "True for every value.", skill: "spec.trigonometry.compound-angles" },
+  ];
+  it("a bare term means the section's own longer term", () => {
+    const out = linkGlossary("Find the inverse of A.", terms, "spec.matrices.arithmetic");
+    expect(out).toContain("<strong>inverse matrix</strong> AB = BA = I.");
+    expect(out).not.toContain("Of an implication.");
+  });
+  it("keeps the original meaning elsewhere, and links each term once", () => {
+    expect(linkGlossary("Write the inverse.", terms, "spec.geometry.proof-methods")).toContain("<strong>inverse</strong> Of an implication.");
+    expect(linkGlossary("The inverse matrix, and the inverse again.", terms, "spec.matrices.arithmetic").match(/<dfn/g)).toHaveLength(1);
+    expect(linkGlossary("An identity.", terms, "spec.matrices.arithmetic")).toContain("<strong>identity</strong>");
+    expect(linkGlossary("Write the inverse.", terms)).toContain("<strong>inverse</strong> Of an implication.");
+  });
+});

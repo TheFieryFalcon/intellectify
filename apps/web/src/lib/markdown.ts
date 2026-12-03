@@ -10,13 +10,30 @@ import { marked } from "marked";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** The section of a skill ID (spec.<section>.<skill>), or undefined. */
+const sectionOf = (skill?: string) => skill?.split(".")[1];
+
 /**
  * Glossary hovers (SPEC §3.1): the first mention of each term (or its plural) becomes a <dfn> with its
  * definition, shown on hover, tap or focus. Runs on the text with math and figures already set aside.
+ *
+ * `skill` is the skill the text belongs to. Where its section defines a longer term that contains a term from
+ * elsewhere ("inverse matrix" contains the logic term "inverse"), a bare mention means the section's own term
+ * and shows its definition.
  */
-export function linkGlossary(text: string, terms: { term: string; definition: string }[]): string {
+export function linkGlossary(text: string, terms: { term: string; definition: string; skill?: string }[], skill?: string): string {
   if (!terms.length) return text;
   const byKey = new Map(terms.map((t) => [t.term.toLowerCase(), t]));
+  const here = sectionOf(skill);
+  if (here) {
+    const local = terms.filter((t) => sectionOf(t.skill) === here);
+    for (const [key, t] of byKey) {
+      if (sectionOf(t.skill) === here) continue;
+      const word = new RegExp(`(?<![\\w-])${reEsc(key)}(?![\\w-])`, "i");
+      const wider = local.filter((u) => u.term.toLowerCase() !== key && word.test(u.term)).sort((a, b) => a.term.length - b.term.length)[0];
+      if (wider) byKey.set(key, wider);
+    }
+  }
   const sorted = [...byKey.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(`(?<![\\w@-])(${sorted.map(reEsc).join("|")})(s|es)?(?![\\w@-])`, "gi");
   const used = new Set<string>();
@@ -36,7 +53,7 @@ export function linkGlossary(text: string, terms: { term: string; definition: st
  * `escapeHtml`: HTML-like text (`<b>`, `&lt;`) shows exactly as typed instead of being applied, for a
  * student's own writing. Maths is set aside first, so `$a<b$` still typesets.
  */
-export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: boolean; escapeHtml?: boolean; glossary?: { term: string; definition: string }[] } = {}): string {
+export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: boolean; escapeHtml?: boolean; glossary?: { term: string; definition: string; skill?: string }[]; skill?: string } = {}): string {
   // Diagrams first (SPEC §9.4): their YAML must not be touched by the math or Markdown passes.
   const figures: string[] = [];
   const tex = (t: string) => katex.renderToString(t, { throwOnError: false, strict: "ignore" });
@@ -55,7 +72,7 @@ export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: b
     .replace(/(?<!\\)\$([^$]+?)\$/g, (_, t: string) => keep(t, false))
     .replace(/\\\$/g, "$");
   const safe = opts.escapeHtml ? protectedSrc.replace(/&/g, "&amp;").replace(/</g, "&lt;") : protectedSrc;
-  const linked = opts.glossary?.length ? linkGlossary(safe, opts.glossary) : safe;
+  const linked = opts.glossary?.length ? linkGlossary(safe, opts.glossary, opts.skill) : safe;
   const breaks = !!opts.breaks;
   const html = opts.inline ? (marked.parseInline(linked, { async: false, breaks }) as string) : (marked.parse(linked, { async: false, breaks }) as string);
   return html

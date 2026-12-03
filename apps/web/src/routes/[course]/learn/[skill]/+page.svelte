@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setGlossarySkill } from "$lib/glossary.svelte";
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import ReportButton from "$lib/components/ReportButton.svelte";
@@ -11,6 +12,7 @@
   let { data } = $props();
   const index = $derived(indexSkills(data.course));
   const entry = $derived(index.get(page.params.skill));
+  setGlossarySkill(() => page.params.skill);
   const prereqs = $derived((entry?.skill.prereqs ?? []).map((id) => index.get(id)?.skill).filter((k) => k !== undefined));
   // Tutorials are public (SPEC §3.1): signed out, links to pages behind sign-in go to the tutorials list or the login page.
   const signedIn = $derived(!!session.user);

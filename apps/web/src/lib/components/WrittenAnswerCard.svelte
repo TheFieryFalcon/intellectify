@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setGlossarySkill } from "$lib/glossary.svelte";
   import { checkGate, gateReady } from "$lib/gate.svelte";
   /**
    * A free-response question (SPEC §6.3): one written answer per rubric part. Two submissions in normal mode
@@ -39,6 +40,8 @@
     submissions?: string;
     iterate?: boolean;
   } = $props();
+  // Glossary terms in this question mean its own section's ones (SPEC §3.1).
+  setGlossarySkill(() => question.skills.primary);
 
   const parts = $derived(question.parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
