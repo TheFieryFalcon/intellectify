@@ -1,0 +1,396 @@
+# Section Challenge: Real and complex numbers (2.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: spec.real-complex.ch.digit-of-a-recurring-sum
+  title: "A Far Digit of 1/7 + 1/13"
+  pool: challenge
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Fractions to decimals"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Find the 2026th digit after the decimal point of $\dfrac{1}{7} + \dfrac{1}{13}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '7' }
+  solution: |
+    $\dfrac{1}{7} + \dfrac{1}{13} = \dfrac{20}{91}$. Both $\dfrac{1}{7} = 0.\overline{142857}$ and $\dfrac{1}{13} = 0.\overline{076923}$ repeat with blocks of 6 digits, and $142857 + 076923 = 219780$ has no carry out of the block, so
+    $$\frac{20}{91} = 0.\overline{219780}.$$
+    $2026 = 6 \times 337 + 4$, so the 2026th digit is the 4th digit of the block: 7.
+  verify: |
+    def answers():
+        x = Rational(1, 7) + Rational(1, 13)
+        return {"a": (x.p*10**2026 // x.q) % 10}
+
+- id: spec.real-complex.ch.first-positive-real-power
+  title: "The First Positive Real Power of 1 + i√3"
+  pool: challenge
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Find the smallest positive integer $n$ for which $\left(1 + i\sqrt{3}\right)^n$ is a positive real number.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '6' }
+  solution: |
+    $\left(1 + i\sqrt{3}\right)^2 = -2 + 2i\sqrt{3}$ and $\left(1 + i\sqrt{3}\right)^3 = (1 + i\sqrt{3})(-2 + 2i\sqrt{3}) = -2 - 6 = -8$.
+
+    So the powers are $1 + i\sqrt{3}$, $-2 + 2i\sqrt{3}$ (not real), $-8$ (negative), then $-8(1 + i\sqrt{3})$, $-8(-2 + 2i\sqrt{3})$ (not real) and $64$. The first positive real power is $n = 6$.
+  verify: |
+    def answers():
+        z = 1 + I*sqrt(3)
+        n = 1
+        while True:
+            w = expand(z**n)
+            if im(w) == 0 and re(w) > 0:
+                return {"a": n}
+            n += 1
+
+- id: spec.real-complex.ch.square-plus-two-n-plus-twelve
+  title: "When n² + 2n + 12 Is a Perfect Square"
+  pool: challenge
+  skills: { primary: spec.real-complex.number-proofs }
+  subsection: "Divisibility and remainders"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find every integer $n$ for which $n^2 + 2n + 12$ is a perfect square.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: set, key: ['4', '-6'] }
+  solution: |
+    $n^2 + 2n + 12 = (n + 1)^2 + 11$. If it equals $m^2$ with $m \ge 0$, then $m^2 - (n + 1)^2 = 11$, that is $(m - n - 1)(m + n + 1) = 11$.
+
+    11 is prime, so the two factors are $1$ and $11$, or $-11$ and $-1$, in some order. Their sum is $2m \ge 0$, so they are $1$ and $11$, giving $m = 6$ and $n + 1 = \pm 5$.
+
+    So $n = 4$ or $n = -6$ (both give $36$).
+  verify: |
+    def answers():
+        return {"a": [n for n in range(-2000, 2001) if sqrt(n**2 + 2*n + 12).is_integer]}
+
+- id: spec.real-complex.ch.four-roots-make-a-square
+  title: "Four Roots That Make a Square"
+  pool: challenge
+  skills: { primary: spec.real-complex.quadratic-roots, secondary: [spec.real-complex.complex-plane] }
+  subsection: "Solving quadratics with complex roots"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    $k$ is real. The four solutions of $\left(z^2 + 2z + k\right)\left(z^2 - 2z + k\right) = 0$ are the corners of a square in the complex plane. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    If $k \le 1$ all four roots are real, so they lie on a line. So $k > 1$, and with $s = \sqrt{k - 1}$ the roots are $-1 \pm si$ and $1 \pm si$.
+
+    These are the corners of a rectangle 2 wide (from real part $-1$ to $1$) and $2s$ high. It is a square when $2s = 2$, so $s = 1$ and $k = 2$. The corners are $\pm 1 \pm i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        def is_square(pts):
+            d = sorted(simplify((a - b)*conjugate(a - b)) for i, a in enumerate(pts) for b in pts[i + 1:])
+            return len(pts) == 4 and d[0] > 0 and d[0] == d[3] and d[4] == d[5] == 2*d[0]
+        good = []
+        for kv in [Rational(n, 4) for n in range(-8, 33)]:
+            pts = solve((z**2 + 2*z + kv)*(z**2 - 2*z + kv), z)
+            if is_square([expand(p) for p in pts]):
+                good.append(kv)
+        assert len(good) == 1
+        return {"a": good[0]}
+
+- id: spec.real-complex.ch.sylvester-products
+  title: "Each Term Is One More Than the Product Before"
+  pool: challenge
+  skills: { primary: spec.real-complex.induction, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Other results by induction"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590, synthesis: 1620 }
+  stem: |
+    A sequence has $u_1 = 2$ and $u_{n+1} = u_n^2 - u_n + 1$. So $u_2 = 3$, $u_3 = 7$, $u_4 = 43$.
+    1. Prove by induction that $u_{n+1} - 1 = u_1u_2\cdots u_n$ for every $n \ge 1$.
+    2. Deduce that no two terms of the sequence have a common factor greater than 1.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: initial, description: "Checks n = 1 (u₂ − 1 = 2 = u₁)", points: 1, dimension: proof }
+          - { id: step, description: "Uses u_{k+2} − 1 = u_{k+1}(u_{k+1} − 1) and the assumption to get u₁⋯u_{k+1}", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes the identity by induction", points: 1, dimension: proof }
+          - { id: coprime, description: "For m < n, notes u_m divides u_n − 1, so a common factor of u_m and u_n divides 1", points: 2, dimension: reasoning }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **1.** *Initial statement.* $u_2 - 1 = 2 = u_1$.
+
+    *Inductive step.* Assume $u_{k+1} - 1 = u_1\cdots u_k$. Then
+    $$u_{k+2} - 1 = u_{k+1}^2 - u_{k+1} = u_{k+1}(u_{k+1} - 1) = u_{k+1}\,u_1\cdots u_k,$$
+    which is $u_1\cdots u_{k+1}$. By induction, the identity holds for every $n \ge 1$.
+
+    **2.** Take $m < n$. By part 1, $u_n - 1 = u_1\cdots u_{n-1}$, which includes the factor $u_m$. So if $d$ divides both $u_m$ and $u_n$, it divides $u_n$ and $u_n - 1$, hence their difference 1. So the only common factor is 1.
+
+- id: spec.real-complex.ch.square-root-with-surds
+  title: "A Square Root of 17 − 12√2"
+  pool: challenge
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Irrationality by contradiction"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, synthesis: 1630 }
+  stem: |
+    $x$ and $y$ are rational numbers with $x > 0$ and $\left(x + y\sqrt{2}\right)^2 = 17 - 12\sqrt{2}$. Find $x$ and $y$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '-2' }
+  solution: |
+    Expanding, $x^2 + 2y^2 + 2xy\sqrt{2} = 17 - 12\sqrt{2}$.
+
+    If $a + b\sqrt{2} = c + d\sqrt{2}$ with $a, b, c, d$ rational and $b \ne d$, then $\sqrt{2} = \dfrac{a - c}{d - b}$ would be rational. So $b = d$ and $a = c$: we may compare parts. So $x^2 + 2y^2 = 17$ and $xy = -6$.
+
+    Substituting $y = -\dfrac{6}{x}$: $x^4 - 17x^2 + 72 = 0$, so $x^2 = 9$ or $x^2 = 8$. Only $x^2 = 9$ gives rational $x > 0$: $x = 3$ and $y = -2$. Check: $(3 - 2\sqrt{2})^2 = 9 - 12\sqrt{2} + 8$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        sols = solve([x**2 + 2*y**2 - 17, 2*x*y + 12], [x, y], dict=True)
+        good = [s for s in sols if s[x] > 0 and s[x].is_rational and s[y].is_rational]
+        assert len(good) == 1
+        s = good[0]
+        assert expand((s[x] + s[y]*sqrt(2))**2) == 17 - 12*sqrt(2)
+        return {"a": s[x], "b": s[y]}
+
+- id: spec.real-complex.ch.cube-roots-of-eight-i
+  title: "The Three Cube Roots of 8i"
+  pool: challenge
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Real and imaginary parts"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    Find every complex number $z$ with $z^3 = 8i$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['-2i', '\sqrt{3} + i', '-\sqrt{3} + i'], form: [exact] }
+  solution: |
+    With $z = a + bi$: $z^3 = (a^3 - 3ab^2) + (3a^2b - b^3)i$. So $a(a^2 - 3b^2) = 0$ and $b(3a^2 - b^2) = 8$.
+    - $a = 0$: $-b^3 = 8$, so $b = -2$: $z = -2i$.
+    - $a^2 = 3b^2$: $b(9b^2 - b^2) = 8b^3 = 8$, so $b = 1$ and $a = \pm\sqrt{3}$: $z = \pm\sqrt{3} + i$.
+
+    The three cube roots are $-2i$, $\sqrt{3} + i$ and $-\sqrt{3} + i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": [expand(v) for v in solve(z**3 - 8*I, z)]}
+
+- id: spec.real-complex.ch.five-consecutive-by-120
+  title: "n⁵ − 5n³ + 4n Is Divisible by 120"
+  pool: challenge
+  skills: { primary: spec.real-complex.number-proofs }
+  subsection: "Divisibility and remainders"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660 }
+  stem: |
+    Prove that $n^5 - 5n^3 + 4n$ is divisible by 120 for every integer $n$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: factor, description: "Factors the expression as (n − 2)(n − 1)n(n + 1)(n + 2)", points: 2, dimension: reasoning }
+          - { id: primes, description: "Shows divisibility by 3 and by 5 (one of any m consecutive integers is a multiple of m)", points: 1, dimension: reasoning }
+          - { id: eight, description: "Shows divisibility by 8 (among the five, two consecutive even numbers, one a multiple of 4)", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines 8, 3 and 5, which share no factors, into 120", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $n^5 - 5n^3 + 4n = n(n^4 - 5n^2 + 4) = n(n^2 - 1)(n^2 - 4) = (n - 2)(n - 1)n(n + 1)(n + 2)$, a product of five consecutive integers.
+
+    One of them is a multiple of 5, and one of any three of them is a multiple of 3. Among five consecutive integers there are at least two consecutive even numbers, and one of those is a multiple of 4, so the product is a multiple of 8.
+
+    So 8, 3 and 5 all divide the product. Since 8 and 3 share no factor, $24$ divides it (as before, $3 \mid 8m$ forces $3 \mid m$), and likewise 24 and 5 give 120.
+
+- id: spec.real-complex.ch.hexagon-of-powers
+  title: "Powers of z Making a Regular Hexagon"
+  pool: challenge
+  skills: { primary: spec.real-complex.complex-plane, secondary: [spec.real-complex.complex-arithmetic] }
+  subsection: "Geometry in the complex plane"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    The six numbers $1, z, z^2, z^3, z^4, z^5$ are the six corners of a regular hexagon centered at the origin, in some order. Find every possible $z$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['\frac{1}{2} + \frac{\sqrt{3}}{2}i', '\frac{1}{2} - \frac{\sqrt{3}}{2}i'], form: [exact] }
+  solution: |
+    The hexagon is centered at 0 with a corner at 1, so its corners are 1 and its turns by multiples of $60^\circ$: $\pm 1$ and $\pm\tfrac{1}{2} \pm \tfrac{\sqrt{3}}{2}i$. Each of these satisfies $w^6 = 1$.
+
+    $z$ is one of the corners, and its powers must give all six different corners.
+    - $z = 1$: every power is 1.
+    - $z = -1$: only $\pm 1$.
+    - $z = -\tfrac{1}{2} \pm \tfrac{\sqrt{3}}{2}i$: $z^3 = 1$, so only three different powers.
+    - $z = \tfrac{1}{2} \pm \tfrac{\sqrt{3}}{2}i$: a turn of $\pm 60^\circ$, whose powers visit all six corners.
+
+    So $z = \tfrac{1}{2} \pm \tfrac{\sqrt{3}}{2}i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        corners = [expand(c) for c in solve(z**6 - 1, z)]
+        good = [c for c in corners if len({simplify(expand(c**k)) for k in range(6)}) == 6]
+        return {"a": good}
+
+- id: spec.real-complex.ch.real-powers-of-root-three-plus-i
+  title: "How Often (√3 + i)ⁿ Is Real"
+  pool: challenge
+  skills: { primary: spec.real-complex.complex-arithmetic }
+  subsection: "Adding, subtracting and multiplying"
+  rating: 1730
+  responseSkills: { calculation: 1680, reasoning: 1720 }
+  stem: |
+    For how many integers $n$ from 1 to 100 is $\left(\sqrt{3} + i\right)^n$ a real number?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '16' }
+  solution: |
+    $\left(\sqrt{3} + i\right)^2 = 2 + 2\sqrt{3}i$ and $\left(\sqrt{3} + i\right)^3 = (\sqrt{3} + i)(2 + 2\sqrt{3}i) = 8i$.
+
+    Write $n = 3m + r$ with $r = 0, 1, 2$, so $(\sqrt{3} + i)^n = (8i)^m(\sqrt{3} + i)^r$, and $(8i)^m$ is real or purely imaginary.
+    - $r = 1$ or $2$: $\sqrt{3} + i$ and $2 + 2\sqrt{3}i$ have both parts nonzero, and multiplying by a real or purely imaginary number keeps both parts nonzero. Not real.
+    - $r = 0$: $(8i)^m$ is real exactly when $m$ is even, that is when $6 \mid n$.
+
+    From 1 to 100 there are 16 multiples of 6.
+  verify: |
+    def answers():
+        z = sqrt(3) + I
+        return {"a": sum(1 for n in range(1, 101) if simplify(im(expand(z**n))) == 0)}
+
+- id: spec.real-complex.ch.z-plus-reciprocal-is-one
+  title: "z + 1/z = 1, So What Is z²⁰²⁶ + 1/z²⁰²⁶?"
+  pool: challenge
+  skills: { primary: spec.real-complex.quadratic-roots, secondary: [spec.real-complex.complex-arithmetic] }
+  subsection: "Factoring over the complex numbers"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    A complex number $z$ satisfies $z + \dfrac{1}{z} = 1$. Find $z^{2026} + \dfrac{1}{z^{2026}}$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-1' }
+  solution: |
+    Multiplying by $z$: $z^2 - z + 1 = 0$. Multiplying by $z + 1$: $z^3 + 1 = 0$, so $z^3 = -1$ and $z^6 = 1$.
+
+    $2026 = 6 \times 337 + 4$, so $z^{2026} = z^4 = -z$, and $\dfrac{1}{z^{2026}} = \dfrac{1}{z^4} = \dfrac{z^6}{z^4} = z^2$.
+
+    So the sum is $z^2 - z = -1$, using $z^2 - z + 1 = 0$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        vals = {simplify(expand(r**2026 + r**(-2026))) for r in solve(z + 1/z - 1, z)}
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+- id: spec.real-complex.ch.three-surds-irrational
+  title: "√2 + √3 + √5 Is Irrational"
+  pool: challenge
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Irrationality by contradiction"
+  rating: 1860
+  responseSkills: { reasoning: 1850, proof: 1850, clarity: 1810, synthesis: 1840 }
+  stem: |
+    Prove that $\sqrt{2} + \sqrt{3} + \sqrt{5}$ is irrational. You may use that $\sqrt{n}$ is irrational whenever the positive integer $n$ is not a perfect square.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes the sum is a rational r", points: 1, dimension: proof }
+          - { id: first-square, description: "Isolates one surd and squares (e.g. √2 + √3 = r − √5 gives 2√6 + 2r√5 = r²)", points: 2, dimension: reasoning }
+          - { id: second-square, description: "Squares again to isolate a single surd such as √30, written as a rational expression in r", points: 2, dimension: reasoning }
+          - { id: contradiction, description: "Concludes √30 would be rational, a contradiction (noting r ≠ 0 where it divides)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose $\sqrt{2} + \sqrt{3} + \sqrt{5} = r$ with $r$ rational (and $r > 0$). Then $\sqrt{2} + \sqrt{3} = r - \sqrt{5}$. Squaring,
+    $$5 + 2\sqrt{6} = r^2 - 2r\sqrt{5} + 5, \quad\text{so}\quad 2\sqrt{6} + 2r\sqrt{5} = r^2.$$
+    Squaring again: $24 + 8r\sqrt{30} + 20r^2 = r^4$, so
+    $$\sqrt{30} = \frac{r^4 - 20r^2 - 24}{8r},$$
+    which is rational. But 30 isn't a perfect square, so $\sqrt{30}$ is irrational. This contradiction shows the sum is irrational.
+
+- id: spec.real-complex.ch.one-divides-another
+  title: "One Number Divides Another"
+  pool: challenge
+  skills: { primary: spec.real-complex.number-proofs, secondary: [spec.combinatorics.pigeonhole] }
+  subsection: "Divisibility and remainders"
+  rating: 1870
+  responseSkills: { reasoning: 1860, proof: 1860, clarity: 1820, synthesis: 1850 }
+  stem: |
+    $n$ is a positive integer. Prove that among any $n + 1$ different numbers chosen from $1, 2, 3, \ldots, 2n$, one of them divides another.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: odd-part, description: "Writes each number as 2ᵏ × m with m odd (its odd part)", points: 2, dimension: reasoning }
+          - { id: count, description: "Notes the odd parts come from the n odd numbers 1, 3, …, 2n − 1", points: 1, dimension: reasoning }
+          - { id: pigeonhole, description: "Uses the pigeonhole principle: two of the n + 1 numbers share an odd part", points: 1, dimension: proof }
+          - { id: divide, description: "Shows the one with the smaller power of 2 divides the other", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Write each chosen number as $2^k m$ with $m$ odd, by taking out all its factors of 2. The odd part $m$ is at most $2n$, so it is one of the $n$ odd numbers $1, 3, \ldots, 2n - 1$.
+
+    There are $n + 1$ numbers and only $n$ possible odd parts, so by the pigeonhole principle two of them have the same odd part: $2^jm$ and $2^km$ with $j < k$ (they are different, so $j \ne k$). Then $2^km = 2^{k-j} \cdot 2^jm$, so $2^jm$ divides $2^km$.
+
+- id: spec.real-complex.ch.cos-one-degree
+  title: "cos 1° Is Irrational"
+  pool: challenge
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.real-complex.induction, spec.trigonometry.identities] }
+  subsection: "Irrationality by contradiction"
+  rating: 1880
+  responseSkills: { reasoning: 1870, proof: 1870, clarity: 1830, synthesis: 1860 }
+  stem: |
+    Prove that $\cos 1^\circ$ is irrational.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes cos 1° is rational", points: 1, dimension: proof }
+          - { id: recurrence, description: "Finds a relation like cos(n + 1)° = 2cos 1° cos n° − cos(n − 1)° (sum to product or compound angles)", points: 2, dimension: reasoning }
+          - { id: induction, description: "Uses induction (two earlier cases at a time) to show every cos n° is rational", points: 2, dimension: proof }
+          - { id: contradiction, description: "Reaches a contradiction such as cos 30° = √3/2 being irrational", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose $c = \cos 1^\circ$ is rational.
+
+    By the compound angle formulas, $\cos(n + 1)^\circ + \cos(n - 1)^\circ = 2\cos n^\circ\cos 1^\circ$, so
+    $$\cos(n + 1)^\circ = 2c\cos n^\circ - \cos(n - 1)^\circ.$$
+
+    We show by induction that $\cos n^\circ$ and $\cos(n + 1)^\circ$ are both rational for every $n \ge 0$. For $n = 0$: $\cos 0^\circ = 1$ and $\cos 1^\circ = c$. If $\cos k^\circ$ and $\cos(k + 1)^\circ$ are rational, the relation (with $n = k + 1$) makes $\cos(k + 2)^\circ$ a combination of rationals, so rational.
+
+    In particular $\cos 30^\circ = \dfrac{\sqrt{3}}{2}$ would be rational, so $\sqrt{3}$ would be. It isn't, so $\cos 1^\circ$ is irrational.
+
+- id: spec.real-complex.ch.odd-floor-of-powers
+  title: "The Whole-Number Part of (2 + √3)ⁿ Is Odd"
+  pool: challenge
+  skills: { primary: spec.real-complex.induction, secondary: [spec.real-complex.rational-irrational, spec.real-complex.number-proofs] }
+  subsection: "Other results by induction"
+  rating: 1920
+  responseSkills: { reasoning: 1910, proof: 1910, clarity: 1870, synthesis: 1900 }
+  stem: |
+    Prove that for every positive integer $n$, the largest integer not exceeding $\left(2 + \sqrt{3}\right)^n$ is odd. (For example, $(2 + \sqrt{3})^2 = 13.92\ldots$, giving 13.)
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: partner, description: "Introduces the partner (2 − √3)ⁿ and s_n = (2 + √3)ⁿ + (2 − √3)ⁿ", points: 2, dimension: reasoning }
+          - { id: recurrence, description: "Finds a recurrence such as s_{n+1} = 4s_n − s_{n−1} (both 2 ± √3 are roots of x² = 4x − 1)", points: 2, dimension: reasoning }
+          - { id: even, description: "Proves by induction (two cases at a time) that every s_n is an even integer, from s₀ = 2 and s₁ = 4", points: 2, dimension: proof }
+          - { id: bound, description: "Uses 0 < (2 − √3)ⁿ < 1 to show the whole-number part of (2 + √3)ⁿ is s_n − 1, which is odd", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $a = 2 + \sqrt{3}$, $b = 2 - \sqrt{3}$ and $s_n = a^n + b^n$.
+
+    **A recurrence.** $a + b = 4$ and $ab = 1$, so $a$ and $b$ are the roots of $x^2 = 4x - 1$. Multiplying by $x^{n-1}$, $a^{n+1} = 4a^n - a^{n-1}$, and likewise for $b$. Adding, $s_{n+1} = 4s_n - s_{n-1}$.
+
+    **Every $s_n$ is an even integer.** $s_0 = 2$ and $s_1 = 4$. If $s_{k-1}$ and $s_k$ are even integers, then $s_{k+1} = 4s_k - s_{k-1}$ is too. By induction (two cases at a time), every $s_n$ is an even integer.
+
+    **The whole-number part.** $0 < b = 2 - \sqrt{3} < 1$, so $0 < b^n < 1$. Then $a^n = s_n - b^n$ lies strictly between $s_n - 1$ and $s_n$. So the largest integer not exceeding $a^n$ is $s_n - 1$, which is odd.
