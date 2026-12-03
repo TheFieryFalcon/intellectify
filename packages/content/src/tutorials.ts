@@ -26,8 +26,8 @@ export interface Tutorial {
 }
 
 const REQUIRED_HEADINGS = ["## Key ideas", "## Method", "## Worked examples"];
-export const PROSE_WARN = 700;
-export const PROSE_MAX = 1000;
+export const PROSE_WARN = 1000;
+export const PROSE_MAX = 1500;
 
 /** Words of explanatory prose: excludes worked examples, display/inline math and headings. */
 export function proseWordCount(markdown: string): number {

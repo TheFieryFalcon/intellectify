@@ -238,12 +238,14 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - It stops there. Harder technique and insight are learned through Tier 4–6 problems and their worked solutions, not the tutorial.
 - Where the syllabus says "prove", the tutorial includes the proof (or a proof sketch where the full proof is itself an exercise).
 
-**Concise, but complete.** Say each thing once, in the fewest words that are still clear, but never so few that the reasoning is lost.
-- No motivation paragraphs, history, filler or recaps.
-- Explain *why* each rule or formula works, in a sentence or two (a short counting argument, a picture, a derivation), not just *what* it is.
+**Clear first, then concise.** Write for a student meeting the topic for the first time, with only the suggested-first skills behind them. Clarity wins over brevity: a dense paragraph the student has to decode costs more time than a longer one they can follow.
+- Build each idea in steps: say what it is, show *why* it is true (a picture, a counting argument, a derivation), and try it on a small example straight away, before moving on.
+- One idea per paragraph. Never pack several results into one sentence. Show the algebra between steps that a student couldn't do in their head.
+- Define a term before using it, and say in words what each symbol in a formula stands for.
 - Explain notation by what it means or counts, never by restating its own name (not "$\binom{n}{r}$: choosing $r$ to take is the same as choosing $n - r$ to leave").
-- Length budget: about **250–700 words of prose** per tutorial, not counting worked examples, formulas and diagrams. The build warns above 700 and fails above 1000.
-- Prefer a formula, a table or a diagram over a paragraph when it says the same thing.
+- No motivation paragraphs, history, filler or recaps; say each thing once.
+- Length budget: about **400–1000 words of prose** per tutorial, not counting worked examples, formulas and diagrams. The build warns above 1000 and fails above 1500.
+- Use a formula, a table or a diagram where it is clearer than a paragraph, but explain it in words too; it doesn't replace the explanation.
 - Don't re-teach a suggested prerequisite. Link to that skill's tutorial instead.
 - **No metadata in the body** (§16.1). The tutorial page shows the skill's dot points and prerequisites as a metadata row built from the curriculum; the Markdown starts at "Key ideas". The build rejects anything before it.
 
@@ -818,7 +820,7 @@ Language rules for every question and solution:
 
 There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss.
 
-Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for concision.
+Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for clarity: each explanation should be followable by a student meeting the topic for the first time.
 
 ### 11.3 Build
 `npm run build:content` validates everything and emits static JSON bundles (per course, per skill) deployed with the site as Cloudflare static files. This costs no Firestore reads.

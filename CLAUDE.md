@@ -11,9 +11,14 @@ The product spec is `docs/SPEC.md`; it is the source of truth. Update it alongsi
 - Metadata (counts, dates, statuses, modes) is a bare label, not a sentence (SPEC §16.1).
 - American spelling. Say "points", never "marks" (SPEC §16.1, §16.4).
 
-## Checks before committing
+## Checks
 
-Run `pnpm check`. It runs only what the change needs, from the files changed since the branch's upstream (plus uncommitted ones); CI runs the same script. The rules are in `scripts/checks-plan.mjs`:
+Don't run tests or checks locally before committing or merging. CI runs them.
+
+- Committing to a dev branch: just commit and push.
+- Merging a PR: check the state of its CI run on GitHub (`gh api repos/{owner}/{repo}/commits/{sha}/check-runs`) and merge only when it is green.
+
+CI runs `pnpm check`, which runs only what the change needs, from the files changed since the branch's upstream (plus uncommitted ones). The rules are in `scripts/checks-plan.mjs`:
 
 - Questions (`content/questions/`): the content build and SymPy (`pnpm verify`). No tests or type check.
 - Other content: the content build; curriculum, cards and economy also run the card checks and the real-content tests.
