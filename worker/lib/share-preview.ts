@@ -82,8 +82,11 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
 
   if (parts.length === 1) {
     const skills = course.units.flatMap((u) => u.sections.flatMap((s) => s.skills));
-    const questions = skills.reduce((a, s) => a + (s.questionCount ?? 0), 0);
-    return { title: name, description: `WACE ATAR mastery practice. ${skills.length} skills, ${questions} questions.` };
+    // Every pool, as the home page counts them (content/index.json); practice alone if the counts are missing.
+    const index = (await read("index.json")) as { id: string; questions?: Record<string, number> }[] | null;
+    const pools = Array.isArray(index) ? index.find((c) => c.id === courseId)?.questions : undefined;
+    const questions = pools ? Object.values(pools).reduce((a, n) => a + n, 0) : skills.reduce((a, s) => a + (s.questionCount ?? 0), 0);
+    return { title: name, description: `WACE ATAR mastery practice. ${skills.length} skills, ${questions.toLocaleString("en-AU")} questions.` };
   }
 
   if (page === "problem" && arg && parts.length === 3) {

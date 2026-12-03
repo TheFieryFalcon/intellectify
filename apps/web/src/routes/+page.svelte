@@ -94,8 +94,13 @@
   // What the site was built against: the drift to recall and rote learning, worksheet tutoring, and studying to pass.
   const STRUCK = ["Memorizing definitions", "Rote learning", "Worksheet drills", "Studying just to pass"];
 
-  // The gallery scrolls on its own; a second copy of the cards follows the first so the loop is seamless.
-  const loop = $derived(gallery.length ? [...gallery, ...gallery] : []);
+  // The gallery opens on Tier 4 (the hardest exam questions) and loops round through Tiers 5 and 6, then 1 to 3.
+  // It scrolls on its own; a second copy of the cards follows the first so the loop is seamless.
+  const ordered = $derived.by(() => {
+    const at = gallery.findIndex((g) => g.tier >= 4);
+    return at > 0 ? [...gallery.slice(at), ...gallery.slice(0, at)] : gallery;
+  });
+  const loop = $derived(ordered.length ? [...ordered, ...ordered] : []);
   const seconds = $derived(gallery.length * 9);
 </script>
 
@@ -114,10 +119,14 @@
           {#each STRUCK as w, i (w)}<li style="--i: {i}"><s>{w}</s></li>{/each}
         </ul>
         <h1>Maths is for thinking</h1>
-        <p class="why">
-          Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR Mathematics Specialist in Western Australia. I built it out of a love
-          of mathematics, philosophy and problem solving, and out of frustration with teaching that asks students to memorize and drill rather than understand.
-        </p>
+        <p class="why">Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR Mathematics Specialist in Western Australia.</p>
+        <blockquote class="motivation">
+          <p>
+            “I built Intellectify out of a love of mathematics, philosophy and problem solving, and out of frustration with teaching that asks students to
+            memorize and drill rather than understand.”
+          </p>
+          <cite>Founder</cite>
+        </blockquote>
         <div class="actions">
           <a class="btn primary" href="/login">Start practicing</a>
           <a class="text-link" href="/specialist/learn">Read a tutorial first</a>
@@ -260,7 +269,10 @@
   @keyframes strike { from { transform: scaleX(0) rotate(-1.5deg); } to { transform: scaleX(1) rotate(-1.5deg); } }
   @media (prefers-reduced-motion: reduce) { .struck s::after { animation: none; } }
   h1 { font-size: clamp(40px, 6vw, 58px); line-height: 1.05; margin: 0 0 18px; }
-  .why { font-size: 16px; line-height: 1.65; max-width: 580px; margin: 0 0 24px; }
+  .why { font-size: 16px; line-height: 1.65; max-width: 580px; margin: 0 0 18px; }
+  .motivation { margin: 0 0 26px; padding: 2px 0 2px 18px; border-left: 2px solid var(--accent); max-width: 580px; }
+  .motivation p { margin: 0 0 6px; font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.55; }
+  .motivation cite { font-style: normal; font-size: 13px; color: var(--muted); }
   .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .text-link { color: var(--muted); }
   .text-link:hover { color: var(--accent); }
@@ -275,13 +287,14 @@
 
   /* Problems */
   .gallery-section h2 { display: block; margin: 0 auto 14px; }
-  .gallery { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-  .track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 2px 0; list-style: none; animation: scroll var(--duration) linear infinite; }
+  /* The first card lines up with the page content (--pad); the loop shifts by one set of cards exactly. */
+  .gallery { --pad: max(16px, calc((100vw - 1040px) / 2 + 16px)); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); }
+  .track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 2px 0 2px var(--pad); list-style: none; animation: scroll var(--duration) linear infinite; }
   .gallery:hover .track, .gallery:focus-within .track { animation-play-state: paused; }
-  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 6px)); } }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% + var(--pad) / 2 - 6px)); } }
   @media (prefers-reduced-motion: reduce) {
     .gallery { overflow-x: auto; mask-image: none; }
-    .track { animation: none; padding: 2px 16px; }
+    .track { animation: none; padding: 2px 16px 2px var(--pad); }
     .track li[aria-hidden="true"] { display: none; }
   }
   .problem {

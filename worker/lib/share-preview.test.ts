@@ -44,8 +44,12 @@ describe("link previews (SPEC §16.4c)", () => {
     expect(await at("/specialist/problem/nope")).toBeNull();
   });
 
-  it("describes a course's home", async () => {
+  it("describes a course's home, counting the questions in every pool", async () => {
+    // Without the course list's counts, practice questions alone.
     expect(await at("/specialist")).toEqual({ title: "Mathematics Specialist", description: "WACE ATAR mastery practice. 2 skills, 40 questions." });
+    files["index.json"] = [{ id: "specialist", questions: { practice: 40, sectionQuiz: 900, unitQuiz: 46, challenge: 50 } }];
+    expect((await at("/specialist"))?.description).toBe("WACE ATAR mastery practice. 2 skills, 1,036 questions.");
+    delete files["index.json"];
   });
 
   it("names a skill on its tutorial, practice and skill pages, with a long summary clipped", async () => {
