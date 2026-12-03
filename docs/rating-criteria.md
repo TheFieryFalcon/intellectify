@@ -2,6 +2,8 @@
 
 Every question gets a rating d, and the tier comes from the rating (SPEC §4). Rate what the question demands of a student who has learned the course up to that skill. Never rate by a question's position in a file, by how many hard questions a pool needs, or by how long the solution is.
 
+A requested tier is a target for the question, never for the rating. Write the question, then rate it as if someone else had written it. If it lands below the tier you wanted, make the question harder or keep the lower rating; never round it up into the band. Past batches came in about 100 too high, mostly on questions that apply a method the tutorial teaches.
+
 The question generator (`pnpm generate`, SPEC §11.5) puts this file in its prompt word for word.
 
 ## 1. The scale
@@ -33,7 +35,7 @@ The question generator (`pnpm generate`, SPEC §11.5) puts this file in its prom
 - Multiple choice is not automatically easier, but if the options let a student test each one, rate the testing, not the full derivation.
 - A calculator-assumed question is not harder for needing a calculator. Rate the reasoning.
 
-(e) Check for consistency before finalizing. Find the existing questions closest to the new one (same skill, same method) and make sure the rating sits sensibly among them. Identical problems with different numbers must have the same rating, within about 20. A variant that only changes numbers keeps the rating.
+(e) Check for consistency before finalizing. Find the calibration anchor (§6) and the existing questions closest to the new one (same skill, same method) and make sure the rating sits sensibly among them. A question that follows a tutorial's worked example with new numbers is Tier 1 or 2, however long it is. Identical problems with different numbers must have the same rating, within about 20. A variant that only changes numbers keeps the rating.
 
 ## 3. Auto-marked questions
 
@@ -82,3 +84,21 @@ A stated method lowers the rating ("Prove by contradiction", "Use vectors", "Use
 - 1800: a² + b² = 3c² has no solutions (descent); numbers that aren't perfect powers.
 - 1880: how close a slower ship can get (relative velocity and a tangent to a circle of velocities); perpendicular diagonals and a midpoint (Brahmagupta).
 - 1950 to 1999: Ptolemy's theorem; C(2n, n) is divisible by n + 1.
+
+Unit 2 (trigonometry, matrices, real and complex numbers):
+
+- 1080: the exact value of sec(5π/6).
+- 1150: multiply two complex numbers.
+- 1270: solve a 2 × 2 system with the inverse matrix.
+- 1280: divide by a complex number (multiply by the conjugate).
+- 1300: cos²(π/8) from a double-angle identity.
+- 1350: a rotation about the origin found from one point and its image.
+- 1390: ((1 + i)/(1 − i))¹⁰.
+- 1420: sec²x = 2 tan x on [0, 2π].
+- 1450: A + B exactly from tan A = 2 and tan B = 3 (both acute).
+- 1480: solve XA = X + B (factor out X on the correct side).
+- 1500: every z with z z̄ − 2iz = 7 − 4i.
+- 1580: the four solutions of z⁴ = −4; a square from two opposite vertices in the complex plane.
+- 1620: z⁴ + 4 as a product of two real quadratics.
+- 1700: when two reflections through the origin commute.
+- 1760: no ordering of the complex numbers is compatible with + and × (proof).
