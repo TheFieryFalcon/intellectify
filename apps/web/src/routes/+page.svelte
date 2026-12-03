@@ -50,10 +50,10 @@
     const total = { practice: 0, sectionQuiz: 0, unitQuiz: 0, challenge: 0 };
     for (const c of index) for (const k of Object.keys(total) as (keyof QuestionCounts)[]) total[k] += c.questions?.[k] ?? 0;
     return [
-      { n: total.practice, label: "practice" },
-      { n: total.sectionQuiz, label: "section quiz" },
-      { n: total.unitQuiz, label: "unit quiz" },
-      { n: total.challenge, label: "Challenge" },
+      { n: total.practice, label: "in practice" },
+      { n: total.sectionQuiz, label: "in section quizzes" },
+      { n: total.unitQuiz, label: "in unit quizzes" },
+      { n: total.challenge, label: "in Section Challenges" },
     ];
   });
   const total = $derived(terms.reduce((a, t) => a + t.n, 0));
@@ -73,22 +73,22 @@
   });
 
   const TIERS = [
-    { tier: 1, name: "Recall", text: "Definitions, notation, one-step procedures" },
-    { tier: 2, name: "Apply", text: "Routine multi-step problems" },
-    { tier: 3, name: "Exam", text: "Typical WACE exam questions" },
-    { tier: 4, name: "Hardest exam", text: "The hardest WACE exam questions" },
-    { tier: 5, name: "Beyond the exam", text: "Creative, unfamiliar, cross-topic" },
-    { tier: 6, name: "Monthly", text: "Up to second-year university" },
+    { tier: 1, name: "Recall", text: "Definitions, notation and one-step procedures" },
+    { tier: 2, name: "Application", text: "Routine problems with several steps" },
+    { tier: 3, name: "Exam standard", text: "Typical WACE exam questions" },
+    { tier: 4, name: "Top of the exam", text: "The hardest questions on a WACE paper" },
+    { tier: 5, name: "Beyond the exam", text: "Unfamiliar problems that combine topics" },
+    { tier: 6, name: "Monthly", text: "Problems up to second-year university level" },
   ];
 
   // The rules the site is built on (SPEC §1, §3.1, §10, §13), in plain words.
   const RULES = [
-    "No hints. Work it out, then read the full solution.",
-    "Tutorials explain why each method works, with the proofs.",
-    "Written proofs and explanations get marked, with feedback.",
-    "A rank is only earned by solving problems at that level.",
-    "You choose what to practice. Nothing nudges you.",
-    "Rewards are for fun. They never touch your rating.",
+    "There are no hints. You work each problem out, then read the full solution.",
+    "Tutorials explain why each method works, with proofs where the syllabus asks for them.",
+    "Proofs and written explanations are marked, with feedback on the reasoning.",
+    "A rank can only be earned by solving problems at that level.",
+    "You decide what to practice. Nothing is recommended for you.",
+    "Rewards are just for fun and never affect your rating.",
   ];
 
   // What the site was built against: the drift to recall and rote learning, worksheet tutoring, and studying to pass.
@@ -115,12 +115,12 @@
         </ul>
         <h1>Maths is for thinking</h1>
         <p class="why">
-          Intellectify is a practice site for WACE ATAR Mathematics Specialist, Years 11 and 12, in Western Australia. I built it because I love
-          mathematics, philosophy and problem solving, and I was tired of seeing students taught to memorize and drill their way through the course.
+          Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR Mathematics Specialist in Western Australia. I built it out of a love
+          of mathematics, philosophy and problem solving, and out of frustration with teaching that asks students to memorize and drill rather than understand.
         </p>
         <div class="actions">
           <a class="btn primary" href="/login">Start practicing</a>
-          <a class="text-link" href="/specialist/learn">or read a tutorial first</a>
+          <a class="text-link" href="/specialist/learn">Read a tutorial first</a>
         </div>
       </div>
       {#if total}
@@ -130,7 +130,7 @@
             {#each terms as t, i (t.label)}
               <tr><td class="op">{i === terms.length - 1 ? "+" : ""}</td><td class="n">{fmt(t.n)}</td><td class="muted">{t.label}</td></tr>
             {/each}
-            <tr class="total"><td></td><td class="n">{fmt(total)}</td><td>questions</td></tr>
+            <tr class="total"><td></td><td class="n">{fmt(total)}</td><td>questions in all</td></tr>
           </tbody>
         </table>
       {/if}
@@ -164,12 +164,12 @@
       <div class="note">
         <h2>Six tiers</h2>
         <p>Your rating moves after every answer, and the next question is picked to match it.</p>
-        <p>Tiers 1 to 4 cover the exam. Tiers 5 and 6 go past it, because that's where the interesting problems are.</p>
+        <p>Tiers 1 to 4 cover what the exam asks. Tiers 5 and 6 go further, into problems that take real ideas to solve.</p>
       </div>
     </section>
 
     <section class="wrap">
-      <h2>The rules I built it on</h2>
+      <h2>How it works</h2>
       <ul class="rules">
         {#each RULES as r (r)}<li>{r}</li>{/each}
       </ul>
@@ -183,15 +183,15 @@
         </div>
         <figure class="panel">
           <div class="tree"><TechTree course={example.course} progress={example.progress} rollups={example.rollups} readonly /></div>
-          <figcaption class="muted">Example progress. Every SCSA dot point belongs to one of {skills.length} skills, linked to what they build on.</figcaption>
+          <figcaption class="muted">Example progress. The course is split into {skills.length} skills covering every SCSA dot point, each linked to the skills it builds on.</figcaption>
         </figure>
       </section>
     {/if}
 
     {#if people.length}
       <section class="wrap">
-        <h2>Mathematicians and philosophers to collect</h2>
-        <p class="lead">{cardCount} cards from Antiquity to today, earned as you practice.</p>
+        <h2>Great thinkers to collect</h2>
+        <p class="lead">{cardCount} cards of mathematicians, scientists and philosophers, from Antiquity to today, collected as you practice.</p>
         <ol class="people">
           {#each people as m (m.id)}
             <li>
@@ -217,7 +217,7 @@
     {#each courses as c (c.id)}
       <section class="wrap">
         <h2>What's covered</h2>
-        <p class="lead">{c.name}, all four units of the SCSA syllabus. {tutorials} tutorials so far.</p>
+        <p class="lead">All four units of the SCSA {c.name} syllabus, with tutorials for {tutorials} skills.</p>
         <div class="units">
           {#each c.units as u (u.number)}
             <div class="unit">
@@ -230,7 +230,7 @@
     {/each}
 
     <section class="wrap closing">
-      <p>Free, with no ads. Sign in with Google or email, or try it without an account.</p>
+      <p>Free to use, with no ads. Sign in with Google or email, or try it without an account.</p>
       <a class="btn primary" href="/login">Start practicing</a>
     </section>
 
@@ -264,7 +264,7 @@
   .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .text-link { color: var(--muted); }
   .text-link:hover { color: var(--accent); }
-  .sum { border-collapse: collapse; font-family: var(--font-display); margin-bottom: 4px; }
+  .sum { border-collapse: collapse; font-family: var(--font-display); margin-bottom: 4px; width: auto; justify-self: start; }
   .sum td { padding: 2px 0; vertical-align: baseline; }
   .sum .op { width: 20px; font-size: 22px; color: var(--muted); }
   .sum .n { text-align: right; font-size: 24px; font-variant-numeric: lining-nums tabular-nums; padding-right: 12px; }
