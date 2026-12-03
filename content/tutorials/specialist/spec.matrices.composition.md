@@ -9,18 +9,25 @@ terms:
 ---
 ## Key ideas
 
-**Composition.** Doing a transformation $S$ (matrix $A$) and then $T$ (matrix $B$) is their **composition**. A point $X$ goes to $AX$, then to $B(AX) = (BA)X$, so
+**Doing two transformations in a row.** Doing one transformation and then a second one to the result is called their **composition**. Suppose the first has matrix $A$ and the second has matrix $B$. Follow a point $X$ through:
+- the first transformation takes $X$ to $AX$;
+- the second takes that point to $B(AX)$.
+
+Matrix multiplication is associative, so $B(AX) = (BA)X$. The two transformations together act like the single matrix $BA$:
 $$\text{first } A\text{, then } B \quad\longrightarrow\quad BA.$$
-The matrix of the transformation done **first** is written on the **right**, next to $X$. Since usually $BA \ne AB$, the order matters: reflecting then rotating usually differs from rotating then reflecting.
+The transformation done **first** is written on the **right**, closest to the point $X$. This looks backward, because we read left to right, but it is how the products line up.
 
-Some compositions are easy to predict:
-- two rotations about the origin add their angles: $R_\beta R_\alpha = R_{\alpha + \beta}$;
-- two dilations multiply their factors in each direction.
+**Order matters.** Usually $BA \ne AB$, so doing the same two transformations in the other order usually gives a different result. For example, reflecting in the $x$-axis then rotating $90^\circ$ is not the same as rotating $90^\circ$ then reflecting in the $x$-axis. Try it with the point $(1, 0)$: the first order gives $(1, 0) \to (1, 0) \to (0, 1)$, and the second gives $(1, 0) \to (0, 1) \to (0, -1)$.
 
-**With translations.** A translation is not a matrix product, so work in steps: multiply by a matrix, add a vector, multiply again, in the order given.
+**Compositions you can predict.** Some compositions are easy to describe without multiplying.
+- Two rotations about the origin add their angles: rotating by $\alpha$ and then by $\beta$ is rotating by $\alpha + \beta$. In matrices, $R_\beta R_\alpha = R_{\alpha + \beta}$.
+- Two dilations multiply their factors in each direction: stretching $x$ by 2 and then by 3 stretches it by 6.
 
-**Inverse transformations.** The **inverse transformation** undoes a transformation: it takes every image back to where it came from. If $X' = MX$, then $X = M^{-1}X'$, so its matrix is $M^{-1}$. It exists exactly when $\det M \ne 0$. Undoing "first $A$, then $B$" means undoing $B$ first, so
-$$(BA)^{-1} = A^{-1}B^{-1}.$$
+**Including a translation.** A translation adds a vector instead of multiplying by a matrix, so it can't be folded into a single matrix product. Work in steps in the order given: multiply by a matrix, add a vector, multiply by the next matrix, and so on.
+
+**Undoing a transformation.** The **inverse transformation** undoes a transformation: it takes every image back to the point it came from. If $X' = MX$, multiply both sides on the left by $M^{-1}$ to get $X = M^{-1}X'$. So the matrix of the inverse transformation is the inverse matrix $M^{-1}$. It exists exactly when $\det M \ne 0$.
+
+Most inverses can also be seen directly:
 
 | Transformation | Inverse |
 |---|---|
@@ -29,30 +36,41 @@ $$(BA)^{-1} = A^{-1}B^{-1}.$$
 | Dilation by $\lambda_1$, $\lambda_2$ | Dilation by $\dfrac{1}{\lambda_1}$, $\dfrac{1}{\lambda_2}$ |
 | Translation by $\mathbf{v}$ | Translation by $-\mathbf{v}$ |
 
-**Finding a transformation from images.** If $M$ maps $P$ to $P'$ and $Q$ to $Q'$, put the points side by side as columns. Each column of a product is $M$ times that column, so
-$$M\begin{bmatrix} P & Q \end{bmatrix} = \begin{bmatrix} P' & Q' \end{bmatrix}, \qquad M = \begin{bmatrix} P' & Q' \end{bmatrix}\begin{bmatrix} P & Q \end{bmatrix}^{-1},$$
-as long as $P$ and $Q$ aren't on the same line through the origin.
+A reflection is its own inverse because reflecting twice in the same line puts every point back where it started.
+
+**Undoing a composition.** To undo "first $A$, then $B$", you must undo $B$ first and then undo $A$. So
+$$(BA)^{-1} = A^{-1}B^{-1}.$$
+This matches the rule for the inverse of a matrix product.
+
+**Finding a transformation from two images.** Suppose you know that $M$ maps $P$ to $P'$ and $Q$ to $Q'$, and you want $M$. Write $P$ and $Q$ side by side as the two columns of one matrix. Each column of a product is $M$ times that column, so
+$$M\begin{bmatrix} P & Q \end{bmatrix} = \begin{bmatrix} P' & Q' \end{bmatrix}.$$
+Now multiply on the right by the inverse of $\begin{bmatrix} P & Q \end{bmatrix}$:
+$$M = \begin{bmatrix} P' & Q' \end{bmatrix}\begin{bmatrix} P & Q \end{bmatrix}^{-1}.$$
+This works as long as $\begin{bmatrix} P & Q \end{bmatrix}$ has an inverse, that is, as long as $P$ and $Q$ aren't on the same line through the origin.
 
 ## Method
 
-1. Write each transformation's matrix.
+1. Write the matrix of each transformation.
 2. Multiply them with the first one on the right.
 3. To find where a point came from, multiply its image by the inverse matrix.
+4. To find a matrix from two points and their images, use $M = \begin{bmatrix} P' & Q' \end{bmatrix}\begin{bmatrix} P & Q \end{bmatrix}^{-1}$.
 
 ## Worked examples
 
 ### Example 1
 Find the single matrix for: dilate by factor 2 in the $x$-direction, then reflect in $y = x$. Find the image of $(3, 1)$.
 
-1. Dilation $D = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$, reflection $F = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$.
-2. $D$ is first, so it goes on the right: $FD = \begin{bmatrix} 0 & 1 \\ 2 & 0 \end{bmatrix}$.
-3. $FD\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 6 \end{bmatrix}$. Check in steps: $(3, 1) \to (6, 1) \to (1, 6)$.
+1. The dilation is $D = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$ and the reflection is $F = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$.
+2. $D$ is done first, so it goes on the right: $FD = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 2 & 0 \end{bmatrix}$.
+3. $FD\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 6 \end{bmatrix}$, so the image is $(1, 6)$.
+4. Check in steps: the dilation takes $(3, 1)$ to $(6, 1)$, and reflecting in $y = x$ swaps the coordinates to give $(1, 6)$. ✓
 
 ### Example 2
 The matrix $M = \begin{bmatrix} 3 & 1 \\ 5 & 2 \end{bmatrix}$ maps $P$ to $(4, 7)$. Find $P$.
 
-1. $\det M = 1$, so $M^{-1} = \begin{bmatrix} 2 & -1 \\ -5 & 3 \end{bmatrix}$.
-2. $P = M^{-1}\begin{bmatrix} 4 \\ 7 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}$, so $P = (1, 1)$.
+1. We need to undo $M$, so we need $M^{-1}$. $\det M = 3(2) - 1(5) = 1$, so $M^{-1} = \begin{bmatrix} 2 & -1 \\ -5 & 3 \end{bmatrix}$.
+2. $P = M^{-1}\begin{bmatrix} 4 \\ 7 \end{bmatrix} = \begin{bmatrix} 8 - 7 \\ -20 + 21 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}$, so $P = (1, 1)$.
+3. Check: $M\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 4 \\ 7 \end{bmatrix}$. ✓
 
 ## Watch out
 - "$A$ then $B$" is $BA$, not $AB$.
