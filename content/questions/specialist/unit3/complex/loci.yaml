@@ -1,0 +1,649 @@
+# Regions and loci in the complex plane (3.1.10): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.complex.loci.circle-center-and-radius
+  title: "Center and Radius of a Circle |z − c| = r"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles and discs"
+  rating: 1080
+  responseSkills: { calculation: 1030, reading: 1040 }
+  variants:
+    - { e: 'z - 3 + 2i', ex: 'z - 3 + 2*I', r: 5, c: '3 - 2i', rad: '5' }
+    - { e: 'z + 1 - 4i', ex: 'z + 1 - 4*I', r: 2, c: '-1 + 4i', rad: '2' }
+    - { e: '2z - 6i', ex: '2*z - 6*I', r: 8, c: '3i', rad: '4' }
+  stem: |
+    The locus $|{{e}}| = {{r}}$ is a circle. Find its center and radius.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: complex, key: '{{c}}' }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '{{rad}}' }
+  solution: |
+    Rewrite the condition as $|z - c| = r$, the distance from $z$ to $c$. Here the center is ${{c}}$ and the radius is ${{rad}}$.
+  verify: |
+    def answers(e, ex, r, c, rad):
+        x, y = symbols("x y", real=True)
+        E = expand(sympify(ex).subs(Symbol("z"), x + I*y))
+        p = Poly(expand(re(E)**2 + im(E)**2 - r**2), x, y)
+        k = p.coeff_monomial(x**2)
+        D, G, F = p.coeff_monomial(x)/k, p.coeff_monomial(y)/k, p.coeff_monomial(1)/k
+        cx, cy = -D/2, -G/2
+        return {"a": cx + I*cy, "b": sqrt(cx**2 + cy**2 - F)}
+
+- id: spec.complex.loci.point-in-a-disc
+  title: "Which Point Is Inside |z − 1| < 2?"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles and discs"
+  rating: 1050
+  responseSkills: { reading: 1010, reasoning: 1040 }
+  stem: |
+    Which point lies in the region $|z - 1| < 2$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$2 + 2i$' }
+        - { id: b, text: '$-1$' }
+        - { id: c, text: '$2 + i$' }
+        - { id: d, text: '$1 - 2i$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    $|z - 1|$ is the distance from $1$. The distances are $|1 + 2i| = \sqrt{5}$, $|-2| = 2$, $|1 + i| = \sqrt{2}$ and $|-2i| = 2$. Only $2 + i$ is closer than 2 (the boundary, at exactly 2, is not included).
+
+- id: spec.complex.loci.ray-meets-a-circle
+  title: "Where Arg(z) = π/3 Meets |z| = 4"
+  skills: { primary: spec.complex.loci }
+  subsection: "Rays and sectors from arguments"
+  rating: 1180
+  responseSkills: { calculation: 1130, reading: 1140 }
+  stem: |
+    The ray $\operatorname{Arg}(z) = \dfrac{\pi}{3}$ meets the circle $|z| = 4$ at one point. Find it in Cartesian form.
+  parts:
+    - id: a
+      answer: { type: complex, key: '2 + 2\sqrt{3}i', form: [exact] }
+  solution: |
+    The point has modulus 4 and argument $\dfrac{\pi}{3}$: $4\operatorname{cis}\dfrac{\pi}{3} = 2 + 2\sqrt{3}i$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        z = t*(cos(pi/3) + I*sin(pi/3))
+        s = solve(expand(re(z)**2 + im(z)**2) - 16, t)
+        return {"a": expand(z.subs(t, s[0]))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.complex.loci.equal-distances-line
+  title: "The Line |z − a| = |z − b|"
+  skills: { primary: spec.complex.loci }
+  subsection: "Lines from equal distances"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { a: '2', ax: '2', b: '4i', bx: '4*I', v: 'x - 2y + 3 = 0' }
+    - { a: '-1', ax: '-1', b: '3 + 2i', bx: '3 + 2*I', v: '2x + y - 3 = 0' }
+    - { a: '1 + i', ax: '1 + I', b: '-3 - i', bx: '-3 - I', v: '2x + y + 2 = 0' }
+  stem: |
+    Find the Cartesian equation of the locus $|z - ({{a}})| = |z - ({{b}})|$, with $z = x + yi$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{v}}', vars: { x: {}, y: {} } }
+  solution: |
+    Square both sides with $z = x + yi$, expand, and cancel the $x^2$ and $y^2$ terms. The locus is the perpendicular bisector of ${{a}}$ and ${{b}}$: ${{v}}$.
+  verify: |
+    def answers(a, ax, b, bx, v):
+        x, y = symbols("x y", real=True)
+        A, B = sympify(ax), sympify(bx)
+        d2 = lambda p: (x - re(p))**2 + (y - im(p))**2
+        return {"a": Eq(expand(d2(A) - d2(B)), 0)}
+
+- id: spec.complex.loci.twice-as-far-circle
+  title: "The Circle |z + 2| = 2|z − 1|"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles from a ratio of distances"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    The locus $|z + 2| = 2|z - 1|$ is a circle. Find its center and radius.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: complex, key: '2' }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '2' }
+  solution: |
+    With $z = x + yi$: $(x + 2)^2 + y^2 = 4\left((x - 1)^2 + y^2\right)$, so $x^2 + 4x + 4 + y^2 = 4x^2 - 8x + 4 + 4y^2$.
+
+    Collecting: $3x^2 + 3y^2 - 12x = 0$, so $x^2 - 4x + y^2 = 0$ and $(x - 2)^2 + y^2 = 4$. Center $2$, radius 2.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        p = Poly(expand((x + 2)**2 + y**2 - 4*((x - 1)**2 + y**2)), x, y)
+        k = p.coeff_monomial(x**2)
+        D, E, F = p.coeff_monomial(x)/k, p.coeff_monomial(y)/k, p.coeff_monomial(1)/k
+        return {"a": -D/2 - I*E/2, "b": sqrt(D**2/4 + E**2/4 - F)}
+
+- id: spec.complex.loci.sector-area
+  title: "Area of a Sector From Arguments"
+  skills: { primary: spec.complex.loci }
+  subsection: "Rays and sectors from arguments"
+  rating: 1320
+  responseSkills: { calculation: 1270, reading: 1280 }
+  stem: |
+    Find the area of the region $\left\{z : |z - 1| \le 2 \text{ and } \dfrac{\pi}{4} \le \operatorname{Arg}(z - 1) \le \dfrac{\pi}{2}\right\}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{2}', form: [exact] }
+  solution: |
+    Measured from $1$, the region is the sector of radius 2 between the directions $\dfrac{\pi}{4}$ and $\dfrac{\pi}{2}$, an angle of $\dfrac{\pi}{4}$. Its area is $\dfrac{1}{2} \times 2^2 \times \dfrac{\pi}{4} = \dfrac{\pi}{2}$.
+  verify: |
+    def answers():
+        r, t = symbols("r t", positive=True)
+        return {"a": integrate(r, (r, 0, 2), (t, pi/4, pi/2))}
+
+- id: spec.complex.loci.farthest-and-nearest
+  title: "Largest and Smallest |z| on a Circle"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles and discs"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  stem: |
+    $z$ lies on the circle $|z - 3 - 4i| = 2$. Find the largest and smallest values of $|z|$.
+  parts:
+    - id: a
+      prompt: Largest
+      answer: { type: numeric, key: '7' }
+    - id: b
+      prompt: Smallest
+      answer: { type: numeric, key: '3' }
+  solution: |
+    $|z|$ is the distance from $0$. The center $3 + 4i$ is 5 from $0$, and $0$ is outside the circle. Along the line through $0$ and the center, the farthest point is $5 + 2 = 7$ away and the nearest $5 - 2 = 3$ away.
+  verify: |
+    import math
+    def answers():
+        vals = [abs(complex(3, 4) + 2*complex(math.cos(2*math.pi*k/7200), math.sin(2*math.pi*k/7200))) for k in range(7200)]
+        return {"a": nsimplify(round(max(vals), 6)), "b": nsimplify(round(min(vals), 6))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: reading |z| = |z − 2| as x = 1 and intersecting with a circle; nearest anchor: a three-set Venn count (1420), two ideas.
+- id: spec.complex.loci.circle-meets-bisector
+  title: "Where |z − 1 − i| = 2 Meets |z| = |z − 2|"
+  skills: { primary: spec.complex.loci }
+  subsection: "Lines from equal distances"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Find every $z$ with $|z - 1 - i| = 2$ and $|z| = |z - 2|$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['1 + 3i', '1 - i'] }
+  solution: |
+    $|z| = |z - 2|$ is the perpendicular bisector of $0$ and $2$: the line $x = 1$. On it, $|z - 1 - i| = |(y - 1)i| = |y - 1| = 2$, so $y = 3$ or $y = -1$. The points are $1 + 3i$ and $1 - i$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        s = solve([(x - 1)**2 + (y - 1)**2 - 4, x**2 + y**2 - ((x - 2)**2 + y**2)], [x, y], dict=True)
+        return {"a": [v[x] + I*v[y] for v in s]}
+
+# Rating: a ray from −2, so the quadratic's negative root must be rejected; nearest anchor: sec²x = 2 tan x (1420) with a rejected root.
+- id: spec.complex.loci.ray-from-minus-two
+  title: "Where Arg(z + 2) = π/4 Meets |z| = 2√5"
+  skills: { primary: spec.complex.loci }
+  subsection: "Rays and sectors from arguments"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find every point where the ray $\operatorname{Arg}(z + 2) = \dfrac{\pi}{4}$ meets the circle $|z| = 2\sqrt{5}$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['2 + 4i'] }
+  solution: |
+    The ray starts at $-2$ and goes at $45^\circ$: its points are $z = -2 + t(1 + i)$ with $t > 0$. On the circle, $(t - 2)^2 + t^2 = 20$, so $2t^2 - 4t - 16 = 0$ and $t^2 - 2t - 8 = 0$: $t = 4$ or $t = -2$.
+
+    Only $t = 4$ is on the ray ($t = -2$ is on the other half of the line). So the only point is $z = 2 + 4i$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        z = -2 + t*(1 + I)
+        ts = [v for v in solve(expand(re(z)**2 + im(z)**2) - 20, t) if v > 0]
+        return {"a": [expand(z.subs(t, v)) for v in ts]}
+
+# Rating: the region is a circular segment, needing the angle at the center and sector minus triangle; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.complex.loci.circular-segment-area
+  title: "Area of |z| ≤ 2 With Re(z) ≥ 1"
+  skills: { primary: spec.complex.loci }
+  subsection: "Real and imaginary part conditions"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Find the exact area of the region $\{z : |z| \le 2 \text{ and } \operatorname{Re}(z) \ge 1\}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4\pi}{3} - \sqrt{3}', form: [exact] }
+  solution: |
+    The line $x = 1$ meets the circle $|z| = 2$ at $1 \pm \sqrt{3}i$. These points have arguments $\pm\dfrac{\pi}{3}$, so the angle at $0$ between them is $\dfrac{2\pi}{3}$.
+
+    The region is the sector with that angle minus the triangle $0$, $1 + \sqrt{3}i$, $1 - \sqrt{3}i$:
+    $$\frac{1}{2} \times 4 \times \frac{2\pi}{3} - \frac{1}{2} \times 2\sqrt{3} \times 1 = \frac{4\pi}{3} - \sqrt{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": simplify(integrate(2*sqrt(4 - x**2), (x, 1, 2)))}
+
+# Rating: the extreme argument is along a tangent from 0, found with a right triangle; nearest anchor: a circle through two corners of a square (1550) is harder; the radius from a tangent (1420).
+- id: spec.complex.loci.greatest-argument-on-a-circle
+  title: "The Greatest Argument on |z − 4i| = 2"
+  skills: { primary: spec.complex.loci, secondary: [spec.geometry.chords-tangents] }
+  subsection: "Circles and discs"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, synthesis: 1500 }
+  stem: |
+    $z$ lies on the circle $|z - 4i| = 2$. Find the greatest possible value of $\operatorname{Arg}(z)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2\pi}{3}', form: [exact] }
+  solution: |
+    The argument is greatest where the line from $0$ just touches the circle on the left: a tangent. The radius to the point of contact is perpendicular to the tangent, so the triangle formed by $0$, the center $4i$ and that point has a right angle at the point, hypotenuse 4 and opposite side 2.
+
+    So the angle at $0$ between the tangent and the imaginary axis is $\alpha$ with $\sin\alpha = \dfrac{2}{4}$, $\alpha = \dfrac{\pi}{6}$. The greatest argument is $\dfrac{\pi}{2} + \dfrac{\pi}{6} = \dfrac{2\pi}{3}$.
+  verify: |
+    import math
+    def answers():
+        best = max(math.atan2(4 + 2*math.sin(2*math.pi*k/36000), 2*math.cos(2*math.pi*k/36000)) for k in range(36000))
+        return {"a": nsimplify(round(best/math.pi, 6))*pi}
+
+# Rating: identifying the line y = x, then a perpendicular distance from a point (vector projection or calculus); nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.complex.loci.nearest-point-on-a-bisector
+  title: "Nearest Approach of |z − 1| = |z − i| to 3 + i"
+  skills: { primary: spec.complex.loci, secondary: [spec.vectors-2d.projection] }
+  subsection: "Lines from equal distances"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1460 }
+  stem: |
+    $z$ satisfies $|z - 1| = |z - i|$. Find the smallest possible value of $|z - 3 - i|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{2}', form: [exact] }
+  solution: |
+    The locus is the perpendicular bisector of $1$ and $i$, the line $y = x$. We want the distance from $3 + i$ to this line.
+
+    A point on the line is $t + ti$. Its squared distance to $3 + i$ is $(t - 3)^2 + (t - 1)^2 = 2t^2 - 8t + 10 = 2(t - 2)^2 + 2$, smallest at $t = 2$. So the least distance is $\sqrt{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        f = expand((t - 3)**2 + (t - 1)**2)
+        tm = solve(diff(f, t), t)[0]
+        return {"a": sqrt(f.subs(t, tm))}
+
+# Rating: z² − z̄² = 4ixy, then reading the curve; nearest anchor: the points with z̄ = iz (complex plane, 1500).
+- id: spec.complex.loci.difference-of-squares-curve
+  title: "The Locus z² − z̄² = 4i"
+  skills: { primary: spec.complex.loci, secondary: [spec.real-complex.complex-arithmetic] }
+  subsection: "Real and imaginary part conditions"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390, synthesis: 1380 }
+  stem: |
+    Find the Cartesian equation of the locus $z^2 - \bar{z}^2 = 4i$, with $z = x + yi$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'xy = 1', vars: { x: {}, y: {} } }
+  solution: |
+    $z^2 = x^2 - y^2 + 2xyi$ and $\bar{z}^2$ is its conjugate, so $z^2 - \bar{z}^2 = 4xyi$. The condition is $4xy = 4$, that is $xy = 1$: a hyperbola in the first and third quadrants.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        z = x + I*y
+        e = expand(z**2 - conjugate(z)**2 - 4*I)
+        assert re(e) == 0
+        return {"a": Eq(im(e), 0)}
+
+# Rating: squaring √(x² + y²) = x + 2 and recognizing a parabola; nearest anchor: every z with zz̄ − 2iz = 7 − 4i (1500).
+- id: spec.complex.loci.modulus-equals-real-part-plus-two
+  title: "The Locus |z| = Re(z) + 2"
+  skills: { primary: spec.complex.loci }
+  subsection: "Real and imaginary part conditions"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the Cartesian equation of the locus $|z| = \operatorname{Re}(z) + 2$, with $z = x + yi$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y^2 = 4x + 4', vars: { x: {}, y: {} } }
+  solution: |
+    $\sqrt{x^2 + y^2} = x + 2$. Squaring: $x^2 + y^2 = x^2 + 4x + 4$, so $y^2 = 4x + 4$, a parabola. (Squaring is safe here: every point of the parabola has $x \ge -1$, so $x + 2 > 0$.)
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        return {"a": Eq(y**2, expand((x + 2)**2 - x**2))}
+
+# Rating: |z| ≤ |z − 4| is x ≤ 2, which passes through the disc's center; nearest anchor: a three-set Venn count (1420), two ideas.
+- id: spec.complex.loci.half-a-disc
+  title: "Area Closer to 0 Than to 4 Inside a Disc"
+  skills: { primary: spec.complex.loci }
+  subsection: "Lines from equal distances"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Find the area of the region $\{z : |z - 2 - 2i| \le 2 \text{ and } |z| \le |z - 4|\}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\pi', form: [exact] }
+  solution: |
+    $|z| \le |z - 4|$ is the side of the perpendicular bisector of $0$ and $4$ nearer $0$: $x \le 2$. That line passes through the disc's center $2 + 2i$, so it cuts the disc in half. The area is $\dfrac{1}{2}\pi \times 2^2 = 2\pi$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        line = solve(expand(x**2 + y**2 - ((x - 4)**2 + y**2)), x)[0]
+        return {"a": integrate(2*sqrt(4 - (x - 2)**2), (x, 0, line))}
+
+# Rating: the extreme distances between two circles lie along the line of centers; nearest anchor: a three-set Venn count (1420), two ideas.
+- id: spec.complex.loci.two-circles-gap
+  title: "Closest and Farthest Points on Two Circles"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles and discs"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $|z - 1 - i| = 1$ and $|w - 5 - 4i| = 2$. Find the smallest and largest possible values of $|z - w|$.
+  parts:
+    - id: a
+      prompt: Smallest
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Largest
+      answer: { type: numeric, key: '8' }
+  solution: |
+    The centers $1 + i$ and $5 + 4i$ are $|4 + 3i| = 5$ apart, more than $1 + 2$, so the circles are separate. The nearest and farthest points lie on the line through the centers: smallest $5 - 1 - 2 = 2$, largest $5 + 1 + 2 = 8$.
+  verify: |
+    import math
+    def answers():
+        N = 1440
+        P = [complex(1, 1) + complex(math.cos(2*math.pi*k/N), math.sin(2*math.pi*k/N)) for k in range(N)]
+        Q = [complex(5, 4) + 2*complex(math.cos(2*math.pi*k/N), math.sin(2*math.pi*k/N)) for k in range(N)]
+        ds = [abs(p - q) for p in P for q in Q]
+        return {"a": nsimplify(round(min(ds), 4)), "b": nsimplify(round(max(ds), 4))}
+
+# Rating: expanding the ratio condition and seeing it collapses to x² + y² = 4; nearest anchor: every z with zz̄ − 2iz = 7 − 4i (1500).
+- id: spec.complex.loci.ratio-gives-fixed-modulus
+  title: "Every z With |z − 4| = 2|z − 1|"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles from a ratio of distances"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Every $z$ with $|z - 4| = 2|z - 1|$ has the same modulus. Find it.
+  parts:
+    - id: a
+      prompt: $|z| =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    With $z = x + yi$: $(x - 4)^2 + y^2 = 4\left((x - 1)^2 + y^2\right)$, so $x^2 - 8x + 16 + y^2 = 4x^2 - 8x + 4 + 4y^2$. The $x$ terms cancel: $3x^2 + 3y^2 = 12$, so $x^2 + y^2 = 4$ and $|z| = 2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        e = expand((x - 4)**2 + y**2 - 4*((x - 1)**2 + y**2))
+        rest = expand(e + 3*(x**2 + y**2))
+        assert rest.free_symbols == set()
+        return {"a": sqrt(rest/3)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: two radicals, so squaring twice with a rearrangement between; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.loci.focal-sum-ellipse
+  title: "The Locus |z − 3| + |z + 3| = 10"
+  skills: { primary: spec.complex.loci }
+  subsection: "Real and imaginary part conditions"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find the Cartesian equation of the locus $|z - 3| + |z + 3| = 10$, with $z = x + yi$, in a form without square roots.
+  parts:
+    - id: a
+      answer: { type: equation, key: '\frac{x^2}{25} + \frac{y^2}{16} = 1', vars: { x: {}, y: {} } }
+  solution: |
+    Let $A = (x - 3)^2 + y^2$ and $B = (x + 3)^2 + y^2$, so $\sqrt{A} + \sqrt{B} = 10$. Move one root across and square:
+    $$A = 100 - 20\sqrt{B} + B.$$
+    $B - A = 12x$, so $20\sqrt{B} = 100 + 12x$, that is $5\sqrt{B} = 25 + 3x$. Square again:
+    $$25\left(x^2 + 6x + 9 + y^2\right) = 625 + 150x + 9x^2.$$
+    So $16x^2 + 25y^2 = 400$, that is $\dfrac{x^2}{25} + \dfrac{y^2}{16} = 1$: an ellipse.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        A = (x - 3)**2 + y**2
+        B = (x + 3)**2 + y**2
+        return {"a": Eq(expand(400*B), expand((100 + B - A)**2))}
+
+# Rating: the extreme direction is a tangent from 0; finding the tangent point needs the tangent length and a double angle; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.loci.point-of-greatest-argument
+  title: "The Point of Greatest Argument on |z − 4 − 2i| = 2"
+  skills: { primary: spec.complex.loci, secondary: [spec.geometry.chords-tangents] }
+  subsection: "Circles and discs"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    Find the point on the circle $|z - 4 - 2i| = 2$ with the greatest argument, in Cartesian form.
+  parts:
+    - id: a
+      answer: { type: complex, key: '\frac{12}{5} + \frac{16}{5}i' }
+  solution: |
+    The circle has center $4 + 2i$ and radius 2, so it touches the real axis at $4$: that tangent from $0$ gives the smallest argument, 0. The greatest argument is along the other tangent from $0$.
+
+    The two tangents from $0$ are mirror images in the line through $0$ and the center, which has $\tan\beta = \dfrac{2}{4} = \dfrac{1}{2}$. One tangent is at angle 0, so the other is at $2\beta$, with
+    $$\tan 2\beta = \frac{2 \times \frac{1}{2}}{1 - \frac{1}{4}} = \frac{4}{3}.$$
+    Tangents from a point are equal, so the tangent point is 4 from $0$ (like the point $4$). The point is $4\left(\dfrac{3}{5} + \dfrac{4}{5}i\right) = \dfrac{12}{5} + \dfrac{16}{5}i$.
+  verify: |
+    import math
+    def answers():
+        N = 200000
+        best, at = -10, None
+        for k in range(N):
+            t = 2*math.pi*k/N
+            z = complex(4 + 2*math.cos(t), 2 + 2*math.sin(t))
+            a = math.atan2(z.imag, z.real)
+            if a > best:
+                best, at = a, z
+        return {"a": nsimplify(round(at.real, 3)) + I*nsimplify(round(at.imag, 3))}
+
+# Rating: the overlap of two discs, found as two circular segments with a right angle at each center; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.complex.loci.lens-of-two-discs
+  title: "Area of the Overlap of |z − 1| ≤ 1 and |z − i| ≤ 1"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles and discs"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the exact area of the region $\{z : |z - 1| \le 1 \text{ and } |z - i| \le 1\}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{2} - 1', form: [exact] }
+  solution: |
+    The circles meet at $0$ and $1 + i$. From the center $1$, these points are in the directions of $-1$ and $i$, at right angles. So the part of the overlap on that circle's side of the chord from $0$ to $1 + i$ is a quarter-disc minus a right triangle:
+    $$\frac{\pi}{4} - \frac{1}{2}.$$
+    By symmetry in the line $y = x$, the other half is the same. The area is $\dfrac{\pi}{2} - 1$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        top = sqrt(1 - (x - 1)**2)
+        bottom = 1 - sqrt(1 - x**2)
+        return {"a": simplify(integrate(top - bottom, (x, 0, 1)))}
+
+# Rating: the region switches from an arc to a line at π/3, so it splits into a sector and a triangle; nearest anchor: a circle through two corners of a square (1550), with a split region.
+- id: spec.complex.loci.sector-cut-by-a-line
+  title: "A Sector Cut Off by Im(z) ≤ 2√3"
+  skills: { primary: spec.complex.loci }
+  subsection: "Rays and sectors from arguments"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find the exact area of the region
+    $$\left\{z : |z| \le 4,\ \frac{\pi}{6} \le \operatorname{Arg}(z) \le \frac{\pi}{2},\ \operatorname{Im}(z) \le 2\sqrt{3}\right\}.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4\pi}{3} + 2\sqrt{3}', form: [exact] }
+  solution: |
+    The line $y = 2\sqrt{3}$ meets $|z| = 4$ where $x = 2$: at $2 + 2\sqrt{3}i = 4\operatorname{cis}\dfrac{\pi}{3}$.
+    - For arguments from $\dfrac{\pi}{6}$ to $\dfrac{\pi}{3}$, the arc is below the line, so this part is a sector with angle $\dfrac{\pi}{6}$: area $\dfrac{1}{2} \times 16 \times \dfrac{\pi}{6} = \dfrac{4\pi}{3}$.
+    - For arguments from $\dfrac{\pi}{3}$ to $\dfrac{\pi}{2}$, the line is the boundary, so this part is the triangle $0$, $2 + 2\sqrt{3}i$, $2\sqrt{3}i$: area $\dfrac{1}{2} \times 2 \times 2\sqrt{3} = 2\sqrt{3}$.
+
+    Total: $\dfrac{4\pi}{3} + 2\sqrt{3}$.
+  verify: |
+    def answers():
+        r, t = symbols("r t", positive=True)
+        split = [v for v in solve(4*sin(t) - 2*sqrt(3), t) if pi/6 < v < pi/2][0]
+        a1 = integrate(r, (r, 0, 4), (t, pi/6, split))
+        a2 = integrate(integrate(r, (r, 0, 2*sqrt(3)/sin(t))), (t, split, pi/2))
+        return {"a": simplify(a1 + a2)}
+
+# Rating: collinear iff a ratio is real, turned into a right angle at z and a circle on a diameter; nearest anchor: collinear iff a ratio is real (1640).
+- id: spec.complex.loci.collinear-with-i-and-iz
+  title: "When z, i and iz Are Collinear"
+  skills: { primary: spec.complex.loci, secondary: [spec.real-complex.complex-plane] }
+  subsection: "Circles and discs"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    Find the Cartesian equation of the locus of points $z$ for which $z$, $i$ and $iz$ lie on one line, with $z = x + yi$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^2 + y^2 - x - y = 0', vars: { x: {}, y: {} } }
+  solution: |
+    For $z \ne i$, the three points are collinear exactly when $\dfrac{iz - i}{z - i} = \dfrac{i(z - 1)}{z - i}$ is real. Multiply top and bottom by $\overline{z - i} = \bar{z} + i$; the bottom becomes the real $|z - i|^2$, and the top is
+    $$i(z - 1)(\bar{z} + i) = i|z|^2 - z - i\bar{z} + 1.$$
+    Its imaginary part is $(x^2 + y^2) - y - x$. So the locus is $x^2 + y^2 - x - y = 0$: the circle with diameter from $1$ to $i$. (At $z = i$ two of the points coincide, so it counts too.)
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        z = x + I*y
+        N = expand(I*(z - 1)*conjugate(z - I))
+        return {"a": Eq(im(N), 0)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: the reflection trick for a shortest path via a line (a rating-criteria Tier 5 example); nearest anchor: the reflection trick (1720 band).
+- id: spec.complex.loci.shortest-path-via-the-real-axis
+  title: "Shortest Path From 1 + 2i to 5 + 4i via the Real Axis"
+  skills: { primary: spec.complex.loci }
+  subsection: "Real and imaginary part conditions"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    $z$ is real. Find the smallest possible value of $|z - 1 - 2i| + |z - 5 - 4i|$, and the $z$ where it happens.
+  parts:
+    - id: a
+      prompt: Smallest value
+      answer: { type: numeric, key: '2\sqrt{13}', form: [exact] }
+    - id: b
+      prompt: $z =$
+      answer: { type: numeric, key: '\frac{7}{3}' }
+  solution: |
+    For real $z$, the distance to $1 + 2i$ equals the distance to its reflection in the real axis, $1 - 2i$. So the sum is $|z - (1 - 2i)| + |z - (5 + 4i)|$: a path from $1 - 2i$ to $5 + 4i$ via the real axis. It is shortest when it is straight, which is possible since the two points are on opposite sides of the axis.
+
+    The shortest value is $|(5 + 4i) - (1 - 2i)| = |4 + 6i| = \sqrt{52} = 2\sqrt{13}$. The segment $1 - 2i + t(4 + 6i)$ crosses the real axis when $-2 + 6t = 0$, $t = \dfrac{1}{3}$: at $z = 1 + \dfrac{4}{3} = \dfrac{7}{3}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = sqrt((x - 1)**2 + 4) + sqrt((x - 5)**2 + 16)
+        xm = nsolve(diff(f, x), x, 2)
+        xr = nsimplify(round(float(xm), 10))
+        assert abs(float(diff(f, x).subs(x, xr))) < 1e-12
+        return {"a": simplify(f.subs(x, xr)), "b": xr}
+
+# Rating: a general proof with conjugates that the center is a real-weighted combination of a and b; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.complex.loci.ratio-circle-center
+  title: "The Center of |z − a| = k|z − b|"
+  skills: { primary: spec.complex.loci, secondary: [spec.real-complex.complex-plane] }
+  subsection: "Circles from a ratio of distances"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690, synthesis: 1720 }
+  stem: |
+    $a \ne b$ are complex numbers and $k > 0$ with $k \ne 1$. Using $|u|^2 = u\bar{u}$, prove that the locus $|z - a| = k|z - b|$ is a circle whose center lies on the line through $a$ and $b$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands (z − a)(z̄ − ā) = k²(z − b)(z̄ − b̄) and collects terms", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by 1 − k² (non-zero as k ≠ 1) to get zz̄ − c̄z − cz̄ + d = 0 with c = (a − k²b)/(1 − k²) and d real", points: 2, dimension: reasoning }
+          - { id: circle, description: "Rewrites as |z − c|² = |c|² − d and shows the right side is positive (e.g. it equals k²|a − b|²/(1 − k²)²)", points: 1, dimension: reasoning }
+          - { id: line, description: "Shows c is on the line through a and b, e.g. c = a + t(b − a) with the real t = k²/(k² − 1)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Squaring, $(z - a)(\bar{z} - \bar{a}) = k^2(z - b)(\bar{z} - \bar{b})$. Expanding and collecting,
+    $$(1 - k^2)z\bar{z} - (\bar{a} - k^2\bar{b})z - (a - k^2b)\bar{z} + |a|^2 - k^2|b|^2 = 0.$$
+    Divide by $1 - k^2 \ne 0$ and let $c = \dfrac{a - k^2b}{1 - k^2}$ and $d = \dfrac{|a|^2 - k^2|b|^2}{1 - k^2}$, a real number:
+    $$z\bar{z} - \bar{c}z - c\bar{z} + d = 0, \quad\text{that is}\quad |z - c|^2 = |c|^2 - d.$$
+    Expanding $|c|^2 - d$ over the common denominator $(1 - k^2)^2$ gives $\dfrac{k^2|a - b|^2}{(1 - k^2)^2} > 0$. So the locus is the circle with center $c$ and radius $\dfrac{k|a - b|}{|1 - k^2|}$.
+
+    Finally, $c = \dfrac{a - k^2b}{1 - k^2} = a + \dfrac{k^2}{k^2 - 1}(b - a)$, with a real multiplier of $b - a$, so $c$ is on the line through $a$ and $b$.
+
+# Rating: reading Arg(z − 1) − Arg(z + 1) as the angle subtended by a chord, then the angle-at-the-center theorem for the radius and center; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.complex.loci.arc-from-an-angle-difference
+  title: "The Arc Arg(z − 1) − Arg(z + 1) = π/3"
+  skills: { primary: spec.complex.loci, secondary: [spec.geometry.circle-angles] }
+  subsection: "Rays and sectors from arguments"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    The points $z$ with $\operatorname{Im}(z) > 0$ and $\operatorname{Arg}(z - 1) - \operatorname{Arg}(z + 1) = \dfrac{\pi}{3}$ form an arc of a circle. Find the circle's center and radius.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: complex, key: '\frac{\sqrt{3}}{3}i', form: [exact] }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '\frac{2\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    $\operatorname{Arg}(z - 1)$ and $\operatorname{Arg}(z + 1)$ are the directions from $1$ and from $-1$ to $z$. For $z$ above the real axis, their difference is the angle at $z$ in the triangle $-1$, $1$, $z$: the angle the segment from $-1$ to $1$ subtends at $z$.
+
+    Points where a fixed segment subtends a fixed angle lie on an arc of a circle through its ends (angles on the same arc are equal). The angle at the center is twice the angle at the circumference, $\dfrac{2\pi}{3}$, so in the isosceles triangle from the center to $\pm 1$, half the chord is $R\sin\dfrac{\pi}{3}$: $1 = \dfrac{\sqrt{3}}{2}R$, so $R = \dfrac{2}{\sqrt{3}} = \dfrac{2\sqrt{3}}{3}$.
+
+    The center is on the imaginary axis, above it (the angle is acute, so $z$ is on the major arc, on the same side as the center), at height $\sqrt{R^2 - 1} = \dfrac{1}{\sqrt{3}}$: $\dfrac{\sqrt{3}}{3}i$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        cond = (pi - atan(t)) - atan(t) - pi/3
+        tt = nsimplify(nsolve(cond, t, 1.5))
+        h = symbols("h", real=True)
+        k = solve((0 - 1)**2 + h**2 - ((tt - h)**2), h)[0]
+        R = sqrt(1 + k**2)
+        import cmath
+        zc = complex(0, float(k)) + float(R)*cmath.exp(0.4j)
+        assert abs(cmath.phase(zc - 1) - cmath.phase(zc + 1) - float(pi/3)) < 1e-9
+        return {"a": radsimp(k)*I, "b": radsimp(R)}
+
+# Rating: counting meetings of a circle with a ray that excludes 0, with a tangent case and a case where 0 is inside; nearest anchor: when two reflections commute (1700).
+- id: spec.complex.loci.circle-meets-a-ray-once
+  title: "When |z − 3 − 4i| = k Meets Arg(z) = π/4 Once"
+  skills: { primary: spec.complex.loci, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Rays and sectors from arguments"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $k > 0$. The circle $|z - 3 - 4i| = k$ meets the ray $\operatorname{Arg}(z) = \dfrac{\pi}{4}$ in exactly one point for one value of $k$ below 5, and for every $k$ in an interval.
+  parts:
+    - id: a
+      prompt: The value of $k$ below 5
+      answer: { type: numeric, key: '\frac{\sqrt{2}}{2}', form: [exact] }
+    - id: b
+      prompt: The interval of $k$
+      answer: { type: interval, variable: k, key: '[5, \infty)' }
+  solution: |
+    The ray is $z = t + ti$ with $t > 0$ ($0$ is excluded). On the circle, $(t - 3)^2 + (t - 4)^2 = k^2$, that is
+    $$2t^2 - 14t + 25 - k^2 = 0.$$
+    The roots add to 7, so at least one is positive whenever they are real. Exactly one positive root happens in two ways:
+    - **a double root:** the discriminant $196 - 8(25 - k^2) = 0$, so $k^2 = \dfrac{1}{2}$ and $k = \dfrac{\sqrt{2}}{2}$ (the circle touches the ray, at $t = \dfrac{7}{2}$);
+    - **roots of opposite sign, or one root 0:** the product $\dfrac{25 - k^2}{2} \le 0$, so $k \ge 5$. (At $k = 5$ the roots are 0, which is excluded, and 7.)
+
+    For $\dfrac{\sqrt{2}}{2} < k < 5$ both roots are positive (two points), and for smaller $k$ there are none.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        k = symbols("k", positive=True)
+        q = expand((t - 3)**2 + (t - 4)**2 - k**2)
+        disc = discriminant(q, t)
+        tangent = [v for v in solve(disc, k) if v < 5][0]
+        prod = Poly(q, t).coeff_monomial(1)/Poly(q, t).coeff_monomial(t**2)
+        region = solve_univariate_inequality(prod <= 0, k, relational=False)
+        def count(kv):
+            return len([r for r in Poly(q.subs(k, kv), t).nroots() if abs(complex(r).imag) < 1e-12 and complex(r).real > 1e-12])
+        assert count(Rational(1, 2)) == 0 and count(tangent) >= 1 and count(3) == 2 and count(5) == 1 and count(9) == 1
+        return {"a": tangent, "b": region}
