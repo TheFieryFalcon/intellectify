@@ -9,7 +9,7 @@ terms:
   - term: linear transformation
     definition: A transformation of the plane given by multiplying each point's column vector by a fixed 2×2 matrix. It always keeps the origin fixed.
   - term: dilation
-    definition: A transformation (x, y) → (λ₁x, λ₂y) that stretches by factor λ₁ in the x-direction and λ₂ in the y-direction, with matrix [[λ₁, 0], [0, λ₂]].
+    definition: A transformation (x, y) → (λ₁x, λ₂y) that scales by factor λ₁ in the x-direction and λ₂ in the y-direction, with matrix [[λ₁, 0], [0, λ₂]].
   - term: rotation
     definition: A transformation that turns every point about a fixed center through the same angle; positive angles are anticlockwise.
   - term: reflection
@@ -45,7 +45,7 @@ draw:
 
 In the picture, the dashed unit square is mapped by $\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$ to the parallelogram. Its sides along the axes go to the two columns, $(2, 1)$ and $(-1, 1)$.
 
-**Dilations.** A **dilation** stretches by factor $\lambda_1$ in the $x$-direction and $\lambda_2$ in the $y$-direction: $(x, y) \to (\lambda_1 x, \lambda_2 y)$. The unit vectors go to $(\lambda_1, 0)$ and $(0, \lambda_2)$, so the matrix is $\begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix}$. With $\lambda_1 = \lambda_2 = k$, every distance from the origin is multiplied by $k$.
+**Dilations.** A **dilation** scales by factor $\lambda_1$ in the $x$-direction and $\lambda_2$ in the $y$-direction: $(x, y) \to (\lambda_1 x, \lambda_2 y)$. The unit vectors go to $(\lambda_1, 0)$ and $(0, \lambda_2)$, so the matrix is $\begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix}$. With $\lambda_1 = \lambda_2 = k$, every distance from the origin is multiplied by $k$.
 
 **Rotations about the origin.** A **rotation** by $\theta$ turns every point anticlockwise through $\theta$ about the origin (a clockwise rotation uses a negative $\theta$). The point $(1, 0)$ turns to $(\cos\theta, \sin\theta)$. The point $(0, 1)$, at $90^\circ$, turns to the angle $90^\circ + \theta$, which is the point $(-\sin\theta, \cos\theta)$. Those are the columns:
 $$R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}.$$

@@ -34,7 +34,7 @@ draw:
 - **Distance.** The distance between the points $z$ and $w$ is the length of $z - w$. If $z - w = p + qi$, the distance is $\sqrt{p^2 + q^2}$.
 - **Midpoint.** The midpoint of $z$ and $w$ is $\dfrac{z + w}{2}$, the average of the two, just as for coordinates.
 
-**Real multiples stretch.** For a real number $k$, $kz = ka + kbi$ is the vector $z$ stretched by factor $k$, and reversed if $k < 0$. So three points $z_1$, $z_2$ and $z_3$ lie on one line exactly when $z_3 - z_1$ is a real multiple of $z_2 - z_1$.
+**Real multiples scale.** For a real number $k$, $kz = ka + kbi$ is the vector $z$ scaled by factor $k$, and reversed if $k < 0$. So three points $z_1$, $z_2$ and $z_3$ lie on one line exactly when $z_3 - z_1$ is a real multiple of $z_2 - z_1$.
 
 **The conjugate is a reflection.** $\bar{z} = a - bi$ is the point $(a, -b)$, the mirror image of $(a, b)$ in the real axis. The picture shows $\bar{z}$ for $z = 3 + i$. Two related moves:
 - $-z = -a - bi$ is the point $(-a, -b)$: $z$ rotated $180^\circ$ about the origin;
