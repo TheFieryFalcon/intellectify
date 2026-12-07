@@ -1,0 +1,341 @@
+# Section Challenge: Complex numbers (3.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# Rating: Im(z + z² + z³) = sin θ + sin 2θ + sin 3θ, factored with sum-to-product into three cases; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.complex.ch.real-sum-of-three-powers
+  title: "When z + z² + z³ Is Real on the Unit Circle"
+  pool: challenge
+  skills: { primary: spec.complex.de-moivre, secondary: [spec.trigonometry.identities] }
+  subsection: "Powers and de Moivre's theorem"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    $z = \operatorname{cis}\theta$ with $-\pi < \theta \le \pi$. Find every $\theta$ for which $z + z^2 + z^3$ is real.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: set, key: ['0', '\pi', '\frac{\pi}{2}', '-\frac{\pi}{2}', '\frac{2\pi}{3}', '-\frac{2\pi}{3}'] }
+  solution: |
+    By de Moivre the imaginary part is $\sin\theta + \sin 2\theta + \sin 3\theta$. Since $\sin\theta + \sin 3\theta = 2\sin 2\theta\cos\theta$, this is
+    $$\sin 2\theta\,(2\cos\theta + 1).$$
+    It is 0 when $\sin 2\theta = 0$, giving $\theta = 0, \pm\dfrac{\pi}{2}, \pi$, or when $\cos\theta = -\dfrac{1}{2}$, giving $\theta = \pm\dfrac{2\pi}{3}$.
+  verify: |
+    import math
+    def answers():
+        f = lambda t: math.sin(t) + math.sin(2*t) + math.sin(3*t)
+        N = 240000
+        found = []
+        prev_t, prev_v = -math.pi, f(-math.pi)
+        for k in range(1, N + 1):
+            t = -math.pi + 2*math.pi*k/N
+            v = f(t)
+            if abs(v) < 1e-12 or prev_v*v < 0:
+                r = Rational(str(round(t/math.pi, 4))).limit_denominator(12)
+                if abs(f(float(r)*math.pi)) < 1e-9 and r not in found:
+                    found.append(r)
+            prev_t, prev_v = t, v
+        return {"a": [r*pi for r in found]}
+
+# Rating: the parallelogram condition A + C = B + D gives (1 − z)(1 + z²) = 0, with the degenerate root rejected; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.complex.ch.powers-forming-a-parallelogram
+  title: "1, z, z², z³ as a Parallelogram"
+  pool: challenge
+  skills: { primary: spec.complex.argand-transformations, secondary: [spec.complex.polynomials] }
+  subsection: "Addition as vector addition"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, synthesis: 1590 }
+  stem: |
+    The points $1$, $z$, $z^2$, $z^3$, in that order, are the vertices of a parallelogram. Find every possible $z$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['i', '-i'] }
+  solution: |
+    In a parallelogram $ABCD$ the diagonals bisect each other, so $A + C = B + D$: $1 + z^2 = z + z^3$. Rearranging,
+    $$(1 - z) + z^2(1 - z) = (1 - z)(1 + z^2) = 0.$$
+    $z = 1$ makes all four points the same, which is not a parallelogram. So $z^2 = -1$: $z = \pm i$, giving the square $1, i, -1, -i$ (or its mirror image).
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = [r for r in solve(1 + z**2 - z - z**3, z) if r != 1]
+        return {"a": rs}
+
+# Rating: using z̄ = 1/z on the sum's conjugate to get zw directly; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.ch.product-from-a-sum
+  title: "zw When |z| = |w| = 1 and z + w = 1 + i"
+  pool: challenge
+  skills: { primary: spec.complex.polar-form }
+  subsection: "Modulus and argument identities"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    $|z| = |w| = 1$ and $z + w = 1 + i$. Find $zw$.
+  parts:
+    - id: a
+      prompt: $zw =$
+      answer: { type: complex, key: 'i' }
+  solution: |
+    Since $|z| = 1$, $\bar{z} = \dfrac{1}{z}$, and likewise for $w$. Take conjugates:
+    $$1 - i = \bar{z} + \bar{w} = \frac{1}{z} + \frac{1}{w} = \frac{z + w}{zw} = \frac{1 + i}{zw}.$$
+    So $zw = \dfrac{1 + i}{1 - i} = i$.
+  verify: |
+    def answers():
+        x1, y1, x2, y2 = symbols("x1 y1 x2 y2", real=True)
+        s = solve([x1**2 + y1**2 - 1, x2**2 + y2**2 - 1, x1 + x2 - 1, y1 + y2 - 1], [x1, y1, x2, y2], dict=True)
+        vals = {expand((v[x1] + I*v[y1])*(v[x2] + I*v[y2])) for v in s}
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+# Rating: the vertices are 1 + i + iᵏ(2 + 2i), so the polynomial is (z − 1 − i)⁴ + 64 and its constant term follows; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.ch.square-as-a-quartic
+  title: "The Quartic Whose Roots Make a Square"
+  pool: challenge
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polynomials] }
+  subsection: "Roots as regular polygons"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    The roots of $z^4 + az^3 + bz^2 + cz + d = 0$ are the four vertices of a square with center $1 + i$, one of whose vertices is $3 + 3i$. Find $d$.
+  parts:
+    - id: a
+      prompt: $d =$
+      answer: { type: numeric, key: '60' }
+  solution: |
+    The vertices are $1 + i$ plus the vector $2 + 2i$ rotated through multiples of $\dfrac{\pi}{2}$, so they are the solutions of $(z - 1 - i)^4 = (2 + 2i)^4$. Now $(2 + 2i)^2 = 8i$, so $(2 + 2i)^4 = -64$, and the polynomial is
+    $$(z - 1 - i)^4 + 64.$$
+    Its constant term is $(-1 - i)^4 + 64$. Since $(-1 - i)^2 = 2i$, $(-1 - i)^4 = -4$, so $d = 60$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        c, v = 1 + I, 3 + 3*I
+        P = expand(prod([z - (c + I**k*(v - c)) for k in range(4)]))
+        return {"a": P.subs(z, 0)}
+
+# Rating: the roots form an equilateral triangle of circumradius 2 about 2, so the cubic is (z − 2)³ − 8; nearest anchor: when two reflections commute (1700).
+- id: spec.complex.ch.equilateral-roots-cubic
+  title: "A Real Cubic Whose Roots Make an Equilateral Triangle"
+  pool: challenge
+  skills: { primary: spec.complex.polynomials, secondary: [spec.complex.roots] }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    The roots of $z^3 + az^2 + bz + c = 0$, where $a$, $b$, $c$ are real, are the vertices of an equilateral triangle with side $2\sqrt{3}$ and center $2$. The real root is positive. Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $a, b, c$ in order
+      answer: { type: list, key: ['-6', '12', '-16'] }
+  solution: |
+    An equilateral triangle with side $2\sqrt{3}$ has its vertices $\dfrac{2\sqrt{3}}{\sqrt{3}} = 2$ from its center. Real coefficients make the triangle symmetric in the real axis, so one vertex is real: $2 + 2 = 4$ or $2 - 2 = 0$. It is positive, so it is 4.
+
+    The vertices are then $2 + 2\operatorname{cis}\dfrac{2k\pi}{3}$, the solutions of $(z - 2)^3 = 8$. So the cubic is $(z - 2)^3 - 8 = z^3 - 6z^2 + 12z - 16$: $a = -6$, $b = 12$, $c = -16$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        roots = [2 + 2*(cos(2*k*pi/3) + I*sin(2*k*pi/3)) for k in range(3)]
+        assert abs(complex(roots[0] - roots[1])) - 2*3**0.5 < 1e-12
+        P = Poly(expand(prod([z - r for r in roots])), z)
+        return {"a": [simplify(c) for c in P.all_coeffs()[1:]]}
+
+# Rating: the product of distances is |∏(3 − zₖ)| = |3⁶ + 64| by factoring z⁶ + 64 over its roots; nearest anchor: no ordering of ℂ (1760).
+- id: spec.complex.ch.product-of-distances-to-a-hexagon
+  title: "Product of Distances From 3 to a Hexagon of Roots"
+  pool: challenge
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polynomials] }
+  subsection: "Using the roots"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    $z_1, \dots, z_6$ are the solutions of $z^6 = -64$. Find the product of the distances from the point $3$ to each of them, $|3 - z_1||3 - z_2| \cdots |3 - z_6|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '793' }
+  solution: |
+    The $z_k$ are the roots of $z^6 + 64$, so by the factor theorem $z^6 + 64 = (z - z_1)(z - z_2) \cdots (z - z_6)$. At $z = 3$:
+    $$(3 - z_1) \cdots (3 - z_6) = 3^6 + 64 = 793.$$
+    The modulus of a product is the product of the moduli, so the product of distances is $|793| = 793$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = Poly(z**6 + 64, z).nroots(n=40)
+        p = 1
+        for r in rs:
+            p *= abs(complex(3 - r))
+        return {"a": int(round(p))}
+
+# Rating: |z| − 1/|z| ≤ |z + 1/z| bounds |z|, and z = ri shows the bound is reached; nearest anchor: no ordering of ℂ (1760).
+- id: spec.complex.ch.largest-modulus-with-z-plus-reciprocal
+  title: "Largest |z| With |z + 1/z| = 1"
+  pool: challenge
+  skills: { primary: spec.complex.polar-form }
+  subsection: "Modulus and argument identities"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1760 }
+  stem: |
+    $z \ne 0$ and $\left|z + \dfrac{1}{z}\right| = 1$. Find the largest possible value of $|z|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1 + \sqrt{5}}{2}', form: [exact] }
+  solution: |
+    Let $r = |z|$. By the triangle inequality, $|z| \le \left|z + \dfrac{1}{z}\right| + \left|\dfrac{1}{z}\right|$, so $r \le 1 + \dfrac{1}{r}$, that is $r^2 - r - 1 \le 0$. So $r \le \dfrac{1 + \sqrt{5}}{2}$.
+
+    This is reached: for $z = ri$, $z + \dfrac{1}{z} = ri - \dfrac{i}{r} = i\left(r - \dfrac{1}{r}\right)$, with modulus $r - \dfrac{1}{r} = 1$ when $r^2 - r - 1 = 0$. So the largest $|z|$ is $\dfrac{1 + \sqrt{5}}{2}$.
+  verify: |
+    import cmath, math
+    def answers():
+        def possible(r):
+            vals = [abs(r*cmath.exp(1j*t) + 1/(r*cmath.exp(1j*t))) for t in [2*math.pi*k/2000 for k in range(2000)]]
+            return min(vals) <= 1 + 1e-9 <= max(vals) + 2e-9
+        lo, hi = 1.0, 3.0
+        for _ in range(60):
+            mid = (lo + hi)/2
+            if possible(mid):
+                lo = mid
+            else:
+                hi = mid
+        r = symbols("r", positive=True)
+        cand = [v for v in solve(r**2 - r - 1, r)]
+        best = [v for v in cand if abs(float(v) - lo) < 1e-6]
+        assert len(best) == 1
+        return {"a": best[0]}
+
+# Rating: summing cis kθ as a geometric series, factoring out cis 2θ, and splitting into two trig equations; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.complex.ch.five-cosines-sum-to-zero
+  title: "1 + cos θ + cos 2θ + cos 3θ + cos 4θ = 0"
+  pool: challenge
+  skills: { primary: spec.complex.de-moivre, secondary: [spec.trigonometry.equations-graphs] }
+  subsection: "Powers and de Moivre's theorem"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1780 }
+  stem: |
+    Find every $\theta$ with $0 < \theta < \pi$ and $1 + \cos\theta + \cos 2\theta + \cos 3\theta + \cos 4\theta = 0$.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: set, key: ['\frac{\pi}{4}', '\frac{3\pi}{4}', '\frac{2\pi}{5}', '\frac{4\pi}{5}'] }
+  solution: |
+    Let $z = \operatorname{cis}\theta$. By de Moivre the left side is the real part of $1 + z + z^2 + z^3 + z^4 = \dfrac{z^5 - 1}{z - 1}$ (as $z \ne 1$). Writing $z^5 - 1 = \operatorname{cis}\dfrac{5\theta}{2}\left(\operatorname{cis}\dfrac{5\theta}{2} - \operatorname{cis}\left(-\dfrac{5\theta}{2}\right)\right) = \operatorname{cis}\dfrac{5\theta}{2} \cdot 2i\sin\dfrac{5\theta}{2}$, and likewise $z - 1 = \operatorname{cis}\dfrac{\theta}{2} \cdot 2i\sin\dfrac{\theta}{2}$:
+    $$1 + z + \dots + z^4 = \operatorname{cis}2\theta\,\frac{\sin\frac{5\theta}{2}}{\sin\frac{\theta}{2}}.$$
+    Its real part is $\cos 2\theta \cdot \dfrac{\sin\frac{5\theta}{2}}{\sin\frac{\theta}{2}}$, which is 0 when $\cos 2\theta = 0$ ($\theta = \dfrac{\pi}{4}, \dfrac{3\pi}{4}$) or $\sin\dfrac{5\theta}{2} = 0$ ($\theta = \dfrac{2\pi}{5}, \dfrac{4\pi}{5}$).
+  verify: |
+    import math
+    def answers():
+        f = lambda t: 1 + math.cos(t) + math.cos(2*t) + math.cos(3*t) + math.cos(4*t)
+        N = 200000
+        found = []
+        prev = f(math.pi/N/2)
+        for k in range(1, N):
+            t = math.pi*(k + 0.5)/N
+            v = f(t)
+            if prev*v < 0:
+                r = Rational(str(round(t/math.pi, 4))).limit_denominator(20)
+                assert abs(f(float(r)*math.pi)) < 1e-9
+                found.append(r*pi)
+            prev = v
+        return {"a": found}
+
+# Rating: with |a| = |b| = |c| = 1, conjugating the sum gives ab + bc + ca = abc, so the cubic with roots a, b, c factors with the root 1; nearest anchor: Brahmagupta's perpendicular diagonals (1880).
+- id: spec.complex.ch.unit-numbers-summing-to-one
+  title: "Three Unit Numbers Adding to 1"
+  pool: challenge
+  skills: { primary: spec.complex.polynomials, secondary: [spec.complex.polar-form] }
+  subsection: "The factor theorem"
+  rating: 1850
+  responseSkills: { reasoning: 1840, proof: 1840, clarity: 1800, synthesis: 1830 }
+  stem: |
+    $a$, $b$ and $c$ are complex numbers with $|a| = |b| = |c| = 1$ and $a + b + c = 1$. Prove that at least one of them equals 1.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: conj, description: "Conjugates the sum, using ā = 1/a etc., to get 1/a + 1/b + 1/c = 1", points: 1, dimension: reasoning }
+          - { id: symmetric, description: "Deduces ab + bc + ca = abc", points: 1, dimension: reasoning }
+          - { id: cubic, description: "Forms (z − a)(z − b)(z − c) = z³ − z² + abc·z − abc", points: 2, dimension: reasoning }
+          - { id: factor, description: "Shows z = 1 is a root (the cubic is (z − 1)(z² + abc)), so one of a, b, c is 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Since $|a| = 1$, $\bar{a} = \dfrac{1}{a}$, and likewise for $b$ and $c$. Conjugating $a + b + c = 1$:
+    $$\frac{1}{a} + \frac{1}{b} + \frac{1}{c} = 1, \quad\text{so}\quad ab + bc + ca = abc.$$
+    Let $p = abc$. Expanding,
+    $$(z - a)(z - b)(z - c) = z^3 - (a + b + c)z^2 + (ab + bc + ca)z - abc = z^3 - z^2 + pz - p.$$
+    This is $z^2(z - 1) + p(z - 1) = (z - 1)(z^2 + p)$, which is 0 at $z = 1$. So $(1 - a)(1 - b)(1 - c) = 0$, and one of $a$, $b$, $c$ is 1.
+
+# Rating: for |z| = 1, |z³ − z + 2| = |z² − 1 + 2z̄|, then a cubic in x = Re z maximized on [−1, 1] with calculus; nearest anchor: Brahmagupta's perpendicular diagonals (1880).
+- id: spec.complex.ch.max-of-a-cubic-on-the-circle
+  title: "Largest |z³ − z + 2| With |z| = 1"
+  pool: challenge
+  skills: { primary: spec.complex.polar-form, secondary: [spec.real-complex.complex-arithmetic] }
+  subsection: "Modulus and argument identities"
+  rating: 1860
+  responseSkills: { calculation: 1810, reasoning: 1850, synthesis: 1840 }
+  stem: |
+    $|z| = 1$. Find the largest possible value of $\left|z^3 - z + 2\right|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{13}', form: [exact] }
+  solution: |
+    Divide by $z$ (modulus 1) and use $\dfrac{1}{z} = \bar{z}$: $\left|z^3 - z + 2\right| = \left|z^2 - 1 + 2\bar{z}\right|$. With $z = x + yi$ and $y^2 = 1 - x^2$:
+    $$z^2 - 1 + 2\bar{z} = (2x^2 + 2x - 2) + 2y(x - 1)i.$$
+    Its squared modulus is $4\left[(x^2 + x - 1)^2 + (1 - x^2)(x - 1)^2\right] = 4\left(4x^3 - x^2 - 4x + 2\right)$.
+
+    On $-1 \le x \le 1$, $g(x) = 4x^3 - x^2 - 4x + 2$ has $g'(x) = 12x^2 - 2x - 4 = 2(3x - 2)(2x + 1)$. Checking $x = -\dfrac{1}{2}$, $\dfrac{2}{3}$ and the ends: $g\left(-\dfrac{1}{2}\right) = \dfrac{13}{4}$, $g\left(\dfrac{2}{3}\right) < 1$, $g(\pm 1) = 1$. So the largest squared modulus is 13, and the largest value is $\sqrt{13}$ (at $z = -\dfrac{1}{2} \pm \dfrac{\sqrt{3}}{2}i$).
+  verify: |
+    import cmath, math
+    def answers():
+        best = max(abs(cmath.exp(3j*t) - cmath.exp(1j*t) + 2) for t in [2*math.pi*k/200000 for k in range(200000)])
+        return {"a": sqrt(Rational(str(round(best**2, 6))).limit_denominator(100))}
+
+# Rating: realness becomes sin 720θ = sin 120θ, factored into cos 420θ · sin 300θ = 0, with an overlap check by parity; nearest anchor: Brahmagupta's perpendicular diagonals (1880).
+- id: spec.complex.ch.real-difference-of-huge-powers
+  title: "How Often z⁷²⁰ − z¹²⁰ Is Real on the Unit Circle"
+  pool: challenge
+  skills: { primary: spec.complex.de-moivre, secondary: [spec.trigonometry.identities] }
+  subsection: "Powers and de Moivre's theorem"
+  rating: 1880
+  responseSkills: { calculation: 1830, reasoning: 1870, synthesis: 1860 }
+  stem: |
+    How many complex numbers $z$ with $|z| = 1$ make $z^{720} - z^{120}$ a real number?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1440' }
+  solution: |
+    Let $z = \operatorname{cis}\theta$, $0 \le \theta < 2\pi$. By de Moivre the imaginary part is $\sin 720\theta - \sin 120\theta = 2\cos 420\theta\,\sin 300\theta$.
+    - $\cos 420\theta = 0$: $420\theta = \dfrac{\pi}{2} + k\pi$, which has 840 solutions in $[0, 2\pi)$.
+    - $\sin 300\theta = 0$: $300\theta = m\pi$, which has 600 solutions.
+
+    A common solution needs $\dfrac{(2k + 1)\pi}{840} = \dfrac{m\pi}{300}$, that is $5(2k + 1) = 14m$: odd equals even, impossible. So there are $840 + 600 = 1440$.
+  verify: |
+    import math
+    def answers():
+        N = 200000
+        g = lambda t: math.sin(720*t) - math.sin(120*t)
+        vals = [g(2*math.pi*(k + 0.5)/N) for k in range(N)]
+        return {"a": sum(1 for k in range(N) if vals[k]*vals[(k + 1) % N] < 0)}
+
+# Rating: rewriting each factor as (4 − ωᵏ − ω⁻ᵏ)/2, factoring by the roots 2 ± √3, then products over roots of unity and a recurrence for a⁷ + b⁷; nearest anchor: C(2n, n) divisible by n + 1 (1950 to 1999).
+- id: spec.complex.ch.product-of-two-minus-cosines
+  title: "The Product of 2 − cos(2kπ/7)"
+  pool: challenge
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polynomials, spec.complex.de-moivre] }
+  subsection: "Using the roots"
+  rating: 1950
+  responseSkills: { calculation: 1900, reasoning: 1940, synthesis: 1930 }
+  stem: |
+    Find the exact value of
+    $$\prod_{k=1}^{6}\left(2 - \cos\frac{2k\pi}{7}\right).$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5041}{64}' }
+  solution: |
+    Let $\omega = \operatorname{cis}\dfrac{2\pi}{7}$. Then $\cos\dfrac{2k\pi}{7} = \dfrac{\omega^k + \omega^{-k}}{2}$, so
+    $$2 - \cos\frac{2k\pi}{7} = \frac{4 - \omega^k - \omega^{-k}}{2} = -\frac{\omega^{-k}}{2}\left(\omega^{2k} - 4\omega^k + 1\right) = -\frac{\omega^{-k}}{2}(\omega^k - a)(\omega^k - b),$$
+    where $a, b = 2 \pm \sqrt{3}$ are the roots of $t^2 - 4t + 1$ ($a + b = 4$, $ab = 1$).
+
+    Multiply over $k = 1, \dots, 6$. The factors $-\dfrac{1}{2}$ give $\dfrac{1}{64}$, and $\prod\omega^{-k} = \omega^{-21} = 1$. Since $t^7 - 1 = (t - 1)\prod_{k=1}^{6}(t - \omega^k)$, $\prod_{k=1}^6(a - \omega^k) = \dfrac{a^7 - 1}{a - 1}$ (and six sign changes cancel), and likewise for $b$. So the product is
+    $$\frac{1}{64} \cdot \frac{(a^7 - 1)(b^7 - 1)}{(a - 1)(b - 1)} = \frac{1}{64} \cdot \frac{2 - (a^7 + b^7)}{ab - (a + b) + 1}.$$
+    The denominator is $1 - 4 + 1 = -2$. For $s_n = a^n + b^n$: $s_0 = 2$, $s_1 = 4$ and $s_n = 4s_{n-1} - s_{n-2}$, giving $14, 52, 194, 724, 2702, 10084$. So the product is $\dfrac{1}{64} \cdot \dfrac{2 - 10084}{-2} = \dfrac{5041}{64}$.
+  verify: |
+    def answers():
+        v = N(prod([2 - cos(2*k*pi/7) for k in range(1, 7)]), 60)
+        r = nsimplify(v, rational=True, tolerance=1e-40)
+        assert abs(N(v - r, 60)) < 1e-45
+        return {"a": r}

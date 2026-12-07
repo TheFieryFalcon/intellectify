@@ -336,6 +336,8 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
   };
 
   // Ticks (2D), shared by the grid and the axes.
+  /** Ticks this close (px) to an axis's arrow end are left off; the arrow marks that end. */
+  const END_GAP = 12;
   const tickSpec = axes && "ticks" in axes ? axes.ticks : undefined;
   const [tx, ty] = tickSpec === undefined ? [null, null] : Array.isArray(tickSpec) ? tickSpec : [tickSpec, tickSpec];
   const stepX = tx === null ? 1 : evalConst(tx), stepY = ty === null ? 1 : evalConst(ty);
@@ -363,6 +365,8 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
         for (const x of stops(x0, x1, stepX)) {
           if (x === 0) continue;
           const [sx] = S([x, 0]);
+          // A tick at the arrow end would put its number on the arrowhead and the axis name.
+          if (sx > W - PAD - END_GAP) continue;
           out.push(`<line x1="${r1(sx)}" y1="${r1(ay - 3)}" x2="${r1(sx)}" y2="${r1(ay + 3)}" style="stroke:${COLOR.muted}"/>`);
           if (numbers) putLabel(tickLabel(x, inPi), sx, ay + 3, 0, 1, 2, "dl dt");
         }
@@ -377,6 +381,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
         for (const y of stops(y0, y1, stepY)) {
           if (y === 0) continue;
           const [, sy] = S([0, y]);
+          if (sy < PAD + END_GAP) continue;
           out.push(`<line x1="${r1(ax - 3)}" y1="${r1(sy)}" x2="${r1(ax + 3)}" y2="${r1(sy)}" style="stroke:${COLOR.muted}"/>`);
           if (numbers) putLabel(tickLabel(y, inPi), ax - 3, sy, -1, 0, 3, "dl dt");
         }

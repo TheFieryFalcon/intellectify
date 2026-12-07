@@ -1,0 +1,509 @@
+# Operations as geometry in the Argand plane (3.1.8, 3.1.9): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.complex.argand-transformations.translation-from-one-point
+  title: "The Translation Taking One Point to Another"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Addition as vector addition"
+  rating: 1050
+  responseSkills: { calculation: 1000, reading: 1010 }
+  variants:
+    - { z: '1 + 2i', zx: '1 + 2*I', w: '4 - i', wx: '4 - I', calc: '(4 - i) - (1 + 2i)', v: '3 - 3i' }
+    - { z: '2 - i', zx: '2 - I', w: '-1 + 3i', wx: '-1 + 3*I', calc: '(-1 + 3i) - (2 - i)', v: '-3 + 4i' }
+    - { z: '-2 + 5i', zx: '-2 + 5*I', w: '0', wx: '0', calc: '0 - (-2 + 5i)', v: '2 - 5i' }
+  stem: |
+    The translation $z \mapsto z + b$ sends ${{z}}$ to ${{w}}$. Find $b$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: complex, key: '{{v}}' }
+  solution: |
+    $b$ is the vector from the point to its image: $b = {{calc}} = {{v}}$.
+  verify: |
+    def answers(z, zx, w, wx, calc, v):
+        return {"a": expand(sympify(wx) - sympify(zx))}
+
+- id: spec.complex.argand-transformations.multiplier-from-turn-and-stretch
+  title: "The Multiplier for a Rotation and a Dilation"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation and dilation together"
+  rating: 1100
+  responseSkills: { calculation: 1050, reading: 1060 }
+  variants:
+    - { turn: '\frac{\pi}{3}', tx: 'pi/3', s: '2', sx: '2', v: '1 + \sqrt{3}i' }
+    - { turn: '-\frac{\pi}{2}', tx: '-pi/2', s: '3', sx: '3', v: '-3i' }
+    - { turn: '\frac{3\pi}{4}', tx: '3*pi/4', s: '\sqrt{2}', sx: 'sqrt(2)', v: '-1 + i' }
+  stem: |
+    Multiplying by $w$ rotates every point through ${{turn}}$ about $0$ (anticlockwise is positive) and multiplies every distance from $0$ by ${{s}}$. Find $w$ in Cartesian form.
+  parts:
+    - id: a
+      prompt: $w =$
+      answer: { type: complex, key: '{{v}}', form: [cartesian, exact] }
+  solution: |
+    $w = {{s}}\operatorname{cis}\left({{turn}}\right) = {{v}}$.
+  verify: |
+    def answers(turn, tx, s, sx, v):
+        t = sympify(tx)
+        return {"a": expand(sympify(sx)*(cos(t) + I*sin(t)))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.complex.argand-transformations.rotate-about-origin
+  title: "Rotating a Point About 0"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation by multiplying"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { z: '4 + 2i', zx: '4 + 2*I', t: '\frac{\pi}{6}', tx: 'pi/6', v: '(2\sqrt{3} - 1) + (2 + \sqrt{3})i' }
+    - { z: '2 - 2i', zx: '2 - 2*I', t: '\frac{\pi}{4}', tx: 'pi/4', v: '2\sqrt{2}' }
+    - { z: '6', zx: '6', t: '\frac{2\pi}{3}', tx: '2*pi/3', v: '-3 + 3\sqrt{3}i' }
+    - { z: '1 + i', zx: '1 + I', t: '-\frac{\pi}{2}', tx: '-pi/2', v: '1 - i' }
+  stem: |
+    Find the image of ${{z}}$ under the rotation through ${{t}}$ about $0$ (anticlockwise is positive), in Cartesian form.
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}', form: [exact] }
+  solution: |
+    Multiply by $\operatorname{cis}\left({{t}}\right)$: the image is ${{v}}$.
+  verify: |
+    def answers(z, zx, t, tx, v):
+        th = sympify(tx)
+        p = Matrix([[cos(th), -sin(th)], [sin(th), cos(th)]])*Matrix([re(sympify(zx)), im(sympify(zx))])
+        return {"a": expand(p[0] + I*p[1])}
+
+- id: spec.complex.argand-transformations.matrix-of-a-multiplication
+  title: "The Matrix of z ↦ wz"
+  skills: { primary: spec.complex.argand-transformations, secondary: [spec.matrices.transformations] }
+  subsection: "Transformations as matrices"
+  rating: 1250
+  responseSkills: { calculation: 1200, synthesis: 1240 }
+  variants:
+    - { w: '3 - 4i', wx: '3 - 4*I', a: 3, b: 4, c: -4, d: 3 }
+    - { w: '2 + i', wx: '2 + I', a: 2, b: -1, c: 1, d: 2 }
+    - { w: '-1 + 3i', wx: '-1 + 3*I', a: -1, b: -3, c: 3, d: -1 }
+  stem: |
+    Find the $2 \times 2$ matrix of the transformation $z \mapsto ({{w}})z$, acting on $\begin{bmatrix} x \\ y \end{bmatrix}$ for $z = x + yi$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['{{a}}', '{{b}}'], ['{{c}}', '{{d}}']] }
+  solution: |
+    The columns are the images of $1$ and $i$: $({{w}}) \times 1$ and $({{w}}) \times i$, written as columns. This gives $\begin{bmatrix} {{a}} & {{b}} \\ {{c}} & {{d}} \end{bmatrix}$.
+  verify: |
+    def answers(w, wx, a, b, c, d):
+        W = sympify(wx)
+        one, eye = expand(W*1), expand(W*I)
+        return {"a": Matrix([[re(one), re(eye)], [im(one), im(eye)]])}
+
+- id: spec.complex.argand-transformations.describe-a-multiplication
+  title: "Angle and Scale Factor of a Multiplication"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation and dilation together"
+  rating: 1250
+  responseSkills: { calculation: 1200, reading: 1210 }
+  variants:
+    - { w: '1 - \sqrt{3}i', wx: '1 - sqrt(3)*I', t: '-\frac{\pi}{3}', s: '2' }
+    - { w: '-2 + 2i', wx: '-2 + 2*I', t: '\frac{3\pi}{4}', s: '2\sqrt{2}' }
+    - { w: '-3i', wx: '-3*I', t: '-\frac{\pi}{2}', s: '3' }
+  stem: |
+    The transformation $z \mapsto ({{w}})z$ is a rotation through $\theta$ about $0$, with $-\pi < \theta \le \pi$, combined with a dilation from $0$ by a factor $k > 0$. Find $\theta$ and $k$.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: numeric, key: '{{t}}', form: [exact] }
+    - id: b
+      prompt: $k =$
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+  solution: |
+    The angle is $\operatorname{Arg}({{w}}) = {{t}}$ and the factor is $|{{w}}| = {{s}}$.
+  verify: |
+    def answers(w, wx, t, s):
+        W = sympify(wx)
+        return {"a": arg(W), "b": sqrt(re(W)**2 + im(W)**2)}
+
+- id: spec.complex.argand-transformations.rotate-about-two
+  title: "Rotating 4 + 2i About 2"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation by multiplying"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Find the image of $4 + 2i$ under the rotation through $\dfrac{\pi}{3}$ anticlockwise about the point $2$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '(3 - \sqrt{3}) + (1 + \sqrt{3})i', form: [exact] }
+  solution: |
+    Move the center to $0$: $(4 + 2i) - 2 = 2 + 2i$. Rotate:
+    $$\begin{aligned}(2 + 2i)\operatorname{cis}\frac{\pi}{3} &= (2 + 2i)\left(\frac{1}{2} + \frac{\sqrt{3}}{2}i\right) \\ &= (1 - \sqrt{3}) + (1 + \sqrt{3})i.\end{aligned}$$
+    Move back by adding 2: $(3 - \sqrt{3}) + (1 + \sqrt{3})i$.
+  verify: |
+    def answers():
+        c, z, t = Matrix([2, 0]), Matrix([4, 2]), pi/3
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        p = c + R*(z - c)
+        return {"a": expand(p[0] + I*p[1])}
+
+- id: spec.complex.argand-transformations.multiplier-from-a-point
+  title: "Finding w From 2 + i and Its Image"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation and dilation together"
+  rating: 1290
+  responseSkills: { calculation: 1240, reasoning: 1280 }
+  stem: |
+    Multiplying by $w$ sends $2 + i$ to $-1 + 7i$.
+  parts:
+    - id: a
+      prompt: $w =$
+      answer: { type: complex, key: '1 + 3i' }
+    - id: b
+      prompt: The factor by which the transformation multiplies areas
+      answer: { type: numeric, key: '10' }
+  solution: |
+    (a) $w = \dfrac{-1 + 7i}{2 + i} = \dfrac{(-1 + 7i)(2 - i)}{5} = \dfrac{5 + 15i}{5} = 1 + 3i$.
+
+    (b) Lengths scale by $|w| = \sqrt{10}$, so areas scale by $|w|^2 = 10$. (This is the determinant of $\begin{bmatrix} 1 & -3 \\ 3 & 1 \end{bmatrix}$.)
+  verify: |
+    def answers():
+        w = simplify((-1 + 7*I)/(2 + I))
+        M = Matrix([[re(w), -im(w)], [im(w), re(w)]])
+        return {"a": w, "b": M.det()}
+
+- id: spec.complex.argand-transformations.map-from-two-points
+  title: "A Map z ↦ az + b From Two Points"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Addition as vector addition"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1340 }
+  stem: |
+    A transformation $z \mapsto az + b$ sends $0$ to $1 + i$ and $1 + i$ to $3 + i$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: complex, key: '1 - i' }
+    - id: b
+      prompt: The image of $2 + 2i$
+      answer: { type: complex, key: '5 + i' }
+  solution: |
+    $0 \mapsto b$, so $b = 1 + i$. Then $a(1 + i) + 1 + i = 3 + i$ gives $a = \dfrac{2}{1 + i} = \dfrac{2(1 - i)}{2} = 1 - i$.
+
+    The image of $2 + 2i$ is $(1 - i)(2 + 2i) + 1 + i = 4 + 1 + i = 5 + i$.
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        s = solve([b - (1 + I), a*(1 + I) + b - (3 + I)], [a, b], dict=True)[0]
+        return {"a": simplify(s[a]), "b": expand(s[a]*(2 + 2*I) + s[b])}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: finding the center as the fixed point, then reading the angle and factor from the multiplier; nearest anchor: a rotation from one point and its image (1350) plus a new idea.
+- id: spec.complex.argand-transformations.spiral-center
+  title: "The Center of z ↦ (1 + i)z − 2i"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation and dilation together"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The transformation $z \mapsto (1 + i)z - 2i$ is a rotation and a dilation about the same point $c$, which it leaves fixed.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: complex, key: '2' }
+    - id: b
+      prompt: Angle of rotation, in $(-\pi, \pi]$
+      answer: { type: numeric, key: '\frac{\pi}{4}', form: [exact] }
+    - id: c
+      prompt: Dilation factor
+      answer: { type: numeric, key: '\sqrt{2}', form: [exact] }
+  solution: |
+    (a) A fixed point satisfies $c = (1 + i)c - 2i$, so $ic = 2i$ and $c = 2$.
+
+    (b), (c) Subtracting $c = (1 + i)c - 2i$ from $w = (1 + i)z - 2i$ gives $w - c = (1 + i)(z - c)$. So, measured from $c$, every point is multiplied by $1 + i = \sqrt{2}\operatorname{cis}\dfrac{\pi}{4}$: a rotation through $\dfrac{\pi}{4}$ and a dilation by $\sqrt{2}$, about $2$.
+  verify: |
+    def answers():
+        c = symbols("c")
+        f = lambda z: (1 + I)*z - 2*I
+        fixed = solve(f(c) - c, c)[0]
+        a = expand(f(1) - f(0))
+        return {"a": fixed, "b": arg(a), "c": Abs(a)}
+
+# Rating: parametrizing the line, multiplying, then eliminating the parameter; nearest anchor: a three-set Venn count (1420), two ideas.
+- id: spec.complex.argand-transformations.image-of-a-line
+  title: "The Line Re(z) = 2 Multiplied by 1 + i"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation and dilation together"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Every point of the line $\operatorname{Re}(z) = 2$ is multiplied by $1 + i$. The images form a line. Find its Cartesian equation, with $w = x + yi$ for an image point.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x + y = 4', vars: { x: {}, y: {} } }
+  solution: |
+    The points of the line are $z = 2 + ti$ for real $t$. Their images are
+    $$(1 + i)(2 + ti) = (2 - t) + (2 + t)i,$$
+    so $x = 2 - t$ and $y = 2 + t$. Adding removes $t$: $x + y = 4$.
+
+    (Check with geometry: the vertical line, rotated $45^\circ$ and dilated by the factor $\sqrt{2}$ from $0$, is a line at $135^\circ$, at distance $2\sqrt{2}$ from $0$.)
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y", real=True)
+        w = expand((1 + I)*(2 + t*I))
+        tt = solve(Eq(x, re(w)), t)[0]
+        return {"a": Eq(y, im(w).subs(t, tt))}
+
+# Rating: area scale |w|² (or a determinant) plus the image of a vertex; nearest anchor: a three-set Venn count (1420), two ideas.
+- id: spec.complex.argand-transformations.image-of-a-square
+  title: "The Unit Square Under z ↦ (2 + i)z − i"
+  skills: { primary: spec.complex.argand-transformations, secondary: [spec.matrices.geometry] }
+  subsection: "Transformations as matrices"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400, synthesis: 1390 }
+  stem: |
+    The square with vertices $0$, $1$, $1 + i$ and $i$ is mapped by $z \mapsto (2 + i)z - i$.
+  parts:
+    - id: a
+      prompt: The area of the image
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: The image of $1 + i$
+      answer: { type: complex, key: '1 + 2i' }
+  solution: |
+    (a) Multiplying by $2 + i$ scales lengths by $|2 + i| = \sqrt{5}$, so areas by 5. Translating by $-i$ doesn't change areas. The image has area 5.
+
+    (b) $(2 + i)(1 + i) - i = 2 + 2i + i - 1 - i = 1 + 2i$.
+  verify: |
+    def answers():
+        f = lambda z: expand((2 + I)*z - I)
+        pts = [f(p) for p in (0, 1, 1 + I, I)]
+        xs, ys = [re(p) for p in pts], [im(p) for p in pts]
+        area = Rational(1, 2)*Abs(sum(xs[k]*ys[(k + 1) % 4] - xs[(k + 1) % 4]*ys[k] for k in range(4)))
+        return {"a": area, "b": f(1 + I)}
+
+# Rating: composing a rotation about 0 with a dilation about 1 (translate, scale, translate back); nearest anchor: solve XA = X + B (1480).
+- id: spec.complex.argand-transformations.turn-then-stretch-about-one
+  title: "A 90° Rotation, Then a Dilation About 1"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation and dilation together"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    Every point is rotated $\dfrac{\pi}{2}$ anticlockwise about $0$, then dilated by a factor of 3 from the point $1$. The combined transformation is $z \mapsto az + b$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: complex, key: '3i' }
+    - id: b
+      prompt: $b =$
+      answer: { type: complex, key: '-2' }
+  solution: |
+    The rotation sends $z$ to $iz$. A dilation by 3 from $1$ sends $u$ to $1 + 3(u - 1)$ (move $1$ to $0$, scale, move back). Combined:
+    $$z \mapsto 1 + 3(iz - 1) = 3iz - 2.$$
+    So $a = 3i$ and $b = -2$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        rot = lambda u: u*(cos(pi/2) + I*sin(pi/2))
+        dil = lambda u: 1 + 3*(u - 1)
+        g = expand(dil(rot(z)))
+        return {"a": g.coeff(z), "b": g.subs(z, 0)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: seeing the map as a rotation about its fixed point, so the sixth iterate is the identity; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.complex.argand-transformations.repeating-a-turn
+  title: "Repeating z ↦ cis(π/3) z + 1"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation by multiplying"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    $f(z) = \operatorname{cis}\dfrac{\pi}{3}\,z + 1$.
+  parts:
+    - id: a
+      prompt: $f(f(f(0))) =$
+      answer: { type: complex, key: '1 + \sqrt{3}i', form: [exact] }
+    - id: b
+      prompt: The point $f$ leaves fixed
+      answer: { type: complex, key: '\frac{1}{2} + \frac{\sqrt{3}}{2}i', form: [exact] }
+    - id: c
+      prompt: The smallest positive integer $n$ for which applying $f$ $n$ times sends every $z$ to itself
+      answer: { type: numeric, key: '6' }
+  solution: |
+    Let $a = \operatorname{cis}\dfrac{\pi}{3} = \dfrac{1}{2} + \dfrac{\sqrt{3}}{2}i$.
+
+    (a) $f(0) = 1$, $f(1) = a + 1$, $f(a + 1) = a^2 + a + 1$. With $a^2 = \operatorname{cis}\dfrac{2\pi}{3} = -\dfrac{1}{2} + \dfrac{\sqrt{3}}{2}i$, this is $1 + \sqrt{3}i$.
+
+    (b) $c = ac + 1$ gives $c = \dfrac{1}{1 - a} = \dfrac{1}{\frac{1}{2} - \frac{\sqrt{3}}{2}i} = \dfrac{1}{\operatorname{cis}\left(-\frac{\pi}{3}\right)} = \operatorname{cis}\dfrac{\pi}{3}$.
+
+    (c) Subtracting, $f(z) - c = a(z - c)$: $f$ rotates through $\dfrac{\pi}{3}$ about $c$. Applying it $n$ times rotates through $\dfrac{n\pi}{3}$, which is a whole number of revolutions first when $n = 6$.
+  verify: |
+    def answers():
+        a = cos(pi/3) + I*sin(pi/3)
+        f = lambda z: expand(a*z + 1)
+        c, z = symbols("c z")
+        fixed = solve(f(c) - c, c)[0]
+        g, n = z, 0
+        while True:
+            g, n = expand(f(g)), n + 1
+            if simplify(g - z) == 0:
+                break
+        return {"a": f(f(f(0))), "b": simplify(fixed), "c": n}
+
+# Rating: composing rotations about different centers and recognizing a rotation through π about a new point; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.complex.argand-transformations.two-quarter-turns
+  title: "90° Rotations About 0, Then About 1"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation by multiplying"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Every point is rotated $\dfrac{\pi}{2}$ anticlockwise about $0$, then $\dfrac{\pi}{2}$ anticlockwise about $1$. The result is a single rotation. Find its center and its angle in $(-\pi, \pi]$.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: complex, key: '\frac{1}{2} - \frac{1}{2}i' }
+    - id: b
+      prompt: Angle
+      answer: { type: numeric, key: '\pi', form: [exact] }
+  solution: |
+    The first rotation sends $z$ to $iz$. The second sends $u$ to $1 + i(u - 1)$. Combined:
+    $$z \mapsto 1 + i(iz - 1) = -z + 1 - i.$$
+    The center is the fixed point: $c = -c + 1 - i$, so $c = \dfrac{1}{2} - \dfrac{1}{2}i$. Then $w - c = -(z - c)$, a rotation through $\pi$ about $c$.
+  verify: |
+    def answers():
+        z, c = symbols("z c")
+        g = expand(1 + I*(I*z - 1))
+        a = g.coeff(z)
+        return {"a": solve(g.subs(z, c) - c, c)[0], "b": arg(a)}
+
+# Rating: proving az + b is a rotation by finding its fixed point; nearest anchor: collinear iff a ratio is real (1640).
+- id: spec.complex.argand-transformations.every-turn-has-a-center
+  title: "Every az + b With |a| = 1 Is a Rotation"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation by multiplying"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    $a$ and $b$ are complex numbers with $|a| = 1$ and $a \ne 1$. Prove that $z \mapsto az + b$ is a rotation about some point $c$: find $c$ in terms of $a$ and $b$, and show that the image $w$ of every $z$ satisfies $w - c = a(z - c)$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: fixed, description: "Finds the point the map leaves fixed, c = b/(1 − a), using a ≠ 1", points: 2, dimension: reasoning }
+          - { id: subtract, description: "Shows w − c = a(z − c) (e.g. subtracting c = ac + b from w = az + b)", points: 2, dimension: reasoning }
+          - { id: rotation, description: "Concludes that, since |a| = 1, this is a rotation about c through Arg(a)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    A fixed point satisfies $c = ac + b$, so $c(1 - a) = b$ and, since $a \ne 1$, $c = \dfrac{b}{1 - a}$.
+
+    For any $z$ with image $w = az + b$, subtract $c = ac + b$:
+    $$w - c = az - ac = a(z - c).$$
+    So the vector from $c$ to the image is the vector from $c$ to $z$ multiplied by $a = \operatorname{cis}(\operatorname{Arg}a)$ (as $|a| = 1$): rotated through $\operatorname{Arg}(a)$ with its length unchanged. That is the rotation about $c$ through $\operatorname{Arg}(a)$.
+
+# ─────────────── Tier 5 ───────────────
+# Rating: writing "equilateral, anticlockwise" as c − a = cis(π/3)(b − a) and converting with ω, both directions; the key fact 1 + ω + ω² = 0 is given; nearest anchor: Brahmagupta (1880) is harder; three points on a circle adding to zero (1760).
+- id: spec.complex.argand-transformations.equilateral-test
+  title: "An Equilateral Triangle Test With ω"
+  skills: { primary: spec.complex.argand-transformations, secondary: [spec.complex.de-moivre] }
+  subsection: "Rotation by multiplying"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    Let $\omega = \operatorname{cis}\dfrac{2\pi}{3}$. You may use that $1 + \omega + \omega^2 = 0$. The points $a$, $b$ and $c$ are distinct. Prove that $a$, $b$, $c$ are the vertices of an equilateral triangle, labeled anticlockwise, if and only if
+    $$a + \omega b + \omega^2 c = 0.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: rotate, description: "States equilateral and anticlockwise as c − a = cis(π/3)(b − a): ac is ab rotated through π/3", points: 2, dimension: reasoning }
+          - { id: omega, description: "Writes cis(π/3) in terms of ω (e.g. cis(π/3) = −ω²)", points: 1, dimension: reasoning }
+          - { id: algebra, description: "Rearranges, using 1 + ω + ω² = 0 and ω³ = 1, to a + ωb + ω²c = 0", points: 1, dimension: reasoning }
+          - { id: iff, description: "Makes clear each step is reversible, so both directions hold", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The triangle is equilateral with $a$, $b$, $c$ anticlockwise exactly when rotating the side from $a$ to $b$ through $\dfrac{\pi}{3}$ about $a$ gives the side from $a$ to $c$ (equal sides, $60^\circ$ angle at $a$):
+    $$c - a = \operatorname{cis}\frac{\pi}{3}\,(b - a).$$
+    By de Moivre, $\omega^2 = \operatorname{cis}\dfrac{4\pi}{3} = -\operatorname{cis}\dfrac{\pi}{3}$, so this is $c - a = -\omega^2(b - a)$, that is
+    $$c + \omega^2 b - (1 + \omega^2)a = 0.$$
+    Since $1 + \omega^2 = -\omega$, this is $c + \omega^2b + \omega a = 0$. Multiplying by $\omega^2$ (and using $\omega^3 = 1$, $\omega^4 = \omega$) gives $\omega^2c + \omega b + a = 0$.
+
+    Each step can be reversed (multiplying by $\omega$ undoes multiplying by $\omega^2$), so the condition holds if and only if the triangle is equilateral and anticlockwise.
+
+# Rating: placing O at 0 and building the outer square vertices as ∓ia and ib, then one line of algebra; nearest anchor: Brahmagupta's perpendicular diagonals (1880) is harder; three points on a circle adding to zero (1760).
+- id: spec.complex.argand-transformations.squares-on-two-sides
+  title: "Squares on Two Sides of a Triangle"
+  skills: { primary: spec.complex.argand-transformations, secondary: [spec.vectors-2d.proofs] }
+  subsection: "Rotation by multiplying"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    Triangle $OAB$ is labeled anticlockwise. Squares $OAPQ$ and $OBRS$ are drawn on the outside of the triangle, labeled in order around each square. Use complex numbers to prove that $QB$ and $AS$ are equal in length and perpendicular.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: setup, description: "Puts O at 0, with A and B at a and b", points: 1, dimension: reasoning }
+          - { id: vertices, description: "Finds Q = −ia and S = ib, justifying the direction of each rotation through π/2 from 'outside'", points: 2, dimension: reasoning }
+          - { id: relation, description: "Shows AS = ib − a = i(b + ia) = i × QB", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes equal length (|i| = 1) and perpendicular (a rotation through π/2)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Put $O$ at $0$, $A$ at $a$ and $B$ at $b$. Going $O \to A \to B$ turns anticlockwise, so $B$ is on the left of the direction from $O$ to $A$, and $A$ is on the right of the direction from $O$ to $B$.
+
+    Square $OAPQ$ is outside, on the right of $O \to A$. Its side $OQ$ is $OA$ rotated through $\tfrac{\pi}{2}$ clockwise: $Q = -ia$. Square $OBRS$ is on the left of $O \to B$, so $OS$ is $OB$ rotated through $\tfrac{\pi}{2}$ anticlockwise: $S = ib$.
+
+    Then the vector from $Q$ to $B$ is $b - (-ia) = b + ia$, and the vector from $A$ to $S$ is
+    $$ib - a = i(b + ia).$$
+    So $AS$ is $QB$ multiplied by $i$: rotated through $\tfrac{\pi}{2}$ with the same length ($|i| = 1$). The segments are equal and perpendicular.
+
+# Rating: composing four rotations through π/2 about different centers and requiring the leftover translation to vanish; nearest anchor: numbers that aren't perfect powers (1800) is harder; three points on a circle adding to zero (1760).
+- id: spec.complex.argand-transformations.four-quarter-turns
+  title: "Four 90° Rotations That Return Every Point"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Rotation by multiplying"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    A point $P$ is rotated $\dfrac{\pi}{2}$ anticlockwise about $A = 0$, the result about $B = 2$, that result about $C = 2 + 2i$, and that result about $D$, each time through $\dfrac{\pi}{2}$ anticlockwise. Every $P$ ends where it started. Find $D$.
+  parts:
+    - id: a
+      prompt: $D =$
+      answer: { type: complex, key: '4 - 2i' }
+  solution: |
+    The rotation through $\tfrac{\pi}{2}$ about $q$ is $z \mapsto q + i(z - q) = iz + (1 - i)q$. Applying the four in turn:
+    $$z \mapsto i^4z + (1 - i)\left(i^3A + i^2B + iC + D\right) = z + (1 - i)(-iA - B + iC + D).$$
+    This rerotates every point exactly when $-iA - B + iC + D = 0$, so
+    $$D = iA + B - iC = 0 + 2 - i(2 + 2i) = 4 - 2i.$$
+  verify: |
+    def answers():
+        z, d = symbols("z d")
+        turn = lambda q: (lambda u: q + I*(u - q))
+        g = z
+        for q in (0, 2, 2 + 2*I, d):
+            g = expand(turn(q)(g))
+        return {"a": solve(g - z, d)[0]}
+
+# Rating: each step of the spiral has length |a − 1||z_k|, giving a finite geometric series; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.complex.argand-transformations.length-of-a-spiral
+  title: "The Length of a Spiral Path"
+  skills: { primary: spec.complex.argand-transformations, secondary: [spec.complex.de-moivre] }
+  subsection: "Rotation and dilation together"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $z_0 = 4$ and $z_{k+1} = \dfrac{1 + i}{2}z_k$ for $k = 0, 1, 2, \dots$ Find the exact length of the path made of the segments $z_0z_1, z_1z_2, \dots, z_7z_8$. (A finite geometric series $r + r^2 + \dots + r^n$ adds to $\dfrac{r(1 - r^n)}{1 - r}$.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{15(\sqrt{2} + 1)}{4}', form: [exact] }
+  solution: |
+    Let $a = \dfrac{1 + i}{2}$, so $|a| = \dfrac{1}{\sqrt{2}}$ and $z_k = 4a^k$ has $|z_k| = 4r^k$ with $r = \dfrac{1}{\sqrt{2}}$.
+
+    Each step is $z_{k+1} - z_k = (a - 1)z_k$, and $|a - 1| = \left|\dfrac{-1 + i}{2}\right| = r$. So the $k$th segment has length $r \times 4r^k = 4r^{k+1}$, and the path has length
+    $$4\left(r + r^2 + \dots + r^8\right) = \frac{4r(1 - r^8)}{1 - r} = \frac{4r \times \frac{15}{16}}{1 - r}.$$
+    With $r = \dfrac{1}{\sqrt{2}}$: $\dfrac{r}{1 - r} = \dfrac{1}{\sqrt{2} - 1} = \sqrt{2} + 1$, so the length is $\dfrac{15}{4}(\sqrt{2} + 1)$.
+  verify: |
+    def answers():
+        a = (1 + I)/2
+        pts = [expand(4*a**k) for k in range(9)]
+        total = 0
+        for k in range(8):
+            d = expand(pts[k + 1] - pts[k])
+            total += sqrt(expand(d*conjugate(d)))
+        return {"a": radsimp(simplify(total))}

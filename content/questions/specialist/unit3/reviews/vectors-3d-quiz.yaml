@@ -1,0 +1,472 @@
+# Section quiz pool: Vectors in three dimensions (3.3). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.sq.length-of-a-vector
+  title: "Length of (4, −4, 7)"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Vectors in three dimensions"
+  rating: 1030
+  responseSkills: { calculation: 1000 }
+  stem: |
+    Find $|4\mathbf{i} - 4\mathbf{j} + 7\mathbf{k}|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '9' }
+  solution: |
+    $\sqrt{16 + 16 + 49} = \sqrt{81} = 9$.
+  verify: |
+    def answers():
+        return {"a": Matrix([4, -4, 7]).norm()}
+
+- id: spec.vectors-3d.sq.point-at-lambda-two
+  title: "The Point of a Line at λ = 2"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1020
+  responseSkills: { calculation: 1000 }
+  stem: |
+    Find the point of the line $\mathbf{r} = (1, -2, 4) + \lambda(3, 1, -2)$ with $\lambda = 2$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['7', '0', '0'] }
+  solution: |
+    $(1, -2, 4) + 2(3, 1, -2) = (7, 0, 0)$.
+  verify: |
+    def answers():
+        return {"a": list(Matrix([1, -2, 4]) + 2*Matrix([3, 1, -2]))}
+
+- id: spec.vectors-3d.sq.cross-product
+  title: "(1, 0, 2) × (3, 1, −1)"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "The cross product"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  stem: |
+    Find $(1, 0, 2) \times (3, 1, -1)$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-2', '7', '1'] }
+  solution: |
+    $(0 \cdot (-1) - 2 \cdot 1,\ 2 \cdot 3 - 1 \cdot (-1),\ 1 \cdot 1 - 0 \cdot 3) = (-2, 7, 1)$.
+  verify: |
+    def answers():
+        return {"a": list(Matrix([1, 0, 2]).cross(Matrix([3, 1, -1])))}
+
+- id: spec.vectors-3d.sq.velocity-at-one
+  title: "Velocity of (t², 3t − t³) at t = 1"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  stem: |
+    A particle has $\mathbf{r}(t) = t^2\,\mathbf{i} + (3t - t^3)\,\mathbf{j}$. Find its velocity at $t = 1$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['2', '0'] }
+  solution: |
+    $\dot{\mathbf{r}}(t) = 2t\,\mathbf{i} + (3 - 3t^2)\,\mathbf{j}$, which is $2\mathbf{i}$ at $t = 1$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        return {"a": list(diff(Matrix([t**2, 3*t - t**3]), t).subs(t, 1))}
+
+- id: spec.vectors-3d.sq.distance-in-four-seconds
+  title: "Distance Covered in 4 s From 5 m/s"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  stem: |
+    A cyclist moving at 5 m/s accelerates at 3 m/s² for 4 s. How far do they travel in that time?
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '44' }
+  solution: |
+    $s = ut + \tfrac{1}{2}at^2 = 20 + 24 = 44$ m.
+  verify: |
+    def answers():
+        return {"a": 5*4 + Rational(1, 2)*3*4**2}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.sq.sphere-from-expanded-form
+  title: "Center and Radius of an Expanded Sphere"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Equations of spheres"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find the center and radius of the sphere $x^2 + y^2 + z^2 - 4x + 6z = 3$.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: vector, key: ['2', '0', '-3'] }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '4' }
+  solution: |
+    Completing squares: $(x - 2)^2 + y^2 + (z + 3)^2 = 3 + 4 + 9 = 16$. Center $(2, 0, -3)$, radius 4.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        e = x**2 + y**2 + z**2 - 4*x + 6*z - 3
+        c = [-Poly(e, v).coeff_monomial(v)/2 for v in (x, y, z)]
+        r2 = sum(ci**2 for ci in c) + 3
+        return {"a": c, "b": sqrt(r2)}
+
+- id: spec.vectors-3d.sq.three-equations
+  title: "Solving x + y + z = 4 With Two Others"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Solve
+    $$\begin{aligned} x + y + z &= 4 \\ x - y + 2z &= 8 \\ 2x + y - z &= 3 \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $(x, y, z)$
+      answer: { type: vector, key: ['3', '-1', '2'] }
+  solution: |
+    $R_2 - R_1$: $-2y + z = 4$. $R_3 - 2R_1$: $-y - 3z = -5$. From the second, $y = 5 - 3z$; then $-10 + 6z + z = 4$, so $z = 2$, $y = -1$, $x = 3$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        s = solve([x + y + z - 4, x - y + 2*z - 8, 2*x + y - z - 3], [x, y, z])
+        return {"a": [s[x], s[y], s[z]]}
+
+- id: spec.vectors-3d.sq.two-boats-meet
+  title: "Two Boats That Meet"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.particles }
+  subsection: "Whether particles meet"
+  rating: 1260
+  responseSkills: { calculation: 1210, reasoning: 1250 }
+  stem: |
+    Two boats move with $\mathbf{r}_A(t) = (1, 4) + t(2, -1)$ and $\mathbf{r}_B(t) = (9, 0) + t(-2, 1)$. Find when and where they meet.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Point
+      answer: { type: vector, key: ['5', '2'] }
+  solution: |
+    $1 + 2t = 9 - 2t$ gives $t = 2$, and $4 - t = t$ also gives $t = 2$. They meet at $(5, 2)$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        A = Matrix([1, 4]) + t*Matrix([2, -1])
+        B = Matrix([9, 0]) + t*Matrix([-2, 1])
+        s = solve(list(A - B), t, dict=True)[0]
+        return {"a": s[t], "b": list(A.subs(s))}
+
+- id: spec.vectors-3d.sq.plane-perpendicular-to-a-line
+  title: "The Plane Through a Point, Perpendicular to a Line"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Equations of a plane"
+  rating: 1250
+  responseSkills: { calculation: 1200, reasoning: 1240 }
+  stem: |
+    Find the Cartesian equation of the plane through $(2, 1, -1)$ perpendicular to the line $\mathbf{r} = (0, 4, 1) + t(1, -2, 3)$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x - 2y + 3z = -3', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    The line's direction $(1, -2, 3)$ is a normal. $(2, 1, -1)\cdot(1, -2, 3) = 2 - 2 - 3 = -3$, so the plane is $x - 2y + 3z = -3$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        n = Matrix([1, -2, 3])
+        return {"a": Eq(n.dot(Matrix([x, y, z])), n.dot(Matrix([2, 1, -1])))}
+
+- id: spec.vectors-3d.sq.stone-off-a-bridge
+  title: "A Stone Thrown Level Off a 45 m Bridge"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  stem: |
+    A stone is thrown horizontally at 15 m/s from a bridge 45 m above the water. Taking $g = 10$ m/s², how far does it travel horizontally before hitting the water?
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '45' }
+  solution: |
+    Falling 45 m from rest vertically: $5t^2 = 45$, so $t = 3$ s. Horizontally: $15 \times 3 = 45$ m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        return {"a": 15*solve(Eq(5*t**2, 45), t)[0]}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: two position vectors from ratios, then their difference; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.sq.midpoint-to-a-third
+  title: "From a Midpoint to a Two-Thirds Point"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Midpoints and ratios"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    In triangle $OAB$, $\overrightarrow{OA} = \mathbf{a}$ and $\overrightarrow{OB} = \mathbf{b}$. $M$ is the midpoint of $OA$, and $N$ is on $AB$ with $AN : NB = 2 : 1$. Find $\overrightarrow{MN}$ in terms of $\mathbf{a}$ and $\mathbf{b}$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{2}{3}b - \frac{1}{6}a', vars: { a: {}, b: {} } }
+  solution: |
+    $\overrightarrow{OM} = \tfrac{1}{2}\mathbf{a}$ and $\overrightarrow{ON} = \mathbf{a} + \tfrac{2}{3}(\mathbf{b} - \mathbf{a}) = \tfrac{1}{3}\mathbf{a} + \tfrac{2}{3}\mathbf{b}$. So $\overrightarrow{MN} = \tfrac{2}{3}\mathbf{b} - \tfrac{1}{6}\mathbf{a}$.
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        M = a/2
+        N = a + Rational(2, 3)*(b - a)
+        return {"a": expand(N - M)}
+
+# Rating: foot of the perpendicular by a scalar product condition; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.sq.distance-to-a-line
+  title: "Distance From (4, 3, 1) to a Line"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find the foot of the perpendicular from $P(4, 3, 1)$ to the line $\mathbf{r} = (1, 0, 1) + \lambda(2, 1, 2)$, and the distance from $P$ to the line.
+  parts:
+    - id: a
+      prompt: Foot
+      answer: { type: vector, key: ['3', '1', '3'] }
+    - id: b
+      prompt: Distance
+      answer: { type: numeric, key: '3' }
+  solution: |
+    A point of the line is $F = (1 + 2\lambda, \lambda, 1 + 2\lambda)$, and $\overrightarrow{FP} = (3 - 2\lambda, 3 - \lambda, -2\lambda)$. Perpendicular to $(2, 1, 2)$: $6 - 4\lambda + 3 - \lambda - 4\lambda = 0$, so $\lambda = 1$. $F = (3, 1, 3)$ and $\overrightarrow{FP} = (1, 2, -2)$, of length 3.
+  verify: |
+    def answers():
+        l = symbols("l")
+        F = Matrix([1, 0, 1]) + l*Matrix([2, 1, 2])
+        FP = Matrix([4, 3, 1]) - F
+        lv = solve(FP.dot(Matrix([2, 1, 2])), l)[0]
+        return {"a": list(F.subs(l, lv)), "b": FP.subs(l, lv).norm()}
+
+# Rating: the relative position as a line, then its nearest point to O; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.sq.closest-approach
+  title: "Closest Approach of Two Boats"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.particles }
+  subsection: "Distance between particles"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Boats move with $\mathbf{r}_A(t) = (1, 0) + t(2, 3)$ and $\mathbf{r}_B(t) = (6, 5) + t(1, 0)$. Find when they are closest and their least distance apart.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Least distance
+      answer: { type: numeric, key: '\sqrt{10}' }
+  solution: |
+    $\mathbf{r}_B - \mathbf{r}_A = (5 - t, 5 - 3t)$. Its length squared is $(5 - t)^2 + (5 - 3t)^2 = 10t^2 - 40t + 50$, least at $t = 2$. Then $\mathbf{r}_B - \mathbf{r}_A = (3, -1)$, of length $\sqrt{10}$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        d = (Matrix([6, 5]) + t*Matrix([1, 0])) - (Matrix([1, 0]) + t*Matrix([2, 3]))
+        tv = solve(diff(d.dot(d), t), t)[0]
+        return {"a": tv, "b": d.subs(t, tv).norm()}
+
+# Rating: substitution for the meeting point plus the sine form of the angle; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.sq.line-through-a-plane
+  title: "Where and at What Angle a Line Meets a Plane"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The line $\mathbf{r} = (1, 1, 0) + t(1, 0, 1)$ meets the plane $x + y + z = 6$. Find the meeting point and the angle between the line and the plane, in degrees to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Point
+      answer: { type: vector, key: ['3', '1', '2'] }
+    - id: b
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '54.7', tolerance: 0.002 }
+  solution: |
+    $(1 + t) + 1 + t = 6$ gives $t = 2$: the point $(3, 1, 2)$. $\sin\varphi = \dfrac{|(1, 0, 1)\cdot(1, 1, 1)|}{\sqrt{2}\sqrt{3}} = \dfrac{2}{\sqrt{6}}$, so $\varphi \approx 54.7^\circ$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        d, n = Matrix([1, 0, 1]), Matrix([1, 1, 1])
+        r = Matrix([1, 1, 0]) + t*d
+        tv = solve(n.dot(r) - 6, t)[0]
+        ang = asin(Abs(d.dot(n))/(d.norm()*n.norm()))*180/pi
+        return {"a": list(r.subs(t, tv)), "b": Rational(round(float(ang)*10), 10)}
+
+# Rating: spotting the third row as the sum of the first two for one k, then a parametric solution; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.sq.k-for-a-shared-line
+  title: "The k That Gives a Line of Solutions"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Systems with a parameter"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Consider
+    $$\begin{aligned} x + 2y + 3z &= 6 \\ 2x + 3y + z &= 6 \\ 3x + 5y + kz &= 12 \end{aligned}$$
+    Find the value of $k$ for which there are infinitely many solutions. For that $k$, write $z = t$ and find $x$ and $y$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: $x =$
+      answer: { type: expression, key: '7t - 6', vars: { t: {} } }
+    - id: c
+      prompt: $y =$
+      answer: { type: expression, key: '6 - 5t', vars: { t: {} } }
+  solution: |
+    $R_3 - R_1 - R_2$ gives $(k - 4)z = 0$. For $k \ne 4$, $z = 0$ and the solution is unique. For $k = 4$ the row is all zeros: infinitely many. Then $R_2 - 2R_1$: $-y - 5z = -6$, so $y = 6 - 5t$, and $x = 6 - 2(6 - 5t) - 3t = 7t - 6$.
+  verify: |
+    def answers():
+        k, x, y, t = symbols("k x y t")
+        A = Matrix([[1, 2, 3], [2, 3, 1], [3, 5, k]])
+        kv = solve(A.det(), k)[0]
+        s = solve([x + 2*y + 3*t - 6, 2*x + 3*y + t - 6, 3*x + 5*y + kv*t - 12], [x, y], dict=True)[0]
+        return {"a": kv, "b": s[x], "c": s[y]}
+
+# Rating: integrating twice, then eliminating t; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.sq.path-of-a-thrown-ball
+  title: "The Path From a Constant Acceleration"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Integrating vector functions"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    A particle has acceleration $-2\,\mathbf{j}$, starts at the origin, and has initial velocity $3\mathbf{i} + 4\mathbf{j}$. Find the Cartesian equation of its path.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = \frac{4}{3}x - \frac{1}{9}x^2', vars: { x: {}, y: {} } }
+  solution: |
+    $\mathbf{v} = 3\,\mathbf{i} + (4 - 2t)\,\mathbf{j}$ and $\mathbf{r} = 3t\,\mathbf{i} + (4t - t^2)\,\mathbf{j}$. With $t = \dfrac{x}{3}$: $y = \dfrac{4x}{3} - \dfrac{x^2}{9}$.
+  verify: |
+    def answers():
+        t, u, x, y = symbols("t u x y")
+        v = Matrix([3, 4]) + Matrix([0, -2])*t
+        r = v.subs(t, u).applyfunc(lambda e: integrate(e, (u, 0, t)))
+        tx = solve(r[0] - x, t)[0]
+        return {"a": Eq(y, expand(r[1].subs(t, tx)))}
+
+# Rating: a sign change in v, so the distance is split at the turning point; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.sq.distance-in-three-seconds
+  title: "Distance Traveled With a = 6t − 12"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A particle starts at $x = 0$ with velocity 9 m/s, and its acceleration is $a = 6t - 12$ m/s². Find the distance it travels in the first 3 seconds.
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '8' }
+  solution: |
+    $v = 3t^2 - 12t + 9 = 3(t - 1)(t - 3)$ and $x = t^3 - 6t^2 + 9t$. It moves out to $x(1) = 4$, then back to $x(3) = 0$. Distance: $4 + 4 = 8$ m.
+  verify: |
+    def answers():
+        t, u = symbols("t u", real=True)
+        v = 9 + integrate(6*u - 12, (u, 0, t))
+        return {"a": integrate(Abs(v), (t, 0, 3))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: radius by the point-to-plane distance, then the touching point along the normal; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.sq.sphere-touching-a-plane
+  title: "A Sphere Touching a Plane"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.algebra] }
+  subsection: "Normals to planes"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1570 }
+  stem: |
+    A sphere with center $C(1, 2, -1)$ touches the plane $2x - y + 2z = 10$. Find its radius and the point where it touches.
+  parts:
+    - id: a
+      prompt: Radius
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: Point
+      answer: { type: vector, key: ['\frac{11}{3}', '\frac{2}{3}', '\frac{5}{3}'] }
+  solution: |
+    The radius is the distance from $C$ to the plane: $\dfrac{|2 - 2 - 2 - 10|}{3} = 4$. The touching point is on the normal through $C$: $(1 + 2t, 2 - t, -1 + 2t)$ in the plane gives $9t - 2 = 10$, so $t = \tfrac{4}{3}$ and the point is $\left(\tfrac{11}{3}, \tfrac{2}{3}, \tfrac{5}{3}\right)$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        n, C = Matrix([2, -1, 2]), Matrix([1, 2, -1])
+        tv = solve(n.dot(C + t*n) - 10, t)[0]
+        return {"a": Abs(n.dot(C) - 10)/n.norm(), "b": list(C + tv*n)}
+
+# Rating: two phases, powered then free flight; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.sq.rocket-height
+  title: "How High a Rocket Goes After Its Engine Stops"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A model rocket rises from rest with acceleration 15 m/s² for 4 s, then its engine stops. Taking $g = 10$ m/s², find its greatest height and the time it reaches it.
+  parts:
+    - id: a
+      prompt: Greatest height (m)
+      answer: { type: numeric, key: '300' }
+    - id: b
+      prompt: Time (s)
+      answer: { type: numeric, key: '10' }
+  solution: |
+    After 4 s: $v = 60$ m/s and $s = \tfrac{1}{2}(15)(16) = 120$ m. Then it slows at 10 m/s²: it rises another $\dfrac{60^2}{20} = 180$ m in $6$ s. Greatest height 300 m, at $t = 10$ s.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        v1, s1 = 15*4, Rational(1, 2)*15*4**2
+        t2 = solve(Eq(v1 - 10*t, 0), t)[0]
+        s2 = v1*t2 - 5*t2**2
+        return {"a": s1 + s2, "b": 4 + t2}
+
+# Rating: unknown velocity of fixed speed, solved from the meeting conditions; nearest anchor: the slowest interception speed (1650).
+- id: spec.vectors-3d.sq.intercept-a-boat
+  title: "Intercepting a Boat at Speed 5"
+  pool: section-quiz
+  skills: { primary: spec.vectors-3d.particles }
+  subsection: "Whether particles meet"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Boat $A$ moves with $\mathbf{r}_A(t) = (0, 6) + t(4, 0)$. Boat $B$ leaves the origin at $t = 0$ in a straight line at speed 5 and meets $A$. Find when they meet and $B$'s velocity.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Velocity of $B$
+      answer: { type: vector, key: ['4', '3'] }
+  solution: |
+    With $B$'s velocity $(u, w)$: $ut = 4t$ and $wt = 6$, so $u = 4$ and $w = \dfrac{6}{t}$. Speed 5: $16 + \dfrac{36}{t^2} = 25$, so $t^2 = 4$ and $t = 2$. Then $w = 3$: velocity $(4, 3)$, meeting at $(8, 6)$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        u, w = symbols("u w", real=True)
+        sols = solve([u*t - 4*t, w*t - 6, u**2 + w**2 - 25], [u, w, t], dict=True)
+        s = [d for d in sols if d[t] > 0][0]
+        return {"a": s[t], "b": [s[u], s[w]]}

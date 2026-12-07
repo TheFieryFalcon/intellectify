@@ -1,0 +1,441 @@
+# Composite functions (3.2.1, 3.2.2): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.functions.composition.evaluate-both-orders
+  title: "f(g(3)) and g(f(3))"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  stem: |
+    $f(x) = 2x + 1$ and $g(x) = x^2$.
+  parts:
+    - id: a
+      prompt: $f(g(3)) =$
+      answer: { type: numeric, key: '19' }
+    - id: b
+      prompt: $g(f(3)) =$
+      answer: { type: numeric, key: '49' }
+  solution: |
+    (a) $g(3) = 9$, then $f(9) = 19$.
+
+    (b) $f(3) = 7$, then $g(7) = 49$. The order matters.
+  verify: |
+    def answers():
+        f = lambda x: 2*x + 1
+        g = lambda x: x**2
+        return {"a": f(g(3)), "b": g(f(3))}
+
+- id: spec.functions.composition.rule-of-a-composite
+  title: "The Rule for f ∘ g"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { f: 'x^2 - 1', fx: 'x**2 - 1', g: '3x + 2', gx: '3*x + 2', v: '9x^2 + 12x + 3' }
+    - { f: '2x^2 + x', fx: '2*x**2 + x', g: 'x - 1', gx: 'x - 1', v: '2x^2 - 3x + 1' }
+    - { f: '\frac{1}{x}', fx: '1/x', g: '2x - 5', gx: '2*x - 5', v: '\frac{1}{2x - 5}' }
+  stem: |
+    $f(x) = {{f}}$ and $g(x) = {{g}}$. Find $(f \circ g)(x)$.
+  parts:
+    - id: a
+      prompt: $(f \circ g)(x) =$
+      answer: { type: expression, key: '{{v}}', vars: { x: { domain: [3, 6] } } }
+  solution: |
+    Replace every $x$ in $f$'s rule with $g(x) = {{g}}$, then simplify: ${{v}}$.
+  verify: |
+    def answers(f, fx, g, gx, v):
+        x = symbols("x")
+        return {"a": expand(sympify(fx).subs(x, sympify(gx)))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.functions.composition.which-order-is-defined
+  title: "Is f ∘ g Defined? Is g ∘ f?"
+  skills: { primary: spec.functions.composition }
+  subsection: "When a composition is defined"
+  rating: 1280
+  responseSkills: { reasoning: 1270, reading: 1240 }
+  stem: |
+    $f(x) = \dfrac{1}{x}$ with domain $x \ne 0$, and $g(x) = x^2 - 4$ with domain all real numbers.
+  parts:
+    - id: a
+      prompt: Is $f \circ g$ defined?
+      options:
+        - { id: yes, text: 'Yes' }
+        - { id: no, text: 'No' }
+      answer: { type: mcq, key: 'no' }
+    - id: b
+      prompt: Is $g \circ f$ defined?
+      options:
+        - { id: yes, text: 'Yes' }
+        - { id: no, text: 'No' }
+      answer: { type: mcq, key: 'yes' }
+  solution: |
+    (a) The range of $g$ is $y \ge -4$, which includes 0, outside the domain of $f$ (for example $g(2) = 0$ and $\frac{1}{0}$ is undefined). So $f \circ g$ is not defined.
+
+    (b) The range of $f$ is $y \ne 0$, which lies inside the domain of $g$ (all reals). So $g \circ f$ is defined.
+
+- id: spec.functions.composition.range-on-a-restricted-domain
+  title: "Range of f ∘ g on [0, 3]"
+  skills: { primary: spec.functions.composition }
+  subsection: "Domain and range of a composite"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    $f(x) = x^2 + 1$ and $g(x) = 2x - 3$ with domain $[0, 3]$. Find the range of $f \circ g$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '[1, 10]' }
+  solution: |
+    On $[0, 3]$, $g$ takes the values $[-3, 3]$. On $[-3, 3]$, $u^2 + 1$ is smallest at $u = 0$ (value 1) and largest at $u = \pm 3$ (value 10). So the range is $[1, 10]$.
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": function_range((2*x - 3)**2 + 1, x, Interval(0, 3))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: the range of g includes 2, so the domain of g must lose the points where x² = 2; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.composition.largest-domain-avoiding-a-point
+  title: "The Largest Domain for g So That f ∘ g Exists"
+  skills: { primary: spec.functions.composition }
+  subsection: "When a composition is defined"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    $f(x) = \dfrac{1}{x - 2}$ with domain $x \ne 2$, and $g(x) = x^2$. Find the largest domain for $g$ that makes $f \circ g$ defined.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(-\infty, -\sqrt{2}) \cup (-\sqrt{2}, \sqrt{2}) \cup (\sqrt{2}, \infty)' }
+  solution: |
+    $f \circ g$ needs $g(x) \ne 2$, that is $x^2 \ne 2$. So $g$'s domain must leave out $x = \pm\sqrt{2}$, and can include every other real number:
+    $$(-\infty, -\sqrt{2}) \cup (-\sqrt{2}, \sqrt{2}) \cup (\sqrt{2}, \infty).$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": S.Reals - FiniteSet(*solve(x**2 - 2, x))}
+
+# Rating: completing the square on both sides to find every inside function, not just the obvious one; nearest anchor: solve XA = X + B (1480).
+- id: spec.functions.composition.find-the-inside-function
+  title: "Every g With f(g(x)) = 9x² + 6x"
+  skills: { primary: spec.functions.composition }
+  subsection: "Decomposing functions"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    $f(x) = x^2 + 2x$. Find every linear function $g$ with $f(g(x)) = 9x^2 + 6x$ for all $x$.
+  parts:
+    - id: a
+      prompt: $g(x) =$
+      answer: { type: set, key: ['3x', '-3x - 2'], vars: { x: {} } }
+  solution: |
+    $f(u) = u^2 + 2u = (u + 1)^2 - 1$ and $9x^2 + 6x = (3x + 1)^2 - 1$. So $f(g(x)) = 9x^2 + 6x$ means $(g(x) + 1)^2 = (3x + 1)^2$, that is $g(x) + 1 = \pm(3x + 1)$.
+
+    So $g(x) = 3x$ or $g(x) = -3x - 2$.
+  verify: |
+    def answers():
+        x, u = symbols("x u")
+        return {"a": solve(u**2 + 2*u - (9*x**2 + 6*x), u)}
+
+# Rating: equating coefficients of two composites to get a condition, then using g(0); nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.composition.commuting-linear-functions
+  title: "A Linear g That Commutes With 2x − 1"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $f(x) = 2x - 1$ and $g(x) = ax + b$, with $f(g(x)) = g(f(x))$ for every $x$, and $g(0) = 4$. Find $g(x)$.
+  parts:
+    - id: a
+      prompt: $g(x) =$
+      answer: { type: expression, key: '-3x + 4', vars: { x: {} } }
+  solution: |
+    $f(g(x)) = 2ax + 2b - 1$ and $g(f(x)) = 2ax - a + b$. For these to agree for every $x$, the constants must match: $2b - 1 = -a + b$, so $b = 1 - a$.
+
+    $g(0) = b = 4$, so $a = -3$ and $g(x) = -3x + 4$.
+  verify: |
+    def answers():
+        x, a, b = symbols("x a b")
+        e = expand((2*(a*x + b) - 1) - (a*(2*x - 1) + b))
+        s = solve([Poly(e, x).coeff_monomial(1), b - 4], [a, b], dict=True)[0]
+        return {"a": s[a]*x + s[b]}
+
+# Rating: the inside values run over [−1, 1], where the outer quadratic is monotonic, so the ends give the range; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.composition.range-through-sine
+  title: "Range of sin²x − 4 sin x"
+  skills: { primary: spec.functions.composition }
+  subsection: "Domain and range of a composite"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $f(x) = x^2 - 4x$ and $g(x) = \sin x$, both with domain all real numbers. Find the range of $f \circ g$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '[-3, 5]' }
+  solution: |
+    The range of $g$ is $[-1, 1]$. On it, $f(u) = u^2 - 4u = (u - 2)^2 - 4$ is decreasing (its vertex, at $u = 2$, is to the right). So $f$ runs from $f(-1) = 5$ down to $f(1) = -3$. The range is $[-3, 5]$.
+
+    (The vertex value $-4$ is not reached: $\sin x$ never equals 2.)
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        u = symbols("u", real=True)
+        return {"a": function_range(u**2 - 4*u, u, Interval(-1, 1))}
+
+# Rating: composing a rational function with itself twice, with a surprise; nearest anchor: solve XA = X + B (1480).
+- id: spec.functions.composition.three-times-is-identity
+  title: "Applying 1/(1 − x) Three Times"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    $f(x) = \dfrac{1}{1 - x}$. Simplify $f(f(f(x)))$ for $x \ne 0, 1$.
+  parts:
+    - id: a
+      answer: { type: expression, key: 'x', vars: { x: { domain: [2, 6] } } }
+  solution: |
+    $f(f(x)) = \dfrac{1}{1 - \frac{1}{1 - x}} = \dfrac{1 - x}{(1 - x) - 1} = \dfrac{x - 1}{x}$.
+
+    Then $f(f(f(x))) = \dfrac{1}{1 - \frac{x - 1}{x}} = \dfrac{x}{x - (x - 1)} = x$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: 1/(1 - t)
+        return {"a": simplify(f(f(f(x))))}
+
+# Rating: solving g(x) ≥ −2 gives two pieces, and only one interval can contain 0; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.composition.interval-around-zero
+  title: "The Largest Interval Around 0 for √(x² − 3x + 2)"
+  skills: { primary: spec.functions.composition }
+  subsection: "When a composition is defined"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $f(x) = \sqrt{x + 2}$ and $g(x) = x^2 - 3x$. The domain of $g$ is restricted to the largest interval containing $0$ for which $f \circ g$ is defined. Find it.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(-\infty, 1]' }
+  solution: |
+    $f \circ g$ needs $g(x) \ge -2$: $x^2 - 3x + 2 \ge 0$, that is $(x - 1)(x - 2) \ge 0$, so $x \le 1$ or $x \ge 2$. The interval containing $0$ is $(-\infty, 1]$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        sol = solve_univariate_inequality(x**2 - 3*x + 2 >= 0, x, relational=False)
+        pieces = sol.args if isinstance(sol, Union) else [sol]
+        return {"a": [p for p in pieces if p.contains(0)][0]}
+
+# Rating: matching coefficients of g(g(x)) gives a² = 4 with two cases; nearest anchor: at least one of a group (1380) plus a case split.
+- id: spec.functions.composition.linear-square-root-of-a-function
+  title: "Every Linear g With g(g(x)) = 4x + 9"
+  skills: { primary: spec.functions.composition }
+  subsection: "Decomposing functions"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find every linear function $g(x) = ax + b$ with $g(g(x)) = 4x + 9$ for all $x$.
+  parts:
+    - id: a
+      prompt: $g(x) =$
+      answer: { type: set, key: ['2x + 3', '-2x - 9'], vars: { x: {} } }
+  solution: |
+    $g(g(x)) = a(ax + b) + b = a^2x + (a + 1)b$. So $a^2 = 4$ and $(a + 1)b = 9$.
+    - $a = 2$: $3b = 9$, $b = 3$, giving $2x + 3$.
+    - $a = -2$: $-b = 9$, $b = -9$, giving $-2x - 9$.
+  verify: |
+    def answers():
+        x, a, b = symbols("x a b")
+        e = expand(a*(a*x + b) + b - (4*x + 9))
+        p = Poly(e, x)
+        sols = solve([p.coeff_monomial(x), p.coeff_monomial(1)], [a, b], dict=True)
+        return {"a": [s[a]*x + s[b] for s in sols]}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the range of f on [a, ∞) depends on whether a is past the vertex, so two cases; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.composition.when-f-of-f-exists
+  title: "When f ∘ f Exists for x² − 2x on [a, ∞)"
+  skills: { primary: spec.functions.composition }
+  subsection: "When a composition is defined"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    $f(x) = x^2 - 2x$ with domain $[a, \infty)$. Find every $a$ for which $f \circ f$ is defined.
+  parts:
+    - id: a
+      answer: { type: interval, variable: a, key: '(-\infty, -1] \cup [3, \infty)' }
+  solution: |
+    $f \circ f$ needs the range of $f$ inside $[a, \infty)$. $f(x) = (x - 1)^2 - 1$ has its vertex at $x = 1$.
+    - If $a \le 1$, the vertex is in the domain, so the range is $[-1, \infty)$. This lies inside $[a, \infty)$ when $a \le -1$.
+    - If $a > 1$, $f$ is increasing on the domain, so the range is $[a^2 - 2a, \infty)$. We need $a^2 - 2a \ge a$, that is $a(a - 3) \ge 0$; with $a > 1$, $a \ge 3$.
+
+    So $a \le -1$ or $a \ge 3$.
+  verify: |
+    def answers():
+        a = symbols("a", real=True)
+        low = solve_univariate_inequality(-1 >= a, a, relational=False).intersect(Interval(-oo, 1))
+        high = solve_univariate_inequality(a**2 - 2*a >= a, a, relational=False).intersect(Interval.Lopen(1, oo))
+        return {"a": Union(low, high)}
+
+# Rating: treating f(x) as the unknown first, then rejecting the inside equation with no real roots; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.composition.solve-f-of-f-equals-three
+  title: "Solving f(f(x)) = 3 for f(x) = x² + 2x"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $f(x) = x^2 + 2x$. Find every real $x$ with $f(f(x)) = 3$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['-1 + \sqrt{2}', '-1 - \sqrt{2}'], form: [exact] }
+  solution: |
+    Let $u = f(x)$. Then $u^2 + 2u = 3$, so $u = 1$ or $u = -3$.
+    - $x^2 + 2x = 1$: $(x + 1)^2 = 2$, so $x = -1 \pm \sqrt{2}$.
+    - $x^2 + 2x = -3$: $(x + 1)^2 = -2$, no real solutions. (The range of $f$ is $y \ge -1$.)
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda t: t**2 + 2*t
+        return {"a": solve(f(f(x)) - 3, x)}
+
+# Rating: every k gives f(f(x)) = x except the one that makes f constant, which must be found; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.composition.its-own-undoing
+  title: "When (2x + k)/(x − 2) Undoes Itself"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    $f(x) = \dfrac{2x + k}{x - 2}$, $x \ne 2$. Find every real $k$ for which $f(f(x)) = x$ for every $x$ in the domain.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-\infty, -4) \cup (-4, \infty)' }
+  solution: |
+    $f(x) - 2 = \dfrac{2x + k - 2(x - 2)}{x - 2} = \dfrac{k + 4}{x - 2}$, and
+    $$f(f(x)) = \frac{2f(x) + k}{f(x) - 2} = \frac{(4x + 2k) + k(x - 2)}{k + 4} = \frac{(k + 4)x}{k + 4} = x,$$
+    as long as $k \ne -4$.
+
+    If $k = -4$, then $f(x) = \dfrac{2x - 4}{x - 2} = 2$ for every $x$, and $f(2)$ is undefined, so $f(f(x))$ doesn't exist. So every $k$ except $-4$.
+  verify: |
+    def answers():
+        x, k = symbols("x k")
+        f = lambda t: (2*t + k)/(t - 2)
+        inner = together(f(x) - 2)
+        n, d = fraction(inner)
+        bad = solve(n, k)
+        ff = simplify(f(f(x)))
+        assert simplify(ff - x) == 0
+        return {"a": S.Reals - FiniteSet(*bad)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: substituting x = 2cos θ turns x² − 2 into a double angle, so f³(x) = x becomes cos 8θ = cos θ; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.functions.composition.three-times-x-squared-minus-two
+  title: "Solutions of f(f(f(x))) = x for x² − 2"
+  skills: { primary: spec.functions.composition, secondary: [spec.trigonometry.identities] }
+  subsection: "Finding a composite function"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1780 }
+  stem: |
+    $f(x) = x^2 - 2$. How many real solutions does $f(f(f(x))) = x$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    If $|x| > 2$, then $f(x) = x^2 - 2 > |x|$ (since $x^2 - |x| - 2 = (|x| - 2)(|x| + 1) > 0$), so applying $f$ keeps increasing the size and can't return to $x$. So every solution has $-2 \le x \le 2$.
+
+    Write $x = 2\cos\theta$ with $0 \le \theta \le \pi$. Then $f(x) = 4\cos^2\theta - 2 = 2\cos 2\theta$, so $f(f(f(x))) = 2\cos 8\theta$. The equation is $\cos 8\theta = \cos\theta$: $8\theta = \pm\theta + 2k\pi$, so $\theta = \dfrac{2k\pi}{7}$ or $\theta = \dfrac{2k\pi}{9}$.
+
+    In $[0, \pi]$: $\theta = 0, \dfrac{2\pi}{7}, \dfrac{4\pi}{7}, \dfrac{6\pi}{7}$ and $\dfrac{2\pi}{9}, \dfrac{4\pi}{9}, \dfrac{6\pi}{9}, \dfrac{8\pi}{9}$ (and $0$ again). These give 8 different values of $2\cos\theta$, and the equation has degree 8, so there are exactly 8.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: t**2 - 2
+        p = Poly(expand(f(f(f(x))) - x), x)
+        return {"a": p.sqf_part().count_roots()}
+
+# Rating: spotting the pattern x/√(1 + nx²) from two compositions and justifying it; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.composition.ten-fold-composite
+  title: "Composing x/√(1 + x²) Ten Times"
+  skills: { primary: spec.functions.composition, secondary: [spec.real-complex.induction] }
+  subsection: "Finding a composite function"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $f(x) = \dfrac{x}{\sqrt{1 + x^2}}$. Find $f$ composed with itself 10 times, $(f \circ f \circ \dots \circ f)(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{x}{\sqrt{1 + 10x^2}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    Suppose $n$ compositions give $\dfrac{x}{\sqrt{1 + nx^2}}$ (true for $n = 1$). Applying $f$ once more:
+    $$\frac{\frac{x}{\sqrt{1 + nx^2}}}{\sqrt{1 + \frac{x^2}{1 + nx^2}}} = \frac{\frac{x}{\sqrt{1 + nx^2}}}{\frac{\sqrt{1 + (n + 1)x^2}}{\sqrt{1 + nx^2}}} = \frac{x}{\sqrt{1 + (n + 1)x^2}}.$$
+    So by induction, 10 compositions give $\dfrac{x}{\sqrt{1 + 10x^2}}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        g = x
+        for _ in range(10):
+            g = simplify(g/sqrt(1 + g**2))
+        return {"a": g}
+
+# Rating: factoring f(f(x)) − x by the fixed-point quadratic and counting distinct real roots across cases, including a coincidence at a = −3/4; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.functions.composition.exactly-two-solutions
+  title: "When f(f(x)) = x Has Exactly Two Solutions"
+  skills: { primary: spec.functions.composition, secondary: [spec.complex.polynomials] }
+  subsection: "Finding a composite function"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770, synthesis: 1760 }
+  stem: |
+    $f(x) = x^2 + a$, where $a$ is real. Find every $a$ for which $f(f(x)) = x$ has exactly two different real solutions.
+  parts:
+    - id: a
+      answer: { type: interval, variable: a, key: '\left[-\frac{3}{4}, \frac{1}{4}\right)' }
+  solution: |
+    Any solution of $f(x) = x$ also solves $f(f(x)) = x$, so $x^2 - x + a$ is a factor of $f(f(x)) - x$. Dividing:
+    $$f(f(x)) - x = (x^2 - x + a)(x^2 + x + a + 1).$$
+    The first factor has real roots when $1 - 4a \ge 0$ (two when $a < \tfrac{1}{4}$, one when $a = \tfrac{1}{4}$). The second has real roots when $1 - 4(a + 1) \ge 0$, that is $a \le -\tfrac{3}{4}$.
+    - $-\tfrac{3}{4} < a < \tfrac{1}{4}$: two roots from the first factor, none from the second.
+    - $a = -\tfrac{3}{4}$: the first gives $\tfrac{3}{2}, -\tfrac{1}{2}$ and the second gives $-\tfrac{1}{2}$ again: still two.
+    - $a < -\tfrac{3}{4}$: four different roots. $a \ge \tfrac{1}{4}$: at most one.
+
+    So $-\dfrac{3}{4} \le a < \dfrac{1}{4}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        def count(av):
+            p = Poly(expand((x**2 + av)**2 + av - x), x)
+            return p.sqf_part().count_roots()
+        grid = [Rational(k, 100) for k in range(-200, 101)]
+        good = [g for g in grid if count(g) == 2]
+        lo, hi = min(good), max(good)
+        assert all(count(g) == 2 for g in grid if lo <= g <= hi)
+        nxt = hi + Rational(1, 100)
+        assert count(nxt) != 2 and count(lo - Rational(1, 100)) != 2
+        return {"a": Interval.Ropen(lo, nxt)}
+
+# Rating: an increasing function can't have a 2-cycle, so f(f(x)) = x reduces to f(x) = x, an idea not shown; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.composition.increasing-function-fixed-points
+  title: "Solving f(f(x)) = x for an Increasing f"
+  skills: { primary: spec.functions.composition }
+  subsection: "Finding a composite function"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    $f(x) = x^2 - 4x + 6$ with domain $x \ge 2$. Solve $f(f(x)) = x$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['2', '3'] }
+  solution: |
+    $f(x) = (x - 2)^2 + 2$ is increasing on $x \ge 2$, with range $y \ge 2$, so $f \circ f$ is defined.
+
+    For an increasing $f$, $f(f(x)) = x$ forces $f(x) = x$: if $f(x) > x$, then applying $f$ (increasing) gives $f(f(x)) > f(x) > x$; if $f(x) < x$, similarly $f(f(x)) < x$.
+
+    $f(x) = x$: $x^2 - 5x + 6 = 0$, so $x = 2$ or $x = 3$. Both are in the domain.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda t: t**2 - 4*t + 6
+        return {"a": [r for r in solve(f(f(x)) - x, x) if r >= 2]}

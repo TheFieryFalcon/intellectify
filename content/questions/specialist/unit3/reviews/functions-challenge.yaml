@@ -1,0 +1,285 @@
+# Section Challenge: Functions and sketching graphs (3.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# Rating: f(f(x)) = f(x) means f(x) is a fixed point of f; find that, then solve f(x) = it; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.ch.output-is-a-fixed-point
+  title: "Solving f(f(x)) = f(x) for |x − 2| − 1"
+  pool: challenge
+  skills: { primary: spec.functions.composition, secondary: [spec.functions.absolute-value] }
+  subsection: "Finding a composite function"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    $f(x) = |x - 2| - 1$. Solve $f(f(x)) = f(x)$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{1}{2}', '\frac{7}{2}'] }
+  solution: |
+    Let $u = f(x)$. The equation says $f(u) = u$: $|u - 2| = u + 1$. For $u \ge 2$ this is $u - 2 = u + 1$, impossible; for $u < 2$ it is $2 - u = u + 1$, so $u = \dfrac{1}{2}$.
+
+    Then $f(x) = \dfrac{1}{2}$: $|x - 2| = \dfrac{3}{2}$, so $x = \dfrac{1}{2}$ or $x = \dfrac{7}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda t: Abs(t - 2) - 1
+        return {"a": solve(f(f(x)) - f(x), x)}
+
+# Rating: the range found by asking which y make y(x² + 3) = x + 1 solvable, a discriminant in y; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.ch.range-by-discriminant
+  title: "Range of (x + 1)/(x² + 3)"
+  pool: challenge
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  stem: |
+    Find the range of $y = \dfrac{x + 1}{x^2 + 3}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '\left[-\frac{1}{6}, \frac{1}{2}\right]' }
+  solution: |
+    A value $y$ is taken when $y(x^2 + 3) = x + 1$ has a real solution: $yx^2 - x + (3y - 1) = 0$. For $y \ne 0$ this needs
+    $$1 - 4y(3y - 1) \ge 0, \quad\text{that is}\quad 12y^2 - 4y - 1 \le 0,$$
+    so $(6y + 1)(2y - 1) \le 0$ and $-\dfrac{1}{6} \le y \le \dfrac{1}{2}$. ($y = 0$ is taken at $x = -1$.) The range is $\left[-\dfrac{1}{6}, \dfrac{1}{2}\right]$.
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": function_range((x + 1)/(x**2 + 3), x, S.Reals)}
+
+# Rating: a weighted sum of distances is smallest where the gradient changes sign; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.ch.weighted-distances
+  title: "Smallest |x − 1| + |2x − 3| + |3x − 6|"
+  pool: challenge
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Graphs with absolute values"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Find the smallest value of $|x - 1| + |2x - 3| + |3x - 6|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    The graph is made of straight pieces, bending at $1$, $\tfrac{3}{2}$ and $2$. Its gradient is $-1 - 2 - 3 = -6$ left of 1, then $1 - 2 - 3 = -4$, then $1 + 2 - 3 = 0$ between $\tfrac{3}{2}$ and $2$, then $6$. So it falls, is flat on $\left[\tfrac{3}{2}, 2\right]$, then rises. The smallest value is $f(2) = 1 + 1 + 0 = 2$.
+  verify: |
+    def answers():
+        f = lambda t: abs(t - 1) + abs(2*t - 3) + abs(3*t - 6)
+        return {"a": Rational(str(round(min(f(-5 + k/1000) for k in range(10001)), 9))).limit_denominator(100)}
+
+# Rating: finding all four crossings of two absolute-value graphs and integrating over three separate regions; nearest anchor: Ptolemy is far harder; a circle through two corners of a square (1550) for setup.
+- id: spec.functions.ch.area-between-two-abs-graphs
+  title: "Area Enclosed by y = |x² − 4| and y = |x| + 2"
+  pool: challenge
+  skills: { primary: spec.functions.graph-relationships, secondary: [spec.functions.absolute-value] }
+  subsection: "The graph of |f(x)|"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, synthesis: 1630 }
+  stem: |
+    Find the total area of the regions enclosed by $y = \left|x^2 - 4\right|$ and $y = |x| + 2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{31}{3}' }
+  solution: |
+    Both graphs are symmetric in the $y$-axis, so work with $x \ge 0$. They meet where $4 - x^2 = x + 2$ (for $x < 2$), giving $x = 1$, and where $x^2 - 4 = x + 2$ (for $x \ge 2$), giving $x = 3$.
+    - Between $-1$ and $1$ the hump of $|x^2 - 4|$ is above the line: $2\int_0^1 (4 - x^2 - x - 2)\,dx = 2\left(2 - \tfrac{1}{3} - \tfrac{1}{2}\right) = \tfrac{7}{3}$.
+    - Between $1$ and $3$ the line is above:
+    $$\int_1^2 (x^2 + x - 2)\,dx + \int_2^3 (6 + x - x^2)\,dx = \tfrac{11}{6} + \tfrac{13}{6} = 4,$$
+    and the same between $-3$ and $-1$.
+
+    Total: $\tfrac{7}{3} + 4 + 4 = \tfrac{31}{3}$.
+  verify: |
+    def answers():
+        N = 600000
+        g = lambda t: abs(abs(t) + 2 - abs(t*t - 4))
+        total = sum(g(-3 + 6*(k + 0.5)/N) for k in range(N))*6/N
+        return {"a": Rational(str(round(total, 6))).limit_denominator(60)}
+
+# Rating: exactly two asymptotes means the cubic has a repeated root, found from where its turning points touch the axis; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.ch.exactly-two-asymptotes
+  title: "When 1/(x³ − 3x² + k) Has Exactly Two Asymptotes"
+  pool: challenge
+  skills: { primary: spec.functions.graph-relationships, secondary: [spec.complex.polynomials] }
+  subsection: "The graph of 1/f(x)"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    Find every real $k$ for which $y = \dfrac{1}{x^3 - 3x^2 + k}$ has exactly two vertical asymptotes.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['0', '4'] }
+  solution: |
+    The asymptotes are the distinct real zeros of $f(x) = x^3 - 3x^2 + k$. A cubic has 1, 2 or 3 distinct real zeros, and exactly 2 when one zero is repeated, that is when a turning point lies on the $x$-axis.
+
+    $f'(x) = 3x^2 - 6x = 0$ at $x = 0$ and $x = 2$. $f(0) = k = 0$ gives $x^2(x - 3)$; $f(2) = k - 4 = 0$ gives $(x - 2)^2(x + 1)$. So $k = 0$ or $k = 4$.
+  verify: |
+    def answers():
+        x, k = symbols("x k", real=True)
+        f = x**3 - 3*x**2 + k
+        ks = solve(discriminant(Poly(f, x)), k)
+        for kv in ks:
+            assert len(set(Poly(f.subs(k, kv), x).real_roots())) == 2
+        return {"a": ks}
+
+# Rating: |x| + |y| + |x + y| splits by quadrant into triangles and squares; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.ch.hexagon-of-three-absolute-values
+  title: "Area of |x| + |y| + |x + y| ≤ 4"
+  pool: challenge
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Graphs with absolute values"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    Find the area of the region of points $(x, y)$ with $|x| + |y| + |x + y| \le 4$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '12' }
+  solution: |
+    Work quadrant by quadrant.
+    - $x, y \ge 0$: the condition is $2(x + y) \le 4$, a triangle with legs 2: area 2. The same for $x, y \le 0$.
+    - $x \ge 0 \ge y$: $|x| + |y| = x - y$, and $x - y + |x + y| = 2\max(x, -y)$ (check both signs of $x + y$). So $\max(x, -y) \le 2$: a $2 \times 2$ square, area 4. The same for $x \le 0 \le y$.
+
+    Total: $2 + 2 + 4 + 4 = 12$ (a hexagon).
+  verify: |
+    def answers():
+        N = 1500
+        h = 6.0/N
+        count = 0
+        for i in range(N):
+            x = -3 + (i + 0.5)*h
+            for j in range(N):
+                y = -3 + (j + 0.5)*h
+                if abs(x) + abs(y) + abs(x + y) <= 4:
+                    count += 1
+        return {"a": int(round(count*h*h))}
+
+# Rating: factoring f(f(x)) − x by the fixed-point quadratic and requiring the product of two quadratics to stay non-negative; nearest anchor: no ordering of ℂ (1760).
+- id: spec.functions.ch.never-below-the-line
+  title: "When f(f(x)) ≥ x for Every x"
+  pool: challenge
+  skills: { primary: spec.functions.composition, secondary: [spec.complex.polynomials] }
+  subsection: "Finding a composite function"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    $f(x) = x^2 + a$. Find every real $a$ for which $f(f(x)) \ge x$ for every real $x$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: a, key: '\left[\frac{1}{4}, \infty\right)' }
+  solution: |
+    $f(f(x)) - x = (x^2 - x + a)(x^2 + x + a + 1)$ (the fixed-point quadratic $x^2 - x + a$ divides it).
+
+    If $a \ge \tfrac{1}{4}$, both factors are $\ge 0$ for every $x$ (their discriminants $1 - 4a$ and $-3 - 4a$ are $\le 0$), so the product is.
+
+    If $a < \tfrac{1}{4}$, let $r$ be the larger zero of $x^2 - x + a$; then $r > \tfrac{1}{2}$. Just left of $r$ the first factor is negative, while the second factor at $r$ is $(r^2 - r + a) + 2r + 1 = 2r + 1 > 0$, so it stays positive nearby. The product is negative there. So $a \ge \dfrac{1}{4}$.
+  verify: |
+    def answers():
+        def ok(av):
+            f = lambda t: t*t + av
+            return min(f(f(t)) - t for t in [-6 + k/500 for k in range(6001)]) >= -1e-12
+        grid = [Rational(j, 100) for j in range(-300, 201)]
+        good = [g for g in grid if ok(float(g))]
+        lo = min(good)
+        assert all(ok(float(g)) for g in grid if g >= lo) and not ok(float(lo - Rational(1, 100)))
+        return {"a": Interval(lo, oo)}
+
+# Rating: one asymptote arises two ways, a double root or a cancellation, and both must be found; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.functions.ch.exactly-one-asymptote
+  title: "When (x² − 4)/(x² + kx + 1) Has One Vertical Asymptote"
+  pool: challenge
+  skills: { primary: spec.functions.rational }
+  subsection: "Vertical and horizontal asymptotes"
+  rating: 1790
+  responseSkills: { calculation: 1740, reasoning: 1780 }
+  stem: |
+    Find every real $k$ for which $y = \dfrac{x^2 - 4}{x^2 + kx + 1}$ has exactly one vertical asymptote.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['2', '-2', '\frac{5}{2}', '-\frac{5}{2}'] }
+  solution: |
+    The vertical asymptotes are the real zeros of the bottom that do not cancel with the top. There is exactly one in two ways.
+    - **The bottom has a repeated zero**: $k^2 - 4 = 0$, $k = \pm 2$, giving $(x \pm 1)^2$. The top is $-3$ at $x = \mp 1$, so nothing cancels: one asymptote.
+    - **The bottom has two zeros and one cancels** with a zero $\pm 2$ of the top: $4 \pm 2k + 1 = 0$, so $k = \mp\tfrac{5}{2}$. For $k = -\tfrac{5}{2}$ the bottom is $(x - 2)\left(x - \tfrac{1}{2}\right)$; the factor $x - 2$ cancels, leaving one asymptote $x = \tfrac{1}{2}$. Similarly $k = \tfrac{5}{2}$ leaves $x = -\tfrac{1}{2}$.
+
+    So $k = \pm 2$ or $k = \pm\dfrac{5}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        def count(kv):
+            n, d = fraction(cancel((x**2 - 4)/(x**2 + kv*x + 1)))
+            return len(set(Poly(d, x).real_roots()))
+        grid = [Rational(j, 4) for j in range(-24, 25)]
+        return {"a": [g for g in grid if count(g) == 1]}
+
+# Rating: symmetry about x = 1 doubles the asymptote and makes the function depend on (x − 1)², then a range through u = (x − 1)²; nearest anchor: Brahmagupta's perpendicular diagonals (1880).
+- id: spec.functions.ch.symmetric-rational-range
+  title: "Range of a Rational Function Symmetric About x = 1"
+  pool: challenge
+  skills: { primary: spec.functions.rational, secondary: [spec.functions.graph-relationships] }
+  subsection: "Sketching rational functions"
+  rating: 1860
+  responseSkills: { calculation: 1810, reasoning: 1850, synthesis: 1840 }
+  stem: |
+    The graph of $y = \dfrac{x^2 + px + q}{x^2 + rx + s}$ is symmetric about the line $x = 1$, has a vertical asymptote $x = 3$, and passes through $(1, 0)$. Find its range.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '(-\infty, 0] \cup (1, \infty)' }
+  solution: |
+    Reflecting in $x = 1$ sends the asymptote $x = 3$ to $x = -1$, so the bottom is $(x - 3)(x + 1) = (x - 1)^2 - 4$. A quadratic top symmetric about $x = 1$ with leading coefficient 1 is $(x - 1)^2 + t$, and $(1, 0)$ gives $t = 0$. So with $u = (x - 1)^2 \ge 0$, $u \ne 4$:
+    $$y = \frac{u}{u - 4} = 1 + \frac{4}{u - 4}.$$
+    For $0 \le u < 4$, $\dfrac{4}{u - 4}$ runs from $-1$ down to $-\infty$, so $y \in (-\infty, 0]$. For $u > 4$, it runs over $(0, \infty)$, so $y \in (1, \infty)$. The range is $(-\infty, 0] \cup (1, \infty)$.
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x, t = symbols("x t", real=True)
+        p, q, r, s = symbols("p q r s", real=True)
+        f = (x**2 + p*x + q)/(x**2 + r*x + s)
+        sym = expand(fraction(together(f.subs(x, 1 + t) - f.subs(x, 1 - t)))[0])
+        eqs = Poly(sym, t).coeffs() + [Rational(9) + 3*r + s, 1 + p + q]
+        sols = solve(eqs, [p, q, r, s], dict=True)
+        # Keep only solutions where x = 3 is still a pole after cancelling (f = 1 makes it a hole, not an asymptote).
+        sols = [v for v in sols if len(v) == 4 and fraction(cancel(f.subs(v)))[1].subs(x, 3) == 0]
+        assert len(sols) == 1
+        g = cancel(f.subs(sols[0]))
+        n, d = fraction(g)
+        poles = sorted(set(Poly(d, x).real_roots()))
+        cuts = [-oo] + poles + [oo]
+        pieces = [function_range(g, x, Interval.open(cuts[i], cuts[i + 1])) for i in range(len(cuts) - 1)]
+        return {"a": Union(*pieces)}
+
+# Rating: recognizing tan addition in two fractional linear maps, so composing adds π/12 each time, then a period of 12; nearest anchor: C(2n, n) divisible by n + 1 (1950 to 1999).
+- id: spec.functions.ch.composing-tangent-turns
+  title: "Composing a Fraction 2027 Times"
+  pool: challenge
+  skills: { primary: spec.functions.composition, secondary: [spec.trigonometry.compound-angles, spec.functions.inverses] }
+  subsection: "Finding a composite function"
+  rating: 1930
+  responseSkills: { calculation: 1880, reasoning: 1920, synthesis: 1910 }
+  stem: |
+    $f(x) = \dfrac{1 + x}{1 - x}$ and $g(x) = \dfrac{\sqrt{3}x - 1}{x + \sqrt{3}}$. Let $h = f \circ g$. Find $h$ composed with itself 2027 times, as a single fraction in $x$ (where defined).
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{x - 2 + \sqrt{3}}{1 + (2 - \sqrt{3})x}', vars: { x: { domain: [0.1, 0.9] } } }
+  solution: |
+    Write $x = \tan\theta$. Then
+    $$g(x) = \frac{\tan\theta - \frac{1}{\sqrt{3}}}{1 + \frac{1}{\sqrt{3}}\tan\theta} = \tan\left(\theta - \frac{\pi}{6}\right), \qquad f(x) = \frac{\tan\frac{\pi}{4} + \tan\theta}{1 - \tan\frac{\pi}{4}\tan\theta} = \tan\left(\theta + \frac{\pi}{4}\right).$$
+    So $h(\tan\theta) = \tan\left(\theta + \dfrac{\pi}{12}\right)$, and $n$ compositions give $\tan\left(\theta + \dfrac{n\pi}{12}\right)$. Tan repeats every $\pi$, so this depends on $n$ only through $n \bmod 12$, and $2027 = 12 \times 168 + 11$:
+    $$\tan\left(\theta + \frac{11\pi}{12}\right) = \tan\left(\theta - \frac{\pi}{12}\right) = \frac{x - \tan\frac{\pi}{12}}{1 + x\tan\frac{\pi}{12}}.$$
+    With $\tan\dfrac{\pi}{12} = 2 - \sqrt{3}$, the answer is $\dfrac{x - 2 + \sqrt{3}}{1 + (2 - \sqrt{3})x}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        F = Matrix([[1, 1], [-1, 1]])
+        G = Matrix([[sqrt(3), -1], [1, sqrt(3)]])
+        M = (F*G).applyfunc(expand)
+        P = eye(2)
+        B, n = M, 2027
+        while n:
+            if n % 2:
+                P = (P*B).applyfunc(expand)
+            B = (B*B).applyfunc(expand)
+            n //= 2
+        a, b, c, d = [radsimp(P[i]/P[1, 1]) for i in range(4)]
+        return {"a": (a*x + b)/(c*x + d)}

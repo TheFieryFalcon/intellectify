@@ -80,14 +80,14 @@ describe("validation catches bad content", () => {
   it("a skill with practice questions but no tutorial (SPEC §3.1)", () => {
     const r = buildWith((d) => rmSync(join(d, "tutorials/specialist/spec.vectors-2d.projection.md")));
     expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection: no tutorial \(it has \d+ practice questions\)/);
-    // A skill with no questions yet only warns.
-    expect(buildContent(contentDir).warnings.join("\n")).toMatch(/spec\.complex\.roots: no tutorial$/m);
+    // A skill with no questions yet only warns. Match any such skill, since which skills are still unbuilt changes as units land.
+    expect(buildContent(contentDir).warnings.join("\n")).toMatch(/^spec\.[\w.-]+: no tutorial$/m);
   });
 
   it("a tutorial that states its prerequisites in the body (SPEC §3.1)", () => {
     const path = (d: string) => join(d, "tutorials/specialist/spec.vectors-2d.projection.md");
     const r = buildWith((d) => replaceIn(path(d), "## Key ideas\n\n", "## Key ideas\n\nThis tutorial uses [vectors](/specialist/learn/spec.vectors-2d.geometric).\n\n"));
-    expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection\.md.*"This tutorial uses…" states prerequisites/);
+    expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection\.md.*"This tutorial…" talks about the tutorial or its prerequisites/);
   });
 
   it("an unknown skill on a question", () => {

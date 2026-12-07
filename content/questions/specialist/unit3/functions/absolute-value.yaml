@@ -1,0 +1,491 @@
+# Absolute value (3.2.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.functions.absolute-value.distance-equation
+  title: "Solving |x − a| = c"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "The absolute value function"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { e: '|x - 3| = 5', ex: 'Abs(x - 3) - 5', v1: '-2', v2: '8' }
+    - { e: '|x + 4| = 1', ex: 'Abs(x + 4) - 1', v1: '-5', v2: '-3' }
+    - { e: '|2x - 1| = 7', ex: 'Abs(2*x - 1) - 7', v1: '-3', v2: '4' }
+  stem: |
+    Solve ${{e}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{v1}}', '{{v2}}'] }
+  solution: |
+    The inside equals the right side or its negative. Solving both gives $x = {{v1}}$ or $x = {{v2}}$.
+  verify: |
+    def answers(e, ex, v1, v2):
+        x = symbols("x", real=True)
+        return {"a": solve(sympify(ex, locals={"x": x}), x)}
+
+- id: spec.functions.absolute-value.vertex-of-a-v
+  title: "The Vertex of y = a|x − h| + k"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Graphs with absolute values"
+  rating: 1080
+  responseSkills: { reading: 1040, calculation: 1030 }
+  variants:
+    - { e: '2|x + 1| - 3', ex: '2*Abs(x + 1) - 3', h: '-1', k: '-3' }
+    - { e: '-|x - 4| + 2', ex: '-Abs(x - 4) + 2', h: '4', k: '2' }
+    - { e: '\frac{1}{2}|x - 2| + 5', ex: 'Abs(x - 2)/2 + 5', h: '2', k: '5' }
+  stem: |
+    Find the vertex of the graph of $y = {{e}}$.
+  parts:
+    - id: a
+      prompt: $x$-coordinate
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: $y$-coordinate
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $y = a|x - h| + k$ has its vertex where the inside is 0, at $(h, k)$: here $({{h}}, {{k}})$.
+  verify: |
+    def answers(e, ex, h, k):
+        x = symbols("x", real=True)
+        expr = sympify(ex, locals={"x": x})
+        inside = [a for a in expr.atoms(Abs)][0].args[0]
+        hv = solve(inside, x)[0]
+        return {"a": hv, "b": expr.subs(x, hv)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.functions.absolute-value.within-a-distance
+  title: "Solving |2x − 1| < 5"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value inequalities"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { e: '|2x - 1| < 5', ex: 'Abs(2*x - 1) < 5', v: '(-2, 3)' }
+    - { e: '|x + 3| \le 2', ex: 'Abs(x + 3) <= 2', v: '[-5, -1]' }
+    - { e: '|3x - 6| < 9', ex: 'Abs(3*x - 6) < 9', v: '(-1, 5)' }
+  stem: |
+    Solve ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '{{v}}' }
+  solution: |
+    $|A| < r$ means $-r < A < r$ (and likewise with $\le$). Solving the double inequality gives ${{v}}$.
+  verify: |
+    def answers(e, ex, v):
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality(sympify(ex, locals={"x": x}), x, relational=False)}
+
+- id: spec.functions.absolute-value.equal-absolute-values
+  title: "Solving |x + 2| = |3x − 4|"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Solve $|x + 2| = |3x - 4|$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['3', '\frac{1}{2}'] }
+  solution: |
+    The insides are equal or opposite. $x + 2 = 3x - 4$ gives $x = 3$. $x + 2 = -(3x - 4)$ gives $4x = 2$, so $x = \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve(Abs(x + 2) - Abs(3*x - 4), x)}
+
+- id: spec.functions.absolute-value.farther-than-a-distance
+  title: "Solving |x − 1| ≥ 3"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value inequalities"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  stem: |
+    Solve $|x - 1| \ge 3$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(-\infty, -2] \cup [4, \infty)' }
+  solution: |
+    $x$ is at least 3 away from 1: $x \le -2$ or $x \ge 4$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality(Abs(x - 1) >= 3, x, relational=False)}
+
+- id: spec.functions.absolute-value.no-solutions-after-checking
+  title: "How Many Solutions Has |2x + 1| = x − 1?"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    How many real solutions does $|2x + 1| = x - 1$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0' }
+  solution: |
+    $2x + 1 = x - 1$ gives $x = -2$, but then $x - 1 = -3 < 0$: reject. $-(2x + 1) = x - 1$ gives $x = 0$, but then $x - 1 = -1 < 0$: reject. So there are no solutions. (The right side is negative wherever the line meets the V's extensions.)
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": len(solve(Abs(2*x + 1) - (x - 1), x))}
+
+- id: spec.functions.absolute-value.distance-less-than-twice-x
+  title: "Solving |x − 3| < 2x"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value inequalities"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    Solve $|x - 3| < 2x$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(1, \infty)' }
+  solution: |
+    For $x \ge 3$: $x - 3 < 2x$ always holds ($x > -3$). For $x < 3$: $3 - x < 2x$, so $x > 1$: $1 < x < 3$. Together: $x > 1$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality(Abs(x - 3) < 2*x, x, relational=False)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: splitting the line at two switching points and checking each answer is in its piece; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.absolute-value.sum-of-two-distances
+  title: "Solving |x − 1| + |x + 2| = 5"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    Solve $|x - 1| + |x + 2| = 5$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['-3', '2'] }
+  solution: |
+    The bars switch at $x = -2$ and $x = 1$.
+    - $x \ge 1$: $(x - 1) + (x + 2) = 2x + 1 = 5$, so $x = 2$. ✓
+    - $-2 \le x < 1$: $(1 - x) + (x + 2) = 3 \ne 5$. No solutions.
+    - $x < -2$: $(1 - x) - (x + 2) = -2x - 1 = 5$, so $x = -3$. ✓
+
+    (Read as distances: the total distance to 1 and to $-2$ is 5, and those points are 3 apart, so $x$ is 1 beyond either end.)
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve(Abs(x - 1) + Abs(x + 2) - 5, x)}
+
+# Rating: two cases, each a quadratic, with the non-negative right side rejecting a root in each; nearest anchor: sec²x = 2 tan x (1420) with rejections.
+- id: spec.functions.absolute-value.quadratic-inside-equals-3x
+  title: "Solving |x² − 4| = 3x"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Solve $|x^2 - 4| = 3x$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['1', '4'] }
+  solution: |
+    The right side must be $\ge 0$, so $x \ge 0$.
+    - $x^2 - 4 = 3x$: $(x - 4)(x + 1) = 0$, so $x = 4$ (reject $x = -1$).
+    - $x^2 - 4 = -3x$: $(x + 4)(x - 1) = 0$, so $x = 1$ (reject $x = -4$).
+
+    Check: $|16 - 4| = 12$ ✓ and $|1 - 4| = 3$ ✓.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve(Abs(x**2 - 4) - 3*x, x)}
+
+# Rating: finding where two V graphs cross, then the area of the quadrilateral between them; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.absolute-value.area-between-two-vs
+  title: "Area Between y = 4 − |x| and y = |x − 2|"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Graphs with absolute values"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find the area of the region enclosed by $y = 4 - |x|$ and $y = |x - 2|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '6' }
+  solution: |
+    The upside-down V $y = 4 - |x|$ has its peak at $(0, 4)$, and the V $y = |x - 2|$ its vertex at $(2, 0)$. They cross where $4 + x = 2 - x$ (left arms, $x = -1$, at $(-1, 3)$) and where $4 - x = x - 2$ (right arms, $x = 3$, at $(3, 1)$).
+
+    The region is the quadrilateral $(-1, 3)$, $(0, 4)$, $(3, 1)$, $(2, 0)$. Its sides are all at $45^\circ$: it is a rectangle with sides $\sqrt{2}$ (from $(-1, 3)$ to $(0, 4)$) and $3\sqrt{2}$ (from $(0, 4)$ to $(3, 1)$). Area $= \sqrt{2} \times 3\sqrt{2} = 6$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        xs = solve(4 - Abs(x) - Abs(x - 2), x)
+        return {"a": integrate(4 - Abs(x) - Abs(x - 2), (x, min(xs), max(xs)))}
+
+# Rating: reading the solution count off the graph of |x² − 4| against horizontal lines; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.absolute-value.four-solutions
+  title: "When |x² − 4| = k Has Four Solutions"
+  skills: { primary: spec.functions.absolute-value, secondary: [spec.functions.graph-relationships] }
+  subsection: "Graphs with absolute values"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410, synthesis: 1400 }
+  stem: |
+    Find every real $k$ for which $|x^2 - 4| = k$ has exactly four real solutions.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(0, 4)' }
+  solution: |
+    The graph of $y = |x^2 - 4|$ is the parabola $y = x^2 - 4$ with the part below the $x$-axis (between $-2$ and $2$) reflected up, making a hump with top $(0, 4)$.
+
+    A horizontal line $y = k$ meets it four times when it cuts the hump and both outer arms: $0 < k < 4$. ($k = 4$ touches the top: three solutions. $k = 0$: two. $k > 4$: two.)
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        def count(kv):
+            return len(solve(Abs(x**2 - 4) - kv, x))
+        step = Rational(1, 4)
+        grid = [step*j for j in range(0, 25)]
+        good = [g for g in grid if count(g) == 4]
+        lo, hi = min(good), max(good)
+        assert all(count(g) == 4 for g in grid if lo <= g <= hi)
+        assert count(lo - step) != 4 and count(hi + step) != 4
+        return {"a": Interval.open(lo - step, hi + step)}
+
+# Rating: three pieces, one of which holds for every x in it; nearest anchor: solve XA = X + B (1480).
+- id: spec.functions.absolute-value.difference-of-distances
+  title: "Solving |x − 1| − |x + 1| ≥ 1"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value inequalities"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Solve $|x - 1| - |x + 1| \ge 1$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(-\infty, -\frac{1}{2}]' }
+  solution: |
+    - $x \ge 1$: $(x - 1) - (x + 1) = -2 \ge 1$ is false.
+    - $-1 \le x < 1$: $(1 - x) - (x + 1) = -2x \ge 1$, so $x \le -\dfrac{1}{2}$: $-1 \le x \le -\dfrac{1}{2}$.
+    - $x < -1$: $(1 - x) + (x + 1) = 2 \ge 1$, always true.
+
+    Together: $x \le -\dfrac{1}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality(Abs(x - 1) - Abs(x + 1) >= 1, x, relational=False)}
+
+# Rating: an absolute value inside another, unpacked in two layers; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.absolute-value.nested-absolute-values
+  title: "Solving ||x − 2| − 3| = 1"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Solve $\big||x - 2| - 3\big| = 1$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['-2', '0', '4', '6'] }
+  solution: |
+    The outer bars give $|x - 2| - 3 = \pm 1$, so $|x - 2| = 4$ or $|x - 2| = 2$ (both positive, so both allowed). Then $x - 2 = \pm 4$ or $\pm 2$: $x = 6, -2, 4, 0$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve(Abs(Abs(x - 2) - 3) - 1, x)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the inequality needs x > 0 first, then a double inequality with two quadratics; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.absolute-value.quadratic-below-x
+  title: "Solving |x² − 2x| < x"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value inequalities"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Solve $|x^2 - 2x| < x$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(1, 3)' }
+  solution: |
+    An absolute value is $\ge 0$, so we need $x > 0$. Then $-x < x^2 - 2x < x$:
+    - $x^2 - 2x > -x$: $x(x - 1) > 0$, so (with $x > 0$) $x > 1$;
+    - $x^2 - 2x < x$: $x(x - 3) < 0$, so $0 < x < 3$.
+
+    Together: $1 < x < 3$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality(Abs(x**2 - 2*x) < x, x, relational=False)}
+
+# Rating: a quadratic in |x| with two cases of its own, then counting x from each positive |x|; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.absolute-value.count-solutions-in-x-and-abs-x
+  title: "How Many Solutions Has |x² − 6|x| + 5| = 2?"
+  skills: { primary: spec.functions.absolute-value, secondary: [spec.functions.graph-relationships] }
+  subsection: "Absolute value equations"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    How many real solutions does $\left|x^2 - 6|x| + 5\right| = 2$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    Let $u = |x| \ge 0$, so $x^2 = u^2$. Then $u^2 - 6u + 5 = \pm 2$:
+    - $u^2 - 6u + 3 = 0$: $u = 3 \pm \sqrt{6}$, both positive;
+    - $u^2 - 6u + 7 = 0$: $u = 3 \pm \sqrt{2}$, both positive.
+
+    Four different positive values of $|x|$, each giving two values of $x$: 8 solutions.
+  verify: |
+    def answers():
+        f = lambda t: abs(t*t - 6*abs(t) + 5) - 2
+        N = 400000
+        pts = [-10 + 20*(k + 0.5)/N for k in range(N)]
+        vals = [f(t) for t in pts]
+        return {"a": sum(1 for k in range(N - 1) if vals[k]*vals[k + 1] < 0)}
+
+# Rating: |x − a| + |x + a| ≥ 2|a| with equality on a whole interval; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.absolute-value.infinitely-many-solutions
+  title: "When |x − a| + |x + a| = 4 Has Infinitely Many Solutions"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find every real $a$ for which $|x - a| + |x + a| = 4$ has infinitely many solutions.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: set, key: ['2', '-2'] }
+  solution: |
+    $|x - a| + |x + a|$ is the total distance from $x$ to $a$ and to $-a$. It is at least the distance between them, $2|a|$, with equality exactly for $x$ between them. Beyond them it grows.
+
+    If $2|a| = 4$, every $x$ between $-|a|$ and $|a|$ is a solution: infinitely many. If $2|a| < 4$ there are exactly two solutions, and if $2|a| > 4$ none. So $a = \pm 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        found = []
+        for j in range(-16, 17):
+            av = Rational(j, 4)
+            sol = solveset(Abs(x - av) + Abs(x + av) - 4, x, S.Reals)
+            if isinstance(sol, Interval) and sol.measure > 0:
+                found.append(av)
+        return {"a": found}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: a line through a fixed point against a V, needing a case split on gradients with a tangent-like boundary at the vertex; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.absolute-value.line-meets-a-v-once
+  title: "When y = kx + 1 Meets y = |x − 2| Once"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Graphs with absolute values"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    The line $y = kx + 1$ meets the graph of $y = |x - 2|$ in exactly one point for one value of $k$ between $-1$ and $1$, and for every $k$ in two intervals.
+  parts:
+    - id: a
+      prompt: The value of $k$ between $-1$ and $1$
+      answer: { type: numeric, key: '-\frac{1}{2}' }
+    - id: b
+      prompt: The two intervals
+      answer: { type: interval, variable: k, key: '(-\infty, -1) \cup [1, \infty)' }
+  solution: |
+    The line passes through $(0, 1)$. The V has vertex $(2, 0)$, left arm $y = 2 - x$ ($x \le 2$) and right arm $y = x - 2$ ($x \ge 2$).
+    - Left arm: $kx + 1 = 2 - x$ gives $x = \dfrac{1}{k + 1}$, on the arm when $0 < \dfrac{1}{k + 1} \le 2$ (so $k \ge -\tfrac{1}{2}$), or when $k < -1$ (then $x < 0$).
+    - Right arm: $kx + 1 = x - 2$ gives $x = \dfrac{3}{1 - k}$, on the arm when $\dfrac{3}{1 - k} \ge 2$, that is $-\tfrac{1}{2} \le k < 1$.
+
+    So: $k < -1$, one point (left arm). $-1 \le k < -\tfrac{1}{2}$, none. $k = -\tfrac{1}{2}$, both give the vertex: one point. $-\tfrac{1}{2} < k < 1$, two points. $k \ge 1$, one point (left arm).
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        def count(kv):
+            return len(solve(Abs(x - 2) - (kv*x + 1), x))
+        grid = [Rational(j, 20) for j in range(-60, 61)]
+        ones = [g for g in grid if count(g) == 1]
+        inner = [g for g in ones if -1 < g < 1]
+        assert len(inner) == 1
+        left = [g for g in ones if g < -1]
+        right = [g for g in ones if g >= 1]
+        assert len(left) + len(right) + 1 == len(ones)
+        assert count(-1) != 1 and count(1) == 1 and min(right) == 1 and max(left) == Rational(-21, 20)
+        return {"a": inner[0], "b": Union(Interval.open(-oo, -1), Interval(1, oo))}
+
+# Rating: the sum of distances to 1, …, 9 is smallest at the median, and 20 is exactly that minimum; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.absolute-value.sum-of-nine-distances
+  title: "Solving |x − 1| + |x − 2| + ⋯ + |x − 9| = 20"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    Solve $|x - 1| + |x - 2| + \dots + |x - 9| = 20$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['5'] }
+  solution: |
+    Let $S(x)$ be the left side, the total distance from $x$ to $1, 2, \dots, 9$. Pair the points from the outside in: $|x - 1| + |x - 9| \ge 8$, $|x - 2| + |x - 8| \ge 6$, $|x - 3| + |x - 7| \ge 4$, $|x - 4| + |x - 6| \ge 2$, each with equality when $x$ is between the pair; and $|x - 5| \ge 0$.
+
+    So $S(x) \ge 8 + 6 + 4 + 2 + 0 = 20$, with equality only when $x$ lies in every pair's interval and $x = 5$. The only solution is $x = 5$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        S = lambda t: sum(abs(t - k) for k in range(1, 10))
+        grid = [Rational(j, 100) for j in range(-200, 1201)]
+        sols = [g for g in grid if S(g) == 20]
+        # S is piecewise linear with corners at the integers, so checking a fine grid plus gradients is enough.
+        assert all(S(g) > 20 for g in grid if g not in sols)
+        return {"a": sols}
+
+# Rating: |x| + |y| ≤ 2 is a square on its corner; the overlap of two shifted squares is found by slicing; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.absolute-value.overlap-of-two-diamonds
+  title: "Overlap of |x| + |y| ≤ 2 and |x − 1| + |y| ≤ 2"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Graphs with absolute values"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Find the area of the region of points $(x, y)$ with $|x| + |y| \le 2$ and $|x - 1| + |y| \le 2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{9}{2}' }
+  solution: |
+    $|x| + |y| \le 2$ is a square standing on a corner, with corners $(\pm 2, 0)$ and $(0, \pm 2)$. The second is the same square moved 1 to the right.
+
+    For a fixed $y$ with $|y| \le 2$, the first allows $-(2 - |y|) \le x \le 2 - |y|$ and the second $|y| - 1 \le x \le 3 - |y|$. Both hold for $|y| - 1 \le x \le 2 - |y|$, a length of $3 - 2|y|$, which is positive when $|y| < \tfrac{3}{2}$.
+
+    So the overlap runs from $x = -1$ to $x = 2$ at $y = 0$ and narrows to the points $\left(\tfrac{1}{2}, \pm\tfrac{3}{2}\right)$: a square on its corner with both diagonals 3. Its area is $\dfrac{3 \times 3}{2} = \dfrac{9}{2}$.
+  verify: |
+    def answers():
+        N = 200000
+        total = 0.0
+        for k in range(N):
+            y = -2 + 4*(k + 0.5)/N
+            lo = max(-(2 - abs(y)), abs(y) - 1)
+            hi = min(2 - abs(y), 3 - abs(y))
+            total += max(0.0, hi - lo)*4/N
+        return {"a": Rational(str(round(total, 6))).limit_denominator(100)}
+
+# Rating: the equation is an identity on a whole interval, so the solution set is an interval, found by checking every piece; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.absolute-value.identity-on-an-interval
+  title: "Solving |x − 1| + |x − 2| + |x − 3| = x"
+  skills: { primary: spec.functions.absolute-value }
+  subsection: "Absolute value equations"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    Find every real $x$ with $|x - 1| + |x - 2| + |x - 3| = x$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '[2, 3]' }
+  solution: |
+    Split at 1, 2 and 3.
+    - $x \ge 3$: $3x - 6 = x$, so $x = 3$.
+    - $2 \le x < 3$: $(x - 1) + (x - 2) + (3 - x) = x$, which is true for every $x$ here.
+    - $1 \le x < 2$: $(x - 1) + (2 - x) + (3 - x) = 4 - x = x$ gives $x = 2$, not in this piece.
+    - $x < 1$: $6 - 3x = x$ gives $x = \tfrac{3}{2}$, not in this piece.
+
+    So every $x$ with $2 \le x \le 3$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solveset(Abs(x - 1) + Abs(x - 2) + Abs(x - 3) - x, x, S.Reals)}
