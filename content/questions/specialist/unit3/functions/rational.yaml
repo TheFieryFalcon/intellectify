@@ -1,0 +1,478 @@
+# Rational functions (3.2.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.functions.rational.asymptotes-of-a-linear-ratio
+  title: "Asymptotes of a Ratio of Linear Terms"
+  skills: { primary: spec.functions.rational }
+  subsection: "Vertical and horizontal asymptotes"
+  rating: 1080
+  responseSkills: { calculation: 1030, reading: 1040 }
+  variants:
+    - { e: '\frac{2x + 1}{x - 3}', ex: '(2*x + 1)/(x - 3)', va: 'x = 3', ha: 'y = 2' }
+    - { e: '\frac{5 - x}{2x + 4}', ex: '(5 - x)/(2*x + 4)', va: 'x = -2', ha: 'y = -\frac{1}{2}' }
+    - { e: '\frac{3x}{x + 1}', ex: '3*x/(x + 1)', va: 'x = -1', ha: 'y = 3' }
+  stem: |
+    Give the asymptotes of $y = {{e}}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptote', element: equation, key: ['{{va}}'] }
+          - { id: ha, label: 'Horizontal asymptote', element: equation, key: ['{{ha}}'] }
+  solution: |
+    The bottom is zero where ${{va}}$ (and the top isn't), giving the vertical asymptote. Top and bottom have the same degree, so $y$ approaches the ratio of the leading coefficients: ${{ha}}$.
+  verify: |
+    def answers(e, ex, va, ha):
+        x, y = symbols("x y", real=True)
+        f = sympify(ex, locals={"x": x})
+        n, d = fraction(cancel(f))
+        return {"a": [Eq(x, solve(d, x)[0]), Eq(y, limit(f, x, oo))]}
+
+- id: spec.functions.rational.intercepts-of-a-ratio
+  title: "Intercepts of y = (x − 4)/(x + 2)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Intercepts and sign"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  stem: |
+    Give the intercepts of $y = \dfrac{x - 4}{x + 2}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: xint, label: '$x$-intercept', element: point, key: ['(4, 0)'] }
+          - { id: yint, label: '$y$-intercept', element: point, key: ['(0, -2)'] }
+  solution: |
+    $y = 0$ when the top is 0: $x = 4$. At $x = 0$, $y = \dfrac{-4}{2} = -2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = (x - 4)/(x + 2)
+        return {"a": [Tuple(solve(f, x)[0], 0), Tuple(0, f.subs(x, 0))]}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.functions.rational.oblique-by-division
+  title: "The Oblique Asymptote of (x² + 3x + 1)/(x + 1)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Oblique asymptotes"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Give the asymptotes of $y = \dfrac{x^2 + 3x + 1}{x + 1}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptote', element: equation, key: ['x = -1'] }
+          - { id: ob, label: 'Oblique asymptote', element: equation, key: ['y = x + 2'] }
+  solution: |
+    $x^2 + 3x + 1 = (x + 1)(x + 2) - 1$, so $y = x + 2 - \dfrac{1}{x + 1}$. The fraction vanishes for large $x$: oblique asymptote $y = x + 2$. The vertical asymptote is $x = -1$ (the top is $-1$ there).
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        q, r = div(Poly(x**2 + 3*x + 1, x), Poly(x + 1, x))
+        return {"a": [Eq(x, -1), Eq(y, q.as_expr())]}
+
+- id: spec.functions.rational.a-hole-not-an-asymptote
+  title: "The Graph of (x² − 4)/(x − 2)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Vertical and horizontal asymptotes"
+  rating: 1280
+  responseSkills: { calculation: 1230, reasoning: 1270 }
+  stem: |
+    Give these features of $y = \dfrac{x^2 - 4}{x - 2}$. Enter None for a feature it doesn't have.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: [] }
+          - { id: hole, label: 'Hole (missing point)', element: point, key: ['(2, 4)'] }
+  solution: |
+    $\dfrac{(x - 2)(x + 2)}{x - 2} = x + 2$ for $x \ne 2$. The graph is the line $y = x + 2$ with the point $(2, 4)$ missing: a hole, not an asymptote.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = (x**2 - 4)/(x - 2)
+        g = cancel(f)
+        n, d = fraction(g)
+        assert solve(d, x) == []
+        return {"a": ["None", Tuple(2, g.subs(x, 2))]}
+
+- id: spec.functions.rational.equal-degrees-no-vertical
+  title: "Asymptotes of (3x² − 1)/(x² + 4)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Vertical and horizontal asymptotes"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  stem: |
+    Give the asymptotes of $y = \dfrac{3x^2 - 1}{x^2 + 4}$. Enter None for a feature it doesn't have.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: [] }
+          - { id: ha, label: 'Horizontal asymptote', element: equation, key: ['y = 3'] }
+  solution: |
+    $x^2 + 4 > 0$ always, so there are no vertical asymptotes. The degrees are equal, so $y \to \dfrac{3}{1} = 3$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        f = (3*x**2 - 1)/(x**2 + 4)
+        assert solve(x**2 + 4, x) == []
+        return {"a": ["None", Eq(y, limit(f, x, oo))]}
+
+- id: spec.functions.rational.sign-diagram-inequality
+  title: "Solving (x + 1)/(x − 2) ≤ 0"
+  skills: { primary: spec.functions.rational }
+  subsection: "Intercepts and sign"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  stem: |
+    Solve $\dfrac{x + 1}{x - 2} \le 0$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '[-1, 2)' }
+  solution: |
+    The sign can change only at $x = -1$ (top zero) and $x = 2$ (bottom zero). Testing: negative between them, positive outside. The fraction is 0 at $x = -1$ (included) and undefined at $x = 2$ (excluded). So $-1 \le x < 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality((x + 1)/(x - 2) <= 0, x, relational=False)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: division for the oblique asymptote, then calculus for both turning points; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.rational.full-sketch-with-oblique
+  title: "Sketching (x² − x − 2)/(x − 3)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Give these features of $y = \dfrac{x^2 - x - 2}{x - 3}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptote', element: equation, key: ['x = 3'] }
+          - { id: ob, label: 'Oblique asymptote', element: equation, key: ['y = x + 2'] }
+          - { id: xint, label: '$x$-intercepts', element: point, key: ['(-1, 0)', '(2, 0)'] }
+          - { id: max, label: 'Local maximum point', element: point, key: ['(1, 1)'] }
+          - { id: min, label: 'Local minimum point', element: point, key: ['(5, 9)'] }
+  solution: |
+    $x^2 - x - 2 = (x - 3)(x + 2) + 4$, so $y = x + 2 + \dfrac{4}{x - 3}$: oblique asymptote $y = x + 2$, vertical asymptote $x = 3$. The top is $(x - 2)(x + 1)$: $x$-intercepts $(-1, 0)$ and $(2, 0)$.
+
+    $y' = 1 - \dfrac{4}{(x - 3)^2} = 0$ when $(x - 3)^2 = 4$, so $x = 1$ or $x = 5$. $y(1) = 3 - 2 = 1$ and $y(5) = 7 + 2 = 9$. Left of the asymptote the graph rises then falls, so $(1, 1)$ is a local maximum; $(5, 9)$ is a local minimum.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        f = (x**2 - x - 2)/(x - 3)
+        q, r = div(Poly(x**2 - x - 2, x), Poly(x - 3, x))
+        crit = solve(diff(f, x), x)
+        mx = [c for c in crit if diff(f, x, 2).subs(x, c) < 0][0]
+        mn = [c for c in crit if diff(f, x, 2).subs(x, c) > 0][0]
+        return {"a": [Eq(x, 3), Eq(y, q.as_expr()), Tuple(*[Tuple(z, 0) for z in solve(x**2 - x - 2, x)]), Tuple(mx, f.subs(x, mx)), Tuple(mn, f.subs(x, mn))]}
+
+# Rating: two vertical asymptotes, a horizontal one that is never crossed, and intercepts; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.rational.quadratic-over-quadratic
+  title: "Features of (x² − 1)/(x² − 4)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Give these features of $y = \dfrac{x^2 - 1}{x^2 - 4}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: ['x = -2', 'x = 2'] }
+          - { id: ha, label: 'Horizontal asymptote', element: equation, key: ['y = 1'] }
+          - { id: xint, label: '$x$-intercepts', element: point, key: ['(-1, 0)', '(1, 0)'] }
+          - { id: yint, label: '$y$-intercept', element: point, key: ['(0, \frac{1}{4})'] }
+  solution: |
+    The bottom is zero at $x = \pm 2$ (where the top is 3): vertical asymptotes. Equal degrees: $y \to 1$. Top zeros $\pm 1$: $x$-intercepts. At $x = 0$: $\dfrac{-1}{-4} = \dfrac{1}{4}$.
+
+    (The graph never meets $y = 1$, since $x^2 - 1 = x^2 - 4$ has no solution.)
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        f = (x**2 - 1)/(x**2 - 4)
+        return {"a": [Tuple(*[Eq(x, r) for r in solve(x**2 - 4, x)]), Eq(y, limit(f, x, oo)), Tuple(*[Tuple(r, 0) for r in solve(x**2 - 1, x)]), Tuple(0, f.subs(x, 0))]}
+
+# Rating: reading three conditions into three equations; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.rational.constants-from-features
+  title: "Finding a, b, c From the Asymptotes and a Point"
+  skills: { primary: spec.functions.rational }
+  subsection: "Vertical and horizontal asymptotes"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    The graph of $y = \dfrac{ax + b}{x + c}$ has vertical asymptote $x = -2$, horizontal asymptote $y = 3$, and passes through $(0, 1)$. Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $a, b, c$ in order
+      answer: { type: list, key: ['3', '2', '2'] }
+  solution: |
+    The vertical asymptote is where $x + c = 0$, so $c = 2$. The horizontal asymptote is the ratio of leading coefficients, $a = 3$. At $(0, 1)$: $\dfrac{b}{2} = 1$, so $b = 2$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c", real=True)
+        f = (a*x + b)/(x + c)
+        s = solve([c - 2, limit(f, x, oo) - 3, f.subs(x, 0) - 1], [a, b, c], dict=True)[0]
+        return {"a": [s[a], s[b], s[c]]}
+
+# Rating: matching a division to a given oblique asymptote, with the remainder found from a point; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.rational.coefficients-from-an-oblique
+  title: "Coefficients From an Oblique Asymptote"
+  skills: { primary: spec.functions.rational }
+  subsection: "Oblique asymptotes"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    The graph of $y = \dfrac{ax^2 + bx + c}{x - 1}$ has oblique asymptote $y = 2x + 3$ and passes through $(0, 5)$. Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $a, b, c$ in order
+      answer: { type: list, key: ['2', '1', '-5'] }
+  solution: |
+    The asymptote says $ax^2 + bx + c = (x - 1)(2x + 3) + r = 2x^2 + x - 3 + r$ for some constant remainder $r$. So $a = 2$, $b = 1$ and $c = r - 3$.
+
+    At $x = 0$: $y = \dfrac{c}{-1} = 5$, so $c = -5$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c")
+        q, r = div(Poly(a*x**2 + b*x + c, x), Poly(x - 1, x))
+        qe = q.as_expr()
+        s = solve([qe.coeff(x, 1) - 2, qe.coeff(x, 0) - 3, c/(-1) - 5], [a, b, c], dict=True)[0]
+        return {"a": [s[a], s[b], s[c]]}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the range has a gap between the two turning values, found with calculus; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.rational.range-with-a-gap
+  title: "Range of (x² + 3)/(x − 1)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find the range of $y = \dfrac{x^2 + 3}{x - 1}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '(-\infty, -2] \cup [6, \infty)' }
+  solution: |
+    $y = x + 1 + \dfrac{4}{x - 1}$, and $y' = 1 - \dfrac{4}{(x - 1)^2} = 0$ at $x = -1$ and $x = 3$.
+    - Left of $x = 1$: $y$ rises to a local maximum $y(-1) = -2$, then falls to $-\infty$ at the asymptote; it also goes to $-\infty$ on the far left. So this branch gives $y \le -2$.
+    - Right of $x = 1$: $y$ falls from $+\infty$ to a local minimum $y(3) = 6$, then rises. This branch gives $y \ge 6$.
+
+    So the range is $(-\infty, -2] \cup [6, \infty)$.
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x = symbols("x", real=True)
+        f = (x**2 + 3)/(x - 1)
+        return {"a": Union(function_range(f, x, Interval.open(-oo, 1)), function_range(f, x, Interval.open(1, oo)))}
+
+# Rating: a double root in the bottom and a crossing of the horizontal asymptote to be found; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.rational.crossing-its-own-asymptote
+  title: "Features of (x² + 2x − 3)/(x² − 4x + 4)"
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Give these features of $y = \dfrac{x^2 + 2x - 3}{x^2 - 4x + 4}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptote', element: equation, key: ['x = 2'] }
+          - { id: ha, label: 'Horizontal asymptote', element: equation, key: ['y = 1'] }
+          - { id: cross, label: 'Where the graph crosses its horizontal asymptote', element: point, key: ['(\frac{7}{6}, 1)'] }
+          - { id: xint, label: '$x$-intercepts', element: point, key: ['(-3, 0)', '(1, 0)'] }
+  solution: |
+    The bottom is $(x - 2)^2$: vertical asymptote $x = 2$, with $y \to +\infty$ on both sides (the top is 5 there and the bottom is positive). Equal degrees: $y \to 1$.
+
+    The graph crosses $y = 1$ where $x^2 + 2x - 3 = x^2 - 4x + 4$, that is $6x = 7$: at $\left(\dfrac{7}{6}, 1\right)$. The top is $(x + 3)(x - 1)$: $x$-intercepts $(-3, 0)$ and $(1, 0)$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        f = (x**2 + 2*x - 3)/(x**2 - 4*x + 4)
+        L = limit(f, x, oo)
+        cx = solve(f - L, x)
+        return {"a": [Eq(x, solve(x**2 - 4*x + 4, x)[0]), Eq(y, L), Tuple(cx[0], L), Tuple(*[Tuple(r, 0) for r in solve(x**2 + 2*x - 3, x)])]}
+
+# Rating: rearranging to a single fraction compared with 0 (not multiplying through), then a sign diagram with three critical values; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.rational.inequality-against-one
+  title: "Solving (x² − 3x)/(x² − 4) > 1"
+  skills: { primary: spec.functions.rational }
+  subsection: "Intercepts and sign"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Solve $\dfrac{x^2 - 3x}{x^2 - 4} > 1$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(-\infty, -2) \cup (\frac{4}{3}, 2)' }
+  solution: |
+    Subtract 1: $\dfrac{x^2 - 3x - (x^2 - 4)}{x^2 - 4} = \dfrac{4 - 3x}{(x - 2)(x + 2)} > 0$.
+
+    Critical values: $-2$, $\dfrac{4}{3}$, $2$. Testing each interval: positive for $x < -2$, negative on $\left(-2, \dfrac{4}{3}\right)$, positive on $\left(\dfrac{4}{3}, 2\right)$, negative for $x > 2$. So $x < -2$ or $\dfrac{4}{3} < x < 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve_univariate_inequality((x**2 - 3*x)/(x**2 - 4) > 1, x, relational=False)}
+
+# Rating: composing a rational function with itself gives y = x, with the domain restriction leaving a hole; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.rational.composite-with-a-hole
+  title: "The Graph of f(f(x)) for (x + 1)/(x − 1)"
+  skills: { primary: spec.functions.rational, secondary: [spec.functions.composition] }
+  subsection: "Sketching rational functions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    $f(x) = \dfrac{x + 1}{x - 1}$, $x \ne 1$. Give these features of the graph of $y = f(f(x))$. Enter None for a feature it doesn't have.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: [] }
+          - { id: hole, label: 'Hole (missing point)', element: point, key: ['(1, 1)'] }
+  solution: |
+    $f(f(x)) = \dfrac{\frac{x + 1}{x - 1} + 1}{\frac{x + 1}{x - 1} - 1} = \dfrac{2x}{2} = x$. But $f(f(x))$ exists only where $x \ne 1$ (so $f(x)$ exists) and $f(x) \ne 1$ (which is always true, since $x + 1 \ne x - 1$).
+
+    So the graph is the line $y = x$ with the single point $(1, 1)$ missing: no asymptotes, one hole.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda t: (t + 1)/(t - 1)
+        g = simplify(f(f(x)))
+        bad = set(solve(x - 1, x)) | set(solve(f(x) - 1, x))
+        assert len(bad) == 1
+        b = bad.pop()
+        return {"a": ["None", Tuple(b, g.subs(x, b))]}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: the range is all reals exactly when y(x² + c) = x − 1 is solvable for every y, a discriminant in y; nearest anchor: no ordering of ℂ (1760).
+- id: spec.functions.rational.every-value-taken
+  title: "When (x − 1)/(x² + c) Takes Every Value"
+  skills: { primary: spec.functions.rational, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Sketching rational functions"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    Find every real $c$ for which $y = \dfrac{x - 1}{x^2 + c}$ has two vertical asymptotes and its range is all real numbers.
+  parts:
+    - id: a
+      answer: { type: interval, variable: c, key: '(-\infty, -1)' }
+  solution: |
+    Two vertical asymptotes need $c < 0$, and $c \ne -1$ (otherwise $x - 1$ cancels with a factor of $x^2 - 1$, leaving one asymptote and a hole).
+
+    A value $y$ is taken when $y(x^2 + c) = x - 1$, that is $yx^2 - x + (cy + 1) = 0$, has a real solution $x$ (not a zero of the bottom, which can't happen as it would force $x = 1$, $c = -1$). For $y \ne 0$ this needs
+    $$1 - 4y(cy + 1) \ge 0, \quad\text{that is}\quad -4cy^2 - 4y + 1 \ge 0.$$
+    With $c < 0$ this quadratic in $y$ opens upward; it is $\ge 0$ for every $y$ exactly when its discriminant $16 + 16c \le 0$, that is $c \le -1$. ($y = 0$ is taken at $x = 1$.) Excluding $c = -1$: $c < -1$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        yv = symbols("yv", real=True)
+        def ok(cv):
+            f = (x - 1)/(x**2 + cv)
+            n, d = fraction(cancel(f))
+            if len(solve(d, x)) != 2:
+                return False
+            disc = discriminant(Poly(yv*x**2 - x + (cv*yv + 1), x))
+            return solve_univariate_inequality(disc >= 0, yv, relational=False) == S.Reals
+        grid = [Rational(j, 4) for j in range(-16, 9)]
+        good = [g for g in grid if ok(g)]
+        assert max(good) == Rational(-5, 4) and not ok(-1) and not ok(Rational(-3, 4)) and min(good) == -4
+        return {"a": Interval.open(-oo, -1)}
+
+# Rating: the turning points sit symmetrically about the vertical asymptote, which fixes r, then a divided form for p and q; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.rational.from-two-turning-points
+  title: "A Rational Function From Its Turning Points"
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    $y = \dfrac{x^2 + px + q}{x - r}$ has a local minimum at $(3, 8)$ and a local maximum at $(-1, 0)$. Find $p$, $q$ and $r$.
+  parts:
+    - id: a
+      prompt: $p, q, r$ in order
+      answer: { type: list, key: ['2', '1', '1'] }
+  solution: |
+    Divide: $y = x + (p + r) + \dfrac{A}{x - r}$, where $A = r^2 + pr + q$. Then $y' = 1 - \dfrac{A}{(x - r)^2} = 0$ at $x = r \pm \sqrt{A}$: the turning points are symmetric about $x = r$. So $r = \dfrac{3 + (-1)}{2} = 1$ and $\sqrt{A} = 2$, $A = 4$.
+
+    Then $y(3) = 3 + p + 1 + \dfrac{4}{2} = 8$, so $p = 2$, and $A = 1 + 2 + q = 4$ gives $q = 1$. Check: $y(-1) = -1 + 3 - 2 = 0$. ✓ (So $y = \dfrac{(x + 1)^2}{x - 1}$.)
+  verify: |
+    def answers():
+        x, p, q, r = symbols("x p q r", real=True)
+        f = (x**2 + p*x + q)/(x - r)
+        fp = together(diff(f, x))
+        s = solve([f.subs(x, 3) - 8, f.subs(x, -1), fraction(fp)[0].subs(x, 3)], [p, q, r], dict=True)
+        good = [v for v in s if simplify(fraction(fp)[0].subs(v).subs(x, -1)) == 0 and v[r] not in (3, -1)]
+        assert len(good) == 1
+        v = good[0]
+        g = f.subs(v)
+        assert diff(g, x, 2).subs(x, 3) > 0 and diff(g, x, 2).subs(x, -1) < 0
+        return {"a": [v[p], v[q], v[r]]}
+
+# Rating: writing the function about its asymptote, finding both turning points in terms of k, then a distance condition; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.rational.turning-points-ten-apart
+  title: "Turning Points 10 Apart"
+  skills: { primary: spec.functions.rational }
+  subsection: "Sketching rational functions"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    $y = \dfrac{x^2 - 2x + k}{x - 1}$, with $k > 1$. Its two turning points are 10 apart. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '6' }
+  solution: |
+    $x^2 - 2x + k = (x - 1)^2 + (k - 1)$, so $y = (x - 1) + \dfrac{k - 1}{x - 1}$. With $m = \sqrt{k - 1}$, $y' = 1 - \dfrac{m^2}{(x - 1)^2} = 0$ at $x = 1 \pm m$, where $y = \pm 2m$.
+
+    The turning points $(1 + m, 2m)$ and $(1 - m, -2m)$ differ by $(2m, 4m)$, so they are $\sqrt{4m^2 + 16m^2} = 2\sqrt{5}\,m$ apart. $2\sqrt{5}\,m = 10$ gives $m^2 = 5$, so $k = 6$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        k = symbols("k", positive=True)
+        f = (x**2 - 2*x + k)/(x - 1)
+        crit = solve(diff(f, x), x)
+        P = [Matrix([c, f.subs(x, c)]) for c in crit]
+        d2 = simplify((P[0] - P[1]).dot(P[0] - P[1]))
+        return {"a": [v for v in solve(d2 - 100, k) if v > 1][0]}
+
+# Rating: a line through the origin touches the curve when a quadratic has a repeated root, excluding the parallel slope; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.rational.tangents-from-the-origin
+  title: "Lines Through the Origin Touching (x² + 4)/(x − 1)"
+  skills: { primary: spec.functions.rational, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Sketching rational functions"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    The line $y = mx$ touches the graph of $y = \dfrac{x^2 + 4}{x - 1}$ (meets it at exactly one point, without crossing). Find every possible $m$.
+  parts:
+    - id: a
+      prompt: $m =$
+      answer: { type: set, key: ['-8 + 4\sqrt{5}', '-8 - 4\sqrt{5}'], form: [exact] }
+  solution: |
+    Meeting points satisfy $x^2 + 4 = mx(x - 1)$, that is $(1 - m)x^2 + mx + 4 = 0$ (with $x \ne 1$, which never solves it: $1 - m + m + 4 = 5$).
+
+    If $m = 1$, this is $x + 4 = 0$: one point, but the line is parallel to the oblique asymptote $y = x + 1$ and crosses the curve there. Otherwise the line touches when the quadratic has a repeated root: $m^2 - 16(1 - m) = 0$, so $m^2 + 16m - 16 = 0$ and $m = -8 \pm 4\sqrt{5}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        m = symbols("m", real=True)
+        q = expand(x**2 + 4 - m*x*(x - 1))
+        ms = [v for v in solve(discriminant(Poly(q, x)), m) if v != 1]
+        return {"a": ms}
