@@ -252,7 +252,7 @@
     import math
     def answers():
         best = max(math.atan2(4 + 2*math.sin(2*math.pi*k/36000), 2*math.cos(2*math.pi*k/36000)) for k in range(36000))
-        return {"a": nsimplify(round(best/math.pi, 6))*pi}
+        return {"a": Rational(str(best/math.pi)).limit_denominator(100)*pi}
 
 # Rating: identifying the line y = x, then a perpendicular distance from a point (vector projection or calculus); nearest anchor: a vector projection for the distance to a line (1500).
 - id: spec.complex.loci.nearest-point-on-a-bisector
@@ -335,8 +335,9 @@
   verify: |
     def answers():
         x, y = symbols("x y", real=True)
+        u = symbols("u")
         line = solve(expand(x**2 + y**2 - ((x - 4)**2 + y**2)), x)[0]
-        return {"a": integrate(2*sqrt(4 - (x - 2)**2), (x, 0, line))}
+        return {"a": integrate(2*sqrt(4 - u**2), (u, -2, line - 2))}
 
 # Rating: the extreme distances between two circles lie along the line of centers; nearest anchor: a three-set Venn count (1420), two ideas.
 - id: spec.complex.loci.two-circles-gap
@@ -463,10 +464,10 @@
     By symmetry in the line $y = x$, the other half is the same. The area is $\dfrac{\pi}{2} - 1$.
   verify: |
     def answers():
-        x = symbols("x", real=True)
-        top = sqrt(1 - (x - 1)**2)
-        bottom = 1 - sqrt(1 - x**2)
-        return {"a": simplify(integrate(top - bottom, (x, 0, 1)))}
+        u = symbols("u")
+        top = integrate(sqrt(1 - u**2), (u, -1, 0))
+        bottom = 1 - integrate(sqrt(1 - u**2), (u, 0, 1))
+        return {"a": simplify(top - bottom)}
 
 # Rating: the region switches from an arc to a line at π/3, so it splits into a sector and a triangle; nearest anchor: a circle through two corners of a square (1550), with a split region.
 - id: spec.complex.loci.sector-cut-by-a-line
@@ -642,7 +643,8 @@
         disc = discriminant(q, t)
         tangent = [v for v in solve(disc, k) if v < 5][0]
         prod = Poly(q, t).coeff_monomial(1)/Poly(q, t).coeff_monomial(t**2)
-        region = solve_univariate_inequality(prod <= 0, k, relational=False)
+        kr = symbols("kr", real=True)
+        region = solve_univariate_inequality(prod.subs(k, kr) <= 0, kr, relational=False).intersect(Interval.open(0, oo))
         def count(kv):
             return len([r for r in Poly(q.subs(k, kv), t).nroots() if abs(complex(r).imag) < 1e-12 and complex(r).real > 1e-12])
         assert count(Rational(1, 2)) == 0 and count(tangent) >= 1 and count(3) == 2 and count(5) == 1 and count(9) == 1
