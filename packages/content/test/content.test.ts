@@ -84,6 +84,12 @@ describe("validation catches bad content", () => {
     expect(buildContent(contentDir).warnings.join("\n")).toMatch(/spec\.complex\.roots: no tutorial$/m);
   });
 
+  it("a tutorial that states its prerequisites in the body (SPEC §3.1)", () => {
+    const path = (d: string) => join(d, "tutorials/specialist/spec.vectors-2d.projection.md");
+    const r = buildWith((d) => replaceIn(path(d), "## Key ideas\n\n", "## Key ideas\n\nThis tutorial uses [vectors](/specialist/learn/spec.vectors-2d.geometric).\n\n"));
+    expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection\.md.*"This tutorial uses…" states prerequisites/);
+  });
+
   it("an unknown skill on a question", () => {
     const r = buildWith((d) => fixture(d, projectionQuestion("['\\frac{12}{5}', '\\frac{16}{5}']", "spec.geometry.nope")));
     expect(r.errors.join("\n")).toMatch(/unknown skill spec\.geometry\.nope/);

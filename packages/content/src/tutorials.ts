@@ -26,6 +26,8 @@ export interface Tutorial {
 }
 
 const REQUIRED_HEADINGS = ["## Key ideas", "## Method", "## Worked examples"];
+/** A sentence that lists what a tutorial relies on, which the prerequisites row already shows (SPEC §3.1). */
+const PREREQ_SENTENCE = /\b(This tutorial (uses|builds on|assumes|relies on|needs|requires)|This (section )?builds on|You (will )?need to know|Before reading this)\b/i;
 export const PROSE_WARN = 1000;
 export const PROSE_MAX = 1500;
 
@@ -78,6 +80,8 @@ export function loadTutorials(contentDir: string, course: string, skillDotPoints
     if (watchOut && (watchOut.match(/^- /gm) ?? []).length > 3) errors.push(`${where}: "Watch out" has more than three points`);
     // Metadata (dot points, prerequisites) is rendered from the curriculum, not written in the body (SPEC §3.1, §16.1).
     if (!markdown.startsWith("## Key ideas")) errors.push(`${where}: the body must start at "## Key ideas"; dot points and prerequisites are shown from the curriculum`);
+    const prereqLine = PREREQ_SENTENCE.exec(markdown);
+    if (prereqLine) errors.push(`${where}: "${prereqLine[0]}…" states prerequisites; the page shows them from the curriculum`);
     for (const t of terms) {
       const key = t.term.toLowerCase();
       if (termOwner.has(key)) errors.push(`${where}: glossary term "${t.term}" is already defined by ${termOwner.get(key)}`);
