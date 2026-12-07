@@ -248,7 +248,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Length budget: about **400–1000 words of prose** per tutorial, not counting worked examples, formulas and diagrams. The build warns above 1000 and fails above 1500.
 - Use a formula, a table or a diagram where it is clearer than a paragraph, but explain it in words too; it doesn't replace the explanation.
 - Don't re-teach a suggested prerequisite. Link to that skill's tutorial instead.
-- **No metadata in the body** (§16.1). The tutorial page shows the skill's dot points and prerequisites as a metadata row built from the curriculum; the Markdown starts at "Key ideas". The build rejects anything before it.
+- **No metadata in the body** (§16.1). The tutorial page shows the skill's dot points and prerequisites as a metadata row built from the curriculum; the Markdown starts at "Key ideas". The build rejects anything before it. The body doesn't list prerequisites either ("This tutorial uses …"); link an earlier tutorial where its idea is used instead. The build rejects such a sentence.
 
 **Every technical term is explained**
 - Each technical term or symbol is defined at first use: **bold** term, then a one-line plain-English definition, plus notation if any (e.g. **permutation**: an ordered arrangement; ${}^nP_r$).
