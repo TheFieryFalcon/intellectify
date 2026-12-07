@@ -27,7 +27,7 @@
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
   import { isPublicPath } from "$lib/routes";
-  import { SITE_DESCRIPTION } from "$lib/seo";
+  import { SITE_DESCRIPTION, setDescription } from "$lib/seo";
 
   let { children } = $props();
   startSession();
@@ -71,6 +71,9 @@
     return () => clearTimeout(t);
   });
 
+  // One description tag per page (SPEC §16.5b): index.html ships the site's, and each page sets its own in it.
+  $effect(() => setDescription(document, page.data.meta?.description ?? SITE_DESCRIPTION));
+
   const publicRoute = $derived(isPublicPath(page.url.pathname));
   $effect(() => {
     if (session.ready && !session.user && !publicRoute) goto(`/login?next=${encodeURIComponent(page.url.pathname + page.url.search)}`, { replaceState: true });
@@ -89,7 +92,7 @@
 </script>
 
 <!-- A page's own description (its load's `meta`), else the site's (SPEC §16.5b). -->
-<svelte:head><meta name="description" content={page.data.meta?.description ?? SITE_DESCRIPTION} />{@html colorCss}</svelte:head>
+<svelte:head>{@html colorCss}</svelte:head>
 
 <!-- On the Lemmas hub the whole page, header included, takes the archive look (SPEC §13.11). -->
 <div class="page" class:archive={onHub} data-era={onHub ? stage.era : undefined} data-night={onHub && stage.night ? stage.night : undefined} data-stars={onHub && stage.stars ? stage.stars : undefined}>

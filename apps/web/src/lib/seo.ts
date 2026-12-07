@@ -1,12 +1,26 @@
 /**
  * Search (SPEC §16.5b): the site's address, its description and the structured data on the home page.
- * app.html carries the same description (a test keeps them equal); the Worker serves robots.txt and the
+ * app.html carries the same title and description (a test keeps them equal); the Worker serves robots.txt and the
  * sitemap (worker/lib/robots.ts).
  */
 export const SITE = "https://intellectify.net";
 
+/** The home page's title, also index.html's, so a search engine that doesn't run the app still reads it. */
+export const SITE_TITLE = "Intellectify: WACE ATAR Study App for Western Australia";
+
 export const SITE_DESCRIPTION =
   "Practice WACE ATAR Mathematics Specialist skill by skill, from first steps to harder than any exam, with adaptive questions, instant checking and marked written answers.";
+
+/** Puts a page's description in the document's one description tag, adding the tag if it's missing. */
+export function setDescription(doc: Document, description: string): void {
+  let tag = doc.head.querySelector('meta[name="description"]');
+  if (!tag) {
+    tag = doc.createElement("meta");
+    tag.setAttribute("name", "description");
+    doc.head.append(tag);
+  }
+  tag.setAttribute("content", description);
+}
 
 /** schema.org data for search results: the site's name, and what the app is and who it's for. */
 export function siteJsonLd(): string {

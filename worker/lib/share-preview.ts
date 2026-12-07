@@ -168,9 +168,10 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "&#10;");
 
-/** The tags for a page's preview. index.html keeps og:site_name and theme-color. */
+/** The tags for a page's preview and search description. index.html keeps og:site_name and theme-color. */
 export function previewTags(preview: Preview, url: string): string {
   return [
+    `<meta name="description" content="${esc(preview.description)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${esc(preview.title)}" />`,
     `<meta property="og:description" content="${esc(preview.description)}" />`,

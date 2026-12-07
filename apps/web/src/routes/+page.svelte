@@ -12,7 +12,7 @@
   import { computeRollups } from "$lib/practice";
   import { progressFromPublic } from "$lib/public";
   import { session } from "$lib/session.svelte";
-  import { SITE, siteJsonLd } from "$lib/seo";
+  import { SITE, SITE_TITLE, siteJsonLd } from "$lib/seo";
   import { loadShowcase, loadThinkers, type ShowcaseItem, type Thinker } from "$lib/showcase";
   import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
@@ -105,7 +105,7 @@
 </script>
 
 <svelte:head>
-  <title>Intellectify: WACE ATAR Study App for Western Australia</title>
+  <title>{SITE_TITLE}</title>
   <link rel="canonical" href="{SITE}/" />
   {@html siteJsonLd()}
 </svelte:head>

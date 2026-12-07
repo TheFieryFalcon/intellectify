@@ -128,6 +128,9 @@ describe("link previews (SPEC §16.4c)", () => {
     expect(out).not.toContain("Mastery practice");
     expect(out.match(/og:title/g)).toHaveLength(1);
     expect(out.match(/twitter:card/g)).toHaveLength(1);
+    // One search description, the page's own.
+    expect(out.match(/name="description"/g)).toHaveLength(1);
+    expect(out).toContain('<meta name="description" content="Line one&#10;Line two" />');
     expect(out.indexOf("og:title")).toBeLessThan(out.indexOf("</head>"));
   });
 
