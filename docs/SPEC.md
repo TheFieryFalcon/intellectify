@@ -1901,6 +1901,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 - **Clean and academic:** light theme, minimal, plenty of white space. In the spirit of Khan Academy or Brilliant, but the design is original.
 - Rank colors are the main accent: Unranked gray, Bronze, Silver, Gold, Platinum, Diamond.
 - Typography is tuned for math: KaTeX output, and math fields at matching sizes.
+- **Logo:** Euclid's *Elements* I.1, the first proposition of the first mathematics text: two compass arcs raise an equilateral triangle on a given line, and the triangle's three corners make ∴ (therefore). It stands for building from first principles and reasoning to a conclusion, not recall. In the header it sits before the name in the accent color, so dark mode and an equipped color theme recolor it (`lib/components/Logo.svelte`). The favicon is the same drawing in white on an accent-blue (#3157c8) rounded tile (`static/favicon.svg`); `scripts/make-icons.mjs` renders `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180) and the 192 and 512 icons in `site.webmanifest` from it. `static/logo.svg` is the mark alone, in accent blue.
 
 ### 16.2 Home = the tech tree
 - After login, the student lands **directly on the course tech tree**. A course switcher sits at the top.

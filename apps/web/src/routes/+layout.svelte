@@ -20,6 +20,7 @@
   import { beforeNavigate, goto } from "$app/navigation";
   import { page, updated } from "$app/state";
   import LevelBadge from "$lib/components/LevelBadge.svelte";
+  import Logo from "$lib/components/Logo.svelte";
   import TierCelebration from "$lib/components/TierCelebration.svelte";
   import TierGem from "$lib/components/TierGem.svelte";
   import { profileFor } from "$lib/profile.svelte";
@@ -95,7 +96,7 @@
 {#if onHub && stage.stars}<Constellations count={stage.stars} />{/if}
 <header>
   <div class="bar">
-    <a class="brand" href="/">Intellectify</a>
+    <a class="brand" href="/"><Logo size={26} />Intellectify</a>
     {#if session.user}
       <nav>
         <a href="/specialist">Specialist</a>
@@ -177,7 +178,7 @@
 <style>
   header { border-bottom: 1px solid var(--line); background: var(--surface); }
   .bar { max-width: 1320px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .brand { font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; }
   nav { display: flex; align-items: baseline; gap: 14px; }
   nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
   nav a.who { font-size: 13px; color: var(--muted); font-weight: 400; }
