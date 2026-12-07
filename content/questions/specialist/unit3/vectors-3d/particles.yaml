@@ -211,7 +211,9 @@
         A = Matrix([2*s, s, 3 - s])
         B = Matrix([5 - u, 1 + u, k*u])
         sol = solve(list(A - B), [s, u, k], dict=True)[0]
-        return {"a": sol[k]}
+        t = symbols("t")
+        meet = solve(list(A.subs(s, t) - B.subs({u: t, k: sol[k]})), t, dict=True)
+        return {"a": sol[k], "b": "yes" if meet else "no"}
 
 # Rating: a nearest point of a path to a fixed point, a quadratic in t; nearest anchor: a vector projection for the distance to a line (1500).
 - id: spec.vectors-3d.particles.nearest-to-a-beacon
@@ -401,7 +403,7 @@
         T = symbols("T", positive=True)
         P = Matrix([T, T, T]) - Matrix([6, 0, 0])
         region = solve_univariate_inequality(P.dot(P) <= 6*T**2, T, relational=False)
-        Tv = region.inf
+        Tv = region.intersect(Interval.open(0, oo)).inf
         return {"a": Tv, "b": list(P.subs(T, Tv)/Tv)}
 
 # Rating: collinearity of three moving points as a 2 × 2 determinant that vanishes, with a degenerate root; nearest anchor: when two reflections commute (1700).

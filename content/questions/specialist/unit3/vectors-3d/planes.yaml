@@ -285,7 +285,9 @@
   verify: |
     def answers():
         k = symbols("k")
-        return {"a": solve(Matrix([2, k, 1]).dot(Matrix([3, -1, 1])), k)[0]}
+        kv = solve(Matrix([2, k, 1]).dot(Matrix([3, -1, 1])), k)[0]
+        on = Matrix([3, -1, 1]).dot(Matrix([1, 0, 2])) == 5
+        return {"a": kv, "b": "in" if on else "off"}
 
 # Rating: the cross product of the normals as the direction, then a point by setting z = 0; nearest anchor: solve XA = X + B (1480).
 - id: spec.vectors-3d.planes.where-two-planes-meet
@@ -371,7 +373,14 @@
         a, b = symbols("a b")
         A = Matrix([1, 0, 1])
         s = solve(list(A + a*Matrix([2, 2, 0]) + b*Matrix([0, 4, 2]) - Matrix(sympify(Px))), [a, b], dict=True)[0]
-        return {"a": s[a], "b": s[b]}
+        la, mu = s[a], s[b]
+        if la > 0 and mu > 0 and la + mu < 1:
+            pos = "inside"
+        elif la >= 0 and mu >= 0 and la + mu <= 1:
+            pos = "edge"
+        else:
+            pos = "outside"
+        return {"a": la, "b": mu, "c": pos}
 
 # Rating: rewriting one equation so the normals match before using the distance formula; nearest anchor: a three-set Venn count (1420).
 - id: spec.vectors-3d.planes.parallel-planes-apart
