@@ -1,0 +1,450 @@
+# Polynomials over the complex numbers (3.1.13, 3.1.14, 3.1.15): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.complex.polynomials.remainder-by-substitution
+  title: "A Remainder Without Dividing"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "The remainder theorem"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { p: 'z^3 - 4z + 7', px: 'z**3 - 4*z + 7', d: 'z - 2', a: 2, v: '7' }
+    - { p: 'z^4 + 3z^2 - 2', px: 'z**4 + 3*z**2 - 2', d: 'z + 1', a: -1, v: '2' }
+    - { p: '2z^3 - z^2 + 5', px: '2*z**3 - z**2 + 5', d: 'z - 3', a: 3, v: '50' }
+  stem: |
+    Find the remainder when ${{p}}$ is divided by ${{d}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    By the remainder theorem, the remainder is $P({{a}}) = {{v}}$.
+  verify: |
+    def answers(p, px, d, a, v):
+        z = symbols("z")
+        q, r = div(Poly(sympify(px), z), Poly(z - a, z))
+        return {"a": r.as_expr()}
+
+- id: spec.complex.polynomials.partner-root
+  title: "The Partner of a Non-Real Root"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1050
+  responseSkills: { reasoning: 1040, reading: 1010, calculation: 1000 }
+  variants:
+    - { r: '3 - 2i', rx: '3 - 2*I', v: '3 + 2i' }
+    - { r: '-1 + 4i', rx: '-1 + 4*I', v: '-1 - 4i' }
+    - { r: '5i', rx: '5*I', v: '-5i' }
+  stem: |
+    $P(z)$ has real coefficients and $P({{r}}) = 0$. Which other number must be a root of $P$?
+  parts:
+    - id: a
+      answer: { type: complex, key: '{{v}}' }
+  solution: |
+    By the conjugate root theorem, the conjugate ${{v}}$ is also a root.
+  verify: |
+    def answers(r, rx, v):
+        z = symbols("z")
+        a = sympify(rx)
+        P = expand((z - a)*(z - conjugate(a)))
+        assert all(c.is_real for c in Poly(P, z).all_coeffs())
+        return {"a": [s for s in solve(P, z) if simplify(s - a) != 0][0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.complex.polynomials.find-k-for-a-factor
+  title: "Finding k So That z − 2 Is a Factor"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "The factor theorem"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { p: 'z^3 + kz^2 - 4z + 12', px: 'z**3 + k*z**2 - 4*z + 12', d: 'z - 2', a: 2, v: '-3' }
+    - { p: '2z^3 - z^2 + kz - 6', px: '2*z**3 - z**2 + k*z - 6', d: 'z + 1', a: -1, v: '-9' }
+    - { p: 'z^4 - kz + 6', px: 'z**4 - k*z + 6', d: 'z - 1', a: 1, v: '7' }
+  stem: |
+    ${{d}}$ is a factor of ${{p}}$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    By the factor theorem, $P({{a}}) = 0$. This is a linear equation in $k$, with solution $k = {{v}}$.
+  verify: |
+    def answers(p, px, d, a, v):
+        z, k = symbols("z k")
+        q, r = div(Poly(sympify(px), z), Poly(z - a, z))
+        return {"a": solve(r.as_expr(), k)[0]}
+
+- id: spec.complex.polynomials.remainder-on-dividing-by-z-minus-i
+  title: "Remainder on Dividing by z − i"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "The remainder theorem"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  stem: |
+    Find the remainder when $z^3 + 2z + 1$ is divided by $z - i$.
+  parts:
+    - id: a
+      answer: { type: complex, key: '1 + i' }
+  solution: |
+    The remainder is $P(i) = i^3 + 2i + 1 = -i + 2i + 1 = 1 + i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        q, r = div(Poly(z**3 + 2*z + 1, z), Poly(z - I, z))
+        return {"a": expand(r.as_expr())}
+
+- id: spec.complex.polynomials.quartic-from-two-roots
+  title: "The Real Quartic With Roots 1 + i and 2i"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    $P(z) = z^4 + az^3 + bz^2 + cz + d$ has real coefficients, and $1 + i$ and $2i$ are roots. Find $a$, $b$, $c$ and $d$.
+  parts:
+    - id: a
+      prompt: $a, b, c, d$ in order
+      answer: { type: list, key: ['-2', '6', '-8', '8'] }
+  solution: |
+    The coefficients are real, so $1 - i$ and $-2i$ are roots too: four roots for a quartic. The pairs give $z^2 - 2z + 2$ and $z^2 + 4$, so
+    $$P(z) = (z^2 - 2z + 2)(z^2 + 4) = z^4 - 2z^3 + 6z^2 - 8z + 8.$$
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = [1 + I, 2*I]
+        P = expand(prod([(z - r)*(z - conjugate(r)) for r in rs]))
+        cs = Poly(P, z).all_coeffs()
+        return {"a": cs[1:]}
+
+- id: spec.complex.polynomials.two-conditions-two-unknowns
+  title: "a and b From a Factor and a Remainder"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "The factor theorem"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    $P(z) = 2z^3 + az^2 + bz - 6$. $z - 1$ is a factor of $P(z)$, and the remainder when $P(z)$ is divided by $z + 2$ is $-12$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    $P(1) = 2 + a + b - 6 = 0$, so $a + b = 4$. $P(-2) = -16 + 4a - 2b - 6 = -12$, so $2a - b = 5$. Adding: $3a = 9$, so $a = 3$ and $b = 1$.
+  verify: |
+    def answers():
+        z, a, b = symbols("z a b")
+        P = 2*z**3 + a*z**2 + b*z - 6
+        s = solve([P.subs(z, 1), P.subs(z, -2) + 12], [a, b], dict=True)[0]
+        return {"a": s[a], "b": s[b]}
+
+- id: spec.complex.polynomials.prove-conjugate-roots
+  title: "Proving the Conjugate Root Theorem for a Cubic"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1350
+  bookwork: true
+  responseSkills: { reasoning: 1340, proof: 1340, clarity: 1300 }
+  stem: |
+    $P(z) = az^3 + bz^2 + cz + d$, where $a$, $b$, $c$ and $d$ are real, and $P(\alpha) = 0$. Prove that $P(\bar{\alpha}) = 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: conj, description: "Takes the conjugate of P(α) = 0, getting the conjugate of the sum equal to 0", points: 1, dimension: reasoning }
+          - { id: rules, description: "Uses that the conjugate of a sum is the sum of conjugates and of a product (or power) is the product of conjugates", points: 2, dimension: reasoning }
+          - { id: real, description: "Uses that each real coefficient equals its own conjugate", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes the result is P(ᾱ) = 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $a\alpha^3 + b\alpha^2 + c\alpha + d = 0$. Take the conjugate of both sides; the conjugate of 0 is 0. The conjugate of a sum is the sum of the conjugates and the conjugate of a product is the product of the conjugates, so $\overline{\alpha^3} = \bar{\alpha}^3$ and so on. A real number is its own conjugate, so $\bar{a} = a$, and likewise for $b$, $c$, $d$. Therefore
+    $$a\bar{\alpha}^3 + b\bar{\alpha}^2 + c\bar{\alpha} + d = 0,$$
+    that is, $P(\bar{\alpha}) = 0$.
+
+# ─────────────── Tier 3 ───────────────
+# Rating: finding an integer root among the divisors of 39, then dividing and solving a quadratic with complex roots; nearest anchor: a three-set Venn count (1420), two ideas.
+- id: spec.complex.polynomials.cubic-with-a-hidden-real-root
+  title: "Solving z³ − z² + z + 39 = 0"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Solving polynomial equations"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Solve $z^3 - z^2 + z + 39 = 0$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['-3', '2 + 3i', '2 - 3i'] }
+  solution: |
+    An integer root divides 39. Trying: $P(-3) = -27 - 9 - 3 + 39 = 0$, so $z + 3$ is a factor. Dividing,
+    $$z^3 - z^2 + z + 39 = (z + 3)(z^2 - 4z + 13).$$
+    $z^2 - 4z + 13 = 0$ gives $z = \dfrac{4 \pm \sqrt{16 - 52}}{2} = 2 \pm 3i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**3 - z**2 + z + 39, z)}
+
+# Rating: the conjugate pair gives one quadratic factor, then division and a second quadratic with a surd; nearest anchor: a cubic with the root 1 + 2i (Unit 2, 1500).
+- id: spec.complex.polynomials.quartic-from-one-root
+  title: "Solving z⁴ − 2z³ − 2z + 15 = 0 Given the Root 2 − i"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Solving polynomial equations"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $2 - i$ is a root of $z^4 - 2z^3 - 2z + 15 = 0$. Find all four roots.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['2 - i', '2 + i', '-1 + \sqrt{2}i', '-1 - \sqrt{2}i'], form: [exact] }
+  solution: |
+    The coefficients are real, so $2 + i$ is a root, giving the factor $z^2 - 4z + 5$. Comparing coefficients in
+    $$z^4 - 2z^3 + 0z^2 - 2z + 15 = (z^2 - 4z + 5)(z^2 + pz + 3)$$
+    (constant terms: $5 \times 3 = 15$): the $z^3$ terms give $p - 4 = -2$, so $p = 2$. Check the $z^2$ term: $3 - 4p + 5 = 0$. ✓
+
+    $z^2 + 2z + 3 = 0$ gives $z = -1 \pm \sqrt{2}i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        P = z**4 - 2*z**3 - 2*z + 15
+        assert simplify(P.subs(z, 2 - I)) == 0
+        return {"a": solve(P, z)}
+
+# Rating: realizing the remainder on dividing by a quadratic is linear, az + b, and using two remainder-theorem values; nearest anchor: solve XA = X + B (1480).
+- id: spec.complex.polynomials.remainder-by-a-quadratic
+  title: "Remainder on Dividing by z² − 1"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "The remainder theorem"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    A polynomial $P(z)$ leaves remainder 5 when divided by $z - 1$ and remainder $-3$ when divided by $z + 1$. Find the remainder when $P(z)$ is divided by $z^2 - 1$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '4z + 1', vars: { z: {} } }
+  solution: |
+    Dividing by the quadratic $z^2 - 1$ leaves a remainder of degree at most 1: $P(z) = (z^2 - 1)Q(z) + az + b$.
+
+    $z = 1$: $P(1) = a + b = 5$. $z = -1$: $P(-1) = -a + b = -3$. So $b = 1$, $a = 4$, and the remainder is $4z + 1$.
+  verify: |
+    def answers():
+        z, a, b = symbols("z a b")
+        c0, c1 = symbols("c0 c1")
+        P = (z**2 - 1)*(c0 + c1*z) + a*z + b
+        s = solve([P.subs(z, 1) - 5, P.subs(z, -1) + 3], [a, b], dict=True)[0]
+        return {"a": s[a]*z + s[b]}
+
+# Rating: noticing the coefficients aren't real, so the conjugate isn't a root, and using the sum of roots or a factor; nearest anchor: solve 2z − iz̄ = 3 + 3i (Unit 2) and a three-set Venn count (1420).
+- id: spec.complex.polynomials.no-conjugate-partner
+  title: "The Other Root of z² − (3 + 2i)z + 1 + 3i"
+  skills: { primary: spec.complex.polynomials, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390, synthesis: 1380 }
+  stem: |
+    $1 + i$ is a root of $z^2 - (3 + 2i)z + 1 + 3i = 0$. Find the other root.
+  parts:
+    - id: a
+      answer: { type: complex, key: '2 + i' }
+  solution: |
+    The coefficients are not all real, so the conjugate $1 - i$ need not be a root (and isn't). Instead, factor: $z^2 - (3 + 2i)z + 1 + 3i = (z - (1 + i))(z - \beta)$. Comparing the $z$ terms, $(1 + i) + \beta = 3 + 2i$, so $\beta = 2 + i$.
+
+    Check with the constant term: $(1 + i)(2 + i) = 2 + i + 2i - 1 = 1 + 3i$. ✓
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = solve(z**2 - (3 + 2*I)*z + 1 + 3*I, z)
+        return {"a": [r for r in rs if simplify(r - (1 + I)) != 0][0]}
+
+# Rating: building P with an unknown leading coefficient from two roots and the conjugate theorem, then using P(0); nearest anchor: a three-set Venn count (1420).
+- id: spec.complex.polynomials.cubic-from-roots-and-a-value
+  title: "P(2) for a Cubic Known From Two Roots and P(0)"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    $P$ is a cubic with real coefficients, $P(1) = 0$, $P(2 + i) = 0$ and $P(0) = 10$. Find $P(2)$.
+  parts:
+    - id: a
+      prompt: $P(2) =$
+      answer: { type: numeric, key: '-2' }
+  solution: |
+    $2 - i$ is also a root, so $P(z) = k(z - 1)(z^2 - 4z + 5)$ for some real $k$. $P(0) = k(-1)(5) = -5k = 10$, so $k = -2$. Then $P(2) = -2(1)(4 - 8 + 5) = -2$.
+  verify: |
+    def answers():
+        z, k = symbols("z k")
+        P = k*(z - 1)*(z - (2 + I))*(z - (2 - I))
+        kk = solve(expand(P.subs(z, 0)) - 10, k)[0]
+        return {"a": expand(P.subs({k: kk, z: 2}))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: a quartic with no root given, where u = z² − 2z turns it into a quadratic; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.polynomials.quartic-by-substitution
+  title: "Solving z⁴ − 4z³ + 9z² − 10z + 6 = 0"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Solving polynomial equations"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Solve $z^4 - 4z^3 + 9z^2 - 10z + 6 = 0$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['1 + i', '1 - i', '1 + \sqrt{2}i', '1 - \sqrt{2}i'], form: [exact] }
+  solution: |
+    No rational root works ($\pm 1, \pm 2, \pm 3, \pm 6$ all fail). But $(z^2 - 2z)^2 = z^4 - 4z^3 + 4z^2$, so
+    $$z^4 - 4z^3 + 9z^2 - 10z + 6 = (z^2 - 2z)^2 + 5(z^2 - 2z) + 6.$$
+    With $u = z^2 - 2z$: $u^2 + 5u + 6 = 0$, so $u = -2$ or $u = -3$.
+    - $z^2 - 2z + 2 = 0$: $z = 1 \pm i$;
+    - $z^2 - 2z + 3 = 0$: $z = 1 \pm \sqrt{2}i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**4 - 4*z**3 + 9*z**2 - 10*z + 6, z)}
+
+# Rating: the remainder by z² + 1 is az + b, found from P(±i) with de Moivre on (1 ± i)¹⁰⁰; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.polynomials.remainder-of-a-high-power
+  title: "Remainder of (z + 1)¹⁰⁰ on Dividing by z² + 1"
+  skills: { primary: spec.complex.polynomials, secondary: [spec.complex.de-moivre] }
+  subsection: "The remainder theorem"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    Find the remainder when $(z + 1)^{100}$ is divided by $z^2 + 1$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-2^{50}', vars: { z: {} } }
+  solution: |
+    $(z + 1)^{100} = (z^2 + 1)Q(z) + az + b$. The roots of $z^2 + 1$ are $\pm i$, so
+    $$(1 + i)^{100} = ai + b, \qquad (1 - i)^{100} = -ai + b.$$
+    By de Moivre, $(1 \pm i)^{100} = \left(\sqrt{2}\right)^{100}\operatorname{cis}\left(\pm 25\pi\right) = 2^{50} \times (-1) = -2^{50}$. So $a = 0$ and $b = -2^{50}$: the remainder is the constant $-2^{50}$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        q, r = div(Poly((z + 1)**100, z), Poly(z**2 + 1, z))
+        return {"a": r.as_expr()}
+
+# Rating: a real root of a polynomial with complex coefficients must make both the real and imaginary parts vanish; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.complex.polynomials.real-roots-of-a-complex-cubic
+  title: "A Complex Cubic With Real Roots"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Solving polynomial equations"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    $P(z) = z^3 - (1 + i)z^2 + (i - 2)z + 2i$ has at least one real root. Find all three roots.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['2', '-1', 'i'] }
+  solution: |
+    For real $x$, split $P(x)$ into real and imaginary parts:
+    $$P(x) = (x^3 - x^2 - 2x) + i(-x^2 + x + 2).$$
+    A real root makes both parts 0. The imaginary part gives $x^2 - x - 2 = 0$, so $x = 2$ or $x = -1$. The real part is $x(x^2 - x - 2)$, which is 0 for both. So $2$ and $-1$ are roots.
+
+    Then $P(z) = (z - 2)(z + 1)(z - \gamma)$. The constant terms give $2\gamma = 2i$ (from $-(-2)(1)\gamma$), so $\gamma = i$. Check the $z^2$ term: $-(2 - 1 + i) = -(1 + i)$. ✓
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**3 - (1 + I)*z**2 + (I - 2)*z + 2*I, z)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: writing z = (z − 1) + 1 and expanding binomially so the remainder is visible; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.complex.polynomials.remainder-by-a-repeated-factor
+  title: "Remainder of z¹⁰⁰ on Dividing by (z − 1)²"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "The remainder theorem"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Find the remainder when $z^{100}$ is divided by $(z - 1)^2$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '100z - 99', vars: { z: {} } }
+  solution: |
+    The remainder theorem alone gives only one condition (at $z = 1$), but the remainder $az + b$ has two unknowns. Instead, write $z = (z - 1) + 1$ and expand binomially:
+    $$z^{100} = 1 + 100(z - 1) + \binom{100}{2}(z - 1)^2 + \dots + (z - 1)^{100}.$$
+    Every term from the third on is a multiple of $(z - 1)^2$. So the remainder is $1 + 100(z - 1) = 100z - 99$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        q, r = div(Poly(z**100, z), Poly((z - 1)**2, z))
+        return {"a": r.as_expr()}
+
+# Rating: a parity argument with multiplicities, matching each non-real root with its conjugate; nearest anchor: every vector is λa + μb in exactly one way (1700).
+- id: spec.complex.polynomials.odd-degree-real-root
+  title: "Every Real Polynomial of Odd Degree Has a Real Root"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Conjugate roots of real polynomials"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    You may use that a polynomial of degree $n$ has exactly $n$ complex roots, counting repeats. Prove that a polynomial of odd degree with real coefficients has at least one real root.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: pair, description: "Uses the conjugate root theorem: each non-real root α has the partner ᾱ ≠ α", points: 1, dimension: reasoning }
+          - { id: multiplicity, description: "Deals with repeats: dividing out the real factor (z − α)(z − ᾱ) leaves a real polynomial, so α and ᾱ appear equally often", points: 2, dimension: reasoning }
+          - { id: count, description: "Concludes the non-real roots number an even total", points: 1, dimension: reasoning }
+          - { id: conclude, description: "An odd total minus an even count leaves at least one real root", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $P$ have real coefficients and odd degree $n$. Remove non-real roots in pairs: if $\alpha$ is a non-real root, then so is $\bar{\alpha} \ne \alpha$ (conjugate root theorem), and
+    $$P(z) = (z - \alpha)(z - \bar{\alpha})Q(z) = \left(z^2 - 2\operatorname{Re}(\alpha)z + |\alpha|^2\right)Q(z).$$
+    The quadratic has real coefficients, so $Q$ (the quotient of dividing one real polynomial by another) has real coefficients too, and degree $n - 2$. Repeat with $Q$.
+
+    Each step removes two roots and keeps the degree odd. The process must stop, and it stops only when the polynomial left has no non-real roots. Its degree is odd, so at least 1, so it has a root, and that root is real. It is also a root of $P$.
+
+# Rating: substituting u = z², using the product of the u-roots, and checking the real-root case separately; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.complex.polynomials.all-roots-on-the-unit-circle
+  title: "When Every Root of z⁴ + az² + 1 Has Modulus 1"
+  skills: { primary: spec.complex.polynomials, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Solving polynomial equations"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    $a$ is real. Find every $a$ for which every root of $z^4 + az^2 + 1 = 0$ has modulus 1.
+  parts:
+    - id: a
+      answer: { type: interval, variable: a, key: '[-2, 2]' }
+  solution: |
+    Let $u = z^2$: $u^2 + au + 1 = 0$. Every root $z$ has $|z| = 1$ exactly when both values of $u$ have $|u| = 1$. The two $u$-roots multiply to 1.
+    - If $a^2 < 4$, the $u$-roots are non-real conjugates, so $|u|^2 = u\bar{u} = 1$: both have modulus 1.
+    - If $a = \pm 2$, $u = \mp 1$ (repeated), modulus 1.
+    - If $a^2 > 4$, the $u$-roots are two different real numbers with product 1, so one has $|u| > 1$.
+
+    So $-2 \le a \le 2$.
+  verify: |
+    def answers():
+        a = symbols("a", real=True)
+        z = symbols("z")
+        def ok(av):
+            return all(abs(abs(complex(r)) - 1) < 1e-9 for r in Poly(z**4 + av*z**2 + 1, z).nroots(n=30))
+        assert ok(-2) and ok(2) and ok(0) and ok(Rational(3, 2)) and not ok(Rational(21, 10)) and not ok(-3)
+        return {"a": solve_univariate_inequality(discriminant(Poly(z**2 + a*z + 1, z)) <= 0, a, relational=False)}
+
+# Rating: writing the cubic as (z − α)²(z − β) and matching coefficients; nearest anchor: points on y = x² are never collinear (1700).
+- id: spec.complex.polynomials.repeated-root-values
+  title: "When z³ − 3z + c Has a Repeated Root"
+  skills: { primary: spec.complex.polynomials }
+  subsection: "Solving polynomial equations"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    $c$ is a complex number. Find every $c$ for which $z^3 - 3z + c = 0$ has a repeated root.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: set, key: ['2', '-2'] }
+  solution: |
+    A repeated root $\alpha$ means $z^3 - 3z + c = (z - \alpha)^2(z - \beta)$. Expanding the right side:
+    $$z^3 - (2\alpha + \beta)z^2 + (\alpha^2 + 2\alpha\beta)z - \alpha^2\beta.$$
+    Matching: $2\alpha + \beta = 0$, so $\beta = -2\alpha$. Then $\alpha^2 + 2\alpha\beta = -3\alpha^2 = -3$, so $\alpha = \pm 1$. Finally $c = -\alpha^2\beta = 2\alpha^3 = \pm 2$.
+  verify: |
+    def answers():
+        z, c = symbols("z c")
+        return {"a": solve(discriminant(Poly(z**3 - 3*z + c, z)), c)}
