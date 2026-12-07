@@ -1,0 +1,698 @@
+# Cross products and planes (3.3.7, 3.3.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.planes.compute-a-cross-product
+  title: "Computing a Cross Product"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "The cross product"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { a: '(2, 1, -1)', ax: '[2, 1, -1]', b: '(1, 3, 2)', bx: '[1, 3, 2]', c1: 5, c2: -5, c3: 5 }
+    - { a: '(0, 2, 3)', ax: '[0, 2, 3]', b: '(1, -1, 4)', bx: '[1, -1, 4]', c1: 11, c2: 3, c3: -2 }
+    - { a: '(3, -2, 1)', ax: '[3, -2, 1]', b: '(2, 0, -1)', bx: '[2, 0, -1]', c1: 2, c2: 5, c3: 4 }
+  stem: |
+    Find $\mathbf{a} \times \mathbf{b}$ for $\mathbf{a} = {{a}}$ and $\mathbf{b} = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['{{c1}}', '{{c2}}', '{{c3}}'] }
+  solution: |
+    $\mathbf{a} \times \mathbf{b} = (a_2b_3 - a_3b_2,\ a_3b_1 - a_1b_3,\ a_1b_2 - a_2b_1) = ({{c1}}, {{c2}}, {{c3}})$. Check: its scalar product with each of $\mathbf{a}$ and $\mathbf{b}$ is 0.
+  verify: |
+    def answers(a, ax, b, bx, c1, c2, c3):
+        return {"a": list(Matrix(sympify(ax)).cross(Matrix(sympify(bx))))}
+
+- id: spec.vectors-3d.planes.plane-from-point-and-normal
+  title: "A Plane From a Point and a Normal"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Equations of a plane"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { p: '(2, -1, 3)', px: '[2, -1, 3]', n: '(1, 4, -2)', nx: '[1, 4, -2]', d: -8, eq: 'x + 4y - 2z = -8' }
+    - { p: '(0, 5, 1)', px: '[0, 5, 1]', n: '(3, 0, 2)', nx: '[3, 0, 2]', d: 2, eq: '3x + 2z = 2' }
+  stem: |
+    Find the Cartesian equation of the plane through ${{p}}$ with normal vector ${{n}}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{eq}}', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    The coefficients of $x$, $y$, $z$ are the normal, and $d = \mathbf{a}\cdot\mathbf{n} = {{d}}$. So the plane is ${{eq}}$.
+  verify: |
+    def answers(p, px, n, nx, d, eq):
+        x, y, z = symbols("x y z")
+        N = Matrix(sympify(nx))
+        return {"a": Eq(N.dot(Matrix([x, y, z])), N.dot(Matrix(sympify(px))))}
+
+- id: spec.vectors-3d.planes.parallelogram-area
+  title: "Area of a Parallelogram From Its Sides"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "The cross product"
+  rating: 1180
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { a: '(2, 0, 1)', ax: '[2, 0, 1]', b: '(1, 1, 0)', bx: '[1, 1, 0]', c: '(-1, 1, 2)', s: '\sqrt{6}' }
+    - { a: '(1, 1, 1)', ax: '[1, 1, 1]', b: '(3, 0, -1)', bx: '[3, 0, -1]', c: '(-1, 4, -3)', s: '\sqrt{26}' }
+  stem: |
+    A parallelogram has sides $\mathbf{a} = {{a}}$ and $\mathbf{b} = {{b}}$. Find its area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    $\mathbf{a} \times \mathbf{b} = {{c}}$, and the area is its length, ${{s}}$.
+  verify: |
+    def answers(a, ax, b, bx, c, s):
+        return {"a": Matrix(sympify(ax)).cross(Matrix(sympify(bx))).norm()}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.planes.triangle-area-in-space
+  title: "Area of a Triangle in Space"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "The cross product"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { A: '(1, 0, 0)', Ax: '[1, 0, 0]', B: '(0, 2, 0)', Bx: '[0, 2, 0]', C: '(0, 0, 3)', Cx: '[0, 0, 3]', u: '(-1, 2, 0)', w: '(-1, 0, 3)', c: '(6, 3, 2)', L: '7', s: '\frac{7}{2}' }
+    - { A: '(1, 1, 0)', Ax: '[1, 1, 0]', B: '(3, 2, 2)', Bx: '[3, 2, 2]', C: '(0, 3, 1)', Cx: '[0, 3, 1]', u: '(2, 1, 2)', w: '(-1, 2, 1)', c: '(-3, -4, 5)', L: '5\sqrt{2}', s: '\frac{5\sqrt{2}}{2}' }
+  stem: |
+    Find the area of the triangle with vertices $A{{A}}$, $B{{B}}$ and $C{{C}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    $\overrightarrow{AB} = {{u}}$ and $\overrightarrow{AC} = {{w}}$. Their cross product is ${{c}}$, of length ${{L}}$. The triangle is half the parallelogram: area ${{s}}$.
+  verify: |
+    def answers(A, Ax, B, Bx, C, Cx, u, w, c, L, s):
+        P, Q, R = Matrix(sympify(Ax)), Matrix(sympify(Bx)), Matrix(sympify(Cx))
+        return {"a": (Q - P).cross(R - P).norm()/2}
+
+- id: spec.vectors-3d.planes.plane-through-three-points
+  title: "The Plane Through Three Given Points"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Equations of a plane"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { A: '(2, 1, 0)', Ax: '[2, 1, 0]', B: '(0, 3, 1)', Bx: '[0, 3, 1]', C: '(1, 0, 2)', Cx: '[1, 0, 2]', u: '(-2, 2, 1)', w: '(-1, -1, 2)', n: '(5, 3, 4)', eq: '5x + 3y + 4z = 13' }
+    - { A: '(1, 1, 1)', Ax: '[1, 1, 1]', B: '(2, 0, 3)', Bx: '[2, 0, 3]', C: '(0, 2, 2)', Cx: '[0, 2, 2]', u: '(1, -1, 2)', w: '(-1, 1, 1)', n: '(-3, -3, 0)', eq: 'x + y = 2' }
+  stem: |
+    Find the Cartesian equation of the plane through $A{{A}}$, $B{{B}}$ and $C{{C}}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{eq}}', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    $\overrightarrow{AB} = {{u}}$ and $\overrightarrow{AC} = {{w}}$, so a normal is $\overrightarrow{AB} \times \overrightarrow{AC} = {{n}}$. Using $\mathbf{r}\cdot\mathbf{n} = \mathbf{a}\cdot\mathbf{n}$ and simplifying gives ${{eq}}$. Check: $B$ and $C$ both satisfy it.
+  verify: |
+    def answers(A, Ax, B, Bx, C, Cx, u, w, n, eq):
+        x, y, z = symbols("x y z")
+        P, Q, R = Matrix(sympify(Ax)), Matrix(sympify(Bx)), Matrix(sympify(Cx))
+        N = (Q - P).cross(R - P)
+        return {"a": Eq(N.dot(Matrix([x, y, z])), N.dot(P))}
+
+- id: spec.vectors-3d.planes.where-a-line-meets-a-plane
+  title: "Where a Line Meets a Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { line: '(1, 2, 3) + t(2, -1, 1)', px: '[1, 2, 3]', dx: '[2, -1, 1]', plane: 'x + y + z = 12', nx: '[1, 1, 1]', k: 12, sub: '6 + 2t = 12', t: 3, p1: 7, p2: -1, p3: 6 }
+    - { line: '(0, 1, -2) + t(1, 3, 2)', px: '[0, 1, -2]', dx: '[1, 3, 2]', plane: '2x - y + z = 3', nx: '[2, -1, 1]', k: 3, sub: 't - 3 = 3', t: 6, p1: 6, p2: 19, p3: 10 }
+  stem: |
+    Find where the line $\mathbf{r} = {{line}}$ meets the plane ${{plane}}$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['{{p1}}', '{{p2}}', '{{p3}}'] }
+  solution: |
+    Substitute the line's coordinates into the plane: ${{sub}}$, so $t = {{t}}$. The point is $({{p1}}, {{p2}}, {{p3}})$.
+  verify: |
+    def answers(line, px, dx, plane, nx, k, sub, t, p1, p2, p3):
+        s = symbols("s")
+        r = Matrix(sympify(px)) + s*Matrix(sympify(dx))
+        sv = solve(Matrix(sympify(nx)).dot(r) - k, s)[0]
+        return {"a": list(r.subs(s, sv))}
+
+- id: spec.vectors-3d.planes.angle-between-two-planes
+  title: "The Angle Between Two Planes"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  stem: |
+    Find the acute angle between the planes $x + y = 3$ and $y + z = 1$, in degrees.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '60' }
+  solution: |
+    The normals are $(1, 1, 0)$ and $(0, 1, 1)$. $\cos\theta = \dfrac{1}{\sqrt{2}\sqrt{2}} = \dfrac{1}{2}$, so the angle is $60^\circ$.
+  verify: |
+    def answers():
+        u, v = Matrix([1, 1, 0]), Matrix([0, 1, 1])
+        return {"a": acos(Abs(u.dot(v))/(u.norm()*v.norm()))*180/pi}
+
+- id: spec.vectors-3d.planes.vector-form-to-cartesian
+  title: "From Vector Form to a Cartesian Equation"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Equations of a plane"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    A plane has vector equation $\mathbf{r} = (1, 0, 2) + \lambda(1, 1, 0) + \mu(0, 1, 1)$. Find its Cartesian equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x - y + z = 3', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    A normal is $(1, 1, 0) \times (0, 1, 1) = (1, -1, 1)$. Then $d = (1, 0, 2)\cdot(1, -1, 1) = 3$, so the plane is $x - y + z = 3$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        N = Matrix([1, 1, 0]).cross(Matrix([0, 1, 1]))
+        return {"a": Eq(N.dot(Matrix([x, y, z])), N.dot(Matrix([1, 0, 2])))}
+
+- id: spec.vectors-3d.planes.point-to-plane-distance
+  title: "Distance From a Point to a Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { P: '(4, 1, -2)', Px: '[4, 1, -2]', plane: 'x + 2y - 2z = 1', nx: '[1, 2, -2]', k: 1, top: 9, bot: 3, dist: 3 }
+    - { P: '(0, 3, 5)', Px: '[0, 3, 5]', plane: '6x - 2y + 3z = 2', nx: '[6, -2, 3]', k: 2, top: 7, bot: 7, dist: 1 }
+  stem: |
+    Find the distance from $P{{P}}$ to the plane ${{plane}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{dist}}' }
+  solution: |
+    Substituting $P$ into the left side and subtracting the right gives a value of size ${{top}}$. The normal has length ${{bot}}$, so the distance is $\dfrac{ {{top}} }{ {{bot}} } = {{dist}}$.
+  verify: |
+    def answers(P, Px, plane, nx, k, top, bot, dist):
+        N = Matrix(sympify(nx))
+        return {"a": Abs(N.dot(Matrix(sympify(Px))) - k)/N.norm()}
+
+- id: spec.vectors-3d.planes.fourth-point-coplanar
+  title: "A Fourth Point in the Same Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Equations of a plane"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  stem: |
+    Find $k$ so that $A(1, 2, 0)$, $B(3, 1, 1)$, $C(0, 1, 2)$ and $D(k, 0, k)$ all lie in one plane.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '\frac{11}{4}' }
+  solution: |
+    $\overrightarrow{AB} = (2, -1, 1)$ and $\overrightarrow{AC} = (-1, -1, 2)$, with cross product $(-1, -5, -3)$. So the plane is $x + 5y + 3z = 11$. $D$ is in it when $k + 3k = 11$, so $k = \dfrac{11}{4}$.
+  verify: |
+    def answers():
+        k = symbols("k")
+        A, B, C = Matrix([1, 2, 0]), Matrix([3, 1, 1]), Matrix([0, 1, 2])
+        N = (B - A).cross(C - A)
+        return {"a": solve(N.dot(Matrix([k, 0, k]) - A), k)[0]}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: the sine (not cosine) version of the angle formula; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.planes.angle-between-line-and-plane
+  title: "The Angle Between a Line and a Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the angle between the line $\mathbf{r} = (2, 0, 1) + t(1, 1, 4)$ and the plane $2x - y + 2z = 7$, in degrees.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '45' }
+  solution: |
+    $\mathbf{d}\cdot\mathbf{n} = 2 - 1 + 8 = 9$, $|\mathbf{d}| = 3\sqrt{2}$ and $|\mathbf{n}| = 3$. So $\sin\varphi = \dfrac{9}{9\sqrt{2}} = \dfrac{1}{\sqrt{2}}$ and $\varphi = 45^\circ$. (The normal is at $90^\circ - \varphi$ to the line.)
+  verify: |
+    def answers():
+        d, n = Matrix([1, 1, 4]), Matrix([2, -1, 2])
+        return {"a": asin(Abs(d.dot(n))/(d.norm()*n.norm()))*180/pi}
+
+# Rating: a line along the normal, then doubling the step for the mirror image; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.planes.foot-and-mirror-image
+  title: "Foot of the Perpendicular and Mirror Image"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    $P$ is the point $(3, 5, 4)$ and $\Pi$ is the plane $x + 2y + 2z = 3$. Find the foot of the perpendicular from $P$ to $\Pi$, the distance from $P$ to $\Pi$, and the reflection of $P$ in $\Pi$.
+  parts:
+    - id: a
+      prompt: Foot
+      answer: { type: vector, key: ['1', '1', '0'] }
+    - id: b
+      prompt: Distance
+      answer: { type: numeric, key: '6' }
+    - id: c
+      prompt: Reflection
+      answer: { type: vector, key: ['-1', '-3', '-4'] }
+  solution: |
+    The line through $P$ along the normal is $(3 + t, 5 + 2t, 4 + 2t)$. Substituting: $3 + t + 10 + 4t + 8 + 4t = 3$, so $9t = -18$ and $t = -2$. The foot is $(1, 1, 0)$. $P$ is $|-2| \times |(1, 2, 2)| = 6$ from the plane. The reflection is as far again: $t = -4$ gives $(-1, -3, -4)$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        n, P = Matrix([1, 2, 2]), Matrix([3, 5, 4])
+        tv = solve(n.dot(P + t*n) - 3, t)[0]
+        F = P + tv*n
+        return {"a": list(F), "b": (P - F).norm(), "c": list(2*F - P)}
+
+# Rating: parallel means d·n = 0, then checking one point decides in or off; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.planes.line-parallel-to-a-plane
+  title: "When a Line Is Parallel to a Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The line $\mathbf{r} = (1, 0, 2) + t(2, k, 1)$ is parallel to the plane $3x - y + z = 5$. Find $k$, then decide how the line and plane are placed.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '7' }
+    - id: b
+      options:
+        - { id: in, text: 'The line lies in the plane' }
+        - { id: off, text: 'The line never meets the plane' }
+      answer: { type: mcq, key: in }
+  solution: |
+    Parallel to the plane means perpendicular to its normal: $(2, k, 1)\cdot(3, -1, 1) = 7 - k = 0$, so $k = 7$. The point $(1, 0, 2)$ gives $3 - 0 + 2 = 5$, so it is in the plane, and so is the whole line.
+  verify: |
+    def answers():
+        k = symbols("k")
+        return {"a": solve(Matrix([2, k, 1]).dot(Matrix([3, -1, 1])), k)[0]}
+
+# Rating: the cross product of the normals as the direction, then a point by setting z = 0; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.planes.where-two-planes-meet
+  title: "The Line Where Two Planes Meet"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    The planes $x + y + z = 6$ and $x - y + 2z = 5$ meet in a line. Find $\mathbf{n}_1 \times \mathbf{n}_2$ for their normals $\mathbf{n}_1 = (1, 1, 1)$ and $\mathbf{n}_2 = (1, -1, 2)$, and the point where the line crosses the plane $z = 0$.
+  parts:
+    - id: a
+      prompt: $\mathbf{n}_1 \times \mathbf{n}_2$
+      answer: { type: vector, key: ['3', '-1', '-2'] }
+    - id: b
+      prompt: Point with $z = 0$
+      answer: { type: vector, key: ['\frac{11}{2}', '\frac{1}{2}', '0'] }
+  solution: |
+    The line lies in both planes, so it is perpendicular to both normals: its direction is $\mathbf{n}_1 \times \mathbf{n}_2 = (3, -1, -2)$. With $z = 0$: $x + y = 6$ and $x - y = 5$, so $x = \dfrac{11}{2}$, $y = \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        s = solve([x + y - 6, x - y - 5], [x, y])
+        return {"a": list(Matrix([1, 1, 1]).cross(Matrix([1, -1, 2]))), "b": [s[x], s[y], 0]}
+
+# Rating: solving for λ and μ from three equations and reading the bounds; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.planes.point-in-a-parallelogram
+  title: "A Point in a Parallelogram Region"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Regions in a plane"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The region $\mathbf{r} = (1, 1, 0) + \lambda(2, 0, 1) + \mu(0, 3, 1)$ with $0 \le \lambda \le 1$ and $0 \le \mu \le 1$ is a parallelogram. The point $P(2, \tfrac{5}{2}, 1)$ is in it. Find $\lambda$ and $\mu$ for $P$, and the area of the parallelogram.
+  parts:
+    - id: a
+      prompt: $\lambda =$
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: $\mu =$
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: c
+      prompt: Area
+      answer: { type: numeric, key: '7' }
+  solution: |
+    $x$: $1 + 2\lambda = 2$, so $\lambda = \tfrac{1}{2}$. $y$: $1 + 3\mu = \tfrac{5}{2}$, so $\mu = \tfrac{1}{2}$. $z$: $\lambda + \mu = 1$ ✓. Both are between 0 and 1, so $P$ is at the center. The area is $|(2, 0, 1) \times (0, 3, 1)| = |(-3, -2, 6)| = 7$.
+  verify: |
+    def answers():
+        l, m = symbols("l m")
+        r = Matrix([1, 1, 0]) + l*Matrix([2, 0, 1]) + m*Matrix([0, 3, 1])
+        s = solve(list(r - Matrix([2, Rational(5, 2), 1])), [l, m], dict=True)[0]
+        return {"a": s[l], "b": s[m], "c": Matrix([2, 0, 1]).cross(Matrix([0, 3, 1])).norm()}
+
+# Rating: writing P in terms of two edges and reading λ, μ ≥ 0 and λ + μ ≤ 1; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.planes.inside-a-triangle
+  title: "Is the Point Inside the Triangle?"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Regions in a plane"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { P: '(2, 2, \tfrac{3}{2})', Px: '[2, 2, 3/2]', l: '\frac{1}{2}', m: '\frac{1}{4}', lt: '\tfrac{1}{2}', mt: '\tfrac{1}{4}', sum: '\tfrac{3}{4} \le 1', where: inside }
+    - { P: '(3, 4, 2)', Px: '[3, 4, 2]', l: '1', m: '\frac{1}{2}', lt: '1', mt: '\tfrac{1}{2}', sum: '\tfrac{3}{2} > 1', where: outside }
+  stem: |
+    The triangle $ABC$ has $A(1, 0, 1)$, $B(3, 2, 1)$ and $C(1, 4, 3)$. The point $P{{P}}$ lies in the plane of the triangle. Write $\overrightarrow{AP} = \lambda\overrightarrow{AB} + \mu\overrightarrow{AC}$, then decide where $P$ is.
+  parts:
+    - id: a
+      prompt: $\lambda =$
+      answer: { type: numeric, key: '{{l}}' }
+    - id: b
+      prompt: $\mu =$
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      options:
+        - { id: inside, text: 'Inside the triangle' }
+        - { id: edge, text: 'On an edge' }
+        - { id: outside, text: 'Outside the triangle' }
+      answer: { type: mcq, key: '{{where}}' }
+  solution: |
+    $\overrightarrow{AB} = (2, 2, 0)$ and $\overrightarrow{AC} = (0, 4, 2)$. The $x$ and $z$ components give $\lambda = {{lt}}$ and $\mu = {{mt}}$, and the $y$ component checks. Both are positive and $\lambda + \mu = {{sum}}$, so $P$ is {{where}} the triangle.
+  verify: |
+    def answers(P, Px, l, m, lt, mt, sum, where):
+        a, b = symbols("a b")
+        A = Matrix([1, 0, 1])
+        s = solve(list(A + a*Matrix([2, 2, 0]) + b*Matrix([0, 4, 2]) - Matrix(sympify(Px))), [a, b], dict=True)[0]
+        return {"a": s[a], "b": s[b]}
+
+# Rating: rewriting one equation so the normals match before using the distance formula; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.planes.parallel-planes-apart
+  title: "How Far Apart Two Parallel Planes Are"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    Find the distance between the parallel planes $2x - y + 2z = 1$ and $4x - 2y + 4z = 22$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{10}{3}' }
+  solution: |
+    Halve the second: $2x - y + 2z = 11$. The point $(0, -1, 0)$ is on the first plane, and its distance to the second is $\dfrac{|1 - 11|}{3} = \dfrac{10}{3}$.
+  verify: |
+    def answers():
+        n = Matrix([2, -1, 2])
+        P = Matrix([0, -1, 0])
+        return {"a": Abs(Matrix([4, -2, 4]).dot(P) - 22)/Matrix([4, -2, 4]).norm()}
+
+# Rating: seeing the line's direction and the joining vector as two directions in the plane; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.planes.plane-through-a-line-and-point
+  title: "The Plane Through a Line and a Point"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Equations of a plane"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Find the Cartesian equation of the plane containing the line $\mathbf{r} = (1, 2, 0) + t(1, 0, 1)$ and the point $(3, 1, 2)$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x - z = 1', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    Two directions in the plane: $(1, 0, 1)$ and $(3, 1, 2) - (1, 2, 0) = (2, -1, 2)$. Their cross product is $(1, 0, -1)$, and $(1, 2, 0)\cdot(1, 0, -1) = 1$. So the plane is $x - z = 1$. Check: $3 - 2 = 1$ ✓.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        A = Matrix([1, 2, 0])
+        N = Matrix([1, 0, 1]).cross(Matrix([3, 1, 2]) - A)
+        return {"a": Eq(N.dot(Matrix([x, y, z])), N.dot(A))}
+
+# Rating: setting up sin 60° in terms of k and solving; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.planes.steep-enough-line
+  title: "A Line at 60° to a Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A line has direction $(1, k, 1)$ with $k > 0$. It makes an angle of $60^\circ$ with the plane $y = 0$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '\sqrt{6}' }
+  solution: |
+    The normal is $(0, 1, 0)$, so $\sin 60^\circ = \dfrac{k}{\sqrt{k^2 + 2}}$. Squaring: $\dfrac{3}{4}(k^2 + 2) = k^2$, so $k^2 = 6$ and $k = \sqrt{6}$.
+  verify: |
+    def answers():
+        k = symbols("k", positive=True)
+        d, n = Matrix([1, k, 1]), Matrix([0, 1, 0])
+        return {"a": solve(Eq(d.dot(n)**2, (sqrt(3)/2)**2*d.dot(d)), k)[0]}
+
+# Rating: intercepts first, then the cross product for the area; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.planes.triangle-cut-by-the-axes
+  title: "The Triangle a Plane Cuts From the Axes"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "The cross product"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    The plane $2x + 3y + 6z = 12$ meets the $x$-, $y$- and $z$-axes at $A$, $B$ and $C$. Find the area of triangle $ABC$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '14' }
+  solution: |
+    $A = (6, 0, 0)$, $B = (0, 4, 0)$, $C = (0, 0, 2)$. $\overrightarrow{AB} = (-6, 4, 0)$ and $\overrightarrow{AC} = (-6, 0, 2)$, with cross product $(8, 12, 24)$ of length $\sqrt{784} = 28$. The area is $14$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        a, b, c = [solve(co*x - 12, x)[0] for co in (2, 3, 6)]
+        A, B, C = Matrix([a, 0, 0]), Matrix([0, b, 0]), Matrix([0, 0, c])
+        return {"a": (B - A).cross(C - A).norm()/2}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: realizing the other plane's normal is a direction inside the wanted plane; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.planes.plane-perpendicular-to-a-plane
+  title: "A Plane Through Two Points, Perpendicular to Another"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    Find the Cartesian equation of the plane through $A(1, 0, 2)$ and $B(2, 1, 0)$ that is perpendicular to the plane $x + y + z = 1$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x - y = 1', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    Perpendicular planes: the normal $(1, 1, 1)$ of the given plane is a direction **in** the wanted plane. So is $\overrightarrow{AB} = (1, 1, -2)$. A normal is $(1, 1, -2) \times (1, 1, 1) = (3, -3, 0)$, or $(1, -1, 0)$. With $A$: $x - y = 1$. Check $B$: $2 - 1 = 1$ ✓.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        A, B = Matrix([1, 0, 2]), Matrix([2, 1, 0])
+        N = (B - A).cross(Matrix([1, 1, 1]))
+        return {"a": Eq(N.dot(Matrix([x, y, z])), N.dot(A))}
+
+# Rating: base area by cross product and height by the point-to-plane distance, combined; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.planes.tetrahedron-volume
+  title: "Volume of a Tetrahedron From Its Corners"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1620 }
+  stem: |
+    A tetrahedron has corners $A(2, 0, 0)$, $B(0, 1, 0)$, $C(0, 0, 2)$ and $D(1, 2, 3)$. Using $V = \tfrac{1}{3} \times \text{base area} \times \text{height}$ with base $ABC$, find its volume.
+  parts:
+    - id: a
+      prompt: Area of $ABC$
+      answer: { type: numeric, key: '\sqrt{6}' }
+    - id: b
+      prompt: Distance from $D$ to plane $ABC$
+      answer: { type: numeric, key: '\sqrt{6}' }
+    - id: c
+      prompt: Volume
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\overrightarrow{AB} = (-2, 1, 0)$ and $\overrightarrow{AC} = (-2, 0, 2)$, with cross product $(2, 4, 2)$ of length $2\sqrt{6}$, so the base area is $\sqrt{6}$. The plane is $x + 2y + z = 2$. $D$ gives $1 + 4 + 3 - 2 = 6$, so the height is $\dfrac{6}{\sqrt{6}} = \sqrt{6}$. Volume: $\tfrac{1}{3} \times \sqrt{6} \times \sqrt{6} = 2$.
+  verify: |
+    def answers():
+        A, B, C, D = Matrix([2, 0, 0]), Matrix([0, 1, 0]), Matrix([0, 0, 2]), Matrix([1, 2, 3])
+        N = (B - A).cross(C - A)
+        area = N.norm()/2
+        h = Abs(N.dot(D - A))/N.norm()
+        return {"a": area, "b": h, "c": simplify(area*h/3)}
+
+# Rating: two cross products for the face normals, then the angle; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.planes.faces-of-a-regular-tetrahedron
+  title: "Angle Between Faces of a Regular Tetrahedron"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Normals to planes"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    $A(1, 1, 1)$, $B(1, -1, -1)$, $C(-1, 1, -1)$ and $D(-1, -1, 1)$ are the corners of a regular tetrahedron. Find the acute angle between the planes of faces $ABC$ and $ABD$, in degrees to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '70.5', tolerance: 0.001 }
+  solution: |
+    $\overrightarrow{AB} \times \overrightarrow{AC} = (0, -2, -2) \times (-2, 0, -2) = (4, 4, -4)$, so face $ABC$ has normal $(1, 1, -1)$. $\overrightarrow{AB} \times \overrightarrow{AD} = (0, -2, -2) \times (-2, -2, 0) = (-4, 4, -4)$, so face $ABD$ has normal $(-1, 1, -1)$. $\cos\theta = \dfrac{|-1 + 1 + 1|}{3} = \dfrac{1}{3}$, so $\theta \approx 70.5^\circ$.
+  verify: |
+    def answers():
+        A, B, C, D = Matrix([1, 1, 1]), Matrix([1, -1, -1]), Matrix([-1, 1, -1]), Matrix([-1, -1, 1])
+        u, v = (B - A).cross(C - A), (B - A).cross(D - A)
+        th = acos(Abs(u.dot(v))/(u.norm()*v.norm()))*180/pi
+        return {"a": Rational(round(float(th)*10), 10)}
+
+# Rating: an absolute value giving two cases, one point each; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.planes.equally-far-from-two-planes
+  title: "Points on a Line Equally Far From Two Planes"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find the points on the line $\mathbf{r} = (1, 1, 1) + t(1, 0, 0)$ that are the same distance from the plane $z = 0$ as from the plane $x + 2y + 2z = 0$.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(-1, 1, 1)', '(-7, 1, 1)'] }
+  solution: |
+    Every point of the line has $z = 1$, so it is 1 from $z = 0$. Its distance from the other plane is $\dfrac{|1 + t + 2 + 2|}{3} = \dfrac{|t + 5|}{3}$. Setting this to 1: $t + 5 = \pm 3$, so $t = -2$ or $t = -8$. The points are $(-1, 1, 1)$ and $(-7, 1, 1)$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        P = Matrix([1 + t, 1, 1])
+        n = Matrix([1, 2, 2])
+        ts = solve(Eq(Abs(n.dot(P))/n.norm(), Abs(P[2])), t)
+        return {"a": [Tuple(*P.subs(t, v)) for v in ts]}
+
+# Rating: building the line from two planes, then the closest point on it to O; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.planes.origin-to-a-meeting-line
+  title: "Distance From the Origin to Where Two Planes Meet"
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Normals to planes"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  stem: |
+    Find the shortest distance from the origin to the line where the planes $x + y = 2$ and $y + z = 2$ meet.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2\sqrt{6}}{3}' }
+  solution: |
+    Direction: $(1, 1, 0) \times (0, 1, 1) = (1, -1, 1)$. A point with $y = 0$ is $(2, 0, 2)$. So the line is $(2 + t, -t, 2 + t)$. The closest point makes $\mathbf{r}\cdot(1, -1, 1) = 4 + 3t = 0$, so $t = -\tfrac{4}{3}$ and the point is $\left(\tfrac{2}{3}, \tfrac{4}{3}, \tfrac{2}{3}\right)$. Its distance from $O$ is $\dfrac{\sqrt{24}}{3} = \dfrac{2\sqrt{6}}{3}$.
+  verify: |
+    def answers():
+        t, x, z = symbols("t x z")
+        d = Matrix([1, 1, 0]).cross(Matrix([0, 1, 1]))
+        s = solve([x - 2, z - 2], [x, z])
+        r = Matrix([s[x], 0, s[z]]) + t*d
+        tv = solve(r.dot(d), t)[0]
+        return {"a": simplify(r.subs(t, tv).norm())}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: the normal must be perpendicular to (1, 1, 1) and meet the angle condition, giving two families to find; nearest anchor: when two reflections commute (1700) is easier; the reflection trick (1720 band).
+- id: spec.vectors-3d.planes.planes-at-45-through-a-line
+  title: "Planes Through x = y = z at 45° to the Floor"
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Normals to planes"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1710 }
+  stem: |
+    Find every plane that contains the line $x = y = z$ and makes an angle of $45^\circ$ with the plane $z = 0$.
+  parts:
+    - id: a
+      answer: { type: set, element: equation, key: ['x - z = 0', 'y - z = 0'], vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    The plane contains $O$ and the direction $(1, 1, 1)$, so its normal $(a, b, c)$ has $a + b + c = 0$ and the plane is $ax + by + cz = 0$. The angle between the planes is the angle between the normals: $\cos 45^\circ = \dfrac{|c|}{\sqrt{a^2 + b^2 + c^2}}$, so $c^2 = a^2 + b^2$. With $c = -(a + b)$ this is $2ab = 0$.
+
+    $a = 0$: normal $(0, 1, -1)$, plane $y - z = 0$. $b = 0$: normal $(1, 0, -1)$, plane $x - z = 0$.
+  verify: |
+    def answers():
+        x, y, z, q = symbols("x y z q")
+        k = Matrix([0, 0, 1])
+        out = []
+        for q0 in solve(Eq(2*(1 + q)**2, 1 + q**2 + (1 + q)**2), q):
+            out.append(Matrix([1, q0, -1 - q0]))
+        # The case with first component 0: the condition 2(1)^2 = 1 + 1 holds for normal (0, 1, -1).
+        n0 = Matrix([0, 1, -1])
+        if simplify(2*n0.dot(k)**2 - n0.dot(n0)) == 0:
+            out.append(n0)
+        return {"a": [Eq(n.dot(Matrix([x, y, z])), 0) for n in out]}
+
+# Rating: reflecting two points of the line, including noticing one is already in the plane; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.planes.reflect-a-line-in-a-plane
+  title: "Reflecting a Line in a Plane"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "Lines meeting planes"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1710 }
+  stem: |
+    The line $L$: $\mathbf{r} = (1, 1, 1) + t(1, 2, 3)$ is reflected in the plane $x + y + z = 3$. Where does the reflected line meet the plane $z = 0$?
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-2', '-1', '0'] }
+  solution: |
+    $(1, 1, 1)$ is in the mirror, so it stays put. Reflect another point of $L$, say $Q(2, 3, 4)$: $Q$ gives $9 - 3 = 6$, so it is $\dfrac{6}{\sqrt{3}}$ from the plane, and the foot is $Q - 2(1, 1, 1) = (0, 1, 2)$. The reflection is $Q - 4(1, 1, 1) = (-2, -1, 0)$.
+
+    The reflected line passes through $(1, 1, 1)$ and $(-2, -1, 0)$, and the second already has $z = 0$. So it meets $z = 0$ at $(-2, -1, 0)$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        n = Matrix([1, 1, 1])
+        def refl(P):
+            return P - 2*(P.dot(n) - 3)/n.dot(n)*n
+        P0 = Matrix([1, 1, 1])
+        P1 = P0 + Matrix([1, 2, 3])
+        Q0, Q1 = refl(P0), refl(P1)
+        L = Q0 + t*(Q1 - Q0)
+        tv = solve(L[2], t)[0]
+        return {"a": list(L.subs(t, tv))}
+
+# Rating: finding all six edge crossings of the cube, then the area by triangles from the center; nearest anchor: three points on a circle adding to zero (1760) is harder; the reflection trick (1720 band).
+- id: spec.vectors-3d.planes.hexagon-in-a-cube
+  title: "The Hexagon Where a Plane Cuts a Cube"
+  skills: { primary: spec.vectors-3d.planes }
+  subsection: "The cross product"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1730 }
+  stem: |
+    The plane $x + y + z = \tfrac{3}{2}$ cuts the cube $0 \le x, y, z \le 1$ in a hexagon. Find the area of the hexagon.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{3\sqrt{3}}{4}' }
+  solution: |
+    Each edge of the cube has two coordinates fixed at 0 or 1. The plane meets an edge inside when those two add to 1, giving the third coordinate $\tfrac{1}{2}$. So the corners are the six points like $\left(1, \tfrac{1}{2}, 0\right)$ and $\left(\tfrac{1}{2}, 1, 0\right)$: the midpoints of six edges.
+
+    The center $G = \left(\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}\right)$ is in the plane and is $\tfrac{\sqrt{2}}{2}$ from each corner, and neighboring corners are also $\tfrac{\sqrt{2}}{2}$ apart. So the hexagon is six equilateral triangles. For one: $\left(\tfrac{1}{2}, 0, -\tfrac{1}{2}\right) \times \left(0, \tfrac{1}{2}, -\tfrac{1}{2}\right) = \left(\tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4}\right)$, of length $\tfrac{\sqrt{3}}{4}$, so the triangle has area $\tfrac{\sqrt{3}}{8}$. The hexagon has area $6 \times \tfrac{\sqrt{3}}{8} = \tfrac{3\sqrt{3}}{4}$.
+  verify: |
+    def answers():
+        c = Rational(3, 2)
+        pts = []
+        for axis in range(3):
+            other = [i for i in range(3) if i != axis]
+            for a in (0, 1):
+                for b in (0, 1):
+                    v = [0, 0, 0]
+                    v[other[0]], v[other[1]] = a, b
+                    tv = c - a - b
+                    if 0 <= tv <= 1:
+                        v[axis] = tv
+                        pts.append(Matrix(v))
+        G = sum(pts, zeros(3, 1))/len(pts)
+        n = Matrix([1, 1, 1])
+        u = pts[0] - G
+        w = n.cross(u)
+        pts.sort(key=lambda p: float(atan2((p - G).dot(w), (p - G).dot(u))))
+        area = sum(((pts[i] - G).cross(pts[(i + 1) % len(pts)] - G)).norm() for i in range(len(pts)))/2
+        return {"a": simplify(area)}
+
+# Rating: the center (r, r, r) by symmetry, then the slanted face's distance formula set equal to r; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.planes.ball-in-a-corner
+  title: "The Largest Ball in a Corner Tetrahedron"
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.algebra] }
+  subsection: "Normals to planes"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1750 }
+  variants:
+    - { a: 6, r: '3 - \sqrt{3}', rr: '\dfrac{6}{3 + \sqrt{3}} = 3 - \sqrt{3}' }
+    - { a: 2, r: '1 - \frac{\sqrt{3}}{3}', rr: '\dfrac{2}{3 + \sqrt{3}} = 1 - \dfrac{\sqrt{3}}{3}' }
+  stem: |
+    A sphere sits inside the tetrahedron with corners $O$, $({{a}}, 0, 0)$, $(0, {{a}}, 0)$ and $(0, 0, {{a}})$, touching all four faces. Find its radius.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Three faces are the coordinate planes, so the center is $(r, r, r)$. The fourth face is $x + y + z = {{a}}$, and the center is on the same side as $O$, so its distance from it is $\dfrac{ {{a}} - 3r}{\sqrt{3}}$. Setting this equal to $r$: ${{a}} = (3 + \sqrt{3})r$, so $r = {{rr}}$.
+  verify: |
+    def answers(a, r, rr):
+        s = symbols("s", positive=True)
+        C = Matrix([s, s, s])
+        n = Matrix([1, 1, 1])
+        sols = [v for v in solve(Eq(Abs(n.dot(C) - a)/n.norm(), s), s) if 3*v < a]
+        return {"a": radsimp(sols[0])}
