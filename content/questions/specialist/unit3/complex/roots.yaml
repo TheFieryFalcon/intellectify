@@ -1,0 +1,633 @@
+# Roots of complex numbers (3.1.11, 3.1.12): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.complex.roots.first-root-of-unity
+  title: "The Root of Unity With the Smallest Positive Argument"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1050
+  responseSkills: { calculation: 1000, reading: 1010 }
+  variants:
+    - { n: 8, v: '\frac{\pi}{4}' }
+    - { n: 10, v: '\frac{\pi}{5}' }
+    - { n: 12, v: '\frac{\pi}{6}' }
+  stem: |
+    Of the solutions of $z^{ {{n}} } = 1$, find the principal argument of the one with the smallest positive argument.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The roots are $\operatorname{cis}\dfrac{2k\pi}{ {{n}} }$. The smallest positive argument is $\dfrac{2\pi}{ {{n}} } = {{v}}$.
+  verify: |
+    import cmath, math
+    def answers(n, v):
+        z = symbols("z")
+        args = [cmath.phase(complex(r)) for r in Poly(z**n - 1, z).nroots(n=30)]
+        best = min(t for t in args if t > 1e-9)
+        return {"a": nsimplify(round(best/math.pi, 10))*pi}
+
+- id: spec.complex.roots.modulus-of-every-root
+  title: "The Modulus of Every Root"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of any complex number"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { e: 'z^5 = 32i', n: 5, wx: '32*I', v: '2' }
+    - { e: 'z^4 = 81', n: 4, wx: '81', v: '3' }
+    - { e: 'z^3 = -27i', n: 3, wx: '-27*I', v: '3' }
+    - { e: 'z^6 = -64', n: 6, wx: '-64', v: '2' }
+  stem: |
+    Every solution of ${{e}}$ has the same modulus. Find it.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    If $z^n = w$ then $|z|^n = |w|$, so $|z| = \sqrt[n]{|w|} = {{v}}$.
+  verify: |
+    def answers(e, n, wx, v):
+        return {"a": Abs(sympify(wx))**Rational(1, n)}
+
+- id: spec.complex.roots.polygon-of-roots
+  title: "The Polygon Made by the Roots"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1100
+  responseSkills: { calculation: 1050, reading: 1060 }
+  variants:
+    - { n: 9, w: '7 + 2i', wx: '7 + 2*I', v: '\frac{2\pi}{9}' }
+    - { n: 7, w: '-3i', wx: '-3*I', v: '\frac{2\pi}{7}' }
+    - { n: 5, w: '1 - i', wx: '1 - I', v: '\frac{2\pi}{5}' }
+  stem: |
+    The solutions of $z^{ {{n}} } = {{w}}$ are the corners of a regular polygon centered at $0$.
+  parts:
+    - id: a
+      prompt: Number of sides
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: The angle at $0$ between neighboring roots
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    There are ${{n}}$ roots, equally spaced around a circle, so the polygon has ${{n}}$ sides and neighboring roots are $\dfrac{2\pi}{ {{n}} } = {{v}}$ apart.
+  verify: |
+    import cmath, math
+    def answers(n, w, wx, v):
+        z = symbols("z")
+        W = sympify(wx)
+        rs = Poly(z**n - W, z).nroots(n=30)
+        ts = sorted(cmath.phase(complex(r)) for r in rs)
+        gap = ts[1] - ts[0]
+        assert all(abs((ts[k + 1] - ts[k]) - gap) < 1e-9 for k in range(len(ts) - 1))
+        return {"a": len(rs), "b": nsimplify(round(gap/math.pi, 10))*pi}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.complex.roots.fourth-roots-of-a-number
+  title: "Solving z⁴ = −8 + 8√3 i"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of any complex number"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Solve $z^4 = -8 + 8\sqrt{3}i$. Give the solutions in Cartesian form.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['\sqrt{3} + i', '-1 + \sqrt{3}i', '-\sqrt{3} - i', '1 - \sqrt{3}i'], form: [exact] }
+  solution: |
+    $-8 + 8\sqrt{3}i = 16\operatorname{cis}\dfrac{2\pi}{3}$. The roots have modulus $\sqrt[4]{16} = 2$ and arguments $\dfrac{\frac{2\pi}{3} + 2k\pi}{4} = \dfrac{\pi}{6} + \dfrac{k\pi}{2}$: $\dfrac{\pi}{6}$, $\dfrac{2\pi}{3}$, $-\dfrac{5\pi}{6}$ and $-\dfrac{\pi}{3}$.
+
+    In Cartesian form: $\sqrt{3} + i$, $-1 + \sqrt{3}i$, $-\sqrt{3} - i$ and $1 - \sqrt{3}i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = Poly(z**4 - (-8 + 8*sqrt(3)*I), z).nroots(n=30)
+        return {"a": rs}
+
+- id: spec.complex.roots.sixth-roots-of-minus-64
+  title: "Solving z⁶ = −64"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of any complex number"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Solve $z^6 = -64$. Give the solutions in Cartesian form.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['\sqrt{3} + i', '\sqrt{3} - i', '2i', '-2i', '-\sqrt{3} + i', '-\sqrt{3} - i'], form: [exact] }
+  solution: |
+    $-64 = 64\operatorname{cis}\pi$. The roots have modulus 2 and arguments $\dfrac{\pi + 2k\pi}{6}$: $\pm\dfrac{\pi}{6}$, $\pm\dfrac{\pi}{2}$ and $\pm\dfrac{5\pi}{6}$. So $z = \pm\sqrt{3} \pm i$ (all four sign choices) and $\pm 2i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**6 + 64, z)}
+
+- id: spec.complex.roots.sevenths-sum-and-power
+  title: "Sums and Powers of ω = cis(2π/7)"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1250
+  responseSkills: { calculation: 1200, reasoning: 1240 }
+  stem: |
+    $\omega = \operatorname{cis}\dfrac{2\pi}{7}$.
+  parts:
+    - id: a
+      prompt: $\omega + \omega^2 + \omega^3 + \omega^4 + \omega^5 + \omega^6 =$
+      answer: { type: numeric, key: '-1' }
+    - id: b
+      prompt: $\omega^{100} = \omega^k$ with $0 \le k \le 6$. $k =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    (a) $1 + \omega + \dots + \omega^6 = 0$ (the seventh roots of unity add to zero), so the sum is $-1$.
+
+    (b) $\omega^7 = 1$ and $100 = 7 \times 14 + 2$, so $\omega^{100} = \omega^2$: $k = 2$.
+  verify: |
+    def answers():
+        w = cos(2*pi/7) + I*sin(2*pi/7)
+        s = N(sum(w**k for k in range(1, 7)), 50)
+        k = [j for j in range(7) if abs(N(w**100 - w**j, 50)) < 1e-30][0]
+        return {"a": nsimplify(round(float(re(s)), 12)), "b": k}
+
+- id: spec.complex.roots.the-other-three-roots
+  title: "Three More Roots From 2 + i"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    $2 + i$ is one solution of $z^4 = w$. Find the other three.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['-1 + 2i', '-2 - i', '1 - 2i'] }
+  solution: |
+    The four roots are equally spaced around a circle, a quarter turn apart. A quarter turn is multiplication by $i$: $i(2 + i) = -1 + 2i$, then $-2 - i$, then $1 - 2i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        w = expand((2 + I)**4)
+        return {"a": [r for r in solve(z**4 - w, z) if simplify(r - (2 + I)) != 0]}
+
+- id: spec.complex.roots.cube-roots-in-polar
+  title: "Solving z³ = 4√2 − 4√2 i in Polar Form"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of any complex number"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Solve $z^3 = 4\sqrt{2} - 4\sqrt{2}i$. Give each solution in polar form with the principal argument.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['2\operatorname{cis}\left(-\frac{\pi}{12}\right)', '2\operatorname{cis}\left(\frac{7\pi}{12}\right)', '2\operatorname{cis}\left(-\frac{3\pi}{4}\right)'] }
+  solution: |
+    $4\sqrt{2} - 4\sqrt{2}i = 8\operatorname{cis}\left(-\dfrac{\pi}{4}\right)$. The roots have modulus 2 and arguments $-\dfrac{\pi}{12} + \dfrac{2k\pi}{3}$: for $k = 0, 1, -1$ these are $-\dfrac{\pi}{12}$, $\dfrac{7\pi}{12}$ and $-\dfrac{3\pi}{4}$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": Poly(z**3 - (4*sqrt(2) - 4*sqrt(2)*I), z).nroots(n=30)}
+
+- id: spec.complex.roots.side-of-the-root-square
+  title: "Side Length of the Square of Roots of z⁴ = 16i"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1270
+  responseSkills: { calculation: 1220, reasoning: 1260 }
+  stem: |
+    The solutions of $z^4 = 16i$ are the corners of a square. Find its side length.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\sqrt{2}', form: [exact] }
+  solution: |
+    The roots have modulus $\sqrt[4]{16} = 2$, so the square's corners are 2 from its center $0$. Neighboring corners are a quarter turn apart, so they and $0$ form a right isosceles triangle with legs 2: the side is $2\sqrt{2}$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = sorted(Poly(z**4 - 16*I, z).nroots(n=30), key=lambda r: float(arg(r)))
+        d = abs(complex(rs[1]) - complex(rs[0]))
+        return {"a": sqrt(nsimplify(round(d**2, 10)))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: working backward from the square's area to the modulus of the roots and then of w; nearest anchor: a three-set Venn count (1420).
+- id: spec.complex.roots.square-of-area-fifty
+  title: "Roots Making a Square of Area 50"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    The solutions of $z^4 = w$ are the corners of a square of area 50. Find $|w|$.
+  parts:
+    - id: a
+      prompt: $|w| =$
+      answer: { type: numeric, key: '625' }
+  solution: |
+    The corners are at distance $r$ from the center $0$, so the diagonals have length $2r$. A square's area is half the product of its diagonals: $\dfrac{(2r)^2}{2} = 2r^2 = 50$, so $r = 5$. Then $|w| = r^4 = 625$.
+  verify: |
+    def answers():
+        r = symbols("r", positive=True)
+        z0 = r
+        z1 = r*I
+        side2 = expand(Abs(z1 - z0)**2)
+        rr = solve(side2 - 50, r)[0]
+        return {"a": rr**4}
+
+# Rating: pairing conjugate roots of unity into real quadratics; nearest anchor: z⁴ + 4 as two real quadratics (1620) is harder; z² + 6z + 10 into linear factors (1300).
+- id: spec.complex.roots.factor-z-sixth-minus-one
+  title: "z⁶ − 1 as a Product of Real Factors"
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polynomials] }
+  subsection: "Using the roots"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1430 }
+  stem: |
+    Write $z^6 - 1$ as a product of linear and quadratic factors with real coefficients, where no quadratic factor has real roots.
+  parts:
+    - id: a
+      answer: { type: expression, key: '(z - 1)(z + 1)(z^2 + z + 1)(z^2 - z + 1)', vars: { z: {} }, form: [factored] }
+  solution: |
+    The roots of $z^6 = 1$ are $\pm 1$, $\dfrac{1}{2} \pm \dfrac{\sqrt{3}}{2}i$ and $-\dfrac{1}{2} \pm \dfrac{\sqrt{3}}{2}i$. Pair each non-real root with its conjugate: a pair $a \pm bi$ gives the real quadratic $(z - a)^2 + b^2$.
+    - $\dfrac{1}{2} \pm \dfrac{\sqrt{3}}{2}i$: $z^2 - z + 1$;
+    - $-\dfrac{1}{2} \pm \dfrac{\sqrt{3}}{2}i$: $z^2 + z + 1$.
+
+    So $z^6 - 1 = (z - 1)(z + 1)(z^2 + z + 1)(z^2 - z + 1)$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": factor(z**6 - 1)}
+
+# Rating: the common roots of z¹² = 1 and z⁸ = 1 are the fourth roots of unity (matching arguments); nearest anchor: a three-set Venn count (1420).
+- id: spec.complex.roots.common-roots-of-unity
+  title: "Roots of Both z¹² = 1 and z⁸ = 1"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find every complex number that is a solution of both $z^{12} = 1$ and $z^8 = 1$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['1', 'i', '-1', '-i'] }
+  solution: |
+    The 12th roots of unity have arguments that are multiples of $\dfrac{\pi}{6}$, and the 8th roots of unity multiples of $\dfrac{\pi}{4}$. The common arguments (between 0 and $2\pi$) are multiples of $\dfrac{\pi}{2}$: $0, \dfrac{\pi}{2}, \pi, \dfrac{3\pi}{2}$. So $z = 1, i, -1, -i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        a = solve(z**12 - 1, z)
+        return {"a": [r for r in a if simplify(expand(r**8) - 1) == 0]}
+
+# Rating: square roots of the non-real z² values in polar form; nearest anchor: every z with zz̄ − 2iz = 7 − 4i (1500).
+- id: spec.complex.roots.quartic-in-z-squared
+  title: "Solving z⁴ − 2z² + 4 = 0"
+  skills: { primary: spec.complex.roots, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Roots of any complex number"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1440 }
+  stem: |
+    Solve $z^4 - 2z^2 + 4 = 0$. Give the solutions in Cartesian form.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['\frac{\sqrt{6}}{2} + \frac{\sqrt{2}}{2}i', '\frac{\sqrt{6}}{2} - \frac{\sqrt{2}}{2}i', '-\frac{\sqrt{6}}{2} + \frac{\sqrt{2}}{2}i', '-\frac{\sqrt{6}}{2} - \frac{\sqrt{2}}{2}i'], form: [exact] }
+  solution: |
+    As a quadratic in $z^2$: $z^2 = \dfrac{2 \pm \sqrt{4 - 16}}{2} = 1 \pm \sqrt{3}i = 2\operatorname{cis}\left(\pm\dfrac{\pi}{3}\right)$.
+
+    The square roots of $2\operatorname{cis}\dfrac{\pi}{3}$ are $\pm\sqrt{2}\operatorname{cis}\dfrac{\pi}{6} = \pm\left(\dfrac{\sqrt{6}}{2} + \dfrac{\sqrt{2}}{2}i\right)$, and those of $2\operatorname{cis}\left(-\dfrac{\pi}{3}\right)$ are their conjugates. So $z = \pm\dfrac{\sqrt{6}}{2} \pm \dfrac{\sqrt{2}}{2}i$, all four sign choices.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": Poly(z**4 - 2*z**2 + 4, z).nroots(n=30)}
+
+# Rating: recognizing the left side as (z⁶ − 1)/(z − 1), then excluding z = 1; nearest anchor: a three-set Venn count (1420) plus a trap.
+- id: spec.complex.roots.geometric-sum-equation
+  title: "Solving z⁵ + z⁴ + z³ + z² + z + 1 = 0"
+  skills: { primary: spec.complex.roots }
+  subsection: "Using the roots"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Solve $z^5 + z^4 + z^3 + z^2 + z + 1 = 0$. Give the solutions in Cartesian form.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['-1', '\frac{1}{2} + \frac{\sqrt{3}}{2}i', '\frac{1}{2} - \frac{\sqrt{3}}{2}i', '-\frac{1}{2} + \frac{\sqrt{3}}{2}i', '-\frac{1}{2} - \frac{\sqrt{3}}{2}i'], form: [exact] }
+  solution: |
+    Multiplying by $z - 1$ gives $(z - 1)(z^5 + \dots + 1) = z^6 - 1$. So the solutions are the sixth roots of unity except $z = 1$ (which makes $z - 1 = 0$, and gives $6 \ne 0$ in the original):
+    $$-1,\ \frac{1}{2} \pm \frac{\sqrt{3}}{2}i,\ -\frac{1}{2} \pm \frac{\sqrt{3}}{2}i.$$
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**5 + z**4 + z**3 + z**2 + z + 1, z)}
+
+# Rating: the next vertex is the center plus the radius vector turned through 2π/5; nearest anchor: a square from its diagonal (1580) is harder; a regular hexagon's center (1440).
+- id: spec.complex.roots.next-vertex-of-a-pentagon
+  title: "The Next Vertex of a Regular Pentagon"
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.argand-transformations] }
+  subsection: "Roots as regular polygons"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420, synthesis: 1410 }
+  stem: |
+    A regular pentagon has center $1 + i$, and one vertex is $3 + i$. Find the next vertex anticlockwise. You may leave $\cos$ and $\sin$ of a multiple of $\dfrac{\pi}{5}$ in your answer.
+  parts:
+    - id: a
+      answer: { type: complex, key: '1 + 2\cos\frac{2\pi}{5} + \left(1 + 2\sin\frac{2\pi}{5}\right)i' }
+  solution: |
+    The vector from the center to the vertex is $(3 + i) - (1 + i) = 2$. The vertices are equally spaced around the center, so the next one is this vector turned through $\dfrac{2\pi}{5}$:
+    $$1 + i + 2\operatorname{cis}\frac{2\pi}{5} = 1 + 2\cos\frac{2\pi}{5} + \left(1 + 2\sin\frac{2\pi}{5}\right)i.$$
+  verify: |
+    def answers():
+        c = 1 + I
+        v = 3 + I
+        R = Matrix([[cos(2*pi/5), -sin(2*pi/5)], [sin(2*pi/5), cos(2*pi/5)]])
+        p = R*Matrix([re(v - c), im(v - c)])
+        return {"a": c + p[0] + I*p[1]}
+
+# Rating: the smallest n whose roots of unity include those of z² + z + 1 and z² + 1, a least common multiple; nearest anchor: a three-set Venn count (1420).
+- id: spec.complex.roots.smallest-n-containing-two-sets
+  title: "The Smallest n Whose Roots Include Those of z² + z + 1 and z² + 1"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find the smallest positive integer $n$ such that every root of $z^2 + z + 1 = 0$ and every root of $z^2 + 1 = 0$ is a solution of $z^n = 1$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '12' }
+  solution: |
+    The roots of $z^2 + z + 1 = 0$ are $\operatorname{cis}\left(\pm\dfrac{2\pi}{3}\right)$, and $z^n = 1$ needs $\dfrac{2n\pi}{3}$ to be a multiple of $2\pi$: $3 \mid n$. The roots of $z^2 + 1 = 0$ are $\pm i = \operatorname{cis}\left(\pm\dfrac{\pi}{2}\right)$, which needs $4 \mid n$. The smallest $n$ divisible by 3 and 4 is 12.
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = solve(z**2 + z + 1, z) + solve(z**2 + 1, z)
+        n = 1
+        while not all(simplify(expand(r**n) - 1) == 0 for r in rs):
+            n += 1
+        return {"a": n}
+
+# Rating: reading n from the angle between neighboring roots, then w as a power; nearest anchor: a three-set Venn count (1420).
+- id: spec.complex.roots.equation-from-two-neighbors
+  title: "Finding n and w From Two Neighboring Roots"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    $1 + \sqrt{3}i$ and $-\sqrt{3} + i$ are neighboring solutions of $z^n = w$ (no other solution lies between them on their circle). Find $n$ and $w$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: $w =$
+      answer: { type: complex, key: '-8 - 8\sqrt{3}i', form: [exact] }
+  solution: |
+    The roots are $2\operatorname{cis}\dfrac{\pi}{3}$ and $2\operatorname{cis}\dfrac{5\pi}{6}$, which are $\dfrac{\pi}{2}$ apart. Neighboring roots are $\dfrac{2\pi}{n}$ apart, so $n = 4$.
+
+    Then $w = \left(1 + \sqrt{3}i\right)^4 = 16\operatorname{cis}\dfrac{4\pi}{3} = -8 - 8\sqrt{3}i$.
+  verify: |
+    import cmath, math
+    def answers():
+        p, q = 1 + sqrt(3)*I, -sqrt(3) + I
+        gap = cmath.phase(complex(q)) - cmath.phase(complex(p))
+        n = int(round(2*math.pi/gap))
+        assert simplify(expand(p**n - q**n)) == 0
+        return {"a": n, "b": expand(p**n)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: dividing by z⁴ to reach a root of unity, then finding z = 1/(u − 1) for each u ≠ 1; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.roots.equal-fourth-powers
+  title: "Solving (z + 1)⁴ = z⁴"
+  skills: { primary: spec.complex.roots }
+  subsection: "Using the roots"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Solve $(z + 1)^4 = z^4$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['-\frac{1}{2}', '-\frac{1}{2} + \frac{1}{2}i', '-\frac{1}{2} - \frac{1}{2}i'] }
+  solution: |
+    $z = 0$ is not a solution, so divide by $z^4$: $\left(\dfrac{z + 1}{z}\right)^4 = 1$. So $u = 1 + \dfrac{1}{z}$ is a fourth root of unity, and $u \ne 1$ (that would need $\dfrac{1}{z} = 0$). Then $z = \dfrac{1}{u - 1}$:
+    - $u = i$: $z = \dfrac{1}{-1 + i} = -\dfrac{1}{2} - \dfrac{1}{2}i$;
+    - $u = -1$: $z = -\dfrac{1}{2}$;
+    - $u = -i$: $z = \dfrac{1}{-1 - i} = -\dfrac{1}{2} + \dfrac{1}{2}i$.
+
+    (Only three solutions: the $z^4$ terms cancel, so the equation is a cubic. All three lie on $\operatorname{Re}(z) = -\dfrac{1}{2}$, equally far from $0$ and $-1$, as $|z + 1| = |z|$ requires.)
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(expand((z + 1)**4 - z**4), z)}
+
+# Rating: factoring z⁵ − 1 by its roots, cancelling z − 1, and evaluating at 1; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.roots.product-of-one-minus-roots
+  title: "(1 − α)(1 − α²)(1 − α³)(1 − α⁴) for α = cis(2π/5)"
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polynomials] }
+  subsection: "Using the roots"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    $\alpha = \operatorname{cis}\dfrac{2\pi}{5}$. Find $(1 - \alpha)(1 - \alpha^2)(1 - \alpha^3)(1 - \alpha^4)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5' }
+  solution: |
+    The roots of $z^5 - 1$ are $1, \alpha, \alpha^2, \alpha^3, \alpha^4$, so
+    $$z^5 - 1 = (z - 1)(z - \alpha)(z - \alpha^2)(z - \alpha^3)(z - \alpha^4).$$
+    Also $z^5 - 1 = (z - 1)(z^4 + z^3 + z^2 + z + 1)$. Cancelling $z - 1$ (for $z \ne 1$, then by continuity, or by comparing the two factorizations):
+    $$(z - \alpha)(z - \alpha^2)(z - \alpha^3)(z - \alpha^4) = z^4 + z^3 + z^2 + z + 1.$$
+    At $z = 1$ the product is $1 + 1 + 1 + 1 + 1 = 5$.
+  verify: |
+    def answers():
+        a = cos(2*pi/5) + I*sin(2*pi/5)
+        v = N(prod([1 - a**k for k in range(1, 5)]), 50)
+        return {"a": nsimplify(round(float(re(v)), 12))}
+
+# Rating: grouping the fifth roots of unity into conjugate sums and finding their sum and product; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.roots.cos-two-pi-over-five
+  title: "cos(2π/5) From the Fifth Roots of Unity"
+  skills: { primary: spec.complex.roots, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Using the roots"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    $\alpha = \operatorname{cis}\dfrac{2\pi}{5}$. Let $p = \alpha + \alpha^4$ and $q = \alpha^2 + \alpha^3$.
+  parts:
+    - id: a
+      prompt: $p + q =$
+      answer: { type: numeric, key: '-1' }
+    - id: b
+      prompt: $pq =$
+      answer: { type: numeric, key: '-1' }
+    - id: c
+      prompt: Hence $\cos\dfrac{2\pi}{5} =$
+      answer: { type: numeric, key: '\frac{\sqrt{5} - 1}{4}', form: [exact] }
+  solution: |
+    (a) The fifth roots of unity add to 0, so $p + q = -1$.
+
+    (b) $pq = \alpha^3 + \alpha^4 + \alpha^6 + \alpha^7 = \alpha^3 + \alpha^4 + \alpha + \alpha^2 = -1$, using $\alpha^5 = 1$.
+
+    (c) So $p$ and $q$ are the roots of $t^2 + t - 1 = 0$, that is $t = \dfrac{-1 \pm \sqrt{5}}{2}$. Since $\alpha^4 = \bar{\alpha}$, $p = 2\cos\dfrac{2\pi}{5} > 0$, so $p = \dfrac{\sqrt{5} - 1}{2}$ and $\cos\dfrac{2\pi}{5} = \dfrac{\sqrt{5} - 1}{4}$.
+  verify: |
+    def answers():
+        a = cos(2*pi/5) + I*sin(2*pi/5)
+        p = expand(a + a**4)
+        q = expand(a**2 + a**3)
+        return {"a": simplify(p + q), "b": simplify(expand(p*q)), "c": cos(2*pi/5)}
+
+# Rating: writing the roots as 2 + 2ω^k and using that sums of powers of roots of unity vanish; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.complex.roots.sum-of-squares-of-shifted-roots
+  title: "Sum of the Squares of the Roots of (z − 2)⁶ = 64"
+  skills: { primary: spec.complex.roots }
+  subsection: "Using the roots"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    $z_1, z_2, \dots, z_6$ are the six solutions of $(z - 2)^6 = 64$. Find $z_1^2 + z_2^2 + \dots + z_6^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '24' }
+  solution: |
+    $z - 2$ is a sixth root of 64, so $z_k = 2 + 2\omega^k$ for $k = 0, \dots, 5$, with $\omega = \operatorname{cis}\dfrac{\pi}{3}$. Then
+    $$\sum z_k^2 = \sum\left(4 + 8\omega^k + 4\omega^{2k}\right) = 24 + 8\sum\omega^k + 4\sum\omega^{2k}.$$
+    The sixth roots of unity add to 0, and so do their squares ($\omega^2$ is a sixth root of unity other than 1, so the same argument, $\omega^2 S = S$, works). The sum is 24.
+  verify: |
+    def answers():
+        z = symbols("z")
+        rs = solve((z - 2)**6 - 64, z)
+        assert len(rs) == 6
+        return {"a": simplify(sum(expand(r**2) for r in rs))}
+
+# Rating: spotting (z + 1)⁴ in the quartic, then fourth roots of −4 shifted by −1; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.complex.roots.disguised-binomial-quartic
+  title: "Solving z⁴ + 4z³ + 6z² + 4z + 5 = 0"
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polynomials] }
+  subsection: "Using the roots"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Solve $z^4 + 4z^3 + 6z^2 + 4z + 5 = 0$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['i', '-i', '-2 + i', '-2 - i'] }
+  solution: |
+    The first four coefficients $1, 4, 6, 4$ are a row of Pascal's triangle: $z^4 + 4z^3 + 6z^2 + 4z + 1 = (z + 1)^4$. So the equation is $(z + 1)^4 + 4 = 0$, that is $(z + 1)^4 = -4 = 4\operatorname{cis}\pi$.
+
+    The fourth roots of $-4$ have modulus $\sqrt{2}$ and arguments $\pm\dfrac{\pi}{4}, \pm\dfrac{3\pi}{4}$: they are $\pm 1 \pm i$. So $z = -1 + (\pm 1 \pm i)$: $i$, $-i$, $-2 + i$ and $-2 - i$.
+  verify: |
+    def answers():
+        z = symbols("z")
+        return {"a": solve(z**4 + 4*z**3 + 6*z**2 + 4*z + 5, z)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: turning squared distances into 2 − 2cos and using that the cosines of the roots add to −1; nearest anchor: numbers that aren't perfect powers (1800) is harder; the reflection trick (1720 band).
+- id: spec.complex.roots.squared-distances-in-a-12-gon
+  title: "Squared Distances From One Vertex of a Regular 12-gon"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A regular 12-sided polygon is inscribed in a circle of radius 3. Find the sum of the squares of the distances from one vertex to each of the other 11.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '216' }
+  solution: |
+    Place the center at $0$ and the vertices at $3\omega^k$, $k = 0, \dots, 11$, with $\omega = \operatorname{cis}\dfrac{\pi}{6}$. From the vertex $3$:
+    $$|3 - 3\omega^k|^2 = 9|1 - \omega^k|^2 = 9\left(2 - 2\cos\frac{k\pi}{6}\right).$$
+    The twelfth roots of unity add to 0, so their real parts do: $\sum_{k=0}^{11}\cos\dfrac{k\pi}{6} = 0$, and without $k = 0$ the sum is $-1$. So the total is
+    $$9\left(2 \times 11 - 2 \times (-1)\right) = 9 \times 24 = 216.$$
+  verify: |
+    def answers():
+        w = cos(pi/6) + I*sin(pi/6)
+        tot = 0
+        for k in range(1, 12):
+            d = expand(3 - 3*w**k)
+            tot += expand(d*conjugate(d))
+        return {"a": simplify(tot)}
+
+# Rating: dividing by (1 − z)ⁿ to reach roots of unity, then showing each (ω − 1)/(ω + 1) is imaginary; nearest anchor: when two reflections commute (1700).
+- id: spec.complex.roots.imaginary-roots-proof
+  title: "Every Root of (1 + z)ⁿ = (1 − z)ⁿ Is Imaginary"
+  skills: { primary: spec.complex.roots, secondary: [spec.complex.polar-form] }
+  subsection: "Using the roots"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650, synthesis: 1680 }
+  stem: |
+    $n \ge 2$ is an integer. Prove that every solution of $(1 + z)^n = (1 - z)^n$ is purely imaginary or zero.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: divide, description: "Notes z = 1 is not a solution and divides to get ((1 + z)/(1 − z))ⁿ = 1", points: 1, dimension: reasoning }
+          - { id: unity, description: "So (1 + z)/(1 − z) = ω, an nth root of unity, and ω ≠ −1 (or handles ω = −1 as giving no solution)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves z = (ω − 1)/(ω + 1)", points: 1, dimension: reasoning }
+          - { id: imaginary, description: "Shows this is imaginary or zero, e.g. via the conjugate (1/ω − 1)/(1/ω + 1) = −z, or ω = cis 2θ giving z = i tan θ", points: 2, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $z = 1$ gives $2^n = 0$, false, so $1 - z \ne 0$ and we can divide: $\left(\dfrac{1 + z}{1 - z}\right)^n = 1$. So $\omega = \dfrac{1 + z}{1 - z}$ is an $n$th root of unity. Solving for $z$: $\omega - \omega z = 1 + z$, so $z(\omega + 1) = \omega - 1$. If $\omega = -1$ this says $0 = -2$, impossible, so $\omega \ne -1$ and
+    $$z = \frac{\omega - 1}{\omega + 1}.$$
+    Since $|\omega| = 1$, $\bar{\omega} = \dfrac{1}{\omega}$, so
+    $$\bar{z} = \frac{\frac{1}{\omega} - 1}{\frac{1}{\omega} + 1} = \frac{1 - \omega}{1 + \omega} = -z.$$
+    A number equal to minus its conjugate has real part 0. So every solution is purely imaginary or zero.
+
+# Rating: eliminating to get b²⁹ = 1 and a = b⁸, then counting; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.complex.roots.pairs-from-two-equations
+  title: "Pairs With a³b⁵ = 1 and a⁷b² = 1"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770 }
+  stem: |
+    How many ordered pairs $(a, b)$ of complex numbers satisfy both $a^3b^5 = 1$ and $a^7b^2 = 1$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '29' }
+  solution: |
+    Neither $a$ nor $b$ is 0. Raise the first equation to the 7th power and the second to the 3rd: $a^{21}b^{35} = 1$ and $a^{21}b^{6} = 1$. Dividing, $b^{29} = 1$.
+
+    Next, $\dfrac{a^7b^2}{\left(a^3b^5\right)^2} = \dfrac{a}{b^8} = 1$, so $a = b^8$. Conversely, if $b^{29} = 1$ and $a = b^8$, then $a^3b^5 = b^{29} = 1$ and $a^7b^2 = b^{58} = 1$.
+
+    So the pairs are exactly $(b^8, b)$ for the 29 different 29th roots of unity $b$: 29 pairs.
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        G = groebner([a**3*b**5 - 1, a**7*b**2 - 1], a, b, order="lex")
+        only_b = [g for g in G.exprs if g.free_symbols == {b}]
+        assert len(only_b) == 1
+        gb = only_b[0]
+        assert gcd(gb, diff(gb, b)) == 1
+        assert any(degree(g, a) == 1 and Poly(g, a).coeff_monomial(a).free_symbols == set() for g in G.exprs if a in g.free_symbols)
+        return {"a": degree(gb, b)}
+
+# Rating: splitting the seventh roots into two conjugate-free groups, finding their sum and product, and choosing the sign; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.complex.roots.gauss-sum-of-sevenths
+  title: "ω + ω² + ω⁴ for ω = cis(2π/7)"
+  skills: { primary: spec.complex.roots, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Using the roots"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1780 }
+  stem: |
+    $\omega = \operatorname{cis}\dfrac{2\pi}{7}$. Find $\omega + \omega^2 + \omega^4$ in Cartesian form.
+  parts:
+    - id: a
+      answer: { type: complex, key: '-\frac{1}{2} + \frac{\sqrt{7}}{2}i', form: [exact] }
+  solution: |
+    Let $s = \omega + \omega^2 + \omega^4$ and $t = \omega^3 + \omega^5 + \omega^6$. All six non-1 seventh roots appear once, so $s + t = -1$.
+
+    $st$ has nine terms $\omega^{a+b}$ with $a \in \{1, 2, 4\}$ and $b \in \{3, 5, 6\}$. The exponents are $4, 6, 7, 5, 7, 8, 7, 9, 10$, which reduce (as $\omega^7 = 1$) to $4, 6, 0, 5, 0, 1, 0, 2, 3$. So $st = 3 + (\omega + \omega^2 + \dots + \omega^6) = 3 - 1 = 2$.
+
+    So $s$ and $t$ are the roots of $x^2 + x + 2 = 0$: $x = \dfrac{-1 \pm \sqrt{7}i}{2}$. The imaginary part of $s$ is
+    $$\sin\frac{2\pi}{7} + \sin\frac{4\pi}{7} + \sin\frac{8\pi}{7} = \sin\frac{2\pi}{7} + \sin\frac{4\pi}{7} - \sin\frac{\pi}{7} > 0,$$
+    since $\sin\dfrac{2\pi}{7} > \sin\dfrac{\pi}{7}$. So $s = -\dfrac{1}{2} + \dfrac{\sqrt{7}}{2}i$.
+  verify: |
+    def answers():
+        w = cos(2*pi/7) + I*sin(2*pi/7)
+        s = N(w + w**2 + w**4, 60)
+        x = nsimplify(re(s), tolerance=1e-40, rational=True)
+        y2 = nsimplify(im(s)**2, tolerance=1e-40, rational=True)
+        assert abs(N(im(s) - sqrt(y2), 50)) < 1e-40
+        return {"a": x + sqrt(y2)*I}
