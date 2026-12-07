@@ -263,14 +263,13 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 
 **Format and behavior**
 - One Markdown file per skill: `content/tutorials/<course>/<skillId>.md`, with the same `$…$` LaTeX and declarative diagram specs (§9.4) as questions.
-- Front matter records the dot points covered, the glossary terms it defines, and its review status.
+- Front matter records the glossary terms it defines and its review status. Dot points come from the curriculum (above).
 - Tutorials are free to read at any time and **never affect θ, ranks or gates**.
 
 **Build checks**
 - Every skill has a tutorial; a missing one is a warning until Phase 1 content is complete, then an error.
 - Each tutorial has 1–3 worked examples and stays within the length budget.
-- Every dot point the skill covers is referenced.
-- Glossary terms are defined exactly once across the course, and every term link resolves.
+- Glossary terms are defined exactly once across the course.
 
 ---
 
@@ -1043,7 +1042,7 @@ Group-wide boards:
 **Implementation (Phase 1).** Each student has one `publicProfiles/{uid}` document holding everything the boards and profile pages show: display name, XP, activity counters (problems total, today and this week; XP this week and this month, by Perth day, Monday-start week and month), daily streak (current, best, last solved), earned achievement ids and points per course, and per course the course rank and θ, started skills' and response skills' rank and θ, and the roll-up ranks.
 - **Writes:** changes collect in the browser and are saved together 15 seconds after the last one (and when the page is hidden), in one batch with the private counters on `users/{uid}`. A run of answers costs one write, not one per answer. Each course is also refreshed once per tab session when its map opens, so older progress appears. Anonymous test accounts stay off the mirror.
 - **Reads:** the boards and every profile page share one read of the collection, cached for five minutes per tab (memory and sessionStorage); **Refresh** re-reads. Boards are sorted in the browser; ties share a position; a student with nothing on a board isn't listed. The top 100 show, plus the student's own row if lower.
-- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
+- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday), cards collected, lifetime Lemmas and Axioms (§13.10). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
 
 ### 12.3 Profile page
 A public profile shows:
