@@ -2,8 +2,8 @@
 skill: spec.trigonometry.harmonic-form
 status: draft
 terms:
-  - term: harmonic form
-    definition: A sum a cos x + b sin x written as a single wave, R cos(x ± α) or R sin(x ± α), with R > 0.
+  - term: auxiliary angle form
+    definition: A sum a cos x + b sin x written as a single wave, R cos(x ± α) or R sin(x ± α), with R > 0. The angle α is the auxiliary angle.
 ---
 ## Key ideas
 
@@ -22,7 +22,7 @@ draw:
 
 In the picture, the two dashed curves are $y = \sqrt{3}\cos x$ and $y = \sin x$. Their sum, the solid curve, has amplitude 2 and reaches its maximum at $x = \dfrac{\pi}{6}$. So it is the graph of $y = 2\cos\left(x - \dfrac{\pi}{6}\right)$.
 
-Writing $a\cos x + b\sin x$ as one wave like this is called its **harmonic form**. In that form you can read off the maximum and minimum, sketch the graph, and solve equations, none of which is easy with two separate terms.
+Writing $a\cos x + b\sin x$ as one wave like this is called its **auxiliary angle form**, and $\alpha$ is the auxiliary angle. This is the auxiliary angle method. In that form you can read off the maximum and minimum, sketch the graph, and solve equations, none of which is easy with two separate terms.
 
 **Finding $R$ and $\alpha$.** Suppose we want $a\cos x + b\sin x = R\cos(x - \alpha)$, with $R > 0$. Expand the right side with the compound angle formula:
 $$R\cos(x - \alpha) = R\cos\alpha\cos x + R\sin\alpha\sin x.$$
@@ -45,7 +45,7 @@ The signs of $\cos\alpha$ and $\sin\alpha$ tell you which quadrant $\alpha$ is i
 
 If a question names the form, use it, even if $\alpha$ then comes out in another quadrant.
 
-**What the harmonic form tells you.** Take $R\cos(x - \alpha)$ as the example.
+**What the auxiliary angle form tells you.** Take $R\cos(x - \alpha)$ as the example.
 - **Maximum and minimum.** Cosine runs from $-1$ to $1$, so $R\cos(x - \alpha)$ runs from $-R$ to $R$. The maximum $R$ is where $x - \alpha = 2n\pi$, and the minimum $-R$ is where $x - \alpha = \pi + 2n\pi$.
 - **Graph.** $y = a\cos x + b\sin x$ is the graph of $y = R\cos x$ moved right by $\alpha$. Its amplitude is $R$ and its period is $2\pi$.
 - **Equations.** $a\cos x + b\sin x = c$ becomes $\cos(x - \alpha) = \dfrac{c}{R}$, which you solve as an equation with a transformed angle. It has solutions only when $\dfrac{c}{R}$ is between $-1$ and $1$, that is when $|c| \le R$.
@@ -54,7 +54,7 @@ If a question names the form, use it, even if $\alpha$ then comes out in another
 ## Method
 
 1. Choose the form, write $R\cos\alpha$ and $R\sin\alpha$ from the matching row, and find $R$ and $\alpha$. Check that the signs of $R\cos\alpha$ and $R\sin\alpha$ match the quadrant of $\alpha$.
-2. To solve $a\cos x + b\sin x = c$: rewrite it in harmonic form, put $u = x - \alpha$, shift the interval for $x$ to one for $u$, solve for $u$, then convert back.
+2. To solve $a\cos x + b\sin x = c$: rewrite it in auxiliary angle form, put $u = x - \alpha$, shift the interval for $x$ to one for $u$, solve for $u$, then convert back.
 3. For a maximum or minimum, set the angle inside to where cos (or sin) is $1$ or $-1$.
 
 ## Worked examples

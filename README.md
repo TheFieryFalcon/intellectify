@@ -27,7 +27,8 @@ pnpm check
 ```
 
 `pnpm check` runs only the checks your changes need (tests, type checks, the content build, SymPy, the web build), chosen
-from the changed files by `scripts/checks-plan.mjs`; CI runs the same. `pnpm check --all` runs everything, and
+from the changed files by `scripts/checks-plan.mjs`; CI runs the same, once per push. SymPy checks only the changed
+question files, unless the code that checks answers changed. `pnpm check --all` runs everything, and
 `pnpm test` runs every test.
 
 ```bash

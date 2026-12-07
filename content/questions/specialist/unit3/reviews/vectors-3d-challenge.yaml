@@ -1,0 +1,417 @@
+# Section Challenge: Vectors in three dimensions (3.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# Rating: unfolding two faces into a plane and comparing the three ways to do it; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.ch.ant-on-a-box
+  title: "An Ant's Shortest Walk Over a Box"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Coordinates and distance in 3D"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    A closed box has corners $A(0, 0, 0)$ and $G(3, 4, 5)$, with its faces in the planes $x = 0$, $x = 3$, $y = 0$, $y = 4$, $z = 0$ and $z = 5$. An ant walks over the outside of the box from $A$ to $G$. Find the length of its shortest path.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{74}' }
+  solution: |
+    The ant must cross from a face at $A$ to a face at $G$, over one edge between them. Unfold those two faces into one flat rectangle; the shortest path is then a straight line. The three ways to choose the pair of faces give rectangles of sides $3 + 4$ by $5$, $3 + 5$ by $4$, and $4 + 5$ by $3$, with diagonals
+    $$\sqrt{7^2 + 5^2} = \sqrt{74}, \quad \sqrt{8^2 + 4^2} = \sqrt{80}, \quad \sqrt{9^2 + 3^2} = \sqrt{90}.$$
+    The shortest is $\sqrt{74} \approx 8.60$ (the straight line through the inside, $\sqrt{50}$, isn't allowed).
+  verify: |
+    def answers():
+        import math
+        A, G = (0, 0, 0), (3, 4, 5)
+        edges = [lambda u: (3, 0, 5*u), lambda u: (0, 4, 5*u), lambda u: (3, 4*u, 0),
+                 lambda u: (0, 4*u, 5), lambda u: (3*u, 4, 0), lambda u: (3*u, 0, 5)]
+        best = min(math.dist(A, e(k/20000)) + math.dist(e(k/20000), G) for e in edges for k in range(20001))
+        assert abs(best - math.sqrt(74)) < 1e-6
+        return {"a": sqrt(74)}
+
+# Rating: the landing angle fixes the final vertical velocity, then v² = u² + 2as; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.ch.cliff-from-the-landing-angle
+  title: "How High the Cliff Was From the Landing Angle"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    A stone is thrown from the top of a cliff at 20 m/s, $30^\circ$ above the horizontal. It hits the flat ground below moving at $60^\circ$ below the horizontal. Taking $g = 10$ m/s², find the height of the cliff.
+  parts:
+    - id: a
+      prompt: Height (m)
+      answer: { type: numeric, key: '40' }
+  solution: |
+    The horizontal velocity stays $20\cos 30^\circ = 10\sqrt{3}$. Moving at $60^\circ$ below horizontal, the vertical velocity is $-10\sqrt{3}\tan 60^\circ = -30$. Vertically, $v^2 = u^2 + 2as$ with $u = 10$ (up) and $a = -10$: $900 = 100 - 20s$, so $s = -40$. The cliff is 40 m high.
+  verify: |
+    def answers():
+        s = symbols("s")
+        vx, vy0 = 20*cos(pi/6), 20*sin(pi/6)
+        vy = -vx*tan(pi/3)
+        return {"a": -solve(Eq(vy**2, vy0**2 - 20*s), s)[0]}
+
+# Rating: every plane through the meeting line is a combination of the two equations; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.ch.plane-through-a-meeting-line
+  title: "A Plane Through a Point and the Line of Two Planes"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.linear-systems] }
+  subsection: "Equations of a plane"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, synthesis: 1600 }
+  stem: |
+    Find the Cartesian equation of the plane that contains the line where $x + y = 2$ and $y + z = 3$ meet, and also the point $(2, 1, 0)$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '2x + 3y + z = 7', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    Every point of the line satisfies both equations, so it also satisfies $\lambda(x + y - 2) + \mu(y + z - 3) = 0$ for any $\lambda$, $\mu$: each such plane contains the line. At $(2, 1, 0)$: $\lambda(1) + \mu(-2) = 0$, so take $\lambda = 2$, $\mu = 1$: $2x + 2y - 4 + y + z - 3 = 0$, that is $2x + 3y + z = 7$.
+  verify: |
+    def answers():
+        x, y, z, t = symbols("x y z t")
+        line = solve([x + y - 2, y + z - 3], [x, y], dict=True)[0]
+        P = Matrix([line[x].subs(z, t), line[y].subs(z, t), t])
+        A, B, Q = P.subs(t, 0), P.subs(t, 1), Matrix([2, 1, 0])
+        n = (B - A).cross(Q - A)
+        return {"a": Eq(n.dot(Matrix([x, y, z])), n.dot(A))}
+
+# Rating: the coefficient rows are dependent for every a, so only consistency decides; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.ch.when-a-solution-exists
+  title: "The Values of a That Make a System Solvable"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Systems with a parameter"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Consider
+    $$\begin{aligned} x + y + z &= 1 \\ x + 2y + 4z &= a \\ x + 4y + 10z &= a^2 \end{aligned}$$
+    Find the values of $a$ for which there is a solution. For the larger one, find the solution with $z = 0$.
+  parts:
+    - id: a
+      prompt: Values of $a$
+      answer: { type: set, key: ['1', '2'] }
+    - id: b
+      prompt: Solution with $z = 0$
+      answer: { type: vector, key: ['0', '1', '0'] }
+  solution: |
+    $R_2 - R_1$: $y + 3z = a - 1$. $R_3 - R_1$: $3y + 9z = a^2 - 1$. Three times the first minus the second: $0 = 3(a - 1) - (a^2 - 1) = -(a - 1)(a - 2)$. The left sides always cancel, so there is a solution exactly when $a = 1$ or $a = 2$ (then infinitely many).
+
+    For $a = 2$ and $z = 0$: $y = 1$ and $x = 0$.
+  verify: |
+    def answers():
+        a, x, y, z = symbols("a x y z")
+        A = Matrix([[1, 1, 1], [1, 2, 4], [1, 4, 10]])
+        assert A.det() == 0
+        M = A.row_join(Matrix([1, a, a**2]))
+        cond = Matrix.hstack(M[:, 0], M[:, 1], M[:, 3]).det()
+        av = sorted(solve(cond, a))
+        s = solve([x + y - 1, x + 2*y - av[-1], x + 4*y - av[-1]**2], [x, y])
+        return {"a": av, "b": [s[x], s[y], 0]}
+
+# Rating: two different minimums, the paths' (cross product) and the drones' (one shared time); nearest anchor: the slowest interception speed (1650).
+- id: spec.vectors-3d.ch.drones-paths-and-positions
+  title: "Closest Paths Versus Closest Drones"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.particles, secondary: [spec.vectors-3d.lines-curves, spec.vectors-3d.planes] }
+  subsection: "Distance between particles"
+  rating: 1670
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1660 }
+  stem: |
+    Two drones fly with $\mathbf{r}_A(t) = (0, 0, 10) + t(2, 1, 0)$ and $\mathbf{r}_B(t) = (10, 0, 0) + t(0, 2, 2)$, for $t \ge 0$. Find the shortest distance between their paths, and the least distance between the drones themselves.
+  parts:
+    - id: a
+      prompt: Between the paths
+      answer: { type: numeric, key: '\frac{10}{3}' }
+    - id: b
+      prompt: Between the drones
+      answer: { type: numeric, key: '\frac{10\sqrt{2}}{3}' }
+  solution: |
+    Paths: $\mathbf{n} = (2, 1, 0) \times (0, 2, 2) = (2, -4, 4)$, of length 6, is perpendicular to both. The joining vector $(10, 0, -10)$ has $(10, 0, -10)\cdot\mathbf{n} = -20$, so the paths are $\dfrac{20}{6} = \dfrac{10}{3}$ apart at their closest.
+
+    Drones: $\mathbf{r}_A - \mathbf{r}_B = (2t - 10, -t, 10 - 2t)$, with length squared $9t^2 - 80t + 200$. This is least at $t = \tfrac{40}{9}$, where it is $\tfrac{200}{9}$: distance $\dfrac{10\sqrt{2}}{3}$. They pass the closest points of their paths at different times.
+  verify: |
+    def answers():
+        t, s, u = symbols("t s u")
+        A0, dA = Matrix([0, 0, 10]), Matrix([2, 1, 0])
+        B0, dB = Matrix([10, 0, 0]), Matrix([0, 2, 2])
+        w = (A0 + s*dA) - (B0 + u*dB)
+        su = solve([w.dot(dA), w.dot(dB)], [s, u])
+        dpath = w.subs(su).norm()
+        d = (A0 + t*dA) - (B0 + t*dB)
+        tv = solve(diff(d.dot(d), t), t)[0]
+        return {"a": dpath, "b": simplify(d.subs(t, tv).norm())}
+
+# Rating: the trajectory as a quadratic in tan α; nearest anchor: when two reflections commute (1700).
+- id: spec.vectors-3d.ch.two-angles-for-a-target
+  title: "Two Launch Angles to Hit a Raised Target"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    A ball is launched from the ground at 25 m/s toward a target 40 m away horizontally and 10 m up. Taking $g = 10$ m/s², find the two possible values of $\tan\alpha$, where $\alpha$ is the launch angle.
+  parts:
+    - id: a
+      prompt: Values of $\tan\alpha$
+      answer: { type: set, key: ['\frac{3}{4}', '\frac{19}{8}'] }
+  solution: |
+    It reaches $x = 40$ at $t = \dfrac{40}{25\cos\alpha}$, when its height is
+    $$40\tan\alpha - \frac{5 \times 1600}{625\cos^2\alpha} = 40\tan\alpha - 12.8(1 + \tan^2\alpha).$$
+    Setting this to 10 with $T = \tan\alpha$: $12.8T^2 - 40T + 22.8 = 0$, or $32T^2 - 100T + 57 = 0$. So $T = \dfrac{100 \pm 52}{64}$: $\tan\alpha = \dfrac{3}{4}$ or $\dfrac{19}{8}$.
+  verify: |
+    def answers():
+        T = symbols("T", real=True)
+        V, g, X, Y = 25, 10, 40, 10
+        y = X*T - g*X**2*(1 + T**2)/(2*V**2)
+        return {"a": sorted(solve(Eq(y, Y), T))}
+
+# Rating: relative position as a line, then a quadratic inequality for the time in range; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.ch.time-in-sight
+  title: "How Long Two Ships Stay in Sight"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.particles }
+  subsection: "Distance between particles"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Ship $A$ moves with $\mathbf{r}_A(t) = t(5, 3)$ and ship $B$ with $\mathbf{r}_B(t) = (10, 5) + t(1, 0)$, in kilometers and hours. They can see each other when they are at most 2.5 km apart. For which times can they see each other?
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '\left[\frac{19}{10}, \frac{5}{2}\right]' }
+  solution: |
+    $\mathbf{r}_B - \mathbf{r}_A = (10 - 4t, 5 - 3t)$, with length squared $25t^2 - 110t + 125$. In sight when this is at most $6.25$: $25t^2 - 110t + 118.75 \le 0$. The roots are $t = \dfrac{110 \pm 15}{50}$, so $1.9 \le t \le 2.5$: 36 minutes in sight.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        d = Matrix([10, 5]) + t*Matrix([1, 0]) - t*Matrix([5, 3])
+        return {"a": solve_univariate_inequality(d.dot(d) <= Rational(25, 4), t, relational=False)}
+
+# Rating: a cross product equation has a whole line of solutions, and the shortest is the one perpendicular to (1, 1, 1); nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.ch.undoing-a-cross-product
+  title: "The Shortest v With a Given Cross Product"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "The cross product"
+  rating: 1730
+  responseSkills: { calculation: 1680, reasoning: 1720, synthesis: 1720 }
+  stem: |
+    Find the vector $\mathbf{v}$ of least length with $\mathbf{v} \times (1, 1, 1) = (1, -2, 1)$.
+  parts:
+    - id: a
+      prompt: $\mathbf{v}$
+      answer: { type: vector, key: ['1', '0', '-1'] }
+  solution: |
+    With $\mathbf{v} = (a, b, c)$: $\mathbf{v} \times (1, 1, 1) = (b - c,\ c - a,\ a - b)$. Setting this to $(1, -2, 1)$ gives $b - c = 1$ and $c - a = -2$ (the third equation then holds). So $\mathbf{v} = (c + 2, c + 1, c)$: a whole line of solutions, since adding a multiple of $(1, 1, 1)$ doesn't change the cross product.
+
+    $|\mathbf{v}|^2 = 3c^2 + 6c + 5$ is least at $c = -1$, giving $\mathbf{v} = (1, 0, -1)$ (the solution perpendicular to $(1, 1, 1)$).
+  verify: |
+    def answers():
+        a, b, c = symbols("a b c", real=True)
+        v = Matrix([a, b, c])
+        s = solve(list(v.cross(Matrix([1, 1, 1])) - Matrix([1, -2, 1])), [a, b], dict=True)[0]
+        w = v.subs(s)
+        cv = solve(diff(w.dot(w), c), c)[0]
+        return {"a": list(w.subs(c, cv))}
+
+# Rating: four vector conditions on a cubic path, solved as a linear system with vector unknowns; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.ch.smooth-cubic-path
+  title: "A Cubic Path With Given Start and End Velocities"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.vectors-3d.linear-systems] }
+  subsection: "Position as a function of time"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1730 }
+  stem: |
+    A robot arm moves along $\mathbf{r}(t) = \mathbf{a} + t\mathbf{b} + t^2\mathbf{c} + t^3\mathbf{d}$ for $0 \le t \le 1$. It starts at $(0, 0)$ with velocity $(1, 0)$ and ends at $(1, 1)$ with velocity $(0, 1)$. Where is it at $t = \tfrac{1}{2}$?
+  parts:
+    - id: a
+      answer: { type: vector, key: ['\frac{5}{8}', '\frac{3}{8}'] }
+  solution: |
+    $\mathbf{r}(0) = \mathbf{a} = (0, 0)$ and $\dot{\mathbf{r}}(0) = \mathbf{b} = (1, 0)$. At $t = 1$: $\mathbf{b} + \mathbf{c} + \mathbf{d} = (1, 1)$ and $\mathbf{b} + 2\mathbf{c} + 3\mathbf{d} = (0, 1)$. So $\mathbf{c} + \mathbf{d} = (0, 1)$ and $2\mathbf{c} + 3\mathbf{d} = (-1, 1)$, giving $\mathbf{d} = (-1, -1)$ and $\mathbf{c} = (1, 2)$. Then
+    $$\mathbf{r}\left(\tfrac{1}{2}\right) = \tfrac{1}{2}(1, 0) + \tfrac{1}{4}(1, 2) + \tfrac{1}{8}(-1, -1) = \left(\tfrac{5}{8}, \tfrac{3}{8}\right).$$
+  verify: |
+    def answers():
+        t = symbols("t")
+        out = []
+        for p0, p1, v0, v1 in ((0, 1, 1, 0), (0, 1, 0, 1)):
+            a, b, c, d = symbols("a b c d")
+            r = a + b*t + c*t**2 + d*t**3
+            s = solve([r.subs(t, 0) - p0, r.subs(t, 1) - p1, diff(r, t).subs(t, 0) - v0, diff(r, t).subs(t, 1) - v1], [a, b, c, d])
+            out.append(r.subs(s).subs(t, Rational(1, 2)))
+        return {"a": out}
+
+# Rating: equidistance puts the corner on x = y = z, then one quadratic; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.ch.fourth-corner-of-a-tetrahedron
+  title: "The Fourth Corner of a Regular Tetrahedron"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.algebra, secondary: [spec.vectors-3d.linear-systems] }
+  subsection: "Coordinates and distance in 3D"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1750 }
+  stem: |
+    $A(1, 0, 0)$, $B(0, 1, 0)$ and $C(0, 0, 1)$ are three corners of a regular tetrahedron (all six edges equal). Find the possible positions of the fourth corner.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(1, 1, 1)', '(-\frac{1}{3}, -\frac{1}{3}, -\frac{1}{3})'] }
+  solution: |
+    Each edge is $|AB| = \sqrt{2}$. The fourth corner $D(x, y, z)$ is equally far from $A$, $B$, $C$. Expanding $|DA|^2 = |DB|^2$ gives $-2x = -2y$, so $x = y$; similarly $y = z$. So $D = (t, t, t)$, and $|DA|^2 = (t - 1)^2 + 2t^2 = 2$. That is $3t^2 - 2t - 1 = 0$, so $t = 1$ or $t = -\tfrac{1}{3}$: $D = (1, 1, 1)$ or $\left(-\tfrac{1}{3}, -\tfrac{1}{3}, -\tfrac{1}{3}\right)$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z", real=True)
+        A, B, C = Matrix([1, 0, 0]), Matrix([0, 1, 0]), Matrix([0, 0, 1])
+        D = Matrix([x, y, z])
+        e2 = (A - B).dot(A - B)
+        sols = solve([(D - P).dot(D - P) - e2 for P in (A, B, C)], [x, y, z], dict=True)
+        return {"a": [Tuple(s[x], s[y], s[z]) for s in sols]}
+
+# Rating: the tangent line meets z = 0 after a time-step of −t, and the distance simplifies to √(1 + t²); nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.ch.helix-tangents-meet-the-floor
+  title: "Where the Tangents of a Helix Meet the Floor"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Differentiating vector functions"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770, synthesis: 1770 }
+  stem: |
+    The helix $\mathbf{r}(t) = \cos t\,\mathbf{i} + \sin t\,\mathbf{j} + t\,\mathbf{k}$ has a tangent line at each point. For which $t > 0$ does the tangent line at $\mathbf{r}(t)$ meet the plane $z = 0$ at distance 3 from the origin?
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '2\sqrt{2}' }
+  solution: |
+    The tangent line is $\mathbf{r}(t) + s\,\dot{\mathbf{r}}(t) = (\cos t - s\sin t,\ \sin t + s\cos t,\ t + s)$. It meets $z = 0$ at $s = -t$, at $Q = (\cos t + t\sin t,\ \sin t - t\cos t,\ 0)$. Then
+    $$|OQ|^2 = \cos^2 t + \sin^2 t + t^2(\sin^2 t + \cos^2 t) = 1 + t^2,$$
+    since the cross terms $\pm 2t\sin t\cos t$ cancel. $1 + t^2 = 9$ gives $t = 2\sqrt{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        s = symbols("s")
+        r = Matrix([cos(t), sin(t), t])
+        L = r + s*diff(r, t)
+        Q = L.subs(s, solve(L[2], s)[0])
+        return {"a": solve(Eq(simplify(Q.dot(Q)), 9), t)[0]}
+
+# Rating: the sum of squared distances is least at the centroid's projection, an untaught identity; nearest anchor: three points on a circle adding to zero (1760) is easier; numbers that aren't perfect powers (1800).
+- id: spec.vectors-3d.ch.least-sum-of-squares
+  title: "The Point of a Plane With the Least Sum of Squared Distances"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.proofs] }
+  subsection: "Normals to planes"
+  rating: 1850
+  responseSkills: { calculation: 1800, reasoning: 1840, synthesis: 1840 }
+  stem: |
+    Find the point $P$ of the plane $x + y + z = 3$ for which $|PA|^2 + |PB|^2 + |PC|^2$ is least, where $A(1, 0, 0)$, $B(0, 2, 0)$ and $C(0, 0, 4)$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['\frac{5}{9}', '\frac{8}{9}', '\frac{14}{9}'] }
+  solution: |
+    Let $G = \left(\tfrac{1}{3}, \tfrac{2}{3}, \tfrac{4}{3}\right)$ be the centroid, so $\overrightarrow{GA} + \overrightarrow{GB} + \overrightarrow{GC} = \mathbf{0}$. Writing $\overrightarrow{PA} = \overrightarrow{PG} + \overrightarrow{GA}$ and so on,
+    $$\sum|PA|^2 = 3|PG|^2 + 2\,\overrightarrow{PG}\cdot\left(\sum\overrightarrow{GA}\right) + \sum|GA|^2 = 3|PG|^2 + \text{const}.$$
+    So the best $P$ is the point of the plane nearest $G$: the foot of the perpendicular. $G + t(1, 1, 1)$ is in the plane when $\tfrac{7}{3} + 3t = 3$, so $t = \tfrac{2}{9}$ and $P = \left(\tfrac{5}{9}, \tfrac{8}{9}, \tfrac{14}{9}\right)$.
+  verify: |
+    def answers():
+        u, v = symbols("u v")
+        P = Matrix([u, v, 3 - u - v])
+        S = sum(((P - Matrix(X)).dot(P - Matrix(X)) for X in ([1, 0, 0], [0, 2, 0], [0, 0, 4])), 0)
+        s = solve([diff(S, u), diff(S, v)], [u, v])
+        return {"a": list(P.subs(s))}
+
+# Rating: the range up an inclined plane as a function of α, maximized with a product-to-sum identity; nearest anchor: numbers that aren't perfect powers (1800) is easier.
+- id: spec.vectors-3d.ch.farthest-up-a-slope
+  title: "The Farthest Throw Up a 30° Inclined Plane"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.motion, secondary: [spec.trigonometry.identities] }
+  subsection: "Projectile motion"
+  rating: 1870
+  responseSkills: { calculation: 1820, reasoning: 1860, synthesis: 1860 }
+  stem: |
+    A ball is thrown at 20 m/s from the foot of a plane inclined at $30^\circ$ to the horizontal, up the plane. Taking $g = 10$ m/s², find the greatest distance up the plane it can land, and the launch angle above the horizontal that gives it (in degrees).
+  parts:
+    - id: a
+      prompt: Greatest distance (m)
+      answer: { type: numeric, key: '\frac{80}{3}' }
+    - id: b
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '60' }
+  solution: |
+    Launch at $\alpha$, plane at $\beta = 30^\circ$. The ball is at $(20t\cos\alpha,\ 20t\sin\alpha - 5t^2)$, and lands on $y = x\tan\beta$ when
+    $$t = \frac{4\sin(\alpha - \beta)}{\cos\beta}.$$
+    The distance up the plane is $\dfrac{x}{\cos\beta} = \dfrac{80\cos\alpha\sin(\alpha - \beta)}{\cos^2\beta}$. By the product-to-sum identity, $2\cos\alpha\sin(\alpha - \beta) = \sin(2\alpha - \beta) - \sin\beta$. This is greatest when $2\alpha - \beta = 90^\circ$, so $\alpha = 60^\circ$, and the distance is
+    $$\frac{40(1 - \sin\beta)}{\cos^2\beta} = \frac{40 \times \tfrac{1}{2}}{\tfrac{3}{4}} = \frac{80}{3} \approx 26.7 \text{ m}.$$
+  verify: |
+    def answers():
+        import math
+        b = math.radians(30)
+        best, arg = 0.0, 0.0
+        for i in range(30000, 90000):
+            a = math.radians(i/1000)
+            vx, vy = 20*math.cos(a), 20*math.sin(a)
+            t = (vy - vx*math.tan(b))/5
+            d = vx*t/math.cos(b)
+            if d > best:
+                best, arg = d, i/1000
+        assert abs(best - 80/3) < 1e-6 and abs(arg - 60) < 0.01
+        return {"a": Rational(80, 3), "b": Integer(round(arg))}
+
+# Rating: speed via the compound-angle and half-angle identities, then integrating |sin| over three arches; nearest anchor: numbers that aren't perfect powers (1800) is easier.
+- id: spec.vectors-3d.ch.three-cornered-lap
+  title: "The Length of One Lap of a Three-Cornered Curve"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.vectors-3d.motion, spec.trigonometry.compound-angles] }
+  subsection: "Differentiating vector functions"
+  rating: 1890
+  responseSkills: { calculation: 1840, reasoning: 1880, synthesis: 1880 }
+  stem: |
+    A particle moves with $\mathbf{r}(t) = (2\cos t + \cos 2t)\,\mathbf{i} + (2\sin t - \sin 2t)\,\mathbf{j}$. Find the distance it travels for $0 \le t \le 2\pi$.
+  parts:
+    - id: a
+      prompt: Distance
+      answer: { type: numeric, key: '16' }
+  solution: |
+    $\dot{\mathbf{r}} = (-2\sin t - 2\sin 2t)\,\mathbf{i} + (2\cos t - 2\cos 2t)\,\mathbf{j}$. Its length squared is
+    $$4(2 + 2\sin t\sin 2t - 2\cos t\cos 2t) = 8(1 - \cos 3t) = 16\sin^2\tfrac{3t}{2},$$
+    using $\cos t\cos 2t - \sin t\sin 2t = \cos 3t$ and $1 - \cos\theta = 2\sin^2\tfrac{\theta}{2}$. So the speed is $4\left|\sin\tfrac{3t}{2}\right|$, which is zero at $t = 0, \tfrac{2\pi}{3}, \tfrac{4\pi}{3}, 2\pi$ (the three corners). Each arch gives
+    $$\int_0^{2\pi/3} 4\sin\tfrac{3t}{2}\,dt = \tfrac{8}{3}\big[-\cos\tfrac{3t}{2}\big]_0^{2\pi/3} = \tfrac{16}{3},$$
+    so the lap is $3 \times \tfrac{16}{3} = 16$.
+  verify: |
+    def answers():
+        import mpmath
+        f = lambda t: mpmath.sqrt((-2*mpmath.sin(t) - 2*mpmath.sin(2*t))**2 + (2*mpmath.cos(t) - 2*mpmath.cos(2*t))**2)
+        L = mpmath.quad(f, [0, 2*mpmath.pi/3, 4*mpmath.pi/3, 2*mpmath.pi])
+        assert abs(L - 16) < 1e-9
+        return {"a": Integer(round(float(L)))}
+
+# Rating: working in velocity space relative to A: the allowed directions form a cone and the least speed is a distance to it; nearest anchor: the slowest interception speed (1650) is far easier; a black-level step beyond the 1890 problems.
+- id: spec.vectors-3d.ch.near-miss-at-least-speed
+  title: "The Slowest Course That Comes Within 5 km"
+  pool: challenge
+  skills: { primary: spec.vectors-3d.particles }
+  subsection: "Whether particles meet"
+  rating: 1920
+  responseSkills: { calculation: 1870, reasoning: 1910, synthesis: 1910 }
+  stem: |
+    Ship $A$ starts at the origin and sails east at 10 km/h. At the same moment boat $B$ starts 20 km due north of $A$ and sails in a straight line at a constant speed it can choose. What is the least speed that lets $B$ come within 5 km of $A$?
+  parts:
+    - id: a
+      prompt: Speed (km/h)
+      answer: { type: numeric, key: '\frac{5\sqrt{15}}{2}' }
+  solution: |
+    Work relative to $A$. $B$ starts at $\mathbf{p} = (0, 20)$ and moves with relative velocity $\mathbf{w} = \mathbf{u} - (10, 0)$, where $\mathbf{u}$ is its own velocity. It gets within 5 km of $A$ exactly when the ray $\mathbf{p} + t\mathbf{w}$ enters the circle of radius 5 about $O$: $\mathbf{w}$ must point within angle $\beta$ of due south, where $\sin\beta = \tfrac{5}{20} = \tfrac{1}{4}$.
+
+    $|\mathbf{u}| = |\mathbf{w} - (-10, 0)|$ is the distance from the point $(-10, 0)$ to $\mathbf{w}$. So the least speed is the distance from $(-10, 0)$ to the cone of allowed directions. The nearest edge of the cone is the ray in direction $(-\sin\beta, -\cos\beta)$, which makes an angle $90^\circ - \beta$ with $(-10, 0)$, so the distance is $10\sin(90^\circ - \beta) = 10\cos\beta = 10 \cdot \dfrac{\sqrt{15}}{4} = \dfrac{5\sqrt{15}}{2} \approx 9.68$ km/h.
+  verify: |
+    def answers():
+        import math
+        def closest(sp, th):
+            wx, wy = sp*math.cos(th) - 10, sp*math.sin(th)
+            px, py = 0.0, 20.0
+            ww = wx*wx + wy*wy
+            t = max(0.0, -(px*wx + py*wy)/ww) if ww > 0 else 0.0
+            return math.hypot(px + t*wx, py + t*wy)
+        def reachable(sp):
+            n = 200000
+            return any(closest(sp, 2*math.pi*i/n) <= 5 for i in range(n))
+        target = 5*math.sqrt(15)/2
+        assert reachable(target + 1e-3) and not reachable(target - 1e-3)
+        return {"a": 5*sqrt(15)/2}

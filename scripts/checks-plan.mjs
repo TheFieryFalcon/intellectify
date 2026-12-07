@@ -3,7 +3,8 @@
  * Used by `pnpm check` and by CI, so both run the same checks.
  *
  * Code: a package's tests and type check run for the package and for everything that imports it.
- * Content: the content build always; SymPy only for questions and the code that checks them.
+ * Content: the content build always; SymPy only for questions (just the changed files) and the code that checks them
+ * (every question).
  * Docs and repository settings: nothing, or a light check of their own. An unknown path runs everything.
  */
 
@@ -19,7 +20,8 @@ const UNITS = {
 
 /**
  * Rules, first match wins. Each returns what the file needs:
- * units (code whose tests and type check run), content (content build), verify (SymPy),
+ * units (code whose tests and type check run), content (content build), verify (SymPy over every question;
+ * "changed": over the changed question files only),
  * build (web build), cards (card checks), toc (SPEC table of contents), contentTests (real-content tests).
  */
 const RULES = [
@@ -33,6 +35,7 @@ const RULES = [
   [/^(wrangler\.jsonc|netlify\.toml|netlify\/)/, { units: ["worker"], build: true }],
   // Content. Questions need SymPy; cards have their own checker; the rest needs the build (and, for files the
   // real-content tests read, those tests).
+  [/^content\/questions\/.*\.yaml$/, { content: true, verify: "changed" }],
   [/^content\/questions\//, { content: true, verify: true }],
   [/^content\/cards\//, { content: true, cards: true, contentTests: true }],
   [/^content\/(curriculum|economy\.yaml|achievements\.yaml)/, { content: true, contentTests: true, cards: true }],
@@ -83,14 +86,19 @@ function reach(units) {
 export function planChecks(paths, { all = false } = {}) {
   const need = { units: new Set(), content: false, verify: false, build: false, cards: false, toc: false, contentTests: false };
   const unknown = [];
+  /** Changed question files, verified on their own unless something needs every question checked. */
+  const questionFiles = [];
+  let verifyAll = false;
   const add = (n) => {
     for (const u of n.units ?? []) need.units.add(u);
     for (const k of ["content", "verify", "build", "cards", "toc", "contentTests"]) if (n[k]) need[k] = true;
+    if (n.verify === true) verifyAll = true;
   };
   if (all) add(EVERYTHING);
   for (const p of paths) {
     const { need: n, known } = needsOf(p);
     if (!known) unknown.push(p);
+    if (n.verify === "changed") questionFiles.push(p);
     add(n);
   }
   const units = reach([...need.units]);
@@ -104,7 +112,11 @@ export function planChecks(paths, { all = false } = {}) {
   if (need.contentTests && !units.has("content")) testDirs.push("packages/content/test/content.test.ts");
   if (testDirs.length) steps.push({ id: "tests", label: `Tests: ${testDirs.join(", ")}`, cmd: `pnpm exec vitest run ${testDirs.join(" ")}` });
   if (need.content || need.verify || need.build) steps.push({ id: "content", label: "Content build", cmd: "pnpm content" });
-  if (need.verify) steps.push({ id: "verify", label: "SymPy verification", cmd: "pnpm verify", python: true });
+  if (need.verify) {
+    const files = verifyAll ? [] : questionFiles;
+    const label = files.length ? `SymPy verification: ${files.length} changed question file(s)` : "SymPy verification";
+    steps.push({ id: "verify", label, cmd: ["pnpm verify", ...files.map((f) => `'${f.replaceAll("'", "'\\''")}'`)].join(" "), python: true });
+  }
   if (need.cards) steps.push({ id: "cards", label: "Card checks", cmd: "python3 scripts/verify_cards.py", python: true });
   if (need.toc) steps.push({ id: "toc", label: "SPEC contents", cmd: "python3 scripts/spec_toc.py --check", python: true });
   if (need.build) steps.push({ id: "build", label: "Web build", cmd: "pnpm --filter @intellectify/web build" });

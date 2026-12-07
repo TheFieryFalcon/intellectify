@@ -47,6 +47,9 @@ describe("monthly records", () => {
     const rs = [rec("a", 8), rec("b", 10, v(6)), rec("c", 9, v(9, "rejected")), rec("d", 0)];
     expect(monthlyBoard(rs, false).map((r) => [r.uid, r.points])).toEqual([["a", 8], ["b", 6]]);
     expect(monthlyBoard(rs, true).map((r) => [r.uid, r.points])).toEqual([["b", 6]]);
+    // A banned student is off the board, verified or not (SPEC §12.2a).
+    expect(monthlyBoard(rs, false, new Set(["a"])).map((r) => r.uid)).toEqual(["b"]);
+    expect(monthlyBoard(rs, true, new Set(["b"]))).toEqual([]);
   });
 
   it("turns a verified review into a mark: accepted points, per response skill", () => {

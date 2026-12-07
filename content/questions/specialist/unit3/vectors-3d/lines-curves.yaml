@@ -1,0 +1,606 @@
+# Vector equations of lines and curves (3.3.4, 3.3.5): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.lines-curves.point-at-a-parameter
+  title: "The Point of a Curve at a Given t"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Curves from a parameter"
+  rating: 1030
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { r: '(t^2 - 1)\mathbf{i} + (2t + 3)\mathbf{j}', x: 't**2 - 1', y: '2*t + 3', t: 2, p1: 3, p2: 7 }
+    - { r: '(3 - t)\mathbf{i} + t^3\mathbf{j}', x: '3 - t', y: 't**3', t: -2, p1: 5, p2: -8 }
+    - { r: '\frac{4}{t}\mathbf{i} + (t^2 + t)\mathbf{j}', x: '4/t', y: 't**2 + t', t: 4, p1: 1, p2: 20 }
+  stem: |
+    $\mathbf{r}(t) = {{r}}$. Find the point at $t = {{t}}$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['{{p1}}', '{{p2}}'] }
+  solution: |
+    Substitute $t = {{t}}$ into each component: $({{p1}}, {{p2}})$.
+  verify: |
+    def answers(r, x, y, t, p1, p2):
+        T = symbols("t")
+        return {"a": [sympify(x).subs(T, t), sympify(y).subs(T, t)]}
+
+- id: spec.vectors-3d.lines-curves.on-the-line-or-not
+  title: "Is (5, 1, 7) on the Line?"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1080
+  responseSkills: { calculation: 1030, reasoning: 1070 }
+  stem: |
+    Does the point $(5, 1, 7)$ lie on the line $\mathbf{r} = (\mathbf{i} + 3\mathbf{j} + \mathbf{k}) + \lambda(2\mathbf{i} - \mathbf{j} + 3\mathbf{k})$?
+  parts:
+    - id: a
+      options:
+        - { id: yes, text: 'Yes, at $\lambda = 2$' }
+        - { id: no, text: 'No' }
+      answer: { type: mcq, key: 'yes' }
+  solution: |
+    $1 + 2\lambda = 5$, $3 - \lambda = 1$ and $1 + 3\lambda = 7$ all give $\lambda = 2$, so the point is on the line.
+
+- id: spec.vectors-3d.lines-curves.cartesian-of-a-2d-line
+  title: "Cartesian Equation of a Line in the Plane"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { a1: 2, a2: -1, d1: 4, d2: 1, xs: '2 + 4\lambda', ys: '-1 + \lambda', v: 'x - 4y - 6 = 0' }
+    - { a1: 0, a2: 3, d1: 1, d2: -2, xs: '\lambda', ys: '3 - 2\lambda', v: 'y = 3 - 2x' }
+    - { a1: -1, a2: 5, d1: 3, d2: 3, xs: '-1 + 3\lambda', ys: '5 + 3\lambda', v: 'y = x + 6' }
+  stem: |
+    Find the Cartesian equation of the line $\mathbf{r} = \begin{pmatrix} {{a1}} \\ {{a2}} \end{pmatrix} + \lambda\begin{pmatrix} {{d1}} \\ {{d2}} \end{pmatrix}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{v}}', vars: { x: {}, y: {} } }
+  solution: |
+    $x = {{xs}}$ and $y = {{ys}}$. Eliminating $\lambda$ gives ${{v}}$.
+  verify: |
+    def answers(a1, a2, d1, d2, xs, ys, v):
+        x, y, l = symbols("x y l")
+        lam = solve(x - (a1 + d1*l), l)[0]
+        return {"a": Eq(y, expand(a2 + d2*lam))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.lines-curves.eliminate-the-parameter
+  title: "Cartesian Equation of x = 2t + 1, y = t²"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Cartesian equations in 2D"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { x: '2t + 1', xx: '2*t + 1', y: 't^2', yx: 't**2', v: 'y = \frac{(x - 1)^2}{4}' }
+    - { x: 't - 3', xx: 't - 3', y: '2t^2 + 1', yx: '2*t**2 + 1', v: 'y = 2(x + 3)^2 + 1' }
+    - { x: '\frac{1}{t}', xx: '1/t', y: 't + 1', yx: 't + 1', v: 'y = \frac{1}{x} + 1' }
+  stem: |
+    Find the Cartesian equation of the curve $x = {{x}}$, $y = {{y}}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{v}}', vars: { x: { domain: [0.5, 3] }, y: {} } }
+  solution: |
+    Make $t$ the subject of the $x$ equation and substitute into the $y$ equation: ${{v}}$.
+  verify: |
+    def answers(x, xx, y, yx, v):
+        X, Y, t = symbols("x y t")
+        tt = solve(X - sympify(xx), t)[0]
+        return {"a": Eq(Y, simplify(sympify(yx).subs(t, tt)))}
+
+- id: spec.vectors-3d.lines-curves.where-a-line-meets-the-floor
+  title: "Where Line AB Meets the xy-Plane"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    The line through $A(2, -1, 4)$ and $B(4, 0, 2)$ meets the $xy$-plane ($z = 0$) at one point. Find it.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['6', '1', '0'] }
+  solution: |
+    $\mathbf{d} = \mathbf{b} - \mathbf{a} = (2, 1, -2)$, so $\mathbf{r} = (2 + 2\lambda, -1 + \lambda, 4 - 2\lambda)$. $z = 0$ at $\lambda = 2$, giving $(6, 1, 0)$.
+  verify: |
+    def answers():
+        l = symbols("l")
+        A, B = Matrix([2, -1, 4]), Matrix([4, 0, 2])
+        r = A + l*(B - A)
+        lv = solve(r[2], l)[0]
+        return {"a": list(r.subs(l, lv))}
+
+- id: spec.vectors-3d.lines-curves.angle-between-two-lines
+  title: "The Angle Between Two Lines in Space"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1280
+  requiresCalculator: true
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Find the acute angle between the lines $\mathbf{r} = (1, 0, 2) + s(1, 2, 2)$ and $\mathbf{r} = (0, 5, 1) + t(2, -1, 2)$, in degrees to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '63.6', tolerance: 0.001 }
+  solution: |
+    $\cos\theta = \dfrac{|2 - 2 + 4|}{3 \times 3} = \dfrac{4}{9}$, so $\theta \approx 63.6^\circ$.
+  verify: |
+    def answers():
+        u, v = Matrix([1, 2, 2]), Matrix([2, -1, 2])
+        th = acos(Abs(u.dot(v))/(u.norm()*v.norm()))*180/pi
+        return {"a": Rational(round(float(th)*10), 10)}
+
+- id: spec.vectors-3d.lines-curves.points-six-from-a
+  title: "Points on a Line 6 Units From Its Base Point"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    Find the points on the line $\mathbf{r} = (1, 0, 2) + \lambda(2, 2, 1)$ that are 6 units from $(1, 0, 2)$.
+  parts:
+    - id: a
+      prompt: Points
+      answer: { type: set, element: point, key: ['(5, 4, 4)', '(-3, -4, 0)'] }
+  solution: |
+    The direction has length $\sqrt{4 + 4 + 1} = 3$, so moving 6 units needs $|\lambda| = 2$. $\lambda = 2$ gives $(5, 4, 4)$ and $\lambda = -2$ gives $(-3, -4, 0)$.
+  verify: |
+    def answers():
+        l = symbols("l", real=True)
+        A, d = Matrix([1, 0, 2]), Matrix([2, 2, 1])
+        ls = solve((l*d).dot(l*d) - 36, l)
+        return {"a": [Tuple(*(A + v*d)) for v in ls]}
+
+- id: spec.vectors-3d.lines-curves.line-meets-a-2d-line
+  title: "Where a Vector Line Meets x + 2y = 9"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  stem: |
+    Find where the line $\mathbf{r} = (2, 1) + \lambda(3, -1)$ meets the line $x + 2y = 9$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['17', '-4'] }
+  solution: |
+    Substitute $x = 2 + 3\lambda$, $y = 1 - \lambda$: $2 + 3\lambda + 2 - 2\lambda = 9$, so $\lambda = 5$ and the point is $(17, -4)$.
+  verify: |
+    def answers():
+        l = symbols("l")
+        x, y = 2 + 3*l, 1 - l
+        lv = solve(x + 2*y - 9, l)[0]
+        return {"a": [x.subs(l, lv), y.subs(l, lv)]}
+
+- id: spec.vectors-3d.lines-curves.parallel-line-through-a-point
+  title: "A Parallel Line Through (1, −2, 3)"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A line passes through $(1, -2, 3)$ parallel to $\mathbf{r} = (0, 1, 0) + t(2, 0, -1)$. Where does it meet the $xy$-plane?
+  parts:
+    - id: a
+      answer: { type: vector, key: ['7', '-2', '0'] }
+  solution: |
+    The line is $(1, -2, 3) + \lambda(2, 0, -1)$. $z = 3 - \lambda = 0$ at $\lambda = 3$: the point $(7, -2, 0)$.
+  verify: |
+    def answers():
+        l = symbols("l")
+        r = Matrix([1, -2, 3]) + l*Matrix([2, 0, -1])
+        lv = solve(r[2], l)[0]
+        return {"a": list(r.subs(l, lv))}
+
+- id: spec.vectors-3d.lines-curves.nearest-point-to-a-point
+  title: "The Point of a Line Nearest to P(2, 3, 1)"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    Find the shortest distance from $P(2, 3, 1)$ to the line $\mathbf{r} = (1, 0, 0) + \lambda(1, 1, 1)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2\sqrt{6}}{3}', form: [exact] }
+  solution: |
+    A point of the line is $Q = (1 + \lambda, \lambda, \lambda)$, and $\overrightarrow{QP} = (1 - \lambda, 3 - \lambda, 1 - \lambda)$. Perpendicular to $(1, 1, 1)$: $5 - 3\lambda = 0$, $\lambda = \tfrac{5}{3}$. Then $\overrightarrow{QP} = \left(-\tfrac{2}{3}, \tfrac{4}{3}, -\tfrac{2}{3}\right)$, of length $\dfrac{\sqrt{24}}{3} = \dfrac{2\sqrt{6}}{3}$.
+  verify: |
+    def answers():
+        l = symbols("l", real=True)
+        P, A, d = Matrix([2, 3, 1]), Matrix([1, 0, 0]), Matrix([1, 1, 1])
+        w = P - (A + l*d)
+        f = expand(w.dot(w))
+        lv = solve(diff(f, l), l)[0]
+        return {"a": sqrt(f.subs(l, lv))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: eliminating t needs the difference of squares, not substitution; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.lines-curves.t-plus-and-minus-reciprocal
+  title: "Cartesian Equation of x = t + 1/t, y = t − 1/t"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Cartesian equations in 2D"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the Cartesian equation of the curve $x = t + \dfrac{1}{t}$, $y = t - \dfrac{1}{t}$ ($t \ne 0$).
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^2 - y^2 = 4', vars: { x: {}, y: {} } }
+  solution: |
+    $x^2 = t^2 + 2 + \dfrac{1}{t^2}$ and $y^2 = t^2 - 2 + \dfrac{1}{t^2}$, so $x^2 - y^2 = 4$.
+  verify: |
+    def answers():
+        t, X, Y = symbols("t x y")
+        x, y = t + 1/t, t - 1/t
+        c = simplify(x**2 - y**2)
+        assert c.free_symbols == set()
+        return {"a": Eq(X**2 - Y**2, c)}
+
+# Rating: separate parameters, solve two equations and check the third; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.lines-curves.where-two-lines-meet
+  title: "Where Two Lines in Space Meet"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the point where the lines $\mathbf{r} = (1, 2, 3) + s(1, -1, 2)$ and $\mathbf{r} = (5, 1, 8) + t(2, 1, 1)$ meet.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['3', '0', '7'] }
+  solution: |
+    $1 + s = 5 + 2t$ and $2 - s = 1 + t$. Adding: $3 = 6 + 3t$, so $t = -1$ and $s = 2$. Check the third: $3 + 2s = 7$ and $8 + t = 7$. ✓ The point is $(3, 0, 7)$.
+  verify: |
+    def answers():
+        s, t = symbols("s t")
+        r1 = Matrix([1, 2, 3]) + s*Matrix([1, -1, 2])
+        r2 = Matrix([5, 1, 8]) + t*Matrix([2, 1, 1])
+        sol = solve(list(r1 - r2), [s, t], dict=True)
+        assert len(sol) == 1
+        return {"a": list(r1.subs(sol[0]))}
+
+# Rating: deciding between meeting, parallel and skew by solving and checking; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.lines-curves.meet-parallel-or-skew
+  title: "Meeting, Parallel or Skew?"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    How are the lines $\mathbf{r} = (1, 0, 0) + s(1, 1, 0)$ and $\mathbf{r} = (0, 1, 1) + t(1, -1, 1)$ related?
+  parts:
+    - id: a
+      options:
+        - { id: meet, text: 'They meet at one point' }
+        - { id: parallel, text: 'They are parallel' }
+        - { id: skew, text: 'They are skew' }
+      answer: { type: mcq, key: skew }
+  solution: |
+    The directions are not multiples of each other, so not parallel. Equate: $1 + s = t$, $s = 1 - t$, $0 = 1 + t$. The third gives $t = -1$, the second $s = 2$, but then the first says $3 = -1$. No solution, so the lines are skew.
+
+# Rating: a two-component curve meeting both axes, each from a polynomial in t; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.lines-curves.axis-crossings-of-a-curve
+  title: "Where (t² − 4, t³ − t) Crosses the Axes"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Curves from a parameter"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Give the points where the curve $\mathbf{r}(t) = (t^2 - 4)\mathbf{i} + (t^3 - t)\mathbf{j}$ crosses each axis.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: xax, label: 'Points on the $x$-axis', element: point, key: ['(-4, 0)', '(-3, 0)'] }
+          - { id: yax, label: 'Points on the $y$-axis', element: point, key: ['(0, 6)', '(0, -6)'] }
+  solution: |
+    On the $x$-axis $y = t(t - 1)(t + 1) = 0$: $t = 0$ gives $(-4, 0)$ and $t = \pm 1$ both give $(-3, 0)$. On the $y$-axis $t^2 = 4$: $t = 2$ gives $(0, 6)$ and $t = -2$ gives $(0, -6)$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        x, y = t**2 - 4, t**3 - t
+        xa = sorted({Tuple(x.subs(t, v), 0) for v in solve(y, t)}, key=str)
+        ya = sorted({Tuple(0, y.subs(t, v)) for v in solve(x, t)}, key=str)
+        return {"a": [Tuple(*xa), Tuple(*ya)]}
+
+# Rating: x² + y² simplifies to 1 after expanding over a common denominator, plus one missing point; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.vectors-3d.lines-curves.rational-circle
+  title: "The Curve (2t/(1 + t²), (1 − t²)/(1 + t²))"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Cartesian equations in 2D"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Find the Cartesian equation of the curve $x = \dfrac{2t}{1 + t^2}$, $y = \dfrac{1 - t^2}{1 + t^2}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^2 + y^2 = 1', vars: { x: {}, y: {} } }
+  solution: |
+    $x^2 + y^2 = \dfrac{4t^2 + 1 - 2t^2 + t^4}{(1 + t^2)^2} = \dfrac{(1 + t^2)^2}{(1 + t^2)^2} = 1$. The curve is the unit circle, except the point $(0, -1)$, which no real $t$ gives ($y = -1$ would need $1 - t^2 = -1 - t^2$).
+  verify: |
+    def answers():
+        t, X, Y = symbols("t x y")
+        x, y = 2*t/(1 + t**2), (1 - t**2)/(1 + t**2)
+        c = simplify(x**2 + y**2)
+        return {"a": Eq(X**2 + Y**2, c)}
+
+# Rating: the meeting condition gives two parameters from two equations and k from the third; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.vectors-3d.lines-curves.k-for-meeting-lines
+  title: "k So That Two Lines Meet"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find $k$ so that the lines $\mathbf{r} = (1, 2, 3) + s(2, 1, k)$ and $\mathbf{r} = (3, 1, 0) + t(1, -1, 1)$ meet.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '-13' }
+  solution: |
+    $1 + 2s = 3 + t$ and $2 + s = 1 - t$. Adding: $3 + 3s = 4$, so $s = \tfrac{1}{3}$ and $t = -\tfrac{4}{3}$. The third components must agree: $3 + \tfrac{k}{3} = -\tfrac{4}{3}$, so $k = -13$.
+  verify: |
+    def answers():
+        s, t, k = symbols("s t k")
+        r1 = Matrix([1, 2, 3]) + s*Matrix([2, 1, k])
+        r2 = Matrix([3, 1, 0]) + t*Matrix([1, -1, 1])
+        sol = solve(list(r1 - r2), [s, t, k], dict=True)[0]
+        return {"a": sol[k]}
+
+# Rating: points of a line equidistant from two points, a linear equation after expanding; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.lines-curves.equidistant-point-on-a-line
+  title: "The Point of a Line Equally Far From A and B"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the point on the line $\mathbf{r} = (1, 0, 1) + \lambda(1, 1, 0)$ that is equally far from $A(0, 0, 0)$ and $B(2, 2, 2)$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['\frac{3}{2}', '\frac{1}{2}', '1'] }
+  solution: |
+    With $P = (1 + \lambda, \lambda, 1)$: $|PA|^2 = (1 + \lambda)^2 + \lambda^2 + 1$ and $|PB|^2 = (\lambda - 1)^2 + (\lambda - 2)^2 + 1$. Setting them equal: $2\lambda + 2 = -6\lambda + 6$, so $\lambda = \tfrac{1}{2}$ and $P = \left(\tfrac{3}{2}, \tfrac{1}{2}, 1\right)$.
+  verify: |
+    def answers():
+        l = symbols("l")
+        P = Matrix([1, 0, 1]) + l*Matrix([1, 1, 0])
+        A, B = Matrix([0, 0, 0]), Matrix([2, 2, 2])
+        lv = solve(expand((P - A).dot(P - A) - (P - B).dot(P - B)), l)[0]
+        return {"a": list(P.subs(l, lv))}
+
+# Rating: a line meeting a sphere gives a quadratic, and the chord length comes from the difference of its roots; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.vectors-3d.lines-curves.chord-of-a-sphere
+  title: "The Chord a Line Cuts From x² + y² + z² = 26"
+  skills: { primary: spec.vectors-3d.lines-curves, secondary: [spec.vectors-3d.algebra] }
+  subsection: "Lines in 2D and 3D"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, synthesis: 1420 }
+  stem: |
+    The line $\mathbf{r} = (1, 2, 3) + \lambda(1, 1, 1)$ meets the sphere $x^2 + y^2 + z^2 = 26$ at two points. Find the distance between them.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4\sqrt{6}', form: [exact] }
+  solution: |
+    Substituting: $(1 + \lambda)^2 + (2 + \lambda)^2 + (3 + \lambda)^2 = 26$, so $3\lambda^2 + 12\lambda - 12 = 0$ and $\lambda^2 + 4\lambda - 4 = 0$. The roots differ by $\sqrt{16 + 16} = 4\sqrt{2}$. Each unit of $\lambda$ is $|(1, 1, 1)| = \sqrt{3}$ long, so the points are $4\sqrt{2} \times \sqrt{3} = 4\sqrt{6}$ apart.
+  verify: |
+    def answers():
+        l = symbols("l", real=True)
+        P = Matrix([1, 2, 3]) + l*Matrix([1, 1, 1])
+        ls = solve(P.dot(P) - 26, l)
+        D = P.subs(l, ls[0]) - P.subs(l, ls[1])
+        return {"a": simplify(sqrt(D.dot(D)))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the line's nearest point to O falls outside the segment, so the answer is an endpoint; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.lines-curves.segment-nearest-the-origin
+  title: "The Point of a Segment Nearest the Origin"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Line segments"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the shortest distance from the origin to the line segment from $A(1, 2, 2)$ to $B(3, 4, 2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3' }
+  solution: |
+    The segment is $\mathbf{r} = (1, 2, 2) + \lambda(2, 2, 0)$, $0 \le \lambda \le 1$. On the whole line, the nearest point has $\mathbf{r}\cdot(2, 2, 0) = 0$: $(2 + 4) + 8\lambda = 0$, $\lambda = -\tfrac{3}{4}$, outside the segment.
+
+    $|\mathbf{r}|^2$ is a quadratic in $\lambda$ with its minimum at $-\tfrac{3}{4}$, so it increases on $[0, 1]$: the nearest point of the segment is $A$, at distance $\sqrt{1 + 4 + 4} = 3$.
+  verify: |
+    import math
+    def answers():
+        best = min(math.dist((0, 0, 0), (1 + 2*l, 2 + 2*l, 2)) for l in [k/10000 for k in range(10001)])
+        return {"a": Rational(str(round(best, 6))).limit_denominator(100)}
+
+# Rating: two perpendicularity conditions on the joining vector give a linear system for the closest pair; nearest anchor: closest approach of two moving particles (Tier 4 example) and z⁴ + 4 (1620).
+- id: spec.vectors-3d.lines-curves.distance-between-skew-lines
+  title: "The Shortest Distance Between Two Skew Lines"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Find the shortest distance between the skew lines $\mathbf{r} = (1, 0, 0) + s(1, 1, 0)$ and $\mathbf{r} = (0, 1, 1) + t(1, -1, 1)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2\sqrt{6}}{3}', form: [exact] }
+  solution: |
+    The joining vector $\mathbf{w} = (1 + s - t, -1 + s + t, -1 - t)$ is shortest when it is perpendicular to both lines.
+    - $\mathbf{w}\cdot(1, 1, 0) = 2s = 0$, so $s = 0$.
+    - $\mathbf{w}\cdot(1, -1, 1) = (1 - t) - (-1 + t) + (-1 - t) = 1 - 3t = 0$, so $t = \tfrac{1}{3}$.
+
+    Then $\mathbf{w} = \left(\tfrac{2}{3}, -\tfrac{2}{3}, -\tfrac{4}{3}\right)$, of length $\dfrac{\sqrt{24}}{3} = \dfrac{2\sqrt{6}}{3}$.
+  verify: |
+    import math
+    def answers():
+        s, t = symbols("s t", real=True)
+        w = Matrix([1, 0, 0]) + s*Matrix([1, 1, 0]) - Matrix([0, 1, 1]) - t*Matrix([1, -1, 1])
+        f = expand(w.dot(w))
+        sol = solve([diff(f, s), diff(f, t)], [s, t], dict=True)[0]
+        return {"a": sqrt(f.subs(sol))}
+
+# Rating: a line through O meeting two given lines means its direction is parallel to both meeting points; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.lines-curves.line-through-o-meeting-two-lines
+  title: "A Line Through O Meeting Two Given Lines"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Lines in 2D and 3D"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    A line through the origin meets both $\mathbf{r} = (1, 0, 0) + s(0, 1, 0)$ and $\mathbf{r} = (0, 0, 1) + t(1, 0, 1)$. Find the two meeting points.
+  parts:
+    - id: a
+      prompt: Points
+      answer: { type: set, element: point, key: ['(1, 0, 0)', '(-1, 0, 0)'] }
+  solution: |
+    The meeting points $(1, s, 0)$ and $(t, 0, 1 + t)$ are on one line through $O$, so one is a multiple of the other: $(t, 0, 1 + t) = k(1, s, 0)$. Then $1 + t = 0$, so $t = -1$, and $ks = 0$ with $k = t = -1 \ne 0$, so $s = 0$. The points are $(1, 0, 0)$ and $(-1, 0, 0)$: the line is the $x$-axis.
+  verify: |
+    def answers():
+        s, t, k = symbols("s t k")
+        P, Q = Matrix([1, s, 0]), Matrix([t, 0, 1 + t])
+        sol = [v for v in solve(list(Q - k*P), [s, t, k], dict=True) if v[k] != 0]
+        assert len(sol) == 1
+        return {"a": [Tuple(*P.subs(sol[0])), Tuple(*Q.subs(sol[0]))]}
+
+# Rating: minimizing a quartic distance with calculus, with two symmetric minima; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.lines-curves.nearest-points-of-a-parabola
+  title: "Points of (t², 2t) Nearest to (3, 0)"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Curves from a parameter"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the points of the curve $\mathbf{r}(t) = t^2\mathbf{i} + 2t\mathbf{j}$ nearest to $(3, 0)$, and the shortest distance.
+  parts:
+    - id: a
+      prompt: Points
+      answer: { type: set, element: point, key: ['(1, 2)', '(1, -2)'] }
+    - id: b
+      prompt: Shortest distance
+      answer: { type: numeric, key: '2\sqrt{2}', form: [exact] }
+  solution: |
+    The squared distance is $D(t) = (t^2 - 3)^2 + 4t^2$. $D'(t) = 4t(t^2 - 3) + 8t = 4t(t^2 - 1)$, which is 0 at $t = 0, \pm 1$. $D(0) = 9$ and $D(\pm 1) = 4 + 4 = 8$. So the nearest points are $(1, \pm 2)$, at distance $2\sqrt{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        D = (t**2 - 3)**2 + 4*t**2
+        crit = solve(diff(D, t), t)
+        m = min(D.subs(t, c) for c in crit)
+        pts = [Tuple(c**2, 2*c) for c in crit if D.subs(t, c) == m]
+        return {"a": pts, "b": sqrt(m)}
+
+# Rating: a right angle at P becomes a scalar product equal to zero, with the origin as a hidden second answer; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.lines-curves.right-angle-from-a-line
+  title: "Points of a Line Where AB Subtends a Right Angle"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $A(2, 0, 0)$ and $B(0, 2, 0)$. Find every point $P$ on the line $\mathbf{r} = \lambda(1, 1, 1)$ for which $\angle APB = 90^\circ$.
+  parts:
+    - id: a
+      prompt: Points
+      answer: { type: set, element: point, key: ['(0, 0, 0)', '(\frac{4}{3}, \frac{4}{3}, \frac{4}{3})'] }
+  solution: |
+    With $P = (\lambda, \lambda, \lambda)$: $\overrightarrow{PA}\cdot\overrightarrow{PB} = (2 - \lambda)(-\lambda) + (-\lambda)(2 - \lambda) + \lambda^2 = 3\lambda^2 - 4\lambda = 0$. So $\lambda = 0$ (the origin, where $OA \perp OB$) or $\lambda = \tfrac{4}{3}$.
+  verify: |
+    def answers():
+        l = symbols("l", real=True)
+        P = l*Matrix([1, 1, 1])
+        A, B = Matrix([2, 0, 0]), Matrix([0, 2, 0])
+        ls = solve(expand((A - P).dot(B - P)), l)
+        return {"a": [Tuple(*P.subs(l, v)) for v in ls]}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: completing the square turns AP + PB into a sum of distances in a flat picture with equal heights, so the minimum is at the midpoint; nearest anchor: the reflection trick (rating criteria Tier 5).
+- id: spec.vectors-3d.lines-curves.shortest-path-via-a-line
+  title: "Shortest Path From A to B via a Line in Space"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Angles and points on lines"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    $A$ is the origin and $B = (4, 4, 0)$. $P$ moves along the line $\mathbf{r} = (2, 0, 1) + \lambda(1, 1, -1)$. Find the point $P$ that makes $AP + PB$ smallest, and that smallest value.
+  parts:
+    - id: a
+      prompt: $P =$
+      answer: { type: vector, key: ['3', '1', '0'] }
+    - id: b
+      prompt: Smallest $AP + PB$
+      answer: { type: numeric, key: '2\sqrt{10}', form: [exact] }
+  solution: |
+    With $P = (2 + \lambda, \lambda, 1 - \lambda)$: $AP^2 = 3\lambda^2 + 2\lambda + 5 = 3\left(\lambda + \tfrac{1}{3}\right)^2 + \tfrac{14}{3}$ and $PB^2 = 3\lambda^2 - 14\lambda + 21 = 3\left(\lambda - \tfrac{7}{3}\right)^2 + \tfrac{14}{3}$.
+
+    Let $u = \sqrt{3}\,\lambda$ and $h = \sqrt{14/3}$. Then $AP + PB$ is the total distance from the point $(u, 0)$ of a flat line to the points $\left(-\tfrac{\sqrt{3}}{3}, h\right)$ and $\left(\tfrac{7\sqrt{3}}{3}, h\right)$ — two points at the same height on the same side. Reflecting one across the line, the shortest path is straight and crosses halfway between them: $u = \tfrac{\sqrt{3}}{3}\cdot\tfrac{-1 + 7}{2} = \sqrt{3}$, so $\lambda = 1$ and $P = (3, 1, 0)$.
+
+    Then $AP = PB = \sqrt{3 + 2 + 5} = \sqrt{10}$, so the smallest value is $2\sqrt{10}$.
+  verify: |
+    def answers():
+        l = symbols("l", real=True)
+        P = Matrix([2, 0, 1]) + l*Matrix([1, 1, -1])
+        B = Matrix([4, 4, 0])
+        f = sqrt(P.dot(P)) + sqrt((P - B).dot(P - B))
+        lv = nsolve(diff(f, l), l, 0.8)
+        lr = nsimplify(round(float(lv), 10))
+        assert abs(float(diff(f, l).subs(l, lr))) < 1e-12
+        return {"a": list(P.subs(l, lr)), "b": simplify(f.subs(l, lr))}
+
+# Rating: spotting y = tx and turning x(1 + t³) = t into a relation without t; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.lines-curves.a-curve-with-a-loop
+  title: "Cartesian Equation of (t/(1 + t³), t²/(1 + t³))"
+  skills: { primary: spec.vectors-3d.lines-curves }
+  subsection: "Cartesian equations in 2D"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    Find a Cartesian equation, with no fractions, for the curve $x = \dfrac{t}{1 + t^3}$, $y = \dfrac{t^2}{1 + t^3}$ ($t \ne -1$).
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^3 + y^3 = xy', vars: { x: { domain: [0.1, 0.6] }, y: { domain: [0.1, 0.6] } } }
+  solution: |
+    Note $y = tx$. Then $x^3 + y^3 = x^3(1 + t^3)$. From $x(1 + t^3) = t$, this is $x^2 \cdot x(1 + t^3) = x^2 t = x(tx) = xy$. So $x^3 + y^3 = xy$.
+  verify: |
+    def answers():
+        t, X, Y = symbols("t x y")
+        x, y = t/(1 + t**3), t**2/(1 + t**3)
+        assert simplify(x**3 + y**3 - x*y) == 0
+        # Recover the cubic: the general cubic through many points of the curve.
+        cs = symbols("c0:10")
+        mons = [X**3, Y**3, X**2*Y, X*Y**2, X**2, Y**2, X*Y, X, Y, 1]
+        gen = sum(c*m for c, m in zip(cs, mons))
+        eqs = [gen.subs({X: x.subs(t, v), Y: y.subs(t, v)}) for v in [Rational(k, 3) for k in range(1, 12)]]
+        sol = solve(eqs, cs, dict=True)[0]
+        g = gen.subs(sol)
+        free = [c for c in cs if g.has(c)]
+        g = g.subs({free[0]: 1}).subs({c: 0 for c in free[1:]})
+        return {"a": Eq(g, 0)}
+
+# Rating: a self-crossing needs t₁ ≠ t₂ with both coordinates equal, reduced with sum and product of the parameters; nearest anchor: when two reflections commute (1700).
+- id: spec.vectors-3d.lines-curves.where-a-curve-crosses-itself
+  title: "Where (t² − 2t, t³ − 7t) Crosses Itself"
+  skills: { primary: spec.vectors-3d.lines-curves, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Curves from a parameter"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    The curve $\mathbf{r}(t) = (t^2 - 2t)\mathbf{i} + (t^3 - 7t)\mathbf{j}$ passes through one point twice. Find that point.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['3', '6'] }
+  solution: |
+    We need $t_1 \ne t_2$ with equal coordinates. Equal $x$: $t_1^2 - t_2^2 = 2(t_1 - t_2)$, so $t_1 + t_2 = 2$. Equal $y$: $t_1^3 - t_2^3 = 7(t_1 - t_2)$, so $t_1^2 + t_1t_2 + t_2^2 = 7$, that is $(t_1 + t_2)^2 - t_1t_2 = 7$ and $t_1t_2 = -3$.
+
+    So $t_1$ and $t_2$ are the roots of $u^2 - 2u - 3 = 0$: $3$ and $-1$. Both give $x = 3$ and $y = 6$: the point $(3, 6)$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        x = lambda t: t**2 - 2*t
+        y = lambda t: t**3 - 7*t
+        sols = [v for v in solve([x(a) - x(b), y(a) - y(b)], [a, b], dict=True) if a in v and b in v and v[a] != v[b]]
+        pts = {(x(v[a]), y(v[a])) for v in sols}
+        assert len(pts) == 1
+        p = pts.pop()
+        return {"a": list(p)}

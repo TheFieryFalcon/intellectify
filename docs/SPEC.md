@@ -65,6 +65,7 @@
 - [12. Gamification](#12-gamification)
   - [12.1 Achievements](#121-achievements)
   - [12.2 Leaderboards](#122-leaderboards)
+  - [12.2a Bans (implemented)](#122a-bans-implemented)
   - [12.3 Profile page](#123-profile-page)
   - [12.4 Global level](#124-global-level)
 - [13. Lemmas, theorems and packs (implemented)](#13-lemmas-theorems-and-packs-implemented)
@@ -247,13 +248,14 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Length budget: about **400–1000 words of prose** per tutorial, not counting worked examples, formulas and diagrams. The build warns above 1000 and fails above 1500.
 - Use a formula, a table or a diagram where it is clearer than a paragraph, but explain it in words too; it doesn't replace the explanation.
 - Don't re-teach a suggested prerequisite. Link to that skill's tutorial instead.
-- **No metadata in the body** (§16.1). The tutorial page shows the skill's dot points and prerequisites as a metadata row built from the curriculum; the Markdown starts at "Key ideas". The build rejects anything before it.
+- **No metadata in the body** (§16.1). The tutorial page shows the skill's dot points and prerequisites as a metadata row built from the curriculum; the Markdown starts at "Key ideas". The build rejects anything before it. The body doesn't describe itself or list prerequisites either ("This tutorial uses …"); link an earlier tutorial where its idea is used instead. The build rejects such a sentence.
 
 **Every technical term is explained**
 - Each technical term or symbol is defined at first use: **bold** term, then a one-line plain-English definition, plus notation if any (e.g. **permutation**: an ordered arrangement; ${}^nP_r$).
 - Terms defined in other skills' tutorials link there instead of being redefined.
 - All defined terms feed a course **glossary**. Wherever a glossary term appears in a tutorial, question or solution, hovering or tapping it shows the definition. **Implemented:** the first mention of each term (or its plural) in any rendered text is underlined with a dotted line; hover, tap or keyboard focus shows the term and its definition. In a question or tutorial whose section defines a longer term containing an earlier one, a bare mention means the section's own term: in Matrices, "inverse" shows the definition of *inverse matrix*, not the logic term *inverse*. A student's own written answer gets no hovers.
 - Use WA/WACE notation and conventions (cis θ, $\binom{n}{r}$ and ${}^nC_r$, column vectors, i/j/k), matching how exams and markers write.
+- Use WA terminology everywhere (tutorials, questions, solutions, titles, skill and subsection names): the words of the SCSA syllabus and of WA textbooks and exams. Gradient, not slope (except where the syllabus says slope field); mean line, not midline; auxiliary angle method, not harmonic form or R-form; dilation, not stretch; angle at the center and angle at the circumference, not central and inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; modulus of $z$, not absolute value; $\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid; maths, not math. American spelling still applies to ordinary words.
 
 **Structure** (fixed headings, so tutorials feel consistent):
 1. **Key ideas**: definitions, results and formulas, each stated precisely, with proofs where the syllabus asks for them.
@@ -263,14 +265,13 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 
 **Format and behavior**
 - One Markdown file per skill: `content/tutorials/<course>/<skillId>.md`, with the same `$…$` LaTeX and declarative diagram specs (§9.4) as questions.
-- Front matter records the dot points covered, the glossary terms it defines, and its review status.
+- Front matter records the glossary terms it defines and its review status. Dot points come from the curriculum (above).
 - Tutorials are free to read at any time and **never affect θ, ranks or gates**.
 
 **Build checks**
-- Every skill has a tutorial; a missing one is a warning until Phase 1 content is complete, then an error.
+- Every skill has a tutorial: a missing one is an error once the skill has practice questions, and a warning before that.
 - Each tutorial has 1–3 worked examples and stays within the length budget.
-- Every dot point the skill covers is referenced.
-- Glossary terms are defined exactly once across the course, and every term link resolves.
+- Glossary terms are defined exactly once across the course.
 
 ---
 
@@ -606,8 +607,7 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Follow-up check:** once the best submission scores, the page offers it: `/api/monthly/follow-up` asks one or two questions about that submission (never about the official solution), the student answers in **10 minutes** (pasting blocked; it submits itself when time runs out), and the same endpoint judges the replies (consistent or doubtful, with notes for the moderator). A new best submission is asked about again.
 - **After the month:** **Show solution** fetches the official solution and the milestone guide from `/api/monthly/solution`, which refuses before the month ends. The board shows everyone's best, marked unverified, until the moderation window ends; then only verified scores, at the points the moderator accepted.
 - **Results:** once the window has passed, opening the course or the problem applies a verified record once: θ for the tagged skills with outcome = accepted points ÷ total (each response skill by its milestones), and 67 XP per milestone accepted **in full** (§12.4; a partly accepted milestone earns none). The grant stamps the problem ID even when it's 0 XP, so a result is never applied twice; nothing is applied for no accepted points, or while the profile failed to load.
-- **Moderation page** (`/admin/monthly`, linked from Settings for the owner): every scoring record for a chosen problem, its submissions with marks and signals, the follow-up questions and replies, and a review form: points accepted per milestone (at most the student's best), "Explained live", a note to the student, and **Verify**, **Needs follow-up** or **Reject**. On Specialist, Verify is refused for a full solve or the top score until "Explained live" is ticked. The student sees the decision and note on the page.
-- **Not built yet:** the writing-history replay, and the similarity and style signals.
+- **Moderation page** (`/admin/monthly`, linked from Settings for the owner): every scoring record for a chosen problem, its submissions with marks and signals, the follow-up questions and replies, and a review form: points accepted per milestone (at most the student's best), "Explained live", a note to the student, and **Verify**, **Needs follow-up** or **Reject**, plus **Ban** (§12.2a; a banned student's record shows **Banned**). On Specialist, Verify is refused for a full solve or the top score until "Explained live" is ticked. The student sees the decision and note on the page.
 
 #### Moderation of monthly answers
 Monthly answers must be **definitely not AI-generated**. Automated AI-text detectors can't prove that on their own, since they misfire on genuine student writing. So the burden of proof is on the submission: it must carry evidence of being the student's own work, and a person verifies it before it counts.
@@ -615,32 +615,27 @@ Monthly answers must be **definitely not AI-generated**. Automated AI-text detec
 **Writing rules (enforced by the answer editor):**
 - Answers are written **in the app**, typed in the math editor or handwritten with the stylus.
 - **Pasting from outside the site is blocked**, as in every answer (§7.2).
-- The editor records a **writing history**: timestamped keystrokes and strokes, which a moderator can replay as the answer was written.
-- Handwritten working may also be uploaded as photos of paper pages. A photo-only submission still needs a writing summary in the editor, and goes straight to human review.
+- Handwritten working may also be uploaded as photos of paper pages.
 
 **Follow-up check (for any submission that earns milestone points):**
 - The student answers **one or two short follow-up questions about their own solution**, inside the app with a time limit. For example: "Why does step 3 hold?" or "What changes if n is even?"
 - An LLM generates and marks these from the submission. Someone who wrote the solution can answer them easily; someone who pasted it usually can't.
 
-**Automated signals (for prioritizing review, never proof on their own):**
-- Large instantaneous insertions, or typing rhythm that doesn't match writing.
-- Time from first opening the problem to submission that's implausibly short for the answer's length.
-- Close similarity to reference solutions generated by several AI models when the problem was authored.
-- Style that departs sharply from the student's own earlier free-response answers.
+**Automated signals (for prioritizing review, never proof on their own):** blocked pastes and large instantaneous insertions (§7.2), saved with each submission.
 
 **Human verification:**
-- **Every submission that earns milestone points goes to a moderation queue** before it counts. The moderator sees the writing replay, the follow-up answers and the signals.
+- **Every submission that earns milestone points goes to a moderation queue** before it counts. The moderator sees the submissions, the follow-up answers and the signals.
 - The moderator marks each submission **Verified**, **Rejected** or **Needs follow-up**. Needs follow-up means a short chat or call with the student, or an extra follow-up question.
-- The owner moderates at first. A `moderator` role (Firebase custom claim) can be granted to trusted helpers later.
+- The owner moderates at first. An `admin` custom claim (Firebase Auth) can be granted to trusted helpers later.
 - **Live explanation (Specialist monthly problems only, Year 11 and Year 12):**
   - **Who:** the **top finisher** of each Specialist monthly problem, plus anyone claiming a **full solve**, must explain their solution live before their submission can be Verified.
   - **How:** a short (about 10-minute) in-person chat or video call with the owner or a moderator, walking through the key steps and answering questions about them.
-  - **If not completed:** a student who can't or won't do it within the moderation window keeps only the milestones the moderator can verify from the writing history and follow-up answers. A full solve that wasn't explained live never counts as a full solve.
+  - **If not completed:** a student who can't or won't do it within the moderation window keeps only the milestones the moderator can verify from the submissions and follow-up answers. A full solve that wasn't explained live never counts as a full solve.
   - **Methods** monthly problems don't need a live explanation; the other checks above apply as usual.
 - There's a **7-day moderation window** after the month closes. Leaderboards, XP, θ updates and achievements for the monthly problem apply only to Verified submissions, once that window ends.
 
 **Policy:**
-- Using AI to produce a monthly answer disqualifies the student from that month's problem. A second offense bars them from monthly problems for the rest of the year.
+- Using AI to produce a monthly answer disqualifies the student from that month's problem. A second offense bars them from monthly problems for the rest of the year (a ban, §12.2a).
 - AI tools remain fine for learning elsewhere in the app; the rule applies only to monthly answers.
 - Students see the rules and agree to an honor pledge before their first monthly submission.
 
@@ -701,7 +696,7 @@ answer:
   - `ray`: from a point, through another point or at an `angle` in degrees, optionally with an `open` start (Argand loci such as arg(z − 1) = π/4).
   - `region`: the area between `fn` and `fn2` (default the x-axis) from x = a to x = b, shaded (areas and integrals).
   - `slopefield`: short segments of slope dy/dx(x, y) on a grid of spacing `step`, usually with a solution `function` over it.
-  - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); a spacing in π (`pi/2`) labels ticks as fractions of π. The grid follows the tick spacing.
+  - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); a spacing in π (`pi/2`) labels ticks as fractions of π. A tick at the arrow end of an axis is left off, so its number never sits on the arrowhead. The grid follows the tick spacing.
 - **3D (implemented).** With `projection: { azimuth, elevation }` (default 30° and 20°), points take three coordinates and are drawn in an orthographic view (x toward the viewer and left, y right, z up); the view fits the drawing, so `view` is optional. `axes: { length }` draws x, y and z axes; `vector`, `segment`, `point`, `polygon` (filled for a plane patch), `text`, `line`, `ray`, `parametric` (space curves) and `sphere` (outline and dashed equator) work in 3D. Circles, functions, regions and slope fields are 2D only, and the build says so.
 - The build parses and renders every diagram, for every question variant, and fails on unknown points, bad numbers or unfilled placeholders.
 
@@ -814,7 +809,7 @@ Language rules for every question and solution:
 - **Templates for routine setups.** Questions whose setup is routine use parameterized variants. For example, a "no two identical letters adjacent" arrangement question uses a list of words (MISSISSIPPI, GENERATED, METASTASIS, …), with each variant's answer computed and verified by the generator.
 
 ### 11.2 Verification (all must pass before merge)
-1. **CAS verification:** run each question's SymPy `verify` code. It must reproduce every answer key, and every pre-generated variant. Any mismatch fails the build, and so does a question with computed answers but no `verify` code. Geometry answers are measured from a figure built from coordinates (helpers in `scripts/verify_geometry.py`), not re-derived from the theorem being tested.
+1. **CAS verification:** run each question's SymPy `verify` code. It must reproduce every answer key, and every pre-generated variant. Any mismatch fails the build, and so does a question with computed answers but no `verify` code. Each variant's verify code gets 120 seconds; one that runs longer fails with a timeout rather than holding up CI. Variants run in parallel, one process per CPU. CI verifies only the changed question files, and every question when the code that checks answers changes; the question generator verifies only its drafts. Geometry answers are measured from a figure built from coordinates (helpers in `scripts/verify_geometry.py`), not re-derived from the theorem being tested.
 2. **Constraint checks:** schema validation, form-rule sanity, diagram spec validity, and the trig simultaneous-equation constraints (§9.3).
 3. **Owner review** in git/PR.
 
@@ -1043,7 +1038,15 @@ Group-wide boards:
 **Implementation (Phase 1).** Each student has one `publicProfiles/{uid}` document holding everything the boards and profile pages show: display name, XP, activity counters (problems total, today and this week; XP this week and this month, by Perth day, Monday-start week and month), daily streak (current, best, last solved), earned achievement ids and points per course, and per course the course rank and θ, started skills' and response skills' rank and θ, and the roll-up ranks.
 - **Writes:** changes collect in the browser and are saved together 15 seconds after the last one (and when the page is hidden), in one batch with the private counters on `users/{uid}`. A run of answers costs one write, not one per answer. Each course is also refreshed once per tab session when its map opens, so older progress appears. Anonymous test accounts stay off the mirror.
 - **Reads:** the boards and every profile page share one read of the collection, cached for five minutes per tab (memory and sessionStorage); **Refresh** re-reads. Boards are sorted in the browser; ties share a position; a student with nothing on a board isn't listed. The top 100 show, plus the student's own row if lower.
-- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
+- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday), cards collected, lifetime Lemmas and Axioms (§13.10). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
+
+### 12.2a Bans (implemented)
+The owner can ban a student who cheats or abuses the site from **monthly problems and leaderboards**.
+- **Setting one:** `/admin/bans` (linked from Settings for the owner, and as **Ban** on each record on the moderation page): find the student by name, then ban them to the **end of the year** (Perth time; the second-offense rule, §8.6), to a chosen day, or with **no end**. **Change** and **Lift** work at any time; ended bans stay listed until removed.
+- **Storage:** `bans/{uid}`: when it was set, when it ends (`until`, ms; null for no end) and who set it. Only the owner (or an `admin` claim) writes them; every signed-in student reads them. A ban is in force until `until`.
+- **Monthly problems:** `firestore.rules` refuses a banned student's monthly record and submissions, so nothing they send is saved. Their page shows **Banned from monthly problems until 31 Dec 2026** in place of the answer card.
+- **Leaderboards:** the shared read of the public profiles (§12.2) reads the bans with it and leaves banned students off every board, the monthly boards included, so they also lose their board positions on their profile and can't earn board achievements (Top of the Month). Their own boards page shows **Banned from leaderboards until …**. Their progress, XP and profile are otherwise untouched.
+- A failed read of the bans (offline) bans no one in the app; the rules still hold.
 
 ### 12.3 Profile page
 A public profile shows:
@@ -1980,7 +1983,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
 - **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
-- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, Google Fonts, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
+- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, Google Fonts, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
 - **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
 
@@ -2054,6 +2057,7 @@ users/{uid}/courses/{course}/meta/achievements           achievement counters an
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
 users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
+bans/{uid}                               at, until (null: no end), by; monthly problems and leaderboards (§12.2a)
 monthly/{course}-{yyyy-mm}-y{year}/students/{uid}   name, best milestones, points, submission counts, follow-up check, review (moderators only write it)
 monthly/{key}/students/{uid}/submissions/{id}      answer, mark, marker, paste signals (the student and moderators only)
 discussions/{day}:{course}:{year}        post count, last activity, posts' text (search)

@@ -21,7 +21,7 @@ Read them as "secant", "cosecant" and "cotangent". The pairing is easy to mix up
 
 **Signs.** One over a positive number is positive and one over a negative number is negative. So $\sec x$ has the same sign as $\cos x$, $\operatorname{cosec} x$ the same sign as $\sin x$, and $\cot x$ the same sign as $\tan x$. The quadrant rules you already use for sin, cos and tan still apply.
 
-**Exact values.** Find the sin, cos or tan value you know, then flip it. For example, $\cos\dfrac{\pi}{3} = \dfrac{1}{2}$, so $\sec\dfrac{\pi}{3} = 2$.
+**Exact values.** Find the sin, cos or tan value you know, then take its reciprocal. For example, $\cos\dfrac{\pi}{3} = \dfrac{1}{2}$, so $\sec\dfrac{\pi}{3} = 2$.
 
 | $x$ | $\dfrac{\pi}{6}$ | $\dfrac{\pi}{4}$ | $\dfrac{\pi}{3}$ |
 |---|---|---|---|
@@ -77,14 +77,14 @@ Notice that a branch opening upward has its lowest point at height 1. That point
 Find the exact values of $\sec\dfrac{5\pi}{6}$ and $\cot\dfrac{4\pi}{3}$.
 
 1. $\dfrac{5\pi}{6}$ is in the second quadrant, where cosine is negative, with reference angle $\dfrac{\pi}{6}$. So $\cos\dfrac{5\pi}{6} = -\dfrac{\sqrt{3}}{2}$.
-2. Flip it: $\sec\dfrac{5\pi}{6} = -\dfrac{2}{\sqrt{3}} = -\dfrac{2\sqrt{3}}{3}$.
+2. Take the reciprocal: $\sec\dfrac{5\pi}{6} = -\dfrac{2}{\sqrt{3}} = -\dfrac{2\sqrt{3}}{3}$.
 3. $\dfrac{4\pi}{3}$ is in the third quadrant, where tangent is positive, with reference angle $\dfrac{\pi}{3}$. So $\tan\dfrac{4\pi}{3} = \sqrt{3}$.
-4. Flip it: $\cot\dfrac{4\pi}{3} = \dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3}$.
+4. Take the reciprocal: $\cot\dfrac{4\pi}{3} = \dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3}$.
 
 ### Example 2
 Solve $\operatorname{cosec} x = -2$ for $0 \le x \le 2\pi$.
 
-1. Flip both sides: $\sin x = -\dfrac{1}{2}$.
+1. Take the reciprocal of both sides: $\sin x = -\dfrac{1}{2}$.
 2. The reference angle is $\dfrac{\pi}{6}$, and sine is negative in the third and fourth quadrants.
 3. Third quadrant: $x = \pi + \dfrac{\pi}{6} = \dfrac{7\pi}{6}$. Fourth quadrant: $x = 2\pi - \dfrac{\pi}{6} = \dfrac{11\pi}{6}$.
 

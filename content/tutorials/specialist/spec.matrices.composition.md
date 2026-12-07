@@ -21,7 +21,7 @@ The transformation done **first** is written on the **right**, closest to the po
 
 **Compositions you can predict.** Some compositions are easy to describe without multiplying.
 - Two rotations about the origin add their angles: rotating by $\alpha$ and then by $\beta$ is rotating by $\alpha + \beta$. In matrices, $R_\beta R_\alpha = R_{\alpha + \beta}$.
-- Two dilations multiply their factors in each direction: stretching $x$ by 2 and then by 3 stretches it by 6.
+- Two dilations multiply their factors in each direction: a dilation by factor 2 in the $x$-direction, then one by factor 3, is a dilation by factor 6.
 
 **Including a translation.** A translation adds a vector instead of multiplying by a matrix, so it can't be folded into a single matrix product. Work in steps in the order given: multiply by a matrix, add a vector, multiply by the next matrix, and so on.
 

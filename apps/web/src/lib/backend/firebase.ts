@@ -21,7 +21,7 @@ import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, do
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
 import { OWNER_UIDS } from "./context";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -337,6 +337,18 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     },
     async setReportStatus(id, status) {
       await updateDoc(doc(db, "reports", id), { status });
+    },
+    async listBans() {
+      const snap = await getDocsFromServer(collection(db, "bans"));
+      return snap.docs.map((d) => ({ ...(d.data() as Omit<Ban, "uid">), uid: d.id }));
+    },
+    async setBan(uid, until) {
+      const by = auth.currentUser?.uid;
+      if (!by) throw new Error("Not signed in");
+      await setDoc(doc(db, "bans", uid), { at: Date.now(), until, by });
+    },
+    async liftBan(uid) {
+      await deleteDoc(doc(db, "bans", uid));
     },
     async listPublic() {
       const snap = await getDocs(query(collection(db, "publicProfiles"), limit(1000)));

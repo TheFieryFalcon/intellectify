@@ -56,6 +56,16 @@ describe("diagrams (SPEC §9.4)", () => {
     expect(/<path d="([^"]+)" class="dc/.exec(svg)![1]!.match(/M/g)!.length).toBe(1);
   });
 
+  it("leaves off a tick at the arrow end of each axis", () => {
+    const svg = renderDiagram(parseDiagram("view: [-2, 5, -3, 4]\naxes: { ticks: 1 }\ndraw:\n  - { type: point, at: [1, 1] }"));
+    // x ticks -2..4 (not 0, not 5) and y ticks -3..3 (not 0, not 4): 6 + 6 numbers.
+    expect(svg).toContain(">4<");
+    expect(svg).not.toContain(">5<");
+    expect(svg).toContain(">-3<");
+    const ticks = (svg.match(/<line x1="[\d.]+" y1="[\d.]+" x2="[\d.]+" y2="[\d.]+" style="stroke:[^"]+"\/>/g) ?? []).length;
+    expect(ticks).toBe(12);
+  });
+
   it("labels ticks, in multiples of pi when the spacing is", () => {
     expect(tickLabel(Math.PI / 2, true)).toBe("\\frac{\\pi}{2}");
     expect(tickLabel(-Math.PI, true)).toBe("-\\pi");

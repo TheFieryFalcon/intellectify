@@ -407,6 +407,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
               if (qs.length && qs.length < rules.minQuestions) warnings.push(`${k.id} (${k.size}): ${qs.length} questions; needs at least ${rules.minQuestions}`);
               if (qs.length && tier5 < rules.minTier5) warnings.push(`${k.id} (${k.size}): ${tier5} Tier 5 questions; needs at least ${rules.minTier5}`);
               for (const n of k.subsections) if (qs.length && !qs.some((q) => q.subsection === n)) warnings.push(`${k.id}: no practice questions in subsection "${n}"`);
+              // Every skill has a tutorial (SPEC §3.1): required once the skill has practice questions.
+              if (!tutorials.has(k.id)) (qs.length ? errors : warnings).push(`${k.id}: no tutorial${qs.length ? ` (it has ${qs.length} practice questions)` : ""}`);
               return {
                 id: k.id,
                 name: k.name,

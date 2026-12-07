@@ -1,7 +1,8 @@
 name: CI
+# Push only: a pull request's head commit is already checked by its push, so a pull_request trigger ran
+# every check twice.
 on:
   push:
-  pull_request:
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -16,7 +17,7 @@ jobs:
       - name: Plan
         id: plan
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.before }}
         run: node scripts/checks.mjs --plan --github-output --base "$BASE"
       - if: steps.plan.outputs.install == 'true'
         uses: pnpm/action-setup@v4
@@ -35,5 +36,5 @@ jobs:
         run: pip install sympy pyyaml
       - name: Checks
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.before }}
         run: node scripts/checks.mjs --base "$BASE"

@@ -165,7 +165,7 @@ export function checkDrafts(contentDir: string, drafts: { draft: Draft; file: st
       let errors = built.errors;
       if (!errors.length) {
         try {
-          errors = verifyQuestions(questionsById(built.bundles), join(tmp, "questions")).errors;
+          errors = verifyQuestions(questionsById(built.bundles), join(tmp, "questions"), { only: new Set(pending.map((p) => p.draft.id)) }).errors;
         } catch (err) {
           errors = [`verification couldn't run: ${(err as Error).message}`];
         }
