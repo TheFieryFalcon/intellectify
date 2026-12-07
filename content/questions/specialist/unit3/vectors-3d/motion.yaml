@@ -1,0 +1,703 @@
+# Motion in a line, projectiles and circular motion (3.3.14, 3.3.15): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.motion.final-velocity
+  title: "Final Velocity Under Constant Acceleration"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { u: 3, a: 2, t: 6, v: 15 }
+    - { u: 12, a: '-1.5', t: 4, v: 6 }
+  stem: |
+    A particle moving in a line has initial velocity ${{u}}$ m/s and constant acceleration ${{a}}$ m/s². Find its velocity after ${{t}}$ s.
+  parts:
+    - id: a
+      prompt: Velocity (m/s)
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $v = u + at = {{u}} + ({{a}})({{t}}) = {{v}}$ m/s.
+  verify: |
+    def answers(u, a, t, v):
+        return {"a": nsimplify(u + Rational(str(a))*t)}
+
+- id: spec.vectors-3d.motion.velocity-and-acceleration-at-t-2
+  title: "Velocity and Acceleration From x(t)"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  stem: |
+    A particle moves in a line with position $x(t) = t^3 - 6t^2 + 5$. Find its velocity and acceleration at $t = 2$.
+  parts:
+    - id: a
+      prompt: Velocity
+      answer: { type: numeric, key: '-12' }
+    - id: b
+      prompt: Acceleration
+      answer: { type: numeric, key: '0' }
+  solution: |
+    $v = 3t^2 - 12t$, so $v(2) = 12 - 24 = -12$. $a = 6t - 12$, so $a(2) = 0$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        x = t**3 - 6*t**2 + 5
+        return {"a": diff(x, t).subs(t, 2), "b": diff(x, t, 2).subs(t, 2)}
+
+- id: spec.vectors-3d.motion.spinning-wheel
+  title: "Speed and Acceleration of a Point on a Spinning Wheel"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Circular motion"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  stem: |
+    A wheel of radius 0.4 m turns 3 times per second. Find the speed of a point on its rim and the size of that point's acceleration.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '\frac{12\pi}{5}' }
+    - id: b
+      prompt: Acceleration (m/s²)
+      answer: { type: numeric, key: '\frac{72\pi^2}{5}' }
+  solution: |
+    Three turns per second is $\omega = 3 \times 2\pi = 6\pi$ rad/s. Speed: $R\omega = 0.4 \times 6\pi = \dfrac{12\pi}{5} \approx 7.5$ m/s. Acceleration: $R\omega^2 = 0.4 \times 36\pi^2 = \dfrac{72\pi^2}{5} \approx 142$ m/s², toward the center.
+  verify: |
+    def answers():
+        R, w = Rational(2, 5), 3*2*pi
+        return {"a": R*w, "b": R*w**2}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.motion.braking-car
+  title: "A Car Braking to a Stop in 50 m"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A car traveling at 25 m/s brakes with constant deceleration and stops in 50 m. Find the size of the deceleration and the time it takes to stop.
+  parts:
+    - id: a
+      prompt: Deceleration (m/s²)
+      answer: { type: numeric, key: '6.25' }
+    - id: b
+      prompt: Time (s)
+      answer: { type: numeric, key: '4' }
+  solution: |
+    $v^2 = u^2 + 2as$: $0 = 625 + 100a$, so $a = -6.25$: a deceleration of 6.25 m/s². Then $s = \tfrac{1}{2}(u + v)t$: $50 = 12.5t$, so $t = 4$ s.
+  verify: |
+    def answers():
+        a, t = symbols("a t")
+        av = solve(Eq(0, 25**2 + 2*a*50), a)[0]
+        tv = solve(Eq(0, 25 + av*t), t)[0]
+        return {"a": -av, "b": tv}
+
+- id: spec.vectors-3d.motion.thrown-straight-up
+  title: "How High a Ball Thrown Upward Goes"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A ball is thrown straight up at 14 m/s. Taking $g = 9.8$ m/s², find its greatest height and the time until it comes back to the thrower's hand.
+  parts:
+    - id: a
+      prompt: Greatest height (m)
+      answer: { type: numeric, key: '10' }
+    - id: b
+      prompt: Time (s)
+      answer: { type: numeric, key: '\frac{20}{7}' }
+  solution: |
+    At the top $v = 0$: $0 = 14^2 - 2(9.8)s$, so $s = 10$ m. Back at the hand, $s = 0$: $14t - 4.9t^2 = 0$, so $t = \dfrac{14}{4.9} = \dfrac{20}{7} \approx 2.86$ s.
+  verify: |
+    def answers():
+        s, t = symbols("s t")
+        g = Rational(49, 5)
+        return {"a": solve(Eq(0, 14**2 - 2*g*s), s)[0], "b": [r for r in solve(14*t - g*t**2/2, t) if r > 0][0]}
+
+- id: spec.vectors-3d.motion.acceleration-falling-with-time
+  title: "Integrating an Acceleration That Falls With Time"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    A particle starts at $x = 0$ with velocity 3 m/s, and its acceleration is $a = 4 - 2t$ m/s². Find its position at $t = 3$ and its greatest velocity.
+  parts:
+    - id: a
+      prompt: $x(3)$ (m)
+      answer: { type: numeric, key: '18' }
+    - id: b
+      prompt: Greatest velocity (m/s)
+      answer: { type: numeric, key: '7' }
+  solution: |
+    $v = 3 + 4t - t^2$ and $x = 3t + 2t^2 - \tfrac{1}{3}t^3$, so $x(3) = 9 + 18 - 9 = 18$ m. The velocity is greatest when $a = 0$, at $t = 2$: $v = 3 + 8 - 4 = 7$ m/s.
+  verify: |
+    def answers():
+        t, u = symbols("t u")
+        v = 3 + integrate(4 - 2*u, (u, 0, t))
+        x = integrate(v.subs(t, u), (u, 0, t))
+        tm = solve(diff(v, t), t)[0]
+        return {"a": x.subs(t, 3), "b": v.subs(t, tm)}
+
+- id: spec.vectors-3d.motion.when-at-rest
+  title: "When a Particle Is at Rest"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  stem: |
+    A particle moves in a line with $x(t) = t^3 - 9t^2 + 24t$. Find the times when it is at rest, and its position the first time.
+  parts:
+    - id: a
+      prompt: Times
+      answer: { type: set, key: ['2', '4'] }
+    - id: b
+      prompt: Position at the first time
+      answer: { type: numeric, key: '20' }
+  solution: |
+    $v = 3t^2 - 18t + 24 = 3(t - 2)(t - 4)$, which is zero at $t = 2$ and $t = 4$. At $t = 2$: $x = 8 - 36 + 48 = 20$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        x = t**3 - 9*t**2 + 24*t
+        ts = sorted(solve(diff(x, t), t))
+        return {"a": ts, "b": x.subs(t, ts[0])}
+
+- id: spec.vectors-3d.motion.thrown-off-a-cliff
+  title: "A Ball Thrown Horizontally Off a Cliff"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A ball is thrown horizontally at 12 m/s from the top of a 20 m cliff. Taking $g = 10$ m/s², find how long it takes to land and how far from the foot of the cliff it lands.
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '24' }
+  solution: |
+    Vertically it starts with no velocity: $20 = \tfrac{1}{2}(10)t^2$, so $t = 2$ s. Horizontally it keeps 12 m/s: $12 \times 2 = 24$ m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        tv = solve(Eq(5*t**2, 20), t)[0]
+        return {"a": tv, "b": 12*tv}
+
+- id: spec.vectors-3d.motion.height-and-range
+  title: "Greatest Height and Range of a Kicked Ball"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1350
+  requiresCalculator: true
+  responseSkills: { calculation: 1300 }
+  stem: |
+    A ball is kicked from level ground at 30 m/s at $60^\circ$ above the horizontal. Taking $g = 9.8$ m/s², find its greatest height and its range, each to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Greatest height (m)
+      answer: { type: numeric, key: '34.4', tolerance: 0.002 }
+    - id: b
+      prompt: Range (m)
+      answer: { type: numeric, key: '79.5', tolerance: 0.002 }
+  solution: |
+    Vertical velocity $30\sin 60^\circ = 15\sqrt{3}$. At the top: $0 = 675 - 19.6h$, so $h \approx 34.4$ m. Time of flight $\dfrac{2 \times 15\sqrt{3}}{9.8} \approx 5.30$ s, and the horizontal velocity is $30\cos 60^\circ = 15$, so the range is about $79.5$ m.
+  verify: |
+    def answers():
+        V, al, g = 30, pi/3, Rational(49, 5)
+        h = (V*sin(al))**2/(2*g)
+        R = V*cos(al)*2*V*sin(al)/g
+        return {"a": Rational(round(float(h)*10), 10), "b": Rational(round(float(R)*10), 10)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: splitting the interval where v changes sign; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.motion.distance-versus-displacement
+  title: "Displacement Zero, Distance Not"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    A particle has velocity $v = t^2 - 4t + 3$ m/s. Find its displacement and the distance it travels from $t = 0$ to $t = 3$.
+  parts:
+    - id: a
+      prompt: Displacement (m)
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '\frac{8}{3}' }
+  solution: |
+    $v = (t - 1)(t - 3)$: positive on $0 < t < 1$, negative on $1 < t < 3$. With $x = \tfrac{1}{3}t^3 - 2t^2 + 3t$ (from $x = 0$): $x(1) = \tfrac{4}{3}$ and $x(3) = 9 - 18 + 9 = 0$. So the displacement is 0, but it went $\tfrac{4}{3}$ out and $\tfrac{4}{3}$ back: distance $\tfrac{8}{3}$ m.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        v = t**2 - 4*t + 3
+        return {"a": integrate(v, (t, 0, 3)), "b": integrate(Abs(v), (t, 0, 3))}
+
+# Rating: integrating a function of x to get ½v²; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.motion.acceleration-depending-on-position
+  title: "Acceleration Given as a Function of Position"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A particle has acceleration $a = 2x + 1$ m/s², where $x$ is its position. At $x = 0$ it moves in the positive direction at 3 m/s. Find its speed at $x = 4$.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '7' }
+  solution: |
+    $\dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = 2x + 1$, so $\tfrac{1}{2}v^2 = x^2 + x + c$. At $x = 0$: $c = \tfrac{9}{2}$. So $v^2 = 2x^2 + 2x + 9$, and at $x = 4$: $v^2 = 49$, speed 7 m/s.
+  verify: |
+    def answers():
+        x, u = symbols("x u")
+        half_v2 = Rational(9, 2) + integrate(2*u + 1, (u, 0, x))
+        return {"a": sqrt(2*half_v2.subs(x, 4))}
+
+# Rating: sin 2α from the range formula gives two angles; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.motion.two-angles-to-hit-a-target
+  title: "Two Launch Angles That Hit the Same Target"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    A ball is launched from level ground at 14 m/s. Taking $g = 9.8$ m/s², find the launch angles (in degrees) that make it land 10 m away.
+  parts:
+    - id: a
+      prompt: Angles (degrees)
+      answer: { type: set, key: ['15', '75'] }
+  solution: |
+    The range is $\dfrac{V^2\sin 2\alpha}{g} = \dfrac{196\sin 2\alpha}{9.8} = 20\sin 2\alpha$. Setting this to 10: $\sin 2\alpha = \tfrac{1}{2}$, so $2\alpha = 30^\circ$ or $150^\circ$: $\alpha = 15^\circ$ or $75^\circ$.
+  verify: |
+    def answers():
+        a = symbols("a")
+        sols = solveset(Eq(196*sin(2*a)/Rational(49, 5), 10), a, Interval.open(0, pi/2))
+        return {"a": [s*180/pi for s in sols]}
+
+# Rating: setting two displacements equal, one constant-velocity and one from rest; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.motion.catching-a-passing-car
+  title: "Catching a Car That Passes at 20 m/s"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    A car passes a parked police car at a steady 20 m/s. At that moment the police car starts from rest with acceleration 2 m/s². How long does it take to catch up, and how far has it gone?
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '20' }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '400' }
+  solution: |
+    After $t$ s the car has gone $20t$ and the police car $\tfrac{1}{2}(2)t^2 = t^2$. Equal when $t^2 = 20t$, so $t = 20$ s, after $400$ m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        tv = solve(Eq(20*t, t**2), t)[0]
+        return {"a": tv, "b": 20*tv}
+
+# Rating: differentiating with the chain rule and evaluating vectors; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.motion.circle-vectors-at-t-1
+  title: "Velocity and Acceleration on a Circle at t = 1"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Circular motion"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    A particle moves with $\mathbf{r}(t) = 3\cos\left(\tfrac{\pi t}{2}\right)\mathbf{i} + 3\sin\left(\tfrac{\pi t}{2}\right)\mathbf{j}$. Find its velocity and acceleration at $t = 1$.
+  parts:
+    - id: a
+      prompt: Velocity
+      answer: { type: vector, key: ['-\frac{3\pi}{2}', '0'] }
+    - id: b
+      prompt: Acceleration
+      answer: { type: vector, key: ['0', '-\frac{3\pi^2}{4}'] }
+  solution: |
+    Here $\omega = \tfrac{\pi}{2}$. At $t = 1$ the particle is at $(0, 3)$. $\dot{\mathbf{r}} = \tfrac{3\pi}{2}\left(-\sin\tfrac{\pi t}{2}, \cos\tfrac{\pi t}{2}\right) = \left(-\tfrac{3\pi}{2}, 0\right)$, along the tangent. $\ddot{\mathbf{r}} = -\omega^2\mathbf{r} = -\tfrac{\pi^2}{4}(0, 3) = \left(0, -\tfrac{3\pi^2}{4}\right)$, toward the center.
+  verify: |
+    def answers():
+        t = symbols("t")
+        r = Matrix([3*cos(pi*t/2), 3*sin(pi*t/2)])
+        return {"a": list(diff(r, t).subs(t, 1)), "b": list(diff(r, t, 2).subs(t, 1))}
+
+# Rating: a quadratic in t for landing below the launch point; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.motion.thrown-up-from-a-cliff
+  title: "Thrown Upward From a 25 m Cliff"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A stone is thrown from the top of a 25 m cliff at 20 m/s, $30^\circ$ above the horizontal, and lands on the flat ground below. Taking $g = 10$ m/s², find the time of flight (exactly) and the horizontal distance traveled (to 1 decimal place).
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '1 + \sqrt{6}' }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '59.7', tolerance: 0.002 }
+  solution: |
+    Measure up from the cliff top. Vertically: $y = 10t - 5t^2$, and it lands when $y = -25$: $t^2 - 2t - 5 = 0$, so $t = 1 + \sqrt{6} \approx 3.45$ s (the other root is negative). Horizontally it moves at $20\cos 30^\circ = 10\sqrt{3}$ m/s, so it goes $10\sqrt{3}(1 + \sqrt{6}) \approx 59.7$ m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        tv = solve(Eq(20*sin(pi/6)*t - 5*t**2, -25), t)[0]
+        d = 20*cos(pi/6)*tv
+        return {"a": tv, "b": Rational(round(float(d)*10), 10)}
+
+# Rating: integrating a trig acceleration, then reading rest and greatest distance; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.motion.oscillating-particle
+  title: "A Particle With Acceleration −8 sin 2t"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    A particle starts at $x = 0$ with velocity 4 m/s and has acceleration $a = -8\sin 2t$ m/s². Find the first time it is at rest and its greatest distance from the origin.
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '\frac{\pi}{4}' }
+    - id: b
+      prompt: Greatest distance (m)
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $v = 4\cos 2t + c$, and $v(0) = 4$ gives $c = 0$. Then $x = 2\sin 2t$ (with $x(0) = 0$). First at rest when $\cos 2t = 0$: $t = \tfrac{\pi}{4}$. Since $x = 2\sin 2t$, the particle swings between $-2$ and $2$: greatest distance 2 m.
+  verify: |
+    def answers():
+        t, u = symbols("t u", real=True)
+        v = 4 + integrate(-8*sin(2*u), (u, 0, t))
+        x = integrate(v.subs(t, u), (u, 0, t))
+        t1 = Min(*[s for s in solveset(v, t, Interval.open(0, pi))])
+        xs = [x.subs(t, s) for s in solveset(v, t, Interval(0, 2*pi))]
+        return {"a": t1, "b": Max(*[Abs(e) for e in xs])}
+
+# Rating: a(x) = −9x integrated in x, then the turning points; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.motion.back-and-forth-on-a-spring
+  title: "How Far a Particle With a = −9x Goes"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Variable acceleration in a line"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A particle has acceleration $a = -9x$ m/s² and passes through $x = 0$ at 6 m/s. How far from the origin does it get, and what is its speed at $x = 1$?
+  parts:
+    - id: a
+      prompt: Greatest distance (m)
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Speed at $x = 1$ (m/s)
+      answer: { type: numeric, key: '3\sqrt{3}' }
+  solution: |
+    $\tfrac{1}{2}v^2 = -\tfrac{9}{2}x^2 + c$, and $v = 6$ at $x = 0$ gives $c = 18$. So $v^2 = 36 - 9x^2$. It turns where $v = 0$: $x^2 = 4$, so 2 m either side. At $x = 1$: $v^2 = 27$, speed $3\sqrt{3}$ m/s.
+  verify: |
+    def answers():
+        x, u = symbols("x u", real=True)
+        v2 = 36 + 2*integrate(-9*u, (u, 0, x))
+        return {"a": Max(*solve(v2, x)), "b": sqrt(v2.subs(x, 1))}
+
+# Rating: gravity is the same for both, so their gap closes at a constant rate; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.motion.thrown-up-and-dropped
+  title: "One Ball Thrown Up, One Dropped From Above"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Ball $A$ is thrown straight up from the ground at 20 m/s. At the same moment ball $B$ is dropped from 40 m directly above. Taking $g = 10$ m/s², find when and at what height they meet.
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Height (m)
+      answer: { type: numeric, key: '20' }
+  solution: |
+    Heights: $A$ at $20t - 5t^2$, $B$ at $40 - 5t^2$. Equal when $20t = 40$, so $t = 2$ s, at $40 - 20 = 20$ m. (The $5t^2$ terms cancel: both fall at the same rate, so the gap of 40 m closes at 20 m/s.)
+  verify: |
+    def answers():
+        t = symbols("t")
+        tv = solve(Eq(20*t - 5*t**2, 40 - 5*t**2), t)[0]
+        return {"a": tv, "b": 40 - 5*tv**2}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: two phases (reaction at constant speed, then braking) give a quadratic in u; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.motion.reaction-time
+  title: "The Fastest Speed That Stops in 40 m"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A driver sees a hazard 40 m ahead. They take 0.8 s to react, then brake at 8 m/s². What is the greatest speed they can have been driving at and still stop in time? Give it in m/s to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '19.7', tolerance: 0.002 }
+  solution: |
+    At speed $u$: $0.8u$ m during the reaction, then $\dfrac{u^2}{16}$ m braking (from $0 = u^2 - 16s$). So $0.8u + \dfrac{u^2}{16} = 40$, that is $u^2 + 12.8u - 640 = 0$. The positive root is $u \approx 19.7$ m/s (about 71 km/h).
+  verify: |
+    def answers():
+        u = symbols("u", positive=True)
+        uv = solve(Eq(Rational(4, 5)*u + u**2/16, 40), u)[0]
+        return {"a": Rational(round(float(uv)*10), 10)}
+
+# Rating: the trajectory equation y in terms of x, solved for V; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.motion.clearing-a-wall
+  title: "The Speed Needed to Clear a Wall"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A ball is launched from the ground at $45^\circ$. A wall 5 m high stands 30 m away. Taking $g = 10$ m/s², find the launch speed for which the ball just clears the top of the wall.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '6\sqrt{10}' }
+  solution: |
+    At $45^\circ$ both velocity components are $\dfrac{V}{\sqrt{2}}$. It reaches $x = 30$ at $t = \dfrac{30\sqrt{2}}{V}$, when its height is
+    $$30 - 5 \cdot \frac{1800}{V^2} = 30 - \frac{9000}{V^2}.$$
+    Setting this to 5: $V^2 = 360$, so $V = 6\sqrt{10} \approx 19.0$ m/s.
+  verify: |
+    def answers():
+        V, t = symbols("V t", positive=True)
+        tx = solve(Eq(V*cos(pi/4)*t, 30), t)[0]
+        y = V*sin(pi/4)*tx - 5*tx**2
+        return {"a": solve(Eq(y, 5), V)[0]}
+
+# Rating: the stone leaves along the tangent, so its landing point needs Pythagoras with the radius; nearest anchor: the slowest interception speed (1650).
+- id: spec.vectors-3d.motion.whirled-stone
+  title: "Where a Whirled Stone Lands"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Circular motion"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670, synthesis: 1670 }
+  stem: |
+    A stone on a string is whirled in a horizontal circle of radius 1 m, 1.25 m above flat ground, at 10 rad/s. The string breaks. Taking $g = 10$ m/s², how far from the point on the ground directly below the circle's center does the stone land?
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '\sqrt{26}' }
+  solution: |
+    At release its speed is $R\omega = 10$ m/s, horizontal and along the tangent, so at right angles to the radius. Falling 1.25 m takes $\tfrac{1}{2}(10)t^2 = 1.25$, so $t = 0.5$ s, in which it moves 5 m along the tangent. The landing point is 1 m from the center's foot along the radius and 5 m along the tangent: $\sqrt{1 + 25} = \sqrt{26} \approx 5.1$ m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        R, w = 1, 10
+        tv = solve(Eq(5*t**2, Rational(5, 4)), t)[0]
+        P = Matrix([R, 0]) + R*w*tv*Matrix([0, 1])
+        return {"a": P.norm()}
+
+# Rating: setting range equal to greatest height and simplifying to tan α = 4; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.motion.range-equals-height
+  title: "When the Range Equals the Greatest Height"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A projectile is launched from level ground. At what angle, in degrees to 1 decimal place, is its range equal to its greatest height?
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '76.0', tolerance: 0.001 }
+  solution: |
+    Range $\dfrac{2V^2\sin\alpha\cos\alpha}{g}$, greatest height $\dfrac{V^2\sin^2\alpha}{2g}$. Equal when $2\cos\alpha = \tfrac{1}{2}\sin\alpha$, that is $\tan\alpha = 4$, so $\alpha \approx 76.0^\circ$. The speed doesn't matter.
+  verify: |
+    def answers():
+        a = symbols("a")
+        sol = nsolve(2*sin(a)*cos(a) - sin(a)**2/2, a, 1.3)
+        return {"a": Rational(round(float(sol*180/pi)*10), 10)}
+
+# Rating: substituting the path into the slope's equation; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.motion.landing-on-a-slope
+  title: "Where a Ball Lands on a Hillside"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A ball is launched from the foot of a straight hillside that rises 1 m for every 2 m across. It leaves at 20 m/s, $45^\circ$ above the horizontal, up the hill. Taking $g = 10$ m/s², how far up the hillside (measured along it) does it land?
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '10\sqrt{5}' }
+  solution: |
+    Components $10\sqrt{2}$ each, so $x = 10\sqrt{2}\,t$ and $y = 10\sqrt{2}\,t - 5t^2$, giving $y = x - \dfrac{x^2}{40}$. The hillside is $y = \dfrac{x}{2}$. Meeting: $\dfrac{x}{2} = \dfrac{x^2}{40}$, so $x = 20$ and $y = 10$. Along the hill: $\sqrt{400 + 100} = 10\sqrt{5} \approx 22.4$ m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        V = 20
+        x, y = V*cos(pi/4)*t, V*sin(pi/4)*t - 5*t**2
+        tv = solve(Eq(y, x/2), t)[0]
+        return {"a": sqrt(x.subs(t, tv)**2 + y.subs(t, tv)**2)}
+
+# Rating: a two-phase motion where the catch happens in the second phase; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.motion.speed-limited-chase
+  title: "A Chase With a Top Speed"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Constant acceleration in a line"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Car $B$ passes car $A$ at a steady 25 m/s. At that moment $A$ starts from rest, accelerating at 3 m/s² until it reaches its top speed of 30 m/s, then holds that speed. When does $A$ catch $B$, and how far has it gone?
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '30' }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '750' }
+  solution: |
+    $A$ reaches 30 m/s after 10 s, having gone $\tfrac{1}{2}(3)(100) = 150$ m, while $B$ has gone 250 m. (Catching during the first phase would need $1.5t^2 = 25t$, $t \approx 16.7 > 10$, so it doesn't happen then.) After that $A$ is at $150 + 30(t - 10)$. Equal to $25t$ when $5t = 150$: $t = 30$ s, at 750 m.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        xA = Piecewise((Rational(3, 2)*t**2, t <= 10), (150 + 30*(t - 10), True))
+        ts = sorted(s for s in solveset(Eq(xA, 25*t), t, Interval.open(0, 100)))
+        return {"a": ts[0], "b": 25*ts[0]}
+
+# Rating: the bomb keeps the plane's speed, so only the relative motion of the truck matters; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.motion.supply-drop
+  title: "When to Drop a Package Onto a Moving Truck"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    A plane flies level at 500 m, at 100 m/s. A truck below drives the same way at 20 m/s. Taking $g = 10$ m/s², how far behind the truck (horizontally) must the plane be when it drops a package so that it lands on the truck?
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '800' }
+  solution: |
+    The package falls 500 m in $t$ s with $5t^2 = 500$, so $t = 10$ s. It keeps the plane's 100 m/s, moving 1000 m forward, while the truck moves 200 m. So the plane must be $1000 - 200 = 800$ m behind.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        tv = solve(Eq(5*t**2, 500), t)[0]
+        return {"a": 100*tv - 20*tv}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: writing the height at the wall as a quadratic in tan α and maximizing it; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.motion.highest-hit-on-a-wall
+  title: "The Highest Point a Ball Can Hit on a Wall"
+  skills: { primary: spec.vectors-3d.motion, secondary: [spec.trigonometry.identities] }
+  subsection: "Projectile motion"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1710 }
+  stem: |
+    A ball is launched from the ground at 20 m/s, at any angle. A tall wall stands 20 m away. Taking $g = 10$ m/s², what is the highest point on the wall the ball can hit?
+  parts:
+    - id: a
+      prompt: Height (m)
+      answer: { type: numeric, key: '15' }
+  solution: |
+    It reaches $x = 20$ at $t = \dfrac{1}{\cos\alpha}$, when its height is
+    $$y = 20\tan\alpha - \frac{5}{\cos^2\alpha} = 20\tan\alpha - 5(1 + \tan^2\alpha).$$
+    With $T = \tan\alpha$: $y = -5T^2 + 20T - 5 = 15 - 5(T - 2)^2$. The greatest height is 15 m, at $\tan\alpha = 2$ ($\alpha \approx 63.4^\circ$).
+  verify: |
+    def answers():
+        T = symbols("T", real=True)
+        a = atan(T)
+        tx = 20/(20*cos(a))
+        y = simplify(20*sin(a)*tx - 5*tx**2)
+        Tc = solve(diff(y, T), T)[0]
+        return {"a": simplify(y.subs(T, Tc))}
+
+# Rating: optimizing the range from a raised launch, which is not at 45°; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.motion.best-angle-from-a-tower
+  title: "The Best Angle to Throw From a Tower"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1760
+  requiresCalculator: true
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1750 }
+  stem: |
+    A ball is thrown at 20 m/s from the top of a 20 m tower onto flat ground. Taking $g = 10$ m/s², find the greatest possible horizontal distance (exactly) and the angle that gives it (in degrees to 1 decimal place).
+  parts:
+    - id: a
+      prompt: Greatest distance (m)
+      answer: { type: numeric, key: '40\sqrt{2}' }
+    - id: b
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '35.3', tolerance: 0.002 }
+  solution: |
+    The ball lands at horizontal distance $x$ if $-20 = x\tan\alpha - \dfrac{x^2(1 + \tan^2\alpha)}{80}$. As a quadratic in $T = \tan\alpha$:
+    $$x^2T^2 - 80xT + (x^2 - 1600) = 0.$$
+    Some angle reaches $x$ exactly when this has a real root: $6400x^2 - 4x^2(x^2 - 1600) \ge 0$, so $x^2 \le 3200$ and $x \le 40\sqrt{2} \approx 56.6$ m. At that distance the root is $T = \dfrac{80x}{2x^2} = \dfrac{40}{x} = \dfrac{1}{\sqrt{2}}$, so $\alpha \approx 35.3^\circ$, well below $45^\circ$.
+  verify: |
+    def answers():
+        import math
+        best, arg = 0.0, 0.0
+        for i in range(1, 900000):
+            a = math.radians(i/10000)
+            vx, vy = 20*math.cos(a), 20*math.sin(a)
+            t = (vy + math.sqrt(vy*vy + 400))/10
+            if vx*t > best:
+                best, arg = vx*t, i/10000
+        assert abs(best - 40*math.sqrt(2)) < 1e-6
+        return {"a": 40*sqrt(2), "b": Rational(round(arg*10), 10)}
+
+# Rating: seeing that equal ranges at equal speeds mean complementary angles, then the product of flight times; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.motion.two-throws-same-landing
+  title: "Two Throws Landing at the Same Spot"
+  skills: { primary: spec.vectors-3d.motion }
+  subsection: "Projectile motion"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1710 }
+  stem: |
+    Two balls are launched from the same point on level ground at the same speed but at different angles. Both land 40 m away. Taking $g = 10$ m/s², find the product of their times of flight.
+  parts:
+    - id: a
+      prompt: Product of times (s²)
+      answer: { type: numeric, key: '8' }
+  solution: |
+    Equal ranges $\dfrac{V^2\sin 2\alpha}{g}$ at the same speed mean equal values of $\sin 2\alpha$. Different angles below $90^\circ$ then need $2\beta = 180^\circ - 2\alpha$, so the angles are $\alpha$ and $90^\circ - \alpha$. Their flight times are $\dfrac{2V\sin\alpha}{g}$ and $\dfrac{2V\cos\alpha}{g}$, with product
+    $$\frac{4V^2\sin\alpha\cos\alpha}{g^2} = \frac{2}{g} \cdot \frac{V^2\sin 2\alpha}{g} = \frac{2 \times 40}{10} = 8.$$
+  verify: |
+    def answers():
+        import math
+        out = set()
+        for V in (20.0, 25.0, 30.0):
+            s = 40*10/V**2
+            a1 = math.asin(s)/2
+            a2 = math.pi/2 - a1
+            T = (2*V*math.sin(a1)/10)*(2*V*math.sin(a2)/10)
+            out.add(round(T, 9))
+        assert len(out) == 1
+        return {"a": nsimplify(out.pop())}
+
+# Rating: speeding up on a circle: the angle between v and a needs both acceleration parts; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.motion.speeding-up-on-a-circle
+  title: "Speeding Up Around a Circle"
+  skills: { primary: spec.vectors-3d.motion, secondary: [spec.vectors-3d.vector-calculus] }
+  subsection: "Circular motion"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1710 }
+  stem: |
+    A particle moves with $\mathbf{r}(t) = 2\cos(t^2)\,\mathbf{i} + 2\sin(t^2)\,\mathbf{j}$ for $t > 0$, going round faster and faster. Find the time when the angle between its velocity and acceleration is $45^\circ$.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '\frac{\sqrt{2}}{2}' }
+  solution: |
+    Write $\mathbf{u} = (-\sin t^2, \cos t^2)$ (along the tangent) and $\mathbf{w} = (\cos t^2, \sin t^2)$ (outward). By the chain rule, $\dot{\mathbf{r}} = 4t\,\mathbf{u}$. By the product rule, $\ddot{\mathbf{r}} = 4\,\mathbf{u} + 4t \cdot 2t(-\mathbf{w}) = 4\,\mathbf{u} - 8t^2\,\mathbf{w}$. So the acceleration has a part 4 along the velocity and a part $8t^2$ toward the center. The angle is $45^\circ$ when these are equal: $8t^2 = 4$, $t = \dfrac{\sqrt{2}}{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        r = Matrix([2*cos(t**2), 2*sin(t**2)])
+        v, a = diff(r, t), diff(r, t, 2)
+        c2 = simplify(v.dot(a)**2/(v.dot(v)*a.dot(a)))
+        return {"a": [s for s in solve(Eq(c2, Rational(1, 2)), t) if simplify(v.dot(a).subs(t, s)) > 0][0]}
