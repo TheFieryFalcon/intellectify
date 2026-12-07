@@ -267,7 +267,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Tutorials are free to read at any time and **never affect θ, ranks or gates**.
 
 **Build checks**
-- Every skill has a tutorial; a missing one is a warning until Phase 1 content is complete, then an error.
+- Every skill has a tutorial: a missing one is an error once the skill has practice questions, and a warning before that.
 - Each tutorial has 1–3 worked examples and stays within the length budget.
 - Glossary terms are defined exactly once across the course.
 

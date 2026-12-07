@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -75,6 +75,13 @@ describe("validation catches bad content", () => {
     expect(buildWith((d) => fixture(d, projectionQuestion("['\\frac{12}{5}', '\\frac{16}{5}']"))).errors).toEqual([]);
     const r = buildWith((d) => fixture(d, projectionQuestion("['2.4', '3.2']")));
     expect(r.errors.join("\n")).toMatch(/vector-projection.*fails its own check/);
+  });
+
+  it("a skill with practice questions but no tutorial (SPEC §3.1)", () => {
+    const r = buildWith((d) => rmSync(join(d, "tutorials/specialist/spec.vectors-2d.projection.md")));
+    expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection: no tutorial \(it has \d+ practice questions\)/);
+    // A skill with no questions yet only warns.
+    expect(buildContent(contentDir).warnings.join("\n")).toMatch(/spec\.complex\.roots: no tutorial$/m);
   });
 
   it("an unknown skill on a question", () => {
