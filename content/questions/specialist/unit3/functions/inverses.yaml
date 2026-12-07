@@ -1,0 +1,511 @@
+# One-to-one and inverse functions (3.2.3, 3.2.4, 3.2.5): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.functions.inverses.inverse-of-a-linear-function
+  title: "Inverse of a Linear Function"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { f: '3x - 5', fx: '3*x - 5', v: '\frac{x + 5}{3}' }
+    - { f: '7 - 2x', fx: '7 - 2*x', v: '\frac{7 - x}{2}' }
+    - { f: '\frac{x}{4} + 1', fx: 'x/4 + 1', v: '4x - 4' }
+  stem: |
+    $f(x) = {{f}}$. Find $f^{-1}(x)$.
+  parts:
+    - id: a
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: '{{v}}', vars: { x: {} } }
+  solution: |
+    Swap $x$ and $y$ in $y = {{f}}$ and solve for $y$: $f^{-1}(x) = {{v}}$.
+  verify: |
+    def answers(f, fx, v):
+        x, y = symbols("x y")
+        return {"a": solve(Eq(x, sympify(fx).subs(x, y)), y)[0]}
+
+- id: spec.functions.inverses.which-is-one-to-one
+  title: "Which Function Is One-to-One?"
+  skills: { primary: spec.functions.inverses }
+  subsection: "One-to-one functions"
+  rating: 1050
+  responseSkills: { reasoning: 1040, reading: 1010 }
+  stem: |
+    Which function, with domain all real numbers, is one-to-one?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = x^2$' }
+        - { id: b, text: '$y = x^3$' }
+        - { id: c, text: '$y = |x|$' }
+        - { id: d, text: '$y = \cos x$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    $x^3$ is always increasing, so no horizontal line meets it twice. The others fail: $x^2$ and $|x|$ give the same output at $\pm 1$, and $\cos 0 = \cos 2\pi$.
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.functions.inverses.inverse-of-a-fraction
+  title: "Inverse of (2x + 1)/(x − 3)"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    $f(x) = \dfrac{2x + 1}{x - 3}$, $x \ne 3$.
+  parts:
+    - id: a
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: '\frac{3x + 1}{x - 2}', vars: { x: { domain: [3, 8] } } }
+    - id: b
+      prompt: The domain of $f^{-1}$
+      answer: { type: interval, variable: x, key: '(-\infty, 2) \cup (2, \infty)' }
+  solution: |
+    (a) Swap: $x = \dfrac{2y + 1}{y - 3}$. Then $xy - 3x = 2y + 1$, so $y(x - 2) = 3x + 1$ and $f^{-1}(x) = \dfrac{3x + 1}{x - 2}$.
+
+    (b) The domain of $f^{-1}$ is the range of $f$. $f(x) = 2 + \dfrac{7}{x - 3}$ takes every value except 2, so the domain is $x \ne 2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        inv = solve(Eq(x, (2*y + 1)/(y - 3)), y)[0]
+        n, d = fraction(together(inv))
+        return {"a": inv, "b": S.Reals - FiniteSet(*solve(d, x))}
+
+- id: spec.functions.inverses.inverse-of-a-restricted-quadratic
+  title: "Inverse of (x − 2)² + 1 for x ≥ 2"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Restricting the domain"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  stem: |
+    $f(x) = (x - 2)^2 + 1$ with domain $x \ge 2$.
+  parts:
+    - id: a
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: '2 + \sqrt{x - 1}', vars: { x: { domain: [1.5, 9] } } }
+    - id: b
+      prompt: The domain of $f^{-1}$
+      answer: { type: interval, variable: x, key: '[1, \infty)' }
+  solution: |
+    Swap: $x = (y - 2)^2 + 1$, so $y - 2 = \pm\sqrt{x - 1}$. The range of $f^{-1}$ is the domain of $f$, $y \ge 2$, so take the plus sign: $f^{-1}(x) = 2 + \sqrt{x - 1}$. Its domain is the range of $f$, $x \ge 1$.
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x = symbols("x", real=True)
+        y = symbols("y", real=True)
+        sols = solve(Eq(x, (y - 2)**2 + 1), y)
+        inv = [s for s in sols if s.subs(x, 5) >= 2][0]
+        return {"a": inv, "b": function_range((x - 2)**2 + 1, x, Interval(2, oo))}
+
+- id: spec.functions.inverses.value-of-the-inverse
+  title: "f⁻¹(3) for f(x) = x³ + x + 1"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1260
+  responseSkills: { calculation: 1210, reasoning: 1250 }
+  stem: |
+    $f(x) = x^3 + x + 1$ is one-to-one. Find $f^{-1}(3)$.
+  parts:
+    - id: a
+      prompt: $f^{-1}(3) =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    $f^{-1}(3)$ is the input with $f(x) = 3$: $x^3 + x - 2 = 0$. Trying $x = 1$: $1 + 1 - 2 = 0$. Since $f$ is one-to-one, this is the only one, so $f^{-1}(3) = 1$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        s = solve(x**3 + x + 1 - 3, x)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: spec.functions.inverses.inverse-of-a-root-function
+  title: "Inverse of 3 − √(2x + 4)"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    $f(x) = 3 - \sqrt{2x + 4}$ with domain $x \ge -2$.
+  parts:
+    - id: a
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: '\frac{(3 - x)^2 - 4}{2}', vars: { x: { domain: [-4, 2.5] } } }
+    - id: b
+      prompt: The domain of $f^{-1}$
+      answer: { type: interval, variable: x, key: '(-\infty, 3]' }
+  solution: |
+    (a) Swap: $x = 3 - \sqrt{2y + 4}$, so $\sqrt{2y + 4} = 3 - x$ and $2y + 4 = (3 - x)^2$: $f^{-1}(x) = \dfrac{(3 - x)^2 - 4}{2}$.
+
+    (b) $\sqrt{2x + 4}$ takes every value $\ge 0$, so $f$ takes every value $\le 3$. The domain of $f^{-1}$ is $x \le 3$. (Without it, the rule would wrongly accept $x > 3$.)
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x, y = symbols("x y", real=True)
+        inv = solve(Eq(sqrt(2*y + 4), 3 - x), y)[0]
+        return {"a": inv, "b": function_range(3 - sqrt(2*x + 4), x, Interval(-2, oo))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: choosing the largest one-to-one piece and then the correct sign; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.inverses.largest-one-to-one-piece
+  title: "The Left Half of x² − 6x + 5 and Its Inverse"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Restricting the domain"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $f(x) = x^2 - 6x + 5$ with domain $x \le k$.
+  parts:
+    - id: a
+      prompt: The largest $k$ for which $f$ is one-to-one
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: For that $k$, $f^{-1}(x) =$
+      answer: { type: expression, key: '3 - \sqrt{x + 4}', vars: { x: { domain: [-3, 10] } } }
+  solution: |
+    (a) $f(x) = (x - 3)^2 - 4$ decreases up to its vertex at $x = 3$ and then increases. So it is one-to-one on $x \le k$ exactly when $k \le 3$: the largest is $k = 3$.
+
+    (b) Swap: $(y - 3)^2 = x + 4$, so $y = 3 \pm \sqrt{x + 4}$. The inverse's range is $y \le 3$: take the minus sign, $f^{-1}(x) = 3 - \sqrt{x + 4}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        k = solve(diff(x**2 - 6*x + 5, x), x)[0]
+        sols = solve(Eq(x, y**2 - 6*y + 5), y)
+        inv = [s for s in sols if s.subs(x, 0) <= k][0]
+        return {"a": k, "b": inv}
+
+# Rating: for an increasing function, f and its inverse meet only on y = x, so solve f(x) = x; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.inverses.where-f-meets-its-inverse
+  title: "Where (x² + 6)/5 Meets Its Inverse"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Graphs reflected in y = x"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $f(x) = \dfrac{x^2 + 6}{5}$ with domain $x \ge 0$. Find every point where the graphs of $y = f(x)$ and $y = f^{-1}(x)$ meet.
+  parts:
+    - id: a
+      prompt: Points
+      answer: { type: set, element: point, key: ['(2, 2)', '(3, 3)'] }
+  solution: |
+    $f$ is increasing on $x \ge 0$, so its graph meets its inverse's only on the line $y = x$. Solve $f(x) = x$: $x^2 - 5x + 6 = 0$, so $x = 2$ or $x = 3$. Both are in the domain. The points are $(2, 2)$ and $(3, 3)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        xs = [r for r in solve((x**2 + 6)/5 - x, x) if r >= 0]
+        return {"a": [Tuple(r, r) for r in xs]}
+
+# Rating: undoing a composite in reverse order (inverse of the outer first); nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.inverses.inverse-of-a-composite
+  title: "The Inverse of f ∘ g"
+  skills: { primary: spec.functions.inverses, secondary: [spec.functions.composition] }
+  subsection: "Finding an inverse function"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390, synthesis: 1380 }
+  stem: |
+    $f(x) = 2x + 1$ and $g(x) = x^3$. Find $(f \circ g)^{-1}(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\sqrt[3]{\frac{x - 1}{2}}', vars: { x: { domain: [2, 9] } } }
+  solution: |
+    $(f \circ g)(x) = 2x^3 + 1$: cube, then double and add 1. To undo it, undo the last step first: subtract 1 and halve, then take the cube root.
+    $$(f \circ g)^{-1}(x) = \sqrt[3]{\frac{x - 1}{2}}.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        y = symbols("y")
+        s = [r for r in solve(Eq(x, 2*y**3 + 1), y) if r.subs(x, 5).is_real]
+        return {"a": s[0]}
+
+# Rating: recognizing (x + 1)³ inside the cubic, which makes the inverse possible; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.inverses.inverse-of-a-hidden-cube
+  title: "Inverse of x³ + 3x² + 3x − 1"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $f(x) = x^3 + 3x^2 + 3x - 1$. Find $f^{-1}(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\sqrt[3]{x + 2} - 1', vars: { x: { domain: [0, 10] } } }
+  solution: |
+    $x^3 + 3x^2 + 3x + 1 = (x + 1)^3$, so $f(x) = (x + 1)^3 - 2$, which is increasing, so one-to-one.
+
+    Swap: $x = (y + 1)^3 - 2$, so $y + 1 = \sqrt[3]{x + 2}$ and $f^{-1}(x) = \sqrt[3]{x + 2} - 1$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        y = symbols("y")
+        s = [r for r in solve(Eq(x, y**3 + 3*y**2 + 3*y - 1), y) if simplify(r.subs(x, 6)).is_real]
+        return {"a": s[0]}
+
+# Rating: f is increasing, so f(x) = f⁻¹(x) reduces to f(x) = x; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.inverses.increasing-function-meets-inverse
+  title: "Solving f(x) = f⁻¹(x) for x³ + x − 8"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Graphs reflected in y = x"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $f(x) = x^3 + x - 8$. Solve $f(x) = f^{-1}(x)$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $f$ is increasing ($x^3$ and $x$ both are), so $f$ and $f^{-1}$ meet only on $y = x$. Solve $f(x) = x$: $x^3 = 8$, so $x = 2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        f = lambda t: t**3 + t - 8
+        rr = set(Poly(expand(f(f(x)) - x), x).real_roots())
+        assert len(rr) == 1
+        return {"a": rr.pop()}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: f is its own inverse, so the equation holds for every x in the domain, not just on y = x; nearest anchor: an extraneous root to reject, reversed (1580).
+- id: spec.functions.inverses.its-own-inverse-equation
+  title: "Solving f(x) = f⁻¹(x) for (x + 1)/(x − 1)"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Graphs reflected in y = x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $f(x) = \dfrac{x + 1}{x - 1}$, $x \ne 1$. Find every $x$ with $f(x) = f^{-1}(x)$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '(-\infty, 1) \cup (1, \infty)' }
+  solution: |
+    Find $f^{-1}$: $x = \dfrac{y + 1}{y - 1}$ gives $xy - x = y + 1$, so $y(x - 1) = x + 1$ and $f^{-1}(x) = \dfrac{x + 1}{x - 1} = f(x)$.
+
+    $f$ is its own inverse (and decreasing on each piece, so its meetings with $f^{-1}$ need not be on $y = x$). The equation holds for every $x$ in both domains. The range of $f$ is $y \ne 1$, so both domains are $x \ne 1$: every $x \ne 1$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        inv = solve(Eq(x, (y + 1)/(y - 1)), y)[0]
+        assert simplify(inv - (x + 1)/(x - 1)) == 0
+        n, d = fraction(together(inv))
+        return {"a": S.Reals - FiniteSet(*solve(d, x))}
+
+# Rating: a decreasing function can meet its inverse off y = x, so the obvious solution misses two; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.inverses.decreasing-function-meets-inverse
+  title: "Solving f(x) = f⁻¹(x) for −x³"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Graphs reflected in y = x"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    $f(x) = -x^3$. Find every real $x$ with $f(x) = f^{-1}(x)$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['-1', '0', '1'] }
+  solution: |
+    $f^{-1}(x) = -\sqrt[3]{x}$. The equation is $-x^3 = -\sqrt[3]{x}$. Cubing: $x^9 = x$, so $x(x^8 - 1) = 0$ and $x = 0$ or $x = \pm 1$. All three check: $f(1) = -1 = f^{-1}(1)$.
+
+    $f$ is decreasing, so meetings off $y = x$ are possible: $(1, -1)$ and $(-1, 1)$ are on both graphs, as well as $(0, 0)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda t: -t**3
+        return {"a": solve(f(f(x)) - x, x)}
+
+# Rating: a substitution u = √x turns the inverse into a quadratic, then the sign and square; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.inverses.inverse-of-x-plus-root-x
+  title: "Inverse of x + √x"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    $f(x) = x + \sqrt{x}$ with domain $x \ge 0$. Find $f^{-1}(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{1 + 2x - \sqrt{1 + 4x}}{2}', vars: { x: { domain: [0.5, 10] } } }
+  solution: |
+    Swap: $x = y + \sqrt{y}$. Let $u = \sqrt{y} \ge 0$: $u^2 + u - x = 0$, so $u = \dfrac{-1 + \sqrt{1 + 4x}}{2}$ (the other root is negative). Then
+    $$y = u^2 = \frac{1 - 2\sqrt{1 + 4x} + 1 + 4x}{4} = \frac{1 + 2x - \sqrt{1 + 4x}}{2}.$$
+  verify: |
+    def answers():
+        x, u = symbols("x u", real=True)
+        us = [s for s in solve(u**2 + u - x, u) if s.subs(x, 2) >= 0]
+        return {"a": expand(us[0]**2)}
+
+# Rating: inverting needs isolating the root and squaring, then the domain from the range; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.inverses.inverse-with-a-root-of-a-square
+  title: "Inverse of (x + √(x² + 4))/2"
+  skills: { primary: spec.functions.inverses }
+  subsection: "Finding an inverse function"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    $f(x) = \dfrac{x + \sqrt{x^2 + 4}}{2}$ for all real $x$.
+  parts:
+    - id: a
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: 'x - \frac{1}{x}', vars: { x: { domain: [0.5, 5] } } }
+    - id: b
+      prompt: The domain of $f^{-1}$
+      answer: { type: interval, variable: x, key: '(0, \infty)' }
+  solution: |
+    (a) Swap: $2x = y + \sqrt{y^2 + 4}$, so $\sqrt{y^2 + 4} = 2x - y$. Squaring: $y^2 + 4 = 4x^2 - 4xy + y^2$, so $y = \dfrac{4x^2 - 4}{4x} = x - \dfrac{1}{x}$.
+
+    (b) $\sqrt{x^2 + 4} > |x| \ge -x$, so $f(x) > 0$ for every $x$; and $f$ takes every positive value (it is $x - \frac{1}{x}$'s inverse, and $x - \frac{1}{x}$ is defined for every $x > 0$). So the domain of $f^{-1}$ is $x > 0$.
+  verify: |
+    import math
+    def answers():
+        x, y = symbols("x y", real=True)
+        sol = solve(Eq(y**2 + 4, (2*x - y)**2), y)[0]
+        vals = [(t + math.sqrt(t*t + 4))/2 for t in [-1000, -10, 0, 10, 1000]]
+        assert min(vals) > 0
+        return {"a": simplify(sol), "b": Interval.open(0, oo)}
+
+# Rating: one-to-one for a cubic means its derivative never changes sign, so a discriminant condition with the boundary case; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.inverses.cubic-one-to-one-condition
+  title: "When x³ + kx² + 3x + 1 Is One-to-One"
+  skills: { primary: spec.functions.inverses }
+  subsection: "One-to-one functions"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670 }
+  stem: |
+    $f(x) = x^3 + kx^2 + 3x + 1$ for all real $x$. Find every real $k$ for which $f$ is one-to-one.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[-3, 3]' }
+  solution: |
+    $f'(x) = 3x^2 + 2kx + 3$. If $f'$ takes negative values, it has two different roots, and $f$ rises, falls, then rises: a turning point, so not one-to-one. That happens when the discriminant $4k^2 - 36 > 0$, that is $|k| > 3$.
+
+    If $|k| \le 3$, $f'(x) \ge 0$ everywhere, zero at most at one point (when $|k| = 3$), so $f$ is increasing and one-to-one. So $-3 \le k \le 3$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        k = symbols("k", real=True)
+        d = discriminant(Poly(diff(x**3 + k*x**2 + 3*x + 1, x), x))
+        return {"a": solve_univariate_inequality(d <= 0, k, relational=False)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: meetings only on y = x, then counting non-negative roots of x² − x + a by cases; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.inverses.exactly-one-meeting-point
+  title: "When x² + a (x ≥ 0) Meets Its Inverse Once"
+  skills: { primary: spec.functions.inverses, secondary: [spec.real-complex.quadratic-roots] }
+  subsection: "Graphs reflected in y = x"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    $f(x) = x^2 + a$ with domain $x \ge 0$. The graphs of $y = f(x)$ and $y = f^{-1}(x)$ meet in exactly one point for one positive value of $a$, and for every $a$ in an interval.
+  parts:
+    - id: a
+      prompt: The positive value of $a$
+      answer: { type: numeric, key: '\frac{1}{4}' }
+    - id: b
+      prompt: The interval
+      answer: { type: interval, variable: a, key: '(-\infty, 0)' }
+  solution: |
+    $f$ is increasing on $x \ge 0$, so the graphs meet only on $y = x$, at points with $x \ge 0$ (in $f$'s domain): $x^2 - x + a = 0$ with $x \ge 0$.
+    - $a = \dfrac{1}{4}$: one repeated root, $x = \dfrac{1}{2}$. One point.
+    - $0 \le a < \dfrac{1}{4}$: two roots, both $\ge 0$ (they add to 1 and multiply to $a \ge 0$). Two points.
+    - $a < 0$: the roots multiply to $a < 0$, so exactly one is positive. One point.
+    - $a > \dfrac{1}{4}$: no real roots.
+
+    So $a = \dfrac{1}{4}$ or $a < 0$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        a = symbols("a", real=True)
+        def count(av):
+            return len([r for r in solve(x**2 - x + av, x) if r >= 0])
+        tang = solve(discriminant(Poly(x**2 - x + a, x)), a)[0]
+        assert count(tang) == 1 and count(Rational(1, 8)) == 2 and count(0) == 2 and count(-5) == 1 and count(Rational(-1, 100)) == 1
+        neg = solve_univariate_inequality(a < 0, a, relational=False)
+        return {"a": tang, "b": neg}
+
+# Rating: inverting a function with an absolute value by splitting by sign and matching each piece's range; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.inverses.inverse-with-an-absolute-value
+  title: "Inverse of x/(1 + |x|)"
+  skills: { primary: spec.functions.inverses, secondary: [spec.functions.absolute-value] }
+  subsection: "Finding an inverse function"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $f(x) = \dfrac{x}{1 + |x|}$ for all real $x$ is one-to-one.
+  parts:
+    - id: a
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: '\frac{x}{1 - |x|}', vars: { x: { domain: [-0.9, 0.9] } } }
+    - id: b
+      prompt: The domain of $f^{-1}$
+      answer: { type: interval, variable: x, key: '(-1, 1)' }
+  solution: |
+    $f(x)$ has the sign of $x$, and $|f(x)| = \dfrac{|x|}{1 + |x|} < 1$.
+    - For $x \ge 0$: $y = \dfrac{x}{1 + x}$ gives $x = \dfrac{y}{1 - y}$, and $y$ runs over $[0, 1)$.
+    - For $x < 0$: $y = \dfrac{x}{1 - x}$ gives $x = \dfrac{y}{1 + y}$, and $y$ runs over $(-1, 0)$.
+
+    In both cases $x = \dfrac{y}{1 - |y|}$. So $f^{-1}(x) = \dfrac{x}{1 - |x|}$ with domain $(-1, 1)$, the range of $f$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        pos = solve(Eq(x, y/(1 + y)), y)[0]
+        neg = solve(Eq(x, y/(1 - y)), y)[0]
+        cand = x/(1 - Abs(x))
+        for t in (Rational(1, 3), Rational(4, 5)):
+            assert simplify(pos.subs(x, t) - cand.subs(x, t)) == 0
+            assert simplify(neg.subs(x, -t) - cand.subs(x, -t)) == 0
+        return {"a": cand, "b": Interval.open(-1, 1)}
+
+# Rating: being its own inverse forces d = −a in a fractional linear function, then two values fix it; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.inverses.self-inverse-through-two-points
+  title: "A Self-Inverse Fraction With f(0) = 2 and f(1) = 3"
+  skills: { primary: spec.functions.inverses, secondary: [spec.functions.composition] }
+  subsection: "Finding an inverse function"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $f(x) = \dfrac{ax + b}{cx + d}$ with $c \ne 0$ is its own inverse, and $f(0) = 2$ and $f(1) = 3$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '\frac{3x - 6}{2x - 3}', vars: { x: { domain: [2, 6] } } }
+  solution: |
+    The inverse of $y = \dfrac{ax + b}{cx + d}$: $x(cy + d) = ay + b$ gives $f^{-1}(x) = \dfrac{-dx + b}{cx - a}$. For this to equal $f$ (with $c \ne 0$), $d = -a$. So $f(x) = \dfrac{ax + b}{cx - a}$.
+
+    $f(0) = \dfrac{b}{-a} = 2$, so $b = -2a$. $f(1) = \dfrac{a + b}{c - a} = \dfrac{-a}{c - a} = 3$, so $c = \dfrac{2a}{3}$. Taking $a = 3$ (any non-zero multiple gives the same function): $f(x) = \dfrac{3x - 6}{2x - 3}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        a, b, c = symbols("a b c")
+        f = (a*x + b)/(c*x - a)
+        s = solve([f.subs(x, 0) - 2, f.subs(x, 1) - 3], [b, c], dict=True)[0]
+        g = simplify(f.subs(s))
+        inv = solve(Eq(x, g.subs(x, y)), y)[0]
+        assert simplify(inv - g) == 0
+        return {"a": g}
+
+# Rating: composing f with itself until the identity appears, so f⁻¹ is f composed three times; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.inverses.inverse-by-repeating
+  title: "When Repeating (x − 1)/(x + 1) Undoes It"
+  skills: { primary: spec.functions.inverses, secondary: [spec.functions.composition] }
+  subsection: "Finding an inverse function"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $f(x) = \dfrac{x - 1}{x + 1}$.
+  parts:
+    - id: a
+      prompt: The smallest $n \ge 2$ for which $f$ composed with itself $n$ times is $x$ (where defined)
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: $f^{-1}(x) =$
+      answer: { type: expression, key: '\frac{1 + x}{1 - x}', vars: { x: { domain: [2, 6] } } }
+  solution: |
+    $f(f(x)) = \dfrac{\frac{x - 1}{x + 1} - 1}{\frac{x - 1}{x + 1} + 1} = \dfrac{-2}{2x} = -\dfrac{1}{x}$. Then applying $f \circ f$ again: $-\dfrac{1}{-1/x} = x$. So four applications give $x$, and two or three don't ($f(f(f(x))) = f\left(-\frac{1}{x}\right) = \dfrac{1 + x}{1 - x} \ne x$): $n = 4$.
+
+    Since $f$ composed with $f \circ f \circ f$ is the identity, $f^{-1} = f \circ f \circ f$: $f^{-1}(x) = \dfrac{1 + x}{1 - x}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: (t - 1)/(t + 1)
+        g, n = f(x), 1
+        while simplify(g - x) != 0:
+            g, n = simplify(f(g)), n + 1
+        y = symbols("y")
+        inv = solve(Eq(x, f(y)), y)[0]
+        return {"a": n, "b": inv}

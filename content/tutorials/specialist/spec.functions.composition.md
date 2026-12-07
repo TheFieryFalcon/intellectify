@@ -30,13 +30,13 @@ For example, take $f(x) = \sqrt{x}$ (domain $x \ge 0$) and $g(x) = x - 4$ (domai
 **Making it defined.** If $f \circ g$ is not defined, shrink the domain of $g$ until its range fits. In the example, $g(x) = x - 4 \ge 0$ needs $x \ge 4$. With $g$ restricted to $x \ge 4$, $f \circ g$ is defined: $(f \circ g)(x) = \sqrt{x - 4}$ for $x \ge 4$.
 
 ```diagram
-view: [-1, 10, -1, 3.6]
+view: [-1, 10.8, -1, 3.6]
 width: 300
 axes: { ticks: 1 }
 alt: "y = sqrt(x − 4), starting at (4, 0): the composite f(g(x)) exists only from x = 4 on"
 draw:
   - { type: function, fn: 'sqrt(x - 4)', domain: [4, 9.8], label: 'y = \sqrt{x - 4}', labelAt: 8 }
-  - { type: point, at: [4, 0], label: '(4, 0)', pos: s }
+  - { type: point, at: [4, 0], label: '(4, 0)', pos: nw }
 ```
 
 **The range of a composite.** The range of $f \circ g$ is the set of values $f$ takes on the range of $g$. So find the range of $g$ first, then see what $f$ does on that set. For example, with $g(x) = x^2$ and $f(x) = 3 - x$: the range of $g$ is $u \ge 0$, and $3 - u$ for $u \ge 0$ gives every value up to 3. So the range of $f \circ g$ is $y \le 3$.
