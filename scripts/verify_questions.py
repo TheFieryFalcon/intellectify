@@ -19,6 +19,7 @@ numerically across the interval, so a missing root fails.
 Usage: python3 scripts/verify_questions.py content/questions > out.jsonl
 """
 import json
+import signal
 import sys
 import traceback
 from pathlib import Path
@@ -41,7 +42,21 @@ def to_payload(value):
     return {"kind": "latex", "value": sympy.latex(sympy.nsimplify(value) if isinstance(value, float) else sympy.sympify(value))}
 
 
+# One variant's verify code may run at most this long. A SymPy call that never returns (solve on a sum of
+# many absolute values did) would otherwise hang CI for hours with no message.
+VARIANT_SECONDS = 120
+
+
+class VerifyTimeout(Exception):
+    pass
+
+
+def _timed_out(signum, frame):
+    raise VerifyTimeout(f"verify code took longer than {VARIANT_SECONDS} s")
+
+
 def main(root: str) -> int:
+    signal.signal(signal.SIGALRM, _timed_out)
     failures = 0
     for path in sorted(Path(root).rglob("*.yaml")):
         docs = yaml.safe_load(path.read_text())
@@ -53,6 +68,7 @@ def main(root: str) -> int:
             for i, params in enumerate(variants):
                 ns = {"sympy": sympy, **{k: getattr(sympy, k) for k in dir(sympy) if not k.startswith("_")}}
                 ns.update({k: getattr(verify_geometry, k) for k in dir(verify_geometry) if not k.startswith("_") and k not in ("math", "sympy")})
+                signal.alarm(VARIANT_SECONDS)
                 try:
                     exec(code, ns)
                     # Parameters starting with "_" are figure coordinates, not inputs (SPEC §9.3).
@@ -62,6 +78,8 @@ def main(root: str) -> int:
                 except Exception:
                     failures += 1
                     print(json.dumps({"question": q["id"], "variant": i, "error": traceback.format_exc(limit=2)}))
+                finally:
+                    signal.alarm(0)
     return 0 if failures == 0 else 1
 
 

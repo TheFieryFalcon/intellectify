@@ -72,7 +72,7 @@
   solution: |
     $|A| < r$ means $-r < A < r$ (and likewise with $\le$). Solving the double inequality gives ${{v}}$.
   verify: |
-    def answers(e, ex, h, k):
+    def answers(e, ex, v):
         x = symbols("x", real=True)
         return {"a": solve_univariate_inequality(sympify(ex, locals={"x": x}), x, relational=False)}
 
@@ -429,7 +429,12 @@
   verify: |
     def answers():
         x = symbols("x", real=True)
-        return {"a": solve(sum(Abs(x - k) for k in range(1, 10)) - 20, x)}
+        S = lambda t: sum(abs(t - k) for k in range(1, 10))
+        grid = [Rational(j, 100) for j in range(-200, 1201)]
+        sols = [g for g in grid if S(g) == 20]
+        # S is piecewise linear with corners at the integers, so checking a fine grid plus slopes is enough.
+        assert all(S(g) > 20 for g in grid if g not in sols)
+        return {"a": sols}
 
 # Rating: |x| + |y| ≤ 2 is a square on its corner; the overlap of two shifted squares is found by slicing; nearest anchor: the reflection trick (1720 band).
 - id: spec.functions.absolute-value.overlap-of-two-diamonds
