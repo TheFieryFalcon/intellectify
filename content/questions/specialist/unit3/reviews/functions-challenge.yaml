@@ -239,7 +239,9 @@
         sym = expand(fraction(together(f.subs(x, 1 + t) - f.subs(x, 1 - t)))[0])
         eqs = Poly(sym, t).coeffs() + [Rational(9) + 3*r + s, 1 + p + q]
         sols = solve(eqs, [p, q, r, s], dict=True)
-        sols = [v for v in sols if len(v) == 4]
+        # Keep only solutions where x = 3 is still a pole after cancelling (f = 1 makes it a hole, not an asymptote).
+        sols = [v for v in sols if len(v) == 4 and fraction(cancel(f.subs(v)))[1].subs(x, 3) == 0]
+        assert len(sols) == 1
         g = cancel(f.subs(sols[0]))
         n, d = fraction(g)
         poles = sorted(set(Poly(d, x).real_roots()))
