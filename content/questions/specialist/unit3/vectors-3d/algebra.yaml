@@ -1,0 +1,419 @@
+# Vectors and coordinates in 3D (3.3.1, 3.3.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.algebra.magnitude-in-3d
+  title: "The Magnitude of a 3D Vector"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Vectors in three dimensions"
+  rating: 1030
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { a: 2, b: -3, c: 6, v: '7' }
+    - { a: 1, b: 4, c: -8, v: '9' }
+    - { a: -2, b: 10, c: 11, v: '15' }
+  stem: |
+    Find $|{{a}}\mathbf{i} + ({{b}})\mathbf{j} + ({{c}})\mathbf{k}|$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $\sqrt{({{a}})^2 + ({{b}})^2 + ({{c}})^2} = {{v}}$.
+  verify: |
+    def answers(a, b, c, v):
+        return {"a": Matrix([a, b, c]).norm()}
+
+- id: spec.vectors-3d.algebra.scalar-product-in-3d
+  title: "A Scalar Product in 3D"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1040
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { a: '2\mathbf{i} - \mathbf{j} + 3\mathbf{k}', ax: '[2, -1, 3]', b: '4\mathbf{i} + 5\mathbf{j} - \mathbf{k}', bx: '[4, 5, -1]', v: '0' }
+    - { a: '\mathbf{i} + 2\mathbf{j} + 2\mathbf{k}', ax: '[1, 2, 2]', b: '3\mathbf{i} - 4\mathbf{j} + 6\mathbf{k}', bx: '[3, -4, 6]', v: '7' }
+    - { a: '-3\mathbf{i} + 4\mathbf{k}', ax: '[-3, 0, 4]', b: '2\mathbf{i} + 7\mathbf{j} + 5\mathbf{k}', bx: '[2, 7, 5]', v: '14' }
+  stem: |
+    $\mathbf{a} = {{a}}$ and $\mathbf{b} = {{b}}$. Find $\mathbf{a}\cdot\mathbf{b}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Multiply matching components and add: $\mathbf{a}\cdot\mathbf{b} = {{v}}$.
+  verify: |
+    def answers(a, ax, b, bx, v):
+        return {"a": Matrix(sympify(ax)).dot(Matrix(sympify(bx)))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.algebra.perpendicular-k
+  title: "k So That Two 3D Vectors Are Perpendicular"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { a: '2\mathbf{i} + k\mathbf{j} - \mathbf{k}', ax: '[2, k, -1]', b: '3\mathbf{i} + \mathbf{j} + 4\mathbf{k}', bx: '[3, 1, 4]', v: '-2' }
+    - { a: 'k\mathbf{i} - 2\mathbf{j} + 3\mathbf{k}', ax: '[k, -2, 3]', b: '4\mathbf{i} + 5\mathbf{j} + 2\mathbf{k}', bx: '[4, 5, 2]', v: '1' }
+    - { a: '\mathbf{i} + 2k\mathbf{j} + k\mathbf{k}', ax: '[1, 2*k, k]', b: '6\mathbf{i} - \mathbf{j} + 4\mathbf{k}', bx: '[6, -1, 4]', v: '-3' }
+  stem: |
+    Find $k$ so that ${{a}}$ is perpendicular to ${{b}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Perpendicular means the scalar product is 0. It is linear in $k$, giving $k = {{v}}$.
+  verify: |
+    def answers(a, ax, b, bx, v):
+        k = symbols("k")
+        return {"a": solve(Matrix(sympify(ax, locals={"k": k})).dot(Matrix(sympify(bx))), k)[0]}
+
+- id: spec.vectors-3d.algebra.sphere-by-completing-squares
+  title: "Center and Radius of x² + y² + z² − 4x + 6y − 2z = 2"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Equations of spheres"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find the center and radius of the sphere $x^2 + y^2 + z^2 - 4x + 6y - 2z = 2$.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: vector, key: ['2', '-3', '1'] }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '4' }
+  solution: |
+    Completing the squares: $(x - 2)^2 + (y + 3)^2 + (z - 1)^2 = 2 + 4 + 9 + 1 = 16$. Center $(2, -3, 1)$, radius 4.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        e = x**2 + y**2 + z**2 - 4*x + 6*y - 2*z - 2
+        c = [simplify(Poly(e, x, y, z).coeff_monomial(v)*Rational(-1, 2)) for v in (x, y, z)]
+        r2 = sum(ci**2 for ci in c) - e.subs({x: 0, y: 0, z: 0})
+        return {"a": c, "b": sqrt(r2)}
+
+- id: spec.vectors-3d.algebra.parallel-with-two-unknowns
+  title: "Making 2i + aj − 4k Parallel to bi + 3j + 6k"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    $2\mathbf{i} + a\mathbf{j} - 4\mathbf{k}$ is parallel to $b\mathbf{i} + 3\mathbf{j} + 6\mathbf{k}$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '-2' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '-3' }
+  solution: |
+    Parallel means $2\mathbf{i} + a\mathbf{j} - 4\mathbf{k} = \lambda(b\mathbf{i} + 3\mathbf{j} + 6\mathbf{k})$. The $\mathbf{k}$-components fix $\lambda = -\dfrac{2}{3}$. Then $a = 3\lambda = -2$ and $2 = \lambda b$ gives $b = -3$.
+  verify: |
+    def answers():
+        a, b, l = symbols("a b l")
+        s = solve(list(Matrix([2, a, -4]) - l*Matrix([b, 3, 6])), [a, b, l], dict=True)[0]
+        return {"a": s[a], "b": s[b]}
+
+- id: spec.vectors-3d.algebra.sphere-on-a-diameter
+  title: "The Sphere With Diameter AB"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Equations of spheres"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    $A(1, 2, -1)$ and $B(5, -2, 3)$ are the ends of a diameter of a sphere. Find its Cartesian equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: '(x - 3)^2 + y^2 + (z - 1)^2 = 12', vars: { x: {}, y: {}, z: {} } }
+  solution: |
+    The center is the midpoint $(3, 0, 1)$. The radius is half of $|\overrightarrow{AB}| = |4\mathbf{i} - 4\mathbf{j} + 4\mathbf{k}| = 4\sqrt{3}$, so $2\sqrt{3}$, and $r^2 = 12$:
+    $$(x - 3)^2 + y^2 + (z - 1)^2 = 12.$$
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        A, B = Matrix([1, 2, -1]), Matrix([5, -2, 3])
+        P = Matrix([x, y, z])
+        return {"a": Eq(expand((P - A).dot(P - B)), 0)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: choosing coordinates for a cube, then the angle between a diagonal and an edge; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.algebra.cube-diagonal-and-edge
+  title: "Angle Between a Cube's Diagonal and an Edge"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    Find the angle between a diagonal of a cube (joining opposite corners through the inside) and an edge that meets it, in degrees to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '54.7', tolerance: 0.001 }
+  solution: |
+    Use a unit cube with a corner at $O$: the diagonal is $\mathbf{i} + \mathbf{j} + \mathbf{k}$ and the edge $\mathbf{i}$. Then $\cos\theta = \dfrac{1}{\sqrt{3} \times 1}$, so $\theta \approx 54.7^\circ$.
+  verify: |
+    def answers():
+        d, e = Matrix([1, 1, 1]), Matrix([1, 0, 0])
+        th = acos(d.dot(e)/(d.norm()*e.norm()))*180/pi
+        return {"a": Rational(round(float(th)*10), 10)}
+
+# Rating: the sphere just touches the z-axis, so the quadratic has a repeated root; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.algebra.points-on-the-z-axis
+  title: "Points on the z-Axis 5 From (3, 4, 2)"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Coordinates and distance in 3D"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    How many points on the $z$-axis are exactly 5 units from $(3, 4, 2)$, and what is the $z$-coordinate of each?
+  parts:
+    - id: a
+      prompt: Number of points
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: $z =$
+      answer: { type: set, key: ['2'] }
+  solution: |
+    A point $(0, 0, z)$ has squared distance $9 + 16 + (z - 2)^2 = 25 + (z - 2)^2$. This equals 25 only when $z = 2$. One point, $(0, 0, 2)$: the sphere of radius 5 about $(3, 4, 2)$ just touches the $z$-axis.
+  verify: |
+    def answers():
+        z = symbols("z", real=True)
+        s = solve(9 + 16 + (z - 2)**2 - 25, z)
+        return {"a": len(s), "b": s}
+
+# Rating: two perpendicularity conditions plus unit length and a sign choice; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.algebra.unit-vector-perpendicular-to-two
+  title: "A Unit Vector Perpendicular to i + j and j + k"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find the unit vector perpendicular to both $\mathbf{i} + \mathbf{j}$ and $\mathbf{j} + \mathbf{k}$ whose $\mathbf{i}$-component is positive.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['\frac{1}{\sqrt{3}}', '-\frac{1}{\sqrt{3}}', '\frac{1}{\sqrt{3}}'] }
+  solution: |
+    Let $\mathbf{u} = x\mathbf{i} + y\mathbf{j} + z\mathbf{k}$. Perpendicular to both: $x + y = 0$ and $y + z = 0$, so $\mathbf{u} = t(\mathbf{i} - \mathbf{j} + \mathbf{k})$. Unit length: $3t^2 = 1$, and $x > 0$ gives $t = \dfrac{1}{\sqrt{3}}$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z", real=True)
+        s = [v for v in solve([x + y, y + z, x**2 + y**2 + z**2 - 1], [x, y, z], dict=True) if v[x] > 0]
+        return {"a": [s[0][x], s[0][y], s[0][z]]}
+
+# Rating: subtracting the sphere equations gives the plane of the circle, then Pythagoras for its radius; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.vectors-3d.algebra.where-two-spheres-meet
+  title: "The Circle Where Two Spheres Meet"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Equations of spheres"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The spheres $x^2 + y^2 + z^2 = 25$ and $(x - 6)^2 + y^2 + z^2 = 25$ meet in a circle. Find its radius.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4' }
+  solution: |
+    Subtracting the equations: $x^2 - (x - 6)^2 = 0$, so $12x - 36 = 0$ and $x = 3$. Then $y^2 + z^2 = 25 - 9 = 16$: a circle of radius 4 in the plane $x = 3$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z", real=True)
+        xs = solve(expand(x**2 - (x - 6)**2), x)[0]
+        return {"a": sqrt(25 - xs**2)}
+
+# Rating: |a + b|² expanded with the scalar product, then the angle; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.algebra.angle-from-a-sum
+  title: "The Angle Between a and b From |a + b| = 7"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $|\mathbf{a}| = 3$, $|\mathbf{b}| = 5$ and $|\mathbf{a} + \mathbf{b}| = 7$. Find $\mathbf{a}\cdot\mathbf{b}$ and the angle between $\mathbf{a}$ and $\mathbf{b}$ in degrees.
+  parts:
+    - id: a
+      prompt: $\mathbf{a}\cdot\mathbf{b} =$
+      answer: { type: numeric, key: '\frac{15}{2}' }
+    - id: b
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '60' }
+  solution: |
+    $|\mathbf{a} + \mathbf{b}|^2 = |\mathbf{a}|^2 + 2\mathbf{a}\cdot\mathbf{b} + |\mathbf{b}|^2$, so $49 = 9 + 2\mathbf{a}\cdot\mathbf{b} + 25$ and $\mathbf{a}\cdot\mathbf{b} = \dfrac{15}{2}$. Then $\cos\theta = \dfrac{15/2}{15} = \dfrac{1}{2}$: $60^\circ$.
+  verify: |
+    def answers():
+        d = Rational(49 - 9 - 25, 2)
+        return {"a": d, "b": acos(d/15)*180/pi}
+
+# Rating: three equal-distance conditions, each linear after expanding, for the sphere through four points; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.algebra.sphere-through-four-points
+  title: "The Sphere Through O, (2, 0, 0), (0, 4, 0) and (0, 0, 6)"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Equations of spheres"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Find the center and radius of the sphere through $O(0, 0, 0)$, $(2, 0, 0)$, $(0, 4, 0)$ and $(0, 0, 6)$.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: vector, key: ['1', '2', '3'] }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '\sqrt{14}', form: [exact] }
+  solution: |
+    The center $(a, b, c)$ is equally far from $O$ and $(2, 0, 0)$: $a^2 = (a - 2)^2$, so $a = 1$. Likewise $b = 2$ and $c = 3$. The radius is the distance to $O$: $\sqrt{1 + 4 + 9} = \sqrt{14}$.
+  verify: |
+    def answers():
+        a, b, c = symbols("a b c", real=True)
+        C = Matrix([a, b, c])
+        pts = [Matrix([2, 0, 0]), Matrix([0, 4, 0]), Matrix([0, 0, 6])]
+        s = solve([expand((C - p).dot(C - p) - C.dot(C)) for p in pts], [a, b, c], dict=True)[0]
+        return {"a": [s[a], s[b], s[c]], "b": sqrt(s[a]**2 + s[b]**2 + s[c]**2)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the untaught identity cos²α + cos²β + cos²γ = 1, proved from the components of a unit vector; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.algebra.third-direction-angle
+  title: "The Angle With k From the Angles With i and j"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Vectors in three dimensions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A vector makes an angle of $60^\circ$ with $\mathbf{i}$ and $45^\circ$ with $\mathbf{j}$. Find every possible angle it makes with $\mathbf{k}$, in degrees.
+  parts:
+    - id: a
+      prompt: Angle
+      answer: { type: set, key: ['60', '120'] }
+  solution: |
+    Take the unit vector $\mathbf{u}$ in that direction. Its components are $\mathbf{u}\cdot\mathbf{i} = \cos 60^\circ$, $\mathbf{u}\cdot\mathbf{j} = \cos 45^\circ$ and $\mathbf{u}\cdot\mathbf{k} = \cos\gamma$, and they satisfy
+    $$\cos^2 60^\circ + \cos^2 45^\circ + \cos^2\gamma = |\mathbf{u}|^2 = 1.$$
+    So $\cos^2\gamma = 1 - \tfrac{1}{4} - \tfrac{1}{2} = \tfrac{1}{4}$, $\cos\gamma = \pm\tfrac{1}{2}$: $\gamma = 60^\circ$ or $120^\circ$.
+  verify: |
+    def answers():
+        c = symbols("c", real=True)
+        cs = solve(cos(pi/3)**2 + cos(pi/4)**2 + c**2 - 1, c)
+        return {"a": [acos(v)*180/pi for v in cs]}
+
+# Rating: a sphere touching all three coordinate planes has center (r, r, r), leading to two radii; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.algebra.spheres-in-a-corner
+  title: "Spheres Touching Three Coordinate Planes Through (2, 1, 1)"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Equations of spheres"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    A sphere lies in the region $x, y, z \ge 0$, touches each of the three coordinate planes, and passes through $(2, 1, 1)$. Find every possible radius.
+  parts:
+    - id: a
+      prompt: Radius
+      answer: { type: set, key: ['1', '3'] }
+  solution: |
+    Touching the plane $x = 0$ means the center is $r$ from it: its $x$-coordinate is $r$. Likewise for $y$ and $z$, so the center is $(r, r, r)$. Through $(2, 1, 1)$:
+    $$(2 - r)^2 + 2(1 - r)^2 = r^2 \implies 2r^2 - 8r + 6 = 0,$$
+    so $r = 1$ or $r = 3$.
+  verify: |
+    def answers():
+        r = symbols("r", positive=True)
+        return {"a": solve((2 - r)**2 + 2*(1 - r)**2 - r**2, r)}
+
+# Rating: two linear conditions and the unit length give a quadratic with two genuine answers; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.algebra.two-unit-vectors
+  title: "Unit Vectors With u · (1, 1, 0) = u · (0, 1, 1) = 1"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find every unit vector $\mathbf{u}$ with $\mathbf{u}\cdot(\mathbf{i} + \mathbf{j}) = 1$ and $\mathbf{u}\cdot(\mathbf{j} + \mathbf{k}) = 1$. Give the $\mathbf{j}$-components.
+  parts:
+    - id: a
+      prompt: $\mathbf{j}$-component of $\mathbf{u}$
+      answer: { type: set, key: ['1', '\frac{1}{3}'] }
+  solution: |
+    With $\mathbf{u} = x\mathbf{i} + y\mathbf{j} + z\mathbf{k}$: $x + y = 1$ and $y + z = 1$, so $x = z = 1 - y$. Unit length: $2(1 - y)^2 + y^2 = 1$, so $3y^2 - 4y + 1 = 0$ and $y = 1$ or $y = \dfrac{1}{3}$. The vectors are $\mathbf{j}$ and $\dfrac{2}{3}\mathbf{i} + \dfrac{1}{3}\mathbf{j} + \dfrac{2}{3}\mathbf{k}$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z", real=True)
+        s = solve([x + y - 1, y + z - 1, x**2 + y**2 + z**2 - 1], [x, y, z], dict=True)
+        return {"a": [v[y] for v in s]}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: counting integer solutions of x² + y² + z² = 9 by type and arrangement; nearest anchor: numbers that aren't perfect powers (1800) is harder; the reflection trick (1720 band).
+- id: spec.vectors-3d.algebra.integer-points-on-a-sphere
+  title: "Points With Integer Coordinates on x² + y² + z² = 9"
+  skills: { primary: spec.vectors-3d.algebra, secondary: [spec.combinatorics.permutations] }
+  subsection: "Equations of spheres"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    How many points with integer coordinates lie on the sphere $x^2 + y^2 + z^2 = 9$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '30' }
+  solution: |
+    Each square is 0, 1, 4 or 9, and three of them add to 9 only as $9 + 0 + 0$ or $4 + 4 + 1$.
+    - $9 + 0 + 0$: choose which coordinate is $\pm 3$: $3 \times 2 = 6$ points.
+    - $4 + 4 + 1$: choose which coordinate is $\pm 1$ (3 ways), and all three signs freely ($2^3$): 24 points.
+
+    Total: 30.
+  verify: |
+    def answers():
+        return {"a": sum(1 for x in range(-3, 4) for y in range(-3, 4) for z in range(-3, 4) if x*x + y*y + z*z == 9)}
+
+# Rating: the largest value of a dot product over a sphere, with the center shifted, via a·b ≤ |a||b|; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.algebra.largest-linear-value-on-a-sphere
+  title: "Largest x + 2y + 2z on a Sphere"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Dot product, parallel and perpendicular"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    $(x, y, z)$ lies on the sphere $(x - 1)^2 + y^2 + (z + 1)^2 = 9$. Find the largest possible value of $x + 2y + 2z$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    Write the point as $\mathbf{c} + \mathbf{v}$, with center $\mathbf{c} = (1, 0, -1)$ and $|\mathbf{v}| = 3$. With $\mathbf{n} = (1, 2, 2)$, the expression is
+    $$\mathbf{n}\cdot\mathbf{c} + \mathbf{n}\cdot\mathbf{v} = -1 + |\mathbf{n}||\mathbf{v}|\cos\theta \le -1 + 3 \times 3 = 8,$$
+    with equality when $\mathbf{v}$ points along $\mathbf{n}$ ($\theta = 0$).
+  verify: |
+    import math
+    def answers():
+        best = -1e9
+        N = 400
+        for i in range(N + 1):
+            th = math.pi*i/N
+            for j in range(2*N):
+                ph = math.pi*j/N
+                x = 1 + 3*math.sin(th)*math.cos(ph)
+                y = 3*math.sin(th)*math.sin(ph)
+                z = -1 + 3*math.cos(th)
+                best = max(best, x + 2*y + 2*z)
+        return {"a": int(round(best))}
+
+# Rating: modeling stacked spheres by their centers, then the distance from the centroid of an equilateral triangle; nearest anchor: Ptolemy (1950) is harder; the reflection trick (1720 band).
+- id: spec.vectors-3d.algebra.four-stacked-balls
+  title: "The Height of a Ball Resting on Three Others"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Coordinates and distance in 3D"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Three balls of radius 1 rest on a flat table, each touching the other two. A fourth ball of radius 1 rests on top of all three. Find the exact height of the top of the fourth ball above the table.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2 + \frac{2\sqrt{6}}{3}', form: [exact] }
+  solution: |
+    Touching balls of radius 1 have centers 2 apart. The three lower centers are at height 1 and form an equilateral triangle with side 2. The top center is directly above the triangle's middle point, which is $\dfrac{2}{\sqrt{3}}$ from each corner (the distance from the center of an equilateral triangle to a corner is $\frac{\text{side}}{\sqrt{3}}$).
+
+    So the top center is $h$ above the lower centers with $h^2 + \dfrac{4}{3} = 4$, $h = \dfrac{2\sqrt{6}}{3}$. The top of the ball is $1 + h + 1 = 2 + \dfrac{2\sqrt{6}}{3}$ above the table.
+  verify: |
+    def answers():
+        h = symbols("h", positive=True)
+        A, B, C = Matrix([0, 0, 1]), Matrix([2, 0, 1]), Matrix([1, sqrt(3), 1])
+        G = (A + B + C)/3
+        T = G + Matrix([0, 0, h])
+        hh = solve((T - A).dot(T - A) - 4, h)[0]
+        return {"a": 1 + hh + 1}
