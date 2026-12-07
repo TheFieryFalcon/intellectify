@@ -9,6 +9,15 @@ describe("planChecks", () => {
     expect(ids(["content/questions/specialist/unit2/trigonometry/reciprocal.yaml"])).toEqual(["content", "verify"]);
   });
 
+  it("runs SymPy over only the changed question files, unless the checking code changed too", () => {
+    const verify = (paths: string[]) => planChecks(paths).steps.find((s: { id: string }) => s.id === "verify")?.cmd;
+    const a = "content/questions/specialist/unit2/trigonometry/reciprocal.yaml";
+    const b = "content/questions/specialist/unit3/complex/loci.yaml";
+    expect(verify([a, b])).toBe(`pnpm verify '${a}' '${b}'`);
+    expect(verify([a, "scripts/verify_questions.py"])).toBe("pnpm verify");
+        expect(planChecks([a], { all: true }).steps.find((s: { id: string }) => s.id === "verify")?.cmd).toBe("pnpm verify");
+  });
+
   it("never runs SymPy for infrastructure", () => {
     expect(ids([".github/workflows/ci.yml"])).toEqual([]);
     expect(ids(["wrangler.jsonc"])).toEqual(["typecheck:worker", "tests", "content", "build"]);

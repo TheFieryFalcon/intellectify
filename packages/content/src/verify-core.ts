@@ -31,11 +31,17 @@ export function questionsById(bundles: BuildResult["bundles"]): Map<string, Ques
 type Line = { question: string; variant: number | null; part?: string; kind?: "latex" | "list" | "choice"; value?: string | string[]; error?: string };
 
 /**
- * Run scripts/verify_questions.py over `questionsDir` and check each answer against the built questions.
- * Each error starts with the question ID it is about. Needs python3 with sympy and pyyaml.
+ * Run scripts/verify_questions.py over `paths` (question files or folders) and check each answer against the built
+ * questions. With `only`, just those question IDs are run and must be covered. Each error starts with the question
+ * ID it is about. Needs python3 with sympy and pyyaml.
  */
-export function verifyQuestions(byId: Map<string, QuestionT>, questionsDir: string): { errors: string[]; answers: number; covered: number } {
-  const run = spawnSync("python3", [join(repoRoot, "scripts/verify_questions.py"), questionsDir], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+export function verifyQuestions(
+  byId: Map<string, QuestionT>,
+  paths: string | string[],
+  { only }: { only?: Set<string> } = {},
+): { errors: string[]; answers: number; covered: number } {
+  const args = [join(repoRoot, "scripts/verify_questions.py"), ...(only ? ["--only", [...only].join(",")] : []), ...[paths].flat()];
+  const run = spawnSync("python3", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (run.error) throw new Error(`couldn't run python3: ${run.error.message}`);
   if (run.status !== 0 && !run.stdout.trim()) throw new Error(`verify_questions.py failed: ${run.stderr.trim() || `exit ${run.status}`}`);
 
@@ -76,6 +82,7 @@ export function verifyQuestions(byId: Map<string, QuestionT>, questionsDir: stri
 
   // Every auto-marked part of every question with verify code must be covered, for every variant.
   for (const q of byId.values()) {
+    if (only && !only.has(q.id)) continue;
     const autoParts = q.parts.filter((p) => p.answer).map((p) => p.id);
     if (!q.verify) {
       // Every computed answer must be machine-checked (SPEC §11.2).

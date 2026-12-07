@@ -21,7 +21,7 @@ Don't run tests or checks locally before committing or merging. CI runs them.
 
 CI runs `pnpm check`, which runs only what the change needs, from the files changed since the branch's upstream (plus uncommitted ones). The rules are in `scripts/checks-plan.mjs`:
 
-- Questions (`content/questions/`): the content build and SymPy (`pnpm verify`). No tests or type check.
+- Questions (`content/questions/`): the content build and SymPy on the changed question files (`pnpm verify <files>`). No tests or type check.
 - Other content: the content build; curriculum, cards and economy also run the card checks and the real-content tests.
 - Code: the type check and tests of the changed package and of everything that imports it, then the web build if the web app is reached. SymPy only when the code that checks answers changes (`packages/checker`, the content schema, template and verify code, `scripts/verify_*.py`).
 - Infrastructure (workflows, hosting config, Firebase rules): no SymPy; hosting config runs the worker checks and the web build.
