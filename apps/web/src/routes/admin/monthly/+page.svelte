@@ -11,6 +11,7 @@
   import { loadCourse } from "$lib/content";
   import { loadMonthlyProblem, monthLabel } from "$lib/monthly";
   import { session } from "$lib/session.svelte";
+  import { bannedUids, loadBans } from "$lib/bans";
 
   type Entry = MonthlyIndexEntry & { course: string; courseName: string };
   let admin = $state<boolean | null>(null);
@@ -24,6 +25,7 @@
   let drafts = $state<Record<string, { milestones: Record<string, number>; liveExplained: boolean; note: string }>>({});
   let busy = $state<string | null>(null);
   let saveError = $state("");
+  let banned = $state<Set<string>>(new Set());
 
   const entry = $derived(entries.find((e) => key(e) === chosen) ?? null);
   const key = (e: Entry) => monthlyKey(e.course, e.month, e.yearGroup);
@@ -37,6 +39,7 @@
     backend.isAdmin().then(async (a) => {
       admin = a;
       if (!a) return;
+      void loadBans(backend, true).then((b) => (banned = bannedUids(b)));
       const index = (await (await fetch("/content/index.json")).json()) as { id: string; name: string }[];
       const courses = await Promise.all(index.map((c) => loadCourse(fetch, c.id)));
       entries = courses.flatMap((c: CourseBundle) => (c.monthly ?? []).map((e) => ({ ...e, course: c.id, courseName: c.name }))).sort((a, b) => b.month.localeCompare(a.month) || a.yearGroup - b.yearGroup);
@@ -126,6 +129,7 @@
             <span class="name">{r.name}</span>
             <span class="muted">{r.points}/{total}, {r.submissions} submission{r.submissions === 1 ? "" : "s"}</span>
             <span class="chip" class:ok={r.review?.status === "verified"} class:bad={r.review?.status === "rejected"}>{r.review ? statusLabel[r.review.status] : "To review"}</span>
+            {#if banned.has(r.uid)}<span class="chip bad">Banned</span>{/if}
             {#if r.followUp?.result?.verdict === "doubtful"}<span class="chip bad">Follow-up doubtful</span>{:else if !r.followUp}<span class="chip">No follow-up</span>{/if}
           </button>
           {#if open === r.uid && problem}
@@ -162,6 +166,7 @@
                 <button class="btn primary" disabled={busy === r.uid} onclick={() => review(r, "verified")}>Verify</button>
                 <button class="btn" disabled={busy === r.uid} onclick={() => review(r, "needs-follow-up")}>Needs follow-up</button>
                 <button class="btn" disabled={busy === r.uid} onclick={() => review(r, "rejected")}>Reject</button>
+                <a class="btn link" href="/admin/bans?uid={r.uid}">{banned.has(r.uid) ? "Change ban" : "Ban"}</a>
               </div>
               {#if saveError}<p class="warn">{saveError}</p>{/if}
             {/if}

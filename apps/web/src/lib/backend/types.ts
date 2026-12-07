@@ -125,6 +125,8 @@ export interface PublicProfile {
   updatedAt: number;
   /** When the account was created (ms). */
   joined?: number;
+  /** Set in the browser from bans/{uid}, never saved: an active ban keeps the student off every board (SPEC §12.2a). */
+  banned?: boolean;
   /** The Lemma economy's public side (SPEC §13.10): what's equipped, the collection, and two board values. */
   economy?: PublicEconomy;
 }
@@ -142,6 +144,15 @@ export interface EconomySave {
   fields: Omit<EconomyState, "lemmasEarned" | "lemmasSpent" | "researchCreditedAt">;
   earned: number;
   spent: number;
+}
+
+/** A ban from monthly problems and leaderboards: bans/{uid} (SPEC §12.2a). Only the owner writes them. */
+export interface Ban {
+  uid: string;
+  at: number;
+  /** When it ends (ms), or null for no end. */
+  until: number | null;
+  by: string;
 }
 
 /** A moderator's decision on a monthly record (SPEC §8.6). */
@@ -433,6 +444,12 @@ export interface Backend {
   /** Every report, newest first (admin only). */
   listReports(): Promise<Report[]>;
   setReportStatus(id: string, status: Report["status"]): Promise<void>;
+  /** Every ban, ended ones included (SPEC §12.2a). */
+  listBans(): Promise<Ban[]>;
+  /** Ban a student, or change a ban's end (admin only). */
+  setBan(uid: string, until: number | null): Promise<void>;
+  /** Lift a ban (admin only). */
+  liftBan(uid: string): Promise<void>;
 
   loadProgress(uid: string, course: string): Promise<CourseProgress>;
   /** Save changed states (and the attempt, if any) in one write batch. */

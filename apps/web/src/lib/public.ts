@@ -106,9 +106,10 @@ export interface BoardRow {
   label: string;
 }
 
-/** A board, best first. Ties share a position (1, 2, 2, 4). */
+/** A board, best first. Ties share a position (1, 2, 2, 4). Banned students aren't on any board (SPEC §12.2a). */
 export function rankBoard(profiles: PublicProfile[], board: BoardId, today: string, course: string): BoardRow[] {
   const rows = profiles
+    .filter((p) => !p.banned)
     .map((p) => ({ p, e: boardEntry(p, board, today, course) }))
     .filter((x): x is { p: PublicProfile; e: { sort: number; label: string } } => x.e !== null)
     .sort((a, b) => b.e.sort - a.e.sort || a.p.displayName.localeCompare(b.p.displayName));

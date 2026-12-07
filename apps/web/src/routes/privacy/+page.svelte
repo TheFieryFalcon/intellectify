@@ -4,7 +4,7 @@
    * since Google's sign-in screen and the login page link to it. Keep it in step with what the app
    * stores and sends (SPEC §10, §12.2, §14, §17.3); change UPDATED with every edit.
    */
-  const UPDATED = "30 November 2026";
+  const UPDATED = "7 December 2026";
   const CONTACT = "privacy@intellectify.net";
 </script>
 
@@ -42,6 +42,8 @@
     </dd>
     <dt>Posts and reports</dt>
     <dd>Discussion posts and comments, and error reports you send, with your display name.</dd>
+    <dt>Bans</dt>
+    <dd>If you're banned from monthly problems and leaderboards for breaking the rules: when it was set and when it ends.</dd>
     <dt>Activity</dt>
     <dd>When you last visited.</dd>
   </dl>
@@ -63,8 +65,8 @@
   <dl>
     <dt>Other signed-in students</dt>
     <dd>
-      Your display name, level and XP, course and skill ranks, achievements, daily streak, problems done, leaderboard positions and
-      discussion posts. Never your email, maths mark or answers. Anonymous accounts don't appear on leaderboards.
+      Your display name, level and XP, course and skill ranks, achievements, daily streak, problems done, leaderboard positions,
+      discussion posts, and whether you're banned from monthly problems and leaderboards. Never your email, maths mark or answers. Anonymous accounts don't appear on leaderboards.
     </dd>
     <dt>Intellectify</dt>
     <dd>We can see stored data, and use it only to run the site, fix problems and handle reports.</dd>

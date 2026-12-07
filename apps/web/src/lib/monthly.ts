@@ -108,9 +108,9 @@ export interface BoardRow {
  * The leaderboard for one problem (SPEC §12.2): while open and in moderation, everyone's best so far
  * (unverified); once final, only verified records, at the points the moderator accepted.
  */
-export function monthlyBoard(records: MonthlyRecord[], final: boolean): BoardRow[] {
+export function monthlyBoard(records: MonthlyRecord[], final: boolean, banned: ReadonlySet<string> = new Set()): BoardRow[] {
   const rows: BoardRow[] = records
-    .filter((r) => r.points > 0 || r.review?.status === "verified")
+    .filter((r) => !banned.has(r.uid) && (r.points > 0 || r.review?.status === "verified"))
     .map((r) => {
       const verified = r.review?.status === "verified";
       return { uid: r.uid, name: r.name, points: verified ? r.review!.points : r.points, status: verified ? "verified" : r.review?.status === "rejected" ? "rejected" : "pending" };

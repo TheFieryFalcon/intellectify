@@ -15,12 +15,17 @@
   import Title from "$lib/components/economy/Title.svelte";
   import { loadEconomyData } from "$lib/economy.svelte";
   import { setAxiomNames } from "$lib/public";
+  import { activeBan, banLabel, loadBans } from "$lib/bans";
+  import type { Ban } from "$lib/backend";
 
   let axiomsReady = $state(0);
   $effect(() => void loadEconomyData().then((d) => { setAxiomNames(d.config.axioms.list.map((a) => a.name)); axiomsReady++; }).catch(() => {}));
 
   let profiles = $state<PublicProfile[] | null>(null);
   let failed = $state(false);
+  let bans = $state<Ban[]>([]);
+  /** A banned student is left off every board; they see why (SPEC §12.2a). */
+  const myBan = $derived(activeBan(bans, session.user?.uid));
   let readAt = $state<number | null>(null);
 
   let courses = $state<{ id: string; name: string }[]>([]);
@@ -31,6 +36,7 @@
     failed = false;
     try {
       profiles = await loadPublicProfiles(session.backend, force);
+      bans = await loadBans(session.backend);
       readAt = boardsReadAt();
     } catch {
       failed = true;
@@ -96,6 +102,7 @@
     <label class="course">Course <select value={course} onchange={(e) => go("course", e.currentTarget.value)}>{#each courses as c (c.id)}<option value={c.id}>{c.name}</option>{/each}</select></label>
   {/if}
 
+  {#if myBan}<p class="muted">{banLabel(myBan, "leaderboards")}</p>{/if}
   {#if failed}
     <p class="bad">Couldn't load the boards. <button class="btn link" onclick={() => load(true)}>Try again</button></p>
   {:else if profiles === null}

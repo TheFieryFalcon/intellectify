@@ -24,11 +24,12 @@
   import { monthlyYearGroups } from "@intellectify/engine";
   import Markdown from "$lib/components/Markdown.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
-  import type { MonthlyRecord, MonthlySubmission } from "$lib/backend";
+  import type { Ban, MonthlyRecord, MonthlySubmission } from "$lib/backend";
   import { loadByok, loadEffort, PROVIDER_LABEL } from "$lib/byok";
   import { yearGroupOf, type YearGroup } from "$lib/daily";
   import { followUpDue, freeLeft, loadMonthlyProblem, monthLabel, monthlyApi, monthlyBoard, withSubmission, type FollowUpResult } from "$lib/monthly";
   import { settleMonthly, type Settled } from "$lib/monthly-settle";
+  import { activeBan, banLabel, bannedUids, loadBans } from "$lib/bans";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { takeSignals } from "$lib/paste";
   import { perthDay, profileFor } from "$lib/profile.svelte";
@@ -65,12 +66,16 @@
   let lend = $state(true);
   const lent = $derived(byok && lend ? byok : null);
   const left = $derived(freeLeft(record, day));
-  const board = $derived(monthlyBoard(records, final));
+  let bans = $state<Ban[]>([]);
+  $effect(() => void (session.backend && loadBans(session.backend).then((b) => (bans = b))));
+  /** Banned students can't submit and aren't on the board (SPEC §12.2a). */
+  const ban = $derived(activeBan(bans, session.user?.uid, now));
+  const board = $derived(monthlyBoard(records, final, bannedUids(bans, now)));
   const signedIn = $derived(!!session.user);
   const pledged = $derived(!!profile?.profile.monthlyPledge);
   const indexed = $derived((data.course.monthly ?? []).some((e) => e.month === month && e.yearGroup === year));
   /** The answer card is on screen (it shows the problem too). */
-  const answering = $derived(open && !!question && signedIn && !loadFailed && pledged);
+  const answering = $derived(open && !!question && signedIn && !loadFailed && pledged && !ban);
 
   let loadedFor = "";
   $effect(() => {
@@ -301,6 +306,8 @@
     {#if open && question}
       {#if !signedIn}
         <p class="muted">Sign in to submit</p>
+      {:else if ban}
+        <p class="status warn">{banLabel(ban, "monthly problems")}</p>
       {:else if loadFailed}
         <p class="status warn">Couldn't load your record. Reload the page before submitting, so nothing is lost.</p>
       {:else if !pledged}

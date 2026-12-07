@@ -25,6 +25,10 @@ describe("leaderboards", () => {
     const rows = rankBoard([p("a", { courses: c(1, 1500) }), p("b", { courses: c(2, 1100) }), p("c", { courses: c(1, 1200) }), p("d", { courses: c(0, null) })], "course", today, "spec");
     expect(rows.map((r) => r.profile.uid)).toEqual(["b", "a", "c"]);
   });
+  it("leaves banned students off every board (SPEC §12.2a)", () => {
+    const rows = rankBoard([p("a", { xp: 50 }), p("b", { xp: 90, banned: true }), p("c", { xp: 40 })], "xp", today, "spec");
+    expect(rows.map((r) => [r.profile.uid, r.pos])).toEqual([["a", 1], ["c", 2]]);
+  });
   it("keeps a daily streak alive through yesterday only", () => {
     expect(liveStreak(p("a", { daily: { streak: 4, best: 4, last: "2026-11-26" } }), today)).toBe(4);
     expect(liveStreak(p("a", { daily: { streak: 4, best: 4, last: "2026-11-25" } }), today)).toBe(0);

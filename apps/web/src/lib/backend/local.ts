@@ -1,5 +1,5 @@
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
 
 /**
  * Local backend: a single guest user whose progress lives in this browser's localStorage.
@@ -32,6 +32,7 @@ const THREADS_KEY = "intellectify:discuss:threads";
 const postsKey = (key: string) => `intellectify:discuss:posts:${key}`;
 const REPORTS_KEY = "intellectify:reports";
 const PUBLIC_PREFIX = "intellectify:public:";
+const BANS_KEY = "intellectify:bans";
 const publicKey = (uid: string) => `${PUBLIC_PREFIX}${uid}`;
 const economyKey = (uid: string) => `intellectify:economy:${uid}`;
 const challengeKey = (uid: string, course: string, section: string) => `intellectify:challenge:${uid}:${course}:${section}`;
@@ -198,6 +199,17 @@ export function createLocalBackend(): Backend {
       const prev = threads[key];
       if (prev) threads[key] = { ...prev, posts: Math.max(0, prev.posts - 1), text: prev.text.replace(`\n${post.body}`, "") };
       write(THREADS_KEY, threads);
+    },
+    async listBans() {
+      return Object.values(read<Record<string, Ban>>(BANS_KEY, {}));
+    },
+    async setBan(uid, until) {
+      write(BANS_KEY, { ...read<Record<string, Ban>>(BANS_KEY, {}), [uid]: { uid, at: Date.now(), until, by: "guest" } });
+    },
+    async liftBan(uid) {
+      const all = read<Record<string, Ban>>(BANS_KEY, {});
+      delete all[uid];
+      write(BANS_KEY, all);
     },
     async listPublic() {
       // Only this browser's guest, plus any other entries stored under the same prefix (handy for testing boards).

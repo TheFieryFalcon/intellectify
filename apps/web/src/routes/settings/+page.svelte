@@ -68,7 +68,7 @@
 
 <div class="wrap narrow">
   <h1>Settings</h1>
-  {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a> · <a href="/admin/monthly">Monthly moderation</a></p>{/if}
+  {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a> <a href="/admin/monthly">Monthly moderation</a> <a href="/admin/bans">Bans</a></p>{/if}
   <section class="card">
     <h2>General</h2>
     <div class="toggles">
@@ -196,7 +196,7 @@
   .keyrow input#key { flex: 1; min-width: 0; font: inherit; font-family: ui-monospace, monospace; font-size: 13px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
   .actions { display: flex; gap: 8px; }
   .wrap > .card + .card { margin-top: 16px; }
-  .admin { margin: -8px 0 16px; font-size: 14px; }
+  .admin { margin: -8px 0 16px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .legal { margin: 20px 0 0; font-size: 13px; }
   .legal a { color: var(--muted); }
   .effort { display: flex; align-items: flex-start; gap: 14px; }

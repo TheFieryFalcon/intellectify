@@ -3,6 +3,7 @@
  * leaderboards and every profile page (SPEC §12.2: keep Firestore reads low).
  */
 import type { Backend, PublicProfile } from "./backend";
+import { bannedUids, forgetBans, loadBans } from "./bans";
 
 const TTL_MS = 5 * 60_000;
 const KEY = "intellectify:boards";
@@ -22,7 +23,10 @@ export function loadPublicProfiles(backend: Backend, force = false): Promise<Pub
       /* no session storage */
     }
   }
-  const data = backend.listPublic().then((list) => {
+  // Banned students are marked here, so every board leaves them out (SPEC §12.2a).
+  const data = Promise.all([backend.listPublic(), loadBans(backend, force)]).then(([read, bans]) => {
+    const banned = bannedUids(bans, now);
+    const list = read.map((p) => ({ ...p, banned: banned.has(p.uid) }));
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ at: now, data: list }));
     } catch {
@@ -37,3 +41,14 @@ export function loadPublicProfiles(backend: Backend, force = false): Promise<Pub
 
 /** When the shared copy was read, for a "Updated" label. */
 export const boardsReadAt = () => memo?.at ?? null;
+
+/** Drop the shared copy, so the next read is fresh (after the owner changes a ban). */
+export function forgetBoards() {
+  memo = null;
+  forgetBans();
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    /* no session storage */
+  }
+}
