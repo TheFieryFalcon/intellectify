@@ -8,7 +8,7 @@ terms:
     definition: Half the distance between the maximum and minimum values of a periodic graph.
   - term: period
     definition: The length of one full cycle; the graph repeats every period.
-  - term: midline
+  - term: mean line
     definition: The horizontal line halfway between the maximum and minimum of a sine or cosine graph.
 ---
 ## Key ideas
@@ -69,17 +69,17 @@ The same steps work for any $f(a(x - b)) = c$, where $f$ is sin, cos or tan and 
 - **$a$ dilates it horizontally, by factor $\dfrac{1}{a}$.** The angle $a(x - b)$ goes through a full turn, $2\pi$, when $x$ grows by $\dfrac{2\pi}{a}$. So the **period**, the length of one full cycle, is $\dfrac{2\pi}{a}$ (for tan, $\dfrac{\pi}{a}$).
 - **$b$ moves it right by $b$.** At $x = b$ the angle is 0, so the graph does at $x = b$ what $y = \sin x$ does at $x = 0$: it starts a cycle there.
 - **$A$ dilates it vertically, by factor $|A|$.** The sine part now runs from $-|A|$ to $|A|$, so the **amplitude**, half the distance from the lowest to the highest point, is $|A|$. A negative $A$ also reflects the graph in the $x$-axis.
-- **$c$ lifts everything by $c$.** The **midline**, the horizontal line halfway between the highest and lowest points, is $y = c$. The maximum is $c + |A|$ and the minimum is $c - |A|$.
+- **$c$ lifts everything by $c$.** The **mean line**, the horizontal line halfway between the highest and lowest points, is $y = c$. The maximum is $c + |A|$ and the minimum is $c - |A|$.
 
-The same holds for $y = A\cos(a(x - b)) + c$, except that a cosine cycle starts at its maximum rather than on the midline. For $y = A\tan(a(x - b)) + c$, the vertical asymptotes are where the angle is $\dfrac{\pi}{2} + n\pi$, that is where $a(x - b) = \dfrac{\pi}{2} + n\pi$.
+The same holds for $y = A\cos(a(x - b)) + c$, except that a cosine cycle starts at its maximum rather than on the mean line. For $y = A\tan(a(x - b)) + c$, the vertical asymptotes are where the angle is $\dfrac{\pi}{2} + n\pi$, that is where $a(x - b) = \dfrac{\pi}{2} + n\pi$.
 
-For example, $y = 2\sin\left(2\left(x - \dfrac{\pi}{6}\right)\right) + 1$ has period $\dfrac{2\pi}{2} = \pi$, amplitude 2 and midline $y = 1$. It starts a cycle on the midline at $x = \dfrac{\pi}{6}$, reaches its maximum, 3, a quarter period later at $x = \dfrac{\pi}{6} + \dfrac{\pi}{4} = \dfrac{5\pi}{12}$, and its minimum, $-1$, three quarters of a period after the start.
+For example, $y = 2\sin\left(2\left(x - \dfrac{\pi}{6}\right)\right) + 1$ has period $\dfrac{2\pi}{2} = \pi$, amplitude 2 and mean line $y = 1$. It starts a cycle on the mean line at $x = \dfrac{\pi}{6}$, reaches its maximum, 3, a quarter period later at $x = \dfrac{\pi}{6} + \dfrac{\pi}{4} = \dfrac{5\pi}{12}$, and its minimum, $-1$, three quarters of a period after the start.
 
 ```diagram
 view: [-0.5, 6.8, -1.6, 3.6]
 width: 300
 axes: { ticks: ['pi/2', 1] }
-alt: "y = 2 sin(2(x - pi/6)) + 1: midline y = 1, amplitude 2, period pi, starting a cycle at x = pi/6"
+alt: "y = 2 sin(2(x - pi/6)) + 1: mean line y = 1, amplitude 2, period pi, starting a cycle at x = pi/6"
 draw:
   - { type: function, fn: '2sin(2(x - pi/6)) + 1', domain: [0, 6.6] }
   - { type: line, y: 1, dashed: true, color: muted }```
@@ -93,7 +93,7 @@ To solve an equation:
 4. Add or subtract whole periods ($2\pi$ for sin and cos, $\pi$ for tan) to list every $u$ in its interval.
 5. Convert each $u$ back to $x$.
 
-To sketch a transformed graph: draw the midline, mark the maximum and minimum heights $c \pm |A|$, start a cycle at $x = b$, and mark every quarter period.
+To sketch a transformed graph: draw the mean line, mark the maximum and minimum heights $c \pm |A|$, start a cycle at $x = b$, and mark every quarter period.
 
 ## Worked examples
 
