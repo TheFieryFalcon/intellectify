@@ -16,7 +16,7 @@ terms:
 **Angles on the unit circle.** Draw the circle of radius 1 centered at the origin. Start at the point $(1, 0)$ and turn anticlockwise through an angle $\theta$ (in radians; a negative angle turns clockwise). Call the point you reach $P$. Then:
 - $\cos\theta$ is the $x$-coordinate of $P$,
 - $\sin\theta$ is the $y$-coordinate of $P$ (its height),
-- $\tan\theta = \dfrac{\sin\theta}{\cos\theta}$ is the slope of the line from the origin to $P$.
+- $\tan\theta = \dfrac{\sin\theta}{\cos\theta}$ is the gradient of the line from the origin to $P$.
 
 For example, turning through $\dfrac{\pi}{6}$ reaches $\left(\dfrac{\sqrt{3}}{2}, \dfrac{1}{2}\right)$, so $\cos\dfrac{\pi}{6} = \dfrac{\sqrt{3}}{2}$ and $\sin\dfrac{\pi}{6} = \dfrac{1}{2}$.
 
@@ -47,7 +47,7 @@ Turning a further full turn, $2\pi$, brings you back to the same two points. So 
 |---|---|---|---|
 | $\sin x = k$ | the height | mirror images across the $y$-axis | $\alpha$ and $\pi - \alpha$ |
 | $\cos x = k$ | the $x$-coordinate | mirror images across the $x$-axis | $\alpha$ and $-\alpha$ |
-| $\tan x = k$ | the slope of the line through $O$ | opposite ends of a diameter | $\alpha$ and $\alpha + \pi$ |
+| $\tan x = k$ | the gradient of the line through $O$ | opposite ends of a diameter | $\alpha$ and $\alpha + \pi$ |
 
 Because the two tan points are half a turn apart, tan repeats every $\pi$, not every $2\pi$. Heights and $x$-coordinates on the unit circle lie between $-1$ and $1$, so $\sin x = k$ and $\cos x = k$ have no solutions when $k > 1$ or $k < -1$.
 
@@ -66,9 +66,9 @@ If $x$ runs from $0$ to $2\pi$, then $u = 2x$ runs from $0$ to $4\pi$: two full 
 The same steps work for any $f(a(x - b)) = c$, where $f$ is sin, cos or tan and $a > 0$. Put $u = a(x - b)$. When $x$ runs from $p$ to $q$, $u$ runs from $a(p - b)$ to $a(q - b)$. Solve $f(u) = c$ for every $u$ in that range, then convert back with $x = \dfrac{u}{a} + b$.
 
 **Transformed graphs.** The graph of $y = A\sin(a(x - b)) + c$ is the graph of $y = \sin x$ changed in four ways, one for each letter ($a > 0$):
-- **$a$ squeezes it sideways.** The angle $a(x - b)$ goes through a full turn, $2\pi$, when $x$ grows by $\dfrac{2\pi}{a}$. So the **period**, the length of one full cycle, is $\dfrac{2\pi}{a}$ (for tan, $\dfrac{\pi}{a}$).
+- **$a$ dilates it horizontally, by factor $\dfrac{1}{a}$.** The angle $a(x - b)$ goes through a full turn, $2\pi$, when $x$ grows by $\dfrac{2\pi}{a}$. So the **period**, the length of one full cycle, is $\dfrac{2\pi}{a}$ (for tan, $\dfrac{\pi}{a}$).
 - **$b$ moves it right by $b$.** At $x = b$ the angle is 0, so the graph does at $x = b$ what $y = \sin x$ does at $x = 0$: it starts a cycle there.
-- **$A$ stretches it up and down.** The sine part now runs from $-|A|$ to $|A|$, so the **amplitude**, half the distance from the lowest to the highest point, is $|A|$. A negative $A$ also turns the graph upside down.
+- **$A$ dilates it vertically, by factor $|A|$.** The sine part now runs from $-|A|$ to $|A|$, so the **amplitude**, half the distance from the lowest to the highest point, is $|A|$. A negative $A$ also reflects the graph in the $x$-axis.
 - **$c$ lifts everything by $c$.** The **midline**, the horizontal line halfway between the highest and lowest points, is $y = c$. The maximum is $c + |A|$ and the minimum is $c - |A|$.
 
 The same holds for $y = A\cos(a(x - b)) + c$, except that a cosine cycle starts at its maximum rather than on the midline. For $y = A\tan(a(x - b)) + c$, the vertical asymptotes are where the angle is $\dfrac{\pi}{2} + n\pi$, that is where $a(x - b) = \dfrac{\pi}{2} + n\pi$.

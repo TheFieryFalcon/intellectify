@@ -45,7 +45,7 @@ $$\cos(A \pm B) = \cos A\cos B \mp \sin A\sin B$$
 $$\tan(A \pm B) = \frac{\tan A \pm \tan B}{1 \mp \tan A\tan B}$$
 Notice that the sign flips in the cosine and tangent formulas: $\cos(A + B)$ has a minus.
 
-**Double-angle identities.** Setting $B = A$ in the sum formulas gives the **double-angle identities**:
+**Double-angle identities.** Setting $B = A$ in the formulas for $A + B$ gives the **double-angle identities**:
 $$\sin 2A = 2\sin A\cos A, \qquad \tan 2A = \frac{2\tan A}{1 - \tan^2 A},$$
 $$\cos 2A = \cos^2 A - \sin^2 A.$$
 Cosine has two more forms. Replace $\sin^2 A$ with $1 - \cos^2 A$ to get $\cos 2A = 2\cos^2 A - 1$. Or replace $\cos^2 A$ with $1 - \sin^2 A$ to get $\cos 2A = 1 - 2\sin^2 A$. Choose whichever form matches the rest of the problem.

@@ -45,7 +45,7 @@ The graph shows the model from Example 1: a maximum of 5 at $t = 2$, a minimum o
 2. Find the period $T$ from two matching points (two maximums, or twice the time from a maximum to a minimum), then $k = \dfrac{2\pi}{T}$.
 3. Choose cos (if you know a maximum) or sin (if you know a midline crossing going up), and read off $h$.
 4. Check the model at a point you were given.
-5. For "when is $y$ above some level", solve the equation for the times it equals that level, then use the shape of the graph to decide which stretches of time lie above.
+5. For "when is $y$ above some level", solve the equation for the times it equals that level, then use the shape of the graph to decide which intervals of time lie above.
 
 ## Worked examples
 

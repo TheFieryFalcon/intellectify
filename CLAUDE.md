@@ -10,6 +10,7 @@ The product spec is `docs/SPEC.md`; it is the source of truth. Update it alongsi
   - Bad: "Unlimited attempts · no Give up · θ moves at half speed"
 - Metadata (counts, dates, statuses, modes) is a bare label, not a sentence (SPEC §16.1).
 - American spelling. Say "points", never "marks" (SPEC §16.1, §16.4).
+- WA maths terminology, as the SCSA syllabus and WA textbooks use it: gradient, not slope; auxiliary angle method, not harmonic form; dilation, not stretch (SPEC §3.1).
 
 ## Checks
 

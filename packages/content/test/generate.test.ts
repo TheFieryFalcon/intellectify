@@ -80,6 +80,12 @@ describe("prompt", () => {
     expect(text).toContain("Unit 2 (trigonometry, matrices, real and complex numbers):");
   });
 
+  it("asks for WA terminology", () => {
+    const text = systemPrompt(root, []);
+    expect(text).toContain("Use WA terminology");
+    expect(text).toContain("auxiliary angle method, not harmonic form");
+  });
+
   it("splits a question file into questions without the comments between them", () => {
     const qs = rawQuestions("# head\n- id: a\n  x: 1\n\n# ── Tier 2 ──\n- id: b\n  y: 2\n");
     expect(qs).toEqual([

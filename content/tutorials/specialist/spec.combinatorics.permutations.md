@@ -53,12 +53,12 @@ draw:
 ## Worked examples
 
 ### Example 1
-In how many ways can 7 different books be placed on a shelf if the 3 math books must stay together?
+In how many ways can 7 different books be placed on a shelf if the 3 maths books must stay together?
 
 ```diagram
 view: [-0.3, 7.5, -0.9, 1.9]
 width: 360
-alt: "The 3 math books taped into one block, plus 4 other books: 5 items in a row"
+alt: "The 3 maths books taped into one block, plus 4 other books: 5 items in a row"
 points: {  }
 draw:
   - { type: polygon, points: [[0, 0], [1, 0], [1, 1], [0, 1]] }
@@ -76,9 +76,9 @@ draw:
   - { type: text, at: [3.6, 1.55], text: '5 \text{ items: } 5!', pos: c }
 ```
 
-1. Tape the 3 math books together as a single block. There are now 5 items: the block and the 4 other books.
+1. Tape the 3 maths books together as a single block. There are now 5 items: the block and the 4 other books.
 2. Five items can be lined up in $5! = 120$ ways.
-3. Inside the block, the math books can be in $3! = 6$ orders.
+3. Inside the block, the maths books can be in $3! = 6$ orders.
 4. Total: $120 \times 6 = 720$.
 
 ### Example 2

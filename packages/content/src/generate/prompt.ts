@@ -107,6 +107,7 @@ Reply with exactly one fenced \`\`\`yaml block holding a YAML list of the new qu
 - Work each answer out yourself before writing it down, and make the solution a complete worked solution a student can follow.
 - Use only terms the student has been taught (the glossary you are given and ordinary language); describe anything else in plain words without naming it.
 - No new problem may repeat an existing one in different words.
+- Use WA terminology, as the SCSA syllabus and WA textbooks and exams use it: gradient, not slope; auxiliary angle method, not harmonic form; dilation, not stretch; angle at the center and at the circumference, not central or inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; $\\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid. American spelling still applies to ordinary words.
 
 # Rules from the specification
 
