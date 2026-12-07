@@ -1,0 +1,511 @@
+# Related graphs: 1/f(x), |f(x)| and f(|x|) (3.2.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.functions.graph-relationships.asymptotes-of-a-reciprocal
+  title: "Vertical Asymptotes of 1/f(x)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1080
+  responseSkills: { calculation: 1030, reading: 1040 }
+  variants:
+    - { f: 'x^2 - 4', fx: 'x**2 - 4', a: 'x = -2', b: 'x = 2' }
+    - { f: 'x^2 - x - 6', fx: 'x**2 - x - 6', a: 'x = -2', b: 'x = 3' }
+    - { f: 'x(x - 5)', fx: 'x*(x - 5)', a: 'x = 0', b: 'x = 5' }
+  stem: |
+    $f(x) = {{f}}$. Find the equations of the vertical asymptotes of $y = \dfrac{1}{f(x)}$.
+  parts:
+    - id: a
+      answer: { type: set, element: equation, key: ['{{a}}', '{{b}}'], vars: { x: {} } }
+  solution: |
+    $\dfrac{1}{f}$ has a vertical asymptote at each zero of $f$: ${{a}}$ and ${{b}}$.
+  verify: |
+    def answers(f, fx, a, b):
+        x = symbols("x", real=True)
+        return {"a": [Eq(x, r) for r in solve(sympify(fx, locals={"x": x}), x)]}
+
+- id: spec.functions.graph-relationships.reading-off-values
+  title: "Values of |f(x)| and f(|x|)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of f(|x|)"
+  rating: 1050
+  responseSkills: { calculation: 1000, reading: 1010 }
+  stem: |
+    $f(x) = 2x - 7$.
+  parts:
+    - id: a
+      prompt: The value of $|f(x)|$ at $x = 1$
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: The value of $f(|x|)$ at $x = -3$
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    (a) $f(1) = -5$, so $|f(1)| = 5$.
+
+    (b) $|-3| = 3$ and $f(3) = -1$.
+  verify: |
+    def answers():
+        f = lambda t: 2*t - 7
+        return {"a": Abs(f(1)), "b": f(Abs(-3))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.functions.graph-relationships.reciprocal-of-a-positive-quadratic
+  title: "Features of 1/(x² − 4x + 5)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1280
+  responseSkills: { calculation: 1230, reasoning: 1270 }
+  stem: |
+    Give these features of the graph of $y = \dfrac{1}{x^2 - 4x + 5}$. Enter None for a feature it doesn't have.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: [] }
+          - { id: ha, label: 'Horizontal asymptote', element: equation, key: ['y = 0'] }
+          - { id: tp, label: 'Turning point', element: point, key: ['(2, 1)'] }
+  solution: |
+    $x^2 - 4x + 5 = (x - 2)^2 + 1$ is always at least 1, so it has no zeros: no vertical asymptotes. As $x$ grows, $f$ grows without bound, so $\dfrac{1}{f} \to 0$: the horizontal asymptote $y = 0$. The minimum $(2, 1)$ of $f$ becomes the maximum $(2, 1)$ of $\dfrac{1}{f}$ (as $\frac{1}{1} = 1$).
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**2 - 4*x + 5
+        assert solve(f, x) == []
+        crit = solve(diff(1/f, x), x)
+        return {"a": ["None", Eq(symbols("y"), limit(1/f, x, oo)), Tuple(crit[0], (1/f).subs(x, crit[0]))]}
+
+- id: spec.functions.graph-relationships.zeros-of-f-of-abs-x
+  title: "Solving f(|x|) = 0 for x² − 4x"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of f(|x|)"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  stem: |
+    $f(x) = x^2 - 4x$. Solve $f(|x|) = 0$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['0', '4', '-4'] }
+  solution: |
+    $|x|^2 - 4|x| = |x|(|x| - 4) = 0$, so $|x| = 0$ or $|x| = 4$: $x = 0$ or $x = \pm 4$. (The zero 4 of $f$ is copied to $-4$; the zero 0 is on the axis.)
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": solve(Abs(x)**2 - 4*Abs(x), x)}
+
+- id: spec.functions.graph-relationships.reciprocal-with-two-asymptotes
+  title: "Features of 1/(x² + 2x − 8)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    Give these features of the graph of $y = \dfrac{1}{x^2 + 2x - 8}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: ['x = -4', 'x = 2'] }
+          - { id: tp, label: 'Turning point', element: point, key: ['(-1, -\frac{1}{9})'] }
+          - { id: yint, label: '$y$-intercept', element: point, key: ['(0, -\frac{1}{8})'] }
+  solution: |
+    $x^2 + 2x - 8 = (x + 4)(x - 2)$: vertical asymptotes $x = -4$ and $x = 2$. Its minimum is at $x = -1$, value $-9$, so $\dfrac{1}{f}$ has a local maximum at $\left(-1, -\dfrac{1}{9}\right)$. At $x = 0$, $f = -8$, so the $y$-intercept is $\left(0, -\dfrac{1}{8}\right)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**2 + 2*x - 8
+        g = 1/f
+        crit = [c for c in solve(diff(g, x), x) if f.subs(x, c) != 0]
+        return {"a": [Tuple(*[Eq(x, r) for r in solve(f, x)]), Tuple(crit[0], g.subs(x, crit[0])), Tuple(0, g.subs(x, 0))]}
+
+- id: spec.functions.graph-relationships.count-solutions-of-f-of-abs-x
+  title: "How Many Solutions Has f(|x|) = −3?"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of f(|x|)"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    $f(x) = x^2 - 2x - 3$. How many real solutions does $f(|x|) = -3$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3' }
+  solution: |
+    With $u = |x|$: $u^2 - 2u - 3 = -3$, so $u(u - 2) = 0$ and $u = 0$ or $u = 2$. Then $x = 0$ (once) or $x = \pm 2$: three solutions.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": len(solve(Abs(x)**2 - 2*Abs(x) - 3 + 3, x))}
+
+- id: spec.functions.graph-relationships.which-graph
+  title: "Matching a W-Shaped Graph to Its Equation"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of f(|x|)"
+  rating: 1380
+  responseSkills: { reading: 1340, reasoning: 1370 }
+  stem: |
+    Which equation has this graph?
+
+    ```diagram
+    view: [-3.5, 3.5, -1.8, 3.5]
+    width: 260
+    axes: { ticks: 1 }
+    alt: "A W-shaped graph symmetric about the y-axis, through (0, 0), with minimum points (−1, −1) and (1, −1), crossing the x-axis at −2 and 2"
+    draw:
+      - { type: function, fn: 'x^2 - 2abs(x)' }
+    ```
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = \left|x^2 - 2x\right|$' }
+        - { id: b, text: '$y = x^2 - 2|x|$' }
+        - { id: c, text: '$y = \left|x^2 - 2|x|\right|$' }
+        - { id: d, text: '$y = |x|^2 - 2x$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The graph is symmetric about the $y$-axis and goes below the $x$-axis, so it is $f(|x|)$ for some $f$, not an absolute value of anything. Its right half is $y = x^2 - 2x$ (zeros 0 and 2, minimum $(1, -1)$). So it is $y = x^2 - 2|x|$. Option (c) would flip the dips up, and (a) and (d) are not symmetric.
+
+# ─────────────── Tier 3 ───────────────
+# Rating: splitting the range of f at 0 and taking reciprocals of each piece; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.graph-relationships.range-of-a-reciprocal
+  title: "Range of 1/((x − 1)² − 4)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $f(x) = (x - 1)^2 - 4$. Find the range of $y = \dfrac{1}{f(x)}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '(-\infty, -\frac{1}{4}] \cup (0, \infty)' }
+  solution: |
+    The range of $f$ is $[-4, \infty)$, and $\dfrac{1}{f}$ needs $f \ne 0$.
+    - For $-4 \le f < 0$: $\dfrac{1}{f} \le -\dfrac{1}{4}$ (as $f$ goes from $-4$ toward 0, $\dfrac{1}{f}$ goes from $-\frac{1}{4}$ down without bound).
+    - For $f > 0$: $\dfrac{1}{f} > 0$, taking every positive value.
+
+    So the range is $\left(-\infty, -\dfrac{1}{4}\right] \cup (0, \infty)$.
+  verify: |
+    from sympy.calculus.util import function_range
+    def answers():
+        x, u = symbols("x u", real=True)
+        rf = function_range((x - 1)**2 - 4, x, S.Reals)
+        lo = rf.inf
+        neg = function_range(1/u, u, Interval.Ropen(lo, 0))
+        pos = function_range(1/u, u, Interval.open(0, oo))
+        return {"a": Union(neg, pos)}
+
+# Rating: a graph meets its reciprocal exactly where f = ±1, a fact to see; nearest anchor: a three-set Venn count (1420).
+- id: spec.functions.graph-relationships.where-f-meets-its-reciprocal
+  title: "Where x² − 3 Meets 1/(x² − 3)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    $f(x) = x^2 - 3$. Find every $x$ where the graphs of $y = f(x)$ and $y = \dfrac{1}{f(x)}$ meet.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['2', '-2', '\sqrt{2}', '-\sqrt{2}'], form: [exact] }
+  solution: |
+    $f = \dfrac{1}{f}$ means $f^2 = 1$, so $f = 1$ or $f = -1$. $x^2 - 3 = 1$ gives $x = \pm 2$; $x^2 - 3 = -1$ gives $x = \pm\sqrt{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**2 - 3
+        return {"a": solve(f - 1/f, x)}
+
+# Rating: finding the turning points of the cubic with calculus, then flipping the negative part; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.graph-relationships.turning-points-of-abs-cubic
+  title: "Turning Points of |x³ − 4x|"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of |f(x)|"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Give the local maximum and local minimum points of $y = \left|x^3 - 4x\right|$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: max, label: 'Local maximum points', element: point, key: ['(\frac{2\sqrt{3}}{3}, \frac{16\sqrt{3}}{9})', '(-\frac{2\sqrt{3}}{3}, \frac{16\sqrt{3}}{9})'] }
+          - { id: min, label: 'Local minimum points', element: point, key: ['(-2, 0)', '(0, 0)', '(2, 0)'] }
+  solution: |
+    $f(x) = x^3 - 4x = x(x - 2)(x + 2)$ has zeros $0, \pm 2$, and $f'(x) = 3x^2 - 4 = 0$ at $x = \pm\dfrac{2}{\sqrt{3}} = \pm\dfrac{2\sqrt{3}}{3}$, where $f = \mp\dfrac{16\sqrt{3}}{9}$.
+
+    Taking the absolute value flips the negative parts up: both turning points become local maxima at height $\dfrac{16\sqrt{3}}{9}$, and the zeros become sharp local minima at $(-2, 0)$, $(0, 0)$ and $(2, 0)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**3 - 4*x
+        crit = solve(diff(f, x), x)
+        maxima = Tuple(*[Tuple(c, Abs(f.subs(x, c))) for c in crit])
+        minima = Tuple(*[Tuple(z, 0) for z in solve(f, x)])
+        return {"a": [maxima, minima]}
+
+# Rating: turning points of a cubic swap kind under reciprocals, with the sign deciding which; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.functions.graph-relationships.reciprocal-of-a-cubic
+  title: "Features of 1/(x³ − 3x)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Give these features of the graph of $y = \dfrac{1}{x^3 - 3x}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: ['x = 0', 'x = \sqrt{3}', 'x = -\sqrt{3}'] }
+          - { id: max, label: 'Local maximum point', element: point, key: ['(1, -\frac{1}{2})'] }
+          - { id: min, label: 'Local minimum point', element: point, key: ['(-1, \frac{1}{2})'] }
+  solution: |
+    $f(x) = x(x^2 - 3)$ has zeros $0$ and $\pm\sqrt{3}$: the vertical asymptotes. $f$ has a local maximum $(-1, 2)$ and a local minimum $(1, -2)$. Reciprocals swap their kind: $\dfrac{1}{f}$ has a local minimum $\left(-1, \dfrac{1}{2}\right)$ and a local maximum $\left(1, -\dfrac{1}{2}\right)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**3 - 3*x
+        g = 1/f
+        crit = solve(diff(g, x), x)
+        mx = [c for c in crit if diff(g, x, 2).subs(x, c) < 0]
+        mn = [c for c in crit if diff(g, x, 2).subs(x, c) > 0]
+        return {"a": [Tuple(*[Eq(x, r) for r in solve(f, x)]), Tuple(mx[0], g.subs(x, mx[0])), Tuple(mn[0], g.subs(x, mn[0]))]}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: copying the right half of a cubic creates a sharp maximum at x = 0 that isn't a turning point of f; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.functions.graph-relationships.cubic-of-abs-x
+  title: "Local Maxima and Minima of |x|³ − 3|x|"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of f(|x|)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $f(x) = x^3 - 3x$. Give the local maximum and local minimum points of $y = f(|x|)$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: max, label: 'Local maximum points', element: point, key: ['(0, 0)'] }
+          - { id: min, label: 'Local minimum points', element: point, key: ['(1, -2)', '(-1, -2)'] }
+  solution: |
+    For $x \ge 0$, $y = x^3 - 3x$, with a local minimum at $(1, -2)$ ($f'(1) = 0$). Reflecting this half in the $y$-axis gives a second minimum at $(-1, -2)$.
+
+    The local maximum of $f$ at $(-1, 2)$ is on the left half, which is thrown away. But at $x = 0$ the two halves meet at $(0, 0)$, and both sides go down from there ($y = -3|x| + |x|^3 < 0$ for small $x \ne 0$): a sharp local maximum.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**3 - 3*x
+        right = [c for c in solve(diff(f, x), x) if c > 0]
+        g = lambda t: f.subs(x, Abs(t))
+        assert g(Rational(1, 100)) < g(0) and g(-Rational(1, 100)) < g(0)
+        mins = Tuple(*([Tuple(c, f.subs(x, c)) for c in right] + [Tuple(-c, f.subs(x, c)) for c in right]))
+        return {"a": [Tuple(0, g(0)), mins]}
+
+# Rating: x = 0 is always a solution; the rest split by the sign of x, then counting by cases on k; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.graph-relationships.exactly-three-meetings
+  title: "When |x² − 4x| = kx Has Exactly Three Solutions"
+  skills: { primary: spec.functions.graph-relationships, secondary: [spec.functions.absolute-value] }
+  subsection: "The graph of |f(x)|"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    Find every real $k$ for which $\left|x^2 - 4x\right| = kx$ has exactly three real solutions.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(0, 4)' }
+  solution: |
+    $x = 0$ is always a solution. For $x \ne 0$, write $|x^2 - 4x| = |x||x - 4|$.
+    - $x > 0$: $|x - 4| = k$, so $x = 4 \pm k$, needing $k \ge 0$ and $x > 0$.
+    - $x < 0$: $-x|x - 4| = kx$, so $|x - 4| = -k$; as $x < 0$, $|x - 4| = 4 - x > 4$, so this needs $k < -4$, giving $x = 4 + k$.
+
+    Counting: for $0 < k < 4$, $x = 4 + k$ and $4 - k$ are both positive and different, plus $x = 0$: three. For $k = 0$ or $k \ge 4$ the positive solutions number at most one new one (at $k = 4$, $4 - k = 0$), and for $k < 0$ there is at most one negative one. So $0 < k < 4$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        def count(kv):
+            return len(solve(Abs(x**2 - 4*x) - kv*x, x))
+        step = Rational(1, 4)
+        grid = [step*j for j in range(-32, 33)]
+        good = [g for g in grid if count(g) == 3]
+        lo, hi = min(good), max(good)
+        assert all(count(g) == 3 for g in grid if lo <= g <= hi)
+        assert count(lo - step) != 3 and count(hi + step) != 3
+        return {"a": Interval.open(lo - step, hi + step)}
+
+# Rating: a double zero gives an asymptote with the same sign on both sides, and the turning points swap kind; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.graph-relationships.reciprocal-with-a-double-zero
+  title: "Features of 1/(x³ − 3x + 2)"
+  skills: { primary: spec.functions.graph-relationships, secondary: [spec.complex.polynomials] }
+  subsection: "The graph of 1/f(x)"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    Give these features of the graph of $y = \dfrac{1}{x^3 - 3x + 2}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: ['x = -2', 'x = 1'] }
+          - { id: tp, label: 'Turning point', element: point, key: ['(-1, \frac{1}{4})'] }
+          - { id: yint, label: '$y$-intercept', element: point, key: ['(0, \frac{1}{2})'] }
+  solution: |
+    $x = 1$ is a zero of $f(x) = x^3 - 3x + 2$, and dividing gives $f(x) = (x - 1)^2(x + 2)$: vertical asymptotes $x = 1$ and $x = -2$. Since $(x - 1)^2 \ge 0$, $f$ has the same sign on both sides of $x = 1$, so $\dfrac{1}{f}$ goes up to $+\infty$ on both sides there.
+
+    $f'(x) = 3x^2 - 3 = 0$ at $x = \pm 1$. At $x = 1$, $f = 0$ (an asymptote of $\frac{1}{f}$, not a turning point). At $x = -1$, $f$ has a local maximum 4, so $\dfrac{1}{f}$ has a local minimum $\left(-1, \dfrac{1}{4}\right)$. The $y$-intercept is $\left(0, \dfrac{1}{2}\right)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**3 - 3*x + 2
+        g = 1/f
+        crit = [c for c in solve(diff(g, x), x) if f.subs(x, c) != 0]
+        return {"a": [Tuple(*[Eq(x, r) for r in solve(f, x)]), Tuple(crit[0], g.subs(x, crit[0])), Tuple(0, g.subs(x, 0))]}
+
+# Rating: f = 1/f means f = ±1, and each cubic equation's real roots are counted from the turning-point heights; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.functions.graph-relationships.cubic-meets-its-reciprocal
+  title: "How Often x³ − 3x Meets Its Reciprocal"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    $f(x) = x^3 - 3x$. In how many points do the graphs of $y = f(x)$ and $y = \dfrac{1}{f(x)}$ meet?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '6' }
+  solution: |
+    They meet where $f = \dfrac{1}{f}$, that is $f(x) = 1$ or $f(x) = -1$. The cubic has a local maximum $(-1, 2)$ and a local minimum $(1, -2)$. Both lines $y = 1$ and $y = -1$ lie strictly between $-2$ and $2$, so each crosses the cubic three times (once on each rising or falling stretch). That is 6 points, all different since $f$ takes different values on the two lines.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = x**3 - 3*x
+        return {"a": Poly(expand(f**2 - 1), x).sqf_part().count_roots()}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: a two-way proof that f(|x|) = |f(x)| forces an even, non-negative quadratic; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.graph-relationships.when-the-two-graphs-agree
+  title: "When f(|x|) = |f(x)| for a Quadratic"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of f(|x|)"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    $f(x) = ax^2 + bx + c$ with $a \ne 0$. Prove that $f(|x|) = |f(x)|$ for every real $x$ if and only if $b = 0$, $a > 0$ and $c \ge 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: right, description: "For x ≥ 0 the condition says f(x) = |f(x)|, so f(x) ≥ 0 for x ≥ 0", points: 1, dimension: reasoning }
+          - { id: even, description: "Comparing x and −x (e.g. f(|x|) is unchanged and so is |f(x)| only if...) shows f(−x) = ±f(x), and deduces b = 0 (e.g. from x = ±1 or by symmetry of |f|)", points: 2, dimension: reasoning }
+          - { id: signs, description: "Deduces a > 0 (large x) and c ≥ 0 (x = 0)", points: 1, dimension: reasoning }
+          - { id: converse, description: "Proves the converse: with b = 0, a > 0, c ≥ 0, f is even and non-negative, so both sides equal f(x)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Suppose $f(|x|) = |f(x)|$ for all $x$.** For $x \ge 0$ this says $f(x) = |f(x)|$, so $f(x) \ge 0$ for all $x \ge 0$. In particular $c = f(0) \ge 0$, and $a > 0$ (if $a < 0$, $f(x)$ would be negative for large $x$).
+
+    For $t > 0$, put $x = -t$: $f(t) = |f(-t)|$. Both sides are non-negative and $|f(-t)| = f(t)$ means $f(-t) = \pm f(t)$, that is $at^2 - bt + c = \pm(at^2 + bt + c)$. The minus sign would give $2at^2 + 2c = 0$, impossible for $t > 0$ as $a > 0$, $c \ge 0$. So the plus sign holds: $-bt = bt$ for every $t > 0$, so $b = 0$.
+
+    **Conversely**, if $b = 0$, $a > 0$, $c \ge 0$, then $f(x) = ax^2 + c \ge 0$ and $f(-x) = f(x)$. So $f(|x|) = f(x) = |f(x)|$ for every $x$.
+
+# Rating: combining f(|x|) and the reciprocal, with an asymptote at the corner x = 0; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.graph-relationships.reciprocal-of-f-of-abs-x
+  title: "Features of 1/f(|x|) for f(x) = x(4 − x)"
+  skills: { primary: spec.functions.graph-relationships }
+  subsection: "The graph of 1/f(x)"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    $f(x) = x(4 - x)$. Give these features of the graph of $y = \dfrac{1}{f(|x|)}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: va, label: 'Vertical asymptotes', element: equation, key: ['x = 0', 'x = 4', 'x = -4'] }
+          - { id: min, label: 'Local minimum points', element: point, key: ['(2, \frac{1}{4})', '(-2, \frac{1}{4})'] }
+          - { id: max, label: 'Local maximum points', element: point, key: [] }
+  solution: |
+    First $y = f(|x|) = |x|(4 - |x|)$: the right half of the parabola (zeros 0 and 4, maximum $(2, 4)$) copied to the left, giving zeros $0, \pm 4$ and maxima $(\pm 2, 4)$.
+
+    Then take reciprocals: vertical asymptotes at $x = 0$ and $x = \pm 4$, and the maxima $(\pm 2, 4)$ of a positive stretch become local minima $\left(\pm 2, \dfrac{1}{4}\right)$. Between $-4$ and $4$ the graph is above the axis; outside it is below and has no turning points. There are no local maxima.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x*(4 - x)
+        g = 1/f
+        crit = [c for c in solve(diff(g, x), x) if c > 0 and f.subs(x, c) != 0]
+        zr = [r for r in solve(f, x) if r >= 0]
+        va = sorted(set(zr + [-r for r in zr]))
+        mins = Tuple(*([Tuple(c, g.subs(x, c)) for c in crit] + [Tuple(-c, g.subs(x, c)) for c in crit]))
+        return {"a": [Tuple(*[Eq(x, v) for v in va]), mins, "None"]}
+
+# Rating: |f(x)| = f(|x|) splits by the sign of x into a sign condition and an equation, giving whole intervals; nearest anchor: when two reflections commute (1700).
+- id: spec.functions.graph-relationships.flip-equals-mirror
+  title: "Solving |f(x)| = f(|x|) for x² − 4x + 3"
+  skills: { primary: spec.functions.graph-relationships, secondary: [spec.functions.absolute-value] }
+  subsection: "The graph of |f(x)|"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $f(x) = x^2 - 4x + 3$. Find every real $x$ with $|f(x)| = f(|x|)$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '[0, 1] \cup [3, \infty)' }
+  solution: |
+    - $x \ge 0$: $f(|x|) = f(x)$, so the equation is $|f(x)| = f(x)$, true exactly when $f(x) \ge 0$: $(x - 1)(x - 3) \ge 0$, so $0 \le x \le 1$ or $x \ge 3$.
+    - $x < 0$: $f(x) = x^2 - 4x + 3 > 0$, so $|f(x)| = x^2 - 4x + 3$, while $f(|x|) = f(-x) = x^2 + 4x + 3$. Equal only if $x = 0$, which is excluded.
+
+    So $[0, 1] \cup [3, \infty)$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda t: t**2 - 4*t + 3
+        right = solve_univariate_inequality(f(x) >= 0, x, relational=False).intersect(Interval(0, oo))
+        left = [r for r in solve(f(x) - f(-x), x) if r < 0]
+        assert left == []
+        return {"a": right}
+
+# Rating: building |f(|x|)| in two steps and counting crossings with a horizontal line case by case, including u = 0 giving one x; nearest anchor: the reflection trick (1720 band).
+- id: spec.functions.graph-relationships.six-and-eight-solutions
+  title: "Counting Solutions of |f(|x|)| = k"
+  skills: { primary: spec.functions.graph-relationships, secondary: [spec.functions.absolute-value] }
+  subsection: "The graph of |f(x)|"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    $f(x) = x^2 - 4x + 3$.
+  parts:
+    - id: a
+      prompt: The value of $k$ for which $\left|f(|x|)\right| = k$ has exactly 6 real solutions
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: Every $k$ for which it has exactly 8 real solutions
+      answer: { type: interval, variable: k, key: '(0, 1)' }
+  solution: |
+    Let $u = |x| \ge 0$. Each solution $u > 0$ gives two values of $x$; $u = 0$ gives one.
+
+    For $u \ge 0$, $f(u) = (u - 1)(u - 3)$ starts at 3, falls to 0 at $u = 1$, reaches $-1$ at $u = 2$, rises to 0 at $u = 3$, then grows. So $|f(u)|$ falls from 3 to 0, rises to a hump of height 1 at $u = 2$, falls to 0 at $u = 3$, then grows.
+    - $0 < k < 1$: four values of $u$ (one in each of $(0, 1)$, $(1, 2)$, $(2, 3)$, $(3, \infty)$), all positive: 8 solutions.
+    - $k = 1$: $u$ in $(0, 1)$, $u = 2$, and $u > 3$: three values, 6 solutions.
+    - $1 < k < 3$: two values of $u$, 4 solutions. $k = 3$: $u = 0$ and one $u > 3$, 3 solutions. $k > 3$: 2 solutions. $k = 0$: $u = 1, 3$, 4 solutions.
+  verify: |
+    def answers():
+        u = symbols("u", real=True)
+        f = u**2 - 4*u + 3
+        def count(kv):
+            us = set()
+            for s in (kv, -kv):
+                us |= {r for r in solve(f - s, u) if r >= 0}
+            return sum(1 if r == 0 else 2 for r in us)
+        step = Rational(1, 8)
+        grid = [step*j for j in range(0, 41)]
+        six = [g for g in grid if count(g) == 6]
+        eight = [g for g in grid if count(g) == 8]
+        assert len(six) == 1
+        lo, hi = min(eight), max(eight)
+        assert all(count(g) == 8 for g in grid if lo <= g <= hi)
+        assert count(lo - step) != 8 and count(hi + step) != 8
+        return {"a": six[0], "b": Interval.open(lo - step, hi + step)}
