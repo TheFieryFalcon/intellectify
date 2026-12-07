@@ -7,9 +7,9 @@ terms:
 ---
 ## Key ideas
 
-This tutorial starts from a graph of $y = f(x)$ and builds three related graphs. It uses [absolute value](/specialist/learn/spec.functions.absolute-value) and [asymptotes](/specialist/learn/spec.trigonometry.reciprocal). The running example is $f(x) = x^2 - 2x - 3 = (x + 1)(x - 3)$, a parabola with zeros $-1$ and $3$ and minimum point $(1, -4)$.
+Three new graphs can be built from the graph of $y = f(x)$: $y = |f(x)|$, $y = f(|x|)$ and $y = \dfrac{1}{f(x)}$. The running example is $f(x) = x^2 - 2x - 3 = (x + 1)(x - 3)$, a parabola with zeros $-1$ and $3$ and minimum point $(1, -4)$.
 
-**$y = |f(x)|$: flip what is below.** Where $f(x) \ge 0$, $|f(x)| = f(x)$, so that part of the graph stays. Where $f(x) < 0$, $|f(x)| = -f(x)$, so that part is reflected in the $x$-axis. The result never goes below the axis. For the example, the dip between $-1$ and $3$ flips up into a hump with top $(1, 4)$.
+**$y = |f(x)|$: reflect what is below.** Where $f(x) \ge 0$, $|f(x)| = f(x)$, so that part of the graph stays. Where $f(x) < 0$, $|f(x)| = -f(x)$, so that part is reflected in the $x$-axis. The result never goes below the axis. For the example, the dip between $-1$ and $3$ flips up into a hump with top $(1, 4)$.
 
 ```diagram
 view: [-3, 5, -5, 6]
@@ -75,6 +75,6 @@ $f(x) = x^2 - 4x$. Solve $f(|x|) = 5$.
 2. $u = -1$ is impossible, so $|x| = 5$ and $x = \pm 5$.
 
 ## Watch out
-- $|f(x)|$ flips in the $x$-axis; $f(|x|)$ reflects in the $y$-axis.
+- $|f(x)|$ reflects the parts below the $x$-axis; $f(|x|)$ reflects the right half in the $y$-axis.
 - $f(|x|)$ throws away the left half of $f$ before reflecting.
 - $\dfrac{1}{f}$ keeps the sign of $f$, and has a vertical asymptote at every zero of $f$.

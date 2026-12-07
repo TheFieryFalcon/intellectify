@@ -7,8 +7,6 @@ terms:
 ---
 ## Key ideas
 
-This tutorial uses [vector equations of lines](/specialist/learn/spec.vectors-3d.lines-curves). Here the parameter is time.
-
 **A particle's position as a function of time.** A particle that starts at $\mathbf{r}_0$ when $t = 0$ and moves with constant velocity $\mathbf{v}$ is at
 $$\mathbf{r}(t) = \mathbf{r}_0 + t\mathbf{v}$$
 at time $t$. Its speed is $|\mathbf{v}|$. The path is a line, but now each point comes with the time the particle is there. For example, $\mathbf{r}(t) = (1, 2) + t(2, 1)$ is at $(1, 2)$ when $t = 0$ and at $(5, 4)$ when $t = 2$.

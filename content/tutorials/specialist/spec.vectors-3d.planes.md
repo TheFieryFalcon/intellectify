@@ -9,8 +9,6 @@ terms:
 ---
 ## Key ideas
 
-This tutorial uses [3D vectors](/specialist/learn/spec.vectors-3d.algebra) and [lines](/specialist/learn/spec.vectors-3d.lines-curves).
-
 **The cross product.** Given $\mathbf{a} = (a_1, a_2, a_3)$ and $\mathbf{b} = (b_1, b_2, b_3)$, their **cross product** is the vector
 $$\mathbf{a} \times \mathbf{b} = \begin{pmatrix} a_2b_3 - a_3b_2 \\ a_3b_1 - a_1b_3 \\ a_1b_2 - a_2b_1 \end{pmatrix}.$$
 A way to remember it: for each component, cover that row and take the "cross" difference of the other two rows, with the middle one reversed. For example,

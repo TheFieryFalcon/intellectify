@@ -87,7 +87,7 @@ describe("validation catches bad content", () => {
   it("a tutorial that states its prerequisites in the body (SPEC §3.1)", () => {
     const path = (d: string) => join(d, "tutorials/specialist/spec.vectors-2d.projection.md");
     const r = buildWith((d) => replaceIn(path(d), "## Key ideas\n\n", "## Key ideas\n\nThis tutorial uses [vectors](/specialist/learn/spec.vectors-2d.geometric).\n\n"));
-    expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection\.md.*"This tutorial uses…" states prerequisites/);
+    expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection\.md.*"This tutorial…" talks about the tutorial or its prerequisites/);
   });
 
   it("an unknown skill on a question", () => {

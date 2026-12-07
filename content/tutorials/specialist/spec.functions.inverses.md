@@ -9,8 +9,6 @@ terms:
 ---
 ## Key ideas
 
-This tutorial uses [domain, range and composite functions](/specialist/learn/spec.functions.composition).
-
 **One-to-one functions.** A function is **one-to-one** when different inputs always give different outputs. Then every output comes from exactly one input. For example, $f(x) = 2x + 1$ is one-to-one, but $g(x) = x^2$ is not, because $g(3) = g(-3) = 9$.
 
 **The horizontal line test.** On a graph, two inputs with the same output are two points at the same height. So a function is one-to-one exactly when **no horizontal line meets its graph more than once**. A function that is always increasing, or always decreasing, passes the test.

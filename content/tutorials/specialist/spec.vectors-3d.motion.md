@@ -9,7 +9,7 @@ terms:
 ---
 ## Key ideas
 
-This tutorial applies [vector calculus](/specialist/learn/spec.vectors-3d.vector-calculus) to moving objects: position $\mathbf{r}$, velocity $\dot{\mathbf{r}}$ and acceleration $\ddot{\mathbf{r}}$, in a line or in the plane.
+[Vector calculus](/specialist/learn/spec.vectors-3d.vector-calculus) describes moving objects: position $\mathbf{r}$, velocity $\dot{\mathbf{r}}$ and acceleration $\ddot{\mathbf{r}}$, in a line or in the plane.
 
 **Motion in a line.** Position $x(t)$ is measured from a fixed origin, with one direction positive. Then $v = \dfrac{dx}{dt}$ and $a = \dfrac{dv}{dt}$. Negative $v$ means moving in the negative direction. The particle is at rest when $v = 0$, and it turns around where $v$ changes sign.
 

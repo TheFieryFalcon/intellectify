@@ -9,8 +9,6 @@ terms:
 ---
 ## Key ideas
 
-This tutorial uses [polar form](/specialist/learn/spec.complex.polar-form) and [de Moivre's theorem](/specialist/learn/spec.complex.de-moivre).
-
 **Roots.** An **$n$th root** of a complex number $w$ is a solution of $z^n = w$. Over the real numbers, $x^4 = 16$ has only two solutions, $\pm 2$. Over the complex numbers it has four: $2$, $2i$, $-2$ and $-2i$, since $(2i)^4 = 16i^4 = 16$. In general, every non-zero $w$ has exactly $n$ $n$th roots.
 
 **Finding them.** Write $w = R\operatorname{cis}\varphi$ and look for $z = r\operatorname{cis}\theta$. By de Moivre, $z^n = r^n\operatorname{cis}(n\theta)$, so $z^n = w$ needs two things:

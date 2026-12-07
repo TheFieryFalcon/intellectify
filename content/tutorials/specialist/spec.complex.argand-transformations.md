@@ -7,7 +7,7 @@ terms:
 ---
 ## Key ideas
 
-A rule such as $z \mapsto 2z$ or $z \mapsto z + 3i$ sends every point of the complex plane to a new point, so it is a transformation of the plane (see [transformations](/specialist/learn/spec.matrices.transformations)). This tutorial reads the basic operations as geometry. It uses [polar form](/specialist/learn/spec.complex.polar-form) and [multiplying in polar form](/specialist/learn/spec.complex.de-moivre).
+A rule such as $z \mapsto 2z$ or $z \mapsto z + 3i$ sends every point of the complex plane to a new point, so it is a transformation of the plane (see [transformations](/specialist/learn/spec.matrices.transformations)). Each basic operation on complex numbers is one of these transformations, and has a simple geometric meaning.
 
 **Adding $b$ is a translation.** $z + b$ adds the real parts and the imaginary parts, exactly as vectors add. So $z \mapsto z + b$ moves every point by the vector $b$. For example, $z \mapsto z + (3 - 2i)$ moves every point 3 right and 2 down, and sends $1 + 4i$ to $4 + 2i$.
 

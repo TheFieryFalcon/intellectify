@@ -7,8 +7,6 @@ terms:
 ---
 ## Key ideas
 
-This tutorial uses [polar form](/specialist/learn/spec.complex.polar-form), $z = r\operatorname{cis}\theta$, and the [compound-angle formulas](/specialist/learn/spec.trigonometry.compound-angles).
-
 **Multiplying in polar form.** Take two numbers in polar form, $z = r\operatorname{cis}\alpha$ and $w = s\operatorname{cis}\beta$. Expand their product as usual, replacing $i^2$ with $-1$:
 $$\begin{aligned}\operatorname{cis}\alpha\operatorname{cis}\beta &= (\cos\alpha + i\sin\alpha)(\cos\beta + i\sin\beta) \\ &= (\cos\alpha\cos\beta - \sin\alpha\sin\beta) \\ &\quad + i(\sin\alpha\cos\beta + \cos\alpha\sin\beta).\end{aligned}$$
 The two brackets are the compound-angle formulas for $\cos(\alpha + \beta)$ and $\sin(\alpha + \beta)$. So $\operatorname{cis}\alpha\operatorname{cis}\beta = \operatorname{cis}(\alpha + \beta)$, and

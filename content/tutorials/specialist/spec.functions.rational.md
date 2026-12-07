@@ -11,7 +11,7 @@ terms:
 ---
 ## Key ideas
 
-A **rational function** is one polynomial divided by another: $y = \dfrac{P(x)}{Q(x)}$. To sketch one, find its asymptotes, intercepts and turning points, and decide its sign between them. This builds on [vertical asymptotes and reciprocals](/specialist/learn/spec.functions.graph-relationships) and [the factor theorem](/specialist/learn/spec.complex.polynomials).
+A **rational function** is one polynomial divided by another: $y = \dfrac{P(x)}{Q(x)}$. To sketch one, find its asymptotes, intercepts and turning points, and decide its sign between them.
 
 **Vertical asymptotes and holes.** Factor top and bottom. Where the bottom is 0 and the top is not, $y$ grows without bound: a vertical asymptote. If a factor cancels, such as $\dfrac{(x - 2)(x + 2)}{x - 2}$, the graph is the simpler $y = x + 2$ with one point missing at $x = 2$, called a **hole** (an open circle at $(2, 4)$), not an asymptote.
 

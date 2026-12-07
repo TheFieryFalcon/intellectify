@@ -9,8 +9,6 @@ terms:
 ---
 ## Key ideas
 
-This tutorial uses [3D vectors](/specialist/learn/spec.vectors-3d.algebra).
-
 **Curves from a parameter.** A rule such as
 $$\mathbf{r}(t) = (t^2 - 1)\mathbf{i} + 2t\,\mathbf{j}$$
 gives a position vector for each value of $t$. As $t$ changes, the point moves and traces a curve. The variable $t$ is called a **parameter**: each value picks out one point. For example, $t = 0$ gives $(-1, 0)$, $t = 1$ gives $(0, 2)$ and $t = -1$ gives $(0, -2)$.
