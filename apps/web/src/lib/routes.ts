@@ -8,6 +8,12 @@ const TUTORIALS = /^\/[a-z0-9-]+\/learn(\/[^/]+)?\/?$/;
 
 export const isPublicPath = (pathname: string) => pathname === "/" || TUTORIALS.test(pathname) || PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
+/**
+ * Public pages rendered at build time, so search engines read them without running the app (SPEC §16.5b):
+ * the home page, the privacy policy and the tutorials. They show at once, without waiting for sign-in.
+ */
+export const isPrerenderedPath = (pathname: string) => pathname === "/" || pathname === "/privacy" || TUTORIALS.test(pathname);
+
 /** Where the login page goes after signing in: a page on this site from ?next=, else the course map. */
 export function afterLogin(next: string | null): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/specialist";

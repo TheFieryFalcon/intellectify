@@ -17,8 +17,8 @@ declare namespace svelteHTML {
 declare global {
   namespace App {
     interface PageData {
-      /** The page's description for search results (SPEC §16.5b); the layout falls back to the site's. */
-      meta?: { description?: string };
+      /** The page's title for link previews and its description for search results (SPEC §16.5b); the layout falls back to the site's. */
+      meta?: { title?: string; description?: string };
     }
   }
   /** Deploy context: "production", "deploy-preview", or "dev" locally (vite.config.ts, backend/deploy-context.ts). */

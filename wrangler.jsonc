@@ -7,11 +7,13 @@
   "assets": {
     "directory": "apps/web/build",
     "binding": "ASSETS",
-    // Single-page app: any path that isn't a file serves index.html.
-    "not_found_handling": "single-page-application",
+    // index.html is the prerendered home page, not an app shell: a path that isn't a file goes to the Worker,
+    // which serves the shell (200.html) or a 404 (worker/index.ts, SPEC §17.1a).
+    "not_found_handling": "none",
     // Only these run the Worker; every other request is a static file, which costs no Worker request.
     // /__/auth and /__/firebase are Firebase Auth's sign-in pages (authDomain is intellectify.net).
     // The page paths get link previews for chat-app crawlers (SPEC §16.4c); each course's home is listed by name.
+    // The tutorials are prerendered with their own tags (SPEC §16.5b), so they're plain static files.
     "run_worker_first": [
       "/api/*",
       "/__/auth/*",
@@ -20,8 +22,6 @@
       "/sitemap.xml",
       "/specialist",
       "/*/problem/*",
-      "/*/learn",
-      "/*/learn/*",
       "/*/practice/*",
       "/*/skill/*",
       "/*/challenge/*",

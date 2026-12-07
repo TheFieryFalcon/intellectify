@@ -3,7 +3,7 @@
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import ReportButton from "$lib/components/ReportButton.svelte";
-  import { indexSkills, loadTutorial, type TutorialT } from "$lib/content";
+  import { indexSkills } from "$lib/content";
   import { profileFor } from "$lib/profile.svelte";
   import { readingSeconds } from "$lib/reading";
   import { session } from "$lib/session.svelte";
@@ -52,12 +52,8 @@
     ];
     return jsonLdScript(ld);
   });
-  let tutorial = $state<TutorialT | null | undefined>(undefined);
-  $effect(() => {
-    const id = page.params.skill;
-    tutorial = undefined;
-    loadTutorial(fetch, data.course.id, id).then((t) => (tutorial = t));
-  });
+  // Loaded with the page (+page.ts), so the built page has the tutorial in it.
+  const tutorial = $derived(data.tutorial);
 
   // Reading a tutorial earns 40 XP the first time per skill (SPEC §12.4), once the student has reached the
   // end and spent the time it takes to read it at 600 words a minute, counting only while the page is in view.

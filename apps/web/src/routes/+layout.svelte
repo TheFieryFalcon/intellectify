@@ -17,6 +17,7 @@
   import Constellations from "$lib/components/economy/Constellations.svelte";
   import "../app.css";
   import "katex/dist/katex.min.css";
+  import { browser } from "$app/environment";
   import { beforeNavigate, goto } from "$app/navigation";
   import { page, updated } from "$app/state";
   import LevelBadge from "$lib/components/LevelBadge.svelte";
@@ -26,11 +27,12 @@
   import { profileFor } from "$lib/profile.svelte";
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
-  import { isPublicPath } from "$lib/routes";
-  import { SITE_DESCRIPTION, setDescription } from "$lib/seo";
+  import { isPrerenderedPath, isPublicPath } from "$lib/routes";
+  import { SITE_DESCRIPTION } from "$lib/seo";
 
   let { children } = $props();
-  startSession();
+  // Firebase runs in the browser only; public pages are also rendered at build time (SPEC §16.5b).
+  if (browser) startSession();
 
   const profile = $derived(profileFor(session.backend, session.user));
   // Free-response marking runs in the background wherever the student is (SPEC §10.2).
@@ -71,10 +73,11 @@
     return () => clearTimeout(t);
   });
 
-  // One description tag per page (SPEC §16.5b): index.html ships the site's, and each page sets its own in it.
-  $effect(() => setDescription(document, page.data.meta?.description ?? SITE_DESCRIPTION));
+  // One description per page (SPEC §16.5b): the page's own, or the site's. Prerendered pages have it as built.
+  const description = $derived(page.data.meta?.description ?? SITE_DESCRIPTION);
 
   const publicRoute = $derived(isPublicPath(page.url.pathname));
+  const prerendered = $derived(isPrerenderedPath(page.url.pathname));
   $effect(() => {
     if (session.ready && !session.user && !publicRoute) goto(`/login?next=${encodeURIComponent(page.url.pathname + page.url.search)}`, { replaceState: true });
   });
@@ -92,7 +95,12 @@
 </script>
 
 <!-- A page's own description (its load's `meta`), else the site's (SPEC §16.5b). -->
-<svelte:head>{@html colorCss}</svelte:head>
+<svelte:head>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={page.data.meta?.title ?? "Intellectify"} />
+  <meta property="og:description" content={description} />
+  {@html colorCss}
+</svelte:head>
 
 <!-- On the Lemmas hub the whole page, header included, takes the archive look (SPEC §13.11). -->
 <div class="page" class:archive={onHub} data-era={onHub ? stage.era : undefined} data-night={onHub && stage.night ? stage.night : undefined} data-stars={onHub && stage.stars ? stage.stars : undefined}>
@@ -170,10 +178,11 @@
 {#if gate.open && session.user?.anonymous}<AuthGate />{/if}
 
 <main>
-  {#if !session.ready}
-    <p class="loading muted">Loading…</p>
-  {:else if session.user || publicRoute}
+  <!-- Prerendered pages show at once (search engines read them as built); the rest wait for sign-in. -->
+  {#if prerendered || (session.ready && (session.user || publicRoute))}
     {@render children()}
+  {:else if !session.ready}
+    <p class="loading muted">Loading…</p>
   {/if}
 </main>
 </div>

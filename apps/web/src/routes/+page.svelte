@@ -8,12 +8,10 @@
   import Markdown from "$lib/components/Markdown.svelte";
   import RankDot from "$lib/components/RankDot.svelte";
   import TechTree from "$lib/components/TechTree.svelte";
-  import { loadCourse, type CourseBundle } from "$lib/content";
   import { computeRollups } from "$lib/practice";
   import { progressFromPublic } from "$lib/public";
   import { session } from "$lib/session.svelte";
   import { SITE, SITE_TITLE, siteJsonLd } from "$lib/seo";
-  import { loadShowcase, loadThinkers, type ShowcaseItem, type Thinker } from "$lib/showcase";
   import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
 
@@ -22,28 +20,13 @@
     if (session.user) goto("/specialist", { replaceState: true });
   });
 
-  type CourseEntry = { id: string; name: string; questions?: QuestionCounts };
-  let index = $state<CourseEntry[]>([]);
-  let courses = $state<CourseBundle[]>([]);
-  let gallery = $state<ShowcaseItem[]>([]);
-  let people = $state<Thinker[]>([]);
-  let cardCount = $state(0);
-  $effect(() => {
-    void fetch("/content/index.json")
-      .then((r) => (r.ok ? (r.json() as Promise<CourseEntry[]>) : []))
-      .then((list) => {
-        index = list;
-        return Promise.all(list.map((c) => loadCourse(fetch, c.id).catch(() => null)));
-      })
-      .then((list) => {
-        courses = list.filter((c): c is CourseBundle => !!c);
-        if (courses[0]) void loadShowcase(fetch, courses[0]).then((g) => (gallery = g)).catch(() => {});
-      })
-      .catch(() => {});
-    void loadThinkers(fetch)
-      .then((m) => ((people = m.people), (cardCount = m.cards)))
-      .catch(() => {});
-  });
+  // From the content files, loaded at build time (+page.ts), so the built page has them.
+  let { data } = $props();
+  const index = $derived(data.index);
+  const courses = $derived(data.courses);
+  const gallery = $derived(data.gallery);
+  const people = $derived(data.people);
+  const cardCount = $derived(data.cardCount);
 
   /** The question count as a sum over the pools: total = practice + section quiz + unit quiz + Challenge. */
   const terms = $derived.by(() => {
@@ -110,7 +93,8 @@
   {@html siteJsonLd()}
 </svelte:head>
 
-{#if session.ready && !session.user}
+<!-- Signed out, or before sign-in is known (the page is prerendered for search engines, SPEC §16.5b) -->
+{#if !session.user}
   <div class="home">
     <section class="wrap hero">
       <div class="pitch">

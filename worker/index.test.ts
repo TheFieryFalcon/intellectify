@@ -5,7 +5,9 @@ import { inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv } from "./lib/mark";
 
 const INDEX = "<html><head><title>Intellectify</title></head><body></body></html>";
-/** Workers static assets in single-page-application mode: a missing file serves index.html with 200. */
+const HOME = "<html><head><title>Intellectify: WACE ATAR Study App</title></head><body><h1>Maths is for thinking</h1></body></html>";
+const html = (body: string) => new Response(body, { headers: { "content-type": "text/html" } });
+/** Workers static assets in "none" mode: the app shell is /200 (200.html), and a missing file is a 404. */
 function assets(files: Record<string, unknown>): Assets & { seen: string[] } {
   const seen: string[] = [];
   return {
@@ -13,8 +15,10 @@ function assets(files: Record<string, unknown>): Assets & { seen: string[] } {
     async fetch(input) {
       const path = new URL(typeof input === "string" ? input : input.url).pathname;
       seen.push(path);
+      if (path === "/200") return html(INDEX);
+      if (path === "/") return html(HOME);
       const file = files[path];
-      return file === undefined ? new Response(INDEX, { headers: { "content-type": "text/html" } }) : Response.json(file);
+      return file === undefined ? new Response("Not found", { status: 404 }) : Response.json(file);
     },
   };
 }
@@ -25,10 +29,21 @@ const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Ch
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Cloudflare Worker routing", () => {
-  it("reads content from the static files, and treats the app's fallback page as missing", async () => {
+  it("reads content from the static files, and treats a missing file as missing", async () => {
     const a = assets({ "/content/maths/course.json": { name: "Maths" } });
     expect(await readAsset(a, "maths/course.json")).toEqual({ name: "Maths" });
     expect(await readAsset(a, "maths/missing.json")).toBeNull();
+  });
+
+  it("serves the app shell for a page that isn't a file, and a 404 for a missing file (SPEC §17.1a)", async () => {
+    // index.html is the prerendered home page, so it can't stand in for other pages.
+    const page = await worker.fetch(new Request("https://intellectify.net/specialist/practice/spec.a", { headers: { "user-agent": BROWSER } }), env());
+    expect(page.status).toBe(200);
+    expect(await page.text()).toBe(INDEX);
+    expect(await (await worker.fetch(new Request("https://intellectify.net/leaderboards"), env())).text()).toBe(INDEX);
+    for (const path of ["/content/specialist/tutorials/nope.json", "/_app/immutable/old.js", "/mathlive/fonts/x.woff2"])
+      expect((await worker.fetch(new Request(`https://intellectify.net${path}`), env())).status).toBe(404);
+    expect((await worker.fetch(new Request("https://intellectify.net/nope", { method: "POST" }), env())).status).toBe(404);
   });
 
   it("answers only POST on the API routes, and 404s unknown ones", async () => {
@@ -66,9 +81,12 @@ describe("Cloudflare Worker routing", () => {
     expect(bot).toContain('<meta property="og:title" content="Triangles Between Lines" />');
     expect(bot).toContain("Tier 3 of 6, Mathematics Specialist");
     expect(await (await worker.fetch(new Request(url, { headers: { "user-agent": BROWSER } }), env(files))).text()).toBe(INDEX);
-    // An unknown problem serves the page unchanged.
-    const other = await worker.fetch(new Request("https://intellectify.net/specialist/problem/nope", { headers: { "user-agent": BOT } }), env(files));
-    expect(await other.text()).toBe(INDEX);
+    // An unknown problem, or a page with nothing to name, gets the site's tags (the shell has no description).
+    const other = await (await worker.fetch(new Request("https://intellectify.net/specialist/problem/nope", { headers: { "user-agent": BOT } }), env(files))).text();
+    expect(other).toContain("<title>Intellectify</title>");
+    expect(other).toContain('<meta property="og:title" content="Intellectify" />');
+    expect(other).toContain('<meta name="description" content="Practice WACE ATAR');
+    expect(other.match(/<title>/g)).toHaveLength(1);
   });
 
   it("calls fetch unbound: Workers throw 'Illegal invocation' for fetch called as deps.fetch", async () => {
