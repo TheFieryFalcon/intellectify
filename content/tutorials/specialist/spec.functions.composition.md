@@ -27,7 +27,7 @@ that is, when the range of $g$ lies inside the domain of $f$. Then the domain of
 
 For example, take $f(x) = \sqrt{x}$ (domain $x \ge 0$) and $g(x) = x - 4$ (domain all reals). The range of $g$ is all reals, which includes negative numbers, so $f \circ g$ is not defined: $g(1) = -3$ and $\sqrt{-3}$ is not real. But $g \circ f$ is defined, since the range of $f$, $y \ge 0$, lies inside the domain of $g$.
 
-**Making it defined.** If $f \circ g$ is not defined, shrink the domain of $g$ until its range fits. In the example, $g(x) = x - 4 \ge 0$ needs $x \ge 4$. With $g$ restricted to $x \ge 4$, $f \circ g$ is defined: $(f \circ g)(x) = \sqrt{x - 4}$ for $x \ge 4$.
+**Making it defined.** If $f \circ g$ is not defined, restrict the domain of $g$ until its range fits. In the example, $g(x) = x - 4 \ge 0$ needs $x \ge 4$. With $g$ restricted to $x \ge 4$, $f \circ g$ is defined: $(f \circ g)(x) = \sqrt{x - 4}$ for $x \ge 4$.
 
 ```diagram
 view: [-1, 10.8, -1, 3.6]

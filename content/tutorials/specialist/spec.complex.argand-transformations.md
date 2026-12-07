@@ -15,7 +15,7 @@ A rule such as $z \mapsto 2z$ or $z \mapsto z + 3i$ sends every point of the com
 
 **Multiplying by $\operatorname{cis}\beta$ is a rotation.** For $z = r\operatorname{cis}\theta$, the product is $z\operatorname{cis}\beta = r\operatorname{cis}(\theta + \beta)$: the same distance from $0$, with the angle increased by $\beta$. So $z \mapsto z\operatorname{cis}\beta$ rotates every point anticlockwise about $0$ through $\beta$. For example, multiplying by $i = \operatorname{cis}\dfrac{\pi}{2}$ is a quarter turn, and multiplying by $-1 = \operatorname{cis}\pi$ is a half turn.
 
-**Multiplying by any $w = s\operatorname{cis}\beta$** does both: it rotates through $\beta = \operatorname{Arg}(w)$ and dilates by $s = |w|$, both about $0$. For example, $w = 1 + i = \sqrt{2}\operatorname{cis}\dfrac{\pi}{4}$ turns every point $45^\circ$ anticlockwise and stretches its distance from $0$ by $\sqrt{2}$.
+**Multiplying by any $w = s\operatorname{cis}\beta$** does both: it rotates through $\beta = \operatorname{Arg}(w)$ and dilates by $s = |w|$, both about $0$. For example, $w = 1 + i = \sqrt{2}\operatorname{cis}\dfrac{\pi}{4}$ turns every point $45^\circ$ anticlockwise and dilates its distance from $0$ by the factor $\sqrt{2}$.
 
 ```diagram
 view: [-2.6, 3.4, -0.8, 3.6]
@@ -30,7 +30,7 @@ draw:
   - { type: point, at: [2, 2], label: '2 + 2i', pos: e }
 ```
 
-The picture shows the triangle $0$, $2$, $2 + i$ and its image $0$, $2 + 2i$, $1 + 3i$. The image has the same shape, turned and enlarged. Every length grows by $|w| = \sqrt{2}$, so every area grows by $|w|^2 = 2$.
+The picture shows the triangle $0$, $2$, $2 + i$ and its image $0$, $2 + 2i$, $1 + 3i$. The image has the same shape, rotated and dilated. Every length grows by $|w| = \sqrt{2}$, so every area grows by $|w|^2 = 2$.
 
 **Multiplication is a linear transformation.** Write $w = a + bi$ and $z = x + yi$. Then
 $$wz = (ax - by) + (bx + ay)i.$$

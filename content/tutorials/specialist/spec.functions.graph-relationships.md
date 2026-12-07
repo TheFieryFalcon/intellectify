@@ -30,7 +30,7 @@ draw:
 - **Large values become small.** Where $f(x)$ grows without bound, $\dfrac{1}{f(x)}$ approaches 0: here the $x$-axis is a horizontal asymptote.
 - **Signs stay the same**: $\dfrac{1}{f}$ is positive exactly where $f$ is.
 - **Heights $\pm 1$ stay put**, since $\dfrac{1}{1} = 1$ and $\dfrac{1}{-1} = -1$.
-- **Turning points swap kind, at the same $x$.** Where $f$ is smallest on a positive stretch, $\dfrac{1}{f}$ is largest, and the same for negative stretches. The minimum $(1, -4)$ of $f$ becomes the local maximum $\left(1, -\dfrac{1}{4}\right)$ of $\dfrac{1}{f}$.
+- **Turning points swap kind, at the same $x$.** Where $f$ is smallest on an interval where $f$ is positive, $\dfrac{1}{f}$ is largest, and the same for intervals where $f$ is negative. The minimum $(1, -4)$ of $f$ becomes the local maximum $\left(1, -\dfrac{1}{4}\right)$ of $\dfrac{1}{f}$.
 - **Increasing becomes decreasing** (where $f \ne 0$).
 
 ```diagram

@@ -3,7 +3,7 @@ skill: spec.vectors-3d.vector-calculus
 status: draft
 terms:
   - term: ellipse
-    definition: A circle stretched by different amounts across and up, with equation (x − h)²/a² + (y − k)²/b² = 1.
+    definition: A circle dilated by different factors horizontally and vertically, with equation (x − h)²/a² + (y − k)²/b² = 1.
   - term: hyperbola
     definition: A curve with equation x²/a² − y²/b² = 1 (or a shift of it). It has two branches, which approach the asymptotes y = ±(b/a)x.
   - term: velocity

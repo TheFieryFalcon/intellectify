@@ -11,9 +11,9 @@ terms:
 $$|x| = \begin{cases} x & \text{if } x \ge 0, \\ -x & \text{if } x < 0. \end{cases}$$
 The second line is not negative: if $x = -5$, then $-x = 5$. On the number line, $|x|$ is the distance from $x$ to $0$. More generally, $|x - a|$ is the distance between $x$ and $a$. For example, $|x - 3| = 2$ says "$x$ is 2 away from 3", so $x = 1$ or $x = 5$.
 
-**The graph of $y = |x|$.** For $x \ge 0$ it is the line $y = x$, and for $x < 0$ it is $y = -x$. Together they make a V with its corner, the **vertex**, at the origin, and slopes $1$ and $-1$.
+**The graph of $y = |x|$.** For $x \ge 0$ it is the line $y = x$, and for $x < 0$ it is $y = -x$. Together they make a V with its corner, the **vertex**, at the origin, and gradients $1$ and $-1$.
 
-**Transformed graphs.** The graph of $y = a|x - h| + k$ is the V moved so its vertex is at $(h, k)$, with arms of slope $\pm a$. If $a < 0$ it opens downward. These are the usual translations and dilations of graphs from Mathematics Methods.
+**Transformed graphs.** The graph of $y = a|x - h| + k$ is the V moved so its vertex is at $(h, k)$, with arms of gradient $\pm a$. If $a < 0$ it opens downward. These are the usual translations and dilations of graphs from Mathematics Methods.
 
 ```diagram
 view: [-3.5, 5.5, -3, 4]

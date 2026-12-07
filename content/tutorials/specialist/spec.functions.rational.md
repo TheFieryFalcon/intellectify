@@ -7,7 +7,7 @@ terms:
   - term: horizontal asymptote
     definition: A horizontal line y = c that a graph approaches as x grows without bound in either direction.
   - term: oblique asymptote
-    definition: A slanted line y = mx + c that a graph approaches as x grows without bound in either direction.
+    definition: A line y = mx + c (with m ≠ 0) that a graph approaches as x grows without bound in either direction.
 ---
 ## Key ideas
 
@@ -22,7 +22,7 @@ A **rational function** is one polynomial divided by another: $y = \dfrac{P(x)}{
 
 A graph may cross its horizontal asymptote at moderate $x$; it only approaches it far out. Solve $y = c$ to check.
 
-**Oblique asymptotes.** If the top's degree is one more than the bottom's, divide to write $y = mx + c + \dfrac{R(x)}{Q(x)}$, where the remainder $R$ has lower degree than $Q$. As $x$ grows, the fraction approaches 0, so the graph approaches the slanted line $y = mx + c$, an **oblique asymptote**. For example,
+**Oblique asymptotes.** If the top's degree is one more than the bottom's, divide to write $y = mx + c + \dfrac{R(x)}{Q(x)}$, where the remainder $R$ has lower degree than $Q$. As $x$ grows, the fraction approaches 0, so the graph approaches the line $y = mx + c$, an **oblique asymptote**. For example,
 $$\frac{x^2 + 1}{x - 1} = x + 1 + \frac{2}{x - 1},$$
 since $(x - 1)(x + 1) + 2 = x^2 + 1$. So the oblique asymptote is $y = x + 1$, and the vertical asymptote is $x = 1$.
 
