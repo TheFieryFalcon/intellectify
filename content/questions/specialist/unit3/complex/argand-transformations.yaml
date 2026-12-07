@@ -8,9 +8,9 @@
   rating: 1050
   responseSkills: { calculation: 1000, reading: 1010 }
   variants:
-    - { z: '1 + 2i', zx: '1 + 2*I', w: '4 - i', wx: '4 - I', v: '3 - 3i' }
-    - { z: '2 - i', zx: '2 - I', w: '-1 + 3i', wx: '-1 + 3*I', v: '-3 + 4i' }
-    - { z: '-2 + 5i', zx: '-2 + 5*I', w: '0', wx: '0', v: '2 - 5i' }
+    - { z: '1 + 2i', zx: '1 + 2*I', w: '4 - i', wx: '4 - I', calc: '(4 - i) - (1 + 2i)', v: '3 - 3i' }
+    - { z: '2 - i', zx: '2 - I', w: '-1 + 3i', wx: '-1 + 3*I', calc: '(-1 + 3i) - (2 - i)', v: '-3 + 4i' }
+    - { z: '-2 + 5i', zx: '-2 + 5*I', w: '0', wx: '0', calc: '0 - (-2 + 5i)', v: '2 - 5i' }
   stem: |
     The translation $z \mapsto z + b$ sends ${{z}}$ to ${{w}}$. Find $b$.
   parts:
@@ -18,9 +18,9 @@
       prompt: $b =$
       answer: { type: complex, key: '{{v}}' }
   solution: |
-    $b$ is the vector from the point to its image: $b = ({{w}}) - ({{z}}) = {{v}}$.
+    $b$ is the vector from the point to its image: $b = {{calc}} = {{v}}$.
   verify: |
-    def answers(z, zx, w, wx, v):
+    def answers(z, zx, w, wx, calc, v):
         return {"a": expand(sympify(wx) - sympify(zx))}
 
 - id: spec.complex.argand-transformations.multiplier-from-turn-and-stretch
@@ -146,8 +146,8 @@
   title: "Finding w From 2 + i and Its Image"
   skills: { primary: spec.complex.argand-transformations }
   subsection: "Rotation and dilation together"
-  rating: 1340
-  responseSkills: { calculation: 1290, reasoning: 1330 }
+  rating: 1290
+  responseSkills: { calculation: 1240, reasoning: 1280 }
   stem: |
     Multiplying by $w$ sends $2 + i$ to $-1 + 7i$.
   parts:
@@ -166,6 +166,31 @@
         w = simplify((-1 + 7*I)/(2 + I))
         M = Matrix([[re(w), -im(w)], [im(w), re(w)]])
         return {"a": w, "b": M.det()}
+
+- id: spec.complex.argand-transformations.map-from-two-points
+  title: "A Map z ↦ az + b From Two Points"
+  skills: { primary: spec.complex.argand-transformations }
+  subsection: "Addition as vector addition"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1340 }
+  stem: |
+    A transformation $z \mapsto az + b$ sends $0$ to $1 + i$ and $1 + i$ to $3 + i$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: complex, key: '1 - i' }
+    - id: b
+      prompt: The image of $2 + 2i$
+      answer: { type: complex, key: '5 + i' }
+  solution: |
+    $0 \mapsto b$, so $b = 1 + i$. Then $a(1 + i) + 1 + i = 3 + i$ gives $a = \dfrac{2}{1 + i} = \dfrac{2(1 - i)}{2} = 1 - i$.
+
+    The image of $2 + 2i$ is $(1 - i)(2 + 2i) + 1 + i = 4 + 1 + i = 5 + i$.
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        s = solve([b - (1 + I), a*(1 + I) + b - (3 + I)], [a, b], dict=True)[0]
+        return {"a": simplify(s[a]), "b": expand(s[a]*(2 + 2*I) + s[b])}
 
 # ─────────────── Tier 3 ───────────────
 # Rating: finding the center as the fixed point, then reading the angle and factor from the multiplier; nearest anchor: a rotation from one point and its image (1350) plus a new idea.
@@ -279,32 +304,6 @@
         dil = lambda u: 1 + 3*(u - 1)
         g = expand(dil(rot(z)))
         return {"a": g.coeff(z), "b": g.subs(z, 0)}
-
-# Rating: setting up two equations from two points and their images; nearest anchor: solve a 2 × 2 system with the inverse matrix (1270) plus complex division.
-- id: spec.complex.argand-transformations.map-from-two-points
-  title: "A Map z ↦ az + b From Two Points"
-  skills: { primary: spec.complex.argand-transformations }
-  subsection: "Addition as vector addition"
-  rating: 1420
-  responseSkills: { calculation: 1370, reasoning: 1410 }
-  stem: |
-    A transformation $z \mapsto az + b$ sends $0$ to $1 + i$ and $1 + i$ to $3 + i$.
-  parts:
-    - id: a
-      prompt: $a =$
-      answer: { type: complex, key: '1 - i' }
-    - id: b
-      prompt: The image of $2 + 2i$
-      answer: { type: complex, key: '5 + i' }
-  solution: |
-    $0 \mapsto b$, so $b = 1 + i$. Then $a(1 + i) + 1 + i = 3 + i$ gives $a = \dfrac{2}{1 + i} = \dfrac{2(1 - i)}{2} = 1 - i$.
-
-    The image of $2 + 2i$ is $(1 - i)(2 + 2i) + 1 + i = 4 + 1 + i = 5 + i$.
-  verify: |
-    def answers():
-        a, b = symbols("a b")
-        s = solve([b - (1 + I), a*(1 + I) + b - (3 + I)], [a, b], dict=True)[0]
-        return {"a": simplify(s[a]), "b": expand(s[a]*(2 + 2*I) + s[b])}
 
 # ─────────────── Tier 4 ───────────────
 # Rating: seeing the map as a rotation about its fixed point, so the sixth iterate is the identity; nearest anchor: the four solutions of z⁴ = −4 (1580).

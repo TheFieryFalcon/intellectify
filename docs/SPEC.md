@@ -696,7 +696,7 @@ answer:
   - `ray`: from a point, through another point or at an `angle` in degrees, optionally with an `open` start (Argand loci such as arg(z − 1) = π/4).
   - `region`: the area between `fn` and `fn2` (default the x-axis) from x = a to x = b, shaded (areas and integrals).
   - `slopefield`: short segments of slope dy/dx(x, y) on a grid of spacing `step`, usually with a solution `function` over it.
-  - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); a spacing in π (`pi/2`) labels ticks as fractions of π. The grid follows the tick spacing.
+  - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); a spacing in π (`pi/2`) labels ticks as fractions of π. A tick at the arrow end of an axis is left off, so its number never sits on the arrowhead. The grid follows the tick spacing.
 - **3D (implemented).** With `projection: { azimuth, elevation }` (default 30° and 20°), points take three coordinates and are drawn in an orthographic view (x toward the viewer and left, y right, z up); the view fits the drawing, so `view` is optional. `axes: { length }` draws x, y and z axes; `vector`, `segment`, `point`, `polygon` (filled for a plane patch), `text`, `line`, `ray`, `parametric` (space curves) and `sphere` (outline and dashed equator) work in 3D. Circles, functions, regions and slope fields are 2D only, and the build says so.
 - The build parses and renders every diagram, for every question variant, and fails on unknown points, bad numbers or unfilled placeholders.
 

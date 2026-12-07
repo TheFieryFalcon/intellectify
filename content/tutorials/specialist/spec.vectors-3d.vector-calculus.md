@@ -57,7 +57,7 @@ alt: "The ellipse x = 3 cos t, y = 2 sin t, with the velocity vector at t = π/4
 draw:
   - { type: parametric, x: '3cos(t)', y: '2sin(t)', t: [0, 6.2832] }
   - { type: vector, from: [2.121, 1.414], to: [0.849, 2.263], label: '\dot{\mathbf{r}}', side: right }
-  - { type: point, at: [2.121, 1.414], label: 't = \tfrac{\pi}{4}', pos: e }
+  - { type: point, at: [2.121, 1.414], label: 't = \tfrac{\pi}{4}', pos: ne }
 ```
 
 **Integrating.** Integrate each component, with a constant vector $\mathbf{c}$:

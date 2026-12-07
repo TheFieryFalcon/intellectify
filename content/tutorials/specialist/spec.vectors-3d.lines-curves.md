@@ -22,10 +22,10 @@ axes: { ticks: 1 }
 alt: "The curve r(t) = (t² − 1)i + 2t j, a parabola opening right with vertex (−1, 0); points marked at t = −1, 0, 1, 2"
 draw:
   - { type: parametric, x: 't^2 - 1', y: '2t', t: [-2.4, 2.4] }
-  - { type: point, at: [-1, 0], label: 't = 0', pos: w }
+  - { type: point, at: [-1, 0], label: 't = 0', pos: nw }
   - { type: point, at: [0, 2], label: 't = 1', pos: nw }
   - { type: point, at: [0, -2], label: 't = -1', pos: sw }
-  - { type: point, at: [3, 4], label: 't = 2', pos: e }
+  - { type: point, at: [3, 4], label: 't = 2', pos: se }
 ```
 
 **The Cartesian equation (2D).** To find the ordinary equation linking $x$ and $y$, eliminate the parameter. Here $x = t^2 - 1$ and $y = 2t$, so $t = \dfrac{y}{2}$ and

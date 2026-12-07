@@ -29,11 +29,12 @@ draw:
   - { type: line, through: [[7, -2], [5, 4]], dashed: true, color: muted }
   - { type: vector, from: [1, 2], to: [3, 3] }
   - { type: vector, from: [7, -2], to: [6, 1], color: ink }
-  - { type: point, at: [1, 2], label: 'A,\ t = 0', pos: s }
+  - { type: point, at: [1, 2], label: 'A,\ t = 0', pos: se }
   - { type: point, at: [3, 3], label: 't = 1', pos: n }
   - { type: point, at: [7, -2], label: 'B,\ t = 0', pos: w }
-  - { type: point, at: [6, 1], label: 't = 1', pos: e }
-  - { type: point, at: [5, 4], label: '(5, 4),\ t = 2', pos: ne }
+  - { type: point, at: [6, 1], label: 't = 1', pos: ne }
+  - { type: point, at: [5, 4] }
+  - { type: text, at: [6.8, 3.5], text: '(5, 4),\ t = 2' }
 ```
 
 For example, $\mathbf{r}_A(t) = (1, 2) + t(2, 1)$ and $\mathbf{r}_B(t) = (7, -2) + t(-1, 3)$. Same time: $1 + 2t = 7 - t$ gives $t = 2$, and $2 + t = -2 + 3t$ also gives $t = 2$. Both components agree, so the particles meet at $t = 2$, at $(5, 4)$.

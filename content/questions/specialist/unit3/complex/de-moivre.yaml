@@ -460,6 +460,36 @@
         tp = [r for r in roots if abs(float(r) - float(tan(pi/12))) < 1e-12]
         return {"a": roots, "b": tp[0]}
 
+# Rating: z^n + z̄^n = 2cos nθ, then one sum-to-product or triple-angle step; nearest anchor: solve XA = X + B (1480).
+- id: spec.complex.de-moivre.sum-of-cubes-and-conjugates
+  title: "z³ + z̄³ + z + z̄ = 0 on the Unit Circle"
+  skills: { primary: spec.complex.de-moivre, secondary: [spec.trigonometry.equations-graphs] }
+  subsection: "Powers and de Moivre's theorem"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1460 }
+  stem: |
+    $z = \operatorname{cis}\theta$ with $0 < \theta < \pi$, and $z^3 + \bar{z}^3 + z + \bar{z} = 0$. Find every possible $\theta$.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: set, key: ['\frac{\pi}{4}', '\frac{\pi}{2}', '\frac{3\pi}{4}'] }
+  solution: |
+    $\bar{z} = \operatorname{cis}(-\theta)$, so by de Moivre $z^3 + \bar{z}^3 = 2\cos 3\theta$ and $z + \bar{z} = 2\cos\theta$. The equation is $\cos 3\theta + \cos\theta = 0$.
+
+    With $c = \cos\theta$ and $\cos 3\theta = 4c^3 - 3c$: $4c^3 - 2c = 0$, so $c = 0$ or $c^2 = \dfrac{1}{2}$.
+
+    On $0 < \theta < \pi$: $\theta = \dfrac{\pi}{2}$, $\dfrac{\pi}{4}$ or $\dfrac{3\pi}{4}$.
+  verify: |
+    def answers():
+        c = symbols("c")
+        cs = solve(4*c**3 - 3*c + c, c)
+        thetas = [acos(v) for v in cs]
+        assert all(0 < float(t) < float(pi) for t in thetas) and len(thetas) == 3
+        for t in thetas:
+            z = cos(t) + I*sin(t)
+            assert abs(complex(N(z**3 + conjugate(z)**3 + z + conjugate(z)))) < 1e-12
+        return {"a": thetas}
+
 # ─────────────── Tier 4 ───────────────
 # Rating: deriving cos 5θ, then choosing the right root of a quadratic in cos²θ at θ = π/10; nearest anchor: z⁴ + 4 as two real quadratics (1620).
 - id: spec.complex.de-moivre.cos-pi-over-ten
@@ -575,36 +605,6 @@
                     best = m + n
         return {"a": best}
 
-# Rating: z³ + z̄³ + z + z̄ = 2cos 3θ + 2cos θ, then a cubic in cos θ; nearest anchor: sec²x = 2 tan x (1420) with a de Moivre step and three roots.
-- id: spec.complex.de-moivre.sum-of-cubes-and-conjugates
-  title: "z³ + z̄³ + z + z̄ = 0 on the Unit Circle"
-  skills: { primary: spec.complex.de-moivre, secondary: [spec.trigonometry.equations-graphs] }
-  subsection: "Powers and de Moivre's theorem"
-  rating: 1560
-  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
-  stem: |
-    $z = \operatorname{cis}\theta$ with $0 < \theta < \pi$, and $z^3 + \bar{z}^3 + z + \bar{z} = 0$. Find every possible $\theta$.
-  parts:
-    - id: a
-      prompt: $\theta =$
-      answer: { type: set, key: ['\frac{\pi}{4}', '\frac{\pi}{2}', '\frac{3\pi}{4}'] }
-  solution: |
-    $\bar{z} = \operatorname{cis}(-\theta)$, so by de Moivre $z^3 + \bar{z}^3 = 2\cos 3\theta$ and $z + \bar{z} = 2\cos\theta$. The equation is $\cos 3\theta + \cos\theta = 0$.
-
-    With $c = \cos\theta$ and $\cos 3\theta = 4c^3 - 3c$: $4c^3 - 2c = 0$, so $c = 0$ or $c^2 = \dfrac{1}{2}$.
-
-    On $0 < \theta < \pi$: $\theta = \dfrac{\pi}{2}$, $\dfrac{\pi}{4}$ or $\dfrac{3\pi}{4}$.
-  verify: |
-    def answers():
-        c = symbols("c")
-        cs = solve(4*c**3 - 3*c + c, c)
-        thetas = [acos(v) for v in cs]
-        assert all(0 < float(t) < float(pi) for t in thetas) and len(thetas) == 3
-        for t in thetas:
-            z = cos(t) + I*sin(t)
-            assert abs(complex(N(z**3 + conjugate(z)**3 + z + conjugate(z)))) < 1e-12
-        return {"a": thetas}
-
 # ─────────────── Tier 5 ───────────────
 # Rating: recognizing the sum as the real part of (1 + cis(π/3))¹⁰ via the binomial theorem; nearest anchor: no ordering of ℂ (1760).
 - id: spec.complex.de-moivre.binomial-cosine-sum
@@ -629,27 +629,27 @@
     def answers():
         return {"a": nsimplify(sum(binomial(10, k)*cos(k*pi/3) for k in range(11)))}
 
-# Rating: summing a geometric series of powers of cis(π/7) and taking real parts, an idea not taught; nearest anchor: numbers that aren't perfect powers (1800).
-- id: spec.complex.de-moivre.three-cosines-of-sevenths
-  title: "cos(π/7) + cos(3π/7) + cos(5π/7)"
-  skills: { primary: spec.complex.de-moivre }
-  subsection: "Powers and de Moivre's theorem"
-  rating: 1780
-  responseSkills: { calculation: 1730, reasoning: 1770 }
+# Rating: reading tan 7θ = 0 off the imaginary part of (1 + it)⁷, then a cubic in t² whose roots are the three squares; nearest anchor: numbers that aren't perfect powers (1800).
+- id: spec.complex.de-moivre.tan-squares-of-sevenths
+  title: "tan²(π/7) + tan²(2π/7) + tan²(3π/7)"
+  skills: { primary: spec.complex.de-moivre, secondary: [spec.complex.polynomials] }
+  subsection: "Identities from de Moivre's theorem"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1780 }
   stem: |
-    Find the exact value of $\cos\dfrac{\pi}{7} + \cos\dfrac{3\pi}{7} + \cos\dfrac{5\pi}{7}$.
+    Find the exact value of $\tan^2\dfrac{\pi}{7} + \tan^2\dfrac{2\pi}{7} + \tan^2\dfrac{3\pi}{7}$.
   parts:
     - id: a
-      answer: { type: numeric, key: '\frac{1}{2}' }
+      answer: { type: numeric, key: '21' }
   solution: |
-    Let $z = \operatorname{cis}\dfrac{\pi}{7}$, so $z^7 = \operatorname{cis}\pi = -1$. By de Moivre the sum is the real part of $S = z + z^3 + z^5$, a geometric series with ratio $z^2$:
-    $$S = \frac{z(1 - z^6)}{1 - z^2} = \frac{z - z^7}{1 - z^2} = \frac{z + 1}{(1 - z)(1 + z)} = \frac{1}{1 - z}.$$
-    For $z = \operatorname{cis}\alpha$, multiplying top and bottom by the conjugate of $1 - z$:
-    $$\frac{1}{1 - z} = \frac{1 - \cos\alpha + i\sin\alpha}{(1 - \cos\alpha)^2 + \sin^2\alpha} = \frac{1 - \cos\alpha + i\sin\alpha}{2 - 2\cos\alpha},$$
-    whose real part is $\dfrac{1}{2}$. So the sum is $\dfrac{1}{2}$.
+    Let $t = \tan\theta$. Then $1 + it = \dfrac{\cos\theta + i\sin\theta}{\cos\theta} = \sec\theta\operatorname{cis}\theta$, so by de Moivre $(1 + it)^7 = \sec^7\theta\operatorname{cis}7\theta$. This is real exactly when $\sin 7\theta = 0$, which holds for $\theta = \dfrac{k\pi}{7}$.
+
+    Expanding with the binomial theorem, the imaginary part of $(1 + it)^7$ is
+    $$7t - 35t^3 + 21t^5 - t^7 = -t\left(t^6 - 21t^4 + 35t^2 - 7\right).$$
+    So for $k = 1, 2, 3$ the number $u = \tan^2\dfrac{k\pi}{7}$ is a root of $u^3 - 21u^2 + 35u - 7 = 0$. These three values are different, so by the factor theorem the cubic is $(u - u_1)(u - u_2)(u - u_3)$. Comparing the $u^2$ terms, $u_1 + u_2 + u_3 = 21$.
   verify: |
     def answers():
-        v = N(cos(pi/7) + cos(3*pi/7) + cos(5*pi/7), 60)
+        v = N(tan(pi/7)**2 + tan(2*pi/7)**2 + tan(3*pi/7)**2, 60)
         r = nsimplify(v, rational=True, tolerance=1e-40)
         assert abs(N(v - r, 60)) < 1e-45
         return {"a": r}

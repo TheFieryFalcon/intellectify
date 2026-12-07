@@ -43,7 +43,8 @@ draw:
   - { type: function, fn: '1/(x^2 - 2x - 3)' }
   - { type: line, x: -1, dashed: true, color: muted }
   - { type: line, x: 3, dashed: true, color: muted }
-  - { type: point, at: [1, -0.25], label: '\left(1, -\tfrac{1}{4}\right)', pos: s }
+  - { type: point, at: [1, -0.25] }
+  - { type: text, at: [1, -1.4], text: '\left(1, -\tfrac{1}{4}\right)' }
 ```
 
 ## Method

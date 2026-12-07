@@ -1,33 +1,31 @@
 # Section Challenge: Vectors in three dimensions (3.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
 
-# Rating: the general sphere equation is linear in its four coefficients; nearest anchor: four solutions of z⁴ = −4 (1580).
-- id: spec.vectors-3d.ch.sphere-through-four-points
-  title: "The Sphere Through Four Corners of a Cube"
+# Rating: unfolding two faces into a plane and comparing the three ways to do it; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.ch.ant-on-a-box
+  title: "An Ant's Shortest Walk Over a Box"
   pool: challenge
-  skills: { primary: spec.vectors-3d.algebra, secondary: [spec.vectors-3d.linear-systems] }
-  subsection: "Equations of spheres"
+  skills: { primary: spec.vectors-3d.algebra }
+  subsection: "Coordinates and distance in 3D"
   rating: 1570
-  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1560 }
+  responseSkills: { calculation: 1520, reasoning: 1560 }
   stem: |
-    Find the center and radius of the sphere through $A(1, 0, 0)$, $B(0, 1, 0)$, $C(0, 0, 1)$ and $D(1, 1, 1)$.
+    A closed box has corners $A(0, 0, 0)$ and $G(3, 4, 5)$, with its faces in the planes $x = 0$, $x = 3$, $y = 0$, $y = 4$, $z = 0$ and $z = 5$. An ant walks over the outside of the box from $A$ to $G$. Find the length of its shortest path.
   parts:
     - id: a
-      prompt: Center
-      answer: { type: vector, key: ['\frac{1}{2}', '\frac{1}{2}', '\frac{1}{2}'] }
-    - id: b
-      prompt: Radius
-      answer: { type: numeric, key: '\frac{\sqrt{3}}{2}' }
+      answer: { type: numeric, key: '\sqrt{74}' }
   solution: |
-    Write the sphere as $x^2 + y^2 + z^2 + Dx + Ey + Fz + G = 0$. The four points give
-    $$\begin{aligned} 1 + D + G &= 0, & 1 + E + G &= 0, \\ 1 + F + G &= 0, & 3 + D + E + F + G &= 0. \end{aligned}$$
-    The first three give $D = E = F = -1 - G$, and then the fourth gives $-2G = 0$. So $G = 0$ and $D = E = F = -1$: $\left(x - \tfrac{1}{2}\right)^2 + \left(y - \tfrac{1}{2}\right)^2 + \left(z - \tfrac{1}{2}\right)^2 = \tfrac{3}{4}$. Center $\left(\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}\right)$, radius $\tfrac{\sqrt{3}}{2}$.
+    The ant must cross from a face at $A$ to a face at $G$, over one edge between them. Unfold those two faces into one flat rectangle; the shortest path is then a straight line. The three ways to choose the pair of faces give rectangles of sides $3 + 4$ by $5$, $3 + 5$ by $4$, and $4 + 5$ by $3$, with diagonals
+    $$\sqrt{7^2 + 5^2} = \sqrt{74}, \quad \sqrt{8^2 + 4^2} = \sqrt{80}, \quad \sqrt{9^2 + 3^2} = \sqrt{90}.$$
+    The shortest is $\sqrt{74} \approx 8.60$ (the straight line through the inside, $\sqrt{50}$, isn't allowed).
   verify: |
     def answers():
-        D, E, F, G = symbols("D E F G")
-        pts = [(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1)]
-        s = solve([x**2 + y**2 + z**2 + D*x + E*y + F*z + G for x, y, z in pts], [D, E, F, G])
-        c = [-s[D]/2, -s[E]/2, -s[F]/2]
-        return {"a": c, "b": sqrt(sum(ci**2 for ci in c) - s[G])}
+        import math
+        A, G = (0, 0, 0), (3, 4, 5)
+        edges = [lambda u: (3, 0, 5*u), lambda u: (0, 4, 5*u), lambda u: (3, 4*u, 0),
+                 lambda u: (0, 4*u, 5), lambda u: (3*u, 4, 0), lambda u: (3*u, 0, 5)]
+        best = min(math.dist(A, e(k/20000)) + math.dist(e(k/20000), G) for e in edges for k in range(20001))
+        assert abs(best - math.sqrt(74)) < 1e-6
+        return {"a": sqrt(74)}
 
 # Rating: the landing angle fixes the final vertical velocity, then v² = u² + 2as; nearest anchor: four solutions of z⁴ = −4 (1580).
 - id: spec.vectors-3d.ch.cliff-from-the-landing-angle
@@ -189,31 +187,32 @@
         d = Matrix([10, 5]) + t*Matrix([1, 0]) - t*Matrix([5, 3])
         return {"a": solve_univariate_inequality(d.dot(d) <= Rational(25, 4), t, relational=False)}
 
-# Rating: a point on each line, collinear with P; nearest anchor: the reflection trick (1720 band).
-- id: spec.vectors-3d.ch.line-meeting-two-lines
-  title: "The Line Through P That Meets Two Given Lines"
+# Rating: a cross product equation has a whole line of solutions, and the shortest is the one perpendicular to (1, 1, 1); nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.ch.undoing-a-cross-product
+  title: "The Shortest v With a Given Cross Product"
   pool: challenge
-  skills: { primary: spec.vectors-3d.lines-curves, secondary: [spec.vectors-3d.planes] }
-  subsection: "Lines in 2D and 3D"
+  skills: { primary: spec.vectors-3d.planes, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "The cross product"
   rating: 1730
   responseSkills: { calculation: 1680, reasoning: 1720, synthesis: 1720 }
   stem: |
-    $L_1$ is the $x$-axis and $L_2$ is the line $\mathbf{r} = (0, 0, 2) + t(0, 1, 0)$. A line through $P(1, 1, 1)$ meets both. Find where it meets each.
+    Find the vector $\mathbf{v}$ of least length with $\mathbf{v} \times (1, 1, 1) = (1, -2, 1)$.
   parts:
     - id: a
-      prompt: On $L_1$
-      answer: { type: vector, key: ['2', '0', '0'] }
-    - id: b
-      prompt: On $L_2$
-      answer: { type: vector, key: ['0', '2', '2'] }
+      prompt: $\mathbf{v}$
+      answer: { type: vector, key: ['1', '0', '-1'] }
   solution: |
-    Call the points $A(s, 0, 0)$ and $B(0, t, 2)$. $A$, $P$, $B$ are on one line, so $\overrightarrow{AP} = (1 - s, 1, 1)$ and $\overrightarrow{PB} = (-1, t - 1, 1)$ are parallel. Their last components are equal, so the vectors are equal: $t - 1 = 1$ and $1 - s = -1$. So $t = 2$, $s = 2$: $A(2, 0, 0)$ and $B(0, 2, 2)$.
+    With $\mathbf{v} = (a, b, c)$: $\mathbf{v} \times (1, 1, 1) = (b - c,\ c - a,\ a - b)$. Setting this to $(1, -2, 1)$ gives $b - c = 1$ and $c - a = -2$ (the third equation then holds). So $\mathbf{v} = (c + 2, c + 1, c)$: a whole line of solutions, since adding a multiple of $(1, 1, 1)$ doesn't change the cross product.
+
+    $|\mathbf{v}|^2 = 3c^2 + 6c + 5$ is least at $c = -1$, giving $\mathbf{v} = (1, 0, -1)$ (the solution perpendicular to $(1, 1, 1)$).
   verify: |
     def answers():
-        s, t, k = symbols("s t k")
-        A, B, P = Matrix([s, 0, 0]), Matrix([0, t, 2]), Matrix([1, 1, 1])
-        sol = solve(list((P - A) - k*(B - P)), [s, t, k], dict=True)[0]
-        return {"a": list(A.subs(sol)), "b": list(B.subs(sol))}
+        a, b, c = symbols("a b c", real=True)
+        v = Matrix([a, b, c])
+        s = solve(list(v.cross(Matrix([1, 1, 1])) - Matrix([1, -2, 1])), [a, b], dict=True)[0]
+        w = v.subs(s)
+        cv = solve(diff(w.dot(w), c), c)[0]
+        return {"a": list(w.subs(c, cv))}
 
 # Rating: four vector conditions on a cubic path, solved as a linear system with vector unknowns; nearest anchor: the reflection trick (1720 band).
 - id: spec.vectors-3d.ch.smooth-cubic-path

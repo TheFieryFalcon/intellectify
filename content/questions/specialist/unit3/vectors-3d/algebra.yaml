@@ -8,18 +8,18 @@
   rating: 1030
   responseSkills: { calculation: 1000 }
   variants:
-    - { a: 2, b: -3, c: 6, v: '7' }
-    - { a: 1, b: 4, c: -8, v: '9' }
-    - { a: -2, b: 10, c: 11, v: '15' }
+    - { vec: '2\mathbf{i} - 3\mathbf{j} + 6\mathbf{k}', sq: '\sqrt{4 + 9 + 36} = \sqrt{49}', a: 2, b: -3, c: 6, v: '7' }
+    - { vec: '\mathbf{i} + 4\mathbf{j} - 8\mathbf{k}', sq: '\sqrt{1 + 16 + 64} = \sqrt{81}', a: 1, b: 4, c: -8, v: '9' }
+    - { vec: '-2\mathbf{i} + 10\mathbf{j} + 11\mathbf{k}', sq: '\sqrt{4 + 100 + 121} = \sqrt{225}', a: -2, b: 10, c: 11, v: '15' }
   stem: |
-    Find $|{{a}}\mathbf{i} + ({{b}})\mathbf{j} + ({{c}})\mathbf{k}|$.
+    Find $|{{vec}}|$.
   parts:
     - id: a
       answer: { type: numeric, key: '{{v}}' }
   solution: |
-    $\sqrt{({{a}})^2 + ({{b}})^2 + ({{c}})^2} = {{v}}$.
+    ${{sq}} = {{v}}$.
   verify: |
-    def answers(a, b, c, v):
+    def answers(vec, sq, a, b, c, v):
         return {"a": Matrix([a, b, c]).norm()}
 
 - id: spec.vectors-3d.algebra.scalar-product-in-3d
@@ -223,28 +223,35 @@
         xs = solve(expand(x**2 - (x - 6)**2), x)[0]
         return {"a": sqrt(25 - xs**2)}
 
-# Rating: |a + b|² expanded with the scalar product, then the angle; nearest anchor: the angle between two vectors from |a − b| (1450).
-- id: spec.vectors-3d.algebra.angle-from-a-sum
-  title: "The Angle Between a and b From |a + b| = 7"
+# Rating: the angle with k set to 60° gives an equation in p, then a second angle; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.algebra.sixty-degrees-to-k
+  title: "A Vector at 60° to k"
   skills: { primary: spec.vectors-3d.algebra }
   subsection: "Dot product, parallel and perpendicular"
-  rating: 1440
-  responseSkills: { calculation: 1390, reasoning: 1430 }
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
   stem: |
-    $|\mathbf{a}| = 3$, $|\mathbf{b}| = 5$ and $|\mathbf{a} + \mathbf{b}| = 7$. Find $\mathbf{a}\cdot\mathbf{b}$ and the angle between $\mathbf{a}$ and $\mathbf{b}$ in degrees.
+    Find $p > 0$ so that $\mathbf{i} + \mathbf{j} + p\mathbf{k}$ makes an angle of $60^\circ$ with $\mathbf{k}$. Then find the angle it makes with $\mathbf{i}$, in degrees to 1 decimal place.
   parts:
     - id: a
-      prompt: $\mathbf{a}\cdot\mathbf{b} =$
-      answer: { type: numeric, key: '\frac{15}{2}' }
+      prompt: $p =$
+      answer: { type: numeric, key: '\frac{\sqrt{6}}{3}' }
     - id: b
-      prompt: Angle (degrees)
-      answer: { type: numeric, key: '60' }
+      prompt: Angle with $\mathbf{i}$ (degrees)
+      answer: { type: numeric, key: '52.2', tolerance: 0.002 }
   solution: |
-    $|\mathbf{a} + \mathbf{b}|^2 = |\mathbf{a}|^2 + 2\mathbf{a}\cdot\mathbf{b} + |\mathbf{b}|^2$, so $49 = 9 + 2\mathbf{a}\cdot\mathbf{b} + 25$ and $\mathbf{a}\cdot\mathbf{b} = \dfrac{15}{2}$. Then $\cos\theta = \dfrac{15/2}{15} = \dfrac{1}{2}$: $60^\circ$.
+    The vector has length $\sqrt{2 + p^2}$, and its scalar product with $\mathbf{k}$ is $p$. So $\cos 60^\circ = \dfrac{p}{\sqrt{2 + p^2}}$: $4p^2 = 2 + p^2$, so $p^2 = \tfrac{2}{3}$ and $p = \dfrac{\sqrt{6}}{3}$.
+
+    With $\mathbf{i}$: $\cos\theta = \dfrac{1}{\sqrt{2 + \tfrac{2}{3}}} = \dfrac{\sqrt{6}}{4}$, so $\theta \approx 52.2^\circ$.
   verify: |
     def answers():
-        d = Rational(49 - 9 - 25, 2)
-        return {"a": d, "b": acos(d/15)*180/pi}
+        p = symbols("p", positive=True)
+        v = Matrix([1, 1, p])
+        pv = solve(Eq(v.dot(Matrix([0, 0, 1]))/v.norm(), Rational(1, 2)), p)[0]
+        w = v.subs(p, pv)
+        ang = acos(w.dot(Matrix([1, 0, 0]))/w.norm())*180/pi
+        return {"a": radsimp(pv), "b": Rational(round(float(ang)*10), 10)}
 
 # Rating: three equal-distance conditions, each linear after expanding, for the sphere through four points; nearest anchor: solve XA = X + B (1480).
 - id: spec.vectors-3d.algebra.sphere-through-four-points
