@@ -44,8 +44,12 @@ describe("link previews (SPEC §16.4c)", () => {
     expect(await at("/specialist/problem/nope")).toBeNull();
   });
 
-  it("describes a course's home", async () => {
+  it("describes a course's home, counting the questions in every pool", async () => {
+    // Without the course list's counts, practice questions alone.
     expect(await at("/specialist")).toEqual({ title: "Mathematics Specialist", description: "WACE ATAR mastery practice. 2 skills, 40 questions." });
+    files["index.json"] = [{ id: "specialist", questions: { practice: 40, sectionQuiz: 900, unitQuiz: 46, challenge: 50 } }];
+    expect((await at("/specialist"))?.description).toBe("WACE ATAR mastery practice. 2 skills, 1,036 questions.");
+    delete files["index.json"];
   });
 
   it("names a skill on its tutorial, practice and skill pages, with a long summary clipped", async () => {
@@ -124,6 +128,9 @@ describe("link previews (SPEC §16.4c)", () => {
     expect(out).not.toContain("Mastery practice");
     expect(out.match(/og:title/g)).toHaveLength(1);
     expect(out.match(/twitter:card/g)).toHaveLength(1);
+    // One search description, the page's own.
+    expect(out.match(/name="description"/g)).toHaveLength(1);
+    expect(out).toContain('<meta name="description" content="Line one&#10;Line two" />');
     expect(out.indexOf("og:title")).toBeLessThan(out.indexOf("</head>"));
   });
 
@@ -132,16 +139,17 @@ describe("link previews (SPEC §16.4c)", () => {
     expect(PREVIEW_BOT.test("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36")).toBe(false);
   });
 
-  it("runs the Worker first on every previewed page and every course's home (wrangler.jsonc)", () => {
+  it("runs the Worker first on every previewed page and every course's home, but not the prerendered tutorials (wrangler.jsonc)", () => {
     const root = new URL("../../", import.meta.url);
     const config = readFileSync(new URL("wrangler.jsonc", root), "utf8");
     const patterns = JSON.parse(/"run_worker_first":\s*(\[[^\]]*\])/.exec(config)![1]!) as string[];
-    for (const p of ["/*/problem/*", "/*/learn", "/*/learn/*", "/*/practice/*", "/*/skill/*", "/*/challenge/*", "/*/quiz/*", "/*/daily", "/*/monthly", "/*/discussions", "/*/discussions/*"]) expect(patterns).toContain(p);
+    for (const p of ["/*/learn", "/*/learn/*"]) expect(patterns).not.toContain(p);
+    for (const p of ["/*/problem/*", "/*/practice/*", "/*/skill/*", "/*/challenge/*", "/*/quiz/*", "/*/daily", "/*/monthly", "/*/discussions", "/*/discussions/*"]) expect(patterns).toContain(p);
     for (const id of readdirSync(new URL("content/curriculum/", root))) expect(patterns).toContain(`/${id}`);
   });
 
   it("ships site-wide tags in index.html for every other page", () => {
     const html = readFileSync(new URL("../../apps/web/src/app.html", import.meta.url), "utf8");
-    for (const tag of ["og:site_name", "og:title", "og:description", "twitter:card", "theme-color"]) expect(html).toContain(tag);
+    for (const tag of ["og:site_name", "og:type", "twitter:card", "theme-color"]) expect(html).toContain(tag);
   });
 });

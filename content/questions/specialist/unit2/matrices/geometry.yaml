@@ -1,0 +1,543 @@
+# Determinants, area and geometric results (2.2.9, 2.2.10): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.geometry.area-of-image
+  title: "Area of an Image From the Determinant"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { M: '\begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}', m: '[[3,1],[1,2]]', A: 6, v: 30 }
+    - { M: '\begin{bmatrix} 1 & 3 \\ 2 & 3 \end{bmatrix}', m: '[[1,3],[2,3]]', A: 4, v: 12 }
+    - { M: '\begin{bmatrix} 4 & 2 \\ 1 & 1 \end{bmatrix}', m: '[[4,2],[1,1]]', A: 8, v: 16 }
+  stem: |
+    A shape of area {{A}} square units is transformed by ${{M}}$. Find the area of its image.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The area scale factor is $|\det M|$. Multiply: the image has area $|\det M| \times {{A}} = {{v}}$ square units.
+  verify: |
+    def answers(M, m, A, v):
+        return {"a": abs(Matrix(sympify(m)).det())*A}
+
+- id: spec.matrices.geometry.unit-square-image-area
+  title: "Area of the Image of the Unit Square"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  stem: |
+    The unit square with vertices $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$ is transformed by $\begin{bmatrix} 3 & 2 \\ 1 & 4 \end{bmatrix}$. Find the area of the image.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '10' }
+  solution: |
+    The unit square has area 1, and $\det M = 12 - 2 = 10$. The image, a parallelogram with sides $(3, 1)$ and $(2, 4)$, has area 10 square units.
+  verify: |
+    def answers():
+        # Shoelace formula on the image vertices, in order.
+        M = Matrix([[3, 2], [1, 4]])
+        V = [M*Matrix(p) for p in [[0, 0], [1, 0], [1, 1], [0, 1]]]
+        s = sum(V[i][0]*V[(i + 1) % 4][1] - V[(i + 1) % 4][0]*V[i][1] for i in range(4))
+        return {"a": abs(s)/2}
+
+- id: spec.matrices.geometry.triangle-area-from-origin
+  title: "Area of a Triangle With a Vertex at the Origin"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  stem: |
+    Find the area of the triangle with vertices $O(0, 0)$, $A(4, 1)$ and $B(2, 5)$.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '9' }
+  solution: |
+    The triangle is half the parallelogram on $\overrightarrow{OA}$ and $\overrightarrow{OB}$: area $= \tfrac{1}{2}|4(5) - 2(1)| = \tfrac{1}{2}(18) = 9$ square units.
+  verify: |
+    def answers():
+        # Heron's formula from the side lengths.
+        A, B = Matrix([4, 1]), Matrix([2, 5])
+        a, b, c = A.norm(), B.norm(), (A - B).norm()
+        s = (a + b + c)/2
+        return {"a": nsimplify(sqrt(s*(s - a)*(s - b)*(s - c)).evalf(50), rational=True)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.geometry.image-of-a-triangle
+  title: "Area of a Transformed Triangle"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    The triangle with vertices $(1, 1)$, $(4, 2)$ and $(2, 5)$ is transformed by $\begin{bmatrix} 2 & 1 \\ -1 & 3 \end{bmatrix}$. Find the area of its image.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '\frac{77}{2}' }
+  solution: |
+    From $(1, 1)$ the sides are $(3, 1)$ and $(1, 4)$, so the triangle has area $\tfrac{1}{2}|3(4) - 1(1)| = \tfrac{11}{2}$.
+
+    $\det M = 6 + 1 = 7$, so the image has area $7 \times \tfrac{11}{2} = \tfrac{77}{2}$ square units.
+  verify: |
+    def answers():
+        M = Matrix([[2, 1], [-1, 3]])
+        V = [M*Matrix(p) for p in [[1, 1], [4, 2], [2, 5]]]
+        s = sum(V[i][0]*V[(i + 1) % 3][1] - V[(i + 1) % 3][0]*V[i][1] for i in range(3))
+        return {"a": abs(s)/2}
+
+- id: spec.matrices.geometry.which-reverse-orientation
+  title: "Which Transformations Reverse Orientation"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Orientation and the sign of the determinant"
+  rating: 1300
+  responseSkills: { reasoning: 1290, calculation: 1250 }
+  stem: |
+    Select every transformation that reverses orientation (turns an anticlockwise labeling into a clockwise one).
+  parts:
+    - id: a
+      options:
+        - { id: rot, text: 'Rotation by $90^\circ$ about the origin' }
+        - { id: ref, text: 'Reflection in $y = x$' }
+        - { id: dil1, text: 'Dilation $(x, y) \to (2x, -3y)$' }
+        - { id: dil2, text: 'Dilation $(x, y) \to (-2x, -3y)$' }
+        - { id: two, text: 'Reflection in the $x$-axis followed by reflection in $y = x$' }
+      answer: { type: multi-select, key: [ref, dil1] }
+  solution: |
+    Orientation is reversed exactly when the determinant is negative.
+    - Rotation: $\det = 1$.
+    - Reflection: $\det = -1$, reversed.
+    - $(2x, -3y)$: $\det = -6$, reversed.
+    - $(-2x, -3y)$: $\det = 6$ (this is a rotation by $180^\circ$ combined with a dilation).
+    - Two reflections: $\det = (-1)(-1) = 1$.
+
+- id: spec.matrices.geometry.mirrors-at-twenty-and-sixty-five
+  title: "Reflecting in Lines at 20° and Then 65°"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Two reflections make a rotation"
+  rating: 1260
+  responseSkills: { calculation: 1210, reasoning: 1250 }
+  stem: |
+    A point is reflected in the line through the origin at $20^\circ$ to the positive $x$-axis, and then in the line through the origin at $65^\circ$. The result is a rotation about the origin. Find its angle, anticlockwise, in degrees.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '90' }
+  solution: |
+    Two reflections, first in the line at $\alpha$ and then at $\beta$, make the rotation by $2(\beta - \alpha) = 2(65^\circ - 20^\circ) = 90^\circ$.
+  verify: |
+    def answers():
+        F = lambda d: Matrix([[cos(2*rad(d)), sin(2*rad(d))], [sin(2*rad(d)), -cos(2*rad(d))]])
+        M = (F(65)*F(20)).evalf(40)
+        return {"a": nsimplify((atan2(M[1, 0], M[0, 0])*180/pi).evalf(40), rational=True, tolerance=1e-25)}
+
+- id: spec.matrices.geometry.orientation-reversing-k
+  title: "When [[k, 1], [4, k]] Flips Shapes Over"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Orientation and the sign of the determinant"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    Find every real $k$ for which the transformation with matrix $\begin{bmatrix} k & 1 \\ 4 & k \end{bmatrix}$ reverses orientation.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-2, 2)' }
+  solution: |
+    Orientation is reversed when $\det M < 0$: $k^2 - 4 < 0$, so $-2 < k < 2$.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        return {"a": solve_univariate_inequality(Matrix([[k, 1], [4, k]]).det() < 0, k, relational=False)}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.geometry.doubling-the-area
+  title: "Values of k That Double Every Area"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $M = \begin{bmatrix} k & 2 \\ 3 & k \end{bmatrix}$ maps a triangle of area 5 to a triangle of area 10. Find every possible value of $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['2', '-2', '2\sqrt{2}', '-2\sqrt{2}'], form: [exact] }
+  solution: |
+    The area scale factor is $\dfrac{10}{5} = 2$, so $|\det M| = |k^2 - 6| = 2$.
+
+    $k^2 - 6 = 2$ gives $k = \pm 2\sqrt{2}$, and $k^2 - 6 = -2$ gives $k = \pm 2$.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        d = Matrix([[k, 2], [3, k]]).det()
+        return {"a": solve(d - 2, k) + solve(d + 2, k)}
+
+- id: spec.matrices.geometry.three-steps-on-a-circle
+  title: "Area of a Circle After Three Transformations"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1360
+  responseSkills: { calculation: 1310, reasoning: 1350 }
+  stem: |
+    A circle of radius 2 is rotated $30^\circ$ about the origin, then dilated by factor 3 in the $x$-direction and factor 2 in the $y$-direction, then reflected in the line $y = x$. Find the area of the final image.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '24\pi', form: [exact] }
+  solution: |
+    The area scale factors multiply: $|1 \times 6 \times (-1)| = 6$. The circle has area $4\pi$, so the image has area $24\pi$ square units.
+  verify: |
+    def answers():
+        t = pi/6
+        R = Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])
+        D = Matrix([[3, 0], [0, 2]])
+        F = Matrix([[0, 1], [1, 0]])
+        return {"a": abs(simplify((F*D*R).det()))*pi*2**2}
+
+- id: spec.matrices.geometry.rotation-as-two-reflections
+  title: "Writing a 100° Rotation as Two Reflections"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Two reflections make a rotation"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  stem: |
+    The rotation by $100^\circ$ anticlockwise about the origin is a reflection in the $x$-axis followed by a reflection in the line through the origin at angle $\alpha$ to the positive $x$-axis, where $0^\circ \le \alpha < 180^\circ$. Find $\alpha$ in degrees.
+  parts:
+    - id: a
+      prompt: $\alpha =$
+      answer: { type: numeric, key: '50' }
+  solution: |
+    Reflecting in the line at $0^\circ$ and then at $\alpha$ is the rotation by $2(\alpha - 0^\circ) = 2\alpha$. So $2\alpha = 100^\circ$ (or $100^\circ + 360^\circ$, which gives $230^\circ$, the same line), and $\alpha = 50^\circ$.
+  verify: |
+    def answers():
+        a = symbols("a", real=True)
+        F = lambda t: Matrix([[cos(2*t), sin(2*t)], [sin(2*t), -cos(2*t)]])
+        target = Matrix([[cos(rad(100)), -sin(rad(100))], [sin(rad(100)), cos(rad(100))]])
+        sols = [v for v in solveset((F(a)*F(0))[1, 0] - target[1, 0], a, Interval.Ropen(0, pi))
+                if simplify((F(v)*F(0) - target).evalf(30)).norm() < 1e-20]
+        assert len(sols) == 1
+        return {"a": deg(sols[0])}
+
+- id: spec.matrices.geometry.area-of-an-oval
+  title: "Area Inside x²/9 + y²/4 = 1"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Find the area of the region $\dfrac{x^2}{9} + \dfrac{y^2}{4} \le 1$.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '6\pi', form: [exact] }
+  solution: |
+    The dilation $\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$ maps the disc $x^2 + y^2 \le 1$ onto this region: the image point $(x', y') = (3x, 2y)$ satisfies $\dfrac{x'^2}{9} + \dfrac{y'^2}{4} = x^2 + y^2 \le 1$.
+
+    The disc has area $\pi$ and the area scale factor is $\det = 6$, so the region has area $6\pi$ square units.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        # Integrate the height of the region, 2·2·sqrt(1 − x²/9), from −3 to 3.
+        return {"a": integrate(4*sqrt(1 - x**2/9), (x, -3, 3))}
+
+- id: spec.matrices.geometry.triangle-area-with-k
+  title: "Finding k From a Triangle's Area"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    The triangle with vertices $O(0, 0)$, $A(k, 2)$ and $B(3, k + 1)$ has area 4. Find every possible value of $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['\frac{-1+\sqrt{57}}{2}', '\frac{-1-\sqrt{57}}{2}'], form: [exact] }
+  solution: |
+    Area $= \tfrac{1}{2}|k(k + 1) - 3(2)| = 4$, so $k^2 + k - 6 = \pm 8$.
+
+    $k^2 + k - 14 = 0$ gives $k = \dfrac{-1 \pm \sqrt{57}}{2}$. $k^2 + k + 2 = 0$ has discriminant $1 - 8 < 0$, so no real solutions.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        d = Matrix([[k, 3], [2, k + 1]]).det()
+        return {"a": solve(d - 8, k) + solve(d + 8, k)}
+
+- id: spec.matrices.geometry.prove-two-reflections-rotate
+  title: "Proving Two Reflections Make a Rotation"
+  skills: { primary: spec.matrices.geometry, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Two reflections make a rotation"
+  rating: 1480
+  bookwork: true
+  responseSkills: { reasoning: 1470, proof: 1470, clarity: 1430, synthesis: 1460 }
+  stem: |
+    Using matrices, prove that a reflection in the line through the origin at angle $\alpha$ to the $x$-axis, followed by a reflection in the line through the origin at angle $\beta$, is the rotation about the origin by $2(\beta - \alpha)$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: matrices, description: "Writes both reflection matrices and multiplies them in the correct order (second on the left)", points: 2, dimension: reasoning }
+          - { id: identities, description: "Simplifies each entry with the compound angle identities to cos 2(β − α) or ± sin 2(β − α)", points: 2, dimension: reasoning }
+          - { id: recognize, description: "Recognizes the product as the rotation matrix for 2(β − α)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $F_\alpha = \begin{bmatrix} \cos 2\alpha & \sin 2\alpha \\ \sin 2\alpha & -\cos 2\alpha \end{bmatrix}$ is applied first, so the composition is $F_\beta F_\alpha$:
+    $$F_\beta F_\alpha = \begin{bmatrix} \cos 2\beta\cos 2\alpha + \sin 2\beta\sin 2\alpha & \cos 2\beta\sin 2\alpha - \sin 2\beta\cos 2\alpha \\ \sin 2\beta\cos 2\alpha - \cos 2\beta\sin 2\alpha & \sin 2\beta\sin 2\alpha + \cos 2\beta\cos 2\alpha \end{bmatrix}.$$
+    By the compound angle identities this is
+    $$\begin{bmatrix} \cos 2(\beta - \alpha) & -\sin 2(\beta - \alpha) \\ \sin 2(\beta - \alpha) & \cos 2(\beta - \alpha) \end{bmatrix},$$
+    the matrix of the rotation by $2(\beta - \alpha)$.
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.geometry.rotate-then-reflect
+  title: "A Rotation Followed by a Reflection"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Proving results with matrices"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    A rotation of $80^\circ$ anticlockwise about the origin is followed by a reflection in the $x$-axis. The result is a reflection in a line through the origin at angle $\gamma$ to the positive $x$-axis, where $0^\circ \le \gamma < 180^\circ$. Find $\gamma$ in degrees.
+  parts:
+    - id: a
+      prompt: $\gamma =$
+      answer: { type: numeric, key: '140' }
+  solution: |
+    $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} \cos 80^\circ & -\sin 80^\circ \\ \sin 80^\circ & \cos 80^\circ \end{bmatrix} = \begin{bmatrix} \cos 80^\circ & -\sin 80^\circ \\ -\sin 80^\circ & -\cos 80^\circ \end{bmatrix} = \begin{bmatrix} \cos(-80^\circ) & \sin(-80^\circ) \\ \sin(-80^\circ) & -\cos(-80^\circ) \end{bmatrix}.$
+
+    This is the reflection with $2\gamma = -80^\circ$, so the mirror line is at $-40^\circ$, the same line as $140^\circ$.
+
+    (Check with a point: $(1, 0)$ rotates to angle $80^\circ$, then reflects to angle $-80^\circ$. The mirror bisects $0^\circ$ and $-80^\circ$: $-40^\circ$.)
+  verify: |
+    def answers():
+        t = rad(80)
+        M = (Matrix([[1, 0], [0, -1]])*Matrix([[cos(t), -sin(t)], [sin(t), cos(t)]])).evalf(40)
+        assert abs(M.det() + 1) < 1e-30
+        g = (atan2(M[1, 0], M[0, 0])*180/pi/2).evalf(40) % 180
+        return {"a": nsimplify(g, rational=True, tolerance=1e-25)}
+
+- id: spec.matrices.geometry.parallelogram-area-scales
+  title: "Every Parallelogram Scales by |det M|"
+  skills: { primary: spec.matrices.geometry, secondary: [spec.matrices.determinant-inverse] }
+  subsection: "Proving results with matrices"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530, synthesis: 1560 }
+  stem: |
+    A parallelogram has a vertex at the origin and sides $\mathbf{u}$ and $\mathbf{v}$ from it. Its area is $|\det P|$, where $P$ is the matrix with columns $\mathbf{u}$ and $\mathbf{v}$. Prove that the transformation with matrix $M$ maps it to a parallelogram (possibly flattened) with area $|\det M|$ times its area.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: image, description: "Shows the image is the parallelogram on Mu and Mv (e.g. the point su + tv maps to sMu + tMv)", points: 2, dimension: reasoning }
+          - { id: columns, description: "Notes that the matrix with columns Mu and Mv is MP", points: 1, dimension: reasoning }
+          - { id: det, description: "Uses det(MP) = det M det P to conclude the area is |det M| |det P|", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The parallelogram is the set of points $s\mathbf{u} + t\mathbf{v}$ with $0 \le s, t \le 1$. Since $M(s\mathbf{u} + t\mathbf{v}) = sM\mathbf{u} + tM\mathbf{v}$, the image is the set of points $sM\mathbf{u} + tM\mathbf{v}$: the parallelogram with sides $M\mathbf{u}$ and $M\mathbf{v}$ from the origin.
+
+    The matrix with columns $M\mathbf{u}$ and $M\mathbf{v}$ is $MP$ (each column of a product is $M$ times that column). So the image has area
+    $$|\det(MP)| = |\det M|\,|\det P|,$$
+    which is $|\det M|$ times the original area.
+
+- id: spec.matrices.geometry.mirror-for-a-quarter-turn
+  title: "The Second Mirror for a Quarter Turn"
+  skills: { primary: spec.matrices.geometry, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Two reflections make a rotation"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1520, synthesis: 1510 }
+  stem: |
+    A reflection in the line $y = 2x$ followed by a reflection in the line $y = mx$ is the rotation of $90^\circ$ anticlockwise about the origin. Find $m$.
+  parts:
+    - id: a
+      prompt: $m =$
+      answer: { type: numeric, key: '-3' }
+  solution: |
+    If the mirrors are at angles $\alpha$ and $\beta$, the rotation is by $2(\beta - \alpha)$. So $\beta = \alpha + 45^\circ$ (adding $180^\circ$ gives the same line), with $\tan\alpha = 2$:
+    $$m = \tan(\alpha + 45^\circ) = \frac{\tan\alpha + 1}{1 - \tan\alpha} = \frac{3}{-1} = -3.$$
+  verify: |
+    def answers():
+        m = symbols("m", real=True)
+        def F(g):
+            u = Matrix([1, g]) / sqrt(1 + g**2)
+            return 2*u*u.T - eye(2)
+        R = Matrix([[0, -1], [1, 0]])
+        sols = [v for v in solve(simplify((F(m)*F(2))[0, 0] - R[0, 0]), m) if simplify(F(v)*F(2) - R) == zeros(2)]
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+- id: spec.matrices.geometry.slanting-to-a-right-angle
+  title: "Slanting an Equilateral Triangle Into a Right Triangle"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Proving results with matrices"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    The equilateral triangle with vertices $O(0, 0)$, $A(2, 0)$ and $B(1, \sqrt{3})$ is transformed by $\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}$, where $k > 0$. The image is a right-angled triangle. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    The matrix maps $(x, y)$ to $(x + ky, y)$, so the image vertices are $O(0, 0)$, $A(2, 0)$ and $B'(1 + k\sqrt{3}, \sqrt{3})$. Check where a right angle can be.
+    - At $O$: $(2, 0)\cdot(1 + k\sqrt{3}, \sqrt{3}) = 2 + 2k\sqrt{3} > 0$ for $k > 0$.
+    - At $A$: $(-2, 0)\cdot(k\sqrt{3} - 1, \sqrt{3}) = 0$ when $k = \dfrac{1}{\sqrt{3}}$.
+    - At $B'$: $(-1 - k\sqrt{3}, -\sqrt{3})\cdot(1 - k\sqrt{3}, -\sqrt{3}) = 3k^2 + 2 > 0$.
+
+    So $k = \dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3}$. (The area stays $\sqrt{3}$, since the determinant is 1.)
+  verify: |
+    def answers():
+        k = symbols("k", positive=True)
+        M = Matrix([[1, k], [0, 1]])
+        P = [M*Matrix(p) for p in [[0, 0], [2, 0], [1, sqrt(3)]]]
+        sols = set()
+        for i in range(3):
+            u, v = P[(i + 1) % 3] - P[i], P[(i + 2) % 3] - P[i]
+            sols |= set(solve(expand(u.dot(v)), k))
+        assert len(sols) == 1
+        return {"a": sols.pop()}
+
+- id: spec.matrices.geometry.smallest-lattice-image
+  title: "Smallest Image of a Whole-Number Triangle"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    A triangle has all three vertices at points with integer coordinates. It is transformed by $\begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}$. Find the smallest possible area of the image.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '\frac{5}{2}' }
+  solution: |
+    Shift one vertex to the origin (this doesn't change the area). The other two become integer points $(a, c)$ and $(b, d)$, so the area is $\tfrac{1}{2}|ad - bc|$: half a whole number. It isn't 0 for a real triangle, so the smallest area is $\tfrac{1}{2}$, for example with vertices $(0, 0)$, $(1, 0)$, $(0, 1)$.
+
+    The area scale factor is $\det M = 6 - 1 = 5$, so the smallest image area is $5 \times \tfrac{1}{2} = \tfrac{5}{2}$.
+  verify: |
+    def answers():
+        from itertools import product as cart
+        M = Matrix([[3, 1], [1, 2]])
+        best = None
+        pts = list(cart(range(-2, 3), repeat=2))
+        for p, q in cart(pts, repeat=2):
+            a = abs(Matrix([[p[0], q[0]], [p[1], q[1]]]).det())
+            if a:
+                img = abs((M*Matrix([[p[0], q[0]], [p[1], q[1]]])).det())/2
+                best = img if best is None else min(best, img)
+        return {"a": best}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.matrices.geometry.when-reflections-commute
+  title: "When Two Reflections Can Be Done in Either Order"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Two reflections make a rotation"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    $F_\alpha$ and $F_\beta$ are the reflections in the lines through the origin at angles $\alpha$ and $\beta$, where $0^\circ \le \alpha, \beta < 180^\circ$. Prove that doing $F_\alpha$ then $F_\beta$ has the same effect as doing $F_\beta$ then $F_\alpha$ exactly when the two lines are the same or perpendicular.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: rotations, description: "Writes both orders as rotations, by 2(β − α) and 2(α − β)", points: 2, dimension: reasoning }
+          - { id: equal, description: "Shows these are equal exactly when 4(β − α) is a multiple of 360° (e.g. via rotating by their difference, or comparing cos and sin)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes β − α is 0° or ±90° in the given range: the same line or perpendicular lines, and that these do commute", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, covering both directions", points: 1, dimension: clarity }
+  solution: |
+    $F_\alpha$ then $F_\beta$ is the rotation by $2(\beta - \alpha)$; $F_\beta$ then $F_\alpha$ is the rotation by $2(\alpha - \beta)$.
+
+    Two rotations about the origin are equal exactly when their angles differ by a multiple of $360^\circ$ (their matrices have equal cos and sin). So the orders agree exactly when $2(\beta - \alpha) - 2(\alpha - \beta) = 4(\beta - \alpha)$ is a multiple of $360^\circ$, that is $\beta - \alpha$ is a multiple of $90^\circ$.
+
+    With $0^\circ \le \alpha, \beta < 180^\circ$, $\beta - \alpha$ is $0^\circ$ or $\pm 90^\circ$: the lines are the same or perpendicular. Conversely, in those cases both orders give the rotation by $0^\circ$ or $180^\circ$, so they agree.
+
+- id: spec.matrices.geometry.ninety-mirrors
+  title: "Ninety Reflections One Degree Apart"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Two reflections make a rotation"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1620 }
+  stem: |
+    A point is reflected in the line through the origin at $0^\circ$ to the positive $x$-axis, then in the line at $1^\circ$, then at $2^\circ$, and so on, ending with the line at $89^\circ$: 90 reflections in all. The result is a rotation about the origin by $\theta$, where $0^\circ \le \theta < 360^\circ$. Find $\theta$ in degrees.
+  parts:
+    - id: a
+      prompt: $\theta =$
+      answer: { type: numeric, key: '90' }
+  solution: |
+    Group the reflections in pairs, in order: ($0^\circ$, $1^\circ$), ($2^\circ$, $3^\circ$), …, ($88^\circ$, $89^\circ$).
+
+    Each pair, first in the line at $\alpha$ and then at $\alpha + 1^\circ$, is the rotation by $2(1^\circ) = 2^\circ$. There are 45 pairs, and rotations about the origin add their angles, so the total is the rotation by $45 \times 2^\circ = 90^\circ$.
+  verify: |
+    def answers():
+        F = lambda d: Matrix([[cos(2*rad(d)), sin(2*rad(d))], [sin(2*rad(d)), -cos(2*rad(d))]]).evalf(50)
+        M = eye(2)
+        for d in range(90):
+            M = F(d)*M
+        assert abs(M.det() - 1) < 1e-30
+        th = (atan2(M[1, 0], M[0, 0])*180/pi).evalf(40) % 360
+        return {"a": nsimplify(th, rational=True, tolerance=1e-25)}
+
+- id: spec.matrices.geometry.area-preserving-diagonal-maps
+  title: "Area-Keeping Matrices That Fix Both Diagonals"
+  skills: { primary: spec.matrices.geometry, secondary: [spec.matrices.composition] }
+  subsection: "Proving results with matrices"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    Find every $2 \times 2$ matrix $M$ that keeps every area the same and maps the line $y = x$ onto itself and the line $y = -x$ onto itself. Justify your answer.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: directions, description: "Translates the line conditions into M(1, 1) = λ(1, 1) and M(1, −1) = μ(1, −1) with λ, μ ≠ 0", points: 2, dimension: reasoning }
+          - { id: solve, description: "Finds M from these, e.g. M = ½[[λ + μ, λ − μ], [λ − μ, λ + μ]] by writing (1, 0) and (0, 1) in terms of (1, 1) and (1, −1)", points: 2, dimension: reasoning }
+          - { id: area, description: "Uses |det M| = 1 to get |λμ| = 1", points: 1, dimension: reasoning }
+          - { id: converse, description: "Checks that every such matrix has both properties", points: 1, dimension: proof }
+          - { id: clear, description: "States the family clearly", points: 1, dimension: clarity }
+  solution: |
+    $M$ maps the line $y = x$ onto itself, so $M\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \lambda\begin{bmatrix} 1 \\ 1 \end{bmatrix}$ for some $\lambda \ne 0$ (not 0, or the line would shrink to a point). Likewise $M\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \mu\begin{bmatrix} 1 \\ -1 \end{bmatrix}$ with $\mu \ne 0$.
+
+    Since $\begin{bmatrix} 1 \\ 0 \end{bmatrix} = \tfrac{1}{2}\left(\begin{bmatrix} 1 \\ 1 \end{bmatrix} + \begin{bmatrix} 1 \\ -1 \end{bmatrix}\right)$ and $\begin{bmatrix} 0 \\ 1 \end{bmatrix} = \tfrac{1}{2}\left(\begin{bmatrix} 1 \\ 1 \end{bmatrix} - \begin{bmatrix} 1 \\ -1 \end{bmatrix}\right)$, the columns of $M$ are
+    $$M = \frac{1}{2}\begin{bmatrix} \lambda + \mu & \lambda - \mu \\ \lambda - \mu & \lambda + \mu \end{bmatrix}, \qquad \det M = \frac{(\lambda + \mu)^2 - (\lambda - \mu)^2}{4} = \lambda\mu.$$
+    Keeping every area means $|\det M| = 1$, so $|\lambda\mu| = 1$.
+
+    Conversely, every such matrix maps $(1, 1)$ to $\lambda(1, 1)$ and $(1, -1)$ to $\mu(1, -1)$, so it maps each line onto itself, and $|\det M| = |\lambda\mu| = 1$.
+
+    So the answer is $M = \dfrac{1}{2}\begin{bmatrix} \lambda + \mu & \lambda - \mu \\ \lambda - \mu & \lambda + \mu \end{bmatrix}$ with $\mu = \pm\dfrac{1}{\lambda}$, $\lambda \ne 0$.
+
+- id: spec.matrices.geometry.one-seventh-triangle
+  title: "The Triangle Cut Out by Three Lines at One Third"
+  skills: { primary: spec.matrices.geometry }
+  subsection: "Determinant as an area scale factor"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    Triangle $ABC$ has area 1. $D$, $E$ and $F$ are the points on the sides $BC$, $CA$ and $AB$ with
+    $$BD : DC = CE : EA = AF : FB = 1 : 2.$$
+    The lines $AD$, $BE$ and $CF$ enclose a smaller triangle. Find its area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{7}', form: [exact] }
+  solution: |
+    **Use a convenient triangle.** Moving the triangle doesn't change any area, so put $A$ at the origin. The matrix $M$ whose columns are $\tfrac{1}{3}\overrightarrow{AB}$ and $\tfrac{1}{3}\overrightarrow{AC}$ maps the triangle $T$ with vertices $(0, 0)$, $(3, 0)$, $(0, 3)$ onto $ABC$. A matrix maps lines to lines and keeps ratios along a line, since $M(P + s(Q - P)) = MP + s(MQ - MP)$. So it maps the points of $T$ that divide its sides $1 : 2$ to $D$, $E$, $F$, and the small triangle of $T$ to the small triangle of $ABC$. Every area is multiplied by the same factor $|\det M|$, so the ratio of the two areas is the same in $T$ as in $ABC$.
+
+    **Work in $T$.** There, $D = (2, 1)$, $E = (0, 2)$ and $F = (1, 0)$. The lines are
+    - $AD$: $y = \dfrac{x}{2}$;
+    - $BE$: $2x + 3y = 6$;
+    - $CF$: $3x + y = 3$.
+
+    Their crossing points are $\left(\tfrac{12}{7}, \tfrac{6}{7}\right)$ ($AD$ and $BE$), $\left(\tfrac{3}{7}, \tfrac{12}{7}\right)$ ($BE$ and $CF$) and $\left(\tfrac{6}{7}, \tfrac{3}{7}\right)$ ($CF$ and $AD$). From the first, the other two are $\left(-\tfrac{9}{7}, \tfrac{6}{7}\right)$ and $\left(-\tfrac{6}{7}, -\tfrac{3}{7}\right)$ away, so the small triangle's area is
+    $$\frac{1}{2}\left|\det\begin{bmatrix} -\tfrac{9}{7} & -\tfrac{6}{7} \\ \tfrac{6}{7} & -\tfrac{3}{7} \end{bmatrix}\right| = \frac{1}{2} \cdot \frac{27 + 36}{49} = \frac{9}{14}.$$
+    $T$ has area $\dfrac{9}{2}$, so the ratio is $\dfrac{9/14}{9/2} = \dfrac{1}{7}$, and the small triangle in $ABC$ has area $\dfrac{1}{7}$.
+  verify: |
+    def answers():
+        s, u = symbols("s u")
+        A, B, C = Matrix([0, 0]), Matrix([3, 0]), Matrix([0, 3])
+        D = B + Rational(1, 3)*(C - B)
+        E = C + Rational(1, 3)*(A - C)
+        F = A + Rational(1, 3)*(B - A)
+        def meet(P1, P2, Q1, Q2):
+            sol = solve(list(P1 + s*(P2 - P1) - Q1 - u*(Q2 - Q1)), [s, u], dict=True)[0]
+            return P1 + sol[s]*(P2 - P1)
+        p, q, r = meet(A, D, B, E), meet(B, E, C, F), meet(C, F, A, D)
+        area = lambda X, Y, Z: abs((Y - X).row_join(Z - X).det())/2
+        return {"a": area(p, q, r)/area(A, B, C)}

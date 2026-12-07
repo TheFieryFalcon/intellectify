@@ -1,0 +1,538 @@
+# Linear systems in two variables (2.2.11): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.linear-systems.matrix-form
+  title: "Writing a System as AX = B"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Writing a system in matrix form"
+  rating: 1050
+  responseSkills: { reading: 1010, calculation: 1000 }
+  variants:
+    - { S: '3x - 2y = 7 \\ x + 4y = -1', e1: '3*x - 2*y - 7', e2: 'x + 4*y + 1', a: 3, b: -2, c: 1, d: 4, p: 7, q: -1 }
+    - { S: '5x + y = 0 \\ 2x - 3y = 8', e1: '5*x + y', e2: '2*x - 3*y - 8', a: 5, b: 1, c: 2, d: -3, p: 0, q: 8 }
+    - { S: '-x + 6y = 2 \\ 4x - y = -3', e1: '-x + 6*y - 2', e2: '4*x - y + 3', a: -1, b: 6, c: 4, d: -1, p: 2, q: -3 }
+  stem: |
+    Write the system as $A\begin{bmatrix} x \\ y \end{bmatrix} = B$:
+    $$\begin{aligned} {{S}} \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $A =$
+      answer: { type: matrix, key: [['{{a}}', '{{b}}'], ['{{c}}', '{{d}}']] }
+    - id: b
+      prompt: $B =$
+      answer: { type: matrix, key: [['{{p}}'], ['{{q}}']] }
+  solution: |
+    Each row of $A$ holds one equation's coefficients of $x$ and $y$, in that order, and $B$ holds the right sides:
+    $$A = \begin{bmatrix} {{a}} & {{b}} \\ {{c}} & {{d}} \end{bmatrix}, \qquad B = \begin{bmatrix} {{p}} \\ {{q}} \end{bmatrix}.$$
+  verify: |
+    def answers(S, e1, e2, a, b, c, d, p, q):
+        x, y = symbols("x y")
+        A, B = linear_eq_to_matrix([sympify(e1), sympify(e2)], [x, y])
+        return {"a": A, "b": B}
+
+- id: spec.matrices.linear-systems.solve-with-given-inverse
+  title: "Solving a System From a Given Inverse"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  stem: |
+    $A^{-1} = \begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix}$. Solve $A\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 3 \\ 4 \end{bmatrix}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    $\begin{bmatrix} x \\ y \end{bmatrix} = A^{-1}\begin{bmatrix} 3 \\ 4 \end{bmatrix} = \begin{bmatrix} 6 - 4 \\ -3 + 4 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        A = Matrix([[2, -1], [-1, 1]]).inv()
+        sol = solve(list(A*Matrix([x, y]) - Matrix([3, 4])), [x, y], dict=True)[0]
+        return {"a": sol[x], "b": sol[y]}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.linear-systems.solve-by-inverse
+  title: "Solving Two Equations With an Inverse Matrix"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { S: '2x + 3y = 8 \\ 3x + 5y = 13', e1: '2*x + 3*y - 8', e2: '3*x + 5*y - 13', I: '\begin{bmatrix} 5 & -3 \\ -3 & 2 \end{bmatrix}', D: 1, X: 1, Y: 2 }
+    - { S: '4x + 3y = 5 \\ 5x + 4y = 7', e1: '4*x + 3*y - 5', e2: '5*x + 4*y - 7', I: '\begin{bmatrix} 4 & -3 \\ -5 & 4 \end{bmatrix}', D: 1, X: -1, Y: 3 }
+    - { S: '3x - y = 9 \\ 5x - 2y = 13', e1: '3*x - y - 9', e2: '5*x - 2*y - 13', I: '\begin{bmatrix} 2 & -1 \\ 5 & -3 \end{bmatrix}', D: -1, X: 5, Y: 6 }
+  stem: |
+    Use an inverse matrix to solve
+    $$\begin{aligned} {{S}} \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{X}}' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '{{Y}}' }
+  solution: |
+    The coefficient matrix has determinant ${{D}}$, so its inverse is ${{I}}$. Multiplying the column of right sides on the left by it gives $x = {{X}}$ and $y = {{Y}}$.
+  verify: |
+    def answers(S, e1, e2, I, D, X, Y):
+        x, y = symbols("x y")
+        A, B = linear_eq_to_matrix([sympify(e1), sympify(e2)], [x, y])
+        assert A.det() == D
+        sol = A.inv()*B
+        return {"a": sol[0], "b": sol[1]}
+
+- id: spec.matrices.linear-systems.no-unique-solution-k
+  title: "Values of k With No Unique Solution"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find every value of $k$ for which the system $kx + 2y = 3$, $8x + ky = 5$ does not have a unique solution.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['4', '-4'] }
+  solution: |
+    The coefficient matrix $\begin{bmatrix} k & 2 \\ 8 & k \end{bmatrix}$ has determinant $k^2 - 16$, which is 0 when $k = \pm 4$. For every other $k$ there is a unique solution.
+  verify: |
+    def answers():
+        k = symbols("k")
+        return {"a": solve(Matrix([[k, 2], [8, k]]).det(), k)}
+
+- id: spec.matrices.linear-systems.ticket-prices
+  title: "Ticket Prices From Two Orders"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Linear systems in context"
+  rating: 1340
+  responseSkills: { reading: 1300, calculation: 1290 }
+  words: { who: person, who2: person }
+  stem: |
+    {{who}} pays \$52 for 3 adult and 2 child tickets to a show. {{who2}} pays \$64 for 2 adult and 5 child tickets. Find the price of each kind of ticket.
+  parts:
+    - id: a
+      prompt: Adult ticket (\$)
+      answer: { type: numeric, key: '12' }
+    - id: b
+      prompt: Child ticket (\$)
+      answer: { type: numeric, key: '8' }
+  solution: |
+    With adult price $x$ and child price $y$ (dollars): $3x + 2y = 52$ and $2x + 5y = 64$, so
+    $$\begin{bmatrix} 3 & 2 \\ 2 & 5 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 52 \\ 64 \end{bmatrix}.$$
+    The determinant is 11, so $\begin{bmatrix} x \\ y \end{bmatrix} = \dfrac{1}{11}\begin{bmatrix} 5 & -2 \\ -2 & 3 \end{bmatrix}\begin{bmatrix} 52 \\ 64 \end{bmatrix} = \dfrac{1}{11}\begin{bmatrix} 132 \\ 88 \end{bmatrix} = \begin{bmatrix} 12 \\ 8 \end{bmatrix}$.
+
+    Adult tickets cost \$12 and child tickets \$8.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        sol = solve([3*x + 2*y - 52, 2*x + 5*y - 64], [x, y], dict=True)[0]
+        return {"a": sol[x], "b": sol[y]}
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.linear-systems.none-or-infinitely-many
+  title: "No Solution or Infinitely Many?"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Consider the system $x + ky = 2$, $kx + 4y = 4$.
+  parts:
+    - id: a
+      prompt: The value of $k$ that gives no solution
+      answer: { type: numeric, key: '-2' }
+    - id: b
+      prompt: The value of $k$ that gives infinitely many solutions
+      answer: { type: numeric, key: '2' }
+  solution: |
+    The determinant is $4 - k^2$, so the solution is unique unless $k = \pm 2$.
+
+    $k = 2$: the equations are $x + 2y = 2$ and $2x + 4y = 4$. The second is twice the first, so they describe the same line: infinitely many solutions.
+
+    $k = -2$: the equations are $x - 2y = 2$ and $-2x + 4y = 4$, that is $x - 2y = -2$. This contradicts the first, so there is no solution.
+  verify: |
+    def answers():
+        x, y, k = symbols("x y k")
+        none, many = [], []
+        for kv in solve(4 - k**2, k):
+            eqs = [x + kv*y - 2, kv*x + 4*y - 4]
+            s = solve(eqs, [x, y], dict=True)
+            (many if s else none).append(kv)
+        assert len(none) == 1 and len(many) == 1
+        return {"a": none[0], "b": many[0]}
+
+- id: spec.matrices.linear-systems.same-line-coefficients
+  title: "Coefficients That Give Infinitely Many Solutions"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    The system $2x + 3y = 5$, $ax + 6y = b$ has infinitely many solutions. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '10' }
+  solution: |
+    Infinitely many solutions means the second equation is a multiple of the first, right side included. The $y$ coefficient doubles from 3 to 6, so the second equation must be $4x + 6y = 10$: $a = 4$ and $b = 10$.
+
+    (The determinant $12 - 3a$ must be 0, which also gives $a = 4$; then $b = 10$ makes the equations agree.)
+  verify: |
+    def answers():
+        a, b, x, y = symbols("a b x y")
+        av = solve(Matrix([[2, 3], [a, 6]]).det(), a)
+        assert len(av) == 1
+        # The second equation must be a multiple of the first, right side included.
+        m = symbols("m")
+        sol = solve([av[0] - 2*m, 6 - 3*m, b - 5*m], [m, b], dict=True)[0]
+        return {"a": av[0], "b": sol[b]}
+
+- id: spec.matrices.linear-systems.solution-in-terms-of-k
+  title: "Solving a System in Terms of k"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    Solve $kx + y = 1$, $x + ky = 2$ for $x$ and $y$ in terms of $k$, where $k \ne \pm 1$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: '\frac{k-2}{k^2-1}', vars: { k: { avoid: [1, -1] } } }
+    - id: b
+      prompt: $y =$
+      answer: { type: expression, key: '\frac{2k-1}{k^2-1}', vars: { k: { avoid: [1, -1] } } }
+  solution: |
+    The coefficient matrix $\begin{bmatrix} k & 1 \\ 1 & k \end{bmatrix}$ has determinant $k^2 - 1 \ne 0$, so
+    $$\begin{bmatrix} x \\ y \end{bmatrix} = \frac{1}{k^2 - 1}\begin{bmatrix} k & -1 \\ -1 & k \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \frac{1}{k^2 - 1}\begin{bmatrix} k - 2 \\ 2k - 1 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        x, y, k = symbols("x y k")
+        sol = solve([k*x + y - 1, x + k*y - 2], [x, y], dict=True)[0]
+        return {"a": sol[x], "b": sol[y]}
+
+- id: spec.matrices.linear-systems.three-lines-concurrent
+  title: "Three Lines Through One Point"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    The lines $2x + y = 5$, $x - y = 1$ and $kx + 3y = 10$ all pass through one point. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '\frac{7}{2}' }
+  solution: |
+    The first two lines meet where $\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \end{bmatrix}$. The determinant is $-3$, so
+    $$\begin{bmatrix} x \\ y \end{bmatrix} = -\frac{1}{3}\begin{bmatrix} -1 & -1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 5 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}.$$
+    The third line passes through $(2, 1)$: $2k + 3 = 10$, so $k = \dfrac{7}{2}$.
+  verify: |
+    def answers():
+        x, y, k = symbols("x y k")
+        p = solve([2*x + y - 5, x - y - 1], [x, y], dict=True)[0]
+        return {"a": solve((k*x + 3*y - 10).subs(p), k)[0]}
+
+- id: spec.matrices.linear-systems.mixing-solutions
+  title: "Mixing Two Salt Solutions"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Linear systems in context"
+  rating: 1400
+  responseSkills: { reading: 1360, calculation: 1350 }
+  words: { who: person }
+  stem: |
+    {{who}} mixes a 20% salt solution with a 50% salt solution to make 30 liters of a 30% salt solution. How many liters of each are used?
+  parts:
+    - id: a
+      prompt: 20% solution (liters)
+      answer: { type: numeric, key: '20' }
+    - id: b
+      prompt: 50% solution (liters)
+      answer: { type: numeric, key: '10' }
+  solution: |
+    Let $x$ liters of the 20% solution and $y$ liters of the 50% solution be used.
+
+    Volume: $x + y = 30$. Salt: $0.2x + 0.5y = 0.3 \times 30 = 9$, or $2x + 5y = 90$.
+
+    $\begin{bmatrix} 1 & 1 \\ 2 & 5 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 30 \\ 90 \end{bmatrix}$, with determinant 3, so $\begin{bmatrix} x \\ y \end{bmatrix} = \dfrac{1}{3}\begin{bmatrix} 5 & -1 \\ -2 & 1 \end{bmatrix}\begin{bmatrix} 30 \\ 90 \end{bmatrix} = \begin{bmatrix} 20 \\ 10 \end{bmatrix}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        sol = solve([x + y - 30, Rational(2, 10)*x + Rational(5, 10)*y - Rational(3, 10)*30], [x, y], dict=True)[0]
+        return {"a": sol[x], "b": sol[y]}
+
+- id: spec.matrices.linear-systems.coefficients-from-solution
+  title: "Finding the Coefficients From a Solution"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    The system $ax + by = 7$, $bx + ay = 8$ has the solution $x = 2$, $y = 1$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '3' }
+  solution: |
+    Substituting $x = 2$, $y = 1$ makes $a$ and $b$ the unknowns: $2a + b = 7$ and $a + 2b = 8$.
+
+    $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\begin{bmatrix} a \\ b \end{bmatrix} = \begin{bmatrix} 7 \\ 8 \end{bmatrix}$, with determinant 3, so $\begin{bmatrix} a \\ b \end{bmatrix} = \dfrac{1}{3}\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 7 \\ 8 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        x, y = 2, 1
+        sol = solve([a*x + b*y - 7, b*x + a*y - 8], [a, b], dict=True)[0]
+        return {"a": sol[a], "b": sol[b]}
+
+- id: spec.matrices.linear-systems.find-the-coding-matrix
+  title: "Recovering a Coding Matrix From Two Pairs"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Linear systems in context"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  stem: |
+    A code turns each pair $(x, y)$ into $M\begin{bmatrix} x \\ y \end{bmatrix}$ for a $2 \times 2$ matrix $M$. The pair $(1, 2)$ is coded as $(5, 11)$, and $(3, 1)$ as $(5, 8)$. Find $M$.
+  parts:
+    - id: a
+      prompt: $M =$
+      answer: { type: matrix, key: [['1', '2'], ['1', '5']] }
+  solution: |
+    Put the two pairs side by side as columns: $M\begin{bmatrix} 1 & 3 \\ 2 & 1 \end{bmatrix} = \begin{bmatrix} 5 & 5 \\ 11 & 8 \end{bmatrix}$, since each column of a product is $M$ times that column.
+
+    $\begin{bmatrix} 1 & 3 \\ 2 & 1 \end{bmatrix}$ has determinant $-5$ and inverse $-\dfrac{1}{5}\begin{bmatrix} 1 & -3 \\ -2 & 1 \end{bmatrix}$. Multiply on the right:
+    $$M = \begin{bmatrix} 5 & 5 \\ 11 & 8 \end{bmatrix}\cdot\left(-\frac{1}{5}\right)\begin{bmatrix} 1 & -3 \\ -2 & 1 \end{bmatrix} = -\frac{1}{5}\begin{bmatrix} -5 & -10 \\ -5 & -25 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 1 & 5 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        M = MatrixSymbol("M", 2, 2).as_explicit()
+        eqs = list(M*Matrix([1, 2]) - Matrix([5, 11])) + list(M*Matrix([3, 1]) - Matrix([5, 8]))
+        sol = solve(eqs, list(M), dict=True)[0]
+        return {"a": M.subs(sol)}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.linear-systems.integer-unique-solutions
+  title: "Integers k Giving a Whole-Number Solution"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find every integer $k$ for which the system $kx + y = 3$, $x + ky = 3$ has exactly one solution, with $x$ and $y$ both integers.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['0', '2', '-2', '-4'] }
+  solution: |
+    The determinant is $k^2 - 1$, so there is exactly one solution only when $k \ne \pm 1$.
+
+    Then $\begin{bmatrix} x \\ y \end{bmatrix} = \dfrac{1}{k^2 - 1}\begin{bmatrix} k & -1 \\ -1 & k \end{bmatrix}\begin{bmatrix} 3 \\ 3 \end{bmatrix} = \dfrac{3(k - 1)}{k^2 - 1}\begin{bmatrix} 1 \\ 1 \end{bmatrix}$, so $x = y = \dfrac{3}{k + 1}$.
+
+    This is an integer when $k + 1$ divides 3: $k + 1 \in \{1, -1, 3, -3\}$, so $k \in \{0, -2, 2, -4\}$. None of these is $\pm 1$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        good = []
+        for kv in range(-50, 51):
+            if Matrix([[kv, 1], [1, kv]]).det() == 0:
+                continue
+            s = solve([kv*x + y - 3, x + kv*y - 3], [x, y], dict=True)[0]
+            if s[x].is_integer and s[y].is_integer:
+                good.append(kv)
+        return {"a": good}
+
+- id: spec.matrices.linear-systems.largest-y-value
+  title: "The Largest Possible Value of y"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    For each real number $k$, the system $x + ky = 1$, $-kx + y = 0$ has a solution $(x, y)$. Find the largest value $y$ can take.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    The determinant is $1 + k^2$, never 0, so there is always one solution:
+    $$\begin{bmatrix} x \\ y \end{bmatrix} = \frac{1}{1 + k^2}\begin{bmatrix} 1 & -k \\ k & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 0 \end{bmatrix} = \frac{1}{1 + k^2}\begin{bmatrix} 1 \\ k \end{bmatrix}.$$
+    So $y = \dfrac{k}{1 + k^2}$. Since $(k - 1)^2 \ge 0$, $1 + k^2 \ge 2k$, so $y \le \dfrac{1}{2}$, with equality at $k = 1$.
+  verify: |
+    def answers():
+        x, y, k = symbols("x y k", real=True)
+        sol = solve([x + k*y - 1, -k*x + y], [x, y], dict=True)[0]
+        return {"a": maximum(sol[y], k, S.Reals)}
+
+- id: spec.matrices.linear-systems.three-equations-consistent
+  title: "Three Equations in Two Unknowns"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find every real $k$ for which the three equations $x + ky = 1$, $kx + y = 1$ and $x + y = k$ have a common solution.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['1', '-2'] }
+  solution: |
+    The first two equations have determinant $1 - k^2$.
+
+    **$k \ne \pm 1$.** They have one solution. Subtracting them gives $(1 - k)(x - y) = 0$, so $x = y$ and then $x = y = \dfrac{1}{1 + k}$. The third equation needs $\dfrac{2}{1 + k} = k$, so $k^2 + k - 2 = 0$ and $k = 1$ or $k = -2$. Only $k = -2$ is allowed here, with $x = y = -1$.
+
+    **$k = 1$.** All three equations are $x + y = 1$: consistent.
+
+    **$k = -1$.** The first two are $x - y = 1$ and $-x + y = 1$, which contradict each other.
+
+    So $k = 1$ or $k = -2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        k = symbols("k")
+        cands = set(solve(Matrix([[1, k], [k, 1]]).det(), k))
+        sol = solve([x + k*y - 1, k*x + y - 1], [x, y], dict=True)[0]
+        cands |= set(v for v in solve(simplify((x + y - k).subs(sol)), k) if v not in cands)
+        good = [kv for kv in cands if solve([x + kv*y - 1, kv*x + y - 1, x + y - kv], [x, y], dict=True)]
+        return {"a": good}
+
+- id: spec.matrices.linear-systems.intersection-on-a-circle
+  title: "Turning Lines That Meet on a Circle"
+  skills: { primary: spec.matrices.linear-systems, secondary: [spec.trigonometry.identities] }
+  subsection: "Solving with the inverse matrix"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1610 }
+  stem: |
+    For each angle $\theta$, the lines $x\cos\theta + y\sin\theta = 1$ and $x\sin\theta - y\cos\theta = 1$ meet at one point. As $\theta$ varies, this point stays on a circle centered at the origin. Find its radius.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{2}', form: [exact] }
+  solution: |
+    The coefficient matrix $\begin{bmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{bmatrix}$ has determinant $-\cos^2\theta - \sin^2\theta = -1$, so its inverse is $-\begin{bmatrix} -\cos\theta & -\sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix} = \begin{bmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{bmatrix}$.
+
+    Then $x = \cos\theta + \sin\theta$ and $y = \sin\theta - \cos\theta$, and
+    $$x^2 + y^2 = 2\cos^2\theta + 2\sin^2\theta = 2.$$
+    The radius is $\sqrt{2}$.
+  verify: |
+    def answers():
+        x, y, t = symbols("x y t", real=True)
+        sol = solve([x*cos(t) + y*sin(t) - 1, x*sin(t) - y*cos(t) - 1], [x, y], dict=True)[0]
+        return {"a": sqrt(trigsimp(sol[x]**2 + sol[y]**2))}
+
+- id: spec.matrices.linear-systems.positive-solution-range
+  title: "When Both Unknowns Are Positive"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Solving with the inverse matrix"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Find every real $k$ for which the system $kx + y = 1$, $x + ky = 2$ has a solution with $x > 0$ and $y > 0$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '\left(-1, \frac{1}{2}\right) \cup (2, \infty)' }
+  solution: |
+    For $k = \pm 1$ the left sides are multiples of each other but the right sides aren't ($x + y = 1$ and $x + y = 2$; $-x + y = 1$ and $x - y = 2$), so there is no solution.
+
+    Otherwise $x = \dfrac{k - 2}{k^2 - 1}$ and $y = \dfrac{2k - 1}{k^2 - 1}$. Mark the sign changes at $k = -1, \tfrac{1}{2}, 1, 2$:
+
+    | $k$ | $k < -1$ | $-1 < k < \tfrac12$ | $\tfrac12 < k < 1$ | $1 < k < 2$ | $k > 2$ |
+    |---|---|---|---|---|---|
+    | $x$ | $-$ | $+$ | $+$ | $-$ | $+$ |
+    | $y$ | $-$ | $+$ | $-$ | $+$ | $+$ |
+
+    At $k = \tfrac12$, $y = 0$, and at $k = 2$, $x = 0$. So $-1 < k < \dfrac{1}{2}$ or $k > 2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        k = symbols("k", real=True)
+        sol = solve([k*x + y - 1, x + k*y - 2], [x, y], dict=True)[0]
+        good = solve_univariate_inequality(sol[x] > 0, k, relational=False) & solve_univariate_inequality(sol[y] > 0, k, relational=False)
+        return {"a": good}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.matrices.linear-systems.homogeneous-nonzero-solution
+  title: "When AX = O Has a Nonzero Solution"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    $A$ is a $2 \times 2$ matrix and $O = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$. Prove that $AX = O$ has a solution $X \ne O$ if and only if $\det A = 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: forward, description: "If det A ≠ 0, shows the only solution is X = A⁻¹O = O", points: 1, dimension: reasoning }
+          - { id: construct, description: "If det A = 0, constructs a nonzero solution (e.g. X = (d, −c) or (b, −a) for A = [[a, b], [c, d]])", points: 2, dimension: reasoning }
+          - { id: zero-case, description: "Handles the case where the constructed X is O (e.g. both candidates zero means A = O, and any X works)", points: 1, dimension: proof }
+          - { id: both, description: "Proves both directions", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$.
+
+    **If $AX = O$ has a nonzero solution, $\det A = 0$.** Contrapositive: if $\det A \ne 0$, then $X = A^{-1}O = O$ is the only solution.
+
+    **If $\det A = 0$, there is a nonzero solution.** Try $X = \begin{bmatrix} d \\ -c \end{bmatrix}$: $AX = \begin{bmatrix} ad - bc \\ cd - dc \end{bmatrix} = O$. Likewise $X = \begin{bmatrix} b \\ -a \end{bmatrix}$ gives $AX = \begin{bmatrix} ab - ba \\ cb - da \end{bmatrix} = O$. If both of these are zero, then $a = b = c = d = 0$, so $A = O$ and $X = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ works. In every case there is a nonzero solution.
+
+- id: spec.matrices.linear-systems.two-scaling-equations
+  title: "Determinant From Two Scaling Equations"
+  skills: { primary: spec.matrices.linear-systems, secondary: [spec.matrices.determinant-inverse] }
+  subsection: "Systems without a unique solution"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    A $2 \times 2$ matrix $A$ has $\det A \ne 0$. The equation $AX = X$ has a solution $X \ne \begin{bmatrix} 0 \\ 0 \end{bmatrix}$, and so does $AX = 2X$. Find $\det A$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $AX = tX$ means $(A - tI)X = O$, which has a nonzero solution exactly when $\det(A - tI) = 0$. So $t = 1$ and $t = 2$ both make $\det(A - tI) = 0$.
+
+    With $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$,
+    $$\det(A - tI) = (a - t)(d - t) - bc = t^2 - (a + d)t + \det A.$$
+    This quadratic in $t$ has roots 1 and 2, so it is $(t - 1)(t - 2) = t^2 - 3t + 2$, and its constant term gives $\det A = 2$.
+  verify: |
+    def answers():
+        a, b, c, d, t, tr, de = symbols("a b c d t tr de")
+        A = Matrix([[a, b], [c, d]])
+        p = expand((A - t*eye(2)).det())
+        # det(A − tI) = t² − (a + d)t + det A; both t = 1 and t = 2 make it 0.
+        assert expand(p - (t**2 - (a + d)*t + A.det())) == 0
+        q = t**2 - tr*t + de
+        r = solve([q.subs(t, 1), q.subs(t, 2)], [tr, de], dict=True)[0]
+        # A concrete matrix with both properties has this determinant.
+        B = Matrix([[1, 1], [0, 2]])
+        assert (B - eye(2)).det() == 0 and (B - 2*eye(2)).det() == 0 and B.det() == r[de]
+        return {"a": r[de]}
+
+- id: spec.matrices.linear-systems.reachable-but-not
+  title: "A System Solvable for One Right Side but Not Another"
+  skills: { primary: spec.matrices.linear-systems }
+  subsection: "Systems without a unique solution"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    Find every $2 \times 2$ matrix $A$ for which $AX = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$ has a solution but $AX = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$ has none. Justify your answer.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: singular, description: "Shows det A = 0, since otherwise every right side has a solution", points: 1, dimension: reasoning }
+          - { id: rows, description: "Shows the possible values of AX all lie along one direction (e.g. with det A = 0 the rows are proportional, or AX = x·(first column) + y·(second column) with parallel columns)", points: 2, dimension: reasoning }
+          - { id: form, description: "Deduces that direction is (1, 2), so A = [[a, b], [2a, 2b]] with a and b not both 0", points: 2, dimension: proof }
+          - { id: check, description: "Checks that every such A works (reaches (1, 2), never (2, 1))", points: 1, dimension: proof }
+          - { id: clear, description: "States the answer clearly", points: 1, dimension: clarity }
+  solution: |
+    If $\det A \ne 0$, then $AX = B$ has a solution for every $B$, so $\det A = 0$. And $A \ne O$, since $OX = O$ never gives $\begin{bmatrix} 1 \\ 2 \end{bmatrix}$.
+
+    Write $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$. Then $AX = x\begin{bmatrix} a \\ c \end{bmatrix} + y\begin{bmatrix} b \\ d \end{bmatrix}$. Since $ad = bc$, the two columns are parallel (one is a multiple of the other, or zero), so every value of $AX$ is a multiple of one nonzero column $\mathbf{v}$, and every multiple of $\mathbf{v}$ is reached.
+
+    $\begin{bmatrix} 1 \\ 2 \end{bmatrix}$ is reached, so $\mathbf{v}$ is parallel to it: both columns are multiples of $\begin{bmatrix} 1 \\ 2 \end{bmatrix}$. Then $\begin{bmatrix} 2 \\ 1 \end{bmatrix}$, which isn't parallel to it, is never reached.
+
+    So the matrices are exactly $A = \begin{bmatrix} a & b \\ 2a & 2b \end{bmatrix}$ with $a$ and $b$ not both 0.

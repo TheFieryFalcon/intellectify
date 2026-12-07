@@ -7,7 +7,7 @@ terms:
 ---
 ## Key ideas
 
-**Converses.** Several circle results also work backwards. They are how you prove that points lie on a circle (are **concyclic**):
+**Converses.** Several circle results also work backward. They are how you prove that points lie on a circle (are **concyclic**):
 - If $\angle ACB = 90^\circ$, then $C$ lies on the circle with diameter $AB$ (converse of the angle in a semicircle).
 - If a quadrilateral's opposite angles add to $180^\circ$, it is cyclic (converse of the cyclic quadrilateral theorem).
 - If segment $AB$ subtends equal angles at $C$ and $D$ on the same side of $AB$, then $A$, $B$, $C$ and $D$ are concyclic (converse of angles on the same arc).
@@ -33,7 +33,7 @@ draw:
   - { type: circle, center: O, radius: 2, dashed: true, color: muted }
 ```
 
-*Why the converses hold (sketch for the first):* the circle through $A$, $B$ and $C$ is fixed. If $D$ were inside it, $\angle ADB$ would be larger than $\angle ACB$; if outside, smaller. Equal angles force $D$ onto the circle. This is a proof by contradiction.
+*Why the converses hold (a sketch for equal angles on the same side):* the circle through $A$, $B$ and $C$ is fixed. If $D$ were inside it, $\angle ADB$ would be larger than $\angle ACB$; if outside, smaller. Equal angles force $D$ onto the circle. This is a proof by contradiction.
 
 **Solving problems.** Most problems combine several results. The useful facts so far:
 
@@ -52,7 +52,7 @@ draw:
 
 1. Draw a large, clear diagram. Mark the given angles and lengths, and every radius, tangent and right angle you can.
 2. Chase angles: write each new angle on the diagram with its reason. Use letters for unknowns when needed.
-3. For "prove that…" questions, work out what you need to show (e.g. two equal angles, or opposite angles adding to $180^\circ$), then build a chain of reasons towards it.
+3. For "prove that…" questions, work out what you need to show (e.g. two equal angles, or opposite angles adding to $180^\circ$), then build a chain of reasons toward it.
 4. To prove points are concyclic, use one of the converses above.
 
 ## Worked examples

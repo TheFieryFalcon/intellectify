@@ -86,11 +86,11 @@ draw:
   - { type: text, at: [4.8, -1], text: '\text{3 apples}', pos: c }
 ```
 
-1. Write 6 dots (apples) and 2 dividers in a row, 8 symbols in all. For example, ••|•|••• means the children get 2, 1 and 3 apples.
+1. Write 6 dots (apples) and 2 dividers in a row, 8 symbols in all. For example, ○○|○|○○○ means the children get 2, 1 and 3 apples.
 2. Each sharing matches exactly one row, decided by where the 2 dividers sit among the 8 places.
 3. So there are $\binom{8}{2} = 28$ ways.
 
 ## Watch out
 - Don't multiply by $r!$ unless the selected objects are then put in order.
 - "At least one" is usually easiest as total minus none.
-- Adding cases such as "2 women" and "3 women" is fine. Don't also count them as overlapping.
+- When you split into cases, make them separate (exactly 2 women, exactly 3 women) so nothing is counted twice.

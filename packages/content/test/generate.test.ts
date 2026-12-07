@@ -73,6 +73,13 @@ describe("prompt", () => {
     expect(text).toContain("export const Question = z.object");
   });
 
+  it("asks for honest ratings: the tier is a target for the question, never rounded into", () => {
+    const text = systemPrompt(root, []);
+    expect(text).toContain("Never round a rating up into the band.");
+    expect(text).not.toContain("change the question, never the rating");
+    expect(text).toContain("Unit 2 (trigonometry, matrices, real and complex numbers):");
+  });
+
   it("splits a question file into questions without the comments between them", () => {
     const qs = rawQuestions("# head\n- id: a\n  x: 1\n\n# ── Tier 2 ──\n- id: b\n  y: 2\n");
     expect(qs).toEqual([

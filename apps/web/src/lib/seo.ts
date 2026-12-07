@@ -1,9 +1,12 @@
 /**
  * Search (SPEC §16.5b): the site's address, its description and the structured data on the home page.
- * app.html carries the same description (a test keeps them equal); the Worker serves robots.txt and the
+ * The layout writes the description tag; the public pages are prerendered with it. The Worker serves robots.txt and the
  * sitemap (worker/lib/robots.ts).
  */
 export const SITE = "https://intellectify.net";
+
+/** The home page's title in search results. */
+export const SITE_TITLE = "Intellectify: WACE ATAR Study App for Western Australia";
 
 export const SITE_DESCRIPTION =
   "Practice WACE ATAR Mathematics Specialist skill by skill, from first steps to harder than any exam, with adaptive questions, instant checking and marked written answers.";

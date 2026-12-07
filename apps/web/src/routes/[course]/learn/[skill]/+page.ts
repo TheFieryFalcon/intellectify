@@ -1,8 +1,16 @@
-import { indexSkills } from "$lib/content";
+import { indexSkills, loadTutorial } from "$lib/content";
 
-/** The tutorial's description for search results: the skill's summary (SPEC §3.1, §16.5b). */
-export async function load({ parent, params }) {
+// Rendered at build time, the tutorial included, so search engines read it without running the app (SPEC §16.5b).
+export const ssr = true;
+export const prerender = true;
+
+/** The tutorial, and its title and description for search results and link previews: the skill's summary (SPEC §3.1). */
+export async function load({ parent, params, fetch }) {
   const { course } = await parent();
   const skill = indexSkills(course).get(params.skill)?.skill;
-  return { meta: { description: skill?.summary ? `${skill.name}: ${skill.summary}` : undefined } };
+  const tutorial = await loadTutorial(fetch, course.id, params.skill).catch(() => null);
+  return {
+    tutorial,
+    meta: { title: skill ? `Tutorial: ${skill.name}` : undefined, description: skill?.summary ? `${skill.name}: ${skill.summary}` : undefined },
+  };
 }

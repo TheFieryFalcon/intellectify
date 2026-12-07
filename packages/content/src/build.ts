@@ -6,6 +6,7 @@ import { dateOfDay, parseTermWeek, SKILL_SIZE, terms as ruleTerms, tierOf, type 
 import { z } from "zod";
 import { fillTemplate, wordParams, type WordLists, type WordPicks } from "./template.js";
 import { diagramErrors } from "./diagram-check.js";
+import { mathTextErrors } from "./text-check.js";
 import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
 import { loadTutorials, type Tutorial } from "./tutorials.js";
@@ -296,7 +297,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
         for (const params of q.variants ?? [{}]) {
           const filled = fillTemplate(q, { ...params, ...wordParams(q.words, firstPicks, words) });
           const texts = [filled.stem, filled.solution, ...filled.parts.flatMap((p) => [p.prompt ?? "", ...(p.options ?? []).map((o) => o.text)])];
-          for (const t of texts) for (const e of diagramErrors(t)) errors.push(`${where}${q.variants ? ` variant ${JSON.stringify(params)}` : ""}: ${e}`);
+          for (const t of texts) for (const e of [...diagramErrors(t), ...mathTextErrors(t)]) errors.push(`${where}${q.variants ? ` variant ${JSON.stringify(params)}` : ""}: ${e}`);
           for (const p of filled.parts) {
             if (p.answer && p.options && (p.answer.type === "mcq" || p.answer.type === "multi-select")) {
               const ids = new Set(p.options.map((o) => o.id));

@@ -1,0 +1,369 @@
+# Rational and irrational numbers (2.3.2, 2.3.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.real-complex.rational-irrational.fraction-to-terminating
+  title: "A Fraction as a Terminating Decimal"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Fractions to decimals"
+  rating: 1030
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { p: 3, q: 8, v: '0.375' }
+    - { p: 7, q: 16, v: '0.4375' }
+    - { p: 9, q: 40, v: '0.225' }
+  stem: |
+    Write $\dfrac{ {{p}} }{ {{q}} }$ as a decimal.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The denominator {{q}} has only 2 and 5 as prime factors, so the decimal terminates: $\dfrac{ {{p}} }{ {{q}} } = {{v}}$.
+  verify: |
+    def answers(p, q, v):
+        return {"a": Rational(p, q)}
+
+- id: spec.real-complex.rational-irrational.single-repeat-to-fraction
+  title: "A Recurring Decimal as a Fraction"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Recurring decimals to fractions"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { d: '0.\overline{4}', blk: 4, len: 1, v: '\frac{4}{9}' }
+    - { d: '0.\overline{7}', blk: 7, len: 1, v: '\frac{7}{9}' }
+    - { d: '0.\overline{27}', blk: 27, len: 2, v: '\frac{3}{11}' }
+  stem: |
+    Write ${{d}}$ as a fraction in lowest terms.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [simplified-fraction] }
+  solution: |
+    Let $x = {{d}}$. Multiplying by $10^{ {{len}} }$ shifts the decimal by one repeating block; subtracting $x$ leaves $(10^{ {{len}} } - 1)x = {{blk}}$. So $x = {{v}}$.
+  verify: |
+    def answers(d, blk, len, v):
+        # Sum the geometric series blk/10^len + blk/10^(2len) + …
+        r = Rational(1, 10**len)
+        return {"a": blk*r / (1 - r)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.real-complex.rational-irrational.delayed-repeat-to-fraction
+  title: "Writing 0.2363636… as a Fraction"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Recurring decimals to fractions"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Write $0.2\overline{36}$ as a fraction in lowest terms.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{13}{55}', form: [simplified-fraction] }
+  solution: |
+    Let $x = 0.2\overline{36}$. Then $10x = 2.\overline{36}$ and $1000x = 236.\overline{36}$.
+
+    Subtracting, $990x = 234$, so $x = \dfrac{234}{990} = \dfrac{13}{55}$.
+  verify: |
+    def answers():
+        r = Rational(1, 100)
+        return {"a": Rational(2, 10) + Rational(36, 1000) / (1 - r)}
+
+- id: spec.real-complex.rational-irrational.twentieth-digit
+  title: "The 20th Decimal Digit of 3/7"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Fractions to decimals"
+  rating: 1280
+  responseSkills: { calculation: 1230, reasoning: 1270 }
+  stem: |
+    Find the 20th digit after the decimal point in $\dfrac{3}{7}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\dfrac{3}{7} = 0.\overline{428571}$, with a repeating block of 6 digits. Since $20 = 3 \times 6 + 2$, the 20th digit is the 2nd digit of the block: 2.
+  verify: |
+    def answers():
+        return {"a": (3*10**20 // 7) % 10}
+
+- id: spec.real-complex.rational-irrational.root-two-proof
+  title: "Proving √2 Is Irrational"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Irrationality by contradiction"
+  rating: 1350
+  bookwork: true
+  responseSkills: { reasoning: 1340, proof: 1340, clarity: 1300 }
+  stem: |
+    Prove that $\sqrt{2}$ is irrational.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes √2 = p/q with p, q positive integers and the fraction in lowest terms", points: 1, dimension: proof }
+          - { id: p-even, description: "Deduces p² = 2q², so p² and p are even, with a reason for p even", points: 1, dimension: reasoning }
+          - { id: q-even, description: "Substitutes p = 2k to show q is even too", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Names the contradiction with lowest terms and concludes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose $\sqrt{2} = \dfrac{p}{q}$ with $p, q$ positive integers and the fraction in lowest terms.
+
+    Then $p^2 = 2q^2$, so $p^2$ is even. If $p$ were odd, $p^2$ would be odd, so $p$ is even: $p = 2k$.
+
+    Then $4k^2 = 2q^2$, so $q^2 = 2k^2$ is even, and $q$ is even.
+
+    So 2 divides both $p$ and $q$, contradicting lowest terms. Hence $\sqrt{2}$ is irrational.
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.real-complex.rational-irrational.root-three-proof
+  title: "Proving √3 Is Irrational"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Irrationality by contradiction"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370 }
+  stem: |
+    Prove that $\sqrt{3}$ is irrational.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes √3 = p/q in lowest terms", points: 1, dimension: proof }
+          - { id: lemma, description: "Proves that 3 | p² forces 3 | p (e.g. (3k ± 1)² leaves remainder 1)", points: 2, dimension: reasoning }
+          - { id: both, description: "Shows 3 divides both p and q", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Names the contradiction with lowest terms and concludes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    First, if $3 \mid n^2$ then $3 \mid n$: otherwise $n = 3k \pm 1$ and $n^2 = 9k^2 \pm 6k + 1$ leaves remainder 1.
+
+    Suppose $\sqrt{3} = \dfrac{p}{q}$ in lowest terms. Then $p^2 = 3q^2$, so $3 \mid p^2$ and $3 \mid p$. Write $p = 3k$: $9k^2 = 3q^2$, so $q^2 = 3k^2$, and $3 \mid q$.
+
+    So 3 divides both $p$ and $q$, contradicting lowest terms. Hence $\sqrt{3}$ is irrational.
+
+- id: spec.real-complex.rational-irrational.power-of-two-equals-five
+  title: "The Number x With 2ˣ = 5 Is Irrational"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Irrationality by contradiction"
+  rating: 1410
+  responseSkills: { reasoning: 1400, proof: 1400, clarity: 1360 }
+  stem: |
+    $x$ is the real number with $2^x = 5$. Prove that $x$ is irrational.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: positive, description: "Notes x > 0 (since 2ˣ > 1), so it would be p/q with p, q positive integers", points: 1, dimension: reasoning }
+          - { id: power, description: "Raises both sides to the power q to get 2ᵖ = 5^q", points: 1, dimension: reasoning }
+          - { id: parity, description: "Finds the contradiction: 2ᵖ is even and 5^q is odd", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out and concluded", points: 1, dimension: clarity }
+  solution: |
+    $2^x = 5 > 1$, so $x > 0$. Suppose $x = \dfrac{p}{q}$ with $p, q$ positive integers.
+
+    Then $2^{p/q} = 5$, and raising both sides to the power $q$ gives $2^p = 5^q$. With $p \ge 1$, $2^p$ is even, but $5^q$ is a product of odd numbers, so it is odd. This is a contradiction, so $x$ is irrational.
+
+- id: spec.real-complex.rational-irrational.count-terminating-unit-fractions
+  title: "Which Unit Fractions Terminate"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Fractions to decimals"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    For how many integers $n$ from 2 to 30 is $\dfrac{1}{n}$ a terminating decimal?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    $\dfrac{1}{n}$ is in lowest terms, so it terminates exactly when $n$ has no prime factors other than 2 and 5. From 2 to 30 these are $2, 4, 5, 8, 10, 16, 20, 25$: 8 values.
+  verify: |
+    def answers():
+        def terminates(n):
+            # Long division: stop when the remainder is 0, or report a repeat.
+            r, seen = 1, set()
+            while r and r not in seen:
+                seen.add(r)
+                r = (r*10) % n
+            return r == 0
+        return {"a": sum(1 for n in range(2, 31) if terminates(n))}
+
+- id: spec.real-complex.rational-irrational.two-digit-block
+  title: "The Smallest n With a Two-Digit Repeating Block"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Recurring decimals to fractions"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Find the smallest integer $n > 1$ for which $\dfrac{1}{n} = 0.\overline{ab}$, a decimal that repeats from the point with a shortest repeating block of exactly two digits.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '11' }
+  solution: |
+    $0.\overline{ab} = \dfrac{\overline{ab}}{99}$, where $\overline{ab}$ is the two-digit number. So $\dfrac{1}{n} = \dfrac{\overline{ab}}{99}$, giving $n \cdot \overline{ab} = 99$: $n$ is a factor of 99, so $n \in \{3, 9, 11, 33, 99\}$.
+
+    $\dfrac{1}{3} = 0.\overline{3}$ and $\dfrac{1}{9} = 0.\overline{1}$ have one-digit blocks. $\dfrac{1}{11} = 0.\overline{09}$ works, so $n = 11$.
+  verify: |
+    def answers():
+        def block(n):
+            # Pure repetition from the point means 10^k ≡ 1 (mod n); return the shortest k, or None.
+            for k in range(1, n + 1):
+                if (10**k - 1) % n == 0:
+                    return k
+            return None
+        n = 2
+        while block(n) != 2:
+            n += 1
+        return {"a": n}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.real-complex.rational-irrational.cubic-without-rational-roots
+  title: "r³ + r + 1 = 0 Has No Rational Solution"
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Irrationality by contradiction"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530, synthesis: 1560 }
+  stem: |
+    Prove that no rational number $r$ satisfies $r^3 + r + 1 = 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes r = p/q in lowest terms and clears fractions: p³ + pq² + q³ = 0", points: 1, dimension: proof }
+          - { id: parity, description: "Notes p and q aren't both even (lowest terms), leaving the cases by parity", points: 1, dimension: reasoning }
+          - { id: cases, description: "Shows the left side is odd in every remaining case (both odd; p even, q odd; p odd, q even)", points: 2, dimension: reasoning }
+          - { id: contradiction, description: "Concludes an odd number can't be 0, so no rational r works", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose $r = \dfrac{p}{q}$ in lowest terms. Multiplying $r^3 + r + 1 = 0$ by $q^3$: $p^3 + pq^2 + q^3 = 0$.
+
+    In lowest terms $p$ and $q$ aren't both even. Check the other cases:
+    - both odd: odd + odd + odd is odd;
+    - $p$ even, $q$ odd: even + even + odd is odd;
+    - $p$ odd, $q$ even: odd + even + even is odd.
+
+    In every case $p^3 + pq^2 + q^3$ is odd, so it can't be 0. This contradiction shows no rational $r$ satisfies the equation.
+
+- id: spec.real-complex.rational-irrational.terminating-proper-fractions
+  title: "Terminating Fractions in Lowest Terms"
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.real-complex.number-proofs] }
+  subsection: "Fractions to decimals"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, synthesis: 1470 }
+  stem: |
+    How many fractions $\dfrac{m}{n}$ in lowest terms, with $1 \le m < n \le 20$, are terminating decimals?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '31' }
+  solution: |
+    In lowest terms, $\dfrac{m}{n}$ terminates exactly when $n$ has no prime factors except 2 and 5: $n \in \{2, 4, 5, 8, 10, 16, 20\}$.
+
+    For each $n$, count $m < n$ with no common factor with $n$:
+    - $n = 2$: 1; $n = 4$: $m = 1, 3$, so 2; $n = 5$: 4; $n = 8$: the odd $m$, 4.
+    - $n = 10$: $m = 1, 3, 7, 9$, so 4; $n = 16$: the odd $m$, 8; $n = 20$: $m = 1, 3, 7, 9, 11, 13, 17, 19$, so 8.
+
+    Total $1 + 2 + 4 + 4 + 4 + 8 + 8 = 31$.
+  verify: |
+    def answers():
+        from math import gcd
+        def terminates(m, n):
+            r, seen = m % n, set()
+            while r and r not in seen:
+                seen.add(r)
+                r = (r*10) % n
+            return r == 0
+        return {"a": sum(1 for n in range(2, 21) for m in range(1, n) if gcd(m, n) == 1 and terminates(m, n))}
+
+- id: spec.real-complex.rational-irrational.block-shorter-than-denominator
+  title: "The Repeating Block Is Shorter Than the Denominator"
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.combinatorics.pigeonhole] }
+  subsection: "Fractions to decimals"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1560, clarity: 1520, synthesis: 1550 }
+  stem: |
+    $p$ and $q$ are positive integers. Prove that the decimal for $\dfrac{p}{q}$ either terminates or has a repeating block of at most $q - 1$ digits.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: remainders, description: "Describes long division: each new digit comes from a remainder in {0, 1, …, q − 1}, and the next remainder depends only on the current one", points: 2, dimension: reasoning }
+          - { id: zero, description: "Handles remainder 0: the decimal terminates", points: 1, dimension: reasoning }
+          - { id: pigeonhole, description: "Otherwise, uses the pigeonhole principle on q − 1 possible nonzero remainders to find a repeat within the first q remainders", points: 2, dimension: proof }
+          - { id: block, description: "Concludes the digits repeat from there with a block of at most q − 1 digits", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    In long division, each step takes the current remainder $r$, forms $10r$, writes down the digit $\lfloor 10r/q \rfloor$ and passes on the new remainder $10r - q\lfloor 10r/q \rfloor$, which is in $\{0, 1, \ldots, q - 1\}$. The digit and the next remainder depend only on $r$.
+
+    If a remainder is ever 0, every later digit is 0: the decimal terminates.
+
+    Otherwise every remainder is one of the $q - 1$ values $1, \ldots, q - 1$. Among the first $q$ remainders (after the decimal point starts), two are equal by the pigeonhole principle, say at steps $i < j$ with $j - i \le q - 1$. From step $i$ on, the process repeats what it did from step $j$, so the digits repeat with a block of $j - i \le q - 1$ digits.
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.real-complex.rational-irrational.root-n-irrational
+  title: "√n Is Irrational Unless n Is a Perfect Square"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Irrationality by contradiction"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700 }
+  stem: |
+    $n$ is a positive integer that is not a perfect square. Prove that $\sqrt{n}$ is irrational.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes √n = p/q with p, q positive integers, so p² = nq²", points: 1, dimension: proof }
+          - { id: exponents, description: "Uses prime factorizations: every prime appears to an even power in p² and q²", points: 2, dimension: reasoning }
+          - { id: n-square, description: "Deduces every prime appears to an even power in n, so n is a perfect square", points: 2, dimension: reasoning }
+          - { id: contradiction, description: "Names the contradiction and concludes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose $\sqrt{n} = \dfrac{p}{q}$ with $p, q$ positive integers. Then $p^2 = nq^2$.
+
+    Write each side as a product of primes (which can be done in only one way). In $p^2$, each prime appears to an even power (twice its power in $p$), and likewise in $q^2$. For each prime, its power in $n$ is its power in $p^2$ minus its power in $q^2$: even minus even, so even.
+
+    A positive integer whose primes all have even powers is a perfect square: $n = \left(\prod \text{prime}^{\text{half the power}}\right)^2$. That contradicts the assumption, so $\sqrt{n}$ is irrational.
+
+- id: spec.real-complex.rational-irrational.cos-twenty-irrational
+  title: "cos 20° Is Irrational"
+  skills: { primary: spec.real-complex.rational-irrational, secondary: [spec.trigonometry.identities] }
+  subsection: "Irrationality by contradiction"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750, clarity: 1710, synthesis: 1740 }
+  stem: |
+    Prove that $\cos 20^\circ$ is irrational.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: cubic, description: "Uses cos 3x = 4cos³x − 3cos x with x = 20° to get 8c³ − 6c − 1 = 0", points: 2, dimension: reasoning }
+          - { id: divisibility, description: "With c = p/q in lowest terms, derives 8p³ − 6pq² = q³ (or similar) and deduces p | 1 and q | 8", points: 2, dimension: reasoning }
+          - { id: check, description: "Checks every remaining candidate ±1, ±1/2, ±1/4, ±1/8 fails", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes cos 20° is irrational", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $c = \cos 20^\circ$. From $\cos 3x = 4\cos^3 x - 3\cos x$ with $x = 20^\circ$: $4c^3 - 3c = \cos 60^\circ = \tfrac{1}{2}$, so $8c^3 - 6c - 1 = 0$.
+
+    Suppose $c = \dfrac{p}{q}$ in lowest terms with $q > 0$. Multiplying by $q^3$: $8p^3 - 6pq^2 = q^3$.
+    - $p$ divides the left side, so $p \mid q^3$. Any prime factor of $p$ would then divide $q$, impossible in lowest terms, so $p = \pm 1$.
+    - $q$ divides $q^3 + 6pq^2 = 8p^3$, and shares no prime with $p$, so $q \mid 8$.
+
+    So $c \in \{\pm 1, \pm\tfrac{1}{2}, \pm\tfrac{1}{4}, \pm\tfrac{1}{8}\}$. Checking $8c^3 - 6c - 1$: $1, -3, -3, 1, -\tfrac{19}{8}, \tfrac{3}{8}, -\tfrac{111}{64}, -\tfrac{17}{64}$ for $c = 1, -1, \tfrac12, -\tfrac12, \tfrac14, -\tfrac14, \tfrac18, -\tfrac18$. None is 0, a contradiction. So $\cos 20^\circ$ is irrational.
+
+- id: spec.real-complex.rational-irrational.irrational-power-rational
+  title: "An Irrational Power of an Irrational Can Be Rational"
+  skills: { primary: spec.real-complex.rational-irrational }
+  subsection: "Irrationality by contradiction"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    Prove that there are irrational numbers $a$ and $b$ such that $a^b$ is rational. (You don't need to find which pair works.)
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: candidate, description: "Considers a well-chosen number such as √2^√2", points: 2, dimension: reasoning }
+          - { id: cases, description: "Splits into the cases where it is rational and where it is irrational", points: 1, dimension: proof }
+          - { id: second, description: "In the irrational case, raises it to the power √2 to get (√2^√2)^√2 = √2² = 2", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes a suitable pair exists in both cases", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $x = \sqrt{2}^{\sqrt{2}}$.
+
+    **If $x$ is rational:** take $a = b = \sqrt{2}$, both irrational, with $a^b = x$ rational.
+
+    **If $x$ is irrational:** take $a = x$ and $b = \sqrt{2}$. Then $a^b = \left(\sqrt{2}^{\sqrt{2}}\right)^{\sqrt{2}} = \sqrt{2}^{\sqrt{2}\cdot\sqrt{2}} = \sqrt{2}^2 = 2$, rational.
+
+    Either way such a pair exists.

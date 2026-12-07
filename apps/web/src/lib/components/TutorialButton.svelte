@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { setGlossarySkill } from "$lib/glossary.svelte";
   /**
    * The skill's tutorial beside the question (SPEC §16.4): a side panel on computers, a bottom sheet on
    * phones. It doesn't block the question, so the student can read and answer at once.
@@ -8,6 +9,7 @@
   import { stuck } from "$lib/iterate.svelte";
 
   let { course, skill }: { course: CourseBundle; skill: string } = $props();
+  setGlossarySkill(() => skill);
 
   const entry = $derived(indexSkills(course).get(skill));
   const uid = `tut-${Math.random().toString(36).slice(2, 9)}`;

@@ -99,7 +99,8 @@ Reply with exactly one fenced \`\`\`yaml block holding a YAML list of the new qu
 - \`title\`: title case, says what the problem is about, no placeholders, unique in the course (a different wording from every existing title listed).
 - \`skills.primary\` is the skill you are given. Use \`secondary\` only for a genuinely cross-skill question at Tier 4–5, naming suggested-first skills you are given, and then tag \`synthesis\`.
 - \`subsection\`: exactly one of the skill's subsections, spelled as given.
-- \`rating\`: inside the requested tier's band, set by the rating criteria below. If a question you wrote rates outside the band, change the question, never the rating. When unsure between two ratings, choose the lower and add \`ratingNote: <why>\` to the question; it becomes a comment for the reviewer.
+- \`rating\`: set by the rating criteria below, judging the question you wrote, not the tier you were asked for. Aim each question at the requested band; if it rates below it, make the question harder, and if you can't, keep the lower rating. Never round a rating up into the band. When unsure between two ratings, choose the lower.
+- \`ratingNote\`: for every question, one line naming its hardest step and the calibration anchor it is closest to, with that anchor's rating. It becomes a comment for the reviewer.
 - Leave out \`status\`, \`version\` and \`pool\` (new questions are practice questions).
 - Auto-marked questions: every computed answer needs \`verify\` code that recomputes it from scratch with SymPy (never by returning the key you typed), for every variant. Numeric questions normally come with 3–12 pre-generated variants whose numbers give clean answers; templates fill \`{{name}}\` from a variant.
 - Written questions: every part has a \`rubric\` instead of an \`answer\`; criteria name response-skill dimensions, and each dimension is in \`responseSkills\`. No \`verify\` is needed when nothing is computed.

@@ -45,7 +45,7 @@ const RULES = [
   [/^scripts\//, {}],
   [/^packages\/checker\//, { units: ["checker"], content: true, verify: true }],
   [/^packages\/content\/src\/(verify|verify-core|schema|template)\.ts$/, { units: ["content"], content: true, verify: true }],
-  [/^packages\/content\/src\/(build|cli|diagram|diagram-check|expr|tutorials|reviews|achievements|economy|question-index|index)\.ts$/, { units: ["content"], content: true }],
+  [/^packages\/content\/src\/(build|cli|diagram|diagram-check|text-check|expr|tutorials|reviews|achievements|economy|question-index|index)\.ts$/, { units: ["content"], content: true }],
   [/^packages\/content\//, { units: ["content"] }],
   [/^packages\/engine\//, { units: ["engine"], content: true }],
   // The worker imports two web files.

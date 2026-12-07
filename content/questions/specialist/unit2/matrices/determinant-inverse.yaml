@@ -1,0 +1,649 @@
+# 2×2 determinants, inverses and matrix equations (2.2.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.matrices.determinant-inverse.determinant
+  title: "Determinant of a 2×2 Matrix"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { M: '\begin{bmatrix} 4 & 3 \\ 2 & 5 \end{bmatrix}', m: '[[4,3],[2,5]]', v: 14 }
+    - { M: '\begin{bmatrix} -3 & 2 \\ 5 & -1 \end{bmatrix}', m: '[[-3,2],[5,-1]]', v: -7 }
+    - { M: '\begin{bmatrix} 6 & -4 \\ 3 & -2 \end{bmatrix}', m: '[[6,-4],[3,-2]]', v: 0 }
+    - { M: '\begin{bmatrix} 7 & 1 \\ -2 & 3 \end{bmatrix}', m: '[[7,1],[-2,3]]', v: 23 }
+  stem: |
+    Find $\det A$ for $A = {{M}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $\det A = ad - bc = {{v}}$: the product down the leading diagonal minus the product of the other two entries.
+  verify: |
+    def answers(M, m, v):
+        return {"a": Matrix(sympify(m)).det()}
+
+- id: spec.matrices.determinant-inverse.which-is-singular
+  title: "Spotting the Singular Matrix"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Singular matrices"
+  rating: 1120
+  responseSkills: { calculation: 1070, reasoning: 1110 }
+  stem: |
+    Which of these matrices has no inverse?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\begin{bmatrix} 2 & 6 \\ 1 & 3 \end{bmatrix}$' }
+        - { id: b, text: '$\begin{bmatrix} 2 & 6 \\ 3 & 1 \end{bmatrix}$' }
+        - { id: c, text: '$\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$' }
+        - { id: d, text: '$\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    A matrix has no inverse exactly when its determinant is 0. The determinants are $6 - 6 = 0$, $2 - 18 = -16$, $1 - 4 = -3$ and $0 - 1 = -1$. Only the first is singular.
+
+- id: spec.matrices.determinant-inverse.inverse
+  title: "Inverse of a 2×2 Matrix"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { M: '\begin{bmatrix} 3 & 5 \\ 1 & 2 \end{bmatrix}', m: '[[3,5],[1,2]]', d: 1, p: '2', q: '-5', r: '-1', s: '3' }
+    - { M: '\begin{bmatrix} 4 & 7 \\ 1 & 2 \end{bmatrix}', m: '[[4,7],[1,2]]', d: 1, p: '2', q: '-7', r: '-1', s: '4' }
+    - { M: '\begin{bmatrix} 2 & 3 \\ 1 & 1 \end{bmatrix}', m: '[[2,3],[1,1]]', d: -1, p: '-1', q: '3', r: '1', s: '-2' }
+    - { M: '\begin{bmatrix} 4 & 2 \\ 3 & 2 \end{bmatrix}', m: '[[4,2],[3,2]]', d: 2, p: '1', q: '-1', r: '-\frac{3}{2}', s: '2' }
+  stem: |
+    Find the inverse of $A = {{M}}$.
+  parts:
+    - id: a
+      prompt: $A^{-1} =$
+      answer: { type: matrix, key: [['{{p}}', '{{q}}'], ['{{r}}', '{{s}}']] }
+  solution: |
+    $\det A = {{d}}$. Swap the leading-diagonal entries, negate the other two and divide by the determinant:
+    $$A^{-1} = \begin{bmatrix} {{p}} & {{q}} \\ {{r}} & {{s}} \end{bmatrix}.$$
+  verify: |
+    def answers(M, m, d, p, q, r, s):
+        return {"a": Matrix(sympify(m)).inv()}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.matrices.determinant-inverse.singular-values-of-k
+  title: "Values of k That Make a Matrix Singular"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Singular matrices"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Find every value of $k$ for which $\begin{bmatrix} k & 3 \\ 4 & k + 1 \end{bmatrix}$ has no inverse.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['3', '-4'] }
+  solution: |
+    No inverse means the determinant is 0: $k(k + 1) - 12 = 0$, so $k^2 + k - 12 = (k + 4)(k - 3) = 0$, giving $k = 3$ or $k = -4$.
+  verify: |
+    def answers():
+        k = symbols("k")
+        return {"a": solve(Matrix([[k, 3], [4, k + 1]]).det(), k)}
+
+- id: spec.matrices.determinant-inverse.solve-ax-equals-b
+  title: "Solving AX = B for a 2×2 Matrix X"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    $A = \begin{bmatrix} 3 & 1 \\ 5 & 2 \end{bmatrix}$ and $B = \begin{bmatrix} 4 & 1 \\ 7 & 3 \end{bmatrix}$. Find the matrix $X$ with $AX = B$.
+  parts:
+    - id: a
+      prompt: $X =$
+      answer: { type: matrix, key: [['1', '-1'], ['1', '4']] }
+  solution: |
+    $\det A = 6 - 5 = 1$, so $A^{-1} = \begin{bmatrix} 2 & -1 \\ -5 & 3 \end{bmatrix}$.
+
+    Multiply on the left: $X = A^{-1}B = \begin{bmatrix} 2 & -1 \\ -5 & 3 \end{bmatrix}\begin{bmatrix} 4 & 1 \\ 7 & 3 \end{bmatrix} = \begin{bmatrix} 1 & -1 \\ 1 & 4 \end{bmatrix}$.
+  verify: |
+    def answers():
+        X = MatrixSymbol("X", 2, 2).as_explicit()
+        A = Matrix([[3, 1], [5, 2]])
+        B = Matrix([[4, 1], [7, 3]])
+        sol = solve(list(A*X - B), list(X), dict=True)[0]
+        return {"a": X.subs(sol)}
+
+- id: spec.matrices.determinant-inverse.solve-xa-equals-b
+  title: "Solving XA = B"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1360
+  responseSkills: { calculation: 1310, reasoning: 1350 }
+  stem: |
+    $A = \begin{bmatrix} 2 & 1 \\ 3 & 2 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 0 \\ 4 & 3 \end{bmatrix}$. Find the matrix $X$ with $XA = B$.
+  parts:
+    - id: a
+      prompt: $X =$
+      answer: { type: matrix, key: [['2', '-1'], ['-1', '2']] }
+  solution: |
+    $\det A = 4 - 3 = 1$, so $A^{-1} = \begin{bmatrix} 2 & -1 \\ -3 & 2 \end{bmatrix}$.
+
+    $X$ sits to the left of $A$, so multiply on the right by $A^{-1}$: $X = BA^{-1} = \begin{bmatrix} 1 & 0 \\ 4 & 3 \end{bmatrix}\begin{bmatrix} 2 & -1 \\ -3 & 2 \end{bmatrix} = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$.
+  verify: |
+    def answers():
+        X = MatrixSymbol("X", 2, 2).as_explicit()
+        A = Matrix([[2, 1], [3, 2]])
+        B = Matrix([[1, 0], [4, 3]])
+        sol = solve(list(X*A - B), list(X), dict=True)[0]
+        return {"a": X.subs(sol)}
+
+- id: spec.matrices.determinant-inverse.inverse-of-product
+  title: "Inverse of a Product From the Two Inverses"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  stem: |
+    $A^{-1} = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ and $B^{-1} = \begin{bmatrix} 3 & 0 \\ 1 & 1 \end{bmatrix}$. Find $(AB)^{-1}$.
+  parts:
+    - id: a
+      answer: { type: matrix, key: [['3', '6'], ['1', '3']] }
+  solution: |
+    $(AB)^{-1} = B^{-1}A^{-1}$, in reverse order:
+    $$\begin{bmatrix} 3 & 0 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 6 \\ 1 & 3 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        A = Matrix([[1, 2], [0, 1]]).inv()
+        B = Matrix([[3, 0], [1, 1]]).inv()
+        return {"a": (A*B).inv()}
+
+- id: spec.matrices.determinant-inverse.decode-a-pair
+  title: "Decoding a Matrix-Coded Pair"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1360
+  responseSkills: { reading: 1320, calculation: 1310 }
+  stem: |
+    A code turns each pair of numbers $(x, y)$ into $A\begin{bmatrix} x \\ y \end{bmatrix}$, where $A = \begin{bmatrix} 3 & 1 \\ 5 & 2 \end{bmatrix}$. A coded pair arrives as $(49, 85)$. Find the original pair.
+  parts:
+    - id: a
+      prompt: $(x, y) =$
+      answer: { type: vector, key: ['13', '10'] }
+  solution: |
+    Solve $A\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 49 \\ 85 \end{bmatrix}$. $\det A = 1$, so $A^{-1} = \begin{bmatrix} 2 & -1 \\ -5 & 3 \end{bmatrix}$ and
+    $$\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 2 & -1 \\ -5 & 3 \end{bmatrix}\begin{bmatrix} 49 \\ 85 \end{bmatrix} = \begin{bmatrix} 13 \\ 10 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        sol = solve(list(Matrix([[3, 1], [5, 2]])*Matrix([x, y]) - Matrix([49, 85])), [x, y], dict=True)[0]
+        return {"a": [sol[x], sol[y]]}
+
+- id: spec.matrices.determinant-inverse.always-invertible
+  title: "A Matrix That Always Has an Inverse"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  stem: |
+    $A = \begin{bmatrix} k & k + 1 \\ k - 1 & k \end{bmatrix}$.
+  parts:
+    - id: a
+      prompt: $\det A =$
+      answer: { type: expression, key: '1', vars: { k: {} } }
+    - id: b
+      prompt: $A^{-1} =$
+      answer: { type: matrix, key: [['k', '-k-1'], ['1-k', 'k']], vars: { k: {} } }
+  solution: |
+    $\det A = k^2 - (k + 1)(k - 1) = k^2 - (k^2 - 1) = 1$, so $A$ has an inverse for every $k$:
+    $$A^{-1} = \begin{bmatrix} k & -k - 1 \\ 1 - k & k \end{bmatrix}.$$
+  verify: |
+    def answers():
+        k = symbols("k")
+        A = Matrix([[k, k + 1], [k - 1, k]])
+        return {"a": simplify(A.det()), "b": simplify(A.inv())}
+
+- id: spec.matrices.determinant-inverse.product-invertible
+  title: "If AB Has an Inverse, So Do A and B"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Singular matrices"
+  rating: 1330
+  responseSkills: { reasoning: 1320, proof: 1320, clarity: 1280 }
+  stem: |
+    $A$ and $B$ are $2 \times 2$ matrices and $AB$ has an inverse. Prove that $A$ and $B$ both have inverses.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: det, description: "Uses that AB has an inverse to get det(AB) ≠ 0", points: 1, dimension: reasoning }
+          - { id: product, description: "Uses det(AB) = det A det B to conclude neither determinant is 0, so both have inverses", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $AB$ has an inverse, so $\det(AB) \ne 0$. Since $\det(AB) = \det A \det B$, neither $\det A$ nor $\det B$ is 0. So both $A$ and $B$ have inverses.
+
+# ─────────────── Tier 3 ───────────────
+- id: spec.matrices.determinant-inverse.solve-axb-equals-c
+  title: "Solving AXB = C"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $A = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$, $B = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ and $C = \begin{bmatrix} 3 & 5 \\ 2 & 3 \end{bmatrix}$. Find $X$ with $AXB = C$.
+  parts:
+    - id: a
+      prompt: $X =$
+      answer: { type: matrix, key: [['1', '1'], ['1', '0']] }
+  solution: |
+    Multiply on the left by $A^{-1}$ and on the right by $B^{-1}$: $X = A^{-1}CB^{-1}$.
+
+    $A^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$ and $B^{-1} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}$ (both determinants are 1).
+
+    $A^{-1}C = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}$, so $X = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}$.
+  verify: |
+    def answers():
+        X = MatrixSymbol("X", 2, 2).as_explicit()
+        A = Matrix([[2, 1], [1, 1]])
+        B = Matrix([[1, 1], [0, 1]])
+        C = Matrix([[3, 5], [2, 3]])
+        sol = solve(list(A*X*B - C), list(X), dict=True)[0]
+        return {"a": X.subs(sol)}
+
+- id: spec.matrices.determinant-inverse.determinants-of-combinations
+  title: "Determinants of 2A⁻¹ and A²B⁻¹"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    $A$ and $B$ are $2 \times 2$ matrices with $\det A = 3$ and $\det B = -2$.
+  parts:
+    - id: a
+      prompt: $\det(2A^{-1}) =$
+      answer: { type: numeric, key: '\frac{4}{3}' }
+    - id: b
+      prompt: $\det(A^2B^{-1}) =$
+      answer: { type: numeric, key: '-\frac{9}{2}' }
+  solution: |
+    (a) For a $2 \times 2$ matrix, $\det(kM) = k^2\det M$, and $\det(A^{-1}) = \dfrac{1}{\det A}$. So $\det(2A^{-1}) = 4 \times \dfrac{1}{3} = \dfrac{4}{3}$.
+
+    (b) $\det(A^2B^{-1}) = (\det A)^2 \times \dfrac{1}{\det B} = \dfrac{9}{-2} = -\dfrac{9}{2}$.
+  verify: |
+    def answers():
+        # Any matrices with these determinants give the same values; check two different pairs.
+        out = []
+        for A, B in [(Matrix([[3, 0], [0, 1]]), Matrix([[1, 0], [0, -2]])), (Matrix([[2, 1], [1, 2]]), Matrix([[1, 3], [1, 1]]))]:
+            assert A.det() == 3 and B.det() == -2
+            out.append(((2*A.inv()).det(), (A**2*B.inv()).det()))
+        assert out[0] == out[1]
+        return {"a": out[0][0], "b": out[0][1]}
+
+- id: spec.matrices.determinant-inverse.self-inverse-values
+  title: "When a Matrix Is Its Own Inverse"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    $A = \begin{bmatrix} k & 2 \\ -3 & -k \end{bmatrix}$. Find every value of $k$ for which $A^{-1} = A$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['\sqrt{7}', '-\sqrt{7}'], form: [exact] }
+  solution: |
+    $A^{-1} = A$ means $A^2 = I$. Here $A^2 = \begin{bmatrix} k^2 - 6 & 0 \\ 0 & k^2 - 6 \end{bmatrix} = (k^2 - 6)I$, so we need $k^2 - 6 = 1$: $k = \pm\sqrt{7}$.
+
+    (Using the inverse formula instead: $\det A = 6 - k^2$ and $A^{-1} = \dfrac{1}{6 - k^2}\begin{bmatrix} -k & -2 \\ 3 & k \end{bmatrix}$, which equals $A$ when $6 - k^2 = -1$.)
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        A = Matrix([[k, 2], [-3, -k]])
+        eqs = [e for e in expand(A*A - eye(2)) if e != 0]
+        return {"a": [s[k] for s in solve(eqs, k, dict=True)]}
+
+- id: spec.matrices.determinant-inverse.x-on-both-sides
+  title: "Solving AX = 3X + B"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    $A = \begin{bmatrix} 5 & 2 \\ 4 & 3 \end{bmatrix}$ and $B = \begin{bmatrix} 2 & 6 \\ 4 & 4 \end{bmatrix}$. Find the matrix $X$ with $AX = 3X + B$.
+  parts:
+    - id: a
+      prompt: $X =$
+      answer: { type: matrix, key: [['1', '1'], ['0', '2']] }
+  solution: |
+    Collect the $X$ terms: $AX - 3IX = B$, so $(A - 3I)X = B$ with $A - 3I = \begin{bmatrix} 2 & 2 \\ 4 & 0 \end{bmatrix}$.
+
+    $\det(A - 3I) = -8$, so $(A - 3I)^{-1} = -\dfrac{1}{8}\begin{bmatrix} 0 & -2 \\ -4 & 2 \end{bmatrix} = \begin{bmatrix} 0 & \tfrac{1}{4} \\ \tfrac{1}{2} & -\tfrac{1}{4} \end{bmatrix}$.
+
+    $X = (A - 3I)^{-1}B = \begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}$.
+  verify: |
+    def answers():
+        X = MatrixSymbol("X", 2, 2).as_explicit()
+        A = Matrix([[5, 2], [4, 3]])
+        B = Matrix([[2, 6], [4, 4]])
+        sol = solve(list(A*X - 3*X - B), list(X), dict=True)[0]
+        return {"a": X.subs(sol)}
+
+- id: spec.matrices.determinant-inverse.same-determinant-as-inverse
+  title: "A Matrix With the Same Determinant as Its Inverse"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    $A = \begin{bmatrix} x & 2 \\ 1 & x \end{bmatrix}$. Find every real $x$ for which $\det A = \det(A^{-1})$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['1', '-1', '\sqrt{3}', '-\sqrt{3}'], form: [exact] }
+  solution: |
+    $\det(A^{-1}) = \dfrac{1}{\det A}$, so we need $\det A = \dfrac{1}{\det A}$, that is $(\det A)^2 = 1$ and $\det A = \pm 1$.
+
+    $\det A = x^2 - 2$. Then $x^2 - 2 = 1$ gives $x = \pm\sqrt{3}$, and $x^2 - 2 = -1$ gives $x = \pm 1$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        A = Matrix([[x, 2], [1, x]])
+        d = A.det()
+        return {"a": solve(simplify(d - A.inv().det()) * d, x)}
+
+- id: spec.matrices.determinant-inverse.product-rule-proof
+  title: "Proving det(AB) = det A det B"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1380
+  responseSkills: { reasoning: 1370, proof: 1370, clarity: 1330 }
+  stem: |
+    Prove that $\det(AB) = \det A \det B$ for all $2 \times 2$ matrices $A$ and $B$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: product, description: "Writes A and B with general entries and finds AB correctly", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands det(AB) and cancels the terms that don't survive (e.g. the abpq-type terms cancel in pairs)", points: 2, dimension: reasoning }
+          - { id: factor, description: "Shows the result equals (ad − bc)(ps − qr)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ and $B = \begin{bmatrix} p & q \\ r & s \end{bmatrix}$. Then $AB = \begin{bmatrix} ap + br & aq + bs \\ cp + dr & cq + ds \end{bmatrix}$ and
+    $$\det(AB) = (ap + br)(cq + ds) - (aq + bs)(cp + dr).$$
+    Expanding, the terms $apcq$ and $brds$ appear in both products and cancel, leaving
+    $$apds + brcq - aqdr - bscp = ad(ps - qr) - bc(ps - qr) = (ad - bc)(ps - qr) = \det A \det B.$$
+
+- id: spec.matrices.determinant-inverse.find-b-from-product-inverse
+  title: "Finding B From A and (AB)⁻¹"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $A = \begin{bmatrix} 1 & 2 \\ 1 & 3 \end{bmatrix}$ and $(AB)^{-1} = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$. Find $B$.
+  parts:
+    - id: a
+      prompt: $B =$
+      answer: { type: matrix, key: [['5', '-7'], ['-2', '3']] }
+  solution: |
+    Inverting the given matrix (determinant 1): $AB = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$.
+
+    Then $B = A^{-1}(AB)$ with $A^{-1} = \begin{bmatrix} 3 & -2 \\ -1 & 1 \end{bmatrix}$:
+    $$B = \begin{bmatrix} 3 & -2 \\ -1 & 1 \end{bmatrix}\begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 5 & -7 \\ -2 & 3 \end{bmatrix}.$$
+  verify: |
+    def answers():
+        B = MatrixSymbol("B", 2, 2).as_explicit()
+        A = Matrix([[1, 2], [1, 3]])
+        sol = solve(list(A*B*Matrix([[2, 1], [1, 1]]) - eye(2)), list(B), dict=True)[0]
+        return {"a": B.subs(sol)}
+
+- id: spec.matrices.determinant-inverse.scaled-by-k
+  title: "Columns Scaled by a Matrix"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Singular matrices"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.
+  parts:
+    - id: a
+      prompt: Find every number $k$ for which $A - kI$ has no inverse.
+      answer: { type: set, key: ['2', '5'] }
+    - id: b
+      prompt: For the larger value of $k$, find $t$ so that $X = \begin{bmatrix} 1 \\ t \end{bmatrix}$ satisfies $AX = kX$.
+      answer: { type: numeric, key: '1' }
+  solution: |
+    (a) $A - kI = \begin{bmatrix} 4 - k & 1 \\ 2 & 3 - k \end{bmatrix}$ has determinant $(4 - k)(3 - k) - 2 = k^2 - 7k + 10 = (k - 2)(k - 5)$. It is singular for $k = 2$ and $k = 5$.
+
+    (b) $AX = 5X$ means $\begin{bmatrix} 4 + t \\ 2 + 3t \end{bmatrix} = \begin{bmatrix} 5 \\ 5t \end{bmatrix}$. The first row gives $t = 1$, and the second agrees: $2 + 3 = 5$.
+  verify: |
+    def answers():
+        k, t = symbols("k t")
+        A = Matrix([[4, 1], [2, 3]])
+        ks = solve((A - k*eye(2)).det(), k)
+        big = max(ks)
+        sol = solve(list(A*Matrix([1, t]) - big*Matrix([1, t])), t, dict=True)
+        assert len(sol) == 1
+        return {"a": ks, "b": sol[0][t]}
+
+- id: spec.matrices.determinant-inverse.inverse-as-combination
+  title: "Writing A⁻¹ as pA + qI"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$. Find the numbers $p$ and $q$ with $A^{-1} = pA + qI$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: $q =$
+      answer: { type: numeric, key: '-\frac{5}{2}' }
+  solution: |
+    $\det A = 4 - 6 = -2$, so $A^{-1} = -\dfrac{1}{2}\begin{bmatrix} 4 & -2 \\ -3 & 1 \end{bmatrix} = \begin{bmatrix} -2 & 1 \\ \tfrac{3}{2} & -\tfrac{1}{2} \end{bmatrix}$.
+
+    $pA + qI = \begin{bmatrix} p + q & 2p \\ 3p & 4p + q \end{bmatrix}$. Matching the top-right entries, $2p = 1$, so $p = \dfrac{1}{2}$; then $p + q = -2$ gives $q = -\dfrac{5}{2}$. The other entries check: $3p = \dfrac{3}{2}$ and $4p + q = -\dfrac{1}{2}$.
+  verify: |
+    def answers():
+        p, q = symbols("p q")
+        A = Matrix([[1, 2], [3, 4]])
+        sol = solve(list(A.inv() - (p*A + q*eye(2))), [p, q], dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][p], "b": sol[0][q]}
+
+# ─────────────── Tier 4 ───────────────
+- id: spec.matrices.determinant-inverse.cancel-with-inverse
+  title: "A Non-Singular Matrix With A² = 3A"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Singular matrices"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    A $2 \times 2$ matrix $A$ has an inverse and satisfies $A^2 = 3A$. Find $\det A$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '9' }
+  solution: |
+    Multiply both sides of $A^2 = 3A$ on the left by $A^{-1}$: $A = 3I$. So $A = \begin{bmatrix} 3 & 0 \\ 0 & 3 \end{bmatrix}$ and $\det A = 9$.
+
+    (Without the inverse this fails: $A = \begin{bmatrix} 3 & 0 \\ 0 & 0 \end{bmatrix}$ also has $A^2 = 3A$, but it is singular.)
+  verify: |
+    def answers():
+        a, b, c, d = symbols("a b c d")
+        A = Matrix([[a, b], [c, d]])
+        sols = solve(list(A*A - 3*A), [a, b, c, d], dict=True)
+        dets = {simplify(A.det().subs(s)) for s in sols}
+        nonzero = [v for v in dets if v != 0]
+        assert len(nonzero) == 1
+        return {"a": nonzero[0]}
+
+- id: spec.matrices.determinant-inverse.left-inverse-is-two-sided
+  title: "AB = I Forces BA = I"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1520
+  responseSkills: { reasoning: 1510, proof: 1510, clarity: 1470 }
+  stem: |
+    $A$ and $B$ are $2 \times 2$ matrices with $AB = I$. Prove that $BA = I$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: exists, description: "Shows A has an inverse (e.g. det A det B = det I = 1, so det A ≠ 0)", points: 2, dimension: reasoning }
+          - { id: equal, description: "Shows B = A⁻¹ (e.g. multiply AB = I on the left by A⁻¹)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Concludes BA = A⁻¹A = I", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, without assuming BA = I along the way", points: 1, dimension: clarity }
+  solution: |
+    Taking determinants, $\det A \det B = \det I = 1$, so $\det A \ne 0$ and $A^{-1}$ exists.
+
+    Multiply $AB = I$ on the left by $A^{-1}$: $A^{-1}AB = A^{-1}$, so $B = A^{-1}$.
+
+    Then $BA = A^{-1}A = I$.
+
+- id: spec.matrices.determinant-inverse.nilpotent-inverse
+  title: "Inverting I − A When A³ = O"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    A square matrix $A$ satisfies $A^3 = O$. Prove that $I - A$ has an inverse, and write the inverse in terms of $I$ and $A$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: guess, description: "Finds a candidate inverse (e.g. I + A + A², by analogy with 1 − x³ = (1 − x)(1 + x + x²))", points: 2, dimension: reasoning }
+          - { id: check, description: "Multiplies out to show the product with I − A is I, in both orders or noting the factors commute", points: 2, dimension: proof }
+          - { id: clear, description: "States the inverse clearly", points: 1, dimension: clarity }
+  solution: |
+    For numbers, $1 - x^3 = (1 - x)(1 + x + x^2)$. Try the same with matrices:
+    $$(I - A)(I + A + A^2) = I + A + A^2 - A - A^2 - A^3 = I - A^3 = I.$$
+    Multiplying in the other order gives the same terms, so $(I + A + A^2)(I - A) = I$ too.
+
+    So $I - A$ has an inverse, $(I - A)^{-1} = I + A + A^2$.
+
+- id: spec.matrices.determinant-inverse.integer-inverse-test
+  title: "When an Integer Matrix Has an Integer Inverse"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    $A$ is a $2 \times 2$ matrix with integer entries. Prove that $A$ has an inverse with integer entries if and only if $\det A = 1$ or $\det A = -1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: if, description: "Shows that det A = ±1 gives an inverse with integer entries (e.g. from the inverse formula)", points: 1, dimension: reasoning }
+          - { id: onlyif, description: "For the converse, uses det A × det(A⁻¹) = 1 with both determinants integers", points: 2, dimension: reasoning }
+          - { id: finish, description: "Concludes the only integers whose product is 1 give det A = ±1", points: 1, dimension: proof }
+          - { id: both, description: "Proves both directions", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **If.** With $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ and $\det A = \pm 1$, $A^{-1} = \pm\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$, which has integer entries.
+
+    **Only if.** Suppose $A^{-1}$ has integer entries. Determinants of integer matrices are integers, so $\det A$ and $\det(A^{-1})$ are integers. Since $AA^{-1} = I$, $\det A \det(A^{-1}) = 1$. Two integers with product 1 are both 1 or both $-1$, so $\det A = \pm 1$.
+
+- id: spec.matrices.determinant-inverse.count-invertible-small-entries
+  title: "How Many Matrices With Entries 0, 1, 2 Are Invertible"
+  skills: { primary: spec.matrices.determinant-inverse, secondary: [spec.combinatorics.counting-principles] }
+  subsection: "Singular matrices"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  stem: |
+    Each entry of a $2 \times 2$ matrix is 0, 1 or 2. How many of these matrices have an inverse?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '50' }
+  solution: |
+    There are $3^4 = 81$ matrices. Count the singular ones, where $ad = bc$.
+
+    The product of two entries from $\{0, 1, 2\}$ is 0 in 5 ways, 1 in 1 way ($1 \cdot 1$), 2 in 2 ways ($1 \cdot 2$, $2 \cdot 1$) and 4 in 1 way.
+
+    So $ad = bc$ in $5^2 + 1^2 + 2^2 + 1^2 = 31$ ways, and $81 - 31 = 50$ matrices have an inverse.
+  verify: |
+    def answers():
+        from itertools import product as cart
+        return {"a": sum(1 for a, b, c, d in cart(range(3), repeat=4) if a*d - b*c != 0)}
+
+# ─────────────── Tier 5 ───────────────
+- id: spec.matrices.determinant-inverse.anticommuting-square-roots
+  title: "Determinant of A + B When AB = −BA"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770 }
+  stem: |
+    $A$ and $B$ are $2 \times 2$ matrices with $A^2 = B^2 = I$ and $AB = -BA$. Find $\det(A + B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-2' }
+  solution: |
+    $(A + B)^2 = A^2 + AB + BA + B^2 = I + O + I = 2I$, so $(\det(A + B))^2 = \det(2I) = 4$ and $\det(A + B) = \pm 2$.
+
+    Write $M = A + B$, so $M^2 = 2I$, and let $M = \begin{bmatrix} p & q \\ r & s \end{bmatrix}$. The off-diagonal entries of $M^2$ are $q(p + s)$ and $r(p + s)$.
+    - If $p + s \ne 0$, then $q = r = 0$ and $p^2 = s^2 = 2$ with $p = s$, so $M = \pm\sqrt{2}I$. Then $B = \pm\sqrt{2}I - A$ commutes with $A$, so $AB = BA = -AB$, giving $AB = O$. But $\det A \det B = (\pm 1)(\pm 1) \ne 0$, a contradiction.
+    - So $p + s = 0$, and $M^2 = (p^2 + qr)I = 2I$. Then $\det M = ps - qr = -p^2 - qr = -2$.
+
+    For example, $A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ and $B = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ give $A + B = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, with determinant $-2$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        vals = set()
+        # A reflection-type matrix and a second one turned a quarter turn further: A² = B² = I and AB = −BA.
+        for th in [0, pi/6, pi/5, 1]:
+            A = Matrix([[cos(2*th), sin(2*th)], [sin(2*th), -cos(2*th)]])
+            B = Matrix([[cos(2*th + pi/2), sin(2*th + pi/2)], [sin(2*th + pi/2), -cos(2*th + pi/2)]])
+            assert simplify(A*A - eye(2)) == zeros(2) and simplify(B*B - eye(2)) == zeros(2)
+            assert simplify(A*B + B*A) == zeros(2)
+            vals.add(simplify((A + B).det()))
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+- id: spec.matrices.determinant-inverse.no-real-square-root
+  title: "A Diagonal Matrix With No Real Square Root"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    Prove that no $2 \times 2$ matrix $X$ with real entries satisfies $X^2 = \begin{bmatrix} -1 & 0 \\ 0 & -4 \end{bmatrix}$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: commute, description: "Finds a useful relation, such as X commuting with X² = D (XD = X·X² = X²·X = DX)", points: 2, dimension: reasoning }
+          - { id: diagonal, description: "Deduces that X is diagonal (e.g. comparing XD and DX gives −4b = −b, so b = 0, and likewise c = 0)", points: 2, dimension: reasoning }
+          - { id: contradiction, description: "Concludes that the top-left entry x of X would need x² = −1, impossible for real x", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $D = \begin{bmatrix} -1 & 0 \\ 0 & -4 \end{bmatrix}$ and suppose $X^2 = D$ with $X = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ real.
+
+    $X$ commutes with $X^2$: $XD = X^3 = DX$. Now $XD = \begin{bmatrix} -a & -4b \\ -c & -4d \end{bmatrix}$ and $DX = \begin{bmatrix} -a & -b \\ -4c & -4d \end{bmatrix}$. So $-4b = -b$ and $-c = -4c$, giving $b = c = 0$.
+
+    Then $X^2 = \begin{bmatrix} a^2 & 0 \\ 0 & d^2 \end{bmatrix}$, and $a^2 = -1$ has no real solution. So no such $X$ exists.
+
+    (The determinant alone can't settle it: $\det D = 4 > 0$, so $(\det X)^2 = 4$ is possible.)
+
+- id: spec.matrices.determinant-inverse.integer-inverse-family
+  title: "When [[1, k], [k, 1]] Has an Integer Inverse"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    Prove that the only real number $k$ for which $\begin{bmatrix} 1 & k \\ k & 1 \end{bmatrix}$ has an inverse with integer entries is $k = 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: inverse, description: "Finds the inverse, (1/(1 − k²))[[1, −k], [−k, 1]], for k ≠ ±1", points: 1, dimension: reasoning }
+          - { id: integers, description: "Sets m = 1/(1 − k²) and n = −km as integers and derives a relation such as n² = m(m − 1)", points: 2, dimension: reasoning }
+          - { id: squares, description: "Shows m(m − 1) is a perfect square only when it is 0 (it lies strictly between consecutive squares otherwise)", points: 2, dimension: proof }
+          - { id: finish, description: "Concludes k = 0, and checks that k = 0 works", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    For $k = \pm 1$ the determinant $1 - k^2$ is 0, so there is no inverse. Otherwise
+    $$A^{-1} = \frac{1}{1 - k^2}\begin{bmatrix} 1 & -k \\ -k & 1 \end{bmatrix}.$$
+    Suppose its entries are integers: $m = \dfrac{1}{1 - k^2}$ and $n = -km$, with $m \ne 0$. Then $k = -\dfrac{n}{m}$ and $k^2 = 1 - \dfrac{1}{m} = \dfrac{m - 1}{m}$, so $\dfrac{n^2}{m^2} = \dfrac{m - 1}{m}$, that is $n^2 = m(m - 1)$.
+
+    If $m \ge 2$, then $(m - 1)^2 < m(m - 1) < m^2$, so $m(m - 1)$ is not a perfect square. If $m \le -1$, write $m = -j$ with $j \ge 1$: $m(m - 1) = j(j + 1)$ lies strictly between $j^2$ and $(j + 1)^2$. So $m = 1$, giving $n = 0$ and $k = 0$.
+
+    Finally, $k = 0$ works: $A = I$, whose inverse is $I$.

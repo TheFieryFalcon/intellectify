@@ -1,10 +1,11 @@
 <script lang="ts">
   import { renderMarkdown } from "$lib/markdown";
-  import { glossaryTerms } from "$lib/glossary.svelte";
+  import { glossarySkill, glossaryTerms } from "$lib/glossary.svelte";
 
   /** `glossary={false}` for a student's own writing: no definition hovers, the line breaks they typed are kept, and HTML-like text shows as typed. */
   let { text, inline = false, glossary = true }: { text: string; inline?: boolean; glossary?: boolean } = $props();
-  const html = $derived(renderMarkdown(text, { inline, breaks: !glossary, escapeHtml: !glossary, glossary: glossary ? glossaryTerms() : undefined }));
+  const skill = glossarySkill();
+  const html = $derived(renderMarkdown(text, { inline, breaks: !glossary, escapeHtml: !glossary, glossary: glossary ? glossaryTerms() : undefined, skill: skill() }));
 </script>
 
 {#if inline}

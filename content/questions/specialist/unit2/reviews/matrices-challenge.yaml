@@ -1,0 +1,312 @@
+# Section Challenge: Matrices (2.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: spec.matrices.ch.glide-five-times
+  title: "Five Steps of a Mirror-and-Slide"
+  pool: challenge
+  skills: { primary: spec.matrices.composition, secondary: [spec.matrices.transformations] }
+  subsection: "Composing transformations"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    $G$ reflects a point in the $x$-axis and then translates it by $\begin{bmatrix} 2 \\ 0 \end{bmatrix}$. The circle $x^2 + (y - 1)^2 = 1$ has $G$ applied to it five times in a row. Find the equation of the final image.
+  parts:
+    - id: a
+      answer: { type: equation, key: '(x - 10)^2 + (y + 1)^2 = 1', vars: { x: {}, y: {} } }
+  solution: |
+    $G(x, y) = (x + 2, -y)$. Applying it twice gives $(x + 4, y)$: a translation by 4. So $G^4$ is the translation by 8, and $G^5(x, y) = (x + 10, -y)$.
+
+    The circle's center $(0, 1)$ goes to $(10, -1)$, and the radius stays 1: $(x - 10)^2 + (y + 1)^2 = 1$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        G = lambda P: Matrix([[1, 0], [0, -1]])*P + Matrix([2, 0])
+        P = Matrix([x, y])
+        for _ in range(5):
+            P = G(P)
+        X, Y = symbols("X Y")
+        back = solve([X - P[0], Y - P[1]], [x, y], dict=True)[0]
+        return {"a": Eq(expand(back[x]**2 + (back[y] - 1)**2).subs({X: x, Y: y}), 1)}
+
+- id: spec.matrices.ch.fibonacci-power
+  title: "The Twelfth Power of [[1, 1], [1, 0]]"
+  pool: challenge
+  skills: { primary: spec.matrices.arithmetic }
+  subsection: "Matrix multiplication"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    $A = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}$. Find the top-left entry of $A^{12}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '233' }
+  solution: |
+    Square repeatedly: $A^2 = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$, $A^4 = \begin{bmatrix} 5 & 3 \\ 3 & 2 \end{bmatrix}$, $A^8 = \begin{bmatrix} 34 & 21 \\ 21 & 13 \end{bmatrix}$.
+
+    $A^{12} = A^8A^4$ has top-left entry $34(5) + 21(3) = 233$.
+
+    (Each power is $\begin{bmatrix} F_{n+1} & F_n \\ F_n & F_{n-1} \end{bmatrix}$, where $1, 1, 2, 3, 5, 8, \ldots$ adds the two previous terms, since multiplying by $A$ adds the two columns. The top-left entry of $A^{12}$ is the 13th term, 233.)
+  verify: |
+    def answers():
+        return {"a": (Matrix([[1, 1], [1, 0]])**12)[0, 0]}
+
+- id: spec.matrices.ch.grid-keeping-matrices
+  title: "Matrices That Keep the Integer Grid"
+  pool: challenge
+  skills: { primary: spec.matrices.determinant-inverse, secondary: [spec.matrices.transformations] }
+  subsection: "Determinants"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    Call a $2 \times 2$ matrix **grid-keeping** if every point with integer coordinates is the image of some point with integer coordinates. How many grid-keeping matrices have every entry equal to 0, 1 or 2?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '14' }
+  solution: |
+    **Grid-keeping means $\det M = \pm 1$.** If $\det M = \pm 1$, then $M^{-1} = \pm\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$ has integer entries, so each integer point $Q$ is the image of the integer point $M^{-1}Q$. Conversely, if $(1, 0)$ and $(0, 1)$ are images of integer points $P_1$ and $P_2$, then $MP = I$ for the integer matrix $P$ with columns $P_1$, $P_2$. Then $\det M\det P = 1$ with both integers, so $\det M = \pm 1$.
+
+    **Counting.** We need $ad - bc = \pm 1$ with entries from $\{0, 1, 2\}$. A product of two entries is 0 in 5 ways, 1 in 1 way, 2 in 2 ways and 4 in 1 way. Products differing by 1 are $(0, 1)$, $(1, 0)$, $(1, 2)$ and $(2, 1)$, giving $5 + 5 + 2 + 2 = 14$.
+  verify: |
+    def answers():
+        from itertools import product as cart
+        pts = list(cart(range(-6, 7), repeat=2))
+        count = 0
+        for a, b, c, d in cart(range(3), repeat=4):
+            M = Matrix([[a, b], [c, d]])
+            # Is each of (1, 0) and (0, 1) the image of some integer point? (Enough: images of integer points are closed under adding.)
+            imgs = {tuple(M*Matrix(p)) for p in pts}
+            if (1, 0) in imgs and (0, 1) in imgs:
+                count += 1
+        return {"a": count}
+
+- id: spec.matrices.ch.integer-square-roots-of-minus-i
+  title: "Small Integer Matrices Whose Square Is −I"
+  pool: challenge
+  skills: { primary: spec.matrices.arithmetic, secondary: [spec.matrices.determinant-inverse] }
+  subsection: "Matrix multiplication"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    How many $2 \times 2$ matrices $A$ with every entry in $\{-2, -1, 0, 1, 2\}$ satisfy $A^2 = -I$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '10' }
+  solution: |
+    With $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, $A^2 = \begin{bmatrix} a^2 + bc & b(a + d) \\ c(a + d) & d^2 + bc \end{bmatrix}$.
+
+    If $a + d \ne 0$, then $b = c = 0$ and $a^2 = -1$, impossible. So $d = -a$, and the only condition left is $a^2 + bc = -1$, that is $bc = -1 - a^2$.
+    - $a = 0$: $bc = -1$, 2 ways.
+    - $a = \pm 1$: $bc = -2$, 4 ways each ($b = \pm 1, \pm 2$ with $c = -2/b$).
+    - $a = \pm 2$: $bc = -5$, impossible with entries of size at most 2.
+
+    Total $2 + 8 = 10$.
+  verify: |
+    def answers():
+        from itertools import product as cart
+        return {"a": sum(1 for a, b, c, d in cart(range(-2, 3), repeat=4) if Matrix([[a, b], [c, d]])**2 == -eye(2))}
+
+- id: spec.matrices.ch.lines-turned-perpendicular
+  title: "Lines Sent Perpendicular to Themselves"
+  pool: challenge
+  skills: { primary: spec.matrices.transformations }
+  subsection: "Transforming points and shapes"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  stem: |
+    The matrix $M = \begin{bmatrix} 1 & 2 \\ 2 & -2 \end{bmatrix}$ maps some lines through the origin to lines perpendicular to them. Find the gradient of each such line.
+  parts:
+    - id: a
+      prompt: Gradients
+      answer: { type: set, key: ['\frac{2+\sqrt{6}}{2}', '\frac{2-\sqrt{6}}{2}'], form: [exact] }
+  solution: |
+    The line $y = mx$ has direction $\begin{bmatrix} 1 \\ m \end{bmatrix}$, and its image has direction $M\begin{bmatrix} 1 \\ m \end{bmatrix} = \begin{bmatrix} 1 + 2m \\ 2 - 2m \end{bmatrix}$. They are perpendicular when the scalar product is 0:
+    $$(1 + 2m) + m(2 - 2m) = 0, \quad\text{so}\quad 2m^2 - 4m - 1 = 0, \quad m = \frac{2 \pm \sqrt{6}}{2}.$$
+    The vertical line $x = 0$ maps to the direction $(2, -2)$, which isn't horizontal, so it doesn't count.
+  verify: |
+    def answers():
+        m = symbols("m", real=True)
+        M = Matrix([[1, 2], [2, -2]])
+        assert (M*Matrix([0, 1])).dot(Matrix([0, 1])) != 0
+        return {"a": solve((M*Matrix([1, m])).dot(Matrix([1, m])), m)}
+
+- id: spec.matrices.ch.three-corners-on-the-circle
+  title: "Three Corners of a Square Land on a Circle"
+  pool: challenge
+  skills: { primary: spec.matrices.geometry, secondary: [spec.matrices.transformations] }
+  subsection: "Determinant as an area scale factor"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    A $2 \times 2$ matrix maps each of the points $(1, 0)$, $(0, 1)$ and $(1, 1)$ to a point on the circle $x^2 + y^2 = 1$. Find the area of the image of the unit square with vertices $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$.
+  parts:
+    - id: a
+      prompt: Area (square units)
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{2}', form: [exact] }
+  solution: |
+    Let the columns of the matrix be $\mathbf{u}$ and $\mathbf{v}$, the images of $(1, 0)$ and $(0, 1)$. The image of $(1, 1)$ is $\mathbf{u} + \mathbf{v}$. So $|\mathbf{u}| = |\mathbf{v}| = |\mathbf{u} + \mathbf{v}| = 1$.
+
+    Then $1 = |\mathbf{u} + \mathbf{v}|^2 = 1 + 2\,\mathbf{u}\cdot\mathbf{v} + 1$, so $\mathbf{u}\cdot\mathbf{v} = -\tfrac{1}{2}$ and the angle between them is $120^\circ$.
+
+    The image is the parallelogram on $\mathbf{u}$ and $\mathbf{v}$, with area $|\mathbf{u}||\mathbf{v}|\sin 120^\circ = \dfrac{\sqrt{3}}{2}$ (this is $|\det M|$).
+  verify: |
+    def answers():
+        # Any such matrix: u at angle a, v at angle a + 120° or a − 120°. Check a few, and that the area is the same.
+        vals = set()
+        for a in [0, pi/7, 1]:
+            for s in [1, -1]:
+                u = Matrix([cos(a), sin(a)])
+                v = Matrix([cos(a + s*2*pi/3), sin(a + s*2*pi/3)])
+                assert abs(N((u + v).norm() - 1)) < 1e-12
+                vals.add(nsimplify(N(abs(Matrix.hstack(u, v).det()), 40), [sqrt(3)]))
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+- id: spec.matrices.ch.coupled-sequences
+  title: "Two Sequences That Feed Each Other"
+  pool: challenge
+  skills: { primary: spec.matrices.arithmetic, secondary: [spec.matrices.linear-systems] }
+  subsection: "Matrix multiplication"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    Two sequences start with $x_0 = 1$ and $y_0 = 0$, and for every $n \ge 0$,
+    $$x_{n+1} = 2x_n + y_n, \qquad y_{n+1} = x_n + 2y_n.$$
+    Find $x_{10}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '29525' }
+  solution: |
+    In matrix form, $\begin{bmatrix} x_{n+1} \\ y_{n+1} \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\begin{bmatrix} x_n \\ y_n \end{bmatrix}$, so $\begin{bmatrix} x_{10} \\ y_{10} \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}^{10}\begin{bmatrix} 1 \\ 0 \end{bmatrix}$.
+
+    Rather than multiplying ten times, look at sums and differences: $x_{n+1} + y_{n+1} = 3(x_n + y_n)$ and $x_{n+1} - y_{n+1} = x_n - y_n$. (The matrix maps $(1, 1)$ to $3(1, 1)$ and $(1, -1)$ to itself.)
+
+    So $x_n + y_n = 3^n$ and $x_n - y_n = 1$, giving $x_n = \dfrac{3^n + 1}{2}$ and $x_{10} = \dfrac{59049 + 1}{2} = 29525$.
+  verify: |
+    def answers():
+        v = Matrix([[2, 1], [1, 2]])**10*Matrix([1, 0])
+        return {"a": v[0]}
+
+- id: spec.matrices.ch.sum-equals-product
+  title: "When AB = A + B"
+  pool: challenge
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    $A$ and $B$ are $2 \times 2$ matrices with $AB = A + B$. Prove that $AB = BA$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: factor, description: "Rewrites the condition as a product equal to I (e.g. (A − I)(B − I) = I)", points: 2, dimension: reasoning }
+          - { id: inverse, description: "Deduces that A − I and B − I are inverses of each other, so the product also equals I in the other order (with a reason, e.g. det or AB = I ⇒ BA = I)", points: 2, dimension: reasoning }
+          - { id: finish, description: "Expands (B − I)(A − I) = I to get BA = A + B = AB", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $(A - I)(B - I) = AB - A - B + I = I$, using $AB = A + B$.
+
+    So $\det(A - I)\det(B - I) = 1$, and $A - I$ has an inverse. Multiplying $(A - I)(B - I) = I$ on the left by $(A - I)^{-1}$ gives $B - I = (A - I)^{-1}$, so $(B - I)(A - I) = I$ too.
+
+    Expanding, $BA - B - A + I = I$, so $BA = A + B = AB$.
+
+- id: spec.matrices.ch.square-root-of-a-slanted-matrix
+  title: "When [[k, 1], [0, k]] Has a Square Root"
+  pool: challenge
+  skills: { primary: spec.matrices.arithmetic, secondary: [spec.matrices.determinant-inverse] }
+  subsection: "Matrix multiplication"
+  rating: 1860
+  responseSkills: { calculation: 1810, reasoning: 1850, synthesis: 1840 }
+  stem: |
+    Find every real number $k$ for which there is a real $2 \times 2$ matrix $X$ with $X^2 = \begin{bmatrix} k & 1 \\ 0 & k \end{bmatrix}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(0, \infty)' }
+  solution: |
+    Let $A = \begin{bmatrix} k & 1 \\ 0 & k \end{bmatrix} = kI + N$ with $N = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$.
+
+    $X$ commutes with $X^2 = A$, and so with $N = A - kI$. With $X = \begin{bmatrix} p & q \\ r & s \end{bmatrix}$, $XN = \begin{bmatrix} 0 & p \\ 0 & r \end{bmatrix}$ and $NX = \begin{bmatrix} r & s \\ 0 & 0 \end{bmatrix}$, so $r = 0$ and $s = p$: $X = \begin{bmatrix} p & q \\ 0 & p \end{bmatrix}$.
+
+    Then $X^2 = \begin{bmatrix} p^2 & 2pq \\ 0 & p^2 \end{bmatrix}$, so $p^2 = k$ and $2pq = 1$. The second needs $p \ne 0$, so $k = p^2 > 0$.
+
+    Every $k > 0$ works: $X = \begin{bmatrix} \sqrt{k} & \tfrac{1}{2\sqrt{k}} \\ 0 & \sqrt{k} \end{bmatrix}$. So $k > 0$.
+  verify: |
+    def answers():
+        p, q, r, s = symbols("p q r s")
+        X = Matrix([[p, q], [r, s]])
+        def has_real_root(kv):
+            sols = solve(list(X*X - Matrix([[kv, 1], [0, kv]])), [p, q, r, s], dict=True)
+            return any(all(v.is_real for v in sol.values()) for sol in sols)
+        ks = [-3, -1, Rational(-1, 4), 0, Rational(1, 4), 1, 2, 5]
+        good = [kv for kv in ks if has_real_root(kv)]
+        assert good == [kv for kv in ks if kv > 0]
+        return {"a": Interval.open(0, oo)}
+
+- id: spec.matrices.ch.finite-orders
+  title: "How Often Can an Integer Matrix Repeat?"
+  pool: challenge
+  skills: { primary: spec.matrices.arithmetic, secondary: [spec.matrices.determinant-inverse, spec.matrices.transformations] }
+  subsection: "Matrix multiplication"
+  rating: 1890
+  responseSkills: { calculation: 1840, reasoning: 1880, synthesis: 1870 }
+  stem: |
+    For which $n$ from 1 to 12 is there a $2 \times 2$ matrix $M$ with integer entries such that $M^n = I$ but $M^k \ne I$ for $k = 1, 2, \ldots, n - 1$?
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: set, key: ['1', '2', '3', '4', '6'] }
+  solution: |
+    **Examples.** $I$ (1), $-I$ (2), $\begin{bmatrix} 0 & -1 \\ 1 & -1 \end{bmatrix}$ (3: a rotation by $120^\circ$ in disguise), $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ (4) and $\begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}$ (6). Check by multiplying.
+
+    **No others.** Let $t = a + d$ and $\Delta = \det M$. Expanding shows $M^2 = tM - \Delta I$. From $M^n = I$, $\Delta^n = 1$, so $\Delta = \pm 1$.
+
+    *$\Delta = 1$.* Then every power has the form $M^n = p_nM - p_{n-1}I$, where $p_0 = 0$, $p_1 = 1$ and $p_{n+1} = tp_n - p_{n-1}$.
+    - $t = 0$: $M^2 = -I$, order 4.
+    - $t = 1$: $M^2 = M - I$, so $M^3 = M^2 - M = -I$: order 6.
+    - $t = -1$: $M^2 = -M - I$, so $M^3 = -M^2 - M = I$: order 3.
+    - $|t| \ge 2$: then $|p_n| \ge n$ (by the recurrence, $|p_{n+1}| \ge 2|p_n| - |p_{n-1}| \ge |p_n| + 1$). $M^n = I$ needs $p_nM = (1 + p_{n-1})I$, so $M$ is a multiple of $I$ with determinant 1: $M = \pm I$, order 1 or 2.
+
+    *$\Delta = -1$.* $M^2 = tM + I$ has determinant 1 and leading-diagonal sum $t^2 + 2$. If $t \ne 0$ that sum is at least 3, so by the case above no power of $M^2$ is $I$ (it would have to be $\pm I$, with sum $\pm 2$). If $t = 0$, $M^2 = I$: order 2.
+
+    So the possible $n$ are 1, 2, 3, 4 and 6.
+  verify: |
+    def answers():
+        from itertools import product as cart
+        found = set()
+        for a, b, c, d in cart(range(-2, 3), repeat=4):
+            M = Matrix([[a, b], [c, d]])
+            P = eye(2)
+            for n in range(1, 13):
+                P = P*M
+                if P == eye(2):
+                    found.add(n)
+                    break
+        # A finite order needs det ±1 and, with det 1, a leading-diagonal sum t with |t| ≤ 1 unless M = ±I;
+        # sums −1, 0, 1 give orders 3, 4, 6, so nothing new appears with larger entries.
+        return {"a": sorted(found)}
+
+- id: spec.matrices.ch.never-back-to-start
+  title: "A Rotation That Never Returns"
+  pool: challenge
+  skills: { primary: spec.matrices.transformations, secondary: [spec.matrices.arithmetic] }
+  subsection: "Rotations about the origin"
+  rating: 1940
+  responseSkills: { reasoning: 1930, proof: 1930, clarity: 1890, synthesis: 1920 }
+  stem: |
+    $R = \dfrac{1}{5}\begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}$ is the rotation about the origin by the angle $\theta$ with $\cos\theta = \tfrac{3}{5}$ and $\sin\theta = \tfrac{4}{5}$. Prove that $R^n \ne I$ for every positive integer $n$: repeating this rotation never brings a point back to where it started.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: integer, description: "Clears the fraction: R^n = I would mean N^n = 5ⁿI for the integer matrix N = [[3, −4], [4, 3]]", points: 1, dimension: reasoning }
+          - { id: remainders, description: "Finds a pattern in the remainders on division by 5 (e.g. N² = [[−7, −24], [24, −7]] has the same remainders as N)", points: 2, dimension: reasoning }
+          - { id: all-powers, description: "Justifies that every power Nⁿ has the same remainders as N (e.g. multiplying by N again keeps them)", points: 2, dimension: proof }
+          - { id: contradiction, description: "Concludes that 5ⁿI has every entry divisible by 5 but Nⁿ has an entry with remainder 3, a contradiction", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $N = 5R = \begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}$. If $R^n = I$, then $N^n = 5^nI$, whose entries are all multiples of 5.
+
+    Compare remainders on division by 5. $N^2 = \begin{bmatrix} -7 & -24 \\ 24 & -7 \end{bmatrix}$, and $-7 = 3 - 10$, $-24 = -4 - 20$, $24 = 4 + 20$: each entry of $N^2$ differs from the matching entry of $N$ by a multiple of 5. Write $N^2 = N + 5K$ for an integer matrix $K$.
+
+    Then $N^{m+1} = N^m N$. If $N^m = N + 5K_m$ for an integer matrix $K_m$, then $N^{m+1} = N^2 + 5K_mN = N + 5(K + K_mN)$, of the same form. So every power $N^n$ is $N$ plus 5 times an integer matrix, and its top-left entry leaves remainder 3 on division by 5.
+
+    But the top-left entry of $5^nI$ is a multiple of 5. So $N^n \ne 5^nI$, and $R^n \ne I$ for every $n \ge 1$.

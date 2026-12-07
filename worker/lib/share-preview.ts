@@ -1,10 +1,12 @@
 /**
- * Link previews (SPEC §16.4c). The site is a single-page app, so every URL serves the same index.html, whose
- * Open Graph tags describe the site as a whole. Chat apps that unfurl a link (Discord, Slack, iMessage, …)
- * would show only that. For their crawlers, the Worker (worker/index.ts) swaps in tags naming the page: a
+ * Link previews (SPEC §16.4c). Apart from the prerendered public pages, the site is a single-page app: every
+ * other URL serves the same app shell, which names no page. Chat apps that unfurl a link (Discord, Slack,
+ * iMessage, …) would show only that. For their crawlers, the Worker (worker/index.ts) adds tags naming the page: a
  * shared problem, a course, a skill, a quiz or Challenge, the daily or monthly problem, or a discussion.
  * Everything comes from the content files; nothing is read from Firestore.
  */
+
+import { SITE_DESCRIPTION } from "../../apps/web/src/lib/seo";
 
 /** Crawlers that build link previews. People get the page untouched. */
 export const PREVIEW_BOT =
@@ -15,6 +17,9 @@ export interface Preview {
   title: string;
   description: string;
 }
+
+/** The site as a whole, for a page with nothing of its own to name. */
+export const SITE_PREVIEW: Preview = { title: "Intellectify", description: SITE_DESCRIPTION };
 
 /** Reads a built content file (a path under content/); null if it's missing. */
 export type ReadContent = (path: string) => Promise<unknown | null>;
@@ -82,8 +87,11 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
 
   if (parts.length === 1) {
     const skills = course.units.flatMap((u) => u.sections.flatMap((s) => s.skills));
-    const questions = skills.reduce((a, s) => a + (s.questionCount ?? 0), 0);
-    return { title: name, description: `WACE ATAR mastery practice. ${skills.length} skills, ${questions} questions.` };
+    // Every pool, as the home page counts them (content/index.json); practice alone if the counts are missing.
+    const index = (await read("index.json")) as { id: string; questions?: Record<string, number> }[] | null;
+    const pools = Array.isArray(index) ? index.find((c) => c.id === courseId)?.questions : undefined;
+    const questions = pools ? Object.values(pools).reduce((a, n) => a + n, 0) : skills.reduce((a, s) => a + (s.questionCount ?? 0), 0);
+    return { title: name, description: `WACE ATAR mastery practice. ${skills.length} skills, ${questions.toLocaleString("en-AU")} questions.` };
   }
 
   if (page === "problem" && arg && parts.length === 3) {
@@ -165,9 +173,10 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "&#10;");
 
-/** The tags for a page's preview. index.html keeps og:site_name and theme-color. */
+/** The tags for a page's preview and search description. index.html keeps og:site_name and theme-color. */
 export function previewTags(preview: Preview, url: string): string {
   return [
+    `<meta name="description" content="${esc(preview.description)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${esc(preview.title)}" />`,
     `<meta property="og:description" content="${esc(preview.description)}" />`,
@@ -181,7 +190,7 @@ const REPLACED = /[ \t]*<meta\s+(?:property|name)="(?:og:type|og:title|og:descri
 
 /** index.html with the page's preview tags in place of the site-wide ones, and its title as the page title. */
 export function withPreview(html: string, preview: Preview, url: string): string {
-  const title = `<title>${esc(preview.title)} – Intellectify</title>`;
+  const title = `<title>${preview === SITE_PREVIEW ? "Intellectify" : `${esc(preview.title)} – Intellectify`}</title>`;
   const cleared = html.replace(REPLACED, "");
   const titled = /<title>[^<]*<\/title>/.test(cleared) ? cleared.replace(/<title>[^<]*<\/title>/, title) : cleared.replace("</head>", `${title}\n  </head>`);
   return titled.replace("</head>", `    ${previewTags(preview, url)}\n  </head>`);

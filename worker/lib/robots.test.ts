@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SITE_DESCRIPTION, siteJsonLd } from "../../apps/web/src/lib/seo";
 import { robotsTxt, seoFile, sitemapPaths, sitemapXml } from "./robots";
@@ -33,15 +33,24 @@ describe("search engines (SPEC §16.5b)", () => {
     expect(await (await seoFile(new Request("https://intellectify.net/robots.txt"), read))!.text()).toContain("Sitemap:");
     expect(await seoFile(new Request("https://intellectify.net/specialist"), read)).toBeNull();
   });
-  it("routes both files to the Worker, and app.html carries the site description", () => {
+  it("routes both files to the Worker; app.html leaves the description to the layout and has the icons", () => {
     const config = readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8");
     expect(config).toContain('"/robots.txt"');
     expect(config).toContain('"/sitemap.xml"');
-    expect(config).toContain('"/*/learn"');
+    // The tutorials are prerendered static files; a path that isn't a file goes to the Worker for the app shell.
+    expect(config).not.toContain('"/*/learn"');
+    expect(config).toContain('"not_found_handling": "none"');
     const html = readFileSync(new URL("../../apps/web/src/app.html", import.meta.url), "utf8");
-    expect(html).toContain(`<meta property="og:description" content="${SITE_DESCRIPTION}" />`);
-    // The layout adds the description tag (the page's own, or the site's), so app.html has none to duplicate.
-    expect(html).not.toContain('name="description"');
+    // The layout writes the description and og tags, so prerendered pages carry one each, naming the page
+    // (apps/web/scripts/check-build.mjs checks the built pages). Google once showed a bare "Intellectify"
+    // with no snippet, because the description only existed after the app ran.
+    for (const tag of ['name="description"', 'property="og:title"', 'property="og:description"']) expect(html).not.toContain(tag);
+    expect(html).toContain("<title>Intellectify</title>");
+    // The icons Google shows beside the result.
+    expect(html).toContain('<link rel="icon" href="/favicon.ico"');
+    expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
+    for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest"])
+      expect(existsSync(new URL(`../../apps/web/static/${f}`, import.meta.url)), f).toBe(true);
   });
   it("gives structured data that can't close its script element", () => {
     const ld = siteJsonLd();

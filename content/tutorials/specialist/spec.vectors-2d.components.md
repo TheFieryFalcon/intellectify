@@ -115,6 +115,6 @@ draw:
 3. The $y$-components give $m = -9k = -6$.
 
 ## Watch out
-- $\overrightarrow{AB}$ is $B$'s position vector minus $A$'s, not the other way round.
+- $\overrightarrow{AB}$ is $B$'s position vector minus $A$'s, not the other way around.
 - Check the quadrant before trusting $\tan^{-1}$: $-\mathbf{i} - \mathbf{j}$ points at $225^\circ$, not $45^\circ$.
 - A unit vector must have magnitude exactly 1. Check by finding its magnitude.
