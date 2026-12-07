@@ -1,0 +1,586 @@
+# Vector functions and calculus (3.3.11–3.3.13): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.vector-calculus.velocity-at-a-time
+  title: "Velocity From a Position Vector"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { r: '(t^3 - 2t)\mathbf{i} + 4t^2\mathbf{j}', xs: 't**3 - 2*t', ys: '4*t**2', t0: 2, dr: '(3t^2 - 2)\mathbf{i} + 8t\mathbf{j}', v1: 10, v2: 16 }
+    - { r: '(2t^2 + 1)\mathbf{i} + (t^3 - 5t)\mathbf{j}', xs: '2*t**2 + 1', ys: 't**3 - 5*t', t0: 3, dr: '4t\mathbf{i} + (3t^2 - 5)\mathbf{j}', v1: 12, v2: 22 }
+  stem: |
+    A particle has position $\mathbf{r}(t) = {{r}}$. Find its velocity at $t = {{t0}}$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['{{v1}}', '{{v2}}'] }
+  solution: |
+    Differentiate each component: $\dot{\mathbf{r}}(t) = {{dr}}$. At $t = {{t0}}$ this is ${{v1}}\mathbf{i} + {{v2}}\mathbf{j}$.
+  verify: |
+    def answers(r, xs, ys, t0, dr, v1, v2):
+        t = symbols("t")
+        return {"a": [diff(sympify(e), t).subs(t, t0) for e in (xs, ys)]}
+
+- id: spec.vectors-3d.vector-calculus.circle-path
+  title: "The Circle Traced by Cosine and Sine"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Cartesian equations of paths"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { px: '2 + 3\cos t', py: '1 + 3\sin t', xs: '2 + 3*cos(t)', ys: '1 + 3*sin(t)', c: '\cos t = \frac{x - 2}{3}', s: '\sin t = \frac{y - 1}{3}', eq: '(x - 2)^2 + (y - 1)^2 = 9' }
+    - { px: '5\cos t - 1', py: '5\sin t + 4', xs: '5*cos(t) - 1', ys: '5*sin(t) + 4', c: '\cos t = \frac{x + 1}{5}', s: '\sin t = \frac{y - 4}{5}', eq: '(x + 1)^2 + (y - 4)^2 = 25' }
+  stem: |
+    Find the Cartesian equation of the path $x = {{px}}$, $y = {{py}}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{eq}}', vars: { x: {}, y: {} } }
+  solution: |
+    ${{c}}$ and ${{s}}$. Squaring and adding, $\cos^2 t + \sin^2 t = 1$ gives ${{eq}}$: a circle.
+  verify: |
+    def answers(px, py, xs, ys, c, s, eq):
+        t, x, y = symbols("t x y")
+        X, Y = sympify(xs), sympify(ys)
+        h, a = (X.subs(t, 0) + X.subs(t, pi))/2, (X.subs(t, 0) - X.subs(t, pi))/2
+        k, b = (Y.subs(t, pi/2) + Y.subs(t, 3*pi/2))/2, (Y.subs(t, pi/2) - Y.subs(t, 3*pi/2))/2
+        return {"a": Eq((x - h)**2/a**2 + (y - k)**2/b**2, 1)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.vector-calculus.ellipse-path
+  title: "The Ellipse x = 3 + 4 cos t, y = 2 sin t − 1"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  stem: |
+    Find the Cartesian equation of the path $x = 3 + 4\cos t$, $y = 2\sin t - 1$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '\frac{(x - 3)^2}{16} + \frac{(y + 1)^2}{4} = 1', vars: { x: {}, y: {} } }
+  solution: |
+    $\cos t = \dfrac{x - 3}{4}$ and $\sin t = \dfrac{y + 1}{2}$, so $\dfrac{(x - 3)^2}{16} + \dfrac{(y + 1)^2}{4} = 1$: an ellipse with center $(3, -1)$.
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y")
+        X, Y = 3 + 4*cos(t), 2*sin(t) - 1
+        h, a = (X.subs(t, 0) + X.subs(t, pi))/2, (X.subs(t, 0) - X.subs(t, pi))/2
+        k, b = (Y.subs(t, pi/2) + Y.subs(t, 3*pi/2))/2, (Y.subs(t, pi/2) - Y.subs(t, 3*pi/2))/2
+        return {"a": Eq((x - h)**2/a**2 + (y - k)**2/b**2, 1)}
+
+- id: spec.vectors-3d.vector-calculus.speed-on-a-helix
+  title: "The Speed of a Particle on a Helix"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A particle moves with $\mathbf{r}(t) = 2\sin 3t\,\mathbf{i} + 2\cos 3t\,\mathbf{j} + 8t\,\mathbf{k}$. Its speed is constant. Find it.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '10' }
+  solution: |
+    $\dot{\mathbf{r}}(t) = 6\cos 3t\,\mathbf{i} - 6\sin 3t\,\mathbf{j} + 8\,\mathbf{k}$, so the speed is $\sqrt{36\cos^2 3t + 36\sin^2 3t + 64} = \sqrt{100} = 10$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        v = diff(Matrix([2*sin(3*t), 2*cos(3*t), 8*t]), t)
+        return {"a": simplify(sqrt(v.dot(v)))}
+
+- id: spec.vectors-3d.vector-calculus.acceleration-at-the-start
+  title: "Acceleration at t = 0"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A particle has position $\mathbf{r}(t) = e^{2t}\,\mathbf{i} + (t^2 - 3t)\,\mathbf{j}$. Find its acceleration at $t = 0$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['4', '2'] }
+  solution: |
+    $\dot{\mathbf{r}}(t) = 2e^{2t}\,\mathbf{i} + (2t - 3)\,\mathbf{j}$ and $\ddot{\mathbf{r}}(t) = 4e^{2t}\,\mathbf{i} + 2\,\mathbf{j}$. At $t = 0$: $4\mathbf{i} + 2\mathbf{j}$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        a = diff(Matrix([exp(2*t), t**2 - 3*t]), t, 2)
+        return {"a": list(a.subs(t, 0))}
+
+- id: spec.vectors-3d.vector-calculus.position-from-velocity
+  title: "Position From Velocity and a Starting Point"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Integrating vector functions"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    A particle has velocity $\mathbf{v}(t) = 3t^2\,\mathbf{i} - 2\sin 2t\,\mathbf{j}$ and is at $\mathbf{i} + \mathbf{j}$ when $t = 0$. Find $\mathbf{r}(t) = x(t)\,\mathbf{i} + y(t)\,\mathbf{j}$.
+  parts:
+    - id: a
+      prompt: $x(t) =$
+      answer: { type: expression, key: 't^3 + 1', vars: { t: {} } }
+    - id: b
+      prompt: $y(t) =$
+      answer: { type: expression, key: '\cos 2t', vars: { t: {} } }
+  solution: |
+    Integrate: $\mathbf{r}(t) = t^3\,\mathbf{i} + \cos 2t\,\mathbf{j} + \mathbf{c}$. At $t = 0$: $\mathbf{j} + \mathbf{c} = \mathbf{i} + \mathbf{j}$, so $\mathbf{c} = \mathbf{i}$. So $\mathbf{r}(t) = (t^3 + 1)\,\mathbf{i} + \cos 2t\,\mathbf{j}$.
+  verify: |
+    def answers():
+        t, u = symbols("t u")
+        vx, vy = 3*u**2, -2*sin(2*u)
+        return {"a": 1 + integrate(vx, (u, 0, t)), "b": 1 + integrate(vy, (u, 0, t))}
+
+- id: spec.vectors-3d.vector-calculus.hyperbola-path
+  title: "The Hyperbola x = 3 sec t, y = 2 tan t"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1360
+  responseSkills: { calculation: 1310, reasoning: 1350 }
+  stem: |
+    Find the Cartesian equation of the path $x = 3\sec t$, $y = 2\tan t$, and its asymptote with positive gradient.
+  parts:
+    - id: a
+      prompt: Cartesian equation
+      answer: { type: equation, key: '\frac{x^2}{9} - \frac{y^2}{4} = 1', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Asymptote
+      answer: { type: equation, key: 'y = \frac{2}{3}x', vars: { x: {}, y: {} } }
+  solution: |
+    $\sec t = \dfrac{x}{3}$ and $\tan t = \dfrac{y}{2}$. Since $\sec^2 t - \tan^2 t = 1$: $\dfrac{x^2}{9} - \dfrac{y^2}{4} = 1$. The asymptotes are $y = \pm\dfrac{2}{3}x$; the one with positive gradient is $y = \dfrac{2}{3}x$.
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y")
+        X, Y = 3/cos(t), 2*tan(t)
+        assert simplify(X**2/9 - Y**2/4 - 1) == 0
+        m = limit(Y/X, t, pi/2, "-")
+        return {"a": Eq(x**2/9 - y**2/4, 1), "b": Eq(y, m*x)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: the velocity's j-component is zero, then the point; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.vector-calculus.moving-across
+  title: "When the Particle Moves Parallel to the x-Axis"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    A particle has $\mathbf{r}(t) = t^2\,\mathbf{i} + (t^3 - 3t)\,\mathbf{j}$ for $t > 0$. Find when and where it is moving parallel to the $x$-axis.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: Point
+      answer: { type: vector, key: ['1', '-2'] }
+  solution: |
+    $\dot{\mathbf{r}}(t) = 2t\,\mathbf{i} + (3t^2 - 3)\,\mathbf{j}$. Moving parallel to the $x$-axis means the $\mathbf{j}$-component is 0 (and the $\mathbf{i}$-component is not): $3t^2 = 3$, so $t = 1$. The particle is at $(1, -2)$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        r = Matrix([t**2, t**3 - 3*t])
+        v = diff(r, t)
+        ts = [s for s in solve(v[1], t) if v[0].subs(t, s) != 0]
+        return {"a": ts[0], "b": list(r.subs(t, ts[0]))}
+
+# Rating: the double-angle identity to eliminate t, then the range of sin t; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.vector-calculus.part-of-a-parabola
+  title: "Only Part of a Parabola"
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.trigonometry.identities] }
+  subsection: "Cartesian equations of paths"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1440 }
+  stem: |
+    A particle moves with $x = \cos 2t$, $y = \sin t$. Find the Cartesian equation of its path and the values $y$ can take.
+  parts:
+    - id: a
+      prompt: Cartesian equation
+      answer: { type: equation, key: 'x = 1 - 2y^2', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Values of $y$
+      answer: { type: interval, variable: y, key: '[-1, 1]' }
+  solution: |
+    $\cos 2t = 1 - 2\sin^2 t$, so $x = 1 - 2y^2$. But $y = \sin t$ only takes values from $-1$ to $1$, so the path is only the arc of this parabola with $-1 \le y \le 1$, from $(-1, -1)$ through $(1, 0)$ to $(-1, 1)$.
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y")
+        e = expand_trig(cos(2*t)).subs(cos(t)**2, 1 - sin(t)**2).subs(sin(t), y)
+        vals = [sin(t).subs(t, s) for s in solve(diff(sin(t), t), t)] + [sin(pi/2), sin(3*pi/2)]
+        return {"a": Eq(x, expand(e)), "b": Interval(min(vals), max(vals))}
+
+# Rating: r·v = 0 as a cubic in t; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.vector-calculus.velocity-perpendicular-to-position
+  title: "Velocity at Right Angles to Position"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    A particle has $\mathbf{r}(t) = t\,\mathbf{i} + (t^2 - 2)\,\mathbf{j}$. Find the time $t > 0$ when its velocity is perpendicular to its position vector.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '\frac{\sqrt{6}}{2}' }
+  solution: |
+    $\dot{\mathbf{r}}(t) = \mathbf{i} + 2t\,\mathbf{j}$, and $\mathbf{r}\cdot\dot{\mathbf{r}} = t + 2t(t^2 - 2) = 2t^3 - 3t = t(2t^2 - 3)$. For $t > 0$ this is zero when $t^2 = \tfrac{3}{2}$, so $t = \dfrac{\sqrt{6}}{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        r = Matrix([t, t**2 - 2])
+        return {"a": solve(r.dot(diff(r, t)), t)[0]}
+
+# Rating: speed squared as 9 + 16 sin² t, then where it is greatest; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.vector-calculus.fastest-on-an-ellipse
+  title: "Where a Particle on an Ellipse Moves Fastest"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    A particle moves on the ellipse $\mathbf{r}(t) = 5\cos t\,\mathbf{i} + 3\sin t\,\mathbf{j}$. Find its greatest speed and the points where it has that speed.
+  parts:
+    - id: a
+      prompt: Greatest speed
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Points
+      answer: { type: set, element: point, key: ['(0, 3)', '(0, -3)'] }
+  solution: |
+    $\dot{\mathbf{r}}(t) = -5\sin t\,\mathbf{i} + 3\cos t\,\mathbf{j}$, so the speed squared is $25\sin^2 t + 9\cos^2 t = 9 + 16\sin^2 t$. It is greatest, 25, when $\sin^2 t = 1$: speed 5 at $t = \tfrac{\pi}{2}$ and $\tfrac{3\pi}{2}$, the points $(0, 3)$ and $(0, -3)$ at the ends of the short axis.
+  verify: |
+    def answers():
+        t = symbols("t")
+        r = Matrix([5*cos(t), 3*sin(t)])
+        v = diff(r, t)
+        s2 = v.dot(v)
+        crit = solve(diff(s2, t), t) + [pi + s for s in solve(diff(s2, t), t)]
+        best = max(s2.subs(t, c) for c in crit)
+        pts = {tuple(r.subs(t, c)) for c in crit if simplify(s2.subs(t, c) - best) == 0}
+        return {"a": sqrt(best), "b": [Tuple(*p) for p in pts]}
+
+# Rating: integrating twice with a vector constant each time; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.vector-calculus.from-acceleration-to-position
+  title: "From Acceleration Back to Position"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Integrating vector functions"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A particle has acceleration $\mathbf{a}(t) = -4\cos 2t\,\mathbf{i} + 6t\,\mathbf{j}$. At $t = 0$ it is at $\mathbf{i}$ with velocity $\mathbf{j}$. Find its position at $t = \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-1', '\frac{\pi^3}{8} + \frac{\pi}{2}'] }
+  solution: |
+    $\mathbf{v}(t) = -2\sin 2t\,\mathbf{i} + 3t^2\,\mathbf{j} + \mathbf{c}$, and $\mathbf{v}(0) = \mathbf{j}$ gives $\mathbf{c} = \mathbf{j}$. Then $\mathbf{r}(t) = \cos 2t\,\mathbf{i} + (t^3 + t)\,\mathbf{j} + \mathbf{d}$, and $\mathbf{r}(0) = \mathbf{i}$ gives $\mathbf{d} = \mathbf{0}$. At $t = \tfrac{\pi}{2}$: $\left(-1, \dfrac{\pi^3}{8} + \dfrac{\pi}{2}\right)$.
+  verify: |
+    def answers():
+        t, u = symbols("t u")
+        a = Matrix([-4*cos(2*u), 6*u])
+        v = Matrix([0, 1]) + a.applyfunc(lambda e: integrate(e, (u, 0, t)))
+        r = Matrix([1, 0]) + v.subs(t, u).applyfunc(lambda e: integrate(e, (u, 0, t)))
+        return {"a": [simplify(e) for e in r.subs(t, pi/2)]}
+
+# Rating: the velocity as the direction of a tangent line, then a line meeting a plane; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.vector-calculus.tangent-line-to-a-space-curve
+  title: "Where a Tangent to a Space Curve Meets z = 0"
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Differentiating vector functions"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1440 }
+  stem: |
+    The curve $\mathbf{r}(t) = t^2\,\mathbf{i} + t^3\,\mathbf{j} + 2t\,\mathbf{k}$ has a tangent line at the point where $t = 1$. Where does that tangent line meet the plane $z = 0$?
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-1', '-2', '0'] }
+  solution: |
+    At $t = 1$ the point is $(1, 1, 2)$ and $\dot{\mathbf{r}}(1) = (2, 3, 2)$. The tangent line is $(1, 1, 2) + s(2, 3, 2)$. It meets $z = 0$ when $2 + 2s = 0$, so $s = -1$: the point $(-1, -2, 0)$.
+  verify: |
+    def answers():
+        t, s = symbols("t s")
+        r = Matrix([t**2, t**3, 2*t])
+        L = r.subs(t, 1) + s*diff(r, t).subs(t, 1)
+        sv = solve(L[2], s)[0]
+        return {"a": list(L.subs(s, sv))}
+
+# Rating: a shifted hyperbola: asymptotes through its center; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.vector-calculus.shifted-hyperbola
+  title: "Asymptotes of a Shifted Hyperbola"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A particle moves with $x = 1 + 2\sec t$, $y = 3\tan t - 2$. Find the asymptotes of its path.
+  parts:
+    - id: a
+      answer: { type: set, element: equation, key: ['y = \frac{3}{2}x - \frac{7}{2}', 'y = -\frac{3}{2}x - \frac{1}{2}'], vars: { x: {}, y: {} } }
+  solution: |
+    $\sec t = \dfrac{x - 1}{2}$ and $\tan t = \dfrac{y + 2}{3}$, so $\dfrac{(x - 1)^2}{4} - \dfrac{(y + 2)^2}{9} = 1$. This is $\dfrac{x^2}{4} - \dfrac{y^2}{9} = 1$ moved so its center is $(1, -2)$, and the asymptotes move with it: $y + 2 = \pm\dfrac{3}{2}(x - 1)$. That is $y = \dfrac{3}{2}x - \dfrac{7}{2}$ and $y = -\dfrac{3}{2}x - \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y")
+        X, Y = 1 + 2/cos(t), 3*tan(t) - 2
+        out = []
+        for at, side in ((pi/2, "-"), (-pi/2, "+")):
+            m = limit(Y/X, t, at, side)
+            c = limit(Y - m*X, t, at, side)
+            out.append(Eq(y, m*x + c))
+        return {"a": out}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: speed squared simplifies to 2 − 2cos t, then two trig equations; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.vector-calculus.speed-on-a-cycloid
+  title: "Speeds of a Point on a Rolling Wheel"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A point on a rolling wheel has $\mathbf{r}(t) = (t - \sin t)\,\mathbf{i} + (1 - \cos t)\,\mathbf{j}$ for $0 \le t \le 2\pi$. Find its greatest speed, and the times when its speed is 1.
+  parts:
+    - id: a
+      prompt: Greatest speed
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Times
+      answer: { type: set, key: ['\frac{\pi}{3}', '\frac{5\pi}{3}'] }
+  solution: |
+    $\dot{\mathbf{r}}(t) = (1 - \cos t)\,\mathbf{i} + \sin t\,\mathbf{j}$, so the speed squared is $(1 - \cos t)^2 + \sin^2 t = 2 - 2\cos t$. It is greatest, 4, at $t = \pi$: speed 2. Speed 1 means $2 - 2\cos t = 1$, so $\cos t = \tfrac{1}{2}$: $t = \tfrac{\pi}{3}$ or $\tfrac{5\pi}{3}$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        v = diff(Matrix([t - sin(t), 1 - cos(t)]), t)
+        s2 = simplify(v.dot(v))
+        crit = [c for c in solve(diff(s2, t), t) if 0 <= c <= 2*pi] + [0, 2*pi]
+        ts = [c for c in solveset(Eq(s2, 1), t, Interval(0, 2*pi))]
+        return {"a": sqrt(max(s2.subs(t, c) for c in crit)), "b": ts}
+
+# Rating: product rule on both components, then a constant angle; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.vector-calculus.spiral-angle
+  title: "The Constant Angle of a Shrinking Spiral"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    A particle spirals in with $\mathbf{r}(t) = e^{-t}(\cos t\,\mathbf{i} + \sin t\,\mathbf{j})$. Find its speed at $t = 0$, and the angle between $\mathbf{r}$ and $\dot{\mathbf{r}}$ (it is the same for every $t$), in degrees.
+  parts:
+    - id: a
+      prompt: Speed at $t = 0$
+      answer: { type: numeric, key: '\sqrt{2}' }
+    - id: b
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '135' }
+  solution: |
+    By the product rule, $\dot{\mathbf{r}}(t) = e^{-t}\big((-\cos t - \sin t)\,\mathbf{i} + (\cos t - \sin t)\,\mathbf{j}\big)$. Its length squared is $e^{-2t}\big((\cos t + \sin t)^2 + (\cos t - \sin t)^2\big) = 2e^{-2t}$, so the speed is $\sqrt{2}e^{-t}$: $\sqrt{2}$ at $t = 0$.
+
+    $\mathbf{r}\cdot\dot{\mathbf{r}} = e^{-2t}\big(-\cos^2 t - \sin t\cos t + \sin t\cos t - \sin^2 t\big) = -e^{-2t}$, and $|\mathbf{r}| = e^{-t}$. So $\cos\theta = \dfrac{-e^{-2t}}{e^{-t} \cdot \sqrt{2}e^{-t}} = -\dfrac{1}{\sqrt{2}}$, and $\theta = 135^\circ$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        r = exp(-t)*Matrix([cos(t), sin(t)])
+        v = diff(r, t)
+        sp = simplify(sqrt(v.dot(v)))
+        c = simplify(r.dot(v)/(sqrt(r.dot(r))*sp))
+        return {"a": sp.subs(t, 0), "b": acos(c)*180/pi}
+
+# Rating: a tangent line through an outside point gives equations in t and the line parameter; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.vector-calculus.tangents-through-a-point
+  title: "Tangents to a Cusp Curve Through (1, 0)"
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Differentiating vector functions"
+  rating: 1660
+  responseSkills: { calculation: 1610, reasoning: 1650, synthesis: 1650 }
+  stem: |
+    The curve $\mathbf{r}(t) = t^2\,\mathbf{i} + t^3\,\mathbf{j}$ has two tangent lines that pass through $(1, 0)$. Find the points of the curve where they touch it.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(3, 3\sqrt{3})', '(3, -3\sqrt{3})'] }
+  solution: |
+    The tangent at $t$ is $(t^2, t^3) + s(2t, 3t^2)$. Through $(1, 0)$: $t^2 + 2ts = 1$ and $t^3 + 3t^2 s = 0$. At $t = 0$ the velocity is $\mathbf{0}$ and $(0, 0) \ne (1, 0)$, so $t \ne 0$ and the second gives $s = -\tfrac{t}{3}$. Then $t^2 - \tfrac{2t^2}{3} = 1$, so $t^2 = 3$ and $t = \pm\sqrt{3}$. The points are $(3, 3\sqrt{3})$ and $(3, -3\sqrt{3})$.
+  verify: |
+    def answers():
+        t, s = symbols("t s", real=True)
+        r = Matrix([t**2, t**3])
+        L = r + s*diff(r, t)
+        sols = solve(list(L - Matrix([1, 0])), [t, s], dict=True)
+        return {"a": [Tuple(*r.subs(t, d[t])) for d in sols if d[t] != 0]}
+
+# Rating: spotting (x + y)(x − y) = 4, then minimizing a speed with exponentials; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.vector-calculus.exponential-hyperbola
+  title: "A Hyperbola Traced by Exponentials"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    A particle moves with $x = e^t + e^{-t}$, $y = e^t - e^{-t}$. Find the Cartesian equation of its path and its least speed.
+  parts:
+    - id: a
+      prompt: Cartesian equation
+      answer: { type: equation, key: 'x^2 - y^2 = 4', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Least speed
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $x + y = 2e^t$ and $x - y = 2e^{-t}$, so $x^2 - y^2 = (x + y)(x - y) = 4$. (Only the branch with $x \ge 2$ is traced.)
+
+    $\dot{\mathbf{r}} = (e^t - e^{-t})\,\mathbf{i} + (e^t + e^{-t})\,\mathbf{j}$, so the speed squared is $2e^{2t} + 2e^{-2t} = 2(e^t - e^{-t})^2 + 4 \ge 4$, with equality at $t = 0$. The least speed is 2.
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y", real=True)
+        X, Y = exp(t) + exp(-t), exp(t) - exp(-t)
+        assert simplify(X**2 - Y**2 - 4) == 0
+        s2 = diff(X, t)**2 + diff(Y, t)**2
+        crit = solve(diff(s2, t), t)
+        return {"a": Eq(x**2 - y**2, 4), "b": sqrt(min(simplify(s2.subs(t, c)) for c in crit))}
+
+# Rating: integrating with a starting point, then eliminating t; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.vector-calculus.path-from-velocity
+  title: "The Path of a Particle Given Its Velocity"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Integrating vector functions"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    A particle has velocity $\mathbf{v}(t) = -2\sin t\,\mathbf{i} + 3\cos t\,\mathbf{j}$ and is at $(1, 0)$ when $t = 0$. Find the Cartesian equation of its path.
+  parts:
+    - id: a
+      answer: { type: equation, key: '\frac{(x + 1)^2}{4} + \frac{y^2}{9} = 1', vars: { x: {}, y: {} } }
+  solution: |
+    Integrate: $x = 2\cos t + c_1$ and $y = 3\sin t + c_2$. At $t = 0$: $2 + c_1 = 1$ and $c_2 = 0$. So $x = 2\cos t - 1$ and $y = 3\sin t$, and $\dfrac{(x + 1)^2}{4} + \dfrac{y^2}{9} = 1$: an ellipse with center $(-1, 0)$.
+  verify: |
+    def answers():
+        t, u, x, y = symbols("t u x y")
+        X = 1 + integrate(-2*sin(u), (u, 0, t))
+        Y = 0 + integrate(3*cos(u), (u, 0, t))
+        h, a = (X.subs(t, 0) + X.subs(t, pi))/2, (X.subs(t, 0) - X.subs(t, pi))/2
+        k, b = (Y.subs(t, pi/2) + Y.subs(t, 3*pi/2))/2, (Y.subs(t, pi/2) - Y.subs(t, 3*pi/2))/2
+        return {"a": Eq((x - h)**2/a**2 + (y - k)**2/b**2, 1)}
+
+# Rating: solving for sin t and cos t from both equations, then the harmonic form for the greatest x; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.vector-calculus.tilted-ellipse
+  title: "A Tilted Ellipse From Mixed Sines and Cosines"
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.trigonometry.harmonic-form] }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670, synthesis: 1670 }
+  stem: |
+    A particle moves with $x = 3\cos t + \sin t$, $y = \cos t$. Find the Cartesian equation of its path and the greatest value of $x$.
+  parts:
+    - id: a
+      prompt: Cartesian equation
+      answer: { type: equation, key: '(x - 3y)^2 + y^2 = 1', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Greatest $x$
+      answer: { type: numeric, key: '\sqrt{10}' }
+  solution: |
+    $\cos t = y$ and $\sin t = x - 3\cos t = x - 3y$. So $(x - 3y)^2 + y^2 = 1$, a tilted ellipse.
+
+    In harmonic form, $3\cos t + \sin t = \sqrt{10}\cos(t - \alpha)$ with $\tan\alpha = \tfrac{1}{3}$, so the greatest $x$ is $\sqrt{10}$.
+  verify: |
+    def answers():
+        t, x, y = symbols("t x y")
+        X, Y = 3*cos(t) + sin(t), cos(t)
+        c = Y
+        s = X - 3*Y
+        assert simplify(s - sin(t)) == 0
+        crit = solve(diff(X, t), t)
+        return {"a": Eq((x - 3*y)**2 + y**2, 1), "b": max(simplify(X.subs(t, v)) for v in crit)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: speed squared as a quadratic in sin² t, maximized on [0, 1]; nearest anchor: the reflection trick (1720 band).
+- id: spec.vectors-3d.vector-calculus.fastest-on-a-parabola
+  title: "Top Speed of a Particle Swinging on y = x²"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Differentiating vector functions"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1710 }
+  stem: |
+    A particle moves with $x = \sin t$, $y = \sin^2 t$, so it swings back and forth along part of $y = x^2$. Find its greatest speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{4}' }
+  solution: |
+    $\dot{\mathbf{r}} = \cos t\,\mathbf{i} + 2\sin t\cos t\,\mathbf{j}$, so the speed squared is $\cos^2 t\,(1 + 4\sin^2 t)$. With $u = \sin^2 t$, between 0 and 1, this is $(1 - u)(1 + 4u) = 1 + 3u - 4u^2$. The vertex of this parabola is at $u = \tfrac{3}{8}$, giving $1 + \tfrac{9}{8} - \tfrac{9}{16} = \tfrac{25}{16}$. So the greatest speed is $\tfrac{5}{4}$, reached at $x = \pm\sqrt{\tfrac{3}{8}}$, not at the bottom of the curve.
+  verify: |
+    def answers():
+        t, u = symbols("t u", real=True)
+        v = diff(Matrix([sin(t), sin(t)**2]), t)
+        s2 = expand(v.dot(v)).subs(cos(t)**2, 1 - sin(t)**2)
+        s2 = expand(s2).subs(sin(t), sqrt(u))
+        cands = [c for c in solve(diff(s2, u), u) if 0 <= c <= 1] + [0, 1]
+        return {"a": sqrt(max(s2.subs(u, c) for c in cands))}
+
+# Rating: recognizing the velocity components as derivatives of e^t cos t and e^t sin t (product rule backwards); nearest anchor: the reflection trick (1720 band) is easier; three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.vector-calculus.product-rule-backwards
+  title: "Integrating a Velocity That Came From the Product Rule"
+  skills: { primary: spec.vectors-3d.vector-calculus }
+  subsection: "Integrating vector functions"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1730 }
+  stem: |
+    A particle has velocity $\mathbf{v}(t) = e^t(\cos t - \sin t)\,\mathbf{i} + e^t(\sin t + \cos t)\,\mathbf{j}$ and is at $\mathbf{i}$ when $t = 0$. Find its position at $t = \pi$.
+  parts:
+    - id: a
+      answer: { type: vector, key: ['-e^{\pi}', '0'] }
+  solution: |
+    By the product rule, $\dfrac{d}{dt}\big(e^t\cos t\big) = e^t\cos t - e^t\sin t$ and $\dfrac{d}{dt}\big(e^t\sin t\big) = e^t\sin t + e^t\cos t$. These are the two components of $\mathbf{v}$, so $\mathbf{r}(t) = e^t\cos t\,\mathbf{i} + e^t\sin t\,\mathbf{j} + \mathbf{c}$. At $t = 0$ this is $\mathbf{i} + \mathbf{c} = \mathbf{i}$, so $\mathbf{c} = \mathbf{0}$. At $t = \pi$: $(-e^{\pi}, 0)$.
+  verify: |
+    def answers():
+        t, u = symbols("t u", real=True)
+        v = Matrix([exp(u)*(cos(u) - sin(u)), exp(u)*(sin(u) + cos(u))])
+        r = Matrix([1, 0]) + v.applyfunc(lambda e: integrate(e, (u, 0, pi)))
+        return {"a": [simplify(e) for e in r]}
+
+# Rating: cos θ as a function of t, then maximizing it through sin² 2t; nearest anchor: three points on a circle adding to zero (1760) is harder; the reflection trick (1720 band).
+- id: spec.vectors-3d.vector-calculus.angle-between-position-and-velocity
+  title: "Smallest Angle Between Position and Velocity on an Ellipse"
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.trigonometry.identities] }
+  subsection: "Ellipses and hyperbolas"
+  rating: 1740
+  requiresCalculator: true
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1730 }
+  stem: |
+    A particle moves on the ellipse $\mathbf{r}(t) = 2\cos t\,\mathbf{i} + \sin t\,\mathbf{j}$. Find the smallest angle there ever is between $\mathbf{r}$ and $\dot{\mathbf{r}}$, in degrees to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '53.1', tolerance: 0.001 }
+  solution: |
+    $\dot{\mathbf{r}} = -2\sin t\,\mathbf{i} + \cos t\,\mathbf{j}$. Write $s = \sin t$, $c = \cos t$: $\mathbf{r}\cdot\dot{\mathbf{r}} = -3sc$, $|\mathbf{r}|^2 = 1 + 3c^2$ and $|\dot{\mathbf{r}}|^2 = 1 + 3s^2$. Since $c^2 + s^2 = 1$,
+    $$|\mathbf{r}|^2|\dot{\mathbf{r}}|^2 = 4 + 9s^2c^2.$$
+    With $w = s^2c^2 = \tfrac{1}{4}\sin^2 2t$, between 0 and $\tfrac{1}{4}$: $\cos^2\theta = \dfrac{9w}{4 + 9w} = 1 - \dfrac{4}{4 + 9w}$, which grows with $w$. At $w = \tfrac{1}{4}$ it is $\tfrac{9}{25}$, so $|\cos\theta| \le \tfrac{3}{5}$. The smallest angle is $\cos^{-1}\tfrac{3}{5} \approx 53.1^\circ$ (at $t = \tfrac{3\pi}{4}$, for example).
+  verify: |
+    def answers():
+        import math
+        best = 0.0
+        n = 200000
+        for i in range(n):
+            t = 2*math.pi*i/n
+            r = (2*math.cos(t), math.sin(t))
+            v = (-2*math.sin(t), math.cos(t))
+            c = (r[0]*v[0] + r[1]*v[1])/(math.hypot(*r)*math.hypot(*v))
+            best = max(best, c)
+        return {"a": Rational(round(math.degrees(math.acos(best))*10), 10)}
+
+# Rating: finding the two times the curve passes through O, then the angle between the two velocities; nearest anchor: when two reflections commute (1700).
+- id: spec.vectors-3d.vector-calculus.crossing-at-the-origin
+  title: "The Angle Where a Path Crosses Itself at O"
+  skills: { primary: spec.vectors-3d.vector-calculus, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Differentiating vector functions"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1690 }
+  stem: |
+    A particle moves with $\mathbf{r}(t) = \sin 2t\,\mathbf{i} + 2\cos t\,\mathbf{j}$ for $0 \le t < 2\pi$. Its path passes through the origin twice. Find the angle between its two directions of motion there, in degrees.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '90' }
+  solution: |
+    $\cos t = 0$ gives $t = \tfrac{\pi}{2}$ and $\tfrac{3\pi}{2}$, and then $\sin 2t = 0$ too, so both are at $O$. $\dot{\mathbf{r}}(t) = 2\cos 2t\,\mathbf{i} - 2\sin t\,\mathbf{j}$, which is $(-2, -2)$ at $t = \tfrac{\pi}{2}$ and $(-2, 2)$ at $t = \tfrac{3\pi}{2}$. Their scalar product is $4 - 4 = 0$, so the path crosses itself at $90^\circ$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        r = Matrix([sin(2*t), 2*cos(t)])
+        ts = [s for s in solveset(r[1], t, Interval.Ropen(0, 2*pi)) if r[0].subs(t, s) == 0]
+        v1, v2 = [diff(r, t).subs(t, s) for s in ts]
+        return {"a": acos(v1.dot(v2)/(v1.norm()*v2.norm()))*180/pi}
