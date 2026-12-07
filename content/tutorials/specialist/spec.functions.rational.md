@@ -7,7 +7,7 @@ terms:
   - term: horizontal asymptote
     definition: A horizontal line y = c that a graph approaches as x grows without bound in either direction.
   - term: oblique asymptote
-    definition: A line y = mx + c (with m ≠ 0) that a graph approaches as x grows without bound in either direction.
+    definition: A line y = mx + c that is neither horizontal nor vertical, which a graph approaches as x grows without bound in either direction.
 ---
 ## Key ideas
 

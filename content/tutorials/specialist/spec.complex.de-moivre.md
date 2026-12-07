@@ -16,7 +16,7 @@ $$zw = rs\operatorname{cis}(\alpha + \beta).$$
 **To multiply, multiply the moduli and add the arguments.** For example,
 $$3\operatorname{cis}\frac{\pi}{4} \times 2\operatorname{cis}\frac{\pi}{3} = 6\operatorname{cis}\frac{7\pi}{12}.$$
 
-**What it means in the plane.** Multiplying $z$ by $w = s\operatorname{cis}\beta$ dilates the distance from $0$ by the factor $s$ and turns the point anticlockwise about $0$ through $\beta$. For example, multiplying by $i = \operatorname{cis}\dfrac{\pi}{2}$ is a quarter turn, as in the [complex plane](/specialist/learn/spec.real-complex.complex-plane) tutorial.
+**What it means in the plane.** Multiplying $z$ by $w = s\operatorname{cis}\beta$ dilates the distance from $0$ by the factor $s$ and rotates the point anticlockwise about $0$ through $\beta$. For example, multiplying by $i = \operatorname{cis}\dfrac{\pi}{2}$ is a rotation through $\tfrac{\pi}{2}$, as in the [complex plane](/specialist/learn/spec.real-complex.complex-plane) tutorial.
 
 ```diagram
 view: [-1.2, 3.6, -0.6, 3.4]

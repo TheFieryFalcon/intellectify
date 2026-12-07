@@ -13,15 +13,15 @@ A rule such as $z \mapsto 2z$ or $z \mapsto z + 3i$ sends every point of the com
 
 **Multiplying by a real $k > 0$ is a dilation.** $kz$ points the same way as $z$ and is $k$ times as far from $0$. So $z \mapsto kz$ is a dilation from $0$ with factor $k$.
 
-**Multiplying by $\operatorname{cis}\beta$ is a rotation.** For $z = r\operatorname{cis}\theta$, the product is $z\operatorname{cis}\beta = r\operatorname{cis}(\theta + \beta)$: the same distance from $0$, with the angle increased by $\beta$. So $z \mapsto z\operatorname{cis}\beta$ rotates every point anticlockwise about $0$ through $\beta$. For example, multiplying by $i = \operatorname{cis}\dfrac{\pi}{2}$ is a quarter turn, and multiplying by $-1 = \operatorname{cis}\pi$ is a half turn.
+**Multiplying by $\operatorname{cis}\beta$ is a rotation.** For $z = r\operatorname{cis}\theta$, the product is $z\operatorname{cis}\beta = r\operatorname{cis}(\theta + \beta)$: the same distance from $0$, with the angle increased by $\beta$. So $z \mapsto z\operatorname{cis}\beta$ rotates every point anticlockwise about $0$ through $\beta$. For example, multiplying by $i = \operatorname{cis}\dfrac{\pi}{2}$ is a rotation through $\tfrac{\pi}{2}$, and multiplying by $-1 = \operatorname{cis}\pi$ is a rotation through $\pi$.
 
-**Multiplying by any $w = s\operatorname{cis}\beta$** does both: it rotates through $\beta = \operatorname{Arg}(w)$ and dilates by $s = |w|$, both about $0$. For example, $w = 1 + i = \sqrt{2}\operatorname{cis}\dfrac{\pi}{4}$ turns every point $45^\circ$ anticlockwise and dilates its distance from $0$ by the factor $\sqrt{2}$.
+**Multiplying by any $w = s\operatorname{cis}\beta$** does both: it rotates through $\beta = \operatorname{Arg}(w)$ and dilates by $s = |w|$, both about $0$. For example, $w = 1 + i = \sqrt{2}\operatorname{cis}\dfrac{\pi}{4}$ rotates every point $45^\circ$ anticlockwise and dilates its distance from $0$ by the factor $\sqrt{2}$.
 
 ```diagram
 view: [-2.6, 3.4, -0.8, 3.6]
 width: 280
 axes: { x: '\text{Re}', y: '\text{Im}', ticks: 1 }
-alt: "The triangle with vertices 0, 2 and 2 + i, and its image under multiplication by 1 + i: vertices 0, 2 + 2i and 1 + 3i, turned 45 degrees and larger"
+alt: "The triangle with vertices 0, 2 and 2 + i, and its image under multiplication by 1 + i: vertices 0, 2 + 2i and 1 + 3i, rotated 45 degrees and dilated"
 draw:
   - { type: polygon, points: [[0, 0], [2, 0], [2, 1]], color: muted }
   - { type: polygon, points: [[0, 0], [2, 2], [1, 3]], color: accent }
@@ -36,11 +36,11 @@ The picture shows the triangle $0$, $2$, $2 + i$ and its image $0$, $2 + 2i$, $1
 $$wz = (ax - by) + (bx + ay)i.$$
 So the point $(x, y)$ goes to $(ax - by,\ bx + ay)$, which is the matrix product
 $$\begin{bmatrix} a & -b \\ b & a \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}.$$
-Multiplying by $w$ is the linear transformation with this matrix. Its determinant is $a^2 + b^2 = |w|^2$, the area scale factor, as found above. For example, multiplying by $i$ ($a = 0$, $b = 1$) has the matrix $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, the quarter turn.
+Multiplying by $w$ is the linear transformation with this matrix. Its determinant is $a^2 + b^2 = |w|^2$, the area scale factor, as found above. For example, multiplying by $i$ ($a = 0$, $b = 1$) has the matrix $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, the rotation through $\tfrac{\pi}{2}$.
 
 **The conjugate is different.** $z \mapsto \bar{z}$ is the reflection in the real axis. It reverses orientation (its matrix has determinant $-1$), so no multiplication can do it.
 
-**Rotating about a point $c$.** Multiplication always turns about $0$. To turn about another point $c$ through $\beta$:
+**Rotating about a point $c$.** Multiplication always rotates about $0$. To rotate about another point $c$ through $\beta$:
 1. translate so $c$ moves to $0$: $z - c$;
 2. rotate about $0$: $(z - c)\operatorname{cis}\beta$;
 3. translate back: add $c$.
@@ -72,6 +72,6 @@ Describe $z \mapsto (1 - i)z + 3$, and find the image of $2i$.
 2. The image of $2i$ is $(1 - i)(2i) + 3 = 2i - 2i^2 + 3 = 5 + 2i$.
 
 ## Watch out
-- Multiplication turns about $0$, not about the point itself. To turn about $c$, subtract $c$ first.
+- Multiplication rotates about $0$, not about the point itself. To rotate about $c$, subtract $c$ first.
 - Multiplying by $w$ scales lengths by $|w|$ but areas by $|w|^2$.
 - $\bar{z}$ is a reflection; it can't be written as $wz$.

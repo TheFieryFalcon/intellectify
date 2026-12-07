@@ -34,7 +34,7 @@ draw:
 $$|z| = \sqrt{a^2 + b^2}.$$
 For example, $|6 - 8i| = \sqrt{36 + 64} = 10$. The modulus is never negative, and $|z| = 0$ only when $z = 0$. Since $z\bar{z} = a^2 + b^2$, we also have $|z|^2 = z\bar{z}$. The distance between two points $z$ and $w$ is $|z - w|$.
 
-**The argument.** An **argument** of $z \ne 0$ is the angle $\theta$ that the line from $0$ to $z$ makes with the positive real axis, measured anticlockwise (clockwise counts as negative). Adding $2\pi$ turns the line a full turn and lands back on it, so $z$ has many arguments, $2\pi$ apart. The number $0$ has no argument.
+**The argument.** An **argument** of $z \ne 0$ is the angle $\theta$ that the line from $0$ to $z$ makes with the positive real axis, measured anticlockwise (clockwise counts as negative). Adding $2\pi$ rotates the line through a full revolution and lands back on it, so $z$ has many arguments, $2\pi$ apart. The number $0$ has no argument.
 
 To pick one, use the **principal argument**, $\operatorname{Arg}(z)$: the argument with $-\pi < \theta \le \pi$. Points above the real axis have $\operatorname{Arg}(z)$ between $0$ and $\pi$; points below have it between $-\pi$ and $0$. For example, $\operatorname{Arg}(5i) = \dfrac{\pi}{2}$, $\operatorname{Arg}(-3i) = -\dfrac{\pi}{2}$ and $\operatorname{Arg}(-4) = \pi$.
 
@@ -58,10 +58,10 @@ $$|zw|^2 = zw\,\overline{zw} = z\bar{z}\,w\bar{w} = |z|^2|w|^2.$$
 Both moduli are positive or zero, so taking square roots gives $|zw| = |z||w|$. Applying this again and again gives $|z^n| = |z|^n$. For example, $|(1 + i)^6| = \left(\sqrt{2}\right)^6 = 8$, with no expanding.
 
 **Two more identities.**
-- $|\bar{z}| = |z|$ and $|-z| = |z|$: reflecting or turning a point about $0$ doesn't change its distance from $0$.
+- $|\bar{z}| = |z|$ and $|-z| = |z|$: reflecting or rotating a point about $0$ doesn't change its distance from $0$.
 - $\left|\dfrac{z}{w}\right| = \dfrac{|z|}{|w|}$ for $w \ne 0$, since $\left|\dfrac{z}{w}\right||w| = \left|\dfrac{z}{w} \cdot w\right| = |z|$.
 
-**Arguments of $\bar{z}$ and $-z$.** $\bar{z}$ is the reflection of $z$ in the real axis, so its angle is reversed: $\operatorname{Arg}(\bar{z}) = -\operatorname{Arg}(z)$. (The exception is a negative real number, where both are $\pi$.) The point $-z$ is $z$ turned half a turn, so its argument is $\operatorname{Arg}(z) \pm \pi$, choosing the sign that lands between $-\pi$ and $\pi$.
+**Arguments of $\bar{z}$ and $-z$.** $\bar{z}$ is the reflection of $z$ in the real axis, so its angle is reversed: $\operatorname{Arg}(\bar{z}) = -\operatorname{Arg}(z)$. (The exception is a negative real number, where both are $\pi$.) The point $-z$ is $z$ rotated through $\pi$, so its argument is $\operatorname{Arg}(z) \pm \pi$, choosing the sign that lands between $-\pi$ and $\pi$.
 
 ## Method
 

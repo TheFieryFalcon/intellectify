@@ -15,15 +15,15 @@ This tutorial uses [polar form](/specialist/learn/spec.complex.polar-form) and [
 
 **Finding them.** Write $w = R\operatorname{cis}\varphi$ and look for $z = r\operatorname{cis}\theta$. By de Moivre, $z^n = r^n\operatorname{cis}(n\theta)$, so $z^n = w$ needs two things:
 - **equal moduli:** $r^n = R$, so $r = \sqrt[n]{R}$ (the positive real root);
-- **equal directions:** $n\theta$ and $\varphi$ must point the same way. They need not be equal, only differ by whole turns: $n\theta = \varphi + 2k\pi$ for an integer $k$.
+- **equal directions:** $n\theta$ and $\varphi$ must point the same way. They need not be equal, only differ by whole revolutions: $n\theta = \varphi + 2k\pi$ for an integer $k$.
 
 So
 $$\theta = \frac{\varphi + 2k\pi}{n}, \qquad k = 0, 1, \dots, n - 1.$$
-Why stop at $n - 1$? Taking $k = n$ adds $\dfrac{2n\pi}{n} = 2\pi$ to the angle, a full turn, which gives the $k = 0$ root again. So there are exactly $n$ different roots. In practice, choose the $n$ values of $k$ that put every $\theta$ in $(-\pi, \pi]$.
+Why stop at $n - 1$? Taking $k = n$ adds $\dfrac{2n\pi}{n} = 2\pi$ to the angle, a full revolution, which gives the $k = 0$ root again. So there are exactly $n$ different roots. In practice, choose the $n$ values of $k$ that put every $\theta$ in $(-\pi, \pi]$.
 
 For example, for $z^4 = 16$: $R = 16$ and $\varphi = 0$, so $r = 2$ and $\theta = \dfrac{2k\pi}{4} = 0, \dfrac{\pi}{2}, \pi, \dfrac{3\pi}{2}$. These give $2, 2i, -2, -2i$, as above.
 
-**The picture: a regular polygon.** All $n$ roots have the same modulus, so they lie on a circle of radius $\sqrt[n]{R}$ centered at $0$. Consecutive arguments differ by $\dfrac{2\pi}{n}$, so the roots are equally spaced around the circle. For $n \ge 3$ they are the corners of a regular $n$-sided polygon centered at $0$. Once one root is known, the others come from turning it repeatedly through $\dfrac{2\pi}{n}$, that is, multiplying by $\operatorname{cis}\dfrac{2\pi}{n}$.
+**The picture: a regular polygon.** All $n$ roots have the same modulus, so they lie on a circle of radius $\sqrt[n]{R}$ centered at $0$. Consecutive arguments differ by $\dfrac{2\pi}{n}$, so the roots are equally spaced around the circle. For $n \ge 3$ they are the corners of a regular $n$-sided polygon centered at $0$. Once one root is known, the others come from rotating it repeatedly through $\dfrac{2\pi}{n}$, that is, multiplying by $\operatorname{cis}\dfrac{2\pi}{n}$.
 
 ```diagram
 view: [-1.6, 1.6, -1.45, 1.45]
