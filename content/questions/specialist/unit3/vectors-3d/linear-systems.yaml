@@ -1,0 +1,587 @@
+# Systems of linear equations in three unknowns (3.3.9, 3.3.10): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.linear-systems.back-substitution
+  title: "Back Substitution From a Staircase"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { e1: 'x + 2y - z &= 3', e2: 'y + 3z &= 7', e3: '2z &= 4', Mx: '[[1, 2, -1, 3], [0, 1, 3, 7], [0, 0, 2, 4]]', x: 3, y: 1, z: 2 }
+    - { e1: 'x - y + 2z &= 5', e2: 'y - z &= -1', e3: '3z &= 6', Mx: '[[1, -1, 2, 5], [0, 1, -1, -1], [0, 0, 3, 6]]', x: 2, y: 1, z: 2 }
+  stem: |
+    Solve
+    $$\begin{aligned} {{e1}} \\ {{e2}} \\ {{e3}} \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $(x, y, z)$
+      answer: { type: vector, key: ['{{x}}', '{{y}}', '{{z}}'] }
+  solution: |
+    Work up from the bottom: $z = {{z}}$, then the second equation gives $y = {{y}}$, then the first gives $x = {{x}}$.
+  verify: |
+    def answers(e1, e2, e3, Mx, x, y, z):
+        M = Matrix(sympify(Mx))
+        return {"a": list(M[:, :3].LUsolve(M[:, 3]))}
+
+- id: spec.vectors-3d.linear-systems.read-the-last-row
+  title: "Reading the Outcome From the Last Row"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Unique, none or infinitely many"
+  rating: 1100
+  responseSkills: { reading: 1060, reasoning: 1090 }
+  variants:
+    - { m: '1 & 2 & 1 & 4 \\ 0 & 1 & -1 & 2 \\ 0 & 0 & 0 & 3', Mx: '[[1, 2, 1, 4], [0, 1, -1, 2], [0, 0, 0, 3]]', k: none, why: 'The last row says $0 = 3$, which is impossible.' }
+    - { m: '1 & -1 & 2 & 1 \\ 0 & 2 & 1 & 3 \\ 0 & 0 & 0 & 0', Mx: '[[1, -1, 2, 1], [0, 2, 1, 3], [0, 0, 0, 0]]', k: many, why: 'The last row says $0 = 0$, so $z$ can be anything and $x$, $y$ follow from it.' }
+    - { m: '1 & 3 & 0 & 2 \\ 0 & 1 & 4 & 1 \\ 0 & 0 & 5 & 0', Mx: '[[1, 3, 0, 2], [0, 1, 4, 1], [0, 0, 5, 0]]', k: one, why: 'The last row says $5z = 0$, so $z = 0$: one value, and then one $y$ and one $x$. A zero on the right is fine.' }
+  stem: |
+    After elimination, the augmented matrix of a system is
+    $$\left[\begin{array}{ccc|c} {{m}} \end{array}\right].$$
+    How many solutions does the system have?
+  parts:
+    - id: a
+      options:
+        - { id: one, text: 'Exactly one' }
+        - { id: none, text: 'None' }
+        - { id: many, text: 'Infinitely many' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    {{why}}
+  verify: |
+    def answers(m, Mx, k, why):
+        M = Matrix(sympify(Mx))
+        A = M[:, :3]
+        if A.rank() < M.rank():
+            return {"a": "none"}
+        return {"a": "one" if A.rank() == 3 else "many"}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.linear-systems.three-equations-three-unknowns
+  title: "Solving Three Equations by Elimination"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { e1: 'x + y + z &= 2', e2: '2x + y - z &= 2', e3: 'x - 2y + 3z &= 7', Mx: '[[1, 1, 1, 2], [2, 1, -1, 2], [1, -2, 3, 7]]', x: 2, y: -1, z: 1 }
+    - { e1: 'x + 2y - z &= 3', e2: '3x - y + z &= -4', e3: '2x + y + 2z &= 5', Mx: '[[1, 2, -1, 3], [3, -1, 1, -4], [2, 1, 2, 5]]', x: -1, y: 3, z: 2 }
+  stem: |
+    Solve
+    $$\begin{aligned} {{e1}} \\ {{e2}} \\ {{e3}} \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $(x, y, z)$
+      answer: { type: vector, key: ['{{x}}', '{{y}}', '{{z}}'] }
+  solution: |
+    Use the first equation to clear $x$ from the other two, then clear $y$ from the third. Back substitution gives $(x, y, z) = ({{x}}, {{y}}, {{z}})$. Check it in all three equations.
+  verify: |
+    def answers(e1, e2, e3, Mx, x, y, z):
+        M = Matrix(sympify(Mx))
+        return {"a": list(M[:, :3].LUsolve(M[:, 3]))}
+
+- id: spec.vectors-3d.linear-systems.two-planes-one-parameter
+  title: "Two Equations in Three Unknowns"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Planes meeting in space"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1320 }
+  stem: |
+    The planes $x + y + z = 4$ and $x - y + 3z = 2$ meet in a line. Write $z = t$ and find $x$ and $y$ in terms of $t$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: '3 - 2t', vars: { t: {} } }
+    - id: b
+      prompt: $y =$
+      answer: { type: expression, key: '1 + t', vars: { t: {} } }
+  solution: |
+    Subtracting: $-2y + 2z = -2$, so $y = 1 + t$. Then $x = 4 - (1 + t) - t = 3 - 2t$. The line is $(3, 1, 0) + t(-2, 1, 1)$.
+  verify: |
+    def answers():
+        x, y, t = symbols("x y t")
+        s = solve([x + y + t - 4, x - y + 3*t - 2], [x, y])
+        return {"a": s[x], "b": s[y]}
+
+- id: spec.vectors-3d.linear-systems.a-row-that-disappears
+  title: "When the Third Equation Adds Nothing"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Unique, none or infinitely many"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  stem: |
+    Solve the system below. Write $z = t$ and give $x$ and $y$ in terms of $t$.
+    $$\begin{aligned} x + 2y - z &= 1 \\ 2x + 3y + z &= 5 \\ 3x + 5y &= 6 \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: '7 - 5t', vars: { t: {} } }
+    - id: b
+      prompt: $y =$
+      answer: { type: expression, key: '3t - 3', vars: { t: {} } }
+  solution: |
+    $R_2 - 2R_1$: $-y + 3z = 3$. $R_3 - 3R_1$: $-y + 3z = 3$ as well, so after subtracting, the last row is all zeros: infinitely many solutions. (The third equation is the sum of the first two.) With $z = t$: $y = 3t - 3$ and $x = 1 - 2(3t - 3) + t = 7 - 5t$.
+  verify: |
+    def answers():
+        x, y, t = symbols("x y t")
+        s = solve([x + 2*y - t - 1, 2*x + 3*y + t - 5, 3*x + 5*y - 6], [x, y], dict=True)[0]
+        return {"a": s[x], "b": s[y]}
+
+- id: spec.vectors-3d.linear-systems.spot-the-parallel-planes
+  title: "A System With Two Parallel Planes"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Planes meeting in space"
+  rating: 1280
+  responseSkills: { reasoning: 1270 }
+  stem: |
+    How do the planes of this system sit in space?
+    $$\begin{aligned} x + y + z &= 1 \\ 2x + 2y + 2z &= 5 \\ x - y &= 0 \end{aligned}$$
+  parts:
+    - id: a
+      options:
+        - { id: point, text: 'They meet at one point' }
+        - { id: line, text: 'They share a line' }
+        - { id: parallel, text: 'Two are parallel, so there is no solution' }
+        - { id: prism, text: 'They form a prism, so there is no solution' }
+      answer: { type: mcq, key: parallel }
+  solution: |
+    The first two have normals $(1, 1, 1)$ and $(2, 2, 2)$, which are parallel. Halving the second gives $x + y + z = \tfrac{5}{2}$, not 1, so these two planes are parallel and distinct. No solution.
+  verify: |
+    def answers():
+        A = Matrix([[1, 1, 1], [2, 2, 2], [1, -1, 0]])
+        M = A.row_join(Matrix([1, 5, 0]))
+        if A.rank() == 3:
+            return {"a": "point"}
+        if A.rank() == M.rank():
+            return {"a": "line"}
+        par = any(A.row(i).cross(A.row(j)).is_zero_matrix for i in range(3) for j in range(i + 1, 3))
+        return {"a": "parallel" if par else "prism"}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: inconsistent with no parallel normals, so the prism; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.linear-systems.three-planes-no-common-point
+  title: "Three Planes With No Common Point"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Planes meeting in space"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    How do the planes of this system sit in space?
+    $$\begin{aligned} x + y + z &= 1 \\ x - y + z &= 3 \\ 2x + 2z &= 5 \end{aligned}$$
+  parts:
+    - id: a
+      options:
+        - { id: point, text: 'They meet at one point' }
+        - { id: line, text: 'They share a line' }
+        - { id: parallel, text: 'Two are parallel, so there is no solution' }
+        - { id: prism, text: 'They form a prism, so there is no solution' }
+      answer: { type: mcq, key: prism }
+  solution: |
+    $R_2 - R_1$: $-2y = 2$. $R_3 - 2R_1$: $-2y = 3$. These contradict, so there is no solution. The normals $(1, 1, 1)$, $(1, -1, 1)$, $(2, 0, 2)$ are not multiples of each other, so no two planes are parallel: each pair meets in a line, and the three lines are parallel. A prism.
+  verify: |
+    def answers():
+        A = Matrix([[1, 1, 1], [1, -1, 1], [2, 0, 2]])
+        M = A.row_join(Matrix([1, 3, 5]))
+        if A.rank() == 3:
+            return {"a": "point"}
+        if A.rank() == M.rank():
+            return {"a": "line"}
+        par = any(A.row(i).cross(A.row(j)).is_zero_matrix for i in range(3) for j in range(i + 1, 3))
+        return {"a": "parallel" if par else "prism"}
+
+# Rating: carrying k and m through elimination, then reading both conditions from the last row; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.linear-systems.k-and-m-for-a-shared-line
+  title: "Values of k and m for Infinitely Many Solutions"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Systems with a parameter"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    Consider
+    $$\begin{aligned} x + y + z &= 1 \\ x + 2y + 3z &= 2 \\ x + 3y + kz &= m \end{aligned}$$
+    Find the value of $k$ for which there is no unique solution, and the value of $m$ that then gives infinitely many.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: $m =$
+      answer: { type: numeric, key: '3' }
+  solution: |
+    $R_2 - R_1$: $y + 2z = 1$. $R_3 - R_1$: $2y + (k - 1)z = m - 1$. Subtract twice the first of these: $(k - 5)z = m - 3$. For $k \ne 5$ there is one $z$, so a unique solution. For $k = 5$ the row is $0 = m - 3$: infinitely many when $m = 3$, none otherwise.
+  verify: |
+    def answers():
+        k, m = symbols("k m")
+        A = Matrix([[1, 1, 1], [1, 2, 3], [1, 3, k]])
+        kv = solve(A.det(), k)[0]
+        A2 = A.subs(k, kv)
+        b = Matrix([1, 2, m])
+        mv = solve(Matrix.hstack(A2[:, 0], A2[:, 1], b).det(), m)[0]
+        return {"a": kv, "b": mv}
+
+# Rating: a solution in terms of k, without dividing by something that could be zero; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.linear-systems.solution-in-terms-of-k
+  title: "The Unique Solution in Terms of k"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Systems with a parameter"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    Consider
+    $$\begin{aligned} x + y + z &= 2 \\ x - y + z &= 0 \\ x + y + kz &= 4 \end{aligned}$$
+    Find the value of $k$ for which there is no solution. For every other $k$, find $z$ and $x$ in terms of $k$.
+  parts:
+    - id: a
+      prompt: No solution when $k =$
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: $z =$
+      answer: { type: expression, key: '\frac{2}{k - 1}', vars: { k: {} } }
+    - id: c
+      prompt: $x =$
+      answer: { type: expression, key: '\frac{k - 3}{k - 1}', vars: { k: {} } }
+  solution: |
+    $R_2 - R_1$: $-2y = -2$, so $y = 1$. $R_3 - R_1$: $(k - 1)z = 2$. If $k = 1$ this says $0 = 2$: no solution. Otherwise $z = \dfrac{2}{k - 1}$, and $x = 2 - 1 - z = \dfrac{k - 3}{k - 1}$.
+  verify: |
+    def answers():
+        k, x, y, z = symbols("k x y z")
+        s = solve([x + y + z - 2, x - y + z, x + y + k*z - 4], [x, y, z])
+        kn = solve(Matrix([[1, 1, 1], [1, -1, 1], [1, 1, k]]).det(), k)[0]
+        return {"a": kn, "b": simplify(s[z]), "c": simplify(s[x])}
+
+# Rating: two conditions (normals dependent, then right sides consistent) for two unknowns; nearest anchor: a vector projection for the distance to a line (1500).
+- id: spec.vectors-3d.linear-systems.third-plane-through-the-line
+  title: "A Third Plane Through the Same Line"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Planes meeting in space"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510 }
+  stem: |
+    The planes $x + 2y - z = 2$ and $2x - y + z = 3$ meet in a line. Find $a$ and $b$ so that the plane $4x + 3y + az = b$ contains that line too.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '-1' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '7' }
+  solution: |
+    The three equations must have infinitely many solutions. Eliminate: $R_2 - 2R_1$ gives $-5y + 3z = -1$, and $R_3 - 4R_1$ gives $-5y + (a + 4)z = b - 8$. Subtracting: $(a + 1)z = b - 7$. This must say $0 = 0$, so $a = -1$ and $b = 7$. (Indeed the third plane is twice the first plus the second.)
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        A = Matrix([[1, 2, -1], [2, -1, 1], [4, 3, a]])
+        av = solve(A.det(), a)[0]
+        rhs = Matrix([2, 3, b])
+        bv = solve(Matrix.hstack(A[:, 0], A[:, 1], rhs).det(), b)[0]
+        return {"a": av, "b": bv}
+
+# Rating: setting up three equations from words, then elimination; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.linear-systems.cafe-drinks
+  title: "Teas, Juices and Smoothies Sold"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    A café sold 20 drinks: teas at \$4, juices at \$3 and smoothies at \$5, for \$76 in total. It sold twice as many teas as smoothies. How many of each did it sell?
+  parts:
+    - id: a
+      prompt: Teas
+      answer: { type: numeric, key: '8' }
+    - id: b
+      prompt: Juices
+      answer: { type: numeric, key: '8' }
+    - id: c
+      prompt: Smoothies
+      answer: { type: numeric, key: '4' }
+  solution: |
+    With $x$ teas, $y$ juices and $z$ smoothies: $x + y + z = 20$, $4x + 3y + 5z = 76$ and $x = 2z$. Substituting $x = 2z$: $y + 3z = 20$ and $3y + 13z = 76$. Then $3(20 - 3z) + 13z = 76$, so $4z = 16$ and $z = 4$. So $x = 8$ and $y = 8$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        s = solve([x + y + z - 20, 4*x + 3*y + 5*z - 76, x - 2*z], [x, y, z])
+        return {"a": s[x], "b": s[y], "c": s[z]}
+
+# Rating: a homogeneous system with one free variable, scaled to the smallest whole numbers; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.vectors-3d.linear-systems.balancing-a-reaction
+  title: "Balancing the Burning of Ethane"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Unique, none or infinitely many"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    In the reaction $a\,\text{C}_2\text{H}_6 + b\,\text{O}_2 \to c\,\text{CO}_2 + d\,\text{H}_2\text{O}$, each kind of atom (C, H, O) must appear the same number of times on both sides. Find the smallest positive whole numbers $a$, $b$, $c$, $d$ that do this.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '7' }
+    - id: c
+      prompt: $c =$
+      answer: { type: numeric, key: '4' }
+    - id: d
+      prompt: $d =$
+      answer: { type: numeric, key: '6' }
+  solution: |
+    Carbon: $2a = c$. Hydrogen: $6a = 2d$. Oxygen: $2b = 2c + d$. Three equations in four unknowns, so one is free: $c = 2a$, $d = 3a$, $b = \dfrac{4a + 3a}{2} = \dfrac{7a}{2}$. The smallest $a$ making $b$ whole is $a = 2$, giving $b = 7$, $c = 4$, $d = 6$.
+  verify: |
+    def answers():
+        M = Matrix([[2, 0, -1, 0], [6, 0, 0, -2], [0, 2, -2, -1]])
+        v = M.nullspace()[0]
+        v = v*ilcm(*[fraction(e)[1] for e in v])
+        v = v/igcd(*[int(e) for e in v])
+        if v[0] < 0:
+            v = -v
+        return {"a": v[0], "b": v[1], "c": v[2], "d": v[3]}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: a parameter in three places; each special value needs its own check; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.linear-systems.k-in-every-equation
+  title: "A Parameter in Every Equation"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Systems with a parameter"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Consider
+    $$\begin{aligned} x + y + kz &= 1 \\ x + ky + z &= 1 \\ kx + y + z &= 1 \end{aligned}$$
+    Find the value of $k$ with no solution and the value with infinitely many. For every other $k$, find $x$.
+  parts:
+    - id: a
+      prompt: No solution when $k =$
+      answer: { type: numeric, key: '-2' }
+    - id: b
+      prompt: Infinitely many when $k =$
+      answer: { type: numeric, key: '1' }
+    - id: c
+      prompt: $x =$
+      answer: { type: expression, key: '\frac{1}{k + 2}', vars: { k: {} } }
+  solution: |
+    $R_2 - R_1$: $(k - 1)y + (1 - k)z = 0$. $R_3 - kR_1$: $(1 - k)y + (1 - k^2)z = 1 - k$.
+
+    $k = 1$: all three equations are $x + y + z = 1$, one plane: infinitely many.
+
+    $k \ne 1$: divide by $k - 1$. The first gives $y = z$, and the second becomes $-y - (1 + k)z = -1$, so $(k + 2)z = 1$. For $k = -2$ this says $0 = 1$: no solution. Otherwise $z = y = \dfrac{1}{k + 2}$, and by symmetry $x = \dfrac{1}{k + 2}$ too (check: $(2 + k) \cdot \dfrac{1}{k + 2} = 1$).
+  verify: |
+    def answers():
+        k, x, y, z = symbols("k x y z")
+        A = Matrix([[1, 1, k], [1, k, 1], [k, 1, 1]])
+        b = Matrix([1, 1, 1])
+        none, many = [], []
+        for r in solve(A.det(), k):
+            Ar = A.subs(k, r)
+            (many if Ar.rank() == Ar.row_join(b).rank() else none).append(r)
+        s = solve(list(A*Matrix([x, y, z]) - b), [x, y, z])
+        return {"a": none[0], "b": many[0], "c": simplify(s[x])}
+
+# Rating: a one-parameter family, then whole-number and sign conditions on all three; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.linear-systems.whole-number-solutions
+  title: "Counting Whole-Number Solutions"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Unique, none or infinitely many"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    How many solutions of
+    $$\begin{aligned} x + y + z &= 10 \\ x - y + 3z &= 6 \end{aligned}$$
+    have $x$, $y$ and $z$ all non-negative whole numbers?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5' }
+  solution: |
+    Subtracting: $-2y + 2z = -4$, so $y = z + 2$ and $x = 10 - y - z = 8 - 2z$. With $z$ a whole number, $y$ and $x$ are whole too. $y \ge 0$ always; $x \ge 0$ needs $z \le 4$. So $z = 0, 1, 2, 3, 4$: 5 solutions.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        s = solve([x + y + z - 10, x - y + 3*z - 6], [x, y])
+        good = [zv for zv in range(0, 11) if all(v >= 0 and v.is_integer for v in (s[x].subs(z, zv), s[y].subs(z, zv)))]
+        return {"a": len(good)}
+
+# Rating: the solution line, then the nearest point on it by minimizing a quadratic; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.linear-systems.solution-nearest-the-origin
+  title: "The Solution Nearest the Origin"
+  skills: { primary: spec.vectors-3d.linear-systems, secondary: [spec.vectors-3d.lines-curves] }
+  subsection: "Planes meeting in space"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1550 }
+  stem: |
+    Of all the solutions of $x + y + 2z = 4$ and $x - y = 2$, find the one closest to the origin.
+  parts:
+    - id: a
+      prompt: $(x, y, z)$
+      answer: { type: vector, key: ['\frac{5}{3}', '-\frac{1}{3}', '\frac{4}{3}'] }
+  solution: |
+    With $y = t$: $x = t + 2$ and $2z = 4 - x - y = 2 - 2t$, so $z = 1 - t$. The squared distance from $O$ is $(t + 2)^2 + t^2 + (1 - t)^2 = 3t^2 + 2t + 5$, smallest at $t = -\tfrac{1}{3}$. The point is $\left(\tfrac{5}{3}, -\tfrac{1}{3}, \tfrac{4}{3}\right)$.
+  verify: |
+    def answers():
+        x, y, z, t = symbols("x y z t")
+        s = solve([x + t + 2*z - 4, x - t - 2], [x, z])
+        P = Matrix([s[x], t, s[z]])
+        tv = solve(diff(P.dot(P), t), t)[0]
+        return {"a": list(P.subs(t, tv))}
+
+# Rating: two special values of k, told apart by whether two normals are parallel; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.linear-systems.prism-or-parallel
+  title: "A Prism for One k, Parallel Planes for Another"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Systems with a parameter"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Consider
+    $$\begin{aligned} x + y + z &= 1 \\ x + 2y + kz &= 2 \\ x + ky + 2z &= 1 \end{aligned}$$
+    There are two values of $k$ with no solution. Find the one where the planes form a prism and the one where two planes are parallel.
+  parts:
+    - id: a
+      prompt: Prism when $k =$
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: Parallel planes when $k =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $R_2 - R_1$: $y + (k - 1)z = 1$. $R_3 - R_1$: $(k - 1)y + z = 0$. Subtract $(k - 1)$ times the first: $\big(1 - (k - 1)^2\big)z = -(k - 1)$, that is $k(2 - k)z = 1 - k$. So $k = 0$ and $k = 2$ are special, and each leaves a non-zero right side: no solution.
+
+    $k = 2$: the second and third planes are $x + 2y + 2z = 2$ and $x + 2y + 2z = 1$, parallel. $k = 0$: normals $(1, 1, 1)$, $(1, 2, 0)$, $(1, 0, 2)$, none parallel, so a prism.
+  verify: |
+    def answers():
+        k = symbols("k")
+        A = Matrix([[1, 1, 1], [1, 2, k], [1, k, 2]])
+        b = Matrix([1, 2, 1])
+        prism, par = [], []
+        for r in solve(A.det(), k):
+            Ar = A.subs(k, r)
+            if Ar.rank() == Ar.row_join(b).rank():
+                continue
+            p = any(Ar.row(i).cross(Ar.row(j)).is_zero_matrix for i in range(3) for j in range(i + 1, 3))
+            (par if p else prism).append(r)
+        return {"a": prism[0], "b": par[0]}
+
+# Rating: seeing the circle's equation as linear in D, E, F, then completing the square; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.linear-systems.circle-through-three-points
+  title: "The Circle Through Three Points"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  stem: |
+    Every circle has an equation $x^2 + y^2 + Dx + Ey + F = 0$. Find the center and radius of the circle through $(7, -1)$, $(2, 4)$ and $(-1, 3)$.
+  parts:
+    - id: a
+      prompt: Center
+      answer: { type: vector, key: ['2', '-1'] }
+    - id: b
+      prompt: Radius
+      answer: { type: numeric, key: '5' }
+  solution: |
+    Each point gives an equation that is linear in $D$, $E$, $F$:
+    $$\begin{aligned} 7D - E + F &= -50 \\ 2D + 4E + F &= -20 \\ -D + 3E + F &= -10 \end{aligned}$$
+    Subtracting in pairs: $5D - 5E = -30$ and $3D + E = -10$, so $D = -4$, $E = 2$, $F = -20$. Completing the square: $(x - 2)^2 + (y + 1)^2 = 25$. Center $(2, -1)$, radius 5.
+  verify: |
+    def answers():
+        D, E, F = symbols("D E F")
+        pts = [(7, -1), (2, 4), (-1, 3)]
+        s = solve([p**2 + q**2 + D*p + E*q + F for p, q in pts], [D, E, F])
+        return {"a": [-s[D]/2, -s[E]/2], "b": sqrt(s[D]**2/4 + s[E]**2/4 - s[F])}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: seeing each equation as a cubic in a with roots p, q, r (factor theorem), instead of eliminating; nearest anchor: three points on a circle adding to zero (1760) is harder; the reflection trick (1720 band).
+- id: spec.vectors-3d.linear-systems.planes-from-a-cubic
+  title: "Three Planes From One Cubic"
+  skills: { primary: spec.vectors-3d.linear-systems, secondary: [spec.complex.polynomials] }
+  subsection: "Planes meeting in space"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1730 }
+  stem: |
+    $p$, $q$ and $r$ are different numbers. The three planes $x + ay + a^2z = a^3$, for $a = p$, $a = q$ and $a = r$, meet at one point. Find it.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: 'p q r', vars: { p: {}, q: {}, r: {} } }
+    - id: b
+      prompt: $y =$
+      answer: { type: expression, key: '-(p q + q r + r p)', vars: { p: {}, q: {}, r: {} } }
+    - id: c
+      prompt: $z =$
+      answer: { type: expression, key: 'p + q + r', vars: { p: {}, q: {}, r: {} } }
+  solution: |
+    For the meeting point $(x, y, z)$, the cubic $a^3 - za^2 - ya - x$ is zero at $a = p$, $q$ and $r$. By the factor theorem it is $(a - p)(a - q)(a - r)$, which expands to
+    $$a^3 - (p + q + r)a^2 + (pq + qr + rp)a - pqr.$$
+    Matching coefficients: $z = p + q + r$, $y = -(pq + qr + rp)$, $x = pqr$.
+  verify: |
+    def answers():
+        x, y, z, p, q, r = symbols("x y z p q r")
+        s = solve([x + a*y + a**2*z - a**3 for a in (p, q, r)], [x, y, z])
+        return {"a": factor(s[x]), "b": factor(s[y]), "c": factor(s[z])}
+
+# Rating: turning each equation into a linear one in 1/x, 1/y, 1/z; nearest anchor: when two reflections commute (1700).
+- id: spec.vectors-3d.linear-systems.reciprocal-substitution
+  title: "A System That Becomes Linear in 1/x"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1690 }
+  stem: |
+    Find the solution with $x$, $y$, $z$ all non-zero:
+    $$\frac{xy}{x + y} = \frac{1}{5}, \quad \frac{yz}{y + z} = \frac{1}{7}, \quad \frac{zx}{z + x} = \frac{1}{6}.$$
+  parts:
+    - id: a
+      prompt: $(x, y, z)$
+      answer: { type: vector, key: ['\frac{1}{2}', '\frac{1}{3}', '\frac{1}{4}'] }
+  solution: |
+    Flip each equation: $\dfrac{x + y}{xy} = \dfrac{1}{x} + \dfrac{1}{y} = 5$. With $u = \dfrac{1}{x}$, $v = \dfrac{1}{y}$, $w = \dfrac{1}{z}$: $u + v = 5$, $v + w = 7$, $w + u = 6$. Adding all three: $u + v + w = 9$, so $w = 4$, $u = 2$, $v = 3$. So $(x, y, z) = \left(\tfrac{1}{2}, \tfrac{1}{3}, \tfrac{1}{4}\right)$.
+  verify: |
+    def answers():
+        x, y, z = symbols("x y z")
+        sols = solve([5*x*y - (x + y), 7*y*z - (y + z), 6*z*x - (z + x)], [x, y, z], dict=True)
+        good = [s for s in sols if all(s[v] != 0 for v in (x, y, z))]
+        return {"a": [good[0][x], good[0][y], good[0][z]]}
+
+# Rating: adding the middle row, middle column and both diagonals to isolate the center; nearest anchor: when two reflections commute (1700).
+- id: spec.vectors-3d.linear-systems.middle-of-a-magic-square
+  title: "The Middle of a Magic Square"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Unique, none or infinitely many"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1690 }
+  stem: |
+    Nine numbers fill a $3 \times 3$ grid so that each row, each column and both diagonals add to 24. The system for the nine numbers has infinitely many solutions, but the middle number is always the same. Find it.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    Add the middle row, the middle column and both diagonals: $4 \times 24 = 96$. That counts every square once, except the middle, which is counted 4 times. So $96 = (\text{sum of all nine}) + 3m$. The three rows give the sum of all nine as $3 \times 24 = 72$. So $3m = 24$ and $m = 8$.
+  verify: |
+    def answers():
+        g = symbols("g0:9")
+        G = [[g[0], g[1], g[2]], [g[3], g[4], g[5]], [g[6], g[7], g[8]]]
+        lines = [row for row in G] + [[G[i][j] for i in range(3)] for j in range(3)]
+        lines += [[G[i][i] for i in range(3)], [G[i][2 - i] for i in range(3)]]
+        s = solve([sum(l) - 24 for l in lines], g, dict=True)[0]
+        return {"a": s[g[4]]}
+
+# Rating: adding all five equations first, then peeling off one unknown at a time; nearest anchor: when two reflections commute (1700).
+- id: spec.vectors-3d.linear-systems.five-unknowns-in-a-ring
+  title: "Five Unknowns in a Ring"
+  skills: { primary: spec.vectors-3d.linear-systems }
+  subsection: "Gaussian elimination"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1690 }
+  stem: |
+    Solve for $a$ and $c$:
+    $$\begin{aligned} a + b + c &= 6 \\ b + c + d &= 9 \\ c + d + e &= 3 \\ d + e + a &= 7 \\ e + a + b &= 5 \end{aligned}$$
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: $c =$
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    Each unknown appears in exactly three equations, so adding all five gives $3(a + b + c + d + e) = 30$: the total is 10. Then $d + e = 10 - 6 = 4$, so the third equation gives $c = 3 - 4 = -1$. Also $b + c = 10 - 7 = 3$ (from the fourth), so the first gives $a = 6 - 3 = 3$.
+  verify: |
+    def answers():
+        a, b, c, d, e = symbols("a b c d e")
+        s = solve([a + b + c - 6, b + c + d - 9, c + d + e - 3, d + e + a - 7, e + a + b - 5], [a, b, c, d, e])
+        return {"a": s[a], "b": s[c]}
