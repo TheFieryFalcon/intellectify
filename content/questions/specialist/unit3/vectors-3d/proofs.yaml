@@ -1,0 +1,389 @@
+# Vector proofs in 2D and 3D (3.3.2): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.vectors-3d.proofs.point-dividing-a-segment
+  title: "The Point Dividing AB in a Given Ratio"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Midpoints and ratios"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { A: '(1, 2, 3)', B: '(7, -1, 9)', ax: '[1, 2, 3]', bx: '[7, -1, 9]', m: 1, n: 2, p1: 3, p2: 1, p3: 5 }
+    - { A: '(0, 4, -2)', B: '(8, 0, 2)', ax: '[0, 4, -2]', bx: '[8, 0, 2]', m: 3, n: 1, p1: 6, p2: 1, p3: 1 }
+    - { A: '(-3, 5, 1)', B: '(2, 0, 6)', ax: '[-3, 5, 1]', bx: '[2, 0, 6]', m: 2, n: 3, p1: -1, p2: 3, p3: 3 }
+  stem: |
+    $A{{A}}$ and $B{{B}}$. Find the point $P$ on $AB$ with $AP : PB = {{m}} : {{n}}$.
+  parts:
+    - id: a
+      prompt: $P =$
+      answer: { type: vector, key: ['{{p1}}', '{{p2}}', '{{p3}}'] }
+  solution: |
+    $\mathbf{p} = \mathbf{a} + \dfrac{ {{m}} }{ {{m}} + {{n}} }(\mathbf{b} - \mathbf{a})$, which is $({{p1}}, {{p2}}, {{p3}})$.
+  verify: |
+    def answers(A, B, ax, bx, m, n, p1, p2, p3):
+        a, b = Matrix(sympify(ax)), Matrix(sympify(bx))
+        return {"a": list((n*a + m*b)/(m + n))}
+
+- id: spec.vectors-3d.proofs.collinear-or-not
+  title: "Are These Three Points on a Line?"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in three dimensions"
+  rating: 1060
+  responseSkills: { reasoning: 1050, calculation: 1010 }
+  stem: |
+    Are $A(1, 2, 3)$, $B(3, 3, 5)$ and $C(7, 5, 9)$ collinear?
+  parts:
+    - id: a
+      options:
+        - { id: yes, text: 'Yes: $\overrightarrow{AC} = 3\overrightarrow{AB}$' }
+        - { id: no, text: 'No: $\overrightarrow{AC}$ is not a multiple of $\overrightarrow{AB}$' }
+      answer: { type: mcq, key: 'yes' }
+  solution: |
+    $\overrightarrow{AB} = (2, 1, 2)$ and $\overrightarrow{AC} = (6, 3, 6) = 3\overrightarrow{AB}$. They share $A$, so the points are collinear.
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.vectors-3d.proofs.k-for-collinear
+  title: "k So That Three Points Are Collinear"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in three dimensions"
+  rating: 1250
+  responseSkills: { calculation: 1200, reasoning: 1240 }
+  stem: |
+    $A(2, -1, 4)$, $B(5, 1, 3)$ and $C(11, p, q)$ are collinear. Find $p$ and $q$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: $q =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    $\overrightarrow{AB} = (3, 2, -1)$ and $\overrightarrow{AC} = (9, p + 1, q - 4)$ must be a multiple of it. The first components give $\lambda = 3$, so $p + 1 = 6$ and $q - 4 = -3$: $p = 5$, $q = 1$.
+  verify: |
+    def answers():
+        p, q, l = symbols("p q l")
+        A, B, C = Matrix([2, -1, 4]), Matrix([5, 1, 3]), Matrix([11, p, q])
+        s = solve(list(C - A - l*(B - A)), [p, q, l], dict=True)[0]
+        return {"a": s[p], "b": s[q]}
+
+- id: spec.vectors-3d.proofs.beyond-the-segment
+  title: "A Point on Line AB Beyond B"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Midpoints and ratios"
+  rating: 1260
+  responseSkills: { calculation: 1210, reading: 1220 }
+  stem: |
+    $A(1, 0, 2)$ and $B(3, 1, 0)$. $P$ lies on the line $AB$, beyond $B$, with $AP = 3AB$. Find $P$.
+  parts:
+    - id: a
+      prompt: $P =$
+      answer: { type: vector, key: ['7', '3', '-4'] }
+  solution: |
+    $\overrightarrow{AP} = 3\overrightarrow{AB} = 3(2, 1, -2) = (6, 3, -6)$, so $P = (1, 0, 2) + (6, 3, -6) = (7, 3, -4)$.
+  verify: |
+    def answers():
+        A, B = Matrix([1, 0, 2]), Matrix([3, 1, 0])
+        return {"a": list(A + 3*(B - A))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: showing one point lies on all three medians with the same ratio; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.vectors-3d.proofs.medians-meet
+  title: "The Medians of a Triangle Meet"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in the plane"
+  rating: 1450
+  responseSkills: { reasoning: 1440, proof: 1440, clarity: 1400 }
+  stem: |
+    A median of a triangle joins a vertex to the midpoint of the opposite side. Prove that the three medians of triangle $ABC$ pass through one point, which is two thirds of the way along each median from its vertex.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: midpoint, description: "Writes the midpoint of BC as (b + c)/2", points: 1, dimension: reasoning }
+          - { id: twothirds, description: "Finds the point two thirds of the way from A to it: a + (2/3)((b + c)/2 − a) = (a + b + c)/3", points: 2, dimension: reasoning }
+          - { id: symmetry, description: "Notes the result is symmetric in a, b, c, so the same point is two thirds along the other medians", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The midpoint of $BC$ is $\mathbf{m} = \dfrac{\mathbf{b} + \mathbf{c}}{2}$. The point two thirds of the way from $A$ to $M$ is
+    $$\mathbf{a} + \frac{2}{3}\left(\frac{\mathbf{b} + \mathbf{c}}{2} - \mathbf{a}\right) = \frac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{3}.$$
+    This expression doesn't change when the letters are swapped, so the same point is two thirds of the way along the median from $B$ and the median from $C$. So all three medians pass through $\dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{3}$.
+
+# Rating: describing a box by three edge vectors and finding a common midpoint; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.proofs.box-diagonals-bisect
+  title: "The Four Diagonals of a Box Meet at Their Midpoints"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in three dimensions"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370 }
+  stem: |
+    A parallelepiped (a box whose six faces are parallelograms) has a corner $O$, and the three edges from $O$ are $\mathbf{a}$, $\mathbf{b}$ and $\mathbf{c}$. Prove that its four diagonals (each joining a corner to the opposite corner) all pass through one point, the midpoint of each.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: corners, description: "Writes the eight corners as 0, a, b, c, a + b, b + c, c + a, a + b + c", points: 1, dimension: reasoning }
+          - { id: pairs, description: "Pairs each corner with its opposite (e.g. a with b + c)", points: 1, dimension: reasoning }
+          - { id: midpoints, description: "Shows every diagonal's midpoint is (a + b + c)/2", points: 2, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The corners are $\mathbf{0}$, $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$, $\mathbf{a} + \mathbf{b}$, $\mathbf{b} + \mathbf{c}$, $\mathbf{c} + \mathbf{a}$ and $\mathbf{a} + \mathbf{b} + \mathbf{c}$. Opposite corners are $\mathbf{0}$ and $\mathbf{a} + \mathbf{b} + \mathbf{c}$; $\mathbf{a}$ and $\mathbf{b} + \mathbf{c}$; $\mathbf{b}$ and $\mathbf{c} + \mathbf{a}$; $\mathbf{c}$ and $\mathbf{a} + \mathbf{b}$.
+
+    Each pair adds to $\mathbf{a} + \mathbf{b} + \mathbf{c}$, so every diagonal has midpoint $\dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{2}$. All four diagonals pass through this point, which bisects each.
+
+# Rating: turning equal edges into equal scalar products, then a·(c − b) = 0; nearest anchor: equal sum and difference means perpendicular (Unit 1), the angle from |a − b| (1450).
+- id: spec.vectors-3d.proofs.regular-tetrahedron-opposite-edges
+  title: "Opposite Edges of a Regular Tetrahedron Are Perpendicular"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Perpendicularity with the dot product"
+  rating: 1440
+  responseSkills: { reasoning: 1430, proof: 1430, clarity: 1390 }
+  stem: |
+    All six edges of tetrahedron $OABC$ have the same length. Prove that $OA$ is perpendicular to $BC$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: lengths, description: "Sets |a| = |b| = |c| = s", points: 1, dimension: reasoning }
+          - { id: dots, description: "Uses |b − a|² = s² to get a·b = s²/2, and likewise a·c = s²/2", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes a·(c − b) = 0, so OA ⊥ BC", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    With $O$ as origin let every edge have length $s$, so $|\mathbf{a}| = |\mathbf{b}| = |\mathbf{c}| = s$. Then
+    $$s^2 = |\mathbf{b} - \mathbf{a}|^2 = s^2 - 2\mathbf{a}\cdot\mathbf{b} + s^2,$$
+    so $\mathbf{a}\cdot\mathbf{b} = \dfrac{s^2}{2}$. In the same way, from $|\mathbf{c} - \mathbf{a}| = s$, $\mathbf{a}\cdot\mathbf{c} = \dfrac{s^2}{2}$. So
+    $$\overrightarrow{OA}\cdot\overrightarrow{BC} = \mathbf{a}\cdot(\mathbf{c} - \mathbf{b}) = \frac{s^2}{2} - \frac{s^2}{2} = 0,$$
+    and $OA$ is perpendicular to $BC$.
+
+# Rating: the centroid of a face, then a ratio point along OG; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.proofs.point-on-the-line-to-a-face-center
+  title: "Three Quarters of the Way to a Face's Center"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Midpoints and ratios"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    In tetrahedron $OABC$, $G$ is the point where the medians of face $ABC$ meet, $\mathbf{g} = \dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{3}$. $P$ is on $OG$ with $OP : PG = 3 : 1$. Then $\overrightarrow{OP} = \lambda(\mathbf{a} + \mathbf{b} + \mathbf{c})$. Find $\lambda$.
+  parts:
+    - id: a
+      prompt: $\lambda =$
+      answer: { type: numeric, key: '\frac{1}{4}' }
+  solution: |
+    $P$ is $\dfrac{3}{4}$ of the way from $O$ to $G$: $\overrightarrow{OP} = \dfrac{3}{4}\mathbf{g} = \dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{4}$. So $\lambda = \dfrac{1}{4}$.
+  verify: |
+    def answers():
+        return {"a": Rational(3, 4)*Rational(1, 3)}
+
+# Rating: choosing coordinates in a cube, then a scalar product of skew directions; nearest anchor: a three-set Venn count (1420).
+- id: spec.vectors-3d.proofs.cube-diagonal-and-skew-face-diagonal
+  title: "A Cube Diagonal and a Face Diagonal It Misses"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Perpendicularity with the dot product"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    A unit cube has corners at $O(0, 0, 0)$ and $G(1, 1, 1)$. Find the angle, in degrees, between the diagonal $OG$ and the face diagonal from $(1, 0, 0)$ to $(0, 1, 0)$.
+  parts:
+    - id: a
+      prompt: Angle (degrees)
+      answer: { type: numeric, key: '90' }
+  solution: |
+    The directions are $(1, 1, 1)$ and $(-1, 1, 0)$. Their scalar product is $-1 + 1 + 0 = 0$, so they are perpendicular: $90^\circ$ (even though the lines don't meet).
+  verify: |
+    def answers():
+        u, v = Matrix([1, 1, 1]), Matrix([-1, 1, 0])
+        return {"a": acos(u.dot(v)/(u.norm()*v.norm()))*180/pi}
+
+# Rating: the symmetric point (a + b + c)/4 shown to be the midpoint of all three joining segments; nearest anchor: solve XA = X + B (1480).
+- id: spec.vectors-3d.proofs.three-bimedians-meet
+  title: "The Lines Joining Midpoints of Opposite Edges Meet"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in three dimensions"
+  rating: 1480
+  responseSkills: { reasoning: 1470, proof: 1470, clarity: 1430 }
+  stem: |
+    Tetrahedron $OABC$ has three pairs of opposite edges. Prove that the three segments joining the midpoints of opposite edges all pass through one point, the midpoint of each.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: pairs, description: "Identifies the pairs OA–BC, OB–CA, OC–AB and their midpoints", points: 1, dimension: reasoning }
+          - { id: midpoints, description: "Computes each segment's midpoint as (a + b + c)/4", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes all three segments pass through that point and are bisected by it", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The opposite pairs are $OA$ and $BC$, $OB$ and $CA$, $OC$ and $AB$. For $OA$ and $BC$ the midpoints are $\dfrac{\mathbf{a}}{2}$ and $\dfrac{\mathbf{b} + \mathbf{c}}{2}$, and the midpoint between them is $\dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{4}$.
+
+    The other two pairs give $\dfrac{1}{2}\left(\dfrac{\mathbf{b}}{2} + \dfrac{\mathbf{c} + \mathbf{a}}{2}\right)$ and $\dfrac{1}{2}\left(\dfrac{\mathbf{c}}{2} + \dfrac{\mathbf{a} + \mathbf{b}}{2}\right)$, both also $\dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{4}$. So all three segments have the same midpoint: they pass through it and it bisects each.
+
+# ─────────────── Tier 4 ───────────────
+# Rating: two descriptions of the crossing point and comparing coefficients of non-parallel vectors; nearest anchor: every vector is λa + μb in one way (1700) is harder; four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.proofs.where-two-cevians-cross
+  title: "Where AQ and BP Cross in Triangle OAB"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Midpoints and ratios"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    In triangle $OAB$, $\overrightarrow{OA} = \mathbf{a}$ and $\overrightarrow{OB} = \mathbf{b}$. $P$ is on $OA$ with $OP : PA = 2 : 1$, and $Q$ is on $OB$ with $OQ : QB = 1 : 3$. The lines $AQ$ and $BP$ cross at $X$. Write $\overrightarrow{OX} = \lambda\mathbf{a} + \mu\mathbf{b}$.
+  parts:
+    - id: a
+      prompt: $\lambda =$
+      answer: { type: numeric, key: '\frac{3}{5}' }
+    - id: b
+      prompt: $\mu =$
+      answer: { type: numeric, key: '\frac{1}{10}' }
+  solution: |
+    $\mathbf{p} = \tfrac{2}{3}\mathbf{a}$ and $\mathbf{q} = \tfrac{1}{4}\mathbf{b}$. On $AQ$: $\mathbf{x} = \mathbf{a} + s(\mathbf{q} - \mathbf{a}) = (1 - s)\mathbf{a} + \tfrac{s}{4}\mathbf{b}$. On $BP$: $\mathbf{x} = \mathbf{b} + t(\mathbf{p} - \mathbf{b}) = \tfrac{2t}{3}\mathbf{a} + (1 - t)\mathbf{b}$.
+
+    $\mathbf{a}$ and $\mathbf{b}$ are not parallel, so the coefficients match: $1 - s = \tfrac{2t}{3}$ and $\tfrac{s}{4} = 1 - t$. Then $s = 4 - 4t$, so $4t - 3 = \tfrac{2t}{3}$, $t = \tfrac{9}{10}$. So $\lambda = \tfrac{2t}{3} = \tfrac{3}{5}$ and $\mu = 1 - t = \tfrac{1}{10}$.
+  verify: |
+    def answers():
+        s, t = symbols("s t")
+        sol = solve([(1 - s) - Rational(2, 3)*t, s/4 - (1 - t)], [s, t], dict=True)[0]
+        return {"a": Rational(2, 3)*sol[t], "b": 1 - sol[t]}
+
+# Rating: the point (a + b + c + d)/4 is found symmetrically and shown to divide each line 3 : 1; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-3d.proofs.lines-to-face-centers-meet
+  title: "Lines From Each Vertex to the Opposite Face's Center Meet"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in three dimensions"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530 }
+  stem: |
+    In tetrahedron $ABCD$, each face's center is the point where its medians meet (for face $BCD$, $\frac{1}{3}(\mathbf{b} + \mathbf{c} + \mathbf{d})$). Prove that the four lines joining each vertex to the center of the opposite face pass through one point, which divides each in the ratio $3 : 1$ from the vertex.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: point, description: "Finds the point 3/4 of the way from A to the center of BCD: a + (3/4)((b + c + d)/3 − a)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies it to (a + b + c + d)/4", points: 2, dimension: reasoning }
+          - { id: symmetry, description: "Argues by symmetry that the same point lies 3/4 along each of the other three lines", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The center of face $BCD$ is $\mathbf{g} = \tfrac{1}{3}(\mathbf{b} + \mathbf{c} + \mathbf{d})$. The point three quarters of the way from $A$ to it is
+    $$\mathbf{a} + \frac{3}{4}(\mathbf{g} - \mathbf{a}) = \frac{1}{4}\mathbf{a} + \frac{1}{4}(\mathbf{b} + \mathbf{c} + \mathbf{d}) = \frac{\mathbf{a} + \mathbf{b} + \mathbf{c} + \mathbf{d}}{4}.$$
+    This expression is the same whichever vertex we start from, so the same point lies three quarters of the way along each of the four lines. All four pass through it, and it divides each in the ratio $3 : 1$.
+
+# Rating: two perpendicularity conditions expanded and subtracted to give the third; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.vectors-3d.proofs.two-perpendicular-pairs-give-the-third
+  title: "Two Perpendicular Pairs of Opposite Edges Give the Third"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Perpendicularity with the dot product"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    In tetrahedron $ABCD$, $AB \perp CD$ and $AC \perp BD$. Prove that $AD \perp BC$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: write, description: "Writes the conditions as (b − a)·(d − c) = 0 and (c − a)·(d − b) = 0", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands both scalar products", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines them (e.g. subtracts) to get c·d + a·b − b·d − a·c = 0", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Recognizes this as (d − a)·(c − b) = 0, so AD ⊥ BC", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The conditions are
+    $$(\mathbf{b} - \mathbf{a})\cdot(\mathbf{d} - \mathbf{c}) = \mathbf{b}\cdot\mathbf{d} - \mathbf{b}\cdot\mathbf{c} - \mathbf{a}\cdot\mathbf{d} + \mathbf{a}\cdot\mathbf{c} = 0,$$
+    $$(\mathbf{c} - \mathbf{a})\cdot(\mathbf{d} - \mathbf{b}) = \mathbf{c}\cdot\mathbf{d} - \mathbf{c}\cdot\mathbf{b} - \mathbf{a}\cdot\mathbf{d} + \mathbf{a}\cdot\mathbf{b} = 0.$$
+    Subtracting the first from the second: $\mathbf{c}\cdot\mathbf{d} + \mathbf{a}\cdot\mathbf{b} - \mathbf{b}\cdot\mathbf{d} - \mathbf{a}\cdot\mathbf{c} = 0$. The left side is
+    $$(\mathbf{d} - \mathbf{a})\cdot(\mathbf{c} - \mathbf{b}) = \mathbf{d}\cdot\mathbf{c} - \mathbf{d}\cdot\mathbf{b} - \mathbf{a}\cdot\mathbf{c} + \mathbf{a}\cdot\mathbf{b},$$
+    so $\overrightarrow{AD}\cdot\overrightarrow{BC} = 0$ and $AD \perp BC$.
+
+# ─────────────── Tier 5 ───────────────
+# Rating: an if-and-only-if that reduces a difference of squared lengths to a scalar product; nearest anchor: points on y = x² never collinear (1700) and a clever choice of vectors (rating criteria Tier 5).
+- id: spec.vectors-3d.proofs.equal-sums-of-opposite-squares
+  title: "Opposite Edges Squared and a Perpendicular Pair"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Perpendicularity with the dot product"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    Prove that in any tetrahedron $ABCD$,
+    $$AB^2 + CD^2 = AC^2 + BD^2 \quad\text{if and only if}\quad AD \perp BC.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands each squared length, e.g. AB² = |a|² − 2a·b + |b|²", points: 1, dimension: reasoning }
+          - { id: difference, description: "Shows the difference AB² + CD² − AC² − BD² = 2(a·c − a·b + b·d − c·d)", points: 2, dimension: reasoning }
+          - { id: factor, description: "Factors it as 2(a − d)·(c − b)", points: 1, dimension: reasoning }
+          - { id: iff, description: "Concludes the difference is 0 exactly when AD ⊥ BC, giving both directions", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Expanding each square, the $|\mathbf{a}|^2, \dots, |\mathbf{d}|^2$ terms cancel:
+    $$AB^2 + CD^2 - AC^2 - BD^2 = -2\mathbf{a}\cdot\mathbf{b} - 2\mathbf{c}\cdot\mathbf{d} + 2\mathbf{a}\cdot\mathbf{c} + 2\mathbf{b}\cdot\mathbf{d}.$$
+    Grouping, this is $2\left[\mathbf{a}\cdot(\mathbf{c} - \mathbf{b}) - \mathbf{d}\cdot(\mathbf{c} - \mathbf{b})\right] = 2(\mathbf{a} - \mathbf{d})\cdot(\mathbf{c} - \mathbf{b}) = 2\,\overrightarrow{DA}\cdot\overrightarrow{BC}$.
+
+    So the two sums are equal exactly when $\overrightarrow{DA}\cdot\overrightarrow{BC} = 0$, that is, when $AD \perp BC$. Both directions follow, since each step is an equality.
+
+# Rating: the six edges squared against the three joining segments squared, a long but structured expansion; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.proofs.edges-and-joining-segments
+  title: "Edges of a Tetrahedron and the Segments Joining Their Midpoints"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in three dimensions"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    In tetrahedron $OABC$, let $u$, $v$, $w$ be the lengths of the three segments joining midpoints of opposite edges. Prove that the sum of the squares of the six edges equals $4(u^2 + v^2 + w^2)$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: segment, description: "Writes one joining segment as (b + c − a)/2, so 4u² = |b + c − a|²", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands all three: 4(u² + v² + w²) = 3(|a|² + |b|² + |c|²) − 2(a·b + b·c + c·a)", points: 2, dimension: reasoning }
+          - { id: edges, description: "Expands the edges: |a|² + |b|² + |c|² + |b − a|² + |c − b|² + |a − c|², giving the same total", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes the two are equal", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The segment joining the midpoints of $OA$ and $BC$ is $\dfrac{\mathbf{b} + \mathbf{c}}{2} - \dfrac{\mathbf{a}}{2}$, so $4u^2 = |\mathbf{b} + \mathbf{c} - \mathbf{a}|^2$, and similarly $4v^2 = |\mathbf{c} + \mathbf{a} - \mathbf{b}|^2$, $4w^2 = |\mathbf{a} + \mathbf{b} - \mathbf{c}|^2$. Expanding and adding,
+    $$4(u^2 + v^2 + w^2) = 3\left(|\mathbf{a}|^2 + |\mathbf{b}|^2 + |\mathbf{c}|^2\right) - 2(\mathbf{a}\cdot\mathbf{b} + \mathbf{b}\cdot\mathbf{c} + \mathbf{c}\cdot\mathbf{a}),$$
+    since each cross term appears with $+2$ once and $-2$ twice.
+
+    The six edges are $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$, $\mathbf{b} - \mathbf{a}$, $\mathbf{c} - \mathbf{b}$, $\mathbf{a} - \mathbf{c}$. Their squares add to
+    $$|\mathbf{a}|^2 + |\mathbf{b}|^2 + |\mathbf{c}|^2 + 2\left(|\mathbf{a}|^2 + |\mathbf{b}|^2 + |\mathbf{c}|^2\right) - 2(\mathbf{a}\cdot\mathbf{b} + \mathbf{b}\cdot\mathbf{c} + \mathbf{c}\cdot\mathbf{a}),$$
+    the same. So the sum of the squared edges is $4(u^2 + v^2 + w^2)$.
+
+# Rating: putting the origin at the centroid makes the cross term vanish, the clever choice of origin named in the criteria; nearest anchor: a clever origin (rating criteria Tier 5).
+- id: spec.vectors-3d.proofs.distances-from-the-centroid
+  title: "Squared Distances to a Triangle's Corners"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Proofs in the plane"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    Triangle $ABC$ has centroid $G$, the point where its medians meet. Prove that for every point $P$ (in the plane or in space),
+    $$PA^2 + PB^2 + PC^2 = 3PG^2 + GA^2 + GB^2 + GC^2.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: origin, description: "Chooses G as origin, so a + b + c = 0 (from g = (a + b + c)/3)", points: 2, dimension: reasoning }
+          - { id: expand, description: "Expands |a − p|² + |b − p|² + |c − p|² = |a|² + |b|² + |c|² − 2p·(a + b + c) + 3|p|²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses a + b + c = 0 to reach the result, reading |a|² as GA² and |p|² as PG²", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Take $G$ as the origin. Since $\mathbf{g} = \dfrac{\mathbf{a} + \mathbf{b} + \mathbf{c}}{3}$, this makes $\mathbf{a} + \mathbf{b} + \mathbf{c} = \mathbf{0}$. Then
+    $$PA^2 + PB^2 + PC^2 = \sum|\mathbf{a} - \mathbf{p}|^2 = |\mathbf{a}|^2 + |\mathbf{b}|^2 + |\mathbf{c}|^2 - 2\mathbf{p}\cdot(\mathbf{a} + \mathbf{b} + \mathbf{c}) + 3|\mathbf{p}|^2.$$
+    The middle term is 0. With $G$ at the origin, $|\mathbf{a}| = GA$ (and likewise) and $|\mathbf{p}| = PG$, so the sum is $3PG^2 + GA^2 + GB^2 + GC^2$.
+
+# Rating: a combined proof that a vertex-to-face line and a median line meet, needing coefficient matching in three non-coplanar vectors; nearest anchor: three points on a circle adding to zero (1760).
+- id: spec.vectors-3d.proofs.where-a-line-meets-a-face
+  title: "Where a Line From O Meets the Plane ABC"
+  skills: { primary: spec.vectors-3d.proofs }
+  subsection: "Midpoints and ratios"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$ are not in one plane, with $A$, $B$, $C$ their ends from $O$. The line from $O$ in the direction $\mathbf{a} + 2\mathbf{b} + 3\mathbf{c}$ meets the plane through $A$, $B$ and $C$ at $X$. Write $\overrightarrow{OX} = \lambda(\mathbf{a} + 2\mathbf{b} + 3\mathbf{c})$. Find $\lambda$.
+  parts:
+    - id: a
+      prompt: $\lambda =$
+      answer: { type: numeric, key: '\frac{1}{6}' }
+  solution: |
+    Points of the plane through $A$, $B$, $C$ are $\mathbf{a} + s(\mathbf{b} - \mathbf{a}) + t(\mathbf{c} - \mathbf{a}) = (1 - s - t)\mathbf{a} + s\mathbf{b} + t\mathbf{c}$: their three coefficients add to 1. Since $\mathbf{a}$, $\mathbf{b}$, $\mathbf{c}$ are not in one plane, a point's coefficients are unique, so $X = \lambda\mathbf{a} + 2\lambda\mathbf{b} + 3\lambda\mathbf{c}$ is on the plane exactly when $\lambda + 2\lambda + 3\lambda = 1$: $\lambda = \dfrac{1}{6}$.
+  verify: |
+    def answers():
+        l, s, t = symbols("l s t")
+        sol = solve([l - (1 - s - t), 2*l - s, 3*l - t], [l, s, t], dict=True)[0]
+        return {"a": sol[l]}
