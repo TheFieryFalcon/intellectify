@@ -8,6 +8,7 @@
   import { readingSeconds } from "$lib/reading";
   import { session } from "$lib/session.svelte";
   import { SITE, jsonLdScript } from "$lib/seo";
+  import { topicPath } from "$lib/topics";
 
   let { data } = $props();
   const index = $derived(indexSkills(data.course));
@@ -128,7 +129,7 @@
     <p class="muted">No tutorial yet</p>
   {:else}
     <article>
-      {#if entry}<p class="eyebrow">{data.course.name}, Unit {entry.unit}, Year {entry.year}, {entry.section.name}</p>{/if}
+      {#if entry}<p class="eyebrow">{data.course.name}, Unit {entry.unit}, Year {entry.year}, <a href={topicPath(data.course.id, entry.section.id)}>{entry.section.name}</a></p>{/if}
       <h1>{entry?.skill.name}</h1>
       {#if entry}
         <p class="meta">
@@ -168,6 +169,8 @@
   .back:hover { color: var(--accent); }
   h1 { font-size: 30px; margin: 2px 0 8px; }
   .eyebrow { margin: 14px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .eyebrow a { color: inherit; text-decoration: none; }
+  .eyebrow a:hover { color: var(--accent); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 18px; font-size: 13px; color: var(--muted); }
   .dp { font-variant-numeric: tabular-nums; margin-right: 8px; }
   .label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }

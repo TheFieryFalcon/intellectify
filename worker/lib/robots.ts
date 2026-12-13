@@ -11,20 +11,27 @@ export const SITEMAP_PATHS = ["/", "/privacy"];
 /** Reads a built content file (a path under content/); null if it's missing. */
 type ReadContent = (path: string) => Promise<unknown | null>;
 interface Course {
-  units?: { sections?: { skills?: { id: string; hasTutorial?: boolean; questionCount?: number }[] }[] }[];
+  units?: { sections?: { id: string; skills?: { id: string; hasTutorial?: boolean; questionCount?: number }[] }[] }[];
 }
 
-/** Every public page: the fixed ones, then each course's tutorials and worksheets, each after its index (SPEC §3.1, §16.5c). */
+/**
+ * Every public page: the fixed ones, then each course's tutorials (after their index and the topics) and worksheets
+ * (after their index) (SPEC §3.1, §16.5c, §16.5d). A topic is listed once any of its skills has a tutorial or questions.
+ */
 export async function sitemapPaths(read: ReadContent): Promise<string[]> {
   const index = (await read("index.json")) as { id: string }[] | null;
   const courses = Array.isArray(index) ? index : [];
   const per = await Promise.all(
     courses.map(async ({ id }) => {
       const course = (await read(`${id}/course.json`)) as Course | null;
-      const skills = (course?.units ?? []).flatMap((u) => (u.sections ?? []).flatMap((s) => s.skills ?? []));
+      const sections = (course?.units ?? []).flatMap((u) => u.sections ?? []);
+      const skills = sections.flatMap((s) => s.skills ?? []);
+      const topics = sections
+        .filter((s) => (s.skills ?? []).some((k) => k.hasTutorial || (k.questionCount ?? 0) > 0))
+        .map((s) => `/${id}/topics/${encodeURIComponent(s.id)}`);
       const tutorials = skills.filter((k) => k.hasTutorial).map((k) => `/${id}/learn/${encodeURIComponent(k.id)}`);
       const worksheets = skills.filter((k) => (k.questionCount ?? 0) > 0).map((k) => `/${id}/worksheets/${encodeURIComponent(k.id)}`);
-      return course ? [`/${id}/learn`, ...tutorials, `/${id}/worksheets`, ...worksheets] : [];
+      return course ? [`/${id}/learn`, ...topics, ...tutorials, `/${id}/worksheets`, ...worksheets] : [];
     }),
   );
   return [...SITEMAP_PATHS, ...per.flat()];

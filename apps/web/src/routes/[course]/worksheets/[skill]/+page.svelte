@@ -9,6 +9,7 @@
   import { indexSkills } from "$lib/content";
   import { session } from "$lib/session.svelte";
   import { SITE, jsonLdScript } from "$lib/seo";
+  import { topicPath } from "$lib/topics";
 
   let { data } = $props();
   setGlossarySkill(() => page.params.skill);
@@ -59,7 +60,7 @@
 
 <div class="wrap narrow sheet">
   <a class="back screen" href="/{data.course.id}/worksheets">← {data.course.name} practice questions</a>
-  <p class="eyebrow">{data.course.name}, Unit {entry.unit}, Year {entry.year}, {entry.section.name}</p>
+  <p class="eyebrow">{data.course.name}, Unit {entry.unit}, Year {entry.year}, <a href={topicPath(data.course.id, entry.section.id)}>{entry.section.name}</a></p>
   <h1>{entry.skill.name}: Practice Questions</h1>
   <p class="muted meta">{qs.length} questions, {tierLabel}</p>
   <p class="lead">
@@ -96,6 +97,8 @@
   .back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .back:hover { color: var(--accent); }
   .eyebrow { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+  .eyebrow a { color: inherit; text-decoration: none; }
+  .eyebrow a:hover { color: var(--accent); }
   h1 { font-size: 32px; margin: 4px 0 6px; }
   .meta { margin: 0 0 10px; }
   .lead { max-width: 68ch; line-height: 1.6; margin: 0 0 14px; }

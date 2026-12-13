@@ -14,19 +14,26 @@ describe("search engines (SPEC §16.5b)", () => {
     expect(robotsTxt("claude-x.preview.intellectify.net")).toBe("User-agent: *\nDisallow: /\n");
     expect(robotsTxt("intellectify.example.workers.dev")).toBe("User-agent: *\nDisallow: /\n");
   });
-  it("lists the public pages, every tutorial and every worksheet in the sitemap, on production only", async () => {
+  it("lists the public pages, every topic, tutorial and worksheet in the sitemap, on production only", async () => {
     const files: Record<string, unknown> = {
       "index.json": [{ id: "specialist" }],
-      "specialist/course.json": { units: [{ sections: [{ skills: [{ id: "spec.a", hasTutorial: true, questionCount: 0 }, { id: "spec.b", hasTutorial: false, questionCount: 12 }] }] }] },
+      "specialist/course.json": {
+        units: [
+          { sections: [{ id: "geo", skills: [{ id: "spec.a", hasTutorial: true, questionCount: 0 }, { id: "spec.b", hasTutorial: false, questionCount: 12 }] }] },
+          // Nothing written yet: no topic page.
+          { sections: [{ id: "calc", skills: [{ id: "spec.c", hasTutorial: false, questionCount: 0 }] }] },
+        ],
+      },
     };
     const read = async (p: string) => files[p] ?? null;
-    expect(await sitemapPaths(read)).toEqual(["/", "/privacy", "/specialist/learn", "/specialist/learn/spec.a", "/specialist/worksheets", "/specialist/worksheets/spec.b"]);
+    expect(await sitemapPaths(read)).toEqual(["/", "/privacy", "/specialist/learn", "/specialist/topics/geo", "/specialist/learn/spec.a", "/specialist/worksheets", "/specialist/worksheets/spec.b"]);
     expect(await sitemapPaths(async () => null)).toEqual(["/", "/privacy"]);
     const xml = sitemapXml(await sitemapPaths(read));
     expect(xml).toContain("<loc>https://intellectify.net/</loc>");
     expect(xml).toContain("<loc>https://intellectify.net/specialist/learn/spec.a</loc>");
     expect(xml).not.toContain("/learn/spec.b");
     expect(xml).not.toContain("/worksheets/spec.a");
+    expect(xml).not.toContain("/topics/calc");
     const prod = (await seoFile(new Request("https://intellectify.net/sitemap.xml"), read))!;
     expect(prod.headers.get("content-type")).toContain("xml");
     expect(await prod.text()).toContain("/specialist/learn/spec.a");

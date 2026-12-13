@@ -5,6 +5,7 @@
    */
   import { session } from "$lib/session.svelte";
   import { SITE, jsonLdScript } from "$lib/seo";
+  import { topicPath } from "$lib/topics";
 
   let { data } = $props();
   const units = $derived(
@@ -49,7 +50,7 @@
     <section>
       <h2>Unit {u.number} <span class="muted">Year {u.year}</span></h2>
       {#each u.sections as s (s.id)}
-        <h3>{s.name}</h3>
+        <h3><a href={topicPath(data.course.id, s.id)}>{s.name}</a></h3>
         <ul>
           {#each s.skills as k (k.id)}
             <li><a href="/{data.course.id}/worksheets/{k.id}">{k.name}</a> <span class="muted">{k.questionCount} questions</span></li>
@@ -74,6 +75,8 @@
   h2 { font-size: 22px; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   h2 .muted { font-size: 14px; font-family: var(--font-body); font-weight: 400; margin-left: 6px; }
   h3 { font-family: var(--font-body); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 18px 0 6px; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--accent); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
   li { padding: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   li a { font-weight: 600; text-decoration: none; color: var(--ink); }

@@ -21,11 +21,13 @@ for (const { id } of JSON.parse(read("content/index.json"))) {
   pages.push(`${id}/learn.html`, `${id}/worksheets.html`);
   const course = JSON.parse(read(`content/${id}/course.json`));
   for (const u of course.units)
-    for (const s of u.sections)
+    for (const s of u.sections) {
+      if (s.skills.some((k) => k.hasTutorial || k.questionCount > 0)) pages.push(`${id}/topics/${s.id}.html`);
       for (const k of s.skills) {
         if (k.hasTutorial) pages.push(`${id}/learn/${k.id}.html`);
         if (k.questionCount > 0) pages.push(`${id}/worksheets/${k.id}.html`);
       }
+    }
 }
 
 for (const page of pages) {

@@ -12,6 +12,7 @@
   import { progressFromPublic } from "$lib/public";
   import { session } from "$lib/session.svelte";
   import { SITE, SITE_TITLE, siteJsonLd } from "$lib/seo";
+  import { hasTopic, topicPath } from "$lib/topics";
   import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
 
@@ -218,7 +219,7 @@
           {#each c.units as u (u.number)}
             <div class="unit">
               <span class="muted">Unit {u.number}, Year {u.year}</span>
-              <ul>{#each u.sections as s (s.id)}<li>{s.name}</li>{/each}</ul>
+              <ul>{#each u.sections as s (s.id)}<li>{#if hasTopic(s)}<a href={topicPath(c.id, s.id)}>{s.name}</a>{:else}{s.name}{/if}</li>{/each}</ul>
             </div>
           {/each}
         </div>
@@ -330,6 +331,8 @@
   .unit { padding: 12px 0; border-top: 2px solid var(--ink); }
   .unit span { font-size: 12px; }
   .unit ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .unit li a { color: inherit; text-decoration: none; }
+  .unit li a:hover { color: var(--accent); text-decoration: underline; }
 
   /* Closing */
   .closing { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 22px 24px !important; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 1008px !important; }
