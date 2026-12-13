@@ -4,7 +4,7 @@
    * since Google's sign-in screen and the login page link to it. Keep it in step with what the app
    * stores and sends (SPEC §10, §12.2, §14, §17.3); change UPDATED with every edit.
    */
-  const UPDATED = "7 December 2026";
+  const UPDATED = "13 December 2026";
   const CONTACT = "privacy@intellectify.net";
 </script>
 
@@ -83,7 +83,6 @@
         <tr><td>Groq</td><td>Written answers, with the question and marking guide</td><td>AI marking</td></tr>
         <tr><td>Google Gemini</td><td>Photos of written work, and pictures of handwriting when MyScript is unavailable</td><td>Reading handwriting</td></tr>
         <tr><td>MyScript</td><td>Pen strokes from the handwriting pad</td><td>Reading handwriting</td></tr>
-        <tr><td>Google Fonts</td><td>Your IP address, when the page loads its fonts</td><td>Fonts</td></tr>
       </tbody>
     </table>
   </div>

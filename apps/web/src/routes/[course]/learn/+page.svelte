@@ -41,8 +41,8 @@
   <h1>{data.course.name} Tutorials</h1>
   <p class="muted meta">{count} tutorials, Years 11 and 12</p>
   <p class="lead">
-    Free tutorials for every WACE ATAR {data.course.name} (Spec) skill, each from first principles to a typical exam question, with
-    worked examples. Each skill also has <a href="/{data.course.id}/worksheets">practice questions</a> to print or answer online.
+    From first principles to a typical exam question, with worked examples. Each skill also has
+    <a href="/{data.course.id}/worksheets">practice questions</a>.
   </p>
 
   {#each units as u (u.number)}

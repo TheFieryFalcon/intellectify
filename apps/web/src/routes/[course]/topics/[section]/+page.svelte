@@ -62,10 +62,6 @@
   <p class="eyebrow">{data.course.name}, Unit {topic.unit}, Year {topic.year}, Section {s.code}</p>
   <h1>{s.name}</h1>
   <p class="muted meta">{s.skills.length} skills, {topic.questions} practice questions</p>
-  <p class="lead">
-    Tutorials and practice questions on {s.name.toLowerCase()} for WACE ATAR {data.course.name} (Spec), in the order the
-    syllabus teaches them.
-  </p>
 
   <ol class="skills">
     {#each s.skills as k (k.id)}
@@ -106,7 +102,6 @@
   .eyebrow { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
   h1 { font-size: 32px; margin: 4px 0 6px; }
   .meta { margin: 0 0 10px; }
-  .lead { max-width: 68ch; line-height: 1.6; margin: 0 0 8px; }
   .skills { list-style: none; padding: 0; margin: 20px 0 0; }
   .skills > li { padding: 14px 0; border-top: 1px solid var(--line); }
   .skills h2 { font-family: var(--font-body); font-size: 16px; font-weight: 600; margin: 0; }

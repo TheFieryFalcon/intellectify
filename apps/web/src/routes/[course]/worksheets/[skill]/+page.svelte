@@ -63,10 +63,6 @@
   <p class="eyebrow">{data.course.name}, Unit {entry.unit}, Year {entry.year}, <a href={topicPath(data.course.id, entry.section.id)}>{entry.section.name}</a></p>
   <h1>{entry.skill.name}: Practice Questions</h1>
   <p class="muted meta">{qs.length} questions, {tierLabel}</p>
-  <p class="lead">
-    Practice questions on {entry.skill.name} for WACE ATAR {data.course.name} (Spec), easiest first: a worksheet to work on
-    paper, then answer online to have it checked.
-  </p>
   <p class="actions screen">
     <button class="btn" onclick={() => print()}>Print</button>
     {#if entry.skill.hasTutorial}<a class="btn" href="/{data.course.id}/learn/{entry.skill.id}">Tutorial</a>{/if}
@@ -101,7 +97,6 @@
   .eyebrow a:hover { color: var(--accent); }
   h1 { font-size: 32px; margin: 4px 0 6px; }
   .meta { margin: 0 0 10px; }
-  .lead { max-width: 68ch; line-height: 1.6; margin: 0 0 14px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
   .qs { list-style: none; padding: 0; margin: 24px 0 0; }
   .qs > li { padding: 18px 0 20px; border-top: 1px solid var(--line); line-height: 1.6; max-width: 72ch; break-inside: avoid; }

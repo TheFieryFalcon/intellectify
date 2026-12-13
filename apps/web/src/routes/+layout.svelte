@@ -15,6 +15,16 @@
   import "$lib/archive-tokens.css";
   import { archiveStage } from "$lib/archiveStage";
   import Constellations from "$lib/components/economy/Constellations.svelte";
+  // The site's fonts, served from this site rather than a font CDN: no extra connections before text shows,
+  // and visitors' addresses aren't sent to a third party (SPEC §16.1). The weights app.css uses. Each file declares
+  // every script with its unicode-range, and a browser downloads only the ones a page shows.
+  import "@fontsource/inter/400.css";
+  import "@fontsource/inter/500.css";
+  import "@fontsource/inter/600.css";
+  import "@fontsource/stix-two-text/400.css";
+  import "@fontsource/stix-two-text/400-italic.css";
+  import "@fontsource/stix-two-text/500.css";
+  import "@fontsource/stix-two-text/600.css";
   import "../app.css";
   import "katex/dist/katex.min.css";
   import { browser } from "$app/environment";

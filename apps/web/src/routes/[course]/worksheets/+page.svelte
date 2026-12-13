@@ -41,10 +41,7 @@
   {#if session.user}<a class="back" href="/{data.course.id}">← {data.course.name}</a>{:else}<a class="back" href="/">← Intellectify</a>{/if}
   <h1>{data.course.name} Practice Questions</h1>
   <p class="muted meta">{questions.toLocaleString("en-US")} questions, {skills.length} skills</p>
-  <p class="lead">
-    WACE ATAR practice questions for every {data.course.name} (Spec) skill in Years 11 and 12, easiest first. Print a skill's questions as
-    a worksheet, or answer them online to have them checked. Each skill also has a <a href="/{data.course.id}/learn">tutorial</a>.
-  </p>
+  <p class="lead">Easiest first, to print or answer online. Each skill also has a <a href="/{data.course.id}/learn">tutorial</a>.</p>
 
   {#each units as u (u.number)}
     <section>

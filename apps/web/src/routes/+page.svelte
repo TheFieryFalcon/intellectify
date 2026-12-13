@@ -212,8 +212,8 @@
       <section class="wrap">
         <h2>What's covered</h2>
         <p class="lead">
-          All four units of the SCSA {c.name} syllabus, with <a href="/{c.id}/learn">tutorials</a> for {tutorials} skills and
-          <a href="/{c.id}/worksheets">practice questions</a> to print as worksheets or answer online.
+          All four units of the SCSA syllabus, with <a href="/{c.id}/learn">tutorials</a> for {tutorials} skills and
+          <a href="/{c.id}/worksheets">practice questions</a> to print or answer online.
         </p>
         <div class="units">
           {#each c.units as u (u.number)}
