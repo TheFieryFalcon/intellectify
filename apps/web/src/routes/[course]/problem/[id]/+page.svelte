@@ -37,11 +37,11 @@
   const skills = $derived(indexSkills(data.course));
   /** Signed out: the question read-only, and a prompt to sign in to answer it. */
   const guest = $derived(session.ready && !session.user);
+
+  let entry = $state<QuestionIndexEntry | null>(null);
   const skillEntry = $derived(entry ? skills.get(entry.skill) : undefined);
   /** The skill's worksheet, public like the tutorials (SPEC §16.5c), if it has one. */
   const worksheet = $derived(skillEntry?.skill.questionCount ? `/${data.course.id}/worksheets/${skillEntry.skill.id}` : null);
-
-  let entry = $state<QuestionIndexEntry | null>(null);
   let served = $state<Served | null | undefined>(undefined);
   /** The question changed since the link was made, so the numbers or names differ. */
   let changed = $state(false);
