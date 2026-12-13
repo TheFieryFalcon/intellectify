@@ -10,6 +10,13 @@ const TUTORIALS = /^\/[a-z0-9-]+\/(learn|worksheets)(\/[^/]+)?\/?$/;
 export const isPublicPath = (pathname: string) => pathname === "/" || TUTORIALS.test(pathname) || PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**
+ * Pages a signed-out visitor may open read-only: a shared problem shows its question with a prompt to sign in
+ * to answer (SPEC §16.4c). Unlike public pages, signed-in students still go through onboarding first.
+ */
+const PREVIEW = /^\/[a-z0-9-]+\/problem\/[^/]+\/?$/;
+export const isPreviewPath = (pathname: string) => PREVIEW.test(pathname);
+
+/**
  * Public pages rendered at build time, so search engines read them without running the app (SPEC §16.5b):
  * the home page, the privacy policy, the tutorials and the worksheets. They show at once, without waiting for sign-in.
  */

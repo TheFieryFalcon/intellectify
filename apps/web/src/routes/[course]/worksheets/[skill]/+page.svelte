@@ -4,7 +4,7 @@
    * Public and prerendered for search engines. No solutions: those stay in the app.
    */
   import { page } from "$app/state";
-  import Markdown from "$lib/components/Markdown.svelte";
+  import StaticQuestion from "$lib/components/StaticQuestion.svelte";
   import { setGlossarySkill } from "$lib/glossary.svelte";
   import { indexSkills } from "$lib/content";
   import { session } from "$lib/session.svelte";
@@ -77,18 +77,7 @@
       <li>
         <h2><span class="n">{i + 1}.</span> {q.title}</h2>
         <p class="tags">Tier {q.tier}, {q.calculator ? "Calculator-assumed" : "Calculator-free"}{q.written ? ", Written" : ""}</p>
-        <Markdown text={q.stem} />
-        {#each q.parts as p (p.id)}
-          {#if p.prompt || p.options.length}
-            <div class="part">
-              {#if q.parts.length > 1}<span class="pid">({p.id})</span>{/if}
-              {#if p.prompt}<Markdown text={p.prompt} inline />{/if}
-              {#if p.options.length}
-                <ol class="options">{#each p.options as o (o.id)}<li><Markdown text={o.text} inline /></li>{/each}</ol>
-              {/if}
-            </div>
-          {/if}
-        {/each}
+        <StaticQuestion stem={q.stem} parts={q.parts} />
         <a class="answer screen" href={go(q.href)}>Answer online</a>
       </li>
     {/each}
@@ -116,10 +105,6 @@
   h2 { font-size: 19px; margin: 0 0 2px; }
   .n { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
   .tags { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-  .part { margin: 8px 0; }
-  .pid { color: var(--muted); margin-right: 4px; }
-  .options { list-style: upper-alpha; padding-left: 28px; margin: 6px 0 0; }
-  .options li { margin: 4px 0; }
   .answer { display: inline-block; margin-top: 8px; font-size: 14px; }
   .more { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
   .more h2 { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }

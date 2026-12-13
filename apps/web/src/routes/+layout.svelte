@@ -27,7 +27,7 @@
   import { profileFor } from "$lib/profile.svelte";
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
-  import { isPrerenderedPath, isPublicPath } from "$lib/routes";
+  import { isPrerenderedPath, isPreviewPath, isPublicPath } from "$lib/routes";
   import { SITE_DESCRIPTION } from "$lib/seo";
 
   let { children } = $props();
@@ -78,8 +78,10 @@
 
   const publicRoute = $derived(isPublicPath(page.url.pathname));
   const prerendered = $derived(isPrerenderedPath(page.url.pathname));
+  /** Opens signed out: a public page, or a page that shows a read-only preview until sign-in (a shared problem). */
+  const openRoute = $derived(publicRoute || isPreviewPath(page.url.pathname));
   $effect(() => {
-    if (session.ready && !session.user && !publicRoute) goto(`/login?next=${encodeURIComponent(page.url.pathname + page.url.search)}`, { replaceState: true });
+    if (session.ready && !session.user && !openRoute) goto(`/login?next=${encodeURIComponent(page.url.pathname + page.url.search)}`, { replaceState: true });
   });
   // Onboarding: signed-in students give their maths mark once, before anything else (SPEC §5.3).
   $effect(() => {
@@ -179,7 +181,7 @@
 
 <main>
   <!-- Prerendered pages show at once (search engines read them as built); the rest wait for sign-in. -->
-  {#if prerendered || (session.ready && (session.user || publicRoute))}
+  {#if prerendered || (session.ready && (session.user || openRoute))}
     {@render children()}
   {:else if !session.ready}
     <p class="loading muted">Loading…</p>

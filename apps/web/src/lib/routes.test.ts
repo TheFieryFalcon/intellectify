@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterLogin, isPrerenderedPath, isPublicPath } from "./routes";
+import { afterLogin, isPrerenderedPath, isPreviewPath, isPublicPath } from "./routes";
 
 describe("public pages", () => {
   it("open the home page, the login page and the privacy policy without signing in (Google's sign-in screen links to /privacy)", () => {
@@ -12,6 +12,15 @@ describe("public pages", () => {
     for (const p of ["/", "/privacy", "/specialist/learn", "/specialist/learn/spec.geometry.logic", "/specialist/worksheets", "/specialist/worksheets/spec.geometry.logic"]) expect(isPrerenderedPath(p)).toBe(true);
     // The login page needs Firebase for its buttons, so it waits.
     for (const p of ["/login", "/auth/action", "/specialist", "/privacy/x", "/specialist/practice/spec.geometry.logic"]) expect(isPrerenderedPath(p)).toBe(false);
+  });
+  it("let a signed-out visitor open a shared problem read-only, but nothing else in the app (search engines index shared links)", () => {
+    for (const p of ["/specialist/problem/spec.geometry.proof-methods.fermat-numbers", "/specialist/problem/a/"]) {
+      expect(isPreviewPath(p)).toBe(true);
+      // Not public: signed-in students still go through onboarding before answering it.
+      expect(isPublicPath(p)).toBe(false);
+      expect(isPrerenderedPath(p)).toBe(false);
+    }
+    for (const p of ["/specialist/problem", "/specialist/problem/a/b", "/specialist/practice/a", "/specialist", "/x/problems/a"]) expect(isPreviewPath(p)).toBe(false);
   });
   it("send the student back where they were after signing in, never off the site", () => {
     expect(afterLogin("/specialist/practice/spec.geometry.logic")).toBe("/specialist/practice/spec.geometry.logic");
