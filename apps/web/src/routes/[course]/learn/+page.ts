@@ -7,8 +7,8 @@ export async function load({ parent }) {
   const { course } = await parent();
   return {
     meta: {
-      title: `${course.name} Tutorials`,
-      description: `Free ${course.name} tutorials for WACE ATAR students in Western Australia. Each one teaches a skill from scratch, up to a typical exam question.`,
+      title: `${course.name} Tutorials for WACE ATAR`,
+      description: `Free WACE ATAR ${course.name} tutorials for Years 11 and 12 in Western Australia: vectors, complex numbers, combinatorics, proof and more, each from scratch to a typical exam question.`,
     },
   };
 }

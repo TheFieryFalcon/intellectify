@@ -39,6 +39,10 @@
   {#if session.user}<a class="back" href="/{data.course.id}">← {data.course.name}</a>{:else}<a class="back" href="/">← Intellectify</a>{/if}
   <h1>{data.course.name} Tutorials</h1>
   <p class="muted meta">{count} tutorials, Years 11 and 12</p>
+  <p class="lead">
+    Free tutorials for every WACE ATAR {data.course.name} (Spec) skill, each from first principles to a typical exam question, with
+    worked examples. Each skill also has <a href="/{data.course.id}/worksheets">practice questions</a> to print or answer online.
+  </p>
 
   {#each units as u (u.number)}
     <section>
@@ -67,6 +71,7 @@
   .back:hover { color: var(--accent); }
   h1 { font-size: 32px; margin: 6px 0 8px; }
   .meta { margin: 0 0 8px; }
+  .lead { max-width: 68ch; line-height: 1.6; }
   section { margin-top: 28px; }
   h2 { font-size: 22px; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   h2 .muted { font-size: 14px; font-family: var(--font-body); font-weight: 400; margin-left: 6px; }

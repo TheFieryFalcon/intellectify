@@ -11,18 +11,20 @@ export const SITEMAP_PATHS = ["/", "/privacy"];
 /** Reads a built content file (a path under content/); null if it's missing. */
 type ReadContent = (path: string) => Promise<unknown | null>;
 interface Course {
-  units?: { sections?: { skills?: { id: string; hasTutorial?: boolean }[] }[] }[];
+  units?: { sections?: { skills?: { id: string; hasTutorial?: boolean; questionCount?: number }[] }[] }[];
 }
 
-/** Every public page: the fixed ones, then each course's tutorials index and tutorials (SPEC §3.1). */
+/** Every public page: the fixed ones, then each course's tutorials and worksheets, each after its index (SPEC §3.1, §16.5c). */
 export async function sitemapPaths(read: ReadContent): Promise<string[]> {
   const index = (await read("index.json")) as { id: string }[] | null;
   const courses = Array.isArray(index) ? index : [];
   const per = await Promise.all(
     courses.map(async ({ id }) => {
       const course = (await read(`${id}/course.json`)) as Course | null;
-      const tutorials = (course?.units ?? []).flatMap((u) => (u.sections ?? []).flatMap((s) => (s.skills ?? []).filter((k) => k.hasTutorial)));
-      return course ? [`/${id}/learn`, ...tutorials.map((k) => `/${id}/learn/${encodeURIComponent(k.id)}`)] : [];
+      const skills = (course?.units ?? []).flatMap((u) => (u.sections ?? []).flatMap((s) => s.skills ?? []));
+      const tutorials = skills.filter((k) => k.hasTutorial).map((k) => `/${id}/learn/${encodeURIComponent(k.id)}`);
+      const worksheets = skills.filter((k) => (k.questionCount ?? 0) > 0).map((k) => `/${id}/worksheets/${encodeURIComponent(k.id)}`);
+      return course ? [`/${id}/learn`, ...tutorials, `/${id}/worksheets`, ...worksheets] : [];
     }),
   );
   return [...SITEMAP_PATHS, ...per.flat()];

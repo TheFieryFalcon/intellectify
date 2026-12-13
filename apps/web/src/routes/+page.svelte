@@ -210,7 +210,10 @@
     {#each courses as c (c.id)}
       <section class="wrap">
         <h2>What's covered</h2>
-        <p class="lead">All four units of the SCSA {c.name} syllabus, with tutorials for {tutorials} skills.</p>
+        <p class="lead">
+          All four units of the SCSA {c.name} syllabus, with <a href="/{c.id}/learn">tutorials</a> for {tutorials} skills and
+          <a href="/{c.id}/worksheets">practice questions</a> to print as worksheets or answer online.
+        </p>
         <div class="units">
           {#each c.units as u (u.number)}
             <div class="unit">
@@ -228,7 +231,7 @@
     </section>
 
     <footer class="wrap">
-      <nav><a href="/specialist/learn">Tutorials</a><a href="/privacy">Privacy Policy</a></nav>
+      <nav><a href="/specialist/learn">Tutorials</a><a href="/specialist/worksheets">Practice Questions</a><a href="/privacy">Privacy Policy</a></nav>
     </footer>
   </div>
 {/if}

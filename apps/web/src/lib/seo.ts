@@ -6,10 +6,10 @@
 export const SITE = "https://intellectify.net";
 
 /** The home page's title in search results. */
-export const SITE_TITLE = "Intellectify: WACE ATAR Study App for Western Australia";
+export const SITE_TITLE = "Intellectify: WACE Maths Specialist Practice Questions and Tutorials";
 
 export const SITE_DESCRIPTION =
-  "Practice WACE ATAR Mathematics Specialist skill by skill, from first steps to harder than any exam, with adaptive questions, instant checking and marked written answers.";
+  "Free WACE ATAR Mathematics Specialist practice questions, worksheets and tutorials for Years 11 and 12, from first steps to harder than any exam, with instant checking and marked written answers.";
 
 /** schema.org data for search results: the site's name, and what the app is and who it's for. */
 export function siteJsonLd(): string {
