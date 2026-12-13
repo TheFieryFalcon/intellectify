@@ -13,5 +13,7 @@ export default {
     adapter: adapter({ fallback: "200.html" }),
     // Notice a new deploy within a minute, so an open tab switches to it at the next page change (SPEC §17.2).
     version: { pollInterval: 60_000 },
+    // Small stylesheets go in the page itself, so the browser doesn't wait on a dozen requests before drawing it.
+    inlineStyleThreshold: 4096,
   },
 };

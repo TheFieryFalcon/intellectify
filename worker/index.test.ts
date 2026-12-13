@@ -85,7 +85,7 @@ describe("Cloudflare Worker routing", () => {
     const other = await (await worker.fetch(new Request("https://intellectify.net/specialist/problem/nope", { headers: { "user-agent": BOT } }), env(files))).text();
     expect(other).toContain("<title>Intellectify</title>");
     expect(other).toContain('<meta property="og:title" content="Intellectify" />');
-    expect(other).toContain('<meta name="description" content="Practice WACE ATAR');
+    expect(other).toContain('<meta name="description" content="Free WACE ATAR');
     expect(other.match(/<title>/g)).toHaveLength(1);
   });
 

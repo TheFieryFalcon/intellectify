@@ -8,6 +8,7 @@
   import { readingSeconds } from "$lib/reading";
   import { session } from "$lib/session.svelte";
   import { SITE, jsonLdScript } from "$lib/seo";
+  import { topicPath } from "$lib/topics";
 
   let { data } = $props();
   const index = $derived(indexSkills(data.course));
@@ -37,6 +38,7 @@
         educationalLevel: `Year ${entry.year}`,
         inLanguage: "en-AU",
         isAccessibleForFree: true,
+        teaches: entry.skill.name,
         isPartOf: { "@type": "Course", name: `${data.course.name} (WACE ATAR)`, url: `${SITE}/${data.course.id}/learn` },
         provider: { "@type": "Organization", name: "Intellectify", url: `${SITE}/` },
       },
@@ -50,6 +52,16 @@
         ],
       },
     ];
+    // The terms it defines, for "what is …" searches.
+    const terms = data.tutorial?.terms ?? [];
+    if (terms.length)
+      ld.push({
+        "@context": "https://schema.org",
+        "@type": "DefinedTermSet",
+        name: `${entry.skill.name}: key terms`,
+        url,
+        hasDefinedTerm: terms.map((t) => ({ "@type": "DefinedTerm", name: t.term, description: t.definition })),
+      } as never);
     return jsonLdScript(ld);
   });
   // Loaded with the page (+page.ts), so the built page has the tutorial in it.
@@ -99,7 +111,7 @@
 </script>
 
 <svelte:head>
-  <title>{entry ? `${entry.skill.name}: ${data.course.name} Tutorial · Intellectify` : "Tutorial · Intellectify"}</title>
+  <title>{data.meta?.title ?? "Tutorial · Intellectify"}</title>
   <link rel="canonical" href={url} />
   {@html jsonLd}
 </svelte:head>
@@ -117,6 +129,7 @@
     <p class="muted">No tutorial yet</p>
   {:else}
     <article>
+      {#if entry}<p class="eyebrow">{data.course.name}, Unit {entry.unit}, Year {entry.year}, <a href={topicPath(data.course.id, entry.section.id)}>{entry.section.name}</a></p>{/if}
       <h1>{entry?.skill.name}</h1>
       {#if entry}
         <p class="meta">
@@ -134,6 +147,7 @@
     </article>
     <p class="end" bind:this={end}>
       {#if earned}<span class="xp">+{earned} XP</span>{/if}
+      {#if entry?.skill.questionCount}<a class="btn" href="/{data.course.id}/worksheets/{page.params.skill}">Practice questions</a>{/if}
       {#if signedIn}
         <a class="btn primary" href={practiceHref}>Practice this skill</a>
         <ReportButton course={data.course.id} tutorial={page.params.skill!} />
@@ -153,7 +167,10 @@
 <style>
   .back { font-size: 13px; color: var(--muted); text-decoration: none; }
   .back:hover { color: var(--accent); }
-  h1 { font-size: 30px; margin: 6px 0 8px; }
+  h1 { font-size: 30px; margin: 2px 0 8px; }
+  .eyebrow { margin: 14px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .eyebrow a { color: inherit; text-decoration: none; }
+  .eyebrow a:hover { color: var(--accent); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 18px; font-size: 13px; color: var(--muted); }
   .dp { font-variant-numeric: tabular-nums; margin-right: 8px; }
   .label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
