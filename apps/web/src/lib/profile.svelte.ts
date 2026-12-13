@@ -4,7 +4,7 @@ import { detached } from "./detached.svelte";
 import { celebrate, toast } from "./celebrations.svelte";
 import { withRetry } from "./retry";
 import { shiftOverrides, storeShiftOverrides, type ShiftMap } from "./keypad";
-import { emptyProfile, type Backend, type CourseProgress, type DailyRecord, type DailyState, type Placement, type Profile, type PublicCourse, type User } from "./backend";
+import { emptyProfile, type Backend, type CourseProgress, type DailyRecord, type DailyState, type Placement, type Profile, type PublicCourse, type StoredYear, type User, type YearReview, type YearReviewDue } from "./backend";
 import { addProblem, addXp, mergeStats, roll } from "./activity";
 import type { CourseBundle } from "./content";
 import { publicCourse } from "./public";
@@ -322,6 +322,31 @@ export class ProfileStore {
     if (this.profile.hubNotes?.includes(id)) return;
     this.profile = { ...this.profile, hubNotes: [...(this.profile.hubNotes ?? []), id] };
     if (this.loaded && !this.failed) void this.backend.dismissHubNote(this.user.uid, id).catch(() => {});
+  }
+
+  /**
+   * The year group (SPEC §5.3a): from onboarding or Settings, or when the student moves up. `due` queues a Year
+   * in Review (§5.3a) in the same write, so moving up and its card can't come apart.
+   */
+  async setYearGroup(yearGroup: StoredYear, due?: YearReviewDue | null) {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    this.profile = { ...this.profile, yearGroup, ...(due ? { yearReviewDue: due } : {}) };
+    await this.backend.saveSettings(this.user.uid, { yearGroup, ...(due ? { yearReviewDue: due } : {}) });
+  }
+
+  /** Settings › Hide Year 12 on the map (SPEC §5.3a). */
+  async setHideYear12(on: boolean) {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    this.profile = { ...this.profile, hideYear12: on };
+    await this.backend.saveSettings(this.user.uid, { hideYear12: on });
+  }
+
+  /** Keep a Year in Review (SPEC §5.3a) and clear the one that was due, in one write. */
+  async saveYearReview(review: YearReview) {
+    if (this.failed) return;
+    const yearReviews = { ...this.profile.yearReviews, [review.schoolYear]: review };
+    this.profile = { ...this.profile, yearReviews, yearReviewDue: null };
+    await this.backend.saveSettings(this.user.uid, { yearReviews, yearReviewDue: null });
   }
 
   /** Settings › Show rewards (SPEC §13). */

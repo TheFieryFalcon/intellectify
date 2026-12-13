@@ -11,6 +11,8 @@
   import { setStylus, stylusOn } from "$lib/ink";
   import HelpTip from "$lib/components/HelpTip.svelte";
   import { session } from "$lib/session.svelte";
+  import { currentYear, schoolYearNow, storedYear, totalsOf } from "$lib/yearGroup";
+  import type { StudentYear } from "@intellectify/engine";
 
   /** The account's profile: Iterate Mode, Show rewards and Shift keys are saved to it. */
   const profile = $derived(profileFor(session.backend, session.user));
@@ -38,6 +40,17 @@
     effort = v;
     saveEffort(marker, v);
   };
+
+  /** Year (SPEC §5.3a): corrects the year group for this school year, keeping its starting totals. */
+  const year = $derived(profile?.loaded ? currentYear(profile.profile) : null);
+  let yearError = $state("");
+  async function setYear(y: StudentYear) {
+    if (!profile) return;
+    const now = schoolYearNow();
+    const s = storedYear(profile.profile);
+    yearError = "";
+    await profile.setYearGroup({ year: y, schoolYear: now, start: s && s.schoolYear === now ? (s.start ?? null) : totalsOf(profile.profile) }).catch((e) => (yearError = (e as Error).message));
+  }
 
   const masked = (k: string) => (k.length > 8 ? `${k.slice(0, 4)}…${k.slice(-4)}` : "••••");
   function save(e: SubmitEvent) {
@@ -83,6 +96,23 @@
             <HelpTip text="{ITERATE_FACTS} Starts from your next practice question." />
           </div>
         {/each}
+        {#if year}
+          <div class="toggle">
+            <label class="switch">Year
+              <select value={year} disabled={profile.failed} onchange={(e) => void setYear(Number(e.currentTarget.value) as StudentYear)}>
+                {#each [10, 11, 12] as y (y)}<option value={y}>Year {y}</option>{/each}
+              </select>
+            </label>
+            <HelpTip text="Moves up by itself the day after the last day of school." />
+          </div>
+          {#if yearError}<p class="err" role="alert">{yearError}</p>{/if}
+          {#if year < 12}
+            <div class="toggle">
+              <label class="switch"><input type="checkbox" checked={profile.profile.hideYear12 !== false} disabled={profile.failed} onchange={(e) => void profile.setHideYear12(e.currentTarget.checked).catch(() => {})} /> Hide Year 12 on the map</label>
+              <HelpTip text="Shows Year 12 units as blank outlines until you're in Year 12. Tutorials and revision still reach them." />
+            </div>
+          {/if}
+        {/if}
         <div class="toggle">
           <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
           <HelpTip text="Shows Lemmas and packs. You earn them either way, and your cosmetics always show." />

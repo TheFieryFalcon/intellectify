@@ -31,7 +31,7 @@ export function mergeProgress(target: CourseProgress, from: CourseProgress) {
   return { skills: mergeStates(target.skills, from.skills), responseSkills: mergeStates(target.responseSkills, from.responseSkills), rollupRanks };
 }
 
-/** XP adds up; the account keeps its own placement, daily record and name, filling gaps from the anonymous one. */
+/** XP adds up; the account keeps its own placement, year group, daily record and name, filling gaps from the anonymous one. */
 export function mergeProfile(target: Profile, from: Profile, day: string): Profile {
   const questionXpAt = { ...from.questionXpAt };
   for (const [q, t] of Object.entries(target.questionXpAt)) questionXpAt[q] = Math.max(questionXpAt[q] ?? 0, t);
@@ -50,6 +50,8 @@ export function mergeProfile(target: Profile, from: Profile, day: string): Profi
     xp: target.xp + from.xp,
     questionXpAt,
     placement: target.placement ?? from.placement,
+    yearGroup: target.yearGroup ?? from.yearGroup,
+    hideYear12: target.hideYear12 ?? from.hideYear12,
     daily: target.daily ?? from.daily,
     stats,
     peeks: mergePeeks(target.peeks, from.peeks),

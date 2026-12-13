@@ -121,7 +121,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
   async function importInto(uid: string, from: Awaited<ReturnType<typeof exportAccount>>) {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(new Date());
     const merged = mergeProfile(await api.loadProfile(uid), from.profile, day);
-    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {} })), { merge: true });
+    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, yearGroup: merged.yearGroup, hideYear12: merged.hideYear12, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {} })), { merge: true });
     for (const { c, progress, achievements } of from.perCourse) {
       const changes = mergeProgress(await api.loadProgress(uid, c), progress);
       if (Object.keys(changes.skills).length || Object.keys(changes.responseSkills).length) await api.saveResult(uid, c, changes, null);

@@ -34,6 +34,8 @@
   import Logo from "$lib/components/Logo.svelte";
   import TierCelebration from "$lib/components/TierCelebration.svelte";
   import TierGem from "$lib/components/TierGem.svelte";
+  import YearKeeper from "$lib/components/year/YearKeeper.svelte";
+  import YearReviewCard from "$lib/components/year/YearReviewCard.svelte";
   import { profileFor } from "$lib/profile.svelte";
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
@@ -61,7 +63,7 @@
     const t = setTimeout(() => toasts.shift(), 10_000);
     return () => clearTimeout(t);
   });
-  // Full-screen moments, one at a time: level tier, Axiom, Conjecture.
+  // Full-screen moments, one at a time: level tier, Axiom, Conjecture, Year in Review.
   const moment = $derived(currentMoment());
   const economy = $derived(profile?.economy ?? null);
   const rewards = $derived(!!economy && economy.visible && !economy.failed);
@@ -184,7 +186,11 @@
 {:else if moment?.kind === "conjecture" && rewards}
   {@const m = moment}
   <ConjectureMoment conjecture={m.conjecture} index={m.index} rateBefore={m.rateBefore} rateAfter={m.rateAfter} onclose={() => dismissMoment(m)} />
+{:else if moment?.kind === "yearReview"}
+  {@const m = moment}
+  <YearReviewCard review={m.review} rewards={economy?.visible !== false} onclose={() => dismissMoment(m)} />
 {/if}
+{#if browser && session.user}<YearKeeper />{/if}
 {#if playing}{#key playing.at}<CelebrationArt id={playing.id} />{/key}{/if}
 
 {#if gate.open && session.user?.anonymous}<AuthGate />{/if}

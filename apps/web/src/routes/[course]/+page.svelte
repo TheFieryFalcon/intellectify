@@ -10,6 +10,7 @@
   import { achievementsFor } from "$lib/achievements.svelte";
   import { currentEconomy, profileFor } from "$lib/profile.svelte";
   import { settleMonthly } from "$lib/monthly-settle";
+  import { fogOn } from "$lib/yearGroup";
 
   let { data } = $props();
   const store = $derived(courseProgress(data.course.id));
@@ -87,7 +88,7 @@
   {#if !store || !store.loaded || !rollups}
     <p class="muted">Loading your progress…</p>
   {:else if view === "tree"}
-    <TechTree course={data.course} progress={store.progress} {rollups} {challengeBest} theme={currentEconomy()?.state.equipped.nodeTheme ?? null} />
+    <TechTree course={data.course} progress={store.progress} {rollups} {challengeBest} theme={currentEconomy()?.state.equipped.nodeTheme ?? null} fog={fogOn(profile?.profile)} />
   {:else}
     <SkillTable course={data.course} progress={store.progress} />
   {/if}

@@ -23,6 +23,7 @@
   - [5.1 Student ability θ](#51-student-ability-θ)
   - [5.2 Displayed numbers (everything is visible)](#52-displayed-numbers-everything-is-visible)
   - [5.3 Placement](#53-placement)
+  - [5.3a Year groups, the Year 12 fog and Year in Review](#53a-year-groups-the-year-12-fog-and-year-in-review)
   - [5.4 Ranks](#54-ranks)
   - [5.5 Roll-up: section, unit, course](#55-roll-up-section-unit-course)
   - [5.6 Response skills](#56-response-skills)
@@ -44,6 +45,7 @@
   - [8.5 Daily problem](#85-daily-problem)
   - [8.5a Revision](#85a-revision)
   - [8.6 Monthly problems (Tier 6)](#86-monthly-problems-tier-6)
+  - [8.7 Past papers](#87-past-papers)
 - [9. Answer checking (client-side)](#9-answer-checking-client-side)
   - [9.1 Design: numeric sampling + form rules + typed comparators](#91-design-numeric-sampling--form-rules--typed-comparators)
   - [9.2 Checker spec (per answer)](#92-checker-spec-per-answer)
@@ -347,6 +349,31 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 - On first opening a skill, θ is set to the **floor of the starting tier's band** (e.g. Tier 4 → 1550) and then updates at normal speed. There is no per-skill tier chooser.
 - At any time the student can **drop a tier**. This is a **non-destructive selection shift**: θ, rank and gates are untouched, and question selection (§5.7) targets the tier below the one θ currently sits in. The student can switch it off at any time. θ keeps updating normally, and easier questions naturally give smaller gains.
 - Placement sets θ only. **Gate counts start at zero**, so placement alone never grants a rank.
+- Onboarding also asks **"Which year are you in?"** (§5.3a).
+
+### 5.3a Year groups, the Year 12 fog and Year in Review
+**Year groups**
+- Stored on the profile with the school year they apply to: `yearGroup: { year: 10 | 11 | 12, schoolYear, start }`. `start` is the student's questions answered and XP when it was stored (for Year in Review).
+- **Onboarding** asks **Year 10**, **Year 11** or **Year 12**. **Settings › General › Year** corrects it.
+- **Students who joined before this** aren't asked: their year comes from where their onboarding mark is from (Year 12 marks: Year 12, else Year 11), for the school year they joined in.
+- **Moving up:** a school year ends on the last day of Term 4 in `content/calendar/<year>.yaml` (about Week 40; without a calendar file, the Friday of Term 4's last week). From the next day, Year 10s become Year 11s and Year 11s become Year 12s. It's applied the first time the student opens the app after that, counted from the stored school year, so a student away for a year moves up the right number of years. A clock set back never moves anyone down.
+- **Year 12s don't change.** They finish school weeks earlier, so nothing happens to them that day.
+- **Year 10s count as Year 11s** wherever a feature has only Year 11 and Year 12: daily and monthly problems (§8.5, §8.6), the fog. Moving from Year 10 to Year 11 has no celebration.
+
+**The Year 12 fog**
+- For Year 10s and Year 11s, Year 12 units on their own map are **silhouettes**: blank outlines with no names, ranks or progress, under the heading "Year 12".
+- **Map only.** Tutorials, revision, search and links still reach Year 12 skills.
+- **Settings › General › Hide Year 12 on the map**, on by default, with a (?) tip. Not shown to Year 12s. The fog lifts for good on moving up to Year 12.
+
+**Year in Review**
+- **When:** the first time a student who was a **Year 11** opens the app after moving up to Year 12. Full screen, shown once (a celebration, §13.11).
+- **"Year 11 in Review"** covers the school year just ended:
+  - Questions answered, written answers marked, XP.
+  - Best skills (the three highest ranked) and rank counts ("Gold 4, Silver 9, Bronze 12").
+  - Thinker cards and Axioms, hidden when Show rewards is off (§13).
+- **Share** makes a picture of the card (the share sheet on phones, a download elsewhere).
+- **The Profile keeps it** as "Year 11 in Review".
+- **Data:** questions and XP are the change in the profile's totals since the year group was stored (a student who joined before that school year sees "Since you joined"). Written answers are the marked jobs created in that school year, from the latest 100 ("100+" when capped). Ranks, cards and Axioms are as they stand on the day. It's worked out once and saved on the profile (`yearReviews`), so the Profile shows the same numbers later. If any read fails, nothing is shown or saved, and it's tried again next visit.
 
 ### 5.4 Ranks
 Ranks per skill: **Unranked → Bronze → Silver → Gold → Platinum → Diamond**. **Diamond = "Mastered".**
@@ -547,7 +574,7 @@ An endless adaptive stream for one skill (§5.7).
   | Tier | 1 | 2 | 2 | 3 | 3 | 4 | 4 |
 
 - **One per year group (implemented):** a Year 11 and a Year 12 problem each day, each targeting **the block its year group has just learnt**. Course outlines live in `content/schedules/<course>-y<yearGroup>-<year>.yaml` as blocks of school weeks ("T2 W2" to "T2 W4") and dot points; the build maps dot points to skills and checks them. The school week for a Perth date comes from the calendar files (§8.6), or for a year without one, from the WA rule (Term 1 from the Monday of 1–4 Feb, else the Wednesday of 31 Jan–3 Feb; 10-week terms with 2-week breaks; Early Easter makes Term 1 nine weeks and Term 2 eleven; engine `calendar.ts`, ported from the owner's Connectify). The target is the latest block that has started; in the holidays, the last one before them; in January, the end of the previous year. If that block has no questions yet, the nearest earlier block with questions stands in (labeled "latest with questions"). A year group without an outline revises everything that has questions. A year without its own outline reuses the latest one.
-- The pick is deterministic from the Perth date, course and year group (seeded hash), so it's the same for everyone with no server; its variant and words are seeded the same way. If the day's tier has no question in the target, the nearest tier stands in (lower first). Students default to their year group (from onboarding) and can switch.
+- The pick is deterministic from the Perth date, course and year group (seeded hash), so it's the same for everyone with no server; its variant and words are seeded the same way. If the day's tier has no question in the target, the nearest tier stands in (lower first). Students default to their year group (§5.3a) and can switch.
 - Normal attempt rules for its tier. It updates θ like any other problem.
 - It has a **discussion thread** that is open the whole time (§13.1). The thread isn't linked from the problem screen; students find it through Discussions.
 - A **daily streak** (consecutive days solved) feeds a leaderboard. Because attempts are unlimited, a daily problem counts as solved only at **100%**: full credit on an auto-marked question (every part right first time), or full points on a written one (when its mark arrives). Unlimited attempts: after each one the page offers **Try again** (a written answer once its mark is in), and the solution stays behind **Show solution** until it's solved. Showing it before solving ends that day's chance: the problem is recorded as `revealed` (saved with the daily record; across devices solved beats revealed beats tried), later answers still update θ and XP as practice but never count as solved, and the page says so. The first solve of the day extends the streak and earns the bonus; a solve counts as first-try only if it was the day's first attempt at that problem. The streak lives on the profile and is mirrored to the public profile (`dailyStreak`, `dailyBest`).
@@ -640,6 +667,41 @@ Monthly answers must be **definitely not AI-generated**. Automated AI-text detec
 - Using AI to produce a monthly answer disqualifies the student from that month's problem. A second offense bars them from monthly problems for the rest of the year (a ban, §12.2a).
 - AI tools remain fine for learning elsewhere in the app; the rule applies only to monthly answers.
 - Students see the rules and agree to an honor pledge before their first monthly submission.
+
+### 8.7 Past papers
+Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with SCSA's marking key and tagged by skill. Students mark their own papers part by part; the site works out their percentage and how they did on every unit, section and skill. Each new year is added when SCSA publishes it.
+
+**Content** (`content/past-papers/<course>/<year>.yaml`)
+- Sections with SCSA's name, calculator rule, reading and working minutes, weight (% of the exam) and points, all from the cover.
+- Questions keep SCSA's numbering, continuing from Section One into Section Two. Part ids follow the paper: (a), (b)(i) become `a`, `b.i`.
+- Each part: prompt, points, **skills** (every skill it tests, Unit 4 included) and **key** (SCSA's solution and point allocation, transcribed). Diagrams are redrawn as SVG with alt text.
+- **Errors in SCSA's key:** the corrected answer is shown with a short `keyNote` ("SCSA's key says 3/4; the working gives 4/3"). Points stay as SCSA gave them.
+- Transcribed and tagged by Claude. **Build checks:** file name, id and year agree; section totals match the cover and weights add to 100; every part has points and existing skills; part ids are unique and in order; every diagram has alt text; SymPy checks the key's final answers where it can, and a `keyNote` exists exactly where it disagrees.
+- **Copyright:** every page names SCSA as copyright owner and links SCSA's PDFs of the paper and key. If SCSA asks, the papers come down.
+
+**Pages** (public and prerendered, §16.5b)
+- `/<course>/past-papers`: every paper (year, section points, and signed in, the student's % or "Not marked"), then the results table. Signed out: "Sign in to save your marks and see your results".
+- `/<course>/past-papers/<year>`: Section One and Section Two on one page, with labels ("Calculator-free, 5 minutes reading, 50 minutes working, 52 points, 35% of the exam") and each part's points at the right. **Print** and **Mark my paper** at the top. Parts can be linked (`#q12b`).
+- **Mark my paper:** under each part, its skill tags (hidden until now, so the paper gives no hints), the key, and a box "_ / 3" (whole numbers, or halves where SCSA gives them). Section and exam totals stay at the top. **Save** with empty boxes asks: **Count as 0**, **Leave out** or **Cancel**. Parts left out count nowhere.
+- **One record per paper**, editable any time (**Edit marks**). A marked paper shows "2 / 3" beside each part and highlights parts below full points.
+- **Signed out**, visitors can mark and see totals; points are kept in the browser and saved on sign-in unless the account already has that paper, in which case the account's copy wins.
+
+**Results**
+- **A paper's %** is weighted like SCSA's: each section's share of its points × its weight (35 and 65 today). With one section entirely left out, it's that section's %, labeled "Section One only".
+- **A skill, section or unit:** points earned / available over every part tagged with it, across marked papers. A part tagged with two skills counts in full for both.
+- **The table:** "Exam average", "Calculator-free" and "Calculator-assumed" as labels, then every unit, section and skill in syllabus order with "earned / available" and %. Untested skills show "–". The % header sorts weakest first, then strongest first, then back. A skill with under **6 points available** is muted and sorts last, so it never ranks as a strength or weakness.
+- **Practice** on each skill with questions: Exam revision (§8.5a) for that skill, Easy under 50%, Hard otherwise.
+- Past papers don't move θ, XP or achievements: self-marked points aren't evidence.
+
+**Where it's linked**
+- **Past papers** in the header, the home page's What's covered and the footer.
+- A **Past papers** tile above the map for **Year 12s only** (§5.3a), with "4 of 6 marked" or the exam average.
+- **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, newest first (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list. Not on the signed-in skill page.
+- **Search:** titles like "2024 WACE Mathematics Specialist Exam and Marking Key", `LearningResource` structured data with SCSA as copyright holder, plain visible copy (§16.5b), listed in the sitemap.
+
+**Storage:** `users/{uid}/pastPapers/{course}`: `papers.<year>.parts` maps `"<question>.<part>"` to points, only for parts entered, with `updated`. Results are computed in the browser. Saving one paper updates only that paper's field, and a failed read never saves over the document.
+
+**Not included:** timed sittings on screen, automatic checking, Methods papers, papers before 2020, school trial exams.
 
 ---
 
@@ -1602,7 +1664,7 @@ Three sub-tabs.
 
 #### Celebration order
 - **On problem screens**, toasts play one at a time in this order: rank-up, achievement, level-up. Each stays **10 seconds**. A full-screen moment (a level tier) waits until **Next** is pressed or the screen is left.
-- **Only one full-screen moment shows at a time.** Several play smallest first, biggest last: level tier, then Axiom, then Conjecture.
+- **Only one full-screen moment shows at a time.** Several play smallest first, biggest last: level tier, then Axiom, then Conjecture, then a Year in Review (§5.3a).
 - Axioms and Conjectures are always started by the student's own click in the hub, so they never interrupt a question.
 
 #### The archive look (hub only)
@@ -1626,7 +1688,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom and Conjecture moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and Year in Review moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
 
 ---
 
@@ -1989,7 +2051,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
 - **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
-- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
+- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
@@ -2067,7 +2129,7 @@ Answer checking, θ updates, rank, gate and roll-up computation, question select
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4), year group and Year in Review (§5.3a)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts
@@ -2076,6 +2138,7 @@ users/{uid}/courses/{course}/attempts/{attemptId}        question id/version/var
 users/{uid}/courses/{course}/challenges/{sectionId}      Section Challenge progress
 users/{uid}/courses/{course}/meta/achievements           achievement counters and earned dates (§12.1)
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
+users/{uid}/pastPapers/{course}                          self-marked past paper points per year and part (§8.7)
 users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
 bans/{uid}                               at, until (null: no end), by; monthly problems and leaderboards (§12.2a)

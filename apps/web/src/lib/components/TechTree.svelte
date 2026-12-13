@@ -14,7 +14,17 @@
     challengeBest = {},
     readonly = false,
     theme = null,
-  }: { course: CourseBundle; progress: CourseProgress; rollups: Rollups; challengeBest?: Record<string, number>; readonly?: boolean; theme?: string | null } = $props();
+    fog = false,
+  }: {
+    course: CourseBundle;
+    progress: CourseProgress;
+    rollups: Rollups;
+    challengeBest?: Record<string, number>;
+    readonly?: boolean;
+    theme?: string | null;
+    /** The Year 12 fog (SPEC §5.3a): Year 12 units show as blank outlines, with no names, ranks or progress. */
+    fog?: boolean;
+  } = $props();
 
   const sectionName = (id: string) => course.units.flatMap((u) => u.sections).find((s) => s.id === id)?.name ?? id;
   const reviewHref = (r: LaidOutReview) =>
@@ -24,6 +34,10 @@
     r.kind === "challenge" ? `Section Challenge: ${sectionName(r.id)}` : r.kind === "unit-quiz" ? `Unit ${r.id} quiz` : `Section quiz: ${sectionName(r.id)}`;
 
   const layout = $derived(layoutTree(course));
+  const fogUnits = $derived(new Set(fog ? course.units.filter((u) => u.year === 12).map((u) => u.number) : []));
+  const fogSections = $derived(new Set(course.units.filter((u) => fogUnits.has(u.number)).flatMap((u) => u.sections.map((s) => s.id))));
+  const fogSkills = $derived(new Set(course.units.filter((u) => fogUnits.has(u.number)).flatMap((u) => u.sections.flatMap((s) => s.skills.map((k) => k.id)))));
+  const unitOf = (r: LaidOutReview) => (r.kind === "unit-quiz" ? Number(r.id) : course.units.find((u) => u.sections.some((s) => s.id === r.id))?.number);
   const skills = $derived(course.units.flatMap((u) => u.sections.flatMap((s) => s.skills)));
   const prereqs = $derived(new Map(skills.map((s) => [s.id, s.prereqs])));
   const dependents = $derived.by(() => {
@@ -121,20 +135,23 @@
   <div class="map {themeClass}" class:focus={!!chain} style="width:{layout.width}px;height:{layout.height}px;{themeVars}">
     <svg class="edges" width={layout.width} height={layout.height} aria-hidden="true">
       {#each layout.regions as r (r.id)}
-        <rect class="region" x={r.x} y={r.y} width={r.w} height={r.h} rx="18" />
-        <text class="region-label" x={r.x + 14} y={r.y + 20}>
-          {r.name}
-          {#if rollups.sections[r.id]?.rank}({RANK_LABEL[rollups.sections[r.id]!.rank]}){/if}
-        </text>
+        <rect class="region" class:fogged={fogSections.has(r.id)} x={r.x} y={r.y} width={r.w} height={r.h} rx="18" />
+        {#if !fogSections.has(r.id)}
+          <text class="region-label" x={r.x + 14} y={r.y + 20}>
+            {r.name}
+            {#if rollups.sections[r.id]?.rank}({RANK_LABEL[rollups.sections[r.id]!.rank]}){/if}
+          </text>
+        {/if}
       {/each}
-      {#each layout.headers as h, i (i)}
+      {#each layout.headers.filter((h) => !(h.kind === "unit" && fogUnits.has(Number(h.text.split(" ")[1])))) as h, i (i)}
         <text class={h.kind} x={h.x} y={h.y + (h.kind === "year" ? 22 : 18)}>
           {h.text}{#if h.kind === "unit" && rollups.units[Number(h.text.split(" ")[1])]?.rank}
             {" "}({RANK_LABEL[rollups.units[Number(h.text.split(" ")[1])]!.rank]}){/if}
         </text>
       {/each}
-      {#each layout.edges as e (e.from + e.to)}
-        <path d={straightEdges ? straight(e.d) : e.d} class:hidden={e.hidden} class:lit={edgeLit(e.from, e.to)} class:branch={branch.has(e.from) && branch.has(e.to)} />
+      <!-- Links from Year 11 into the fog aren't drawn, even while a chain is highlighted. -->
+      {#each layout.edges.filter((e) => !fogSkills.has(e.to) || fogSkills.has(e.from)) as e (e.from + e.to)}
+        <path d={straightEdges ? straight(e.d) : e.d} class:hidden={e.hidden} class:fogged={fogSkills.has(e.to)} class:lit={edgeLit(e.from, e.to)} class:branch={branch.has(e.from) && branch.has(e.to)} />
       {/each}
       {#each ground as g (g.id)}
         <rect class="earth" x={g.x + 6} y={g.y + g.h + 2} width={g.w - 12} height="12" rx="3" />
@@ -145,7 +162,7 @@
       {/each}
     </svg>
 
-    {#each readonly ? [] : layout.reviews as r (r.kind + r.id)}
+    {#each readonly ? [] : layout.reviews.filter((r) => !fogUnits.has(unitOf(r) ?? 0)) as r (r.kind + r.id)}
       {@const best = r.kind === "challenge" ? challengeBest[r.id] : undefined}
       <a
         class="review {r.kind}"
@@ -169,6 +186,11 @@
     {#each skills as s (s.id)}
       {@const n = layout.nodes.get(s.id)!}
       {@const st = stateOf(s.id)}
+      {#if fogSkills.has(s.id)}
+        <span class="node silhouette size-{s.size}" style="left:{n.x}px;top:{n.y}px;width:{NODE_W}px" aria-hidden="true">
+          <span class="shape" style="height:{SHAPE_H[s.size]}px"><span class="ring"></span></span>
+        </span>
+      {:else}
       <a
         class="node {rankKey(st.rank)} size-{s.size}"
         class:lit={chain?.all.has(s.id)}
@@ -187,6 +209,7 @@
         </span>
         <span class="label" style="max-width:{LABEL_W}px">{s.name}</span>
       </a>
+      {/if}
     {/each}
   </div>
 </div>
@@ -298,5 +321,11 @@
   .theme-geo-glow .edges path:not(.hidden) { stroke: var(--accent); stroke-width: 1.8; filter: drop-shadow(0 0 4px var(--accent)); }
   .theme-geo-glow .ring { box-shadow: 0 0 0 3px var(--region), 0 0 14px 3px color-mix(in srgb, var(--accent) 60%, transparent); }
   @media (prefers-reduced-motion: reduce) { .theme-supercompact .node, .theme-supercompact .edges path:not(.hidden), .theme-supercompact .region, .theme-supercompact text { animation: none; } }
+  /* The Year 12 fog (SPEC §5.3a): blank outlines, no names, ranks or progress. */
+  .region.fogged { fill: color-mix(in srgb, var(--region) 45%, transparent); stroke: var(--line); stroke-dasharray: 4 5; }
+  .edges path.fogged:not(.hidden) { stroke-dasharray: 3 4; opacity: 0.45; }
+  .edges path.fogged.lit { opacity: 0; }
+  .node.silhouette { pointer-events: none; }
+  .node.silhouette .ring { background: none; padding: 0; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--edge) 70%, transparent); }
   .label { font-size: 11px; line-height: 14.5px; padding: 0 3px; border-radius: 4px; background: var(--region); box-shadow: 0 0 0 2px var(--region); }
 </style>

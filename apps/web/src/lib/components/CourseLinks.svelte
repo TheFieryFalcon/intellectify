@@ -4,7 +4,7 @@
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
   import { listHistory } from "$lib/history";
-  import { yearGroupOf } from "$lib/daily";
+  import { ownYearGroup } from "$lib/yearGroup";
   import { loadCourse } from "$lib/content";
   import { monthLabel } from "$lib/monthly";
   import { perthMonth } from "@intellectify/content/monthly-marking";
@@ -20,7 +20,7 @@
   let monthly = $state<MonthlyIndexEntry[]>([]);
   $effect(() => void loadCourse(fetch, course).then((c) => (monthly = c.monthly ?? []), () => {}));
   const month = perthMonth();
-  const yearGroup = $derived(yearGroupOf(profile?.profile.placement?.source));
+  const yearGroup = $derived(profile?.profile ? ownYearGroup(profile.profile) : 11);
   const thisMonth = $derived(monthly.find((e) => e.month === month && e.yearGroup === yearGroup));
   const shortMonth = monthLabel(month).replace(/^(\w{3})\w*/, "$1");
   let answers = $state(0);
