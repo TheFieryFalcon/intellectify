@@ -37,7 +37,7 @@ describe("year groups (SPEC §5.3a)", () => {
     expect(currentYear(p(11, 2020), 2026)).toBe(12);
   });
 
-  it("moves Year 11s up with a Year in Review, and nothing else gets one", () => {
+  it("moves Year 11s up with a WACE Rewind, and nothing else gets one", () => {
     const totals = { problems: 500, xp: 9000 };
     const y11 = { year: 11 as const, schoolYear: 2026, start: { problems: 100, xp: 1000 } };
     const step = advance(y11, 2027, totals)!;

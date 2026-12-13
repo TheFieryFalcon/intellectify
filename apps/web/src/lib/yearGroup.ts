@@ -46,7 +46,7 @@ export const fogOn = (p: Pick<Profile, "yearGroup" | "placement" | "hideYear12">
 export const totalsOf = (p: Pick<Profile, "xp" | "stats">): YearTotals => ({ problems: p.stats?.problems ?? 0, xp: p.xp });
 
 /**
- * Moving up (SPEC §5.3a): what to store once the school year has changed since `stored`, and the Year in Review
+ * Moving up (SPEC §5.3a): what to store once the school year has changed since `stored`, and the WACE Rewind
  * that's due if the student was Year 11 last school year and is Year 12 now. Null when nothing changes: the same
  * school year, or a Year 12 (who stays Year 12).
  */

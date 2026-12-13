@@ -89,9 +89,9 @@ export interface Profile {
   yearGroup?: StoredYear;
   /** Settings › Hide Year 12 on the map (SPEC §5.3a); missing means on, for Year 10s and 11s. */
   hideYear12?: boolean;
-  /** A Year in Review waiting to be made (SPEC §5.3a): set when a Year 11 moves up, cleared once it's saved. */
+  /** A WACE Rewind waiting to be made (SPEC §5.3a): set when a Year 11 moves up, cleared once it's saved. */
   yearReviewDue?: YearReviewDue | null;
-  /** Saved Year in Review cards, by the school year they cover (SPEC §5.3a). */
+  /** Saved WACE Rewind cards, by the school year they cover (SPEC §5.3a). */
   yearReviews?: Record<string, YearReview>;
 }
 
@@ -110,7 +110,7 @@ export interface StoredYear {
   start?: YearTotals | null;
 }
 
-/** A Year in Review to make: the school year it covers and the totals at its start and end. */
+/** A WACE Rewind to make: the school year it covers and the totals at its start and end. */
 export interface YearReviewDue {
   schoolYear: number;
   from: YearTotals | null;
@@ -119,7 +119,7 @@ export interface YearReviewDue {
   sinceJoining: boolean;
 }
 
-/** A Year 11 in Review card (SPEC §5.3a), saved so the Profile shows the same numbers later. */
+/** A WACE Rewind card (SPEC §5.3a), saved so the Profile shows the same numbers later. */
 export interface YearReview {
   schoolYear: number;
   sinceJoining: boolean;

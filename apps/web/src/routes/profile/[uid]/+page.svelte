@@ -135,7 +135,7 @@
       </section>
     {/if}
 
-    <!-- Your own Year 11 in Review (SPEC §5.3a); it's private, so only you see it. -->
+    <!-- Your own WACE Rewind (SPEC §5.3a); it's private, so only you see it. -->
     {#each Object.values(own?.profile.yearReviews ?? {}) as review (review.schoolYear)}
       <section>
         <YearReviewCard {review} rewards={own?.profile.showRewards !== false} inline />

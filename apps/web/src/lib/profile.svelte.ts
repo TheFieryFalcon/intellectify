@@ -341,7 +341,7 @@ export class ProfileStore {
     await this.backend.saveSettings(this.user.uid, { hideYear12: on });
   }
 
-  /** Keep a Year in Review (SPEC §5.3a) and clear the one that was due, in one write. */
+  /** Keep a WACE Rewind (SPEC §5.3a) and clear the one that was due, in one write. */
   async saveYearReview(review: YearReview) {
     if (this.failed) return;
     const yearReviews = { ...this.profile.yearReviews, [review.schoolYear]: review };

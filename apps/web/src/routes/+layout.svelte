@@ -63,7 +63,7 @@
     const t = setTimeout(() => toasts.shift(), 10_000);
     return () => clearTimeout(t);
   });
-  // Full-screen moments, one at a time: level tier, Axiom, Conjecture, Year in Review.
+  // Full-screen moments, one at a time: level tier, Axiom, Conjecture, WACE Rewind.
   const moment = $derived(currentMoment());
   const economy = $derived(profile?.economy ?? null);
   const rewards = $derived(!!economy && economy.visible && !economy.failed);

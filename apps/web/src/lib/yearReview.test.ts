@@ -30,7 +30,7 @@ const inputs = (over: Partial<ReviewInputs> = {}): ReviewInputs => ({
   ...over,
 });
 
-describe("Year in Review (SPEC §5.3a)", () => {
+describe("WACE Rewind (SPEC §5.3a)", () => {
   it("counts the school year by difference, and only marked answers within it", () => {
     const r = buildYearReview(inputs());
     expect(r).toMatchObject({ schoolYear: 2026, questions: 300, xp: 6000, written: 1, writtenCapped: false, cards: 12, axioms: 3 });

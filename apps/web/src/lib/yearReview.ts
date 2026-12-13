@@ -1,5 +1,5 @@
 /**
- * Year in Review (SPEC §5.3a): a Year 11's school year in one card, made the first time they open the app as a
+ * WACE Rewind (SPEC §5.3a): a Year 11's school year in one card, made the first time they open the app as a
  * Year 12. Totals come by difference from the moment the school year began for them; ranks, cards and Axioms
  * are as they stand.
  */

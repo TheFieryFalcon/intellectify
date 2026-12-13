@@ -10,7 +10,7 @@
   const ax = $derived(data?.config.axioms.list ?? []);
   const cj = $derived(data?.config.conjectures.list ?? []);
   const tier = LEVEL_TIERS[6]!;
-  /** A sample Year 11 in Review (SPEC §5.3a). */
+  /** A sample WACE Rewind (SPEC §5.3a). */
   const review = (sinceJoining = false): YearReview => ({
     schoolYear: 2026,
     sinceJoining,
@@ -42,10 +42,10 @@
       <button class="btn" onclick={() => { toast({ kind: "levelUp", level: 42, tier: LEVEL_TIERS[2]! }); toast({ kind: "achievement", achievement: { id: "P1", name: "Groundwork", tier: "platinum", points: 10, secret: false, criterion: "", rule: { kind: "flag", flag: "x" } } }); toast({ kind: "rankUp", rank: 3, label: "Vector projection: Gold" }); }}>Toasts: level, achievement, rank-up</button>
     </div>
     <div class="btns">
-      <button class="btn" onclick={() => celebrate({ kind: "yearReview", review: review() })}>Year 11 in Review</button>
-      <button class="btn" onclick={() => celebrate({ kind: "yearReview", review: { ...review(true), written: 100, writtenCapped: true, best: [], ranks: {} } })}>Year 11 in Review (since joining, no ranks)</button>
+      <button class="btn" onclick={() => celebrate({ kind: "yearReview", review: review() })}>WACE Rewind</button>
+      <button class="btn" onclick={() => celebrate({ kind: "yearReview", review: { ...review(true), written: 100, writtenCapped: true, best: [], ranks: {} } })}>WACE Rewind (since joining, no ranks)</button>
     </div>
-    <p class="muted">Queued moments play smallest first: tier, then Axiom, then Conjecture, then Year in Review. Toasts play rank-up, achievement, level-up.</p>
+    <p class="muted">Queued moments play smallest first: tier, then Axiom, then Conjecture, then WACE Rewind. Toasts play rank-up, achievement, level-up.</p>
   {/if}
 </div>
 

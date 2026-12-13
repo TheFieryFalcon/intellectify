@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Moves students up a year and makes their Year in Review (SPEC §5.3a). Runs once per signed-in student, after
+   * Moves students up a year and makes their WACE Rewind (SPEC §5.3a). Runs once per signed-in student, after
    * the profile loads; it shows nothing itself (the review is a celebration).
    */
   import { celebrate } from "$lib/celebrations.svelte";

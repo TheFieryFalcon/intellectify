@@ -23,7 +23,7 @@
   - [5.1 Student ability θ](#51-student-ability-θ)
   - [5.2 Displayed numbers (everything is visible)](#52-displayed-numbers-everything-is-visible)
   - [5.3 Placement](#53-placement)
-  - [5.3a Year groups, the Year 12 fog and Year in Review](#53a-year-groups-the-year-12-fog-and-year-in-review)
+  - [5.3a Year groups, the Year 12 fog and WACE Rewind](#53a-year-groups-the-year-12-fog-and-wace-rewind)
   - [5.4 Ranks](#54-ranks)
   - [5.5 Roll-up: section, unit, course](#55-roll-up-section-unit-course)
   - [5.6 Response skills](#56-response-skills)
@@ -351,9 +351,9 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 - Placement sets θ only. **Gate counts start at zero**, so placement alone never grants a rank.
 - Onboarding also asks **"Which year are you in?"** (§5.3a).
 
-### 5.3a Year groups, the Year 12 fog and Year in Review
+### 5.3a Year groups, the Year 12 fog and WACE Rewind
 **Year groups**
-- Stored on the profile with the school year they apply to: `yearGroup: { year: 10 | 11 | 12, schoolYear, start }`. `start` is the student's questions answered and XP when it was stored (for Year in Review).
+- Stored on the profile with the school year they apply to: `yearGroup: { year: 10 | 11 | 12, schoolYear, start }`. `start` is the student's questions answered and XP when it was stored (for WACE Rewind).
 - **Onboarding** asks **Year 10**, **Year 11** or **Year 12**. **Settings › General › Year** corrects it.
 - **Students who joined before this** aren't asked: their year comes from where their onboarding mark is from (Year 12 marks: Year 12, else Year 11), for the school year they joined in.
 - **Moving up:** a school year ends on the last day of Term 4 in `content/calendar/<year>.yaml` (about Week 40; without a calendar file, the Friday of Term 4's last week). From the next day, Year 10s become Year 11s and Year 11s become Year 12s. It's applied the first time the student opens the app after that, counted from the stored school year, so a student away for a year moves up the right number of years. A clock set back never moves anyone down.
@@ -365,14 +365,14 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 - **Map only.** Tutorials, revision, search and links still reach Year 12 skills.
 - **Settings › General › Hide Year 12 on the map**, on by default, with a (?) tip. Not shown to Year 12s. The fog lifts for good on moving up to Year 12.
 
-**Year in Review**
+**WACE Rewind**
 - **When:** the first time a student who was a **Year 11** opens the app after moving up to Year 12. Full screen, shown once (a celebration, §13.11).
-- **"Year 11 in Review"** covers the school year just ended:
+- **WACE Rewind**, labeled "Year 11, 2026", covers the school year just ended:
   - Questions answered, written answers marked, XP.
   - Best skills (the three highest ranked) and rank counts ("Gold 4, Silver 9, Bronze 12").
   - Thinker cards and Axioms, hidden when Show rewards is off (§13).
 - **Share** makes a picture of the card (the share sheet on phones, a download elsewhere).
-- **The Profile keeps it** as "Year 11 in Review".
+- **The Profile keeps it** under the heading WACE Rewind.
 - **Data:** questions and XP are the change in the profile's totals since the year group was stored (a student who joined before that school year sees "Since you joined"). Written answers are the marked jobs created in that school year, from the latest 100 ("100+" when capped). Ranks, cards and Axioms are as they stand on the day. It's worked out once and saved on the profile (`yearReviews`), so the Profile shows the same numbers later. If any read fails, nothing is shown or saved, and it's tried again next visit.
 
 ### 5.4 Ranks
@@ -1664,7 +1664,7 @@ Three sub-tabs.
 
 #### Celebration order
 - **On problem screens**, toasts play one at a time in this order: rank-up, achievement, level-up. Each stays **10 seconds**. A full-screen moment (a level tier) waits until **Next** is pressed or the screen is left.
-- **Only one full-screen moment shows at a time.** Several play smallest first, biggest last: level tier, then Axiom, then Conjecture, then a Year in Review (§5.3a).
+- **Only one full-screen moment shows at a time.** Several play smallest first, biggest last: level tier, then Axiom, then Conjecture, then a WACE Rewind (§5.3a).
 - Axioms and Conjectures are always started by the student's own click in the hub, so they never interrupt a question.
 
 #### The archive look (hub only)
@@ -1688,7 +1688,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and Year in Review moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
 
 ---
 
@@ -2129,7 +2129,7 @@ Answer checking, θ updates, rank, gate and roll-up computation, question select
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4), year group and Year in Review (§5.3a)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4), year group and WACE Rewind (§5.3a)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts
