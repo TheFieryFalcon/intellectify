@@ -19,6 +19,9 @@ const count = (html, re) => (html.match(re) ?? []).length;
 const pages = ["index.html", "privacy.html"];
 for (const { id } of JSON.parse(read("content/index.json"))) {
   pages.push(`${id}/learn.html`, `${id}/worksheets.html`);
+  // Past papers (SPEC §8.7): the index and every paper, once the course has any.
+  const past = JSON.parse(read(`content/${id}/past-papers.json`));
+  if (past.papers.length) pages.push(`${id}/past-papers.html`, ...past.papers.map((p) => `${id}/past-papers/${p.year}.html`));
   const course = JSON.parse(read(`content/${id}/course.json`));
   for (const u of course.units)
     for (const s of u.sections) {

@@ -3,13 +3,13 @@ import { afterLogin, isPrerenderedPath, isPreviewPath, isPublicPath } from "./ro
 
 describe("public pages", () => {
   it("open the home page, the login page and the privacy policy without signing in (Google's sign-in screen links to /privacy)", () => {
-    for (const p of ["/", "/specialist/learn", "/specialist/learn/", "/specialist/learn/spec.geometry.logic", "/specialist/worksheets", "/specialist/worksheets/spec.geometry.logic", "/specialist/topics/vectors-2d", "/login", "/privacy", "/privacy/", "/auth/action"]) expect(isPublicPath(p)).toBe(true);
+    for (const p of ["/", "/specialist/learn", "/specialist/learn/", "/specialist/learn/spec.geometry.logic", "/specialist/worksheets", "/specialist/worksheets/spec.geometry.logic", "/specialist/topics/vectors-2d", "/specialist/past-papers", "/specialist/past-papers/2025", "/login", "/privacy", "/privacy/", "/auth/action"]) expect(isPublicPath(p)).toBe(true);
   });
   it("keep everything else behind sign-in, including look-alike paths", () => {
-    for (const p of ["/specialist", "/settings", "/privacy-x", "/loginx", "/specialist/privacy", "/specialist/learn/a/b", "/specialist/learning", "/specialist/worksheets/a/b", "/specialist/topics", "/specialist/topics/a/b", "/specialist/practice/spec.geometry.logic"]) expect(isPublicPath(p)).toBe(false);
+    for (const p of ["/specialist", "/settings", "/privacy-x", "/loginx", "/specialist/privacy", "/specialist/learn/a/b", "/specialist/learning", "/specialist/worksheets/a/b", "/specialist/topics", "/specialist/topics/a/b", "/specialist/past-papers/2025/x", "/specialist/practice/spec.geometry.logic"]) expect(isPublicPath(p)).toBe(false);
   });
   it("prerender the home page, the privacy policy and the tutorials, which show without waiting for sign-in", () => {
-    for (const p of ["/", "/privacy", "/specialist/learn", "/specialist/learn/spec.geometry.logic", "/specialist/worksheets", "/specialist/worksheets/spec.geometry.logic", "/specialist/topics/vectors-2d"]) expect(isPrerenderedPath(p)).toBe(true);
+    for (const p of ["/", "/privacy", "/specialist/learn", "/specialist/learn/spec.geometry.logic", "/specialist/worksheets", "/specialist/worksheets/spec.geometry.logic", "/specialist/topics/vectors-2d", "/specialist/past-papers", "/specialist/past-papers/2025"]) expect(isPrerenderedPath(p)).toBe(true);
     // The login page needs Firebase for its buttons, so it waits.
     for (const p of ["/login", "/auth/action", "/specialist", "/privacy/x", "/specialist/practice/spec.geometry.logic"]) expect(isPrerenderedPath(p)).toBe(false);
   });

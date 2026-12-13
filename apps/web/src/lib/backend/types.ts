@@ -119,6 +119,16 @@ export interface YearReviewDue {
   sinceJoining: boolean;
 }
 
+/** One self-marked paper (SPEC §8.7): points per part ("12.b.i"), only for parts entered. */
+export interface PaperMarks {
+  parts: Record<string, number>;
+  updated: number;
+}
+/** A course's self-marked papers, by year. */
+export interface PastPaperMarks {
+  papers: Record<string, PaperMarks>;
+}
+
 /** A WACE Rewind card (SPEC §5.3a), saved so the Profile shows the same numbers later. */
 export interface YearReview {
   schoolYear: number;
@@ -513,6 +523,11 @@ export interface Backend {
   /** Achievement stats and earned achievements for one course (SPEC §12.1). */
   loadAchievements(uid: string, course: string): Promise<AchievementRecord | null>;
   saveAchievements(uid: string, course: string, record: AchievementRecord): Promise<void>;
+
+  /** Self-marked past papers for one course (SPEC §8.7). Missing means none marked yet. */
+  loadPastPaperMarks(uid: string, course: string): Promise<PastPaperMarks>;
+  /** Replace one paper's record (only that paper's field), or remove it with null. */
+  savePastPaperMark(uid: string, course: string, year: number, record: PaperMarks | null): Promise<void>;
 
   /** Section Challenge progress; `null` clears it (to start again). */
   loadChallenge(uid: string, course: string, section: string): Promise<ChallengeState | null>;

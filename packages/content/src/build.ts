@@ -11,6 +11,7 @@ import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
 import { loadTutorials, type Tutorial } from "./tutorials.js";
 import { loadMonthly, monthlyIndex, type MonthlyIndexEntry } from "./monthly.js";
+import { loadPastPapers, type PastPaperT, type PastPapersIndex } from "./past-papers.js";
 import { CHALLENGE_RATING, challengeLength, QUIZ_MIX, QUIZ_POOL_FACTOR, slopeOf, type SectionReviews, type UnitReviews } from "./reviews.js";
 import { CourseManifest, CurriculumVersion, Question, ResponseSkills, WordListsFile, type CourseManifestT, type CurriculumVersionT, type MonthlyProblemT, type QuestionT } from "./schema.js";
 
@@ -117,6 +118,8 @@ export interface BuildResult {
     tutorials: Tutorial[];
     /** Monthly problems (SPEC §8.6): public part, with the secret part sealed until the month is over. */
     monthly: MonthlyProblemT[];
+    /** Past papers (SPEC §8.7), newest first, and their index. */
+    pastPapers: { papers: PastPaperT[]; index: PastPapersIndex };
   }[];
   achievements: AchievementT[];
   /** The Lemma economy (SPEC §13): values and cards. */
@@ -377,6 +380,9 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       errors,
     );
 
+    // Past papers (SPEC §8.7).
+    const pastPapers = loadPastPapers(contentDir, { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skills: new Set(skillUnit.keys()) }, errors);
+
     const unitYear = new Map<number, number>();
     versions.forEach((v) => v.units.forEach((u) => unitYear.set(u.number, v.year)));
     const course: CourseBundle = {
@@ -453,7 +459,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
         if (cross * 3 < len) warnings.push(`${s.id} Challenge: ${cross} cross-skill problems; needs ${Math.ceil(len / 3)}`);
       }
     }
-    bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly });
+    bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly, pastPapers });
   }
   const achievements = loadAchievements(contentDir, errors);
   const skillIds = new Set(bundles.flatMap((b) => b.course.units.flatMap((u) => u.sections.flatMap((s) => s.skills.map((k) => k.id)))));

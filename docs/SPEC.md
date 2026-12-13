@@ -676,6 +676,7 @@ Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with S
 - Questions keep SCSA's numbering, continuing from Section One into Section Two. Part ids follow the paper: (a), (b)(i) become `a`, `b.i`.
 - Each part: prompt, points, **skills** (every skill it tests, Unit 4 included) and **key** (SCSA's solution and point allocation, transcribed). Diagrams are redrawn as SVG with alt text.
 - **Errors in SCSA's key:** the corrected answer is shown with a short `keyNote` ("SCSA's key says 3/4; the working gives 4/3"). Points stay as SCSA gave them.
+- **Questions come from the paper, solutions from the key.** Keys reprint the questions but can cut or reword them, so each year is first compared with `scripts/compare_past_paper.py` (every sentence and points label, paper against key); diagrams, graphs and tables are always taken from the paper.
 - Transcribed and tagged by Claude. **Build checks:** file name, id and year agree; section totals match the cover and weights add to 100; every part has points and existing skills; part ids are unique and in order; every diagram has alt text; SymPy checks the key's final answers where it can, and a `keyNote` exists exactly where it disagrees.
 - **Copyright:** every page names SCSA as copyright owner and links SCSA's PDFs of the paper and key. If SCSA asks, the papers come down.
 

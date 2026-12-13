@@ -1,5 +1,5 @@
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
 
 /**
  * Local backend: a single guest user whose progress lives in this browser's localStorage.
@@ -25,6 +25,7 @@ const migrateProfile = (uid: string) => {
   }
 };
 const achievementsKey = (uid: string, course: string) => `intellectify:achievements:${uid}:${course}`;
+const pastPapersKey = (uid: string, course: string) => `intellectify:past-papers:${uid}:${course}`;
 const markingKey = (uid: string) => `intellectify:marking:${uid}`;
 const monthlyKey = (key: string) => `intellectify:monthly:${key}`;
 const monthlySubsKey = (key: string, uid: string) => `intellectify:monthly-subs:${key}:${uid}`;
@@ -244,6 +245,15 @@ export function createLocalBackend(): Backend {
     },
     async saveAchievements(uid, course, record) {
       write(achievementsKey(uid, course), record);
+    },
+    async loadPastPaperMarks(uid, course) {
+      return read<PastPaperMarks>(pastPapersKey(uid, course), { papers: {} });
+    },
+    async savePastPaperMark(uid, course, year, record) {
+      const all = read<PastPaperMarks>(pastPapersKey(uid, course), { papers: {} });
+      if (record) all.papers[year] = record;
+      else delete all.papers[year];
+      write(pastPapersKey(uid, course), all);
     },
     async loadMonthly(key, uid) {
       return read<Record<string, MonthlyRecord>>(monthlyKey(key), {})[uid] ?? null;
