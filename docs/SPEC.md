@@ -690,7 +690,7 @@ Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with S
 **Results**
 - **A paper's %** is weighted like SCSA's: each section's share of its points × its weight (35 and 65 today). With one section entirely left out, it's that section's %, labeled "Section One only".
 - **A skill, section or unit:** points earned / available over every part tagged with it, across marked papers. A part tagged with two skills counts in full for both.
-- **The table:** "Exam average", "Calculator-free" and "Calculator-assumed" as labels, then every unit, section and skill in syllabus order with "earned / available" and %. Untested skills show "–". The % header sorts weakest first, then strongest first, then back. A skill with under **6 points available** is muted and sorts last, so it never ranks as a strength or weakness.
+- **The table:** "Exam average", "Calculator-free" and "Calculator-assumed" as labels, then every unit, section and skill in syllabus order with "earned / available" and %. Untested skills show "–". The % header lists the skills alone, weakest first, then strongest first, then back to syllabus order. A skill with under **6 points available** is muted and sorts last, so it never ranks as a strength or weakness.
 - **Practice** on each skill with questions: Exam revision (§8.5a) for that skill, Easy under 50%, Hard otherwise.
 - Past papers don't move θ, XP or achievements: self-marked points aren't evidence.
 
