@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { diagramErrors } from "./diagram-check.js";
-import { mathTextErrors } from "./text-check.js";
+import { mathTextErrors, spellingErrors } from "./text-check.js";
 
 /**
  * Tutorials (docs/SPEC.md §3.1): one Markdown file per skill at
@@ -70,7 +70,7 @@ export function loadTutorials(contentDir: string, course: string, skillDotPoints
     if (`${skill}.md` !== name) errors.push(`${where}: file name should be ${skill}.md`);
     if (!skillDotPoints.has(skill)) errors.push(`${where}: unknown skill ${skill}`);
     for (const h of REQUIRED_HEADINGS) if (!markdown.includes(`\n${h}`) && !markdown.startsWith(h)) errors.push(`${where}: missing heading "${h}"`);
-    for (const e of [...diagramErrors(markdown), ...mathTextErrors(markdown)]) errors.push(`${where}: ${e}`);
+    for (const e of [...diagramErrors(markdown), ...mathTextErrors(markdown), ...spellingErrors(markdown)]) errors.push(`${where}: ${e}`);
     const examples = (markdown.match(/^### Example/gm) ?? []).length;
     if (examples < 1 || examples > 3) errors.push(`${where}: needs 1–3 worked examples ("### Example …"), found ${examples}`);
     const proseWords = proseWordCount(markdown);
