@@ -104,10 +104,10 @@ type ElementT = z.infer<typeof Element>;
 
 const FORMULA_VARS: Record<string, readonly string[]> = { function: ["x"], region: ["x"], parametric: ["t"], slopefield: ["x", "y"] };
 
-/** " (got …)": the value an issue is about, so the message says what to change. */
+/** " (got …)" or " (missing)": the value an issue is about, so the message says what to change. */
 const got = (raw: unknown, path: (string | number)[]) => {
   const v = path.reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string | number, unknown>)[k] : undefined), raw);
-  return v === undefined ? "" : ` (got ${JSON.stringify(v).slice(0, 80)})`;
+  return v === undefined ? " (missing)" : ` (got ${JSON.stringify(v).slice(0, 80)})`;
 };
 
 /** Parse and validate a diagram's YAML. Throws an Error listing every problem. */

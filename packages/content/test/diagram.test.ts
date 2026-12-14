@@ -67,6 +67,7 @@ describe("diagrams (SPEC §9.4)", () => {
 
   it("says what value a bad field got, so the error can be fixed without guessing", () => {
     expect(() => parseDiagram("view: [-1, 1, -1, 1]\ndraw:\n  - { type: segment, from: [0, 0, 0, 0], to: [1, 1] }")).toThrow(/draw\.0\.from: .*\(got \[0,0,0,0\]\)/);
+    expect(() => parseDiagram("view: [-1, 1, -1, 1]\ndraw:\n  - { type: segment, to: [1, 1] }")).toThrow(/draw\.0\.from: .*\(missing\)/);
   });
 
   it("keeps a steep but continuous graph in one piece", () => {
