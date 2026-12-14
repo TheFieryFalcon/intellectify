@@ -67,7 +67,8 @@ export function verifyQuestions(
       continue;
     }
     (covered.get(where) ?? covered.set(where, new Set()).get(where)!).add(part.id);
-    const spec = { ...part.answer, form: undefined } as AnswerSpec;
+    // SymPy gives the bare value: no units, and no money places.
+    const spec = { ...part.answer, form: undefined, unit: undefined, rounding: undefined } as AnswerSpec;
     let given: string | string[];
     if (line.kind === "choice") given = String(line.value);
     else if (line.kind === "list") given = spec.type === "vector" ? `\\left(${(line.value as string[]).join(",")}\\right)` : (line.value as string[]).join(spec.type === "features" ? "\n" : ",");

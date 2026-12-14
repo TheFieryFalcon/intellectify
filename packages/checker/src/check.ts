@@ -3,6 +3,7 @@ import { evaluate, EvalError, freeSymbols, type Scope } from "./evaluate.js";
 import { checkForm, type FormRule } from "./forms.js";
 import { IntervalError, parseSet, sameSet, type Notation } from "./interval.js";
 import { args, head, listElements, matrixRows, parseLatex, ParseError, unwrap, type MathJson } from "./parse.js";
+import { splitUnit, unitName } from "./units.js";
 
 /** How each variable is sampled for numeric equivalence. */
 export interface VarSpec {
@@ -23,7 +24,16 @@ interface Common {
 
 /** Answer checker specs, as stored in question files (docs/SPEC.md §9.2). */
 export type AnswerSpec =
-  | (Common & { type: "numeric"; key: string | number; sigFigs?: number })
+  | (Common & {
+      type: "numeric";
+      key: string | number;
+      /** Exactly this many significant figures. */
+      sigFigs?: number;
+      /** Decimal places a rounded answer needs (SPEC §9.2): 2 by default, probability 4, regression 3, money exactly 2. */
+      rounding?: Rounding;
+      /** The answer must end with this unit ("m", "km/h"); the key is in it. */
+      unit?: string;
+    })
   | (Common & { type: "expression"; key: string; vars?: Vars; samples?: number; upToConstant?: boolean })
   | (Common & { type: "equation"; key: string; vars?: Vars; samples?: number })
   | (Common & { type: "vector"; key: string[]; vars?: Vars })
@@ -186,6 +196,51 @@ const sigFigsOf = (latex: string): number | null => {
   return digits.length || 1;
 };
 
+type NumericSpec = Extract<AnswerSpec, { type: "numeric" }>;
+
+/** WACE rounding: decimal places by kind of answer. */
+export type Rounding = "probability" | "regression" | "money";
+const PLACES: Record<Rounding | "default", number> = { default: 2, probability: 4, regression: 3, money: 2 };
+
+/** Decimal places of a plain decimal ("7.60" has 2), or null for anything else. */
+const decimalPlaces = (latex: string): number | null => {
+  const m = latex.trim().match(/^-?\d+(?:\.(\d+))?$/);
+  return m ? (m[1]?.length ?? 0) : null;
+};
+
+/**
+ * A numeric answer: the exact value always counts (unless the form rules say otherwise), and so does a decimal
+ * that is the key correctly rounded, to at least the places its kind needs. Money is exactly 2 places.
+ */
+function checkDecimal(spec: NumericSpec, answer: string, student: MathJson, key: MathJson | number, formMsg: () => Verdict): Verdict {
+  const places = PLACES[spec.rounding ?? "default"];
+  const k = evaluate(key).re;
+  const dp = decimalPlaces(answer);
+  // "0.00" isn't a rounding of 0.001: a rounded answer keeps at least one significant figure.
+  const rounded = dp !== null && (Number(answer) !== 0 || k === 0) && Math.abs(Number(answer) - k) <= 0.5 * 10 ** -dp + 1e-12 * Math.max(1, Math.abs(k));
+  const exact = equivalent(student, key, {}, { tolerance: spec.tolerance });
+  if (spec.rounding === "money") {
+    if (dp === 2 && rounded) return formMsg();
+    return exact || rounded ? { correct: false, reason: "form", message: "Give money to 2 decimal places." } : WRONG;
+  }
+  if (exact) return formMsg();
+  if (!rounded) return WRONG;
+  if (dp! < places) return { correct: false, reason: "form", message: `Round to ${places} decimal places.` };
+  return formMsg();
+}
+
+/** A numeric answer that must end with its unit: the value is checked as usual, then the unit. */
+function checkWithUnit(spec: NumericSpec & { unit: string }, answer: string): Verdict {
+  const { value, unit } = splitUnit(answer, spec.unit);
+  const bare: NumericSpec = { ...spec, unit: undefined };
+  if (unit === null) {
+    const v = checkAnswer(bare, answer);
+    return v.correct ? { correct: false, reason: "form", message: "Include the units." } : v;
+  }
+  if (unit !== spec.unit) return { correct: false, reason: "form", message: `Give the answer in ${unitName(spec.unit)}.` };
+  return checkAnswer(bare, value);
+}
+
 /** Check a student's answer (LaTeX, or option IDs for MCQ) against a spec. */
 export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdict {
   if (spec.type === "mcq") return answer === spec.key ? { correct: true } : WRONG;
@@ -196,6 +251,8 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
   if (spec.type === "features") return checkFeatures(spec.features, splitFeatures(answer)).every(Boolean) ? { correct: true } : WRONG;
   if (typeof answer !== "string") return WRONG;
   if (spec.type === "interval") return checkInterval(spec, answer);
+  if (spec.type === "numeric" && spec.rounding === "money") answer = answer.replace(/^\s*\\?\$\s*/, "");
+  if (spec.type === "numeric" && spec.unit) return checkWithUnit(spec as NumericSpec & { unit: string }, answer);
 
   const parsed = parseStudent(answer);
   if (!parsed.ok) return parsed.verdict;
@@ -220,7 +277,7 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
         const unit = Math.pow(10, Math.floor(Math.log10(Math.abs(k.re) || 1)) - spec.sigFigs + 1);
         return Math.abs(s.re - k.re) <= unit / 2 + 1e-12 ? formMsg() : WRONG;
       }
-      return equivalent(student, key, {}, { tolerance: spec.tolerance }) ? formMsg() : WRONG;
+      return checkDecimal(spec, answer, student, key, formMsg);
     }
 
     case "expression": {

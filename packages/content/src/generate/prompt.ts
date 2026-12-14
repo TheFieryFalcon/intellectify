@@ -103,6 +103,7 @@ Reply with exactly one fenced \`\`\`yaml block holding a YAML list of the new qu
 - \`ratingNote\`: for every question, one line naming its hardest step and the calibration anchor it is closest to, with that anchor's rating. It becomes a comment for the reviewer.
 - Leave out \`status\`, \`version\` and \`pool\` (new questions are practice questions).
 - Auto-marked questions: every computed answer needs \`verify\` code that recomputes it from scratch with SymPy (never by returning the key you typed), for every variant. Numeric questions normally come with 3–12 pre-generated variants whose numbers give clean answers; templates fill \`{{name}}\` from a variant.
+- Numeric answers to a measured quantity (a length, time, speed, angle in degrees) set \`unit\` (\`m\`, \`cm\`, \`h\`, \`km/h\`, \`°\`), and the student must write it. Decimals rounded to 2 places are accepted by default; set \`rounding: probability\` (4 places), \`regression\` (3) or \`money\` (exactly 2). Use \`form: [exact]\` only when the question asks for an exact value.
 - Written questions: every part has a \`rubric\` instead of an \`answer\`; criteria name response-skill dimensions, and each dimension is in \`responseSkills\`. No \`verify\` is needed when nothing is computed.
 - Work each answer out yourself before writing it down, and make the solution a complete worked solution a student can follow.
 - Use only terms the student has been taught (the glossary you are given and ordinary language); describe anything else in plain words without naming it.

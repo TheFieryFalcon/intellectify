@@ -21,7 +21,7 @@ describe("numeric", () => {
     const exact: AnswerSpec = { type: "numeric", key: "\\sqrt{2}", form: ["exact"] };
     expect(ok(exact, "\\sqrt{2}")).toBe(true);
     expect(reason(exact, "1.41421356237")).toBe("form");
-    expect(reason(exact, "1.41")).toBe("not-equivalent");
+    expect(reason(exact, "1.5")).toBe("not-equivalent");
     expect(reason({ type: "numeric", key: "0.5", form: ["exact"] }, "0.5")).toBe("form");
   });
   it("handles combinatorics notation", () => {
@@ -35,6 +35,67 @@ describe("numeric", () => {
     expect(ok(sf, "1.41")).toBe(true);
     expect(reason(sf, "1.414")).toBe("form");
     expect(ok(sf, "1.42")).toBe(false);
+  });
+  it("accepts the exact value or a decimal rounded to WACE places", () => {
+    // The jetty question: 6.5 is the exact depth, so a decimal must be allowed.
+    const depth: AnswerSpec = { type: "numeric", key: "\\frac{13}{2}" };
+    expect(ok(depth, "6.5")).toBe(true);
+    expect(ok(depth, "\\frac{13}{2}")).toBe(true);
+    // Everything else: 2 decimal places (more is fine if correctly rounded).
+    const irrational: AnswerSpec = { type: "numeric", key: "5+\\frac{3\\sqrt{3}}{2}" };
+    expect(ok(irrational, "5+\\frac{3\\sqrt{3}}{2}")).toBe(true);
+    expect(ok(irrational, "7.60")).toBe(true);
+    expect(ok(irrational, "7.598")).toBe(true);
+    expect(ok(irrational, "7.59")).toBe(false);
+    expect(checkAnswer(irrational, "7.6")).toEqual({ correct: false, reason: "form", message: "Round to 2 decimal places." });
+    expect(ok(irrational, "7.7")).toBe(false);
+    expect(ok({ type: "numeric", key: "0.001" }, "0.00")).toBe(false);
+    // Probability: 4 places. Regression: 3.
+    const p: AnswerSpec = { type: "numeric", key: "\\frac{1}{7}", rounding: "probability" };
+    expect(ok(p, "0.1429")).toBe(true);
+    expect(checkAnswer(p, "0.14")).toEqual({ correct: false, reason: "form", message: "Round to 4 decimal places." });
+    expect(ok(p, "0.1428")).toBe(false);
+    const r: AnswerSpec = { type: "numeric", key: "\\frac{2}{3}", rounding: "regression" };
+    expect(ok(r, "0.667")).toBe(true);
+    expect(reason(r, "0.67")).toBe("form");
+    // The exact form still wants no decimals, and says so for a rounded one.
+    expect(checkAnswer({ type: "numeric", key: "\\sqrt{2}", form: ["exact"] }, "1.41")).toEqual({ correct: false, reason: "form", message: "Give an exact answer (no decimals)." });
+  });
+  it("wants money to exactly 2 decimal places", () => {
+    const m: AnswerSpec = { type: "numeric", key: "12", rounding: "money" };
+    expect(ok(m, "12.00")).toBe(true);
+    expect(ok(m, "\\$12.00")).toBe(true);
+    expect(checkAnswer(m, "12")).toEqual({ correct: false, reason: "form", message: "Give money to 2 decimal places." });
+    expect(reason(m, "12.0")).toBe("form");
+    expect(reason(m, "12.000")).toBe("form");
+    expect(reason(m, "13.00")).toBe("not-equivalent");
+    expect(ok({ type: "numeric", key: "\\frac{100}{3}", rounding: "money" }, "33.33")).toBe(true);
+  });
+  it("requires the unit when one is set", () => {
+    const depth: AnswerSpec = { type: "numeric", key: "\\frac{13}{2}", unit: "m" };
+    for (const a of ["6.5m", "6.5 m", "6.5\\,\\mathrm{m}", "6.5\\text{ m}", "6.5\\ \\text{metres}", "6.5 meters", "\\frac{13}{2}m"]) expect(ok(depth, a), a).toBe(true);
+    expect(checkAnswer(depth, "6.5")).toEqual({ correct: false, reason: "form", message: "Include the units." });
+    expect(reason(depth, "8m")).toBe("not-equivalent");
+    expect(reason(depth, "8")).toBe("not-equivalent");
+    expect(checkAnswer(depth, "6.5cm")).toEqual({ correct: false, reason: "form", message: "Give the answer in meters." });
+    expect(reason(depth, "6.5 feet")).toBe("form");
+    expect(ok({ type: "numeric", key: "2\\pi", unit: "m" }, "2\\pi m")).toBe(true);
+    expect(ok({ type: "numeric", key: "\\frac{\\pi}{6}", unit: "rad" }, "\\frac{\\pi}{6}\\text{rad}")).toBe(true);
+    expect(ok({ type: "numeric", key: 60, unit: "km/h" }, "60\\frac{km}{h}")).toBe(true);
+    expect(ok({ type: "numeric", key: 60, unit: "km/h" }, "60\\,\\mathrm{km\\,h^{-1}}")).toBe(true);
+    expect(ok({ type: "numeric", key: 30, unit: "°" }, "30^{\\circ}")).toBe(true);
+    expect(ok({ type: "numeric", key: 12, unit: "h" }, "12\\text{ hours}")).toBe(true);
+    expect(ok({ type: "numeric", key: 5, unit: "min" }, "5\\min")).toBe(true);
+    expect(ok({ type: "numeric", key: 4, unit: "cm^2" }, "4\\text{cm}^2")).toBe(true);
+    // What MathLive gives for typed "6.5 metres", "60km/h", "4cm^2" and "12 sec".
+    expect(ok(depth, "6.5metres")).toBe(true);
+    expect(ok({ type: "numeric", key: 60, unit: "km/h" }, "\\frac{60\\operatorname{\\mathrm{km}}}{h}")).toBe(true);
+    expect(ok({ type: "numeric", key: 4, unit: "cm^2" }, "4\\operatorname{\\mathrm{cm}}^2")).toBe(true);
+    expect(ok({ type: "numeric", key: 12, unit: "s" }, "12\\sec")).toBe(true);
+    const speed: AnswerSpec = { type: "numeric", key: 60, unit: "km/h" };
+    for (const a of ["60\\operatorname{\\mathrm{km}}h^{-1}", "60kmh^{-1}", "60kmh^-1", "60\\,\\mathrm{km}\\,\\mathrm{h}^{-1}", "60\\text{ km h}^{-1}", "60 km/h"]) expect(ok(speed, a), a).toBe(true);
+    expect(ok({ type: "numeric", key: 3, unit: "m/s" }, "3ms^{-1}")).toBe(true);
+    expect(ok({ type: "numeric", key: "\\frac{\\pi}{2}", unit: "h" }, "\\frac{\\pi}{2}h")).toBe(true);
   });
   it("checks rationalized denominators and simplified fractions", () => {
     const r: AnswerSpec = { type: "numeric", key: "\\frac{\\sqrt{2}}{2}", form: ["rationalized-denominator"] };

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { checkAnswer } from "@intellectify/checker";
+import { checkAnswer, evaluate, parseLatex } from "@intellectify/checker";
 import { dateOfDay, parseTermWeek, SKILL_SIZE, terms as ruleTerms, tierOf, type SchoolYear, type SkillSize } from "@intellectify/engine";
 import { z } from "zod";
 import { fillTemplate, wordParams, type WordLists, type WordPicks } from "./template.js";
@@ -314,6 +314,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           const filled = fillTemplate(q, { ...params, ...wordParams(q.words, firstPicks, words) });
           for (const p of filled.parts) {
             if (!p.answer || p.answer.type === "mcq" || p.answer.type === "multi-select") continue;
+            if (p.answer.type === "numeric" && p.answer.rounding && (p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
+              errors.push(`${where} part ${p.id}: rounding ${p.answer.rounding} is for decimals, so it can't go with sigFigs or the exact form`);
             const keyLatex = keyAsLatex(p.answer);
             try {
               const v = checkAnswer(p.answer, keyLatex);
@@ -471,6 +473,10 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
 function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefined>): string {
   switch (spec.type) {
     case "numeric":
+    {
+      const value = spec.rounding === "money" ? evaluate(parseLatex(String(spec.key))).re.toFixed(2) : String(spec.key);
+      return spec.unit ? `${value}\\,\\mathrm{${spec.unit}}` : value;
+    }
     case "expression":
     case "equation":
       return String(spec.key);
