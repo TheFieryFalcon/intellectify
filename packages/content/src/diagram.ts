@@ -185,6 +185,8 @@ export const DIAGRAM_BLOCK = /```diagram[^\S\n]*\n([\s\S]*?)```/g;
 
 const COLOR: Record<string, string> = { ink: "var(--ink)", accent: "var(--accent)", muted: "var(--muted)", good: "var(--good)", bad: "var(--bad)" };
 const PAD = 22;
+/** A TeX label's rough width at the diagrams' 14px: about 8px a symbol, commands counted as one. */
+export const labelWidth = (t: string) => t.replace(/\\(text|operatorname|mathrm|mathbf)\b/g, "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_\s]/g, "").length * 8;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const DEG = Math.PI / 180;
@@ -304,6 +306,8 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
   const out: string[] = [];
   const labels: string[] = [];
   const usedColors = new Set<string>();
+  /** Room added on the right for a long axis name: the x name sits past the arrow, the y name right of its tip. */
+  let rightRoom = 0;
   const clipId = `dclip${++clipSeq}`;
   let clipped = false;
   const clipAttr = () => ((clipped = true), ` clip-path="url(#${clipId})"`);
@@ -360,6 +364,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
       const [, ay] = S([0, 0]);
       out.push(`<line x1="${PAD - 6}" y1="${r1(ay)}" x2="${r1(W - PAD + 8)}" y2="${r1(ay)}" style="stroke:${COLOR.muted}" marker-end="url(#da-muted)"/>`);
       putLabel(xName, W - PAD + 8, ay, 0, 1, 6);
+      rightRoom = Math.max(0, labelWidth(xName) - 10);
       if (tx !== null) {
         const inPi = /pi|π/.test(String(tx));
         for (const x of stops(x0, x1, stepX)) {
@@ -376,6 +381,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
       const [ax] = S([0, 0]);
       out.push(`<line x1="${r1(ax)}" y1="${r1(H - PAD + 6)}" x2="${r1(ax)}" y2="${PAD - 8}" style="stroke:${COLOR.muted}" marker-end="url(#da-muted)"/>`);
       putLabel(yName, ax, PAD - 8, 1, 0, 6);
+      rightRoom = Math.max(rightRoom, ax + 6 + labelWidth(yName) - W);
       if (ty !== null) {
         const inPi = /pi|π/.test(String(ty));
         for (const y of stops(y0, y1, stepY)) {
@@ -663,7 +669,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
     .join("");
   const clip = clipped ? `<clipPath id="${clipId}"><rect x="${PAD}" y="${PAD}" width="${r1(W - 2 * PAD)}" height="${r1(H - 2 * PAD)}"/></clipPath>` : "";
   const alt = esc(d.alt ?? "Diagram");
-  return `<svg class="diagram" viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W)}" role="img" aria-label="${alt}"><defs>${markers}${clip}</defs>${out.join("")}${labels.join("")}</svg>`;
+  return `<svg class="diagram" viewBox="0 0 ${r1(W + rightRoom)} ${r1(H)}" width="${r1(W + rightRoom)}" role="img" aria-label="${alt}"><defs>${markers}${clip}</defs>${out.join("")}${labels.join("")}</svg>`;
 }
 
 /** Replace every fenced diagram block in Markdown with `replace(spec)`. Errors go to `onError`. */

@@ -1,19 +1,20 @@
 /**
  * Drafts a past paper's YAML from SCSA's PDFs with Gemini (SPEC §8.7), so a person only reviews the result.
  *
- *   pnpm past-paper-draft <year> <pdf-dir> [--course specialist] [--model gemini-3.8-flash] [--attempts 3] [--force]
+ *   pnpm past-paper-draft <year> <pdf-dir> [--course specialist] [--model gemini-3.8-flash] [--attempts 3] [--force | --fix]
  *
  * <pdf-dir> holds <year>-cf.pdf, <year>-cf-key.pdf, <year>-ca.pdf and <year>-ca-key.pdf (the calculator-free and
  * calculator-assumed papers and their marking keys). PDFs never go in the repo.
  * Each section is one request (the key, plus the paper for its cover, diagrams and any wording the key leaves out),
  * checked with the build's own checks; the errors go back to the model until the section passes or attempts run out.
  * A paper that passes is written to content/past-papers/<course>/<year>.yaml; one that doesn't goes to <pdf-dir>.
+ * --fix starts from that draft and sends only the sections that fail the checks back, with their errors.
  * Needs GEMINI_API_KEY (in a cloud session the proxy supplies it; run with NODE_USE_ENV_PROXY=1).
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse as parseYaml } from "yaml";
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { GEMINI_ENDPOINT } from "./marking.js";
 import { checkPaper, checkSection, PastPaper, type PastPaperContext, type PastPaperT } from "./past-papers.js";
 
@@ -28,13 +29,13 @@ function args() {
   const opt: Record<string, string | boolean> = {};
   const a = process.argv.slice(2);
   for (let i = 0; i < a.length; i++) {
-    if (a[i] === "--force") opt.force = true;
+    if (a[i] === "--force" || a[i] === "--fix") opt[a[i]!.slice(2)] = true;
     else if (a[i]!.startsWith("--")) opt[a[i]!.slice(2)] = a[++i] ?? "";
     else pos.push(a[i]!);
   }
   const [year, dir] = pos;
   if (!year || !/^\d{4}$/.test(year) || !dir) {
-    console.error("usage: pnpm past-paper-draft <year> <pdf-dir> [--course specialist] [--model gemini-3.8-flash] [--attempts 3] [--force]");
+    console.error("usage: pnpm past-paper-draft <year> <pdf-dir> [--course specialist] [--model gemini-3.8-flash] [--attempts 3] [--force | --fix]");
     process.exit(2);
   }
   return {
@@ -44,6 +45,7 @@ function args() {
     model: String(opt.model ?? "gemini-3.8-flash"),
     attempts: Number(opt.attempts ?? 3),
     force: opt.force === true,
+    fix: opt.fix === true,
   };
 }
 
@@ -154,10 +156,14 @@ const pdf = (path: string) => ({ type: "image_url", image_url: { url: `data:appl
 async function main() {
   const o = args();
   const out = join(contentDir, "past-papers", o.course, `${o.year}.yaml`);
-  if (existsSync(out) && !o.force) {
-    console.error(`${out} exists; pass --force to redraft it`);
+  // --fix starts from the last draft (in the repo, or the one left in <pdf-dir>) and redoes only sections that fail the checks.
+  const previous = o.fix ? [out, join(o.dir, `${o.year}.yaml`)].find((f) => existsSync(f)) : undefined;
+  if (o.fix && !previous) throw new Error(`no draft of ${o.year} to fix`);
+  if (existsSync(out) && !o.force && !o.fix) {
+    console.error(`${out} exists; pass --fix to repair it or --force to redraft it`);
     process.exit(1);
   }
+  const old = previous ? (parseYaml(readFileSync(previous, "utf8")) as { sections?: unknown[] }).sections : undefined;
   const { prefix, skills } = loadSkills(o.course);
   const ctx: PastPaperContext = { courseId: o.course, skillIdPrefix: prefix, skills: new Set(skills.map((k) => k.id)) };
   const exampleText = readFileSync(join(contentDir, "past-papers", o.course, "2025.yaml"), "utf8");
@@ -180,9 +186,9 @@ async function main() {
       { role: "user", content: [{ type: "text", text: prompt({ year: o.year, section: id, first, skills, example: exampleSection, format: formatSchema, diagram }) }, ...files.map(pdf)] },
     ];
     let best: { section?: Section; errors: string[]; reply: string } = { errors: ["no reply"], reply: "" };
-    for (let attempt = 1; attempt <= o.attempts; attempt++) {
-      console.error(`${o.year} section ${id}, attempt ${attempt}`);
-      const reply = await ask(o.model, messages);
+    const kept = old?.[i] ? "```yaml\n" + stringifyYaml(old[i], { lineWidth: 0 }) + "```" : undefined;
+    for (let attempt = 1; attempt <= o.attempts + (kept ? 1 : 0); attempt++) {
+      const reply = attempt === 1 && kept ? kept : (console.error(`${o.year} section ${id}, attempt ${attempt}`), await ask(o.model, messages));
       const r = readSection(reply, id, first, ctx);
       if (!best.section || (r.section && r.errors.length <= best.errors.length)) best = { ...r, reply };
       if (r.section && !r.errors.length) break;

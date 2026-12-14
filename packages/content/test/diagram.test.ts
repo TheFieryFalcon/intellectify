@@ -51,6 +51,20 @@ describe("diagrams (SPEC §9.4)", () => {
     expect(svg).toContain('class="ds dd"'); // the dashed asymptote
   });
 
+  it("widens the drawing for a long axis name, so it isn't cut off at the right", () => {
+    const width = (x: string) => Number(/viewBox="0 0 ([\d.]+)/.exec(renderDiagram(parseDiagram(`view: [-2, 2, -2, 2]\naxes: { x: '${x}' }\ndraw:\n  - { type: point, at: [0, 0], dot: false }`)))![1]);
+    expect(width("x")).toBe(width("y"));
+    expect(width("\\text{Re}(z)") - width("x")).toBeGreaterThanOrEqual(30);
+    const right = renderDiagram(parseDiagram("view: [-3, 0.5, -2, 2]\naxes: { y: '\\text{depth (hundreds of meters)}' }\ndraw:\n  - { type: point, at: [0, 0], dot: false }"));
+    expect(Number(/viewBox="0 0 ([\d.]+)/.exec(right)![1])).toBeGreaterThanOrEqual(480); // the y axis at x = 296, its name about 184 px wide
+  });
+
+  it("rejects a view so much taller than wide that it would render as a strip", () => {
+    const md = (view: string) => `\`\`\`diagram\nview: ${view}\nalt: a graph\naxes: { ticks: 1 }\ndraw:\n  - { type: point, at: [0, 0], dot: false }\n\`\`\``;
+    expect(diagramErrors(md("[-1, 2, -1100, 100]")).join()).toMatch(/px tall .* rescale/);
+    expect(diagramErrors(md("[-1, 2, -4, 1]"))).toEqual([]);
+  });
+
   it("keeps a steep but continuous graph in one piece", () => {
     const svg = renderDiagram(parseDiagram("view: [-1.2, 1.2, -1, 1]\ndraw:\n  - { type: function, fn: 'x^9' }"));
     expect(/<path d="([^"]+)" class="dc/.exec(svg)![1]!.match(/M/g)!.length).toBe(1);
