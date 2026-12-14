@@ -23,6 +23,7 @@ describe("spelling (SPEC §16.1)", () => {
       '"labelled" is British spelling; write "labeled"',
       '"anaesthetised" is British spelling; write "anesthetized"',
     ]);
+    expect(spellingErrors("centred on two centres")).toEqual(['"centred" is British spelling; write "centered"', '"centres" is British spelling; write "centers"']);
     expect(spellingErrors("Grey tyres")).toEqual(['"Grey" is British spelling; write "gray"', '"tyres" is British spelling; write "tires"']);
   });
   it("leaves American spellings and lookalike words alone", () => {

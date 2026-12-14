@@ -57,6 +57,8 @@ describe("diagrams (SPEC §9.4)", () => {
     expect(width("\\text{Re}(z)") - width("x")).toBeGreaterThanOrEqual(30);
     const right = renderDiagram(parseDiagram("view: [-3, 0.5, -2, 2]\naxes: { y: '\\text{depth (hundreds of meters)}' }\ndraw:\n  - { type: point, at: [0, 0], dot: false }"));
     expect(Number(/viewBox="0 0 ([\d.]+)/.exec(right)![1])).toBeGreaterThanOrEqual(480); // the y axis at x = 296, its name about 184 px wide
+    // The label's own box is as wide as the label, so it isn't cut off inside the drawing either.
+    expect(Math.max(...[...right.matchAll(/<foreignObject [^>]*width="([\d.]+)"/g)].map((m) => Number(m[1])))).toBeGreaterThanOrEqual(200);
   });
 
   it("rejects a view so much taller than wide that it would render as a strip", () => {

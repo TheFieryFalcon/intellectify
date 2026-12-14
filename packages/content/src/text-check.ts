@@ -20,7 +20,7 @@ export function mathTextErrors(text: string): string[] {
 /** British → American, as stems; whole words, plurals and -ed/-ing forms included. */
 const BRITISH: [RegExp, (w: string) => string][] = [
   [/\b(kilo|centi|milli)?(met|lit)res?\b/gi, (w) => w.replace(/re(s?)$/i, "er$1")],
-  [/\bcentre(s|d)?\b/gi, (w) => w.replace(/tre/i, "ter")],
+  [/\bcentre(s|d)?\b/gi, (w) => w.replace(/tre(d?)$|tres$/i, (m, d) => (d ? "tered" : m.endsWith("s") ? "ters" : "ter"))],
   [/\b(col|fav|behavi|neighb|hon|lab)our(s|ed|ing|ite)?\b/gi, (w) => w.replace(/our/i, "or")],
   [/\b(model|travel|label|cancel|fuel|signal|total)l(ed|ing|er)\b/gi, (w) => w.replace(/ll(ed|ing|er)$/i, "l$1")],
   [/\banalys(e|ed|es|ing)\b/gi, (w) => w.replace(/ys/i, "yz")],

@@ -191,8 +191,8 @@ export const DIAGRAM_BLOCK = /```diagram[^\S\n]*\n([\s\S]*?)```/g;
 
 const COLOR: Record<string, string> = { ink: "var(--ink)", accent: "var(--accent)", muted: "var(--muted)", good: "var(--good)", bad: "var(--bad)" };
 const PAD = 22;
-/** A TeX label's rough width at the diagrams' 14px: about 8px a symbol, commands counted as one. */
-export const labelWidth = (t: string) => t.replace(/\\(text|operatorname|mathrm|mathbf)\b/g, "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_\s]/g, "").length * 8;
+/** A TeX label's rough width at the diagrams' 14px: about 8px a symbol or space, commands counted as one. */
+export const labelWidth = (t: string) => t.replace(/\\(text|operatorname|mathrm|mathbf)\b/g, "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_]/g, "").length * 8;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const DEG = Math.PI / 180;
@@ -320,7 +320,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
 
   /** A label anchored at (ax, ay), sitting on the side given by the unit direction (ux, uy) in screen space. */
   const putLabel = (text: string, ax: number, ay: number, ux: number, uy: number, gap = 7, cls = "dl") => {
-    const BW = 140, BH = 34;
+    const BW = Math.max(140, labelWidth(text) + 16), BH = 34;
     const x = ax + ux * gap, y = ay + uy * gap;
     const hx = ux > 0.35 ? "start" : ux < -0.35 ? "end" : "center";
     const vy = uy > 0.35 ? "start" : uy < -0.35 ? "end" : "center";
