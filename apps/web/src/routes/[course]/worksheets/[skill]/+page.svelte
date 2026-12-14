@@ -5,6 +5,7 @@
    */
   import { page } from "$app/state";
   import StaticQuestion from "$lib/components/StaticQuestion.svelte";
+  import PastExamQuestions from "$lib/components/pastPapers/PastExamQuestions.svelte";
   import { setGlossarySkill } from "$lib/glossary.svelte";
   import { indexSkills } from "$lib/content";
   import { session } from "$lib/session.svelte";
@@ -80,6 +81,7 @@
     {/each}
   </ol>
 
+  <div class="screen"><PastExamQuestions course={data.course.id} parts={data.pastParts} /></div>
   <nav class="more screen" aria-label="More practice questions">
     {#if siblings.length}
       <h2>More {entry.section.name} practice questions</h2>

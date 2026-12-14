@@ -7,6 +7,7 @@
   import { session } from "$lib/session.svelte";
   import { SITE, jsonLdScript } from "$lib/seo";
   import { topicPath, topics } from "$lib/topics";
+  import { partAnchor, type PastPartRef } from "@intellectify/content/past-paper-format";
 
   let { data } = $props();
   const all = $derived(topics(data.course));
@@ -15,6 +16,11 @@
   // The unit's other topics, then the rest, for the links at the foot.
   const others = $derived(all.filter((t) => t.unit === topic.unit && t.section.id !== s.id));
   const url = $derived(`${SITE}${topicPath(data.course.id, s.id)}`);
+  /** A skill's past exam questions: the list at the foot of its tutorial or practice questions, else its newest part on the paper. */
+  const pastHref = (k: { id: string; hasTutorial: boolean; questionCount: number }, newest: PastPartRef) =>
+    k.hasTutorial ? `/${data.course.id}/learn/${k.id}#past-exam-questions`
+    : k.questionCount ? `/${data.course.id}/worksheets/${k.id}#past-exam-questions`
+    : `/${data.course.id}/past-papers/${newest.year}#${partAnchor(newest.question, newest.part)}`;
   const jsonLd = $derived(
     jsonLdScript([
       {
@@ -65,6 +71,7 @@
 
   <ol class="skills">
     {#each s.skills as k (k.id)}
+      {@const past = data.pastParts[k.id] ?? []}
       <li>
         <h2>
           {#if k.hasTutorial}<a href="/{data.course.id}/learn/{k.id}">{k.name}</a>
@@ -72,10 +79,11 @@
           {:else}{k.name}{/if}
         </h2>
         <p class="muted">{k.summary}</p>
-        {#if k.hasTutorial || k.questionCount}
+        {#if k.hasTutorial || k.questionCount || past.length}
           <p class="links">
             {#if k.hasTutorial}<a href="/{data.course.id}/learn/{k.id}">Tutorial</a>{/if}
             {#if k.questionCount}<a href="/{data.course.id}/worksheets/{k.id}">{k.questionCount} practice questions</a>{/if}
+            {#if past.length}<a href={pastHref(k, past[0]!)}>{past.length} past exam {past.length === 1 ? "question" : "questions"}</a>{/if}
           </p>
         {/if}
       </li>

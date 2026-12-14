@@ -1,4 +1,5 @@
 import { indexSkills, loadTutorial } from "$lib/content";
+import { loadPastPapersIndex } from "$lib/pastPapers";
 
 // Rendered at build time, the tutorial included, so search engines read it without running the app (SPEC §16.5b).
 export const ssr = true;
@@ -8,10 +9,11 @@ export const prerender = true;
 export async function load({ parent, params, fetch }) {
   const { course } = await parent();
   const entry = indexSkills(course).get(params.skill);
-  const tutorial = await loadTutorial(fetch, course.id, params.skill).catch(() => null);
+  const [tutorial, pastPapers] = await Promise.all([loadTutorial(fetch, course.id, params.skill).catch(() => null), loadPastPapersIndex(fetch, course.id).catch(() => null)]);
   // Named the way students search: the skill, its section, WACE and the course (SPEC §16.5b).
   return {
     tutorial,
+    pastParts: pastPapers?.bySkill[params.skill] ?? [],
     meta: entry
       ? {
           title: `${entry.skill.name}: ${entry.section.name}, WACE ${course.name} Tutorial`,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PastExamQuestions from "$lib/components/pastPapers/PastExamQuestions.svelte";
   import { setGlossarySkill } from "$lib/glossary.svelte";
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
@@ -156,6 +157,7 @@
       {/if}
     </p>
   {/if}
+  <PastExamQuestions course={data.course.id} parts={data.pastParts} />
   {#if prev || next}
     <nav class="pager" aria-label="Other tutorials">
       {#if prev}<a class="prev" href="/{data.course.id}/learn/{prev.skill.id}"><span class="muted">Previous</span>{prev.skill.name}</a>{:else}<span></span>{/if}

@@ -142,6 +142,7 @@
     {:else if session.ready && !page.url.pathname.startsWith("/login")}
       <nav class="visitor">
         <a href="/specialist/learn">Tutorials</a>
+        <a href="/specialist/past-papers">Past papers</a>
         <a class="btn primary" href="/login">Sign in</a>
       </nav>
     {/if}

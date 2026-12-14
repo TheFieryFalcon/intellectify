@@ -677,12 +677,12 @@ Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with S
 - Each part: prompt, points, **skills** (every skill it tests, Unit 4 included) and **key** (SCSA's solution and point allocation, transcribed). Diagrams are redrawn as SVG with alt text.
 - **Errors in SCSA's key:** the corrected answer is shown with a short `keyNote` ("SCSA's key says 3/4; the working gives 4/3"). Points stay as SCSA gave them.
 - **Transcribed from the key**, which reprints each question with its solution. Each year is first compared with its paper (`scripts/compare_past_paper.py`: every sentence and points label); 2020–2025 differ only in a word or two. Where the key draws the answer onto a question's axes, the blank axes come from the paper.
-- Transcribed and tagged by Claude. **Build checks:** file name, id and year agree; section totals match the cover and weights add to 100; every part has points and existing skills; part ids are unique and in order; every diagram has alt text; SymPy checks the key's final answers where it can, and a `keyNote` exists exactly where it disagrees.
+- Transcribed and tagged by Claude. **Build checks:** file name, id and year agree; section totals match the cover and weights add to 100; every part has points and existing skills; part ids are unique and in order; every diagram has alt text; maths text passes the same check as questions. Each final answer in the key is rechecked while transcribing; where it's wrong, the part gets a `keyNote`.
 - **Copyright:** every page names SCSA as copyright owner and links SCSA's PDFs of the paper and key. If SCSA asks, the papers come down.
 
 **Pages** (public and prerendered, §16.5b)
 - `/<course>/past-papers`: every paper (year, section points, and signed in, the student's % or "Not marked"), then the results table. Signed out: "Sign in to save your marks and see your results".
-- `/<course>/past-papers/<year>`: Section One and Section Two on one page, with labels ("Calculator-free, 5 minutes reading, 50 minutes working, 52 points, 35% of the exam") and each part's points at the right. **Print** and **Mark my paper** at the top. Parts can be linked (`#q12b`).
+- `/<course>/past-papers/<year>`: Section One and Section Two on one page, each headed with SCSA's name ("Section One: Calculator-free") and labeled "5 minutes reading, 50 minutes working, 45 points, 35% of the exam" and each part's points at the right. **Print** and **Mark my paper** at the top. Parts can be linked (`#q12b`).
 - **Mark my paper:** under each part, its skill tags (hidden until now, so the paper gives no hints), the key, and a box "_ / 3" (whole numbers, or halves where SCSA gives them). Section and exam totals stay at the top. **Save** with empty boxes asks: **Count as 0**, **Leave out** or **Cancel**. Parts left out count nowhere.
 - **One record per paper**, editable any time (**Edit marks**). A marked paper shows "2 / 3" beside each part and highlights parts below full points.
 - **Signed out**, visitors can mark and see totals; points are kept in the browser and saved on sign-in unless the account already has that paper, in which case the account's copy wins.
@@ -695,9 +695,9 @@ Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with S
 - Past papers don't move θ, XP or achievements: self-marked points aren't evidence.
 
 **Where it's linked**
-- **Past papers** in the header, the home page's What's covered and the footer.
-- A **Past papers** tile above the map for **Year 12s only** (§5.3a), with "4 of 6 marked" or the exam average.
-- **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, newest first (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list. Not on the signed-in skill page.
+- **Past papers** in the signed-out header, the home page's What's covered and the footer.
+- A **Past papers** tile above the map for **Year 12s only** (§5.3a), with "4 of 6 marked", or the number of papers before any are marked.
+- **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, newest first (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list (or, for a skill with neither page, its newest part on the paper). Not on the signed-in skill page.
 - **Search:** titles like "2024 WACE Mathematics Specialist Exam and Marking Key", `LearningResource` structured data with SCSA as copyright holder, plain visible copy (§16.5b), listed in the sitemap.
 
 **Storage:** `users/{uid}/pastPapers/{course}`: `papers.<year>.parts` maps `"<question>.<part>"` to points, only for parts entered, with `updated`. Results are computed in the browser. Saving one paper updates only that paper's field, and a failed read never saves over the document.
