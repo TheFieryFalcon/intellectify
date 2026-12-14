@@ -14,6 +14,7 @@ import {
   collectedCount,
   emptyEconomy,
   eraComplete,
+  equippedColors,
   freePackEra,
   grantPacks,
   HOUR_MS,
@@ -486,6 +487,13 @@ export class EconomyStore {
   /** Equip a cosmetic or title (null = Default). */
   equip(slot: CosmeticSlot, id: string | null) {
     this.apply({ ...this.state, equipped: { ...this.state.equipped, [slot]: id }, choicesAt: Date.now() });
+  }
+  /** Equip a site color (null = Default) for light mode, dark mode or both (SPEC §13.8). */
+  equipColor(id: string | null, mode: "light" | "dark" | "both") {
+    const { light, dark } = equippedColors(this.state.equipped);
+    const theme = mode === "dark" ? light : id;
+    const themeDark = mode === "light" ? dark : id;
+    this.apply({ ...this.state, equipped: { ...this.state.equipped, theme, themeDark }, choicesAt: Date.now() });
   }
   setShowcase(ids: string[]) {
     this.apply({ ...this.state, equipped: { ...this.state.equipped, showcase: ids.slice(0, 3) }, choicesAt: Date.now() });

@@ -177,8 +177,10 @@ export interface PackCounts {
 }
 
 export interface Equipped {
-  /** Site color theme (SPEC §13.8). */
+  /** Site color in light mode (SPEC §13.8). */
   theme?: string | null;
+  /** Site color in dark mode; missing in copies saved before it had its own pick, which use `theme` for both. */
+  themeDark?: string | null;
   title: string | null;
   frame: string | null;
   banner: string | null;
@@ -236,7 +238,7 @@ export interface EconomyState {
   choicesAt?: number;
 }
 
-export const emptyEquipped = (): Equipped => ({ theme: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
+export const emptyEquipped = (): Equipped => ({ theme: null, themeDark: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
 
 export const emptyEconomy = (): EconomyState => ({
   lemmasEarned: 0,
@@ -980,6 +982,12 @@ function reach(h: number, s: number, from: number, to: number, bgs: string[], ne
     if (bgs.every((b) => contrast(c, b) >= need)) return c;
   }
   return hsl(h, s, to);
+}
+
+/** The equipped site colors for light and dark mode (SPEC §13.8); null is the default look. */
+export function equippedColors(e: Equipped): { light: string | null; dark: string | null } {
+  const light = e.theme ?? null;
+  return { light, dark: e.themeDark === undefined ? light : e.themeDark };
 }
 
 /**

@@ -12,13 +12,18 @@
   import HelpTip from "$lib/components/HelpTip.svelte";
   import { session } from "$lib/session.svelte";
   import { currentYear, schoolYearNow, storedYear, totalsOf } from "$lib/yearGroup";
-  import type { StudentYear } from "@intellectify/engine";
+  import { emptyEquipped, equippedColors, type StudentYear } from "@intellectify/engine";
 
   /** The account's profile: Iterate Mode, Show rewards and Shift keys are saved to it. */
   const profile = $derived(profileFor(session.backend, session.user));
   /** The owner's account (the `admin` claim) gets a link to the error reports. */
   let admin = $state(false);
   $effect(() => void session.backend?.isAdmin().then((a) => (admin = a)).catch(() => {}));
+  /** Site colors (SPEC §13.8): one for light mode and one for dark, from the colors owned. */
+  const economy = $derived(profile?.economy);
+  const colors = $derived(equippedColors(economy?.state.equipped ?? emptyEquipped()));
+  const ownedColors = $derived((economy?.config?.colors ?? []).filter((c) => economy!.state.owned.includes(c.id)));
+  const COLOR_MODES = ["light", "dark"] as const;
   /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off, per browser. */
   let stylus = $state(stylusOn());
 
@@ -117,6 +122,18 @@
           <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
           <HelpTip text="Shows Lemmas and packs" />
         </div>
+        {#if economy?.loaded && !economy.failed && economy.config}
+          {#each COLOR_MODES as m (m)}
+            <div class="toggle">
+              <label class="switch">{m === "light" ? "Light mode color" : "Dark mode color"}
+                <select value={colors[m] ?? ""} onchange={(e) => economy.equipColor(e.currentTarget.value || null, m)}>
+                  <option value="">Default</option>
+                  {#each ownedColors as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+                </select>
+              </label>
+            </div>
+          {/each}
+        {/if}
       {/if}
     </div>
   </section>

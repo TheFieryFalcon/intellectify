@@ -17,7 +17,7 @@ const svelteFiles = (dir: string): string[] =>
     return statSync(p).isDirectory() ? svelteFiles(p) : p.endsWith(".svelte") ? [p] : [];
   });
 
-/** Literal tip texts: `<HelpTip text="…">` and `title="…"` (bound values are checked where they're defined). */
+/** Literal tip texts: `<HelpTip text="…">`, `title="…"` and the Lemma hub's notes (bound values are checked where they're defined). */
 function tips(): { file: string; text: string }[] {
   const out: { file: string; text: string }[] = [];
   for (const file of svelteFiles(SRC)) {
@@ -25,6 +25,10 @@ function tips(): { file: string; text: string }[] {
     // Shared tip texts written into a longer tip count in full.
     for (const m of src.matchAll(/<HelpTip\b[^>]*?\btext="([^"]+)"/g)) out.push({ file, text: m[1]!.replaceAll("{ITERATE_FACTS}", ITERATE_FACTS) });
     for (const m of src.matchAll(/\btitle="([^"{]+)"/g)) out.push({ file, text: m[1]! });
+    // The Lemma hub's first-open notes and margin notes (dev demos hold sample theorem statements).
+    if (file.includes("/routes/dev/")) continue;
+    for (const m of src.matchAll(/\bnote: "([^"]+)"/g)) out.push({ file, text: m[1]! });
+    for (const m of src.matchAll(/<p class="margin">([^<{]+)<\/p>/g)) out.push({ file, text: m[1]! });
   }
   return out;
 }

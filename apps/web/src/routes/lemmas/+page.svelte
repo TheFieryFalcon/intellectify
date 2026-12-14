@@ -17,13 +17,13 @@
 
   type TabId = "theorems" | "research" | "conjectures" | "axioms" | "packs" | "collection" | "shop";
   const TABS: { id: TabId; name: string; note: string }[] = [
-    { id: "theorems", name: "Theorems", note: "Theorems raise what you earn. Each one opens once the theorems it rests on are proven far enough." },
-    { id: "research", name: "Research", note: "Institutes earn Lemmas while you're away; cards you place in their slots boost them." },
-    { id: "conjectures", name: "Conjectures", note: "Each Conjecture your institutes prove multiplies Research by 2.5, for good." },
-    { id: "axioms", name: "Axioms", note: "Axioms are milestones of Lemmas earned. Prove one to claim its bonus and its cosmetic." },
-    { id: "packs", name: "Packs", note: "A pack holds three cards from one era, and the last is always Gold or better." },
-    { id: "collection", name: "Collection", note: "Every card you collect is kept here. Complete an era's set for its frame." },
-    { id: "shop", name: "Shop", note: "Cosmetics change how things look, and nothing else." },
+    { id: "theorems", name: "Theorems", note: "Each one raises what you earn" },
+    { id: "research", name: "Research", note: "Institutes earn Lemmas while you're away, boosted by the cards you place in them" },
+    { id: "conjectures", name: "Conjectures", note: "Each one your institutes prove multiplies Research by 2.5 for good" },
+    { id: "axioms", name: "Axioms", note: "Milestones of Lemmas earned, each with a bonus and a cosmetic" },
+    { id: "packs", name: "Packs", note: "Three cards from one era, the last always Gold or better" },
+    { id: "collection", name: "Collection", note: "Every card you collect, with a frame for each full era set" },
+    { id: "shop", name: "Shop", note: "Cosmetics change only how things look" },
   ];
   const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 

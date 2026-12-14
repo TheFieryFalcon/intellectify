@@ -48,9 +48,12 @@ export function themeVars(t: ThemeTokens): string {
   const steps = STEP_COLORS[t.scheme].map((c, i) => `--step-${i + 1}:${c};`).join("");
   return `${steps}--bg:${t.bg};--surface:${t.surface};--region:${t.region};--line:${t.line};--edge:${t.edge};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-soft:${t.accentSoft};--on-accent:${t.onAccent};--track:${t.track};--unranked:${t.bg};`;
 }
-/** The stylesheet that applies an equipped theme to the whole site, light and dark (SPEC §13.8), and to
- *  .site-look boxes inside the archive hub. */
-export function themeCss(style: CosmeticStyle): string {
-  const t = themeTokens(style);
-  return `:root:root,.site-look.site-look{${themeVars(t.light)}color-scheme:${t.light.scheme}}@media (prefers-color-scheme: dark){:root:root,.site-look.site-look{${themeVars(t.dark)}color-scheme:dark}}`;
+/** The stylesheet that applies the equipped colors to the whole site, one for light mode and one for dark
+ *  (SPEC §13.8), and to .site-look boxes inside the archive hub. A mode with no color keeps the default look. */
+export function themeCss(light: CosmeticStyle | null, dark: CosmeticStyle | null): string {
+  const block = (t: ThemeTokens) => `:root:root,.site-look.site-look{${themeVars(t)}color-scheme:${t.scheme}}`;
+  return [
+    light ? `@media not (prefers-color-scheme: dark){${block(themeTokens(light).light)}}` : "",
+    dark ? `@media (prefers-color-scheme: dark){${block(themeTokens(dark).dark)}}` : "",
+  ].join("");
 }

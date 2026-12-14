@@ -8,7 +8,7 @@
   import ConjectureMoment from "$lib/components/economy/ConjectureMoment.svelte";
   import CountUp from "$lib/components/economy/CountUp.svelte";
   import LemmaIcon from "$lib/components/economy/LemmaIcon.svelte";
-  import { lemmasLong } from "@intellectify/engine";
+  import { emptyEquipped, equippedColors, lemmasLong } from "@intellectify/engine";
   import { themeCss } from "$lib/cosmetics";
   import { cosmetics } from "$lib/economy.svelte";
   import "$lib/archive.css";
@@ -69,9 +69,10 @@
   const rewards = $derived(!!economy && economy.visible && !economy.failed);
   // The equipped color recolors the whole site (SPEC §13.8); it shows even with rewards hidden.
   const colorCss = $derived.by(() => {
-    const id = economy?.state.equipped.theme;
-    const c = id ? cosmetics.colors[id] : null;
-    return c ? `<style>${themeCss(c.style)}</style>` : "";
+    const { light, dark } = equippedColors(economy?.state.equipped ?? emptyEquipped());
+    const style = (id: string | null) => (id ? (cosmetics.colors[id]?.style ?? null) : null);
+    const css = themeCss(style(light), style(dark));
+    return css ? `<style>${css}</style>` : "";
   });
   const onHub = $derived(page.url.pathname.startsWith("/lemmas") && rewards && !!economy?.loaded);
   const stage = $derived(archiveStage(economy));

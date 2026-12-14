@@ -3,9 +3,9 @@
    * Shop (SPEC §13.11), three sub-tabs. Wardrobe: what the student owns, by slot, with Equip / Equipped and
    * Default; items that can't be bought are silhouettes with their condition. Shop: geometric designs on
    * category shelves, drawn in the student's color, with price, Preview and Buy. Colors: a separate option
-   * that recolors the whole site.
+   * that recolors the whole site, one for light mode and one for dark.
    */
-  import { COSMETIC_SLOTS, lemmasShort, themeTokens, type ColorDef, type CosmeticSlot } from "@intellectify/engine";
+  import { COSMETIC_SLOTS, equippedColors, lemmasShort, themeTokens, type ColorDef, type CosmeticSlot } from "@intellectify/engine";
   import { catalogue, SLOT_NAME, themeVars, type CosmeticEntry } from "$lib/cosmetics";
   import type { EconomyStore } from "$lib/economy.svelte";
   import { loadTitles, titles } from "$lib/titles.svelte";
@@ -27,6 +27,9 @@
   const owns = (c: CosmeticEntry) => economy.ownedIn(c.slot).includes(c.id);
   const equippedIn = (slot: CosmeticSlot) => (s.equipped[slot] as string | null | undefined) ?? null;
   const colorOwned = (c: ColorDef) => s.owned.includes(c.id);
+  /** The color equipped for each mode (SPEC §13.8). */
+  const colors = $derived(equippedColors(s.equipped));
+  const COLOR_MODES = ["light", "dark"] as const;
   const axiomName = (id: string) => cfg.axioms.list.find((a) => a.id === id);
 </script>
 
@@ -35,6 +38,15 @@
   <button role="tab" aria-selected={sub === "shop"} class:on={sub === "shop"} onclick={() => (sub = "shop")}>Shop</button>
   <button role="tab" aria-selected={sub === "colors"} class:on={sub === "colors"} onclick={() => (sub = "colors")}>Colors</button>
 </div>
+
+{#snippet modes(id: string | null, name: string)}
+  <span class="modes" role="group" aria-label="Equip {name}">
+    {#each COLOR_MODES as m (m)}
+      {@const on = colors[m] === id}
+      <button class="ink-btn mode" class:on aria-pressed={on} onclick={() => economy.equipColor(id, m)}>{m === "light" ? "Light" : "Dark"}</button>
+    {/each}
+  </span>
+{/snippet}
 
 {#if sub === "wardrobe"}
   {#each COSMETIC_SLOTS as slot (slot)}
@@ -80,12 +92,12 @@
     </section>
   {/each}
 {:else}
-  <p class="margin">A color recolors the whole site, in light and dark. Designs from the Shop take it on too.</p>
+  <p class="margin">A color for light mode and one for dark</p>
   <ul class="colors">
     <li class="color plate inked">
       <span class="swatches"><span class="sw default-l"></span><span class="sw default-d"></span></span>
       <span class="nm">Default</span>
-      {#if !s.equipped.theme}<span class="pl">Equipped</span>{:else}<button class="ink-btn" onclick={() => economy.equip("theme", null)}>Equip</button>{/if}
+      {@render modes(null, "Default")}
     </li>
     {#each cfg.colors ?? [] as c (c.id)}
       {@const t = themeTokens(c.style)}
@@ -99,7 +111,7 @@
         </span>
         <span class="nm">{c.name}<span class="desc">{c.description}</span></span>
         {#if mine}
-          {#if s.equipped.theme === c.id}<span class="pl">Equipped</span>{:else}<button class="ink-btn" onclick={() => economy.equip("theme", c.id)}>Equip</button>{/if}
+          {@render modes(c.id, c.name)}
         {:else if c.price !== undefined}
           <button class="ink-btn" class:pencil={!can} disabled={!can} onclick={() => economy.buyCosmetic(c.id)}>Buy <LemmaAmount value={c.price} /></button>
         {:else if c.axiom}
@@ -148,4 +160,7 @@
   .sw .bar { height: 5px; border-radius: 2px; background: var(--ink); opacity: 0.85; width: 80%; }
   .sw .dot { height: 9px; border-radius: 3px; background: var(--accent); }
   .default-l { background: #fafbfc; } .default-d { background: #12161d; }
+  .modes { display: flex; gap: 4px; flex: none; }
+  button.ink-btn.mode { padding: 5px 8px; }
+  button.ink-btn.mode.on { background: var(--ink-archive); color: var(--paper); cursor: default; }
 </style>
