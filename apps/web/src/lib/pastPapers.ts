@@ -162,6 +162,13 @@ export function sortRows(rows: ResultRow[], order: "syllabus" | "weakest" | "str
   return [...rows].sort((a, b) => rank(a) - rank(b) || (order === "weakest" ? (a.score ?? 0) - (b.score ?? 0) : (b.score ?? 0) - (a.score ?? 0)));
 }
 
+/** "2025", or "2020–2025" for several years. */
+export const yearSpan = (years: number[]) => {
+  if (!years.length) return "";
+  const lo = Math.min(...years), hi = Math.max(...years);
+  return lo === hi ? `${lo}` : `${lo}–${hi}`;
+};
+
 /** "74%" */
 export const percent = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 

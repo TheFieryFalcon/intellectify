@@ -4,7 +4,7 @@
   import { SITE, jsonLdScript } from "$lib/seo";
   import { session } from "$lib/session.svelte";
   import { pastPaperMarks } from "$lib/pastPaperMarks.svelte";
-  import { paperResult, percent, results, sortRows } from "$lib/pastPapers";
+  import { paperResult, percent, results, sortRows, yearSpan } from "$lib/pastPapers";
 
   let { data } = $props();
   const store = $derived(pastPaperMarks(data.course.id));
@@ -39,7 +39,7 @@
 
 <div class="wrap narrow">
   <h1>{data.course.name} Past Papers</h1>
-  {#if years.length}<p class="muted meta">{years.length} papers, {Math.min(...years)}–{Math.max(...years)}</p>{/if}
+  {#if years.length}<p class="muted meta">{years.length} {years.length === 1 ? "paper" : "papers"}, {yearSpan(years)}</p>{/if}
 
   {#if !data.index.papers.length}
     <p class="muted">The papers are being transcribed.</p>
@@ -50,8 +50,8 @@
         {@const r = paper && marks ? paperResult(paper, marks.papers[p.year]) : null}
         <li>
           <a href="/{data.course.id}/past-papers/{p.year}">{p.year}</a>
-          <span class="muted">{p.sections.map((s) => `${s.name} ${s.points} points`).join(", ")}</span>
-          {#if marks}<span class="score">{r?.score == null ? "Not marked" : percent(r.score)}{#if r?.partial}<span class="muted"> {r.partial}</span>{/if}</span>{/if}
+          <span class="muted">{p.sections.map((s) => `${s.calculator ? "Calculator-assumed" : "Calculator-free"} ${s.points} points`).join(", ")}</span>
+          {#if marks}<span class="score">{r?.score == null ? "Not marked" : percent(r.score)}{#if r?.partial}<span class="muted aside">{r.partial}</span>{/if}</span>{/if}
         </li>
       {/each}
     </ul>
@@ -130,4 +130,5 @@
   .note { font-size: 12px; margin-top: 8px; }
   .credit { font-size: 12px; margin-top: 32px; }
   .error { color: var(--bad); }
+  .aside { margin-left: 0.35em; }
 </style>

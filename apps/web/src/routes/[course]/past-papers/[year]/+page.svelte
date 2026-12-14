@@ -74,7 +74,7 @@
   }
 
   const sectionLabels = (s: (typeof paper.sections)[number]) =>
-    [s.calculator ? "Calculator-assumed" : "Calculator-free", `${s.readingMinutes} minutes reading`, `${s.workingMinutes} minutes working`, `${s.points} points`, `${s.weight}% of the exam`].join(", ");
+    [`${s.readingMinutes} minutes reading`, `${s.workingMinutes} minutes working`, `${s.points} points`, `${s.weight}% of the exam`].join(", ");
   const tagHref = (id: string) => {
     const k = skills.get(id)?.skill;
     return k?.hasTutorial ? `/${course.id}/learn/${id}` : k && k.questionCount > 0 ? `/${course.id}/worksheets/${id}` : null;
@@ -137,9 +137,9 @@
     <div class="totals" class:sticky={marking} aria-live="polite">
       {#each paper.sections as s (s.id)}
         {@const t = sectionTally(s.id)}
-        <span>{s.name} {t.earned} / {t.available || s.points}{#if t.available}<span class="muted"> ({percent(t.earned / t.available)})</span>{/if}</span>
+        <span>{s.name} {t.earned} / {t.available || s.points}{#if t.available}<span class="muted aside">({percent(t.earned / t.available)})</span>{/if}</span>
       {/each}
-      <span class="exam">Exam {percent(live.score)}{#if live.partial}<span class="muted"> {live.partial}</span>{/if}</span>
+      <span class="exam">Exam {percent(live.score)}{#if live.partial}<span class="muted aside">{live.partial}</span>{/if}</span>
       {#if marking}
         <span class="save">
           {#if !signedIn}<a class="signin" href="/login?next={encodeURIComponent(page.url.pathname)}">Sign in to save and see your strengths and weaknesses</a>{/if}
@@ -165,7 +165,7 @@
               <div class="prompt">
                 {#if p.id}<span class="label">({p.id.split(".").join(")(")})</span>{/if}
                 <div class="text">{#if p.prompt}<Markdown text={p.prompt} />{/if}</div>
-                <span class="pts muted">{#if !marking && got !== undefined}<strong>{got}</strong> / {p.points}{:else}{p.points} {p.points === 1 ? "point" : "points"}{/if}</span>
+                <span class="pts muted">{#if !marking && got !== undefined}<strong>{got}</strong> / {p.points}{:else if p.id}{p.points} {p.points === 1 ? "point" : "points"}{/if}</span>
               </div>
               {#if marking}
                 <p class="tags">
@@ -177,7 +177,7 @@
                 </p>
                 <div class="key">
                   <Markdown text={p.key} />
-                  {#if p.keyNote}<p class="note"><strong>Corrected.</strong> {p.keyNote}</p>{/if}
+                  {#if p.keyNote}<div class="note"><Markdown text={`**Corrected.** ${p.keyNote}`} /></div>{/if}
                 </div>
                 <label class="box" class:bad={bad.includes(key)}>
                   <input inputmode="decimal" autocomplete="off" aria-label="Points for {partLabel(q.number, p.id)}" bind:value={draft[key]} placeholder="_" />
@@ -246,4 +246,6 @@
     .sheet { max-width: none; padding: 0; }
     .totals { position: static; }
   }
+  .aside { margin-left: 0.35em; }
+  .key :global(ul) { list-style: none; padding-left: 0; }
 </style>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CourseBundle } from "./content";
-import { guestPapersToClaim, markKey, paperResult, results, sortRows, type PastPaperT } from "./pastPapers";
+import { guestPapersToClaim, markKey, paperResult, results, sortRows, yearSpan, type PastPaperT } from "./pastPapers";
 
 const part = (id: string, points: number, skills: string[]) => ({ id, prompt: "", points, skills, key: "" });
 const paper = (year: number): PastPaperT => ({
@@ -66,5 +66,10 @@ describe("past paper results (SPEC §8.7)", () => {
   it("keys parts as question and part", () => {
     expect(markKey(12, "b.i")).toBe("12.b.i");
     expect(markKey(3, "")).toBe("3");
+  });
+  it("labels a span of years, or one year alone", () => {
+    expect(yearSpan([2025])).toBe("2025");
+    expect(yearSpan([2023, 2020, 2025])).toBe("2020–2025");
+    expect(yearSpan([])).toBe("");
   });
 });

@@ -1,4 +1,4 @@
-import { loadPastPaper, loadPastPapersIndex } from "$lib/pastPapers";
+import { loadPastPaper, loadPastPapersIndex, yearSpan } from "$lib/pastPapers";
 
 // Rendered at build time so search engines read it (SPEC §8.7, §16.5b).
 export const ssr = true;
@@ -10,7 +10,7 @@ export async function load({ fetch, parent }) {
   const index = await loadPastPapersIndex(fetch, course.id);
   const papers = (await Promise.all(index.papers.map((p) => loadPastPaper(fetch, course.id, p.year)))).filter((p) => p !== null);
   const years = index.papers.map((p) => p.year);
-  const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "";
+  const span = yearSpan(years);
   return {
     index,
     papers,
