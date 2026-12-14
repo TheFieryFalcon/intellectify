@@ -45,7 +45,7 @@
       await profile?.setShiftKeys(map);
       note = "Saved";
     } catch {
-      note = "Couldn't save. Try again.";
+      note = "Couldn't save, try again";
     }
   }
   function choose(value: string | null) {

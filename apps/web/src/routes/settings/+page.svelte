@@ -87,7 +87,7 @@
     <div class="toggles">
       <div class="toggle">
         <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
-        <HelpTip text="Write maths by hand, with a pen or finger." />
+        <HelpTip text="Write maths with a pen or finger" />
       </div>
       {#if session.user && profile}
         {#each ENROLLED_COURSES as c (c.id)}
@@ -103,19 +103,19 @@
                 {#each [10, 11, 12] as y (y)}<option value={y}>Year {y}</option>{/each}
               </select>
             </label>
-            <HelpTip text="Moves up at the end of each school year." />
+            <HelpTip text="Moves up at the end of each school year" />
           </div>
           {#if yearError}<p class="err" role="alert">{yearError}</p>{/if}
           {#if year < 12}
             <div class="toggle">
               <label class="switch"><input type="checkbox" checked={profile.profile.hideYear12 !== false} disabled={profile.failed} onchange={(e) => void profile.setHideYear12(e.currentTarget.checked).catch(() => {})} /> Hide Year 12 on the map</label>
-              <HelpTip text="Shows Year 12 units as blank outlines until you're in Year 12." />
+              <HelpTip text="Year 12 units show as blank outlines until you're in Year 12" />
             </div>
           {/if}
         {/if}
         <div class="toggle">
           <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
-          <HelpTip text="Shows Lemmas and packs. You earn them either way." />
+          <HelpTip text="Shows Lemmas and packs, which you earn either way" />
         </div>
       {/if}
     </div>

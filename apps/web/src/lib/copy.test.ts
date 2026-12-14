@@ -1,6 +1,6 @@
 /**
- * Copy rules for tips (SPEC §16.1): a (?) tip or tooltip says what a thing does in one or two short
- * sentences, with no · or • and American spelling. Reads the components' source, so a new tip is checked
+ * Copy rules for tips (SPEC §16.1): a (?) tip or tooltip says what a thing does in one phrase, with no
+ * closing full stop, no string of short sentences, no · or • and American spelling. Reads the components' source, so a new tip is checked
  * as soon as it's written.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -32,8 +32,8 @@ const BRITISH = /\b(colour|centre|behaviour|favourite|organis|recognis|realis|mi
 
 function tipProblems(text: string): string[] {
   const problems: string[] = [];
-  const sentences = text.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
-  if (sentences.length > 2) problems.push("more than two sentences");
+  if (/[.!?]\s+\S/.test(text)) problems.push("more than one sentence");
+  if (/\.$/.test(text.trim())) problems.push("ends in a full stop");
   if (/[·•]/.test(text)) problems.push("uses · or •");
   if (BRITISH.test(text)) problems.push("British spelling");
   return problems;
@@ -41,8 +41,9 @@ function tipProblems(text: string): string[] {
 
 describe("tips (SPEC §16.1)", () => {
   it("flags long, listy or British tips", () => {
-    expect(tipProblems("Shows Year 12 units as blank outlines until you're in Year 12.")).toEqual([]);
-    expect(tipProblems(`${ITERATE_FACTS} Starts from your next practice question.`)).toEqual(["more than two sentences"]);
+    expect(tipProblems("Shows Lemmas and packs, which you earn either way")).toEqual([]);
+    expect(tipProblems("Shows Lemmas and packs. You earn them either way")).toEqual(["more than one sentence"]);
+    expect(tipProblems("Moves up at the end of each school year.")).toEqual(["ends in a full stop"]);
     expect(tipProblems("Unlimited attempts · no Give up")).toEqual(["uses · or •"]);
     expect(tipProblems("Changes the colour")).toEqual(["British spelling"]);
   });
