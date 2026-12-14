@@ -66,6 +66,13 @@ describe("past paper drafts (SPEC §8.7)", async () => {
     expect(readSection(section(3), "two", 2, ctx).errors).toContain("question 3: expected question 2");
     expect(readSection(section(2), "one", 2, ctx).errors).toContain("id should be one");
   });
+  it("asks for SCSA's criteria as printed: a double tick stays one ✔✔ item, wording and hyphens unchanged", async () => {
+    const { prompt } = await import("../src/past-paper-draft");
+    const text = prompt({ year: 2020, section: "one", first: 1, skills: [], example: "", format: "", diagram: "" });
+    expect(text).toContain("- ✔✔ …");
+    expect(text).toMatch(/Never split, merge or invent criteria/);
+    expect(text).toMatch(/anti-differentiates, co-ordinate/);
+  });
   it("reports YAML that doesn't parse or fit the schema instead of throwing", () => {
     expect(readSection("```yaml\nid: [\n```", "two", 2, ctx).errors[0]).toMatch(/doesn't parse/);
     expect(readSection("```yaml\nid: two\n```", "two", 2, ctx).errors.join("\n")).toMatch(/questions/);

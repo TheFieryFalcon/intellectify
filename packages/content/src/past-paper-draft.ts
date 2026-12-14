@@ -70,7 +70,7 @@ function diagramDocs(): string {
   return from < 0 ? "" : spec.slice(from, spec.indexOf("\n### ", from + 10));
 }
 
-function prompt(o: { year: number; section: "one" | "two"; first: number; skills: SkillInfo[]; example: string; format: string; diagram: string }) {
+export function prompt(o: { year: number; section: "one" | "two"; first: number; skills: SkillInfo[]; example: string; format: string; diagram: string }) {
   const calc = o.section === "one" ? "Calculator-free" : "Calculator-assumed";
   const skillList = o.skills.map((k) => `${k.id}: ${k.name} (Unit ${k.unit}, ${k.section})`).join("\n");
   return `You are transcribing Section ${o.section === "one" ? "One" : "Two"} (${calc}) of the ${o.year} WACE Mathematics Specialist ATAR exam into YAML for a revision site.
