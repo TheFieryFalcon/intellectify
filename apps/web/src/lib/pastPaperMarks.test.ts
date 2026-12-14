@@ -35,7 +35,8 @@ describe("past paper marks (SPEC §8.7)", () => {
     session.backend = backend as unknown as Backend;
     const store = new PastPaperMarksStore("specialist", "u1");
     await store.load();
-    expect(backend.savePastPaperMark).toHaveBeenCalledExactlyOnceWith("u1", "specialist", 2024, rec(1));
+    expect(backend.savePastPaperMark).toHaveBeenCalledTimes(1);
+    expect(backend.savePastPaperMark).toHaveBeenCalledWith("u1", "specialist", 2024, rec(1));
     expect(store.marks.papers).toEqual({ 2025: rec(4), 2024: rec(1) });
     expect(items.has(GUEST)).toBe(false);
   });
