@@ -6,6 +6,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { PastPaper, type PastPapersIndex, type PastPaperT, type PastPartRef } from "./past-paper-format.js";
+
+type SectionT = PastPaperT["sections"][number];
 import { mapDiagrams } from "./diagram.js";
 import { diagramErrors } from "./diagram-check.js";
 import { mathTextErrors } from "./text-check.js";
@@ -69,31 +71,40 @@ export function checkPaper(p: PastPaperT, file: string, ctx: PastPaperContext): 
   if (p.id !== `${ctx.skillIdPrefix}.exam.${p.year}`) errors.push(`id should be ${ctx.skillIdPrefix}.exam.${p.year}`);
   if (p.sections[0]!.id !== "one" || p.sections[1]!.id !== "two") errors.push("sections should be one, then two");
   if (sum(p.sections.map((s) => s.weight)) !== 100) errors.push("section weights should add up to 100");
-  let last = 0;
+  let next = 1;
   for (const s of p.sections) {
-    const total = sum(s.questions.map((q) => q.points));
-    if (total !== s.points) errors.push(`section ${s.id}: questions add up to ${total}, the cover says ${s.points}`);
-    for (const q of s.questions) {
-      const at = `question ${q.number}`;
-      if (q.number !== last + 1) errors.push(`${at}: expected question ${last + 1}`);
-      last = q.number;
-      const parts = sum(q.parts.map((x) => x.points));
-      if (parts !== q.points) errors.push(`${at}: parts add up to ${parts}, the question says ${q.points}`);
-      if (q.parts.length > 1 && q.parts.some((x) => !x.id)) errors.push(`${at}: every part needs an id when there are several`);
-      const ids = q.parts.map((x) => x.id);
-      if (new Set(ids).size !== ids.length) errors.push(`${at}: repeated part ids`);
-      if (ids.some((id, i) => i > 0 && partKey(id) <= partKey(ids[i - 1]!))) errors.push(`${at}: parts out of order (${ids.join(", ")})`);
-      const texts: [string, string][] = [["stem", q.stem]];
-      for (const x of q.parts) {
-        const pat = `${at}${x.id ? ` (${x.id})` : ""}`;
-        for (const k of x.skills) if (!ctx.skills.has(k)) errors.push(`${pat}: unknown skill ${k}`);
-        if (new Set(x.skills).size !== x.skills.length) errors.push(`${pat}: repeated skill`);
-        texts.push([`${pat} prompt`, x.prompt], [`${pat} key`, x.key], [`${pat} key note`, x.keyNote ?? ""]);
-      }
-      for (const [what, md] of texts) {
-        for (const e of [...diagramErrors(md), ...mathTextErrors(md)]) errors.push(`${what}: ${e}`);
-        mapDiagrams(md, (d) => (d.alt ? "" : (errors.push(`${what}: a diagram has no alt text`), "")), () => "");
-      }
+    errors.push(...checkSection(s, next, ctx));
+    next = (s.questions.at(-1)?.number ?? next - 1) + 1;
+  }
+  return errors;
+}
+
+/** One section's checks; its questions are numbered on from `first` (SPEC §8.7). */
+export function checkSection(s: SectionT, first: number, ctx: PastPaperContext): string[] {
+  const errors: string[] = [];
+  const total = sum(s.questions.map((q) => q.points));
+  if (total !== s.points) errors.push(`section ${s.id}: questions add up to ${total}, the cover says ${s.points}`);
+  let last = first - 1;
+  for (const q of s.questions) {
+    const at = `question ${q.number}`;
+    if (q.number !== last + 1) errors.push(`${at}: expected question ${last + 1}`);
+    last = q.number;
+    const parts = sum(q.parts.map((x) => x.points));
+    if (parts !== q.points) errors.push(`${at}: parts add up to ${parts}, the question says ${q.points}`);
+    if (q.parts.length > 1 && q.parts.some((x) => !x.id)) errors.push(`${at}: every part needs an id when there are several`);
+    const ids = q.parts.map((x) => x.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${at}: repeated part ids`);
+    if (ids.some((id, i) => i > 0 && partKey(id) <= partKey(ids[i - 1]!))) errors.push(`${at}: parts out of order (${ids.join(", ")})`);
+    const texts: [string, string][] = [["stem", q.stem]];
+    for (const x of q.parts) {
+      const pat = `${at}${x.id ? ` (${x.id})` : ""}`;
+      for (const k of x.skills) if (!ctx.skills.has(k)) errors.push(`${pat}: unknown skill ${k}`);
+      if (new Set(x.skills).size !== x.skills.length) errors.push(`${pat}: repeated skill`);
+      texts.push([`${pat} prompt`, x.prompt], [`${pat} key`, x.key], [`${pat} key note`, x.keyNote ?? ""]);
+    }
+    for (const [what, md] of texts) {
+      for (const e of [...diagramErrors(md), ...mathTextErrors(md)]) errors.push(`${what}: ${e}`);
+      mapDiagrams(md, (d) => (d.alt ? "" : (errors.push(`${what}: a diagram has no alt text`), "")), () => "");
     }
   }
   return errors;

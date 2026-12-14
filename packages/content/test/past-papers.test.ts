@@ -54,3 +54,29 @@ describe("past paper checks (SPEC §8.7)", () => {
     expect(partAnchor(12, "b.ii")).toBe("q12bii");
   });
 });
+
+describe("past paper drafts (SPEC §8.7)", async () => {
+  const { readSection, sectionsYaml } = await import("../src/past-paper-draft");
+  const section = (first: number) => `Here it is:\n\`\`\`yaml\nid: two\nname: "Section Two: Calculator-assumed"\ncalculator: true\nreadingMinutes: 10\nworkingMinutes: 100\nweight: 65\npoints: 4\nquestions:\n  - number: ${first}\n    points: 4\n    parts:\n      - id: ""\n        points: 4\n        skills: [spec.complex.roots]\n        key: |\n          ✔ 4 points\n\`\`\``;
+  it("reads the section in a reply's fence and checks it like the build", () => {
+    expect(readSection(section(2), "two", 2, ctx).errors).toEqual([]);
+    expect(readSection(section(3), "two", 2, ctx).errors).toContain("question 3: expected question 2");
+    expect(readSection(section(2), "one", 2, ctx).errors).toContain("id should be one");
+  });
+  it("reports YAML that doesn't parse or fit the schema instead of throwing", () => {
+    expect(readSection("```yaml\nid: [\n```", "two", 2, ctx).errors[0]).toMatch(/doesn't parse/);
+    expect(readSection("```yaml\nid: two\n```", "two", 2, ctx).errors.join("\n")).toMatch(/questions/);
+  });
+  it("writes YAML that reads back as the same paper, texts with leading spaces included", async () => {
+    const { parse } = await import("yaml");
+    const p = paper((x) => {
+      x.sections[0]!.questions[0]!.stem = "Consider $z$:\n\n| a | b |\n|---|---|\n| 1 | 2 |\n";
+      x.sections[0]!.questions[0]!.parts[0]!.key = "  indented first line\n- ✔ 1 point\n";
+      x.sections[0]!.questions[0]!.parts[1]!.keyNote = "$e^3 = 20.09$";
+    });
+    const back = PastPaper.parse(parse(sectionsYaml(p)));
+    const trim = (v: unknown) => JSON.parse(JSON.stringify(v), (_k, s) => (typeof s === "string" ? s.trimEnd() : s));
+    expect(trim(back)).toEqual(trim(p));
+    expect(checkPaper(back, "2025.yaml", ctx)).toEqual([]);
+  });
+});
