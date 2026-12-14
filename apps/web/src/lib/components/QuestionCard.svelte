@@ -264,7 +264,7 @@
 <article class="question">
   {#if header}
     <div class="meta">
-      <span class="tier">Tier {tier}</span>
+      <span class="tier step-chip s{tier}">Tier {tier}</span>
       <span class="muted">Rating {question.rating}</span>
       {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
       {#if paperFirst(question)}<PaperFirst />{/if}
@@ -343,7 +343,7 @@
 <style>
   .question { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
   .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; margin-bottom: 14px; }
-  .tier { font-weight: 600; color: var(--accent); }
+  .tier { font-weight: 600; }
   .attempts { margin-left: auto; }
   form { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
   .part { display: flex; gap: 10px; }

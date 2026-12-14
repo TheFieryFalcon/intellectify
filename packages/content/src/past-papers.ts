@@ -50,7 +50,7 @@ export function loadPastPapers(contentDir: string, ctx: PastPaperContext, errors
     for (const s of p.sections)
       for (const q of s.questions)
         for (const part of q.parts)
-          for (const skill of part.skills) (bySkill[skill] ??= []).push({ year: p.year, question: q.number, part: part.id, section: s.id, calculator: s.calculator, points: part.points });
+          for (const skill of part.skills) (bySkill[skill] ??= []).push({ year: p.year, question: q.number, part: part.id, section: s.id, calculator: s.calculator, points: part.points, difficulty: part.difficulty });
   return {
     papers,
     index: {

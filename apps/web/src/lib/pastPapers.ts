@@ -2,7 +2,7 @@
  * Past papers (SPEC §8.7): loading, scoring and the results table. Students mark their own papers part by part;
  * everything here is computed in the browser from the paper files and the saved points.
  */
-import type { PastPaperT, PastPapersIndex } from "@intellectify/content/past-paper-format";
+import { DIFFICULTIES, type Difficulty, type PastPaperT, type PastPapersIndex } from "@intellectify/content/past-paper-format";
 import type { PaperMarks, PastPaperMarks } from "./backend";
 import type { CourseBundle } from "./content";
 
@@ -97,6 +97,8 @@ export interface Results {
   calculatorFree: number | null;
   calculatorAssumed: number | null;
   marked: number;
+  /** Each difficulty with points marked, easiest first. */
+  byDifficulty: { difficulty: Difficulty; tally: Tally; score: number | null }[];
   /** Every unit, section and skill the papers test, in syllabus order. */
   rows: ResultRow[];
 }
@@ -110,6 +112,7 @@ export function results(course: CourseBundle, papers: PastPaperT[], marks: PastP
   const section = new Map<string, Tally>();
   const unit = new Map<string, Tally>();
   const calc = new Map<string, Tally>();
+  const level = new Map<string, Tally>();
   const where = new Map<string, { section: string; unit: number }>();
   for (const u of course.units) for (const s of u.sections) for (const k of s.skills) where.set(k.id, { section: s.id, unit: u.number });
   const scores: number[] = [];
@@ -125,6 +128,7 @@ export function results(course: CourseBundle, papers: PastPaperT[], marks: PastP
           const v = m.parts[markKey(q.number, p.id)];
           if (v === undefined) continue;
           add(calc, s.calculator ? "assumed" : "free", v, p.points);
+          add(level, p.difficulty, v, p.points);
           for (const k of p.skills) add(skill, k, v, p.points);
           for (const sec of new Set(p.skills.map((k) => where.get(k)?.section).filter(Boolean))) add(section, sec!, v, p.points);
           for (const un of new Set(p.skills.map((k) => where.get(k)?.unit).filter(Boolean))) add(unit, String(un), v, p.points);
@@ -152,7 +156,8 @@ export function results(course: CourseBundle, papers: PastPaperT[], marks: PastP
     }
   }
   const mean = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
-  return { average: mean, calculatorFree: pct(calc.get("free") ?? { earned: 0, available: 0 }), calculatorAssumed: pct(calc.get("assumed") ?? { earned: 0, available: 0 }), marked: scores.length, rows };
+  const byDifficulty = DIFFICULTIES.filter((d) => level.get(d)?.available).map((d) => ({ difficulty: d, tally: level.get(d)!, score: pct(level.get(d)!) }));
+  return { average: mean, calculatorFree: pct(calc.get("free") ?? { earned: 0, available: 0 }), calculatorAssumed: pct(calc.get("assumed") ?? { earned: 0, available: 0 }), marked: scores.length, byDifficulty, rows };
 }
 
 /** Sort for the % column: weakest or strongest first; rows with little evidence or none always last. Syllabus order otherwise. */

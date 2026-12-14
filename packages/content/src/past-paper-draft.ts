@@ -89,6 +89,7 @@ ${o.format}
 - Section: id "${o.section}", name "Section ${o.section === "one" ? "One" : "Two"}: ${calc}", calculator ${o.section === "two"}, weight and points from the cover.
 - A question with no parts has one part with id "" and an empty prompt; its text goes in the stem. Several parts: ids a, b, c, or a.i, a.ii for subparts, as on the paper. A part with subparts is never a part on its own: its lead-in text goes at the start of each subpart's prompt, or in the stem.
 - Points per part come from the key and must add up to the question's points, and the questions to the section's points.
+- difficulty: one of trivial (one step or recall, e.g. reading a value off a graph), easy (a routine procedure), medium (several standard steps, or choosing the method), hard (non-routine: linking ideas or long working), discriminator (the parts that separate the top students: an unfamiliar idea, a subtle proof or justification). Rate the part for a well-prepared Year 12 Specialist student.
 - skills: every skill the part tests, from the list below (at least one, ids exactly as listed). Prefer the most specific skill; add a Year 11 skill only when the part really needs it.
 - key: SCSA's solution in Markdown with $…$ and $$…$$ LaTeX, then a line "**Points**" and the point allocation as a list, one "- ✔ …" item per criterion, worded as the key states it. A criterion the key marks with a double tick (✓✓, worth 2 points) is one "- ✔✔ …" item. Never split, merge or invent criteria to make the count match the points (a key may say "any two of the following"). An alternative solution in the key goes under "**Alternative solution**" with its own ✔ list. Break long working into $$\\begin{aligned}…\\end{aligned}$$ lines.
 - Recheck every final answer in the key. Only where the key is clearly wrong (a wrong number, sign, rounding or set), keep the key as printed and add keyNote: a short Markdown correction, e.g. "$e^3 = 20.0855…$, so $1 \\le x \\le 20.09$." Never add a keyNote for style or method.
@@ -274,7 +275,7 @@ export function sectionsYaml(p: PastPaperT): string {
     for (const q of s.questions) {
       y += `      - number: ${q.number}\n        points: ${q.points}\n${block("        ", "stem", q.stem)}        parts:\n`;
       for (const x of q.parts) {
-        y += `          - id: ${x.id || '""'}\n${block("            ", "prompt", x.prompt)}            points: ${x.points}\n            skills: [${x.skills.join(", ")}]\n`;
+        y += `          - id: ${x.id || '""'}\n${block("            ", "prompt", x.prompt)}            points: ${x.points}\n            difficulty: ${x.difficulty}\n            skills: [${x.skills.join(", ")}]\n`;
         y += block("            ", "key", x.key) + (x.keyNote ? block("            ", "keyNote", x.keyNote) : "");
       }
     }

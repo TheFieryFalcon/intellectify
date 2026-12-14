@@ -5,6 +5,7 @@
   import { session } from "$lib/session.svelte";
   import { pastPaperMarks } from "$lib/pastPaperMarks.svelte";
   import { paperResult, percent, results, sortRows, yearSpan } from "$lib/pastPapers";
+  import { DIFFICULTY_LABEL, difficultyStep } from "@intellectify/content/past-paper-format";
 
   let { data } = $props();
   const store = $derived(pastPaperMarks(data.course.id));
@@ -72,6 +73,9 @@
           <div><dt>Calculator-free</dt><dd>{percent(res.calculatorFree)}</dd></div>
           <div><dt>Calculator-assumed</dt><dd>{percent(res.calculatorAssumed)}</dd></div>
         </dl>
+        <dl class="summary levels" aria-label="By difficulty">
+          {#each res.byDifficulty as d (d.difficulty)}<div><dt class="step s{difficultyStep(d.difficulty)}">{DIFFICULTY_LABEL[d.difficulty]}</dt><dd>{percent(d.score)}</dd></div>{/each}
+        </dl>
         <table>
           <thead>
             <tr>
@@ -116,6 +120,9 @@
   .summary { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 14px; }
   .summary dt { font-size: 12px; color: var(--muted); }
   .summary dd { margin: 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .levels { gap: 8px 22px; }
+  .levels dd { font-size: 16px; }
+  .levels dt.step { color: var(--step); font-weight: 500; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 6px 8px 6px 0; border-top: 1px solid var(--line); font-weight: 400; }
   thead th { font-size: 12px; color: var(--muted); border-top: 0; }

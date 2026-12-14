@@ -7,12 +7,20 @@ import { z } from "zod";
 /** Whole points, or halves where SCSA's key gives them. */
 const points = z.number().positive().refine((n) => Number.isInteger(n * 2), "points must be whole or halves");
 
+/** How hard a part is, broadly, from routine recall to the parts that separate the top students (SPEC §8.7). */
+export const DIFFICULTIES = ["trivial", "easy", "medium", "hard", "discriminator"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { trivial: "Trivial", easy: "Easy", medium: "Medium", hard: "Hard", discriminator: "Discriminator" };
+/** Its step on the shared difficulty colors (1–5, as Tiers 1–5). */
+export const difficultyStep = (d: Difficulty) => DIFFICULTIES.indexOf(d) + 1;
+
 const Part = z.object({
   /** "" for a question without parts; else a, b, b.i, b.ii as on the paper. */
   id: z.string().regex(/^([a-z](\.(i|ii|iii|iv|v|vi|vii|viii))?)?$/, "part ids look like a, b or b.ii"),
   /** The part's own wording (Markdown and KaTeX, diagrams as fenced blocks). Empty for a question without parts. */
   prompt: z.string().default(""),
   points,
+  difficulty: z.enum(DIFFICULTIES),
   /** Every skill the part tests. */
   skills: z.array(z.string().min(1)).min(1),
   /** SCSA's solution and point allocation, transcribed. */
@@ -59,6 +67,7 @@ export interface PastPartRef {
   section: "one" | "two";
   calculator: boolean;
   points: number;
+  difficulty: Difficulty;
 }
 
 export interface PastPapersIndex {

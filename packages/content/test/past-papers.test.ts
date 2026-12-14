@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { checkPaper, partAnchor, partLabel, PastPaper, type PastPaperT } from "../src/past-papers";
+import { checkPaper, difficultyStep, partAnchor, partLabel, PastPaper, type PastPaperT } from "../src/past-papers";
 
 const ctx = { courseId: "specialist", skillIdPrefix: "spec", skills: new Set(["spec.complex.roots", "spec.functions.inverses"]) };
-const part = (id: string, points: number, skills = ["spec.complex.roots"]) => ({ id, prompt: "", points, skills, key: "✔ 1 point" });
+const part = (id: string, points: number, skills = ["spec.complex.roots"]) => ({ id, prompt: "", points, difficulty: "medium", skills, key: "✔ 1 point" });
 const paper = (over: (p: PastPaperT) => void = () => {}): PastPaperT => {
   const p = PastPaper.parse({
     id: "spec.exam.2025",
@@ -26,6 +26,14 @@ describe("past paper checks (SPEC §8.7)", () => {
     expect(e.join("\n")).toMatch(/file name should be 2025.yaml/);
     expect(e.join("\n")).toMatch(/id should be spec.exam.2025/);
     expect(e.join("\n")).toMatch(/weights should add up to 100/);
+  });
+  it("needs a difficulty on every part, from the five levels", () => {
+    const raw = (difficulty?: string) => ({ ...paper(), sections: paper().sections.map((s) => ({ ...s, questions: s.questions.map((q) => ({ ...q, parts: q.parts.map((x) => ({ ...x, difficulty })) })) })) });
+    expect(PastPaper.safeParse(raw("discriminator")).success).toBe(true);
+    expect(PastPaper.safeParse(raw("tricky")).success).toBe(false);
+    expect(PastPaper.safeParse(raw(undefined)).success).toBe(false);
+    // Colored like Tiers 1–5.
+    expect(["trivial", "easy", "medium", "hard", "discriminator"].map((d) => difficultyStep(d as "easy"))).toEqual([1, 2, 3, 4, 5]);
   });
   it("catches totals that disagree with the cover and the question", () => {
     const e = checkPaper(paper((p) => (p.sections[0]!.questions[0]!.parts[0]!.points = 3)), "2025.yaml", ctx);
@@ -60,7 +68,7 @@ describe("past paper checks (SPEC §8.7)", () => {
 
 describe("past paper drafts (SPEC §8.7)", async () => {
   const { readSection, sectionsYaml } = await import("../src/past-paper-draft");
-  const section = (first: number) => `Here it is:\n\`\`\`yaml\nid: two\nname: "Section Two: Calculator-assumed"\ncalculator: true\nreadingMinutes: 10\nworkingMinutes: 100\nweight: 65\npoints: 4\nquestions:\n  - number: ${first}\n    points: 4\n    parts:\n      - id: ""\n        points: 4\n        skills: [spec.complex.roots]\n        key: |\n          ✔ 4 points\n\`\`\``;
+  const section = (first: number) => `Here it is:\n\`\`\`yaml\nid: two\nname: "Section Two: Calculator-assumed"\ncalculator: true\nreadingMinutes: 10\nworkingMinutes: 100\nweight: 65\npoints: 4\nquestions:\n  - number: ${first}\n    points: 4\n    parts:\n      - id: ""\n        points: 4\n        difficulty: medium\n        skills: [spec.complex.roots]\n        key: |\n          ✔ 4 points\n\`\`\``;
   it("reads the section in a reply's fence and checks it like the build", () => {
     expect(readSection(section(2), "two", 2, ctx).errors).toEqual([]);
     expect(readSection(section(3), "two", 2, ctx).errors).toContain("question 3: expected question 2");

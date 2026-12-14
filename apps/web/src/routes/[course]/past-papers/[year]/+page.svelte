@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
    * One past paper (SPEC §8.7): read it, then Mark my paper to enter points part by part against SCSA's key.
-   * Skill tags and the key show only in mark mode, so the paper gives no hints. Public and prerendered.
+   * Difficulty, skill tags and the key show only in mark mode, so the paper gives no hints. Public and prerendered.
    */
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import { indexSkills } from "$lib/content";
-  import { partAnchor, partLabel } from "@intellectify/content/past-paper-format";
+  import { DIFFICULTY_LABEL, difficultyStep, partAnchor, partLabel } from "@intellectify/content/past-paper-format";
   import { markKey, paperResult, percent } from "$lib/pastPapers";
   import { pastPaperMarks } from "$lib/pastPaperMarks.svelte";
   import { session } from "$lib/session.svelte";
@@ -169,6 +169,7 @@
               </div>
               {#if marking}
                 <p class="tags">
+                  <span class="diff step-chip s{difficultyStep(p.difficulty)}">{DIFFICULTY_LABEL[p.difficulty]}</span>
                   {#each p.skills as id (id)}
                     {@const href = tagHref(id)}
                     {@const name = skills.get(id)?.skill.name ?? id}
@@ -232,6 +233,7 @@
   .text { min-width: 0; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; font-size: 12px; }
   .tags > * { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+  .tags > .diff { background: color-mix(in srgb, var(--step) 12%, var(--surface)); color: var(--step); }
   .key { margin: 6px 0; padding: 10px 12px; border-left: 3px solid var(--line); background: var(--surface); font-size: 14px; }
   .note { margin: 8px 0 0; font-size: 13px; }
   .box { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-variant-numeric: tabular-nums; }

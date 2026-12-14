@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { CourseBundle } from "./content";
 import { guestPapersToClaim, markKey, paperResult, results, sortRows, yearSpan, type PastPaperT } from "./pastPapers";
 
-const part = (id: string, points: number, skills: string[]) => ({ id, prompt: "", points, skills, key: "" });
+const part = (id: string, points: number, skills: string[], difficulty: "easy" | "hard" = "easy") => ({ id, prompt: "", points, difficulty, skills, key: "" });
 const paper = (year: number): PastPaperT => ({
   id: `spec.exam.${year}`,
   year,
   source: "https://x",
   sections: [
-    { id: "one", name: "Section One", calculator: false, readingMinutes: 5, workingMinutes: 50, weight: 35, points: 10, questions: [{ number: 1, points: 10, stem: "", parts: [part("a", 4, ["spec.c.roots"]), part("b", 6, ["spec.c.roots", "spec.f.inverses"])] }] },
+    { id: "one", name: "Section One", calculator: false, readingMinutes: 5, workingMinutes: 50, weight: 35, points: 10, questions: [{ number: 1, points: 10, stem: "", parts: [part("a", 4, ["spec.c.roots"]), part("b", 6, ["spec.c.roots", "spec.f.inverses"], "hard")] }] },
     { id: "two", name: "Section Two", calculator: true, readingMinutes: 10, workingMinutes: 100, weight: 65, points: 20, questions: [{ number: 2, points: 20, stem: "", parts: [part("", 20, ["spec.f.inverses"])] }] },
   ],
 });
@@ -42,6 +42,11 @@ describe("past paper results (SPEC §8.7)", () => {
     expect(r.calculatorFree).toBeCloseTo(0.7);
     expect(r.calculatorAssumed).toBeCloseTo(0.5);
     expect(r.marked).toBe(1);
+    // Easy: 1(a) 4/4 and question 2 10/20; Hard: 1(b) 3/6. Levels with nothing marked are left out.
+    expect(r.byDifficulty).toEqual([
+      { difficulty: "easy", tally: { earned: 14, available: 24 }, score: 14 / 24 },
+      { difficulty: "hard", tally: { earned: 3, available: 6 }, score: 0.5 },
+    ]);
   });
   it("links practice Easy under 50% and Hard otherwise, only for skills with questions", () => {
     const low = results(course, [paper(2025)], { papers: { 2025: { parts: { "1.a": 1, "1.b": 1 }, updated: 1 } } });

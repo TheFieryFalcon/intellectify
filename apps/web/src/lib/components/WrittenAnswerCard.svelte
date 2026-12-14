@@ -148,7 +148,7 @@
 
 <article class="question">
   <div class="meta">
-    <span class="tier">Tier {tier}</span>
+    <span class="tier step-chip s{tier}">Tier {tier}</span>
     <span class="muted">Rating {question.rating}</span>
     <span class="muted">Written, {points} point{points === 1 ? "" : "s"}</span>
     {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
@@ -238,7 +238,7 @@
   .chip.iterate { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; }
   .question { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
   .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; margin-bottom: 14px; }
-  .tier { font-weight: 600; color: var(--accent); }
+  .tier { font-weight: 600; }
   .right { margin-left: auto; }
   form { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
   .part { display: flex; gap: 10px; }
