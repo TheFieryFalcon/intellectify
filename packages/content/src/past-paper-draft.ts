@@ -121,7 +121,7 @@ async function ask(model: string, messages: Msg[]): Promise<string> {
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
       body: JSON.stringify({ model, messages, reasoning_effort: "high", max_tokens: 65536 }),
     }).catch((e: Error) => ({ status: 0, ok: false, text: async () => e.message }) as unknown as Response);
-    if ((res.status === 0 || res.status === 429 || res.status >= 500) && wait <= 160) {
+    if ((res.status === 0 || res.status === 429 || res.status >= 500) && wait <= 640) {
       console.error(`  ${res.status || "connection lost"}, retrying in ${wait}s`);
       await new Promise((r) => setTimeout(r, wait * 1000));
       continue;
