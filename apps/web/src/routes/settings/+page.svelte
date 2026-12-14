@@ -109,13 +109,13 @@
           {#if year < 12}
             <div class="toggle">
               <label class="switch"><input type="checkbox" checked={profile.profile.hideYear12 !== false} disabled={profile.failed} onchange={(e) => void profile.setHideYear12(e.currentTarget.checked).catch(() => {})} /> Hide Year 12 on the map</label>
-              <HelpTip text="Year 12 units show as blank outlines until you're in Year 12" />
+              <HelpTip text="Year 12 units show as blank outlines" />
             </div>
           {/if}
         {/if}
         <div class="toggle">
           <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
-          <HelpTip text="Shows Lemmas and packs, which you earn either way" />
+          <HelpTip text="Shows Lemmas and packs" />
         </div>
       {/if}
     </div>

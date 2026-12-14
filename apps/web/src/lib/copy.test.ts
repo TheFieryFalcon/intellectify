@@ -1,6 +1,7 @@
 /**
  * Copy rules for tips (SPEC §16.1): a (?) tip or tooltip says what a thing does in one phrase, with no
- * closing full stop, no string of short sentences, no · or • and American spelling. Reads the components' source, so a new tip is checked
+ * closing full stop, no string of short sentences, no · or • and American spelling. Whether a tip says only what's
+ * needed (nothing the student finds out anyway) is for the writer: no test can judge it. Reads the components' source, so a new tip is checked
  * as soon as it's written.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -41,7 +42,7 @@ function tipProblems(text: string): string[] {
 
 describe("tips (SPEC §16.1)", () => {
   it("flags long, listy or British tips", () => {
-    expect(tipProblems("Shows Lemmas and packs, which you earn either way")).toEqual([]);
+    expect(tipProblems("Shows Lemmas and packs")).toEqual([]);
     expect(tipProblems("Shows Lemmas and packs. You earn them either way")).toEqual(["more than one sentence"]);
     expect(tipProblems("Moves up at the end of each school year.")).toEqual(["ends in a full stop"]);
     expect(tipProblems("Unlimited attempts · no Give up")).toEqual(["uses · or •"]);
