@@ -10,7 +10,7 @@ import { PastPaper, type PastPapersIndex, type PastPaperT, type PastPartRef } fr
 type SectionT = PastPaperT["sections"][number];
 import { mapDiagrams } from "./diagram.js";
 import { diagramErrors } from "./diagram-check.js";
-import { mathTextErrors, spellingErrors } from "./text-check.js";
+import { mathTextErrors } from "./text-check.js";
 
 export * from "./past-paper-format.js";
 
@@ -103,7 +103,8 @@ export function checkSection(s: SectionT, first: number, ctx: PastPaperContext):
       texts.push([`${pat} prompt`, x.prompt], [`${pat} key`, x.key], [`${pat} key note`, x.keyNote ?? ""]);
     }
     for (const [what, md] of texts) {
-      for (const e of [...diagramErrors(md), ...mathTextErrors(md), ...spellingErrors(md)]) errors.push(`${what}: ${e}`);
+      // No spelling check: a past paper keeps SCSA's own (Australian) spelling.
+      for (const e of [...diagramErrors(md), ...mathTextErrors(md)]) errors.push(`${what}: ${e}`);
       mapDiagrams(md, (d) => (d.alt ? "" : (errors.push(`${what}: a diagram has no alt text`), "")), () => "");
     }
   }

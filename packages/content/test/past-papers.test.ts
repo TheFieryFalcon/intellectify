@@ -48,6 +48,9 @@ describe("past paper checks (SPEC §8.7)", () => {
     expect(e).toMatch(/expected question 2/);
     expect(e).toMatch(/no alt text/);
   });
+  it("leaves SCSA's spelling alone: a past paper isn't spell-checked", () => {
+    expect(checkPaper(paper((p) => (p.sections[0]!.questions[0]!.stem = "A particle travelled 5 metres from the centre.")), "2025.yaml", ctx)).toEqual([]);
+  });
   it("labels and anchors parts as on the paper", () => {
     expect(partLabel(12, "b.ii")).toBe("12(b)(ii)");
     expect(partLabel(3, "")).toBe("3");
