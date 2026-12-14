@@ -94,7 +94,7 @@ ${o.format}
 - Recheck every final answer in the key. Only where the key is clearly wrong (a wrong number, sign, rounding or set), keep the key as printed and add keyNote: a short Markdown correction, e.g. "$e^3 = 20.0855…$, so $1 \\le x \\le 20.09$." Never add a keyNote for style or method.
 - LaTeX: \\operatorname{cis}, \\operatorname{Arg}, \\mathbf{a} for vectors, \\text{…} for words inside maths. Write money as \\$52. Never put ordinary words inside $…$.
 - Diagrams: redraw every figure, graph, Argand diagram and 3D sketch as a \`\`\`diagram block (format below), with alt text. Give blank axes and grids a student draws on too (a grid with only axes needs one element, e.g. { type: point, at: [0, 0], dot: false }). Tables become Markdown tables.
-- Wording: keep SCSA's wording, spelling and hyphenation exactly as printed (metres, centre, modelled, anticlockwise, anti-differentiates, co-ordinate). Don't change it to American spelling or tidy it.
+- Wording: keep SCSA's wording, spelling and hyphenation exactly as printed (metres, centre, modelled, anticlockwise, anti-differentiates, co-ordinate). Don't change it to American spelling or tidy it. This is for SCSA's text only: diagram format keys stay as documented (center:, color:).
 - YAML: use | block scalars for every stem, prompt, key and keyNote; quote strings that contain ": " or start with a special character.
 
 ## Skills

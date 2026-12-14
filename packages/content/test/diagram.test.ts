@@ -72,6 +72,10 @@ describe("diagrams (SPEC §9.4)", () => {
     expect(() => parseDiagram("view: [-1, 1, -1, 1]\ndraw:\n  - { type: segment, to: [1, 1] }")).toThrow(/draw\.0\.from: .*\(missing\)/);
   });
 
+  it("names the American key when a British spelling hides it", () => {
+    expect(() => parseDiagram("view: [-2, 2, -2, 2]\ndraw:\n  - { type: circle, centre: [0, 0], radius: 1 }")).toThrow(/draw\.0\.center: .*\(missing: the key is "center", not "centre"\)/);
+  });
+
   it("keeps a steep but continuous graph in one piece", () => {
     const svg = renderDiagram(parseDiagram("view: [-1.2, 1.2, -1, 1]\ndraw:\n  - { type: function, fn: 'x^9' }"));
     expect(/<path d="([^"]+)" class="dc/.exec(svg)![1]!.match(/M/g)!.length).toBe(1);

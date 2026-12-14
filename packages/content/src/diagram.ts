@@ -105,9 +105,17 @@ type ElementT = z.infer<typeof Element>;
 const FORMULA_VARS: Record<string, readonly string[]> = { function: ["x"], region: ["x"], parametric: ["t"], slopefield: ["x", "y"] };
 
 /** " (got …)" or " (missing)": the value an issue is about, so the message says what to change. */
+/** Format keys are American; a British spelling (centre:, colour:) is the usual cause of a "missing" key. */
+const britishKeys: Record<string, string> = { center: "centre", color: "colour" };
 const got = (raw: unknown, path: (string | number)[]) => {
-  const v = path.reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string | number, unknown>)[k] : undefined), raw);
-  return v === undefined ? " (missing)" : ` (got ${JSON.stringify(v).slice(0, 80)})`;
+  const at = (p: (string | number)[]) => p.reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string | number, unknown>)[k] : undefined), raw);
+  const v = at(path);
+  if (v !== undefined) return ` (got ${JSON.stringify(v).slice(0, 80)})`;
+  const key = path[path.length - 1];
+  const parent = at(path.slice(0, -1));
+  const uk = typeof key === "string" ? britishKeys[key] : undefined;
+  if (uk && parent && typeof parent === "object" && uk in parent) return ` (missing: the key is "${key}", not "${uk}")`;
+  return " (missing)";
 };
 
 /** Parse and validate a diagram's YAML. Throws an Error listing every problem. */
