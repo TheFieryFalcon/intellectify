@@ -77,12 +77,13 @@ const element = z.enum(["expression", "equation", "point"]);
 const common = { form: z.array(formRule).optional(), tolerance: z.number().positive().optional() };
 
 export const AnswerSpec = z.discriminatedUnion("type", [
-  /** `rounding`: decimal places a rounded answer needs (default 2); `unit`: the answer must end with it (SPEC §9.2). */
+  /** `rounding`: decimal places a rounded answer needs (default 2), or `places` when the question names them; `unit`: the answer must end with it (SPEC §9.2). */
   z.object({
     type: z.literal("numeric"),
     key: z.union([z.string(), z.number()]),
     sigFigs: z.number().int().positive().optional(),
     rounding: z.enum(["probability", "regression", "money"]).optional(),
+    places: z.number().int().min(0).max(10).optional(),
     unit: z.string().min(1).optional(),
     ...common,
   }),

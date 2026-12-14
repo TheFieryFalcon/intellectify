@@ -31,6 +31,8 @@ export type AnswerSpec =
       sigFigs?: number;
       /** Decimal places a rounded answer needs (SPEC §9.2): 2 by default, probability 4, regression 3, money exactly 2. */
       rounding?: Rounding;
+      /** Decimal places the question itself asks for ("to 1 decimal place"); overrides `rounding`'s. */
+      places?: number;
       /** The answer must end with this unit ("m", "km/h"); the key is in it. */
       unit?: string;
     })
@@ -208,26 +210,38 @@ const decimalPlaces = (latex: string): number | null => {
   return m ? (m[1]?.length ?? 0) : null;
 };
 
+/** Decimal places of the key when it terminates within 10 (7.6 has 1), else null (7.598…, 1/3). */
+const keyPlaces = (k: number): number | null => {
+  for (let d = 0; d <= 10; d++) if (Math.abs(Math.round(k * 10 ** d) / 10 ** d - k) <= 1e-12 * Math.max(1, Math.abs(k))) return d;
+  return null;
+};
+
 /**
- * A numeric answer: the exact value always counts (unless the form rules say otherwise), and so does a decimal
- * that is the key correctly rounded, to at least the places its kind needs. Money is exactly 2 places.
+ * A numeric answer (SPEC §9.2). An exact form (13/2, 5 + 3√3/2) counts. A decimal is the exact value written as it
+ * is (7.6, never 7.60), or, when the value needs rounding, the key rounded to exactly the places its kind needs
+ * (7.60 for 7.598…). Money is always exactly 2 places (12.00, 12.50).
  */
 function checkDecimal(spec: NumericSpec, answer: string, student: MathJson, key: MathJson | number, formMsg: () => Verdict): Verdict {
-  const places = PLACES[spec.rounding ?? "default"];
-  const k = evaluate(key).re;
+  const places = spec.places ?? PLACES[spec.rounding ?? "default"];
   const dp = decimalPlaces(answer);
-  // "0.00" isn't a rounding of 0.001: a rounded answer keeps at least one significant figure.
-  const rounded = dp !== null && (Number(answer) !== 0 || k === 0) && Math.abs(Number(answer) - k) <= 0.5 * 10 ** -dp + 1e-12 * Math.max(1, Math.abs(k));
-  const exact = equivalent(student, key, {}, { tolerance: spec.tolerance });
-  if (spec.rounding === "money") {
-    if (dp === 2 && rounded) return formMsg();
-    return exact || rounded ? { correct: false, reason: "form", message: "Give money to 2 decimal places." } : WRONG;
-  }
-  if (exact) return formMsg();
-  if (!rounded) return WRONG;
-  if (dp! < places) return { correct: false, reason: "form", message: `Round to ${places} decimal places.` };
-  return formMsg();
+  // An older key rounded by hand comes with a tolerance: compare by value alone, as before.
+  if (dp === null || (spec.tolerance !== undefined && spec.rounding !== "money"))
+    return equivalent(student, key, {}, { tolerance: spec.tolerance }) ? (spec.rounding === "money" && dp !== 2 ? MONEY : formMsg()) : WRONG;
+  const k = evaluate(key).re;
+  const s = Number(answer);
+  const equal = Math.abs(s - k) <= 1e-12 * Math.max(1, Math.abs(k));
+  // Some rounding of the key to the places written ("0.00" isn't a rounding of 0.001).
+  const rounds = (s !== 0 || k === 0) && Math.abs(s - k) <= 0.5 * 10 ** -dp + 1e-12 * Math.max(1, Math.abs(k));
+  if (spec.rounding === "money") return dp === 2 && rounds ? formMsg() : rounds || equal ? MONEY : WRONG;
+  const kp = keyPlaces(k);
+  if (equal) return kp !== null && dp > kp ? { correct: false, reason: "form", message: "Leave off the trailing zeros." } : formMsg();
+  if (!rounds) return WRONG;
+  // The key needs rounding: exactly `places`.
+  if (kp === null || kp > places) return dp === places ? formMsg() : { correct: false, reason: "form", message: `Round to ${places} decimal places.` };
+  return WRONG;
 }
+
+const MONEY: Verdict = { correct: false, reason: "form", message: "Give money to 2 decimal places." };
 
 /** A numeric answer that must end with its unit: the value is checked as usual, then the unit. */
 function checkWithUnit(spec: NumericSpec & { unit: string }, answer: string): Verdict {

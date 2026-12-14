@@ -492,7 +492,7 @@ A per-course setting for students who find attempt limits stressful (full rules 
 ### 7.1 Formats (all required for the Specialist pilot)
 | Format | Checking |
 |---|---|
-| Numeric | The exact value, or a decimal correctly rounded to WACE places: 2 by default, 4 for probabilities, 3 for regression, exactly 2 for money (more places are fine, except for money). A question can instead require significant figures or an exact form. Measured quantities can require a unit (§9.2) |
+| Numeric | An exact form, an exact decimal as it is (7.6, not 7.60), or a value that needs rounding rounded to exactly the WACE places: 2 by default, 4 for probabilities, 3 for regression, money always 2 ($12.50, $12.00), or the places the question names. A question can instead require significant figures or an exact form. Measured quantities can require a unit (§9.2) |
 | Expression | Symbolic equivalence by numeric sampling plus form rules (§9) |
 | Complex number | Value equivalence plus required form (Cartesian / polar / exponential); polar and exponential answers need r > 0 and the principal argument, −π < θ ≤ π |
 | Vector / matrix | Componentwise expression checks |
@@ -738,7 +738,7 @@ answer:
 ```
 
 Numeric answers also take:
-- **`rounding`**: `probability` (4 decimal places), `regression` (3) or `money` (exactly 2, an optional $ in front). Without it, 2 places. The exact value always counts (6.5 for 13/2); a decimal counts when it is the key correctly rounded to its own places, at least that many ("Round to 2 decimal places." when too few; "Give money to 2 decimal places."). `form: [exact]` still turns decimals away, and `sigFigs` replaces this rule.
+- **`rounding`**: `probability` (4 decimal places), `regression` (3) or `money` (always exactly 2, an optional $ in front); without it, 2. **`places`** sets them when the question names its own ("to 1 decimal place"); the key is then the exact value (tan⁻¹ 4 in degrees, not 76.0). An exact form always counts (13/2, 5 + 3√3/2). A decimal counts when it's the exact value written as it is (6.5; 6.50 gets "Leave off the trailing zeros."), or, when the value needs rounding, the key rounded to exactly those places (7.60 for 7.598…; 7.6 or 7.598 gets "Round to 2 decimal places."). Money not at 2 places gets "Give money to 2 decimal places.". `form: [exact]` still turns decimals away, `sigFigs` replaces this rule, and a key with a `tolerance` (an older hand-rounded key) is compared by value alone.
 - **`unit`**: the answer must end with it (`m`, `cm^2`, `h`, `km/h`, `°`). Written as symbol or word, plain or in \mathrm or \text (6.5m, 6.5 m, 6.5 metres, 60 km h⁻¹). Units aren't converted. A right value with no unit gets "Include the units."; another unit gets "Give the answer in meters."; both use an attempt, as a WACE marker would take the point.
 
 ### 9.3 Parameterized questions

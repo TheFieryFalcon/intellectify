@@ -316,6 +316,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
             if (!p.answer || p.answer.type === "mcq" || p.answer.type === "multi-select") continue;
             if (p.answer.type === "numeric" && p.answer.rounding && (p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
               errors.push(`${where} part ${p.id}: rounding ${p.answer.rounding} is for decimals, so it can't go with sigFigs or the exact form`);
+            if (p.answer.type === "numeric" && p.answer.places !== undefined && (p.answer.rounding === "money" || p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
+              errors.push(`${where} part ${p.id}: places can't go with money, sigFigs or the exact form`);
             const keyLatex = keyAsLatex(p.answer);
             try {
               const v = checkAnswer(p.answer, keyLatex);

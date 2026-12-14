@@ -36,25 +36,41 @@ describe("numeric", () => {
     expect(reason(sf, "1.414")).toBe("form");
     expect(ok(sf, "1.42")).toBe(false);
   });
-  it("accepts the exact value or a decimal rounded to WACE places", () => {
-    // The jetty question: 6.5 is the exact depth, so a decimal must be allowed.
+  it("accepts the exact value, or the key rounded to exactly the WACE places", () => {
+    // The jetty question: 6.5 is the exact depth, so a decimal must be allowed, written as it is.
     const depth: AnswerSpec = { type: "numeric", key: "\\frac{13}{2}" };
     expect(ok(depth, "6.5")).toBe(true);
     expect(ok(depth, "\\frac{13}{2}")).toBe(true);
-    // Everything else: 2 decimal places (more is fine if correctly rounded).
+    expect(checkAnswer(depth, "6.50")).toEqual({ correct: false, reason: "form", message: "Leave off the trailing zeros." });
+    expect(reason({ type: "numeric", key: 12 }, "12.0")).toBe("form");
+    expect(ok({ type: "numeric", key: 12 }, "12")).toBe(true);
+    expect(ok(depth, "6.6")).toBe(false);
+    // A value that needs rounding: exactly 2 places by default.
     const irrational: AnswerSpec = { type: "numeric", key: "5+\\frac{3\\sqrt{3}}{2}" };
     expect(ok(irrational, "5+\\frac{3\\sqrt{3}}{2}")).toBe(true);
     expect(ok(irrational, "7.60")).toBe(true);
-    expect(ok(irrational, "7.598")).toBe(true);
-    expect(ok(irrational, "7.59")).toBe(false);
     expect(checkAnswer(irrational, "7.6")).toEqual({ correct: false, reason: "form", message: "Round to 2 decimal places." });
+    expect(reason(irrational, "7.598")).toBe("form");
+    expect(ok(irrational, "7.59")).toBe(false);
     expect(ok(irrational, "7.7")).toBe(false);
     expect(ok({ type: "numeric", key: "0.001" }, "0.00")).toBe(false);
+    // An exact value with more places than the rule still counts as itself.
+    expect(ok({ type: "numeric", key: "7.625" }, "7.625")).toBe(true);
+    expect(ok({ type: "numeric", key: "7.625" }, "7.63")).toBe(true);
+    // A question that names its places: tan⁻¹ 4 = 75.96° to 1 place is 76.0, zero and all.
+    const angle: AnswerSpec = { type: "numeric", key: "\\frac{180\\tan^{-1}(4)}{\\pi}", places: 1 };
+    expect(ok(angle, "76.0")).toBe(true);
+    expect(reason(angle, "76")).toBe("form");
+    expect(reason(angle, "75.96")).toBe("form");
+    // A hand-rounded key with a tolerance compares by value, as before.
+    expect(ok({ type: "numeric", key: "54.7", tolerance: 0.002 }, "54.74")).toBe(true);
     // Probability: 4 places. Regression: 3.
     const p: AnswerSpec = { type: "numeric", key: "\\frac{1}{7}", rounding: "probability" };
     expect(ok(p, "0.1429")).toBe(true);
     expect(checkAnswer(p, "0.14")).toEqual({ correct: false, reason: "form", message: "Round to 4 decimal places." });
     expect(ok(p, "0.1428")).toBe(false);
+    expect(ok({ type: "numeric", key: "0.25", rounding: "probability" }, "0.25")).toBe(true);
+    expect(reason({ type: "numeric", key: "0.25", rounding: "probability" }, "0.2500")).toBe("form");
     const r: AnswerSpec = { type: "numeric", key: "\\frac{2}{3}", rounding: "regression" };
     expect(ok(r, "0.667")).toBe(true);
     expect(reason(r, "0.67")).toBe("form");
@@ -64,6 +80,8 @@ describe("numeric", () => {
   it("wants money to exactly 2 decimal places", () => {
     const m: AnswerSpec = { type: "numeric", key: "12", rounding: "money" };
     expect(ok(m, "12.00")).toBe(true);
+    expect(ok({ type: "numeric", key: "7.6", rounding: "money" }, "7.60")).toBe(true);
+    expect(reason({ type: "numeric", key: "7.6", rounding: "money" }, "7.6")).toBe("form");
     expect(ok(m, "\\$12.00")).toBe(true);
     expect(checkAnswer(m, "12")).toEqual({ correct: false, reason: "form", message: "Give money to 2 decimal places." });
     expect(reason(m, "12.0")).toBe("form");
