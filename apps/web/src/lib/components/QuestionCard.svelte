@@ -8,7 +8,7 @@
    * a repeated wrong answer uses no attempt, and a stuck prompt shows once at the tier's normal limit.
    */
   import { maxAttempts, tierOf, type AnswerMode } from "@intellectify/engine";
-  import { STUCK_COPY, stuck, stuckPromptFor } from "$lib/iterate.svelte";
+  import { ITERATE_FACTS, STUCK_COPY, stuck, stuckPromptFor } from "$lib/iterate.svelte";
   import { onDestroy } from "svelte";
   import type { AnswerSpec } from "@intellectify/checker";
   import type { QuestionT } from "$lib/content";
@@ -268,7 +268,7 @@
       <span class="muted">Rating {question.rating}</span>
       {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
       {#if paperFirst(question)}<PaperFirst />{/if}
-      {#if iterate}<span class="chip iterate" title="Iterate Mode: unlimited attempts, no Give up">Iterate</span>{/if}
+      {#if iterate}<span class="chip iterate" title={ITERATE_FACTS}>Iterate</span>{/if}
       {#if !resolved && (!mixed || iterate)}<span class="muted attempts">{allowed === Infinity ? "Unlimited attempts" : iterate ? `${allowed} attempt${allowed === 1 ? "" : "s"}` : `${allowed} attempt${allowed === 1 ? "" : "s"} per part`}</span>{/if}
     </div>
     {#if paperFirst(question)}<PaperTip />{/if}

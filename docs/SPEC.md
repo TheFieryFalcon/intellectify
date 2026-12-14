@@ -349,12 +349,12 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 - On first opening a skill, θ is set to the **floor of the starting tier's band** (e.g. Tier 4 → 1550) and then updates at normal speed. There is no per-skill tier chooser.
 - At any time the student can **drop a tier**. This is a **non-destructive selection shift**: θ, rank and gates are untouched, and question selection (§5.7) targets the tier below the one θ currently sits in. The student can switch it off at any time. θ keeps updating normally, and easier questions naturally give smaller gains.
 - Placement sets θ only. **Gate counts start at zero**, so placement alone never grants a rank.
-- Onboarding also asks **"Which year are you in?"** (§5.3a).
+- Onboarding also asks the student's **Year** (§5.3a).
 
 ### 5.3a Year groups, the Year 12 fog and WACE Rewind
 **Year groups**
 - Stored on the profile with the school year they apply to: `yearGroup: { year: 10 | 11 | 12, schoolYear, start }`. `start` is the student's questions answered and XP when it was stored (for WACE Rewind).
-- **Onboarding** asks **Year 10**, **Year 11** or **Year 12**. **Settings › General › Year** corrects it.
+- **Onboarding** asks **Year 10**, **Year 11** or **Year 12**. **Settings › General › Year** corrects it (tip: "Moves up at the end of each school year.").
 - **Students who joined before this** aren't asked: their year comes from where their onboarding mark is from (Year 12 marks: Year 12, else Year 11), for the school year they joined in.
 - **Moving up:** a school year ends on the last day of Term 4 in `content/calendar/<year>.yaml` (about Week 40; without a calendar file, the Friday of Term 4's last week). From the next day, Year 10s become Year 11s and Year 11s become Year 12s. It's applied the first time the student opens the app after that, counted from the stored school year, so a student away for a year moves up the right number of years. A clock set back never moves anyone down.
 - **Year 12s don't change.** They finish school weeks earlier, so nothing happens to them that day.
@@ -363,7 +363,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 **The Year 12 fog**
 - For Year 10s and Year 11s, Year 12 units on their own map are **silhouettes**: blank outlines with no names, ranks or progress, under the heading "Year 12".
 - **Map only.** Tutorials, revision, search and links still reach Year 12 skills.
-- **Settings › General › Hide Year 12 on the map**, on by default, with a (?) tip. Not shown to Year 12s. The fog lifts for good on moving up to Year 12.
+- **Settings › General › Hide Year 12 on the map**, on by default, with a (?) tip: "Shows Year 12 units as blank outlines until you're in Year 12." Not shown to Year 12s. The fog lifts for good on moving up to Year 12.
 
 **WACE Rewind**
 - **When:** the first time a student who was a **Year 11** opens the app after moving up to Year 12. Full screen, shown once (a celebration, §13.11).
@@ -1967,6 +1967,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 - **Non-learning information is data, not sentences.** Design rule, applied everywhere (screens, tutorials, questions, emails): metadata such as dot points, prerequisites, counts, dates, statuses and modes is shown as a bare label, list or chip, never wrapped in a sentence. Write "1.2.2, 1.2.3", not "Dot points 1.2.2 and 1.2.3."; "Local mode: saved in this browser", not "Local mode: progress is saved in this browser."; "No questions yet" with no full stop. Full sentences are reserved for learning content: explanations, worked solutions and feedback.
 - **Dot separators only between twins.** · may join two separate but related facts about one event that are useful in the same way: "New 2 · Duplicates 1" (one pack's cards), "Diamond by 72 · Platinum by 9" (the pity counters). Only where the two stay on one line: where the layout can split them (the result row's XP and ∴), show them side by side instead. Never use it to string a list of rules, a fact and its caveat, or different kinds of information ("Unlimited attempts · no Give up · θ moves at half speed", "80% · keep?"): use a comma, a line break or a short sentence. Never use •. (· as multiplication in formulas is fine.)
 - **Say it plainly, in as few words as it takes.** A description says what the student needs to know, not every rule behind it: "Take your time. Unlimited attempts, but you must get every part right.", not "Unlimited attempts · no Give up · θ moves at half speed".
+- **Tips say what a thing does, in one or two short sentences.** A (?) tip or tooltip leaves out caveats, exceptions and lists of rules. `apps/web/src/lib/copy.test.ts` checks every tip written in the app's components: at most two sentences, no · or •, American spelling.
 - **Clean and academic:** light theme, minimal, plenty of white space. In the spirit of Khan Academy or Brilliant, but the design is original.
 - Rank colors are the main accent: Unranked gray, Bronze, Silver, Gold, Platinum, Diamond.
 - Typography is tuned for math: KaTeX output, and math fields at matching sizes.
