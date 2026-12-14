@@ -11,7 +11,7 @@
  * --fix starts from that draft and sends only the sections that fail the checks back, with their errors.
  * Needs GEMINI_API_KEY (in a cloud session the proxy supplies it; run with NODE_USE_ENV_PROXY=1).
  */
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
@@ -115,13 +115,14 @@ interface Msg { role: "user" | "assistant"; content: string | object[] }
 async function ask(model: string, messages: Msg[]): Promise<string> {
   const key = process.env.GEMINI_API_KEY ?? "supplied-by-proxy";
   for (let wait = 20; ; wait *= 2) {
+    // A dropped connection is retried like an overloaded model.
     const res = await fetch(GEMINI_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
       body: JSON.stringify({ model, messages, reasoning_effort: "high", max_tokens: 65536 }),
-    });
-    if ((res.status === 429 || res.status >= 500) && wait <= 160) {
-      console.error(`  ${res.status}, retrying in ${wait}s`);
+    }).catch((e: Error) => ({ status: 0, ok: false, text: async () => e.message }) as unknown as Response);
+    if ((res.status === 0 || res.status === 429 || res.status >= 500) && wait <= 160) {
+      console.error(`  ${res.status || "connection lost"}, retrying in ${wait}s`);
       await new Promise((r) => setTimeout(r, wait * 1000));
       continue;
     }
@@ -157,7 +158,8 @@ async function main() {
   const o = args();
   const out = join(contentDir, "past-papers", o.course, `${o.year}.yaml`);
   // --fix starts from the last draft (in the repo, or the one left in <pdf-dir>) and redoes only sections that fail the checks.
-  const previous = o.fix ? [out, join(o.dir, `${o.year}.yaml`)].find((f) => existsSync(f)) : undefined;
+  const partial = join(o.dir, `${o.year}.yaml`);
+  const previous = o.fix ? [out, partial].filter((f) => existsSync(f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] : undefined;
   if (o.fix && !previous) throw new Error(`no draft of ${o.year} to fix`);
   if (existsSync(out) && !o.force && !o.fix) {
     console.error(`${out} exists; pass --fix to repair it or --force to redraft it`);
@@ -205,6 +207,8 @@ async function main() {
     failed.push(...best.errors.map((e) => `section ${id}: ${e}`));
     sections.push(best.section);
     first = (best.section.questions.at(-1)?.number ?? first - 1) + 1;
+    // Progress so far, so a crash in a later section loses nothing: --fix picks up from here.
+    writeFileSync(partial, sectionsYaml({ id: `${prefix}.exam.${o.year}`, year: o.year, source: SOURCE, sections } as PastPaperT));
   }
 
   const paper: PastPaperT = { id: `${prefix}.exam.${o.year}`, year: o.year, source: SOURCE, sections };

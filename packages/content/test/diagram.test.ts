@@ -65,6 +65,10 @@ describe("diagrams (SPEC §9.4)", () => {
     expect(diagramErrors(md("[-1, 2, -4, 1]"))).toEqual([]);
   });
 
+  it("says what value a bad field got, so the error can be fixed without guessing", () => {
+    expect(() => parseDiagram("view: [-1, 1, -1, 1]\ndraw:\n  - { type: segment, from: [0, 0, 0, 0], to: [1, 1] }")).toThrow(/draw\.0\.from: .*\(got \[0,0,0,0\]\)/);
+  });
+
   it("keeps a steep but continuous graph in one piece", () => {
     const svg = renderDiagram(parseDiagram("view: [-1.2, 1.2, -1, 1]\ndraw:\n  - { type: function, fn: 'x^9' }"));
     expect(/<path d="([^"]+)" class="dc/.exec(svg)![1]!.match(/M/g)!.length).toBe(1);

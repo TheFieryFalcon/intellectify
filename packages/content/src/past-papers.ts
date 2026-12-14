@@ -95,7 +95,7 @@ export function checkSection(s: SectionT, first: number, ctx: PastPaperContext):
     const ids = q.parts.map((x) => x.id);
     if (new Set(ids).size !== ids.length) errors.push(`${at}: repeated part ids`);
     if (ids.some((id, i) => i > 0 && partKey(id) <= partKey(ids[i - 1]!))) errors.push(`${at}: parts out of order (${ids.join(", ")})`);
-    const texts: [string, string][] = [["stem", q.stem]];
+    const texts: [string, string][] = [[`${at} stem`, q.stem]];
     for (const x of q.parts) {
       const pat = `${at}${x.id ? ` (${x.id})` : ""}`;
       for (const k of x.skills) if (!ctx.skills.has(k)) errors.push(`${pat}: unknown skill ${k}`);
