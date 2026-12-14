@@ -129,6 +129,24 @@ draw:
     expect((svg.match(/marker-end/g) ?? []).length).toBe(4); // three axes and the vector
   });
 
+  it("ticks and numbers 3D axes, leaving off a tick at the arrow end", () => {
+    const svg = renderDiagram(parseDiagram(`projection: { azimuth: 21, elevation: 18 }
+axes: { length: 650, ticks: [200, 100, 200] }
+draw:
+  - { type: point, at: [0, 0, 0] }`));
+    const numbers = [...svg.matchAll(/class="dl dt"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    // The x axis points almost at the viewer, so its 600 is within a few pixels of the arrowhead and left off.
+    expect(numbers).toEqual(["200", "400", "100", "200", "300", "400", "500", "600", "200", "400", "600"]);
+    const short = renderDiagram(parseDiagram(`projection: {}
+axes: { length: 4, ticks: 2 }
+draw:
+  - { type: point, at: [0, 0, 0] }`));
+    // 4 is the arrow end of every axis, so only the 2s remain.
+    expect([...short.matchAll(/class="dl dt"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(["2", "2", "2"]);
+    expect(() => parseDiagram("projection: {}\naxes: { ticks: [1, 1] }\ndraw:\n  - { type: point, at: [0, 0, 0] }")).toThrow(/\[x, y, z\] in 3D/);
+    expect(() => parseDiagram("view: [0, 4, 0, 4]\naxes: { ticks: [1, 1, 1] }\ndraw:\n  - { type: point, at: [1, 1] }")).toThrow(/one spacing or \[x, y\]/);
+  });
+
   it("rejects bad graphs and misplaced 3D", () => {
     expect(() => parseDiagram("view: [0, 4, 0, 4]\ndraw:\n  - { type: function, fn: 'y + 1' }")).toThrow(/function "y \+ 1": unknown name "y"/);
     expect(() => parseDiagram("view: [0, 4, 0, 4]\ndraw:\n  - { type: line, x: 1, y: 2 }")).toThrow(/exactly one of through, x, y or slope/);

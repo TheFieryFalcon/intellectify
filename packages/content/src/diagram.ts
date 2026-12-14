@@ -13,7 +13,7 @@
  * Graphs: `function` (y in terms of x, broken at asymptotes), `parametric` (x and y, and z in 3D, in terms
  * of t), `line` (infinite, clipped to the view), `ray`, `region` (shaded between two graphs), `slopefield`
  * (dy/dx in terms of x and y), and `axes` with ticks (multiples of π shown as fractions of π).
- * 3D: give `projection` and three-number points; the view fits itself. `sphere` is 3D only.
+ * 3D: give `projection` and three-number points; the view fits itself; axes take ticks too. `sphere` is 3D only.
  *
  * Numbers may be written as formulas ("pi/2", "2sqrt(3)") and as `{{param}}` placeholders, filled before
  * parsing. Browser-safe: no Node imports.
@@ -70,8 +70,8 @@ const Axes = z.union([
     x: z.string().optional(),
     y: z.string().optional(),
     z: z.string().optional(),
-    /** Tick spacing: one value for both axes or [x, y]. A spacing with pi in it labels ticks in multiples of π. */
-    ticks: z.union([formula, z.tuple([formula, formula])]).optional(),
+    /** Tick spacing: one value for every axis, [x, y], or in 3D [x, y, z]. A spacing with pi in it labels ticks in multiples of π. */
+    ticks: z.union([formula, z.tuple([formula, formula]), z.tuple([formula, formula, formula])]).optional(),
     /** Number the ticks (default true when there are ticks). */
     numbers: z.boolean().default(true),
     /** 3D: how far each axis runs from the origin. */
@@ -186,6 +186,8 @@ export function parseDiagram(yamlSrc: string): DiagramT {
     if (text?.includes("\\\\")) throw new Error(`diagram: label "${text}" contains a doubled backslash`);
   }
   if (d.axes && typeof d.axes === "object" && d.axes.ticks !== undefined) {
+    const t = d.axes.ticks;
+    if (Array.isArray(t) && t.length !== (is3d ? 3 : 2)) throw new Error(`diagram: ticks takes one spacing or ${is3d ? "[x, y, z] in 3D" : "[x, y]"}`);
     for (const t of Array.isArray(d.axes.ticks) ? d.axes.ticks : [d.axes.ticks]) {
       const v = evalConst(t);
       if (!(v > 0)) throw new Error(`diagram: tick spacing "${t}" must be positive`);
@@ -357,7 +359,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
   /** Ticks this close (px) to an axis's arrow end are left off; the arrow marks that end. */
   const END_GAP = 12;
   const tickSpec = axes && "ticks" in axes ? axes.ticks : undefined;
-  const [tx, ty] = tickSpec === undefined ? [null, null] : Array.isArray(tickSpec) ? tickSpec : [tickSpec, tickSpec];
+  const [tx, ty, tz] = tickSpec === undefined ? [null, null, null] : Array.isArray(tickSpec) ? [tickSpec[0], tickSpec[1], tickSpec[2] ?? null] : [tickSpec, tickSpec, tickSpec];
   const stepX = tx === null ? 1 : evalConst(tx), stepY = ty === null ? 1 : evalConst(ty);
   const stops = (a: number, b: number, step: number) => {
     const out: number[] = [];
@@ -416,7 +418,20 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
       const end = S(flat(u.map((c) => c * axisLen3d)));
       out.push(`<line x1="${r1(o[0])}" y1="${r1(o[1])}" x2="${r1(end[0])}" y2="${r1(end[1])}" style="stroke:${COLOR.muted}" marker-end="url(#da-muted)"/>`);
       const len = Math.hypot(end[0] - o[0], end[1] - o[1]) || 1;
-      putLabel(names[i]!, end[0], end[1], (end[0] - o[0]) / len, (end[1] - o[1]) / len, 5);
+      const ux = (end[0] - o[0]) / len, uy = (end[1] - o[1]) / len;
+      putLabel(names[i]!, end[0], end[1], ux, uy, 5);
+      // Ticks across the axis on screen; numbers above a ground axis and right of an upright one.
+      const spec = [tx, ty, tz][i];
+      if (spec === null || spec === undefined) return;
+      const step = evalConst(spec), inPi = /pi|π/.test(String(spec));
+      let [px, py] = [-uy, ux];
+      if (py > 0.2 || (Math.abs(py) <= 0.2 && px < 0)) [px, py] = [-px, -py];
+      for (let v = step; v <= axisLen3d + 1e-9 && v / step < 200; v += step) {
+        const [sx, sy] = S(flat(u.map((c) => c * v)));
+        if (Math.hypot(end[0] - sx, end[1] - sy) < END_GAP) continue;
+        out.push(`<line x1="${r1(sx - px * 3)}" y1="${r1(sy - py * 3)}" x2="${r1(sx + px * 3)}" y2="${r1(sy + py * 3)}" style="stroke:${COLOR.muted}"/>`);
+        if (axes.numbers !== false) putLabel(tickLabel(v, inPi), sx + px * 3, sy + py * 3, px, py, 2, "dl dt");
+      }
     });
   }
 
