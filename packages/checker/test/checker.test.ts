@@ -41,7 +41,7 @@ describe("numeric", () => {
     const depth: AnswerSpec = { type: "numeric", key: "\\frac{13}{2}" };
     expect(ok(depth, "6.5")).toBe(true);
     expect(ok(depth, "\\frac{13}{2}")).toBe(true);
-    expect(checkAnswer(depth, "6.50")).toEqual({ correct: false, reason: "form", message: "Leave off the trailing zeros." });
+    expect(checkAnswer(depth, "6.50")).toEqual({ correct: false, reason: "form", message: "Leave off the trailing zeros" });
     expect(reason({ type: "numeric", key: 12 }, "12.0")).toBe("form");
     expect(ok({ type: "numeric", key: 12 }, "12")).toBe(true);
     expect(ok(depth, "6.6")).toBe(false);
@@ -49,7 +49,7 @@ describe("numeric", () => {
     const irrational: AnswerSpec = { type: "numeric", key: "5+\\frac{3\\sqrt{3}}{2}" };
     expect(ok(irrational, "5+\\frac{3\\sqrt{3}}{2}")).toBe(true);
     expect(ok(irrational, "7.60")).toBe(true);
-    expect(checkAnswer(irrational, "7.6")).toEqual({ correct: false, reason: "form", message: "Round to 2 decimal places." });
+    expect(checkAnswer(irrational, "7.6")).toEqual({ correct: false, reason: "form", message: "Round to 2 decimal places" });
     expect(reason(irrational, "7.598")).toBe("form");
     expect(ok(irrational, "7.59")).toBe(false);
     expect(ok(irrational, "7.7")).toBe(false);
@@ -67,7 +67,7 @@ describe("numeric", () => {
     // Probability: 4 places. Regression: 3.
     const p: AnswerSpec = { type: "numeric", key: "\\frac{1}{7}", rounding: "probability" };
     expect(ok(p, "0.1429")).toBe(true);
-    expect(checkAnswer(p, "0.14")).toEqual({ correct: false, reason: "form", message: "Round to 4 decimal places." });
+    expect(checkAnswer(p, "0.14")).toEqual({ correct: false, reason: "form", message: "Round to 4 decimal places" });
     expect(ok(p, "0.1428")).toBe(false);
     expect(ok({ type: "numeric", key: "0.25", rounding: "probability" }, "0.25")).toBe(true);
     expect(reason({ type: "numeric", key: "0.25", rounding: "probability" }, "0.2500")).toBe("form");
@@ -75,7 +75,7 @@ describe("numeric", () => {
     expect(ok(r, "0.667")).toBe(true);
     expect(reason(r, "0.67")).toBe("form");
     // The exact form still wants no decimals, and says so for a rounded one.
-    expect(checkAnswer({ type: "numeric", key: "\\sqrt{2}", form: ["exact"] }, "1.41")).toEqual({ correct: false, reason: "form", message: "Give an exact answer (no decimals)." });
+    expect(checkAnswer({ type: "numeric", key: "\\sqrt{2}", form: ["exact"] }, "1.41")).toEqual({ correct: false, reason: "form", message: "Give an exact answer (no decimals)" });
   });
   it("wants money to exactly 2 decimal places", () => {
     const m: AnswerSpec = { type: "numeric", key: "12", rounding: "money" };
@@ -83,7 +83,7 @@ describe("numeric", () => {
     expect(ok({ type: "numeric", key: "7.6", rounding: "money" }, "7.60")).toBe(true);
     expect(reason({ type: "numeric", key: "7.6", rounding: "money" }, "7.6")).toBe("form");
     expect(ok(m, "\\$12.00")).toBe(true);
-    expect(checkAnswer(m, "12")).toEqual({ correct: false, reason: "form", message: "Give money to 2 decimal places." });
+    expect(checkAnswer(m, "12")).toEqual({ correct: false, reason: "form", message: "Give money to 2 decimal places" });
     expect(reason(m, "12.0")).toBe("form");
     expect(reason(m, "12.000")).toBe("form");
     expect(reason(m, "13.00")).toBe("not-equivalent");
@@ -92,10 +92,10 @@ describe("numeric", () => {
   it("requires the unit when one is set", () => {
     const depth: AnswerSpec = { type: "numeric", key: "\\frac{13}{2}", unit: "m" };
     for (const a of ["6.5m", "6.5 m", "6.5\\,\\mathrm{m}", "6.5\\text{ m}", "6.5\\ \\text{metres}", "6.5 meters", "\\frac{13}{2}m"]) expect(ok(depth, a), a).toBe(true);
-    expect(checkAnswer(depth, "6.5")).toEqual({ correct: false, reason: "form", message: "Include the units." });
+    expect(checkAnswer(depth, "6.5")).toEqual({ correct: false, reason: "form", message: "Include the units" });
     expect(reason(depth, "8m")).toBe("not-equivalent");
     expect(reason(depth, "8")).toBe("not-equivalent");
-    expect(checkAnswer(depth, "6.5cm")).toEqual({ correct: false, reason: "form", message: "Give the answer in meters." });
+    expect(checkAnswer(depth, "6.5cm")).toEqual({ correct: false, reason: "form", message: "Give the answer in meters" });
     expect(reason(depth, "6.5 feet")).toBe("form");
     expect(ok({ type: "numeric", key: "2\\pi", unit: "m" }, "2\\pi m")).toBe(true);
     expect(ok({ type: "numeric", key: "\\frac{\\pi}{6}", unit: "rad" }, "\\frac{\\pi}{6}\\text{rad}")).toBe(true);
@@ -266,7 +266,7 @@ describe("intervals", () => {
   it("evaluates endpoints and explains bad intervals", () => {
     expect(ok({ type: "interval", key: "[-\\frac{\\pi}{2}, \\frac{\\pi}{2}]" }, "[-\\frac{\\pi}{2},\\frac{\\pi}{2}]")).toBe(true);
     expect(checkAnswer(spec, "(-\\infty,2]\\cup(5,3)")).toMatchObject({ reason: "unreadable" });
-    expect(checkAnswer(spec, "[-\\infty,2]")).toMatchObject({ message: "∞ is never included: use a round bracket." });
+    expect(checkAnswer(spec, "[-\\infty,2]")).toMatchObject({ message: "∞ is never included: use a round bracket" });
   });
   it("can require one notation", () => {
     expect(reason({ ...spec, notation: "interval" }, "x\\le2\\text{ or }3<x<5")).toBe("form");
@@ -283,8 +283,8 @@ describe("complex type", () => {
   it("needs a positive modulus and the principal argument", () => {
     const spec: AnswerSpec = { type: "complex", key: "-1-\\sqrt{3}i", form: ["polar"] };
     expect(ok(spec, "2\\operatorname{cis}\\left(-\\frac{2\\pi}{3}\\right)")).toBe(true);
-    expect(checkAnswer(spec, "2\\operatorname{cis}\\left(\\frac{4\\pi}{3}\\right)")).toMatchObject({ message: "Use the principal argument, −π < θ ≤ π." });
-    expect(checkAnswer(spec, "-2\\operatorname{cis}\\left(\\frac{\\pi}{3}\\right)")).toMatchObject({ message: "The modulus r must be positive." });
+    expect(checkAnswer(spec, "2\\operatorname{cis}\\left(\\frac{4\\pi}{3}\\right)")).toMatchObject({ message: "Use the principal argument, −π < θ ≤ π" });
+    expect(checkAnswer(spec, "-2\\operatorname{cis}\\left(\\frac{\\pi}{3}\\right)")).toMatchObject({ message: "The modulus r must be positive" });
     expect(ok({ type: "complex", key: "-2", form: ["exponential"] }, "2e^{i\\pi}")).toBe(true);
     expect(ok({ ...spec, principal: false }, "2\\operatorname{cis}\\left(\\frac{4\\pi}{3}\\right)")).toBe(true);
   });

@@ -200,7 +200,7 @@
       const feats = featuresOf(p.answer as AnswerSpec);
       const given = isChoice(p.answer) ? (p.answer.type === "mcq" ? (st.choice[0] ?? "") : st.choice) : feats ? featureAnswers(st) : st.answer;
       if ((typeof given === "string" && !given.trim()) || (Array.isArray(given) && (given.length === 0 || (feats && given.some((g) => !g.trim()))))) {
-        st.message = "Enter an answer first.";
+        st.message = "Enter an answer first";
         return;
       }
       const key = answerKey(i, st);
@@ -219,9 +219,9 @@
         const left = allowedFor(i) - st.attempts;
         if (iterate) {
           st.tried = [...st.tried, key];
-          st.message = `${verdict.message} Attempt ${st.attempts}`;
+          st.message = `${verdict.message}, attempt ${st.attempts}`;
           if (!stuckShown && !st.done && left > 0 && st.attempts >= normalLimit(i)) stuckShown = true;
-        } else st.message = left > 0 ? `${verdict.message} ${left} attempt${left === 1 ? "" : "s"} left.` : verdict.message;
+        } else st.message = left > 0 ? `${verdict.message}, ${left} attempt${left === 1 ? "" : "s"} left` : verdict.message;
         if (left <= 0) st.done = true;
       }
       // Once a feature-entry part is over, show which features were right.

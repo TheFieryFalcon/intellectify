@@ -73,7 +73,7 @@ export type Verdict =
   | { correct: true }
   | { correct: false; reason: "not-equivalent" | "form" | "unreadable" | "unknown-symbol" | "shape"; message: string };
 
-const WRONG: Verdict = { correct: false, reason: "not-equivalent", message: "Not correct." };
+const WRONG: Verdict = { correct: false, reason: "not-equivalent", message: "Incorrect" };
 const DEFAULT_TOL = 1e-9;
 
 /** Deterministic PRNG so the same answer always gets the same verdict. */
@@ -113,7 +113,7 @@ function parseStudent(latex: string): Parsed {
   try {
     return { ok: true, json: parseLatex(latex) };
   } catch (err) {
-    if (err instanceof ParseError) return { ok: false, verdict: { correct: false, reason: "unreadable", message: "We couldn't read that answer. Check the brackets and symbols." } };
+    if (err instanceof ParseError) return { ok: false, verdict: { correct: false, reason: "unreadable", message: "Couldn't read that, check the brackets and symbols" } };
     throw err;
   }
 }
@@ -121,7 +121,7 @@ function parseStudent(latex: string): Parsed {
 /** Reject symbols the question doesn't define (catches typos like "x" for "t"). */
 function unknownSymbolVerdict(student: MathJson, allowed: Set<string>): Verdict | null {
   for (const s of freeSymbols(student)) {
-    if (!allowed.has(s)) return { correct: false, reason: "unknown-symbol", message: `Your answer uses "${s}", which isn't part of this question.` };
+    if (!allowed.has(s)) return { correct: false, reason: "unknown-symbol", message: `Your answer uses "${s}", which isn't part of this question` };
   }
   return null;
 }
@@ -234,14 +234,14 @@ function checkDecimal(spec: NumericSpec, answer: string, student: MathJson, key:
   const rounds = (s !== 0 || k === 0) && Math.abs(s - k) <= 0.5 * 10 ** -dp + 1e-12 * Math.max(1, Math.abs(k));
   if (spec.rounding === "money") return dp === 2 && rounds ? formMsg() : rounds || equal ? MONEY : WRONG;
   const kp = keyPlaces(k);
-  if (equal) return kp !== null && dp > kp ? { correct: false, reason: "form", message: "Leave off the trailing zeros." } : formMsg();
+  if (equal) return kp !== null && dp > kp ? { correct: false, reason: "form", message: "Leave off the trailing zeros" } : formMsg();
   if (!rounds) return WRONG;
   // The key needs rounding: exactly `places`.
-  if (kp === null || kp > places) return dp === places ? formMsg() : { correct: false, reason: "form", message: `Round to ${places} decimal places.` };
+  if (kp === null || kp > places) return dp === places ? formMsg() : { correct: false, reason: "form", message: `Round to ${places} decimal places` };
   return WRONG;
 }
 
-const MONEY: Verdict = { correct: false, reason: "form", message: "Give money to 2 decimal places." };
+const MONEY: Verdict = { correct: false, reason: "form", message: "Give money to 2 decimal places" };
 
 /** A numeric answer that must end with its unit: the value is checked as usual, then the unit. */
 function checkWithUnit(spec: NumericSpec & { unit: string }, answer: string): Verdict {
@@ -249,9 +249,9 @@ function checkWithUnit(spec: NumericSpec & { unit: string }, answer: string): Ve
   const bare: NumericSpec = { ...spec, unit: undefined };
   if (unit === null) {
     const v = checkAnswer(bare, answer);
-    return v.correct ? { correct: false, reason: "form", message: "Include the units." } : v;
+    return v.correct ? { correct: false, reason: "form", message: "Include the units" } : v;
   }
-  if (unit !== spec.unit) return { correct: false, reason: "form", message: `Give the answer in ${unitName(spec.unit)}.` };
+  if (unit !== spec.unit) return { correct: false, reason: "form", message: `Give the answer in ${unitName(spec.unit)}` };
   return checkAnswer(bare, value);
 }
 
@@ -285,7 +285,7 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
       const key = typeof spec.key === "number" ? spec.key : parseLatex(spec.key);
       if (spec.sigFigs !== undefined) {
         const sf = sigFigsOf(answer);
-        if (sf !== spec.sigFigs) return { correct: false, reason: "form", message: `Give the answer to ${spec.sigFigs} significant figures.` };
+        if (sf !== spec.sigFigs) return { correct: false, reason: "form", message: `Give the answer to ${spec.sigFigs} significant figures` };
         const k = evaluate(key);
         const s = evaluate(student);
         const unit = Math.pow(10, Math.floor(Math.log10(Math.abs(k.re) || 1)) - spec.sigFigs + 1);
@@ -306,13 +306,13 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
     case "equation": {
       const unknown = unknownSymbolVerdict(student, allowed);
       if (unknown) return unknown;
-      if (head(student) !== "Equal") return { correct: false, reason: "shape", message: "Write your answer as an equation." };
+      if (head(student) !== "Equal") return { correct: false, reason: "shape", message: "Write your answer as an equation" };
       return equivalentEquation(student, parseLatex(spec.key), vars, spec.tolerance) ? formMsg() : WRONG;
     }
 
     case "vector": {
       const comps = vectorComponents(student, spec.key.length);
-      if (!comps) return { correct: false, reason: "shape", message: `Give a vector with ${spec.key.length} components.` };
+      if (!comps) return { correct: false, reason: "shape", message: `Give a vector with ${spec.key.length} components` };
       const unknown = comps.map((c) => unknownSymbolVerdict(c, allowed)).find(Boolean);
       if (unknown) return unknown;
       return comps.every((c, i) => equivalent(c, parseLatex(spec.key[i]!), vars, { tolerance: spec.tolerance })) ? formMsg() : WRONG;
@@ -321,7 +321,7 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
     case "matrix": {
       const rows = matrixRows(student);
       if (!rows || rows.length !== spec.key.length || rows.some((r, i) => r.length !== spec.key[i]!.length)) {
-        return { correct: false, reason: "shape", message: `Give a ${spec.key.length} × ${spec.key[0]?.length ?? 0} matrix.` };
+        return { correct: false, reason: "shape", message: `Give a ${spec.key.length} × ${spec.key[0]?.length ?? 0} matrix` };
       }
       const ok = rows.every((r, i) => r.every((c, j) => equivalent(c, parseLatex(spec.key[i]![j]!), vars, { tolerance: spec.tolerance })));
       return ok ? formMsg() : WRONG;
@@ -330,7 +330,7 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
     case "set":
     case "list": {
       const items = listElements(student) ?? [unwrap(student)];
-      if (items.length !== spec.key.length) return { correct: false, reason: "shape", message: `Expected ${spec.key.length} item${spec.key.length === 1 ? "" : "s"}.` };
+      if (items.length !== spec.key.length) return { correct: false, reason: "shape", message: `Expected ${spec.key.length} item${spec.key.length === 1 ? "" : "s"}` };
       const ok = matchElements(items, spec.key, spec.element, vars, spec.tolerance, spec.type === "list");
       return ok ? formMsg() : WRONG;
     }
@@ -411,13 +411,13 @@ function checkInterval(spec: Extract<AnswerSpec, { type: "interval" }>, answer: 
   try {
     given = parseSet(answer, v);
   } catch (err) {
-    if (err instanceof IntervalError) return { correct: false, reason: "unreadable", message: `${err.message[0]!.toUpperCase()}${err.message.slice(1)}.` };
+    if (err instanceof IntervalError) return { correct: false, reason: "unreadable", message: `${err.message[0]!.toUpperCase()}${err.message.slice(1)}` };
     throw err;
   }
   const key = parseSet(spec.key, v);
   if (!sameSet(given.intervals, key.intervals, spec.tolerance)) return WRONG;
   if (spec.notation && given.notation !== spec.notation) {
-    return { correct: false, reason: "form", message: spec.notation === "interval" ? "Give the answer in interval notation." : `Give the answer as an inequality in ${v}.` };
+    return { correct: false, reason: "form", message: spec.notation === "interval" ? "Give the answer in interval notation" : `Give the answer as an inequality in ${v}` };
   }
   return { correct: true };
 }
@@ -439,8 +439,8 @@ function polarParts(e: MathJson): string | null {
     return null;
   }
   const r = value.div(new Complex(Math.cos(t), Math.sin(t)));
-  if (!(r.re > 0 && Math.abs(r.im) < 1e-9 * Math.max(1, r.re))) return "The modulus r must be positive.";
-  if (t <= -Math.PI + 1e-12 || t > Math.PI + 1e-12) return "Use the principal argument, −π < θ ≤ π.";
+  if (!(r.re > 0 && Math.abs(r.im) < 1e-9 * Math.max(1, r.re))) return "The modulus r must be positive";
+  if (t <= -Math.PI + 1e-12 || t > Math.PI + 1e-12) return "Use the principal argument, −π < θ ≤ π";
   return null;
 }
 

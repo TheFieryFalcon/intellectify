@@ -125,7 +125,7 @@ function inequality(src: string, variable: string): Interval {
 /** One piece of interval notation: (a, b), [a, b), (−∞, a], … */
 function piece(src: string): Interval {
   const m = src.match(/^([[(])(.*)([\])])$/s);
-  if (!m) throw new IntervalError(`write "${src}" in interval notation, e.g. (1, 3]`);
+  if (!m) throw new IntervalError(`write "${src}" in interval notation, like (1, 3]`);
   const ends = splitTop(m[2]!, /,/);
   if (ends.length !== 2) throw new IntervalError("an interval has two endpoints");
   const lo = endpoint(ends[0]!);
