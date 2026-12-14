@@ -152,7 +152,7 @@
 
     {#if step === "placement"}
     <fieldset class="field">
-      <legend>Which year are you in?</legend>
+      <legend>Year</legend>
       <div class="sources years" role="radiogroup">
         {#each [10, 11, 12] as const as y (y)}
           <label class="source" class:on={studentYear === y}>
