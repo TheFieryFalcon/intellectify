@@ -397,4 +397,19 @@ describe("site themes (SPEC §13.8)", () => {
       }
     }
   });
+  it("give difficulty colors for the theme's scheme that pass 4.5:1 on its surfaces and chip tint", async () => {
+    const { themeTokens, contrast, STEP_COLORS } = await import("../src/economy.js");
+    const tint = (a: string, b: string) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * 0.12 + parseInt(b.slice(i, i + 2), 16) * 0.88).toString(16).padStart(2, "0")).join("")}`;
+    expect(themeTokens({ kind: "theme", hue: 225, sat: 0.5, mode: "dark" }).light.scheme).toBe("dark");
+    expect(themeTokens({ kind: "theme", hue: 225, sat: 0.5 }).light.scheme).toBe("light");
+    for (let hue = 0; hue < 360; hue += 15) {
+      for (const sat of [0, 0.3, 0.7, 1]) {
+        for (const t of Object.values(themeTokens({ kind: "theme", hue, sat }))) {
+          for (const step of STEP_COLORS[t.scheme]) {
+            for (const bg of [t.bg, t.surface, t.region, tint(step, t.surface)]) expect(contrast(step, bg)).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
 });

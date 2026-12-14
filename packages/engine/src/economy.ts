@@ -940,6 +940,8 @@ export function mergeEconomy(mine: EconomyState, saved: EconomyState): EconomySt
 /* ───────────────────────── Site themes (SPEC §13.8) ───────────────────────── */
 
 export interface ThemeTokens {
+  /** Whether the surfaces are light or dark: picks the difficulty and tier colors (STEP_COLORS). */
+  scheme: "light" | "dark";
   bg: string;
   surface: string;
   region: string;
@@ -981,6 +983,15 @@ function reach(h: number, s: number, from: number, to: number, bgs: string[], ne
 }
 
 /**
+ * The difficulty and tier colors, steps 1 to 6 (SPEC §16.1), for light and dark surfaces. Mirrored in app.css
+ * for the default theme; an equipped theme uses the set for its scheme.
+ */
+export const STEP_COLORS: Record<ThemeTokens["scheme"], readonly string[]> = {
+  light: ["#2a7047", "#1b64a3", "#7a5800", "#a84508", "#b3223a", "#7a3fbf"],
+  dark: ["#5cc28a", "#64a9f0", "#ddb53b", "#f0904f", "#f27a8f", "#b48cff"],
+};
+
+/**
  * A site theme's tokens for light and dark pages, derived from its hue so every one passes WCAG AA:
  * ink 7:1, muted text and the accent 4.5:1 on the background, surfaces and regions.
  */
@@ -996,6 +1007,7 @@ export function themeTokens(style: CosmeticStyle): { light: ThemeTokens; dark: T
     const bgs = [bg, surface, region];
     const accent = reach(ah, as, 0.5, 0.15, bgs, 4.6);
     return {
+      scheme: "light",
       bg, surface, region,
       line: hsl(h, s * 0.3, 0.88),
       edge: hsl(h, s * 0.25, 0.76),
@@ -1014,6 +1026,7 @@ export function themeTokens(style: CosmeticStyle): { light: ThemeTokens; dark: T
     const bgs = [bg, surface, region];
     const accent = reach(ah, as, 0.6, 0.9, bgs, 4.6);
     return {
+      scheme: "dark",
       bg, surface, region,
       line: hsl(h, s * 0.25, 0.18),
       edge: hsl(h, s * 0.2, 0.28),

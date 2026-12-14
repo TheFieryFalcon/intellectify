@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import { contrast, COSMETIC_SLOTS, RARITIES, themeTokens, type CardDef, type EconomyConfig, type TheoremId } from "@intellectify/engine";
+import { contrast, COSMETIC_SLOTS, RARITIES, STEP_COLORS, themeTokens, type CardDef, type EconomyConfig, type TheoremId } from "@intellectify/engine";
 import type { AchievementT } from "./achievements.js";
 
 const THEOREM_IDS: TheoremId[] = ["successor", "distributive", "geometric", "ivt", "euler", "binomial", "harmonic", "pigeonhole", "lln", "golden", "recurrence"];
@@ -209,6 +209,7 @@ export function loadEconomy(contentDir: string, skillIds: Set<string>, achieveme
     for (const [mode, t] of Object.entries(themeTokens(c.style))) {
       for (const bg of [t.bg, t.surface, t.region]) {
         if (contrast(t.ink, bg) < 7 || contrast(t.muted, bg) < 4.5 || contrast(t.accent, bg) < 4.5) e(`color ${c.id}: fails contrast in ${mode} mode`);
+        if (STEP_COLORS[t.scheme].some((s) => contrast(s, bg) < 4.5)) e(`color ${c.id}: difficulty colors fail contrast in ${mode} mode`);
       }
       if (contrast(t.onAccent, t.accent) < 4.5) e(`color ${c.id}: text on its accent fails contrast in ${mode} mode`);
     }

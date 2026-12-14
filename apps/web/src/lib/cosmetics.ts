@@ -2,7 +2,7 @@
  * Every cosmetic by slot (SPEC §13.8–13.9): shop items, Axiom cosmetics, era frames and titles, with the
  * condition a locked one shows ("Axiom Union, 500 k∴", "Machine Age set", "Achievement: Keystone").
  */
-import { lemmasShort, themeTokens, type CosmeticSlot, type CosmeticStyle, type EconomyConfig, type ThemeTokens } from "@intellectify/engine";
+import { lemmasShort, STEP_COLORS, themeTokens, type CosmeticSlot, type CosmeticStyle, type EconomyConfig, type ThemeTokens } from "@intellectify/engine";
 import type { TitleInfo } from "./titles.svelte";
 
 export interface CosmeticEntry {
@@ -43,14 +43,14 @@ export function catalogue(cfg: EconomyConfig, titles: Record<string, TitleInfo>)
 /** A locked era's condition: "Build an Academy", "Build a House of Wisdom" (SPEC §13.7). */
 export const buildLabel = (institute: string) => `Build ${/^[AEIOU]/.test(institute) ? "an" : "a"} ${institute}`;
 
-/** A theme's tokens as CSS custom properties, for :root or a preview box. */
+/** A theme's tokens as CSS custom properties, for :root or a preview box, with the step colors for its scheme. */
 export function themeVars(t: ThemeTokens): string {
-  return `--bg:${t.bg};--surface:${t.surface};--region:${t.region};--line:${t.line};--edge:${t.edge};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-soft:${t.accentSoft};--on-accent:${t.onAccent};--track:${t.track};--unranked:${t.bg};`;
+  const steps = STEP_COLORS[t.scheme].map((c, i) => `--step-${i + 1}:${c};`).join("");
+  return `${steps}--bg:${t.bg};--surface:${t.surface};--region:${t.region};--line:${t.line};--edge:${t.edge};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-soft:${t.accentSoft};--on-accent:${t.onAccent};--track:${t.track};--unranked:${t.bg};`;
 }
 /** The stylesheet that applies an equipped theme to the whole site, light and dark (SPEC §13.8), and to
  *  .site-look boxes inside the archive hub. */
 export function themeCss(style: CosmeticStyle): string {
   const t = themeTokens(style);
-  const dark = style.mode === "dark";
-  return `:root:root,.site-look.site-look{${themeVars(t.light)}color-scheme:${dark ? "dark" : "light"}}@media (prefers-color-scheme: dark){:root:root,.site-look.site-look{${themeVars(t.dark)}color-scheme:dark}}`;
+  return `:root:root,.site-look.site-look{${themeVars(t.light)}color-scheme:${t.light.scheme}}@media (prefers-color-scheme: dark){:root:root,.site-look.site-look{${themeVars(t.dark)}color-scheme:dark}}`;
 }
