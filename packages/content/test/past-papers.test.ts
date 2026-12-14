@@ -83,3 +83,15 @@ describe("past paper drafts (SPEC §8.7)", async () => {
     expect(checkPaper(back, "2025.yaml", ctx)).toEqual([]);
   });
 });
+
+describe("past paper drafts: streamed replies", async () => {
+  const { readStream } = await import("../src/past-paper-draft");
+  const body = (lines: string[]) => ({ body: new Response(lines.join("\n\n") + "\n\n").body });
+  const chunk = (content: string) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}`;
+  it("joins the answer and drops the model's thought summaries", async () => {
+    expect(await readStream(body([chunk("<thought>**Plan**\nchecking"), chunk(" more</thought>```yaml\nid: one"), chunk("\n```"), "data: [DONE]"]))).toBe("```yaml\nid: one\n```");
+  });
+  it("throws when the stream is cut off, so the request is retried", async () => {
+    await expect(readStream(body([chunk("```yaml\nid: one")]))).rejects.toThrow(/ended early/);
+  });
+});

@@ -115,23 +115,53 @@ interface Msg { role: "user" | "assistant"; content: string | object[] }
 async function ask(model: string, messages: Msg[]): Promise<string> {
   const key = process.env.GEMINI_API_KEY ?? "supplied-by-proxy";
   for (let wait = 20; ; wait *= 2) {
-    // A dropped connection is retried like an overloaded model.
+    // Streamed, with the model's thought summaries, so data keeps flowing while it thinks: a long silent
+    // request is dropped upstream. A dropped connection is retried like an overloaded model.
     const res = await fetch(GEMINI_ENDPOINT, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, messages, reasoning_effort: "high", max_tokens: 65536 }),
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: 65536,
+        stream: true,
+        stream_options: { include_usage: true },
+        extra_body: { google: { thinking_config: { include_thoughts: true, thinking_level: "high" } } },
+      }),
     }).catch((e: Error) => ({ status: 0, ok: false, text: async () => e.message }) as unknown as Response);
-    if ((res.status === 0 || res.status === 429 || res.status >= 500) && wait <= 640) {
-      console.error(`  ${res.status || "connection lost"}, retrying in ${wait}s`);
+    const reply = res.ok ? await readStream(res).catch(() => null) : null;
+    if (reply === null && (res.ok || res.status === 0 || res.status === 429 || res.status >= 500) && wait <= 640) {
+      console.error(`  ${res.ok ? "stream cut off" : res.status || "connection lost"}, retrying in ${wait}s`);
       await new Promise((r) => setTimeout(r, wait * 1000));
       continue;
     }
-    if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 500)}`);
-    const body = (await res.json()) as { choices: { message: { content: string }; finish_reason: string }[]; usage?: { prompt_tokens: number; completion_tokens: number } };
-    const c = body.choices[0]!;
-    console.error(`  ${body.usage?.prompt_tokens ?? "?"} in, ${body.usage?.completion_tokens ?? "?"} out, ${c.finish_reason}`);
-    return c.message.content;
+    if (reply === null) throw new Error(`Gemini ${res.status}: ${(await res.text().catch(() => "")).slice(0, 500)}`);
+    return reply;
   }
+}
+
+/** The answer in a streamed reply, without the <thought> summaries. Throws if the stream ends early. */
+export async function readStream(res: { body: ReadableStream<Uint8Array> | null }): Promise<string> {
+  let text = "", buf = "", usage: { prompt_tokens?: number; completion_tokens?: number } | undefined, finish = "", done = false;
+  const decoder = new TextDecoder();
+  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    buf += decoder.decode(chunk, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim();
+      if (data === "[DONE]") { done = true; continue; }
+      const j = JSON.parse(data) as { choices?: { delta?: { content?: string }; finish_reason?: string }[]; usage?: typeof usage };
+      text += j.choices?.[0]?.delta?.content ?? "";
+      finish = j.choices?.[0]?.finish_reason ?? finish;
+      usage = j.usage ?? usage;
+    }
+  }
+  if (!done) throw new Error("stream ended early");
+  console.error(`  ${usage?.prompt_tokens ?? "?"} in, ${usage?.completion_tokens ?? "?"} out, ${finish || "stop"}`);
+  return text.replace(/<thought>[\s\S]*?<\/thought>/g, "").trim();
 }
 
 /** The YAML inside the reply's fence (or the whole reply, if it has none). */
