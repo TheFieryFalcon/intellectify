@@ -1,0 +1,454 @@
+# Areas between curves and numerical integration (4.1.5, 4.1.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.integration.areas.line-and-parabola
+  title: "Area Between y = ax and y = x²"
+  skills: { primary: spec.integration.areas }
+  subsection: "Area between two curves"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { a: 3, ans: '\frac{9}{2}' }
+    - { a: 4, ans: '\frac{32}{3}' }
+    - { a: 5, ans: '\frac{125}{6}' }
+    - { a: 6, ans: '36' }
+  stem: |
+    Find the area enclosed by $y = {{a}}x$ and $y = x^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    They meet where $x^2 = {{a}}x$: $x = 0$ and $x = {{a}}$. The line is on top between them, so the area is
+    $$\int_0^{ {{a}} } \left({{a}}x - x^2\right)dx = \left[\frac{ {{a}}x^2}{2} - \frac{x^3}{3}\right]_0^{ {{a}} } = {{ans}}.$$
+  verify: |
+    def answers(a, ans):
+        x = symbols("x")
+        r = sorted(solve(a*x - x**2, x))
+        return {"a": Integral(Abs(a*x - x**2), (x, r[0], r[-1])).evalf(30)}
+
+- id: spec.integration.areas.parabola-and-the-y-axis
+  title: "Area Between x = k² − y² and the y-Axis"
+  skills: { primary: spec.integration.areas }
+  subsection: "Areas against the y-axis"
+  rating: 1180
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { k: 1, k2: 1, ans: '\frac{4}{3}' }
+    - { k: 3, k2: 9, ans: '36' }
+    - { k: 4, k2: 16, ans: '\frac{256}{3}' }
+  stem: |
+    Find the area enclosed by the curve $x = {{k2}} - y^2$ and the $y$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    The curve meets the $y$-axis ($x = 0$) at $y = \pm {{k}}$, and $x \ge 0$ between. With horizontal strips,
+    $$\int_{-{{k}}}^{ {{k}} } \left({{k2}} - y^2\right)dy = {{ans}}.$$
+  verify: |
+    def answers(k, k2, ans):
+        y = symbols("y")
+        return {"a": integrate(k**2 - y**2, (y, -k, k))}
+
+- id: spec.integration.areas.area-under-a-bell-curve
+  title: "Area Under y = e^(−x²) From 0 to 1"
+  skills: { primary: spec.integration.areas }
+  subsection: "Numerical integration with technology"
+  rating: 1150
+  requiresCalculator: true
+  responseSkills: { calculation: 1100 }
+  stem: |
+    The function $e^{-x^2}$ has no antiderivative that can be written with the usual functions. Use a calculator to find the area under $y = e^{-x^2}$ from $x = 0$ to $x = 1$, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.746824132812427' }
+  solution: |
+    $e^{-x^2} > 0$, so the area is $\displaystyle\int_0^1 e^{-x^2}\,dx \approx 0.7468$, which is $0.75$ to 2 decimal places.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": Integral(exp(-x**2), (x, 0, 1)).evalf(30)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.integration.areas.between-sin-and-cos
+  title: "Area Between y = sin x and y = cos x From π/4 to 5π/4"
+  skills: { primary: spec.integration.areas }
+  subsection: "Area between two curves"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find the area enclosed by $y = \sin x$ and $y = \cos x$ between $x = \dfrac{\pi}{4}$ and $x = \dfrac{5\pi}{4}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\sqrt{2}', form: [exact] }
+  solution: |
+    The curves meet at $x = \dfrac{\pi}{4}$ and $x = \dfrac{5\pi}{4}$, and $\sin x$ is on top between them. So the area is
+    $$\Big[-\cos x - \sin x\Big]_{\pi/4}^{5\pi/4} = \left(\tfrac{\sqrt{2}}{2} + \tfrac{\sqrt{2}}{2}\right) - \left(-\tfrac{\sqrt{2}}{2} - \tfrac{\sqrt{2}}{2}\right) = 2\sqrt{2}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sin(x) - cos(x), (x, pi/4, 5*pi/4))}
+
+- id: spec.integration.areas.parabola-and-line-in-y
+  title: "Area Between x = y² and x = y + 2"
+  skills: { primary: spec.integration.areas }
+  subsection: "Areas against the y-axis"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Find the area enclosed by $x = y^2$ and $x = y + 2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{9}{2}' }
+  solution: |
+    They meet where $y^2 = y + 2$: $(y - 2)(y + 1) = 0$, so $y = -1$ and $y = 2$. The line is on the right between them:
+    $$\int_{-1}^{2} \left(y + 2 - y^2\right)dy = \left(2 + 4 - \tfrac{8}{3}\right) - \left(\tfrac{1}{2} - 2 + \tfrac{1}{3}\right) = \frac{9}{2}.$$
+  verify: |
+    def answers():
+        y = symbols("y")
+        return {"a": integrate(y + 2 - y**2, (y, -1, 2))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: three crossing points, so two pieces (equal by symmetry); nearest anchor: a three-set Venn count (1420), less.
+- id: spec.integration.areas.cubic-and-line
+  title: "Area Enclosed by y = x³ and y = 4x"
+  skills: { primary: spec.integration.areas }
+  subsection: "Curves that cross"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    Find the total area enclosed by $y = x^3$ and $y = 4x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    They meet where $x^3 = 4x$: $x = -2, 0, 2$. On $(0, 2)$ the line is on top; on $(-2, 0)$ the cubic is. The two pieces are equal by symmetry through the origin, so the area is
+    $$2\int_0^2 \left(4x - x^3\right)dx = 2(8 - 4) = 8.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(Abs(4*x - x**3), (x, -2, 2))}
+
+# Rating: no antiderivative of ln x is taught, so the student must switch to horizontal strips with x = e^y; nearest anchor: a three-set Venn count (1420).
+- id: spec.integration.areas.log-curve-against-the-y-axis
+  title: "Area Between y = ln x and the y-Axis From y = 0 to y = 1"
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1420
+  responseSkills: { calculation: 1370, synthesis: 1400 }
+  stem: |
+    Find the area of the region bounded by $y = \ln x$, the $y$-axis, and the lines $y = 0$ and $y = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: 'e - 1', form: [exact] }
+  solution: |
+    The curve is $x = e^y$. A horizontal strip at height $y$ runs from the $y$-axis to $x = e^y$, so the area is
+    $$\int_0^1 e^y\,dy = e - 1.$$
+  verify: |
+    def answers():
+        y = symbols("y")
+        return {"a": integrate(exp(y), (y, 0, 1))}
+
+# Rating: vertical strips need two pieces (the bottom edge changes at x = 2); horizontal strips need one, and choosing them is the step; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.areas.root-curve-line-and-axis
+  title: "Area Bounded by y = √x, y = x − 2 and the x-Axis"
+  skills: { primary: spec.integration.areas }
+  subsection: "Areas against the y-axis"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Find the area of the region bounded by $y = \sqrt{x}$, $y = x - 2$ and the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{10}{3}' }
+  solution: |
+    $\sqrt{x} = x - 2$ at $x = 4$ ($y = 2$); the line meets the $x$-axis at $x = 2$. With vertical strips the bottom edge changes at $x = 2$, so use horizontal strips: for $0 \le y \le 2$, $x$ runs from $y^2$ (the curve) to $y + 2$ (the line):
+    $$\int_0^2 \left(y + 2 - y^2\right)dy = 2 + 4 - \frac{8}{3} = \frac{10}{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sqrt(x), (x, 0, 2)) + integrate(sqrt(x) - (x - 2), (x, 2, 4))}
+
+# Rating: the crossing points need a calculator, then a definite integral between them; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.areas.exponential-and-parabola
+  title: "Area Between y = eˣ and y = 4 − x²"
+  skills: { primary: spec.integration.areas }
+  subsection: "Numerical integration with technology"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390 }
+  stem: |
+    Find the area enclosed by $y = e^x$ and $y = 4 - x^2$, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '6.42768737645733' }
+  solution: |
+    Solving $e^x = 4 - x^2$ on a calculator gives $x \approx -1.9646$ and $x \approx 1.0580$, and the parabola is on top between them (at $x = 0$: $4 > 1$). Then
+    $$\int_{-1.9646}^{1.0580} \left(4 - x^2 - e^x\right)dx \approx 6.43.$$
+    (Store the crossing points without rounding before integrating.)
+  verify: |
+    def answers():
+        x = symbols("x")
+        a = nsolve(exp(x) - 4 + x**2, x, -2)
+        b = nsolve(exp(x) - 4 + x**2, x, 1)
+        return {"a": Integral(4 - x**2 - exp(x), (x, a, b)).evalf(30)}
+
+# Rating: the difference cos²x − sin²x is −cos 2x by an identity, and the curves meet at π/4 and 3π/4; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.areas.sin-squared-and-cos-squared
+  title: "Area Between y = sin²x and y = cos²x"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.trig-identities] }
+  subsection: "Area between two curves"
+  rating: 1440
+  responseSkills: { calculation: 1390, synthesis: 1420 }
+  stem: |
+    Find the area enclosed by $y = \sin^2 x$ and $y = \cos^2 x$ between $x = \dfrac{\pi}{4}$ and $x = \dfrac{3\pi}{4}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The curves meet where $\sin^2 x = \cos^2 x$, at $\tfrac{\pi}{4}$ and $\tfrac{3\pi}{4}$, and $\sin^2 x$ is on top between them (at $\tfrac{\pi}{2}$: $1 > 0$). Since $\sin^2 x - \cos^2 x = -\cos 2x$,
+    $$\int_{\pi/4}^{3\pi/4} -\cos 2x\,dx = \Big[-\tfrac{1}{2}\sin 2x\Big]_{\pi/4}^{3\pi/4} = \tfrac{1}{2} + \tfrac{1}{2} = 1.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(Abs(sin(x)**2 - cos(x)**2), (x, pi/4, 3*pi/4)).simplify()}
+
+# Rating: the curve crosses the axis at 0, so two pieces, each a log integral; nearest anchor: a three-set Venn count (1420), plus the log.
+- id: spec.integration.areas.crossing-log-integral
+  title: "Area Between y = x/(x² + 1) and the x-Axis From −1 to 2"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Curves that cross"
+  rating: 1440
+  responseSkills: { calculation: 1390, synthesis: 1420 }
+  stem: |
+    Find the total area between $y = \dfrac{x}{x^2 + 1}$ and the $x$-axis for $-1 \le x \le 2$, as a single logarithm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{2}\ln 10', form: [exact] }
+  solution: |
+    The curve is below the axis for $x < 0$ and above for $x > 0$. An antiderivative is $\tfrac{1}{2}\ln(x^2 + 1)$.
+    - On $[-1, 0]$ the integral is $0 - \tfrac{1}{2}\ln 2$, an area of $\tfrac{1}{2}\ln 2$.
+    - On $[0, 2]$ it is $\tfrac{1}{2}\ln 5 - 0 = \tfrac{1}{2}\ln 5$.
+
+    Total: $\tfrac{1}{2}\ln 2 + \tfrac{1}{2}\ln 5 = \tfrac{1}{2}\ln 10$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = x/(x**2 + 1)
+        return {"a": N(-integrate(f, (x, -1, 0)) + integrate(f, (x, 0, 2)), 30)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the area between the parabola and y = kx as a function of k, set equal to half the total; a cube root to solve; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.areas.line-halving-a-parabola
+  title: "The Line y = kx That Halves the Area Under y = 2x − x²"
+  skills: { primary: spec.integration.areas }
+  subsection: "Area between two curves"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The region between $y = 2x - x^2$ and the $x$-axis is split in two by the line $y = kx$, where $0 < k < 2$. Find $k$ so that the two parts have equal area.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '2 - \sqrt[3]{4}', form: [exact] }
+  solution: |
+    The whole region has area $\displaystyle\int_0^2 (2x - x^2)\,dx = \frac{4}{3}$.
+
+    The line meets the parabola where $kx = 2x - x^2$: $x = 0$ and $x = 2 - k$. The part between them has area
+    $$\int_0^{2 - k} \left((2 - k)x - x^2\right)dx = \frac{(2 - k)^3}{2} - \frac{(2 - k)^3}{3} = \frac{(2 - k)^3}{6}.$$
+    Setting this to $\tfrac{2}{3}$: $(2 - k)^3 = 4$, so $k = 2 - \sqrt[3]{4}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        k = symbols("k", real=True)
+        upper = integrate((2 - k)*x - x**2, (x, 0, 2 - k))
+        total = integrate(2*x - x**2, (x, 0, 2))
+        sol = [s for s in solve(upper - total/2, k) if s.is_real and 0 < s < 2]
+        return {"a": sol[0]}
+
+# Rating: the region is a loop of a curve given implicitly: split into y = ±x√(1 − x) and integrate by substitution; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.areas.loop-of-a-curve
+  title: "Area of the Loop of y² = x²(1 − x)"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.substitution] }
+  subsection: "Area between two curves"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    The curve $y^2 = x^2(1 - x)$ has a loop for $0 \le x \le 1$. Find the area enclosed by the loop.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{8}{15}' }
+  solution: |
+    For $0 \le x \le 1$ the loop is $y = \pm x\sqrt{1 - x}$, symmetric in the $x$-axis, so the area is $2\displaystyle\int_0^1 x\sqrt{1 - x}\,dx$.
+
+    With $u = 1 - x$: $du = -dx$, $x = 1 - u$, and the limits become 1 and 0:
+    $$2\int_0^1 (1 - u)u^{1/2}\,du = 2\left(\frac{2}{3} - \frac{2}{5}\right) = \frac{8}{15}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": 2*integrate(x*sqrt(1 - x), (x, 0, 1))}
+
+# Rating: x = tan⁻¹y can't be integrated with taught methods, so the area must be found as a rectangle minus the area under tan x; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.areas.tan-curve-against-the-y-axis
+  title: "Area Between y = tan x, the y-Axis and y = √3"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Areas against the y-axis"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    Find the area of the region bounded by $y = \tan x$, the $y$-axis and the line $y = \sqrt{3}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{3}\pi}{3} - \ln 2', form: [exact] }
+  solution: |
+    The curve reaches $y = \sqrt{3}$ at $x = \dfrac{\pi}{3}$. The region is the rectangle $0 \le x \le \dfrac{\pi}{3}$, $0 \le y \le \sqrt{3}$, minus the area under the curve:
+    $$\frac{\pi}{3}\cdot\sqrt{3} - \int_0^{\pi/3} \tan x\,dx = \frac{\sqrt{3}\pi}{3} - \Big[-\ln|\cos x|\Big]_0^{\pi/3} = \frac{\sqrt{3}\pi}{3} - \ln 2.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": N(integrate(sqrt(3) - tan(x), (x, 0, pi/3)), 30)}
+
+# Rating: no taught antiderivative of ln x, so ∫ ln x from 1 to e is found as a rectangle minus the area against the y-axis; nearest anchor: derangements of 5 (1600).
+- id: spec.integration.areas.integral-of-ln-without-an-antiderivative
+  title: "The Integral of ln x From 1 to e by Areas"
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    Find $\displaystyle\int_1^e \ln x\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The integral is the area under $y = \ln x$ from $x = 1$ to $x = e$, where $y$ runs from 0 to 1. The rectangle $0 \le x \le e$, $0 \le y \le 1$ has area $e$. It splits into that area and the region to the left of the curve, which is bounded by $x = e^y$ and the $y$-axis for $0 \le y \le 1$:
+    $$\int_0^1 e^y\,dy = e - 1.$$
+    So $\displaystyle\int_1^e \ln x\,dx = e - (e - 1) = 1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(log(x), (x, 1, E))}
+
+# Rating: the crossing points need a calculator, including one at a negative x that is easy to miss, and the top curve changes at x = 2; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.areas.power-and-exponential
+  title: "Total Area Enclosed by y = x² and y = 2ˣ"
+  skills: { primary: spec.integration.areas }
+  subsection: "Numerical integration with technology"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the total area of the regions enclosed by $y = x^2$ and $y = 2^x$, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3.46025122898747' }
+  solution: |
+    The curves meet at $x = 2$, $x = 4$ and, with a calculator, $x \approx -0.7667$. Between $-0.7667$ and $2$, $2^x$ is on top (at $x = 0$: $1 > 0$); between $2$ and $4$, $x^2$ is on top (at $x = 3$: $9 > 8$). So the total area is
+    $$\int_{-0.7667}^{2} \left(2^x - x^2\right)dx + \int_2^4 \left(x^2 - 2^x\right)dx \approx 3.46.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        c = nsolve(2**x - x**2, x, -0.7)
+        return {"a": (Integral(2**x - x**2, (x, c, 2)) + Integral(x**2 - 2**x, (x, 2, 4))).evalf(30)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: both areas as functions of k via the crossing at cos x = k/2 and a double-angle identity; they come out as perfect squares; several Tier 4 steps; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.areas.two-regions-in-ratio
+  title: "Choosing k So Two Regions Between y = sin 2x and y = k sin x Are in Ratio 9 : 1"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.trig-identities] }
+  subsection: "Curves that cross"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    For $0 < k < 2$, the curves $y = \sin 2x$ and $y = k\sin x$ for $0 \le x \le \pi$ enclose two regions: one where $\sin 2x$ is on top and one where $k\sin x$ is. Find $k$ so that the second region has 9 times the area of the first.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    They meet where $2\sin x\cos x = k\sin x$: at $x = 0$, $x = \pi$ and $\cos x = \tfrac{k}{2}$. Call that last point $c$, so $\cos c = \tfrac{k}{2}$ and $\cos 2c = 2\cos^2 c - 1 = \tfrac{k^2}{2} - 1$.
+
+    First region:
+    $$\int_0^c (\sin 2x - k\sin x)\,dx = \left(-\tfrac{1}{2}\cos 2c + k\cos c\right) - \left(-\tfrac{1}{2} + k\right) = \left(1 - \tfrac{k}{2}\right)^2.$$
+    Second region:
+    $$\int_c^{\pi} (k\sin x - \sin 2x)\,dx = \left(k + \tfrac{1}{2}\right) - \left(-k\cos c + \tfrac{1}{2}\cos 2c\right) = \left(1 + \tfrac{k}{2}\right)^2.$$
+    The ratio is 9 when $\dfrac{1 + k/2}{1 - k/2} = 3$: $1 + \tfrac{k}{2} = 3 - \tfrac{3k}{2}$, so $k = 1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        k = symbols("k", positive=True)
+        c = acos(k/2)
+        A1 = simplify(integrate(sin(2*x) - k*sin(x), (x, 0, c)))
+        A2 = simplify(integrate(k*sin(x) - sin(2*x), (x, c, pi)))
+        sol = [s for s in solve(A2 - 9*A1, k) if 0 < s < 2]
+        return {"a": sol[0]}
+
+# Rating: the region bounded by f⁻¹ can't be integrated directly, since f⁻¹ has no formula; it must be measured against the y-axis using f itself; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.integration.areas.inverse-with-no-formula
+  title: "Integrating the Inverse of x³ + x From 0 to 2"
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    Let $f(x) = x^3 + x$, which is one-to-one. Find $\displaystyle\int_0^2 f^{-1}(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{4}' }
+  solution: |
+    $f(0) = 0$ and $f(1) = 2$, so $f^{-1}$ runs from 0 to 1 as $x$ runs from 0 to 2, and $f^{-1}(x) \ge 0$ there.
+
+    The integral is the area under $y = f^{-1}(x)$, which is the curve $x = f(y)$. That area plus the area between $x = f(y)$ and the $y$-axis, for $0 \le y \le 1$, fills the rectangle $0 \le x \le 2$, $0 \le y \le 1$. So
+    $$\int_0^2 f^{-1}(x)\,dx = 2 - \int_0^1 (y^3 + y)\,dy = 2 - \frac{3}{4} = \frac{5}{4}.$$
+  verify: |
+    import mpmath
+    def answers():
+        mpmath.mp.dps = 30
+        inv = lambda s: mpmath.findroot(lambda t: t**3 + t - s, 0.5)
+        return {"a": Float(str(mpmath.quad(inv, [0, 2])), 30)}
+
+# Rating: horizontal strips from the parabola to the circle, then an untaught substitution y = 2 sin θ; several Tier 4 steps; nearest anchor: when two reflections through the origin commute (1700), more.
+- id: spec.integration.areas.inside-circle-and-parabola
+  title: "Area Inside Both x² + y² = 4 and y² = 3x"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.substitution, spec.integration.trig-identities] }
+  subsection: "Areas against the y-axis"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    Find the area of the region inside the circle $x^2 + y^2 = 4$ and to the right of the parabola $y^2 = 3x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4\pi}{3} + \frac{\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    They meet where $x^2 + 3x = 4$, so $x = 1$ (the other root is negative) and $y = \pm\sqrt{3}$. Use horizontal strips: for $-\sqrt{3} \le y \le \sqrt{3}$, $x$ runs from $\tfrac{y^2}{3}$ to $\sqrt{4 - y^2}$.
+    $$\text{Area} = \int_{-\sqrt{3}}^{\sqrt{3}} \sqrt{4 - y^2}\,dy - \int_{-\sqrt{3}}^{\sqrt{3}} \frac{y^2}{3}\,dy.$$
+    The second integral is $\dfrac{2\sqrt{3}}{3}$. For the first, let $y = 2\sin\theta$, $dy = 2\cos\theta\,d\theta$, with $\theta$ from $-\tfrac{\pi}{3}$ to $\tfrac{\pi}{3}$:
+    $$\int_{-\pi/3}^{\pi/3} 4\cos^2\theta\,d\theta = \Big[2\theta + \sin 2\theta\Big]_{-\pi/3}^{\pi/3} = \frac{4\pi}{3} + \sqrt{3}.$$
+    So the area is $\dfrac{4\pi}{3} + \sqrt{3} - \dfrac{2\sqrt{3}}{3} = \dfrac{4\pi}{3} + \dfrac{\sqrt{3}}{3}$.
+  verify: |
+    def answers():
+        y = symbols("y")
+        return {"a": integrate(sqrt(4 - y**2) - y**2/3, (y, -sqrt(3), sqrt(3)))}
+
+# Rating: the area of a curve given implicitly, by solving for y and an unprompted substitution x = sin³θ that leads to a product of powers; several Tier 4 steps and an idea; nearest anchor: a² + b² = 3c² has no solutions (1800).
+- id: spec.integration.areas.area-inside-a-star-curve
+  title: "Area Inside x^(2/3) + y^(2/3) = 1"
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.substitution, spec.integration.trig-identities] }
+  subsection: "Area between two curves"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790, synthesis: 1780 }
+  stem: |
+    Find the area enclosed by the curve $x^{2/3} + y^{2/3} = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{3\pi}{8}', form: [exact] }
+  solution: |
+    The curve is symmetric in both axes, so the area is $4\displaystyle\int_0^1 \left(1 - x^{2/3}\right)^{3/2}dx$.
+
+    Let $x = \sin^3\theta$ for $0 \le \theta \le \tfrac{\pi}{2}$. Then $dx = 3\sin^2\theta\cos\theta\,d\theta$ and $1 - x^{2/3} = \cos^2\theta$, so the integrand becomes $\cos^3\theta$:
+    $$4\int_0^{\pi/2} 3\sin^2\theta\cos^4\theta\,d\theta.$$
+    Write $\sin^2\theta\cos^4\theta = \tfrac{1}{4}\sin^2 2\theta \cdot \tfrac{1}{2}(1 + \cos 2\theta)$. On $\left[0, \tfrac{\pi}{2}\right]$, $\displaystyle\int \sin^2 2\theta\,d\theta = \frac{\pi}{4}$, and $\displaystyle\int \sin^2 2\theta\cos 2\theta\,d\theta = \Big[\tfrac{1}{6}\sin^3 2\theta\Big] = 0$. So the integral of $\sin^2\theta\cos^4\theta$ is $\tfrac{1}{8}\cdot\tfrac{\pi}{4} = \tfrac{\pi}{32}$, and the area is
+    $$12 \times \frac{\pi}{32} = \frac{3\pi}{8}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": 4*Integral((1 - x**Rational(2, 3))**Rational(3, 2), (x, 0, 1)).evalf(30)}
