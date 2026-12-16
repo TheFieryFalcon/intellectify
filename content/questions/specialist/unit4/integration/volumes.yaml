@@ -1,0 +1,454 @@
+# Volumes of solids of revolution (4.1.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.integration.volumes.disc-about-the-x-axis
+  title: "Turning the Region Under a Curve About the x-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the x-axis"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { k: 'sqrt(x)', a: 0, b: 9, f: '\sqrt{x}', sq: 'x', work: '\frac{81}{2}', ans: '\frac{81\pi}{2}' }
+    - { k: 'x**2', a: 0, b: 2, f: 'x^2', sq: 'x^4', work: '\frac{32}{5}', ans: '\frac{32\pi}{5}' }
+    - { k: 'exp(x)', a: 0, b: 1, f: 'e^x', sq: 'e^{2x}', work: '\frac{e^2 - 1}{2}', ans: '\frac{\pi(e^2 - 1)}{2}' }
+    - { k: '1/x', a: 1, b: 3, f: '\frac{1}{x}', sq: '\frac{1}{x^2}', work: '1 - \frac{1}{3}', ans: '\frac{2\pi}{3}' }
+  stem: |
+    The region under $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$ is turned about the $x$-axis. Find the volume of the solid, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    $V = \pi\displaystyle\int_{ {{a}} }^{ {{b}} } y^2\,dx = \pi\int_{ {{a}} }^{ {{b}} } {{sq}}\,dx = \pi\left({{work}}\right) = {{ans}}$.
+  verify: |
+    def answers(k, a, b, f, sq, work, ans):
+        x = symbols("x")
+        return {"a": pi*integrate(sympify(k)**2, (x, a, b))}
+
+- id: spec.integration.volumes.disc-about-the-y-axis
+  title: "Turning a Region About the y-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  variants:
+    - { k: 'y', h: 2, f: 'x^2', xs: 'y', ans: '2\pi' }
+    - { k: 'y', h: 6, f: 'x^2', xs: 'y', ans: '18\pi' }
+    - { k: 'y**Rational(2, 3)', h: 8, f: 'x^3', xs: 'y^{2/3}', ans: '\frac{96\pi}{5}' }
+    - { k: 'sqrt(y)', h: 16, f: 'x^4', xs: '\sqrt{y}', ans: '\frac{128\pi}{3}' }
+  stem: |
+    The region between $y = {{f}}$ (for $x \ge 0$), the $y$-axis and the line $y = {{h}}$ is turned about the $y$-axis. Find the volume of the solid, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    Each disc has radius $x$, and $x^2 = {{xs}}$. So
+    $$V = \pi\int_0^{ {{h}} } {{xs}}\,dy = {{ans}}.$$
+  verify: |
+    def answers(k, h, f, xs, ans):
+        y = symbols("y", positive=True)
+        return {"a": pi*integrate(sympify(k, locals={"y": y}), (y, 0, h))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.integration.volumes.one-arch-of-sine
+  title: "Turning One Arch of y = sin x About the x-Axis"
+  skills: { primary: spec.integration.volumes, secondary: [spec.integration.trig-identities] }
+  subsection: "Volumes needing identities or substitution"
+  rating: 1300
+  responseSkills: { calculation: 1250, synthesis: 1280 }
+  stem: |
+    The region between $y = \sin x$ and the $x$-axis for $0 \le x \le \pi$ is turned about the $x$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi^2}{2}', form: [exact] }
+  solution: |
+    $$V = \pi\int_0^{\pi} \sin^2 x\,dx = \pi\left[\frac{x}{2} - \frac{\sin 2x}{4}\right]_0^{\pi} = \frac{\pi^2}{2}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": pi*integrate(sin(x)**2, (x, 0, pi))}
+
+- id: spec.integration.volumes.washer-line-and-parabola
+  title: "Turning the Region Between y = x and y = x² About the x-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Regions between two curves"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    The region between $y = x$ and $y = x^2$ is turned about the $x$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2\pi}{15}', form: [exact] }
+  solution: |
+    The curves meet at $x = 0$ and $x = 1$, and $y = x$ is farther from the axis between them. So $R = x$, $r = x^2$:
+    $$V = \pi\int_0^1 \left(x^2 - x^4\right)dx = \pi\left(\frac{1}{3} - \frac{1}{5}\right) = \frac{2\pi}{15}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": pi*integrate(x**2 - x**4, (x, 0, 1))}
+
+- id: spec.integration.volumes.sphere-from-a-semicircle
+  title: "The Volume of a Sphere of Radius 3 From a Semicircle"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the x-axis"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    The region under $y = \sqrt{9 - x^2}$ is turned about the $x$-axis, making a sphere. Find its volume by integration.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '36\pi', form: [exact] }
+  solution: |
+    The curve meets the $x$-axis at $x = \pm 3$:
+    $$V = \pi\int_{-3}^{3} \left(9 - x^2\right)dx = \pi(54 - 18) = 36\pi,$$
+    which agrees with $\tfrac{4}{3}\pi(3)^3$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": pi*integrate(sqrt(9 - x**2)**2, (x, -3, 3))}
+
+- id: spec.integration.volumes.tan-from-0-to-pi-over-4
+  title: "Turning y = tan x From 0 to π/4 About the x-Axis"
+  skills: { primary: spec.integration.volumes, secondary: [spec.integration.trig-identities] }
+  subsection: "Volumes needing identities or substitution"
+  rating: 1340
+  responseSkills: { calculation: 1290, synthesis: 1320 }
+  stem: |
+    The region under $y = \tan x$ from $x = 0$ to $x = \dfrac{\pi}{4}$ is turned about the $x$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\pi - \frac{\pi^2}{4}', form: [exact] }
+  solution: |
+    $\tan^2 x = \sec^2 x - 1$, so
+    $$V = \pi\int_0^{\pi/4} \left(\sec^2 x - 1\right)dx = \pi\Big[\tan x - x\Big]_0^{\pi/4} = \pi\left(1 - \frac{\pi}{4}\right).$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": pi*integrate(tan(x)**2, (x, 0, pi/4))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: washers about the y-axis: both curves rewritten as x in terms of y, with the outer and inner radius identified; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.volumes.washer-about-the-y-axis
+  title: "Turning the Region Between y = x² and y = 3x About the y-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1450
+  responseSkills: { calculation: 1400 }
+  stem: |
+    The region between $y = x^2$ and $y = 3x$ is turned about the $y$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{27\pi}{2}', form: [exact] }
+  solution: |
+    The curves meet at $(0, 0)$ and $(3, 9)$. In terms of $y$, the parabola is $x = \sqrt{y}$ and the line is $x = \tfrac{y}{3}$; for $0 < y < 9$, $\sqrt{y} > \tfrac{y}{3}$, so $R = \sqrt{y}$ and $r = \tfrac{y}{3}$:
+    $$V = \pi\int_0^9 \left(y - \frac{y^2}{9}\right)dy = \pi\left(\frac{81}{2} - 27\right) = \frac{27\pi}{2}.$$
+  verify: |
+    def answers():
+        y = symbols("y", positive=True)
+        return {"a": pi*integrate(sqrt(y)**2 - (y/3)**2, (y, 0, 9))}
+
+# Rating: y² = 1/(x(4 − x)) needs partial fractions, then log laws; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.volumes.partial-fraction-volume
+  title: "Turning y = 1/√(x(4 − x)) From 1 to 3 About the x-Axis"
+  skills: { primary: spec.integration.volumes, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Volumes needing identities or substitution"
+  rating: 1450
+  responseSkills: { calculation: 1400, synthesis: 1430 }
+  stem: |
+    The region under $y = \dfrac{1}{\sqrt{x(4 - x)}}$ from $x = 1$ to $x = 3$ is turned about the $x$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{2}\ln 3', form: [exact] }
+  solution: |
+    $y^2 = \dfrac{1}{x(4 - x)} = \dfrac{1}{4}\left(\dfrac{1}{x} + \dfrac{1}{4 - x}\right)$. So
+    $$V = \frac{\pi}{4}\Big[\ln x - \ln(4 - x)\Big]_1^3 = \frac{\pi}{4}\left(\ln 3 + \ln 3\right) = \frac{\pi}{2}\ln 3.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": N(pi*integrate(1/(x*(4 - x)), (x, 1, 3)), 30)}
+
+# Rating: the volume as a function of the depth h, then half the full volume; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.integration.volumes.half-full-bowl
+  title: "The Depth That Half Fills a Parabolic Bowl"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    A bowl is made by turning the curve $y = x^2$, for $0 \le y \le 4$ (units in dm), about the $y$-axis. Find the depth of water, in dm, when the bowl is half full, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\sqrt{2}', form: [exact] }
+  solution: |
+    Water to depth $h$ has volume $\pi\displaystyle\int_0^h y\,dy = \frac{\pi h^2}{2}$. Full, at $h = 4$, it is $8\pi$. Half full: $\dfrac{\pi h^2}{2} = 4\pi$, so $h^2 = 8$ and $h = 2\sqrt{2}$ dm.
+  verify: |
+    def answers():
+        y, h = symbols("y h", positive=True)
+        V = pi*integrate(y, (y, 0, h))
+        return {"a": solve(V - V.subs(h, 4)/2, h)[0]}
+
+# Rating: the volume as a function of a, set equal to a value, then solve; nearest anchor: a three-set Venn count (1420), less.
+- id: spec.integration.volumes.find-the-end-of-the-region
+  title: "Where to Stop So That Turning y = 1/x Gives 3π/4"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the x-axis"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    The region under $y = \dfrac{1}{x}$ from $x = 1$ to $x = a$ is turned about the $x$-axis, and the volume is $\dfrac{3\pi}{4}$. Find $a$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '4' }
+  solution: |
+    $V = \pi\displaystyle\int_1^a \frac{1}{x^2}\,dx = \pi\left(1 - \frac{1}{a}\right)$. Setting this to $\dfrac{3\pi}{4}$ gives $\dfrac{1}{a} = \dfrac{1}{4}$, so $a = 4$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        a = symbols("a", positive=True)
+        return {"a": [s for s in solve(pi*integrate(1/x**2, (x, 1, a)) - 3*pi/4, a) if s > 1][0]}
+
+# Rating: washers whose R² − r² collapses to cos 2x by an identity; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.integration.volumes.washer-between-cos-and-sin
+  title: "Turning the Region Between y = cos x and y = sin x About the x-Axis"
+  skills: { primary: spec.integration.volumes, secondary: [spec.integration.trig-identities] }
+  subsection: "Regions between two curves"
+  rating: 1430
+  responseSkills: { calculation: 1380, synthesis: 1410 }
+  stem: |
+    The region between $y = \cos x$ and $y = \sin x$ for $0 \le x \le \dfrac{\pi}{4}$ is turned about the $x$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{2}', form: [exact] }
+  solution: |
+    On $\left[0, \tfrac{\pi}{4}\right]$, $\cos x \ge \sin x \ge 0$, so $R = \cos x$ and $r = \sin x$. Since $\cos^2 x - \sin^2 x = \cos 2x$,
+    $$V = \pi\int_0^{\pi/4} \cos 2x\,dx = \pi\left[\frac{\sin 2x}{2}\right]_0^{\pi/4} = \frac{\pi}{2}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": pi*integrate(cos(x)**2 - sin(x)**2, (x, 0, pi/4))}
+
+# Rating: setting up the hemisphere's equation with y measured from the bottom, then discs about the vertical axis; nearest anchor: a vector projection used for the distance to a line (1500).
+- id: spec.integration.volumes.water-in-a-hemisphere
+  title: "Water 4 cm Deep in a Hemispherical Bowl of Radius 10 cm"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1510
+  responseSkills: { calculation: 1460, reading: 1470 }
+  stem: |
+    A hemispherical bowl of radius 10 cm holds water to a depth of 4 cm. Find the volume of the water, exactly, in cm³.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{416\pi}{3}', form: [exact] }
+  solution: |
+    Put the bottom of the bowl at the origin with the $y$-axis vertical. The bowl's cross-section is the circle $x^2 + (y - 10)^2 = 100$, so $x^2 = 20y - y^2$. Turning about the $y$-axis, the water from $y = 0$ to $y = 4$ has volume
+    $$\pi\int_0^4 \left(20y - y^2\right)dy = \pi\left(160 - \frac{64}{3}\right) = \frac{416\pi}{3}\ \text{cm}^3.$$
+  verify: |
+    def answers():
+        y = symbols("y")
+        x2 = solve(symbols("X")**2 + (y - 10)**2 - 100, symbols("X")**2)[0]
+        return {"a": pi*integrate(x2, (y, 0, 4))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: a circle off the axis gives washers with R ± √(1 − x²); R² − r² simplifies to 12√(1 − x²), whose integral is a semicircle's area; nearest anchor: derangements of 5 (1600).
+- id: spec.integration.volumes.ring-doughnut
+  title: "Turning the Disc x² + (y − 3)² ≤ 1 About the x-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Regions between two curves"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The disc $x^2 + (y - 3)^2 \le 1$ is turned about the $x$-axis, making a ring doughnut. Find its volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '6\pi^2', form: [exact] }
+  solution: |
+    For $-1 \le x \le 1$, the disc runs from $y = 3 - \sqrt{1 - x^2}$ to $y = 3 + \sqrt{1 - x^2}$. These are the inner and outer radii, and
+    $$R^2 - r^2 = (R - r)(R + r) = 2\sqrt{1 - x^2}\cdot 6 = 12\sqrt{1 - x^2}.$$
+    So $V = 12\pi\displaystyle\int_{-1}^{1} \sqrt{1 - x^2}\,dx$. The integral is the area of a semicircle of radius 1, $\dfrac{\pi}{2}$, so $V = 6\pi^2$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        R = 3 + sqrt(1 - x**2)
+        r = 3 - sqrt(1 - x**2)
+        return {"a": pi*integrate(expand(R**2 - r**2), (x, -1, 1))}
+
+# Rating: about the y-axis, the parabola gives two x-values for each y (the quadratic in x), which are the outer and inner radii; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.volumes.arch-about-the-y-axis
+  title: "Turning the Region Under y = x(2 − x) About the y-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    The region between $y = x(2 - x)$ and the $x$-axis is turned about the $y$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{8\pi}{3}', form: [exact] }
+  solution: |
+    Solve $y = 2x - x^2$ for $x$: $x^2 - 2x + y = 0$, so $x = 1 \pm \sqrt{1 - y}$, for $0 \le y \le 1$. A horizontal strip at height $y$ runs between these, so it sweeps a washer with $R = 1 + \sqrt{1 - y}$ and $r = 1 - \sqrt{1 - y}$:
+    $$R^2 - r^2 = (R + r)(R - r) = 2 \cdot 2\sqrt{1 - y} = 4\sqrt{1 - y}.$$
+    So $V = 4\pi\displaystyle\int_0^1 \sqrt{1 - y}\,dy = 4\pi\cdot\frac{2}{3} = \frac{8\pi}{3}$.
+  verify: |
+    def answers():
+        y = symbols("y", positive=True)
+        X = symbols("X")
+        roots = solve(X**2 - 2*X + y, X)
+        R2r2 = expand(max(roots, key=lambda e: e.subs(y, Rational(1, 2)))**2 - min(roots, key=lambda e: e.subs(y, Rational(1, 2)))**2)
+        return {"a": pi*integrate(R2r2, (y, 0, 1))}
+
+# Rating: the same region turned about each axis; about the y-axis it is a washer with a constant outer radius; then an equation in a; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.volumes.same-volume-about-either-axis
+  title: "When Turning Under y = x² Gives the Same Volume About Either Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The region under $y = x^2$ from $x = 0$ to $x = a$ ($a > 0$) is turned about the $x$-axis, and separately about the $y$-axis. Find $a$ so that the two solids have equal volumes.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '\frac{5}{2}' }
+  solution: |
+    About the $x$-axis: $\pi\displaystyle\int_0^a x^4\,dx = \frac{\pi a^5}{5}$.
+
+    About the $y$-axis: a horizontal strip at height $y$, for $0 \le y \le a^2$, runs from the curve $x = \sqrt{y}$ out to $x = a$. So it sweeps a washer with $R = a$ and $r = \sqrt{y}$:
+    $$\pi\int_0^{a^2} \left(a^2 - y\right)dy = \pi\left(a^4 - \frac{a^4}{2}\right) = \frac{\pi a^4}{2}.$$
+    Equal when $\dfrac{a^5}{5} = \dfrac{a^4}{2}$, so $a = \dfrac{5}{2}$.
+  verify: |
+    def answers():
+        x, y, a = symbols("x y a", positive=True)
+        Vx = pi*integrate(x**4, (x, 0, a))
+        Vy = pi*integrate(a**2 - y, (y, 0, a**2))
+        return {"a": solve(Vx - Vy, a)[0]}
+
+# Rating: about the y-axis the region needs two pieces in y (the outer edge changes from x = 3 to the curve x = 1/y); nearest anchor: no equal neighbors in 112233 (1650), less.
+- id: spec.integration.volumes.reciprocal-about-the-y-axis
+  title: "Turning the Region Under y = 1/x From 1 to 3 About the y-Axis"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the y-axis"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    The region under $y = \dfrac{1}{x}$ from $x = 1$ to $x = 3$ (and above the $x$-axis) is turned about the $y$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4\pi', form: [exact] }
+  solution: |
+    A horizontal strip at height $y$ starts at $x = 1$. It ends at $x = 3$ while $y \le \tfrac{1}{3}$, and at the curve $x = \tfrac{1}{y}$ for $\tfrac{1}{3} \le y \le 1$. So
+    $$\begin{aligned} V &= \pi\int_0^{1/3} (9 - 1)\,dy + \pi\int_{1/3}^{1} \left(\frac{1}{y^2} - 1\right)dy \\ &= \frac{8\pi}{3} + \pi\left[-\frac{1}{y} - y\right]_{1/3}^{1} \\ &= \frac{8\pi}{3} + \pi\left(-2 + \frac{10}{3}\right) = 4\pi. \end{aligned}$$
+  verify: |
+    def answers():
+        y = symbols("y", positive=True)
+        return {"a": pi*integrate(9 - 1, (y, 0, Rational(1, 3))) + pi*integrate(1/y**2 - 1, (y, Rational(1, 3), 1))}
+
+# Rating: the cap's volume by discs as a function of its height, set to a third of the sphere, then a cubic solved on a calculator; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.volumes.slice-a-sphere-one-to-two
+  title: "Cutting a Sphere of Radius 3 Into Volumes in Ratio 1 : 2"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the x-axis"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A plane cuts a sphere of radius 3 cm into two pieces whose volumes are in the ratio $1 : 2$. Find the distance of the plane from the center of the sphere, in cm, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.678221141367624' }
+  solution: |
+    The sphere is $y = \sqrt{9 - x^2}$ turned about the $x$-axis, with volume $36\pi$. The smaller piece is a cap of height $h$, from $x = 3 - h$ to $x = 3$:
+    $$\pi\int_{3 - h}^{3} \left(9 - x^2\right)dx = \pi\left(3h^2 - \frac{h^3}{3}\right).$$
+    It is a third of the sphere when $3h^2 - \dfrac{h^3}{3} = 12$, that is $h^3 - 9h^2 + 36 = 0$. The root with $0 < h < 3$ is $h \approx 2.3218$, so the plane is $3 - h \approx 0.68$ cm from the center.
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        cap = pi*integrate(9 - x**2, (x, 3 - h, 3))
+        roots = [r for r in Poly(expand((cap - 12*pi)/pi), h).nroots(n=30) if r.is_real and 0 < r < 3]
+        return {"a": 3 - roots[0]}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: an unfamiliar setting: the washer set-up with the sphere's radius left unknown, which then cancels; nearest anchor: when two reflections through the origin commute (1700), more.
+- id: spec.integration.volumes.napkin-ring
+  title: "A Sphere With a Hole Drilled Through, Leaving a Ring 6 cm Tall"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Regions between two curves"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A cylindrical hole is drilled straight through the center of a solid sphere. The ring that is left is 6 cm tall (the length of the hole). The sphere's radius is not given. Find the volume of the ring, exactly, in cm³.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '36\pi', form: [exact] }
+  solution: |
+    Let the sphere have radius $R$ and take the hole along the $x$-axis. The ring is the region between $y = \sqrt{R^2 - x^2}$ and the line $y = \sqrt{R^2 - 9}$ (the hole's radius, since the hole ends where $x = \pm 3$), turned about the $x$-axis. With washers,
+    $$V = \pi\int_{-3}^{3} \left((R^2 - x^2) - (R^2 - 9)\right)dx = \pi\int_{-3}^{3} \left(9 - x^2\right)dx = 36\pi.$$
+    The radius cancels: every such ring 6 cm tall has the same volume.
+  verify: |
+    def answers():
+        x, R = symbols("x R", positive=True)
+        V = simplify(pi*integrate((R**2 - x**2) - (R**2 - 9), (x, -3, 3)))
+        assert V.free_symbols == set()
+        return {"a": V}
+
+# Rating: about the y-axis the arch gives x = sin⁻¹y and π − sin⁻¹y, and the integral of sin⁻¹y has to be found as an area; several Tier 4 steps; nearest anchor: squares have an odd number of divisors (1760), more.
+- id: spec.integration.volumes.sine-arch-about-the-y-axis
+  title: "Turning One Arch of y = sin x About the y-Axis"
+  skills: { primary: spec.integration.volumes, secondary: [spec.integration.areas] }
+  subsection: "Discs about the y-axis"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770, synthesis: 1760 }
+  stem: |
+    The region between $y = \sin x$ and the $x$-axis for $0 \le x \le \pi$ is turned about the $y$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\pi^2', form: [exact] }
+  solution: |
+    For $0 \le y \le 1$, the strip at height $y$ runs from $x = s$ to $x = \pi - s$, where $s = \sin^{-1} y$. So $R = \pi - s$, $r = s$ and $R^2 - r^2 = \pi^2 - 2\pi s$:
+    $$V = \pi\int_0^1 \left(\pi^2 - 2\pi\sin^{-1} y\right)dy = \pi^3 - 2\pi^2\int_0^1 \sin^{-1} y\,dy.$$
+    The last integral is the area between the curve $x = \sin^{-1} y$ and the $y$-axis for $0 \le y \le 1$. That curve is $y = \sin x$ for $0 \le x \le \tfrac{\pi}{2}$, so the area is the rectangle $\tfrac{\pi}{2} \times 1$ minus the area under $y = \sin x$:
+    $$\int_0^1 \sin^{-1} y\,dy = \frac{\pi}{2} - \int_0^{\pi/2} \sin x\,dx = \frac{\pi}{2} - 1.$$
+    So $V = \pi^3 - 2\pi^2\left(\tfrac{\pi}{2} - 1\right) = 2\pi^2$.
+  verify: |
+    def answers():
+        y = symbols("y")
+        return {"a": pi*integrate((pi - asin(y))**2 - asin(y)**2, (y, 0, 1))}
+
+# Rating: an unfamiliar solid whose slices are squares, not discs; the slicing idea carries over once seen; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.volumes.square-slices-on-a-disc
+  title: "A Solid on a Disc of Radius 2 With Square Slices"
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the x-axis"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    A solid has as its base the disc $x^2 + y^2 \le 4$. Every cross-section perpendicular to the $x$-axis is a square with one side lying across the base. Find the volume of the solid.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{128}{3}' }
+  solution: |
+    At $x$, the base runs from $y = -\sqrt{4 - x^2}$ to $y = \sqrt{4 - x^2}$, so the square has side $2\sqrt{4 - x^2}$ and area $4(4 - x^2)$. A slice of thickness $\delta x$ has volume about $4(4 - x^2)\,\delta x$, so
+    $$V = \int_{-2}^{2} 4\left(4 - x^2\right)dx = 4\left(16 - \frac{16}{3}\right) = \frac{128}{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((2*sqrt(4 - x**2))**2, (x, -2, 2))}
+
+# Rating: rotation about a line that isn't an axis: the radii are measured from y = 1, and the region gives a washer with a constant outer radius; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.volumes.sine-arch-about-y-equals-one
+  title: "Turning One Arch of y = sin x About the Line y = 1"
+  skills: { primary: spec.integration.volumes, secondary: [spec.integration.trig-identities] }
+  subsection: "Regions between two curves"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    The region between $y = \sin x$ and the $x$-axis for $0 \le x \le \pi$ is turned about the line $y = 1$. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4\pi - \frac{\pi^2}{2}', form: [exact] }
+  solution: |
+    A strip at $x$ runs from $y = 0$ to $y = \sin x$. Its distances from the line $y = 1$ run from $1 - \sin x$ (the top of the strip) to $1$ (the bottom). So it sweeps a washer with $R = 1$ and $r = 1 - \sin x$:
+    $$V = \pi\int_0^{\pi} \left(1 - (1 - \sin x)^2\right)dx = \pi\int_0^{\pi} \left(2\sin x - \sin^2 x\right)dx = \pi\left(4 - \frac{\pi}{2}\right).$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": pi*integrate(1 - (1 - sin(x))**2, (x, 0, pi))}
