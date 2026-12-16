@@ -1,0 +1,415 @@
+# Slope fields (4.2.5): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.differential-equations.slope-fields.gradient-at-a-point
+  title: "The Gradient a Slope Field Shows at a Point"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Drawing a slope field"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { f: 'x**2 - y', F: 'x^2 - y', a: 2, b: 1, work: '4 - 1', ans: '3' }
+    - { f: 'x*y + 1', F: 'xy + 1', a: -1, b: 3, work: '-3 + 1', ans: '-2' }
+    - { f: 'y**2 - 2*x', F: 'y^2 - 2x', a: 1, b: -2, work: '4 - 2', ans: '2' }
+    - { f: '(x + y)/2', F: '\frac{x + y}{2}', a: 3, b: -5, work: '\frac{3 - 5}{2}', ans: '-1' }
+  stem: |
+    The slope field of $\dfrac{dy}{dx} = {{F}}$ is drawn. What gradient does its segment at $({{a}}, {{b}})$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    Substitute $x = {{a}}$ and $y = {{b}}$: ${{work}} = {{ans}}$.
+  verify: |
+    def answers(f, F, a, b, work, ans):
+        x, y = symbols("x y")
+        return {"a": sympify(f).subs({x: a, y: b})}
+
+- id: spec.differential-equations.slope-fields.columns-of-equal-segments
+  title: "Which Segments Match in a Field for dy/dx = f(x)"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Matching equations to fields"
+  rating: 1120
+  responseSkills: { reading: 1080 }
+  stem: |
+    In the slope field of a differential equation of the form $\dfrac{dy}{dx} = f(x)$, which segments are always parallel to each other?
+  parts:
+    - id: a
+      options:
+        - { id: v, text: 'Segments on the same vertical line' }
+        - { id: h, text: 'Segments on the same horizontal line' }
+        - { id: o, text: 'Segments on the same line through the origin' }
+        - { id: n, text: 'None in general' }
+      answer: { type: mcq, key: v }
+  solution: |
+    The gradient depends only on $x$, so every point with the same $x$-coordinate, a vertical line, has the same gradient.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        f = Function("f")(x)
+        return {"a": "v" if diff(f, y) == 0 else "h"}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.differential-equations.slope-fields.constant-solutions
+  title: "The Constant Solutions of dy/dx = y² − 4y"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Long-term behavior of solutions"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  stem: |
+    Find every constant solution of $\dfrac{dy}{dx} = y^2 - 4y$.
+  parts:
+    - id: a
+      answer: { type: set, element: equation, key: ['y = 0', 'y = 4'], vars: { x: {}, y: {} } }
+  solution: |
+    A constant solution $y = c$ has gradient 0 everywhere, so $c^2 - 4c = 0$: $c = 0$ or $c = 4$. The constant solutions are $y = 0$ and $y = 4$.
+  verify: |
+    def answers():
+        y = symbols("y")
+        return {"a": [Eq(y, c) for c in solve(y**2 - 4*y, y)]}
+
+- id: spec.differential-equations.slope-fields.match-the-field
+  title: "Matching a Slope Field to Its Equation"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Matching equations to fields"
+  rating: 1300
+  responseSkills: { reading: 1260, reasoning: 1290 }
+  stem: |
+    Which differential equation has this slope field?
+
+    ```diagram
+    view: [-3.2, 3.2, -3.2, 3.2]
+    width: 260
+    axes: { ticks: 1 }
+    alt: "A slope field: segments are horizontal along the line y = x, slope upward below that line and downward above it"
+    draw:
+      - { type: slopefield, dydx: 'x - y', step: 0.5 }
+    ```
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\dfrac{dy}{dx} = x + y$' }
+        - { id: b, text: '$\dfrac{dy}{dx} = x - y$' }
+        - { id: c, text: '$\dfrac{dy}{dx} = xy$' }
+        - { id: d, text: '$\dfrac{dy}{dx} = y - x$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The segments are horizontal along $y = x$, which rules out $xy$ and $x + y$. Below that line, at $(1, 0)$ say, the segments slope upward: $x - y = 1 > 0$, while $y - x = -1$. So the equation is $\dfrac{dy}{dx} = x - y$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        drawn = x - y
+        opts = {"a": x + y, "b": x - y, "c": x*y, "d": y - x}
+        pts = [(1, 0), (0, 2), (-2, 1), (3, -1)]
+        return {"a": [k for k, e in opts.items() if all(e.subs({x: p, y: q}) == drawn.subs({x: p, y: q}) for p, q in pts)][0]}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: the horizontal segments lie where the gradient is 0, a circle here; nearest anchor: a three-set Venn count (1420), less.
+- id: spec.differential-equations.slope-fields.where-segments-are-horizontal
+  title: "Where the Segments of dy/dx = x² + y² − 4 Are Horizontal"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Drawing a slope field"
+  rating: 1400
+  responseSkills: { calculation: 1350, reading: 1360 }
+  stem: |
+    In the slope field of $\dfrac{dy}{dx} = x^2 + y^2 - 4$, the horizontal segments all lie on one curve. Give its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^2 + y^2 = 4', vars: { x: {}, y: {} } }
+  solution: |
+    A segment is horizontal where the gradient is 0: $x^2 + y^2 - 4 = 0$. So they lie on the circle $x^2 + y^2 = 4$. Inside it the gradient is negative, outside positive.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        return {"a": Eq(x**2 + y**2 - 4, 0)}
+
+# Rating: the sign of the gradient between and beyond the constant solutions decides each starting value's fate; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.slope-fields.long-term-from-three-starts
+  title: "Long-Term Behavior of dy/dt = 0.5y(4 − y) From Different Starts"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Long-term behavior of solutions"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    A quantity satisfies $\dfrac{dy}{dt} = 0.5y(4 - y)$.
+  parts:
+    - id: a
+      prompt: If $y = 1$ when $t = 0$, what value does $y$ approach as $t$ grows?
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: If $y = -1$ when $t = 0$, what happens to $y$ as $t$ grows?
+      options:
+        - { id: a, text: 'It approaches 4' }
+        - { id: b, text: 'It approaches 0' }
+        - { id: c, text: 'It decreases without bound' }
+        - { id: d, text: 'It stays at −1' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The constant solutions are $y = 0$ and $y = 4$.
+    - For $0 < y < 4$ the gradient is positive, so a solution starting at 1 rises, can't cross $y = 4$, and approaches 4.
+    - For $y < 0$ the gradient $0.5y(4 - y)$ is negative, so a solution starting at $-1$ falls, and falls faster as $y$ grows more negative: it decreases without bound.
+  verify: |
+    def answers():
+        y = symbols("y")
+        g = Rational(1, 2)*y*(4 - y)
+        roots = sorted(solve(g, y))
+        up = [r for r in roots if r > 1][0] if g.subs(y, 1) > 0 else [r for r in roots if r < 1][-1]
+        return {"a": up, "b": "c" if g.subs(y, -1) < 0 and not [r for r in roots if r < -1] else "b"}
+
+# Rating: reading the zero rows and the sign pattern off a description to pick the factorized g(y); options can be tested at one value; nearest anchor: a three-set Venn count (1420), less.
+- id: spec.differential-equations.slope-fields.equation-from-a-description
+  title: "The Equation of a Field With Horizontal Rows at y = 1 and y = 3"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Matching equations to fields"
+  rating: 1400
+  responseSkills: { reading: 1360, reasoning: 1390 }
+  stem: |
+    In a slope field, the segments in each horizontal row are parallel. The rows at $y = 1$ and $y = 3$ are horizontal, the segments slope upward for $1 < y < 3$, and they slope downward everywhere else. Which equation is it?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\dfrac{dy}{dx} = (y - 1)(y - 3)$' }
+        - { id: b, text: '$\dfrac{dy}{dx} = (y - 1)(3 - y)$' }
+        - { id: c, text: '$\dfrac{dy}{dx} = (x - 1)(3 - x)$' }
+        - { id: d, text: '$\dfrac{dy}{dx} = (y + 1)(y + 3)$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    Parallel rows mean the gradient depends on $y$ alone, which rules out the option in $x$. Zero rows at $y = 1$ and $y = 3$ rule out $(y + 1)(y + 3)$. At $y = 2$ the segments slope up: $(2 - 1)(3 - 2) = 1 > 0$, while $(2 - 1)(2 - 3) < 0$. So it is $\dfrac{dy}{dx} = (y - 1)(3 - y)$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        opts = {"a": (y - 1)*(y - 3), "b": (y - 1)*(3 - y), "c": (x - 1)*(3 - x), "d": (y + 1)*(y + 3)}
+        ok = lambda e: diff(e, x) == 0 and e.subs(y, 1) == 0 and e.subs(y, 3) == 0 and e.subs(y, 2) > 0 and e.subs(y, 0) < 0 and e.subs(y, 4) < 0
+        return {"a": [k for k, e in opts.items() if ok(e)][0]}
+
+# Rating: try y = mx + c in the equation and match coefficients for all x; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.slope-fields.straight-line-solution
+  title: "The Straight-Line Solution of dy/dx = x − y"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Solution curves through a point"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    One solution curve of $\dfrac{dy}{dx} = x - y$ is a straight line. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = x - 1', vars: { x: {}, y: {} } }
+  solution: |
+    Try $y = mx + c$. Its gradient is $m$, and the equation needs $m = x - (mx + c) = (1 - m)x - c$ for every $x$. So $1 - m = 0$ and $m = -c$: $m = 1$, $c = -1$. The line is $y = x - 1$.
+  verify: |
+    def answers():
+        x, y, m, c = symbols("x y m c")
+        sol = solve(Poly(m - (x - (m*x + c)), x).coeffs(), [m, c])
+        return {"a": Eq(y, sol[m]*x + sol[c])}
+
+# Rating: a stationary point of a solution curve classified with the second derivative found from the equation itself; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.slope-fields.stationary-point-of-a-solution
+  title: "The Stationary Point of a Solution of dy/dx = x − y"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Solution curves through a point"
+  rating: 1460
+  responseSkills: { reasoning: 1450, calculation: 1410 }
+  stem: |
+    The solution curve of $\dfrac{dy}{dx} = x - y$ through $(0, 3)$ has a stationary point. What kind is it?
+  parts:
+    - id: a
+      options:
+        - { id: max, text: 'A local maximum' }
+        - { id: min, text: 'A local minimum' }
+        - { id: inf, text: 'A stationary point of inflection' }
+      answer: { type: mcq, key: min }
+  solution: |
+    Differentiate the equation: $\dfrac{d^2y}{dx^2} = 1 - \dfrac{dy}{dx}$. At a stationary point $\dfrac{dy}{dx} = 0$, so $\dfrac{d^2y}{dx^2} = 1 > 0$: a local minimum. (From $(0, 3)$ the gradient is $-3$, so the curve falls until it reaches the line $y = x$, then rises.)
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")(x)
+        y2 = diff(x - y, x).subs(Derivative(y, x), 0)
+        return {"a": "min" if y2 > 0 else ("max" if y2 < 0 else "inf")}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: guessing a quadratic solution and matching coefficients; the form of the guess has to be seen; nearest anchor: no equal neighbors in 112233 (1650), less.
+- id: spec.differential-equations.slope-fields.parabola-solution
+  title: "The Parabola That Solves dy/dx = x² − y"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Solution curves through a point"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    One solution curve of $\dfrac{dy}{dx} = x^2 - y$ is a parabola $y = ax^2 + bx + c$. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = x^2 - 2x + 2', vars: { x: {}, y: {} } }
+  solution: |
+    The equation needs $2ax + b = x^2 - ax^2 - bx - c$ for every $x$. Matching coefficients:
+    - $x^2$: $0 = 1 - a$, so $a = 1$;
+    - $x$: $2a = -b$, so $b = -2$;
+    - constants: $b = -c$, so $c = 2$.
+
+    The parabola is $y = x^2 - 2x + 2$.
+  verify: |
+    def answers():
+        x, y, a, b, c = symbols("x y a b c")
+        Y = a*x**2 + b*x + c
+        sol = solve(Poly(diff(Y, x) - (x**2 - Y), x).coeffs(), [a, b, c])
+        return {"a": Eq(y, Y.subs(sol))}
+
+# Rating: three constant solutions with a squared factor, so the sign pattern skips a change at y = 3 and only one band flows into it; nearest anchor: no equal neighbors in 112233 (1650), less.
+- id: spec.differential-equations.slope-fields.which-starts-approach-three
+  title: "Which Starting Values Lead to y = 3 for dy/dx = (y² − 1)(y − 3)²"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Long-term behavior of solutions"
+  rating: 1640
+  responseSkills: { reasoning: 1630, calculation: 1590 }
+  stem: |
+    $\dfrac{dy}{dx} = (y^2 - 1)(y - 3)^2$, and $y = a$ when $x = 0$. For which values of $a$ does $y$ approach 3 as $x$ increases (or stay at 3)?
+  parts:
+    - id: a
+      answer: { type: interval, variable: a, key: '(1, 3]' }
+  solution: |
+    The constant solutions are $y = -1$, $y = 1$ and $y = 3$. The sign of the gradient:
+    - $y > 3$: positive, so solutions rise away from 3;
+    - $1 < y < 3$: positive (the square doesn't change sign), so solutions rise toward 3 and level off below it;
+    - $-1 < y < 1$: negative, so solutions fall toward $-1$;
+    - $y < -1$: positive, so solutions rise toward $-1$.
+
+    So $y$ approaches 3 exactly when $1 < a < 3$, and stays there when $a = 3$: $a \in (1, 3]$.
+  verify: |
+    def answers():
+        y, a = symbols("y a", real=True)
+        g = (y**2 - 1)*(y - 3)**2
+        roots = sorted(solve(g, y))
+        below = [r for r in roots if r < 3][-1]
+        assert g.subs(y, (below + 3)/2) > 0 and g.subs(y, 4) > 0
+        return {"a": Interval.Lopen(below, 3)}
+
+# Rating: inflection points of solution curves come from the second derivative computed through the equation; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.slope-fields.curve-of-inflection-points
+  title: "Where Solutions of dy/dx = x² + y − 1 Have Points of Inflection"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Solution curves through a point"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    The solution curves of $\dfrac{dy}{dx} = x^2 + y - 1$ can only change concavity on one curve. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 1 - 2x - x^2', vars: { x: {}, y: {} } }
+  solution: |
+    Differentiate the equation with respect to $x$: $\dfrac{d^2y}{dx^2} = 2x + \dfrac{dy}{dx} = 2x + x^2 + y - 1$. Concavity can change only where this is 0, on the curve $y = 1 - 2x - x^2$.
+  verify: |
+    def answers():
+        x, Y = symbols("x Y")
+        y = Function("y")(x)
+        f = x**2 + y - 1
+        y2 = diff(f, x).subs(Derivative(y, x), f).subs(y, Y)
+        return {"a": Eq(symbols("y"), solve(y2, Y)[0])}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: a polynomial solution found by matching coefficients separates the solutions that rise forever from those that fall, and solutions can't cross it; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.slope-fields.dividing-solution
+  title: "The Starting Value That Divides the Solutions of dy/dx = y − x²"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Long-term behavior of solutions"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    For $\dfrac{dy}{dx} = y - x^2$, the solution with $y = c$ at $x = 0$ eventually rises without bound for some values of $c$ and falls without bound for others. Find the value of $c$ that separates the two.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '2' }
+  solution: |
+    Look for a solution $y = ax^2 + bx + k$: $2ax + b = ax^2 + bx + k - x^2$ for all $x$ gives $a = 1$, $b = 2$ and $k = 2$. So $y = x^2 + 2x + 2$ is a solution curve, through $(0, 2)$.
+
+    Solution curves don't cross, so a solution starting above this one stays above it. The gap $u = y - (x^2 + 2x + 2)$ satisfies $\dfrac{du}{dx} = (y - x^2) - (2x + 2) = u$. So a positive gap keeps growing and those solutions rise without bound, while a negative gap grows more negative, so $y - x^2 \to -\infty$ and those solutions fall. The dividing value is $c = 2$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        c = symbols("c")
+        sol = dsolve(Eq(y(x).diff(x), y(x) - x**2), y(x), ics={y(0): c})
+        return {"a": solve(expand(sol.rhs).coeff(exp(x)), c)[0]}
+
+# Rating: a family of curves gives its equation by eliminating the constant, then the perpendicular family's equation from m₁m₂ = −1; an untaught idea; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.slope-fields.curves-crossing-at-right-angles
+  title: "The Field Whose Solutions Cross Every Parabola y = Cx² at Right Angles"
+  skills: { primary: spec.differential-equations.slope-fields, secondary: [spec.differential-equations.implicit] }
+  subsection: "Matching equations to fields"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    The parabolas $y = Cx^2$ (for every constant $C$) are the solution curves of a differential equation $\dfrac{dy}{dx} = f(x, y)$, for $x \ne 0$. Find the differential equation whose solution curves cross every one of these parabolas at right angles, giving $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '-\frac{x}{2y}', vars: { x: { domain: [0.5, 2] }, y: { domain: [0.5, 2] } } }
+  solution: |
+    On $y = Cx^2$, $\dfrac{dy}{dx} = 2Cx$. Eliminate $C = \dfrac{y}{x^2}$: $\dfrac{dy}{dx} = \dfrac{2y}{x}$. So the parabolas solve $\dfrac{dy}{dx} = \dfrac{2y}{x}$.
+
+    A curve crossing one of them at right angles at $(x, y)$ has gradient $-1 \div \dfrac{2y}{x}$ there. So the new equation is $\dfrac{dy}{dx} = -\dfrac{x}{2y}$. (Its solutions are the ellipses $x^2 + 2y^2 = k$.)
+  verify: |
+    def answers():
+        x, y, C = symbols("x y C")
+        m = diff(C*x**2, x).subs(C, y/x**2)
+        return {"a": simplify(-1/m)}
+
+# Rating: a written argument: a stationary point would lie on a constant solution, and uniqueness forces the curve to be that constant; nearest anchor: points on y = x² are never collinear (1700).
+- id: spec.differential-equations.slope-fields.no-turning-points
+  title: "Solutions of dy/dx = g(y) Have No Turning Points"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Long-term behavior of solutions"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    Let $g$ be a function for which exactly one solution curve of $\dfrac{dy}{dx} = g(y)$ passes through each point. Prove that no solution curve has a local maximum or a local minimum.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: stationary, description: "Notes that a local maximum or minimum at (x₀, y₀) needs dy/dx = 0 there, so g(y₀) = 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Observes that then the constant function y = y₀ is a solution curve through (x₀, y₀)", points: 1, dimension: reasoning }
+          - { id: unique, description: "Uses uniqueness: the curve must be y = y₀, which is constant and has no strict maximum or minimum, a contradiction", points: 2, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose a solution curve had a local maximum or minimum at $(x_0, y_0)$. Its gradient there would be 0, so $g(y_0) = 0$.
+
+    Then the constant function $y = y_0$ is also a solution: its gradient is 0, and $g(y_0) = 0$. Its graph passes through $(x_0, y_0)$ too.
+
+    Only one solution curve passes through $(x_0, y_0)$, so our curve is the line $y = y_0$. A constant has no point where it is strictly higher (or lower) than nearby, so it has no local maximum or minimum, which contradicts the assumption. So no solution curve has one.
+
+# Rating: the third derivative, found by differentiating the equation twice, classifies a stationary point the second derivative can't; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.slope-fields.flat-point-at-the-origin
+  title: "The Stationary Point at the Origin for dy/dx = y² − x²"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Solution curves through a point"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    The solution curve of $\dfrac{dy}{dx} = y^2 - x^2$ through the origin has a stationary point there.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{d^3y}{dx^3}$ at the origin.
+      answer: { type: numeric, key: '-2' }
+    - id: b
+      prompt: What kind of stationary point is it?
+      options:
+        - { id: max, text: 'A local maximum' }
+        - { id: min, text: 'A local minimum' }
+        - { id: inf, text: 'A stationary point of inflection' }
+      answer: { type: mcq, key: inf }
+  solution: |
+    Write $y'$ for $\dfrac{dy}{dx}$. Differentiating the equation:
+    $$y'' = 2yy' - 2x, \qquad y''' = 2(y')^2 + 2yy'' - 2.$$
+    At the origin $y = 0$, $y' = 0$, $y'' = 0$ and $y''' = -2$.
+
+    Near $x = 0$ the curve is therefore close to $y = -\dfrac{x^3}{3}$: it is decreasing on both sides, with the concavity changing at the origin. So it is a stationary point of inflection.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")(x)
+        f = y**2 - x**2
+        y2 = diff(f, x).subs(Derivative(y, x), f)
+        y3 = diff(y2, x).subs(Derivative(y, x), f)
+        v3 = y3.subs(y, 0).subs(x, 0)
+        v2 = y2.subs(y, 0).subs(x, 0)
+        return {"a": v3, "b": "inf" if v2 == 0 and v3 != 0 else ("min" if v2 > 0 else "max")}
