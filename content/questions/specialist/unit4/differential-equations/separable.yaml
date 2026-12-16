@@ -1,0 +1,638 @@
+# Separable differential equations (4.2.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.differential-equations.separable.integrate-directly
+  title: "Solving dy/dx = f(x) Through a Given Point"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { f: '6*x**2 + 1', F: '6x^2 + 1', x0: 0, y0: 2, gen: '2x^3 + x + c', c: '2', ans: '2x^3 + x + 2' }
+    - { f: 'cos(2*x)', F: '\cos 2x', x0: 0, y0: 1, gen: '\frac{1}{2}\sin 2x + c', c: '1', ans: '\frac{1}{2}\sin 2x + 1' }
+    - { f: 'exp(3*x)', F: 'e^{3x}', x0: 0, y0: 1, gen: '\frac{1}{3}e^{3x} + c', c: '\frac{2}{3}', ans: '\frac{1}{3}e^{3x} + \frac{2}{3}' }
+    - { f: '4*x - 3', F: '4x - 3', x0: 1, y0: 5, gen: '2x^2 - 3x + c', c: '6', ans: '2x^2 - 3x + 6' }
+  stem: |
+    Solve $\dfrac{dy}{dx} = {{F}}$, given that $y = {{y0}}$ when $x = {{x0}}$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    Integrate: $y = {{gen}}$. The initial condition gives $c = {{c}}$, so $y = {{ans}}$.
+  verify: |
+    def answers(f, F, x0, y0, gen, c, ans):
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), sympify(f)), y(x), ics={y(x0): y0}).rhs}
+
+- id: spec.differential-equations.separable.proportional-to-y
+  title: "Solving dy/dx = ky Through a Given Point"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = g(y)"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { k: '-1/2', K: '-0.5', y0: 8, ans: '8e^{-0.5x}' }
+    - { k: '3', K: '3', y0: 2, ans: '2e^{3x}' }
+    - { k: '1/4', K: '0.25', y0: 10, ans: '10e^{0.25x}' }
+    - { k: '-2', K: '-2', y0: 5, ans: '5e^{-2x}' }
+  stem: |
+    Solve $\dfrac{dy}{dx} = {{K}}y$, given that $y = {{y0}}$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    Separate: $\displaystyle\int \frac{1}{y}\,dy = \int {{K}}\,dx$, so $\ln|y| = {{K}}x + c$ and $y = Ae^{ {{K}}x}$. At $x = 0$, $A = {{y0}}$: $y = {{ans}}$.
+  verify: |
+    def answers(k, K, y0, ans):
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), Rational(k)*y(x)), y(x), ics={y(0): y0}).rhs}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.differential-equations.separable.exponential-of-minus-y
+  title: "Solving dy/dx = e^(−y) Through the Origin"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = g(y)"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = e^{-y}$, given that $y = 0$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\ln(x + 1)', vars: { x: { domain: [0, 3] } } }
+  solution: |
+    Separate: $\displaystyle\int e^y\,dy = \int dx$, so $e^y = x + c$. At $(0, 0)$, $c = 1$, so $y = \ln(x + 1)$, for $x > -1$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), exp(-y(x))), y(x), ics={y(0): 0}).rhs.replace(log, ln)}
+
+- id: spec.differential-equations.separable.x-times-y
+  title: "Solving dy/dx = xy With y(0) = 2"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = xy$, given that $y = 2$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '2e^{x^2/2}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    Separate: $\displaystyle\int \frac{1}{y}\,dy = \int x\,dx$, so $\ln|y| = \dfrac{x^2}{2} + c$ and $y = Ae^{x^2/2}$. At $x = 0$, $A = 2$: $y = 2e^{x^2/2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), x*y(x)), y(x), ics={y(0): 2}).rhs}
+
+- id: spec.differential-equations.separable.x-over-y
+  title: "Solving dy/dx = x/y With y(0) = 2"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = \dfrac{x}{y}$, given that $y = 2$ when $x = 0$. Give $y$ in terms of $x$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\sqrt{x^2 + 4}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Separate: $\displaystyle\int y\,dy = \int x\,dx$, so $\dfrac{y^2}{2} = \dfrac{x^2}{2} + c$. At $(0, 2)$, $c = 2$, so $y^2 = x^2 + 4$. Since $y > 0$ at the start, $y = \sqrt{x^2 + 4}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), x/y(x)), y(x), ics={y(0): 2}).rhs}
+
+- id: spec.differential-equations.separable.exponential-of-x-minus-y
+  title: "Solving dy/dx = e^(x − y) With y(0) = ln 2"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = e^{x - y}$, given that $y = \ln 2$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\ln(e^x + 1)', vars: { x: { domain: [-1, 2] } } }
+  solution: |
+    $e^{x - y} = e^xe^{-y}$, so separate: $\displaystyle\int e^y\,dy = \int e^x\,dx$, giving $e^y = e^x + c$. At $x = 0$: $2 = 1 + c$, so $c = 1$ and $y = \ln(e^x + 1)$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), exp(x - y(x))), y(x), ics={y(0): log(2)}).rhs.replace(log, ln)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: partial fractions on the y side, then removing the absolute value with the initial condition and making y the subject; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.separable.y-squared-minus-one
+  title: "Solving dy/dx = y² − 1 Through the Origin"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "dy/dx = g(y)"
+  rating: 1460
+  responseSkills: { calculation: 1410, synthesis: 1440 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = y^2 - 1$, given that $y = 0$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\frac{1 - e^{2x}}{1 + e^{2x}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Separate, with partial fractions $\dfrac{1}{y^2 - 1} = \dfrac{1}{2}\left(\dfrac{1}{y - 1} - \dfrac{1}{y + 1}\right)$:
+    $$\frac{1}{2}\ln\left|\frac{y - 1}{y + 1}\right| = x + c.$$
+    At $(0, 0)$, $\ln 1 = 0$, so $c = 0$. The solution stays between the constant solutions $-1$ and $1$, where $\dfrac{y - 1}{y + 1} < 0$, so $\dfrac{1 - y}{1 + y} = e^{2x}$. Making $y$ the subject: $y = \dfrac{1 - e^{2x}}{1 + e^{2x}}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        y = Function("y")
+        C1 = symbols("C1")
+        gen = dsolve(Eq(y(x).diff(x), y(x)**2 - 1), y(x))
+        gen = gen if not isinstance(gen, list) else gen[0]
+        c = solve(gen.rhs.subs(x, 0), C1)[0]
+        f = simplify(gen.rhs.subs(C1, c).rewrite(exp))
+        assert abs(N(f.subs(x, 0))) < 1e-12 and abs(N(diff(f, x) - f**2 + 1).subs(x, Rational(1, 3))) < 1e-12
+        return {"a": f.rewrite(exp)}
+
+# Rating: separating gives cos y dy = dx, and the explicit answer needs sin⁻¹; nearest anchor: a three-set Venn count (1420), less.
+- id: spec.differential-equations.separable.sec-of-y
+  title: "Solving dy/dx = sec y Through the Origin"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = g(y)"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = \sec y$, given that $y = 0$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\sin^{-1} x', vars: { x: { domain: [-0.9, 0.9] } } }
+  solution: |
+    Separate: $\displaystyle\int \cos y\,dy = \int dx$, so $\sin y = x + c$. At $(0, 0)$, $c = 0$. Near $y = 0$, $y = \sin^{-1} x$, for $-1 < x < 1$.
+  verify: |
+    class asn(Function):
+        def _latex(self, p, exp=None):
+            return r"\sin^{-1}\left(%s\right)" % p._print(self.args[0])
+    class atn(Function):
+        def _latex(self, p, exp=None):
+            return r"\tan^{-1}\left(%s\right)" % p._print(self.args[0])
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), 1/cos(y(x))), y(x), ics={y(0): 0}).rhs.replace(asin, asn)}
+
+# Rating: separating y² sin x, a sign from integrating sin, and the constant turning out 0; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.separable.y-squared-sin-x
+  title: "Solving dy/dx = y² sin x With y(0) = 1"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = y^2\sin x$, given that $y = 1$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\sec x', vars: { x: { domain: [-1.2, 1.2] } } }
+  solution: |
+    Separate: $\displaystyle\int \frac{1}{y^2}\,dy = \int \sin x\,dx$, so $-\dfrac{1}{y} = -\cos x + c$. At $(0, 1)$: $-1 = -1 + c$, so $c = 0$ and $y = \dfrac{1}{\cos x} = \sec x$, for $-\tfrac{\pi}{2} < x < \tfrac{\pi}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), y(x)**2*sin(x)), y(x), ics={y(0): 1}).rhs}
+
+# Rating: the x side needs a substitution (u = ln x) after separating; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.differential-equations.separable.log-over-x
+  title: "Solving x dy/dx = y ln x With y(1) = 2"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.substitution] }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1440
+  responseSkills: { calculation: 1390, synthesis: 1420 }
+  stem: |
+    Solve $x\dfrac{dy}{dx} = y\ln x$ for $x > 0$, given that $y = 2$ when $x = 1$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '2e^{(\ln x)^2/2}', vars: { x: { domain: [0.5, 3] } } }
+  solution: |
+    Separate: $\displaystyle\int \frac{1}{y}\,dy = \int \frac{\ln x}{x}\,dx$. With $u = \ln x$ the right side is $\dfrac{(\ln x)^2}{2}$, so $\ln|y| = \dfrac{(\ln x)^2}{2} + c$ and $y = Ae^{(\ln x)^2/2}$. At $x = 1$, $A = 2$: $y = 2e^{(\ln x)^2/2}$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), y(x)*log(x)/x), y(x), ics={y(1): 2}).rhs.replace(log, ln)}
+
+# Rating: the solution blows up, so the value asked for depends on choosing the right root and seeing where it is defined; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.separable.y-cubed
+  title: "Solving dy/dx = y³ and Finding y(0.4)"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    $\dfrac{dy}{dx} = y^3$ and $y = 1$ when $x = 0$. Find $y$ when $x = 0.4$, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{5}', form: [exact] }
+  solution: |
+    Separate: $\displaystyle\int y^{-3}\,dy = \int dx$, so $-\dfrac{1}{2y^2} = x + c$. At $(0, 1)$, $c = -\tfrac{1}{2}$, so $y^2 = \dfrac{1}{1 - 2x}$. Since $y > 0$ at the start, $y = \dfrac{1}{\sqrt{1 - 2x}}$, defined for $x < \tfrac{1}{2}$. At $x = 0.4$: $y = \dfrac{1}{\sqrt{0.2}} = \sqrt{5}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        sols = dsolve(Eq(y(x).diff(x), y(x)**3), y(x))
+        C1 = symbols("C1")
+        for s in sols:
+            for c in solve(s.rhs.subs(x, 0) - 1, C1):
+                v = s.rhs.subs(C1, c).subs(x, Rational(2, 5))
+                if v.is_real and v > 0:
+                    return {"a": simplify(v)}
+
+# Rating: a square root whose sign must come from the initial condition, which is below the axis; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.differential-equations.separable.negative-branch-of-a-circle
+  title: "Solving dy/dx = −x/y With y(3) = −4"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = -\dfrac{x}{y}$, given that $y = -4$ when $x = 3$. Give $y$ in terms of $x$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '-\sqrt{25 - x^2}', vars: { x: { domain: [-4, 4] } } }
+  solution: |
+    Separate: $\displaystyle\int y\,dy = -\int x\,dx$, so $y^2 = -x^2 + c$. At $(3, -4)$, $c = 25$. The solution passes through a point with $y < 0$, so it is the lower half of the circle: $y = -\sqrt{25 - x^2}$, for $-5 < x < 5$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), -x/y(x)), y(x), ics={y(3): -4}).rhs}
+
+# Rating: an unknown constant k in the equation as well as c, found from two conditions; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.separable.two-conditions-fix-k
+  title: "Finding k in dy/dx = ky² From Two Values"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1450
+  responseSkills: { calculation: 1400 }
+  stem: |
+    $\dfrac{dy}{dx} = ky^2$ for a constant $k$, and $y = 1$ when $x = 0$, and $y = 2$ when $x = 1$. Find $y$ when $x = 1.5$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4' }
+  solution: |
+    Separate: $-\dfrac{1}{y} = kx + c$. At $(0, 1)$, $c = -1$. At $(1, 2)$: $-\tfrac{1}{2} = k - 1$, so $k = \tfrac{1}{2}$. So $-\dfrac{1}{y} = \dfrac{x}{2} - 1$, that is $y = \dfrac{2}{2 - x}$, and at $x = 1.5$, $y = 4$.
+  verify: |
+    def answers():
+        x, k, C = symbols("x k C")
+        Y = -1/(k*x + C)
+        sol = solve([Y.subs(x, 0) - 1, Y.subs(x, 1) - 2], [k, C], dict=True)[0]
+        f = Y.subs(sol)
+        assert simplify(diff(f, x) - sol[k]*f**2) == 0
+        return {"a": f.subs(x, Rational(3, 2))}
+
+# Rating: turning a description of the gradient into a differential equation, then separating; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.differential-equations.separable.gradient-twice-the-radius-gradient
+  title: "A Curve Whose Gradient Is Twice That of the Line From the Origin"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1400 }
+  stem: |
+    At every point $(x, y)$ of a curve, with $x > 0$, the gradient is twice the gradient of the line from the origin to that point. The curve passes through $(1, 2)$. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 2x^2', vars: { x: {}, y: {} } }
+  solution: |
+    The line from the origin has gradient $\dfrac{y}{x}$, so $\dfrac{dy}{dx} = \dfrac{2y}{x}$. Separate: $\ln|y| = 2\ln x + c$, so $y = Ax^2$. Through $(1, 2)$: $A = 2$, so $y = 2x^2$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        y = Function("y")
+        sol = dsolve(Eq(y(x).diff(x), 2*y(x)/x), y(x), ics={y(1): 2}).rhs
+        return {"a": Eq(symbols("y"), sol)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: partial fractions on the y side, and the absolute value removed with care, since the solution starts between the constant solutions; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.separable.between-two-constant-solutions
+  title: "Solving dy/dx = y(y − 2) With y(0) = 1"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "dy/dx = g(y)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = y(y - 2)$, given that $y = 1$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\frac{2}{1 + e^{2x}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    $\dfrac{1}{y(y - 2)} = \dfrac{1}{2}\left(\dfrac{1}{y - 2} - \dfrac{1}{y}\right)$, so separating gives
+    $$\frac{1}{2}\ln\left|\frac{y - 2}{y}\right| = x + c.$$
+    At $(0, 1)$: $\tfrac{1}{2}\ln 1 = 0$, so $c = 0$. The solution stays between the constant solutions $0$ and $2$, where $\dfrac{y - 2}{y} < 0$, so $\dfrac{2 - y}{y} = e^{2x}$. Then $2 = y(1 + e^{2x})$ and $y = \dfrac{2}{1 + e^{2x}}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), y(x)*(y(x) - 2)), y(x), ics={y(0): 1}).rhs}
+
+# Rating: after separating, the solution involves ln of something that reaches 0, which ends the interval where it is defined; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.separable.where-the-solution-ends
+  title: "Where the Solution of dy/dx = e^(x + y) Through the Origin Ends"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $\dfrac{dy}{dx} = e^{x + y}$ and $y = 0$ when $x = 0$. The solution is defined for $x < a$ and no further. Find $a$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '\ln 2', form: [exact] }
+  solution: |
+    Separate: $\displaystyle\int e^{-y}\,dy = \int e^x\,dx$, so $-e^{-y} = e^x + c$. At $(0, 0)$: $-1 = 1 + c$, so $c = -2$ and $e^{-y} = 2 - e^x$. So $y = -\ln(2 - e^x)$, which needs $e^x < 2$: $x < \ln 2$. As $x$ approaches $\ln 2$, $y$ grows without bound. So $a = \ln 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        y = Function("y")
+        sol = dsolve(Eq(y(x).diff(x), exp(x + y(x))), y(x), ics={y(0): 0}).rhs
+        inner = simplify(exp(-sol))
+        return {"a": N(solve(inner, x)[0], 30)}
+
+# Rating: the tangent's x-intercept as a function of the point gives the equation, then separation; the set-up has to be found; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.separable.tangent-always-two-units-left
+  title: "A Curve Whose Tangents Meet the x-Axis 2 Units to the Left"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.implicit] }
+  subsection: "dy/dx = g(y)"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A curve lies above the $x$-axis and passes through $(0, 3)$. At every point $P$ on it, the tangent meets the $x$-axis 2 units to the left of the point directly below $P$. Find the curve's equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 3e^{x/2}', vars: { x: {}, y: {} } }
+  solution: |
+    The tangent at $P(x, y)$ has gradient $y'$, so it reaches the $x$-axis after a run of $\dfrac{y}{y'}$, at $x - \dfrac{y}{y'}$. This is $x - 2$, so $\dfrac{y}{y'} = 2$ and $\dfrac{dy}{dx} = \dfrac{y}{2}$. Separating, $y = Ae^{x/2}$, and through $(0, 3)$, $y = 3e^{x/2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        yp = symbols("yp")
+        rel = solve(Eq(x - y(x)/yp, x - 2), yp)[0]
+        sol = dsolve(Eq(y(x).diff(x), rel), y(x), ics={y(0): 3}).rhs
+        return {"a": Eq(symbols("y"), sol)}
+
+# Rating: separating gives sec²y on the y side, an identity to see, then tan⁻¹ for the explicit form; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.separable.cos-squared-of-y
+  title: "Solving dy/dx = x cos²y With y(0) = π/4"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.trig-identities] }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = x\cos^2 y$, given that $y = \dfrac{\pi}{4}$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\tan^{-1}\left(\frac{x^2}{2} + 1\right)', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Separate: $\displaystyle\int \sec^2 y\,dy = \int x\,dx$, so $\tan y = \dfrac{x^2}{2} + c$. At $x = 0$, $\tan\tfrac{\pi}{4} = 1$, so $c = 1$. The solution stays between $-\tfrac{\pi}{2}$ and $\tfrac{\pi}{2}$ (where $\cos^2 y = 0$ gives constant solutions), so $y = \tan^{-1}\left(\dfrac{x^2}{2} + 1\right)$.
+  verify: |
+    class asn(Function):
+        def _latex(self, p, exp=None):
+            return r"\sin^{-1}\left(%s\right)" % p._print(self.args[0])
+    class atn(Function):
+        def _latex(self, p, exp=None):
+            return r"\tan^{-1}\left(%s\right)" % p._print(self.args[0])
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), x*cos(y(x))**2), y(x), ics={y(0): pi/4}).rhs.replace(atan, atn)}
+
+# Rating: the constant solution y = 0 is not the only one: separating finds another, so solutions aren't unique here; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.separable.second-solution-through-the-origin
+  title: "A Second Solution of dy/dx = 3y^(2/3) Through the Origin"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = g(y)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The constant function $y = 0$ solves $\dfrac{dy}{dx} = 3y^{2/3}$ with $y(0) = 0$. Find another solution with $y(0) = 0$ by separating the variables.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: 'x^3', vars: { x: { domain: [0.5, 2] } } }
+  solution: |
+    For $y \ne 0$, separate: $\displaystyle\int \frac{1}{3}y^{-2/3}\,dy = \int dx$, so $y^{1/3} = x + c$. Through the origin, $c = 0$, so $y = x^3$. Check: $\dfrac{dy}{dx} = 3x^2 = 3(x^3)^{2/3}$. ✓ So two different solutions pass through the origin: this equation breaks the one-solution-per-point rule.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        y = Function("y")
+        sols = dsolve(Eq(y(x).diff(x), 3*y(x)**Rational(2, 3)), y(x))
+        sols = sols if isinstance(sols, list) else [sols]
+        C1 = symbols("C1")
+        for s in sols:
+            r = s.rhs
+            for c in solve(r.subs(x, 0), C1):
+                f = simplify(r.subs(C1, c))
+                if f != 0 and simplify(diff(f, x) - 3*f**Rational(2, 3)) == 0:
+                    return {"a": f}
+
+# Rating: the normal through a fixed point gives the equation; separation then gives a circle; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.separable.normals-through-a-fixed-point
+  title: "The Curve Whose Normals All Pass Through (2, 0)"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.implicit] }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    A curve passes through $(1, 1)$, and the normal at every point of it passes through $(2, 0)$. Find the curve's equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: '(x - 2)^2 + y^2 = 2', vars: { x: {}, y: {} } }
+  solution: |
+    The normal at $(x, y)$ has gradient $-\dfrac{1}{y'}$, and the line to $(2, 0)$ has gradient $\dfrac{y}{x - 2}$. Setting them equal: $\dfrac{dy}{dx} = \dfrac{2 - x}{y}$.
+
+    Separate: $\displaystyle\int y\,dy = \int (2 - x)\,dx$, so $\dfrac{y^2}{2} = 2x - \dfrac{x^2}{2} + c$. At $(1, 1)$: $\tfrac{1}{2} = \tfrac{3}{2} + c$, so $c = -1$ and $y^2 = 4x - x^2 - 2$, that is $(x - 2)^2 + y^2 = 2$: a circle centered at $(2, 0)$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        sol = dsolve(Eq(y(x).diff(x), (2 - x)/y(x)), y(x), ics={y(1): 1}).rhs
+        X, Y = symbols("x y")
+        return {"a": Eq(expand(Y**2 - sol.subs(x, X)**2), 0)}
+
+# Rating: partial fractions in y, an e^x on the other side, and an exponential of an exponential to rearrange; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.separable.logistic-with-a-varying-rate
+  title: "Solving dy/dx = y(1 − y)eˣ With y(0) = 1/2"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = y(1 - y)e^x$, given that $y = \dfrac{1}{2}$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\frac{1}{1 + e^{1 - e^x}}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    $\dfrac{1}{y(1 - y)} = \dfrac{1}{y} + \dfrac{1}{1 - y}$, so separating gives $\ln\left|\dfrac{y}{1 - y}\right| = e^x + c$. At $x = 0$: $\ln 1 = 1 + c$, so $c = -1$. Between the constant solutions 0 and 1, $\dfrac{y}{1 - y} > 0$, so
+    $$\frac{y}{1 - y} = e^{e^x - 1} \;\Rightarrow\; y = \frac{1}{1 + e^{1 - e^x}}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), y(x)*(1 - y(x))*exp(x)), y(x), ics={y(0): Rational(1, 2)}).rhs}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: not separable as written; the substitution y = vx makes it separable, an idea not taught; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.differential-equations.separable.substitute-y-equals-vx
+  title: "Solving dy/dx = (x² + y²)/(xy) With y(1) = 2"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.substitution] }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    Solve $\dfrac{dy}{dx} = \dfrac{x^2 + y^2}{xy}$ for $x > 0$, given that $y = 2$ when $x = 1$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: 'x\sqrt{2\ln x + 4}', vars: { x: { domain: [0.5, 3] } } }
+  solution: |
+    The equation can't be separated as it stands, but its right side depends only on $v = \dfrac{y}{x}$: it is $\dfrac{1}{v} + v$. So let $y = vx$. By the product rule $\dfrac{dy}{dx} = v + x\dfrac{dv}{dx}$, and
+    $$v + x\frac{dv}{dx} = \frac{1}{v} + v \;\Rightarrow\; x\frac{dv}{dx} = \frac{1}{v}.$$
+    Now separate: $\displaystyle\int v\,dv = \int \frac{1}{x}\,dx$, so $\dfrac{v^2}{2} = \ln x + c$. At $x = 1$, $v = 2$, so $c = 2$ and $v^2 = 2\ln x + 4$. With $v > 0$: $y = x\sqrt{2\ln x + 4}$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        y = Function("y")
+        return {"a": dsolve(Eq(y(x).diff(x), (x**2 + y(x)**2)/(x*y(x))), y(x), ics={y(1): 2}).rhs.replace(log, ln)}
+
+# Rating: an unfamiliar form: differentiate the integral equation (fundamental theorem) to get a differential equation, and read the initial value off at x = 0; nearest anchor: when two reflections through the origin commute (1700), more.
+- id: spec.differential-equations.separable.from-an-integral-equation
+  title: "The Function Equal to 1 Plus the Integral of Its Square"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = g(y)"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A function $f$ satisfies $f(x) = 1 + \displaystyle\int_0^x \big(f(t)\big)^2\,dt$ for $0 \le x < 1$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '\frac{1}{1 - x}', vars: { x: { domain: [0, 0.9] } } }
+  solution: |
+    By the fundamental theorem, differentiating gives $f'(x) = \big(f(x)\big)^2$. Putting $x = 0$ makes the integral 0, so $f(0) = 1$.
+
+    Separate: $\displaystyle\int \frac{1}{y^2}\,dy = \int dx$, so $-\dfrac{1}{y} = x + c$, and $f(0) = 1$ gives $c = -1$. So $f(x) = \dfrac{1}{1 - x}$.
+  verify: |
+    def answers():
+        x, t = symbols("x t")
+        y = Function("y")
+        f = dsolve(Eq(y(x).diff(x), y(x)**2), y(x), ics={y(0): 1}).rhs
+        assert simplify(f - 1 - integrate(f.subs(x, t)**2, (t, 0, x))) == 0
+        return {"a": f}
+
+# Rating: the solution's explicit form has a denominator that reaches 0, found only after solving with partial fractions; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.separable.when-the-solution-blows-up
+  title: "When the Solution of dy/dx = y² − 1 With y(0) = 3 Blows Up"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    $\dfrac{dy}{dx} = y^2 - 1$ and $y = 3$ when $x = 0$. As $x$ increases from 0, $y$ grows without bound before $x$ reaches some value $b$. Find $b$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: numeric, key: '\frac{1}{2}\ln 2', form: [exact] }
+  solution: |
+    With partial fractions, $\dfrac{1}{2}\ln\left|\dfrac{y - 1}{y + 1}\right| = x + c$. At $(0, 3)$: $c = \tfrac{1}{2}\ln\tfrac{1}{2}$. For $y > 1$ the absolute value is not needed, so
+    $$\frac{y - 1}{y + 1} = \frac{1}{2}e^{2x}, \quad\text{that is}\quad y = \frac{2 + e^{2x}}{2 - e^{2x}}.$$
+    The denominator reaches 0 when $e^{2x} = 2$, at $x = \tfrac{1}{2}\ln 2$, and $y$ grows without bound as $x$ approaches it. So $b = \tfrac{1}{2}\ln 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        Y = symbols("Y")
+        G = integrate(1/(Y**2 - 1), Y)
+        c = G.subs(Y, 3)
+        sol = solve(Eq(G, x + c), Y)
+        sol = [s for s in sol if abs(N(s.subs(x, Rational(1, 100))) - 3) < 1]
+        den = denom(together(sol[0]))
+        roots = [r for r in solve(den, x) if r.is_real and r > 0]
+        return {"a": N(min(roots), 30)}
+
+# Rating: the condition on the tangent's intercept is not separable, but it says d/dx(y/x) = −1 by the quotient rule, an idea nobody suggests; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.separable.tangent-intercept-x-squared
+  title: "A Curve Whose Tangents Have y-Intercept x²"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.implicit] }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    A curve passes through $(1, 2)$. For every point $(x, y)$ on it with $x > 0$, the tangent there crosses the $y$-axis at height $x^2$. Find the curve's equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 3x - x^2', vars: { x: {}, y: {} } }
+  solution: |
+    The tangent at $(x, y)$ meets the $y$-axis at $y - xy'$, so $y - x\dfrac{dy}{dx} = x^2$. This can't be separated, but dividing by $-x^2$:
+    $$\frac{x\dfrac{dy}{dx} - y}{x^2} = -1.$$
+    By the quotient rule, the left side is $\dfrac{d}{dx}\left(\dfrac{y}{x}\right)$. So $\dfrac{y}{x} = -x + c$, and through $(1, 2)$, $c = 3$: $y = 3x - x^2$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        y = Function("y")
+        sol = dsolve(Eq(y(x) - x*y(x).diff(x), x**2), y(x), ics={y(1): 2}).rhs
+        return {"a": Eq(symbols("y"), expand(sol))}
+
+# Rating: the normal's length gives y'² in terms of y, then separation, with the constant solution y = 2 to set aside; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.differential-equations.separable.normal-of-fixed-length
+  title: "A Curve Whose Normals Reach the x-Axis After 2 Units"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.implicit] }
+  subsection: "dy/dx = g(y)"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    A curve lies above the $x$-axis and passes through $(0, 2)$. At every point $P$, the normal from $P$ to the $x$-axis has length 2. The curve is not the line $y = 2$. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x^2 + y^2 = 4', vars: { x: {}, y: {} } }
+  solution: |
+    The normal at $P(x, y)$ has gradient $-\dfrac{1}{y'}$, so on its way down to the $x$-axis it runs $yy'$ horizontally while dropping $y$. Its length is $y\sqrt{1 + (y')^2} = 2$, so
+    $$\left(\frac{dy}{dx}\right)^2 = \frac{4 - y^2}{y^2}.$$
+    The constant solution $y = 2$ is excluded, so $\dfrac{dy}{dx} = \pm\dfrac{\sqrt{4 - y^2}}{y}$. Separate: $\displaystyle\int \frac{y}{\sqrt{4 - y^2}}\,dy = \pm\int dx$, so $-\sqrt{4 - y^2} = \pm x + c$. At $(0, 2)$, $c = 0$, so $4 - y^2 = x^2$: the circle $x^2 + y^2 = 4$. (Every normal to a circle passes through its center, here on the $x$-axis, 2 units away.)
+  verify: |
+    def answers():
+        x = symbols("x")
+        Y = symbols("Y", positive=True)
+        m = symbols("m")
+        m2 = solve(Eq(Y**2*(1 + m**2), 4), m**2)[0]
+        G = integrate(1/sqrt(m2), Y)
+        rel = expand((G - G.subs(Y, 2))**2 - x**2)
+        return {"a": Eq(rel.subs(Y, symbols("y")), 0)}
