@@ -1,0 +1,456 @@
+# Implicit differentiation (4.2.1): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.differential-equations.implicit.gradient-on-a-circle
+  title: "The Gradient of a Circle at a Point"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Differentiating both sides"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { r2: 25, a: 3, b: -4, P: '(3, -4)', ans: '\frac{3}{4}' }
+    - { r2: 169, a: -5, b: 12, P: '(-5, 12)', ans: '\frac{5}{12}' }
+    - { r2: 100, a: 8, b: 6, P: '(8, 6)', ans: '-\frac{4}{3}' }
+    - { r2: 5, a: -1, b: -2, P: '(-1, -2)', ans: '-\frac{1}{2}' }
+  stem: |
+    Use implicit differentiation to find the gradient of $x^2 + y^2 = {{r2}}$ at ${{P}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    $2x + 2y\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{x}{y}$. At ${{P}}$ this is $-\dfrac{ {{a}} }{ {{b}} } = {{ans}}$.
+  verify: |
+    def answers(r2, a, b, P, ans):
+        x, y = symbols("x y")
+        return {"a": idiff(x**2 + y**2 - r2, y, x).subs({x: a, y: b})}
+
+- id: spec.differential-equations.implicit.dy-dx-in-x-and-y
+  title: "dy/dx for a Curve With y on One Side"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Differentiating both sides"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { eq: 'y**2 - x**3 - 1', E: 'y^2 = x^3 + 1', lhs: '2y\dfrac{dy}{dx} = 3x^2', ans: '\frac{3x^2}{2y}' }
+    - { eq: 'y**3 + y - x**2', E: 'y^3 + y = x^2', lhs: '(3y^2 + 1)\dfrac{dy}{dx} = 2x', ans: '\frac{2x}{3y^2 + 1}' }
+    - { eq: 'exp(y) - x**2 - 1', E: 'e^y = x^2 + 1', lhs: 'e^y\dfrac{dy}{dx} = 2x', ans: '\frac{2x}{e^y}' }
+    - { eq: 'sin(y) - x**3', E: '\sin y = x^3', lhs: '\cos y\dfrac{dy}{dx} = 3x^2', ans: '\frac{3x^2}{\cos y}' }
+  stem: |
+    Find $\dfrac{dy}{dx}$ in terms of $x$ and $y$ for ${{E}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [0.5, 1.5] }, y: { domain: [0.2, 1.2] } } }
+  solution: |
+    Differentiating both sides with respect to $x$: ${{lhs}}$, so $\dfrac{dy}{dx} = {{ans}}$.
+  verify: |
+    def answers(eq, E, lhs, ans):
+        x, y = symbols("x y")
+        return {"a": idiff(sympify(eq), y, x)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.differential-equations.implicit.gradient-with-products
+  title: "The Gradient of xy² + x²y = 6 at (1, 2)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Differentiating both sides"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Find the gradient of the curve $xy^2 + x^2y = 6$ at $(1, 2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-\frac{8}{5}' }
+  solution: |
+    Using the product rule on each term:
+    $$y^2 + 2xy\frac{dy}{dx} + 2xy + x^2\frac{dy}{dx} = 0.$$
+    At $(1, 2)$: $4 + 4\dfrac{dy}{dx} + 4 + \dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{8}{5}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        return {"a": idiff(x*y**2 + x**2*y - 6, y, x).subs({x: 1, y: 2})}
+
+- id: spec.differential-equations.implicit.tangent-to-a-conic
+  title: "Tangent to x² + 3xy + y² = 11 at (1, 2)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find the equation of the tangent to $x^2 + 3xy + y^2 = 11$ at $(1, 2)$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = -\frac{8}{7}x + \frac{22}{7}', vars: { x: {}, y: {} } }
+  solution: |
+    $2x + 3y + 3x\dfrac{dy}{dx} + 2y\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{2x + 3y}{3x + 2y} = -\dfrac{8}{7}$ at $(1, 2)$. The tangent is $y - 2 = -\dfrac{8}{7}(x - 1)$, that is $y = -\dfrac{8}{7}x + \dfrac{22}{7}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        m = idiff(x**2 + 3*x*y + y**2 - 11, y, x).subs({x: 1, y: 2})
+        return {"a": Eq(y, m*(x - 1) + 2)}
+
+- id: spec.differential-equations.implicit.normal-to-a-cubic-curve
+  title: "Normal to x²y + y³ = 10 at (3, 1)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Find the equation of the normal to $x^2y + y^3 = 10$ at $(3, 1)$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 2x - 5', vars: { x: {}, y: {} } }
+  solution: |
+    $2xy + x^2\dfrac{dy}{dx} + 3y^2\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{2xy}{x^2 + 3y^2} = -\dfrac{6}{12} = -\dfrac{1}{2}$ at $(3, 1)$. The normal has gradient 2: $y - 1 = 2(x - 3)$, that is $y = 2x - 5$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        m = idiff(x**2*y + y**3 - 10, y, x).subs({x: 3, y: 1})
+        return {"a": Eq(y, -1/m*(x - 3) + 1)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: set the implicit gradient equal to 1, then solve with the curve; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.implicit.tangent-parallel-to-y-equals-x
+  title: "Where x² + xy + y² = 12 Has Tangents Parallel to y = x"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Horizontal and vertical tangents"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Find the points on $x^2 + xy + y^2 = 12$ where the tangent is parallel to the line $y = x$.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(2\sqrt{3}, -2\sqrt{3})', '(-2\sqrt{3}, 2\sqrt{3})'] }
+  solution: |
+    $\dfrac{dy}{dx} = -\dfrac{2x + y}{x + 2y}$. Setting this to 1: $-(2x + y) = x + 2y$, so $y = -x$. Then $x^2 - x^2 + x^2 = 12$, so $x = \pm 2\sqrt{3}$. The points are $(2\sqrt{3}, -2\sqrt{3})$ and $(-2\sqrt{3}, 2\sqrt{3})$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        F = x**2 + x*y + y**2 - 12
+        return {"a": [Tuple(*s) for s in solve([F, numer(together(idiff(F, y, x) - 1))], [x, y])]}
+
+# Rating: the chain rule on sin(x + y), then collecting dy/dx from both sides; nearest anchor: a three-set Venn count (1420), less.
+- id: spec.differential-equations.implicit.sine-of-a-sum
+  title: "dy/dx for sin(x + y) = y"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Products, quotients and exponentials"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    Find $\dfrac{dy}{dx}$ in terms of $x$ and $y$ for $\sin(x + y) = y$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '\frac{\cos(x + y)}{1 - \cos(x + y)}', vars: { x: { domain: [0.5, 1] }, y: { domain: [0.5, 1] } } }
+  solution: |
+    By the chain rule, $\cos(x + y)\left(1 + \dfrac{dy}{dx}\right) = \dfrac{dy}{dx}$. Collecting the $\dfrac{dy}{dx}$ terms:
+    $$\frac{dy}{dx}\big(1 - \cos(x + y)\big) = \cos(x + y), \quad\text{so}\quad \frac{dy}{dx} = \frac{\cos(x + y)}{1 - \cos(x + y)}.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        return {"a": idiff(sin(x + y) - y, y, x)}
+
+# Rating: the normal at a point, then its second intersection with the curve via a quadratic with one known root; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.implicit.normal-meets-the-ellipse-again
+  title: "Where the Normal to x² + 4y² = 8 at (2, 1) Meets the Curve Again"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1460
+  responseSkills: { calculation: 1410 }
+  stem: |
+    The normal to $x^2 + 4y^2 = 8$ at $(2, 1)$ meets the curve again at $Q$. Find $Q$.
+  parts:
+    - id: a
+      prompt: $Q =$
+      answer: { type: vector, key: ['\frac{14}{17}', '-\frac{23}{17}'] }
+  solution: |
+    $2x + 8y\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{x}{4y} = -\dfrac{1}{2}$ at $(2, 1)$. The normal has gradient 2: $y = 2x - 3$. Substituting,
+    $$x^2 + 4(2x - 3)^2 = 8 \;\Rightarrow\; 17x^2 - 48x + 28 = 0 \;\Rightarrow\; (x - 2)(17x - 14) = 0.$$
+    The new root is $x = \dfrac{14}{17}$, with $y = \dfrac{28}{17} - 3 = -\dfrac{23}{17}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        F = x**2 + 4*y**2 - 8
+        m = -1/idiff(F, y, x).subs({x: 2, y: 1})
+        pts = [p for p in solve([F, y - 1 - m*(x - 2)], [x, y]) if p != (2, 1)]
+        return {"a": list(pts[0])}
+
+# Rating: differentiating the implicit derivative again, which brings in dy/dx and needs the point's gradient first; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.implicit.second-derivative-at-a-point
+  title: "d²y/dx² for x² + xy + y² = 3 at (1, 1)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Differentiating both sides"
+  rating: 1480
+  responseSkills: { calculation: 1430 }
+  stem: |
+    For the curve $x^2 + xy + y^2 = 3$, find $\dfrac{d^2y}{dx^2}$ at $(1, 1)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-\frac{2}{3}' }
+  solution: |
+    Differentiate once: $2x + y + xy' + 2yy' = 0$. At $(1, 1)$: $3 + 3y' = 0$, so $y' = -1$.
+
+    Differentiate again (product rule on $xy'$ and $yy'$):
+    $$2 + y' + y' + xy'' + 2(y')^2 + 2yy'' = 0.$$
+    At $(1, 1)$ with $y' = -1$: $2 - 2 + y'' + 2 + 2y'' = 0$, so $y'' = -\dfrac{2}{3}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        return {"a": idiff(x**2 + x*y + y**2 - 3, y, x, 2).subs({x: 1, y: 1})}
+
+# Rating: taking logarithms first turns a variable power into a product, then implicit differentiation; nearest anchor: a vector projection used for the distance to a line (1500).
+- id: spec.differential-equations.implicit.x-to-the-power-x
+  title: "Differentiating y = xˣ by Taking Logarithms"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Products, quotients and exponentials"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    Find $\dfrac{dy}{dx}$ for $y = x^x$, $x > 0$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: 'x^x(\ln x + 1)', vars: { x: { domain: [0.5, 2] } } }
+  solution: |
+    Neither the power rule nor the exponential rule applies, since both the base and the power vary. Take logarithms: $\ln y = x\ln x$. Differentiate both sides:
+    $$\frac{1}{y}\frac{dy}{dx} = \ln x + 1, \quad\text{so}\quad \frac{dy}{dx} = x^x(\ln x + 1).$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": diff(x**x, x).replace(log, ln)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: tangents from an external point: write the tangent at a general point (a, b), make it pass through (0, 3), and use the curve; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.implicit.tangents-through-an-outside-point
+  title: "Tangents to x² + 2y² = 6 Through (0, 3)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find the points on $x^2 + 2y^2 = 6$ where the tangent passes through $(0, 3)$.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(2, 1)', '(-2, 1)'] }
+  solution: |
+    $\dfrac{dy}{dx} = -\dfrac{x}{2y}$. The tangent at $(a, b)$ passes through $(0, 3)$ when the gradient from $(a, b)$ to $(0, 3)$ equals $-\dfrac{a}{2b}$:
+    $$\frac{b - 3}{a} = -\frac{a}{2b} \;\Rightarrow\; 2b^2 - 6b = -a^2 \;\Rightarrow\; a^2 + 2b^2 = 6b.$$
+    On the curve $a^2 + 2b^2 = 6$, so $6b = 6$, $b = 1$ and $a = \pm 2$. The points are $(2, 1)$ and $(-2, 1)$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        x, y = symbols("x y")
+        m = idiff(x**2 + 2*y**2 - 6, y, x).subs({x: a, y: b})
+        sols = solve([a**2 + 2*b**2 - 6, (3 - b) - m*(0 - a)], [a, b])
+        return {"a": [Tuple(*s) for s in sols]}
+
+# Rating: the highest point needs dy/dx = 0, which gives y = x² from the implicit derivative, then substitution into a cubic curve; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.implicit.highest-point-on-a-loop
+  title: "The Highest Point on the Loop of x³ + y³ = 3xy"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Horizontal and vertical tangents"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    The curve $x^3 + y^3 = 3xy$ has a loop in the first quadrant. Find the largest value of $y$ on the loop, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt[3]{4}', form: [exact] }
+  solution: |
+    Differentiate: $3x^2 + 3y^2y' = 3y + 3xy'$, so $y' = \dfrac{y - x^2}{y^2 - x}$. At the highest point the tangent is horizontal: $y = x^2$. Substituting into the curve:
+    $$x^3 + x^6 = 3x^3 \;\Rightarrow\; x^3 = 2 \;\Rightarrow\; x = \sqrt[3]{2},\ y = \sqrt[3]{4}.$$
+    There $y^2 - x = 2\sqrt[3]{2} - \sqrt[3]{2} \ne 0$, so the tangent really is horizontal. The largest value is $\sqrt[3]{4}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", positive=True)
+        F = x**3 + y**3 - 3*x*y
+        pts = solve([F, numer(together(idiff(F, y, x)))], [x, y])
+        return {"a": max(p[1] for p in pts)}
+
+# Rating: logarithms first, then implicit differentiation with y on both sides of a product; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.implicit.x-to-the-y-equals-y-to-the-x
+  title: "The Gradient of xʸ = yˣ at (2, 4)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Products, quotients and exponentials"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The point $(2, 4)$ lies on the curve $x^y = y^x$ ($x, y > 0$). Find the gradient there, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4 - 4\ln 2}{1 - 2\ln 2}', form: [exact] }
+  solution: |
+    Take logarithms: $y\ln x = x\ln y$. Differentiate both sides with the product rule:
+    $$y'\ln x + \frac{y}{x} = \ln y + \frac{x}{y}y'.$$
+    At $(2, 4)$: $y'\ln 2 + 2 = 2\ln 2 + \tfrac{1}{2}y'$, so $y'\left(\ln 2 - \tfrac{1}{2}\right) = 2\ln 2 - 2$ and
+    $$y' = \frac{4\ln 2 - 4}{2\ln 2 - 1} = \frac{4 - 4\ln 2}{1 - 2\ln 2} \approx -3.18.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y", positive=True)
+        return {"a": N(idiff(y*log(x) - x*log(y), y, x).subs({x: 2, y: 4}), 30)}
+
+# Rating: an exponential term, a second derivative, and the point's y found from the equation first; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.implicit.second-derivative-with-an-exponential
+  title: "d²y/dx² at x = 0 for eʸ + xy = e"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Products, quotients and exponentials"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The curve $e^y + xy = e$ passes through a point with $x = 0$. Find $\dfrac{d^2y}{dx^2}$ there, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{e^2}', form: [exact] }
+  solution: |
+    At $x = 0$, $e^y = e$, so $y = 1$.
+
+    Differentiate: $e^yy' + y + xy' = 0$. At $(0, 1)$: $ey' + 1 = 0$, so $y' = -\dfrac{1}{e}$.
+
+    Differentiate again: $e^y(y')^2 + e^yy'' + 2y' + xy'' = 0$. At $(0, 1)$:
+    $$e\cdot\frac{1}{e^2} + ey'' - \frac{2}{e} = 0, \quad\text{so}\quad y'' = \frac{1}{e^2}.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        y0 = solve(exp(y) - E, y)[0]
+        return {"a": idiff(exp(y) + x*y - E, y, x, 2).subs({x: 0, y: y0})}
+
+# Rating: a written proof: the tangent at a general point, its two intercepts, and an algebraic identity at the end; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.implicit.intercepts-add-to-a
+  title: "Tangents to √x + √y = √a Have Intercepts Adding to a"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    Let $a > 0$. Prove that the tangent at any point of $\sqrt{x} + \sqrt{y} = \sqrt{a}$ (with $x, y > 0$) cuts the axes at two points whose intercepts add up to $a$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: gradient, description: "Finds the gradient by implicit differentiation: dy/dx = −√y/√x", points: 1, dimension: reasoning }
+          - { id: intercepts, description: "Writes the tangent at a general point (p, q) and finds both intercepts, p + √(pq) and q + √(pq)", points: 2, dimension: reasoning }
+          - { id: sum, description: "Adds them to (√p + √q)² and uses √p + √q = √a to conclude the sum is a", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Differentiating, $\dfrac{1}{2\sqrt{x}} + \dfrac{1}{2\sqrt{y}}\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{\sqrt{y}}{\sqrt{x}}$.
+
+    At a point $(p, q)$ of the curve, the tangent is $y - q = -\dfrac{\sqrt{q}}{\sqrt{p}}(x - p)$.
+    - Setting $y = 0$: $x = p + \dfrac{q\sqrt{p}}{\sqrt{q}} = p + \sqrt{pq}$.
+    - Setting $x = 0$: $y = q + \dfrac{\sqrt{q}}{\sqrt{p}}p = q + \sqrt{pq}$.
+
+    The intercepts add to $p + 2\sqrt{pq} + q = \left(\sqrt{p} + \sqrt{q}\right)^2 = \left(\sqrt{a}\right)^2 = a$.
+
+# ─────────────── Tier 5 ───────────────
+# Rating: implicit differentiation of a quartic, a system for the horizontal-tangent points, and excluding the node at the origin; several Tier 4 steps; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.implicit.horizontal-tangents-of-a-figure-eight
+  title: "Horizontal Tangents of (x² + y²)² = 2(x² − y²)"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Horizontal and vertical tangents"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    The curve $(x^2 + y^2)^2 = 2(x^2 - y^2)$ is shaped like a figure eight, crossing itself at the origin. Find the equations of all its horizontal tangents.
+  parts:
+    - id: a
+      answer: { type: set, element: equation, key: ['y = \frac{1}{2}', 'y = -\frac{1}{2}'], vars: { x: {}, y: {} } }
+  solution: |
+    Differentiate:
+    $$2(x^2 + y^2)(2x + 2yy') = 4x - 4yy',$$
+    so $(x^2 + y^2)(x + yy') = x - yy'$, and
+    $$y' = \frac{x\left(1 - x^2 - y^2\right)}{y\left(1 + x^2 + y^2\right)}.$$
+    Horizontal tangents need the numerator to be 0 with $y \ne 0$. If $x = 0$, the curve gives $y^4 = -2y^2$, so $y = 0$: only the origin, where the curve crosses itself and has no single tangent. So $x^2 + y^2 = 1$, and then the curve gives $1 = 2(x^2 - y^2)$. Together, $x^2 = \tfrac{3}{4}$ and $y^2 = \tfrac{1}{4}$.
+
+    The four points $\left(\pm\tfrac{\sqrt{3}}{2}, \pm\tfrac{1}{2}\right)$ give the two horizontal tangents $y = \dfrac{1}{2}$ and $y = -\dfrac{1}{2}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        F = (x**2 + y**2)**2 - 2*(x**2 - y**2)
+        pts = [p for p in solve([F, diff(F, x)], [x, y]) if p[1] != 0]
+        return {"a": [Eq(y, v) for v in sorted(set(p[1] for p in pts))]}
+
+# Rating: an untaught idea: x + y is largest where the curve's tangent is parallel to the lines x + y = c, so set dy/dx = −1; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.implicit.largest-x-plus-y
+  title: "The Largest Value of x + y on x² + xy + y² = 3"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    Find the largest value of $x + y$ for points $(x, y)$ on the curve $x^2 + xy + y^2 = 3$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    The lines $x + y = c$ all have gradient $-1$. As $c$ increases, the line moves up and to the right, and the largest $c$ that still meets the closed curve is where the line just touches it. There the tangent has gradient $-1$:
+    $$-\frac{2x + y}{x + 2y} = -1 \;\Rightarrow\; 2x + y = x + 2y \;\Rightarrow\; y = x.$$
+    On the curve, $3x^2 = 3$, so the points are $(1, 1)$ and $(-1, -1)$, where $x + y$ is $2$ and $-2$. The largest value is $2$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        F = x**2 + x*y + y**2 - 3
+        pts = solve([F, idiff(F, y, x) + 1], [x, y])
+        best = max(p[0] + p[1] for p in pts)
+        import math
+        samp = max(float(r*(math.cos(a) + math.sin(a))) for a in [k*2*math.pi/20000 for k in range(20000)] for r in [math.sqrt(3/(1 + math.cos(a)*math.sin(a)))])
+        assert abs(samp - float(best)) < 1e-6
+        return {"a": best}
+
+# Rating: an untaught idea: at the farthest point the tangent is perpendicular to the line from the origin, giving y = ±x; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.implicit.farthest-point-from-the-origin
+  title: "The Farthest Point of x² − xy + y² = 1 From the Origin"
+  skills: { primary: spec.differential-equations.implicit }
+  subsection: "Tangents and normals"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Find the greatest distance from the origin to a point on the curve $x^2 - xy + y^2 = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\sqrt{2}', form: [exact] }
+  solution: |
+    At a point of the curve farthest from (or nearest to) the origin, the circle centered at the origin through that point just touches the curve, so the curve's tangent is perpendicular to the radius. The radius has gradient $\dfrac{y}{x}$, so the tangent's gradient is $-\dfrac{x}{y}$:
+    $$\frac{y - 2x}{2y - x} = -\frac{x}{y} \;\Rightarrow\; y^2 - 2xy = -2xy + x^2 \;\Rightarrow\; y = \pm x.$$
+    - $y = x$: $x^2 = 1$, distance $\sqrt{2}$.
+    - $y = -x$: $3x^2 = 1$, distance $\sqrt{\tfrac{2}{3}}$.
+
+    The greatest distance is $\sqrt{2}$.
+  verify: |
+    import math
+    def answers():
+        # distance in direction a: r² (1 − cos a sin a) = 1
+        best = max(math.sqrt(1/(1 - math.cos(a)*math.sin(a))) for a in [k*2*math.pi/200000 for k in range(200000)])
+        x, y = symbols("x y", real=True)
+        F = x**2 - x*y + y**2 - 1
+        pts = solve([F, x*diff(F, y) - y*diff(F, x)], [x, y])
+        exact = max(sqrt(p[0]**2 + p[1]**2) for p in pts)
+        assert abs(float(exact) - best) < 1e-6
+        return {"a": exact}
+
+# Rating: a written proof in an unfamiliar setting: the tangent at a general point of the hyperbola, where it meets each asymptote, and the midpoint; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.implicit.tangent-bisected-by-the-asymptotes
+  title: "A Tangent to x² − y² = 1 Is Bisected at Its Point of Contact"
+  skills: { primary: spec.differential-equations.implicit, secondary: [spec.vectors-3d.vector-calculus] }
+  subsection: "Tangents and normals"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    The tangent to the hyperbola $x^2 - y^2 = 1$ at a point $P$ meets the asymptotes $y = x$ and $y = -x$ at $A$ and $B$. Prove that $P$ is the midpoint of $AB$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the tangent at P(p, q) by implicit differentiation, simplifying with p² − q² = 1 (e.g. px − qy = 1)", points: 2, dimension: reasoning }
+          - { id: meet, description: "Finds A and B (e.g. A = (1/(p − q), 1/(p − q)), B = (1/(p + q), −1/(p + q)))", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Shows the midpoint of AB is (p, q), using p² − q² = 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Differentiating, $2x - 2yy' = 0$, so $y' = \dfrac{x}{y}$. At $P(p, q)$ with $q \ne 0$, the tangent is $y - q = \dfrac{p}{q}(x - p)$, that is $qy - q^2 = px - p^2$. Since $p^2 - q^2 = 1$, it is $px - qy = 1$. (At $(\pm 1, 0)$ the tangent is $x = \pm 1$, which is also $px - qy = 1$.)
+
+    With $y = x$: $x(p - q) = 1$, so $A = \left(\dfrac{1}{p - q}, \dfrac{1}{p - q}\right)$. With $y = -x$: $x(p + q) = 1$, so $B = \left(\dfrac{1}{p + q}, -\dfrac{1}{p + q}\right)$. (Neither $p - q$ nor $p + q$ is 0, since their product is 1.)
+
+    The midpoint of $AB$ has
+    $$x = \frac{1}{2}\left(\frac{1}{p - q} + \frac{1}{p + q}\right) = \frac{p}{p^2 - q^2} = p, \qquad y = \frac{1}{2}\left(\frac{1}{p - q} - \frac{1}{p + q}\right) = \frac{q}{p^2 - q^2} = q.$$
+    So $P$ is the midpoint of $AB$.
