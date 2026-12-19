@@ -1125,7 +1125,7 @@ Group-wide boards:
 - monthly Tier 6 scores, per course and year group;
 - problems done: total, this week, today;
 - **XP and global level** (§12.4): all time, this month and this week;
-- **Elo per game mode** (§15.7): Frontline, Divide, Dare and Race;
+- **Elo per game mode** (§15.7): Frontline, Three in a Row, Bluff and Race;
 - Race personal bests (§15.5);
 - cards collected (§13.7);
 - **lifetime Lemmas** (`lemmasEarned`, not the spendable balance) and **Axioms proven**, shown by the highest Axiom's name (§13.6).
@@ -1193,7 +1193,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
 | Play a Frontline game | 67, plus 33 for first place |
-| Play a Divide or Dare game | 27, plus 13 for a win |
+| Play a Three in a Row or Bluff game | 27, plus 13 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
 | An error report confirmed by the owner (§11.4) | 33 |
@@ -1746,7 +1746,7 @@ Three sub-tabs.
 
 ## 15. Competitive play (Phase 3)
 
-Competitive play has one main mode, **Frontline** (3–7 players, alliances and territory), and three 1v1 minigames: **Divide**, **Dare** and **Race**.
+Competitive play has one main mode, **Frontline** (3–7 players, alliances and territory), and three 1v1 minigames: **Three in a Row**, **Bluff** and **Race**.
 
 ### 15.1 Principles
 - **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
@@ -1763,7 +1763,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
   - Competitive questions allow **one attempt**: correct counts as a first-try solve, wrong as outcome 0.
   - The worked solution is shown when the game ends, not mid-game.
-- **Every player has an Elo rating for every game mode** (§15.7): Frontline, Divide, Dare and Race. These ratings are separate from skill θ and never touch mastery ranks.
+- **Every player has an Elo rating for every game mode** (§15.7): Frontline, Three in a Row, Bluff and Race. These ratings are separate from skill θ and never touch mastery ranks.
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
@@ -1772,8 +1772,8 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
 - **Live and correspondence play.**
-  - Frontline, Divide and Dare can be played **live** (phase timers) or by **correspondence** (one phase per day).
-  - Race is live only.
+  - Frontline can be played **live** (phase timers) or by **correspondence** (one phase per day).
+  - The minigames are live only.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
 ### 15.2 Frontline: the map
@@ -1840,26 +1840,29 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes live, in th
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.5 1v1 minigames
-Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier.
+Each minigame has its own Elo (§15.7), updated after every game. All three are live only.
 
-**Divide** (I cut, you choose, about 10 min).
-- **2 rounds.** Each round:
-  1. 5 problems appear, at Tiers 1, 2, 2, 3 and 3, with full stems visible.
-  2. The **Divider** splits them into two piles, of any size.
-  3. The **Chooser** takes one pile, and the Divider gets the other.
-  4. Both solve their piles at the same time.
-- Each player divides once.
-- **Time bank:** 10 minutes each.
-- **The skill:** split so you're happy with either pile, knowing what you can solve and what your opponent can't.
+**Three in a Row** (tic-tac-toe with questions, about 10 min).
+- **The board:** 3 × 3 squares, each holding a question. The center is Tier 3, the corners Tier 2 and the edges Tier 1. Tap a square to read its stem.
+- **Both players play at once**, on their own time bank of 10 minutes for the whole match.
+  - **Open** a square to try it. While you're on it, it's locked to you, and your opponent sees which square you're trying.
+  - **Right:** the square is yours.
+  - **Wrong:** you can't try that square again this board. Your opponent still can.
+- **Three in a row** wins the board. If neither can make a line, whoever holds more squares wins it; equal is a draw.
+- **3 boards**, each with new questions. Most boards won takes the match; ties are broken by squares held.
+- **The skill:** the center sits on four lines but costs 3 minutes, while your opponent can grab two corners in that time. Block their line, or race for yours.
 
-**Dare** (bluffing, about 10 min).
-- **5 rounds**, both players at once. Each round both see the same 3 problems, at Tiers 1, 2 and 3.
-  1. **Dare:** secretly pick one to send to your opponent.
-  2. **Take it or throw it back:**
-     - **Take it:** solve it. Right, you score its tier. Wrong, your opponent does.
-     - **Throw it back:** your opponent must solve their own dare. Right, they score double. Wrong, you score its tier.
-- **Time bank:** 10 minutes each.
-- **The skill:** dare what you can solve and they can't, and spot when they're bluffing.
+**Bluff** (poker with questions, about 10 min).
+- Both players start with **20 chips**. **6 hands:** two each at Tier 1, Tier 2 and Tier 3, so the stakes rise.
+- **Each hand:**
+  1. **Ante:** both put in chips equal to the tier.
+  2. **The question:** its stem is shown to both players.
+  3. **Bet:** check or bet; your opponent calls, raises once or folds. Who acts first alternates each hand. Nobody can bet more than their opponent has left. 20 seconds an action.
+  4. **Solve:** both answer the question at once, on their own time bank of 8 minutes for the game.
+  5. **Showdown:** if only one is right, they take the pot. Both right, they split it, and an odd chip carries over. Both wrong, the whole pot carries over to the next hand.
+- **Folding** gives up the pot and skips the question, saving time on your clock.
+- **The game ends** after hand 6 or when a player runs out of chips. Most chips wins.
+- **The skill:** bet big on questions you'll get right, read whether your opponent can, and bluff them into folding on the ones you can't.
 
 **Race** (fluency, 3 min, live only).
 - **Questions:** both players get the **same stream of Tier 1 questions** from the lobby's scope, in the same order.
@@ -1891,14 +1894,14 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
 
 ### 15.7 Elo ratings
-Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated, live or correspondence.
+Every player has an Elo rating **for each game mode**: Frontline, Three in a Row, Bluff and Race. Every completed game is rated, live or correspondence.
 
 **Parameters** (tunable):
 - Everyone starts at **1200**.
 - The step size **K is 40 for a player's first 15 games** in that mode, when the rating is **provisional** and shown with a "?". After that, K is **24**.
 - Ratings never go below 100.
 
-**1v1 modes** (Divide, Dare, Race) use standard Elo:
+**1v1 modes** (Three in a Row, Bluff, Race) use standard Elo:
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
 - the new rating is R + K × (S − E), where S is 1 for a win, 0.5 for a draw and 0 for a loss.
 
@@ -2144,7 +2147,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders), the 1v1 minigames Three in a Row, Bluff and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2170,7 +2173,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Minigame round counts and time banks, Dare's tiers, Race lockout and bonus values (§15.5).
+- Minigame lengths and time banks, Three in a Row's tier layout, Bluff's chips and antes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
 **To tune in Phase 1**
