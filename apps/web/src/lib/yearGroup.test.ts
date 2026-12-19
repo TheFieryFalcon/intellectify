@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyProfile } from "./backend/types";
 import { mergeProfile } from "./claim";
-import { advance, currentYear, fogOn, ownYearGroup, schoolYearAt, schoolYearWindow, storedYear } from "./yearGroup";
+import { advance, currentYear, fogOn, ownYearGroup, schoolYearAt, schoolYearNow, schoolYearWindow, storedYear } from "./yearGroup";
 
 const perth = (day: string, time = "12:00") => Date.parse(`${day}T${time}:00+08:00`);
 const placed = (source: "y10" | "y11-methods" | "y12-specialist", at = perth("2026-03-01")) => ({ ...emptyProfile(), placement: { mark: 70, source, tiers: {}, at } });
@@ -24,7 +24,7 @@ describe("year groups (SPEC §5.3a)", () => {
   });
 
   it("counts Year 10s as Year 11 for daily and monthly problems, and fogs Year 12 for both", () => {
-    const p = (year: 10 | 11 | 12, schoolYear = 2026) => ({ ...emptyProfile(), yearGroup: { year, schoolYear, start: null } });
+    const p = (year: 10 | 11 | 12, schoolYear = schoolYearNow()) => ({ ...emptyProfile(), yearGroup: { year, schoolYear, start: null } });
     expect(ownYearGroup(p(10))).toBe(11);
     expect(ownYearGroup(p(12))).toBe(12);
     expect(ownYearGroup(null)).toBe(11);
