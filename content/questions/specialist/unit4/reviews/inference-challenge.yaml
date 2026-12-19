@@ -43,25 +43,37 @@
         z = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
         return {"a": ceiling(N((z*sqrt(var)/Rational(1, 10))**2, 30))}
 
-# Rating: an unfamiliar question about where an interval's upper end falls relative to μ, turned into a bound on Z; nearest anchor: no equal neighbors in 112233 (1650), more.
-- id: spec.inference.ch.upper-end-close-to-mu
-  title: "How Often a 95% Interval Barely Reaches Above μ"
+# Rating: seeing that a one-sided claim fails only in one tail, then reversing it to a two-sided level; little calculation; nearest anchor: no equal neighbors in 112233 (1650), more.
+- id: spec.inference.ch.quoting-only-the-lower-end
+  title: "How Often a Lower Bound From a 95% Interval Is True"
   pool: challenge
   skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
   subsection: "What the confidence level means"
-  rating: 1680
+  rating: 1670
   requiresCalculator: true
-  responseSkills: { calculation: 1630, reasoning: 1670, synthesis: 1660 }
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1650 }
   stem: |
-    Intervals $\bar{x} \pm 1.96\dfrac{\sigma}{5}$ are computed from samples of 25 from a normal population with known $\sigma$. In what proportion of samples is the upper endpoint below $\mu + \dfrac{\sigma}{5}$?
+    A lab computes the 95% interval $\bar{x} \pm 1.96\dfrac{\sigma}{\sqrt{n}}$ for $\mu$ from a normal population with known $\sigma$, but reports only the claim "$\mu$ is at least $\bar{x} - 1.96\dfrac{\sigma}{\sqrt{n}}$". In what proportion of samples is this claim true?
+
+    The lab wants a claim of this kind that is true in 99% of samples, taken from the lower endpoint of an interval $\bar{x} \pm z\dfrac{\sigma}{\sqrt{n}}$. What confidence level should that interval have, as a percentage?
   parts:
     - id: a
-      answer: { type: numeric, key: '0.168527607466838', rounding: probability }
+      prompt: Proportion
+      answer: { type: numeric, key: '0.975' }
+    - id: b
+      prompt: Level (%)
+      answer: { type: numeric, key: '98' }
   solution: |
-    The upper endpoint is below $\mu + \dfrac{\sigma}{5}$ when $\bar{X} - \mu < -0.96\dfrac{\sigma}{5}$, that is $Z < -0.96$ with $Z = \dfrac{\bar{X} - \mu}{\sigma/5}$. The proportion is $P(Z < -0.96) \approx 0.1685$.
+    With $Z = \dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}}$, the claim $\mu \ge \bar{X} - 1.96\dfrac{\sigma}{\sqrt{n}}$ is the same as $Z \le 1.96$. It fails only when $\bar{x}$ lands in the upper 2.5% tail, so it is true in $P(Z \le 1.96) = 0.975$ of samples.
+
+    For 99%, the claim must fail only in an upper tail of 1%, so $P(Z \le z) = 0.99$. The interval then leaves out 1% at each end, so its confidence level is 98%.
   verify: |
     def answers():
-        return {"a": N((1 + erf(-Rational(96, 100)/sqrt(2)))/2, 30)}
+        z95 = sqrt(2)*erfinv(Rational(95, 100))
+        a = (1 + erf(z95/sqrt(2)))/2
+        z = sqrt(2)*erfinv(2*Rational(99, 100) - 1)
+        level = 100*erf(z/sqrt(2))
+        return {"a": nsimplify(N(a, 30)), "b": nsimplify(N(level, 30))}
 
 # Rating: an investment setting: the average return of n independent investments, with a sample size from a one-sided tail; nearest anchor: when two reflections through the origin commute (1700).
 - id: spec.inference.ch.spreading-the-risk
