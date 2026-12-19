@@ -17,7 +17,9 @@ Other proportions work the same way, with the matching $z$: the middle 90% uses 
 
 For example, 50 adults have mean height $\bar{x} = 170$ cm and $s = 8$ cm. The middle 95% of heights are estimated to lie in $170 \pm 1.96 \times 8 = 170 \pm 15.7$, that is $(154.3, 185.7)$ cm.
 
-This needs $X$ itself to be normal: the Central Limit Theorem is about means, not individual values.
+The same estimates give proportions of values. For example, the proportion of adults taller than 185 cm is estimated by $P\left(Z > \dfrac{185 - 170}{8}\right) = P(Z > 1.875) \approx 0.0304$.
+
+All of this needs $X$ itself to be normal: the Central Limit Theorem is about means, not individual values.
 
 **Comparing with the interval for μ.** The 95% confidence interval for $\mu$ from the same sample is $\bar{x} \pm 1.96\dfrac{s}{\sqrt{n}}$, which is $170 \pm 2.2$, that is $(167.8, 172.2)$ cm. The two intervals have the same center, and the confidence interval is $\sqrt{n}$ times narrower:
 $$\frac{\text{width for values}}{\text{width for } \mu} = \frac{2 \times 1.96s}{2 \times 1.96s/\sqrt{n}} = \sqrt{n}.$$
@@ -31,7 +33,7 @@ draw:
   - { type: region, fn: '400e^(-(x - 170)^2/128)/(8sqrt(2pi))', from: 154.3, to: 185.7 }
   - { type: function, fn: '400e^(-(x - 170)^2/128)/(8sqrt(2pi))', domain: [142, 198] }
   - { type: segment, from: [167.8, 23.5], to: [172.2, 23.5], color: bad }
-  - { type: text, at: [186, 15], text: '\text{values}', pos: c }
+  - { type: text, at: [170, 8], text: '\text{95\% of heights}', pos: c }
   - { type: text, at: [174, 23.5], text: '\text{interval for } \mu', pos: e }
 ```
 
