@@ -15,7 +15,7 @@ In words: when the **integrand**, the function being integrated, is a function o
 
 For example, in $\displaystyle\int 2x\cos(x^2)\,dx$ the inner expression is $x^2$ and its derivative $2x$ is the other factor. The outer function is $\cos$, with antiderivative $\sin$. So the integral is $\sin(x^2) + c$. Differentiating $\sin(x^2)$ by the chain rule gives back $2x\cos(x^2)$.
 
-**Substitution as a change of variable.** Give the inner expression its own name, $u = g(x)$. Then $\dfrac{du}{dx} = g'(x)$, which is written as $du = g'(x)\,dx$. Replacing $g(x)$ by $u$ and $g'(x)\,dx$ by $du$ turns the integral into $\displaystyle\int f(u)\,du$, which is $F(u) + c$. This is the same rule as above, written so that the bookkeeping is done for you.
+**Substitution as a change of variable.** Give the inner expression its own name, $u = g(x)$. Then $\dfrac{du}{dx} = g'(x)$, which is written as $du = g'(x)\,dx$: a shorthand for "replace $g'(x)\,dx$ by $du$". Replacing $g(x)$ by $u$ and $g'(x)\,dx$ by $du$ turns the integral into $\displaystyle\int f(u)\,du$, which is $F(u) + c$. This is the same rule as above, written so that the bookkeeping is done for you.
 
 For example, find $\displaystyle\int x(x^2 + 1)^4\,dx$. Let $u = x^2 + 1$. Then $du = 2x\,dx$, so $x\,dx = \tfrac{1}{2}\,du$:
 $$\begin{aligned} \int x(x^2 + 1)^4\,dx &= \int \tfrac{1}{2}u^4\,du \\ &= \tfrac{1}{10}u^5 + c \\ &= \tfrac{1}{10}(x^2 + 1)^5 + c. \end{aligned}$$
@@ -26,6 +26,12 @@ The derivative $2x$ was only there up to a constant factor, and a constant facto
 - $u = \sin x$ when $\cos x$ is a factor, or $u = \cos x$ when $\sin x$ is;
 - $u = \tan x$ when $\sec^2 x$ is a factor;
 - $u = \ln x$ when $\dfrac{1}{x}$ is a factor.
+
+**Odd powers of sin or cos.** In $\displaystyle\int \sin^3 x\,dx$, no $\cos x$ factor is visible. Keep one $\sin x$ for $du$ and write the rest in terms of $\cos x$ using $\sin^2 x = 1 - \cos^2 x$:
+$$\int \sin^3 x\,dx = \int \left(1 - \cos^2 x\right)\sin x\,dx.$$
+Now let $u = \cos x$, so $\sin x\,dx = -du$:
+$$-\int \left(1 - u^2\right)du = -u + \frac{u^3}{3} + c = -\cos x + \frac{\cos^3 x}{3} + c.$$
+The same works for an odd power of $\cos x$, keeping one $\cos x$ and letting $u = \sin x$.
 
 **Substitutions that replace $x$.** Sometimes the derivative of $u$ is there but an extra $x$ is left over. Write that $x$ in terms of $u$ too. For example, in $\displaystyle\int x\sqrt{x + 3}\,dx$, let $u = x + 3$, so $du = dx$ and $x = u - 3$:
 $$\int (u - 3)\sqrt{u}\,du = \int \left(u^{3/2} - 3u^{1/2}\right)du.$$

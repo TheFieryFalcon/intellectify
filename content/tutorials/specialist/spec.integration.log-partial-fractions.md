@@ -44,9 +44,14 @@ To find $A$ and $B$, multiply both sides by $(x - 1)(x + 2)$:
 $$5x + 1 = A(x + 2) + B(x - 1).$$
 This holds for every $x$, so choose values that remove one letter. At $x = 1$: $6 = 3A$, so $A = 2$. At $x = -2$: $-9 = -3B$, so $B = 3$. Check by adding back: $\dfrac{2(x + 2) + 3(x - 1)}{(x - 1)(x + 2)} = \dfrac{5x + 1}{(x - 1)(x + 2)}$. ✓
 
-**Repeated factors.** A squared factor $(x - a)^2$ needs two terms, $\dfrac{B}{x - a} + \dfrac{C}{(x - a)^2}$. The second integrates by the power rule, not to a logarithm: $\displaystyle\int \frac{C}{(x - a)^2}\,dx = -\frac{C}{x - a} + c$. Find the constants by choosing values of $x$, then compare the $x^2$ terms on both sides for any constant left over.
+**Repeated factors.** A squared factor $(x - a)^2$ needs two terms, $\dfrac{B}{x - a} + \dfrac{C}{(x - a)^2}$. The second integrates by the power rule, not to a logarithm: $\displaystyle\int \frac{C}{(x - a)^2}\,dx = -\frac{C}{x - a} + c$. For example,
+$$\frac{x + 5}{(x + 1)(x - 1)^2} = \frac{A}{x + 1} + \frac{B}{x - 1} + \frac{C}{(x - 1)^2}.$$
+Multiply through by $(x + 1)(x - 1)^2$:
+$$x + 5 = A(x - 1)^2 + B(x + 1)(x - 1) + C(x + 1).$$
+At $x = 1$: $6 = 2C$, so $C = 3$. At $x = -1$: $4 = 4A$, so $A = 1$. No value of $x$ removes both $A$ and $C$ to leave $B$, so compare the $x^2$ terms instead: the left side has none, and the right side has $A + B$, so $A + B = 0$ and $B = -1$. Then
+$$\int \frac{x + 5}{(x + 1)(x - 1)^2}\,dx = \ln|x + 1| - \ln|x - 1| - \frac{3}{x - 1} + c.$$
 
-**Divide first.** Partial fractions need the numerator's degree to be less than the denominator's. If it isn't, divide first. For example, $x^2 = (x + 1)(x - 1) + 1$, so
+**Divide first.** Partial fractions need the numerator's degree to be less than the denominator's. If it isn't, divide first. For example, $x^2 = (x^2 - 1) + 1$, so
 $$\frac{x^2}{x^2 - 1} = 1 + \frac{1}{x^2 - 1}.$$
 
 ## Method

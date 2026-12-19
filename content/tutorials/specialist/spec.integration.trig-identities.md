@@ -46,7 +46,7 @@ Dividing $\sin^2 x + \cos^2 x = 1$ through by $\cos^2 x$ gives $\tan^2 x + 1 = \
 $$\int \tan^2 x\,dx = \tan x - x + c.$$
 
 **Products.** The double-angle identity for sine, $\sin 2x = 2\sin x\cos x$, turns a product into a single term: $\sin x\cos x = \tfrac{1}{2}\sin 2x$. For example,
-$$\int \sin x\cos x\,dx = -\tfrac{1}{4}\cos 2x + c.$$
+$$\int \sin x\cos x\,dx = \int \tfrac{1}{2}\sin 2x\,dx = \tfrac{1}{2} \times \left(-\tfrac{1}{2}\cos 2x\right) + c = -\tfrac{1}{4}\cos 2x + c.$$
 
 **Higher powers.** A fourth power is the square of a square, $\sin^4 x = (\sin^2 x)^2$. Use the identity once, expand, and a $\cos^2 2x$ appears. Use the identity again on that, with angle $2x$: $\cos^2 2x = \tfrac{1}{2}(1 + \cos 4x)$.
 
@@ -81,7 +81,7 @@ Find $\displaystyle\int \sin^4 x\,dx$.
 1. Square the identity for $\sin^2 x$:
 $$\begin{aligned} \sin^4 x &= \tfrac{1}{4}(1 - \cos 2x)^2 \\ &= \tfrac{1}{4}(1 - 2\cos 2x + \cos^2 2x). \end{aligned}$$
 2. Use the identity again, with angle $2x$: $\cos^2 2x = \tfrac{1}{2} + \tfrac{1}{2}\cos 4x$. Collect terms:
-$$\sin^4 x = \tfrac{3}{8} - \tfrac{1}{2}\cos 2x + \tfrac{1}{8}\cos 4x.$$
+$$\begin{aligned} \sin^4 x &= \tfrac{1}{4}\left(1 - 2\cos 2x + \tfrac{1}{2} + \tfrac{1}{2}\cos 4x\right) \\ &= \tfrac{3}{8} - \tfrac{1}{2}\cos 2x + \tfrac{1}{8}\cos 4x. \end{aligned}$$
 3. Integrate term by term:
 $$\int \sin^4 x\,dx = \frac{3x}{8} - \frac{\sin 2x}{4} + \frac{\sin 4x}{32} + c.$$
 

@@ -9,7 +9,7 @@ terms:
 
 **Solids of revolution.** Turn a region of the plane a full turn about the $x$-axis and it sweeps out a solid. A **solid of revolution** is the solid swept out when a region turns a full turn about a line. Turning a rectangle gives a cylinder, a right-angled triangle gives a cone, and a semicircle gives a sphere.
 
-**Discs about the x-axis.** Take the region under $y = f(x)$, above the $x$-axis, from $x = a$ to $x = b$. Cut it into thin vertical strips of width $\delta x$. When the strip at $x$ turns about the $x$-axis, it sweeps out a thin disc: a cylinder of radius $y = f(x)$ and thickness $\delta x$, with volume about $\pi y^2\,\delta x$. Adding the discs and letting their thickness shrink gives
+**Discs about the x-axis.** Take the region under $y = f(x)$, above the $x$-axis, from $x = a$ to $x = b$. Cut it into thin vertical strips of width $\delta x$. When the strip at $x$ turns about the $x$-axis, it sweeps out a thin disc: a cylinder of radius $y = f(x)$ and thickness $\delta x$. A cylinder's volume is $\pi \times \text{radius}^2 \times \text{height}$, so the disc's volume is about $\pi y^2\,\delta x$. Adding the discs and letting their thickness shrink gives
 $$V = \pi\int_a^b y^2\,dx.$$
 
 The picture shows the region under $y = \sqrt{x}$ and, dashed, its mirror image: together they are the outline of the solid, cut through the axis. One strip and the disc it sweeps out are marked.
@@ -66,13 +66,14 @@ The region under $y = 2x + 1$ from $x = 0$ to $x = 1$ is turned about the $x$-ax
 The region between $y = x^2$ and $y = 1$ is turned about the $x$-axis. Find the volume.
 
 1. The curves meet at $x = \pm 1$. Between them, $y = 1$ is farther from the axis, so $R = 1$ and $r = x^2$.
-2. $$\begin{aligned} V &= \pi\int_{-1}^{1} \left(1 - x^4\right)dx \\ &= \pi\left(2 - \frac{2}{5}\right) = \frac{8\pi}{5}. \end{aligned}$$
+2. $R^2 - r^2 = 1^2 - (x^2)^2 = 1 - x^4$, so
+$$\begin{aligned} V &= \pi\int_{-1}^{1} \left(1 - x^4\right)dx \\ &= \pi\left(2 - \frac{2}{5}\right) = \frac{8\pi}{5}. \end{aligned}$$
 
 ### Example 3
 The region between $y = \sqrt{x}$, the $y$-axis and $y = 2$ is turned about the $y$-axis. Find the volume.
 
 1. Write $x$ in terms of $y$: $x = y^2$, for $0 \le y \le 2$.
-2. $V = \pi\displaystyle\int_0^2 y^4\,dy = \frac{32\pi}{5}$.
+2. Each disc has radius $x = y^2$, so $x^2 = y^4$ and $V = \pi\displaystyle\int_0^2 y^4\,dy = \pi\left[\frac{y^5}{5}\right]_0^2 = \frac{32\pi}{5}$.
 
 ## Watch out
 - Square the radius: $\pi\displaystyle\int y^2\,dx$, not $\pi\displaystyle\int y\,dx$.

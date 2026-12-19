@@ -12,7 +12,7 @@ $$\text{Area} = \int_a^b \big(f(x) - g(x)\big)\,dx.$$
 This works wherever the curves are, above or below the $x$-axis, because only the difference in height matters.
 
 For example, $y = \sqrt{x}$ and $y = x^2$ meet where $\sqrt{x} = x^2$, at $x = 0$ and $x = 1$. Between them $\sqrt{x}$ is on top, so the area is
-$$\int_0^1 \left(\sqrt{x} - x^2\right)dx = \frac{2}{3} - \frac{1}{3} = \frac{1}{3}.$$
+$$\int_0^1 \left(\sqrt{x} - x^2\right)dx = \Big[\tfrac{2}{3}x^{3/2} - \tfrac{1}{3}x^3\Big]_0^1 = \frac{2}{3} - \frac{1}{3} = \frac{1}{3}.$$
 
 ```diagram
 view: [-0.3, 1.5, -0.3, 1.45]
@@ -36,7 +36,7 @@ Right minus left plays the part of top minus bottom.
 This helps when the curve is given as $x$ in terms of $y$, or when the region's left and right edges stay the same curves all the way up while its top and bottom change. For example, the region between $x = y^2$ and the line $x = 4$ runs from $y = -2$ to $y = 2$, and
 $$\int_{-2}^{2} \left(4 - y^2\right)dy = 16 - \frac{16}{3} = \frac{32}{3}.$$
 
-It also helps with an [inverse function](/specialist/learn/spec.functions.inverses). The curve $y = \ln x$ is the curve $x = e^y$, so an area measured against the $y$-axis needs $\displaystyle\int e^y\,dy$ instead of an antiderivative of $\ln x$.
+It also helps with an [inverse function](/specialist/learn/spec.functions.inverses). The curve $y = \ln x$ is the curve $x = e^y$, so an area measured against the $y$-axis needs $\displaystyle\int e^y\,dy$ instead of an antiderivative of $\ln x$. For example, the region between $y = \ln x$ and the $y$-axis, from $y = 0$ to $y = 2$, has right edge $x = e^y$ and left edge $x = 0$, so its area is $\displaystyle\int_0^2 e^y\,dy = e^2 - 1$.
 
 **Numerical integration.** Many integrals have no antiderivative you can write down, such as $\displaystyle\int_0^1 e^{-x^2}\,dx$. A definite integral is still a number: the area. **Numerical integration** finds it by calculation on a CAS calculator, which in effect adds up very thin strips. Enter the definite integral and give the answer to the accuracy asked for, usually 2 decimal places. A calculator also finds crossing points that can't be solved exactly.
 
@@ -61,7 +61,7 @@ Find the total area between $y = x^3 - x$ and the $x$-axis for $-1 \le x \le 2$.
 
 1. $x^3 - x = x(x - 1)(x + 1)$ is zero at $x = -1, 0, 1$. It is positive on $(-1, 0)$, negative on $(0, 1)$ and positive on $(1, 2]$.
 2. An antiderivative is $F(x) = \dfrac{x^4}{4} - \dfrac{x^2}{2}$, with $F(-1) = F(1) = -\tfrac{1}{4}$, $F(0) = 0$ and $F(2) = 2$.
-3. The three pieces have areas $F(0) - F(-1) = \tfrac{1}{4}$, then $F(0) - F(1) = \tfrac{1}{4}$, then $F(2) - F(1) = \tfrac{9}{4}$.
+3. On $[-1, 0]$ the integral is $F(0) - F(-1) = \tfrac{1}{4}$. On $[0, 1]$ it is $F(1) - F(0) = -\tfrac{1}{4}$, negative because the curve is below the axis, so that area is $\tfrac{1}{4}$. On $[1, 2]$ it is $F(2) - F(1) = \tfrac{9}{4}$.
 4. Total: $\tfrac{1}{4} + \tfrac{1}{4} + \tfrac{9}{4} = \tfrac{11}{4}$.
 
 ### Example 3
