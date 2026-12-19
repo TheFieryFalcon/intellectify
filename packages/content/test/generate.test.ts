@@ -54,6 +54,8 @@ describe("planning", () => {
     const content = loadContent(join(root, "content"));
     expect(planJobs(content, { skills: [], fill: true, unit: 1 })).toEqual([]);
     expect(() => planJobs(content, { skills: ["spec.nope.nope"], tier: 3, count: 2 })).toThrow(/unknown skill/);
+    // The prompt is written for Specialist: Methods skills are never planned (SPEC §11.5).
+    expect(() => planJobs(content, { skills: ["meth.probability.combinations"], tier: 3, count: 2 })).toThrow(/set up for specialist only/);
   });
 });
 

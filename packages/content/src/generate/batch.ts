@@ -37,13 +37,17 @@ export interface Selection {
 }
 
 /** The jobs a selection asks for, already split into requests. */
+/** Courses the generation prompt is written for (SPEC §11.5): Methods waits until the prompt covers it. */
+export const GENERATED_COURSES = ["specialist"];
+
 export function planJobs(content: Content, sel: Selection): Job[] {
   for (const s of sel.skills) if (!content.places.has(s)) throw new Error(`unknown skill ${s}`);
+  for (const s of sel.skills) if (!GENERATED_COURSES.includes(content.places.get(s)!.course)) throw new Error(`${s}: question generation is set up for ${GENERATED_COURSES.join(", ")} only`);
   const existing = (skill: string) => [...content.byId.values()].filter((q) => q.skills.primary === skill && q.pool === "practice");
   let jobs: Job[];
   if (sel.fill) {
     const picked = [...content.places.values()].filter(
-      (p) => (!sel.skills.length || sel.skills.includes(p.skill.id)) && (sel.unit === undefined || p.unit === sel.unit) && (!sel.section || p.section.id === sel.section),
+      (p) => GENERATED_COURSES.includes(p.course) && (!sel.skills.length || sel.skills.includes(p.skill.id)) && (sel.unit === undefined || p.unit === sel.unit) && (!sel.section || p.section.id === sel.section),
     );
     if (!picked.length) throw new Error("no skills match");
     jobs = picked.flatMap((p) => fillJobs(p, existing(p.skill.id)));
