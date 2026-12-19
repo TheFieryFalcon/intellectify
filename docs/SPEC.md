@@ -323,6 +323,15 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 | Tier 6 | 2000+ | Reserved for the **monthly problems** (§8.6). Exceptionally difficult, **up to second-year undergraduate level** in difficulty, but never needing unlearned knowledge (§8.6). |
 
 - Tiers are displayed as plain numbers ("Tier 1" … "Tier 6").
+- **Usual solve time** for a strong student, from reading sample questions and the owner's own times (estimates, not measured; the app records no solve times). Used to size game timers and payouts (§15):
+
+  | Tier | Auto-marked | Written proof |
+  |---|---|---|
+  | 1 | 10–20 s | n/a |
+  | 2 | ~1 min | 5–10 min |
+  | 3 | 2–5 min | 10–20 min |
+  | 4 | 5–15 min | 20–40 min |
+  | 5 | 15–30 min | up to 1 hour or more |
 - The rating is estimated when the question is written, and the owner adjusts it during review. **How to rate** (the scale in detail, the method, adjustments, rules and calibration anchors) is in [`docs/rating-criteria.md`](rating-criteria.md).
 - **Rating a proof.** Rate by what the proof needs, not by its place in a file or a pool's quota: one taught fact applied directly is Tier 2 (about 1250–1350); chaining two or three taught facts with no construction is Tier 3 (about 1380–1500); needing a construction, a converse, a case split, a contradiction set-up of its own, or an untaught lemma proved on the way is Tier 4 (about 1550–1680); several of those together, or an unfamiliar idea, is Tier 5. A hint or a given fact in the stem lowers the rating, since it removes the step. If honest ratings leave a pool short (a Challenge grade, a quiz pool's tier mix, a skill's Tier 5 count), write harder questions; never raise a rating to fill a quota.
 - **Bookwork is rated 100 lower.** A question whose whole task is to reproduce a proof the textbook teaches (a syllabus theorem such as "the perpendicular from the center bisects a chord", or a standard worked proof such as the vector proof of the angle in a semicircle) is rated **100 below** what its difficulty would otherwise be: a student who has studied can recall it. The penalty applies to the question, its parts and its rubric dimensions, and the question is marked `bookwork: true`. A proof of the same result by a different, unfamiliar route (e.g. equal tangents from the tangent–secant theorem) is not bookwork.
@@ -1748,7 +1757,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
   - simultaneous rounds wherever possible.
 
   Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
-- **Tiers 1–3 only.** Usual times for an auto-marked question are about 15 seconds at Tier 1, a minute at Tier 2, 3 minutes at Tier 3 and 5–15 minutes at Tier 4, too long for a game.
+- **Tiers 1–3 only.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for a game (§4).
 - **Difficulty is a choice, never a dominant one.** Payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
