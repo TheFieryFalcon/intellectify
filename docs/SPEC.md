@@ -88,9 +88,9 @@
   - [14.2 Moderation](#142-moderation)
 - [15. Competitive play (Phase 3)](#15-competitive-play-phase-3)
   - [15.1 Principles](#151-principles)
-  - [15.2 Frontline: maps and setup](#152-frontline-maps-and-setup)
-  - [15.3 Frontline: rounds and actions](#153-frontline-rounds-and-actions)
-  - [15.4 Frontline: snowballing, flags and scoring](#154-frontline-snowballing-flags-and-scoring)
+  - [15.2 Frontline: the board](#152-frontline-the-board)
+  - [15.3 Frontline: rounds](#153-frontline-rounds)
+  - [15.4 Frontline: scoring](#154-frontline-scoring)
   - [15.5 1v1 minigames](#155-1v1-minigames)
   - [15.6 Architecture for competitive play](#156-architecture-for-competitive-play)
   - [15.7 Elo ratings](#157-elo-ratings)
@@ -1116,7 +1116,7 @@ Group-wide boards:
 - monthly Tier 6 scores, per course and year group;
 - problems done: total, this week, today;
 - **XP and global level** (§12.4): all time, this month and this week;
-- **Elo per game mode** (§15.7): Frontline, Divide, Draft, Exam Board and Race;
+- **Elo per game mode** (§15.7): Frontline, Divide, Dare and Race;
 - Race personal bests (§15.5);
 - cards collected (§13.7);
 - **lifetime Lemmas** (`lemmasEarned`, not the spendable balance) and **Axioms proven**, shown by the highest Axiom's name (§13.6).
@@ -1183,8 +1183,8 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
 | Reach a rank in a skill for the first time | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333. A response skill pays a third (9, 18, 36, 62, 111): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
-| Play a Frontline game | 53, plus 27 for first place |
-| Play a 1v1 minigame (Divide, Draft, Exam Board) | 33, plus 20 for a win |
+| Play a Frontline game | 27, plus 13 for first place |
+| Play a Divide or Dare game | 20, plus 13 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
 | An error report confirmed by the owner (§11.4) | 33 |
@@ -1737,198 +1737,103 @@ Three sub-tabs.
 
 ## 15. Competitive play (Phase 3)
 
-Competitive play has one main mode, **Frontline** (2–6 players, territory and capture the flag), and four secondary 1v1 minigames: **Divide**, **Draft**, **Exam Board** and **Race**.
+Competitive play has one main mode, **Frontline** (2–6 players, a territory race), and three 1v1 minigames: **Divide**, **Dare** and **Race**.
 
 ### 15.1 Principles
+- **Questions are the game.** Every answer does something the players can see straight away. No mode has rules a student must learn before the questions matter.
+- **Short and simple.** Every mode fits in about 10 minutes and its rules fit on one screen.
 - **Depth over speed.** Every mode except Race has:
-  - a fixed number of questions per player, not a fixed time;
+  - a fixed number of rounds, not a fixed time;
   - a time limit per round or a time bank, never a reward for answering first;
   - simultaneous rounds wherever possible.
 
   Race is the deliberate exception: a short fluency drill at Tiers 1–2 only (§15.5).
-- **Difficulty is a choice, never a dominant one.** Each mode balances tiers through risk, exposure, durability, time cost or position, so no tier is automatically best.
+- **Difficulty is a choice, never a dominant one.** Harder questions are worth more but are more likely to miss, so no tier is automatically best.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
   - Competitive questions allow **one attempt**: correct counts as a first-try solve, wrong as outcome 0.
   - The worked solution is shown when the game ends, not mid-game.
-- **Every player has an Elo rating for every game mode** (§15.7): Frontline, Divide, Draft, Exam Board and Race. These ratings are separate from skill θ and never touch mastery ranks.
+- **Every player has an Elo rating for every game mode** (§15.7): Frontline, Divide, Dare and Race. These ratings are separate from skill θ and never touch mastery ranks.
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course) and, for Frontline, the map.
-  - Questions are drawn from that scope at the tier each action needs, preferring ones no player in the game has seen.
+  - The lobby sets the syllabus scope (section, unit or course).
+  - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
 - **Live and correspondence play.**
-  - Frontline, Divide, Draft and Exam Board can be played **live** (round timers) or by **correspondence** (one round per day).
+  - Frontline, Divide and Dare can be played **live** (round timers) or by **correspondence** (one round per day).
   - Race is live only.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
-### 15.2 Frontline: maps and setup
-A territory and capture-the-flag strategy game for 2–6 players, inspired by territorial.io and openfront.io. Players command troops on a fixed hex map to take territory, raid enemy headquarters and carry flags home.
+### 15.2 Frontline: the board
+A territory race for 2–6 players, about 10 minutes. Every correct answer pushes your border out; whoever holds the most of the map at the end wins.
 
-**Maps.** There are exactly three, each hand-designed, fixed and balanced, so map knowledge is part of the skill.
+**Maps.** One symmetric hex map per size, picked by the number of players. Every start is the same, so no spawn draft or balance simulation is needed.
 
-| Map | Players | Hexes | Spawns | Relics | Rounds | Length |
-|---|---|---|---|---|---|---|
-| Small | 2–3 | ~25 | 4 | 1 | 6 | ~12 min |
-| Medium | 3–4 | ~45 | 6 | 3 | 8 | ~16 min |
-| Large | 5–6 | ~75 | 9 | 5 | 10 | ~20 min |
-
-**Terrain is difficulty.** Every hex has a fixed tier, like elevation. Any question asked in a hex is at that hex's tier. The skill comes from the lobby's syllabus scope.
-
-| Terrain | Tier | Troops per round | Defense bonus |
+| Map | Players | Hexes | Stars |
 |---|---|---|---|
-| Lowland | 1 | +1 | none |
-| Hills | 2 | +2 | +15% |
-| Highland | 3 | +3 | +30% |
-| Peak | 4 | +5 | +50% |
-| HQ | n/a | +3 | +50% |
+| Small | 2–3 | ~30 | 3 |
+| Medium | 4 | ~45 | 3 |
+| Large | 5–6 | ~60 | 5 |
 
-**Spawns.**
-- Each map has more spawns than its maximum player count.
-- Spawns differ in character but have roughly equal total value. Example archetypes:
-  - **Coast** (mostly lowland): fast and cheap early expansion, low income, many approaches.
-  - **Valley** (hills, central): best access to relics, contested from several sides.
-  - **Ridge** (highland/peak): rich and defensible, but slow to expand, with a single exit pass.
-- Spawns nobody picks become neutral territory.
+- **Home:** each player starts with 3 hexes, evenly spaced around the edge. Home hexes can't be taken, so nobody is ever knocked out.
+- **Stars:** gold hexes in the center, worth 5 points each. They pull everyone into the middle.
+- Everything else starts neutral.
+- Maps are data files in `content/frontline/maps/` (each hex's coordinates, the homes and the stars) with a version number (e.g. `medium@1.0`).
 
-**Spawn draft.**
-- Players pick spawns in order of **lowest Frontline Elo first**. Picks are visible, with about 20 seconds per pick.
-- The choice draws on the player's comfort tiers, map knowledge, and the visible ranks of their opponents. Counter-picking adds replayability.
+### 15.3 Frontline: rounds
+**10 rounds.** Each round, everyone plays at once:
+1. **Aim:** tap a hex next to your land, neutral or an opponent's.
+2. **Pick a tier**, 1–4.
+3. **Answer** one question at that tier.
 
-**Map data and balance.**
-- Maps are data files: each hex's coordinates and terrain, plus spawns, relics, HQ positions and the edge ring for each round. They live in `content/frontline/maps/`, carry a version number (e.g. `medium@1.2`), and are edited with a small map editor.
-- Before release, bot simulations at a range of skill levels play each spawn thousands of times and flag outlier win rates.
-- After release, win rate by spawn and rating band is tracked, and maps are retuned by publishing a new version.
+The round ends when everyone has answered, or after 90 seconds. No answer counts as wrong.
 
-**Optional loadout** (lobby setting, off by default):
-- Each player picks 4 skills before the game.
-- Their Claim, Fortify and Rally questions come from their own loadout.
-- Assault questions come from the defender's loadout.
+**Reveal.** All pushes play out on the map together.
+- **Correct:** you get **push** equal to the tier, and take hexes from your target outward, nearest first, staying connected to your land.
+  - A neutral hex costs 1 push.
+  - An opponent's hex costs 2, so it takes Tier 2 or better to cut into a rival.
+- **Wrong:** nothing happens.
+- **Clashes:** where two pushes reach the same hex, the higher push takes it. If they're equal, nobody does.
+- Pushes are worked out from the map as it stood at the start of the round.
 
-**Optional handicap:** Rally payouts scaled to each player's own rating, so every tier has equal expected value (§15.1).
+**Bonus push** (each +1, and they stack):
+- **Hot streak:** 3 or more correct answers in a row, until you miss.
+- **Underdog:** the player with the least land, on every correct answer.
+- **Final push:** everyone, in the last 3 rounds.
 
-### 15.3 Frontline: rounds and actions
-**Rounds.**
-- Rounds are simultaneous and **2 minutes** long (tunable; Tier 4-heavy play may need 2.5).
-- During a round each player acts whenever they like. All orders resolve together at the end of the round.
-- Each player answers **exactly one question per round**. Finishing early gives planning time only.
+The underdog bonus and the final push keep the game open to the end: the leader can't sit on a lead.
 
-**Each round, a player chooses one action**, which determines their question:
-
-| Action | Question tier | Effect |
-|---|---|---|
-| **Claim** | Target hex's tier | Take an adjacent neutral hex, moving at least 1 troop in. |
-| **Assault** | Target hex's tier; on a locked hex, the lock's own question | Attack an adjacent enemy hex. Correct: attack ×1.5. Wrong: ×0.75. A lock is broken only by a correct answer. |
-| **Fortify** | Own hex's tier | Place a lock on the hex, or replace an existing one (below). |
-| **Rally** | Player's choice, Tier 1–4 | Gain emergency troops: Tier 1 → 2, Tier 2 → 3, Tier 3 → 5, Tier 4 → 7. |
-
-**Moves need no question.**
-- Each player gets **3 moves per round, plus 1 for every 5 hexes owned**.
-- A move shifts troops between adjacent owned hexes, or sets up an attack from an owned hex.
-
-**Locks.**
-- To lock a hex at Tier t, the defender must solve a Tier t question themselves. **That exact question becomes the lock.**
-- An attacker must answer **the same question** correctly to break the lock. A lock is literally "solve what I solved".
-  - If the question is a parameterized template, the attacker gets the same variant.
-- If the attacker fails, the attack bounces: the attacker loses half the attacking troops and the defender loses none.
-- **Failed attempts wear a lock down.** An attacker who has failed a lock has seen its question, so a siege gets easier over time. No answer or solution is revealed mid-game (§15.1), so the attacker still has to work it out. The defender can **re-fortify** to replace the question with a fresh one at the hex's tier, which costs their round's action.
-- A lock lasts until it is broken or replaced. A broken lock is gone, and the captured hex starts unlocked.
-
-**Combat** (all values tunable).
-- Attack strength = troops × assault multiplier × (1 + streak bonus) (§15.4).
-- Defense strength = troops × (1 + terrain defense bonus).
-- **If attack beats defense:**
-  - the hex is captured;
-  - surviving attackers = attacking troops × (1 − defense ÷ attack), rounded up;
-  - plunder = half the defender's troops in that hex, added to the attacker.
-- **If attack doesn't beat defense:**
-  - the attacker loses half the attacking troops;
-  - the defender loses troops × attack ÷ (2 × defense), rounded down.
-
-**Resolution order each round:**
-1. Moves.
-2. Assaults, strongest first, so several attacks on one hex resolve in turn.
-3. Claims. If two players claim the same hex, the higher tier solved wins; at equal tiers the claim fails for both.
-4. Income from territory.
-5. Relic points.
-
-### 15.4 Frontline: snowballing, flags and scoring
-**Snowballing is intended and available to everyone.** These engines compound:
-- **Territory:** more hexes produce more troops, which take more hexes.
-- **Command:** extra moves for larger empires.
-- **Plunder:** capturing hexes takes troops.
-- **Flag spoils:** capturing a flag gives an immediate troop burst, half the sacked HQ's garrison.
-- **Hot streak:** consecutive correct answers boost Assault strength and Rally troops. The bonus **doubles with each correct answer** and caps at a 5-answer streak. A wrong answer resets it.
-
-  | Streak | 1 | 2 | 3 | 4 | 5+ |
-  |---|---|---|---|---|---|
-  | Bonus | +2% | +4% | +8% | +15% | +30% |
-
-The streak rewards accuracy, not speed. Spawn archetypes peak at different times (Coast early, Valley mid-game, Ridge late), so the lead changes hands as different engines kick in.
-
-**Bounty on the leader.**
-- The current leader is marked with a visible crown.
-- Each successful assault on a leader's hex gives **+2 points and double plunder**.
-- Capturing the leader's flag scores **+8** instead of +5.
-
-The leader feeds everyone else's snowball, which keeps the game swingy and gives trailing players a target.
-
-**Flags.**
-- Each HQ holds a flag.
-- **Capturing an HQ:**
-  - the HQ is **sacked**: it loses half its garrison and can't be re-flagged for 2 rounds;
-  - a visible **flag carrier** spawns with the attacking survivors, moving 1 hex per round;
-  - carrying it to the capturer's own HQ **banks** it.
-- Intercepting a carrier (capturing its hex) returns the flag to its owner.
-- Players are **never eliminated**. A sacked HQ keeps producing income and can be retaken.
-
-**Late game.**
-- **Relics** pay +2 points per round to whoever holds them.
-- At 75% of the rounds, the map's outer edge ring **collapses**. Those hexes become impassable, and troops on them are lost unless moved inward that round.
-- **Exact scores are hidden** until the final quarter of rounds; only the leader's crown is visible before then.
-
-**Scoring** (at game end):
-
-| Source | Points |
-|---|---|
-| Flag held or being carried | +5 each (+8 for the leader's flag) |
-| Flag banked at your HQ | +10 each (+13 for the leader's flag) |
-| Relic | +2 per round held |
-| Territory | +1 per 3 hexes |
-| Leader bounty | +2 per successful assault on the leader |
-
-Final placement updates every player's Frontline Elo (§15.7). Ties in placement are broken by banked flags, then territory.
+### 15.4 Frontline: scoring
+- **1 point per hex, 5 per star**, counted after the last round.
+- Scores are always visible, as a bar of each player's share of the map.
+- Ties are broken by stars, then by correct answers.
+- Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.5 1v1 minigames
-Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each uses a time bank per player (chess clock). Points are each question's tier unless stated otherwise.
+Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock). Points are each question's tier.
 
-**Divide** (fair division, about 12–16 min).
-- **Each round** (2 rounds):
-  1. **Reveal:** 6 problems from Tiers 1–4, with full stems visible.
-  2. **Divide:** the **Divider** (alternating each round) splits them into two piles of any size.
-  3. **Choose:** the **Chooser** takes one pile, and the Divider gets the other.
-  4. **Solve:** both solve their piles at the same time.
-- **Steal:** a player may spend clock time attempting a problem their opponent failed, for half points.
-- **Strategy:**
-  - make piles you value equally but your opponent values unequally (their ranks are visible);
-  - plant problems you can solve where a failure lets you steal;
-  - weigh pile size against your time bank.
+**Divide** (I cut, you choose, about 8 min).
+- **3 rounds.** Each round:
+  1. 4 problems appear, one at each of Tiers 1–4, with full stems visible.
+  2. The **Divider** splits them into two piles, of any size.
+  3. The **Chooser** takes one pile, and the Divider gets the other.
+  4. Both solve their piles at the same time.
+- The Divider alternates. In round 3, whoever is behind chooses (on a tie, the round 1 Chooser).
+- **Time bank:** 4 minutes each.
+- **The skill:** split so you're happy with either pile, knowing what you can solve and what your opponent can't.
 
-**Exam Board** (paper construction, about 12–15 min).
-- **Pool:** 14 problems with visible stems and ratings, spanning a unit's sections.
-- **Build:** each player secretly builds a 4-question paper for the other, under these constraints:
-  - total rating no more than 4 × 1500;
-  - at least one question per section in scope;
-  - at least one Tier 1–2 question.
-- **Sit:** both sit their papers at the same time.
-- **Strategy:**
-  - set questions with the biggest gap between their rating and *this* opponent's ability in that skill;
-  - anticipate the appeal, for example with a decoy;
-  - read what the opponent left in the pool.
+**Dare** (bluffing, about 8 min).
+- **5 rounds**, both players at once. Each round both see the same 3 problems, at Tiers 2, 3 and 4.
+  1. **Dare:** secretly pick one to send to your opponent.
+  2. **Take it or throw it back:**
+     - **Take it:** solve it. Right, you score its tier. Wrong, your opponent does.
+     - **Throw it back:** your opponent must solve their own dare. Right, they score double. Wrong, you score its tier.
+- **Time bank:** 5 minutes each.
+- **The skill:** dare what you can solve and they can't, and spot when they're bluffing.
 
-**Race** (fluency minigame, 3 min, live only).
+**Race** (fluency, 3 min, live only).
 - **Questions:** both players get the **same stream of Tier 1–2 questions** from the lobby's scope, in the same order.
 - **Scoring:**
   - correct +1;
@@ -1954,17 +1859,16 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
   - only functions write game state.
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
 
 ### 15.7 Elo ratings
-Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft, Exam Board and Race. Every completed game is rated, live or correspondence.
+Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated, live or correspondence.
 
 **Parameters** (tunable):
 - Everyone starts at **1200**.
 - The step size **K is 40 for a player's first 15 games** in that mode, when the rating is **provisional** and shown with a "?". After that, K is **24**.
 - Ratings never go below 100.
 
-**1v1 modes** (Divide, Draft, Exam Board, Race) use standard Elo:
+**1v1 modes** (Divide, Dare, Race) use standard Elo:
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
 - the new rating is R + K × (S − E), where S is 1 for a win, 0.5 for a draw and 0 for a loss.
 
@@ -2210,7 +2114,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three maps, spawn draft, server-resolved rounds), the 1v1 minigames Divide, Draft, Exam Board and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline (three symmetric maps, server-resolved rounds), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2234,9 +2138,8 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Frontline: round length, troop yields, multipliers, combat losses, streak cap, leader bounty and edge-collapse timing (§15.3, §15.4).
-- Frontline map balance: spawn values, checked by bot simulation, then live win rates (§15.2).
-- Minigame lengths, Race lockout and bonus values (§15.5).
+- Frontline: round count and timer, map sizes, star value, enemy hex cost and the bonus pushes (§15.2–§15.4).
+- Minigame round counts and time banks, Dare's tiers, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
 **To tune in Phase 1**
