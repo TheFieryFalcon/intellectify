@@ -1,0 +1,457 @@
+# Section quiz pool: Statistical inference (4.3). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.inference.sq.sd-of-a-mean-of-25
+  title: "SD of the Mean of 25 Values With σ = 20"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1040
+  responseSkills: { calculation: 1000 }
+  stem: |
+    A population has standard deviation 20. Find the standard deviation of the mean of a random sample of 25.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4' }
+  solution: |
+    $\dfrac{\sigma}{\sqrt{n}} = \dfrac{20}{5} = 4$.
+  verify: |
+    def answers():
+        return {"a": 20/sqrt(25)}
+
+- id: spec.inference.sq.mean-of-ten-die-rolls
+  title: "The Expected Mean of 10 Die Rolls"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The sample mean as a random variable"
+  rating: 1040
+  responseSkills: { calculation: 1000 }
+  stem: |
+    A fair six-sided die is rolled 10 times. Find $E(\bar{X})$, the expected value of the mean score.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3.5' }
+  solution: |
+    $E(\bar{X}) = \mu = \dfrac{1 + 2 + \dots + 6}{6} = 3.5$, whatever the sample size.
+  verify: |
+    def answers():
+        return {"a": Rational(sum(range(1, 7)), 6)}
+
+- id: spec.inference.sq.nine-times-the-sample
+  title: "The Margin of Error With 9 Times the Sample"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Margin of error and sample size"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  stem: |
+    The sample size is multiplied by 9, with the same confidence level and $s$. By what factor is the margin of error multiplied?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{3}' }
+  solution: |
+    $E = z\dfrac{s}{\sqrt{n}}$, and $\sqrt{9n} = 3\sqrt{n}$, so $E$ is multiplied by $\dfrac{1}{3}$.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        return {"a": simplify((1/sqrt(9*n))/(1/sqrt(n)))}
+
+- id: spec.inference.sq.widest-interval
+  title: "Which Confidence Level Gives the Widest Interval"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Changing the confidence level"
+  rating: 1050
+  responseSkills: { reading: 1010 }
+  stem: |
+    From the same sample, which confidence interval for $\mu$ is widest?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The 90% interval' }
+        - { id: b, text: 'The 95% interval' }
+        - { id: c, text: 'The 99% interval' }
+        - { id: d, text: 'They are all the same width' }
+      answer: { type: mcq, key: c }
+  solution: |
+    A higher confidence level needs a larger $z$ (2.576 for 99%), so a wider interval.
+  verify: |
+    def answers():
+        z = lambda p: sqrt(2)*erfinv(2*p - 1)
+        widths = {"a": z(Rational(95, 100)), "b": z(Rational(975, 1000)), "c": z(Rational(995, 1000))}
+        return {"a": max(widths, key=lambda k: N(widths[k]))}
+
+- id: spec.inference.sq.within-one-sd
+  title: "The Share of Values Within One Standard Deviation"
+  pool: section-quiz
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1100
+  requiresCalculator: true
+  responseSkills: { calculation: 1050 }
+  stem: |
+    A normal variable has $\bar{x}$ and $s$ from a large sample. Estimate the proportion of its values that lie within $\bar{x} \pm s$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.682689492137086', rounding: probability }
+  solution: |
+    Taking $\bar{x} \approx \mu$ and $s \approx \sigma$, the proportion is $P(-1 < Z < 1) \approx 0.6827$.
+  verify: |
+    def answers():
+        return {"a": N(erf(1/sqrt(2)), 30)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.inference.sq.mean-below-98
+  title: "The Probability the Mean of 36 Is Below 98"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1260
+  requiresCalculator: true
+  responseSkills: { calculation: 1210 }
+  stem: |
+    A population has mean 100 and standard deviation 12. Find the probability that the mean of a random sample of 36 is less than 98.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.158655253931457', rounding: probability }
+  solution: |
+    $\bar{X}$ is approximately normal with mean 100 and standard deviation 2, so $P(\bar{X} < 98) = P(Z < -1) \approx 0.1587$.
+  verify: |
+    def answers():
+        zz = (98 - 100)/(12/sqrt(36))
+        return {"a": N((1 + erf(zz/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sq.interval-from-81-values
+  title: "A 95% Confidence Interval From 81 Values"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Interval estimates for μ"
+  rating: 1270
+  requiresCalculator: true
+  responseSkills: { calculation: 1220 }
+  stem: |
+    A sample of 81 has $\bar{x} = 14.2$ and $s = 2.7$. Find a 95% confidence interval for $\mu$, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '13.61' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '14.79' }
+  solution: |
+    $E = 1.96 \times \dfrac{2.7}{9} = 0.588$, so the interval is $(13.61, 14.79)$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        e = z*Rational(27, 10)/9
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        return {"a": r(Rational(142, 10) - e), "b": r(Rational(142, 10) + e)}
+
+- id: spec.inference.sq.sample-size-at-ninety-nine
+  title: "The Sample Size for a 99% Margin of Error of 2"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Margin of error and sample size"
+  rating: 1300
+  requiresCalculator: true
+  responseSkills: { calculation: 1250 }
+  stem: |
+    With $\sigma \approx 15$, how large a sample gives a 99% confidence interval for $\mu$ with margin of error at most 2?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '374' }
+  solution: |
+    $2.576 \times \dfrac{15}{\sqrt{n}} \le 2$ gives $n \ge 373.2$, so 374.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        return {"a": ceiling(N((z*15/2)**2, 30))}
+
+- id: spec.inference.sq.middle-ninety-nine-percent
+  title: "The Estimated Middle 99% of Values"
+  pool: section-quiz
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Estimating from x̄ and s"
+  rating: 1280
+  requiresCalculator: true
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A normal variable has $\bar{x} = 50$ and $s = 4$ from a large sample. Estimate the interval holding the middle 99% of its values, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '39.7' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '60.3' }
+  solution: |
+    $50 \pm 2.576 \times 4 = 50 \pm 10.30$, that is $(39.70, 60.30)$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        return {"a": r(50 - 4*z), "b": r(50 + 4*z)}
+
+- id: spec.inference.sq.when-the-normal-model-applies
+  title: "When the Normal Model Can Be Used"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1280
+  responseSkills: { reasoning: 1270, reading: 1240 }
+  stem: |
+    Phone call lengths are strongly skewed. For which of these is a normal distribution a reasonable model?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The length of one randomly chosen call' }
+        - { id: b, text: 'The mean length of 3 randomly chosen calls' }
+        - { id: c, text: 'The mean length of 60 randomly chosen calls' }
+        - { id: d, text: 'The longest of 60 randomly chosen calls' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The Central Limit Theorem is about means of large samples: the mean of 60 calls is approximately normal. One call, or a mean of only 3, keeps much of the skew, and the longest call isn't a mean at all.
+  verify: |
+    def answers():
+        return {"a": "c"}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: a total of 30 dice through its mean and standard deviation, with the single die's variance computed first; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.sq.thirty-dice-total
+  title: "The Chance 30 Dice Total at Least 120"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380 }
+  stem: |
+    Thirty fair dice are rolled. Use the Central Limit Theorem (without any continuity correction) to estimate the probability that the total is at least 120.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.054404715020273', rounding: probability }
+  solution: |
+    One die has $\mu = 3.5$ and $\sigma^2 = \dfrac{91}{6} - 3.5^2 = \dfrac{35}{12}$. The total has mean 105 and standard deviation $\sqrt{30 \times \tfrac{35}{12}} \approx 9.354$, so $P(\text{total} \ge 120) \approx P(Z \ge 1.604) \approx 0.0544$.
+  verify: |
+    def answers():
+        mu = Rational(7, 2)
+        var = Rational(sum(k**2 for k in range(1, 7)), 6) - mu**2
+        zz = (120 - 30*mu)/sqrt(30*var)
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+# Rating: the sample size from a two-sided probability at 99%; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.inference.sq.within-half-of-mu
+  title: "The Sample Size That Puts X̄ Within 0.5 of μ 99% of the Time"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400 }
+  stem: |
+    A normal population has $\sigma = 3$. Find the smallest sample size for which $P(|\bar{X} - \mu| < 0.5) \ge 0.99$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '239' }
+  solution: |
+    Need $\dfrac{0.5\sqrt{n}}{3} \ge 2.576$, so $\sqrt{n} \ge 15.45$ and $n \ge 238.9$: 239.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        return {"a": ceiling(N((z*3/Rational(1, 2))**2, 30))}
+
+# Rating: a proportion treated as the mean of 0–1 values, with s² = p̂(1 − p̂), in a confidence interval; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.sq.interval-for-a-zero-one-mean
+  title: "A 95% Interval for the Mean of 0–1 Values"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "Interval estimates for μ"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, synthesis: 1410 }
+  stem: |
+    In a sample of 200 drivers, 46 own an electric car. Score each driver $X = 1$ (owns one) or $X = 0$. Using $s^2 = \bar{x}(1 - \bar{x})$, find a 95% confidence interval for $\mu$, the population mean of $X$, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '0.17' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '0.29' }
+  solution: |
+    $\bar{x} = 0.23$, so $s = \sqrt{0.23 \times 0.77} \approx 0.4208$ and $E = 1.96 \times \dfrac{0.4208}{\sqrt{200}} \approx 0.058$. The interval is $(0.17, 0.29)$.
+  verify: |
+    def answers():
+        xb = Rational(46, 200)
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        e = z*sqrt(xb*(1 - xb)/200)
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        return {"a": r(xb - e), "b": r(xb + e)}
+
+# Rating: s is recovered from a 90% confidence interval and reused for the values; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.inference.sq.values-from-a-ninety-percent-interval
+  title: "The Middle 90% of Values From a 90% Interval for μ"
+  pool: section-quiz
+  skills: { primary: spec.inference.population-intervals, secondary: [spec.inference.confidence-intervals] }
+  subsection: "Values versus the mean"
+  rating: 1450
+  responseSkills: { calculation: 1400, synthesis: 1430 }
+  stem: |
+    A 90% confidence interval for $\mu$ from a sample of 50 is $(63.2, 66.8)$. The variable is normal. Estimate the interval holding the middle 90% of its values, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '52.27' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '77.73' }
+  solution: |
+    Both intervals are centered at 65. The interval for values is $\sqrt{50}$ times as wide: half-width $1.8\sqrt{50} \approx 12.73$. So $(52.27, 77.73)$.
+  verify: |
+    def answers():
+        E = (Rational(668, 10) - Rational(632, 10))/2
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        return {"a": r(65 - E*sqrt(50)), "b": r(65 + E*sqrt(50))}
+
+# Rating: a central interval for the mean of a small normal sample, found by an inverse normal value; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.sq.k-for-ninety-percent
+  title: "The k With P(|X̄ − μ| < k) = 0.9 for 10 Values"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370 }
+  stem: |
+    A normal population has variance 16. Find $k$ such that $P(|\bar{X} - \mu| < k) = 0.9$ for samples of 10, to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '2.080593551503' }
+  solution: |
+    $\text{SD}(\bar{X}) = \dfrac{4}{\sqrt{10}}$, and the middle 90% of $Z$ is within $\pm 1.645$. So $k = 1.645 \times \dfrac{4}{\sqrt{10}} \approx 2.08$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(95, 100) - 1)
+        return {"a": N(z*4/sqrt(10), 30)}
+
+# Rating: keeping the width while raising the level means the sample must grow by the square of the ratio of z values; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.sq.same-width-at-higher-confidence
+  title: "How Much Bigger a Sample Keeps the Width at 99% Instead of 95%"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Changing the confidence level"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380 }
+  stem: |
+    A study switches from 95% to 99% confidence but wants the same interval width. By what factor must the sample size be multiplied, to 2 decimal places?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1.727181498202' }
+  solution: |
+    The width is proportional to $\dfrac{z}{\sqrt{n}}$, so keeping it fixed needs $n$ multiplied by $\left(\dfrac{2.576}{1.960}\right)^2 \approx 1.73$.
+  verify: |
+    def answers():
+        z95 = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        z99 = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        return {"a": N((z99/z95)**2, 30)}
+
+# Rating: a single value compared with a confidence interval's endpoint: the interval for μ is far narrower than the spread of values; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.sq.value-above-the-interval
+  title: "The Chance a Single Value Beats the Upper End of the Interval for μ"
+  pool: section-quiz
+  skills: { primary: spec.inference.population-intervals, secondary: [spec.inference.confidence-intervals] }
+  subsection: "Values versus the mean"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430, synthesis: 1420 }
+  stem: |
+    A sample of 100 from a normal population has $\bar{x} = 50$ and $s = 10$. Estimate the probability that a single new value exceeds the upper endpoint of the 95% confidence interval for $\mu$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.422306492472979', rounding: probability }
+  solution: |
+    The upper endpoint is $50 + 1.96 \times 1 = 51.96$. A single value has standard deviation about 10, so $P(X > 51.96) \approx P(Z > 0.196) \approx 0.4223$: over 40%, since the interval estimates the mean, not where values fall.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        up = 50 + z*10/10
+        return {"a": N(1 - (1 + erf((up - 50)/10/sqrt(2)))/2, 30)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the mean and variance of a continuous variable by integration, then an inverse normal value for the sample mean; nearest anchor: a circle through two corners of a square (1550), more.
+- id: spec.inference.sq.cut-off-for-a-density-mean
+  title: "The Value 2.5% of Sample Means Exceed for f(x) = 3x²"
+  pool: section-quiz
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    A random variable has density $f(x) = 3x^2$ for $0 \le x \le 1$. For random samples of 50, find $c$ such that $P(\bar{X} > c) = 0.025$, to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '0.803675824311515' }
+  solution: |
+    $\mu = \displaystyle\int_0^1 3x^3\,dx = \frac{3}{4}$ and $E(X^2) = \frac{3}{5}$, so $\sigma^2 = \dfrac{3}{80}$. Then $\text{SD}(\bar{X}) = \sqrt{\dfrac{3}{4000}} \approx 0.02739$, and $c = 0.75 + 1.96 \times 0.02739 \approx 0.80$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        mu = integrate(3*x**3, (x, 0, 1))
+        var = integrate(3*x**4, (x, 0, 1)) - mu**2
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        return {"a": N(mu + z*sqrt(var/50), 30)}
+
+# Rating: the best place to center a process is the middle of the specification, which has to be argued, then a two-tailed probability; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.sq.centering-the-process
+  title: "Centering a Process to Keep the Most Parts in Specification"
+  pool: section-quiz
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Washers must be between 49.5 mm and 51.0 mm wide. The machine's mean can be adjusted, but its widths are normal with standard deviation 0.4 mm. Where should the mean be set to make the proportion outside the specification as small as possible, and what is that proportion?
+  parts:
+    - id: a
+      prompt: Mean (mm)
+      answer: { type: numeric, key: '50.25' }
+    - id: b
+      prompt: Proportion outside
+      answer: { type: numeric, key: '0.060792723530523', rounding: probability }
+  solution: |
+    A normal curve has the most area in an interval of fixed width when the interval is centered on its mean, so set the mean at the middle, 50.25 mm. Then each limit is $\dfrac{0.75}{0.4} = 1.875$ standard deviations away, and the proportion outside is $2P(Z > 1.875) \approx 0.0608$.
+  verify: |
+    def answers():
+        m = symbols("m", real=True)
+        Phi = lambda t: (1 + erf(t/sqrt(2)))/2
+        s = Rational(4, 10)
+        outside = Phi((Rational(495, 10) - m)/s) + 1 - Phi((51 - m)/s)
+        mbest = solve(diff(outside, m), m)[0]
+        return {"a": mbest, "b": N(outside.subs(m, mbest), 30)}
+
+# Rating: s recovered from one interval, then the sample size for a narrower one, and the extra people beyond those already surveyed; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.sq.how-many-more-people
+  title: "How Many More People to Survey for a Narrower Interval"
+  pool: section-quiz
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Margin of error and sample size"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A survey of 100 people gives a 95% confidence interval $(12.1, 13.9)$ for a mean. Assuming $s$ stays the same, how many more people must be surveyed to get a 95% interval of width at most 1?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '224' }
+  solution: |
+    The margin of error is 0.9 with $n = 100$, and it is proportional to $\dfrac{1}{\sqrt{n}}$. For a margin of 0.5, $\sqrt{n} = 10 \times \dfrac{0.9}{0.5} = 18$, so $n = 324$: 224 more people.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        E1 = (Rational(139, 10) - Rational(121, 10))/2
+        need = ceiling(solve(E1*sqrt(100)/sqrt(n) - Rational(1, 2), n)[0])
+        return {"a": need - 100}
