@@ -22,7 +22,8 @@
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
-  import { currentStreak, dailySolved, dailyTarget, dailyTier, yearGroupOf, type YearGroup } from "$lib/daily";
+  import { currentStreak, dailySolved, dailyTarget, dailyTier, type YearGroup } from "$lib/daily";
+  import { ownYearGroup } from "$lib/yearGroup";
   import { dateOfDay, tierOf } from "@intellectify/engine";
   import { dailyProblem } from "$lib/dailyProblem";
   import { onDaily } from "$lib/achievements";
@@ -35,7 +36,7 @@
 
   const day = perthDay();
   const tier = dailyTier(day);
-  const own = $derived(yearGroupOf(profile?.profile.placement?.source));
+  const own = $derived(profile?.profile ? ownYearGroup(profile.profile) : 11);
   const year = $derived<YearGroup>(page.url.searchParams.get("y") === "12" ? 12 : page.url.searchParams.get("y") === "11" ? 11 : own);
   const key = $derived(`${day}:${data.course.id}:${year}`);
   const done = $derived(profile?.profile.daily?.done[key] ?? null);

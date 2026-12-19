@@ -11,12 +11,19 @@
   import { setStylus, stylusOn } from "$lib/ink";
   import HelpTip from "$lib/components/HelpTip.svelte";
   import { session } from "$lib/session.svelte";
+  import { currentYear, schoolYearNow, storedYear, totalsOf } from "$lib/yearGroup";
+  import { emptyEquipped, equippedColors, type StudentYear } from "@intellectify/engine";
 
   /** The account's profile: Iterate Mode, Show rewards and Shift keys are saved to it. */
   const profile = $derived(profileFor(session.backend, session.user));
   /** The owner's account (the `admin` claim) gets a link to the error reports. */
   let admin = $state(false);
   $effect(() => void session.backend?.isAdmin().then((a) => (admin = a)).catch(() => {}));
+  /** Site colors (SPEC §13.8): one for light mode and one for dark, from the colors owned. */
+  const economy = $derived(profile?.economy);
+  const colors = $derived(equippedColors(economy?.state.equipped ?? emptyEquipped()));
+  const ownedColors = $derived((economy?.config?.colors ?? []).filter((c) => economy!.state.owned.includes(c.id)));
+  const COLOR_MODES = ["light", "dark"] as const;
   /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off, per browser. */
   let stylus = $state(stylusOn());
 
@@ -38,6 +45,17 @@
     effort = v;
     saveEffort(marker, v);
   };
+
+  /** Year (SPEC §5.3a): corrects the year group for this school year, keeping its starting totals. */
+  const year = $derived(profile?.loaded ? currentYear(profile.profile) : null);
+  let yearError = $state("");
+  async function setYear(y: StudentYear) {
+    if (!profile) return;
+    const now = schoolYearNow();
+    const s = storedYear(profile.profile);
+    yearError = "";
+    await profile.setYearGroup({ year: y, schoolYear: now, start: s && s.schoolYear === now ? (s.start ?? null) : totalsOf(profile.profile) }).catch((e) => (yearError = (e as Error).message));
+  }
 
   const masked = (k: string) => (k.length > 8 ? `${k.slice(0, 4)}…${k.slice(-4)}` : "••••");
   function save(e: SubmitEvent) {
@@ -74,19 +92,48 @@
     <div class="toggles">
       <div class="toggle">
         <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
-        <HelpTip text="Adds Handwrite under answers, so you can write maths with a pen or finger." />
+        <HelpTip text="Write maths with a pen or finger" />
       </div>
       {#if session.user && profile}
         {#each ENROLLED_COURSES as c (c.id)}
           <div class="toggle">
             <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({c.name})</label>
-            <HelpTip text="{ITERATE_FACTS} Starts from your next practice question." />
+            <HelpTip text={ITERATE_FACTS} />
           </div>
         {/each}
+        {#if year}
+          <div class="toggle">
+            <label class="switch">Year
+              <select value={year} disabled={profile.failed} onchange={(e) => void setYear(Number(e.currentTarget.value) as StudentYear)}>
+                {#each [10, 11, 12] as y (y)}<option value={y}>Year {y}</option>{/each}
+              </select>
+            </label>
+            <HelpTip text="Moves up at the end of each school year" />
+          </div>
+          {#if yearError}<p class="err" role="alert">{yearError}</p>{/if}
+          {#if year < 12}
+            <div class="toggle">
+              <label class="switch"><input type="checkbox" checked={profile.profile.hideYear12 !== false} disabled={profile.failed} onchange={(e) => void profile.setHideYear12(e.currentTarget.checked).catch(() => {})} /> Hide Year 12 on the map</label>
+              <HelpTip text="Year 12 units show as blank outlines" />
+            </div>
+          {/if}
+        {/if}
         <div class="toggle">
           <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
-          <HelpTip text="Shows Lemmas and packs. You earn them either way, and your cosmetics always show." />
+          <HelpTip text="Shows Lemmas and packs" />
         </div>
+        {#if economy?.loaded && !economy.failed && economy.config}
+          {#each COLOR_MODES as m (m)}
+            <div class="toggle">
+              <label class="switch">{m === "light" ? "Light mode color" : "Dark mode color"}
+                <select value={colors[m] ?? ""} onchange={(e) => economy.equipColor(e.currentTarget.value || null, m)}>
+                  <option value="">Default</option>
+                  {#each ownedColors as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+                </select>
+              </label>
+            </div>
+          {/each}
+        {/if}
       {/if}
     </div>
   </section>

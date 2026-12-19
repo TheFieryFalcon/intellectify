@@ -53,7 +53,7 @@ draw:
 
 $$n! = n \times (n-1) \times \cdots \times 2 \times 1.$$
 
-We define $0! = 1$, which keeps the formulas below working when nothing is left to arrange.
+We define $0! = 1$, which keeps the formulas below working when nothing is left to arrange: for example, filling all $n$ places gives $^{n}P_{n} = \dfrac{n!}{0!}$, which must equal $n!$.
 
 **Permutations.** Filling $r$ ordered places from $n$ different objects (no repeats) gives $n$ options, then $n - 1$, down to $n - r + 1$:
 

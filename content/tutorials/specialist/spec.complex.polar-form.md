@@ -32,7 +32,7 @@ draw:
 
 **The modulus.** The **modulus** of $z$, written $|z|$, is the distance from $0$ to $z$. The point is $a$ across and $b$ up, so by Pythagoras
 $$|z| = \sqrt{a^2 + b^2}.$$
-For example, $|6 - 8i| = \sqrt{36 + 64} = 10$. The modulus is never negative, and $|z| = 0$ only when $z = 0$. Since $z\bar{z} = a^2 + b^2$, we also have $|z|^2 = z\bar{z}$. The distance between two points $z$ and $w$ is $|z - w|$.
+For example, $|6 - 8i| = \sqrt{36 + 64} = 10$. The modulus is never negative, and $|z| = 0$ only when $z = 0$. Since $z\bar{z} = (a + bi)(a - bi) = a^2 - b^2i^2 = a^2 + b^2$, we also have $|z|^2 = z\bar{z}$. The distance between two points $z$ and $w$ is $|z - w|$.
 
 **The argument.** An **argument** of $z \ne 0$ is the angle $\theta$ that the line from $0$ to $z$ makes with the positive real axis, measured anticlockwise (clockwise counts as negative). Adding $2\pi$ rotates the line through a full revolution and lands back on it, so $z$ has many arguments, $2\pi$ apart. The number $0$ has no argument.
 

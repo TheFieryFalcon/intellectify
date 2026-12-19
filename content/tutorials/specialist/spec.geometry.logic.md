@@ -49,13 +49,13 @@ draw:
 ```
 
 - **The contrapositive always matches the original.** If $P \Rightarrow Q$ is true and $Q$ fails, then $P$ can't hold (otherwise $Q$ would). So proving the contrapositive proves the original, which is often easier.
-- **The converse is a different claim.** A true implication can have a false converse, as above. The inverse matches the converse, since it is the converse's contrapositive.
+- **The converse is a different claim.** A true implication can have a false converse, as above. The inverse matches the converse, since it is the converse's contrapositive: the contrapositive of $Q \Rightarrow P$ is not $P \Rightarrow$ not $Q$.
 
 **Equivalence.** $P \Leftrightarrow Q$ ("$P$ if and only if $Q$") means both $P \Rightarrow Q$ and $Q \Rightarrow P$ are true. To prove an equivalence, prove both directions.
 
 **Symbols.** $=$ joins two expressions with the same value ($2 + 3 = 5$). $\Rightarrow$ and $\Leftrightarrow$ join two *statements*. Write "$x = 3 \Rightarrow x^2 = 9$", not "$x = 3 = x^2 = 9$".
 
-**Quantifiers.** $\forall$ means "for all" and $\exists$ means "there exists". "$\forall n \in \mathbb{Z},\ n^2 \ge 0$" says every integer has a non-negative square. "$\exists x \in \mathbb{R},\ x^2 = 2$" says at least one real number squares to 2.
+**Quantifiers.** $\forall$ means "for all" and $\exists$ means "there exists". $\in$ means "is in", $\mathbb{Z}$ is the set of integers and $\mathbb{R}$ the set of real numbers. "$\forall n \in \mathbb{Z},\ n^2 \ge 0$" says every integer has a non-negative square. "$\exists x \in \mathbb{R},\ x^2 = 2$" says at least one real number squares to 2.
 
 **Negation.** The **negation** of $P$, "not $P$", is true exactly when $P$ is false.
 - Negating swaps the quantifier: not ($\forall x$, $P$) is ($\exists x$, not $P$), and not ($\exists x$, $P$) is ($\forall x$, not $P$). To deny "every prime is odd", you only need one prime that isn't odd.

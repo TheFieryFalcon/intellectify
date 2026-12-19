@@ -13,7 +13,7 @@
  * Graphs: `function` (y in terms of x, broken at asymptotes), `parametric` (x and y, and z in 3D, in terms
  * of t), `line` (infinite, clipped to the view), `ray`, `region` (shaded between two graphs), `slopefield`
  * (dy/dx in terms of x and y), and `axes` with ticks (multiples of π shown as fractions of π).
- * 3D: give `projection` and three-number points; the view fits itself. `sphere` is 3D only.
+ * 3D: give `projection` and three-number points; the view fits itself; axes take ticks too. `sphere` is 3D only.
  *
  * Numbers may be written as formulas ("pi/2", "2sqrt(3)") and as `{{param}}` placeholders, filled before
  * parsing. Browser-safe: no Node imports.
@@ -70,8 +70,8 @@ const Axes = z.union([
     x: z.string().optional(),
     y: z.string().optional(),
     z: z.string().optional(),
-    /** Tick spacing: one value for both axes or [x, y]. A spacing with pi in it labels ticks in multiples of π. */
-    ticks: z.union([formula, z.tuple([formula, formula])]).optional(),
+    /** Tick spacing: one value for every axis, [x, y], or in 3D [x, y, z]. A spacing with pi in it labels ticks in multiples of π. */
+    ticks: z.union([formula, z.tuple([formula, formula]), z.tuple([formula, formula, formula])]).optional(),
     /** Number the ticks (default true when there are ticks). */
     numbers: z.boolean().default(true),
     /** 3D: how far each axis runs from the origin. */
@@ -104,6 +104,20 @@ type ElementT = z.infer<typeof Element>;
 
 const FORMULA_VARS: Record<string, readonly string[]> = { function: ["x"], region: ["x"], parametric: ["t"], slopefield: ["x", "y"] };
 
+/** " (got …)" or " (missing)": the value an issue is about, so the message says what to change. */
+/** Format keys are American; a British spelling (centre:, colour:) is the usual cause of a "missing" key. */
+const britishKeys: Record<string, string> = { center: "centre", color: "colour" };
+const got = (raw: unknown, path: (string | number)[]) => {
+  const at = (p: (string | number)[]) => p.reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string | number, unknown>)[k] : undefined), raw);
+  const v = at(path);
+  if (v !== undefined) return ` (got ${JSON.stringify(v).slice(0, 80)})`;
+  const key = path[path.length - 1];
+  const parent = at(path.slice(0, -1));
+  const uk = typeof key === "string" ? britishKeys[key] : undefined;
+  if (uk && parent && typeof parent === "object" && uk in parent) return ` (missing: the key is "${key}", not "${uk}")`;
+  return " (missing)";
+};
+
 /** Parse and validate a diagram's YAML. Throws an Error listing every problem. */
 export function parseDiagram(yamlSrc: string): DiagramT {
   let raw: unknown;
@@ -113,7 +127,7 @@ export function parseDiagram(yamlSrc: string): DiagramT {
     throw new Error(`diagram YAML: ${(err as Error).message.split("\n")[0]}`);
   }
   const r = Diagram.safeParse(raw);
-  if (!r.success) throw new Error(`diagram: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+  if (!r.success) throw new Error(`diagram: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}${got(raw, i.path)}`).join("; ")}`);
   const d = r.data;
   const is3d = !!d.projection;
   // Every named point must be defined, with the right number of coordinates.
@@ -172,6 +186,8 @@ export function parseDiagram(yamlSrc: string): DiagramT {
     if (text?.includes("\\\\")) throw new Error(`diagram: label "${text}" contains a doubled backslash`);
   }
   if (d.axes && typeof d.axes === "object" && d.axes.ticks !== undefined) {
+    const t = d.axes.ticks;
+    if (Array.isArray(t) && t.length !== (is3d ? 3 : 2)) throw new Error(`diagram: ticks takes one spacing or ${is3d ? "[x, y, z] in 3D" : "[x, y]"}`);
     for (const t of Array.isArray(d.axes.ticks) ? d.axes.ticks : [d.axes.ticks]) {
       const v = evalConst(t);
       if (!(v > 0)) throw new Error(`diagram: tick spacing "${t}" must be positive`);
@@ -185,6 +201,8 @@ export const DIAGRAM_BLOCK = /```diagram[^\S\n]*\n([\s\S]*?)```/g;
 
 const COLOR: Record<string, string> = { ink: "var(--ink)", accent: "var(--accent)", muted: "var(--muted)", good: "var(--good)", bad: "var(--bad)" };
 const PAD = 22;
+/** A TeX label's rough width at the diagrams' 14px: about 8px a symbol or space, commands counted as one. */
+export const labelWidth = (t: string) => t.replace(/\\(text|operatorname|mathrm|mathbf)\b/g, "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_]/g, "").length * 8;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const DEG = Math.PI / 180;
@@ -304,13 +322,15 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
   const out: string[] = [];
   const labels: string[] = [];
   const usedColors = new Set<string>();
+  /** Room added on the right for a long axis name: the x name sits past the arrow, the y name right of its tip. */
+  let rightRoom = 0;
   const clipId = `dclip${++clipSeq}`;
   let clipped = false;
   const clipAttr = () => ((clipped = true), ` clip-path="url(#${clipId})"`);
 
   /** A label anchored at (ax, ay), sitting on the side given by the unit direction (ux, uy) in screen space. */
   const putLabel = (text: string, ax: number, ay: number, ux: number, uy: number, gap = 7, cls = "dl") => {
-    const BW = 140, BH = 34;
+    const BW = Math.max(140, labelWidth(text) + 16), BH = 34;
     const x = ax + ux * gap, y = ay + uy * gap;
     const hx = ux > 0.35 ? "start" : ux < -0.35 ? "end" : "center";
     const vy = uy > 0.35 ? "start" : uy < -0.35 ? "end" : "center";
@@ -339,7 +359,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
   /** Ticks this close (px) to an axis's arrow end are left off; the arrow marks that end. */
   const END_GAP = 12;
   const tickSpec = axes && "ticks" in axes ? axes.ticks : undefined;
-  const [tx, ty] = tickSpec === undefined ? [null, null] : Array.isArray(tickSpec) ? tickSpec : [tickSpec, tickSpec];
+  const [tx, ty, tz] = tickSpec === undefined ? [null, null, null] : Array.isArray(tickSpec) ? [tickSpec[0], tickSpec[1], tickSpec[2] ?? null] : [tickSpec, tickSpec, tickSpec];
   const stepX = tx === null ? 1 : evalConst(tx), stepY = ty === null ? 1 : evalConst(ty);
   const stops = (a: number, b: number, step: number) => {
     const out: number[] = [];
@@ -360,6 +380,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
       const [, ay] = S([0, 0]);
       out.push(`<line x1="${PAD - 6}" y1="${r1(ay)}" x2="${r1(W - PAD + 8)}" y2="${r1(ay)}" style="stroke:${COLOR.muted}" marker-end="url(#da-muted)"/>`);
       putLabel(xName, W - PAD + 8, ay, 0, 1, 6);
+      rightRoom = Math.max(0, labelWidth(xName) - 10);
       if (tx !== null) {
         const inPi = /pi|π/.test(String(tx));
         for (const x of stops(x0, x1, stepX)) {
@@ -376,6 +397,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
       const [ax] = S([0, 0]);
       out.push(`<line x1="${r1(ax)}" y1="${r1(H - PAD + 6)}" x2="${r1(ax)}" y2="${PAD - 8}" style="stroke:${COLOR.muted}" marker-end="url(#da-muted)"/>`);
       putLabel(yName, ax, PAD - 8, 1, 0, 6);
+      rightRoom = Math.max(rightRoom, ax + 6 + labelWidth(yName) - W);
       if (ty !== null) {
         const inPi = /pi|π/.test(String(ty));
         for (const y of stops(y0, y1, stepY)) {
@@ -396,7 +418,20 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
       const end = S(flat(u.map((c) => c * axisLen3d)));
       out.push(`<line x1="${r1(o[0])}" y1="${r1(o[1])}" x2="${r1(end[0])}" y2="${r1(end[1])}" style="stroke:${COLOR.muted}" marker-end="url(#da-muted)"/>`);
       const len = Math.hypot(end[0] - o[0], end[1] - o[1]) || 1;
-      putLabel(names[i]!, end[0], end[1], (end[0] - o[0]) / len, (end[1] - o[1]) / len, 5);
+      const ux = (end[0] - o[0]) / len, uy = (end[1] - o[1]) / len;
+      putLabel(names[i]!, end[0], end[1], ux, uy, 5);
+      // Ticks across the axis on screen; numbers above a ground axis and right of an upright one.
+      const spec = [tx, ty, tz][i];
+      if (spec === null || spec === undefined) return;
+      const step = evalConst(spec), inPi = /pi|π/.test(String(spec));
+      let [px, py] = [-uy, ux];
+      if (py > 0.2 || (Math.abs(py) <= 0.2 && px < 0)) [px, py] = [-px, -py];
+      for (let v = step; v <= axisLen3d + 1e-9 && v / step < 200; v += step) {
+        const [sx, sy] = S(flat(u.map((c) => c * v)));
+        if (Math.hypot(end[0] - sx, end[1] - sy) < END_GAP) continue;
+        out.push(`<line x1="${r1(sx - px * 3)}" y1="${r1(sy - py * 3)}" x2="${r1(sx + px * 3)}" y2="${r1(sy + py * 3)}" style="stroke:${COLOR.muted}"/>`);
+        if (axes.numbers !== false) putLabel(tickLabel(v, inPi), sx + px * 3, sy + py * 3, px, py, 2, "dl dt");
+      }
     });
   }
 
@@ -663,7 +698,7 @@ export function renderDiagram(d: DiagramT, tex: (latex: string) => string = esc)
     .join("");
   const clip = clipped ? `<clipPath id="${clipId}"><rect x="${PAD}" y="${PAD}" width="${r1(W - 2 * PAD)}" height="${r1(H - 2 * PAD)}"/></clipPath>` : "";
   const alt = esc(d.alt ?? "Diagram");
-  return `<svg class="diagram" viewBox="0 0 ${r1(W)} ${r1(H)}" width="${r1(W)}" role="img" aria-label="${alt}"><defs>${markers}${clip}</defs>${out.join("")}${labels.join("")}</svg>`;
+  return `<svg class="diagram" viewBox="0 0 ${r1(W + rightRoom)} ${r1(H)}" width="${r1(W + rightRoom)}" role="img" aria-label="${alt}"><defs>${markers}${clip}</defs>${out.join("")}${labels.join("")}</svg>`;
 }
 
 /** Replace every fenced diagram block in Markdown with `replace(spec)`. Errors go to `onError`. */

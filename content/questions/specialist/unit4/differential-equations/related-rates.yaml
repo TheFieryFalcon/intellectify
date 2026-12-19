@@ -1,0 +1,638 @@
+# Related rates and increments (4.2.2, 4.2.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.differential-equations.related-rates.growing-circle
+  title: "How Fast the Area of a Growing Circle Increases"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The chain rule for rates"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { k: 2, R: 5, ans: '20\pi' }
+    - { k: '0.5', R: 8, ans: '8\pi' }
+    - { k: 3, R: 4, ans: '24\pi' }
+  stem: |
+    The radius of a circular ripple grows at ${{k}}$ cm/s. How fast is its area increasing, in cm²/s, when the radius is ${{R}}$ cm?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    $A = \pi r^2$, so $\dfrac{dA}{dt} = 2\pi r\dfrac{dr}{dt} = 2\pi({{R}})({{k}}) = {{ans}}$ cm²/s.
+  verify: |
+    def answers(k, R, ans):
+        t = symbols("t")
+        r = Function("r")(t)
+        dA = diff(pi*r**2, t).subs(Derivative(r, t), Rational(str(k))).subs(r, R)
+        return {"a": dA}
+
+- id: spec.differential-equations.related-rates.estimate-a-square-root
+  title: "Estimating a Square Root With the Increments Formula"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The increments formula"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { a: 25, d: '0.2', s: 5, N: '25.2', inc: '\frac{0.2}{10} = 0.02', ans: '5.02' }
+    - { a: 16, d: '0.4', s: 4, N: '16.4', inc: '\frac{0.4}{8} = 0.05', ans: '4.05' }
+    - { a: 36, d: '0.6', s: 6, N: '36.6', inc: '\frac{0.6}{12} = 0.05', ans: '6.05' }
+    - { a: 49, d: '0.7', s: 7, N: '49.7', inc: '\frac{0.7}{14} = 0.05', ans: '7.05' }
+  stem: |
+    Use the increments formula with $y = \sqrt{x}$ at $x = {{a}}$ to estimate $\sqrt{ {{N}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    $\dfrac{dy}{dx} = \dfrac{1}{2\sqrt{x}} = \dfrac{1}{ {{s}} \times 2}$ at $x = {{a}}$, and $\delta x = {{d}}$. So $\delta y \approx {{inc}}$, and $\sqrt{ {{N}} } \approx {{s}} + \delta y = {{ans}}$.
+  verify: |
+    def answers(a, d, s, N, inc, ans):
+        x = symbols("x")
+        y = sqrt(x)
+        return {"a": y.subs(x, a) + diff(y, x).subs(x, a)*Rational(str(d))}
+
+- id: spec.differential-equations.related-rates.one-step-of-a-differential-equation
+  title: "One Increment Forward From a Differential Equation"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Increments with differential equations"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { rate: '-0.1*(y - 20)', y0: 80, dt: '0.5', story: 'A cup of tea cools according to $\dfrac{dT}{dt} = -0.1(T - 20)$, with $T$ in °C and $t$ in minutes. Now $T = 80$. Estimate $T$ half a minute later', R: '-0.1(80 - 20) = -6', work: '80 - 6 \times 0.5 = 77', ans: '77' }
+    - { rate: '0.02*y', y0: 5000, dt: '0.25', story: 'A population grows according to $\dfrac{dP}{dt} = 0.02P$, with $t$ in years. Now $P = 5000$. Estimate $P$ a quarter of a year later', R: '0.02 \times 5000 = 100', work: '5000 + 100 \times 0.25 = 5025', ans: '5025' }
+    - { rate: 'y**2 - 3', y0: 2, dt: '0.1', story: 'A quantity satisfies $\dfrac{dy}{dt} = y^2 - 3$. Now $y = 2$. Estimate $y$ when $t$ has increased by 0.1', R: '4 - 3 = 1', work: '2 + 1 \times 0.1 = 2.1', ans: '2.1' }
+    - { rate: '-0.4*sqrt(y)', y0: 9, dt: '0.5', story: 'Water drains from a tank so that its depth $h$ m satisfies $\dfrac{dh}{dt} = -0.4\sqrt{h}$, with $t$ in hours. Now $h = 9$. Estimate $h$ half an hour later', R: '-0.4 \times 3 = -1.2', work: '9 - 1.2 \times 0.5 = 8.4', ans: '8.4' }
+  stem: |
+    {{story}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    The rate now is ${{R}}$. Over a short time the change is about the rate times the time step, so the new value is about ${{work}}$.
+  verify: |
+    def answers(rate, y0, dt, story, R, work, ans):
+        y = symbols("y")
+        return {"a": y0 + sympify(rate).subs(y, y0)*Rational(str(dt))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.differential-equations.related-rates.radius-from-volume-rate
+  title: "How Fast the Radius of an Inflating Sphere Grows"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Volumes and areas changing"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { Q: '36\pi', q: '36*pi', R: 3, ans: '1' }
+    - { Q: '200', q: '200', R: 5, ans: '\frac{2}{\pi}' }
+    - { Q: '72\pi', q: '72*pi', R: 6, ans: '\frac{1}{2}' }
+  stem: |
+    Air is pumped into a spherical balloon at ${{Q}}$ cm³/s. Find how fast the radius is increasing, in cm/s, when the radius is ${{R}}$ cm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    $\dfrac{dV}{dt} = 4\pi r^2\dfrac{dr}{dt}$. At $r = {{R}}$: ${{Q}} = 4\pi({{R}})^2\dfrac{dr}{dt}$, so $\dfrac{dr}{dt} = {{ans}}$ cm/s.
+  verify: |
+    def answers(Q, q, R, ans):
+        rd = symbols("rd")
+        return {"a": solve(4*pi*R**2*rd - sympify(q), rd)[0]}
+
+- id: spec.differential-equations.related-rates.percentage-error-in-a-sphere
+  title: "Percentage Change in a Sphere's Volume From Its Radius"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The increments formula"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { p: 1, ans: '3' }
+    - { p: 2, ans: '6' }
+    - { p: '0.5', ans: '1.5' }
+  stem: |
+    The radius of a ball is measured as $r$, which may be ${{p}}$% too large. Use the increments formula to estimate the largest percentage error in the volume calculated from it.
+  parts:
+    - id: a
+      prompt: Percentage error
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    $V = \tfrac{4}{3}\pi r^3$, so $\delta V \approx 4\pi r^2\,\delta r$ and
+    $$\frac{\delta V}{V} \approx \frac{4\pi r^2\,\delta r}{\tfrac{4}{3}\pi r^3} = 3\frac{\delta r}{r}.$$
+    A ${{p}}$% error in $r$ gives about ${{ans}}$% in $V$.
+  verify: |
+    def answers(p, ans):
+        r = symbols("r", positive=True)
+        V = Rational(4, 3)*pi*r**3
+        return {"a": simplify(diff(V, r)*r*Rational(str(p))/100/V*100)}
+
+- id: spec.differential-equations.related-rates.ladder-foot
+  title: "How Fast the Foot of a 10 m Ladder Moves"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A 10 m ladder leans against a vertical wall. Its top slides down the wall at 0.6 m/s. How fast is its foot moving away from the wall when the top is 8 m above the ground?
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '0.8' }
+  solution: |
+    With the foot $x$ m out and the top $y$ m up, $x^2 + y^2 = 100$, so $x\dfrac{dx}{dt} + y\dfrac{dy}{dt} = 0$. When $y = 8$, $x = 6$, and $\dfrac{dy}{dt} = -0.6$: $6\dfrac{dx}{dt} = 4.8$, so the foot moves out at $0.8$ m/s.
+  verify: |
+    def answers():
+        xd = symbols("xd")
+        x0 = sqrt(100 - 8**2)
+        return {"a": solve(x0*xd + 8*Rational(-6, 10), xd)[0]}
+
+- id: spec.differential-equations.related-rates.plane-past-a-radar
+  title: "The Speed of a Plane From a Radar's Distance Rate"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    A plane flies horizontally at a height of 3 km and passes directly over a radar station. When the plane is 5 km from the station, that distance is increasing at 480 km/h. Find the plane's speed in km/h.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '600' }
+  solution: |
+    With horizontal distance $x$ and distance $D$ to the station, $x^2 + 9 = D^2$, so $x\dfrac{dx}{dt} = D\dfrac{dD}{dt}$. When $D = 5$, $x = 4$: $4\dfrac{dx}{dt} = 5 \times 480$, so the speed is $600$ km/h.
+  verify: |
+    def answers():
+        xd = symbols("xd")
+        D = 5
+        x0 = sqrt(D**2 - 9)
+        return {"a": solve(x0*xd - D*480, xd)[0]}
+
+- id: spec.differential-equations.related-rates.boat-pulled-by-a-rope
+  title: "A Boat Pulled In by a Rope From a 12 m Wharf"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    A rope runs from a boat at water level to a pulley 12 m above the water on a wharf. The rope is pulled in at 1 m/s. How fast is the boat approaching the wharf when it is 5 m from it (horizontally)?
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '2.6' }
+  solution: |
+    With horizontal distance $x$ and rope length $L$, $x^2 + 144 = L^2$, so $x\dfrac{dx}{dt} = L\dfrac{dL}{dt}$. When $x = 5$, $L = 13$ and $\dfrac{dL}{dt} = -1$: $5\dfrac{dx}{dt} = -13$, so $\dfrac{dx}{dt} = -2.6$. The boat approaches at $2.6$ m/s, faster than the rope moves.
+  verify: |
+    def answers():
+        xd = symbols("xd")
+        L = sqrt(5**2 + 144)
+        return {"a": -solve(5*xd - L*(-1), xd)[0]}
+
+- id: spec.differential-equations.related-rates.two-increments-forward
+  title: "Two Increments of 0.1 Along dy/dx = y² + x"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Increments with differential equations"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  stem: |
+    A curve satisfies $\dfrac{dy}{dx} = y^2 + x$ and passes through $(0, 1)$. Use the increments formula twice, with $\delta x = 0.1$ each time, to estimate $y$ at $x = 0.2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1.231' }
+  solution: |
+    At $(0, 1)$ the gradient is $1$, so at $x = 0.1$, $y \approx 1 + 0.1 \times 1 = 1.1$.
+
+    At $(0.1, 1.1)$ the gradient is $1.21 + 0.1 = 1.31$, so at $x = 0.2$, $y \approx 1.1 + 0.1 \times 1.31 = 1.231$.
+  verify: |
+    def answers():
+        x, y = Rational(0), Rational(1)
+        h = Rational(1, 10)
+        for _ in range(2):
+            y = y + h*(y**2 + x)
+            x = x + h
+        return {"a": y}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: similar triangles give the shadow's length, and the question asks for its tip, which moves at the person's speed plus the shadow's growth; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.related-rates.tip-of-a-shadow
+  title: "How Fast the Tip of a Shadow Moves Under a 6 m Lamp"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  stem: |
+    A person 1.8 m tall walks away from a 6 m lamp post at 1.5 m/s. How fast is the tip of their shadow moving?
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '\frac{15}{7}' }
+  solution: |
+    Let the person be $x$ m from the post, with a shadow $s$ m long. Similar triangles give $\dfrac{s}{1.8} = \dfrac{x + s}{6}$, so $4.2s = 1.8x$ and $s = \dfrac{3x}{7}$.
+
+    The tip is $x + s = \dfrac{10x}{7}$ from the post, so it moves at $\dfrac{10}{7} \times 1.5 = \dfrac{15}{7} \approx 2.14$ m/s.
+  verify: |
+    def answers():
+        x, s = symbols("x s", positive=True)
+        sx = solve(s/Rational(18, 10) - (x + s)/6, s)[0]
+        return {"a": diff(x + sx, x)*Rational(3, 2)}
+
+# Rating: the water's width depends on its depth through the trough's triangular ends, which must be set up first; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.related-rates.triangular-trough
+  title: "Filling a Trough With Triangular Ends"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Volumes and areas changing"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  stem: |
+    A trough is 4 m long. Its ends are isosceles triangles, vertex down, 1 m across the top and 0.5 m deep. Water flows in at 0.1 m³/min. How fast is the level rising when the water is 0.2 m deep?
+  parts:
+    - id: a
+      prompt: Rate (m/min)
+      answer: { type: numeric, key: '\frac{1}{16}' }
+  solution: |
+    By similar triangles the water's surface width is $w = 2h$ (1 m across at 0.5 m deep). Its cross-section has area $\tfrac{1}{2}wh = h^2$, so $V = 4h^2$ and
+    $$\frac{dV}{dt} = 8h\frac{dh}{dt}.$$
+    At $h = 0.2$: $0.1 = 1.6\dfrac{dh}{dt}$, so the level rises at $\dfrac{1}{16} = 0.0625$ m/min.
+  verify: |
+    def answers():
+        h, hd = symbols("h hd", positive=True)
+        V = 4*Rational(1, 2)*(2*h)*h
+        return {"a": solve(diff(V, h).subs(h, Rational(1, 5))*hd - Rational(1, 10), hd)[0]}
+
+# Rating: an angle rate: tan θ links the angle to the distance, then the chain rule with sec²θ and a unit conversion; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.related-rates.angle-of-elevation-of-a-plane
+  title: "How Fast the Angle of Elevation of a Plane Changes"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1420 }
+  stem: |
+    A plane flies horizontally at a height of 5 km toward an observer at 600 km/h. How fast is the angle of elevation from the observer to the plane increasing, in radians per minute, when the plane is 5 km from the observer horizontally?
+  parts:
+    - id: a
+      prompt: Rate (rad/min)
+      answer: { type: numeric, key: '1' }
+  solution: |
+    With horizontal distance $x$ km, $\tan\theta = \dfrac{5}{x}$. Differentiating, $\sec^2\theta\dfrac{d\theta}{dt} = -\dfrac{5}{x^2}\dfrac{dx}{dt}$. Here $\dfrac{dx}{dt} = -600$ km/h $= -10$ km/min, and at $x = 5$, $\theta = \tfrac{\pi}{4}$ so $\sec^2\theta = 2$:
+    $$2\frac{d\theta}{dt} = -\frac{5}{25}(-10) = 2, \quad\text{so}\quad \frac{d\theta}{dt} = 1 \text{ rad/min}.$$
+  verify: |
+    def answers():
+        x, th = symbols("x th", positive=True)
+        xd = -10
+        thd = symbols("thd")
+        eq = sec(th)**2*thd - diff(5/x, x)*xd
+        return {"a": solve(eq.subs({x: 5, th: atan(Rational(5, 5))}), thd)[0]}
+
+# Rating: two ships, one approaching the port and one leaving; positions as functions of time and the distance's derivative; nearest anchor: relative velocity on two bearings (1420), plus calculus.
+- id: spec.differential-equations.related-rates.two-ships
+  title: "The Distance Between a Ship Heading Home and One Leaving"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1400 }
+  stem: |
+    At noon ship $A$ leaves a port sailing north at 15 km/h. At the same time ship $B$ is 30 km east of the port, sailing west toward it at 20 km/h. At what rate is the distance between them changing at 1 pm?
+  parts:
+    - id: a
+      prompt: Rate (km/h)
+      answer: { type: numeric, key: '\frac{5\sqrt{13}}{13}' }
+  solution: |
+    After $t$ hours, $A$ is $15t$ km north and $B$ is $30 - 20t$ km east, so $D^2 = (30 - 20t)^2 + (15t)^2$. Then
+    $$2D\frac{dD}{dt} = -40(30 - 20t) + 450t.$$
+    At $t = 1$: $D = \sqrt{100 + 225} = 5\sqrt{13}$, and $2D\dfrac{dD}{dt} = -400 + 450 = 50$. So $\dfrac{dD}{dt} = \dfrac{5}{\sqrt{13}} \approx 1.39$ km/h: the distance is increasing.
+  verify: |
+    def answers():
+        t = symbols("t")
+        D = sqrt((30 - 20*t)**2 + (15*t)**2)
+        return {"a": simplify(diff(D, t).subs(t, 1))}
+
+# Rating: differentiating a sum of reciprocals with respect to t, with two rates of opposite signs; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.related-rates.resistors-in-parallel
+  title: "The Rate of Change of Two Resistors in Parallel"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The chain rule for rates"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Two resistors in parallel, $R_1$ and $R_2$ ohms, have combined resistance $R$ with $\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2}$. $R_1$ is increasing at 0.3 ohms/s and $R_2$ is decreasing at 0.2 ohms/s. Find the rate of change of $R$, in ohms/s, when $R_1 = 80$ and $R_2 = 100$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{43}{810}' }
+  solution: |
+    Differentiate with respect to $t$: $-\dfrac{1}{R^2}\dfrac{dR}{dt} = -\dfrac{1}{R_1^2}\dfrac{dR_1}{dt} - \dfrac{1}{R_2^2}\dfrac{dR_2}{dt}$. Here $R = \dfrac{80 \times 100}{180} = \dfrac{400}{9}$, so
+    $$\frac{dR}{dt} = R^2\left(\frac{0.3}{6400} - \frac{0.2}{10000}\right) = \frac{160000}{81}\cdot\frac{43}{1600000} = \frac{43}{810} \approx 0.053.$$
+  verify: |
+    def answers():
+        t = symbols("t")
+        R1 = Function("R1")(t)
+        R2 = Function("R2")(t)
+        R = 1/(1/R1 + 1/R2)
+        d = diff(R, t).subs({Derivative(R1, t): Rational(3, 10), Derivative(R2, t): Rational(-2, 10)}).subs({R1: 80, R2: 100})
+        return {"a": simplify(d)}
+
+# Rating: increments twice in a chain: the side's error from the volume's, then the area's from the side's; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.related-rates.cube-from-its-volume
+  title: "Error in a Cube's Surface Area Found From Its Volume"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The increments formula"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    The volume of a cube is measured as 1000 cm³, with an error of at most 0.6 cm³. The side length, and then the surface area, are calculated from it. Use increments to estimate the largest error in the surface area, in cm².
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.24' }
+  solution: |
+    The side is $x = 10$ cm. From $V = x^3$, $\delta V \approx 3x^2\,\delta x$, so $\delta x \approx \dfrac{0.6}{300} = 0.002$ cm.
+
+    From $S = 6x^2$, $\delta S \approx 12x\,\delta x = 120 \times 0.002 = 0.24$ cm².
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        x0 = solve(x**3 - 1000, x)[0]
+        dx = Rational(6, 10)/diff(x**3, x).subs(x, x0)
+        return {"a": diff(6*x**2, x).subs(x, x0)*dx}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: a condition on the rates, not their values: |dy/dt| = 2|dx/dt| turns into a condition on the point; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.related-rates.twice-as-fast-on-a-circle
+  title: "Where y Changes Twice as Fast as x on a Circle"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The chain rule for rates"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A particle moves around the circle $x^2 + y^2 = 25$. Find every point where $y$ is changing twice as fast as $x$ (in size), given that $x$ is changing there.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(2\sqrt{5}, \sqrt{5})', '(2\sqrt{5}, -\sqrt{5})', '(-2\sqrt{5}, \sqrt{5})', '(-2\sqrt{5}, -\sqrt{5})'] }
+  solution: |
+    $x\dfrac{dx}{dt} + y\dfrac{dy}{dt} = 0$, so $\left|\dfrac{dy}{dt}\right| = \left|\dfrac{x}{y}\right|\left|\dfrac{dx}{dt}\right|$. This is twice $\left|\dfrac{dx}{dt}\right|$ when $|x| = 2|y|$. Then $4y^2 + y^2 = 25$, so $y = \pm\sqrt{5}$ and $x = \pm 2\sqrt{5}$: the four points $(\pm 2\sqrt{5}, \pm\sqrt{5})$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        pts = solve([x**2 + y**2 - 25, x**2 - 4*y**2], [x, y])
+        return {"a": [Tuple(*p) for p in pts]}
+
+# Rating: the cosine rule for the distance, the angle's rate from the two hands' different angular speeds, and the sign; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.related-rates.clock-hands
+  title: "How Fast the Tips of Clock Hands Approach at 3 o'Clock"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A clock's minute hand is 8 cm long and its hour hand 5 cm. How fast is the distance between their tips decreasing at exactly 3 o'clock, in cm/min?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{11\pi}{9\sqrt{89}}', form: [exact] }
+  solution: |
+    The minute hand turns $\dfrac{2\pi}{60}$ rad/min and the hour hand $\dfrac{2\pi}{720}$. After 3 o'clock the minute hand gains on the hour hand, so the angle $\theta$ between them shrinks at $\dfrac{2\pi}{60} - \dfrac{2\pi}{720} = \dfrac{11\pi}{360}$ rad/min.
+
+    By the cosine rule, $D^2 = 64 + 25 - 80\cos\theta$, so $2D\dfrac{dD}{dt} = 80\sin\theta\dfrac{d\theta}{dt}$. At 3 o'clock $\theta = \tfrac{\pi}{2}$ and $D = \sqrt{89}$:
+    $$\frac{dD}{dt} = \frac{40}{\sqrt{89}}\left(-\frac{11\pi}{360}\right) = -\frac{11\pi}{9\sqrt{89}} \approx -0.41.$$
+    The distance is decreasing at $\dfrac{11\pi}{9\sqrt{89}} \approx 0.41$ cm/min.
+  verify: |
+    def answers():
+        t = symbols("t")
+        th = pi/2 - (2*pi/60 - 2*pi/720)*t
+        D = sqrt(64 + 25 - 80*cos(th))
+        return {"a": simplify(-diff(D, t).subs(t, 0))}
+
+# Rating: an outflow proportional to √h with an unknown constant, found from one moment and used at another; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.related-rates.leaking-cone
+  title: "A Leaking Cone Whose Outflow Depends on the Depth"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Volumes and areas changing"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    A conical tank, vertex down, has top radius 2 m and height 4 m. Water leaks from a hole at the vertex at a rate proportional to $\sqrt{h}$, where $h$ is the depth. When $h = 1$ m the level falls at 1 cm/min. How fast does the level fall, in cm/min, when $h = 0.25$ m?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    By similar triangles $r = \tfrac{h}{2}$, so $V = \dfrac{\pi h^3}{12}$ and $\dfrac{dV}{dt} = \dfrac{\pi h^2}{4}\dfrac{dh}{dt}$. With $\dfrac{dV}{dt} = -k\sqrt{h}$,
+    $$\frac{dh}{dt} = -\frac{4k}{\pi}h^{-3/2}.$$
+    So the rate of fall is proportional to $h^{-3/2}$. Going from $h = 1$ to $h = 0.25$ multiplies it by $(0.25)^{-3/2} = 8$: the level falls at $8$ cm/min.
+  verify: |
+    def answers():
+        h, k = symbols("h k", positive=True)
+        V = pi*h**3/12
+        fall = k*sqrt(h)/diff(V, h)
+        kv = solve(fall.subs(h, 1) - 1, k)[0]
+        return {"a": fall.subs(k, kv).subs(h, Rational(1, 4))}
+
+# Rating: the volume of water in a sphere as a function of depth must first be found by integration, then the chain rule; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.related-rates.draining-a-spherical-tank
+  title: "The Falling Level in a Draining Spherical Tank"
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.integration.volumes] }
+  subsection: "Volumes and areas changing"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    A spherical tank of radius 3 m is drained at 0.5 m³/min. How fast is the water level falling, in m/min, when the water is 1 m deep?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{10\pi}', form: [exact] }
+  solution: |
+    Put the bottom of the tank at the origin with the $y$-axis vertical. The tank's cross-section is $x^2 + (y - 3)^2 = 9$, so $x^2 = 6y - y^2$. Water to depth $h$ has volume
+    $$V = \pi\int_0^h \left(6y - y^2\right)dy = \pi\left(3h^2 - \frac{h^3}{3}\right).$$
+    Then $\dfrac{dV}{dt} = \pi(6h - h^2)\dfrac{dh}{dt}$. At $h = 1$: $-0.5 = 5\pi\dfrac{dh}{dt}$, so the level falls at $\dfrac{1}{10\pi} \approx 0.032$ m/min.
+  verify: |
+    def answers():
+        y, h = symbols("y h", positive=True)
+        V = pi*integrate(6*y - y**2, (y, 0, h))
+        return {"a": Rational(1, 2)/diff(V, h).subs(h, 1)}
+
+# Rating: the shadow's position by similar triangles from a lamp at the top of the drop, then the ball's height from constant acceleration; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.related-rates.shadow-of-a-falling-ball
+  title: "The Shadow of a Dropped Ball Under a Street Lamp"
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.vectors-3d.motion] }
+  subsection: "Lengths and angles changing"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A lamp is 10 m above the ground. A ball is dropped from rest at the same height, 5 m away horizontally, and falls with $\ddot{y} = -9.8$ m/s². How fast is its shadow on the ground moving when the ball is 5 m above the ground?
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '14\sqrt{2}', form: [exact] }
+  solution: |
+    Put the lamp at $(0, 10)$ and the ball at $(5, y)$. The line from the lamp through the ball reaches the ground at $s$, where by similar triangles $\dfrac{s}{10} = \dfrac{5}{10 - y}$, so $s = \dfrac{50}{10 - y}$.
+
+    The ball's height is $y = 10 - 4.9t^2$, so $s = \dfrac{50}{4.9t^2}$ and $\dfrac{ds}{dt} = -\dfrac{100}{4.9t^3} = -\dfrac{2s}{t}$.
+
+    At $y = 5$: $4.9t^2 = 5$, so $t = \dfrac{5\sqrt{2}}{7}$, and $s = 10$. So $\dfrac{ds}{dt} = -\dfrac{20 \times 7}{5\sqrt{2}} = -14\sqrt{2}$: the shadow moves toward the lamp at $14\sqrt{2} \approx 19.8$ m/s.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        y = 10 - Rational(98, 10)*t**2/2
+        s = 50/(10 - y)
+        t0 = solve(y - 5, t)[0]
+        return {"a": simplify(-diff(s, t).subs(t, t0))}
+
+# Rating: the piston's position needs the cosine rule (a quadratic in x), then differentiating a root; nearest anchor: derangements of 5 (1600), more.
+- id: spec.differential-equations.related-rates.piston-speed
+  title: "The Speed of a Piston Driven by a Crank"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    A crank $OA$ of length 3 cm turns about $O$ at 2 rad/s. A rod $AP$ of length 7 cm joins $A$ to a piston $P$ that slides along a line through $O$. Let $\theta$ be the angle $AOP$ and $x = OP$. Find the piston's speed, in cm/s, when $\theta = \dfrac{\pi}{3}$.
+  parts:
+    - id: a
+      prompt: Speed (cm/s)
+      answer: { type: numeric, key: '\frac{48\sqrt{3}}{13}', form: [exact] }
+  solution: |
+    By the cosine rule in triangle $OAP$: $49 = 9 + x^2 - 6x\cos\theta$, so $x = 3\cos\theta + \sqrt{49 - 9\sin^2\theta}$ (the positive root). Differentiating,
+    $$\frac{dx}{dt} = \left(-3\sin\theta - \frac{9\sin\theta\cos\theta}{\sqrt{49 - 9\sin^2\theta}}\right)\frac{d\theta}{dt}.$$
+    At $\theta = \tfrac{\pi}{3}$: $\sqrt{49 - \tfrac{27}{4}} = \tfrac{13}{2}$, so the bracket is $-\dfrac{3\sqrt{3}}{2} - \dfrac{9\sqrt{3}}{26} = -\dfrac{24\sqrt{3}}{13}$. Times 2 rad/s, the speed is $\dfrac{48\sqrt{3}}{13} \approx 6.40$ cm/s.
+  verify: |
+    def answers():
+        th = symbols("th")
+        x = symbols("x", positive=True)
+        X = [s for s in solve(9 + x**2 - 6*x*cos(th) - 49, x) if s.subs(th, pi/3).is_positive][0]
+        return {"a": simplify(-diff(X, th).subs(th, pi/3)*2)}
+
+# Rating: the cat's position is a fixed fraction along the ladder, so both its coordinates move; speed from both rates; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.related-rates.cat-on-a-sliding-ladder
+  title: "A Cat Sitting on a Sliding Ladder"
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.vectors-3d.vector-calculus] }
+  subsection: "Lengths and angles changing"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    A 13 m ladder slides with its foot moving away from a wall at 1 m/s along level ground. A cat sits on the ladder one third of the way up from the foot. Find the cat's speed, in m/s, when the foot is 5 m from the wall.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{601}}{36}', form: [exact] }
+  solution: |
+    With the foot at $(x, 0)$ and the top at $(0, y)$, $x^2 + y^2 = 169$ and $\dot{x} = 1$. At $x = 5$, $y = 12$, and $x\dot{x} + y\dot{y} = 0$ gives $\dot{y} = -\dfrac{5}{12}$.
+
+    The cat is at $\left(\tfrac{2x}{3}, \tfrac{y}{3}\right)$, so its velocity is $\left(\tfrac{2}{3}, -\tfrac{5}{36}\right)$ and its speed is
+    $$\sqrt{\frac{4}{9} + \frac{25}{1296}} = \frac{\sqrt{601}}{36} \approx 0.68 \text{ m/s}.$$
+  verify: |
+    def answers():
+        t = symbols("t")
+        x = 5 + t
+        y = sqrt(169 - x**2)
+        cx, cy = 2*x/3, y/3
+        return {"a": simplify(sqrt(diff(cx, t)**2 + diff(cy, t)**2).subs(t, 0))}
+
+# Rating: the rate of rise must be found at each depth with dV/dt = πr²·dh/dt, then a power of h chosen to match; an inverse problem; nearest anchor: no equal neighbors in 112233 (1650), less.
+- id: spec.differential-equations.related-rates.vase-shape-from-its-filling-rate
+  title: "The Shape of a Vase From How Fast It Fills"
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.integration.volumes] }
+  subsection: "Volumes and areas changing"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    A vase is a solid of revolution about a vertical axis: at height $h$ above its base its radius is $r = ch^p$, for constants $c, p > 0$. Water is poured in at a constant rate, and the level rises at a rate inversely proportional to $h$. Find $p$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    The volume to depth $h$ is $V = \pi\displaystyle\int_0^h r^2\,dy$, so $\dfrac{dV}{dh} = \pi r^2$ and
+    $$\frac{dV}{dt} = \pi r^2\frac{dh}{dt} = \pi c^2h^{2p}\frac{dh}{dt}.$$
+    $\dfrac{dV}{dt}$ is constant, so $\dfrac{dh}{dt}$ is proportional to $h^{-2p}$. This is $h^{-1}$ when $p = \tfrac{1}{2}$: the vase's side is a parabola.
+  verify: |
+    def answers():
+        h, c, p, Q = symbols("h c p Q", positive=True)
+        rate = Q/(pi*(c*h**p)**2)
+        e = simplify(log(rate.subs(h, 2*E)/rate.subs(h, E))/log(2))
+        return {"a": solve(e + 1, p)[0]}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: an unfamiliar shape: the volume of a lying cylinder is awkward, but dV/dh equals the water surface's area, which is easy; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.related-rates.cylinder-lying-on-its-side
+  title: "Filling a Cylindrical Tank Lying on Its Side"
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.integration.volumes] }
+  subsection: "Volumes and areas changing"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    A cylindrical tank of radius 1 m and length 4 m lies on its side. Water flows in at 0.2 m³/min. How fast is the level rising, in m/min, when the water is 0.5 m deep?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{60}', form: [exact] }
+  solution: |
+    At height $y$ above the bottom, the water's surface is a rectangle 4 m long and $w(y) = 2\sqrt{1 - (1 - y)^2}$ m wide (a chord of the circular end). Slicing horizontally, the volume to depth $h$ is
+    $$V(h) = \int_0^h 4w(y)\,dy, \quad\text{so}\quad \frac{dV}{dh} = 4w(h),$$
+    the area of the water's surface. At $h = 0.5$: $w = 2\sqrt{1 - 0.25} = \sqrt{3}$, so $\dfrac{dV}{dt} = 4\sqrt{3}\dfrac{dh}{dt}$ and
+    $$\frac{dh}{dt} = \frac{0.2}{4\sqrt{3}} = \frac{\sqrt{3}}{60} \approx 0.029 \text{ m/min}.$$
+  verify: |
+    def answers():
+        y, h = symbols("y h", positive=True)
+        seg = acos(1 - h) - (1 - h)*sqrt(2*h - h**2)
+        V = 4*seg
+        return {"a": simplify(Rational(1, 5)/diff(V, h).subs(h, Rational(1, 2)))}
+
+# Rating: a second derivative in a related-rates setting: differentiate the rate equation again, with ẋ constant; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.related-rates.acceleration-of-a-sliding-rod
+  title: "The Acceleration of One End of a Sliding Rod"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    A rod of length 5 m has end $A$ on the $x$-axis and end $B$ on the positive $y$-axis. $A$ moves away from the origin at a constant 2 m/s. Find the acceleration of $B$ (its $\ddot{y}$, in m/s²) when $A$ is 3 m from the origin.
+  parts:
+    - id: a
+      prompt: $\ddot{y} =$
+      answer: { type: numeric, key: '-\frac{25}{16}' }
+  solution: |
+    $x^2 + y^2 = 25$ gives $x\dot{x} + y\dot{y} = 0$. Differentiating again, with $\ddot{x} = 0$:
+    $$\dot{x}^2 + \dot{y}^2 + y\ddot{y} = 0, \quad\text{so}\quad \ddot{y} = -\frac{\dot{x}^2 + \dot{y}^2}{y}.$$
+    At $x = 3$: $y = 4$ and $\dot{y} = -\dfrac{3 \times 2}{4} = -\dfrac{3}{2}$. So $\ddot{y} = -\dfrac{4 + \tfrac{9}{4}}{4} = -\dfrac{25}{16}$ m/s².
+  verify: |
+    def answers():
+        t = symbols("t")
+        x = 3 + 2*t
+        y = sqrt(25 - x**2)
+        return {"a": simplify(diff(y, t, 2).subs(t, 0))}
+
+# Rating: a rate proportional to surface area makes the radius fall linearly, then a cube-root ratio gives the total time; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.related-rates.melting-snowball
+  title: "How Long a Melting Snowball Lasts"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Volumes and areas changing"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A spherical snowball melts so that its volume decreases at a rate proportional to its surface area. It loses half its volume in the first hour. How long, in hours from the start, does it take to melt completely? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{1 - 2^{-1/3}}', form: [exact] }
+  solution: |
+    $\dfrac{dV}{dt} = 4\pi r^2\dfrac{dr}{dt}$, and this equals $-k \times 4\pi r^2$. So $\dfrac{dr}{dt} = -k$: the radius falls at a constant rate, $r = r_0 - kt$.
+
+    Half the volume means $r^3 = \tfrac{1}{2}r_0^3$, so after 1 hour $r = 2^{-1/3}r_0$, and $k = r_0\left(1 - 2^{-1/3}\right)$. It vanishes when $r = 0$, at
+    $$t = \frac{r_0}{k} = \frac{1}{1 - 2^{-1/3}} \approx 4.85 \text{ hours}.$$
+  verify: |
+    def answers():
+        t, k, r0 = symbols("t k r0", positive=True)
+        r = r0 - k*t
+        kv = solve((r**3).subs(t, 1) - r0**3/2, k)
+        kv = [v for v in kv if v.is_positive][0]
+        return {"a": simplify(solve(r.subs(k, kv), t)[0])}
+
+# Rating: constant speed along a curve fixes dx/dt, then the direction angle's rate through tan φ = dy/dx; several Tier 4 steps; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.related-rates.turning-rate-along-a-log-curve
+  title: "How Fast a Particle Turns Moving Along y = ln x"
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.vectors-3d.vector-calculus] }
+  subsection: "Lengths and angles changing"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    A particle moves along $y = \ln x$ in the direction of increasing $x$, at a constant speed of 2 units/s. Let $\varphi$ be the angle its direction of motion makes with the positive $x$-axis. Find $\dfrac{d\varphi}{dt}$, in rad/s, when $x = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-\frac{\sqrt{2}}{2}', form: [exact] }
+  solution: |
+    The speed is $\sqrt{\dot{x}^2 + \dot{y}^2} = \dot{x}\sqrt{1 + \dfrac{1}{x^2}}$, since $\dot{y} = \dfrac{\dot{x}}{x}$. At $x = 1$: $2 = \dot{x}\sqrt{2}$, so $\dot{x} = \sqrt{2}$.
+
+    The direction of motion is along the tangent, so $\tan\varphi = \dfrac{dy}{dx} = \dfrac{1}{x}$. Differentiating with respect to $t$:
+    $$\sec^2\varphi\frac{d\varphi}{dt} = -\frac{1}{x^2}\dot{x}.$$
+    At $x = 1$, $\tan\varphi = 1$ so $\sec^2\varphi = 2$, and $\dfrac{d\varphi}{dt} = -\dfrac{\sqrt{2}}{2} \approx -0.71$ rad/s: the particle is turning clockwise.
+  verify: |
+    def answers():
+        x, xd = symbols("x xd", positive=True)
+        xdot = solve(xd*sqrt(1 + 1/x**2) - 2, xd)[0]
+        phi = atan(1/x)
+        return {"a": simplify((diff(phi, x)*xdot).subs(x, 1))}

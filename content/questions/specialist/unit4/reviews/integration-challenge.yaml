@@ -1,0 +1,252 @@
+# Section Challenge: Integration and applications of integration (4.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# Rating: the tangent's second meeting point comes from a double root, then one area; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.integration.ch.cubic-and-its-tangent
+  title: "Area Between y = x³ and Its Tangent at x = 1"
+  pool: challenge
+  skills: { primary: spec.integration.areas }
+  subsection: "Area between two curves"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The tangent to $y = x^3$ at $x = 1$ meets the curve again. Find the area enclosed between the curve and the tangent.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{27}{4}' }
+  solution: |
+    The tangent at $(1, 1)$ has gradient 3: $y = 3x - 2$. It meets the curve where $x^3 - 3x + 2 = 0$. Since $x = 1$ is a point of contact, it is a double root: $x^3 - 3x + 2 = (x - 1)^2(x + 2)$, so the other point is $x = -2$. On $(-2, 1)$, $(x - 1)^2(x + 2) > 0$, so the curve is above the tangent:
+    $$\int_{-2}^{1} \left(x^3 - 3x + 2\right)dx = \left(\frac{1}{4} - \frac{3}{2} + 2\right) - (4 - 6 - 4) = \frac{27}{4}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        t = diff(x**3, x).subs(x, 1)*(x - 1) + 1
+        r = [s for s in solve(x**3 - t, x) if s != 1][0]
+        return {"a": Integral(Abs(x**3 - t), (x, r, 1)).evalf(30, maxn=200)}
+
+# Rating: the integral as a quadratic in c, minimized at its vertex; an unfamiliar question about an integral; nearest anchor: derangements of 5 (1600).
+- id: spec.integration.ch.best-constant-for-sine
+  title: "The Constant c That Makes ∫(sin x − c)² From 0 to π Smallest"
+  pool: challenge
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    For a constant $c$, let $I(c) = \displaystyle\int_0^{\pi} (\sin x - c)^2\,dx$. Find the value of $c$ that makes $I(c)$ as small as possible, and that smallest value.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '\frac{2}{\pi}', form: [exact] }
+    - id: b
+      prompt: Smallest value of $I(c)$
+      answer: { type: numeric, key: '\frac{\pi}{2} - \frac{4}{\pi}', form: [exact] }
+  solution: |
+    Expand: $I(c) = \displaystyle\int_0^{\pi} \sin^2 x\,dx - 2c\int_0^{\pi} \sin x\,dx + c^2\pi = \frac{\pi}{2} - 4c + \pi c^2$.
+
+    This quadratic in $c$ is smallest at its vertex, $c = \dfrac{4}{2\pi} = \dfrac{2}{\pi}$, where
+    $$I = \frac{\pi}{2} - \frac{8}{\pi} + \frac{4}{\pi} = \frac{\pi}{2} - \frac{4}{\pi}.$$
+  verify: |
+    def answers():
+        x, c = symbols("x c", real=True)
+        I = integrate((sin(x) - c)**2, (x, 0, pi))
+        cs = solve(diff(I, c), c)[0]
+        return {"a": cs, "b": simplify(I.subs(c, cs))}
+
+# Rating: the larger of sin²x and cos²x is ½ + ½|cos 2x|, then an absolute value over two periods; nearest anchor: no equal neighbors in 112233 (1650).
+- id: spec.integration.ch.larger-of-two-squares
+  title: "Integrating the Larger of sin²x and cos²x Over a Full Turn"
+  pool: challenge
+  skills: { primary: spec.integration.trig-identities, secondary: [spec.integration.areas] }
+  subsection: "Squares of sin and cos"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    Let $m(x)$ be the larger of $\sin^2 x$ and $\cos^2 x$. Find $\displaystyle\int_0^{2\pi} m(x)\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\pi + 2', form: [exact] }
+  solution: |
+    $\sin^2 x = \tfrac{1}{2} - \tfrac{1}{2}\cos 2x$ and $\cos^2 x = \tfrac{1}{2} + \tfrac{1}{2}\cos 2x$. They are $\tfrac{1}{2}$ plus or minus the same amount, so the larger is $m(x) = \tfrac{1}{2} + \tfrac{1}{2}|\cos 2x|$.
+
+    Over $[0, 2\pi]$, $|\cos 2x|$ goes through four identical humps, each with area $\displaystyle\int_{-\pi/4}^{\pi/4} \cos 2x\,dx = 1$. So
+    $$\int_0^{2\pi} m(x)\,dx = \frac{1}{2}(2\pi) + \frac{1}{2}(4) = \pi + 2.$$
+  verify: |
+    import mpmath
+    def answers():
+        mpmath.mp.dps = 30
+        m = lambda t: max(mpmath.sin(t)**2, mpmath.cos(t)**2)
+        return {"a": Float(str(mpmath.quad(m, [k*mpmath.pi/4 for k in range(9)])), 30)}
+
+# Rating: long division of a degree-8 polynomial by 1 + x², with the given value of ∫1/(1 + x²); a famous result in an unfamiliar setting; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.ch.twenty-two-sevenths
+  title: "∫ x⁴(1 − x)⁴/(1 + x²) From 0 to 1 Is 22/7 − π"
+  pool: challenge
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Repeated factors and dividing first"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    You may use $\displaystyle\int_0^1 \frac{1}{1 + x^2}\,dx = \frac{\pi}{4}$. Find $\displaystyle\int_0^1 \frac{x^4(1 - x)^4}{1 + x^2}\,dx$ exactly. (The integrand is positive on $(0, 1)$, so your answer shows that $\pi < \dfrac{22}{7}$.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{22}{7} - \pi', form: [exact] }
+  solution: |
+    Expand: $x^4(1 - x)^4 = x^8 - 4x^7 + 6x^6 - 4x^5 + x^4$. Dividing by $x^2 + 1$:
+    $$\frac{x^4(1 - x)^4}{1 + x^2} = x^6 - 4x^5 + 5x^4 - 4x^2 + 4 - \frac{4}{1 + x^2}.$$
+    (Check: $(x^6 - 4x^5 + 5x^4 - 4x^2 + 4)(x^2 + 1) - 4$ gives back the expansion.) Integrating from 0 to 1:
+    $$\frac{1}{7} - \frac{4}{6} + 1 - \frac{4}{3} + 4 - 4\cdot\frac{\pi}{4} = \frac{22}{7} - \pi.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(x**4*(1 - x)**4/(1 + x**2), (x, 0, 1))}
+
+# Rating: an inequality proved by comparing 1/x with step functions on each unit interval and adding; an untaught technique; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.integration.ch.harmonic-sums-and-ln
+  title: "Trapping ln n Between Two Sums of Reciprocals"
+  pool: challenge
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.areas] }
+  subsection: "Integrating 1/x for x ≠ 0"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690, synthesis: 1720 }
+  stem: |
+    Prove that for every integer $n \ge 2$,
+    $$\frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n} < \ln n < 1 + \frac{1}{2} + \dots + \frac{1}{n - 1}.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: piece, description: "Bounds the integral of 1/x over one interval [k, k + 1]: 1/(k + 1) < it < 1/k, because 1/x is decreasing (strictly, so the inequalities are strict)", points: 2, dimension: reasoning }
+          - { id: add, description: "Adds the bounds for k = 1 to n − 1, with the integrals adding to the integral from 1 to n", points: 1, dimension: reasoning }
+          - { id: ln, description: "Identifies that integral as ln n and reads off both inequalities", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    For $k \le x \le k + 1$, since $\dfrac{1}{x}$ is decreasing, $\dfrac{1}{k + 1} \le \dfrac{1}{x} \le \dfrac{1}{k}$, with equality only at the ends. Integrating over $[k, k + 1]$, an interval of length 1:
+    $$\frac{1}{k + 1} < \int_k^{k + 1} \frac{1}{x}\,dx < \frac{1}{k}.$$
+    Add these for $k = 1, 2, \dots, n - 1$. The integrals join up to $\displaystyle\int_1^n \frac{1}{x}\,dx = \ln n - \ln 1 = \ln n$. So
+    $$\frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n} < \ln n < 1 + \frac{1}{2} + \dots + \frac{1}{n - 1}.$$
+
+# Rating: the tangent from the origin to y = ln x, then the area in y because ln x has no taught antiderivative; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.integration.ch.tangent-from-the-origin-to-ln
+  title: "Area Between y = ln x, Its Tangent Through the Origin and the x-Axis"
+  pool: challenge
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    One tangent to $y = \ln x$ passes through the origin. Find the area of the region bounded by the curve, that tangent and the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{e}{2} - 1', form: [exact] }
+  solution: |
+    The tangent at $(a, \ln a)$ has gradient $\dfrac{1}{a}$, so it is $y - \ln a = \dfrac{1}{a}(x - a)$. Through the origin: $-\ln a = -1$, so $a = e$, and the tangent is $y = \dfrac{x}{e}$, touching at $(e, 1)$.
+
+    The region runs from $y = 0$ to $y = 1$. At height $y$ it runs from the tangent, $x = ey$, to the curve, $x = e^y$. So its area is
+    $$\int_0^1 \left(e^y - ey\right)dy = (e - 1) - \frac{e}{2} = \frac{e}{2} - 1.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        a = symbols("a", positive=True)
+        av = solve(log(a) - 1, a)[0]
+        tri = integrate(x/av, (x, 0, av))
+        under = Integral(log(x), (x, 1, av)).evalf(30)
+        return {"a": N(tri, 30) - under}
+
+# Rating: an unfamiliar solid: seeing that each slice across the common axis is a square, then the slicing integral; nearest anchor: a² + b² = 3c² has no solutions (1800).
+- id: spec.integration.ch.two-crossing-cylinders
+  title: "The Solid Inside Two Crossing Cylinders of Radius 1"
+  pool: challenge
+  skills: { primary: spec.integration.volumes }
+  subsection: "Discs about the x-axis"
+  rating: 1800
+  responseSkills: { calculation: 1750, reasoning: 1790 }
+  stem: |
+    Two solid cylinders of radius 1 have axes along the $y$-axis and the $z$-axis, so they are $x^2 + z^2 \le 1$ and $x^2 + y^2 \le 1$. Find the volume of the solid inside both.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{16}{3}' }
+  solution: |
+    Slice perpendicular to the $x$-axis. At a fixed $x$ with $-1 \le x \le 1$, the first cylinder allows $|z| \le \sqrt{1 - x^2}$ and the second $|y| \le \sqrt{1 - x^2}$. So the slice is a square of side $2\sqrt{1 - x^2}$ and area $4(1 - x^2)$. A slice of thickness $\delta x$ has volume about $4(1 - x^2)\,\delta x$, so
+    $$V = \int_{-1}^{1} 4\left(1 - x^2\right)dx = 4\left(2 - \frac{2}{3}\right) = \frac{16}{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((2*sqrt(1 - x**2))**2, (x, -1, 1))}
+
+# Rating: the sphere's radius is unknown; finding the hole's radius from the height, then washers in which R cancels; nearest anchor: a² + b² = 3c² has no solutions (1800), more.
+- id: spec.integration.ch.ring-from-a-drilled-sphere
+  title: "Volume of the Ring Left When a Sphere Is Drilled Through"
+  pool: challenge
+  skills: { primary: spec.integration.volumes }
+  subsection: "Regions between two curves"
+  rating: 1820
+  responseSkills: { calculation: 1770, reasoning: 1810 }
+  stem: |
+    A cylindrical hole is drilled straight through the center of a solid sphere of radius $R$ cm, with $R > 3$. The ring that remains is 6 cm tall. Find its volume in cm³.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '36\pi', form: [exact] }
+  solution: |
+    Put the sphere's center at the origin with the hole along the $x$-axis. The ring runs from $x = -3$ to $x = 3$, and its inner edge meets the sphere there, so the hole's radius $r$ satisfies $r^2 + 3^2 = R^2$, that is $r^2 = R^2 - 9$.
+
+    A slice at $x$ is a washer with outer radius $\sqrt{R^2 - x^2}$ and inner radius $r$, so its area is
+    $$\pi\left(R^2 - x^2\right) - \pi\left(R^2 - 9\right) = \pi\left(9 - x^2\right).$$
+    Then
+    $$V = \pi\int_{-3}^{3} \left(9 - x^2\right)dx = \pi(54 - 18) = 36\pi.$$
+    $R$ cancels: every 6 cm ring has the same volume, whatever the size of the sphere.
+  verify: |
+    def answers():
+        x, R = symbols("x R", positive=True)
+        v = integrate(pi*(R**2 - x**2) - pi*(R**2 - 9), (x, -3, 3))
+        assert not simplify(v).has(R)
+        return {"a": simplify(v)}
+
+# Rating: reflection x → π − x halves the problem, then the remaining integral needs the symmetry of sin about π/2 and a half-angle identity; nearest anchor: Brahmagupta's perpendicular diagonals (1880), less.
+- id: spec.integration.ch.x-over-one-plus-sin
+  title: "Integrating x/(1 + sin x) From 0 to π"
+  pool: challenge
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Definite integrals with new limits"
+  rating: 1870
+  responseSkills: { calculation: 1820, reasoning: 1860, synthesis: 1850 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi} \frac{x}{1 + \sin x}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\pi', form: [exact] }
+  solution: |
+    Call it $I$ and substitute $u = \pi - x$. Since $\sin(\pi - u) = \sin u$,
+    $$I = \int_0^{\pi} \frac{\pi - u}{1 + \sin u}\,du = \pi J - I, \quad\text{where } J = \int_0^{\pi} \frac{dx}{1 + \sin x}.$$
+    So $I = \dfrac{\pi}{2}J$.
+
+    The graph of $\dfrac{1}{1 + \sin x}$ is symmetric about $x = \tfrac{\pi}{2}$, so $J = 2\displaystyle\int_0^{\pi/2} \frac{dx}{1 + \sin x}$. Substituting $x \to \tfrac{\pi}{2} - x$ turns $\sin$ into $\cos$, and $1 + \cos x = 2\cos^2\tfrac{x}{2}$:
+    $$J = 2\int_0^{\pi/2} \frac{1}{2}\sec^2\frac{x}{2}\,dx = 2\Big[\tan\frac{x}{2}\Big]_0^{\pi/2} = 2.$$
+    So $I = \pi$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": Integral(x/(1 + sin(x)), (x, 0, pi)).evalf(30)}
+
+# Rating: the reflection x → π/4 − x turns 1 + tan x into 2/(1 + tan x) by the compound-angle formula, so the integral equals (π/4)ln 2 minus itself; two ideas, neither suggested; nearest anchor: Ptolemy's theorem (1950), less.
+- id: spec.integration.ch.log-of-one-plus-tan
+  title: "Integrating ln(1 + tan x) From 0 to π/4"
+  pool: challenge
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.log-partial-fractions, spec.trigonometry.compound-angles] }
+  subsection: "Definite integrals with new limits"
+  rating: 1920
+  responseSkills: { calculation: 1870, reasoning: 1910, synthesis: 1900 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi/4} \ln(1 + \tan x)\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{8}\ln 2', form: [exact] }
+  solution: |
+    Call it $I$ and substitute $u = \tfrac{\pi}{4} - x$; the limits swap and swap back, so $I = \displaystyle\int_0^{\pi/4} \ln\left(1 + \tan\left(\tfrac{\pi}{4} - u\right)\right)du$.
+
+    By the compound-angle formula, $\tan\left(\tfrac{\pi}{4} - u\right) = \dfrac{1 - \tan u}{1 + \tan u}$, so
+    $$1 + \tan\left(\tfrac{\pi}{4} - u\right) = \frac{2}{1 + \tan u}.$$
+    Then $I = \displaystyle\int_0^{\pi/4} \left(\ln 2 - \ln(1 + \tan u)\right)du = \frac{\pi}{4}\ln 2 - I$, so $I = \dfrac{\pi}{8}\ln 2$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": Integral(log(1 + tan(x)), (x, 0, pi/4)).evalf(30)}

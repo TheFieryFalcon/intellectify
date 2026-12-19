@@ -44,7 +44,7 @@ For example, $2\mathbf{i} - 4\mathbf{j} + 6\mathbf{k}$ is parallel to $-\mathbf{
 
 **Spheres.** A **sphere** is the set of points at a fixed distance $r$ (the radius) from a fixed point $C$ (the center). With $\mathbf{c} = \overrightarrow{OC}$, a point with position vector $\mathbf{r}$ is on it when $|\mathbf{r} - \mathbf{c}| = r$. With $C = (a, b, c)$ and squaring:
 $$(x - a)^2 + (y - b)^2 + (z - c)^2 = r^2.$$
-Given an expanded equation such as $x^2 + y^2 + z^2 - 2x + 4z = 4$, complete the square in each variable to find the center and radius: $(x - 1)^2 + y^2 + (z + 2)^2 = 4 + 1 + 4 = 9$, so the center is $(1, 0, -2)$ and the radius 3.
+Given an expanded equation such as $x^2 + y^2 + z^2 - 2x + 4z = 4$, complete the square in each variable to find the center and radius. Add 1 to complete $x^2 - 2x$ and 4 to complete $z^2 + 4z$, on both sides: $(x^2 - 2x + 1) + y^2 + (z^2 + 4z + 4) = 4 + 1 + 4$, that is $(x - 1)^2 + y^2 + (z + 2)^2 = 9$, so the center is $(1, 0, -2)$ and the radius 3.
 
 ## Method
 

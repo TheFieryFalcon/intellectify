@@ -30,7 +30,7 @@ draw:
   - { type: point, at: X, label: 'X', pos: e }
 ```
 
-*Proof.* Join $AC$ and $BD$. $\angle CAB = \angle CDB$ (same arc $CB$) and $\angle AXC = \angle DXB$ (vertically opposite). So triangles $AXC$ and $DXB$ are similar, giving $\dfrac{AX}{DX} = \dfrac{CX}{BX}$, i.e. $AX \times XB = CX \times XD$.
+*Proof.* Join $AC$ and $BD$. $\angle CAB = \angle CDB$ (same arc $CB$) and $\angle AXC = \angle DXB$ (vertically opposite). So triangles $AXC$ and $DXB$ are similar, with $A$ matching $D$, $X$ matching $X$ and $C$ matching $B$. Matching sides are in the same ratio: $\dfrac{AX}{DX} = \dfrac{CX}{BX}$. Multiplying both sides by $DX \times BX$ gives $AX \times XB = CX \times XD$.
 
 **Tangent and secant from an outside point.** If a tangent from $M$ touches the circle at $T$, and a **secant** from $M$ cuts it at $A$ and $B$, then
 $$MT^2 = MA \times MB.$$
@@ -50,7 +50,7 @@ draw:
   - { type: point, at: B, label: 'B' }
 ```
 
-*Proof.* Triangles $MTA$ and $MBT$ share the angle at $M$, and $\angle MTA = \angle MBT$ by the alternate segment theorem. So they are similar: $\dfrac{MT}{MB} = \dfrac{MA}{MT}$, giving $MT^2 = MA \times MB$.
+*Proof.* Triangles $MTA$ and $MBT$ share the angle at $M$, and $\angle MTA = \angle MBT$ by the alternate segment theorem. So they are similar, with $M$, $T$, $A$ matching $M$, $B$, $T$. Matching sides give $\dfrac{MT}{MB} = \dfrac{MA}{MT}$, and multiplying by $MB \times MT$ gives $MT^2 = MA \times MB$.
 
 **Two secants from an outside point.** Comparing both with the same tangent gives $MA \times MB = MC \times MD$ for secants $MAB$ and $MCD$.
 

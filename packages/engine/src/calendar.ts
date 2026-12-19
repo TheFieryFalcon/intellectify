@@ -190,3 +190,31 @@ export function examsOn(date: Date, calendars: readonly SchoolYear[] = []) {
   const cal = calendars.find((c) => c.year === date.getUTCFullYear());
   return (cal?.exams ?? []).filter((e) => date >= dateOfDay(e.start) && date <= dateOfDay(e.end));
 }
+
+/* ───────────── School years and year groups (SPEC §5.3a) ───────────── */
+
+/** The last school day of a year: the end of Term 4 in its calendar file, else the Friday of Term 4's last week. */
+export function lastSchoolDay(year: number, calendars: readonly SchoolYear[] = []): Date {
+  const cal = calendars.find((c) => c.year === year);
+  const t4 = cal ? [...cal.terms].sort((a, b) => b.term - a.term)[0] : undefined;
+  if (t4) return dateOfDay(t4.end);
+  const t = terms(year)[3]!;
+  return addDays(t.monday, t.weeks * 7 - 3);
+}
+
+/**
+ * The school year a Perth date belongs to for year groups: a school year runs to its last school day, and the
+ * next one starts the day after (so 18 Dec 2026 is already school year 2027, and students have moved up).
+ */
+export function schoolYearOf(date: Date, calendars: readonly SchoolYear[] = []): number {
+  const year = date.getUTCFullYear();
+  return date > lastSchoolDay(year, calendars) ? year + 1 : year;
+}
+
+/** A student's school year group. Year 12 is the last: Year 12s stay Year 12. */
+export type StudentYear = 10 | 11 | 12;
+
+/** The year group of a student who was in `year` in school year `since`, in school year `schoolYear`. */
+export function yearGroupIn(year: StudentYear, since: number, schoolYear: number): StudentYear {
+  return Math.min(12, year + Math.max(0, schoolYear - since)) as StudentYear;
+}

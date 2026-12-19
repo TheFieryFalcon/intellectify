@@ -105,7 +105,7 @@ draw:
   - { type: point, at: D, label: 'D' }
 ```
 
-**4. Opposite angles of a cyclic quadrilateral add to $180^\circ$.** In cyclic quadrilateral $ABCD$, $\angle A + \angle C = 180^\circ$ and $\angle B + \angle D = 180^\circ$. The two angles at the center that they correspond to make a full turn, $360^\circ$, so the two angles at the circumference add to half of that.
+**4. Opposite angles of a cyclic quadrilateral add to $180^\circ$.** In cyclic quadrilateral $ABCD$, $\angle A + \angle C = 180^\circ$ and $\angle B + \angle D = 180^\circ$. $\angle A$ stands on arc $BCD$ and $\angle C$ on arc $BAD$. Together those two arcs make the whole circle, so the angles they subtend at the center add to a full turn, $360^\circ$. By fact 1, $\angle A$ and $\angle C$ are half of those, so they add to $180^\circ$.
 
 ```diagram
 view: [-2.45, 2.45, -2.45, 2.45]
@@ -123,7 +123,7 @@ draw:
   - { type: point, at: D, label: 'D' }
 ```
 
-A useful consequence: an **exterior angle** of a cyclic quadrilateral (made by extending one side) equals the **interior opposite angle**.
+A useful consequence: an **exterior angle** of a cyclic quadrilateral (made by extending one side) equals the **interior opposite angle**. In the picture, $\angle BCE = 180^\circ - \angle BCD$ (angles on a straight line), and $\angle DAB = 180^\circ - \angle BCD$ (fact 4), so $\angle BCE = \angle DAB$.
 
 ```diagram
 view: [-2.45, 4.12, -2.45, 2.45]

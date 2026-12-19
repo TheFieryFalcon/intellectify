@@ -15,20 +15,23 @@ terms:
 
 **Displacement and distance.** The displacement over a time interval is the change in $x$. The distance traveled counts every meter, whichever way: split the interval where $v$ changes sign and add the sizes of the pieces.
 
-**Constant acceleration.** Integrating $a$ (constant) once and then again, with initial velocity $u$ and starting displacement 0, gives the four rules for displacement $s$ and final velocity $v$ after time $t$:
-$$\begin{aligned} v &= u + at, & s &= ut + \tfrac{1}{2}at^2, \\ v^2 &= u^2 + 2as, & s &= \tfrac{1}{2}(u + v)t. \end{aligned}$$
+**Constant acceleration.** Let the acceleration $a$ be constant, the initial velocity $u$, and the starting displacement 0. After time $t$, call the velocity $v$ and the displacement $s$.
+- Integrating $a$ gives $v = at + c$, and $v = u$ at $t = 0$, so $v = u + at$.
+- Integrating again gives $s = ut + \tfrac{1}{2}at^2$ (the constant is 0, since $s = 0$ at $t = 0$).
+- Substituting $t = \dfrac{v - u}{a}$ from the first rule into the second and simplifying gives $v^2 = u^2 + 2as$.
+- Substituting $at = v - u$ into the second gives $s = ut + \tfrac{1}{2}(v - u)t = \tfrac{1}{2}(u + v)t$.
 Pick the one that contains the three quantities you know and the one you want.
 
 **Variable acceleration.** If $a$ is given as a function of $t$, integrate to get $v$ and again to get $x$, using the starting values for the constants. If $a$ is given as a function of $x$, use
 $$a = \frac{d}{dx}\left(\tfrac{1}{2}v^2\right),$$
 which follows from the chain rule: $\dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = v\dfrac{dv}{dx} = \dfrac{dx}{dt}\dfrac{dv}{dx} = \dfrac{dv}{dt}$. Integrate $a$ with respect to $x$ to get $\tfrac{1}{2}v^2$.
 
-**Projectile motion.** Take $\mathbf{j}$ upward. Ignoring air resistance, a **projectile** has $\ddot{\mathbf{r}} = -g\,\mathbf{j}$, with $g \approx 9.8$ m/s². Launched from the origin at speed $V$ and angle $\alpha$ above horizontal:
+**Projectile motion.** Take $\mathbf{j}$ upward. Ignoring air resistance, a **projectile** has $\ddot{\mathbf{r}} = -g\,\mathbf{j}$, with $g \approx 9.8$ m/s². Launched from the origin at speed $V$ and angle $\alpha$ above horizontal, the initial velocity resolves into $V\cos\alpha$ across and $V\sin\alpha$ up. Integrating $-g\,\mathbf{j}$ twice, with these starting values:
 $$\begin{aligned} \dot{\mathbf{r}}(t) &= V\cos\alpha\,\mathbf{i} + (V\sin\alpha - gt)\,\mathbf{j}, \\ \mathbf{r}(t) &= Vt\cos\alpha\,\mathbf{i} + \left(Vt\sin\alpha - \tfrac{1}{2}gt^2\right)\mathbf{j}. \end{aligned}$$
 The horizontal velocity never changes. The vertical part is constant acceleration.
 - Highest point: the vertical velocity is 0, at $t = \dfrac{V\sin\alpha}{g}$.
 - Back to launch height: the $\mathbf{j}$-component is 0, at $t = \dfrac{2V\sin\alpha}{g}$, twice as long.
-- The range on level ground is the $\mathbf{i}$-component then: $\dfrac{V^2\sin 2\alpha}{g}$, greatest at $\alpha = 45^\circ$.
+- The range on level ground is the $\mathbf{i}$-component then: $V\cos\alpha \times \dfrac{2V\sin\alpha}{g} = \dfrac{V^2(2\sin\alpha\cos\alpha)}{g} = \dfrac{V^2\sin 2\alpha}{g}$. This is greatest when $\sin 2\alpha = 1$, at $\alpha = 45^\circ$.
 
 ```diagram
 view: [-0.5, 12, -1, 4]
@@ -47,7 +50,7 @@ draw:
 **Circular motion.** A particle moving round a circle of radius $R$ at constant **angular speed** $\omega$ has
 $$\mathbf{r}(t) = R\cos\omega t\,\mathbf{i} + R\sin\omega t\,\mathbf{j}.$$
 Differentiating:
-- $\dot{\mathbf{r}} = R\omega(-\sin\omega t\,\mathbf{i} + \cos\omega t\,\mathbf{j})$: speed $R\omega$, along the tangent, so $\mathbf{r}\cdot\dot{\mathbf{r}} = 0$;
+- $\dot{\mathbf{r}} = R\omega(-\sin\omega t\,\mathbf{i} + \cos\omega t\,\mathbf{j})$. Its length is $R\omega\sqrt{\sin^2\omega t + \cos^2\omega t} = R\omega$, the speed. And $\mathbf{r}\cdot\dot{\mathbf{r}} = R^2\omega(-\cos\omega t\sin\omega t + \sin\omega t\cos\omega t) = 0$, so the velocity is along the tangent;
 - $\ddot{\mathbf{r}} = -\omega^2\mathbf{r}$: size $R\omega^2$, pointing to the center.
 
 One lap takes the period $\dfrac{2\pi}{\omega}$.
@@ -73,12 +76,12 @@ A particle has $a = 6t - 4$, starting at $x = 0$ with $v = 1$. When is it at res
 
 1. $v = 3t^2 - 4t + c$, and $v(0) = 1$ gives $c = 1$.
 2. $3t^2 - 4t + 1 = (3t - 1)(t - 1) = 0$ at $t = \tfrac{1}{3}$ and $t = 1$.
-3. Between these, $v < 0$: it moves back, then forward again.
+3. Testing $t = \tfrac{1}{2}$, between these, gives $v = \tfrac{3}{4} - 2 + 1 = -\tfrac{1}{4} < 0$. So it moves forward, stops at $t = \tfrac{1}{3}$, moves back, stops again at $t = 1$, then moves forward.
 
 ### Example 3
 A ball is thrown at 20 m/s at $30^\circ$ above level ground. Find its range ($g = 9.8$).
 
-1. Back down when $20t\sin 30^\circ - 4.9t^2 = 0$: $t = \dfrac{10}{4.9} \approx 2.04$ s.
+1. Back down when the vertical displacement is 0: $20t\sin 30^\circ - 4.9t^2 = 0$, that is $t(10 - 4.9t) = 0$. So $t = \dfrac{10}{4.9} \approx 2.04$ s.
 2. Range $= 20\cos 30^\circ \times 2.04 \approx 35.3$ m.
 
 ## Watch out

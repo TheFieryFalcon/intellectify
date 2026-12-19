@@ -11,14 +11,14 @@ terms:
 
 **The cross product.** Given $\mathbf{a} = (a_1, a_2, a_3)$ and $\mathbf{b} = (b_1, b_2, b_3)$, their **cross product** is the vector
 $$\mathbf{a} \times \mathbf{b} = \begin{pmatrix} a_2b_3 - a_3b_2 \\ a_3b_1 - a_1b_3 \\ a_1b_2 - a_2b_1 \end{pmatrix}.$$
-A way to remember it: for each component, cover that row and take the "cross" difference of the other two rows, with the middle one reversed. For example,
-$$\begin{aligned}(1, 2, 3) \times (4, 5, 6) &= (12 - 15,\ 12 - 6,\ 5 - 8) \\ &= (-3, 6, -3).\end{aligned}$$
+Each component uses the other two components of $\mathbf{a}$ and $\mathbf{b}$, taken in the order $1 \to 2 \to 3 \to 1$: the first uses components 2 and 3, the second uses 3 and 1, the third uses 1 and 2. For example,
+$$\begin{aligned}&(1, 2, 3) \times (4, 5, 6) \\ &\quad = (2 \times 6 - 3 \times 5,\ 3 \times 4 - 1 \times 6, \\ &\qquad\ 1 \times 5 - 2 \times 4) \\ &\quad = (-3, 6, -3).\end{aligned}$$
 
 **Why it is useful: it is perpendicular to both.** Check with the scalar product:
 $$\begin{aligned}\mathbf{a}\cdot(\mathbf{a} \times \mathbf{b}) &= a_1(a_2b_3 - a_3b_2) \\ &\quad + a_2(a_3b_1 - a_1b_3) \\ &\quad + a_3(a_1b_2 - a_2b_1) = 0,\end{aligned}$$
-since every term cancels with another. The same holds for $\mathbf{b}$. In the example, $(1, 2, 3)\cdot(-3, 6, -3) = -3 + 12 - 9 = 0$.
+since the terms cancel in pairs: $a_1a_2b_3$ with $-a_2a_1b_3$, $-a_1a_3b_2$ with $a_3a_1b_2$, and $a_2a_3b_1$ with $-a_3a_2b_1$. The same holds for $\mathbf{b}$. In the example, $(1, 2, 3)\cdot(-3, 6, -3) = -3 + 12 - 9 = 0$.
 
-**Its length and direction.** $|\mathbf{a} \times \mathbf{b}| = |\mathbf{a}||\mathbf{b}|\sin\theta$, where $\theta$ is the angle between them. That is the area of the parallelogram with sides $\mathbf{a}$ and $\mathbf{b}$ (base times height), so a triangle with those sides has area $\tfrac{1}{2}|\mathbf{a} \times \mathbf{b}|$. The direction follows the right-hand rule: fingers from $\mathbf{a}$ toward $\mathbf{b}$, thumb along $\mathbf{a} \times \mathbf{b}$. Swapping the order reverses it: $\mathbf{b} \times \mathbf{a} = -\mathbf{a} \times \mathbf{b}$. Parallel vectors give $\mathbf{0}$.
+**Its length and direction.** $|\mathbf{a} \times \mathbf{b}| = |\mathbf{a}||\mathbf{b}|\sin\theta$, where $\theta$ is the angle between them. (Expanding both sides shows $|\mathbf{a} \times \mathbf{b}|^2 = |\mathbf{a}|^2|\mathbf{b}|^2 - (\mathbf{a}\cdot\mathbf{b})^2$, which is $|\mathbf{a}|^2|\mathbf{b}|^2(1 - \cos^2\theta) = |\mathbf{a}|^2|\mathbf{b}|^2\sin^2\theta$.) That is the area of the parallelogram with sides $\mathbf{a}$ and $\mathbf{b}$ (base times height), so a triangle with those sides has area $\tfrac{1}{2}|\mathbf{a} \times \mathbf{b}|$. The direction follows the right-hand rule: fingers from $\mathbf{a}$ toward $\mathbf{b}$, thumb along $\mathbf{a} \times \mathbf{b}$. Swapping the order reverses it: $\mathbf{b} \times \mathbf{a} = -\mathbf{a} \times \mathbf{b}$. Parallel vectors give $\mathbf{0}$.
 
 ```diagram
 projection: { azimuth: 30, elevation: 22 }
@@ -47,8 +47,8 @@ With $\mathbf{n} = (a, b, c)$ and $\mathbf{r} = (x, y, z)$ this is the Cartesian
 
 **Angles and distances.**
 - Between two planes: the angle between their normals (take the acute one).
-- Between a line and a plane: $\sin\varphi = \dfrac{|\mathbf{d}\cdot\mathbf{n}|}{|\mathbf{d}||\mathbf{n}|}$, since the normal is at $90^\circ - \varphi$ to the line.
-- From a point $P$ to the plane $ax + by + cz = d$: go along the normal. The distance is $\dfrac{|ax_P + by_P + cz_P - d|}{\sqrt{a^2 + b^2 + c^2}}$.
+- Between a line and a plane: the normal is at $90^\circ - \varphi$ to the line, and $\cos(90^\circ - \varphi) = \sin\varphi$, so $\sin\varphi = \dfrac{|\mathbf{d}\cdot\mathbf{n}|}{|\mathbf{d}||\mathbf{n}|}$.
+- From a point $P$ to the plane $\mathbf{r}\cdot\mathbf{n} = d$: take any point $A$ in the plane. The distance is the length of the [scalar projection](/specialist/learn/spec.vectors-2d.projection) of $\overrightarrow{AP}$ onto the normal, $\dfrac{|(\mathbf{p} - \mathbf{a})\cdot\mathbf{n}|}{|\mathbf{n}|}$. Since $\mathbf{a}\cdot\mathbf{n} = d$, for the plane $ax + by + cz = d$ this is $\dfrac{|ax_P + by_P + cz_P - d|}{\sqrt{a^2 + b^2 + c^2}}$.
 
 ## Method
 
@@ -70,7 +70,7 @@ Find the Cartesian equation of the plane through $A(1, 0, 2)$, $B(3, 1, 0)$ and 
 ### Example 2
 Find the distance from $P(1, 2, -1)$ to the plane $2x - 2y + z = 5$.
 
-1. $|2 - 4 - 1 - 5| = 8$ and $\sqrt{4 + 4 + 1} = 3$.
+1. Substitute $P$: $|2(1) - 2(2) + (-1) - 5| = |-8| = 8$. The normal $(2, -2, 1)$ has length $\sqrt{4 + 4 + 1} = 3$.
 2. The distance is $\dfrac{8}{3}$.
 
 ## Watch out

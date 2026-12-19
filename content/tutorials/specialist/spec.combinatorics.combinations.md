@@ -9,9 +9,9 @@ terms:
 
 A **combination** is a selection where order doesn't matter: a team, a hand of cards, a committee. The team {Ana, Ben, Cy} is the same team in any order.
 
-**The formula.** Compare a selection with an arrangement. Each group of $r$ objects can be put in order in $r!$ ways, so every group corresponds to $r!$ arrangements. That means
+**The formula.** Write $\binom{n}{r}$, or ${}^{n}C_{r}$, for the number of groups of $r$ that can be chosen from $n$ different objects. Compare a selection with an arrangement. Each group of $r$ objects can be put in order in $r!$ ways, so every group corresponds to $r!$ arrangements. That means $^{n}P_{r} = r! \times \binom{n}{r}$. Dividing by $r!$, and using $^{n}P_{r} = \dfrac{n!}{(n-r)!}$,
 
-$$^{n}P_{r} = r! \times \binom{n}{r}, \quad\text{so}\quad \binom{n}{r} = {}^{n}C_{r} = \frac{n!}{r!\,(n-r)!}.$$
+$$\binom{n}{r} = \frac{n!}{r!\,(n-r)!}.$$
 
 For example, there are $^{5}P_{2} = 20$ ordered pairs from 5 people, and each unordered pair appears twice, so $\binom{5}{2} = 10$.
 
@@ -22,7 +22,7 @@ For example, there are $^{5}P_{2} = 20$ ordered pairs from 5 people, and each un
 
 **Selecting from separate groups.** A committee with 2 women and 3 men is built in two stages: the women, then the men. By the multiplication principle, the count is $\binom{w}{2}\binom{m}{3}$, where $w$ and $m$ are the numbers of women and men available.
 
-**Sharing identical objects.** To share $n$ identical objects among $k$ people (some may get none), lay the objects in a row with $k - 1$ dividers. Person 1 gets everything before the first divider, person 2 everything between the first and second, and so on. Every sharing matches exactly one row of $n + k - 1$ symbols with $k - 1$ dividers in it, so the count is $\binom{n+k-1}{k-1}$.
+**Sharing identical objects.** To share $n$ identical objects among $k$ people (some may get none), lay the objects in a row with $k - 1$ dividers. Person 1 gets everything before the first divider, person 2 everything between the first and second, and so on. Every sharing matches exactly one row of $n + k - 1$ symbols with $k - 1$ dividers in it. A row is decided by which $k - 1$ of the $n + k - 1$ places hold dividers, so the count is $\binom{n+k-1}{k-1}$.
 
 ## Method
 

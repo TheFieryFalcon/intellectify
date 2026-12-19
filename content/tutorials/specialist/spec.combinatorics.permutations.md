@@ -116,7 +116,7 @@ draw:
 
 1. Set the two F's aside. The other 4 letters are C, O, E, E, with E twice. They can be arranged in $\dfrac{4!}{2!} = 12$ ways.
 2. In any such row, there are 5 gaps: 3 between neighboring letters and 1 at each end.
-3. Putting the F's in different gaps keeps them apart. The F's are identical, so an arrangement is decided by which 2 of the 5 gaps hold an F: $\binom{5}{2} = 10$ sets of gaps.
+3. Putting the F's in different gaps keeps them apart. If the F's were different, the first could go in any of 5 gaps and the second in any of the other 4: $5 \times 4 = 20$ ways. The F's are identical, so each placement has been counted twice (swapping them changes nothing), leaving $20 \div 2 = 10$.
 4. Total: $12 \times 10 = 120$.
 
 ## Watch out

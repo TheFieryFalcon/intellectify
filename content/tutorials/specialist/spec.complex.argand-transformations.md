@@ -49,6 +49,8 @@ So the image is $c + (z - c)\operatorname{cis}\beta$. The point $c$ goes to itse
 
 **Combining.** A map $z \mapsto az + b$ first rotates and dilates about $0$ (multiply by $a$), then translates (add $b$). To combine two maps, put the first one's output into the second.
 
+Two points and their images are enough to find $a$ and $b$. For example, if a map $z \mapsto az + b$ sends $0$ to $1 + i$ and $1$ to $1 + 3i$, then $a(0) + b = 1 + i$, so $b = 1 + i$; and $a(1) + b = 1 + 3i$, so $a = 2i$. Since $2i = 2\operatorname{cis}\dfrac{\pi}{2}$, the map rotates through $\tfrac{\pi}{2}$ and dilates by 2 about $0$, then translates by $1 + i$.
+
 ## Method
 
 1. Translation by $b$: add $b$.

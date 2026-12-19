@@ -3,12 +3,31 @@
   import { LEVEL_TIERS } from "@intellectify/engine";
   import { celebrate, toast } from "$lib/celebrations.svelte";
   import { loadEconomyData, type EconomyData } from "$lib/economy.svelte";
+  import type { YearReview } from "$lib/backend";
 
   let data = $state<EconomyData | null>(null);
   $effect(() => void loadEconomyData().then((d) => (data = d)));
   const ax = $derived(data?.config.axioms.list ?? []);
   const cj = $derived(data?.config.conjectures.list ?? []);
   const tier = LEVEL_TIERS[6]!;
+  /** A sample WACE Rewind (SPEC §5.3a). */
+  const review = (sinceJoining = false): YearReview => ({
+    schoolYear: 2026,
+    sinceJoining,
+    questions: 1284,
+    written: 37,
+    writtenCapped: false,
+    xp: 48210,
+    best: [
+      { course: "specialist", skill: "a", name: "Vector projection", rank: 5 },
+      { course: "specialist", skill: "b", name: "Polar form of complex numbers", rank: 4 },
+      { course: "specialist", skill: "c", name: "Proof by induction", rank: 4 },
+    ],
+    ranks: { 5: 1, 4: 4, 3: 9, 2: 12, 1: 6 },
+    cards: 63,
+    axioms: 7,
+    at: Date.now(),
+  });
 </script>
 
 <div class="wrap narrow">
@@ -22,7 +41,11 @@
       <button class="btn" onclick={() => { celebrate({ kind: "conjecture", conjecture: cj[0]!, index: 0, rateBefore: 2e5, rateAfter: 5e5 }); celebrate({ kind: "axiom", axioms: [ax[9]!] }); celebrate({ kind: "tier", level: tier.minLevel, tier }); }}>Queue: Conjecture, Axiom, tier</button>
       <button class="btn" onclick={() => { toast({ kind: "levelUp", level: 42, tier: LEVEL_TIERS[2]! }); toast({ kind: "achievement", achievement: { id: "P1", name: "Groundwork", tier: "platinum", points: 10, secret: false, criterion: "", rule: { kind: "flag", flag: "x" } } }); toast({ kind: "rankUp", rank: 3, label: "Vector projection: Gold" }); }}>Toasts: level, achievement, rank-up</button>
     </div>
-    <p class="muted">Queued moments play smallest first: tier, then Axiom, then Conjecture. Toasts play rank-up, achievement, level-up.</p>
+    <div class="btns">
+      <button class="btn" onclick={() => celebrate({ kind: "yearReview", review: review() })}>WACE Rewind</button>
+      <button class="btn" onclick={() => celebrate({ kind: "yearReview", review: { ...review(true), written: 100, writtenCapped: true, best: [], ranks: {} } })}>WACE Rewind (since joining, no ranks)</button>
+    </div>
+    <p class="muted">Queued moments play smallest first: tier, then Axiom, then Conjecture, then WACE Rewind. Toasts play rank-up, achievement, level-up.</p>
   {/if}
 </div>
 

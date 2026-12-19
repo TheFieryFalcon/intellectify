@@ -38,7 +38,7 @@ draw:
 *Proof.* For chords $AB$ and $CD$, triangles $OAB$ and $OCD$ each have two sides that are radii. If $AB = CD$, the triangles are **congruent** (three pairs of equal sides), so $\angle AOB = \angle COD$. If instead $\angle AOB = \angle COD$, the triangles are congruent by two sides and the included angle, so $AB = CD$.
 
 **Tangents** (facts used throughout):
-- A **tangent** is perpendicular to the radius at its point of contact.
+- A **tangent** is perpendicular to the radius at its point of contact. Every other point of the tangent is outside the circle, so farther from $O$ than the radius; the point of contact is the nearest point of the line to $O$, and the shortest segment from a point to a line is the perpendicular one.
 - The two tangents from an outside point $M$ are equal in length: $MS = MT$. (Triangles $OSM$ and $OTM$ are congruent: right angle, common side $OM$, and radii $OS = OT$.)
 
 ```diagram
@@ -81,7 +81,10 @@ draw:
   - { type: point, at: X, label: 'X', dot: false }
 ```
 
-*Proof (sketch).* Draw the diameter from $T$. It meets the tangent at $90^\circ$, and the angle in a semicircle is $90^\circ$. Subtracting the same angle from both right angles shows the tangent–chord angle equals an angle on the same arc as $\angle TAB$, and angles on the same arc are equal.
+*Proof.* Let the tangent at $T$ make angle $\theta$ with the chord $TB$, and let $A$ be a point in the alternate segment. Draw the diameter $TD$.
+1. The diameter is a radius extended, so it meets the tangent at $90^\circ$. So $\angle DTB = 90^\circ - \theta$.
+2. $\angle TBD = 90^\circ$ (angle in a semicircle), so in triangle $TBD$, $\angle TDB = 180^\circ - 90^\circ - (90^\circ - \theta) = \theta$.
+3. $\angle TDB$ and $\angle TAB$ stand on the same arc $TB$, so they are equal: $\angle TAB = \theta$.
 
 ## Method
 

@@ -33,7 +33,7 @@ draw:
   - { type: circle, center: O, radius: 2, dashed: true, color: muted }
 ```
 
-*Why the converses hold (a sketch for equal angles on the same side):* the circle through $A$, $B$ and $C$ is fixed. If $D$ were inside it, $\angle ADB$ would be larger than $\angle ACB$; if outside, smaller. Equal angles force $D$ onto the circle. This is a proof by contradiction.
+*Why the converses hold (a sketch for equal angles on the same side):* the circle through $A$, $B$ and $C$ is fixed. Suppose $D$ were inside it. Extend $AD$ to meet the circle at $E$. Then $\angle ADB$ is an exterior angle of triangle $DEB$, so it is larger than $\angle AEB$, which equals $\angle ACB$ (same arc). That contradicts $\angle ADB = \angle ACB$. If $D$ were outside, the same argument makes $\angle ADB$ smaller. So $D$ is on the circle. This is a proof by contradiction.
 
 **Solving problems.** Most problems combine several results. The useful facts so far:
 

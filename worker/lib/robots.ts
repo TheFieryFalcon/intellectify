@@ -15,8 +15,9 @@ interface Course {
 }
 
 /**
- * Every public page: the fixed ones, then each course's tutorials (after their index and the topics) and worksheets
- * (after their index) (SPEC §3.1, §16.5c, §16.5d). A topic is listed once any of its skills has a tutorial or questions.
+ * Every public page: the fixed ones, then each course's tutorials (after their index and the topics), worksheets
+ * (after their index) and past papers (after their index) (SPEC §3.1, §8.7, §16.5c, §16.5d). A topic is listed once
+ * any of its skills has a tutorial or questions; past papers once the course has any.
  */
 export async function sitemapPaths(read: ReadContent): Promise<string[]> {
   const index = (await read("index.json")) as { id: string }[] | null;
@@ -31,7 +32,10 @@ export async function sitemapPaths(read: ReadContent): Promise<string[]> {
         .map((s) => `/${id}/topics/${encodeURIComponent(s.id)}`);
       const tutorials = skills.filter((k) => k.hasTutorial).map((k) => `/${id}/learn/${encodeURIComponent(k.id)}`);
       const worksheets = skills.filter((k) => (k.questionCount ?? 0) > 0).map((k) => `/${id}/worksheets/${encodeURIComponent(k.id)}`);
-      return course ? [`/${id}/learn`, ...topics, ...tutorials, `/${id}/worksheets`, ...worksheets] : [];
+      const past = (await read(`${id}/past-papers.json`)) as { papers?: { year: number }[] } | null;
+      const years = (past?.papers ?? []).map((p) => p.year);
+      const papers = years.length ? [`/${id}/past-papers`, ...years.map((y) => `/${id}/past-papers/${y}`)] : [];
+      return course ? [`/${id}/learn`, ...topics, ...tutorials, `/${id}/worksheets`, ...worksheets, ...papers] : [];
     }),
   );
   return [...SITEMAP_PATHS, ...per.flat()];

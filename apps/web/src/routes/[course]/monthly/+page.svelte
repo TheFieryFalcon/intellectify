@@ -26,7 +26,8 @@
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import type { Ban, MonthlyRecord, MonthlySubmission } from "$lib/backend";
   import { loadByok, loadEffort, PROVIDER_LABEL } from "$lib/byok";
-  import { yearGroupOf, type YearGroup } from "$lib/daily";
+  import type { YearGroup } from "$lib/daily";
+  import { ownYearGroup } from "$lib/yearGroup";
   import { followUpDue, freeLeft, loadMonthlyProblem, monthLabel, monthlyApi, monthlyBoard, withSubmission, type FollowUpResult } from "$lib/monthly";
   import { settleMonthly, type Settled } from "$lib/monthly-settle";
   import { activeBan, banLabel, bannedUids, loadBans } from "$lib/bans";
@@ -38,7 +39,7 @@
   let { data } = $props();
   const profile = $derived(profileFor(session.backend, session.user));
   const store = $derived(courseProgress(data.course.id));
-  const own = $derived(yearGroupOf(profile?.profile.placement?.source));
+  const own = $derived(profile?.profile ? ownYearGroup(profile.profile) : 11);
   const year = $derived<YearGroup>(page.url.searchParams.get("y") === "12" ? 12 : page.url.searchParams.get("y") === "11" ? 11 : own);
   const thisMonth = perthMonth();
   const month = $derived(/^\d{4}-(0[1-9]|1[0-2])$/.test(page.url.searchParams.get("m") ?? "") ? page.url.searchParams.get("m")! : thisMonth);

@@ -17,11 +17,11 @@ import {
   updateProfile,
   type User as FirebaseUser,
 } from "firebase/auth";
-import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, deleteField, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
 import { OWNER_UIDS } from "./context";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -121,7 +121,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
   async function importInto(uid: string, from: Awaited<ReturnType<typeof exportAccount>>) {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(new Date());
     const merged = mergeProfile(await api.loadProfile(uid), from.profile, day);
-    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {} })), { merge: true });
+    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, yearGroup: merged.yearGroup, hideYear12: merged.hideYear12, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {} })), { merge: true });
     for (const { c, progress, achievements } of from.perCourse) {
       const changes = mergeProgress(await api.loadProgress(uid, c), progress);
       if (Object.keys(changes.skills).length || Object.keys(changes.responseSkills).length) await api.saveResult(uid, c, changes, null);
@@ -363,6 +363,16 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     },
     async saveAchievements(uid, course, record) {
       await setDoc(doc(courseDoc(uid, course), "meta", "achievements"), record);
+    },
+    async loadPastPaperMarks(uid, course) {
+      const d = await getDocFromServer(doc(db, "users", uid, "pastPapers", course));
+      return { papers: {}, ...(d.exists() ? (d.data() as Partial<PastPaperMarks>) : {}) };
+    },
+    async savePastPaperMark(uid, course, year, record) {
+      // Only this paper's field is replaced (mergeFields), so other papers are never touched and parts left out go.
+      const ref = doc(db, "users", uid, "pastPapers", course);
+      if (record) await setDoc(ref, { papers: { [year]: record } }, { mergeFields: [`papers.${year}`] });
+      else await updateDoc(ref, { [`papers.${year}`]: deleteField() });
     },
     async loadMonthly(key, uid) {
       const d = await getDocFromServer(doc(db, "monthly", key, "students", uid));

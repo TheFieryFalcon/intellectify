@@ -1,0 +1,255 @@
+# Section Challenge: Rates of change and differential equations (4.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# Rating: outflow proportional to √h makes √h fall at a constant rate, which has to be seen after separating; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.differential-equations.ch.draining-cylinder
+  title: "How Much Longer a Draining Tank Takes to Empty"
+  pool: challenge
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.modeling] }
+  subsection: "dy/dx = g(y)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Water drains through a hole in the bottom of an upright cylindrical tank. The rate at which the depth $h$ falls is proportional to $\sqrt{h}$. The depth falls from 9 m to 4 m in one hour. How many more hours until the tank is empty?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\dfrac{dh}{dt} = -k\sqrt{h}$, so $\dfrac{1}{2\sqrt{h}}\,dh = -\dfrac{k}{2}\,dt$ and $\sqrt{h} = 3 - \dfrac{k}{2}t$: the square root of the depth falls at a constant rate. It fell from 3 to 2 in the first hour, so it reaches 0 after 2 more hours.
+  verify: |
+    def answers():
+        h, k = symbols("h k", positive=True)
+        # dt = -dh/(k sqrt(h)): time is proportional to the integral of 1/sqrt(h)
+        first = integrate(1/(k*sqrt(h)), (h, 4, 9))
+        kv = solve(first - 1, k)[0]
+        return {"a": integrate(1/(kv*sqrt(h)), (h, 0, 4))}
+
+# Rating: a pendulum's period from a small change in length by increments, then the clock's error over a day, which needs seeing that a longer period means fewer ticks; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.ch.pendulum-clock-in-the-heat
+  title: "How Much a Pendulum Clock Loses in a Heat Wave"
+  pool: challenge
+  skills: { primary: spec.differential-equations.related-rates, secondary: [spec.differential-equations.motion] }
+  subsection: "The increments formula"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A clock is driven by a pendulum whose period is $T = 2\pi\sqrt{\dfrac{L}{g}}$. It keeps perfect time, but in hot weather the pendulum's length $L$ increases by 0.2%. Use the increments formula to estimate how many seconds the clock loses per day (86 400 s).
+  parts:
+    - id: a
+      prompt: Seconds lost per day
+      answer: { type: numeric, key: '86.4' }
+  solution: |
+    $\dfrac{dT}{dL} = \dfrac{T}{2L}$, so $\dfrac{\delta T}{T} \approx \dfrac{1}{2}\cdot\dfrac{\delta L}{L} = 0.1\%$. Each swing takes 0.1% longer, so in a day the clock counts about 0.1% fewer swings, and shows about $0.001 \times 86400 = 86.4$ seconds too few.
+  verify: |
+    def answers():
+        L, g = symbols("L g", positive=True)
+        T = 2*pi*sqrt(L/g)
+        rel = simplify(diff(T, L)*L/T)*Rational(2, 1000)
+        return {"a": 86400*rel}
+
+# Rating: the volume needs only y², and f f′ = x is the derivative of ½f², so the curve is never needed explicitly; nearest anchor: no equal neighbors in 112233 (1650), less.
+- id: spec.differential-equations.ch.volume-from-a-differential-equation
+  title: "A Volume of Revolution for a Curve With f(x)f′(x) = x"
+  pool: challenge
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.integration.volumes] }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    A positive function satisfies $f(x)f'(x) = x$ and $f(0) = 1$. The region under $y = f(x)$ from $x = 0$ to $x = 1$ is turned about the $x$-axis. Find the volume, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4\pi}{3}', form: [exact] }
+  solution: |
+    $f f' = \dfrac{d}{dx}\left(\tfrac{1}{2}f^2\right)$, so $\tfrac{1}{2}f^2 = \tfrac{1}{2}x^2 + c$, and $f(0) = 1$ gives $f^2 = x^2 + 1$. The volume needs only $y^2$:
+    $$V = \pi\int_0^1 \left(x^2 + 1\right)dx = \frac{4\pi}{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = Function("y")
+        f = dsolve(Eq(y(x)*y(x).diff(x), x), y(x), ics={y(0): 1}).rhs
+        return {"a": pi*integrate(f**2, (x, 0, 1))}
+
+# Rating: a harvested logistic equation factorizes, then partial fractions and a start exactly halfway between the constant solutions; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.ch.harvested-population
+  title: "Time for a Harvested Population to Grow From 1/2 to 5/8"
+  pool: challenge
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.differential-equations.separable] }
+  subsection: "Logistic models in context"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    A population, in thousands, satisfies $\dfrac{dP}{dt} = P(1 - P) - \dfrac{3}{16}$ (years), with $P(0) = \dfrac{1}{2}$. How long does it take to reach $\dfrac{5}{8}$? Give the exact value.
+  parts:
+    - id: a
+      prompt: Years
+      answer: { type: numeric, key: '2\ln 3', form: [exact] }
+  solution: |
+    $P - P^2 - \tfrac{3}{16} = \left(P - \tfrac{1}{4}\right)\left(\tfrac{3}{4} - P\right)$, so the constant solutions are $\tfrac{1}{4}$ and $\tfrac{3}{4}$, and between them $P$ rises. With partial fractions,
+    $$\int \frac{dP}{\left(P - \frac{1}{4}\right)\left(\frac{3}{4} - P\right)} = 2\ln\frac{P - \frac{1}{4}}{\frac{3}{4} - P}.$$
+    At $P = \tfrac{1}{2}$ the fraction is 1; at $P = \tfrac{5}{8}$ it is $\dfrac{3/8}{1/8} = 3$. So $t = 2\ln 3 - 2\ln 1 = 2\ln 3 \approx 2.2$ years.
+  verify: |
+    def answers():
+        P = symbols("P", positive=True)
+        g = P*(1 - P) - Rational(3, 16)
+        return {"a": N(integrate(1/g, (P, Rational(1, 2), Rational(5, 8))), 30)}
+
+# Rating: two particles in simple harmonic motion with different centers and periods; the double-angle identity turns the meeting condition into a quadratic in cos t; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.ch.two-oscillators-meet
+  title: "When Two Oscillating Particles First Meet"
+  pool: challenge
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Simple harmonic motion"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    Particle $A$ moves along a line with $x_A = 2\cos t$. Particle $B$ moves along the same line with $\ddot{x}_B = -4(x_B - 2)$, released from rest at $x = 4$ at $t = 0$. When do they first meet?
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+  solution: |
+    $B$ oscillates about 2 with $n = 2$ and amplitude 2: $x_B = 2 + 2\cos 2t = 2 + 2(2\cos^2 t - 1) = 4\cos^2 t$.
+
+    They meet when $2\cos t = 4\cos^2 t$: $\cos t = 0$ or $\cos t = \tfrac{1}{2}$. The first such time after $t = 0$ is $t = \dfrac{\pi}{3}$ (where both are at $x = 1$), before $\cos t = 0$ at $\tfrac{\pi}{2}$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        x = Function("x")
+        xB = dsolve(x(t).diff(t, 2) + 4*(x(t) - 2), x(t), ics={x(0): 4, x(t).diff(t).subs(t, 0): 0}).rhs
+        return {"a": min(solveset(Eq(2*cos(t), xB), t, Interval.Lopen(0, 2*pi)))}
+
+# Rating: a family of equations with a parameter: whether a constant solution blocks growth from 0 depends on k, with the case of no constant solution leading to blow-up; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.ch.which-k-keeps-it-bounded
+  title: "The Values of k for Which dy/dt = y² − 2y + k Stays Bounded From 0"
+  pool: challenge
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Long-term behavior of solutions"
+  rating: 1740
+  responseSkills: { reasoning: 1730, calculation: 1690 }
+  stem: |
+    $\dfrac{dy}{dt} = y^2 - 2y + k$, with $y = 0$ at $t = 0$. For which values of $k$ does $y$ stay bounded as $t$ increases?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-\infty, 1]' }
+  solution: |
+    The constant solutions are the roots of $y^2 - 2y + k = 0$, $y = 1 \pm \sqrt{1 - k}$, which exist when $k \le 1$.
+    - $k < 0$: the roots are on either side of 0 and the rate at 0 is $k < 0$, so $y$ falls to the lower root.
+    - $k = 0$: $y$ stays at 0.
+    - $0 < k \le 1$: both roots are at least 0, the rate at 0 is positive, and $y$ rises to the lower root, which it can't cross.
+    - $k > 1$: no constant solution, and $\dfrac{dy}{dt} = (y - 1)^2 + (k - 1) > 0$, growing like $y^2$, so $y$ grows without bound.
+
+    So $y$ stays bounded exactly when $k \le 1$.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        y = symbols("y", real=True)
+        disc = discriminant(Poly(y**2 - 2*y + k, y))
+        return {"a": solveset(disc >= 0, k, S.Reals)}
+
+# Rating: two phases: free fall gives the entry speed, then a resisted motion slowing toward a terminal speed from above, with v dv/dx and division; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.differential-equations.ch.ball-into-water
+  title: "How Deep a Ball Goes Before Slowing to 6 m/s in Water"
+  pool: challenge
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.vectors-3d.motion] }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    A ball is dropped from rest 5 m above a deep pool and falls freely with acceleration 10 m/s². In the water, taking down as positive, its acceleration is $a = 10 - 2v$. How deep is it when its speed has fallen to 6 m/s? Give the exact value.
+  parts:
+    - id: a
+      prompt: Depth (m)
+      answer: { type: numeric, key: '2 + \frac{5}{2}\ln 5', form: [exact] }
+  solution: |
+    Falling 5 m from rest: $v^2 = 2 \times 10 \times 5$, so it enters at 10 m/s. In the water the terminal speed is 5 m/s, so it slows down. With $v\dfrac{dv}{dx} = 10 - 2v$:
+    $$x = \int_{10}^{6} \frac{v}{10 - 2v}\,dv = \int_{10}^{6} \left(-\frac{1}{2} + \frac{5}{10 - 2v}\right)dv.$$
+    This is $\Big[-\dfrac{v}{2} - \dfrac{5}{2}\ln|10 - 2v|\Big]_{10}^{6} = (-3 - \tfrac{5}{2}\ln 2) - (-5 - \tfrac{5}{2}\ln 10) = 2 + \tfrac{5}{2}\ln 5 \approx 6.02$ m.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        u = sqrt(2*10*5)
+        return {"a": N(Integral(v/(10 - 2*v), (v, u, 6)).evalf(30), 30)}
+
+# Rating: a functional equation turned into a differential equation by differentiating with respect to y and putting y = 0; an idea nobody suggests; nearest anchor: Brahmagupta's perpendicular diagonals (1880), less.
+- id: spec.differential-equations.ch.functional-equation
+  title: "The Function With f(x + y) = f(x) + f(y) + 2xy"
+  pool: challenge
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.implicit] }
+  subsection: "dy/dx = f(x)"
+  rating: 1860
+  responseSkills: { calculation: 1810, reasoning: 1850, synthesis: 1840 }
+  stem: |
+    A differentiable function $f$ satisfies $f(x + y) = f(x) + f(y) + 2xy$ for all $x$ and $y$, and $f'(0) = 3$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: 'x^2 + 3x', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Putting $x = y = 0$: $f(0) = 2f(0)$, so $f(0) = 0$.
+
+    Hold $x$ fixed and differentiate with respect to $y$: $f'(x + y) = f'(y) + 2x$. At $y = 0$: $f'(x) = 3 + 2x$. So $f(x) = x^2 + 3x + c$, and $f(0) = 0$ gives $f(x) = x^2 + 3x$. (Check: $(x + y)^2 + 3(x + y) = x^2 + 3x + y^2 + 3y + 2xy$. ✓)
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        fp = 3 + 2*x
+        F = integrate(fp, x)
+        F = F - F.subs(x, 0)
+        assert expand(F.subs(x, x + y) - F - F.subs(x, y) - 2*x*y) == 0 and diff(F, x).subs(x, 0) == 3
+        return {"a": F}
+
+# Rating: the second tank's equation isn't separable; multiplying by e^{t/20} makes the left side a product-rule derivative, then a maximum; nearest anchor: Brahmagupta's perpendicular diagonals (1880).
+- id: spec.differential-equations.ch.two-tanks-in-a-row
+  title: "The Most Salt That Reaches the Second of Two Tanks"
+  pool: challenge
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.differential-equations.separable] }
+  subsection: "Writing a differential equation from words"
+  rating: 1880
+  responseSkills: { calculation: 1830, reasoning: 1870, synthesis: 1860 }
+  stem: |
+    Tank 1 holds 100 L of water with 10 kg of salt; tank 2 holds 100 L of fresh water. Fresh water flows into tank 1 at 5 L/min, the mixture from tank 1 flows into tank 2 at 5 L/min, and the mixture leaves tank 2 at 5 L/min. Both tanks are well mixed. What is the greatest amount of salt, in kg, ever in tank 2? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{10}{e}', form: [exact] }
+  solution: |
+    Tank 1: $\dfrac{dS_1}{dt} = -\dfrac{S_1}{20}$, so $S_1 = 10e^{-t/20}$.
+
+    Tank 2: salt comes in at $\dfrac{S_1}{20}$ and leaves at $\dfrac{S_2}{20}$, so
+    $$\frac{dS_2}{dt} + \frac{S_2}{20} = \frac{1}{2}e^{-t/20}.$$
+    Multiply by $e^{t/20}$: the left side becomes $\dfrac{d}{dt}\left(S_2e^{t/20}\right)$ by the product rule, and the right side is $\tfrac{1}{2}$. So $S_2e^{t/20} = \tfrac{t}{2}$ (it is 0 at $t = 0$), and $S_2 = \dfrac{t}{2}e^{-t/20}$.
+
+    $\dfrac{dS_2}{dt} = \tfrac{1}{2}e^{-t/20}\left(1 - \tfrac{t}{20}\right) = 0$ at $t = 20$, where $S_2 = 10e^{-1} = \dfrac{10}{e} \approx 3.68$ kg.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        S1, S2 = Function("S1"), Function("S2")
+        s1 = dsolve(Eq(S1(t).diff(t), -5*S1(t)/100), S1(t), ics={S1(0): 10}).rhs
+        s2 = dsolve(Eq(S2(t).diff(t), 5*s1/100 - 5*S2(t)/100), S2(t), ics={S2(0): 0}).rhs
+        tm = solve(diff(s2, t), t)[0]
+        return {"a": simplify(s2.subs(t, tm))}
+
+# Rating: an integral equation with x inside the integral; differentiating twice needs splitting the integral, and the resulting f″ = f is solved by trying exponentials; several ideas; nearest anchor: Ptolemy's theorem (1950), less.
+- id: spec.differential-equations.ch.integral-equation-second-order
+  title: "The Function Equal to 1 + ∫(x − t)f(t) dt"
+  pool: challenge
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.differential-equations.motion] }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1930
+  responseSkills: { calculation: 1880, reasoning: 1920, synthesis: 1910 }
+  stem: |
+    A function satisfies $f(x) = 1 + \displaystyle\int_0^x (x - t)f(t)\,dt$ for all $x$. Find $f(1)$, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{e + e^{-1}}{2}', form: [exact] }
+  solution: |
+    Split the integral: $f(x) = 1 + x\displaystyle\int_0^x f(t)\,dt - \int_0^x tf(t)\,dt$. Differentiate, with the product rule on the first term and the fundamental theorem on both:
+    $$f'(x) = \int_0^x f(t)\,dt + xf(x) - xf(x) = \int_0^x f(t)\,dt.$$
+    Differentiating again, $f''(x) = f(x)$. Also $f(0) = 1$ and $f'(0) = 0$.
+
+    Try $f = e^{mx}$: $m^2 = 1$, so $e^x$ and $e^{-x}$ both work, and so does $f = Ae^x + Be^{-x}$. The conditions give $A + B = 1$ and $A - B = 0$, so $f(x) = \dfrac{e^x + e^{-x}}{2}$ and $f(1) = \dfrac{e + e^{-1}}{2}$.
+  verify: |
+    def answers():
+        x, t = symbols("x t")
+        f = Function("f")
+        sol = dsolve(f(x).diff(x, 2) - f(x), f(x), ics={f(0): 1, f(x).diff(x).subs(x, 0): 0}).rhs
+        assert simplify(sol - 1 - integrate((x - t)*sol.subs(x, t), (t, 0, x))) == 0
+        return {"a": sol.subs(x, 1)}

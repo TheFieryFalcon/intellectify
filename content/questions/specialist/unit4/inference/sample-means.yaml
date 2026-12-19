@@ -1,0 +1,590 @@
+# The distribution of sample means (4.3.1–4.3.3): practice, Tiers 1–5.
+# Normal probabilities are computed exactly with erf; answers round to 4 decimal places (probabilities) or 2.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.inference.sample-means.mean-and-sd-of-x-bar
+  title: "The Mean and Standard Deviation of a Sample Mean"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { mu: 80, var: 225, n: 25, about: 'mean 80 and standard deviation 15', sdx: '\frac{15}{5}', sd: '3' }
+    - { mu: 12, var: 16, n: 64, about: 'mean 12 and standard deviation 4', sdx: '\frac{4}{8}', sd: '0.5' }
+    - { mu: 200, var: 900, n: 100, about: 'mean 200 and standard deviation 30', sdx: '\frac{30}{10}', sd: '3' }
+    - { mu: 7, var: 81, n: 9, about: 'mean 7 and variance 81', sdx: '\frac{9}{3}', sd: '3' }
+  stem: |
+    A random variable $X$ has {{about}}. A random sample of {{n}} observations is taken. Find the mean and standard deviation of the sample mean $\bar{X}$.
+  parts:
+    - id: a
+      prompt: $E(\bar{X})$
+      answer: { type: numeric, key: '{{mu}}' }
+    - id: b
+      prompt: $\text{SD}(\bar{X})$
+      answer: { type: numeric, key: '{{sd}}' }
+  solution: |
+    $E(\bar{X}) = \mu = {{mu}}$, and $\text{SD}(\bar{X}) = \dfrac{\sigma}{\sqrt{n}} = {{sdx}} = {{sd}}$.
+  verify: |
+    def answers(mu, var, n, about, sdx, sd):
+        return {"a": mu, "b": sqrt(Rational(var)/n)}
+
+- id: spec.inference.sample-means.larger-samples
+  title: "What Happens to X̄ as the Sample Grows"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1080
+  responseSkills: { reading: 1040 }
+  stem: |
+    Samples of size $n$ are taken from a population. As $n$ increases, what happens to the distribution of the sample mean $\bar{X}$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Its mean increases and its standard deviation stays the same' }
+        - { id: b, text: 'Its mean stays at μ and its standard deviation decreases' }
+        - { id: c, text: 'Its mean stays at μ and its standard deviation increases' }
+        - { id: d, text: 'Its mean and standard deviation both stay the same' }
+      answer: { type: mcq, key: b }
+  solution: |
+    $E(\bar{X}) = \mu$ for every $n$, and $\text{SD}(\bar{X}) = \dfrac{\sigma}{\sqrt{n}}$ decreases as $n$ grows.
+  verify: |
+    def answers():
+        n, sigma = symbols("n sigma", positive=True)
+        return {"a": "b" if diff(sigma/sqrt(n), n).is_negative else "c"}
+
+- id: spec.inference.sample-means.halving-the-spread
+  title: "How Much Bigger a Sample Must Be to Halve the Spread"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  stem: |
+    By what factor must the sample size be multiplied to halve the standard deviation of the sample mean?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4' }
+  solution: |
+    $\dfrac{\sigma}{\sqrt{kn}} = \dfrac{1}{2}\cdot\dfrac{\sigma}{\sqrt{n}}$ when $\sqrt{k} = 2$, so $k = 4$.
+  verify: |
+    def answers():
+        k, n, s = symbols("k n s", positive=True)
+        return {"a": solve(s/sqrt(k*n) - s/(2*sqrt(n)), k)[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.inference.sample-means.probability-above-a-value
+  title: "The Probability a Sample Mean Exceeds a Value"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1260
+  requiresCalculator: true
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { mu: 80, sigma: 15, n: 25, a: 85, sd: '3', z: '\frac{5}{3}', ans: '0.047790352272815', r: '0.0478' }
+    - { mu: 12, sigma: 4, n: 64, a: '12.8', sd: '0.5', z: '1.6', ans: '0.054799291699', r: '0.0548' }
+    - { mu: 200, sigma: 30, n: 100, a: 195, sd: '3', z: '-\frac{5}{3}', ans: '0.952209647727185', r: '0.9522' }
+  stem: |
+    A population has mean ${{mu}}$ and standard deviation ${{sigma}}$. A random sample of {{n}} is taken. Find $P(\bar{X} > {{a}})$, using the Central Limit Theorem.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', rounding: probability }
+  solution: |
+    $\bar{X}$ is approximately normal with mean ${{mu}}$ and standard deviation $\dfrac{ {{sigma}} }{\sqrt{ {{n}} }} = {{sd}}$. Standardize: $z = \dfrac{ {{a}} - {{mu}} }{ {{sd}} } = {{z}}$. So $P(\bar{X} > {{a}}) = P(Z > {{z}}) \approx {{r}}$.
+  verify: |
+    def answers(mu, sigma, n, a, sd, z, ans, r):
+        zz = (Rational(str(a)) - mu)/(sigma/sqrt(n))
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sample-means.mean-of-a-fair-four-sided-spinner
+  title: "The Spread of the Mean of 20 Spins of a Four-Sided Spinner"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The sample mean as a random variable"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A fair spinner gives 1, 2, 3 or 4. It is spun 20 times and the mean score $\bar{X}$ is found. Find the standard deviation of $\bar{X}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.25' }
+  solution: |
+    For one spin, $\mu = 2.5$ and $E(X^2) = \dfrac{1 + 4 + 9 + 16}{4} = 7.5$, so $\sigma^2 = 7.5 - 6.25 = 1.25$. Then $\text{SD}(\bar{X}) = \sqrt{\dfrac{1.25}{20}} = 0.25$.
+  verify: |
+    def answers():
+        vals = [1, 2, 3, 4]
+        mu = Rational(sum(vals), 4)
+        var = Rational(sum(v**2 for v in vals), 4) - mu**2
+        return {"a": sqrt(var/20)}
+
+- id: spec.inference.sample-means.using-the-sample-sd
+  title: "A Sample Mean Probability Using s for σ"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Using s in place of σ"
+  rating: 1300
+  requiresCalculator: true
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A sample of 50 commute times has standard deviation $s = 8$ minutes. If the population mean is 30 minutes, estimate the probability that the mean of a sample of 50 is at least 32 minutes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.038549935871771', rounding: probability }
+  solution: |
+    $n = 50 \ge 30$, so use $s$ for $\sigma$: $\bar{X}$ is approximately normal with mean 30 and standard deviation $\dfrac{8}{\sqrt{50}} \approx 1.131$. Standardize: $z = \dfrac{32 - 30}{1.131} \approx 1.768$, so $P(\bar{X} \ge 32) = P(Z \ge 1.768) \approx 0.0385$.
+  verify: |
+    def answers():
+        zz = 2/(8/sqrt(50))
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sample-means.within-two-of-the-mean
+  title: "The Probability a Sample Mean Lies Between 48 and 52"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1290
+  requiresCalculator: true
+  responseSkills: { calculation: 1240 }
+  stem: |
+    A normally distributed variable has mean 50 and standard deviation 10. Find the probability that the mean of a random sample of 25 lies between 48 and 52.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.682689492137086', rounding: probability }
+  solution: |
+    $\bar{X}$ is normal with mean 50 and standard deviation $\dfrac{10}{\sqrt{25}} = 2$. Standardize both ends: $\dfrac{48 - 50}{2} = -1$ and $\dfrac{52 - 50}{2} = 1$. So $P(48 < \bar{X} < 52) = P(-1 < Z < 1) \approx 0.6827$.
+  verify: |
+    def answers():
+        Phi = lambda z: (1 + erf(z/sqrt(2)))/2
+        return {"a": N(Phi(Rational(2, 2)) - Phi(-Rational(2, 2)), 30)}
+
+- id: spec.inference.sample-means.sample-size-for-a-target-spread
+  title: "The Sample Size That Makes SD(X̄) at Most 0.5"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A population has standard deviation 6. What is the smallest sample size for which the standard deviation of the sample mean is at most 0.5?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '144' }
+  solution: |
+    $\dfrac{6}{\sqrt{n}} \le 0.5$ needs $\sqrt{n} \ge 12$, so $n \ge 144$.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        return {"a": ceiling(solve(6/sqrt(n) - Rational(1, 2), n)[0])}
+
+- id: spec.inference.sample-means.histogram-of-sample-means
+  title: "The Shape of a Histogram of 1000 Sample Means"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1280
+  responseSkills: { reading: 1240, reasoning: 1270 }
+  stem: |
+    House prices in a city are strongly skewed to the right, with mean \$650 000 and standard deviation \$300 000. A simulation takes 1000 random samples of 100 prices and draws a histogram of the 1000 sample means. Which best describes the histogram?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Skewed right, centered near \$650 000, spread about \$300 000' }
+        - { id: b, text: 'Roughly normal, centered near \$650 000, spread about \$30 000' }
+        - { id: c, text: 'Roughly normal, centered near \$650 000, spread about \$3000' }
+        - { id: d, text: 'Roughly normal, centered below \$650 000, spread about \$30 000' }
+      answer: { type: mcq, key: b }
+  solution: |
+    By the Central Limit Theorem, with $n = 100$ the sample means are roughly normal, centered at $\mu = 650\,000$, with standard deviation $\dfrac{300\,000}{\sqrt{100}} = 30\,000$.
+  verify: |
+    def answers():
+        sd = Rational(300000)/sqrt(100)
+        return {"a": {30000: "b", 3000: "c", 300000: "a"}[int(sd)]}
+
+- id: spec.inference.sample-means.cut-off-for-the-top-five-percent
+  title: "The Value Exceeded by Only 5% of Sample Means"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1360
+  requiresCalculator: true
+  responseSkills: { calculation: 1310 }
+  stem: |
+    A normal population has mean 60 and standard deviation 8. Samples of 16 are taken. Find $c$ such that $P(\bar{X} > c) = 0.05$, to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '63.2897072539' }
+  solution: |
+    $\bar{X}$ is normal with mean 60 and standard deviation $\dfrac{8}{4} = 2$. With $P(Z > 1.6449) = 0.05$, $c = 60 + 1.6449 \times 2 \approx 63.29$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(95, 100) - 1)
+        return {"a": N(60 + z*2, 30)}
+
+- id: spec.inference.sample-means.skewed-waiting-times
+  title: "The Mean of 64 Skewed Waiting Times"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1320
+  requiresCalculator: true
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    Waiting times at a help desk are strongly skewed, with mean 4 minutes and standard deviation 4 minutes. Estimate the probability that the mean of 64 randomly chosen waiting times exceeds 4.5 minutes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.158655253931457', rounding: probability }
+  solution: |
+    The individual times are not normal, but with $n = 64$ the Central Limit Theorem makes $\bar{X}$ approximately normal, with mean 4 and standard deviation $\dfrac{4}{8} = 0.5$. So $P(\bar{X} > 4.5) \approx P\left(Z > \dfrac{4.5 - 4}{0.5}\right) = P(Z > 1) \approx 0.1587$.
+  verify: |
+    def answers():
+        return {"a": N(1 - (1 + erf(1/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sample-means.proportion-as-a-mean
+  title: "A Sample Proportion as the Mean of 0s and 1s"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1380
+  requiresCalculator: true
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  stem: |
+    Each person in a large population scores $X = 1$ if they own a bike and $X = 0$ if not; 30% own a bike. For a random sample of 100 people, estimate the probability that the sample mean of $X$ (the proportion owning a bike) is more than 0.35.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.137616762037417', rounding: probability }
+  solution: |
+    For one person, $\mu = 0.3$ and $\sigma^2 = E(X^2) - \mu^2 = 0.3 - 0.09 = 0.21$. So $\bar{X}$ is approximately normal with mean 0.3 and standard deviation $\sqrt{\dfrac{0.21}{100}} \approx 0.0458$, and $P(\bar{X} > 0.35) = P\left(Z > \dfrac{0.35 - 0.3}{0.0458}\right) = P(Z > 1.091) \approx 0.1376$.
+  verify: |
+    def answers():
+        p = Rational(3, 10)
+        sd = sqrt((p - p**2)/100)
+        zz = (Rational(35, 100) - p)/sd
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sample-means.lift-load
+  title: "The Chance 12 People Overload a 1000 kg Lift"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1380
+  requiresCalculator: true
+  responseSkills: { calculation: 1330, reading: 1340 }
+  stem: |
+    Adults' masses are normally distributed with mean 80 kg and standard deviation 15 kg. A lift is rated for 1000 kg. Twelve randomly chosen adults get in. Find the probability that their total mass exceeds 1000 kg.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.220709163391027', rounding: probability }
+  solution: |
+    The total exceeds 1000 kg when $\bar{X} > \dfrac{1000}{12} \approx 83.33$. $\bar{X}$ is normal with mean 80 and standard deviation $\dfrac{15}{\sqrt{12}} \approx 4.330$, so the probability is $P\left(Z > \dfrac{83.33 - 80}{4.330}\right) = P(Z > 0.770) \approx 0.2207$.
+  verify: |
+    def answers():
+        mean, sd = 12*80, 15*sqrt(12)
+        zz = (1000 - mean)/sd
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: the sample size from a probability condition: an inverse normal value, then rounding up; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.inference.sample-means.sample-size-for-ninety-five-percent
+  title: "The Sample Size That Puts X̄ Within 1 of μ 95% of the Time"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400 }
+  stem: |
+    A normal population has standard deviation 5. What is the smallest sample size for which $P(|\bar{X} - \mu| < 1) \ge 0.95$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '97' }
+  solution: |
+    Need $\dfrac{1}{5/\sqrt{n}} \ge 1.96$ (the $z$ with 95% between $\pm z$), so $\sqrt{n} \ge 9.80$ and $n \ge 96.04$. The smallest whole number is 97.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        n = (z*5/1)**2
+        assert ceiling(N(n)) == ceiling(Rational(196, 100)**2*25)
+        return {"a": ceiling(N(n, 30))}
+
+# Rating: μ unknown, found from a stated probability by an inverse normal value; it is the anchor for μ from a probability for X̄ (1400).
+- id: spec.inference.sample-means.mean-from-a-probability
+  title: "The Population Mean That Gives P(X̄ > 105) = 0.1"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350 }
+  stem: |
+    A population has standard deviation 20. For samples of 64, $P(\bar{X} > 105) = 0.1$. Find the population mean, to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $\mu =$
+      answer: { type: numeric, key: '101.7961210862' }
+  solution: |
+    $\text{SD}(\bar{X}) = \dfrac{20}{8} = 2.5$, and $P(Z > 1.2816) = 0.1$. So $\dfrac{105 - \mu}{2.5} = 1.2816$, giving $\mu \approx 101.80$.
+  verify: |
+    def answers():
+        mu = symbols("mu")
+        z = sqrt(2)*erfinv(2*Rational(9, 10) - 1)
+        return {"a": N(solve((105 - mu)/Rational(5, 2) - z, mu)[0], 30)}
+
+# Rating: σ unknown, inside the standard deviation of X̄, found from a probability below the mean; nearest anchor: μ from a probability for X̄ (1400).
+- id: spec.inference.sample-means.sd-from-a-probability
+  title: "The Population Standard Deviation That Gives P(X̄ < 48) = 0.2"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350 }
+  stem: |
+    A normal population has mean 50. For samples of 36, $P(\bar{X} < 48) = 0.2$. Find the population standard deviation, to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $\sigma =$
+      answer: { type: numeric, key: '14.25819539872' }
+  solution: |
+    $P(Z < -0.8416) = 0.2$, so $\dfrac{48 - 50}{\sigma/6} = -0.8416$, giving $\sigma = \dfrac{12}{0.8416} \approx 14.26$.
+  verify: |
+    def answers():
+        s = symbols("s", positive=True)
+        z = sqrt(2)*erfinv(2*Rational(2, 10) - 1)
+        return {"a": N(solve((48 - 50)/(s/6) - z, s)[0], 30)}
+
+# Rating: the difference of two independent sample means, with variances adding (given), then a normal probability; nearest anchor: μ and σ from two probabilities for X̄ (1480).
+- id: spec.inference.sample-means.which-sample-mean-is-bigger
+  title: "The Chance One Sample Mean Beats Another"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Battery brand $A$ lasts a mean of 50 hours with standard deviation 10; brand $B$ lasts a mean of 48 hours with standard deviation 12. Samples of 25 brand $A$ and 36 brand $B$ batteries are tested. For independent normal variables, $U - V$ is normal with variance $\text{Var}(U) + \text{Var}(V)$. Find the probability that the brand $A$ sample mean is larger.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.760249938906523', rounding: probability }
+  solution: |
+    $\bar{X}_A$ has mean 50 and standard deviation $\tfrac{10}{5} = 2$; $\bar{X}_B$ has mean 48 and standard deviation $\tfrac{12}{6} = 2$. So $D = \bar{X}_A - \bar{X}_B$ is approximately normal with mean 2 and standard deviation $\sqrt{4 + 4} = 2\sqrt{2}$, and
+    $$P(D > 0) = P\left(Z > -\frac{2}{2\sqrt{2}}\right) \approx 0.7602.$$
+  verify: |
+    def answers():
+        zz = (0 - 2)/sqrt(2**2 + 2**2)
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+# Rating: the largest n satisfying an inequality in both n and √n; trial of whole numbers or a quadratic in √n; nearest anchor: ∫ tan⁴x from 0 to π/4 (1560), less.
+- id: spec.inference.sample-means.most-people-in-the-lift
+  title: "The Most People Allowed in a Lift for a 1% Overload Risk"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1540
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  stem: |
+    Adults' masses are normally distributed with mean 80 kg and standard deviation 15 kg. What is the largest number of randomly chosen adults allowed in a 1000 kg lift if the probability of their total mass exceeding 1000 kg must be less than 0.01?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '11' }
+  solution: |
+    For $n$ people the total has mean $80n$ and standard deviation $15\sqrt{n}$. Need $\dfrac{1000 - 80n}{15\sqrt{n}} > 2.3263$ (since $P(Z > 2.3263) = 0.01$).
+    - $n = 11$: $\dfrac{120}{15\sqrt{11}} \approx 2.41$, which works.
+    - $n = 12$: $\dfrac{40}{15\sqrt{12}} \approx 0.77$, which doesn't.
+
+    The left side decreases as $n$ grows, so the largest is 11.
+  verify: |
+    def answers():
+        z = N(sqrt(2)*erfinv(2*Rational(99, 100) - 1), 30)
+        ok = [n for n in range(1, 13) if N((1000 - 80*n)/(15*sqrt(n)), 30) > z]
+        return {"a": max(ok)}
+
+# Rating: a normal probability for one sample mean, then a binomial count over five independent samples; nearest anchor: μ and σ from two probabilities for X̄ (1480), more.
+- id: spec.inference.sample-means.several-samples-run-high
+  title: "At Least Two of Five Sample Means Running High"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A normal population has mean 70 and standard deviation 15. Five independent samples of 25 are taken. Find the probability that at least two of the five sample means are greater than 73.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.1809450745010', rounding: probability }
+  solution: |
+    Each $\bar{X}$ is normal with mean 70 and standard deviation 3, so $p = P(\bar{X} > 73) = P\left(Z > \dfrac{73 - 70}{3}\right) = P(Z > 1) \approx 0.15866$. The number of high means is binomial with $n = 5$:
+    $$P(\ge 2) = 1 - (1 - p)^5 - 5p(1 - p)^4 \approx 0.1809.$$
+  verify: |
+    def answers():
+        p = 1 - (1 + erf(1/sqrt(2)))/2
+        q = 1 - p
+        return {"a": N(1 - q**5 - 5*p*q**4, 30)}
+
+# Rating: both μ and σ unknown, from two probabilities of the sample mean: two inverse normal values and a pair of linear equations; it is the anchor for that step (1480).
+- id: spec.inference.sample-means.mean-and-sd-from-two-probabilities
+  title: "Finding μ and σ From Two Sample-Mean Probabilities"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    For random samples of 16 from a normal population, $P(\bar{X} < 20) = 0.1$ and $P(\bar{X} > 25) = 0.05$. Find $\mu$ and $\sigma$, to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $\mu =$
+      answer: { type: numeric, key: '22.18963451963' }
+    - id: b
+      prompt: $\sigma =$
+      answer: { type: numeric, key: '6.83432357601' }
+  solution: |
+    $\text{SD}(\bar{X}) = \dfrac{\sigma}{4}$. With $P(Z < -1.2816) = 0.1$ and $P(Z > 1.6449) = 0.05$:
+    $$20 = \mu - 1.2816\cdot\frac{\sigma}{4}, \qquad 25 = \mu + 1.6449\cdot\frac{\sigma}{4}.$$
+    Subtracting, $2.9264\cdot\dfrac{\sigma}{4} = 5$, so $\sigma \approx 6.83$ and $\mu \approx 22.19$.
+  verify: |
+    def answers():
+        mu, s = symbols("mu s")
+        z1 = sqrt(2)*erfinv(2*Rational(1, 10) - 1)
+        z2 = sqrt(2)*erfinv(2*Rational(95, 100) - 1)
+        sol = solve([mu + z1*s/4 - 20, mu + z2*s/4 - 25], [mu, s])
+        return {"a": N(sol[mu], 30), "b": N(sol[s], 30)}
+
+# Rating: the mean and variance of a continuous random variable by integration, then the Central Limit Theorem; nearest anchor: μ and σ from two probabilities for X̄ (1480), more.
+- id: spec.inference.sample-means.mean-of-a-continuous-variable
+  title: "The Mean of 50 Values From the Density f(x) = 2x"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    A continuous random variable has probability density $f(x) = 2x$ for $0 \le x \le 1$. Estimate the probability that the mean of a random sample of 50 values exceeds 0.71.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.096800484585610', rounding: probability }
+  solution: |
+    $\mu = \displaystyle\int_0^1 2x^2\,dx = \frac{2}{3}$ and $E(X^2) = \displaystyle\int_0^1 2x^3\,dx = \frac{1}{2}$, so $\sigma^2 = \dfrac{1}{2} - \dfrac{4}{9} = \dfrac{1}{18}$. Then $\bar{X}$ is approximately normal with standard deviation $\sqrt{\dfrac{1}{18 \times 50}} = \dfrac{1}{30}$, and
+    $$P(\bar{X} > 0.71) = P\left(Z > \left(0.71 - \tfrac{2}{3}\right) \times 30\right) = P(Z > 1.3) \approx 0.0968.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        mu = integrate(2*x**2, (x, 0, 1))
+        var = integrate(2*x**3, (x, 0, 1)) - mu**2
+        zz = (Rational(71, 100) - mu)/sqrt(var/50)
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+# Rating: the variance of a uniform rounding error by integration, then the total of 100 errors and a two-sided probability; nearest anchor: ∫ tan⁴x from 0 to π/4 (1560), less.
+- id: spec.inference.sample-means.total-rounding-error
+  title: "The Total Error When 100 Numbers Are Rounded"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  stem: |
+    One hundred amounts are each rounded to the nearest dollar. Each rounding error is uniformly distributed between $-0.5$ and $0.5$ dollars, independently. Estimate the probability that the total of the rounded amounts differs from the true total by more than \$5.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.083264516663550', rounding: probability }
+  solution: |
+    One error has mean 0 and variance $\displaystyle\int_{-0.5}^{0.5} x^2\,dx = \frac{1}{12}$. The total of 100 errors is approximately normal (by the Central Limit Theorem) with mean 0 and standard deviation $\sqrt{\dfrac{100}{12}} \approx 2.887$. So
+    $$P(|\text{total}| > 5) = 2P(Z > 1.732) \approx 0.0833.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        var = integrate(x**2, (x, -Rational(1, 2), Rational(1, 2)))
+        zz = 5/sqrt(100*var)
+        return {"a": N(2*(1 - (1 + erf(zz/sqrt(2)))/2), 30)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: two separate uses of the normal distribution, the sample size for the mean and then a rare-event count over that many measurements; nearest anchor: the smallest surviving stock (1580), more.
+- id: spec.inference.sample-means.enough-measurements-and-an-outlier
+  title: "Enough Measurements for the Mean, and the Chance of an Outlier"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Each measurement of a length has a normally distributed error with mean 0 and standard deviation $\sigma$, independently. A scientist takes the smallest number of measurements for which the mean is within $0.1\sigma$ of the true length with probability at least 0.95. Find the probability that at least one of those measurements has an error larger than $3\sigma$ in size.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.646837549399', rounding: probability }
+  solution: |
+    The mean's error has standard deviation $\dfrac{\sigma}{\sqrt{n}}$. Need $0.1\sqrt{n} \ge 1.96$, so $n \ge 384.15$ and the scientist takes 385.
+
+    One measurement has $P(|\text{error}| > 3\sigma) = P(|Z| > 3) \approx 0.0027$. So
+    $$P(\text{at least one of } 385) = 1 - (1 - 0.0027)^{385} \approx 0.6468.$$
+    An outlier is more likely than not, even with careful work.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        n = ceiling(N((z/Rational(1, 10))**2, 30))
+        tail = 2*(1 - (1 + erf(3/sqrt(2)))/2)
+        return {"a": N(1 - (1 - tail)**n, 30)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: an unfamiliar setting: π estimated as 4 times a proportion of random points, so the estimate is a scaled sample mean of 0–1 values; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.inference.sample-means.estimating-pi-with-random-points
+  title: "How Many Random Points to Estimate π to Within a Standard Deviation of 0.01"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1700
+  requiresCalculator: true
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    Points are chosen uniformly at random in the unit square. The proportion that land inside the quarter circle $x^2 + y^2 \le 1$ is multiplied by 4 to estimate $\pi$. How many points are needed for the estimate to have a standard deviation of at most 0.01?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '26968' }
+  solution: |
+    Each point scores 1 inside the quarter circle (probability $p = \tfrac{\pi}{4}$, its area) and 0 outside, so one score has variance $p(1 - p)$. The proportion is the sample mean of $n$ scores, with variance $\dfrac{p(1 - p)}{n}$, and the estimate $4\bar{X}$ has variance $\dfrac{16p(1 - p)}{n}$. Need
+    $$\frac{16 \cdot \frac{\pi}{4}\left(1 - \frac{\pi}{4}\right)}{n} \le 0.0001 \;\Rightarrow\; n \ge (4\pi - \pi^2) \times 10^4 \approx 26\,967.7,$$
+    so 26 968 points.
+  verify: |
+    def answers():
+        p = pi/4
+        n = 16*p*(1 - p)/Rational(1, 10000)
+        return {"a": ceiling(N(n, 30))}
+
+# Rating: an insurance premium from a tail probability of a total over 10 000 policies: the count as a sample mean of 0–1 claims, a 99.9% quantile, then per-policy; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.inference.sample-means.insurance-premium
+  title: "The Premium That Covers Claims With 99.9% Probability"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1710, reading: 1680 }
+  stem: |
+    An insurer sells 10 000 policies. Each policy, independently, has a 1% chance of a claim of \$5000 in a year, and no claim otherwise. What premium per policy, to the nearest cent, makes the probability that total claims exceed total premiums only 0.001? Use the Central Limit Theorem.
+  parts:
+    - id: a
+      prompt: Premium (\$)
+      answer: { type: numeric, key: '65.3737116119', rounding: money }
+  solution: |
+    Let $X = 1$ for a claim and 0 otherwise: $\mu = 0.01$ and $\sigma^2 = 0.0099$. The number of claims, $10\,000\bar{X}$, is approximately normal with mean 100 and standard deviation $\sqrt{10\,000 \times 0.0099} = \sqrt{99} \approx 9.95$. With $P(Z > 3.0902) = 0.001$, the claims stay below $100 + 3.0902\sqrt{99} \approx 130.75$ with probability 0.999. Total premiums must cover $5000 \times 130.75$, so the premium is $\dfrac{5000 \times 130.75}{10\,000} \approx \$65.37$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(999, 1000) - 1)
+        p = Rational(1, 100)
+        n = 10000
+        count = n*p + z*sqrt(n*(p - p**2))
+        return {"a": N(5000*count/n, 30)}
+
+# Rating: a monitoring rule must meet two conditions, false alarms and detection, each giving a sample size, and the larger is needed; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.inference.sample-means.quality-control-design
+  title: "Designing a Sample Check That Rarely Cries Wolf but Catches a Drift"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A machine fills bottles with a target mean of $\mu_0$ mL and standard deviation 10 mL (normally distributed). Each hour $n$ bottles are sampled, and the machine is stopped if $\bar{x}$ differs from $\mu_0$ by more than 3 mL. Find the smallest $n$ such that (i) when the machine is on target, it is stopped with probability at most 0.05, and (ii) when its mean has drifted to $\mu_0 + 4$, it is stopped with probability at least 0.9.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '165' }
+  solution: |
+    $\text{SD}(\bar{X}) = \dfrac{10}{\sqrt{n}}$.
+
+    (i) On target: $P(|\bar{X} - \mu_0| > 3) \le 0.05$ needs $\dfrac{3\sqrt{n}}{10} \ge 1.96$, so $n \ge 42.7$.
+
+    (ii) Drifted: stopping happens mainly when $\bar{X} > \mu_0 + 3$, which is 1 below the new mean, so $P \approx P\left(Z > -\dfrac{\sqrt{n}}{10}\right)$ (the chance of $\bar{X} < \mu_0 - 3$ is negligible). This is at least 0.9 when $\dfrac{\sqrt{n}}{10} \ge 1.2816$, so $n \ge 164.2$.
+
+    Both hold from $n = 165$.
+  verify: |
+    def answers():
+        Phi = lambda z: (1 + erf(z/sqrt(2)))/2
+        def ok(n):
+            sd = 10/sqrt(n)
+            fa = 2*(1 - Phi(3/sd))
+            det = (1 - Phi((3 - 4)/sd)) + Phi((-3 - 4)/sd)
+            return N(fa) <= 0.05 and N(det) >= 0.9
+        return {"a": [n for n in range(1, 400) if ok(n)][0]}

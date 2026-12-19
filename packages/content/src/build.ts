@@ -1,16 +1,17 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { checkAnswer } from "@intellectify/checker";
+import { checkAnswer, evaluate, parseLatex } from "@intellectify/checker";
 import { dateOfDay, parseTermWeek, SKILL_SIZE, terms as ruleTerms, tierOf, type SchoolYear, type SkillSize } from "@intellectify/engine";
 import { z } from "zod";
 import { fillTemplate, wordParams, type WordLists, type WordPicks } from "./template.js";
 import { diagramErrors } from "./diagram-check.js";
-import { mathTextErrors } from "./text-check.js";
+import { mathTextErrors, spellingErrors } from "./text-check.js";
 import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
 import { loadTutorials, type Tutorial } from "./tutorials.js";
 import { loadMonthly, monthlyIndex, type MonthlyIndexEntry } from "./monthly.js";
+import { loadPastPapers, type PastPaperT, type PastPapersIndex } from "./past-papers.js";
 import { CHALLENGE_RATING, challengeLength, QUIZ_MIX, QUIZ_POOL_FACTOR, slopeOf, type SectionReviews, type UnitReviews } from "./reviews.js";
 import { CourseManifest, CurriculumVersion, Question, ResponseSkills, WordListsFile, type CourseManifestT, type CurriculumVersionT, type MonthlyProblemT, type QuestionT } from "./schema.js";
 
@@ -117,6 +118,8 @@ export interface BuildResult {
     tutorials: Tutorial[];
     /** Monthly problems (SPEC §8.6): public part, with the secret part sealed until the month is over. */
     monthly: MonthlyProblemT[];
+    /** Past papers (SPEC §8.7), newest first, and their index. */
+    pastPapers: { papers: PastPaperT[]; index: PastPapersIndex };
   }[];
   achievements: AchievementT[];
   /** The Lemma economy (SPEC §13): values and cards. */
@@ -297,7 +300,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
         for (const params of q.variants ?? [{}]) {
           const filled = fillTemplate(q, { ...params, ...wordParams(q.words, firstPicks, words) });
           const texts = [filled.stem, filled.solution, ...filled.parts.flatMap((p) => [p.prompt ?? "", ...(p.options ?? []).map((o) => o.text)])];
-          for (const t of texts) for (const e of [...diagramErrors(t), ...mathTextErrors(t)]) errors.push(`${where}${q.variants ? ` variant ${JSON.stringify(params)}` : ""}: ${e}`);
+          for (const t of texts) for (const e of [...diagramErrors(t), ...mathTextErrors(t), ...spellingErrors(t)]) errors.push(`${where}${q.variants ? ` variant ${JSON.stringify(params)}` : ""}: ${e}`);
           for (const p of filled.parts) {
             if (p.answer && p.options && (p.answer.type === "mcq" || p.answer.type === "multi-select")) {
               const ids = new Set(p.options.map((o) => o.id));
@@ -311,6 +314,10 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           const filled = fillTemplate(q, { ...params, ...wordParams(q.words, firstPicks, words) });
           for (const p of filled.parts) {
             if (!p.answer || p.answer.type === "mcq" || p.answer.type === "multi-select") continue;
+            if (p.answer.type === "numeric" && p.answer.rounding && (p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
+              errors.push(`${where} part ${p.id}: rounding ${p.answer.rounding} is for decimals, so it can't go with sigFigs or the exact form`);
+            if (p.answer.type === "numeric" && p.answer.places !== undefined && (p.answer.rounding === "money" || p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
+              errors.push(`${where} part ${p.id}: places can't go with money, sigFigs or the exact form`);
             const keyLatex = keyAsLatex(p.answer);
             try {
               const v = checkAnswer(p.answer, keyLatex);
@@ -376,6 +383,9 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skillUnit, dotPoints: knownDots, responseSkills: rsIds, calendars, now },
       errors,
     );
+
+    // Past papers (SPEC §8.7).
+    const pastPapers = loadPastPapers(contentDir, { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skills: new Set(skillUnit.keys()) }, errors);
 
     const unitYear = new Map<number, number>();
     versions.forEach((v) => v.units.forEach((u) => unitYear.set(u.number, v.year)));
@@ -453,7 +463,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
         if (cross * 3 < len) warnings.push(`${s.id} Challenge: ${cross} cross-skill problems; needs ${Math.ceil(len / 3)}`);
       }
     }
-    bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly });
+    bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly, pastPapers });
   }
   const achievements = loadAchievements(contentDir, errors);
   const skillIds = new Set(bundles.flatMap((b) => b.course.units.flatMap((u) => u.sections.flatMap((s) => s.skills.map((k) => k.id)))));
@@ -465,6 +475,10 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
 function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefined>): string {
   switch (spec.type) {
     case "numeric":
+    {
+      const value = spec.rounding === "money" ? evaluate(parseLatex(String(spec.key))).re.toFixed(2) : String(spec.key);
+      return spec.unit ? `${value}\\,\\mathrm{${spec.unit}}` : value;
+    }
     case "expression":
     case "equation":
       return String(spec.key);

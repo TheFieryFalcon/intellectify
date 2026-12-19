@@ -41,13 +41,13 @@ draw:
   - { type: point, at: [-2, 0] }
 ```
 
-**Only part of a curve?** Check which values $x$ and $y$ can take. For $x = \cos^2 t$, $y = \sin^2 t$ the Cartesian equation is $x + y = 1$, but $0 \le x \le 1$, so the path is only the segment from $(1, 0)$ to $(0, 1)$.
+**Only part of a curve?** Check which values $x$ and $y$ can take. For $x = \cos^2 t$, $y = \sin^2 t$ the Cartesian equation is $x + y = 1$, but $x = \cos^2 t$ is never negative or more than 1, so $0 \le x \le 1$, so the path is only the segment from $(1, 0)$ to $(0, 1)$.
 
 **Differentiating.** Differentiate each component:
 $$\dot{\mathbf{r}}(t) = x'(t)\,\mathbf{i} + y'(t)\,\mathbf{j} + z'(t)\,\mathbf{k}.$$
 This is the **velocity**. It points along the tangent to the path, in the direction of motion, and its length $|\dot{\mathbf{r}}(t)|$ is the speed. Differentiating again gives the **acceleration** $\ddot{\mathbf{r}}(t)$. The usual rules (chain, product, quotient) work in each component.
 
-For the ellipse above, $\dot{\mathbf{r}}(t) = -3\sin t\,\mathbf{i} + 2\cos t\,\mathbf{j}$. At $t = \tfrac{\pi}{4}$ the particle is at $\left(\tfrac{3}{\sqrt{2}}, \tfrac{2}{\sqrt{2}}\right)$ moving up and to the left, counterclockwise.
+For the ellipse above, $\dot{\mathbf{r}}(t) = -3\sin t\,\mathbf{i} + 2\cos t\,\mathbf{j}$. At $t = \tfrac{\pi}{4}$ the particle is at $\left(\tfrac{3}{\sqrt{2}}, \tfrac{2}{\sqrt{2}}\right)$ with velocity $-\tfrac{3}{\sqrt{2}}\mathbf{i} + \tfrac{2}{\sqrt{2}}\mathbf{j}$: the $x$-component is negative and the $y$-component positive, so it is moving up and to the left, counterclockwise.
 
 ```diagram
 view: [-4, 4, -3, 3]

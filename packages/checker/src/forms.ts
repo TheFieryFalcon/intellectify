@@ -36,7 +36,7 @@ const isProductHead = (h: string | null) => h === "Multiply" || h === "Invisible
 const RULES: Record<FormRule, { test: (e: MathJson) => boolean; message: string }> = {
   exact: {
     test: (e) => !some(e, isDecimal),
-    message: "Give an exact answer (no decimals).",
+    message: "Give an exact answer (no decimals)",
   },
   "simplified-fraction": {
     test: (e) =>
@@ -45,7 +45,7 @@ const RULES: Record<FormRule, { test: (e: MathJson) => boolean; message: string 
         const [p, q] = args(n).map(unwrap);
         return typeof p === "number" && typeof q === "number" && (gcd(p, q) !== 1 || q === 1 || q < 0);
       }),
-    message: "Simplify the fraction.",
+    message: "Simplify the fraction",
   },
   "rationalized-denominator": {
     test: (e) =>
@@ -57,14 +57,14 @@ const RULES: Record<FormRule, { test: (e: MathJson) => boolean; message: string 
         }
         return false;
       }),
-    message: "Rationalize the denominator.",
+    message: "Rationalize the denominator",
   },
   factored: {
     test: (e) => {
       const top = unwrap(head(e) === "Negate" ? args(e)[0]! : e);
       return isProductHead(head(top)) || head(top) === "Power" || typeof top === "string";
     },
-    message: "Write the answer in factored form.",
+    message: "Write the answer in factored form",
   },
   expanded: {
     test: (e) =>
@@ -73,19 +73,19 @@ const RULES: Record<FormRule, { test: (e: MathJson) => boolean; message: string 
         if (isProductHead(head(n))) return args(n).some((c) => head(unwrap(c)) === "Add");
         return false;
       }),
-    message: "Expand the expression fully.",
+    message: "Expand the expression fully",
   },
   cartesian: {
     test: (e) => !hasSymbol(e, "cis") && !some(e, (n) => ["Sin", "Cos", "Exp"].includes(head(n) ?? "")) && !some(e, isExpOfImaginary),
-    message: "Give the answer in Cartesian form a + bi.",
+    message: "Give the answer in Cartesian form a + bi",
   },
   polar: {
     test: (e) => hasSymbol(e, "cis") || (some(e, (n) => head(n) === "Cos") && some(e, (n) => head(n) === "Sin")),
-    message: "Give the answer in polar form r cis θ.",
+    message: "Give the answer in polar form r cis θ",
   },
   exponential: {
     test: (e) => some(e, isExpOfImaginary),
-    message: "Give the answer in exponential form re^{iθ}.",
+    message: "Give the answer in exponential form re^{iθ}",
   },
   "single-integral": {
     test: (e) => {
@@ -95,11 +95,11 @@ const RULES: Record<FormRule, { test: (e: MathJson) => boolean; message: string 
       });
       return n === 1;
     },
-    message: "Write the answer as a single integral.",
+    message: "Write the answer as a single integral",
   },
   "constant-of-integration": {
     test: (e) => hasSymbol(e, "C") || hasSymbol(e, "c"),
-    message: "Include the constant of integration.",
+    message: "Include the constant of integration",
   },
 };
 

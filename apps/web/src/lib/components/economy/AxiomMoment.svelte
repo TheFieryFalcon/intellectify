@@ -55,7 +55,7 @@
           {#if color}
             <li>
               <span class="k">{color.name} <span class="muted">Color</span></span>
-              {#if equipped[color.id]}<span class="muted">Equipped</span>{:else}<button class="btn link" onclick={() => equip(color.id, () => economy?.equip("theme", color.id))}>Equip</button>{/if}
+              {#if equipped[color.id]}<span class="muted">Equipped</span>{:else}<button class="btn link" onclick={() => equip(color.id, () => economy?.equipColor(color.id, "both"))}>Equip</button>{/if}
             </li>
           {/if}
           {#if a.title}

@@ -45,7 +45,7 @@
       await profile?.setShiftKeys(map);
       note = "Saved";
     } catch {
-      note = "Couldn't save. Try again.";
+      note = "Couldn't save, try again";
     }
   }
   function choose(value: string | null) {
@@ -115,7 +115,7 @@
 
 <style>
   .card { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
-  h2 { margin: 0; font-size: 18px; }
+  h2 { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 600; }
   .small { font-size: 13px; margin: -4px 0 0; }
   /* The 123 tab: 9 keys a row in three blocks (2, 4, 3), as on the phone keyboard. */
   /* Phone-keyboard width, even on a computer, so it reads as the keyboard it sets. */

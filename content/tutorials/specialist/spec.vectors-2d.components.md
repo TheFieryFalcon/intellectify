@@ -41,7 +41,7 @@ A vector of length $L$ in the direction of $\mathbf{a}$ is then $L\hat{\mathbf{a
 **Position vectors.** The **position vector** of a point $A$ is $\overrightarrow{OA}$, the vector from the origin $O$ to $A$. Its components are $A$'s coordinates: $A(2, 5)$ has position vector $2\mathbf{i} + 5\mathbf{j}$. The vector between two points is "end minus start":
 $$\overrightarrow{AB} = \overrightarrow{OB} - \overrightarrow{OA}.$$
 
-**Between magnitude–angle and components.** A vector of magnitude $r$ at angle $\theta$ anticlockwise from the positive $x$-direction has components $r\cos\theta$ and $r\sin\theta$:
+**Between magnitude–angle and components.** A vector of magnitude $r$ at angle $\theta$ anticlockwise from the positive $x$-direction is the hypotenuse of a right-angled triangle whose other sides are its components. The side next to $\theta$ is $r\cos\theta$ and the side opposite is $r\sin\theta$, so the vector is
 $$r\cos\theta\,\mathbf{i} + r\sin\theta\,\mathbf{j}.$$
 Going the other way, $r = |\mathbf{a}|$ and $\tan\theta = \dfrac{a_2}{a_1}$. A calculator's $\tan^{-1}$ only returns angles between $-90^\circ$ and $90^\circ$, so use a sketch to put the angle in the right quadrant.
 

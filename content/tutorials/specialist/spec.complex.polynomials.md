@@ -27,7 +27,7 @@ For example, $P(z) = z^3 + 2z - 1$ divided by $z - 2$ leaves $P(2) = 8 + 4 - 1 =
 - if $P(a) = 0$, then $P(z) = (z - a)Q(z)$, so $z - a$ is a factor;
 - if $z - a$ is a factor, then $P(z) = (z - a)Q(z)$, and $z = a$ gives $P(a) = 0$.
 
-This is the **factor theorem**. It turns finding factors into finding roots. For a polynomial with integer coefficients and leading coefficient 1, any integer root divides the constant term, so try those first.
+This is the **factor theorem**. It turns finding factors into finding roots. For a polynomial with integer coefficients and leading coefficient 1, any integer root divides the constant term, so try those first. For example, if $a$ is an integer root of $z^3 + bz^2 + cz + d$, then $d = -a(a^2 + ba + c)$, a multiple of $a$.
 
 **How many roots.** Each root found removes a factor $z - a$ and lowers the degree by 1. Over the complex numbers every polynomial of degree $n \ge 1$ has a root, so it splits completely into $n$ linear factors: it has $n$ roots, counting repeats.
 

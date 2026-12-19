@@ -8,7 +8,7 @@
   import ConjectureMoment from "$lib/components/economy/ConjectureMoment.svelte";
   import CountUp from "$lib/components/economy/CountUp.svelte";
   import LemmaIcon from "$lib/components/economy/LemmaIcon.svelte";
-  import { lemmasLong } from "@intellectify/engine";
+  import { emptyEquipped, equippedColors, lemmasLong } from "@intellectify/engine";
   import { themeCss } from "$lib/cosmetics";
   import { cosmetics } from "$lib/economy.svelte";
   import "$lib/archive.css";
@@ -34,6 +34,8 @@
   import Logo from "$lib/components/Logo.svelte";
   import TierCelebration from "$lib/components/TierCelebration.svelte";
   import TierGem from "$lib/components/TierGem.svelte";
+  import YearKeeper from "$lib/components/year/YearKeeper.svelte";
+  import YearReviewCard from "$lib/components/year/YearReviewCard.svelte";
   import { profileFor } from "$lib/profile.svelte";
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
@@ -61,15 +63,16 @@
     const t = setTimeout(() => toasts.shift(), 10_000);
     return () => clearTimeout(t);
   });
-  // Full-screen moments, one at a time: level tier, Axiom, Conjecture.
+  // Full-screen moments, one at a time: level tier, Axiom, Conjecture, WACE Rewind.
   const moment = $derived(currentMoment());
   const economy = $derived(profile?.economy ?? null);
   const rewards = $derived(!!economy && economy.visible && !economy.failed);
   // The equipped color recolors the whole site (SPEC §13.8); it shows even with rewards hidden.
   const colorCss = $derived.by(() => {
-    const id = economy?.state.equipped.theme;
-    const c = id ? cosmetics.colors[id] : null;
-    return c ? `<style>${themeCss(c.style)}</style>` : "";
+    const { light, dark } = equippedColors(economy?.state.equipped ?? emptyEquipped());
+    const style = (id: string | null) => (id ? (cosmetics.colors[id]?.style ?? null) : null);
+    const css = themeCss(style(light), style(dark));
+    return css ? `<style>${css}</style>` : "";
   });
   const onHub = $derived(page.url.pathname.startsWith("/lemmas") && rewards && !!economy?.loaded);
   const stage = $derived(archiveStage(economy));
@@ -140,6 +143,7 @@
     {:else if session.ready && !page.url.pathname.startsWith("/login")}
       <nav class="visitor">
         <a href="/specialist/learn">Tutorials</a>
+        <a href="/specialist/past-papers">Past papers</a>
         <a class="btn primary" href="/login">Sign in</a>
       </nav>
     {/if}
@@ -184,7 +188,11 @@
 {:else if moment?.kind === "conjecture" && rewards}
   {@const m = moment}
   <ConjectureMoment conjecture={m.conjecture} index={m.index} rateBefore={m.rateBefore} rateAfter={m.rateAfter} onclose={() => dismissMoment(m)} />
+{:else if moment?.kind === "yearReview"}
+  {@const m = moment}
+  <YearReviewCard review={m.review} rewards={economy?.visible !== false} onclose={() => dismissMoment(m)} />
 {/if}
+{#if browser && session.user}<YearKeeper />{/if}
 {#if playing}{#key playing.at}<CelebrationArt id={playing.id} />{/key}{/if}
 
 {#if gate.open && session.user?.anonymous}<AuthGate />{/if}

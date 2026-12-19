@@ -184,7 +184,7 @@ Replaces §12.4 **Repeats**:
 
 - **Question header:** an **Iterate** chip. The attempts label reads "Unlimited attempts" (MCQ /
   multi-select: "N attempts", the options − 1 cap). There's no Give up button.
-- **Wrong attempt:** the checker's message and the attempt number, e.g. "Not equivalent · Attempt 4". No
+- **Wrong attempt:** the checker's message and the attempt number, e.g. "Incorrect, attempt 4". No
   "left" count.
 - **Repeated answer:** "Already tried" (no attempt used).
 - **Result row:** **not shown** after an Iterate answer (owner's decision during implementation): outcome, θ

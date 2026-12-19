@@ -177,8 +177,10 @@ export interface PackCounts {
 }
 
 export interface Equipped {
-  /** Site color theme (SPEC §13.8). */
+  /** Site color in light mode (SPEC §13.8). */
   theme?: string | null;
+  /** Site color in dark mode; missing in copies saved before it had its own pick, which use `theme` for both. */
+  themeDark?: string | null;
   title: string | null;
   frame: string | null;
   banner: string | null;
@@ -236,7 +238,7 @@ export interface EconomyState {
   choicesAt?: number;
 }
 
-export const emptyEquipped = (): Equipped => ({ theme: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
+export const emptyEquipped = (): Equipped => ({ theme: null, themeDark: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
 
 export const emptyEconomy = (): EconomyState => ({
   lemmasEarned: 0,
@@ -940,6 +942,8 @@ export function mergeEconomy(mine: EconomyState, saved: EconomyState): EconomySt
 /* ───────────────────────── Site themes (SPEC §13.8) ───────────────────────── */
 
 export interface ThemeTokens {
+  /** Whether the surfaces are light or dark: picks the difficulty and tier colors (STEP_COLORS). */
+  scheme: "light" | "dark";
   bg: string;
   surface: string;
   region: string;
@@ -980,6 +984,21 @@ function reach(h: number, s: number, from: number, to: number, bgs: string[], ne
   return hsl(h, s, to);
 }
 
+/** The equipped site colors for light and dark mode (SPEC §13.8); null is the default look. */
+export function equippedColors(e: Equipped): { light: string | null; dark: string | null } {
+  const light = e.theme ?? null;
+  return { light, dark: e.themeDark === undefined ? light : e.themeDark };
+}
+
+/**
+ * The difficulty and tier colors, steps 1 to 6 (SPEC §16.1), for light and dark surfaces. Mirrored in app.css
+ * for the default theme; an equipped theme uses the set for its scheme.
+ */
+export const STEP_COLORS: Record<ThemeTokens["scheme"], readonly string[]> = {
+  light: ["#2a7047", "#1b64a3", "#7a5800", "#a84508", "#b3223a", "#7a3fbf"],
+  dark: ["#5cc28a", "#64a9f0", "#ddb53b", "#f0904f", "#f27a8f", "#b48cff"],
+};
+
 /**
  * A site theme's tokens for light and dark pages, derived from its hue so every one passes WCAG AA:
  * ink 7:1, muted text and the accent 4.5:1 on the background, surfaces and regions.
@@ -996,6 +1015,7 @@ export function themeTokens(style: CosmeticStyle): { light: ThemeTokens; dark: T
     const bgs = [bg, surface, region];
     const accent = reach(ah, as, 0.5, 0.15, bgs, 4.6);
     return {
+      scheme: "light",
       bg, surface, region,
       line: hsl(h, s * 0.3, 0.88),
       edge: hsl(h, s * 0.25, 0.76),
@@ -1014,6 +1034,7 @@ export function themeTokens(style: CosmeticStyle): { light: ThemeTokens; dark: T
     const bgs = [bg, surface, region];
     const accent = reach(ah, as, 0.6, 0.9, bgs, 4.6);
     return {
+      scheme: "dark",
       bg, surface, region,
       line: hsl(h, s * 0.25, 0.18),
       edge: hsl(h, s * 0.2, 0.28),

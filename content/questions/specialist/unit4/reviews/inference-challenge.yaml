@@ -1,0 +1,246 @@
+# Section Challenge: Statistical inference (4.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# Rating: a random walk's final position as a sum of ±1 steps, so the Central Limit Theorem applies to the total; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.ch.random-walk
+  title: "How Far a 400-Step Random Walk Wanders"
+  pool: challenge
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A token starts at 0 on a number line and takes 400 independent steps, each $+1$ or $-1$ with equal probability. Estimate the probability that it ends at 30 or beyond, using the Central Limit Theorem without any continuity correction.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.066807201268858', rounding: probability }
+  solution: |
+    One step has mean 0 and variance $E(X^2) - 0 = 1$. The final position is the total of 400 steps, with mean 0 and standard deviation $\sqrt{400} = 20$. So $P(\text{position} \ge 30) \approx P(Z \ge 1.5) \approx 0.0668$.
+  verify: |
+    def answers():
+        sd = sqrt(400*1)
+        return {"a": N(1 - (1 + erf(Rational(30)/sd/sqrt(2)))/2, 30)}
+
+# Rating: a die's variance, then a sample size from a 99% condition on the mean; large numbers and care with rounding; nearest anchor: derangements of 5 (1600), more.
+- id: spec.inference.ch.how-many-dice
+  title: "How Many Dice Make the Average Reliable to 0.1"
+  pool: challenge
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1640
+  requiresCalculator: true
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    How many fair dice must be rolled for the probability that their average score is within 0.1 of 3.5 to be at least 0.99?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1936' }
+  solution: |
+    One die has $\sigma^2 = \dfrac{35}{12}$, so $\sigma \approx 1.7078$. Need $\dfrac{0.1\sqrt{n}}{1.7078} \ge 2.5758$, so $\sqrt{n} \ge 43.99$ and $n \ge 1935.2$: 1936 dice.
+  verify: |
+    def answers():
+        var = Rational(sum(k**2 for k in range(1, 7)), 6) - Rational(7, 2)**2
+        z = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        return {"a": ceiling(N((z*sqrt(var)/Rational(1, 10))**2, 30))}
+
+# Rating: seeing that a one-sided claim fails only in one tail, then reversing it to a two-sided level; little calculation; nearest anchor: no equal neighbors in 112233 (1650), more.
+- id: spec.inference.ch.quoting-only-the-lower-end
+  title: "How Often a Lower Bound From a 95% Interval Is True"
+  pool: challenge
+  skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "What the confidence level means"
+  rating: 1670
+  requiresCalculator: true
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1650 }
+  stem: |
+    A lab computes the 95% interval $\bar{x} \pm 1.96\dfrac{\sigma}{\sqrt{n}}$ for $\mu$ from a normal population with known $\sigma$, but reports only the claim "$\mu$ is at least $\bar{x} - 1.96\dfrac{\sigma}{\sqrt{n}}$". In what proportion of samples is this claim true?
+
+    The lab wants a claim of this kind that is true in 99% of samples, taken from the lower endpoint of an interval $\bar{x} \pm z\dfrac{\sigma}{\sqrt{n}}$. What confidence level should that interval have, as a percentage?
+  parts:
+    - id: a
+      prompt: Proportion
+      answer: { type: numeric, key: '0.975' }
+    - id: b
+      prompt: Level (%)
+      answer: { type: numeric, key: '98' }
+  solution: |
+    With $Z = \dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}}$, the claim $\mu \ge \bar{X} - 1.96\dfrac{\sigma}{\sqrt{n}}$ is the same as $Z \le 1.96$. It fails only when $\bar{x}$ lands in the upper 2.5% tail, so it is true in $P(Z \le 1.96) = 0.975$ of samples.
+
+    For 99%, the claim must fail only in an upper tail of 1%, so $P(Z \le z) = 0.99$. The interval then leaves out 1% at each end, so its confidence level is 98%.
+  verify: |
+    def answers():
+        z95 = sqrt(2)*erfinv(Rational(95, 100))
+        a = (1 + erf(z95/sqrt(2)))/2
+        z = sqrt(2)*erfinv(2*Rational(99, 100) - 1)
+        level = 100*erf(z/sqrt(2))
+        return {"a": nsimplify(N(a, 30)), "b": nsimplify(N(level, 30))}
+
+# Rating: an investment setting: the average return of n independent investments, with a sample size from a one-sided tail; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.inference.ch.spreading-the-risk
+  title: "How Many Investments Make a Loss Unlikely"
+  pool: challenge
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1700
+  requiresCalculator: true
+  responseSkills: { calculation: 1650, reasoning: 1690, reading: 1660 }
+  stem: |
+    An investor splits money equally among $n$ independent investments. Each has a yearly return with mean 5% and standard deviation 20%. Using the Central Limit Theorem, find the smallest $n$ for which the probability of a negative average return is less than 0.01.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '87' }
+  solution: |
+    The average return is approximately normal with mean 0.05 and standard deviation $\dfrac{0.2}{\sqrt{n}}$. Need $P(\bar{X} < 0) < 0.01$: $\dfrac{0.05\sqrt{n}}{0.2} > 2.3263$, so $\sqrt{n} > 9.305$ and $n > 86.6$: 87.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(99, 100) - 1)
+        return {"a": ceiling(N((z*Rational(2, 10)/Rational(5, 100))**2, 30))}
+
+# Rating: a sample size chosen from a pilot estimate, then the true confidence level when the real σ is larger; two directions of the same formula; nearest anchor: when two reflections through the origin commute (1700), more.
+- id: spec.inference.ch.pilot-was-too-optimistic
+  title: "The Real Confidence When the Pilot Underestimated σ"
+  pool: challenge
+  skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "Margin of error and sample size"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    A pilot study suggests $\sigma \approx 8$, so a researcher takes the smallest sample giving a 95% margin of error of at most 1. In fact $\sigma = 10$. If the researcher reports $\bar{x} \pm 1$, what confidence level, as a percentage to 2 decimal places, does that interval really have?
+  parts:
+    - id: a
+      prompt: Level (%)
+      answer: { type: numeric, key: '88.3221217897' }
+  solution: |
+    $1.96 \times \dfrac{8}{\sqrt{n}} \le 1$ needs $n \ge 245.9$, so $n = 246$. With $\sigma = 10$, the interval $\bar{x} \pm 1$ is $\bar{x} \pm z\dfrac{10}{\sqrt{246}}$ with $z = \dfrac{\sqrt{246}}{10} \approx 1.568$. Its level is $P(|Z| < 1.568) \approx 88.32\%$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        n = ceiling(N((z*8/1)**2, 30))
+        return {"a": N(100*erf(sqrt(n)/10/sqrt(2)), 30)}
+
+# Rating: whether a second interval contains the first sample's mean depends on the difference of two means, with variance 2σ²/n; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.inference.ch.replicating-a-study
+  title: "How Often a Repeat Study's Interval Contains the First Mean"
+  pool: challenge
+  skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "What the confidence level means"
+  rating: 1740
+  requiresCalculator: true
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    A study takes a sample of $n$ from a normal population with known $\sigma$ and reports $\bar{x}_1$. An independent repeat study of the same size reports the 95% interval $\bar{x}_2 \pm 1.96\dfrac{\sigma}{\sqrt{n}}$. Find the probability that this interval contains $\bar{x}_1$. (For independent normal variables, $U - V$ is normal with variance $\text{Var}(U) + \text{Var}(V)$.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.834223727104296', rounding: probability }
+  solution: |
+    The interval contains $\bar{x}_1$ when $|\bar{X}_2 - \bar{X}_1| < 1.96\dfrac{\sigma}{\sqrt{n}}$. The difference has mean 0 and standard deviation $\sigma\sqrt{\dfrac{2}{n}}$, so the probability is $P\left(|Z| < \dfrac{1.96}{\sqrt{2}}\right) = P(|Z| < 1.386) \approx 0.8342$: not 95%, because the first mean is uncertain too.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        return {"a": N(erf(z/sqrt(2)/sqrt(2)), 30)}
+
+# Rating: a monitoring scheme: the alarm probability for a drifted mean from two tails, then the expected wait as 1/p (given); nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.inference.ch.waiting-for-an-alarm
+  title: "How Long a Drifted Machine Runs Before an Alarm"
+  pool: challenge
+  skills: { primary: spec.inference.sample-means, secondary: [spec.inference.confidence-intervals] }
+  subsection: "Probabilities for sample means"
+  rating: 1760
+  requiresCalculator: true
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    A machine's output is normal with standard deviation 10. Every hour a sample of 25 is taken, and an alarm sounds if $\bar{x}$ is more than 6 from the target $\mu_0$. The machine's mean drifts to $\mu_0 + 2$ and stays there. Samples are independent, and if each has probability $p$ of an alarm, the expected number of samples up to and including the first alarm is $\dfrac{1}{p}$. Find that expected number, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '43.894681718545' }
+  solution: |
+    $\text{SD}(\bar{X}) = 2$. With mean $\mu_0 + 2$, the alarm limits $\mu_0 \pm 6$ are 2 standard deviations above and 4 below the new mean:
+    $$p = P(Z > 2) + P(Z < -4) \approx 0.022750 + 0.000032 = 0.022782.$$
+    The expected number of samples is $\dfrac{1}{p} \approx 43.89$.
+  verify: |
+    def answers():
+        Phi = lambda t: (1 + erf(t/sqrt(2)))/2
+        sd = 10/sqrt(25)
+        p = (1 - Phi((6 - 2)/sd)) + Phi((-6 - 2)/sd)
+        return {"a": N(1/p, 30)}
+
+# Rating: dividing a fixed sample between two groups to make the weighted estimate as precise as possible: a variance as a function of the split, minimized by calculus; nearest anchor: Brahmagupta's perpendicular diagonals (1880), less.
+- id: spec.inference.ch.splitting-a-sample
+  title: "The Best Way to Split 100 Interviews Between Two Groups"
+  pool: challenge
+  skills: { primary: spec.inference.sample-means, secondary: [spec.inference.confidence-intervals] }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1860
+  responseSkills: { calculation: 1810, reasoning: 1850, synthesis: 1840 }
+  stem: |
+    A town is 30% group $A$ (weekly spending standard deviation \$10) and 70% group $B$ (standard deviation \$5). The town's mean is estimated as $0.3\bar{X}_A + 0.7\bar{X}_B$ from independent samples of $n_A$ and $n_B$ people, with $n_A + n_B = 100$. For independent variables, $\text{Var}(aU + bV) = a^2\text{Var}(U) + b^2\text{Var}(V)$. Find the whole number $n_A$ that makes the estimate's variance smallest.
+  parts:
+    - id: a
+      prompt: $n_A =$
+      answer: { type: numeric, key: '46' }
+  solution: |
+    $$\text{Var} = 0.09 \times \frac{100}{n_A} + 0.49 \times \frac{25}{100 - n_A} = \frac{9}{n_A} + \frac{12.25}{100 - n_A}.$$
+    Differentiating: $-\dfrac{9}{n_A^2} + \dfrac{12.25}{(100 - n_A)^2} = 0$, so $\dfrac{100 - n_A}{n_A} = \dfrac{3.5}{3}$, giving $n_A = \dfrac{300}{6.5} \approx 46.15$. Comparing the whole numbers either side, $n_A = 46$ gives variance 0.42250 and $n_A = 47$ gives 0.42262, so $n_A = 46$.
+  verify: |
+    def answers():
+        V = lambda a: Rational(9, 100)*100/Rational(a) + Rational(49, 100)*25/Rational(100 - a)
+        return {"a": min(range(1, 100), key=lambda a: V(a))}
+
+# Rating: two labs' means combined with weights chosen to minimize the variance, then a margin of error; an optimization the course never asks; nearest anchor: Brahmagupta's perpendicular diagonals (1880).
+- id: spec.inference.ch.combining-two-labs
+  title: "Combining Two Labs' Measurements as Precisely as Possible"
+  pool: challenge
+  skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "Margin of error and sample size"
+  rating: 1880
+  requiresCalculator: true
+  responseSkills: { calculation: 1830, reasoning: 1870, synthesis: 1860 }
+  stem: |
+    Two labs measure the same constant $\mu$. Lab $A$ takes 25 measurements with standard deviation 10; lab $B$ takes 100 with standard deviation 30. The estimate $w\bar{X}_A + (1 - w)\bar{X}_B$ is formed from their independent means, with $w$ chosen to make its variance as small as possible (use $\text{Var}(aU + bV) = a^2\text{Var}(U) + b^2\text{Var}(V)$). Find the margin of error of a 95% confidence interval based on that estimate, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3.261577220456250' }
+  solution: |
+    $\text{Var}(\bar{X}_A) = \dfrac{100}{25} = 4$ and $\text{Var}(\bar{X}_B) = \dfrac{900}{100} = 9$. The variance $4w^2 + 9(1 - w)^2$ has derivative $8w - 18(1 - w)$, which is 0 at $w = \dfrac{9}{13}$. Then the variance is
+    $$4\left(\frac{9}{13}\right)^2 + 9\left(\frac{4}{13}\right)^2 = \frac{324 + 144}{169} = \frac{36}{13},$$
+    smaller than either lab's alone. The margin of error is $1.96\sqrt{\dfrac{36}{13}} \approx 3.26$.
+  verify: |
+    def answers():
+        w = symbols("w", real=True)
+        V = 4*w**2 + 9*(1 - w)**2
+        wb = solve(diff(V, w), w)[0]
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        return {"a": N(z*sqrt(V.subs(w, wb)), 30)}
+
+# Rating: two estimators of a uniform distribution's upper limit compared: the largest value's distribution from its CDF (x/θ)ⁿ, its mean and variance by integration, then a ratio; several ideas beyond the course, though the CDF is given; nearest anchor: Ptolemy's theorem (1950), less.
+- id: spec.inference.ch.mean-versus-maximum
+  title: "Twice the Mean Versus the Largest Value as Estimates of θ"
+  pool: challenge
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1920
+  responseSkills: { calculation: 1870, reasoning: 1910 }
+  stem: |
+    Values are uniformly distributed on $[0, \theta]$, with $\theta$ unknown. From a random sample of 10, two estimates of $\theta$ are proposed: $A = 2\bar{X}$, and $B = \dfrac{11}{10}M$, where $M$ is the largest of the 10 values. Both have mean $\theta$. Find the ratio $\dfrac{\text{SD}(A)}{\text{SD}(B)}$. (Hint for $M$: $P(M \le x) = \left(\dfrac{x}{\theta}\right)^{10}$ for $0 \le x \le \theta$.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    One value has variance $\displaystyle\int_0^{\theta} \frac{x^2}{\theta}\,dx - \frac{\theta^2}{4} = \frac{\theta^2}{12}$, so $\text{Var}(A) = 4 \times \dfrac{\theta^2}{12 \times 10} = \dfrac{\theta^2}{30}$.
+
+    Differentiating the given CDF, $M$ has density $\dfrac{10x^9}{\theta^{10}}$. So $E(M) = \dfrac{10}{11}\theta$ and $E(M^2) = \dfrac{10}{12}\theta^2$, giving
+    $$\text{Var}(M) = \frac{5}{6}\theta^2 - \frac{100}{121}\theta^2 = \frac{10\theta^2}{726}, \qquad \text{Var}(B) = \frac{121}{100}\cdot\frac{10\theta^2}{726} = \frac{\theta^2}{120}.$$
+    The ratio of variances is $\dfrac{120}{30} = 4$, so $\dfrac{\text{SD}(A)}{\text{SD}(B)} = 2$: the largest value is the better estimate.
+  verify: |
+    def answers():
+        x, th = symbols("x theta", positive=True)
+        n = 10
+        varX = integrate(x**2/th, (x, 0, th)) - (th/2)**2
+        varA = 4*varX/n
+        f = diff((x/th)**n, x)
+        EM = integrate(x*f, (x, 0, th))
+        EM2 = integrate(x**2*f, (x, 0, th))
+        varB = Rational(n + 1, n)**2*(EM2 - EM**2)
+        assert simplify(Rational(n + 1, n)*EM - th) == 0
+        return {"a": simplify(sqrt(varA/varB))}

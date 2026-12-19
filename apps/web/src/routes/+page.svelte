@@ -213,7 +213,8 @@
         <h2>What's covered</h2>
         <p class="lead">
           All four units of the SCSA syllabus, with <a href="/{c.id}/learn">tutorials</a> for {tutorials} skills and
-          <a href="/{c.id}/worksheets">practice questions</a> to print or answer online.
+          <a href="/{c.id}/worksheets">practice questions</a> to print or answer online, and
+          <a href="/{c.id}/past-papers">past WACE exams</a> with SCSA's marking keys to mark yourself.
         </p>
         <div class="units">
           {#each c.units as u (u.number)}
@@ -232,7 +233,7 @@
     </section>
 
     <footer class="wrap">
-      <nav><a href="/specialist/learn">Tutorials</a><a href="/specialist/worksheets">Practice Questions</a><a href="/privacy">Privacy Policy</a></nav>
+      <nav><a href="/specialist/learn">Tutorials</a><a href="/specialist/worksheets">Practice Questions</a><a href="/specialist/past-papers">Past Papers</a><a href="/privacy">Privacy Policy</a></nav>
     </footer>
   </div>
 {/if}

@@ -22,7 +22,7 @@ if (errors.length) {
 }
 
 rmSync(outDir, { recursive: true, force: true });
-for (const { course, questions, sectionReviews, unitReviews, tutorials, monthly } of bundles) {
+for (const { course, questions, sectionReviews, unitReviews, tutorials, monthly, pastPapers } of bundles) {
   const dir = join(outDir, course.id);
   mkdirSync(join(dir, "questions"), { recursive: true });
   writeFileSync(join(dir, "course.json"), JSON.stringify(course));
@@ -37,6 +37,10 @@ for (const { course, questions, sectionReviews, unitReviews, tutorials, monthly 
   // Monthly problems (SPEC §8.6): the public part, and the sealed secret part only the Worker can open.
   mkdirSync(join(dir, "monthly"), { recursive: true });
   for (const p of monthly) writeFileSync(join(dir, "monthly", `${p.month}-y${p.yearGroup}.json`), JSON.stringify(p));
+  // Past papers (SPEC §8.7): the index (papers and parts per skill), and each paper with its key.
+  mkdirSync(join(dir, "past-papers"), { recursive: true });
+  writeFileSync(join(dir, "past-papers.json"), JSON.stringify(pastPapers.index));
+  for (const p of pastPapers.papers) writeFileSync(join(dir, "past-papers", `${p.year}.json`), JSON.stringify(p));
   writeFileSync(join(dir, "question-index.json"), JSON.stringify(buildQuestionIndex(course, questions, sectionReviews, unitReviews)));
   const skills = course.units.flatMap((u) => u.sections.flatMap((s) => s.skills));
   const qCount = Object.values(questions).reduce((a, q) => a + q.length, 0);

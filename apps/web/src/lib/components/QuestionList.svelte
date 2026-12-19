@@ -58,7 +58,7 @@
   {#each entries as e (e.id)}
     <li class:open={open === e.id}>
       <button class="row" class:two={!!skillName} onclick={() => toggle(e)} aria-expanded={open === e.id}>
-        <span class="tier t{e.tier}">T{e.tier}</span>
+        <span class="tier step-chip s{e.tier}">T{e.tier}</span>
         <span class="title">{e.title}</span>
         {#if skillName}<span class="skill muted">{skillName(e.skill)}{e.subsection ? `: ${e.subsection}` : ""}</span>{/if}
         <span class="meta muted">
@@ -118,9 +118,7 @@
   .row .skill { grid-row: 2; }
   .row.two .meta, .row.two .rating { grid-row: 1 / 3; }
   .done { color: var(--good); }
-  .tier { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--region); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .tier.t3, .tier.t4 { color: var(--accent); }
-  .tier.t5, .tier.t6 { background: var(--accent-soft); color: var(--accent); }
+  .tier { font-size: 11px; font-weight: 600; padding: 1px 7px; font-variant-numeric: tabular-nums; }
   .body { padding: 4px 16px 16px; border-top: 1px dashed var(--line); }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
   .tag { font-size: 11px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }

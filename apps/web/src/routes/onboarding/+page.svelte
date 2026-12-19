@@ -3,7 +3,8 @@
   import { goto } from "$app/navigation";
   import { fly } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
-  import { placementTiers, type MarkSource } from "@intellectify/engine";
+  import { placementTiers, type MarkSource, type StudentYear } from "@intellectify/engine";
+  import { schoolYearNow, totalsOf } from "$lib/yearGroup";
   import { profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
   import { loadBannedWords } from "$lib/moderation";
@@ -28,6 +29,8 @@
     return v >= 0 && v <= 100 ? v : null;
   });
   let source = $state<MarkSource | null>(null);
+  /** Which year the student is in (SPEC §5.3a): moves up by itself each school year. */
+  let studentYear = $state<StudentYear | null>(null);
   let saving = $state(false);
   /** Google gives the account's real name, so Google sign-ups choose the name others will see (SPEC §12.3). */
   const needsName = $derived(!!session.user?.google && !profile?.profile.nameSet);
@@ -53,7 +56,7 @@
   let iterateChoice = $state(false);
   /** One step at a time: the name first (Google sign-ups), then the maths mark, Iterate Mode, then the tour. */
   const step = $derived(touring ? "tour" : iterating ? "iterate" : needsName ? "name" : needsPlacement ? "placement" : "done");
-  const valid = $derived(step === "name" ? !nameErr : step === "placement" ? mark !== null && source !== null : true);
+  const valid = $derived(step === "name" ? !nameErr : step === "placement" ? mark !== null && source !== null && studentYear !== null : true);
   const invalid = $derived(text.trim() !== "" && mark === null);
 
 
@@ -66,6 +69,7 @@
       saving = false;
       if (needsPlacement) return; // on to the maths mark
     } else if (step === "placement") {
+      await profile.setYearGroup({ year: studentYear!, schoolYear: schoolYearNow(), start: totalsOf(profile.profile) }).catch(() => {});
       await profile.setPlacement({ mark: mark!, source: source!, tiers: { ...placementTiers(mark!, source!) }, at: Date.now() });
       saving = false;
       iterating = true;
@@ -147,6 +151,18 @@
     {/if}
 
     {#if step === "placement"}
+    <fieldset class="field">
+      <legend>Year</legend>
+      <div class="sources years" role="radiogroup">
+        {#each [10, 11, 12] as const as y (y)}
+          <label class="source" class:on={studentYear === y}>
+            <input type="radio" name="year" value={y} checked={studentYear === y} onchange={() => (studentYear = y)} />
+            Year {y}
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+
     <div class="field">
       <label for="mark">Most recent maths mark</label>
       <div class="mark" class:bad={invalid}>
@@ -256,6 +272,8 @@
 
 
   .sources { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sources.years { grid-template-columns: repeat(3, 1fr); }
+  .years .source { min-height: 44px; }
   .source {
     position: relative;
     display: flex;

@@ -1,0 +1,607 @@
+# Integration by substitution (4.1.2): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.integration.substitution.given-substitution-for-a-power
+  title: "A Power of a Polynomial With the Substitution Given"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Spotting f(g(x))g′(x)"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { g: 'x**2 + 3', n: 4, m: 5, u: 'x^2 + 3', f: '2x(x^2 + 3)^4', du: '2x\,dx', ans: '\frac{(x^2 + 3)^5}{5} + C' }
+    - { g: 'x**3 - 1', n: 5, m: 6, u: 'x^3 - 1', f: '3x^2(x^3 - 1)^5', du: '3x^2\,dx', ans: '\frac{(x^3 - 1)^6}{6} + C' }
+    - { g: 'x**4 + 2', n: 3, m: 4, u: 'x^4 + 2', f: '4x^3(x^4 + 2)^3', du: '4x^3\,dx', ans: '\frac{(x^4 + 2)^4}{4} + C' }
+    - { g: 'x**2 - 5', n: 6, m: 7, u: 'x^2 - 5', f: '2x(x^2 - 5)^6', du: '2x\,dx', ans: '\frac{(x^2 - 5)^7}{7} + C' }
+  stem: |
+    Use the substitution $u = {{u}}$ to find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-1.5, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $du = {{du}}$, so the integral is $\displaystyle\int u^{ {{n}} }\,du = \frac{u^{ {{m}} }}{ {{m}} } + C$. Replacing $u$:
+    $${{ans}}.$$
+  verify: |
+    def answers(g, n, m, u, f, du, ans):
+        x = symbols("x")
+        gx = sympify(g)
+        return {"a": integrate(diff(gx, x)*gx**n, x)}
+
+- id: spec.integration.substitution.power-of-sin-or-cos
+  title: "A Power of sin or cos Times the Other"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Spotting f(g(x))g′(x)"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { k: 'cos(x)*sin(x)**4', f: '\cos x\sin^4 x', u: '\sin x', du: '\cos x\,dx', ans: '\frac{\sin^5 x}{5} + C', mid: '\int u^4\,du = \frac{u^5}{5} + C' }
+    - { k: 'sin(x)*cos(x)**2', f: '\sin x\cos^2 x', u: '\cos x', du: '-\sin x\,dx', ans: '-\frac{\cos^3 x}{3} + C', mid: '-\int u^2\,du = -\frac{u^3}{3} + C' }
+    - { k: 'cos(x)*sin(x)**6', f: '\cos x\sin^6 x', u: '\sin x', du: '\cos x\,dx', ans: '\frac{\sin^7 x}{7} + C', mid: '\int u^6\,du = \frac{u^7}{7} + C' }
+    - { k: 'sin(x)*cos(x)**5', f: '\sin x\cos^5 x', u: '\cos x', du: '-\sin x\,dx', ans: '-\frac{\cos^6 x}{6} + C', mid: '-\int u^5\,du = -\frac{u^6}{6} + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = {{u}}$, so $du = {{du}}$. The integral becomes a power of $u$:
+    $$\int {{f}}\,dx = {{mid}} = {{ans}}.$$
+  verify: |
+    def answers(k, f, u, du, ans, mid):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x)}
+
+- id: spec.integration.substitution.exponential-of-an-inner-function
+  title: "An Exponential of an Inner Function"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Spotting f(g(x))g′(x)"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { k: '2*x*exp(x**2)', f: '2xe^{x^2}', u: 'x^2', ans: 'e^{x^2} + C', du: '2x\,dx', mid: '\int e^u\,du = e^u + C' }
+    - { k: '3*x**2*exp(x**3 + 1)', f: '3x^2e^{x^3 + 1}', u: 'x^3 + 1', ans: 'e^{x^3 + 1} + C', du: '3x^2\,dx', mid: '\int e^u\,du = e^u + C' }
+    - { k: 'x*exp(x**2)', f: 'xe^{x^2}', u: 'x^2', ans: '\frac{1}{2}e^{x^2} + C', du: '2x\,dx$, so $x\,dx = \tfrac{1}{2}\,du', mid: '\frac{1}{2}\int e^u\,du = \frac{1}{2}e^u + C' }
+    - { k: 'cos(x)*exp(sin(x))', f: 'e^{\sin x}\cos x', u: '\sin x', ans: 'e^{\sin x} + C', du: '\cos x\,dx', mid: '\int e^u\,du = e^u + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-1, 1] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = {{u}}$, so $du = {{du}}$. The integral becomes one of $e^u$:
+    $$\int {{f}}\,dx = {{mid}} = {{ans}}.$$
+  verify: |
+    def answers(k, f, u, ans, du, mid):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.integration.substitution.definite-with-new-limits
+  title: "A Definite Integral With New Limits"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { k: 'x*(1 + x**2)**3', a: 0, b: 1, f: 'x(1 + x^2)^3', u: '1 + x^2', ua: 1, ub: 2, c: '\tfrac{1}{2}', p: 3, ans: '\frac{15}{8}', dx: 'x\,dx = \tfrac{1}{2}\,du', ev: '\tfrac{1}{2}\left[\tfrac{u^4}{4}\right]_1^2 = \tfrac{1}{2}\left(4 - \tfrac{1}{4}\right)' }
+    - { k: 'x*(x**2 + 1)**2', a: 0, b: 2, f: 'x(x^2 + 1)^2', u: 'x^2 + 1', ua: 1, ub: 5, c: '\tfrac{1}{2}', p: 2, ans: '\frac{62}{3}', dx: 'x\,dx = \tfrac{1}{2}\,du', ev: '\tfrac{1}{2}\left[\tfrac{u^3}{3}\right]_1^5 = \tfrac{1}{2}\left(\tfrac{125}{3} - \tfrac{1}{3}\right)' }
+    - { k: 'x**2*(x**3 + 1)**2', a: 0, b: 1, f: 'x^2(x^3 + 1)^2', u: 'x^3 + 1', ua: 1, ub: 2, c: '\tfrac{1}{3}', p: 2, ans: '\frac{7}{9}', dx: 'x^2\,dx = \tfrac{1}{3}\,du', ev: '\tfrac{1}{3}\left[\tfrac{u^3}{3}\right]_1^2 = \tfrac{1}{3}\left(\tfrac{8}{3} - \tfrac{1}{3}\right)' }
+    - { k: 'x*(x**2 - 1)**3', a: 1, b: 2, f: 'x(x^2 - 1)^3', u: 'x^2 - 1', ua: 0, ub: 3, c: '\tfrac{1}{2}', p: 3, ans: '\frac{81}{8}', dx: 'x\,dx = \tfrac{1}{2}\,du', ev: '\tfrac{1}{2}\left[\tfrac{u^4}{4}\right]_0^3 = \tfrac{1}{2} \cdot \tfrac{81}{4}' }
+  stem: |
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    Let $u = {{u}}$, so ${{dx}}$. The limits become $u = {{ua}}$ and $u = {{ub}}$, and the integral is
+    $${{c}}\int_{ {{ua}} }^{ {{ub}} } u^{ {{p}} }\,du = {{ev}} = {{ans}}.$$
+  verify: |
+    def answers(k, a, b, f, u, ua, ub, c, p, ans, dx, ev):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), (x, a, b))}
+
+- id: spec.integration.substitution.root-with-a-constant-factor
+  title: "A Root or Power Underneath, Fixing a Constant Factor"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { k: 'x**2/sqrt(x**3 + 1)', f: '\frac{x^2}{\sqrt{x^3 + 1}}', u: 'x^3 + 1', du: '3x^2\,dx', ans: '\frac{2}{3}\sqrt{x^3 + 1} + C', mid: '\frac{1}{3}\int u^{-1/2}\,du = \frac{1}{3} \cdot 2u^{1/2} + C' }
+    - { k: 'x/sqrt(x**2 + 4)', f: '\frac{x}{\sqrt{x^2 + 4}}', u: 'x^2 + 4', du: '2x\,dx', ans: '\sqrt{x^2 + 4} + C', mid: '\frac{1}{2}\int u^{-1/2}\,du = \frac{1}{2} \cdot 2u^{1/2} + C' }
+    - { k: 'x**3/sqrt(x**4 + 9)', f: '\frac{x^3}{\sqrt{x^4 + 9}}', u: 'x^4 + 9', du: '4x^3\,dx', ans: '\frac{1}{2}\sqrt{x^4 + 9} + C', mid: '\frac{1}{4}\int u^{-1/2}\,du = \frac{1}{4} \cdot 2u^{1/2} + C' }
+    - { k: 'x/(x**2 + 1)**3', f: '\frac{x}{(x^2 + 1)^3}', u: 'x^2 + 1', du: '2x\,dx', ans: '-\frac{1}{4(x^2 + 1)^2} + C', mid: '\frac{1}{2}\int u^{-3}\,du = \frac{1}{2} \cdot \frac{u^{-2}}{-2} + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [0.2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = {{u}}$, so $du = {{du}}$. The numerator times $dx$ is that, divided by a constant, so the integral is a constant times a power of $u$:
+    $$\int {{f}}\,dx = {{mid}} = {{ans}}.$$
+  verify: |
+    def answers(k, f, u, du, ans, mid):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x)}
+
+- id: spec.integration.substitution.tan-inside-with-sec-squared
+  title: "A Function of tan x Times sec²x"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { k: 'sec(x)**2*tan(x)**3', f: '\sec^2 x\tan^3 x', ans: '\frac{\tan^4 x}{4} + C', mid: '\int u^3\,du = \frac{u^4}{4} + C' }
+    - { k: 'sec(x)**2*exp(tan(x))', f: 'e^{\tan x}\sec^2 x', ans: 'e^{\tan x} + C', mid: '\int e^u\,du = e^u + C' }
+    - { k: 'sec(x)**2*sqrt(tan(x))', f: '\sec^2 x\sqrt{\tan x}', ans: '\frac{2}{3}\tan^{3/2} x + C', mid: '\int u^{1/2}\,du = \frac{2}{3}u^{3/2} + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [0.1, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = \tan x$, so $du = \sec^2 x\,dx$. The integral becomes a standard one in $u$:
+    $$\int {{f}}\,dx = {{mid}} = {{ans}}.$$
+  verify: |
+    def answers(k, f, ans, mid):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x)}
+
+- id: spec.integration.substitution.inner-root-or-log
+  title: "Substituting for √x or ln x"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { k: 'cos(sqrt(x))/sqrt(x)', f: '\frac{\cos\sqrt{x}}{\sqrt{x}}', u: '\sqrt{x}', du: '\frac{1}{2\sqrt{x}}\,dx', ans: '2\sin\sqrt{x} + C', step: '$, so $\dfrac{dx}{\sqrt{x}} = 2\,du', mid: '2\int \cos u\,du = 2\sin u + C' }
+    - { k: 'exp(sqrt(x))/sqrt(x)', f: '\frac{e^{\sqrt{x}}}{\sqrt{x}}', u: '\sqrt{x}', du: '\frac{1}{2\sqrt{x}}\,dx', ans: '2e^{\sqrt{x}} + C', step: '$, so $\dfrac{dx}{\sqrt{x}} = 2\,du', mid: '2\int e^u\,du = 2e^u + C' }
+    - { k: 'sin(sqrt(x))/sqrt(x)', f: '\frac{\sin\sqrt{x}}{\sqrt{x}}', u: '\sqrt{x}', du: '\frac{1}{2\sqrt{x}}\,dx', ans: '-2\cos\sqrt{x} + C', step: '$, so $\dfrac{dx}{\sqrt{x}} = 2\,du', mid: '2\int \sin u\,du = -2\cos u + C' }
+    - { k: 'log(x)**4/x', f: '\frac{(\ln x)^4}{x}', u: '\ln x', du: '\frac{1}{x}\,dx', ans: '\frac{(\ln x)^5}{5} + C', step: '', mid: '\int u^4\,du = \frac{u^5}{5} + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [0.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = {{u}}$, so $du = {{du}}{{step}}$. The rest of the integrand is a function of $u$ alone:
+    $$\int {{f}}\,dx = {{mid}} = {{ans}}.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers(k, f, u, du, ans, step, mid):
+        x = symbols("x", positive=True)
+        return {"a": integrate(sympify(k, locals={"x": x}), x).replace(log, ln)}
+
+- id: spec.integration.substitution.x-times-root-of-x-minus-one
+  title: "Integrating x√(x − 1)"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Substitutions that replace x"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Find $\displaystyle\int x\sqrt{x - 1}\,dx$ for $x \ge 1$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{2}{5}(x - 1)^{5/2} + \frac{2}{3}(x - 1)^{3/2} + C', vars: { x: { domain: [1.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = x - 1$, so $du = dx$ and $x = u + 1$:
+    $$\int (u + 1)u^{1/2}\,du = \int \left(u^{3/2} + u^{1/2}\right)du = \tfrac{2}{5}u^{5/2} + \tfrac{2}{3}u^{3/2} + C.$$
+    So the integral is $\tfrac{2}{5}(x - 1)^{5/2} + \tfrac{2}{3}(x - 1)^{3/2} + C$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        F = integrate(x*sqrt(x - 1), x)
+        if isinstance(F, Piecewise):
+            F = F.args[0][0]
+        return {"a": F}
+
+- id: spec.integration.substitution.exponential-over-a-square
+  title: "Integrating eˣ/(1 + eˣ)²"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1360
+  responseSkills: { calculation: 1310 }
+  stem: |
+    Find $\displaystyle\int \frac{e^x}{(1 + e^x)^2}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{1}{1 + e^x} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = 1 + e^x$, so $du = e^x\,dx$:
+    $$\int \frac{du}{u^2} = -\frac{1}{u} + C = -\frac{1}{1 + e^x} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(exp(x)/(1 + exp(x))**2, x)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: split x³ = x²·x, so u = x² + 1 takes x dx and x² becomes u − 1; nearest anchor: tape vowels together and arrange (1450), two ideas combined.
+- id: spec.integration.substitution.x-cubed-times-root
+  title: "Integrating x³√(x² + 1)"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Substitutions that replace x"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    Find $\displaystyle\int x^3\sqrt{x^2 + 1}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{1}{5}(x^2 + 1)^{5/2} - \frac{1}{3}(x^2 + 1)^{3/2} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = x^2 + 1$, so $du = 2x\,dx$ and $x^2 = u - 1$. Write $x^3\,dx = x^2 \cdot x\,dx = (u - 1)\cdot\tfrac{1}{2}\,du$:
+    $$\tfrac{1}{2}\int (u - 1)u^{1/2}\,du = \tfrac{1}{5}u^{5/2} - \tfrac{1}{3}u^{3/2} + C.$$
+    So the integral is $\tfrac{1}{5}(x^2 + 1)^{5/2} - \tfrac{1}{3}(x^2 + 1)^{3/2} + C$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": integrate(x**3*sqrt(x**2 + 1), x)}
+
+# Rating: an odd power of cos: keep one cos x for du and turn cos²x into 1 − sin²x; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.substitution.cos-cubed-sin-fourth
+  title: "Integrating cos³x sin⁴x"
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Choosing a substitution"
+  rating: 1440
+  responseSkills: { calculation: 1390, synthesis: 1420 }
+  stem: |
+    Find $\displaystyle\int \cos^3 x\sin^4 x\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{\sin^5 x}{5} - \frac{\sin^7 x}{7} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Write $\cos^3 x = \cos x\,(1 - \sin^2 x)$. With $u = \sin x$, $du = \cos x\,dx$:
+    $$\int (1 - u^2)u^4\,du = \frac{u^5}{5} - \frac{u^7}{7} + C.$$
+    So the integral is $\dfrac{\sin^5 x}{5} - \dfrac{\sin^7 x}{7} + C$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(cos(x)**3*sin(x)**4, x)}
+
+# Rating: sin 2x = 2 sin x cos x is exactly −d/dx(1 + cos²x), which has to be noticed; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.substitution.sin-2x-times-root
+  title: "Integrating sin 2x √(1 + cos²x)"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1450
+  responseSkills: { calculation: 1400 }
+  stem: |
+    Find $\displaystyle\int \sin 2x\sqrt{1 + \cos^2 x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{2}{3}(1 + \cos^2 x)^{3/2} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = 1 + \cos^2 x$. Then $du = -2\cos x\sin x\,dx = -\sin 2x\,dx$, so
+    $$\int -\sqrt{u}\,du = -\tfrac{2}{3}u^{3/2} + C = -\tfrac{2}{3}(1 + \cos^2 x)^{3/2} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": integrate(sin(2*x)*sqrt(1 + cos(x)**2), x)}
+
+# Rating: u = 2 − x reverses the limits and turns x into 2 − u; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.integration.substitution.x-times-tenth-power
+  title: "Integrating x(2 − x)¹⁰ From 0 to 2"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Find $\displaystyle\int_0^2 x(2 - x)^{10}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1024}{33}' }
+  solution: |
+    Let $u = 2 - x$, so $du = -dx$ and $x = 2 - u$. The limits $x = 0, 2$ become $u = 2, 0$:
+    $$\begin{aligned} \int_2^0 -(2 - u)u^{10}\,du &= \int_0^2 \left(2u^{10} - u^{11}\right)du \\ &= \frac{2^{12}}{11} - \frac{2^{12}}{12} = \frac{1024}{33}. \end{aligned}$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(x*(2 - x)**10, (x, 0, 2))}
+
+# Rating: rewrite sec⁴x as sec²x(1 + tan²x), then u = tan x; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.substitution.sec-to-the-fourth
+  title: "Integrating sec⁴x"
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Choosing a substitution"
+  rating: 1460
+  responseSkills: { calculation: 1410, synthesis: 1440 }
+  stem: |
+    Find $\displaystyle\int \sec^4 x\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\tan x + \frac{\tan^3 x}{3} + C', vars: { x: { domain: [-1.2, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $\sec^4 x = \sec^2 x\,(1 + \tan^2 x)$. With $u = \tan x$, $du = \sec^2 x\,dx$:
+    $$\int (1 + u^2)\,du = u + \frac{u^3}{3} + C = \tan x + \frac{\tan^3 x}{3} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sec(x)**4, x)}
+
+# Rating: 1/x² is −d/dx(1/x), so u = 1 + 1/x; the inner function is not a polynomial; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.integration.substitution.root-of-one-plus-reciprocal
+  title: "Integrating √(1 + 1/x)/x²"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1470
+  responseSkills: { calculation: 1420 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{x^2}\sqrt{1 + \frac{1}{x}}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{2}{3}\left(1 + \frac{1}{x}\right)^{3/2} + C', vars: { x: { domain: [0.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = 1 + \dfrac{1}{x}$, so $du = -\dfrac{1}{x^2}\,dx$:
+    $$\int -\sqrt{u}\,du = -\tfrac{2}{3}u^{3/2} + C = -\tfrac{2}{3}\left(1 + \tfrac{1}{x}\right)^{3/2} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": integrate(sqrt(1 + 1/x)/x**2, x)}
+
+# Rating: a given substitution x = sin θ, with the limits and dx to convert and a double-angle step; the given substitution lowers it; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: spec.integration.substitution.quarter-circle-piece
+  title: "Integrating √(1 − x²) From 0 to 1/2 With x = sin θ"
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Substitutions that replace x"
+  rating: 1450
+  responseSkills: { calculation: 1400, synthesis: 1430 }
+  stem: |
+    Use the substitution $x = \sin\theta$ to find $\displaystyle\int_0^{1/2} \sqrt{1 - x^2}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{12} + \frac{\sqrt{3}}{8}', form: [exact] }
+  solution: |
+    $dx = \cos\theta\,d\theta$, and the limits $x = 0, \tfrac{1}{2}$ become $\theta = 0, \tfrac{\pi}{6}$. For these $\theta$, $\cos\theta \ge 0$, so $\sqrt{1 - \sin^2\theta} = \cos\theta$:
+    $$\begin{aligned} \int_0^{\pi/6} \cos^2\theta\,d\theta &= \left[\frac{\theta}{2} + \frac{\sin 2\theta}{4}\right]_0^{\pi/6} \\ &= \frac{\pi}{12} + \frac{\sqrt{3}}{8}. \end{aligned}$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sqrt(1 - x**2), (x, 0, Rational(1, 2)))}
+
+# Rating: e^{2x} = eˣ·eˣ, one eˣ goes with dx and the other becomes u − 1; the same move as x³√(x² + 1) in a new setting; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.substitution.exponential-times-root
+  title: "Integrating e²ˣ√(1 + eˣ)"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Substitutions that replace x"
+  rating: 1480
+  responseSkills: { calculation: 1430 }
+  stem: |
+    Find $\displaystyle\int e^{2x}\sqrt{1 + e^x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{2}{5}(1 + e^x)^{5/2} - \frac{2}{3}(1 + e^x)^{3/2} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = 1 + e^x$, so $du = e^x\,dx$ and $e^x = u - 1$. Write $e^{2x}\,dx = e^x \cdot e^x\,dx = (u - 1)\,du$:
+    $$\int (u - 1)u^{1/2}\,du = \tfrac{2}{5}u^{5/2} - \tfrac{2}{3}u^{3/2} + C.$$
+    So the integral is $\tfrac{2}{5}(1 + e^x)^{5/2} - \tfrac{2}{3}(1 + e^x)^{3/2} + C$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": integrate(exp(2*x)*sqrt(1 + exp(x)), x)}
+
+# Rating: a proof with the method stated: substitute u = −x, swap the limits and use f(−u) = −f(u); nearest anchor: the angle between two vectors from |a − b| (1450), less for the stated method.
+- id: spec.integration.substitution.odd-function-integral-is-zero
+  title: "An Odd Function Integrates to 0 From −a to a"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1420
+  responseSkills: { reasoning: 1410, proof: 1410, clarity: 1370 }
+  stem: |
+    A function $f$ has $f(-x) = -f(x)$ for every $x$. Use the substitution $u = -x$ to prove that for any $a > 0$,
+    $$\int_{-a}^{0} f(x)\,dx = -\int_0^{a} f(x)\,dx,$$
+    and hence that $\displaystyle\int_{-a}^{a} f(x)\,dx = 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: sub, description: "Substitutes u = −x with du = −dx and new limits u = a and u = 0", points: 1, dimension: reasoning }
+          - { id: odd, description: "Uses f(−u) = −f(u) and swaps the limits to reach −(integral of f from 0 to a)", points: 2, dimension: reasoning }
+          - { id: hence, description: "Splits the integral from −a to a at 0 and concludes it is 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $u = -x$, so $du = -dx$. When $x = -a$, $u = a$; when $x = 0$, $u = 0$. So
+    $$\int_{-a}^{0} f(x)\,dx = \int_a^0 f(-u)(-du) = \int_0^a f(-u)\,du.$$
+    Since $f(-u) = -f(u)$, this is $-\displaystyle\int_0^a f(u)\,du$, which is $-\displaystyle\int_0^a f(x)\,dx$: the letter used for the variable doesn't change the value.
+
+    Then $\displaystyle\int_{-a}^{a} f(x)\,dx = \int_{-a}^{0} f(x)\,dx + \int_0^{a} f(x)\,dx = 0$.
+
+# ─────────────── Tier 4 ───────────────
+# Rating: the derivative of √x is not a factor, so x and dx must be written in u: x = (u − 1)², dx = 2(u − 1) du; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.substitution.root-of-one-plus-root-x
+  title: "Integrating √(1 + √x)"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Substitutions that replace x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find $\displaystyle\int \sqrt{1 + \sqrt{x}}\,dx$ for $x \ge 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{4}{5}(1 + \sqrt{x})^{5/2} - \frac{4}{3}(1 + \sqrt{x})^{3/2} + C', vars: { x: { domain: [0.2, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = 1 + \sqrt{x}$. The derivative of $\sqrt{x}$ isn't a factor, so write $x$ in terms of $u$ instead: $x = (u - 1)^2$, so $dx = 2(u - 1)\,du$. Then
+    $$\begin{aligned} \int \sqrt{u}\cdot 2(u - 1)\,du &= \int \left(2u^{3/2} - 2u^{1/2}\right)du \\ &= \tfrac{4}{5}u^{5/2} - \tfrac{4}{3}u^{3/2} + C. \end{aligned}$$
+    So the integral is $\tfrac{4}{5}(1 + \sqrt{x})^{5/2} - \tfrac{4}{3}(1 + \sqrt{x})^{3/2} + C$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": integrate(sqrt(1 + sqrt(x)), x)}
+
+# Rating: write tan x sec³x as sec²x · (sec x tan x) and see sec x tan x as the derivative of sec x, so u = sec x; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.substitution.tan-times-sec-cubed
+  title: "Integrating tan x sec³x From 0 to π/3"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi/3} \tan x\sec^3 x\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{7}{3}' }
+  solution: |
+    By the quotient rule, $\dfrac{d}{dx}\sec x = \dfrac{\sin x}{\cos^2 x} = \sec x\tan x$. So write the integrand as $\sec^2 x \cdot \sec x\tan x$ and let $u = \sec x$, $du = \sec x\tan x\,dx$. The limits become $u = 1$ and $u = 2$:
+    $$\int_1^2 u^2\,du = \frac{8 - 1}{3} = \frac{7}{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(tan(x)*sec(x)**3, (x, 0, pi/3))}
+
+# Rating: 1 + ln x has to be recognized as the derivative of the product x ln x; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.substitution.derivative-of-x-ln-x
+  title: "Integrating (1 + ln x)(x ln x)³"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Choosing a substitution"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find $\displaystyle\int (1 + \ln x)(x\ln x)^3\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{(x\ln x)^4}{4} + C', vars: { x: { domain: [0.5, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    By the product rule, $\dfrac{d}{dx}(x\ln x) = \ln x + x\cdot\dfrac{1}{x} = 1 + \ln x$. So let $u = x\ln x$, $du = (1 + \ln x)\,dx$:
+    $$\int u^3\,du = \frac{u^4}{4} + C = \frac{(x\ln x)^4}{4} + C.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": integrate((1 + log(x))*(x*log(x))**3, x).replace(log, ln)}
+
+# Rating: factor cos 2x = (cos x − sin x)(cos x + sin x), cancel, and see cos x − sin x as the derivative of the denominator's base; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.substitution.cos-2x-over-a-cube
+  title: "Integrating cos 2x/(sin x + cos x)³"
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Choosing a substitution"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1550 }
+  stem: |
+    Find $\displaystyle\int \frac{\cos 2x}{(\sin x + \cos x)^3}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{1}{\sin x + \cos x} + C', vars: { x: { domain: [-0.5, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $\cos 2x = \cos^2 x - \sin^2 x = (\cos x - \sin x)(\cos x + \sin x)$, so the integrand is $\dfrac{\cos x - \sin x}{(\sin x + \cos x)^2}$.
+
+    Let $u = \sin x + \cos x$, so $du = (\cos x - \sin x)\,dx$:
+    $$\int \frac{du}{u^2} = -\frac{1}{u} + C = -\frac{1}{\sin x + \cos x} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = cancel(expand_trig(cos(2*x))/(sin(x) + cos(x))**3)
+        return {"a": integrate(f, x)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: the substitution u = π/2 − x swaps sin and cos, so the integral equals its partner and the two add to π/2; no direct method exists; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.integration.substitution.huge-power-ratio
+  title: "Integrating sin²⁰²⁶x/(sin²⁰²⁶x + cos²⁰²⁶x) From 0 to π/2"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi/2} \frac{\sin^{2026} x}{\sin^{2026} x + \cos^{2026} x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{4}', form: [exact] }
+  solution: |
+    Call the integral $I$. Substitute $u = \tfrac{\pi}{2} - x$: $du = -dx$, the limits swap, and $\sin x = \cos u$, $\cos x = \sin u$. So
+    $$I = \int_0^{\pi/2} \frac{\cos^{2026} u}{\cos^{2026} u + \sin^{2026} u}\,du.$$
+    Adding the two forms of $I$, the numerators add to the denominator:
+    $$2I = \int_0^{\pi/2} 1\,dx = \frac{\pi}{2},$$
+    so $I = \dfrac{\pi}{4}$.
+  verify: |
+    import mpmath
+    def answers():
+        mpmath.mp.dps = 30
+        f = lambda t: mpmath.sin(t)**2026/(mpmath.sin(t)**2026 + mpmath.cos(t)**2026)
+        v = mpmath.quad(f, mpmath.linspace(0, mpmath.pi/2, 41))
+        return {"a": Float(str(v), 30)}
+
+# Rating: u = π − x turns x into π − x and gives I = (π/2)·∫ sin x cos²x, then a second substitution; an untaught idea; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.substitution.x-times-sin-cos-squared
+  title: "Integrating x sin x cos²x From 0 to π"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi} x\sin x\cos^2 x\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+  solution: |
+    Call it $I$ and substitute $u = \pi - x$. Then $\sin x = \sin u$, $\cos^2 x = \cos^2 u$ and the limits swap, so
+    $$I = \int_0^{\pi} (\pi - u)\sin u\cos^2 u\,du = \pi\int_0^{\pi} \sin u\cos^2 u\,du - I.$$
+    So $2I = \pi\displaystyle\int_0^{\pi} \sin u\cos^2 u\,du$. With $v = \cos u$, $dv = -\sin u\,du$, that integral is $\displaystyle\int_{-1}^{1} v^2\,dv = \frac{2}{3}$. So $2I = \dfrac{2\pi}{3}$ and $I = \dfrac{\pi}{3}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(x*sin(x)*cos(x)**2, (x, 0, pi))}
+
+# Rating: no factor is the derivative of anything inside; the idea is x = tan θ, which turns 1 + x² into sec²θ; untaught; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.substitution.tan-substitution-unprompted
+  title: "Integrating 1/(1 + x²)^(3/2) From 0 to 1"
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Substitutions that replace x"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    Find $\displaystyle\int_0^1 \frac{1}{(1 + x^2)^{3/2}}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{2}}{2}', form: [exact] }
+  solution: |
+    Let $x = \tan\theta$, so $dx = \sec^2\theta\,d\theta$ and $1 + x^2 = \sec^2\theta$. The limits become $\theta = 0$ and $\theta = \tfrac{\pi}{4}$, where $\sec\theta > 0$, so $(1 + x^2)^{3/2} = \sec^3\theta$:
+    $$\int_0^{\pi/4} \frac{\sec^2\theta}{\sec^3\theta}\,d\theta = \int_0^{\pi/4} \cos\theta\,d\theta = \sin\frac{\pi}{4} = \frac{\sqrt{2}}{2}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((1 + x**2)**Rational(-3, 2), (x, 0, 1))}
+
+# Rating: the substitution x = sin²θ, which nobody suggests, clears the root, then a square identity; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.integration.substitution.root-of-x-over-one-minus-x
+  title: "Integrating √(x/(1 − x)) From 0 to 1/2"
+  skills: { primary: spec.integration.substitution, secondary: [spec.integration.trig-identities] }
+  subsection: "Substitutions that replace x"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    Find $\displaystyle\int_0^{1/2} \sqrt{\frac{x}{1 - x}}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{4} - \frac{1}{2}', form: [exact] }
+  solution: |
+    Let $x = \sin^2\theta$ with $0 \le \theta \le \tfrac{\pi}{4}$. Then $1 - x = \cos^2\theta$, $dx = 2\sin\theta\cos\theta\,d\theta$, and the root is $\dfrac{\sin\theta}{\cos\theta}$. So
+    $$\begin{aligned} \int_0^{\pi/4} \frac{\sin\theta}{\cos\theta}\cdot 2\sin\theta\cos\theta\,d\theta &= \int_0^{\pi/4} (1 - \cos 2\theta)\,d\theta \\ &= \frac{\pi}{4} - \frac{1}{2}. \end{aligned}$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sqrt(x/(1 - x)), (x, 0, Rational(1, 2)))}
+
+# Rating: u = 1/x maps [1/2, 2] onto itself and turns the integral into minus itself; a genuine idea in an unfamiliar setting; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.integration.substitution.reciprocal-maps-interval-to-itself
+  title: "Integrating sin(x − 1/x)/x From 1/2 to 2"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    Find $\displaystyle\int_{1/2}^{2} \frac{1}{x}\sin\left(x - \frac{1}{x}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0' }
+  solution: |
+    Call it $I$ and substitute $x = \dfrac{1}{u}$, so $dx = -\dfrac{1}{u^2}\,du$. The limits $x = \tfrac{1}{2}, 2$ become $u = 2, \tfrac{1}{2}$, and $x - \dfrac{1}{x} = \dfrac{1}{u} - u$:
+    $$\begin{aligned} I &= \int_2^{1/2} u\sin\left(\frac{1}{u} - u\right)\left(-\frac{1}{u^2}\right)du \\ &= \int_{1/2}^{2} \frac{1}{u}\sin\left(\frac{1}{u} - u\right)du. \end{aligned}$$
+    Since $\sin(-\theta) = -\sin\theta$, this is $-\displaystyle\int_{1/2}^{2} \frac{1}{u}\sin\left(u - \frac{1}{u}\right)du = -I$. So $I = -I$, and $I = 0$.
+  verify: |
+    import mpmath
+    def answers():
+        mpmath.mp.dps = 30
+        v = mpmath.quad(lambda t: mpmath.sin(t - 1/t)/t, [0.5, 1, 2])
+        return {"a": Float(str(v), 30)}

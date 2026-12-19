@@ -23,6 +23,7 @@
   - [5.1 Student ability θ](#51-student-ability-θ)
   - [5.2 Displayed numbers (everything is visible)](#52-displayed-numbers-everything-is-visible)
   - [5.3 Placement](#53-placement)
+  - [5.3a Year groups, the Year 12 fog and WACE Rewind](#53a-year-groups-the-year-12-fog-and-wace-rewind)
   - [5.4 Ranks](#54-ranks)
   - [5.5 Roll-up: section, unit, course](#55-roll-up-section-unit-course)
   - [5.6 Response skills](#56-response-skills)
@@ -44,6 +45,7 @@
   - [8.5 Daily problem](#85-daily-problem)
   - [8.5a Revision](#85a-revision)
   - [8.6 Monthly problems (Tier 6)](#86-monthly-problems-tier-6)
+  - [8.7 Past papers](#87-past-papers)
 - [9. Answer checking (client-side)](#9-answer-checking-client-side)
   - [9.1 Design: numeric sampling + form rules + typed comparators](#91-design-numeric-sampling--form-rules--typed-comparators)
   - [9.2 Checker spec (per answer)](#92-checker-spec-per-answer)
@@ -257,7 +259,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Terms defined in other skills' tutorials link there instead of being redefined.
 - All defined terms feed a course **glossary**. Wherever a glossary term appears in a tutorial, question or solution, hovering or tapping it shows the definition. **Implemented:** the first mention of each term (or its plural) in any rendered text is underlined with a dotted line; hover, tap or keyboard focus shows the term and its definition. In a question or tutorial whose section defines a longer term containing an earlier one, a bare mention means the section's own term: in Matrices, "inverse" shows the definition of *inverse matrix*, not the logic term *inverse*. A student's own written answer gets no hovers.
 - Use WA/WACE notation and conventions (cis θ, $\binom{n}{r}$ and ${}^nC_r$, column vectors, i/j/k), matching how exams and markers write.
-- Use WA terminology everywhere (tutorials, questions, solutions, titles, skill and subsection names): the words of the SCSA syllabus and of WA textbooks and exams. Gradient, not slope (except where the syllabus says slope field); mean line, not midline; auxiliary angle method, not harmonic form or R-form; dilation, not stretch; angle at the center and angle at the circumference, not central and inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; modulus of $z$, not absolute value; $\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid; maths, not math. American spelling still applies to ordinary words.
+- Use WA terminology everywhere (tutorials, questions, solutions, titles, skill and subsection names): the words of the SCSA syllabus and of WA textbooks and exams. Gradient, not slope (except where the syllabus says slope field); mean line, not midline; auxiliary angle method, not harmonic form or R-form; dilation, not stretch; angle at the center and angle at the circumference, not central and inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; modulus of $z$, not absolute value; $\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid; maths, not math. American spelling still applies to ordinary words; the content build names British spellings (metres, centre, modelled, -ise verbs) in questions and tutorials, with the fix. Past papers are the exception: they keep SCSA's wording and spelling (§8.7).
 
 **Structure** (fixed headings, so tutorials feel consistent):
 1. **Key ideas**: definitions, results and formulas, each stated precisely, with proofs where the syllabus asks for them.
@@ -347,6 +349,31 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 - On first opening a skill, θ is set to the **floor of the starting tier's band** (e.g. Tier 4 → 1550) and then updates at normal speed. There is no per-skill tier chooser.
 - At any time the student can **drop a tier**. This is a **non-destructive selection shift**: θ, rank and gates are untouched, and question selection (§5.7) targets the tier below the one θ currently sits in. The student can switch it off at any time. θ keeps updating normally, and easier questions naturally give smaller gains.
 - Placement sets θ only. **Gate counts start at zero**, so placement alone never grants a rank.
+- Onboarding also asks the student's **Year** (§5.3a).
+
+### 5.3a Year groups, the Year 12 fog and WACE Rewind
+**Year groups**
+- Stored on the profile with the school year they apply to: `yearGroup: { year: 10 | 11 | 12, schoolYear, start }`. `start` is the student's questions answered and XP when it was stored (for WACE Rewind).
+- **Onboarding** asks **Year 10**, **Year 11** or **Year 12**. **Settings › General › Year** corrects it (tip: "Moves up at the end of each school year").
+- **Students who joined before this** aren't asked: their year comes from where their onboarding mark is from (Year 12 marks: Year 12, else Year 11), for the school year they joined in.
+- **Moving up:** a school year ends on the last day of Term 4 in `content/calendar/<year>.yaml` (about Week 40; without a calendar file, the Friday of Term 4's last week). From the next day, Year 10s become Year 11s and Year 11s become Year 12s. It's applied the first time the student opens the app after that, counted from the stored school year, so a student away for a year moves up the right number of years. A clock set back never moves anyone down.
+- **Year 12s don't change.** They finish school weeks earlier, so nothing happens to them that day.
+- **Year 10s count as Year 11s** wherever a feature has only Year 11 and Year 12: daily and monthly problems (§8.5, §8.6), the fog. Moving from Year 10 to Year 11 has no celebration.
+
+**The Year 12 fog**
+- For Year 10s and Year 11s, Year 12 units on their own map are **silhouettes**: blank outlines with no names, ranks or progress, under the heading "Year 12".
+- **Map only.** Tutorials, revision, search and links still reach Year 12 skills.
+- **Settings › General › Hide Year 12 on the map**, on by default, with a (?) tip: "Year 12 units show as blank outlines". Not shown to Year 12s. The fog lifts for good on moving up to Year 12.
+
+**WACE Rewind**
+- **When:** the first time a student who was a **Year 11** opens the app after moving up to Year 12. Full screen, shown once (a celebration, §13.11).
+- **WACE Rewind**, labeled "Year 11, 2026", covers the school year just ended:
+  - Questions answered, written answers marked, XP.
+  - Best skills (the three highest ranked) and rank counts ("Gold 4, Silver 9, Bronze 12").
+  - Thinker cards and Axioms, hidden when Show rewards is off (§13).
+- **Share** makes a picture of the card (the share sheet on phones, a download elsewhere).
+- **The Profile keeps it** under the heading WACE Rewind.
+- **Data:** questions and XP are the change in the profile's totals since the year group was stored (a student who joined before that school year sees "Since you joined"). Written answers are the marked jobs created in that school year, from the latest 100 ("100+" when capped). Ranks, cards and Axioms are as they stand on the day. It's worked out once and saved on the profile (`yearReviews`), so the Profile shows the same numbers later. If any read fails, nothing is shown or saved, and it's tried again next visit.
 
 ### 5.4 Ranks
 Ranks per skill: **Unranked → Bronze → Silver → Gold → Platinum → Diamond**. **Diamond = "Mastered".**
@@ -449,7 +476,7 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 ### 6.4 Iterate Mode (implemented)
 A per-course setting for students who find attempt limits stressful (full rules and rationale: `docs/proposal-iterate-mode.md`).
 - **Where:** skill practice and shared problems only. Revision, quizzes, Challenges, the daily, monthly problems and competitive play keep their own rules.
-- **Setting:** **Settings › General › Iterate Mode (Specialist)**, one checkbox per enrolled course (Specialist for now), default off, and asked once in onboarding. Both describe it as "Take your time. Unlimited attempts, but you must get every part right." (in Settings, in the checkbox's (?) tip). Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
+- **Setting:** **Settings › General › Iterate Mode (Specialist)**, one checkbox per enrolled course (Specialist for now), default off, and asked once in onboarding. Both describe it as "Unlimited attempts, but every part must be right" (in Settings, in the checkbox's (?) tip). Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
 - **Locked per question:** read when a question is served and kept with the remembered current question (§16.4d) until it's answered. A change applies from the next question.
 - **Auto-marked:** no **Give up**; unlimited attempts per part. Credit follows the tier's table (§6.2), then keeps falling ×0.9 per attempt to a floor of 0.2. MCQ and multi-select get at most options − 1 attempts, then resolve at the floor (tried MCQ choices are greyed out). An answer the same as an earlier wrong one in that part says **Already tried** and uses no attempt. Wrong attempts say the checker's message and the attempt number ("Not correct. Attempt 4").
 - **θ:** the update is computed as usual, then scaled by its sign: **gains × 0.5, losses × 0.25**, for every skill the question touches (primary, secondary, response skills). Rank gates are unchanged (outcome > 0.6), so Tiers 1–3 count only first-try solves, Tier 4 attempts 1–2 and Tier 5 attempts 1–5. Selection is unchanged.
@@ -465,7 +492,7 @@ A per-course setting for students who find attempt limits stressful (full rules 
 ### 7.1 Formats (all required for the Specialist pilot)
 | Format | Checking |
 |---|---|
-| Numeric | Value with tolerance / significant figures / exact-form rule |
+| Numeric | An exact form, an exact decimal as it is (7.6, not 7.60), or a value that needs rounding rounded to exactly the WACE places: 2 by default, 4 for probabilities, 3 for regression, money always 2 ($12.50, $12.00), or the places the question names. A question can instead require significant figures or an exact form. Measured quantities can require a unit (§9.2) |
 | Expression | Symbolic equivalence by numeric sampling plus form rules (§9) |
 | Complex number | Value equivalence plus required form (Cartesian / polar / exponential); polar and exponential answers need r > 0 and the principal argument, −π < θ ≤ π |
 | Vector / matrix | Componentwise expression checks |
@@ -476,6 +503,8 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Feature-entry | Graphical answers expressed as features: one labeled box per feature (asymptote equations, intercepts, turning points, locus equations), each a set of equations, points or values in any order, with **None** for a feature the graph doesn't have. All must be right; after the part ends, each box shows right or wrong |
 | Multi-part | (a)(b)(c) composed of the above, each part auto-marked |
 | Proof / free-response | LLM rubric marking (§10) |
+
+In every type, a digit followed by e means a multiple of e, never scientific notation: 3e − 2 is 3e − 2, not 0.03.
 
 Graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are handled through **feature-entry**, not drawing. **All formats are implemented.**
 
@@ -547,7 +576,7 @@ An endless adaptive stream for one skill (§5.7).
   | Tier | 1 | 2 | 2 | 3 | 3 | 4 | 4 |
 
 - **One per year group (implemented):** a Year 11 and a Year 12 problem each day, each targeting **the block its year group has just learnt**. Course outlines live in `content/schedules/<course>-y<yearGroup>-<year>.yaml` as blocks of school weeks ("T2 W2" to "T2 W4") and dot points; the build maps dot points to skills and checks them. The school week for a Perth date comes from the calendar files (§8.6), or for a year without one, from the WA rule (Term 1 from the Monday of 1–4 Feb, else the Wednesday of 31 Jan–3 Feb; 10-week terms with 2-week breaks; Early Easter makes Term 1 nine weeks and Term 2 eleven; engine `calendar.ts`, ported from the owner's Connectify). The target is the latest block that has started; in the holidays, the last one before them; in January, the end of the previous year. If that block has no questions yet, the nearest earlier block with questions stands in (labeled "latest with questions"). A year group without an outline revises everything that has questions. A year without its own outline reuses the latest one.
-- The pick is deterministic from the Perth date, course and year group (seeded hash), so it's the same for everyone with no server; its variant and words are seeded the same way. If the day's tier has no question in the target, the nearest tier stands in (lower first). Students default to their year group (from onboarding) and can switch.
+- The pick is deterministic from the Perth date, course and year group (seeded hash), so it's the same for everyone with no server; its variant and words are seeded the same way. If the day's tier has no question in the target, the nearest tier stands in (lower first). Students default to their year group (§5.3a) and can switch.
 - Normal attempt rules for its tier. It updates θ like any other problem.
 - It has a **discussion thread** that is open the whole time (§13.1). The thread isn't linked from the problem screen; students find it through Discussions.
 - A **daily streak** (consecutive days solved) feeds a leaderboard. Because attempts are unlimited, a daily problem counts as solved only at **100%**: full credit on an auto-marked question (every part right first time), or full points on a written one (when its mark arrives). Unlimited attempts: after each one the page offers **Try again** (a written answer once its mark is in), and the solution stays behind **Show solution** until it's solved. Showing it before solving ends that day's chance: the problem is recorded as `revealed` (saved with the daily record; across devices solved beats revealed beats tried), later answers still update θ and XP as practice but never count as solved, and the page says so. The first solve of the day extends the streak and earns the bonus; a solve counts as first-try only if it was the day's first attempt at that problem. The streak lives on the profile and is mirrored to the public profile (`dailyStreak`, `dailyBest`).
@@ -641,6 +670,44 @@ Monthly answers must be **definitely not AI-generated**. Automated AI-text detec
 - AI tools remain fine for learning elsewhere in the app; the rule applies only to monthly answers.
 - Students see the rules and agree to an honor pledge before their first monthly submission.
 
+### 8.7 Past papers
+Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with SCSA's marking key and tagged by skill. Students mark their own papers part by part; the site works out their percentage and how they did on every unit, section and skill. Each new year is added when SCSA publishes it.
+
+**Content** (`content/past-papers/<course>/<year>.yaml`)
+- Sections with SCSA's name, calculator rule, reading and working minutes, weight (% of the exam) and points, all from the cover.
+- Questions keep SCSA's numbering, continuing from Section One into Section Two. Part ids follow the paper: (a), (b)(i) become `a`, `b.i`.
+- Each part: prompt, points, **difficulty**, **skills** (every skill it tests, Unit 4 included) and **key** (SCSA's solution and point allocation, transcribed). SCSA's wording, Australian spelling and hyphenation are kept as printed (metres, centre, modelled, anti-differentiates, co-ordinate), in diagram labels and alt text too, so each paper reads consistently (diagram format keys such as `center:` stay as documented; a British key is reported by name). The point allocation keeps SCSA's criteria as listed: a double-ticked criterion (2 points) is written ✔✔, and none is split or invented to match the points. Diagrams are redrawn as SVG with alt text.
+- **Difficulty** (colored like Tiers 1–5, §16.1), rated broadly for a well-prepared Year 12 Specialist student: **Trivial** (one step or recall, such as reading a value off a graph), **Easy** (a routine procedure), **Medium** (several standard steps, or choosing the method), **Hard** (non-routine: linking ideas or long working) or **Discriminator** (the parts that separate the top students: an unfamiliar idea, a subtle proof or justification). Rated per part, since one question often runs from Easy to Discriminator. 2020 to 2025 were rated by Claude.
+- **Errors in SCSA's key:** the corrected answer is shown with a short `keyNote` ("SCSA's key says 3/4; the working gives 4/3"). Points stay as SCSA gave them.
+- **Transcribed from the key**, which reprints each question with its solution. Each year is first compared with its paper (`scripts/compare_past_paper.py`: every sentence and points label); 2020–2025 differ only in a word or two. Where the key draws the answer onto a question's axes, the blank axes come from the paper.
+- **Drafted by a model, reviewed by a person.** `pnpm past-paper-draft <year> <pdf-dir>` sends each section's key and paper PDFs to Gemini (`gemini-3.8-flash`, one request per section) with the schema, the skill list, the diagram format (§9.4) and the 2025 paper as the worked example. The reply goes through the build checks below; the errors go back to the model, up to 3 attempts. A draft that passes is written to `content/past-papers/<course>/<year>.yaml`, one that doesn't goes to the PDF folder. `--fix` starts from the last draft and sends back only the sections that fail the checks (after a check is added, or a reviewer's edit breaks one). The PDFs stay out of the repo. A person then checks the rendered paper against the PDFs: questions, points, diagrams, skills and every `keyNote`. The 2025 paper was transcribed and tagged by Claude; 2020 to 2024 were drafted this way and reviewed by Claude against SCSA's PDFs.
+- **Build checks:** file name, id and year agree; section totals match the cover and weights add to 100; every part has points, a difficulty and existing skills; part ids are unique and in order; every diagram has alt text; maths text passes the same check as questions. Each final answer in the key is rechecked while transcribing; where it's wrong, the part gets a `keyNote`.
+- **Copyright:** every page names SCSA as copyright owner and links SCSA's PDFs of the paper and key. If SCSA asks, the papers come down.
+
+**Pages** (public and prerendered, §16.5b)
+- `/<course>/past-papers`: every paper (year, section points, and signed in, the student's % or "Not marked"), then the results table. Signed out: "Sign in to save your marks and see your results".
+- `/<course>/past-papers/<year>`: Section One and Section Two on one page, each headed with SCSA's name ("Section One: Calculator-free") and labeled "5 minutes reading, 50 minutes working, 45 points, 35% of the exam" and each part's points at the right. **Print** and **Mark my paper** at the top. Parts can be linked (`#q12b`).
+- **Mark my paper:** under each part, its difficulty and skill tags (hidden until now, so the paper gives no hints), the key, and a box "_ / 3" (whole numbers, or halves where SCSA gives them). Section and exam totals stay at the top. **Save** with empty boxes asks: **Count as 0**, **Leave out** or **Cancel**. Parts left out count nowhere.
+- **One record per paper**, editable any time (**Edit marks**). A marked paper shows "2 / 3" beside each part and highlights parts below full points.
+- **Signed out**, visitors can mark and see totals; points are kept in the browser and saved on sign-in unless the account already has that paper, in which case the account's copy wins.
+
+**Results**
+- **A paper's %** is weighted like SCSA's: each section's share of its points × its weight (35 and 65 today). With one section entirely left out, it's that section's %, labeled "Section One only".
+- **A skill, section or unit:** points earned / available over every part tagged with it, across marked papers. A part tagged with two skills counts in full for both.
+- **The table:** "Exam average", "Calculator-free" and "Calculator-assumed" as labels, then the % for each difficulty with points marked ("Trivial 96%", "Discriminator 31%"), then every unit, section and skill in syllabus order with "earned / available" and %. Untested skills show "–". The % header lists the skills alone, weakest first, then strongest first, then back to syllabus order. A skill with under **6 points available** is muted and sorts last, so it never ranks as a strength or weakness.
+- **Practice** on each skill with questions: Exam revision (§8.5a) for that skill, Easy under 50%, Hard otherwise.
+- Past papers don't move θ, XP or achievements: self-marked points aren't evidence.
+
+**Where it's linked**
+- **Past papers** in the signed-out header, the home page's What's covered and the footer.
+- A **Past papers** tile above the map for **Year 12s only** (§5.3a), with "4 of 6 marked", or the number of papers before any are marked.
+- **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, in descending order: newest paper first, and within a paper the last question first (2020 Question 19(b), 19(a), …, 1(a), then 2019) (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, difficulty, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list (or, for a skill with neither page, its newest part on the paper). Not on the signed-in skill page.
+- **Search:** titles like "2024 WACE Mathematics Specialist Exam and Marking Key", `LearningResource` structured data with SCSA as copyright holder, plain visible copy (§16.5b), listed in the sitemap.
+
+**Storage:** `users/{uid}/pastPapers/{course}`: `papers.<year>.parts` maps `"<question>.<part>"` to points, only for parts entered, with `updated`. Results are computed in the browser. Saving one paper updates only that paper's field, and a failed read never saves over the document.
+
+**Not included:** timed sittings on screen, automatic checking, Methods papers, papers before 2020, school trial exams.
+
 ---
 
 ## 9. Answer checking (client-side)
@@ -673,6 +740,10 @@ answer:
   form: [exact, simplified-fraction]
 ```
 
+Numeric answers also take:
+- **`rounding`**: `probability` (4 decimal places), `regression` (3) or `money` (always exactly 2, an optional $ in front); without it, 2. **`places`** sets them when the question names its own ("to 1 decimal place"); the key is then the exact value (tan⁻¹ 4 in degrees, not 76.0). An exact form always counts (13/2, 5 + 3√3/2). A decimal counts when it's the exact value written as it is (6.5; 6.50 gets "Leave off the trailing zeros"), or, when the value needs rounding, the key rounded to exactly those places (7.60 for 7.598…; 7.6 or 7.598 gets "Round to 2 decimal places"). Money not at 2 places gets "Give money to 2 decimal places". `form: [exact]` still turns decimals away, `sigFigs` replaces this rule, and a key with a `tolerance` (an older hand-rounded key) is compared by value alone.
+- **`unit`**: the answer must end with it (`m`, `cm^2`, `h`, `km/h`, `°`). Written as symbol or word, plain or in \mathrm or \text (6.5m, 6.5 m, 6.5 metres, 60 km h⁻¹). Units aren't converted. A right value with no unit gets "Include the units"; another unit gets "Give the answer in meters"; both use an attempt, as a WACE marker would take the point.
+
 ### 9.3 Parameterized questions
 - **Runtime templates:** parameter ranges plus constraints. The client instantiates random values and computes the key and checker in JS. Used for simple arithmetic-type items, mostly Tiers 1–2.
 - **Pre-generated variants (the default):** concrete variants are written into the question file (about 8–12 per numeric question), each SymPy-verified, and the build renders every variant's figure. A variant may carry its own figure coordinates (parameters starting with `_`, such as `_A: '1.2, -0.8'` and `_view`, used as `A: [{{_A}}]` in the figure; verify code never receives them), so a figure always matches its numbers. Numeric geometry questions have 5 variants each. Chosen over random values per serve: every served instance is checked before it ships, figures stay accurate, and serving, marking and storage only ever handle a variant number. Revisit if logs show students meeting repeats often.
@@ -698,9 +769,9 @@ answer:
   - `ray`: from a point, through another point or at an `angle` in degrees, optionally with an `open` start (Argand loci such as arg(z − 1) = π/4).
   - `region`: the area between `fn` and `fn2` (default the x-axis) from x = a to x = b, shaded (areas and integrals).
   - `slopefield`: short segments of slope dy/dx(x, y) on a grid of spacing `step`, usually with a solution `function` over it.
-  - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); a spacing in π (`pi/2`) labels ticks as fractions of π. A tick at the arrow end of an axis is left off, so its number never sits on the arrowhead. The grid follows the tick spacing.
-- **3D (implemented).** With `projection: { azimuth, elevation }` (default 30° and 20°), points take three coordinates and are drawn in an orthographic view (x toward the viewer and left, y right, z up); the view fits the drawing, so `view` is optional. `axes: { length }` draws x, y and z axes; `vector`, `segment`, `point`, `polygon` (filled for a plane patch), `text`, `line`, `ray`, `parametric` (space curves) and `sphere` (outline and dashed equator) work in 3D. Circles, functions, regions and slope fields are 2D only, and the build says so.
-- The build parses and renders every diagram, for every question variant, and fails on unknown points, bad numbers or unfilled placeholders.
+  - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); tick numbers have a halo in the background color, so they stay readable over a slope field; a spacing in π (`pi/2`) labels ticks as fractions of π. A tick at the arrow end of an axis is left off, so its number never sits on the arrowhead. The grid follows the tick spacing.
+- **3D (implemented).** With `projection: { azimuth, elevation }` (default 30° and 20°), points take three coordinates and are drawn in an orthographic view (x toward the viewer and left, y right, z up); the view fits the drawing, so `view` is optional. `axes: { length }` draws x, y and z axes, and `ticks` (one spacing or `[x, y, z]`) marks and numbers them (numbers above the x and y axes and right of the z axis; a tick at an arrow end is left off); `vector`, `segment`, `point`, `polygon` (filled for a plane patch), `text`, `line`, `ray`, `parametric` (space curves) and `sphere` (outline and dashed equator) work in 3D. Circles, functions, regions and slope fields are 2D only, and the build says so.
+- The build parses and renders every diagram, for every question variant, and fails on unknown points, bad numbers or unfilled placeholders. Both axes share one scale, so it also fails on a diagram over 2.5 times taller than wide: rescale the tall axis (y in hundreds, said in its label). A long axis name widens the drawing rather than being cut off.
 
 ### 9.6 Word variety (implemented)
 Word problems change their story each time, not just their numbers, so they don't read the same twice.
@@ -1382,7 +1453,7 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 
 **Shop designs are simple, elegant geometry** (hexagons, chevrons, rings, outline keys, ripples, bold or dotted paths …) drawn in the student's **color**, so every design suits every color.
 
-**Colors are a separate option from cosmetics.** Each recolors the whole site, light and dark (accent, surfaces, lines and text), and is bought in the Shop's **Colors** tab or unlocked by an Axiom. Colors aren't maths-themed: Forest, Ocean, Rose, Lavender, Sunflower, Teal, Coral, Plum, Slate, Copper, Mint, Crimson, Midnight Blue, and the Axiom colors (Spring, Harbor, Orchid, Glacier, Sunset, Noir, Sakura, Royal, Eclipse). Each is built from a hue, and the build checks every one passes WCAG AA in both modes. The hub keeps its archive look whatever the color.
+**Colors are a separate option from cosmetics.** Each recolors the whole site, light and dark (accent, surfaces, lines and text), and is bought in the Shop's **Colors** tab or unlocked by an Axiom. Colors aren't maths-themed: Forest, Ocean, Rose, Lavender, Sunflower, Teal, Coral, Plum, Slate, Copper, Mint, Crimson, Midnight Blue, and the Axiom colors (Spring, Harbor, Orchid, Glacier, Sunset, Noir, Sakura, Royal, Eclipse). Each is built from a hue, and the build checks every one passes WCAG AA in both modes. Each mode of a color is Light or Dark (Eclipse and Midnight Blue are Dark in both), and difficulty and tier colors (§16.1) use the matching set. **Light mode and dark mode each have their own pick** (Default or any owned color), made in **Shop › Colors** or **Settings › General**; each applies only in its mode, so picking Eclipse for light mode keeps the site dark. Equipping an Axiom's color from its celebration sets it for both. Accounts saved before the split use their one color for both until either pick changes. The hub keeps its archive look whatever the color.
 
 Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms.
 
@@ -1470,7 +1541,7 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
   - theorem levels, institutes built and Conjectures proven;
   - unopened packs per era, packs opened per era and Diamond and Platinum pity counters per era;
   - cards (id → count, foil) and staff slots per institute (slot → card id);
-  - owned cosmetics, unlocked titles and the equipped title, frame, banner, keypad skin, celebration, node theme and showcase;
+  - owned cosmetics, unlocked titles and the equipped title, frame, banner, keypad skin, celebration, node theme, showcase and colors (`theme` for light mode, `themeDark` for dark mode);
   - `lastVisit`: the balance, lifetime Lemmas and Research credited at the end of the last visit to the site, for the hub's **Since last visit** line (§13.11). It is written whenever the page is hidden or closed.
 - **Balance** = `lemmasEarned − lemmasSpent`.
 - **Firestore rules** refuse any write that lowers `lemmasEarned`, `lemmasSpent`, `axiomsProven` or a packs-opened count, or that makes `lemmasSpent` exceed `lemmasEarned`. This is the same guard as XP (§17.2). A purchase raises `lemmasSpent`, so every counter only goes up.
@@ -1488,7 +1559,7 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
   - **Portraits** are served from `/content/cards/portraits/` (copied by `pnpm content`); cards without one show an engraved monogram.
 
 ### 13.11 Screens, layout and motion
-Copy follows §16.1: bare labels, chips and numbers. Full sentences only in learning content (theorem, Axiom and Conjecture statements, card blurbs) and the one-line first-open notes. There is **no sound** anywhere.
+Copy follows §16.1: bare labels, chips and numbers. Full sentences only in learning content (theorem, Axiom and Conjecture statements, card blurbs). The first-open notes follow the tip rule: one phrase, no full stop. There is **no sound** anywhere.
 
 #### Where it lives
 - **Header.** The nav gains **Lemmas** (→ `/lemmas`) after Leaderboards. The ∴ balance sits after the level badge, in short form (**4.56 M∴**), and also links to `/lemmas`.
@@ -1509,7 +1580,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 - **Axioms:** when the first Axiom is reached.
 - **Conjectures:** once Research reaches 250 k∴/day (half the first Conjecture's price per 100 days).
 - **Later:** a final, quiet tab item lists the tabs not yet open as silhouettes with their bare-label condition ("Axioms (7 k∴ earned)"). It disappears once every tab is open.
-- **First-open note:** the first time a tab opens, one marginal sentence says what it's for (e.g. "Institutes earn Lemmas while you're away; cards you place in their slots boost them."). × dismisses it for good, on every device: it's saved to the account (`hubNotes`, add-only) as well as the browser.
+- **First-open note:** the first time a tab opens, one marginal phrase says what it's for, with no full stop (e.g. "Institutes earn Lemmas while you're away, boosted by the cards you place in them"); `copy.test.ts` checks them. × dismisses it for good, on every device: it's saved to the account (`hubNotes`, add-only) as well as the browser.
 - **Keys:** Shift+1–7 switch tabs. Every hub shortcut is off while typing in a field or while a sheet or overlay is open; buttons name theirs in their tooltip ("Max (M)").
 
 #### Buying
@@ -1584,7 +1655,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 Three sub-tabs.
 - **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, frame, title, Lemma icon, name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
 - **Shop:** buyable designs on category shelves, each with its price, **Preview** and **Buy** (**Owned** once bought).
-- **Colors:** every color with a light and a dark swatch, **Buy** or **Equip**, and **Default**; Axiom colors show their condition.
+- **Colors:** every color with a light and a dark swatch, **Buy** or two toggles, **Light** and **Dark**, that equip it for that mode, and **Default** with the same toggles; Axiom colors show their condition.
 - **Preview** opens a sheet with a live sample, and **Buy** is available there:
   - a keypad skin as a working mini keypad;
   - a celebration played on a sample answer, with **Replay**;
@@ -1602,7 +1673,7 @@ Three sub-tabs.
 
 #### Celebration order
 - **On problem screens**, toasts play one at a time in this order: rank-up, achievement, level-up. Each stays **10 seconds**. A full-screen moment (a level tier) waits until **Next** is pressed or the screen is left.
-- **Only one full-screen moment shows at a time.** Several play smallest first, biggest last: level tier, then Axiom, then Conjecture.
+- **Only one full-screen moment shows at a time.** Several play smallest first, biggest last: level tier, then Axiom, then Conjecture, then a WACE Rewind (§5.3a).
 - Axioms and Conjectures are always started by the student's own click in the hub, so they never interrupt a question.
 
 #### The archive look (hub only)
@@ -1626,7 +1697,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom and Conjecture moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
 
 ---
 
@@ -1900,11 +1971,13 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 ### 16.1 Visual identity
 - **Spelling:** all product copy, content (tutorials, questions, solutions, skill names) and code use standard **American** spelling (practice, color, center, factored, modeling). Mathematical notation still follows WACE conventions (§3.1).
 - **Copy is minimal:** labels over sentences, no explanatory filler on screens; show a number or a status rather than describe it.
-- **Non-learning information is data, not sentences.** Design rule, applied everywhere (screens, tutorials, questions, emails): metadata such as dot points, prerequisites, counts, dates, statuses and modes is shown as a bare label, list or chip, never wrapped in a sentence. Write "1.2.2, 1.2.3", not "Dot points 1.2.2 and 1.2.3."; "Local mode: saved in this browser", not "Local mode: progress is saved in this browser."; "No questions yet" with no full stop. Full sentences are reserved for learning content: explanations, worked solutions and feedback.
+- **Non-learning information is data, not sentences.** Design rule, applied everywhere (screens, tutorials, questions, emails): metadata such as dot points, prerequisites, counts, dates, statuses and modes is shown as a bare label, list or chip, never wrapped in a sentence. Write "1.2.2, 1.2.3", not "Dot points 1.2.2 and 1.2.3."; "Local mode: saved in this browser", not "Local mode: progress is saved in this browser."; "No questions yet" with no full stop. Full sentences are reserved for learning content: explanations, worked solutions and the marker's comments on written answers.
 - **Dot separators only between twins.** · may join two separate but related facts about one event that are useful in the same way: "New 2 · Duplicates 1" (one pack's cards), "Diamond by 72 · Platinum by 9" (the pity counters). Only where the two stay on one line: where the layout can split them (the result row's XP and ∴), show them side by side instead. Never use it to string a list of rules, a fact and its caveat, or different kinds of information ("Unlimited attempts · no Give up · θ moves at half speed", "80% · keep?"): use a comma, a line break or a short sentence. Never use •. (· as multiplication in formulas is fine.)
-- **Say it plainly, in as few words as it takes.** A description says what the student needs to know, not every rule behind it: "Take your time. Unlimited attempts, but you must get every part right.", not "Unlimited attempts · no Give up · θ moves at half speed".
+- **Say it plainly, in as few words as it takes.** A description says what the student needs to know, not every rule behind it: "Unlimited attempts, but every part must be right", not "Unlimited attempts · no Give up · θ moves at half speed".
+- **Tips and other non-learning copy are one phrase, with no full stop.** A (?) tip, tooltip, hint or status (answer feedback included: "Incorrect, 1 attempt left", "Include the units", "Round to 2 decimal places") says what a thing does or what happened, never as a string of short sentences: "Moves up at the end of each school year", not "Moves up by itself. It happens at the end of each school year."; "Couldn't save, try again", not "Couldn't save. Try again." It leaves out caveats, exceptions and lists of rules, and anything not directly about the setting or that the student will find out anyway: "Shows Lemmas and packs", not "Shows Lemmas and packs, which you earn either way". `apps/web/src/lib/copy.test.ts` checks every tip written in the app's components, the Lemma hub's notes, every answer checker message and every line the answer card sets: one phrase, no closing full stop, no · or •, American spelling.
 - **Clean and academic:** light theme, minimal, plenty of white space. In the spirit of Khan Academy or Brilliant, but the design is original.
 - Rank colors are the main accent: Unranked gray, Bronze, Silver, Gold, Platinum, Diamond.
+- **Difficulty colors** are one six-step scale, green, blue, amber, orange, red, then violet: Tiers 1 to 6 wherever a tier is a chip (question headers, question lists), and past paper difficulty from Trivial to Discriminator (§8.7) as chips and colored text. There's a light set and a dark set, picked by whether the page is Light or Dark, including under a Shop color (§13.8). Each step is AA as text and as a tinted chip on every color's surfaces. **Tier 6** (the monthly problem) is special: a flowing violet, magenta and amber chip with a soft glow and white text (static with reduced motion).
 - Typography is tuned for math: KaTeX output, and math fields at matching sizes.
 - **Fonts:** STIX Two Text for headings, Inter for text, served from the site itself (Fontsource packages, imported in the root layout), never a font CDN: no extra connections before text shows, and no visitor's address goes to a third party.
 - **Logo:** Euclid's *Elements* I.1, the first proposition of the first mathematics text: two compass arcs raise an equilateral triangle on a given line, and the triangle's three corners make ∴ (therefore). It stands for building from first principles and reasoning to a conclusion, not recall. In the header it sits before the name in the accent color, so dark mode and an equipped color theme recolor it (`lib/components/Logo.svelte`). The favicon is the same drawing in white on an accent-blue (#3157c8) rounded tile (`static/favicon.svg`); `scripts/make-icons.mjs` renders `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180) and the 192 and 512 icons in `site.webmanifest` from it. `static/logo.svg` is the mark alone, in accent blue.
@@ -1985,11 +2058,11 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
-- **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
+- **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
 - **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
-- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark and where it's from (which sets the year group and the starting tier, §5.3), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
+- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
@@ -2067,7 +2140,7 @@ Answer checking, θ updates, rank, gate and roll-up computation, question select
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4), year group and WACE Rewind (§5.3a)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts
@@ -2076,6 +2149,7 @@ users/{uid}/courses/{course}/attempts/{attemptId}        question id/version/var
 users/{uid}/courses/{course}/challenges/{sectionId}      Section Challenge progress
 users/{uid}/courses/{course}/meta/achievements           achievement counters and earned dates (§12.1)
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
+users/{uid}/pastPapers/{course}                          self-marked past paper points per year and part (§8.7)
 users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
 bans/{uid}                               at, until (null: no end), by; monthly problems and leaderboards (§12.2a)

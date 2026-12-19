@@ -2,6 +2,7 @@ import type { BundleSkill, CourseBundle, QuestionT } from "@intellectify/content
 import type { SectionReviews, UnitReviews } from "@intellectify/content/reviews";
 import type { WordLists } from "@intellectify/content/template";
 import type { QuestionIndexEntry } from "@intellectify/content/question-index";
+import { setCalendars } from "./yearGroup";
 export type { QuestionIndexEntry };
 
 export type { BundleSkill, CourseBundle, QuestionT };
@@ -18,6 +19,10 @@ export function loadCourse(fetchFn: Fetch, id: string): Promise<CourseBundle> {
       fetchFn(`/content/${id}/course.json`).then((r) => {
         if (!r.ok) throw new Error(`Course "${id}" not found`);
         return r.json() as Promise<CourseBundle>;
+      }).then((c) => {
+        // The school calendar, for year groups (SPEC §5.3a).
+        setCalendars(c.calendars);
+        return c;
       }),
     );
   }

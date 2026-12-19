@@ -1,0 +1,42 @@
+/** Site colors per mode, and difficulty and tier colors that follow each mode's scheme (SPEC §13.8, §16.1). */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { emptyEquipped, equippedColors, STEP_COLORS } from "@intellectify/engine";
+import { themeCss } from "./cosmetics";
+
+const sunflower = { kind: "theme", hue: 45, sat: 0.8 } as const;
+const midnight = { kind: "theme", hue: 225, sat: 0.5, mode: "dark" } as const;
+const steps = (css: string) => [...css.matchAll(/--step-\d:\s*(#[0-9a-f]{6})/g)].map((m) => m[1]);
+
+describe("step colors", () => {
+  it("app.css has the same light and dark sets as the engine", () => {
+    const css = readFileSync(fileURLToPath(new URL("../app.css", import.meta.url)), "utf8");
+    expect(steps(css)).toEqual([...STEP_COLORS.light, ...STEP_COLORS.dark]);
+  });
+  it("a color gets light steps in light mode and dark steps in dark mode", () => {
+    const css = themeCss(sunflower, sunflower);
+    expect(steps(css)).toEqual([...STEP_COLORS.light, ...STEP_COLORS.dark]);
+    expect(css).toContain("@media not (prefers-color-scheme: dark)");
+  });
+  it("an always-dark color gets dark steps in light mode too", () => {
+    const css = themeCss(midnight, midnight);
+    expect(steps(css)).toEqual([...STEP_COLORS.dark, ...STEP_COLORS.dark]);
+    expect(css).not.toContain("color-scheme:light");
+  });
+});
+
+describe("colors per mode (SPEC §13.8)", () => {
+  it("applies each mode's color only in that mode, and the default where none is picked", () => {
+    expect(themeCss(null, null)).toBe("");
+    const lightOnly = themeCss(sunflower, null);
+    expect(lightOnly).toMatch(/^@media not \(prefers-color-scheme: dark\)\{[^}]*\}\}$/);
+    const darkOnly = themeCss(null, midnight);
+    expect(darkOnly).toMatch(/^@media \(prefers-color-scheme: dark\)\{[^}]*\}\}$/);
+  });
+  it("reads a copy saved before dark mode had its own pick as one color for both", () => {
+    expect(equippedColors({ ...emptyEquipped(), theme: "rose", themeDark: undefined })).toEqual({ light: "rose", dark: "rose" });
+    expect(equippedColors({ ...emptyEquipped(), theme: "rose", themeDark: null })).toEqual({ light: "rose", dark: null });
+    expect(equippedColors({ ...emptyEquipped(), theme: null, themeDark: "eclipse" })).toEqual({ light: null, dark: "eclipse" });
+  });
+});

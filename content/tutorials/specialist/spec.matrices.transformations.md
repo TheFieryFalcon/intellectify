@@ -47,13 +47,13 @@ In the picture, the dashed unit square is mapped by $\begin{bmatrix} 2 & -1 \\ 1
 
 **Dilations.** A **dilation** scales by factor $\lambda_1$ in the $x$-direction and $\lambda_2$ in the $y$-direction: $(x, y) \to (\lambda_1 x, \lambda_2 y)$. The unit vectors go to $(\lambda_1, 0)$ and $(0, \lambda_2)$, so the matrix is $\begin{bmatrix} \lambda_1 & 0 \\ 0 & \lambda_2 \end{bmatrix}$. With $\lambda_1 = \lambda_2 = k$, every distance from the origin is multiplied by $k$.
 
-**Rotations about the origin.** A **rotation** by $\theta$ turns every point anticlockwise through $\theta$ about the origin (a clockwise rotation uses a negative $\theta$). The point $(1, 0)$ turns to $(\cos\theta, \sin\theta)$. The point $(0, 1)$, at $90^\circ$, turns to the angle $90^\circ + \theta$, which is the point $(-\sin\theta, \cos\theta)$. Those are the columns:
+**Rotations about the origin.** A **rotation** by $\theta$ turns every point anticlockwise through $\theta$ about the origin (a clockwise rotation uses a negative $\theta$). The point $(1, 0)$ turns to $(\cos\theta, \sin\theta)$. The point $(0, 1)$, at $90^\circ$, turns to the angle $90^\circ + \theta$, which is the point $(\cos(90^\circ + \theta), \sin(90^\circ + \theta))$. Expanding with the compound angle formulas, $\cos(90^\circ + \theta) = -\sin\theta$ and $\sin(90^\circ + \theta) = \cos\theta$, so the image is $(-\sin\theta, \cos\theta)$. Those are the columns:
 $$R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}.$$
 For example, $R_{90^\circ} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$.
 
 **Reflections in lines through the origin.** A **reflection** maps each point to its mirror image in a line, the mirror line. Take the mirror line through the origin at angle $\theta$ to the positive $x$-axis, that is $y = x\tan\theta$. A reflection keeps each point's distance from the origin, and puts it as far past the mirror as it was before it.
 - $(1, 0)$ is at angle $0$, which is $\theta$ before the mirror. Its image is $\theta$ past the mirror, at angle $2\theta$: the point $(\cos 2\theta, \sin 2\theta)$.
-- $(0, 1)$ is at angle $90^\circ$, which is $90^\circ - \theta$ past the mirror. Its image is $90^\circ - \theta$ before the mirror, at angle $2\theta - 90^\circ$: the point $(\sin 2\theta, -\cos 2\theta)$.
+- $(0, 1)$ is at angle $90^\circ$, which is $90^\circ - \theta$ past the mirror. Its image is $90^\circ - \theta$ before the mirror, at angle $2\theta - 90^\circ$. By the compound angle formulas, $\cos(2\theta - 90^\circ) = \sin 2\theta$ and $\sin(2\theta - 90^\circ) = -\cos 2\theta$, so the image is $(\sin 2\theta, -\cos 2\theta)$.
 
 So
 $$F_\theta = \begin{bmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{bmatrix}.$$

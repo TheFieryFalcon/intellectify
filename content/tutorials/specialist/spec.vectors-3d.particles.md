@@ -40,9 +40,9 @@ For example, $\mathbf{r}_A(t) = (1, 2) + t(2, 1)$ and $\mathbf{r}_B(t) = (7, -2)
 **Distance between two particles.** The vector from $A$ to $B$ at time $t$ is $\mathbf{r}_B(t) - \mathbf{r}_A(t)$, and the distance is its length. For particles with constant velocities this vector is itself a line in $t$, $\mathbf{p} + t\mathbf{w}$, where $\mathbf{w} = \mathbf{v}_B - \mathbf{v}_A$ is the relative velocity. So the squared distance is a quadratic in $t$:
 $$D(t) = |\mathbf{p} + t\mathbf{w}|^2 = |\mathbf{p}|^2 + 2t\,\mathbf{p}\cdot\mathbf{w} + t^2|\mathbf{w}|^2.$$
 
-**Closest approach.** The **closest approach** is the smallest distance between them and the time it happens. Minimize $D(t)$ by completing the square or with calculus: $D'(t) = 0$ at
+**Closest approach.** The **closest approach** is the smallest distance between them and the time it happens. The distance is smallest exactly when its square is, and the square has no root sign, so minimize $D(t)$, by completing the square or with calculus. $D'(t) = 2\,\mathbf{p}\cdot\mathbf{w} + 2t|\mathbf{w}|^2$, which is 0 at
 $$t = -\frac{\mathbf{p}\cdot\mathbf{w}}{|\mathbf{w}|^2}.$$
-At that time the relative position is perpendicular to the relative velocity. If the time is negative and only $t \ge 0$ counts, the closest moment is $t = 0$.
+That equation is the same as $(\mathbf{p} + t\mathbf{w})\cdot\mathbf{w} = 0$: at the closest moment, the relative position is perpendicular to the relative velocity. If the time is negative and only $t \ge 0$ counts, the closest moment is $t = 0$.
 
 ## Method
 
@@ -56,14 +56,14 @@ At that time the relative position is perpendicular to the relative velocity. If
 ### Example 1
 $\mathbf{r}_A(t) = (0, 0, 0) + t(1, 1, 1)$ and $\mathbf{r}_B(t) = (5, -1, 2) + t(-1, 1, 0)$. Do the paths cross? Do the particles meet?
 
-1. Paths: $s = 5 - t$, $s = -1 + t$, $s = 2$. The third gives $s = 2$; then $t = 3$ from both of the others. ✓ The paths cross at $(2, 2, 2)$.
+1. Paths: $A$ at time $s$ is $(s, s, s)$, and $B$ at time $t$ is $(5 - t, -1 + t, 2)$. Equating components, $s = 5 - t$, $s = -1 + t$ and $s = 2$. The third gives $s = 2$; then $t = 3$ from both of the others. ✓ The paths cross at $(2, 2, 2)$.
 2. But $A$ is there at time 2 and $B$ at time 3. With one time, $t = 5 - t$ and $t = -1 + t$ disagree, so the particles don't meet.
 
 ### Example 2
 For the same particles, find the closest approach.
 
 1. $\mathbf{r}_B - \mathbf{r}_A = (5 - 2t, -1, 2 - t)$.
-2. $D(t) = (5 - 2t)^2 + 1 + (2 - t)^2 = 5t^2 - 24t + 30$.
+2. $D(t) = (5 - 2t)^2 + 1 + (2 - t)^2 = (25 - 20t + 4t^2) + 1 + (4 - 4t + t^2) = 5t^2 - 24t + 30$.
 3. $D'(t) = 10t - 24 = 0$ at $t = 2.4$, where $D = 28.8 - 57.6 + 30 = 1.2$.
 4. The closest approach is $\sqrt{1.2} \approx 1.10$ units, at $t = 2.4$.
 

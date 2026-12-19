@@ -57,12 +57,14 @@ draw:
 - solve two of them; if the third also holds, the lines meet there;
 - if not, and the directions are not parallel, the lines are skew.
 
-**The angle between two lines** is the angle between their directions, $\cos\theta = \dfrac{|\mathbf{d}_1\cdot\mathbf{d}_2|}{|\mathbf{d}_1||\mathbf{d}_2|}$, taking the acute one.
+**The angle between two lines** is the angle between their directions. Reversing a direction gives the same line but the supplementary angle, so take the acute one by using the absolute value: $\cos\theta = \dfrac{|\mathbf{d}_1\cdot\mathbf{d}_2|}{|\mathbf{d}_1||\mathbf{d}_2|}$.
+
+**The nearest point of a line.** The shortest distance from a point $P$ to a line is along the perpendicular. If $Q$ is the foot of the perpendicular and $R$ is any other point of the line, then $PQR$ is right-angled at $Q$, so $PR$ is the hypotenuse and longer than $PQ$. So the nearest point $Q = \mathbf{a} + \lambda\mathbf{d}$ is the one with $\overrightarrow{QP}\cdot\mathbf{d} = 0$, an equation for $\lambda$ (Example 2).
 
 ## Method
 
 1. A line: a point and a direction, $\mathbf{r} = \mathbf{a} + \lambda\mathbf{d}$; a segment adds $0 \le \lambda \le 1$.
-2. A curve's Cartesian equation: make the parameter the subject of one equation and substitute into the other (or use an identity linking them).
+2. A curve's Cartesian equation: make the parameter the subject of one equation and substitute into the other.
 3. Meeting lines: separate parameters, equate components, solve two equations and check the third.
 4. The nearest point of a line to $P$: choose $\lambda$ so that $\mathbf{p} - (\mathbf{a} + \lambda\mathbf{d})$ is perpendicular to $\mathbf{d}$.
 

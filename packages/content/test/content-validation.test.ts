@@ -1,8 +1,7 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildContent } from "../src/index.js";
-import { buildWith, contentDir, fixture, projectionQuestion, replaceIn } from "./helpers.js";
+import { buildWith, fixture, projectionQuestion, replaceIn } from "./helpers.js";
 
 // Split from content.test.ts so the slow build-per-test checks run in parallel files.
 describe("validation catches bad content: curriculum, keys and tutorials", () => {
@@ -33,8 +32,13 @@ describe("validation catches bad content: curriculum, keys and tutorials", () =>
   it("a skill with practice questions but no tutorial (SPEC §3.1)", () => {
     const r = buildWith((d) => rmSync(join(d, "tutorials/specialist/spec.vectors-2d.projection.md")));
     expect(r.errors.join("\n")).toMatch(/spec\.vectors-2d\.projection: no tutorial \(it has \d+ practice questions\)/);
-    // A skill with no questions yet only warns. Match any such skill, since which skills are still unbuilt changes as units land.
-    expect(buildContent(contentDir).warnings.join("\n")).toMatch(/^spec\.[\w.-]+: no tutorial$/m);
+    // A skill with no practice questions yet only warns. Make one here rather than rely on an unbuilt skill existing.
+    const empty = buildWith((d) => {
+      rmSync(join(d, "tutorials/specialist/spec.inference.population-intervals.md"));
+      rmSync(join(d, "questions/specialist/unit4/inference/population-intervals.yaml"));
+    });
+    expect(empty.warnings.join("\n")).toMatch(/^spec\.inference\.population-intervals: no tutorial$/m);
+    expect(empty.errors.join("\n")).not.toMatch(/no tutorial/);
   });
 
   it("a tutorial that states its prerequisites in the body (SPEC §3.1)", () => {

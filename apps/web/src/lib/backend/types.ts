@@ -85,6 +85,66 @@ export interface Profile {
   monthlyPledge?: number;
   /** Lemmas hub tab notes the student dismissed (SPEC §13.11), so they stay dismissed on every device. */
   hubNotes?: string[];
+  /** The student's year group and the school year it applies to (SPEC §5.3a); later years follow from it. */
+  yearGroup?: StoredYear;
+  /** Settings › Hide Year 12 on the map (SPEC §5.3a); missing means on, for Year 10s and 11s. */
+  hideYear12?: boolean;
+  /** A WACE Rewind waiting to be made (SPEC §5.3a): set when a Year 11 moves up, cleared once it's saved. */
+  yearReviewDue?: YearReviewDue | null;
+  /** Saved WACE Rewind cards, by the school year they cover (SPEC §5.3a). */
+  yearReviews?: Record<string, YearReview>;
+}
+
+/** Totals at a moment, to count a school year's activity by difference (SPEC §5.3a). */
+export interface YearTotals {
+  /** Problems done (stats.problems). */
+  problems: number;
+  xp: number;
+}
+
+/** A year group as stored: `year` in school year `schoolYear`, and the totals when that school year began for the student. */
+export interface StoredYear {
+  year: 10 | 11 | 12;
+  schoolYear: number;
+  /** Totals when this record was made; null when unknown. */
+  start?: YearTotals | null;
+}
+
+/** A WACE Rewind to make: the school year it covers and the totals at its start and end. */
+export interface YearReviewDue {
+  schoolYear: number;
+  from: YearTotals | null;
+  to: YearTotals;
+  /** The start totals are from before that school year (the student joined earlier, before year groups were kept). */
+  sinceJoining: boolean;
+}
+
+/** One self-marked paper (SPEC §8.7): points per part ("12.b.i"), only for parts entered. */
+export interface PaperMarks {
+  parts: Record<string, number>;
+  updated: number;
+}
+/** A course's self-marked papers, by year. */
+export interface PastPaperMarks {
+  papers: Record<string, PaperMarks>;
+}
+
+/** A WACE Rewind card (SPEC §5.3a), saved so the Profile shows the same numbers later. */
+export interface YearReview {
+  schoolYear: number;
+  sinceJoining: boolean;
+  questions: number;
+  written: number;
+  /** Written answers counted from the latest 100 only, so there may be more. */
+  writtenCapped: boolean;
+  xp: number;
+  /** Highest-ranked skills, best first. */
+  best: { course: string; skill: string; name: string; rank: number }[];
+  /** Skills at each rank (1 Bronze to 5 Diamond). */
+  ranks: Record<string, number>;
+  cards: number;
+  axioms: number;
+  at: number;
 }
 
 /** One course's Iterate Mode switch; the later `at` wins when two copies meet. */
@@ -412,7 +472,7 @@ export interface Backend {
   /** Save the solution peeks (replaces the whole map). */
   savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
-  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "monthlyPledge">>): Promise<void>;
+  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews">>): Promise<void>;
   /** Add a dismissed hub note to the account (only ever adds, so two devices can't undo each other). */
   dismissHubNote(uid: string, id: string): Promise<void>;
 
@@ -463,6 +523,11 @@ export interface Backend {
   /** Achievement stats and earned achievements for one course (SPEC §12.1). */
   loadAchievements(uid: string, course: string): Promise<AchievementRecord | null>;
   saveAchievements(uid: string, course: string, record: AchievementRecord): Promise<void>;
+
+  /** Self-marked past papers for one course (SPEC §8.7). Missing means none marked yet. */
+  loadPastPaperMarks(uid: string, course: string): Promise<PastPaperMarks>;
+  /** Replace one paper's record (only that paper's field), or remove it with null. */
+  savePastPaperMark(uid: string, course: string, year: number, record: PaperMarks | null): Promise<void>;
 
   /** Section Challenge progress; `null` clears it (to start again). */
   loadChallenge(uid: string, course: string, section: string): Promise<ChallengeState | null>;

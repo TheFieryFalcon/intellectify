@@ -1,0 +1,674 @@
+# Logarithmic integrals and partial fractions (4.1.3, 4.1.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.integration.log-partial-fractions.linear-denominator
+  title: "A Constant Over a Linear Expression"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrating 1/x for x ≠ 0"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { k: 4, a: 2, b: 1, f: '\frac{4}{2x + 1}', ans: '2\ln|2x + 1| + C' }
+    - { k: 5, a: 3, b: -2, f: '\frac{5}{3x - 2}', ans: '\frac{5}{3}\ln|3x - 2| + C' }
+    - { k: 1, a: 4, b: 3, f: '\frac{1}{4x + 3}', ans: '\frac{1}{4}\ln|4x + 3| + C' }
+    - { k: 6, a: -2, b: 5, f: '\frac{6}{5 - 2x}', ans: '-3\ln|5 - 2x| + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [3, 6] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $\displaystyle\int \frac{1}{ax + b}\,dx = \frac{1}{a}\ln|ax + b| + c$, so
+    $$\int {{f}}\,dx = {{ans}}.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers(k, a, b, f, ans):
+        x = symbols("x")
+        return {"a": integrate(k/(a*x + b), x).replace(log, lambda t: ln(Abs(t)))}
+
+- id: spec.integration.log-partial-fractions.one-over-x-for-negative-x
+  title: "Integrating 1/x Between Two Negative Limits"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrating 1/x for x ≠ 0"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { a: '-4', b: '-2', A: '-4', B: '-2', work: '\ln 2 - \ln 4', ans: '-\ln 2' }
+    - { a: '-6', b: '-2', A: '-6', B: '-2', work: '\ln 2 - \ln 6', ans: '-\ln 3' }
+    - { a: '-5', b: '-1', A: '-5', B: '-1', work: '\ln 1 - \ln 5', ans: '-\ln 5' }
+    - { a: '-E**2', b: '-E', A: '-e^2', B: '-e', work: '\ln e - \ln e^2', ans: '-1' }
+  stem: |
+    Find $\displaystyle\int_{ {{A}} }^{ {{B}} } \frac{1}{x}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    An antiderivative is $\ln|x|$, so the integral is
+    $$\ln\left|{{B}}\right| - \ln\left|{{A}}\right| = {{work}} = {{ans}}.$$
+    It is negative because $\dfrac{1}{x} < 0$ on the whole interval.
+  verify: |
+    def answers(a, b, A, B, ans, work):
+        x = symbols("x")
+        v = integrate(1/x, (x, sympify(a), sympify(b)))
+        assert abs(N(v) - Integral(1/x, (x, sympify(a), sympify(b))).evalf()) < 1e-9
+        return {"a": N(v, 30)}
+
+- id: spec.integration.log-partial-fractions.derivative-over-function
+  title: "A Derivative Over Its Function"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { k: '(2*x + 3)/(x**2 + 3*x + 5)', f: '\frac{2x + 3}{x^2 + 3x + 5}', d: 'x^2 + 3x + 5', ans: '\ln(x^2 + 3x + 5) + C' }
+    - { k: 'cos(x)/(2 + sin(x))', f: '\frac{\cos x}{2 + \sin x}', d: '2 + \sin x', ans: '\ln(2 + \sin x) + C' }
+    - { k: 'exp(x)/(exp(x) + 1)', f: '\frac{e^x}{e^x + 1}', d: 'e^x + 1', ans: '\ln(e^x + 1) + C' }
+    - { k: '3*x**2/(x**3 + 1)', f: '\frac{3x^2}{x^3 + 1}', d: 'x^3 + 1', ans: '\ln|x^3 + 1| + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [0.2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The numerator is the derivative of ${{d}}$, so the integral is $\ln\left|{{d}}\right| + C$:
+    $$\int {{f}}\,dx = {{ans}}.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers(k, f, d, ans):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x).replace(log, lambda t: ln(Abs(t)))}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.integration.log-partial-fractions.derivative-up-to-a-constant
+  title: "A Logarithm After Fixing a Constant Factor"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { k: 'x/(x**2 + 4)', f: '\frac{x}{x^2 + 4}', why: 'The derivative of $x^2 + 4$ is $2x$, twice the numerator', ans: '\frac{1}{2}\ln(x^2 + 4) + C' }
+    - { k: 'x**2/(x**3 - 8)', f: '\frac{x^2}{x^3 - 8}', why: 'The derivative of $x^3 - 8$ is $3x^2$, three times the numerator', ans: '\frac{1}{3}\ln|x^3 - 8| + C' }
+    - { k: 'tan(x)', f: '\tan x', why: '$\tan x = \dfrac{\sin x}{\cos x}$, and the derivative of $\cos x$ is $-\sin x$', ans: '-\ln|\cos x| + C' }
+    - { k: '1/(x*log(x))', f: '\frac{1}{x\ln x}', why: 'This is $\dfrac{1/x}{\ln x}$, and the derivative of $\ln x$ is $\dfrac{1}{x}$', ans: '\ln|\ln x| + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [2.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    {{why}}. So
+    $$\int {{f}}\,dx = {{ans}}.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers(k, f, why, ans):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x).replace(log, lambda t: ln(Abs(t)))}
+
+- id: spec.integration.log-partial-fractions.find-the-constants
+  title: "Finding the Constants in Partial Fractions"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Partial fractions with linear factors"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { num: '7*x - 1', p: 1, q: 2, N: '7x - 1', P: 'x - 1', Q: 'x + 2', rp: '1', rq: '-2', eqA: '6 = 3A', eqB: '-15 = -3B', A: 2, B: 5 }
+    - { num: '7 - x', p: 3, q: 1, N: '7 - x', P: 'x - 3', Q: 'x + 1', rp: '3', rq: '-1', eqA: '4 = 4A', eqB: '8 = -4B', A: 1, B: -2 }
+    - { num: '4*x + 10', p: 2, q: 4, N: '4x + 10', P: 'x - 2', Q: 'x + 4', rp: '2', rq: '-4', eqA: '18 = 6A', eqB: '-6 = -6B', A: 3, B: 1 }
+    - { num: '3*x - 21', p: 5, q: 1, N: '3x - 21', P: 'x - 5', Q: 'x + 1', rp: '5', rq: '-1', eqA: '-6 = 6A', eqB: '-24 = -6B', A: -1, B: 4 }
+  stem: |
+    Find the constants $A$ and $B$ such that
+    $$\frac{ {{N}} }{({{P}})({{Q}})} = \frac{A}{ {{P}} } + \frac{B}{ {{Q}} }.$$
+  parts:
+    - id: a
+      prompt: $A$
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: $B$
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    Multiply through: ${{N}} = A({{Q}}) + B({{P}})$. At $x = {{rp}}$: ${{eqA}}$, so $A = {{A}}$. At $x = {{rq}}$: ${{eqB}}$, so $B = {{B}}$.
+  verify: |
+    def answers(num, p, q, N, P, Q, rp, rq, eqA, eqB, A, B):
+        x = symbols("x")
+        f = sympify(num)/((x - p)*(x + q))
+        return {"a": limit((x - p)*f, x, p), "b": limit((x + q)*f, x, -q)}
+
+- id: spec.integration.log-partial-fractions.two-linear-factors
+  title: "Integrating Over Two Linear Factors"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Partial fractions with linear factors"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { k: '5/((x - 2)*(x + 3))', f: '\frac{5}{(x - 2)(x + 3)}', pf: '\frac{1}{x - 2} - \frac{1}{x + 3}', ans: '\ln|x - 2| - \ln|x + 3| + C', ab: '\frac{A}{x - 2} + \frac{B}{x + 3}', cv: '5 = A(x + 3) + B(x - 2)$. At $x = 2$: $5 = 5A$, so $A = 1$. At $x = -3$: $5 = -5B$, so $B = -1' }
+    - { k: '6/(x**2 - 9)', f: '\frac{6}{x^2 - 9}', pf: '\frac{1}{x - 3} - \frac{1}{x + 3}', ans: '\ln|x - 3| - \ln|x + 3| + C', ab: '\frac{6}{(x - 3)(x + 3)} = \frac{A}{x - 3} + \frac{B}{x + 3}', cv: '6 = A(x + 3) + B(x - 3)$. At $x = 3$: $6 = 6A$, so $A = 1$. At $x = -3$: $6 = -6B$, so $B = -1' }
+    - { k: '(x + 4)/(x*(x + 2))', f: '\frac{x + 4}{x(x + 2)}', pf: '\frac{2}{x} - \frac{1}{x + 2}', ans: '2\ln|x| - \ln|x + 2| + C', ab: '\frac{A}{x} + \frac{B}{x + 2}', cv: 'x + 4 = A(x + 2) + Bx$. At $x = 0$: $4 = 2A$, so $A = 2$. At $x = -2$: $2 = -2B$, so $B = -1' }
+    - { k: '(3*x + 1)/((x - 1)*(x + 1))', f: '\frac{3x + 1}{(x - 1)(x + 1)}', pf: '\frac{2}{x - 1} + \frac{1}{x + 1}', ans: '2\ln|x - 1| + \ln|x + 1| + C', ab: '\frac{A}{x - 1} + \frac{B}{x + 1}', cv: '3x + 1 = A(x + 1) + B(x - 1)$. At $x = 1$: $4 = 2A$, so $A = 2$. At $x = -1$: $-2 = -2B$, so $B = 1' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [3.5, 6] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Write ${{f}} = {{ab}}$ and multiply through by the denominator: ${{cv}}$.
+
+    So ${{f}} = {{pf}}$. Integrating each term:
+    $$\int {{f}}\,dx = {{ans}}.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers(k, f, pf, ans, ab, cv):
+        x = symbols("x")
+        return {"a": integrate(sympify(k), x).replace(log, lambda t: ln(Abs(t)))}
+
+- id: spec.integration.log-partial-fractions.definite-difference-of-squares
+  title: "Integrating 1/(x² − 1) From 2 to 3"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Partial fractions with linear factors"
+  rating: 1350
+  responseSkills: { calculation: 1300 }
+  stem: |
+    Find $\displaystyle\int_2^3 \frac{1}{x^2 - 1}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{2}\ln\frac{3}{2}', form: [exact] }
+  solution: |
+    $\dfrac{1}{(x - 1)(x + 1)} = \dfrac{1/2}{x - 1} - \dfrac{1/2}{x + 1}$, so an antiderivative is $\tfrac{1}{2}\ln\left|\dfrac{x - 1}{x + 1}\right|$. Then
+    $$\tfrac{1}{2}\left(\ln\tfrac{2}{4} - \ln\tfrac{1}{3}\right) = \tfrac{1}{2}\ln\tfrac{3}{2}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": N(integrate(1/(x**2 - 1), (x, 2, 3)), 30)}
+
+- id: spec.integration.log-partial-fractions.divide-then-log
+  title: "Integrating (2x + 3)/(x + 1)"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Repeated factors and dividing first"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find $\displaystyle\int \frac{2x + 3}{x + 1}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '2x + \ln|x + 1| + C', vars: { x: { domain: [0, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $2x + 3 = 2(x + 1) + 1$, so $\dfrac{2x + 3}{x + 1} = 2 + \dfrac{1}{x + 1}$. The integral is $2x + \ln|x + 1| + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((2*x + 3)/(x + 1), x).replace(log, lambda t: ln(Abs(t)))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: a repeated factor, where one term integrates to a log and the other by the power rule; nearest anchor: a three-set Venn count (1420).
+- id: spec.integration.log-partial-fractions.repeated-linear-factor
+  title: "Integrating (x + 3)/(x − 1)²"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Repeated factors and dividing first"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Find $\displaystyle\int \frac{x + 3}{(x - 1)^2}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\ln|x - 1| - \frac{4}{x - 1} + C', vars: { x: { domain: [1.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $x + 3 = (x - 1) + 4$, so $\dfrac{x + 3}{(x - 1)^2} = \dfrac{1}{x - 1} + \dfrac{4}{(x - 1)^2}$. Integrating, the first term gives a logarithm and the second a power:
+    $$\int \frac{x + 3}{(x - 1)^2}\,dx = \ln|x - 1| - \frac{4}{x - 1} + C.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((x + 3)/(x - 1)**2, x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: divide first, then the remainder is f′/f up to a constant; two ideas in order; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.integration.log-partial-fractions.cubic-over-quadratic
+  title: "Integrating x³/(x² − 4)"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Repeated factors and dividing first"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    Find $\displaystyle\int \frac{x^3}{x^2 - 4}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{x^2}{2} + 2\ln|x^2 - 4| + C', vars: { x: { domain: [2.5, 5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Divide: $x^3 = x(x^2 - 4) + 4x$, so $\dfrac{x^3}{x^2 - 4} = x + \dfrac{4x}{x^2 - 4}$. The second term is twice $\dfrac{2x}{x^2 - 4}$, a derivative over its function:
+    $$\int \frac{x^3}{x^2 - 4}\,dx = \frac{x^2}{2} + 2\ln|x^2 - 4| + C.$$
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(x**3/(x**2 - 4), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: three linear factors and three constants, each from a root; nearest anchor: a three-set Venn count (1420).
+- id: spec.integration.log-partial-fractions.three-linear-factors
+  title: "Integrating Over x(x − 1)(x + 1)"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Partial fractions with linear factors"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Find $\displaystyle\int \frac{x^2 + 2x - 1}{x(x - 1)(x + 1)}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\ln|x| + \ln|x - 1| - \ln|x + 1| + C', vars: { x: { domain: [1.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Write it as $\dfrac{A}{x} + \dfrac{B}{x - 1} + \dfrac{C}{x + 1}$, so $x^2 + 2x - 1 = A(x - 1)(x + 1) + Bx(x + 1) + Cx(x - 1)$.
+    - At $x = 0$: $-1 = -A$, so $A = 1$.
+    - At $x = 1$: $2 = 2B$, so $B = 1$.
+    - At $x = -1$: $-2 = 2C$, so $C = -1$.
+
+    So the integral is $\ln|x| + \ln|x - 1| - \ln|x + 1| + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((x**2 + 2*x - 1)/(x*(x - 1)*(x + 1)), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: factor the quadratic, partial fractions, then log laws to combine the definite answer; nearest anchor: a three-set Venn count (1420).
+- id: spec.integration.log-partial-fractions.factor-the-quadratic-first
+  title: "Integrating (x + 5)/(x² + x − 2) From 2 to 4"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Partial fractions with linear factors"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Find $\displaystyle\int_2^4 \frac{x + 5}{x^2 + x - 2}\,dx$, giving the answer as a single logarithm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\ln 6', form: [exact] }
+  solution: |
+    $x^2 + x - 2 = (x - 1)(x + 2)$, and $x + 5 = A(x + 2) + B(x - 1)$ gives $A = 2$ (at $x = 1$) and $B = -1$ (at $x = -2$). So
+    $$\begin{aligned} \int_2^4 \frac{x + 5}{x^2 + x - 2}\,dx &= \Big[2\ln|x - 1| - \ln|x + 2|\Big]_2^4 \\ &= (2\ln 3 - \ln 6) - (0 - \ln 4) \\ &= \ln\frac{9 \times 4}{6} = \ln 6. \end{aligned}$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": N(integrate((x + 5)/(x**2 + x - 2), (x, 2, 4)), 30)}
+
+# Rating: dividing top and bottom by cos²x turns the integrand into sec²x/tan x, a derivative over its function; nearest anchor: tape vowels together and arrange (1450), more for the step.
+- id: spec.integration.log-partial-fractions.one-over-sin-cos
+  title: "Integrating 1/(sin x cos x) From π/6 to π/3"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  stem: |
+    Find $\displaystyle\int_{\pi/6}^{\pi/3} \frac{1}{\sin x\cos x}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\ln 3', form: [exact] }
+  solution: |
+    Divide the numerator and denominator by $\cos^2 x$: $\dfrac{1}{\sin x\cos x} = \dfrac{\sec^2 x}{\tan x}$. The numerator is the derivative of $\tan x$, so
+    $$\int_{\pi/6}^{\pi/3} \frac{\sec^2 x}{\tan x}\,dx = \Big[\ln|\tan x|\Big]_{\pi/6}^{\pi/3} = \ln\sqrt{3} - \ln\frac{1}{\sqrt{3}} = \ln 3.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        v = integrate(1/(sin(x)*cos(x)), (x, pi/6, pi/3))
+        assert abs(N(v) - Integral(1/(sin(x)*cos(x)), (x, pi/6, pi/3)).evalf()) < 1e-9
+        return {"a": N(v, 30)}
+
+# Rating: multiply top and bottom by e^{−x} so the numerator is minus the derivative of the denominator; nearest anchor: tape vowels together and arrange (1450), more for the step.
+- id: spec.integration.log-partial-fractions.one-over-exponential-plus-one
+  title: "Integrating 1/(eˣ + 1)"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{e^x + 1}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\ln(1 + e^{-x}) + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Multiply the numerator and denominator by $e^{-x}$: $\dfrac{1}{e^x + 1} = \dfrac{e^{-x}}{1 + e^{-x}}$. The derivative of $1 + e^{-x}$ is $-e^{-x}$, so
+    $$\int \frac{e^{-x}}{1 + e^{-x}}\,dx = -\ln(1 + e^{-x}) + C.$$
+    (Equivalently $x - \ln(e^x + 1) + C$.)
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(1/(exp(x) + 1), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: partial fractions with a variable limit, then log laws and a linear equation; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.log-partial-fractions.find-the-upper-limit
+  title: "The Upper Limit That Makes ∫ 1/(x(x + 1)) Equal ln 3/2"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Partial fractions with linear factors"
+  rating: 1460
+  responseSkills: { calculation: 1410 }
+  stem: |
+    Find $k > 1$ such that $\displaystyle\int_1^k \frac{1}{x(x + 1)}\,dx = \ln\frac{3}{2}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '3' }
+  solution: |
+    $\dfrac{1}{x(x + 1)} = \dfrac{1}{x} - \dfrac{1}{x + 1}$, so for $x > 0$ an antiderivative is $\ln\dfrac{x}{x + 1}$. The integral is
+    $$\ln\frac{k}{k + 1} - \ln\frac{1}{2} = \ln\frac{2k}{k + 1}.$$
+    Setting $\dfrac{2k}{k + 1} = \dfrac{3}{2}$: $4k = 3k + 3$, so $k = 3$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        k = symbols("k", positive=True)
+        sol = [s for s in solve(integrate(1/(x*(x + 1)), (x, 1, k)) - log(Rational(3, 2)), k) if s > 1]
+        return {"a": sol[0]}
+
+# Rating: rewriting tan as sin/cos and seeing the numerator as the derivative of the denominator; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.integration.log-partial-fractions.one-minus-tan-over-one-plus-tan
+  title: "Integrating (1 − tan x)/(1 + tan x)"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    Find $\displaystyle\int \frac{1 - \tan x}{1 + \tan x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\ln|\cos x + \sin x| + C', vars: { x: { domain: [-0.5, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Multiply the numerator and denominator by $\cos x$: the integrand is $\dfrac{\cos x - \sin x}{\cos x + \sin x}$. The numerator is the derivative of the denominator, so the integral is $\ln|\cos x + \sin x| + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((1 - tan(x))/(1 + tan(x)), x).replace(log, lambda t: ln(Abs(t)))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: multiply by x³ so u = x⁴ turns it into partial fractions in u; the substitution has to be seen; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.log-partial-fractions.one-over-x-times-quartic
+  title: "Integrating 1/(x(x⁴ + 1))"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Partial fractions with linear factors"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1550 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{x(x^4 + 1)}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\ln x - \frac{1}{4}\ln(x^4 + 1) + C', vars: { x: { domain: [0.5, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Multiply the numerator and denominator by $x^3$: $\dfrac{x^3}{x^4(x^4 + 1)}$. Let $u = x^4$, so $du = 4x^3\,dx$:
+    $$\frac{1}{4}\int \frac{du}{u(u + 1)} = \frac{1}{4}\int \left(\frac{1}{u} - \frac{1}{u + 1}\right)du = \frac{1}{4}\ln\frac{u}{u + 1} + C.$$
+    With $u = x^4$, that is $\ln x - \tfrac{1}{4}\ln(x^4 + 1) + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(1/(x*(x**4 + 1)), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: u = eˣ turns it into a rational function, then partial fractions; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.log-partial-fractions.exponential-partial-fractions
+  title: "Integrating e²ˣ/(e²ˣ − 3eˣ + 2)"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Partial fractions with linear factors"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Find $\displaystyle\int \frac{e^{2x}}{e^{2x} - 3e^x + 2}\,dx$ for $x > \ln 2$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '2\ln|e^x - 2| - \ln|e^x - 1| + C', vars: { x: { domain: [1, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = e^x$, so $du = e^x\,dx$ and $e^{2x}\,dx = u\,du$:
+    $$\int \frac{u}{(u - 1)(u - 2)}\,du = \int \left(\frac{2}{u - 2} - \frac{1}{u - 1}\right)du.$$
+    (From $u = A(u - 2) + B(u - 1)$: $u = 2$ gives $B = 2$, $u = 1$ gives $A = -1$.) So the integral is $2\ln|e^x - 2| - \ln|e^x - 1| + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(exp(2*x)/(exp(2*x) - 3*exp(x) + 2), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: three constants with a repeated factor; the last needs comparing coefficients, since no root removes it; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.log-partial-fractions.repeated-and-distinct
+  title: "Integrating (2x² + x + 1)/((x + 1)(x − 1)²)"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Repeated factors and dividing first"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    Find $\displaystyle\int \frac{2x^2 + x + 1}{(x + 1)(x - 1)^2}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{1}{2}\ln|x + 1| + \frac{3}{2}\ln|x - 1| - \frac{2}{x - 1} + C', vars: { x: { domain: [1.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Write it as $\dfrac{A}{x + 1} + \dfrac{B}{x - 1} + \dfrac{C}{(x - 1)^2}$, so
+    $$2x^2 + x + 1 = A(x - 1)^2 + B(x + 1)(x - 1) + C(x + 1).$$
+    - At $x = 1$: $4 = 2C$, so $C = 2$.
+    - At $x = -1$: $2 = 4A$, so $A = \tfrac{1}{2}$.
+    - The $x^2$ terms: $2 = A + B$, so $B = \tfrac{3}{2}$.
+
+    So the integral is $\tfrac{1}{2}\ln|x + 1| + \tfrac{3}{2}\ln|x - 1| - \dfrac{2}{x - 1} + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((2*x**2 + x + 1)/((x + 1)*(x - 1)**2), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: tan³x = tan x sec²x − tan x, then a substitution for one part and −ln|cos x| for the other; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.log-partial-fractions.tan-cubed
+  title: "Integrating tan³x"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.trig-identities] }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    Find $\displaystyle\int \tan^3 x\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{\tan^2 x}{2} + \ln|\cos x| + C', vars: { x: { domain: [-1, 1] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $\tan^3 x = \tan x\,(\sec^2 x - 1) = \tan x\sec^2 x - \tan x$.
+    - With $u = \tan x$, $\displaystyle\int \tan x\sec^2 x\,dx = \frac{\tan^2 x}{2}$.
+    - $\displaystyle\int \tan x\,dx = -\ln|\cos x|$.
+
+    So the integral is $\dfrac{\tan^2 x}{2} + \ln|\cos x| + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(tan(x)**3, x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: write sec x as cos x/(1 − sin²x), then u = sin x and partial fractions; the first move has to be found; nearest anchor: no equal neighbors in 112233 (1650), more.
+- id: spec.integration.log-partial-fractions.sec-from-0-to-pi-over-4
+  title: "Integrating sec x From 0 to π/4"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Partial fractions with linear factors"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670, synthesis: 1660 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi/4} \sec x\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\ln(1 + \sqrt{2})', form: [exact] }
+  solution: |
+    $\sec x = \dfrac{\cos x}{\cos^2 x} = \dfrac{\cos x}{1 - \sin^2 x}$. Let $u = \sin x$, so $du = \cos x\,dx$, with limits $0$ and $\tfrac{1}{\sqrt{2}}$:
+    $$\int_0^{1/\sqrt{2}} \frac{du}{(1 - u)(1 + u)} = \frac{1}{2}\int_0^{1/\sqrt{2}} \left(\frac{1}{1 - u} + \frac{1}{1 + u}\right)du.$$
+    That is $\tfrac{1}{2}\Big[\ln\dfrac{1 + u}{1 - u}\Big]_0^{1/\sqrt{2}} = \tfrac{1}{2}\ln\dfrac{\sqrt{2} + 1}{\sqrt{2} - 1} = \tfrac{1}{2}\ln(\sqrt{2} + 1)^2 = \ln(1 + \sqrt{2})$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": Integral(sec(x), (x, 0, pi/4)).evalf(30)}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: u = x^{1/6} clears both roots, then long division of a cubic by u + 1; choosing the sixth root is the idea; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.log-partial-fractions.square-root-plus-cube-root
+  title: "Integrating 1/(√x + ∛x)"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Repeated factors and dividing first"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{\sqrt{x} + \sqrt[3]{x}}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '2\sqrt{x} - 3\sqrt[3]{x} + 6\sqrt[6]{x} - 6\ln(1 + \sqrt[6]{x}) + C', vars: { x: { domain: [0.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $u = x^{1/6}$, so $x = u^6$, $dx = 6u^5\,du$, $\sqrt{x} = u^3$ and $\sqrt[3]{x} = u^2$:
+    $$\int \frac{6u^5}{u^3 + u^2}\,du = 6\int \frac{u^3}{u + 1}\,du.$$
+    Divide: $u^3 = (u + 1)(u^2 - u + 1) - 1$, so this is
+    $$6\int \left(u^2 - u + 1 - \frac{1}{u + 1}\right)du = 2u^3 - 3u^2 + 6u - 6\ln(u + 1) + C.$$
+    Replacing $u$: $2\sqrt{x} - 3\sqrt[3]{x} + 6\sqrt[6]{x} - 6\ln(1 + \sqrt[6]{x}) + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x, u = symbols("x u", positive=True)
+        f = 1/(sqrt(x) + x**Rational(1, 3))
+        G = integrate((f*diff(u**6, u)).subs(x, u**6), u)
+        F = G.subs(u, x**Rational(1, 6))
+        for t in (Rational(1, 2), 2, 3):
+            assert abs(N(diff(F, x).subs(x, t) - f.subs(x, t))) < 1e-12
+        return {"a": F.replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: multiply by eˣ to see (x + 1)eˣ as the derivative of xeˣ, then partial fractions in u = xeˣ; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.integration.log-partial-fractions.hidden-x-e-to-the-x
+  title: "Integrating (x + 1)/(x(1 + xeˣ))"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Partial fractions with linear factors"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    Find $\displaystyle\int \frac{x + 1}{x(1 + xe^x)}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: 'x + \ln x - \ln(1 + xe^x) + C', vars: { x: { domain: [0.2, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Multiply the numerator and denominator by $e^x$: $\dfrac{(x + 1)e^x}{xe^x(1 + xe^x)}$. By the product rule, $(x + 1)e^x$ is the derivative of $xe^x$. So let $u = xe^x$:
+    $$\int \frac{du}{u(1 + u)} = \int \left(\frac{1}{u} - \frac{1}{1 + u}\right)du = \ln u - \ln(1 + u) + C.$$
+    With $u = xe^x$, $\ln u = \ln x + x$, so the integral is $x + \ln x - \ln(1 + xe^x) + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        f = (x + 1)/(x*(1 + x*exp(x)))
+        F = integrate(f, x)
+        for t in (Rational(1, 2), 1, 2):
+            assert abs(N(diff(F, x).subs(x, t) - f.subs(x, t))) < 1e-12
+        return {"a": F.replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: divide by x² to see (1 − ln x)/x² as the derivative of (ln x)/x, then partial fractions; an idea nobody suggests; nearest anchor: a² + b² = 3c² has no solutions (1800), less.
+- id: spec.integration.log-partial-fractions.divide-by-x-squared-logs
+  title: "Integrating (1 − ln x)/(x² − (ln x)²)"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Integrals of the form f′(x)/f(x)"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770, synthesis: 1760 }
+  stem: |
+    Find $\displaystyle\int \frac{1 - \ln x}{x^2 - (\ln x)^2}\,dx$ for $x > 1$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{1}{2}\ln\frac{x + \ln x}{x - \ln x} + C', vars: { x: { domain: [1.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Divide the numerator and denominator by $x^2$:
+    $$\frac{(1 - \ln x)/x^2}{1 - \left(\frac{\ln x}{x}\right)^2}.$$
+    By the quotient rule, the numerator is the derivative of $u = \dfrac{\ln x}{x}$. So the integral is
+    $$\int \frac{du}{(1 - u)(1 + u)} = \frac{1}{2}\ln\frac{1 + u}{1 - u} + C,$$
+    since $0 < u < 1$ for $x > 1$. With $u = \dfrac{\ln x}{x}$, $\dfrac{1 + u}{1 - u} = \dfrac{x + \ln x}{x - \ln x}$, so the integral is $\dfrac{1}{2}\ln\dfrac{x + \ln x}{x - \ln x} + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": integrate((1 - log(x))/(x**2 - log(x)**2), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: divide by x², see u = x + 1/x, then partial fractions with surds; two ideas nobody suggests; nearest anchor: a² + b² = 3c² has no solutions (1800), less.
+- id: spec.integration.log-partial-fractions.quartic-by-x-plus-one-over-x
+  title: "Integrating (x² − 1)/(x⁴ + 1)"
+  skills: { primary: spec.integration.log-partial-fractions, secondary: [spec.integration.substitution] }
+  subsection: "Partial fractions with linear factors"
+  rating: 1790
+  responseSkills: { calculation: 1740, reasoning: 1780, synthesis: 1770 }
+  stem: |
+    Find $\displaystyle\int \frac{x^2 - 1}{x^4 + 1}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{1}{2\sqrt{2}}\ln\frac{x^2 - \sqrt{2}x + 1}{x^2 + \sqrt{2}x + 1} + C', vars: { x: { domain: [0.5, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Divide the numerator and denominator by $x^2$:
+    $$\frac{1 - \frac{1}{x^2}}{x^2 + \frac{1}{x^2}} = \frac{1 - \frac{1}{x^2}}{\left(x + \frac{1}{x}\right)^2 - 2}.$$
+    The numerator is the derivative of $u = x + \dfrac{1}{x}$, so the integral is
+    $$\int \frac{du}{u^2 - 2} = \frac{1}{2\sqrt{2}}\int \left(\frac{1}{u - \sqrt{2}} - \frac{1}{u + \sqrt{2}}\right)du = \frac{1}{2\sqrt{2}}\ln\left|\frac{u - \sqrt{2}}{u + \sqrt{2}}\right| + C.$$
+    Multiplying the top and bottom of $\dfrac{u - \sqrt{2}}{u + \sqrt{2}}$ by $x$ gives $\dfrac{x^2 - \sqrt{2}x + 1}{x^2 + \sqrt{2}x + 1}$, which is positive. So the integral is $\dfrac{1}{2\sqrt{2}}\ln\dfrac{x^2 - \sqrt{2}x + 1}{x^2 + \sqrt{2}x + 1} + C$.
+  verify: |
+    class ln(Function):
+        def _latex(self, p, exp=None):
+            s = r"\ln\left(%s\right)" % p._print(self.args[0])
+            return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": integrate((x**2 - 1)/(x**4 + 1), x).replace(log, lambda t: ln(Abs(t)))}
+
+# Rating: an unfamiliar setting: compare 1/x with its tangent at 3/2 (a minimum argument shows 1/x stays above it) and integrate both; nearest anchor: points on y = x² are never collinear (1700), more.
+- id: spec.integration.log-partial-fractions.ln-2-beats-two-thirds
+  title: "Proving ln 2 > 2/3 From the Integral of 1/x"
+  skills: { primary: spec.integration.log-partial-fractions }
+  subsection: "Integrating 1/x for x ≠ 0"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    Use $\ln 2 = \displaystyle\int_1^2 \frac{1}{x}\,dx$ to prove that $\ln 2 > \dfrac{2}{3}$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: bound, description: "Chooses a function below 1/x on [1, 2] whose integral is at least 2/3 (e.g. the tangent at x = 3/2, y = 4/3 − 4x/9)", points: 1, dimension: reasoning }
+          - { id: below, description: "Proves it lies below 1/x on [1, 2], except at one point (e.g. 1/x − (4/3 − 4x/9) = (2x − 3)²/(9x) ≥ 0)", points: 2, dimension: reasoning }
+          - { id: integrate, description: "Integrates the bound over [1, 2] to get 2/3 and concludes ln 2 > 2/3, strictly because the two differ on most of the interval", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The tangent to $y = \dfrac{1}{x}$ at $x = \tfrac{3}{2}$ has gradient $-\dfrac{1}{(3/2)^2} = -\dfrac{4}{9}$ and passes through $\left(\tfrac{3}{2}, \tfrac{2}{3}\right)$, so it is $t(x) = \dfrac{4}{3} - \dfrac{4x}{9}$.
+
+    For $x > 0$,
+    $$\frac{1}{x} - t(x) = \frac{9 - 12x + 4x^2}{9x} = \frac{(2x - 3)^2}{9x} \ge 0,$$
+    with equality only at $x = \tfrac{3}{2}$. So $\dfrac{1}{x} > t(x)$ on $[1, 2]$ except at one point, and the integrals keep the strict inequality:
+    $$\ln 2 = \int_1^2 \frac{1}{x}\,dx > \int_1^2 \left(\frac{4}{3} - \frac{4x}{9}\right)dx = \frac{4}{3} - \frac{4}{9}\cdot\frac{3}{2} = \frac{2}{3}.$$

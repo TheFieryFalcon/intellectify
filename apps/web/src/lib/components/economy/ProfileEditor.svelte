@@ -38,7 +38,7 @@
       await profile.rename(cleanName(name));
       onclose();
     } catch {
-      note = "Couldn't save. Try again.";
+      note = "Couldn't save, try again";
     } finally {
       saving = false;
     }

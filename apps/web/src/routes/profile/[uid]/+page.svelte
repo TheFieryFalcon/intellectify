@@ -21,6 +21,7 @@
   import ProfileHero from "$lib/components/economy/ProfileHero.svelte";
   import CollectionShelves from "$lib/components/economy/CollectionShelves.svelte";
   import ProfileEditor from "$lib/components/economy/ProfileEditor.svelte";
+  import YearReviewCard from "$lib/components/year/YearReviewCard.svelte";
 
   const uid = $derived(page.params.uid!);
   let all = $state<PublicProfile[] | null>(null);
@@ -133,6 +134,13 @@
         </ul>
       </section>
     {/if}
+
+    <!-- Your own WACE Rewind (SPEC §5.3a); it's private, so only you see it. -->
+    {#each Object.values(own?.profile.yearReviews ?? {}) as review (review.schoolYear)}
+      <section>
+        <YearReviewCard {review} rewards={own?.profile.showRewards !== false} inline />
+      </section>
+    {/each}
 
     {#each Object.entries(p.courses ?? {}) as [id, c] (id)}
       {@const bundle = courses[id]}

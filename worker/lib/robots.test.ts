@@ -10,6 +10,16 @@ describe("search engines (SPEC §16.5b)", () => {
     expect(txt).toContain("Disallow: /api/");
     expect(txt).toContain("Sitemap: https://intellectify.net/sitemap.xml");
   });
+  it("lists the past papers after the worksheets once a course has any (SPEC §8.7)", async () => {
+    const files: Record<string, unknown> = {
+      "index.json": [{ id: "specialist" }],
+      "specialist/course.json": { units: [] },
+      "specialist/past-papers.json": { papers: [{ year: 2025 }, { year: 2024 }], bySkill: {} },
+    };
+    expect(await sitemapPaths(async (p) => files[p] ?? null)).toEqual(["/", "/privacy", "/specialist/learn", "/specialist/worksheets", "/specialist/past-papers", "/specialist/past-papers/2025", "/specialist/past-papers/2024"]);
+    files["specialist/past-papers.json"] = { papers: [], bySkill: {} };
+    expect(await sitemapPaths(async (p) => files[p] ?? null)).not.toContain("/specialist/past-papers");
+  });
   it("keeps them out of branch previews and any other host", () => {
     expect(robotsTxt("claude-x.preview.intellectify.net")).toBe("User-agent: *\nDisallow: /\n");
     expect(robotsTxt("intellectify.example.workers.dev")).toBe("User-agent: *\nDisallow: /\n");

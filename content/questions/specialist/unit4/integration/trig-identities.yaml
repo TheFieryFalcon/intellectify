@@ -1,0 +1,425 @@
+# Integrating with trig identities (4.1.1): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.integration.trig-identities.square-of-sin-or-cos
+  title: "Integrating a Square of sin or cos"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Squares of sin and cos"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { t: cos, a: 3, f: '\cos^2 3x', rw: '\tfrac{1}{2} + \tfrac{1}{2}\cos 6x', ans: '\frac{x}{2} + \frac{\sin 6x}{12} + C' }
+    - { t: sin, a: 2, f: '\sin^2 2x', rw: '\tfrac{1}{2} - \tfrac{1}{2}\cos 4x', ans: '\frac{x}{2} - \frac{\sin 4x}{8} + C' }
+    - { t: cos, a: 5, f: '\cos^2 5x', rw: '\tfrac{1}{2} + \tfrac{1}{2}\cos 10x', ans: '\frac{x}{2} + \frac{\sin 10x}{20} + C' }
+    - { t: sin, a: 3, f: '\sin^2 3x', rw: '\tfrac{1}{2} - \tfrac{1}{2}\cos 6x', ans: '\frac{x}{2} - \frac{\sin 6x}{12} + C' }
+    - { t: sin, a: 4, f: '\sin^2 4x', rw: '\tfrac{1}{2} - \tfrac{1}{2}\cos 8x', ans: '\frac{x}{2} - \frac{\sin 8x}{16} + C' }
+    - { t: cos, a: 2, f: '\cos^2 2x', rw: '\tfrac{1}{2} + \tfrac{1}{2}\cos 4x', ans: '\frac{x}{2} + \frac{\sin 4x}{8} + C' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The double-angle identity gives ${{f}} = {{rw}}$, with the angle doubled. Integrating term by term:
+    $$\int {{f}}\,dx = {{ans}}.$$
+  verify: |
+    def answers(t, a, f, rw, ans):
+        x = symbols("x")
+        g = (sin if t == "sin" else cos)(a*x)**2
+        return {"a": integrate(g, x)}
+
+- id: spec.integration.trig-identities.tan-squared-of-a-multiple-angle
+  title: "Integrating tan² of a Multiple Angle"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Integrals with tan² and sec²"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { a: 2, ans: '\frac{\tan 2x}{2} - x + C' }
+    - { a: 3, ans: '\frac{\tan 3x}{3} - x + C' }
+    - { a: 4, ans: '\frac{\tan 4x}{4} - x + C' }
+    - { a: 5, ans: '\frac{\tan 5x}{5} - x + C' }
+  stem: |
+    Find $\displaystyle\int \tan^2 {{a}}x\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [-0.2, 0.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    From $1 + \tan^2 \theta = \sec^2 \theta$, $\tan^2 {{a}}x = \sec^2 {{a}}x - 1$. Since $\dfrac{d}{dx}\tan {{a}}x = {{a}}\sec^2 {{a}}x$,
+    $$\int \tan^2 {{a}}x\,dx = {{ans}}.$$
+  verify: |
+    def answers(a, ans):
+        x = symbols("x")
+        return {"a": integrate(tan(a*x)**2, x)}
+
+- id: spec.integration.trig-identities.sin-times-cos-of-the-same-angle
+  title: "Integrating sin 3x cos 3x"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Products and higher powers"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  stem: |
+    Find $\displaystyle\int \sin 3x\cos 3x\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{\cos 6x}{12} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    From $\sin 2\theta = 2\sin\theta\cos\theta$ with $\theta = 3x$: $\sin 3x\cos 3x = \tfrac{1}{2}\sin 6x$. So
+    $$\int \tfrac{1}{2}\sin 6x\,dx = -\frac{\cos 6x}{12} + C.$$
+    (Any answer differing by a constant, such as $\tfrac{1}{6}\sin^2 3x + C$, is also right.)
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sin(3*x)*cos(3*x), x)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.integration.trig-identities.definite-square
+  title: "A Definite Integral of a Trig Square"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { g: 'sin(x)**2', lo: '0', hi: 'pi/4', f: '\sin^2 x', L: '0', U: '\frac{\pi}{4}', F: '\frac{x}{2} - \frac{\sin 2x}{4}', work: '\left(\frac{\pi}{8} - \frac{1}{4}\right) - 0', ans: '\frac{\pi}{8} - \frac{1}{4}' }
+    - { g: 'cos(x)**2', lo: '0', hi: 'pi/6', f: '\cos^2 x', L: '0', U: '\frac{\pi}{6}', F: '\frac{x}{2} + \frac{\sin 2x}{4}', work: '\left(\frac{\pi}{12} + \frac{\sqrt{3}}{8}\right) - 0', ans: '\frac{\pi}{12} + \frac{\sqrt{3}}{8}' }
+    - { g: 'sin(x)**2', lo: 'pi/6', hi: 'pi/3', f: '\sin^2 x', L: '\frac{\pi}{6}', U: '\frac{\pi}{3}', F: '\frac{x}{2} - \frac{\sin 2x}{4}', work: '\left(\frac{\pi}{6} - \frac{\sqrt{3}}{8}\right) - \left(\frac{\pi}{12} - \frac{\sqrt{3}}{8}\right)', ans: '\frac{\pi}{12}' }
+    - { g: 'cos(x)**2', lo: '0', hi: 'pi/3', f: '\cos^2 x', L: '0', U: '\frac{\pi}{3}', F: '\frac{x}{2} + \frac{\sin 2x}{4}', work: '\left(\frac{\pi}{6} + \frac{\sqrt{3}}{8}\right) - 0', ans: '\frac{\pi}{6} + \frac{\sqrt{3}}{8}' }
+    - { g: 'sin(2*x)**2', lo: '0', hi: 'pi/8', f: '\sin^2 2x', L: '0', U: '\frac{\pi}{8}', F: '\frac{x}{2} - \frac{\sin 4x}{8}', work: '\left(\frac{\pi}{16} - \frac{1}{8}\right) - 0', ans: '\frac{\pi}{16} - \frac{1}{8}' }
+    - { g: 'cos(3*x)**2', lo: '0', hi: 'pi/12', f: '\cos^2 3x', L: '0', U: '\frac{\pi}{12}', F: '\frac{x}{2} + \frac{\sin 6x}{12}', work: '\left(\frac{\pi}{24} + \frac{1}{12}\right) - 0', ans: '\frac{\pi}{24} + \frac{1}{12}' }
+  stem: |
+    Find $\displaystyle\int_{ {{L}} }^{ {{U}} } {{f}}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    Rewrite ${{f}}$ with the double-angle identity and integrate: an antiderivative is ${{F}}$. Substituting the limits:
+    $${{work}} = {{ans}}.$$
+  verify: |
+    def answers(g, lo, hi, f, L, U, F, work, ans):
+        x = symbols("x")
+        exact = integrate(sympify(g), (x, sympify(lo), sympify(hi)))
+        assert abs(N(exact) - Integral(sympify(g), (x, sympify(lo), sympify(hi))).evalf()) < 1e-9
+        return {"a": exact}
+
+- id: spec.integration.trig-identities.square-of-two-plus-sin
+  title: "Integrating (2 + sin x)²"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Squares of sin and cos"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find $\displaystyle\int (2 + \sin x)^2\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{9x}{2} - 4\cos x - \frac{\sin 2x}{4} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Expand: $(2 + \sin x)^2 = 4 + 4\sin x + \sin^2 x$, and $\sin^2 x = \tfrac{1}{2} - \tfrac{1}{2}\cos 2x$. So the integrand is $\tfrac{9}{2} + 4\sin x - \tfrac{1}{2}\cos 2x$, and
+    $$\int (2 + \sin x)^2\,dx = \frac{9x}{2} - 4\cos x - \frac{\sin 2x}{4} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((2 + sin(x))**2, x)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: rewrite the product as ¼sin²2x first, then the square identity with angle 4x; nearest anchor: cos²(π/8) from a double-angle identity (1300), plus a second identity.
+- id: spec.integration.trig-identities.sin-squared-cos-squared
+  title: "Integrating sin²x cos²x"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Products and higher powers"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  stem: |
+    Find $\displaystyle\int \sin^2 x\cos^2 x\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{x}{8} - \frac{\sin 4x}{32} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $\sin x\cos x = \tfrac{1}{2}\sin 2x$, so $\sin^2 x\cos^2 x = \tfrac{1}{4}\sin^2 2x$. With the angle doubled again,
+    $$\tfrac{1}{4}\sin^2 2x = \tfrac{1}{8}(1 - \cos 4x).$$
+    So
+    $$\int \sin^2 x\cos^2 x\,dx = \frac{x}{8} - \frac{\sin 4x}{32} + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sin(x)**2*cos(x)**2, x)}
+
+# Rating: seeing 1 − cos 2x = 2sin²x and 1 + cos 2x = 2cos²x, so the quotient is tan²x; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420).
+- id: spec.integration.trig-identities.quotient-of-double-angle-forms
+  title: "Integrating (1 − cos 2x)/(1 + cos 2x)"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Integrals with tan² and sec²"
+  rating: 1450
+  responseSkills: { calculation: 1400 }
+  stem: |
+    Find $\displaystyle\int \frac{1 - \cos 2x}{1 + \cos 2x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\tan x - x + C', vars: { x: { domain: [-1.2, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The two forms of the double-angle identity give $1 - \cos 2x = 2\sin^2 x$ and $1 + \cos 2x = 2\cos^2 x$. So the integrand is
+    $$\frac{2\sin^2 x}{2\cos^2 x} = \tan^2 x = \sec^2 x - 1,$$
+    and the integral is $\tan x - x + C$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((1 - cos(2*x))/(1 + cos(2*x)), x)}
+
+# Rating: sin²x = 1 − cos²x factorizes and cancels with the denominator; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420).
+- id: spec.integration.trig-identities.sin-squared-over-one-plus-cos
+  title: "Integrating sin²x/(1 + cos x)"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Squares of sin and cos"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    Find $\displaystyle\int \frac{\sin^2 x}{1 + \cos x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: 'x - \sin x + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    $\sin^2 x = 1 - \cos^2 x = (1 - \cos x)(1 + \cos x)$, so the integrand is $1 - \cos x$ (where $\cos x \ne -1$). So
+    $$\int \frac{\sin^2 x}{1 + \cos x}\,dx = x - \sin x + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sin(x)**2/(1 + cos(x)), x)}
+
+# Rating: a difference of squares, then sin² + cos² = 1 and cos² − sin² = cos 2x; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420).
+- id: spec.integration.trig-identities.difference-of-fourth-powers
+  title: "Integrating cos⁴x − sin⁴x"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Products and higher powers"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    Find $\displaystyle\int \left(\cos^4 x - \sin^4 x\right)dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{\sin 2x}{2} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Factor as a difference of two squares:
+    $$\begin{aligned} \cos^4 x - \sin^4 x &= (\cos^2 x - \sin^2 x)(\cos^2 x + \sin^2 x) \\ &= \cos 2x \times 1. \end{aligned}$$
+    So the integral is $\dfrac{\sin 2x}{2} + C$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(cos(x)**4 - sin(x)**4, x)}
+
+# Rating: replace cos²x, then a cos²2x appears and needs the identity again; one term vanishes over the interval; nearest anchor: cos²(π/8) from a double-angle identity (1300), used twice.
+- id: spec.integration.trig-identities.cos-squared-times-cos-2x
+  title: "Integrating cos²x cos 2x From 0 to π/2"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi/2} \cos^2 x\cos 2x\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{8}', form: [exact] }
+  solution: |
+    $\cos^2 x\cos 2x = \tfrac{1}{2}(1 + \cos 2x)\cos 2x = \tfrac{1}{2}\cos 2x + \tfrac{1}{2}\cos^2 2x$, and $\tfrac{1}{2}\cos^2 2x = \tfrac{1}{4} + \tfrac{1}{4}\cos 4x$. So
+    $$\int_0^{\pi/2} \cos^2 x\cos 2x\,dx = \left[\frac{\sin 2x}{4} + \frac{x}{4} + \frac{\sin 4x}{16}\right]_0^{\pi/2}.$$
+    Both sines are 0 at each limit, leaving $\dfrac{\pi}{8}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        v = integrate(cos(x)**2*cos(2*x), (x, 0, pi/2))
+        assert abs(N(v) - Integral(cos(x)**2*cos(2*x), (x, 0, pi/2)).evalf()) < 1e-9
+        return {"a": v}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: after expanding, 2 sin x/cos²x has to be seen as the derivative of 2 sec x (by the quotient rule); nearest anchor: z⁴ + 4 as two real quadratics (1620), less.
+- id: spec.integration.trig-identities.square-of-sec-plus-tan
+  title: "Integrating (sec x + tan x)²"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Integrals with tan² and sec²"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find $\displaystyle\int (\sec x + \tan x)^2\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '2\tan x + 2\sec x - x + C', vars: { x: { domain: [-1.2, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Expand, and use $\tan^2 x = \sec^2 x - 1$:
+    $$(\sec x + \tan x)^2 = 2\sec^2 x - 1 + \frac{2\sin x}{\cos^2 x}.$$
+    The last term is a derivative: by the quotient rule, $\dfrac{d}{dx}\dfrac{1}{\cos x} = \dfrac{\sin x}{\cos^2 x}$. So
+    $$\int (\sec x + \tan x)^2\,dx = 2\tan x - x + 2\sec x + C.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate((sec(x) + tan(x))**2, x)}
+
+# Rating: multiply by the conjugate 1 + sin x to get cos²x underneath, then see sin x/cos²x as the derivative of sec x; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.integration.trig-identities.one-over-one-minus-sin
+  title: "Integrating 1/(1 − sin x)"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Integrals with tan² and sec²"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{1 - \sin x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\tan x + \sec x + C', vars: { x: { domain: [-1.2, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Multiply top and bottom by $1 + \sin x$. The denominator becomes $1 - \sin^2 x = \cos^2 x$:
+    $$\frac{1 + \sin x}{\cos^2 x} = \sec^2 x + \frac{\sin x}{\cos^2 x}.$$
+    The first term integrates to $\tan x$. The second is the derivative of $\sec x$, since by the quotient rule $\dfrac{d}{dx}\dfrac{1}{\cos x} = \dfrac{\sin x}{\cos^2 x}$. So the integral is $\tan x + \sec x + C$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(1/(1 - sin(x)), x)}
+
+# Rating: 1 − sin 2x is the perfect square (sin x − cos x)², so the root is an absolute value that changes sign at π/4; nearest anchor: z⁴ + 4 as two real quadratics (1620), plus the absolute-value split.
+- id: spec.integration.trig-identities.root-of-one-minus-sin-2x
+  title: "Integrating √(1 − sin 2x) From 0 to π"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1660
+  responseSkills: { calculation: 1610, reasoning: 1650 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi} \sqrt{1 - \sin 2x}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\sqrt{2}', form: [exact] }
+  solution: |
+    $1 - \sin 2x = \sin^2 x + \cos^2 x - 2\sin x\cos x = (\sin x - \cos x)^2$. A square root is never negative, so
+    $$\sqrt{1 - \sin 2x} = |\sin x - \cos x|.$$
+    On $\left[0, \tfrac{\pi}{4}\right]$, $\cos x \ge \sin x$; on $\left[\tfrac{\pi}{4}, \pi\right]$, $\sin x \ge \cos x$. So the integral is
+    $$\begin{aligned} &\left[\sin x + \cos x\right]_0^{\pi/4} + \left[-\cos x - \sin x\right]_{\pi/4}^{\pi} \\ &= (\sqrt{2} - 1) + (1 + \sqrt{2}) = 2\sqrt{2}. \end{aligned}$$
+  verify: |
+    import mpmath
+    def answers():
+        mpmath.mp.dps = 30
+        v = mpmath.quad(lambda t: mpmath.sqrt(1 - mpmath.sin(2*t)), [0, mpmath.pi/4, mpmath.pi])
+        return {"a": Float(str(v), 30)}
+
+# Rating: the reflection in x = π/4 swaps sin²x and cos²x, and their sum is 1; a short argument with no identity to lean on; nearest anchor: z⁴ + 4 as two real quadratics (1620), less.
+- id: spec.integration.trig-identities.without-the-double-angle
+  title: "The Integral of sin²x From 0 to π/2 by Symmetry"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530 }
+  stem: |
+    Without using a double-angle identity, show that $\displaystyle\int_0^{\pi/2} \sin^2 x\,dx = \frac{\pi}{4}$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: equal, description: "Shows the two integrals of sin²x and cos²x over [0, π/2] are equal (e.g. cos(π/2 − x) = sin x, so one graph is the reflection of the other in x = π/4)", points: 2, dimension: reasoning }
+          - { id: sum, description: "Adds them: the integral of sin²x + cos²x = 1 over [0, π/2] is π/2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes each integral is half of π/2, which is π/4", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $S = \displaystyle\int_0^{\pi/2} \sin^2 x\,dx$ and $C = \displaystyle\int_0^{\pi/2} \cos^2 x\,dx$.
+
+    Since $\cos\left(\tfrac{\pi}{2} - x\right) = \sin x$, the value of $\cos^2$ at $\tfrac{\pi}{2} - x$ equals the value of $\sin^2$ at $x$. So the graph of $y = \cos^2 x$ on $\left[0, \tfrac{\pi}{2}\right]$ is the reflection of the graph of $y = \sin^2 x$ in the line $x = \tfrac{\pi}{4}$. A reflection doesn't change area, so $S = C$.
+
+    Also $S + C = \displaystyle\int_0^{\pi/2} (\sin^2 x + \cos^2 x)\,dx = \int_0^{\pi/2} 1\,dx = \frac{\pi}{2}$.
+
+    So $2S = \dfrac{\pi}{2}$, and $S = \dfrac{\pi}{4}$.
+
+# ─────────────── Tier 5 ───────────────
+# Rating: an untaught idea: split x = π/2 + (x − π/2) and see that (x − π/2)sin²x has point symmetry about π/2, so its integral is 0; nearest anchor: numbers that aren't perfect powers (1800), less.
+- id: spec.integration.trig-identities.x-times-sin-squared
+  title: "Integrating x sin²x From 0 to π"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi} x\sin^2 x\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi^2}{4}', form: [exact] }
+  solution: |
+    Write $x = \tfrac{\pi}{2} + \left(x - \tfrac{\pi}{2}\right)$, so the integral splits as
+    $$\frac{\pi}{2}\int_0^{\pi} \sin^2 x\,dx + \int_0^{\pi} \left(x - \frac{\pi}{2}\right)\sin^2 x\,dx.$$
+    Let $g(x) = \left(x - \tfrac{\pi}{2}\right)\sin^2 x$. Since $\sin(\pi - x) = \sin x$, $g(\pi - x) = -g(x)$: the graph of $g$ has point symmetry about $\left(\tfrac{\pi}{2}, 0\right)$, so its area above the axis on $[0, \pi]$ cancels its area below, and the second integral is 0.
+
+    The first is $\dfrac{\pi}{2} \times \left[\dfrac{x}{2} - \dfrac{\sin 2x}{4}\right]_0^{\pi} = \dfrac{\pi}{2} \times \dfrac{\pi}{2} = \dfrac{\pi^2}{4}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        v = integrate(x*sin(x)**2, (x, 0, pi))
+        assert abs(N(v) - Integral(x*sin(x)**2, (x, 0, pi)).evalf()) < 1e-9
+        return {"a": v}
+
+# Rating: seeing that the three shifted squares add to a constant, by the identity and compound angles; the awkward limit 5 rules out term-by-term luck; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.trig-identities.three-shifted-squares
+  title: "Integrating Three Shifted sin² Terms From 0 to 5"
+  skills: { primary: spec.integration.trig-identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Squares of sin and cos"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1690 }
+  stem: |
+    Let $f(x) = \sin^2 x + \sin^2\left(x + \dfrac{\pi}{3}\right) + \sin^2\left(x + \dfrac{2\pi}{3}\right)$. Find $\displaystyle\int_0^{5} f(x)\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{15}{2}', form: [exact] }
+  solution: |
+    By the square identity,
+    $$f(x) = \frac{3}{2} - \frac{1}{2}\left[\cos 2x + \cos\left(2x + \tfrac{2\pi}{3}\right) + \cos\left(2x + \tfrac{4\pi}{3}\right)\right].$$
+    Expanding the last two cosines with the compound-angle identity,
+    $$\begin{aligned} &\cos 2x\left(\cos\tfrac{2\pi}{3} + \cos\tfrac{4\pi}{3}\right) - \sin 2x\left(\sin\tfrac{2\pi}{3} + \sin\tfrac{4\pi}{3}\right) \\ &= \cos 2x(-1) - \sin 2x(0) = -\cos 2x. \end{aligned}$$
+    So the bracket is 0 and $f(x) = \dfrac{3}{2}$ for every $x$. The integral is $\dfrac{3}{2} \times 5 = \dfrac{15}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = sin(x)**2 + sin(x + pi/3)**2 + sin(x + 2*pi/3)**2
+        return {"a": Integral(f, (x, 0, 5)).evalf(30)}
+
+# Rating: several steps combined: each square gives π, and every cross term vanishes by a product-to-sum identity over whole periods; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.integration.trig-identities.square-of-five-sines
+  title: "Integrating (sin x + sin 2x + … + sin 5x)² Over a Full Turn"
+  skills: { primary: spec.integration.trig-identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Products and higher powers"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1700 }
+  stem: |
+    Find $\displaystyle\int_0^{2\pi} \left(\sin x + \sin 2x + \sin 3x + \sin 4x + \sin 5x\right)^2 dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5\pi', form: [exact] }
+  solution: |
+    Expanding gives five squares $\sin^2 kx$ and cross terms $2\sin jx\sin kx$ with $j \ne k$.
+
+    Each square: $\displaystyle\int_0^{2\pi} \sin^2 kx\,dx = \int_0^{2\pi} \tfrac{1}{2}(1 - \cos 2kx)\,dx = \pi$, since the cosine runs through whole periods.
+
+    Each cross term: subtracting $\cos(A + B) = \cos A\cos B - \sin A\sin B$ from $\cos(A - B) = \cos A\cos B + \sin A\sin B$ gives
+    $$2\sin jx\sin kx = \cos(j - k)x - \cos(j + k)x.$$
+    Both $j - k$ and $j + k$ are non-zero integers, so each cosine runs through whole periods on $[0, 2\pi]$ and integrates to 0.
+
+    So the integral is $5 \times \pi = 5\pi$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(sum(sin(k*x) for k in range(1, 6))**2, (x, 0, 2*pi))}
+
+# Rating: an unfamiliar setting needing a genuine idea: reflecting in x = π/2 pairs the integrand with a partner, and the pair adds to sin²x; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.integration.trig-identities.reflection-pairs-the-integrand
+  title: "Integrating sin²x/(1 + e^cos x) From 0 to π"
+  skills: { primary: spec.integration.trig-identities }
+  subsection: "Definite integrals with identities"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    Find $\displaystyle\int_0^{\pi} \frac{\sin^2 x}{1 + e^{\cos x}}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{4}', form: [exact] }
+  solution: |
+    Let $g(x) = \dfrac{\sin^2 x}{1 + e^{\cos x}}$ and $I = \displaystyle\int_0^{\pi} g(x)\,dx$. Since $\sin(\pi - x) = \sin x$ and $\cos(\pi - x) = -\cos x$,
+    $$g(\pi - x) = \frac{\sin^2 x}{1 + e^{-\cos x}} = \frac{e^{\cos x}\sin^2 x}{e^{\cos x} + 1}.$$
+    So $g(x) + g(\pi - x) = \sin^2 x$.
+
+    The graph of $y = g(\pi - x)$ is the graph of $y = g(x)$ reflected in $x = \tfrac{\pi}{2}$, so it has the same area $I$ on $[0, \pi]$. Adding,
+    $$2I = \int_0^{\pi} \sin^2 x\,dx = \left[\frac{x}{2} - \frac{\sin 2x}{4}\right]_0^{\pi} = \frac{\pi}{2},$$
+    so $I = \dfrac{\pi}{4}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": Integral(sin(x)**2/(1 + exp(cos(x))), (x, 0, pi)).evalf(30)}

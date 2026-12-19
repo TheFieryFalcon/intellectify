@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoEarlyEaster, dateOfDay, easterMonday, examsOn, monthlyScope, monthlyYearGroups, parseTermWeek, schoolPosition, schoolPositionIn, term1Start, terms, termsFor, unitAt, type SchoolYear } from "../src/calendar.js";
+import { autoEarlyEaster, dateOfDay, easterMonday, examsOn, lastSchoolDay, monthlyScope, monthlyYearGroups, parseTermWeek, schoolPosition, schoolPositionIn, schoolYearOf, term1Start, terms, termsFor, unitAt, yearGroupIn, type SchoolYear } from "../src/calendar.js";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 describe("WA school calendar", () => {
@@ -78,5 +78,37 @@ describe("calendar files", () => {
   it("lists exam periods", () => {
     expect(examsOn(dateOfDay("2026-11-02"), [cal2026]).map((e) => e.name)).toEqual(["ATAR written examinations"]);
     expect(examsOn(dateOfDay("2026-12-02"), [cal2026])).toEqual([]);
+  });
+});
+
+describe("school years and year groups (SPEC §5.3a)", () => {
+  const cal2026: SchoolYear = {
+    year: 2026,
+    terms: [
+      { term: 1, start: "2026-02-02", end: "2026-04-02" },
+      { term: 2, start: "2026-04-20", end: "2026-07-03" },
+      { term: 3, start: "2026-07-20", end: "2026-09-25" },
+      { term: 4, start: "2026-10-12", end: "2026-12-17" },
+    ],
+  };
+  it("ends a school year on its last school day, from the calendar file when there is one", () => {
+    expect(lastSchoolDay(2026, [cal2026]).toISOString().slice(0, 10)).toBe("2026-12-17");
+    // Without a file: the Friday of Term 4's tenth week.
+    expect(lastSchoolDay(2026).getUTCDay()).toBe(5);
+  });
+  it("starts the next school year the day after the last school day", () => {
+    expect(schoolYearOf(dateOfDay("2026-12-17"), [cal2026])).toBe(2026);
+    expect(schoolYearOf(dateOfDay("2026-12-18"), [cal2026])).toBe(2027);
+    expect(schoolYearOf(dateOfDay("2027-01-10"), [cal2026])).toBe(2027);
+    expect(schoolYearOf(dateOfDay("2026-06-01"), [cal2026])).toBe(2026);
+  });
+  it("moves students up a year each school year, and keeps Year 12s in Year 12", () => {
+    expect(yearGroupIn(11, 2026, 2026)).toBe(11);
+    expect(yearGroupIn(11, 2026, 2027)).toBe(12);
+    expect(yearGroupIn(10, 2026, 2027)).toBe(11);
+    expect(yearGroupIn(10, 2026, 2029)).toBe(12);
+    expect(yearGroupIn(12, 2026, 2027)).toBe(12);
+    // A clock set back never moves anyone down.
+    expect(yearGroupIn(11, 2027, 2026)).toBe(11);
   });
 });

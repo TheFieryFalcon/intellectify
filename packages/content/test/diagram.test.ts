@@ -51,6 +51,31 @@ describe("diagrams (SPEC §9.4)", () => {
     expect(svg).toContain('class="ds dd"'); // the dashed asymptote
   });
 
+  it("widens the drawing for a long axis name, so it isn't cut off at the right", () => {
+    const width = (x: string) => Number(/viewBox="0 0 ([\d.]+)/.exec(renderDiagram(parseDiagram(`view: [-2, 2, -2, 2]\naxes: { x: '${x}' }\ndraw:\n  - { type: point, at: [0, 0], dot: false }`)))![1]);
+    expect(width("x")).toBe(width("y"));
+    expect(width("\\text{Re}(z)") - width("x")).toBeGreaterThanOrEqual(30);
+    const right = renderDiagram(parseDiagram("view: [-3, 0.5, -2, 2]\naxes: { y: '\\text{depth (hundreds of meters)}' }\ndraw:\n  - { type: point, at: [0, 0], dot: false }"));
+    expect(Number(/viewBox="0 0 ([\d.]+)/.exec(right)![1])).toBeGreaterThanOrEqual(480); // the y axis at x = 296, its name about 184 px wide
+    // The label's own box is as wide as the label, so it isn't cut off inside the drawing either.
+    expect(Math.max(...[...right.matchAll(/<foreignObject [^>]*width="([\d.]+)"/g)].map((m) => Number(m[1])))).toBeGreaterThanOrEqual(200);
+  });
+
+  it("rejects a view so much taller than wide that it would render as a strip", () => {
+    const md = (view: string) => `\`\`\`diagram\nview: ${view}\nalt: a graph\naxes: { ticks: 1 }\ndraw:\n  - { type: point, at: [0, 0], dot: false }\n\`\`\``;
+    expect(diagramErrors(md("[-1, 2, -1100, 100]")).join()).toMatch(/px tall .* rescale/);
+    expect(diagramErrors(md("[-1, 2, -4, 1]"))).toEqual([]);
+  });
+
+  it("says what value a bad field got, so the error can be fixed without guessing", () => {
+    expect(() => parseDiagram("view: [-1, 1, -1, 1]\ndraw:\n  - { type: segment, from: [0, 0, 0, 0], to: [1, 1] }")).toThrow(/draw\.0\.from: .*\(got \[0,0,0,0\]\)/);
+    expect(() => parseDiagram("view: [-1, 1, -1, 1]\ndraw:\n  - { type: segment, to: [1, 1] }")).toThrow(/draw\.0\.from: .*\(missing\)/);
+  });
+
+  it("names the American key when a British spelling hides it", () => {
+    expect(() => parseDiagram("view: [-2, 2, -2, 2]\ndraw:\n  - { type: circle, centre: [0, 0], radius: 1 }")).toThrow(/draw\.0\.center: .*\(missing: the key is "center", not "centre"\)/);
+  });
+
   it("keeps a steep but continuous graph in one piece", () => {
     const svg = renderDiagram(parseDiagram("view: [-1.2, 1.2, -1, 1]\ndraw:\n  - { type: function, fn: 'x^9' }"));
     expect(/<path d="([^"]+)" class="dc/.exec(svg)![1]!.match(/M/g)!.length).toBe(1);
@@ -102,6 +127,24 @@ draw:
   - { type: parametric, x: cos(t), y: sin(t), z: t/4, t: [0, 4pi] }`));
     expect(svg).toMatch(/^<svg class="diagram" viewBox="0 0 [\d.]+ [\d.]+"/);
     expect((svg.match(/marker-end/g) ?? []).length).toBe(4); // three axes and the vector
+  });
+
+  it("ticks and numbers 3D axes, leaving off a tick at the arrow end", () => {
+    const svg = renderDiagram(parseDiagram(`projection: { azimuth: 21, elevation: 18 }
+axes: { length: 650, ticks: [200, 100, 200] }
+draw:
+  - { type: point, at: [0, 0, 0] }`));
+    const numbers = [...svg.matchAll(/class="dl dt"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    // The x axis points almost at the viewer, so its 600 is within a few pixels of the arrowhead and left off.
+    expect(numbers).toEqual(["200", "400", "100", "200", "300", "400", "500", "600", "200", "400", "600"]);
+    const short = renderDiagram(parseDiagram(`projection: {}
+axes: { length: 4, ticks: 2 }
+draw:
+  - { type: point, at: [0, 0, 0] }`));
+    // 4 is the arrow end of every axis, so only the 2s remain.
+    expect([...short.matchAll(/class="dl dt"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(["2", "2", "2"]);
+    expect(() => parseDiagram("projection: {}\naxes: { ticks: [1, 1] }\ndraw:\n  - { type: point, at: [0, 0, 0] }")).toThrow(/\[x, y, z\] in 3D/);
+    expect(() => parseDiagram("view: [0, 4, 0, 4]\naxes: { ticks: [1, 1, 1] }\ndraw:\n  - { type: point, at: [1, 1] }")).toThrow(/one spacing or \[x, y\]/);
   });
 
   it("rejects bad graphs and misplaced 3D", () => {

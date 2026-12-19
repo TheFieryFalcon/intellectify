@@ -27,6 +27,12 @@ $$|\mathbf{a} - \mathbf{b}|^2 = |\mathbf{a}|^2 - 2\mathbf{a}\cdot\mathbf{b} + |\
 
 **Comparing coefficients.** If $\mathbf{a}$ and $\mathbf{b}$ are non-zero and not parallel, then $\lambda\mathbf{a} + \mu\mathbf{b} = \lambda'\mathbf{a} + \mu'\mathbf{b}$ forces $\lambda = \lambda'$ and $\mu = \mu'$. (Otherwise $(\lambda - \lambda')\mathbf{a} = (\mu' - \mu)\mathbf{b}$ would make them parallel.) In space the same holds for three vectors not in one plane. This is how two paths to the same point give equations.
 
+For example, in triangle $OAB$, let $M$ be the midpoint of $AB$ and $N$ the midpoint of $OB$; the lines $OM$ and $AN$ meet at $P$. Describe $P$ in two ways:
+- $P$ is on $OM$, so $\mathbf{p} = \lambda\mathbf{m} = \dfrac{\lambda}{2}\mathbf{a} + \dfrac{\lambda}{2}\mathbf{b}$ for some $\lambda$.
+- $P$ is on $AN$, so $\mathbf{p} = \mathbf{a} + \mu(\mathbf{n} - \mathbf{a}) = (1 - \mu)\mathbf{a} + \dfrac{\mu}{2}\mathbf{b}$ for some $\mu$.
+
+$\mathbf{a}$ and $\mathbf{b}$ are not parallel, so compare coefficients. From $\mathbf{b}$: $\dfrac{\lambda}{2} = \dfrac{\mu}{2}$, so $\lambda = \mu$. From $\mathbf{a}$: $\dfrac{\lambda}{2} = 1 - \lambda$, so $\lambda = \dfrac{2}{3}$. So $\mathbf{p} = \dfrac{\mathbf{a} + \mathbf{b}}{3}$, two thirds of the way from $O$ to $M$.
+
 **Solids in space.** A **tetrahedron** has four triangular faces, four vertices and six edges. Each edge has an opposite edge, the one it doesn't meet. A cube or box can be described by three edge vectors from one corner.
 
 ```diagram

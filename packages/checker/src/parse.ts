@@ -10,6 +10,7 @@ const ce = () => (engine ??= new ComputeEngine());
  * Normalize WACE notation that Compute Engine doesn't know, before parsing.
  * - \binom{n}{r}, ^nC_r and ^nP_r become nCr(n, r) / nPr(n, r)
  * - "cis" typed as letters becomes \operatorname{cis}
+ * - a digit followed by e is multiplication by e, not scientific notation
  */
 export function preprocessLatex(latex: string): string {
   let s = latex.trim();
@@ -17,6 +18,8 @@ export function preprocessLatex(latex: string): string {
   s = s.replace(/\\left\s*|\\right\s*/g, (m) => m.trim());
   s = s.replace(/\\binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "\\operatorname{nCr}\\left($1,$2\\right)");
   s = s.replace(/(?:\{\})?\^\{?\s*([^{}\s]+?)\s*\}?\s*([CP])_\{?\s*([^{}\s]+?)\s*\}?(?=$|[^A-Za-z0-9])/g, (_m, n, kind, r) => `\\operatorname{n${kind}r}\\left(${n},${r}\\right)`);
+  // A digit then e is a multiple of e, never scientific notation: "3e - 2" is 3e − 2, not 0.03.
+  s = s.replace(/(\d)\s*e(?![A-Za-z])/g, "$1\\cdot e");
   s = s.replace(/\\mathrm\{cis\}|\\text\{cis\}/g, "\\operatorname{cis}");
   s = s.replace(/(^|[^A-Za-z\\{])cis(?=\s*[\\({0-9A-Za-z])/g, "$1\\operatorname{cis}");
   // Vector names: bold, arrow, tilde or underline around one letter means that letter.

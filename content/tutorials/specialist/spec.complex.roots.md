@@ -46,7 +46,7 @@ Let $\omega = \operatorname{cis}\dfrac{2\pi}{n}$, the one with the smallest posi
 
 **Roots of $w$ from roots of unity.** If $z_0$ is one $n$th root of $w$, then so is $z_0\omega^k$, since $(z_0\omega^k)^n = z_0^n(\omega^n)^k = w$. These are all $n$ of them.
 
-**Conjugate pairs.** If $w$ is real, the roots come in conjugate pairs: the polygon is symmetric in the real axis.
+**Conjugate pairs.** If $w$ is real, the roots come in conjugate pairs: taking the conjugate of $z^n = w$ gives $\bar{z}^n = \bar{w} = w$, so $\bar{z}$ is a root whenever $z$ is. The polygon is symmetric in the real axis.
 
 ## Method
 

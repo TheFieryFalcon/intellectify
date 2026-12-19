@@ -29,7 +29,8 @@ draw:
 - two triangles with legs $b$ and $d$, together $bd$;
 - two small rectangles, each $b$ by $c$, together $2bc$.
 
-So the parallelogram's area is $(a + b)(c + d) - ac - bd - 2bc = ad - bc$.
+So the parallelogram's area is
+$$\begin{aligned}&(a + b)(c + d) - ac - bd - 2bc \\ &\quad = ac + ad + bc + bd - ac - bd - 2bc \\ &\quad = ad - bc.\end{aligned}$$
 
 **The area scale factor.** Any shape can be filled with tiny squares. Each tiny square is mapped to a parallelogram whose area is $|\det M|$ times its own. So every area is multiplied by the same number, $|\det M|$, called the **area scale factor**:
 $$\text{area of image} = |\det M| \times \text{area of original}.$$
