@@ -3,7 +3,7 @@
  * Going from L to L + 1 costs 101 + 2L, plus an early-levels extra that is 60 at level 1 and shrinks
  * evenly to 0 at level 50: new students earn fast (first-visit, tutorial, rank-up and daily bonuses), so
  * the first levels take about 10 minutes each instead of a few. From level 50 the curve is unchanged.
- * At about 400 XP per hour, level 500 (Solarium) takes about 750 hours.
+ * At about 450 XP per hour, level 500 (Solarium) takes about 670 hours.
  */
 const CURVE = 101;
 /** The early-levels extra: EARLY_EXTRA × (EARLY_UNTIL − L) / (EARLY_UNTIL − 1) on top of level L's cost, for L < EARLY_UNTIL. */

@@ -70,7 +70,7 @@ describe("XP sources", () => {
 });
 
 describe("pace (SPEC §12.4)", () => {
-  it("puts Solarium at about 750 hours of 400 XP/hour", () => {
-    expect(Math.abs(xpForLevel(500) / 400 - 750)).toBeLessThan(5); // ≈753 hours with the early extra
+  it("puts Solarium at about 670 hours of 450 XP/hour", () => {
+    expect(Math.abs(xpForLevel(500) / 450 - 670)).toBeLessThan(5); // ≈670 hours with the early extra
   });
 });

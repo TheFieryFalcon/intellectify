@@ -1156,28 +1156,28 @@ A public profile shows:
 Phase 1: `/profile/<uid>` (the name in the header links to your own) shows name, level, tier and XP; problems, daily streak and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
 
 ### 12.4 Global level
-One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 750 hours of activity over an ATAR career. There is no level cap.
+One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 670 hours of activity over an ATAR career. There is no level cap.
 
 **Level curve.**
 - The XP needed to go from level L to L + 1 is **101 + 2L**, plus an **early extra** below level 50: 60 at level 1, shrinking evenly to 0 at level 50 (each level's extra rounded to a whole number). New students earn much faster than the long-run rate (first-visit, first-read, rank-up and daily bonuses all come early), so without it the first levels came every few minutes; with it, level 1 → 2 costs 163 XP, about **10 minutes** of early play, and costs rise to 200 by level 49. From level 50 the curve is unchanged.
 - So the total XP needed to reach level L is **(L − 1)(L + 101)** plus the early extras of levels 1 to L − 1 (1,500 in all from level 50 on).
-- The hours below assume about **400 XP per hour** of typical practice (tunable). Every XP source was cut to two thirds of its earlier value (from about 600 XP an hour); the curve didn't change.
+- The hours below assume about **450 XP per hour** of typical practice (tunable), up from 400 after question XP was rebalanced by solve time; the curve didn't change.
 
 **Level tiers** use the same ladder as ranks and achievements, with Unranked called **Basic** here. The tier designs match the rank and achievement visuals (§12.1).
 
 | Tier | Levels | Total XP to reach | ≈ Hours |
 |---|---|---|---|
 | Basic | 1–9 | 0 | 0 |
-| Bronze | 10–24 | 1,495 | 3.7 |
-| Silver | 25–49 | 4,127 | 10 |
-| Gold | 50–99 | 8,899 | 22 |
-| Platinum | 100–149 | 21,399 | 53 |
-| Diamond | 150–199 | 38,899 | 97 |
-| Ruby | 200–299 | 61,399 | 153 |
-| Tanzanite | 300–399 | 121,399 | 303 |
-| Vibranium | 400–499 | 201,399 | 503 |
-| Solarium | 500–749 | 301,399 | 753 |
-| Antimatter | 750+ | 638,899 | 1,597 |
+| Bronze | 10–24 | 1,495 | 3.3 |
+| Silver | 25–49 | 4,127 | 9.2 |
+| Gold | 50–99 | 8,899 | 20 |
+| Platinum | 100–149 | 21,399 | 48 |
+| Diamond | 150–199 | 38,899 | 86 |
+| Ruby | 200–299 | 61,399 | 136 |
+| Tanzanite | 300–399 | 121,399 | 270 |
+| Vibranium | 400–499 | 201,399 | 448 |
+| Solarium | 500–749 | 301,399 | 670 |
+| Antimatter | 750+ | 638,899 | 1,420 |
 
 **XP sources** (starting values, tunable):
 
@@ -1308,13 +1308,13 @@ Research comes from **institutes**: one per era, bought with Lemmas and staffed 
   - **Around 250 hours:** a student who skips a day loses little, because Research already out-earns their typical 45 minutes of practice.
   - **From about 500 hours:** a day of Research equals about 35 hours of practice, so Lemmas stop being a constraint.
   - **From about 500 hours:** Conjectures take over. Each one multiplies Research by 2.5 and helps pay for the next, so growth compounds through the large cardinals.
-- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 825 active hours). The Axiom thresholds are fitted to that student's curve, bought packs included (refitted after XP and Lemma gains were cut to two thirds). Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
+- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 800 active hours). The Axiom thresholds are fitted to that student's curve, bought packs included (refitted after XP and Lemma gains were cut to two thirds). Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
 
   | Play per day | Rank-into-Rank (active hours) | Calendar time |
   |---|---|---|
-  | 45 minutes | about 650 | 2.4 years |
-  | 1.5 hours | about 825 | 1.5 years |
-  | 3 hours | about 1,010 | 0.9 years |
+  | 45 minutes | about 630 | 2.3 years |
+  | 1.5 hours | about 800 | 1.5 years |
+  | 3 hours | about 980 | 0.9 years |
 
   Playing more gets there sooner on the calendar but takes more active hours, because there are fewer days for Research to run. The Time Warp keeps that gap small.
 - **Crediting:** in whole hours, whenever the app next loads. There's no cap and no collect button. Elapsed time comes from Firestore server timestamps, so changing the device clock gains nothing.
@@ -1359,32 +1359,32 @@ Axioms are **milestones of lifetime Lemmas earned**, starting at 10 kilolemmas. 
 - **Some Axioms also give a title** (see Titles).
 - **Spacing:**
   - **Fitted to a curve:** thresholds follow the growth curve of a student who plays 1.5 hours a day (bought packs included), so that Rank-into-Rank arrives after about 1.5 years. They were refitted after XP and Lemma gains were cut to two thirds; Research wasn't changed.
-  - **The nine ZFC axioms** (7 k to 7 M) spread over the first 410 or so active hours, starting with an early taste about 15 hours in.
-  - **The nine large cardinals** (15 M to 700 T) then arrive about every 25–60 active hours, up to Rank-into-Rank at about 825. Conjectures carry students through them.
+  - **The nine ZFC axioms** (7 k to 7 M) spread over the first 390 or so active hours, starting with an early taste about 15 hours in.
+  - **The nine large cardinals** (15 M to 700 T) then arrive about every 25–60 active hours, up to Rank-into-Rank at about 800. Conjectures carry students through them.
 - **Display:** the hub summary shows the next Axiom and its progress, e.g. **Union 440 k∴ / 500 k∴**; once reached it becomes a **Prove Union** button (§13.11).
 - **Statements:** each Axiom's card shows its statement in one plain line, as flavor and a glimpse of set theory.
 - **The "≈ Hours" column** is the simulation's estimate in **active hours** for a student playing 1.5 hours a day. At 45 minutes a day the late Axioms come sooner in active hours (Rank-into-Rank at about 650).
 
 | # | Axiom | At | ≈ Hours | Statement | Cosmetic | Title |
 |---|---|---|---|---|---|---|
-| 1 | Extensionality | 7 k | 15 | Sets with the same elements are equal | **Venn** banner: two circles slide together and become one | — |
-| 2 | Regularity | 20 k | 28 | Every nonempty set has an element disjoint from it, so there's no endless ∈-descent | **Well-Founded** node theme: the tech tree stands on a drawn ground line, with roots under the first skills | — |
-| 3 | Specification | 50 k | 50 | Any definable property carves a subset out of a set | **Set-Builder** keypad skin: keys framed like { x ∣ … }, with a fine sieve texture | — |
-| 4 | Pairing | 150 k | 92 | For any a and b, {a, b} is a set | **Pair** celebration: two sparks spiral together into one | — |
-| 5 | Union | 500 k | 170 | The members of a set's members form a set | **Union** banner: many small sets drift together into one | — |
-| 6 | Replacement | 700 k | 198 | The image of a set under a definable function is a set | **Image** celebration: each symbol of the answer maps, one to one, onto a star | — |
-| 7 | Infinity | 1.5 M | 267 | There is an infinite (inductive) set | **∞ Lemma icon**: the ∴ in the header becomes a slowly tracing ∞ | Inductive |
-| 8 | Power Set | 3 M | 332 | Every set has a set of all its subsets | **Hasse** node theme: tree edges drawn as the lattice of a power set | — |
-| 9 | Choice | 7 M | 408 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
-| 10 | Inaccessible | 15 M | 466 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
-| 11 | Mahlo | 30 M | 519 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
-| 12 | Weakly Compact | 50 M | 560 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows from the root to the top of the tech tree | — |
-| 13 | Measurable | 70 M | 586 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
-| 14 | Strong | 150 M | 640 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
-| 15 | Woodin | 500 M | 680 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
-| 16 | Supercompact | 3 G | 730 | Embeddings whose targets are closed under sequences of any chosen length | **Supercompact** node theme: the whole tree folds into a single point and unfolds when the map opens | — |
-| 17 | Huge | 150 G | 777 | An embedding whose target is closed under sequences as long as the image of its critical point | **Huge** celebration: the celebration fills the whole screen | Huge |
-| 18 | Rank-into-Rank | 700 T | 825 | A rank of the universe embeds into itself: one step short of what Kunen proved inconsistent | **Edge** name ornament: a hairline of light flickers along the name's edge | Edge of Consistency |
+| 1 | Extensionality | 7 k | 14 | Sets with the same elements are equal | **Venn** banner: two circles slide together and become one | — |
+| 2 | Regularity | 20 k | 26 | Every nonempty set has an element disjoint from it, so there's no endless ∈-descent | **Well-Founded** node theme: the tech tree stands on a drawn ground line, with roots under the first skills | — |
+| 3 | Specification | 50 k | 45 | Any definable property carves a subset out of a set | **Set-Builder** keypad skin: keys framed like { x ∣ … }, with a fine sieve texture | — |
+| 4 | Pairing | 150 k | 82 | For any a and b, {a, b} is a set | **Pair** celebration: two sparks spiral together into one | — |
+| 5 | Union | 500 k | 156 | The members of a set's members form a set | **Union** banner: many small sets drift together into one | — |
+| 6 | Replacement | 700 k | 183 | The image of a set under a definable function is a set | **Image** celebration: each symbol of the answer maps, one to one, onto a star | — |
+| 7 | Infinity | 1.5 M | 250 | There is an infinite (inductive) set | **∞ Lemma icon**: the ∴ in the header becomes a slowly tracing ∞ | Inductive |
+| 8 | Power Set | 3 M | 315 | Every set has a set of all its subsets | **Hasse** node theme: tree edges drawn as the lattice of a power set | — |
+| 9 | Choice | 7 M | 390 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
+| 10 | Inaccessible | 15 M | 448 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
+| 11 | Mahlo | 30 M | 501 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
+| 12 | Weakly Compact | 50 M | 540 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows from the root to the top of the tech tree | — |
+| 13 | Measurable | 70 M | 567 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
+| 14 | Strong | 150 M | 621 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
+| 15 | Woodin | 500 M | 658 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
+| 16 | Supercompact | 3 G | 708 | Embeddings whose targets are closed under sequences of any chosen length | **Supercompact** node theme: the whole tree folds into a single point and unfolds when the map opens | — |
+| 17 | Huge | 150 G | 756 | An embedding whose target is closed under sequences as long as the image of its critical point | **Huge** celebration: the celebration fills the whole screen | Huge |
+| 18 | Rank-into-Rank | 700 T | 801 | A rank of the universe embeds into itself: one step short of what Kunen proved inconsistent | **Edge** name ornament: a hairline of light flickers along the name's edge | Edge of Consistency |
 
 ### 13.7 Packs and cards
 Cards are scientists, mathematicians and philosophers, sorted into **era sets**. A pack holds 3 cards from one era.
@@ -2174,7 +2174,7 @@ netlify/               redirect page for the old Netlify address
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
 **To tune in Phase 1**
-- XP values and the ~400 XP/hour assumption, checked against real usage so that level 500 stays at roughly 750 hours (§12.4).
+- XP values and the ~450 XP/hour assumption, checked against real usage so that level 500 stays at roughly 670 hours (§12.4).
 - Iterate Mode's factors (gains × 0.5, losses × 0.25), decay (× 0.9) and floor (0.2), checked against Iterate students' later first-try rates. A simulation put Iterate θ about +100 to +140 above ability after 100–200 questions (normal mode +45 to +70); the owner judged that acceptable because Iterate students spend longer and improve as they go. If θ proves inflated, the first levers are a larger loss factor or a lower floor (`docs/proposal-iterate-mode.md` §13).
 
 **To tune when the economy ships**
