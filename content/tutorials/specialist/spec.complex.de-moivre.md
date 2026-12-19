@@ -74,7 +74,7 @@ Write $\dfrac{4\operatorname{cis}\frac{5\pi}{6}}{2\operatorname{cis}\left(-\frac
 ### Example 2
 Find $\left(-\sqrt{3} + i\right)^5$ in Cartesian form.
 
-1. $\left|-\sqrt{3} + i\right| = 2$, and the point is in the second quadrant with $\tan\alpha = \dfrac{1}{\sqrt{3}}$, so $-\sqrt{3} + i = 2\operatorname{cis}\dfrac{5\pi}{6}$.
+1. $\left|-\sqrt{3} + i\right| = 2$, and the point is in the second quadrant with $\tan\alpha = \dfrac{1}{\sqrt{3}}$, so $\alpha = \dfrac{\pi}{6}$ and the argument is $\pi - \dfrac{\pi}{6} = \dfrac{5\pi}{6}$. So $-\sqrt{3} + i = 2\operatorname{cis}\dfrac{5\pi}{6}$.
 2. By de Moivre: $2^5\operatorname{cis}\dfrac{25\pi}{6} = 32\operatorname{cis}\dfrac{25\pi}{6}$.
 3. Subtract $4\pi = \dfrac{24\pi}{6}$: $32\operatorname{cis}\dfrac{\pi}{6}$.
 4. So the answer is $32\left(\dfrac{\sqrt{3}}{2} + \dfrac{1}{2}i\right) = 16\sqrt{3} + 16i$.
@@ -84,7 +84,7 @@ Express $\sin 3\theta$ in terms of $\sin\theta$.
 
 1. By de Moivre, $\cos 3\theta + i\sin 3\theta = (c + is)^3$, where $c = \cos\theta$ and $s = \sin\theta$.
 2. Expand binomially, using $i^2 = -1$ and $i^3 = -i$:
-$$(c + is)^3 = c^3 + 3ic^2s - 3cs^2 - is^3.$$
+$$\begin{aligned}(c + is)^3 &= c^3 + 3c^2(is) + 3c(is)^2 + (is)^3 \\ &= c^3 + 3ic^2s - 3cs^2 - is^3.\end{aligned}$$
 3. Equate imaginary parts: $\sin 3\theta = 3c^2s - s^3$.
 4. Replace $c^2$ with $1 - s^2$: $\sin 3\theta = 3(1 - s^2)s - s^3 = 3\sin\theta - 4\sin^3\theta$.
 

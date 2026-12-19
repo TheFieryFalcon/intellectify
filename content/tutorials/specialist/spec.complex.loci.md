@@ -32,8 +32,9 @@ draw:
 
 **Equal distances: a line.** $|z - a| = |z - b|$ says $z$ is as far from $a$ as from $b$. The points equally far from two points are exactly the points of their **perpendicular bisector**, the line through the midpoint of $a$ and $b$ at right angles to the segment between them. For example, $|z| = |z - 4|$ is the vertical line $\operatorname{Re}(z) = 2$, halfway between $0$ and $4$.
 
-To get its equation, square both sides and expand. The $x^2$ and $y^2$ terms cancel, leaving a straight line. For example, for $|z - 2i| = |z - 2|$:
-$$x^2 + (y - 2)^2 = (x - 2)^2 + y^2,$$
+To get its equation, square both sides and expand. The $x^2$ and $y^2$ terms cancel, leaving a straight line. For example, for $|z - 2i| = |z - 2|$: with $z = x + yi$, $z - 2i = x + (y - 2)i$ and $z - 2 = (x - 2) + yi$. Squaring both moduli,
+$$x^2 + (y - 2)^2 = (x - 2)^2 + y^2.$$
+Expanding, $x^2 + y^2 - 4y + 4 = x^2 - 4x + 4 + y^2$,
 so $-4y = -4x$, that is $y = x$.
 
 **Inequalities give half-planes.** $|z - a| < |z - b|$ is the side of the bisector closer to $a$. Conditions on $\operatorname{Re}(z) = x$ and $\operatorname{Im}(z) = y$ also give lines and half-planes: $\operatorname{Re}(z) > \operatorname{Im}(z)$ is $x > y$, the region below the line $y = x$.
@@ -57,7 +58,7 @@ draw:
 
 **Unequal distances: another circle.** $|z - a| = k|z - b|$ with $k \ne 1$ says $z$ is $k$ times as far from $a$ as from $b$. Squaring and expanding no longer cancels the $x^2$ and $y^2$ terms, because one side is multiplied by $k^2$. The result is a circle, found by completing the square (Example 2).
 
-**Largest and smallest distances.** For $z$ on a circle with center $c$ and radius $r$, the distance from a point $p$ outside it is largest and smallest along the line through $p$ and $c$: $|p - c| + r$ and $|p - c| - r$.
+**Largest and smallest distances.** For $z$ on a circle with center $c$ and radius $r$, the distance from a point $p$ outside it is largest and smallest along the line through $p$ and $c$: $|p - c| + r$ and $|p - c| - r$. Going from $p$ to $c$ and then $r$ further reaches the farthest point; stopping $r$ short of $c$ reaches the nearest.
 
 ## Method
 
@@ -81,7 +82,7 @@ Describe the locus $|z - 1| = 2|z - i|$.
 
 1. Square with $z = x + yi$: $(x - 1)^2 + y^2 = 4\left(x^2 + (y - 1)^2\right)$.
 2. Expand: $x^2 - 2x + 1 + y^2 = 4x^2 + 4y^2 - 8y + 4$.
-3. Collect and divide by 3: $x^2 + y^2 + \dfrac{2}{3}x - \dfrac{8}{3}y + 1 = 0$.
+3. Move everything to the right: $0 = 3x^2 + 3y^2 + 2x - 8y + 3$. Divide by 3: $x^2 + y^2 + \dfrac{2}{3}x - \dfrac{8}{3}y + 1 = 0$.
 4. Complete the squares:
 $$\left(x + \tfrac{1}{3}\right)^2 + \left(y - \tfrac{4}{3}\right)^2 = \tfrac{1}{9} + \tfrac{16}{9} - 1 = \tfrac{8}{9}.$$
 5. The locus is the circle with center $-\dfrac{1}{3} + \dfrac{4}{3}i$ and radius $\dfrac{2\sqrt{2}}{3}$.
