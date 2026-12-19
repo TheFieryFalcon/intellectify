@@ -1,0 +1,682 @@
+# Rectilinear motion and simple harmonic motion (4.2.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.differential-equations.motion.period-from-the-equation
+  title: "The Period of Simple Harmonic Motion From ẍ = −n²x"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { n2: '9', N2: '9', n: '3', ans: '\frac{2\pi}{3}' }
+    - { n2: '16', N2: '16', n: '4', ans: '\frac{\pi}{2}' }
+    - { n2: '25', N2: '25', n: '5', ans: '\frac{2\pi}{5}' }
+    - { n2: 'pi**2', N2: '\pi^2', n: '\pi', ans: '2' }
+  stem: |
+    A particle moves with $\ddot{x} = -{{N2}}x$ (in seconds). Find the period of its motion.
+  parts:
+    - id: a
+      prompt: Period (s)
+      answer: { type: numeric, key: '{{ans}}', form: [exact] }
+  solution: |
+    Here $n^2 = {{N2}}$, so $n = {{n}}$, and the period is $\dfrac{2\pi}{n} = {{ans}}$ s.
+  verify: |
+    def answers(n2, N2, n, ans):
+        t = symbols("t")
+        x = Function("x")
+        sol = dsolve(x(t).diff(t, 2) + sympify(n2)*x(t), x(t)).rhs
+        w = [a.args[0].coeff(t) for a in sol.atoms(sin)][0]
+        return {"a": 2*pi/abs(w)}
+
+- id: spec.differential-equations.motion.greatest-speed-and-acceleration
+  title: "Greatest Speed and Acceleration in Simple Harmonic Motion"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { A: '0.5', T: 'pi', Ts: '\pi', n: '2', v: '1', a: '2' }
+    - { A: '3', T: '2*pi', Ts: '2\pi', n: '1', v: '3', a: '3' }
+    - { A: '2', T: '4*pi', Ts: '4\pi', n: '\tfrac{1}{2}', v: '1', a: '\frac{1}{2}' }
+    - { A: '0.1', T: 'pi/5', Ts: '\tfrac{\pi}{5}', n: '10', v: '1', a: '10' }
+  stem: |
+    A particle moves in simple harmonic motion with amplitude ${{A}}$ m and period ${{Ts}}$ s.
+  parts:
+    - id: a
+      prompt: Greatest speed (m/s)
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: Greatest acceleration (m/s²)
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    $n = \dfrac{2\pi}{\text{period}} = {{n}}$. The greatest speed is $nA = {{v}}$ m/s, at the center, and the greatest acceleration is $n^2A = {{a}}$ m/s², at the ends.
+  verify: |
+    def answers(A, T, Ts, n, v, a):
+        t = symbols("t")
+        w = 2*pi/sympify(T)
+        x = Rational(A)*sin(w*t)
+        return {"a": simplify(diff(x, t).subs(t, 0)), "b": simplify(-diff(x, t, 2).subs(t, pi/(2*w)))}
+
+- id: spec.differential-equations.motion.slowing-in-proportion-to-speed
+  title: "Velocity When Acceleration Is −kv"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { k: '1/2', K: '0.5', v0: 8, ans: '8e^{-0.5t}' }
+    - { k: '2', K: '2', v0: 5, ans: '5e^{-2t}' }
+    - { k: '1/10', K: '0.1', v0: 30, ans: '30e^{-0.1t}' }
+  stem: |
+    A particle has acceleration $a = -{{K}}v$ m/s² and initial velocity ${{v0}}$ m/s. Find $v$ in terms of $t$.
+  parts:
+    - id: a
+      prompt: $v =$
+      answer: { type: expression, key: '{{ans}}', vars: { t: { domain: [0, 3] } } }
+  solution: |
+    $\dfrac{dv}{dt} = -{{K}}v$, so separating gives $\ln|v| = -{{K}}t + c$, and $v = {{ans}}$.
+  verify: |
+    def answers(k, K, v0, ans):
+        t = symbols("t")
+        v = Function("v")
+        return {"a": dsolve(Eq(v(t).diff(t), -Rational(k)*v(t)), v(t), ics={v(0): v0}).rhs}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.differential-equations.motion.speed-four-from-the-center
+  title: "Speed 4 m From the Center in Simple Harmonic Motion"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  stem: |
+    A particle moves with $\ddot{x} = -9x$ (m, s) and amplitude 5 m. Find its speed when $x = 4$.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '9' }
+  solution: |
+    $v^2 = n^2(A^2 - x^2) = 9(25 - 16) = 81$, so the speed is 9 m/s.
+  verify: |
+    def answers():
+        x = symbols("x")
+        half_v2 = integrate(-9*x, x)
+        c = -half_v2.subs(x, 5)
+        return {"a": sqrt(2*(half_v2 + c)).subs(x, 4)}
+
+- id: spec.differential-equations.motion.distance-under-square-resistance
+  title: "Distance to Halve the Speed With Resistance −0.02v²"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    A boat moving at 30 m/s cuts its engine and then has acceleration $a = -0.02v^2$ m/s². How far does it travel while its speed falls to 15 m/s? Give the exact value.
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '50\ln 2', form: [exact] }
+  solution: |
+    The question is about distance, so use $v\dfrac{dv}{dx} = -0.02v^2$: $\dfrac{1}{v}\,dv = -0.02\,dx$. Integrating from 30 to 15: $\ln\dfrac{15}{30} = -0.02x$, so $x = 50\ln 2 \approx 34.7$ m.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        return {"a": N(integrate(v/(-Rational(2, 100)*v**2), (v, 30, 15)), 30)}
+
+- id: spec.differential-equations.motion.cosine-about-five
+  title: "Showing x = 5 + 2cos 3t Is Simple Harmonic Motion"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  stem: |
+    A particle has position $x = 5 + 2\cos 3t$. Show that its motion is simple harmonic, and find its center and period.
+  parts:
+    - id: a
+      prompt: Center ($x =$)
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Period
+      answer: { type: numeric, key: '\frac{2\pi}{3}', form: [exact] }
+  solution: |
+    $\ddot{x} = -18\cos 3t = -9(x - 5)$, which is $-n^2(x - c)$ with $n = 3$ and $c = 5$. So it is simple harmonic motion about $x = 5$, with period $\dfrac{2\pi}{3}$.
+  verify: |
+    def answers():
+        t, c = symbols("t c")
+        x = 5 + 2*cos(3*t)
+        acc = diff(x, t, 2)
+        n2 = simplify(-diff(acc, t)/diff(x, t))
+        cv = solve(acc + n2*(x - c), c)[0]
+        return {"a": simplify(cv), "b": 2*pi/sqrt(n2)}
+
+- id: spec.differential-equations.motion.inverse-square-pull
+  title: "How Far a Particle Gets Against an Inverse-Square Pull"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of position"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    A particle moves along the positive $x$-axis with acceleration $a = -\dfrac{4}{x^2}$ (m, s). At $x = 1$ it moves away from the origin at 2 m/s. Find the greatest value of $x$ it reaches.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = -\dfrac{4}{x^2}$, so $\tfrac{1}{2}v^2 = \dfrac{4}{x} + c$. At $x = 1$: $2 = 4 + c$, so $c = -2$. The particle stops when $\dfrac{4}{x} = 2$, at $x = 2$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        h = integrate(-4/x**2, x)
+        c = Rational(1, 2)*2**2 - h.subs(x, 1)
+        return {"a": solve(h + c, x)[0]}
+
+- id: spec.differential-equations.motion.reaching-ten-meters-per-second
+  title: "Time to Reach 10 m/s When a = 10 − 0.5v"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A cyclist starts from rest with acceleration $a = 10 - 0.5v$ m/s². How long does it take to reach 10 m/s? Give the exact value.
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '2\ln 2', form: [exact] }
+  solution: |
+    $\dfrac{dv}{dt} = 0.5(20 - v)$, so $v = 20\left(1 - e^{-0.5t}\right)$. Then $v = 10$ when $e^{-0.5t} = \tfrac{1}{2}$, at $t = 2\ln 2 \approx 1.39$ s.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        return {"a": N(integrate(1/(10 - v/2), (v, 0, 10)), 30)}
+
+- id: spec.differential-equations.motion.total-distance-coasting
+  title: "Total Distance Coasted When a = −kv"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  stem: |
+    A puck slides with acceleration $a = -kv$ m/s². Its speed is 20 m/s at first and 10 m/s after 2 s. How far does it slide in total? Give the exact value.
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '\frac{40}{\ln 2}', form: [exact] }
+  solution: |
+    $v = 20e^{-kt}$, and $v(2) = 10$ gives $k = \dfrac{\ln 2}{2}$. With $v\dfrac{dv}{dx} = -kv$, $\dfrac{dv}{dx} = -k$, so $v$ falls by $k$ per meter: from 20 to 0 takes $\dfrac{20}{k} = \dfrac{40}{\ln 2} \approx 57.7$ m (approached, never quite reached).
+  verify: |
+    def answers():
+        t, k = symbols("t k", positive=True)
+        v = 20*exp(-k*t)
+        kv = solve(v.subs(t, 2) - 10, k)[0]
+        return {"a": N(limit(integrate(v.subs(k, kv), (t, 0, symbols("T", positive=True))), symbols("T", positive=True), oo), 30)}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: dv/dt in terms of v² needs partial fractions to get the time; nearest anchor: a vector projection used for the distance to a line (1500), less.
+- id: spec.differential-equations.motion.half-terminal-speed
+  title: "Time to Reach Half the Terminal Speed With Air Resistance"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1480
+  responseSkills: { calculation: 1430, synthesis: 1460 }
+  stem: |
+    A skydiver falls from rest with acceleration $a = 10 - 0.01v^2$ m/s², taking down as positive. Find the terminal speed, and the time to reach half of it, exactly.
+  parts:
+    - id: a
+      prompt: Terminal speed (m/s)
+      answer: { type: numeric, key: '10\sqrt{10}', form: [exact] }
+    - id: b
+      prompt: Time (s)
+      answer: { type: numeric, key: '\frac{\sqrt{10}\ln 3}{2}', form: [exact] }
+  solution: |
+    The acceleration is 0 when $v^2 = 1000$, so the terminal speed is $V = 10\sqrt{10} \approx 31.6$ m/s.
+
+    $\dfrac{dv}{dt} = 0.01(V^2 - v^2)$, and $\dfrac{1}{V^2 - v^2} = \dfrac{1}{2V}\left(\dfrac{1}{V - v} + \dfrac{1}{V + v}\right)$. Separating from $v = 0$:
+    $$\frac{1}{2V}\ln\frac{V + v}{V - v} = 0.01t.$$
+    At $v = \tfrac{V}{2}$ the fraction is 3, so $t = \dfrac{50\ln 3}{V} = \dfrac{\sqrt{10}\ln 3}{2} \approx 1.74$ s.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        V = [s for s in solve(10 - v**2/100, v) if s > 0][0]
+        return {"a": V, "b": N(integrate(1/(10 - v**2/100), (v, 0, V/2)), 30)}
+
+# Rating: a trig identity before integrating twice, with both constants from the start; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.motion.acceleration-sin-squared
+  title: "Position at t = π When a = sin²t"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.trig-identities] }
+  subsection: "Acceleration as a function of time"
+  rating: 1420
+  responseSkills: { calculation: 1370, synthesis: 1400 }
+  stem: |
+    A particle starts from rest at the origin with acceleration $a = \sin^2 t$ (m, s). Find its position at $t = \pi$, exactly.
+  parts:
+    - id: a
+      prompt: $x(\pi) =$
+      answer: { type: numeric, key: '\frac{\pi^2}{4}', form: [exact] }
+  solution: |
+    $a = \tfrac{1}{2} - \tfrac{1}{2}\cos 2t$, so $v = \dfrac{t}{2} - \dfrac{\sin 2t}{4}$ (with $v(0) = 0$). Integrating again with $x(0) = 0$:
+    $$x = \frac{t^2}{4} + \frac{\cos 2t - 1}{8}.$$
+    At $t = \pi$, $\cos 2\pi = 1$, so $x = \dfrac{\pi^2}{4}$ m.
+  verify: |
+    def answers():
+        t, u, w = symbols("t u w")
+        v = integrate(sin(u)**2, (u, 0, w))
+        return {"a": simplify(integrate(v, (w, 0, pi)))}
+
+# Rating: two speed-position pairs give two equations in n and A; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.motion.amplitude-from-two-speeds
+  title: "Amplitude and Period From Two Speeds"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1460
+  responseSkills: { calculation: 1410 }
+  stem: |
+    A particle moves in simple harmonic motion about the origin. Its speed is 3 m/s at $x = 1$ m and 2 m/s at $x = 2$ m. Find the amplitude and the period, exactly.
+  parts:
+    - id: a
+      prompt: Amplitude (m)
+      answer: { type: numeric, key: '\frac{4\sqrt{10}}{5}', form: [exact] }
+    - id: b
+      prompt: Period (s)
+      answer: { type: numeric, key: '\frac{2\pi\sqrt{15}}{5}', form: [exact] }
+  solution: |
+    $v^2 = n^2(A^2 - x^2)$ gives $9 = n^2(A^2 - 1)$ and $4 = n^2(A^2 - 4)$. Subtracting, $5 = 3n^2$, so $n^2 = \tfrac{5}{3}$. Then $A^2 = 1 + \tfrac{27}{5} = \tfrac{32}{5}$, so $A = \dfrac{4\sqrt{10}}{5} \approx 2.53$ m, and the period is $\dfrac{2\pi}{n} = 2\pi\sqrt{\tfrac{3}{5}} = \dfrac{2\pi\sqrt{15}}{5} \approx 4.87$ s.
+  verify: |
+    def answers():
+        n, A = symbols("n A", positive=True)
+        s = solve([n**2*(A**2 - 1) - 9, n**2*(A**2 - 4) - 4], [n, A], dict=True)[0]
+        return {"a": s[A], "b": simplify(2*pi/s[n])}
+
+# Rating: the times come from solving trig equations for the two positions, keeping to the first pass; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420), plus context.
+- id: spec.differential-equations.motion.time-between-two-positions
+  title: "How Long From x = 2 to x = −2 for x = 4cos(πt/3)"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    A particle has $x = 4\cos\dfrac{\pi t}{3}$ (m, s). How long does it take to move from $x = 2$ to $x = -2$ the first time?
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '1' }
+  solution: |
+    Starting from $x = 4$ at $t = 0$, it first reaches $x = 2$ when $\dfrac{\pi t}{3} = \dfrac{\pi}{3}$, at $t = 1$, and $x = -2$ when $\dfrac{\pi t}{3} = \dfrac{2\pi}{3}$, at $t = 2$. So it takes 1 s, a sixth of the 6 s period, though the distance is half the full swing.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        x = 4*cos(pi*t/3)
+        t1 = min(solve(x - 2, t))
+        t2 = min(s for s in solve(x + 2, t) if s > t1)
+        return {"a": t2 - t1}
+
+# Rating: a = −v³ handled twice: v dv/dx for the distance and dv/dt for the time; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.motion.cubic-resistance
+  title: "Distance and Time to Halve the Speed When a = −v³"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    A particle has acceleration $a = -v^3$ (m, s) and initial velocity 2 m/s. Find the distance traveled and the time taken while its speed falls to 1 m/s.
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: Time (s)
+      answer: { type: numeric, key: '\frac{3}{8}' }
+  solution: |
+    Distance: $v\dfrac{dv}{dx} = -v^3$, so $-\dfrac{1}{v^2}\,dv = dx$ and $x = \dfrac{1}{v} - \dfrac{1}{2}$. At $v = 1$, $x = \tfrac{1}{2}$ m.
+
+    Time: $\dfrac{dv}{dt} = -v^3$, so $t = \dfrac{1}{2v^2} - \dfrac{1}{8}$. At $v = 1$, $t = \tfrac{3}{8}$ s.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        return {"a": integrate(v/(-v**3), (v, 2, 1)), "b": integrate(1/(-v**3), (v, 2, 1))}
+
+# Rating: the auxiliary angle method turns a sum of sin and cos into one sinusoid, giving the amplitude and greatest speed; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.motion.sum-of-sine-and-cosine
+  title: "Amplitude and Greatest Speed for x = 3 sin 2t + 4 cos 2t"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.trigonometry.harmonic-form] }
+  subsection: "Simple harmonic motion"
+  rating: 1420
+  responseSkills: { calculation: 1370, synthesis: 1400 }
+  stem: |
+    A particle has position $x = 3\sin 2t + 4\cos 2t$ (m, s). Find its amplitude and greatest speed.
+  parts:
+    - id: a
+      prompt: Amplitude (m)
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Greatest speed (m/s)
+      answer: { type: numeric, key: '10' }
+  solution: |
+    $\ddot{x} = -4x$, so it is simple harmonic motion with $n = 2$. By the auxiliary angle method, $x = 5\sin(2t + \alpha)$ with $\tan\alpha = \tfrac{4}{3}$, so the amplitude is 5 m and the greatest speed is $nA = 10$ m/s.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        x = 3*sin(2*t) + 4*cos(2*t)
+        return {"a": maximum(x, t, Interval(0, pi)), "b": maximum(diff(x, t), t, Interval(0, pi))}
+
+# Rating: the center comes from rewriting ẍ = −4x + 8 as −4(x − 2), the amplitude from the rest point, then the speed formula measured from the center; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.motion.off-center-oscillation
+  title: "Speed at x = 3 for ẍ = −4x + 8, Released at x = 5"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1450
+  responseSkills: { calculation: 1400 }
+  stem: |
+    A particle moves with $\ddot{x} = -4x + 8$ (m, s) and is released from rest at $x = 5$. Find its speed at $x = 3$, exactly.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '4\sqrt{2}', form: [exact] }
+  solution: |
+    $\ddot{x} = -4(x - 2)$: simple harmonic motion about $x = 2$ with $n = 2$. Released from rest at 5, the amplitude is 3. At $x = 3$: $v^2 = 4\left(9 - (3 - 2)^2\right) = 32$, so the speed is $4\sqrt{2} \approx 5.66$ m/s.
+  verify: |
+    def answers():
+        x = symbols("x")
+        h = integrate(-4*x + 8, x)
+        c = -h.subs(x, 5)
+        return {"a": sqrt(2*(h + c)).subs(x, 3)}
+
+# Rating: write x(t) with the center and amplitude from the release, then solve a trig equation for the first time at x = 0; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.differential-equations.motion.first-time-at-the-origin
+  title: "When a Particle Released at x = 6 First Reaches the Origin"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    A particle moves with $\ddot{x} = -\dfrac{\pi^2}{9}(x - 2)$ (m, s) and is released from rest at $x = 6$. When does it first reach $x = 0$?
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '2' }
+  solution: |
+    The center is $x = 2$, $n = \dfrac{\pi}{3}$, and released from rest at 6, the amplitude is 4: $x = 2 + 4\cos\dfrac{\pi t}{3}$. Then $x = 0$ when $\cos\dfrac{\pi t}{3} = -\dfrac{1}{2}$, first at $\dfrac{\pi t}{3} = \dfrac{2\pi}{3}$, so $t = 2$ s.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        x = Function("x")
+        sol = dsolve(x(t).diff(t, 2) + pi**2/9*(x(t) - 2), x(t), ics={x(0): 6, x(t).diff(t).subs(t, 0): 0}).rhs
+        return {"a": min(solve(sol, t))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: thrown upward against gravity and square resistance: v dv/dx with a sum in the denominator, integrated as a log; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.motion.height-against-resistance
+  title: "Greatest Height of a Ball Thrown Up Against Air Resistance"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    A ball is thrown straight up at 20 m/s. On the way up its acceleration is $a = -(10 + 0.01v^2)$ m/s². Find its greatest height, exactly.
+  parts:
+    - id: a
+      prompt: Height (m)
+      answer: { type: numeric, key: '50\ln\frac{7}{5}', form: [exact] }
+  solution: |
+    $v\dfrac{dv}{dx} = -(10 + 0.01v^2)$, so $dx = -\dfrac{v}{10 + 0.01v^2}\,dv$. The numerator is 50 times the derivative of the denominator, so
+    $$H = \int_0^{20} \frac{v}{10 + 0.01v^2}\,dv = 50\ln\frac{10 + 4}{10} = 50\ln\frac{7}{5} \approx 16.8 \text{ m}.$$
+    (Without resistance it would reach 20 m.)
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        return {"a": N(integrate(v/(-(10 + v**2/100)), (v, 20, 0)), 30)}
+
+# Rating: a = −v(1 + v) needs partial fractions for the time but not for the distance, so both forms must be chosen well; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.motion.linear-plus-square-resistance
+  title: "Time and Distance to Halve the Speed When a = −v(1 + v)"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    A particle has acceleration $a = -v(1 + v)$ (m, s) and initial velocity 1 m/s. Find the time and the distance until its speed is $\tfrac{1}{2}$ m/s, exactly.
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '\ln\frac{3}{2}', form: [exact] }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '\ln\frac{4}{3}', form: [exact] }
+  solution: |
+    Time: $dt = -\dfrac{dv}{v(1 + v)} = -\left(\dfrac{1}{v} - \dfrac{1}{1 + v}\right)dv$, so $t = \Big[\ln\dfrac{v}{1 + v}\Big]_{1/2}^{1} = \ln\dfrac{1}{2} - \ln\dfrac{1}{3} = \ln\dfrac{3}{2}$ s.
+
+    Distance: $v\dfrac{dv}{dx} = -v(1 + v)$, so $dx = -\dfrac{dv}{1 + v}$ and $x = \ln 2 - \ln\tfrac{3}{2} = \ln\dfrac{4}{3}$ m.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        a = -v*(1 + v)
+        return {"a": N(integrate(1/a, (v, 1, Rational(1, 2))), 30), "b": N(integrate(v/a, (v, 1, Rational(1, 2))), 30)}
+
+# Rating: acceleration depends on both v and x, but v dv/dx separates into v = c/x, and then dx/dt separates again; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.motion.acceleration-of-v-and-x
+  title: "Position in Time When a = −v²/x"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of position"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    A particle moves along the positive $x$-axis with $a = -\dfrac{v^2}{x}$. At $t = 0$ it is at $x = 1$ moving at $v = 2$. Find $x$ in terms of $t$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: '\sqrt{1 + 4t}', vars: { t: { domain: [0, 3] } } }
+  solution: |
+    $v\dfrac{dv}{dx} = -\dfrac{v^2}{x}$, so $\dfrac{1}{v}\,dv = -\dfrac{1}{x}\,dx$ and $\ln v = -\ln x + c$: $v = \dfrac{k}{x}$, with $k = 2$ from $x = 1$, $v = 2$.
+
+    Then $\dfrac{dx}{dt} = \dfrac{2}{x}$, so $x\,dx = 2\,dt$ and $\dfrac{x^2}{2} = 2t + \dfrac{1}{2}$. So $x = \sqrt{1 + 4t}$.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        xs = symbols("xs", positive=True)
+        V = Function("V")
+        vx = dsolve(Eq(V(xs).diff(xs)*V(xs), -V(xs)**2/xs), V(xs), ics={V(1): 2}).rhs
+        X = Function("X")
+        sol = dsolve(Eq(X(t).diff(t), vx.subs(xs, X(t))), X(t), ics={X(0): 1})
+        sol = sol if isinstance(sol, list) else [sol]
+        return {"a": [q.rhs for q in sol if N(q.rhs.subs(t, 1)) > 0][0]}
+
+# Rating: v² given as a quadratic in x; differentiating ½v² gives ẍ = −4(x + ½), then the amplitude from where v = 0; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.motion.simple-harmonic-from-speed-squared
+  title: "Simple Harmonic Motion Hidden in v² = 24 − 4x − 4x²"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A particle's velocity satisfies $v^2 = 24 - 4x - 4x^2$ (m, s). It moves in simple harmonic motion. Find its center, amplitude and period.
+  parts:
+    - id: a
+      prompt: Center ($x =$)
+      answer: { type: numeric, key: '-\frac{1}{2}' }
+    - id: b
+      prompt: Amplitude (m)
+      answer: { type: numeric, key: '\frac{5}{2}' }
+    - id: c
+      prompt: Period (s)
+      answer: { type: numeric, key: '\pi', form: [exact] }
+  solution: |
+    $\ddot{x} = \dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = -2 - 4x = -4\left(x + \tfrac{1}{2}\right)$: simple harmonic motion about $x = -\tfrac{1}{2}$ with $n = 2$, so the period is $\pi$ s. It stops where $v = 0$: $x^2 + x - 6 = 0$, at $x = 2$ and $x = -3$, so the amplitude is $\tfrac{5}{2}$ m.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        v2 = 24 - 4*x - 4*x**2
+        acc = diff(v2/2, x)
+        c = solve(acc, x)[0]
+        ends = solve(v2, x)
+        n2 = -diff(acc, x)
+        return {"a": c, "b": (max(ends) - min(ends))/2, "c": 2*pi/sqrt(n2)}
+
+# Rating: linear resistance with distance wanted: v dv/dx makes the v-integral a fraction to divide first; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.motion.falling-to-half-terminal-speed
+  title: "How Far a Ball Falls Before Reaching Half Its Terminal Speed"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    A ball falls from rest with acceleration $a = 9.8 - 0.1v$ m/s², taking down as positive. How far has it fallen when its speed is half its terminal speed? Give the exact value.
+  parts:
+    - id: a
+      prompt: Distance (m)
+      answer: { type: numeric, key: '980\ln 2 - 490', form: [exact] }
+  solution: |
+    The terminal speed, where $a = 0$, is 98 m/s, so half is 49 m/s. With $v\dfrac{dv}{dx} = 9.8 - 0.1v$:
+    $$x = \int_0^{49} \frac{v}{9.8 - 0.1v}\,dv = \int_0^{49} \left(-10 + \frac{98}{9.8 - 0.1v}\right)dv.$$
+    This is $\Big[-10v - 980\ln(9.8 - 0.1v)\Big]_0^{49} = -490 + 980\ln 2 \approx 189$ m.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        a = Rational(98, 10) - v/10
+        V = solve(a, v)[0]
+        return {"a": N(integrate(v/a, (v, 0, V/2)), 30)}
+
+# Rating: the amplitude from speed and position, then the phase from the starting position and direction; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.motion.position-with-a-phase
+  title: "x(t) for ẍ = −4x Through x = 1 at Speed 2√3"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A particle moves with $\ddot{x} = -4x$. At $t = 0$ it is at $x = 1$, moving away from the origin at $2\sqrt{3}$. Find $x$ in terms of $t$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: '2\sin\left(2t + \frac{\pi}{6}\right)', vars: { t: { domain: [0, 3] } } }
+  solution: |
+    $v^2 = 4(A^2 - x^2)$ at $t = 0$: $12 = 4(A^2 - 1)$, so $A = 2$. Write $x = 2\sin(2t + \alpha)$. Then $2\sin\alpha = 1$ and $\dot{x}(0) = 4\cos\alpha = 2\sqrt{3} > 0$, so $\alpha = \tfrac{\pi}{6}$ and $x = 2\sin\left(2t + \dfrac{\pi}{6}\right)$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        x = Function("x")
+        return {"a": dsolve(x(t).diff(t, 2) + 4*x(t), x(t), ics={x(0): 1, x(t).diff(t).subs(t, 0): 2*sqrt(3)}).rhs}
+
+# Rating: resistance proportional to √v stops the particle in finite time, unlike −kv; the distance then needs the velocity as a function of time; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.motion.stopping-in-finite-time
+  title: "Stopping Time and Distance When a = −2√v"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A particle with initial velocity 16 m/s has acceleration $a = -2\sqrt{v}$ m/s² while it moves. When does it stop, and how far does it travel?
+  parts:
+    - id: a
+      prompt: Time (s)
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: Distance (m)
+      answer: { type: numeric, key: '\frac{64}{3}' }
+  solution: |
+    $\dfrac{dv}{dt} = -2\sqrt{v}$, so $\dfrac{1}{2\sqrt{v}}\,dv = -dt$ and $\sqrt{v} = 4 - t$. It stops at $t = 4$ s. Then $v = (4 - t)^2$ and the distance is $\displaystyle\int_0^4 (4 - t)^2\,dt = \frac{64}{3}$ m.
+  verify: |
+    def answers():
+        v = symbols("v", positive=True)
+        return {"a": integrate(1/(2*sqrt(v)), (v, 0, 16)), "b": integrate(v/(2*sqrt(v)), (v, 0, 16))}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: an inverse-square pull from rest gives v² = (1 − x)/x, and the time integral needs the unprompted substitution x = sin²θ; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.differential-equations.motion.falling-under-an-inverse-square-pull
+  title: "Time to Fall From x = 1/2 to x = 1/4 Under an Inverse-Square Pull"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.substitution] }
+  subsection: "Acceleration as a function of position"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
+  stem: |
+    A particle is released from rest at $x = 1$ and moves toward the origin with acceleration $a = -\dfrac{1}{2x^2}$. Find the time it takes to go from $x = \tfrac{1}{2}$ to $x = \tfrac{1}{4}$, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{12} - \frac{1}{2} + \frac{\sqrt{3}}{4}', form: [exact] }
+  solution: |
+    $\dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = -\dfrac{1}{2x^2}$ gives $\tfrac{1}{2}v^2 = \dfrac{1}{2x} + c$, and $v = 0$ at $x = 1$ gives $v^2 = \dfrac{1}{x} - 1 = \dfrac{1 - x}{x}$. Moving toward the origin, $\dfrac{dx}{dt} = -\sqrt{\dfrac{1 - x}{x}}$, so the time is
+    $$\int_{1/4}^{1/2} \sqrt{\frac{x}{1 - x}}\,dx.$$
+    Let $x = \sin^2\theta$: $dx = 2\sin\theta\cos\theta\,d\theta$, the root is $\dfrac{\sin\theta}{\cos\theta}$, and $\theta$ runs from $\tfrac{\pi}{6}$ to $\tfrac{\pi}{4}$:
+    $$\int_{\pi/6}^{\pi/4} 2\sin^2\theta\,d\theta = \Big[\theta - \tfrac{1}{2}\sin 2\theta\Big]_{\pi/6}^{\pi/4} = \frac{\pi}{12} - \frac{1}{2} + \frac{\sqrt{3}}{4} \approx 0.195.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        h = integrate(-1/(2*x**2), x)
+        v2 = 2*(h - h.subs(x, 1))
+        return {"a": N(Integral(1/sqrt(v2), (x, Rational(1, 4), Rational(1, 2))), 30)}
+
+# Rating: a rebound cuts the oscillation short; the new period comes from the phase at the wall, an unfamiliar setting; nearest anchor: when two reflections through the origin commute (1700), more.
+- id: spec.differential-equations.motion.bouncing-off-a-wall
+  title: "The Period of an Oscillation Cut Short by a Wall"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A particle moves with $\ddot{x} = -4x$ and is released from rest at $x = -3$. A wall at $x = 1.5$ reverses its velocity, keeping its speed, whenever it hits it. Find the period of the motion that follows.
+  parts:
+    - id: a
+      prompt: Period
+      answer: { type: numeric, key: '\frac{2\pi}{3}', form: [exact] }
+  solution: |
+    Without the wall, $x = -3\cos 2t$. It reaches the wall when $\cos 2t = -\tfrac{1}{2}$, first at $2t = \tfrac{2\pi}{3}$, so $t = \tfrac{\pi}{3}$. The rebound sends it back along the same path in reverse, reaching $x = -3$ after another $\tfrac{\pi}{3}$, where it stops and repeats. So the period is $\dfrac{2\pi}{3}$, two thirds of the free period $\pi$.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        x = -3*cos(2*t)
+        tw = min(solve(x - Rational(3, 2), t))
+        return {"a": 2*tw}
+
+# Rating: up and down need different equations (resistance always opposes motion); the height from the first feeds the second; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.motion.return-speed-with-resistance
+  title: "The Speed of a Ball Returning After Air Resistance"
+  skills: { primary: spec.differential-equations.motion, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Acceleration as a function of velocity"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    A ball is thrown straight up at 20 m/s. Air resistance gives it a deceleration of $0.01v^2$ m/s² opposing its motion, on top of gravity, $10$ m/s². With what speed does it come back to the thrower's hand? Give the exact value.
+  parts:
+    - id: a
+      prompt: Speed (m/s)
+      answer: { type: numeric, key: '20\sqrt{\frac{5}{7}}', form: [exact] }
+  solution: |
+    Up (taking up as positive): $v\dfrac{dv}{dx} = -(10 + 0.01v^2)$ gives the greatest height $H = 50\ln\dfrac{14}{10} = 50\ln 1.4$.
+
+    Down (taking down as positive, from rest): $v\dfrac{dv}{dx} = 10 - 0.01v^2$, so $-50\ln\dfrac{10 - 0.01v^2}{10} = x$. After falling $H$:
+    $$\frac{10 - 0.01v^2}{10} = e^{-H/50} = \frac{1}{1.4}, \quad\text{so}\quad v^2 = 1000\left(1 - \frac{5}{7}\right) = \frac{2000}{7}.$$
+    The speed is $\sqrt{\tfrac{2000}{7}} = 20\sqrt{\tfrac{5}{7}} \approx 16.9$ m/s.
+  verify: |
+    def answers():
+        v, w, X = symbols("v w X", positive=True)
+        H = integrate(v/(10 + v**2/100), (v, 0, 20))
+        down = integrate(w/(10 - w**2/100), (w, 0, v))
+        return {"a": N(nsolve(down - H, v, 16), 30)}
+
+# Rating: two simple harmonic motions with different centers joined at x = 0: the speed there links them, and the period adds two pieces; nearest anchor: squares have an odd number of divisors (1760).
+- id: spec.differential-equations.motion.two-centers
+  title: "A Particle That Obeys Two Different Simple Harmonic Laws"
+  skills: { primary: spec.differential-equations.motion }
+  subsection: "Simple harmonic motion"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    A particle moves in a line with $\ddot{x} = -(x - 2)$ while $x \ge 0$, and $\ddot{x} = -x$ while $x < 0$. It is released from rest at $x = 5$.
+  parts:
+    - id: a
+      prompt: The least value of $x$ it reaches
+      answer: { type: numeric, key: '-\sqrt{5}', form: [exact] }
+    - id: b
+      prompt: The period of its motion
+      answer: { type: numeric, key: '\pi + 2\cos^{-1}\left(-\frac{2}{3}\right)', form: [exact] }
+  solution: |
+    For $x \ge 0$: simple harmonic motion about 2 with amplitude 3 and $n = 1$, so $x = 2 + 3\cos t$. It reaches $x = 0$ when $\cos t = -\tfrac{2}{3}$, at $t_1 = \cos^{-1}\left(-\tfrac{2}{3}\right)$, with $v^2 = 9 - 4 = 5$.
+
+    For $x < 0$: simple harmonic motion about 0 with $n = 1$, entering at speed $\sqrt{5}$, so the amplitude is $\sqrt{5}$: it reaches $x = -\sqrt{5}$ and returns to 0 after half a period, $\pi$.
+
+    Then it retraces the first part in reverse, taking $t_1$ again. The period is $\pi + 2\cos^{-1}\left(-\tfrac{2}{3}\right) \approx 7.74$.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        x1 = 2 + 3*cos(t)
+        t1 = min(solve(x1, t))
+        v0 = abs(diff(x1, t).subs(t, t1))
+        x2 = -v0*sin(t)
+        half = min(s for s in solve(x2, t) if s > 0)
+        return {"a": min(x2.subs(t, half/2), 0), "b": N(2*t1 + half, 30)}
