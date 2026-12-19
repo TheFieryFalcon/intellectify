@@ -1,0 +1,366 @@
+# Intervals for values versus intervals for μ (4.3.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.inference.population-intervals.middle-ninety-five-percent
+  title: "The Estimated Middle 95% of a Normal Variable's Values"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1100
+  requiresCalculator: true
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { xb: '65', s: '4', E: '7.84', lo: '57.16', hi: '72.84' }
+    - { xb: '12.5', s: '1.5', E: '2.94', lo: '9.56', hi: '15.44' }
+    - { xb: '300', s: '25', E: '49', lo: '251', hi: '349' }
+  stem: |
+    A normally distributed variable has sample mean $\bar{x} = {{xb}}$ and sample standard deviation $s = {{s}}$, from a large sample. Estimate the interval containing the middle 95% of its values, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '{{lo}}' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '{{hi}}' }
+  solution: |
+    $\bar{x} \pm 1.96s = {{xb}} \pm {{E}}$, that is $({{lo}}, {{hi}})$.
+  verify: |
+    def answers(xb, s, E, lo, hi):
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        a, b = Rational(xb) - z*Rational(s), Rational(xb) + z*Rational(s)
+        assert r(a) == r(Rational(xb) - Rational(196, 100)*Rational(s))
+        return {"a": r(a), "b": r(b)}
+
+- id: spec.inference.population-intervals.which-is-narrower
+  title: "Which of Two 95% Intervals Is Narrower"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Values versus the mean"
+  rating: 1120
+  responseSkills: { reading: 1080 }
+  stem: |
+    From a sample of 100 values, two 95% intervals are found: one estimated to hold the middle 95% of the values, and a confidence interval for $\mu$. How do their widths compare?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'They have the same width' }
+        - { id: b, text: 'The interval for values is 10 times as wide' }
+        - { id: c, text: 'The confidence interval is 10 times as wide' }
+        - { id: d, text: 'The interval for values is 100 times as wide' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The widths are $2 \times 1.96s$ and $2 \times 1.96\dfrac{s}{\sqrt{n}}$, so their ratio is $\sqrt{100} = 10$: the interval for values is 10 times as wide.
+  verify: |
+    def answers():
+        return {"a": {10: "b", 1: "a", 100: "d"}[int(sqrt(100))]}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.inference.population-intervals.middle-ninety-percent
+  title: "The Estimated Middle 90% of Waiting Times"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Estimating from x̄ and s"
+  rating: 1280
+  requiresCalculator: true
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Pizza delivery times are normally distributed. A sample of 60 deliveries has mean 40 minutes and standard deviation 6 minutes. Estimate the interval containing the middle 90% of delivery times, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '30.13' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '49.87' }
+  solution: |
+    For the middle 90%, $z \approx 1.645$. So $40 \pm 1.645 \times 6 = 40 \pm 9.87$, that is $(30.13, 49.87)$ minutes.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(95, 100) - 1)
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        return {"a": r(40 - 6*z), "b": r(40 + 6*z)}
+
+- id: spec.inference.population-intervals.top-ten-percent
+  title: "The Score Only the Top 10% Exceed"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1300
+  requiresCalculator: true
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Test scores are normally distributed. A large sample has mean 72 and standard deviation 9. Estimate the score exceeded by only 10% of students, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '83.53' }
+  solution: |
+    $P(Z > 1.2816) = 0.1$, so the score is about $72 + 1.2816 \times 9 \approx 83.53$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(9, 10) - 1)
+        return {"a": Rational(str(round(float(N(72 + 9*z, 30)), 2)))}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: comparing the two kinds of interval needs both formulas and the √n ratio; nearest anchor: a three-set Venn count (1420), less.
+- id: spec.inference.population-intervals.ratio-of-widths
+  title: "How Many Times Wider the Interval for Values Is With n = 64"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Values versus the mean"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  stem: |
+    From a sample of 64, a 99% interval for the values (the middle 99%) and a 99% confidence interval for $\mu$ are both estimated. How many times as wide as the confidence interval is the interval for values?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    Both use $z \approx 2.576$, so the ratio of widths is $\dfrac{2zs}{2zs/\sqrt{64}} = \sqrt{64} = 8$.
+  verify: |
+    def answers():
+        return {"a": sqrt(64)}
+
+# Rating: the sample size recovered by comparing the two intervals' half-widths; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.inference.population-intervals.sample-size-from-two-intervals
+  title: "The Sample Size Behind Two 95% Intervals"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Values versus the mean"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    From one sample, the middle 95% of values is estimated as $(40, 60)$ and a 95% confidence interval for $\mu$ is $(49, 51)$. Find the sample size.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '100' }
+  solution: |
+    The half-widths are $1.96s = 10$ and $1.96\dfrac{s}{\sqrt{n}} = 1$, so $\sqrt{n} = 10$ and $n = 100$.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        return {"a": solve(sqrt(n) - Rational(10, 1), n)[0]}
+
+# Rating: the proportion outside a two-sided specification, estimated with x̄ and s, needs two tail probabilities; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.population-intervals.out-of-specification
+  title: "The Estimated Proportion of Parts Outside Specification"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Estimating from x̄ and s"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Washers must be between 49.5 mm and 51.0 mm wide. A large sample has mean 50.2 mm and standard deviation 0.4 mm, and widths are normal. Estimate the proportion of washers outside the specification.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.062809288811996', rounding: probability }
+  solution: |
+    $P(X < 49.5) = P(Z < -1.75) \approx 0.0401$ and $P(X > 51.0) = P(Z > 2) \approx 0.0228$. The total is about $0.0628$.
+  verify: |
+    def answers():
+        Phi = lambda t: (1 + erf(t/sqrt(2)))/2
+        m, s = Rational(502, 10), Rational(4, 10)
+        return {"a": N(Phi((Rational(495, 10) - m)/s) + 1 - Phi((51 - m)/s), 30)}
+
+# Rating: deciding which interval behaves which way as n grows; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.population-intervals.doubling-the-sample
+  title: "What Doubling the Sample Does to Each Interval"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Values versus the mean"
+  rating: 1420
+  responseSkills: { reasoning: 1410 }
+  stem: |
+    A researcher doubles the size of a large sample, and $\bar{x}$ and $s$ barely change. What happens, roughly, to the estimated middle-95% interval for the values and to the 95% confidence interval for $\mu$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Both shrink by a factor of √2' }
+        - { id: b, text: 'The interval for values stays about the same; the confidence interval shrinks by a factor of √2' }
+        - { id: c, text: 'The interval for values shrinks by √2; the confidence interval stays about the same' }
+        - { id: d, text: 'Both halve in width' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The interval for values is $\bar{x} \pm 1.96s$, which doesn't depend on $n$. The confidence interval's half-width is $1.96\dfrac{s}{\sqrt{n}}$, which is divided by $\sqrt{2}$ when $n$ doubles.
+  verify: |
+    def answers():
+        n, s = symbols("n s", positive=True)
+        ratio_ci = simplify((s/sqrt(2*n))/(s/sqrt(n)))
+        return {"a": "b" if ratio_ci == 1/sqrt(2) else "a"}
+
+# Rating: a 99% confidence interval at most a tenth of the width of the 95% interval for values; different z values and the √n factor; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.inference.population-intervals.a-tenth-of-the-width
+  title: "When the 99% Interval for μ Is a Tenth as Wide as the Values"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Values versus the mean"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390 }
+  stem: |
+    How large must a sample be for its 99% confidence interval for $\mu$ to be at most one tenth as wide as its estimated middle-95% interval for the values?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '173' }
+  solution: |
+    Need $2.576\dfrac{s}{\sqrt{n}} \le \dfrac{1}{10} \times 1.96s$, so $\sqrt{n} \ge 13.14$ and $n \ge 172.7$: 173.
+  verify: |
+    def answers():
+        z95 = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        z99 = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        return {"a": ceiling(N((10*z99/z95)**2, 30))}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: s is recovered from a confidence interval for μ, then used for a tail of the individual values; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.population-intervals.values-from-a-confidence-interval
+  title: "The Proportion of Values Above 60 From a 95% Interval for μ"
+  skills: { primary: spec.inference.population-intervals, secondary: [spec.inference.confidence-intervals] }
+  subsection: "Estimating from x̄ and s"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1540 }
+  stem: |
+    A 95% confidence interval for $\mu$ from a sample of 100 is $(49.2, 50.8)$. The variable is normal. Estimate the proportion of individual values above 60.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.007143703848827', rounding: probability }
+  solution: |
+    $\bar{x} = 50$ and $1.96\dfrac{s}{10} = 0.8$, so $s \approx 4.082$. Then $P(X > 60) \approx P\left(Z > \dfrac{10}{4.082}\right) = P(Z > 2.45) \approx 0.0071$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        s = Rational(8, 10)*10/z
+        return {"a": N(1 - (1 + erf((60 - 50)/s/sqrt(2)))/2, 30)}
+
+# Rating: an estimated interval for values with x̄ off-center covers less than 95%; two tail probabilities with the true parameters; nearest anchor: derangements of 5 (1600).
+- id: spec.inference.population-intervals.off-center-coverage
+  title: "How Much an Off-Center Interval for Values Really Covers"
+  skills: { primary: spec.inference.population-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A normal variable has known $\sigma = 2$ and unknown $\mu$. From a sample of 16, the middle 95% of values is estimated as $\bar{x} \pm 1.96\sigma$. This sample happened to give $\bar{x}$ one standard deviation of $\bar{X}$ above $\mu$. What proportion of the population's values does the interval actually contain?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.942814482329548', rounding: probability }
+  solution: |
+    $\text{SD}(\bar{X}) = \dfrac{2}{4} = 0.5$, so $\bar{x} = \mu + 0.5$ and the interval is $\mu + 0.5 \pm 3.92$. The proportion of values in it is
+    $$P\left(\frac{-3.42}{2} < Z < \frac{4.42}{2}\right) = P(-1.71 < Z < 2.21) \approx 0.9428.$$
+  verify: |
+    def answers():
+        Phi = lambda t: (1 + erf(t/sqrt(2)))/2
+        c = Rational(196, 100)*2
+        shift = Rational(2, 4)
+        return {"a": N(Phi((shift + c)/2) - Phi((shift - c)/2), 30)}
+
+# Rating: the share of the population inside the confidence interval for μ shrinks with n; an inequality in √n from a small central probability; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.population-intervals.values-inside-the-ci
+  title: "When Fewer Than 10% of Values Lie in the 95% Interval for μ"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Values versus the mean"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    For a normal population, take $\bar{x} = \mu$ and $s = \sigma$. The 95% confidence interval for $\mu$ is then $\mu \pm 1.96\dfrac{\sigma}{\sqrt{n}}$. What is the smallest sample size for which less than 10% of the population's values lie in that interval?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '244' }
+  solution: |
+    The proportion of values within $\dfrac{1.96}{\sqrt{n}}$ standard deviations of $\mu$ is $P\left(|Z| < \dfrac{1.96}{\sqrt{n}}\right)$. It is 0.1 when the limit is about $0.12566$ (since $P(Z < 0.12566) = 0.55$). So need $\dfrac{1.96}{\sqrt{n}} < 0.12566$, $\sqrt{n} > 15.60$ and $n > 243.3$: 244.
+  verify: |
+    def answers():
+        z95 = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        for n in range(1, 1000):
+            if N(erf(z95/sqrt(n)/sqrt(2)), 30) < 0.1:
+                return {"a": n}
+
+# Rating: the interval must fit inside limits that aren't centered on x̄, so the nearer limit decides the largest s; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.population-intervals.largest-allowed-spread
+  title: "The Largest s for Which 99% of Values Fit Between 48 and 52"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A normally distributed measurement has $\bar{x} = 50.3$ from a large sample. Find the largest value of $s$, to 2 decimal places, for which the estimated middle 99% of values lies inside $(48, 52)$.
+  parts:
+    - id: a
+      prompt: $s =$
+      answer: { type: numeric, key: '0.66' }
+  solution: |
+    The interval is $50.3 \pm 2.576s$. The upper limit is nearer: $50.3 + 2.576s \le 52$ gives $s \le 0.660$, while the lower one allows $s \le 0.893$. So the largest is $s \approx 0.66$.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(995, 1000) - 1)
+        m = Rational(503, 10)
+        smax = min((52 - m)/z, (m - 48)/z)
+        return {"a": Rational(str(round(float(N(smax, 30)), 2)))}
+
+# ─────────────── Tier 5 ───────────────
+# Rating: a new value and the sample mean are both random, so Y − X̄ has variance σ²(1 + 1/n); the naive interval covers less than 95%; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.inference.population-intervals.next-value-coverage
+  title: "How Often the Next Value Lands in x̄ ± 1.96σ"
+  skills: { primary: spec.inference.population-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    A normal population has known $\sigma = 3$. A sample of 9 gives $\bar{x}$, and then one more value $Y$ is drawn, independently. Find $P\left(|Y - \bar{X}| < 1.96\sigma\right)$, the probability that the new value lands in the interval $\bar{x} \pm 1.96\sigma$. (For independent normal variables, $U - V$ is normal with variance $\text{Var}(U) + \text{Var}(V)$.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.937032266691265', rounding: probability }
+  solution: |
+    $Y - \bar{X}$ has mean 0 and variance $\sigma^2 + \dfrac{\sigma^2}{9} = \dfrac{10\sigma^2}{9}$. So
+    $$P\left(|Y - \bar{X}| < 1.96\sigma\right) = P\left(|Z| < \frac{1.96}{\sqrt{10/9}}\right) = P(|Z| < 1.859) \approx 0.9370.$$
+    Less than 95%, because $\bar{x}$ is itself uncertain.
+  verify: |
+    def answers():
+        c = Rational(196, 100)/sqrt(Rational(10, 9))
+        return {"a": N(erf(c/sqrt(2)), 30)}
+
+# Rating: the normal rule applied to a non-normal population: its mean and SD by integration, then the true share inside μ ± 1.96σ; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.inference.population-intervals.non-normal-population
+  title: "The Share Within μ ± 1.96σ for the Density f(x) = 2x"
+  skills: { primary: spec.inference.population-intervals }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1700
+  requiresCalculator: true
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    A variable has density $f(x) = 2x$ for $0 \le x \le 1$. Someone treats it as normal and says the middle 95% of its values lie within $\mu \pm 1.96\sigma$. What proportion of its values actually lie in that interval?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.958098431894628', rounding: probability }
+  solution: |
+    $\mu = \displaystyle\int_0^1 2x^2\,dx = \frac{2}{3}$, $E(X^2) = \frac{1}{2}$, so $\sigma = \sqrt{\dfrac{1}{18}} \approx 0.2357$. The interval is $(0.2047, 1.1286)$, which runs past 1, so it contains every value above $0.2047$:
+    $$\int_{0.2047}^{1} 2x\,dx = 1 - 0.2047^2 \approx 0.9581.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        mu = integrate(2*x**2, (x, 0, 1))
+        sd = sqrt(integrate(2*x**3, (x, 0, 1)) - mu**2)
+        lo, hi = max(mu - z*sd, 0), Min(mu + z*sd, 1)
+        return {"a": N(integrate(2*x, (x, lo, hi)), 30)}
+
+# Rating: an insight question: coverage of x̄ ± 1.96σ is largest when x̄ = μ, where it is exactly 95%, so it reaches 95% with probability 0; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.inference.population-intervals.never-quite-ninety-five
+  title: "The Chance an Estimated Interval Covers at Least 95% of Values"
+  skills: { primary: spec.inference.population-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "Intervals covering a proportion of values"
+  rating: 1700
+  responseSkills: { reasoning: 1690, calculation: 1650, synthesis: 1680 }
+  stem: |
+    A normal population has known $\sigma$. From a random sample, the middle 95% of values is estimated as $\bar{x} \pm 1.96\sigma$. Find the probability that this interval contains at least 95% of the population's values.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0' }
+  solution: |
+    An interval of fixed width $2 \times 1.96\sigma$ covers the most of a normal population when it is centered on $\mu$, where it covers exactly 95%. If $\bar{x} \ne \mu$, part of the interval moves into a thinner tail than the part it leaves, so it covers less than 95%. So it covers at least 95% only when $\bar{x} = \mu$ exactly, which has probability 0 for a continuous $\bar{X}$.
+  verify: |
+    def answers():
+        d = symbols("d", real=True)
+        Phi = lambda t: (1 + erf(t/sqrt(2)))/2
+        c = Rational(196, 100)
+        cov = Phi(c - d) - Phi(-c - d)
+        crit = solve(diff(cov, d), d)
+        assert crit == [0] and N(cov.subs(d, 0)) < 0.951
+        return {"a": 0}
