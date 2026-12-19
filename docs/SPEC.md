@@ -91,6 +91,7 @@
   - [15.2 Frontline: the map](#152-frontline-the-map)
   - [15.3 Frontline: turns](#153-frontline-turns)
   - [15.4 Frontline: diplomacy and scoring](#154-frontline-diplomacy-and-scoring)
+  - [15.4a Frontline Campaign (correspondence)](#154a-frontline-campaign-correspondence)
   - [15.5 1v1 minigames](#155-1v1-minigames)
   - [15.6 Architecture for competitive play](#156-architecture-for-competitive-play)
   - [15.7 Elo ratings](#157-elo-ratings)
@@ -1192,7 +1193,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
 | Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
-| Play a Frontline game | 67, plus 33 for first place |
+| Play a Frontline game, live or Campaign | 67, plus 33 for first place |
 | Play a Divide or Dare game | 27, plus 13 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
@@ -1750,14 +1751,14 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 
 ### 15.1 Principles
 - **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
-- **Short and simple.** Frontline takes about 25 minutes and the minigames about 10. Every mode's rules fit on one screen.
-- **Time is a budget, as in an exam.** Every mode except Race has:
+- **Short and simple.** Live Frontline takes about 25 minutes and the minigames about 10. Every mode's rules fit on one screen.
+- **Time is a budget, as in an exam.** Every live mode except Race has:
   - fixed phase timers or a time bank per player, so no game waits on its slowest player;
   - no reward for answering before an opponent;
   - simultaneous rounds wherever possible.
 
   Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
-- **Tiers 1–3 only.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for a game (§4).
+- **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for a live game (§4). Campaign, with no clock, uses Tiers 1–5.
 - **Difficulty is a choice, never a dominant one.** Payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
@@ -1771,7 +1772,9 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
-- **Live play only.** Every game is played in one sitting.
+- **Live and correspondence play.**
+  - Every mode is played live, in one sitting.
+  - Frontline also has an asynchronous version, **Campaign**, played over days (§15.4a).
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
 ### 15.2 Frontline: the map
@@ -1837,6 +1840,40 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Ties are broken by cities, then by correct answers.
 - Final placement updates every player's Frontline Elo (§15.7).
 
+### 15.4a Frontline Campaign (correspondence)
+An asynchronous Frontline played over days or weeks, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The maps, orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions and an empire to grow.
+
+**Turns.**
+- **20 turns:** 10 years of Spring and Fall orders.
+- The lobby sets a deadline per turn: 12, 24 or 48 hours. A turn resolves as soon as everyone has submitted, or at the deadline.
+- Missing orders hold, and a missed Supply earns nothing. After 3 missed turns in a row, a player's regions hold every turn until they come back.
+- **Notifications:** a **Your turn** badge in the header, plus an email when a turn resolves and 6 hours before a deadline you haven't played (off in Settings).
+
+**Supply** (each turn, in your own time)
+- Up to **3 questions** a turn, at any of Tiers 1–5, with no timer.
+- Before each question, choose what it pays: **troops** or **Insight** (for research).
+
+  | Tier | 1 | 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|---|
+  | Troops or Insight | 1 | 3 | 6 | 10 | 15 |
+
+- With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
+
+**Growing your empire.**
+- **Cities grow:** a city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
+- **Research:** spend Insight on techs. Each is bought once and lasts the game.
+
+  | Tech | Insight | Effect |
+  |---|---|---|
+  | Roads | 15 | Armies can move two regions in a turn, through your own land |
+  | Walls | 15 | Troops holding your cities count 1.5 times |
+  | Banking | 25 | +1 troop per city each year |
+  | Siege | 25 | Your attacks ignore Walls |
+  | Espionage | 25 | See one rival's secret objective |
+  | Logistics | 40 | Support a fight up to two regions away |
+
+**Winning.** As in live Frontline: more than half the map's cities after any Fall wins at once; otherwise score after year 10. Campaign games update Frontline Elo (§15.7).
+
 ### 15.5 1v1 minigames
 Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
 
@@ -1879,7 +1916,8 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Functions:**
   - **create/join game**;
   - **submit answer:** checked on the server, recording the outcome;
-  - **resolve round:** run when every player has submitted, or by a scheduled function when the round timer expires.
+  - **resolve round:** run when every player has submitted, or by a scheduled function when the round timer or Campaign deadline expires;
+  - **Campaign reminders:** emails sent by the Worker through Cloudflare Email Sending (new in Phase 3) when a turn resolves and before a deadline (§15.4a).
 - **Firestore:**
   - `games/{gameId}`: mode, map version, scope, players, round and state;
   - `games/{gameId}/orders/{uid_round}`: each player's orders, written by that player and validated by the resolver;
@@ -2143,7 +2181,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders) and its asynchronous Campaign (growth, research, turn deadlines, email reminders), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2169,6 +2207,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects (§15.4a).
 - Minigame round counts and time banks, Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
