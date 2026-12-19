@@ -1841,7 +1841,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.4a Frontline Campaign (correspondence)
-An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The maps, orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, an empire to grow and a tech tree that changes how you play.
+An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The maps, orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, an empire to grow, a tech tree that changes how you play, and alliances.
 
 **Turns.**
 - **30 turns:** 15 years of Spring and Fall orders.
@@ -1861,25 +1861,25 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Cities grow.** A city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
 
-**Tech tree.** Spend Insight on techs, one era at a time. Each tech needs the one listed before it and lasts the game.
+**Tech tree.** Spend Insight on techs, in any order. Each lasts the game.
 
-| Era | Tech | Insight | Needs | Changes |
-|---|---|---|---|---|
-| Ancient | Seafaring | 20 | | Your armies cross lakes and seas, which open new routes on every map |
-| Ancient | Horsemanship | 20 | | Your armies move up to two regions a turn |
-| Medieval | Engineering | 40 | Horsemanship | Build **castles** in your cities for 10 troops each: troops holding a castle count double |
-| Medieval | Scholarship | 40 | Seafaring | Every correct answer pays troops **and** Insight |
-| Renaissance | Gunpowder | 70 | Engineering | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region. Your attacks ignore castles |
-| Renaissance | Diplomacy | 70 | Scholarship | Sign **binding pacts** with players who also have Diplomacy (below) |
-| Modern | Railroads | 110 | Gunpowder | Your armies move any distance through your own land |
-| Modern | Enlightenment | 200 | Diplomacy | **Science victory:** you win the moment you research it |
+| Tech | Insight | Changes |
+|---|---|---|
+| Seafaring | 20 | Your armies cross lakes and seas, which open new routes on every map |
+| Horsemanship | 20 | Your armies move up to two regions a turn |
+| Engineering | 40 | Build **castles** in your cities for 10 troops each: troops holding a castle count double |
+| Scholarship | 40 | Every correct answer pays troops **and** Insight |
+| Gunpowder | 70 | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region. Your attacks ignore castles |
+| Railroads | 110 | Your armies move any distance through your own land |
+| Enlightenment | 250 | **Science victory:** you win the moment you research it |
 
-**Pacts** (Diplomacy).
-- Pact partners can't attack each other, and see each other's orders before they submit.
-- Partners who together hold more than half the map's cities after a Fall **win together**, both placed first.
-- Breaking a pact takes a turn's notice, announced to everyone.
+**Alliances.**
+- Propose an alliance to any player. If they accept, everyone sees it.
+- Allies can't attack each other, or support an attack on each other.
+- **Truce:** for 4 turns after it's made, an alliance can't be broken. After that, either ally can end it at any time, and everyone sees who did.
+- Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall (alone, or with pact partners), Enlightenment, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, Enlightenment, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.5 1v1 minigames
 Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
@@ -2195,7 +2195,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders) and its asynchronous Campaign (growing cities, a tech tree, pacts, push notifications), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders) and its asynchronous Campaign (growing cities, a tech tree, alliances, push notifications), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2221,7 +2221,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, castle cost, and how often science and pact victories happen (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, castle cost, alliance truce length, and how often science victories happen (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
