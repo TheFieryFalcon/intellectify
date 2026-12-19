@@ -116,7 +116,7 @@ draw:
 
 1. Fill the Venn diagram from the middle: 3 are in all three regions.
 2. Coffee and tea but not juice: $8 - 3 = 5$. Coffee and juice but not tea: $6 - 3 = 3$.
-3. Only coffee: $25 - 5 - 3 - 3 = 14$.
+3. The 25 coffee drinkers are split into four regions: only coffee, coffee and tea only (5), coffee and juice only (3), and all three (3). So only coffee: $25 - 5 - 3 - 3 = 14$.
 
 ## Watch out
 - Overlaps for divisibility use the lowest common multiple (e.g. 4 and 6 overlap at multiples of 12, not 24).
