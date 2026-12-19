@@ -76,13 +76,13 @@ describe("the profile's browser copy", () => {
     const first = new ProfileStore(backend, user);
     await first.load();
     void first.grantQuestion("q1", 3, 1);
-    expect(readLocalProfile(user.uid)?.xp).toBe(116);
+    expect(readLocalProfile(user.uid)?.xp).toBe(120);
 
     committed = true;
     const second = new ProfileStore(backend, user);
     await second.load();
-    expect(second.profile.xp).toBe(116);
-    expect(backend.grantXp).toHaveBeenLastCalledWith(user, { amount: 16 });
+    expect(second.profile.xp).toBe(120);
+    expect(backend.grantXp).toHaveBeenLastCalledWith(user, { amount: 20 });
     // The 30-day repeat rule still knows q1 earned XP.
     expect(await second.grantQuestion("q1", 3, 1)).toBe(0);
   });

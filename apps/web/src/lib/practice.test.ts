@@ -170,7 +170,7 @@ describe("rank-up XP is paid once per rank (SPEC §12.4)", () => {
     expect(reachedRank(undefined)).toBe(0);
   });
   it("pays a third for response skills", () => {
-    expect([1, 2, 3, 4, 5].map(XP.responseRankUp)).toEqual([9, 18, 36, 62, 111]);
+    expect([1, 2, 3, 4, 5].map(XP.responseRankUp)).toEqual([4, 9, 27, 80, 133]);
   });
 });
 
