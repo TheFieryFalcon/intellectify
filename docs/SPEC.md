@@ -328,9 +328,9 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
   | Tier | Auto-marked | Written proof |
   |---|---|---|
   | 1 | 10–20 s | n/a |
-  | 2 | ~1 min | 5–10 min |
-  | 3 | 2–5 min | 10–20 min |
-  | 4 | 5–15 min | 20–40 min |
+  | 2 | ~1 min | 2–5 min |
+  | 3 | 2–5 min | 5–10 min |
+  | 4 | 5–15 min | 15–30 min |
   | 5 | 15–30 min | up to 1 hour or more |
 - The rating is estimated when the question is written, and the owner adjusts it during review. **How to rate** (the scale in detail, the method, adjustments, rules and calibration anchors) is in [`docs/rating-criteria.md`](rating-criteria.md).
 - **Rating a proof.** Rate by what the proof needs, not by its place in a file or a pool's quota: one taught fact applied directly is Tier 2 (about 1250–1350); chaining two or three taught facts with no construction is Tier 3 (about 1380–1500); needing a construction, a converse, a case split, a contradiction set-up of its own, or an untaught lemma proved on the way is Tier 4 (about 1550–1680); several of those together, or an unfamiliar idea, is Tier 5. A hint or a given fact in the stem lowers the rating, since it removes the step. If honest ratings leave a pool short (a Challenge grade, a quiz pool's tier mix, a skill's Tier 5 count), write harder questions; never raise a rating to fill a quota.
