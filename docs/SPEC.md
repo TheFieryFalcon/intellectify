@@ -1771,13 +1771,11 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
-- **Live and correspondence play.**
-  - Frontline, Divide and Dare can be played **live** (phase timers) or by **correspondence** (one phase per day).
-  - Race is live only.
+- **Live play only.** Every game is played in one sitting.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
 ### 15.2 Frontline: the map
-A game of alliances and betrayal for 3–7 players, about 25 minutes live, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
+A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
 
 **Maps.** Three hand-made maps, each with its own geography. Starts are deliberately uneven: some are rich but surrounded, others safe but poor, so every start plays differently and needs different friends.
 
@@ -1795,7 +1793,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes live, in th
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
 ### 15.3 Frontline: turns
-**6 years.** Each year is a Supply phase, then Spring orders, then Fall orders: 12 turns of orders in all. Phases have fixed timers, so a live game takes about 25 minutes. In correspondence play, each phase gets a day, and a player's Supply clock starts when they open it.
+**6 years.** Each year is a Supply phase, then Spring orders, then Fall orders: 12 turns of orders in all. Phases have fixed timers, so a game takes about 25 minutes.
 
 **Supply** (2 minutes, everyone at once)
 - Answer questions from the lobby's scope at any of Tiers 1–3, as many as you can. Each correct answer adds troops to your reserve:
@@ -1862,7 +1860,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Time bank:** 10 minutes each.
 - **The skill:** dare what you can solve and they can't, and know when to throw it back and when they're bluffing.
 
-**Race** (fluency, 3 min, live only).
+**Race** (fluency, 3 min).
 - **Questions:** both players get the **same stream of Tier 1 questions** from the lobby's scope, in the same order.
 - **Scoring:**
   - correct +1;
@@ -1892,7 +1890,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
 
 ### 15.7 Elo ratings
-Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated, live or correspondence.
+Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated.
 
 **Parameters** (tunable):
 - Everyone starts at **1200**.
