@@ -173,28 +173,33 @@
         x = symbols("x")
         return {"a": integrate((2*sqrt(1 - x**2))**2, (x, -1, 1))}
 
-# Rating: no method handles tan⁶x directly; peel off tan²x = sec²x − 1 repeatedly, a reduction nobody suggests; nearest anchor: Brahmagupta's perpendicular diagonals (1880), less.
-- id: spec.integration.ch.tan-to-the-sixth
-  title: "Integrating tan⁶x From 0 to π/4"
+# Rating: the sphere's radius is unknown; finding the hole's radius from the height, then washers in which R cancels; nearest anchor: a² + b² = 3c² has no solutions (1800), more.
+- id: spec.integration.ch.ring-from-a-drilled-sphere
+  title: "Volume of the Ring Left When a Sphere Is Drilled Through"
   pool: challenge
-  skills: { primary: spec.integration.trig-identities, secondary: [spec.integration.substitution] }
-  subsection: "Products and higher powers"
-  rating: 1850
-  responseSkills: { calculation: 1800, reasoning: 1840, synthesis: 1830 }
+  skills: { primary: spec.integration.volumes }
+  subsection: "Regions between two curves"
+  rating: 1820
+  responseSkills: { calculation: 1770, reasoning: 1810 }
   stem: |
-    Find $\displaystyle\int_0^{\pi/4} \tan^6 x\,dx$ exactly.
+    A cylindrical hole is drilled straight through the center of a solid sphere of radius $R$ cm, with $R > 3$. The ring that remains is 6 cm tall. Find its volume in cm³.
   parts:
     - id: a
-      answer: { type: numeric, key: '\frac{13}{15} - \frac{\pi}{4}', form: [exact] }
+      answer: { type: numeric, key: '36\pi', form: [exact] }
   solution: |
-    Let $I_n = \displaystyle\int_0^{\pi/4} \tan^n x\,dx$. Writing $\tan^n x = \tan^{n-2}x\,(\sec^2 x - 1)$ and using $u = \tan x$ on the first part,
-    $$I_n = \int_0^1 u^{n-2}\,du - I_{n-2} = \frac{1}{n - 1} - I_{n-2}.$$
-    Also $I_0 = \dfrac{\pi}{4}$, so $I_2 = 1 - \dfrac{\pi}{4}$, $I_4 = \dfrac{1}{3} - I_2 = \dfrac{\pi}{4} - \dfrac{2}{3}$ and
-    $$I_6 = \frac{1}{5} - I_4 = \frac{13}{15} - \frac{\pi}{4}.$$
+    Put the sphere's center at the origin with the hole along the $x$-axis. The ring runs from $x = -3$ to $x = 3$, and its inner edge meets the sphere there, so the hole's radius $r$ satisfies $r^2 + 3^2 = R^2$, that is $r^2 = R^2 - 9$.
+
+    A slice at $x$ is a washer with outer radius $\sqrt{R^2 - x^2}$ and inner radius $r$, so its area is
+    $$\pi\left(R^2 - x^2\right) - \pi\left(R^2 - 9\right) = \pi\left(9 - x^2\right).$$
+    Then
+    $$V = \pi\int_{-3}^{3} \left(9 - x^2\right)dx = \pi(54 - 18) = 36\pi.$$
+    $R$ cancels: every 6 cm ring has the same volume, whatever the size of the sphere.
   verify: |
     def answers():
-        x = symbols("x")
-        return {"a": integrate(tan(x)**6, (x, 0, pi/4))}
+        x, R = symbols("x R", positive=True)
+        v = integrate(pi*(R**2 - x**2) - pi*(R**2 - 9), (x, -3, 3))
+        assert not simplify(v).has(R)
+        return {"a": simplify(v)}
 
 # Rating: reflection x → π − x halves the problem, then the remaining integral needs the symmetry of sin about π/2 and a half-angle identity; nearest anchor: Brahmagupta's perpendicular diagonals (1880), less.
 - id: spec.integration.ch.x-over-one-plus-sin

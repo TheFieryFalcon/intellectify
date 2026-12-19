@@ -383,29 +383,27 @@
             assert abs(N(diff(F, x).subs(x, t) - f.subs(x, t))) < 1e-12
         return {"a": F.replace(log, lambda t: ln(Abs(t)))}
 
-# Rating: absolute values on both sides, a case split at x = 2 and symmetry, with two separate regions; nearest anchor: derangements of 5 (1600).
-- id: spec.integration.sq.absolute-parabola-and-v
-  title: "Area Enclosed by y = |x² − 4| and y = 3|x|"
+# Rating: the upper boundary changes at x = 1/2, so the area splits in two; a log term; nearest anchor: derangements of 5 (1600), less.
+- id: spec.integration.sq.hyperbola-between-two-lines
+  title: "Area Between y = x, y = 4x and y = 1/x"
   pool: section-quiz
-  skills: { primary: spec.integration.areas, secondary: [spec.functions.absolute-value] }
+  skills: { primary: spec.integration.areas, secondary: [spec.integration.log-partial-fractions] }
   subsection: "Curves that cross"
-  rating: 1600
-  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
   stem: |
-    Find the total area of the regions enclosed by $y = |x^2 - 4|$ and $y = 3|x|$.
+    Find the area of the region in the first quadrant bounded by $y = x$, $y = 4x$ and $y = \dfrac{1}{x}$.
   parts:
     - id: a
-      answer: { type: numeric, key: '\frac{61}{3}' }
+      answer: { type: numeric, key: '\ln 2', form: [exact] }
   solution: |
-    Both graphs are symmetric in the $y$-axis, so find the area for $x \ge 0$ and double it. For $x \ge 0$: $3x = 4 - x^2$ at $x = 1$, and $3x = x^2 - 4$ at $x = 4$. The line is on top between them, and the parabola's formula changes at $x = 2$:
-    $$\int_1^2 \left(3x - 4 + x^2\right)dx + \int_2^4 \left(3x - x^2 + 4\right)dx = \frac{17}{6} + \frac{22}{3} = \frac{61}{6}.$$
-    Near $x = 0$ the line is below $|x^2 - 4|$, so the two halves are separate regions. Total: $\dfrac{61}{3}$.
+    The lines meet at the origin. $y = 4x$ meets $y = \dfrac{1}{x}$ at $x = \dfrac{1}{2}$, and $y = x$ meets it at $x = 1$. The lower edge is always $y = x$, but the upper edge is $y = 4x$ up to $x = \dfrac{1}{2}$ and $y = \dfrac{1}{x}$ after it:
+    $$\int_0^{1/2} (4x - x)\,dx + \int_{1/2}^{1} \left(\frac{1}{x} - x\right)dx = \frac{3}{8} + \left(\ln 2 - \frac{3}{8}\right) = \ln 2.$$
   verify: |
-    import mpmath
     def answers():
-        mpmath.mp.dps = 30
-        g = lambda t: max(3*abs(t) - abs(t**2 - 4), 0)
-        return {"a": Float(str(mpmath.quad(g, [-5, -4, -2, -1, 0, 1, 2, 4, 5])), 30)}
+        x = symbols("x", positive=True)
+        assert solve(Eq(4*x, 1/x), x) == [Rational(1, 2)] and solve(Eq(x, 1/x), x) == [1]
+        return {"a": integrate(3*x, (x, 0, Rational(1, 2))) + integrate(1/x - x, (x, Rational(1, 2), 1))}
 
 # Rating: tan⁴x = tan²x sec²x − sec²x + 1, needing an identity twice and a substitution; nearest anchor: derangements of 5 (1600), less.
 - id: spec.integration.sq.tan-to-the-fourth
