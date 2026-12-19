@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPaper, difficultyStep, partAnchor, partLabel, PastPaper, type PastPaperT } from "../src/past-papers";
+import { checkPaper, difficultyStep, partAnchor, partLabel, PastPaper, pastPartsBySkill, type PastPaperT } from "../src/past-papers";
 
 const ctx = { courseId: "specialist", skillIdPrefix: "spec", skills: new Set(["spec.complex.roots", "spec.functions.inverses"]) };
 const part = (id: string, points: number, skills = ["spec.complex.roots"]) => ({ id, prompt: "", points, difficulty: "medium", skills, key: "✔ 1 point" });
@@ -59,6 +59,12 @@ describe("past paper checks (SPEC §8.7)", () => {
   it("leaves SCSA's spelling alone: a past paper isn't spell-checked", () => {
     expect(checkPaper(paper((p) => (p.sections[0]!.questions[0]!.stem = "A particle travelled 5 metres from the centre.")), "2025.yaml", ctx)).toEqual([]);
   });
+  it("lists a skill's parts in one descending order: newest year first, then the last question and part first", () => {
+    const older = paper((p) => { p.year = 2024; });
+    const list = pastPartsBySkill([older, paper()])["spec.complex.roots"]!.map((r) => `${r.year} ${partLabel(r.question, r.part)}`);
+    expect(list).toEqual(["2025 2", "2025 1(b)", "2025 1(a)", "2024 2", "2024 1(b)", "2024 1(a)"]);
+  });
+
   it("labels and anchors parts as on the paper", () => {
     expect(partLabel(12, "b.ii")).toBe("12(b)(ii)");
     expect(partLabel(3, "")).toBe("3");

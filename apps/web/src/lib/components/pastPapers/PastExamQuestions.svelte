@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** A skill's past exam questions (SPEC §8.7): one row per tagged part, newest first, linking the part. */
+  /** A skill's past exam questions (SPEC §8.7): one row per tagged part, newest paper and last question first, linking the part. */
   import { DIFFICULTY_LABEL, difficultyStep, partAnchor, partLabel, type PastPartRef } from "@intellectify/content/past-paper-format";
 
   let { course, parts }: { course: string; parts: PastPartRef[] } = $props();

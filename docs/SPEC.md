@@ -701,7 +701,7 @@ Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with S
 **Where it's linked**
 - **Past papers** in the signed-out header, the home page's What's covered and the footer.
 - A **Past papers** tile above the map for **Year 12s only** (§5.3a), with "4 of 6 marked", or the number of papers before any are marked.
-- **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, newest first (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, difficulty, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list (or, for a skill with neither page, its newest part on the paper). Not on the signed-in skill page.
+- **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, in descending order: newest paper first, and within a paper the last question first (2020 Question 19(b), 19(a), …, 1(a), then 2019) (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, difficulty, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list (or, for a skill with neither page, its newest part on the paper). Not on the signed-in skill page.
 - **Search:** titles like "2024 WACE Mathematics Specialist Exam and Marking Key", `LearningResource` structured data with SCSA as copyright holder, plain visible copy (§16.5b), listed in the sitemap.
 
 **Storage:** `users/{uid}/pastPapers/{course}`: `papers.<year>.parts` maps `"<question>.<part>"` to points, only for parts entered, with `updated`. Results are computed in the browser. Saving one paper updates only that paper's field, and a failed read never saves over the document.

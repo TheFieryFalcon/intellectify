@@ -45,12 +45,7 @@ export function loadPastPapers(contentDir: string, ctx: PastPaperContext, errors
     }
   }
   papers.sort((a, b) => b.year - a.year);
-  const bySkill: Record<string, PastPartRef[]> = {};
-  for (const p of papers)
-    for (const s of p.sections)
-      for (const q of s.questions)
-        for (const part of q.parts)
-          for (const skill of part.skills) (bySkill[skill] ??= []).push({ year: p.year, question: q.number, part: part.id, section: s.id, calculator: s.calculator, points: part.points, difficulty: part.difficulty });
+  const bySkill = pastPartsBySkill(papers);
   return {
     papers,
     index: {
@@ -62,6 +57,21 @@ export function loadPastPapers(contentDir: string, ctx: PastPaperContext, errors
       bySkill,
     },
   };
+}
+
+/**
+ * Each skill's tagged parts, in one descending order (SPEC §8.7): newest year first, and within a paper the last
+ * question and part first (2020 Question 19(b), 19(a), …, 1(a), then 2019). Papers are walked back to front, since a
+ * paper's sections, questions and parts are stored in paper order.
+ */
+export function pastPartsBySkill(papers: PastPaperT[]): Record<string, PastPartRef[]> {
+  const bySkill: Record<string, PastPartRef[]> = {};
+  for (const p of [...papers].sort((a, b) => b.year - a.year))
+    for (const s of [...p.sections].reverse())
+      for (const q of [...s.questions].reverse())
+        for (const part of [...q.parts].reverse())
+          for (const skill of part.skills) (bySkill[skill] ??= []).push({ year: p.year, question: q.number, part: part.id, section: s.id, calculator: s.calculator, points: part.points, difficulty: part.difficulty });
+  return bySkill;
 }
 
 /** The build checks for one paper (SPEC §8.7). */
