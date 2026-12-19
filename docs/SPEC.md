@@ -88,9 +88,9 @@
   - [14.2 Moderation](#142-moderation)
 - [15. Competitive play (Phase 3)](#15-competitive-play-phase-3)
   - [15.1 Principles](#151-principles)
-  - [15.2 Frontline: the board](#152-frontline-the-board)
-  - [15.3 Frontline: rounds](#153-frontline-rounds)
-  - [15.4 Frontline: scoring](#154-frontline-scoring)
+  - [15.2 Frontline: the map](#152-frontline-the-map)
+  - [15.3 Frontline: turns](#153-frontline-turns)
+  - [15.4 Frontline: diplomacy and scoring](#154-frontline-diplomacy-and-scoring)
   - [15.5 1v1 minigames](#155-1v1-minigames)
   - [15.6 Architecture for competitive play](#156-architecture-for-competitive-play)
   - [15.7 Elo ratings](#157-elo-ratings)
@@ -1183,7 +1183,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
 | Reach a rank in a skill for the first time | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333. A response skill pays a third (9, 18, 36, 62, 111): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
-| Play a Frontline game | 40, plus 20 for first place |
+| Play a Frontline game | 67, plus 33 for first place |
 | Play a Divide or Dare game | 27, plus 13 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
@@ -1737,18 +1737,19 @@ Three sub-tabs.
 
 ## 15. Competitive play (Phase 3)
 
-Competitive play has one main mode, **Frontline** (2–6 players, territory and strategy), and three 1v1 minigames: **Divide**, **Dare** and **Race**.
+Competitive play has one main mode, **Frontline** (3–7 players, alliances and territory), and three 1v1 minigames: **Divide**, **Dare** and **Race**.
 
 ### 15.1 Principles
-- **Questions are the game.** Every answer does something the players can see straight away. No mode has rules a student must learn before the questions matter.
-- **Short and simple.** Frontline takes 15 minutes and the minigames about 10. Every mode's rules fit on one screen.
+- **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
+- **Short and simple.** Frontline takes about 25 minutes and the minigames about 10. Every mode's rules fit on one screen.
 - **Time is a budget, as in an exam.** Every mode except Race has:
   - fixed phase timers or a time bank per player, so no game waits on its slowest player;
   - no reward for answering before an opponent;
   - simultaneous rounds wherever possible.
 
-  Race is the deliberate exception: a short fluency drill at Tiers 1–2 only (§15.5).
-- **Difficulty is a choice, never a dominant one.** Harder questions are worth more but take longer and miss more often, so no tier is automatically best.
+  Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
+- **Tiers 1–3 only.** Usual times for an auto-marked question are about 15 seconds at Tier 1, a minute at Tier 2, 3 minutes at Tier 3 and 5–15 minutes at Tier 4, too long for a game.
+- **Difficulty is a choice, never a dominant one.** Payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
   - Competitive questions allow **one attempt**: correct counts as a first-try solve, wrong as outcome 0.
@@ -1757,63 +1758,75 @@ Competitive play has one main mode, **Frontline** (2–6 players, territory and 
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course).
+  - The lobby sets the syllabus scope (section, unit or course) and, for Frontline, the map.
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
 - **Live and correspondence play.**
-  - Frontline, Divide and Dare can be played **live** (round timers) or by **correspondence** (one round per day).
+  - Frontline, Divide and Dare can be played **live** (phase timers) or by **correspondence** (one phase per day).
   - Race is live only.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
-### 15.2 Frontline: the board
-A strategy game for 2–6 players, **15 minutes**. Answer questions to raise troops, then move them across the map in secret orders that are revealed all at once, as in Risk or Diplomacy.
+### 15.2 Frontline: the map
+A game of alliances and betrayal for 3–7 players, about 25 minutes live, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
 
-**Maps.** One symmetric map of regions per size, picked by the number of players.
+**Maps.** Three hand-made maps, each with its own geography. Starts are deliberately uneven: some are rich but surrounded, others safe but poor, so every start plays differently and needs different friends.
 
-| Map | Players | Regions | Cities |
-|---|---|---|---|
-| Small | 2–3 | 12 | 3 |
-| Medium | 4 | 18 | 4 |
-| Large | 5–6 | 26 | 6 |
+| Map | Players | Regions | Cities | Shape |
+|---|---|---|---|---|
+| Strait | 3–4 | ~20 | 9 | Two coasts joined by two narrow crossings |
+| Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
+| Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
 
-- **Home:** each player starts with one home region holding 3 troops. A home is also a city.
-- **Cities:** +2 troops each round to whoever holds them, and 3 points at the end.
-- **Neutral regions** start with 2 troops each.
-- Maps are data files in `content/frontline/maps/` (regions, borders, homes and cities) with a version number (e.g. `medium@1.0`).
+- **Starts** are dealt at random. Each is a home city with 3 troops. Starts left over in smaller games become neutral.
+- **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
+- **Neutral cities** start with 2 troops. Other neutral regions start empty.
+- Mountains and lakes are impassable and shape the borders.
+- Maps are data files in `content/frontline/maps/`: regions, borders, terrain, starts, cities and the secret objectives (§15.4), with a version number (e.g. `crossroads@1.0`), edited with a small map editor.
+- **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
-### 15.3 Frontline: rounds
-**4 rounds**, each in two phases. Phases have fixed timers, so a live game always takes about 15 minutes, however long anyone's questions take. In correspondence play, each player's Supply clock starts when they open it.
+### 15.3 Frontline: turns
+**6 years.** Each year is a Supply phase, then Spring orders, then Fall orders: 12 turns of orders in all. Phases have fixed timers, so a live game takes about 25 minutes. In correspondence play, each phase gets a day, and a player's Supply clock starts when they open it.
 
-**1. Supply** (3 minutes, everyone at once)
-- Answer questions from the lobby's scope at any tier, as many as you can.
-- Each correct answer adds troops to your reserve:
+**Supply** (2 minutes, everyone at once)
+- Answer questions from the lobby's scope at any of Tiers 1–3, as many as you can. Each correct answer adds troops to your reserve:
 
-  | Tier | 1 | 2 | 3 | 4 |
-  |---|---|---|---|---|
-  | Troops | 2 | 3 | 5 | 7 |
+  | Tier | 1 | 2 | 3 |
+  |---|---|---|---|
+  | Usual time | 15 s | 1 min | 3 min |
+  | Troops | 1 | 4 | 12 |
 
 - A wrong answer costs only the time.
-- A question still open when Supply ends carries over to the next Supply, so a Tier 4 started late isn't wasted. In round 4 it's lost.
-- Troops per minute are about the same at every tier (§12.4), so the best tier is the one you'll get right.
+- A question still open when Supply ends carries over to the next Supply. In year 6 it's lost.
+- Chat stays open, so time spent scheming is time not spent raising troops.
 
-**2. Orders** (45 seconds, secret)
-- Place your reserve, plus 2 per city you hold, on any of your regions.
-- Move troops from each region into neighboring regions, split however you like. Troops left behind defend.
+**Orders** (Spring, then Fall, 60 seconds each, secret)
+- **Place** your reserve on any of your regions.
+- Give each region's troops orders, split however you like:
+  - **Hold:** stay and defend.
+  - **Move** into a neighboring region.
+  - **Support** a fight in a neighboring region: add their number to one army there, anyone's, without moving. A support is cut if the supporting region is attacked.
+- **Gift** any of your reserve to another player: payment for a deal, or a bribe.
 - When time is up, everyone's orders are revealed and resolved at once.
 
 **Battles.**
-- Every army in a region, moving in or staying put, fights. Your own armies arriving together join up.
-- The biggest army takes the region and keeps its troops minus the next biggest.
-- On a tie, the tied armies are wiped out and the region stays with whoever held it.
-- Two armies moving into each other's regions meet on the border first: the bigger one carries on, minus the smaller.
-- **Never out:** a player with no regions places their next troops on their home, where they attack whoever holds it.
+- Every army in a region, moving in or holding, fights. Its strength is its troops plus any support it gets. Your own armies arriving together join up.
+- The strongest army takes or keeps the region. The others are destroyed, and the winner loses as many troops as the next strongest army had, always keeping at least 1.
+- **Standoff:** on a tie for strongest, nobody moves in. Attackers go back where they came from, unharmed, and the region stays with whoever held it.
+- Two armies moving into each other's regions meet on the border first: the stronger carries on, losing as many troops as the weaker had.
+- **Never out:** a player with no regions places their next troops on their home city, where they attack whoever holds it.
 
-**The skill:** where to strike, when to hold back and defend, guessing where rivals will move, and choosing questions you'll get right under time.
+### 15.4 Frontline: diplomacy and scoring
+**Talking.**
+- Private chat with any player or group of players, plus a table chat for everyone, open the whole game. The banned-words list applies (§14.2).
+- Every reveal shows who attacked and who supported whom, so a betrayal is public the moment it happens.
 
-### 15.4 Frontline: scoring
-- After round 4: **1 point per region, 3 per city**.
-- Scores and every region's troops are always visible. Only orders are secret.
+**Secret objective.** Each player is dealt one at the start from the map's list, such as two named cities to hold at the end. It's worth 5 points and stays hidden until the game ends, so nobody knows quite what anyone else is after.
+
+**Winning.**
+- **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
+- **Otherwise,** after year 6: **3 points per city, 1 per other region, 5 for your secret objective.**
+- Scores and every region's troops are always visible. Orders and objectives are secret.
 - Ties are broken by cities, then by correct answers.
 - Final placement updates every player's Frontline Elo (§15.7).
 
@@ -1822,7 +1835,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 
 **Divide** (I cut, you choose, about 10 min).
 - **2 rounds.** Each round:
-  1. 4 problems appear, one at each of Tiers 1–4, with full stems visible.
+  1. 5 problems appear, at Tiers 1, 2, 2, 3 and 3, with full stems visible.
   2. The **Divider** splits them into two piles, of any size.
   3. The **Chooser** takes one pile, and the Divider gets the other.
   4. Both solve their piles at the same time.
@@ -1831,7 +1844,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **The skill:** split so you're happy with either pile, knowing what you can solve and what your opponent can't.
 
 **Dare** (bluffing, about 10 min).
-- **3 rounds**, both players at once. Each round both see the same 3 problems, at Tiers 2, 3 and 4.
+- **5 rounds**, both players at once. Each round both see the same 3 problems, at Tiers 1, 2 and 3.
   1. **Dare:** secretly pick one to send to your opponent.
   2. **Take it or throw it back:**
      - **Take it:** solve it. Right, you score its tier. Wrong, your opponent does.
@@ -1840,7 +1853,7 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **The skill:** dare what you can solve and they can't, and spot when they're bluffing.
 
 **Race** (fluency, 3 min, live only).
-- **Questions:** both players get the **same stream of Tier 1–2 questions** from the lobby's scope, in the same order.
+- **Questions:** both players get the **same stream of Tier 1 questions** from the lobby's scope, in the same order.
 - **Scoring:**
   - correct +1;
   - +1 bonus for every 5 correct in a row;
@@ -1862,9 +1875,11 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Firestore:**
   - `games/{gameId}`: mode, map version, scope, players, round and state;
   - `games/{gameId}/orders/{uid_round}`: each player's orders, written by that player and validated by the resolver;
-  - only functions write game state.
+  - `games/{gameId}/messages/{messageId}`: Frontline chat, readable only by its recipients (or everyone, for table chat);
+  - only functions write game state. Players write only their own orders and messages.
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
+- **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated, live or correspondence.
@@ -1878,7 +1893,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare a
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
 - the new rating is R + K × (S − E), where S is 1 for a win, 0.5 for a draw and 0 for a loss.
 
-**Frontline** (2–6 players) uses **pairwise Elo by placement**.
+**Frontline** (3–7 players) uses **pairwise Elo by placement**.
 - Every pair of players is treated as a virtual match: the higher-placed player wins, and equal placement is a draw.
 - Each player's change is (K ÷ (N − 1)) × Σ over opponents of (S − E), where N is the number of players. This keeps a 6-player game's swing comparable to a 1v1.
 
@@ -2120,7 +2135,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three symmetric maps, server-resolved orders), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2144,7 +2159,8 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Frontline: phase timers, round count, troops per tier, city income, neutral garrisons and map sizes (§15.2–§15.4).
+- Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
+- Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
 - Minigame round counts and time banks, Dare's tiers, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
