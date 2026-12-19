@@ -26,7 +26,7 @@ draw:
   - { type: text, at: [1.4, 0.05], text: '\text{shadow}', pos: s }
 ```
 
-**Scalar projection.** The signed length of the shadow. From the right-angled triangle, this length is $|\mathbf{a}|\cos\theta$, where $\theta$ is the angle between the vectors. Using the scalar product,
+**Scalar projection.** The signed length of the shadow. From the right-angled triangle, this length is $|\mathbf{a}|\cos\theta$, where $\theta$ is the angle between the vectors. Since $\mathbf{a}\cdot\mathbf{b} = |\mathbf{a}||\mathbf{b}|\cos\theta$, dividing by $|\mathbf{b}|$ gives the same length from the scalar product:
 $$\text{scalar projection of } \mathbf{a} \text{ onto } \mathbf{b} = |\mathbf{a}|\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|} = \mathbf{a}\cdot\hat{\mathbf{b}}.$$
 If the angle is obtuse, the shadow falls behind the starting point, pointing opposite to $\mathbf{b}$, and the scalar projection is negative.
 
