@@ -32,7 +32,7 @@ draw:
   - { type: point, at: [0, 1] }
 ```
 
-**Reading a field.** Along any line $y = x - k$, the gradient $x - y$ is the constant $k$, so all the segments on that line are parallel. On the line $y = x$ itself they are horizontal: any solution curve crossing it has a stationary point there. Above $y = x$ the gradient is negative, so solution curves fall; below it they rise.
+**Reading a field.** Along any line $y = x - k$, the gradient is $x - y = x - (x - k) = k$, a constant, so all the segments on that line are parallel. On the line $y = x$ itself they are horizontal: any solution curve crossing it has a stationary point there. Above $y = x$ the gradient is negative, so solution curves fall; below it they rise.
 
 **Equations in x alone.** If $\dfrac{dy}{dx} = f(x)$, the gradient depends only on $x$. Every segment in a vertical column is the same, so solution curves are vertical translations of each other: $y = F(x) + c$, where $F$ is an antiderivative of $f$.
 

@@ -11,7 +11,7 @@ terms:
 
 **Differentiating both sides.** Near any point where the curve has a gradient, $y$ behaves like a function of $x$, even if we can't write the formula. So differentiate both sides of the equation with respect to $x$, treating $y$ as a function of $x$. This is **implicit differentiation**.
 
-The key step is the chain rule. Since $y$ depends on $x$,
+The key step is the chain rule. $y^2$ is the square of a function of $x$, just as $(3x + 1)^2$ is: differentiate the outside (the square), then multiply by the derivative of the inside. For $(3x + 1)^2$ that gives $2(3x + 1) \times 3$; for $y^2$ it gives
 $$\frac{d}{dx}\left(y^2\right) = 2y\frac{dy}{dx}.$$
 Every term with $y$ in it picks up a factor $\dfrac{dy}{dx}$. Terms in $x$ alone are differentiated as usual.
 
@@ -36,7 +36,9 @@ draw:
 $$\frac{d}{dx}(xy) = 1\cdot y + x\frac{dy}{dx}.$$
 The chain rule handles any function of $y$: $\dfrac{d}{dx}e^y = e^y\dfrac{dy}{dx}$ and $\dfrac{d}{dx}\sin y = \cos y\dfrac{dy}{dx}$. After differentiating, collect the terms containing $\dfrac{dy}{dx}$ on one side and factor it out.
 
-For example, from $xy + y^2 = 6$: $y + x\dfrac{dy}{dx} + 2y\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = -\dfrac{y}{x + 2y}$.
+For example, differentiating $xy + y^2 = 6$ term by term gives
+$$y + x\frac{dy}{dx} + 2y\frac{dy}{dx} = 0.$$
+Move $y$ to the other side and factor out $\dfrac{dy}{dx}$: $(x + 2y)\dfrac{dy}{dx} = -y$, so $\dfrac{dy}{dx} = -\dfrac{y}{x + 2y}$.
 
 **Tangents and normals.** The answer for $\dfrac{dy}{dx}$ usually contains both $x$ and $y$, so substitute both coordinates of the point. The tangent at $(a, b)$ with gradient $m$ is $y - b = m(x - a)$. The normal is the line through the same point perpendicular to the tangent, with gradient $-\dfrac{1}{m}$.
 

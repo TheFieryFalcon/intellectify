@@ -22,13 +22,13 @@ This is **separation of variables**: every $y$ goes on one side with $dy$, every
 For example, $\dfrac{dy}{dx} = xy^2$ separates into $\displaystyle\int \frac{1}{y^2}\,dy = \int x\,dx$, so
 $$-\frac{1}{y} = \frac{x^2}{2} + c.$$
 
-**Equations in y alone: dy/dx = g(y).** These are the case $f(x) = 1$. For example, $\dfrac{dy}{dx} = 2y$ gives $\displaystyle\int \frac{1}{y}\,dy = \int 1\,dx$, so $\ln|y| = 2x + c$. Then $|y| = e^{c}e^{2x}$, and since $\pm e^c$ can be any non-zero number, $y = Ae^{2x}$. The constant solution $y = 0$, lost when we divided by $y$, is the case $A = 0$.
+**Equations in y alone: dy/dx = g(y).** These are the case $f(x) = 1$. For example, $\dfrac{dy}{dx} = 2y$ gives $\displaystyle\int \frac{1}{y}\,dy = \int 1\,dx$, so $\ln|y| = 2x + c$. Raising $e$ to the power of each side, $|y| = e^{2x + c} = e^{c}e^{2x}$, so $y = \pm e^{c}e^{2x}$. Since $\pm e^c$ can be any non-zero number, $y = Ae^{2x}$. The constant solution $y = 0$, lost when we divided by $y$, is the case $A = 0$.
 
 **Using the initial condition.** Substitute it as soon as the integrals are done, to find $c$. Then make $y$ the subject if you can. Where there is a choice of sign (from a square root, or from removing an absolute value), the initial condition decides it.
 
-**Where the solution lives.** A solution may only make sense on part of the $x$-axis. In the example $-\dfrac{1}{y} = \dfrac{x^2}{2} + c$ with $y = 1$ at $x = 0$, $c = -1$, so $y = \dfrac{2}{2 - x^2}$. This blows up at $x = \pm\sqrt{2}$, so the solution through $(0, 1)$ is only the piece with $-\sqrt{2} < x < \sqrt{2}$.
+**Where the solution lives.** A solution may only make sense on part of the $x$-axis. In the example $-\dfrac{1}{y} = \dfrac{x^2}{2} + c$ with $y = 1$ at $x = 0$: $-1 = 0 + c$, so $c = -1$. Then $-\dfrac{1}{y} = \dfrac{x^2 - 2}{2}$, and taking reciprocals and changing sign, $y = \dfrac{2}{2 - x^2}$. This blows up at $x = \pm\sqrt{2}$, so the solution through $(0, 1)$ is only the piece with $-\sqrt{2} < x < \sqrt{2}$.
 
-For $\dfrac{dy}{dx} = -\dfrac{x}{y}$, separating gives $y^2 = -x^2 + c$: the solution curves are circles centered at the origin, matching the slope field.
+For $\dfrac{dy}{dx} = -\dfrac{x}{y}$, separating gives $\displaystyle\int y\,dy = \int -x\,dx$, so $\dfrac{y^2}{2} = -\dfrac{x^2}{2} + c$, that is $x^2 + y^2 = 2c$. The solution curves are circles centered at the origin, matching the slope field.
 
 ```diagram
 view: [-3.3, 3.3, -3.3, 3.3]

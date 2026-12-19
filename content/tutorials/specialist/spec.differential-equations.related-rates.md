@@ -21,7 +21,7 @@ If the foot slides out at 1 m/s, then when $x = 3$ (so $y = 4$): $6 + 8\dfrac{dy
 
 **Differentiate first, then substitute.** The equation must hold at every moment, so differentiate it while every quantity is still a variable. Only then put in the values at the moment you care about. Substituting first would turn changing quantities into constants, whose derivatives are 0.
 
-**Using the shape.** A container's shape often links two lengths. In a cone with its vertex down, of height 6 m and top radius 3 m, the water forms a smaller cone of the same shape. By similar triangles its radius is half its depth: $r = \tfrac{h}{2}$. Replace $r$ before differentiating, so the volume depends on $h$ alone.
+**Using the shape.** A container's shape often links two lengths. In a cone with its vertex down, of height 6 m and top radius 3 m, the water forms a smaller cone of the same shape. By similar triangles, the water's radius and depth are in the same ratio as the cone's: $\dfrac{r}{h} = \dfrac{3}{6}$, so $r = \tfrac{h}{2}$. Replace $r$ by $\tfrac{h}{2}$ in the volume formula before differentiating, so the volume depends on $h$ alone (Example 2 finishes this).
 
 ```diagram
 view: [-4, 4, -0.8, 7.3]

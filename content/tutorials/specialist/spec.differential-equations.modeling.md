@@ -18,19 +18,25 @@ $$\frac{dS}{dt} = -\frac{S}{50}.$$
 
 **Growth toward a limiting value.** Many quantities change at a rate proportional to their distance from a fixed value $L$:
 $$\frac{dy}{dt} = k(L - y), \quad k > 0.$$
-Separating gives $y = L - (L - y_0)e^{-kt}$, where $y_0$ is the starting value. The gap to $L$ shrinks exponentially, so $y$ levels off toward $L$. Newton's law of cooling is an example: a hot drink in a room at $20$°C cools at a rate proportional to how much hotter than the room it is, so $\dfrac{dT}{dt} = -k(T - 20)$, and $T = 20 + (T_0 - 20)e^{-kt}$.
+To solve it, separate: $\displaystyle\int \frac{1}{L - y}\,dy = \int k\,dt$. The left side is $-\ln|L - y|$ (the derivative of $L - y$ is $-1$), so
+$$-\ln|L - y| = kt + c, \quad\text{so}\quad L - y = Ae^{-kt}$$
+for some constant $A$. At $t = 0$, $y = y_0$, so $A = L - y_0$, and
+$$y = L - (L - y_0)e^{-kt}.$$
+The gap $L - y$ shrinks exponentially, so $y$ levels off toward $L$. Newton's law of cooling is an example: a hot drink in a room at $20$°C cools at a rate proportional to how much hotter than the room it is, so $\dfrac{dT}{dt} = -k(T - 20)$, and $T = 20 + (T_0 - 20)e^{-kt}$.
 
 **The logistic equation.** Simple growth $\dfrac{dP}{dt} = rP$ goes on for ever. Real populations level off, because food and space run out. The **logistic equation** is
 $$\frac{dP}{dt} = rP\left(1 - \frac{P}{K}\right),$$
 where $r > 0$ is the growth rate when $P$ is small and $K > 0$ is the **carrying capacity**. When $P$ is small, the bracket is about 1 and growth is almost $rP$. As $P$ approaches $K$, the bracket approaches 0 and growth stops. The constant solutions are $P = 0$ and $P = K$, and any population that starts between them rises toward $K$.
 
-**Solving it.** Separate, using partial fractions $\dfrac{K}{P(K - P)} = \dfrac{1}{P} + \dfrac{1}{K - P}$:
-$$\ln\left(\frac{P}{K - P}\right) = rt + c.$$
-Making $P$ the subject gives
-$$P = \frac{K}{1 + Ae^{-rt}}, \quad A = \frac{K - P_0}{P_0},$$
-where $P_0$ is the population at $t = 0$.
+**Solving it.** First write the right side as one fraction: $rP\left(1 - \dfrac{P}{K}\right) = \dfrac{rP(K - P)}{K}$. Separating,
+$$\int \frac{K}{P(K - P)}\,dP = \int r\,dt.$$
+By [partial fractions](/specialist/learn/spec.integration.log-partial-fractions), $\dfrac{K}{P(K - P)} = \dfrac{1}{P} + \dfrac{1}{K - P}$ (put them over a common denominator to check). For $0 < P < K$, these integrate to $\ln P - \ln(K - P)$, so
+$$\ln\left(\frac{P}{K - P}\right) = rt + c, \quad\text{so}\quad \frac{P}{K - P} = Be^{rt},$$
+where $B = e^{c}$. To make $P$ the subject, multiply out: $P = KBe^{rt} - PBe^{rt}$, so $P(1 + Be^{rt}) = KBe^{rt}$. Dividing top and bottom by $Be^{rt}$, and writing $A = \dfrac{1}{B}$,
+$$P = \frac{K}{1 + Ae^{-rt}}.$$
+At $t = 0$ this gives $P_0 = \dfrac{K}{1 + A}$, where $P_0$ is the starting population, so $A = \dfrac{K - P_0}{P_0}$.
 
-**Fastest growth at half the carrying capacity.** The rate $rP\left(1 - \dfrac{P}{K}\right) = \dfrac{r}{K}P(K - P)$ is a quadratic in $P$ with roots 0 and $K$, so it is largest halfway between, at $P = \dfrac{K}{2}$. There the growth rate is $\dfrac{rK}{4}$, and the graph of $P$ against $t$ has its point of inflection.
+**Fastest growth at half the carrying capacity.** The rate $rP\left(1 - \dfrac{P}{K}\right) = \dfrac{r}{K}P(K - P)$ is a quadratic in $P$ with roots 0 and $K$, so it is largest halfway between, at $P = \dfrac{K}{2}$. There the growth rate is $\dfrac{r}{K} \times \dfrac{K}{2} \times \dfrac{K}{2} = \dfrac{rK}{4}$. The gradient of the graph of $P$ against $t$ stops increasing and starts decreasing there, so that is its point of inflection.
 
 ```diagram
 view: [-1, 16, -1.5, 11.8]

@@ -17,7 +17,9 @@ The middle form is the chain rule: $\dfrac{dv}{dt} = \dfrac{dv}{dx}\cdot\dfrac{d
 - $a$ in terms of $v$, with distance wanted: separate $v\dfrac{dv}{dx} = f(v)$.
 - $a$ in terms of $x$: integrate $\dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = f(x)$ with respect to $x$.
 
-For example, a boat coasting with resistance $a = -0.1v^2$ slows from 20 m/s to 10 m/s. For the distance, $v\dfrac{dv}{dx} = -0.1v^2$ gives $\dfrac{1}{v}\,dv = -0.1\,dx$, so $\ln\dfrac{20}{10} = 0.1x$ and $x = 10\ln 2 \approx 6.9$ m.
+For example, a boat coasting with resistance $a = -0.1v^2$ slows from 20 m/s to 10 m/s. For the distance, $v\dfrac{dv}{dx} = -0.1v^2$ gives $\dfrac{1}{v}\dfrac{dv}{dx} = -0.1$. Integrate from the start ($x = 0$, $v = 20$) to the distance $x$ where $v = 10$:
+$$\int_{20}^{10} \frac{1}{v}\,dv = \int_0^{x} -0.1\,dx, \quad\text{so}\quad \ln 10 - \ln 20 = -0.1x.$$
+So $0.1x = \ln 2$ and $x = 10\ln 2 \approx 6.9$ m.
 
 **Simple harmonic motion.** A particle is in **simple harmonic motion** when its acceleration always points toward a fixed point, the center, and is proportional to its distance from it. With the center at the origin:
 $$\ddot{x} = -n^2x, \quad n > 0.$$
@@ -25,7 +27,7 @@ Springs, pendulums swinging through small angles and tides all move like this.
 
 **The solution.** Try $x = A\sin(nt + \alpha)$. Differentiating twice gives $\ddot{x} = -n^2A\sin(nt + \alpha) = -n^2x$, so it works for any $A$ and $\alpha$ (and so does $A\cos(nt + \alpha)$). So the particle oscillates between $-A$ and $A$:
 - the [amplitude](/specialist/learn/spec.trigonometry.equations-graphs) is $A$;
-- the period is $\dfrac{2\pi}{n}$, which doesn't depend on the amplitude;
+- the period is $\dfrac{2\pi}{n}$, since $\sin$ repeats each time $nt$ increases by $2\pi$; it doesn't depend on the amplitude;
 - $\alpha$ sets where the particle is at $t = 0$.
 
 ```diagram
@@ -47,7 +49,7 @@ So the speed is greatest at the center, where it is $nA$. The acceleration $-n^2
 
 **A center that isn't the origin.** If $\ddot{x} = -n^2(x - c)$, the motion is the same with everything measured from $x = c$: $x = c + A\sin(nt + \alpha)$ and $v^2 = n^2\left(A^2 - (x - c)^2\right)$.
 
-**Showing a motion is simple harmonic.** Differentiate $x(t)$ twice and write $\ddot{x}$ in the form $-n^2(x - c)$. For example, $x = 3 + 2\cos 4t$ gives $\ddot{x} = -32\cos 4t = -16(x - 3)$: simple harmonic motion about $x = 3$, with $n = 4$, period $\dfrac{\pi}{2}$ and amplitude 2.
+**Showing a motion is simple harmonic.** Differentiate $x(t)$ twice and write $\ddot{x}$ in the form $-n^2(x - c)$. For example, $x = 3 + 2\cos 4t$ gives $\dot{x} = -8\sin 4t$ and $\ddot{x} = -32\cos 4t$. Since $2\cos 4t = x - 3$, this is $\ddot{x} = -16(x - 3)$: simple harmonic motion about $x = 3$, with $n = 4$, period $\dfrac{\pi}{2}$ and amplitude 2.
 
 ## Method
 
