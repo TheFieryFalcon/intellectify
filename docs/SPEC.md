@@ -1877,12 +1877,13 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Alliances** (needs Embassies).
 - **Who:** both players need Embassies, and their troops must touch: each has troops in a region next to one where the other has troops (across a lake or sea counts if either has Navigation).
-- **Terms:** the proposal sets how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
+- **Terms:** the proposal sets how long the alliance lasts and how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
+  - **Length:** 2–10 turns, or until ended;
   - **Stake:** troops each ally puts up, held aside while the alliance lasts;
   - **Infamy:** 0–6 turns.
 - Once agreed, everyone sees the alliance (not its terms). Allies can't attack each other, or support an attack on each other.
 - **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.5 times as strong when attacking them.
-- **Ending it by agreement** returns both stakes, with no Infamy.
+- **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
 - Allies still win alone.
 
 **Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
@@ -2227,7 +2228,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, the Infamy range and strength, and how often science victories happen (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, the alliance length and Infamy ranges, Infamy strength, and how often science victories happen (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
