@@ -18,7 +18,7 @@ $$\begin{aligned} x + y + z &= 6 \\ 2x - y + z &= 3 \\ x + 2y - z &= 2 \end{alig
 becomes the **augmented matrix**
 $$\left[\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 2 & -1 & 1 & 3 \\ 1 & 2 & -1 & 2 \end{array}\right].$$
 
-**Row operations.** These change the equations but not their solutions:
+**Row operations.** These change the equations but not their solutions, since any solution of the old equations satisfies the new ones, and each operation can be undone:
 - swap two rows;
 - multiply a row by a non-zero number;
 - add a multiple of one row to another.
@@ -68,8 +68,8 @@ The prism case: every pair of planes meets, but no point is on all three. You ca
 Solve the system above.
 
 1. $R_2 - 2R_1$ and $R_3 - R_1$: $\left[\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & -3 & -1 & -9 \\ 0 & 1 & -2 & -4 \end{array}\right]$.
-2. Swap $R_2$ and $R_3$, then $R_3 + 3R_2$: the last row becomes $[\,0\ \ 0\ \ {-7} \mid {-21}\,]$, so $z = 3$.
-3. $y - 2(3) = -4$ gives $y = 2$, and $x + 2 + 3 = 6$ gives $x = 1$.
+2. Swap $R_2$ and $R_3$, so the row starting with 1 is second. Then $R_3 + 3R_2$ clears $y$ from the last row: $\left[\begin{array}{ccc|c} 1 & 1 & 1 & 6 \\ 0 & 1 & -2 & -4 \\ 0 & 0 & -7 & -21 \end{array}\right]$.
+3. The last row says $-7z = -21$, so $z = 3$. The second row says $y - 2z = -4$, so $y = 2$. The first says $x + y + z = 6$, so $x = 1$.
 4. The planes meet at the point $(1, 2, 3)$.
 
 ### Example 2
@@ -79,7 +79,7 @@ $$\begin{aligned} x + 2y + z &= 3 \\ 2x + y - z &= 3 \\ x - y - 2z &= k \end{ali
 1. $R_2 - 2R_1$ gives $[\,0\ \ {-3}\ \ {-3} \mid {-3}\,]$, and $R_3 - R_1$ gives $[\,0\ \ {-3}\ \ {-3} \mid k - 3\,]$.
 2. Subtracting these two leaves $[\,0\ \ 0\ \ 0 \mid k\,]$.
 3. $k \ne 0$: no solution. No two normals are parallel, so this is the prism case.
-4. $k = 0$: infinitely many. $y + z = 1$, so with $z = t$: $y = 1 - t$ and $x = 3 - 2(1 - t) - t = 1 + t$. The planes share the line $(1, 1, 0) + t(1, -1, 1)$.
+4. $k = 0$: infinitely many. The second row says $-3y - 3z = -3$, that is $y + z = 1$. With $z = t$: $y = 1 - t$ and $x = 3 - 2(1 - t) - t = 1 + t$. The planes share the line $(1, 1, 0) + t(1, -1, 1)$.
 
 ## Watch out
 - A row of zeros on the left means "no solution" or "infinitely many": check the right-hand side before deciding.
