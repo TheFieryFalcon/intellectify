@@ -1861,11 +1861,12 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Cities grow.** A city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
 
-**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it and lasts the game.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game.
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
 | Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
+| Embassies | 20 | | Make **alliances** with players who also have Embassies (below) |
 | Cavalry | 20 | | Your armies move up to two regions a turn |
 | Cannon | 30 | | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region |
 | Printing Press | 40 | | Every correct answer pays troops **and** Insight |
@@ -1874,11 +1875,14 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Post Roads | 80 | Cavalry | Your armies move any distance through your own land |
 | Scientific Revolution | 250 | Printing Press | **Science victory:** you win the moment you research it |
 
-**Alliances.**
-- Propose an alliance to any player. If they accept, everyone sees it.
-- Allies can't attack each other, or support an attack on each other.
-- Either ally can break it at any time, and everyone sees who did. Ending one by agreement costs nothing.
-- **Infamy:** a player who breaks an alliance is **Infamous** for 4 turns. They can't make alliances, and the player they betrayed counts 1.5 times as strong when attacking them.
+**Alliances** (needs Embassies).
+- **Who:** both players need Embassies, and their lands must touch: neighboring regions, or across a lake or sea if either has Navigation.
+- **Terms:** the proposal sets how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
+  - **Stake:** troops each ally puts up, held aside while the alliance lasts;
+  - **Infamy:** 0–6 turns.
+- Once agreed, everyone sees the alliance (not its terms). Allies can't attack each other, or support an attack on each other.
+- **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.5 times as strong when attacking them.
+- **Ending it by agreement** returns both stakes, with no Infamy.
 - Allies still win alone.
 
 **Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
@@ -2223,7 +2227,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Infamy length and strength, and how often science victories happen (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, the Infamy range and strength, and how often science victories happen (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
