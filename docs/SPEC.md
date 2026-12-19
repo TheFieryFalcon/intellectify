@@ -174,7 +174,7 @@ Sign-in uses **Google** or **email and password** (Firebase Auth, project `intel
 - **Deploy previews have no limit**, for testing (Cloudflare Workers Builds of any branch but `main`; §17.1a).
 
 ### 2.2 Courses and sign-up
-- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2). A course with no questions yet still has its map; the home page (§16.5b) shows only courses with questions.
+- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2). A course with no questions yet still has its map; the home page (§16.5b) shows only courses with questions, so a course's public pages are prerendered (and checked) once it has questions.
 - **Signing up:** a student is signed up to one or more courses, stored on the profile as `courses` (in sign-up order) with a `defaultCourse`. Students who joined before sign-up existed are in Specialist alone.
 - **The default course** opens after sign-in and from the home page, comes first in the header and sets the course leaderboard's first course. Leaving the default course makes the first remaining one the default. A student can't leave their last course.
 - **What it changes:** the header links (one per course signed up to, default first), Iterate Mode (one switch per course signed up to, §6.4), the course leaderboard's first course, and the courses WACE Rewind counts (§5.3a). It never locks anything: any course still opens by its address, like prerequisites (§3).
