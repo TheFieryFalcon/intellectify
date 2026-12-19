@@ -18,7 +18,9 @@ The middle form is the chain rule: $\dfrac{dv}{dt} = \dfrac{dv}{dx}\cdot\dfrac{d
 - $a$ in terms of $x$: integrate $\dfrac{d}{dx}\left(\tfrac{1}{2}v^2\right) = f(x)$ with respect to $x$.
 
 For example, a boat coasting with resistance $a = -0.1v^2$ slows from 20 m/s to 10 m/s. For the distance, $v\dfrac{dv}{dx} = -0.1v^2$ gives $\dfrac{1}{v}\dfrac{dv}{dx} = -0.1$. Integrate from the start ($x = 0$, $v = 20$) to the distance $x$ where $v = 10$:
-$$\int_{20}^{10} \frac{1}{v}\,dv = \int_0^{x} -0.1\,dx, \quad\text{so}\quad \ln 10 - \ln 20 = -0.1x.$$
+$$\int_{20}^{10} \frac{1}{v}\,dv = \int_0^{x} -0.1\,dx,$$
+which gives
+$$\ln 10 - \ln 20 = -0.1x.$$
 So $0.1x = \ln 2$ and $x = 10\ln 2 \approx 6.9$ m.
 
 **Simple harmonic motion.** A particle is in **simple harmonic motion** when its acceleration always points toward a fixed point, the center, and is proportional to its distance from it. With the center at the origin:

@@ -12,7 +12,7 @@ $$\text{Area} = \int_a^b \big(f(x) - g(x)\big)\,dx.$$
 This works wherever the curves are, above or below the $x$-axis, because only the difference in height matters.
 
 For example, $y = \sqrt{x}$ and $y = x^2$ meet where $\sqrt{x} = x^2$, at $x = 0$ and $x = 1$. Between them $\sqrt{x}$ is on top, so the area is
-$$\int_0^1 \left(\sqrt{x} - x^2\right)dx = \Big[\tfrac{2}{3}x^{3/2} - \tfrac{1}{3}x^3\Big]_0^1 = \frac{2}{3} - \frac{1}{3} = \frac{1}{3}.$$
+$$\begin{aligned}\int_0^1 \left(\sqrt{x} - x^2\right)dx &= \Big[\tfrac{2}{3}x^{3/2} - \tfrac{1}{3}x^3\Big]_0^1 \\ &= \frac{2}{3} - \frac{1}{3} = \frac{1}{3}.\end{aligned}$$
 
 ```diagram
 view: [-0.3, 1.5, -0.3, 1.45]

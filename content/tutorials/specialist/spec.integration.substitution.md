@@ -30,7 +30,7 @@ The derivative $2x$ was only there up to a constant factor, and a constant facto
 **Odd powers of sin or cos.** In $\displaystyle\int \sin^3 x\,dx$, no $\cos x$ factor is visible. Keep one $\sin x$ for $du$ and write the rest in terms of $\cos x$ using $\sin^2 x = 1 - \cos^2 x$:
 $$\int \sin^3 x\,dx = \int \left(1 - \cos^2 x\right)\sin x\,dx.$$
 Now let $u = \cos x$, so $\sin x\,dx = -du$:
-$$-\int \left(1 - u^2\right)du = -u + \frac{u^3}{3} + c = -\cos x + \frac{\cos^3 x}{3} + c.$$
+$$\begin{aligned}-\int \left(1 - u^2\right)du &= -u + \frac{u^3}{3} + c \\ &= -\cos x + \frac{\cos^3 x}{3} + c.\end{aligned}$$
 The same works for an odd power of $\cos x$, keeping one $\cos x$ and letting $u = \sin x$.
 
 **Substitutions that replace $x$.** Sometimes the derivative of $u$ is there but an extra $x$ is left over. Write that $x$ in terms of $u$ too. For example, in $\displaystyle\int x\sqrt{x + 3}\,dx$, let $u = x + 3$, so $du = dx$ and $x = u - 3$:

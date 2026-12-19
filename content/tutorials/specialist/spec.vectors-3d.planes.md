@@ -12,7 +12,7 @@ terms:
 **The cross product.** Given $\mathbf{a} = (a_1, a_2, a_3)$ and $\mathbf{b} = (b_1, b_2, b_3)$, their **cross product** is the vector
 $$\mathbf{a} \times \mathbf{b} = \begin{pmatrix} a_2b_3 - a_3b_2 \\ a_3b_1 - a_1b_3 \\ a_1b_2 - a_2b_1 \end{pmatrix}.$$
 Each component uses the other two components of $\mathbf{a}$ and $\mathbf{b}$, taken in the order $1 \to 2 \to 3 \to 1$: the first uses components 2 and 3, the second uses 3 and 1, the third uses 1 and 2. For example,
-$$\begin{aligned}(1, 2, 3) \times (4, 5, 6) &= (2 \times 6 - 3 \times 5,\ 3 \times 4 - 1 \times 6,\ 1 \times 5 - 2 \times 4) \\ &= (-3, 6, -3).\end{aligned}$$
+$$\begin{aligned}&(1, 2, 3) \times (4, 5, 6) \\ &\quad = (2 \times 6 - 3 \times 5,\ 3 \times 4 - 1 \times 6, \\ &\qquad\ 1 \times 5 - 2 \times 4) \\ &\quad = (-3, 6, -3).\end{aligned}$$
 
 **Why it is useful: it is perpendicular to both.** Check with the scalar product:
 $$\begin{aligned}\mathbf{a}\cdot(\mathbf{a} \times \mathbf{b}) &= a_1(a_2b_3 - a_3b_2) \\ &\quad + a_2(a_3b_1 - a_1b_3) \\ &\quad + a_3(a_1b_2 - a_2b_1) = 0,\end{aligned}$$

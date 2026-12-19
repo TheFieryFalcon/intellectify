@@ -47,9 +47,9 @@ This holds for every $x$, so choose values that remove one letter. At $x = 1$: $
 **Repeated factors.** A squared factor $(x - a)^2$ needs two terms, $\dfrac{B}{x - a} + \dfrac{C}{(x - a)^2}$. The second integrates by the power rule, not to a logarithm: $\displaystyle\int \frac{C}{(x - a)^2}\,dx = -\frac{C}{x - a} + c$. For example,
 $$\frac{x + 5}{(x + 1)(x - 1)^2} = \frac{A}{x + 1} + \frac{B}{x - 1} + \frac{C}{(x - 1)^2}.$$
 Multiply through by $(x + 1)(x - 1)^2$:
-$$x + 5 = A(x - 1)^2 + B(x + 1)(x - 1) + C(x + 1).$$
+$$\begin{aligned}x + 5 = {}&A(x - 1)^2 + B(x + 1)(x - 1) \\ &+ C(x + 1).\end{aligned}$$
 At $x = 1$: $6 = 2C$, so $C = 3$. At $x = -1$: $4 = 4A$, so $A = 1$. No value of $x$ removes both $A$ and $C$ to leave $B$, so compare the $x^2$ terms instead: the left side has none, and the right side has $A + B$, so $A + B = 0$ and $B = -1$. Then
-$$\int \frac{x + 5}{(x + 1)(x - 1)^2}\,dx = \ln|x + 1| - \ln|x - 1| - \frac{3}{x - 1} + c.$$
+$$\begin{aligned}&\int \frac{x + 5}{(x + 1)(x - 1)^2}\,dx \\ &\quad = \ln|x + 1| - \ln|x - 1| - \frac{3}{x - 1} + c.\end{aligned}$$
 
 **Divide first.** Partial fractions need the numerator's degree to be less than the denominator's. If it isn't, divide first. For example, $x^2 = (x^2 - 1) + 1$, so
 $$\frac{x^2}{x^2 - 1} = 1 + \frac{1}{x^2 - 1}.$$

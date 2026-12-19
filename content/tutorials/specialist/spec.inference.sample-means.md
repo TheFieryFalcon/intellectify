@@ -30,7 +30,8 @@ $$\tfrac{1}{4}(0 - 1)^2 + \tfrac{1}{2}(1 - 1)^2 + \tfrac{1}{4}(2 - 1)^2 = \tfrac
 Standard deviations do *not* add: you add variances, then take the square root.
 
 **The total of a sample.** Let $T = X_1 + X_2 + \dots + X_n$. Applying the two facts to all $n$ terms,
-$$E(T) = n\mu, \qquad \text{Var}(T) = n\sigma^2, \qquad \text{SD}(T) = \sigma\sqrt{n}.$$
+$$E(T) = n\mu, \qquad \text{Var}(T) = n\sigma^2,$$
+$$\text{SD}(T) = \sigma\sqrt{n}.$$
 For 4 apples, the total mass has mean $4 \times 150 = 600$ g and standard deviation $20\sqrt{4} = 40$ g, not $4 \times 20 = 80$ g. The spread is less than four times as big because heavy and light apples in the same sample partly cancel out.
 
 **The mean and standard deviation of $\bar{X}$.** The sample mean is the total divided by $n$: $\bar{X} = \dfrac{1}{n}T$. From Mathematics Methods, multiplying a random variable by a constant $a$ multiplies its mean by $a$ and its variance by $a^2$. With $a = \dfrac{1}{n}$:
@@ -41,15 +42,15 @@ In words: the sample mean is centered on the population mean, and its spread shr
 **The shape: the Central Limit Theorem.** The mean and standard deviation don't say what shape the distribution of $\bar{X}$ has. Consider waiting times at a help desk, with mean 4 minutes and standard deviation 4 minutes. Most waits are short and a few are very long, so the distribution of one wait is strongly skewed. Now take many samples of 36 waits and draw a histogram of their means. The long waits get averaged with short ones, and the histogram comes out close to a normal curve, centered at 4 with standard deviation $\dfrac{4}{\sqrt{36}} = \dfrac{2}{3}$:
 
 ```diagram
-view: [0, 10, -0.06, 0.66]
+view: [0, 10, -0.6, 6.6]
 width: 300
-axes: { x: '\text{minutes}', y: ' ', ticks: [2, 1] }
+axes: { x: '\text{minutes}', y: ' ', ticks: [2, 100] }
 alt: "The skewed distribution of one waiting time, highest at 0 and falling away slowly to the right, and a tall, narrow normal curve centered at 4 for the mean of 36 waiting times"
 draw:
-  - { type: function, fn: '0.25e^(-x/4)', domain: [0, 10], color: muted }
-  - { type: function, fn: '0.5984e^(-(x - 4)^2/(8/9))', domain: [1.5, 6.5] }
-  - { type: text, at: [6.2, 0.5], text: '\bar{X},\ n = 36', pos: c }
-  - { type: text, at: [8.5, 0.09], text: 'X', pos: c }
+  - { type: function, fn: '2.5e^(-x/4)', domain: [0, 10], color: muted }
+  - { type: function, fn: '5.984e^(-(x - 4)^2/(8/9))', domain: [1.5, 6.5] }
+  - { type: text, at: [6.4, 5], text: '\bar{X},\ n = 36', pos: c }
+  - { type: text, at: [8.5, 1.1], text: 'X', pos: c }
 ```
 
 This is the **Central Limit Theorem**: for a large enough sample from almost any population, $\bar{X}$ is approximately normal with mean $\mu$ and standard deviation $\dfrac{\sigma}{\sqrt{n}}$. The usual rule is that $n \ge 30$ is large enough. If $X$ itself is normal, $\bar{X}$ is exactly normal for every $n$. Since $T = n\bar{X}$, the total is approximately normal too.

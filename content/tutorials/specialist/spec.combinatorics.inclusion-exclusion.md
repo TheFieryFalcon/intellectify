@@ -37,7 +37,7 @@ draw:
 
 **Three sets.** Add the three sets, subtract the three pairwise overlaps, then add back the overlap of all three:
 
-$$|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|.$$
+$$\begin{aligned}|A \cup B \cup C| = {}&|A| + |B| + |C| \\ &- |A \cap B| - |A \cap C| - |B \cap C| \\ &+ |A \cap B \cap C|.\end{aligned}$$
 
 To see why the last term is needed, follow one element through the formula:
 - In exactly one set: it is added once. Total 1.

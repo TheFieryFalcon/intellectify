@@ -27,7 +27,7 @@ draw:
 **In components.** For $\mathbf{a} = a_1\mathbf{i} + a_2\mathbf{j}$ and $\mathbf{b} = b_1\mathbf{i} + b_2\mathbf{j}$,
 $$\mathbf{a}\cdot\mathbf{b} = a_1b_1 + a_2b_2.$$
 This follows from the definition. $\mathbf{i}$ and $\mathbf{j}$ have length 1, and the angle between them is $90^\circ$, so $\mathbf{i}\cdot\mathbf{i} = \mathbf{j}\cdot\mathbf{j} = 1$ and $\mathbf{i}\cdot\mathbf{j} = 0$. Expanding like brackets (allowed, as the properties below say),
-$$\begin{aligned}(a_1\mathbf{i} + a_2\mathbf{j})\cdot(b_1\mathbf{i} + b_2\mathbf{j}) &= a_1b_1\,\mathbf{i}\cdot\mathbf{i} + a_1b_2\,\mathbf{i}\cdot\mathbf{j} + a_2b_1\,\mathbf{j}\cdot\mathbf{i} + a_2b_2\,\mathbf{j}\cdot\mathbf{j} \\ &= a_1b_1 + 0 + 0 + a_2b_2.\end{aligned}$$
+$$\begin{aligned}&(a_1\mathbf{i} + a_2\mathbf{j})\cdot(b_1\mathbf{i} + b_2\mathbf{j}) \\ &\quad = a_1b_1\,\mathbf{i}\cdot\mathbf{i} + a_1b_2\,\mathbf{i}\cdot\mathbf{j} \\ &\qquad + a_2b_1\,\mathbf{j}\cdot\mathbf{i} + a_2b_2\,\mathbf{j}\cdot\mathbf{j} \\ &\quad = a_1b_1 + 0 + 0 + a_2b_2.\end{aligned}$$
 
 **Finding an angle.** Rearranging the definition:
 $$\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{a}|\,|\mathbf{b}|}.$$

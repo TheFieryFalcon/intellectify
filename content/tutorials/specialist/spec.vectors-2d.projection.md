@@ -27,11 +27,11 @@ draw:
 ```
 
 **Scalar projection.** The signed length of the shadow. From the right-angled triangle, this length is $|\mathbf{a}|\cos\theta$, where $\theta$ is the angle between the vectors. Since $\mathbf{a}\cdot\mathbf{b} = |\mathbf{a}||\mathbf{b}|\cos\theta$, dividing by $|\mathbf{b}|$ gives the same length from the scalar product:
-$$\text{scalar projection of } \mathbf{a} \text{ onto } \mathbf{b} = |\mathbf{a}|\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|} = \mathbf{a}\cdot\hat{\mathbf{b}}.$$
+$$\begin{aligned}&\text{scalar projection of } \mathbf{a} \text{ onto } \mathbf{b} \\ &\quad = |\mathbf{a}|\cos\theta = \frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|} = \mathbf{a}\cdot\hat{\mathbf{b}}.\end{aligned}$$
 If the angle is obtuse, the shadow falls behind the starting point, pointing opposite to $\mathbf{b}$, and the scalar projection is negative.
 
 **Vector projection.** The shadow as a vector. It lies along $\mathbf{b}$, so it is the scalar projection times the unit vector $\hat{\mathbf{b}} = \mathbf{b}/|\mathbf{b}|$:
-$$\text{vector projection of } \mathbf{a} \text{ onto } \mathbf{b} = \left(\frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|}\right)\frac{\mathbf{b}}{|\mathbf{b}|} = \left(\frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|^2}\right)\mathbf{b}.$$
+$$\begin{aligned}&\text{vector projection of } \mathbf{a} \text{ onto } \mathbf{b} \\ &\quad = \left(\frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|}\right)\frac{\mathbf{b}}{|\mathbf{b}|} = \left(\frac{\mathbf{a}\cdot\mathbf{b}}{|\mathbf{b}|^2}\right)\mathbf{b}.\end{aligned}$$
 The second form avoids square roots, since $|\mathbf{b}|^2 = \mathbf{b}\cdot\mathbf{b}$.
 
 **Splitting a vector into two parts.** The shadow and the light ray together rebuild $\mathbf{a}$. So $\mathbf{a}$ can be written as a part parallel to $\mathbf{b}$ plus a part perpendicular to $\mathbf{b}$:

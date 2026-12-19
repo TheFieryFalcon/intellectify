@@ -46,7 +46,7 @@ Dividing $\sin^2 x + \cos^2 x = 1$ through by $\cos^2 x$ gives $\tan^2 x + 1 = \
 $$\int \tan^2 x\,dx = \tan x - x + c.$$
 
 **Products.** The double-angle identity for sine, $\sin 2x = 2\sin x\cos x$, turns a product into a single term: $\sin x\cos x = \tfrac{1}{2}\sin 2x$. For example,
-$$\int \sin x\cos x\,dx = \int \tfrac{1}{2}\sin 2x\,dx = \tfrac{1}{2} \times \left(-\tfrac{1}{2}\cos 2x\right) + c = -\tfrac{1}{4}\cos 2x + c.$$
+$$\begin{aligned}\int \sin x\cos x\,dx &= \int \tfrac{1}{2}\sin 2x\,dx \\ &= \tfrac{1}{2} \times \left(-\tfrac{1}{2}\cos 2x\right) + c \\ &= -\tfrac{1}{4}\cos 2x + c.\end{aligned}$$
 
 **Higher powers.** A fourth power is the square of a square, $\sin^4 x = (\sin^2 x)^2$. Use the identity once, expand, and a $\cos^2 2x$ appears. Use the identity again on that, with angle $2x$: $\cos^2 2x = \tfrac{1}{2}(1 + \cos 4x)$.
 

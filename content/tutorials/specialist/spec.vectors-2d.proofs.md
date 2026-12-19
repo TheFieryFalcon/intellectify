@@ -113,7 +113,8 @@ draw:
 
 1. Use parallelogram $OABC$ with sides $\mathbf{a}$ and $\mathbf{c}$. The four sides have lengths $|\mathbf{a}|, |\mathbf{c}|, |\mathbf{a}|, |\mathbf{c}|$, so the sum of their squares is $2|\mathbf{a}|^2 + 2|\mathbf{c}|^2$.
 2. The diagonals are $\mathbf{a} + \mathbf{c}$ and $\mathbf{a} - \mathbf{c}$. Expanding:
-$$|\mathbf{a} + \mathbf{c}|^2 = |\mathbf{a}|^2 + 2\,\mathbf{a}\cdot\mathbf{c} + |\mathbf{c}|^2, \qquad |\mathbf{a} - \mathbf{c}|^2 = |\mathbf{a}|^2 - 2\,\mathbf{a}\cdot\mathbf{c} + |\mathbf{c}|^2.$$
+$$|\mathbf{a} + \mathbf{c}|^2 = |\mathbf{a}|^2 + 2\,\mathbf{a}\cdot\mathbf{c} + |\mathbf{c}|^2,$$
+$$|\mathbf{a} - \mathbf{c}|^2 = |\mathbf{a}|^2 - 2\,\mathbf{a}\cdot\mathbf{c} + |\mathbf{c}|^2.$$
 3. Adding, the $\mathbf{a}\cdot\mathbf{c}$ terms cancel, leaving $2|\mathbf{a}|^2 + 2|\mathbf{c}|^2$.
 4. This equals the sum of the squares of the four sides, as required.
 
