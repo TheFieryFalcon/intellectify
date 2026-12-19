@@ -69,8 +69,8 @@ To match an equation to a field, test a few points: compute the gradient there a
 ### Example 1
 For $\dfrac{dy}{dx} = xy$, find the gradient of the solution curves at $(2, -1)$ and at $(-1, 3)$, and say where the segments are horizontal.
 
-1. At $(2, -1)$: $xy = -2$.
-2. At $(-1, 3)$: $xy = -3$.
+1. At $(2, -1)$: $\dfrac{dy}{dx} = 2 \times (-1) = -2$.
+2. At $(-1, 3)$: $\dfrac{dy}{dx} = -1 \times 3 = -3$.
 3. The gradient is 0 where $xy = 0$: along both axes.
 
 ### Example 2

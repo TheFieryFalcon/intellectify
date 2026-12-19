@@ -62,8 +62,8 @@ So the speed is greatest at the center, where it is $nA$. The acceleration $-n^2
 ### Example 1
 A particle has $a = -2v$, starting at $x = 0$ with $v = 10$. Find $v$ and $x$ in terms of $t$, and how far it travels in all.
 
-1. $\dfrac{dv}{dt} = -2v$, so $v = 10e^{-2t}$.
-2. Integrate: $x = -5e^{-2t} + c$, and $x(0) = 0$ gives $x = 5\left(1 - e^{-2t}\right)$.
+1. $a$ depends on $v$ and time is wanted, so separate $\dfrac{dv}{dt} = -2v$: $\displaystyle\int \frac{1}{v}\,dv = \int -2\,dt$, so $\ln v = -2t + c$ and $v = Ae^{-2t}$. At $t = 0$, $v = 10$, so $v = 10e^{-2t}$.
+2. Integrate $v$: $x = \displaystyle\int 10e^{-2t}\,dt = -5e^{-2t} + c$. At $t = 0$, $x = 0$, so $c = 5$ and $x = 5\left(1 - e^{-2t}\right)$.
 3. As $t$ grows, $x$ approaches 5: it travels 5 units in all, never quite stopping.
 
 ### Example 2
@@ -76,7 +76,7 @@ A particle moves in simple harmonic motion with period $\pi$ s and amplitude 5 m
 ### Example 3
 Show that $x = 1 + 3\sin\left(2t + \dfrac{\pi}{6}\right)$ is simple harmonic motion, and find its center, amplitude and period.
 
-1. $\ddot{x} = -12\sin\left(2t + \dfrac{\pi}{6}\right) = -4(x - 1)$.
+1. $\dot{x} = 6\cos\left(2t + \dfrac{\pi}{6}\right)$ and $\ddot{x} = -12\sin\left(2t + \dfrac{\pi}{6}\right)$. Since $3\sin\left(2t + \dfrac{\pi}{6}\right) = x - 1$, this is $\ddot{x} = -4(x - 1)$.
 2. This is $\ddot{x} = -n^2(x - c)$ with $n = 2$ and $c = 1$: simple harmonic motion about $x = 1$.
 3. Amplitude 3, period $\dfrac{2\pi}{2} = \pi$.
 

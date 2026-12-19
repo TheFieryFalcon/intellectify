@@ -61,20 +61,20 @@ Each condition is one equation; solve it together with the curve's equation to f
 Find the gradient of $x^3 + y^3 = 9$ at $(1, 2)$.
 
 1. Differentiate: $3x^2 + 3y^2\dfrac{dy}{dx} = 0$.
-2. So $\dfrac{dy}{dx} = -\dfrac{x^2}{y^2}$.
+2. Collect: $3y^2\dfrac{dy}{dx} = -3x^2$, so $\dfrac{dy}{dx} = -\dfrac{x^2}{y^2}$.
 3. At $(1, 2)$: $\dfrac{dy}{dx} = -\dfrac{1}{4}$.
 
 ### Example 2
 Find the equation of the tangent to $x^2 + xy + y^2 = 7$ at $(1, 2)$.
 
 1. Differentiate, with the product rule on $xy$: $2x + y + x\dfrac{dy}{dx} + 2y\dfrac{dy}{dx} = 0$.
-2. So $\dfrac{dy}{dx} = -\dfrac{2x + y}{x + 2y}$, which is $-\dfrac{4}{5}$ at $(1, 2)$.
+2. Collect: $(x + 2y)\dfrac{dy}{dx} = -(2x + y)$, so $\dfrac{dy}{dx} = -\dfrac{2x + y}{x + 2y}$, which is $-\dfrac{4}{5}$ at $(1, 2)$.
 3. Tangent: $y - 2 = -\dfrac{4}{5}(x - 1)$, that is $y = -\dfrac{4}{5}x + \dfrac{14}{5}$.
 
 ### Example 3
 Find the points on $x^2 - xy + y^2 = 3$ where the tangent is horizontal.
 
-1. Differentiate: $2x - y - x\dfrac{dy}{dx} + 2y\dfrac{dy}{dx} = 0$, so $\dfrac{dy}{dx} = \dfrac{y - 2x}{2y - x}$.
+1. Differentiate: $2x - y - x\dfrac{dy}{dx} + 2y\dfrac{dy}{dx} = 0$. Collect: $(2y - x)\dfrac{dy}{dx} = y - 2x$, so $\dfrac{dy}{dx} = \dfrac{y - 2x}{2y - x}$.
 2. Horizontal where $y - 2x = 0$, so $y = 2x$.
 3. Substitute into the curve: $x^2 - 2x^2 + 4x^2 = 3$, so $x^2 = 1$.
 4. The points are $(1, 2)$ and $(-1, -2)$. At both, the denominator $2y - x \ne 0$.

@@ -64,21 +64,21 @@ draw:
 ### Example 1
 A cup of tea at $90$°C is left in a room at $20$°C. After 5 minutes it is at $60$°C. Find its temperature after 10 minutes, using Newton's law of cooling.
 
-1. $T = 20 + 70e^{-kt}$.
-2. At $t = 5$: $60 = 20 + 70e^{-5k}$, so $e^{-5k} = \dfrac{4}{7}$.
-3. At $t = 10$: $e^{-10k} = \left(\dfrac{4}{7}\right)^2 = \dfrac{16}{49}$, so $T = 20 + 70 \times \dfrac{16}{49} = \dfrac{300}{7} \approx 42.9$°C.
+1. Using $T = 20 + (T_0 - 20)e^{-kt}$ with $T_0 = 90$: $T = 20 + 70e^{-kt}$.
+2. At $t = 5$: $60 = 20 + 70e^{-5k}$, so $70e^{-5k} = 40$ and $e^{-5k} = \dfrac{4}{7}$.
+3. $k$ isn't needed: $e^{-10k} = \left(e^{-5k}\right)^2 = \left(\dfrac{4}{7}\right)^2 = \dfrac{16}{49}$, so $T = 20 + 70 \times \dfrac{16}{49} = \dfrac{300}{7} \approx 42.9$°C.
 
 ### Example 2
 $\dfrac{dP}{dt} = 0.5P\left(1 - \dfrac{P}{1000}\right)$ and $P(0) = 100$. Find $P(t)$, and when $P = 500$.
 
 1. $K = 1000$, $r = 0.5$, $A = \dfrac{1000 - 100}{100} = 9$, so $P = \dfrac{1000}{1 + 9e^{-0.5t}}$.
-2. $P = 500$ when $1 + 9e^{-0.5t} = 2$, so $e^{-0.5t} = \dfrac{1}{9}$ and $t = 2\ln 9 \approx 4.39$.
+2. $P = 500$ when $1 + 9e^{-0.5t} = 2$, so $e^{-0.5t} = \dfrac{1}{9}$. Taking logs, $-0.5t = \ln\dfrac{1}{9} = -\ln 9$, so $t = 2\ln 9 \approx 4.39$.
 
 ### Example 3
 For the tank of salty water above, with 5 kg of salt at the start, find how long it takes for the salt to halve.
 
-1. $\dfrac{dS}{dt} = -\dfrac{S}{50}$, so $S = 5e^{-t/50}$.
-2. $S = 2.5$ when $e^{-t/50} = \dfrac{1}{2}$: $t = 50\ln 2 \approx 34.7$ minutes.
+1. Separate $\dfrac{dS}{dt} = -\dfrac{S}{50}$: $\displaystyle\int \frac{1}{S}\,dS = \int -\frac{1}{50}\,dt$, so $\ln S = -\dfrac{t}{50} + c$ and $S = Ae^{-t/50}$. At $t = 0$, $S = 5$, so $S = 5e^{-t/50}$.
+2. $S = 2.5$ when $e^{-t/50} = \dfrac{1}{2}$, so $-\dfrac{t}{50} = -\ln 2$ and $t = 50\ln 2 \approx 34.7$ minutes.
 
 ## Watch out
 - A decreasing quantity needs a negative rate: write $-k$ with $k > 0$.

@@ -55,7 +55,7 @@ draw:
 Solve $\dfrac{dy}{dx} = 2y$, given $y = 3$ when $x = 0$.
 
 1. Separate: $\displaystyle\int \frac{1}{y}\,dy = \int 2\,dx$, so $\ln|y| = 2x + c$.
-2. So $y = Ae^{2x}$, and $y(0) = 3$ gives $A = 3$.
+2. As in Key ideas, this gives $y = Ae^{2x}$. At $x = 0$: $3 = Ae^0 = A$.
 3. $y = 3e^{2x}$.
 
 ### Example 2
