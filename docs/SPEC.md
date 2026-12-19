@@ -1861,25 +1861,27 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Cities grow.** A city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
 
-**Tech tree.** Spend Insight on techs, in any order. Each lasts the game.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it and lasts the game.
 
-| Tech | Insight | Changes |
-|---|---|---|
-| Seafaring | 20 | Your armies cross lakes and seas, which open new routes on every map |
-| Horsemanship | 20 | Your armies move up to two regions a turn |
-| Engineering | 40 | Build **castles** in your cities for 10 troops each: troops holding a castle count double |
-| Scholarship | 40 | Every correct answer pays troops **and** Insight |
-| Gunpowder | 70 | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region. Your attacks ignore castles |
-| Railroads | 110 | Your armies move any distance through your own land |
-| Enlightenment | 250 | **Science victory:** you win the moment you research it |
+| Tech | Insight | Needs | Changes |
+|---|---|---|---|
+| Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
+| Cavalry | 20 | | Your armies move up to two regions a turn |
+| Cannon | 30 | | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region |
+| Printing Press | 40 | | Every correct answer pays troops **and** Insight |
+| Star Forts | 50 | Cannon | Build **forts** in your cities for 10 troops each: troops holding a fort count double, and bombarding can't touch them |
+| Colonies | 80 | Navigation | Found a **city** in any region you hold, for 10 troops |
+| Post Roads | 80 | Cavalry | Your armies move any distance through your own land |
+| Scientific Revolution | 250 | Printing Press | **Science victory:** you win the moment you research it |
 
 **Alliances.**
 - Propose an alliance to any player. If they accept, everyone sees it.
 - Allies can't attack each other, or support an attack on each other.
-- **Truce:** for 4 turns after it's made, an alliance can't be broken. After that, either ally can end it at any time, and everyone sees who did.
+- Either ally can break it at any time, and everyone sees who did. Ending one by agreement costs nothing.
+- **Infamy:** a player who breaks an alliance is **Infamous** for 4 turns. They can't make alliances, and the player they betrayed counts 1.5 times as strong when attacking them.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, Enlightenment, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.5 1v1 minigames
 Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
@@ -2221,7 +2223,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, castle cost, alliance truce length, and how often science victories happen (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Infamy length and strength, and how often science victories happen (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
