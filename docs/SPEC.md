@@ -1194,7 +1194,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
 | Play a Frontline game, live or Campaign | 67, plus 33 for first place |
-| Play a Divide or Dare game | 27, plus 13 for a win |
+| Play a Divide or Dare game | Easy 27, plus 13 for a win. Hard 67, plus 33 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
 | An error report confirmed by the owner (§11.4) | 33 |
@@ -1751,14 +1751,14 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 
 ### 15.1 Principles
 - **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
-- **Short and simple.** Live Frontline takes about 25 minutes and the minigames about 10. Every mode's rules fit on one screen.
+- **Short and simple.** Live Frontline takes about 25 minutes, Race 3, and the other minigames about 10 (25 on Hard). Every mode's rules fit on one screen.
 - **Time is a budget, as in an exam.** Every live mode except Race has:
   - fixed phase timers or a time bank per player, so no game waits on its slowest player;
   - no reward for answering before an opponent;
   - simultaneous rounds wherever possible.
 
   Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
-- **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for a live game (§4). Campaign, with no clock, uses Tiers 1–5.
+- **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for most live play (§4). The exceptions are the Hard minigames, which run longer and reach Tier 4 (§15.5), and Campaign, with no clock, which uses Tiers 1–5.
 - **Difficulty is a choice, never a dominant one.** Payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
@@ -1768,7 +1768,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course) and, for Frontline, the map.
+  - The lobby sets the syllabus scope (section, unit or course), the map for Frontline, and Easy or Hard for Divide and Dare.
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
@@ -1877,7 +1877,16 @@ An asynchronous Frontline played over days or weeks, like an online game of Civi
 ### 15.5 1v1 minigames
 Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
 
-**Divide** (I cut, you choose, about 10 min).
+**Easy and Hard.** Divide and Dare each have two versions, chosen in the lobby:
+
+| Version | Tiers | Time bank | Length |
+|---|---|---|---|
+| Easy | As listed below | 10 minutes | about 10 min |
+| Hard | Every tier 1 higher | 25 minutes | about 25 min |
+
+Hard games pay their higher tiers as points, and both versions share the mode's Elo.
+
+**Divide** (I cut, you choose).
 - **3 rounds.** Each round:
   1. 4 problems appear, at Tiers 1, 2, 2 and 3, with full stems visible.
   2. The **Divider** splits them into two piles, of any size.
@@ -1885,16 +1894,14 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
   4. Both solve their piles at the same time. Each answer shows as right or wrong to both players as soon as it's in.
   5. **Steal:** any problem your opponent gets wrong is yours to try, for its full points.
 - The Divider alternates. In round 3, whoever is behind chooses, and points count double.
-- **Time bank:** 10 minutes each.
 - **The skill:** split so you're happy with either pile, and plant problems you can solve where your opponent will miss them, so you can steal.
 
-**Dare** (bluffing, about 10 min).
+**Dare** (bluffing).
 - **5 rounds**, both players at once. Each round both see the same 3 problems, at Tiers 1, 2 and 3.
   1. **Dare:** secretly pick one to send to your opponent. Its stake is its tier.
   2. **Take it or throw it back.** Each throw doubles the stake and passes the problem back, up to two throws (4 × the tier).
   3. **Whoever ends up holding it solves it.** Right, they score the stake. Wrong, the other player does.
 - Round 5 is **all in**: every stake starts doubled.
-- **Time bank:** 10 minutes each.
 - **The skill:** dare what you can solve and they can't, and know when to throw it back and when they're bluffing.
 
 **Race** (fluency, 3 min).
@@ -2208,7 +2215,7 @@ netlify/               redirect page for the old Netlify address
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
 - Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects (§15.4a).
-- Minigame round counts and time banks, Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
+- Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
 **To tune in Phase 1**
