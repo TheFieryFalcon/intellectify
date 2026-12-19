@@ -221,7 +221,7 @@ Course (e.g. Mathematics Specialist)
   - Where a later syllabus *reviews* earlier content (e.g. Specialist 3.1.1–3.1.3, "review Cartesian form"), there is no duplicate review skill. The section's `reviewDotPoints` maps those dot points onto the earlier skill, which then serves both years.
   - Every dot point is covered exactly once, by a skill or by a review mapping.
 
-- **Mathematics Methods sections** (Phase 3; listed now because Specialist skills take prerequisites from them). Sources: Year 11 syllabus for teaching from 2026; Year 12 syllabus for teaching from 2026 and from 2027.
+- **Mathematics Methods sections**. Sources: Year 11 syllabus for teaching from 2026; Year 12 syllabus for teaching from 2026 and from 2027.
 
   | Unit | Section (syllabus topic) | Hours | Dot points |
   |---|---|---|---|
@@ -235,10 +235,13 @@ Course (e.g. Mathematics Specialist)
   | 3 | 3.2 Integrals | 20 | 22 |
   | 3 | 3.3 Discrete random variables | 15 | 16 |
   | 4 | 4.1 The logarithmic function | 18 | 14 |
-  | 4 | 4.2 Continuous random variables and the normal distribution | 15 | ~7 |
-  | 4 | 4.3 Interval estimates for proportions | 22 | ~10 |
+  | 4 | 4.2 Continuous random variables and the normal distribution | 15 | 7 |
+  | 4 | 4.3 Interval estimates for proportions | 22 | 10 |
 
-  The Year 12 Methods syllabi for 2026 and 2027 have **identical unit content**. The 2027 edition is part of the WACE Refreshment and only revises the rationale, aims and General Capabilities.
+  The Year 12 Methods syllabi for 2026 and 2027 have **identical unit content**. The 2027 edition is part of the WACE Refreshment and only revises the rationale, aims and General Capabilities, so one curriculum file (`methods/y12-2026.yaml`) serves both.
+
+  The draft Methods tree is in `content/curriculum/methods/`: 79 skills (IDs `meth.<section>.<skill>`), 111 suggested-prerequisite edges, all within Methods. Skills per section: Counting and probability 6, Functions and graphs 8, Trigonometric functions 7, Exponential functions 4, Sequences and series 5, Introduction to differential calculus 9, Further differentiation 9, Integrals 9, Discrete random variables 6, The logarithmic function 8, Continuous random variables 4, Interval estimates 4. Sizes: Small 8, Medium 34, Large 25, Cornerstone 12 (§3.2).
+- **Methods stays Methods.** Methods skills, subsections, tutorials and questions use only Methods syllabus content. Harder Methods questions get harder through insight and multi-step reasoning, not Specialist techniques (no integration by substitution beyond f(ax − b), no complex numbers, no proof by induction). The build checks that every link from a Specialist skill to a Methods dot point names a version and dot point that exist.
 
 - The source PDFs live in a gitignored `content/syllabus/` folder. They are SCSA documents, so they aren't committed.
 - **One file per syllabus:** `content/curriculum/<course>/<version>.yaml` (e.g. `specialist/y11-2026.yaml`) records its source document, effective date, dot points and skills, and is the source of truth. Skill IDs don't depend on syllabus numbering. Syllabi change rarely and years apart, so each change is handled by hand when it arrives.
@@ -301,7 +304,7 @@ Every skill has a **size**, set in the curriculum file. Bigger skills are founda
 
 - There is **no maximum**: a skill that deserves more questions gets them.
 - "θ speed" scales K in the rating update (§5.1), so θ moves more slowly in bigger skills and each rank takes more questions to earn.
-- Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction.
+- Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction. Methods' Cornerstones: conditional probability, solving quadratics and the discriminant, trigonometric equations, stationary points and curve sketching (Year 11), combining the differentiation rules, optimization (Year 12), the fundamental theorem, areas under and between curves, the binomial distribution, calculus with ln, normal probabilities and quantiles, and confidence intervals.
 - **First-order foundations that exams rarely test on their own** (counting principles, vectors as directed line segments, component form, logic, matrix arithmetic, 3D vector algebra, …) are **Small**, even though everything builds on them. Their questions stay; only the rank requirements drop.
 - The content build warns when a skill with questions is below its size's minimums.
 - **Geometry is mostly written proofs.** In every Geometry skill (logic, proof methods and the circle theorems), at least 55% of practice questions are written (rubric-marked, §10). The auto-marked questions stay for quick checks. Written questions name their rubric dimensions as response skills (§5.6): Proof for structure, Reasoning for deductive steps, Clarity and Precision for the write-up.

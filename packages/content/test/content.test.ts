@@ -16,6 +16,18 @@ describe("real content", () => {
     expect(course.units.flatMap((u) => u.sections.flatMap((s) => s.skills))).toHaveLength(69);
   });
 
+  it("puts Years 11 and 12 in one Methods map, after Specialist (SPEC §2.2)", () => {
+    expect(result.bundles.map((b) => b.course.id)).toEqual(["specialist", "methods"]);
+    const course = result.bundles.find((b) => b.course.id === "methods")!.course;
+    expect(course.units.map((u) => [u.number, u.year])).toEqual([[1, 11], [2, 11], [3, 12], [4, 12]]);
+    expect(course.units.flatMap((u) => u.sections.flatMap((s) => s.skills)).every((k) => k.id.startsWith("meth."))).toBe(true);
+  });
+
+  it("catches a link to a Methods dot point that doesn't exist (SPEC §3)", () => {
+    const r = buildWith((d) => replaceIn(join(d, "curriculum/specialist/y11-2026.yaml"), 'dotPoints: ["1.1.3"], note:', 'dotPoints: ["1.1.30"], note:'));
+    expect(r.errors.join("\n")).toMatch(/spec\.combinatorics\.pascal: methods y11-2026 has no dot point 1\.1\.30/);
+  });
+
   it("maps Year 12 review dot points onto the Year 11 skill", () => {
     const skills = result.bundles[0]!.course.units.flatMap((u) => u.sections.flatMap((s) => s.skills));
     const cartesian = skills.find((s) => s.id === "spec.real-complex.complex-arithmetic")!;

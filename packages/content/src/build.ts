@@ -162,6 +162,9 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
   const calendars = loadCalendars(join(contentDir, "calendar"), errors, warnings);
 
   const curriculumDir = join(contentDir, "curriculum");
+  /** "<course>/<version>" → its dot points, and every link to another course, checked once all are loaded (SPEC §3). */
+  const versionDots = new Map<string, Set<string>>();
+  const externals: { skill: string; course: string; version: string; dotPoints: string[] }[] = [];
   for (const courseId of readdirSync(curriculumDir)) {
     const courseDir = join(curriculumDir, courseId);
     if (!statSync(courseDir).isDirectory()) continue;
@@ -185,6 +188,11 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       versions.push(parsed.data);
     }
     versions.sort((a, b) => a.year - b.year);
+    for (const v of versions) {
+      const dots = v.units.flatMap((u) => u.sections.flatMap((s) => Array.from({ length: s.dotPointCount }, (_, i) => `${s.code}.${i + 1}`)));
+      versionDots.set(`${manifest.id}/${v.id}`, new Set(dots));
+      for (const u of v.units) for (const s of u.sections) for (const k of s.skills) for (const e of k.external) externals.push({ skill: k.id, ...e });
+    }
 
     // Index skills and check structure.
     const skillUnit = new Map<string, number>();
@@ -470,6 +478,14 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       }
     }
     bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly, pastPapers });
+  }
+  // Links to another course's dot points must name a real version and dot point once that course's tree exists.
+  const courseIds = new Set([...versionDots.keys()].map((k) => k.split("/")[0]));
+  for (const e of externals) {
+    if (!courseIds.has(e.course)) continue;
+    const dots = versionDots.get(`${e.course}/${e.version}`);
+    if (!dots) errors.push(`${e.skill}: ${e.course} has no current version ${e.version}`);
+    else for (const d of e.dotPoints) if (!dots.has(d)) errors.push(`${e.skill}: ${e.course} ${e.version} has no dot point ${d}`);
   }
   // Course lists follow each course's `order` (SPEC §2.2), not folder names.
   bundles.sort((a, b) => a.course.order - b.course.order || a.course.id.localeCompare(b.course.id));
