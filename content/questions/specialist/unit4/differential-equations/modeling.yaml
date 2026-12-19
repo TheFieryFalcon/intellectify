@@ -1,0 +1,612 @@
+# Formulating differential equations and the logistic equation (4.2.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: spec.differential-equations.modeling.rumor-equation
+  title: "The Differential Equation for a Spreading Rumor"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Writing a differential equation from words"
+  rating: 1100
+  responseSkills: { reading: 1060 }
+  stem: |
+    In a school of 800 students, $N$ have heard a rumor after $t$ days. The rumor spreads at a rate proportional to the product of the number who have heard it and the number who haven't. Which equation models this ($k > 0$)?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\dfrac{dN}{dt} = kN$' }
+        - { id: b, text: '$\dfrac{dN}{dt} = k(800 - N)$' }
+        - { id: c, text: '$\dfrac{dN}{dt} = kN(800 - N)$' }
+        - { id: d, text: '$\dfrac{dN}{dt} = 800kN$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The number who haven't heard is $800 - N$, and "proportional to the product" means $k$ times $N(800 - N)$.
+  verify: |
+    def answers():
+        N, k = symbols("N k", positive=True)
+        target = k*N*(800 - N)
+        opts = {"a": k*N, "b": k*(800 - N), "c": k*N*(800 - N), "d": 800*k*N}
+        return {"a": [o for o, e in opts.items() if simplify(e - target) == 0][0]}
+
+- id: spec.differential-equations.modeling.carrying-capacity-from-expanded-form
+  title: "The Carrying Capacity From an Expanded Logistic Equation"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { r: '0.3', b: '0.0006', R: '0.3', B: '0.0006', ans: '500' }
+    - { r: '0.8', b: '0.002', R: '0.8', B: '0.002', ans: '400' }
+    - { r: '1.2', b: '0.0004', R: '1.2', B: '0.0004', ans: '3000' }
+  stem: |
+    A population satisfies $\dfrac{dP}{dt} = {{R}}P - {{B}}P^2$. Find its carrying capacity.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    Factor: $\dfrac{dP}{dt} = {{R}}P\left(1 - \dfrac{ {{B}} }{ {{R}} }P\right)$. The growth stops at $P = \dfrac{ {{R}} }{ {{B}} } = {{ans}}$, the carrying capacity.
+  verify: |
+    def answers(r, b, R, B, ans):
+        P = symbols("P", positive=True)
+        return {"a": [s for s in solve(Rational(r)*P - Rational(b)*P**2, P) if s > 0][0]}
+
+- id: spec.differential-equations.modeling.limiting-value
+  title: "The Value a Quantity Levels Off Toward"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { a: 4, k: '0.2', K: '0.2', ans: '20' }
+    - { a: 9, k: '0.3', K: '0.3', ans: '30' }
+    - { a: 15, k: '0.05', K: '0.05', ans: '300' }
+  stem: |
+    A quantity starting at 0 satisfies $\dfrac{dy}{dt} = {{a}} - {{K}}y$. What value does $y$ approach as $t$ grows?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{ans}}' }
+  solution: |
+    $\dfrac{dy}{dt} = {{K}}\left(\dfrac{ {{a}} }{ {{K}} } - y\right)$, a rate proportional to the distance from ${{ans}}$. So $y$ levels off toward ${{ans}}$.
+  verify: |
+    def answers(a, k, K, ans):
+        t = symbols("t", positive=True)
+        y = Function("y")
+        sol = dsolve(Eq(y(t).diff(t), a - Rational(k)*y(t)), y(t), ics={y(0): 0}).rhs
+        return {"a": limit(sol, t, oo)}
+
+# ─────────────── Tier 2 ───────────────
+- id: spec.differential-equations.modeling.cooling-with-known-constant
+  title: "Newton's Law of Cooling With a Known Constant"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A pie at $85$°C cools in a kitchen at $25$°C according to $\dfrac{dT}{dt} = -0.05(T - 25)$, with $t$ in minutes. Find its temperature after 10 minutes, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '25 + 60e^{-1/2}', form: [exact] }
+  solution: |
+    The solution is $T = 25 + (85 - 25)e^{-0.05t}$. At $t = 10$: $T = 25 + 60e^{-0.5} \approx 61.4$°C.
+  verify: |
+    def answers():
+        t = symbols("t")
+        T = Function("T")
+        sol = dsolve(Eq(T(t).diff(t), -Rational(1, 20)*(T(t) - 25)), T(t), ics={T(0): 85}).rhs
+        return {"a": sol.subs(t, 10)}
+
+- id: spec.differential-equations.modeling.fastest-logistic-growth
+  title: "When a Logistic Population Grows Fastest, and How Fast"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A population satisfies $\dfrac{dP}{dt} = 0.4P\left(1 - \dfrac{P}{800}\right)$.
+  parts:
+    - id: a
+      prompt: Population when it grows fastest
+      answer: { type: numeric, key: '400' }
+    - id: b
+      prompt: The fastest growth rate
+      answer: { type: numeric, key: '80' }
+  solution: |
+    The rate is a quadratic in $P$ with roots 0 and 800, so it is largest at $P = 400$, half the carrying capacity. There it is $0.4 \times 400 \times \tfrac{1}{2} = 80$.
+  verify: |
+    def answers():
+        P = symbols("P")
+        g = Rational(2, 5)*P*(1 - P/800)
+        p = solve(diff(g, P), P)[0]
+        return {"a": p, "b": g.subs(P, p)}
+
+- id: spec.differential-equations.modeling.flushing-salt-from-a-tank
+  title: "Flushing Salt From a 400 L Tank"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Writing a differential equation from words"
+  rating: 1300
+  responseSkills: { calculation: 1250, reading: 1260 }
+  stem: |
+    A tank holds 400 L of salty water containing 12 kg of salt. Pure water flows in at 5 L/min and the well-mixed solution flows out at 5 L/min. How long, in minutes, until 3 kg of salt remain? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '160\ln 2', form: [exact] }
+  solution: |
+    Salt leaves at $5 \times \dfrac{S}{400} = \dfrac{S}{80}$ kg/min, so $\dfrac{dS}{dt} = -\dfrac{S}{80}$ and $S = 12e^{-t/80}$. Then $S = 3$ when $e^{-t/80} = \tfrac{1}{4}$, so $t = 80\ln 4 = 160\ln 2 \approx 111$ minutes.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        S = Function("S")
+        sol = dsolve(Eq(S(t).diff(t), -5*S(t)/400), S(t), ics={S(0): 12}).rhs
+        return {"a": N(solve(sol - 3, t)[0], 30)}
+
+- id: spec.differential-equations.modeling.time-from-a-logistic-solution
+  title: "When P = 600/(1 + 5e^(−0.2t)) Reaches Half Its Limit"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    A population is $P = \dfrac{600}{1 + 5e^{-0.2t}}$ after $t$ years. When does it reach 300? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5\ln 5', form: [exact] }
+  solution: |
+    $P = 300$ when $1 + 5e^{-0.2t} = 2$, so $e^{-0.2t} = \tfrac{1}{5}$ and $t = 5\ln 5 \approx 8.05$ years.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        return {"a": N(solve(600/(1 + 5*exp(-t/5)) - 300, t)[0], 30)}
+
+- id: spec.differential-equations.modeling.solve-a-logistic-equation
+  title: "Solving dP/dt = 0.2P(1 − P/5000) With P(0) = 500"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  stem: |
+    Solve $\dfrac{dP}{dt} = 0.2P\left(1 - \dfrac{P}{5000}\right)$, given $P = 500$ when $t = 0$.
+  parts:
+    - id: a
+      prompt: $P =$
+      answer: { type: expression, key: '\frac{5000}{1 + 9e^{-0.2t}}', vars: { t: { domain: [0, 10] } } }
+  solution: |
+    $K = 5000$, $r = 0.2$ and $A = \dfrac{5000 - 500}{500} = 9$, so $P = \dfrac{5000}{1 + 9e^{-0.2t}}$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        P = symbols("P", positive=True)
+        G = integrate(apart(1/(Rational(1, 5)*P*(1 - P/5000)), P), P).subs(log(P - 5000), log(5000 - P))
+        rhs = exp((t + G.subs(P, 500))/5)
+        sol = solve(Eq(P/(5000 - P), rhs), P)
+        return {"a": simplify(sol[0])}
+
+# ─────────────── Tier 3 ───────────────
+# Rating: the room temperature is unknown as well as k, so two readings give two equations and k must be eliminated; nearest anchor: tape vowels together and arrange (1450), more.
+- id: spec.differential-equations.modeling.unknown-room-temperature
+  title: "Finding the Room Temperature From Two Thermometer Readings"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  stem: |
+    A thermometer reading $5$°C is brought into a warm room, and warms according to Newton's law of cooling. After 1 minute it reads $13$°C and after 2 minutes $18$°C. Find the room temperature.
+  parts:
+    - id: a
+      prompt: Room temperature (°C)
+      answer: { type: numeric, key: '\frac{79}{3}' }
+  solution: |
+    With room temperature $R$, $T = R - (R - 5)q^t$, where $q = e^{-k}$. So $R - 13 = (R - 5)q$ and $R - 18 = (R - 5)q^2$. Eliminating $q$:
+    $$(R - 13)^2 = (R - 5)(R - 18) \;\Rightarrow\; -26R + 169 = -23R + 90 \;\Rightarrow\; R = \frac{79}{3} \approx 26.3.$$
+  verify: |
+    def answers():
+        R, k = symbols("R k", positive=True)
+        sols = solve([R - (R - 5)*exp(-k) - 13, R - (R - 5)*exp(-2*k) - 18], [R, k], dict=True)
+        return {"a": sols[0][R]}
+
+# Rating: brine flowing in and mixture flowing out, so a constant in the equation, then the time to a level; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.differential-equations.modeling.brine-into-fresh-water
+  title: "Brine Flowing Into a Tank of Fresh Water"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Writing a differential equation from words"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  stem: |
+    A tank holds 100 L of fresh water. Brine containing 0.2 kg of salt per liter flows in at 5 L/min, and the well-mixed solution flows out at 5 L/min. How long, in minutes, until the tank holds 10 kg of salt? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '20\ln 2', form: [exact] }
+  solution: |
+    Salt comes in at $0.2 \times 5 = 1$ kg/min and leaves at $\dfrac{5S}{100} = \dfrac{S}{20}$ kg/min, so $\dfrac{dS}{dt} = 1 - \dfrac{S}{20} = \dfrac{1}{20}(20 - S)$. With $S(0) = 0$, $S = 20\left(1 - e^{-t/20}\right)$. Then $S = 10$ when $e^{-t/20} = \tfrac{1}{2}$: $t = 20\ln 2 \approx 13.9$ minutes.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        S = Function("S")
+        sol = dsolve(Eq(S(t).diff(t), Rational(2, 10)*5 - 5*S(t)/100), S(t), ics={S(0): 0}).rhs
+        return {"a": N(solve(sol - 10, t)[0], 30)}
+
+# Rating: a rate with two factors needs partial fractions, then the constant from x(0) = 0 and a value at t = 10; nearest anchor: a vector projection used for the distance to a line (1500).
+- id: spec.differential-equations.modeling.two-chemicals-reacting
+  title: "How Much Product a Reaction Has Made After 10 Minutes"
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.integration.log-partial-fractions] }
+  subsection: "Writing a differential equation from words"
+  rating: 1500
+  responseSkills: { calculation: 1450, synthesis: 1480 }
+  stem: |
+    In a reaction, $x$ grams of product have formed after $t$ minutes, with
+    $$\frac{dx}{dt} = 0.01(20 - x)(30 - x), \qquad x(0) = 0.$$
+    Find $x$ when $t = 10$, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{60(1 - e^{-1})}{3 - 2e^{-1}}' }
+  solution: |
+    $\dfrac{1}{(20 - x)(30 - x)} = \dfrac{1}{10}\left(\dfrac{1}{20 - x} - \dfrac{1}{30 - x}\right)$, so separating gives
+    $$\frac{1}{10}\ln\frac{30 - x}{20 - x} = 0.01t + c.$$
+    At $t = 0$: $c = \tfrac{1}{10}\ln\tfrac{3}{2}$. So $\dfrac{30 - x}{20 - x} = \dfrac{3}{2}e^{0.1t}$, which at $t = 10$ is $\dfrac{3e}{2}$. Solving, $60 - 2x = 3e(20 - x)$, so $x = \dfrac{60(e - 1)}{3e - 2} \approx 16.75$ g.
+  verify: |
+    def answers():
+        X = symbols("X")
+        G = integrate(apart(1/(Rational(1, 100)*(20 - X)*(30 - X)), X), X)
+        G = G.replace(log, lambda a: log(-a) if a.as_coefficients_dict().get(X, 0) > 0 else log(a))
+        return {"a": N(nsolve(G - G.subs(X, 0) - 10, X, 15), 30)}
+
+# Rating: forming the equation from "proportional to the gap", then two data to fix k, then a time; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.modeling.sales-closing-the-gap
+  title: "Sales Growing Toward a Market of 10 000"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  stem: |
+    A new app has $S$ users after $t$ months. Users join at a rate proportional to the number of the 10 000 potential users who haven't joined. $S(0) = 0$ and $S(1) = 2000$. After how many months will there be 5000 users? Give the answer to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3.10628371950539' }
+  solution: |
+    $\dfrac{dS}{dt} = k(10000 - S)$, so $S = 10000\left(1 - e^{-kt}\right)$. From $S(1) = 2000$, $e^{-k} = 0.8$, so $S = 10000(1 - 0.8^t)$. Then $0.8^t = 0.5$ gives $t = \dfrac{\ln 0.5}{\ln 0.8} \approx 3.11$ months.
+  verify: |
+    def answers():
+        t, k = symbols("t k", positive=True)
+        S = 10000*(1 - exp(-k*t))
+        assert simplify(diff(S, t) - k*(10000 - S)) == 0
+        kv = solve(S.subs(t, 1) - 2000, k)[0]
+        return {"a": N(solve(S.subs(k, kv) - 5000, t)[0], 30)}
+
+# Rating: the logistic solution with r unknown, found from one later value; nearest anchor: tape vowels together and arrange (1450), less.
+- id: spec.differential-equations.modeling.growth-rate-from-data
+  title: "The Growth Rate of a Logistic Population From P(2)"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Logistic models in context"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    A population follows the logistic equation with carrying capacity 1000. $P(0) = 200$ and $P(2) = 400$. Find $r$, exactly.
+  parts:
+    - id: a
+      prompt: $r =$
+      answer: { type: numeric, key: '\frac{1}{2}\ln\frac{8}{3}', form: [exact] }
+  solution: |
+    $A = \dfrac{1000 - 200}{200} = 4$, so $P = \dfrac{1000}{1 + 4e^{-rt}}$. At $t = 2$: $1 + 4e^{-2r} = 2.5$, so $e^{-2r} = \tfrac{3}{8}$ and $r = \tfrac{1}{2}\ln\tfrac{8}{3} \approx 0.49$.
+  verify: |
+    def answers():
+        t, r = symbols("t r", positive=True)
+        P = Function("P")
+        sol = dsolve(Eq(P(t).diff(t), r*P(t)*(1 - P(t)/1000)), P(t), ics={P(0): 200}).rhs
+        return {"a": N(solve(sol.subs(t, 2) - 400, r)[0], 30)}
+
+# Rating: a constant infusion and elimination proportional to the amount give a limiting value, and 90% of it fixes a time; nearest anchor: a three-set Venn count (1420).
+- id: spec.differential-equations.modeling.drug-drip
+  title: "How Long a Drip Takes to Reach 90% of Its Level"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  stem: |
+    A drug is given by drip at 3 mg per hour, and the body removes it at a rate of $0.25A$ mg per hour, where $A$ mg is the amount present. $A = 0$ at the start. How many hours until $A$ is 90% of its long-term level? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4\ln 10', form: [exact] }
+  solution: |
+    $\dfrac{dA}{dt} = 3 - 0.25A = 0.25(12 - A)$, so $A = 12\left(1 - e^{-0.25t}\right)$, approaching 12 mg. 90% of 12 is reached when $e^{-0.25t} = 0.1$, at $t = 4\ln 10 \approx 9.21$ hours.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        A = Function("A")
+        sol = dsolve(Eq(A(t).diff(t), 3 - A(t)/4), A(t), ics={A(0): 0}).rhs
+        L = limit(sol, t, oo)
+        return {"a": N(solve(sol - Rational(9, 10)*L, t)[0], 30)}
+
+# Rating: interest and steady withdrawals give a decreasing balance; the time it reaches 0; nearest anchor: tape vowels together and arrange (1450).
+- id: spec.differential-equations.modeling.drawing-down-savings
+  title: "How Long Savings Last With Steady Withdrawals"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Writing a differential equation from words"
+  rating: 1450
+  responseSkills: { calculation: 1400, reading: 1410 }
+  stem: |
+    An account holds \$30 000 and earns interest at 5% per year, added continuously, so that interest alone would make it grow at $0.05A$ dollars per year. Money is withdrawn continuously at \$2000 per year. How many years until the account is empty? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '40\ln 2', form: [exact] }
+  solution: |
+    $\dfrac{dA}{dt} = 0.05A - 2000 = 0.05(A - 40000)$, so $A - 40000 = -10000e^{0.05t}$, that is $A = 40000 - 10000e^{0.05t}$. It reaches 0 when $e^{0.05t} = 4$: $t = 20\ln 4 = 40\ln 2 \approx 27.7$ years.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        A = Function("A")
+        sol = dsolve(Eq(A(t).diff(t), A(t)/20 - 2000), A(t), ics={A(0): 30000}).rhs
+        return {"a": N(solve(sol, t)[0], 30)}
+
+# Rating: logistic growth plus constant immigration: the constant solutions come from a quadratic, and only the positive one attracts; nearest anchor: tape vowels together and arrange (1450), more.
+- id: spec.differential-equations.modeling.logistic-with-immigration
+  title: "A Logistic Population With Steady Immigration"
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.differential-equations.slope-fields] }
+  subsection: "Logistic models in context"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1460 }
+  stem: |
+    A population of birds on an island satisfies $\dfrac{dP}{dt} = 0.1P\left(1 - \dfrac{P}{100}\right) + 2.4$, the last term being birds arriving from the mainland. What does the population approach in the long run, whatever its starting size?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '120' }
+  solution: |
+    Constant solutions: $0.1P - 0.001P^2 + 2.4 = 0$, so $P^2 - 100P - 2400 = 0$ and $(P - 120)(P + 20) = 0$. The only one with $P \ge 0$ is 120. The rate is positive for $0 \le P < 120$ and negative above, so every population moves toward 120.
+  verify: |
+    def answers():
+        P = symbols("P", real=True)
+        g = P/10*(1 - P/100) + Rational(24, 10)
+        roots = [s for s in solve(g, P) if s >= 0]
+        assert g.subs(P, 0) > 0 and g.subs(P, 200) < 0
+        return {"a": roots[0]}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: with a constant harvest h the constant solutions come from a quadratic, which has real roots only while h ≤ rK/4; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.modeling.largest-sustainable-harvest
+  title: "The Largest Harvest a Logistic Fish Stock Can Sustain"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Logistic models in context"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    A fish stock of $P$ tonnes grows according to $\dfrac{dP}{dt} = 0.5P\left(1 - \dfrac{P}{1000}\right)$ when left alone. Fishing removes a constant $h$ tonnes per year. What is the largest $h$ for which the stock can stay at a constant size?
+  parts:
+    - id: a
+      prompt: $h =$
+      answer: { type: numeric, key: '125' }
+  solution: |
+    With fishing, $\dfrac{dP}{dt} = 0.5P - 0.0005P^2 - h$. A constant stock needs $0.0005P^2 - 0.5P + h = 0$ to have a real root: $0.25 - 4(0.0005)h \ge 0$, so $h \le 125$. (This is the most the natural growth can replace, its maximum $\tfrac{rK}{4}$, at $P = 500$.)
+  verify: |
+    def answers():
+        P, h = symbols("P h", real=True)
+        g = P/2*(1 - P/1000)
+        return {"a": maximum(g, P, Interval(0, 1000))}
+
+# Rating: the outflow depends on √h and the funnel's cross-section on h², so the separated integral is a power of h; the ratio of two times removes the unknown constant; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.modeling.emptying-a-funnel
+  title: "How Long a Conical Funnel Takes to Empty"
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.differential-equations.related-rates] }
+  subsection: "Writing a differential equation from words"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A conical funnel, vertex down, drains through a small hole at the vertex. Water leaves at a rate proportional to $\sqrt{h}$, where $h$ cm is the depth. The depth falls from 10 cm to 5 cm in 60 seconds. How many seconds in total does the funnel take to empty from a depth of 10 cm? Give the answer to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{60}{1 - 2^{-5/2}}' }
+  solution: |
+    The water is a cone similar to the funnel, so its radius is a fixed multiple of $h$ and $V = ch^3$. Then $3ch^2\dfrac{dh}{dt} = -k\sqrt{h}$, so $h^{3/2}\,dh = -m\,dt$ for a constant $m$. Integrating, $\tfrac{2}{5}h^{5/2} = -mt + \tfrac{2}{5}(10)^{5/2}$.
+
+    So the time to fall from depth $h_1$ to $h_2$ is proportional to $h_1^{5/2} - h_2^{5/2}$. The total time $T$ satisfies
+    $$\frac{T}{60} = \frac{10^{5/2}}{10^{5/2} - 5^{5/2}} = \frac{1}{1 - 2^{-5/2}},$$
+    so $T \approx 72.88$ seconds.
+  verify: |
+    def answers():
+        h, c, k = symbols("h c k", positive=True)
+        g = diff(c*h**3, h)/(k*sqrt(h))
+        return {"a": N(60*integrate(g, (h, 0, 10))/integrate(g, (h, 5, 10)), 30)}
+
+# Rating: the inflection of a logistic curve is at K/2, which happens at t = (ln A)/r; read A from the start and solve for r; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.modeling.fastest-spread-on-day-four
+  title: "A Rumor Spreading Fastest on Day 4"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Logistic models in context"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A rumor spreads through 1000 people according to $\dfrac{dN}{dt} = rN\left(1 - \dfrac{N}{1000}\right)$, with $t$ in days. At $t = 0$, 10 people have heard it, and it spreads fastest at $t = 4$. Find $r$, exactly.
+  parts:
+    - id: a
+      prompt: $r =$
+      answer: { type: numeric, key: '\frac{\ln 99}{4}', form: [exact] }
+  solution: |
+    $A = \dfrac{1000 - 10}{10} = 99$, so $N = \dfrac{1000}{1 + 99e^{-rt}}$. The spread is fastest when $N = 500$, that is when $99e^{-rt} = 1$, at $t = \dfrac{\ln 99}{r}$. Setting this to 4: $r = \dfrac{\ln 99}{4} \approx 1.15$.
+  verify: |
+    def answers():
+        t, r = symbols("t r", positive=True)
+        N_ = 1000/(1 + 99*exp(-r*t))
+        rate = r*N_*(1 - N_/1000)
+        tmax = solve(diff(rate, t), t)[0]
+        return {"a": N(solve(tmax - 4, r)[0], 30)}
+
+# Rating: two orders of cooling and mixing compared, with mixing as a weighted average; a modeling choice to set up for each; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.modeling.milk-now-or-later
+  title: "Milk Now or Milk Later: Which Coffee Is Hotter?"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  stem: |
+    Coffee at $90$°C cools in a room at $20$°C according to $\dfrac{dT}{dt} = -0.1(T - 20)$, with $t$ in minutes. Cold milk at $5$°C makes up a tenth of the final drink, and mixing gives the weighted average temperature (0.9 of the coffee's plus 0.1 of the milk's). Alex adds the milk straight away and waits 10 minutes; Sam waits 10 minutes, then adds the milk.
+  parts:
+    - id: a
+      prompt: Whose drink is hotter at the end?
+      options:
+        - { id: alex, text: 'Alex (milk first)' }
+        - { id: sam, text: 'Sam (milk last)' }
+        - { id: same, text: 'The same' }
+      answer: { type: mcq, key: alex }
+    - id: b
+      prompt: By how many degrees? (exact)
+      answer: { type: numeric, key: '\frac{3}{2} - \frac{3}{2e}', form: [exact] }
+  solution: |
+    Cooling from $T_0$ for 10 minutes gives $20 + (T_0 - 20)e^{-1}$.
+    - Alex: the mix starts at $0.9(90) + 0.1(5) = 81.5$, ending at $20 + \dfrac{61.5}{e}$.
+    - Sam: the coffee reaches $20 + \dfrac{70}{e}$, and the mix is $0.9\left(20 + \dfrac{70}{e}\right) + 0.5 = 18.5 + \dfrac{63}{e}$.
+
+    Alex's is hotter by $\dfrac{3}{2} - \dfrac{3}{2e} \approx 0.95$°C: the hotter coffee loses heat faster, so cooling it down early with milk slows its cooling.
+  verify: |
+    def answers():
+        t = symbols("t")
+        T = Function("T")
+        cool = lambda T0: dsolve(Eq(T(t).diff(t), -Rational(1, 10)*(T(t) - 20)), T(t), ics={T(0): T0}).rhs.subs(t, 10)
+        mix = lambda c: Rational(9, 10)*c + Rational(1, 10)*5
+        alex = cool(mix(90))
+        sam = mix(cool(90))
+        d = simplify(alex - sam)
+        return {"a": "alex" if d > 0 else ("sam" if d < 0 else "same"), "b": d}
+
+# Rating: growth proportional to P² gives a population that reaches infinity in finite time; two data fix k and the blow-up time; nearest anchor: derangements of 5 (1600), less.
+- id: spec.differential-equations.modeling.population-that-explodes
+  title: "When a Population Growing as P² Becomes Infinite"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    In a model, a population grows at a rate proportional to the square of its size: $\dfrac{dP}{dt} = kP^2$. $P(0) = 100$ and $P(10) = 200$. At what time does the model say the population becomes infinite?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '20' }
+  solution: |
+    Separate: $-\dfrac{1}{P} = kt + c$, with $c = -\tfrac{1}{100}$. From $P(10) = 200$: $-\tfrac{1}{200} = 10k - \tfrac{1}{100}$, so $k = \tfrac{1}{2000}$. Then $P = \dfrac{1}{\tfrac{1}{100} - \tfrac{t}{2000}} = \dfrac{2000}{20 - t}$, which grows without bound as $t$ approaches 20.
+  verify: |
+    def answers():
+        t, k = symbols("t k", positive=True)
+        P = Function("P")
+        sol = dsolve(Eq(P(t).diff(t), k*P(t)**2), P(t), ics={P(0): 100}).rhs
+        kv = solve(sol.subs(t, 10) - 200, k)[0]
+        return {"a": solve(denom(together(sol.subs(k, kv))), t)[0]}
+
+# Rating: a written proof that a logistic population goes from 10% to 90% of K in a time independent of where it started; nearest anchor: no equal neighbors in 112233 (1650), less.
+- id: spec.differential-equations.modeling.ten-to-ninety-percent
+  title: "From 10% to 90% of the Carrying Capacity Always Takes (2 ln 9)/r"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    A population satisfies $\dfrac{dP}{dt} = rP\left(1 - \dfrac{P}{K}\right)$ and starts below $\dfrac{K}{10}$. Prove that it takes exactly $\dfrac{2\ln 9}{r}$ to grow from $\dfrac{K}{10}$ to $\dfrac{9K}{10}$, whatever its starting value.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: solve, description: "Uses the solution P = K/(1 + Ae^{−rt}), or the separated form ln(P/(K − P)) = rt + c", points: 1, dimension: reasoning }
+          - { id: times, description: "Finds the times of P = K/10 and P = 9K/10 (e.g. e^{−rt} = 9/A and 1/(9A), or ln(P/(K − P)) = −ln 9 and ln 9)", points: 2, dimension: reasoning }
+          - { id: difference, description: "Subtracts to get 2 ln 9/r and notes A (the starting value) has canceled", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Separating with partial fractions gives $\ln\dfrac{P}{K - P} = rt + c$, where $c$ depends on the starting value.
+    - At $P = \dfrac{K}{10}$: $\ln\dfrac{1/10}{9/10} = -\ln 9$, so $t_1 = \dfrac{-\ln 9 - c}{r}$.
+    - At $P = \dfrac{9K}{10}$: $\ln 9 = rt_2 + c$, so $t_2 = \dfrac{\ln 9 - c}{r}$.
+
+    So $t_2 - t_1 = \dfrac{2\ln 9}{r}$. The constant $c$, the only trace of the starting value, has canceled.
+
+# ─────────────── Tier 5 ───────────────
+# Rating: three equally spaced values make 1/P − 1/K a geometric sequence, which pins down K without finding r or A; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.differential-equations.modeling.carrying-capacity-from-three-counts
+  title: "The Carrying Capacity From Three Yearly Counts"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Logistic models in context"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    A population follows the logistic equation. Counts a year apart are 100, 200 and 300. Find the carrying capacity.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '400' }
+  solution: |
+    From $P = \dfrac{K}{1 + Ae^{-rt}}$, $\dfrac{1}{P} - \dfrac{1}{K} = \dfrac{A}{K}e^{-rt}$. A year later this is multiplied by $q = e^{-r}$, so the three values of $\dfrac{1}{P} - \dfrac{1}{K}$ form a geometric sequence, and the middle one squared is the product of the others. With $u = \dfrac{1}{K}$:
+    $$\left(\frac{1}{200} - u\right)^2 = \left(\frac{1}{100} - u\right)\left(\frac{1}{300} - u\right).$$
+    The $u^2$ terms cancel: $\dfrac{1}{40000} - \dfrac{u}{100} = \dfrac{1}{30000} - \dfrac{u}{75}$, so $\dfrac{u}{300} = \dfrac{1}{120000}$, $u = \dfrac{1}{400}$ and $K = 400$.
+  verify: |
+    def answers():
+        t, K, A, r = symbols("t K A r", positive=True)
+        P = K/(1 + A*exp(-r*t))
+        sols = solve([P.subs(t, 0) - 100, P.subs(t, 1) - 200, P.subs(t, 2) - 300], [K, A, r], dict=True)
+        return {"a": [s[K] for s in sols if s[K].is_positive][0]}
+
+# Rating: an unfamiliar growth law: the substitution u = ln(P/K) turns it into simple decay, then a double exponential to solve; nearest anchor: when two reflections through the origin commute (1700), more.
+- id: spec.differential-equations.modeling.gompertz-growth
+  title: "A Tumor Growing by dP/dt = 0.1P ln(1000/P)"
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.integration.substitution] }
+  subsection: "Growth, decay and limiting values"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  stem: |
+    A tumor has $P$ thousand cells after $t$ days, with
+    $$\frac{dP}{dt} = 0.1P\ln\frac{1000}{P}, \qquad P(0) = 100.$$
+    Find when $P = 500$, exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '10\ln\frac{\ln 10}{\ln 2}', form: [exact] }
+  solution: |
+    Let $u = \ln\dfrac{P}{1000}$, so $\dfrac{du}{dt} = \dfrac{1}{P}\dfrac{dP}{dt} = -0.1u$. So $u = u_0e^{-0.1t}$ with $u_0 = \ln 0.1 = -\ln 10$.
+
+    $P = 500$ when $u = \ln\tfrac{1}{2} = -\ln 2$: $-\ln 10\,e^{-0.1t} = -\ln 2$, so $e^{0.1t} = \dfrac{\ln 10}{\ln 2}$ and $t = 10\ln\dfrac{\ln 10}{\ln 2} \approx 12.0$ days.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        P = Function("P")
+        sol = dsolve(Eq(P(t).diff(t), P(t)*log(1000/P(t))/10), P(t), ics={P(0): 100}).rhs
+        return {"a": N(nsolve(sol - 500, t, 12), 30)}
+
+# Rating: with harvesting proportional to the stock, the long-run stock depends on h; the yield h·P* is then maximized; two steps nobody suggests; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.differential-equations.modeling.best-fishing-effort
+  title: "The Fishing Rate That Gives the Largest Long-Run Catch"
+  skills: { primary: spec.differential-equations.modeling, secondary: [spec.differential-equations.slope-fields] }
+  subsection: "Logistic models in context"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  stem: |
+    A fish stock satisfies $\dfrac{dP}{dt} = 0.4P\left(1 - \dfrac{P}{1000}\right) - hP$, where fishing catches the fraction $h$ of the stock each year ($0 < h < 0.4$). In the long run the stock settles at a constant size, and the yearly catch is $h$ times that size.
+  parts:
+    - id: a
+      prompt: The value of $h$ that makes the long-run catch largest
+      answer: { type: numeric, key: '0.2' }
+    - id: b
+      prompt: That largest catch (tonnes per year)
+      answer: { type: numeric, key: '100' }
+  solution: |
+    The non-zero constant solution: $0.4\left(1 - \dfrac{P}{1000}\right) = h$, so $P^* = 1000\left(1 - \dfrac{h}{0.4}\right) = 1000 - 2500h$. Stocks above 0 move toward it, since the rate is positive below $P^*$ and negative above.
+
+    The catch is $C = hP^* = 1000h - 2500h^2$, a quadratic largest at $h = \dfrac{1000}{5000} = 0.2$, where $C = 200 - 100 = 100$.
+  verify: |
+    def answers():
+        P, h = symbols("P h", positive=True)
+        Ps = [s for s in solve(Rational(2, 5)*P*(1 - P/1000) - h*P, P) if s != 0][0]
+        C = h*Ps
+        hb = solve(diff(C, h), h)[0]
+        return {"a": hb, "b": C.subs(h, hb)}
+
+# Rating: a classic modeling puzzle: depth proportional to time since the snow began, the plow's speed inversely proportional to depth, two distances, and a quadratic in the unknown start; nearest anchor: a² + b² = 3c² has no solutions (1800), more.
+- id: spec.differential-equations.modeling.when-the-snow-began
+  title: "When Did the Snow Start Falling?"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Writing a differential equation from words"
+  rating: 1820
+  responseSkills: { calculation: 1770, reasoning: 1810, reading: 1780 }
+  stem: |
+    Snow began falling some time before noon, at a constant rate. At noon a snowplow set off. It clears snow at a constant volume per hour, so its speed is inversely proportional to the depth of the snow. It traveled 2 km in its first hour and 1 km in its second hour. How many hours before noon did the snow begin? Give the exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{5} - 1}{2}', form: [exact] }
+  solution: |
+    Let the snow begin $T$ hours before noon, and let $t$ be hours after noon. The depth is proportional to $t + T$, so the plow's speed is $\dfrac{dx}{dt} = \dfrac{k}{t + T}$, and $x = k\ln\dfrac{t + T}{T}$.
+
+    The plow has gone 2 km after 1 hour and 3 km after 2 hours:
+    $$k\ln\frac{1 + T}{T} = 2, \qquad k\ln\frac{2 + T}{T} = 3.$$
+    So $3\ln\dfrac{1 + T}{T} = 2\ln\dfrac{2 + T}{T}$, giving $\left(\dfrac{1 + T}{T}\right)^3 = \left(\dfrac{2 + T}{T}\right)^2$, that is $(1 + T)^3 = T(2 + T)^2$. Expanding, $T^2 + T - 1 = 0$, so $T = \dfrac{\sqrt{5} - 1}{2} \approx 0.618$ hours, about 37 minutes before noon.
+  verify: |
+    def answers():
+        t, T, k, u = symbols("t T k u", positive=True)
+        x = integrate(k/(t + T), (t, 0, u))
+        kv = solve(x.subs(u, 1) - 2, k)[0]
+        return {"a": N(nsolve(x.subs(u, 2).subs(k, kv) - 3, T, 0.6), 30)}
