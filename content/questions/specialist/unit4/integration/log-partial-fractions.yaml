@@ -149,24 +149,26 @@
   rating: 1320
   responseSkills: { calculation: 1270 }
   variants:
-    - { k: '5/((x - 2)*(x + 3))', f: '\frac{5}{(x - 2)(x + 3)}', pf: '\frac{1}{x - 2} - \frac{1}{x + 3}', ans: '\ln|x - 2| - \ln|x + 3| + C' }
-    - { k: '6/(x**2 - 9)', f: '\frac{6}{x^2 - 9}', pf: '\frac{1}{x - 3} - \frac{1}{x + 3}', ans: '\ln|x - 3| - \ln|x + 3| + C' }
-    - { k: '(x + 4)/(x*(x + 2))', f: '\frac{x + 4}{x(x + 2)}', pf: '\frac{2}{x} - \frac{1}{x + 2}', ans: '2\ln|x| - \ln|x + 2| + C' }
-    - { k: '(3*x + 1)/((x - 1)*(x + 1))', f: '\frac{3x + 1}{(x - 1)(x + 1)}', pf: '\frac{2}{x - 1} + \frac{1}{x + 1}', ans: '2\ln|x - 1| + \ln|x + 1| + C' }
+    - { k: '5/((x - 2)*(x + 3))', f: '\frac{5}{(x - 2)(x + 3)}', pf: '\frac{1}{x - 2} - \frac{1}{x + 3}', ans: '\ln|x - 2| - \ln|x + 3| + C', ab: '\frac{A}{x - 2} + \frac{B}{x + 3}', cv: '5 = A(x + 3) + B(x - 2)$. At $x = 2$: $5 = 5A$, so $A = 1$. At $x = -3$: $5 = -5B$, so $B = -1' }
+    - { k: '6/(x**2 - 9)', f: '\frac{6}{x^2 - 9}', pf: '\frac{1}{x - 3} - \frac{1}{x + 3}', ans: '\ln|x - 3| - \ln|x + 3| + C', ab: '\frac{6}{(x - 3)(x + 3)} = \frac{A}{x - 3} + \frac{B}{x + 3}', cv: '6 = A(x + 3) + B(x - 3)$. At $x = 3$: $6 = 6A$, so $A = 1$. At $x = -3$: $6 = -6B$, so $B = -1' }
+    - { k: '(x + 4)/(x*(x + 2))', f: '\frac{x + 4}{x(x + 2)}', pf: '\frac{2}{x} - \frac{1}{x + 2}', ans: '2\ln|x| - \ln|x + 2| + C', ab: '\frac{A}{x} + \frac{B}{x + 2}', cv: 'x + 4 = A(x + 2) + Bx$. At $x = 0$: $4 = 2A$, so $A = 2$. At $x = -2$: $2 = -2B$, so $B = -1' }
+    - { k: '(3*x + 1)/((x - 1)*(x + 1))', f: '\frac{3x + 1}{(x - 1)(x + 1)}', pf: '\frac{2}{x - 1} + \frac{1}{x + 1}', ans: '2\ln|x - 1| + \ln|x + 1| + C', ab: '\frac{A}{x - 1} + \frac{B}{x + 1}', cv: '3x + 1 = A(x + 1) + B(x - 1)$. At $x = 1$: $4 = 2A$, so $A = 2$. At $x = -1$: $-2 = -2B$, so $B = 1' }
   stem: |
     Find $\displaystyle\int {{f}}\,dx$.
   parts:
     - id: a
       answer: { type: expression, key: '{{ans}}', vars: { x: { domain: [3.5, 6] } }, upToConstant: true, form: [constant-of-integration] }
   solution: |
-    In partial fractions, ${{f}} = {{pf}}$ (multiply through and put $x$ equal to each root to find the constants). Integrating each term:
+    Write ${{f}} = {{ab}}$ and multiply through by the denominator: ${{cv}}$.
+
+    So ${{f}} = {{pf}}$. Integrating each term:
     $$\int {{f}}\,dx = {{ans}}.$$
   verify: |
     class ln(Function):
         def _latex(self, p, exp=None):
             s = r"\ln\left(%s\right)" % p._print(self.args[0])
             return r"\left(%s\right)^{%s}" % (s, exp) if exp else s
-    def answers(k, f, pf, ans):
+    def answers(k, f, pf, ans, ab, cv):
         x = symbols("x")
         return {"a": integrate(sympify(k), x).replace(log, lambda t: ln(Abs(t)))}
 

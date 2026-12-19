@@ -33,9 +33,9 @@
   rating: 1180
   responseSkills: { calculation: 1130 }
   variants:
-    - { k: 1, k2: 1, ans: '\frac{4}{3}' }
-    - { k: 3, k2: 9, ans: '36' }
-    - { k: 4, k2: 16, ans: '\frac{256}{3}' }
+    - { k: 1, k2: 1, ans: '\frac{4}{3}', ev: '\left[y - \frac{y^3}{3}\right]_{-1}^{1} = 2\left(1 - \frac{1}{3}\right)' }
+    - { k: 3, k2: 9, ans: '36', ev: '\left[9y - \frac{y^3}{3}\right]_{-3}^{3} = 2(27 - 9)' }
+    - { k: 4, k2: 16, ans: '\frac{256}{3}', ev: '\left[16y - \frac{y^3}{3}\right]_{-4}^{4} = 2\left(64 - \frac{64}{3}\right)' }
   stem: |
     Find the area enclosed by the curve $x = {{k2}} - y^2$ and the $y$-axis.
   parts:
@@ -43,9 +43,9 @@
       answer: { type: numeric, key: '{{ans}}' }
   solution: |
     The curve meets the $y$-axis ($x = 0$) at $y = \pm {{k}}$, and $x \ge 0$ between. With horizontal strips,
-    $$\int_{-{{k}}}^{ {{k}} } \left({{k2}} - y^2\right)dy = {{ans}}.$$
+    $$\int_{-{{k}}}^{ {{k}} } \left({{k2}} - y^2\right)dy = {{ev}} = {{ans}}.$$
   verify: |
-    def answers(k, k2, ans):
+    def answers(k, k2, ans, ev):
         y = symbols("y")
         return {"a": integrate(k**2 - y**2, (y, -k, k))}
 
@@ -107,6 +107,25 @@
         y = symbols("y")
         return {"a": integrate(y + 2 - y**2, (y, -1, 2))}
 
+- id: spec.integration.areas.log-curve-against-the-y-axis
+  title: "Area Between y = ln x and the y-Axis From y = 0 to y = 1"
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1330
+  responseSkills: { calculation: 1280, synthesis: 1310 }
+  stem: |
+    Find the area of the region bounded by $y = \ln x$, the $y$-axis, and the lines $y = 0$ and $y = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: 'e - 1', form: [exact] }
+  solution: |
+    The curve is $x = e^y$. A horizontal strip at height $y$ runs from the $y$-axis to $x = e^y$, so the area is
+    $$\int_0^1 e^y\,dy = e - 1.$$
+  verify: |
+    def answers():
+        y = symbols("y")
+        return {"a": integrate(exp(y), (y, 0, 1))}
+
 # ─────────────── Tier 3 ───────────────
 # Rating: three crossing points, so two pieces (equal by symmetry); nearest anchor: a three-set Venn count (1420), less.
 - id: spec.integration.areas.cubic-and-line
@@ -127,26 +146,6 @@
     def answers():
         x = symbols("x")
         return {"a": integrate(Abs(4*x - x**3), (x, -2, 2))}
-
-# Rating: no antiderivative of ln x is taught, so the student must switch to horizontal strips with x = e^y; nearest anchor: a three-set Venn count (1420).
-- id: spec.integration.areas.log-curve-against-the-y-axis
-  title: "Area Between y = ln x and the y-Axis From y = 0 to y = 1"
-  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
-  subsection: "Areas against the y-axis"
-  rating: 1420
-  responseSkills: { calculation: 1370, synthesis: 1400 }
-  stem: |
-    Find the area of the region bounded by $y = \ln x$, the $y$-axis, and the lines $y = 0$ and $y = 1$.
-  parts:
-    - id: a
-      answer: { type: numeric, key: 'e - 1', form: [exact] }
-  solution: |
-    The curve is $x = e^y$. A horizontal strip at height $y$ runs from the $y$-axis to $x = e^y$, so the area is
-    $$\int_0^1 e^y\,dy = e - 1.$$
-  verify: |
-    def answers():
-        y = symbols("y")
-        return {"a": integrate(exp(y), (y, 0, 1))}
 
 # Rating: vertical strips need two pieces (the bottom edge changes at x = 2); horizontal strips need one, and choosing them is the step; nearest anchor: tape vowels together and arrange (1450).
 - id: spec.integration.areas.root-curve-line-and-axis
@@ -236,6 +235,27 @@
         f = x/(x**2 + 1)
         return {"a": N(-integrate(f, (x, -1, 0)) + integrate(f, (x, 0, 2)), 30)}
 
+# Rating: no taught antiderivative of ln x, so ∫ ln x from 1 to e is found as a rectangle minus the area against the y-axis; nearest anchor: the area between x = y² − 2y and the y-axis (1400), with a step to see.
+- id: spec.integration.areas.integral-of-ln-without-an-antiderivative
+  title: "The Integral of ln x From 1 to e by Areas"
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, synthesis: 1500 }
+  stem: |
+    Find $\displaystyle\int_1^e \ln x\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The integral is the area under $y = \ln x$ from $x = 1$ to $x = e$, where $y$ runs from 0 to 1. The rectangle $0 \le x \le e$, $0 \le y \le 1$ has area $e$. It splits into that area and the region to the left of the curve, which is bounded by $x = e^y$ and the $y$-axis for $0 \le y \le 1$:
+    $$\int_0^1 e^y\,dy = e - 1.$$
+    So $\displaystyle\int_1^e \ln x\,dx = e - (e - 1) = 1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": integrate(log(x), (x, 1, E))}
+
 # ─────────────── Tier 4 ───────────────
 # Rating: the area between the parabola and y = kx as a function of k, set equal to half the total; a cube root to solve; nearest anchor: derangements of 5 (1600), less.
 - id: spec.integration.areas.line-halving-a-parabola
@@ -307,27 +327,6 @@
         x = symbols("x")
         return {"a": N(integrate(sqrt(3) - tan(x), (x, 0, pi/3)), 30)}
 
-# Rating: no taught antiderivative of ln x, so ∫ ln x from 1 to e is found as a rectangle minus the area against the y-axis; nearest anchor: derangements of 5 (1600).
-- id: spec.integration.areas.integral-of-ln-without-an-antiderivative
-  title: "The Integral of ln x From 1 to e by Areas"
-  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
-  subsection: "Areas against the y-axis"
-  rating: 1600
-  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
-  stem: |
-    Find $\displaystyle\int_1^e \ln x\,dx$ exactly.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '1' }
-  solution: |
-    The integral is the area under $y = \ln x$ from $x = 1$ to $x = e$, where $y$ runs from 0 to 1. The rectangle $0 \le x \le e$, $0 \le y \le 1$ has area $e$. It splits into that area and the region to the left of the curve, which is bounded by $x = e^y$ and the $y$-axis for $0 \le y \le 1$:
-    $$\int_0^1 e^y\,dy = e - 1.$$
-    So $\displaystyle\int_1^e \ln x\,dx = e - (e - 1) = 1$.
-  verify: |
-    def answers():
-        x = symbols("x")
-        return {"a": integrate(log(x), (x, 1, E))}
-
 # Rating: the crossing points need a calculator, including one at a negative x that is easy to miss, and the top curve changes at x = 2; nearest anchor: derangements of 5 (1600), less.
 - id: spec.integration.areas.power-and-exponential
   title: "Total Area Enclosed by y = x² and y = 2ˣ"
@@ -349,6 +348,30 @@
         x = symbols("x")
         c = nsolve(2**x - x**2, x, -0.7)
         return {"a": (Integral(2**x - x**2, (x, c, 2)) + Integral(x**2 - 2**x, (x, 2, 4))).evalf(30)}
+
+# Rating: the region bounded by f⁻¹ can't be integrated directly, since f⁻¹ has no formula; it must be measured against the y-axis using f itself; nearest anchor: the volume under f with f f′ = x (1640).
+- id: spec.integration.areas.inverse-with-no-formula
+  title: "Integrating the Inverse of x³ + x From 0 to 2"
+  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
+  subsection: "Areas against the y-axis"
+  rating: 1660
+  responseSkills: { calculation: 1610, reasoning: 1650, synthesis: 1640 }
+  stem: |
+    Let $f(x) = x^3 + x$, which is one-to-one. Find $\displaystyle\int_0^2 f^{-1}(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{4}' }
+  solution: |
+    $f(0) = 0$ and $f(1) = 2$, so $f^{-1}$ runs from 0 to 1 as $x$ runs from 0 to 2, and $f^{-1}(x) \ge 0$ there.
+
+    The integral is the area under $y = f^{-1}(x)$, which is the curve $x = f(y)$. That area plus the area between $x = f(y)$ and the $y$-axis, for $0 \le y \le 1$, fills the rectangle $0 \le x \le 2$, $0 \le y \le 1$. So
+    $$\int_0^2 f^{-1}(x)\,dx = 2 - \int_0^1 (y^3 + y)\,dy = 2 - \frac{3}{4} = \frac{5}{4}.$$
+  verify: |
+    import mpmath
+    def answers():
+        mpmath.mp.dps = 30
+        inv = lambda s: mpmath.findroot(lambda t: t**3 + t - s, 0.5)
+        return {"a": Float(str(mpmath.quad(inv, [0, 2])), 30)}
 
 # ─────────────── Tier 5 ───────────────
 # Rating: both areas as functions of k via the crossing at cos x = k/2 and a double-angle identity; they come out as perfect squares; several Tier 4 steps; nearest anchor: when two reflections through the origin commute (1700).
@@ -381,30 +404,6 @@
         A2 = simplify(integrate(k*sin(x) - sin(2*x), (x, c, pi)))
         sol = [s for s in solve(A2 - 9*A1, k) if 0 < s < 2]
         return {"a": sol[0]}
-
-# Rating: the region bounded by f⁻¹ can't be integrated directly, since f⁻¹ has no formula; it must be measured against the y-axis using f itself; nearest anchor: squares have an odd number of divisors (1760), less.
-- id: spec.integration.areas.inverse-with-no-formula
-  title: "Integrating the Inverse of x³ + x From 0 to 2"
-  skills: { primary: spec.integration.areas, secondary: [spec.functions.inverses] }
-  subsection: "Areas against the y-axis"
-  rating: 1740
-  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
-  stem: |
-    Let $f(x) = x^3 + x$, which is one-to-one. Find $\displaystyle\int_0^2 f^{-1}(x)\,dx$.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '\frac{5}{4}' }
-  solution: |
-    $f(0) = 0$ and $f(1) = 2$, so $f^{-1}$ runs from 0 to 1 as $x$ runs from 0 to 2, and $f^{-1}(x) \ge 0$ there.
-
-    The integral is the area under $y = f^{-1}(x)$, which is the curve $x = f(y)$. That area plus the area between $x = f(y)$ and the $y$-axis, for $0 \le y \le 1$, fills the rectangle $0 \le x \le 2$, $0 \le y \le 1$. So
-    $$\int_0^2 f^{-1}(x)\,dx = 2 - \int_0^1 (y^3 + y)\,dy = 2 - \frac{3}{4} = \frac{5}{4}.$$
-  verify: |
-    import mpmath
-    def answers():
-        mpmath.mp.dps = 30
-        inv = lambda s: mpmath.findroot(lambda t: t**3 + t - s, 0.5)
-        return {"a": Float(str(mpmath.quad(inv, [0, 2])), 30)}
 
 # Rating: horizontal strips from the parabola to the circle, then an untaught substitution y = 2 sin θ; several Tier 4 steps; nearest anchor: when two reflections through the origin commute (1700), more.
 - id: spec.integration.areas.inside-circle-and-parabola

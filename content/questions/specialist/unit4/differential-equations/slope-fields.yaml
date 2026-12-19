@@ -102,14 +102,12 @@
         pts = [(1, 0), (0, 2), (-2, 1), (3, -1)]
         return {"a": [k for k, e in opts.items() if all(e.subs({x: p, y: q}) == drawn.subs({x: p, y: q}) for p, q in pts)][0]}
 
-# ─────────────── Tier 3 ───────────────
-# Rating: the horizontal segments lie where the gradient is 0, a circle here; nearest anchor: a three-set Venn count (1420), less.
 - id: spec.differential-equations.slope-fields.where-segments-are-horizontal
   title: "Where the Segments of dy/dx = x² + y² − 4 Are Horizontal"
   skills: { primary: spec.differential-equations.slope-fields }
   subsection: "Drawing a slope field"
-  rating: 1400
-  responseSkills: { calculation: 1350, reading: 1360 }
+  rating: 1250
+  responseSkills: { calculation: 1200, reading: 1210 }
   stem: |
     In the slope field of $\dfrac{dy}{dx} = x^2 + y^2 - 4$, the horizontal segments all lie on one curve. Give its equation.
   parts:
@@ -122,6 +120,32 @@
         x, y = symbols("x y")
         return {"a": Eq(x**2 + y**2 - 4, 0)}
 
+- id: spec.differential-equations.slope-fields.equation-from-a-description
+  title: "The Equation of a Field With Horizontal Rows at y = 1 and y = 3"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Matching equations to fields"
+  rating: 1330
+  responseSkills: { reading: 1290, reasoning: 1320 }
+  stem: |
+    In a slope field, the segments in each horizontal row are parallel. The rows at $y = 1$ and $y = 3$ are horizontal, the segments slope upward for $1 < y < 3$, and they slope downward everywhere else. Which equation is it?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\dfrac{dy}{dx} = (y - 1)(y - 3)$' }
+        - { id: b, text: '$\dfrac{dy}{dx} = (y - 1)(3 - y)$' }
+        - { id: c, text: '$\dfrac{dy}{dx} = (x - 1)(3 - x)$' }
+        - { id: d, text: '$\dfrac{dy}{dx} = (y + 1)(y + 3)$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    Parallel rows mean the gradient depends on $y$ alone, which rules out the option in $x$. Zero rows at $y = 1$ and $y = 3$ rule out $(y + 1)(y + 3)$. At $y = 2$ the segments slope up: $(2 - 1)(3 - 2) = 1 > 0$, while $(2 - 1)(2 - 3) < 0$. So it is $\dfrac{dy}{dx} = (y - 1)(3 - y)$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        opts = {"a": (y - 1)*(y - 3), "b": (y - 1)*(3 - y), "c": (x - 1)*(3 - x), "d": (y + 1)*(y + 3)}
+        ok = lambda e: diff(e, x) == 0 and e.subs(y, 1) == 0 and e.subs(y, 3) == 0 and e.subs(y, 2) > 0 and e.subs(y, 0) < 0 and e.subs(y, 4) < 0
+        return {"a": [k for k, e in opts.items() if ok(e)][0]}
+
+# ─────────────── Tier 3 ───────────────
 # Rating: the sign of the gradient between and beyond the constant solutions decides each starting value's fate; nearest anchor: a three-set Venn count (1420).
 - id: spec.differential-equations.slope-fields.long-term-from-three-starts
   title: "Long-Term Behavior of dy/dt = 0.5y(4 − y) From Different Starts"
@@ -154,32 +178,6 @@
         roots = sorted(solve(g, y))
         up = [r for r in roots if r > 1][0] if g.subs(y, 1) > 0 else [r for r in roots if r < 1][-1]
         return {"a": up, "b": "c" if g.subs(y, -1) < 0 and not [r for r in roots if r < -1] else "b"}
-
-# Rating: reading the zero rows and the sign pattern off a description to pick the factorized g(y); options can be tested at one value; nearest anchor: a three-set Venn count (1420), less.
-- id: spec.differential-equations.slope-fields.equation-from-a-description
-  title: "The Equation of a Field With Horizontal Rows at y = 1 and y = 3"
-  skills: { primary: spec.differential-equations.slope-fields }
-  subsection: "Matching equations to fields"
-  rating: 1400
-  responseSkills: { reading: 1360, reasoning: 1390 }
-  stem: |
-    In a slope field, the segments in each horizontal row are parallel. The rows at $y = 1$ and $y = 3$ are horizontal, the segments slope upward for $1 < y < 3$, and they slope downward everywhere else. Which equation is it?
-  parts:
-    - id: a
-      options:
-        - { id: a, text: '$\dfrac{dy}{dx} = (y - 1)(y - 3)$' }
-        - { id: b, text: '$\dfrac{dy}{dx} = (y - 1)(3 - y)$' }
-        - { id: c, text: '$\dfrac{dy}{dx} = (x - 1)(3 - x)$' }
-        - { id: d, text: '$\dfrac{dy}{dx} = (y + 1)(y + 3)$' }
-      answer: { type: mcq, key: b }
-  solution: |
-    Parallel rows mean the gradient depends on $y$ alone, which rules out the option in $x$. Zero rows at $y = 1$ and $y = 3$ rule out $(y + 1)(y + 3)$. At $y = 2$ the segments slope up: $(2 - 1)(3 - 2) = 1 > 0$, while $(2 - 1)(2 - 3) < 0$. So it is $\dfrac{dy}{dx} = (y - 1)(3 - y)$.
-  verify: |
-    def answers():
-        x, y = symbols("x y")
-        opts = {"a": (y - 1)*(y - 3), "b": (y - 1)*(3 - y), "c": (x - 1)*(3 - x), "d": (y + 1)*(y + 3)}
-        ok = lambda e: diff(e, x) == 0 and e.subs(y, 1) == 0 and e.subs(y, 3) == 0 and e.subs(y, 2) > 0 and e.subs(y, 0) < 0 and e.subs(y, 4) < 0
-        return {"a": [k for k, e in opts.items() if ok(e)][0]}
 
 # Rating: try y = mx + c in the equation and match coefficients for all x; nearest anchor: tape vowels together and arrange (1450).
 - id: spec.differential-equations.slope-fields.straight-line-solution
@@ -226,14 +224,13 @@
         y2 = diff(x - y, x).subs(Derivative(y, x), 0)
         return {"a": "min" if y2 > 0 else ("max" if y2 < 0 else "inf")}
 
-# ─────────────── Tier 4 ───────────────
-# Rating: guessing a quadratic solution and matching coefficients; the form of the guess has to be seen; nearest anchor: no equal neighbors in 112233 (1650), less.
+# Rating: guessing a quadratic solution and matching coefficients; the form of the guess has to be seen, but the matching is routine; nearest anchor: a separable equation with partial fractions (1480).
 - id: spec.differential-equations.slope-fields.parabola-solution
   title: "The Parabola That Solves dy/dx = x² − y"
   skills: { primary: spec.differential-equations.slope-fields }
   subsection: "Solution curves through a point"
-  rating: 1620
-  responseSkills: { calculation: 1570, reasoning: 1610 }
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
   stem: |
     One solution curve of $\dfrac{dy}{dx} = x^2 - y$ is a parabola $y = ax^2 + bx + c$. Find its equation.
   parts:
@@ -253,6 +250,29 @@
         sol = solve(Poly(diff(Y, x) - (x**2 - Y), x).coeffs(), [a, b, c])
         return {"a": Eq(y, Y.subs(sol))}
 
+# Rating: inflection points of solution curves come from the second derivative computed through the equation; nearest anchor: ∫ (1 + tan x)² from 0 to π/4 (1450).
+- id: spec.differential-equations.slope-fields.curve-of-inflection-points
+  title: "Where Solutions of dy/dx = x² + y − 1 Have Points of Inflection"
+  skills: { primary: spec.differential-equations.slope-fields }
+  subsection: "Solution curves through a point"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    The solution curves of $\dfrac{dy}{dx} = x^2 + y - 1$ can only change concavity on one curve. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 1 - 2x - x^2', vars: { x: {}, y: {} } }
+  solution: |
+    Differentiate the equation with respect to $x$: $\dfrac{d^2y}{dx^2} = 2x + \dfrac{dy}{dx} = 2x + x^2 + y - 1$. Concavity can change only where this is 0, on the curve $y = 1 - 2x - x^2$.
+  verify: |
+    def answers():
+        x, Y = symbols("x Y")
+        y = Function("y")(x)
+        f = x**2 + y - 1
+        y2 = diff(f, x).subs(Derivative(y, x), f).subs(y, Y)
+        return {"a": Eq(symbols("y"), solve(y2, Y)[0])}
+
+# ─────────────── Tier 4 ───────────────
 # Rating: three constant solutions with a squared factor, so the sign pattern skips a change at y = 3 and only one band flows into it; nearest anchor: no equal neighbors in 112233 (1650), less.
 - id: spec.differential-equations.slope-fields.which-starts-approach-three
   title: "Which Starting Values Lead to y = 3 for dy/dx = (y² − 1)(y − 3)²"
@@ -281,28 +301,6 @@
         below = [r for r in roots if r < 3][-1]
         assert g.subs(y, (below + 3)/2) > 0 and g.subs(y, 4) > 0
         return {"a": Interval.Lopen(below, 3)}
-
-# Rating: inflection points of solution curves come from the second derivative computed through the equation; nearest anchor: derangements of 5 (1600), less.
-- id: spec.differential-equations.slope-fields.curve-of-inflection-points
-  title: "Where Solutions of dy/dx = x² + y − 1 Have Points of Inflection"
-  skills: { primary: spec.differential-equations.slope-fields }
-  subsection: "Solution curves through a point"
-  rating: 1570
-  responseSkills: { calculation: 1520, reasoning: 1560 }
-  stem: |
-    The solution curves of $\dfrac{dy}{dx} = x^2 + y - 1$ can only change concavity on one curve. Find its equation.
-  parts:
-    - id: a
-      answer: { type: equation, key: 'y = 1 - 2x - x^2', vars: { x: {}, y: {} } }
-  solution: |
-    Differentiate the equation with respect to $x$: $\dfrac{d^2y}{dx^2} = 2x + \dfrac{dy}{dx} = 2x + x^2 + y - 1$. Concavity can change only where this is 0, on the curve $y = 1 - 2x - x^2$.
-  verify: |
-    def answers():
-        x, Y = symbols("x Y")
-        y = Function("y")(x)
-        f = x**2 + y - 1
-        y2 = diff(f, x).subs(Derivative(y, x), f).subs(y, Y)
-        return {"a": Eq(symbols("y"), solve(y2, Y)[0])}
 
 # ─────────────── Tier 5 ───────────────
 # Rating: a polynomial solution found by matching coefficients separates the solutions that rise forever from those that fall, and solutions can't cross it; nearest anchor: squares have an odd number of divisors (1760), less.
@@ -361,21 +359,21 @@
   rating: 1700
   responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
   stem: |
-    Let $g$ be a function for which exactly one solution curve of $\dfrac{dy}{dx} = g(y)$ passes through each point. Prove that no solution curve has a local maximum or a local minimum.
+    Let $g$ be a function for which exactly one solution curve of $\dfrac{dy}{dx} = g(y)$ passes through each point. Prove that no solution curve has a turning point: a point higher than all nearby points of the curve, or lower than all of them.
   parts:
     - id: a
       rubric:
         criteria:
-          - { id: stationary, description: "Notes that a local maximum or minimum at (x₀, y₀) needs dy/dx = 0 there, so g(y₀) = 0", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Notes that a turning point at (x₀, y₀) needs dy/dx = 0 there, so g(y₀) = 0", points: 1, dimension: reasoning }
           - { id: constant, description: "Observes that then the constant function y = y₀ is a solution curve through (x₀, y₀)", points: 1, dimension: reasoning }
-          - { id: unique, description: "Uses uniqueness: the curve must be y = y₀, which is constant and has no strict maximum or minimum, a contradiction", points: 2, dimension: proof }
+          - { id: unique, description: "Uses uniqueness: the curve must be y = y₀, which is constant and has no turning point, a contradiction", points: 2, dimension: proof }
           - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
   solution: |
-    Suppose a solution curve had a local maximum or minimum at $(x_0, y_0)$. Its gradient there would be 0, so $g(y_0) = 0$.
+    Suppose a solution curve had a turning point at $(x_0, y_0)$. Its gradient there would be 0, so $g(y_0) = 0$.
 
     Then the constant function $y = y_0$ is also a solution: its gradient is 0, and $g(y_0) = 0$. Its graph passes through $(x_0, y_0)$ too.
 
-    Only one solution curve passes through $(x_0, y_0)$, so our curve is the line $y = y_0$. A constant has no point where it is strictly higher (or lower) than nearby, so it has no local maximum or minimum, which contradicts the assumption. So no solution curve has one.
+    Only one solution curve passes through $(x_0, y_0)$, so our curve is the line $y = y_0$. A constant is never higher or lower than nearby points of its graph, so it has no turning point, which contradicts the assumption. So no solution curve has one.
 
 # Rating: the third derivative, found by differentiating the equation twice, classifies a stationary point the second derivative can't; nearest anchor: when two reflections through the origin commute (1700).
 - id: spec.differential-equations.slope-fields.flat-point-at-the-origin
@@ -402,7 +400,11 @@
     $$y'' = 2yy' - 2x, \qquad y''' = 2(y')^2 + 2yy'' - 2.$$
     At the origin $y = 0$, $y' = 0$, $y'' = 0$ and $y''' = -2$.
 
-    Near $x = 0$ the curve is therefore close to $y = -\dfrac{x^3}{3}$: it is decreasing on both sides, with the concavity changing at the origin. So it is a stationary point of inflection.
+    Since $y''' < 0$ at the origin, $y''$ is decreasing through 0: positive just left of the origin and negative just right of it. So the concavity changes at the origin.
+
+    $y''$ is the derivative of $y'$, so $y'$ increases up to the origin and decreases after it: $y'$ has a local maximum of 0 there. So $y' < 0$ on both sides, and the curve is decreasing on both sides of the origin.
+
+    Decreasing on both sides, with the concavity changing: a stationary point of inflection.
   verify: |
     def answers():
         x = symbols("x")

@@ -23,7 +23,7 @@
       prompt: Upper endpoint
       answer: { type: numeric, key: '{{hi}}' }
   solution: |
-    $\dfrac{s}{\sqrt{n}} \approx {{se}}$, so $E = 1.96 \times {{se}} \approx {{E}}$, and the interval is $({{lo}}, {{hi}})$.
+    $\dfrac{s}{\sqrt{n}} = \dfrac{ {{s}} }{\sqrt{ {{n}} }} \approx {{se}}$, so $E = 1.96 \times {{se}} \approx {{E}}$. The interval is $\bar{x} \pm E = {{xb}} \pm {{E}}$, that is $({{lo}}, {{hi}})$.
   verify: |
     def answers(xb, s, n, se, E, lo, hi):
         z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
@@ -99,7 +99,7 @@
       prompt: Upper endpoint
       answer: { type: numeric, key: '{{hi}}' }
   solution: |
-    For {{lvl}}%, $z \approx {{z}}$. $\dfrac{s}{\sqrt{n}} = {{se}}$, so $E \approx {{E}}$ and the interval is $({{lo}}, {{hi}})$.
+    For {{lvl}}%, $z \approx {{z}}$. $\dfrac{s}{\sqrt{n}} = \dfrac{ {{s}} }{\sqrt{ {{n}} }} = {{se}}$, so $E = {{z}} \times {{se}} \approx {{E}}$. The interval is ${{xb}} \pm {{E}}$, that is $({{lo}}, {{hi}})$.
   verify: |
     def answers(lvl, xb, s, n, z, se, E, lo, hi):
         p = (1 + Rational(lvl, 100))/2
@@ -140,7 +140,7 @@
     - id: a
       answer: { type: numeric, key: '110' }
   solution: |
-    $1.96 \times \dfrac{8}{\sqrt{n}} \le 1.5$ gives $\sqrt{n} \ge 10.45$, so $n \ge 109.3$: a sample of 110.
+    Need $1.96 \times \dfrac{8}{\sqrt{n}} \le 1.5$. Rearranging, $\sqrt{n} \ge \dfrac{1.96 \times 8}{1.5} \approx 10.45$, so $n \ge 10.45^2 \approx 109.3$. Round up: a sample of 110.
   verify: |
     def answers():
         z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
@@ -206,15 +206,13 @@
         E = (Rational(6492, 100) - Rational(6108, 100))/2
         return {"a": N(E*10/z, 30)}
 
-# ─────────────── Tier 3 ───────────────
-# Rating: working back from an interval to z, then to the confidence level; nearest anchor: tape vowels together and arrange (1450), less.
 - id: spec.inference.confidence-intervals.which-confidence-level
   title: "The Confidence Level of the Interval (48.36, 51.64)"
   skills: { primary: spec.inference.confidence-intervals }
   subsection: "Changing the confidence level"
-  rating: 1440
+  rating: 1380
   requiresCalculator: true
-  responseSkills: { calculation: 1390 }
+  responseSkills: { calculation: 1330 }
   stem: |
     A sample of 49 has $s = 7$, and a confidence interval for $\mu$ from it is $(48.36, 51.64)$. Find the confidence level, as a percentage to 2 decimal places.
   parts:
@@ -222,12 +220,93 @@
       prompt: Level (%)
       answer: { type: numeric, key: '89.8994833052' }
   solution: |
-    $E = 1.64$ and $\dfrac{s}{\sqrt{n}} = 1$, so $z = 1.64$. The level is $P(-1.64 < Z < 1.64) \approx 0.8990$, that is $89.90\%$.
+    The margin of error is half the width: $E = \dfrac{51.64 - 48.36}{2} = 1.64$. Also $\dfrac{s}{\sqrt{n}} = \dfrac{7}{\sqrt{49}} = 1$, so $z = \dfrac{E}{s/\sqrt{n}} = 1.64$. The level is $P(-1.64 < Z < 1.64) \approx 0.8990$, that is $89.90\%$.
   verify: |
     def answers():
         z = (Rational(5164, 100) - Rational(4836, 100))/2/(Rational(7)/7)
         return {"a": N(100*erf(z/sqrt(2)), 30)}
 
+- id: spec.inference.confidence-intervals.is-the-claim-plausible
+  title: "Is a Claimed Mean of 500 g Plausible?"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "What the confidence level means"
+  rating: 1330
+  requiresCalculator: true
+  responseSkills: { reasoning: 1320, calculation: 1280 }
+  stem: |
+    A manufacturer claims its packets hold 500 g on average. A sample of 60 packets has $\bar{x} = 494.6$ g and $s = 12.4$ g. Find a 95% confidence interval for $\mu$. Does it support the claim?
+  parts:
+    - id: a
+      prompt: Upper endpoint (2 decimal places)
+      answer: { type: numeric, key: '497.74' }
+    - id: b
+      options:
+        - { id: a, text: 'Yes: 500 g lies inside the interval' }
+        - { id: b, text: 'No: the whole interval is below 500 g' }
+        - { id: c, text: 'No: the whole interval is above 500 g' }
+      answer: { type: mcq, key: b }
+  solution: |
+    $E = 1.96 \times \dfrac{12.4}{\sqrt{60}} \approx 3.14$, so the interval is $(491.46, 497.74)$. It lies entirely below 500 g, so 500 g is not a plausible value of $\mu$: the data are evidence against the claim.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        e = z*Rational(124, 10)/sqrt(60)
+        hi = Rational(4946, 10) + e
+        return {"a": Rational(str(round(float(N(hi, 30)), 2))), "b": "b" if N(hi) < 500 else "a"}
+
+- id: spec.inference.confidence-intervals.from-summary-sums
+  title: "A 95% Interval From Σx and Σx²"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Interval estimates for μ"
+  rating: 1360
+  requiresCalculator: true
+  responseSkills: { calculation: 1310 }
+  stem: |
+    For a sample of 40 values, $\sum x = 2040$ and $\sum x^2 = 105\,000$. Using $s^2 = \dfrac{\sum x^2 - n\bar{x}^2}{n - 1}$, find a 95% confidence interval for $\mu$, with endpoints to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Lower endpoint
+      answer: { type: numeric, key: '49.46' }
+    - id: b
+      prompt: Upper endpoint
+      answer: { type: numeric, key: '52.54' }
+  solution: |
+    $\bar{x} = \dfrac{2040}{40} = 51$ and $s^2 = \dfrac{105\,000 - 40(51)^2}{39} = \dfrac{960}{39}$, so $s \approx 4.961$. Then $E = 1.96 \times \dfrac{4.961}{\sqrt{40}} \approx 1.54$, and the interval is $(49.46, 52.54)$.
+  verify: |
+    def answers():
+        n, Sx, Sxx = 40, 2040, 105000
+        xb = Rational(Sx, n)
+        s = sqrt((Sxx - n*xb**2)/(n - 1))
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        e = z*s/sqrt(n)
+        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
+        return {"a": r(xb - e), "b": r(xb + e)}
+
+- id: spec.inference.confidence-intervals.total-water-use
+  title: "A 95% Interval for a Town's Total Daily Water Use"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Interval estimates for μ"
+  rating: 1350
+  requiresCalculator: true
+  responseSkills: { calculation: 1300, reading: 1310 }
+  stem: |
+    A random sample of 100 of a town's 5000 households used a mean of 320 L of water in a day, with standard deviation 60 L. Find a 95% confidence interval for the town's total use that day, in thousands of liters to 1 decimal place.
+  parts:
+    - id: a
+      prompt: Lower endpoint (thousand L)
+      answer: { type: numeric, key: '1541.201080464', places: 1 }
+    - id: b
+      prompt: Upper endpoint (thousand L)
+      answer: { type: numeric, key: '1658.798919536', places: 1 }
+  solution: |
+    For the mean: $320 \pm 1.96 \times 6 = 320 \pm 11.76$ L. Multiplying by 5000 households gives $(1\,541\,200, 1\,658\,800)$ L, that is $(1541.2, 1658.8)$ thousand liters.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        e = z*60/sqrt(100)
+        return {"a": N(5000*(320 - e)/1000, 30), "b": N(5000*(320 + e)/1000, 30)}
+
+# ─────────────── Tier 3 ───────────────
 # Rating: two changes at once, a larger z and a larger sample, combined as a ratio of widths; nearest anchor: a three-set Venn count (1420).
 - id: spec.inference.confidence-intervals.width-after-two-changes
   title: "How the Width Changes With 4 Times the Sample at 99%"
@@ -267,7 +346,7 @@
       prompt: Upper endpoint
       answer: { type: numeric, key: '47.57' }
   solution: |
-    $\bar{x} = 45$ and $E_{90} = 1.64 = 1.645\dfrac{s}{\sqrt{n}}$, so $\dfrac{s}{\sqrt{n}} \approx 0.9970$. Then $E_{99} = 2.576 \times 0.9970 \approx 2.568$, and the interval is $(42.43, 47.57)$.
+    The interval is centered on $\bar{x}$, so $\bar{x} = \dfrac{43.36 + 46.64}{2} = 45$, and $E_{90}$ is half the width, $1.64$. Then $1.645\dfrac{s}{\sqrt{n}} = 1.64$, so $\dfrac{s}{\sqrt{n}} \approx 0.9970$. Then $E_{99} = 2.576 \times 0.9970 \approx 2.568$, and the interval is $(42.43, 47.57)$.
   verify: |
     def answers():
         z90 = sqrt(2)*erfinv(2*Rational(95, 100) - 1)
@@ -276,35 +355,6 @@
         se = (hi - lo)/2/z90
         r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
         return {"a": r((lo + hi)/2 - z99*se), "b": r((lo + hi)/2 + z99*se)}
-
-# Rating: deciding whether a claimed value is plausible from whether the interval contains it; nearest anchor: a three-set Venn count (1420), less.
-- id: spec.inference.confidence-intervals.is-the-claim-plausible
-  title: "Is a Claimed Mean of 500 g Plausible?"
-  skills: { primary: spec.inference.confidence-intervals }
-  subsection: "What the confidence level means"
-  rating: 1400
-  requiresCalculator: true
-  responseSkills: { reasoning: 1390, calculation: 1350 }
-  stem: |
-    A manufacturer claims its packets hold 500 g on average. A sample of 60 packets has $\bar{x} = 494.6$ g and $s = 12.4$ g. Find a 95% confidence interval for $\mu$. Does it support the claim?
-  parts:
-    - id: a
-      prompt: Upper endpoint (2 decimal places)
-      answer: { type: numeric, key: '497.74' }
-    - id: b
-      options:
-        - { id: a, text: 'Yes: 500 g lies inside the interval' }
-        - { id: b, text: 'No: the whole interval is below 500 g' }
-        - { id: c, text: 'No: the whole interval is above 500 g' }
-      answer: { type: mcq, key: b }
-  solution: |
-    $E = 1.96 \times \dfrac{12.4}{\sqrt{60}} \approx 3.14$, so the interval is $(491.46, 497.74)$. It lies entirely below 500 g, so 500 g is not a plausible value of $\mu$: the data are evidence against the claim.
-  verify: |
-    def answers():
-        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
-        e = z*Rational(124, 10)/sqrt(60)
-        hi = Rational(4946, 10) + e
-        return {"a": Rational(str(round(float(N(hi, 30)), 2))), "b": "b" if N(hi) < 500 else "a"}
 
 # Rating: the number of intervals containing μ is binomial; at least 19 of 20 needs two terms; nearest anchor: tape vowels together and arrange (1450), less.
 - id: spec.inference.confidence-intervals.nineteen-of-twenty
@@ -326,35 +376,6 @@
     def answers():
         p = Rational(95, 100)
         return {"a": N(sum(binomial(20, k)*p**k*(1 - p)**(20 - k) for k in (19, 20)), 30)}
-
-# Rating: the mean and standard deviation must first be found from sums (with the n − 1 divisor), then the interval; nearest anchor: tape vowels together and arrange (1450).
-- id: spec.inference.confidence-intervals.from-summary-sums
-  title: "A 95% Interval From Σx and Σx²"
-  skills: { primary: spec.inference.confidence-intervals }
-  subsection: "Interval estimates for μ"
-  rating: 1460
-  requiresCalculator: true
-  responseSkills: { calculation: 1410 }
-  stem: |
-    For a sample of 40 values, $\sum x = 2040$ and $\sum x^2 = 105\,000$. Using $s^2 = \dfrac{\sum x^2 - n\bar{x}^2}{n - 1}$, find a 95% confidence interval for $\mu$, with endpoints to 2 decimal places.
-  parts:
-    - id: a
-      prompt: Lower endpoint
-      answer: { type: numeric, key: '49.46' }
-    - id: b
-      prompt: Upper endpoint
-      answer: { type: numeric, key: '52.54' }
-  solution: |
-    $\bar{x} = \dfrac{2040}{40} = 51$ and $s^2 = \dfrac{105\,000 - 40(51)^2}{39} = \dfrac{960}{39}$, so $s \approx 4.961$. Then $E = 1.96 \times \dfrac{4.961}{\sqrt{40}} \approx 1.54$, and the interval is $(49.46, 52.54)$.
-  verify: |
-    def answers():
-        n, Sx, Sxx = 40, 2040, 105000
-        xb = Rational(Sx, n)
-        s = sqrt((Sxx - n*xb**2)/(n - 1))
-        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
-        e = z*s/sqrt(n)
-        r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
-        return {"a": r(xb - e), "b": r(xb + e)}
 
 # Rating: two requirements on the margin of error, each giving a sample size; the larger is needed; nearest anchor: tape vowels together and arrange (1450).
 - id: spec.inference.confidence-intervals.two-margin-requirements
@@ -381,30 +402,71 @@
         n2 = ceiling(N((z(Rational(9, 10))*5/Rational(1, 2))**2, 30))
         return {"a": max(n1, n2)}
 
-# Rating: a confidence interval for the mean scaled up to a total over all households; nearest anchor: a three-set Venn count (1420).
-- id: spec.inference.confidence-intervals.total-water-use
-  title: "A 95% Interval for a Town's Total Daily Water Use"
+# Rating: an intersection contains μ only if both intervals do, a union if either does; independence gives both; nearest anchor: μ and σ from two probabilities for X̄ (1480).
+- id: spec.inference.confidence-intervals.intersection-and-union
+  title: "How Often Two Intervals' Overlap, or Their Union, Contains μ"
   skills: { primary: spec.inference.confidence-intervals }
-  subsection: "Interval estimates for μ"
-  rating: 1430
-  requiresCalculator: true
-  responseSkills: { calculation: 1380, reading: 1390 }
+  subsection: "What the confidence level means"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
   stem: |
-    A random sample of 100 of a town's 5000 households used a mean of 320 L of water in a day, with standard deviation 60 L. Find a 95% confidence interval for the town's total use that day, in thousands of liters to 1 decimal place.
+    Two independent samples give two 95% confidence intervals for the same $\mu$.
   parts:
     - id: a
-      prompt: Lower endpoint (thousand L)
-      answer: { type: numeric, key: '1541.201080464', places: 1 }
+      prompt: Probability that the part they share (their overlap) contains $\mu$
+      answer: { type: numeric, key: '0.9025', rounding: probability }
     - id: b
-      prompt: Upper endpoint (thousand L)
-      answer: { type: numeric, key: '1658.798919536', places: 1 }
+      prompt: Probability that $\mu$ is in at least one of them
+      answer: { type: numeric, key: '0.9975', rounding: probability }
   solution: |
-    For the mean: $320 \pm 1.96 \times 6 = 320 \pm 11.76$ L. Multiplying by 5000 households gives $(1\,541\,200, 1\,658\,800)$ L, that is $(1541.2, 1658.8)$ thousand liters.
+    The overlap contains $\mu$ exactly when both intervals do: $0.95^2 = 0.9025$. (If they don't overlap, the overlap is empty and contains nothing.) $\mu$ is in at least one unless both miss: $1 - 0.05^2 = 0.9975$.
+  verify: |
+    def answers():
+        p = Rational(95, 100)
+        return {"a": p**2, "b": 1 - (1 - p)**2}
+
+# Rating: each subgroup's interval needs its own sample size, and a random sample gives each subgroup only its share; nearest anchor: μ and σ from two probabilities for X̄ (1480), less.
+- id: spec.inference.confidence-intervals.enough-for-the-smaller-group
+  title: "A Survey Big Enough for Its Smaller Subgroup"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Margin of error and sample size"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  stem: |
+    A town is 30% renters and 70% owners. A survey wants a 95% confidence interval of width at most 2 for each group's mean weekly spending on transport, with $\sigma$ at most 20 in each group. People are chosen at random from the whole town. How many must be surveyed so that the expected number of renters is enough?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5124' }
+  solution: |
+    Width at most 2 means $E \le 1$: each group needs $n \ge (1.96 \times 20)^2 \approx 1536.6$, so 1537 people. Owners will be plentiful; renters are only 30% of the sample, so the total $N$ needs $0.3N \ge 1537$: $N \ge 5123.3$, so 5124.
   verify: |
     def answers():
         z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
-        e = z*60/sqrt(100)
-        return {"a": N(5000*(320 - e)/1000, 30), "b": N(5000*(320 + e)/1000, 30)}
+        each = ceiling(N((z*20/1)**2, 30))
+        return {"a": ceiling(Rational(each)/Rational(3, 10))}
+
+# Rating: two intervals from the same data must have widths in the ratio of their z values; checking that shows the second level is wrong, and finding the true one is an inverse normal step; nearest anchor: μ from a probability for X̄ (1400), more.
+- id: spec.inference.confidence-intervals.mislabeled-interval
+  title: "The True Level of an Interval Labeled 99%"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Changing the confidence level"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A report gives a 95% confidence interval $(14.2, 15.8)$ and a "99%" confidence interval $(13.9, 16.1)$ for $\mu$, both from the same sample. The 95% interval is correct. What confidence level does the second interval actually have, as a percentage to 2 decimal places?
+  parts:
+    - id: a
+      prompt: Level (%)
+      answer: { type: numeric, key: '99.2960090695' }
+  solution: |
+    Both intervals have the form $15 \pm z\dfrac{s}{\sqrt{n}}$. From the first, $1.96\dfrac{s}{\sqrt{n}} = 0.8$. The second has $E = 1.1$, so its $z = 1.96 \times \dfrac{1.1}{0.8} = 2.695$, not 2.576. Its level is $P(-2.695 < Z < 2.695) \approx 0.9930$, that is $99.30\%$.
+  verify: |
+    def answers():
+        z95 = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        z = z95*Rational(11, 10)/Rational(8, 10)
+        return {"a": N(100*erf(z/sqrt(2)), 30)}
 
 # ─────────────── Tier 4 ───────────────
 # Rating: the chance that an interval contains a value other than μ, by shifting the standardized mean; nearest anchor: derangements of 5 (1600).
@@ -462,81 +524,14 @@
         r = lambda v: Rational(str(round(float(N(v, 30)), 2)))
         return {"a": r(xb - e), "b": r(xb + e)}
 
-# Rating: an intersection contains μ only if both intervals do, a union if either does; independence gives both; nearest anchor: a circle through two corners of a square (1550).
-- id: spec.inference.confidence-intervals.intersection-and-union
-  title: "How Often Two Intervals' Overlap, or Their Union, Contains μ"
-  skills: { primary: spec.inference.confidence-intervals }
-  subsection: "What the confidence level means"
-  rating: 1560
-  responseSkills: { calculation: 1510, reasoning: 1550 }
-  stem: |
-    Two independent samples give two 95% confidence intervals for the same $\mu$.
-  parts:
-    - id: a
-      prompt: Probability that the part they share (their overlap) contains $\mu$
-      answer: { type: numeric, key: '0.9025', rounding: probability }
-    - id: b
-      prompt: Probability that $\mu$ is in at least one of them
-      answer: { type: numeric, key: '0.9975', rounding: probability }
-  solution: |
-    The overlap contains $\mu$ exactly when both intervals do: $0.95^2 = 0.9025$. (If they don't overlap, the overlap is empty and contains nothing.) $\mu$ is in at least one unless both miss: $1 - 0.05^2 = 0.9975$.
-  verify: |
-    def answers():
-        p = Rational(95, 100)
-        return {"a": p**2, "b": 1 - (1 - p)**2}
-
-# Rating: each subgroup's interval needs its own sample size, and a random sample gives each subgroup only its share; nearest anchor: derangements of 5 (1600), less.
-- id: spec.inference.confidence-intervals.enough-for-the-smaller-group
-  title: "A Survey Big Enough for Its Smaller Subgroup"
-  skills: { primary: spec.inference.confidence-intervals }
-  subsection: "Margin of error and sample size"
-  rating: 1580
-  requiresCalculator: true
-  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
-  stem: |
-    A town is 30% renters and 70% owners. A survey wants a 95% confidence interval of width at most 2 for each group's mean weekly spending on transport, with $\sigma$ at most 20 in each group. People are chosen at random from the whole town. How many must be surveyed so that the expected number of renters is enough?
-  parts:
-    - id: a
-      answer: { type: numeric, key: '5124' }
-  solution: |
-    Width at most 2 means $E \le 1$: each group needs $n \ge (1.96 \times 20)^2 \approx 1536.6$, so 1537 people. Owners will be plentiful; renters are only 30% of the sample, so the total $N$ needs $0.3N \ge 1537$: $N \ge 5123.3$, so 5124.
-  verify: |
-    def answers():
-        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
-        each = ceiling(N((z*20/1)**2, 30))
-        return {"a": ceiling(Rational(each)/Rational(3, 10))}
-
-# Rating: two intervals from the same data must have widths in the ratio of their z values; checking that shows the second level is wrong, and finding the true one is an inverse normal step; nearest anchor: a circle through two corners of a square (1550).
-- id: spec.inference.confidence-intervals.mislabeled-interval
-  title: "The True Level of an Interval Labeled 99%"
-  skills: { primary: spec.inference.confidence-intervals }
-  subsection: "Changing the confidence level"
-  rating: 1560
-  requiresCalculator: true
-  responseSkills: { calculation: 1510, reasoning: 1550 }
-  stem: |
-    A report gives a 95% confidence interval $(14.2, 15.8)$ and a "99%" confidence interval $(13.9, 16.1)$ for $\mu$, both from the same sample. The 95% interval is correct. What confidence level does the second interval actually have, as a percentage to 2 decimal places?
-  parts:
-    - id: a
-      prompt: Level (%)
-      answer: { type: numeric, key: '99.2960090695' }
-  solution: |
-    Both intervals have the form $15 \pm z\dfrac{s}{\sqrt{n}}$. From the first, $1.96\dfrac{s}{\sqrt{n}} = 0.8$. The second has $E = 1.1$, so its $z = 1.96 \times \dfrac{1.1}{0.8} = 2.695$, not 2.576. Its level is $P(-2.695 < Z < 2.695) \approx 0.9930$, that is $99.30\%$.
-  verify: |
-    def answers():
-        z95 = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
-        z = z95*Rational(11, 10)/Rational(8, 10)
-        return {"a": N(100*erf(z/sqrt(2)), 30)}
-
-# ─────────────── Tier 5 ───────────────
-# Rating: an unfamiliar question about where μ falls inside the interval, turned into a range for Z; nearest anchor: when two reflections through the origin commute (1700).
+# Rating: an unfamiliar question about where μ falls inside the interval, turned into a range for Z; nearest anchor: when a separable solution blows up (1580), more.
 - id: spec.inference.confidence-intervals.mu-in-the-left-quarter
   title: "How Often μ Lands in the Left Quarter of a 95% Interval"
   skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
   subsection: "What the confidence level means"
-  rating: 1700
+  rating: 1620
   requiresCalculator: true
-  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
   stem: |
     Intervals $\bar{x} \pm E$, with $E = z\dfrac{\sigma}{\sqrt{n}}$ and $P(-z < Z < z) = 0.95$, are computed from samples of a normal population with known $\sigma$. In what proportion of samples does $\mu$ fall in the left quarter of the interval, between $\bar{x} - E$ and $\bar{x} - \tfrac{E}{2}$?
   parts:
@@ -550,6 +545,27 @@
         z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
         return {"a": N(Phi(z) - Phi(z/2), 30)}
 
+# Rating: intervals built with the wrong σ: the coverage comes from rescaling z by the ratio of the assumed and true σ; nearest anchor: the smallest surviving stock (1580), more.
+- id: spec.inference.confidence-intervals.wrong-sigma
+  title: "How Often Intervals Built With the Wrong σ Contain μ"
+  skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
+  subsection: "What the confidence level means"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A lab computes "95%" intervals $\bar{x} \pm 1.96\dfrac{4}{\sqrt{n}}$, believing $\sigma = 4$. In fact $\sigma = 5$. What proportion of the lab's intervals contain $\mu$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.883118867651576', rounding: probability }
+  solution: |
+    The interval contains $\mu$ when $|\bar{X} - \mu| < 1.96 \times \dfrac{4}{\sqrt{n}}$. With the true $\sigma$, $Z = \dfrac{\bar{X} - \mu}{5/\sqrt{n}}$, so this is $|Z| < 1.96 \times \dfrac{4}{5} = 1.568$. The proportion is $P(|Z| < 1.568) \approx 0.8831$, well short of 95%.
+  verify: |
+    def answers():
+        c = Rational(196, 100)*Rational(4, 5)
+        return {"a": N(erf(c/sqrt(2)), 30)}
+
+# ─────────────── Tier 5 ───────────────
 # Rating: two intervals fail to overlap when their centers are more than 2E apart; the difference of two sample means has variance 2σ²/n; nearest anchor: squares have an odd number of divisors (1760), less.
 - id: spec.inference.confidence-intervals.two-intervals-that-miss-each-other
   title: "How Often Two 95% Intervals for the Same μ Don't Overlap"
@@ -596,22 +612,37 @@
             if N(1 - Phi(z - sqrt(n)/5), 30) >= 0.9:
                 return {"a": n}
 
-# Rating: intervals built with the wrong σ: the coverage comes from rescaling z by the ratio of the assumed and true σ; nearest anchor: when two reflections through the origin commute (1700).
-- id: spec.inference.confidence-intervals.wrong-sigma
-  title: "How Often Intervals Built With the Wrong σ Contain μ"
+# Rating: the new interval sits inside the old one when its center moves less than the difference of the half-widths; the combined mean is a weighted average, so the shift is ¾ of a difference of two sample means (variance fact given); an unfamiliar setting with the same final step as two-intervals-that-miss-each-other (1740); nearest anchor: when a cosine oscillator and a shifted one first meet (1720), more.
+- id: spec.inference.confidence-intervals.more-data-inside-the-first-interval
+  title: "Whether the Interval From 100 Values Lies Inside the Interval From the First 25"
   skills: { primary: spec.inference.confidence-intervals, secondary: [spec.inference.sample-means] }
-  subsection: "What the confidence level means"
-  rating: 1700
+  subsection: "Margin of error and sample size"
+  rating: 1740
   requiresCalculator: true
-  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1680 }
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1720 }
   stem: |
-    A lab computes "95%" intervals $\bar{x} \pm 1.96\dfrac{4}{\sqrt{n}}$, believing $\sigma = 4$. In fact $\sigma = 5$. What proportion of the lab's intervals contain $\mu$?
+    A researcher takes a random sample of 25 from a normal population with known $\sigma$ and computes the 95% interval $\bar{x}_1 \pm 1.96\dfrac{\sigma}{\sqrt{25}}$. Later, 75 more values are taken independently, and the 95% interval is computed again from all 100 values. Find the probability that the new interval lies entirely inside the first one. (For independent normal variables $U$ and $V$, $aU + bV$ is normal with variance $a^2\,\text{Var}(U) + b^2\,\text{Var}(V)$.)
   parts:
     - id: a
-      answer: { type: numeric, key: '0.883118867651576', rounding: probability }
+      answer: { type: numeric, key: '0.742200105459012', rounding: probability }
   solution: |
-    The interval contains $\mu$ when $|\bar{X} - \mu| < 1.96 \times \dfrac{4}{\sqrt{n}}$. With the true $\sigma$, $Z = \dfrac{\bar{X} - \mu}{5/\sqrt{n}}$, so this is $|Z| < 1.96 \times \dfrac{4}{5} = 1.568$. The proportion is $P(|Z| < 1.568) \approx 0.8831$, well short of 95%.
+    The first interval has half-width $E = 1.96\dfrac{\sigma}{5}$. The new one has half-width $1.96\dfrac{\sigma}{\sqrt{100}} = \dfrac{E}{2}$.
+
+    An interval of half-width $\dfrac{E}{2}$ fits inside one of half-width $E$ exactly when its center is at most $E - \dfrac{E}{2} = \dfrac{E}{2}$ from the other center. So we need $|\bar{X} - \bar{X}_1| \le \dfrac{E}{2}$, where $\bar{X}$ is the mean of all 100 values.
+
+    Let $\bar{X}_2$ be the mean of the 75 new values. The total of all 100 is $25\bar{X}_1 + 75\bar{X}_2$, so
+    $$\bar{X} - \bar{X}_1 = \frac{25\bar{X}_1 + 75\bar{X}_2}{100} - \bar{X}_1 = \frac{3}{4}\left(\bar{X}_2 - \bar{X}_1\right).$$
+    $\bar{X}_1$ and $\bar{X}_2$ are independent, with variances $\dfrac{\sigma^2}{25}$ and $\dfrac{\sigma^2}{75}$. So $\bar{X} - \bar{X}_1$ is normal with mean 0 and variance
+    $$\frac{9}{16}\left(\frac{\sigma^2}{75} + \frac{\sigma^2}{25}\right) = \frac{9}{16} \cdot \frac{4\sigma^2}{75} = \frac{3\sigma^2}{100},$$
+    that is, standard deviation $\dfrac{\sqrt{3}}{10}\sigma \approx 0.1732\sigma$.
+
+    The limit is $\dfrac{E}{2} = 0.196\sigma$, so the probability is
+    $$P\left(|Z| \le \frac{0.196}{0.1732}\right) = P(|Z| \le 1.1316) \approx 0.7422.$$
+    So about a quarter of the time, the larger sample's interval pokes outside the first one, even though it is half as wide.
   verify: |
     def answers():
-        c = Rational(196, 100)*Rational(4, 5)
-        return {"a": N(erf(c/sqrt(2)), 30)}
+        Phi = lambda t: (1 + erf(t/sqrt(2)))/2
+        c = Rational(196, 100)
+        E1, E2 = c/sqrt(25), c/sqrt(100)
+        sd = Rational(3, 4)*sqrt(Rational(1, 25) + Rational(1, 75))
+        return {"a": N(2*Phi((E1 - E2)/sd) - 1, 30)}

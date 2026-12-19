@@ -35,7 +35,7 @@ The question generator (`pnpm generate`, SPEC §11.5) puts this file in its prom
 - Multiple choice is not automatically easier, but if the options let a student test each one, rate the testing, not the full derivation.
 - A calculator-assumed question is not harder for needing a calculator. Rate the reasoning.
 
-(e) Check for consistency before finalizing. Find the calibration anchor (§6) and the existing questions closest to the new one (same skill, same method) and make sure the rating sits sensibly among them. A question that follows a tutorial's worked example with new numbers is Tier 1 or 2, however long it is. Identical problems with different numbers must have the same rating, within about 20. A variant that only changes numbers keeps the rating.
+(e) Check for consistency before finalizing. Find the calibration anchor (§6), from the question's own unit when §6 lists one, and the existing questions closest to the new one (same skill, same method) and make sure the rating sits sensibly among them. A question that follows a tutorial's worked example with new numbers is Tier 1 or 2, however long it is. Identical problems with different numbers must have the same rating, within about 20. A variant that only changes numbers keeps the rating.
 
 ## 3. Auto-marked questions
 
@@ -102,3 +102,23 @@ Unit 2 (trigonometry, matrices, real and complex numbers):
 - 1620: z⁴ + 4 as a product of two real quadratics.
 - 1700: when two reflections through the origin commute.
 - 1760: no ordering of the complex numbers is compatible with + and × (proof).
+
+Unit 4 (integration, differential equations, statistical inference):
+
+- 1030: the standard deviation of the mean of 81 values from σ = 9.
+- 1060: ∫ sec² 3x dx.
+- 1150: a 95% confidence interval for μ from x̄, s and n.
+- 1270: P(X̄ > 103) for a sample of 100 by the Central Limit Theorem.
+- 1300: dy/dx = 2x(1 + y) through the origin; sand poured onto a cone whose height equals its radius.
+- 1360: an inverse normal cut-off for a sample mean.
+- 1400: μ found from a stated probability for X̄; the area between x = y² − 2y and the y-axis.
+- 1450: ∫ (1 + tan x)² dx from 0 to π/4; the distance to reach half the terminal speed under a = 2 − v²/8.
+- 1480: a separable equation solved with partial fractions, the absolute value removed with care; μ and σ from two probabilities for X̄.
+- 1500: the distance to reach half the terminal speed under linear resistance (v dv/dx, then divide before integrating).
+- 1560: ∫ tan⁴x dx from 0 to π/4; ∫ 1/(1 + cos x) dx.
+- 1580: the smallest starting stock that survives harvesting; when a separable solution blows up.
+- 1640: the volume under f with f f′ = x and f(0) = 1; simple harmonic motion cut short by a rebound.
+- 1720: when a cosine oscillator and a shifted one first meet.
+- 1800: the volume inside two crossing cylinders.
+- 1880: the most salt ever in the second of two tanks in a row.
+- 1920: ∫ ln(1 + tan x) dx from 0 to π/4.

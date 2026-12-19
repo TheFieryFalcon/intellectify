@@ -87,7 +87,7 @@
     - id: a
       answer: { type: numeric, key: '{{ans}}', rounding: probability }
   solution: |
-    $\bar{X}$ is approximately normal with mean ${{mu}}$ and standard deviation $\dfrac{ {{sigma}} }{\sqrt{ {{n}} }} = {{sd}}$. So $P(\bar{X} > {{a}}) = P(Z > {{z}}) \approx {{r}}$.
+    $\bar{X}$ is approximately normal with mean ${{mu}}$ and standard deviation $\dfrac{ {{sigma}} }{\sqrt{ {{n}} }} = {{sd}}$. Standardize: $z = \dfrac{ {{a}} - {{mu}} }{ {{sd}} } = {{z}}$. So $P(\bar{X} > {{a}}) = P(Z > {{z}}) \approx {{r}}$.
   verify: |
     def answers(mu, sigma, n, a, sd, z, ans, r):
         zz = (Rational(str(a)) - mu)/(sigma/sqrt(n))
@@ -126,7 +126,7 @@
     - id: a
       answer: { type: numeric, key: '0.038549935871771', rounding: probability }
   solution: |
-    $n = 50 \ge 30$, so use $s$ for $\sigma$: $\bar{X}$ is approximately normal with mean 30 and standard deviation $\dfrac{8}{\sqrt{50}} \approx 1.131$. Then $P(\bar{X} \ge 32) = P(Z \ge 1.768) \approx 0.0385$.
+    $n = 50 \ge 30$, so use $s$ for $\sigma$: $\bar{X}$ is approximately normal with mean 30 and standard deviation $\dfrac{8}{\sqrt{50}} \approx 1.131$. Standardize: $z = \dfrac{32 - 30}{1.131} \approx 1.768$, so $P(\bar{X} \ge 32) = P(Z \ge 1.768) \approx 0.0385$.
   verify: |
     def answers():
         zz = 2/(8/sqrt(50))
@@ -145,7 +145,7 @@
     - id: a
       answer: { type: numeric, key: '0.682689492137086', rounding: probability }
   solution: |
-    $\bar{X}$ is normal with mean 50 and standard deviation $\dfrac{10}{5} = 2$, so $P(48 < \bar{X} < 52) = P(-1 < Z < 1) \approx 0.6827$.
+    $\bar{X}$ is normal with mean 50 and standard deviation $\dfrac{10}{\sqrt{25}} = 2$. Standardize both ends: $\dfrac{48 - 50}{2} = -1$ and $\dfrac{52 - 50}{2} = 1$. So $P(48 < \bar{X} < 52) = P(-1 < Z < 1) \approx 0.6827$.
   verify: |
     def answers():
         Phi = lambda z: (1 + erf(z/sqrt(2)))/2
@@ -192,15 +192,13 @@
         sd = Rational(300000)/sqrt(100)
         return {"a": {30000: "b", 3000: "c", 300000: "a"}[int(sd)]}
 
-# ─────────────── Tier 3 ───────────────
-# Rating: an inverse normal value for the sample mean, with the reduced standard deviation; nearest anchor: a three-set Venn count (1420).
 - id: spec.inference.sample-means.cut-off-for-the-top-five-percent
   title: "The Value Exceeded by Only 5% of Sample Means"
   skills: { primary: spec.inference.sample-means }
   subsection: "Probabilities for sample means"
-  rating: 1420
+  rating: 1360
   requiresCalculator: true
-  responseSkills: { calculation: 1370 }
+  responseSkills: { calculation: 1310 }
   stem: |
     A normal population has mean 60 and standard deviation 8. Samples of 16 are taken. Find $c$ such that $P(\bar{X} > c) = 0.05$, to 2 decimal places.
   parts:
@@ -214,6 +212,66 @@
         z = sqrt(2)*erfinv(2*Rational(95, 100) - 1)
         return {"a": N(60 + z*2, 30)}
 
+- id: spec.inference.sample-means.skewed-waiting-times
+  title: "The Mean of 64 Skewed Waiting Times"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1320
+  requiresCalculator: true
+  responseSkills: { calculation: 1270, reasoning: 1310 }
+  stem: |
+    Waiting times at a help desk are strongly skewed, with mean 4 minutes and standard deviation 4 minutes. Estimate the probability that the mean of 64 randomly chosen waiting times exceeds 4.5 minutes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.158655253931457', rounding: probability }
+  solution: |
+    The individual times are not normal, but with $n = 64$ the Central Limit Theorem makes $\bar{X}$ approximately normal, with mean 4 and standard deviation $\dfrac{4}{8} = 0.5$. So $P(\bar{X} > 4.5) \approx P\left(Z > \dfrac{4.5 - 4}{0.5}\right) = P(Z > 1) \approx 0.1587$.
+  verify: |
+    def answers():
+        return {"a": N(1 - (1 + erf(1/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sample-means.proportion-as-a-mean
+  title: "A Sample Proportion as the Mean of 0s and 1s"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1380
+  requiresCalculator: true
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  stem: |
+    Each person in a large population scores $X = 1$ if they own a bike and $X = 0$ if not; 30% own a bike. For a random sample of 100 people, estimate the probability that the sample mean of $X$ (the proportion owning a bike) is more than 0.35.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.137616762037417', rounding: probability }
+  solution: |
+    For one person, $\mu = 0.3$ and $\sigma^2 = E(X^2) - \mu^2 = 0.3 - 0.09 = 0.21$. So $\bar{X}$ is approximately normal with mean 0.3 and standard deviation $\sqrt{\dfrac{0.21}{100}} \approx 0.0458$, and $P(\bar{X} > 0.35) = P\left(Z > \dfrac{0.35 - 0.3}{0.0458}\right) = P(Z > 1.091) \approx 0.1376$.
+  verify: |
+    def answers():
+        p = Rational(3, 10)
+        sd = sqrt((p - p**2)/100)
+        zz = (Rational(35, 100) - p)/sd
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+- id: spec.inference.sample-means.lift-load
+  title: "The Chance 12 People Overload a 1000 kg Lift"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1380
+  requiresCalculator: true
+  responseSkills: { calculation: 1330, reading: 1340 }
+  stem: |
+    Adults' masses are normally distributed with mean 80 kg and standard deviation 15 kg. A lift is rated for 1000 kg. Twelve randomly chosen adults get in. Find the probability that their total mass exceeds 1000 kg.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.220709163391027', rounding: probability }
+  solution: |
+    The total exceeds 1000 kg when $\bar{X} > \dfrac{1000}{12} \approx 83.33$. $\bar{X}$ is normal with mean 80 and standard deviation $\dfrac{15}{\sqrt{12}} \approx 4.330$, so the probability is $P\left(Z > \dfrac{83.33 - 80}{4.330}\right) = P(Z > 0.770) \approx 0.2207$.
+  verify: |
+    def answers():
+        mean, sd = 12*80, 15*sqrt(12)
+        zz = (1000 - mean)/sd
+        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
+
+# ─────────────── Tier 3 ───────────────
 # Rating: the sample size from a probability condition: an inverse normal value, then rounding up; nearest anchor: tape vowels together and arrange (1450).
 - id: spec.inference.sample-means.sample-size-for-ninety-five-percent
   title: "The Sample Size That Puts X̄ Within 1 of μ 95% of the Time"
@@ -236,55 +294,14 @@
         assert ceiling(N(n)) == ceiling(Rational(196, 100)**2*25)
         return {"a": ceiling(N(n, 30))}
 
-# Rating: the population is skewed, so the normal model applies only to the mean, through the Central Limit Theorem; nearest anchor: a three-set Venn count (1420).
-- id: spec.inference.sample-means.skewed-waiting-times
-  title: "The Mean of 64 Skewed Waiting Times"
-  skills: { primary: spec.inference.sample-means }
-  subsection: "The Central Limit Theorem"
-  rating: 1420
-  requiresCalculator: true
-  responseSkills: { calculation: 1370, reasoning: 1410 }
-  stem: |
-    Waiting times at a help desk are strongly skewed, with mean 4 minutes and standard deviation 4 minutes. Estimate the probability that the mean of 64 randomly chosen waiting times exceeds 4.5 minutes.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '0.158655253931457', rounding: probability }
-  solution: |
-    The individual times are not normal, but with $n = 64$ the Central Limit Theorem makes $\bar{X}$ approximately normal, with mean 4 and standard deviation $\dfrac{4}{8} = 0.5$. So $P(\bar{X} > 4.5) \approx P(Z > 1) \approx 0.1587$.
-  verify: |
-    def answers():
-        return {"a": N(1 - (1 + erf(1/sqrt(2)))/2, 30)}
-
-# Rating: a proportion seen as the mean of 0–1 values, with σ² = p(1 − p), then the Central Limit Theorem; nearest anchor: a three-set Venn count (1420).
-- id: spec.inference.sample-means.proportion-as-a-mean
-  title: "A Sample Proportion as the Mean of 0s and 1s"
-  skills: { primary: spec.inference.sample-means }
-  subsection: "The Central Limit Theorem"
-  rating: 1430
-  requiresCalculator: true
-  responseSkills: { calculation: 1380, reasoning: 1420 }
-  stem: |
-    Each person in a large population scores $X = 1$ if they own a bike and $X = 0$ if not; 30% own a bike. For a random sample of 100 people, estimate the probability that the sample mean of $X$ (the proportion owning a bike) is more than 0.35.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '0.137616762037417', rounding: probability }
-  solution: |
-    For one person, $\mu = 0.3$ and $\sigma^2 = E(X^2) - \mu^2 = 0.3 - 0.09 = 0.21$. So $\bar{X}$ is approximately normal with mean 0.3 and standard deviation $\sqrt{\dfrac{0.21}{100}} \approx 0.0458$, and $P(\bar{X} > 0.35) = P(Z > 1.091) \approx 0.1376$.
-  verify: |
-    def answers():
-        p = Rational(3, 10)
-        sd = sqrt((p - p**2)/100)
-        zz = (Rational(35, 100) - p)/sd
-        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
-
-# Rating: μ unknown, found from a stated probability by an inverse normal value; nearest anchor: tape vowels together and arrange (1450).
+# Rating: μ unknown, found from a stated probability by an inverse normal value; it is the anchor for μ from a probability for X̄ (1400).
 - id: spec.inference.sample-means.mean-from-a-probability
   title: "The Population Mean That Gives P(X̄ > 105) = 0.1"
   skills: { primary: spec.inference.sample-means }
   subsection: "Probabilities for sample means"
-  rating: 1460
+  rating: 1400
   requiresCalculator: true
-  responseSkills: { calculation: 1410 }
+  responseSkills: { calculation: 1350 }
   stem: |
     A population has standard deviation 20. For samples of 64, $P(\bar{X} > 105) = 0.1$. Find the population mean, to 2 decimal places.
   parts:
@@ -299,14 +316,14 @@
         z = sqrt(2)*erfinv(2*Rational(9, 10) - 1)
         return {"a": N(solve((105 - mu)/Rational(5, 2) - z, mu)[0], 30)}
 
-# Rating: σ unknown, inside the standard deviation of X̄, found from a probability below the mean; nearest anchor: tape vowels together and arrange (1450).
+# Rating: σ unknown, inside the standard deviation of X̄, found from a probability below the mean; nearest anchor: μ from a probability for X̄ (1400).
 - id: spec.inference.sample-means.sd-from-a-probability
   title: "The Population Standard Deviation That Gives P(X̄ < 48) = 0.2"
   skills: { primary: spec.inference.sample-means }
   subsection: "Probabilities for sample means"
-  rating: 1460
+  rating: 1400
   requiresCalculator: true
-  responseSkills: { calculation: 1410 }
+  responseSkills: { calculation: 1350 }
   stem: |
     A normal population has mean 50. For samples of 36, $P(\bar{X} < 48) = 0.2$. Find the population standard deviation, to 2 decimal places.
   parts:
@@ -321,36 +338,14 @@
         z = sqrt(2)*erfinv(2*Rational(2, 10) - 1)
         return {"a": N(solve((48 - 50)/(s/6) - z, s)[0], 30)}
 
-# Rating: a total load turned into a sample mean (or a total with mean nμ and SD σ√n); nearest anchor: a three-set Venn count (1420).
-- id: spec.inference.sample-means.lift-load
-  title: "The Chance 12 People Overload a 1000 kg Lift"
-  skills: { primary: spec.inference.sample-means }
-  subsection: "Probabilities for sample means"
-  rating: 1440
-  requiresCalculator: true
-  responseSkills: { calculation: 1390, reading: 1400 }
-  stem: |
-    Adults' masses are normally distributed with mean 80 kg and standard deviation 15 kg. A lift is rated for 1000 kg. Twelve randomly chosen adults get in. Find the probability that their total mass exceeds 1000 kg.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '0.220709163391027', rounding: probability }
-  solution: |
-    The total exceeds 1000 kg when $\bar{X} > \dfrac{1000}{12} \approx 83.33$. $\bar{X}$ is normal with mean 80 and standard deviation $\dfrac{15}{\sqrt{12}} \approx 4.330$, so the probability is $P(Z > 0.770) \approx 0.2207$.
-  verify: |
-    def answers():
-        mean, sd = 12*80, 15*sqrt(12)
-        zz = (1000 - mean)/sd
-        return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
-
-# ─────────────── Tier 4 ───────────────
-# Rating: the difference of two independent sample means, with variances adding (given), then a normal probability; nearest anchor: a circle through two corners of a square (1550).
+# Rating: the difference of two independent sample means, with variances adding (given), then a normal probability; nearest anchor: μ and σ from two probabilities for X̄ (1480).
 - id: spec.inference.sample-means.which-sample-mean-is-bigger
   title: "The Chance One Sample Mean Beats Another"
   skills: { primary: spec.inference.sample-means }
   subsection: "Mean and standard deviation of X̄"
-  rating: 1550
+  rating: 1480
   requiresCalculator: true
-  responseSkills: { calculation: 1500, reasoning: 1540 }
+  responseSkills: { calculation: 1430, reasoning: 1470 }
   stem: |
     Battery brand $A$ lasts a mean of 50 hours with standard deviation 10; brand $B$ lasts a mean of 48 hours with standard deviation 12. Samples of 25 brand $A$ and 36 brand $B$ batteries are tested. For independent normal variables, $U - V$ is normal with variance $\text{Var}(U) + \text{Var}(V)$. Find the probability that the brand $A$ sample mean is larger.
   parts:
@@ -364,14 +359,14 @@
         zz = (0 - 2)/sqrt(2**2 + 2**2)
         return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
 
-# Rating: the largest n satisfying an inequality in both n and √n; trial of whole numbers or a quadratic in √n; nearest anchor: derangements of 5 (1600), less.
+# Rating: the largest n satisfying an inequality in both n and √n; trial of whole numbers or a quadratic in √n; nearest anchor: ∫ tan⁴x from 0 to π/4 (1560), less.
 - id: spec.inference.sample-means.most-people-in-the-lift
   title: "The Most People Allowed in a Lift for a 1% Overload Risk"
   skills: { primary: spec.inference.sample-means }
   subsection: "Probabilities for sample means"
-  rating: 1580
+  rating: 1540
   requiresCalculator: true
-  responseSkills: { calculation: 1530, reasoning: 1570 }
+  responseSkills: { calculation: 1490, reasoning: 1530 }
   stem: |
     Adults' masses are normally distributed with mean 80 kg and standard deviation 15 kg. What is the largest number of randomly chosen adults allowed in a 1000 kg lift if the probability of their total mass exceeding 1000 kg must be less than 0.01?
   parts:
@@ -389,21 +384,21 @@
         ok = [n for n in range(1, 13) if N((1000 - 80*n)/(15*sqrt(n)), 30) > z]
         return {"a": max(ok)}
 
-# Rating: a normal probability for one sample mean, then a binomial count over five independent samples; nearest anchor: a circle through two corners of a square (1550).
+# Rating: a normal probability for one sample mean, then a binomial count over five independent samples; nearest anchor: μ and σ from two probabilities for X̄ (1480), more.
 - id: spec.inference.sample-means.several-samples-run-high
   title: "At Least Two of Five Sample Means Running High"
   skills: { primary: spec.inference.sample-means }
   subsection: "Probabilities for sample means"
-  rating: 1560
+  rating: 1500
   requiresCalculator: true
-  responseSkills: { calculation: 1510, reasoning: 1550 }
+  responseSkills: { calculation: 1450, reasoning: 1490 }
   stem: |
     A normal population has mean 70 and standard deviation 15. Five independent samples of 25 are taken. Find the probability that at least two of the five sample means are greater than 73.
   parts:
     - id: a
       answer: { type: numeric, key: '0.1809450745010', rounding: probability }
   solution: |
-    Each $\bar{X}$ is normal with mean 70 and standard deviation 3, so $p = P(\bar{X} > 73) = P(Z > 1) \approx 0.15866$. The number of high means is binomial with $n = 5$:
+    Each $\bar{X}$ is normal with mean 70 and standard deviation 3, so $p = P(\bar{X} > 73) = P\left(Z > \dfrac{73 - 70}{3}\right) = P(Z > 1) \approx 0.15866$. The number of high means is binomial with $n = 5$:
     $$P(\ge 2) = 1 - (1 - p)^5 - 5p(1 - p)^4 \approx 0.1809.$$
   verify: |
     def answers():
@@ -411,14 +406,14 @@
         q = 1 - p
         return {"a": N(1 - q**5 - 5*p*q**4, 30)}
 
-# Rating: both μ and σ unknown, from two probabilities of the sample mean: two inverse normal values and a pair of linear equations; nearest anchor: derangements of 5 (1600), less.
+# Rating: both μ and σ unknown, from two probabilities of the sample mean: two inverse normal values and a pair of linear equations; it is the anchor for that step (1480).
 - id: spec.inference.sample-means.mean-and-sd-from-two-probabilities
   title: "Finding μ and σ From Two Sample-Mean Probabilities"
   skills: { primary: spec.inference.sample-means }
   subsection: "Probabilities for sample means"
-  rating: 1570
+  rating: 1480
   requiresCalculator: true
-  responseSkills: { calculation: 1520, reasoning: 1560 }
+  responseSkills: { calculation: 1430, reasoning: 1470 }
   stem: |
     For random samples of 16 from a normal population, $P(\bar{X} < 20) = 0.1$ and $P(\bar{X} > 25) = 0.05$. Find $\mu$ and $\sigma$, to 2 decimal places.
   parts:
@@ -440,14 +435,14 @@
         sol = solve([mu + z1*s/4 - 20, mu + z2*s/4 - 25], [mu, s])
         return {"a": N(sol[mu], 30), "b": N(sol[s], 30)}
 
-# Rating: the mean and variance of a continuous random variable by integration, then the Central Limit Theorem; nearest anchor: a circle through two corners of a square (1550).
+# Rating: the mean and variance of a continuous random variable by integration, then the Central Limit Theorem; nearest anchor: μ and σ from two probabilities for X̄ (1480), more.
 - id: spec.inference.sample-means.mean-of-a-continuous-variable
   title: "The Mean of 50 Values From the Density f(x) = 2x"
   skills: { primary: spec.inference.sample-means }
   subsection: "The Central Limit Theorem"
-  rating: 1560
+  rating: 1500
   requiresCalculator: true
-  responseSkills: { calculation: 1510, reasoning: 1550 }
+  responseSkills: { calculation: 1450, reasoning: 1490 }
   stem: |
     A continuous random variable has probability density $f(x) = 2x$ for $0 \le x \le 1$. Estimate the probability that the mean of a random sample of 50 values exceeds 0.71.
   parts:
@@ -464,14 +459,14 @@
         zz = (Rational(71, 100) - mu)/sqrt(var/50)
         return {"a": N(1 - (1 + erf(zz/sqrt(2)))/2, 30)}
 
-# Rating: the variance of a uniform rounding error by integration, then the total of 100 errors and a two-sided probability; nearest anchor: a circle through two corners of a square (1550).
+# Rating: the variance of a uniform rounding error by integration, then the total of 100 errors and a two-sided probability; nearest anchor: ∫ tan⁴x from 0 to π/4 (1560), less.
 - id: spec.inference.sample-means.total-rounding-error
   title: "The Total Error When 100 Numbers Are Rounded"
   skills: { primary: spec.inference.sample-means }
   subsection: "The Central Limit Theorem"
-  rating: 1560
+  rating: 1530
   requiresCalculator: true
-  responseSkills: { calculation: 1510, reasoning: 1550 }
+  responseSkills: { calculation: 1480, reasoning: 1520 }
   stem: |
     One hundred amounts are each rounded to the nearest dollar. Each rounding error is uniformly distributed between $-0.5$ and $0.5$ dollars, independently. Estimate the probability that the total of the rounded amounts differs from the true total by more than \$5.
   parts:
@@ -486,6 +481,33 @@
         var = integrate(x**2, (x, -Rational(1, 2), Rational(1, 2)))
         zz = 5/sqrt(100*var)
         return {"a": N(2*(1 - (1 + erf(zz/sqrt(2)))/2), 30)}
+
+# ─────────────── Tier 4 ───────────────
+# Rating: two separate uses of the normal distribution, the sample size for the mean and then a rare-event count over that many measurements; nearest anchor: the smallest surviving stock (1580), more.
+- id: spec.inference.sample-means.enough-measurements-and-an-outlier
+  title: "Enough Measurements for the Mean, and the Chance of an Outlier"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Each measurement of a length has a normally distributed error with mean 0 and standard deviation $\sigma$, independently. A scientist takes the smallest number of measurements for which the mean is within $0.1\sigma$ of the true length with probability at least 0.95. Find the probability that at least one of those measurements has an error larger than $3\sigma$ in size.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.646837549399', rounding: probability }
+  solution: |
+    The mean's error has standard deviation $\dfrac{\sigma}{\sqrt{n}}$. Need $0.1\sqrt{n} \ge 1.96$, so $n \ge 384.15$ and the scientist takes 385.
+
+    One measurement has $P(|\text{error}| > 3\sigma) = P(|Z| > 3) \approx 0.0027$. So
+    $$P(\text{at least one of } 385) = 1 - (1 - 0.0027)^{385} \approx 0.6468.$$
+    An outlier is more likely than not, even with careful work.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        n = ceiling(N((z/Rational(1, 10))**2, 30))
+        tail = 2*(1 - (1 + erf(3/sqrt(2)))/2)
+        return {"a": N(1 - (1 - tail)**n, 30)}
 
 # ─────────────── Tier 5 ───────────────
 # Rating: an unfamiliar setting: π estimated as 4 times a proportion of random points, so the estimate is a scaled sample mean of 0–1 values; nearest anchor: when two reflections through the origin commute (1700).
@@ -510,32 +532,6 @@
         p = pi/4
         n = 16*p*(1 - p)/Rational(1, 10000)
         return {"a": ceiling(N(n, 30))}
-
-# Rating: two separate uses of the normal distribution, the sample size for the mean and then a rare-event count over that many measurements; nearest anchor: when two reflections through the origin commute (1700).
-- id: spec.inference.sample-means.enough-measurements-and-an-outlier
-  title: "Enough Measurements for the Mean, and the Chance of an Outlier"
-  skills: { primary: spec.inference.sample-means }
-  subsection: "Probabilities for sample means"
-  rating: 1700
-  requiresCalculator: true
-  responseSkills: { calculation: 1650, reasoning: 1690 }
-  stem: |
-    Each measurement of a length has a normally distributed error with mean 0 and standard deviation $\sigma$, independently. A scientist takes the smallest number of measurements for which the mean is within $0.1\sigma$ of the true length with probability at least 0.95. Find the probability that at least one of those measurements has an error larger than $3\sigma$ in size.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '0.646837549399', rounding: probability }
-  solution: |
-    The mean's error has standard deviation $\dfrac{\sigma}{\sqrt{n}}$. Need $0.1\sqrt{n} \ge 1.96$, so $n \ge 384.15$ and the scientist takes 385.
-
-    One measurement has $P(|\text{error}| > 3\sigma) = P(|Z| > 3) \approx 0.0027$. So
-    $$P(\text{at least one of } 385) = 1 - (1 - 0.0027)^{385} \approx 0.6468.$$
-    An outlier is more likely than not, even with careful work.
-  verify: |
-    def answers():
-        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
-        n = ceiling(N((z/Rational(1, 10))**2, 30))
-        tail = 2*(1 - (1 + erf(3/sqrt(2)))/2)
-        return {"a": N(1 - (1 - tail)**n, 30)}
 
 # Rating: an insurance premium from a tail probability of a total over 10 000 policies: the count as a sample mean of 0–1 claims, a 99.9% quantile, then per-policy; nearest anchor: squares have an odd number of divisors (1760), less.
 - id: spec.inference.sample-means.insurance-premium
