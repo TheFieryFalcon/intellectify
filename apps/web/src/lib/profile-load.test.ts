@@ -95,9 +95,9 @@ describe("one-off XP", () => {
     expect(await store.grantTutorial("specialist", "spec.combinatorics.pascal")).toBe(27);
     expect(await store.grantTutorial("specialist", "spec.combinatorics.pascal")).toBe(0);
     expect([await store.grantPost(), await store.grantPost(), await store.grantPost(), await store.grantPost()]).toEqual([13, 13, 13, 0]);
-    expect(await store.grantWritten("proof-1", 3, 1)).toBe(48);
-    expect(await store.grantWritten("proof-1", 3, 1)).toBe(10); // a repeat earns a fifth
-    expect(await store.grantWritten("proof-2", 4, 0.5)).toBe(32);
+    expect(await store.grantWritten("proof-1", 3, 1)).toBe(45);
+    expect(await store.grantWritten("proof-1", 3, 1)).toBe(9); // a repeat earns a fifth
+    expect(await store.grantWritten("proof-2", 4, 0.5)).toBe(65);
   });
 });
 

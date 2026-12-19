@@ -35,17 +35,26 @@ describe("level curve", () => {
 });
 
 describe("XP sources", () => {
-  it("pays more for harder questions and a little for effort", () => {
-    expect([1, 2, 3, 4, 5].map((t) => XP.question(t, 1))).toEqual([7, 11, 16, 24, 40]);
-    expect(XP.question(4, 0)).toBe(3);
-    expect(XP.question(3, 0.5)).toBe(8);
+  it("pays by usual solve time, about 6 XP a minute at every tier (SPEC §4, §12.4)", () => {
+    expect([1, 2, 3, 4, 5].map((t) => XP.question(t, 1))).toEqual([2, 6, 20, 60, 120]);
+    expect([1, 2, 3, 4, 5].map((t) => XP.freeResponse(t, 1))).toEqual([6, 20, 45, 130, 300]);
+    // Minutes per question at the middle of each tier's usual time.
+    const minutes = [0.25, 1, 3.5, 10, 20];
+    for (const [i, m] of minutes.entries()) expect(XP.question(i + 1, 1) / m).toBeGreaterThanOrEqual(5.5);
+    for (const [i, m] of minutes.entries()) expect(XP.question(i + 1, 1) / m).toBeLessThanOrEqual(8);
+  });
+  it("pays a tenth for a wrong answer, at least 1, and never less for a partly right one", () => {
+    expect([1, 2, 3, 4, 5].map((t) => XP.question(t, 0))).toEqual([1, 1, 2, 6, 12]);
+    expect(XP.question(3, 0.5)).toBe(10);
+    expect(XP.question(4, 0.05)).toBe(6);
+    expect(XP.question(6, 1)).toBe(120);
   });
   it("pays two thirds of the earlier values (SPEC §12.4)", () => {
     expect([XP.tutorialFirstRead, XP.sectionQuiz, XP.unitQuiz, XP.sectionChallenge, XP.monthlyMilestone]).toEqual([27, 33, 67, 133, 67]);
     expect([XP.discussionPost, XP.confirmedReport, XP.firstVisitOfDay]).toEqual([13, 33, 13]);
     expect([1, 2, 3, 4, 5].map((r) => XP.rankUp(r))).toEqual([27, 53, 107, 187, 333]);
     expect([1, 3, 5].map((t) => XP.daily(t))).toEqual([27, 40, 53]);
-    expect(XP.freeResponse(3, 1)).toBe(48);
+    expect(XP.freeResponse(3, 1)).toBe(45);
     expect(XP.achievement(30)).toBe(80);
   });
 });

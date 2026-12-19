@@ -503,7 +503,7 @@ export class ProfileStore {
   }
 
   /**
-   * XP for a marked written answer (SPEC §12.4: 16 × tier × rubric score, the score taking the kept
+   * XP for a marked written answer (SPEC §12.4: the tier's written XP × rubric score, the score taking the kept
    * submission's credit). Answered again within 30 days: a fifth, whatever the numbers. After that, full.
    */
   async grantWritten(questionId: string, tier: number, score: number): Promise<number> {

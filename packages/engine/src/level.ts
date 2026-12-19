@@ -72,19 +72,26 @@ export function levelProgress(xp: number): LevelProgress {
 /* ───────────────────────── XP sources (SPEC §12.4, starting values) ───────────────────────── */
 // Every source was cut to two thirds of its earlier value (rounded); Lemmas follow XP, so they fell too.
 
-const CORRECT_XP: Record<number, number> = { 1: 7, 2: 11, 3: 16, 4: 24, 5: 40 };
+// Question XP follows the usual solve times (SPEC §4), about 6 XP a minute at every tier.
+const CORRECT_XP: Record<number, number> = { 1: 2, 2: 6, 3: 20, 4: 60, 5: 120 };
+const WRITTEN_XP: Record<number, number> = { 1: 6, 2: 20, 3: 45, 4: 130, 5: 300 };
 const RANK_UP_XP: Record<number, number> = { 1: 27, 2: 53, 3: 107, 4: 187, 5: 333 };
-const EFFORT_XP = 3;
+
+/** Tiers above 5 (monthly problems) pay as Tier 5. */
+const tierKey = (tier: number) => Math.min(Math.max(Math.round(tier), 1), 5);
+const correctXp = (tier: number) => CORRECT_XP[tierKey(tier)] ?? 120;
+/** XP for a wrong or given-up answer: a tenth of a correct one, at least 1. */
+const effortXp = (tier: number) => Math.max(1, Math.round(correctXp(tier) / 10));
 
 export const XP = {
   /** A resolved auto-marked question. `outcome` > 0 counts as correct, scaled by credit. */
   question(tier: number, outcome: number): number {
-    if (outcome <= 0) return EFFORT_XP;
-    return Math.max(EFFORT_XP, Math.round((CORRECT_XP[Math.min(tier, 5)] ?? 40) * outcome));
+    if (outcome <= 0) return effortXp(tier);
+    return Math.max(effortXp(tier), Math.round(correctXp(tier) * outcome));
   },
   /** A marked free-response answer with rubric score s ∈ [0, 1]. */
   freeResponse(tier: number, s: number): number {
-    return Math.round(16 * tier * s);
+    return Math.round((WRITTEN_XP[tierKey(tier)] ?? 300) * s);
   },
   tutorialFirstRead: 27,
   sectionQuiz: 33,

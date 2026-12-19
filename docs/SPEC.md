@@ -1183,8 +1183,8 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 
 | Activity | XP |
 |---|---|
-| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 7, Tier 2 → 11, Tier 3 → 16, Tier 4 → 24, Tier 5 → 40, × the outcome (so a later attempt pays less), never below 3. Wrong or given up: 3 (effort) |
-| Free-response marked | 16 × tier × rubric score; a fifth of that for a question already answered (any time) |
+| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 2, Tier 2 → 6, Tier 3 → 20, Tier 4 → 60, Tier 5 → 120, × the outcome (so a later attempt pays less), never below the effort XP. Wrong or given up (effort): a tenth of the correct XP, at least 1 (1, 1, 2, 6, 12) |
+| Free-response marked | Tier 1 → 6, Tier 2 → 20, Tier 3 → 45, Tier 4 → 130, Tier 5 → 300, × rubric score; a fifth of that within 30 days of the last XP for the question |
 | Read a tutorial (first time per skill; re-reads earn 0) | 27, once the end is reached **and** the page has been in view for the tutorial's reading time at 600 words a minute (maths counts as one word, diagrams none), so scrolling straight to the end earns nothing |
 | Finish a section quiz / unit quiz | +33 / +67 bonus |
 | Finish a Section Challenge | +133 bonus |
@@ -1200,7 +1200,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | First visit of the day | 13 |
 
 **Rules.**
-- **XP per minute is roughly the same across tiers.** A Tier 4 question takes longer than a Tier 1 but pays more, so there is no XP reason to farm easy questions. Hard work is never punished.
+- **XP per minute is roughly the same across tiers:** about 6 XP a minute, from the usual solve times (§4). A Tier 4 question takes about 40 times as long as a Tier 1 and pays 30 times as much, so there is no XP reason to farm easy questions. Hard work is never punished.
 - **Repeats (implemented):** within 30 days of the last XP for a question, an auto-marked question answered again with **the same numbers and words** earns nothing, and with **a different variant or word pick** earns half; a written question answered again earns **a fifth**, whatever the numbers. After 30 days, full XP again. A question with one fixed form has one generation. A resubmission is the same answer, not a repeat: it pays once, on the kept score. A tutorial pays once.
 - **Daily caps on quick or social sources:** discussion posts as above, and Race XP for at most 10 games a day.
 - XP never decreases.
