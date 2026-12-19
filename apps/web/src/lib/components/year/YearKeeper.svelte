@@ -5,7 +5,6 @@
    */
   import { celebrate } from "$lib/celebrations.svelte";
   import { loadCourse } from "$lib/content";
-  import { ENROLLED_COURSES } from "$lib/iterate.svelte";
   import { profileFor, type ProfileStore } from "$lib/profile.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
   import { buildYearReview } from "$lib/yearReview";
@@ -26,7 +25,7 @@
 
   async function keep(p: ProfileStore, uid: string) {
     // The calendars come with the course bundle; without them, the school year can't be told.
-    await loadCourse(fetch, ENROLLED_COURSES[0]!.id);
+    await loadCourse(fetch, p.defaultCourse);
     const stored = storedYear(p.profile);
     if (!stored) return;
     const step = advance(stored, schoolYearNow(), totalsOf(p.profile));
@@ -42,10 +41,10 @@
     for (let i = 0; !economy.loaded && i < 150; i++) await new Promise((r) => setTimeout(r, 200));
     if (!economy.loaded) return;
     const courses = await Promise.all(
-      ENROLLED_COURSES.map(async (c) => {
-        const store = courseProgress(c.id)!;
+      p.enrolled.map(async (id) => {
+        const store = courseProgress(id)!;
         await store.ready;
-        return { bundle: await loadCourse(fetch, c.id), store };
+        return { bundle: await loadCourse(fetch, id), store };
       }),
     );
     if (economy.failed || courses.some((c) => c.store.failed) || p.failed) return;

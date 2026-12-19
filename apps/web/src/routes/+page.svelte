@@ -11,14 +11,17 @@
   import { computeRollups } from "$lib/practice";
   import { progressFromPublic } from "$lib/public";
   import { session } from "$lib/session.svelte";
+  import { profileFor } from "$lib/profile.svelte";
+  import { defaultCourseId } from "$lib/courses";
   import { SITE, SITE_TITLE, siteJsonLd } from "$lib/seo";
   import { hasTopic, topicPath } from "$lib/topics";
   import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
 
-  // One course for now: go straight to its map.
+  // Signed in: straight to the default course's map (SPEC §2.2), once the profile says which it is.
+  const profile = $derived(profileFor(session.backend, session.user));
   $effect(() => {
-    if (session.user) goto("/specialist", { replaceState: true });
+    if (session.user && profile?.loaded) goto(`/${profile.failed ? defaultCourseId(null) : profile.defaultCourse}`, { replaceState: true });
   });
 
   // From the content files, loaded at build time (+page.ts), so the built page has them.

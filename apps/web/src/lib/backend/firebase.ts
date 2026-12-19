@@ -20,6 +20,7 @@ import {
 import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, deleteField, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
+import { loadCourseIndex } from "../courses";
 import { OWNER_UIDS } from "./context";
 import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
 
@@ -108,7 +109,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
 
   /** Everything an anonymous account holds, read while still signed in to it (SPEC §2.1a). */
   async function exportAccount(uid: string) {
-    const courses = ((await fetch("/content/index.json").then((r) => (r.ok ? r.json() : []))) as { id: string }[]).map((c) => c.id);
+    const courses = (await loadCourseIndex(fetch)).map((c) => c.id);
     const [profile, jobs, perCourse] = await Promise.all([
       api.loadProfile(uid),
       api.loadMarkingJobs(uid),
@@ -121,7 +122,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
   async function importInto(uid: string, from: Awaited<ReturnType<typeof exportAccount>>) {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(new Date());
     const merged = mergeProfile(await api.loadProfile(uid), from.profile, day);
-    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, yearGroup: merged.yearGroup, hideYear12: merged.hideYear12, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {} })), { merge: true });
+    await setDoc(doc(db, "users", uid), JSON.parse(JSON.stringify({ xp: merged.xp, questionXpAt: merged.questionXpAt, placement: merged.placement, yearGroup: merged.yearGroup, hideYear12: merged.hideYear12, daily: merged.daily, stats: merged.stats, peeks: merged.peeks ?? {}, iterate: merged.iterate ?? {}, courses: merged.courses, defaultCourse: merged.defaultCourse })), { merge: true });
     for (const { c, progress, achievements } of from.perCourse) {
       const changes = mergeProgress(await api.loadProgress(uid, c), progress);
       if (Object.keys(changes.skills).length || Object.keys(changes.responseSkills).length) await api.saveResult(uid, c, changes, null);

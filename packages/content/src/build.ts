@@ -42,6 +42,10 @@ export interface BundleSection {
 export interface CourseBundle {
   id: string;
   name: string;
+  /** The short name for menus ("Specialist"). */
+  shortName: string;
+  /** Where the course sits in course lists (SPEC §2.2): lower first. */
+  order: number;
   versions: { year: number; id: string; effectiveFrom: string }[];
   units: { number: number; year: number; sections: BundleSection[] }[];
   responseSkills: { id: string; name: string }[];
@@ -392,6 +396,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
     const course: CourseBundle = {
       id: manifest.id,
       name: manifest.name,
+      shortName: manifest.shortName,
+      order: manifest.order,
       versions: versions.map((v) => ({ year: v.year, id: v.id, effectiveFrom: v.source.effectiveFrom })),
       responseSkills,
       schedules,
@@ -465,6 +471,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
     }
     bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly, pastPapers });
   }
+  // Course lists follow each course's `order` (SPEC §2.2), not folder names.
+  bundles.sort((a, b) => a.course.order - b.course.order || a.course.id.localeCompare(b.course.id));
   const achievements = loadAchievements(contentDir, errors);
   const skillIds = new Set(bundles.flatMap((b) => b.course.units.flatMap((u) => u.sections.flatMap((s) => s.skills.map((k) => k.id)))));
   const economy = loadEconomy(contentDir, skillIds, achievements, errors, warnings);

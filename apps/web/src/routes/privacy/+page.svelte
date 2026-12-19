@@ -4,7 +4,7 @@
    * since Google's sign-in screen and the login page link to it. Keep it in step with what the app
    * stores and sends (SPEC §10, §12.2, §14, §17.3); change UPDATED with every edit.
    */
-  const UPDATED = "13 December 2026";
+  const UPDATED = "19 December 2026";
   const CONTACT = "privacy@intellectify.net";
 </script>
 
@@ -30,6 +30,8 @@
     </dd>
     <dt>Placement</dt>
     <dd>Your most recent maths mark and which year and course it's from, to choose your starting questions.</dd>
+    <dt>Courses</dt>
+    <dd>The courses you've signed up to and which one opens when you sign in.</dd>
     <dt>Progress</dt>
     <dd>
       Which questions you've answered and how you did, your skill ratings and ranks, XP, achievements, daily streak, Lemmas and rewards,

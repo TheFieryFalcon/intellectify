@@ -4,12 +4,6 @@
 import type { AnswerMode } from "@intellectify/engine";
 import type { ProfileStore } from "./profile.svelte";
 
-/**
- * Courses the student is enrolled in, for the per-course switch. Enrollment isn't built yet: Specialist is
- * the only course, so everyone is in it.
- */
-export const ENROLLED_COURSES: readonly { id: string; name: string }[] = [{ id: "specialist", name: "Specialist" }];
-
 /** The rules a new question in this course is served under, from the student's setting. */
 export const answerModeFor = (profile: ProfileStore | null | undefined, course: string): AnswerMode => (profile?.iterateOn(course) ? "iterate" : "normal");
 

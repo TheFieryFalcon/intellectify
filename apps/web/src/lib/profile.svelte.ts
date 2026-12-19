@@ -12,6 +12,7 @@ import { loadBannedWords, safeName } from "./moderation";
 import { nextStreak } from "./daily";
 import { setStartTiers } from "./practice";
 import { activePeek, addPeek, clearPeek, setPeekSource } from "./peeks.svelte";
+import { defaultCourseId, enrolledIds, withCourse, withDefault } from "./courses";
 
 /** Today's date in Perth (YYYY-MM-DD): days roll over at local midnight for WA students. */
 export const perthDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(d);
@@ -307,6 +308,39 @@ export class ProfileStore {
     const iterate = { ...this.profile.iterate, [course]: { on, at: Date.now() } };
     this.profile = { ...this.profile, iterate };
     await this.backend.saveSettings(this.user.uid, { iterate });
+  }
+
+  /** The courses the student is signed up to (SPEC §2.2). */
+  get enrolled(): string[] {
+    return enrolledIds(this.profile);
+  }
+  /** The course that opens after sign-in (SPEC §2.2). */
+  get defaultCourse(): string {
+    return defaultCourseId(this.profile);
+  }
+
+  /** Sign up to or leave a course (Settings or onboarding). The last course can't be left. */
+  async setEnrolled(course: string, on: boolean) {
+    const next = withCourse(this.profile, course, on);
+    if (!next) throw new Error("Keep at least one course");
+    await this.saveCourses(next);
+  }
+
+  /** Make a course the default, signing up to it if needed. */
+  async setDefaultCourse(course: string) {
+    await this.saveCourses(withDefault(this.profile, course));
+  }
+
+  /** Onboarding: the courses chosen, the first of them the default. */
+  async chooseCourses(courses: string[]) {
+    if (!courses.length) throw new Error("Choose at least one course");
+    await this.saveCourses({ courses, defaultCourse: courses[0]! });
+  }
+
+  private async saveCourses(next: Required<Pick<Profile, "courses" | "defaultCourse">>) {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    this.profile = { ...this.profile, ...next };
+    await this.backend.saveSettings(this.user.uid, next);
   }
 
   /** The monthly problems' honor pledge (SPEC §8.6), agreed once before the first submission. */

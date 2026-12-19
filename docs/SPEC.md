@@ -15,6 +15,7 @@
   - [1.3 Course roadmap](#13-course-roadmap)
 - [2. Users](#2-users)
   - [2.1a Trying it anonymously](#21a-trying-it-anonymously)
+  - [2.2 Courses and sign-up](#22-courses-and-sign-up)
 - [3. Curriculum structure](#3-curriculum-structure)
   - [3.1 Tutorials](#31-tutorials)
   - [3.2 Skill sizes](#32-skill-sizes)
@@ -171,6 +172,15 @@ Sign-in uses **Google** or **email and password** (Firebase Auth, project `intel
 - **Limit: 5 questions.** Once an anonymous account has answered 5 questions (resolved in any mode, or written answers submitted for marking), the next question opens a **Keep your progress** dialog that can't be closed: continue with Google, sign up with email, or log in. Pages without a question (the map, leaderboards, tutorials) stay open. The count is kept in the browser as each answer lands, so a reload doesn't reset it.
 - **Progress comes along.** Signing up (Google or email) adds the login to the anonymous account, so the account and all its data stay as they are. Logging in to an account that already exists (or choosing a Google account that already has one) merges the anonymous progress into it: per skill, the state with more resolved questions wins; XP and problem counts add up; earned achievements combine; written answers and their marks are copied; the account keeps its own placement, daily record and name. The anonymous account's data is left behind, unused. The page then reloads as the permanent account.
 - **Deploy previews have no limit**, for testing (Cloudflare Workers Builds of any branch but `main`; §17.1a).
+
+### 2.2 Courses and sign-up
+- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2). A course with no questions yet still has its map; the home page (§16.5b) shows only courses with questions.
+- **Signing up:** a student is signed up to one or more courses, stored on the profile as `courses` (in sign-up order) with a `defaultCourse`. Students who joined before sign-up existed are in Specialist alone.
+- **The default course** opens after sign-in and from the home page, comes first in the header and sets the course leaderboard's first course. Leaving the default course makes the first remaining one the default. A student can't leave their last course.
+- **What it changes:** the header links (one per course signed up to, default first), Iterate Mode (one switch per course signed up to, §6.4), the course leaderboard's first course, and the courses WACE Rewind counts (§5.3a). It never locks anything: any course still opens by its address, like prerequisites (§3).
+- **Onboarding** asks after the maths mark (§16.5), starting from a guess from where the mark is from: a Specialist mark picks Specialist and Methods (SCSA requires Methods alongside Specialist), a Methods mark picks Methods, a Year 10 mark picks Specialist. The first chosen, in course order, is the default. With one course on the site the step is skipped.
+- **Settings › Courses:** a checkbox per course on the site ("No questions yet" beside a course still being written), and **Default course** once more than one is chosen, with a (?) tip: "Opens after you sign in".
+- **Claiming an anonymous account** (§2.1a): the account keeps its own courses; one without any takes the anonymous account's.
 
 ---
 
@@ -476,7 +486,7 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 ### 6.4 Iterate Mode (implemented)
 A per-course setting for students who find attempt limits stressful (full rules and rationale: `docs/proposal-iterate-mode.md`).
 - **Where:** skill practice and shared problems only. Revision, quizzes, Challenges, the daily, monthly problems and competitive play keep their own rules.
-- **Setting:** **Settings › General › Iterate Mode (Specialist)**, one checkbox per enrolled course (Specialist for now), default off, and asked once in onboarding. Both describe it as "Unlimited attempts, but every part must be right" (in Settings, in the checkbox's (?) tip). Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
+- **Setting:** **Settings › General › Iterate Mode (Specialist)**, one checkbox per course signed up to (§2.2), default off, and asked once in onboarding (for every course chosen there). Both describe it as "Unlimited attempts, but every part must be right" (in Settings, in the checkbox's (?) tip). Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
 - **Locked per question:** read when a question is served and kept with the remembered current question (§16.4d) until it's answered. A change applies from the next question.
 - **Auto-marked:** no **Give up**; unlimited attempts per part. Credit follows the tier's table (§6.2), then keeps falling ×0.9 per attempt to a floor of 0.2. MCQ and multi-select get at most options − 1 attempts, then resolve at the floor (tried MCQ choices are greyed out). An answer the same as an earlier wrong one in that part says **Already tried** and uses no attempt. Wrong attempts say the checker's message and the attempt number ("Not correct. Attempt 4").
 - **θ:** the update is computed as usual, then scaled by its sign: **gains × 0.5, losses × 0.25**, for every skill the question touches (primary, secondary, response skills). Rank gates are unchanged (outcome > 0.6), so Tiers 1–3 count only first-try solves, Tier 4 attempts 1–2 and Tier 5 attempts 1–5. Selection is unchanged.
@@ -1983,7 +1993,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 - **Logo:** Euclid's *Elements* I.1, the first proposition of the first mathematics text: two compass arcs raise an equilateral triangle on a given line, and the triangle's three corners make ∴ (therefore). It stands for building from first principles and reasoning to a conclusion, not recall. In the header it sits before the name in the accent color, so dark mode and an equipped color theme recolor it (`lib/components/Logo.svelte`). The favicon is the same drawing in white on an accent-blue (#3157c8) rounded tile (`static/favicon.svg`); `scripts/make-icons.mjs` renders `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180) and the 192 and 512 icons in `site.webmanifest` from it. `static/logo.svg` is the mark alone, in accent blue.
 
 ### 16.2 Home = the tech tree
-- After login, the student lands **directly on the course tech tree**. A course switcher sits at the top.
+- After login, the student lands **directly on the tech tree of their default course** (§2.2). The header links each course they're signed up to.
 - **Vertical tech tree** (strategy-game style). The draft preview is at https://claude.ai/artifact/VhcVGyVCy3CTTMBeRBUmth.
   - **One map per course:** Year 11 sits above Year 12, and units are stacked top to bottom.
   - **Branching layout:** each unit is a layered graph (dagre-style, with crossing minimization). Sections are compound clusters drawn as soft regions, **not** linear columns, so skills branch the way their prerequisites do.
@@ -2058,11 +2068,11 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
-- **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
+- **Settings**, top to bottom: **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
 - **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
-- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
+- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Your courses** (§2.2), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the default course's map. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
@@ -2140,7 +2150,7 @@ Answer checking, θ updates, rank, gate and roll-up computation, question select
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4), year group and WACE Rewind (§5.3a)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), courses signed up to and the default course (§2.2), total XP (§12.4), year group and WACE Rewind (§5.3a)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts

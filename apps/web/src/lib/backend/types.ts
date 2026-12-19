@@ -81,6 +81,10 @@ export interface Profile {
   peeks?: Record<string, number>;
   /** Iterate Mode per course (docs/proposal-iterate-mode.md): on or off, and when it was last changed. */
   iterate?: Record<string, IterateSetting>;
+  /** The courses the student is signed up to, in sign-up order (SPEC §2.2); missing means Specialist alone. */
+  courses?: string[];
+  /** The course that opens after sign-in (SPEC §2.2); missing, or one not signed up to, means the first course. */
+  defaultCourse?: string;
   /** When the student agreed to the monthly problems' honor pledge (SPEC §8.6); missing until then. */
   monthlyPledge?: number;
   /** Lemmas hub tab notes the student dismissed (SPEC §13.11), so they stay dismissed on every device. */
@@ -472,7 +476,7 @@ export interface Backend {
   /** Save the solution peeks (replaces the whole map). */
   savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
-  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews">>): Promise<void>;
+  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "courses" | "defaultCourse" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews">>): Promise<void>;
   /** Add a dismissed hub note to the account (only ever adds, so two devices can't undo each other). */
   dismissHubNote(uid: string, id: string): Promise<void>;
 

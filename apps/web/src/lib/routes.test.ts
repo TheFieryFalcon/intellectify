@@ -24,6 +24,6 @@ describe("public pages", () => {
   });
   it("send the student back where they were after signing in, never off the site", () => {
     expect(afterLogin("/specialist/practice/spec.geometry.logic")).toBe("/specialist/practice/spec.geometry.logic");
-    for (const bad of [null, "", "https://evil.test", "//evil.test", "/login?next=/x"]) expect(afterLogin(bad)).toBe("/specialist");
+    for (const bad of [null, "", "https://evil.test", "//evil.test", "/login?next=/x"]) expect(afterLogin(bad)).toBe("/");
   });
 });

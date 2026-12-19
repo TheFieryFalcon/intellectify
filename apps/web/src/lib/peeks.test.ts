@@ -30,6 +30,8 @@ const course: CourseBundle = {
   schedules: [],
   id: "c",
   name: "C",
+  shortName: "C",
+  order: 1,
   versions: [],
   responseSkills: [],
   units: [

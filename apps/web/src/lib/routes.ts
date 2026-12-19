@@ -22,7 +22,7 @@ export const isPreviewPath = (pathname: string) => PREVIEW.test(pathname);
  */
 export const isPrerenderedPath = (pathname: string) => pathname === "/" || pathname === "/privacy" || TUTORIALS.test(pathname);
 
-/** Where the login page goes after signing in: a page on this site from ?next=, else the course map. */
+/** Where the login page goes after signing in: a page on this site from ?next=, else home, which opens the default course. */
 export function afterLogin(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/specialist";
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/";
 }

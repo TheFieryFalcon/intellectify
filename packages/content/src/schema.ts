@@ -49,6 +49,8 @@ export const CourseManifest = z.object({
   id: z.string(),
   name: z.string(),
   shortName: z.string(),
+  /** Where the course sits in course lists (SPEC §2.2): lower first. */
+  order: z.number().int().positive().default(99),
   skillIdPrefix: z.string(),
   versions: z.record(z.object({ current: z.string(), available: z.array(z.string()).min(1) })),
 });

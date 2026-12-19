@@ -11,7 +11,8 @@
   import { cleanName, NAME_MAX, nameError } from "$lib/names";
   import RankDot from "$lib/components/RankDot.svelte";
   import { RANK_FLOOR, type RankLevel } from "@intellectify/engine";
-  import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
+  import { ITERATE_FACTS } from "$lib/iterate.svelte";
+  import { courseLabel, loadCourseIndex, questionTotal, suggestedCourses, type CourseEntry } from "$lib/courses";
 
   const YEARS: { year: 11 | 12; options: { id: MarkSource; label: string }[] }[] = [
     { year: 11, options: [{ id: "y11-methods", label: "Methods" }, { id: "y11-specialist", label: "Specialist" }] },
@@ -51,12 +52,20 @@
     [5, "1700–1999", "Beyond the exam"],
     [6, "2000+", "Monthly problems"],
   ] as const;
+  /** Courses (SPEC §2.2): chosen after the maths mark, starting from a guess from where the mark is from. */
+  let courseList = $state<CourseEntry[]>([]);
+  $effect(() => void loadCourseIndex(fetch).then((l) => (courseList = l)));
+  let choosing = $state(false);
+  let chosen = $state<string[]>([]);
+  /** In course order, so the first is the default. */
+  const picked = $derived(courseList.map((c) => c.id).filter((id) => chosen.includes(id)));
+  const toggleCourse = (id: string, on: boolean) => (chosen = on ? [...chosen, id] : chosen.filter((c) => c !== id));
   /** Iterate Mode (docs/proposal-iterate-mode.md §1): asked once, after the maths mark, default off. */
   let iterating = $state(false);
   let iterateChoice = $state(false);
-  /** One step at a time: the name first (Google sign-ups), then the maths mark, Iterate Mode, then the tour. */
-  const step = $derived(touring ? "tour" : iterating ? "iterate" : needsName ? "name" : needsPlacement ? "placement" : "done");
-  const valid = $derived(step === "name" ? !nameErr : step === "placement" ? mark !== null && source !== null && studentYear !== null : true);
+  /** One step at a time: the name first (Google sign-ups), then the maths mark, courses, Iterate Mode, then the tour. */
+  const step = $derived(touring ? "tour" : iterating ? "iterate" : choosing ? "courses" : needsName ? "name" : needsPlacement ? "placement" : "done");
+  const valid = $derived(step === "name" ? !nameErr : step === "placement" ? mark !== null && source !== null && studentYear !== null : step === "courses" ? picked.length > 0 : true);
   const invalid = $derived(text.trim() !== "" && mark === null);
 
 
@@ -71,12 +80,26 @@
     } else if (step === "placement") {
       await profile.setYearGroup({ year: studentYear!, schoolYear: schoolYearNow(), start: totalsOf(profile.profile) }).catch(() => {});
       await profile.setPlacement({ mark: mark!, source: source!, tiers: { ...placementTiers(mark!, source!) }, at: Date.now() });
+      const list = await loadCourseIndex(fetch);
+      courseList = list;
+      chosen = suggestedCourses(source, list.map((c) => c.id));
       saving = false;
+      // With one course on the site there's nothing to choose.
+      if (list.length > 1) choosing = true;
+      else {
+        if (chosen.length) await profile.chooseCourses(chosen).catch(() => {});
+        iterating = true;
+      }
+      return;
+    } else if (step === "courses") {
+      await profile.chooseCourses(picked).catch(() => {});
+      saving = false;
+      choosing = false;
       iterating = true;
       return;
     } else if (step === "iterate") {
-      // The same switch as Settings, one per enrolled course.
-      if (iterateChoice) await Promise.all(ENROLLED_COURSES.map((c) => profile.setIterate(c.id, true))).catch(() => {});
+      // The same switch as Settings, one per course signed up to.
+      if (iterateChoice) await Promise.all(profile.enrolled.map((id) => profile.setIterate(id, true))).catch(() => {});
       saving = false;
       iterating = false;
       touring = true;
@@ -131,7 +154,7 @@
         </div>
       {/key}
     {:else}
-    <h1>{step === "iterate" ? "Iterate Mode" : step === "placement" && session.user?.google ? "Your maths mark" : "Welcome"}</h1>
+    <h1>{step === "iterate" ? "Iterate Mode" : step === "courses" ? "Your courses" : step === "placement" && session.user?.google ? "Your maths mark" : "Welcome"}</h1>
     {/if}
 
     {#if step === "name"}
@@ -140,6 +163,23 @@
         <input id="name" class="name" type="text" autocomplete="nickname" maxlength={NAME_MAX} bind:value={name} aria-invalid={!!nameErr && name.trim() !== ""} />
         {#if nameErr && name.trim() !== ""}<p class="err">{nameErr}</p>{:else}<p class="hint">Shown on leaderboards and in discussions</p>{/if}
       </div>
+    {/if}
+
+    {#if step === "courses"}
+      <fieldset class="field">
+        <legend>Courses</legend>
+        <div class="sources">
+          {#each courseList as c (c.id)}
+            <label class="source" class:on={chosen.includes(c.id)}>
+              <input type="checkbox" checked={chosen.includes(c.id)} onchange={(e) => toggleCourse(c.id, e.currentTarget.checked)} />
+              {courseLabel(c.id, courseList)}
+              {#if !questionTotal(c)}<span class="yr">No questions yet</span>{/if}
+            </label>
+          {/each}
+        </div>
+        {#if picked.length > 1}<p class="hint">{courseLabel(picked[0]!, courseList)} opens after sign-in</p>{/if}
+        <p class="hint">Changeable in Settings</p>
+      </fieldset>
     {/if}
 
     {#if step === "iterate"}

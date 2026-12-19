@@ -56,6 +56,9 @@ export function mergeProfile(target: Profile, from: Profile, day: string): Profi
     stats,
     peeks: mergePeeks(target.peeks, from.peeks),
     iterate: mergeIterate(target.iterate, from.iterate),
+    // Courses (SPEC §2.2) go with the account's own choice, like its placement.
+    courses: target.courses ?? from.courses,
+    defaultCourse: target.courses ? target.defaultCourse : from.defaultCourse,
   };
 }
 

@@ -65,5 +65,5 @@ console.log(`achievements: ${achievements.length} (${achievements.filter((a) => 
 // The course list, with each course's question count per pool (the home page shows them, SPEC §16.5b).
 writeFileSync(
   join(outDir, "index.json"),
-  JSON.stringify(bundles.map((b) => ({ id: b.course.id, name: b.course.name, questions: questionCounts(b.questions, b.sectionReviews, b.unitReviews) }))),
+  JSON.stringify(bundles.map((b) => ({ id: b.course.id, name: b.course.name, shortName: b.course.shortName, questions: questionCounts(b.questions, b.sectionReviews, b.unitReviews) }))),
 );

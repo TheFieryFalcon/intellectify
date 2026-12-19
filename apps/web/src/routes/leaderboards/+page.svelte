@@ -10,6 +10,7 @@
   import { achievementsFor } from "$lib/achievements.svelte";
   import { onFlag } from "$lib/achievements";
   import { loadCourse } from "$lib/content";
+  import { defaultCourseId, loadCourseIndex, type CourseEntry } from "$lib/courses";
   import { profileFor } from "$lib/profile.svelte";
   import { dayBefore } from "$lib/activity";
   import Title from "$lib/components/economy/Title.svelte";
@@ -28,8 +29,10 @@
   const myBan = $derived(activeBan(bans, session.user?.uid));
   let readAt = $state<number | null>(null);
 
-  let courses = $state<{ id: string; name: string }[]>([]);
-  $effect(() => void fetch("/content/index.json").then((r) => (r.ok ? r.json() : [])).then((c) => (courses = c)));
+  let courses = $state<CourseEntry[]>([]);
+  $effect(() => void loadCourseIndex(fetch).then((c) => (courses = c)));
+  /** The course board opens on the student's default course (SPEC §2.2). */
+  const viewer = $derived(profileFor(session.backend, session.user));
 
   async function load(force = false) {
     if (!session.backend) return;
@@ -47,7 +50,7 @@
   });
 
   const board = $derived<BoardId>((BOARDS.find((b) => b.id === page.url.searchParams.get("b"))?.id ?? "xp") as BoardId);
-  const course = $derived(page.url.searchParams.get("course") ?? courses[0]?.id ?? "specialist");
+  const course = $derived(page.url.searchParams.get("course") ?? (viewer?.loaded ? viewer.defaultCourse : (courses[0]?.id ?? defaultCourseId(null))));
   const groups = [...new Set(BOARDS.map((b) => b.group))];
   const group = $derived(BOARDS.find((b) => b.id === board)!.group);
   const inGroup = $derived(BOARDS.filter((b) => b.group === group));
