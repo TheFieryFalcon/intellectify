@@ -136,6 +136,14 @@ describe("the constant e after a digit (not scientific notation)", () => {
     expect(ok({ type: "numeric", key: "2e + 1" }, "20")).toBe(false);
     expect(ok({ type: "numeric", key: "\\frac{e^2}{2}" }, "0.5e^2")).toBe(true);
   });
+
+  it("reads a digit before e^{...} in expressions as a multiple (Methods derivatives)", () => {
+    const key: AnswerSpec = { type: "expression", key: "6e^{2x} - 2", vars: { x: { domain: [-2, 2] } } };
+    expect(ok(key, "6e^{2x}-2")).toBe(true);
+    expect(ok(key, "2(3e^{2x}-1)")).toBe(true);
+    expect(ok(key, "6e^{2x}+2")).toBe(false);
+    expect(ok({ type: "expression", key: "x e^{x} + 2e", vars: { x: { domain: [-2, 2] } } }, "2e + xe^x")).toBe(true);
+  });
 });
 
 describe("complex numbers", () => {
