@@ -30,7 +30,7 @@ That says $\bar{z}$ is a root too. So if $p + qi$ is a root of a real quadratic,
 $$az^2 + bz + c = a(z - \alpha)(z - \beta).$$
 Once complex numbers are allowed, every real quadratic splits into linear factors like this. For example, $z^2 + 4$ has roots $\pm 2i$, so $z^2 + 4 = (z - 2i)(z + 2i)$.
 
-**Sum and product of roots.** Expanding the factors, $(z - \alpha)(z - \beta) = z^2 - (\alpha + \beta)z + \alpha\beta$. Comparing with $z^2 + \dfrac{b}{a}z + \dfrac{c}{a}$:
+**Sum and product of roots.** Expanding the factors, $(z - \alpha)(z - \beta) = z^2 - (\alpha + \beta)z + \alpha\beta$. Dividing $az^2 + bz + c = a(z - \alpha)(z - \beta)$ through by $a$ gives $z^2 + \dfrac{b}{a}z + \dfrac{c}{a} = z^2 - (\alpha + \beta)z + \alpha\beta$. Matching the coefficient of $z$ and the constant term:
 - the sum of the roots is $\alpha + \beta = -\dfrac{b}{a}$;
 - the product of the roots is $\alpha\beta = \dfrac{c}{a}$.
 

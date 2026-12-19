@@ -39,7 +39,7 @@ For example, $3 \mid 12$ because $12 = 4 \times 3$, and 17 leaves remainder 2 on
 - if $n = 2k$, then $n^2 = 4k^2$, which leaves remainder 0;
 - if $n = 2k + 1$, then $n^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1$, which leaves remainder 1.
 
-**Consecutive integers.** Among any $m$ consecutive integers, exactly one is divisible by $m$, because their remainders on division by $m$ are all different. So the product of two consecutive integers is always even, and the product of three consecutive integers is divisible by both 2 and 3.
+**Consecutive integers.** Among any $m$ consecutive integers, exactly one is divisible by $m$. Each step from one integer to the next adds 1 to the remainder, going back to 0 after $m - 1$. So $m$ consecutive integers take each of the $m$ remainders $0, 1, \ldots, m - 1$ exactly once, and exactly one of them has remainder 0. For example, 7, 8, 9 leave remainders 1, 2, 0 on division by 3. So the product of two consecutive integers is always even, and the product of three consecutive integers is divisible by both 2 and 3.
 
 **Rational numbers.** A **rational number** is one that can be written as $\dfrac{p}{q}$ with $p$ and $q$ integers and $q \ne 0$. Adding, subtracting, multiplying or dividing (by a nonzero number) two rationals gives a rational. For example, $\dfrac{a}{b} + \dfrac{c}{d} = \dfrac{ad + bc}{bd}$, and the top and bottom are integers with $bd \ne 0$. An **irrational number** is a real number that is not rational, such as $\sqrt{2}$ or $\pi$. To prove a number is irrational, assume it is rational and reach a contradiction (see the next tutorial).
 
