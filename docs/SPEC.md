@@ -1876,7 +1876,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Scientific Revolution | 250 | Printing Press | **Science victory:** you win the moment you research it |
 
 **Alliances** (needs Embassies).
-- **Who:** both players need Embassies, and their lands must touch: neighboring regions, or across a lake or sea if either has Navigation.
+- **Who:** both players need Embassies, and their troops must touch: each has troops in a region next to one where the other has troops (across a lake or sea counts if either has Navigation).
 - **Terms:** the proposal sets how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
   - **Stake:** troops each ally puts up, held aside while the alliance lasts;
   - **Infamy:** 0–6 turns.
