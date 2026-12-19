@@ -22,9 +22,12 @@ A **rational function** is one polynomial divided by another: $y = \dfrac{P(x)}{
 
 A graph may cross its horizontal asymptote at moderate $x$; it only approaches it far out. Solve $y = c$ to check.
 
-**Oblique asymptotes.** If the top's degree is one more than the bottom's, divide to write $y = mx + c + \dfrac{R(x)}{Q(x)}$, where the remainder $R$ has lower degree than $Q$. As $x$ grows, the fraction approaches 0, so the graph approaches the line $y = mx + c$, an **oblique asymptote**. For example,
-$$\frac{x^2 + 1}{x - 1} = x + 1 + \frac{2}{x - 1},$$
-since $(x - 1)(x + 1) + 2 = x^2 + 1$. So the oblique asymptote is $y = x + 1$, and the vertical asymptote is $x = 1$.
+**Oblique asymptotes.** If the top's degree is one more than the bottom's, divide to write $y = mx + c + \dfrac{R(x)}{Q(x)}$, where the remainder $R$ has lower degree than $Q$. As $x$ grows, the fraction approaches 0, so the graph approaches the line $y = mx + c$, an **oblique asymptote**. For example, to divide $x^2 + 1$ by $x - 1$, build the top from multiples of $x - 1$, one term at a time:
+- $x(x - 1) = x^2 - x$ matches the $x^2$. What is left is $(x^2 + 1) - (x^2 - x) = x + 1$.
+- $1(x - 1) = x - 1$ matches the $x$. What is left is $(x + 1) - (x - 1) = 2$.
+
+So $x^2 + 1 = (x - 1)(x + 1) + 2$, and dividing by $x - 1$,
+$$\frac{x^2 + 1}{x - 1} = x + 1 + \frac{2}{x - 1}.$$ So the oblique asymptote is $y = x + 1$, and the vertical asymptote is $x = 1$.
 
 ```diagram
 view: [-5, 7, -7, 9]
@@ -42,7 +45,7 @@ The extra term $\dfrac{2}{x - 1}$ also says where the graph is: above the asympt
 
 **Intercepts.** The $y$-intercept is $y$ at $x = 0$. The $x$-intercepts are the zeros of the top (that don't cancel).
 
-**Sign.** $y$ can change sign only at a zero of the top or a vertical asymptote. Mark these on a number line and test one value in each interval. Solving a rational inequality such as $\dfrac{x + 1}{x - 2} \le 0$ uses the same sign diagram. Don't multiply both sides by the bottom, whose sign you don't know.
+**Sign.** $y$ can change sign only at a zero of the top or a vertical asymptote. Mark these on a number line and test one value in each interval. Solving a rational inequality uses the same sign diagram. For example, for $\dfrac{x + 1}{x - 2} \le 0$, the key values are $x = -1$ (a zero, so included) and $x = 2$ (an asymptote, so excluded). Testing $x = -2$, $0$ and $3$ gives $\dfrac{-1}{-4} > 0$, $\dfrac{1}{-2} < 0$ and $\dfrac{4}{1} > 0$, so the solution is $-1 \le x < 2$. Don't multiply both sides by the bottom, whose sign you don't know.
 
 **Turning points.** Use calculus: differentiate (the quotient rule, or the divided form) and solve $y' = 0$. For $y = x + 1 + \dfrac{2}{x - 1}$: $y' = 1 - \dfrac{2}{(x - 1)^2} = 0$ gives $(x - 1)^2 = 2$, so $x = 1 \pm \sqrt{2}$.
 
@@ -66,7 +69,7 @@ Find the asymptotes and intercepts of $y = \dfrac{2x - 6}{x + 1}$.
 ### Example 2
 Find the oblique asymptote of $y = \dfrac{2x^2 - x + 3}{x + 1}$.
 
-1. Divide: $2x^2 - x + 3 = (x + 1)(2x - 3) + 6$. Check: $(x + 1)(2x - 3) = 2x^2 - x - 3$, and adding 6 gives the top. ✓
+1. Divide by $x + 1$, one term at a time. $2x(x + 1) = 2x^2 + 2x$ leaves $(2x^2 - x + 3) - (2x^2 + 2x) = -3x + 3$. Then $-3(x + 1) = -3x - 3$ leaves $6$. So $2x^2 - x + 3 = (x + 1)(2x - 3) + 6$.
 2. So $y = 2x - 3 + \dfrac{6}{x + 1}$, and the oblique asymptote is $y = 2x - 3$.
 
 ## Watch out

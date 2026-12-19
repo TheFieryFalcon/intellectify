@@ -39,9 +39,16 @@ draw:
 - $|x - a| < r$: within $r$ of $a$, so $a - r < x < a + r$;
 - $|x - a| > r$: more than $r$ from $a$, so $x < a - r$ or $x > a + r$.
 
-For example, $|2x - 1| \le 7$ means $-7 \le 2x - 1 \le 7$, so $-3 \le x \le 4$.
+For example, $|2x - 1| \le 7$ means $-7 \le 2x - 1 \le 7$. Add 1 to each part, $-6 \le 2x \le 8$, then halve: $-3 \le x \le 4$.
 
 **Several absolute values.** Each $|x - a|$ changes its rule at $x = a$. Split the number line at these points, write each piece without bars, solve in each piece, and keep only the answers that lie in that piece.
+
+For example, to solve $|x - 1| + |x + 2| = 5$, split at $x = -2$ and $x = 1$:
+- For $x < -2$, both insides are negative: $-(x - 1) - (x + 2) = 5$, so $-2x - 1 = 5$ and $x = -3$. This is less than $-2$, so keep it.
+- For $-2 \le x < 1$: $-(x - 1) + (x + 2) = 5$, so $3 = 5$. No solutions here.
+- For $x \ge 1$, both insides are non-negative: $(x - 1) + (x + 2) = 5$, so $2x + 1 = 5$ and $x = 2$. Keep it.
+
+So $x = -3$ or $x = 2$.
 
 ## Method
 

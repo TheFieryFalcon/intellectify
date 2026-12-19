@@ -19,7 +19,7 @@ The inputs and outputs swap roles: the domain of $f^{-1}$ is the range of $f$, a
 
 A function that is not one-to-one has no inverse: for $g(x) = x^2$, the output 9 would have to go back to both 3 and $-3$.
 
-**Finding the rule.** Write $y = f(x)$, swap $x$ and $y$, and solve for $y$. For example, for $f(x) = 3x - 5$: $x = 3y - 5$ gives $y = \dfrac{x + 5}{3}$, so $f^{-1}(x) = \dfrac{x + 5}{3}$. Check: $f^{-1}(f(2)) = f^{-1}(1) = 2$. ✓
+**Finding the rule.** Write $y = f(x)$. The inverse takes $y$ back to $x$, so solving for $x$ gives its rule. Swapping $x$ and $y$ first, then solving for $y$, does the same thing and leaves the answer with input $x$, as usual. For example, for $f(x) = 3x - 5$: $x = 3y - 5$ gives $y = \dfrac{x + 5}{3}$, so $f^{-1}(x) = \dfrac{x + 5}{3}$. Check: $f^{-1}(f(2)) = f^{-1}(1) = 2$. ✓
 
 **Restricting the domain.** A function that fails the test can be made one-to-one by keeping only part of its domain. For $x^2$, keep $x \ge 0$: then $y = x^2$ swaps to $x = y^2$, and taking the non-negative root (since the range of the inverse is $x \ge 0$) gives $\sqrt{x}$. Keeping $x \le 0$ instead would give $-\sqrt{x}$. Choose the sign that matches the restricted domain.
 
@@ -38,7 +38,11 @@ draw:
   - { type: point, at: [2.25, 1.5], label: '(b, a)', pos: se }
 ```
 
-**Where $f$ meets $f^{-1}$.** Points of the line $y = x$ reflect to themselves, so a point of $f$ on that line is also on $f^{-1}$. For an **increasing** function, these are the only meeting points. Why: if $f(a) = f^{-1}(a) = b$ with $b > a$, then $f(b) = a$; but $f$ is increasing and $b > a$, so $f(b) > f(a) = b > a$, a contradiction (and $b < a$ fails the same way). So for increasing $f$, solve $f(x) = x$ instead of $f(x) = f^{-1}(x)$. A decreasing function can also meet its inverse off the line.
+**Where $f$ meets $f^{-1}$.** Points of the line $y = x$ reflect to themselves, so a point of $f$ on that line is also on $f^{-1}$. For an **increasing** function, these are the only meeting points. To see why, suppose the graphs meet at $(a, b)$ with $b > a$, so $f(a) = b$ and $f^{-1}(a) = b$.
+- $f^{-1}(a) = b$ means $f(b) = a$.
+- But $f$ is increasing and $b > a$, so $f(b) > f(a) = b$, which is bigger than $a$.
+
+So $f(b)$ would equal $a$ and be bigger than $a$, which is impossible. The case $b < a$ fails the same way, so $b = a$: the meeting point is on $y = x$. So for increasing $f$, solve $f(x) = x$ instead of $f(x) = f^{-1}(x)$. A decreasing function can also meet its inverse off the line.
 
 ## Method
 
@@ -55,7 +59,7 @@ $f(x) = \dfrac{x + 4}{x - 1}$, $x \ne 1$. Find $f^{-1}(x)$ and its domain.
 1. Swap: $x = \dfrac{y + 4}{y - 1}$.
 2. Solve: $x(y - 1) = y + 4$, so $xy - y = x + 4$, so $y(x - 1) = x + 4$ and $y = \dfrac{x + 4}{x - 1}$.
 3. So $f^{-1}(x) = \dfrac{x + 4}{x - 1}$: this $f$ is its own inverse.
-4. The domain of $f^{-1}$ is the range of $f$. Since $f(x) = 1 + \dfrac{5}{x - 1}$ never equals 1, it is $x \ne 1$.
+4. The domain of $f^{-1}$ is the range of $f$. Writing $x + 4 = (x - 1) + 5$ gives $f(x) = 1 + \dfrac{5}{x - 1}$. The fraction is never 0, so $f(x)$ never equals 1, and every other value is reached. So the domain of $f^{-1}$ is $x \ne 1$.
 
 ### Example 2
 $f(x) = (x + 1)^2 - 3$ with domain $x \le -1$. Find $f^{-1}(x)$ and its domain.

@@ -31,7 +31,7 @@ draw:
 - **Signs stay the same**: $\dfrac{1}{f}$ is positive exactly where $f$ is.
 - **Heights $\pm 1$ stay put**, since $\dfrac{1}{1} = 1$ and $\dfrac{1}{-1} = -1$.
 - **Turning points swap kind, at the same $x$.** Where $f$ is smallest on an interval where $f$ is positive, $\dfrac{1}{f}$ is largest, and the same for intervals where $f$ is negative. The minimum $(1, -4)$ of $f$ becomes the local maximum $\left(1, -\dfrac{1}{4}\right)$ of $\dfrac{1}{f}$.
-- **Increasing becomes decreasing** (where $f \ne 0$).
+- **Increasing becomes decreasing** (where $f \ne 0$): as a number of one sign gets bigger, its reciprocal gets smaller, for example $\dfrac{1}{2} > \dfrac{1}{3}$.
 
 ```diagram
 view: [-3, 5, -4.5, 4]
