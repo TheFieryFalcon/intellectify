@@ -72,26 +72,27 @@ export function levelProgress(xp: number): LevelProgress {
 /* ───────────────────────── XP sources (SPEC §12.4, starting values) ───────────────────────── */
 // Every source was cut to two thirds of its earlier value (rounded); Lemmas follow XP, so they fell too.
 
-// Question XP follows the usual solve times (SPEC §4), about 6 XP a minute at every tier.
-const CORRECT_XP: Record<number, number> = { 1: 2, 2: 6, 3: 20, 4: 60, 5: 120 };
-const WRITTEN_XP: Record<number, number> = { 1: 6, 2: 20, 3: 45, 4: 130, 5: 300 };
-const RANK_UP_XP: Record<number, number> = { 1: 27, 2: 53, 3: 107, 4: 187, 5: 333 };
+// Question XP follows the usual solve times (SPEC §4), and XP a minute rises with the tier: about 4 at
+// Tier 1, 5, 5.7, 6.5 and 7.5 at Tier 5, so challenging yourself pays. Rank-ups pay most at the top ranks.
+const CORRECT_XP: Record<number, number> = { 1: 1, 2: 5, 3: 20, 4: 65, 5: 150 };
+const WRITTEN_XP: Record<number, number> = { 1: 5, 2: 18, 3: 45, 4: 150, 5: 375 };
+const RANK_UP_XP: Record<number, number> = { 1: 13, 2: 27, 3: 80, 4: 240, 5: 400 };
 
 /** Tiers above 5 (monthly problems) pay as Tier 5. */
 const tierKey = (tier: number) => Math.min(Math.max(Math.round(tier), 1), 5);
-const correctXp = (tier: number) => CORRECT_XP[tierKey(tier)] ?? 120;
-/** XP for a wrong or given-up answer: a tenth of a correct one, at least 1. */
-const effortXp = (tier: number) => Math.max(1, Math.round(correctXp(tier) / 10));
+const correctXp = (tier: number) => CORRECT_XP[tierKey(tier)] ?? 150;
+/** XP for a wrong or given-up answer: a tenth of a correct one, rounded down (none at Tiers 1–2). */
+const effortXp = (tier: number) => Math.floor(correctXp(tier) / 10);
 
 export const XP = {
   /** A resolved auto-marked question. `outcome` > 0 counts as correct, scaled by credit. */
   question(tier: number, outcome: number): number {
     if (outcome <= 0) return effortXp(tier);
-    return Math.max(effortXp(tier), Math.round(correctXp(tier) * outcome));
+    return Math.max(1, effortXp(tier), Math.round(correctXp(tier) * outcome));
   },
   /** A marked free-response answer with rubric score s ∈ [0, 1]. */
   freeResponse(tier: number, s: number): number {
-    return Math.round((WRITTEN_XP[tierKey(tier)] ?? 300) * s);
+    return Math.round((WRITTEN_XP[tierKey(tier)] ?? 375) * s);
   },
   tutorialFirstRead: 27,
   sectionQuiz: 33,

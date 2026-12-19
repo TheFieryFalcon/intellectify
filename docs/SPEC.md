@@ -1183,14 +1183,14 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 
 | Activity | XP |
 |---|---|
-| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 2, Tier 2 → 6, Tier 3 → 20, Tier 4 → 60, Tier 5 → 120, × the outcome (so a later attempt pays less), never below the effort XP. Wrong or given up (effort): a tenth of the correct XP, at least 1 (1, 1, 2, 6, 12) |
-| Free-response marked | Tier 1 → 6, Tier 2 → 20, Tier 3 → 45, Tier 4 → 130, Tier 5 → 300, × rubric score; a fifth of that within 30 days of the last XP for the question |
+| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 1, Tier 2 → 5, Tier 3 → 20, Tier 4 → 65, Tier 5 → 150, × the outcome (so a later attempt pays less), never below the effort XP or 1. Wrong or given up (effort): a tenth of the correct XP, rounded down (0, 0, 2, 6, 15) |
+| Free-response marked | Tier 1 → 5, Tier 2 → 18, Tier 3 → 45, Tier 4 → 150, Tier 5 → 375, × rubric score; a fifth of that within 30 days of the last XP for the question |
 | Read a tutorial (first time per skill; re-reads earn 0) | 27, once the end is reached **and** the page has been in view for the tutorial's reading time at 600 words a minute (maths counts as one word, diagrams none), so scrolling straight to the end earns nothing |
 | Finish a section quiz / unit quiz | +33 / +67 bonus |
 | Finish a Section Challenge | +133 bonus |
 | Solve the daily problem | 20 + ⅔ × 10 × tier, rounded (on the first solve of each day's problem, per year group; solved means 100%, auto-marked or written) |
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
-| Reach a rank in a skill for the first time | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333. A response skill pays a third (9, 18, 36, 62, 111): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
+| Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
 | Play a Frontline game | 67, plus 33 for first place |
 | Play a Divide or Dare game | 27, plus 13 for a win |
@@ -1200,7 +1200,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | First visit of the day | 13 |
 
 **Rules.**
-- **XP per minute is roughly the same across tiers:** about 6 XP a minute, from the usual solve times (§4). A Tier 4 question takes about 40 times as long as a Tier 1 and pays 30 times as much, so there is no XP reason to farm easy questions. Hard work is never punished.
+- **Harder questions pay more XP per minute.** From the usual solve times (§4), a correct answer pays about 4 XP a minute at Tier 1, 5 at Tier 2, 5.7 at Tier 3, 6.5 at Tier 4 and 7.5 at Tier 5 (written answers likewise), and rank-ups pay most at Platinum and Diamond, which only Tier 4–5 solves unlock. Challenging yourself is always the faster way to level. Hard work is never punished.
 - **Repeats (implemented):** within 30 days of the last XP for a question, an auto-marked question answered again with **the same numbers and words** earns nothing, and with **a different variant or word pick** earns half; a written question answered again earns **a fifth**, whatever the numbers. After 30 days, full XP again. A question with one fixed form has one generation. A resubmission is the same answer, not a repeat: it pays once, on the kept score. A tutorial pays once.
 - **Daily caps on quick or social sources:** discussion posts as above, and Race XP for at most 10 games a day.
 - XP never decreases.

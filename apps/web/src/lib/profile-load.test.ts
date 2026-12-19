@@ -97,7 +97,7 @@ describe("one-off XP", () => {
     expect([await store.grantPost(), await store.grantPost(), await store.grantPost(), await store.grantPost()]).toEqual([13, 13, 13, 0]);
     expect(await store.grantWritten("proof-1", 3, 1)).toBe(45);
     expect(await store.grantWritten("proof-1", 3, 1)).toBe(9); // a repeat earns a fifth
-    expect(await store.grantWritten("proof-2", 4, 0.5)).toBe(65);
+    expect(await store.grantWritten("proof-2", 4, 0.5)).toBe(75);
   });
 });
 
