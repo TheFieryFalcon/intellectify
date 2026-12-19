@@ -504,6 +504,8 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Multi-part | (a)(b)(c) composed of the above, each part auto-marked |
 | Proof / free-response | LLM rubric marking (§10) |
 
+In every type, a digit followed by e means a multiple of e, never scientific notation: 3e − 2 is 3e − 2, not 0.03.
+
 Graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are handled through **feature-entry**, not drawing. **All formats are implemented.**
 
 ### 7.2 Input methods

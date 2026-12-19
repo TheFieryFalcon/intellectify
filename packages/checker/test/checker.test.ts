@@ -125,6 +125,19 @@ describe("numeric", () => {
   });
 });
 
+describe("the constant e after a digit (not scientific notation)", () => {
+  it("reads 3e − 2 as 3e − 2, in answers and keys", () => {
+    const key: AnswerSpec = { type: "numeric", key: "3e - 2" };
+    expect(ok(key, "3e^{1}-2")).toBe(true);
+    expect(ok(key, "6.1548")).toBe(false);
+    expect(ok({ type: "numeric", key: "3e - 2", places: 2 }, "6.15")).toBe(true);
+    expect(ok({ type: "numeric", key: "3e - 2" }, "0.03")).toBe(false);
+    expect(ok({ type: "numeric", key: "2e + 1" }, "1 + 2e")).toBe(true);
+    expect(ok({ type: "numeric", key: "2e + 1" }, "20")).toBe(false);
+    expect(ok({ type: "numeric", key: "\\frac{e^2}{2}" }, "0.5e^2")).toBe(true);
+  });
+});
+
 describe("complex numbers", () => {
   const z: AnswerSpec = { type: "numeric", key: "1+i" };
   it("accepts Cartesian, polar and exponential forms of the same value", () => {
