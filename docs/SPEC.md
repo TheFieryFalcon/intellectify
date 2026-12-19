@@ -1758,7 +1758,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
   - simultaneous rounds wherever possible.
 
   Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
-- **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for most live play (§4). The exceptions are the Hard minigames, which run longer and reach Tier 4 (§15.5), and Campaign, with no clock, which uses Tiers 1–5.
+- **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for most live play (§4). The exceptions are the Hard minigames, which run longer and reach Tier 4 (§15.5), and Campaign, with no clock, which uses Tiers 1–4.
 - **Difficulty is a choice, never a dominant one.** Payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
@@ -1841,38 +1841,45 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.4a Frontline Campaign (correspondence)
-An asynchronous Frontline played over days or weeks, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The maps, orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions and an empire to grow.
+An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The maps, orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, an empire to grow and a tech tree that changes how you play.
 
 **Turns.**
-- **20 turns:** 10 years of Spring and Fall orders.
-- The lobby sets a deadline per turn: 12, 24 or 48 hours. A turn resolves as soon as everyone has submitted, or at the deadline.
-- Missing orders hold, and a missed Supply earns nothing. After 3 missed turns in a row, a player's regions hold every turn until they come back.
-- **Notifications:** a **Your turn** badge in the header, plus an email when a turn resolves and 6 hours before a deadline you haven't played (off in Settings).
+- **30 turns:** 15 years of Spring and Fall orders.
+- No deadlines. A turn resolves the moment the last player submits, so a game can finish in an evening or run for weeks.
+- **Skip vote:** if one player is holding the game up, everyone else can vote to skip them. Their regions hold for that turn.
+- **Notifications:** a **Your turn** badge in the header, and a push notification when a turn resolves (opt in, off in Settings).
 
 **Supply** (each turn, in your own time)
-- Up to **3 questions** a turn, at any of Tiers 1–5, with no timer.
+- Up to **3 questions** a turn, at any of Tiers 1–4, with no timer.
 - Before each question, choose what it pays: **troops** or **Insight** (for research).
 
-  | Tier | 1 | 2 | 3 | 4 | 5 |
-  |---|---|---|---|---|---|
-  | Troops or Insight | 1 | 3 | 6 | 10 | 15 |
+  | Tier | 1 | 2 | 3 | 4 |
+  |---|---|---|---|---|
+  | Troops or Insight | 1 | 3 | 6 | 10 |
 
 - With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
 
-**Growing your empire.**
-- **Cities grow:** a city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
-- **Research:** spend Insight on techs. Each is bought once and lasts the game.
+**Cities grow.** A city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
 
-  | Tech | Insight | Effect |
-  |---|---|---|
-  | Roads | 15 | Armies can move two regions in a turn, through your own land |
-  | Walls | 15 | Troops holding your cities count 1.5 times |
-  | Banking | 25 | +1 troop per city each year |
-  | Siege | 25 | Your attacks ignore Walls |
-  | Espionage | 25 | See one rival's secret objective |
-  | Logistics | 40 | Support a fight up to two regions away |
+**Tech tree.** Spend Insight on techs, one era at a time. Each tech needs the one listed before it and lasts the game.
 
-**Winning.** As in live Frontline: more than half the map's cities after any Fall wins at once; otherwise score after year 10. Campaign games update Frontline Elo (§15.7).
+| Era | Tech | Insight | Needs | Changes |
+|---|---|---|---|---|
+| Ancient | Seafaring | 20 | | Your armies cross lakes and seas, which open new routes on every map |
+| Ancient | Horsemanship | 20 | | Your armies move up to two regions a turn |
+| Medieval | Engineering | 40 | Horsemanship | Build **castles** in your cities for 10 troops each: troops holding a castle count double |
+| Medieval | Scholarship | 40 | Seafaring | Every correct answer pays troops **and** Insight |
+| Renaissance | Gunpowder | 70 | Engineering | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region. Your attacks ignore castles |
+| Renaissance | Diplomacy | 70 | Scholarship | Sign **binding pacts** with players who also have Diplomacy (below) |
+| Modern | Railroads | 110 | Gunpowder | Your armies move any distance through your own land |
+| Modern | Enlightenment | 200 | Diplomacy | **Science victory:** you win the moment you research it |
+
+**Pacts** (Diplomacy).
+- Pact partners can't attack each other, and see each other's orders before they submit.
+- Partners who together hold more than half the map's cities after a Fall **win together**, both placed first.
+- Breaking a pact takes a turn's notice, announced to everyone.
+
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall (alone, or with pact partners), Enlightenment, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.5 1v1 minigames
 Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
@@ -1923,8 +1930,8 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Functions:**
   - **create/join game**;
   - **submit answer:** checked on the server, recording the outcome;
-  - **resolve round:** run when every player has submitted, or by a scheduled function when the round timer or Campaign deadline expires;
-  - **Campaign reminders:** emails sent by the Worker through Cloudflare Email Sending (new in Phase 3) when a turn resolves and before a deadline (§15.4a).
+  - **resolve round:** run when every player has submitted, or by a scheduled function when the round timer expires (Campaign turns have no deadline);
+  - **Campaign notifications:** web push through Firebase Cloud Messaging when a turn resolves, for players who opted in (§15.4a).
 - **Firestore:**
   - `games/{gameId}`: mode, map version, scope, players, round and state;
   - `games/{gameId}/orders/{uid_round}`: each player's orders, written by that player and validated by the resolver;
@@ -2188,7 +2195,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders) and its asynchronous Campaign (growth, research, turn deadlines, email reminders), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders) and its asynchronous Campaign (growing cities, a tech tree, pacts, push notifications), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2214,7 +2221,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, castle cost, and how often science and pact victories happen (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
