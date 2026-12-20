@@ -240,11 +240,13 @@ class Player:
 
 class Game:
     def __init__(self, mode: str, strats: list[Strategy], abilities: list[str], rng: random.Random,
-                 remote_seat0: bool = False, alert: bool = False, social: frozenset[str] = frozenset()):
+                 remote_seat0: bool = False, alert: bool = False, social: frozenset[str] = frozenset(),
+                 troops_first: int = 0):
         # remote_seat0: seat 0 gets the start farthest from the others; alert: bots go for the home city of
         # anyone banking Insight toward the Scientific Revolution, not only once it is researched
         # social: human behavior the plain bots lack (SOCIAL below)
-        self.mode, self.rng, self.alert, self.social = mode, rng, alert, social
+        # troops_first: every player takes troops for this many turns before following their plan
+        self.mode, self.rng, self.alert, self.social, self.troops_first = mode, rng, alert, social, troops_first
         self.grudge: dict[tuple[int, int], int] = {}   # (victim, attacker) -> turn the grudge lasts until
         self.coalition: set[int] = set()               # players ganging up on the leader this turn
         self.leader: int | None = None
@@ -300,6 +302,8 @@ class Game:
         share = p.strat.insight
         if p.strat.press_rush:
             share = 1.0 if "Printing Press" not in p.techs else p.strat.after_defended if self.defended(p) else 0.0
+        if turn < self.troops_first:
+            share = 0.0
         for _ in range(3):
             as_insight = want_insight and self.rng.random() < share
             if self.rng.random() < acc[tier]:
