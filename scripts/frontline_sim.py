@@ -19,6 +19,7 @@ Usage:
     python3 scripts/frontline_sim.py live 1000    # live Frontline strategy win rates
     python3 scripts/frontline_sim.py campaign 1000
     python3 scripts/frontline_sim.py social 400   # win rates as support orders, ganging up and order limits are added
+    python3 scripts/frontline_sim.py techs 600    # what each Campaign tech is worth to a troops-only player
     python3 scripts/frontline_sim.py rush 400     # the Printing Press rush against the usual strategies
     python3 scripts/frontline_sim.py ability      # one strong or weak player, with and without Handicap
 """
@@ -43,6 +44,8 @@ ABILITY = {
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
+FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
+COLONY_COST = 10      # Campaign: troops to found a colony
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
 CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
 
@@ -209,8 +212,8 @@ LIVE_STRATEGIES = [
 ]
 
 TECHS = {  # cost, needs (§15.4a)
-    "Embassies": (15, None), "Navigation": (20, None), "Cavalry": (20, None), "Printing Press": (40, None),
-    "Cannon": (40, None), "Star Forts": (50, "Cannon"), "Colonies": (60, "Navigation"), "Post Roads": (60, "Cavalry"),
+    "Embassies": (15, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
+    "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
     "Scientific Revolution": (300, "Printing Press"),
 }
 
@@ -398,19 +401,19 @@ class Game:
         threat = {r: max([seen[s] for s in self.edges(p, r) if self.enemy(p, s)] or [0]) for r in mine}
         frontier = [r for r in mine if any(self.owner[s] != p.pid and self.owner[s] not in p.allies for s in self.edges(p, r))] or mine
         # builds
-        if "Colonies" in p.techs and p.colonies < 3 and p.reserve >= 25:
+        if "Colonies" in p.techs and p.colonies < 3 and p.reserve >= COLONY_COST + 5:
             spots = [r for r in mine if r not in self.city and not any(s in self.city for s, _ in self.map.adj[r])]
             if spots:
                 r = min(spots, key=lambda r: threat[r])
                 self.city.add(r)
                 self.held_since[r] = turn
                 p.colonies += 1
-                p.reserve -= 20
-        if "Star Forts" in p.techs:
+                p.reserve -= COLONY_COST
+        if "Star Forts" in p.techs:  # a fort adds half the garrison, so only where that beats spending the troops
             for c in sorted((c for c in mine if c in self.city and not self.fort[c]), key=lambda c: -threat[c]):
-                if p.reserve >= 20 and (threat[c] > 0 or c == p.home):
+                if p.reserve >= FORT_COST and self.troops[c] >= 2 * FORT_COST and threat[c] >= self.troops[c] / 2:
                     self.fort[c] = True
-                    p.reserve -= 15
+                    p.reserve -= FORT_COST
         # placement
         if p.reserve > 0:
             home_part = int(p.reserve * p.strat.home_bias) if self.owner[p.home] == p.pid else 0
@@ -715,6 +718,41 @@ def social_report(mode: str, games: int, players: int = 5, seed: int = 7) -> Non
     print()
 
 
+HUMAN = frozenset({"support", "coalition", "orders", "read"})
+TECH_TESTS = {  # tech chain to research first (every answer Insight until done), and play settings that use it
+    "Embassies": (("Embassies",), {"allies": True}),
+    "Navigation": (("Navigation",), {}),
+    "Cavalry": (("Cavalry",), {}),
+    "Printing Press": (("Printing Press",), {}),
+    "Cannon": (("Cannon",), {"bombard": True}),
+    "Star Forts": (("Cannon", "Star Forts"), {"bombard": True}),
+    "Colonies": (("Navigation", "Colonies"), {}),
+    "Post Roads": (("Cavalry", "Post Roads"), {}),
+    "Press, then Cavalry": (("Printing Press", "Cavalry", "Post Roads"), {}),
+}
+
+
+def tech_report(games: int = 600, seed: int = 8) -> None:
+    """What each tech is worth: a troops-only player against the same player who researches it first."""
+    from dataclasses import replace
+    base = Strategy("Troops only", 0.0, (), margin=1.3, garrison=0.6)
+    def rate(st: Strategy) -> float:
+        rng = random.Random(seed)
+        w = 0
+        for _ in range(games):
+            g = Game("campaign", [st] + [rng.choice(STRATEGIES) for _ in range(4)], ["average"] * 5, rng, social=HUMAN)
+            g.run()
+            w += g.winner == 0
+        return w / games * 5
+    b = rate(base)
+    print(f"Campaign: one player against 4 usual strategies, human behavior on, {games} games (1.00 = fair)\n")
+    print(f"{'Troops only':<22}{b:6.2f}x")
+    for name, (chain, kw) in TECH_TESTS.items():
+        r = rate(replace(base, name=name, insight=1.0, techs=chain, **kw))
+        print(f"{'+ ' + name:<22}{r:6.2f}x {r - b:+6.2f}")
+    print()
+
+
 def rush_report(games: int = 400, seed: int = 13) -> None:
     """Seat 0 plays a Printing Press rush against 4 bots with the usual strategies, all of average ability."""
     print("Campaign: one Printing Press rush against 4 usual strategies, 5 average players (fair 20%)\n")
@@ -770,6 +808,8 @@ if __name__ == "__main__":
     if what in ("social", "all"):
         social_report("live", n)
         social_report("campaign", n)
+    if what in ("techs", "all"):
+        tech_report(n)
     if what in ("rush", "all"):
         rush_report(n)
         print()

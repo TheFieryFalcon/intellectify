@@ -1870,12 +1870,12 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 |---|---|---|---|
 | Embassies | 15 | | Make **alliances** with players who also have Embassies (below) |
 | Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
-| Cavalry | 20 | | Your armies move up to two regions a turn |
+| Cavalry | 25 | | Your armies move up to two regions a turn |
 | Printing Press | 40 | | Answers you take as troops also pay half their value in Insight, rounded down |
 | Cannon | 40 | | **Bombard:** instead of moving or supporting, troops destroy a third of their number in a neighboring region, rounded down. Bombarding never takes a region or leaves it with fewer than 1 troop |
-| Star Forts | 50 | Cannon | Build a **fort** in a city for 15 troops: troops holding it count 1.5 times, and bombarding it does half as much |
-| Colonies | 60 | Navigation | Found a **city** for 20 troops in a region you hold that doesn't border another city. At most 3 |
-| Post Roads | 60 | Cavalry | Your armies move any distance through your own land, then one region beyond |
+| Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
+| Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
+| Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
 | Scientific Revolution | 300 | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
@@ -1910,7 +1910,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
-| Founding colonies everywhere for income and points | 20 troops each, not next to another city, at most 3; they raise the outright-win total too |
+| Founding colonies everywhere for income and points | Not next to another city, at most 3; they raise the outright-win total too |
 | Making every answer pay twice with the Printing Press | It pays half value in Insight, and only on answers taken as troops |
 | Opening questions and backing out of hard ones in Campaign | Opening a question uses the slot (§15.4a) |
 | Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 2 points a turn (§15.4a) |
@@ -1976,7 +1976,7 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
   - only functions write game state. Players write only their own orders and messages.
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, the Printing Press rush, and strong or weak players with and without Handicap (§15.2–§15.4b).
+- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, and strong or weak players with and without Handicap (§15.2–§15.4b).
   - Bots can add what people do in a social game: support orders, ganging up on the leader, paying back attackers, a few orders a turn, and learning who empties their regions. A result counts only if it holds with these on.
   - After release, the same win rates are measured from recorded games (orders are kept, above), and bots are retuned where the two disagree.
 
