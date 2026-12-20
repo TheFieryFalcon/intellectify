@@ -8,7 +8,7 @@ resolves and the results are shown to all. The game is saved to a JSON file afte
 stop and resume, or be passed around as a file for remote play (honor system: the file holds secret orders).
 
 Usage:
-    python3 scripts/frontline_play.py new Ann Ben Cy [--seed 1] [--turns 30] [--file frontline.json]
+    python3 scripts/frontline_play.py new Ann Ben Cy [--seed 1] [--turns 35] [--file frontline.json]
     python3 scripts/frontline_play.py play [--file frontline.json] [--as Ann]
 
 Not here: live Frontline's timers, the map editor's hand-made maps (maps are random grids), skip votes and
@@ -868,7 +868,7 @@ def main() -> None:
     n = sub.add_parser("new")
     n.add_argument("names", nargs="+")
     n.add_argument("--seed", type=int, default=random.randrange(10**6))
-    n.add_argument("--turns", type=int, default=30)
+    n.add_argument("--turns", type=int, default=35)
     n.add_argument("--file", default="frontline.json")
     pl = sub.add_parser("play")
     pl.add_argument("--file", default="frontline.json")

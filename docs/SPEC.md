@@ -1859,7 +1859,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 - Taken, it's an ordinary city.
 
 **Turns.**
-- **30 turns:** 15 years of Spring and Fall orders.
+- **35 turns:** Spring and Fall orders, ending in the Spring of year 18.
 - No deadlines. A turn resolves the moment the last player submits, so a game can finish in an evening or run for weeks.
 - **Skip vote:** once a player has had 24 hours on a turn, everyone else can vote to skip them. Their regions hold for that turn.
 - **Notifications:** a **Your turn** badge in the header, and a push notification when a turn resolves (opt in, off in Settings).
@@ -1904,7 +1904,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution, or the best score after the last turn, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.4b Frontline: fair play
 **Strategies that would ruin a game, and the rule that stops each:**

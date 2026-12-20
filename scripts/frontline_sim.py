@@ -137,6 +137,7 @@ LIVE_MAPS = {3: (20, 9), 4: (20, 9), 5: (28, 13), 6: (36, 17), 7: (36, 17)}  # r
 CONQUEST = (0.5, "two")  # Campaign's outright win: more than this share of the cities, and none, one, half (rounded
                           # up), most (more than half), two or all of the other players' home
                           # cities
+CAMPAIGN_TURNS = 35  # Spring and Fall, ending in the Spring of year 18 (§15.4a)
 CAMPAIGN_SCALE = 1.5  # Campaign maps are this many times the size of live ones (§15.4a, maps report)
 
 
@@ -294,7 +295,7 @@ class Game:
         self.players = [Player(i, s, a, starts[i]) for i, (s, a) in enumerate(zip(strats, abilities))]
         for p in self.players:
             self.owner[p.home], self.troops[p.home] = p.pid, 3
-        self.turns = 30 if mode == "campaign" else 12
+        self.turns = CAMPAIGN_TURNS if mode == "campaign" else 12
         self.winner: int | None = None
         self.win_type = "score"
         self.end_turn = self.turns
@@ -853,7 +854,7 @@ def tournament(mode: str, games: int, players: int = 5, seed: int = 7) -> None:
         r = won[name] / played[name]
         print(f"{name:<18}{r:10.1%}{r / fair:8.2f}x")
     print("\nWins by type: " + ", ".join(f"{k} {v / games:.0%}" for k, v in kinds.most_common()))
-    print(f"Average length: {sum(ends) / len(ends):.1f} of {30 if mode == 'campaign' else 12} turns\n")
+    print(f"Average length: {sum(ends) / len(ends):.1f} of {CAMPAIGN_TURNS if mode == 'campaign' else 12} turns\n")
 
 
 SOCIAL = {  # what real players do that the plain bots don't
