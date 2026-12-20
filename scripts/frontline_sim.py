@@ -3,8 +3,9 @@
 
 Bots follow simple strategies on randomly generated maps shaped like the real ones (regions, cities,
 some sea borders). The rules are the spec's: Supply, orders resolved at once, battles (strongest
-wins, loses the next strongest's troops, ties bounce), city income, the outright win, and for
-Campaign the tech tree, colonies, forts, bombard, alliances, sacking and the science victory.
+wins, loses the next strongest's troops, ties bounce), city income, the outright win, players with no
+regions out of the game, and for Campaign its larger maps, city-states, the tech tree, colonies, forts,
+bombard, alliances, sacking and the science victory.
 
 Trust it for arithmetic: troops and Insight per turn, when techs and the Scientific Revolution can land,
 what a tech returns, battle math, and exploits that need no talking. Don't trust it for social play: bots
@@ -23,6 +24,7 @@ Usage:
     python3 scripts/frontline_sim.py techs 600    # what each Campaign tech is worth to a troops-only player
     python3 scripts/frontline_sim.py rush 400     # the Printing Press rush against the usual strategies
     python3 scripts/frontline_sim.py ability      # one strong or weak player among average ones
+    python3 scripts/frontline_sim.py maps 300     # Campaign map size against how often science can win
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ ABILITY = {
 
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
+CITY_STATE = (12, 2, 24)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
 FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
 COLONY_COST = 10      # Campaign: troops to found a colony
@@ -125,8 +128,15 @@ class Map:
         return min(d[o] for o in self.starts if o != s)
 
 
-def make_map(players: int, rng: random.Random) -> Map:
-    regions, cities = {3: (20, 9), 4: (20, 9), 5: (28, 13), 6: (36, 17), 7: (36, 17)}[players]
+LIVE_MAPS = {3: (20, 9), 4: (20, 9), 5: (28, 13), 6: (36, 17), 7: (36, 17)}  # regions, cities (§15.2)
+CONQUEST = "half"  # Campaign's outright win: "half" the cities, or every player's "homes"
+CONQUEST_SHARE = 0.5  # Campaign's outright win: more than this share of the cities
+CAMPAIGN_SCALE = 1.5  # Campaign maps are this many times the size of live ones (§15.4a, maps report)
+
+
+def make_map(players: int, rng: random.Random, scale: float = 1.0) -> Map:
+    regions, cities = LIVE_MAPS[players]
+    regions, cities = round(regions * scale), round(cities * scale) | 1  # an odd count of cities
     pts = [(rng.random(), rng.random()) for _ in range(regions)]
     d = lambda a, b: math.dist(pts[a], pts[b])
     edges: set[tuple[int, int]] = set()
@@ -257,10 +267,12 @@ class Game:
         self.habit: dict[int, float] = defaultdict(float)  # share of their troops each player usually moves out
         self.marching: dict[int, float] = defaultdict(float)  # share of their troops each player sent marching last turn
         self.marching_next: dict[int, float] = defaultdict(float)
-        self.map = make_map(len(strats), rng)
+        self.map = make_map(len(strats), rng, CAMPAIGN_SCALE if mode == "campaign" else 1.0)
         m = self.map
         self.owner: list[int | None] = [None] * m.n
-        self.troops = [NEUTRAL_CITY if r in m.city else 0 for r in range(m.n)]
+        start = CITY_STATE[0] if mode == "campaign" else NEUTRAL_CITY
+        self.troops = [start if r in m.city else 0 for r in range(m.n)]
+        self.cs_grudge: dict[int, int] = {}  # city-state -> the player it strikes back at next turn
         self.fort = [False] * m.n
         self.city = set(m.city)
         self.held_since = [0] * m.n
@@ -475,10 +487,9 @@ class Game:
     def plan(self, p: Player, turn: int):
         mine = self.owned(p.pid)
         moves, bombs = [], []
-        if not mine:
+        if not mine:  # out of the game (§15.4)
             self.supports[p.pid] = []
-            k, p.reserve = p.reserve, 0
-            return [(p.home, p.home, k, True)], bombs  # never out: troops attack the home city
+            return [], bombs
         seen = self.seen
         threat = {r: max([seen[s] for s in self.edges(p, r) if self.enemy(p, s)] or [0]) for r in mine}
         frontier = [r for r in mine if any(self.owner[s] != p.pid and self.owner[s] not in p.allies for s in self.edges(p, r))] or mine
@@ -623,6 +634,20 @@ class Game:
             for r, t, k in bombs:
                 hit = k // 3 // (2 if self.fort[t] else 1)
                 self.troops[t] = max(1, self.troops[t] - hit) if self.troops[t] > 0 else 0
+        # city-states strike back (§15.4a): half their troops hit the attacker's weakest region next door
+        grudges, self.cs_grudge = self.cs_grudge, {}
+        for c, pid in grudges.items():
+            if self.owner[c] is not None:
+                continue
+            near = [r for r, _ in self.map.adj[c] if self.owner[r] == pid]
+            k = self.troops[c] // 2
+            if near and k:
+                t = min(near, key=lambda r: self.troops[r])
+                lost = min(k, self.troops[t])
+                self.troops[c] -= lost
+                self.troops[t] -= lost
+                if k > lost:
+                    self.owner[t] = None
         attacks: dict[int, dict[int, list[tuple[int, int]]]] = defaultdict(lambda: defaultdict(list))
         for pid, (moves, bombs) in orders.items():  # learn habits from what the reveal shows
             had = sum(self.troops[r] for r in self.owned(pid))
@@ -696,6 +721,8 @@ class Game:
                 continue
             if top[1] == -1:
                 self.troops[t] = max(1, self.troops[t] - math.ceil(second[0] / mult)) if self.troops[t] else 0
+                if holder is None and t in self.city and self.mode == "campaign" and second[1] is not None:
+                    self.cs_grudge[t] = second[1]
             else:
                 pid = top[1]
                 n = armies[pid]
@@ -730,11 +757,19 @@ class Game:
             if fall:
                 for c in self.city:
                     o = self.owner[c]
+                    if o is None and self.mode == "campaign":  # city-states grow
+                        self.troops[c] = min(CITY_STATE[2], self.troops[c] + CITY_STATE[1])
                     if o is not None:
                         years = (turn - self.held_since[c]) // 2
                         self.players[o].reserve += CITY_INCOME if self.mode == "live" else min(5, 2 + years)
+                homes = [q.home for q in self.players]
                 for p in self.players:
-                    if self.city_count(p.pid) * 2 > len(self.city):
+                    if self.mode == "campaign" and CONQUEST == "homes":
+                        if all(self.owner[h] == p.pid for h in homes):
+                            self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
+                            return
+                        continue
+                    if self.city_count(p.pid) > (CONQUEST_SHARE if self.mode == "campaign" else 0.5) * len(self.city):
                         self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
                         return
         # ties: cities, then correct answers (§15.4), then at random rather than by seat
@@ -874,6 +909,48 @@ def rush_report(games: int = 400, seed: int = 13) -> None:
     print("\nscience = won by science; SR by = average turn of the science win or research; stopped = lost home in time")
 
 
+def maps_report(games: int = 300, seed: int = 17) -> None:
+    """How big a Campaign map has to be for science to be a real way to win, with human behavior on."""
+    global CAMPAIGN_SCALE
+    beeline = next(s for s in PRESS_RUSHES if s.name == "Science beeline")
+    for players in (3, 5):
+        base_r, base_c = LIVE_MAPS[players]
+        print(f"Campaign, {players} average players, human behavior on (fair {1 / players:.0%})")
+        print(f"{'Map':<16}{'Start gap':>10}{'Science':>9}{'Conquest':>10}{'Length':>8}"
+              f"{'Beeline wins':>14}{'by science':>12}{'SR by':>7}")
+        for scale in (1.0, 1.5, 2.0, 2.5):
+            CAMPAIGN_SCALE = scale
+            rng = random.Random(seed)
+            kinds, ends, gaps = Counter(), [], []
+            for _ in range(games):
+                g = Game("campaign", [rng.choice(STRATEGIES) for _ in range(players)], ["average"] * players, rng,
+                         social=HUMAN)
+                g.run()
+                kinds[g.win_type] += 1
+                ends.append(g.end_turn)
+                gaps.append(sum(g.map.remoteness(s) for s in g.map.starts) / players)
+            rng = random.Random(seed)
+            wins = sci = 0
+            sr = []
+            for _ in range(games):
+                g = Game("campaign", [beeline] + [rng.choice(STRATEGIES) for _ in range(players - 1)],
+                         ["average"] * players, rng, social=HUMAN)
+                g.run()
+                wins += g.winner == 0
+                sci += g.winner == 0 and g.win_type == "science"
+                if g.players[0].sr_turn is not None or (g.winner == 0 and g.win_type == "science"):
+                    sr.append(g.end_turn if g.win_type == "science" and g.winner == 0 else g.players[0].sr_turn)
+            label = f"{round(base_r * scale)} regions, {round(base_c * scale) | 1} cities"
+            print(f"{label:<16}{sum(gaps) / games:10.1f}{kinds['science'] / games:9.0%}{kinds['conquest'] / games:10.0%}"
+                  f"{sum(ends) / games:8.1f}{wins / games:14.0%}{sci / games:12.0%}"
+                  f"{(f'{sum(sr) / len(sr):.0f}' if sr else 'never'):>7}")
+        print()
+    CAMPAIGN_SCALE = 1.5
+    print(f"City-states {CITY_STATE[0]} troops, +{CITY_STATE[1]} each Fall, up to {CITY_STATE[2]}")
+    print("Start gap = average moves from a start to the nearest other start. Science, Conquest = share of games won that way")
+    print("Beeline = seat 0 puts every answer into Insight, Printing Press then the Scientific Revolution")
+
+
 def ability_report(games: int = 400, seed: int = 11) -> None:
     rng = random.Random(seed)
     for mode in ("live", "campaign"):
@@ -905,6 +982,9 @@ if __name__ == "__main__":
         social_report("campaign", n)
     if what in ("techs", "all"):
         tech_report(n)
+    if what in ("maps", "all"):
+        maps_report(n)
+        print()
     if what in ("rush", "all"):
         rush_report(n)
         print()

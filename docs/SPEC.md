@@ -1791,9 +1791,9 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 
 - **Starts** are dealt at random. Each is a home city with 3 troops. Starts left over in smaller games become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
-- **Neutral cities** start with 2 troops. Other neutral regions start empty.
+- **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - Mountains and lakes are impassable and shape the borders.
-- Maps are data files in `content/frontline/maps/`: regions, borders, terrain, starts, cities and the secret objectives (§15.4), with a version number (e.g. `crossroads@1.0`), edited with a small map editor.
+- Maps are data files in `content/frontline/maps/`: regions, borders, terrain, starts, cities and the secret objectives (§15.4), with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Each map also has a larger Campaign edition (§15.4a).
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
 ### 15.3 Frontline: turns
@@ -1826,7 +1826,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - The strongest army takes or keeps the region. The others are destroyed, and the winner loses as many troops as the next strongest army had, always keeping at least 1.
 - **Standoff:** on a tie for strongest, nobody moves in. Attackers go back where they came from, unharmed, and the region stays with whoever held it.
 - Two armies moving into each other's regions meet on the border first: the stronger carries on, losing as many troops as the weaker had.
-- **Never out:** a player with no regions places their next troops on their home city, where they attack whoever holds it.
+- **Out:** a player with no regions is out of the game, placed behind everyone still in (the earlier out, the lower).
 
 ### 15.4 Frontline: diplomacy and scoring
 **Talking.**
@@ -1844,7 +1844,20 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.4a Frontline Campaign (correspondence)
-An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The maps, orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, an empire to grow, a tech tree that changes how you play, and alliances.
+An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
+
+**Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
+
+| Map | Players | Regions | Cities |
+|---|---|---|---|
+| Strait | 3–4 | ~30 | 15 |
+| Crossroads | 5 | ~42 | 21 |
+| Continent | 6–7 | ~54 | 27 |
+
+**City-states.** Every neutral city is a city-state.
+- It starts with **12 troops** and gains **2 every Fall**, up to 24, so the longer you wait, the more it costs.
+- **It strikes back:** attacked and still standing, it sends half its troops the next turn against the attacker's weakest region next to it. If they win, that region goes neutral. Everyone is told when a city-state is about to strike.
+- Taken, it's an ordinary city.
 
 **Turns.**
 - **30 turns:** 15 years of Spring and Fall orders.
@@ -1973,7 +1986,7 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
   - only functions write game state. Players write only their own orders and messages.
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, and one strong or weak player among average ones (§15.2–§15.4b).
+- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, one strong or weak player among average ones, and Campaign map size against how often science can win (§15.2–§15.4b).
   - Trusted for arithmetic: troops and Insight per turn, how soon a tech or the Scientific Revolution can land, what a tech returns, battle math, and exploits that need no talking.
   - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
   - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
@@ -2260,7 +2273,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen, by start and by ability (§15.4a).
+- Campaign: map size, city-state troops, growth and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 

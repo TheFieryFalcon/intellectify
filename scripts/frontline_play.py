@@ -47,7 +47,8 @@ TECHS = {  # name: (Insight, needs, what it does)
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2
-MAPS = {3: (6, 4, 9), 4: (6, 4, 9), 5: (7, 5, 13), 6: (8, 6, 17), 7: (8, 6, 17)}  # width, height, cities
+MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
+CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 24  # neutral cities are city-states
 
 # ───────────────────────── Questions ─────────────────────────
 
@@ -180,14 +181,15 @@ def new_game(names: list[str], seed: int, turns: int) -> dict:
     order = m["starts"][:]
     rng.shuffle(order)
     g = {"seed": seed, "turns": turns, "turn": 0, "map": m, "over": False, "log": [],
-         "owner": {c: None for c in m["near"]}, "troops": {c: (2 if c in m["cities"] else 0) for c in m["near"]},
+         "owner": {c: None for c in m["near"]}, "troops": {c: (CITY_STATE_START if c in m["cities"] else 0) for c in m["near"]},
          "fort": [], "held_since": {}, "alliances": [], "proposals": [], "infamy": [], "pending": {}, "used": [],
+         "strike": {},
          "players": []}
     for i, n in enumerate(names):
         home = order[i]
         others = [c for c in m["cities"] if c not in m["starts"]] or [c for c in m["cities"] if c != home]
         g["players"].append({"name": n, "letter": string.ascii_uppercase[i], "home": home, "reserve": 0,
-                             "insight": 0, "techs": [], "colonies": 0, "correct": 0, "sr_turn": None,
+                             "insight": 0, "techs": [], "colonies": 0, "correct": 0, "sr_turn": None, "out": None,
                              "objective": rng.sample(others, 2)})
         g["owner"][home], g["troops"][home], g["held_since"][home] = i, 3, 0
     return g
@@ -277,11 +279,15 @@ def show_board(g: dict, viewer: int | None = None) -> None:
             tag = (P[o]["letter"] if o is not None else ".") + str(g["troops"][c]) + mark + ("h" if home else "")
             row.append(tag.center(7))
         print(f"{y + 1:>3}  " + "".join(row))
-    print("\n  * city   # fort   h home city   . neutral   ~ sea   ^ mountain\n")
+    print("\n  * city   # fort   h home city   . neutral (a neutral city is a city-state)   ~ sea   ^ mountain")
+    for c, pid in g.get("strike", {}).items():
+        print(f"  City-state {c} strikes back at {P[pid]['name']} next turn")
+    print()
     for i, p in enumerate(P):
         al = [P[a["b"] if a["a"] == i else a["a"]]["letter"] for a in g["alliances"] if i in (a["a"], a["b"])]
         extra = f"  allies {','.join(al)}" if al else ""
         extra += "  INFAMOUS" if infamous(g, i) else ""
+        extra += f"  OUT ({season(p['out'])})" if p.get("out") is not None else ""
         extra += "  SCIENCE: wins at the end of the next Fall" if p["sr_turn"] is not None else ""
         techs = ", ".join(p["techs"]) or "no techs"
         print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  Insight {p['insight']:>3}  {techs}{extra}")
@@ -348,8 +354,6 @@ def take_turn(g: dict, pid: int, qs: dict, path: str) -> None:
             print(f"\n  {who} proposes an alliance: {ln}, stake {pr['stake']} each, Infamy {pr['infamy']} turns. "
                   f"'accept {who}', 'decline {who}' or counter with 'ally {who} ...'.")
     # Supply
-    if not any(o == pid for o in g["owner"].values()):
-        print("\n  You hold no regions: your whole reserve attacks your home city this turn.")
     while pend["supply_done"] < QUESTIONS_PER_TURN:
         n = pend["supply_done"] + 1
         a = input(f"\n  Supply question {n} of {QUESTIONS_PER_TURN}: tier 1-4 and t (troops) or i (Insight), "
@@ -620,19 +624,30 @@ def resolve(g: dict) -> list[str]:
                 g["map"]["cities"].append(o[1])
                 g["held_since"][o[1]] = turn
                 rep.append(f"{P[pid]['name']} founded a colony in {o[1]}")
-    # placement; never out: a player with no regions attacks their home with their reserve
+    # placement
     arrive: dict[str, dict[int, list]] = {}
     for pid, os_ in orders.items():
-        if not any(o == pid for o in owner.values()):
-            n = P[pid]["reserve"]
-            P[pid]["reserve"] = 0
-            if n:
-                arrive.setdefault(P[pid]["home"], {}).setdefault(pid, []).append([None, n])
-            continue
         for o in os_:
             if o[0] == "place":
                 troops[o[1]] += o[2]
                 P[pid]["reserve"] -= o[2]
+    # city-states strike back: half their troops hit the attacker's weakest region next door
+    for c, pid in list(g.get("strike", {}).items()):
+        del g["strike"][c]
+        near = sorted((t for t in g["map"]["near"][c] if owner[t] == pid), key=lambda t: (troops[t], t))
+        k = troops[c] // 2
+        if owner[c] is not None or not near or not k:
+            continue
+        t = near[0]
+        lost = min(k, troops[t])
+        troops[c] -= lost
+        troops[t] -= lost
+        if k > lost:
+            owner[t] = None
+            g["held_since"].pop(t, None)
+            rep.append(f"{c} struck back at {P[pid]['name']}: {t} is neutral now")
+        else:
+            rep.append(f"{c} struck back at {P[pid]['name']} in {t}: {lost} troops lost each")
     # bombard (§15.4a)
     hits = {}
     for pid, os_ in orders.items():
@@ -730,6 +745,10 @@ def resolve(g: dict) -> list[str]:
         elif w1 == "holder":
             troops[t] = max(1 if troops[t] else 0, troops[t] - math.ceil(s2 / fort))
             rep.append(f"{t}: {held_by} held against {names}; {troops[t]} left")
+            if holder is None and t in cities(g) and troops[t]:
+                foe = max(strength, key=lambda pid: (strength[pid], -pid))
+                g.setdefault("strike", {})[t] = foe
+                rep.append(f"{t} will strike back at {P[foe]['name']} next turn")
         else:
             troops[t] = max(1, armies[w1] - math.ceil(s2))
             if holder is not None and t == P[holder]["home"]:
@@ -754,6 +773,8 @@ def resolve(g: dict) -> list[str]:
     if fall and not g["over"]:
         for c in cities(g):
             o = owner[c]
+            if o is None:
+                troops[c] = min(CITY_STATE_MAX, troops[c] + CITY_STATE_GROWTH)
             if o is not None:
                 years = (turn - g["held_since"].get(c, 0)) // 2
                 P[o]["reserve"] += min(5, 2 + years)
@@ -767,6 +788,21 @@ def resolve(g: dict) -> list[str]:
             P[al["b"]]["reserve"] += al["stake"]
             g["alliances"].remove(al)
             rep.append(f"The alliance of {P[al['a']]['name']} and {P[al['b']]['name']} ran out; stakes returned")
+    # players with no regions are out (§15.3)
+    for i, p in enumerate(P):
+        if p.get("out") is None and not any(o == i for o in owner.values()):
+            p["out"] = turn
+            rep.append(f"{p['name']} is out")
+            for al in [al for al in g["alliances"] if i in (al["a"], al["b"])]:
+                P[al["b"] if al["a"] == i else al["a"]]["reserve"] += al["stake"]
+                g["alliances"].remove(al)
+            for pr in [pr for pr in g["proposals"] if i in (pr["from"], pr["to"])]:
+                if pr["kind"] == "ally" and pr["from"] != i:
+                    P[pr["from"]]["reserve"] += pr["stake"]
+                g["proposals"].remove(pr)
+    left = [i for i, p in enumerate(P) if p.get("out") is None]
+    if not g["over"] and len(left) == 1:
+        g["over"], g["result"] = True, f"{P[left[0]]['name']} wins: everyone else is out"
     g["pending"] = {}
     g["turn"] += 1
     if not g["over"] and g["turn"] >= g["turns"]:
@@ -777,7 +813,10 @@ def resolve(g: dict) -> list[str]:
         g["result"] = f"{P[best]['name']} wins on score"
     if g["over"]:
         rep.append(g["result"])
-        rep += [f"  {p['name']}: {score(g, i)} points" for i, p in enumerate(P)]
+        rank = sorted(range(len(P)), key=lambda i: (P[i].get("out") is None, P[i].get("out") or 0, score(g, i)),
+                      reverse=True)
+        rep += [f"  {P[i]['name']}: " + (f"out in {season(P[i]['out'])}" if P[i].get("out") is not None
+                                          else f"{score(g, i)} points") for i in rank]
     g.setdefault("reports", []).append(rep)
     return rep
 
@@ -807,7 +846,8 @@ def main() -> None:
     g = json.load(open(a.file))
     qs = load_questions()
     while not g["over"]:
-        todo = [i for i in range(len(g["players"])) if not g["pending"].get(str(i), {}).get("submitted")]
+        live = [i for i, p in enumerate(g["players"]) if p.get("out") is None]
+        todo = [i for i in live if not g["pending"].get(str(i), {}).get("submitted")]
         if a.who:
             me = next((i for i, p in enumerate(g["players"]) if p["name"].lower() == a.who.lower()), None)
             if me is None:
@@ -818,7 +858,7 @@ def main() -> None:
             input(f"{season(g['turn'])}. Pass to {g['players'][pid]['name']} and press Enter... ")
             take_turn(g, pid, qs, a.file)
             clear()
-        if any(not g["pending"].get(str(i), {}).get("submitted") for i in range(len(g["players"]))):
+        if any(not g["pending"].get(str(i), {}).get("submitted") for i in live):
             print("Waiting for the other players' turns.")
             return
         rep = resolve(g)
