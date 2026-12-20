@@ -49,6 +49,7 @@ GIFT_CAP = 5
 INFAMY_MULT = 1.2  # the betrayed player against their betrayer, attacking or defending, for the Infamy turns
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was agreed
 SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continent
+SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
 SR_ALERT = 0.75  # Insight is private; everyone is told when a player with the Printing Press reaches this share
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 30  # neutral cities are city-states
@@ -798,9 +799,12 @@ def resolve(g: dict) -> list[str]:
     for i, p in enumerate(P):
         if p["sr_turn"] == turn:
             rep.append(f"{p['name']} has the SCIENTIFIC REVOLUTION: they win at the end of the next Fall if they "
-                       f"still hold {p['home']}")
+                       f"still hold {p['home']}" + (" and another city" if SR_CITIES.get(len(P), 1) > 1 else ""))
         if fall and p["sr_turn"] is not None and turn > p["sr_turn"]:
-            if owner[p["home"]] == i:
+            need = SR_CITIES.get(len(P), 1)
+            if owner[p["home"]] == i and sum(owner[c] == i for c in cities(g)) < need:
+                rep.append(f"{p['name']} needs {need} cities for the science victory: waiting for a later Fall")
+            elif owner[p["home"]] == i:
                 g["over"], g["result"] = True, f"{p['name']} wins by science"
             else:
                 p["sr_turn"] = None
