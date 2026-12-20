@@ -1876,7 +1876,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 
-**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs and unspent Insight are visible to everyone.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs and unspent Insight are visible to everyone. Once a player has the Printing Press, their Insight shows against the Scientific Revolution's cost (Ada 180/300).
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
@@ -1915,7 +1915,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight (300 on Crossroads and 320 on Continent, where more players make a fair share of wins smaller), about 17 turns of an average student's whole Supply unless their cities pay Insight too, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight (300 on Crossroads and 320 on Continent, where more players make a fair share of wins smaller), about 17 turns of an average student's whole Supply unless their cities pay Insight too, and everyone sees it coming, allies included, who can break away for a little Infamy rather than lose. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |

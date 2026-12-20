@@ -288,7 +288,10 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         extra += f"  OUT ({season(p['out'])})" if p.get("out") is not None else ""
         extra += "  SCIENCE: wins at the end of the next Fall" if p["sr_turn"] is not None else ""
         techs = ", ".join(p["techs"]) or "no techs"
-        print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  Insight {p['insight']:>3}  {techs}{extra}")
+        ins = f"{p['insight']:>3}"
+        if "Printing Press" in p["techs"] and "Scientific Revolution" not in p["techs"]:
+            ins += f"/{tech_cost(g, 'Scientific Revolution')}"  # saving toward the Scientific Revolution, for all to see
+        print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  Insight {ins}  {techs}{extra}")
     if viewer is not None:
         p = P[viewer]
         print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}. Your cities pay {p.get('city_pay', 'troops')} each Fall.")

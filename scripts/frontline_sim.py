@@ -451,6 +451,9 @@ class Game:
             for p in self.players:
                 for a in list(p.allies):
                     q = self.players[a]
+                    if self.is_threat(q.pid) and self.touching(p, q):  # an ally's science win is your loss
+                        self.break_alliance(p, q, turn)
+                        continue
                     gain, exposed = 0.0, 0
                     for r in self.owned(q.pid):
                         mine_next = [x for x in self.edges(p, r) if self.owner[x] == p.pid]
