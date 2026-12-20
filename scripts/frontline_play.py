@@ -779,8 +779,9 @@ def resolve(g: dict) -> list[str]:
                 years = (turn - g["held_since"].get(c, 0)) // 2
                 P[o]["reserve"] += min(5, 2 + years)
         for i, p in enumerate(P):
-            if 2 * sum(owner[c] == i for c in cities(g)) > len(cities(g)):
-                g["over"], g["result"] = True, f"{p['name']} wins outright with more than half the cities"
+            rival_homes = sum(owner[q["home"]] == i for j, q in enumerate(P) if j != i)
+            if 2 * sum(owner[c] == i for c in cities(g)) > len(cities(g)) and rival_homes >= min(2, len(P) - 1):
+                g["over"], g["result"] = True, f"{p['name']} wins outright: more than half the cities and two rival homes"
     # alliances run out
     for al in list(g["alliances"]):
         if al["ends"] is not None and turn >= al["ends"]:

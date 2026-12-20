@@ -1905,7 +1905,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall (colonies count, and add to the total), Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.4b Frontline: fair play
 **Strategies that would ruin a game, and the rule that stops each:**
@@ -1918,6 +1918,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
 | Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight, about 17 turns of an average student's whole Supply, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
+| Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
 | Founding colonies everywhere for income and points | Not next to another city, at most 3; they raise the outright-win total too |
@@ -2273,7 +2274,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: map size, city-state troops, growth and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen, by start and by ability (§15.4a).
+- Campaign: map size, city-state troops, growth and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 

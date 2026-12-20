@@ -129,8 +129,9 @@ class Map:
 
 
 LIVE_MAPS = {3: (20, 9), 4: (20, 9), 5: (28, 13), 6: (36, 17), 7: (36, 17)}  # regions, cities (§15.2)
-CONQUEST = "half"  # Campaign's outright win: "half" the cities, or every player's "homes"
-CONQUEST_SHARE = 0.5  # Campaign's outright win: more than this share of the cities
+CONQUEST = (0.5, "two")  # Campaign's outright win: more than this share of the cities, and none, one, half (rounded
+                          # up), most (more than half), two or all of the other players' home
+                          # cities
 CAMPAIGN_SCALE = 1.5  # Campaign maps are this many times the size of live ones (§15.4a, maps report)
 
 
@@ -762,18 +763,23 @@ class Game:
                     if o is not None:
                         years = (turn - self.held_since[c]) // 2
                         self.players[o].reserve += CITY_INCOME if self.mode == "live" else min(5, 2 + years)
-                homes = [q.home for q in self.players]
                 for p in self.players:
-                    if self.mode == "campaign" and CONQUEST == "homes":
-                        if all(self.owner[h] == p.pid for h in homes):
-                            self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
-                            return
-                        continue
-                    if self.city_count(p.pid) > (CONQUEST_SHARE if self.mode == "campaign" else 0.5) * len(self.city):
+                    if self.conquered(p):
                         self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
                         return
         # ties: cities, then correct answers (§15.4), then at random rather than by seat
         self.winner = max(self.players, key=lambda p: (self.score(p), self.city_count(p.pid), p.correct, self.rng.random())).pid
+
+    def conquered(self, p: Player) -> bool:
+        """The outright win: more than a share of the cities, and in Campaign some rivals' home cities."""
+        if self.mode == "live":
+            return self.city_count(p.pid) * 2 > len(self.city)
+        share, homes = CONQUEST
+        rivals = [q.home for q in self.players if q is not p]
+        need = {"none": 0, "one": 1, "half": math.ceil(len(rivals) / 2), "most": len(rivals) // 2 + 1, "two": min(2, len(rivals)),
+                "all": len(rivals)}[homes]
+        return (self.city_count(p.pid) > share * len(self.city)
+                and sum(self.owner[h] == p.pid for h in rivals) >= need)
 
     def score(self, p: Player) -> float:
         regions = self.owned(p.pid)
