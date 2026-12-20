@@ -46,6 +46,7 @@ ABILITY = {
 
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
+SR_BIG_MAP = 300      # the Scientific Revolution on Continent, the 6-7 player map (§15.4a)
 CITY_STATE = (12, 2, 24)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
 FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
@@ -228,7 +229,7 @@ LIVE_STRATEGIES = [
 TECHS = {  # cost, needs (§15.4a)
     "Embassies": (15, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (260, "Printing Press"),
+    "Scientific Revolution": (260, "Printing Press"),  # 300 on Continent (SR_BIG_MAP)
 }
 
 # ───────────────────────── Game ─────────────────────────
@@ -337,6 +338,8 @@ class Game:
             if t in p.techs:
                 continue
             cost, need = TECHS[t]
+            if t == "Scientific Revolution" and len(self.players) >= 6:
+                cost = SR_BIG_MAP  # science is a solo race, so it costs more where a fair share is smaller
             if need and need not in p.techs:
                 continue
             if p.insight >= cost:

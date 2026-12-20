@@ -47,6 +47,7 @@ TECHS = {  # name: (Insight, needs, what it does)
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2
+SR_BIG_MAP = 300  # the Scientific Revolution on Continent (6-7 players)
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 24  # neutral cities are city-states
 
@@ -410,6 +411,12 @@ def free_reserve(g: dict, pid: int, pend: dict) -> int:
     return g["players"][pid]["reserve"] - used
 
 
+def tech_cost(g: dict, name: str) -> int:
+    if name == "Scientific Revolution" and len(g["players"]) >= 6:
+        return SR_BIG_MAP  # Continent
+    return TECHS[name][0]
+
+
 def player_by_letter(g: dict, s: str) -> int | None:
     return next((i for i, p in enumerate(g["players"]) if p["letter"] == s.upper()), None)
 
@@ -427,7 +434,8 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
         return ""
     if cmd == "techs":
         return "\n  ".join(f"{n:<22}{c:>4} Insight  {'needs ' + nd if nd else '':<20} {d}"
-                           + ("  (have)" if n in p["techs"] else "") for n, (c, nd, d) in TECHS.items())
+                           + ("  (have)" if n in p["techs"] else "") for n, (c, nd, d) in
+                           ((n, (tech_cost(g, n), nd, d)) for n, (c, nd, d) in TECHS.items()))
     if cmd == "orders":
         return "\n  ".join(" ".join(map(str, o)) for o in pend["orders"]) or "no orders yet"
     if cmd == "undo":
@@ -494,7 +502,7 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             if len(found) != 1:
                 return "unknown tech; type 'techs'"
             name = found[0]
-            cost, need, _ = TECHS[name]
+            cost, need = tech_cost(g, name), TECHS[name][1]
             if name in p["techs"]:
                 return "you have it"
             if need and need not in p["techs"]:
