@@ -46,7 +46,8 @@ TECHS = {  # name: (Insight, needs, what it does)
 }
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
-INFAMY_MULT = 1.2
+INFAMY_MULT = 1.2  # the betrayed player against their betrayer, attacking or defending, for the Infamy turns
+BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was agreed
 SR_COST = {3: 220, 4: 220, 5: 300, 6: 320, 7: 320}  # Scientific Revolution: Strait, Crossroads, Continent
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 30  # neutral cities are city-states
@@ -228,6 +229,18 @@ def reach(g: dict, p: int, c: str) -> set[str]:
 
 def allied(g: dict, a: int, b: int) -> dict | None:
     return next((al for al in g["alliances"] if {al["a"], al["b"]} == {a, b}), None)
+
+
+def betrayal_mult(g: dict, victim: int, breaker: int, turn: int) -> float:
+    """How strong the victim counts against the breaker this turn (§15.4a)."""
+    m = 1.0
+    for i in g["infamy"]:
+        if i["breaker"] == breaker and i["victim"] == victim:
+            if i.get("turn") == turn:
+                m = max(m, BETRAYAL_FIRST)
+            elif i["until"] > turn:
+                m = max(m, INFAMY_MULT)
+    return m
 
 
 def infamous(g: dict, p: int) -> bool:
@@ -586,8 +599,8 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
                 return "kept"
             g["alliances"].remove(al)
             P[who]["reserve"] += stake_of(al, who) + stake_of(al, pid)  # theirs back, and yours
-            if al["infamy"]:
-                g["infamy"].append({"breaker": pid, "victim": who, "until": g["turn"] + al["infamy"]})
+            # recorded even with no Infamy: the break turn itself always counts (betrayal_mult)
+            g["infamy"].append({"breaker": pid, "victim": who, "turn": g["turn"], "until": g["turn"] + al["infamy"]})
             g["log"].append(f"{season(g['turn'])}: {p['name']} BROKE their alliance with {P[who]['name']}")
             return "alliance broken"
         else:
@@ -732,11 +745,12 @@ def resolve(g: dict) -> list[str]:
         strength = {}
         for pid, n in armies.items():
             s = n + sup.get(t, {}).get(pid, 0)
-            if holder is not None and any(i["breaker"] == holder and i["victim"] == pid and i["until"] > turn
-                                          for i in g["infamy"]):
-                s *= INFAMY_MULT
+            if holder is not None:
+                s *= betrayal_mult(g, pid, holder, turn)
             strength[pid] = s
         hold = troops[t] * fort + (sup.get(t, {}).get(holder, 0) if holder is not None else 0)
+        if holder is not None:  # holding against a betrayer counts extra too
+            hold *= max(betrayal_mult(g, holder, pid, turn) for pid in armies)
         ranked = sorted([(s, pid) for pid, s in strength.items()] + [(hold, "holder")], key=lambda x: -x[0])
         (s1, w1), (s2, _) = ranked[0], ranked[1]
         names = ", ".join(f"{P[pid]['name']} {armies[pid]}" + (f"+{sup[t][pid]:g}" if sup.get(t, {}).get(pid) else "")

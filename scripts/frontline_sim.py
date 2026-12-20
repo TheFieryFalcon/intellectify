@@ -53,7 +53,8 @@ CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
 FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
 COLONY_COST = 10      # Campaign: troops to found a colony
-INFAMY_MULT = 1.2     # Campaign: how much stronger a betrayed player attacks their betrayer (§15.4a)
+INFAMY_MULT = 1.2     # Campaign: how much stronger a betrayed player counts against their betrayer, attacking or defending (§15.4a)
+BETRAYAL_FIRST = 1.5  # the same on the turn of the break
 INFAMY_TURNS = 3      # the Infamy bots agree to
 SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
@@ -270,6 +271,7 @@ class Game:
         self.grudge: dict[tuple[int, int], int] = {}   # (victim, attacker) -> turn the grudge lasts until
         self.coalition: set[int] = set()               # players ganging up on the leader this turn
         self.leader: int | None = None
+        self.broke_on: dict[tuple[int, int], int] = {}  # (victim, breaker) -> turn of the break
         self.habit: dict[int, float] = defaultdict(float)  # share of their troops each player usually moves out
         self.marching: dict[int, float] = defaultdict(float)  # share of their troops each player sent marching last turn
         self.marching_next: dict[int, float] = defaultdict(float)
@@ -460,7 +462,7 @@ class Game:
                         if not mine_next:
                             continue
                         exposed += self.troops[r]
-                        if max(self.troops[x] for x in mine_next) >= 1.3 * self.troops[r] + 1:
+                        if max(self.troops[x] for x in mine_next) >= 1.3 * BETRAYAL_FIRST * self.troops[r] + 1:
                             gain += 6 if r in self.city else 2
                             if r == q.home:
                                 gain += 6
@@ -490,6 +492,15 @@ class Game:
         q.reserve += 10  # both stakes: q's back, p's forfeited
         p.infamous_until = turn + INFAMY_TURNS
         q.betrayed_by.add(p.pid)
+        self.broke_on[(q.pid, p.pid)] = turn
+
+    def betrayal_mult(self, victim: int, breaker: int, turn: int) -> float:
+        """How strong the victim counts against the breaker this turn, attacking or defending (§15.4a)."""
+        if self.broke_on.get((victim, breaker)) == turn:
+            return BETRAYAL_FIRST
+        if breaker in self.players[victim].betrayed_by and turn < self.players[breaker].infamous_until:
+            return INFAMY_MULT
+        return 1.0
 
     # orders
     def plan(self, p: Player, turn: int):
@@ -579,6 +590,8 @@ class Game:
                 d *= 1 - 0.8 * self.habit[self.owner[t]]  # people learn who empties their regions to attack
             if "opportunist" in self.social and self.owner[t] is not None:
                 d *= 1 - self.marching[self.owner[t]]
+            if self.owner[t] is not None:
+                d *= self.betrayal_mult(self.owner[t], p.pid, turn)  # a player you betrayed holds harder
             return d
         def urgent(t):  # a science home to take before it wins, or (alert) one banking Insight to sack
             o = self.owner[t]
@@ -687,11 +700,10 @@ class Game:
             mult = 1.5 if self.fort[t] else 1
             armies = {pid: sum(k for _, k in lst) for pid, lst in by.items()}
             strength = {pid: float(n) + support_in[t].get(pid, 0.0) for pid, n in armies.items()}
-            # betrayed players hit their betrayer 1.5 times as hard (Infamy)
+            # betrayed players count extra against their betrayer (Infamy)
             if holder is not None:
                 for pid in strength:
-                    if holder in self.players[pid].betrayed_by and turn < self.players[holder].infamous_until:
-                        strength[pid] *= INFAMY_MULT
+                    strength[pid] *= self.betrayal_mult(pid, holder, turn)
             q = self.players[holder] if holder is not None else None
             if q is not None and (self.alert and t == q.home and (q.sr_turn is not None or self.banking(q))
                     or holder == self.leader and self.coalition):
@@ -716,6 +728,8 @@ class Game:
             holding = self.troops[t] - supporting
             hold_strength = (holding * (HOLD_BONUS if holder is not None else 1) + supporting) * mult + (
                 support_in[t].get(holder, 0.0) if holder is not None else 0.0)
+            if holder is not None and strength:  # holding against a betrayer counts extra too
+                hold_strength *= max(self.betrayal_mult(holder, pid, turn) for pid in strength)
             contenders = sorted([(s, pid) for pid, s in strength.items()] + [(hold_strength, -1)], reverse=True)
             top, second = contenders[0], (contenders[1] if len(contenders) > 1 else (0, None))
             if len(contenders) > 1 and contenders[0][0] == contenders[1][0]:

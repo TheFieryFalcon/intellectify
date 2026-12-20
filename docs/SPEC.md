@@ -1899,7 +1899,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
   - **Stake:** troops each ally puts up from their reserve, held aside while the alliance lasts (the proposer's when they propose, back to them if it's declined or changed; the other's when they accept, as much as their reserve holds);
   - **Infamy:** 0–6 turns.
 - Once agreed, everyone sees the alliance (not its terms). Allies can't attack each other, or support an attack on each other.
-- **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong when attacking them.
+- **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong against them, attacking or defending. On the turn of the break, whatever the Infamy, the betrayed player counts 1.5 times as strong against them.
 - **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
