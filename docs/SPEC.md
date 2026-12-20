@@ -1793,7 +1793,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - Mountains and lakes are impassable and shape the borders.
-- Maps are data files in `content/frontline/maps/`: regions, borders, terrain, starts, cities and the secret objectives (§15.4), with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Each map also has a larger Campaign edition (§15.4a).
+- Maps are data files in `content/frontline/maps/`: regions, borders, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Each map also has a larger Campaign edition (§15.4a).
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
 ### 15.3 Frontline: turns
@@ -1833,18 +1833,16 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Private chat with any player or group of players, plus a table chat for everyone, open the whole game. The banned-words list applies (§14.2).
 - Every reveal shows who attacked and who supported whom, so a betrayal is public the moment it happens.
 
-**Secret objective.** Each player is dealt one at the start from the map's list, such as two named cities to hold at the end. It's worth 5 points and stays hidden until the game ends, so nobody knows quite what anyone else is after.
-
 **Winning.**
 - **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
-- **Otherwise,** after year 6: **3 points per city, 1 per other region, 5 for your secret objective.**
-- Scores and every region's troops are always visible. Orders and objectives are secret.
+- **Otherwise,** after year 6: **3 points per city, 1 per other region.**
+- Scores and every region's troops are always visible. Orders are secret.
 - Ties are broken by cities, then by correct answers.
 - **Leaving:** a player who leaves holds every turn from then on and is placed last.
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.4a Frontline Campaign (correspondence)
-An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat, secret objectives and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
+An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
 
 **Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
 
@@ -2272,7 +2270,7 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, and the outright-win line (§15.2–§15.4b).
+- Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
 - Campaign: map size, city-state troops, growth and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).

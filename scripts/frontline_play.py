@@ -188,10 +188,8 @@ def new_game(names: list[str], seed: int, turns: int) -> dict:
          "players": []}
     for i, n in enumerate(names):
         home = order[i]
-        others = [c for c in m["cities"] if c not in m["starts"]] or [c for c in m["cities"] if c != home]
         g["players"].append({"name": n, "letter": string.ascii_uppercase[i], "home": home, "reserve": 0,
-                             "insight": 0, "techs": [], "colonies": 0, "correct": 0, "sr_turn": None, "out": None,
-                             "objective": rng.sample(others, 2)})
+                             "insight": 0, "techs": [], "colonies": 0, "correct": 0, "sr_turn": None, "out": None})
         g["owner"][home], g["troops"][home], g["held_since"][home] = i, 3, 0
     return g
 
@@ -253,8 +251,6 @@ def score(g: dict, p: int) -> int:
     mine = [c for c, o in g["owner"].items() if o == p]
     cs = sum(c in cities(g) for c in mine)
     s = 3 * cs + (len(mine) - cs)
-    if all(g["owner"][c] == p for c in g["players"][p]["objective"]):
-        s += 5
     left = max((i["until"] - g["turns"] for i in g["infamy"] if i["breaker"] == p), default=0)
     return s - 2 * max(0, left)
 
@@ -294,8 +290,7 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  Insight {p['insight']:>3}  {techs}{extra}")
     if viewer is not None:
         p = P[viewer]
-        print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}. Secret objective: hold "
-              f"{' and '.join(p['objective'])} at the end (+5).")
+        print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}.")
         for a in g["alliances"]:
             if viewer in (a["a"], a["b"]):
                 other = P[a["b"] if a["a"] == viewer else a["a"]]["letter"]

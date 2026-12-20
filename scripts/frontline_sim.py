@@ -12,8 +12,8 @@ what a tech returns, battle math, and exploits that need no talking. Don't trust
 don't negotiate, plan over several turns or read each other, and the SOCIAL behaviors (ganging up,
 marching on a scientist, betrayal, opportunists) are hand-written guesses that can swing a result alone.
 Also not modeled: gifts, alliance terms (length, stake, Infamy are fixed and alliances never expire),
-supports for other players' armies (only pooled attacks), swaps fought on the border, secret-objective
-play, chat costing Supply time, and hand-made maps. Win rates move about ±0.1x between seeds at 1000 games.
+supports for other players' armies (only pooled attacks), swaps fought on the border,
+chat costing Supply time, and hand-made maps. Win rates move about ±0.1x between seeds at 1000 games.
 
 Usage:
     python3 scripts/frontline_sim.py              # everything, 400 games each
@@ -248,7 +248,6 @@ class Player:
     infamous_until: int = -1
     betrayed_by: set[int] = field(default_factory=set)
     sr_turn: int | None = None
-    objective: tuple[int, int] = (0, 0)
     correct: int = 0
     sr_failed: bool = False
 
@@ -287,8 +286,6 @@ class Game:
         self.players = [Player(i, s, a, starts[i]) for i, (s, a) in enumerate(zip(strats, abilities))]
         for p in self.players:
             self.owner[p.home], self.troops[p.home] = p.pid, 3
-            others = [c for c in m.city if c != p.home]
-            p.objective = tuple(rng.sample(others, 2))
         self.turns = 30 if mode == "campaign" else 12
         self.winner: int | None = None
         self.win_type = "score"
@@ -553,8 +550,6 @@ class Game:
             v = 3 if t in self.city else 1
             if t == self.players[self.owner[t]].home if self.owner[t] is not None else False:
                 v += 3
-            if t in p.objective:
-                v += 2
             if self.owner[t] is None:
                 v *= p.strat.neutral_bias
             o = self.owner[t]
@@ -788,8 +783,6 @@ class Game:
         regions = self.owned(p.pid)
         cities = sum(1 for r in regions if r in self.city)
         s = 3 * cities + (len(regions) - cities)
-        if all(self.owner[c] == p.pid for c in p.objective):
-            s += 5
         if self.mode == "campaign" and p.infamous_until > self.turns:
             s -= 2 * (p.infamous_until - self.turns)
         return s
