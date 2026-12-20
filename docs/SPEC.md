@@ -1817,7 +1817,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Give each region's troops orders, split however you like:
   - **Hold:** stay and defend.
   - **Move** into a neighboring region.
-  - **Support** a fight in a neighboring region: add their number to one army there, anyone's, without moving. A support is cut if the supporting region is attacked.
+  - **Support** a fight in a neighboring region: add their number to one army there, anyone's, without moving. Supporting troops still defend their own region, and a support is cut if that region is attacked.
 - **Gift** up to 5 troops of your reserve a turn to another player: payment for a deal, or a bribe.
 - When time is up, everyone's orders are revealed and resolved at once.
 
@@ -1977,6 +1977,8 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
 - **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, the Printing Press rush, and strong or weak players with and without Handicap (§15.2–§15.4b).
+  - Bots can add what people do in a social game: support orders, ganging up on the leader, paying back attackers, a few orders a turn, and learning who empties their regions. A result counts only if it holds with these on.
+  - After release, the same win rates are measured from recorded games (orders are kept, above), and bots are retuned where the two disagree.
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated.

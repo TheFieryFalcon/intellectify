@@ -6,15 +6,19 @@ some sea borders). The rules are the spec's: Supply, orders resolved at once, ba
 wins, loses the next strongest's troops, ties bounce), city income, the outright win, and for
 Campaign the tech tree, colonies, forts, bombard, alliances, sacking and the science victory.
 
-Simplifications: no support orders or secret-objective play (objectives are dealt and scored), no
-chat beyond alliances, swaps are fought at the destination, and bots don't read each other's minds.
-Use it to compare strategies and catch a dominant one, not to predict exact win rates.
+Plain bots play alone: they never support, gang up, hold grudges or learn habits, and they give unlimited
+orders. The social report switches those human behaviors on (SOCIAL); trust only results that survive them.
+Not modeled: secret-objective play (objectives are dealt and scored), chat costing Supply time, deals
+and kingmaking beyond alliances and ganging up, swaps fought on the border, and hand-made maps.
+Win rates move about ±0.1x between seeds at 1000 games. Use it to compare strategies and catch a
+dominant one, not to predict exact win rates.
 
 Usage:
     python3 scripts/frontline_sim.py              # everything, 400 games each
     python3 scripts/frontline_sim.py supply       # live Supply: troops per phase by ability and tier plan
     python3 scripts/frontline_sim.py live 1000    # live Frontline strategy win rates
     python3 scripts/frontline_sim.py campaign 1000
+    python3 scripts/frontline_sim.py social 400   # win rates as support orders, ganging up and order limits are added
     python3 scripts/frontline_sim.py rush 400     # the Printing Press rush against the usual strategies
     python3 scripts/frontline_sim.py ability      # one strong or weak player, with and without Handicap
 """
@@ -37,6 +41,9 @@ ABILITY = {
 }
 
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
+NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
+CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
+HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
 CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
 
 # ───────────────────────── Live Supply (§15.3) ─────────────────────────
@@ -230,14 +237,19 @@ class Player:
 
 class Game:
     def __init__(self, mode: str, strats: list[Strategy], abilities: list[str], rng: random.Random, handicap: bool = False,
-                 remote_seat0: bool = False, alert: bool = False):
+                 remote_seat0: bool = False, alert: bool = False, social: frozenset[str] = frozenset()):
         # remote_seat0: seat 0 gets the start farthest from the others; alert: bots go for the home city of
         # anyone banking Insight toward the Scientific Revolution, not only once it is researched
-        self.mode, self.rng, self.handicap, self.alert = mode, rng, handicap, alert
+        # social: human behavior the plain bots lack (SOCIAL below)
+        self.mode, self.rng, self.handicap, self.alert, self.social = mode, rng, handicap, alert, social
+        self.grudge: dict[tuple[int, int], int] = {}   # (victim, attacker) -> turn the grudge lasts until
+        self.coalition: set[int] = set()               # players ganging up on the leader this turn
+        self.leader: int | None = None
+        self.habit: dict[int, float] = defaultdict(float)  # share of their troops each player usually moves out
         self.map = make_map(len(strats), rng)
         m = self.map
         self.owner: list[int | None] = [None] * m.n
-        self.troops = [2 if r in m.city else 0 for r in range(m.n)]
+        self.troops = [NEUTRAL_CITY if r in m.city else 0 for r in range(m.n)]
         self.fort = [False] * m.n
         self.city = set(m.city)
         self.held_since = [0] * m.n
@@ -323,6 +335,22 @@ class Game:
         threat = max((n + self.players[o].reserve for o, n in near.items()), default=0)
         return self.troops[p.home] * (1.5 if self.fort[p.home] else 1) >= p.strat.defend_ratio * threat
 
+    def pooled(self, p: Player, t: int) -> bool:
+        """A region of the runaway leader, which the coalition attacks together."""
+        return self.owner[t] is not None and self.owner[t] == self.leader and p.pid in self.coalition
+
+    def gang_up(self) -> None:
+        """Scores are public (§15.4): when one player pulls clearly ahead, most of the others agree in chat to
+        stop fighting each other and go after them."""
+        self.leader, self.coalition = None, set()
+        if "coalition" not in self.social:
+            return
+        ranked = sorted(self.players, key=lambda q: -self.score(q))
+        top, second = self.score(ranked[0]), self.score(ranked[1])
+        if top >= second + 4 and top >= 1.3 * second:
+            self.leader = ranked[0].pid
+            self.coalition = {q.pid for q in ranked[1:] if self.rng.random() < 0.75}
+
     # alliances (§15.4a)
     def diplomacy(self, turn: int) -> None:
         if self.mode != "campaign":
@@ -363,8 +391,11 @@ class Game:
         mine = self.owned(p.pid)
         moves, bombs = [], []
         if not mine:
-            return [(p.home, p.home, p.reserve, True)], bombs  # never out: troops attack the home city
-        threat = {r: max([self.troops[s] for s in self.edges(p, r) if self.enemy(p, s)] or [0]) for r in mine}
+            self.supports[p.pid] = []
+            k, p.reserve = p.reserve, 0
+            return [(p.home, p.home, k, True)], bombs  # never out: troops attack the home city
+        seen = self.seen
+        threat = {r: max([seen[s] for s in self.edges(p, r) if self.enemy(p, s)] or [0]) for r in mine}
         frontier = [r for r in mine if any(self.owner[s] != p.pid and self.owner[s] not in p.allies for s in self.edges(p, r))] or mine
         # builds
         if "Colonies" in p.techs and p.colonies < 3 and p.reserve >= 25:
@@ -385,6 +416,8 @@ class Game:
             home_part = int(p.reserve * p.strat.home_bias) if self.owner[p.home] == p.pid else 0
             self.troops[p.home] += home_part
             rest = p.reserve - home_part
+            if "orders" in self.social:  # a person places on a few regions, not a spread over every border
+                frontier = sorted(frontier, key=lambda r: -(threat[r] + 1 + (2 if r in self.city else 0)))[:3]
             w = [threat[r] + 1 + (2 if r in self.city else 0) for r in frontier]
             tot = sum(w)
             given = 0
@@ -412,6 +445,8 @@ class Game:
                 return list({*near, *(r for n in near for r in self.edges(p, n) if self.owner[r] == p.pid)})
             return near
         targets = {s for r in mine for s in self.edges(p, r) if self.owner[s] != p.pid and self.owner[s] not in p.allies}
+        if p.pid in self.coalition:
+            targets = {t for t in targets if self.owner[t] not in self.coalition}
         if p.strat.peace_until and (p.strat.peace_until == "never" or p.strat.peace_until not in p.techs):
             targets = {t for t in targets if self.owner[t] is None}
         def value(t):
@@ -423,6 +458,10 @@ class Game:
             if self.owner[t] is None:
                 v *= p.strat.neutral_bias
             o = self.owner[t]
+            if o is not None and "coalition" in self.social and self.grudge.get((p.pid, o), -1) >= turn:
+                v *= 1.5  # pay back whoever attacked you
+            if o is not None and o == self.leader and p.pid in self.coalition:
+                v *= 2.0
             if o is not None and t == self.players[o].home:
                 q = self.players[o]
                 if q.sr_turn is not None:
@@ -431,7 +470,10 @@ class Game:
                     v += q.insight / 15  # sack the Insight before it lands
             return v
         def defense(t):
-            return self.troops[t] * (1.5 if self.fort[t] else 1)
+            d = seen[t] * (1.5 if self.fort[t] else 1) * (HOLD_BONUS if self.owner[t] is not None else 1)
+            if "read" in self.social and self.owner[t] is not None:
+                d *= 1 - 0.8 * self.habit[self.owner[t]]  # people learn who empties their regions to attack
+            return d
         def urgent(t):  # a science home to take before it wins, or (alert) one banking Insight to sack
             o = self.owner[t]
             if o is None or t != self.players[o].home:
@@ -439,21 +481,41 @@ class Game:
             q = self.players[o]
             return q.sr_turn is not None or self.alert and "Printing Press" in q.techs and q.insight >= 120
         ranked = sorted(targets, key=lambda t: (not urgent(t), -value(t) / (defense(t) + 1)))
+        supports: list[tuple[int, int, int, int]] = []  # from, into, troops, army helped (by player)
+        cap = 6 if "orders" in self.social else 10**9  # orders a person can give in 60 seconds
         for t in ranked:
-            need = math.ceil((1.05 if urgent(t) else p.strat.margin) * defense(t)) + 1
+            if len(moves) + len(supports) >= cap:
+                break
+            pooled = self.alert and urgent(t) or self.pooled(p, t)
+            need = math.ceil((1.05 if pooled else p.strat.margin) * defense(t)) + 1
             src = sorted(sources(t), key=lambda r: -avail[r])
-            if self.alert and urgent(t):  # a coalition target: commit everything that can reach it (resolve pools it)
+            if pooled:  # a coalition target: commit everything that can reach it (resolve pools it)
                 need = sum(avail[r] for r in src)
             elif sum(avail[r] for r in src) < need:
                 continue
+            first = True
             for r in src:
                 k = min(avail[r], need)
                 if k:
-                    moves.append((r, t, k, False))
+                    # with support orders, only the biggest army moves; neighbors support it and keep their region
+                    if "support" in self.social and not first and t in self.edges(p, r):
+                        supports.append((r, t, k, p.pid))
+                    else:
+                        moves.append((r, t, k, False))
+                    first = False
                     avail[r] -= k
                     need -= k
                 if need <= 0:
                     break
+        if "support" in self.social:  # spare troops support the most endangered neighboring region
+            for r in mine:
+                if avail[r] <= 0 or len(moves) + len(supports) >= cap:
+                    continue
+                risky = [s for s in self.edges(p, r) if self.owner[s] == p.pid and threat[s] > self.troops[s] * 0.8]
+                if risky:
+                    s2 = max(risky, key=lambda s: threat[s] - self.troops[s])
+                    supports.append((r, s2, avail[r], p.pid))
+                    avail[r] = 0
         if "Cannon" in p.techs and p.strat.bombard:
             for r in mine:
                 if avail[r] >= 6:
@@ -461,6 +523,7 @@ class Game:
                     if foes:
                         bombs.append((r, max(foes, key=lambda s: self.troops[s]), avail[r]))
                         avail[r] = 0
+        self.supports[p.pid] = supports
         return moves, bombs
 
     def resolve(self, orders, turn: int) -> None:
@@ -470,27 +533,49 @@ class Game:
                 hit = k // 3 // (2 if self.fort[t] else 1)
                 self.troops[t] = max(1, self.troops[t] - hit) if self.troops[t] > 0 else 0
         attacks: dict[int, dict[int, list[tuple[int, int]]]] = defaultdict(lambda: defaultdict(list))
+        for pid, (moves, bombs) in orders.items():  # learn habits from what the reveal shows
+            had = sum(self.troops[r] for r in self.owned(pid))
+            out = sum(k for r, t, k, res in moves if not res)
+            if had:
+                self.habit[pid] = 0.5 * self.habit[pid] + 0.5 * min(1.0, out / had)
         for pid, (moves, bombs) in orders.items():
             for r, t, k, from_reserve in moves:
                 if not from_reserve:
                     k = min(k, self.troops[r])
                     self.troops[r] -= k
                 attacks[t][pid].append((r, k))
+        # supports (§15.3): cut if the supporting region is attacked by someone else
+        attacked_by = defaultdict(set)
+        for t, by in attacks.items():
+            attacked_by[t] |= set(by)
+        support_in = defaultdict(lambda: defaultdict(float))
+        support_out = Counter()
+        for pid, lst in self.supports.items():
+            for r, t, k, helped in lst:
+                support_out[r] += k
+                if self.owner[r] == pid and not (attacked_by[r] - {pid}):
+                    support_in[t][helped] += min(k, self.troops[r])
+        for t, by in attacks.items():
+            if self.owner[t] is not None:
+                for pid in by:
+                    if pid != self.owner[t]:
+                        self.grudge[(self.owner[t], pid)] = turn + 4
         for t, by in attacks.items():
             holder = self.owner[t]
             mult = 1.5 if self.fort[t] else 1
             armies = {pid: sum(k for _, k in lst) for pid, lst in by.items()}
-            strength = {pid: float(n) for pid, n in armies.items()}
+            strength = {pid: float(n) + support_in[t].get(pid, 0.0) for pid, n in armies.items()}
             # betrayed players hit their betrayer 1.5 times as hard (Infamy)
             if holder is not None:
                 for pid in strength:
                     if holder in self.players[pid].betrayed_by and turn < self.players[holder].infamous_until:
                         strength[pid] *= 1.5
             q = self.players[holder] if holder is not None else None
-            if self.alert and q is not None and t == q.home and (
-                    q.sr_turn is not None or "Printing Press" in q.techs and q.insight >= 120):
+            if q is not None and (self.alert and t == q.home and (
+                    q.sr_turn is not None or "Printing Press" in q.techs and q.insight >= 120)
+                    or holder == self.leader and self.coalition):
                 # alert players coordinate in chat: the biggest army attacks, the others support it (§15.3)
-                foes = [pid for pid in armies if pid != holder]
+                foes = [pid for pid in armies if pid != holder and (holder != self.leader or pid in self.coalition)]
                 if len(foes) > 1:
                     lead = max(foes, key=lambda pid: armies[pid])
                     for pid in foes:
@@ -504,7 +589,10 @@ class Game:
             if holder in armies:  # own troops arriving join the garrison
                 self.troops[t] += armies.pop(holder)
                 strength.pop(holder)
-            hold_strength = self.troops[t] * mult
+            supporting = min(self.troops[t], support_out[t])
+            holding = self.troops[t] - supporting
+            hold_strength = (holding * (HOLD_BONUS if holder is not None else 1) + supporting) * mult + (
+                support_in[t].get(holder, 0.0) if holder is not None else 0.0)
             contenders = sorted([(s, pid) for pid, s in strength.items()] + [(hold_strength, -1)], reverse=True)
             top, second = contenders[0], (contenders[1] if len(contenders) > 1 else (0, None))
             if len(contenders) > 1 and contenders[0][0] == contenders[1][0]:
@@ -531,6 +619,9 @@ class Game:
             for p in self.players:
                 self.supply(p, turn)
             self.diplomacy(turn)
+            self.gang_up()
+            self.seen = self.troops[:]
+            self.supports: dict[int, list[tuple[int, int, int, int]]] = {}
             orders = {p.pid: self.plan(p, turn) for p in self.players}
             self.resolve(orders, turn)
             fall = turn % 2 == 1
@@ -547,7 +638,7 @@ class Game:
                     o = self.owner[c]
                     if o is not None:
                         years = (turn - self.held_since[c]) // 2
-                        self.players[o].reserve += 2 if self.mode == "live" else min(5, 2 + years)
+                        self.players[o].reserve += CITY_INCOME if self.mode == "live" else min(5, 2 + years)
                 for p in self.players:
                     if self.city_count(p.pid) * 2 > len(self.city):
                         self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
@@ -590,6 +681,38 @@ def tournament(mode: str, games: int, players: int = 5, seed: int = 7) -> None:
         print(f"{name:<18}{r:10.1%}{r / fair:8.2f}x")
     print("\nWins by type: " + ", ".join(f"{k} {v / games:.0%}" for k, v in kinds.most_common()))
     print(f"Average length: {sum(ends) / len(ends):.1f} of {30 if mode == 'campaign' else 12} turns\n")
+
+
+SOCIAL = {  # what real players do that the plain bots don't
+    "plain bots": frozenset(),
+    "+ support orders": frozenset({"support"}),
+    "+ gang up, grudges": frozenset({"coalition"}),
+    "+ 6 orders a turn": frozenset({"orders"}),
+    "+ reading habits": frozenset({"read"}),
+    "all four": frozenset({"support", "coalition", "orders", "read"}),
+}
+
+
+def social_report(mode: str, games: int, players: int = 5, seed: int = 7) -> None:
+    """Strategy win rates as human behavior is added: results that only hold for plain bots are artifacts."""
+    pool = STRATEGIES if mode == "campaign" else LIVE_STRATEGIES
+    rates: dict[str, dict[str, float]] = {}
+    for label, social in SOCIAL.items():
+        rng = random.Random(seed)
+        played, won = Counter(), Counter()
+        for _ in range(games):
+            strats = [rng.choice(pool) for _ in range(players)]
+            g = Game(mode, strats, ["average"] * players, rng, social=social)
+            g.run()
+            for st in strats:
+                played[st.name] += 1
+            won[g.players[g.winner].strat.name] += 1
+        rates[label] = {n: won[n] / played[n] * players for n in played}
+    print(f"{mode.capitalize()}: win rate vs fair share (1.00 = fair), {games} games of {players}, equal ability\n")
+    print(f"{'Strategy':<18}" + "".join(f"{lab:>19}" for lab in SOCIAL))
+    for st in pool:
+        print(f"{st.name:<18}" + "".join(f"{rates[lab].get(st.name, 0):18.2f}x" for lab in SOCIAL))
+    print()
 
 
 def rush_report(games: int = 400, seed: int = 13) -> None:
@@ -644,6 +767,9 @@ if __name__ == "__main__":
         tournament("live", n)
     if what in ("campaign", "all"):
         tournament("campaign", n)
+    if what in ("social", "all"):
+        social_report("live", n)
+        social_report("campaign", n)
     if what in ("rush", "all"):
         rush_report(n)
         print()
