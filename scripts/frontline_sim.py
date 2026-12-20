@@ -46,7 +46,8 @@ ABILITY = {
 
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
-SR_BIG_MAP = 300      # the Scientific Revolution on Continent, the 6-7 player map (§15.4a)
+CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
+SR_BIG_MAP = 320      # the Scientific Revolution on Continent, the 6-7 player map (§15.4a)
 CITY_STATE = (12, 2, 24)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
 FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
@@ -195,6 +196,7 @@ class Strategy:
     press_rush: bool = False
     defend_ratio: float = 1.3     # home strength needed against the biggest nearby enemy force
     after_defended: float = 1.0   # Insight share once defended
+    troops_until: int = 0         # every answer troops before this turn (to take city-states first)
 
 
 STRATEGIES = [
@@ -207,6 +209,8 @@ STRATEGIES = [
     Strategy("Diplomat", 0.35, ("Embassies", "Printing Press", "Navigation", "Colonies"), margin=1.5, garrison=0.8,
              allies=True, betray_leader=True),
 ]
+EXPANDING_SCIENTIST = Strategy("Expanding scientist", 1.0, ("Printing Press", "Scientific Revolution"), margin=1.3,
+                               garrison=1.0, neutral_bias=2.5, home_bias=0.3, troops_until=6)
 # The owner's plan: avoid fighting until Printing Press, then troops on every answer until science can be defended
 PRESS_RUSHES = [
     Strategy("Press rush, troops only", techs=("Printing Press", "Scientific Revolution"), margin=1.5, garrison=1.5,
@@ -229,7 +233,7 @@ LIVE_STRATEGIES = [
 TECHS = {  # cost, needs (§15.4a)
     "Embassies": (15, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (260, "Printing Press"),  # 300 on Continent (SR_BIG_MAP)
+    "Scientific Revolution": (260, "Printing Press"),  # 320 on Continent (SR_BIG_MAP)
 }
 
 # ───────────────────────── Game ─────────────────────────
@@ -319,7 +323,7 @@ class Game:
         share = p.strat.insight
         if p.strat.press_rush:
             share = 1.0 if "Printing Press" not in p.techs else p.strat.after_defended if self.defended(p) else 0.0
-        if turn < self.troops_first:
+        if turn < self.troops_first or turn < p.strat.troops_until:
             share = 0.0
         for _ in range(3):
             as_insight = want_insight and self.rng.random() < share
@@ -760,13 +764,27 @@ class Game:
                         self.troops[c] = min(CITY_STATE[2], self.troops[c] + CITY_STATE[1])
                     if o is not None:
                         years = (turn - self.held_since[c]) // 2
-                        self.players[o].reserve += CITY_INCOME if self.mode == "live" else min(5, 2 + years)
+                        q = self.players[o]
+                        pay = CITY_INCOME if self.mode == "live" else min(5, 2 + years)
+                        if self.mode == "campaign" and CITY_PAYS == "choice" and self.wants_insight(q):
+                            q.insight += pay  # the city's income taken as Insight (§15.4a)
+                        else:
+                            q.reserve += pay
+                        if self.mode == "campaign" and isinstance(CITY_PAYS, int):
+                            q.insight += CITY_PAYS
                 for p in self.players:
                     if self.conquered(p):
                         self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
                         return
         # ties: cities, then correct answers (§15.4), then at random rather than by seat
         self.winner = max(self.players, key=lambda p: (self.score(p), self.city_count(p.pid), p.correct, self.rng.random())).pid
+
+    def wants_insight(self, p: Player) -> bool:
+        """Takes city income as Insight: science players still short of the Scientific Revolution, when home is safe."""
+        if "Scientific Revolution" in p.techs or p.strat.insight < 0.6:
+            return False
+        threat = max([self.troops[s] for s in self.edges(p, p.home) if self.enemy(p, s)] or [0])
+        return self.troops[p.home] >= threat
 
     def conquered(self, p: Player) -> bool:
         """The outright win: more than a share of the cities, and in Campaign some rivals' home cities."""

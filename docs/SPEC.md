@@ -1850,7 +1850,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 |---|---|---|---|---|
 | Strait | 3–4 | ~30 | 15 | 260 Insight |
 | Crossroads | 5 | ~42 | 21 | 260 Insight |
-| Continent | 6–7 | ~54 | 27 | 300 Insight |
+| Continent | 6–7 | ~54 | 27 | 320 Insight |
 
 **City-states.** Every neutral city is a city-state.
 - It starts with **12 troops** and gains **2 every Fall**, up to 24, so the longer you wait, the more it costs.
@@ -1873,7 +1873,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 - With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
 
-**Cities grow.** A city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
+**Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 
 **Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs and unspent Insight are visible to everyone.
 
@@ -1887,7 +1887,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
 | Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
-| Scientific Revolution | 260 (300 on Continent) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
+| Scientific Revolution | 260 (320 on Continent) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
 
@@ -1914,7 +1914,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight (300 on Continent, where more players make a fair share of wins smaller), about 17 turns of an average student's whole Supply, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight (320 on Continent, where more players make a fair share of wins smaller), about 17 turns of an average student's whole Supply unless their cities pay Insight too, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |

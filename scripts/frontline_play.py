@@ -47,7 +47,7 @@ TECHS = {  # name: (Insight, needs, what it does)
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2
-SR_BIG_MAP = 300  # the Scientific Revolution on Continent (6-7 players)
+SR_BIG_MAP = 320  # the Scientific Revolution on Continent (6-7 players)
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 24  # neutral cities are city-states
 
@@ -290,7 +290,7 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  Insight {p['insight']:>3}  {techs}{extra}")
     if viewer is not None:
         p = P[viewer]
-        print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}.")
+        print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}. Your cities pay {p.get('city_pay', 'troops')} each Fall.")
         for a in g["alliances"]:
             if viewer in (a["a"], a["b"]):
                 other = P[a["b"] if a["a"] == viewer else a["a"]]["letter"]
@@ -319,6 +319,7 @@ Orders (type one per line, 'done' to finish your turn):
   bomb c3 d3 6          (Cannon) 6 troops in c3 bombard d3 instead of moving or supporting
   fort c3 / colony e2   build (Star Forts / Colonies)
   tech Cavalry          research a tech with Insight
+  income insight        your cities pay Insight each Fall from now on ('income troops' to switch back)
   gift B 5              give up to 5 troops of your reserve to B
   ally B 4 3 2          propose (or counter) an alliance with B: 4 turns (0 = until ended), stake 3 each, Infamy 2;
                         your stake leaves your reserve now and comes back if they decline
@@ -510,6 +511,11 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
                 p["sr_turn"] = g["turn"]
             g["log"].append(f"{season(g['turn'])}: {p['name']} researched {name}")
             return f"researched {name}" + (" (everyone is told when the turn resolves)" if name.startswith("Sci") else "")
+        elif cmd == "income":
+            if len(w) != 2 or w[1].lower() not in ("troops", "insight"):
+                return "income troops or income insight"
+            p["city_pay"] = w[1].lower()
+            return f"your cities now pay {p['city_pay']} each Fall"
         elif cmd == "gift":
             who, n = player_by_letter(g, w[1]), int(w[2])
             given = sum(o[2] for o in pend["orders"] if o[0] == "gift")
@@ -780,7 +786,10 @@ def resolve(g: dict) -> list[str]:
                 troops[c] = min(CITY_STATE_MAX, troops[c] + CITY_STATE_GROWTH)
             if o is not None:
                 years = (turn - g["held_since"].get(c, 0)) // 2
-                P[o]["reserve"] += min(5, 2 + years)
+                if P[o].get("city_pay") == "insight":
+                    P[o]["insight"] += min(5, 2 + years)
+                else:
+                    P[o]["reserve"] += min(5, 2 + years)
         for i, p in enumerate(P):
             rival_homes = sum(owner[q["home"]] == i for j, q in enumerate(P) if j != i)
             if 2 * sum(owner[c] == i for c in cities(g)) > len(cities(g)) and rival_homes >= min(2, len(P) - 1):
