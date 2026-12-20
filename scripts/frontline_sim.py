@@ -46,6 +46,9 @@ NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
 FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
 COLONY_COST = 10      # Campaign: troops to found a colony
+INFAMY_MULT = 1.2     # Campaign: how much stronger a betrayed player attacks their betrayer (§15.4a)
+INFAMY_TURNS = 3      # the Infamy bots agree to
+SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
 CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
 
@@ -213,7 +216,7 @@ LIVE_STRATEGIES = [
 TECHS = {  # cost, needs (§15.4a)
     "Embassies": (15, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (300, "Printing Press"),
+    "Scientific Revolution": (260, "Printing Press"),
 }
 
 # ───────────────────────── Game ─────────────────────────
@@ -409,6 +412,23 @@ class Game:
                 for a in list(p.allies):
                     if a == leader.pid and self.city_count(a) > len(self.city) * 0.35:
                         self.break_alliance(p, self.players[a], turn)
+        if "stab" in self.social:  # break an alliance when what it opens up is worth more than the stake and Infamy
+            for p in self.players:
+                for a in list(p.allies):
+                    q = self.players[a]
+                    gain, exposed = 0.0, 0
+                    for r in self.owned(q.pid):
+                        mine_next = [x for x in self.edges(p, r) if self.owner[x] == p.pid]
+                        if not mine_next:
+                            continue
+                        exposed += self.troops[r]
+                        if max(self.troops[x] for x in mine_next) >= 1.3 * self.troops[r] + 1:
+                            gain += 6 if r in self.city else 2
+                            if r == q.home:
+                                gain += 6
+                    cost = 5 + INFAMY_TURNS * (INFAMY_MULT - 1) * exposed * 0.5
+                    if gain > cost:
+                        self.break_alliance(p, q, turn)
         for p in self.players:
             if not p.strat.allies or "Embassies" not in p.techs or turn < p.infamous_until:
                 continue
@@ -431,7 +451,7 @@ class Game:
         p.allies.discard(q.pid)
         q.allies.discard(p.pid)
         q.reserve += 10  # both stakes: q's back, p's forfeited
-        p.infamous_until = turn + 3
+        p.infamous_until = turn + INFAMY_TURNS
         q.betrayed_by.add(p.pid)
 
     # orders
@@ -619,7 +639,7 @@ class Game:
             if holder is not None:
                 for pid in strength:
                     if holder in self.players[pid].betrayed_by and turn < self.players[holder].infamous_until:
-                        strength[pid] *= 1.5
+                        strength[pid] *= INFAMY_MULT
             q = self.players[holder] if holder is not None else None
             if q is not None and (self.alert and t == q.home and (q.sr_turn is not None or self.banking(q))
                     or holder == self.leader and self.coalition):
@@ -628,6 +648,8 @@ class Game:
                 if len(foes) > 1:
                     lead = max(foes, key=lambda pid: armies[pid])
                     for pid in foes:
+                        if "ally_support" in self.social and pid not in self.players[lead].allies:
+                            continue  # only allies may support each other's attacks
                         if pid != lead:
                             strength[lead] += strength.pop(pid)
                             for r, k in by[pid]:
@@ -658,7 +680,8 @@ class Game:
                 n = armies[pid]
                 self.troops[t] = max(1, n - math.ceil(second[0]))
                 if holder is not None and t == self.players[holder].home:
-                    self.players[holder].insight //= 2  # sacked
+                    q2 = self.players[holder]
+                    q2.insight -= int(q2.insight * SACK_SHARE)  # sacked
                 self.owner[t] = pid
                 self.held_since[t] = turn
 
@@ -740,7 +763,8 @@ SOCIAL = {  # what real players do that the plain bots don't
     "+ 6 orders a turn": frozenset({"orders"}),
     "+ reading habits": frozenset({"read"}),
     "+ march on science": frozenset({"march"}),
-    "all five": frozenset({"support", "coalition", "orders", "read", "march"}),
+    "+ betray for gain": frozenset({"stab"}),
+    "all six": frozenset({"support", "coalition", "orders", "read", "march", "stab"}),
 }
 
 
@@ -766,7 +790,7 @@ def social_report(mode: str, games: int, players: int = 5, seed: int = 7) -> Non
     print()
 
 
-HUMAN = frozenset({"support", "coalition", "orders", "read", "march"})
+HUMAN = frozenset({"support", "coalition", "orders", "read", "march", "stab"})
 TECH_TESTS = {  # tech chain to research first (every answer Insight until done), and play settings that use it
     "Embassies": (("Embassies",), {"allies": True}),
     "Navigation": (("Navigation",), {}),

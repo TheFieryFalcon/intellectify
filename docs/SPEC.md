@@ -1876,7 +1876,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
 | Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
-| Scientific Revolution | 300 | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
+| Scientific Revolution | 260 | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
 
@@ -1887,7 +1887,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
   - **Stake:** troops each ally puts up, held aside while the alliance lasts;
   - **Infamy:** 0–6 turns.
 - Once agreed, everyone sees the alliance (not its terms). Allies can't attack each other, or support an attack on each other.
-- **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.5 times as strong when attacking them.
+- **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong when attacking them.
 - **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
@@ -1903,7 +1903,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of an average student's whole Supply, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight, about 17 turns of an average student's whole Supply, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
@@ -1974,7 +1974,7 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
 - **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, and one strong or weak player among average ones (§15.2–§15.4b).
-  - Bots can add what people do in a social game: support orders, ganging up on the leader, paying back attackers, a few orders a turn, learning who empties their regions, and marching on anyone saving for the Scientific Revolution. A result counts only if it holds with these on.
+  - Bots can add what people do in a social game: support orders, ganging up on the leader, paying back attackers, a few orders a turn, learning who empties their regions, marching on anyone saving for the Scientific Revolution, and breaking alliances when it pays. A result counts only if it holds with these on.
   - After release, the same win rates are measured from recorded games (orders are kept, above), and bots are retuned where the two disagree.
 
 ### 15.7 Elo ratings
