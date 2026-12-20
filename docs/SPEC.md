@@ -1888,7 +1888,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
 | Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
-| Scientific Revolution | 240–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city; lose it before then and the chance is gone for good. On Continent you also need one other city, and wait for a Fall when you hold one. Everyone is told when you research it |
+| Scientific Revolution | 240–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. On Continent you also need one other city, and wait for a Fall when you hold one. If your home city falls first, whoever then holds it at the end of two Falls in a row wins, you included. Everyone is told when you research it |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
 
@@ -1904,7 +1904,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution, or the best score after the last turn, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.4b Frontline: fair play
 **Strategies that would ruin a game, and the rule that stops each:**
@@ -2273,7 +2273,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: map size, the science alert point, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
+- Campaign: map size, the science alert point, the Falls a fallen science city must be held, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 

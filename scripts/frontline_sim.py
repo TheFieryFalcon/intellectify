@@ -58,6 +58,7 @@ COLONY_COST = 10      # Campaign: troops to found a colony
 INFAMY_MULT = 1.2     # Campaign: how much stronger a betrayed player counts against their betrayer, attacking or defending (§15.4a)
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break
 INFAMY_TURNS = 3      # the Infamy bots agree to
+SEAT_FALLS = 2        # 0: one science chance. N: once a chance fails, whoever holds that home city through N Falls in a row wins
 SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
 CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
@@ -287,6 +288,7 @@ class Game:
         self.fort = [False] * m.n
         self.city = set(m.city)
         self.held_since = [0] * m.n
+        self.seats: dict[int, list] = {}  # a failed science home: city -> [holder, Falls held in a row]
         starts = m.starts[:]
         rng.shuffle(starts)
         if remote_seat0:
@@ -369,6 +371,11 @@ class Game:
         threat = max((n + self.players[o].reserve for o, n in near.items()), default=0)
         return self.troops[p.home] * (1.5 if self.fort[p.home] else 1) >= p.strat.defend_ratio * threat
 
+    def hot(self, t: int, p: Player) -> bool:
+        """A failed science home that someone else holds: take it before they keep it long enough to win."""
+        o = self.owner[t]
+        return t in self.seats and o is not None and o != p.pid and o not in p.allies
+
     def is_threat(self, pid: int) -> bool:
         q = self.players[pid]
         return q.sr_turn is not None or self.banking(q)
@@ -383,13 +390,14 @@ class Game:
         through their own land, empty land, or whoever is weakly in the way."""
         threats = [q for q in self.players if q.pid != p.pid and q.pid not in p.allies and self.owner[q.home] == q.pid
                    and (q.sr_turn is not None or self.banking(q))]
-        if not threats:
+        goals = [q.home for q in threats] + [t for t in self.seats if self.hot(t, p)]
+        if not goals:
             return
-        threat_land = {r for r in range(self.map.n) if self.owner[r] in {q.pid for q in threats}}
+        threat_land = {r for r in range(self.map.n) if self.owner[r] in {self.owner[g] for g in goals}}
         best = None
-        for q in threats:
+        for goal in goals:
             dist = [-1] * self.map.n
-            dist[q.home], queue = 0, [q.home]
+            dist[goal], queue = 0, [goal]
             for x in queue:
                 for y in self.edges(p, x):
                     if dist[y] < 0:
@@ -531,6 +539,11 @@ class Game:
                     self.fort[c] = True
                     p.reserve -= FORT_COST
         # placement
+        held_seats = [t for t in self.seats if self.owner[t] == p.pid]
+        if p.reserve > 0 and held_seats:
+            seat_part = p.reserve // 2
+            self.troops[held_seats[0]] += seat_part
+            p.reserve -= seat_part
         if p.reserve > 0:
             home_part = int(p.reserve * p.strat.home_bias) if self.owner[p.home] == p.pid else 0
             self.troops[p.home] += home_part
@@ -548,6 +561,8 @@ class Game:
             p.reserve = 0
         # available troops per region
         avail = {r: max(0, self.troops[r] - math.ceil(p.strat.garrison * threat[r])) for r in mine}
+        for t in held_seats:
+            avail[t] = 0  # hold the seat
         # who can reach a target: neighbors, two steps with Cavalry, the whole connected land with Post Roads
         def sources(t):
             near = [r for r in mine if t in self.edges(p, r)]
@@ -581,6 +596,8 @@ class Game:
                 v *= 1.5  # pay back whoever attacked you
             if o is not None and o == self.leader and p.pid in self.coalition:
                 v *= 2.0
+            if self.hot(t, p):
+                v += 50  # stop whoever holds a failed science home
             if o is not None and t == self.players[o].home:
                 q = self.players[o]
                 if q.sr_turn is not None:
@@ -599,6 +616,8 @@ class Game:
             return d
         def urgent(t):  # a science home to take before it wins, or (alert) one banking Insight to sack
             o = self.owner[t]
+            if self.hot(t, p):
+                return True
             if o is None or t != self.players[o].home:
                 return False
             q = self.players[o]
@@ -709,7 +728,7 @@ class Game:
                 for pid in strength:
                     strength[pid] *= self.betrayal_mult(pid, holder, turn)
             q = self.players[holder] if holder is not None else None
-            if q is not None and (self.alert and t == q.home and (q.sr_turn is not None or self.banking(q))
+            if q is not None and (self.alert and (t == q.home and (q.sr_turn is not None or self.banking(q)) or t in self.seats)
                     or holder == self.leader and self.coalition):
                 # alert players coordinate in chat: the biggest army attacks, the others support it (§15.3)
                 foes = [pid for pid in armies if pid != holder and (holder != self.leader or pid in self.coalition)]
@@ -784,6 +803,18 @@ class Game:
                         return
                     p.sr_turn = None  # lost the home city in time: the chance is gone
                     p.sr_failed = True
+                    if SEAT_FALLS:
+                        self.seats[p.home] = [self.owner[p.home], -1]  # counting starts at the next Fall
+            if fall and SEAT_FALLS:
+                for t, st in self.seats.items():
+                    o = self.owner[t]
+                    if st[1] < 0:
+                        st[1] = 0
+                        continue
+                    st[0], st[1] = (o, st[1] + 1) if o == st[0] and o is not None else (o, 1 if o is not None else 0)
+                    if o is not None and st[1] >= SEAT_FALLS:
+                        self.winner, self.win_type, self.end_turn = o, "seat", turn + 1
+                        return
             if fall:
                 for c in self.city:
                     o = self.owner[c]

@@ -42,13 +42,14 @@ TECHS = {  # name: (Insight, needs, what it does)
     "Star Forts": (20, "Cannon", "build a fort in a city for 10 troops: holding troops count 1.5x, bombard does half"),
     "Colonies": (20, "Navigation", "found a city for 10 troops in a region not bordering a city, at most 3"),
     "Post Roads": (20, "Cavalry", "move any distance through your own land, then one region beyond"),
-    "Scientific Revolution": (240, "Printing Press", "win at the end of the next Fall if you still hold your home city; lose it before then and the chance is gone"),
+    "Scientific Revolution": (240, "Printing Press", "win at the end of the next Fall if you still hold your home city; if it falls first, whoever then holds it at two Falls in a row wins"),
 }
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2  # the betrayed player against their betrayer, attacking or defending, for the Infamy turns
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was agreed
 SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continent
+SEAT_FALLS = 2  # a fallen science home: whoever holds it at this many Falls in a row wins
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
 SR_ALERT = 0.75  # Insight is private; everyone is told when a player with the Printing Press reaches this share
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
@@ -290,6 +291,9 @@ def show_board(g: dict, viewer: int | None = None) -> None:
     print("\n  * city   # fort   h home city   . neutral (a neutral city is a city-state)   ~ sea   ^ mountain")
     for c, pid in g.get("strike", {}).items():
         print(f"  City-state {c} strikes back at {P[pid]['name']} next turn")
+    for c, (holder, n) in g.get("seats", {}).items():
+        who = P[holder]["name"] if holder is not None else "nobody"
+        print(f"  Fallen science city {c}: {who} holds it, {max(n, 0)} of {SEAT_FALLS} Falls")
     print()
     for i, p in enumerate(P):
         al = [P[a["b"] if a["a"] == i else a["a"]]["letter"] for a in g["alliances"] if i in (a["a"], a["b"])]
@@ -297,8 +301,7 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         extra += "  INFAMOUS" if infamous(g, i) else ""
         extra += f"  OUT ({season(p['out'])})" if p.get("out") is not None else ""
         extra += "  SCIENCE: wins at the end of the next Fall" if p["sr_turn"] is not None else ""
-        techs = ", ".join(t + (" (chance lost)" if t == "Scientific Revolution" and p["sr_turn"] is None else "")
-                          for t in p["techs"]) or "no techs"
+        techs = ", ".join(p["techs"]) or "no techs"
         if close_to_science(g, i):
             extra += "  CLOSE TO THE SCIENTIFIC REVOLUTION"
         ins = f"  Insight {p['insight']:>3}" if viewer == i else ""  # private: only your own
@@ -809,7 +812,21 @@ def resolve(g: dict) -> list[str]:
                 g["over"], g["result"] = True, f"{p['name']} wins by science"
             else:
                 p["sr_turn"] = None
-                rep.append(f"{p['name']} didn't hold their home city at the Fall: the science victory is gone for good")
+                g.setdefault("seats", {})[p["home"]] = [owner[p["home"]], -1]  # counting starts at the next Fall
+                rep.append(f"{p['name']} didn't hold {p['home']} at the Fall: whoever holds it at the next "
+                           f"{SEAT_FALLS} Falls in a row wins")
+    if fall and not g["over"]:
+        for c, st in g.get("seats", {}).items():
+            o = owner[c]
+            if st[1] < 0:
+                st[1] = 0
+                continue
+            st[0], st[1] = (o, st[1] + 1) if o == st[0] and o is not None else (o, 1 if o is not None else 0)
+            if o is not None and st[1] >= SEAT_FALLS:
+                g["over"], g["result"] = True, f"{P[o]['name']} wins by holding the fallen science city {c}"
+                break
+            if o is not None:
+                rep.append(f"{P[o]['name']} holds the fallen science city {c}: {st[1]} of {SEAT_FALLS} Falls")
     if fall and not g["over"]:
         for c in cities(g):
             o = owner[c]
