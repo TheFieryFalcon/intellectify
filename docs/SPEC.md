@@ -1836,7 +1836,8 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 **Winning.**
 - **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
 - **Otherwise,** after year 6: **3 points per city, 1 per other region.**
-- Scores and every region's troops are always visible. Orders are secret.
+- Scores, every region's troops and every player's reserve are always visible. Orders are secret.
+- **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it, plus their reserve. It's highlighted when that beats the city's troops.
 - Ties are broken by cities, then by correct answers.
 - **Leaving:** a player who leaves holds every turn from then on and is placed last.
 - Final placement updates every player's Frontline Elo (§15.7).
@@ -1873,6 +1874,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
   | Troops or Insight | 1 | 3 | 6 | 10 |
 
 - With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
+- A city's threat (§15.4) also shows the most a rival's next Supply could add: 30 troops.
 
 **Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 

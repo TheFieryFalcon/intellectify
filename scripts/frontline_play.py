@@ -268,6 +268,21 @@ def score(g: dict, p: int) -> int:
 
 # ───────────────────────── Display ─────────────────────────
 
+def threat(g: dict, viewer: int, c: str) -> tuple[int, int | None]:
+    """The most troops one rival could bring into c next turn (§15.4): troops that can reach it, plus their reserve."""
+    best = (0, None)
+    for q, p in enumerate(g["players"]):
+        if q == viewer or p.get("out") is not None or allied(g, viewer, q):
+            continue
+        regs = [r for r, o in g["owner"].items() if o == q and c in reach(g, q, r)]
+        if regs:
+            best = max(best, (sum(g["troops"][r] for r in regs) + p["reserve"], q), key=lambda x: x[0])
+    return best
+
+
+SUPPLY_MAX = 3 * PAY[4]  # the most a Campaign Supply can add
+
+
 def show_board(g: dict, viewer: int | None = None) -> None:
     m, P = g["map"], g["players"]
     head = f"Game over after {season(g['turn'] - 1)}: {g['result']}" if g["over"] else \
@@ -305,10 +320,16 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         if close_to_science(g, i):
             extra += "  CLOSE TO THE SCIENTIFIC REVOLUTION"
         ins = f"  Insight {p['insight']:>3}" if viewer == i else ""  # private: only your own
-        print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}{ins}  {techs}{extra}")
+        print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  reserve {p['reserve']:>3}{ins}  {techs}{extra}")
     if viewer is not None:
         p = P[viewer]
         print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}. Your cities pay {p.get('city_pay', 'troops')} each Fall.")
+        for c in sorted(c for c in cities(g) if g["owner"][c] == viewer):
+            n, q = threat(g, viewer, c)
+            if q is not None:
+                held = g["troops"][c] * (1.5 if c in g["fort"] else 1)
+                flag = "  !! " if n >= held else "     "
+                print(f"{flag}Threat to {c} (holds {g['troops'][c]}): {P[q]['name']} {n}, up to {n + SUPPLY_MAX} after Supply")
         for a in g["alliances"]:
             if viewer in (a["a"], a["b"]):
                 other = P[a["b"] if a["a"] == viewer else a["a"]]["letter"]
