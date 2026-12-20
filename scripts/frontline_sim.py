@@ -190,8 +190,6 @@ STRATEGIES = [
     Strategy("Balanced", 0.35, ("Printing Press", "Cavalry", "Cannon", "Star Forts", "Post Roads"), margin=1.5, garrison=1.0, bombard=True),
     Strategy("Diplomat", 0.35, ("Embassies", "Printing Press", "Navigation", "Colonies"), margin=1.5, garrison=0.8,
              allies=True, betray_leader=True),
-    Strategy("Hybrid scientist", 0.6, ("Printing Press", "Embassies", "Cannon", "Star Forts", "Scientific Revolution"),
-             margin=1.6, garrison=1.1, home_bias=0.3, allies=True),
 ]
 # The owner's plan: avoid fighting until Printing Press, then troops on every answer until science can be defended
 PRESS_RUSHES = [
