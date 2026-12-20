@@ -34,7 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAY = {1: 1, 2: 3, 3: 6, 4: 10}           # troops or Insight per correct answer
 QUESTIONS_PER_TURN = 3
 TECHS = {  # name: (Insight, needs, what it does)
-    "Embassies": (15, None, "make alliances with players who also have Embassies"),
+    "Embassies": (5, None, "make alliances with players who also have Embassies"),
     "Navigation": (20, None, "cross seas (~): regions on either side of a sea cell border each other"),
     "Cavalry": (25, None, "move up to two regions a turn (the first step through your own land)"),
     "Printing Press": (40, None, "answers taken as troops also pay half their value in Insight, rounded down"),
@@ -47,9 +47,10 @@ TECHS = {  # name: (Insight, needs, what it does)
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2
-SR_BIG_MAP = 320  # the Scientific Revolution on Continent (6-7 players)
+SR_COST = {3: 260, 4: 260, 5: 300, 6: 320, 7: 320}  # Scientific Revolution: Strait, Crossroads, Continent
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
-CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 24  # neutral cities are city-states
+CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 30  # neutral cities are city-states
+CITY_STATE_ARM = 3  # every other city-state gains this when one falls
 
 # ───────────────────────── Questions ─────────────────────────
 
@@ -408,8 +409,8 @@ def free_reserve(g: dict, pid: int, pend: dict) -> int:
 
 
 def tech_cost(g: dict, name: str) -> int:
-    if name == "Scientific Revolution" and len(g["players"]) >= 6:
-        return SR_BIG_MAP  # Continent
+    if name == "Scientific Revolution":
+        return SR_COST[len(g["players"])]
     return TECHS[name][0]
 
 
@@ -767,6 +768,11 @@ def resolve(g: dict) -> list[str]:
             owner[t] = w1
             g["held_since"][t] = turn
             rep.append(f"{t}: {P[w1]['name']} took it from {held_by} ({names}); {troops[t]} left")
+            if holder is None and t in cities(g):  # the other city-states arm up
+                for c in cities(g):
+                    if owner[c] is None:
+                        troops[c] = min(CITY_STATE_MAX, troops[c] + CITY_STATE_ARM)
+                rep.append(f"The other city-states arm up (+{CITY_STATE_ARM})")
     # science, then Fall income and the outright win
     fall = turn % 2 == 1
     for i, p in enumerate(P):

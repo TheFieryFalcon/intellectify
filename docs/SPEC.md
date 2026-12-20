@@ -1849,11 +1849,12 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Map | Players | Regions | Cities | Scientific Revolution |
 |---|---|---|---|---|
 | Strait | 3–4 | ~30 | 15 | 260 Insight |
-| Crossroads | 5 | ~42 | 21 | 260 Insight |
+| Crossroads | 5 | ~42 | 21 | 300 Insight |
 | Continent | 6–7 | ~54 | 27 | 320 Insight |
 
 **City-states.** Every neutral city is a city-state.
-- It starts with **12 troops** and gains **2 every Fall**, up to 24, so the longer you wait, the more it costs.
+- It starts with **12 troops** and gains **2 every Fall**, up to 30, so the longer you wait, the more it costs.
+- **They arm up:** whenever one falls, every other city-state gains 3 troops (up to 30).
 - **It strikes back:** attacked and still standing, it sends half its troops the next turn against the attacker's weakest region next to it. If they win, that region goes neutral. Everyone is told when a city-state is about to strike.
 - Taken, it's an ordinary city.
 
@@ -1879,7 +1880,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
-| Embassies | 15 | | Make **alliances** with players who also have Embassies (below) |
+| Embassies | 5 | | Make **alliances** with players who also have Embassies (below) |
 | Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
 | Cavalry | 25 | | Your armies move up to two regions a turn |
 | Printing Press | 40 | | Answers you take as troops also pay half their value in Insight, rounded down |
@@ -1887,7 +1888,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
 | Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
-| Scientific Revolution | 260 (320 on Continent) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
+| Scientific Revolution | 260 (Crossroads 300, Continent 320) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
 
@@ -1914,7 +1915,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight (320 on Continent, where more players make a fair share of wins smaller), about 17 turns of an average student's whole Supply unless their cities pay Insight too, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight (300 on Crossroads and 320 on Continent, where more players make a fair share of wins smaller), about 17 turns of an average student's whole Supply unless their cities pay Insight too, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
@@ -2272,7 +2273,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: map size, city-state troops, growth and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
+- Campaign: map size, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 

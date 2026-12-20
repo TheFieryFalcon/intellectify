@@ -47,8 +47,9 @@ ABILITY = {
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
-SR_BIG_MAP = 320      # the Scientific Revolution on Continent, the 6-7 player map (§15.4a)
-CITY_STATE = (12, 2, 24)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
+SR_COST = {3: 260, 4: 260, 5: 300, 6: 320, 7: 320}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
+CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
+CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
 FORT_COST = 10        # Campaign: troops to build a fort (§15.4a)
 COLONY_COST = 10      # Campaign: troops to found a colony
@@ -231,9 +232,9 @@ LIVE_STRATEGIES = [
 ]
 
 TECHS = {  # cost, needs (§15.4a)
-    "Embassies": (15, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
+    "Embassies": (5, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (260, "Printing Press"),  # 320 on Continent (SR_BIG_MAP)
+    "Scientific Revolution": (260, "Printing Press"),  # by map in campaign (SR_COST)
 }
 
 # ───────────────────────── Game ─────────────────────────
@@ -339,8 +340,8 @@ class Game:
             if t in p.techs:
                 continue
             cost, need = TECHS[t]
-            if t == "Scientific Revolution" and len(self.players) >= 6:
-                cost = SR_BIG_MAP  # science is a solo race, so it costs more where a fair share is smaller
+            if t == "Scientific Revolution":
+                cost = SR_COST[len(self.players)]  # a solo race, so it costs more where a fair share is smaller
             if need and need not in p.techs:
                 continue
             if p.insight >= cost:
@@ -733,6 +734,10 @@ class Game:
                 if holder is not None and t == self.players[holder].home:
                     q2 = self.players[holder]
                     q2.insight -= int(q2.insight * SACK_SHARE)  # sacked
+                if holder is None and t in self.city and self.mode == "campaign" and CITY_STATE_WARY:
+                    for c in self.city:  # the other city-states arm up
+                        if self.owner[c] is None and c != t:
+                            self.troops[c] = min(CITY_STATE[2], self.troops[c] + CITY_STATE_WARY)
                 self.owner[t] = pid
                 self.held_since[t] = turn
 
