@@ -6,12 +6,13 @@ some sea borders). The rules are the spec's: Supply, orders resolved at once, ba
 wins, loses the next strongest's troops, ties bounce), city income, the outright win, and for
 Campaign the tech tree, colonies, forts, bombard, alliances, sacking and the science victory.
 
-Plain bots play alone: they never support, gang up, hold grudges or learn habits, and they give unlimited
-orders. The social report switches those human behaviors on (SOCIAL); trust only results that survive them.
-Not modeled: secret-objective play (objectives are dealt and scored), chat costing Supply time, deals
-and kingmaking beyond alliances and ganging up, swaps fought on the border, and hand-made maps.
-Win rates move about ±0.1x between seeds at 1000 games. Use it to compare strategies and catch a
-dominant one, not to predict exact win rates.
+Trust it for arithmetic: troops and Insight per turn, when techs and the Scientific Revolution can land,
+what a tech returns, battle math, and exploits that need no talking. Don't trust it for social play: bots
+don't negotiate, plan over several turns or read each other, and the SOCIAL behaviors (ganging up,
+marching on a scientist, betrayal, opportunists) are hand-written guesses that can swing a result alone.
+Also not modeled: gifts, alliance terms (length, stake, Infamy are fixed and alliances never expire),
+supports for other players' armies (only pooled attacks), swaps fought on the border, secret-objective
+play, chat costing Supply time, and hand-made maps. Win rates move about ±0.1x between seeds at 1000 games.
 
 Usage:
     python3 scripts/frontline_sim.py              # everything, 400 games each

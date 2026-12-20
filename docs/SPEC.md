@@ -1974,8 +1974,9 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
 - **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, and one strong or weak player among average ones (§15.2–§15.4b).
-  - Bots can add what people do in a social game: support orders, ganging up on the leader, paying back attackers, a few orders a turn, learning who empties their regions, marching on anyone saving for the Scientific Revolution while keeping their own borders guarded, attacking players whose armies are away, and breaking alliances when it pays. A result counts only if it holds with these on.
-  - After release, the same win rates are measured from recorded games (orders are kept, above), and bots are retuned where the two disagree.
+  - Trusted for arithmetic: troops and Insight per turn, how soon a tech or the Scientific Revolution can land, what a tech returns, battle math, and exploits that need no talking.
+  - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
+  - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated.
