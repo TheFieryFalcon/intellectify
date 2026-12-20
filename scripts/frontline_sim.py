@@ -475,11 +475,10 @@ class Game:
                     continue
                 if turn < q.infamous_until or q.pid == leader.pid and self.city_count(q.pid) > len(self.city) * 0.35:
                     continue
-                if self.touching(p, q):
-                    p.allies.add(q.pid)
-                    q.allies.add(p.pid)
-                    for x in (p, q):  # stake of 5 each
-                        x.reserve -= min(5, x.reserve)
+                p.allies.add(q.pid)  # anywhere on the map, no touching needed
+                q.allies.add(p.pid)
+                for x in (p, q):  # stake of 5, or as much as the reserve holds
+                    x.reserve -= min(5, x.reserve)
 
     def touching(self, p: Player, q: Player) -> bool:
         return any(self.owner[r] == p.pid and self.troops[r] > 0 and any(self.owner[s] == q.pid and self.troops[s] > 0 for s in self.edges(p, r))

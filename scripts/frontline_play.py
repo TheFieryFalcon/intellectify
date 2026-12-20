@@ -234,14 +234,9 @@ def infamous(g: dict, p: int) -> bool:
     return any(i["breaker"] == p and i["until"] > g["turn"] for i in g["infamy"])
 
 
-def touching(g: dict, a: int, b: int) -> bool:
-    nav = "Navigation" in g["players"][a]["techs"] or "Navigation" in g["players"][b]["techs"]
-    for c in g["map"]["near"]:
-        if g["owner"][c] == a and g["troops"][c] > 0:
-            for n in g["map"]["near"][c] + (g["map"]["sea"][c] if nav else []):
-                if g["owner"][n] == b and g["troops"][n] > 0:
-                    return True
-    return False
+def stake_of(al: dict, p: int) -> int:
+    """What player p put up for an alliance (the accepter may have put up less than the terms)."""
+    return al["stakes"][0] if al["a"] == p else al["stakes"][1]
 
 
 def cities(g: dict) -> list[str]:
@@ -299,7 +294,8 @@ def show_board(g: dict, viewer: int | None = None) -> None:
             if viewer in (a["a"], a["b"]):
                 other = P[a["b"] if a["a"] == viewer else a["a"]]["letter"]
                 ends = f"ends after turn {a['ends'] + 1}" if a["ends"] is not None else "until ended"
-                print(f"  Alliance with {other}: {ends}, stake {a['stake']} each, Infamy {a['infamy']} turns")
+                print(f"  Alliance with {other}: {ends}, your stake {stake_of(a, viewer)}, theirs "
+                      f"{stake_of(a, a['b'] if a['a'] == viewer else a['a'])}, Infamy {a['infamy']} turns")
 
 # ───────────────────────── Input helpers ─────────────────────────
 
@@ -326,7 +322,8 @@ Orders (type one per line, 'done' to finish your turn):
   income insight        your cities pay Insight each Fall from now on ('income troops' to switch back)
   gift B 5              give up to 5 troops of your reserve to B
   ally B 4 3 2          propose (or counter) an alliance with B: 4 turns (0 = until ended), stake 3 each, Infamy 2;
-                        your stake leaves your reserve now and comes back if they decline
+                        your stake leaves your reserve now and comes back if they decline;
+                        they put up as much of theirs as their reserve holds when they accept
   accept B / decline B  answer B's proposal
   end B                 propose ending your alliance with B by agreement (stakes come back)
   break B               break your alliance with B now: your stake goes to B and you're Infamous
@@ -564,19 +561,19 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             if pr["kind"] == "end":
                 al = allied(g, pid, who)
                 if al:
-                    P[pid]["reserve"] += al["stake"]
-                    P[who]["reserve"] += al["stake"]
+                    P[pid]["reserve"] += stake_of(al, pid)
+                    P[who]["reserve"] += stake_of(al, who)
                     g["alliances"].remove(al)
                     g["log"].append(f"{season(g['turn'])}: {P[pid]['name']} and {P[who]['name']} ended their alliance")
                 return "alliance ended; stakes returned"
-            why = ally_blocked(g, pid, who) or (
-                "you need the stake in your reserve" if free_reserve(g, pid, pend) < pr["stake"] else "")
+            why = ally_blocked(g, pid, who)
             if why:
                 g["proposals"].append(pr)  # still open
                 return why
-            P[pid]["reserve"] -= pr["stake"]  # theirs was taken when they proposed
+            mine = min(pr["stake"], free_reserve(g, pid, pend))  # as much as the reserve holds; theirs was taken on proposing
+            P[pid]["reserve"] -= mine
             ends = g["turn"] + pr["len"] - 1 if pr["len"] else None
-            g["alliances"].append({"a": who, "b": pid, "ends": ends, "stake": pr["stake"], "infamy": pr["infamy"]})
+            g["alliances"].append({"a": who, "b": pid, "ends": ends, "stakes": [pr["stake"], mine], "infamy": pr["infamy"]})
             g["log"].append(f"{season(g['turn'])}: {P[who]['name']} and {P[pid]['name']} are now allies")
             return "allied"
         elif cmd == "break":
@@ -588,7 +585,7 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
                        f"{al['infamy']} turns (y/n) "):
                 return "kept"
             g["alliances"].remove(al)
-            P[who]["reserve"] += 2 * al["stake"]
+            P[who]["reserve"] += stake_of(al, who) + stake_of(al, pid)  # theirs back, and yours
             if al["infamy"]:
                 g["infamy"].append({"breaker": pid, "victim": who, "until": g["turn"] + al["infamy"]})
             g["log"].append(f"{season(g['turn'])}: {p['name']} BROKE their alliance with {P[who]['name']}")
@@ -608,8 +605,6 @@ def ally_blocked(g: dict, a: int, b: int) -> str:
         return "an Infamous player can't make alliances"
     if allied(g, a, b):
         return "already allied"
-    if not touching(g, a, b):
-        return "your troops must touch: each with troops next to the other's troops"
     return ""
 
 # ───────────────────────── Resolution ─────────────────────────
@@ -806,8 +801,8 @@ def resolve(g: dict) -> list[str]:
     # alliances run out
     for al in list(g["alliances"]):
         if al["ends"] is not None and turn >= al["ends"]:
-            P[al["a"]]["reserve"] += al["stake"]
-            P[al["b"]]["reserve"] += al["stake"]
+            P[al["a"]]["reserve"] += stake_of(al, al["a"])
+            P[al["b"]]["reserve"] += stake_of(al, al["b"])
             g["alliances"].remove(al)
             rep.append(f"The alliance of {P[al['a']]['name']} and {P[al['b']]['name']} ran out; stakes returned")
     # players with no regions are out (§15.3)
@@ -816,7 +811,8 @@ def resolve(g: dict) -> list[str]:
             p["out"] = turn
             rep.append(f"{p['name']} is out")
             for al in [al for al in g["alliances"] if i in (al["a"], al["b"])]:
-                P[al["b"] if al["a"] == i else al["a"]]["reserve"] += al["stake"]
+                other = al["b"] if al["a"] == i else al["a"]
+                P[other]["reserve"] += stake_of(al, other)
                 g["alliances"].remove(al)
             for pr in [pr for pr in g["proposals"] if i in (pr["from"], pr["to"])]:
                 if pr["kind"] == "ally" and pr["from"] != i:
