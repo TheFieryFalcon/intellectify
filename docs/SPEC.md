@@ -1884,7 +1884,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 - **Who:** both players need Embassies, and their troops must touch: each has troops in a region next to one where the other has troops (across a lake or sea counts if either has Navigation).
 - **Terms:** the proposal sets how long the alliance lasts and how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
   - **Length:** 2–10 turns, or until ended;
-  - **Stake:** troops each ally puts up, held aside while the alliance lasts;
+  - **Stake:** troops each ally puts up from their reserve, held aside while the alliance lasts (the proposer's when they propose, back to them if it's declined or changed);
   - **Infamy:** 0–6 turns.
 - Once agreed, everyone sees the alliance (not its terms). Allies can't attack each other, or support an attack on each other.
 - **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong when attacking them.

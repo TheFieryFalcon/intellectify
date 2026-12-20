@@ -259,7 +259,9 @@ def score(g: dict, p: int) -> int:
 
 def show_board(g: dict, viewer: int | None = None) -> None:
     m, P = g["map"], g["players"]
-    print(f"\n{season(g['turn'])}  (turn {g['turn'] + 1} of {g['turns']})\n")
+    head = f"Game over after {season(g['turn'] - 1)}: {g['result']}" if g["over"] else \
+        f"{season(g['turn'])}  (turn {g['turn'] + 1} of {g['turns']})"
+    print(f"\n{head}\n")
     print("     " + "".join(f"{string.ascii_lowercase[x]:^7}" for x in range(m["w"])))
     for y in range(m["h"]):
         row = []
@@ -316,7 +318,8 @@ Orders (type one per line, 'done' to finish your turn):
   fort c3 / colony e2   build (Star Forts / Colonies)
   tech Cavalry          research a tech with Insight
   gift B 5              give up to 5 troops of your reserve to B
-  ally B 4 3 2          propose (or counter) an alliance with B: 4 turns (0 = until ended), stake 3, Infamy 2
+  ally B 4 3 2          propose (or counter) an alliance with B: 4 turns (0 = until ended), stake 3 each, Infamy 2;
+                        your stake leaves your reserve now and comes back if they decline
   accept B / decline B  answer B's proposal
   end B                 propose ending your alliance with B by agreement (stakes come back)
   break B               break your alliance with B now: your stake goes to B and you're Infamous
@@ -517,7 +520,12 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             why = ally_blocked(g, pid, who)
             if why:
                 return why
-            g["proposals"] = [x for x in g["proposals"] if {x["from"], x["to"]} != {pid, who}]
+            if free_reserve(g, pid, pend) < stake:
+                return f"your stake comes from your reserve; you have {free_reserve(g, pid, pend)} free"
+            for x in [x for x in g["proposals"] if {x["from"], x["to"]} == {pid, who} and x["kind"] == "ally"]:
+                P[x["from"]]["reserve"] += x["stake"]  # a counter-offer replaces the old offer
+                g["proposals"].remove(x)
+            p["reserve"] -= stake  # held until they answer
             g["proposals"].append({"from": pid, "to": who, "kind": "ally", "len": ln, "stake": stake, "infamy": inf})
             return f"proposed to {P[who]['letter']}; they answer on their turn"
         elif cmd == "end":
@@ -532,6 +540,8 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             if pr is None:
                 return "no proposal from them"
             g["proposals"].remove(pr)
+            if pr["kind"] == "ally" and cmd == "decline":
+                P[who]["reserve"] += pr["stake"]
             if cmd == "decline":
                 return "declined"
             if pr["kind"] == "end":
@@ -542,14 +552,12 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
                     g["alliances"].remove(al)
                     g["log"].append(f"{season(g['turn'])}: {P[pid]['name']} and {P[who]['name']} ended their alliance")
                 return "alliance ended; stakes returned"
-            why = ally_blocked(g, pid, who)
+            why = ally_blocked(g, pid, who) or (
+                "you need the stake in your reserve" if free_reserve(g, pid, pend) < pr["stake"] else "")
             if why:
+                g["proposals"].append(pr)  # still open
                 return why
-            other = g["pending"].get(str(who), {"orders": []})
-            if free_reserve(g, pid, pend) < pr["stake"] or free_reserve(g, who, other) < pr["stake"]:
-                return "both of you need the stake in your reserve"
-            P[pid]["reserve"] -= pr["stake"]
-            P[who]["reserve"] -= pr["stake"]
+            P[pid]["reserve"] -= pr["stake"]  # theirs was taken when they proposed
             ends = g["turn"] + pr["len"] - 1 if pr["len"] else None
             g["alliances"].append({"a": who, "b": pid, "ends": ends, "stake": pr["stake"], "infamy": pr["infamy"]})
             g["log"].append(f"{season(g['turn'])}: {P[who]['name']} and {P[pid]['name']} are now allies")
