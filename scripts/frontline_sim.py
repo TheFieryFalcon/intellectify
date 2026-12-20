@@ -199,6 +199,7 @@ PRESS_RUSHES = [
              home_bias=0.7, peace_until="never", press_rush=True),
     Strategy("Press rush, forts", techs=("Printing Press", "Cannon", "Star Forts", "Scientific Revolution"), margin=1.5,
              garrison=1.5, home_bias=0.7, peace_until="never", press_rush=True),
+    Strategy("Science beeline", 1.0, ("Printing Press", "Scientific Revolution"), margin=1.3, garrison=0.6, home_bias=0.4),
     Strategy("Press rush, fights after", techs=("Printing Press", "Cannon", "Star Forts", "Scientific Revolution"),
              margin=1.4, garrison=1.2, home_bias=0.5, peace_until="Printing Press", press_rush=True),
 ]

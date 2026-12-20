@@ -1903,7 +1903,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of an average student's whole Supply, so it often lands too late to win; a player who turtled and missed holds one city at the end. Everyone sees research progress and is told when it lands |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of an average student's whole Supply, and everyone sees it coming. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
