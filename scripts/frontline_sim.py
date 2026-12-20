@@ -47,7 +47,8 @@ ABILITY = {
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
-SR_COST = {3: 220, 4: 220, 5: 300, 6: 320, 7: 320}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
+SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
+SR_ALERT = 0.75  # Insight is private; everyone is told when a player with the Printing Press reaches this share of it
 CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
@@ -235,7 +236,7 @@ LIVE_STRATEGIES = [
 TECHS = {  # cost, needs (§15.4a)
     "Embassies": (5, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (220, "Printing Press"),  # by map in campaign (SR_COST)
+    "Scientific Revolution": (240, "Printing Press"),  # by map in campaign (SR_COST)
 }
 
 # ───────────────────────── Game ─────────────────────────
@@ -371,8 +372,9 @@ class Game:
         return q.sr_turn is not None or self.banking(q)
 
     def banking(self, q: Player) -> bool:
-        """Public Insight shows someone saving for the Scientific Revolution (§15.4a)."""
-        return self.alert and "Printing Press" in q.techs and "Scientific Revolution" not in q.techs and q.insight >= 100
+        """The public alert: someone with the Printing Press is three quarters of the way to the Scientific Revolution (§15.4a)."""
+        return self.alert and "Printing Press" in q.techs and "Scientific Revolution" not in q.techs \
+            and q.insight >= SR_ALERT * SR_COST[len(self.players)]
 
     def march(self, p: Player, mine: list[int], avail: dict[int, int], moves: list, supports: list, cap: int, defense) -> None:
         """People don't wait for a science threat to reach them: spare troops within 6 regions head for its home,

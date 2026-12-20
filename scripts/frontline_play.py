@@ -42,13 +42,14 @@ TECHS = {  # name: (Insight, needs, what it does)
     "Star Forts": (20, "Cannon", "build a fort in a city for 10 troops: holding troops count 1.5x, bombard does half"),
     "Colonies": (20, "Navigation", "found a city for 10 troops in a region not bordering a city, at most 3"),
     "Post Roads": (20, "Cavalry", "move any distance through your own land, then one region beyond"),
-    "Scientific Revolution": (220, "Printing Press", "win at the end of the next Fall if you still hold your home city"),
+    "Scientific Revolution": (240, "Printing Press", "win at the end of the next Fall if you still hold your home city"),
 }
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2  # the betrayed player against their betrayer, attacking or defending, for the Infamy turns
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was agreed
-SR_COST = {3: 220, 4: 220, 5: 300, 6: 320, 7: 320}  # Scientific Revolution: Strait, Crossroads, Continent
+SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continent
+SR_ALERT = 0.75  # Insight is private; everyone is told when a player with the Printing Press reaches this share
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 30  # neutral cities are city-states
 CITY_STATE_ARM = 3  # every other city-state gains this when one falls
@@ -296,10 +297,10 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         extra += f"  OUT ({season(p['out'])})" if p.get("out") is not None else ""
         extra += "  SCIENCE: wins at the end of the next Fall" if p["sr_turn"] is not None else ""
         techs = ", ".join(p["techs"]) or "no techs"
-        ins = f"{p['insight']:>3}"
-        if "Printing Press" in p["techs"] and "Scientific Revolution" not in p["techs"]:
-            ins += f"/{tech_cost(g, 'Scientific Revolution')}"  # saving toward the Scientific Revolution, for all to see
-        print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  Insight {ins}  {techs}{extra}")
+        if close_to_science(g, i):
+            extra += "  CLOSE TO THE SCIENTIFIC REVOLUTION"
+        ins = f"  Insight {p['insight']:>3}" if viewer == i else ""  # private: only your own
+        print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}{ins}  {techs}{extra}")
     if viewer is not None:
         p = P[viewer]
         print(f"\n  You are {p['letter']} ({p['name']}). Home {p['home']}. Your cities pay {p.get('city_pay', 'troops')} each Fall.")
@@ -419,6 +420,13 @@ def free_reserve(g: dict, pid: int, pend: dict) -> int:
     used = sum(o[2] for o in pend["orders"] if o[0] in ("place", "gift"))
     used += sum(FORT_COST if o[0] == "fort" else COLONY_COST for o in pend["orders"] if o[0] in ("fort", "colony"))
     return g["players"][pid]["reserve"] - used
+
+
+def close_to_science(g: dict, i: int) -> bool:
+    """The public alert: a player with the Printing Press holding SR_ALERT of the Scientific Revolution's cost."""
+    p = g["players"][i]
+    return ("Printing Press" in p["techs"] and "Scientific Revolution" not in p["techs"]
+            and p["insight"] >= SR_ALERT * tech_cost(g, "Scientific Revolution"))
 
 
 def tech_cost(g: dict, name: str) -> int:
@@ -776,7 +784,7 @@ def resolve(g: dict) -> list[str]:
             if holder is not None and t == P[holder]["home"]:
                 lost = P[holder]["insight"] // 2
                 P[holder]["insight"] -= lost
-                rep.append(f"{P[holder]['name']}'s home city {t} was sacked: {lost} Insight lost")
+                rep.append(f"{P[holder]['name']}'s home city {t} was sacked: half their Insight lost")
             owner[t] = w1
             g["held_since"][t] = turn
             rep.append(f"{t}: {P[w1]['name']} took it from {held_by} ({names}); {troops[t]} left")
