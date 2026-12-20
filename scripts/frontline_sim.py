@@ -245,7 +245,8 @@ class Game:
         # anyone banking Insight toward the Scientific Revolution, not only once it is researched
         # social: human behavior the plain bots lack (SOCIAL below)
         # troops_first: every player takes troops for this many turns before following their plan
-        self.mode, self.rng, self.alert, self.social, self.troops_first = mode, rng, alert, social, troops_first
+        self.mode, self.rng, self.social, self.troops_first = mode, rng, social, troops_first
+        self.alert = alert or "march" in social  # marching on a science threat means watching for one
         self.grudge: dict[tuple[int, int], int] = {}   # (victim, attacker) -> turn the grudge lasts until
         self.coalition: set[int] = set()               # players ganging up on the leader this turn
         self.leader: int | None = None
@@ -338,6 +339,49 @@ class Game:
                 near[o] += self.troops[r]
         threat = max((n + self.players[o].reserve for o, n in near.items()), default=0)
         return self.troops[p.home] * (1.5 if self.fort[p.home] else 1) >= p.strat.defend_ratio * threat
+
+    def banking(self, q: Player) -> bool:
+        """Public Insight shows someone saving for the Scientific Revolution (§15.4a)."""
+        return self.alert and "Printing Press" in q.techs and "Scientific Revolution" not in q.techs and q.insight >= 100
+
+    def march(self, p: Player, mine: list[int], avail: dict[int, int], moves: list, supports: list, cap: int, defense) -> None:
+        """People don't wait for a science threat to reach them: spare troops within 6 regions head for its home,
+        through their own land, empty land, or whoever is weakly in the way."""
+        threats = [q for q in self.players if q.pid != p.pid and q.pid not in p.allies and self.owner[q.home] == q.pid
+                   and (q.sr_turn is not None or self.banking(q))]
+        if not threats:
+            return
+        best = None
+        for q in threats:
+            dist = [-1] * self.map.n
+            dist[q.home], queue = 0, [q.home]
+            for x in queue:
+                for y in self.edges(p, x):
+                    if dist[y] < 0:
+                        dist[y] = dist[x] + 1
+                        queue.append(y)
+            near = min((dist[r] for r in mine if dist[r] >= 0), default=99)
+            if best is None or near < best[0]:
+                best = (near, dist)
+        near, dist = best
+        if near > 6:
+            return
+        for r in sorted(mine, key=lambda r: dist[r] if dist[r] >= 0 else 99):
+            if len(moves) + len(supports) >= cap:
+                break
+            if avail[r] <= 0 or dist[r] <= 1:  # next to the home: the attack loop already commits these
+                continue
+            steps = [x for x in self.edges(p, r) if 0 <= dist[x] < dist[r]]
+            mine_steps = [x for x in steps if self.owner[x] == p.pid]
+            if mine_steps:
+                moves.append((r, mine_steps[0], avail[r], False))
+                avail[r] = 0
+                continue
+            open_steps = [x for x in steps if self.owner[x] not in p.allies and avail[r] > 1.2 * defense(x)]
+            if open_steps:
+                x = min(open_steps, key=defense)
+                moves.append((r, x, avail[r], False))
+                avail[r] = 0
 
     def pooled(self, p: Player, t: int) -> bool:
         """A region of the runaway leader, which the coalition attacks together."""
@@ -470,7 +514,7 @@ class Game:
                 q = self.players[o]
                 if q.sr_turn is not None:
                     v += 50  # stop a science victory
-                elif self.alert and "Printing Press" in q.techs and q.insight >= 120:
+                elif self.banking(q):
                     v += q.insight / 15  # sack the Insight before it lands
             return v
         def defense(t):
@@ -483,7 +527,7 @@ class Game:
             if o is None or t != self.players[o].home:
                 return False
             q = self.players[o]
-            return q.sr_turn is not None or self.alert and "Printing Press" in q.techs and q.insight >= 120
+            return q.sr_turn is not None or self.banking(q)
         ranked = sorted(targets, key=lambda t: (not urgent(t), -value(t) / (defense(t) + 1)))
         supports: list[tuple[int, int, int, int]] = []  # from, into, troops, army helped (by player)
         cap = 6 if "orders" in self.social else 10**9  # orders a person can give in 60 seconds
@@ -511,6 +555,8 @@ class Game:
                     need -= k
                 if need <= 0:
                     break
+        if "march" in self.social:
+            self.march(p, mine, avail, moves, supports, cap, defense)
         if "support" in self.social:  # spare troops support the most endangered neighboring region
             for r in mine:
                 if avail[r] <= 0 or len(moves) + len(supports) >= cap:
@@ -575,8 +621,7 @@ class Game:
                     if holder in self.players[pid].betrayed_by and turn < self.players[holder].infamous_until:
                         strength[pid] *= 1.5
             q = self.players[holder] if holder is not None else None
-            if q is not None and (self.alert and t == q.home and (
-                    q.sr_turn is not None or "Printing Press" in q.techs and q.insight >= 120)
+            if q is not None and (self.alert and t == q.home and (q.sr_turn is not None or self.banking(q))
                     or holder == self.leader and self.coalition):
                 # alert players coordinate in chat: the biggest army attacks, the others support it (§15.3)
                 foes = [pid for pid in armies if pid != holder and (holder != self.leader or pid in self.coalition)]
@@ -694,7 +739,8 @@ SOCIAL = {  # what real players do that the plain bots don't
     "+ gang up, grudges": frozenset({"coalition"}),
     "+ 6 orders a turn": frozenset({"orders"}),
     "+ reading habits": frozenset({"read"}),
-    "all four": frozenset({"support", "coalition", "orders", "read"}),
+    "+ march on science": frozenset({"march"}),
+    "all five": frozenset({"support", "coalition", "orders", "read", "march"}),
 }
 
 
@@ -720,7 +766,7 @@ def social_report(mode: str, games: int, players: int = 5, seed: int = 7) -> Non
     print()
 
 
-HUMAN = frozenset({"support", "coalition", "orders", "read"})
+HUMAN = frozenset({"support", "coalition", "orders", "read", "march"})
 TECH_TESTS = {  # tech chain to research first (every answer Insight until done), and play settings that use it
     "Embassies": (("Embassies",), {"allies": True}),
     "Navigation": (("Navigation",), {}),
@@ -757,7 +803,8 @@ def tech_report(games: int = 600, seed: int = 8) -> None:
 
 def rush_report(games: int = 400, seed: int = 13) -> None:
     """Seat 0 plays a Printing Press rush against 4 bots with the usual strategies, all of average ability."""
-    print("Campaign: one Printing Press rush against 4 usual strategies, 5 average players (fair 20%)\n")
+    print("Campaign: one Printing Press rush against 4 usual strategies, 5 average players, human behavior on (fair 20%)")
+    print("naive = opponents ignore banked Insight; alert = they go for the home of anyone saving for science\n")
     print(f"{'Strategy':<26}{'Start':<8}{'Opponents':<11}{'Wins':>7}{'science':>9}{'SR by':>7}{'stopped':>9}")
     for strat in PRESS_RUSHES:
         for remote in (False, True):
@@ -766,7 +813,7 @@ def rush_report(games: int = 400, seed: int = 13) -> None:
                 wins, sci, sr_turns, stopped = 0, 0, [], 0
                 for _ in range(games):
                     g = Game("campaign", [strat] + [rng.choice(STRATEGIES) for _ in range(4)], ["average"] * 5, rng,
-                             remote_seat0=remote, alert=alert)
+                             remote_seat0=remote, social=HUMAN if alert else HUMAN - {"march"})
                     g.run()
                     me = g.players[0]
                     wins += g.winner == 0
