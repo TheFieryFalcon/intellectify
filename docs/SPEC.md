@@ -1769,7 +1769,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course), the map and Handicap for Frontline (§15.4b), and Easy or Hard for Divide and Dare.
+  - The lobby sets the syllabus scope (section, unit or course), the map for Frontline, and Easy or Hard for Divide and Dare.
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
@@ -1895,8 +1895,6 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 **Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall (colonies count, and add to the total), Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
 
 ### 15.4b Frontline: fair play
-**Handicap** (lobby option for live Frontline and Campaign, off by default): each correct answer pays 1 more troop or Insight for every course rank the player is below the lobby's highest-ranked player. It keeps mixed-ability games close without changing the questions anyone answers.
-
 **Strategies that would ruin a game, and the rule that stops each:**
 
 | Strategy | What stops it |
@@ -1905,7 +1903,6 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| The strongest student always winning on raw maths | Handicap (above) |
 | Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of an average student's whole Supply, so it often lands too late to win; a player who turtled and missed holds one city at the end. Everyone sees research progress and is told when it lands |
 | Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
@@ -1976,7 +1973,7 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
   - only functions write game state. Players write only their own orders and messages.
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, and strong or weak players with and without Handicap (§15.2–§15.4b).
+- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, and one strong or weak player among average ones (§15.2–§15.4b).
   - Bots can add what people do in a social game: support orders, ganging up on the leader, paying back attackers, a few orders a turn, and learning who empties their regions. A result counts only if it holds with these on.
   - After release, the same win rates are measured from recorded games (orders are kept, above), and bots are retuned where the two disagree.
 
@@ -2259,7 +2256,7 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, the outright-win line and Handicap size (§15.2–§15.4b).
+- Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
 - Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).

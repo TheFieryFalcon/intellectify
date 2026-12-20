@@ -21,7 +21,7 @@ Usage:
     python3 scripts/frontline_sim.py social 400   # win rates as support orders, ganging up and order limits are added
     python3 scripts/frontline_sim.py techs 600    # what each Campaign tech is worth to a troops-only player
     python3 scripts/frontline_sim.py rush 400     # the Printing Press rush against the usual strategies
-    python3 scripts/frontline_sim.py ability      # one strong or weak player, with and without Handicap
+    python3 scripts/frontline_sim.py ability      # one strong or weak player among average ones
 """
 
 from __future__ import annotations
@@ -35,10 +35,10 @@ from dataclasses import dataclass, field
 # ───────────────────────── Students (§4 solve times; accuracy is a guess per ability) ─────────────────────────
 
 ABILITY = {
-    # accuracy per tier, seconds per tier, course rank (for Handicap)
-    "weak": ({1: 0.90, 2: 0.72, 3: 0.50, 4: 0.30}, {1: 20, 2: 80, 3: 240, 4: 900}, 1),
-    "average": ({1: 0.95, 2: 0.85, 3: 0.70, 4: 0.50}, {1: 15, 2: 60, 3: 180, 4: 600}, 2),
-    "strong": ({1: 0.98, 2: 0.93, 3: 0.82, 4: 0.68}, {1: 10, 2: 45, 3: 150, 4: 450}, 4),
+    # accuracy per tier, seconds per tier
+    "weak": ({1: 0.90, 2: 0.72, 3: 0.50, 4: 0.30}, {1: 20, 2: 80, 3: 240, 4: 900}),
+    "average": ({1: 0.95, 2: 0.85, 3: 0.70, 4: 0.50}, {1: 15, 2: 60, 3: 180, 4: 600}),
+    "strong": ({1: 0.98, 2: 0.93, 3: 0.82, 4: 0.68}, {1: 10, 2: 45, 3: 150, 4: 450}),
 }
 
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
@@ -54,7 +54,7 @@ CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
 def live_supply(ability: str, plan: str, rng: random.Random, carry: tuple[int, float] | None = None,
                 phase: float = 120.0, lockout: float = 10.0, t1_cap: int = 3) -> tuple[int, tuple[int, float] | None]:
     """Troops from one 2-minute Supply, and the open question (tier, seconds still needed) carried to the next."""
-    acc, secs, _ = ABILITY[ability]
+    acc, secs = ABILITY[ability]
     t, troops, t1 = 0.0, 0, 0
     while True:
         if carry:
@@ -239,12 +239,12 @@ class Player:
 
 
 class Game:
-    def __init__(self, mode: str, strats: list[Strategy], abilities: list[str], rng: random.Random, handicap: bool = False,
+    def __init__(self, mode: str, strats: list[Strategy], abilities: list[str], rng: random.Random,
                  remote_seat0: bool = False, alert: bool = False, social: frozenset[str] = frozenset()):
         # remote_seat0: seat 0 gets the start farthest from the others; alert: bots go for the home city of
         # anyone banking Insight toward the Scientific Revolution, not only once it is researched
         # social: human behavior the plain bots lack (SOCIAL below)
-        self.mode, self.rng, self.handicap, self.alert, self.social = mode, rng, handicap, alert, social
+        self.mode, self.rng, self.alert, self.social = mode, rng, alert, social
         self.grudge: dict[tuple[int, int], int] = {}   # (victim, attacker) -> turn the grudge lasts until
         self.coalition: set[int] = set()               # players ganging up on the leader this turn
         self.leader: int | None = None
@@ -267,7 +267,6 @@ class Game:
             self.owner[p.home], self.troops[p.home] = p.pid, 3
             others = [c for c in m.city if c != p.home]
             p.objective = tuple(rng.sample(others, 2))
-        self.top_rank = max(ABILITY[a][2] for a in abilities)
         self.turns = 30 if mode == "campaign" else 12
         self.winner: int | None = None
         self.win_type = "score"
@@ -289,14 +288,13 @@ class Game:
 
     # supply
     def supply(self, p: Player, turn: int) -> None:
-        acc, _, rank = ABILITY[p.ability]
-        bonus = (self.top_rank - rank) if self.handicap else 0
+        acc, _ = ABILITY[p.ability]
         if self.mode == "live":
             if turn % 2 == 0:  # Supply once a year, before Spring
                 got, self._carry[p.pid] = live_supply(p.ability, BEST_PLAN[p.ability], self.rng, self._carry[p.pid])
-                p.reserve += got + (bonus * 3 if bonus else 0)
+                p.reserve += got
             return
-        pay = {t: CAMPAIGN_PAY[t] + bonus for t in CAMPAIGN_PAY}
+        pay = CAMPAIGN_PAY
         tier = max(pay, key=lambda t: pay[t] * acc[t])
         want_insight = any(t not in p.techs for t in p.strat.techs)
         share = p.strat.insight
@@ -784,14 +782,13 @@ def ability_report(games: int = 400, seed: int = 11) -> None:
         pool = STRATEGIES if mode == "campaign" else LIVE_STRATEGIES
         print(f"{mode.capitalize()}: one player of a different ability among 4 average players")
         for odd in ("strong", "weak"):
-            for handicap in (False, True):
-                wins = 0
-                for _ in range(games):
-                    strats = [rng.choice(pool) for _ in range(5)]
-                    g = Game(mode, strats, [odd] + ["average"] * 4, rng, handicap)
-                    g.run()
-                    wins += g.winner == 0
-                print(f"  {odd:<7} {'Handicap' if handicap else 'no Handicap':<12} wins {wins / games:6.1%} (fair 20%)")
+            wins = 0
+            for _ in range(games):
+                strats = [rng.choice(pool) for _ in range(5)]
+                g = Game(mode, strats, [odd] + ["average"] * 4, rng, social=HUMAN)
+                g.run()
+                wins += g.winner == 0
+            print(f"  {odd:<7} wins {wins / games:6.1%} (fair 20%)")
         print()
 
 
