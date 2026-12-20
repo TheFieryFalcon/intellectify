@@ -254,6 +254,8 @@ class Game:
         self.coalition: set[int] = set()               # players ganging up on the leader this turn
         self.leader: int | None = None
         self.habit: dict[int, float] = defaultdict(float)  # share of their troops each player usually moves out
+        self.marching: dict[int, float] = defaultdict(float)  # share of their troops each player sent marching last turn
+        self.marching_next: dict[int, float] = defaultdict(float)
         self.map = make_map(len(strats), rng)
         m = self.map
         self.owner: list[int | None] = [None] * m.n
@@ -343,6 +345,10 @@ class Game:
         threat = max((n + self.players[o].reserve for o, n in near.items()), default=0)
         return self.troops[p.home] * (1.5 if self.fort[p.home] else 1) >= p.strat.defend_ratio * threat
 
+    def is_threat(self, pid: int) -> bool:
+        q = self.players[pid]
+        return q.sr_turn is not None or self.banking(q)
+
     def banking(self, q: Player) -> bool:
         """Public Insight shows someone saving for the Scientific Revolution (§15.4a)."""
         return self.alert and "Printing Press" in q.techs and "Scientific Revolution" not in q.techs and q.insight >= 100
@@ -354,6 +360,7 @@ class Game:
                    and (q.sr_turn is not None or self.banking(q))]
         if not threats:
             return
+        threat_land = {r for r in range(self.map.n) if self.owner[r] in {q.pid for q in threats}}
         best = None
         for q in threats:
             dist = [-1] * self.map.n
@@ -369,6 +376,12 @@ class Game:
         near, dist = best
         if near > 6:
             return
+        if "opportunist" in self.social:  # neighbors may stab while you're away: keep every border fully guarded
+            for r in mine:
+                foes = [self.seen[x] for x in self.edges(p, r) if self.enemy(p, x) and x not in threat_land]
+                avail[r] = max(0, min(avail[r], self.troops[r] - max(foes, default=0)))
+        total = sum(self.troops[r] for r in mine) or 1
+        sent = 0
         for r in sorted(mine, key=lambda r: dist[r] if dist[r] >= 0 else 99):
             if len(moves) + len(supports) >= cap:
                 break
@@ -378,13 +391,16 @@ class Game:
             mine_steps = [x for x in steps if self.owner[x] == p.pid]
             if mine_steps:
                 moves.append((r, mine_steps[0], avail[r], False))
+                sent += avail[r]
                 avail[r] = 0
                 continue
             open_steps = [x for x in steps if self.owner[x] not in p.allies and avail[r] > 1.2 * defense(x)]
             if open_steps:
                 x = min(open_steps, key=defense)
                 moves.append((r, x, avail[r], False))
+                sent += avail[r]
                 avail[r] = 0
+        self.marching_next[p.pid] = sent / total
 
     def pooled(self, p: Player, t: int) -> bool:
         """A region of the runaway leader, which the coalition attacks together."""
@@ -526,6 +542,8 @@ class Game:
             if self.owner[t] is None:
                 v *= p.strat.neutral_bias
             o = self.owner[t]
+            if o is not None and "opportunist" in self.social and self.marching[o] > 0.15 and not self.is_threat(o):
+                v *= 1.5  # their army is away fighting the scientist
             if o is not None and "coalition" in self.social and self.grudge.get((p.pid, o), -1) >= turn:
                 v *= 1.5  # pay back whoever attacked you
             if o is not None and o == self.leader and p.pid in self.coalition:
@@ -541,6 +559,8 @@ class Game:
             d = seen[t] * (1.5 if self.fort[t] else 1) * (HOLD_BONUS if self.owner[t] is not None else 1)
             if "read" in self.social and self.owner[t] is not None:
                 d *= 1 - 0.8 * self.habit[self.owner[t]]  # people learn who empties their regions to attack
+            if "opportunist" in self.social and self.owner[t] is not None:
+                d *= 1 - self.marching[self.owner[t]]
             return d
         def urgent(t):  # a science home to take before it wins, or (alert) one banking Insight to sack
             o = self.owner[t]
@@ -693,6 +713,7 @@ class Game:
             self.diplomacy(turn)
             self.gang_up()
             self.seen = self.troops[:]
+            self.marching, self.marching_next = self.marching_next, defaultdict(float)
             self.supports: dict[int, list[tuple[int, int, int, int]]] = {}
             orders = {p.pid: self.plan(p, turn) for p in self.players}
             self.resolve(orders, turn)
@@ -764,7 +785,8 @@ SOCIAL = {  # what real players do that the plain bots don't
     "+ reading habits": frozenset({"read"}),
     "+ march on science": frozenset({"march"}),
     "+ betray for gain": frozenset({"stab"}),
-    "all six": frozenset({"support", "coalition", "orders", "read", "march", "stab"}),
+    "+ march, with opportunists": frozenset({"march", "opportunist"}),
+    "all seven": frozenset({"support", "coalition", "orders", "read", "march", "stab", "opportunist"}),
 }
 
 
@@ -790,7 +812,7 @@ def social_report(mode: str, games: int, players: int = 5, seed: int = 7) -> Non
     print()
 
 
-HUMAN = frozenset({"support", "coalition", "orders", "read", "march", "stab"})
+HUMAN = frozenset({"support", "coalition", "orders", "read", "march", "stab", "opportunist"})
 TECH_TESTS = {  # tech chain to research first (every answer Insight until done), and play settings that use it
     "Embassies": (("Embassies",), {"allies": True}),
     "Navigation": (("Navigation",), {}),
