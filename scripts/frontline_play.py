@@ -51,7 +51,7 @@ BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was a
 SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continent
 SEAT_FALLS = 2  # a fallen science home: whoever holds it at this many Falls in a row wins
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
-SR_ALERT = 0.75  # Insight is private; everyone is told when a player with the Printing Press reaches this share
+SR_ALERTS = (60, 75, 90)  # Insight is private; everyone is told when a player with the Printing Press reaches these % of it
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 30  # neutral cities are city-states
 CITY_STATE_ARM = 3  # every other city-state gains this when one falls
@@ -152,15 +152,37 @@ def make_map(players: int, rng: random.Random) -> dict:
             break
     sea = {c: sorted({n for s in grid_next(c, w, h) if cells[s] == "sea" for n in grid_next(s, w, h)
                       if cells[n] == "land" and n != c} - set(near[c])) for c in land}
-    dist = lambda a: bfs(a, near)
-    starts = [rng.choice(land)]
-    while len(starts) < players:
-        starts.append(max((c for c in land if c not in starts), key=lambda c: min(dist(s)[c] for s in starts)))
-    cities = list(starts)
-    while len(cities) < ncity:
-        cities.append(max((c for c in land if c not in cities),
-                          key=lambda c: min(dist(s)[c] for s in cities) * rng.uniform(0.7, 1.3)))
-    return {"w": w, "h": h, "cells": cells, "near": near, "sea": sea, "starts": starts, "cities": cities}
+    D = {c: bfs(c, near) for c in land}
+    def place_cities(starts):
+        cities = list(starts)
+        while len(cities) < ncity:
+            cities.append(max((c for c in land if c not in cities),
+                              key=lambda c: min(D[s][c] for s in cities) * rng.uniform(0.7, 1.3)))
+        return cities
+    def far_apart(first):
+        starts = [first]
+        while len(starts) < players:
+            starts.append(max((c for c in land if c not in starts), key=lambda c: min(D[s][c] for s in starts)))
+        return starts
+    # starts far apart and balanced: players choose their starts in the real game (§15.2)
+    candidates = [far_apart(f) for f in rng.sample(land, min(len(land), 24))] + [rng.sample(land, players) for _ in range(24)]
+    best = None
+    for starts in candidates:
+        cities = place_cities(starts)
+        score = start_imbalance(D, starts, cities)
+        if best is None or score < best[0]:
+            best = (score, starts, cities)
+    return {"w": w, "h": h, "cells": cells, "near": near, "sea": sea, "starts": best[1], "cities": best[2]}
+
+
+def start_imbalance(D: dict, starts: list[str], cities: list[str]) -> tuple[int, int]:
+    """How unequal the starts are: spread of nearest-rival distance, of cities nearer to each start than to any
+    other, and of rivals close by (boxed in); then, among equals, the closest pair of starts (closer is worse)."""
+    nearest = [min(D[s][o] for o in starts if o != s) for s in starts]
+    own = [sum(1 for c in cities if c not in starts and all(D[s][c] < D[o][c] for o in starts if o != s)) for s in starts]
+    crowd = [sum(1 for o in starts if o != s and D[s][o] <= n + 1) for s, n in zip(starts, nearest)]
+    spread = lambda xs: max(xs) - min(xs)
+    return (spread(nearest) + spread(own) + spread(crowd) + 3 * max(0, 4 - min(nearest)), -min(nearest))
 
 
 def grid_next(c: str, w: int, h: int) -> list[str]:
@@ -317,8 +339,8 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         extra += f"  OUT ({season(p['out'])})" if p.get("out") is not None else ""
         extra += "  SCIENCE: wins at the end of the next Fall" if p["sr_turn"] is not None else ""
         techs = ", ".join(p["techs"]) or "no techs"
-        if close_to_science(g, i):
-            extra += "  CLOSE TO THE SCIENTIFIC REVOLUTION"
+        if science_alert(g, i):
+            extra += f"  {science_alert(g, i)}% OF THE WAY TO THE SCIENTIFIC REVOLUTION"
         ins = f"  Insight {p['insight']:>3}" if viewer == i else ""  # private: only your own
         print(f"  {p['letter']} {p['name']:<10} score {score(g, i):>3}  reserve {p['reserve']:>3}{ins}  {techs}{extra}")
     if viewer is not None:
@@ -448,11 +470,13 @@ def free_reserve(g: dict, pid: int, pend: dict) -> int:
     return g["players"][pid]["reserve"] - used
 
 
-def close_to_science(g: dict, i: int) -> bool:
-    """The public alert: a player with the Printing Press holding SR_ALERT of the Scientific Revolution's cost."""
+def science_alert(g: dict, i: int) -> int:
+    """The public alert: the highest of SR_ALERTS (% of the Scientific Revolution's cost) a player with the Printing
+    Press holds, or 0."""
     p = g["players"][i]
-    return ("Printing Press" in p["techs"] and "Scientific Revolution" not in p["techs"]
-            and p["insight"] >= SR_ALERT * tech_cost(g, "Scientific Revolution"))
+    if "Printing Press" not in p["techs"] or "Scientific Revolution" in p["techs"]:
+        return 0
+    return max((a for a in SR_ALERTS if p["insight"] * 100 >= a * tech_cost(g, "Scientific Revolution")), default=0)
 
 
 def tech_cost(g: dict, name: str) -> int:
@@ -888,6 +912,11 @@ def resolve(g: dict) -> list[str]:
     left = [i for i, p in enumerate(P) if p.get("out") is None]
     if not g["over"] and len(left) == 1:
         g["over"], g["result"] = True, f"{P[left[0]]['name']} wins: everyone else is out"
+    for i, p in enumerate(P):  # science alerts, announced once per level (again after a sack drops it)
+        level = science_alert(g, i)
+        if level > p.get("alert", 0):
+            rep.append(f"{p['name']} is {level}% of the way to the Scientific Revolution")
+        p["alert"] = level
     g["pending"] = {}
     g["turn"] += 1
     if not g["over"] and g["turn"] >= g["turns"]:

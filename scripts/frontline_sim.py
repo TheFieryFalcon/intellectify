@@ -49,7 +49,7 @@ NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
 SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
-SR_ALERT = 0.75  # Insight is private; everyone is told when a player with the Printing Press reaches this share of it
+SR_ALERT = 0.75  # bots react to the science alerts (60%, 75%, 90%, §15.4a) from this share of the cost
 CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
@@ -173,14 +173,39 @@ def make_map(players: int, rng: random.Random, scale: float = 1.0) -> Map:
         water = rng.random() < 0.15
         adj[a].append((b, water))
         adj[b].append((a, water))
-    # starts: far apart; cities: starts plus others spread out
-    starts = [rng.randrange(regions)]
-    while len(starts) < players:
-        starts.append(max((r for r in range(regions) if r not in starts), key=lambda r: min(d(r, s) for s in starts)))
-    city = set(starts)
-    while len(city) < cities:
-        city.add(max((r for r in range(regions) if r not in city), key=lambda r: min(d(r, c) for c in city) * rng.uniform(0.6, 1.4)))
-    return Map(regions, dict(adj), city, starts)
+    # starts: far apart and balanced (players choose their starts in the real game, §15.2); cities spread out
+    def place_cities(starts):
+        city = set(starts)
+        while len(city) < cities:
+            city.add(max((r for r in range(regions) if r not in city), key=lambda r: min(d(r, c) for c in city) * rng.uniform(0.6, 1.4)))
+        return city
+    def far_apart(first):
+        starts = [first]
+        while len(starts) < players:
+            starts.append(max((r for r in range(regions) if r not in starts), key=lambda r: min(d(r, s) for s in starts)))
+        return starts
+    firsts = rng.sample(range(regions), min(regions, 24))
+    candidates = [far_apart(f) for f in firsts] + [rng.sample(range(regions), players) for _ in range(24)]
+    best = None
+    for starts in candidates:
+        city = place_cities(starts)
+        m = Map(regions, dict(adj), city, starts)
+        score = start_imbalance(m)
+        if best is None or score < best[0]:
+            best = (score, m)
+    return best[1]
+
+
+def start_imbalance(m: Map) -> tuple[int, int]:
+    """How unequal the starts are: spread of nearest-rival distance, of cities nearer to each start than to any
+    other, and of rivals close by (boxed in); then, among equals, the closest pair of starts (closer is worse)."""
+    hops = {s: m.hops(s) for s in m.starts}
+    nearest = [min(hops[s][o] for o in m.starts if o != s) for s in m.starts]
+    own = [sum(1 for c in m.city if c not in m.starts and all(hops[s][c] < hops[o][c] for o in m.starts if o != s))
+           for s in m.starts]
+    crowd = [sum(1 for o in m.starts if o != s and hops[s][o] <= n + 1) for s, n in zip(m.starts, nearest)]
+    spread = lambda xs: max(xs) - min(xs)
+    return (spread(nearest) + spread(own) + spread(crowd) + 3 * max(0, 3 - min(nearest)), -min(nearest))
 
 # ───────────────────────── Strategies ─────────────────────────
 

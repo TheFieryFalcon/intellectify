@@ -1789,7 +1789,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 | Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
 | Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
 
-- **Starts** are dealt at random. Each is a home city with 3 troops. Starts left over in smaller games become neutral.
+- **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; in Campaign, in your own time). Each is a home city with 3 troops. Starts nobody picks become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - Mountains and lakes are impassable and shape the borders.
@@ -1878,7 +1878,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 
-**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs are visible to everyone; unspent Insight is private. When a player with the Printing Press reaches three quarters of the Scientific Revolution's cost, everyone is told they're close.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs are visible to everyone; unspent Insight is private. When a player with the Printing Press reaches 60%, 75% and 90% of the Scientific Revolution's cost, everyone is told.
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
@@ -1917,8 +1917,8 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 240 Insight on Strait, 340 on Crossroads and 360 on Continent (more where more players make a fair share of wins smaller), about 16–24 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is three quarters of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
-| Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 240 Insight on Strait, 340 on Crossroads and 360 on Continent (more where more players make a fair share of wins smaller), about 16–24 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60%, 75% and 90% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Starting in a quiet corner to tech in peace | Quiet starts are poorer (§15.2), everyone sees who picked them, and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
@@ -2275,7 +2275,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: map size, the science alert point, the Falls a fallen science city must be held, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
+- Campaign: map size, the science alert points, the Falls a fallen science city must be held, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
