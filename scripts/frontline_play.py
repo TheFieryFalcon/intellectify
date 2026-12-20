@@ -42,12 +42,12 @@ TECHS = {  # name: (Insight, needs, what it does)
     "Star Forts": (20, "Cannon", "build a fort in a city for 10 troops: holding troops count 1.5x, bombard does half"),
     "Colonies": (20, "Navigation", "found a city for 10 troops in a region not bordering a city, at most 3"),
     "Post Roads": (20, "Cavalry", "move any distance through your own land, then one region beyond"),
-    "Scientific Revolution": (260, "Printing Press", "win at the end of the next Fall if you still hold your home city"),
+    "Scientific Revolution": (220, "Printing Press", "win at the end of the next Fall if you still hold your home city"),
 }
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2
-SR_COST = {3: 260, 4: 260, 5: 300, 6: 320, 7: 320}  # Scientific Revolution: Strait, Crossroads, Continent
+SR_COST = {3: 220, 4: 220, 5: 300, 6: 320, 7: 320}  # Scientific Revolution: Strait, Crossroads, Continent
 MAPS = {3: (7, 5, 15), 4: (7, 5, 15), 5: (8, 6, 21), 6: (9, 7, 27), 7: (9, 7, 27)}  # width, height, cities
 CITY_STATE_START, CITY_STATE_GROWTH, CITY_STATE_MAX = 12, 2, 30  # neutral cities are city-states
 CITY_STATE_ARM = 3  # every other city-state gains this when one falls

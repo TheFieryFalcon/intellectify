@@ -47,7 +47,7 @@ ABILITY = {
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
-SR_COST = {3: 260, 4: 260, 5: 300, 6: 320, 7: 320}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
+SR_COST = {3: 220, 4: 220, 5: 300, 6: 320, 7: 320}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
 CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
@@ -234,7 +234,7 @@ LIVE_STRATEGIES = [
 TECHS = {  # cost, needs (§15.4a)
     "Embassies": (5, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (260, "Printing Press"),  # by map in campaign (SR_COST)
+    "Scientific Revolution": (220, "Printing Press"),  # by map in campaign (SR_COST)
 }
 
 # ───────────────────────── Game ─────────────────────────
