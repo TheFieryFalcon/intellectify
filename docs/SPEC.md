@@ -1805,7 +1805,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
   | Tier | 1 | 2 | 3 |
   |---|---|---|---|
   | Usual time | 15 s | 1 min | 3 min |
-  | Troops | 1 | 4 | 12 |
+  | Troops | 1 | 4 | 16 |
 
 - **A wrong answer locks you out of Supply for 10 seconds,** so guessing doesn't pay.
 - **At most 3 Tier 1 questions** a Supply.
@@ -1906,7 +1906,8 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
 | The strongest student always winning on raw maths | Handicap (above) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of a strong student's whole Supply; everyone sees research progress and is told when it lands; it still needs the home city at the next Fall; taking a home city sacks half its owner's Insight |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of an average student's whole Supply, so it often lands too late to win; a player who turtled and missed holds one city at the end. Everyone sees research progress and is told when it lands |
+| Starting in a quiet corner to tech in peace | Starts are dealt at random (§15.2), and map balance tracks win rate by start |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
 | Founding colonies everywhere for income and points | 20 troops each, not next to another city, at most 3; they raise the outright-win total too |
@@ -1975,7 +1976,7 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
   - only functions write game state. Players write only their own orders and messages.
 - **Live updates:** clients follow game documents with real-time listeners.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
+- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Frontline and Campaign: Supply troops by tier, strategy win rates, the Printing Press rush, and strong or weak players with and without Handicap (§15.2–§15.4b).
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare and Race. Every completed game is rated.
@@ -2258,7 +2259,7 @@ netlify/               redirect page for the old Netlify address
 **To tune in Phase 3 playtesting**
 - Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, the outright-win line and Handicap size (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
