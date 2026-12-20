@@ -648,7 +648,8 @@ class Game:
                     if self.city_count(p.pid) * 2 > len(self.city):
                         self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
                         return
-        self.winner = max(self.players, key=lambda p: (self.score(p), self.city_count(p.pid), p.correct)).pid
+        # ties: cities, then correct answers (§15.4), then at random rather than by seat
+        self.winner = max(self.players, key=lambda p: (self.score(p), self.city_count(p.pid), p.correct, self.rng.random())).pid
 
     def score(self, p: Player) -> float:
         regions = self.owned(p.pid)
