@@ -812,7 +812,7 @@ class Game:
                         st[1] = 0
                         continue
                     st[0], st[1] = (o, st[1] + 1) if o == st[0] and o is not None else (o, 1 if o is not None else 0)
-                    if o is not None and st[1] >= SEAT_FALLS:
+                    if o is not None and st[1] >= SEAT_FALLS and self.city_count(o) >= SR_CITIES.get(len(self.players), 1):
                         self.winner, self.win_type, self.end_turn = o, "seat", turn + 1
                         return
             if fall:

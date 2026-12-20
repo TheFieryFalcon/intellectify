@@ -822,11 +822,13 @@ def resolve(g: dict) -> list[str]:
                 st[1] = 0
                 continue
             st[0], st[1] = (o, st[1] + 1) if o == st[0] and o is not None else (o, 1 if o is not None else 0)
-            if o is not None and st[1] >= SEAT_FALLS:
+            need = SR_CITIES.get(len(P), 1)
+            if o is not None and st[1] >= SEAT_FALLS and sum(owner[x] == o for x in cities(g)) >= need:
                 g["over"], g["result"] = True, f"{P[o]['name']} wins by holding the fallen science city {c}"
                 break
             if o is not None:
-                rep.append(f"{P[o]['name']} holds the fallen science city {c}: {st[1]} of {SEAT_FALLS} Falls")
+                rep.append(f"{P[o]['name']} holds the fallen science city {c}: {min(st[1], SEAT_FALLS)} of {SEAT_FALLS} Falls"
+                           + (f", needs {need} cities to win" if st[1] >= SEAT_FALLS else ""))
     if fall and not g["over"]:
         for c in cities(g):
             o = owner[c]
