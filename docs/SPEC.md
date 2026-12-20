@@ -92,6 +92,7 @@
   - [15.3 Frontline: turns](#153-frontline-turns)
   - [15.4 Frontline: diplomacy and scoring](#154-frontline-diplomacy-and-scoring)
   - [15.4a Frontline Campaign (correspondence)](#154a-frontline-campaign-correspondence)
+  - [15.4b Frontline: fair play](#154b-frontline-fair-play)
   - [15.5 1v1 minigames](#155-1v1-minigames)
   - [15.6 Architecture for competitive play](#156-architecture-for-competitive-play)
   - [15.7 Elo ratings](#157-elo-ratings)
@@ -1759,7 +1760,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 
   Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
 - **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for most live play (§4). The exceptions are the Hard minigames, which run longer and reach Tier 4 (§15.5), and Campaign, with no clock, which uses Tiers 1–4.
-- **Difficulty is a choice, never a dominant one.** Payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right.
+- **Difficulty is a choice, never a dominant one.** In live games, payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right. In Campaign, with a fixed number of questions, harder tiers pay more per question, and the risk is a wrong answer.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
   - Competitive questions allow **one attempt**: correct counts as a first-try solve, wrong as outcome 0.
@@ -1768,7 +1769,7 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course), the map for Frontline, and Easy or Hard for Divide and Dare.
+  - The lobby sets the syllabus scope (section, unit or course), the map and Handicap for Frontline (§15.4b), and Easy or Hard for Divide and Dare.
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
@@ -1806,7 +1807,8 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
   | Usual time | 15 s | 1 min | 3 min |
   | Troops | 1 | 4 | 12 |
 
-- A wrong answer costs only the time.
+- **A wrong answer locks you out of Supply for 10 seconds,** so guessing doesn't pay.
+- **At most 3 Tier 1 questions** a Supply.
 - A question still open when Supply ends carries over to the next Supply. In year 6 it's lost.
 - Chat stays open, so time spent scheming is time not spent raising troops.
 
@@ -1816,7 +1818,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
   - **Hold:** stay and defend.
   - **Move** into a neighboring region.
   - **Support** a fight in a neighboring region: add their number to one army there, anyone's, without moving. A support is cut if the supporting region is attacked.
-- **Gift** any of your reserve to another player: payment for a deal, or a bribe.
+- **Gift** up to 5 troops of your reserve a turn to another player: payment for a deal, or a bribe.
 - When time is up, everyone's orders are revealed and resolved at once.
 
 **Battles.**
@@ -1838,6 +1840,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - **Otherwise,** after year 6: **3 points per city, 1 per other region, 5 for your secret objective.**
 - Scores and every region's troops are always visible. Orders and objectives are secret.
 - Ties are broken by cities, then by correct answers.
+- **Leaving:** a player who leaves holds every turn from then on and is placed last.
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.4a Frontline Campaign (correspondence)
@@ -1846,12 +1849,12 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 **Turns.**
 - **30 turns:** 15 years of Spring and Fall orders.
 - No deadlines. A turn resolves the moment the last player submits, so a game can finish in an evening or run for weeks.
-- **Skip vote:** if one player is holding the game up, everyone else can vote to skip them. Their regions hold for that turn.
+- **Skip vote:** once a player has had 24 hours on a turn, everyone else can vote to skip them. Their regions hold for that turn.
 - **Notifications:** a **Your turn** badge in the header, and a push notification when a turn resolves (opt in, off in Settings).
 
 **Supply** (each turn, in your own time)
 - Up to **3 questions** a turn, at any of Tiers 1–4, with no timer.
-- Before each question, choose what it pays: **troops** or **Insight** (for research).
+- Before each question, choose what it pays: **troops** or **Insight** (for research). Opening a question uses one of the 3, so there's no backing out of a hard one.
 
   | Tier | 1 | 2 | 3 | 4 |
   |---|---|---|---|---|
@@ -1861,19 +1864,21 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 **Cities grow.** A city pays 2 troops a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2.
 
-**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs and unspent Insight are visible to everyone.
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
+| Embassies | 15 | | Make **alliances** with players who also have Embassies (below) |
 | Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
-| Embassies | 20 | | Make **alliances** with players who also have Embassies (below) |
 | Cavalry | 20 | | Your armies move up to two regions a turn |
-| Cannon | 30 | | **Bombard:** instead of moving, troops destroy half their number of troops in a neighboring region |
-| Printing Press | 40 | | Every correct answer pays troops **and** Insight |
-| Star Forts | 50 | Cannon | Build **forts** in your cities for 10 troops each: troops holding a fort count double, and bombarding can't touch them |
-| Colonies | 80 | Navigation | Found a **city** in any region you hold, for 10 troops |
-| Post Roads | 80 | Cavalry | Your armies move any distance through your own land |
-| Scientific Revolution | 250 | Printing Press | **Science victory:** you win the moment you research it |
+| Printing Press | 40 | | Answers you take as troops also pay half their value in Insight, rounded down |
+| Cannon | 40 | | **Bombard:** instead of moving or supporting, troops destroy a third of their number in a neighboring region, rounded down. Bombarding never takes a region or leaves it with fewer than 1 troop |
+| Star Forts | 50 | Cannon | Build a **fort** in a city for 15 troops: troops holding it count 1.5 times, and bombarding it does half as much |
+| Colonies | 60 | Navigation | Found a **city** for 20 troops in a region you hold that doesn't border another city. At most 3 |
+| Post Roads | 60 | Cavalry | Your armies move any distance through your own land, then one region beyond |
+| Scientific Revolution | 300 | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. Everyone is told when you research it |
+
+**Sacking.** A player whose home city is taken loses half their unspent Insight.
 
 **Alliances** (needs Embassies).
 - **Who:** both players need Embassies, and their troops must touch: each has troops in a region next to one where the other has troops (across a lake or sea counts if either has Navigation).
@@ -1884,9 +1889,33 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 - Once agreed, everyone sees the alliance (not its terms). Allies can't attack each other, or support an attack on each other.
 - **Breaking it:** either ally can break it at any time, and everyone sees who did. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.5 times as strong when attacking them.
 - **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
+- **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall (colonies count, and add to the total), Scientific Revolution, or the best score after year 15, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+
+### 15.4b Frontline: fair play
+**Handicap** (lobby option for live Frontline and Campaign, off by default): each correct answer pays 1 more troop or Insight for every course rank the player is below the lobby's highest-ranked player. It keeps mixed-ability games close without changing the questions anyone answers.
+
+**Strategies that would ruin a game, and the rule that stops each:**
+
+| Strategy | What stops it |
+|---|---|
+| Guessing Supply questions as fast as possible | A wrong answer locks Supply for 10 seconds (§15.3) |
+| Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
+| A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
+| Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
+| The strongest student always winning on raw maths | Handicap (above) |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 300 Insight, about 20 turns of a strong student's whole Supply; everyone sees research progress and is told when it lands; it still needs the home city at the next Fall; taking a home city sacks half its owner's Insight |
+| Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
+| Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
+| Founding colonies everywhere for income and points | 20 troops each, not next to another city, at most 3; they raise the outright-win total too |
+| Making every answer pay twice with the Printing Press | It pays half value in Insight, and only on answers taken as troops |
+| Opening questions and backing out of hard ones in Campaign | Opening a question uses the slot (§15.4a) |
+| Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 2 points a turn (§15.4a) |
+| Skipping a slower player in Campaign | A skip vote opens only after 24 hours on the turn (§15.4a) |
+
+**Accepted risks.** Answer keys are in the public bundle (§15.6), and Campaign's untimed questions can be worked with outside help. Lobbies are private games among people who know each other, the same trust as practice (§19).
 
 ### 15.5 1v1 minigames
 Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
@@ -1955,6 +1984,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Dare a
 - Everyone starts at **1200**.
 - The step size **K is 40 for a player's first 15 games** in that mode, when the rating is **provisional** and shown with a "?". After that, K is **24**.
 - Ratings never go below 100.
+- **Rated games need signed-in accounts.** After 3 rated games in a day against the same opponent (1v1) or the same group (Frontline), more games that day are unrated, so a second account can't farm a rating.
 
 **1v1 modes** (Divide, Dare, Race) use standard Elo:
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
@@ -2226,9 +2256,9 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Frontline: phase timers, number of years, troops per tier, city income, neutral garrisons, objective value and the outright-win line (§15.2–§15.4).
+- Frontline: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, objective value, the outright-win line and Handicap size (§15.2–§15.4b).
 - Frontline map balance: start strength, checked by bot simulation, then live win rates (§15.2).
-- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, the alliance length and Infamy ranges, Infamy strength, and how often science victories happen (§15.4a).
+- Campaign: turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, and how often science victories happen (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
