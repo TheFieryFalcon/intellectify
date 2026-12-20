@@ -42,7 +42,7 @@ TECHS = {  # name: (Insight, needs, what it does)
     "Star Forts": (20, "Cannon", "build a fort in a city for 10 troops: holding troops count 1.5x, bombard does half"),
     "Colonies": (20, "Navigation", "found a city for 10 troops in a region not bordering a city, at most 3"),
     "Post Roads": (20, "Cavalry", "move any distance through your own land, then one region beyond"),
-    "Scientific Revolution": (240, "Printing Press", "win at the end of the next Fall if you still hold your home city"),
+    "Scientific Revolution": (240, "Printing Press", "win at the end of the next Fall if you still hold your home city; lose it before then and the chance is gone"),
 }
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
@@ -297,7 +297,8 @@ def show_board(g: dict, viewer: int | None = None) -> None:
         extra += "  INFAMOUS" if infamous(g, i) else ""
         extra += f"  OUT ({season(p['out'])})" if p.get("out") is not None else ""
         extra += "  SCIENCE: wins at the end of the next Fall" if p["sr_turn"] is not None else ""
-        techs = ", ".join(p["techs"]) or "no techs"
+        techs = ", ".join(t + (" (chance lost)" if t == "Scientific Revolution" and p["sr_turn"] is None else "")
+                          for t in p["techs"]) or "no techs"
         if close_to_science(g, i):
             extra += "  CLOSE TO THE SCIENTIFIC REVOLUTION"
         ins = f"  Insight {p['insight']:>3}" if viewer == i else ""  # private: only your own
@@ -808,7 +809,7 @@ def resolve(g: dict) -> list[str]:
                 g["over"], g["result"] = True, f"{p['name']} wins by science"
             else:
                 p["sr_turn"] = None
-                rep.append(f"{p['name']} lost their home city in time: the science victory is gone")
+                rep.append(f"{p['name']} didn't hold their home city at the Fall: the science victory is gone for good")
     if fall and not g["over"]:
         for c in cities(g):
             o = owner[c]
