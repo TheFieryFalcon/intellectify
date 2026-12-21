@@ -1194,7 +1194,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
 | Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
-| Play a Frontline game, live or Campaign | 67, plus 33 for first place |
+| Play a Frontline game, Campaign or Live | 67, plus 33 for first place |
 | Play a Divide or Dare game | Easy 27, plus 13 for a win. Hard 67, plus 33 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
@@ -1748,7 +1748,7 @@ Three sub-tabs.
 
 ## 15. Competitive play (Phase 3)
 
-Competitive play has one main mode, **Frontline** (3–7 players, alliances and territory), and three 1v1 minigames: **Divide**, **Dare** and **Race**.
+Competitive play has one main mode, **Frontline Campaign** (3–7 players, alliances, territory and a tech tree, played over days), a shorter **Live Frontline** for one sitting, and three 1v1 minigames: **Divide**, **Dare** and **Race**.
 
 ### 15.1 Principles
 - **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
@@ -1769,17 +1769,23 @@ Competitive play has one main mode, **Frontline** (3–7 players, alliances and 
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course), the map for Frontline, and Easy or Hard for Divide and Dare.
+  - The lobby sets the syllabus scope (section, unit or course), Campaign or Live and the map for Frontline (Campaign unless changed), and Easy or Hard for Divide and Dare.
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
-- **Live and correspondence play.**
-  - Every mode is played live, in one sitting.
-  - Frontline also has an asynchronous version, **Campaign**, played over days (§15.4a).
+- **Campaign and live play.**
+  - Frontline is played mainly as **Campaign**, asynchronous and played over days (§15.4a).
+  - Live Frontline and the 1v1 minigames are played in one sitting.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
 ### 15.2 Frontline: the map
-A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
+A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
+
+**Two ways to play.**
+- **Campaign,** the main mode: asynchronous, a turn whenever you like, over days, with city-states, a tech tree and alliances (§15.4a).
+- **Live:** about 25 minutes in one sitting, on phase timers.
+
+§15.2–§15.4 are the rules both share, with Live's timers. Campaign's changes are in §15.4a.
 
 **Maps.** Three hand-made maps, each with its own geography. Starts are deliberately uneven: some are rich but surrounded, others safe but poor, so every start plays differently and needs different friends.
 
@@ -1843,7 +1849,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Final placement updates every player's Frontline Elo (§15.7).
 
 ### 15.4a Frontline Campaign (correspondence)
-An asynchronous Frontline played at its own pace, like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are live Frontline's (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
+Frontline's main mode, played at its own pace like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are the shared Frontline rules (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
 
 **Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
 
@@ -2249,7 +2255,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three hand-made maps, chat, server-resolved orders) and its asynchronous Campaign (growing cities, a tech tree, alliances, push notifications), the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Frontline on three hand-made maps with chat and server-resolved orders: Campaign, the main mode (growing cities, a tech tree, alliances, push notifications), and Live, the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
 | 6: Native apps | Capacitor iOS/Android builds |
