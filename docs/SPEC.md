@@ -1813,7 +1813,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - Chat stays open, so time spent scheming is time not spent raising troops.
 
 **Orders** (Spring, then Fall, 60 seconds each, secret)
-- **Place** your reserve on any of your regions.
+- **Place** your reserve on any of your regions. Placed troops hold there that turn and can move or support from the next.
 - Give each region's troops orders, split however you like:
   - **Hold:** stay and defend.
   - **Move** into a neighboring region.
@@ -1837,7 +1837,7 @@ A game of alliances and betrayal for 3–7 players, about 25 minutes, in the spi
 - **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
 - **Otherwise,** after year 6: **3 points per city, 1 per other region.**
 - Scores, every region's troops and every player's reserve are always visible. Orders are secret.
-- **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it, plus their reserve. It's highlighted when that beats the city's troops.
+- **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it. It's highlighted when that beats the city's troops.
 - Ties are broken by cities, then by correct answers.
 - **Leaving:** a player who leaves holds every turn from then on and is placed last.
 - Final placement updates every player's Frontline Elo (§15.7).
@@ -1849,8 +1849,8 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 
 | Map | Players | Regions | Cities | Scientific Revolution |
 |---|---|---|---|---|
-| Strait | 3–4 | ~30 | 15 | 240 Insight |
-| Crossroads | 5 | ~42 | 21 | 340 Insight |
+| Strait | 3–4 | ~30 | 15 | 260 Insight |
+| Crossroads | 5 | ~42 | 21 | 360 Insight |
 | Continent | 6–7 | ~54 | 27 | 360 Insight |
 
 **City-states.** Every neutral city is a city-state.
@@ -1874,11 +1874,10 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
   | Troops or Insight | 1 | 3 | 6 | 10 |
 
 - With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
-- A city's threat (§15.4) also shows the most a rival's next Supply could add: 30 troops.
 
 **Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 
-**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every player's techs are visible to everyone; unspent Insight is private. When a player with the Printing Press reaches 60%, 75% and 90% of the Scientific Revolution's cost, everyone is told.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every new tech is announced to everyone when the turn resolves, so an early Printing Press gives a science rush away; unspent Insight is private. When a player with the Printing Press reaches 60%, 75% and 90% of the Scientific Revolution's cost, everyone is told.
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
@@ -1890,7 +1889,7 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
 | Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
-| Scientific Revolution | 240–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. On Continent you also need one other city, and wait for a Fall when you hold one. If your home city falls first, whoever then holds it at the end of two Falls in a row wins, you included (on Continent, also holding one other city). Everyone is told when you research it |
+| Scientific Revolution | 260–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. On Continent you also need one other city, and wait for a Fall when you hold one. If your home city falls first, whoever then holds it at the end of two Falls in a row wins, you included (on Continent, also holding one other city) |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
 
@@ -1917,7 +1916,8 @@ An asynchronous Frontline played at its own pace, like an online game of Civiliz
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 240 Insight on Strait, 340 on Crossroads and 360 on Continent (more where more players make a fair share of wins smaller), about 16–24 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60%, 75% and 90% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight on Strait and 360 on Crossroads and Continent (more where more players make a fair share of wins smaller), about 17–24 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60%, 75% and 90% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Saving up reserve to drop a surprise army next to a target | Placed troops can't move until the next turn, and every reserve is visible (§15.2, §15.4) |
 | Starting in a quiet corner to tech in peace | Quiet starts are poorer (§15.2), everyone sees who picked them, and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
 | Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |

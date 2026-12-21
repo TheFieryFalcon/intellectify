@@ -47,7 +47,7 @@ ABILITY = {
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
-SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
+SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
 SR_ALERT = 0.75  # bots react to the science alerts (60%, 75%, 90%, §15.4a) from this share of the cost
 CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
@@ -58,6 +58,7 @@ COLONY_COST = 10      # Campaign: troops to found a colony
 INFAMY_MULT = 1.2     # Campaign: how much stronger a betrayed player counts against their betrayer, attacking or defending (§15.4a)
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break
 INFAMY_TURNS = 3      # the Infamy bots agree to
+PLACED_MOVE = False   # True: reserve placed this turn can attack at once; False: it holds until next turn (§15.2)
 SEAT_FALLS = 2        # 0: one science chance. N: once a chance fails, whoever holds that home city through N Falls in a row wins
 SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
@@ -264,7 +265,7 @@ LIVE_STRATEGIES = [
 TECHS = {  # cost, needs (§15.4a)
     "Embassies": (5, None), "Navigation": (20, None), "Cavalry": (25, None), "Printing Press": (40, None),
     "Cannon": (40, None), "Star Forts": (20, "Cannon"), "Colonies": (20, "Navigation"), "Post Roads": (20, "Cavalry"),
-    "Scientific Revolution": (240, "Printing Press"),  # by map in campaign (SR_COST)
+    "Scientific Revolution": (260, "Printing Press"),  # by map in campaign (SR_COST)
 }
 
 # ───────────────────────── Game ─────────────────────────
@@ -564,6 +565,7 @@ class Game:
                     self.fort[c] = True
                     p.reserve -= FORT_COST
         # placement
+        before = {r: self.troops[r] for r in mine}  # troops placed below hold this turn (§15.2)
         held_seats = [t for t in self.seats if self.owner[t] == p.pid]
         if p.reserve > 0 and held_seats:
             seat_part = p.reserve // 2
@@ -586,6 +588,8 @@ class Game:
             p.reserve = 0
         # available troops per region
         avail = {r: max(0, self.troops[r] - math.ceil(p.strat.garrison * threat[r])) for r in mine}
+        if not PLACED_MOVE:
+            avail = {r: min(k, before.get(r, 0)) for r, k in avail.items()}
         for t in held_seats:
             avail[t] = 0  # hold the seat
         # who can reach a target: neighbors, two steps with Cavalry, the whole connected land with Post Roads

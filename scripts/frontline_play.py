@@ -42,13 +42,13 @@ TECHS = {  # name: (Insight, needs, what it does)
     "Star Forts": (20, "Cannon", "build a fort in a city for 10 troops: holding troops count 1.5x, bombard does half"),
     "Colonies": (20, "Navigation", "found a city for 10 troops in a region not bordering a city, at most 3"),
     "Post Roads": (20, "Cavalry", "move any distance through your own land, then one region beyond"),
-    "Scientific Revolution": (240, "Printing Press", "win at the end of the next Fall if you still hold your home city; if it falls first, whoever then holds it at two Falls in a row wins"),
+    "Scientific Revolution": (260, "Printing Press", "win at the end of the next Fall if you still hold your home city; if it falls first, whoever then holds it at two Falls in a row wins"),
 }
 FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2  # the betrayed player against their betrayer, attacking or defending, for the Infamy turns
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was agreed
-SR_COST = {3: 240, 4: 240, 5: 340, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continent
+SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continent
 SEAT_FALLS = 2  # a fallen science home: whoever holds it at this many Falls in a row wins
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
 SR_ALERTS = (60, 75, 90)  # Insight is private; everyone is told when a player with the Printing Press reaches these % of it
@@ -291,18 +291,19 @@ def score(g: dict, p: int) -> int:
 # ───────────────────────── Display ─────────────────────────
 
 def threat(g: dict, viewer: int, c: str) -> tuple[int, int | None]:
-    """The most troops one rival could bring into c next turn (§15.4): troops that can reach it, plus their reserve."""
+    """The most troops one rival could bring into c next turn (§15.4): troops that can reach it (reserve placed this
+    turn can't move until the next)."""
     best = (0, None)
     for q, p in enumerate(g["players"]):
         if q == viewer or p.get("out") is not None or allied(g, viewer, q):
             continue
         regs = [r for r, o in g["owner"].items() if o == q and c in reach(g, q, r)]
         if regs:
-            best = max(best, (sum(g["troops"][r] for r in regs) + p["reserve"], q), key=lambda x: x[0])
+            best = max(best, (sum(g["troops"][r] for r in regs), q), key=lambda x: x[0])
     return best
 
 
-SUPPLY_MAX = 3 * PAY[4]  # the most a Campaign Supply can add
+PLACED_CAN_MOVE = False  # troops placed this turn hold until next turn (§15.2)
 
 
 def show_board(g: dict, viewer: int | None = None) -> None:
@@ -351,7 +352,7 @@ def show_board(g: dict, viewer: int | None = None) -> None:
             if q is not None:
                 held = g["troops"][c] * (1.5 if c in g["fort"] else 1)
                 flag = "  !! " if n >= held else "     "
-                print(f"{flag}Threat to {c} (holds {g['troops'][c]}): {P[q]['name']} {n}, up to {n + SUPPLY_MAX} after Supply")
+                print(f"{flag}Threat to {c} (holds {g['troops'][c]}): {P[q]['name']} {n}")
         for a in g["alliances"]:
             if viewer in (a["a"], a["b"]):
                 other = P[a["b"] if a["a"] == viewer else a["a"]]["letter"]
@@ -460,6 +461,11 @@ def committed(pend: dict, c: str) -> int:
     return sum(o[3] for o in pend["orders"] if o[0] in ("move", "support", "bomb") and o[1] == c)
 
 
+def free_troops(g: dict, pend: dict, c: str) -> int:
+    """Troops in c that can still move, support or bombard: troops placed this turn hold (§15.2)."""
+    return g["troops"][c] - committed(pend, c)
+
+
 def placed(pend: dict, c: str) -> int:
     return sum(o[2] for o in pend["orders"] if o[0] == "place" and o[1] == c)
 
@@ -520,9 +526,9 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             c, t, n = w[1], w[2], int(w[3])
             if not has(c) or not has(t) or owner[c] != pid:
                 return f"{c} isn't yours"
-            free = g["troops"][c] + placed(pend, c) - committed(pend, c)
+            free = free_troops(g, pend, c)
             if n < 1 or n > free:
-                return f"{c} has {free} troops free"
+                return f"{c} has {free} troops free (troops placed this turn hold)"
             if cmd == "move":
                 if t not in reach(g, pid, c):
                     return f"{c} can't reach {t}"
@@ -542,9 +548,9 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
                 return "support <from> <into> <player letter> <troops>"
             if t not in adj(g, pid, c):
                 return f"{c} doesn't border {t}"
-            free = g["troops"][c] + placed(pend, c) - committed(pend, c)
+            free = free_troops(g, pend, c)
             if n < 1 or n > free:
-                return f"{c} has {free} troops free"
+                return f"{c} has {free} troops free (troops placed this turn hold)"
             if owner[t] is not None and owner[t] != who and allied(g, pid, owner[t]):
                 return "you can't support an attack on an ally"
             pend["orders"].append(["support", c, t, n, who])
@@ -582,7 +588,7 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             if name == "Scientific Revolution":
                 p["sr_turn"] = g["turn"]
             g["log"].append(f"{season(g['turn'])}: {p['name']} researched {name}")
-            return f"researched {name}" + (" (everyone is told when the turn resolves)" if name.startswith("Sci") else "")
+            return f"researched {name} (everyone is told when the turn resolves)"
         elif cmd == "income":
             if len(w) != 2 or w[1].lower() not in ("troops", "insight"):
                 return "income troops or income insight"
