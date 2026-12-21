@@ -1,6 +1,6 @@
 # Methods Year 11: Review Log
 
-Rules: `docs/methods-queue/README.md`. Only the Year 11 review run edits this file.
+Rules: `docs/methods-queue/README.md`.
 
 Claim: free
 

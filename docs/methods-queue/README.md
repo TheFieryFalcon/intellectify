@@ -1,24 +1,26 @@
 # Methods Queue
 
-Scheduled runs write and review the Methods tutorials and questions. Six lanes:
+Scheduled runs write and review the Methods tutorials and questions, then keep adding questions to Methods and Specialist.
 
-| Lane | Works through | Lane file |
+| Lane file | Work | Opens |
 |---|---|---|
-| Unit 1, 2, 3 and 4 writing (one lane each) | its file, top to bottom | `unit1.md` to `unit4.md` |
-| Year 11 review | whatever `unit1.md` and `unit2.md` mark `written` that its log doesn't list, oldest first | `review-y11.md` |
-| Year 12 review | the same for `unit3.md` and `unit4.md` | `review-y12.md` |
+| `unit1.md` to `unit4.md` | Writing: the file's items, top to bottom | now |
+| `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when every item in all four unit files is `written` or `skipped` |
+| `review-y11.md` | Review: what `unit1.md` and `unit2.md` mark `written`, oldest first | now |
+| `review-y12.md` | Review: the same for `unit3.md` and `unit4.md` | now |
+| `review-extra.md` | Review: the batches in the two extra files, oldest first | now |
 
-A lane edits only its lane file and the content of the item it is working on.
+A writing run takes the first writing lane that is open, free and has work left; a review run does the same with the review lanes. So several runs can work at once, each in its own lane. A lane edits only its lane file and the content of the item it is working on.
 
 ## Every run
 
 1. If the time is 2026-12-28 00:00 UTC or later, end without changing anything.
 2. Work on branch `claude/sleepy-ramanujan-if91op`: fetch it by name and check it out. Never push to any other branch. If it is gone or already merged into `main`, end without changing anything.
-3. Read `CLAUDE.md`, this file and your lane's file.
-4. **Claim the lane.** The `Claim:` line in your lane's file is `free` or a UTC time. If the time is under 90 minutes old, another run is working: end without changing anything. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch, merge and read the claim again. If a push is refused for lack of access, don't write anything: end and report the exact error.
+3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
+4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 90 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.
 5. Refresh the claim time with every push.
-6. Do up to 4 skills (or quizzes and Challenges), one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
-7. Set the claim back to `free` and push, then end.
+6. Do up to 4 items (skills, quizzes, Challenges or extra batches), one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
+7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
 
 Before every push, fetch and merge the branch. Never force-push or rebase. Other lanes and the owner's own sessions share it, so leave files outside your lane alone.
 
@@ -50,7 +52,19 @@ Leave out any other borderline topic and list it under Needs the Owner.
 
 Only after every skill in your unit is written or skipped. Follow the spec's rules for quizzes and Section Challenges and the matching files in `content/questions/specialist/unit<n>/reviews/`, and put them in `content/questions/methods/unit<n>/reviews/`. The questions are new, never copies of practice questions. Rate, self-check, push and mark `written` as for a skill.
 
-## Reviewing a skill, quiz or Challenge
+## Writing extra questions
+
+One item is a batch of 5 new practice questions for one skill.
+
+1. Pick the skill in your course with the fewest questions compared with its size minimum (SPEC §3.2). On a tie, take the one with the oldest batch in your lane file, or none.
+2. Read all of the skill's questions, tutorial and lane log first. Every new question needs its own idea or setting: never an old question with new numbers or a new story.
+3. Fill what is thin: the tiers and subsections with the fewest questions, mostly Tiers 3 to 5.
+4. Append to the skill's question file, self-check as in step 5 of writing a skill, push, wait for green CI, then add a row to your lane file with the question IDs.
+5. If you can't find 5 genuinely new ideas, write fewer and add the skill to **Full** in your lane file. Skip Full skills from then on. Quality comes before volume: if every skill is Full, the lane has no work left.
+
+Specialist questions follow the Specialist syllabus and its own scope. Leave existing questions alone; list any error you notice under Needs the Owner.
+
+## Reviewing a skill, quiz, Challenge or extra batch
 
 Come to it as a marker who has never seen it.
 

@@ -1,6 +1,6 @@
 # Methods Unit 1: Writing Queue
 
-Rules: `docs/methods-queue/README.md`. Only the Unit 1 writing run edits this file.
+Rules: `docs/methods-queue/README.md`.
 
 Claim: free
 
