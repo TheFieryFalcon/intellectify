@@ -910,7 +910,7 @@ Language rules for every question and solution:
 2. **Constraint checks:** schema validation, form-rule sanity, diagram spec validity, and the trig simultaneous-equation constraints (§9.3).
 3. **Owner review** in git/PR.
 
-There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss.
+There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss. The one exception is the Methods drafts written by scheduled runs in December 2026: a separate run solves and reviews each skill before the owner does (`docs/methods-queue/README.md`).
 
 Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for clarity: each explanation should be followable by a student meeting the topic for the first time.
 
