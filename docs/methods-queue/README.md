@@ -1,11 +1,12 @@
 # Methods Queue
 
-Scheduled runs write and review the Methods tutorials and questions, then keep adding questions to Methods and Specialist.
+Scheduled runs write and review the Methods tutorials and questions, then play 20 Frontline test games, then keep adding questions to Methods and Specialist.
 
 | Lane file | Work | Opens |
 |---|---|---|
 | `unit1.md` to `unit4.md` | Writing: the file's items, top to bottom | now |
-| `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when every item in all four unit files is `written` or `skipped` |
+| `games.md` | Writing: 20 Frontline Campaign test games | when every item in all four unit files is `written` or `skipped` |
+| `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when `games.md` has 20 games and its Findings, or says the games are blocked |
 | `review-y11.md` | Review: what `unit1.md` and `unit2.md` mark `written`, oldest first | now |
 | `review-y12.md` | Review: the same for `unit3.md` and `unit4.md` | now |
 | `review-extra.md` | Review: the batches in the two extra files, oldest first | now |
@@ -19,7 +20,7 @@ A writing run takes the first writing lane that is open, free and has work left;
 3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
 4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 90 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.
 5. Refresh the claim time with every push.
-6. Do up to 4 items (skills, quizzes, Challenges or extra batches), one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
+6. Do up to 4 items (skills, quizzes, Challenges, test games or extra batches), one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
 7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
 
 Before every push, fetch and merge the branch. Never force-push or rebase. Other lanes and the owner's own sessions share it, so leave files outside your lane alone.
@@ -51,6 +52,18 @@ Leave out any other borderline topic and list it under Needs the Owner.
 ## Writing a quiz or Challenge
 
 Only after every skill in your unit is written or skipped. Follow the spec's rules for quizzes and Section Challenges and the matching files in `content/questions/specialist/unit<n>/reviews/`, and put them in `content/questions/methods/unit<n>/reviews/`. The questions are new, never copies of practice questions. Rate, self-check, push and mark `written` as for a skill.
+
+## Playing test games
+
+One item is one full game of Frontline Campaign between three Sonnet players, run with the harness in `scripts/frontline_arena/` (its README has the steps).
+
+1. Take the next seed from 1 to 20 that `games.md` doesn't list. Play in a new temp folder and never commit game files.
+2. Start the three players as subagents on Sonnet, with the harness's briefs. This is the only work in the queue that uses subagents. You run the game: never play, coach or correct a player.
+3. When it ends, read the game log, not just the players' notebooks, and add a row: who won and how (outright, science or points), the last turn, final scores, tokens used and the one or two things it showed about the rules.
+4. A game that crashes or stalls doesn't count. Note why, then replay the same seed once. If it fails again, or the harness is missing, write `Blocked:` and the reason under Findings and free the lane, so the extra questions can start.
+5. After game 20, write Findings from all 20 rows: wins by type and by seat, usual length, how often science won or was stopped, betrayals, runaway leaders, and any rule that looks broken, with the games that show it. Suggest changes there, but don't change the rules, the spec or the scripts.
+
+20 games between copies of one model show patterns, not proof: give counts, and don't claim a balance problem from one or two games.
 
 ## Writing extra questions
 

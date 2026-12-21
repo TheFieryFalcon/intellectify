@@ -1,6 +1,6 @@
 # Extra Methods Questions
 
-Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`.
+Rules: `docs/methods-queue/README.md`. Opens when `games.md` has 20 games and its Findings, or says the games are blocked.
 
 Claim: free
 
