@@ -59,9 +59,9 @@ One item is one full game of Frontline Campaign between Sonnet players, one suba
 
 1. Take the first `todo` row in `games.md` and use its seed and player count. Play in a new temp folder and never commit game files.
 2. Start every player as a subagent on Sonnet, with the harness's briefs. This is the only work in the queue that uses subagents. You run the game: never play, coach or correct a player. A big game can take over an hour: push a fresh claim time every 45 minutes while one is running.
-3. When it ends, read the game log, not just the players' notebooks, and fill in the row: who won and how (outright, science or points), the last turn, final scores, tokens used and the one or two things it showed about the rules.
+3. When it ends, read the game log, not just the players' notebooks, and fill in the row: who won, their agenda and how (outright, science or points), the last turn, final scores, tokens used and the one or two things it showed about the rules.
 4. A game that crashes or stalls doesn't count. Note why, then replay it once. If it fails again, mark the row `blocked` with the reason and take the next. If the harness is missing or can't run any game, mark every row left `blocked` and say why under Findings, so the extra questions can start.
-5. After the last game, write Findings from all the rows, for each player count and overall: wins by type and by seat, usual length, how often science won or was stopped, betrayals, runaway leaders, and any rule that looks broken, with the games that show it. Suggest changes there, but don't change the rules, the spec or the scripts.
+5. After the last game, write Findings from all the rows, for each player count and overall: wins by type and by agenda (agendas are dealt by seat, so the two can't be told apart, and bigger games repeat some), usual length, how often science won or was stopped, betrayals, runaway leaders, and any rule that looks broken, with the games that show it. Suggest changes there, but don't change the rules, the spec or the scripts.
 
 Games between copies of one model show patterns, not proof, and 3 games at a size are very few. Give counts, and don't claim a balance problem from one or two games.
 
