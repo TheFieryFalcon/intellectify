@@ -1,6 +1,6 @@
-# Methods Year 11: Writing Queue
+# Methods Unit 2: Writing Queue
 
-Rules: `docs/methods-queue/README.md`. Only the Year 11 writing run edits this file.
+Rules: `docs/methods-queue/README.md`. Only the Unit 2 writing run edits this file.
 
 Claim: free
 
@@ -8,27 +8,6 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `meth.probability.combinations` | 15 | todo |
-| `meth.probability.binomial-expansion` | 15 | todo |
-| `meth.probability.events-sets` | 10 | todo |
-| `meth.probability.probability-rules` | 15 | todo |
-| `meth.probability.conditional` | 40 | todo |
-| `meth.probability.independence` | 25 | todo |
-| `meth.functions.linear` | 10 | todo |
-| `meth.functions.quadratic-graphs` | 25 | todo |
-| `meth.functions.quadratic-equations` | 40 | todo |
-| `meth.functions.hyperbolas-powers` | 15 | todo |
-| `meth.functions.polynomials` | 25 | todo |
-| `meth.functions.circles` | 10 | todo |
-| `meth.functions.functions` | 25 | todo |
-| `meth.functions.transformations` | 25 | todo |
-| `meth.trigonometry.triangles` | 25 | todo |
-| `meth.trigonometry.radians` | 15 | todo |
-| `meth.trigonometry.unit-circle` | 25 | todo |
-| `meth.trigonometry.graphs` | 25 | todo |
-| `meth.trigonometry.angle-sums` | 15 | todo |
-| `meth.trigonometry.equations` | 40 | todo |
-| `meth.trigonometry.modeling` | 15 | todo |
 | `meth.exponentials.index-laws` | 15 | todo |
 | `meth.exponentials.exponential-graphs` | 15 | todo |
 | `meth.exponentials.exponential-equations` | 15 | todo |
@@ -47,6 +26,18 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.differentiation.curve-sketching` | 40 | todo |
 | `meth.differentiation.optimization` | 25 | todo |
 | `meth.differentiation.antiderivatives` | 10 | todo |
+
+Then, once every skill above is written or skipped:
+
+| Quiz or Challenge | Status |
+|---|---|
+| Exponential functions: section quiz | todo |
+| Exponential functions: Section Challenge | todo |
+| Arithmetic and geometric sequences and series: section quiz | todo |
+| Arithmetic and geometric sequences and series: Section Challenge | todo |
+| Introduction to differential calculus: section quiz | todo |
+| Introduction to differential calculus: Section Challenge | todo |
+| Unit 2 quiz | todo |
 
 ## Needs the Owner
 

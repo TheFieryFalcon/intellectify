@@ -1,6 +1,6 @@
-# Methods Year 12: Writing Queue
+# Methods Unit 3: Writing Queue
 
-Rules: `docs/methods-queue/README.md`. Only the Year 12 writing run edits this file.
+Rules: `docs/methods-queue/README.md`. Only the Unit 3 writing run edits this file.
 
 Claim: free
 
@@ -32,22 +32,18 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.discrete.bernoulli` | 10 | todo |
 | `meth.discrete.binomial` | 40 | todo |
 | `meth.discrete.binomial-problems` | 25 | todo |
-| `meth.logarithms.log-laws` | 25 | todo |
-| `meth.logarithms.log-scales` | 10 | todo |
-| `meth.logarithms.log-equations` | 25 | todo |
-| `meth.logarithms.log-graphs` | 15 | todo |
-| `meth.logarithms.log-models` | 15 | todo |
-| `meth.logarithms.natural-log` | 10 | todo |
-| `meth.logarithms.ln-calculus` | 40 | todo |
-| `meth.logarithms.ln-problems` | 15 | todo |
-| `meth.continuous.pdfs` | 25 | todo |
-| `meth.continuous.expectation` | 25 | todo |
-| `meth.continuous.normal` | 15 | todo |
-| `meth.continuous.normal-probabilities` | 40 | todo |
-| `meth.proportions.sampling` | 15 | todo |
-| `meth.proportions.sample-proportions` | 25 | todo |
-| `meth.proportions.confidence-intervals` | 40 | todo |
-| `meth.proportions.margin-of-error` | 25 | todo |
+
+Then, once every skill above is written or skipped:
+
+| Quiz or Challenge | Status |
+|---|---|
+| Further differentiation and applications: section quiz | todo |
+| Further differentiation and applications: Section Challenge | todo |
+| Integrals: section quiz | todo |
+| Integrals: Section Challenge | todo |
+| Discrete random variables: section quiz | todo |
+| Discrete random variables: Section Challenge | todo |
+| Unit 3 quiz | todo |
 
 ## Needs the Owner
 
