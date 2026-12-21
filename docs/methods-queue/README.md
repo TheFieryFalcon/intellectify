@@ -1,12 +1,12 @@
 # Methods Queue
 
-Scheduled runs write and review the Methods tutorials and questions, then play 20 Frontline test games, then keep adding questions to Methods and Specialist.
+Scheduled runs write and review the Methods tutorials and questions, then play 22 Frontline test games, then keep adding questions to Methods and Specialist.
 
 | Lane file | Work | Opens |
 |---|---|---|
 | `unit1.md` to `unit4.md` | Writing: the file's items, top to bottom | now |
-| `games.md` | Writing: 20 Frontline Campaign test games | when every item in all four unit files is `written` or `skipped` |
-| `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when `games.md` has 20 games and its Findings, or says the games are blocked |
+| `games.md` | Writing: 22 Frontline Campaign test games, 10 with 3 players and 3 each with 4, 5, 6 and 7 | when every item in all four unit files is `written` or `skipped` |
+| `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when every game in `games.md` is finished or blocked and its Findings are written |
 | `review-y11.md` | Review: what `unit1.md` and `unit2.md` mark `written`, oldest first | now |
 | `review-y12.md` | Review: the same for `unit3.md` and `unit4.md` | now |
 | `review-extra.md` | Review: the batches in the two extra files, oldest first | now |
@@ -55,15 +55,15 @@ Only after every skill in your unit is written or skipped. Follow the spec's rul
 
 ## Playing test games
 
-One item is one full game of Frontline Campaign between three Sonnet players, run with the harness in `scripts/frontline_arena/` (its README has the steps).
+One item is one full game of Frontline Campaign between Sonnet players, one subagent each, run with the harness in `scripts/frontline_arena/` (its README has the steps).
 
-1. Take the next seed from 1 to 20 that `games.md` doesn't list. Play in a new temp folder and never commit game files.
-2. Start the three players as subagents on Sonnet, with the harness's briefs. This is the only work in the queue that uses subagents. You run the game: never play, coach or correct a player.
-3. When it ends, read the game log, not just the players' notebooks, and add a row: who won and how (outright, science or points), the last turn, final scores, tokens used and the one or two things it showed about the rules.
-4. A game that crashes or stalls doesn't count. Note why, then replay the same seed once. If it fails again, or the harness is missing, write `Blocked:` and the reason under Findings and free the lane, so the extra questions can start.
-5. After game 20, write Findings from all 20 rows: wins by type and by seat, usual length, how often science won or was stopped, betrayals, runaway leaders, and any rule that looks broken, with the games that show it. Suggest changes there, but don't change the rules, the spec or the scripts.
+1. Take the first `todo` row in `games.md` and use its seed and player count. Play in a new temp folder and never commit game files.
+2. Start every player as a subagent on Sonnet, with the harness's briefs. This is the only work in the queue that uses subagents. You run the game: never play, coach or correct a player.
+3. When it ends, read the game log, not just the players' notebooks, and fill in the row: who won and how (outright, science or points), the last turn, final scores, tokens used and the one or two things it showed about the rules.
+4. A game that crashes or stalls doesn't count. Note why, then replay it once. If it fails again, mark the row `blocked` with the reason and take the next. If the harness is missing or can't run any game, mark every row left `blocked` and say why under Findings, so the extra questions can start.
+5. After the last game, write Findings from all the rows, for each player count and overall: wins by type and by seat, usual length, how often science won or was stopped, betrayals, runaway leaders, and any rule that looks broken, with the games that show it. Suggest changes there, but don't change the rules, the spec or the scripts.
 
-20 games between copies of one model show patterns, not proof: give counts, and don't claim a balance problem from one or two games.
+Games between copies of one model show patterns, not proof, and 3 games at a size are very few. Give counts, and don't claim a balance problem from one or two games.
 
 ## Writing extra questions
 
