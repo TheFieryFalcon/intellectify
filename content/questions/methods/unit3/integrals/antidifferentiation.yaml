@@ -1,0 +1,754 @@
+# Antidifferentiation and indefinite integrals (3.2.1–3.2.3, 3.2.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.antidifferentiation.one-power
+  title: "Integrating a Single Power"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1140
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { F: 'x**(-4)', t: 'x^{-4}', n: '-4', m: '-3', k: '-\frac{x^{-3}}{3} + C', K: '-\frac{x^{-3}}{3} + c' }
+    - { F: 'x**Rational(1,3)', t: 'x^{\frac{1}{3}}', n: '\frac{1}{3}', m: '\frac{4}{3}', k: '\frac{3}{4}x^{\frac{4}{3}} + C', K: '\frac{3}{4}x^{\frac{4}{3}} + c' }
+    - { F: 'x**(-2)', t: 'x^{-2}', n: '-2', m: '-1', k: '-x^{-1} + C', K: '-x^{-1} + c' }
+    - { F: 'x**Rational(3,2)', t: 'x^{\frac{3}{2}}', n: '\frac{3}{2}', m: '\frac{5}{2}', k: '\frac{2}{5}x^{\frac{5}{2}} + C', K: '\frac{2}{5}x^{\frac{5}{2}} + c' }
+  stem: |
+    Find $\displaystyle\int {{t}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Raise the index by 1: ${{n}} + 1 = {{m}}$. Then divide by the new index:
+    $$\int {{t}}\,dx = {{K}}.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(eval(F, {"x": x, "Rational": Rational}), x)}
+
+- id: meth.integrals.antidifferentiation.read-a-derivative-backward
+  title: "Reading a Derivative Backward"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { F: 'x*(x - 5)**4', a: 'x(x - 5)^4', d: '5(x - 1)(x - 5)^3', k: 'x(x - 5)^4 + C' }
+    - { F: '(x**2 + 3)**6', a: '(x^2 + 3)^6', d: '12x(x^2 + 3)^5', k: '(x^2 + 3)^6 + C' }
+    - { F: 'x/(x + 2)', a: '\frac{x}{x + 2}', d: '\frac{2}{(x + 2)^2}', k: '\frac{x}{x + 2} + C' }
+  stem: |
+    The derivative of ${{a}}$ is ${{d}}$. Write down $\displaystyle\int {{d}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Integrating reverses differentiating. The function with derivative ${{d}}$ is ${{a}}$, and any constant can be added to it:
+    $$\int {{d}}\,dx = {{a}} + c.$$
+  verify: |
+    def answers(F, d, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        # start from the derivative alone and integrate it
+        return {"a": simplify(integrate(factor(diff(f, x)), x))}
+
+- id: meth.integrals.antidifferentiation.recover-the-integrand
+  title: "Finding the Integrand From the Integral"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Indefinite integral notation"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { F: 't**3 - 4*sqrt(t)', a: 't^3 - 4\sqrt{t}', k: '3t^2 - 2t^{-\frac{1}{2}}' }
+    - { F: '5*t**2 + 2/t', a: '5t^2 + \frac{2}{t}', k: '10t - \frac{2}{t^2}' }
+    - { F: '6*sqrt(t) - t**4', a: '6\sqrt{t} - t^4', k: '3t^{-\frac{1}{2}} - 4t^3' }
+  stem: |
+    For $t > 0$, $\displaystyle\int g(t)\,dt = {{a}} + c$. Find $g(t)$.
+  parts:
+    - id: a
+      prompt: $g(t) =$
+      answer: { type: expression, key: '{{k}}', vars: { t: { domain: [1, 5] } } }
+  solution: |
+    The statement means that the derivative of ${{a}} + c$ is $g(t)$. So differentiate:
+    $$g(t) = {{k}}.$$
+  verify: |
+    def answers(F, **rest):
+        t = symbols("t", positive=True)
+        return {"a": diff(sympify(F, locals={"t": t}), t)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.antidifferentiation.roots-and-reciprocals
+  title: "Integrating Roots and Reciprocals Together"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Linearity"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { F: '9*sqrt(x) - 4/x**2', a: '9\sqrt{x} - \frac{4}{x^2}', w: '9x^{\frac{1}{2}} - 4x^{-2}', u: '9 \times \frac{2}{3}x^{\frac{3}{2}} - 4 \times \frac{x^{-1}}{-1}', k: '6x^{\frac{3}{2}} + \frac{4}{x} + C', K: '6x^{\frac{3}{2}} + \frac{4}{x} + c' }
+    - { F: '6/x**4 + 1/sqrt(x)', a: '\frac{6}{x^4} + \frac{1}{\sqrt{x}}', w: '6x^{-4} + x^{-\frac{1}{2}}', u: '6 \times \frac{x^{-3}}{-3} + 2x^{\frac{1}{2}}', k: '-\frac{2}{x^3} + 2\sqrt{x} + C', K: '-\frac{2}{x^3} + 2\sqrt{x} + c' }
+    - { F: '10*x**Rational(3,2) - 6/x**3', a: '10x^{\frac{3}{2}} - \frac{6}{x^3}', w: '10x^{\frac{3}{2}} - 6x^{-3}', u: '10 \times \frac{2}{5}x^{\frac{5}{2}} - 6 \times \frac{x^{-2}}{-2}', k: '4x^{\frac{5}{2}} + \frac{3}{x^2} + C', K: '4x^{\frac{5}{2}} + \frac{3}{x^2} + c' }
+  stem: |
+    Find $\displaystyle\int \left({{a}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Write each term as a power: ${{w}}$.
+
+    Integrate term by term:
+    $${{u}} + c = {{K}}.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(eval(F, {"x": x, "sqrt": sqrt, "Rational": Rational}), x)}
+
+- id: meth.integrals.antidifferentiation.divide-each-term
+  title: "Integrating a Fraction by Dividing First"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { F: '(3*x**4 - 5)/x**2', a: '\frac{3x^4 - 5}{x^2}', w: '3x^2 - 5x^{-2}', k: 'x^3 + \frac{5}{x} + C', K: 'x^3 + \frac{5}{x} + c' }
+    - { F: '(x**6 + 8*x**3 - 4)/x**5', a: '\frac{x^6 + 8x^3 - 4}{x^5}', w: 'x + 8x^{-2} - 4x^{-5}', k: '\frac{x^2}{2} - \frac{8}{x} + \frac{1}{x^4} + C', K: '\frac{x^2}{2} - \frac{8}{x} + \frac{1}{x^4} + c' }
+    - { F: '(2*x**3 + 6)/x**3', a: '\frac{2x^3 + 6}{x^3}', w: '2 + 6x^{-3}', k: '2x - \frac{3}{x^2} + C', K: '2x - \frac{3}{x^2} + c' }
+  stem: |
+    Find $\displaystyle\int {{a}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    There is no quotient rule for integrals. Divide each term on top by the bottom: the integrand is ${{w}}$.
+
+    Now integrate each power:
+    $$\int \left({{w}}\right)dx = {{K}}.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(expand(sympify(F, locals={"x": x})), x)}
+
+- id: meth.integrals.antidifferentiation.which-letter-is-the-variable
+  title: "The Same Integrand With Two Different Variables"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Indefinite integral notation"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { F: '6*k**2*x', a: '6k^2x', p: '3k^2x^2 + C', P: '3k^2x^2 + c', q: '2k^3x + C', Q: '2k^3x + c' }
+    - { F: '12*k*x**3', a: '12kx^3', p: '3kx^4 + C', P: '3kx^4 + c', q: '6k^2x^3 + C', Q: '6k^2x^3 + c' }
+    - { F: '4*x/k**2', a: '\frac{4x}{k^2}', p: '\frac{2x^2}{k^2} + C', P: '\frac{2x^2}{k^2} + c', q: '-\frac{4x}{k} + C', Q: '-\frac{4x}{k} + c' }
+  stem: |
+    Find each integral. The letter that isn't the variable is a constant.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int {{a}}\,dx$
+      rating: 1280
+      answer: { type: expression, key: '{{p}}', vars: { x: { domain: [1, 3] }, k: { domain: [1, 3] } }, upToConstant: true, form: [constant-of-integration] }
+    - id: b
+      prompt: $\displaystyle\int {{a}}\,dk$
+      rating: 1330
+      answer: { type: expression, key: '{{q}}', vars: { x: { domain: [1, 3] }, k: { domain: [1, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    **(a)** The $dx$ says that $x$ is the variable, so $k$ is treated as a number: ${{P}}$.
+
+    **(b)** The $dk$ says that $k$ is the variable, so now $x$ is treated as a number: ${{Q}}$.
+  verify: |
+    def answers(F, **rest):
+        x, k = symbols("x k", positive=True)
+        f = sympify(F, locals={"x": x, "k": k})
+        return {"a": integrate(f, x), "b": integrate(f, k)}
+
+- id: meth.integrals.antidifferentiation.adjust-the-constant
+  title: "Adjusting a Known Derivative to Fit an Integral"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1350
+  responseSkills: { calculation: 1300 }
+  variants:
+    - { P: '(2*x**3 + 1)**4', p: '(2x^3 + 1)^4', d: '24x^2(2x^3 + 1)^3', G: 'x**2*(2*x**3 + 1)**3', g: 'x^2(2x^3 + 1)^3', m: '\frac{1}{24}', k: '\frac{(2x^3 + 1)^4}{24} + C' }
+    - { P: 'sqrt(x**2 + 4)', p: '\sqrt{x^2 + 4}', d: '\frac{x}{\sqrt{x^2 + 4}}', G: '5*x/sqrt(x**2 + 4)', g: '\frac{5x}{\sqrt{x^2 + 4}}', m: '5', k: '5\sqrt{x^2 + 4} + C' }
+    - { P: '(x**2 - 3*x)**5', p: '(x^2 - 3x)^5', d: '5(2x - 3)(x^2 - 3x)^4', G: '(2*x - 3)*(x**2 - 3*x)**4', g: '(2x - 3)(x^2 - 3x)^4', m: '\frac{1}{5}', k: '\frac{(x^2 - 3x)^5}{5} + C' }
+  stem: |
+    Differentiate ${{p}}$, and use the result to find $\displaystyle\int {{g}}\,dx$.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int {{g}}\,dx =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    By the chain rule, the derivative of ${{p}}$ is ${{d}}$.
+
+    The integrand ${{g}}$ is ${{m}}$ times this. Constant factors stay in front, so the integral is ${{m}}$ times ${{p}}$, plus a constant:
+    $$\int {{g}}\,dx = {{m}} \times {{p}} + c.$$
+  verify: |
+    def answers(P, G, **rest):
+        x = symbols("x", positive=True)
+        p, g = sympify(P, locals={"x": x}), sympify(G, locals={"x": x})
+        r = simplify(g/diff(p, x))
+        assert not r.has(x)
+        return {"a": r*p}
+
+- id: meth.integrals.antidifferentiation.undo-in-both-orders
+  title: "Doing and Undoing in Both Orders"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Indefinite integral notation"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  variants:
+    - { F: 'sqrt(x**3 + 1)', a: '\sqrt{x^3 + 1}', k: '\sqrt{x^3 + 1} + C' }
+    - { F: '1/(x**2 + 5)', a: '\frac{1}{x^2 + 5}', k: '\frac{1}{x^2 + 5} + C' }
+    - { F: '(x**4 + 2)**7', a: '(x^4 + 2)^7', k: '(x^4 + 2)^7 + C' }
+  stem: |
+    Let $f(x) = {{a}}$. Neither part needs any long working.
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\frac{d}{dx}\int f(x)\,dx$.
+      rating: 1290
+      answer: { type: expression, key: '{{a}}', vars: { x: { domain: [0, 1.5] } } }
+    - id: b
+      prompt: Find $\displaystyle\int f'(x)\,dx$.
+      rating: 1300
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    **(a)** $\displaystyle\int f(x)\,dx$ is a function whose derivative is $f(x)$. So differentiating it gives $f(x) = {{a}}$, with no constant.
+
+    **(b)** We need a function whose derivative is $f'(x)$. One is $f(x)$ itself, and any constant can be added. So the answer is ${{a}} + c$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", positive=True)
+        f = sympify(F, locals={"x": x})
+        return {"a": f, "b": simplify(f)}
+
+- id: meth.integrals.antidifferentiation.match-the-coefficients
+  title: "Working Out Constants in an Integrand"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1360
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { p: 4, n: '5/2', t: '4x^{\frac{5}{2}}', d: '10x^{\frac{3}{2}}', a: '10', b: '\frac{3}{2}' }
+    - { p: 6, n: '-1/2', t: '\frac{6}{\sqrt{x}}', d: '-3x^{-\frac{3}{2}}', a: '-3', b: '-\frac{3}{2}' }
+    - { p: 9, n: '2/3', t: '9x^{\frac{2}{3}}', d: '6x^{-\frac{1}{3}}', a: '6', b: '-\frac{1}{3}' }
+    - { p: -2, n: '-3', t: '-\frac{2}{x^3}', d: '6x^{-4}', a: '6', b: '-4' }
+  stem: |
+    For $x > 0$, $\displaystyle\int kx^n\,dx = {{t}} + c$. Find the constants $k$ and $n$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $n =$
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    The integrand is the derivative of the right side. Differentiate ${{t}}$:
+    $$kx^n = {{d}}.$$
+
+    So $k = {{a}}$ and $n = {{b}}$.
+  verify: |
+    def answers(p, n, **rest):
+        x = symbols("x", positive=True)
+        g = diff(p*x**Rational(n), x)
+        k = g.subs(x, 1)
+        return {"a": k, "b": simplify(x*diff(g, x)/g)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.antidifferentiation.expand-a-root-bracket
+  title: "Squaring a Bracket That Contains a Root"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { F: '(sqrt(x) - 3)**2', a: '\left(\sqrt{x} - 3\right)^2', w: 'x - 6x^{\frac{1}{2}} + 9', k: '\frac{x^2}{2} - 4x^{\frac{3}{2}} + 9x + C', K: '\frac{x^2}{2} - 4x^{\frac{3}{2}} + 9x + c' }
+    - { F: '(x + 1/x**3)**2', a: '\left(x + \frac{1}{x^3}\right)^2', w: 'x^2 + 2x^{-2} + x^{-6}', k: '\frac{x^3}{3} - \frac{2}{x} - \frac{1}{5x^5} + C', K: '\frac{x^3}{3} - \frac{2}{x} - \frac{1}{5x^5} + c' }
+    - { F: '(2*sqrt(x) + x)**2', a: '\left(2\sqrt{x} + x\right)^2', w: '4x + 4x^{\frac{3}{2}} + x^2', k: '2x^2 + \frac{8}{5}x^{\frac{5}{2}} + \frac{x^3}{3} + C', K: '2x^2 + \frac{8}{5}x^{\frac{5}{2}} + \frac{x^3}{3} + c' }
+  stem: |
+    Find $\displaystyle\int {{a}}\,dx$, for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Expand the bracket, remembering the middle term, and write everything as powers:
+    $${{a}} = {{w}}.$$
+
+    Integrate each term:
+    $$\int \left({{w}}\right)dx = {{K}}.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(expand(sympify(F, locals={"x": x})), x)}
+
+- id: meth.integrals.antidifferentiation.cancel-with-a-square-root
+  title: "A Hidden Difference of Two Squares"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { a: 2, A: 4, k: '\frac{2}{3}x^{\frac{3}{2}} - 2x + C', K: '\frac{2}{3}x^{\frac{3}{2}} - 2x + c' }
+    - { a: 3, A: 9, k: '\frac{2}{3}x^{\frac{3}{2}} - 3x + C', K: '\frac{2}{3}x^{\frac{3}{2}} - 3x + c' }
+    - { a: 5, A: 25, k: '\frac{2}{3}x^{\frac{3}{2}} - 5x + C', K: '\frac{2}{3}x^{\frac{3}{2}} - 5x + c' }
+  stem: |
+    Find $\displaystyle\int \frac{x - {{A}} }{\sqrt{x} + {{a}} }\,dx$, for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 9] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The bottom has two terms, so we can't divide term by term. But $x = \left(\sqrt{x}\right)^2$ and ${{A}} = {{a}}^2$, so the top is a difference of two squares:
+    $$\frac{x - {{A}} }{\sqrt{x} + {{a}} } = \frac{\left(\sqrt{x} - {{a}}\right)\left(\sqrt{x} + {{a}}\right)}{\sqrt{x} + {{a}} } = \sqrt{x} - {{a}}.$$
+
+    So the integral is
+    $$\int \left(x^{\frac{1}{2}} - {{a}}\right)dx = {{K}}.$$
+  verify: |
+    def answers(a, A, **rest):
+        u = symbols("u", positive=True)
+        x = symbols("x", positive=True)
+        g = cancel((u**2 - A)/(u + a)).subs(u, sqrt(x))
+        return {"a": integrate(g, x)}
+
+- id: meth.integrals.antidifferentiation.which-rules-are-true
+  title: "Which Rules for Integrals Are True?"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Linearity"
+  rating: 1410
+  responseSkills: { reasoning: 1400 }
+  stem: |
+    $f$ and $g$ are functions, and $k$ is a constant that isn't 0. Which of these are true for *every* choice of $f$, $g$ and $k$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$\\displaystyle\\int \\left(f(x) - g(x)\\right)dx = \\int f(x)\\,dx - \\int g(x)\\,dx$" }
+        - { id: b, text: "$\\displaystyle\\int f(x)g(x)\\,dx = \\int f(x)\\,dx \\times \\int g(x)\\,dx$" }
+        - { id: c, text: "$\\displaystyle\\int x f(x)\\,dx = x\\int f(x)\\,dx$" }
+        - { id: d, text: "$\\displaystyle\\int \\frac{f(x)}{k}\\,dx = \\frac{1}{k}\\int f(x)\\,dx$" }
+        - { id: e, text: "$\\displaystyle\\int \\left(f(x) + k\\right)dx = \\int f(x)\\,dx + k$" }
+      answer: { type: multi-select, key: [a, d] }
+  solution: |
+    - The first is true, because derivatives also work term by term.
+    - The second is false. With $f(x) = g(x) = 1$ the left side is $x + c$, but the right side has an $x^2$ term.
+    - The third is false. Only a *constant* factor can move outside. With $f(x) = 1$ the left side is $\dfrac{x^2}{2} + c$, but $x\displaystyle\int 1\,dx$ has the term $x^2$.
+    - The fourth is true. Dividing by $k$ is multiplying by the constant $\dfrac{1}{k}$.
+    - The fifth is false. The constant $k$ must be integrated too, which gives $kx$, not $k$.
+
+- id: meth.integrals.antidifferentiation.integral-of-a-combination
+  title: "Using One Integral to Find Another"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Linearity"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { P: 'x**2*sqrt(x + 1)', p: 'x^2\sqrt{x + 1}', m: 4, n: '- 6x', N: '-6*x', k: '4x^2\sqrt{x + 1} - 3x^2 + C', K: '4x^2\sqrt{x + 1} - 3x^2 + c', w: '-3x^2' }
+    - { P: '1/(x**2 + 1)', p: '\frac{1}{x^2 + 1}', m: 3, n: '+ 8x^3', N: '8*x**3', k: '\frac{3}{x^2 + 1} + 2x^4 + C', K: '\frac{3}{x^2 + 1} + 2x^4 + c', w: '2x^4' }
+    - { P: 'x*(x + 4)**5', p: 'x(x + 4)^5', m: 2, n: '- 5', N: '-5', k: '2x(x + 4)^5 - 5x + C', K: '2x(x + 4)^5 - 5x + c', w: '-5x' }
+  stem: |
+    A function $f$ has $\displaystyle\int f(x)\,dx = {{p}} + c$. Find $\displaystyle\int \left({{m}}f(x) {{n}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    We don't need to find $f(x)$. Integrate term by term, with the constant factor in front.
+
+    The first term gives ${{m}}$ times the integral we know, ${{m}} \times {{p}}$. The second term gives ${{w}}$. The constants combine into one:
+    $${{K}}.$$
+  verify: |
+    def answers(P, m, N, **rest):
+        x = symbols("x", positive=True)
+        p = sympify(P, locals={"x": x})
+        return {"a": m*p + integrate(sympify(N, locals={"x": x}), x)}
+
+- id: meth.integrals.antidifferentiation.product-with-a-root-backward
+  title: "Differentiating a Product to Find an Integral"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Reversing differentiation"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, synthesis: 1470 }
+  variants:
+    - { a: 3, d: '\frac{3x + 6}{2\sqrt{x + 3}}', t: 'x + 2', s: 'x + 3', B: 2, m: 6 }
+    - { a: 6, d: '\frac{3x + 12}{2\sqrt{x + 6}}', t: 'x + 4', s: 'x + 6', B: 4, m: 12 }
+    - { a: 9, d: '\frac{3x + 18}{2\sqrt{x + 9}}', t: 'x + 6', s: 'x + 9', B: 6, m: 18 }
+  stem: |
+    Differentiate $x\sqrt{ {{s}} }$, writing the result as a single fraction. Use it to find $\displaystyle\int \frac{ {{t}} }{\sqrt{ {{s}} }}\,dx$.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int \frac{ {{t}} }{\sqrt{ {{s}} }}\,dx =$
+      answer: { type: expression, key: '\frac{2}{3}x\sqrt{ {{s}} } + C', vars: { x: { domain: [0, 5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    By the product and chain rules,
+    $$\frac{d}{dx}\left(x\sqrt{ {{s}} }\right) = \sqrt{ {{s}} } + \frac{x}{2\sqrt{ {{s}} }} = \frac{2({{s}}) + x}{2\sqrt{ {{s}} }} = {{d}}.$$
+
+    The top is $3({{t}})$, so this derivative is $\dfrac{3}{2}$ times the integrand. Multiply by $\dfrac{2}{3}$:
+    $$\int \frac{ {{t}} }{\sqrt{ {{s}} }}\,dx = \frac{2}{3}x\sqrt{ {{s}} } + c.$$
+  verify: |
+    def answers(a, B, **rest):
+        x = symbols("x", positive=True)
+        p = x*sqrt(x + a)
+        r = simplify(((x + B)/sqrt(x + a))/diff(p, x))
+        assert not r.has(x)
+        return {"a": r*p}
+
+- id: meth.integrals.antidifferentiation.two-answers-one-integral
+  title: "Two Students, Two Different Answers"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: '\frac{x}{x + 4}', q: '-\frac{4}{x + 4}', P: 'x/(x + 4)', Q: '-4/(x + 4)', d: '\frac{4}{(x + 4)^2}', s: '\frac{x + 4}{x + 4}', k: 1 }
+    - { p: '\frac{3x + 1}{x + 2}', q: '-\frac{5}{x + 2}', P: '(3*x + 1)/(x + 2)', Q: '-5/(x + 2)', d: '\frac{5}{(x + 2)^2}', s: '\frac{3x + 6}{x + 2}', k: 3 }
+    - { p: '\frac{5x - 2}{x + 1}', q: '-\frac{7}{x + 1}', P: '(5*x - 2)/(x + 1)', Q: '-7/(x + 1)', d: '\frac{7}{(x + 1)^2}', s: '\frac{5x + 5}{x + 1}', k: 5 }
+  stem: |
+    To find $\displaystyle\int {{d}}\,dx$, one student writes ${{p}} + c$ and another writes ${{q}} + c$. Both are right. For the same curve, the two students need different values of $c$. By how much must the second student's constant be greater than the first student's?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Two antiderivatives of the same function can only differ by a constant. Find it by subtracting:
+    $${{p}} - \left({{q}}\right) = {{s}} = {{k}}.$$
+
+    So ${{p}}$ is always ${{k}}$ more than ${{q}}$. To give the same curve, the second student must add ${{k}}$ more.
+  verify: |
+    def answers(P, Q, **rest):
+        x = symbols("x")
+        p, q = sympify(P), sympify(Q)
+        assert simplify(diff(p, x) - diff(q, x)) == 0
+        return {"a": simplify(p - q)}
+
+- id: meth.integrals.antidifferentiation.integral-as-a-multiple-of-xf
+  title: "Powers Whose Integral Is a Multiple of xf(x)"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: '3', w: '3x f(x)', r: '\frac{1}{3}', k: '-\frac{2}{3}', M: '3' }
+    - { m: '-1/2', w: '-\frac{1}{2}x f(x)', r: '-2', k: '-3', M: '-\frac{1}{2}' }
+    - { m: '2/5', w: '\frac{2}{5}x f(x)', r: '\frac{5}{2}', k: '\frac{3}{2}', M: '\frac{2}{5}' }
+    - { m: '-1/4', w: '-\frac{1}{4}x f(x)', r: '-4', k: '-5', M: '-\frac{1}{4}' }
+  stem: |
+    The function $f(x) = x^n$, for $x > 0$, has $\displaystyle\int f(x)\,dx = {{w}} + c$. Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The right side contains $x f(x) = x \times x^n = x^{n+1}$, and the integral is $\dfrac{x^{n+1}}{n + 1} + c$. So the two sides have the same power, and only the coefficients must match:
+    $$\frac{1}{n + 1} = {{M}}, \qquad \text{so} \qquad n + 1 = {{r}} \qquad \text{and} \qquad n = {{k}}.$$
+  verify: |
+    def answers(m, **rest):
+        x, n = symbols("x n", positive=True)
+        # differentiate the right side and compare with x^n
+        r = simplify(diff(Rational(m)*x*x**n, x)/x**n)
+        return {"a": solve(r.subs(n, Symbol("N")) - 1, Symbol("N"))[0]}
+
+- id: meth.integrals.antidifferentiation.integrating-a-product-wrongly
+  title: "Testing a Rule That Isn't True"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1400
+  responseSkills: { reasoning: 1390, clarity: 1350 }
+  stem: |
+    A student writes
+    $$\int x(x^2 + 1)\,dx = \frac{x^2}{2}\left(\frac{x^3}{3} + x\right) + c.$$
+  parts:
+    - id: a
+      prompt: Show, by differentiating, that the student's answer is wrong. Explain the mistake, and find the correct integral.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates the student's answer correctly, e.g. (5/6)x⁴ + (3/2)x² (or shows that its highest power can't match)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Says that this isn't the integrand x³ + x, so the answer is wrong", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains that the student integrated each factor separately, and that an integral of a product isn't the product of the integrals", points: 1, dimension: clarity }
+          - { id: correct, description: "Expands first and finds x⁴/4 + x²/2 + c", points: 1, dimension: reasoning }
+  solution: |
+    Expand the student's answer: $\dfrac{x^2}{2}\left(\dfrac{x^3}{3} + x\right) = \dfrac{x^5}{6} + \dfrac{x^3}{2}$. Its derivative is
+    $$\frac{5x^4}{6} + \frac{3x^2}{2}.$$
+    If the answer were right, this would be the integrand, $x(x^2 + 1) = x^3 + x$. It isn't, so the answer is wrong.
+
+    The student integrated $x$ and $x^2 + 1$ separately and multiplied the results. That doesn't work, because the derivative of a product isn't the product of the derivatives.
+
+    Expand first instead:
+    $$\int (x^3 + x)\,dx = \frac{x^4}{4} + \frac{x^2}{2} + c.$$
+
+- id: meth.integrals.antidifferentiation.why-not-minus-one
+  title: "Why the Power Rule Skips One Index"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1480
+  responseSkills: { reasoning: 1470, clarity: 1430 }
+  stem: |
+    The rule $\displaystyle\int x^n\,dx = \frac{x^{n+1}}{n + 1} + c$ is true for every constant $n$ except $-1$.
+  parts:
+    - id: a
+      prompt: Prove the rule for $n \ne -1$, for $x > 0$. You may use the power rule for derivatives with any constant index.
+      marks: 1
+      rating: 1300
+      rubric:
+        criteria:
+          - { id: check, description: "Differentiates the right side and gets xⁿ, dividing by n + 1, which isn't 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Explain why no function of the form $ax^m + c$, where $a$, $m$ and $c$ are constants, is an antiderivative of $\dfrac{1}{x}$ for $x > 0$.
+      marks: 3
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds the derivative amx^(m − 1)", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Shows that matching the index needs m = 0, but then the derivative is 0", points: 1, dimension: reasoning }
+          - { id: clear, description: "Clearly explained, with a conclusion", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Since $n + 1$ is a constant and isn't 0, we can differentiate the right side with the power rule:
+    $$\frac{d}{dx}\left(\frac{x^{n+1}}{n + 1} + c\right) = \frac{(n + 1)x^n}{n + 1} = x^n.$$
+    This is the integrand, so the rule is true.
+
+    **(b)** The derivative of $ax^m + c$ is $amx^{m-1}$. Suppose that this equals $\dfrac{1}{x} = x^{-1}$ for every $x > 0$. The indices must be equal, so $m - 1 = -1$ and $m = 0$. But then the coefficient $am$ is 0, and the derivative is 0, not $\dfrac{1}{x}$.
+
+    So no function of this form works. Any antiderivative of $\dfrac{1}{x}$ must be a different kind of function.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.antidifferentiation.quartic-over-a-quadratic
+  title: "A Quartic That Divides Exactly"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.functions.polynomials] }
+  subsection: "Rewriting before integrating"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { a: 1, n: 'x^4 + x^2 + 1', d: 'x^2 + x + 1', s: '(x^2 + 1)^2 - x^2', f: '(x^2 + 1 + x)(x^2 + 1 - x)', q: 'x^2 - x + 1', k: '\frac{x^3}{3} - \frac{x^2}{2} + x + C', K: '\frac{x^3}{3} - \frac{x^2}{2} + x + c', N: 'x**4 + x**2 + 1', D: 'x**2 + x + 1' }
+    - { a: 2, n: 'x^4 + 4', d: 'x^2 + 2x + 2', s: '(x^2 + 2)^2 - 4x^2', f: '(x^2 + 2 + 2x)(x^2 + 2 - 2x)', q: 'x^2 - 2x + 2', k: '\frac{x^3}{3} - x^2 + 2x + C', K: '\frac{x^3}{3} - x^2 + 2x + c', N: 'x**4 + 4', D: 'x**2 + 2*x + 2' }
+    - { a: 3, n: 'x^4 - 3x^2 + 9', d: 'x^2 + 3x + 3', s: '(x^2 + 3)^2 - 9x^2', f: '(x^2 + 3 + 3x)(x^2 + 3 - 3x)', q: 'x^2 - 3x + 3', k: '\frac{x^3}{3} - \frac{3x^2}{2} + 3x + C', K: '\frac{x^3}{3} - \frac{3x^2}{2} + 3x + c', N: 'x**4 - 3*x**2 + 9', D: 'x**2 + 3*x + 3' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{n}} }{ {{d}} }\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    We can't divide term by term, so look for a way to factorize the top. It is close to a perfect square:
+    $${{n}} = {{s}}.$$
+
+    This is a difference of two squares, so
+    $${{n}} = {{f}}.$$
+
+    The first factor is the bottom of the fraction. So the integrand is ${{q}}$, and
+    $$\int \left({{q}}\right)dx = {{K}}.$$
+  verify: |
+    def answers(N, D, **rest):
+        x = symbols("x")
+        q, r = div(sympify(N), sympify(D), x)
+        assert r == 0
+        return {"a": integrate(q, x)}
+
+- id: meth.integrals.antidifferentiation.square-root-of-a-square
+  title: "A Square Root That Isn't Really There"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { a: 1, f: 'x^4 + 2 + \frac{1}{x^4}', s: 'x^2 + \frac{1}{x^2}', k: '\frac{x^3}{3} - \frac{1}{x} + C', K: '\frac{x^3}{3} - \frac{1}{x} + c', w: 'x^4 + 2 \times x^2 \times \frac{1}{x^2} + \frac{1}{x^4}' }
+    - { a: 3, f: 'x^4 + 6 + \frac{9}{x^4}', s: 'x^2 + \frac{3}{x^2}', k: '\frac{x^3}{3} - \frac{3}{x} + C', K: '\frac{x^3}{3} - \frac{3}{x} + c', w: 'x^4 + 2 \times x^2 \times \frac{3}{x^2} + \frac{9}{x^4}' }
+    - { a: 5, f: 'x^4 + 10 + \frac{25}{x^4}', s: 'x^2 + \frac{5}{x^2}', k: '\frac{x^3}{3} - \frac{5}{x} + C', K: '\frac{x^3}{3} - \frac{5}{x} + c', w: 'x^4 + 2 \times x^2 \times \frac{5}{x^2} + \frac{25}{x^4}' }
+  stem: |
+    Find $\displaystyle\int \sqrt{ {{f}} }\,dx$, for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    A root of a sum can't be split up. But the expression under the root is a perfect square:
+    $$\left({{s}}\right)^2 = {{w}} = {{f}}.$$
+
+    ${{s}}$ is positive, so the square root is ${{s}}$ itself. So
+    $$\int \left({{s}}\right)dx = {{K}}.$$
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", positive=True)
+        g = sqrt(factor(together(x**4 + 2*a + Integer(a)**2/x**4)))
+        g = simplify(g)
+        assert simplify(g**2 - (x**4 + 2*a + Integer(a)**2/x**4)) == 0
+        return {"a": integrate(expand(g), x)}
+
+- id: meth.integrals.antidifferentiation.function-inside-its-own-integral
+  title: "A Function That Appears in Its Own Integral"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Reversing differentiation"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { a: 2, n: 3, r: '2x^3', d: '6x^2', e: '6x', g: '3x^2', X: 1, Y: 8, k: '3x^2 + 5', c: 5 }
+    - { a: 3, n: 4, r: '3x^4', d: '12x^3', e: '12x^2', g: '4x^3', X: 1, Y: 2, k: '4x^3 - 2', c: -2 }
+    - { a: 4, n: 2, r: '4x^2', d: '8x', e: '8', g: '8x', X: 2, Y: 9, k: '8x - 7', c: -7 }
+  stem: |
+    A polynomial $p$ satisfies $\displaystyle\int p(x)\,dx = xp(x) - {{r}} + c$, and $p({{X}}) = {{Y}}$. Find $p(x)$.
+  parts:
+    - id: a
+      prompt: $p(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    The statement means that the derivative of the right side is $p(x)$. Use the product rule on $xp(x)$:
+    $$p(x) = p(x) + xp'(x) - {{d}}.$$
+
+    So $xp'(x) = {{d}}$, and $p'(x) = {{e}}$. Integrate this:
+    $$p(x) = \int {{e}}\,dx = {{g}} + k$$
+    for some constant $k$. Since $p({{X}}) = {{Y}}$, $k = {{c}}$, and $p(x) = {{k}}$.
+  verify: |
+    def answers(a, n, X, Y, **rest):
+        x = symbols("x")
+        c = symbols("c0:6")
+        p = sum(c[i]*x**i for i in range(6))
+        eqs = Poly(expand(diff(x*p - a*x**n, x) - p), x).coeffs() + [p.subs(x, X) - Y]
+        s = solve(eqs, c, dict=True)
+        assert len(s) == 1 and len(s[0]) == 6
+        return {"a": p.subs(s[0])}
+
+- id: meth.integrals.antidifferentiation.symmetry-of-antiderivatives
+  title: "Symmetry Survives Integration, but Changes Kind"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Reversing differentiation"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, synthesis: 1640 }
+  stem: |
+    Let $f$ be a function with $f(-x) = f(x)$ for every real $x$, and let $F$ be the antiderivative of $f$ with $F(0) = 0$. You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Prove that $F(-x) = -F(x)$ for every $x$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: setup, description: "Considers a function that should be constant, such as G(x) = F(x) + F(−x)", points: 1, dimension: proof }
+          - { id: derivative, description: "Uses the chain rule and f(−x) = f(x) to show that its derivative is 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses F(0) = 0 to show that the constant is 0, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Show with an example that this can fail for an antiderivative with $F(0) \ne 0$.
+      marks: 1
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a correct example, such as f(x) = 1 and F(x) = x + 1, and shows that F(−x) ≠ −F(x)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** We want to prove that $F(x) + F(-x)$ is always 0, so let $G(x) = F(x) + F(-x)$. By the chain rule, the derivative of $F(-x)$ is $-F'(-x)$. So
+    $$G'(x) = F'(x) - F'(-x) = f(x) - f(-x) = 0.$$
+
+    So $G$ is constant. Its value is $G(0) = F(0) + F(0) = 0$. So $F(x) + F(-x) = 0$ for every $x$, and $F(-x) = -F(x)$.
+
+    **(b)** Take $f(x) = 1$ and $F(x) = x + 1$. Then $F(-1) = 0$ but $-F(1) = -2$, so $F(-1) \ne -F(1)$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.antidifferentiation.integral-equal-to-its-cube
+  title: "When the Integral Is the Cube of the Function"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Reversing differentiation"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1700 }
+  variants:
+    - { q: 2, Q: 4, X: 0, k: '\sqrt{\frac{2x}{3} + 4}', c: 4, z: '0 + k = 4' }
+    - { q: 3, Q: 9, X: 0, k: '\sqrt{\frac{2x}{3} + 9}', c: 9, z: '0 + k = 9' }
+    - { q: 3, Q: 9, X: 3, k: '\sqrt{\frac{2x}{3} + 7}', c: 7, z: '2 + k = 9' }
+    - { q: 4, Q: 16, X: 6, k: '\sqrt{\frac{2x}{3} + 12}', c: 12, z: '4 + k = 16' }
+  stem: |
+    A function $f$ is positive for every $x \ge 0$, and $\displaystyle\int f(x)\,dx = \left(f(x)\right)^3 + c$. Also $f({{X}}) = {{q}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0, 6] } } }
+  solution: |
+    The statement means that the derivative of $\left(f(x)\right)^3$ is $f(x)$. By the chain rule,
+    $$3\left(f(x)\right)^2f'(x) = f(x).$$
+
+    $f(x)$ is positive, so we can divide by it: $3f(x)f'(x) = 1$.
+
+    We can't find $f$ from $f'$ alone here. But the left side looks like a derivative we know: by the chain rule, the derivative of $\left(f(x)\right)^2$ is $2f(x)f'(x)$. So multiply by $\dfrac{2}{3}$:
+    $$\frac{d}{dx}\left(f(x)\right)^2 = 2f(x)f'(x) = \frac{2}{3}.$$
+
+    Integrate both sides: $\left(f(x)\right)^2 = \dfrac{2x}{3} + k$ for some constant $k$. When $x = {{X}}$ the left side is ${{Q}}$, so ${{z}}$ and $k = {{c}}$.
+
+    Since $f(x)$ is positive, take the positive root:
+    $$f(x) = {{k}}.$$
+  verify: |
+    def answers(q, X, **rest):
+        x = symbols("x", positive=True)
+        k = symbols("k", real=True)
+        K = solve(Rational(2, 3)*X + k - q**2, k)[0]
+        f = sqrt(Rational(2, 3)*x + K)
+        assert simplify(diff(f**3, x) - f) == 0 and f.subs(x, X) == q
+        return {"a": f}
+
+- id: meth.integrals.antidifferentiation.when-the-false-product-rule-works
+  title: "When the False Product Rule for Integrals Works"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Linearity"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1760, synthesis: 1780 }
+  variants:
+    - { n: 1, g: '1', G: 'x', e: 'F''(x) = xF''(x) + F(x)', s: '(1 - x)F''(x) = F(x)', h: '(1 - x)F(x)', hd: '(1 - x)F''(x) - F(x)', F: '\frac{k}{1 - x}', f: '\frac{k}{(1 - x)^2}', v: 3, i: 'k = 3', K: 3, key: '\frac{3}{(1 - x)^2}', dom: 1 }
+    - { n: 2, g: '2x', G: 'x^2', e: '2xF''(x) = x^2F''(x) + 2xF(x)', s: '(2 - x)F''(x) = 2F(x)', h: '(2 - x)^2F(x)', hd: '(2 - x)^2F''(x) - 2(2 - x)F(x)', F: '\frac{k}{(2 - x)^2}', f: '\frac{2k}{(2 - x)^3}', v: 1, i: '\frac{2k}{8} = 1', K: 4, key: '\frac{8}{(2 - x)^3}', dom: 2 }
+    - { n: 3, g: '3x^2', G: 'x^3', e: '3x^2F''(x) = x^3F''(x) + 3x^2F(x)', s: '(3 - x)F''(x) = 3F(x)', h: '(3 - x)^3F(x)', hd: '(3 - x)^3F''(x) - 3(3 - x)^2F(x)', F: '\frac{k}{(3 - x)^3}', f: '\frac{3k}{(3 - x)^4}', v: 2, i: '\frac{3k}{81} = 2', K: 54, key: '\frac{162}{(3 - x)^4}', dom: 3 }
+  stem: |
+    The integral of a product isn't usually the product of the integrals. But let $g(x) = {{g}}$, with antiderivative $G(x) = {{G}}$. There is a function $f$, with an antiderivative $F$, for which $F(x)G(x)$ really *is* an antiderivative of $f(x)g(x)$ when $0 < x < {{dom}}$. The formula for $f(x)$ also gives $f(0) = {{v}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{key}}', vars: { x: { domain: [0, 0.9] } } }
+  solution: |
+    We need the derivative of $F(x)G(x)$ to be $f(x)g(x)$. Write $f(x) = F'(x)$ and use the product rule:
+    $${{e}}.$$
+
+    For $x > 0$ this simplifies to ${{s}}$.
+
+    Look for a product whose derivative uses these same terms. Try ${{h}}$. Its derivative is
+    $${{hd}},$$
+    which is 0, by the equation above. So ${{h}}$ is a constant, $k$, and
+    $$F(x) = {{F}}, \qquad f(x) = F'(x) = {{f}}.$$
+
+    Since $f(0) = {{v}}$, ${{i}}$ and $k = {{K}}$. So
+    $$f(x) = {{key}}.$$
+  verify: |
+    def answers(n, v, **rest):
+        x, k = symbols("x k")
+        F = k/(n - x)**n
+        f = diff(F, x)
+        # the rule holds for this F, and k comes from f(0)
+        assert simplify(diff(F*x**n, x) - f*n*x**(n - 1)) == 0
+        return {"a": simplify(f.subs(k, solve(f.subs(x, 0) - v, k)[0]))}
+
+- id: meth.integrals.antidifferentiation.no-fraction-of-polynomials
+  title: "No Fraction of Polynomials Has Derivative 1/x"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Integrating powers"
+  rating: 1860
+  responseSkills: { reasoning: 1850, proof: 1850, clarity: 1810, synthesis: 1870 }
+  stem: |
+    Suppose that $F(x) = \dfrac{p(x)}{q(x)}$ has derivative $\dfrac{1}{x}$ for every $x > 0$, where $p$ and $q$ are polynomials with no common factor.
+
+    You may use these facts: if two polynomials are equal for every $x > 0$, then they are the same polynomial. If $x$ is a factor of the square of a polynomial, then it is a factor of the polynomial.
+  parts:
+    - id: a
+      prompt: Show that $x\left(p'(x)q(x) - p(x)q'(x)\right) = \left(q(x)\right)^2$, and explain why $x$ is a factor of $q(x)$ but not of $p(x)$.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: quotient, description: "Uses the quotient rule and clears the fractions", points: 1, dimension: reasoning }
+          - { id: factor, description: "Says that x divides the left side, so it divides q², so it divides q, and that p can't share this factor", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Write $q(x) = x^mr(x)$, where $m \ge 1$ and $r(0) \ne 0$. Find the lowest power of $x$ on each side of the equation in part (a), and prove that no such $F$ exists.
+      marks: 5
+      rating: 1860
+      rubric:
+        criteria:
+          - { id: right, description: "Says that the lowest power on the right side is x²ᵐ", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Finds q′(x) = mxᵐ⁻¹r(x) + xᵐr′(x)", points: 1, dimension: reasoning }
+          - { id: left, description: "Shows that the lowest power on the left side is xᵐ, with coefficient −m p(0) r(0), which isn't 0", points: 1, dimension: proof }
+          - { id: contradiction, description: "Concludes that m = 2m, which is impossible for m ≥ 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **(a)** By the quotient rule,
+    $$\frac{p'(x)q(x) - p(x)q'(x)}{\left(q(x)\right)^2} = \frac{1}{x}.$$
+    Multiply both sides by $x\left(q(x)\right)^2$ to get the equation. It is true for every $x > 0$, so the two polynomials are the same.
+
+    $x$ is a factor of the left side, so it is a factor of $\left(q(x)\right)^2$. So it is a factor of $q(x)$. Since $p$ and $q$ have no common factor, $x$ isn't a factor of $p(x)$, so $p(0) \ne 0$.
+
+    **(b)** Take out every factor of $x$ from $q(x)$, so $q(x) = x^mr(x)$ with $m \ge 1$ and $r(0) \ne 0$.
+
+    **The right side** is $x^{2m}\left(r(x)\right)^2$. Since $r(0) \ne 0$, its lowest power is $x^{2m}$.
+
+    **The left side.** By the product rule, $q'(x) = mx^{m-1}r(x) + x^mr'(x)$. So the left side is
+    $$x\left(p'(x)x^mr(x) - p(x)\left(mx^{m-1}r(x) + x^mr'(x)\right)\right) = -mx^mp(x)r(x) + x^{m+1}\left(p'(x)r(x) - p(x)r'(x)\right).$$
+
+    The second term contains only powers $x^{m+1}$ and higher. In the first term, the coefficient of $x^m$ is $-mp(0)r(0)$. None of these three factors is 0, so the lowest power on the left side is $x^m$.
+
+    The two sides are the same polynomial, so their lowest powers are the same: $m = 2m$. So $m = 0$, but $m \ge 1$. This is a contradiction, so no such $F$ exists.
