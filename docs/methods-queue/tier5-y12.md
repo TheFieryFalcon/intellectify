@@ -2,15 +2,15 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 15:27 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
 | File | Tier 5 questions | Eased | Status |
 |---|---|---|---|
 | `unit3/further-differentiation/chain-rule` | 3 | 3 | done |
-| `unit3/further-differentiation/combined-rules` | 3 |  | todo |
-| `unit3/further-differentiation/concavity` | 3 |  | todo |
+| `unit3/further-differentiation/combined-rules` | 3 | 1 | done |
+| `unit3/further-differentiation/concavity` | 3 | 0 | done |
 | `unit3/further-differentiation/exponential-derivatives` | 3 |  | todo |
 | `unit3/further-differentiation/increments` | 3 |  | todo |
 | `unit3/further-differentiation/optimization` | 3 |  | todo |
