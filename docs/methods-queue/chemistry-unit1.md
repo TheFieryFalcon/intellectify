@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 19:49 UTC
+Claim: 2026-12-22 19:54 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -36,8 +36,8 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Properties and structure of atoms: section quiz | written |
 | Properties and structure of atoms: Section Challenge | written |
-| Properties and structure of materials: section quiz | todo |
-| Properties and structure of materials: Section Challenge | todo |
+| Properties and structure of materials: section quiz | written |
+| Properties and structure of materials: Section Challenge | written |
 | Chemical reactions: reactants, products and energy change: section quiz | todo |
 | Chemical reactions: reactants, products and energy change: Section Challenge | todo |
 | Unit 1 quiz | todo |
