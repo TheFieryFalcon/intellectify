@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 17:52 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -51,9 +51,9 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit4/proportions/sample-proportions` | 3 | 0 | done |
 | `unit4/proportions/confidence-intervals` | 3 | 0 | done |
 | `unit4/proportions/margin-of-error` | 3 | 0 | done |
-| `unit4/reviews/logarithms-challenge` | 8 |  | todo |
-| `unit4/reviews/continuous-challenge` | 6 |  | todo |
-| `unit4/reviews/proportions-challenge` | 6 |  | todo |
+| `unit4/reviews/logarithms-challenge` | 8 | 0 | done |
+| `unit4/reviews/continuous-challenge` | 6 | 0 | done |
+| `unit4/reviews/proportions-challenge` | 6 | 0 | done |
 
 ## Eased
 
