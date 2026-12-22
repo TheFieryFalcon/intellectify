@@ -2,15 +2,15 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22T18:03Z
+Claim: 2026-12-22T18:06Z
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
 | `chem.atoms.atomic-structure` | 15 | written |
-| `chem.atoms.periodic-trends` | 25 | todo |
-| `chem.atoms.spectroscopy` | 15 | todo |
+| `chem.atoms.periodic-trends` | 25 | written |
+| `chem.atoms.spectroscopy` | 15 | written |
 | `chem.atoms.isotopes` | 10 | todo |
 | `chem.atoms.relative-atomic-mass` | 15 | todo |
 | `chem.materials.mixtures` | 10 | todo |

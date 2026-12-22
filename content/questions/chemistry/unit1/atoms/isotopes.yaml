@@ -1,0 +1,441 @@
+# Isotopes (1.1.7, 1.1.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: chem.atoms.isotopes.number-of-neutrons
+  title: "How Many Neutrons?"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Isotope notation"
+  rating: 1070
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { name: cobalt-60, a: 60, z: 27, n: 33 }
+    - { name: iodine-131, a: 131, z: 53, n: 78 }
+    - { name: strontium-90, a: 90, z: 38, n: 52 }
+    - { name: uranium-235, a: 235, z: 92, n: 143 }
+    - { name: americium-241, a: 241, z: 95, n: 146 }
+  stem: |
+    How many neutrons are in an atom of {{name}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The mass number is {{a}}, and the periodic table gives the atomic number, {{z}}.
+
+    $$\text{number of neutrons} = {{a}} - {{z}} = {{n}}$$
+  verify: |
+    def answers(name, z, **rest):
+        return {"a": int(name.split("-")[1]) - z}
+
+- id: chem.atoms.isotopes.pair-of-isotopes
+  title: "Which Two Are Isotopes?"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1140
+  responseSkills: { reasoning: 1140 }
+  stem: |
+    The table shows the particles in four atoms.
+
+    | Atom | Protons | Neutrons | Electrons |
+    |---|---|---|---|
+    | W | 18 | 22 | 18 |
+    | X | 19 | 21 | 19 |
+    | Y | 19 | 20 | 19 |
+    | Z | 20 | 20 | 20 |
+
+    Which two are isotopes of the same element?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'W and X' }
+        - { id: b, text: 'X and Y' }
+        - { id: c, text: 'Y and Z' }
+        - { id: d, text: 'W and Z' }
+      answer: { type: mcq, key: b }
+  solution: |
+    Isotopes have the same number of protons and different numbers of neutrons. X and Y both have 19 protons, so both are potassium.
+
+    W, X and Z all have the mass number 40, but they are different elements. Y and Z have the same number of neutrons, but this doesn't make them isotopes either.
+
+# ─────────────── Tier 2 ───────────────
+- id: chem.atoms.isotopes.particles-in-an-ion
+  title: "Counting the Particles in an Ion"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Counting particles"
+  rating: 1260
+  responseSkills: { calculation: 1240, reading: 1220 }
+  variants:
+    - { f: '^{56}_{26}Fe^3+', a: 56, z: 26, n: 30, e: 23, how: '26 - 3' }
+    - { f: '^{34}_{16}S^2-', a: 34, z: 16, n: 18, e: 18, how: '16 + 2' }
+    - { f: '^{27}_{13}Al^3+', a: 27, z: 13, n: 14, e: 10, how: '13 - 3' }
+    - { f: '^{81}_{35}Br^-', a: 81, z: 35, n: 46, e: 36, how: '35 + 1' }
+    - { f: '^{138}_{56}Ba^2+', a: 138, z: 56, n: 82, e: 54, how: '56 - 2' }
+  stem: |
+    Give the numbers of protons, neutrons and electrons, in that order, in
+
+    $$\ce{ {{f}} }.$$
+  parts:
+    - id: a
+      answer: { type: list, key: ['{{z}}', '{{n}}', '{{e}}'] }
+  solution: |
+    - Protons: the bottom number, {{z}}.
+    - Neutrons: ${{a}} - {{z}} = {{n}}$.
+    - Electrons: ${{how}} = {{e}}$, because of the charge.
+  verify: |
+    def answers(f, **rest):
+        import re
+        a, z, sym, size, sign = re.match(r"\^\{(\d+)\}_\{(\d+)\}([A-Z][a-z]?)\^(\d*)([+-])\Z", f).groups()
+        a, z, q = int(a), int(z), int(size or 1)
+        return {"a": [z, a - z, z - q if sign == "+" else z + q]}
+
+- id: chem.atoms.isotopes.chlorine-reacts-the-same
+  title: "Two Kinds of Chlorine, One Kind of Reaction"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1330
+  responseSkills: { precision: 1320, reasoning: 1330 }
+  stem: |
+    Chlorine-35 and chlorine-37 react with sodium in the same way. Explain why, in terms of the structure of their atoms.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: protons, description: "Says that both have the same number of protons (17), and so the same number of electrons", points: 1, dimension: reasoning }
+          - { id: configuration, description: "States that they have the same electron configuration (2, 8, 7), or the same number of valence electrons", points: 1, dimension: precision }
+          - { id: depends, description: "Says that chemical reactions depend on the (valence) electrons, and that the different number of neutrons doesn't affect them", points: 1, dimension: reasoning }
+  solution: |
+    Both isotopes have 17 protons, so their atoms have 17 electrons, with the electron configuration 2, 8, 7. Both have 7 valence electrons, held by the same nuclear charge.
+
+    Chemical reactions depend on the valence electrons. Chlorine-37 has 2 more neutrons, but neutrons have no charge and don't affect the electrons. So atoms of both isotopes gain 1 electron from sodium in the same way.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.atoms.isotopes.neutrons-from-an-ion
+  title: "Finding Neutrons From an Unnamed Ion"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Counting particles"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { q: '2+', e: 36, a: 88, z: 38, x: strontium, how: '36 + 2', n: 50 }
+    - { q: '2-', e: 54, a: 128, z: 52, x: tellurium, how: '54 - 2', n: 76 }
+    - { q: '3+', e: 28, a: 71, z: 31, x: gallium, how: '28 + 3', n: 40 }
+    - { q: '+', e: 54, a: 133, z: 55, x: cesium, how: '54 + 1', n: 78 }
+  stem: |
+    An ion with a charge of ${{q}}$ has {{e}} electrons and a mass number of {{a}}. How many neutrons does it have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Use the charge to find the number of protons: ${{how}} = {{z}}$. (The element is {{x}}.)
+
+    $$\text{number of neutrons} = {{a}} - {{z}} = {{n}}$$
+  verify: |
+    def answers(q, e, a, **rest):
+        size = int(q[:-1] or 1)*(1 if q[-1] == "+" else -1)
+        return {"a": a - (e + size)}
+
+- id: chem.atoms.isotopes.claims-about-carbon
+  title: "True Claims About Carbon-12 and Carbon-14"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1410
+  responseSkills: { reasoning: 1410 }
+  stem: |
+    Which statements about carbon-12 and carbon-14 are true? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Their nuclei have the same charge.' }
+        - { id: b, text: 'Diamond made only of carbon-14 would be denser than diamond made only of carbon-12.' }
+        - { id: c, text: 'An atom of carbon-14 has 2 more electrons than an atom of carbon-12.' }
+        - { id: d, text: 'Both form a compound with hydrogen that has 4 hydrogen atoms for each carbon atom.' }
+        - { id: e, text: 'At the same temperature, molecules of carbon dioxide move at the same average speed whichever isotope they contain.' }
+      answer: { type: multi-select, key: [a, b, d] }
+  solution: |
+    - Both nuclei have 6 protons, so they have the same charge.
+    - The atoms are arranged in the same way in both diamonds, but each atom of carbon-14 has more mass. So its diamond is denser.
+    - The 2 extra particles in carbon-14 are neutrons. Both atoms have 6 electrons.
+    - Both have 4 valence electrons and the same valency, so both form $\ce{CH4}$.
+    - Heavier molecules move more slowly on average at the same temperature. So the molecules with carbon-14 are slower.
+
+- id: chem.atoms.isotopes.ice-that-sinks
+  title: "The Ice Cube That Sinks"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1470
+  responseSkills: { precision: 1450, reasoning: 1470, reading: 1430 }
+  stem: |
+    Heavy water, $\ce{^2H2O}$, contains deuterium in place of ordinary hydrogen. The table shows some densities at 0°C.
+
+    | Substance | Density (g cm⁻³) |
+    |---|---|
+    | ordinary ice | 0.917 |
+    | ordinary water | 1.000 |
+    | heavy water ice | 1.018 |
+  parts:
+    - id: a
+      prompt: The molecules in both kinds of ice are arranged in the same way, with almost the same spacing. Explain why heavy water ice is denser than ordinary ice.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: neutron, description: "Says that each deuterium atom has one more neutron, so each molecule of heavy water has a greater mass (mass numbers adding to 20, not 18)", points: 1, dimension: precision }
+          - { id: volume, description: "Links this to the same number of molecules in the same volume having more mass, so the density is higher", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Sodium is added to each kind of liquid water. Predict how the reactions compare, and give a reason.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: same, description: "Predicts the same reaction, with the same type of products (sodium hydroxide and hydrogen gas, containing deuterium in one case)", points: 1, dimension: reasoning }
+          - { id: electrons, description: "Gives the reason that isotopes have the same electron configuration, which decides the chemical properties", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** An atom of deuterium has 1 proton and 1 neutron. An atom of ordinary hydrogen has 1 proton and no neutron. So the mass numbers in a molecule of heavy water add up to $2 + 2 + 16 = 20$, and those in ordinary water to 18.
+
+    The molecules are packed in the same way, so the same volume contains the same number of molecules. Each one has more mass in heavy water ice, so the density is higher. It is higher than that of ordinary water, so the ice sinks.
+
+    **(b)** The reactions are the same. Both produce sodium hydroxide and hydrogen gas, although in heavy water the hydrogen is deuterium. Atoms of the two isotopes have the same electron configuration, 1 electron in the first energy level, and this decides how they react.
+
+- id: chem.atoms.isotopes.two-ratios-one-element
+  title: "Two Neutron Ratios, One Element"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Isotope notation"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510 }
+  stem: |
+    An element has two isotopes whose mass numbers differ by 8. In one, there are 1.24 neutrons for each proton. In the other, there are 1.40.
+  parts:
+    - id: a
+      prompt: Find the atomic number of the element.
+      rating: 1510
+      answer: { type: numeric, key: '50' }
+    - id: b
+      prompt: Find the mass numbers of the two isotopes.
+      rating: 1500
+      answer: { type: set, key: ['112', '120'] }
+  solution: |
+    **(a)** Let the atomic number be $Z$. Both isotopes have $Z$ protons, so the numbers of neutrons are $1.24Z$ and $1.40Z$. The mass numbers differ by 8 only because of the neutrons:
+
+    $$1.40Z - 1.24Z = 8, \qquad \text{so} \qquad Z = \frac{8}{0.16} = 50.$$
+
+    The element is tin.
+
+    **(b)** The numbers of neutrons are $1.24 \times 50 = 62$ and $1.40 \times 50 = 70$. So the mass numbers are $50 + 62 = 112$ and $50 + 70 = 120$.
+  verify: |
+    def answers(**rest):
+        Z = symbols("Z")
+        z = solve(Rational("1.40")*Z - Rational("1.24")*Z - 8, Z)[0]
+        return {"a": z, "b": [z + Rational("1.24")*z, z + Rational("1.40")*z]}
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.atoms.isotopes.kinds-of-water
+  title: "How Many Kinds of Water Molecule?"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Counting particles"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  stem: |
+    Natural water contains two stable isotopes of hydrogen, $\ce{^1H}$ and $\ce{^2H}$, and three of oxygen, $\ce{^{16}O}$, $\ce{^{17}O}$ and $\ce{^{18}O}$.
+  parts:
+    - id: a
+      prompt: How many different kinds of water molecule are there? The two hydrogen atoms in a molecule are in equivalent positions.
+      rating: 1530
+      answer: { type: numeric, key: '9' }
+    - id: b
+      prompt: The mass numbers of the three atoms in each molecule are added. How many different totals are possible?
+      rating: 1540
+      answer: { type: numeric, key: '5' }
+    - id: c
+      prompt: What is the smallest number of neutrons in a molecule whose total is 20?
+      rating: 1560
+      answer: { type: numeric, key: '10' }
+  solution: |
+    **(a)** The two hydrogen atoms can be $\ce{^1H}$ and $\ce{^1H}$, $\ce{^1H}$ and $\ce{^2H}$, or $\ce{^2H}$ and $\ce{^2H}$. (The order doesn't matter.) That is 3 choices. For each there are 3 choices of oxygen, so there are $3 \times 3 = 9$ kinds.
+
+    **(b)** The hydrogen atoms add 2, 3 or 4, and the oxygen atom adds 16, 17 or 18. So the total is any whole number from 18 to 22, which is 5 totals. Several kinds of molecule share the same total.
+
+    **(c)** Every water molecule has $1 + 1 + 8 = 10$ protons. So every molecule whose total is 20 has $20 - 10 = 10$ neutrons, whichever isotopes it contains.
+  verify: |
+    def answers(**rest):
+        kinds = {(a, b, o) for a in (1, 2) for b in (1, 2) if a <= b for o in (16, 17, 18)}
+        return {"a": len(kinds), "b": len({sum(k) for k in kinds}), "c": min(sum(k) - 10 for k in kinds if sum(k) == 20)}
+
+- id: chem.atoms.isotopes.separating-uranium
+  title: "Separating Two Kinds of Uranium"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1600
+  responseSkills: { precision: 1570, reasoning: 1600 }
+  stem: |
+    Natural uranium is mostly uranium-238, with less than 1% uranium-235. To separate them, the uranium is first converted to uranium hexafluoride gas, $\ce{UF6}$. The gas is then pushed through many barriers with tiny holes. Faster molecules pass through more often.
+  parts:
+    - id: a
+      prompt: Explain why no chemical reaction can be used to separate the two isotopes.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: configuration, description: "States that atoms of both isotopes have the same number of protons and the same electron configuration", points: 1, dimension: precision }
+          - { id: react, description: "Concludes that they have the same chemical properties, so any reaction of one also happens to the other", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Explain why the gas that passes through has a slightly higher proportion of uranium-235.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: lighter, description: "Says that molecules with uranium-235 have a smaller mass (3 fewer neutrons)", points: 1, dimension: reasoning }
+          - { id: faster, description: "Says that at the same temperature lighter molecules move faster on average, so they pass through the holes more often", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Fluorine has only one natural isotope. Explain why this makes fluorine a good choice for this process.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: only, description: "Says that the mass of a UF₆ molecule then depends only on which uranium isotope it contains", points: 1, dimension: reasoning }
+          - { id: otherwise, description: "Explains that if fluorine had isotopes, some molecules with uranium-235 could be as heavy as, or heavier than, some with uranium-238, so speed wouldn't separate the uranium isotopes well", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Atoms of both isotopes have 92 protons and 92 electrons, with the same electron configuration. So they have the same chemical properties. A reaction that changes uranium-235 changes uranium-238 in the same way, and both end up in the same product.
+
+    **(b)** Uranium-235 has 3 fewer neutrons than uranium-238, so molecules that contain it have a smaller mass. At the same temperature, lighter molecules move faster on average. They reach the holes and pass through more often, so the gas on the other side has a slightly higher proportion of uranium-235.
+
+    **(c)** Every fluorine atom has the same mass. So there are only two kinds of $\ce{UF6}$ molecule, and the lighter kind always contains uranium-235.
+
+    If fluorine had several isotopes, the masses of the six fluorine atoms would vary too. A molecule with uranium-235 and heavy fluorine atoms could then be as heavy as one with uranium-238. The faster molecules wouldn't always be the ones with uranium-235, and the separation would work less well.
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.atoms.isotopes.where-the-oxygen-comes-from
+  title: "Where Does the Oxygen Come From?"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1720
+  responseSkills: { precision: 1690, reasoning: 1720, reading: 1690 }
+  stem: |
+    Plants use carbon dioxide and water to make glucose and oxygen gas. For years, scientists disagreed about whether the atoms in the oxygen gas come from the carbon dioxide or from the water. In 1941, algae were given carbon dioxide and water with different amounts of the heavy isotope $\ce{^{18}O}$.
+
+    | Experiment | $\ce{^{18}O}$ in the $\ce{H2O}$ | $\ce{^{18}O}$ in the $\ce{CO2}$ | $\ce{^{18}O}$ in the $\ce{O2}$ produced |
+    |---|---|---|---|
+    | 1 | 0.85% | 0.20% | 0.84% |
+    | 2 | 0.20% | 0.68% | 0.20% |
+  parts:
+    - id: a
+      prompt: Decide where the oxygen gas comes from. Justify your answer using the data.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: decide, description: "Concludes that the oxygen gas comes from the water", points: 1, dimension: reasoning }
+          - { id: data, description: "Uses the data: in each experiment the percentage in the O₂ matches that in the H₂O and not that in the CO₂", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Explain why experiment 2 was needed, when experiment 1 already gives an answer.
+      marks: 1
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: swap, description: "Explains that swapping the labels rules out another explanation of experiment 1, e.g. that algae always release oxygen rich in ¹⁸O whatever its source, or an effect of the higher ¹⁸O content itself", points: 1, dimension: reasoning }
+    - id: c
+      prompt: The method works only because isotopes are alike in one way and different in another. Explain this statement.
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: alike, description: "Says that isotopes have the same electron configuration and so the same chemical properties, so the algae use both kinds of atom in the same reactions", points: 1, dimension: precision }
+          - { id: different, description: "Says that isotopes have different masses, so the heavy atoms can be told apart and measured in the products", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The oxygen gas comes from the water. In experiment 1, the oxygen gas has 0.84% $\ce{^{18}O}$, which matches the water (0.85%) and not the carbon dioxide (0.20%). In experiment 2 it has 0.20%, which again matches the water and not the carbon dioxide (0.68%).
+
+    **(b)** Experiment 1 alone has another possible explanation. Perhaps algae always release oxygen that is rich in $\ce{^{18}O}$, wherever it comes from. In experiment 2 the heavy isotope is in the carbon dioxide, not the water. The oxygen gas no longer has much of it. So the result doesn't depend on which substance has more $\ce{^{18}O}$: the oxygen gas follows the water each time.
+
+    **(c)** Isotopes are alike in their chemical properties, because their atoms have the same electron configuration. So the algae use $\ce{^{16}O}$ and $\ce{^{18}O}$ in the same reactions, and adding the heavy isotope doesn't change what happens.
+
+    They are different in mass, because $\ce{^{18}O}$ has 2 more neutrons. So the heavy atoms can be counted in each substance, and followed from the reactants to the products.
+
+- id: chem.atoms.isotopes.how-identical-are-they
+  title: "Do Isotopes Really React the Same?"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1740
+  responseSkills: { calculation: 1660, reasoning: 1740, reading: 1700 }
+  stem: |
+    Isotopes react in the same way, but not always at the same speed. When a bond to an atom is broken in a reaction, the lighter isotope can react faster. The table shows some typical values.
+
+    | Isotopes | How many times faster the lighter one reacts |
+    |---|---|
+    | $\ce{^1H}$ and $\ce{^2H}$ | 7 |
+    | $\ce{^{12}C}$ and $\ce{^{13}C}$ | 1.04 |
+    | $\ce{^{14}N}$ and $\ce{^{15}N}$ | 1.03 |
+  parts:
+    - id: a
+      prompt: How many times the mass number of $\ce{^{14}N}$ is that of $\ce{^{15}N}$? Give your answer to 2 decimal places.
+      rating: 1150
+      answer: { type: numeric, key: '\frac{15}{14}', places: 2 }
+    - id: b
+      prompt: 'A student suggests, "The speeds are different because the extra neutron changes how strongly the nucleus attracts the electrons." Another suggests, "They are different because the masses are different." Decide which explanation is supported, giving one reason against the other explanation.'
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: support, description: "Supports the explanation based on mass", points: 1, dimension: reasoning }
+          - { id: pattern, description: "Uses the data: the effect is large only for hydrogen, where the mass doubles, and small for carbon and nitrogen, where the mass changes by less than 10%", points: 1, dimension: reasoning }
+          - { id: against, description: "Argues against the other explanation, because a neutron has no charge (the number of protons is the same), or because each pair differs by one neutron and so should show a similar effect", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Mice that drink mostly heavy water become ill, although heavy water isn't radioactive. Suggest why.
+      marks: 1
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: speeds, description: "Suggests that reactions in the body that break bonds to hydrogen are much slower with deuterium, which upsets the balance between the body's reactions", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{15}{14} \approx 1.07$. (For the carbon pair it is $\dfrac{13}{12} \approx 1.08$, and for the hydrogen pair it is 2.)
+
+    **(b)** The explanation based on mass is supported. Hydrogen has by far the largest effect, 7 times, and its two isotopes have by far the largest ratio of masses. For carbon and nitrogen the masses are within 10% of each other, and the speeds are almost the same.
+
+    The other explanation doesn't work. A neutron has no charge, so it doesn't change the attraction between the nucleus and the electrons. Also, each pair in the table differs by exactly one neutron. If the neutron affected the electrons, there would be no reason for hydrogen to be so different.
+
+    **(c)** Many reactions in the body break bonds to hydrogen. With deuterium these reactions are several times slower. Other reactions keep their usual speed, so the reactions no longer keep pace with each other, and the body can't work properly.
+  verify: |
+    def answers(**rest):
+        return {"a": Rational(15, 14)}
+
+- id: chem.atoms.isotopes.shells-from-the-ice-age
+  title: "Reading Old Climates in Sea Shells"
+  skills: { primary: chem.atoms.isotopes }
+  subsection: "Comparing isotopes"
+  rating: 1770
+  responseSkills: { precision: 1730, reasoning: 1770 }
+  stem: |
+    Most oxygen in sea water is $\ce{^{16}O}$, and a little is $\ce{^{18}O}$. Tiny sea animals use oxygen from the water to build their shells, which collect in layers on the sea floor. Shells from ice ages contain a higher proportion of $\ce{^{18}O}$ than shells from warm periods.
+
+    During an ice age, a large amount of snow falls on land and stays there as ice for thousands of years.
+  parts:
+    - id: a
+      prompt: Water vapor above the sea has a lower proportion of $\ce{^{18}O}$ than the sea itself. Explain why.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: mass, description: "Says that water molecules with ¹⁸O have a greater mass, because of 2 extra neutrons", points: 1, dimension: precision }
+          - { id: escape, description: "Says that at the same temperature the heavier molecules move more slowly on average, so they escape from the liquid less easily (evaporate less)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Use your answer to part (a) to explain why shells from ice ages contain more $\ce{^{18}O}$.
+      marks: 3
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: ice, description: "Says that the snow and ice on land form from water vapor, so they contain extra ¹⁶O (less ¹⁸O)", points: 1, dimension: reasoning }
+          - { id: sea, description: "Explains that this water doesn't return to the sea during an ice age, so the water left in the sea has a higher proportion of ¹⁸O", points: 1, dimension: reasoning }
+          - { id: shells, description: "Says that the animals take oxygen from this water without distinguishing the isotopes, because their chemical properties are the same, so the shells have more ¹⁸O too", points: 1, dimension: reasoning }
+    - id: c
+      prompt: In a warm period, water evaporates from the sea and falls as rain and snow too. Explain why the proportion of $\ce{^{18}O}$ in the sea doesn't rise in this case.
+      marks: 1
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: returns, description: "Says that the water soon returns to the sea (e.g. in rivers), taking its extra ¹⁶O back with it, so the proportions stay the same", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\ce{^{18}O}$ has 2 more neutrons than $\ce{^{16}O}$, so water molecules that contain it have a greater mass. At the same temperature, heavier molecules move more slowly on average. So they escape from the surface of the sea less easily, and the vapor has a lower proportion of $\ce{^{18}O}$.
+
+    **(b)** Snow forms from water vapor, so it has less $\ce{^{18}O}$ and more $\ce{^{16}O}$ than the sea. During an ice age, the snow stays on land as ice. So extra $\ce{^{16}O}$ is taken out of the sea and doesn't come back, and the water that is left has a higher proportion of $\ce{^{18}O}$.
+
+    The two isotopes have the same chemical properties, so the animals build their shells from whatever is in the water. The higher proportion in the sea is recorded in the shells.
+
+    **(c)** The rain and snow run back into the sea in rivers. The extra $\ce{^{16}O}$ that evaporated soon returns, so the proportions in the sea stay the same.
