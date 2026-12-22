@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 21:20 UTC
+Claim: 2026-12-22 21:26 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,8 +17,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.solutions.water` | 10 | written |
 | `chem.solutions.concentration` | 15 | written |
 | `chem.solutions.solubility` | 15 | written |
-| `chem.solutions.identifying-ions` | 15 | todo |
-| `chem.solutions.arrhenius` | 15 | todo |
+| `chem.solutions.identifying-ions` | 15 | written |
+| `chem.solutions.arrhenius` | 15 | written |
 | `chem.solutions.ph-scale` | 10 | todo |
 | `chem.solutions.acid-reactions` | 25 | todo |
 | `chem.solutions.solution-stoichiometry` | 40 | todo |
@@ -53,3 +53,6 @@ Then, once every skill above is written or skipped:
 - `chem.solutions.identifying-ions`: the colors of ions, the solubility table and the colors of precipitates are from memory of the SCSA data booklet. Check them against the current booklet.
 - `chem.solutions.identifying-ions` (`two-tests-for-four`, `solid-that-changes-color`): the smallest number of tests, and one insoluble silver compound changing into another, with the data given. Decide whether to keep them.
 - `chem.solutions.arrhenius` (`more-water-more-ionized`, `reading-that-falls-then-rises`, `second-hydrogen-of-sulfuric-acid`): dilution of a weak acid, conductivity while a base is added, and the second ionization of sulfuric acid, with the data given. The first two come close to Unit 3. Decide whether to keep them.
+- `chem.solutions.ph-scale`: pH is taught as a power of 10 for whole numbers, with no logarithms, since pH calculations are in Unit 3. Confirm.
+- `chem.solutions.ph-scale` (`acid-with-a-basic-ph`, `hot-water-below-seven`): water's own ions at very low concentrations, and the pH of neutral water at other temperatures, with the data given. Both come close to Unit 3. Decide whether to keep them.
+- `chem.solutions.acid-reactions`: metals with nitric acid are left out, with one line that says it gives oxides of nitrogen. Confirm.
