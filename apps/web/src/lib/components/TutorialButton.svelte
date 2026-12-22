@@ -79,7 +79,7 @@
   .body :global(ul) { padding-left: 20px; }
   .body :global(table) { border-collapse: collapse; }
   .body :global(th), .body :global(td) { border: 1px solid var(--line); padding: 4px 8px; }
-  .body :global(svg) { max-width: 100%; height: auto; }
+  .body :global(.diagram-wrap svg) { max-width: 100%; height: auto; }
   .body :global(.katex-display) { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
   @media (max-width: 640px) {
     .panel { inset: auto 0 0 0; width: 100vw; height: 72dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgb(0 0 0 / 0.2); }

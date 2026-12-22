@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { linkGlossary, renderMarkdown } from "./markdown";
 import { layOutTutorial } from "./tutorial";
@@ -63,5 +66,14 @@ describe("glossary terms in headings", () => {
   it("are left alone, so the first mention in the text shows the definition", () => {
     const out = linkGlossary("### The mole ratio\n\nThe mole ratio of two", [{ term: "mole ratio", definition: "d" }]);
     expect(out).toMatch(/^### The mole ratio\n\nThe <dfn/);
+  });
+});
+
+describe("maths in component styles", () => {
+  it("no component resizes every SVG inside its Markdown: KaTeX draws root signs as SVGs, and they vanish", () => {
+    const src = fileURLToPath(new URL("..", import.meta.url));
+    const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => f.endsWith(".svelte"));
+    expect(files.length).toBeGreaterThan(50);
+    expect(files.filter((f) => /:global\(svg\)/.test(readFileSync(join(src, f), "utf8")))).toEqual([]);
   });
 });
