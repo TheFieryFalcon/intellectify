@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:00 UTC
+Claim: 2026-12-22 10:03 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -12,12 +12,12 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.logarithms.log-scales` | 10 | written |
 | `meth.logarithms.log-equations` | 25 | written |
 | `meth.logarithms.log-graphs` | 15 | written |
-| `meth.logarithms.log-models` | 15 | tutorial |
-| `meth.logarithms.natural-log` | 10 | tutorial |
-| `meth.logarithms.ln-calculus` | 40 | tutorial |
-| `meth.logarithms.ln-problems` | 15 | tutorial |
-| `meth.continuous.pdfs` | 25 | tutorial |
-| `meth.continuous.expectation` | 25 | todo |
+| `meth.logarithms.log-models` | 15 | written |
+| `meth.logarithms.natural-log` | 10 | written |
+| `meth.logarithms.ln-calculus` | 40 | written |
+| `meth.logarithms.ln-problems` | 15 | written |
+| `meth.continuous.pdfs` | 25 | written |
+| `meth.continuous.expectation` | 25 | tutorial |
 | `meth.continuous.normal` | 15 | todo |
 | `meth.continuous.normal-probabilities` | 40 | todo |
 | `meth.proportions.sampling` | 15 | todo |

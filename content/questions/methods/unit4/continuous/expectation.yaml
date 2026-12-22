@@ -1,0 +1,822 @@
+# Mean, variance and percentiles of continuous random variables (4.2.3, 4.2.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.continuous.expectation.mean-of-a-line
+  title: "The Mean of a Straight-Line Density"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { b: 3, B: 9, i: '\frac{2x^2}{9}', k: '2' }
+    - { b: 6, B: 36, i: '\frac{x^2}{18}', k: '4' }
+    - { b: 5, B: 25, i: '\frac{2x^2}{25}', k: '\frac{10}{3}' }
+    - { b: 12, B: 144, i: '\frac{x^2}{72}', k: '8' }
+  stem: |
+    $X$ has the probability density function $f(x) = \dfrac{2x}{ {{B}} }$ for $0 \le x \le {{b}}$, and 0 elsewhere. Find $E(X)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Multiply the density by $x$ and integrate:
+    $$E(X) = \int_0^{ {{b}} } x \times \frac{2x}{ {{B}} }\,dx = \int_0^{ {{b}} } {{i}}\,dx = {{k}}.$$
+  verify: |
+    def answers(b, B, **rest):
+        x = symbols("x")
+        f = 2*x/Integer(B)
+        assert integrate(f, (x, 0, b)) == 1
+        return {"a": integrate(x*f, (x, 0, b))}
+
+- id: meth.continuous.expectation.new-units
+  title: "The Mean and Spread After a Linear Change"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { m: 12, s: 2, y: '3X + 5', a: 3, aa: 3, b: 5, M: 41, S: 6 }
+    - { m: 20, s: 4, y: '50 - 2X', a: -2, aa: 2, b: 50, M: 10, S: 8 }
+    - { m: 7, s: 3, y: '10X - 4', a: 10, aa: 10, b: -4, M: 66, S: 30 }
+  stem: |
+    A continuous random variable $X$ has mean {{m}} and standard deviation {{s}}. Let $Y = {{y}}$.
+  parts:
+    - id: a
+      prompt: The mean of $Y$
+      rating: 1080
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: The standard deviation of $Y$
+      rating: 1130
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    **(a)** Do the same to the mean: ${{a}} \times {{m}} + ({{b}}) = {{M}}$.
+
+    **(b)** Only the multiplier changes the spread, and only its size matters: ${{aa}} \times {{s}} = {{S}}$.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        # a uniform variable with this mean and standard deviation
+        x = symbols("x")
+        h = s*sqrt(3)
+        E1 = integrate((a*x + b)/(2*h), (x, m - h, m + h))
+        E2 = integrate((a*x + b)**2/(2*h), (x, m - h, m + h))
+        return {"a": simplify(E1), "b": sqrt(simplify(E2 - E1**2))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.continuous.expectation.median-from-a-cdf
+  title: "The Median From a Cumulative Function"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { F: '\frac{x^2}{36}', b: 6, e: 'm^2 = 18', k: '3\sqrt{2}', g: 'x**2/36' }
+    - { F: '\frac{x^3}{16}', b: '2\sqrt[3]{2}', e: 'm^3 = 8', k: '2', g: 'x**3/16' }
+    - { F: '\frac{\sqrt{x}}{4}', b: 16, e: '\sqrt{m} = 2', k: '4', g: 'sqrt(x)/4' }
+    - { F: '\frac{x^2 + x}{12}', b: 3, e: 'm^2 + m - 6 = 0', k: '2', g: '(x**2 + x)/12' }
+  stem: |
+    The cumulative distribution function of $X$ is $F(x) = {{F}}$ for $0 \le x \le {{b}}$. Find the exact median of $X$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Half of the area is below the median $m$, so $F(m) = \dfrac{1}{2}$. This gives ${{e}}$. The positive solution is $m = {{k}}$.
+  verify: |
+    def answers(g, **rest):
+        x = symbols("x", positive=True)
+        s = solve(sympify(g, locals={"x": x}) - Rational(1, 2), x)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.continuous.expectation.variance-in-two-integrals
+  title: "Mean and Variance From Two Integrals"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { f: '\frac{3x^2}{64}', b: 4, B: 64, m: '3', s: '\frac{48}{5}', q: '9', v: '\frac{3}{5}' }
+    - { f: '\frac{3x^2}{8}', b: 2, B: 8, m: '\frac{3}{2}', s: '\frac{12}{5}', q: '\frac{9}{4}', v: '\frac{3}{20}' }
+    - { f: '3x^2', b: 1, B: 1, m: '\frac{3}{4}', s: '\frac{3}{5}', q: '\frac{9}{16}', v: '\frac{3}{80}' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $0 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: The exact value of $E(X)$
+      rating: 1250
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+    - id: b
+      prompt: The exact value of $\text{Var}(X)$, as a fraction
+      rating: 1330
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** $E(X) = \displaystyle\int_0^{ {{b}} } x f(x)\,dx = {{m}}$.
+
+    **(b)** $E(X^2) = \displaystyle\int_0^{ {{b}} } x^2 f(x)\,dx = {{s}}$. So $\text{Var}(X) = {{s}} - {{q}} = {{v}}$.
+  verify: |
+    def answers(b, B, **rest):
+        x = symbols("x")
+        f = 3*x**2/Integer(B)
+        assert integrate(f, (x, 0, b)) == 1
+        m = integrate(x*f, (x, 0, b))
+        return {"a": m, "b": integrate((x - m)**2*f, (x, 0, b))}
+
+- id: meth.continuous.expectation.uniform-mean-and-spread
+  title: "A Delivery at Any Time in the Window"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { a: 10, b: 40, w: 30, m: '25', v: '75', s: '5\sqrt{3}' }
+    - { a: 5, b: 29, w: 24, m: '17', v: '48', s: '4\sqrt{3}' }
+    - { a: 20, b: 32, w: 12, m: '26', v: '12', s: '2\sqrt{3}' }
+  stem: |
+    A delivery is equally likely to arrive at any time from {{a}} to {{b}} minutes after noon. $T$ is its arrival time, in minutes after noon.
+  parts:
+    - id: a
+      prompt: $E(T) =$
+      rating: 1200
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: The exact standard deviation of $T$
+      rating: 1280
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+  solution: |
+    **(a)** The distribution is symmetrical, so the mean is the middle of the interval: $\dfrac{ {{a}} + {{b}} }{2} = {{m}}$.
+
+    **(b)** The interval is {{w}} wide, so the variance is $\dfrac{ {{w}}^2}{12} = {{v}}$. The standard deviation is $\sqrt{ {{v}} } = {{s}}$.
+  verify: |
+    def answers(a, b, **rest):
+        t = symbols("t")
+        f = Rational(1, b - a)
+        m = integrate(t*f, (t, a, b))
+        return {"a": m, "b": sqrt(integrate((t - m)**2*f, (t, a, b)))}
+
+- id: meth.continuous.expectation.why-the-mean-changes-linearly
+  title: "Why E(aX + b) Is aE(X) + b"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1350
+  bookwork: true
+  responseSkills: { reasoning: 1340, proof: 1340 }
+  stem: |
+    A continuous random variable $X$ takes values from $p$ to $q$, and has probability density function $f$ and mean $\mu$. Use integrals to prove that $E(aX + b) = a\mu + b$ for all constants $a$ and $b$.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: integral, description: "Writes E(aX + b) as the integral of (ax + b)f(x)", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits it and takes the constants outside", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Identifies the two integrals as μ and 1, and concludes", points: 1, dimension: proof }
+  solution: |
+    To find the mean of a function of $X$, multiply the function by the density and integrate:
+    $$E(aX + b) = \int_p^q (ax + b)f(x)\,dx = a\int_p^q x f(x)\,dx + b\int_p^q f(x)\,dx.$$
+
+    The first integral is $E(X) = \mu$. The second is the total area under the density function, which is 1. So $E(aX + b) = a\mu + b$.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.continuous.expectation.symmetrical-hump
+  title: "Using Symmetry to Save an Integral"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  variants:
+    - { b: 4, D: 32, m: 2, s: '\frac{24}{5}', q: 4, v: '\frac{4}{5}' }
+    - { b: 10, D: 500, m: 5, s: '30', q: 25, v: '5' }
+    - { b: 2, D: 4, m: 1, s: '\frac{6}{5}', q: 1, v: '\frac{1}{5}' }
+  stem: |
+    $X$ has the probability density function $f(x) = \dfrac{3x({{b}} - x)}{ {{D}} }$ for $0 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: $E(X) =$
+      rating: 1290
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: $\text{Var}(X) =$
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The graph of $f$ is part of a parabola that cuts the axis at 0 and {{b}}. It is symmetrical about $x = {{m}}$, so the mean is {{m}}.
+
+    **(b)** $E(X^2) = \displaystyle\int_0^{ {{b}} } \frac{3({{b}}x^3 - x^4)}{ {{D}} }\,dx = {{s}}$. So $\text{Var}(X) = {{s}} - {{q}} = {{v}}$.
+  verify: |
+    def answers(b, D, **rest):
+        x = symbols("x")
+        f = 3*x*(b - x)/Integer(D)
+        assert integrate(f, (x, 0, b)) == 1
+        m = integrate(x*f, (x, 0, b))
+        return {"a": m, "b": integrate((x - m)**2*f, (x, 0, b))}
+
+- id: meth.continuous.expectation.constants-from-the-mean
+  title: "Two Constants From the Area and the Mean"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { mu: '\frac{7}{6}', M: '7/6', a: '\frac{1}{4}', b: '\frac{1}{4}' }
+    - { mu: '\frac{5}{6}', M: '5/6', a: '\frac{3}{4}', b: '-\frac{1}{4}' }
+    - { mu: '\frac{11}{10}', M: '11/10', a: '\frac{7}{20}', b: '\frac{3}{20}' }
+  stem: |
+    $X$ has the probability density function $f(x) = a + bx$ for $0 \le x \le 2$, and 0 elsewhere. The mean of $X$ is ${{mu}}$. Find the constants $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **The area is 1:** $\displaystyle\int_0^2 (a + bx)\,dx = 2a + 2b = 1$.
+
+    **The mean:** $\displaystyle\int_0^2 (ax + bx^2)\,dx = 2a + \frac{8b}{3} = {{mu}}$.
+
+    Subtract the first equation from the second: $\dfrac{2b}{3} = {{mu}} - 1$, so $b = {{b}}$. Then $a = \dfrac{1}{2} - b = {{a}}$.
+
+    The density is never negative between 0 and 2, so these values work.
+  verify: |
+    def answers(M, **rest):
+        a, b, x = symbols("a b x")
+        s = solve([integrate(a + b*x, (x, 0, 2)) - 1, integrate(x*(a + b*x), (x, 0, 2)) - Rational(M)], [a, b])
+        assert s[a] >= 0 and s[a] + 2*s[b] >= 0
+        return {"a": s[a], "b": s[b]}
+
+- id: meth.continuous.expectation.percentile-with-a-quadratic
+  title: "A Percentile From a Falling Density"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { n: 36th, p: '0.36', c: 36, r: '(x - 2)(x - 18) = 0', k: 2, o: 18 }
+    - { n: 64th, p: '0.64', c: 64, r: '(x - 4)(x - 16) = 0', k: 4, o: 16 }
+    - { n: 84th, p: '0.84', c: 84, r: '(x - 6)(x - 14) = 0', k: 6, o: 14 }
+    - { n: 91st, p: '0.91', c: 91, r: '(x - 7)(x - 13) = 0', k: 7, o: 13 }
+  stem: |
+    The time in minutes that a customer waits has the probability density function $f(x) = \dfrac{10 - x}{50}$ for $0 \le x \le 10$, and 0 elsewhere. Find the {{n}} percentile of the waiting time, in minutes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The cumulative distribution function is $F(x) = \displaystyle\int_0^x \frac{10 - t}{50}\,dt = \frac{20x - x^2}{100}$.
+
+    Set this equal to ${{p}}$: $x^2 - 20x + {{c}} = 0$, so ${{r}}$. The time can't be {{o}} minutes, because it is never more than 10. So the percentile is {{k}} minutes.
+  verify: |
+    def answers(p, **rest):
+        x, t = symbols("x t")
+        s = [r for r in solve(integrate((10 - t)/50, (t, 0, x)) - Rational(p), x) if 0 <= r <= 10]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.continuous.expectation.mean-or-median
+  title: "Which Is Larger, the Mean or the Median?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    $X$ has the probability density function $f(x) = \dfrac{4 - x}{8}$ for $0 \le x \le 4$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: The mean of $X$, exactly
+      rating: 1340
+      answer: { type: numeric, key: '\frac{4}{3}', form: [exact] }
+    - id: b
+      prompt: The median of $X$, exactly
+      rating: 1440
+      answer: { type: numeric, key: '4 - 2\sqrt{2}', form: [exact] }
+    - id: c
+      prompt: Which is larger, and why?
+      rating: 1400
+      options:
+        - { id: a, text: 'The mean, because the long, thin part of the graph on the right pulls it up' }
+        - { id: b, text: 'The mean, because the graph is highest at the mean' }
+        - { id: c, text: 'The median, because most of the area is on the left' }
+        - { id: d, text: 'Neither, because both are the middle of the distribution' }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** $E(X) = \displaystyle\int_0^4 \frac{4x - x^2}{8}\,dx = \frac{1}{8}\left(32 - \frac{64}{3}\right) = \frac{4}{3}$.
+
+    **(b)** $F(m) = \dfrac{8m - m^2}{16} = \dfrac{1}{2}$ gives $m^2 - 8m + 8 = 0$, so $m = 4 \pm 2\sqrt{2}$. The median is between 0 and 4, so $m = 4 - 2\sqrt{2} \approx 1.17$.
+
+    **(c)** The mean, about $1.33$, is larger. The values far to the right are unlikely, but they are a long way from the center. So they have a large effect on the average and only a small effect on the median.
+  verify: |
+    def answers():
+        x, t = symbols("x t", real=True)
+        f = (4 - t)/8
+        mean = integrate(t*f, (t, 0, 4))
+        med = [r for r in solve(integrate(f, (t, 0, x)) - Rational(1, 2), x) if 0 <= r <= 4]
+        assert len(med) == 1
+        return {"a": mean, "b": med[0], "c": "a" if mean > med[0] else "c"}
+
+- id: meth.continuous.expectation.refund-on-early-failure
+  title: "The Cost of a Refund"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1380 }
+  variants:
+    - { b: 5, B: 125, c: 2, p: 60, l: 90, F: '\frac{8}{125}', G: '\frac{117}{125}', k: '50.40' }
+    - { b: 10, B: 1000, c: 3, p: 100, l: 150, F: '\frac{27}{1000}', G: '\frac{973}{1000}', k: '93.25' }
+    - { b: 4, B: 64, c: 1, p: 48, l: 80, F: '\frac{1}{64}', G: '\frac{63}{64}', k: '46.00' }
+  stem: |
+    The life of a heater, in years, has the probability density function $f(x) = \dfrac{3x^2}{ {{B}} }$ for $0 \le x \le {{b}}$, and 0 elsewhere. The maker gains \${{p}} on a heater that lasts at least {{c}} years. If it fails before then, the maker gives a refund and loses \${{l}}. Find the maker's expected gain on each heater, in dollars.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    The gain has only two possible values, so it is discrete. Find their probabilities from the density function.
+    $$P(X < {{c}}) = \int_0^{ {{c}} } \frac{3x^2}{ {{B}} }\,dx = {{F}}, \qquad P(X \ge {{c}}) = {{G}}.$$
+
+    The expected gain is ${{p}} \times {{G}} - {{l}} \times {{F}} = {{k}}$ dollars.
+  verify: |
+    def answers(b, B, c, p, l, **rest):
+        x = symbols("x")
+        f = 3*x**2/Integer(B)
+        assert integrate(f, (x, 0, b)) == 1
+        return {"a": p*integrate(f, (x, c, b)) - l*integrate(f, (x, 0, c))}
+
+- id: meth.continuous.expectation.fare-from-the-distance
+  title: "Taxi Fares From Random Distances"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1410 }
+  stem: |
+    The length $X$ kilometers of a taxi trip has the probability density function $f(x) = \dfrac{12 - x}{72}$ for $0 \le x \le 12$, and 0 elsewhere. The fare is \$5 plus \$3 for each kilometer.
+  parts:
+    - id: a
+      prompt: The mean fare, in dollars
+      rating: 1390
+      answer: { type: numeric, key: '17' }
+    - id: b
+      prompt: The exact standard deviation of the fare, in dollars
+      rating: 1440
+      answer: { type: numeric, key: '6\sqrt{2}', form: [exact] }
+  solution: |
+    **The distance.**
+    $$E(X) = \int_0^{12} \frac{12x - x^2}{72}\,dx = \frac{864 - 576}{72} = 4, \qquad E(X^2) = \int_0^{12} \frac{12x^2 - x^3}{72}\,dx = \frac{6912 - 5184}{72} = 24.$$
+    So $\text{Var}(X) = 24 - 16 = 8$, and the standard deviation is $2\sqrt{2}$ km.
+
+    **The fare** is $C = 3X + 5$.
+
+    **(a)** $E(C) = 3 \times 4 + 5 = 17$, so \$17.
+
+    **(b)** The \$5 doesn't affect the spread. The standard deviation is $3 \times 2\sqrt{2} = 6\sqrt{2}$, about \$8.49.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f, c = (12 - x)/72, 3*x + 5
+        m = integrate(c*f, (x, 0, 12))
+        return {"a": m, "b": sqrt(integrate((c - m)**2*f, (x, 0, 12)))}
+
+- id: meth.continuous.expectation.moments-from-a-cdf
+  title: "Mean and Variance When Only F(x) Is Given"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    $X$ takes values from 0 to 3. Its cumulative distribution function is $F(x) = \dfrac{x^2 + 2x}{15}$ for $0 \le x \le 3$.
+  parts:
+    - id: a
+      prompt: $E(X) =$
+      rating: 1400
+      answer: { type: numeric, key: '\frac{9}{5}' }
+    - id: b
+      prompt: $\text{Var}(X) =$
+      rating: 1430
+      answer: { type: numeric, key: '\frac{33}{50}' }
+  solution: |
+    Differentiate to get the density function: $f(x) = \dfrac{2x + 2}{15}$ for $0 \le x \le 3$.
+
+    **(a)** $E(X) = \displaystyle\int_0^3 \frac{2x^2 + 2x}{15}\,dx = \frac{18 + 9}{15} = 1.8$.
+
+    **(b)** $E(X^2) = \displaystyle\int_0^3 \frac{2x^3 + 2x^2}{15}\,dx = \frac{40.5 + 18}{15} = 3.9$. So $\text{Var}(X) = 3.9 - 1.8^2 = 0.66$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = diff((x**2 + 2*x)/15, x)
+        m = integrate(x*f, (x, 0, 3))
+        return {"a": m, "b": integrate((x - m)**2*f, (x, 0, 3))}
+
+- id: meth.continuous.expectation.mean-in-two-pieces
+  title: "The Mean of a Triangular Density"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  stem: |
+    The probability density function of $X$ is
+    $$f(x) = \begin{cases} \dfrac{x}{6}, & 0 \le x \le 2 \\[4pt] \dfrac{6 - x}{12}, & 2 < x \le 6 \\[4pt] 0, & \text{otherwise.} \end{cases}$$
+  parts:
+    - id: a
+      prompt: The exact mean of $X$
+      rating: 1430
+      answer: { type: numeric, key: '\frac{8}{3}', form: [exact] }
+    - id: b
+      prompt: The exact median of $X$
+      rating: 1470
+      answer: { type: numeric, key: '6 - 2\sqrt{3}', form: [exact] }
+  solution: |
+    **(a)** Split the integral at $x = 2$:
+    $$E(X) = \int_0^2 \frac{x^2}{6}\,dx + \int_2^6 \frac{6x - x^2}{12}\,dx = \frac{4}{9} + \frac{20}{9} = \frac{8}{3}.$$
+
+    **(b)** The area from 0 to 2 is $\dfrac{1}{2} \times 2 \times \dfrac{1}{3} = \dfrac{1}{3}$. This is less than a half, so the median $m$ is on the second piece. The area to the *right* of $m$ is a triangle with base $6 - m$ and height $\dfrac{6 - m}{12}$:
+    $$\frac{(6 - m)^2}{24} = \frac{1}{2}, \qquad (6 - m)^2 = 12, \qquad m = 6 - 2\sqrt{3} \approx 2.54.$$
+  verify: |
+    def answers():
+        x, m = symbols("x m", real=True)
+        p, q = x/6, (6 - x)/12
+        assert integrate(p, (x, 0, 2)) + integrate(q, (x, 2, 6)) == 1
+        mean = integrate(x*p, (x, 0, 2)) + integrate(x*q, (x, 2, 6))
+        s = [r for r in solve(integrate(p, (x, 0, 2)) + integrate(q, (x, 2, m)) - Rational(1, 2), m) if 2 <= r <= 6]
+        assert len(s) == 1
+        return {"a": mean, "b": s[0]}
+
+- id: meth.continuous.expectation.within-one-standard-deviation
+  title: "Within One Standard Deviation of the Mean"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  stem: |
+    $X$ is equally likely to be anywhere from $a$ to $b$, where $a < b$. Find the exact probability that $X$ is within one standard deviation of its mean.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    Let $w = b - a$ be the width of the interval. The variance is $\dfrac{w^2}{12}$, so the standard deviation is $\sigma = \dfrac{w}{\sqrt{12}} = \dfrac{w}{2\sqrt{3}}$.
+
+    The interval from $\mu - \sigma$ to $\mu + \sigma$ is $2\sigma = \dfrac{w}{\sqrt{3}}$ wide. This is less than $w$, so it is all inside the interval from $a$ to $b$. The height of the density is $\dfrac{1}{w}$, so the probability is
+    $$\frac{w}{\sqrt{3}} \times \frac{1}{w} = \frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{3} \approx 0.577.$$
+    It is the same for every uniform distribution.
+  verify: |
+    def answers():
+        x = symbols("x")
+        a, b = 4, 11
+        f = Rational(1, b - a)
+        m = integrate(x*f, (x, a, b))
+        s = sqrt(integrate((x - m)**2*f, (x, a, b)))
+        return {"a": simplify(integrate(f, (x, m - s, m + s)))}
+
+- id: meth.continuous.expectation.scaling-with-a-negative
+  title: "Reversing a Scale"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { m: 8, v: 4, s: 2, M: 1, S: 6, a: -3, b: 25 }
+    - { m: 30, v: 25, s: 5, M: 50, S: 10, a: -2, b: 110 }
+    - { m: 6, v: 9, s: 3, M: 40, S: 12, a: -4, b: 64 }
+  stem: |
+    A continuous random variable $X$ has mean {{m}} and variance {{v}}. Let $Y = aX + b$, where $a < 0$. $Y$ has mean {{M}} and standard deviation {{S}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1410
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The standard deviation of $X$ is $\sqrt{ {{v}} } = {{s}}$. So $|a| \times {{s}} = {{S}}$. Since $a < 0$, $a = {{a}}$.
+
+    **(b)** From the means, ${{a}} \times {{m}} + b = {{M}}$, so $b = {{b}}$.
+  verify: |
+    def answers(m, v, M, S, **rest):
+        a, b = symbols("a b", real=True)
+        s = [r for r in solve([a*m + b - M, a**2*v - S**2], [a, b]) if r[0] < 0]
+        assert len(s) == 1
+        return {"a": s[0][0], "b": s[0][1]}
+
+- id: meth.continuous.expectation.outlasting-the-average
+  title: "How Many Bulbs Outlast the Average?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    The life $X$ of a bulb, in years, has the cumulative distribution function $F(x) = 1 - e^{-kx}$ for $x \ge 0$, where $k > 0$. For this distribution the mean is $\mu = \dfrac{1}{k}$.
+  parts:
+    - id: a
+      prompt: The exact probability that a bulb lasts longer than the mean
+      rating: 1410
+      answer: { type: numeric, key: 'e^{-1}', form: [exact] }
+    - id: b
+      prompt: The median is $c\mu$ for some number $c$. Find the exact value of $c$.
+      rating: 1450
+      answer: { type: numeric, key: '\ln 2', form: [exact] }
+  solution: |
+    **(a)** $P(X > \mu) = 1 - F\left(\dfrac{1}{k}\right) = e^{-k \times \frac{1}{k}} = e^{-1}$. This is about $0.37$, so well under half of the bulbs outlast the average.
+
+    **(b)** At the median, $1 - e^{-km} = \dfrac{1}{2}$, so $e^{-km} = \dfrac{1}{2}$ and $km = \ln 2$. So $m = \dfrac{\ln 2}{k} = \mu\ln 2$, and $c = \ln 2 \approx 0.69$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        k = Rational(3, 7)
+        f = k*exp(-k*x)
+        mu = integrate(x*f, (x, 0, oo))
+        med = solve(exp(-k*x) - Rational(1, 2), x)[0]
+        return {"a": integrate(f, (x, mu, oo)), "b": simplify(med/mu)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.continuous.expectation.rectangle-from-a-cut
+  title: "The Average Area of a Random Rectangle"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    A strip of wood 10 cm long is cut at a random point, equally likely to be anywhere along it. The two pieces are the length and the width of a rectangle.
+  parts:
+    - id: a
+      prompt: The exact mean area of the rectangle, in square centimeters
+      rating: 1500
+      answer: { type: numeric, key: '\frac{50}{3}', form: [exact] }
+    - id: b
+      prompt: The exact probability that the area is greater than this mean
+      rating: 1590
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    Let the cut be $X$ cm from one end. $X$ is uniform from 0 to 10, with density $\dfrac{1}{10}$. The area is $A = X(10 - X)$.
+
+    **(a)** Multiply this function of $X$ by the density and integrate:
+    $$E(A) = \int_0^{10} \frac{x(10 - x)}{10}\,dx = \frac{1}{10}\left(500 - \frac{1000}{3}\right) = \frac{50}{3}.$$
+    This is less than $5 \times 5 = 25$, the area from an average cut.
+
+    **(b)** $x(10 - x) > \dfrac{50}{3}$ means that $x^2 - 10x + \dfrac{50}{3} < 0$. The zeros are
+    $$x = 5 \pm \sqrt{25 - \frac{50}{3}} = 5 \pm \frac{5}{\sqrt{3}},$$
+    and the inequality is true between them. That interval is $\dfrac{10}{\sqrt{3}}$ wide, so the probability is $\dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3} \approx 0.577$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        A = x*(10 - x)
+        m = integrate(A/10, (x, 0, 10))
+        lo, hi = sorted(solve(A - m, x))
+        return {"a": m, "b": simplify((hi - lo)/10)}
+
+- id: meth.continuous.expectation.how-many-loaves
+  title: "How Much Bread Should the Baker Make?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1660
+  responseSkills: { calculation: 1610, reasoning: 1650, reading: 1630 }
+  stem: |
+    The amount of bread that customers want in a day, $X$ kg, is equally likely to be anywhere from 0 to 100. A baker makes $s$ kg each morning, where $0 \le s \le 100$. If $X \le s$, the baker sells $X$ kg. If $X > s$, the baker sells all $s$ kg.
+  parts:
+    - id: a
+      prompt: Find the mean amount sold in a day, in kg, in terms of $s$.
+      rating: 1640
+      answer: { type: expression, key: 's - \frac{s^2}{200}', vars: { s: { domain: [1, 100] } } }
+    - id: b
+      prompt: Bread costs \$2 per kg to make and sells for \$5 per kg. Unsold bread is thrown away. Find the value of $s$ that gives the greatest mean profit.
+      rating: 1660
+      answer: { type: numeric, key: '60' }
+  solution: |
+    **(a)** The amount sold is a function of $X$ in two pieces, so split the integral at $x = s$. The density is $\dfrac{1}{100}$.
+    $$\int_0^s \frac{x}{100}\,dx + \int_s^{100} \frac{s}{100}\,dx = \frac{s^2}{200} + \frac{s(100 - s)}{100} = s - \frac{s^2}{200}.$$
+
+    **(b)** The mean profit in dollars is
+    $$P = 5\left(s - \frac{s^2}{200}\right) - 2s = 3s - \frac{s^2}{40}.$$
+    $\dfrac{dP}{ds} = 3 - \dfrac{s}{20}$, which is 0 at $s = 60$. The graph of $P$ is a parabola that opens downward, so this is the maximum.
+  verify: |
+    def answers():
+        s, x = symbols("s x", positive=True)
+        sold = integrate(x/100, (x, 0, s)) + integrate(s/Integer(100), (x, s, 100))
+        P = 5*sold - 2*s
+        return {"a": expand(sold), "b": solve(diff(P, s), s)[0]}
+
+- id: meth.continuous.expectation.power-from-the-mean
+  title: "Finding the Power From the Mean"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { mu: '\frac{5}{6}', M: '5/6', n: 4, r: 5, e: '6(n + 1) = 5(n + 2)', k: '2^{-\frac{1}{5}}' }
+    - { mu: '\frac{3}{4}', M: '3/4', n: 2, r: 3, e: '4(n + 1) = 3(n + 2)', k: '2^{-\frac{1}{3}}' }
+    - { mu: '\frac{8}{9}', M: '8/9', n: 7, r: 8, e: '9(n + 1) = 8(n + 2)', k: '2^{-\frac{1}{8}}' }
+  stem: |
+    $X$ has the probability density function $f(x) = kx^n$ for $0 \le x \le 1$, and 0 elsewhere, where $k$ and $n$ are positive constants. The mean of $X$ is ${{mu}}$.
+  parts:
+    - id: a
+      prompt: $n =$
+      rating: 1550
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: The exact median of $X$
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The area is $\dfrac{k}{n + 1} = 1$, so $k = n + 1$. The mean is
+    $$\int_0^1 (n + 1)x^{n+1}\,dx = \frac{n + 1}{n + 2} = {{mu}}.$$
+    So ${{e}}$, which gives $n = {{n}}$.
+
+    **(b)** $F(x) = x^{ {{r}} }$. At the median, $m^{ {{r}} } = \dfrac{1}{2}$, so $m = {{k}}$.
+  verify: |
+    def answers(M, **rest):
+        x, n = symbols("x n", positive=True)
+        s = solve((n + 1)/(n + 2) - Rational(M), n)
+        assert len(s) == 1
+        N0 = s[0]
+        f = (N0 + 1)*x**N0
+        assert integrate(f, (x, 0, 1)) == 1 and integrate(x*f, (x, 0, 1)) == Rational(M)
+        return {"a": N0, "b": Rational(1, 2)**(1/(N0 + 1))}
+
+- id: meth.continuous.expectation.best-single-guess
+  title: "The Best Single Guess"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590 }
+  stem: |
+    Someone has to guess the value of a random variable $X$, which has mean $\mu$ and variance $\sigma^2$, before it is known. For a guess of $c$, the penalty is $(X - c)^2$.
+  parts:
+    - id: a
+      prompt: Prove that the mean penalty is least when $c = \mu$, and find this least value.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes the mean penalty in terms of c (e.g. E(X²) − 2cμ + c², or σ² + (μ − c)²)", points: 2, dimension: reasoning }
+          - { id: least, description: "Shows that it is least at c = μ, with a reason that it is a minimum", points: 1, dimension: proof }
+          - { id: value, description: "Finds that the least value is the variance σ²", points: 1, dimension: reasoning }
+  solution: |
+    Expand the square and take the mean of each term. $c$ is a constant, so
+    $$E\left((X - c)^2\right) = E(X^2 - 2cX + c^2) = E(X^2) - 2c\mu + c^2.$$
+
+    This is a quadratic in $c$ whose graph opens upward. Its derivative with respect to $c$ is $2c - 2\mu$, which is 0 only at $c = \mu$. So the mean penalty is least when $c = \mu$.
+
+    The least value is $E(X^2) - 2\mu^2 + \mu^2 = E(X^2) - \mu^2$, which is the variance, $\sigma^2$.
+
+- id: meth.continuous.expectation.percentile-of-a-reversed-variable
+  title: "A Low Percentile From a High One"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { c: 40, d: 5, n: 19th, q: '0.81', x: '5.4', k: '13' }
+    - { c: 50, d: 6, n: 36th, q: '0.64', x: '4.8', k: '21.2' }
+    - { c: 30, d: 4, n: 51st, q: '0.49', x: '4.2', k: '13.2' }
+  stem: |
+    The number of hours $X$ that a phone is used in a day has the cumulative distribution function $F(x) = \dfrac{x^2}{36}$ for $0 \le x \le 6$. The battery level at the end of the day is $B = {{c}} - {{d}}X$, as a percentage. Find the {{n}} percentile of $B$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    More use means a *lower* battery level, so the order is reversed. If $b$ is the percentile of $B$ and $x$ is the value of $X$ that matches it, then $B \le b$ when $X \ge x$. So
+    $$P(X \ge x) = 1 - {{q}}, \qquad F(x) = \frac{x^2}{36} = {{q}}, \qquad x = {{x}}.$$
+
+    The percentile is ${{c}} - {{d}} \times {{x}} = {{k}}$.
+  verify: |
+    def answers(c, d, n, **rest):
+        b = symbols("b", real=True)
+        p = Rational(int(n[:-2]), 100)
+        # P(B <= b) = P(X >= (c - b)/d)
+        s = [r for r in solve(1 - ((c - b)/d)**2/36 - p, b) if 0 <= (c - r)/d <= 6]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.continuous.expectation.mean-above-the-cdf
+  title: "Seeing the Mean on the Graph of F"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1730
+  responseSkills: { calculation: 1600, reasoning: 1720, proof: 1720 }
+  stem: |
+    $X$ takes values from 0 to $b$. It has probability density function $f$ and cumulative distribution function $F$.
+  parts:
+    - id: a
+      prompt: Prove that the derivative of $x\left(1 - F(x)\right)$ is $1 - F(x) - xf(x)$, for $0 < x < b$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: product, description: "Uses the product rule", points: 1, dimension: reasoning }
+          - { id: density, description: "Uses F′(x) = f(x) to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: By integrating the result in (a) from 0 to $b$, prove that $E(X) = \displaystyle\int_0^b \left(1 - F(x)\right)dx$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: integrate, description: "Integrates both sides, with the left side as the change in x(1 − F(x))", points: 1, dimension: reasoning }
+          - { id: ends, description: "Shows that this change is 0, using F(b) = 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Identifies the integral of xf(x) as E(X) and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: $F(x) = \dfrac{x^4}{16}$ for $0 \le x \le 2$. Use (b) to find $E(X)$.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{8}{5}' }
+  solution: |
+    **(a)** By the product rule, the derivative is $1 \times \left(1 - F(x)\right) + x \times \left(-F'(x)\right)$. Since $F'(x) = f(x)$, this is $1 - F(x) - xf(x)$.
+
+    **(b)** Integrate both sides from 0 to $b$. The integral of a derivative is the change in the function:
+    $$\Big[x\left(1 - F(x)\right)\Big]_0^b = \int_0^b \left(1 - F(x)\right)dx - \int_0^b xf(x)\,dx.$$
+
+    At $x = b$, $F(b) = 1$, so the bracket is $b \times 0 = 0$. At $x = 0$ it is 0 as well. So the left side is 0. The last integral is $E(X)$, so
+    $$E(X) = \int_0^b \left(1 - F(x)\right)dx.$$
+
+    On a graph, this is the area between $y = F(x)$ and the line $y = 1$.
+
+    **(c)** $E(X) = \displaystyle\int_0^2 \left(1 - \frac{x^4}{16}\right)dx = 2 - \frac{32}{80} = \frac{8}{5}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"c": integrate(x*diff(x**4/16, x), (x, 0, 2))}
+
+- id: meth.continuous.expectation.where-to-put-the-pump
+  title: "Where Should the Fuel Stop Go?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    A road is 1 unit long. Cars break down at a distance $X$ from its start, where $X$ has the probability density function $f(x) = 2x$ for $0 \le x \le 1$. A tow truck waits at a distance $c$ from the start, where $0 \le c \le 1$. It drives $c - X$ if $X \le c$, and $X - c$ if $X > c$.
+  parts:
+    - id: a
+      prompt: Find the mean distance that the truck drives to a car, in terms of $c$.
+      rating: 1740
+      answer: { type: expression, key: '\frac{2c^3}{3} - c + \frac{2}{3}', vars: { c: { domain: [0, 1] } } }
+    - id: b
+      prompt: Find the exact value of $c$ that makes this mean distance least.
+      rating: 1680
+      answer: { type: numeric, key: '\frac{\sqrt{2}}{2}', form: [exact] }
+    - id: c
+      prompt: Which of these is at the best position?
+      rating: 1610
+      options:
+        - { id: a, text: 'The middle of the road' }
+        - { id: b, text: 'The mean of X' }
+        - { id: c, text: 'The median of X' }
+        - { id: d, text: 'The place where cars are most likely to break down' }
+      answer: { type: mcq, key: c }
+  solution: |
+    **(a)** The distance is a function of $X$ in two pieces, so split the integral at $x = c$:
+    $$\int_0^c (c - x) \times 2x\,dx + \int_c^1 (x - c) \times 2x\,dx.$$
+
+    The first is $\left[cx^2 - \dfrac{2x^3}{3}\right]_0^c = \dfrac{c^3}{3}$. The second is $\left[\dfrac{2x^3}{3} - cx^2\right]_c^1 = \dfrac{2}{3} - c + \dfrac{c^3}{3}$. The total is $\dfrac{2c^3}{3} - c + \dfrac{2}{3}$.
+
+    **(b)** The derivative is $2c^2 - 1$, which is 0 at $c = \dfrac{1}{\sqrt{2}} = \dfrac{\sqrt{2}}{2}$. It is negative before this and positive after it, so this is the minimum.
+
+    **(c)** $F(x) = x^2$, so the median satisfies $m^2 = \dfrac{1}{2}$ and $m = \dfrac{\sqrt{2}}{2} \approx 0.707$. This is the best position. (The mean is $\dfrac{2}{3}$.)
+
+    It makes sense: if there are more cars on one side of the truck than on the other, moving a little toward that side makes more of the drives shorter than longer. So the best place has half of the cars on each side.
+  verify: |
+    def answers():
+        x, c = symbols("x c", positive=True)
+        D = integrate((c - x)*2*x, (x, 0, c)) + integrate((x - c)*2*x, (x, c, 1))
+        s = solve(diff(expand(D), c), c)
+        assert len(s) == 1
+        med = solve(x**2 - Rational(1, 2), x)[0]
+        return {"a": expand(D), "b": s[0], "c": "c" if simplify(med - s[0]) == 0 else "b"}
+
+- id: meth.continuous.expectation.greatest-possible-spread
+  title: "How Spread Out Can It Be?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    $X$ is a continuous random variable that takes values only from 0 to 1. It has mean $\mu$.
+  parts:
+    - id: a
+      prompt: Use the fact that $x^2 \le x$ for $0 \le x \le 1$ to prove that $E(X^2) \le \mu$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the inequality by the density, which is never negative", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Compares the integrals and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Hence prove that the standard deviation of $X$ is never more than $\dfrac{1}{2}$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: bound, description: "Deduces that the variance is at most μ − μ²", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Shows that μ − μ² is at most 1/4 (e.g. by completing the square)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Takes the square root and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: Test scores are from 0 to 80. Deduce that their standard deviation is never more than 40.
+      marks: 1
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: scale, description: "Writes a score as 80X with X from 0 to 1, and multiplies the standard deviation by 80", points: 1, dimension: reasoning }
+  solution: |
+    Let $f$ be the density function of $X$.
+
+    **(a)** Since $f(x) \ge 0$, multiplying by it keeps the direction of the inequality: $x^2f(x) \le xf(x)$ for $0 \le x \le 1$. So the area under the first graph is at most the area under the second:
+    $$E(X^2) = \int_0^1 x^2f(x)\,dx \le \int_0^1 xf(x)\,dx = \mu.$$
+
+    **(b)** The variance is $E(X^2) - \mu^2 \le \mu - \mu^2$. Complete the square:
+    $$\mu - \mu^2 = \frac{1}{4} - \left(\mu - \frac{1}{2}\right)^2 \le \frac{1}{4}.$$
+    So the variance is at most $\dfrac{1}{4}$, and the standard deviation is at most $\dfrac{1}{2}$.
+
+    **(c)** Let $X$ be a score divided by 80. Then $X$ is from 0 to 1, so its standard deviation is at most $\dfrac{1}{2}$. The score is $80X$, so its standard deviation is 80 times as large, which is at most $80 \times \dfrac{1}{2} = 40$.
