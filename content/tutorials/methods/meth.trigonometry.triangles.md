@@ -78,7 +78,9 @@ Substitute the first into the second: $a^2 = b^2 - x^2 + c^2 - 2cx + x^2 = b^2 +
 
 $$a^2 = b^2 + c^2 - 2bc\cos A.$$
 
-It is Pythagoras with a correction for angles that aren't $90°$. To find an angle from three sides, rearrange it:
+It is Pythagoras with a correction for angles that aren't $90°$. If $A$ or $B$ is obtuse, the height falls outside the triangle, but the same steps give the same rule, because $\cos(180° - A) = -\cos A$.
+
+To find an angle from three sides, rearrange it:
 
 $$\cos A = \frac{b^2 + c^2 - a^2}{2bc}.$$
 
