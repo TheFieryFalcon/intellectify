@@ -1,0 +1,613 @@
+# Arithmetic series (2.2.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.sequences.arithmetic-series.first-last-and-count
+  title: "A Sum From the First and Last Terms"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1070
+  responseSkills: { calculation: 1020 }
+  variants:
+    - { a: 6, l: 94, n: 23, s: 100, v: 1150 }
+    - { a: 15, l: 65, n: 26, s: 80, v: 1040 }
+    - { a: 50, l: -10, n: 21, s: 40, v: 420 }
+    - { a: 3, l: 147, n: 37, s: 150, v: 2775 }
+  stem: |
+    An arithmetic series has {{n}} terms. The first is ${{a}}$ and the last is ${{l}}$. Find the sum.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $$S_{ {{n}} } = \frac{ {{n}} }{2}\left({{a}} + ({{l}})\right) = \frac{ {{n}} }{2} \times {{s}} = {{v}}.$$
+  verify: |
+    def answers(a, l, n, **rest):
+        d = Rational(l - a, n - 1)
+        return {"a": sum(a + i*d for i in range(n))}
+
+- id: meth.sequences.arithmetic-series.sum-from-a-list
+  title: "Adding the First Terms of a List"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { L: '4,\; 7,\; 10', a: 4, d: 3, n: 30, w: '\frac{30}{2}(8 + 29 \times 3)', v: 1425 }
+    - { L: '80,\; 74,\; 68', a: 80, d: -6, n: 18, w: '\frac{18}{2}(160 + 17 \times (-6))', v: 522 }
+    - { L: '-9,\; -5,\; -1', a: -9, d: 4, n: 25, w: '\frac{25}{2}(-18 + 24 \times 4)', v: 975 }
+    - { L: '12,\; 21,\; 30', a: 12, d: 9, n: 16, w: '\frac{16}{2}(24 + 15 \times 9)', v: 1272 }
+  stem: |
+    Find the sum of the first {{n}} terms of the arithmetic sequence ${{L}}, \ldots$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Here $t_1 = {{a}}$, $d = {{d}}$ and $n = {{n}}$. Using $S_n = \dfrac{n}{2}\left(2t_1 + (n - 1)d\right)$,
+    $$S_{ {{n}} } = {{w}} = {{v}}.$$
+  verify: |
+    def answers(a, d, n, **rest):
+        return {"a": sum(a + i*d for i in range(n))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.sequences.arithmetic-series.sum-with-a-known-end
+  title: "Adding All the Way to a Known End"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { L: '7 + 13 + 19', l: 295, a: 7, d: 6, n: 49, g: 288, v: 7399 }
+    - { L: '120 + 113 + 106', l: 1, a: 120, d: -7, n: 18, g: -119, v: 1089 }
+    - { L: '15 + 23 + 31', l: 447, a: 15, d: 8, n: 55, g: 432, v: 12705 }
+  stem: |
+    Find the arithmetic series ${{L}} + \cdots + {{l}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    First find the number of terms. The common difference is ${{d}}$, and
+    $${{a}} + (n - 1) \times ({{d}}) = {{l}} \qquad \text{gives} \qquad n - 1 = \frac{ {{g}} }{ {{d}} }, \qquad n = {{n}}.$$
+
+    Then $S_{ {{n}} } = \dfrac{ {{n}} }{2}({{a}} + {{l}}) = {{v}}$.
+  verify: |
+    def answers(a, d, l, **rest):
+        total, t = 0, a
+        while (t <= l) if d > 0 else (t >= l):
+            total, last, t = total + t, t, t + d
+        assert last == l
+        return {"a": total}
+
+- id: meth.sequences.arithmetic-series.weekly-savings
+  title: "One Deposit and the Running Total"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1260
+  responseSkills: { calculation: 1210, reading: 1220 }
+  words: { who: person }
+  variants:
+    - { a: 12, d: 3, n: 26, t: 87, v: 1287 }
+    - { a: 20, d: 4, n: 20, t: 96, v: 1160 }
+    - { a: 5, d: 2, n: 40, t: 83, v: 1760 }
+  stem: |
+    {{who}} saves \${{a}} in the first week, and each week saves \${{d}} more than the week before.
+  parts:
+    - id: a
+      prompt: The amount saved in week {{n}}, in dollars
+      rating: 1180
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: The total saved in the first {{n}} weeks, in dollars
+      rating: 1260
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The weekly amounts are arithmetic, with $t_1 = {{a}}$ and $d = {{d}}$.
+
+    **(a)** This is a single term: $t_{ {{n}} } = {{a}} + ({{n}} - 1) \times {{d}} = {{t}}$.
+
+    **(b)** This is a sum: $S_{ {{n}} } = \dfrac{ {{n}} }{2}({{a}} + {{t}}) = {{v}}$.
+  verify: |
+    def answers(a, d, n, **rest):
+        weeks = [a + d*i for i in range(n)]
+        return {"a": weeks[-1], "b": sum(weeks)}
+
+- id: meth.sequences.arithmetic-series.derive-the-formula
+  title: "Deriving the Sum Formula"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Deriving the sum formula"
+  rating: 1320
+  bookwork: true
+  responseSkills: { reasoning: 1310, proof: 1310, clarity: 1270 }
+  stem: |
+    An arithmetic sequence has first term $t_1$, common difference $d$ and $n$th term $\ell$. Prove that the sum of its first $n$ terms is $S_n = \dfrac{n}{2}(t_1 + \ell)$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: setup, description: "Sets up a way to combine the terms in general (e.g. writes the sum forward and backward)", points: 1, dimension: proof }
+          - { id: columns, description: "Shows each pair adds to t₁ + ℓ, with the reason (e.g. (t₁ + kd) + (ℓ − kd))", points: 1, dimension: reasoning }
+          - { id: count, description: "Counts n columns to get 2S_n = n(t₁ + ℓ) and finishes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Write the sum forward from $t_1$, and then backward from $\ell$:
+    $$\begin{aligned} S_n &= t_1 + (t_1 + d) + (t_1 + 2d) + \cdots + \ell \\ S_n &= \;\ell\, + (\ell - d) + (\ell - 2d) + \cdots + t_1 \end{aligned}$$
+
+    Add the two lines column by column. The column $k$ places after the first contains $t_1 + kd$ and $\ell - kd$, which add to $t_1 + \ell$, because $kd$ cancels. So all the columns have the same total.
+
+    There are $n$ columns, so $2S_n = n(t_1 + \ell)$, and
+    $$S_n = \frac{n}{2}(t_1 + \ell).$$
+
+- id: meth.sequences.arithmetic-series.how-many-to-reach-a-sum
+  title: "How Many Terms Make the Sum?"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1370
+  responseSkills: { calculation: 1320 }
+  variants:
+    - { L: '5,\; 9,\; 13', a: 5, d: 4, V: 434, q: '2n^2 + 3n - 434 = 0', f: '(n - 14)(2n + 31) = 0', k: 14 }
+    - { L: '7,\; 9,\; 11', a: 7, d: 2, V: 432, q: 'n^2 + 6n - 432 = 0', f: '(n - 18)(n + 24) = 0', k: 18 }
+    - { L: '1,\; 7,\; 13', a: 1, d: 6, V: 1160, q: '3n^2 - 2n - 1160 = 0', f: '(n - 20)(3n + 58) = 0', k: 20 }
+  stem: |
+    The first $n$ terms of the arithmetic sequence ${{L}}, \ldots$ add to {{V}}. Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    With $t_1 = {{a}}$ and $d = {{d}}$,
+    $$\frac{n}{2}\left(2 \times {{a}} + (n - 1) \times {{d}}\right) = {{V}}.$$
+
+    This simplifies to ${{q}}$, which factorizes as ${{f}}$. The other solution is negative, so $n = {{k}}$.
+  verify: |
+    def answers(a, d, V, **rest):
+        total, t, n = 0, a, 0
+        while total < V:
+            total, t, n = total + t, t + d, n + 1
+        assert total == V
+        return {"a": n}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.sequences.arithmetic-series.leave-out-the-multiples
+  title: "Adding the Numbers That Aren't Multiples"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { N: 300, k: 7, m: 42, L: 294, T: 45150, M: 6321, v: 38829 }
+    - { N: 250, k: 6, m: 41, L: 246, T: 31375, M: 5166, v: 26209 }
+    - { N: 400, k: 9, m: 44, L: 396, T: 80200, M: 8910, v: 71290 }
+  stem: |
+    Find the sum of all the whole numbers from 1 to {{N}} that are not multiples of {{k}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Add all the numbers, then take away the multiples of {{k}}.
+
+    **All the numbers:** $\dfrac{ {{N}} }{2}(1 + {{N}}) = {{T}}$.
+
+    **Multiples of {{k}}:** these are ${{k}}, 2 \times {{k}}, \ldots, {{L}}$. Since ${{L}} = {{m}} \times {{k}}$, there are {{m}} of them, and their sum is $\dfrac{ {{m}} }{2}({{k}} + {{L}}) = {{M}}$.
+
+    The answer is ${{T}} - {{M}} = {{v}}$.
+  verify: |
+    def answers(N, k, **rest):
+        return {"a": sum(i for i in range(1, N + 1) if i % k)}
+
+- id: meth.sequences.arithmetic-series.terms-from-a-sum-rule
+  title: "Recovering the Sequence From Its Sums"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Deriving the sum formula"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { s: '3n^2 + 2n', c2: 3, c1: 2, S1: 5, p: '3(n - 1)^2 + 2(n - 1)', q: '3n^2 - 4n + 1', k: '6n - 1' }
+    - { s: '2n^2 - 5n', c2: 2, c1: -5, S1: -3, p: '2(n - 1)^2 - 5(n - 1)', q: '2n^2 - 9n + 7', k: '4n - 7' }
+    - { s: '40n - n^2', c2: -1, c1: 40, S1: 39, p: '40(n - 1) - (n - 1)^2', q: '-n^2 + 42n - 41', k: '41 - 2n' }
+  stem: |
+    The sum of the first $n$ terms of a sequence is $S_n = {{s}}$ for every $n \ge 1$.
+  parts:
+    - id: a
+      prompt: $t_1 =$
+      rating: 1200
+      answer: { type: numeric, key: '{{S1}}' }
+    - id: b
+      prompt: A formula for the $n$th term, $t_n =$
+      rating: 1420
+      answer: { type: expression, key: '{{k}}', vars: { n: { domain: [1, 20] } } }
+  solution: |
+    **(a)** The sum of one term is the first term, so $t_1 = S_1 = {{S1}}$.
+
+    **(b)** The $n$th term is what is added to go from $S_{n-1}$ to $S_n$.
+    $$S_{n-1} = {{p}} = {{q}}.$$
+    $$t_n = S_n - S_{n-1} = ({{s}}) - ({{q}}) = {{k}}.$$
+
+    At $n = 1$ this gives ${{S1}}$, which matches part (a).
+  verify: |
+    def answers(c2, c1, **rest):
+        n = symbols("n")
+        f = c2*n**2 + c1*n
+        return {"a": f.subs(n, 1), "b": expand(f - f.subs(n, n - 1))}
+
+- id: meth.sequences.arithmetic-series.sequence-from-two-sums
+  title: "The Sequence Behind Two Sums"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { m: 5, n: 12, x: 55, y: 300, a: 3, d: 4, h: 11, w: 25, e1: 't_1 + 2d = 11', e2: '2t_1 + 11d = 50', u: 7, z: 28 }
+    - { m: 7, n: 10, x: 154, y: 175, a: 31, d: -3, h: 22, w: '17.5', e1: 't_1 + 3d = 22', e2: '2t_1 + 9d = 35', u: 3, z: -9 }
+    - { m: 9, n: 20, x: 171, y: 820, a: 3, d: 4, h: 19, w: 41, e1: 't_1 + 4d = 19', e2: '2t_1 + 19d = 82', u: 11, z: 44 }
+  stem: |
+    The first {{m}} terms of an arithmetic sequence add to {{x}}, and the first {{n}} terms add to {{y}}.
+  parts:
+    - id: a
+      prompt: $t_1 =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $d =$
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    Use $S_n = \dfrac{n}{2}\left(2t_1 + (n - 1)d\right)$ for both sums, and simplify each equation.
+
+    - $S_{ {{m}} } = {{x}}$ gives ${{e1}}$.
+    - $S_{ {{n}} } = {{y}}$ gives ${{e2}}$.
+
+    Take twice the first equation from the second: ${{u}}d = {{z}}$, so $d = {{d}}$. Substituting back gives $t_1 = {{a}}$.
+  verify: |
+    def answers(m, n, x, y, **rest):
+        T, D = symbols("T D")
+        S = lambda k: sum(T + i*D for i in range(k))
+        s = solve([S(m) - x, S(n) - y], [T, D])
+        return {"a": s[T], "b": s[D]}
+
+- id: meth.sequences.arithmetic-series.loan-with-rising-payments
+  title: "Paying Off a Loan With Rising Payments"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reading: 1410, reasoning: 1440 }
+  words: { who: person }
+  stem: |
+    {{who}} borrows \$5000 from a relative, with no interest. The first monthly payment is \$150, and each payment after that is \$20 more than the one before. The last payment is smaller, so that exactly \$5000 is repaid.
+  parts:
+    - id: a
+      prompt: The number of payments
+      rating: 1430
+      answer: { type: numeric, key: '17' }
+    - id: b
+      prompt: The last payment, in dollars
+      rating: 1450
+      answer: { type: numeric, key: '200' }
+  solution: |
+    **(a)** Without the smaller last payment, the total of $n$ payments would be
+    $$S_n = \frac{n}{2}\left(300 + 20(n - 1)\right) = 10n^2 + 140n.$$
+
+    Solving $10n^2 + 140n = 5000$ gives $n \approx 16.43$ (the other solution is negative). So 16 full payments aren't enough, and a 17th is needed.
+
+    **(b)** After 16 payments the total is $S_{16} = 10 \times 16^2 + 140 \times 16 = 4800$ dollars. The last payment is $5000 - 4800 = 200$ dollars.
+  verify: |
+    def answers():
+        paid, n, p = 0, 0, 150
+        while paid < 5000:
+            last = min(p, 5000 - paid)
+            paid, n, p = paid + last, n + 1, p + 20
+        return {"a": n, "b": last}
+
+- id: meth.sequences.arithmetic-series.greatest-total
+  title: "The Greatest Total of a Falling Sequence"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { L: '50,\; 47,\; 44', a: 50, d: -3, f: '53 - 3n', b: '17.7', k: 17, l: 2, x: -1, v: 442 }
+    - { L: '64,\; 59,\; 54', a: 64, d: -5, f: '69 - 5n', b: '13.8', k: 13, l: 4, x: -1, v: 442 }
+    - { L: '90,\; 83,\; 76', a: 90, d: -7, f: '97 - 7n', b: '13.9', k: 13, l: 6, x: -1, v: 624 }
+  stem: |
+    Find the greatest possible value of $S_n$, the sum of the first $n$ terms of the arithmetic sequence ${{L}}, \ldots$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The total goes up while the terms being added are positive, and goes down once they are negative. So stop at the last positive term.
+
+    The general term is $t_n = {{f}}$. This is positive when $n < {{b}}$ (to 1 decimal place), so the last positive term is $t_{ {{k}} } = {{l}}$. The next term is ${{x}}$.
+
+    The greatest total is
+    $$S_{ {{k}} } = \frac{ {{k}} }{2}({{a}} + {{l}}) = {{v}}.$$
+  verify: |
+    def answers(a, d, **rest):
+        best = total = 0
+        for i in range(200):
+            total += a + i*d
+            best = max(best, total)
+        return {"a": best}
+
+- id: meth.sequences.arithmetic-series.pairs-with-an-odd-count
+  title: "Pairing When There's a Term Left Over"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Deriving the sum formula"
+  rating: 1470
+  responseSkills: { reasoning: 1460, proof: 1460, clarity: 1420 }
+  stem: |
+    A student derives the sum formula by pairing the first term with the last, the second with the second-last, and so on:
+
+    > "Each pair adds to $t_1 + t_n$, and there are $\dfrac{n}{2}$ pairs, so $S_n = \dfrac{n}{2}(t_1 + t_n)$."
+
+    This argument needs $n$ to be even. When $n$ is odd, one term has no partner. Prove that the formula is still true when $n$ is odd, by completing the pairing argument.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: middle, description: "Identifies which term is left over (the middle term) and counts the (n − 1)/2 pairs", points: 1, dimension: reasoning }
+          - { id: value, description: "Shows the middle term equals (t₁ + t_n)/2, using the common difference", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds the pairs and the middle term to get n(t₁ + t_n)/2", points: 1, dimension: proof }
+          - { id: clear, description: "Explains the steps clearly", points: 1, dimension: clarity }
+  solution: |
+    When $n$ is odd, the middle term is left over, and the other $n - 1$ terms make $\dfrac{n - 1}{2}$ pairs. Each pair adds to $t_1 + t_n$.
+
+    **The middle term.** It is the same number of steps, say $k$, after $t_1$ as it is before $t_n$. So it equals both $t_1 + kd$ and $t_n - kd$. Adding these, twice the middle term is $t_1 + t_n$, and
+    $$\text{middle term} = \frac{t_1 + t_n}{2}.$$
+
+    So the middle term is worth exactly half a pair.
+
+    **The total.**
+    $$S_n = \frac{n - 1}{2}(t_1 + t_n) + \frac{1}{2}(t_1 + t_n) = \frac{n}{2}(t_1 + t_n).$$
+
+    So the formula is true for odd $n$ as well.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.sequences.arithmetic-series.equal-sums-either-side
+  title: "The House With Equal Sums on Both Sides"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540, reading: 1510 }
+  variants:
+    - { N: 49, T: 1225, k: 35 }
+    - { N: 288, T: 41616, k: 204 }
+  stem: |
+    The houses on one side of a street are numbered 1, 2, 3, …, {{N}}. For one house, the numbers of all the houses before it add to the same total as the numbers of all the houses after it. What is the number of that house?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let the house be number $x$.
+
+    **Before it:** $1 + 2 + \cdots + (x - 1) = \dfrac{(x - 1)x}{2}$.
+
+    **After it:** the total of all the numbers, less those up to and including $x$. The total is $\dfrac{ {{N}} }{2}(1 + {{N}}) = {{T}}$, so this is ${{T}} - \dfrac{x(x + 1)}{2}$.
+
+    Set them equal:
+    $$\frac{x(x - 1)}{2} + \frac{x(x + 1)}{2} = {{T}}, \qquad \text{so} \qquad x^2 = {{T}}.$$
+
+    Since $x > 0$, $x = {{k}}$.
+  verify: |
+    def answers(N, **rest):
+        hits = [x for x in range(2, N) if sum(range(1, x)) == sum(range(x + 1, N + 1))]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.sequences.arithmetic-series.polygon-angles
+  title: "A Polygon With Angles in Sequence"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    The interior angles of a polygon, in order of size, form an arithmetic sequence. The smallest is 120° and the common difference is 5°. Every interior angle is less than 180°.
+
+    How many sides does the polygon have? The interior angles of a polygon with $n$ sides add to $180(n - 2)$ degrees.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '9' }
+  solution: |
+    Write the sum of the $n$ angles in two ways:
+    $$\frac{n}{2}\left(240 + 5(n - 1)\right) = 180(n - 2).$$
+
+    Multiply by 2 and expand: $5n^2 + 235n = 360n - 720$. So $5n^2 - 125n + 720 = 0$, and dividing by 5,
+    $$n^2 - 25n + 144 = (n - 9)(n - 16) = 0.$$
+
+    Both solutions are positive whole numbers, so test the largest angle, $120 + 5(n - 1)$.
+
+    - If $n = 16$, it is $195°$, which is not less than $180°$. Reject this.
+    - If $n = 9$, it is $160°$, which is allowed.
+
+    The polygon has 9 sides.
+  verify: |
+    def answers():
+        ok = [n for n in range(3, 200) if sum(120 + 5*i for i in range(n)) == 180*(n - 2) and 120 + 5*(n - 1) < 180]
+        assert len(ok) == 1
+        return {"a": ok[0]}
+
+- id: meth.sequences.arithmetic-series.odd-and-even-positions
+  title: "Adding the Odd and Even Positions"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    An arithmetic sequence has an odd number of terms. The terms in odd positions (first, third, …, last) add to 132. The terms in even positions add to 121.
+  parts:
+    - id: a
+      prompt: The middle term of the whole sequence
+      rating: 1600
+      answer: { type: numeric, key: '11' }
+    - id: b
+      prompt: The number of terms
+      rating: 1590
+      answer: { type: numeric, key: '23' }
+  solution: |
+    Let there be $m$ terms in even positions. Then there are $m + 1$ in odd positions, since the sequence starts and ends on an odd position.
+
+    Each of these smaller lists is itself arithmetic, with common difference $2d$. A sum is the number of terms multiplied by the average of the first and last.
+
+    - The odd positions start at $t_1$ and end at the last term. The average of these is the middle term, $M$. So $(m + 1)M = 132$.
+    - The even positions start one step after $t_1$ and end one step before the last term. The extra $d$ and the missing $d$ cancel, so the average is $M$ again. So $mM = 121$.
+
+    **(a)** Subtract: $M = 132 - 121 = 11$.
+
+    **(b)** Then $m = 121 \div 11 = 11$, and the number of terms is $2m + 1 = 23$.
+  verify: |
+    def answers():
+        M, m = symbols("M m", positive=True)
+        # Build the sequence around its middle term, with any difference D.
+        D = symbols("D")
+        found = []
+        for terms in range(3, 101, 2):
+            seq = [M + (i - (terms - 1)//2)*D for i in range(terms)]
+            odd, even = expand(sum(seq[0::2])), expand(sum(seq[1::2]))
+            s = solve(odd - 132, M)[0]
+            if simplify(even.subs(M, s) - 121) == 0:
+                found.append((s, terms))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+- id: meth.sequences.arithmetic-series.two-equal-totals
+  title: "Two Equal Totals"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570 }
+  stem: |
+    For an arithmetic sequence, $S_p = S_q$, where $p$ and $q$ are different positive whole numbers. Prove that $S_{p+q} = 0$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: equation, description: "Turns S_p = S_q into an equation in t₁, d, p and q", points: 1, dimension: reasoning }
+          - { id: factor, description: "Finds p − q as a factor (e.g. (p − q)(2t₁ + (p + q − 1)d) = 0)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Uses p ≠ q to conclude the other factor is 0", points: 1, dimension: proof }
+          - { id: conclude, description: "Recognizes that factor in the formula for S_(p+q) and concludes it is 0", points: 1, dimension: proof }
+  solution: |
+    Write both sums with the formula and multiply by 2:
+    $$p\left(2t_1 + (p - 1)d\right) = q\left(2t_1 + (q - 1)d\right).$$
+
+    Move everything to one side and collect the parts with $t_1$ and with $d$:
+    $$2t_1(p - q) + d\left(p^2 - q^2 - (p - q)\right) = 0.$$
+
+    Since $p^2 - q^2 = (p - q)(p + q)$, there is a common factor of $p - q$:
+    $$(p - q)\left(2t_1 + (p + q - 1)d\right) = 0.$$
+
+    Because $p \ne q$, the other factor must be 0: $2t_1 + (p + q - 1)d = 0$. Then
+    $$S_{p+q} = \frac{p + q}{2}\left(2t_1 + (p + q - 1)d\right) = \frac{p + q}{2} \times 0 = 0.$$
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.sequences.arithmetic-series.torn-out-leaf
+  title: "The Page Numbers Left After a Leaf Is Torn Out"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1700
+  requiresCalculator: true
+  responseSkills: { calculation: 1650, reasoning: 1690, reading: 1660 }
+  stem: |
+    The pages of a book are numbered 1, 2, 3, and so on. Pages 1 and 2 are the two sides of the first sheet, pages 3 and 4 are the two sides of the second sheet, and so on. One sheet with a number on both sides is torn out. The numbers on the pages that are left add to 2400.
+  parts:
+    - id: a
+      prompt: The number of the last page in the book
+      answer: { type: numeric, key: '69' }
+    - id: b
+      prompt: The smaller page number on the sheet that was torn out
+      answer: { type: numeric, key: '7' }
+  solution: |
+    Let the last page be $n$, and let the torn sheet have pages $2k - 1$ and $2k$. Their sum is $4k - 1$, so
+    $$\frac{n(n + 1)}{2} - (4k - 1) = 2400.$$
+
+    **Limit $n$.** Some number was removed, so $\dfrac{n(n + 1)}{2} > 2400$. A calculator gives $n > 68.8$, so $n \ge 69$.
+
+    The two torn pages are at most $n - 1$ and $n$, so at most $2n - 1$ was removed. The rest, pages 1 to $n - 2$, add to at most 2400:
+    $$\frac{(n - 2)(n - 1)}{2} \le 2400.$$
+    This gives $n - 2 \le 68.8$, so $n \le 70$.
+
+    **Test the two values.**
+
+    - $n = 69$: the total is 2415, so 15 was removed. Then $4k - 1 = 15$ and $k = 4$, which is pages 7 and 8.
+    - $n = 70$: the total is 2485, so 85 was removed. Then $4k = 86$, and $k$ isn't a whole number. Reject this.
+
+    The last page is 69, and pages 7 and 8 were torn out.
+  verify: |
+    def answers():
+        found = [(n, 2*k - 1) for n in range(2, 300) for k in range(1, n//2 + 1) if n*(n + 1)//2 - (4*k - 1) == 2400]
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+- id: meth.sequences.arithmetic-series.triangle-of-odd-numbers
+  title: "A Triangle of Odd Numbers"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    The odd numbers are written in a triangle, with $n$ numbers in row $n$:
+    $$\begin{array}{c} 1 \\ 3 \quad 5 \\ 7 \quad 9 \quad 11 \\ 13 \quad 15 \quad 17 \quad 19 \\ \vdots \end{array}$$
+  parts:
+    - id: a
+      prompt: Prove that the numbers in row $n$ add to $n^3$.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: count, description: "Counts the odd numbers used before row n, or up to its end (e.g. 1 + 2 + … + (n − 1) = n(n − 1)/2)", points: 1, dimension: reasoning }
+          - { id: ends, description: "Finds the first (or last) number of row n in general (e.g. n² − n + 1)", points: 1, dimension: reasoning }
+          - { id: sum, description: "Adds the row as an arithmetic series with n terms and difference 2, reaching n³", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out for a general row", points: 1, dimension: clarity }
+    - id: b
+      prompt: Use the triangle to prove that $1^3 + 2^3 + 3^3 + \cdots + n^3 = \left(\dfrac{n(n + 1)}{2}\right)^2$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: link, description: "Sees the sum of cubes as the sum of all the numbers in the first n rows", points: 1, dimension: proof }
+          - { id: total-count, description: "Counts n(n + 1)/2 odd numbers in those rows", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that the first N odd numbers add to N², and concludes", points: 1, dimension: proof }
+  solution: |
+    The $N$th odd number is $1 + 2(N - 1) = 2N - 1$.
+
+    **(a)** Before row $n$ there are $n - 1$ rows, containing
+    $$1 + 2 + \cdots + (n - 1) = \frac{n(n - 1)}{2}$$
+    numbers. So the first number in row $n$ is the odd number in position $\dfrac{n(n - 1)}{2} + 1$:
+    $$2\left(\frac{n(n - 1)}{2} + 1\right) - 1 = n^2 - n + 1.$$
+
+    Row $n$ is an arithmetic series with this first term, common difference 2 and $n$ terms. Its sum is
+    $$\frac{n}{2}\left(2(n^2 - n + 1) + 2(n - 1)\right) = \frac{n}{2} \times 2n^2 = n^3.$$
+
+    **(b)** By part (a), $1^3 + 2^3 + \cdots + n^3$ is the sum of every number in the first $n$ rows. Those rows contain
+    $$N = 1 + 2 + \cdots + n = \frac{n(n + 1)}{2}$$
+    numbers, and they are the first $N$ odd numbers.
+
+    The first $N$ odd numbers run from 1 to $2N - 1$, so they add to $\dfrac{N}{2}(1 + 2N - 1) = N^2$. So
+    $$1^3 + 2^3 + \cdots + n^3 = N^2 = \left(\frac{n(n + 1)}{2}\right)^2.$$
+
+- id: meth.sequences.arithmetic-series.consecutive-sums-and-powers-of-two
+  title: "Powers of 2 and Consecutive Sums"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750 }
+  stem: |
+    Many numbers can be written as a sum of two or more consecutive positive whole numbers. For example, $15 = 7 + 8 = 4 + 5 + 6 = 1 + 2 + 3 + 4 + 5$.
+
+    Prove that no power of 2 ($2, 4, 8, 16, \ldots$) can be written this way.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: setup, description: "Assumes a power of 2 is a sum of n ≥ 2 consecutive positive whole numbers and writes the sum in general (e.g. 2^k = n(2a + n − 1)/2)", points: 1, dimension: proof }
+          - { id: product, description: "Writes a power of 2 as a product of two whole numbers (e.g. 2^(k+1) = n(2a + n − 1))", points: 1, dimension: reasoning }
+          - { id: parity, description: "Shows that one of the two factors is odd (e.g. they differ by 2a − 1, which is odd)", points: 1, dimension: reasoning }
+          - { id: size, description: "Shows that both factors are greater than 1", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Concludes: a power of 2 has no odd factor greater than 1, so this is impossible", points: 1, dimension: proof }
+  solution: |
+    Suppose a power of 2, say $2^k$, is the sum of $n$ consecutive whole numbers starting at $a$, where $n \ge 2$ and $a \ge 1$. This is an arithmetic series with $d = 1$, so
+    $$2^k = \frac{n}{2}\left(2a + n - 1\right), \qquad \text{which gives} \qquad 2^{k+1} = n(2a + n - 1).$$
+
+    **One factor is odd.** The factors $n$ and $2a + n - 1$ differ by $2a - 1$, which is odd. Two whole numbers with an odd difference can't both be even, so one of them is odd.
+
+    **Both factors are greater than 1.** We have $n \ge 2$. Also $2a + n - 1 \ge 2 + 2 - 1 = 3$.
+
+    So $2^{k+1}$ has an odd factor greater than 1. But $2^{k+1}$ is a product of 2s only, so its only odd factor is 1. This is a contradiction, so no power of 2 can be written as a sum of two or more consecutive positive whole numbers.
