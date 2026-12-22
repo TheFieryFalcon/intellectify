@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 16:22 UTC
+Claim: 2026-12-22 16:24 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -21,15 +21,39 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit3/integrals/area-sums` | 3 | 0 | done |
 | `unit3/integrals/definite-integrals` | 3 | 0 | done |
 | `unit3/integrals/exp-trig-integrals` | 3 | 0 | done |
-| `unit3/integrals/fundamental-theorem` | 3 |  | todo |
-| `unit3/integrals/initial-conditions` | 3 |  | todo |
-| `unit3/integrals/total-change` | 3 |  | todo |
-| `unit4/logarithms/log-equations` | 3 |  | todo |
-| `unit4/logarithms/log-graphs` | 3 |  | todo |
-| `unit4/logarithms/log-laws` | 3 |  | todo |
-| `unit4/logarithms/log-models` | 3 |  | todo |
-| `unit4/logarithms/log-scales` | 3 |  | todo |
-| `unit4/logarithms/natural-log` | 3 |  | todo |
+| `unit3/integrals/fundamental-theorem` | 3 | 0 | done |
+| `unit3/integrals/initial-conditions` | 3 | 0 | done |
+| `unit3/integrals/total-change` | 3 | 0 | done |
+| `unit4/logarithms/log-equations` | 3 | 1 | todo |
+| `unit4/logarithms/log-graphs` | 3 | 0 | done |
+| `unit4/logarithms/log-laws` | 3 | 0 | done |
+| `unit4/logarithms/log-models` | 3 | 1 | done |
+| `unit4/logarithms/log-scales` | 3 | 1 | todo |
+| `unit4/logarithms/natural-log` | 3 | 0 | done |
+| `unit3/integrals/areas` | 3 |  | todo |
+| `unit3/integrals/kinematics` | 3 |  | todo |
+| `unit3/discrete/bernoulli` | 3 |  | todo |
+| `unit3/discrete/binomial` | 3 |  | todo |
+| `unit3/discrete/binomial-problems` | 3 |  | todo |
+| `unit3/discrete/expectation` | 3 |  | todo |
+| `unit3/discrete/linear-changes` | 3 |  | todo |
+| `unit3/discrete/random-variables` | 3 |  | todo |
+| `unit3/reviews/further-differentiation-challenge` | 9 |  | todo |
+| `unit3/reviews/integrals-challenge` | 9 |  | todo |
+| `unit3/reviews/discrete-challenge` | 9 |  | todo |
+| `unit4/logarithms/ln-calculus` | 4 | 1 | done |
+| `unit4/logarithms/ln-problems` | 3 |  | todo |
+| `unit4/continuous/pdfs` | 3 |  | todo |
+| `unit4/continuous/expectation` | 3 |  | todo |
+| `unit4/continuous/normal` | 3 |  | todo |
+| `unit4/continuous/normal-probabilities` | 3 |  | todo |
+| `unit4/proportions/sampling` | 3 |  | todo |
+| `unit4/proportions/sample-proportions` | 3 |  | todo |
+| `unit4/proportions/confidence-intervals` | 3 |  | todo |
+| `unit4/proportions/margin-of-error` | 3 |  | todo |
+| `unit4/reviews/logarithms-challenge` | 8 |  | todo |
+| `unit4/reviews/continuous-challenge` | 6 |  | todo |
+| `unit4/reviews/proportions-challenge` | 6 |  | todo |
 
 ## Eased
 
@@ -45,6 +69,8 @@ One row per question changed. No row, no change.
 | `meth.logarithms.log-models.one-heavy-coin` | Trick: a famous puzzle | not recorded |
 | `meth.further-differentiation.combined-rules.e-to-the-pi` | Trick: a famous puzzle, and nothing suggests replacing π by x to get a function | `spec.functions.inverses.cubic-one-to-one-condition` |
 | `meth.integrals.antidifferentiation.when-the-false-product-rule-works` | Beyond the course: it ends in an equation linking F to F′, and nothing suggests how to solve it | `spec.trigonometry.reciprocal.telescoping-cosecants` |
+| `meth.logarithms.log-equations.root-in-one-base` | Stacked: name the common value and write both sides as powers, then divide so that one side always decreases | `spec.functions.inverses.cubic-one-to-one-condition` |
+| `meth.logarithms.log-scales.scale-that-must-be-logarithmic` | Stacked: turn the design into f(kx) = f(k) + f(x), then find f of a root by raising it to a power | `spec.real-complex.induction.threes-and-fives` |
 
 ## Needs the Owner
 
