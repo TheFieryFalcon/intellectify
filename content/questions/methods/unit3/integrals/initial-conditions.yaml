@@ -1,0 +1,582 @@
+# Families of curves and initial conditions (3.2.8–3.2.9): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.initial-conditions.exponential-with-a-start
+  title: "The Exponential Function With a Given Start"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1210
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { G: '6*exp(2*x)', g: '6e^{2x}', F: '3e^{2x}', s: 3, v: 5, c: 2, k: '3e^{2x} + 2' }
+    - { G: '8*exp(-4*x)', g: '8e^{-4x}', F: '-2e^{-4x}', s: -2, v: 7, c: 9, k: '-2e^{-4x} + 9' }
+    - { G: '15*exp(3*x)', g: '15e^{3x}', F: '5e^{3x}', s: 5, v: 1, c: -4, k: '5e^{3x} - 4' }
+    - { G: '-10*exp(-2*x)', g: '-10e^{-2x}', F: '5e^{-2x}', s: 5, v: 6, c: 1, k: '5e^{-2x} + 1' }
+  stem: |
+    Find $f(x)$ if $f'(x) = {{g}}$ and $f(0) = {{v}}$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    Integrate: $f(x) = {{F}} + c$.
+
+    At $x = 0$ the exponential is 1, so ${{v}} = {{s}} + c$ and $c = {{c}}$. So $f(x) = {{k}}$.
+  verify: |
+    def answers(G, v, **rest):
+        x = symbols("x")
+        F = integrate(sympify(G), x)
+        return {"a": F + v - F.subs(x, 0)}
+
+- id: meth.integrals.initial-conditions.same-gradient-different-height
+  title: "Two Curves From the Same Family"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1170
+  responseSkills: { calculation: 1120, reasoning: 1160 }
+  variants:
+    - { a: 2, p: 5, q: 9, b: 7, r: 1, d: 4, k: 5 }
+    - { a: 0, p: 8, q: 2, b: 3, r: 20, d: -6, k: 14 }
+    - { a: -1, p: -4, q: 3, b: 5, r: -10, d: 7, k: -3 }
+  stem: |
+    Two curves have the same gradient, $\dfrac{dy}{dx} = g(x)$, for every real $x$. The first passes through $({{a}}, {{p}})$ and $({{b}}, {{r}})$. The second passes through $({{a}}, {{q}})$. Find the height of the second curve at $x = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The two curves are in the same family, so they are the same vertical distance apart everywhere.
+
+    At $x = {{a}}$, the second curve's height minus the first's is ${{q}} - ({{p}}) = {{d}}$. At $x = {{b}}$ it is the same, so the height is ${{r}} + ({{d}}) = {{k}}$.
+  verify: |
+    def answers(a, p, q, b, r, **rest):
+        x, m = symbols("x m")
+        f = p + (x - a)*Rational(r - p, b - a) + m*(x - a)*(x - b)
+        g = f + q - f.subs(x, a)
+        return {"a": simplify(g.subs(x, b))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.initial-conditions.root-and-reciprocal-start
+  title: "A Curve With a Root in Its Gradient"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { G: '3*sqrt(x) - 8/x**2', g: '3\sqrt{x} - \frac{8}{x^2}', F: '2x^{\frac{3}{2}} + \frac{8}{x}', X: 4, Y: 10, s: 18, c: -8, k: '2x^{\frac{3}{2}} + \frac{8}{x} - 8' }
+    - { G: '4/sqrt(x) + 1', g: '\frac{4}{\sqrt{x}} + 1', F: '8\sqrt{x} + x', X: 9, Y: 30, s: 33, c: -3, k: '8\sqrt{x} + x - 3' }
+    - { G: '5*x*sqrt(x) - 2', g: '5x\sqrt{x} - 2', F: '2x^{\frac{5}{2}} - 2x', X: 4, Y: 60, s: 56, c: 4, k: '2x^{\frac{5}{2}} - 2x + 4' }
+  stem: |
+    For $x > 0$, a curve has $\dfrac{dy}{dx} = {{g}}$ and passes through $({{X}}, {{Y}})$. Find its equation.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 5] } } }
+  solution: |
+    Write the gradient as powers of $x$ and integrate: $y = {{F}} + c$.
+
+    At $x = {{X}}$, ${{F}} = {{s}}$. So ${{Y}} = {{s}} + c$ and $c = {{c}}$. The equation is $y = {{k}}$.
+  verify: |
+    def answers(G, X, Y, **rest):
+        x = symbols("x", positive=True)
+        F = integrate(sympify(G, locals={"x": x}), x)
+        return {"a": F + Y - F.subs(x, X)}
+
+- id: meth.integrals.initial-conditions.trigonometric-gradient
+  title: "A Trigonometric Gradient and One Point"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { G: '6*sin(2*x)', g: '6\sin 2x', F: '-3\cos 2x', X: '\frac{\pi}{2}', XX: 'pi/2', s: 3, Y: 8, c: 5, k: '-3\cos 2x + 5' }
+    - { G: '12*cos(3*x)', g: '12\cos 3x', F: '4\sin 3x', X: '\frac{\pi}{6}', XX: 'pi/6', s: 4, Y: 1, c: -3, k: '4\sin 3x - 3' }
+    - { G: 'sin(x/2)', g: '\sin\frac{x}{2}', F: '-2\cos\frac{x}{2}', X: '\frac{2\pi}{3}', XX: '2*pi/3', s: -1, Y: 6, c: 7, k: '-2\cos\frac{x}{2} + 7' }
+  stem: |
+    Find $f(x)$ if $f'(x) = {{g}}$ and $f\left({{X}}\right) = {{Y}}$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    Integrate, dividing by the coefficient of $x$: $f(x) = {{F}} + c$.
+
+    At $x = {{X}}$, ${{F}} = {{s}}$. So ${{Y}} = {{s}} + c$ and $c = {{c}}$. So $f(x) = {{k}}$.
+  verify: |
+    def answers(G, XX, Y, **rest):
+        x = symbols("x")
+        F = integrate(sympify(G), x)
+        return {"a": F + Y - F.subs(x, sympify(XX))}
+
+- id: meth.integrals.initial-conditions.integrate-twice
+  title: "Integrating Twice With Two Conditions"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1370
+  responseSkills: { calculation: 1320 }
+  variants:
+    - { H: '12*x + 4*exp(-x)', h: '12x + 4e^{-x}', a: 1, b: 9, g: '6x^2 - 4e^{-x}', c: 5, f: '2x^3 + 4e^{-x} + 5x', d: 5, k: '2x^3 + 4e^{-x} + 5x + 5', sa: -4, sb: 4 }
+    - { H: '9*sin(3*x) - 2', h: '9\sin 3x - 2', a: 4, b: 1, g: '-3\cos 3x - 2x', c: 7, f: '-\sin 3x - x^2 + 7x', d: 1, k: '-\sin 3x - x^2 + 7x + 1', sa: -3, sb: 0 }
+    - { H: '8*cos(2*x) + 6*x', h: '8\cos 2x + 6x', a: -5, b: 3, g: '4\sin 2x + 3x^2', c: -5, f: '-2\cos 2x + x^3 - 5x', d: 5, k: '-2\cos 2x + x^3 - 5x + 5', sa: 0, sb: -2 }
+  stem: |
+    Find $f(x)$ if $f''(x) = {{h}}$, $f'(0) = {{a}}$ and $f(0) = {{b}}$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1, 2] } } }
+  solution: |
+    Integrate once: $f'(x) = {{g}} + c$. At $x = 0$ this is ${{sa}} + c = {{a}}$, so $c = {{c}}$.
+
+    Integrate again, with the constant in place: $f(x) = {{f}} + d$. At $x = 0$ this is ${{sb}} + d = {{b}}$, so $d = {{d}}$.
+
+    So $f(x) = {{k}}$.
+  verify: |
+    def answers(H, a, b, **rest):
+        x = symbols("x")
+        g = integrate(sympify(H), x)
+        g = g + a - g.subs(x, 0)
+        f = integrate(expand(g), x)
+        return {"a": f + b - f.subs(x, 0)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.initial-conditions.constant-from-a-greatest-value
+  title: "The Constant From a Greatest Value"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { G: '6*sin(3*x)', g: '6\sin 3x', F: '-2\cos 3x', A: 2, M: 7, c: 5, q: 3 }
+    - { G: '20*cos(4*x)', g: '20\cos 4x', F: '5\sin 4x', A: 5, M: 3, c: -2, q: -7 }
+    - { G: '2*sin(x/3)', g: '2\sin\frac{x}{3}', F: '-6\cos\frac{x}{3}', A: 6, M: 10, c: 4, q: -2 }
+  stem: |
+    A function has $f'(x) = {{g}}$ for every real $x$, and its greatest value is ${{M}}$. Find its least value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    Integrate: $f(x) = {{F}} + c$.
+
+    The first term goes from $-{{A}}$ to ${{A}}$. So the greatest value of $f$ is ${{A}} + c$ and the least is $-{{A}} + c$.
+
+    Since ${{A}} + c = {{M}}$, $c = {{c}}$, and the least value is $-{{A}} + ({{c}}) = {{q}}$.
+  verify: |
+    def answers(G, M, **rest):
+        x = symbols("x", real=True)
+        F = integrate(sympify(G, locals={"x": x}), x)
+        r = [F.subs(x, j*pi/8) for j in range(0, 49)]
+        hi, lo = max(r, key=N), min(r, key=N)
+        return {"a": simplify(lo + M - hi)}
+
+- id: meth.integrals.initial-conditions.tangent-at-the-inflection
+  title: "Starting From the Tangent at a Point of Inflection"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Working back from the second derivative"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1480 }
+  variants:
+    - { H: '6*x - 12', h: '6x - 12', l: '3x + 1', L: '3*x + 1', p: 2, m: 3, y: 7, g: '3x^2 - 12x', c: 15, f: 'x^3 - 6x^2 + 15x', d: -7, k: 'x^3 - 6x^2 + 15x - 7' }
+    - { H: '12*x + 12', h: '12x + 12', l: '5 - 2x', L: '5 - 2*x', p: -1, m: -2, y: 7, g: '6x^2 + 12x', c: 4, f: '2x^3 + 6x^2 + 4x', d: 7, k: '2x^3 + 6x^2 + 4x + 7' }
+    - { H: '6 - 6*x', h: '6 - 6x', l: '4x - 3', L: '4*x - 3', p: 1, m: 4, y: 1, g: '6x - 3x^2', c: 1, f: '3x^2 - x^3 + x', d: -2, k: '3x^2 - x^3 + x - 2' }
+  stem: |
+    A curve $y = f(x)$ has $f''(x) = {{h}}$. The tangent at its point of inflection is $y = {{l}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 3] } } }
+  solution: |
+    The point of inflection is where $f''(x) = 0$, at $x = {{p}}$. There the curve and its tangent have the same gradient and the same height. So $f'({{p}}) = {{m}}$, and from the equation of the tangent $f({{p}}) = {{y}}$.
+
+    Integrate once: $f'(x) = {{g}} + c$. Since $f'({{p}}) = {{m}}$, $c = {{c}}$.
+
+    Integrate again: $f(x) = {{f}} + d$. Since $f({{p}}) = {{y}}$, $d = {{d}}$.
+
+    So $f(x) = {{k}}$.
+  verify: |
+    def answers(H, L, **rest):
+        x, c, d = symbols("x c d")
+        h, l = sympify(H), sympify(L)
+        p = solve(h, x)[0]
+        f = integrate(integrate(h, x) + c, x) + d
+        s = solve([diff(f, x).subs(x, p) - diff(l, x), f.subs(x, p) - l.subs(x, p)], [c, d])
+        return {"a": f.subs(s)}
+
+- id: meth.integrals.initial-conditions.cooling-toward-the-room
+  title: "The Temperature a Drink Settles To"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1430 }
+  variants:
+    - { r: 6, k: 10, A: 60, T0: 80, R: 20 }
+    - { r: 3, k: 25, A: 75, T0: 90, R: 15 }
+    - { r: 4, k: 12, A: 48, T0: 73, R: 25 }
+    - { r: 5, k: 14, A: 70, T0: 88, R: 18 }
+  stem: |
+    A hot drink is at {{T0}} °C when it is poured. After $t$ minutes its temperature $T$ °C is changing at a rate of $\dfrac{dT}{dt} = -{{r}}e^{-\frac{t}{ {{k}} }}$ °C per minute. What temperature, in °C, does the drink get closer and closer to?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{R}}' }
+  solution: |
+    Integrate. Dividing by $-\dfrac{1}{ {{k}} }$ is the same as multiplying by $-{{k}}$:
+    $$T = {{A}}e^{-\frac{t}{ {{k}} }} + c.$$
+
+    When $t = 0$, $T = {{T0}}$ and the exponential is 1. So ${{T0}} = {{A}} + c$ and $c = {{R}}$.
+
+    As $t$ grows, the exponential gets close to 0, so $T$ gets close to $c$. The drink gets closer and closer to {{R}} °C.
+  verify: |
+    def answers(r, k, T0, **rest):
+        t = symbols("t", positive=True)
+        F = integrate(-r*exp(-t/k), t)
+        T = F + T0 - F.subs(t, 0)
+        return {"a": limit(T, t, oo)}
+
+- id: meth.integrals.initial-conditions.highest-point-of-a-hump
+  title: "Raising a Hump to a Given Height"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Families of curves"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, synthesis: 1490 }
+  variants:
+    - { n: 1, H: 3, h: '3', F: 'xe^{-x}', g: '(1 - x)e^{-x}', p: 1, m: 'e^{-1}', k: 'xe^{-x} + 3 - e^{-1}' }
+    - { n: 2, H: 5, h: '5', F: 'xe^{-2x}', g: '(1 - 2x)e^{-2x}', p: '\frac{1}{2}', m: '\frac{1}{2}e^{-1}', k: 'xe^{-2x} + 5 - \frac{1}{2}e^{-1}' }
+    - { n: 3, H: 2, h: '2', F: 'xe^{-3x}', g: '(1 - 3x)e^{-3x}', p: '\frac{1}{3}', m: '\frac{1}{3}e^{-1}', k: 'xe^{-3x} + 2 - \frac{1}{3}e^{-1}' }
+  stem: |
+    Differentiate ${{F}}$. Then find $f(x)$, given that $f'(x) = {{g}}$ and the greatest value of $f(x)$ is exactly ${{h}}$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1, 2] } } }
+  solution: |
+    By the product and chain rules, the derivative of ${{F}}$ is ${{g}}$. That is $f'(x)$, so
+    $$f(x) = {{F}} + c.$$
+
+    The exponential is always positive, so $f'(x) = 0$ only at $x = {{p}}$. The gradient is positive before this and negative after it, so $f$ has its greatest value there.
+
+    At $x = {{p}}$, ${{F}} = {{m}}$. So ${{m}} + c = {{h}}$ and $c = {{h}} - {{m}}$. So
+    $$f(x) = {{k}}.$$
+  verify: |
+    def answers(n, H, **rest):
+        x = symbols("x", real=True)
+        F = x*exp(-n*x)
+        p = solve(diff(F, x), x)[0]
+        assert diff(F, x, 2).subs(x, p) < 0
+        return {"a": F + H - F.subs(x, p)}
+
+- id: meth.integrals.initial-conditions.constant-second-derivative
+  title: "The Arch With a Constant Second Derivative"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1450
+  responseSkills: { calculation: 1400, reading: 1410 }
+  variants:
+    - { w: 4, H: 8, m: 2, k: -4 }
+    - { w: 10, H: 5, m: 5, k: '-\frac{2}{5}' }
+    - { w: 6, H: 9, m: 3, k: -2 }
+    - { w: 8, H: 4, m: 4, k: '-\frac{1}{2}' }
+  stem: |
+    The curve $y = f(x)$ is an arch. It meets the $x$-axis at $x = 0$ and $x = {{w}}$, and its highest point is at a height of ${{H}}$. Its second derivative is the same number, $k$, everywhere. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Integrate $f''(x) = k$ twice: $f'(x) = kx + c$ and $f(x) = \dfrac{kx^2}{2} + cx + d$.
+
+    Since $f(0) = 0$, $d = 0$. Since $f({{w}}) = 0$, $\dfrac{k \times {{w}}^2}{2} + {{w}}c = 0$, so $c = -\dfrac{ {{w}}k}{2} = -{{m}}k$.
+
+    So $f'(x) = k(x - {{m}})$, and the highest point is at $x = {{m}}$. Its height is
+    $$\frac{k \times {{m}}^2}{2} - {{m}}k \times {{m}} = -\frac{ {{m}}^2k}{2} = {{H}}.$$
+
+    So $k = {{k}}$.
+  verify: |
+    def answers(w, H, **rest):
+        x, k, c, d = symbols("x k c d")
+        f = k*x**2/2 + c*x + d
+        s = solve([f.subs(x, 0), f.subs(x, w)], [c, d])
+        f = f.subs(s)
+        p = solve(diff(f, x), x)[0]
+        return {"a": solve(f.subs(x, p) - H, k)[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.initial-conditions.two-branches-two-constants
+  title: "One Gradient, Two Separate Pieces"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { A: 1, g: '\frac{1}{x^2}', F: '-\frac{1}{x}', p: 2, q: 5, c1: 3, c2: 4, s1: -1, s2: 1, k: 7, v1: '-\frac{1}{2} + 3 = \frac{5}{2}', v2: '\frac{1}{2} + 4 = \frac{9}{2}' }
+    - { A: 4, g: '\frac{4}{x^2}', F: '-\frac{4}{x}', p: 1, q: 6, c1: 5, c2: 2, s1: -4, s2: 4, k: 7, v1: '-2 + 5 = 3', v2: '2 + 2 = 4' }
+    - { A: 2, g: '\frac{2}{x^2}', F: '-\frac{2}{x}', p: 3, q: -4, c1: 5, c2: -6, s1: -2, s2: 2, k: -1, v1: '-1 + 5 = 4', v2: '1 - 6 = -5' }
+  stem: |
+    A function $f$ is defined for every $x$ except 0. It has $f'(x) = {{g}}$, $f(1) = {{p}}$ and $f(-1) = {{q}}$. Find $f(2) + f(-2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Integrating gives ${{F}} + c$. But one constant can't satisfy both conditions: $f(1) = {{p}}$ needs ${{s1}} + c = {{p}}$, and $f(-1) = {{q}}$ needs ${{s2}} + c = {{q}}$.
+
+    That isn't a mistake. The graph is in two separate pieces, because $f$ isn't defined at 0. Moving one piece up or down doesn't change any gradient, so each piece can have its own constant.
+    - For $x > 0$: $c = {{c1}}$, so $f(2) = {{v1}}$.
+    - For $x < 0$: $c = {{c2}}$, so $f(-2) = {{v2}}$.
+
+    So $f(2) + f(-2) = {{k}}$.
+  verify: |
+    def answers(A, p, q, **rest):
+        x = symbols("x")
+        F = -A/x
+        assert simplify(diff(F, x) - A/x**2) == 0
+        right = F + p - F.subs(x, 1)
+        left = F + q - F.subs(x, -1)
+        return {"a": right.subs(x, 2) + left.subs(x, -2)}
+
+- id: meth.integrals.initial-conditions.gradient-that-changes-rule
+  title: "A Gradient That Changes Its Rule"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { G: '6*x', H: '12', g: '6x', h: '12', a: 2, v: 1, F: '3x^2', c: 1, m: 13, K: '12x', d: -11, X: 5, k: 49 }
+    - { G: '2*x', H: '8*exp(4 - x)', g: '2x', h: '8e^{4 - x}', a: 4, v: 3, F: 'x^2', c: 3, m: 19, K: '-8e^{4 - x}', d: 27, X: 6, k: '27 - 8e^{-2}' }
+    - { G: '3*x**2', H: '27/x**2', g: '3x^2', h: '\frac{27}{x^2}', a: 1, v: 4, F: 'x^3', c: 4, m: 5, K: '-\frac{27}{x}', d: 32, X: 3, k: 23 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks, and $f(0) = {{v}}$. Its gradient is ${{g}}$ for $0 < x < {{a}}$, and ${{h}}$ for $x > {{a}}$. Find $f({{X}})$ exactly.
+  parts:
+    - id: a
+      prompt: $f({{X}}) =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **First piece.** For $0 \le x \le {{a}}$, $f(x) = {{F}} + c$. Since $f(0) = {{v}}$, $c = {{c}}$. At the end of this piece, $f({{a}}) = {{m}}$.
+
+    **Second piece.** For $x \ge {{a}}$, $f(x) = {{K}} + d$, with a new constant. The graph has no breaks, so this piece must also have height ${{m}}$ at $x = {{a}}$. This gives $d = {{d}}$.
+
+    So $f({{X}}) = {{k}}$.
+  verify: |
+    def answers(G, h, a, v, X, **rest):
+        x = symbols("x", positive=True)
+        first = integrate(sympify(G, locals={"x": x}), x)
+        first = first + v - first.subs(x, 0)
+        H = {"12": Integer(12), "8e^{4 - x}": 8*exp(4 - x), r"\frac{27}{x^2}": 27/x**2}[h]
+        second = integrate(H, x)
+        second = second + first.subs(x, a) - second.subs(x, a)
+        return {"a": simplify(second.subs(x, X))}
+
+- id: meth.integrals.initial-conditions.gradient-using-its-own-value
+  title: "A Gradient That Uses a Value of the Function"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { A: 2, g: '2x + f(1)', F: 'x^2 + mx + c', one: '1 + m + c', c: -1, X: 2, Y: 7, e: '4 + 2m - 1 = 7', m: 2, k: 'x^2 + 2x - 1' }
+    - { A: 6, g: '6x + f(1)', F: '3x^2 + mx + c', one: '3 + m + c', c: -3, X: 3, Y: 9, e: '27 + 3m - 3 = 9', m: -5, k: '3x^2 - 5x - 3' }
+    - { A: 4, g: '4x + f(1)', F: '2x^2 + mx + c', one: '2 + m + c', c: -2, X: -1, Y: 4, e: '2 - m - 2 = 4', m: -4, k: '2x^2 - 4x - 2' }
+  stem: |
+    A function satisfies $f'(x) = {{g}}$ for every real $x$, and $f({{X}}) = {{Y}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 3] } } }
+  solution: |
+    $f(1)$ is a number, although we don't know it yet. Call it $m$. Then we can integrate:
+    $$f(x) = {{F}}.$$
+
+    Now use what $m$ means. Putting $x = 1$ gives $f(1) = {{one}}$, and this must equal $m$. So $m$ cancels, and $c = {{c}}$.
+
+    Use the other condition: $f({{X}}) = {{Y}}$ gives ${{e}}$, so $m = {{m}}$.
+
+    So $f(x) = {{k}}$. To check, $f(1) = {{m}}$, as it should be.
+  verify: |
+    def answers(A, X, Y, **rest):
+        x, m, c = symbols("x m c")
+        f = integrate(A*x + m, x) + c
+        s = solve([f.subs(x, 1) - m, f.subs(x, X) - Y], [m, c])
+        return {"a": f.subs(s)}
+
+- id: meth.integrals.initial-conditions.crossing-a-family-at-right-angles
+  title: "Crossing a Whole Family at Right Angles"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { G: 'x**2', g: 'x^2', h: '-\frac{1}{x^2}', X: 1, Y: 4, F: '\frac{1}{x}', c: 3, k: '\frac{1}{x} + 3' }
+    - { G: 'sqrt(x)', g: '\sqrt{x}', h: '-\frac{1}{\sqrt{x}}', X: 4, Y: 1, F: '-2\sqrt{x}', c: 5, k: '-2\sqrt{x} + 5' }
+    - { G: 'x**3', g: 'x^3', h: '-\frac{1}{x^3}', X: 1, Y: 4, F: '\frac{1}{2x^2}', c: '\frac{7}{2}', k: '\frac{1}{2x^2} + \frac{7}{2}' }
+  stem: |
+    For $x > 0$, look at the family of all curves with $\dfrac{dy}{dx} = {{g}}$. Another curve starts at $({{X}}, {{Y}})$, and it crosses every curve of the family that it meets at right angles. Find the equation of this curve.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0.5, 4] } } }
+  solution: |
+    Every curve in the family has the same gradient at the same $x$, whatever its height. So wherever the new curve meets one of them, the family's gradient there is ${{g}}$.
+
+    Lines at right angles have gradients with product $-1$. So the new curve has
+    $$\frac{dy}{dx} = {{h}}.$$
+
+    Integrate: $y = {{F}} + c$. Since it goes through $({{X}}, {{Y}})$, $c = {{c}}$. So $y = {{k}}$.
+  verify: |
+    def answers(G, X, Y, **rest):
+        x = symbols("x", positive=True)
+        F = integrate(simplify(-1/sympify(G, locals={"x": x})), x)
+        return {"a": F + Y - F.subs(x, X)}
+
+- id: meth.integrals.initial-conditions.same-bend-two-shared-points
+  title: "Curves With the Same Second Derivative"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530 }
+  stem: |
+    Two functions have $f''(x) = g''(x)$ for every real $x$.
+  parts:
+    - id: a
+      prompt: Prove that if the graphs of $f$ and $g$ meet at two different points, then $f$ and $g$ are the same function.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: difference, description: "Considers h(x) = f(x) − g(x), or integrates f″ and g″ twice, to show that the two functions differ by ax + b", points: 1, dimension: reasoning }
+          - { id: zeros, description: "Uses the two shared points to show that ax + b is 0 for two different values of x", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that a = 0 and b = 0, so f(x) = g(x) for every x", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose instead that the graphs meet at exactly one point. What can you say about the vertical distance between the graphs as you move away from that point? Explain.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: line, description: "Says that the difference is a(x − p) with a ≠ 0, where p is the x-coordinate of the shared point", points: 1, dimension: reasoning }
+          - { id: grows, description: "Explains that the distance grows steadily, in proportion to the horizontal distance from the shared point, on both sides", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Let $h(x) = f(x) - g(x)$. Then $h''(x) = f''(x) - g''(x) = 0$ for every $x$. Integrate twice: $h'(x) = a$ and $h(x) = ax + b$, where $a$ and $b$ are constants.
+
+    Suppose that the graphs meet at $x = p$ and $x = q$, where $p \ne q$. Then $h(p) = 0$ and $h(q) = 0$, so
+    $$ap + b = 0 \qquad \text{and} \qquad aq + b = 0.$$
+    Subtract: $a(p - q) = 0$. Since $p \ne q$, $a = 0$, and then $b = 0$. So $h(x) = 0$ for every $x$, and $f$ and $g$ are the same function.
+
+    **(b)** Again $h(x) = ax + b$. If the graphs meet only at $x = p$, then $ap + b = 0$, so $h(x) = a(x - p)$. Here $a \ne 0$, or the graphs would meet everywhere.
+
+    So the vertical distance between the graphs is the size of $a$ times the horizontal distance from the shared point. It grows at a steady rate as you move away, on both sides. The graph that is higher on one side is lower on the other.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.initial-conditions.functions-that-swap
+  title: "Two Functions That Are Each Other's Derivatives"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Finding the constant from a point"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1730 }
+  variants:
+    - { p: 3, q: 1, s: 4, d: 2, k: '2e^x + e^{-x}', A: 2, B: 1 }
+    - { p: 1, q: 5, s: 6, d: -4, k: '3e^x - 2e^{-x}', A: 3, B: -2 }
+    - { p: 6, q: -2, s: 4, d: 8, k: '2e^x + 4e^{-x}', A: 2, B: 4 }
+  stem: |
+    Two functions satisfy $f'(x) = g(x)$ and $g'(x) = f(x)$ for every real $x$, with $f(0) = {{p}}$ and $g(0) = {{q}}$. You may use the fact that if $h'(x) = kh(x)$ for every $x$, where $k$ is a constant, then $h(x) = Ae^{kx}$ for some constant $A$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1.5, 1.5] } } }
+  solution: |
+    Neither function can be integrated yet, because each depends on the other. Look for a combination that depends only on itself. Add the two equations:
+    $$f'(x) + g'(x) = g(x) + f(x).$$
+
+    So $S(x) = f(x) + g(x)$ has $S'(x) = S(x)$, and $S(x) = Ae^x$. Since $S(0) = {{p}} + ({{q}}) = {{s}}$, $S(x) = {{s}}e^x$.
+
+    Now subtract:
+    $$f'(x) - g'(x) = g(x) - f(x).$$
+
+    So $D(x) = f(x) - g(x)$ has $D'(x) = -D(x)$, and $D(x) = Be^{-x}$. Since $D(0) = {{p}} - ({{q}}) = {{d}}$, $D(x) = {{d}}e^{-x}$.
+
+    Adding $S$ and $D$ gives $2f(x)$. So
+    $$f(x) = \frac{ {{s}}e^x + ({{d}})e^{-x} }{2} = {{k}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        x, A, B = symbols("x A B")
+        f = A*exp(x) + B*exp(-x)
+        g = diff(f, x)
+        assert simplify(diff(g, x) - f) == 0
+        s = solve([f.subs(x, 0) - p, g.subs(x, 0) - q], [A, B])
+        return {"a": f.subs(s)}
+
+- id: meth.integrals.initial-conditions.climbing-to-a-cosine-bound
+  title: "Trapping Cosine by Integrating Inequalities"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.integrals.exp-trig-integrals] }
+  subsection: "Working back from the second derivative"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, synthesis: 1760 }
+  stem: |
+    You may use this fact: if $p(0) = q(0)$ and $p'(x) \le q'(x)$ for every $x \ge 0$, then $p(x) \le q(x)$ for every $x \ge 0$.
+  parts:
+    - id: a
+      prompt: Starting from $\cos x \le 1$, prove that $\sin x \le x$ and then that $\cos x \ge 1 - \dfrac{x^2}{2}$ for every $x \ge 0$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: first, description: "Compares sin x and x, which have derivatives cos x and 1 and are both 0 at x = 0", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds functions whose derivatives are compared by sin x ≤ x, such as −cos x and x²/2 − 1 (or 1 − cos x and x²/2)", points: 1, dimension: proof }
+          - { id: match, description: "Chooses the constant so that they are equal at x = 0, and rearranges to the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\cos x \le 1 - \dfrac{x^2}{2} + \dfrac{x^4}{24}$ for every real $x$, not only for $x \ge 0$.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: sine, description: "Uses part (a) to get sin x ≥ x − x³/6 for x ≥ 0", points: 1, dimension: reasoning }
+          - { id: cosine, description: "Uses that to get the result for x ≥ 0", points: 1, dimension: reasoning }
+          - { id: order, description: "Has the functions equal at 0 and the inequality the right way round in each step", points: 1, dimension: proof }
+          - { id: negative, description: "Extends the result to x < 0, because replacing x by −x changes neither side", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take $p(x) = \sin x$ and $q(x) = x$. Both are 0 at $x = 0$, and $p'(x) = \cos x \le 1 = q'(x)$. So $\sin x \le x$ for $x \ge 0$.
+
+    Integrate again. An antiderivative of $\sin x$ that is 0 at $x = 0$ is $1 - \cos x$, and one of $x$ is $\dfrac{x^2}{2}$. So take $p(x) = 1 - \cos x$ and $q(x) = \dfrac{x^2}{2}$. Both are 0 at $x = 0$, and $p'(x) = \sin x \le x = q'(x)$. So
+    $$1 - \cos x \le \frac{x^2}{2}, \qquad \text{or} \qquad \cos x \ge 1 - \frac{x^2}{2}.$$
+
+    **(b)** Go two steps further. For $x \ge 0$, take $p(x) = x - \dfrac{x^3}{6}$ and $q(x) = \sin x$. Both are 0 at $x = 0$, and $p'(x) = 1 - \dfrac{x^2}{2} \le \cos x = q'(x)$ by part (a). So
+    $$x - \frac{x^3}{6} \le \sin x.$$
+
+    Now take $p(x) = \dfrac{x^2}{2} - \dfrac{x^4}{24}$ and $q(x) = 1 - \cos x$. Both are 0 at $x = 0$, and $p'(x) = x - \dfrac{x^3}{6} \le \sin x = q'(x)$. So
+    $$\frac{x^2}{2} - \frac{x^4}{24} \le 1 - \cos x, \qquad \text{or} \qquad \cos x \le 1 - \frac{x^2}{2} + \frac{x^4}{24}.$$
+
+    This is true for $x \ge 0$. Now replace $x$ by $-x$. The left side doesn't change, because $\cos(-x) = \cos x$. The right side doesn't change, because it has only even powers. So the inequality is true for negative $x$ as well.
+
+- id: meth.integrals.initial-conditions.parabola-under-a-curve
+  title: "A Parabola That Stays Underneath"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Working back from the second derivative"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720, synthesis: 1740 }
+  stem: |
+    A function has $f(0) = 0$, $f(1) = 0$ and $f''(x) \le 2$ for $0 \le x \le 1$. You may use this fact: if $h''(x) \le 0$ between two points on the graph of $h$, then the graph is never below the straight line segment joining them.
+  parts:
+    - id: a
+      prompt: Find the function $p$ with $p''(x) = 2$, $p(0) = 0$ and $p(1) = 0$.
+      marks: 1
+      rating: 1350
+      rubric:
+        criteria:
+          - { id: parabola, description: "Finds p(x) = x² − x", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $f(x) \ge -\dfrac{1}{4}$ for $0 \le x \le 1$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: compare, description: "Considers the difference h(x) = f(x) − p(x)", points: 1, dimension: proof }
+          - { id: second, description: "Shows that h″(x) ≤ 0 and h(0) = h(1) = 0", points: 1, dimension: reasoning }
+          - { id: above, description: "Uses the given fact to conclude that h(x) ≥ 0, so f(x) ≥ x² − x", points: 1, dimension: proof }
+          - { id: least, description: "Finds the least value of x² − x, which is −1/4 at x = 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Integrate twice: $p'(x) = 2x + c$ and $p(x) = x^2 + cx + d$. Since $p(0) = 0$, $d = 0$. Since $p(1) = 0$, $1 + c = 0$ and $c = -1$. So $p(x) = x^2 - x$.
+
+    **(b)** The function $p$ has the greatest second derivative allowed, and the same values as $f$ at the ends. So compare the two. Let $h(x) = f(x) - p(x)$. Then
+    - $h''(x) = f''(x) - 2 \le 0$ for $0 \le x \le 1$;
+    - $h(0) = 0 - 0 = 0$ and $h(1) = 0 - 0 = 0$.
+
+    By the given fact, the graph of $h$ is never below the segment joining $(0, 0)$ and $(1, 0)$, which is part of the $x$-axis. So $h(x) \ge 0$, and $f(x) \ge x^2 - x$ for $0 \le x \le 1$.
+
+    Complete the square:
+    $$x^2 - x = \left(x - \frac{1}{2}\right)^2 - \frac{1}{4} \ge -\frac{1}{4}.$$
+
+    So $f(x) \ge -\dfrac{1}{4}$ for $0 \le x \le 1$.

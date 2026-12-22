@@ -203,7 +203,8 @@
     def answers(A, a, b, **rest):
         x = symbols("x")
         g = Rational(A, a)*tan(a*x - b)
-        assert simplify(diff(g, x) - A/cos(a*x - b)**2) == 0
+        r = lambdify(x, diff(g, x) - A/cos(a*x - b)**2, "math")
+        assert all(abs(r(0.8 + t*0.03)) < 1e-9 for t in range(11))
         return {"a": g}
 
 - id: meth.integrals.exp-trig-integrals.where-the-shortcut-works
@@ -406,6 +407,34 @@
         F = x + s*sin(x)**2
         assert simplify(diff(F, x) - sympify(G)) == 0
         return {"a": F}
+
+- id: meth.integrals.exp-trig-integrals.exponential-fraction-that-divides
+  title: "A Fraction of Exponentials That Divides Exactly"
+  skills: { primary: meth.integrals.exp-trig-integrals, secondary: [meth.functions.polynomials] }
+  subsection: "Integrating eˣ"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1500, synthesis: 1510 }
+  variants:
+    - { G: '(exp(3*x) + 8)/(exp(x) + 2)', g: '\frac{e^{3x} + 8}{e^x + 2}', u: 'u^3 + 8', f: '(u + 2)(u^2 - 2u + 4)', q: 'e^{2x} - 2e^x + 4', k: '\frac{1}{2}e^{2x} - 2e^x + 4x + C', K: '\frac{1}{2}e^{2x} - 2e^x + 4x + c', N: 'u**3 + 8', D: 'u + 2' }
+    - { G: '(exp(3*x) + 1)/(exp(x) + 1)', g: '\frac{e^{3x} + 1}{e^x + 1}', u: 'u^3 + 1', f: '(u + 1)(u^2 - u + 1)', q: 'e^{2x} - e^x + 1', k: '\frac{1}{2}e^{2x} - e^x + x + C', K: '\frac{1}{2}e^{2x} - e^x + x + c', N: 'u**3 + 1', D: 'u + 1' }
+    - { G: '(exp(2*x) + 5*exp(x) + 6)/(exp(x) + 2)', g: '\frac{e^{2x} + 5e^x + 6}{e^x + 2}', u: 'u^2 + 5u + 6', f: '(u + 2)(u + 3)', q: 'e^x + 3', k: 'e^x + 3x + C', K: 'e^x + 3x + c', N: 'u**2 + 5*u + 6', D: 'u + 2' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1, 1] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The bottom has two terms, so we can't divide term by term. Every exponential here is a power of $e^x$. Write $u$ for $e^x$, so the top is ${{u}}$. The bottom is a factor of it:
+    $${{u}} = {{f}}.$$
+
+    After canceling that factor, the integrand is ${{q}}$. So
+    $$\int \left({{q}}\right)dx = {{K}}.$$
+  verify: |
+    def answers(N, D, **rest):
+        u, x = symbols("u x")
+        q, r = div(sympify(N), sympify(D), u)
+        assert r == 0
+        return {"a": integrate(expand(q.subs(u, exp(x))), x)}
 
 # ─────────────── Tier 4 ───────────────
 - id: meth.integrals.exp-trig-integrals.x-times-a-shifted-root
