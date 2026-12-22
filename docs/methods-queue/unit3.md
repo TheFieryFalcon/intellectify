@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 09:22 UTC
+Claim: 2026-12-22 09:30 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -23,7 +23,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.integrals.area-sums` | 15 | written |
 | `meth.integrals.definite-integrals` | 15 | written |
 | `meth.integrals.fundamental-theorem` | 40 | written |
-| `meth.integrals.total-change` | 15 | todo |
+| `meth.integrals.total-change` | 15 | written |
 | `meth.integrals.areas` | 40 | todo |
 | `meth.integrals.kinematics` | 25 | todo |
 | `meth.discrete.random-variables` | 15 | todo |
