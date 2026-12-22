@@ -15,7 +15,12 @@ Claim: free
 | `meth.probability.probability-rules` | 2026-12-22 03:38 | 17 | 0 |
 | `meth.exponentials.exponential-models` | 2026-12-22 03:38 | 18 | 0 |
 
+## Review Again
+
+The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too fast to have solved all 138 questions. Once nothing else is waiting, review them again and add new rows.
+
 ## Needs the Owner
 
 - `meth.exponentials.exponential-equations` (`three-bases-sum-of-squares`): it is solved by putting a = 2^x and b = 3^y and completing squares. Decide whether that falls under the ruling against exponential equations that become quadratics.
 - `meth.exponentials.exponential-graphs` (`asymptote-from-three-heights`): rated 1700, but it may be nearer 1660 (Tier 4), since the work is eliminating two constants. The skill keeps 3 Tier 5 questions either way. Decide the rating.
+- `meth.functions.quadratic-equations` (`quadratic-inside-a-quadratic`): (x² − 3x)² − 2(x² − 3x) − 8 = 0 is solved as a quadratic in x² − 3x. Decide whether it falls under the ruling against equations that become quadratics.

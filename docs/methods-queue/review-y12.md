@@ -13,3 +13,4 @@ Claim: free
 
 - `meth.further-differentiation.exponential-derivatives` (`base-that-touches-a-line`, 1700): the tutorial teaches writing a as e^k, so this may be Tier 4 (about 1650). Lowering it would leave 2 questions at Tier 5, and 3 is the minimum. Decide whether the rating stands.
 - The Cloudflare "Workers Builds: intellectify" check fails on this branch, including on commits that change no content. The `checks` run is green. Decide whether branch builds should run at all.
+- `meth.further-differentiation.chain-rule` (`growing-shape`): this is a related rates question, which has its own Specialist skill. Decide whether related rates belongs in Methods.
