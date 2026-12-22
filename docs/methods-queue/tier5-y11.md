@@ -2,22 +2,22 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 10:55 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
 | File | Tier 5 questions | Eased | Status |
 |---|---|---|---|
-| `unit1/functions/circles` | 3 |  | todo |
-| `unit1/functions/functions` | 4 |  | todo |
-| `unit1/functions/hyperbolas-powers` | 3 |  | todo |
-| `unit1/functions/linear` | 3 |  | todo |
-| `unit1/functions/polynomials` | 4 |  | todo |
-| `unit1/functions/quadratic-equations` | 4 |  | todo |
-| `unit1/functions/quadratic-graphs` | 4 |  | todo |
-| `unit1/functions/transformations` | 3 |  | todo |
-| `unit1/probability/binomial-expansion` | 3 |  | todo |
-| `unit1/probability/combinations` | 3 |  | todo |
+| `unit1/functions/circles` | 3 | 1 | done |
+| `unit1/functions/functions` | 4 | 1 | done |
+| `unit1/functions/hyperbolas-powers` | 3 | 3 | done |
+| `unit1/functions/linear` | 3 | 0 | done |
+| `unit1/functions/polynomials` | 4 | 2 | done |
+| `unit1/functions/quadratic-equations` | 4 | 1 | done |
+| `unit1/functions/quadratic-graphs` | 4 | 2 | done |
+| `unit1/functions/transformations` | 3 | 1 | done |
+| `unit1/probability/binomial-expansion` | 3 | 1 | done |
+| `unit1/probability/combinations` | 3 | 1 | done |
 | `unit1/probability/conditional` | 4 | 3 | done |
 | `unit1/probability/events-sets` | 3 |  | todo |
 | `unit1/probability/independence` | 3 |  | todo |
@@ -56,4 +56,4 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
 ## Needs the Owner
 
-None yet.
+- `meth.probability.binomial-expansion` (`even-number-of-as`): rated 1740, but adding the cases for 0, 2, 4, … A's with a calculator also works, which is nearer Tier 3 or 4. The skill has only 3 Tier 5 questions, so lowering it needs a replacement. Decide whether to keep the rating.
