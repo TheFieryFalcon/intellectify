@@ -21,7 +21,11 @@ You can spot a quadratic in a table with equally spaced $x$-values. For $y = x^2
 |---|---|---|---|---|---|
 | $y$ | 0 | 1 | 4 | 9 | 16 |
 
-The steps between the $y$-values are 1, 3, 5, 7. They aren't equal, so this isn't a straight line. But the steps go up by the same amount, 2, each time. Every quadratic has this property: its **second differences** (the changes in the steps) are constant. When $x$ goes up by 1, they equal $2a$.
+The steps between the $y$-values are 1, 3, 5, 7. They aren't equal, so this isn't a straight line. But the steps go up by the same amount, 2, each time. Every quadratic has this property: its **second differences** (the changes in the steps) are constant. To see why, let $y = ax^2 + bx + c$ and go from $x$ to $x + 1$. The step is
+
+$$a(x + 1)^2 + b(x + 1) + c - (ax^2 + bx + c) = 2ax + a + b.$$
+
+When $x$ goes up by 1, this step goes up by $2a$. So the second differences all equal $2a$.
 
 **The basic parabola.** The graph of $y = x^2$ is a **parabola**. It has a lowest point at $(0, 0)$, where it stops falling and starts to rise. This is its **turning point**. Since $(-x)^2 = x^2$, the left side is a mirror image of the right side, and the mirror line $x = 0$ is the **axis of symmetry**.
 
