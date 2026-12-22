@@ -20,8 +20,10 @@ A writing run takes the first writing lane that is open, free and has work left;
 3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
 4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 90 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.
 5. Refresh the claim time with every push.
-6. Do up to 10 items (skills, quizzes, Challenges or extra batches) or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
+6. Do up to 10 writing items (skills, quizzes, Challenges or extra batches), 4 reviews or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
 7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
+
+Push as few times as you can: every push starts a hosting build with a monthly limit. Send a finished skill's tutorial, questions and claim time together, not one by one.
 
 Before every push, fetch and merge the branch. Never force-push or rebase. Other lanes and the owner's own sessions share it, so leave files outside your lane alone.
 
@@ -38,12 +40,14 @@ Methods content stays at Methods level (SPEC §3). Harder questions get harder t
 - In: restricted combinations ("Who must or mustn't be chosen"), proving further identities from the angle sum and difference identities.
 - Out: quadratic trigonometric equations, exponential equations that become quadratics, log equations framed as becoming quadratics.
 
+Related rates (dA/dt = dA/dr × dr/dt) has its own Specialist skill, so leave it out until the owner decides.
+
 Leave out any other borderline topic and list it under Needs the Owner.
 
 ## Writing a skill
 
 1. Read the skill's entry in the curriculum file, the tutorials of its prerequisites, SPEC §3.1, §3.2, §4, §5.6, §7.1, §9, §11.1 and §11.2, `docs/rating-criteria.md`, `packages/content/src/schema.ts` and the rules in `packages/content/src/generate/prompt.ts`. Read one finished Specialist tutorial and question file of a similar kind for the house style.
-2. Write the tutorial (`content/tutorials/methods/<skill>.md`, `status: draft`), push it and set the status to `tutorial`.
+2. Write the tutorial (`content/tutorials/methods/<skill>.md`, `status: draft`). Push it with the questions. If the run has to stop before they are done, push the tutorial alone and set the status to `tutorial`.
 3. Write the questions (`content/questions/methods/unit<n>/<section>/<skill name>.yaml`) up to the size minimum: at least 3 at Tier 5, a couple each at Tiers 1 and 2, the rest split between Tiers 3 and 4. Cover every subsection. No monthly problems.
 4. **Rate honestly.** The scale is shared with Specialist, and the calibration anchors are Specialist ones. Never round a rating up to fill a tier: write a harder question.
 5. **Self-check before pushing.** For each question, cover the solution, solve it from the stem alone, then compare it with the key and the solution. Check that `verify` recomputes the answer rather than returning the key, that the wording has one reading, and that no question repeats another.
@@ -81,7 +85,7 @@ Specialist questions follow the Specialist syllabus and its own scope. Leave exi
 
 Come to it as a marker who has never seen it.
 
-1. Solve every question from its stem alone, before reading its solution. Compare the answer, the solution and the rubric.
+1. Solve every question from its stem alone, before opening its solution or key. Take one skill at a time: print only the stems, prompts and one variant's values to a scratch file, write your own working and final answer there for every part (for a proof, the full argument), and only then open the solutions and compare the answer, the solution and the rubric. Reading a solution and agreeing with it doesn't count. If you didn't solve a question this way, don't count it as checked.
 2. Read the tutorial as a student meeting the topic for the first time: every claim true, no gap in the reasoning, every term defined, every worked example correct.
 3. Check scope (above), WA terminology, ratings against `docs/rating-criteria.md`, subsection coverage and repeated questions.
 4. Fix clear errors directly. Replace a question that can't be repaired. List judgment calls under Needs the Owner.
