@@ -10,7 +10,7 @@ terms:
 **Going backward.** Differentiating [displacement](/methods/learn/meth.differentiation.motion) $x$ gives velocity $v$, and differentiating velocity gives [acceleration](/methods/learn/meth.further-differentiation.second-derivative) $a$. Integrating goes the other way:
 $$a \;\longrightarrow\; v = \int a\,dt \;\longrightarrow\; x = \int v\,dt.$$
 
-Each integration brings in a constant. To find it, you need to know the velocity at some time for the first step, and the position at some time for the second.
+Each integration brings in a constant. To find it, use the velocity at a known time for the first step, and the position at a known time for the second.
 
 **Change in displacement.** Velocity is the rate of change of displacement. So integrating the velocity over a time interval gives the [total change](/methods/learn/meth.integrals.total-change) in displacement:
 $$\int_{t_1}^{t_2} v\,dt = x(t_2) - x(t_1).$$
@@ -18,7 +18,7 @@ $$\int_{t_1}^{t_2} v\,dt = x(t_2) - x(t_1).$$
 For example, if $v = 2t + 3$ m/s, then from $t = 1$ to $t = 4$ the displacement changes by
 $$\int_1^4 (2t + 3)\,dt = \Big[t^2 + 3t\Big]_1^4 = 28 - 4 = 24 \text{ m}.$$
 
-This says how far the particle ends up from where it was at $t = 1$. It doesn't say where the particle *is*. For the position, you also need to know the position at one time. If $x = 5$ at $t = 1$, then $x = 5 + 24 = 29$ at $t = 4$.
+This says how far the particle ends up from where it was at $t = 1$. It doesn't say where the particle *is*. To find the position, you must also be given the position at one time. If $x = 5$ at $t = 1$, then $x = 5 + 24 = 29$ at $t = 4$.
 
 **Velocity-time graphs.** On a **velocity-time graph**, the integral is the signed area between the graph and the $t$-axis. Area above the axis is movement in the positive direction. Area below it is movement in the negative direction.
 
