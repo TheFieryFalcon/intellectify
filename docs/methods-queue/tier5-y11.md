@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 14:52 UTC
+Claim: 2026-12-22 14:54 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -35,15 +35,15 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit2/differentiation/antiderivatives` | 3 | 0 | done |
 | `unit2/differentiation/curve-sketching` | 3 | 0 | done |
 | `unit2/differentiation/derivative-meaning` | 3 | 0 | done |
-| `unit2/differentiation/first-principles` | 3 |  | todo |
-| `unit2/differentiation/motion` | 3 |  | todo |
-| `unit2/differentiation/optimization` | 3 |  | todo |
-| `unit2/differentiation/polynomial-derivatives` | 3 |  | todo |
-| `unit2/differentiation/rates-of-change` | 3 |  | todo |
-| `unit2/differentiation/tangents` | 3 |  | todo |
+| `unit2/differentiation/first-principles` | 3 | 0 | done |
+| `unit2/differentiation/motion` | 3 | 0 | done |
+| `unit2/differentiation/optimization` | 3 | 0 | done |
+| `unit2/differentiation/polynomial-derivatives` | 3 | 0 | done |
+| `unit2/differentiation/rates-of-change` | 3 | 0 | done |
+| `unit2/differentiation/tangents` | 3 | 0 | done |
 | `unit2/exponentials/exponential-equations` | 3 |  | todo |
-| `unit2/exponentials/exponential-graphs` | 4 |  | todo |
-| `unit2/exponentials/exponential-models` | 3 |  | todo |
+| `unit2/exponentials/exponential-graphs` | 4 | 0 | done |
+| `unit2/exponentials/exponential-models` | 3 | 0 | done |
 | `unit2/exponentials/index-laws` | 4 |  | todo |
 | `unit2/reviews/differentiation-challenge` | 10 |  | todo |
 | `unit2/reviews/exponentials-challenge` | 7 |  | todo |
@@ -74,6 +74,8 @@ One row per question changed. No row, no change.
 | `meth.probability.ch.coloring-that-must-exist` | Trick: show that something exists by choosing at random | `spec.combinatorics.pigeonhole.equilateral-triangle` |
 | `meth.trigonometry.ch.seven-real-numbers` | Stacked: see the numbers as tangents, then put seven angles into six parts | `spec.combinatorics.pigeonhole.equilateral-triangle` |
 | `meth.trigonometry.unit-circle.cos-of-sin-against-sin-of-cos` | Stacked: write both sides with sine, then see that the given fact fails when sin θ < 0 and use −θ | `spec.vectors-2d.scalar-product.cauchy-schwarz` |
+| `meth.exponentials.exponential-equations.powers-that-differ-by-one` | Stacked, and beyond the course: remainders on dividing by 4 for odd n, then a difference of squares for even n | `spec.u2.quiz.powers-of-two-and-three-not-square` |
+| `meth.exponentials.index-laws.largest-nth-root-of-n` | Stacked: turn every comparison of roots into one of powers, then prove an inequality for every n | `spec.real-complex.induction.reciprocal-squares-bound` |
 
 ## Needs the Owner
 
