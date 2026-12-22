@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:20 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -21,7 +21,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.continuous.normal` | 15 | written |
 | `meth.continuous.normal-probabilities` | 40 | written |
 | `meth.proportions.sampling` | 15 | written |
-| `meth.proportions.sample-proportions` | 25 | tutorial |
+| `meth.proportions.sample-proportions` | 25 | written |
 | `meth.proportions.confidence-intervals` | 40 | todo |
 | `meth.proportions.margin-of-error` | 25 | todo |
 
