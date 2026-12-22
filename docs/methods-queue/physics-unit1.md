@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 19:30 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,7 +17,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.motion.free-body-diagrams` | 15 | written |
 | `phys.motion.newtons-laws` | 40 | written |
 | `phys.motion.weight-friction` | 15 | written |
-| `phys.motion.inclined-planes` | 25 | todo |
+| `phys.motion.inclined-planes` | 25 | written |
 | `phys.motion.momentum` | 25 | todo |
 | `phys.motion.impulse` | 15 | todo |
 | `phys.energy.conservation-energy` | 25 | todo |
@@ -46,3 +46,4 @@ Then, once every skill above is written or skipped:
 - `phys.motion.newtons-laws`: the tutorial gives W = mg, because lifts and hanging masses need it. `phys.motion.weight-friction`, which comes next, covers it in full. Confirm the overlap.
 - `phys.motion.newtons-laws` (`pulley-that-moves`) and `phys.motion.inclined-planes` (`wedge-that-accelerates`): Tier 5 questions with a movable pulley and an accelerating wedge. The syllabus names neither. Decide whether to keep them.
 - `phys.motion.inclined-planes` (`quickest-roof`) and `phys.motion.weight-friction` (`best-angle-to-pull`): Tier 5 questions that need the lowest point of a graph on a graphics calculator. Confirm that this is fair in Physics.
+- Written share: `uncertainty` (31%), `displacement-velocity` (29%), `motion-graphs` (28%), `uniform-acceleration` (27%) and `weight-friction` (26%) are above the 15 to 25% for Physics, counting any question with a written part. Decide whether this matters.
