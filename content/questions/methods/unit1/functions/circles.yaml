@@ -1,0 +1,553 @@
+# Circles, their centers and radii, and the graph of y² = x (1.2.17, 1.2.18).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.functions.circles.read-center-and-radius
+  title: "Reading a Circle's Center and Radius"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1080
+  responseSkills: { calculation: 1070, reading: 1080 }
+  variants:
+    - { a: 3, b: -2, r: 5, X: 'x - 3', Y: 'y + 2', R: 25 }
+    - { a: -4, b: 1, r: 3, X: 'x + 4', Y: 'y - 1', R: 9 }
+    - { a: -1, b: -6, r: 7, X: 'x + 1', Y: 'y + 6', R: 49 }
+    - { a: 5, b: 2, r: 4, X: 'x - 5', Y: 'y - 2', R: 16 }
+  stem: |
+    A circle has equation $({{X}})^2 + ({{Y}})^2 = {{R}}$. State its center and radius.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: center, label: 'Center', element: point, key: ['({{a}}, {{b}})'] }
+          - { id: radius, label: 'Radius', element: expression, key: ['{{r}}'] }
+  solution: |
+    Compare with $(x - a)^2 + (y - b)^2 = r^2$, which has center $(a, b)$ and radius $r$. The signs in the brackets are reversed, so the center is $({{a}}, {{b}})$.
+
+    The right side is $r^2 = {{R}}$, so the radius is ${{r}}$.
+  verify: |
+    def answers(a, b, R, **k):
+        x, y = symbols("x y")
+        g = Poly((x - a)**2 + (y - b)**2 - R, x, y)
+        h, v = -g.coeff_monomial(x) / 2, -g.coeff_monomial(y) / 2
+        return {"a": [Tuple(h, v), sqrt(h**2 + v**2 - g.coeff_monomial(1))]}
+
+- id: meth.functions.circles.inside-on-or-outside
+  title: "Inside, On or Outside the Circle"
+  skills: { primary: meth.functions.circles }
+  subsection: "Circles centered at the origin"
+  rating: 1140
+  responseSkills: { reasoning: 1140 }
+  variants:
+    - { R: 30, p: 5, s: -2, t: 29, pp: '5', ss: '(-2)', w: 'a', c: 'less than', z: 'inside' }
+    - { R: 40, p: -6, s: 2, t: 40, pp: '(-6)', ss: '2', w: 'b', c: 'equal to', z: 'on' }
+    - { R: 50, p: -5, s: 5, t: 50, pp: '(-5)', ss: '5', w: 'b', c: 'equal to', z: 'on' }
+    - { R: 20, p: -4, s: 3, t: 25, pp: '(-4)', ss: '3', w: 'c', c: 'greater than', z: 'outside' }
+  stem: |
+    Where is the point $({{p}}, {{s}})$, compared with the circle $x^2 + y^2 = {{R}}$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Inside it' }
+        - { id: b, text: 'On it' }
+        - { id: c, text: 'Outside it' }
+      answer: { type: mcq, key: '{{w}}' }
+  solution: |
+    $x^2 + y^2$ is the square of the point's distance from the origin, which is the center. Here it is
+    $${{pp}}^2 + {{ss}}^2 = {{t}}.$$
+
+    The square of the radius is {{R}}. Since {{t}} is {{c}} {{R}}, the point is {{z}} the circle.
+  verify: |
+    def answers(R, p, s, **k):
+        t = Point(0, 0).distance(Point(p, s)) - sqrt(R)
+        return {"a": "b" if t == 0 else "a" if t < 0 else "c"}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.functions.circles.complete-both-squares
+  title: "A Circle Hidden by Expanding"
+  skills: { primary: meth.functions.circles }
+  subsection: "Completing the square for circles"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { a: 3, b: -5, r: 6, A: -6, B: 10, c: -2, e: 'x^2 + y^2 - 6x + 10y - 2 = 0', X: 'x - 3', Y: 'y + 5', aa: 9, bb: 25, C: '- 2', R: 36 }
+    - { a: -2, b: -4, r: 5, A: 4, B: 8, c: -5, e: 'x^2 + y^2 + 4x + 8y - 5 = 0', X: 'x + 2', Y: 'y + 4', aa: 4, bb: 16, C: '- 5', R: 25 }
+    - { a: 6, b: 1, r: 3, A: -12, B: -2, c: 28, e: 'x^2 + y^2 - 12x - 2y + 28 = 0', X: 'x - 6', Y: 'y - 1', aa: 36, bb: 1, C: '+ 28', R: 9 }
+    - { a: -7, b: 2, r: 8, A: 14, B: -4, c: -11, e: 'x^2 + y^2 + 14x - 4y - 11 = 0', X: 'x + 7', Y: 'y - 2', aa: 49, bb: 4, C: '- 11', R: 64 }
+  stem: |
+    Find the center and radius of the circle ${{e}}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: center, label: 'Center', element: point, key: ['({{a}}, {{b}})'] }
+          - { id: radius, label: 'Radius', element: expression, key: ['{{r}}'] }
+  solution: |
+    Complete the square for $x$ and for $y$ separately:
+    $$({{X}})^2 - {{aa}} + ({{Y}})^2 - {{bb}} {{C}} = 0.$$
+
+    Move the numbers to the right:
+    $$({{X}})^2 + ({{Y}})^2 = {{R}}.$$
+
+    The center is $({{a}}, {{b}})$ and the radius is $\sqrt{ {{R}} } = {{r}}$.
+  verify: |
+    def answers(A, B, c, **k):
+        h, v = Rational(-A, 2), Rational(-B, 2)
+        return {"a": [Tuple(h, v), sqrt(h**2 + v**2 - c)]}
+
+- id: meth.functions.circles.ends-of-a-diameter
+  title: "A Circle from the Ends of a Diameter"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1330
+  responseSkills: { calculation: 1330, reasoning: 1310 }
+  variants:
+    - { p: -1, s: 2, u: 5, v: 10, a: 2, b: 6, R: 25, dx: '(-3)', dy: '(-4)', K: '(x - 2)^2 + (y - 6)^2 = 25' }
+    - { p: 3, s: -4, u: -5, v: 2, a: -1, b: -1, R: 25, dx: '4', dy: '(-3)', K: '(x + 1)^2 + (y + 1)^2 = 25' }
+    - { p: -6, s: 1, u: 2, v: 7, a: -2, b: 4, R: 25, dx: '(-4)', dy: '(-3)', K: '(x + 2)^2 + (y - 4)^2 = 25' }
+    - { p: 4, s: 3, u: -2, v: -7, a: 1, b: -2, R: 34, dx: '3', dy: '5', K: '(x - 1)^2 + (y + 2)^2 = 34' }
+  stem: |
+    The points $({{p}}, {{s}})$ and $({{u}}, {{v}})$ are the two ends of a diameter of a circle. Find the equation of the circle.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{K}}', vars: { x: {}, y: {} } }
+  solution: |
+    The center is halfway between the ends of the diameter. Average the coordinates: $({{a}}, {{b}})$.
+
+    The square of the radius comes from the center and one end, by Pythagoras:
+    $$r^2 = {{dx}}^2 + {{dy}}^2 = {{R}}.$$
+
+    The equation is ${{K}}$.
+  verify: |
+    def answers(p, s, u, v, **k):
+        x, y = symbols("x y")
+        # the angle at (x, y) between the lines to the two ends is a right angle
+        return {"a": Eq(expand((x - p) * (x - u) + (y - s) * (y - v)), 0)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.functions.circles.line-meets-sideways-parabola
+  title: "A Line Across a Sideways Parabola"
+  skills: { primary: meth.functions.circles }
+  subsection: "The graph of y² = x"
+  rating: 1410
+  responseSkills: { calculation: 1410, reasoning: 1390 }
+  variants:
+    - { S: 2, P: -3, e: 'x = 2y + 3', z: 'y^2 - 2y - 3 = 0', f: '(y - 3)(y + 1) = 0', m: 3, n: -1, M: 9, N: 1 }
+    - { S: 2, P: -8, e: 'x = 2y + 8', z: 'y^2 - 2y - 8 = 0', f: '(y - 4)(y + 2) = 0', m: 4, n: -2, M: 16, N: 4 }
+    - { S: -2, P: -3, e: 'x = -2y + 3', z: 'y^2 + 2y - 3 = 0', f: '(y + 3)(y - 1) = 0', m: -3, n: 1, M: 9, N: 1 }
+    - { S: 2, P: -15, e: 'x = 2y + 15', z: 'y^2 - 2y - 15 = 0', f: '(y - 5)(y + 3) = 0', m: 5, n: -3, M: 25, N: 9 }
+  stem: |
+    Find the points where the line ${{e}}$ meets the graph of $y^2 = x$.
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['({{M}}, {{m}})', '({{N}}, {{n}})'] }
+  solution: |
+    Both equations have $x$ on its own, so set them equal and solve for $y$:
+    $${{z}}, \qquad {{f}}.$$
+
+    So $y = {{m}}$ or $y = {{n}}$. Then $x = y^2$ gives the points $({{M}}, {{m}})$ and $({{N}}, {{n}})$.
+
+    (Solving for $x$ first is longer, and it can bring in points on the wrong half of the curve.)
+  verify: |
+    def answers(S, P, **k):
+        x, y = symbols("x y", real=True)
+        s = solve([x - y**2, x - S * y + P], [x, y])
+        return {"a": [Tuple(*t) for t in s]}
+
+- id: meth.functions.circles.when-is-it-a-circle
+  title: "When Is It Really a Circle?"
+  skills: { primary: meth.functions.circles }
+  subsection: "Completing the square for circles"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { a: 3, b: -1, A: -6, B: 2, e: 'x^2 + y^2 - 6x + 2y + k = 0', X: 'x - 3', Y: 'y + 1', s: 10 }
+    - { a: -2, b: 5, A: 4, B: -10, e: 'x^2 + y^2 + 4x - 10y + k = 0', X: 'x + 2', Y: 'y - 5', s: 29 }
+    - { a: 4, b: 3, A: -8, B: -6, e: 'x^2 + y^2 - 8x - 6y + k = 0', X: 'x - 4', Y: 'y - 3', s: 25 }
+    - { a: -5, b: -1, A: 10, B: 2, e: 'x^2 + y^2 + 10x + 2y + k = 0', X: 'x + 5', Y: 'y + 1', s: 26 }
+  stem: |
+    For which values of $k$ is the graph of ${{e}}$ a circle?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-\infty, {{s}})' }
+  solution: |
+    Complete the square for $x$ and $y$:
+    $$({{X}})^2 + ({{Y}})^2 = {{s}} - k.$$
+
+    The right side is $r^2$, so it must be positive: ${{s}} - k > 0$, which gives $k < {{s}}$.
+
+    If $k = {{s}}$, the only solution is the single point $({{a}}, {{b}})$. If $k$ is greater, there are no points at all, because a sum of squares can't be negative.
+  verify: |
+    def answers(A, B, **z):
+        return {"a": Interval.open(-oo, Rational(A * A + B * B, 4))}
+
+- id: meth.functions.circles.chord-on-the-axis
+  title: "The Piece of the Axis Inside a Circle"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { a: 5, p: 1, s: 9, h: 4, d: 3, b: -3, r: 5, side: 'below', K: '(x - 5)^2 + (y + 3)^2 = 25' }
+    - { a: -4, p: -16, s: 8, h: 12, d: 5, b: 5, r: 13, side: 'above', K: '(x + 4)^2 + (y - 5)^2 = 169' }
+    - { a: 7, p: 1, s: 13, h: 6, d: 8, b: 8, r: 10, side: 'above', K: '(x - 7)^2 + (y - 8)^2 = 100' }
+    - { a: -9, p: -17, s: -1, h: 8, d: 6, b: -6, r: 10, side: 'below', K: '(x + 9)^2 + (y + 6)^2 = 100' }
+  stem: |
+    A circle of radius {{r}} has its center {{side}} the $x$-axis. It cuts the $x$-axis at $x = {{p}}$ and $x = {{s}}$. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{K}}', vars: { x: {}, y: {} } }
+  solution: |
+    The center is the same distance from both points on the axis, so it is directly above or below the point halfway between them, $x = {{a}}$.
+
+    That halfway point, the center and one of the crossing points make a right-angled triangle. Its hypotenuse is the radius, {{r}}, and its side along the axis is {{h}}. So the center is
+    $$\sqrt{ {{r}}^2 - {{h}}^2} = {{d}}$$
+    from the axis. It is {{side}} the axis, so the center is $({{a}}, {{b}})$.
+
+    The equation is ${{K}}$.
+  verify: |
+    def answers(r, p, s, b, **k):
+        x, y, u, v = symbols("x y u v", real=True)
+        sol = solve([(p - u)**2 + v**2 - r**2, (s - u)**2 + v**2 - r**2], [u, v])
+        c = [t for t in sol if t[1] * b > 0]
+        assert len(c) == 1
+        return {"a": Eq((x - c[0][0])**2 + (y - c[0][1])**2, r**2)}
+
+- id: meth.functions.circles.gap-between-circles
+  title: "The Gap Between Two Circles"
+  skills: { primary: meth.functions.circles }
+  subsection: "Completing the square for circles"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { a: 1, b: 2, r: 3, c: 13, d: -3, s: 4, e: 'x^2 + y^2 - 2x - 4y - 4 = 0', f: 'x^2 + y^2 - 26x + 6y + 162 = 0', D: 13, g: 6, G: 20, dx: 12, dy: 5 }
+    - { a: -3, b: 1, r: 2, c: 5, d: 7, s: 5, e: 'x^2 + y^2 + 6x - 2y + 6 = 0', f: 'x^2 + y^2 - 10x - 14y + 49 = 0', D: 10, g: 3, G: 17, dx: 8, dy: 6 }
+    - { a: -2, b: -4, r: 6, c: 13, d: 4, s: 7, e: 'x^2 + y^2 + 4x + 8y - 16 = 0', f: 'x^2 + y^2 - 26x - 8y + 136 = 0', D: 17, g: 4, G: 30, dx: 15, dy: 8 }
+    - { a: 4, b: -6, r: 5, c: -8, d: 3, s: 2, e: 'x^2 + y^2 - 8x + 12y + 27 = 0', f: 'x^2 + y^2 + 16x - 6y + 69 = 0', D: 15, g: 8, G: 22, dx: 12, dy: 9 }
+  stem: |
+    $P$ is a point on the circle ${{e}}$ and $Q$ is a point on the circle ${{f}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the shortest possible distance $PQ$.
+      rating: 1460
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: |
+        Find the longest possible distance $PQ$.
+      rating: 1470
+      answer: { type: numeric, key: '{{G}}' }
+  solution: |
+    Complete the squares. The first circle has center $({{a}}, {{b}})$ and radius {{r}}. The second has center $({{c}}, {{d}})$ and radius {{s}}.
+
+    The distance between the centers is $\sqrt{ {{dx}}^2 + {{dy}}^2} = {{D}}$. This is more than ${{r}} + {{s}}$, so the circles are completely apart. Both answers are found on the line through the two centers.
+
+    **(a)** The closest points are the ones facing each other: ${{D}} - {{r}} - {{s}} = {{g}}$.
+
+    **(b)** The furthest points are on the far sides: ${{D}} + {{r}} + {{s}} = {{G}}$.
+  verify: |
+    def answers(a, b, r, c, d, s, **k):
+        D = Point(a, b).distance(Point(c, d))
+        u = (Point(c, d) - Point(a, b)) / D
+        P = lambda t: Point(a, b) + u * t
+        Q = lambda t: Point(c, d) + u * t
+        ds = [P(i * r).distance(Q(j * s)) for i in (1, -1) for j in (1, -1)]
+        assert D > r + s
+        return {"a": min(ds), "b": max(ds)}
+
+- id: meth.functions.circles.through-three-given-points
+  title: "One Circle Through Three Given Points"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1500
+  responseSkills: { calculation: 1500, reasoning: 1490 }
+  variants:
+    - { a: 6, b: 4, c: -1, d: 5, e: -2, f: -2, r1: '7h - k = 13', r2: '4h + 3k = 11', h: 2, k: 1, K: '(x - 2)^2 + (y - 1)^2 = 25', dx: '4', dy: '3' }
+    - { a: 2, b: 7, c: 4, d: 3, e: -5, f: 6, r1: 'h - 2k = -7', r2: '7h + k = -4', h: -1, k: 3, K: '(x + 1)^2 + (y - 3)^2 = 25', dx: '3', dy: '4' }
+    - { a: 3, b: 3, c: 7, d: -5, e: 0, f: -6, r1: 'h - 2k = 7', r2: 'h + 3k = -3', h: 3, k: -2, K: '(x - 3)^2 + (y + 2)^2 = 25', dx: '0', dy: '5' }
+    - { a: -7, b: -1, c: 1, d: -5, e: 2, f: 2, r1: '2h - k = -3', r2: '3h + k = -7', h: -2, k: -1, K: '(x + 2)^2 + (y + 1)^2 = 25', dx: '(-5)', dy: '0' }
+  stem: |
+    Find the equation of the circle that passes through $({{a}}, {{b}})$, $({{c}}, {{d}})$ and $({{e}}, {{f}})$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{K}}', vars: { x: {}, y: {} } }
+  solution: |
+    Let the center be $(h, k)$. It is the same distance from all three points. Write the squared distances to the first and second points and set them equal. The $h^2$ and $k^2$ terms cancel, which leaves
+    $${{r1}}.$$
+
+    Do the same with the first and third points:
+    $${{r2}}.$$
+
+    Solve these together: $h = {{h}}$ and $k = {{k}}$.
+
+    Then $r^2 = {{dx}}^2 + {{dy}}^2 = 25$. The equation is ${{K}}$.
+  verify: |
+    def answers(a, b, c, d, e, f, **z):
+        x, y = symbols("x y")
+        C = Circle(Point(a, b), Point(c, d), Point(e, f))
+        return {"a": Eq((x - C.center.x)**2 + (y - C.center.y)**2, C.radius**2)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.functions.circles.touching-both-axes
+  title: "Circles Tucked Against Both Axes"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { p: 2, s: 1, z: 'r^2 - 6r + 5 = 0', f: '(r - 1)(r - 5) = 0', u: 1, v: 5 }
+    - { p: 4, s: 2, z: 'r^2 - 12r + 20 = 0', f: '(r - 2)(r - 10) = 0', u: 2, v: 10 }
+    - { p: 1, s: 8, z: 'r^2 - 18r + 65 = 0', f: '(r - 5)(r - 13) = 0', u: 5, v: 13 }
+    - { p: 9, s: 8, z: 'r^2 - 34r + 145 = 0', f: '(r - 5)(r - 29) = 0', u: 5, v: 29 }
+  stem: |
+    A circle passes through $({{p}}, {{s}})$ and touches both the $x$-axis and the $y$-axis without crossing them. Find every possible radius.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    The circle contains a point with both coordinates positive and never crosses an axis, so all of it is on that side of both axes. If the radius is $r$, the center is $r$ from each axis, so it must be at $(r, r)$. That leaves only one unknown:
+    $$(x - r)^2 + (y - r)^2 = r^2.$$
+
+    Substitute $({{p}}, {{s}})$:
+    $$({{p}} - r)^2 + ({{s}} - r)^2 = r^2.$$
+
+    Expand and collect the terms:
+    $${{z}}, \qquad {{f}}.$$
+
+    Both roots are positive, so both circles exist. The radius is {{u}} or {{v}}.
+  verify: |
+    def answers(p, s, **k):
+        r = symbols("r", positive=True)
+        return {"a": solve((p - r)**2 + (s - r)**2 - r**2, r)}
+
+- id: meth.functions.circles.twice-as-far
+  title: "Always Twice as Far from A"
+  skills: { primary: meth.functions.circles }
+  subsection: "Completing the square for circles"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1570, reading: 1560 }
+  variants:
+    - { a: 0, b: 0, c: 3, d: 6, h: 4, k: 8, r: '2 \sqrt{5}', l: 'x^2 + y^2', m: '(x - 3)^2 + (y - 6)^2', e: 'x^2 + y^2 - 8x - 16y + 60 = 0', K: '(x - 4)^2 + (y - 8)^2 = 20' }
+    - { a: -2, b: 1, c: 4, d: 1, h: 6, k: 1, r: 4, l: '(x + 2)^2 + (y - 1)^2', m: '(x - 4)^2 + (y - 1)^2', e: 'x^2 + y^2 - 12x - 2y + 21 = 0', K: '(x - 6)^2 + (y - 1)^2 = 16' }
+    - { a: 1, b: -5, c: 1, d: 4, h: 1, k: 7, r: 6, l: '(x - 1)^2 + (y + 5)^2', m: '(x - 1)^2 + (y - 4)^2', e: 'x^2 + y^2 - 2x - 14y + 14 = 0', K: '(x - 1)^2 + (y - 7)^2 = 36' }
+    - { a: 6, b: 2, c: -3, d: -1, h: -6, k: -2, r: '2 \sqrt{10}', l: '(x - 6)^2 + (y - 2)^2', m: '(x + 3)^2 + (y + 1)^2', e: 'x^2 + y^2 + 12x + 4y = 0', K: '(x + 6)^2 + (y + 2)^2 = 40' }
+  stem: |
+    $A$ is the point $({{a}}, {{b}})$ and $B$ is the point $({{c}}, {{d}})$. A point $P$ moves so that it is always twice as far from $A$ as it is from $B$. Its path is a circle. Find the center and the exact radius.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: center, label: 'Center', element: point, key: ['({{h}}, {{k}})'] }
+          - { id: radius, label: 'Radius', element: expression, key: ['{{r}}'] }
+  solution: |
+    Let $P$ be $(x, y)$. The condition is $PA = 2PB$. Square both sides, and remember to square the 2:
+    $$PA^2 = 4PB^2, \qquad {{l}} = 4\left({{m}}\right).$$
+
+    Expand, move everything to one side and divide by 3:
+    $${{e}}.$$
+
+    Complete the square:
+    $${{K}}.$$
+
+    The center is $({{h}}, {{k}})$ and the radius is ${{r}}$.
+  verify: |
+    def answers(a, b, c, d, **z):
+        # the two points of the path on line AB are the ends of a diameter, by symmetry
+        A, B = Matrix([a, b]), Matrix([c, d])
+        p, q = A + (B - A) * Rational(2, 3), A + 2 * (B - A)
+        m = (p + q) / 2
+        return {"a": [Tuple(*m), (p - m).norm()]}
+
+- id: meth.functions.circles.greatest-value-on-a-circle
+  title: "The Greatest Value on a Circle"
+  skills: { primary: meth.functions.circles }
+  subsection: "Circles centered at the origin"
+  rating: 1620
+  responseSkills: { calculation: 1590, reasoning: 1620, synthesis: 1600 }
+  variants:
+    - { a: 1, b: 2, R: 20, E: 'x + 2y', v: 'y', iso: 'x = k - 2y', sub: '(k - 2y)^2 + y^2 = 20', z: '5y^2 - 4ky + (k^2 - 20) = 0', D: '16k^2 - 20(k^2 - 20)', D2: '400 - 4k^2', K2: 100, k: 10, X: 2, Y: 4 }
+    - { a: 2, b: 1, R: 45, E: '2x + y', v: 'x', iso: 'y = k - 2x', sub: '(k - 2x)^2 + x^2 = 45', z: '5x^2 - 4kx + (k^2 - 45) = 0', D: '16k^2 - 20(k^2 - 45)', D2: '900 - 4k^2', K2: 225, k: 15, X: 6, Y: 3 }
+    - { a: 1, b: 3, R: 40, E: 'x + 3y', v: 'y', iso: 'x = k - 3y', sub: '(k - 3y)^2 + y^2 = 40', z: '10y^2 - 6ky + (k^2 - 40) = 0', D: '36k^2 - 40(k^2 - 40)', D2: '1600 - 4k^2', K2: 400, k: 20, X: 2, Y: 6 }
+    - { a: 3, b: 1, R: 90, E: '3x + y', v: 'x', iso: 'y = k - 3x', sub: '(k - 3x)^2 + x^2 = 90', z: '10x^2 - 6kx + (k^2 - 90) = 0', D: '36k^2 - 40(k^2 - 90)', D2: '3600 - 4k^2', K2: 900, k: 30, X: 9, Y: 3 }
+  stem: |
+    $x$ and $y$ are real numbers with $x^2 + y^2 = {{R}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest possible value of ${{E}}$.
+      marks: 3
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find the point $(x, y)$ where this happens.
+      marks: 1
+      rating: 1600
+      answer: { type: set, element: point, key: ['({{X}}, {{Y}})'] }
+  solution: |
+    **(a)** Ask which values are possible. Let ${{E}} = k$. This is a line, and $k$ is possible exactly when the line meets the circle. From the line, ${{iso}}$. Substitute this into the circle:
+    $${{sub}}, \qquad {{z}}.$$
+
+    This quadratic in ${{v}}$ has a real solution when its discriminant is at least 0:
+    $${{D}} \ge 0, \qquad {{D2}} \ge 0, \qquad k^2 \le {{K2}}.$$
+
+    So the greatest value of $k$ is ${{k}}$.
+
+    **(b)** When $k = {{k}}$ the discriminant is 0, so the line touches the circle at one point. Solving the quadratic, then using ${{iso}}$, gives $({{X}}, {{Y}})$.
+  verify: |
+    def answers(a, b, R, **z):
+        # on the circle, the line ax + by = k is furthest out in the direction (a, b)
+        s = sqrt(Rational(R, a * a + b * b))
+        P = (a * s, b * s)
+        val = a * P[0] + b * P[1]
+        th = [2 * pi * i / 720 for i in range(720)]
+        assert all(N(sqrt(R) * (a * cos(t) + b * sin(t))) <= val + 1e-9 for t in th)
+        return {"a": val, "b": [Tuple(*P)]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.functions.circles.closest-to-the-curve
+  title: "How Far from the Curve?"
+  skills: { primary: meth.functions.circles }
+  subsection: "The graph of y² = x"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1720, synthesis: 1700 }
+  variants:
+    - { c: 3, m: 5, cc: 9, h: '\frac{5}{2}', d2: '\frac{11}{4}', d: '\frac{\sqrt{11}}{2}' }
+    - { c: 5, m: 9, cc: 25, h: '\frac{9}{2}', d2: '\frac{19}{4}', d: '\frac{\sqrt{19}}{2}' }
+    - { c: 7, m: 13, cc: 49, h: '\frac{13}{2}', d2: '\frac{27}{4}', d: '\frac{3 \sqrt{3}}{2}' }
+  stem: |
+    The point $C$ is $(c, 0)$, where $c > 0$. $P$ is a point on the graph of $y^2 = x$.
+  parts:
+    - id: a
+      prompt: |
+        If $c = {{c}}$, find the exact shortest distance from $C$ to the curve.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+    - id: b
+      prompt: |
+        For some values of $c$, the closest point of the curve to $C$ is the origin. Find the greatest such value of $c$.
+      marks: 2
+      rating: 1710
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: c
+      prompt: |
+        A circle has its center on the $x$-axis. It touches the curve at the origin, and no part of it is outside the curve, that is, no part of it is in the region where $y^2 > x$. Find its greatest possible radius.
+      marks: 2
+      rating: 1720
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** Let $P$ be $(x, y)$. Since $y^2 = x$,
+    $$CP^2 = (x - {{c}})^2 + y^2 = (x - {{c}})^2 + x = x^2 - {{m}}x + {{cc}}.$$
+
+    This is a quadratic in $x$. It is least at $x = {{h}}$, which is allowed because it isn't negative. There,
+    $$CP^2 = {{cc}} - \left({{h}}\right)^2 = {{d2}}, \qquad CP = {{d}}.$$
+
+    **(b)** In the same way, $CP^2 = x^2 - (2c - 1)x + c^2$. Its turning point is at $x = \dfrac{2c - 1}{2} = c - \dfrac{1}{2}$. But every point of the curve has $x \ge 0$.
+
+    - If $c > \dfrac{1}{2}$, the turning point has $x > 0$, so that point is closer than the origin.
+    - If $c \le \dfrac{1}{2}$, the turning point is at 0 or to the left of it. For $x \ge 0$, $CP^2$ only increases, so the closest point is at $x = 0$, the origin.
+
+    The greatest value is $c = \dfrac{1}{2}$.
+
+    **(c)** If the radius is $r$, the center is $(r, 0)$. The circle stays inside the curve exactly when no point of the curve is closer to the center than $r$, that is, when the origin is a closest point. By (b), this means $r \le \dfrac{1}{2}$. The greatest radius is $\dfrac{1}{2}$.
+  verify: |
+    def answers(c, **k):
+        x = symbols("x", real=True)
+        g = (x - c)**2 + x
+        a = sqrt(min(g.subs(x, r) for r in [0] + [t for t in solve(diff(g, x), x) if t > 0]))
+        r = symbols("r", positive=True)
+        # x² + (1 − 2r)x ≥ 0 for every x ≥ 0 exactly when 1 − 2r ≥ 0
+        lim = solve(1 - 2 * r, r)[0]
+        return {"a": a, "b": lim, "c": lim}
+
+- id: meth.functions.circles.right-angle-at-the-origin
+  title: "Right Angles at the Tip of a Parabola"
+  skills: { primary: meth.functions.circles }
+  subsection: "The graph of y² = x"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1660 }
+  stem: |
+    $P$ and $Q$ are points on the graph of $y^2 = x$, and neither of them is the origin $O$. The angle $POQ$ is $90°$.
+
+    ```diagram
+    view: [-1, 7, -3, 3]
+    width: 320
+    axes: { x: x, y: y }
+    alt: "The curve y squared equals x opening to the right, with P on the upper half, Q on the lower half, and a right angle at the origin"
+    points: { O: [0, 0], P: [4, 2], Q: [0.25, -0.5] }
+    draw:
+      - { type: parametric, x: 't^2', y: t, t: [-2.6, 2.6], color: accent }
+      - { type: segment, from: O, to: P }
+      - { type: segment, from: O, to: Q }
+      - { type: segment, from: P, to: Q, dashed: true }
+      - { type: point, at: P, label: P, pos: n }
+      - { type: point, at: Q, label: Q, pos: s }
+    ```
+
+    Prove that the line $PQ$ passes through the same point, whatever the positions of $P$ and $Q$, and find that point.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: setup, description: "Describes P and Q with one unknown each, using the curve (e.g. P(p², p) and Q(q², q))", points: 1, dimension: proof }
+          - { id: right, description: "Turns the right angle into a condition on the unknowns (e.g. pq = −1, from the product of the gradients or Pythagoras)", points: 1, dimension: reasoning }
+          - { id: line, description: "Finds the equation of PQ, or where it meets the x-axis, in terms of the unknowns", points: 1, dimension: reasoning }
+          - { id: point, description: "Uses the condition to show that the line passes through (1, 0) every time", points: 1, dimension: reasoning }
+          - { id: vertical, description: "Is clear about the case where PQ is vertical (p + q = 0), or uses a form of the line that covers it", points: 1, dimension: clarity }
+  solution: |
+    Every point on the curve has $x = y^2$. So let $P$ be $(p^2, p)$ and $Q$ be $(q^2, q)$, where $p$ and $q$ are not 0.
+
+    **The right angle.** The gradient of $OP$ is $\dfrac{p}{p^2} = \dfrac{1}{p}$, and the gradient of $OQ$ is $\dfrac{1}{q}$. The lines are perpendicular, so
+    $$\frac{1}{p} \times \frac{1}{q} = -1, \qquad \text{which gives} \qquad pq = -1.$$
+
+    **The line PQ.** First suppose $p + q \ne 0$. The gradient is
+    $$\frac{p - q}{p^2 - q^2} = \frac{p - q}{(p - q)(p + q)} = \frac{1}{p + q}.$$
+
+    So the line is $y - p = \dfrac{1}{p + q}(x - p^2)$. It meets the $x$-axis where $y = 0$:
+    $$-p(p + q) = x - p^2, \qquad x = -pq = 1.$$
+
+    So the line passes through $(1, 0)$.
+
+    **The vertical case.** If $p + q = 0$, then $q = -p$ and $pq = -p^2 = -1$. So $p^2 = 1$, and both points have $x = 1$. The line is $x = 1$, which also passes through $(1, 0)$.
+
+    So $PQ$ passes through $(1, 0)$ every time.
+
+- id: meth.functions.circles.at-most-one-integer-point
+  title: "A Center That Avoids Integer Points"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1800
+  responseSkills: { proof: 1800, reasoning: 1790, clarity: 1750 }
+  stem: |
+    An integer point is a point whose coordinates are both integers. You may use the fact that $\sqrt{2}$ is irrational: it can't be written as a fraction of two integers.
+
+    Prove that every circle with center $\left(\sqrt{2}, \dfrac{1}{3}\right)$ passes through at most one integer point, whatever its radius.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: setup, description: "Supposes that two integer points are on the same circle and writes that their distances from the center are equal", points: 1, dimension: proof }
+          - { id: separate, description: "Expands and separates the terms with √2 from the rational ones", points: 1, dimension: reasoning }
+          - { id: first, description: "Uses the irrationality of √2 to show that the two x-coordinates are equal", points: 1, dimension: reasoning }
+          - { id: second, description: "Shows that the y-coordinates are equal, because the other possibility needs two integers that add to 2/3", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly that the two points are the same point", points: 1, dimension: clarity }
+  solution: |
+    Suppose the integer points $(a, b)$ and $(c, d)$ are both on a circle with this center. Their distances from the center are equal, so
+    $$\left(a - \sqrt{2}\right)^2 + \left(b - \frac{1}{3}\right)^2 = \left(c - \sqrt{2}\right)^2 + \left(d - \frac{1}{3}\right)^2.$$
+
+    Expand. The 2 and $\dfrac{1}{9}$ are on both sides and cancel. Put the terms with $\sqrt{2}$ on one side:
+    $$a^2 + b^2 - c^2 - d^2 - \frac{2}{3}(b - d) = 2\sqrt{2}(a - c).$$
+
+    **The x-coordinates.** If $a \ne c$, we could divide by $2(a - c)$. Then $\sqrt{2}$ would equal a rational number, because everything else is made from integers and fractions. That is impossible, so $a = c$.
+
+    **The y-coordinates.** With $a = c$, the equation becomes
+    $$b^2 - d^2 = \frac{2}{3}(b - d), \qquad (b - d)\left(b + d - \frac{2}{3}\right) = 0.$$
+
+    So $b = d$ or $b + d = \dfrac{2}{3}$. The second is impossible, because the sum of two integers is an integer. So $b = d$.
+
+    The two points are the same. So no circle with this center passes through two different integer points.

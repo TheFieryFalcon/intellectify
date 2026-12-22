@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 04:22 UTC
+Claim: 2026-12-22 04:26 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -18,8 +18,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.functions.quadratic-graphs` | 25 | written |
 | `meth.functions.quadratic-equations` | 40 | written |
 | `meth.functions.hyperbolas-powers` | 15 | written |
-| `meth.functions.polynomials` | 25 | tutorial |
-| `meth.functions.circles` | 10 | todo |
+| `meth.functions.polynomials` | 25 | written |
+| `meth.functions.circles` | 10 | tutorial |
 | `meth.functions.functions` | 25 | todo |
 | `meth.functions.transformations` | 25 | todo |
 | `meth.trigonometry.triangles` | 25 | todo |
