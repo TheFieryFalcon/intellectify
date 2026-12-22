@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: free
+Claim: 2026-12-22 11:25 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -53,6 +53,13 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit2/sequences/geometric-series` | 3 |  | todo |
 | `unit2/sequences/geometric` | 3 |  | todo |
 | `unit2/sequences/growth` | 3 |  | todo |
+
+## Eased
+
+One row per question changed. No row, no change.
+
+| Question | Test failed | Closest Specialist question |
+|---|---|---|
 
 ## Needs the Owner
 

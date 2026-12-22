@@ -70,14 +70,22 @@ Leave out any other borderline topic and list it under Needs the Owner.
 
 ## Easing Tier 5 questions
 
-The owner's ruling (2026-12-22): a Methods Tier 5 is as hard as a Specialist Tier 4, no harder. This applies to every new question too. The rule is in SPEC §4, and how to rate by it is in `docs/rating-criteria.md` §7. One item is one file.
+The owner's rulings (2026-12-22): a Methods Tier 5 is as hard as a Specialist Tier 4, no harder, and **only questions that need it are eased**. Leaving a question alone is the default, and a file with 0 eased is a normal result. How to rate is in `docs/rating-criteria.md` §7. One item is one file.
 
-1. Read the two files already done first: the Tier 5s in `unit1/probability/conditional.yaml` and `unit3/further-differentiation/chain-rule.yaml`, and what `git log -p` shows was changed in them. Read a few Specialist questions rated 1600 to 1699 for the level.
-2. Solve each question rated 1700 or more from its stem. If it is harder than a Specialist Tier 4, make it easier and keep its idea and its ID: give a middle result its own part, state the key fact, use small numbers, or drop a case or a part. If the idea itself is too hard, replace the question with a new one and a new ID. If it is already at the right level, leave it alone.
-3. Keep it at Tier 5, with ratings in order of difficulty, and update its parts, response skills, rubric, solution and `verify` to match. A skill keeps at least 3 at Tier 5. If a Tier 4 in the file is now harder than one of its Tier 5s, fix that too, by easing it or re-rating both.
-4. In a Section Challenge, keep the length, the rising order and the single black finale.
-5. Self-check, push, wait for green CI, then mark the row `done` with the number of questions eased.
-6. When every row is `done`, look for Unit files with Tier 5 questions and no row, and add them.
+1. Read a dozen Specialist questions rated 1620 to 1699, with their solutions, from several sections. They are the level.
+2. Solve each question rated 1700 or more from its stem, and write down the ideas a student has to see without being told. Then find the closest Specialist question rated 1650 to 1699.
+3. Ease it only if it fails one of these tests:
+   - **Stacked:** one part needs two or more separate ideas that the question doesn't point to.
+   - **Trick:** it rests on a famous puzzle or an olympiad technique that has to be known already.
+   - **Beyond the course:** it needs a method Methods doesn't teach and the question doesn't explain.
+
+   None of these is a reason: it's a proof, it uses letters in place of numbers, the algebra is long, the setting is unfamiliar, it has no parts to guide the student, or its rating is high. If you aren't sure, leave it alone.
+4. Make the smallest change that fixes the test it failed: usually one hint or one middle result. Keep its idea and its ID. The student must still see the main idea alone: if the parts now walk through the solution, you have eased it too far. If the idea itself is too hard, replace the question with a new one and a new ID.
+5. Keep it at Tier 5, with ratings in order of difficulty, and update its parts, response skills, rubric, solution and `verify` to match. A skill keeps at least 3 at Tier 5. It must still be harder than every Tier 4 in the file. A question that is too easy for its rating isn't changed here: list it under Needs the Owner.
+6. In a Section Challenge, keep the length, the rising order and the single black finale.
+7. Add a row to the lane file's **Eased** table for every question changed: its ID, the test it failed and why in a few words, and the closest Specialist question. No row, no change.
+8. Self-check, push, wait for green CI, then mark the file `done` with the number eased.
+9. When every row is `done`, look for Unit files with Tier 5 questions and no row, and add them.
 
 ## Writing a quiz or Challenge
 
@@ -113,7 +121,7 @@ Come to it as a marker who has never seen it.
 
 1. Solve every question from its stem alone, before opening its solution or key. Take one skill at a time: print only the stems, prompts and one variant's values to a scratch file, write your own working and final answer there for every part (for a proof, the full argument), and only then open the solutions and compare the answer, the solution and the rubric. Reading a solution and agreeing with it doesn't count. If you didn't solve a question this way, don't count it as checked.
 2. Read the tutorial as a student meeting the topic for the first time: every claim true, no gap in the reasoning, every term defined, every worked example correct.
-3. Check scope (above), WA terminology, ratings against `docs/rating-criteria.md` (for a Tier 5, §7: ease one that is harder than a Specialist Tier 4), subsection coverage and repeated questions.
+3. Check scope (above), WA terminology, ratings against `docs/rating-criteria.md` (for a Tier 5, ease it only by the tests in "Easing Tier 5 questions", and name the test and the closest Specialist question in your row), subsection coverage and repeated questions.
 4. Fix clear errors directly. Replace a question that can't be repaired. List judgment calls under Needs the Owner.
 5. Push, wait for green CI, then add the skill to the table with counts of what was checked and fixed. Report what you found: a skill with no fixes says 0.
 6. When nothing is waiting for review, free the claim and end.

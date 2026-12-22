@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: free
+Claim: 2026-12-22 11:25 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -30,6 +30,13 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit4/logarithms/log-models` | 3 |  | todo |
 | `unit4/logarithms/log-scales` | 3 |  | todo |
 | `unit4/logarithms/natural-log` | 3 |  | todo |
+
+## Eased
+
+One row per question changed. No row, no change.
+
+| Question | Test failed | Closest Specialist question |
+|---|---|---|
 
 ## Needs the Owner
 

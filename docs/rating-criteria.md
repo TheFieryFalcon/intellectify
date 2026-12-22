@@ -127,7 +127,7 @@ Unit 4 (integration, differential equations, statistical inference):
 
 Sections 1 to 6 describe Specialist. Methods uses the same bands, except that **a Methods Tier 5 is only as hard as a Specialist Tier 4** (SPEC §4). When you rate a Methods question at 1700 or more:
 
-- Compare it with the Specialist anchors from 1550 to 1699 in §6. If it is harder than those, it is too hard for Methods: make it easier, don't raise its rating.
+- Compare it with the Specialist anchors from 1550 to 1699 in §6. If it is harder than those, it is too hard for Methods: make it easier, don't raise its rating. If it is about as hard, leave it alone: a proof, letters in place of numbers, long algebra or no guiding parts don't make it too hard.
 - It has one idea the student has to see. It isn't several such ideas combined, and it isn't an olympiad problem or a famous puzzle whose trick has to be known.
 - Order questions within 1700 to 1999 by difficulty. Practice questions are mostly 1700 to 1800. Only the last problems of a Section Challenge go above 1850, and they are as hard as a Specialist question near 1690.
 - A Methods Tier 4 is one of the hardest questions on a Methods exam, and is easier than every Tier 5 in its skill.
