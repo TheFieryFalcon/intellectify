@@ -1,0 +1,578 @@
+# Compound interest and geometric growth (2.2.9): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.sequences.growth.read-a-depreciation-rule
+  title: "Reading a Depreciation Rule"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Depreciation"
+  rating: 1070
+  responseSkills: { calculation: 1020, reading: 1030 }
+  variants:
+    - { A: 32000, sA: '32\,000', r: '0.85', p: 15, q: 85, it: car }
+    - { A: 1800, sA: '1800', r: '0.7', p: 30, q: 70, it: phone }
+    - { A: 54000, sA: '54\,000', r: '0.88', p: 12, q: 88, it: tractor }
+    - { A: 750, sA: '750', r: '0.92', p: 8, q: 92, it: bicycle }
+  stem: |
+    The value of a {{it}} after $n$ years is $V_n = {{sA}} \times {{r}}^n$ dollars.
+  parts:
+    - id: a
+      prompt: The value when new, in dollars
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: The percentage of its value lost each year
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** When new, $n = 0$ and ${{r}}^0 = 1$, so the value is ${{sA}}$ dollars.
+
+    **(b)** Multiplying by ${{r}}$ leaves {{q}}% of the value, so {{p}}% is lost each year.
+  verify: |
+    def answers(A, r, **rest):
+        V = lambda n: A*Rational(r)**n
+        return {"a": V(0), "b": 100*(V(0) - V(1))/V(0)}
+
+- id: meth.sequences.growth.balance-after-some-years
+  title: "A Balance After Several Years"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1170
+  requiresCalculator: true
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { P: 5000, i: 4, r: '1.04', n: 6, s: '6326.60' }
+    - { P: 12000, i: '5.5', r: '1.055', n: 4, s: '14\,865.90' }
+    - { P: 800, i: 3, r: '1.03', n: 10, s: '1075.13' }
+  stem: |
+    \${{P}} is invested at {{i}}% per year, compounded yearly. Find the balance after {{n}} years, in dollars.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{P}} \times {{r}}^{ {{n}} }', rounding: money }
+  solution: |
+    The balance is multiplied by ${{r}}$ each year, so after {{n}} years it is
+    $${{P}} \times {{r}}^{ {{n}} } \approx {{s}} \text{ dollars}.$$
+  verify: |
+    def answers(P, i, n, **rest):
+        b = Rational(P)
+        for _ in range(n):
+            b += b*Rational(str(i))/100
+        return {"a": b}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.sequences.growth.compounded-within-the-year
+  title: "Interest Added Several Times a Year"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1280
+  requiresCalculator: true
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { P: 8000, i: 6, per: monthly, m: 12, y: 3, e: '0.5', r: '1.005', N: 36, b: '9573.44', s: '1573.44' }
+    - { P: 15000, i: '4.8', per: quarterly (every three months), m: 4, y: 5, e: '1.2', r: '1.012', N: 20, b: '19\,041.52', s: '4041.52' }
+    - { P: 3000, i: '5.2', per: weekly (52 times a year), m: 52, y: 2, e: '0.1', r: '1.001', N: 104, b: '3328.63', s: '328.63' }
+  stem: |
+    \${{P}} is invested for {{y}} years at {{i}}% per year, compounded {{per}}. How much interest is earned, in dollars?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{P}} \times {{r}}^{ {{N}} } - {{P}}', rounding: money }
+  solution: |
+    Interest is added {{m}} times a year, so the rate for each period is ${{i}} \div {{m}} = {{e}}$%, and there are ${{m}} \times {{y}} = {{N}}$ periods.
+
+    The balance is ${{P}} \times {{r}}^{ {{N}} } \approx {{b}}$ dollars. The interest is what was added:
+    $${{b}} - {{P}} = {{s}} \text{ dollars}.$$
+  verify: |
+    def answers(P, i, m, y, **rest):
+        b = Rational(P)
+        for _ in range(m*y):
+            b += b*Rational(str(i))/100/m
+        return {"a": b - P}
+
+- id: meth.sequences.growth.amount-to-invest-now
+  title: "How Much to Invest Now"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1270
+  requiresCalculator: true
+  responseSkills: { calculation: 1220, reading: 1230 }
+  words: { who: person }
+  variants:
+    - { V: 20000, sV: '20\,000', i: 5, r: '1.05', n: 8, s: '13\,536.79' }
+    - { V: 10000, sV: '10\,000', i: '3.5', r: '1.035', n: 6, s: '8135.01' }
+    - { V: 50000, sV: '50\,000', i: 4, r: '1.04', n: 15, s: '27\,763.23' }
+  stem: |
+    {{who}} wants to have \${{V}} in {{n}} years. An account pays {{i}}% per year, compounded yearly. How much must {{who}} invest now, in dollars, to the nearest cent?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{ {{V}} }{ {{r}}^{ {{n}} } }', rounding: money }
+  solution: |
+    Let the amount invested be $A_0$. It is multiplied by ${{r}}$ in each of {{n}} years, so
+    $$A_0 \times {{r}}^{ {{n}} } = {{sV}}, \qquad A_0 = \frac{ {{sV}} }{ {{r}}^{ {{n}} } } \approx {{s}} \text{ dollars}.$$
+  verify: |
+    def answers(V, i, n, **rest):
+        b = Rational(V)
+        for _ in range(n):
+            b /= 1 + Rational(str(i))/100
+        return {"a": b}
+
+- id: meth.sequences.growth.next-count-of-a-population
+  title: "Predicting the Next Counts of a Population"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Populations"
+  rating: 1260
+  responseSkills: { calculation: 1210, reading: 1220 }
+  variants:
+    - { a: 800, b: 920, r: '1.15', c: 1058, an: possums, p: 15, dir: increase }
+    - { a: 2500, b: 2000, r: '0.8', c: 1600, an: frogs, p: 20, dir: decrease }
+    - { a: 1500, b: 1650, r: '1.1', c: 1815, an: bats, p: 10, dir: increase }
+  stem: |
+    A colony had {{a}} {{an}} in one yearly count and {{b}} in the next. The number changes by the same percentage each year.
+  parts:
+    - id: a
+      prompt: The number the count is multiplied by each year
+      rating: 1180
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: The count one year after the second one
+      rating: 1260
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** Divide one count by the one before it: $r = \dfrac{ {{b}} }{ {{a}} } = {{r}}$. This is a yearly {{dir}} of {{p}}%.
+
+    **(b)** Multiply by the ratio again: ${{b}} \times {{r}} = {{c}}$.
+  verify: |
+    def answers(a, b, **rest):
+        return {"a": Rational(b, a), "b": Rational(b)**2/a}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.sequences.growth.rate-to-multiply-money
+  title: "The Rate Needed to Double or Triple"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { w: double, k: '2', n: 8, r: '1.0905', s: '9.05' }
+    - { w: triple, k: '3', n: 12, r: '1.0959', s: '9.59' }
+    - { w: grow by 50%, k: '1.5', n: 5, r: '1.0845', s: '8.45' }
+  stem: |
+    What interest rate per year, compounded yearly, makes an investment {{w}} in exactly {{n}} years? Give the percentage correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '100\left({{k}}^{\frac{1}{ {{n}} }} - 1\right)' }
+  solution: |
+    Let the balance be multiplied by $r$ each year, starting from $A_0$. After {{n}} years it is multiplied by {{k}}, so
+    $$A_0r^{ {{n}} } = {{k}}A_0, \qquad \text{and} \qquad r^{ {{n}} } = {{k}}.$$
+
+    The starting amount cancels. Taking the positive root, $r = \sqrt[ {{n}} ]{ {{k}} } \approx {{r}}$, which is a rate of {{s}}% per year.
+  verify: |
+    def answers(k, n, **rest):
+        r = symbols("r", positive=True)
+        return {"a": 100*(nsolve(r**n - Rational(k), r, 1.1, prec=25) - 1)}
+
+- id: meth.sequences.growth.interest-in-two-years-running
+  title: "The Interest in Two Years Running"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { x: '240', y: '249.60', r: '1.04', i: 4, P: 6000, d: '9.60' }
+    - { x: '450', y: '472.50', r: '1.05', i: 5, P: 9000, d: '22.50' }
+    - { x: '210', y: '222.60', r: '1.06', i: 6, P: 3500, d: '12.60' }
+  stem: |
+    Money is invested with interest compounded yearly. It earns \${{x}} of interest in the first year and \${{y}} in the second year.
+  parts:
+    - id: a
+      prompt: The interest rate, as a percentage per year
+      rating: 1410
+      answer: { type: numeric, key: '{{i}}' }
+    - id: b
+      prompt: The amount first invested, in dollars
+      rating: 1390
+      answer: { type: numeric, key: '{{P}}' }
+  solution: |
+    **(a)** The second year's interest is more by \${{d}}. This extra is the interest earned on the first year's \${{x}} of interest. So the rate is
+    $$\frac{ {{d}} }{ {{x}} } \times 100 = {{i}}\%.$$
+
+    **(b)** In the first year, {{i}}% of the amount invested is \${{x}}. So the amount is ${{x}} \div \dfrac{ {{i}} }{100} = {{P}}$ dollars.
+  verify: |
+    def answers(x, y, **rest):
+        P, i = symbols("P i", positive=True)
+        s = solve([P*i - Rational(x), P*(1 + i)*i - Rational(y)], [P, i], dict=True)
+        assert len(s) == 1
+        return {"a": 100*s[0][i], "b": s[0][P]}
+
+- id: meth.sequences.growth.simple-against-compound
+  title: "Simple Interest Against Compound Interest"
+  skills: { primary: meth.sequences.growth }
+  subsection: "When a value is reached"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1420, reading: 1390 }
+  variants:
+    - { s: '6.5', c: 5, a: '0.065', r: '1.05', k: 12, j: 11, A1: '1.715', B1: '1.710', A2: '1.780', B2: '1.796' }
+    - { s: 8, c: 6, a: '0.08', r: '1.06', k: 11, j: 10, A1: '1.800', B1: '1.791', A2: '1.880', B2: '1.898' }
+    - { s: 5, c: 4, a: '0.05', r: '1.04', k: 12, j: 11, A1: '1.550', B1: '1.539', A2: '1.600', B2: '1.601' }
+  stem: |
+    Two accounts are opened with the same amount. One pays simple interest of {{s}}% per year. The other pays {{c}}% per year, compounded yearly. After how many whole years does the second account first have the larger balance?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Suppose \$1 is put in each account. Any other starting amount multiplies both balances equally, so it gives the same answer. After $n$ years the balances are
+    $$1 + {{a}}n \qquad \text{and} \qquad {{r}}^n.$$
+
+    The second starts by growing more slowly, so use a table or a calculator to find where it passes the first.
+
+    | Years | Simple | Compound |
+    |---|---|---|
+    | {{j}} | {{A1}} | {{B1}} |
+    | {{k}} | {{A2}} | {{B2}} |
+
+    The compound account is first ahead after {{k}} years.
+  verify: |
+    def answers(s, c, **rest):
+        P = Rational(1000)
+        n, x, y = 0, P, P
+        while n == 0 or y <= x:
+            n, x, y = n + 1, x + P*Rational(str(s))/100, y*(1 + Rational(str(c))/100)
+        return {"a": n}
+
+- id: meth.sequences.growth.steeper-loss-in-year-one
+  title: "A Bigger Loss in the First Year"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Depreciation"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reading: 1390 }
+  variants:
+    - { p: 20, q: 12, f: '0.25', u: '0.8', v: '0.88', w: '25%', z: '0.3125', m: '9.10', k: 11 }
+    - { p: 25, q: 10, f: '0.3', u: '0.75', v: '0.9', w: '30%', z: '0.4', m: '8.70', k: 10 }
+    - { p: 30, q: 15, f: '0.2', u: '0.7', v: '0.85', w: '20%', z: '0.2857', m: '7.71', k: 9 }
+  stem: |
+    A new car loses {{p}}% of its value in the first year and {{q}}% of its value in each year after that. At the end of which year is it first worth less than {{w}} of its price when new?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Take the new price as 1. After the first year the value is ${{u}}$, and it is multiplied by ${{v}}$ in each later year. After $m$ more years it is ${{u}} \times {{v}}^m$.
+
+    Set this equal to ${{f}}$: ${{v}}^m = {{f}} \div {{u}} \approx {{z}}$, and a calculator gives $m \approx {{m}}$.
+
+    So it takes the next whole number of extra years after the first one. The answer is the end of year {{k}}.
+  verify: |
+    def answers(p, q, f, **rest):
+        V, year = Rational(100 - p, 100), 1
+        while V >= Rational(f):
+            V, year = V*Rational(100 - q, 100), year + 1
+        return {"a": year}
+
+- id: meth.sequences.growth.breeding-and-harvest
+  title: "A Fish Farm With a Yearly Harvest"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Populations"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1400 }
+  variants:
+    - { g: 30, a: '1.3', n: 6, t: 60, T: '1.6', R: '1.0815', h: '16.81', x: '0.8319' }
+    - { g: 25, a: '1.25', n: 8, t: 40, T: '1.4', R: '1.0430', h: '16.56', x: '0.8344' }
+    - { g: 40, a: '1.4', n: 5, t: 90, T: '1.9', R: '1.1370', h: '18.79', x: '0.8121' }
+  stem: |
+    Each year the number of fish in a farm grows by {{g}}%, and then a fixed percentage of them is harvested. Over {{n}} years, the number of fish left after each harvest rises by {{t}}% in total. What percentage is harvested each year? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '100\left(1 - \frac{ {{T}}^{\frac{1}{ {{n}} }} }{ {{a}} }\right)' }
+  solution: |
+    Let the number be multiplied by $r$ over each whole year. After {{n}} years $r^{ {{n}} } = {{T}}$, so $r = \sqrt[ {{n}} ]{ {{T}} } \approx {{R}}$.
+
+    A year is growth, which multiplies by ${{a}}$, and then the harvest, which multiplies by some number $x$. So ${{a}}x = r$, and
+    $$x = \frac{r}{ {{a}} } \approx {{x}}.$$
+
+    About {{h}}% is harvested each year.
+  verify: |
+    def answers(g, n, t, **rest):
+        h = symbols("h")
+        yearly = (1 + Rational(g, 100))*(1 - h/100)
+        return {"a": nsolve(yearly**n - (1 + Rational(t, 100)), h, 17, prec=25)}
+
+- id: meth.sequences.growth.interest-on-interest-wins
+  title: "When Interest on Interest Wins"
+  skills: { primary: meth.sequences.growth }
+  subsection: "When a value is reached"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1460 }
+  variants:
+    - { i: 5, r: '1.05', d: '0.05', f: '0.1', j: 26, k: 27, A1: '3.556', B1: '3.600', A2: '3.733', B2: '3.700' }
+    - { i: 4, r: '1.04', d: '0.04', f: '0.08', j: 32, k: 33, A1: '3.508', B1: '3.560', A2: '3.648', B2: '3.640' }
+    - { i: 8, r: '1.08', d: '0.08', f: '0.16', j: 17, k: 18, A1: '3.700', B1: '3.720', A2: '3.996', B2: '3.880' }
+  stem: |
+    Money is invested at {{i}}% per year, compounded yearly. The total interest has two parts:
+
+    - interest on the amount first invested, which is {{i}}% of that amount every year;
+    - interest on earlier interest, which is all the rest.
+
+    After how many whole years is the second part first larger than the first part?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Take the amount invested as 1. After $n$ years the balance is ${{r}}^n$, so the total interest is ${{r}}^n - 1$.
+
+    The first part is ${{d}}n$. The second part is the rest, ${{r}}^n - 1 - {{d}}n$. It is larger when
+    $${{r}}^n - 1 - {{d}}n > {{d}}n, \qquad \text{so} \qquad {{r}}^n > 1 + {{f}}n.$$
+
+    Compare the two sides on a calculator:
+
+    | $n$ | ${{r}}^n$ | $1 + {{f}}n$ |
+    |---|---|---|
+    | {{j}} | {{A1}} | {{B1}} |
+    | {{k}} | {{A2}} | {{B2}} |
+
+    So it takes {{k}} years.
+  verify: |
+    def answers(i, **rest):
+        bal, first, second, n = Rational(100), Rational(0), Rational(0), 0
+        while n < 2 or second <= first:
+            interest = bal*i/100
+            first += i
+            second += interest - i
+            bal, n = bal + interest, n + 1
+        return {"a": n}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.sequences.growth.a-deposit-every-year
+  title: "The Same Deposit Every Year"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.geometric-series] }
+  subsection: "Compound interest"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520, synthesis: 1550 }
+  words: { who: person }
+  variants:
+    - { D: 1000, i: 5, r: '1.05', d: '0.05', n: 10, s: '13\,206.79', w: '10th' }
+    - { D: 2500, i: 4, r: '1.04', d: '0.04', n: 15, s: '52\,061.33', w: '15th' }
+    - { D: 1200, i: 6, r: '1.06', d: '0.06', n: 20, s: '46\,791.27', w: '20th' }
+  stem: |
+    {{who}} puts \${{D}} into an account at the start of every year. The account pays {{i}}% per year, compounded yearly at the end of each year. Find the balance at the end of the {{w}} year, in dollars, to the nearest cent.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{ {{D}} \times {{r}} \times ({{r}}^{ {{n}} } - 1)}{ {{d}} }', rounding: money }
+  solution: |
+    Follow each deposit on its own to the end of the {{w}} year.
+
+    - The last deposit earns interest once, and becomes ${{D}} \times {{r}}$.
+    - The one before it earns interest twice, and becomes ${{D}} \times {{r}}^2$.
+    - The first deposit earns interest {{n}} times, and becomes ${{D}} \times {{r}}^{ {{n}} }$.
+
+    The balance is the sum of these, which is a geometric series with first term ${{D}} \times {{r}}$, ratio ${{r}}$ and {{n}} terms:
+    $$\frac{ {{D}} \times {{r}} \times ({{r}}^{ {{n}} } - 1)}{ {{r}} - 1} \approx {{s}} \text{ dollars}.$$
+  verify: |
+    def answers(D, i, n, **rest):
+        b = Rational(0)
+        for _ in range(n):
+            b = (b + D)*(1 + Rational(i, 100))
+        return {"a": b}
+
+- id: meth.sequences.growth.splitting-the-rate
+  title: "Splitting the Rate Always Helps"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    An account pays interest at a yearly rate of $R > 0$, written as a decimal, so 6% is $R = 0.06$. The rate is shared equally among the compounding periods.
+  parts:
+    - id: a
+      prompt: Prove that compounding twice a year gives a larger balance after one year than compounding once a year.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: factors, description: "Writes both yearly growth factors (e.g. (1 + R/2)² and 1 + R)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows the first is larger (e.g. the difference is R²/4 > 0)", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $m$ be any positive whole number. Prove that compounding $2m$ times a year gives a larger balance after one year than compounding $m$ times a year.
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: general, description: "Writes both yearly growth factors for a general m (e.g. (1 + R/(2m))^(2m) and (1 + R/m)^m)", points: 1, dimension: reasoning }
+          - { id: regroup, description: "Puts both in the form (…)^m so they can be compared (e.g. ((1 + R/(2m))²)^m)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the bases and concludes, using that a larger positive base has a larger mth power", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **(a)** In one year, compounding once multiplies the balance by $1 + R$. Compounding twice multiplies it by $1 + \dfrac{R}{2}$ two times:
+    $$\left(1 + \frac{R}{2}\right)^2 = 1 + R + \frac{R^2}{4}.$$
+    This is larger than $1 + R$ because $\dfrac{R^2}{4} > 0$.
+
+    **(b)** In one year, compounding $m$ times multiplies the balance by $\left(1 + \dfrac{R}{m}\right)^m$, and compounding $2m$ times multiplies it by $\left(1 + \dfrac{R}{2m}\right)^{2m}$.
+
+    Group the second into $m$ pairs:
+    $$\left(1 + \frac{R}{2m}\right)^{2m} = \left(\left(1 + \frac{R}{2m}\right)^2\right)^m = \left(1 + \frac{R}{m} + \frac{R^2}{4m^2}\right)^m.$$
+
+    The bracket is larger than $1 + \dfrac{R}{m}$, because $\dfrac{R^2}{4m^2} > 0$. Both are positive, so the larger one still has the larger $m$th power. So
+    $$\left(1 + \frac{R}{2m}\right)^{2m} > \left(1 + \frac{R}{m}\right)^m,$$
+    and compounding $2m$ times a year gives the larger balance.
+
+- id: meth.sequences.growth.equal-loan-repayments
+  title: "Equal Repayments on a Loan"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.geometric-series] }
+  subsection: "Compound interest"
+  rating: 1650
+  requiresCalculator: true
+  responseSkills: { calculation: 1600, reasoning: 1640, reading: 1610, synthesis: 1640 }
+  variants:
+    - { L: 20000, sL: '20\,000', i: 6, r: '1.06', d: '0.06', n: 5, x: '26\,764.51', y: '5.63709', s: '4747.93' }
+    - { L: 30000, sL: '30\,000', i: 8, r: '1.08', d: '0.08', n: 10, x: '64\,767.75', y: '14.48656', s: '4470.88' }
+    - { L: 12000, sL: '12\,000', i: 5, r: '1.05', d: '0.05', n: 4, x: '14\,586.08', y: '4.31013', s: '3384.14' }
+  stem: |
+    A loan of \${{L}} is charged interest of {{i}}% per year, compounded yearly. At the end of each year, just after the interest is added, the same amount is repaid. The loan is fully repaid after {{n}} repayments. How much is each repayment, in dollars, to the nearest cent?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{ {{L}} \times {{r}}^{ {{n}} } \times {{d}} }{ {{r}}^{ {{n}} } - 1}', rounding: money }
+  solution: |
+    Let each repayment be $R$ dollars. After each year the amount owed is multiplied by ${{r}}$ and then reduced by $R$:
+
+    - after 1 year: ${{sL}} \times {{r}} - R$
+    - after 2 years: ${{sL}} \times {{r}}^2 - R \times {{r}} - R$
+    - after {{n}} years: ${{sL}} \times {{r}}^{ {{n}} } - R(1 + {{r}} + \cdots)$, where the bracket has {{n}} terms.
+
+    The loan is repaid, so the last line is 0. The bracket is a geometric series with first term 1, ratio ${{r}}$ and {{n}} terms:
+    $$1 + {{r}} + \cdots = \frac{ {{r}}^{ {{n}} } - 1}{ {{d}} } \approx {{y}}.$$
+
+    Since ${{sL}} \times {{r}}^{ {{n}} } \approx {{x}}$,
+    $$R \approx \frac{ {{x}} }{ {{y}} } \approx {{s}} \text{ dollars}.$$
+  verify: |
+    def answers(L, i, n, **rest):
+        R = symbols("R")
+        owed = Rational(L)
+        for _ in range(n):
+            owed = expand(owed*(1 + Rational(i, 100)) - R)
+        return {"a": solve(owed, R)[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.sequences.growth.largest-safe-dose
+  title: "The Largest Safe Daily Dose"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.geometric-series] }
+  subsection: "When a value is reached"
+  rating: 1700
+  requiresCalculator: true
+  responseSkills: { calculation: 1650, reasoning: 1690, reading: 1660, synthesis: 1690 }
+  stem: |
+    A patient takes the same dose of a medicine every morning. In the 24 hours between doses, the body removes 40% of the medicine in it. The amount in the body must never be more than 250 mg, however long the treatment lasts.
+  parts:
+    - id: a
+      prompt: The largest dose that is safe, in milligrams
+      rating: 1700
+      answer: { type: numeric, key: '100' }
+    - id: b
+      prompt: With this dose, the number of the first dose after which there is more than 240 mg in the body
+      rating: 1640
+      answer: { type: numeric, key: '7' }
+  solution: |
+    Let the dose be $D$ mg. The amount in the body is greatest just after a dose. Each earlier dose has been multiplied by 0.6 once for every day since it was taken. So just after the $n$th dose the amount is
+    $$D + 0.6D + 0.6^2D + \cdots + 0.6^{n-1}D = \frac{D(1 - 0.6^n)}{1 - 0.6} = 2.5D(1 - 0.6^n).$$
+
+    **(a)** As $n$ increases, $0.6^n$ approaches 0 but never reaches it. So the amount rises toward $2.5D$ and is always less than it.
+
+    - If $2.5D \le 250$, that is $D \le 100$, the amount is never more than 250 mg.
+    - If $D > 100$, then $2.5D > 250$. The amount gets as close to $2.5D$ as we like, so it passes 250 mg in the end.
+
+    The largest safe dose is 100 mg.
+
+    **(b)** With $D = 100$ the amount after the $n$th dose is $250(1 - 0.6^n)$. This is more than 240 when $0.6^n < 0.04$. A calculator gives $n > 6.30$, so it first happens after the 7th dose.
+  verify: |
+    def answers():
+        keep = Rational(3, 5)
+        D = symbols("D", positive=True)
+        level = solve(Eq(symbols("x"), keep*symbols("x") + D), symbols("x"))[0]
+        dose = solve(level - 250, D)[0]
+        def peak(d, n):
+            x = Rational(0)
+            for _ in range(n):
+                x = keep*x + d
+            return x
+        assert peak(dose, 60) < 250 and peak(dose + Rational(1, 100), 60) > 250
+        n = 1
+        while peak(dose, n) <= 240:
+            n += 1
+        return {"a": dose, "b": n}
+
+- id: meth.sequences.growth.deposits-that-grow-too
+  title: "Deposits That Grow Each Year Too"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.geometric-series] }
+  subsection: "Compound interest"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1660, reasoning: 1700, reading: 1670, synthesis: 1700 }
+  words: { who: person }
+  stem: |
+    {{who}} saves at the end of every year for 20 years. The first deposit is \$5000, and each deposit is a fixed percentage more than the one before. The account pays 5% per year, compounded yearly. Find the balance just after the 20th deposit, in dollars, to the nearest cent, in each case.
+  parts:
+    - id: a
+      prompt: The deposits grow by 5% each year.
+      rating: 1610
+      answer: { type: numeric, key: '100000 \times 1.05^{19}', rounding: money }
+    - id: b
+      prompt: The deposits grow by 3% each year.
+      rating: 1710
+      answer: { type: numeric, key: '\frac{5000(1.05^{20} - 1.03^{20})}{0.02}', rounding: money }
+  solution: |
+    Follow each deposit to the end. The $k$th deposit is made at the end of year $k$, so it earns interest $20 - k$ times.
+
+    **(a)** The $k$th deposit is $5000 \times 1.05^{k-1}$, and by the end it has become
+    $$5000 \times 1.05^{k-1} \times 1.05^{20-k} = 5000 \times 1.05^{19}.$$
+
+    The $k$ has canceled, so all 20 deposits end up worth the same amount. The balance is
+    $$20 \times 5000 \times 1.05^{19} \approx 252\,695.02 \text{ dollars}.$$
+
+    **(b)** Now the $k$th deposit grows to $5000 \times 1.03^{k-1} \times 1.05^{20-k}$. The first is worth $5000 \times 1.05^{19}$ at the end. Moving on to the next deposit adds one factor of 1.03 and removes one factor of 1.05. So the final values are a geometric series with 20 terms and ratio $\dfrac{1.03}{1.05}$:
+    $$\text{balance} = \frac{5000 \times 1.05^{19}\left(1 - \left(\frac{1.03}{1.05}\right)^{20}\right)}{1 - \frac{1.03}{1.05}}.$$
+
+    Multiplying the top and bottom by 1.05 tidies this to
+    $$\frac{5000\left(1.05^{20} - 1.03^{20}\right)}{0.02} \approx 211\,796.62 \text{ dollars}.$$
+  verify: |
+    def answers():
+        def balance(g):
+            b, d = Rational(0), Rational(5000)
+            for _ in range(20):
+                b, d = b*Rational(105, 100) + d, d*(1 + g)
+            return b
+        return {"a": balance(Rational(5, 100)), "b": balance(Rational(3, 100))}
+
+- id: meth.sequences.growth.halfway-through-a-loan
+  title: "Halfway Through the Loan, More Than Half to Pay"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.geometric-series] }
+  subsection: "Compound interest"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750, synthesis: 1750 }
+  stem: |
+    A loan is charged compound interest, which multiplies the amount owed by $r$ each month, where $r > 1$. The same amount $M$ is repaid at the end of every month, just after the interest is added. The loan is fully repaid after $2n$ repayments.
+
+    Prove that after $n$ repayments, more than half of the original loan is still owed.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: model, description: "Writes the amount owed after some number of repayments in terms of the loan, r and M (e.g. Lr^k − M(1 + r + … + r^(k − 1)))", points: 1, dimension: reasoning }
+          - { id: series, description: "Uses the geometric sum formula to simplify it", points: 1, dimension: synthesis }
+          - { id: loan, description: "Uses that nothing is owed after 2n repayments to link L and M", points: 1, dimension: reasoning }
+          - { id: half, description: "Finds the amount owed after n repayments as a fraction of L (e.g. rⁿ/(rⁿ + 1))", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Shows this fraction is more than 1/2 because r > 1, and concludes", points: 1, dimension: proof }
+  solution: |
+    Let the loan be $L$. Each month the amount owed is multiplied by $r$ and then reduced by $M$. So after $k$ repayments the amount owed is
+    $$Lr^k - M(1 + r + r^2 + \cdots + r^{k-1}) = Lr^k - \frac{M(r^k - 1)}{r - 1}.$$
+
+    To shorten this, let $c = \dfrac{M}{r - 1}$, so the amount owed is $Lr^k - c(r^k - 1)$.
+
+    **After $2n$ repayments** nothing is owed, so $Lr^{2n} = c(r^{2n} - 1)$. Since $r^{2n} - 1 = (r^n - 1)(r^n + 1)$,
+    $$c(r^n - 1) = \frac{Lr^{2n}}{r^n + 1}.$$
+
+    **After $n$ repayments** the amount owed is
+    $$Lr^n - c(r^n - 1) = Lr^n - \frac{Lr^{2n}}{r^n + 1} = \frac{Lr^n(r^n + 1) - Lr^{2n}}{r^n + 1} = L \times \frac{r^n}{r^n + 1}.$$
+
+    Since $r > 1$, $r^n > 1$. So $2r^n > r^n + 1$, which gives $\dfrac{r^n}{r^n + 1} > \dfrac{1}{2}$.
+
+    So more than half of the original loan is still owed after $n$ repayments.
