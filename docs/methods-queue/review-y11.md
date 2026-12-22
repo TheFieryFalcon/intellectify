@@ -18,7 +18,7 @@ Claim: free
 | `meth.probability.conditional` | 2026-12-22 04:41 | 41 and the tutorial | 0 |
 | `meth.sequences.arithmetic-series` | 2026-12-22 04:41 | 19 and the tutorial | 0 |
 | `meth.sequences.geometric` | 2026-12-22 04:41 | 17 and the tutorial | 0 |
-| `meth.probability.independence` | 2026-12-22 05:41 | 20 of 25 and the tutorial | 1: a grammar slip in the title of `one-careless-judge`. The first 5 questions in the file (`what-the-condition-changes` to `sort-the-die-events`) aren't counted: their solutions were seen before they were solved, though no error was found in them |
+| `meth.probability.independence` | 2026-12-22 05:41 | 21 of 26 and the tutorial | 1: a grammar slip in the title of `one-careless-judge`. The first 5 questions in the file (`what-the-condition-changes` to `sort-the-die-events`) aren't counted: their solutions were seen before they were solved, though no error was found in them |
 | `meth.functions.linear` | 2026-12-22 05:41 | 13 and the tutorial | 2: `read-from-general-form` showed "+ -24" in one variant's solution; Tier 1 had only 1 question, so `gradient-from-two-points` was added (written in this review, so not counted as checked) |
 | `meth.functions.quadratic-graphs` | 2026-12-22 05:41 | 27 and the tutorial | 2: `truck-under-an-arch` showed 5.333333333333333 in one variant's solution, now 16/3; the tutorial now shows why second differences equal 2a |
 | `meth.sequences.geometric-series` | 2026-12-22 05:41 | 17 and the tutorial | 1: the tutorial said the second form of the sum formula avoids negative numbers whenever r < 1, which is false for r < −1 |
