@@ -1,0 +1,797 @@
+# The sample proportion as a random variable (4.3.4 to 4.3.6): practice, Tiers 1–5.
+# Normal probabilities are computed exactly with erf; answers round to 4 decimal places (probabilities) or 2.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.proportions.sample-proportions.one-sample
+  title: "The Proportion in One Sample"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1050
+  responseSkills: { calculation: 1000, reading: 1040 }
+  variants:
+    - { P: 42, n: 250, x: 95, k: '0.38' }
+    - { P: 65, n: 80, x: 50, k: '0.625' }
+    - { P: 15, n: 120, x: 21, k: '0.175' }
+  stem: |
+    {{P}}% of all the homes in a state have solar panels. In a random sample of {{n}} homes, {{x}} have them. Find the sample proportion, $\hat{p}$.
+  parts:
+    - id: a
+      prompt: $\hat{p} =$
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The sample proportion uses only the sample: $\hat{p} = \dfrac{ {{x}} }{ {{n}} } = {{k}}$. The {{P}}% is the population proportion, $p$.
+  verify: |
+    def answers(x, n, **rest):
+        return {"a": Rational(x, n)}
+
+- id: meth.proportions.sample-proportions.center-and-spread
+  title: "The Center and Spread of p̂"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { p: '0.4', q: '0.6', n: 600, s: '0.02' }
+    - { p: '0.2', q: '0.8', n: 100, s: '0.04' }
+    - { p: '0.1', q: '0.9', n: 900, s: '0.01' }
+    - { p: '0.5', q: '0.5', n: 400, s: '0.025' }
+  stem: |
+    Random samples of size {{n}} are taken from a large population with $p = {{p}}$.
+  parts:
+    - id: a
+      prompt: The mean of $\hat{p}$
+      rating: 1050
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: The standard deviation of $\hat{p}$
+      rating: 1150
+      answer: { type: numeric, key: '{{s}}', rounding: probability }
+  solution: |
+    **(a)** $\hat{p}$ is centered on the population proportion, so its mean is ${{p}}$.
+
+    **(b)** $\sqrt{\dfrac{p(1 - p)}{n}} = \sqrt{\dfrac{ {{p}} \times {{q}} }{ {{n}} }} = {{s}}$
+  verify: |
+    def answers(p, n, **rest):
+        p = Rational(p)
+        # one Bernoulli value has mean p and variance p - p^2; the count has n times each
+        return {"a": n*p/n, "b": sqrt(n*(p - p**2))/n}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.proportions.sample-proportions.more-than-expected
+  title: "A Sample Proportion Above a Value"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1340
+  requiresCalculator: true
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { P: 35, p: '0.35', q: '0.65', n: 250, C: 40, c: '0.4', s: '0.0302', k: '0.0487108446381717', r: '0.0487' }
+    - { P: 60, p: '0.6', q: '0.4', n: 180, C: 65, c: '0.65', s: '0.0365', k: '0.0854517601153987', r: '0.0855' }
+    - { P: 25, p: '0.25', q: '0.75', n: 300, C: 30, c: '0.3', s: '0.0250', k: '0.0227501319481792', r: '0.0228' }
+  stem: |
+    {{P}}% of the students at a large university travel by train. A random sample of {{n}} students is taken. Use a normal approximation to find the probability that more than {{C}}% of the sample travel by train.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $\hat{p}$ is approximately normal with mean ${{p}}$ and standard deviation
+    $$\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{s}}.$$
+
+    Using the full value of the standard deviation, $P(\hat{p} > {{c}}) \approx {{r}}$.
+  verify: |
+    def answers(P, n, C, **rest):
+        p, c = Rational(P, 100), Rational(C, 100)
+        s = sqrt(p*(1 - p)/n)
+        return {"a": N((1 - erf((c - p)/(s*sqrt(2))))/2, 30)}
+
+- id: meth.proportions.sample-proportions.large-enough
+  title: "Is the Sample Large Enough?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1290
+  responseSkills: { reasoning: 1280 }
+  stem: |
+    Use the rule that $np$ and $n(1 - p)$ should both be at least 10. In which cases is $\hat{p}$ approximately normal? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$n = 40$, $p = 0.5$' }
+        - { id: b, text: '$n = 200$, $p = 0.02$' }
+        - { id: c, text: '$n = 60$, $p = 0.9$' }
+        - { id: d, text: '$n = 300$, $p = 0.95$' }
+        - { id: e, text: '$n = 15$, $p = 0.4$' }
+      answer: { type: multi-select, key: [a, d] }
+  solution: |
+    | $n$ | $p$ | $np$ | $n(1 - p)$ | Both at least 10? |
+    |---|---|---|---|---|
+    | 40 | $0.5$ | 20 | 20 | Yes |
+    | 200 | $0.02$ | 4 | 196 | No |
+    | 60 | $0.9$ | 54 | 6 | No |
+    | 300 | $0.95$ | 285 | 15 | Yes |
+    | 15 | $0.4$ | 6 | 9 | No |
+
+    A sample of 200 isn't large enough when $p$ is very close to 0.
+
+- id: meth.proportions.sample-proportions.small-sample-exactly
+  title: "An Exact Probability for a Small Sample"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1320 }
+  variants:
+    - { n: 4, p: '0.3', q: '0.7', v: '0.5', x: 2, w: 2, c: 5, k: '0.2646' }
+    - { n: 5, p: '0.6', q: '0.4', v: '0.8', x: 4, w: 1, c: 6, k: '0.2592' }
+    - { n: 5, p: '0.2', q: '0.8', v: '0.4', x: 2, w: 3, c: 6, k: '0.2048' }
+  stem: |
+    In a large population, the proportion of people with blue eyes is ${{p}}$. A random sample of {{n}} people is taken, and $\hat{p}$ is the proportion of them with blue eyes.
+  parts:
+    - id: a
+      prompt: How many different values can $\hat{p}$ take?
+      rating: 1200
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: $P(\hat{p} = {{v}}) =$
+      rating: 1340
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the number with blue eyes, so $X \sim \text{Bin}({{n}}, {{p}})$ and $\hat{p} = \dfrac{X}{ {{n}} }$.
+
+    **(a)** $X$ can be any whole number from 0 to {{n}}, so there are {{c}} values.
+
+    **(b)** $\hat{p} = {{v}}$ when $X = {{x}}$. So the probability is
+    $$\binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{w}} } = {{k}}.$$
+  verify: |
+    def answers(n, p, v, **rest):
+        from itertools import product
+        p, v = Rational(p), Rational(v)
+        dist = {}
+        for s in product((0, 1), repeat=n):
+            pr = prod([p if t else 1 - p for t in s])
+            dist[Rational(sum(s), n)] = dist.get(Rational(sum(s), n), 0) + pr
+        return {"a": len(dist), "b": dist[v]}
+
+- id: meth.proportions.sample-proportions.size-from-the-spread
+  title: "The Sample Size From the Standard Deviation"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { p: '0.3', q: '0.7', s: '0.02', v: '0.21', w: '0.0004', k: 525 }
+    - { p: '0.2', q: '0.8', s: '0.025', v: '0.16', w: '0.000625', k: 256 }
+    - { p: '0.6', q: '0.4', s: '0.04', v: '0.24', w: '0.0016', k: 150 }
+  stem: |
+    Random samples of size $n$ are taken from a large population with $p = {{p}}$. The standard deviation of $\hat{p}$ is ${{s}}$. Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Square both sides of $\sqrt{\dfrac{ {{p}} \times {{q}} }{n}} = {{s}}$:
+    $$\frac{ {{v}} }{n} = {{w}}, \qquad n = \frac{ {{v}} }{ {{w}} } = {{k}}.$$
+  verify: |
+    def answers(p, s, **rest):
+        n = symbols("n", positive=True)
+        p, s = Rational(p), Rational(s)
+        return {"a": solve(p*(1 - p)/n - s**2, n)[0]}
+
+- id: meth.proportions.sample-proportions.where-the-formulas-come-from
+  title: "Where the Formulas for p̂ Come From"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1350
+  bookwork: true
+  responseSkills: { reasoning: 1340, proof: 1340 }
+  stem: |
+    $X \sim \text{Bin}(n, p)$ is the number of successes in a random sample of size $n$, and $\hat{p} = \dfrac{X}{n}$ is the sample proportion. $X$ has mean $np$ and variance $np(1 - p)$. Prove that $\hat{p}$ has mean $p$ and standard deviation $\sqrt{\dfrac{p(1 - p)}{n}}$.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: mean, description: "Divides the mean by n to get p", points: 1, dimension: reasoning }
+          - { id: variance, description: "Divides the variance by n² (or the standard deviation by n)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies and takes the square root to reach the standard deviation", points: 1, dimension: proof }
+  solution: |
+    $\hat{p}$ is a linear change of $X$, with multiplier $\dfrac{1}{n}$. So
+    $$E(\hat{p}) = \frac{1}{n}E(X) = \frac{np}{n} = p.$$
+
+    The variance is multiplied by the *square* of the multiplier:
+    $$\text{Var}(\hat{p}) = \frac{1}{n^2} \times np(1 - p) = \frac{p(1 - p)}{n}.$$
+
+    The standard deviation is the square root of this, $\sqrt{\dfrac{p(1 - p)}{n}}$.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.proportions.sample-proportions.exact-against-approximate
+  title: "How Good Is the Normal Approximation?"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.binomial] }
+  subsection: "Approximate normality"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, synthesis: 1470 }
+  stem: |
+    Random samples of 20 are taken from a large population with $p = 0.4$.
+  parts:
+    - id: a
+      prompt: Use the binomial distribution to find $P(\hat{p} > 0.5)$.
+      rating: 1410
+      answer: { type: numeric, key: '0.127521246147217', rounding: probability }
+    - id: b
+      prompt: Use a normal approximation to find $P(\hat{p} > 0.5)$.
+      rating: 1390
+      answer: { type: numeric, key: '0.180655214263089', rounding: probability }
+    - id: c
+      prompt: Explain why the two answers are so different.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: small, description: "Says that the sample is too small for a good approximation (np = 8, less than 10)", points: 1, dimension: reasoning }
+          - { id: steps, description: "Explains the effect of p̂ having only a few possible values, 0.05 apart (e.g. the curve includes area between 0.5 and 0.55, where p̂ has no values)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p} > 0.5$ means more than 10 successes. With $X \sim \text{Bin}(20, 0.4)$, $P(X \ge 11) \approx 0.1275$.
+
+    **(b)** The standard deviation is $\sqrt{\dfrac{0.4 \times 0.6}{20}} \approx 0.1095$. The normal distribution gives $P(\hat{p} > 0.5) \approx 0.1807$.
+
+    **(c)** Here $np = 8$, which is less than 10, so the sample is too small for the approximation to be good.
+
+    With only 20 people, $\hat{p}$ can only be $0, 0.05, 0.1, \dots$ The next value after $0.5$ is $0.55$. The normal curve counts all the area to the right of $0.5$, including the part just after $0.5$ that really belongs to the value $0.5$. With a large sample the possible values are very close together, and this effect is small.
+  verify: |
+    def answers():
+        p = Rational(2, 5)
+        ex = sum(binomial(20, k)*p**k*(1 - p)**(20 - k) for k in range(11, 21))
+        s = sqrt(p*(1 - p)/20)
+        return {"a": N(ex, 30), "b": N((1 - erf((Rational(1, 2) - p)/(s*sqrt(2))))/2, 30)}
+
+- id: meth.proportions.sample-proportions.middle-of-the-samples
+  title: "Where Most Sample Proportions Fall"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { p: '0.35', n: 300, c: 90, l: '0.05', u: '0.95', s: '0.02754', k: '0.304704263048027', r: '0.3047', j: '0.395295736951973', t: '0.3953' }
+    - { p: '0.7', n: 500, c: 80, l: '0.1', u: '0.9', s: '0.02049', k: '0.673736008407652', r: '0.6737', j: '0.726263991592348', t: '0.7263' }
+  stem: |
+    Random samples of size {{n}} are taken from a large population with $p = {{p}}$. The middle {{c}}% of the values of $\hat{p}$ are between $a$ and $b$, where $a < b$. Use a normal approximation to find $a$ and $b$, correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{k}}', places: 4 }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{j}}', places: 4 }
+  solution: |
+    $\hat{p}$ is approximately normal with mean ${{p}}$ and standard deviation $\sqrt{\dfrac{p(1 - p)}{n}} \approx {{s}}$.
+
+    The areas to the left of $a$ and $b$ are ${{l}}$ and ${{u}}$. The inverse normal command gives $a \approx {{r}}$ and $b \approx {{t}}$.
+  verify: |
+    def answers(p, n, c, **rest):
+        p = Rational(p)
+        d = sqrt(p*(1 - p)/n)*sqrt(2)*erfinv(Rational(c, 100))
+        return {"a": N(p - d, 30), "b": N(p + d, 30)}
+
+- id: meth.proportions.sample-proportions.shrinking-the-spread
+  title: "How Much Larger Must the Sample Be?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  stem: |
+    For random samples of size 80 from a large population, the standard deviation of $\hat{p}$ is $0.054$.
+  parts:
+    - id: a
+      prompt: The standard deviation of $\hat{p}$ for samples of size 320 from the same population
+      rating: 1380
+      answer: { type: numeric, key: '0.027', rounding: probability }
+    - id: b
+      prompt: The sample size for which the standard deviation is $0.018$
+      rating: 1410
+      answer: { type: numeric, key: '720' }
+  solution: |
+    The population is the same, so $p$ doesn't change, and there is no need to find it. The standard deviation is $\sqrt{p(1 - p)}$ divided by $\sqrt{n}$.
+
+    **(a)** 320 is 4 times 80, so the standard deviation is divided by $\sqrt{4} = 2$: $0.027$.
+
+    **(b)** $0.018$ is $0.054$ divided by 3. For $\sqrt{n}$ to be 3 times as large, $n$ must be 9 times as large: $9 \times 80 = 720$.
+  verify: |
+    def answers():
+        v = Rational(54, 1000)**2*80      # p(1 - p)
+        return {"a": sqrt(v/320), "b": v/Rational(18, 1000)**2}
+
+- id: meth.proportions.sample-proportions.proportion-from-the-spread
+  title: "The Population Proportion From the Spread"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  variants:
+    - { n: 100, s: '0.04', w: less than, v: '0.16', e: 'p^2 - p + 0.16 = 0', f: '(p - 0.2)(p - 0.8) = 0', k: '0.2' }
+    - { n: 400, s: '0.015', w: more than, v: '0.09', e: 'p^2 - p + 0.09 = 0', f: '(p - 0.1)(p - 0.9) = 0', k: '0.9' }
+    - { n: 600, s: '0.02', w: less than, v: '0.24', e: 'p^2 - p + 0.24 = 0', f: '(p - 0.4)(p - 0.6) = 0', k: '0.4' }
+  stem: |
+    For random samples of size {{n}} from a large population, the standard deviation of $\hat{p}$ is ${{s}}$. In this population, $p$ is {{w}} $0.5$. Find $p$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Square the formula: $\dfrac{p(1 - p)}{ {{n}} } = {{s}}^2$, so $p(1 - p) = {{v}}$. Rearrange:
+    $${{e}}, \qquad {{f}}.$$
+
+    Since $p$ is {{w}} $0.5$, $p = {{k}}$.
+  verify: |
+    def answers(n, s, w, **rest):
+        p = symbols("p")
+        r = sorted(solve(p*(1 - p) - n*Rational(s)**2, p))
+        return {"a": r[0] if w == "less than" else r[1]}
+
+- id: meth.proportions.sample-proportions.reading-a-simulation
+  title: "What Was the Computer Simulating?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1440 }
+  stem: |
+    A computer simulates 10 000 random samples, all of size $n$, from a population with proportion $p$, and draws a histogram of the values of $\hat{p}$. The histogram is shaped like a normal curve, and is symmetrical about $0.6$. About 95% of the values are between $0.52$ and $0.68$.
+  parts:
+    - id: a
+      prompt: Estimate $p$.
+      rating: 1250
+      answer: { type: numeric, key: '0.6', rounding: probability }
+    - id: b
+      prompt: Use the 68–95–99.7 rule to estimate the standard deviation of $\hat{p}$.
+      rating: 1350
+      answer: { type: numeric, key: '0.04', rounding: probability }
+    - id: c
+      prompt: Use your answers to estimate $n$.
+      rating: 1450
+      answer: { type: numeric, key: '150' }
+  solution: |
+    **(a)** The mean of $\hat{p}$ is $p$, so $p$ is about $0.6$.
+
+    **(b)** About 95% of a normal distribution is within 2 standard deviations of the mean. So 2 standard deviations are $0.68 - 0.6 = 0.08$, and the standard deviation is about $0.04$.
+
+    **(c)** $\sqrt{\dfrac{0.6 \times 0.4}{n}} = 0.04$ gives $\dfrac{0.24}{n} = 0.0016$. So $n$ is about 150. (The 10 000 is the number of samples, not the size of each one.)
+  verify: |
+    def answers():
+        lo, hi = Rational(52, 100), Rational(68, 100)
+        p, s = (lo + hi)/2, (hi - lo)/4
+        return {"a": p, "b": s, "c": p*(1 - p)/s**2}
+
+- id: meth.proportions.sample-proportions.close-to-the-truth
+  title: "How Often Is the Sample Close to the Truth?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  stem: |
+    In a large city, 55% of voters support a candidate. A polling company asks a random sample of $n$ voters. Use normal approximations.
+  parts:
+    - id: a
+      prompt: The probability that $\hat{p}$ is within $0.03$ of the true proportion when $n = 400$
+      rating: 1410
+      answer: { type: numeric, key: '0.772200006011771', rounding: probability }
+    - id: b
+      prompt: The same probability when $n = 1600$
+      rating: 1430
+      answer: { type: numeric, key: '0.984138667260227', rounding: probability }
+  solution: |
+    "Within $0.03$" means that $0.52 < \hat{p} < 0.58$. The mean of $\hat{p}$ is $0.55$.
+
+    **(a)** The standard deviation is $\sqrt{\dfrac{0.55 \times 0.45}{400}} \approx 0.02487$, and the probability is about $0.7722$.
+
+    **(b)** The sample is 4 times as large, so the standard deviation is half as large, about $0.01244$. The probability is about $0.9841$.
+  verify: |
+    def answers():
+        p = Rational(55, 100)
+        f = lambda n: N(erf(Rational(3, 100)/sqrt(2*p*(1 - p)/n)), 30)
+        return {"a": f(400), "b": f(1600)}
+
+- id: meth.proportions.sample-proportions.more-than-half-already
+  title: "Given That More Than Half Agree"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  variants:
+    - { P: 48, n: 500, C: 52, s: '0.02234', a: '0.0367', b: '0.1854', k: '0.198019177479102', r: '0.1980' }
+    - { P: 45, n: 200, C: 53, s: '0.03518', a: '0.0115', b: '0.0776', k: '0.147904491519251', r: '0.1479' }
+  stem: |
+    {{P}}% of the residents of a large town agree with a plan. In a random sample of {{n}} residents, more than half agree. Use a normal approximation to find the probability that more than {{C}}% of the sample agree.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $\hat{p}$ is approximately normal with mean $0.{{P}}$ and standard deviation about ${{s}}$. If more than {{C}}% agree, then more than half agree, so
+    $$P(\hat{p} > 0.{{C}} \mid \hat{p} > 0.5) = \frac{P(\hat{p} > 0.{{C}})}{P(\hat{p} > 0.5)} \approx \frac{ {{a}} }{ {{b}} } \approx {{r}},$$
+    using full calculator values.
+  verify: |
+    def answers(P, n, C, **rest):
+        p = Rational(P, 100)
+        up = lambda c: (1 - erf((c - p)/sqrt(2*p*(1 - p)/n)))/2
+        return {"a": N(up(Rational(C, 100))/up(Rational(1, 2)), 30)}
+
+- id: meth.proportions.sample-proportions.two-hundred-students
+  title: "Two Hundred Students, Two Hundred Samples"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430, clarity: 1390 }
+  stem: |
+    30% of the beads in a very large box are red. Each of 200 students takes a random sample of 80 beads and finds the proportion that are red.
+  parts:
+    - id: a
+      prompt: How many of the 200 proportions would you expect to be more than $0.35$? Use a normal approximation, and answer to the nearest whole number.
+      rating: 1400
+      answer: { type: numeric, key: '32.9113985979', places: 0 }
+    - id: b
+      prompt: The 200 proportions are drawn as a histogram. Describe its likely shape, center and spread, and say how it would change if each sample had 320 beads.
+      marks: 4
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: shape, description: "Says that it is roughly symmetrical and bell-shaped, like a normal curve", points: 1, dimension: reasoning }
+          - { id: center, description: "Says that it is centered near 0.3", points: 1, dimension: reasoning }
+          - { id: spread, description: "Gives the spread, with a standard deviation of about 0.05 (or most values between about 0.2 and 0.4)", points: 1, dimension: reasoning }
+          - { id: change, description: "States clearly that with 320 beads it has the same center but about half the spread", points: 1, dimension: clarity }
+  solution: |
+    The standard deviation of $\hat{p}$ is $\sqrt{\dfrac{0.3 \times 0.7}{80}} \approx 0.0512$.
+
+    **(a)** $P(\hat{p} > 0.35) \approx 0.1646$. Multiply by 200: about 33 of the proportions.
+
+    **(b)** $np = 24$ and $n(1 - p) = 56$ are both at least 10, so the histogram should look roughly like a normal curve: symmetrical, with one peak. It should be centered near $0.3$, with a standard deviation of about $0.05$. So nearly all of the proportions should be within about $0.1$ of $0.3$, or from $0.2$ to $0.4$.
+
+    With 320 beads, it would still be centered near $0.3$. The samples are 4 times as large, so the standard deviation would be half as large, about $0.026$. The histogram would be narrower and even closer to a normal curve.
+  verify: |
+    def answers():
+        p = Rational(3, 10)
+        return {"a": N(100*(1 - erf(Rational(5, 100)/sqrt(2*p*(1 - p)/80))), 30)}
+
+- id: meth.proportions.sample-proportions.seed-packet-claim
+  title: "Do 90% of the Seeds Really Grow?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  stem: |
+    A company claims that 90% of its seeds grow. A gardener plants a random sample of 250 seeds, and 210 of them grow.
+  parts:
+    - id: a
+      prompt: The sample proportion
+      rating: 1050
+      answer: { type: numeric, key: '0.84', rounding: probability }
+    - id: b
+      prompt: If the claim is true, what is the probability of a sample proportion this low or lower? Use a normal approximation.
+      rating: 1420
+      answer: { type: numeric, key: '0.000782701129001275', rounding: probability }
+    - id: c
+      prompt: What does this suggest about the claim? Give one other possible explanation for the result.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: doubt, description: "Says that such a low proportion is very unlikely if the claim is true, so the true proportion is probably less than 90%", points: 1, dimension: reasoning }
+          - { id: other, description: "Gives another explanation (e.g. the gardener's soil or weather, seeds that aren't a random sample, or a rare chance result)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p} = \dfrac{210}{250} = 0.84$
+
+    **(b)** If $p = 0.9$, the standard deviation of $\hat{p}$ is $\sqrt{\dfrac{0.9 \times 0.1}{250}} \approx 0.0190$. Then $P(\hat{p} \le 0.84) \approx 0.0008$.
+
+    **(c)** If the claim were true, a sample this poor would happen less than once in a thousand times. So the result is strong evidence that fewer than 90% of the seeds grow, at least in this garden.
+
+    There are other possible explanations. The gardener's soil or watering may be poor, or the seeds may all have come from one bad batch, so that they weren't a random sample of all the company's seeds.
+  verify: |
+    def answers():
+        p = Rational(9, 10)
+        ph = Rational(210, 250)
+        return {"a": ph, "b": N((1 + erf((ph - p)/sqrt(2*p*(1 - p)/250)))/2, 30)}
+
+- id: meth.proportions.sample-proportions.from-counts-to-proportions
+  title: "A Question About a Count"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reading: 1390 }
+  variants:
+    - { P: 15, n: 400, a: 50, b: 70, u: '0.125', v: '0.175', s: '0.01785', k: '0.838570537632917', r: '0.8386' }
+    - { P: 32, n: 200, a: 60, b: 75, u: '0.3', v: '0.375', s: '0.03298', k: '0.680140962078087', r: '0.6801' }
+  stem: |
+    {{P}}% of the parcels sent by a large company arrive late. In a random sample of {{n}} parcels, use the normal approximation to the distribution of $\hat{p}$ to estimate the probability that between {{a}} and {{b}} of them arrive late.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Change the counts into proportions: $\dfrac{ {{a}} }{ {{n}} } = {{u}}$ and $\dfrac{ {{b}} }{ {{n}} } = {{v}}$.
+
+    $\hat{p}$ is approximately normal with mean $0.{{P}}$ and standard deviation about ${{s}}$. So $P({{u}} < \hat{p} < {{v}}) \approx {{r}}$.
+  verify: |
+    def answers(P, n, a, b, **rest):
+        p = Rational(P, 100)
+        F = lambda c: (1 + erf((c - p)/sqrt(2*p*(1 - p)/n)))/2
+        return {"a": N(F(Rational(b, n)) - F(Rational(a, n)), 30)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.proportions.sample-proportions.large-enough-to-be-close
+  title: "A Sample Large Enough to Be Close"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    30% of a large population have a gene. Use a normal approximation to find the smallest sample size for which $\hat{p}$ is within $0.02$ of the true proportion with a probability of at least $0.9$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '1421' }
+  solution: |
+    We need $P(0.28 < \hat{p} < 0.32) \ge 0.9$. That leaves $0.05$ on each side, so the area to the left of $0.32$ must be at least $0.95$. The standard score for this area is about $1.6449$. So
+    $$\frac{0.02}{\sigma_{\hat{p}}} \ge 1.6449, \qquad \sqrt{\frac{0.3 \times 0.7}{n}} \le \frac{0.02}{1.6449}.$$
+
+    Square both sides and rearrange:
+    $$n \ge 0.21 \times \left(\frac{1.6449}{0.02}\right)^2 \approx 1420.41.$$
+
+    $n$ must be a whole number, and a smaller sample isn't enough. So $n = 1421$.
+  verify: |
+    def answers():
+        ok = lambda n: N(erf(Rational(2, 100)/sqrt(2*Rational(21, 100)/n)), 25) >= Rational(9, 10)
+        n = next(n for n in range(1000, 3000) if ok(n))
+        assert not ok(n - 1)
+        return {"a": n}
+
+- id: meth.proportions.sample-proportions.unknown-in-two-places
+  title: "When p Is in the Mean and the Spread"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    For random samples of size 400 from a large population, $P(\hat{p} < 0.25) = 0.1$, using a normal approximation. Find the population proportion $p$, correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '0.278730768922436', places: 4 }
+  solution: |
+    $\hat{p}$ is approximately normal with mean $p$ and standard deviation $\sqrt{\dfrac{p(1 - p)}{400}}$, so $p$ is in both.
+
+    The standard score with an area of $0.1$ to its left is about $-1.2816$. So
+    $$\frac{0.25 - p}{\sqrt{\dfrac{p(1 - p)}{400}}} = -1.2816.$$
+
+    Solve this with a calculator. Only 10% of samples are below $0.25$, so $p$ must be more than $0.25$. The solution is $p \approx 0.2787$.
+  verify: |
+    def answers():
+        p = symbols("p", positive=True)
+        f = (1 + erf((Rational(1, 4) - p)/sqrt(2*p*(1 - p)/400)))/2 - Rational(1, 10)
+        return {"a": nsolve(f, p, 0.28, prec=30)}
+
+- id: meth.proportions.sample-proportions.rare-things
+  title: "Rare Things Need Larger Samples"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    A scientist wants the standard deviation of $\hat{p}$ to be one tenth of $p$ itself, so that the estimate is useful even when $p$ is small.
+  parts:
+    - id: a
+      prompt: Find the sample size $n$ needed, in terms of $p$.
+      rating: 1550
+      answer: { type: expression, key: '\frac{100(1 - p)}{p}', vars: { p: { domain: [0.01, 0.9] } } }
+    - id: b
+      prompt: How many times as large must the sample be for $p = 0.01$ as for $p = 0.5$?
+      rating: 1560
+      answer: { type: numeric, key: '99' }
+  solution: |
+    **(a)** Square both sides of $\sqrt{\dfrac{p(1 - p)}{n}} = \dfrac{p}{10}$:
+    $$\frac{p(1 - p)}{n} = \frac{p^2}{100}, \qquad n = \frac{100p(1 - p)}{p^2} = \frac{100(1 - p)}{p}.$$
+
+    **(b)** For $p = 0.5$, $n = 100$. For $p = 0.01$, $n = \dfrac{100 \times 0.99}{0.01} = 9900$. This is 99 times as large.
+
+    The standard deviation of $\hat{p}$ is smaller when $p$ is near 0. But compared with $p$, it is much larger.
+  verify: |
+    def answers():
+        n, p = symbols("n p", positive=True)
+        s = solve(p*(1 - p)/n - p**2/100, n)[0]
+        return {"a": simplify(s), "b": s.subs(p, Rational(1, 100))/s.subs(p, Rational(1, 2))}
+
+- id: meth.proportions.sample-proportions.selling-too-many-tickets
+  title: "How Many Tickets Can the Airline Sell?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1610, reading: 1580 }
+  stem: |
+    A plane has 150 seats. Each person who buys a ticket turns up with probability $0.9$, independently of the others. The airline sells $n$ tickets, where $n > 150$. Use the normal approximation to the distribution of $\hat{p}$, the proportion of ticket holders who turn up.
+  parts:
+    - id: a
+      prompt: If $n = 160$, find the probability that more than 150 people turn up.
+      rating: 1540
+      answer: { type: numeric, key: '0.056923149003329', rounding: probability }
+    - id: b
+      prompt: Find the greatest number of tickets that the airline can sell if the probability that more than 150 people turn up must be less than $0.05$.
+      rating: 1620
+      answer: { type: numeric, key: '159' }
+  solution: |
+    More than 150 of the $n$ people turn up when $\hat{p} > \dfrac{150}{n}$. $\hat{p}$ is approximately normal with mean $0.9$ and standard deviation $\sqrt{\dfrac{0.09}{n}} = \dfrac{0.3}{\sqrt{n}}$.
+
+    **(a)** For $n = 160$, $\dfrac{150}{160} = 0.9375$ and the standard deviation is about $0.0237$. So $P(\hat{p} > 0.9375) \approx 0.0569$.
+
+    **(b)** This is a little more than $0.05$, and selling more tickets makes it larger. So try $n = 159$. Then $\dfrac{150}{159} \approx 0.9434$, the standard deviation is about $0.0238$, and the probability is about $0.0341$. This is less than $0.05$, so the greatest number is 159.
+
+    Both the boundary and the standard deviation change with $n$. A calculator can also solve $\dfrac{\frac{150}{n} - 0.9}{\frac{0.3}{\sqrt{n}}} = 1.6449$, which gives $n \approx 159.7$.
+  verify: |
+    def answers():
+        f = lambda n: N((1 - erf((Rational(150, n) - Rational(9, 10))/sqrt(2*Rational(9, 100)/n)))/2, 25)
+        ok = [n for n in range(151, 200) if f(n) < Rational(5, 100)]
+        assert ok == list(range(151, max(ok) + 1))
+        return {"a": f(160), "b": max(ok)}
+
+- id: meth.proportions.sample-proportions.calling-the-winner
+  title: "Calling the Winner From a Sample"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    There are two candidates in an election, and 54% of the voters will vote for candidate $A$. A newspaper asks a random sample of $n$ voters, and predicts a win for whichever candidate has more than half of the sample. Use normal approximations.
+  parts:
+    - id: a
+      prompt: The probability that the newspaper predicts the right winner when $n = 100$
+      rating: 1460
+      answer: { type: numeric, key: '0.788889023562638', rounding: probability }
+    - id: b
+      prompt: The smallest $n$ for which it is right with a probability of at least $0.99$
+      rating: 1570
+      answer: { type: numeric, key: '841' }
+  solution: |
+    The prediction is right when $\hat{p} > 0.5$, where $\hat{p}$ is the proportion of the sample who will vote for $A$. Its mean is $0.54$.
+
+    **(a)** The standard deviation is $\sqrt{\dfrac{0.54 \times 0.46}{100}} \approx 0.0498$, and $P(\hat{p} > 0.5) \approx 0.7889$.
+
+    **(b)** The area to the *left* of $0.5$ must be at most $0.01$, so its standard score must be at most $-2.3263$:
+    $$\frac{0.5 - 0.54}{\sqrt{\dfrac{0.2484}{n}}} \le -2.3263, \qquad \sqrt{\frac{0.2484}{n}} \le \frac{0.04}{2.3263}.$$
+    So
+    $$n \ge 0.2484 \times \left(\frac{2.3263}{0.04}\right)^2 \approx 840.20,$$
+    and the smallest $n$ is 841.
+  verify: |
+    def answers():
+        p = Rational(54, 100)
+        f = lambda n: N((1 - erf((Rational(1, 2) - p)/sqrt(2*p*(1 - p)/n)))/2, 25)
+        n = next(n for n in range(100, 3000) if f(n) >= Rational(99, 100))
+        return {"a": f(100), "b": n}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.proportions.sample-proportions.whatever-the-proportion
+  title: "A Sample Size That Works for Every p"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1660, reasoning: 1700, proof: 1700 }
+  stem: |
+    A researcher must choose a sample size before knowing anything about the population proportion $p$.
+  parts:
+    - id: a
+      prompt: Prove that the standard deviation of $\hat{p}$ is never more than $\dfrac{1}{2\sqrt{n}}$, whatever $p$ is.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: greatest, description: "Finds the greatest value of p(1 − p) (e.g. by completing the square or with calculus)", points: 1, dimension: reasoning }
+          - { id: quarter, description: "Shows that it is 1/4, at p = 1/2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Substitutes into the formula to reach the result for every p", points: 1, dimension: proof }
+    - id: b
+      prompt: Use a normal approximation to find the smallest sample size for which $\hat{p}$ is within $0.05$ of $p$ with a probability of at least $0.95$, whatever $p$ is.
+      rating: 1710
+      answer: { type: numeric, key: '385' }
+  solution: |
+    **(a)** Complete the square:
+    $$p(1 - p) = \frac{1}{4} - \left(p - \frac{1}{2}\right)^2 \le \frac{1}{4},$$
+    and the two sides are equal when $p = \dfrac{1}{2}$. So
+    $$\sqrt{\frac{p(1 - p)}{n}} \le \sqrt{\frac{1}{4n}} = \frac{1}{2\sqrt{n}}.$$
+
+    **(b)** A larger standard deviation makes it *less* likely that $\hat{p}$ is within $0.05$ of $p$. So the hardest case is $p = \dfrac{1}{2}$. If the sample is large enough for that, it is large enough for every $p$.
+
+    With $p = \dfrac{1}{2}$, there must be at most $0.025$ on each side. The standard score with an area of $0.975$ to its left is about $1.96$, so
+    $$\frac{0.05}{\frac{1}{2\sqrt{n}}} \ge 1.96, \qquad \sqrt{n} \ge \frac{1.96}{0.1}, \qquad n \ge 384.15.$$
+    So the smallest sample size is 385.
+  verify: |
+    def answers():
+        ok = lambda n, p: N(erf(Rational(5, 100)/sqrt(2*p*(1 - p)/n)), 25) >= Rational(95, 100)
+        ps = [Rational(k, 20) for k in range(1, 20)]
+        n = next(n for n in range(100, 1000) if all(ok(n, p) for p in ps))
+        return {"b": n}
+
+- id: meth.proportions.sample-proportions.two-hospitals
+  title: "Two Hospitals and a Lot of Girls"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1700
+  requiresCalculator: true
+  responseSkills: { calculation: 1600, reasoning: 1690, proof: 1690 }
+  stem: |
+    A baby is a girl with probability $0.5$. About 25 babies are born each week in a small hospital, and about 400 in a large one. Each hospital counts the weeks in which more than 60% of its babies are girls. Use normal approximations, although the small sample is only just large enough for one.
+  parts:
+    - id: a
+      prompt: The probability that more than 60% of the babies in the small hospital are girls in one week
+      rating: 1450
+      answer: { type: numeric, key: '0.158655253931457', rounding: probability }
+    - id: b
+      prompt: The standard score of $0.6$ for the large hospital
+      rating: 1440
+      answer: { type: numeric, key: '4' }
+    - id: c
+      prompt: Now let $p$ be any proportion with $0 < p < 1$, and let $d > 0$. Prove that, in the normal approximation, $P(\hat{p} > p + d)$ gets smaller as $n$ increases, and approaches 0.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: score, description: "Finds the standard score of p + d, d√n / √(p(1 − p))", points: 2, dimension: reasoning }
+          - { id: increases, description: "Shows that it increases with n, so the area to its right gets smaller", points: 1, dimension: proof }
+          - { id: limit, description: "Shows that it increases without limit, so the area approaches 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** For $n = 25$, the standard deviation of $\hat{p}$ is $\sqrt{\dfrac{0.25}{25}} = 0.1$. So $0.6$ is 1 standard deviation above the mean, and $P(\hat{p} > 0.6) = P(Z > 1) \approx 0.1587$. This happens about 8 weeks in a year.
+
+    **(b)** For $n = 400$, the standard deviation is $\sqrt{\dfrac{0.25}{400}} = 0.025$, so the standard score is $\dfrac{0.6 - 0.5}{0.025} = 4$. In the large hospital, a week like this almost never happens.
+
+    **(c)** The standard score of $p + d$ is
+    $$z = \frac{(p + d) - p}{\sqrt{\dfrac{p(1 - p)}{n}}} = \frac{d\sqrt{n}}{\sqrt{p(1 - p)}}.$$
+
+    Here $d$ and $p$ are fixed, and $\dfrac{d}{\sqrt{p(1 - p)}}$ is positive. So as $n$ increases, $\sqrt{n}$ increases and so does $z$. The boundary moves to the right, and the area to its right, $P(Z > z)$, gets smaller.
+
+    $\sqrt{n}$ increases without limit, so $z$ does too. The total area under the curve is 1, so the area to the right of $z$ approaches 0. Results a long way from the true proportion are a feature of small samples.
+  verify: |
+    def answers():
+        h = Rational(1, 2)
+        z = lambda n: (Rational(6, 10) - h)/sqrt(h*(1 - h)/n)
+        return {"a": N((1 - erf(z(25)/sqrt(2)))/2, 30), "b": z(400)}
+
+- id: meth.proportions.sample-proportions.couples-who-agree
+  title: "When Couples Always Agree"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.linear-changes] }
+  subsection: "The sample proportion as a random variable"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1740 }
+  stem: |
+    40% of the adults in a large town support a new pool. A survey picks 200 married couples at random and asks both people, so it has 400 answers. Suppose that the two people in a couple always give the same answer, and that different couples are independent.
+
+    Let $Y$ be the number of the 200 couples who support the pool, so $Y$ is binomial with $p = 0.4$. Let $\hat{p}$ be the proportion of the 400 answers in support.
+  parts:
+    - id: a
+      prompt: Write $\hat{p}$ in terms of $Y$.
+      rating: 1590
+      answer: { type: expression, key: '\frac{Y}{200}', vars: { Y: { domain: [1, 200] } } }
+    - id: b
+      prompt: The standard deviation of $\hat{p}$ is $k$ times what it would be for a simple random sample of 400 people. Find the exact value of $k$.
+      rating: 1740
+      answer: { type: numeric, key: '\sqrt{2}', form: [exact] }
+    - id: c
+      prompt: How many couples must be asked to get the same standard deviation as from a simple random sample of 400 people?
+      rating: 1680
+      answer: { type: numeric, key: '400' }
+  solution: |
+    **(a)** Each couple in support gives 2 answers in support. So $\hat{p} = \dfrac{2Y}{400} = \dfrac{Y}{200}$.
+
+    **(b)** So $\hat{p}$ is the proportion of 200 independent *couples* in support. Its variance is $\dfrac{0.4 \times 0.6}{200}$. For a simple random sample of 400 people it would be $\dfrac{0.4 \times 0.6}{400}$. The variance is twice as large, so the standard deviation is $\sqrt{2}$ times as large.
+
+    **(c)** With $m$ couples, the variance is $\dfrac{0.4 \times 0.6}{m}$. This is equal to $\dfrac{0.4 \times 0.6}{400}$ when $m = 400$, which means asking 800 people.
+
+    The second person in each couple adds nothing new. The formula for the standard deviation works only when the $n$ answers are independent.
+  verify: |
+    def answers():
+        p = Rational(2, 5)
+        y, Y, m = symbols("y Y m", positive=True)
+        # variance of one couple's contribution, 2/400 with probability p, times 200 couples
+        one = p*Rational(2, 400)**2 - (p*Rational(2, 400))**2
+        pair, simple = 200*one, p*(1 - p)/400
+        return {"a": 2*Y/400, "b": sqrt(pair/simple), "c": solve(p*(1 - p)/m - simple, m)[0]}

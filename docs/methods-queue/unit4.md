@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:15 UTC
+Claim: 2026-12-22 10:19 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,11 +17,11 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.logarithms.ln-calculus` | 40 | written |
 | `meth.logarithms.ln-problems` | 15 | written |
 | `meth.continuous.pdfs` | 25 | written |
-| `meth.continuous.expectation` | 25 | tutorial |
-| `meth.continuous.normal` | 15 | tutorial |
-| `meth.continuous.normal-probabilities` | 40 | tutorial |
-| `meth.proportions.sampling` | 15 | tutorial |
-| `meth.proportions.sample-proportions` | 25 | todo |
+| `meth.continuous.expectation` | 25 | written |
+| `meth.continuous.normal` | 15 | written |
+| `meth.continuous.normal-probabilities` | 40 | written |
+| `meth.proportions.sampling` | 15 | written |
+| `meth.proportions.sample-proportions` | 25 | tutorial |
 | `meth.proportions.confidence-intervals` | 40 | todo |
 | `meth.proportions.margin-of-error` | 25 | todo |
 
@@ -39,4 +39,8 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `meth.logarithms.ln-calculus` (`variable-base-and-index`, `three-brackets-with-powers`): differentiate by taking ln of both sides, or by writing the base as a power of e. The syllabus names only derivatives of ln f(x). Decide whether to keep them.
+- `meth.logarithms.ln-calculus` (`derivative-proportional-to-both`): finds a function from f′(x) = g(x)f(x) by integrating f′(x)/f(x). Differential equations are a Specialist topic. Decide whether to keep it, with the similar Unit 3 questions.
+- `meth.continuous.pdfs` (`area-of-a-random-square`, `the-larger-of-two`, `sum-of-two-random-numbers`): find the density of a new variable from its cumulative distribution function. The syllabus names only linear changes. Decide whether to keep them.
+- `meth.continuous.normal` and `meth.continuous.normal-probabilities` (`trapping-the-tail`, `why-the-variance-is-one`, `average-of-the-above-average`): let a limit of integration increase without limit, with the fact needed given in the question. Decide whether to keep them.
+- `meth.proportions.sample-proportions`: uses the rule that np and n(1 − p) are both at least 10 for the normal approximation. The syllabus gives no number, and some books use 5. Confirm the rule.
