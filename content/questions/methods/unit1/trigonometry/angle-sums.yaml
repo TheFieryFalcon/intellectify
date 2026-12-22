@@ -1,0 +1,637 @@
+# The angle sum and difference identities for sin, cos and tan: proving and applying them (1.3.14).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.trigonometry.angle-sums.spot-the-pattern
+  title: "Spotting an Angle Difference"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1190
+  responseSkills: { calculation: 1180, reasoning: 1190 }
+  variants:
+    - { a: 50, b: 20, k: 's-', e: '\sin 50°\cos 20° - \cos 50°\sin 20°', f: '\sin', t: 30, g: '\sin(A - B) = \sin A\cos B - \cos A\sin B', o: '-', v: '\frac{1}{2}' }
+    - { a: 80, b: 55, k: 'c+', e: '\cos 80°\cos 55° - \sin 80°\sin 55°', f: '\cos', t: 135, g: '\cos(A + B) = \cos A\cos B - \sin A\sin B', o: '+', v: '-\frac{\sqrt{2}}{2}' }
+    - { a: 25, b: 35, k: 's+', e: '\sin 25°\cos 35° + \cos 25°\sin 35°', f: '\sin', t: 60, g: '\sin(A + B) = \sin A\cos B + \cos A\sin B', o: '+', v: '\frac{\sqrt{3}}{2}' }
+    - { a: 100, b: 40, k: 'c-', e: '\cos 100°\cos 40° + \sin 100°\sin 40°', f: '\cos', t: 60, g: '\cos(A - B) = \cos A\cos B + \sin A\sin B', o: '-', v: '\frac{1}{2}' }
+  stem: |
+    Find the exact value of ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    This has the pattern ${{g}}$, with $A = {{a}}°$ and $B = {{b}}°$. So it is
+    $${{f}}({{a}}° {{o}} {{b}}°) = {{f}} {{t}}° = {{v}}.$$
+  verify: |
+    def answers(a, b, k, **z):
+        A, B = N(pi * a / 180, 30), N(pi * b / 180, 30)
+        v = {"s-": sin(A) * cos(B) - cos(A) * sin(B), "s+": sin(A) * cos(B) + cos(A) * sin(B), "c+": cos(A) * cos(B) - sin(A) * sin(B), "c-": cos(A) * cos(B) + sin(A) * sin(B)}[k]
+        for c in (0, 1, S(1) / 2, sqrt(2) / 2, sqrt(3) / 2):
+            for s in (1, -1):
+                if abs(v - s * c) < 1e-20:
+                    return {"a": s * c}
+
+- id: meth.trigonometry.angle-sums.expand-with-exact-values
+  title: "Expanding with an Exact Angle"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1210
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { f: 'sin', e: '\sin\left(x + \frac{\pi}{6}\right)', st: '\sin x\cos \frac{\pi}{6} + \cos x\sin \frac{\pi}{6}', v: '\frac{\sqrt{3}}{2}\sin x + \frac{1}{2}\cos x', n: 6 }
+    - { f: 'cos', e: '\cos\left(x + \frac{\pi}{3}\right)', st: '\cos x\cos \frac{\pi}{3} - \sin x\sin \frac{\pi}{3}', v: '\frac{1}{2}\cos x - \frac{\sqrt{3}}{2}\sin x', n: 3 }
+    - { f: 'sin', e: '\sin\left(x - \frac{\pi}{3}\right)', st: '\sin x\cos \frac{\pi}{3} - \cos x\sin \frac{\pi}{3}', v: '\frac{1}{2}\sin x - \frac{\sqrt{3}}{2}\cos x', n: -3 }
+    - { f: 'cos', e: '\cos\left(x - \frac{\pi}{6}\right)', st: '\cos x\cos \frac{\pi}{6} + \sin x\sin \frac{\pi}{6}', v: '\frac{\sqrt{3}}{2}\cos x + \frac{1}{2}\sin x', n: -6 }
+  stem: |
+    Write ${{e}}$ in the form $a\sin x + b\cos x$, where $a$ and $b$ are exact values.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{v}}', vars: { x: {} }, form: [exact, expanded] }
+  solution: |
+    Expand with the identity:
+    $${{e}} = {{st}}.$$
+
+    Put in the exact values:
+    $${{v}}.$$
+  verify: |
+    def answers(f, n, **k):
+        x = symbols("x")
+        return {"a": expand_trig({"sin": sin, "cos": cos}[f](x + pi / n))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.trigonometry.angle-sums.exact-value-by-splitting
+  title: "Splitting an Angle into Two Known Ones"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1300
+  responseSkills: { calculation: 1300 }
+  variants:
+    - { e: '\cos 75°', f: 'cos', d: 75, s: '75° = 45° + 30°', x: '\cos 45°\cos 30° - \sin 45°\sin 30°', y: '\frac{\sqrt{2}}{2} \times \frac{\sqrt{3}}{2} - \frac{\sqrt{2}}{2} \times \frac{1}{2}', v: '\frac{\sqrt{6} - \sqrt{2}}{4}' }
+    - { e: '\sin 105°', f: 'sin', d: 105, s: '105° = 60° + 45°', x: '\sin 60°\cos 45° + \cos 60°\sin 45°', y: '\frac{\sqrt{3}}{2} \times \frac{\sqrt{2}}{2} + \frac{1}{2} \times \frac{\sqrt{2}}{2}', v: '\frac{\sqrt{6} + \sqrt{2}}{4}' }
+    - { e: '\sin 15°', f: 'sin', d: 15, s: '15° = 45° - 30°', x: '\sin 45°\cos 30° - \cos 45°\sin 30°', y: '\frac{\sqrt{2}}{2} \times \frac{\sqrt{3}}{2} - \frac{\sqrt{2}}{2} \times \frac{1}{2}', v: '\frac{\sqrt{6} - \sqrt{2}}{4}' }
+    - { e: '\cos 165°', f: 'cos', d: 165, s: '165° = 120° + 45°', x: '\cos 120°\cos 45° - \sin 120°\sin 45°', y: '-\frac{1}{2} \times \frac{\sqrt{2}}{2} - \frac{\sqrt{3}}{2} \times \frac{\sqrt{2}}{2}', v: '-\frac{\sqrt{6} + \sqrt{2}}{4}' }
+  stem: |
+    Find the exact value of ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Write the angle with two angles whose exact values you know: ${{s}}$. Then
+    $${{e}} = {{x}} = {{y}} = {{v}}.$$
+  verify: |
+    def answers(f, d, **k):
+        # from the half-angle construction: cos² and sin² of d come from cos 2d
+        c = cos(pi * 2 * d / 180)
+        s = 1 if f == "sin" else (1 if d < 90 else -1)
+        r = s * sqrt((1 + (c if f == "cos" else -c)) / 2)
+        return {"a": r}
+
+- id: meth.trigonometry.angle-sums.tan-of-sum-and-difference
+  title: "Tangent of a Sum and of a Difference"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1280
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { p: 3, q: '\frac{1}{2}', s: -7, d: 1, n1: '\frac{7}{2}', m1: '-\frac{1}{2}', n2: '\frac{5}{2}', m2: '\frac{5}{2}', pr: '\frac{3}{2}' }
+    - { p: 4, q: '\frac{2}{3}', s: '-\frac{14}{5}', d: '\frac{10}{11}', n1: '\frac{14}{3}', m1: '-\frac{5}{3}', n2: '\frac{10}{3}', m2: '\frac{11}{3}', pr: '\frac{8}{3}' }
+    - { p: '\frac{3}{4}', q: '\frac{1}{3}', s: '\frac{13}{9}', d: '\frac{1}{3}', n1: '\frac{13}{12}', m1: '\frac{3}{4}', n2: '\frac{5}{12}', m2: '\frac{5}{4}', pr: '\frac{1}{4}' }
+    - { p: 5, q: 2, s: '-\frac{7}{9}', d: '\frac{3}{11}', n1: 7, m1: -9, n2: 3, m2: 11, pr: 10 }
+  stem: |
+    $\tan A = {{p}}$ and $\tan B = {{q}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\tan(A + B)$.
+      rating: 1260
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\tan(A - B)$.
+      rating: 1280
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+  solution: |
+    The product $\tan A\tan B$ is ${{pr}}$.
+
+    **(a)** $\tan(A + B) = \dfrac{\tan A + \tan B}{1 - \tan A\tan B} = {{n1}} \div \left({{m1}}\right) = {{s}}$.
+
+    **(b)** $\tan(A - B) = \dfrac{\tan A - \tan B}{1 + \tan A\tan B} = {{n2}} \div {{m2}} = {{d}}$.
+  verify: |
+    def answers(p, q, **k):
+        r = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        A, B = N(atan(r(p)), 40), N(atan(r(q)), 40)
+        f = lambda v: nsimplify(v, rational=True, tolerance=Rational(1, 10**25))
+        return {"a": f(tan(A + B)), "b": f(tan(A - B))}
+
+- id: meth.trigonometry.angle-sums.two-acute-angles
+  title: "The Sum of Two Acute Angles"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1350
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { sA: '\frac{3}{5}', cA: '\frac{4}{5}', cB: '\frac{5}{13}', sB: '\frac{12}{13}', v: '\frac{63}{65}', w: '-\frac{16}{65}', x: '\frac{3}{13}', y: '\frac{48}{65}', z: '\frac{4}{13}', u: '\frac{36}{65}' }
+    - { sA: '\frac{8}{17}', cA: '\frac{15}{17}', cB: '\frac{4}{5}', sB: '\frac{3}{5}', v: '\frac{77}{85}', w: '\frac{36}{85}', x: '\frac{32}{85}', y: '\frac{9}{17}', z: '\frac{12}{17}', u: '\frac{24}{85}' }
+    - { sA: '\frac{5}{13}', cA: '\frac{12}{13}', cB: '\frac{8}{17}', sB: '\frac{15}{17}', v: '\frac{220}{221}', w: '\frac{21}{221}', x: '\frac{40}{221}', y: '\frac{180}{221}', z: '\frac{96}{221}', u: '\frac{75}{221}' }
+    - { sA: '\frac{7}{25}', cA: '\frac{24}{25}', cB: '\frac{3}{5}', sB: '\frac{4}{5}', v: '\frac{117}{125}', w: '\frac{44}{125}', x: '\frac{21}{125}', y: '\frac{96}{125}', z: '\frac{72}{125}', u: '\frac{28}{125}' }
+  stem: |
+    $A$ and $B$ are acute angles with $\sin A = {{sA}}$ and $\cos B = {{cB}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\sin(A + B)$.
+      rating: 1340
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\cos(A + B)$.
+      rating: 1350
+      answer: { type: numeric, key: '{{w}}', form: [exact] }
+  solution: |
+    First find the missing values with $\sin^2\theta + \cos^2\theta = 1$. Both angles are acute, so both are positive: $\cos A = {{cA}}$ and $\sin B = {{sB}}$.
+
+    **(a)** $\sin(A + B) = \sin A\cos B + \cos A\sin B = {{x}} + {{y}} = {{v}}$.
+
+    **(b)** $\cos(A + B) = \cos A\cos B - \sin A\sin B = {{z}} - {{u}} = {{w}}$.
+  verify: |
+    def answers(sA, cB, **k):
+        r = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        a, b = r(sA), r(cB)
+        # multiply the points of the two angles, as turns of the plane
+        z = expand((sqrt(1 - a**2) + I * a) * (b + I * sqrt(1 - b**2)))
+        return {"a": im(z), "b": re(z)}
+
+- id: meth.trigonometry.angle-sums.from-cos-to-sin
+  title: "Getting the sin Identity from the cos Identity"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving the identities"
+  rating: 1340
+  bookwork: true
+  responseSkills: { proof: 1340, reasoning: 1330 }
+  stem: |
+    You may use the identity $\cos(A - B) = \cos A\cos B + \sin A\sin B$, which is true for all angles.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\sin(A + B) = \sin A\cos B + \cos A\sin B$.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: convert, description: "Writes sin(A + B) as a cosine (e.g. cos(π/2 − (A + B)))", points: 1, dimension: reasoning }
+          - { id: group, description: "Groups the angle as a difference, (π/2 − A) − B, and applies the given identity", points: 1, dimension: reasoning }
+          - { id: finish, description: "Uses cos(π/2 − A) = sin A and sin(π/2 − A) = cos A to complete the proof", points: 1, dimension: proof }
+  solution: |
+    A sine is the cosine of the complementary angle: $\sin\theta = \cos\left(\dfrac{\pi}{2} - \theta\right)$. So
+    $$\sin(A + B) = \cos\left(\frac{\pi}{2} - (A + B)\right) = \cos\left(\left(\frac{\pi}{2} - A\right) - B\right).$$
+
+    This is the cosine of a difference, so the given identity applies:
+    $$\cos\left(\left(\frac{\pi}{2} - A\right) - B\right) = \cos\left(\frac{\pi}{2} - A\right)\cos B + \sin\left(\frac{\pi}{2} - A\right)\sin B.$$
+
+    Now $\cos\left(\dfrac{\pi}{2} - A\right) = \sin A$ and $\sin\left(\dfrac{\pi}{2} - A\right) = \cos A$. Therefore
+    $$\sin(A + B) = \sin A\cos B + \cos A\sin B.$$
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.trigonometry.angle-sums.different-quadrants
+  title: "Angles in Different Quadrants"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1410 }
+  variants:
+    - { sA: '\frac{3}{5}', cA: '-\frac{4}{5}', cB: '-\frac{12}{13}', sB: '-\frac{5}{13}', v: '\frac{33}{65}', w: '-\frac{56}{65}' }
+    - { sA: '\frac{5}{13}', cA: '-\frac{12}{13}', cB: '-\frac{4}{5}', sB: '-\frac{3}{5}', v: '\frac{33}{65}', w: '-\frac{56}{65}' }
+    - { sA: '\frac{8}{17}', cA: '-\frac{15}{17}', cB: '-\frac{3}{5}', sB: '-\frac{4}{5}', v: '\frac{13}{85}', w: '-\frac{84}{85}' }
+    - { sA: '\frac{4}{5}', cA: '-\frac{3}{5}', cB: '-\frac{24}{25}', sB: '-\frac{7}{25}', v: '\frac{44}{125}', w: '-\frac{117}{125}' }
+  stem: |
+    $\sin A = {{sA}}$ with $\dfrac{\pi}{2} < A < \pi$, and $\cos B = {{cB}}$ with $\pi < B < \dfrac{3\pi}{2}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\cos(A - B)$.
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\sin(A - B)$.
+      rating: 1420
+      answer: { type: numeric, key: '{{w}}', form: [exact] }
+  solution: |
+    Find the missing values, with signs from the quadrants.
+
+    - $A$ is in the second quadrant, where cosine is negative: $\cos A = {{cA}}$.
+    - $B$ is in the third quadrant, where sine is negative: $\sin B = {{sB}}$.
+
+    **(a)** $\cos(A - B) = \cos A\cos B + \sin A\sin B$:
+    $$\left({{cA}}\right)\left({{cB}}\right) + \left({{sA}}\right)\left({{sB}}\right) = {{v}}.$$
+
+    **(b)** $\sin(A - B) = \sin A\cos B - \cos A\sin B$:
+    $$\left({{sA}}\right)\left({{cB}}\right) - \left({{cA}}\right)\left({{sB}}\right) = {{w}}.$$
+  verify: |
+    def answers(sA, cB, **k):
+        r = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        A = N(pi - asin(r(sA)), 40)
+        B = N(2 * pi - acos(r(cB)), 40)
+        f = lambda v: nsimplify(v, rational=True, tolerance=Rational(1, 10**25))
+        return {"a": f(cos(A - B)), "b": f(sin(A - B))}
+
+- id: meth.trigonometry.angle-sums.sum-of-two-sines
+  title: "Adding sin(x + y) and sin(x − y)"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving further identities"
+  rating: 1420
+  responseSkills: { proof: 1420, reasoning: 1410, clarity: 1370 }
+  stem: |
+    Use the angle sum and difference identities.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\sin(x + y) + \sin(x - y) = 2\sin x\cos y$.
+      marks: 2
+      rating: 1380
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands both sines correctly", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Adds them so that the cos x sin y terms cancel, to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Hence find the exact value of $\sin 75° + \sin 15°$, explaining how you chose $x$ and $y$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: choose, description: "Explains the choice x = 45° and y = 30° (sum 75°, difference 15°)", points: 1, dimension: clarity }
+          - { id: value, description: "Finds 2 sin 45° cos 30° = √6/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Expand each part:
+    $$\begin{aligned} \sin(x + y) &= \sin x\cos y + \cos x\sin y \\ \sin(x - y) &= \sin x\cos y - \cos x\sin y. \end{aligned}$$
+
+    Add them. The terms $\cos x\sin y$ cancel, which leaves $\sin(x + y) + \sin(x - y) = 2\sin x\cos y$.
+
+    **(b)** We need $x + y = 75°$ and $x - y = 15°$. Adding these gives $2x = 90°$, so $x = 45°$ and $y = 30°$. Then
+    $$\sin 75° + \sin 15° = 2\sin 45°\cos 30° = 2 \times \frac{\sqrt{2}}{2} \times \frac{\sqrt{3}}{2} = \frac{\sqrt{6}}{2}.$$
+
+- id: meth.trigonometry.angle-sums.hidden-tangent
+  title: "A Tangent in Disguise"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { e: '\frac{1 + \tan 15°}{1 - \tan 15°}', d: 15, o: 1, r: '\frac{\tan 45° + \tan 15°}{1 - \tan 45°\tan 15°} = \tan(45° + 15°) = \tan 60°', v: '\sqrt{3}' }
+    - { e: '\frac{1 - \tan 15°}{1 + \tan 15°}', d: 15, o: -1, r: '\frac{\tan 45° - \tan 15°}{1 + \tan 45°\tan 15°} = \tan(45° - 15°) = \tan 30°', v: '\frac{\sqrt{3}}{3}' }
+    - { e: '\frac{1 + \tan 75°}{1 - \tan 75°}', d: 75, o: 1, r: '\frac{\tan 45° + \tan 75°}{1 - \tan 45°\tan 75°} = \tan(45° + 75°) = \tan 120°', v: '-\sqrt{3}' }
+    - { e: '\frac{1 - \tan 105°}{1 + \tan 105°}', d: 105, o: -1, r: '\frac{\tan 45° - \tan 105°}{1 + \tan 45°\tan 105°} = \tan(45° - 105°) = \tan(-60°)', v: '-\sqrt{3}' }
+  stem: |
+    Find the exact value of ${{e}}$, without finding $\tan {{d}}°$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The expression looks like the identity for the tangent of a sum or difference, with one tangent equal to 1. Since $\tan 45° = 1$, write
+    $${{e}} = {{r}} = {{v}}.$$
+  verify: |
+    def answers(d, o, **k):
+        t = N(tan(pi * d / 180), 40)
+        v = (1 + o * t) / (1 - o * t)
+        for c in (sqrt(3), -sqrt(3), sqrt(3) / 3, -sqrt(3) / 3):
+            if abs(v - c) < 1e-25:
+                return {"a": c}
+
+- id: meth.trigonometry.angle-sums.two-tangents-one-angle
+  title: "Two Odd Tangents, One Simple Angle"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { p: '\frac{1}{4}', q: '\frac{3}{5}', n: '\frac{17}{20}', m: '\frac{17}{20}', t: 1, v: '\frac{\pi}{4}', w: '$A$ and $B$ are acute, so $A + B$ is between 0 and $\pi$. The only angle there with a tangent of 1 is $\frac{\pi}{4}$.' }
+    - { p: '\frac{2}{5}', q: '\frac{3}{7}', n: '\frac{29}{35}', m: '\frac{29}{35}', t: 1, v: '\frac{\pi}{4}', w: '$A$ and $B$ are acute, so $A + B$ is between 0 and $\pi$. The only angle there with a tangent of 1 is $\frac{\pi}{4}$.' }
+    - { p: '\frac{1}{6}', q: '\frac{5}{7}', n: '\frac{37}{42}', m: '\frac{37}{42}', t: 1, v: '\frac{\pi}{4}', w: '$A$ and $B$ are acute, so $A + B$ is between 0 and $\pi$. The only angle there with a tangent of 1 is $\frac{\pi}{4}$.' }
+    - { p: 4, q: '\frac{5}{3}', n: '\frac{17}{3}', m: '-\frac{17}{3}', t: -1, v: '\frac{3 \pi}{4}', w: '$A$ and $B$ are acute, so $A + B$ is between 0 and $\pi$. The only angle there with a tangent of $-1$ is $\frac{3\pi}{4}$.' }
+  stem: |
+    $A$ and $B$ are acute angles with $\tan A = {{p}}$ and $\tan B = {{q}}$. Find $A + B$ exactly, in radians.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Neither angle is simple, but the tangent of their sum is:
+    $$\tan(A + B) = \frac{\tan A + \tan B}{1 - \tan A\tan B} = {{n}} \div \left({{m}}\right) = {{t}}.$$
+
+    {{w}}
+
+    So $A + B = {{v}}$.
+  verify: |
+    def answers(p, q, **k):
+        r = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        t = N(atan(r(p)) + atan(r(q)), 40) / N(pi, 40)
+        return {"a": nsimplify(t, rational=True, tolerance=Rational(1, 10**25)) * pi}
+
+- id: meth.trigonometry.angle-sums.solve-for-tan
+  title: "Collecting sin x and cos x"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  variants:
+    - { f: 'sin', t: 60, k: 2, r: '2\cos x', L1: '\frac{1}{2}\sin x + \frac{\sqrt{3}}{2}\cos x = 2\cos x', L2: '\frac{1}{2}\sin x = \left(2 - \frac{\sqrt{3}}{2}\right)\cos x', v: '4 - \sqrt{3}' }
+    - { f: 'sin', t: 30, k: 4, r: '4\cos x', L1: '\frac{\sqrt{3}}{2}\sin x + \frac{1}{2}\cos x = 4\cos x', L2: '\frac{\sqrt{3}}{2}\sin x = \left(4 - \frac{1}{2}\right)\cos x', v: '\frac{7 \sqrt{3}}{3}' }
+    - { f: 'sin', t: 60, k: 5, r: '5\cos x', L1: '\frac{1}{2}\sin x + \frac{\sqrt{3}}{2}\cos x = 5\cos x', L2: '\frac{1}{2}\sin x = \left(5 - \frac{\sqrt{3}}{2}\right)\cos x', v: '10 - \sqrt{3}' }
+    - { f: 'cos', t: 30, k: 1, r: '\sin x', L1: '\frac{\sqrt{3}}{2}\cos x - \frac{1}{2}\sin x = \sin x', L2: '\left(1 + \frac{1}{2}\right)\sin x = \frac{\sqrt{3}}{2}\cos x', v: '\frac{\sqrt{3}}{3}' }
+  stem: |
+    $\{{f}}(x + {{t}}°) = {{r}}$. Find the exact value of $\tan x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Expand the left side, using exact values for ${{t}}°$:
+    $${{L1}}.$$
+
+    Collect the $\sin x$ terms on one side and the $\cos x$ terms on the other:
+    $${{L2}}.$$
+
+    $\cos x$ can't be 0 here, because then $\sin x$ would be 0 as well, and they are never both 0. Divide both sides by $\cos x$ and by the number in front of $\sin x$. With no square root left in a denominator,
+    $$\tan x = {{v}}.$$
+  verify: |
+    def answers(f, t, k, **z):
+        x = symbols("x")
+        a = pi * t / 180
+        e = expand_trig(sin(x + a)) - k * cos(x) if f == "sin" else expand_trig(cos(x + a)) - k * sin(x)
+        e = expand(e)
+        return {"a": radsimp(-e.coeff(cos(x)) / e.coeff(sin(x)))}
+
+- id: meth.trigonometry.angle-sums.product-of-cosines
+  title: "A Product That Becomes Two Squares"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving further identities"
+  rating: 1490
+  responseSkills: { proof: 1490, reasoning: 1480 }
+  stem: |
+    Prove that $\cos(A + B)\cos(A - B) = \cos^2 A - \sin^2 B$ for all angles $A$ and $B$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands both cosines with the angle sum and difference identities", points: 1, dimension: reasoning }
+          - { id: squares, description: "Multiplies them as a difference of two squares, cos²A cos²B − sin²A sin²B", points: 1, dimension: reasoning }
+          - { id: replace, description: "Uses sin² + cos² = 1 to remove cos²B and sin²A (or an equivalent choice)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies to the required result", points: 1, dimension: proof }
+  solution: |
+    Expand each cosine:
+    $$\cos(A + B)\cos(A - B) = (\cos A\cos B - \sin A\sin B)(\cos A\cos B + \sin A\sin B).$$
+
+    This is a difference of two squares:
+    $$\cos^2 A\cos^2 B - \sin^2 A\sin^2 B.$$
+
+    The result we want has only $\cos^2 A$ and $\sin^2 B$. So replace the other two, using $\cos^2 B = 1 - \sin^2 B$ and $\sin^2 A = 1 - \cos^2 A$:
+    $$\begin{aligned} &\cos^2 A(1 - \sin^2 B) - (1 - \cos^2 A)\sin^2 B \\ &= \cos^2 A - \cos^2 A\sin^2 B - \sin^2 B + \cos^2 A\sin^2 B \\ &= \cos^2 A - \sin^2 B. \end{aligned}$$
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.trigonometry.angle-sums.ratio-of-tangents
+  title: "The Ratio of Two Tangents"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { p: 3, q: 5, P: '3', Q: '5', s: 8, D: '2', v: 4 }
+    - { p: 2, q: 7, P: '2', Q: '7', s: 9, D: '5', v: '\frac{9}{5}' }
+    - { p: 1, q: 4, P: '', Q: '4', s: 5, D: '3', v: '\frac{5}{3}' }
+    - { p: 5, q: 8, P: '5', Q: '8', s: 13, D: '3', v: '\frac{13}{3}' }
+  stem: |
+    ${{P}}\sin(x + y) = {{Q}}\sin(x - y)$, and neither $\cos x$ nor $\sin y$ is 0. Find the value of $\dfrac{\tan x}{\tan y}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    There is only one equation for two unknown angles, so we can't find $x$ or $y$. Expand and see what is linked:
+    $${{p}}(\sin x\cos y + \cos x\sin y) = {{q}}(\sin x\cos y - \cos x\sin y).$$
+
+    Collect the matching products:
+    $$({{q}} + {{p}})\cos x\sin y = ({{q}} - {{p}})\sin x\cos y, \qquad {{s}}\cos x\sin y = {{D}}\sin x\cos y.$$
+
+    $\cos y$ isn't 0 either: if it were, the right side would be 0 but the left side wouldn't. Divide both sides by $\cos x\cos y$, to turn the products into tangents:
+    $${{s}}\tan y = {{D}}\tan x, \qquad \frac{\tan x}{\tan y} = {{v}}.$$
+  verify: |
+    def answers(p, q, **k):
+        y = Rational(3, 10)
+        x = symbols("x")
+        r = nsolve(p * sin(x + y) - q * sin(x - y), x, 1, prec=40)
+        return {"a": nsimplify(tan(r) / tan(N(y, 40)), rational=True, tolerance=Rational(1, 10**25))}
+
+- id: meth.trigonometry.angle-sums.always-the-same-total
+  title: "A Total That Never Changes"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving further identities"
+  rating: 1580
+  responseSkills: { proof: 1580, reasoning: 1570 }
+  stem: |
+    Prove that $\sin^2 x + \sin^2(x + 60°) + \sin^2(x + 120°)$ has the same value for every angle $x$, and find that value.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands sin(x + 60°) and sin(x + 120°) with exact values", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares them correctly, including the middle terms", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Adds, showing that the sin x cos x terms cancel", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses sin²x + cos²x = 1 to reach 3/2, and concludes that it doesn't depend on x", points: 1, dimension: proof }
+  solution: |
+    Write $s = \sin x$ and $c = \cos x$. Since $\cos 60° = \dfrac{1}{2}$, $\cos 120° = -\dfrac{1}{2}$ and both sines are $\dfrac{\sqrt{3}}{2}$,
+    $$\sin(x + 60°) = \frac{1}{2}s + \frac{\sqrt{3}}{2}c, \qquad \sin(x + 120°) = -\frac{1}{2}s + \frac{\sqrt{3}}{2}c.$$
+
+    Square each one:
+    $$\begin{aligned} \sin^2(x + 60°) &= \frac{1}{4}s^2 + \frac{\sqrt{3}}{2}sc + \frac{3}{4}c^2 \\ \sin^2(x + 120°) &= \frac{1}{4}s^2 - \frac{\sqrt{3}}{2}sc + \frac{3}{4}c^2. \end{aligned}$$
+
+    Add these and $s^2$. The terms with $sc$ cancel:
+    $$s^2 + \frac{1}{2}s^2 + \frac{3}{2}c^2 = \frac{3}{2}(s^2 + c^2) = \frac{3}{2}.$$
+
+    The last step uses $\sin^2 x + \cos^2 x = 1$. The total is $\dfrac{3}{2}$, whatever the value of $x$.
+
+- id: meth.trigonometry.angle-sums.proof-with-areas
+  title: "The sin Identity from Areas"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving the identities"
+  rating: 1600
+  responseSkills: { proof: 1600, reasoning: 1590, clarity: 1550 }
+  stem: |
+    In the triangle $PQR$, the height $RH = h$ meets $PQ$ at a point $H$ between $P$ and $Q$. The height splits the angle at $R$ into two acute angles, $\angle PRH = A$ and $\angle HRQ = B$.
+
+    ```diagram
+    view: [-0.6, 6.6, -0.8, 4]
+    width: 320
+    alt: "Triangle PQR with a vertical height from R to H on PQ, splitting the angle at R into A on the left and B on the right"
+    points: { P: [0, 0], Q: [6, 0], R: [2.4, 3.2], H: [2.4, 0] }
+    draw:
+      - { type: polygon, points: [P, Q, R] }
+      - { type: segment, from: R, to: H, dashed: true, label: h }
+      - { type: angle, at: H, from: Q, to: R, right: true }
+      - { type: angle, at: R, from: P, to: H, label: A, radius: 18 }
+      - { type: angle, at: R, from: H, to: Q, label: B, radius: 24 }
+      - { type: point, at: P, label: P, pos: sw }
+      - { type: point, at: Q, label: Q, pos: se }
+      - { type: point, at: R, label: R, pos: n }
+      - { type: point, at: H, label: H, pos: s }
+    ```
+
+    By comparing areas, prove that $\sin(A + B) = \sin A\cos B + \cos A\sin B$ for acute angles $A$ and $B$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: whole, description: "Writes the area of triangle PQR as ½ × RP × RQ × sin(A + B)", points: 1, dimension: reasoning }
+          - { id: parts, description: "Writes the areas of the two small triangles with RP, RQ, h and sines of A and B", points: 1, dimension: reasoning }
+          - { id: height, description: "Writes h in both ways, RP cos A and RQ cos B, choosing the one that helps in each area", points: 1, dimension: clarity }
+          - { id: conclude, description: "Sets the areas equal and divides by the common factor to finish", points: 1, dimension: proof }
+  solution: |
+    Let $RP = m$ and $RQ = n$. Use the formula $\dfrac{1}{2}ab\sin C$ for each area.
+
+    - The whole triangle has the angle $A + B$ between $m$ and $n$: $\dfrac{1}{2}mn\sin(A + B)$.
+    - Triangle $PRH$ has the angle $A$ between $m$ and $h$: $\dfrac{1}{2}mh\sin A$.
+    - Triangle $HRQ$ has the angle $B$ between $h$ and $n$: $\dfrac{1}{2}hn\sin B$.
+
+    The two small triangles make the whole one:
+    $$\frac{1}{2}mn\sin(A + B) = \frac{1}{2}mh\sin A + \frac{1}{2}hn\sin B.$$
+
+    Both small triangles have a right angle at $H$, so $h = m\cos A$ and also $h = n\cos B$. We want $mn$ in every term. So use $h = n\cos B$ in the first area and $h = m\cos A$ in the second:
+    $$\frac{1}{2}mn\sin(A + B) = \frac{1}{2}mn\sin A\cos B + \frac{1}{2}mn\cos A\sin B.$$
+
+    Divide by $\dfrac{1}{2}mn$, which isn't 0:
+    $$\sin(A + B) = \sin A\cos B + \cos A\sin B.$$
+
+    For any two acute angles $A$ and $B$ we can draw such a triangle, so this proves the identity for all acute angles.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.trigonometry.angle-sums.long-product-of-tangents
+  title: "Forty-Five Brackets, One Power of 2"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1710, synthesis: 1690 }
+  stem: |
+    The product below has 45 brackets, one for each whole number of degrees from $1°$ to $45°$:
+    $$(1 + \tan 1°)(1 + \tan 2°)(1 + \tan 3°)\cdots(1 + \tan 45°).$$
+
+    It equals $2^n$ for a whole number $n$. Find $n$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '23' }
+  solution: |
+    Pair brackets whose angles add to $45°$, because $\tan 45° = 1$ is simple. Let $A + B = 45°$. Then
+    $$\frac{\tan A + \tan B}{1 - \tan A\tan B} = 1, \qquad \text{so} \qquad \tan A + \tan B + \tan A\tan B = 1.$$
+
+    Now multiply out the pair of brackets:
+    $$(1 + \tan A)(1 + \tan B) = 1 + \tan A + \tan B + \tan A\tan B = 1 + 1 = 2.$$
+
+    So every pair multiplies to 2. The pairs are $1°$ with $44°$, $2°$ with $43°$, and so on up to $22°$ with $23°$. That is 22 pairs.
+
+    One bracket is left over: $1 + \tan 45° = 2$. The product is $2^{22} \times 2 = 2^{23}$, so $n = 23$.
+  verify: |
+    def answers():
+        v = Integer(1)
+        for d in range(1, 46):
+            v *= 1 + N(tan(pi * d / 180), 40)
+        return {"a": nsimplify(log(v) / log(N(2, 40)), rational=True, tolerance=Rational(1, 10**20))}
+
+- id: meth.trigonometry.angle-sums.best-view-of-a-screen
+  title: "The Best Place to Stand"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1720, reading: 1660, synthesis: 1700 }
+  variants:
+    - { lo: 1, hi: 4, n: 3, p: 4, d: 2, m: '\frac{3}{4}', nn: 9, f: 16, mm: '\frac{9}{16}' }
+    - { lo: 4, hi: 9, n: 5, p: 36, d: 6, m: '\frac{5}{12}', nn: 25, f: 144, mm: '\frac{25}{144}' }
+    - { lo: 2, hi: 8, n: 6, p: 16, d: 4, m: '\frac{3}{4}', nn: 36, f: 64, mm: '\frac{9}{16}' }
+    - { lo: 1, hi: 9, n: 8, p: 9, d: 3, m: '\frac{4}{3}', nn: 64, f: 36, mm: '\frac{16}{9}' }
+  stem: |
+    The bottom of a screen is {{lo}} m above a viewer's eye level, and the top is {{hi}} m above it. The viewer stands $x$ m from the wall that the screen is on. The angle between the lines from the eye to the top and to the bottom of the screen is $\theta$.
+  parts:
+    - id: a
+      prompt: |
+        Write $\tan\theta$ as a single fraction in terms of $x$.
+      marks: 2
+      rating: 1560
+      answer: { type: expression, key: '\frac{ {{n}}x}{x^2 + {{p}}}', vars: { x: { domain: [0.5, 10] } } }
+    - id: b
+      prompt: |
+        Find the distance $x$ that makes $\theta$ as large as possible. (For acute angles, a larger tangent means a larger angle.)
+      marks: 3
+      rating: 1720
+      answer: { type: numeric, key: '{{d}}', unit: m }
+  solution: |
+    **(a)** Let $A$ be the angle of elevation of the top and $B$ the angle of elevation of the bottom. Then $\tan A = \dfrac{ {{hi}} }{x}$, $\tan B = \dfrac{ {{lo}} }{x}$ and $\theta = A - B$. So
+    $$\tan\theta = \frac{\frac{ {{hi}} }{x} - \frac{ {{lo}} }{x}}{1 + \frac{ {{hi}} }{x} \times \frac{ {{lo}} }{x}} = \frac{\frac{ {{n}} }{x}}{1 + \frac{ {{p}} }{x^2}} = \frac{ {{n}}x}{x^2 + {{p}}}.$$
+
+    **(b)** Let $T = \tan\theta$. Which values of $T$ are possible? Rearrange to get a quadratic in $x$:
+    $$Tx^2 - {{n}}x + {{p}}T = 0.$$
+
+    There is a real distance $x$ only if the discriminant is at least 0:
+    $${{nn}} - {{f}}T^2 \ge 0, \qquad T^2 \le {{mm}}, \qquad T \le {{m}}.$$
+
+    So the greatest possible value is $T = {{m}}$. There the discriminant is 0, and the quadratic has the single solution
+    $$x = \frac{ {{n}} }{2T} = {{d}}.$$
+
+    The best distance is {{d}} m.
+  verify: |
+    def answers(lo, hi, **k):
+        x = symbols("x", positive=True)
+        t = simplify((hi / x - lo / x) / (1 + hi * lo / x**2))
+        c = solve(numer(together(diff(t, x))), x)
+        assert len(c) == 1
+        return {"a": t, "b": c[0]}
+
+- id: meth.trigonometry.angle-sums.sin-ten-is-irrational
+  title: "Why sin 10° Has No Simple Value"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving further identities"
+  rating: 1760
+  responseSkills: { proof: 1760, reasoning: 1750, clarity: 1710 }
+  stem: |
+    A number is rational if it can be written as $\dfrac{p}{q}$, where $p$ and $q$ are integers, $q > 0$, and $p$ and $q$ have no common factor greater than 1.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\sin 3x = 3\sin x - 4\sin^3 x$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: split, description: "Writes 3x as a sum and expands (e.g. sin(2x + x))", points: 1, dimension: reasoning }
+          - { id: double, description: "Finds sin 2x and cos 2x from the angle sum identities", points: 1, dimension: reasoning }
+          - { id: finish, description: "Replaces cos²x with 1 − sin²x and simplifies to the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Hence prove that $\sin 10°$ is irrational.
+      marks: 4
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: equation, description: "Uses x = 10° to get an equation with integer coefficients, such as 8s³ − 6s + 1 = 0", points: 1, dimension: reasoning }
+          - { id: suppose, description: "Supposes that it has a rational solution p/q in lowest terms and clears the fractions", points: 1, dimension: proof }
+          - { id: narrow, description: "Uses common factors to leave only a short list of possible values (e.g. t = 2s must be 1 or −1)", points: 1, dimension: reasoning }
+          - { id: reject, description: "Rejects every value on the list and concludes clearly", points: 1, dimension: clarity }
+  solution: |
+    **(a)** First use $A = B = x$ in the angle sum identities:
+    $$\sin 2x = 2\sin x\cos x, \qquad \cos 2x = \cos^2 x - \sin^2 x.$$
+
+    Then
+    $$\begin{aligned} \sin 3x = \sin(2x + x) &= \sin 2x\cos x + \cos 2x\sin x \\ &= 2\sin x\cos^2 x + \cos^2 x\sin x - \sin^3 x \\ &= 3\sin x\cos^2 x - \sin^3 x. \end{aligned}$$
+
+    Replace $\cos^2 x$ with $1 - \sin^2 x$:
+    $$\sin 3x = 3\sin x - 3\sin^3 x - \sin^3 x = 3\sin x - 4\sin^3 x.$$
+
+    **(b)** Put $x = 10°$ and let $s = \sin 10°$. Since $\sin 30° = \dfrac{1}{2}$,
+    $$\frac{1}{2} = 3s - 4s^3, \qquad \text{so} \qquad 8s^3 - 6s + 1 = 0.$$
+
+    Let $t = 2s$. Then $8s^3 = t^3$ and $6s = 3t$, so
+    $$t^3 - 3t + 1 = 0.$$
+
+    Suppose that $s$ is rational. Then $t$ is rational too, so $t = \dfrac{p}{q}$ in lowest terms. Substitute and multiply by $q^3$:
+    $$p^3 - 3pq^2 + q^3 = 0.$$
+
+    Rearranged, $p^3 = q^2(3p - q)$, so $q$ divides $p^3$. But $p$ and $q$ have no common factor, so $q = 1$ and $t$ is an integer. The equation is then $p^3 - 3p + 1 = 0$, or $p(3 - p^2) = 1$. So $p$ divides 1, and $p$ is 1 or $-1$.
+
+    - $p = 1$ gives $1 - 3 + 1 = -1$, not 0.
+    - $p = -1$ gives $-1 + 3 + 1 = 3$, not 0.
+
+    So the equation has no rational solution, which is a contradiction. Therefore $\sin 10°$ is irrational.
