@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 20:05 UTC
+Claim: 2026-12-22 20:08 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -19,7 +19,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.motion.weight-friction` | 15 | written |
 | `phys.motion.inclined-planes` | 25 | written |
 | `phys.motion.momentum` | 25 | written |
-| `phys.motion.impulse` | 15 | todo |
+| `phys.motion.impulse` | 15 | written |
 | `phys.energy.conservation-energy` | 25 | todo |
 | `phys.energy.work` | 15 | todo |
 | `phys.energy.collisions` | 15 | todo |
