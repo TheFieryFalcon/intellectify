@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 19:20 UTC
+Claim: 2026-12-22 19:27 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,8 +15,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.motion.motion-graphs` | 25 | written |
 | `phys.motion.vertical-motion` | 15 | written |
 | `phys.motion.free-body-diagrams` | 15 | written |
-| `phys.motion.newtons-laws` | 40 | todo |
-| `phys.motion.weight-friction` | 15 | todo |
+| `phys.motion.newtons-laws` | 40 | written |
+| `phys.motion.weight-friction` | 15 | written |
 | `phys.motion.inclined-planes` | 25 | todo |
 | `phys.motion.momentum` | 25 | todo |
 | `phys.motion.impulse` | 15 | todo |
@@ -41,4 +41,8 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `phys.motion.uncertainty`: the tutorial uses half of the smallest division for a scale, one unit in the last digit for a digital display and half of the range for repeats. Schools differ on the digital rule. Confirm these.
+- `phys.motion.uncertainty` (`steady-tap`): asks whether any straight line can pass through all the uncertainty bars. It doesn't find the uncertainty of a gradient. Decide whether to keep it.
+- `phys.motion.newtons-laws`: the tutorial gives W = mg, because lifts and hanging masses need it. `phys.motion.weight-friction`, which comes next, covers it in full. Confirm the overlap.
+- `phys.motion.newtons-laws` (`pulley-that-moves`) and `phys.motion.inclined-planes` (`wedge-that-accelerates`): Tier 5 questions with a movable pulley and an accelerating wedge. The syllabus names neither. Decide whether to keep them.
+- `phys.motion.inclined-planes` (`quickest-roof`) and `phys.motion.weight-friction` (`best-angle-to-pull`): Tier 5 questions that need the lowest point of a graph on a graphics calculator. Confirm that this is fair in Physics.
