@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 16:24 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -24,11 +24,11 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit3/integrals/fundamental-theorem` | 3 | 0 | done |
 | `unit3/integrals/initial-conditions` | 3 | 0 | done |
 | `unit3/integrals/total-change` | 3 | 0 | done |
-| `unit4/logarithms/log-equations` | 3 | 1 | todo |
+| `unit4/logarithms/log-equations` | 3 | 1 | done |
 | `unit4/logarithms/log-graphs` | 3 | 0 | done |
 | `unit4/logarithms/log-laws` | 3 | 0 | done |
 | `unit4/logarithms/log-models` | 3 | 1 | done |
-| `unit4/logarithms/log-scales` | 3 | 1 | todo |
+| `unit4/logarithms/log-scales` | 3 | 1 | done |
 | `unit4/logarithms/natural-log` | 3 | 0 | done |
 | `unit3/integrals/areas` | 3 |  | todo |
 | `unit3/integrals/kinematics` | 3 |  | todo |
