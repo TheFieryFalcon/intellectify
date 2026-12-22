@@ -1,0 +1,502 @@
+# Gas volumes in reactions (2.1.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: chem.gases.gas-volumes.volume-of-an-amount
+  title: "Volume of an Amount of Gas"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Molar volume at STP"
+  rating: 1120
+  responseSkills: { calculation: 1120 }
+  requiresCalculator: true
+  variants:
+    - { n: '0.350', x: oxygen, f: O2, key: '7.9485' }
+    - { n: '2.40', x: helium, f: He, key: '54.504' }
+    - { n: '0.0825', x: 'carbon dioxide', f: CO2, key: '1.87358' }
+    - { n: '1.65', x: methane, f: CH4, key: '37.4715' }
+  stem: |
+    Calculate the volume of {{n}} mol of {{x}} gas at STP.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: L, anyUnit: true }
+  solution: |
+    $$V(\ce{ {{f}} }) = n \times 22.71 = {{n}} \times 22.71 = {{key}}\ \text{L}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(n, **rest):
+        return {"a": Rational(n)*Rational("22.71")}
+
+- id: chem.gases.gas-volumes.moles-in-a-small-volume
+  title: "Moles in a Few Milliliters"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Molar volume at STP"
+  rating: 1190
+  responseSkills: { calculation: 1190 }
+  requiresCalculator: true
+  variants:
+    - { v: '85.0', vl: '0.0850', x: hydrogen, f: H2, key: '0.00374284' }
+    - { v: '640', vl: '0.640', x: nitrogen, f: N2, key: '0.0281814' }
+    - { v: '275', vl: '0.275', x: chlorine, f: Cl2, key: '0.0121092' }
+  stem: |
+    Calculate the number of moles in {{v}} mL of {{x}} gas at STP.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mol, anyUnit: true }
+  solution: |
+    The volume is {{vl}} L.
+
+    $$n(\ce{ {{f}} }) = \frac{V}{22.71} = \frac{ {{vl}} }{22.71} = {{key}}\ \text{mol}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(v, **rest):
+        return {"a": Rational(v)/1000/Rational("22.71")}
+
+# ─────────────── Tier 2 ───────────────
+- id: chem.gases.gas-volumes.mass-in-a-container
+  title: "Weighing the Gas in a Container"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Volume and mass"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  requiresCalculator: true
+  variants:
+    - { v: '4.50', x: helium, f: He, m: '4.003', n: '0.198151', key: '0.793197' }
+    - { v: '12.0', x: 'carbon dioxide', f: CO2, m: '44.01', n: '0.528402', key: '23.2550' }
+    - { v: '0.750', x: methane, f: CH4, m: '16.042', n: '0.0330251', key: '0.529789' }
+    - { v: '2.40', x: oxygen, f: O2, m: '32.00', n: '0.105680', key: '3.38177' }
+  stem: |
+    Calculate the mass of {{v}} L of {{x}} gas at STP.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.003, unit: g, anyUnit: true }
+  solution: |
+    $$n(\ce{ {{f}} }) = \frac{V}{22.71} = \frac{ {{v}} }{22.71} = {{n}}\ \text{mol}$$
+
+    $$m(\ce{ {{f}} }) = nM = {{n}} \times {{m}} = {{key}}\ \text{g}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(v, m, **rest):
+        density = Rational(m)/Rational("22.71")
+        return {"a": Rational(v)*density}
+
+- id: chem.gases.gas-volumes.volumes-without-moles
+  title: "From One Gas Volume to Another"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1340
+  responseSkills: { calculation: 1330, reasoning: 1340 }
+  variants:
+    - { eq: 'C3H8(g) + 5O2(g) -> 3CO2(g) + 4H2O(l)', v: '3.50', x: propane, y: oxygen, q: 'needed to burn', a: 1, b: 5, key: '17.5' }
+    - { eq: '2CO(g) + O2(g) -> 2CO2(g)', v: '9.00', x: 'carbon monoxide', y: oxygen, q: 'needed to burn', a: 2, b: 1, key: '4.50' }
+    - { eq: '4NH3(g) + 5O2(g) -> 4NO(g) + 6H2O(l)', v: '6.00', x: ammonia, y: oxygen, q: 'needed to react with', a: 4, b: 5, key: '7.50' }
+    - { eq: '2C2H2(g) + 5O2(g) -> 4CO2(g) + 2H2O(l)', v: '2.60', x: ethyne, y: oxygen, q: 'needed to burn', a: 2, b: 5, key: '6.50' }
+  stem: |
+    $$\ce{ {{eq}} }$$
+
+    Calculate the volume of {{y}} {{q}} {{v}} L of {{x}}. Both volumes are measured at the same temperature and pressure.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: L, anyUnit: true }
+  solution: |
+    At the same temperature and pressure, equal volumes of gases contain equal numbers of moles. So the volumes are in the same ratio as the coefficients, ${{b}} : {{a}}$.
+
+    $$\frac{ {{b}} }{ {{a}} } \times {{v}} = {{key}}\ \text{L}$$
+  verify: |
+    def answers(v, a, b, **rest):
+        # Go through moles with an arbitrary molar volume, which must cancel.
+        Vm = symbols("Vm", positive=True)
+        return {"a": simplify(Rational(v)/Vm*b/a*Vm)}
+
+- id: chem.gases.gas-volumes.why-the-same-volume
+  title: "One Volume for a Light Gas and a Heavy Gas"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Molar volume at STP"
+  rating: 1380
+  responseSkills: { precision: 1370, reasoning: 1380 }
+  stem: |
+    One mole of hydrogen gas and one mole of carbon dioxide gas both have a volume of about 22.7 L at STP. One mole of liquid water has a volume of 18 mL, and one mole of ethanol has a volume of 58 mL.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why the volumes of the two gases are the same, but the volumes of the two liquids are different.
+      rubric:
+        criteria:
+          - { id: apart, description: "Says that the particles of a gas are very far apart, so the size of the particles hardly affects the volume", points: 1, dimension: reasoning }
+          - { id: number, description: "Says that at the same temperature and pressure the volume of a gas depends only on the number of particles, which is the same in one mole of each", points: 1, dimension: precision }
+          - { id: liquid, description: "Says that in a liquid the molecules touch each other, so their own size decides the volume, and ethanol molecules are larger", points: 1, dimension: reasoning }
+  solution: |
+    A gas is mostly empty space. Its particles are so far apart that their own size makes almost no difference to the volume. At the same temperature and pressure, the volume depends only on the number of particles. One mole of each gas contains the same number, so the volumes are the same.
+
+    In a liquid, the molecules are close together and touch. The volume of the liquid is mostly the volume of the molecules themselves. Ethanol molecules are larger than water molecules, so one mole of ethanol takes up more space.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.gases.gas-volumes.which-gas-is-it
+  title: "Identifying a Gas by Weighing It"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Volume and mass"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.970', a: 'SO2', b: 'CO2', c: 'O2', d: 'NO', key: b, r: '44.1', s: '44.01', g: CO2 }
+    - { m: '1.41', a: 'SO2', b: 'Cl2', c: 'CO2', d: 'O2', key: a, r: '64.0', s: '64.06', g: SO2 }
+    - { m: '0.353', a: 'NH3', b: 'N2', c: 'CH4', d: 'Ne', key: c, r: '16.0', s: '16.042', g: CH4 }
+    - { m: '0.375', a: 'CO', b: 'CH4', c: 'Ne', d: 'NH3', key: d, r: '17.0', s: '17.034', g: NH3 }
+  stem: |
+    A flask contains 500 mL of a pure gas at STP. The mass of the gas is {{m}} g. Which gas is it?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\ce{ {{a}} }$' }
+        - { id: b, text: '$\ce{ {{b}} }$' }
+        - { id: c, text: '$\ce{ {{c}} }$' }
+        - { id: d, text: '$\ce{ {{d}} }$' }
+      answer: { type: mcq, key: '{{key}}' }
+  solution: |
+    $$n(\text{gas}) = \frac{V}{22.71} = \frac{0.500}{22.71} = 0.02202\ \text{mol}$$
+
+    $$M = \frac{m}{n} = \frac{ {{m}} }{0.02202} = {{r}}\ \text{g mol}^{-1}$$
+
+    This is closest to the molar mass of $\ce{ {{g}} }$, {{s}} g mol⁻¹.
+  verify: |
+    def answers(m, a, b, c, d, **rest):
+        masses = {"SO2": "64.06", "CO2": "44.01", "O2": "32.00", "NO": "30.01", "Cl2": "70.90", "NH3": "17.034", "N2": "28.02", "CH4": "16.042", "Ne": "20.18", "CO": "28.01"}
+        M = Rational(m)*Rational("22.71")/Rational("0.500")
+        opts = {"a": a, "b": b, "c": c, "d": d}
+        return {"a": min(opts, key=lambda k: abs(Rational(masses[opts[k]]) - M))}
+
+- id: chem.gases.gas-volumes.hydrogen-from-a-ribbon
+  title: "Hydrogen From a Strip of Magnesium"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1430
+  responseSkills: { calculation: 1410, clarity: 1410, precision: 1430, reasoning: 1420 }
+  requiresCalculator: true
+  stem: |
+    A strip of magnesium with a mass of 0.250 g is dropped into more than enough hydrochloric acid. Magnesium chloride and hydrogen gas are produced.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Calculate the volume of hydrogen produced, measured at STP.
+      rubric:
+        criteria:
+          - { id: equation, description: "Gives Mg + 2HCl → MgCl₂ + H₂", points: 1, dimension: precision }
+          - { id: moles, description: "Finds n(Mg) = 0.250 / 24.31 = 0.0103 mol", points: 1, dimension: calculation }
+          - { id: ratio, description: "Uses n(H₂) = n(Mg) = 0.0103 mol", points: 1, dimension: reasoning }
+          - { id: volume, description: "Finds V(H₂) = 0.0103 × 22.71 = 0.234 L (234 mL), to 3 significant figures with the unit", points: 1, dimension: calculation }
+          - { id: subjects, description: "Every line of working has a clear subject naming the quantity and the substance", points: 1, dimension: clarity }
+  solution: |
+    $$\ce{Mg(s) + 2HCl(aq) -> MgCl2(aq) + H2(g)}$$
+
+    $$n(\ce{Mg}) = \frac{m}{M} = \frac{0.250}{24.31} = 0.010284\ \text{mol}$$
+
+    $$n(\ce{H2}) = \frac{1}{1} \times n(\ce{Mg}) = 0.010284\ \text{mol}$$
+
+    $$V(\ce{H2}) = n \times 22.71 = 0.010284 \times 22.71 = 0.234\ \text{L}$$
+
+- id: chem.gases.gas-volumes.carbonate-for-a-volume
+  title: "How Much Carbonate for This Much Gas?"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1430
+  responseSkills: { calculation: 1430, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { x: 'calcium carbonate', f: CaCO3, p: 'calcium chloride', eq: 'CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)', v: '2.50', m: '100.09', n: '0.110084', key: '11.0183' }
+    - { x: 'sodium carbonate', f: Na2CO3, p: 'sodium chloride', eq: 'Na2CO3(s) + 2HCl(aq) -> 2NaCl(aq) + H2O(l) + CO2(g)', v: '1.80', m: '105.99', n: '0.0792602', key: '8.40079' }
+    - { x: 'magnesium carbonate', f: MgCO3, p: 'magnesium chloride', eq: 'MgCO3(s) + 2HCl(aq) -> MgCl2(aq) + H2O(l) + CO2(g)', v: '3.20', m: '84.32', n: '0.140907', key: '11.8813' }
+  stem: |
+    Hydrochloric acid reacts with {{x}} to produce {{p}}, water and carbon dioxide. Calculate the mass of {{x}} needed to produce {{v}} L of carbon dioxide, measured at STP.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.003, unit: g, anyUnit: true }
+  solution: |
+    $$\ce{ {{eq}} }$$
+
+    $$n(\ce{CO2}) = \frac{V}{22.71} = \frac{ {{v}} }{22.71} = {{n}}\ \text{mol}$$
+
+    $$n(\ce{ {{f}} }) = n(\ce{CO2}) = {{n}}\ \text{mol}$$
+
+    $$m(\ce{ {{f}} }) = nM = {{n}} \times {{m}} = {{key}}\ \text{g}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(v, m, **rest):
+        x = symbols("x")
+        # x grams give x/M moles of gas, which must fill the volume.
+        return {"a": solve(x/Rational(m)*Rational("22.71") - Rational(v), x)[0]}
+
+- id: chem.gases.gas-volumes.a-liter-of-fuel
+  title: "The Gas From One Liter of Fuel"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1480
+  responseSkills: { calculation: 1460, clarity: 1450, precision: 1470, reasoning: 1480 }
+  requiresCalculator: true
+  stem: |
+    Model petrol as pure octane, a liquid with a density of 703 g L⁻¹.
+  parts:
+    - id: a
+      marks: 6
+      prompt: Calculate the volume of carbon dioxide, measured at STP, that is released by the complete combustion of 1.00 L of the fuel.
+      rubric:
+        criteria:
+          - { id: equation, description: "Gives 2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O", points: 1, dimension: precision }
+          - { id: mass, description: "Uses the density to find that 1.00 L has a mass of 703 g (and doesn't use 22.71 for the liquid)", points: 1, dimension: reasoning }
+          - { id: moles, description: "Finds n(C₈H₁₈) = 703 / 114.2 = 6.15 mol", points: 1, dimension: calculation }
+          - { id: ratio, description: "Uses n(CO₂) = 8 × n(C₈H₁₈) = 49.2 mol", points: 1, dimension: reasoning }
+          - { id: volume, description: "Finds V(CO₂) = 49.2 × 22.71 = 1.12 × 10³ L, to 3 significant figures with the unit", points: 1, dimension: calculation }
+          - { id: subjects, description: "Every line of working has a clear subject naming the quantity and the substance", points: 1, dimension: clarity }
+  solution: |
+    $$\ce{2C8H18(l) + 25O2(g) -> 16CO2(g) + 18H2O(l)}$$
+
+    The fuel is a liquid, so its moles come from its mass, and not from 22.71.
+
+    $$m(\ce{C8H18}) = 703 \times 1.00 = 703\ \text{g}$$
+
+    $$n(\ce{C8H18}) = \frac{m}{M} = \frac{703}{114.224} = 6.1546\ \text{mol}$$
+
+    $$n(\ce{CO2}) = \frac{16}{2} \times n(\ce{C8H18}) = 49.237\ \text{mol}$$
+
+    $$V(\ce{CO2}) = n \times 22.71 = 49.237 \times 22.71 = 1.12 \times 10^{3}\ \text{L}$$
+
+    One liter of petrol gives more than 1000 L of carbon dioxide.
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.gases.gas-volumes.purity-from-a-volume
+  title: "How Much of the Shell Is Calcium Carbonate?"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1560
+  responseSkills: { calculation: 1550, clarity: 1530, reasoning: 1560 }
+  requiresCalculator: true
+  stem: |
+    A student grinds up an egg shell, weighs out 2.50 g of the dry powder and adds more than enough hydrochloric acid. The reaction gives 527 mL of carbon dioxide, measured at STP. Calcium carbonate is the only substance in the shell that produces a gas.
+  parts:
+    - id: a
+      marks: 6
+      prompt: Calculate the percentage by mass of calcium carbonate in the shell.
+      rubric:
+        criteria:
+          - { id: gas, description: "Finds n(CO₂) = 0.527 / 22.71 = 0.0232 mol, with the volume in liters", points: 1, dimension: calculation }
+          - { id: ratio, description: "Uses n(CaCO₃) = n(CO₂), from CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂", points: 1, dimension: reasoning }
+          - { id: mass, description: "Finds m(CaCO₃) = 0.0232 × 100.09 = 2.32 g", points: 1, dimension: calculation }
+          - { id: divide, description: "Divides by the mass of the shell powder, 2.50 g, and not by another mass", points: 1, dimension: reasoning }
+          - { id: percent, description: "Gives 92.9%, to 3 significant figures", points: 1, dimension: calculation }
+          - { id: subjects, description: "Every line of working has a clear subject naming the quantity and the substance", points: 1, dimension: clarity }
+  solution: |
+    $$\ce{CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)}$$
+
+    $$n(\ce{CO2}) = \frac{V}{22.71} = \frac{0.527}{22.71} = 0.023206\ \text{mol}$$
+
+    $$n(\ce{CaCO3}) = \frac{1}{1} \times n(\ce{CO2}) = 0.023206\ \text{mol}$$
+
+    $$m(\ce{CaCO3}) = nM = 0.023206 \times 100.09 = 2.3227\ \text{g}$$
+
+    $$\text{percentage of }\ce{CaCO3} = \frac{2.3227}{2.50} \times 100 = 92.9\%$$
+
+- id: chem.gases.gas-volumes.less-gas-than-expected
+  title: "Less Gas Than the Calculation Says"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1590
+  responseSkills: { clarity: 1560, reasoning: 1590, reading: 1560 }
+  stem: |
+    A student adds pieces of calcium carbonate to dilute hydrochloric acid in an open flask, quickly puts in a stopper with a tube, and collects the gas in an upside-down measuring cylinder full of water. The calculated volume of carbon dioxide at the temperature of the room is 240 mL. The student collects 205 mL.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Suggest two different reasons, due to the method, for the difference. Explain how each one makes the measured volume too small.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: escape, description: "Says that some gas escapes before the stopper is in, because the reaction starts at once", points: 1, dimension: reasoning }
+          - { id: dissolve, description: "Says that some carbon dioxide dissolves in the water in the measuring cylinder (or in the acid), so it isn't collected", points: 1, dimension: reasoning }
+          - { id: clear, description: "Explains clearly for each reason why gas is missing from the cylinder, and doesn't just write 'human error'", points: 1, dimension: clarity }
+    - id: b
+      marks: 2
+      prompt: Suggest one change to the method for each of your reasons.
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: start, description: "Gives a change that stops gas from escaping at the start, e.g. keep the solid and the acid apart in the closed flask, and tip them together afterward", points: 1, dimension: reasoning }
+          - { id: collect, description: "Gives a change that avoids contact with water, e.g. collect the gas in a gas syringe, or find the loss of mass on a balance", points: 1, dimension: reasoning }
+    - id: c
+      marks: 1
+      prompt: The flask was full of air at the start, and this air is pushed into the measuring cylinder. Explain why this is *not* a reason for the volume to be wrong.
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: replace, description: "Says that the gas produced pushes out an equal volume of air, so the total volume collected still equals the volume of gas produced", points: 1, dimension: reading }
+  solution: |
+    **(a)**
+
+    1. The reaction starts as soon as the solid touches the acid. Until the stopper is in place, carbon dioxide escapes into the room and is never collected.
+    2. Carbon dioxide dissolves in water. As it rises through the water in the measuring cylinder, some of it dissolves and isn't measured.
+
+    **(b)**
+
+    1. Put the solid in a small tube inside the flask, so that it doesn't touch the acid. Close the flask, and then tilt it to mix them.
+    2. Collect the gas in a gas syringe, so that it never touches water.
+
+    **(c)** Every milliliter of carbon dioxide that is produced pushes one milliliter of gas out of the flask. At first this is mostly air. The measuring cylinder then contains some air, and some carbon dioxide stays in the flask, but the total volume that is collected is the same as the volume produced.
+
+- id: chem.gases.gas-volumes.hydrocarbon-from-volumes
+  title: "A Formula From Gas Volumes Alone"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1660
+  responseSkills: { reasoning: 1660, reading: 1620 }
+  variants:
+    - { h: 20, o: 150, t: 110, l: 50, c: 60, u: 100, x: 3, n: 5, key: 'C3H8', y: 8, w: '5 - 3 = 2' }
+    - { h: 10, o: 100, t: 75, l: 35, c: 40, u: 65, x: 4, n: '6.5', key: 'C4H10', y: 10, w: '6.5 - 4 = 2.5' }
+    - { h: 20, o: 120, t: 100, l: 60, c: 40, u: 60, x: 2, n: 3, key: 'C2H4', y: 4, w: '3 - 2 = 1' }
+  stem: |
+    A mixture of {{h}} mL of a gaseous hydrocarbon and {{o}} mL of oxygen is exploded. After it has cooled to the original temperature, {{t}} mL of gas is left, and the water is a liquid. The gas is shaken with sodium hydroxide solution, which absorbs all of the carbon dioxide. Then {{l}} mL is left, which is pure oxygen. All volumes are at the same temperature and pressure.
+  parts:
+    - id: a
+      prompt: Find the molecular formula of the hydrocarbon.
+      answer: { type: formula, key: '{{key}}' }
+  solution: |
+    The volumes are proportional to the numbers of moles.
+
+    - Carbon dioxide produced: ${{t}} - {{l}} = {{c}}$ mL
+    - Oxygen used: ${{o}} - {{l}} = {{u}}$ mL
+
+    For 1 molecule of the hydrocarbon, there are $\frac{ {{c}} }{ {{h}} } = {{x}}$ molecules of $\ce{CO2}$ and $\frac{ {{u}} }{ {{h}} } = {{n}}$ molecules of $\ce{O2}$.
+
+    Each carbon atom ends up in one $\ce{CO2}$, so the hydrocarbon has {{x}} carbon atoms. They use {{x}} molecules of $\ce{O2}$. The rest of the oxygen, ${{w}}$ molecules of $\ce{O2}$, forms water. Each $\ce{O2}$ gives 2 $\ce{H2O}$, which contain 4 hydrogen atoms, so there are {{y}} hydrogen atoms.
+
+    The formula is $\ce{ {{key}} }$.
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.gases.gas-volumes.methane-and-propane
+  title: "Two Fuels in One Balloon"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1710
+  responseSkills: { calculation: 1690, reasoning: 1710 }
+  variants:
+    - { v: '1.00', c: '1.60', x: '0.70', p: '0.30', a: '70.0', o: '2.90' }
+    - { v: '2.00', c: '3.00', x: '1.50', p: '0.50', a: '75.0', o: '5.50' }
+    - { v: '5.00', c: '11.0', x: '2.00', p: '3.00', a: '40.0', o: '19.0' }
+  stem: |
+    A balloon contains {{v}} L of a mixture of methane and propane. The mixture burns completely and produces {{c}} L of carbon dioxide. All volumes are measured at the same temperature and pressure.
+  parts:
+    - id: a
+      prompt: Calculate the percentage by volume of methane in the mixture.
+      rating: 1700
+      answer: { type: numeric, key: '{{a}}', sigFigs: 3, unit: '%', anyUnit: true }
+    - id: b
+      prompt: Calculate the volume of oxygen used.
+      rating: 1710
+      answer: { type: numeric, key: '{{o}}', sigFigs: 3, unit: L, anyUnit: true }
+  solution: |
+    $$\ce{CH4(g) + 2O2(g) -> CO2(g) + 2H2O(l)}$$
+
+    $$\ce{C3H8(g) + 5O2(g) -> 3CO2(g) + 4H2O(l)}$$
+
+    The volumes of the gases are in the same ratio as the coefficients.
+
+    **(a)** Let the volume of methane be $x$ L. The volume of propane is then $({{v}} - x)$ L. Methane gives its own volume of carbon dioxide, and propane gives 3 times its volume.
+
+    $$x + 3({{v}} - x) = {{c}} \quad\Rightarrow\quad x = {{x}}$$
+
+    $$\frac{ {{x}} }{ {{v}} } \times 100 = {{a}}\%$$
+
+    **(b)** There are {{x}} L of methane and {{p}} L of propane.
+
+    $$2 \times {{x}} + 5 \times {{p}} = {{o}}\ \text{L}$$
+
+    Give both answers to 3 significant figures.
+  verify: |
+    def answers(v, c, **rest):
+        m, p = symbols("m p")
+        s = solve([m + p - Rational(v), m + 3*p - Rational(c)], [m, p])
+        return {"a": 100*s[m]/Rational(v), "b": 2*s[m] + 5*s[p]}
+
+- id: chem.gases.gas-volumes.metal-with-unknown-valency
+  title: "A Metal Named by the Hydrogen It Releases"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Gases in reactions"
+  rating: 1740
+  responseSkills: { calculation: 1700, clarity: 1700, reasoning: 1740 }
+  requiresCalculator: true
+  stem: |
+    A piece of an unknown pure metal, X, with a mass of 0.500 g, reacts completely with hydrochloric acid. It releases 174 mL of hydrogen, measured at STP. The charge of the ion that X forms isn't known, but it is 1+, 2+ or 3+.
+  parts:
+    - id: a
+      marks: 6
+      prompt: Identify the metal.
+      rubric:
+        criteria:
+          - { id: gas, description: "Finds n(H₂) = 0.174 / 22.71 = 7.66 × 10⁻³ mol", points: 1, dimension: calculation }
+          - { id: ratio, description: "Relates the moles of X to its charge: an atom that forms X^k+ gives k electrons, or k hydrogen atoms, so n(X) = 2n(H₂)/k (or treats each charge with its own equation)", points: 1, dimension: reasoning }
+          - { id: masses, description: "Finds the possible molar masses 32.6, 65.3 and 97.9 g mol⁻¹", points: 1, dimension: calculation }
+          - { id: check, description: "Compares all three with the periodic table and rules out the 1+ and 3+ cases (no metal that fits)", points: 1, dimension: reasoning }
+          - { id: zinc, description: "Concludes that X is zinc, which forms Zn²⁺", points: 1, dimension: reasoning }
+          - { id: clear, description: "Sets out the cases so that each one can be followed, with a subject for every quantity", points: 1, dimension: clarity }
+  solution: |
+    $$n(\ce{H2}) = \frac{V}{22.71} = \frac{0.174}{22.71} = 7.662 \times 10^{-3}\ \text{mol}$$
+
+    Each metal atom loses 1, 2 or 3 electrons. Each $\ce{H+}$ ion gains 1 electron, and 2 hydrogen atoms make one $\ce{H2}$ molecule. The three possible equations are
+
+    - 1+: $\ce{2X + 2HCl -> 2XCl + H2}$, so $n(\text{X}) = 2 \times n(\ce{H2}) = 0.01532$ mol
+    - 2+: $\ce{X + 2HCl -> XCl2 + H2}$, so $n(\text{X}) = n(\ce{H2}) = 7.662 \times 10^{-3}$ mol
+    - 3+: $\ce{2X + 6HCl -> 2XCl3 + 3H2}$, so $n(\text{X}) = \frac{2}{3} \times n(\ce{H2}) = 5.108 \times 10^{-3}$ mol
+
+    The molar mass is $M(\text{X}) = \dfrac{0.500}{n(\text{X})}$ in each case.
+
+    - 1+: 32.6 g mol⁻¹. The nearest elements are sulfur (32.06) and chlorine (35.45), which aren't metals.
+    - 2+: 65.3 g mol⁻¹. This matches zinc (65.38), which forms $\ce{Zn^2+}$.
+    - 3+: 97.9 g mol⁻¹. No stable metal has this value. The nearest is molybdenum (95.95), which is too far away.
+
+    So X is zinc.
+
+- id: chem.gases.gas-volumes.twice-as-light
+  title: "Does Hydrogen Lift Twice as Much as Helium?"
+  skills: { primary: chem.gases.gas-volumes }
+  subsection: "Volume and mass"
+  rating: 1750
+  responseSkills: { calculation: 1700, clarity: 1720, reasoning: 1750 }
+  requiresCalculator: true
+  stem: |
+    A balloon floats because it pushes air out of the way. The mass that it can lift, including its own skin, equals the mass of the air that it replaces minus the mass of the gas inside it. The average molar mass of air is 28.97 g mol⁻¹.
+  parts:
+    - id: a
+      prompt: Calculate the mass that a balloon filled with 1000 L of hydrogen can lift at STP.
+      rating: 1640
+      answer: { type: numeric, key: '1186.88', sigFigs: 3, tolerance: 0.004, unit: g, anyUnit: true }
+    - id: b
+      prompt: Calculate the mass that the same balloon can lift when it is filled with helium.
+      rating: 1600
+      answer: { type: numeric, key: '1099.38', sigFigs: 3, tolerance: 0.004, unit: g, anyUnit: true }
+    - id: c
+      marks: 3
+      prompt: Hydrogen has only half the density of helium. Explain why it doesn't lift twice as much. Then find the greatest mass that a balloon of this size could lift with *any* gas.
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: air, description: "Says that the lift comes from the mass of the air replaced, which is the same for both gases", points: 1, dimension: reasoning }
+          - { id: small, description: "Explains clearly that both gases are very light compared with air, so the difference between them is a small part of the total", points: 1, dimension: clarity }
+          - { id: limit, description: "Says that even a gas with no mass (an empty balloon) would lift only the mass of the air, about 1280 g", points: 1, dimension: reasoning }
+  solution: |
+    The balloon and the air that it replaces have the same volume, so they contain the same number of moles:
+
+    $$n = \frac{V}{22.71} = \frac{1000}{22.71} = 44.033\ \text{mol}$$
+
+    $$m(\text{air}) = nM = 44.033 \times 28.97 = 1275.6\ \text{g}$$
+
+    **(a)** $m(\ce{H2}) = 44.033 \times 2.016 = 88.8$ g, so the lift is $1275.6 - 88.8 = 1.19 \times 10^{3}$ g.
+
+    **(b)** $m(\ce{He}) = 44.033 \times 4.003 = 176.3$ g, so the lift is $1275.6 - 176.3 = 1.10 \times 10^{3}$ g.
+
+    **(c)** The lift comes mostly from the mass of the air that is pushed away, 1276 g, which doesn't depend on the gas inside. The gas inside only takes a little away from this: 89 g for hydrogen and 176 g for helium. Helium has twice the mass, but both masses are small compared with the air. So hydrogen lifts only about 8% more.
+
+    The best possible gas would have no mass at all. It would lift 1276 g, about 1.28 kg, which is only 7% more than hydrogen lifts.
+  verify: |
+    def answers(**rest):
+        n = 1000/Rational("22.71")
+        return {"a": n*(Rational("28.97") - 2*Rational("1.008")), "b": n*(Rational("28.97") - Rational("4.003"))}
