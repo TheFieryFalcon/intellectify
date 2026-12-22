@@ -1,0 +1,918 @@
+# Probability density functions and cumulative distribution functions (4.2.1, 4.2.2): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.continuous.pdfs.battery-lives
+  title: "Estimating Battery Life From a Table"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1100
+  responseSkills: { calculation: 1050, reading: 1060 }
+  variants:
+    - { a: 12, b: 20, c: 28, d: 14, e: 6, n: 80, s: 20, k: '0.25' }
+    - { a: 5, b: 12, c: 18, d: 9, e: 6, n: 50, s: 15, k: '0.3' }
+    - { a: 20, b: 35, c: 40, d: 22, e: 8, n: 125, s: 30, k: '0.24' }
+  stem: |
+    A company tests {{n}} batteries. The table shows how long they last, in hours.
+
+    | Life | 0 to 10 | 10 to 20 | 20 to 30 | 30 to 40 | 40 to 50 |
+    |---|---|---|---|---|---|
+    | Batteries | {{a}} | {{b}} | {{c}} | {{d}} | {{e}} |
+
+    Estimate the probability that a battery of this kind lasts longer than 30 hours.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Use the relative frequency. ${{d}} + {{e}} = {{s}}$ of the {{n}} batteries lasted longer than 30 hours, so the estimate is $\dfrac{ {{s}} }{ {{n}} } = {{k}}$.
+  verify: |
+    def answers(a, b, c, d, e, **rest):
+        return {"a": 1 - Rational(a + b + c, a + b + c + d + e)}
+
+- id: meth.continuous.pdfs.equally-likely-times
+  title: "A Time That Could Be Anything"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { b: 20, c: 7, h: '\frac{1}{20}', k: '\frac{7}{20}' }
+    - { b: 12, c: 3, h: '\frac{1}{12}', k: '\frac{1}{4}' }
+    - { b: 8, c: 5, h: '\frac{1}{8}', k: '\frac{5}{8}' }
+    - { b: 30, c: 12, h: '\frac{1}{30}', k: '\frac{2}{5}' }
+  stem: |
+    The time $T$ until a traffic light changes is equally likely to be anywhere from 0 to {{b}} seconds. Its probability density function is $f(t) = h$ for $0 \le t \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: $h =$
+      rating: 1120
+      answer: { type: numeric, key: '{{h}}', rounding: probability }
+    - id: b
+      prompt: $P(T < {{c}}) =$
+      rating: 1150
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The graph is a rectangle with width {{b}}, and its area must be 1. So the height is $h = {{h}}$.
+
+    **(b)** This is the area of the rectangle from 0 to {{c}}: ${{c}} \times {{h}} = {{k}}$.
+  verify: |
+    def answers(b, c, **rest):
+        t, h = symbols("t h", positive=True)
+        H = solve(integrate(h, (t, 0, b)) - 1, h)[0]
+        return {"a": H, "b": integrate(H, (t, 0, c))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.continuous.pdfs.constant-times-a-power
+  title: "The Constant in Front of a Power"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { f: 'kx^2', n: 2, b: 3, A: '9', one: '\frac{1}{3}', k: '\frac{1}{9}', p: '\frac{26}{27}' }
+    - { f: 'kx^3', n: 3, b: 2, A: '4', one: '\frac{1}{4}', k: '\frac{1}{4}', p: '\frac{15}{16}' }
+    - { f: 'kx', n: 1, b: 6, A: '18', one: '\frac{1}{2}', k: '\frac{1}{18}', p: '\frac{35}{36}' }
+    - { f: 'kx^4', n: 4, b: 2, A: '\frac{32}{5}', one: '\frac{1}{5}', k: '\frac{5}{32}', p: '\frac{31}{32}' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $0 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1270
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: $P(X > 1) =$
+      rating: 1300
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** The total area is 1. Integrating from 0 to {{b}},
+    $$\int_0^{ {{b}} } {{f}}\,dx = {{A}} \times k = 1, \qquad k = {{k}}.$$
+
+    **(b)** It is quicker to find the area from 0 to 1 and take it away from 1:
+    $$P(X > 1) = 1 - {{k}} \times {{one}} = {{p}}.$$
+  verify: |
+    def answers(n, b, **rest):
+        x, k = symbols("x k", positive=True)
+        K = solve(integrate(k*x**n, (x, 0, b)) - 1, k)[0]
+        return {"a": K, "b": integrate(K*x**n, (x, 1, b))}
+
+- id: meth.continuous.pdfs.which-are-densities
+  title: "Which Functions Can Be Density Functions?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1340
+  responseSkills: { reasoning: 1330 }
+  stem: |
+    Each function is 0 outside the interval given. Which of them are probability density functions? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$f(x) = 2x$ for $0 \le x \le 1$' }
+        - { id: b, text: '$f(x) = x - \frac{1}{2}$ for $0 \le x \le 2$' }
+        - { id: c, text: '$f(x) = 3$ for $0 \le x \le \frac{1}{3}$' }
+        - { id: d, text: '$f(x) = \frac{x}{4}$ for $0 \le x \le 2$' }
+        - { id: e, text: '$f(x) = e^x$ for $0 \le x \le \ln 2$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    The function must never be negative, and the total area must be 1.
+
+    - $\displaystyle\int_0^1 2x\,dx = 1$, and $2x \ge 0$ on the interval. Yes.
+    - $\displaystyle\int_0^2 \left(x - \frac{1}{2}\right)dx = 2 - 1 = 1$, but the function is negative for $x < \frac{1}{2}$. No.
+    - The area is $\frac{1}{3} \times 3 = 1$. Yes. A height of more than 1 is allowed.
+    - $\displaystyle\int_0^2 \frac{x}{4}\,dx = \frac{1}{2}$. No.
+    - $\displaystyle\int_0^{\ln 2} e^x\,dx = e^{\ln 2} - 1 = 1$, and $e^x > 0$. Yes.
+
+- id: meth.continuous.pdfs.integrate-the-density
+  title: "Integrating a Given Density"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { f: '\frac{3(4 - x^2)}{16}', b: 2, lo: 1, hi: 2, F: '\frac{3}{16}\left[4x - \frac{x^3}{3}\right]', k: '\frac{5}{16}', g: '3*(4 - x**2)/16' }
+    - { f: '\frac{x + 1}{12}', b: 4, lo: 1, hi: 3, F: '\frac{1}{12}\left[\frac{x^2}{2} + x\right]', k: '\frac{1}{2}', g: '(x + 1)/12' }
+    - { f: '\frac{3(x^2 + 1)}{14}', b: 2, lo: 0, hi: 1, F: '\frac{3}{14}\left[\frac{x^3}{3} + x\right]', k: '\frac{2}{7}', g: '3*(x**2 + 1)/14' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $0 \le x \le {{b}}$, and 0 elsewhere. Find $P({{lo}} \le X \le {{hi}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $$\int_{ {{lo}} }^{ {{hi}} } {{f}}\,dx = {{F}}_{ {{lo}} }^{ {{hi}} } = {{k}}.$$
+  verify: |
+    def answers(g, b, lo, hi, **rest):
+        x = symbols("x")
+        f = sympify(g, locals={"x": x})
+        assert integrate(f, (x, 0, b)) == 1
+        return {"a": integrate(f, (x, lo, hi))}
+
+- id: meth.continuous.pdfs.reading-a-cdf
+  title: "Using a Cumulative Distribution Function"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { F: '\frac{x^2}{16}', b: 4, lo: 1, hi: 3, u: '\frac{9}{16}', v: '\frac{1}{16}', k: '\frac{1}{2}', g: 'x**2/16' }
+    - { F: '\frac{x^3}{27}', b: 3, lo: 1, hi: 2, u: '\frac{8}{27}', v: '\frac{1}{27}', k: '\frac{7}{27}', g: 'x**3/27' }
+    - { F: '\frac{\sqrt{x}}{5}', b: 25, lo: 4, hi: 9, u: '\frac{3}{5}', v: '\frac{2}{5}', k: '\frac{1}{5}', g: 'sqrt(x)/5' }
+  stem: |
+    The cumulative distribution function of $X$ is $F(x) = {{F}}$ for $0 \le x \le {{b}}$. Find $P({{lo}} \le X \le {{hi}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $F(x)$ is already a probability, $P(X \le x)$, so there is nothing to integrate:
+    $$P({{lo}} \le X \le {{hi}}) = F({{hi}}) - F({{lo}}) = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(g, b, lo, hi, **rest):
+        x = symbols("x", positive=True)
+        F = sympify(g, locals={"x": x})
+        assert F.subs(x, b) == 1
+        return {"a": integrate(diff(F, x), (x, lo, hi))}
+
+- id: meth.continuous.pdfs.still-waiting
+  title: "Still Waiting for the Bus"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1350
+  responseSkills: { calculation: 1300, reading: 1320 }
+  variants:
+    - { b: 15, a: 6, m: 3, e: 9, r: 9, k: '\frac{1}{3}' }
+    - { b: 20, a: 8, m: 3, e: 11, r: 12, k: '\frac{1}{4}' }
+    - { b: 12, a: 4, m: 6, e: 10, r: 8, k: '\frac{3}{4}' }
+  stem: |
+    The time that {{who}} waits for a bus is equally likely to be anywhere from 0 to {{b}} minutes. {{who}} has already waited {{a}} minutes. Find the probability that the bus comes within the next {{m}} minutes.
+  words: { who: person }
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $T$ be the whole waiting time. The height of its density function is $\dfrac{1}{ {{b}} }$. We know that $T > {{a}}$, so we want
+    $$P(T < {{e}} \mid T > {{a}}) = \frac{P({{a}} < T < {{e}})}{P(T > {{a}})} = \frac{ {{m}} \times \frac{1}{ {{b}} } }{ {{r}} \times \frac{1}{ {{b}} } } = {{k}}.$$
+  verify: |
+    def answers(b, a, m, **rest):
+        t = symbols("t")
+        f = Rational(1, b)
+        return {"a": integrate(f, (t, a, a + m))/integrate(f, (t, a, b))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.continuous.pdfs.density-from-the-cdf
+  title: "From the Cumulative Function to the Density"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $X$ takes values from 0 to 2. For $0 \le x \le 2$, its cumulative distribution function is $F(x) = \dfrac{3x^2 - x^3}{4}$.
+  parts:
+    - id: a
+      prompt: The probability density function for $0 \le x \le 2$, $f(x) =$
+      rating: 1310
+      answer: { type: expression, key: '\frac{6x - 3x^2}{4}', vars: { x: { domain: [0.1, 1.9] } } }
+    - id: b
+      prompt: The value of $x$ at which the density is greatest
+      rating: 1370
+      answer: { type: numeric, key: '1' }
+    - id: c
+      prompt: $P\left(X > \frac{1}{2} \mid X < 1\right) =$
+      rating: 1420
+      answer: { type: numeric, key: '\frac{11}{16}', rounding: probability }
+  solution: |
+    **(a)** The density function is the derivative: $f(x) = F'(x) = \dfrac{6x - 3x^2}{4}$.
+
+    **(b)** $f'(x) = \dfrac{6 - 6x}{4}$, which is 0 at $x = 1$. It is positive before 1 and negative after 1, so the density is greatest at $x = 1$.
+
+    **(c)** $F(1) = \dfrac{2}{4} = \dfrac{1}{2}$ and $F\left(\frac{1}{2}\right) = \dfrac{\frac{3}{4} - \frac{1}{8}}{4} = \dfrac{5}{32}$. So
+    $$P\left(X > \tfrac{1}{2} \mid X < 1\right) = \frac{F(1) - F\left(\frac{1}{2}\right)}{F(1)} = \frac{\frac{11}{32}}{\frac{1}{2}} = \frac{11}{16}.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = diff((3*x**2 - x**3)/4, x)
+        assert integrate(f, (x, 0, 2)) == 1
+        return {"a": expand(f), "b": solve(diff(f, x), x)[0], "c": integrate(f, (x, Rational(1, 2), 1))/integrate(f, (x, 0, 1))}
+
+- id: meth.continuous.pdfs.building-a-cdf
+  title: "Building a Cumulative Distribution Function"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  stem: |
+    $X$ has the probability density function $f(x) = 4x(1 - x^2)$ for $0 \le x \le 1$, and 0 elsewhere. Let $F(x) = P(X \le x)$.
+  parts:
+    - id: a
+      prompt: For $0 \le x \le 1$, $F(x) =$
+      rating: 1380
+      answer: { type: expression, key: '2x^2 - x^4', vars: { x: { domain: [0.1, 0.9] } } }
+    - id: b
+      prompt: $P\left(X > \frac{1}{2}\right) =$
+      rating: 1370
+      answer: { type: numeric, key: '\frac{9}{16}', rounding: probability }
+    - id: c
+      prompt: $F(3) =$
+      rating: 1410
+      answer: { type: numeric, key: '1' }
+  solution: |
+    **(a)** Collect the area from 0 to $x$:
+    $$F(x) = \int_0^x (4t - 4t^3)\,dt = \Big[2t^2 - t^4\Big]_0^x = 2x^2 - x^4.$$
+
+    **(b)** $1 - F\left(\frac{1}{2}\right) = 1 - \left(\dfrac{1}{2} - \dfrac{1}{16}\right) = \dfrac{9}{16}$.
+
+    **(c)** The formula in (a) is only for $x$ from 0 to 1. $F(3) = P(X \le 3)$, and $X$ is never more than 1, so this is certain: $F(3) = 1$.
+  verify: |
+    def answers():
+        x, t = symbols("x t", real=True)
+        f = 4*t*(1 - t**2)
+        g = Piecewise((f, (t >= 0) & (t <= 1)), (0, True))
+        return {"a": expand(integrate(f, (t, 0, x))), "b": integrate(f, (t, Rational(1, 2), 1)), "c": integrate(g, (t, 0, 3))}
+
+- id: meth.continuous.pdfs.columns-of-different-widths
+  title: "A Histogram With Columns of Different Widths"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1450
+  responseSkills: { calculation: 1400, reading: 1420 }
+  stem: |
+    The table shows how long 200 people take to travel to work, in minutes.
+
+    | Time | 0 to 10 | 10 to 20 | 20 to 40 | 40 to 70 |
+    |---|---|---|---|---|
+    | People | 30 | 50 | 80 | 40 |
+
+    A histogram is drawn so that the area of each column is its relative frequency.
+  parts:
+    - id: a
+      prompt: The height of the column from 20 to 40
+      rating: 1360
+      answer: { type: numeric, key: '0.02', rounding: probability }
+    - id: b
+      prompt: Which column is the tallest?
+      rating: 1390
+      options:
+        - { id: a, text: '0 to 10' }
+        - { id: b, text: '10 to 20' }
+        - { id: c, text: '20 to 40' }
+        - { id: d, text: '40 to 70' }
+      answer: { type: mcq, key: b }
+    - id: c
+      prompt: Use the histogram to estimate the probability that a person takes between 15 and 30 minutes.
+      rating: 1450
+      answer: { type: numeric, key: '0.325', rounding: probability }
+  solution: |
+    The relative frequencies are $0.15$, $0.25$, $0.4$ and $0.2$. Divide each by the width of its column to get the heights: $0.015$, $0.025$, $0.02$ and about $0.0067$.
+
+    **(a)** $\dfrac{0.4}{20} = 0.02$.
+
+    **(b)** The column from 10 to 20 is the tallest, at $0.025$. The column from 20 to 40 has more people in it, but it is twice as wide.
+
+    **(c)** Add the areas from 15 to 20 and from 20 to 30:
+    $$5 \times 0.025 + 10 \times 0.02 = 0.125 + 0.2 = 0.325.$$
+  verify: |
+    def answers():
+        cols = [(0, 10, 30), (10, 20, 50), (20, 40, 80), (40, 70, 40)]
+        n = sum(c for *_, c in cols)
+        h = [Rational(c, n*(q - p)) for p, q, c in cols]
+        area = sum(h[i]*max(0, min(q, 30) - max(p, 15)) for i, (p, q, _) in enumerate(cols))
+        return {"a": h[2], "b": "abcd"[h.index(max(h))], "c": area}
+
+- id: meth.continuous.pdfs.triangle-density
+  title: "A Density Shaped Like a Triangle"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1400 }
+  stem: |
+    The graph shows the probability density function of $X$. It is made of two line segments, and its highest point is at $x = 2$. (The axes have different scales.)
+
+    ```diagram
+    view: [-0.8, 7, -0.8, 3.8]
+    width: 340
+    axes: { x: x, y: 'f(x)' }
+    alt: "A graph that rises in a straight line from the origin to a peak of height h at x = 2, then falls in a straight line to the x-axis at x = 6"
+    points: { O: [0, 0], P: [2, 3], Q: [6, 0], M: [2, 0], H: [0, 3] }
+    draw:
+      - { type: polygon, points: [O, P, Q], fill: true, color: accent }
+      - { type: segment, from: P, to: M, dashed: true, color: muted }
+      - { type: segment, from: P, to: H, dashed: true, color: muted }
+      - { type: text, at: [-0.35, 3], text: 'h' }
+      - { type: text, at: [2, -0.4], text: '2' }
+      - { type: text, at: [6, -0.4], text: '6' }
+    ```
+  parts:
+    - id: a
+      prompt: The exact value of $h$
+      rating: 1310
+      answer: { type: numeric, key: '\frac{1}{3}', rounding: probability }
+    - id: b
+      prompt: $P(X > 4) =$
+      rating: 1400
+      answer: { type: numeric, key: '\frac{1}{6}', rounding: probability }
+    - id: c
+      prompt: $P(X > 1 \mid X < 4) =$
+      rating: 1430
+      answer: { type: numeric, key: '\frac{9}{10}', rounding: probability }
+  solution: |
+    **(a)** The area of the triangle is 1: $\dfrac{1}{2} \times 6 \times h = 1$, so $h = \dfrac{1}{3}$.
+
+    **(b)** $x = 4$ is halfway from 2 to 6, so the height there is half of $\dfrac{1}{3}$, which is $\dfrac{1}{6}$. The region to the right of 4 is a triangle with base 2, so its area is $\dfrac{1}{2} \times 2 \times \dfrac{1}{6} = \dfrac{1}{6}$.
+
+    **(c)** At $x = 1$ the height is $\dfrac{1}{6}$, so $P(X < 1) = \dfrac{1}{2} \times 1 \times \dfrac{1}{6} = \dfrac{1}{12}$. Then
+    $$P(1 < X < 4) = 1 - \frac{1}{12} - \frac{1}{6} = \frac{3}{4}, \qquad P(X < 4) = \frac{5}{6},$$
+    and $P(X > 1 \mid X < 4) = \dfrac{3}{4} \div \dfrac{5}{6} = \dfrac{9}{10}$.
+  verify: |
+    def answers():
+        x, h = symbols("x h", positive=True)
+        L, R = h*x/2, h*(6 - x)/4
+        H = solve(integrate(L, (x, 0, 2)) + integrate(R, (x, 2, 6)) - 1, h)[0]
+        L, R = L.subs(h, H), R.subs(h, H)
+        mid = integrate(L, (x, 1, 2)) + integrate(R, (x, 2, 4))
+        low = integrate(L, (x, 0, 1))
+        return {"a": H, "b": integrate(R, (x, 4, 6)), "c": mid/(mid + low)}
+
+- id: meth.continuous.pdfs.curve-then-flat
+  title: "A Density That Curves Up and Then Stays Flat"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  stem: |
+    The probability density function of $X$ is
+    $$f(x) = \begin{cases} kx^2, & 0 \le x \le 2 \\ 4k, & 2 < x \le 5 \\ 0, & \text{otherwise.} \end{cases}$$
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1430
+      answer: { type: numeric, key: '\frac{3}{44}', rounding: probability }
+    - id: b
+      prompt: $P(1 \le X \le 3) =$
+      rating: 1460
+      answer: { type: numeric, key: '\frac{19}{44}', rounding: probability }
+  solution: |
+    **(a)** Split the area at $x = 2$. The second part is a rectangle.
+    $$\int_0^2 kx^2\,dx + 3 \times 4k = \frac{8k}{3} + 12k = \frac{44k}{3} = 1, \qquad k = \frac{3}{44}.$$
+
+    **(b)** Split at $x = 2$ again:
+    $$\int_1^2 kx^2\,dx + 1 \times 4k = \frac{7k}{3} + 4k = \frac{19k}{3} = \frac{19}{44}.$$
+  verify: |
+    def answers():
+        x, k = symbols("x k", positive=True)
+        K = solve(integrate(k*x**2, (x, 0, 2)) + integrate(4*k, (x, 2, 5)) - 1, k)[0]
+        return {"a": K, "b": integrate(K*x**2, (x, 1, 2)) + integrate(4*K, (x, 2, 3))}
+
+- id: meth.continuous.pdfs.already-past-the-start
+  title: "Given That It Has Already Passed 2"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { b: 5, B: 125, hi: 4, H: 64, t: 56, w: 117, k: '\frac{56}{117}' }
+    - { b: 4, B: 64, hi: 3, H: 27, t: 19, w: 56, k: '\frac{19}{56}' }
+    - { b: 6, B: 216, hi: 4, H: 64, t: 56, w: 208, k: '\frac{7}{26}' }
+  stem: |
+    The depth $X$ meters at which a drill first hits rock has the probability density function $f(x) = \dfrac{3x^2}{ {{B}} }$ for $0 \le x \le {{b}}$, and 0 elsewhere. The drill has reached a depth of 2 m without hitting rock. Find the probability that it hits rock before {{hi}} m.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    An antiderivative of $f$ is $\dfrac{x^3}{ {{B}} }$. We know that $X > 2$, so
+    $$P(X < {{hi}} \mid X > 2) = \frac{P(2 < X < {{hi}})}{P(X > 2)} = \frac{ {{H}} - 8}{ {{B}} } \div \frac{ {{B}} - 8}{ {{B}} } = \frac{ {{t}} }{ {{w}} }.$$
+  verify: |
+    def answers(b, hi, **rest):
+        x = symbols("x")
+        f = Rational(3, b**3)*x**2
+        assert integrate(f, (x, 0, b)) == 1
+        return {"a": integrate(f, (x, 2, hi))/integrate(f, (x, 2, b))}
+
+- id: meth.continuous.pdfs.one-over-x-density
+  title: "A Density Proportional to 1/x"
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.logarithms.ln-calculus] }
+  subsection: "Finding an unknown constant"
+  rating: 1430
+  responseSkills: { calculation: 1380, synthesis: 1420 }
+  variants:
+    - { b: 8, c: 2, q: '\frac{\ln 2}{3\ln 2}', k: '\frac{1}{3}' }
+    - { b: 81, c: 3, q: '\frac{\ln 3}{4\ln 3}', k: '\frac{1}{4}' }
+    - { b: 32, c: 4, q: '\frac{2\ln 2}{5\ln 2}', k: '\frac{2}{5}' }
+  stem: |
+    $X$ has the probability density function $f(x) = \dfrac{k}{x}$ for $1 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: The exact value of $k$
+      rating: 1390
+      answer: { type: numeric, key: '\frac{1}{\ln {{b}} }', form: [exact] }
+    - id: b
+      prompt: The exact value of $P(X < {{c}})$, as a fraction
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** $\displaystyle\int_1^{ {{b}} } \frac{k}{x}\,dx = k(\ln {{b}} - \ln 1) = k\ln {{b}} = 1$, so $k = \dfrac{1}{\ln {{b}} }$.
+
+    **(b)** $P(X < {{c}}) = k\ln {{c}} = \dfrac{\ln {{c}} }{\ln {{b}} } = {{q}} = {{k}}$, writing each number as a power of the same base.
+  verify: |
+    def answers(b, c, **rest):
+        x = symbols("x", positive=True)
+        total = Integral(1/x, (x, 1, b)).evalf(30)
+        return {"a": 1/total, "b": Rational(str(round(Integral(1/x, (x, 1, c)).evalf(30)/total, 12))).limit_denominator(50)}
+
+- id: meth.continuous.pdfs.trigonometric-density
+  title: "A Density With a Sine or a Cosine"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { f: 'k\sin x', b: '\pi', c: '\frac{\pi}{3}', A: '-\cos x', t: '2', s: '\frac{1}{2}', k: '\frac{1}{2}', p: '\frac{1}{4}', g: 'sin(x)', B: 'pi', C: 'pi/3' }
+    - { f: 'k\cos x', b: '\frac{\pi}{2}', c: '\frac{\pi}{4}', A: '\sin x', t: '1', s: '\frac{\sqrt{2}}{2}', k: '1', p: '\frac{\sqrt{2}}{2}', g: 'cos(x)', B: 'pi/2', C: 'pi/4' }
+    - { f: 'k\sin 2x', b: '\frac{\pi}{2}', c: '\frac{\pi}{6}', A: '-\frac{1}{2}\cos 2x', t: '1', s: '\frac{1}{4}', k: '1', p: '\frac{1}{4}', g: 'sin(2*x)', B: 'pi/2', C: 'pi/6' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $0 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The exact value of $P\left(X < {{c}}\right)$
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+  solution: |
+    Without the $k$, an antiderivative is ${{A}}$.
+
+    **(a)** From 0 to ${{b}}$ its value changes by ${{t}}$. So ${{t}} \times k = 1$ and $k = {{k}}$.
+
+    **(b)** From 0 to ${{c}}$ it changes by ${{s}}$. Multiply by $k$: the probability is ${{p}}$.
+  verify: |
+    def answers(g, B, C, **rest):
+        x = symbols("x", real=True)
+        f, B, C = sympify(g, locals={"x": x}), sympify(B), sympify(C)
+        K = 1/integrate(f, (x, 0, B))
+        return {"a": K, "b": simplify(K*integrate(f, (x, 0, C)))}
+
+- id: meth.continuous.pdfs.two-of-three-pumps
+  title: "At Least Two of Three Pumps"
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.discrete.binomial] }
+  subsection: "Probabilities as areas"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1460, synthesis: 1480 }
+  variants:
+    - { b: 4, h: 8, c: 2, p: '\frac{3}{4}', q: '\frac{1}{4}', k: '\frac{27}{32}' }
+    - { b: 6, h: 18, c: 2, p: '\frac{8}{9}', q: '\frac{1}{9}', k: '\frac{704}{729}' }
+    - { b: 10, h: 50, c: 6, p: '\frac{16}{25}', q: '\frac{9}{25}', k: '\frac{11008}{15625}' }
+  stem: |
+    The number of years that a pump lasts has the probability density function $f(x) = \dfrac{x}{ {{h}} }$ for $0 \le x \le {{b}}$, and 0 elsewhere. A pool has three of these pumps, which fail independently. Find the probability that at least two of them last longer than {{c}} years.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **One pump.** $P(X > {{c}}) = \displaystyle\int_{ {{c}} }^{ {{b}} } \frac{x}{ {{h}} }\,dx = {{p}}$.
+
+    **Three pumps.** The number that last longer than {{c}} years is binomial with $n = 3$ and $p = {{p}}$. So the probability of 2 or 3 is
+    $$3 \times \left({{p}}\right)^2 \times {{q}} + \left({{p}}\right)^3 = {{k}}.$$
+  verify: |
+    def answers(b, h, c, **rest):
+        x = symbols("x")
+        assert integrate(x/h, (x, 0, b)) == 1
+        p = integrate(x/h, (x, c, b))
+        return {"a": sum(binomial(3, j)*p**j*(1 - p)**(3 - j) for j in (2, 3))}
+
+- id: meth.continuous.pdfs.does-the-model-fit
+  title: "Does the Density Fit the Data?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, clarity: 1390 }
+  stem: |
+    The lengths of 500 leaves, in centimeters, are recorded in the table. A botanist suggests the model $f(x) = \dfrac{3x(10 - x)}{500}$ for $0 \le x \le 10$, and 0 elsewhere.
+
+    | Length | 0 to 2 | 2 to 4 | 4 to 6 | 6 to 8 | 8 to 10 |
+    |---|---|---|---|---|---|
+    | Leaves | 49 | 131 | 142 | 125 | 53 |
+  parts:
+    - id: a
+      prompt: How many of the 500 leaves does the model predict from 0 to 2 cm?
+      rating: 1380
+      answer: { type: numeric, key: '52' }
+    - id: b
+      prompt: How many does it predict from 4 to 6 cm?
+      rating: 1390
+      answer: { type: numeric, key: '148' }
+    - id: c
+      prompt: Comment on how well the model fits the data.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares predicted and recorded numbers across the intervals (e.g. 52, 124, 148, 124, 52 with the table, or uses the symmetry of the model)", points: 1, dimension: reasoning }
+          - { id: judge, description: "Concludes clearly that the fit is good, because the differences are small for 500 leaves", points: 1, dimension: clarity }
+  solution: |
+    An antiderivative of $f$ is $\dfrac{3}{500}\left(5x^2 - \dfrac{x^3}{3}\right) = \dfrac{15x^2 - x^3}{500}$.
+
+    **(a)** $P(0 \le X \le 2) = \dfrac{60 - 8}{500} = \dfrac{52}{500}$, so the model predicts 52 leaves.
+
+    **(b)** $P(4 \le X \le 6) = \dfrac{(540 - 216) - (240 - 64)}{500} = \dfrac{148}{500}$, so it predicts 148.
+
+    **(c)** From 2 to 4 cm the model predicts $176 - 52 = 124$ leaves. The model is symmetrical about $x = 5$, so its five predictions are 52, 124, 148, 124 and 52. The recorded numbers are 49, 131, 142, 125 and 53. Every one is within 7 of the prediction, which is a small difference for 500 leaves. So the model fits well.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 3*x*(10 - x)/500
+        assert integrate(f, (x, 0, 10)) == 1
+        return {"a": 500*integrate(f, (x, 0, 2)), "b": 500*integrate(f, (x, 4, 6))}
+
+- id: meth.continuous.pdfs.where-must-it-stop
+  title: "Where Must the Density Stop?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { f: '\frac{2x + 1}{12}', F: '\frac{a^2 + a}{12}', e: 'a^2 + a - 12 = 0', r: '(a + 4)(a - 3) = 0', a: 3, one: '\frac{2}{12}', p: '\frac{5}{6}', g: '(2*x + 1)/12' }
+    - { f: '\frac{2x + 3}{28}', F: '\frac{a^2 + 3a}{28}', e: 'a^2 + 3a - 28 = 0', r: '(a + 7)(a - 4) = 0', a: 4, one: '\frac{4}{28}', p: '\frac{6}{7}', g: '(2*x + 3)/28' }
+    - { f: '\frac{2x + 5}{50}', F: '\frac{a^2 + 5a}{50}', e: 'a^2 + 5a - 50 = 0', r: '(a + 10)(a - 5) = 0', a: 5, one: '\frac{6}{50}', p: '\frac{22}{25}', g: '(2*x + 5)/50' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $0 \le x \le a$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $P(X > 1) =$
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** The area from 0 to $a$ is ${{F}} = 1$. So ${{e}}$, which is ${{r}}$. Since $a > 0$, $a = {{a}}$.
+
+    **(b)** The area from 0 to 1 is ${{one}}$, so $P(X > 1) = 1 - {{one}} = {{p}}$.
+  verify: |
+    def answers(g, **rest):
+        x, a = symbols("x a", positive=True)
+        f = sympify(g, locals={"x": x})
+        s = solve(integrate(f, (x, 0, a)) - 1, a)
+        assert len(s) == 1
+        return {"a": s[0], "b": integrate(f, (x, 1, s[0]))}
+
+- id: meth.continuous.pdfs.density-above-one
+  title: "Can a Density Be More Than 1?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1400
+  responseSkills: { reasoning: 1390, precision: 1380 }
+  words: { who: person }
+  stem: |
+    $X$ has the probability density function $f(x) = 4$ for $0 \le x \le \dfrac{1}{4}$, and 0 elsewhere. {{who}} says, "This can't be right. It means that $P(X = 0.1) = 4$, and a probability can't be more than 1."
+  parts:
+    - id: a
+      prompt: Explain what is wrong with this argument, and show that $f$ is a probability density function.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: height, description: "Says that f(0.1) is a density (a height), not a probability; probabilities are areas", points: 1, dimension: precision }
+          - { id: point, description: "States that P(X = 0.1) = 0 (no area above a single point)", points: 1, dimension: reasoning }
+          - { id: valid, description: "Shows that f is never negative and that the total area is 1", points: 1, dimension: reasoning }
+  solution: |
+    $f(0.1) = 4$ is the height of the graph at $x = 0.1$. It isn't a probability. For a continuous random variable, probabilities are areas under the graph. There is no area above a single point, so $P(X = 0.1) = 0$.
+
+    $f$ is a probability density function because $f(x) \ge 0$ for every $x$, and the total area is $\dfrac{1}{4} \times 4 = 1$. The interval is narrow, so the graph has to be more than 1 high for the area to reach 1.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.continuous.pdfs.every-straight-line-density
+  title: "Every Straight-Line Density From 0 to 1"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    $X$ has the probability density function $f(x) = a + bx$ for $0 \le x \le 1$, and 0 elsewhere, where $a$ and $b$ are constants.
+  parts:
+    - id: a
+      prompt: Write $b$ in terms of $a$.
+      rating: 1400
+      answer: { type: expression, key: '2 - 2a', vars: { a: { domain: [0, 2] } } }
+    - id: b
+      prompt: Find all possible values of $a$.
+      rating: 1570
+      answer: { type: interval, variable: a, key: '\left[0, 2\right]' }
+    - id: c
+      prompt: Find the greatest possible value of $P\left(X < \frac{1}{2}\right)$.
+      rating: 1590
+      answer: { type: numeric, key: '\frac{3}{4}', rounding: probability }
+  solution: |
+    **(a)** The area is $a + \dfrac{b}{2} = 1$, so $b = 2 - 2a$.
+
+    **(b)** The function must also never be negative. A line segment is lowest at one of its ends, so it is enough to check these: $f(0) = a \ge 0$ and $f(1) = a + b = 2 - a \ge 0$. So $0 \le a \le 2$.
+
+    **(c)**
+    $$P\left(X < \tfrac{1}{2}\right) = \int_0^{\frac{1}{2}} (a + bx)\,dx = \frac{a}{2} + \frac{b}{8} = \frac{a}{2} + \frac{1 - a}{4} = \frac{1 + a}{4}.$$
+
+    This increases with $a$, so it is greatest at $a = 2$, where it is $\dfrac{3}{4}$. This is the line that falls from 2 to 0.
+  verify: |
+    def answers():
+        a, b, x = symbols("a b x", real=True)
+        B = solve(integrate(a + b*x, (x, 0, 1)) - 1, b)[0]
+        ok = Intersection(solveset(a >= 0, a, Reals), solveset(a + B >= 0, a, Reals))
+        P = integrate(a + B*x, (x, 0, Rational(1, 2)))
+        return {"a": expand(B), "b": ok, "c": max(P.subs(a, ok.start), P.subs(a, ok.end))}
+
+- id: meth.continuous.pdfs.the-larger-of-two
+  title: "The Larger of Two Independent Values"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    $X$ takes values from 0 to 3, and its cumulative distribution function is $F(x) = \dfrac{x^2}{9}$ for $0 \le x \le 3$. Two independent values of $X$ are recorded, and $M$ is the larger one.
+  parts:
+    - id: a
+      prompt: For $0 \le m \le 3$, find $P(M \le m)$ in terms of $m$.
+      rating: 1590
+      answer: { type: expression, key: '\frac{m^4}{81}', vars: { m: { domain: [0.2, 3] } } }
+    - id: b
+      prompt: The probability density function of $M$ for $0 \le m \le 3$
+      rating: 1600
+      answer: { type: expression, key: '\frac{4m^3}{81}', vars: { m: { domain: [0.2, 3] } } }
+    - id: c
+      prompt: $P(M > 2) =$
+      rating: 1560
+      answer: { type: numeric, key: '\frac{65}{81}', rounding: probability }
+  solution: |
+    **(a)** The larger value is at most $m$ exactly when *both* values are at most $m$. The values are independent, so multiply:
+    $$P(M \le m) = F(m) \times F(m) = \frac{m^4}{81}.$$
+
+    **(b)** This is the cumulative distribution function of $M$. Its derivative is the density function, $\dfrac{4m^3}{81}$.
+
+    **(c)** $P(M > 2) = 1 - \dfrac{16}{81} = \dfrac{65}{81}$.
+  verify: |
+    def answers():
+        x, y, m = symbols("x y m", positive=True)
+        f = lambda v: 2*v/9
+        both = integrate(integrate(f(x)*f(y), (x, 0, m)), (y, 0, m))
+        return {"a": both, "b": diff(both, m), "c": 1 - both.subs(m, 2)}
+
+- id: meth.continuous.pdfs.dart-from-the-center
+  title: "How Far From the Center Does a Dart Land?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1540 }
+  stem: |
+    A dart hits a circular board with radius 20 cm. It is equally likely to land anywhere on the board, so the probability that it lands in a region is proportional to the area of the region. $R$ is its distance from the center, in centimeters.
+  parts:
+    - id: a
+      prompt: For $0 \le r \le 20$, find $P(R \le r)$ in terms of $r$.
+      rating: 1540
+      answer: { type: expression, key: '\frac{r^2}{400}', vars: { r: { domain: [1, 20] } } }
+    - id: b
+      prompt: The probability density function of $R$ for $0 \le r \le 20$
+      rating: 1550
+      answer: { type: expression, key: '\frac{r}{200}', vars: { r: { domain: [1, 20] } } }
+    - id: c
+      prompt: The probability that the dart lands closer to the edge than to the center
+      rating: 1570
+      answer: { type: numeric, key: '\frac{3}{4}', rounding: probability }
+  solution: |
+    **(a)** $R \le r$ when the dart lands inside the circle with radius $r$ and the same center. Compare the areas:
+    $$P(R \le r) = \frac{\pi r^2}{\pi \times 20^2} = \frac{r^2}{400}.$$
+
+    **(b)** Differentiate: the density function is $\dfrac{2r}{400} = \dfrac{r}{200}$. It increases with $r$, because there is more of the board at larger distances.
+
+    **(c)** The distance to the edge is $20 - R$. This is less than $R$ when $R > 10$. So the probability is $1 - \dfrac{100}{400} = \dfrac{3}{4}$, not $\dfrac{1}{2}$.
+  verify: |
+    def answers():
+        r, s = symbols("r s", positive=True)
+        F = integrate(2*pi*s, (s, 0, r))/integrate(2*pi*s, (s, 0, 20))
+        return {"a": F, "b": diff(F, r), "c": 1 - F.subs(r, 10)}
+
+- id: meth.continuous.pdfs.area-of-a-random-square
+  title: "The Area of a Random Square"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    The side length $X$ of a square is equally likely to be anywhere from 0 to 4. The area of the square is $A = X^2$.
+  parts:
+    - id: a
+      prompt: $P(A \le 4) =$
+      rating: 1470
+      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
+    - id: b
+      prompt: For $0 < a \le 16$, the probability density function of $A$ is $g(a) =$
+      rating: 1620
+      answer: { type: expression, key: '\frac{1}{8\sqrt{a}}', vars: { a: { domain: [0.5, 16] } } }
+  solution: |
+    **(a)** $A \le 4$ when $X \le 2$. So the probability is $\dfrac{2}{4} = \dfrac{1}{2}$. The areas go up to 16, so $A$ isn't equally likely to be anywhere in its interval.
+
+    **(b)** Start with a probability, the cumulative distribution function of $A$, and differentiate it. For $0 < a \le 16$,
+    $$P(A \le a) = P(X \le \sqrt{a}) = \frac{\sqrt{a}}{4}.$$
+    So
+    $$g(a) = \frac{d}{da}\left(\frac{1}{4}a^{\frac{1}{2}}\right) = \frac{1}{8}a^{-\frac{1}{2}} = \frac{1}{8\sqrt{a}}.$$
+  verify: |
+    def answers():
+        a, x = symbols("a x", positive=True)
+        G = integrate(Rational(1, 4), (x, 0, sqrt(a)))
+        g = diff(G, a)
+        assert integrate(g, (a, 0, 16)) == 1
+        return {"a": integrate(g, (a, 0, 4)), "b": g}
+
+- id: meth.continuous.pdfs.part-that-does-not-age
+  title: "A Part That Doesn't Age"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1560 }
+  stem: |
+    A part of a machine doesn't age if, for all $s > 0$ and $t > 0$, a part that has already lasted $s$ years has the same probability of lasting another $t$ years as a new part has of lasting $t$ years.
+  parts:
+    - id: a
+      prompt: The life $X$ of one kind of part, in years, has the cumulative distribution function $F(x) = 1 - e^{-kx}$ for $x \ge 0$, where $k > 0$. Prove that it doesn't age.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes the condition as P(X > s + t | X > s) = P(X > t)", points: 1, dimension: proof }
+          - { id: conditional, description: "Writes the left side as P(X > s + t) / P(X > s)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies with the index laws and concludes for all s and t", points: 1, dimension: proof }
+    - id: b
+      prompt: The life of another kind of part is equally likely to be anywhere from 0 to 10 years. Show that this kind does age.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: example, description: "Chooses values of s and t and finds both probabilities (or finds them in general)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that they are different and concludes", points: 1, dimension: proof }
+  solution: |
+    A part that has lasted $s$ years lasts another $t$ years if $X > s + t$. So "doesn't age" means that $P(X > s + t \mid X > s) = P(X > t)$ for all positive $s$ and $t$.
+
+    **(a)** $P(X > x) = 1 - F(x) = e^{-kx}$. If $X > s + t$, then $X > s$ as well. So
+    $$P(X > s + t \mid X > s) = \frac{P(X > s + t)}{P(X > s)} = \frac{e^{-k(s + t)}}{e^{-ks}} = e^{-kt} = P(X > t).$$
+    This is true for all positive $s$ and $t$, so the part doesn't age.
+
+    **(b)** One example is enough. Take $s = 5$ and $t = 4$. A new part lasts 4 years with probability $\dfrac{6}{10} = 0.6$. For a part that has lasted 5 years,
+    $$P(X > 9 \mid X > 5) = \frac{0.1}{0.5} = 0.2.$$
+    These are different, so this kind of part does age.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.continuous.pdfs.ratio-of-two-pieces
+  title: "Breaking a Stick in Two"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A stick 1 m long is broken at a random point, which is equally likely to be anywhere along it. $R$ is the length of the longer piece divided by the length of the shorter piece, so $R \ge 1$.
+  parts:
+    - id: a
+      prompt: Find the probability that the longer piece is more than twice as long as the shorter piece.
+      rating: 1550
+      answer: { type: numeric, key: '\frac{2}{3}', rounding: probability }
+    - id: b
+      prompt: For $r \ge 1$, find $P(R \le r)$ in terms of $r$.
+      rating: 1720
+      answer: { type: expression, key: '\frac{r - 1}{r + 1}', vars: { r: { domain: [1.2, 9] } } }
+    - id: c
+      prompt: The probability density function of $R$ for $r \ge 1$
+      rating: 1660
+      answer: { type: expression, key: '\frac{2}{(r + 1)^2}', vars: { r: { domain: [1.2, 9] } } }
+  solution: |
+    Let the break be $X$ m from the left end. $X$ is uniform from 0 to 1, so the probability that $X$ is in an interval is the length of the interval.
+
+    **(a)** The longer piece is exactly twice the shorter one when the shorter piece is $\frac{1}{3}$ of the stick. It is more than twice as long when the break is nearer to an end than this: $X < \frac{1}{3}$ or $X > \frac{2}{3}$. The probability is $\frac{2}{3}$.
+
+    **(b)** In the same way, the longer piece is exactly $r$ times the shorter one when the shorter piece is $\dfrac{1}{r + 1}$ of the stick. For $R \le r$, the shorter piece must be at least this long, so
+    $$\frac{1}{r + 1} \le X \le 1 - \frac{1}{r + 1}.$$
+    The length of this interval is
+    $$P(R \le r) = 1 - \frac{2}{r + 1} = \frac{r - 1}{r + 1}.$$
+
+    Check with (a): $P(R > 2) = 1 - \dfrac{1}{3} = \dfrac{2}{3}$.
+
+    **(c)** Differentiate $1 - 2(r + 1)^{-1}$: the density function is $\dfrac{2}{(r + 1)^2}$.
+  verify: |
+    def answers():
+        r, x = symbols("r x", positive=True)
+        lo = solve((1 - x) - r*x, x)[0]     # left piece is the shorter one
+        hi = solve(x - r*(1 - x), x)[0]     # right piece is the shorter one
+        F = simplify(hi - lo)
+        return {"a": 1 - F.subs(r, 2), "b": F, "c": simplify(diff(F, r))}
+
+- id: meth.continuous.pdfs.sum-of-two-random-numbers
+  title: "Adding Two Random Numbers"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1760
+  responseSkills: { calculation: 1700, reasoning: 1750 }
+  stem: |
+    A computer picks two numbers, $X$ and $Y$. Each is equally likely to be anywhere from 0 to 1, and they are independent. So the point $(X, Y)$ is equally likely to be anywhere in the square with corners $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$, and the probability that it is in a region of the square is the area of the region.
+
+    Let $T = X + Y$.
+  parts:
+    - id: a
+      prompt: For $0 \le t \le 1$, find $P(T \le t)$ in terms of $t$.
+      rating: 1680
+      answer: { type: expression, key: '\frac{t^2}{2}', vars: { t: { domain: [0.05, 1] } } }
+    - id: b
+      prompt: For $1 \le t \le 2$, find $P(T \le t)$ in terms of $t$.
+      rating: 1760
+      answer: { type: expression, key: '1 - \frac{(2 - t)^2}{2}', vars: { t: { domain: [1.05, 2] } } }
+    - id: c
+      prompt: For $1 < t \le 2$, find the probability density function of $T$.
+      rating: 1710
+      answer: { type: expression, key: '2 - t', vars: { t: { domain: [1.05, 2] } } }
+  solution: |
+    $T \le t$ means that the point $(X, Y)$ is on or below the line $x + y = t$, which has gradient $-1$.
+
+    **(a)** For $t \le 1$, the line meets the sides of the square at $(t, 0)$ and $(0, t)$. The region below it is a right-angled triangle with both shorter sides $t$. So $P(T \le t) = \dfrac{t^2}{2}$.
+
+    **(b)** For $t \ge 1$, the line cuts off a triangle at the *top* corner, $(1, 1)$. The line meets the side $x = 1$ at $(1, t - 1)$, so the triangle has shorter sides of length $1 - (t - 1) = 2 - t$. The region below the line is the rest of the square:
+    $$P(T \le t) = 1 - \frac{(2 - t)^2}{2}.$$
+
+    **(c)** Differentiate with the chain rule: $-\dfrac{1}{2} \times 2(2 - t) \times (-1) = 2 - t$.
+
+    From (a), the density is $t$ for $0 \le t \le 1$. So the graph rises to 1 at $t = 1$ and falls back to 0 at $t = 2$. Two uniform numbers don't have a uniform sum.
+  verify: |
+    def answers():
+        t, x = symbols("t x", positive=True)
+        low = integrate(t - x, (x, 0, t))
+        high = (t - 1) + integrate(t - x, (x, t - 1, 1))
+        return {"a": low, "b": expand(high), "c": expand(diff(high, t))}
+
+- id: meth.continuous.pdfs.making-any-distribution
+  title: "How a Computer Makes Random Waiting Times"
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.logarithms.natural-log] }
+  subsection: "Cumulative distribution functions"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1730, synthesis: 1740 }
+  stem: |
+    A computer can pick a number $U$ that is equally likely to be anywhere from 0 to 1, so $P(U \le u) = u$ for $0 \le u \le 1$. Other distributions can be made from it.
+  parts:
+    - id: a
+      prompt: Let $X = -2\ln U$. Prove that $P(X \le x) = 1 - e^{-\frac{x}{2}}$ for every $x \ge 0$.
+      marks: 3
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Turns X ≤ x into an inequality for U, with the direction changed correctly (U ≥ e^(−x/2))", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Uses the distribution of U to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Find a function $g(u)$, for $0 \le u \le 1$, so that $Y = g(U)$ has the cumulative distribution function $\dfrac{y^2}{9}$ for $0 \le y \le 3$. Choose one that increases as $u$ increases.
+      rating: 1740
+      answer: { type: expression, key: '3\sqrt{u}', vars: { u: { domain: [0.05, 1] } } }
+  solution: |
+    **(a)** Start from $X \le x$ and make $U$ the subject. Dividing by $-2$ changes the direction of the inequality:
+    $$-2\ln U \le x \iff \ln U \ge -\frac{x}{2} \iff U \ge e^{-\frac{x}{2}}.$$
+
+    For $x \ge 0$, $e^{-\frac{x}{2}}$ is between 0 and 1. So
+    $$P(X \le x) = P\left(U \ge e^{-\frac{x}{2}}\right) = 1 - e^{-\frac{x}{2}}.$$
+
+    **(b)** We want $P(Y \le y) = \dfrac{y^2}{9}$. We know that $P\left(U \le \dfrac{y^2}{9}\right) = \dfrac{y^2}{9}$. So make $Y \le y$ mean the same thing as $U \le \dfrac{y^2}{9}$.
+
+    Since $y \ge 0$, $U \le \dfrac{y^2}{9}$ is the same as $3\sqrt{U} \le y$. So $Y = 3\sqrt{U}$, and $g(u) = 3\sqrt{u}$.
+
+    This is the inverse function of $\dfrac{y^2}{9}$. The same idea works for any cumulative distribution function that has an inverse.
+  verify: |
+    def answers():
+        u, y = symbols("u y", positive=True)
+        g = solve(y**2/9 - u, y)
+        assert len(g) == 1
+        return {"b": g[0]}
