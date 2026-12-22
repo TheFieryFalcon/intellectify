@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 18:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -50,6 +50,10 @@ Claim: 2026-12-22 18:40 UTC
 | `meth.trigonometry.equations` | 2026-12-22 17:42 | 42 and the tutorial | 3: the solution of `two-waves-fit` didn't rule out k = 1 and k = −1 (its answers weren't wrong); `count-without-solving` listed "0, 1, 2, …, 3 turns"; the tutorial said symmetry gives the other solution in the same turn, which is false for a sine solution such as 7π/6 |
 | `meth.trigonometry.modeling` | 2026-12-22 17:42 | 19 and the tutorial | 0 |
 | Counting and probability: Section Challenge | 2026-12-22 17:42 | 15 | 0 |
+| Counting and probability: section quiz | 2026-12-22 18:41 | 16 | 1: `no-couple-together` was listed under "Conditional probability from tables" but has no table, now "The language of conditionality" |
+| Functions and graphs: section quiz | 2026-12-22 18:41 | 16 | 0 |
+| Functions and graphs: Section Challenge | 2026-12-22 18:41 | 15 | 1: `three-times-one-never-zero` was the same proof as part (c) of the practice question `impossible-integer-values`, so `tied-to-its-own-shift` replaces it at the same rating (written in this review, so not counted as checked) |
+| Trigonometric functions: section quiz | 2026-12-22 18:41 | 16 | 0 |
 
 ## Review Again
 
@@ -76,3 +80,6 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - Sequences Section Challenge (`two-ratios-in-one-rule`): a rule that uses the two terms before, tₙ₊₂ = 7tₙ₊₁ − 12tₙ, isn't in the syllabus, though part (a) leads into it. Decide whether it is in scope, with `multiply-then-add` above.
 - `meth.trigonometry.equations` (`goat-on-the-fence`): a goat tied to a round fence is a well-known puzzle. It was left alone because the diagram marks the angle to use, and the rest is segment areas and a calculator. Decide whether to keep it.
 - The 4 items logged on 2026-12-22 at 17:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, some with short scripts and the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
+- Functions Section Challenge (`tied-to-its-own-shift`, 1850): written during a review, so nobody else has solved it. It uses that a polynomial of any degree has at most as many zeros as its degree, which the solution explains in a line. Check the question and its rating.
+- Functions Section Challenge (`a-rule-that-goes-around`): putting the same input through the rule until it comes back is a well-known competition idea. It was left alone because the given value, 2, leads the student there. Decide whether to keep it.
+- The 4 items logged on 2026-12-22 at 18:41 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, by hand and with the proofs in outline, before the solutions were opened. The scratch file kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
