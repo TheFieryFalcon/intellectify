@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 18:46 UTC
+Claim: 2026-12-22 18:49 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -22,7 +22,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.materials.covalent-networks` | 15 | written |
 | `chem.materials.bonding-properties` | 25 | written |
 | `chem.materials.percentage-composition` | 10 | written |
-| `chem.materials.naming-hydrocarbons` | 15 | todo |
+| `chem.materials.naming-hydrocarbons` | 15 | written |
 | `chem.materials.hydrocarbon-reactions` | 15 | todo |
 | `chem.reactions.equations` | 15 | tutorial |
 | `chem.reactions.enthalpy` | 15 | todo |
