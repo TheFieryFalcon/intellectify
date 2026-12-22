@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 06:36 UTC
+Claim: 2026-12-22 06:37 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -49,4 +49,7 @@ Then, once every skill above is written or skipped:
 
 - `meth.further-differentiation.chain-rule`: the tutorial derives the derivative of √x, and `fractional-power-rule` proves the power rule for fractional indices. Unit 2 only covers positive integer indices. Keep both here, or leave roots to `combined-rules`?
 - Checks: a tutorial link to a tutorial that isn't written yet breaks the web build (Cloudflare's Workers Builds), but `checks` passes because it skips the web build for content. Three such links in this lane's tutorials were removed. Should the content build reject dead tutorial links? Until then, link only to tutorials that exist.
-- Cloudflare: Workers Builds still fails on this branch after that fix (for example 413a08c), although `pnpm build` passes on the same commit. The reason is only in the Cloudflare dashboard log.
+- Cloudflare: Workers Builds failed on this branch for a while after that fix (for example 413a08c), but passes again on 7533d62.
+- `meth.integrals.exp-trig-integrals` (`cube-of-sine`, `square-of-sine`, `one-over-one-plus-sine`, `x-times-a-shifted-root`, `fourth-power-of-cosine`): Tier 4 and 5 integrals found by recognizing a derivative, without substitution. Specialist teaches the same integrals with substitution and identities. Decide whether to keep them.
+- `meth.further-differentiation.second-derivative` (`exponentials-that-fit`, `functions-equal-to-minus-second-derivative`), `meth.integrals.initial-conditions` (`functions-that-swap`) and `meth.integrals.fundamental-theorem` (`integral-equation-growth`): each finds functions from an equation that links a function to its derivatives, with any fact needed given in the question. Differential equations are a Specialist topic. Decide whether to keep them.
+- `meth.integrals.fundamental-theorem` (`function-in-the-top-limit`, `stretching-window`): differentiate an integral whose limit is a function of x, with the chain rule. The syllabus names only a limit of x. Decide whether to keep them.
