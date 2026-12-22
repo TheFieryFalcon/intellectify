@@ -17,9 +17,9 @@ const text = (html) =>
 const count = (html, re) => (html.match(re) ?? []).length;
 
 const pages = ["index.html", "privacy.html"];
-for (const { id, questions } of JSON.parse(read("content/index.json"))) {
-  // Pages are found from the home page's links, and it shows only courses with questions (SPEC §2.2).
-  if (!Object.values(questions ?? {}).some((n) => n > 0)) continue;
+for (const { id, public: shown } of JSON.parse(read("content/index.json"))) {
+  // Pages are found from the home page's links, and it shows only public courses (SPEC §2.2).
+  if (!shown) continue;
   pages.push(`${id}/learn.html`, `${id}/worksheets.html`);
   // Past papers (SPEC §8.7): the index and every paper, once the course has any.
   const past = JSON.parse(read(`content/${id}/past-papers.json`));

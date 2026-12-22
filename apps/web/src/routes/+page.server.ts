@@ -1,5 +1,4 @@
 import { loadCourse, type CourseBundle } from "$lib/content";
-import { questionTotal } from "$lib/courses";
 import { loadShowcase, loadThinkers, type ShowcaseItem, type Thinker } from "$lib/showcase";
 import type { QuestionCounts } from "@intellectify/content/question-index";
 
@@ -11,14 +10,14 @@ import type { QuestionCounts } from "@intellectify/content/question-index";
 export const ssr = true;
 export const prerender = true;
 
-type CourseEntry = { id: string; name: string; questions?: QuestionCounts };
+type CourseEntry = { id: string; name: string; questions?: QuestionCounts; public?: boolean };
 
 export async function load({ fetch }) {
   const index = await fetch("/content/index.json")
     .then((r) => (r.ok ? (r.json() as Promise<CourseEntry[]>) : []))
     .catch(() => [] as CourseEntry[]);
-  // Only courses with questions are shown: a course still being written has nothing to cover yet.
-  const ready = index.filter((c) => questionTotal(c) > 0);
+  // A course still being written isn't shown yet (SPEC §2.2).
+  const ready = index.filter((c) => c.public);
   const courses = (await Promise.all(ready.map((c) => loadCourse(fetch, c.id).catch(() => null)))).filter((c): c is CourseBundle => !!c);
   const [gallery, thinkers] = await Promise.all([
     courses[0] ? loadShowcase(fetch, courses[0]).catch(() => [] as ShowcaseItem[]) : ([] as ShowcaseItem[]),

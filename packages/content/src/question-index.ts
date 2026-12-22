@@ -35,6 +35,10 @@ export interface QuestionIndexEntry {
   source: string;
 }
 
+/** A course's public pages (home page, search engines) wait until it has this many questions (SPEC §2.2). */
+export const PUBLIC_MIN_QUESTIONS = 100;
+export const isPublic = (q: QuestionCounts): boolean => Object.values(q).reduce((a, n) => a + n, 0) >= PUBLIC_MIN_QUESTIONS;
+
 /** How many questions a course has in each pool (SPEC §8.1a), for the home page's count (SPEC §16.5b). */
 export interface QuestionCounts {
   practice: number;

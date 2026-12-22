@@ -176,7 +176,7 @@ Sign-in uses **Google** or **email and password** (Firebase Auth, project `intel
 - **Deploy previews have no limit**, for testing (Cloudflare Workers Builds of any branch but `main`; §17.1a).
 
 ### 2.2 Courses and sign-up
-- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2, Chemistry 3, Physics 4). A course with no questions yet still has its map; the home page (§16.5b) shows only courses with questions, so a course's public pages are prerendered (and checked) once it has questions.
+- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2, Chemistry 3, Physics 4). A course still being written has its map, and students can sign up to it. It goes public at 100 questions: only then is it on the home page (§16.5b) and in the sitemap, with its public pages prerendered and checked.
 - **Signing up:** a student is signed up to one or more courses, stored on the profile as `courses` (in sign-up order) with a `defaultCourse`. Students who joined before sign-up existed are in Specialist alone.
 - **The default course** opens after sign-in and from the home page, comes first in the header and sets the course leaderboard's first course. Leaving the default course makes the first remaining one the default. A student can't leave their last course.
 - **What it changes:** the header links (one per course signed up to, default first), Iterate Mode (one switch per course signed up to, §6.4), the course leaderboard's first course, and the courses WACE Rewind counts (§5.3a). It never locks anything: any course still opens by its address, like prerequisites (§3).
@@ -314,7 +314,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Use WA terminology everywhere (tutorials, questions, solutions, titles, skill and subsection names): the words of the SCSA syllabus and of WA textbooks and exams. Gradient, not slope (except where the syllabus says slope field); mean line, not midline; auxiliary angle method, not harmonic form or R-form; dilation, not stretch; angle at the center and angle at the circumference, not central and inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; modulus of $z$, not absolute value; $\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid; maths, not math. American spelling still applies to ordinary words; the content build names British spellings (metres, centre, modelled, -ise verbs) in questions and tutorials, with the fix. Past papers are the exception: they keep SCSA's wording and spelling (§8.7).
 
 **Structure** (fixed headings, so tutorials feel consistent):
-1. **Key ideas**: definitions, results and formulas, each stated precisely, with proofs where the syllabus asks for them.
+1. **Key ideas**: each idea opens with a short bold title ending in a full stop ("**Order matters.** …"), which the page shows as a subheading. Definitions, results and formulas, each stated precisely, with proofs where the syllabus asks for them.
 2. **Method**: how to approach the standard question types, as short numbered steps where that helps.
 3. **Worked examples**: **one to three**, rising in difficulty from about Tier 1 to low-to-mid Tier 3. Each is set out as numbered steps, saying what is done and why, laid out the way a top WACE answer would be. A worked example must not duplicate a practice question.
 4. **Watch out** (optional): at most three common mistakes, one line each.
@@ -322,6 +322,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 **Format and behavior**
 - One Markdown file per skill: `content/tutorials/<course>/<skillId>.md`, with the same `$…$` LaTeX and declarative diagram specs (§9.4) as questions.
 - Front matter records the glossary terms it defines and its review status. Dot points come from the curriculum (above).
+- **Lighter to look at, nothing left out.** It stays one scrolling page, like a textbook, not slides: students compare steps and look back at a formula. Ideas have subheadings, and each worked example shows its problem with the steps folded under **Show 4 steps**, so the student can try it first. The panel beside a question does the same.
 - Tutorials are free to read at any time and **never affect θ, ranks or gates**.
 
 **Build checks**

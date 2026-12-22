@@ -16,8 +16,8 @@ describe("real content", () => {
     expect(course.units.flatMap((u) => u.sections.flatMap((s) => s.skills))).toHaveLength(69);
   });
 
-  it("puts Years 11 and 12 in one Methods map, after Specialist (SPEC §2.2)", () => {
-    expect(result.bundles.map((b) => b.course.id)).toEqual(["specialist", "methods"]);
+  it("orders the courses, and puts Years 11 and 12 in one Methods map (SPEC §2.2)", () => {
+    expect(result.bundles.map((b) => b.course.id)).toEqual(["specialist", "methods", "chemistry", "physics"]);
     const course = result.bundles.find((b) => b.course.id === "methods")!.course;
     expect(course.units.map((u) => [u.number, u.year])).toEqual([[1, 11], [2, 11], [3, 12], [4, 12]]);
     expect(course.units.flatMap((u) => u.sections.flatMap((s) => s.skills)).every((k) => k.id.startsWith("meth."))).toBe(true);
@@ -79,6 +79,12 @@ describe("economy content (SPEC §13)", () => {
 });
 
 describe("question counts (SPEC §16.5b)", () => {
+  it("makes a course public at 100 questions (SPEC §2.2)", async () => {
+    const { isPublic } = await import("../src/question-index.js");
+    expect(isPublic({ practice: 90, sectionQuiz: 9, unitQuiz: 0, challenge: 0 })).toBe(false);
+    expect(isPublic({ practice: 90, sectionQuiz: 10, unitQuiz: 0, challenge: 0 })).toBe(true);
+  });
+
   it("counts practice, section quiz, unit quiz and Challenge questions separately", async () => {
     const { questionCounts } = await import("../src/question-index.js");
     const q = (n: number) => new Array(n).fill({});

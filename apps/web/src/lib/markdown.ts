@@ -38,7 +38,9 @@ export function linkGlossary(text: string, terms: { term: string; definition: st
   const sorted = [...byKey.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(`(?<![\\w@-])(${sorted.map(reEsc).join("|")})(s|es)?(?![\\w@-])`, "gi");
   const used = new Set<string>();
-  return text.replace(re, (whole: string, word: string) => {
+  return text.replace(re, (whole: string, word: string, _plural: string | undefined, at: number) => {
+    // Not in headings: the first mention in the text itself shows the definition.
+    if (/^#{1,6} /.test(text.slice(text.lastIndexOf("\n", at - 1) + 1, at))) return whole;
     const t = byKey.get(word.toLowerCase());
     if (!t || used.has(t.term)) return whole;
     used.add(t.term);
