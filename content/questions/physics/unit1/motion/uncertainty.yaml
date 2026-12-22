@@ -1,0 +1,984 @@
+# Uncertainty in measurements (science inquiry skills). Comes first in the course, so every setting is an everyday one.
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.motion.uncertainty.percentage-of-a-length
+  title: "A Length as a Percentage"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Absolute and percentage uncertainty"
+  rating: 1080
+  responseSkills: { calculation: 1060 }
+  requiresCalculator: true
+  variants:
+    - { x: '24.0', d: '0.3', key: '1.25' }
+    - { x: '32.5', d: '0.2', key: '0.61538' }
+    - { x: '8.40', d: '0.05', key: '0.59524' }
+    - { x: '152', d: '2', key: '1.31579' }
+  stem: |
+    The length of a shelf bracket is measured as $({{x}} \pm {{d}})$ mm. Calculate the percentage uncertainty in the length.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    $$\text{percentage uncertainty} = \frac{ {{d}} }{ {{x}} } \times 100\% = {{key}}\%$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(x, d, **k):
+        return {"a": 100 * Rational(d) / Rational(x)}
+
+- id: phys.motion.uncertainty.shifts-every-reading
+  title: "Which Ones Shift Every Reading?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Random and systematic uncertainty"
+  rating: 1180
+  responseSkills: { reasoning: 1170, precision: 1160 }
+  stem: |
+    Which of these cause a systematic uncertainty? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'A tape measure has stretched, so its markings are too far apart' }
+        - { id: b, text: 'Gusts of wind make the reading on a balance jump up and down' }
+        - { id: c, text: 'A clock runs slow' }
+        - { id: d, text: 'A student starts a stopwatch sometimes early and sometimes late' }
+        - { id: e, text: 'A scale is always read from the left, so the pointer seems to be too far to the right' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    A systematic uncertainty shifts every reading the same way.
+
+    - The stretched tape always gives lengths that are too small. **Systematic.**
+    - The gusts make readings too high at some times and too low at others. Random.
+    - The slow clock always gives times that are too small. **Systematic.**
+    - Early and late starts scatter the times on both sides. Random.
+    - Reading from the left moves the pointer the same way along the scale every time. **Systematic.**
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.motion.uncertainty.off-by-how-much
+  title: "How Far From the Accepted Density?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Comparing with an accepted value"
+  rating: 1250
+  responseSkills: { calculation: 1220 }
+  requiresCalculator: true
+  variants:
+    - { metal: aluminum, m: '2.61', acc: '2.70', d: '0.09', key: '3.33333' }
+    - { metal: iron, m: '8.22', acc: '7.87', d: '0.35', key: '4.44727' }
+    - { metal: copper, m: '8.56', acc: '8.96', d: '0.40', key: '4.46429' }
+    - { metal: lead, m: '11.94', acc: '11.34', d: '0.60', key: '5.29101' }
+  stem: |
+    A student measures the density of {{metal}} as ${{m}}\ \text{g cm}^{-3}$. The accepted value is ${{acc}}\ \text{g cm}^{-3}$. Calculate the percentage difference.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    The results differ by ${{d}}\ \text{g cm}^{-3}$. Compare this with the accepted value:
+
+    $$\frac{ {{d}} }{ {{acc}} } \times 100\% = {{key}}\%$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, acc, **k):
+        return {"a": 100 * Abs(Rational(m) - Rational(acc)) / Rational(acc)}
+
+- id: phys.motion.uncertainty.off-the-end-of-a-plank
+  title: "Cutting a Piece Off a Plank"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1280
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { l: '240.0', dl: '0.5', c: '85.0', dc: '0.3', k: '155', u: '0.8' }
+    - { l: '180.0', dl: '0.4', c: '52.0', dc: '0.2', k: '128', u: '0.6' }
+    - { l: '300.0', dl: '0.5', c: '126.0', dc: '0.4', k: '174', u: '0.9' }
+  stem: |
+    A plank is $({{l}} \pm {{dl}})$ cm long. A piece of length $({{c}} \pm {{dc}})$ cm is cut off one end. Ignore the width of the cut.
+  parts:
+    - id: a
+      prompt: Calculate the length of the plank that is left.
+      rating: 1020
+      answer: { type: numeric, key: '{{k}}', sigFigs: 3, unit: cm, anyUnit: true }
+    - id: b
+      prompt: Calculate the absolute uncertainty in this length.
+      rating: 1280
+      answer: { type: numeric, key: '{{u}}', unit: cm, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    **(a)** ${{l}} - {{c}} = {{k}}$ cm
+
+    **(b)** For a difference, the absolute uncertainties add. The plank could be longer than measured while the piece is shorter, or the other way around.
+
+    $${{dl}} + {{dc}} = {{u}}\ \text{cm}$$
+  verify: |
+    def answers(l, dl, c, dc, **k):
+        L, DL, C, DC = map(Rational, (l, dl, c, dc))
+        most, least = (L + DL) - (C - DC), (L - DL) - (C + DC)
+        return {"a": (most + least) / 2, "b": (most - least) / 2}
+
+- id: phys.motion.uncertainty.five-drops-of-a-ball
+  title: "Five Times for One Fall"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Absolute and percentage uncertainty"
+  rating: 1310
+  responseSkills: { calculation: 1290, reading: 1260 }
+  requiresCalculator: true
+  variants:
+    - { a: '1.42', b: '1.46', c: '1.44', d: '1.48', e: '1.45', lo: '1.42', hi: '1.48', m: '1.45', u: '0.03', p: '2.06897' }
+    - { a: '2.31', b: '2.36', c: '2.35', d: '2.41', e: '2.37', lo: '2.31', hi: '2.41', m: '2.36', u: '0.05', p: '2.11864' }
+    - { a: '1.04', b: '1.10', c: '1.06', d: '1.08', e: '1.02', lo: '1.02', hi: '1.10', m: '1.06', u: '0.04', p: '3.77358' }
+  stem: |
+    A ball is dropped five times from the same height. The times for it to land are {{a}} s, {{b}} s, {{c}} s, {{d}} s and {{e}} s.
+  parts:
+    - id: a
+      prompt: Calculate the mean time.
+      rating: 1050
+      answer: { type: numeric, key: '{{m}}', sigFigs: 3, unit: s, anyUnit: true }
+    - id: b
+      prompt: Use the range to find the absolute uncertainty in the mean time.
+      rating: 1210
+      answer: { type: numeric, key: '{{u}}', unit: s, anyUnit: true, tolerance: 0.000001 }
+    - id: c
+      prompt: Calculate the percentage uncertainty in the mean time.
+      rating: 1310
+      answer: { type: numeric, key: '{{p}}', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    **(a)** $\dfrac{ {{a}} + {{b}} + {{c}} + {{d}} + {{e}} }{5} = {{m}}$ s
+
+    **(b)** The uncertainty is half of the range:
+
+    $$\frac{ {{hi}} - {{lo}} }{2} = {{u}}\ \text{s}$$
+
+    **(c)** $\dfrac{ {{u}} }{ {{m}} } \times 100\% = {{p}}\%$. Give this to 3 significant figures.
+  verify: |
+    def answers(a, b, c, d, e, **k):
+        t = [Rational(x) for x in (a, b, c, d, e)]
+        mean, half = sum(t) / 5, (max(t) - min(t)) / 2
+        return {"a": mean, "b": half, "c": 100 * half / mean}
+
+- id: phys.motion.uncertainty.density-from-mass-and-volume
+  title: "Two Measurements Behind One Density"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1330
+  responseSkills: { calculation: 1310 }
+  requiresCalculator: true
+  variants:
+    - { m: '54.0', dm: '0.5', v: '20.0', dv: '0.4', pm: '0.926', pv: '2.00', key: '2.92593' }
+    - { m: '78.5', dm: '0.5', v: '10.0', dv: '0.2', pm: '0.637', pv: '2.00', key: '2.63694' }
+    - { m: '126', dm: '1', v: '45.0', dv: '0.5', pm: '0.794', pv: '1.111', key: '1.90476' }
+    - { m: '35.6', dm: '0.2', v: '4.00', dv: '0.05', pm: '0.562', pv: '1.25', key: '1.81180' }
+  stem: |
+    A block of metal has a mass of $({{m}} \pm {{dm}})$ g and a volume of $({{v}} \pm {{dv}})\ \text{cm}^3$. Calculate the percentage uncertainty in its density.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Density is mass divided by volume, so the percentage uncertainties add.
+
+    - Mass: $\dfrac{ {{dm}} }{ {{m}} } \times 100\% = {{pm}}\%$
+    - Volume: $\dfrac{ {{dv}} }{ {{v}} } \times 100\% = {{pv}}\%$
+
+    The total is ${{key}}\%$. Give this to 3 significant figures.
+  verify: |
+    def answers(m, dm, v, dv, **k):
+        return {"a": 100 * (Rational(dm) / Rational(m) + Rational(dv) / Rational(v))}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.motion.uncertainty.empty-bathroom-scale
+  title: "A Bathroom Scale That Never Reads Zero"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Random and systematic uncertainty"
+  rating: 1400
+  responseSkills: { precision: 1390, reasoning: 1400 }
+  stem: |
+    A bathroom scale reads 1.2 kg when nobody is standing on it. A student measures the mass of a suitcase on it ten times and takes the mean, saying that this will remove the uncertainty.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Evaluate the student's claim, and describe how to improve the result.
+      rubric:
+        criteria:
+          - { id: systematic, description: "Identifies the reading of 1.2 kg as a systematic uncertainty", points: 1, dimension: precision }
+          - { id: mean, description: "Explains that every reading is too high by the same amount, so the mean is also 1.2 kg too high", points: 1, dimension: reasoning }
+          - { id: random, description: "Says that repeating and taking a mean does reduce the random uncertainty", points: 1, dimension: reasoning }
+          - { id: fix, description: "Gives a way to remove the shift, e.g. zero the scale before use or subtract 1.2 kg from the readings", points: 1, dimension: reasoning }
+  solution: |
+    The claim is only partly right. Repeating the measurement and taking the mean reduces the effect of **random** uncertainty, because readings that are too high and too low partly cancel.
+
+    The 1.2 kg is a **systematic** uncertainty. It makes every one of the ten readings 1.2 kg too high, so the mean is 1.2 kg too high as well.
+
+    To improve the result, set the scale to zero before using it. If that isn't possible, subtract 1.2 kg from the mean.
+
+- id: phys.motion.uncertainty.volume-of-a-die
+  title: "One Side, Three Factors"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1410
+  responseSkills: { calculation: 1390 }
+  requiresCalculator: true
+  variants:
+    - { s: '4.00', d: '0.05', v: '64', p: '1.25', q: '3.75', u: '2.4' }
+    - { s: '2.00', d: '0.05', v: '8', p: '2.5', q: '7.5', u: '0.6' }
+    - { s: '5.00', d: '0.04', v: '125', p: '0.8', q: '2.4', u: '3' }
+  stem: |
+    A wooden cube has sides of length $({{s}} \pm {{d}})$ cm.
+  parts:
+    - id: a
+      prompt: Calculate the volume of the cube.
+      rating: 1020
+      answer: { type: numeric, key: '{{v}}', sigFigs: 3, unit: cm^3, anyUnit: true }
+    - id: b
+      prompt: Calculate the absolute uncertainty in the volume.
+      rating: 1410
+      answer: { type: numeric, key: '{{u}}', unit: cm^3, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    **(a)** $V = {{s}}^3 = {{v}}\ \text{cm}^3$, written to 3 significant figures.
+
+    **(b)** The percentage uncertainty in the side is $\dfrac{ {{d}} }{ {{s}} } \times 100\% = {{p}}\%$. The volume has the side as a factor three times, so its percentage uncertainty is $3 \times {{p}}\% = {{q}}\%$.
+
+    The absolute uncertainty is ${{q}}\%$ of ${{v}}\ \text{cm}^3$, which is ${{u}}\ \text{cm}^3$.
+  verify: |
+    def answers(s, d, **k):
+        S, D = Rational(s), Rational(d)
+        return {"a": S**3, "b": S**3 * (3 * D / S)}
+
+- id: phys.motion.uncertainty.lap-of-a-cyclist
+  title: "How Sure Are We of the Speed?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1420
+  responseSkills: { calculation: 1400 }
+  requiresCalculator: true
+  variants:
+    - { d: '60.0', dd: '0.6', t: '7.50', dt: '0.30', v: '8', pt: '4', u: '0.4' }
+    - { d: '90.0', dd: '0.9', t: '15.0', dt: '0.6', v: '6', pt: '4', u: '0.3' }
+    - { d: '50.0', dd: '0.5', t: '12.5', dt: '0.5', v: '4', pt: '4', u: '0.2' }
+  stem: |
+    A cyclist covers $({{d}} \pm {{dd}})$ m in $({{t}} \pm {{dt}})$ s.
+  parts:
+    - id: a
+      prompt: Calculate the average speed.
+      rating: 1050
+      answer: { type: numeric, key: '{{v}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the absolute uncertainty in the average speed.
+      rating: 1420
+      answer: { type: numeric, key: '{{u}}', unit: m s^-1, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    **(a)** $\dfrac{ {{d}} }{ {{t}} } = {{v}}.00\ \text{m s}^{-1}$
+
+    **(b)** Speed is a quotient, so add the percentage uncertainties.
+
+    - Distance: $\dfrac{ {{dd}} }{ {{d}} } \times 100\% = 1\%$
+    - Time: $\dfrac{ {{dt}} }{ {{t}} } \times 100\% = {{pt}}\%$
+
+    The total is $5\%$, and $5\%$ of ${{v}}.00\ \text{m s}^{-1}$ is ${{u}}\ \text{m s}^{-1}$.
+  verify: |
+    def answers(d, dd, t, dt, **k):
+        D, DD, T, DT = map(Rational, (d, dd, t, dt))
+        return {"a": D / T, "b": D / T * (DD / D + DT / T)}
+
+- id: phys.motion.uncertainty.two-hundred-sheets
+  title: "Measuring One Sheet With Two Hundred"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Absolute and percentage uncertainty"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    A student uses a ruler to measure the thickness of a stack of 200 identical sheets of paper. The stack is $(21.0 \pm 0.5)$ mm thick.
+  parts:
+    - id: a
+      prompt: Calculate the thickness of one sheet.
+      rating: 1080
+      answer: { type: numeric, key: '0.105', sigFigs: 3, unit: mm, anyUnit: true }
+    - id: b
+      prompt: Calculate the absolute uncertainty in the thickness of one sheet.
+      rating: 1400
+      answer: { type: numeric, key: '0.0025', unit: mm, anyUnit: true, tolerance: 0.000001 }
+    - id: c
+      prompt: Explain why the student didn't measure a single sheet with the ruler.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the ruler's uncertainty of 0.5 mm with the thickness of one sheet (about 0.1 mm), e.g. the uncertainty would be nearly 5 times the thickness", points: 1, dimension: reasoning }
+          - { id: spread, description: "Says that with a stack the same 0.5 mm is shared among 200 sheets, or is a much smaller percentage of the measurement", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{21.0}{200} = 0.105$ mm
+
+    **(b)** The number of sheets is exact, so the percentage uncertainty of one sheet is the same as that of the stack. The absolute uncertainty is divided by 200 as well:
+
+    $$\frac{0.5}{200} = 0.0025\ \text{mm}$$
+
+    **(c)** The ruler has an uncertainty of 0.5 mm however thick the object is. For a single sheet, this is nearly 5 times the thickness, so the measurement would tell the student nothing. For the stack, 0.5 mm is only about 2% of 21.0 mm, and the uncertainty is shared among 200 sheets.
+  verify: |
+    def answers(**k):
+        most, least = Rational("21.5") / 200, Rational("20.5") / 200
+        return {"a": (most + least) / 2, "b": (most - least) / 2}
+
+- id: phys.motion.uncertainty.three-lines-one-fit
+  title: "Three Lines Through Five Bars"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Uncertainty bars and lines of best fit"
+  rating: 1400
+  responseSkills: { reading: 1400, reasoning: 1380 }
+  stem: |
+    Five measurements are plotted with their uncertainty bars, and three students each draw a straight line.
+
+    ```diagram
+    view: [-0.7, 6.9, -0.6, 7]
+    width: 360
+    axes: { x: x, y: y }
+    alt: Five points with uncertainty bars at (1, 1.6), (2, 2.2), (3, 3.5), (4, 3.9) and (5, 5.2), each bar 0.3 up and down. Line A passes through every bar. Line B starts at the origin and is steeper, missing three bars. Line C is less steep, missing three bars.
+    draw:
+      - { type: function, fn: '0.9x + 0.6', domain: [0, 5.8], color: accent }
+      - { type: function, fn: '1.2x', domain: [0, 5.4], color: bad }
+      - { type: function, fn: '0.5x + 1.9', domain: [0, 5.8], color: good }
+      - { type: text, at: [6.1, 5.9], text: 'A' }
+      - { type: text, at: [5.7, 6.6], text: 'B' }
+      - { type: text, at: [6.1, 4.85], text: 'C' }
+      - { type: segment, from: [1, 1.3], to: [1, 1.9] }
+      - { type: segment, from: [2, 1.9], to: [2, 2.5] }
+      - { type: segment, from: [3, 3.2], to: [3, 3.8] }
+      - { type: segment, from: [4, 3.6], to: [4, 4.2] }
+      - { type: segment, from: [5, 4.9], to: [5, 5.5] }
+      - { type: point, at: [1, 1.6] }
+      - { type: point, at: [2, 2.2] }
+      - { type: point, at: [3, 3.5] }
+      - { type: point, at: [4, 3.9] }
+      - { type: point, at: [5, 5.2] }
+    ```
+
+    Which statement is correct?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'A is the best, because it passes through every uncertainty bar with points on both sides' }
+        - { id: b, text: 'B is the best, because a line of best fit must start at the origin' }
+        - { id: c, text: 'C is the best, because it has points on both sides and follows the middle ones' }
+        - { id: d, text: 'None of them is suitable, because no line passes through all five points' }
+      answer: { type: mcq, key: a }
+  solution: |
+    A line of best fit has to pass through the uncertainty bars, not through the points themselves, so the last statement is wrong.
+
+    Line A passes through all five bars, with some points above it and some below.
+
+    Line B misses the bars at $x = 1$, 4 and 5. A line should start at the origin only if the data allow it, and here they don't.
+
+    Line C has points on both sides, but it misses the bars at $x = 1$, 2 and 5: it isn't steep enough to follow the trend.
+
+    The answer is **A**.
+
+- id: phys.motion.uncertainty.two-legs-of-a-run
+  title: "A Run Measured in Two Parts"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1460
+  responseSkills: { calculation: 1440, reasoning: 1430 }
+  requiresCalculator: true
+  stem: |
+    A dog runs $(120 \pm 1)$ m along a fence, then $(80 \pm 1)$ m along a road, in a total time of $(40.0 \pm 0.8)$ s.
+  parts:
+    - id: a
+      prompt: Calculate the average speed of the dog.
+      rating: 1150
+      answer: { type: numeric, key: '5', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the absolute uncertainty in the average speed.
+      rating: 1460
+      answer: { type: numeric, key: '0.15', unit: m s^-1, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    **(a)** The total distance is $120 + 80 = 200$ m, so the average speed is $\dfrac{200}{40.0} = 5.00\ \text{m s}^{-1}$.
+
+    **(b)** The distance is a sum, so add the absolute uncertainties: $1 + 1 = 2$ m. As a percentage, this is $\dfrac{2}{200} \times 100\% = 1\%$.
+
+    For the time, $\dfrac{0.8}{40.0} \times 100\% = 2\%$.
+
+    The speed is a quotient, so add the percentages: $1\% + 2\% = 3\%$. Then $3\%$ of $5.00$ is $0.15\ \text{m s}^{-1}$.
+  verify: |
+    def answers(**k):
+        D, DD, T, DT = Integer(200), Integer(2), Integer(40), Rational("0.8")
+        return {"a": D / T, "b": D / T * (DD / D + DT / T)}
+
+- id: phys.motion.uncertainty.bars-for-a-squared-quantity
+  title: "Bars for a Squared Quantity"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Uncertainty bars and lines of best fit"
+  rating: 1470
+  responseSkills: { calculation: 1450, reading: 1420 }
+  requiresCalculator: true
+  variants:
+    - { t: '3.00', d: '0.05', s: '9', p: '1.6667', q: '3.3333', u: '0.30', hi: '9.3', lo: '8.7', h3: '9.30', l3: '8.70' }
+    - { t: '2.00', d: '0.05', s: '4', p: '2.5', q: '5', u: '0.20', hi: '4.2', lo: '3.8', h3: '4.20', l3: '3.80' }
+    - { t: '5.00', d: '0.04', s: '25', p: '0.8', q: '1.6', u: '0.40', hi: '25.4', lo: '24.6', h3: '25.4', l3: '24.6' }
+  stem: |
+    A student measures times $t$ and plots a graph with $t^2$ on the vertical axis. One of the times is $({{t}} \pm {{d}})$ s. Find the values at the two ends of the uncertainty bar for this point.
+  parts:
+    - id: a
+      prompt: The top end
+      answer: { type: numeric, key: '{{hi}}', sigFigs: 3, unit: s^2, anyUnit: true }
+    - id: b
+      prompt: The bottom end
+      answer: { type: numeric, key: '{{lo}}', sigFigs: 3, unit: s^2, anyUnit: true }
+  solution: |
+    The point is plotted at $t^2 = {{t}}^2 = {{s}}\ \text{s}^2$.
+
+    The percentage uncertainty in $t$ is $\dfrac{ {{d}} }{ {{t}} } \times 100\% = {{p}}\%$. For $t^2$ it is twice this, ${{q}}\%$.
+
+    So the absolute uncertainty in $t^2$ is ${{q}}\%$ of ${{s}}$, which is ${{u}}\ \text{s}^2$.
+
+    **(a)** ${{s}} + {{u}} = {{h3}}\ \text{s}^2$
+
+    **(b)** ${{s}} - {{u}} = {{l3}}\ \text{s}^2$
+  verify: |
+    def answers(t, d, **k):
+        T, D = Rational(t), Rational(d)
+        u = T**2 * 2 * D / T
+        return {"a": T**2 + u, "b": T**2 - u}
+
+- id: phys.motion.uncertainty.aluminum-or-not
+  title: "Does the Result Agree?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Comparing with an accepted value"
+  rating: 1420
+  responseSkills: { reasoning: 1420, precision: 1400 }
+  stem: |
+    A student finds that the density of a metal block is $(2.61 \pm 0.07)\ \text{g cm}^{-3}$. The block is pure aluminum, which has an accepted density of $2.70\ \text{g cm}^{-3}$.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Decide whether the result agrees with the accepted value, and state what this suggests about the measurements.
+      rubric:
+        criteria:
+          - { id: range, description: "Finds the range of the result, 2.54 to 2.68, or compares the difference of 0.09 with the uncertainty of 0.07", points: 1, dimension: reasoning }
+          - { id: decide, description: "Concludes that the result doesn't agree with the accepted value, because 2.70 is outside the range", points: 1, dimension: reasoning }
+          - { id: cause, description: "Suggests a systematic uncertainty (or that the stated uncertainty is too small), with that term used correctly", points: 1, dimension: precision }
+  solution: |
+    The result covers the range from $2.61 - 0.07 = 2.54$ to $2.61 + 0.07 = 2.68\ \text{g cm}^{-3}$. The accepted value of $2.70\ \text{g cm}^{-3}$ is outside this range, so the result **doesn't agree** with it.
+
+    The random uncertainty isn't large enough to explain the gap. The measurements probably have a **systematic uncertainty**, such as a balance that reads too low or volumes that are always read too high.
+
+- id: phys.motion.uncertainty.improve-one-measurement
+  title: "Only Time to Improve One Measurement"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { d: '2.0', dd: '0.1', h: '30.0', dh: '0.1', pd: '5', qd: '10', ph: '0.333', key: '10.3333' }
+    - { d: '2.5', dd: '0.1', h: '20.0', dh: '0.2', pd: '4', qd: '8', ph: '1', key: '9' }
+    - { d: '4.0', dd: '0.1', h: '16.0', dh: '0.4', pd: '2.5', qd: '5', ph: '2.5', key: '7.5' }
+  stem: |
+    A cylindrical candle has a diameter of $({{d}} \pm {{dd}})$ cm and a height of $({{h}} \pm {{dh}})$ cm.
+  parts:
+    - id: a
+      prompt: Calculate the percentage uncertainty in the volume of the candle.
+      rating: 1460
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true }
+    - id: b
+      prompt: The absolute uncertainty in one of the two measurements can be halved. Which choice reduces the uncertainty in the volume the most?
+      rating: 1480
+      options:
+        - { id: d, text: 'The diameter' }
+        - { id: h, text: 'The height' }
+        - { id: same, text: 'Both have the same effect' }
+      answer: { type: mcq, key: d }
+  solution: |
+    **(a)** The volume is $V = \dfrac{\pi d^2 h}{4}$. The diameter is squared, so its percentage uncertainty counts twice.
+
+    - Diameter: $\dfrac{ {{dd}} }{ {{d}} } \times 100\% = {{pd}}\%$, which adds $2 \times {{pd}}\% = {{qd}}\%$
+    - Height: $\dfrac{ {{dh}} }{ {{h}} } \times 100\% = {{ph}}\%$
+
+    The total is ${{key}}\%$. Give this to 3 significant figures.
+
+    **(b)** Halving an uncertainty removes half of what it adds. The diameter adds ${{qd}}\%$ and the height adds ${{ph}}\%$. The diameter adds more, so improving **the diameter** has the larger effect.
+  verify: |
+    def answers(d, dd, h, dh, **k):
+        a, b = 200 * Rational(dd) / Rational(d), 100 * Rational(dh) / Rational(h)
+        return {"a": a + b, "b": "d" if a > b else "h" if b > a else "same"}
+
+- id: phys.motion.uncertainty.ring-in-a-measuring-cylinder
+  title: "A Small Volume From Two Large Ones"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1510
+  responseSkills: { calculation: 1490, reasoning: 1480 }
+  requiresCalculator: true
+  stem: |
+    A ring has a mass of $(40.0 \pm 0.4)$ g. The water level in a measuring cylinder is at $(29.0 \pm 0.2)$ mL. When the ring is lowered into the water, the level rises to $(34.0 \pm 0.2)$ mL.
+  parts:
+    - id: a
+      prompt: Calculate the percentage uncertainty in the volume of the ring.
+      rating: 1440
+      answer: { type: numeric, key: '8', sigFigs: 3, unit: '%', anyUnit: true }
+    - id: b
+      prompt: Calculate the density of the ring.
+      rating: 1150
+      answer: { type: numeric, key: '8', sigFigs: 3, unit: g cm^-3, anyUnit: true }
+    - id: c
+      prompt: Calculate the absolute uncertainty in the density.
+      rating: 1510
+      answer: { type: numeric, key: '0.72', unit: g cm^-3, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    **(a)** The volume is a difference: $34.0 - 29.0 = 5.0$ mL. The absolute uncertainties add: $0.2 + 0.2 = 0.4$ mL.
+
+    $$\frac{0.4}{5.0} \times 100\% = 8.00\%$$
+
+    Each reading has an uncertainty of less than 1%, but the difference between them has a much larger one.
+
+    **(b)** 1 mL is the same as 1 cm³, so the density is $\dfrac{40.0}{5.0} = 8.00\ \text{g cm}^{-3}$.
+
+    **(c)** The mass has a percentage uncertainty of $\dfrac{0.4}{40.0} \times 100\% = 1\%$. The density is a quotient, so its percentage uncertainty is $1\% + 8\% = 9\%$.
+
+    $$0.09 \times 8.00 = 0.72\ \text{g cm}^{-3}$$
+  verify: |
+    def answers(**k):
+        m, dm = Integer(40), Rational("0.4")
+        V, dV = Integer(34) - 29, Rational("0.2") * 2
+        return {"a": 100 * dV / V, "b": m / V, "c": m / V * (dm / m + dV / V)}
+
+- id: phys.motion.uncertainty.how-good-a-balance
+  title: "How Good Must the Balance Be?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1530
+  responseSkills: { calculation: 1510, reasoning: 1520 }
+  requiresCalculator: true
+  variants:
+    - { d: '20.0', dd: '0.1', m: '40.0', g: '2.0', pd: '0.5', q: '1.5', left: '0.5', key: '0.2' }
+    - { d: '25.0', dd: '0.1', m: '60.0', g: '1.7', pd: '0.4', q: '1.2', left: '0.5', key: '0.3' }
+    - { d: '50.0', dd: '0.1', m: '500', g: '1.0', pd: '0.2', q: '0.6', left: '0.4', key: '2' }
+  stem: |
+    The diameter of a solid metal ball is $({{d}} \pm {{dd}})$ mm, and its mass is about {{m}} g. The percentage uncertainty in its density must be no more than {{g}}%. Calculate the largest absolute uncertainty that the measurement of its mass can have.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', unit: g, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    The percentage uncertainty in the diameter is $\dfrac{ {{dd}} }{ {{d}} } \times 100\% = {{pd}}\%$. The volume of a ball depends on the diameter cubed, so the volume has $3 \times {{pd}}\% = {{q}}\%$.
+
+    Density is mass divided by volume, so the percentages for the mass and the volume add to at most ${{g}}\%$. This leaves ${{g}}\% - {{q}}\% = {{left}}\%$ for the mass.
+
+    So the largest absolute uncertainty is ${{left}}\%$ of ${{m}}$ g, which is ${{key}}$ g.
+  verify: |
+    def answers(d, dd, m, g, **k):
+        x = symbols("x")
+        return {"a": solve(100 * x / Rational(m) + 300 * Rational(dd) / Rational(d) - Rational(g), x)[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.motion.uncertainty.enough-swings
+  title: "Counting Enough Swings"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Absolute and percentage uncertainty"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { T: '1.60', d: '0.2', p: '0.50', key: '25', most: '0.0080' }
+    - { T: '1.25', d: '0.2', p: '1.0', key: '16', most: '0.0125' }
+    - { T: '2.00', d: '0.3', p: '0.50', key: '30', most: '0.0100' }
+  stem: |
+    A swing takes about {{T}} s to go back and forth once. A student times many of these swings in a row with one stopwatch reading, then divides by the number of swings. Because of the student's reactions, any stopwatch reading has an uncertainty of $\pm {{d}}$ s. Find the smallest number of swings that gives the time for one swing with a percentage uncertainty of no more than {{p}}%.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}' }
+  solution: |
+    Let the student time $n$ swings. The reading is about ${{T}}n$ seconds, with an uncertainty of ${{d}}$ s. Dividing by $n$, which is exact, doesn't change the percentage uncertainty. So we need
+
+    $$\frac{ {{d}} }{ {{T}}n} \times 100\% \le {{p}}\%.$$
+
+    This means that the uncertainty in one swing, $\dfrac{ {{d}} }{n}$, is at most ${{p}}\%$ of ${{T}}$ s, which is ${{most}}$ s.
+
+    $$n \ge \frac{ {{d}} }{ {{most}} } = {{key}}$$
+
+    The student needs at least {{key}} swings.
+  verify: |
+    def answers(T, d, p, **k):
+        n = 1
+        while 100 * Rational(d) / (Rational(T) * n) > Rational(p):
+            n += 1
+        return {"a": n}
+
+- id: phys.motion.uncertainty.worn-ruler
+  title: "The Ruler With a Worn End"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Random and systematic uncertainty"
+  rating: 1570
+  responseSkills: { reasoning: 1570, precision: 1540, calculation: 1500 }
+  stem: |
+    The first 2 mm of a ruler has worn away. A student doesn't notice, and measures two blocks by putting one end of each block at the worn end of the ruler. The blocks are really 40 mm and 10 mm long.
+  parts:
+    - id: a
+      marks: 2
+      prompt: State the two readings, and name the type of uncertainty that the worn end causes.
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: readings, description: "Gives readings of 42 mm and 12 mm", points: 1, dimension: calculation }
+          - { id: type, description: "Names it as a systematic uncertainty, because it shifts every reading the same way", points: 1, dimension: precision }
+    - id: b
+      marks: 2
+      prompt: Explain which block's length has the larger percentage difference from the true value.
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: same, description: "Says that both readings are off by the same 2 mm", points: 1, dimension: reasoning }
+          - { id: larger, description: "Concludes that the 10 mm block has the larger percentage difference (20% compared with 5%), because its length is smaller", points: 1, dimension: reasoning }
+    - id: c
+      marks: 2
+      prompt: The student uses the two readings to find how much longer one block is than the other. Explain whether the worn end affects this result, and whether it affects the ratio of the two lengths.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: difference, description: "Shows that the difference is right, because the 2 mm is in both readings and cancels (42 − 12 = 30 mm)", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Shows that the ratio is wrong, because adding the same amount to both changes it (42/12 = 3.5, not 4)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The worn end is really the 2 mm mark, so each reading is 2 mm too large: 42 mm and 12 mm. This is a **systematic uncertainty**, since every reading is shifted the same way.
+
+    **(b)** Both readings are off by 2 mm. As a percentage of the true length, this is
+
+    - $\dfrac{2}{40} \times 100\% = 5\%$ for the long block
+    - $\dfrac{2}{10} \times 100\% = 20\%$ for the short block.
+
+    The 10 mm block has the larger percentage difference, because the same 2 mm is compared with a smaller length.
+
+    **(c)** The difference isn't affected. Both readings have the extra 2 mm, so it cancels: $42 - 12 = 30$ mm, which is also $40 - 10$.
+
+    The ratio is affected. The readings give $\dfrac{42}{12} = 3.5$, but the true ratio is $\dfrac{40}{10} = 4$. Adding the same amount to both lengths doesn't leave their ratio unchanged.
+
+- id: phys.motion.uncertainty.close-or-certain
+  title: "Close, or Certain?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Comparing with an accepted value"
+  rating: 1580
+  responseSkills: { reasoning: 1580, precision: 1550 }
+  stem: |
+    Two groups measure the density of the same steel bolt, which has an accepted density of $7.85\ \text{g cm}^{-3}$.
+
+    | Group | Density (g cm⁻³) |
+    |---|---|
+    | 1 | $7.6 \pm 0.3$ |
+    | 2 | $7.92 \pm 0.04$ |
+
+    A student says: "Group 2 is closer to the accepted value and has the smaller uncertainty, so Group 2 has nothing to fix, and Group 1 did something wrong."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Evaluate this statement.
+      rubric:
+        criteria:
+          - { id: closer, description: "Accepts that Group 2's value is closer (0.07 away, compared with 0.25) and has less random uncertainty", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows that Group 1's range, 7.3 to 7.9, includes 7.85, so its result agrees with the accepted value", points: 1, dimension: reasoning }
+          - { id: two, description: "Shows that Group 2's range, 7.88 to 7.96, doesn't include 7.85, so its result doesn't agree", points: 1, dimension: reasoning }
+          - { id: cause, description: "Concludes that Group 2 probably has a systematic uncertainty to find (or has given too small an uncertainty), while Group 1 needs more precise measurements", points: 1, dimension: precision }
+  solution: |
+    The first part is true. Group 2's value is $0.07\ \text{g cm}^{-3}$ from the accepted value, and Group 1's is $0.25\ \text{g cm}^{-3}$ from it. Group 2 also has the smaller uncertainty.
+
+    The conclusion is wrong.
+
+    - **Group 1:** the range is 7.3 to 7.9, which includes 7.85. The result agrees with the accepted value, so nothing shows that the group did something wrong. Its uncertainty is large, and more precise instruments would improve it.
+    - **Group 2:** the range is 7.88 to 7.96, which doesn't include 7.85. The gap is more than the stated uncertainty can explain. The group probably has a **systematic uncertainty** to find, such as a balance that wasn't zeroed, or it has given an uncertainty that is too small.
+
+- id: phys.motion.uncertainty.mass-line-misses-the-origin
+  title: "Why the Line Misses the Origin"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Uncertainty bars and lines of best fit"
+  rating: 1600
+  responseSkills: { calculation: 1480, reading: 1520, reasoning: 1600, precision: 1560 }
+  stem: |
+    A student pours different volumes $V$ of an oil into a plastic cup on a balance and records the reading $m$. The graph shows the results and the line of best fit.
+
+    ```diagram
+    view: [-8, 62, -8, 62]
+    width: 360
+    grid: true
+    axes: { x: 'V\ (\text{cm}^3)', y: 'm\ (\text{g})', ticks: 10 }
+    alt: Points at (10, 21), (20, 27), (30, 36), (40, 45) and (50, 51), with uncertainty bars of 2 grams each way. The line of best fit passes through (0, 12) and (50, 52).
+    draw:
+      - { type: function, fn: '0.8x + 12', domain: [0, 57] }
+      - { type: segment, from: [10, 19], to: [10, 23] }
+      - { type: segment, from: [20, 25], to: [20, 29] }
+      - { type: segment, from: [30, 34], to: [30, 38] }
+      - { type: segment, from: [40, 43], to: [40, 47] }
+      - { type: segment, from: [50, 49], to: [50, 53] }
+      - { type: point, at: [10, 21] }
+      - { type: point, at: [20, 27] }
+      - { type: point, at: [30, 36] }
+      - { type: point, at: [40, 45] }
+      - { type: point, at: [50, 51] }
+    ```
+  parts:
+    - id: a
+      prompt: Use the line to calculate the density of the oil.
+      rating: 1470
+      answer: { type: numeric, key: '0.8', sigFigs: 3, unit: g cm^-3, anyUnit: true, tolerance: 0.03 }
+    - id: b
+      marks: 2
+      prompt: Explain what the line's vertical intercept tells the student about the measurements.
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: value, description: "Reads the intercept as about 12 g and links it to the reading with no oil, e.g. the mass of the cup or a balance that wasn't zeroed", points: 1, dimension: reasoning }
+          - { id: type, description: "Identifies this as a systematic uncertainty: every reading is about 12 g too large to be the mass of the oil", points: 1, dimension: precision }
+    - id: c
+      marks: 2
+      prompt: Another student divides $m$ by $V$ for each point, then takes the mean of the five answers. Explain why the first student's method is better.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: gradient, description: "Explains that the extra 12 g moves the whole line up without changing its gradient, so the gradient is still the density", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Explains that every value of m/V includes the extra 12 g, so all five are too large (most of all at small volumes) and the mean is too", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The density is the gradient of the line. It passes through $(0, 12)$ and $(50, 52)$:
+
+    $$\frac{52 - 12}{50 - 0} = 0.800\ \text{g cm}^{-3}$$
+
+    **(b)** The intercept is about 12 g. This is what the balance reads with no oil in the cup, so it is probably the mass of the cup, because the balance wasn't zeroed with the cup on it. It is a **systematic uncertainty**: every reading is 12 g more than the mass of the oil.
+
+    **(c)** The extra 12 g raises every point by the same amount. The line moves up, but its gradient doesn't change, so the gradient still gives the density.
+
+    Dividing $m$ by $V$ includes the 12 g every time. At $V = 10\ \text{cm}^3$, it gives about $2.1\ \text{g cm}^{-3}$, and at $50\ \text{cm}^3$, about $1.0\ \text{g cm}^{-3}$. All five answers are too large, so their mean is too large as well.
+  verify: |
+    def answers(**k):
+        return {"a": Rational(52 - 12, 50)}
+
+- id: phys.motion.uncertainty.steady-tap
+  title: "Was the Tap Steady?"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Uncertainty bars and lines of best fit"
+  rating: 1640
+  responseSkills: { reasoning: 1640, clarity: 1590 }
+  stem: |
+    Water runs from a tap into a measuring cylinder that starts empty. The table shows the volume collected. The uncertainty in the times is too small to matter.
+
+    | Time (s) | 10.0 | 20.0 | 30.0 |
+    |---|---|---|---|
+    | Volume (mL) | $26 \pm 3$ | $46 \pm 2$ | $78 \pm 3$ |
+  parts:
+    - id: a
+      marks: 3
+      prompt: Show that the volume isn't proportional to the time, even when the uncertainties are taken into account.
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: meaning, description: "Uses what proportional means here: one straight line through the origin (or one constant value of volume ÷ time) must fit all three uncertainty bars", points: 1, dimension: reasoning }
+          - { id: ranges, description: "Finds the range of volume ÷ time that at least two of the bars allow, e.g. 2.2 to 2.4 mL/s at 20.0 s and 2.5 to 2.7 mL/s at 30.0 s", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that no single value is in every range, so the volume can't be proportional to the time", points: 1, dimension: clarity }
+    - id: b
+      marks: 3
+      prompt: A student suggests that the tap was steady, but that some water was already in the cylinder. Determine whether the data allow this.
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: line, description: "Recognizes that the graph would then be a straight line that needn't pass through the origin", points: 1, dimension: reasoning }
+          - { id: test, description: "Tests this with the bars, e.g. a straight line that passes through the first and last bars is at (23 + 75)/2 = 49 mL or more at 20.0 s", points: 1, dimension: reasoning }
+          - { id: reject, description: "Concludes that no straight line fits, because the bar at 20.0 s ends at 48 mL, so the tap wasn't steady", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If the volume is proportional to the time, one line through the origin passes through all three uncertainty bars. Its gradient is volume ÷ time, so the same value has to be possible at every point. The bars allow these values:
+
+    | Time (s) | Smallest (mL/s) | Largest (mL/s) |
+    |---|---|---|
+    | 10.0 | $23 \div 10 = 2.3$ | $29 \div 10 = 2.9$ |
+    | 20.0 | $44 \div 20 = 2.2$ | $48 \div 20 = 2.4$ |
+    | 30.0 | $75 \div 30 = 2.5$ | $81 \div 30 = 2.7$ |
+
+    The range at 20.0 s ends at 2.4, below where the range at 30.0 s starts. No single value works for both, so the volume isn't proportional to the time.
+
+    **(b)** With water already in the cylinder, a steady tap gives a straight line that starts above the origin.
+
+    Halfway between two times, a straight line is halfway between its two values. The lowest that a line through the first and last bars can be at 20.0 s is
+
+    $$\frac{23 + 75}{2} = 49\ \text{mL}.$$
+
+    The bar at 20.0 s only reaches 48 mL. So no straight line passes through all three bars, and the data don't allow this. The tap wasn't steady: it ran faster in the last 10 seconds than in the 10 seconds before.
+
+- id: phys.motion.uncertainty.late-stopwatch
+  title: "A Stopwatch Started Late"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Random and systematic uncertainty"
+  rating: 1660
+  responseSkills: { calculation: 1620, reasoning: 1660 }
+  requiresCalculator: true
+  stem: |
+    A cyclist rides past a starting line at a constant speed. A student starts a stopwatch a little after the cyclist crosses the line, then reads it as the cyclist passes two posts, without stopping it. It reads 3.6 s at the first post, 20.0 m from the line, and 9.6 s at the second post, 50.0 m from the line.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the cyclist.
+      rating: 1570
+      answer: { type: numeric, key: '5', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate how late the stopwatch was started.
+      rating: 1600
+      answer: { type: numeric, key: '0.4', sigFigs: 3, unit: s, anyUnit: true }
+    - id: c
+      prompt: The random uncertainty in each reading is $\pm 0.1$ s, and the distances are exact. Calculate the percentage uncertainty in the speed.
+      rating: 1660
+      answer: { type: numeric, key: '3.33333', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    **(a)** Both readings are too small by the same unknown amount. It cancels in the difference between them:
+
+    $$\frac{50.0 - 20.0}{9.6 - 3.6} = \frac{30.0}{6.0} = 5.00\ \text{m s}^{-1}$$
+
+    **(b)** The cyclist really takes $\dfrac{20.0}{5.00} = 4.0$ s to reach the first post, but the stopwatch reads 3.6 s. It was started $4.0 - 3.6 = 0.400$ s late.
+
+    **(c)** The time used in part (a) is a difference, so its absolute uncertainty is $0.1 + 0.1 = 0.2$ s. The late start adds nothing, since it cancelled. The distances are exact, so the percentage uncertainty in the speed is that of the time:
+
+    $$\frac{0.2}{6.0} \times 100\% = 3.33\%$$
+  verify: |
+    def answers(**k):
+        v, late = symbols("v late", positive=True)
+        sol = solve([Rational("3.6") + late - 20 / v, Rational("9.6") + late - 50 / v], [v, late], dict=True)[0]
+        return {"a": sol[v], "b": sol[late], "c": 100 * Rational("0.2") / (Rational("9.6") - Rational("3.6"))}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.motion.uncertainty.layers-of-foil
+  title: "Weighing Foil, or Stacking It"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1710
+  responseSkills: { calculation: 1680, reasoning: 1710 }
+  requiresCalculator: true
+  stem: |
+    A rectangular sheet of aluminum foil is $(40.0 \pm 0.1)$ cm long and $(25.0 \pm 0.1)$ cm wide, with a mass of $(4.05 \pm 0.05)$ g. The density of aluminum is $2.70\ \text{g cm}^{-3}$, with an uncertainty too small to matter.
+  parts:
+    - id: a
+      prompt: Calculate the thickness of the foil in millimeters.
+      rating: 1480
+      answer: { type: numeric, key: '0.015', sigFigs: 3, unit: mm, anyUnit: true }
+    - id: b
+      prompt: Calculate the percentage uncertainty in this thickness.
+      rating: 1560
+      answer: { type: numeric, key: '1.88457', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.005 }
+    - id: c
+      prompt: Another student cuts the foil into equal pieces, stacks them and measures the thickness of the stack with an uncertainty of $\pm 0.05$ mm. Find the smallest number of pieces for which this method has the smaller percentage uncertainty.
+      rating: 1710
+      answer: { type: numeric, key: '177' }
+  solution: |
+    **(a)** The volume of the foil is $\dfrac{4.05}{2.70} = 1.50\ \text{cm}^3$, and its area is $40.0 \times 25.0 = 1000\ \text{cm}^2$.
+
+    $$\text{thickness} = \frac{1.50}{1000} = 0.00150\ \text{cm} = 0.0150\ \text{mm}$$
+
+    **(b)** The thickness is the mass divided by the density, the length and the width, so three percentage uncertainties add.
+
+    - Mass: $\dfrac{0.05}{4.05} \times 100\% = 1.235\%$
+    - Length: $\dfrac{0.1}{40.0} \times 100\% = 0.250\%$
+    - Width: $\dfrac{0.1}{25.0} \times 100\% = 0.400\%$
+
+    The total is $1.88\%$.
+
+    **(c)** A stack of $n$ pieces is $0.0150n$ mm thick. The number of pieces is exact, so the thickness of one piece has the same percentage uncertainty as the stack:
+
+    $$\frac{0.05}{0.0150n} \times 100\% < 1.885\%$$
+
+    $$n > \frac{0.05}{0.0150 \times 0.01885} = 176.9$$
+
+    So 177 pieces are needed.
+  verify: |
+    def answers(**k):
+        t = Rational("4.05") / (Rational("2.70") * 1000) * 10
+        p = Rational("0.05") / Rational("4.05") + Rational("0.1") / 40 + Rational("0.1") / 25
+        n = 1
+        while Rational("0.05") / (n * t) >= p:
+            n += 1
+        return {"a": t, "b": 100 * p, "c": n}
+
+- id: phys.motion.uncertainty.sugar-counted-twice
+  title: "The Same Measurement Used Twice"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Combining uncertainties"
+  rating: 1750
+  responseSkills: { calculation: 1690, reasoning: 1750 }
+  stem: |
+    A syrup is made from $(40 \pm 2)$ g of sugar and $(60 \pm 2)$ g of water. The fraction of the syrup's mass that is sugar is
+
+    $$f = \frac{\text{mass of sugar} }{\text{mass of sugar} + \text{mass of water} }.$$
+  parts:
+    - id: a
+      prompt: Use the rules for combining uncertainties to calculate the percentage uncertainty in $f$.
+      rating: 1500
+      answer: { type: numeric, key: '9', sigFigs: 3, unit: '%', anyUnit: true }
+    - id: b
+      prompt: Calculate the largest value that $f$ can really have.
+      rating: 1700
+      answer: { type: numeric, key: '0.42', sigFigs: 3 }
+    - id: c
+      prompt: Calculate the smallest value that $f$ can really have.
+      rating: 1700
+      answer: { type: numeric, key: '0.38', sigFigs: 3 }
+    - id: d
+      marks: 3
+      prompt: Explain why the rules give a larger uncertainty than the one shown by parts (b) and (c).
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the two: 0.40 ± 0.02 is an uncertainty of 5%, less than the 9% from the rules", points: 1, dimension: reasoning }
+          - { id: assume, description: "Says that the rules allow the numerator to be at its largest while the denominator is at its smallest (or treat the two as separate measurements)", points: 1, dimension: reasoning }
+          - { id: shared, description: "Explains that this can't happen, because the mass of sugar is in both: if it is larger, the total is larger too", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The total mass is $40 + 60 = 100$ g, with an absolute uncertainty of $2 + 2 = 4$ g, which is 4%. The mass of sugar has $\dfrac{2}{40} \times 100\% = 5\%$. For the quotient, the percentages add: $5\% + 4\% = 9.00\%$.
+
+    **(b)** More sugar makes the fraction larger, and more water makes it smaller. The largest value has the most sugar, 42 g, and the least water, 58 g:
+
+    $$f = \frac{42}{42 + 58} = 0.420$$
+
+    **(c)** The smallest value has the least sugar and the most water:
+
+    $$f = \frac{38}{38 + 62} = 0.380$$
+
+    **(d)** The true range is $0.40 \pm 0.02$, and $0.02$ is only 5% of $0.40$. The rules give 9%.
+
+    The rule for a quotient allows for the worst case, in which the numerator is as large as possible while the denominator is as small as possible. That is right for two separate measurements. Here the mass of sugar is part of both. If the numerator is 42 g, the denominator contains the same 42 g, so it can't be at its smallest value of 96 g. The worst case never happens, and the rules overestimate the uncertainty.
+  verify: |
+    def answers(**k):
+        ends = [Rational(s, s + w) for s in (38, 42) for w in (58, 62)]
+        return {"a": 100 * (Rational(2, 40) + Rational(4, 100)), "b": max(ends), "c": min(ends)}
+
+- id: phys.motion.uncertainty.balance-with-a-secret
+  title: "Catching a Balance That Lies"
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Random and systematic uncertainty"
+  rating: 1780
+  responseSkills: { calculation: 1740, reasoning: 1780 }
+  requiresCalculator: true
+  variants:
+    - { a: '52.3', b: '71.9', c: '121.6', z: '2.6', A: '49.7', s: '124.2' }
+    - { a: '38.4', b: '65.2', c: '101.9', z: '1.7', A: '36.7', s: '103.6' }
+    - { a: '84.1', b: '47.5', c: '128.3', z: '3.3', A: '80.8', s: '131.6' }
+  stem: |
+    A balance adds the same unknown amount to every reading, and it can't be read when it is empty. Each reading also has a random uncertainty of $\pm 0.1$ g. A student puts stone A on the balance, then stone B, then both together.
+
+    | On the balance | A | B | A and B |
+    |---|---|---|---|
+    | Reading (g) | {{a}} | {{b}} | {{c}} |
+  parts:
+    - id: a
+      prompt: Calculate the amount that the balance adds.
+      rating: 1650
+      answer: { type: numeric, key: '{{z}}', sigFigs: 3, unit: g, anyUnit: true }
+    - id: b
+      prompt: Calculate the mass of stone A.
+      rating: 1600
+      answer: { type: numeric, key: '{{A}}', sigFigs: 3, unit: g, anyUnit: true }
+    - id: c
+      prompt: Find the smallest absolute uncertainty that the mass of stone A can be given with.
+      rating: 1780
+      answer: { type: numeric, key: '0.2', unit: g, anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    **(a)** Let the balance add $z$ to each reading. The readings for A and for B add to $A + B + 2z$, but the reading for both together is only $A + B + z$. The difference is $z$:
+
+    $$z = ({{a}} + {{b}}) - {{c}} = {{s}} - {{c}} = {{z}}\ \text{g}$$
+
+    To 3 significant figures this is written ${{z}}0$ g.
+
+    **(b)** $A = {{a}} - {{z}} = {{A}}$ g
+
+    **(c)** The value in part (b) uses the reading for A twice: once on its own and once inside $z$. Adding the uncertainties of ${{a}}$ and ${{z}}$ would give $0.1 + 0.3 = 0.4$ g, but this counts the same measurement twice. Write the mass in terms of the readings:
+
+    $$A = {{a}} - ({{a}} + {{b}} - {{c}}) = {{c}} - {{b}}$$
+
+    The reading for A cancels. The mass is a difference of only two readings, the one for both stones and the one for B, so its uncertainty is $0.1 + 0.1 = 0.2$ g.
+  verify: |
+    def answers(a, b, c, **k):
+        A, B, z = symbols("A B z")
+        ra, rb, rc = symbols("ra rb rc")
+        sol = solve([A + z - ra, B + z - rb, A + B + z - rc], [A, B, z], dict=True)[0]
+        vals = {ra: Rational(a), rb: Rational(b), rc: Rational(c)}
+        u = sum(Abs(diff(sol[A], r)) * Rational("0.1") for r in (ra, rb, rc))
+        return {"a": sol[z].subs(vals), "b": sol[A].subs(vals), "c": u}
