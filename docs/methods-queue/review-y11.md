@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 15:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -38,6 +38,10 @@ Claim: 2026-12-22 15:40 UTC
 | `meth.trigonometry.graphs` | 2026-12-22 14:43 | 25 of 26 and the tutorial | 1: `wave-and-a-line` said "There are one more arch" in one variant's solution. `same-graph-different-name` isn't counted: its options were first seen with the key, though no error was found in it |
 | `meth.trigonometry.angle-sums` | 2026-12-22 14:43 | 18 and the tutorial | 1: the tutorial's proof of cos(A − B) left out the case where O, P and Q are in a line |
 | `meth.differentiation.polynomial-derivatives` | 2026-12-22 14:43 | 26 of 27 and the tutorial | 3: `smooth-ramp` showed raw LaTeX for 3/2 in one variant's solution; `least-gradient` and `two-points-on-a-cubic` had hyphens for minus signs; the tutorial said a gradient is "5 times as steep". `which-rules-hold` isn't counted: its options were first seen with the key, though no error was found in it |
+| `meth.differentiation.tangents` | 2026-12-22 15:42 | 17 and the tutorial | 0 |
+| `meth.differentiation.motion` | 2026-12-22 15:42 | 18 and the tutorial | 1: the solution of `at-the-origin-twice` didn't say why a line that crosses the graph three times never does so before t = 0, which would leave two times (its answers weren't wrong) |
+| `meth.differentiation.curve-sketching` | 2026-12-22 15:42 | 41 and the tutorial | 0 |
+| `meth.differentiation.optimization` | 2026-12-22 15:42 | 26 and the tutorial | 0 |
 
 ## Review Again
 
@@ -58,3 +62,4 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - `meth.trigonometry.radians` (`coin-around-a-disc`): a coin rolling around a circle is a well-known puzzle, and its link between rolling and turning isn't in the syllabus. It is easier now. Decide whether to keep it.
 - `meth.differentiation.polynomial-derivatives` (`smooth-ramp`) and `meth.differentiation.curve-sketching` (`cubic-from-both-turning-points`): both find a cubic from two points where the gradient is 0. The ramp also asks for its greatest gradient, and the solutions use different methods. Decide whether to keep both.
 - The 4 skills logged last on 2026-12-22, from `meth.trigonometry.unit-circle` on, were solved from the stems by hand for nearly every variant, with the proofs in outline, before the solutions were opened. In `one-gradient-four-times-another`, `high-power-by-sliding` and the third variant of `how-many-peaks`, the variants after the first were worked out only after their keys were seen. The decision above on how much is enough covers them too.
+- The 4 skills logged on 2026-12-22 at 15:42 (`meth.differentiation.tangents`, `motion`, `curve-sketching` and `optimization`) took about 4 minutes by the clock. Answers were worked out from the stems by hand for every variant, with the proofs in outline, and written down before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
