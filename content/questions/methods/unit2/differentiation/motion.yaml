@@ -1,0 +1,639 @@
+# Displacement and velocity (2.3.18, 2.3.19): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.differentiation.motion.velocity-at-a-time
+  title: "The Velocity at One Moment"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { x: 't^3 - 4t + 3', X: 't**3 - 4*t + 3', a: 2, d: '3t^2 - 4', v: 8 }
+    - { x: '5t^2 - t^3', X: '5*t**2 - t**3', a: 4, d: '10t - 3t^2', v: -8 }
+    - { x: '2t^3 - 9t + 1', X: '2*t**3 - 9*t + 1', a: 1, d: '6t^2 - 9', v: -3 }
+  stem: |
+    A particle moves in a straight line. After $t$ seconds its displacement from $O$ is $x = {{x}}$ meters. Find its velocity when $t = {{a}}$.
+  parts:
+    - id: a
+      prompt: Velocity, with units
+      answer: { type: numeric, key: '{{v}}', unit: 'm/s' }
+  solution: |
+    Velocity is the derivative of displacement: $v = \dfrac{dx}{dt} = {{d}}$. When $t = {{a}}$, $v = {{v}}$ m/s.
+  verify: |
+    def answers(X, a, **rest):
+        t = symbols("t")
+        return {"a": diff(sympify(X), t).subs(t, a)}
+
+- id: meth.differentiation.motion.where-and-which-way
+  title: "Where Is It, and Which Way Is It Going?"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1150
+  responseSkills: { reasoning: 1140, reading: 1110 }
+  variants:
+    - { p: '-4', w: 3, k: c, s: 'negative side of $O$', d: 'positive direction', c: 'toward $O$' }
+    - { p: '5', w: 2, k: a, s: 'positive side of $O$', d: 'positive direction', c: 'away from $O$' }
+    - { p: '6', w: -1, k: b, s: 'positive side of $O$', d: 'negative direction', c: 'toward $O$' }
+    - { p: '-2', w: -7, k: d, s: 'negative side of $O$', d: 'negative direction', c: 'away from $O$' }
+  stem: |
+    At one moment a particle on a straight line has displacement $x = {{p}}$ m from $O$ and velocity $v = {{w}}$ m/s. Which describes it?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'On the positive side of $O$, moving away from $O$' }
+        - { id: b, text: 'On the positive side of $O$, moving toward $O$' }
+        - { id: c, text: 'On the negative side of $O$, moving toward $O$' }
+        - { id: d, text: 'On the negative side of $O$, moving away from $O$' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    The sign of $x$ gives the side: the particle is on the {{s}}. The sign of $v$ gives the direction: it is moving in the {{d}}. From where it is, that is {{c}}.
+  verify: |
+    def answers(p, w, **rest):
+        p, w = int(p), int(w)
+        away = p*w > 0
+        return {"a": ("a" if away else "b") if p > 0 else ("d" if away else "c")}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.differentiation.motion.times-at-rest
+  title: "The Positions Where a Particle Stops"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { x: '2t^3 - 15t^2 + 24t', X: '2*t**3 - 15*t**2 + 24*t', d: '6t^2 - 30t + 24', g: '6(t - 1)(t - 4)', p: 1, q: 4, P: 11, Q: -16 }
+    - { x: 't^3 - 9t^2 + 15t + 2', X: 't**3 - 9*t**2 + 15*t + 2', d: '3t^2 - 18t + 15', g: '3(t - 1)(t - 5)', p: 1, q: 5, P: 9, Q: -23 }
+    - { x: '2t^3 - 15t^2 + 36t - 20', X: '2*t**3 - 15*t**2 + 36*t - 20', d: '6t^2 - 30t + 36', g: '6(t - 2)(t - 3)', p: 2, q: 3, P: 8, Q: 7 }
+  stem: |
+    A particle has displacement $x = {{x}}$ meters after $t$ seconds, for $t \ge 0$.
+  parts:
+    - id: a
+      prompt: The times when it is at rest
+      rating: 1280
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: Its displacements at those times, in order of time
+      rating: 1320
+      answer: { type: list, key: ['{{P}}', '{{Q}}'] }
+  solution: |
+    **(a)** At rest means $v = 0$. Here $v = \dfrac{dx}{dt} = {{d}} = {{g}}$. So $t = {{p}}$ or $t = {{q}}$.
+
+    **(b)** Substitute these times into $x$, not into $v$. At $t = {{p}}$, $x = {{P}}$ m. At $t = {{q}}$, $x = {{Q}}$ m.
+  verify: |
+    def answers(X, **rest):
+        t = symbols("t")
+        x = sympify(X)
+        s = sorted(r for r in solve(diff(x, t), t) if r >= 0)
+        return {"a": s, "b": [x.subs(t, r) for r in s]}
+
+- id: meth.differentiation.motion.greatest-height
+  title: "The Top of a Ball's Flight"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1290
+  responseSkills: { calculation: 1240, reading: 1250 }
+  variants:
+    - { c: 2, u: 20, T: 2, H: 22 }
+    - { c: 1, u: 30, T: 3, H: 46 }
+    - { c: 12, u: 10, T: 1, H: 17 }
+  stem: |
+    A ball is thrown straight up. After $t$ seconds its height above the ground is $h = {{c}} + {{u}}t - 5t^2$ meters.
+  parts:
+    - id: a
+      prompt: The velocity at which it is thrown, with units
+      rating: 1230
+      answer: { type: numeric, key: '{{u}}', unit: 'm/s' }
+    - id: b
+      prompt: Its greatest height, with units
+      rating: 1290
+      answer: { type: numeric, key: '{{H}}', unit: m }
+  solution: |
+    The velocity is $\dfrac{dh}{dt} = {{u}} - 10t$.
+
+    **(a)** It is thrown when $t = 0$, so the velocity is {{u}} m/s.
+
+    **(b)** At the top it is at rest for a moment: ${{u}} - 10t = 0$, so $t = {{T}}$. Its height then is ${{c}} + {{u}} \times {{T}} - 5 \times {{T}}^2 = {{H}}$ m.
+  verify: |
+    def answers(c, u, **rest):
+        t = symbols("t")
+        h = c + u*t - 5*t**2
+        v = diff(h, t)
+        return {"a": v.subs(t, 0), "b": h.subs(t, solve(v, t)[0])}
+
+- id: meth.differentiation.motion.out-and-past-the-start
+  title: "Average Speed or Average Velocity?"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Position-time graphs"
+  rating: 1360
+  responseSkills: { calculation: 1310, reading: 1320 }
+  stem: |
+    A dog runs along a straight path. The graph shows its displacement from a gate, $x$ meters, after $t$ seconds.
+
+    ```diagram
+    view: [-1.2, 11.4, -5.6, 13.8]
+    width: 270
+    grid: true
+    axes: { x: t, y: x, ticks: 2 }
+    alt: "Straight sections joining (0, 0), (4, 12), (6, 12) and (10, −4)"
+    points: { O: [0, 0], A: [4, 12], B: [6, 12], C: [10, -4] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: Its velocity when $t = 8$, with units
+      rating: 1240
+      answer: { type: numeric, key: '-4', unit: 'm/s' }
+    - id: b
+      prompt: Its average velocity over the 10 seconds, with units
+      rating: 1310
+      answer: { type: numeric, key: '-0.4', unit: 'm/s' }
+    - id: c
+      prompt: Its average speed over the 10 seconds, with units
+      rating: 1360
+      answer: { type: numeric, key: '2.8', unit: 'm/s' }
+  solution: |
+    **(a)** The velocity is the gradient of the section from $(6, 12)$ to $(10, -4)$: $\dfrac{-4 - 12}{10 - 6} = -4$ m/s.
+
+    **(b)** Average velocity uses the change in displacement, from 0 to $-4$: $\dfrac{-4 - 0}{10} = -0.4$ m/s.
+
+    **(c)** Average speed uses the distance traveled. The dog runs 12 m out, waits, and then runs $12 + 4 = 16$ m back past the gate. That is 28 m in 10 seconds, or 2.8 m/s.
+  verify: |
+    def answers():
+        P = [(0, 0), (4, 12), (6, 12), (10, -4)]
+        dist = sum(abs(b[1] - a[1]) for a, b in zip(P, P[1:]))
+        return {"a": Rational(-4 - 12, 10 - 6), "b": Rational(P[-1][1] - P[0][1], 10), "c": Rational(dist, 10)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.differentiation.motion.moving-backward
+  title: "When Is It Moving in the Negative Direction?"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { x: 't^3 - 9t^2 + 24t', X: 't**3 - 9*t**2 + 24*t', d: '3t^2 - 18t + 24', g: '3(t - 2)(t - 4)', p: 2, q: 4 }
+    - { x: 't^3 - 12t^2 + 36t + 5', X: 't**3 - 12*t**2 + 36*t + 5', d: '3t^2 - 24t + 36', g: '3(t - 2)(t - 6)', p: 2, q: 6 }
+    - { x: '2t^3 - 9t^2 + 12t - 7', X: '2*t**3 - 9*t**2 + 12*t - 7', d: '6t^2 - 18t + 12', g: '6(t - 1)(t - 2)', p: 1, q: 2 }
+  stem: |
+    A particle has displacement $x = {{x}}$ meters after $t$ seconds, for $t \ge 0$. For which values of $t$ is it moving in the negative direction?
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '({{p}}, {{q}})' }
+  solution: |
+    It moves in the negative direction when its velocity is negative:
+    $$v = \frac{dx}{dt} = {{d}} = {{g}}.$$
+
+    The graph of $v$ is a parabola that opens upward, with zeros at $t = {{p}}$ and $t = {{q}}$. It is below the axis between them, so the answer is ${{p}} < t < {{q}}$. The sign of $x$ doesn't matter here.
+  verify: |
+    def answers(X, **rest):
+        t = symbols("t", real=True)
+        v = diff(sympify(X, locals={"t": t}), t)
+        lo, hi = sorted(solve(v, t))
+        assert lo >= 0 and v.subs(t, (lo + hi)/2) < 0 and v.subs(t, lo - 1) > 0 and v.subs(t, hi + 1) > 0
+        return {"a": Interval.open(lo, hi)}
+
+- id: meth.differentiation.motion.reading-a-position-time-graph
+  title: "What a Position-Time Graph Tells You"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Position-time graphs"
+  rating: 1410
+  responseSkills: { reasoning: 1400, reading: 1370 }
+  stem: |
+    The graph shows the displacement $x$ meters of a particle from $O$ after $t$ seconds, for $0 \le t \le 4$.
+
+    ```diagram
+    view: [-0.7, 4.8, -3, 3.4]
+    width: 280
+    axes: { x: t, y: x, ticks: 1 }
+    alt: "A curve that starts at (0, −2), rises to a turning point at (1, 2), falls through (2, 0) to a turning point at (3, −2), and rises to (4, 2)"
+    draw:
+      - { type: function, fn: 'x^3 - 6x^2 + 9x - 2', color: accent, domain: [0, 4] }
+    ```
+
+    Which statements are true? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'It starts 2 m from $O$, on the negative side' }
+        - { id: b, text: 'It changes direction twice' }
+        - { id: c, text: 'It is at rest when $t = 2$' }
+        - { id: d, text: 'When $t = 2$ it is moving in the negative direction' }
+        - { id: e, text: 'When $t = 3.5$ it is moving away from $O$' }
+        - { id: f, text: 'Its velocity is greater when $t = 0.5$ than when $t = 3$' }
+      answer: { type: multi-select, key: [a, b, d, f] }
+  solution: |
+    - At $t = 0$ the height is $-2$. The first is **true**.
+    - The graph turns at $t = 1$ and at $t = 3$. The second is **true**.
+    - At $t = 2$ the *height* is 0, so the particle is at $O$. The gradient isn't 0, so it isn't at rest. The third is **false**.
+    - At $t = 2$ the graph is going down, so the velocity is negative. The fourth is **true**.
+    - At $t = 3.5$ the particle is on the negative side and the graph is going up, so it is moving back toward $O$. The fifth is **false**.
+    - At $t = 0.5$ the graph is going up, so the velocity is positive. At $t = 3$ it is flat, so the velocity is 0. The last is **true**.
+
+- id: meth.differentiation.motion.constants-from-a-stop
+  title: "Finding a Motion From One Stop"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { P: 4, e: '8 + 4a + 2b = 4', a: -5, b: 8, d: '3t^2 - 10t + 8', g: '(t - 2)(3t - 4)', T: '\frac{4}{3}' }
+    - { P: 20, e: '8 + 4a + 2b = 20', a: -9, b: 24, d: '3t^2 - 18t + 24', g: '3(t - 2)(t - 4)', T: 4 }
+    - { P: 12, e: '8 + 4a + 2b = 12', a: -7, b: 16, d: '3t^2 - 14t + 16', g: '(t - 2)(3t - 8)', T: '\frac{8}{3}' }
+  stem: |
+    A particle has displacement $x = t^3 + at^2 + bt$ meters after $t$ seconds. When $t = 2$ it is at rest at $x = {{P}}$.
+  parts:
+    - id: a
+      prompt: $a$ and $b$, in that order
+      rating: 1420
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: The other time when it is at rest
+      rating: 1450
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    The velocity is $v = 3t^2 + 2at + b$.
+
+    **(a)** The sentence gives two facts about $t = 2$.
+
+    - Its position is {{P}}: ${{e}}$.
+    - Its velocity is 0: $12 + 4a + b = 0$.
+
+    From the second, $b = -12 - 4a$. Substituting into the first gives $-16 - 4a = {{P}}$, so $a = {{a}}$ and $b = {{b}}$.
+
+    **(b)** Now $v = {{d}} = {{g}}$. The other solution of $v = 0$ is $t = {{T}}$.
+  verify: |
+    def answers(P, **rest):
+        t, a, b = symbols("t a b")
+        x = t**3 + a*t**2 + b*t
+        s = solve([x.subs(t, 2) - P, diff(x, t).subs(t, 2)], [a, b])
+        return {"a": [s[a], s[b]], "b": [r for r in solve(diff(x, t).subs(s), t) if r != 2][0]}
+
+- id: meth.differentiation.motion.distance-with-two-turns
+  title: "The Distance Traveled With Two Turns"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { x: 't^3 - 6t^2 + 9t + 2', X: 't**3 - 6*t**2 + 9*t + 2', n: 4, d: '3(t - 1)(t - 3)', p: 1, q: 3, A: 2, B: 6, C: 2, D: 6, l: 4, m: 4, r: 4, v: 12 }
+    - { x: 't^3 - 9t^2 + 24t', X: 't**3 - 9*t**2 + 24*t', n: 6, d: '3(t - 2)(t - 4)', p: 2, q: 4, A: 0, B: 20, C: 16, D: 36, l: 20, m: 4, r: 20, v: 44 }
+    - { x: '2t^3 - 15t^2 + 24t', X: '2*t**3 - 15*t**2 + 24*t', n: 5, d: '6(t - 1)(t - 4)', p: 1, q: 4, A: 0, B: 11, C: -16, D: -5, l: 11, m: 27, r: 11, v: 49 }
+  stem: |
+    A particle has displacement $x = {{x}}$ meters after $t$ seconds. Find the total distance it travels from $t = 0$ to $t = {{n}}$.
+  parts:
+    - id: a
+      prompt: Distance, with units
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    The velocity is $v = {{d}}$, which changes sign at $t = {{p}}$ and at $t = {{q}}$. So the particle turns around twice.
+
+    | $t$ | 0 | {{p}} | {{q}} | {{n}} |
+    |---|---|---|---|---|
+    | $x$ | {{A}} | {{B}} | {{C}} | {{D}} |
+
+    It travels {{l}} m, then {{m}} m back, then {{r}} m. The total is {{v}} m.
+  verify: |
+    def answers(X, n, **rest):
+        t = symbols("t")
+        x = sympify(X)
+        stops = [0] + sorted(r for r in solve(diff(x, t), t) if 0 < r < n) + [n]
+        return {"a": sum(abs(x.subs(t, b) - x.subs(t, a)) for a, b in zip(stops, stops[1:]))}
+
+- id: meth.differentiation.motion.heading-for-the-origin
+  title: "When Is It Heading for the Origin?"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { x: 't^2 - 6t + 5', X: 't**2 - 6*t + 5', g: '(t - 1)(t - 5)', d: '2t - 6', p: 1, m: 3, q: 5 }
+    - { x: 't^2 - 8t + 12', X: 't**2 - 8*t + 12', g: '(t - 2)(t - 6)', d: '2t - 8', p: 2, m: 4, q: 6 }
+    - { x: 't^2 - 10t + 16', X: 't**2 - 10*t + 16', g: '(t - 2)(t - 8)', d: '2t - 10', p: 2, m: 5, q: 8 }
+  stem: |
+    A particle has displacement $x = {{x}}$ meters from $O$ after $t$ seconds, for $t \ge 0$. For which values of $t$ is it moving toward $O$?
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '[0, {{p}}) \cup ({{m}}, {{q}})' }
+  solution: |
+    The particle moves toward $O$ when it is on the positive side with a negative velocity, or on the negative side with a positive velocity. So $x$ and $v$ must have opposite signs.
+
+    - $x = {{g}}$ is negative for ${{p}} < t < {{q}}$ and positive outside this.
+    - $v = {{d}}$ is negative for $t < {{m}}$ and positive for $t > {{m}}$.
+
+    | $t$ | $0$ to ${{p}}$ | ${{p}}$ to ${{m}}$ | ${{m}}$ to ${{q}}$ | after ${{q}}$ |
+    |---|---|---|---|---|
+    | $x$ | $+$ | $-$ | $-$ | $+$ |
+    | $v$ | $-$ | $-$ | $+$ | $+$ |
+
+    The signs are opposite for $0 \le t < {{p}}$ and for ${{m}} < t < {{q}}$.
+  verify: |
+    def answers(X, **rest):
+        t = symbols("t", real=True)
+        x = sympify(X, locals={"t": t})
+        s = solve_univariate_inequality(x*diff(x, t) < 0, t, relational=False)
+        return {"a": s.intersect(Interval(0, oo))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.differentiation.motion.at-the-origin-twice
+  title: "At the Origin Exactly Twice"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Position-time graphs"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { x: 't^3 - 9t^2 + 24t', X: 't**3 - 9*t**2 + 24*t', d: '3(t - 2)(t - 4)', p: 2, q: 4, P: 20, Q: 16, k: -20, l: -16 }
+    - { x: 't^3 - 6t^2 + 9t', X: 't**3 - 6*t**2 + 9*t', d: '3(t - 1)(t - 3)', p: 1, q: 3, P: 4, Q: 0, k: -4, l: 0 }
+    - { x: '2t^3 - 9t^2 + 12t', X: '2*t**3 - 9*t**2 + 12*t', d: '6(t - 1)(t - 2)', p: 1, q: 2, P: 5, Q: 4, k: -5, l: -4 }
+  stem: |
+    A particle has displacement $x = {{x}} + k$ meters after $t$ seconds, for $t \ge 0$, where $k$ is a constant. Find every value of $k$ for which the particle is at the origin at exactly two different times.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['{{k}}', '{{l}}'] }
+  solution: |
+    First take $k = 0$ and sketch the position-time graph. The velocity is ${{d}}$, so the graph rises from 0 to height {{P}} at $t = {{p}}$, falls to height {{Q}} at $t = {{q}}$, and then rises forever.
+
+    Adding $k$ moves this graph up or down. The particle is at the origin where the moved graph meets the $t$-axis.
+
+    A graph that rises, falls and rises again usually meets a horizontal line once or three times. It meets it exactly twice only when the line touches it at a turning point. So one of the turning points must be on the $t$-axis:
+    $${{P}} + k = 0 \quad \text{or} \quad {{Q}} + k = 0.$$
+
+    This gives $k = {{k}}$ or $k = {{l}}$. In both cases the starting height is $k \le 0$, so the other meeting point is also at a time $t \ge 0$, and both values work.
+  verify: |
+    def answers(X, **rest):
+        t = symbols("t", real=True)
+        x = sympify(X, locals={"t": t})
+        def times(k):
+            return len({r for r in real_roots(Poly(x + k, t)) if r >= 0})
+        cands = [-x.subs(t, r) for r in solve(diff(x, t), t)]
+        good = [k for k in cands if times(k) == 2]
+        # No other k works: test between and beyond the candidates, and at the start value.
+        pts = sorted(set(cands + [Integer(0)]))
+        tests = [pts[0] - 1, pts[-1] + 1] + [(a + b)/2 for a, b in zip(pts, pts[1:])] + [p for p in pts if p not in cands]
+        assert all(times(k) != 2 for k in tests)
+        return {"a": good}
+
+- id: meth.differentiation.motion.same-height-same-speed
+  title: "The Same Height on the Way Up and Down"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540 }
+  stem: |
+    A ball is thrown straight up. After $t$ seconds its height is $h = c + ut - 5t^2$ meters, where $c$ and $u$ are positive constants. It passes a window on the way up, at $t = p$, and again on the way down, at $t = q$.
+
+    Prove that its speed is the same both times it passes the window.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: velocity, description: "Finds the velocity u − 10t", points: 1, dimension: reasoning }
+          - { id: equal, description: "Turns the equal heights into an equation in p and q", points: 1, dimension: reasoning }
+          - { id: factor, description: "Uses p ≠ q to get u = 5(p + q), or an equivalent symmetry argument", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows the velocities are opposite (e.g. they add to 0), so the speeds are equal", points: 1, dimension: proof }
+  solution: |
+    The heights at $t = p$ and $t = q$ are equal, so
+    $$c + up - 5p^2 = c + uq - 5q^2, \qquad \text{which gives} \qquad u(p - q) = 5(p^2 - q^2) = 5(p - q)(p + q).$$
+
+    The two times are different, so we can divide by $p - q$: $u = 5(p + q)$.
+
+    The velocity is $v = \dfrac{dh}{dt} = u - 10t$. At the two times it is
+    $$u - 10p = 5(p + q) - 10p = 5(q - p) \qquad \text{and} \qquad u - 10q = 5(p + q) - 10q = -5(q - p).$$
+
+    These have the same size and opposite signs. So the ball passes the window at the same speed both times, going up the first time and down the second.
+
+- id: meth.differentiation.motion.ball-in-a-lift
+  title: "A Ball Thrown in a Rising Lift"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1530 }
+  stem: |
+    A lift goes up at a constant $c$ m/s. Someone in the lift throws a ball straight up and catches it with the same hand, which stays still inside the lift. A camera on the ground films both. After $t$ seconds, compared with where the ball was thrown, the camera sees
+
+    - the hand at height $ct$ meters;
+    - the ball at height $(c + u)t - 5t^2$ meters, where $u > 0$.
+  parts:
+    - id: a
+      prompt: The time when the ball is caught, in terms of $u$
+      rating: 1440
+      answer: { type: expression, key: '\frac{u}{5}', vars: { u: { domain: [1, 9] } } }
+    - id: b
+      prompt: The velocity of the ball that the camera sees just as it is caught, in terms of $c$ and $u$
+      rating: 1530
+      answer: { type: expression, key: 'c - u', vars: { c: { domain: [1, 9] }, u: { domain: [1, 9] } } }
+    - id: c
+      prompt: The least value of $c$, in terms of $u$, for which the camera never sees the ball move down
+      rating: 1570
+      answer: { type: expression, key: 'u', vars: { u: { domain: [1, 9] } } }
+  solution: |
+    **(a)** The ball is caught when it is at the same height as the hand again:
+    $$(c + u)t - 5t^2 = ct, \qquad \text{so} \qquad ut - 5t^2 = 0.$$
+
+    The solution $t = 0$ is the throw, so it is caught at $t = \dfrac{u}{5}$. The speed of the lift makes no difference.
+
+    **(b)** The camera sees the ball's velocity as $c + u - 10t$. At $t = \dfrac{u}{5}$ this is $c + u - 2u = c - u$.
+
+    **(c)** The velocity $c + u - 10t$ decreases all the time, so it is least at the catch, where it is $c - u$. The ball never moves down if this is not negative: $c - u \ge 0$. The least value is $c = u$.
+  verify: |
+    def answers():
+        t, c, u = symbols("t c u", positive=True)
+        ball = (c + u)*t - 5*t**2
+        T = [s for s in solve(ball - c*t, t) if s != 0][0]
+        v = simplify(diff(ball, t).subs(t, T))
+        assert diff(ball, t, 2) < 0
+        return {"a": T, "b": v, "c": solve(v, c)[0]}
+
+- id: meth.differentiation.motion.just-catching-the-bus
+  title: "Only Just Catching the Bus"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Position-time graphs"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1550 }
+  variants:
+    - { c: 8, k: 1, d: 16, T: 4, w: 8, S: 't^2', G: '8t - d', e: '2t = 8', p: 16, z: 32 }
+    - { c: 6, k: '0.5', d: 18, T: 6, w: 6, S: '0.5t^2', G: '6t - d', e: 't = 6', p: 18, z: 36 }
+    - { c: 5, k: '0.25', d: 25, T: 10, w: 5, S: '0.25t^2', G: '5t - d', e: '0.5t = 5', p: 25, z: 50 }
+  words: { who: person }
+  stem: |
+    A bus starts from rest at a stop. After $t$ seconds it is ${{S}}$ meters past the stop. When it starts, {{who}} is $d$ meters behind the stop, running after it at a constant {{c}} m/s. Find the greatest $d$ for which {{who}} can catch up with the bus.
+  parts:
+    - id: a
+      prompt: $d =$
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    After $t$ seconds {{who}} is at position ${{G}}$, compared with the stop.
+
+    On a position-time graph, the bus is a parabola and {{who}} is a straight line. Increasing $d$ moves the line down. For small $d$ the line crosses the parabola, and for large $d$ it misses. In the last case where they still meet, the line is a tangent to the parabola: the positions are equal *and* the velocities are equal.
+
+    - Equal velocities: ${{e}}$, so $t = {{T}}$.
+    - The bus is then {{p}} m past the stop, so ${{c}} \times {{T}} - d = {{p}}$, which gives $d = {{z}} - {{p}} = {{d}}$.
+
+    If {{who}} hasn't caught the bus by the time the bus is as fast, the gap only grows.
+  verify: |
+    def answers(c, k, **rest):
+        t, d = symbols("t d")
+        return {"a": solve(discriminant(Rational(str(k))*t**2 - (c*t - d), t), d)[0]}
+
+- id: meth.differentiation.motion.three-timing-gates
+  title: "The Speed at the Middle Gate"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  stem: |
+    A trolley rolls down a straight track past three gates. Each gate is $d$ meters after the one before. The trolley takes $p$ seconds from the first gate to the second, and $q$ seconds from the second to the third. Its displacement is a quadratic function of time.
+
+    Find its velocity as it passes the middle gate, in terms of $d$, $p$ and $q$.
+  parts:
+    - id: a
+      prompt: $v =$
+      answer: { type: expression, key: '\frac{d(p^2 + q^2)}{pq(p + q)}', vars: { d: { domain: [1, 9] }, p: { domain: [1, 5] }, q: { domain: [1, 5] } } }
+  solution: |
+    Choose the origin and the start of time to make the algebra short. Let the middle gate be at $x = 0$, and let the trolley pass it at $t = 0$. Then
+    $$x = kt^2 + vt, \qquad \frac{dx}{dt} = 2kt + v,$$
+    so the velocity at the middle gate is exactly the number $v$.
+
+    - The third gate: $x = d$ at $t = q$, so $kq^2 + vq = d$.
+    - The first gate: $x = -d$ at $t = -p$, so $kp^2 - vp = -d$.
+
+    Eliminate $k$. Multiply the first equation by $p^2$ and the second by $q^2$, and subtract:
+    $$vp^2q + vpq^2 = dp^2 + dq^2.$$
+
+    So
+    $$v = \frac{d(p^2 + q^2)}{pq(p + q)}.$$
+
+    As a check, if $p = q$ this is $\dfrac{2d}{2p} = \dfrac{d}{p}$, the average velocity.
+  verify: |
+    def answers():
+        t, a, b, c = symbols("t a b c")
+        d, p, q = symbols("d p q", positive=True)
+        x = a*t**2 + b*t + c
+        s = solve([x.subs(t, 0), x.subs(t, p) - d, x.subs(t, p + q) - 2*d], [a, b, c])
+        return {"a": factor(diff(x, t).subs(s).subs(t, p))}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.differentiation.motion.two-balls-pass
+  title: "Two Balls Thrown One After the Other"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690 }
+  stem: |
+    A juggler throws a ball straight up at $u$ m/s. Its height above the juggler's hand after $t$ seconds is $ut - 5t^2$ meters. The juggler throws a second ball from the same place in the same way, $s$ seconds after the first, while the first is still in the air.
+  parts:
+    - id: a
+      prompt: Prove that when the balls are at the same height, they have equal speeds in opposite directions.
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: times, description: "Describes both heights with one clock, or with the two flight times", points: 1, dimension: reasoning }
+          - { id: equal, description: "Sets the heights equal and factorizes, using that the flight times are different", points: 1, dimension: reasoning }
+          - { id: velocity, description: "Finds both velocities at that moment", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the velocities add to 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that they are at the same height $\dfrac{5s^2}{4}$ meters below the greatest height that each ball reaches.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: greatest, description: "Finds the greatest height, u²/20", points: 1, dimension: reasoning }
+          - { id: flight, description: "Finds the flight times when they meet in terms of u and s (u/10 ± s/2), or an equivalent", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Finds the height and shows the difference is 5s²/4", points: 1, dimension: proof }
+  solution: |
+    Suppose that when they are at the same height, the first ball has been in the air for $p$ seconds and the second for $q$ seconds. Then $p - q = s$.
+
+    **(a)** The heights are equal: $up - 5p^2 = uq - 5q^2$, so $u(p - q) = 5(p - q)(p + q)$. Since $p - q = s$ is not 0,
+    $$u = 5(p + q).$$
+
+    The velocity of a ball after $t$ seconds in the air is $u - 10t$. The two velocities add to
+    $$(u - 10p) + (u - 10q) = 2u - 10(p + q) = 2u - 2u = 0.$$
+
+    So they are equal in size and opposite in sign. The speeds are equal, and the balls are moving in opposite directions. (Neither velocity is 0, because if both were 0 then $p$ and $q$ would be equal.)
+
+    **(b)** The greatest height is where $u - 10t = 0$, at $t = \dfrac{u}{10}$. It is
+    $$u \times \frac{u}{10} - 5 \times \frac{u^2}{100} = \frac{u^2}{20}.$$
+
+    From $p + q = \dfrac{u}{5}$ and $p - q = s$, we get $p = \dfrac{u}{10} + \dfrac{s}{2}$. The height at this time is $p(u - 5p)$:
+    $$\left(\frac{u}{10} + \frac{s}{2}\right)\left(u - \frac{u}{2} - \frac{5s}{2}\right) = \left(\frac{u}{10} + \frac{s}{2}\right) \times 5\left(\frac{u}{10} - \frac{s}{2}\right) = 5\left(\frac{u^2}{100} - \frac{s^2}{4}\right) = \frac{u^2}{20} - \frac{5s^2}{4}.$$
+
+    This is exactly $\dfrac{5s^2}{4}$ meters below the greatest height.
+
+- id: meth.differentiation.motion.back-to-the-first-turn
+  title: "Coming Back to the First Turning Place"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    A particle's displacement is a cubic function of time. It turns around at time $p$, turns around again at a later time $q$, and then comes back to the place where it was at time $p$.
+
+    Prove that it takes exactly half as long to get back there from its second turn as it took between the two turns.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: setup, description: "Sets up a general cubic with a sensible choice of time or position (e.g. the first turn at t = 0 and x = 0)", points: 1, dimension: proof }
+          - { id: rest, description: "Uses that the particle is at rest at both turns", points: 2, dimension: reasoning }
+          - { id: solve, description: "Finds the time when it is back at the first position", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Compares the two times and concludes for every cubic, not just an example", points: 1, dimension: proof }
+  solution: |
+    Start the clock at the first turn, and measure displacement from the place where it happens. This changes no time gaps and no distances. Let the second turn be at time $T$, so $T = q - p$. Then
+    $$x = at^3 + bt^2 + ct + d, \qquad v = 3at^2 + 2bt + c, \qquad a \ne 0.$$
+
+    **At the first turn,** $t = 0$: $x = 0$ gives $d = 0$, and $v = 0$ gives $c = 0$. So $x = at^3 + bt^2$ and $v = 3at^2 + 2bt = t(3at + 2b)$.
+
+    **At the second turn,** $t = T$ and $v = 0$. Since $T \ne 0$, $3aT + 2b = 0$, so
+    $$b = -\frac{3aT}{2}.$$
+
+    **Back at the first place,** $x = 0$ with $t > 0$:
+    $$at^3 + bt^2 = t^2(at + b) = 0, \qquad \text{so} \qquad t = -\frac{b}{a} = \frac{3T}{2}.$$
+
+    So it is back at time $\dfrac{3T}{2}$ after the first turn. That is $\dfrac{3T}{2} - T = \dfrac{T}{2}$ after the second turn. The time between the turns was $T$, so coming back takes exactly half as long.
+
+- id: meth.differentiation.motion.average-of-first-and-last
+  title: "Averaging the First and Last Velocities"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    A student finds average velocities by averaging the velocity at the start of the time interval and the velocity at the end:
+    $$\text{average velocity} = \frac{v(\text{start}) + v(\text{end})}{2}.$$
+
+    A particle's displacement $x(t)$ is a polynomial in $t$. Prove that the student's method is correct for *every* time interval exactly when the polynomial has degree 2 or less.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: quadratic, description: "Takes a general polynomial of degree 2 or less and a general interval from p to q", points: 1, dimension: proof }
+          - { id: works, description: "Shows both sides equal a(p + q) + b", points: 1, dimension: reasoning }
+          - { id: choose, description: "For the other direction, assumes the method works for every interval and picks useful ones (e.g. from 0 to t)", points: 1, dimension: proof }
+          - { id: compare, description: "Turns this into an equation between polynomials and compares coefficients of tⁿ⁻¹", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Deduces that every coefficient with n ≥ 3 is 0, and concludes", points: 1, dimension: proof }
+  solution: |
+    **Degree 2 or less works.** Let $x = at^2 + bt + c$, where $a$ and $b$ may be 0, so $v = 2at + b$. From $t = p$ to $t = q$ the average velocity is
+    $$\frac{(aq^2 + bq + c) - (ap^2 + bp + c)}{q - p} = \frac{a(q - p)(q + p) + b(q - p)}{q - p} = a(p + q) + b.$$
+
+    The student's method gives $\dfrac{(2ap + b) + (2aq + b)}{2} = a(p + q) + b$. These are equal for every interval.
+
+    **Nothing else works.** Suppose the method is correct for every interval, and let
+    $$x(t) = c_0 + c_1t + c_2t^2 + \cdots + c_nt^n.$$
+
+    In particular it is correct for the interval from 0 to $t$, for every $t > 0$. The average velocity is
+    $$\frac{x(t) - x(0)}{t} = c_1 + c_2t + c_3t^2 + \cdots + c_nt^{n-1}.$$
+
+    Since $v(0) = c_1$, the student's method gives
+    $$\frac{c_1 + \left(c_1 + 2c_2t + 3c_3t^2 + \cdots + nc_nt^{n-1}\right)}{2} = c_1 + \frac{2c_2}{2}t + \frac{3c_3}{2}t^2 + \cdots + \frac{nc_n}{2}t^{n-1}.$$
+
+    These polynomials are equal for every $t > 0$, so their coefficients match. For each power $k \ge 2$,
+    $$c_k = \frac{kc_k}{2}, \qquad \text{so} \qquad (k - 2)c_k = 0.$$
+
+    For $k \ge 3$ this makes $c_k = 0$. So $x(t) = c_0 + c_1t + c_2t^2$, which has degree 2 or less.
