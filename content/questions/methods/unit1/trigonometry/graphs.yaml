@@ -1,0 +1,1014 @@
+# Graphs of sin, cos and tan: amplitude, period, phase shifts and finding the equation (1.3.9 to 1.3.12).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.trigonometry.graphs.amplitude-and-period
+  title: "Amplitude and Period from an Equation"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1100
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { a: 5, b: 4, e: '5\sin 4x', A: 5, P: '\frac{\pi}{2}' }
+    - { a: -3, b: '\frac{1}{2}', e: '-3\cos\frac{x}{2}', A: 3, P: '4 \pi' }
+    - { a: 2, b: 3, e: '2\cos 3x', A: 2, P: '\frac{2 \pi}{3}' }
+    - { a: -7, b: 6, e: '-7\sin 6x', A: 7, P: '\frac{\pi}{3}' }
+  stem: |
+    Consider the graph of $y = {{e}}$.
+  parts:
+    - id: a
+      prompt: |
+        What is its amplitude?
+      rating: 1080
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        What is its period, in radians?
+      rating: 1100
+      answer: { type: numeric, key: '{{P}}', form: [exact] }
+  solution: |
+    **(a)** The amplitude is the size of the number in front, without its sign: ${{A}}$.
+
+    **(b)** The number multiplying $x$ is ${{b}}$. The period is $\dfrac{2\pi}{b} = 2\pi \div {{b}} = {{P}}$.
+  verify: |
+    def answers(a, b, **k):
+        b = Rational(str(b).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        x = symbols("x", real=True)
+        return {"a": abs(a), "b": periodicity(sin(b * x), x)}
+
+- id: meth.trigonometry.graphs.range-of-a-raised-wave
+  title: "The Range of a Raised Wave"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1160
+  responseSkills: { calculation: 1150, reasoning: 1160 }
+  variants:
+    - { a: 4, d: 1, e: '4\cos x + 1', A: 4, L: -3, H: 5, D: '+ 1' }
+    - { a: 3, d: -5, e: '3\sin 2x - 5', A: 3, L: -8, H: -2, D: '- 5' }
+    - { a: -2, d: 6, e: '-2\cos 3x + 6', A: 2, L: 4, H: 8, D: '+ 6' }
+    - { a: -5, d: -2, e: '-5\sin x - 2', A: 5, L: -7, H: 3, D: '- 2' }
+  stem: |
+    Find the range of $y = {{e}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '[{{L}}, {{H}}]' }
+  solution: |
+    The first part, before the ${{D}}$, goes from $-{{A}}$ to ${{A}}$. The ${{D}}$ moves every height, so the least value is $-{{A}} {{D}} = {{L}}$ and the greatest is ${{A}} {{D}} = {{H}}$.
+
+    The range is ${{L}} \le y \le {{H}}$.
+  verify: |
+    def answers(a, d, **k):
+        t = symbols("t", real=True)
+        return {"a": imageset(Lambda(t, a * t + d), Interval(-1, 1))}
+
+- id: meth.trigonometry.graphs.where-tan-breaks
+  title: "Zeros and Breaks of the tan Graph"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1190
+  responseSkills: { calculation: 1180, reasoning: 1190 }
+  variants:
+    - { l: '0', h: '2\pi', L: 0, H: 2, a: '0', b: '\pi', c: '2\pi', d: '\frac{\pi}{2}', e: '\frac{3\pi}{2}' }
+    - { l: '-\pi', h: '\pi', L: -1, H: 1, a: '-\pi', b: '0', c: '\pi', d: '-\frac{\pi}{2}', e: '\frac{\pi}{2}' }
+    - { l: '\pi', h: '3\pi', L: 1, H: 3, a: '\pi', b: '2\pi', c: '3\pi', d: '\frac{3\pi}{2}', e: '\frac{5\pi}{2}' }
+  stem: |
+    Consider the graph of $y = \tan x$ for ${{l}} \le x \le {{h}}$.
+  parts:
+    - id: a
+      prompt: |
+        Where does it cross the $x$-axis? Give the $x$-values.
+      rating: 1160
+      answer: { type: set, key: ['{{a}}', '{{b}}', '{{c}}'] }
+    - id: b
+      prompt: |
+        At which values of $x$ does it have vertical asymptotes?
+      rating: 1190
+      answer: { type: set, key: ['{{d}}', '{{e}}'] }
+  solution: |
+    Use $\tan x = \dfrac{\sin x}{\cos x}$.
+
+    **(a)** $\tan x = 0$ where $\sin x = 0$, at the multiples of $\pi$: $x = {{a}}$, ${{b}}$ and ${{c}}$.
+
+    **(b)** $\tan x$ isn't defined where $\cos x = 0$, halfway between the zeros: $x = {{d}}$ and $x = {{e}}$.
+  verify: |
+    def answers(L, H, **k):
+        t = [Rational(n, 2) for n in range(2 * L, 2 * H + 1)]
+        return {"a": [v * pi for v in t if sin(v * pi) == 0], "b": [v * pi for v in t if cos(v * pi) == 0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.trigonometry.graphs.number-from-a-period
+  title: "Finding b from the Period"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1270
+  responseSkills: { calculation: 1260, reasoning: 1270 }
+  variants:
+    - { P: '\frac{2 \pi}{3}', Q: '\frac{\pi}{4}', b: 3, c: 4 }
+    - { P: '4 \pi', Q: '3 \pi', b: '\frac{1}{2}', c: '\frac{1}{3}' }
+    - { P: 8, Q: 5, b: '\frac{\pi}{4}', c: '\frac{\pi}{5}' }
+    - { P: '\frac{\pi}{5}', Q: 2, b: 10, c: '\frac{\pi}{2}' }
+  stem: |
+    In both equations, $b > 0$.
+  parts:
+    - id: a
+      prompt: |
+        The graph of $y = \sin bx$ has a period of ${{P}}$. Find $b$.
+      rating: 1240
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: b
+      prompt: |
+        The graph of $y = \tan bx$ has a period of ${{Q}}$. Find $b$.
+      rating: 1270
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+  solution: |
+    **(a)** The sine graph repeats after $\dfrac{2\pi}{b}$, so $b = 2\pi \div {{P}} = {{b}}$.
+
+    **(b)** The tangent graph repeats after $\dfrac{\pi}{b}$, because $\tan x$ has a period of $\pi$. So $b = \pi \div {{Q}} = {{c}}$.
+  verify: |
+    def answers(P, Q, **k):
+        q = lambda s: sympify(str(s).replace("\\frac{", "(").replace("}{", ")/(").replace("}", ")").replace(" \\pi", "*pi").replace("\\pi", "pi"))
+        b = symbols("b", positive=True)
+        return {"a": solve(q(P) * b - 2 * pi, b)[0], "b": solve(q(Q) * b - pi, b)[0]}
+
+- id: meth.trigonometry.graphs.first-highest-point
+  title: "The First Highest Point After a Shift"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1310
+  responseSkills: { calculation: 1300, reasoning: 1310 }
+  variants:
+    - { a: 3, c: '\frac{\pi}{3}', X: 'x - \frac{\pi}{3}', w: 'right', d: '\frac{\pi}{3}', m: '\frac{5 \pi}{6}', op: '+' }
+    - { a: 2, c: '-\frac{\pi}{6}', X: 'x + \frac{\pi}{6}', w: 'left', d: '\frac{\pi}{6}', m: '\frac{\pi}{3}', op: '-' }
+    - { a: 5, c: '\frac{\pi}{4}', X: 'x - \frac{\pi}{4}', w: 'right', d: '\frac{\pi}{4}', m: '\frac{3 \pi}{4}', op: '+' }
+    - { a: 4, c: '-\frac{\pi}{3}', X: 'x + \frac{\pi}{3}', w: 'left', d: '\frac{\pi}{3}', m: '\frac{\pi}{6}', op: '-' }
+  stem: |
+    Find the coordinates of the first highest point of the graph of $y = {{a}}\sin\left({{X}}\right)$ with $x > 0$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: point, label: 'Point', element: point, key: ['({{m}}, {{a}})'] }
+  solution: |
+    The first highest point of $y = {{a}}\sin x$ with $x > 0$ is $\left(\dfrac{\pi}{2}, {{a}}\right)$.
+
+    This graph is the same one moved ${{d}}$ to the {{w}}. So the point moves to
+    $$x = \frac{\pi}{2} {{op}} {{d}} = {{m}}.$$
+
+    The point is $\left({{m}}, {{a}}\right)$.
+  verify: |
+    def answers(a, c, **k):
+        c = sympify(str(c).replace("\\frac{\\pi}{", "pi/").replace("}", ""))
+        x = symbols("x", real=True)
+        t = [c + pi / 2 + 2 * pi * n for n in range(-2, 3)]
+        m = min(v for v in t if v > 0)
+        return {"a": [Tuple(m, a * sin(m - c))]}
+
+- id: meth.trigonometry.graphs.same-graph-different-name
+  title: "The Same Wave Under Different Names"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1370
+  responseSkills: { reasoning: 1370 }
+  stem: |
+    Which of these have exactly the same graph as $y = \cos x$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = \sin\left(x + \dfrac{\pi}{2}\right)$' }
+        - { id: b, text: '$y = \sin\left(x - \dfrac{\pi}{2}\right)$' }
+        - { id: c, text: '$y = \cos(x + 2\pi)$' }
+        - { id: d, text: '$y = \cos(-x)$' }
+        - { id: e, text: '$y = -\cos(x - \pi)$' }
+        - { id: f, text: '$y = -\sin\left(x + \dfrac{\pi}{2}\right)$' }
+      answer: { type: multi-select, key: [a, c, d, e] }
+  solution: |
+    Follow the highest point of $y = \cos x$ at $(0, 1)$. A matching graph must also start at height 1 and then go down.
+
+    - (a) The sine graph moved $\dfrac{\pi}{2}$ to the left. Its highest point moves from $\dfrac{\pi}{2}$ to 0. It matches.
+    - (b) Moved to the right instead. At $x = 0$ the height is $-1$. No.
+    - (c) A move of one full period changes nothing. It matches.
+    - (d) The cosine graph is symmetrical about the $y$-axis, so a reflection in this axis changes nothing. It matches.
+    - (e) A move of $\pi$ turns every height into its negative, and the minus sign turns it back. It matches.
+    - (f) This is (a) turned upside down. At $x = 0$ the height is $-1$. No.
+
+- id: meth.trigonometry.graphs.read-three-numbers
+  title: "Reading a, b and d from a Wave"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1380
+  responseSkills: { calculation: 1360, reading: 1380, reasoning: 1370 }
+  variants:
+    - { a: 2, n: 4, d: 1, b: '\frac{\pi}{2}', hi: 3, lo: -1, q: 1, q3: 3, h: 2, _f: '2.0sin(2pi*x/4) + 1', _view: '-0.32, 5.80, -1.90, 3.90', _H: '1.0, 3.0', _L: '3.0, -1.0', _dom: '0, 5.40' }
+    - { a: 3, n: 6, d: -1, b: '\frac{\pi}{3}', hi: 2, lo: -4, q: '\frac{3}{2}', q3: '\frac{9}{2}', h: 3, _f: '3.0sin(2pi*x/6) + -1', _view: '-0.48, 8.70, -4.90, 2.90', _H: '1.5, 2.0', _L: '4.5, -4.0', _dom: '0, 8.10' }
+    - { a: '\frac{3}{2}', n: 8, d: 2, b: '\frac{\pi}{4}', hi: '\frac{7}{2}', lo: '\frac{1}{2}', q: 2, q3: 6, h: 4, _f: '1.5sin(2pi*x/8) + 2', _view: '-0.64, 11.60, -0.40, 4.40', _H: '2.0, 3.5', _L: '6.0, 0.5', _dom: '0, 10.80' }
+    - { a: 2, n: 12, d: -1, b: '\frac{\pi}{6}', hi: 1, lo: -3, q: 3, q3: 9, h: 6, _f: '2.0sin(2pi*x/12) + -1', _view: '-0.96, 17.40, -3.90, 1.90', _H: '3.0, 1.0', _L: '9.0, -3.0', _dom: '0, 16.20' }
+  stem: |
+    The graph shows $y = a\sin bx + d$, where $a$ and $b$ are positive. Its first highest point is $({{q}}, {{hi}})$ and the next lowest point is $({{q3}}, {{lo}})$.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 340
+    axes: { x: x, y: y }
+    alt: "A sine wave with its first highest point and next lowest point marked"
+    points: { H: [{{_H}}], L: [{{_L}}] }
+    draw:
+      - { type: function, fn: '{{_f}}', domain: [{{_dom}}], color: accent }
+      - { type: point, at: H, label: '({{q}}, {{hi}})', pos: n }
+      - { type: point, at: L, label: '({{q3}}, {{lo}})', pos: s }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $b =$
+      rating: 1380
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: c
+      prompt: |
+        $d =$
+      rating: 1290
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **a and d.** The mean line is halfway between the highest and lowest heights: $d = \dfrac{ {{hi}} + ({{lo}})}{2} = {{d}}$. The amplitude is the distance from the mean line to the highest point: $a = {{hi}} - ({{d}}) = {{a}}$.
+
+    **b.** From a highest point to the next lowest point is half a period: ${{q3}} - {{q}} = {{h}}$. So the period is ${{n}}$, and
+    $$b = \frac{2\pi}{ {{n}} } = {{b}}.$$
+  verify: |
+    def answers(q, q3, hi, lo, **k):
+        r = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        q, q3, hi, lo = map(r, (q, q3, hi, lo))
+        a, d = (hi - lo) / 2, (hi + lo) / 2
+        b = pi / (q3 - q)
+        assert a * sin(b * q) + d == hi and a * sin(b * q3) + d == lo
+        return {"a": a, "b": b, "c": d}
+
+- id: meth.trigonometry.graphs.why-cos-is-a-shifted-sin
+  title: "Why the cos Graph Is a Shifted sin Graph"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1390
+  responseSkills: { reasoning: 1390, clarity: 1350, precision: 1340 }
+  stem: |
+    Use the unit circle to explain why the graph of $y = \cos x$ is the graph of $y = \sin x$ moved sideways. State the distance and the direction.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: circle, description: "Uses the unit circle to show that cos x is the height after another quarter turn, cos x = sin(x + π/2)", points: 1, dimension: reasoning }
+          - { id: shift, description: "Explains why replacing x with x + π/2 moves a graph to the left", points: 1, dimension: clarity }
+          - { id: state, description: "States the distance π/2 and the direction left (or an equivalent, such as 3π/2 to the right)", points: 1, dimension: precision }
+  solution: |
+    At the angle $x$, the point on the unit circle is $P(\cos x, \sin x)$. Turn it another quarter turn, $\dfrac{\pi}{2}$, counterclockwise. The distance that $P$ had to the right becomes the new height. The new height is $\sin\left(x + \dfrac{\pi}{2}\right)$, and the old distance to the right was $\cos x$, so
+    $$\cos x = \sin\left(x + \frac{\pi}{2}\right).$$
+
+    So the cosine graph has at $x$ the height that the sine graph has at $x + \dfrac{\pi}{2}$, which is further to the right. Every height appears $\dfrac{\pi}{2}$ earlier.
+
+    The graph of $y = \cos x$ is the graph of $y = \sin x$ moved $\dfrac{\pi}{2}$ units to the left.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.trigonometry.graphs.negative-amplitude-number
+  title: "When a Is Negative"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1400
+  responseSkills: { calculation: 1390, reasoning: 1400 }
+  variants:
+    - { a: -4, d: 3, L: -1, H: 7, A: 4, LL: '(-1)', aa: '(-4)', D: '+ 3' }
+    - { a: -6, d: -1, L: -7, H: 5, A: 6, LL: '(-7)', aa: '(-6)', D: '- 1' }
+    - { a: -2, d: 5, L: 3, H: 7, A: 2, LL: '3', aa: '(-2)', D: '+ 5' }
+    - { a: -5, d: 0, L: -5, H: 5, A: 5, LL: '(-5)', aa: '(-5)', D: '+ 0' }
+  stem: |
+    The graph of $y = a\cos x + d$ has the range ${{L}} \le y \le {{H}}$, and $a < 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the $y$-intercept.
+      rating: 1400
+      answer: { type: numeric, key: '{{L}}' }
+  solution: |
+    **(a)** The amplitude is half the distance from the lowest height to the highest:
+    $$\frac{ {{H}} - {{LL}} }{2} = {{A}}.$$
+
+    The amplitude is the size of $a$. Since $a < 0$, $a = {{a}}$.
+
+    **(b)** The mean line is halfway between the two heights, at $d = \dfrac{ {{H}} + {{LL}} }{2} = {{d}}$. At $x = 0$, $\cos x = 1$, so
+    $$y = {{aa}} \times 1 {{D}} = {{L}}.$$
+
+    Because $a$ is negative, the graph starts at its lowest point.
+  verify: |
+    def answers(L, H, **k):
+        a, d = symbols("a d", real=True)
+        s = solve([d + a - L, d - a - H], [a, d])
+        assert s[a] < 0
+        return {"a": s[a], "b": s[a] * cos(0) + s[d]}
+
+- id: meth.trigonometry.graphs.how-many-peaks
+  title: "Counting the Peaks"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { b: 5, N: 2, H: 2, c: 5, f: 5, bn: 10, cz: 11, t: 'There are exactly 5 periods, each with one highest point' }
+    - { b: 3, N: 4, H: 4, c: 6, f: 6, bn: 12, cz: 13, t: 'There are exactly 6 periods, each with one highest point' }
+    - { b: 7, N: 1, H: '', c: 4, f: '\frac{7}{2}', bn: 7, cz: 8, t: 'This is 3 full periods and half of another. Each full period has one highest point, and the last half, which goes up and back down to 0, has one more' }
+    - { b: 4, N: 3, H: 3, c: 6, f: 6, bn: 12, cz: 13, t: 'There are exactly 6 periods, each with one highest point' }
+  stem: |
+    Consider the graph of $y = \sin {{b}}x$ for $0 \le x \le {{H}}\pi$.
+  parts:
+    - id: a
+      prompt: |
+        How many highest points does it have?
+      rating: 1390
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        How many times does it meet the $x$-axis?
+      rating: 1410
+      answer: { type: numeric, key: '{{cz}}' }
+  solution: |
+    One period is $\dfrac{2\pi}{ {{b}} }$. The number of periods in ${{H}}\pi$ is ${{H}}\pi \div \dfrac{2\pi}{ {{b}} } = {{f}}$.
+
+    **(a)** {{t}}. So there are ${{c}}$.
+
+    **(b)** The graph meets the $x$-axis every half period, which is every $\dfrac{\pi}{ {{b}} }$. There are ${{H}}\pi \div \dfrac{\pi}{ {{b}} } = {{bn}}$ of these steps. Counting both ends, there are ${{bn}} + 1 = {{cz}}$ meeting points.
+  verify: |
+    def answers(b, N, **k):
+        top = [n for n in range(0, 400) if (Rational(1, 2) + 2 * n) / b <= N]
+        zero = [n for n in range(0, 400) if Rational(n, b) <= N]
+        return {"a": len(top), "b": len(zero)}
+
+- id: meth.trigonometry.graphs.factor-before-shifting
+  title: "Factorize Before You Shift"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { b: 2, c: '\frac{\pi}{3}', s: '\frac{\pi}{6}', P: '\pi', l: '\frac{5 \pi}{6}' }
+    - { b: 3, c: '\frac{\pi}{2}', s: '\frac{\pi}{6}', P: '\frac{2 \pi}{3}', l: '\frac{\pi}{2}' }
+    - { b: 4, c: '\pi', s: '\frac{\pi}{4}', P: '\frac{\pi}{2}', l: '\frac{\pi}{4}' }
+    - { b: 2, c: '\frac{3 \pi}{4}', s: '\frac{3 \pi}{8}', P: '\pi', l: '\frac{5 \pi}{8}' }
+  stem: |
+    The graph of $y = \sin\left({{b}}x - {{c}}\right)$ is the graph of $y = \sin {{b}}x$ moved to the right.
+  parts:
+    - id: a
+      prompt: |
+        What is the shortest distance it could have been moved?
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+    - id: b
+      prompt: |
+        Moving $y = \sin {{b}}x$ to the **left** can also give this graph. What is the shortest distance to the left?
+      rating: 1420
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+  solution: |
+    **(a)** A move of $s$ to the right replaces $x$ with $x - s$. So take the {{b}} out as a factor:
+    $$\sin\left({{b}}x - {{c}}\right) = \sin {{b}}\left(x - {{s}}\right).$$
+
+    The distance is ${{s}}$, not ${{c}}$.
+
+    **(b)** The period is $\dfrac{2\pi}{ {{b}} } = {{P}}$, and a move of one full period changes nothing. So a move of ${{s}}$ to the right gives the same graph as a move of
+    $${{P}} - {{s}} = {{l}}$$
+    to the left.
+  verify: |
+    def answers(b, c, **k):
+        c = sympify(str(c).replace("\\frac{", "(").replace("}{", ")/(").replace("}", ")").replace(" \\pi", "*pi").replace("\\pi", "pi"))
+        P = 2 * pi / b
+        shifts = [(c + 2 * pi * n) / b for n in range(-4, 5)]
+        return {"a": min(s for s in shifts if s > 0), "b": min(-s for s in shifts if s < 0)}
+
+- id: meth.trigonometry.graphs.tan-through-a-point
+  title: "A tan Graph Through a Point"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { a: 5, b: 2, p: '\frac{\pi}{8}', v: 5, g: '\frac{\pi}{4}', P: '\frac{\pi}{2}', h: '\frac{\pi}{4}' }
+    - { a: 3, b: '\frac{1}{2}', p: '\frac{\pi}{2}', v: 3, g: '\pi', P: '2 \pi', h: '\frac{\pi}{4}' }
+    - { a: -4, b: 3, p: '\frac{\pi}{12}', v: -4, g: '\frac{\pi}{6}', P: '\frac{\pi}{3}', h: '\frac{\pi}{4}' }
+    - { a: 2, b: '\frac{2}{3}', p: '\frac{3 \pi}{8}', v: 2, g: '\frac{3 \pi}{4}', P: '\frac{3 \pi}{2}', h: '\frac{\pi}{4}' }
+  stem: |
+    The graph of $y = a\tan bx$, where $b > 0$, has vertical asymptotes at $x = {{g}}$ and $x = -{{g}}$, with none between them. It passes through $\left({{p}}, {{v}}\right)$.
+  parts:
+    - id: a
+      prompt: |
+        Find $b$.
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        Find $a$.
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The distance between neighboring asymptotes is one period, $2 \times {{g}} = {{P}}$. The period of $\tan bx$ is $\dfrac{\pi}{b}$, so
+    $$b = \pi \div {{P}} = {{b}}.$$
+
+    **(b)** Substitute the point. $bx = {{b}} \times {{p}} = {{h}}$, so
+    $${{v}} = a\tan\frac{\pi}{4} = a \times 1, \qquad a = {{a}}.$$
+  verify: |
+    def answers(g, p, v, **k):
+        q = lambda s: sympify(str(s).replace("\\frac{", "(").replace("}{", ")/(").replace("}", ")").replace(" \\pi", "*pi").replace("\\pi", "pi"))
+        b = pi / (2 * q(g))
+        return {"a": b, "b": v / tan(b * q(p))}
+
+- id: meth.trigonometry.graphs.clear-of-the-axis
+  title: "Waves That Touch or Miss the Axis"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { a: 3, k: 2, K: '+ 2', l: -5, h: 1, b: 2 }
+    - { a: 5, k: 3, K: '+ 3', l: -8, h: 2, b: 4 }
+    - { a: 4, k: -1, K: '- 1', l: -3, h: 5, b: 3 }
+    - { a: 7, k: -2, K: '- 2', l: -5, h: 9, b: 5 }
+  stem: |
+    The graph of $y = {{a}}\sin {{b}}x + p {{K}}$ depends on the constant $p$.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $p$ does it touch the $x$-axis without crossing it?
+      rating: 1420
+      answer: { type: set, key: ['{{l}}', '{{h}}'] }
+    - id: b
+      prompt: |
+        For which values of $p$ does it cross the $x$-axis?
+      rating: 1430
+      answer: { type: interval, variable: p, key: '({{l}}, {{h}})' }
+  solution: |
+    The mean line is $y = p {{K}}$ and the amplitude is {{a}}. So the heights go from $p {{K}} - {{a}}$ to $p {{K}} + {{a}}$. The {{b}} changes only the period.
+
+    **(a)** The graph touches the axis when its lowest or highest height is exactly 0. So $p {{K}} = {{a}}$ or $p {{K}} = -{{a}}$, which gives $p = {{h}}$ or $p = {{l}}$.
+
+    **(b)** It crosses when the axis is strictly between the lowest and highest heights: $-{{a}} < p {{K}} < {{a}}$, so ${{l}} < p < {{h}}$.
+  verify: |
+    def answers(a, k, **z):
+        p = symbols("p", real=True)
+        lo, hi = solve(p + k + a, p)[0], solve(p + k - a, p)[0]
+        return {"a": [lo, hi], "b": Interval.open(lo, hi)}
+
+- id: meth.trigonometry.graphs.from-peak-to-trough
+  title: "The Distance from a Peak to a Trough"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { a: 3, n: 8, b: '\frac{\pi}{4}', h: 4, v: 6, D: '2 \sqrt{13}', B: '\frac{\pi x}{4}' }
+    - { a: 4, n: 12, b: '\frac{\pi}{6}', h: 6, v: 8, D: 10, B: '\frac{\pi x}{6}' }
+    - { a: 6, n: 10, b: '\frac{\pi}{5}', h: 5, v: 12, D: 13, B: '\frac{\pi x}{5}' }
+    - { a: 2, n: 6, b: '\frac{\pi}{3}', h: 3, v: 4, D: 5, B: '\frac{\pi x}{3}' }
+  stem: |
+    $P$ is a highest point on the graph of $y = {{a}}\sin {{B}}$, and $Q$ is the next lowest point after $P$. Find the exact distance $PQ$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{D}}', form: [exact] }
+  solution: |
+    The number multiplying $x$ is ${{b}}$, so the period is $2\pi \div {{b}} = {{n}}$.
+
+    From $P$ to $Q$ is half a period across, which is ${{h}}$. The height falls from ${{a}}$ to $-{{a}}$, which is ${{v}}$. By Pythagoras,
+    $$PQ = \sqrt{ {{h}}^2 + {{v}}^2} = {{D}}.$$
+  verify: |
+    def answers(a, n, **k):
+        f = lambda t: a * sin(2 * pi * t / n)
+        p, q = Rational(n, 4), Rational(3 * n, 4)
+        return {"a": sqrt((q - p)**2 + (f(q) - f(p))**2)}
+
+- id: meth.trigonometry.graphs.sine-form-of-a-cosine
+  title: "Writing a cos Wave as a sin Wave"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { a: 2, b: 3, s: '\frac{\pi}{6}', t: '\frac{\pi}{2}', P: '\frac{2 \pi}{3}', q: '\frac{\pi}{6}' }
+    - { a: 5, b: 2, s: '\frac{\pi}{4}', t: '\frac{3 \pi}{4}', P: '\pi', q: '\frac{\pi}{4}' }
+    - { a: 3, b: 4, s: '\frac{\pi}{8}', t: '\frac{3 \pi}{8}', P: '\frac{\pi}{2}', q: '\frac{\pi}{8}' }
+    - { a: 4, b: 6, s: '\frac{\pi}{12}', t: '\frac{\pi}{4}', P: '\frac{\pi}{3}', q: '\frac{\pi}{12}' }
+  stem: |
+    The graph of $y = {{a}}\cos {{b}}x$ is also the graph of each equation below. In both, $c$ is the least positive number that works.
+  parts:
+    - id: a
+      prompt: |
+        $y = {{a}}\sin {{b}}(x + c)$. Find $c$.
+      rating: 1440
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+    - id: b
+      prompt: |
+        $y = -{{a}}\sin {{b}}(x + c)$. Find $c$.
+      rating: 1470
+      answer: { type: numeric, key: '{{t}}', form: [exact] }
+  solution: |
+    The period is $\dfrac{2\pi}{ {{b}} } = {{P}}$. The cosine graph has a highest point at $x = 0$.
+
+    **(a)** $y = {{a}}\sin {{b}}x$ has its first highest point a quarter of a period after 0, at $x = {{q}}$. Move the graph left by this much: $c = {{s}}$.
+
+    **(b)** $y = -{{a}}\sin {{b}}x$ is upside down, so its first highest point comes after three quarters of a period, at $x = {{t}}$. Move the graph left by this much: $c = {{t}}$.
+  verify: |
+    def answers(b, **k):
+        # quarter periods: test each multiple of π/(2b)
+        c = [pi * n / (2 * b) for n in range(1, 5)]
+        x = [Rational(1, 7), Rational(3, 5), Rational(9, 4)]
+        same = lambda s, v: all(abs(N(cos(b * t) - s * sin(b * (t + v)), 20)) < 1e-15 for t in x)
+        return {"a": [v for v in c if same(1, v)][0], "b": [v for v in c if same(-1, v)][0]}
+
+- id: meth.trigonometry.graphs.lowest-then-highest
+  title: "From a Lowest Point to the Next Highest"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1500 }
+  variants:
+    - { p: '\frac{\pi}{3}', q: '\frac{5 \pi}{6}', lo: -1, hi: 5, h: '\frac{\pi}{2}', P: '\pi', b: 2, a: 3, d: 2, c: '\frac{5 \pi}{6}', LL: '(-1)' }
+    - { p: '\frac{\pi}{6}', q: '\frac{\pi}{2}', lo: 2, hi: 8, h: '\frac{\pi}{3}', P: '\frac{2 \pi}{3}', b: 3, a: 3, d: 5, c: '\frac{\pi}{2}', LL: '2' }
+    - { p: '\frac{\pi}{4}', q: '\frac{5 \pi}{4}', lo: -7, hi: 1, h: '\pi', P: '2 \pi', b: 1, a: 4, d: -3, c: '\frac{5 \pi}{4}', LL: '(-7)' }
+    - { p: '\frac{\pi}{12}', q: '\frac{\pi}{3}', lo: -4, hi: -2, h: '\frac{\pi}{4}', P: '\frac{\pi}{2}', b: 4, a: 1, d: -3, c: '\frac{\pi}{3}', LL: '(-4)' }
+  stem: |
+    A graph has the equation $y = a\cos b(x - c) + d$, where $a > 0$ and $b > 0$, and $c$ is the least positive number that works. It has a lowest point at $\left({{p}}, {{lo}}\right)$, and the next highest point after it is $\left({{q}}, {{hi}}\right)$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      rating: 1330
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $b =$
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        $c =$
+      rating: 1500
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+    - id: d
+      prompt: |
+        $d =$
+      rating: 1330
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **a and d.** The mean line is halfway between the heights: $d = \dfrac{ {{hi}} + {{LL}} }{2} = {{d}}$. The amplitude is half the difference: $a = \dfrac{ {{hi}} - {{LL}} }{2} = {{a}}$.
+
+    **b.** From a lowest point to the next highest point is half a period:
+    $${{q}} - {{p}} = {{h}}, \qquad \text{so the period is } {{P}} \text{ and } b = 2\pi \div {{P}} = {{b}}.$$
+
+    **c.** $y = a\cos bx + d$ has a highest point at $x = 0$. Moving it $c$ to the right puts a highest point at $x = c$. There is one at ${{q}}$. The one before it is a whole period earlier, at ${{q}} - {{P}}$, which isn't positive. So $c = {{c}}$.
+  verify: |
+    def answers(p, q, lo, hi, **k):
+        f = lambda s: sympify(str(s).replace("\\frac{", "(").replace("}{", ")/(").replace("}", ")").replace(" \\pi", "*pi").replace("\\pi", "pi"))
+        p, q = f(p), f(q)
+        a, d, b = Rational(hi - lo, 2), Rational(hi + lo, 2), pi / (q - p)
+        P = 2 * (q - p)
+        c = min(v for v in [q + n * P for n in range(-3, 2)] if v > 0)
+        assert simplify(a * cos(b * (p - c)) + d - lo) == 0 and simplify(a * cos(b * (q - c)) + d - hi) == 0
+        return {"a": a, "b": b, "c": c, "d": d}
+
+- id: meth.trigonometry.graphs.wave-and-a-line
+  title: "How Often Does a Line Meet a Wave?"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1530 }
+  variants:
+    - { k: 10, r: 3, t: 7, last: '7.85', nx: '14.14', two: 2, w: 'one more arch' }
+    - { k: 15, r: 5, t: 11, last: '14.14', nx: '20.42', two: 4, w: 'two more arches' }
+    - { k: 25, r: 7, t: 15, last: '20.42', nx: '26.70', two: 6, w: 'three more arches' }
+  stem: |
+    How many solutions does the equation $\sin x = \dfrac{x}{ {{k}} }$ have? ($x$ is in radians.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    The solutions are the $x$-values where the wave $y = \sin x$ meets the line $y = \dfrac{x}{ {{k}} }$. Sketch both.
+
+    The wave never goes above 1. The line reaches 1 at $x = {{k}}$. So for $x > 0$, all the meeting points have $x \le {{k}}$.
+
+    **Positive x.** The line is above the axis, so it can meet the wave only where the wave is above the axis too. These arches have their highest points at $\dfrac{\pi}{2}$, $\dfrac{\pi}{2} + 2\pi$, $\dfrac{\pi}{2} + 4\pi$ and so on.
+
+    - On the first arch, both graphs start at the origin, and the wave is steeper. The line meets the arch once more, on its way down.
+    - There are {{w}} with a highest point before $x = {{k}}$. The last of these is at $x \approx {{last}}$. The line cuts through each one twice, which gives ${{two}}$.
+    - The next highest point is at $x \approx {{nx}}$, where the line is already above 1.
+
+    That is $1 + {{two}} = {{r}}$ solutions with $x > 0$.
+
+    **Negative x.** Both graphs are unchanged by a half turn about the origin, so there are {{r}} more.
+
+    **Zero.** $x = 0$ is a solution. The total is $2 \times {{r}} + 1 = {{t}}$.
+  verify: |
+    def answers(k, **z):
+        import math
+        g = lambda t: math.sin(t) - t / k
+        n, h = 0, 0.001
+        t = -k - 1 + 0.00037
+        while t < k + 1:
+            if g(t) * g(t + h) < 0:
+                n += 1
+            t += h
+        return {"a": n}
+
+- id: meth.trigonometry.graphs.shift-a-tan-graph
+  title: "Moving an Asymptote into Place"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { b: 1, B: '', p: '\frac{\pi}{5}', c: '\frac{3 \pi}{10}', bp: '\frac{\pi}{5}', e: '\frac{3 \pi}{10}', z: '\frac{7 \pi}{10}', f: 'This is already between 0 and $\pi$.' }
+    - { b: 1, B: '', p: '\frac{2 \pi}{3}', c: '\frac{5 \pi}{6}', bp: '\frac{2 \pi}{3}', e: '-\frac{\pi}{6}', z: '\frac{\pi}{6}', f: 'This isn''t positive. Adding $\pi$ to the inside doesn''t change a tangent, so use $c = - \frac{\pi}{6} + \pi = \frac{5 \pi}{6}$.' }
+    - { b: 2, B: '2', p: '\frac{\pi}{3}', c: '\frac{5 \pi}{6}', bp: '\frac{2 \pi}{3}', e: '-\frac{\pi}{6}', z: '\frac{\pi}{12}', f: 'This isn''t positive. Adding $\pi$ to the inside doesn''t change a tangent, so use $c = - \frac{\pi}{6} + \pi = \frac{5 \pi}{6}$.' }
+    - { b: 2, B: '2', p: '\frac{\pi}{8}', c: '\frac{\pi}{4}', bp: '\frac{\pi}{4}', e: '\frac{\pi}{4}', z: '\frac{3 \pi}{8}', f: 'This is already between 0 and $\pi$.' }
+  stem: |
+    The graph of $y = \tan({{B}}x + c)$, where $0 < c < \pi$, has a vertical asymptote at $x = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $c$.
+      rating: 1420
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the least positive $x$ at which this graph crosses the $x$-axis.
+      rating: 1430
+      answer: { type: numeric, key: '{{z}}', form: [exact] }
+  solution: |
+    **(a)** $\tan\theta$ has vertical asymptotes at $\dfrac{\pi}{2}$ and at every multiple of $\pi$ from there. At $x = {{p}}$ the inside of the bracket is ${{bp}} + c$. Set it equal to $\dfrac{\pi}{2}$:
+    $$c = \frac{\pi}{2} - {{bp}} = {{e}}.$$
+
+    {{f}} So $c = {{c}}$.
+
+    **(b)** $\tan\theta = 0$ when $\theta$ is a multiple of $\pi$. At $x = 0$ the inside is ${{c}}$, which is between 0 and $\pi$, and it grows with $x$. So the first crossing is where the inside reaches $\pi$:
+    $${{B}}x + {{c}} = \pi, \qquad x = {{z}}.$$
+  verify: |
+    def answers(b, p, **k):
+        q = lambda s: sympify(str(s).replace("\\frac{", "(").replace("}{", ")/(").replace("}", ")").replace(" \\pi", "*pi").replace("\\pi", "pi"))
+        p = q(p)
+        c = [v for v in (pi / 2 + n * pi - b * p for n in range(-3, 4)) if 0 < v < pi]
+        assert len(c) == 1
+        x = min(v for v in ((n * pi - c[0]) / b for n in range(-3, 4)) if v > 0)
+        return {"a": c[0], "b": x}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.trigonometry.graphs.three-cuts-of-a-line
+  title: "Three Cuts Along a Horizontal Line"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1600, reading: 1560 }
+  variants:
+    - { u: 2, v: 6, w: 14, k: 7, lo: 1, T: 12, c: 4, a: 4, s: 2, LL: '1', R: 6 }
+    - { u: 1, v: 3, w: 7, k: 5, lo: -1, T: 6, c: 2, a: 4, s: 1, LL: '(-1)', R: 6 }
+    - { u: 3, v: 9, w: 21, k: 2, lo: -7, T: 18, c: 6, a: 6, s: 3, LL: '(-7)', R: 9 }
+    - { u: 4, v: 8, w: 16, k: 10, lo: 4, T: 12, c: 6, a: 4, s: 2, LL: '4', R: 6 }
+  stem: |
+    A wave has the equation $y = a\cos b(x - c) + d$, where $a > 0$. The line $y = {{k}}$ cuts it at $x = {{u}}$, $x = {{v}}$ and $x = {{w}}$, and nowhere else between them. The wave is above the line between $x = {{u}}$ and $x = {{v}}$. Its lowest height is ${{lo}}$.
+  parts:
+    - id: a
+      prompt: |
+        What is the period?
+      rating: 1500
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        At which value of $x$ between ${{u}}$ and ${{v}}$ is the wave highest?
+      rating: 1480
+      answer: { type: numeric, key: '{{c}}' }
+    - id: c
+      prompt: |
+        Find its amplitude.
+      rating: 1600
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The cuts aren't evenly spaced, because the line isn't the mean line. At $x = {{u}}$ the wave crosses the line going up, and at $x = {{v}}$ going down. It next goes up through the line at $x = {{w}}$. From one upward crossing to the next is a full period: ${{w}} - {{u}} = {{T}}$.
+
+    **(b)** The wave is symmetrical about each highest point, so this one is halfway between the two cuts, at $x = {{c}}$.
+
+    **(c)** Put the highest point at $c = {{c}}$, so $y = a\cos b(x - {{c}}) + d$ with $b = \dfrac{2\pi}{ {{T}} }$. The cut at $x = {{v}}$ is ${{s}}$ past the highest point, which is an angle of
+    $$\frac{2\pi}{ {{T}} } \times {{s}} = \frac{\pi}{3}.$$
+
+    So the height there is $a\cos\dfrac{\pi}{3} + d = \dfrac{a}{2} + d$, and this is ${{k}}$. The lowest height is $d - a = {{lo}}$. Take the second equation from the first:
+    $$\frac{a}{2} + a = {{k}} - {{LL}} = {{R}}, \qquad \frac{3a}{2} = {{R}}, \qquad a = {{a}}.$$
+  verify: |
+    def answers(u, v, w, k, lo, **z):
+        a, d = symbols("a d", positive=True)
+        T, c = w - u, Rational(u + v, 2)
+        d = symbols("d", real=True)
+        s = solve([a * cos(2 * pi * (v - c) / T) + d - k, d - a - lo], [a, d], dict=True)[0]
+        f = lambda t: s[a] * cos(2 * pi * (t - c) / T) + s[d]
+        assert f(u) == k and f(v) == k and f(w) == k
+        return {"a": T, "b": c, "c": s[a]}
+
+- id: meth.trigonometry.graphs.square-of-a-wave
+  title: "What Squaring Does to a Wave"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { b: 1, B: '', p: 3, k: 4, P: '\pi', O: '2 \pi', L: -1, H: 3 }
+    - { b: 2, B: '2', p: 5, k: 7, P: '\frac{\pi}{2}', O: '\pi', L: -2, H: 5 }
+    - { b: 3, B: '3', p: 1, k: 6, P: '\frac{\pi}{3}', O: '\frac{2 \pi}{3}', L: -5, H: 1 }
+    - { b: 4, B: '4', p: -2, k: 3, P: '\frac{\pi}{4}', O: '\frac{\pi}{2}', L: -5, H: -2 }
+  stem: |
+    Consider the graph of $y = {{p}} - {{k}}\sin^2 {{B}}x$.
+  parts:
+    - id: a
+      prompt: |
+        Find its range.
+      marks: 1
+      rating: 1480
+      answer: { type: interval, variable: y, key: '[{{L}}, {{H}}]' }
+    - id: b
+      prompt: |
+        Find its period.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{P}}', form: [exact] }
+  solution: |
+    **(a)** $\sin {{B}}x$ goes from $-1$ to 1. Its square is never negative, so it goes from 0 to 1. Therefore $y$ goes from ${{p}} - {{k}} = {{L}}$ to ${{p}} - 0 = {{H}}$.
+
+    **(b)** $\sin {{B}}x$ has a period of ${{O}}$. After half of this, its value changes to its negative. Squaring removes the sign, so $\sin^2 {{B}}x$ already repeats after half the period, ${{P}}$.
+
+    It can't repeat any sooner. $\sin^2 {{B}}x$ is 0 only where $\sin {{B}}x = 0$, and these zeros are ${{P}}$ apart. So the period is ${{P}}$.
+  verify: |
+    def answers(p, k, b, **z):
+        t = symbols("t", real=True)
+        rng = imageset(Lambda(t, p - k * t), Interval(0, 1))
+        f = lambda v: N(p - k * sin(b * v)**2, 25)
+        xs = [Rational(1, 7), Rational(3, 5), Rational(11, 9)]
+        ok = [m for m in (Rational(1, 4), Rational(1, 2), 1, 2) if all(abs(f(v + m * pi / b) - f(v)) < 1e-15 for v in xs)]
+        return {"a": rng, "b": ok[0] * pi / b}
+
+- id: meth.trigonometry.graphs.sum-of-two-waves
+  title: "When Two Waves Repeat Together"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { p: 8, q: 12, l: 24, a: 4, b: 6, m: 3, n: 2, X: 50, c: 7, fp: '\frac{25}{4}', qr: 2, why: 'Each full period has one highest point, and the last part of a period is long enough to reach another.' }
+    - { p: 6, q: 10, l: 30, a: 3, b: 5, m: 5, n: 3, X: 40, c: 7, fp: '\frac{20}{3}', qr: '\frac{3}{2}', why: 'Each full period has one highest point, and the last part of a period is long enough to reach another.' }
+    - { p: 9, q: 12, l: 36, a: '\frac{9}{2}', b: 6, m: 4, n: 3, X: 47, c: 5, fp: '\frac{47}{9}', qr: '\frac{9}{4}', why: 'Each full period has one highest point, and the last part of a period is too short to reach another.' }
+    - { p: 10, q: 14, l: 70, a: 5, b: 7, m: 7, n: 5, X: 55, c: 6, fp: '\frac{11}{2}', qr: '\frac{5}{2}', why: 'Each full period has one highest point, and the last part of a period is long enough to reach another.' }
+  stem: |
+    A machine makes two sounds at once. Together they give the graph of
+    $$y = \sin\frac{\pi x}{ {{a}} } + \cos\frac{\pi x}{ {{b}} },$$
+    where $x$ is the time in milliseconds.
+  parts:
+    - id: a
+      prompt: |
+        What are the periods of the two separate parts, in order?
+      marks: 1
+      rating: 1400
+      answer: { type: list, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        After how many milliseconds do both parts first complete a whole number of periods at the same moment?
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{l}}' }
+    - id: c
+      prompt: |
+        How many times does the first part reach its highest value for $0 \le x \le {{X}}$?
+      marks: 1
+      rating: 1570
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The period of $\sin bx$ or $\cos bx$ is $\dfrac{2\pi}{b}$. For the first part, $2\pi \div \dfrac{\pi}{ {{a}} } = {{p}}$. For the second, $2\pi \div \dfrac{\pi}{ {{b}} } = {{q}}$.
+
+    **(b)** The first part completes a period at each multiple of {{p}}, and the second at each multiple of {{q}}. The first number in both lists is their lowest common multiple, ${{l}} = {{m}} \times {{p}} = {{n}} \times {{q}}$. After {{l}} ms the whole graph starts again.
+
+    **(c)** The first part is highest a quarter of the way through each period, at $x = {{qr}}$, and then every {{p}} ms. In {{X}} ms there are ${{X}} \div {{p}} = {{fp}}$ periods. {{why}} So the answer is {{c}}.
+  verify: |
+    def answers(p, q, X, **k):
+        n = 1
+        while n % p or n % q:
+            n += 1
+        return {"a": [p, q], "b": n, "c": len([j for j in range(1000) if Rational(p, 4) + p * j <= X])}
+
+- id: meth.trigonometry.graphs.rectangle-under-an-arch
+  title: "A Doorway Under a Curved Arch"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { a: 4, L: 6, h: 2, l: 1, r: 5, w: 4, A: 8, _view: '-0.7, 6.8, -0.7, 4.8', _f: '4sin(pi*x/6)', _P: '1.0, 0', _Q: '5.0, 0', _R: '5.0, 2.0', _S: '1.0, 2.0', B: '\frac{\pi x}{6}' }
+    - { a: 6, L: 9, h: 3, l: '\frac{3}{2}', r: '\frac{15}{2}', w: 6, A: 18, _view: '-0.7, 9.8, -0.7, 6.8', _f: '6sin(pi*x/9)', _P: '1.5, 0', _Q: '7.5, 0', _R: '7.5, 3.0', _S: '1.5, 3.0', B: '\frac{\pi x}{9}' }
+    - { a: 8, L: 12, h: 4, l: 2, r: 10, w: 8, A: 32, _view: '-0.7, 12.8, -0.7, 8.8', _f: '8sin(pi*x/12)', _P: '2.0, 0', _Q: '10.0, 0', _R: '10.0, 4.0', _S: '2.0, 4.0', B: '\frac{\pi x}{12}' }
+    - { a: 5, L: 12, h: '\frac{5}{2}', l: 2, r: 10, w: 8, A: 20, _view: '-0.7, 12.8, -0.7, 5.8', _f: '5sin(pi*x/12)', _P: '2.0, 0', _Q: '10.0, 0', _R: '10.0, 2.5', _S: '2.0, 2.5', B: '\frac{\pi x}{12}' }
+  stem: |
+    An arch has the shape of the graph of $y = {{a}}\sin{{B}}$ for $0 \le x \le {{L}}$, in meters, with the ground along the $x$-axis. A rectangular doorway stands on the ground, with its top two corners on the arch. The doorway is half as high as the highest point of the arch. Find the area of the doorway.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "One arch of a sine curve above the x-axis, with a rectangle standing on the axis whose top corners are on the curve"
+    points: { P: [{{_P}}], Q: [{{_Q}}], R: [{{_R}}], S: [{{_S}}] }
+    draw:
+      - { type: function, fn: '{{_f}}', domain: [0, {{L}}], color: accent }
+      - { type: polygon, points: [P, Q, R, S] }
+    ```
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{A}}', unit: 'm^2' }
+  solution: |
+    The highest point of the arch is at height {{a}}, so the doorway is ${{h}}$ m high. The top corners are where
+    $${{a}}\sin{{B}} = {{h}}, \qquad \sin{{B}} = \frac{1}{2}.$$
+
+    On the first half of the arch, the angle is $\dfrac{\pi}{6}$, because $\sin\dfrac{\pi}{6} = \dfrac{1}{2}$. So $x = {{L}} \div 6 = {{l}}$.
+
+    The arch is symmetrical about its middle, so the other corner is the same distance from the right end: $x = {{L}} - {{l}} = {{r}}$.
+
+    The width is ${{r}} - {{l}} = {{w}}$ m, and the area is ${{w}} \times {{h}} = {{A}}$ m².
+  verify: |
+    def answers(a, L, **k):
+        x1 = asin(Rational(1, 2)) * L / pi
+        x2 = (pi - asin(Rational(1, 2))) * L / pi
+        return {"a": (x2 - x1) * a / 2}
+
+- id: meth.trigonometry.graphs.longest-possible-period
+  title: "The Longest Period That Fits"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640 }
+  variants:
+    - { p: 12, q: 9, k: 2, T: 6, b: '\frac{\pi}{3}', g: '\frac{3}{2}', tst: '$k = 1$ gives $\frac{3}{2}$, $k = 2$ gives $3$' }
+    - { p: 18, q: 15, k: 3, T: 6, b: '\frac{\pi}{3}', g: '\frac{5}{3}', tst: '$k = 1$ gives $\frac{5}{3}$, $k = 2$ gives $\frac{10}{3}$, $k = 3$ gives $5$' }
+    - { p: 20, q: 15, k: 2, T: 10, b: '\frac{\pi}{5}', g: '\frac{3}{2}', tst: '$k = 1$ gives $\frac{3}{2}$, $k = 2$ gives $3$' }
+    - { p: 30, q: 9, k: 5, T: 6, b: '\frac{\pi}{3}', g: '\frac{3}{5}', tst: '$k = 1$ gives $\frac{3}{5}$, $k = 2$ gives $\frac{6}{5}$, $k = 3$ gives $\frac{9}{5}$, $k = 4$ gives $\frac{12}{5}$, $k = 5$ gives $3$' }
+  stem: |
+    The graph of $y = \cos bx$, where $b > 0$, has a highest point at $x = {{p}}$ and a lowest point at $x = {{q}}$. (It may have others in between.)
+  parts:
+    - id: a
+      prompt: |
+        Find the longest possible period.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        Find the value of $b$ for this period.
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    Let the period be $T$. The graph of $y = \cos bx$ has a highest point at $x = 0$. So its highest points with $x > 0$ are at whole numbers of periods, and its lowest points are at half periods in between.
+
+    **(a)** There is a highest point at {{p}}, so ${{p}} = kT$ for some positive whole number $k$, and $T = \dfrac{ {{p}} }{k}$.
+
+    There is a lowest point at {{q}}, so ${{q}} \div T$ is a whole number plus a half. In other words, $2 \times {{q}} \div T$ is an odd number:
+    $$\frac{2 \times {{q}} \times k}{ {{p}} } = {{g}}k \text{ is odd}.$$
+
+    The longest period has the smallest $k$. Try values in turn: {{tst}}. The last is the first odd number, so $k = {{k}}$ and $T = {{p}} \div {{k}} = {{T}}$.
+
+    **(b)** $b = \dfrac{2\pi}{T} = {{b}}$.
+  verify: |
+    def answers(p, q, **z):
+        for k in range(1, 200):
+            b = 2 * pi * k / p
+            if cos(b * p) == 1 and cos(b * q) == -1:
+                return {"a": 2 * pi / b, "b": b}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.trigonometry.graphs.wave-and-a-parabola
+  title: "A Wave Against a Wide Parabola"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1700
+  responseSkills: { calculation: 1640, reasoning: 1700, synthesis: 1680 }
+  variants:
+    - { n: 10, q: 100, rt: 4, lf: 5, R: 9, Lf: 10, t: 20, a: 8, b: 9, c: 10, m: 9 }
+    - { n: 8, q: 64, rt: 3, lf: 4, R: 7, Lf: 8, t: 16, a: 6, b: 7, c: 8, m: 7 }
+    - { n: 20, q: 400, rt: 9, lf: 10, R: 19, Lf: 20, t: 40, a: 18, b: 19, c: 20, m: 19 }
+  stem: |
+    How many points do the graphs of $y = \sin \pi x$ and $y = \dfrac{x^2}{ {{q}} }$ have in common?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    The wave $y = \sin\pi x$ has a period of 2 and never goes above 1. The parabola is never below the axis, and it reaches height 1 at $x = \pm{{n}}$. So every common point has $-{{n}} \le x \le {{n}}$, on an arch of the wave that is above the axis.
+
+    The arches above the axis are over $0 \le x \le 1$, $2 \le x \le 3$ and so on to the right, and over $-2 \le x \le -1$, $-4 \le x \le -3$ and so on to the left. The two sides are different, so count them separately.
+
+    **An arch away from the origin.** At its two ends the wave is at 0, below the parabola. At its highest point the wave is at 1. If this point is between $-{{n}}$ and ${{n}}$, the parabola is below it. So the parabola crosses the arch twice, once on each side.
+
+    **To the right.**
+
+    - On $0 \le x \le 1$, both graphs pass through the origin. Just to the right of it the parabola is almost flat and the wave rises steeply, so the wave is above. At $x = 1$ the wave is back at 0, below the parabola. So there is one more common point.
+    - The other arches start at 2, 4, …, {{a}}, and the last ends at {{b}}. There are {{rt}} of them, with 2 points each.
+    - The next arch starts at $x = {{n}}$, where the parabola is already at height 1. There are no more.
+
+    That is $1 + 2 \times {{rt}} = {{R}}$ points.
+
+    **To the left.** The arches end at $-1$, $-3$, …, $-{{m}}$, and the last one starts at $-{{c}}$. There are {{lf}} of them, with 2 points each: ${{Lf}}$ points.
+
+    **The origin** is 1 more. The total is ${{R}} + {{Lf}} + 1 = {{t}}$.
+  verify: |
+    def answers(n, q, **z):
+        import math
+        g = lambda t: math.sin(math.pi * t) - t * t / q
+        c, h = 0, 0.0005
+        t = -n - 0.5 + 0.000137
+        while t < n + 0.5:
+            if g(t) * g(t + h) < 0:
+                c += 1
+            t += h
+        return {"a": c}
+
+- id: meth.trigonometry.graphs.no-polynomial-is-a-wave
+  title: "No Polynomial Is a Wave"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1660 }
+  stem: |
+    Calculators can find $\sin x$ very accurately with polynomials, for a limited range of $x$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that no polynomial $P(x)$ equals $\sin x$ for every real $x$.
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that such a polynomial exists", points: 1, dimension: proof }
+          - { id: property, description: "Names a property that sin x has and P can't have (e.g. infinitely many zeros, or staying between −1 and 1 forever without being constant)", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why P can't have it (e.g. a polynomial of degree n has at most n zeros, and P isn't 0 everywhere)", points: 1, dimension: clarity }
+    - id: b
+      prompt: |
+        Prove that $\sin x$ isn't equal to $\dfrac{P(x)}{Q(x)}$ either, for any two polynomials $P$ and $Q$, over all the real numbers where $Q(x) \ne 0$.
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: zeros, description: "Shows that P would be 0 at every multiple of π where Q isn't 0, and that only a finite number of these can be zeros of Q", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P would have infinitely many zeros, so P would be 0 everywhere, which is impossible", points: 1, dimension: proof }
+  solution: |
+    **(a)** Suppose that $P(x) = \sin x$ for every real $x$. The sine graph meets the $x$-axis at every multiple of $\pi$, so $P(x) = 0$ at $x = 0, \pi, 2\pi, 3\pi, \ldots$ This list never ends.
+
+    Each zero $k$ of a polynomial gives a factor $x - k$. So a polynomial of degree $n$ that isn't 0 everywhere has at most $n$ zeros. $P$ has more zeros than any number $n$, so $P(x)$ would have to be 0 for every $x$. But $P\left(\dfrac{\pi}{2}\right) = \sin\dfrac{\pi}{2} = 1$. This is a contradiction, so there is no such polynomial.
+
+    **(b)** Suppose that $\sin x = \dfrac{P(x)}{Q(x)}$ wherever $Q(x) \ne 0$. $Q$ isn't 0 everywhere, so it has only a finite number of zeros.
+
+    At a multiple of $\pi$ where $Q(x) \ne 0$, $\dfrac{P(x)}{Q(x)} = 0$, so $P(x) = 0$. There are infinitely many multiples of $\pi$, and only a finite number of them are zeros of $Q$. So $P$ still has infinitely many zeros. As in (a), $P(x)$ is then 0 for every $x$.
+
+    That would make $\sin x = 0$ wherever $Q(x) \ne 0$. But $\sin x = 1$ at $\dfrac{\pi}{2}$, $\dfrac{5\pi}{2}$, $\dfrac{9\pi}{2}$ and so on, and $Q$ can't be 0 at all of these. This is a contradiction.
+
+- id: meth.trigonometry.graphs.waves-that-never-repeat
+  title: "Two Waves That Never Repeat Together"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1790
+  responseSkills: { proof: 1790, reasoning: 1780, clarity: 1740 }
+  stem: |
+    A function $f$ is periodic if there is a positive number $T$ with $f(x + T) = f(x)$ for every real $x$. You may use the fact that $\sqrt{2}$ is irrational: it can't be written as a fraction of two integers.
+  parts:
+    - id: a
+      prompt: |
+        Let $g(x) = \cos 2x + \cos 3x$. Show that $g$ is periodic.
+      marks: 1
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: common, description: "Finds a T that works for both parts (e.g. T = 2π) and checks it", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $f(x) = \cos x + \cos\sqrt{2}x$. Prove that $f$ is not periodic.
+      marks: 4
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that f has a period T > 0 and uses it at a useful value (e.g. f(T) = f(0) = 2)", points: 1, dimension: proof }
+          - { id: both, description: "Deduces that cos T and cos √2T must both be 1, because neither can be more than 1", points: 1, dimension: reasoning }
+          - { id: multiples, description: "Writes T and √2T as whole-number multiples of 2π", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Divides to get √2 as a fraction of two integers, making clear that the denominator isn't 0, and states the contradiction", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Try $T = 2\pi$:
+    $$g(x + 2\pi) = \cos(2x + 4\pi) + \cos(3x + 6\pi) = \cos 2x + \cos 3x = g(x).$$
+
+    Both $4\pi$ and $6\pi$ are whole numbers of full turns, so this is true for every $x$. So $g$ is periodic.
+
+    **(b)** Suppose that $f$ is periodic, with $f(x + T) = f(x)$ for every $x$ and $T > 0$. Put $x = 0$:
+    $$f(T) = f(0) = \cos 0 + \cos 0 = 2.$$
+
+    So $\cos T + \cos\sqrt{2}T = 2$. A cosine is never more than 1, so the only way for two of them to add to 2 is for both to be 1.
+
+    $\cos T = 1$ only when $T$ is a whole number of full turns, so $T = 2\pi m$ for some integer $m$. Since $T > 0$, $m \ne 0$. In the same way, $\sqrt{2}T = 2\pi n$ for some integer $n$. Divide the second by the first:
+    $$\sqrt{2} = \frac{\sqrt{2}T}{T} = \frac{2\pi n}{2\pi m} = \frac{n}{m}.$$
+
+    This writes $\sqrt{2}$ as a fraction of two integers, which is impossible. So $f$ is not periodic.
