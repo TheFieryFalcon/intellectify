@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 05:20 UTC
+Claim: 2026-12-22 05:22 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -20,12 +20,12 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.differentiation.rates-of-change` | 15 | written |
 | `meth.differentiation.first-principles` | 25 | written |
 | `meth.differentiation.derivative-meaning` | 15 | written |
-| `meth.differentiation.polynomial-derivatives` | 25 | tutorial |
+| `meth.differentiation.polynomial-derivatives` | 25 | written |
 | `meth.differentiation.tangents` | 15 | written |
-| `meth.differentiation.motion` | 15 | tutorial |
+| `meth.differentiation.motion` | 15 | written |
 | `meth.differentiation.curve-sketching` | 40 | written |
-| `meth.differentiation.optimization` | 25 | tutorial |
-| `meth.differentiation.antiderivatives` | 10 | tutorial |
+| `meth.differentiation.optimization` | 25 | written |
+| `meth.differentiation.antiderivatives` | 10 | written |
 
 Then, once every skill above is written or skipped:
 

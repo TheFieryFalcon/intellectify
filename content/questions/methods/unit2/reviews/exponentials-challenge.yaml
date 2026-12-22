@@ -1,0 +1,396 @@
+# Section Challenge: Exponential functions (2.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: meth.exponentials.ch.good-year-bad-year
+  title: "Good Years and Bad Years"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-models, secondary: [meth.exponentials.index-laws] }
+  subsection: "When a model reaches a value"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1550 }
+  stem: |
+    In every odd-numbered year (years 1, 3, 5, …) a population grows by 50%. In every even-numbered year it falls by 40%.
+  parts:
+    - id: a
+      prompt: A second population starts at the same size and changes by the same percentage every year. The two are equal at the end of every even-numbered year. By what number is the second one multiplied each year? Give an exact answer.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{3\sqrt{10}}{10}', form: [exact] }
+    - id: b
+      prompt: At the end of which year is the first population below a tenth of its starting size for the first time?
+      rating: 1570
+      answer: { type: numeric, key: '44' }
+  solution: |
+    **(a)** Over two years the first population is multiplied by $1.5 \times 0.6 = 0.9$. If the second is multiplied by $m$ each year, then $m^2 = 0.9$, so
+    $$m = \sqrt{\frac{9}{10}} = \frac{3}{\sqrt{10}} = \frac{3\sqrt{10}}{10} \approx 0.949.$$
+
+    The two changes look like a gain of 10% overall, but the population really shrinks by about 5.1% a year.
+
+    **(b)** After $2n$ years the population is $0.9^n$ of its starting size. After an odd number of years, $2n + 1$, it is $1.5 \times 0.9^n$, which is larger. So the first time is at the end of an even-numbered year, when $0.9^n < 0.1$.
+
+    With a calculator, $0.9^{21} \approx 0.109$ and $0.9^{22} \approx 0.0985$. So $n = 22$, at the end of year 44.
+  verify: |
+    def answers():
+        size, year = Integer(1), 0
+        while size >= Rational(1, 10):
+            year += 1
+            size *= Rational(3, 2) if year % 2 else Rational(3, 5)
+        return {"a": sqrt(Rational(3, 2)*Rational(3, 5)), "b": year}
+
+- id: meth.exponentials.ch.unknown-in-a-tower
+  title: "An Unknown in Two Places in a Tower"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-equations, secondary: [meth.exponentials.index-laws] }
+  subsection: "Equations with fractional indices"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    Find the exact positive number $x$ that satisfies
+    $$x^{\left(x^4\right)} = 64.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '2^{\frac{3}{4}}', form: [exact] }
+  solution: |
+    The unknown is in the base and in the index. The index is $x^4$, so make the base $x^4$ too, by raising both sides to the power 4:
+    $$\left(x^4\right)^{\left(x^4\right)} = 64^4 = \left(2^6\right)^4 = 2^{24}.$$
+
+    Let $u = x^4$. We need $u^u = 2^{24}$. Try to write $2^{24}$ with an equal base and index: $2^{24} = \left(2^3\right)^8 = 8^8$. So $u = 8$ works.
+
+    It is the only solution. For $0 < u \le 1$, $u^u$ is at most 1. For $u > 1$, making $u$ larger makes both the base and the index larger, so $u^u$ increases and equals $2^{24}$ only once.
+
+    So $x^4 = 8 = 2^3$, and $x = 2^{\frac{3}{4}}$ (about 1.68).
+  verify: |
+    def answers():
+        u = [n for n in range(2, 30) if Integer(n)**n == Integer(64)**4]
+        assert len(u) == 1
+        x = Integer(u[0])**Rational(1, 4)
+        assert abs(N(x**(x**4), 30) - 64) < 1e-20
+        return {"a": x}
+
+- id: meth.exponentials.ch.always-at-least-doubles
+  title: "The Percentage That Always Doubles in Time"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-models, secondary: [meth.probability.binomial-expansion] }
+  subsection: "Growth models"
+  rating: 1650
+  responseSkills: { reasoning: 1640, proof: 1640, synthesis: 1640 }
+  stem: |
+    A quantity grows by $r$% every year, where $r$ is a positive whole number that divides exactly into 100. Prove, without a calculator, that it at least doubles in $\dfrac{100}{r}$ years, and that it more than doubles unless $r = 100$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: model, description: "Writes the growth over this time as a power (e.g. (1 + 1/n)ⁿ with n = 100/r)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands it far enough to see the first two terms (e.g. with the binomial expansion)", points: 1, dimension: reasoning }
+          - { id: two, description: "Shows that the first two terms add to exactly 2", points: 1, dimension: reasoning }
+          - { id: rest, description: "Uses that all the other terms are positive, so the total is at least 2", points: 1, dimension: proof }
+          - { id: strict, description: "Shows it is more than 2 when n ≥ 2, and exactly 2 when n = 1", points: 1, dimension: proof }
+  solution: |
+    Let $n = \dfrac{100}{r}$, which is a positive whole number. The growth factor for one year is $1 + \dfrac{r}{100} = 1 + \dfrac{1}{n}$. So in $n$ years the quantity is multiplied by $\left(1 + \dfrac{1}{n}\right)^n$.
+
+    By the binomial expansion,
+    $$\left(1 + \frac{1}{n}\right)^n = 1 + \binom{n}{1}\frac{1}{n} + \binom{n}{2}\frac{1}{n^2} + \cdots + \frac{1}{n^n}.$$
+
+    The first two terms are $1 + n \times \dfrac{1}{n} = 2$. Every other term is positive. So the quantity is multiplied by at least 2.
+
+    If $n = 1$ (when $r = 100$), there are only these two terms, and it exactly doubles. If $n \ge 2$, there is at least one more positive term, so it more than doubles.
+
+- id: meth.exponentials.ch.powers-of-two-and-seven
+  title: "Powers of 2 That Miss Every Multiple of 7"
+  pool: challenge
+  skills: { primary: meth.exponentials.index-laws, secondary: [meth.probability.binomial-expansion] }
+  subsection: "The index laws"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720, synthesis: 1720 }
+  stem: |
+    Prove that $2^n + 1$ is not a multiple of 7 for any positive whole number $n$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: eight, description: "Uses 2³ = 8 = 7 + 1 (or lists how remainders on division by 7 repeat every 3 steps, with a reason)", points: 1, dimension: reasoning }
+          - { id: power, description: "Proves that 8ᵏ is 1 more than a multiple of 7 (e.g. by expanding (7 + 1)ᵏ)", points: 2, dimension: proof }
+          - { id: cases, description: "Splits n into the cases 3k, 3k + 1 and 3k + 2, covering every n", points: 1, dimension: proof }
+          - { id: conclude, description: "Finds what 2ⁿ + 1 leaves over in each case (2, 3 and 5) and concludes", points: 1, dimension: reasoning }
+  solution: |
+    The key is that $2^3 = 8$ is just 1 more than 7.
+
+    **Powers of 8.** For a whole number $k \ge 1$, expand
+    $$8^k = (7 + 1)^k = 7^k + \binom{k}{1}7^{k-1} + \cdots + \binom{k}{k-1}7 + 1.$$
+
+    Every term except the last has a factor of 7. So $8^k = 7m + 1$ for some whole number $m$. This is true for $k = 0$ too, with $m = 0$.
+
+    **Every power of 2.** Any whole number $n$ is $3k$, $3k + 1$ or $3k + 2$ for some whole number $k \ge 0$. With $2^{3k} = 8^k = 7m + 1$:
+
+    - $2^{3k} + 1 = (7m + 1) + 1 = 7m + 2$.
+    - $2^{3k+1} + 1 = 2(7m + 1) + 1 = 7(2m) + 3$.
+    - $2^{3k+2} + 1 = 4(7m + 1) + 1 = 7(4m) + 5$.
+
+    So $2^n + 1$ is always 2, 3 or 5 more than a multiple of 7. It is never a multiple of 7.
+
+- id: meth.exponentials.ch.half-growth-half-decay
+  title: "Half Growth and Half Decay"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.exponentials.index-laws] }
+  subsection: "Properties of exponential functions"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1760, proof: 1760, synthesis: 1760 }
+  stem: |
+    For a positive number $a$, let $c(x) = \dfrac{a^x + a^{-x}}{2}$.
+  parts:
+    - id: a
+      prompt: Given that $c(1) = \dfrac{5}{4}$, find the exact value of $c(3)$.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{65}{16}', form: [exact] }
+    - id: b
+      prompt: Prove that $c(x + 1) + c(x - 1) = 2c(1)c(x)$ for every $x$. Use it to prove that if $c(1)$ is a whole number, then $c(n)$ is a whole number for every positive whole number $n$.
+      marks: 5
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: product, description: "Expands 2c(1)c(x) with the index laws", points: 1, dimension: reasoning }
+          - { id: identity, description: "Regroups it as c(x + 1) + c(x − 1)", points: 1, dimension: proof }
+          - { id: rearrange, description: "Rearranges to give c(n + 1) from the two values before it", points: 1, dimension: reasoning }
+          - { id: start, description: "Checks two starting values (c(0) = 1 and c(1))", points: 1, dimension: proof }
+          - { id: climb, description: "Explains that each value is then a whole number in turn, so every c(n) is", points: 1, dimension: proof }
+  solution: |
+    **(b)** We prove this first, because it also gives (a). By the index laws,
+    $$2c(1)c(x) = 2 \times \frac{a + a^{-1}}{2} \times \frac{a^x + a^{-x}}{2} = \frac{a^{x+1} + a^{1-x} + a^{x-1} + a^{-x-1}}{2}.$$
+
+    Group the first term with the last, and the second with the third:
+    $$= \frac{a^{x+1} + a^{-(x+1)}}{2} + \frac{a^{x-1} + a^{-(x-1)}}{2} = c(x + 1) + c(x - 1).$$
+
+    So $c(n + 1) = 2c(1)c(n) - c(n - 1)$. Now suppose that $c(1)$ is a whole number. Also, $c(0) = \dfrac{1 + 1}{2} = 1$.
+
+    If $c(n - 1)$ and $c(n)$ are integers, then so is $c(n + 1)$, because it is made from integers by multiplying and subtracting. Starting from $c(0)$ and $c(1)$, this gives $c(2)$, then $c(3)$, and so on forever. Every $c(n)$ is positive, so all of them are whole numbers.
+
+    **(a)** With $c(1) = \dfrac{5}{4}$ and $c(0) = 1$:
+    $$c(2) = 2 \times \frac{5}{4} \times \frac{5}{4} - 1 = \frac{17}{8}, \qquad c(3) = 2 \times \frac{5}{4} \times \frac{17}{8} - \frac{5}{4} = \frac{85}{16} - \frac{20}{16} = \frac{65}{16}.$$
+
+    (Another way is to spot that $a = 2$ gives $c(1) = \dfrac{5}{4}$, so $c(3) = \dfrac{8 + \frac{1}{8}}{2}$.)
+  verify: |
+    def answers():
+        a = symbols("a", positive=True)
+        vals = {simplify((r**3 + r**-3)/2) for r in solve((a + 1/a)/2 - Rational(5, 4), a)}
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+- id: meth.exponentials.ch.three-indices-that-cancel
+  title: "Three Indices That Add to 0"
+  pool: challenge
+  skills: { primary: meth.exponentials.index-laws, secondary: [meth.exponentials.exponential-graphs] }
+  subsection: "Fractional indices and radicals"
+  rating: 1820
+  responseSkills: { reasoning: 1810, proof: 1810, synthesis: 1810 }
+  stem: |
+    In this problem $w$, $x$, $y$ and $z$ can be any real numbers.
+  parts:
+    - id: a
+      prompt: Prove that $2^x + 2^y \ge 2 \times 2^{\frac{x + y}{2}}$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: square, description: "Uses a square that can't be negative (e.g. (2^(x/2) − 2^(y/2))² ≥ 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Expands and rearranges to the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $2^w + 2^x + 2^y + 2^z \ge 4 \times 2^{\frac{w + x + y + z}{4}}$.
+      marks: 2
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: pairs, description: "Applies the first part to two pairs", points: 1, dimension: reasoning }
+          - { id: again, description: "Applies it again to the two results and simplifies the index", points: 1, dimension: proof }
+    - id: c
+      prompt: Prove that if $x + y + z = 0$, then $2^x + 2^y + 2^z \ge 3$.
+      marks: 3
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: fourth, description: "Turns three numbers into four in a useful way (e.g. takes w = 0, the average of the three), or finds another valid route", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Completes the argument to reach 3", points: 1, dimension: proof }
+  solution: |
+    **(a)** A square is never negative, so
+    $$\left(2^{\frac{x}{2}} - 2^{\frac{y}{2}}\right)^2 \ge 0, \qquad \text{which expands to} \qquad 2^x - 2 \times 2^{\frac{x}{2}} \times 2^{\frac{y}{2}} + 2^y \ge 0.$$
+
+    Since $2^{\frac{x}{2}} \times 2^{\frac{y}{2}} = 2^{\frac{x + y}{2}}$, this is the result.
+
+    **(b)** Use (a) on each pair: $2^w + 2^x \ge 2 \times 2^p$ with $p = \dfrac{w + x}{2}$, and $2^y + 2^z \ge 2 \times 2^q$ with $q = \dfrac{y + z}{2}$. Then use (a) on $p$ and $q$:
+    $$2^w + 2^x + 2^y + 2^z \ge 2\left(2^p + 2^q\right) \ge 4 \times 2^{\frac{p + q}{2}} = 4 \times 2^{\frac{w + x + y + z}{4}}.$$
+
+    **(c)** Part (b) needs four numbers, so add a fourth that does no harm. Take $w = 0$, which is the average of $x$, $y$ and $z$. Then $w + x + y + z = 0$, and (b) gives
+    $$2^0 + 2^x + 2^y + 2^z \ge 4 \times 2^0 = 4.$$
+
+    Take away $2^0 = 1$ from both sides: $2^x + 2^y + 2^z \ge 3$.
+
+- id: meth.exponentials.ch.never-reaches-three
+  title: "Compounding That Never Reaches 3"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-models, secondary: [meth.probability.binomial-expansion] }
+  subsection: "Growth models"
+  rating: 1840
+  responseSkills: { reasoning: 1830, proof: 1830, synthesis: 1830 }
+  stem: |
+    A quantity grows by $\dfrac{100}{n}$% in each of $n$ equal steps, so altogether it is multiplied by $\left(1 + \dfrac{1}{n}\right)^n$. For $n = 1$ this is 2, for $n = 10$ it is about 2.59, and for $n = 1000$ it is about 2.717.
+
+    Prove that it is less than 3 for every positive whole number $n$.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands with the binomial expansion and looks at a general term C(n, k)/nᵏ", points: 1, dimension: reasoning }
+          - { id: factorial, description: "Bounds the general term by 1/k! (e.g. the k factors n, n − 1, … are each at most n)", points: 2, dimension: reasoning }
+          - { id: halves, description: "Bounds 1/k! by 1/2ᵏ⁻¹", points: 1, dimension: reasoning }
+          - { id: sum, description: "Shows that 1/2 + 1/4 + 1/8 + … up to any number of terms is less than 1", points: 1, dimension: proof }
+          - { id: conclude, description: "Adds up to get a total less than 3, and checks n = 1", points: 1, dimension: proof }
+  solution: |
+    For $n = 1$ the value is 2, which is less than 3. Let $n \ge 2$. By the binomial expansion,
+    $$\left(1 + \frac{1}{n}\right)^n = 1 + 1 + \binom{n}{2}\frac{1}{n^2} + \binom{n}{3}\frac{1}{n^3} + \cdots + \binom{n}{n}\frac{1}{n^n}.$$
+
+    **One term.** For $k \ge 2$,
+    $$\binom{n}{k}\frac{1}{n^k} = \frac{n(n - 1)(n - 2) \cdots (n - k + 1)}{k! \times n^k}.$$
+
+    There are $k$ factors on the top, and each is at most $n$. So the top is at most $n^k$, and the term is at most $\dfrac{1}{k!}$.
+
+    Also, $k! = 2 \times 3 \times \cdots \times k$ has $k - 1$ factors, and each is at least 2. So $k! \ge 2^{k-1}$, and the term is at most $\dfrac{1}{2^{k-1}}$.
+
+    **All the terms.** So
+    $$\left(1 + \frac{1}{n}\right)^n \le 1 + 1 + \frac{1}{2} + \frac{1}{4} + \cdots + \frac{1}{2^{n-1}}.$$
+
+    Think of $\dfrac{1}{2} + \dfrac{1}{4} + \cdots + \dfrac{1}{2^{n-1}}$ as steps along a number line from 0 toward 1. Each step covers half of the distance that is left. So after every step there is still some distance left, and the sum is less than 1.
+
+    So the total is less than $1 + 1 + 1 = 3$.
+
+- id: meth.exponentials.ch.swap-in-whole-numbers
+  title: "Swapping Base and Index in Whole Numbers"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-equations, secondary: [meth.exponentials.index-laws, meth.probability.binomial-expansion] }
+  subsection: "Writing both sides with one base"
+  rating: 1870
+  responseSkills: { reasoning: 1860, proof: 1860, clarity: 1820, synthesis: 1860 }
+  stem: |
+    $2^4 = 4^2$. Prove that this is the only way that $x^y = y^x$ can happen with whole numbers $1 \le x < y$.
+
+    You may use this fact: $\left(1 + \dfrac{1}{n}\right)^n < 3$ for every positive whole number $n$.
+  parts:
+    - id: a
+      marks: 7
+      rubric:
+        criteria:
+          - { id: one, description: "Rules out x = 1", points: 1, dimension: reasoning }
+          - { id: setup, description: "For x ≥ 3, writes y = x + d and compares yˣ with xʸ (e.g. through (1 + d/x)ˣ and xᵈ)", points: 1, dimension: reasoning }
+          - { id: bernoulli, description: "Relates (1 + d/x)ˣ to the given fact (e.g. 1 + d/x ≤ (1 + 1/x)ᵈ, from the binomial expansion)", points: 2, dimension: reasoning }
+          - { id: strict, description: "Concludes yˣ < xʸ for every x ≥ 3", points: 1, dimension: proof }
+          - { id: two, description: "Deals with x = 2, showing that y = 3 fails, y = 4 works and every y ≥ 5 fails", points: 1, dimension: proof }
+          - { id: clear, description: "Sets out the cases clearly so that every pair is covered", points: 1, dimension: clarity }
+  solution: |
+    **When $x = 1$,** $x^y = 1$ but $y^x = y > 1$. There is no solution.
+
+    **When $x \ge 3$,** we show that $y^x$ is always too small. Let $y = x + d$, where $d \ge 1$. Then
+    $$y^x = (x + d)^x = x^x\left(1 + \frac{d}{x}\right)^x, \qquad x^y = x^{x+d} = x^x \times x^d.$$
+
+    So we compare $\left(1 + \dfrac{d}{x}\right)^x$ with $x^d$. The first two terms of a binomial expansion with positive terms are at most the whole expansion:
+    $$1 + \frac{d}{x} \le \left(1 + \frac{1}{x}\right)^d.$$
+
+    Raise both sides to the power $x$, swap the order of the indices, and use the given fact with $n = x$:
+    $$\left(1 + \frac{d}{x}\right)^x \le \left(1 + \frac{1}{x}\right)^{dx} = \left[\left(1 + \frac{1}{x}\right)^x\right]^d < 3^d \le x^d.$$
+
+    So $y^x < x^y$, and they are never equal.
+
+    **When $x = 2$,** we need $2^y = y^2$ with $y \ge 3$.
+
+    - $y = 3$ gives $8$ and $9$, which are different.
+    - $y = 4$ gives $16$ and $16$. This is the known solution.
+    - $y = 5$ gives $32 > 25$. From then on, $2^y$ stays ahead. Going from $y$ to $y + 1$ doubles the left side. The right side is multiplied by $\left(1 + \dfrac{1}{y}\right)^2$, which is at most $1.2^2 = 1.44$ for $y \ge 5$. So $2^y > y^2$ for every $y \ge 5$.
+
+    These cases cover every possible pair. So $x = 2$ and $y = 4$ is the only solution.
+
+- id: meth.exponentials.ch.beats-every-power
+  title: "Exponential Growth Beats Every Power"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.exponentials.index-laws, meth.probability.binomial-expansion] }
+  subsection: "Growth and decay graphs"
+  rating: 1880
+  responseSkills: { reasoning: 1870, proof: 1870, synthesis: 1870 }
+  stem: |
+    When $n = 100$, $n^{50}$ is far larger than $1.01^n$. This doesn't last.
+
+    Let $a > 1$, and let $k$ be a positive whole number. Prove that there is a number $N$ with
+    $$a^n > n^k \quad \text{for every whole number } n > N.$$
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: root, description: "Reduces the problem with an index law (e.g. writes a as a power bᵐ of a base b > 1, or takes a root of both sides)", points: 2, dimension: reasoning }
+          - { id: bound, description: "Finds a lower bound for bⁿ (e.g. (1 + c)ⁿ > nc, from the binomial expansion)", points: 1, dimension: reasoning }
+          - { id: enough, description: "Arranges the bound so that a spare factor of n (or √n) is left over", points: 2, dimension: reasoning }
+          - { id: conclude, description: "States a value of N and concludes for every whole number n > N", points: 1, dimension: proof }
+  solution: |
+    A direct bound such as $a^n \ge 1 + n(a - 1)$ only beats a multiple of $n$, not $n^k$. The trick is to use it on a *root* of $a$, and then raise the result to a high power.
+
+    Let $b = a^{\frac{1}{2k}}$, so that $a = b^{2k}$. Since $a > 1$, $b > 1$ too. Write $b = 1 + c$ with $c > 0$.
+
+    **A simple bound.** The binomial expansion of $(1 + c)^n$ has only positive terms, and one of them is $nc$. So
+    $$b^n = (1 + c)^n > nc.$$
+
+    **Raise it to the power $2k$.** Both sides are positive, so
+    $$a^n = \left(b^n\right)^{2k} > (nc)^{2k} = n^{2k}c^{2k} = n^k \times \left(nc^2\right)^k.$$
+
+    **Choose $N$.** Let $N = \dfrac{1}{c^2}$. If $n > N$, then $nc^2 > 1$, so $\left(nc^2\right)^k > 1$. So
+    $$a^n > n^k \times 1 = n^k$$
+    for every whole number $n > N$.
+
+    ($N$ may be enormous. When $a = 1.01$ and $k = 50$, $c$ is about $0.0001$ and $N$ is about 100 million. The proof only needs it to exist.)
+
+- id: meth.exponentials.ch.only-one-rule
+  title: "The Only Rule That Turns Adding Into Multiplying"
+  pool: challenge
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.exponentials.index-laws] }
+  subsection: "Properties of exponential functions"
+  rating: 1920
+  responseSkills: { reasoning: 1910, proof: 1910, clarity: 1870, synthesis: 1910 }
+  stem: |
+    A function $f$ is defined for every real number. It has these three properties:
+
+    1. $f(x + y) = f(x)f(y)$ for all real $x$ and $y$;
+    2. $f(1) = 2$;
+    3. $f$ is increasing: if $x < y$, then $f(x) < f(y)$.
+
+    Prove that $f(x) = 2^x$ for every real number $x$, including irrational numbers.
+
+    You may use these facts: between any two different real numbers there is a fraction $\dfrac{m}{n}$ of whole numbers (positive, negative or zero on the top), and every positive number is equal to $2^s$ for some real number $s$.
+  parts:
+    - id: a
+      marks: 8
+      rubric:
+        criteria:
+          - { id: positive, description: "Shows that f is always positive (e.g. f(x) = f(x/2)², and f is never 0)", points: 1, dimension: reasoning }
+          - { id: integers, description: "Shows f(nx) = f(x)ⁿ for positive whole numbers n", points: 1, dimension: reasoning }
+          - { id: fractions, description: "Deduces f(m/n) = 2^(m/n) for positive fractions, using the positive root", points: 2, dimension: reasoning }
+          - { id: negative, description: "Extends this to 0 and negative fractions", points: 1, dimension: reasoning }
+          - { id: squeeze, description: "For a general x, supposes f(x) ≠ 2ˣ and picks a fraction that contradicts f being increasing", points: 2, dimension: proof }
+          - { id: clear, description: "Covers both f(x) > 2ˣ and f(x) < 2ˣ, in a clear order", points: 1, dimension: clarity }
+  solution: |
+    **$f$ is never 0 and always positive.** If $f(c) = 0$ for some $c$, then $f(x) = f(x - c)f(c) = 0$ for every $x$. But $f(1) = 2$, so this can't happen. Also, $f(x) = f\left(\frac{x}{2}\right)f\left(\frac{x}{2}\right)$ is a square, so it isn't negative. So $f(x) > 0$ for every $x$.
+
+    **Positive fractions.** Using property 1 again and again, $f(nx) = f(x)^n$ for every positive whole number $n$. Let $m$ and $n$ be positive whole numbers.
+
+    - With $x = 1$, $f(m) = f(1)^m = 2^m$.
+    - With $x = \dfrac{m}{n}$, $f\left(\dfrac{m}{n}\right)^n = f(m) = 2^m$.
+
+    Since $f\left(\dfrac{m}{n}\right)$ is positive, it is the positive $n$th root: $f\left(\dfrac{m}{n}\right) = 2^{\frac{m}{n}}$.
+
+    **Zero and negative fractions.** $f(1) = f(1 + 0) = f(1)f(0)$, so $f(0) = 1 = 2^0$. For a positive fraction $r$, $f(r)f(-r) = f(0) = 1$, so $f(-r) = \dfrac{1}{2^r} = 2^{-r}$.
+
+    So $f(r) = 2^r$ for every fraction $r$, positive, negative or zero.
+
+    **Every real number.** Let $x$ be any real number. $f(x)$ is positive, so $f(x) = 2^s$ for some real $s$. We want to show that $s = x$. Suppose not.
+
+    - **If $s > x$,** choose a fraction $r$ with $x < r < s$. Since $f$ is increasing, $f(x) < f(r) = 2^r$. But $r < s$, so $2^r < 2^s = f(x)$. These contradict each other.
+    - **If $s < x$,** choose a fraction $r$ with $s < r < x$. Since $f$ is increasing, $f(r) < f(x)$, so $2^r < 2^s$. But $s < r$, so $2^s < 2^r$. This is a contradiction too.
+
+    So $s = x$, and $f(x) = 2^x$ for every real number $x$.
