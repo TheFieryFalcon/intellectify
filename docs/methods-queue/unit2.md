@@ -8,7 +8,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `meth.exponentials.index-laws` | 15 | todo |
+| `meth.exponentials.index-laws` | 15 | tutorial |
 | `meth.exponentials.exponential-graphs` | 15 | todo |
 | `meth.exponentials.exponential-equations` | 15 | todo |
 | `meth.exponentials.exponential-models` | 15 | todo |
