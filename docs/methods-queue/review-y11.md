@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 21:39 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -62,12 +62,16 @@ Claim: 2026-12-22 21:39 UTC
 | `meth.probability.combinations` (again) | 2026-12-22 20:42 | 18 and the tutorial | 0 |
 | `meth.exponentials.index-laws` (again) | 2026-12-22 20:42 | 18 and the tutorial | 1: part (b) of `half-index-sum` was the same calculation as the practice question `number-and-its-reciprocal` in `meth.functions.polynomials`, with √x for x and the same answer of 18 in one variant (its answers weren't wrong), so `back-to-half-indices` replaces it at the same rating (written in this review, so not counted as checked) |
 | `meth.probability.binomial-expansion` (again) | 2026-12-22 20:42 | 18 and the tutorial | 0 |
+| `meth.exponentials.exponential-graphs` (again) | 2026-12-22 21:42 | 18 and the tutorial | 1: the tutorial said a translated graph's y-intercept is no longer 1, which is false for y = 2^(x + 1) − 1, and that it may have an x-intercept if c is negative, when it always does |
+| `meth.probability.events-sets` (again) | 2026-12-22 21:42 | 14 and the tutorial | 0 |
+| `meth.exponentials.exponential-equations` (again) | 2026-12-22 21:42 | 17 and the tutorial | 0 |
+| `meth.probability.probability-rules` (again) | 2026-12-22 21:42 | 17 and the tutorial | 0 |
 
 ## Review Again
 
 The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too fast to have solved all 138 questions. Once nothing else is waiting, review them again and add new rows.
 
-Done: `meth.probability.combinations`, `meth.exponentials.index-laws` and `meth.probability.binomial-expansion`. The other 5 are still waiting: `meth.exponentials.exponential-graphs`, `meth.probability.events-sets`, `meth.exponentials.exponential-equations`, `meth.probability.probability-rules` and `meth.exponentials.exponential-models`.
+Done: all but `meth.exponentials.exponential-models`, which is still waiting.
 
 ## Needs the Owner
 
@@ -100,3 +104,4 @@ Done: `meth.probability.combinations`, `meth.exponentials.index-laws` and `meth.
 - `meth.exponentials.index-laws` (`cube-roots-add-to-four`, 1740) and `meth.functions.polynomials` (`two-cube-roots`, 1750): both cube a sum or difference of two cube roots and solve the cubic that comes out. Here the value is given, and a shorter way works too. Decide whether to keep both.
 - `meth.exponentials.index-laws` (`back-to-half-indices`, 1560): written during a review, so nobody else has solved it. Check the question and its rating.
 - The 4 items logged last on 2026-12-22 (the Unit 2 quiz and the first 3 of Review Again) took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too, and Review Again was set up because of speed, so decide whether these 3 skills count as done.
+- The 4 skills logged last on 2026-12-22 (the next 4 of Review Again) took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The two decisions above, on how much is enough and on whether Review Again counts as done, cover them too.
