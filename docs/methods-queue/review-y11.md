@@ -26,6 +26,10 @@ Claim: free
 | `meth.functions.quadratic-equations` | 2026-12-22 06:41 | 41 and the tutorial | 0 |
 | `meth.differentiation.rates-of-change` | 2026-12-22 06:41 | 16 and the tutorial | 2: `there-and-back-speeds` was the same problem as `average-speed-there-and-back` in `meth.functions.hyperbolas-powers`, so `rest-of-the-interval` replaces it (written in this review, so not counted as checked); the title of `rate-from-the-start` said speed, but the question is about water |
 | `meth.functions.hyperbolas-powers` | 2026-12-22 06:41 | 22 and the tutorial | 1: the tutorial said y = xⁿ passes through (0, 0) for all whole numbers n, which is false for n = 0 |
+| `meth.differentiation.first-principles` | 2026-12-22 09:42 | 25 and the tutorial | 0 |
+| `meth.functions.polynomials` | 2026-12-22 09:42 | 27 and the tutorial | 4: `two-cube-roots` was too hard for a Methods Tier 5, so the value of ab is now its own part (1760 to 1750), and its title said sum for a difference; a British spelling in a rubric of `every-cubic-has-a-center`; the tutorial now shows why an integer zero divides the constant term |
+| `meth.functions.circles` | 2026-12-22 09:42 | 15 and the tutorial | 1: `at-most-one-integer-point` was too hard for a Methods Tier 5, so the main equation is now given as a "show that" part (1800 to 1750) |
+| `meth.functions.functions` | 2026-12-22 09:42 | 27 and the tutorial | 1: the tutorial said only two things can limit a domain "in this course", which logarithms make false, now "so far" |
 
 ## Review Again
 
@@ -41,3 +45,4 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - The 4 skills logged on 2026-12-22 after 04:00 took about 4 minutes by the clock. Every question was solved from its stem first, by hand for one variant only; the other variants rest on SymPy. Decide whether that is enough or they should join Review Again.
 - The 4 skills logged on 2026-12-22 at 05:41 took about 4 minutes by the clock. Working was done from the stems, by hand for one variant only; the other variants were read against their solutions and rest on SymPy. The decision above covers them too.
 - The 4 skills logged on 2026-12-22 at 06:41 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, most numeric ones with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
+- The 4 skills logged on 2026-12-22 at 09:42 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, some with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.

@@ -56,7 +56,7 @@ This is the graph of $f(x) = x^2 - 2x$ for $-1 \le x < 3$. The filled circle sho
 
 These sets can also be written as intervals. A square bracket means that the end is included, and a round bracket means that it isn't. The domain above is $[-1, 3)$ and the range is $[-1, 3]$. An interval with no end uses $\infty$, always with a round bracket: $x \ge 2$ is $[2, \infty)$. The symbol $\cup$ joins two sets, and $\mathbb{R}$ is the set of all real numbers.
 
-**When no domain is given,** use every real number that gives a real output. In this course, two things can stop a number from working:
+**When no domain is given,** use every real number that gives a real output. So far, two things can stop a number from working:
 
 - Dividing by 0. For $f(x) = \dfrac{1}{x - 2}$, the domain is every real number except 2.
 - The square root of a negative number. For $f(x) = \sqrt{x - 5}$, we need $x - 5 \ge 0$, so the domain is $x \ge 5$.

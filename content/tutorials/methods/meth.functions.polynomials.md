@@ -58,7 +58,7 @@ $$P(x) = P(x) - P(k) = a(x^3 - k^3) + b(x^2 - k^2) + c(x - k).$$
 
 Each bracket has $x - k$ as a factor, because $x^2 - k^2 = (x - k)(x + k)$ and $x^3 - k^3 = (x - k)(x^2 + kx + k^2)$. So $x - k$ divides the whole cubic.
 
-**Finding the first zero.** If the coefficients are integers, any integer zero must divide the constant term. So for $x^3 - 2x^2 - 5x + 6$, try $\pm 1, \pm 2, \pm 3, \pm 6$. With $x = 1$: $1 - 2 - 5 + 6 = 0$, so $x - 1$ is a factor.
+**Finding the first zero.** If the coefficients are integers, any integer zero $k$ must divide the constant term $d$: rearranging $P(k) = 0$ gives $d = -k(ak^2 + bk + c)$. So for $x^3 - 2x^2 - 5x + 6$, try $\pm 1, \pm 2, \pm 3, \pm 6$. With $x = 1$: $1 - 2 - 5 + 6 = 0$, so $x - 1$ is a factor.
 
 **Finding the other factor.** It is a quadratic, so write
 
