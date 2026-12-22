@@ -1,0 +1,761 @@
+# The derivative from first principles (2.3.5–2.3.7, 2.3.10, 2.3.12): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.differentiation.first-principles.power-rule-at-a-point
+  title: "The Derivative of a Power at a Point"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1090
+  responseSkills: { calculation: 1040 }
+  variants:
+    - { n: 4, m: 3, a: 2, p: '2^3', v: 32 }
+    - { n: 6, m: 5, a: -1, p: '(-1)^5', v: -6 }
+    - { n: 3, m: 2, a: -4, p: '(-4)^2', v: 48 }
+    - { n: 5, m: 4, a: 3, p: '3^4', v: 405 }
+  stem: |
+    For $f(x) = x^{{n}}$, find $f'({{a}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Using $\dfrac{d}{dx}(x^n) = nx^{n-1}$, $f'(x) = {{n}}x^{{m}}$. So $f'({{a}}) = {{n}} \times {{p}} = {{v}}$.
+  verify: |
+    def answers(n, a, **rest):
+        x, h = symbols("x h")
+        return {"a": limit(cancel(((a + h)**n - Integer(a)**n)/h), h, 0)}
+
+- id: meth.differentiation.first-principles.last-step-of-the-limit
+  title: "Taking the Last Step of a Limit"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { q: '6x + 3h - 4', Q: '6*x + 3*h - 4', k: '6x - 4', g: '3h' }
+    - { q: '3x^2 + 3xh + h^2 + 2', Q: '3*x**2 + 3*x*h + h**2 + 2', k: '3x^2 + 2', g: '3xh + h^2' }
+    - { q: '5 - 8x - 4h', Q: '5 - 8*x - 4*h', k: '5 - 8x', g: '-4h' }
+  stem: |
+    After simplifying, the difference quotient of a function $f$ is ${{q}}$ for $h \ne 0$. Find $f'(x)$.
+  parts:
+    - id: a
+      prompt: $f'(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    The derivative is the limit as $h \to 0$. The part ${{g}}$ has a factor of $h$, so it approaches 0:
+    $$f'(x) = \lim_{h \to 0} ({{q}}) = {{k}}.$$
+  verify: |
+    def answers(Q, **rest):
+        x, h = symbols("x h")
+        return {"a": limit(sympify(Q), h, 0)}
+
+- id: meth.differentiation.first-principles.read-leibniz-notation
+  title: "Using Leibniz Notation"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1130
+  responseSkills: { calculation: 1080, reading: 1090 }
+  variants:
+    - { y: s, x: t, n: 3, m: 2, a: 5, sq: 25, v: 75 }
+    - { y: A, x: r, n: 4, m: 3, a: -2, sq: -8, v: -32 }
+    - { y: P, x: q, n: 5, m: 4, a: 2, sq: 16, v: 80 }
+  stem: |
+    Given that ${{y}} = {{x}}^{{n}}$, find the value of $\dfrac{d{{y}}}{d{{x}}}$ when ${{x}} = {{a}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $\dfrac{d{{y}}}{d{{x}}}$ is the derivative of ${{y}}$ with respect to ${{x}}$, so $\dfrac{d{{y}}}{d{{x}}} = {{n}}{{x}}^{{m}}$. When ${{x}} = {{a}}$, this is ${{n}} \times ({{sq}}) = {{v}}$.
+  verify: |
+    def answers(n, a, **rest):
+        t = symbols("t")
+        return {"a": diff(t**n, t).subs(t, a)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.differentiation.first-principles.gradient-at-one-point
+  title: "The Gradient at One Point as a Limit"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { f: 'x^2 + 3x', c2: 1, c1: 3, a: 2, fa: 10, E: '(2 + h)^2 + 3(2 + h)', e: '10 + 7h + h^2', q: '7 + h', v: 7 }
+    - { f: '2x^2 - x', c2: 2, c1: -1, a: 3, fa: 15, E: '2(3 + h)^2 - (3 + h)', e: '15 + 11h + 2h^2', q: '11 + 2h', v: 11 }
+    - { f: '4x - x^2', c2: -1, c1: 4, a: 5, fa: -5, E: '4(5 + h) - (5 + h)^2', e: '-5 - 6h - h^2', q: '-6 - h', v: -6 }
+  stem: |
+    Let $f(x) = {{f}}$.
+  parts:
+    - id: a
+      prompt: Expand and simplify $f({{a}} + h)$.
+      rating: 1220
+      answer: { type: expression, key: '{{e}}', vars: { h: {} }, form: [expanded] }
+    - id: b
+      prompt: Find $\displaystyle\lim_{h \to 0} \frac{f({{a}} + h) - f({{a}})}{h}$.
+      rating: 1290
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** $f({{a}} + h) = {{E}} = {{e}}$.
+
+    **(b)** Since $f({{a}}) = {{fa}}$, for $h \ne 0$ the difference quotient is
+    $$\frac{({{e}}) - ({{fa}})}{h} = {{q}}.$$
+    As $h \to 0$, this approaches ${{v}}$.
+  verify: |
+    def answers(c2, c1, a, **rest):
+        h = symbols("h")
+        f = lambda x: c2*x**2 + c1*x
+        return {"a": expand(f(a + h)), "b": limit(cancel((f(a + h) - f(a))/h), h, 0)}
+
+- id: meth.differentiation.first-principles.calculator-estimate
+  title: "Estimating a Gradient With a Small Step"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1270
+  requiresCalculator: true
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { f: '3^x', F: '3**x', a: 2, h: '0.001', E: '3^{2.001}', A: '9', w: '9.89', v: '9.892943857836' }
+    - { f: '\sqrt{x^2 + 5}', F: 'sqrt(x**2 + 5)', a: 2, h: '0.01', E: '\sqrt{2.01^2 + 5}', A: '3', w: '0.67', v: '0.667590538122' }
+    - { f: '\dfrac{12}{x}', F: '12/x', a: 4, h: '0.01', E: '\dfrac{12}{4.01}', A: '3', w: '-0.75', v: '-0.748129675810' }
+  stem: |
+    Let $f(x) = {{f}}$. Estimate $f'({{a}})$ by finding the difference quotient with $h = {{h}}$. Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $$f'({{a}}) \approx \frac{f({{a}} + {{h}}) - f({{a}})}{ {{h}} } = \frac{ {{E}} - {{A}} }{ {{h}} } \approx {{w}}.$$
+  verify: |
+    def answers(F, a, h, **rest):
+        x = symbols("x")
+        f, H = sympify(F), Rational(h)
+        return {"a": N((f.subs(x, a + H) - f.subs(x, a))/H, 20)}
+
+- id: meth.differentiation.first-principles.what-leibniz-notation-means
+  title: "What dy/dx Stands For"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1280
+  responseSkills: { reasoning: 1270, reading: 1240 }
+  stem: |
+    Suppose $y = f(x)$. Which of these are equal to $\dfrac{dy}{dx}$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\displaystyle\lim_{\delta x \to 0} \frac{\delta y}{\delta x}$' }
+        - { id: b, text: '$f''(x)$' }
+        - { id: c, text: '$\dfrac{\delta y}{\delta x}$ for any small $\delta x$' }
+        - { id: d, text: '$\displaystyle\lim_{h \to 0} \frac{f(x + h) - f(x)}{h}$' }
+        - { id: e, text: '$\dfrac{y}{x}$' }
+        - { id: f, text: '$\displaystyle\lim_{h \to 0} \frac{f(x + h) + f(x)}{h}$' }
+      answer: { type: multi-select, key: [a, b, d] }
+  solution: |
+    $\dfrac{dy}{dx}$ is defined as the limit of $\dfrac{\delta y}{\delta x}$ as $\delta x \to 0$. With $\delta x = h$ and $\delta y = f(x + h) - f(x)$, this is the definition of $f'(x)$. So the first, second and fourth are equal to it.
+
+    - $\dfrac{\delta y}{\delta x}$ for a small $\delta x$ is only an approximation. It is the gradient of a short chord.
+    - $\dfrac{dy}{dx}$ is one symbol, so the $d$s don't cancel to leave $\dfrac{y}{x}$.
+    - The last one has a plus sign where the change in $f$ needs a minus.
+
+- id: meth.differentiation.first-principles.name-the-derivative
+  title: "Which Derivative Is This Limit?"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1320 }
+  variants:
+    - { n: 5, b: '2 + h', c: 32, a: 2, m: 4, v: 80 }
+    - { n: 4, b: 'h - 3', c: 81, a: -3, m: 3, v: -108 }
+    - { n: 10, b: '1 + h', c: 1, a: 1, m: 9, v: 10 }
+  stem: |
+    Find $\displaystyle\lim_{h \to 0} \frac{({{b}})^{ {{n}} } - {{c}} }{h}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Compare this with $f'(a) = \displaystyle\lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$. Here $f(x) = x^{ {{n}} }$ and $a = {{a}}$, because $f({{a}}) = {{c}}$.
+
+    So the limit is $f'({{a}})$. Since $f'(x) = {{n}}x^{ {{m}} }$, it equals ${{n}} \times ({{a}})^{ {{m}} } = {{v}}$. There is no need to expand.
+  verify: |
+    def answers(n, a, c, **rest):
+        h = symbols("h")
+        return {"a": limit(cancel(expand((a + h)**n - c)/h), h, 0)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.differentiation.first-principles.quadratic-from-the-definition
+  title: "Differentiating a Quadratic From First Principles"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1400
+  responseSkills: { reasoning: 1390, proof: 1390, precision: 1350 }
+  stem: |
+    Use first principles to find the derivative of $f(x) = 3x^2 - 5x + 1$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: definition, description: "Uses the definition f′(x) = lim (f(x + h) − f(x))/h as h → 0, with this function substituted", points: 1, dimension: proof }
+          - { id: expand, description: "Expands f(x + h) and subtracts f(x) correctly, leaving 6xh + 3h² − 5h", points: 1, dimension: reasoning }
+          - { id: limit, description: "Cancels h and takes the limit to get 6x − 5", points: 1, dimension: reasoning }
+          - { id: notation, description: "Uses limit notation correctly: it stays until the limit is taken and is not dropped early", points: 1, dimension: precision }
+  solution: |
+    $$\begin{aligned} f'(x) &= \lim_{h \to 0} \frac{f(x + h) - f(x)}{h} \\ &= \lim_{h \to 0} \frac{3(x + h)^2 - 5(x + h) + 1 - (3x^2 - 5x + 1)}{h} \\ &= \lim_{h \to 0} \frac{3x^2 + 6xh + 3h^2 - 5x - 5h + 1 - 3x^2 + 5x - 1}{h} \\ &= \lim_{h \to 0} \frac{6xh + 3h^2 - 5h}{h} \\ &= \lim_{h \to 0} (6x + 3h - 5) \\ &= 6x - 5 \end{aligned}$$
+
+- id: meth.differentiation.first-principles.cubic-from-the-definition
+  title: "Differentiating a Cubic From First Principles"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1430
+  responseSkills: { reasoning: 1420, proof: 1420, precision: 1380 }
+  stem: |
+    Use first principles to find the derivative of $f(x) = x^3 + 2x$. Then explain how your answer shows that the graph of $f$ has a positive gradient at every point.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: definition, description: "Starts from the definition of the derivative as a limit, with this function substituted", points: 1, dimension: proof }
+          - { id: expand, description: "Expands (x + h)³ and simplifies the top to 3x²h + 3xh² + h³ + 2h", points: 1, dimension: reasoning }
+          - { id: limit, description: "Cancels h and takes the limit to get 3x² + 2", points: 1, dimension: reasoning }
+          - { id: notation, description: "Uses limit notation correctly throughout", points: 1, dimension: precision }
+          - { id: positive, description: "Explains that x² is never negative, so 3x² + 2 is always at least 2", points: 1, dimension: reasoning }
+  solution: |
+    $$\begin{aligned} f'(x) &= \lim_{h \to 0} \frac{(x + h)^3 + 2(x + h) - (x^3 + 2x)}{h} \\ &= \lim_{h \to 0} \frac{x^3 + 3x^2h + 3xh^2 + h^3 + 2x + 2h - x^3 - 2x}{h} \\ &= \lim_{h \to 0} \frac{3x^2h + 3xh^2 + h^3 + 2h}{h} \\ &= \lim_{h \to 0} (3x^2 + 3xh + h^2 + 2) \\ &= 3x^2 + 2 \end{aligned}$$
+
+    The gradient at any point is $3x^2 + 2$. Since $x^2 \ge 0$, this is always at least 2, so it is positive everywhere.
+
+- id: meth.differentiation.first-principles.prove-the-power-rule
+  title: "Proving the Rule for Powers"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1450
+  bookwork: true
+  responseSkills: { reasoning: 1440, proof: 1440, clarity: 1400 }
+  stem: |
+    Let $n$ be a positive whole number. Prove from first principles that $\dfrac{d}{dx}(x^n) = nx^{n-1}$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: definition, description: "Starts from the definition as a limit for f(x) = xⁿ", points: 1, dimension: proof }
+          - { id: expand, description: "Expands (x + h)ⁿ far enough (e.g. xⁿ + nxⁿ⁻¹h, and terms with h² or higher powers)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Divides by h and explains why every term after the first approaches 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $f(x) = x^n$. By the binomial expansion,
+    $$(x + h)^n = x^n + nx^{n-1}h + \binom{n}{2}x^{n-2}h^2 + \cdots + h^n.$$
+
+    So for $h \ne 0$,
+    $$\frac{f(x + h) - f(x)}{h} = \frac{nx^{n-1}h + \binom{n}{2}x^{n-2}h^2 + \cdots + h^n}{h} = nx^{n-1} + \binom{n}{2}x^{n-2}h + \cdots + h^{n-1}.$$
+
+    Every term after the first has a factor of $h$, so it approaches 0 as $h \to 0$. There is a fixed number of these terms, so their sum approaches 0 as well. So
+    $$f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h} = nx^{n-1}.$$
+
+- id: meth.differentiation.first-principles.points-with-a-given-gradient
+  title: "Where a Power Curve Has a Given Gradient"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { n: 5, m: 4, g: 80, q: 16, r: 2, y: 32 }
+    - { n: 3, m: 2, g: 27, q: 9, r: 3, y: 27 }
+    - { n: 7, m: 6, g: 7, q: 1, r: 1, y: 1 }
+  stem: |
+    Find the coordinates of every point on $y = x^{ {{n}} }$ where the gradient is {{g}}.
+  parts:
+    - id: a
+      answer: { type: set, key: ['({{r}}, {{y}})', '(-{{r}}, -{{y}})'], element: point }
+  solution: |
+    The gradient is $\dfrac{dy}{dx} = {{n}}x^{ {{m}} }$. Setting ${{n}}x^{ {{m}} } = {{g}}$ gives $x^{ {{m}} } = {{q}}$.
+
+    The power is even, so there are two solutions, $x = {{r}}$ and $x = -{{r}}$. The heights come from $y = x^{ {{n}} }$, an odd power, so they have opposite signs. The points are $({{r}}, {{y}})$ and $(-{{r}}, -{{y}})$.
+  verify: |
+    def answers(n, g, **rest):
+        x = symbols("x", real=True)
+        return {"a": [Tuple(s, s**n) for s in solve(diff(x**n, x) - g, x)]}
+
+- id: meth.differentiation.first-principles.limit-with-two-values
+  title: "A Limit as One Point Moves to Another"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { n: 3, c: 27, a: 3, q: 'x^2 + 3x + 9', s: '9 + 9 + 9', v: 27 }
+    - { n: 3, c: 125, a: 5, q: 'x^2 + 5x + 25', s: '25 + 25 + 25', v: 75 }
+    - { n: 4, c: 16, a: 2, q: 'x^3 + 2x^2 + 4x + 8', s: '8 + 8 + 8 + 8', v: 32 }
+  stem: |
+    Find $\displaystyle\lim_{x \to {{a}} } \frac{x^{ {{n}} } - {{c}} }{x - {{a}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    At $x = {{a}}$ the top is also 0, so $x - {{a}}$ is a factor of the top:
+    $$x^{ {{n}} } - {{c}} = (x - {{a}})({{q}}).$$
+
+    For $x \ne {{a}}$, the quotient equals ${{q}}$. As $x \to {{a}}$, this approaches ${{s}} = {{v}}$.
+
+    There is also a quicker way. The quotient is the gradient of the chord of $y = x^{ {{n}} }$ from $x = {{a}}$ to a second point. With $x = {{a}} + h$, the limit is the derivative of $x^{ {{n}} }$ at $x = {{a}}$.
+  verify: |
+    def answers(n, a, c, **rest):
+        x = symbols("x")
+        return {"a": limit((x**n - c)/(x - a), x, a)}
+
+- id: meth.differentiation.first-principles.from-the-change-in-y
+  title: "The Derivative From a Formula for δy"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { d: '6x\,\delta x + 3(\delta x)^2 - 2\,\delta x', q: '6x + 3\,\delta x - 2', k: '6x - 2', a: 1, ya: 5, b: 3, w: '6 \times 1 \times 2 + 3 \times 2^2 - 2 \times 2', c: 20, yb: 25, p: 6, r: 3, s: -2 }
+    - { d: '4x\,\delta x + 2(\delta x)^2 + 5\,\delta x', q: '4x + 2\,\delta x + 5', k: '4x + 5', a: 2, ya: 1, b: 5, w: '4 \times 2 \times 3 + 2 \times 3^2 + 5 \times 3', c: 57, yb: 58, p: 4, r: 2, s: 5 }
+  stem: |
+    When $x$ changes to $x + \delta x$, a function $y$ changes by
+    $$\delta y = {{d}}.$$
+    This is true for every $x$ and every $\delta x$. When $x = {{a}}$, $y = {{ya}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      rating: 1390
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+    - id: b
+      prompt: The value of $y$ when $x = {{b}}$
+      rating: 1410
+      answer: { type: numeric, key: '{{yb}}' }
+  solution: |
+    **(a)** Divide by $\delta x$, then let $\delta x \to 0$:
+    $$\frac{\delta y}{\delta x} = {{q}}, \qquad \text{so} \qquad \frac{dy}{dx} = {{k}}.$$
+
+    **(b)** The formula for $\delta y$ works for a change of any size. From $x = {{a}}$ to $x = {{b}}$, put $x = {{a}}$ and $\delta x = {{b}} - {{a}}$:
+    $$\delta y = {{w}} = {{c}}.$$
+    So $y = {{ya}} + {{c}} = {{yb}}$.
+  verify: |
+    def answers(p, r, s, a, ya, b, **rest):
+        x, d = symbols("x d")
+        dy = p*x*d + r*d**2 + s*d
+        # Check the rule comes from a function: two steps must agree with one.
+        e = symbols("e")
+        assert expand(dy.subs(d, d + e) - dy - dy.subs({x: x + d, d: e}, simultaneous=True)) == 0
+        return {"a": limit(cancel(dy/d), d, 0), "b": ya + dy.subs({x: a, d: b - a})}
+
+- id: meth.differentiation.first-principles.closing-in-from-both-sides
+  title: "Closing In From Both Sides"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { f: 'x^x', F: 'x**x', a: 2, K: '100(2.01^{2.01} - 4)', u: '6.840', l: '6.706', v: '6.77', e: '6.772588722' }
+    - { f: '5^x', F: '5**x', a: 1, K: '100(5^{1.01} - 5)', u: '8.112', l: '7.983', v: '8.05', e: '8.047189562' }
+  stem: |
+    Let $f(x) = {{f}}$ for $x > 0$.
+  parts:
+    - id: a
+      prompt: The difference quotient at $x = {{a}}$ with $h = 0.01$, to 2 decimal places
+      rating: 1290
+      answer: { type: numeric, key: '{{K}}' }
+    - id: b
+      prompt: $f'({{a}})$, correct to 2 decimal places
+      rating: 1400
+      answer: { type: numeric, key: '{{e}}' }
+  solution: |
+    **(a)** Substitute $h = 0.01$ into $\dfrac{f({{a}} + h) - f({{a}})}{h}$, which gives about {{u}}.
+
+    **(b)** With $h = -0.01$ the quotient is about {{l}}. The answers for $h = 0.01$ and $h = -0.01$ don't agree to 2 decimal places, so a smaller step is needed. With $h = 0.0001$ and $h = -0.0001$, both round to ${{v}}$. So $f'({{a}}) \approx {{v}}$.
+  verify: |
+    def answers(F, a, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        q = lambda h: N((f.subs(x, a + h) - f.subs(x, a))/h, 25)
+        return {"a": q(Rational(1, 100)), "b": q(Rational(1, 10**12))}
+
+- id: meth.differentiation.first-principles.recover-the-function
+  title: "From f(x + h) − f(x) Back to f"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    A function $f$ has $f(0) = 7$, and for every $x$ and $h$,
+    $$f(x + h) - f(x) = 3x^2h + 3xh^2 + h^3 - 4h.$$
+  parts:
+    - id: a
+      prompt: $f'(x) =$
+      rating: 1380
+      answer: { type: expression, key: '3x^2 - 4', vars: { x: {} } }
+    - id: b
+      prompt: $f(x) =$
+      rating: 1470
+      answer: { type: expression, key: 'x^3 - 4x + 7', vars: { x: {} } }
+  solution: |
+    **(a)** Divide by $h$: the difference quotient is $3x^2 + 3xh + h^2 - 4$. As $h \to 0$ it approaches $3x^2 - 4$.
+
+    **(b)** The given rule is true for every $x$, including $x = 0$. Putting $x = 0$ gives
+    $$f(h) - f(0) = h^3 - 4h, \qquad \text{so} \qquad f(h) = h^3 - 4h + 7.$$
+
+    This is true for every $h$, so we can call the variable $x$: $f(x) = x^3 - 4x + 7$.
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        change = 3*x**2*h + 3*x*h**2 + h**3 - 4*h
+        f = change.subs(x, 0).subs(h, x) + 7
+        assert expand(f.subs(x, x + h) - f - change) == 0
+        return {"a": limit(cancel(change/h), h, 0), "b": f}
+
+- id: meth.differentiation.first-principles.how-small-is-small-enough
+  title: "How Small Does the Step Need to Be?"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { k: 5, m: 10, tol: '0.02', v: '0.004' }
+    - { k: 4, m: 8, tol: '0.01', v: '0.0025' }
+    - { k: 8, m: 16, tol: '0.1', v: '0.0125' }
+  stem: |
+    The derivative of $f(x) = {{k}}x^2$ is estimated by $\dfrac{f(x + h) - f(x)}{h}$, where $h > 0$. Find the largest $h$ for which the estimate is within {{tol}} of the exact derivative.
+  parts:
+    - id: a
+      prompt: $h =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Simplify the difference quotient:
+    $$\frac{ {{k}}(x + h)^2 - {{k}}x^2}{h} = \frac{ {{m}}xh + {{k}}h^2}{h} = {{m}}x + {{k}}h.$$
+
+    The exact derivative is the limit, ${{m}}x$. So the error is ${{k}}h$, whatever $x$ is.
+
+    We need ${{k}}h \le {{tol}}$, so $h \le {{v}}$. The largest is $h = {{v}}$.
+  verify: |
+    def answers(k, tol, **rest):
+        x, h = symbols("x h", positive=True)
+        f = lambda t: k*t**2
+        error = expand(cancel((f(x + h) - f(x))/h) - diff(f(x), x))
+        return {"a": solve(error - Rational(tol), h)[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.differentiation.first-principles.reciprocal-from-the-definition
+  title: "Differentiating 1/x From First Principles"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540, precision: 1500 }
+  stem: |
+    Use first principles to find the derivative of $f(x) = \dfrac{1}{x}$ for $x \ne 0$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: definition, description: "Starts from the definition of the derivative as a limit, with f(x) = 1/x substituted", points: 1, dimension: proof }
+          - { id: combine, description: "Combines the two fractions on the top into one (e.g. (x − (x + h))/(x(x + h)))", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels h to get −1/(x(x + h))", points: 1, dimension: reasoning }
+          - { id: limit, description: "Takes the limit to get −1/x²", points: 1, dimension: reasoning }
+          - { id: notation, description: "Uses limit notation correctly throughout", points: 1, dimension: precision }
+  solution: |
+    $$f'(x) = \lim_{h \to 0} \frac{\frac{1}{x + h} - \frac{1}{x}}{h}.$$
+
+    Combine the fractions on the top:
+    $$\frac{1}{x + h} - \frac{1}{x} = \frac{x - (x + h)}{x(x + h)} = \frac{-h}{x(x + h)}.$$
+
+    Dividing by $h$ cancels the $h$ on the top:
+    $$f'(x) = \lim_{h \to 0} \frac{-1}{x(x + h)}.$$
+
+    As $h \to 0$, $x + h \to x$. So
+    $$f'(x) = -\frac{1}{x^2}.$$
+
+- id: meth.differentiation.first-principles.limit-with-a-square-root
+  title: "A Limit With a Square Root"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: 9, r: 3, v: '\frac{1}{6}', s: 6 }
+    - { a: 25, r: 5, v: '\frac{1}{10}', s: 10 }
+    - { a: 49, r: 7, v: '\frac{1}{14}', s: 14 }
+  stem: |
+    Find the exact value of $\displaystyle\lim_{h \to 0} \frac{\sqrt{ {{a}} + h} - {{r}} }{h}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The $h$ on the bottom has to cancel before the limit can be taken. Remove the root from the top by multiplying the top and bottom by $\sqrt{ {{a}} + h} + {{r}}$:
+    $$\frac{\left(\sqrt{ {{a}} + h} - {{r}}\right)\left(\sqrt{ {{a}} + h} + {{r}}\right)}{h\left(\sqrt{ {{a}} + h} + {{r}}\right)} = \frac{({{a}} + h) - {{a}} }{h\left(\sqrt{ {{a}} + h} + {{r}}\right)} = \frac{1}{\sqrt{ {{a}} + h} + {{r}} }.$$
+
+    As $h \to 0$, $\sqrt{ {{a}} + h} \to {{r}}$, so the limit is $\dfrac{1}{ {{r}} + {{r}} } = {{v}}$.
+  verify: |
+    def answers(a, r, **rest):
+        h = symbols("h")
+        return {"a": limit((sqrt(a + h) - r)/h, h, 0)}
+
+- id: meth.differentiation.first-principles.find-the-power
+  title: "Finding the Power From a Limit"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { a: 2, L: 448, n: 7, w: '7 \times 2^6' }
+    - { a: 3, L: 1458, n: 6, w: '6 \times 3^5' }
+    - { a: 2, L: 5120, n: 10, w: '10 \times 2^9' }
+  stem: |
+    For one positive whole number $n$,
+    $$\lim_{h \to 0} \frac{({{a}} + h)^n - {{a}}^n}{h} = {{L}}.$$
+    Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The limit is the derivative of $x^n$ at $x = {{a}}$, so it equals $n \times {{a}}^{n-1}$. We need
+    $$n \times {{a}}^{n-1} = {{L}}.$$
+
+    The left side gets larger as $n$ increases, so there is only one solution, and trying whole numbers finds it: ${{w}} = {{L}}$. So $n = {{n}}$.
+  verify: |
+    def answers(a, L, **rest):
+        h = symbols("h")
+        hits = [n for n in range(1, 16) if limit(cancel(expand((a + h)**n - a**n)/h), h, 0) == L]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.differentiation.first-principles.different-steps-same-derivative
+  title: "Two Unusual Quotients"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { d: 5, k: 3, a: 15, b: 10 }
+    - { d: -4, k: 2, a: -8, b: -8 }
+    - { d: '1.5', k: 4, a: 6, b: 3 }
+  stem: |
+    The derivative of $f$ at $x = 1$ is $f'(1) = {{d}}$. Nothing else is known about $f$.
+  parts:
+    - id: a
+      prompt: $\displaystyle\lim_{h \to 0} \frac{f(1 + {{k}}h) - f(1)}{h}$
+      rating: 1550
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $\displaystyle\lim_{h \to 0} \frac{f(1 + h) - f(1 - h)}{h}$
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The step on the top is ${{k}}h$, so make the bottom match it. Let $u = {{k}}h$, so $h = \dfrac{u}{ {{k}} }$, and $u \to 0$ as $h \to 0$:
+    $$\frac{f(1 + {{k}}h) - f(1)}{h} = {{k}} \times \frac{f(1 + u) - f(1)}{u} \to {{k}} \times ({{d}}) = {{a}}.$$
+
+    **(b)** Put $f(1)$ in the middle, by subtracting it and adding it back:
+    $$\frac{f(1 + h) - f(1 - h)}{h} = \frac{f(1 + h) - f(1)}{h} + \frac{f(1) - f(1 - h)}{h}.$$
+
+    The first part approaches $f'(1)$. The second is the gradient of the chord from $x = 1 - h$ to $x = 1$, which also approaches $f'(1)$. So the limit is $2 \times ({{d}}) = {{b}}$.
+  verify: |
+    def answers(d, k, **rest):
+        h, x, p, q = symbols("h x p q")
+        # Any cubic with f'(1) = d must give the same answers, whatever p and q are.
+        f = lambda t: Rational(str(d))*(t - 1) + p*(t - 1)**2 + q*(t - 1)**3 + 2
+        one = limit(cancel(expand(f(1 + k*h) - f(1))/h), h, 0)
+        two = limit(cancel(expand(f(1 + h) - f(1 - h))/h), h, 0)
+        return {"a": one, "b": two}
+
+- id: meth.differentiation.first-principles.a-better-estimate
+  title: "Stepping Both Ways to Estimate a Gradient"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1560 }
+  stem: |
+    One way to estimate $f'(x)$ is to use the chord from $x - h$ to $x + h$, where $h > 0$. Its gradient is
+    $$E = \frac{f(x + h) - f(x - h)}{2h}.$$
+  parts:
+    - id: a
+      prompt: Prove that if $f(x) = ax^2 + bx + c$, then $E$ equals $f'(x)$ exactly, however large $h$ is.
+      marks: 3
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: substitute, description: "Works out f(x + h) − f(x − h) for a general quadratic (e.g. 4axh + 2bh)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Finds E = 2ax + b", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows f′(x) is also 2ax + b (e.g. from the difference quotient) and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: For $f(x) = x^3$, prove that $E$ is always closer to $f'(x)$ than the usual difference quotient $\dfrac{f(x + h) - f(x)}{h}$ is, whenever $x > 0$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: error-one, description: "Finds the error of E for x³ (h²)", points: 1, dimension: reasoning }
+          - { id: error-two, description: "Finds the error of the usual quotient for x³ (3xh + h²)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the two errors using x > 0 and h > 0, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand both values:
+    $$f(x + h) = ax^2 + 2axh + ah^2 + bx + bh + c, \qquad f(x - h) = ax^2 - 2axh + ah^2 + bx - bh + c.$$
+
+    Subtracting leaves $4axh + 2bh$, so
+    $$E = \frac{4axh + 2bh}{2h} = 2ax + b.$$
+
+    The usual difference quotient is $\dfrac{2axh + ah^2 + bh}{h} = 2ax + ah + b$, which approaches $2ax + b$ as $h \to 0$. So $f'(x) = 2ax + b$, and $E = f'(x)$ for every $h$.
+
+    **(b)** Here $f'(x) = 3x^2$. Expanding,
+    $$E = \frac{(x + h)^3 - (x - h)^3}{2h} = \frac{6x^2h + 2h^3}{2h} = 3x^2 + h^2.$$
+    So the error of $E$ is $h^2$.
+
+    The usual quotient is $\dfrac{3x^2h + 3xh^2 + h^3}{h} = 3x^2 + 3xh + h^2$, so its error is $3xh + h^2$.
+
+    Both errors are positive. Since $x > 0$ and $h > 0$, $3xh > 0$, so $h^2 < 3xh + h^2$. So $E$ is always closer to $f'(x)$.
+
+- id: meth.differentiation.first-principles.corner-at-zero
+  title: "A Graph With a Corner"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    The function $f$ is defined in two pieces: $f(x) = x$ for $x \ge 0$, and $f(x) = -x$ for $x < 0$.
+  parts:
+    - id: a
+      prompt: Prove that $f'(0)$ does not exist.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: right, description: "Finds the difference quotient at 0 for h > 0 (it is 1)", points: 1, dimension: reasoning }
+          - { id: left, description: "Finds the difference quotient at 0 for h < 0 (it is −1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that no single number is approached from both sides, so the limit doesn't exist", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $g(x) = x \times f(x)$. Decide whether $g'(0)$ exists, and prove your answer.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: quotient, description: "Simplifies the difference quotient of g at 0 (e.g. to f(h))", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows it approaches 0 from both sides, so g′(0) = 0 exists", points: 1, dimension: proof }
+          - { id: clear, description: "Explains clearly, covering h > 0 and h < 0", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Since $f(0) = 0$, the difference quotient at 0 is $\dfrac{f(0 + h) - f(0)}{h} = \dfrac{f(h)}{h}$.
+
+    - If $h > 0$, it is $\dfrac{h}{h} = 1$.
+    - If $h < 0$, it is $\dfrac{-h}{h} = -1$.
+
+    However small $h$ is, the quotient is 1 on one side and $-1$ on the other. It doesn't approach a single number, so the limit doesn't exist, and neither does $f'(0)$.
+
+    **(b)** $g(0) = 0$, so the difference quotient of $g$ at 0 is
+    $$\frac{g(h) - g(0)}{h} = \frac{h \times f(h)}{h} = f(h).$$
+
+    For $h > 0$ this is $h$, and for $h < 0$ it is $-h$. Both approach 0 as $h \to 0$. So the limit exists, and $g'(0) = 0$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.differentiation.first-principles.a-rule-for-sums
+  title: "A Function Known Only by an Addition Rule"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  stem: |
+    A function $f$ satisfies
+    $$f(x + y) = f(x) + f(y) + 4xy$$
+    for all real numbers $x$ and $y$. Also, $\displaystyle\lim_{h \to 0} \frac{f(h)}{h} = 3$.
+  parts:
+    - id: a
+      prompt: $f(0) =$
+      rating: 1500
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: $f'(x) =$
+      rating: 1710
+      answer: { type: expression, key: '4x + 3', vars: { x: {} } }
+  solution: |
+    **(a)** Put $x = 0$ and $y = 0$: $f(0) = f(0) + f(0) + 0$. So $f(0) = 0$.
+
+    **(b)** Go back to the definition, and use the rule with $y = h$:
+    $$f(x + h) - f(x) = f(x) + f(h) + 4xh - f(x) = f(h) + 4xh.$$
+
+    Divide by $h$:
+    $$\frac{f(x + h) - f(x)}{h} = \frac{f(h)}{h} + 4x.$$
+
+    As $h \to 0$, the first part approaches 3, and $4x$ doesn't depend on $h$. So $f'(x) = 4x + 3$.
+
+    We never needed a formula for $f$. (One function that fits is $f(x) = 2x^2 + 3x$.)
+  verify: |
+    def answers():
+        # Find a quadratic that satisfies both conditions, and differentiate it.
+        x, y, p, q, r = symbols("x y p q r")
+        f = lambda t: p*t**2 + q*t + r
+        rule = Poly(expand(f(x + y) - f(x) - f(y) - 4*x*y), x, y).coeffs()
+        s = solve(rule + [q - 3], [p, q, r], dict=True)
+        assert len(s) == 1
+        g = f(x).subs(s[0])
+        return {"a": g.subs(x, 0), "b": diff(g, x)}
+
+- id: meth.differentiation.first-principles.even-and-odd-derivatives
+  title: "Symmetry and the Derivative"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    Suppose $f'(x)$ exists for every real number $x$, and $f(-x) = f(x)$ for every $x$. Prove, using the definition of the derivative, that $f'(-x) = -f'(x)$ for every $x$, and deduce the value of $f'(0)$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: definition, description: "Writes f′(−x) as a limit from the definition", points: 1, dimension: proof }
+          - { id: symmetry, description: "Uses f(−x) = f(x) on both values (e.g. f(−x + h) = f(x − h))", points: 1, dimension: reasoning }
+          - { id: replace, description: "Rewrites the limit with a new step (e.g. k = −h, which also approaches 0) to recognize −f′(x)", points: 2, dimension: reasoning }
+          - { id: zero, description: "Puts x = 0 to get f′(0) = −f′(0), so f′(0) = 0", points: 1, dimension: proof }
+  solution: |
+    By the definition at the point $-x$,
+    $$f'(-x) = \lim_{h \to 0} \frac{f(-x + h) - f(-x)}{h}.$$
+
+    Now use $f(-t) = f(t)$ on both values. Since $-x + h = -(x - h)$, we have $f(-x + h) = f(x - h)$, and $f(-x) = f(x)$. So
+    $$f'(-x) = \lim_{h \to 0} \frac{f(x - h) - f(x)}{h}.$$
+
+    Let $k = -h$. As $h \to 0$, $k \to 0$ too, and $h = -k$:
+    $$f'(-x) = \lim_{k \to 0} \frac{f(x + k) - f(x)}{-k} = -\lim_{k \to 0} \frac{f(x + k) - f(x)}{k} = -f'(x).$$
+
+    This is true for every $x$. At $x = 0$ it says $f'(0) = -f'(0)$, so $2f'(0) = 0$ and $f'(0) = 0$.
+
+- id: meth.differentiation.first-principles.multiplying-by-x
+  title: "What Multiplying by x Does to a Derivative"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    Let $g$ be a function whose derivative $g'(x)$ exists for every $x$, and let $f(x) = x \times g(x)$.
+
+    You may use that $g(x + h) \to g(x)$ as $h \to 0$.
+  parts:
+    - id: a
+      prompt: Prove from first principles that $f'(x) = g(x) + x \times g'(x)$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: definition, description: "Writes the difference quotient of f in terms of g (e.g. ((x + h)g(x + h) − xg(x))/h)", points: 1, dimension: proof }
+          - { id: split, description: "Splits it so that the difference quotient of g appears (e.g. g(x + h) + x(g(x + h) − g(x))/h)", points: 2, dimension: reasoning }
+          - { id: limit, description: "Takes the limit of each part and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: The derivative of $x$ is 1. Using only this and part (a), and not the binomial expansion, explain why the derivative of $x^n$ is $nx^{n-1}$ for every positive whole number $n$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: step, description: "Applies part (a) with g(x) = xᵏ to go from the rule for xᵏ to the rule for xᵏ⁺¹", points: 1, dimension: reasoning }
+          - { id: algebra, description: "Simplifies xᵏ + x × kxᵏ⁻¹ to (k + 1)xᵏ", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Explains that starting from n = 1 and repeating the step reaches every positive whole number", points: 1, dimension: proof }
+  solution: |
+    **(a)** For $h \ne 0$,
+    $$\frac{f(x + h) - f(x)}{h} = \frac{(x + h)g(x + h) - xg(x)}{h}.$$
+
+    Expand the first product, and group the parts that contain $x$:
+    $$= \frac{hg(x + h) + x\left(g(x + h) - g(x)\right)}{h} = g(x + h) + x \times \frac{g(x + h) - g(x)}{h}.$$
+
+    As $h \to 0$, $g(x + h) \to g(x)$, and the last fraction approaches $g'(x)$. So
+    $$f'(x) = g(x) + x \times g'(x).$$
+
+    **(b)** For $n = 1$, the rule says that the derivative of $x$ is $1 \times x^0 = 1$, which is given.
+
+    Now suppose the rule is known for some power $k$, so the derivative of $x^k$ is $kx^{k-1}$. Write $x^{k+1} = x \times x^k$ and use part (a) with $g(x) = x^k$:
+    $$\frac{d}{dx}\left(x^{k+1}\right) = x^k + x \times kx^{k-1} = x^k + kx^k = (k + 1)x^k.$$
+
+    This is the rule for the power $k + 1$. So the rule for 1 gives the rule for 2, that gives the rule for 3, and so on. Every positive whole number is reached in this way, so the derivative of $x^n$ is $nx^{n-1}$ for all of them.
