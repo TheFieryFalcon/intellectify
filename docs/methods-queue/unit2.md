@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:51
+Claim: 2026-12-22 03:55
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,9 +15,9 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.sequences.arithmetic` | 15 | written |
 | `meth.sequences.arithmetic-series` | 15 | written |
 | `meth.sequences.geometric` | 15 | written |
-| `meth.sequences.geometric-series` | 15 | tutorial |
-| `meth.sequences.growth` | 15 | tutorial |
-| `meth.differentiation.rates-of-change` | 15 | todo |
+| `meth.sequences.geometric-series` | 15 | written |
+| `meth.sequences.growth` | 15 | written |
+| `meth.differentiation.rates-of-change` | 15 | tutorial |
 | `meth.differentiation.first-principles` | 25 | todo |
 | `meth.differentiation.derivative-meaning` | 15 | todo |
 | `meth.differentiation.polynomial-derivatives` | 25 | todo |
@@ -42,3 +42,5 @@ Then, once every skill above is written or skipped:
 ## Needs the Owner
 
 - `meth.exponentials.exponential-equations`: equations whose indices give a quadratic, such as 2^(x²) = 16 × 8^x, are left out as borderline. Decide whether they are in scope.
+- `meth.sequences.geometric-series`: the sum of an infinite geometric series is left out, because 2.2.8 names only the sum of the first n terms. Decide whether to add it.
+- `meth.sequences.growth` (`a-deposit-every-year`, `equal-loan-repayments`, `deposits-that-grow-too`, `halfway-through-a-loan`): regular deposits and loan repayments are done with geometric series. Decide whether these are in scope for Methods.
