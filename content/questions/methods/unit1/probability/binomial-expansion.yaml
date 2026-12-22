@@ -1,0 +1,500 @@
+# Pascal's triangle and binomial expansions (1.1.3).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.binomial-expansion.next-row
+  title: "The Next Row Down"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1060
+  responseSkills: { calculation: 1050 }
+  stem: |
+    One row of Pascal's triangle is $1, 6, 15, 20, 15, 6, 1$. Write down every entry of the next row, in order.
+  parts:
+    - id: a
+      answer: { type: list, key: ['1', '7', '21', '35', '35', '21', '7', '1'] }
+  solution: |
+    The next row starts and ends with 1, and every other entry is the sum of the two entries above it: $1 + 6 = 7$, $6 + 15 = 21$, $15 + 20 = 35$, and then the same numbers in reverse. The row is $1, 7, 21, 35, 35, 21, 7, 1$.
+  verify: |
+    def answers():
+        return {"a": [binomial(7, k) for k in range(8)]}
+
+- id: meth.probability.binomial-expansion.plain-coefficient
+  title: "Reading Off a Coefficient"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1120
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { n: 7, p: 4, r: 3, v: 35 }
+    - { n: 8, p: 6, r: 2, v: 28 }
+    - { n: 9, p: 6, r: 3, v: 84 }
+    - { n: 10, p: 6, r: 4, v: 210 }
+  stem: |
+    What is the coefficient of $x^{ {{p}} }y^{ {{r}} }$ in the expansion of $(x + y)^{ {{n}} }$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The term with $y^{ {{r}} }$ comes from taking $y$ from {{r}} of the {{n}} brackets, so its coefficient is $\dbinom{ {{n}} }{ {{r}} } = {{v}}$.
+  verify: |
+    def answers(n, p, r, v):
+        x, y = symbols("x y")
+        return {"a": Poly((x + y)**n, x, y).coeff_monomial(x**p * y**r)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.binomial-expansion.difference-to-the-fifth
+  title: "Expanding a Difference to the Fifth Power"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1250
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Expand $(a - b)^5$.
+  parts:
+    - id: a
+      answer: { type: expression, key: 'a^5 - 5a^4b + 10a^3b^2 - 10a^2b^3 + 5ab^4 - b^5', vars: { a: {}, b: {} }, form: [expanded] }
+  solution: |
+    Row 5 of Pascal's triangle is 1, 5, 10, 10, 5, 1. The second term is $-b$, so odd powers of it are negative and even powers are positive:
+    $$(a - b)^5 = a^5 - 5a^4b + 10a^3b^2 - 10a^2b^3 + 5ab^4 - b^5.$$
+  verify: |
+    def answers():
+        a, b = symbols("a b")
+        return {"a": expand((a - b)**5)}
+
+- id: meth.probability.binomial-expansion.expand-with-constants
+  title: "Expanding with Constants in the Bracket"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1280
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { f: '3x + 1', k: '81x^4 + 108x^3 + 54x^2 + 12x + 1', w: '(3x)^4 + 4(3x)^3(1) + 6(3x)^2(1)^2 + 4(3x)(1)^3 + (1)^4', a: 3, b: 1 }
+    - { f: 'x - 3', k: 'x^4 - 12x^3 + 54x^2 - 108x + 81', w: 'x^4 + 4x^3(-3) + 6x^2(-3)^2 + 4x(-3)^3 + (-3)^4', a: 1, b: -3 }
+    - { f: '2x - 1', k: '16x^4 - 32x^3 + 24x^2 - 8x + 1', w: '(2x)^4 + 4(2x)^3(-1) + 6(2x)^2(-1)^2 + 4(2x)(-1)^3 + (-1)^4', a: 2, b: -1 }
+  stem: |
+    Expand and simplify $({{f}})^4$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: {} }, form: [expanded] }
+  solution: |
+    Use row 4 of Pascal's triangle, 1, 4, 6, 4, 1:
+    $$({{f}})^4 = {{w}}$$
+    $$= {{k}}.$$
+  verify: |
+    def answers(f, k, w, a, b):
+        x = symbols("x")
+        return {"a": expand((a * x + b)**4)}
+
+- id: meth.probability.binomial-expansion.one-coefficient
+  title: "One Coefficient from a Long Expansion"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { f: 'x + 3', c: 3, n: 7, p: 4, r: 3, b: 35, q: 27, v: 945 }
+    - { f: 'x + 2', c: 2, n: 8, p: 5, r: 3, b: 56, q: 8, v: 448 }
+    - { f: 'x - 2', c: -2, n: 6, p: 3, r: 3, b: 20, q: -8, v: -160 }
+    - { f: 'x - 3', c: -3, n: 6, p: 4, r: 2, b: 15, q: 9, v: 135 }
+  stem: |
+    Find the coefficient of $x^{ {{p}} }$ in the expansion of $({{f}})^{ {{n}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The general term is $\dbinom{ {{n}} }{r}x^{ {{n}} - r}({{c}})^r$. For $x^{ {{p}} }$ we need $r = {{r}}$:
+    $$\binom{ {{n}} }{ {{r}} }x^{ {{p}} }({{c}})^{ {{r}} } = {{b}} \times ({{q}})\,x^{ {{p}} } = {{v}}x^{ {{p}} }.$$
+    The coefficient is ${{v}}$.
+  verify: |
+    def answers(f, c, n, p, r, b, q, v):
+        x = symbols("x")
+        return {"a": Poly((x + c)**n, x).coeff_monomial(x**p)}
+
+- id: meth.probability.binomial-expansion.second-entry-to-third
+  title: "From the Second Entry to the Third"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1270
+  responseSkills: { calculation: 1260, reasoning: 1270 }
+  variants:
+    - { n: 13, v: 78 }
+    - { n: 15, v: 105 }
+    - { n: 20, v: 190 }
+    - { n: 17, v: 136 }
+  stem: |
+    A row of Pascal's triangle begins $1, {{n}}, \dots$ What is the next entry in this row?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Row $n$ begins $\dbinom{n}{0}, \dbinom{n}{1}, \dbinom{n}{2}$, and $\dbinom{n}{1} = n$. So this is row {{n}}, and the next entry is $\dbinom{ {{n}} }{2} = {{v}}$.
+  verify: |
+    def answers(n, v):
+        row = [1]
+        while len(row) < 2 or row[1] != n:
+            row = [1] + [row[i] + row[i + 1] for i in range(len(row) - 1)] + [1]
+        return {"a": row[2]}
+
+- id: meth.probability.binomial-expansion.two-rows-below
+  title: "Two Rows Below in Pascal's Triangle"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1350
+  responseSkills: { calculation: 1320, reading: 1340, reasoning: 1350 }
+  variants:
+    - { a: 28, b: 56, c: 70, d: 84, e: 126, v: 210 }
+    - { a: 36, b: 84, c: 126, d: 120, e: 210, v: 330 }
+    - { a: 45, b: 120, c: 210, d: 165, e: 330, v: 495 }
+    - { a: 11, b: 55, c: 165, d: 66, e: 220, v: 286 }
+  stem: |
+    Three entries next to each other in one row of Pascal's triangle are ${{a}}$, ${{b}}$ and ${{c}}$. Which number is directly below ${{b}}$, two rows down?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    In the next row, the entry between ${{a}}$ and ${{b}}$ is ${{a}} + {{b}} = {{d}}$, and the entry between ${{b}}$ and ${{c}}$ is ${{b}} + {{c}} = {{e}}$.
+
+    The entry below those two is directly below ${{b}}$: ${{d}} + {{e}} = {{v}}$.
+  verify: |
+    def answers(a, b, c, d, e, v):
+        for n in range(2, 40):
+            for r in range(1, n):
+                if (binomial(n, r - 1), binomial(n, r), binomial(n, r + 1)) == (a, b, c):
+                    return {"a": binomial(n + 2, r + 1)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.binomial-expansion.unknown-inside
+  title: "A Missing Number in the Bracket"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1390 }
+  variants:
+    - { c2: 720, k: 3, s: 9, cu: 27, v: 1080 }
+    - { c2: 320, k: 2, s: 4, cu: 8, v: 320 }
+    - { c2: 2000, k: 5, s: 25, cu: 125, v: 5000 }
+  stem: |
+    In the expansion of $(2 + kx)^5$, where $k$ is a positive number, the coefficient of $x^2$ is ${{c2}}$.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the coefficient of $x^3$.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The $x^2$ term is $\dbinom{5}{2}(2)^3(kx)^2 = 10 \times 8 \times k^2x^2 = 80k^2x^2$. So $80k^2 = {{c2}}$, which gives $k^2 = {{s}}$. Since $k$ is positive, $k = {{k}}$.
+
+    **(b)** The $x^3$ term is $\dbinom{5}{3}(2)^2({{k}}x)^3 = 10 \times 4 \times {{cu}}\,x^3 = {{v}}x^3$. The coefficient is ${{v}}$.
+  verify: |
+    def answers(c2, k, s, cu, v):
+        x = symbols("x")
+        K = [t for t in range(1, 50) if Poly((2 + t * x)**5, x).coeff_monomial(x**2) == c2]
+        assert len(K) == 1
+        return {"a": K[0], "b": Poly((2 + K[0] * x)**5, x).coeff_monomial(x**3)}
+
+- id: meth.probability.binomial-expansion.constant-term
+  title: "The Term Without x"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  variants:
+    - { n: 6, m: 12, s: '+ \dfrac{2}{x}', c: 2, r: 4, b: 15, q: 16, v: 240 }
+    - { n: 6, m: 12, s: '- \dfrac{3}{x}', c: -3, r: 4, b: 15, q: 81, v: 1215 }
+    - { n: 9, m: 18, s: '+ \dfrac{2}{x}', c: 2, r: 6, b: 84, q: 64, v: 5376 }
+  stem: |
+    One term in the expansion of $\left(x^2 {{s}}\right)^{ {{n}} }$ doesn't contain $x$. Find this term.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The general term is
+    $$\binom{ {{n}} }{r}\left(x^2\right)^{ {{n}} - r}\left(\frac{ {{c}} }{x}\right)^r = \binom{ {{n}} }{r}({{c}})^r\,x^{ {{m}} - 2r - r}.$$
+
+    There is no $x$ when ${{m}} - 3r = 0$, so $r = {{r}}$. The term is
+    $$\binom{ {{n}} }{ {{r}} }({{c}})^{ {{r}} } = {{b}} \times {{q}} = {{v}}.$$
+  verify: |
+    def answers(n, m, s, c, r, b, q, v):
+        x = symbols("x")
+        return {"a": expand((x**2 + Rational(c) / x)**n).as_independent(x)[0]}
+
+- id: meth.probability.binomial-expansion.comparing-coefficients
+  title: "One Coefficient Is a Multiple of Another"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { m: 3, t: 12, n: 13 }
+    - { m: 2, t: 8, n: 9 }
+    - { m: 4, t: 16, n: 17 }
+    - { m: 5, t: 20, n: 21 }
+  stem: |
+    In the expansion of $\left(1 + \dfrac{x}{2}\right)^n$, the coefficient of $x^2$ is ${{m}}$ times the coefficient of $x$. Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The coefficient of $x$ is $\dbinom{n}{1} \times \dfrac{1}{2} = \dfrac{n}{2}$.
+
+    The coefficient of $x^2$ is $\dbinom{n}{2} \times \left(\dfrac{1}{2}\right)^2 = \dfrac{n(n-1)}{2} \times \dfrac{1}{4} = \dfrac{n(n-1)}{8}$.
+
+    So $\dfrac{n(n-1)}{8} = \dfrac{ {{m}}n}{2}$. Multiply by 8 and divide by $n$, which isn't zero: $n - 1 = {{t}}$, so $n = {{n}}$.
+  verify: |
+    def answers(m, t, n):
+        x = symbols("x")
+        found = [k for k in range(2, 40) if Poly((1 + x / 2)**k, x).coeff_monomial(x**2) == m * Poly((1 + x / 2)**k, x).coeff_monomial(x)]
+        assert len(found) == 1
+        return {"a": found[0]}
+
+- id: meth.probability.binomial-expansion.surds-that-cancel
+  title: "Powers of Surds That Add to a Whole Number"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1450 }
+  variants:
+    - { a: 1, d: 2, n: 5, w: '1 + 10 \times 2 + 5 \times 4', h: 41, v: 82 }
+    - { a: 2, d: 3, n: 4, w: '16 + 24 \times 3 + 9', h: 97, v: 194 }
+    - { a: 1, d: 3, n: 4, w: '1 + 6 \times 3 + 9', h: 28, v: 56 }
+  stem: |
+    Without a calculator, evaluate
+    $$\left({{a}} + \sqrt{ {{d}} }\right)^{ {{n}} } + \left({{a}} - \sqrt{ {{d}} }\right)^{ {{n}} }.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The two expansions have the same terms, except that the terms with odd powers of $\sqrt{ {{d}} }$ have opposite signs. Those terms cancel when the expansions are added, and the terms with even powers double.
+
+    The terms with even powers of $\sqrt{ {{d}} }$ add to ${{w}} = {{h}}$. So the total is $2 \times {{h}} = {{v}}$.
+  verify: |
+    def answers(a, d, n, w, h, v):
+        return {"a": expand((a + sqrt(d))**n + (a - sqrt(d))**n)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.binomial-expansion.first-three-terms
+  title: "Recovering a Bracket from Its First Three Terms"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1550, synthesis: 1540 }
+  variants:
+    - { t: '1 + 24x + 252x^2', p: 24, q: 252, a: 3, n: 8, d: 504, s: 576 }
+    - { t: '1 + 18x + 144x^2', p: 18, q: 144, a: 2, n: 9, d: 288, s: 324 }
+    - { t: '1 - 20x + 180x^2', p: -20, q: 180, a: -2, n: 10, d: 360, s: 400 }
+  stem: |
+    The expansion of $(1 + ax)^n$, where $n$ is a positive whole number, begins ${{t}} + \cdots$ Find $a$ and $n$.
+  parts:
+    - id: a
+      prompt: $a =$
+      marks: 3
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $n =$
+      marks: 1
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The $x$ term is $\dbinom{n}{1}ax$, so $na = {{p}}$.
+
+    The $x^2$ term is $\dbinom{n}{2}a^2x^2$, so $\dfrac{n(n-1)}{2}a^2 = {{q}}$, which gives $n(n-1)a^2 = {{d}}$.
+
+    Write the left side using $na$: $n(n-1)a^2 = (na)^2 - (na)a$. Substituting $na = {{p}}$,
+    $$({{p}})^2 - ({{p}})a = {{d}}, \qquad \text{so} \qquad {{s}} - ({{p}})a = {{d}}.$$
+
+    This gives $a = {{a}}$, and then $n = \dfrac{ {{p}} }{ {{a}} } = {{n}}$.
+  verify: |
+    def answers(t, p, q, a, n, d, s):
+        found = [(Rational(p, k), k) for k in range(1, 200) if binomial(k, 2) * Rational(p, k)**2 == q]
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+- id: meth.probability.binomial-expansion.greatest-coefficient
+  title: "Which Coefficient Is the Greatest?"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600, synthesis: 1580 }
+  variants:
+    - { n: 40, e: 79, last: 26, v: 27 }
+    - { n: 60, e: 119, last: 39, v: 40 }
+    - { n: 30, e: 59, last: 19, v: 20 }
+  stem: |
+    When $(1 + 2x)^{ {{n}} }$ is expanded, one power of $x$ has a greater coefficient than every other. Which power is it? Give the value of $r$ for which $x^r$ has the greatest coefficient.
+  parts:
+    - id: a
+      prompt: $r =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The coefficient of $x^r$ is $\dbinom{ {{n}} }{r}2^r$. Compare it with the next one by dividing. Most of the factorials cancel:
+    $$\frac{\binom{ {{n}} }{r+1}2^{r+1} }{\binom{ {{n}} }{r}2^r} = \frac{2\,({{n}} - r)}{r + 1}.$$
+
+    The coefficients are still increasing while this is greater than 1:
+    $$2({{n}} - r) > r + 1, \qquad \text{so} \qquad 3r < {{e}}.$$
+
+    The largest whole number that works is $r = {{last}}$. So the coefficient of $x^{ {{v}} }$ is greater than the coefficient of $x^{ {{last}} }$, and after that the coefficients decrease. The greatest coefficient is that of $x^{ {{v}} }$, so $r = {{v}}$.
+  verify: |
+    def answers(n, e, last, v):
+        c = [binomial(n, r) * 2**r for r in range(n + 1)]
+        assert c.count(max(c)) == 1
+        return {"a": c.index(max(c))}
+
+- id: meth.probability.binomial-expansion.three-term-bracket
+  title: "A Power of a Bracket with Three Terms"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610, synthesis: 1590 }
+  stem: |
+    Find the coefficient of $x^4$ in the expansion of $(1 + x + 2x^2)^7$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: 329 }
+  solution: |
+    Expanding means taking one term from each of the 7 brackets. To make $x^4$, take $2x^2$ from some brackets, $x$ from others and 1 from the rest.
+
+    - **No $2x^2$ and four $x$:** choose the 4 brackets in $\dbinom{7}{4} = 35$ ways. Contribution $35$.
+    - **One $2x^2$ and two $x$:** choose the bracket for $2x^2$ in 7 ways, then 2 of the other 6 for $x$ in $\dbinom{6}{2} = 15$ ways. Contribution $7 \times 15 \times 2 = 210$.
+    - **Two $2x^2$ and no $x$:** choose the 2 brackets in $\dbinom{7}{2} = 21$ ways. Contribution $21 \times 2^2 = 84$.
+
+    The coefficient is $35 + 210 + 84 = 329$.
+
+    Another way is to group the bracket as $\left(1 + (x + 2x^2)\right)^7$ and expand twice.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": Poly((1 + x + 2 * x**2)**7, x).coeff_monomial(x**4)}
+
+- id: meth.probability.binomial-expansion.last-three-digits
+  title: "The Last Three Digits of a Huge Power"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1660
+  responseSkills: { calculation: 1590, reasoning: 1660, synthesis: 1640 }
+  variants:
+    - { n: 2026, t: 20260, c: 2051325, h: 205132500, s: 205152761, v: 761 }
+    - { n: 2023, t: 20230, c: 2045253, h: 204525300, s: 204545531, v: 531 }
+    - { n: 2030, t: 20300, c: 2059435, h: 205943500, s: 205963801, v: 801 }
+  stem: |
+    The number $11^{ {{n}} }$ has more than 2000 digits. What are its last three digits, in order?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write $11 = 1 + 10$ and expand:
+    $$(1 + 10)^{ {{n}} } = 1 + \binom{ {{n}} }{1}10 + \binom{ {{n}} }{2}10^2 + \binom{ {{n}} }{3}10^3 + \cdots$$
+
+    From the fourth term on, every term is a multiple of $10^3 = 1000$, so it doesn't affect the last three digits. The first three terms are
+    $$1 + {{t}} + {{c}} \times 100 = 1 + {{t}} + {{h}} = {{s}}.$$
+
+    The last three digits are {{v}}.
+  verify: |
+    def answers(n, t, c, h, s, v):
+        return {"a": pow(11, n, 1000)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.probability.binomial-expansion.prime-row
+  title: "Row 13 of Pascal's Triangle"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1700
+  responseSkills: { reasoning: 1700, proof: 1690, clarity: 1650, synthesis: 1690 }
+  stem: |
+    Row 13 of Pascal's triangle is
+    $$1, 13, 78, 286, 715, 1287, 1716, 1716, 1287, 715, 286, 78, 13, 1.$$
+    Apart from the 1s at the ends, every entry is divisible by 13. Let $p$ be any prime number. Prove that every entry of row $p$, apart from the 1s at the ends, is divisible by $p$.
+
+    You may use this fact: if a prime number divides a product of whole numbers, then it divides at least one of them.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: entry, description: "Writes a general inner entry of row p with the right range (e.g. C(p, r) = p!/(r!(p − r)!) with 1 ≤ r ≤ p − 1)", points: 1, dimension: proof }
+          - { id: product, description: "Relates p to a product containing the entry (e.g. p! = C(p, r) × r! × (p − r)!, so p divides the right side)", points: 1, dimension: reasoning }
+          - { id: small, description: "Shows that p does not divide r!(p − r)!, because each factor is a positive whole number less than p", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the given fact about primes to conclude that p divides C(p, r)", points: 1, dimension: proof }
+          - { id: clear, description: "Clear and complete, for a general prime and not just examples", points: 1, dimension: clarity }
+  solution: |
+    An entry of row $p$ that isn't at an end is $\dbinom{p}{r}$ with $1 \le r \le p - 1$. By the formula,
+    $$\binom{p}{r} \times r! \times (p - r)! = p!.$$
+
+    The right side is $p \times (p-1)!$, so $p$ divides the product on the left. By the given fact, $p$ divides $\dbinom{p}{r}$ or one of the whole numbers multiplied together in $r!$ and $(p-r)!$.
+
+    Every number multiplied in $r!$ is at least 1 and at most $r$, which is less than $p$. Every number multiplied in $(p - r)!$ is at least 1 and at most $p - r$, which is also less than $p$, because $r \ge 1$. A positive whole number less than $p$ isn't divisible by $p$, so $p$ divides none of them.
+
+    The only possibility left is that $p$ divides $\dbinom{p}{r}$.
+
+- id: meth.probability.binomial-expansion.even-number-of-as
+  title: "Codes with an Even Number of A's"
+  skills: { primary: meth.probability.binomial-expansion, secondary: [meth.probability.combinations] }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1740
+  responseSkills: { calculation: 1670, reading: 1690, reasoning: 1740, synthesis: 1740 }
+  variants:
+    - { n: 12, p: 531441, s: 531442, v: 265721 }
+    - { n: 10, p: 59049, s: 59050, v: 29525 }
+    - { n: 14, p: 4782969, s: 4782970, v: 2391485 }
+  stem: |
+    A code is a string of {{n}} letters, each of which is A, B or C. How many codes contain an even number of A's? (Zero is even, so codes with no A's count.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    For a code with exactly $r$ A's, choose their places in $\dbinom{ {{n}} }{r}$ ways, then fill each of the other ${{n}} - r$ places with B or C in $2^{ {{n}} - r}$ ways. So we want
+    $$E = \binom{ {{n}} }{0}2^{ {{n}} } + \binom{ {{n}} }{2}2^{ {{n}} - 2} + \binom{ {{n}} }{4}2^{ {{n}} - 4} + \cdots$$
+
+    These are the terms with even $r$ in the expansion of $(2 + 1)^{ {{n}} }$. Let $O$ be the sum of the terms with odd $r$. Then
+    $$E + O = (2 + 1)^{ {{n}} } = {{p}}.$$
+
+    In the expansion of $(2 - 1)^{ {{n}} }$, the terms with odd $r$ change sign and the others don't, so
+    $$E - O = (2 - 1)^{ {{n}} } = 1.$$
+
+    Adding the two equations gives $2E = {{s}}$, so $E = {{v}}$.
+
+    (Working out each term of $E$ and adding them gives the same total.)
+  verify: |
+    def answers(n, p, s, v):
+        # Build codes letter by letter, tracking whether the number of A's so far is even.
+        even, odd = 1, 0
+        for _ in range(n):
+            even, odd = 2 * even + odd, 2 * odd + even
+        return {"a": even}
+
+- id: meth.probability.binomial-expansion.almost-whole
+  title: "A Power That Is Almost a Whole Number"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1780
+  responseSkills: { reasoning: 1780, proof: 1770, clarity: 1730, synthesis: 1770 }
+  stem: |
+    Without evaluating it, prove that when $\left(3 + \sqrt{8}\right)^{10}$ is written as a decimal, the first seven digits after the decimal point are all 9.
+
+    You may use that $2.82 < \sqrt{8} < 3$ and $0.18^{10} < 0.0000001$.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: partner, description: "Introduces a second quantity that turns the power into a whole number (e.g. adds (3 − √8)^10)", points: 2, dimension: reasoning }
+          - { id: whole, description: "Justifies that the sum is a whole number (e.g. odd powers of √8 cancel in the two expansions and even powers of √8 are whole numbers)", points: 1, dimension: reasoning }
+          - { id: small, description: "Shows the second quantity is positive and less than 0.0000001 (e.g. 0 < 3 − √8 < 0.18)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the power is less than 0.0000001 below a whole number, so its first seven decimal digits are 9", points: 1, dimension: proof }
+          - { id: clear, description: "Clear and in a logical order", points: 1, dimension: clarity }
+  solution: |
+    Consider $N = \left(3 + \sqrt{8}\right)^{10} + \left(3 - \sqrt{8}\right)^{10}$.
+
+    **$N$ is a whole number.** The two expansions have the same terms, except that the terms with odd powers of $\sqrt{8}$ have opposite signs. Those cancel when we add. The remaining terms have the form $\dbinom{10}{r}3^{10-r}\left(\sqrt{8}\right)^r$ with $r$ even. For even $r$, $\left(\sqrt{8}\right)^r = 8^{r/2}$ is a whole number. So every remaining term is a whole number, and so is $N$.
+
+    **The second part is tiny.** Since $2.82 < \sqrt{8} < 3$, we have $0 < 3 - \sqrt{8} < 0.18$. So
+    $$0 < \left(3 - \sqrt{8}\right)^{10} < 0.18^{10} < 0.0000001.$$
+
+    **Conclusion.** $\left(3 + \sqrt{8}\right)^{10} = N - \left(3 - \sqrt{8}\right)^{10}$, so
+    $$N - 0.0000001 < \left(3 + \sqrt{8}\right)^{10} < N.$$
+
+    The number on the left is $(N - 1) + 0.9999999$. So $\left(3 + \sqrt{8}\right)^{10}$ lies between $(N-1) + 0.9999999$ and $N$, and its first seven digits after the decimal point are all 9.
