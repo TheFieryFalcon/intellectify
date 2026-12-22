@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 20:56 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,8 +15,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.gases.kinetic-theory` | 10 | written |
 | `chem.gases.gas-volumes` | 15 | written |
 | `chem.solutions.water` | 10 | written |
-| `chem.solutions.concentration` | 15 | todo |
-| `chem.solutions.solubility` | 15 | todo |
+| `chem.solutions.concentration` | 15 | written |
+| `chem.solutions.solubility` | 15 | written |
 | `chem.solutions.identifying-ions` | 15 | todo |
 | `chem.solutions.arrhenius` | 15 | todo |
 | `chem.solutions.ph-scale` | 10 | todo |
