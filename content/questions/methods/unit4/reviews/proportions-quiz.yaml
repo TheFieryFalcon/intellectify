@@ -1,0 +1,494 @@
+# Section quiz pool: Interval estimates for proportions (4.3). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.proportions.sq.what-a-larger-sample-fixes
+  title: "What a Larger Sample Can't Fix"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1120
+  responseSkills: { reasoning: 1110 }
+  stem: |
+    A radio station asks its listeners to call in and say whether they support a new stadium. It gets 200 calls, and wants to make the result more reliable by waiting for 2000 calls. What happens?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: The bias is about 10 times as small }
+        - { id: b, text: The bias stays, because the same kinds of people call in }
+        - { id: c, text: The bias disappears, because the sample is now large }
+        - { id: d, text: The result becomes a simple random sample of the city }
+      answer: { type: mcq, key: b }
+  solution: |
+    Only listeners of this station can take part, and those with strong opinions are more likely to call. Waiting for more calls gives more of the *same kinds* of people. The effect of chance gets smaller, but the bias stays.
+
+- id: meth.proportions.sq.how-many-possible-values
+  title: "The Possible Values of a Sample Proportion"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { n: 20, k: 21 }
+    - { n: 50, k: 51 }
+    - { n: 120, k: 121 }
+    - { n: 8, k: 9 }
+  stem: |
+    A random sample of {{n}} people is taken from a large city, and $\hat{p}$ is the proportion of them who are left-handed. How many different values can $\hat{p}$ take?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The number of left-handed people in the sample is one of the whole numbers from 0 to {{n}}. There are {{k}} of these, and each gives a different value of $\hat{p}$:
+    $$0, \quad \frac{1}{ {{n}} }, \quad \frac{2}{ {{n}} }, \quad \dots, \quad 1.$$
+  verify: |
+    def answers(n, **rest):
+        return {"a": len({Rational(x, n) for x in range(n + 1)})}
+
+- id: meth.proportions.sq.lower-end-from-the-spread
+  title: "One End of an Interval"
+  pool: section-quiz
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1190
+  responseSkills: { calculation: 1140 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.3', s: '0.02', c: 95, z: '1.96', k: '0.2608007203092', K: '0.2608' }
+    - { p: '0.64', s: '0.03', c: 95, z: '1.96', k: '0.5812010804638', K: '0.5812' }
+    - { p: '0.45', s: '0.015', c: 90, z: '1.645', k: '0.42532719559573', K: '0.4253' }
+    - { p: '0.72', s: '0.025', c: 99, z: '2.576', k: '0.65560426741128', K: '0.6556' }
+  stem: |
+    A large random sample gives $\hat{p} = {{p}}$, and the estimated standard deviation of $\hat{p}$ is ${{s}}$. Find the lower end of the {{c}}% confidence interval for $p$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    For {{c}}% confidence, $z \approx {{z}}$. The lower end is ${{p}} - {{z}} \times {{s}} \approx {{K}}$.
+  verify: |
+    def answers(p, s, c, **rest):
+        z = sqrt(2)*erfinv(Rational(c, 100))
+        return {"a": N(Rational(str(p)) - z*Rational(str(s)), 20)}
+
+- id: meth.proportions.sq.ends-from-the-margin
+  title: "Both Ends From a Margin of Error"
+  pool: section-quiz
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  variants:
+    - { P: 62, E: 3, a: '0.59', b: '0.65', p: '0.62', e: '0.03' }
+    - { P: 47, E: 4, a: '0.43', b: '0.51', p: '0.47', e: '0.04' }
+    - { P: 18, E: 2, a: '0.16', b: '0.2', p: '0.18', e: '0.02' }
+    - { P: 71, E: 5, a: '0.66', b: '0.76', p: '0.71', e: '0.05' }
+  stem: |
+    A newspaper says that {{P}}% of voters support a new law, with a margin of error of {{E}} percentage points. Write the ends of the confidence interval for the proportion $p$ as decimals, the smaller one first.
+  parts:
+    - id: a
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    The interval goes one margin of error to each side of the sample proportion: ${{p}} - {{e}} = {{a}}$ and ${{p}} + {{e}} = {{b}}$.
+  verify: |
+    def answers(P, E, **rest):
+        return {"a": [Rational(P - E, 100), Rational(P + E, 100)]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.proportions.sq.sample-from-one-group
+  title: "The Whole Sample From One Year Group"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { g: 150, s: 12, N: 800, f: '0.08', k: 64 }
+    - { g: 200, s: 16, N: 1100, f: '0.08', k: 88 }
+    - { g: 120, s: 15, N: 960, f: '0.125', k: 120 }
+    - { g: 250, s: 10, N: 1400, f: '0.04', k: 56 }
+  stem: |
+    A school of {{N}} students takes a stratified sample, so each year group is in the sample in proportion to its size. Year 11 has {{g}} students, and {{s}} of them are in the sample. How many students are in the whole sample?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The same fraction of every year group is chosen. In Year 11 it is $\dfrac{ {{s}} }{ {{g}} } = {{f}}$. So the whole sample has ${{f}} \times {{N}} = {{k}}$ students.
+  verify: |
+    def answers(g, s, N, **rest):
+        n = symbols("n")
+        return {"a": solve(n*Rational(g, N) - s, n)[0]}
+
+- id: meth.proportions.sq.between-two-proportions
+  title: "A Sample Proportion Between Two Values"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.3', q: '0.7', P: 30, n: 210, a: '0.25', b: '0.32', s: '0.0316', k: '0.6795322225639', K: '0.6795' }
+    - { p: '0.6', q: '0.4', P: 60, n: 150, a: '0.55', b: '0.62', s: '0.0400', k: '0.58581268760716', K: '0.5858' }
+    - { p: '0.2', q: '0.8', P: 20, n: 400, a: '0.18', b: '0.23', s: '0.0200', k: '0.77453754479968', K: '0.7745' }
+    - { p: '0.75', q: '0.25', P: 75, n: 300, a: '0.7', b: '0.77', s: '0.0250', k: '0.76539446946842', K: '0.7654' }
+  stem: |
+    {{P}}% of the households in a large city have a pet. A random sample of {{n}} households is taken, and $\hat{p}$ is the proportion of them with a pet. Use a normal approximation to find $P({{a}} < \hat{p} < {{b}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $\hat{p}$ is approximately normal with mean ${{p}}$ and standard deviation
+    $$\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{s}}.$$
+    The area under this normal curve from ${{a}}$ to ${{b}}$ is about ${{K}}$, using the full value of the standard deviation.
+  verify: |
+    def answers(p, n, a, b, **rest):
+        p, a, b = (Rational(str(v)) for v in (p, a, b))
+        s = sqrt(p*(1 - p)/n)
+        F = lambda v: erfc(-(v - p)/(s*sqrt(2)))/2
+        return {"a": N(F(b) - F(a), 20)}
+
+- id: meth.proportions.sq.is-it-more-than-half
+  title: "Is It Really More Than Half?"
+  pool: section-quiz
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  requiresCalculator: true
+  variants:
+    - { x: 232, n: 400, c: 95, p: '0.58', k: '0.53163215508416', K: '0.5316', z: '1.96', m: a, w: 'above 0.5, so 0.5 is outside the interval. The sample is evidence that more than half of all adults own a bicycle' }
+    - { x: 218, n: 400, c: 95, p: '0.545', k: '0.49619975022959', K: '0.4962', z: '1.96', m: b, w: 'below 0.5, so 0.5 is inside the interval. The sample is consistent with exactly half of all adults owning a bicycle' }
+    - { x: 285, n: 500, c: 98, p: '0.57', k: '0.51849358632070', K: '0.5185', z: '2.326', m: a, w: 'above 0.5, so 0.5 is outside the interval. The sample is evidence that more than half of all adults own a bicycle' }
+    - { x: 324, n: 600, c: 99, p: '0.54', k: '0.48758962704938', K: '0.4876', z: '2.576', m: b, w: 'below 0.5, so 0.5 is inside the interval. The sample is consistent with exactly half of all adults owning a bicycle' }
+  stem: |
+    In a random sample of {{n}} adults in a city, {{x}} own a bicycle.
+  parts:
+    - id: a
+      prompt: Find the lower end of the {{c}}% confidence interval for the proportion of all adults in the city who own a bicycle.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: What does the interval show, at this confidence level?
+      rating: 1340
+      options:
+        - { id: a, text: The sample is evidence that more than half of all adults in the city own a bicycle }
+        - { id: b, text: The sample is consistent with exactly half of all adults in the city owning a bicycle }
+        - { id: c, text: It is certain that more than half of all adults in the city own a bicycle }
+      answer: { type: mcq, key: '{{m}}' }
+  solution: |
+    **(a)** $\hat{p} = \dfrac{ {{x}} }{ {{n}} } = {{p}}$ and $z \approx {{z}}$. The lower end is
+    $${{p}} - {{z}}\sqrt{\frac{ {{p}}(1 - {{p}})}{ {{n}} }} \approx {{K}}.$$
+
+    **(b)** The lower end is {{w}}. A confidence interval never makes anything certain.
+  verify: |
+    def answers(x, n, c, **rest):
+        p = Rational(x, n)
+        z = sqrt(2)*erfinv(Rational(c, 100))
+        low = N(p - z*sqrt(p*(1 - p)/n), 20)
+        return {"a": low, "b": "a" if low > 0.5 else "b"}
+
+- id: meth.proportions.sq.margin-as-a-number-of-people
+  title: "A Margin of Error in People"
+  pool: section-quiz
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1360
+  responseSkills: { calculation: 1310, reading: 1330 }
+  requiresCalculator: true
+  variants:
+    - { P: 38, p: '0.38', q: '0.62', n: 450, c: 95, z: '1.96', T: 12000, e: '0.04485', k: '538.1591432', K: 538 }
+    - { P: 24, p: '0.24', q: '0.76', n: 300, c: 90, z: '1.645', T: 20000, e: '0.04056', k: '811.164698465', K: 811 }
+    - { P: 65, p: '0.65', q: '0.35', n: 520, c: 95, z: '1.96', T: 8000, e: '0.04100', k: '327.964703862', K: 328 }
+    - { P: 45, p: '0.45', q: '0.55', n: 400, c: 98, z: '2.326', T: 30000, e: '0.05787', k: '1736.01518176', K: 1736 }
+  stem: |
+    A town has {{T}} adults. In a random sample of {{n}} of them, {{P}}% swim at least once a week. This is used to estimate the *number* of adults in the town who swim at least once a week. Find the margin of error of this number at the {{c}}% confidence level, to the nearest whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', places: 0 }
+  solution: |
+    The margin of error of the proportion is
+    $$E = {{z}}\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{e}}.$$
+    The number of adults is {{T}} times the proportion, so its margin of error is {{T}} times as large: about {{K}} adults.
+  verify: |
+    def answers(P, n, c, T, **rest):
+        p = Rational(P, 100)
+        z = sqrt(2)*erfinv(Rational(c, 100))
+        return {"a": N(T*z*sqrt(p*(1 - p)/n), 20)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.proportions.sq.phoning-at-noon
+  title: "A Survey of People Who Are at Home"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sampling, secondary: [meth.probability.conditional] }
+  subsection: "Sources of bias"
+  rating: 1420
+  responseSkills: { calculation: 1350, reasoning: 1420, synthesis: 1410 }
+  variants:
+    - { h: 40, s: 70, t: 45, a: '0.7', b: '0.55', x: '0.4', y: '0.6', u: '0.45' }
+    - { h: 25, s: 60, t: 40, a: '0.6', b: '0.45', x: '0.25', y: '0.75', u: '0.4' }
+    - { h: 30, s: 80, t: 50, a: '0.8', b: '0.59', x: '0.3', y: '0.7', u: '0.5' }
+    - { h: 50, s: 64, t: 40, a: '0.64', b: '0.52', x: '0.5', y: '0.5', u: '0.4' }
+  stem: |
+    A company phones homes at noon on weekdays, and asks one adult in each home whether they would use a new grocery delivery service. Only {{h}}% of adults are at home at this time. Of the adults who are at home, {{s}}% would use the service. Of the other adults, only {{t}}% would.
+  parts:
+    - id: a
+      prompt: If the company asks a very large number of adults in this way, what number is the sample proportion likely to be close to?
+      rating: 1280
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: What proportion of *all* adults would use the service?
+      rating: 1380
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: The company can't change the time of its calls. Explain why asking 10 times as many people won't bring the result closer to your answer to (b), and describe one better way to choose the sample.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: same, description: "Says that people who aren't at home at noon still have no chance of being asked, so the bias is the same for any sample size", points: 1, dimension: reasoning }
+          - { id: better, description: "Describes a method that gives every adult the same chance, or includes adults who are out at noon in the right proportion, e.g. a random sample from a list of all adults, contacted by mail", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Only adults who are at home can answer, and {{s}}% of them would use the service. So the sample proportion is likely to be close to ${{a}}$.
+
+    **(b)** Add the two groups: ${{x}} \times {{a}} + {{y}} \times {{u}} = {{b}}$.
+
+    **(c)** People who are out at noon can never be in the sample, however many calls the company makes. A larger sample only gives a more precise estimate of ${{a}}$, which is the wrong number.
+
+    A better way is to choose adults at random from a list of everyone, and to contact them in a way that also reaches people who are out during the day, such as by mail.
+  verify: |
+    def answers(h, s, t, **rest):
+        h, s, t = Rational(h, 100), Rational(s, 100), Rational(t, 100)
+        return {"a": h*s/h, "b": h*s + (1 - h)*t}
+
+- id: meth.proportions.sq.size-behind-the-middle
+  title: "The Sample Size Behind a Middle Range"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1450 }
+  requiresCalculator: true
+  variants:
+    - { a: '0.36', b: '0.44', c: 90, p: '0.4', q: '0.6', d: '0.04', z: '1.645', s: '0.02432', k: 406 }
+    - { a: '0.24', b: '0.36', c: 95, p: '0.3', q: '0.7', d: '0.06', z: '1.96', s: '0.03061', k: 224 }
+    - { a: '0.57', b: '0.63', c: 95, p: '0.6', q: '0.4', d: '0.03', z: '1.96', s: '0.01531', k: 1024 }
+    - { a: '0.75', b: '0.85', c: 90, p: '0.8', q: '0.2', d: '0.05', z: '1.645', s: '0.03040', k: 173 }
+  stem: |
+    A computer takes thousands of random samples, all of the same size $n$, from one large population. It finds $\hat{p}$ for each sample. The middle {{c}}% of the values of $\hat{p}$ are between ${{a}}$ and ${{b}}$. Use a normal approximation to estimate $n$, to the nearest whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The values of $\hat{p}$ are centered at $p$, so $p$ is in the middle: $p = {{p}}$.
+
+    The middle {{c}}% of a normal distribution is within about ${{z}}$ standard deviations of the mean. So ${{z}}\sigma = {{d}}$, which gives $\sigma \approx {{s}}$. Now
+    $$\sqrt{\frac{ {{p}} \times {{q}} }{n} } = \sigma, \qquad \text{so} \qquad n = \frac{ {{p}} \times {{q}} }{\sigma^2} \approx {{k}}.$$
+  verify: |
+    def answers(a, b, c, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        p, d = (a + b)/2, (b - a)/2
+        s = d/(sqrt(2)*erfinv(Rational(c, 100)))
+        return {"a": int(round(float(N(p*(1 - p)/s**2, 20))))}
+
+- id: meth.proportions.sq.which-statements-are-true
+  title: "What One Interval Tells You for Certain"
+  pool: section-quiz
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1430
+  responseSkills: { reasoning: 1430, reading: 1400 }
+  stem: |
+    A random sample of 550 students at a large university gives the 95% confidence interval $0.31 \le p \le 0.39$ for the proportion $p$ of all its students who work on weekends. Which of these statements are true? Choose all of them.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: Exactly 35% of the students in the sample work on weekends, apart from rounding }
+        - { id: b, text: Exactly 35% of all students at the university work on weekends, apart from rounding }
+        - { id: c, text: "About 95% of all random samples of 550 students have a sample proportion between 0.31 and 0.39" }
+        - { id: d, text: About 95% of the intervals made in this way from different random samples contain the true proportion }
+        - { id: e, text: A 90% confidence interval from the same sample would be narrower }
+      answer: { type: multi-select, key: [a, d, e] }
+  solution: |
+    - The interval is symmetrical about $\hat{p}$, so $\hat{p}$ is in the middle, $0.35$. The first statement is true.
+    - We don't know $p$. It is probably in the interval, but it could be anywhere in it, or even outside. The second is false.
+    - The values of $\hat{p}$ from other samples are centered at the true $p$, not at this sample's $0.35$. So the third is false.
+    - The fourth is what "95% confident" means. It is true.
+    - A lower confidence level has a smaller $z$, so the interval is narrower. The fifth is true.
+
+- id: meth.proportions.sq.too-many-misses
+  title: "More Misses Than Expected"
+  pool: section-quiz
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.discrete.binomial] }
+  subsection: "Intervals that miss p"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1440 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, c: 90, m: 3, q: '0.1', e: 2, k: '0.13295332343433', K: '0.1330' }
+    - { n: 30, c: 95, m: 2, q: '0.05', e: '1.5', k: '0.18782118685304', K: '0.1878' }
+    - { n: 25, c: 90, m: 4, q: '0.1', e: '2.5', k: '0.097993621195465', K: '0.0980' }
+    - { n: 40, c: 95, m: 3, q: '0.05', e: 2, k: '0.13814977550107', K: '0.1381' }
+  stem: |
+    Each of the {{n}} students in a class takes their own random sample from the same large population. Each one finds a {{c}}% confidence interval for the same proportion $p$. Find the probability that more than {{m}} of the intervals miss $p$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Each interval misses $p$ with a probability of about ${{q}}$, and the samples are independent. So the number that miss is binomial with {{n}} trials and success probability ${{q}}$. Its mean is {{e}}.
+
+    $$P(\text{more than } {{m}}) = 1 - P(\text{at most } {{m}}) \approx {{K}}.$$
+  verify: |
+    def answers(n, c, m, **rest):
+        q = 1 - Rational(c, 100)
+        return {"a": N(sum(binomial(n, i)*q**i*(1 - q)**(n - i) for i in range(m + 1, n + 1)), 20)}
+
+- id: meth.proportions.sq.fewer-people-same-margin
+  title: "The Same Margin From Fewer People"
+  pool: section-quiz
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { n: 1000, m: 600, c: 95, z: '1.96', y: '1.518', k: '87.103136880313', K: '87.1' }
+    - { n: 900, m: 500, c: 99, z: '2.576', y: '1.920', k: '94.513070705358', K: '94.5' }
+    - { n: 1500, m: 1000, c: 98, z: '2.326', y: '1.899', k: '94.249533328342', K: '94.2' }
+    - { n: 800, m: 500, c: 95, z: '1.96', y: '1.549', k: '87.873544530448', K: '87.9' }
+  stem: |
+    A company planned a survey of {{n}} people, and worked out its margin of error at the {{c}}% confidence level. Then its budget was cut, and it could ask only {{m}} people. It still wants to announce the same margin of error, and expects the same $\hat{p}$. Which confidence level must it use now? Give the percentage as a number with 1 decimal place.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', places: 1 }
+  solution: |
+    The margin of error is $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n} }$. Here $E$ and $\hat{p}$ stay the same, so $\dfrac{z}{\sqrt{n} }$ must stay the same too:
+    $$\frac{z}{\sqrt{ {{m}} }} = \frac{ {{z}} }{\sqrt{ {{n}} }}, \qquad \text{so} \qquad z = {{z}}\sqrt{\frac{ {{m}} }{ {{n}} }} \approx {{y}}.$$
+
+    The area under the standard normal curve from $-{{y}}$ to ${{y}}$ gives the level: about {{K}}%. The company can keep its margin of error only by being less confident.
+  verify: |
+    def answers(n, m, c, **rest):
+        z = sqrt(2)*erfinv(Rational(c, 100))*sqrt(Rational(m, n))
+        return {"a": N(100*erf(N(z, 30)/sqrt(2)), 20)}
+
+- id: meth.proportions.sq.dividing-the-margin-by-k
+  title: "Dividing the Margin of Error by k"
+  pool: section-quiz
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1430
+  responseSkills: { proof: 1430, reasoning: 1420 }
+  stem: |
+    A survey of $n$ people has margin of error $E$. A second survey has the same sample proportion $\hat{p}$ and the same confidence level, and its margin of error is $\dfrac{E}{k}$, where $k > 1$.
+  parts:
+    - id: a
+      prompt: Prove that the second survey asked $k^2n$ people.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes both margins of error with the formula, using a new letter for the second sample size", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the second sample size must be k²n, e.g. by dividing the two formulas or by putting k inside the square root", points: 1, dimension: proof }
+    - id: b
+      prompt: A survey of 1000 people usually has a margin of error of about 3 percentage points at the 95% level. Use part (a) to explain why few surveys ask more than a few thousand people.
+      marks: 2
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: size, description: "Gives an example from part (a), e.g. a margin of 1 percentage point needs 9 times as many people, 9000", points: 1, dimension: reasoning }
+          - { id: worth, description: "Says that a small gain in precision costs a very large number of extra people", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let the second survey ask $m$ people. The same $z$ and $\hat{p}$ are used in both, so
+    $$E = z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} }, \qquad \frac{E}{k} = z\sqrt{\frac{\hat{p}(1 - \hat{p})}{m} }.$$
+
+    Divide the first by the second. Everything cancels except the sample sizes:
+    $$k = \sqrt{\frac{m}{n} }, \qquad \text{so} \qquad k^2 = \frac{m}{n} \quad \text{and} \quad m = k^2n.$$
+
+    **(b)** To go from 3 percentage points to $1.5$, $k = 2$, so the survey needs $4 \times 1000 = 4000$ people. To get to 1 percentage point, $k = 3$, and it needs 9000. Asking thousands of extra people is expensive, and it makes the estimate only 1 or 2 percentage points more precise. This is rarely worth it.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.proportions.sq.accept-or-reject-a-batch
+  title: "A Fair Rule for Accepting a Batch"
+  pool: section-quiz
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Probabilities for p̂"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, synthesis: 1600 }
+  requiresCalculator: true
+  variants:
+    - { g: 4, b: 8, A: '0.95', B: '0.1', p: '0.04', q: '0.96', r: '0.08', t: '0.92', y: '1.645', z: '1.282', v: '0.19596', w: '0.27129', d: '0.04', R: '16.75', n: 281, k: '0.059243222611895', K: '0.059' }
+    - { g: 5, b: 10, A: '0.95', B: '0.05', p: '0.05', q: '0.95', r: '0.1', t: '0.9', y: '1.645', z: '1.645', v: '0.21794', w: '0.3', d: '0.05', R: '17.04', n: 291, k: '0.071039393121306', K: '0.071' }
+    - { g: 10, b: 16, A: '0.95', B: '0.1', p: '0.1', q: '0.9', r: '0.16', t: '0.84', y: '1.645', z: '1.282', v: '0.3', w: '0.36661', d: '0.06', R: '16.05', n: 258, k: '0.13073597004781', K: '0.131' }
+    - { g: 20, b: 30, A: '0.95', B: '0.05', p: '0.2', q: '0.8', r: '0.3', t: '0.7', y: '1.645', z: '1.645', v: '0.4', w: '0.45826', d: '0.1', R: '14.12', n: 200, k: '0.24660605559647', K: '0.247' }
+  stem: |
+    A store buys apples in very large batches. In a *good* batch, {{g}}% of the apples are bruised. In a *bad* batch, {{b}}% are. The store takes a random sample of $n$ apples from each batch, and accepts the batch if the sample proportion $\hat{p}$ is at most $c$.
+
+    It wants to accept a good batch with probability ${{A}}$, and a bad batch with probability only ${{B}}$. Use normal approximations.
+  parts:
+    - id: a
+      prompt: Find $n$. Round up to a whole number.
+      rating: 1610
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: Find $c$, to 3 decimal places.
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}', places: 3 }
+  solution: |
+    For a good batch, $\hat{p}$ is approximately normal with mean ${{p}}$ and standard deviation $\sqrt{\dfrac{ {{p}} \times {{q}} }{n} } \approx \dfrac{ {{v}} }{\sqrt{n} }$. An area of ${{A}}$ to the left of $c$ means that $c$ is about ${{y}}$ standard deviations above the mean:
+    $$c = {{p}} + {{y}} \times \frac{ {{v}} }{\sqrt{n} }.$$
+
+    For a bad batch, the standard deviation is $\sqrt{\dfrac{ {{r}} \times {{t}} }{n} } \approx \dfrac{ {{w}} }{\sqrt{n} }$. An area of only ${{B}}$ to the left of $c$ means that $c$ is about ${{z}}$ standard deviations *below* the mean:
+    $$c = {{r}} - {{z}} \times \frac{ {{w}} }{\sqrt{n} }.$$
+
+    **(a)** Set these equal:
+    $$\frac{ {{y}} \times {{v}} + {{z}} \times {{w}} }{\sqrt{n} } = {{r}} - {{p}} = {{d}}, \qquad \text{so} \qquad \sqrt{n} \approx {{R}}.$$
+    Square this with full accuracy and round up: $n = {{n}}$.
+
+    **(b)** Put $\sqrt{n}$ into the first equation: $c \approx {{K}}$.
+  verify: |
+    def answers(g, b, A, B, **rest):
+        p, r = Rational(g, 100), Rational(b, 100)
+        Z = lambda u: N(sqrt(2)*erfinv(2*Rational(str(u)) - 1), 30)
+        s, w = sqrt(p*(1 - p)), sqrt(r*(1 - r))
+        root = N((Z(A)*s - Z(B)*w)/(r - p), 30)
+        n = int(ceiling(root**2))
+        c = N(p + Z(A)*s/root, 20)
+        assert round(float(p + Z(A)*s/sqrt(n)), 3) == round(float(c), 3)
+        return {"a": n, "b": c}
+
+- id: meth.proportions.sq.when-two-people-disagree
+  title: "How Often Do Two People Disagree?"
+  pool: section-quiz
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.probability.independence, meth.functions.quadratic-graphs] }
+  subsection: "Interval estimates"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { a: '0.42', b: '0.56', k: '0.4872', f: '0.42', g: '0.56', h: '0.4928' }
+    - { a: '0.38', b: '0.54', k: '0.4712', f: '0.38', g: '0.54', h: '0.4968' }
+    - { a: '0.47', b: '0.6', k: '0.48', f: '0.6', g: '0.47', h: '0.4982' }
+    - { a: '0.3', b: '0.56', k: '0.42', f: '0.3', g: '0.56', h: '0.4928' }
+  stem: |
+    A 95% confidence interval for the proportion $p$ of adults in a large city who prefer tea to coffee is ${{a}} \le p \le {{b}}$. Everyone else prefers coffee.
+  parts:
+    - id: a
+      prompt: Two adults are chosen at random from the city. Find the probability that one prefers tea and the other prefers coffee, in terms of $p$.
+      rating: 1400
+      answer: { type: expression, key: '2p(1 - p)', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: For the values of $p$ in the interval, find the smallest and the largest possible values of this probability, in that order.
+      rating: 1580
+      answer: { type: list, key: ['{{k}}', '0.5'] }
+  solution: |
+    **(a)** The city is large, so the two choices are independent. The first can be the tea drinker or the second can: $p(1 - p) + (1 - p)p = 2p(1 - p)$.
+
+    **(b)** Don't just put in the two ends. The graph of $2p(1 - p)$ is a parabola that opens down, with its highest point at $p = 0.5$. This is *inside* the interval, so the largest value is $2 \times 0.5 \times 0.5 = 0.5$.
+
+    The smallest value is at an end. At $p = {{f}}$ the probability is ${{k}}$, and at $p = {{g}}$ it is ${{h}}$. So the smallest is ${{k}}$, at the end that is farther from $0.5$.
+  verify: |
+    def answers(a, b, **rest):
+        p = symbols("p")
+        a, b = Rational(str(a)), Rational(str(b))
+        f = 2*p*(1 - p)
+        s = [v for v in solve(diff(f, p), p) if a <= v <= b]
+        vals = [f.subs(p, v) for v in [a, b] + s]
+        return {"a": f, "b": [min(vals), max(vals)]}
