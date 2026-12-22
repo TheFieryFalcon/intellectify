@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 06:37 UTC
+Claim: 2026-12-22 06:40 UTC
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -22,6 +22,10 @@ Claim: 2026-12-22 06:37 UTC
 | `meth.functions.linear` | 2026-12-22 05:41 | 13 and the tutorial | 2: `read-from-general-form` showed "+ -24" in one variant's solution; Tier 1 had only 1 question, so `gradient-from-two-points` was added (written in this review, so not counted as checked) |
 | `meth.functions.quadratic-graphs` | 2026-12-22 05:41 | 27 and the tutorial | 2: `truck-under-an-arch` showed 5.333333333333333 in one variant's solution, now 16/3; the tutorial now shows why second differences equal 2a |
 | `meth.sequences.geometric-series` | 2026-12-22 05:41 | 17 and the tutorial | 1: the tutorial said the second form of the sum formula avoids negative numbers whenever r < 1, which is false for r < −1 |
+| `meth.sequences.growth` | 2026-12-22 06:41 | 15 of 17 and the tutorial | 1: `rate-to-multiply-money` rated 1400 for a method the tutorial teaches directly, now 1380 (Tier 2). The first 2 questions in the file aren't counted: their solutions were seen before they were solved, though no error was found in them |
+| `meth.functions.quadratic-equations` | 2026-12-22 06:41 | 41 and the tutorial | 0 |
+| `meth.differentiation.rates-of-change` | 2026-12-22 06:41 | 16 and the tutorial | 2: `there-and-back-speeds` was the same problem as `average-speed-there-and-back` in `meth.functions.hyperbolas-powers`, so `rest-of-the-interval` replaces it (written in this review, so not counted as checked); the title of `rate-from-the-start` said speed, but the question is about water |
+| `meth.functions.hyperbolas-powers` | 2026-12-22 06:41 | 22 and the tutorial | 1: the tutorial said y = xⁿ passes through (0, 0) for all whole numbers n, which is false for n = 0 |
 
 ## Review Again
 
@@ -36,3 +40,4 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - `meth.sequences.geometric` (`multiply-then-add`): tₙ₊₁ = 0.6tₙ + 10 is neither arithmetic nor geometric, and is solved by taking 25 from every term. Decide whether this kind of rule is in scope for Methods.
 - The 4 skills logged on 2026-12-22 after 04:00 took about 4 minutes by the clock. Every question was solved from its stem first, by hand for one variant only; the other variants rest on SymPy. Decide whether that is enough or they should join Review Again.
 - The 4 skills logged on 2026-12-22 at 05:41 took about 4 minutes by the clock. Working was done from the stems, by hand for one variant only; the other variants were read against their solutions and rest on SymPy. The decision above covers them too.
+- The 4 skills logged on 2026-12-22 at 06:41 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, most numeric ones with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
