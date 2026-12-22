@@ -1,0 +1,592 @@
+# Reflection, echoes, refraction and seismic waves (2.1.4).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.waves.reflection-refraction.angle-from-the-wall
+  title: "Bouncing Off a Harbor Wall"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Echoes"
+  rating: 1130
+  responseSkills: { calculation: 1110, precision: 1120 }
+  variants:
+    - { a: '35.0', key: '55.0' }
+    - { a: '22.0', key: '68.0' }
+    - { a: '57.0', key: '33.0' }
+  stem: |
+    Water waves reach a straight harbor wall. The direction in which they travel makes an angle of {{a}}° with the wall. Find the angle of reflection.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true }
+  solution: |
+    Angles of incidence and reflection are measured from the line at right angles to the wall:
+
+    $$\text{angle of incidence} = 90° - {{a}}° = {{key}}°$$
+
+    The angle of reflection is equal to it, {{key}}°.
+  verify: |
+    def answers(a, **k):
+        # Reflect the direction in the wall (the x-axis) and measure from the normal.
+        t = rad(Rational(a))
+        d = Matrix([cos(t), sin(t)])
+        return {"a": deg(acos(d.dot(Matrix([0, 1]))))}
+
+- id: phys.waves.reflection-refraction.across-the-gorge
+  title: "Shouting Across a Gorge"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Echoes"
+  rating: 1180
+  responseSkills: { calculation: 1160 }
+  requiresCalculator: true
+  variants:
+    - { v: '340', t: '1.60', key: '272', r: '272' }
+    - { v: '345', t: '0.940', key: '162.15', r: '162' }
+    - { v: '336', t: '2.25', key: '378', r: '378' }
+  words: { who: person }
+  stem: |
+    {{who}} shouts across a gorge and hears the echo from the far side {{t}} s later. Sound travels at ${{v}}\ \text{m s}^{-1}$. Calculate the distance to the far side.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    The sound travels across and back, a distance of $2d$:
+
+    $$2d = vt, \qquad d = \frac{ {{v}} \times {{t}} }{2} = {{r}}\ \text{m}$$
+  verify: |
+    def answers(v, t, **k):
+        d = symbols("d")
+        return {"a": solve(2 * d / Rational(v) - Rational(t), d)[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.waves.reflection-refraction.p-or-s
+  title: "Which Seismic Wave Is It?"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Seismic waves"
+  rating: 1270
+  responseSkills: { precision: 1270 }
+  stem: |
+    Select every statement that is true of S-waves but not of P-waves.
+  parts:
+    - id: a
+      options:
+        - { id: right, text: 'The rock oscillates at right angles to the direction of travel' }
+        - { id: solid, text: 'They can travel through solids but not through liquids' }
+        - { id: first, text: 'They are the first waves to reach a seismic station' }
+        - { id: energy, text: 'They transfer energy without carrying rock along with them' }
+        - { id: compress, text: 'They are made of compressions and rarefactions' }
+      answer: { type: multi-select, key: [right, solid] }
+  solution: |
+    - S-waves are transverse, so the rock moves at right angles to the direction of travel. True of S-waves only.
+    - Transverse mechanical waves need a solid. P-waves travel through liquids too. True of S-waves only.
+    - P-waves are faster, so they arrive first. False for S-waves.
+    - This is true of every wave, so it is true of both.
+    - Compressions and rarefactions belong to longitudinal waves, the P-waves.
+
+- id: phys.waves.reflection-refraction.into-another-medium
+  title: "One Sound in Two Materials"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Refraction"
+  rating: 1300
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { m: 'air', n: 'steel', v: '340', w: '5100', L: '0.250', f: '1360', key: '3.75', r: '3.75' }
+    - { m: 'water', n: 'air', v: '1500', w: '345', L: '0.600', f: '2500', key: '0.138', r: '0.138' }
+    - { m: 'brick', n: 'air', v: '3600', w: '340', L: '4.80', f: '750', key: '0.4533333', r: '0.453' }
+  stem: |
+    A sound wave passes from {{m}} into {{n}}. Its speed is ${{v}}\ \text{m s}^{-1}$ in {{m}} and ${{w}}\ \text{m s}^{-1}$ in {{n}}. Its wavelength in {{m}} is {{L}} m. Calculate its wavelength in {{n}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    The frequency is the same in both materials. In {{m}},
+
+    $$f = \frac{v}{\lambda} = \frac{ {{v}} }{ {{L}} } = {{f}}\ \text{Hz}.$$
+
+    In {{n}},
+
+    $$\lambda = \frac{ {{w}} }{ {{f}} } = {{r}}\ \text{m}.$$
+  verify: |
+    def answers(v, w, L, **k):
+        return {"a": Rational(L) * Rational(w) / Rational(v)}
+
+- id: phys.waves.reflection-refraction.over-a-reef
+  title: "Sonar Passes Over a Reef"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Echoes"
+  rating: 1320
+  responseSkills: { calculation: 1300 }
+  requiresCalculator: true
+  variants:
+    - { v: '1510', a: '84.0', b: '31.0', d: '53.0', key: '40.015', r: '40.0' }
+    - { v: '1490', a: '126', b: '58.0', d: '68.0', key: '50.66', r: '50.7' }
+    - { v: '1530', a: '97.0', b: '22.0', d: '75.0', key: '57.375', r: '57.4' }
+  stem: |
+    A ship sends pulses of sound straight down. Over the sandy seabed, the echo returns after {{a}} ms. Over a reef, it returns after {{b}} ms. Sound travels at ${{v}}\ \text{m s}^{-1}$ in the water. Calculate the height of the top of the reef above the sand.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    The pulse that hits the reef has a shorter path. It saves the height of the reef twice, on the way down and on the way up.
+
+    The difference in time is ${{a}} - {{b}} = {{d}}$ ms, so
+
+    $$h = \frac{ {{v}} \times {{d}} \times 10^{-3} }{2} = {{r}}\ \text{m}.$$
+  verify: |
+    def answers(v, a, b, **k):
+        depth = lambda t: Rational(v) * Rational(t) / 1000 / 2
+        return {"a": depth(a) - depth(b)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.waves.reflection-refraction.waves-reach-a-sandbank
+  title: "Waves Cross Onto a Sandbank"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Refraction"
+  rating: 1410
+  responseSkills: { reasoning: 1410 }
+  stem: |
+    Water waves travel from deep water onto a shallow sandbank with a straight edge. They meet the edge at an angle of incidence of 40°. Select every change that happens as they pass onto the sandbank.
+  parts:
+    - id: a
+      options:
+        - { id: slower, text: 'Their speed decreases' }
+        - { id: lower, text: 'Their frequency decreases' }
+        - { id: shorter, text: 'Their wavelength decreases' }
+        - { id: toward, text: 'Their direction turns toward the normal' }
+        - { id: away, text: 'Their direction turns away from the normal' }
+      answer: { type: multi-select, key: [slower, shorter, toward] }
+  solution: |
+    - Water waves are slower in shallow water, so the **speed decreases**.
+    - The number of crests that arrive each second equals the number that leave, so the frequency stays the same.
+    - With $\lambda = \dfrac{v}{f}$, a lower speed and the same frequency give a **shorter wavelength**.
+    - A wave that slows down turns **toward the normal**, because the end of the wavefront that arrives first is the first to slow down.
+
+- id: phys.waves.reflection-refraction.earthquake-distance
+  title: "How Far Away Was the Earthquake?"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Seismic waves"
+  rating: 1460
+  responseSkills: { calculation: 1440, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { p: '6.20', s: '3.60', t: '35.0', key: '300.4615', r: '300', a: '0.2778', b: '0.1613', c: '0.1165' }
+    - { p: '7.80', s: '4.40', t: '52.0', key: '524.8941', r: '525', a: '0.2273', b: '0.1282', c: '0.09907' }
+    - { p: '5.90', s: '3.40', t: '18.0', key: '144.432', r: '144', a: '0.2941', b: '0.1695', c: '0.1246' }
+  stem: |
+    P-waves travel at ${{p}}\ \text{km s}^{-1}$ and S-waves at ${{s}}\ \text{km s}^{-1}$ through the rock of a region. At a seismic station, the first S-wave from an earthquake arrives {{t}} s after the first P-wave. Calculate the distance from the earthquake to the station.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Both waves leave together and travel the same distance $d$. The S-wave takes {{t}} s longer:
+
+    $$\frac{d}{ {{s}} } - \frac{d}{ {{p}} } = {{t}}$$
+
+    $$d({{a}} - {{b}}) = {{t}}, \qquad d = \frac{ {{t}} }{ {{c}} } = {{r}}\ \text{km}$$
+  verify: |
+    def answers(p, s, t, **k):
+        x, d = symbols("x d")
+        # x is the travel time of the P-wave.
+        found = solve([d - Rational(p) * x, d - Rational(s) * (x + Rational(t))], [x, d], dict=True)[0]
+        return {"a": found[d]}
+
+- id: phys.waves.reflection-refraction.why-it-bends
+  title: "Why a Wave Changes Direction"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Refraction"
+  rating: 1470
+  responseSkills: { reasoning: 1470, precision: 1440 }
+  stem: |
+    Straight water waves cross a boundary from deep water into shallow water. When they meet the boundary at an angle, their direction changes. When their wavefronts are parallel to the boundary, it doesn't.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain both observations.
+      rubric:
+        criteria:
+          - { id: slow, description: "States that the waves are slower in shallow water", points: 1, dimension: precision }
+          - { id: ends, description: "Explains that at an angle, one end of each wavefront reaches the shallow water first and slows down while the rest is still moving faster", points: 1, dimension: reasoning }
+          - { id: swing, description: "Links this to the change of direction: the faster end moves further in the same time, so the wavefront turns, and the wave travels at right angles to it (toward the normal)", points: 1, dimension: reasoning }
+          - { id: parallel, description: "Explains that a wavefront parallel to the boundary slows down along its whole length at the same moment, so it doesn't turn", points: 1, dimension: reasoning }
+  solution: |
+    Water waves are **slower in shallow water** than in deep water.
+
+    **At an angle.** One end of a wavefront crosses the boundary first and slows down. The other end is still in deep water, so it travels further in the same time. The wavefront therefore **turns**. A wave travels at right angles to its wavefronts, so its direction turns as well, toward the normal.
+
+    **Parallel to the boundary.** Every part of the wavefront reaches the shallow water at the **same moment**, so the whole wavefront slows down together. It stays parallel to the boundary, and the wave keeps its direction. Only its speed and wavelength change.
+
+- id: phys.waves.reflection-refraction.clapping-in-time
+  title: "Clapping in Time With the Echo"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Echoes"
+  rating: 1490
+  responseSkills: { calculation: 1470, reasoning: 1490 }
+  requiresCalculator: true
+  variants:
+    - { d: '95.0', n: 21, m: 20, t: '11.2', T: '0.560', key: '339.2857', r: '339' }
+    - { d: '78.0', n: 26, m: 25, t: '11.4', T: '0.456', key: '342.1053', r: '342' }
+    - { d: '110', n: 16, m: 15, t: '9.57', T: '0.638', key: '344.8276', r: '345' }
+  stem: |
+    A student stands {{d}} m from a large wall and claps at a steady rate. The rate is raised slowly from a very low one until each clap is heard at the same moment as the echo of the clap before it. At this rate, {{n}} claps take {{t}} s, from the first clap to the last. Calculate the speed of sound.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    From the first clap to the last of {{n}}, there are {{m}} gaps:
+
+    $$\text{time between claps} = \frac{ {{t}} }{ {{m}} } = {{T}}\ \text{s}$$
+
+    An echo arrives just as the next clap is made, so the sound goes to the wall and back in this time:
+
+    $$v = \frac{2 \times {{d}} }{ {{T}} } = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(d, n, t, **k):
+        return {"a": 2 * Rational(d) * (n - 1) / Rational(t)}
+
+- id: phys.waves.reflection-refraction.far-side-of-the-earth
+  title: "Silence on the Far Side"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Seismic waves"
+  rating: 1430
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    After a large earthquake, stations on the opposite side of the Earth record P-waves that have come through the center of the Earth, but no S-waves. Stations closer to the earthquake record both.
+  parts:
+    - id: a
+      prompt: Which conclusion do the records support?
+      rating: 1380
+      options:
+        - { id: liquid, text: 'Part of the inside of the Earth is liquid' }
+        - { id: hollow, text: 'Part of the inside of the Earth is empty' }
+        - { id: weak, text: 'S-waves lose all of their energy after a few thousand kilometers of solid rock' }
+        - { id: slow, text: 'S-waves are so slow that they arrive after the recording ends' }
+      answer: { type: mcq, key: liquid }
+    - id: b
+      prompt: Which reasoning rules out an empty space at the center?
+      rating: 1430
+      options:
+        - { id: need, text: 'P-waves are mechanical waves, so they could not cross an empty space' }
+        - { id: heavy, text: 'S-waves would fall into an empty space' }
+        - { id: fast, text: 'P-waves would arrive too early if they crossed an empty space' }
+        - { id: reflect, text: 'S-waves would be reflected by an empty space, but P-waves would not' }
+      answer: { type: mcq, key: need }
+  solution: |
+    **(a)** S-waves are transverse, so they can't travel through the inside of a **liquid**. P-waves are longitudinal and can. A liquid part of the Earth lets P-waves through and stops S-waves, which is what the stations record. The closer stations show that S-waves do travel a long way through solid rock.
+
+    **(b)** An empty space would stop both types. Both are mechanical waves, so they need a medium. But the P-waves *do* arrive through the center, so the center is filled with matter.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.waves.reflection-refraction.between-two-cliffs
+  title: "Standing Between Two Cliffs"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Echoes"
+  rating: 1580
+  responseSkills: { calculation: 1550, reasoning: 1580 }
+  requiresCalculator: true
+  variants:
+    - { v: '342', a: '1.10', b: '1.70', key: '478.8', r: '479', k2: '2.8', r2: '2.80' }
+    - { v: '338', a: '0.800', b: '1.90', key: '456.3', r: '456', k2: '2.7', r2: '2.70' }
+    - { v: '345', a: '1.30', b: '2.10', key: '586.5', r: '587', k2: '3.4', r2: '3.40' }
+  stem: |
+    A hiker stands between two parallel cliffs and claps once. The first echo arrives {{a}} s after the clap, and the second arrives {{b}} s after the clap. Sound travels at ${{v}}\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the distance between the cliffs.
+      rating: 1500
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: Calculate the time from the clap until the first echo of sound that has been reflected by both cliffs.
+      rating: 1580
+      answer: { type: numeric, key: '{{k2}}', sigFigs: 3, unit: s, anyUnit: true }
+  solution: |
+    **(a)** Let the cliffs be $d_1$ and $d_2$ from the hiker. The echoes travel $2d_1$ and $2d_2$, so together
+
+    $$2d_1 + 2d_2 = {{v}} \times ({{a}} + {{b}})$$
+
+    $$d_1 + d_2 = \frac{ {{v}} \times ({{a}} + {{b}})}{2} = {{r}}\ \text{m}.$$
+
+    **(b)** Follow the sound that goes to the near cliff first. It is reflected, passes the hiker, goes to the far cliff, and comes back. Its path is $d_1 + (d_1 + d_2) + d_2 = 2d_1 + 2d_2$. This is the sum of the first two paths, so it takes
+
+    $$ {{a}} + {{b}} = {{r2}}\ \text{s}.$$
+
+    Sound that goes to the far cliff first has the same length of path, so both arrive together.
+  verify: |
+    def answers(v, a, b, **k):
+        v = Rational(v)
+        near, far = v * Rational(a) / 2, v * Rational(b) / 2
+        path = near + (near + far) + far
+        return {"a": near + far, "b": path / v}
+
+- id: phys.waves.reflection-refraction.horn-of-a-moving-ship
+  title: "A Ship Sails Toward Its Echo"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Echoes"
+  rating: 1600
+  responseSkills: { calculation: 1570, reasoning: 1600 }
+  requiresCalculator: true
+  variants:
+    - { u: '12.0', v: '340', t: '4.50', key: '792', r: '792', k2: '738', r2: '738', a: '1530', b: '54.0' }
+    - { u: '9.00', v: '345', t: '3.20', key: '566.4', r: '566', k2: '537.6', r2: '538', a: '1104', b: '28.8' }
+    - { u: '15.0', v: '335', t: '2.80', key: '490', r: '490', k2: '448', r2: '448', a: '938', b: '42.0' }
+  stem: |
+    A ship sails straight toward a cliff at a constant ${{u}}\ \text{m s}^{-1}$ and sounds its horn. The crew hears the echo {{t}} s later. Sound travels at ${{v}}\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the distance from the cliff at which the horn was sounded.
+      rating: 1600
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the distance from the cliff at which the echo was heard.
+      rating: 1590
+      answer: { type: numeric, key: '{{k2}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Let the horn sound at a distance $d$ from the cliff. In {{t}} s:
+
+    - the ship moves ${{u}} \times {{t}} = {{b}}$ m closer
+    - the sound travels ${{v}} \times {{t}} = {{a}}$ m.
+
+    **(a)** The sound goes a distance $d$ to the cliff, then back to the ship, which is now only $d - {{b}}$ from the cliff:
+
+    $$d + (d - {{b}}) = {{a}}, \qquad d = \frac{ {{a}} + {{b}} }{2} = {{r}}\ \text{m}$$
+
+    **(b)** $d - {{b}} = {{r2}}$ m
+  verify: |
+    def answers(u, v, t, **k):
+        d, s = symbols("d s")
+        u, v, t = Rational(u), Rational(v), Rational(t)
+        # s: time to reach the cliff; afterwards the echo and the ship approach each other.
+        found = solve([v * s - d, (d - u * s) - (v + u) * (t - s)], [d, s], dict=True)[0]
+        return {"a": found[d], "b": found[d] - u * t}
+
+- id: phys.waves.reflection-refraction.two-seismic-stations
+  title: "Two Stations, How Many Places?"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Seismic waves"
+  rating: 1610
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  requiresCalculator: true
+  stem: |
+    Near the surface of a flat region, P-waves travel at $6.00\ \text{km s}^{-1}$ and S-waves at $3.50\ \text{km s}^{-1}$. An earthquake happens just below the surface. At station A, the S-wave arrives 10.0 s after the P-wave. At station B, which is 120 km from A, it arrives 15.0 s after the P-wave.
+  parts:
+    - id: a
+      prompt: Calculate the distance from the earthquake to station A.
+      rating: 1460
+      answer: { type: numeric, key: '84', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the distance from the earthquake to station B.
+      rating: 1460
+      answer: { type: numeric, key: '126', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: Find the number of places in the region where the earthquake could have happened.
+      rating: 1610
+      answer: { type: numeric, key: '2' }
+  solution: |
+    For a distance $d$, the S-wave arrives $\dfrac{d}{3.50} - \dfrac{d}{6.00} = 0.11905d$ seconds after the P-wave.
+
+    **(a)** $d = \dfrac{10.0}{0.11905} = 84.0$ km
+
+    **(b)** $d = \dfrac{15.0}{0.11905} = 126$ km
+
+    **(c)** The earthquake is somewhere on a circle around A with a radius of 84.0 km. It is also on a circle around B with a radius of 126 km. The centers are 120 km apart. This is less than $84.0 + 126 = 210$ km and more than $126 - 84.0 = 42$ km, so the circles cross at **2** points, one on each side of the line AB. A third station, not on this line, would show which one is right.
+  verify: |
+    def answers(**k):
+        per = 1 / Rational("3.5") - Rational(1, 6)
+        a, b = 10 / per, 15 / per
+        x, y = symbols("x y", real=True)
+        n = len(solve([x**2 + y**2 - a**2, (x - 120)**2 + y**2 - b**2], [x, y]))
+        return {"a": a, "b": b, "c": n}
+
+- id: phys.waves.reflection-refraction.voices-at-night
+  title: "Voices Carry Over a Lake at Night"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Refraction"
+  rating: 1640
+  responseSkills: { reasoning: 1640 }
+  stem: |
+    Sound travels faster in warm air than in cold air. On a hot afternoon, the air close to the ground is warmer than the air above it. On a still night, the air close to a cold lake is colder than the air above it. A person speaks near the surface, and the sound leaves almost horizontally.
+  parts:
+    - id: a
+      prompt: How does the path of the sound curve on the still night?
+      rating: 1610
+      options:
+        - { id: down, text: 'Downward, because the higher part of each wavefront travels faster' }
+        - { id: up, text: 'Upward, because the higher part of each wavefront travels faster' }
+        - { id: downslow, text: 'Downward, because the lower part of each wavefront travels faster' }
+        - { id: none, text: 'It stays straight, because there is no boundary between two media' }
+      answer: { type: mcq, key: down }
+    - id: b
+      prompt: Select every correct statement about the hot afternoon and the still night.
+      rating: 1640
+      options:
+        - { id: day, text: 'On the hot afternoon, the sound curves upward' }
+        - { id: hear, text: 'A listener far away near the surface hears the speaker better on the still night' }
+        - { id: pitch, text: 'On the still night, the frequency of the sound rises as it goes up into warmer air' }
+        - { id: long, text: 'In the warmer air, the wavelength of the sound is longer' }
+      answer: { type: multi-select, key: [day, hear, long] }
+  solution: |
+    The sound travels sideways, so its wavefronts stand nearly upright. Compare the speeds at the top and at the bottom of one wavefront.
+
+    **(a)** At night the air higher up is warmer, so the **top** of each wavefront travels faster than the bottom. The top gets ahead, and the wavefront tips over forward. The path is at right angles to the wavefront, so it curves **downward**. The speed changes gradually, so the path is a curve and needs no sharp boundary.
+
+    **(b)**
+
+    - In the afternoon the *bottom* of each wavefront is faster, so the path curves **upward**. Correct.
+    - At night, sound that would have escaped upward comes back down to a distant listener. In the afternoon it passes overhead. Correct.
+    - The frequency is set by the source and doesn't change. Wrong.
+    - With the same frequency and a higher speed, $\lambda = \dfrac{v}{f}$ is longer. Correct.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.waves.reflection-refraction.angle-from-the-speeds
+  title: "From Two Speeds to Two Angles"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Refraction"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1710, calculation: 1660 }
+  requiresCalculator: true
+  stem: |
+    A wave crosses a straight boundary from a medium where its speed is $v_1$ into one where its speed is $v_2$. AB is a wavefront at the moment when its end A reaches the boundary. After a time $t$, its other end has moved from B to the boundary at C. In the same time, the end at A has moved to D in the second medium. CD is the new wavefront. The angle that a wavefront makes with the boundary equals the angle that the wave's direction makes with the normal, so these angles are $\theta_1$ and $\theta_2$.
+
+    ```diagram
+    view: [-1, 5.2, -2.3, 2.8]
+    width: 360
+    points: { A: [0, 0], B: [2.347, 1.97], C: [4, 0], D: [0.714, -1.532] }
+    alt: A and C are on a horizontal boundary. B is above it with a right angle in triangle ABC at B. D is below it with a right angle in triangle ACD at D. Angle BAC is theta 1 and angle ACD is theta 2.
+    draw:
+      - { type: line, y: 0, color: ink }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: vector, from: B, to: C, color: ink, dashed: true }
+      - { type: vector, from: A, to: D, color: ink, dashed: true }
+      - { type: angle, at: A, from: C, to: B, label: '\theta_1', radius: 26 }
+      - { type: angle, at: C, from: A, to: D, label: '\theta_2', radius: 40 }
+      - { type: angle, at: B, from: C, to: A, right: true }
+      - { type: angle, at: D, from: A, to: C, right: true }
+      - { type: point, at: A, label: 'A', pos: nw }
+      - { type: point, at: B, label: 'B', pos: n }
+      - { type: point, at: C, label: 'C', pos: ne }
+      - { type: point, at: D, label: 'D', pos: s }
+    ```
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that $\dfrac{\sin\theta_1}{\sin\theta_2} = \dfrac{v_1}{v_2}$.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: lengths, description: "Writes the distances moved in the time t: BC = v₁t and AD = v₂t", points: 1, dimension: proof }
+          - { id: first, description: "Uses the right-angled triangle ABC to write sin θ₁ in terms of BC and AC", points: 1, dimension: reasoning }
+          - { id: second, description: "Uses the right-angled triangle ACD to write sin θ₂ in terms of AD and AC", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides, so that AC and t cancel, and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Water waves travel at $4.20\ \text{m s}^{-1}$ in deep water and $2.60\ \text{m s}^{-1}$ over a shelf. Their angle of incidence at the edge of the shelf is 50.0°. Calculate the angle between their new direction and the normal.
+      rating: 1540
+      answer: { type: numeric, key: '28.30845', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** In the time $t$, one end of the wavefront moves from B to C in the first medium, and the other moves from A to D in the second:
+
+    $$BC = v_1t, \qquad AD = v_2t$$
+
+    A wave travels at right angles to its wavefronts, so the angles at B and D are right angles. AC is the hypotenuse of both triangles.
+
+    $$\sin\theta_1 = \frac{BC}{AC} = \frac{v_1t}{AC}, \qquad \sin\theta_2 = \frac{AD}{AC} = \frac{v_2t}{AC}$$
+
+    Divide the first by the second. Both $AC$ and $t$ cancel:
+
+    $$\frac{\sin\theta_1}{\sin\theta_2} = \frac{v_1}{v_2}$$
+
+    **(b)**
+
+    $$\sin\theta_2 = \frac{v_2}{v_1}\sin\theta_1 = \frac{2.60}{4.20} \times \sin 50.0° = 0.4742, \qquad \theta_2 = 28.3°$$
+
+    The waves are slower over the shelf, and they turn toward the normal as expected.
+  verify: |
+    def answers(**k):
+        # Build the figure with AC = 1 and measure the angle at C.
+        t = sin(rad(50)) / Rational("4.2")
+        AD = Rational("2.6") * t
+        return {"b": N(deg(atan2(AD, sqrt(1 - AD**2))), 15)}
+
+- id: phys.waves.reflection-refraction.size-of-the-core
+  title: "Measuring the Core With Shadows"
+  skills: { primary: phys.waves.reflection-refraction }
+  subsection: "Seismic waves"
+  rating: 1740
+  responseSkills: { calculation: 1700, reasoning: 1740 }
+  requiresCalculator: true
+  stem: |
+    The Earth is close to a sphere with a radius of 6370 km. S-waves from an earthquake reach every station up to 104° away from it, measured as an angle at the center of the Earth, but none further away. Suppose first that S-waves travel in straight lines through the Earth.
+  parts:
+    - id: a
+      prompt: Calculate the radius of the liquid core.
+      rating: 1720
+      answer: { type: numeric, key: '3921.764', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      marks: 3
+      prompt: S-waves really travel faster in deeper rock. Explain whether the true radius of the core is larger or smaller than your value.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: curve, description: "Says that the paths curve back toward the surface, because the deeper side of each wavefront is faster", points: 1, dimension: reasoning }
+          - { id: deeper, description: "Says that the curved path to the 104° station goes deeper than the straight line between the same two points", points: 1, dimension: reasoning }
+          - { id: smaller, description: "Concludes that the last path just misses a core that is smaller than calculated", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The last S-wave to arrive just misses the core, so its straight path touches the core. Draw the center O, the earthquake E and the last station S, with an angle EOS of 104°. The radius of the core to the point where the path touches it is at right angles to the path, and it cuts the angle in half, because OE = OS.
+
+    In the right-angled triangle with the hypotenuse OE,
+
+    $$r = 6370 \times \cos\frac{104°}{2} = 6370 \times \cos 52.0° = 3.92 \times 10^3\ \text{km}.$$
+
+    **(b)** The deeper side of each wavefront travels faster, so the wavefronts turn, and the path **curves back toward the surface**. A path that leaves E, curves this way and comes up at S must dip **deeper** than the straight line from E to S.
+
+    The last path that just misses the core therefore gets closer to the center than 3920 km, so the true core is **smaller**. Measurements that allow for the curves give about 3480 km.
+  verify: |
+    def answers(**k):
+        # Distance from the center to the chord between two points 104° apart.
+        a, b = 0, rad(104)
+        P, Q = Matrix([1, 0]), Matrix([cos(b), sin(b)])
+        d = abs(P[0] * Q[1] - P[1] * Q[0]) / (Q - P).norm()
+        return {"a": N(6370 * d, 15)}
+
+- id: phys.waves.reflection-refraction.echo-in-the-wind
+  title: "Does the Wind Even Out?"
+  skills: { primary: phys.waves.reflection-refraction, secondary: [phys.motion.displacement-velocity] }
+  subsection: "Echoes"
+  rating: 1760
+  responseSkills: { calculation: 1700, proof: 1760, reasoning: 1750, synthesis: 1750 }
+  requiresCalculator: true
+  stem: |
+    In still air, sound travels at a speed $c$. In a steady wind of speed $w$, less than $c$, it travels at $c + w$ relative to the ground in the direction of the wind and at $c - w$ against it. A student claps at a distance $d$ from a wall, with the wind blowing straight toward the wall.
+  parts:
+    - id: a
+      prompt: Calculate the time until the echo is heard, for $d = 400$ m, $c = 340\ \text{m s}^{-1}$ and $w = 25.0\ \text{m s}^{-1}$.
+      rating: 1480
+      answer: { type: numeric, key: '2.365732', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      marks: 4
+      prompt: A friend says, "The wind helps the sound on the way there just as much as it holds it back on the way home, so the echo takes the same time as in still air." Prove that the echo always takes longer in the wind.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: total, description: "Writes the total time as d/(c + w) + d/(c − w)", points: 1, dimension: proof }
+          - { id: combine, description: "Combines the fractions to get 2dc/(c² − w²), or an equivalent form", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares this with the time in still air, 2d/c, for example as a ratio c²/(c² − w²)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that c² − w² < c² because w isn't zero, so the ratio is greater than 1 and the echo takes longer", points: 1, dimension: proof }
+  solution: |
+    **(a)**
+
+    $$t = \frac{400}{340 + 25.0} + \frac{400}{340 - 25.0} = 1.0959 + 1.2698 = 2.37\ \text{s}$$
+
+    In still air it would be $\dfrac{800}{340} = 2.35$ s.
+
+    **(b)** The time in the wind is
+
+    $$t = \frac{d}{c + w} + \frac{d}{c - w} = \frac{d(c - w) + d(c + w)}{(c + w)(c - w)} = \frac{2dc}{c^2 - w^2}.$$
+
+    In still air it is $t_0 = \dfrac{2d}{c}$. Compare the two:
+
+    $$\frac{t}{t_0} = \frac{2dc}{c^2 - w^2} \times \frac{c}{2d} = \frac{c^2}{c^2 - w^2}$$
+
+    The wind has $0 < w < c$, so $c^2 - w^2$ is positive and less than $c^2$. The ratio is greater than 1, and the echo **always takes longer**.
+
+    The friend's mistake is that the changes in *speed* are equal, but the changes in *time* aren't. The sound spends more time going against the wind than with it, so the slow part counts for more.
+  verify: |
+    def answers(**k):
+        return {"a": Rational(400, 365) + Rational(400, 315)}

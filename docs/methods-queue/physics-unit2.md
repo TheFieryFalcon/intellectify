@@ -2,14 +2,14 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 21:29 UTC
+Claim: 2026-12-22 21:38 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `phys.waves.wave-types` | 10 | todo |
-| `phys.waves.wave-properties` | 15 | todo |
+| `phys.waves.wave-types` | 10 | written |
+| `phys.waves.wave-properties` | 15 | written |
 | `phys.waves.reflection-refraction` | 15 | todo |
 | `phys.waves.standing-waves` | 40 | todo |
 | `phys.waves.resonance` | 10 | todo |
