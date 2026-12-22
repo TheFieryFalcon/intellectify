@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 09:22 UTC
+Claim: 2026-12-22 09:34 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -23,8 +23,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.integrals.area-sums` | 15 | written |
 | `meth.integrals.definite-integrals` | 15 | written |
 | `meth.integrals.fundamental-theorem` | 40 | written |
-| `meth.integrals.total-change` | 15 | todo |
-| `meth.integrals.areas` | 40 | todo |
+| `meth.integrals.total-change` | 15 | written |
+| `meth.integrals.areas` | 40 | written |
 | `meth.integrals.kinematics` | 25 | todo |
 | `meth.discrete.random-variables` | 15 | todo |
 | `meth.discrete.expectation` | 25 | todo |
@@ -54,3 +54,4 @@ Then, once every skill above is written or skipped:
 - `meth.further-differentiation.second-derivative` (`exponentials-that-fit`, `functions-equal-to-minus-second-derivative`), `meth.integrals.initial-conditions` (`functions-that-swap`) and `meth.integrals.fundamental-theorem` (`integral-equation-growth`): each finds functions from an equation that links a function to its derivatives, with any fact needed given in the question. Differential equations are a Specialist topic. Decide whether to keep them.
 - `meth.integrals.fundamental-theorem` (`function-in-the-top-limit`, `stretching-window`): differentiate an integral whose limit is a function of x, with the chain rule. The syllabus names only a limit of x. Decide whether to keep them.
 - Checker: an answer with a unit and a negative power of e, such as 40 + 60e⁻² L, is marked wrong. `splitUnit` (`packages/checker/src/units.ts`) rewrites e^{-2} as if it were part of a unit. `meth.integrals.total-change` (`slowing-leak`) asks for a number of liters with no unit to avoid it. Fix the checker?
+- CI: the Chemistry and Physics commit 2814b47 broke two tests (`content.test.ts` expects only Specialist and Methods, `share-preview.test.ts` wants `/chemistry` in `wrangler.jsonc`) and the web build. Workers Builds has failed on every commit since. `checks` passes on content commits only because it skips those steps.

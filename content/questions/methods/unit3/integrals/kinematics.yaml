@@ -1,0 +1,905 @@
+# Straight-line motion with integrals (3.2.21, 3.2.22): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.kinematics.change-in-displacement
+  title: "The Change in Displacement From a Velocity"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1180
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { m: 2, c: 5, a: 1, b: 4, f: '2t + 5', F: 't^2 + 5t', u: 36, w: 6, k: 30 }
+    - { m: 4, c: -3, a: 2, b: 5, f: '4t - 3', F: '2t^2 - 3t', u: 35, w: 2, k: 33 }
+    - { m: 6, c: 1, a: 1, b: 3, f: '6t + 1', F: '3t^2 + t', u: 30, w: 4, k: 26 }
+    - { m: -2, c: 12, a: 1, b: 5, f: '12 - 2t', F: '12t - t^2', u: 35, w: 11, k: 24 }
+  stem: |
+    A particle moves in a straight line with velocity $v = {{f}}$ m/s after $t$ seconds. Find the change in its displacement from $t = {{a}}$ to $t = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Integrate the velocity:
+    $$\int_{ {{a}} }^{ {{b}} } ({{f}})\,dt = \Big[{{F}}\Big]_{ {{a}} }^{ {{b}} } = {{u}} - ({{w}}) = {{k}}.$$
+
+    The displacement changes by {{k}} m.
+  verify: |
+    def answers(m, c, a, b, **rest):
+        t = symbols("t")
+        return {"a": integrate(m*t + c, (t, a, b))}
+
+- id: meth.integrals.kinematics.velocity-from-acceleration
+  title: "The Velocity From an Acceleration"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1210
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { m: 6, c: 2, u: 5, b: 3, f: '6t + 2', F: '3t^2 + 2t', w: 33, k: 38 }
+    - { m: 4, c: -5, u: 8, b: 4, f: '4t - 5', F: '2t^2 - 5t', w: 12, k: 20 }
+    - { m: 2, c: 3, u: -10, b: 5, f: '2t + 3', F: 't^2 + 3t', w: 40, k: 30 }
+    - { m: 8, c: -1, u: -4, b: 2, f: '8t - 1', F: '4t^2 - t', w: 14, k: 10 }
+  stem: |
+    A particle has acceleration $a = {{f}}$ m/s² after $t$ seconds. Its initial velocity is ${{u}}$ m/s. Find its velocity when $t = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: 'm/s' }
+  solution: |
+    Integrate the acceleration: $v = {{F}} + c$.
+
+    When $t = 0$, $v = {{u}}$, so $c = {{u}}$. Then, when $t = {{b}}$, $v = {{w}} + ({{u}}) = {{k}}$ m/s.
+  verify: |
+    def answers(m, c, u, b, **rest):
+        t = symbols("t")
+        return {"a": u + integrate(m*t + c, (t, 0, b))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.kinematics.position-from-velocity
+  title: "A Position Formula From a Velocity"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { m: 3, n: -4, a: 1, p: 6, b: 4, f: '3t^2 - 4t', F: 't^3 - 2t^2', w: -1, c: 7, X: 't^3 - 2t^2 + 7', k: 39 }
+    - { m: 6, n: 2, a: 1, p: -1, b: 3, f: '6t^2 + 2t', F: '2t^3 + t^2', w: 3, c: -4, X: '2t^3 + t^2 - 4', k: 59 }
+    - { m: 3, n: 2, a: 2, p: 5, b: 3, f: '3t^2 + 2t', F: 't^3 + t^2', w: 12, c: -7, X: 't^3 + t^2 - 7', k: 29 }
+    - { m: 6, n: -10, a: 2, p: 0, b: 4, f: '6t^2 - 10t', F: '2t^3 - 5t^2', w: -4, c: 4, X: '2t^3 - 5t^2 + 4', k: 52 }
+  stem: |
+    A particle moves along a line with velocity $v = {{f}}$ m/s after $t$ seconds. When $t = {{a}}$, its displacement from the origin is ${{p}}$ m.
+  parts:
+    - id: a
+      prompt: Find its displacement $x$ in terms of $t$.
+      rating: 1280
+      answer: { type: expression, key: '{{X}}', vars: { t: { domain: [0, 5] } } }
+    - id: b
+      prompt: Find its displacement when $t = {{b}}$.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    **(a)** $x = \displaystyle\int ({{f}})\,dt = {{F}} + c$.
+
+    When $t = {{a}}$, $x = {{p}}$, so ${{w}} + c = {{p}}$ and $c = {{c}}$. So $x = {{X}}$.
+
+    **(b)** When $t = {{b}}$, $x = {{k}}$ m.
+  verify: |
+    def answers(m, n, a, p, b, **rest):
+        t, s = symbols("t s")
+        X = p + integrate(m*s**2 + n*s, (s, a, t))
+        return {"a": expand(X), "b": X.subs(t, b)}
+
+- id: meth.integrals.kinematics.velocity-time-graph
+  title: "Reading a Velocity-Time Graph"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1340
+  responseSkills: { calculation: 1290, reading: 1340 }
+  stem: |
+    The graph shows the velocity $v$ m/s of a toy train on a straight track after $t$ seconds.
+
+    ```diagram
+    view: [-0.9, 10.9, -3.9, 5.4]
+    width: 440
+    grid: true
+    axes: { x: t, y: v, ticks: 1 }
+    alt: "A velocity-time graph made of straight segments. It rises from 0 at t = 0 to 4 at t = 2, stays at 4 until t = 4, falls to 0 at t = 6 and to −2 at t = 7, stays at −2 until t = 9 and returns to 0 at t = 10"
+    points: { O: [0, 0], A: [2, 4], B: [4, 4], C: [7, -2], D: [9, -2], E: [10, 0] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: segment, from: D, to: E, color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: Find the distance the train travels in the 10 seconds.
+      rating: 1330
+      answer: { type: numeric, key: '22', unit: m }
+    - id: b
+      prompt: How far is the train from its starting point when $t = 10$?
+      rating: 1340
+      answer: { type: numeric, key: '10', unit: m }
+  solution: |
+    Find the areas between the graph and the $t$-axis.
+
+    - From 0 to 6 the graph is above the axis. The region is a trapezium with parallel sides 6 and 2 and height 4, so its area is $\dfrac{6 + 2}{2} \times 4 = 16$. The train goes 16 m forward.
+    - From 6 to 10 the graph is below the axis. The region is a trapezium with parallel sides 4 and 2 and height 2, so its area is $\dfrac{4 + 2}{2} \times 2 = 6$. The train goes 6 m back.
+
+    **(a)** The distance is $16 + 6 = 22$ m.
+
+    **(b)** The train finishes $16 - 6 = 10$ m from its starting point.
+  verify: |
+    def answers(**rest):
+        t = symbols("t")
+        v = Piecewise((2*t, t <= 2), (4, t <= 4), (4 - 2*(t - 4), t <= 7), (-2, t <= 9), (-2 + 2*(t - 9), True))
+        up, down = integrate(v, (t, 0, 6)), integrate(v, (t, 6, 10))
+        return {"a": up - down, "b": up + down}
+
+- id: meth.integrals.kinematics.sliding-to-a-stop
+  title: "A Curling Stone That Slows Down"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1330
+  responseSkills: { calculation: 1280, reading: 1290 }
+  variants:
+    - { u: 3, D: 5, b: 10, d: '0.2', q: 15, n: 2, k: '15 - 15e^{-2}' }
+    - { u: 4, D: 4, b: 8, d: '0.25', q: 16, n: 2, k: '16 - 16e^{-2}' }
+    - { u: 2, D: 10, b: 10, d: '0.1', q: 20, n: 1, k: '20 - 20e^{-1}' }
+    - { u: 6, D: 2, b: 6, d: '0.5', q: 12, n: 3, k: '12 - 12e^{-3}' }
+  stem: |
+    A stone slides across ice in a straight line. After $t$ seconds its velocity is $v = {{u}}e^{-{{d}}t}$ m/s. Find the exact distance, in meters, that it slides in the first {{b}} seconds.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The velocity is always positive, so the stone never turns, and the distance is the integral of the velocity:
+    $$\int_0^{ {{b}} } {{u}}e^{-{{d}}t}\,dt = \left[-{{q}}e^{-{{d}}t}\right]_0^{ {{b}} } = -{{q}}e^{-{{n}} } + {{q}}.$$
+
+    The stone slides ${{k}}$ m.
+  verify: |
+    def answers(u, D, b, **rest):
+        t = symbols("t")
+        return {"a": integrate(u*exp(-t/D), (t, 0, b))}
+
+- id: meth.integrals.kinematics.which-gives-the-distance
+  title: "Which Integral Gives the Distance?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1300
+  responseSkills: { reasoning: 1300 }
+  stem: |
+    A particle moves with velocity $v(t)$ m/s. The velocity is positive for $0 \le t < 3$, zero at $t = 3$ and negative for $3 < t \le 8$. Which expression gives the distance it travels from $t = 0$ to $t = 8$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\displaystyle\int_0^8 v(t)\,dt$' }
+        - { id: b, text: '$\displaystyle\int_0^3 v(t)\,dt + \int_3^8 v(t)\,dt$' }
+        - { id: c, text: '$\displaystyle\int_0^3 v(t)\,dt - \int_3^8 v(t)\,dt$' }
+        - { id: d, text: '$v(8) - v(0)$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The particle moves forward for 3 seconds, a distance of $\int_0^3 v(t)\,dt$. Then it moves back. $\int_3^8 v(t)\,dt$ is negative, so the distance it moves back is $-\int_3^8 v(t)\,dt$. The total distance is
+    $$\int_0^3 v(t)\,dt - \int_3^8 v(t)\,dt.$$
+
+    The first two options are equal, and both give the change in displacement. The last is the change in velocity.
+
+- id: meth.integrals.kinematics.constant-acceleration-position
+  title: "The Position After Constant Acceleration"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1360
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { a: 4, u: -3, p: 10, b: 5, v: '4t - 3', F: '2t^2 - 3t', X: '2t^2 - 3t + 10', k: 45 }
+    - { a: -2, u: 9, p: 1, b: 4, v: '9 - 2t', F: '-t^2 + 9t', X: '-t^2 + 9t + 1', k: 21 }
+    - { a: 6, u: 2, p: -20, b: 3, v: '6t + 2', F: '3t^2 + 2t', X: '3t^2 + 2t - 20', k: 13 }
+    - { a: -4, u: 10, p: -6, b: 6, v: '10 - 4t', F: '-2t^2 + 10t', X: '-2t^2 + 10t - 6', k: -18 }
+  stem: |
+    A particle on a straight line has a constant acceleration of ${{a}}$ m/s². When $t = 0$, its velocity is ${{u}}$ m/s and its displacement from the origin $O$ is ${{p}}$ m. Find its displacement from $O$ when $t = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Integrate the acceleration: $v = {{a}}t + c$. When $t = 0$, $v = {{u}}$, so $v = {{v}}$.
+
+    Integrate again: $x = {{F}} + d$. When $t = 0$, $x = {{p}}$, so $d = {{p}}$ and
+    $$x = {{X}}.$$
+
+    When $t = {{b}}$, $x = {{k}}$ m.
+  verify: |
+    def answers(a, u, p, b, **rest):
+        t, s = symbols("t s")
+        v = u + integrate(a, (s, 0, t))
+        return {"a": p + integrate(v, (t, 0, b))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.kinematics.distance-with-turns
+  title: "The Distance When a Particle Turns Twice"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { p: 1, q: 3, b: 4, f: '3t^2 - 12t + 9', g: '3(t - 1)(t - 3)', F: 't^3 - 6t^2 + 9t', A: 4, B: 0, C: 4, d1: 4, d2: 4, d3: 4, k: 12 }
+    - { p: 1, q: 3, b: 5, f: '3t^2 - 12t + 9', g: '3(t - 1)(t - 3)', F: 't^3 - 6t^2 + 9t', A: 4, B: 0, C: 20, d1: 4, d2: 4, d3: 20, k: 28 }
+    - { p: 2, q: 4, b: 5, f: '3t^2 - 18t + 24', g: '3(t - 2)(t - 4)', F: 't^3 - 9t^2 + 24t', A: 20, B: 16, C: 20, d1: 20, d2: 4, d3: 4, k: 28 }
+    - { p: 1, q: 5, b: 6, f: '3t^2 - 18t + 15', g: '3(t - 1)(t - 5)', F: 't^3 - 9t^2 + 15t', A: 7, B: -25, C: -18, d1: 7, d2: 32, d3: 7, k: 46 }
+  stem: |
+    A particle moves in a straight line with velocity $v = {{f}}$ m/s after $t$ seconds. Find the distance it travels from $t = 0$ to $t = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    First find when the particle turns. $v = {{g}}$, which is 0 at $t = {{p}}$ and $t = {{q}}$. The velocity is positive before {{p}}, negative between {{p}} and {{q}}, and positive after {{q}}.
+
+    An antiderivative of $v$ is $F(t) = {{F}}$. Its values are $F(0) = 0$, $F({{p}}) = {{A}}$, $F({{q}}) = {{B}}$ and $F({{b}}) = {{C}}$.
+
+    - From 0 to {{p}} it goes {{d1}} m forward.
+    - From {{p}} to {{q}} it goes {{d2}} m back.
+    - From {{q}} to {{b}} it goes {{d3}} m forward.
+
+    The distance is ${{d1}} + {{d2}} + {{d3}} = {{k}}$ m.
+  verify: |
+    def answers(p, q, b, **rest):
+        t = symbols("t")
+        v = 3*(t - p)*(t - q)
+        c = [0, p, q, b]
+        return {"a": sum(Abs(integrate(v, (t, c[i], c[i + 1]))) for i in range(3))}
+
+- id: meth.integrals.kinematics.two-clues-two-constants
+  title: "Two Clues at Two Different Times"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { m: 6, n: -4, r: 2, s: 1, f: '6t - 4', F: '3t^2 - 4t', w: 4, c: -4, v: '3t^2 - 4t - 4', X: 't^3 - 2t^2 - 4t', y: -5, d: 5 }
+    - { m: 12, n: -10, r: 1, s: 2, f: '12t - 10', F: '6t^2 - 10t', w: -4, c: 4, v: '6t^2 - 10t + 4', X: '2t^3 - 5t^2 + 4t', y: 4, d: -4 }
+    - { m: 6, n: 2, r: 1, s: 3, f: '6t + 2', F: '3t^2 + 2t', w: 5, c: -5, v: '3t^2 + 2t - 5', X: 't^3 + t^2 - 5t', y: 21, d: -21 }
+    - { m: 12, n: -6, r: 2, s: 1, f: '12t - 6', F: '6t^2 - 6t', w: 12, c: -12, v: '6t^2 - 6t - 12', X: '2t^3 - 3t^2 - 12t', y: -13, d: 13 }
+  stem: |
+    A particle moves in a straight line with acceleration $a = {{f}}$ m/s² after $t$ seconds. It is at rest when $t = {{r}}$, and it is at the origin when $t = {{s}}$. Find its initial velocity and its initial displacement from the origin.
+  parts:
+    - id: a
+      prompt: Initial velocity
+      rating: 1380
+      answer: { type: numeric, key: '{{c}}', unit: 'm/s' }
+    - id: b
+      prompt: Initial displacement
+      rating: 1450
+      answer: { type: numeric, key: '{{d}}', unit: m }
+  solution: |
+    **(a)** $v = {{F}} + c$. The particle is at rest when $t = {{r}}$, so ${{w}} + c = 0$ and $c = {{c}}$. Putting $t = 0$ into $v = {{v}}$ gives an initial velocity of ${{c}}$ m/s.
+
+    **(b)** $x = {{X}} + d$. The particle is at the origin when $t = {{s}}$, so ${{y}} + d = 0$ and $d = {{d}}$. Putting $t = 0$ gives an initial displacement of ${{d}}$ m.
+  verify: |
+    def answers(m, n, r, s, **rest):
+        t, z = symbols("t z")
+        v = integrate(m*z + n, (z, r, t))
+        x = integrate(v.subs(t, z), (z, s, t))
+        return {"a": expand(v).subs(t, 0), "b": expand(x).subs(t, 0)}
+
+- id: meth.integrals.kinematics.sine-velocity
+  title: "A Particle That Goes Out and Comes Back"
+  skills: { primary: meth.integrals.kinematics, secondary: [meth.integrals.exp-trig-integrals] }
+  subsection: "Displacement from velocity"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1440, synthesis: 1460 }
+  variants:
+    - { A: 6, n: 2, c: 3, h: 3, M: 6, R: '\pi', b: '3\pi', L: 12, k: 36 }
+    - { A: 12, n: 3, c: 2, h: 4, M: 8, R: '\frac{2\pi}{3}', b: '\frac{4\pi}{3}', L: 16, k: 32 }
+    - { A: 10, n: 2, c: 2, h: 5, M: 10, R: '\pi', b: '2\pi', L: 20, k: 40 }
+    - { A: 12, n: 4, c: 3, h: 3, M: 6, R: '\frac{\pi}{2}', b: '\frac{3\pi}{2}', L: 12, k: 36 }
+  stem: |
+    A particle starts at the origin and moves along a line with velocity $v = {{A}}\sin {{n}}t$ m/s after $t$ seconds.
+  parts:
+    - id: a
+      prompt: Find its greatest distance from the origin.
+      rating: 1430
+      answer: { type: numeric, key: '{{M}}', unit: m }
+    - id: b
+      prompt: At what time does it first return to the origin? Give an exact number of seconds.
+      rating: 1440
+      answer: { type: numeric, key: '{{R}}', form: [exact] }
+    - id: c
+      prompt: How far does it travel in the first ${{b}}$ seconds?
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    $x = -{{h}}\cos {{n}}t + c$. When $t = 0$, $x = 0$, so $c = {{h}}$ and
+    $$x = {{h}} - {{h}}\cos {{n}}t.$$
+
+    **(a)** The cosine goes from $-1$ to 1, so $x$ goes from 0 to {{M}}. The greatest distance from the origin is {{M}} m, when $\cos {{n}}t = -1$.
+
+    **(b)** $x = 0$ when $\cos {{n}}t = 1$. After $t = 0$, this first happens when ${{n}}t = 2\pi$, so $t = {{R}}$.
+
+    **(c)** In every ${{R}}$ seconds the particle goes out {{M}} m and back {{M}} m, which is {{L}} m. ${{b}}$ seconds is {{c}} of these trips, so it travels ${{c}} \times {{L}} = {{k}}$ m.
+  verify: |
+    def answers(A, n, c, **rest):
+        t, s = symbols("t s", positive=True)
+        x = integrate(A*sin(n*s), (s, 0, t))
+        half = pi/n                       # where v first changes sign
+        leg = x.subs(t, half)
+        assert simplify(x.subs(t, 2*half)) == 0
+        return {"a": leg, "b": 2*half, "c": 2*leg*c}
+
+- id: meth.integrals.kinematics.reaction-and-braking
+  title: "Reaction Time and Braking"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1430 }
+  variants:
+    - { u: 20, r: '1.5', a: 5, d1: 30, T: 4, F: '20t - \frac{5t^2}{2}', d2: 40, k: 70 }
+    - { u: 24, r: '1.5', a: 6, d1: 36, T: 4, F: '24t - 3t^2', d2: 48, k: 84 }
+    - { u: 16, r: '0.5', a: 4, d1: 8, T: 4, F: '16t - 2t^2', d2: 32, k: 40 }
+    - { u: 30, r: '1.2', a: 5, d1: 36, T: 6, F: '30t - \frac{5t^2}{2}', d2: 90, k: 126 }
+  words: { who: person }
+  stem: |
+    {{who}} is driving at {{u}} m/s when a kangaroo jumps onto the road ahead. The car keeps going at {{u}} m/s for {{r}} s before {{who}} brakes. The car then slows down with a constant acceleration of $-{{a}}$ m/s² until it stops. How far does the car travel after the kangaroo appears?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    **Before braking**, the car travels ${{u}} \times {{r}} = {{d1}}$ m.
+
+    **While braking**, let $t$ be the time since the brakes went on. Then $v = {{u}} - {{a}}t$, which is 0 when $t = {{T}}$. The distance is
+    $$\int_0^{ {{T}} } ({{u}} - {{a}}t)\,dt = \left[{{F}}\right]_0^{ {{T}} } = {{d2}}.$$
+
+    Altogether the car travels ${{d1}} + {{d2}} = {{k}}$ m.
+  verify: |
+    def answers(u, r, a, **rest):
+        t = symbols("t", positive=True)
+        r = Rational(str(r))
+        stop = solve(u - a*t, t)[0]
+        return {"a": u*r + integrate(u - a*t, (t, 0, stop))}
+
+- id: meth.integrals.kinematics.police-car
+  title: "The Police Car Catches Up"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1410 }
+  variants:
+    - { u: 24, m: 3, G: '\frac{3T^2}{2}', T: 16, h: '8', d1: '192', d2: '96', k: '96' }
+    - { u: 30, m: 4, G: '2T^2', T: 15, h: '7.5', d1: '225', d2: '112.5', k: '112.5' }
+    - { u: 20, m: 2, G: 'T^2', T: 20, h: '10', d1: '200', d2: '100', k: '100' }
+    - { u: 28, m: 4, G: '2T^2', T: 14, h: '7', d1: '196', d2: '98', k: '98' }
+  stem: |
+    A car passes a parked police car at a constant {{u}} m/s. At that moment the police car sets off after it in the same direction, and $t$ seconds later its velocity is ${{m}}t$ m/s.
+  parts:
+    - id: a
+      prompt: After how many seconds does the police car catch up?
+      rating: 1410
+      answer: { type: numeric, key: '{{T}}', unit: s }
+    - id: b
+      prompt: What is the greatest distance between the two cars before then?
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    After $T$ seconds the car is ${{u}}T$ m from where they started, and the police car is $\displaystyle\int_0^T {{m}}t\,dt = {{G}}$ m from there.
+
+    **(a)** The police car catches up when ${{G}} = {{u}}T$. Since $T > 0$, divide by $T$ to get $T = {{T}}$.
+
+    **(b)** The gap grows while the car is faster and shrinks while the police car is faster. So it is greatest when their velocities are equal: ${{m}}t = {{u}}$, so $t = {{h}}$. The gap is then
+    $${{u}} \times {{h}} - \int_0^{ {{h}} } {{m}}t\,dt = {{d1}} - {{d2}} = {{k}} \text{ m}.$$
+  verify: |
+    def answers(u, m, **rest):
+        t, T = symbols("t T", positive=True)
+        gap = integrate(u - m*t, (t, 0, T))
+        end = solve(gap, T)[0]
+        top = solve(diff(gap, T), T)[0]
+        return {"a": end, "b": gap.subs(T, top)}
+
+- id: meth.integrals.kinematics.lift-between-floors
+  title: "A Lift Ride From Rest to Rest"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { p: 6, q: 3, f: '2 - \frac{2t}{3}', v: '2t - \frac{t^2}{3}', h: 3, M: 3, g: '\frac{t}{3}(6 - t)', T: 6, F: 't^2 - \frac{t^3}{9}', k: 12 }
+    - { p: 12, q: 6, f: '2 - \frac{t}{3}', v: '2t - \frac{t^2}{6}', h: 6, M: 6, g: '\frac{t}{6}(12 - t)', T: 12, F: 't^2 - \frac{t^3}{18}', k: 48 }
+    - { p: 8, q: 4, f: '2 - \frac{t}{2}', v: '2t - \frac{t^2}{4}', h: 4, M: 4, g: '\frac{t}{4}(8 - t)', T: 8, F: 't^2 - \frac{t^3}{12}', k: '\frac{64}{3}' }
+    - { p: 12, q: 9, f: '\frac{4}{3} - \frac{2t}{9}', v: '\frac{4t}{3} - \frac{t^2}{9}', h: 6, M: 4, g: '\frac{t}{9}(12 - t)', T: 12, F: '\frac{2t^2}{3} - \frac{t^3}{27}', k: 32 }
+  stem: |
+    A lift starts from rest. After $t$ seconds its upward acceleration is ${{f}}$ m/s², until it next comes to rest.
+  parts:
+    - id: a
+      prompt: Find its greatest velocity.
+      rating: 1410
+      answer: { type: numeric, key: '{{M}}', unit: 'm/s' }
+    - id: b
+      prompt: After how many seconds does it next come to rest?
+      rating: 1390
+      answer: { type: numeric, key: '{{T}}', unit: s }
+    - id: c
+      prompt: How far does it rise?
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Integrate, using $v = 0$ when $t = 0$: $v = {{v}}$.
+
+    **(a)** The velocity is greatest when the acceleration changes from positive to negative, at $t = {{h}}$. Then $v = {{M}}$ m/s.
+
+    **(b)** $v = 0$ when ${{g}} = 0$. Apart from $t = 0$, this gives $t = {{T}}$, so it comes to rest after {{T}} s.
+
+    **(c)** The velocity is positive the whole way, so the lift rises
+    $$\int_0^{ {{T}} } \left({{v}}\right)dt = \left[{{F}}\right]_0^{ {{T}} } = {{k}} \text{ m}.$$
+  verify: |
+    def answers(p, q, **rest):
+        t, s = symbols("t s", positive=True)
+        a = Rational(p, q) - Rational(2, q)*s
+        v = integrate(a, (s, 0, t))
+        top = solve(a, s)[0]
+        end = solve(v, t)[0]
+        return {"a": v.subs(t, top), "b": end, "c": integrate(v, (t, 0, end))}
+
+- id: meth.integrals.kinematics.ball-from-a-cliff
+  title: "A Ball Thrown Up From a Cliff"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1440 }
+  requiresCalculator: true
+  variants:
+    - { u: '19.6', h: '24.5', b: 4, c: 5, T: 5, s: '2', M: '44.1', k: '63.7' }
+    - { u: '14.7', h: '19.6', b: 3, c: 4, T: 4, s: '1.5', M: '30.625', k: '41.65' }
+    - { u: '29.4', h: '34.3', b: 6, c: 7, T: 7, s: '3', M: '78.4', k: '122.5' }
+    - { u: '9.8', h: '14.7', b: 2, c: 3, T: 3, s: '1', M: '19.6', k: '24.5' }
+  stem: |
+    A ball is thrown straight up at {{u}} m/s from the edge of a cliff, {{h}} m above the sea. Its acceleration is $-9.8$ m/s², with up as the positive direction. On the way down it just misses the cliff and falls into the sea.
+  parts:
+    - id: a
+      prompt: How long is the ball in the air?
+      rating: 1430
+      answer: { type: numeric, key: '{{T}}', unit: s }
+    - id: b
+      prompt: Find its greatest height above the sea.
+      rating: 1440
+      answer: { type: numeric, key: '{{M}}', unit: m }
+    - id: c
+      prompt: How far does the ball travel altogether?
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Let $x$ be the height above the sea in meters. Integrating $-9.8$ twice, with $v = {{u}}$ and $x = {{h}}$ when $t = 0$,
+    $$v = {{u}} - 9.8t, \qquad x = {{h}} + {{u}}t - 4.9t^2.$$
+
+    **(a)** The ball reaches the sea when $x = 0$. Dividing ${{h}} + {{u}}t - 4.9t^2 = 0$ by $-4.9$ gives $t^2 - {{b}}t - {{c}} = 0$, so $(t - {{T}})(t + 1) = 0$. Since $t > 0$, $t = {{T}}$ s.
+
+    **(b)** At the top $v = 0$, so $t = {{u}} \div 9.8 = {{s}}$. Then $x = {{M}}$ m.
+
+    **(c)** The ball goes up from {{h}} m to {{M}} m, and then down {{M}} m to the sea. The distance is $({{M}} - {{h}}) + {{M}} = {{k}}$ m.
+  verify: |
+    def answers(u, h, **rest):
+        t, s = symbols("t s", positive=True)
+        u, h, g = Rational(str(u)), Rational(str(h)), Rational(49, 5)
+        v = u - g*t
+        x = h + integrate(u - g*s, (s, 0, t))
+        T = solve(x, t)[0]
+        top = solve(v, t)[0]
+        return {"a": T, "b": x.subs(t, top), "c": integrate(v, (t, 0, top)) - integrate(v, (t, top, T))}
+
+- id: meth.integrals.kinematics.average-velocity
+  title: "When Is It Moving at Its Average Velocity?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { m: 3, c: 1, b: 3, f: '3t^2 + 1', F: 't^3 + t', w: 30, k: 10, q: 3, s: '\sqrt{3}' }
+    - { m: 6, c: 5, b: 3, f: '6t^2 + 5', F: '2t^3 + 5t', w: 69, k: 23, q: 3, s: '\sqrt{3}' }
+    - { m: 3, c: 4, b: 2, f: '3t^2 + 4', F: 't^3 + 4t', w: 16, k: 8, q: '\frac{4}{3}', s: '\frac{2\sqrt{3}}{3}' }
+    - { m: 6, c: 1, b: 4, f: '6t^2 + 1', F: '2t^3 + t', w: 132, k: 33, q: '\frac{16}{3}', s: '\frac{4\sqrt{3}}{3}' }
+  stem: |
+    A particle moves in a straight line with velocity $v = {{f}}$ m/s for $0 \le t \le {{b}}$, where $t$ is in seconds.
+  parts:
+    - id: a
+      prompt: Find its average velocity over this time.
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}', unit: 'm/s' }
+    - id: b
+      prompt: At what time is its velocity equal to its average velocity? Give an exact number of seconds.
+      rating: 1430
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+  solution: |
+    **(a)** The average velocity is the change in displacement divided by the time:
+    $$\frac{1}{ {{b}} }\int_0^{ {{b}} } ({{f}})\,dt = \frac{1}{ {{b}} }\Big[{{F}}\Big]_0^{ {{b}} } = \frac{ {{w}} }{ {{b}} } = {{k}} \text{ m/s}.$$
+
+    **(b)** ${{f}} = {{k}}$ gives $t^2 = {{q}}$. Since $t$ isn't negative, $t = {{s}}$. This is later than halfway, because the velocity grows faster and faster.
+  verify: |
+    def answers(m, c, b, **rest):
+        t = symbols("t", positive=True)
+        v = m*t**2 + c
+        avg = integrate(v, (t, 0, b))/b
+        s = [r for r in solve(v - avg, t) if r <= b]
+        assert len(s) == 1
+        return {"a": avg, "b": s[0]}
+
+- id: meth.integrals.kinematics.sinking-in-oil
+  title: "A Marble Sinking in Oil"
+  skills: { primary: meth.integrals.kinematics, secondary: [meth.integrals.exp-trig-integrals] }
+  subsection: "Position from acceleration"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1470, synthesis: 1490 }
+  variants:
+    - { A: 12, n: 2, L: 6, h: 3, v: '6 - 6e^{-2t}', X: '6t + 3e^{-2t} - 3' }
+    - { A: 20, n: 2, L: 10, h: 5, v: '10 - 10e^{-2t}', X: '10t + 5e^{-2t} - 5' }
+    - { A: 18, n: 3, L: 6, h: 2, v: '6 - 6e^{-3t}', X: '6t + 2e^{-3t} - 2' }
+    - { A: 36, n: 3, L: 12, h: 4, v: '12 - 12e^{-3t}', X: '12t + 4e^{-3t} - 4' }
+  stem: |
+    A marble is let go from rest at the surface of a deep tank of oil. After $t$ seconds, its downward acceleration is ${{A}}e^{-{{n}}t}$ cm/s².
+  parts:
+    - id: a
+      prompt: Find its downward velocity $v$ cm/s in terms of $t$.
+      rating: 1420
+      answer: { type: expression, key: '{{v}}', vars: { t: { domain: [0, 3] } } }
+    - id: b
+      prompt: As $t$ increases, the velocity gets closer and closer to a fixed value. What is this value?
+      rating: 1420
+      answer: { type: numeric, key: '{{L}}', unit: 'cm/s' }
+    - id: c
+      prompt: Find an expression for the depth $x$ cm of the marble after $t$ seconds.
+      rating: 1490
+      answer: { type: expression, key: '{{X}}', vars: { t: { domain: [0, 3] } } }
+  solution: |
+    **(a)** $v = -{{L}}e^{-{{n}}t} + c$. The marble starts from rest, so $0 = -{{L}} + c$ and $c = {{L}}$. So $v = {{v}}$.
+
+    **(b)** As $t$ increases, $e^{-{{n}}t}$ gets closer to 0. So the velocity gets closer to {{L}} cm/s.
+
+    **(c)** $x = {{L}}t + {{h}}e^{-{{n}}t} + d$. The marble starts at depth 0, so $0 = {{h}} + d$ and $d = -{{h}}$. So $x = {{X}}$.
+  verify: |
+    def answers(A, n, **rest):
+        t, s = symbols("t s", positive=True)
+        v = integrate(A*exp(-n*s), (s, 0, t))
+        return {"a": simplify(v), "b": limit(v, t, oo), "c": simplify(integrate(v.subs(t, s), (s, 0, t)))}
+
+- id: meth.integrals.kinematics.farthest-from-the-origin
+  title: "The Greatest Distance From the Origin"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { c: -12, b: 5, m: 12, tab: 'The positions are $x = -12$ when $t = 0$, $x = 8$ when $t = 2$, $x = 4$ when $t = 4$ and $x = 8$ when $t = 5$.', k: 12, w: 0 }
+    - { c: -15, b: 3, m: 15, tab: 'The positions are $x = -15$ when $t = 0$, $x = 5$ when $t = 2$ and $x = 3$ when $t = 3$.', k: 15, w: 0 }
+    - { c: -6, b: 4, m: 6, tab: 'The positions are $x = -6$ when $t = 0$, $x = 14$ when $t = 2$ and $x = 10$ when $t = 4$.', k: 14, w: 2 }
+    - { c: -11, b: 6, m: 11, tab: 'The positions are $x = -11$ when $t = 0$, $x = 9$ when $t = 2$, $x = 5$ when $t = 4$ and $x = 25$ when $t = 6$.', k: 25, w: 6 }
+  stem: |
+    A particle moves along a line with velocity $v = 3t^2 - 18t + 24$ m/s for $0 \le t \le {{b}}$, where $t$ is in seconds. When $t = 0$ its displacement from the origin is ${{c}}$ m. Find its greatest distance from the origin in this time.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Integrate: $x = t^3 - 9t^2 + 24t + c$, and $x = {{c}}$ when $t = 0$. So $x = t^3 - 9t^2 + 24t - {{m}}$.
+
+    The greatest distance from the origin could be on either side of it. So look at every time when $x$ might be greatest or least: the ends of the time interval, and the times when $v = 0$. Since $v = 3(t - 2)(t - 4)$, these are $t = 2$ and $t = 4$.
+
+    {{tab}}
+
+    Ignore the signs, because we want a distance. The greatest is {{k}} m, when $t = {{w}}$.
+  verify: |
+    def answers(c, b, **rest):
+        t = symbols("t")
+        x = lambda T: c + integrate(3*t**2 - 18*t + 24, (t, 0, T))
+        ts = [0, b] + [r for r in solve(3*t**2 - 18*t + 24, t) if 0 < r < b]
+        return {"a": max(Abs(x(T)) for T in ts)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.kinematics.back-after-a-given-time
+  title: "Back at the Start After a Given Time"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { a: 6, T: 9, k: 1, h: 3, p: 243, q: 243, v: '6t - t^2', s: 6, F: '3t^2 - \frac{t^3}{3}', e: 36, d: 72 }
+    - { a: 4, T: 3, k: 2, h: 2, p: 18, q: 9, v: '4t - 2t^2', s: 2, F: '2t^2 - \frac{2t^3}{3}', e: '\frac{8}{3}', d: '\frac{16}{3}' }
+    - { a: 12, T: 6, k: 3, h: 6, p: 216, q: 72, v: '12t - 3t^2', s: 4, F: '6t^2 - t^3', e: 32, d: 64 }
+    - { a: 8, T: 6, k: 2, h: 4, p: 144, q: 72, v: '8t - 2t^2', s: 4, F: '4t^2 - \frac{2t^3}{3}', e: '\frac{64}{3}', d: '\frac{128}{3}' }
+  stem: |
+    A particle leaves a point $O$ and moves along a straight line. After $t$ seconds its velocity is $v = {{a}}t - kt^2$ m/s, where $k$ is a constant. It first returns to $O$ when $t = {{T}}$.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the distance it travels before it returns to $O$.
+      rating: 1550
+      answer: { type: numeric, key: '{{d}}', unit: m }
+  solution: |
+    **(a)** The change in displacement from $t = 0$ to $t = {{T}}$ is 0:
+    $$\int_0^{ {{T}} } ({{a}}t - kt^2)\,dt = \left[{{h}}t^2 - \frac{kt^3}{3}\right]_0^{ {{T}} } = {{p}} - {{q}}k = 0, \qquad \text{so} \qquad k = {{k}}.$$
+
+    **(b)** The particle goes out, turns, and comes back the same way. So the distance is twice as far as the turning point. It turns when $v = {{v}} = 0$, so at $t = {{s}}$ (not $t = 0$). Then
+    $$x = \left[{{F}}\right]_0^{ {{s}} } = {{e}}.$$
+
+    The distance is $2 \times {{e}} = {{d}}$ m.
+  verify: |
+    def answers(a, T, **rest):
+        t, k = symbols("t k", positive=True)
+        K = solve(integrate(a*t - k*t**2, (t, 0, T)), k)[0]
+        v = a*t - K*t**2
+        s = solve(v, t)[0]
+        return {"a": K, "b": integrate(v, (t, 0, s)) - integrate(v, (t, s, T))}
+
+- id: meth.integrals.kinematics.train-between-stations
+  title: "The Cruising Speed Between Two Stations"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, reading: 1580 }
+  variants:
+    - { p: '0.5', q: '1', T: 120, D: 1800, tp: '2V', tq: 'V', c2: '3', c: '1.5', b: '80', e: '1200', k: 20, o: '60', l: '180' }
+    - { p: '1', q: '1', T: 60, D: 800, tp: 'V', tq: 'V', c2: '2', c: '', b: '60', e: '800', k: 20, o: '40', l: '80' }
+    - { p: '0.5', q: '0.5', T: 90, D: 900, tp: '2V', tq: '2V', c2: '4', c: '2', b: '45', e: '450', k: 15, o: '30', l: '120' }
+    - { p: '1', q: '0.5', T: 150, D: 3150, tp: 'V', tq: '2V', c2: '3', c: '1.5', b: '100', e: '2100', k: 30, o: '70', l: '210' }
+  stem: |
+    A train leaves one station from rest and stops at the next, {{D}} m away along a straight track, {{T}} s later. It speeds up at a constant {{p}} m/s², travels at a constant velocity for a while, and then slows down at a constant {{q}} m/s². Find the constant velocity in the middle part of the trip.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: 'm/s' }
+  solution: |
+    Let the velocity in the middle part be $V$ m/s. Think of the velocity-time graph. It is a trapezium: up from 0 to $V$, flat, and down to 0. The area under it is the distance, {{D}} m.
+
+    Speeding up takes ${{tp}}$ seconds and slowing down takes ${{tq}}$ seconds. So the flat part lasts ${{T}} - {{c2}}V$ seconds. The parallel sides of the trapezium are {{T}} and ${{T}} - {{c2}}V$, and its height is $V$:
+    $$\frac{ {{T}} + ({{T}} - {{c2}}V)}{2} \times V = {{D}}, \qquad \text{so} \qquad {{T}}V - {{c}}V^2 = {{D}}.$$
+
+    Rearranging gives $V^2 - {{b}}V + {{e}} = 0$, or $(V - {{k}})(V - {{o}}) = 0$.
+
+    If $V = {{o}}$, speeding up and slowing down would take ${{c2}} \times {{o}} = {{l}}$ seconds, which is longer than the whole trip. So $V = {{k}}$ m/s.
+  verify: |
+    def answers(p, q, T, D, **rest):
+        V = symbols("V", positive=True)
+        p, q = Rational(str(p)), Rational(str(q))
+        up, down = V/p, V/q
+        dist = V*up/2 + V*(T - up - down) + V*down/2
+        s = [r for r in solve(dist - D, V) if (up + down).subs(V, r) <= T]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.integrals.kinematics.one-and-a-half-times
+  title: "The Top Speed Is One and a Half Times the Average"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1580 }
+  stem: |
+    A tram travels in a straight line from one stop to the next. It starts from rest and is at rest again $T$ seconds later. Its acceleration $t$ seconds after it starts is $a = p - qt$, where $p$ and $q$ are positive constants.
+
+    Prove that its greatest velocity is exactly $\dfrac{3}{2}$ times its average velocity for the trip, whatever the values of $p$ and $q$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: velocity, description: "Integrates to find v = pt − qt²/2, using v = 0 when t = 0", points: 1, dimension: reasoning }
+          - { id: end, description: "Uses v = 0 at t = T to link T, p and q (e.g. T = 2p/q)", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Finds the greatest velocity, at a = 0 (e.g. p²/(2q) or pT/4)", points: 1, dimension: reasoning }
+          - { id: average, description: "Finds the average velocity as the integral of v divided by T (e.g. p²/(3q) or pT/6)", points: 1, dimension: proof }
+          - { id: ratio, description: "Divides to get 3/2 and says that this holds for all p and q", points: 1, dimension: proof }
+  solution: |
+    Integrate the acceleration. The tram starts from rest, so the constant is 0:
+    $$v = pt - \frac{qt^2}{2} = t\left(p - \frac{qt}{2}\right).$$
+
+    The tram is at rest again when $p = \dfrac{qT}{2}$. So $T = \dfrac{2p}{q}$.
+
+    **Greatest velocity.** $a = 0$ when $t = \dfrac{p}{q}$, and the acceleration changes from positive to negative there. The greatest velocity is
+    $$\frac{p^2}{q} - \frac{q}{2} \times \frac{p^2}{q^2} = \frac{p^2}{2q}.$$
+
+    **Average velocity.** The distance is
+    $$\int_0^T \left(pt - \frac{qt^2}{2}\right)dt = \frac{pT^2}{2} - \frac{qT^3}{6} = T^2\left(\frac{p}{2} - \frac{qT}{6}\right) = T^2\left(\frac{p}{2} - \frac{p}{3}\right) = \frac{pT^2}{6},$$
+    using $qT = 2p$. Divide by $T$: the average velocity is $\dfrac{pT}{6} = \dfrac{p}{6} \times \dfrac{2p}{q} = \dfrac{p^2}{3q}$.
+
+    **Compare.** $\dfrac{p^2}{2q} \div \dfrac{p^2}{3q} = \dfrac{3}{2}$. All the constants cancel, so this is true whatever $p$ and $q$ are.
+
+- id: meth.integrals.kinematics.rocket-out-of-fuel
+  title: "A Rocket That Runs Out of Fuel"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { m: 6, T: 2, v: '3t^2', x: 't^3', u: 12, h: 8, s: '1.2', r: '7.2', k: '15.2' }
+    - { m: 6, T: 4, v: '3t^2', x: 't^3', u: 48, h: 64, s: '4.8', r: '115.2', k: '179.2' }
+    - { m: 12, T: 5, v: '6t^2', x: '2t^3', u: 150, h: 250, s: '15', r: '1125', k: '1375' }
+    - { m: 6, T: 5, v: '3t^2', x: 't^3', u: 75, h: 125, s: '7.5', r: '281.25', k: '406.25' }
+  stem: |
+    A small rocket takes off from rest on the ground and goes straight up. While its fuel lasts, its upward acceleration after $t$ seconds is ${{m}}t$ m/s². The fuel runs out after {{T}} s. From then on its acceleration is $-10$ m/s². Find the greatest height it reaches.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    The rocket keeps rising after the fuel runs out, because it is still moving up. So there are two stages.
+
+    **Stage 1.** $v = {{v}}$ and $x = {{x}}$, because both are 0 when $t = 0$. When $t = {{T}}$, $v = {{u}}$ m/s and $x = {{h}}$ m.
+
+    **Stage 2.** Let $s$ be the time in seconds since the fuel ran out. Then $v = {{u}} - 10s$. The rocket is highest when $v = 0$, so when $s = {{s}}$. In this stage it rises
+    $$\int_0^{ {{s}} } ({{u}} - 10s)\,ds = \Big[{{u}}s - 5s^2\Big]_0^{ {{s}} } = {{r}} \text{ m}.$$
+
+    The greatest height is ${{h}} + {{r}} = {{k}}$ m.
+  verify: |
+    def answers(m, T, **rest):
+        t, s = symbols("t s", positive=True)
+        v1 = integrate(m*s, (s, 0, t))
+        h = integrate(v1, (t, 0, T))
+        u = v1.subs(t, T)
+        top = solve(u - 10*s, s)[0]
+        return {"a": h + integrate(u - 10*s, (s, 0, top))}
+
+- id: meth.integrals.kinematics.acceleration-graph
+  title: "Pushed One Way, Then the Other"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  variants:
+    - { p: 1, q: 3, T: 6, V: 6, e: 2, r: 8, d: 24, G: '\frac{3s^2}{2}', w: 16, s: 4, k: 12 }
+    - { p: 2, q: 6, T: 3, V: 6, e: 1, r: 4, d: 12, G: '3s^2', w: 4, s: 2, k: 6 }
+    - { p: 1, q: 8, T: 8, V: 8, e: 1, r: 9, d: 36, G: '4s^2', w: 9, s: 3, k: 12 }
+    - { p: 2, q: 6, T: 6, V: 12, e: 2, r: 8, d: 48, G: '3s^2', w: 16, s: 4, k: 12 }
+  stem: |
+    A puck is at rest at a point $O$ on a smooth track. For the first {{T}} s, its acceleration is {{p}} m/s². After that, its acceleration is $-{{q}}$ m/s² for the rest of the motion.
+  parts:
+    - id: a
+      prompt: When is the puck next at rest?
+      rating: 1420
+      answer: { type: numeric, key: '{{r}}', unit: s }
+    - id: b
+      prompt: How far is it from $O$ at that moment?
+      rating: 1500
+      answer: { type: numeric, key: '{{d}}', unit: m }
+    - id: c
+      prompt: When does it return to $O$?
+      rating: 1610
+      answer: { type: numeric, key: '{{k}}', unit: s }
+  solution: |
+    **(a)** After {{T}} s the velocity is ${{p}} \times {{T}} = {{V}}$ m/s. Then it falls by {{q}} m/s every second, so it takes another ${{V}} \div {{q}} = {{e}}$ s to reach 0. The puck is at rest at $t = {{T}} + {{e}} = {{r}}$ s.
+
+    **(b)** The velocity-time graph up to then is a triangle with base {{r}} and height {{V}}. The distance is $\dfrac{1}{2} \times {{r}} \times {{V}} = {{d}}$ m.
+
+    **(c)** From $t = {{r}}$ the acceleration is still $-{{q}}$, so the puck moves back toward $O$. Let $s$ be the time in seconds since it was at rest. Its velocity is $-{{q}}s$, and the distance it goes back is
+    $$\int_0^s {{q}}z\,dz = {{G}}.$$
+
+    It is back at $O$ when ${{G}} = {{d}}$, so $s^2 = {{w}}$ and $s = {{s}}$. This is at $t = {{r}} + {{s}} = {{k}}$ s.
+  verify: |
+    def answers(p, q, T, **rest):
+        t, s = symbols("t s", positive=True)
+        V, X = p*T, Rational(p*T**2, 2)
+        v = V - q*(t - T)
+        x = X + integrate(V - q*(s - T), (s, T, t))
+        rest_ = solve(v, t)[0]
+        back = [r for r in solve(x, t) if r > rest_]
+        assert len(back) == 1
+        return {"a": rest_, "b": x.subs(t, rest_), "c": back[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.kinematics.halfway-in-place-or-time
+  title: "Halfway There or Halfway Through?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1720 }
+  stem: |
+    A car moves in a straight line with constant acceleration $a > 0$. Its velocity goes from $u$ m/s to $w$ m/s, where $0 \le u < w$, while it travels $d$ meters.
+  parts:
+    - id: a
+      prompt: Prove that $w^2 = u^2 + 2ad$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: distance, description: "Finds the distance by integrating v = u + at (or as the area of a trapezium)", points: 1, dimension: reasoning }
+          - { id: eliminate, description: "Uses the time T = (w − u)/a to remove T and reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $M$ be the car's velocity at the moment when half of the *distance* has been traveled, and $N$ its velocity when half of the *time* has passed. Find $M$ and $N$ in terms of $u$ and $w$, and prove that $M > N$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: half-distance, description: "Applies part (a) to a distance of d/2 to get M² = (u² + w²)/2", points: 1, dimension: reasoning }
+          - { id: half-time, description: "Finds N = (u + w)/2, because the velocity changes at a steady rate", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the squares and shows that M² − N² = (w − u)²/4", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that M > N because u ≠ w and both are positive", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the trip take $T$ seconds. The velocity is $v = u + at$, so $w = u + aT$ and $T = \dfrac{w - u}{a}$. The distance is the area under the velocity-time graph, which is a trapezium:
+    $$d = \int_0^T (u + at)\,dt = \frac{u + w}{2} \times T = \frac{(u + w)(w - u)}{2a} = \frac{w^2 - u^2}{2a}.$$
+
+    So $w^2 - u^2 = 2ad$, and $w^2 = u^2 + 2ad$.
+
+    **(b)** **Half the distance.** Part (a) is true for any part of the trip. For the first $\dfrac{d}{2}$ meters it gives
+    $$M^2 = u^2 + 2a \times \frac{d}{2} = u^2 + ad.$$
+
+    From (a), $ad = \dfrac{w^2 - u^2}{2}$. So $M^2 = \dfrac{u^2 + w^2}{2}$ and $M = \sqrt{\dfrac{u^2 + w^2}{2}}$.
+
+    **Half the time.** The velocity changes at a steady rate, so after half the time it has made half of its change: $N = \dfrac{u + w}{2}$.
+
+    **Compare.** Both are positive, so it is enough to compare their squares:
+    $$M^2 - N^2 = \frac{2u^2 + 2w^2}{4} - \frac{u^2 + 2uw + w^2}{4} = \frac{u^2 - 2uw + w^2}{4} = \frac{(w - u)^2}{4}.$$
+
+    This is positive, because $u \ne w$. So $M^2 > N^2$, and $M > N$. (It makes sense: the car is slower in the first half of the time, so when half of the time has passed it hasn't yet covered half of the distance.)
+
+- id: meth.integrals.kinematics.same-start-same-finish
+  title: "Two Runners With a Dead Heat"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1650 }
+  stem: |
+    Two runners start a race together from rest and finish it together, $T$ seconds later. Their velocities after $t$ seconds are $v(t)$ and $w(t)$, and the graphs of both have no breaks. The track is straight.
+  parts:
+    - id: a
+      prompt: What is the value of $\displaystyle\int_0^T (v(t) - w(t))\,dt$? Explain why.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that the value is 0", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that each integral is the length of the race, so they are equal", points: 1, dimension: clarity }
+    - id: b
+      prompt: Prove that at some time strictly between the start and the finish, the two runners have the same velocity.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that the velocities are never equal between the start and the finish (or splits into cases by the sign of v − w)", points: 1, dimension: proof }
+          - { id: sign, description: "Says that v − w then keeps one sign all the way, because its graph has no breaks", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Deduces that the integral would be positive or negative, not 0, which contradicts part (a)", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\int_0^T v(t)\,dt$ is the change in the first runner's displacement, which is the length of the race. $\int_0^T w(t)\,dt$ is the same length. So the integral of the difference is 0.
+
+    **(b)** Suppose that the velocities are never equal for $0 < t < T$. Then $v(t) - w(t)$ is never 0 there. Its graph has no breaks, so it can't get from one side of the $t$-axis to the other without crossing it. So it stays on one side the whole time.
+
+    - If $v(t) - w(t)$ is always positive, the area under its graph is positive, so $\int_0^T (v(t) - w(t))\,dt > 0$.
+    - If it is always negative, then in the same way $\int_0^T (v(t) - w(t))\,dt < 0$.
+
+    Both contradict part (a), where the integral is 0. So the velocities must be equal at some time between the start and the finish.
+
+- id: meth.integrals.kinematics.slowed-by-water
+  title: "How Far Can the Boat Drift?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750, reading: 1700 }
+  variants:
+    - { u: 12, w: 8, d: 10, c: 4, k: '\frac{2}{5}', D: 30 }
+    - { u: 10, w: 6, d: 20, c: 4, k: '\frac{1}{5}', D: 50 }
+    - { u: 9, w: 6, d: 7, c: 3, k: '\frac{3}{7}', D: 21 }
+    - { u: 8, w: 5, d: 12, c: 3, k: '\frac{1}{4}', D: 32 }
+  stem: |
+    A boat is moving in a straight line when its engine is switched off. The water slows it down, so that at every moment its acceleration is $a = -kv$, where $v$ is its velocity and $k$ is a constant. While its velocity falls from {{u}} m/s to {{w}} m/s, the boat drifts {{d}} m.
+  parts:
+    - id: a
+      prompt: Find $k$. (You don't need a formula for $v$ in terms of $t$.)
+      rating: 1750
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: However long the boat drifts, it never goes farther than a certain distance from the place where the engine was switched off. At that place its velocity was {{u}} m/s. Find this distance.
+      rating: 1750
+      answer: { type: numeric, key: '{{D}}', unit: m }
+  solution: |
+    Integrate both sides of $a = -kv$ over the same time interval:
+    $$\int_{t_1}^{t_2} a\,dt = -k\int_{t_1}^{t_2} v\,dt.$$
+
+    The left side is the change in velocity. The integral on the right is the change in displacement. So
+    $$\text{change in velocity} = -k \times \text{distance drifted}.$$
+
+    In other words, the boat loses the same amount of velocity in every meter.
+
+    **(a)** The velocity changes by ${{w}} - {{u}} = -{{c}}$ in {{d}} m. So $-{{c}} = -{{d}}k$ and $k = {{k}}$.
+
+    **(b)** The velocity can fall by at most {{u}} m/s, from {{u}} to 0. This takes
+    $$\frac{ {{u}} }{k} = {{D}} \text{ m}.$$
+
+    So the boat gets closer and closer to {{D}} m from the start, but never goes past it.
+  verify: |
+    def answers(u, w, d, **rest):
+        t, k, s = symbols("t k s", positive=True)
+        # an explicit velocity with a = -kv, as an independent route
+        v = u*exp(-k*t)
+        x = integrate(v.subs(t, s), (s, 0, t))
+        tw = log(Rational(u, w))/k
+        K = solve(simplify(x.subs(t, tw)) - d, k)[0]
+        return {"a": K, "b": limit(x.subs(k, K), t, oo)}
