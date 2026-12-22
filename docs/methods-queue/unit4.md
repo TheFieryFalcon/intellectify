@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 14:10 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -32,10 +32,10 @@ Then, once every skill above is written or skipped:
 | The logarithmic function: section quiz | written |
 | The logarithmic function: Section Challenge | written |
 | Continuous random variables and the normal distribution: section quiz | written |
-| Continuous random variables and the normal distribution: Section Challenge | todo |
-| Interval estimates for proportions: section quiz | todo |
-| Interval estimates for proportions: Section Challenge | todo |
-| Unit 4 quiz | todo |
+| Continuous random variables and the normal distribution: Section Challenge | written |
+| Interval estimates for proportions: section quiz | written |
+| Interval estimates for proportions: Section Challenge | written |
+| Unit 4 quiz | written |
 
 ## Needs the Owner
 
@@ -48,3 +48,6 @@ Then, once every skill above is written or skipped:
 - `meth.proportions.margin-of-error` (`likely-to-show-a-majority`): finds the sample size for which a survey probably succeeds. The syllabus doesn't name it. Decide whether to keep it.
 - Checks: `%` works as a unit only in science answers, so questions here ask for "the percentage as a whole number". Should Methods answers accept "95%" too?
 - The logarithmic function Section Challenge (`tower-of-powers`, `leaning-tower-of-blocks`, `the-thirty-seven-percent-rule`, `never-enough-primes`): use the ideas of getting closer to a limit or growing past every number, each explained in the question. Decide whether to keep them.
+- The continuous Section Challenge (`random-speed`, `mean-and-median-stay-close`, `one-hump-or-two`, `how-much-power-to-buy`): prove general facts about any continuous random variable, or about two normal curves added together, with the ideas explained in the question. The syllabus names none of them. Decide whether to keep them.
+- The proportions Section Challenge (`intervals-that-overlap`, `asking-each-half-separately`): use the rule that variances of independent variables add, given in the question. The same decision as for `meth.discrete.binomial` in Unit 3 covers them.
+- The proportions Section Challenge (`two-extra-successes`, `spread-guessed-too-small`, `biased-guess-that-wins`, `interval-without-a-formula`): about better estimates than the usual ones, and an interval for a median. Each idea is explained in the question. Decide whether to keep them.
