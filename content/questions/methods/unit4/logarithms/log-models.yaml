@@ -387,33 +387,38 @@
   title: "One Heavy Coin and a Balance"
   skills: { primary: meth.logarithms.log-models }
   subsection: "Logarithmic models"
-  rating: 1770
-  responseSkills: { calculation: 1650, reasoning: 1760, proof: 1760 }
+  rating: 1740
+  responseSkills: { calculation: 1650, reasoning: 1730, proof: 1730 }
   stem: |
     There are $N$ coins that look the same, but one is slightly heavier than the others. You have a balance with two pans, and no other weights. Each weighing shows which pan is heavier, or that they balance.
   parts:
     - id: a
-      prompt: The least number of weighings that is certain to find the heavy coin when $N = 100$
-      rating: 1690
-      answer: { type: numeric, key: '5' }
+      prompt: The least number of weighings that is certain to find the heavy coin when $N = 9$
+      rating: 1500
+      answer: { type: numeric, key: '2' }
     - id: b
-      prompt: Prove that no method can be certain to find the heavy coin in $n$ weighings if $n < \log_3 N$.
+      prompt: In a method with $n$ weighings, how many different sequences of results are possible, at most? Use this to prove that no method can be certain to find the heavy coin in $n$ weighings if $n < \log_3 N$.
       marks: 4
-      rating: 1770
+      rating: 1740
       rubric:
         criteria:
-          - { id: outcomes, description: "Notes that each weighing has only three possible results", points: 1, dimension: reasoning }
-          - { id: count, description: "Shows that n weighings have at most 3ⁿ different sequences of results", points: 1, dimension: reasoning }
+          - { id: count, description: "Shows that n weighings have at most 3ⁿ different sequences of results, as each has three", points: 2, dimension: reasoning }
           - { id: shared, description: "Deduces that if 3ⁿ < N, two different coins would give the same sequence of results", points: 1, dimension: proof }
           - { id: conclude, description: "Links 3ⁿ < N to n < log₃ N and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: The least number of weighings that is certain to find the heavy coin when $N = 100$
+      rating: 1680
+      answer: { type: numeric, key: '5' }
   solution: |
-    **(b)** Each weighing has three possible results: left heavier, right heavier, or balanced. So a method with $n$ weighings can end in at most $3 \times 3 \times \cdots \times 3 = 3^n$ different ways, even if each weighing is chosen after seeing the results before it.
+    **(a)** One weighing isn't enough, because it has only three possible results and there are nine coins. Two are enough. Split the coins into three groups of 3, and weigh one group against another. The heavier pan has the heavy coin, or if they balance, it is in the third group. Then do the same with the 3 coins in that group, one in each pan and one left out.
+
+    **(b)** Each weighing has three possible results: left heavier, right heavier, or balanced. So $n$ weighings have at most $3 \times 3 \times \cdots \times 3 = 3^n$ different sequences of results, even if each weighing is chosen after seeing the results before it.
 
     If $n < \log_3 N$, then $3^n < N$. So there are more coins than possible sequences of results. Imagine using the method $N$ times, with a different coin as the heavy one each time. Two different coins must lead to exactly the same sequence of results. When this sequence happens, the method can't tell which of the two is heavy. So it isn't certain to work.
 
-    **(a)** By (b), we need $n \ge \log_3 100 \approx 4.19$. So at least 5 weighings are needed.
+    **(c)** By (b), we need $n \ge \log_3 100 \approx 4.19$. So at least 5 weighings are needed.
 
-    Five are enough. Split the coins into three groups that are as equal as possible, with the first two groups the same size. Weigh the first two against each other. The result shows which group has the heavy coin: the heavier pan, or the third group if they balance. If there are at most $3^k$ coins, the groups can be chosen with at most $3^{k-1}$ coins each. Since $100 \le 3^5 = 243$, the number of possible coins is at most $81$, $27$, $9$, $3$ and $1$ after the five weighings.
+    Five are enough. As in (a), one weighing can cut the number of possible coins to about a third: split them into three groups that are as equal as possible, with two groups of the same size to weigh. Since $100 \le 3^5 = 243$, the number of possible coins is at most $81$, $27$, $9$, $3$ and $1$ after the five weighings.
   verify: |
     def answers():
         from functools import lru_cache
@@ -421,7 +426,7 @@
         def w(n):
             # the worst case over the best split into pans of k and a remainder
             return 0 if n == 1 else 1 + min(max(w(k), w(n - 2*k) if n > 2*k else 0) for k in range(1, n//2 + 1))
-        return {"a": w(100)}
+        return {"a": w(9), "c": w(100)}
 
 - id: meth.logarithms.log-models.first-digit-is-one
   title: "How Often Is the First Digit a 1?"
