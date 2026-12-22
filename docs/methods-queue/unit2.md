@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:26
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,8 +10,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `meth.exponentials.index-laws` | 15 | written |
 | `meth.exponentials.exponential-graphs` | 15 | written |
-| `meth.exponentials.exponential-equations` | 15 | tutorial |
-| `meth.exponentials.exponential-models` | 15 | tutorial |
+| `meth.exponentials.exponential-equations` | 15 | written |
+| `meth.exponentials.exponential-models` | 15 | written |
 | `meth.sequences.arithmetic` | 15 | todo |
 | `meth.sequences.arithmetic-series` | 15 | todo |
 | `meth.sequences.geometric` | 15 | todo |
@@ -41,4 +41,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `meth.exponentials.exponential-equations`: equations whose indices give a quadratic, such as 2^(x²) = 16 × 8^x, are left out as borderline. Decide whether they are in scope.

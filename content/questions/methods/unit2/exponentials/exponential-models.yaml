@@ -1,0 +1,574 @@
+# Exponential models (2.1.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.exponentials.exponential-models.read-a-growth-model
+  title: "Reading a Population Model"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1080
+  responseSkills: { calculation: 1030, reading: 1040 }
+  variants:
+    - { A: 250, b: '1.08', r: 8, an: quokkas }
+    - { A: 640, b: '1.15', r: 15, an: black swans }
+    - { A: 75, b: '1.3', r: 30, an: numbats }
+    - { A: 1200, b: '1.025', r: 2.5, an: wallabies }
+  stem: |
+    The number of {{an}} in a reserve is modeled by $P = {{A}} \times {{b}}^t$, where $t$ is in years.
+  parts:
+    - id: a
+      prompt: The number at the start
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: The percentage increase each year
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** At $t = 0$, ${{b}}^0 = 1$, so $P = {{A}}$.
+
+    **(b)** The growth factor is ${{b}} = 1 + \dfrac{ {{r}} }{100}$, an increase of {{r}}% each year.
+  verify: |
+    def answers(A, b, r, an):
+        P = lambda t: A*Rational(b)**t
+        return {"a": P(0), "b": 100*(P(1) - P(0))/P(0)}
+
+- id: meth.exponentials.exponential-models.whole-half-lives
+  title: "Counting Whole Half-Lives"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { A: 80, h: 6, t: 18, n: 3, v: 10 }
+    - { A: 96, h: 15, t: 60, n: 4, v: 6 }
+    - { A: 200, h: 28, t: 84, n: 3, v: 25 }
+    - { A: 320, h: 5, t: 30, n: 6, v: 5 }
+  stem: |
+    A radioactive substance has a half-life of {{h}} days. How many milligrams of a {{A}} mg sample are left after {{t}} days?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    {{t}} days is ${{t}} \div {{h}} = {{n}}$ half-lives. Each one halves the mass:
+    $${{A}} \times \left(\frac{1}{2}\right)^{ {{n}} } = {{v}} \text{ mg.}$$
+  verify: |
+    def answers(A, h, t, n, v):
+        m, clock = Rational(A), 0
+        while clock < t:
+            m, clock = m/2, clock + h
+        assert clock == t
+        return {"a": m}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.exponentials.exponential-models.predict-a-population
+  title: "Predicting a Town's Population"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1250
+  requiresCalculator: true
+  responseSkills: { calculation: 1200, reading: 1210 }
+  variants:
+    - { A: 12000, sA: '12\,000', way: grows, r: 3.5, b: '1.035', n: 10, v: '16927.185127', s: '16\,927' }
+    - { A: 8400, sA: '8400', way: grows, r: 2.2, b: '1.022', n: 15, v: '11642.405541', s: '11\,642' }
+    - { A: 650, sA: '650', way: grows, r: 14, b: '1.14', n: 6, v: '1426.732206', s: '1427' }
+    - { A: 27500, sA: '27\,500', way: shrinks, r: 4, b: '0.96', n: 8, v: '19838.213422', s: '19\,838' }
+  stem: |
+    A town of ${{sA}}$ people {{way}} by {{r}}% each year. What population does this predict after {{n}} years, to the nearest whole number?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', places: 0 }
+  solution: |
+    The population is multiplied by ${{b}}$ each year, so after {{n}} years it is
+    $${{sA}} \times {{b}}^{ {{n}} } \approx {{s}}.$$
+  verify: |
+    def answers(A, way, r, n, **rest):
+        p = Rational(A)
+        change = Rational(str(r))/100
+        for _ in range(n):
+            p += p*change if way == "grows" else -p*change
+        return {"a": p}
+
+- id: meth.exponentials.exponential-models.caffeine-reaches-a-level
+  title: "Waiting for Caffeine to Wear Off"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1290
+  requiresCalculator: true
+  responseSkills: { calculation: 1240, reading: 1250 }
+  words: { who: person }
+  variants:
+    - { A: 160, h: 5, g: 30, f: '0.1875', v: '12.075187496', s: '12.08' }
+    - { A: 90, h: 6, g: 18, f: '0.2', v: '13.931568569', s: '13.93' }
+    - { A: 120, h: 3, g: 15, f: '0.125', v: '9', s: '9' }
+    - { A: 200, h: 4, g: 28, f: '0.14', v: '11.346005071', s: '11.35' }
+  stem: |
+    {{who}} has {{A}} mg of caffeine in the body, and its half-life there is {{h}} hours. How long does it take for the amount to fall to {{g}} mg? Round to 2 decimal places if needed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: h }
+  solution: |
+    After $t$ hours there have been $\dfrac{t}{ {{h}} }$ half-lives, so the amount is ${{A}} \times \left(\dfrac{1}{2}\right)^{\frac{t}{ {{h}} }}$.
+
+    Set this equal to {{g}} and leave the power on its own: $\left(\dfrac{1}{2}\right)^{\frac{t}{ {{h}} }} = {{f}}$.
+
+    Solving with a calculator, $t = {{s}}$ hours (to 2 decimal places if it isn't exact).
+  verify: |
+    def answers(A, h, g, **rest):
+        t = symbols("t")
+        return {"a": nsimplify(nsolve(A*Rational(1, 2)**(t/h) - g, t, 10, prec=25), rational=True, tolerance=1e-18)}
+
+- id: meth.exponentials.exponential-models.half-life-from-percentage
+  title: "The Half-Life From an Hourly Percentage"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1300
+  requiresCalculator: true
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { r: 15, b: '0.85', v: '4.265024282', s: '4.27' }
+    - { r: 6, b: '0.94', v: '11.202305584', s: '11.20' }
+    - { r: 30, b: '0.7', v: '1.94335821', s: '1.94' }
+    - { r: 12, b: '0.88', v: '5.42227098', s: '5.42' }
+  stem: |
+    The amount of a medicine in the blood falls by {{r}}% each hour. Find its half-life, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: h }
+  solution: |
+    Each hour the amount is multiplied by ${{b}}$. The half-life is the time $t$ for the amount to be multiplied by $\dfrac{1}{2}$, whatever the starting amount:
+    $${{b}}^t = 0.5.$$
+
+    A calculator gives $t \approx {{s}}$ hours.
+  verify: |
+    def answers(r, **rest):
+        t = symbols("t")
+        return {"a": nsolve((1 - Rational(r, 100))**t - Rational(1, 2), t, 4, prec=20)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.exponentials.exponential-models.uneven-measurement-times
+  title: "Measurements at Uneven Times"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1420
+  responseSkills: { reasoning: 1410, reading: 1380 }
+  stem: |
+    A quantity is measured at $t = 0, 2, 3, 6$. Which set of measurements, in that order, fits an exponential model $y = Ab^t$ exactly?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$8,\; 16,\; 32,\; 64$' }
+        - { id: b, text: '$8,\; 12,\; 18,\; 27$' }
+        - { id: c, text: '$8,\; 18,\; 27,\; 91.125$' }
+        - { id: d, text: '$8,\; 18,\; 23,\; 38$' }
+        - { id: e, text: '$8,\; 18,\; 27,\; 40.5$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The time steps are 2, 1 and 3 units, so the ratios between measurements should be $b^2$, $b$ and $b^3$, not all the same.
+
+    For $8, 18, 27, 91.125$, the middle step gives $b = \dfrac{27}{18} = 1.5$. Then $b^2 = 2.25 = \dfrac{18}{8}$ and $b^3 = 3.375 = \dfrac{91.125}{27}$, so all three steps fit.
+
+    The first two sets have equal ratios for unequal time steps, so they don't fit. In $8, 18, 23, 38$ the rise is 5 per unit of time, so that set is linear. In the last set the final ratio is $1.5$ instead of $1.5^3$.
+  verify: |
+    def answers():
+        sets = {"a": "8 16 32 64", "b": "8 12 18 27", "c": "8 18 27 91.125", "d": "8 18 23 38", "e": "8 18 27 40.5"}
+        fits = []
+        for k, row in sets.items():
+            y0, y2, y3, y6 = map(Rational, row.split())
+            b = y3/y2
+            if y2 == y0*b**2 and y6 == y0*b**6:
+                fits.append(k)
+        assert len(fits) == 1
+        return {"a": fits[0]}
+
+- id: meth.exponentials.exponential-models.coffee-cools-to-the-room
+  title: "Coffee Cooling Toward Room Temperature"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reading: 1430 }
+  stem: |
+    A cup of coffee is in a room at 22°C. Its temperature is modeled by $T = 22 + A \times b^t$, where $t$ is in minutes. It is 90°C when it is poured and 64.5°C after 10 minutes.
+  parts:
+    - id: a
+      prompt: $A =$
+      rating: 1200
+      answer: { type: numeric, key: '68' }
+    - id: b
+      prompt: The temperature after 20 minutes, to 2 decimal places
+      rating: 1420
+      answer: { type: numeric, key: '48.5625', unit: °C }
+    - id: c
+      prompt: The time from pouring until the coffee is 40°C, to 2 decimal places
+      rating: 1470
+      answer: { type: numeric, key: '28.279269873', unit: min }
+  solution: |
+    **(a)** At $t = 0$, $22 + A = 90$, so $A = 68$.
+
+    **(b)** After 10 minutes the difference from room temperature is $64.5 - 22 = 42.5$. So in 10 minutes the difference is multiplied by $b^{10} = \dfrac{42.5}{68} = 0.625$.
+
+    In the next 10 minutes it is multiplied by 0.625 again: $42.5 \times 0.625 = 26.5625$. The temperature is $22 + 26.5625 \approx 48.56$°C.
+
+    **(c)** At 40°C the difference is 18. Counting time in lots of 10 minutes, $68 \times 0.625^{\frac{t}{10}} = 18$. A calculator gives $t \approx 28.28$ minutes.
+  verify: |
+    def answers():
+        t = symbols("t")
+        A = Rational(90) - 22
+        T = 22 + A*((Rational("64.5") - 22)/A)**(t/10)
+        return {"a": A, "b": simplify(T.subs(t, 20)), "c": nsolve(T - 40, t, 25, prec=20)}
+
+- id: meth.exponentials.exponential-models.two-species-cross
+  title: "When a Growing Species Overtakes"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reading: 1370 }
+  stem: |
+    A lake has 5000 native fish and 1200 introduced fish. The native population falls by 4% a year and the introduced population grows by 6% a year. After how many years are the two populations equal? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '14.402092599' }
+  solution: |
+    After $t$ years there are $5000 \times 0.96^t$ native fish and $1200 \times 1.06^t$ introduced fish. They are equal when
+    $$1200 \times 1.06^t = 5000 \times 0.96^t.$$
+
+    Divide both sides by $1200 \times 0.96^t$, which leaves a single power:
+    $$\left(\frac{1.06}{0.96}\right)^t = \frac{5000}{1200} = \frac{25}{6}.$$
+
+    A calculator gives $t \approx 14.40$ years.
+  verify: |
+    def answers():
+        t = symbols("t")
+        return {"a": nsolve(5000*Rational("0.96")**t - 1200*Rational("1.06")**t, t, 12, prec=20)}
+
+- id: meth.exponentials.exponential-models.algae-in-a-week
+  title: "The Weekly Growth of an Algae Patch"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    A patch of algae doubles in area every 3 days. By what percentage does its area increase in a week? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '403.96842' }
+  solution: |
+    A week is $\dfrac{7}{3}$ doubling times, so the area is multiplied by $2^{\frac{7}{3}} \approx 5.0397$.
+
+    The new area is about 503.97% of the old one. The *increase* is what was added, so take away the original 100%: about 403.97%.
+  verify: |
+    def answers():
+        daily = root(2, 3)
+        return {"a": N((daily**7 - 1)*100, 20)}
+
+- id: meth.exponentials.exponential-models.older-of-two-samples
+  title: "How Much Older Is the Second Bone?"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Living bone always has the same amount of carbon-14 per gram. After death the carbon-14 decays with a half-life of 5730 years.
+
+    Today, one ancient bone has 3 times as much carbon-14 per gram as another. How much older is the second bone, to the nearest year?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '9081.835129', places: 0 }
+  solution: |
+    Both bones started with the same amount per gram, $A$. Let their ages be $p$ and $q$ years. Then
+    $$A\left(\frac{1}{2}\right)^{\frac{p}{5730}} = 3 \times A\left(\frac{1}{2}\right)^{\frac{q}{5730}}.$$
+
+    Divide both sides by $A\left(\dfrac{1}{2}\right)^{\frac{q}{5730}}$. Only the difference in age is left:
+    $$\left(\frac{1}{2}\right)^{\frac{p - q}{5730}} = 3, \qquad \text{so} \qquad 2^{\frac{q - p}{5730}} = 3.$$
+
+    A calculator gives $\dfrac{q - p}{5730} \approx 1.58496$, so $q - p \approx 9082$ years. Neither age needs to be known.
+  verify: |
+    def answers():
+        # Pick an age for the first bone, find the second bone's age, and check the gap doesn't depend on the choice.
+        q = symbols("q")
+        gaps = []
+        for p in (1000, 4000):
+            target = Rational(1, 2)**Rational(p, 5730) / 3
+            gaps.append(nsolve(Rational(1, 2)**(q/5730) - target, q, p + 8000, prec=25) - p)
+        assert abs(gaps[0] - gaps[1]) < 1e-12
+        return {"a": gaps[0]}
+
+- id: meth.exponentials.exponential-models.doubling-from-any-moment
+  title: "Doubling From Any Moment"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1470
+  responseSkills: { reasoning: 1460, proof: 1460, clarity: 1420 }
+  stem: |
+    A quantity follows $y = A \times b^t$, where $A > 0$ and $b > 1$. It takes $d$ hours to double from its value at $t = 0$.
+  parts:
+    - id: a
+      prompt: Prove that it doubles in every period of $d$ hours, whenever the period starts.
+      marks: 3
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: given, description: "Turns the given fact into b^d = 2", points: 1, dimension: reasoning }
+          - { id: general, description: "Compares the values at a general time s and at s + d (not just at particular times)", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows the second is twice the first (e.g. Ab^(s + d) = Ab^s × b^d = 2Ab^s) and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: A student says that it grows by 50% in every period of $\dfrac{d}{2}$ hours. Find the exact number it is multiplied by in $\dfrac{d}{2}$ hours, and explain why the student is wrong.
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: factor, description: "Finds the factor for half the time: b^(d/2) = √2", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that 50% growth doesn't fit (e.g. √2 ≈ 1.41, not 1.5; or two lots of 50% give 1.5² = 2.25, not 2)", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains the mistake clearly: equal times multiply by equal factors, so the factor must square to 2; the percentages don't add", points: 1, dimension: clarity }
+  solution: |
+    **(a)** At $t = 0$ the value is $A$, and at $t = d$ it is $Ab^d$. Since it has doubled, $Ab^d = 2A$, so $b^d = 2$.
+
+    Now start at any time $s$. The value then is $Ab^s$. After $d$ more hours it is
+    $$Ab^{s + d} = Ab^s \times b^d = 2 \times Ab^s,$$
+    twice the value at time $s$. So the quantity doubles in every period of $d$ hours.
+
+    **(b)** In $\dfrac{d}{2}$ hours the quantity is multiplied by $b^{\frac{d}{2}} = \left(b^d\right)^{\frac{1}{2}} = \sqrt{2} \approx 1.41$. That is growth of about 41%, not 50%.
+
+    The second half of the period grows from a larger amount than the first, so the percentages don't add to 100%. Growing by 50% twice would multiply the quantity by $1.5^2 = 2.25$, which is more than double.
+
+- id: meth.exponentials.exponential-models.when-was-the-bath-run
+  title: "When Was the Bath Run?"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1510
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1500, reading: 1470 }
+  stem: |
+    The water in a bath was 37°C when it was run. The bathroom is at a constant 21°C, and the difference between the water's temperature and the room's decays exponentially.
+
+    At 9:00 pm the water is 30°C, and at 10:00 pm it is 28°C. How many hours before 9:00 pm was the bath run? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2.289419469', unit: h }
+  solution: |
+    Work with the difference from room temperature. It was $37 - 21 = 16$ at the start, $30 - 21 = 9$ at 9:00 pm and $28 - 21 = 7$ at 10:00 pm.
+
+    From 9:00 pm to 10:00 pm the difference is multiplied by $\dfrac{7}{9}$, and this is the factor for every hour.
+
+    Let the bath be run $t$ hours before 9:00 pm. In that time the difference fell from 16 to 9:
+    $$16 \times \left(\frac{7}{9}\right)^t = 9.$$
+
+    A calculator gives $t \approx 2.29$ hours.
+  verify: |
+    def answers():
+        # Measure time from 9:00 pm: T = 21 + 9(7/9)^t, and find when T was 37.
+        t = symbols("t")
+        T = 21 + (30 - 21)*(Rational(28 - 21, 30 - 21))**t
+        return {"a": -nsolve(T - 37, t, -2, prec=20)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.exponentials.exponential-models.date-a-rock
+  title: "Dating a Rock From Two Ratios"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  stem: |
+    When a rock formed, it contained substance $X$ but no substance $Y$. Substance $X$ decays exponentially, and each gram of $X$ that decays turns into 1 gram of $Y$, which never decays.
+
+    Today the rock has 2 grams of $Y$ for every gram of $X$. In 12 million years it will have 5 grams of $Y$ for every gram of $X$.
+  parts:
+    - id: a
+      prompt: The half-life of $X$, in millions of years
+      rating: 1570
+      answer: { type: numeric, key: '12' }
+    - id: b
+      prompt: The age of the rock today, in millions of years, correct to 2 decimal places
+      rating: 1580
+      answer: { type: numeric, key: '19.019550009' }
+  solution: |
+    The total mass of $X$ and $Y$ never changes, and at the start it was all $X$. So look at $X$ as a fraction of the total.
+
+    - Today it is $\dfrac{1}{1 + 2} = \dfrac{1}{3}$ of the total.
+    - In 12 million years it will be $\dfrac{1}{1 + 5} = \dfrac{1}{6}$ of the total.
+
+    **(a)** The amount of $X$ halves in 12 million years, so its half-life is 12 million years.
+
+    **(b)** At the start $X$ was the whole total. If the rock is $t$ million years old, $\left(\dfrac{1}{2}\right)^{\frac{t}{12}} = \dfrac{1}{3}$. A calculator gives $t \approx 19.02$.
+  verify: |
+    def answers():
+        # x(t) = b^t of a total of 1; (1 - x)/x = 2 at the age T and 5 at T + 12.
+        r = symbols("r", positive=True)
+        now = solve((1 - r)/r - 2, r)[0]
+        later = solve((1 - r)/r - 5, r)[0]
+        k = log(later/now)/12
+        return {"a": nsimplify(N(log(Rational(1, 2))/k, 25), rational=True, tolerance=1e-18), "b": N(log(now)/k, 20)}
+
+- id: meth.exponentials.exponential-models.equal-uranium
+  title: "When the Two Kinds of Uranium Were Equal"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  stem: |
+    Uranium-235 has a half-life of 0.704 billion years, and uranium-238 has a half-life of 4.468 billion years. On Earth today there are 138 atoms of uranium-238 for every atom of uranium-235.
+
+    How many billion years ago were there equal numbers of the two? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5.940399745' }
+  solution: |
+    Suppose there were $A$ atoms of each kind, $t$ billion years ago. Today there are $A\left(\dfrac{1}{2}\right)^{\frac{t}{4.468}}$ of uranium-238 and $A\left(\dfrac{1}{2}\right)^{\frac{t}{0.704}}$ of uranium-235.
+
+    The first is 138 times the second. Divide, so that $A$ cancels and the indices subtract:
+    $$\frac{\left(\frac{1}{2}\right)^{\frac{t}{4.468}}}{\left(\frac{1}{2}\right)^{\frac{t}{0.704}}} = 2^{\frac{t}{0.704} - \frac{t}{4.468}} = 138.$$
+
+    A calculator gives $t \approx 5.94$. The two were equal about 5.94 billion years ago, before the Earth formed.
+  verify: |
+    def answers():
+        t = symbols("t")
+        u5 = Rational(1, 2)**(t/Rational("0.704"))
+        u8 = Rational(1, 2)**(t/Rational("4.468"))
+        return {"a": nsolve(u8 - 138*u5, t, (4, 8), solver="bisect", prec=20)}
+
+- id: meth.exponentials.exponential-models.latest-second-coffee
+  title: "The Latest Time for a Second Coffee"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1530 }
+  words: { who: person }
+  stem: |
+    Each cup of coffee puts 100 mg of caffeine into {{who}}'s body at once, and caffeine has a half-life of 5 hours. {{who}} drinks one cup at 8:00 am and wants at most 25 mg left in total at midnight.
+
+    How long after 8:00 am is the latest time for a second cup? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1.878098427', unit: h }
+  solution: |
+    Each cup decays on its own, so add what is left of the two.
+
+    **First cup.** Midnight is 16 hours after 8:00 am, so $100 \times \left(\dfrac{1}{2}\right)^{\frac{16}{5}} \approx 10.882$ mg is left.
+
+    **Second cup.** At most $25 - 10.882 = 14.118$ mg can be left from it. If it is drunk $u$ hours before midnight, the limit is
+    $$100 \times \left(\frac{1}{2}\right)^{\frac{u}{5}} = 14.118, \qquad \text{so} \qquad u \approx 14.12.$$
+
+    A later cup would leave more, so the second cup must be at least 14.12 hours before midnight. That is $16 - 14.12 = 1.88$ hours after 8:00 am.
+  verify: |
+    def answers():
+        s = symbols("s")
+        left = 100*Rational(1, 2)**Rational(16, 5) + 100*Rational(1, 2)**((16 - s)/5)
+        return {"a": nsolve(left - 25, s, 2, prec=20)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.exponentials.exponential-models.just-enough-culling
+  title: "Doubling Every Year, Culled Every Year"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    There are 1000 rabbits on an island. Each year the population doubles, and then $k$ rabbits are removed at the end of the year (or all of them, if there are fewer than $k$).
+  parts:
+    - id: a
+      prompt: If $k = 1010$, the number of years until no rabbits are left
+      rating: 1690
+      answer: { type: numeric, key: '7' }
+    - id: b
+      prompt: The smallest whole number $k$ that leaves no rabbits within 5 years
+      rating: 1720
+      answer: { type: numeric, key: '1033' }
+  solution: |
+    **Find the balance point.** If the population were exactly $k$, it would double to $2k$ and drop back to $k$. So compare the population with $k$. If it is $k - g$ at the start of a year, then at the end it is
+    $$2(k - g) - k = k - 2g.$$
+
+    So the gap below $k$ doubles every year. It starts at $k - 1000$, and after $n$ years the population is
+    $$k - (k - 1000) \times 2^n,$$
+    until this reaches 0 or less.
+
+    **(a)** With $k = 1010$ the population is $1010 - 10 \times 2^n$. This is 0 or less when $2^n \ge 101$. Since $2^6 = 64$ and $2^7 = 128$, it takes 7 years.
+
+    **(b)** We need $k - (k - 1000) \times 2^5 \le 0$, that is, $32(k - 1000) \ge k$. So $31k \ge 32\,000$ and $k \ge 1032.26$ to 2 decimal places. The smallest whole number is 1033.
+  verify: |
+    def answers():
+        def years(k):
+            p, n = 1000, 0
+            while p > 0:
+                p, n = max(2*p - k, 0), n + 1
+                if n > 200:
+                    return None
+            return n
+        k = 1001
+        while years(k) > 5:
+            k += 1
+        # 1000 or fewer removed never empties the island.
+        assert years(1000) is None
+        return {"a": years(1010), "b": k}
+
+- id: meth.exponentials.exponential-models.sum-is-not-exponential
+  title: "Two Growing Colonies Counted Together"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    Two colonies follow $y = Ab^t$ and $y = Cd^t$, where $A$, $b$, $C$ and $d$ are positive and $b \ne d$. Prove that their total does not follow any exponential model $y = Kr^t$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: property, description: "Finds a property every exponential model has (e.g. values at t = 0, 1, 2 satisfy y₀y₂ = y₁²; or the ratio over each unit of time is constant)", points: 2, dimension: proof }
+          - { id: values, description: "Applies it to the total Ab^t + Cd^t at suitable times", points: 1, dimension: reasoning }
+          - { id: algebra, description: "Reduces the comparison to a form whose sign or value is clear (e.g. y₀y₂ − y₁² = AC(b − d)²)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Uses A, C > 0 and b ≠ d to show the property fails, and concludes no K and r can work", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **What every exponential model does.** If $y = Kr^t$, its values at $t = 0, 1, 2$ are $y_0 = K$, $y_1 = Kr$ and $y_2 = Kr^2$. So
+    $$y_0y_2 = K^2r^2 = y_1^2.$$
+
+    **What the total does.** At $t = 0, 1, 2$ the total is $y_0 = A + C$, $y_1 = Ab + Cd$ and $y_2 = Ab^2 + Cd^2$. Then
+    $$y_0y_2 = (A + C)(Ab^2 + Cd^2) = A^2b^2 + ACd^2 + ACb^2 + C^2d^2,$$
+    $$y_1^2 = (Ab + Cd)^2 = A^2b^2 + 2ACbd + C^2d^2.$$
+
+    Subtract:
+    $$y_0y_2 - y_1^2 = AC(b^2 - 2bd + d^2) = AC(b - d)^2.$$
+
+    Since $A$ and $C$ are positive and $b \ne d$, this is greater than 0. So $y_0y_2 \ne y_1^2$ for the total.
+
+    Every exponential model has $y_0y_2 = y_1^2$, so the total doesn't follow any exponential model.
+
+- id: meth.exponentials.exponential-models.milk-now-or-later
+  title: "Milk Now or Milk Later?"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650, reading: 1660 }
+  stem: |
+    A cup holds 240 mL of coffee at 90°C, in a room at 20°C. You will add 60 mL of milk at 5°C, either now or just before you drink the coffee some time later. The milk stays at 5°C until it is added.
+
+    Assume two things:
+    - The difference between a drink's temperature and the room's decays exponentially, with the same growth factor whether or not the milk is in it.
+    - Mixing 240 mL at $p$°C with 60 mL at $q$°C gives $\dfrac{240p + 60q}{300}$°C.
+
+    Prove that adding the milk now gives the warmer drink, however long you wait.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: factor, description: "Sets up the wait in general (e.g. the difference from 20°C is multiplied by some r with 0 < r < 1), not for one chosen time", points: 1, dimension: proof }
+          - { id: now, description: "Finds the final temperature when the milk goes in now (e.g. 73°C after mixing, then 20 + 53r)", points: 1, dimension: reasoning }
+          - { id: later, description: "Finds the final temperature when the milk goes in later (e.g. 20 + 70r, then 17 + 56r after mixing)", points: 2, dimension: reasoning }
+          - { id: compare, description: "Compares the two for every wait (e.g. the difference is 3 − 3r = 3(1 − r) > 0) and concludes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Over the wait, the difference from room temperature is multiplied by some number $r$. It is decay, so $0 < r < 1$. The same $r$ applies in both cases, since the wait and the growth factor are the same.
+
+    **Milk now.** The mixture is at $\dfrac{240 \times 90 + 60 \times 5}{300} = 73$°C, which is 53°C above the room. After the wait it is at
+    $$20 + 53r.$$
+
+    **Milk later.** The black coffee starts 70°C above the room, so after the wait it is at $20 + 70r$. Then the milk goes in:
+    $$\frac{240(20 + 70r) + 60 \times 5}{300} = \frac{4800 + 16\,800r + 300}{300} = 17 + 56r.$$
+
+    **Compare.**
+    $$(20 + 53r) - (17 + 56r) = 3 - 3r = 3(1 - r).$$
+
+    Since $r < 1$, this is positive. So adding the milk now always gives the warmer drink.
