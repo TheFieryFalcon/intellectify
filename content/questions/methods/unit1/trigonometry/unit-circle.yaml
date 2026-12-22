@@ -1,0 +1,961 @@
+# The unit circle in degrees and radians, exact values, periodicity and sin(x + π/2) = cos x (1.3.2, 1.3.7, 1.3.8, 1.3.13).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.trigonometry.unit-circle.two-exact-values
+  title: "Two Exact Values in the Second Quadrant"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1100
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { n: 5, m: 6, t: '\frac{5 \pi}{6}', s: '\frac{1}{2}', c: '-\frac{\sqrt{3}}{2}', a: '\frac{\pi}{6}' }
+    - { n: 3, m: 4, t: '\frac{3 \pi}{4}', s: '\frac{\sqrt{2}}{2}', c: '-\frac{\sqrt{2}}{2}', a: '\frac{\pi}{4}' }
+    - { n: 2, m: 3, t: '\frac{2 \pi}{3}', s: '\frac{\sqrt{3}}{2}', c: '-\frac{1}{2}', a: '\frac{\pi}{3}' }
+  stem: |
+    Write each value exactly.
+  parts:
+    - id: a
+      prompt: |
+        $\sin\left({{t}}\right)$
+      rating: 1080
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+    - id: b
+      prompt: |
+        $\cos\left({{t}}\right)$
+      rating: 1100
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+  solution: |
+    The angle ${{t}}$ is in the second quadrant. It makes an acute angle of $\pi - {{t}} = {{a}}$ with the $x$-axis.
+
+    **(a)** Heights are positive in the second quadrant, so $\sin\left({{t}}\right) = \sin\left({{a}}\right) = {{s}}$.
+
+    **(b)** The $x$-coordinates are negative there, so $\cos\left({{t}}\right) = -\cos\left({{a}}\right) = {{c}}$.
+  verify: |
+    def answers(n, m, **k):
+        t = pi * n / m
+        return {"a": sin(t), "b": cos(t)}
+
+- id: meth.trigonometry.unit-circle.where-on-the-circle
+  title: "Where Is the Point?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1140
+  responseSkills: { calculation: 1130, reasoning: 1140 }
+  variants:
+    - { d: 210, x: '-\frac{\sqrt{3}}{2}', y: '-\frac{1}{2}', qn: 'third', sx: 'negative', sy: 'negative', a: 30, cx: '\frac{\sqrt{3}}{2}', cy: '\frac{1}{2}' }
+    - { d: 300, x: '\frac{1}{2}', y: '-\frac{\sqrt{3}}{2}', qn: 'fourth', sx: 'positive', sy: 'negative', a: 60, cx: '\frac{1}{2}', cy: '\frac{\sqrt{3}}{2}' }
+    - { d: 135, x: '-\frac{\sqrt{2}}{2}', y: '\frac{\sqrt{2}}{2}', qn: 'second', sx: 'negative', sy: 'positive', a: 45, cx: '\frac{\sqrt{2}}{2}', cy: '\frac{\sqrt{2}}{2}' }
+    - { d: 240, x: '-\frac{1}{2}', y: '-\frac{\sqrt{3}}{2}', qn: 'third', sx: 'negative', sy: 'negative', a: 60, cx: '\frac{1}{2}', cy: '\frac{\sqrt{3}}{2}' }
+  stem: |
+    A point starts at $(1, 0)$ and moves ${{d}}°$ counterclockwise around the unit circle. Find its exact coordinates.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: point, label: 'Point', element: point, key: ['({{x}}, {{y}})'] }
+  solution: |
+    The coordinates are $(\cos {{d}}°, \sin {{d}}°)$.
+
+    The point is in the {{qn}} quadrant, where $x$ is {{sx}} and $y$ is {{sy}}. The acute angle with the $x$-axis is ${{a}}°$, with $\cos {{a}}° = {{cx}}$ and $\sin {{a}}° = {{cy}}$. Put in the signs:
+    $$\left({{x}}, {{y}}\right).$$
+  verify: |
+    def answers(d, **k):
+        z = expand_complex(exp(I * pi * d / 180))
+        return {"a": [Tuple(re(z), im(z))]}
+
+- id: meth.trigonometry.unit-circle.quadrant-from-signs
+  title: "The Quadrant from Two Signs"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1180
+  responseSkills: { reasoning: 1180 }
+  variants:
+    - { p: '\sin\theta < 0', q: '\tan\theta > 0', k: 'c', s: 'The height is negative, so the point is below the $x$-axis, in quadrant 3 or 4. $\tan\theta$ is positive when $\sin\theta$ and $\cos\theta$ have the same sign, so $\cos\theta$ is negative too', w: 'third' }
+    - { p: '\cos\theta < 0', q: '\tan\theta < 0', k: 'b', s: 'The $x$-coordinate is negative, so the point is in quadrant 2 or 3. $\tan\theta$ is negative when $\sin\theta$ and $\cos\theta$ have different signs, so $\sin\theta$ is positive', w: 'second' }
+    - { p: '\sin\theta < 0', q: '\cos\theta > 0', k: 'd', s: 'The height is negative, so the point is below the $x$-axis. The $x$-coordinate is positive, so it is to the right of the $y$-axis', w: 'fourth' }
+  stem: |
+    $\theta$ is an angle with ${{p}}$ and ${{q}}$. In which quadrant is the point for $\theta$ on the unit circle?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'First' }
+        - { id: b, text: 'Second' }
+        - { id: c, text: 'Third' }
+        - { id: d, text: 'Fourth' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    {{s}}.
+
+    That is the {{w}} quadrant.
+  verify: |
+    def answers(p, q, **z):
+        val = {"\\sin": sin, "\\cos": cos, "\\tan": tan}
+        def holds(c, t):
+            v = val[c.split("\\theta")[0]](t)
+            return v > 0 if ">" in c else v < 0
+        ok = [i for i, t in enumerate([pi / 6, 5 * pi / 6, 7 * pi / 6, 11 * pi / 6]) if holds(p, t) and holds(q, t)]
+        assert len(ok) == 1
+        return {"a": "abcd"[ok[0]]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.trigonometry.unit-circle.ratios-from-a-point
+  title: "Reading sin, cos and tan from a Point"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1280
+  responseSkills: { calculation: 1260, reasoning: 1280 }
+  variants:
+    - { x: '-\frac{5}{13}', y: '\frac{12}{13}', t: '-\frac{12}{5}', X: '\frac{5}{13}' }
+    - { x: '-\frac{3}{5}', y: '-\frac{4}{5}', t: '\frac{4}{3}', X: '\frac{3}{5}' }
+    - { x: '\frac{15}{17}', y: '-\frac{8}{17}', t: '-\frac{8}{15}', X: '-\frac{15}{17}' }
+    - { x: '-\frac{24}{25}', y: '\frac{7}{25}', t: '-\frac{7}{24}', X: '\frac{24}{25}' }
+  stem: |
+    The angle $\theta$ takes the point $(1, 0)$ to $\left({{x}}, {{y}}\right)$ on the unit circle.
+  parts:
+    - id: a
+      prompt: |
+        Find $\tan\theta$.
+      rating: 1230
+      answer: { type: numeric, key: '{{t}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\cos(\theta + \pi)$.
+      rating: 1280
+      answer: { type: numeric, key: '{{X}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find $\sin(\theta - 6\pi)$.
+      rating: 1260
+      answer: { type: numeric, key: '{{y}}', form: [exact] }
+  solution: |
+    The point is $(\cos\theta, \sin\theta)$, so $\cos\theta = {{x}}$ and $\sin\theta = {{y}}$.
+
+    **(a)** $\tan\theta = \dfrac{\sin\theta}{\cos\theta}$. The denominators cancel, which leaves ${{t}}$.
+
+    **(b)** Adding $\pi$ is half a turn. It takes the point to the opposite side of the circle, where both coordinates have the other sign. So $\cos(\theta + \pi) = {{X}}$.
+
+    **(c)** $6\pi$ is three full turns, which brings the point back to the same place. So $\sin(\theta - 6\pi) = {{y}}$.
+  verify: |
+    def answers(x, y, **k):
+        q = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        t = atan2(q(y), q(x))
+        return {"a": simplify(expand_trig(tan(t))), "b": simplify(expand_trig(cos(t + pi))), "c": simplify(expand_trig(sin(t - 6 * pi)))}
+
+- id: meth.trigonometry.unit-circle.more-than-one-turn
+  title: "More Than One Full Turn"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1310
+  responseSkills: { calculation: 1300, reasoning: 1300 }
+  variants:
+    - { n: 17, m: 6, t: '\frac{17 \pi}{6}', r: '\frac{5 \pi}{6}', s: '\frac{1}{2}', kk: 2, op: '-', tk: 1, u: 'turn' }
+    - { n: 23, m: 4, t: '\frac{23 \pi}{4}', r: '\frac{7 \pi}{4}', s: '-\frac{\sqrt{2}}{2}', kk: 4, op: '-', tk: 2, u: 'turns' }
+    - { n: -11, m: 3, t: '-\frac{11 \pi}{3}', r: '\frac{\pi}{3}', s: '\frac{\sqrt{3}}{2}', kk: 4, op: '+', tk: 2, u: 'turns' }
+    - { n: 29, m: 6, t: '\frac{29 \pi}{6}', r: '\frac{5 \pi}{6}', s: '\frac{1}{2}', kk: 4, op: '-', tk: 2, u: 'turns' }
+  stem: |
+    Find the exact value of $\sin\left({{t}}\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+  solution: |
+    A full turn is $2\pi$ and doesn't change the point on the unit circle. Here there is at least one full turn, so remove {{tk}} full {{u}}:
+    $${{t}} {{op}} {{kk}}\pi = {{r}}.$$
+
+    So $\sin\left({{t}}\right) = \sin\left({{r}}\right) = {{s}}$.
+  verify: |
+    def answers(n, m, **k):
+        return {"a": im(expand_complex(exp(I * pi * n / m)))}
+
+- id: meth.trigonometry.unit-circle.one-ratio-to-another
+  title: "From One Ratio to the Others"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1340
+  responseSkills: { calculation: 1330, reasoning: 1330 }
+  variants:
+    - { s: '\frac{3}{5}', lo: '\frac{\pi}{2}', hi: '\pi', qn: 'second', c: '-\frac{4}{5}', t: '-\frac{3}{4}', c2: '\frac{16}{25}', w: 'negative' }
+    - { s: '-\frac{5}{13}', lo: '\pi', hi: '\frac{3\pi}{2}', qn: 'third', c: '-\frac{12}{13}', t: '\frac{5}{12}', c2: '\frac{144}{169}', w: 'negative' }
+    - { s: '-\frac{8}{17}', lo: '\frac{3\pi}{2}', hi: '2\pi', qn: 'fourth', c: '\frac{15}{17}', t: '-\frac{8}{15}', c2: '\frac{225}{289}', w: 'positive' }
+    - { s: '\frac{2}{3}', lo: '\frac{\pi}{2}', hi: '\pi', qn: 'second', c: '-\frac{\sqrt{5}}{3}', t: '-\frac{2 \sqrt{5}}{5}', c2: '\frac{5}{9}', w: 'negative' }
+  stem: |
+    $\sin\theta = {{s}}$ and ${{lo}} < \theta < {{hi}}$. Find the exact values.
+  parts:
+    - id: a
+      prompt: |
+        $\cos\theta$
+      rating: 1320
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+    - id: b
+      prompt: |
+        $\tan\theta$
+      rating: 1340
+      answer: { type: numeric, key: '{{t}}', form: [exact] }
+  solution: |
+    The point $(\cos\theta, \sin\theta)$ is on the unit circle, so $\cos^2\theta + \sin^2\theta = 1$:
+    $$\cos^2\theta = 1 - \left({{s}}\right)^2 = {{c2}}.$$
+
+    **(a)** The angle is in the {{qn}} quadrant, where $\cos\theta$ is {{w}}. So $\cos\theta = {{c}}$.
+
+    **(b)** $\tan\theta = \dfrac{\sin\theta}{\cos\theta} = {{t}}$.
+  verify: |
+    def answers(s, qn, **k):
+        s = Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        t = asin(abs(s))
+        t = {"second": pi - t, "third": pi + t, "fourth": 2 * pi - t}[qn]
+        c, u = simplify(expand_trig(cos(t))), simplify(expand_trig(tan(t)))
+        return {"a": c, "b": radsimp(u)}
+
+- id: meth.trigonometry.unit-circle.all-equal-to-k
+  title: "Which Values Are Equal?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1360
+  responseSkills: { reasoning: 1360 }
+  stem: |
+    $\sin 20° = k$. Which of these are also equal to $k$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\cos 70°$' }
+        - { id: b, text: '$\sin 160°$' }
+        - { id: c, text: '$\sin 200°$' }
+        - { id: d, text: '$\cos 110°$' }
+        - { id: e, text: '$\cos 290°$' }
+        - { id: f, text: '$\sin(-340°)$' }
+      answer: { type: multi-select, key: [a, b, e, f] }
+  solution: |
+    - $\cos 70° = \sin(90° - 70°) = \sin 20° = k$. Yes.
+    - $\sin 160° = \sin(180° - 160°) = \sin 20° = k$. Yes.
+    - $200°$ is $20°$ past half a turn, so $\sin 200° = -\sin 20° = -k$. No.
+    - $110°$ is in the second quadrant, so $\cos 110° = -\cos 70° = -k$. No.
+    - $290°$ is $70°$ short of a full turn, so $\cos 290° = \cos 70° = k$. Yes.
+    - Add a full turn: $-340° + 360° = 20°$, so $\sin(-340°) = \sin 20° = k$. Yes.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.trigonometry.unit-circle.turning-a-point
+  title: "Quarter Turns of a Point"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { x: '\frac{3}{5}', y: '\frac{4}{5}', mx: '-\frac{3}{5}', my: '-\frac{4}{5}' }
+    - { x: '\frac{5}{13}', y: '\frac{12}{13}', mx: '-\frac{5}{13}', my: '-\frac{12}{13}' }
+    - { x: '\frac{15}{17}', y: '\frac{8}{17}', mx: '-\frac{15}{17}', my: '-\frac{8}{17}' }
+    - { x: '\frac{7}{25}', y: '\frac{24}{25}', mx: '-\frac{7}{25}', my: '-\frac{24}{25}' }
+  stem: |
+    An acute angle $\theta$ has $\cos\theta = {{x}}$ and $\sin\theta = {{y}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\sin\left(\theta + \dfrac{\pi}{2}\right)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\cos\left(\theta + \dfrac{\pi}{2}\right)$.
+      rating: 1400
+      answer: { type: numeric, key: '{{my}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find $\sin\left(\theta - \dfrac{\pi}{2}\right)$.
+      rating: 1410
+      answer: { type: numeric, key: '{{mx}}', form: [exact] }
+  solution: |
+    The point for $\theta$ is $P\left({{x}}, {{y}}\right)$. Adding $\dfrac{\pi}{2}$ turns it a quarter turn counterclockwise.
+
+    A quarter turn sends "right" to "up" and "up" to "left". So the point $(x, y)$ goes to $(-y, x)$, and $P$ goes to $\left({{my}}, {{x}}\right)$.
+
+    **(a)** The new height is ${{x}}$, the same as $\cos\theta$.
+
+    **(b)** The new $x$-coordinate is ${{my}}$, which is $-\sin\theta$.
+
+    **(c)** Taking away $\dfrac{\pi}{2}$ is a quarter turn clockwise, which sends $(x, y)$ to $(y, -x)$. The height becomes ${{mx}}$.
+  verify: |
+    def answers(x, y, **k):
+        q = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        z = q(x) + I * q(y)
+        return {"a": im(expand(z * I)), "b": re(expand(z * I)), "c": im(expand(z * -I))}
+
+- id: meth.trigonometry.unit-circle.product-of-exact-values
+  title: "Three Exact Values Multiplied"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1400
+  responseSkills: { calculation: 1400 }
+  variants:
+    - { k: 4, a: '\frac{7 \pi}{6}', b: '\frac{11 \pi}{6}', c: '\frac{4 \pi}{3}', A: '-\frac{1}{2}', B: '\frac{\sqrt{3}}{2}', C: '\sqrt{3}', v: -3 }
+    - { k: 6, a: '\frac{5 \pi}{3}', b: '\frac{3 \pi}{4}', c: '\frac{5 \pi}{4}', A: '-\frac{\sqrt{3}}{2}', B: '-\frac{\sqrt{2}}{2}', C: 1, v: '\frac{3 \sqrt{6}}{2}' }
+    - { k: 8, a: '\frac{5 \pi}{4}', b: '\frac{5 \pi}{6}', c: '\frac{7 \pi}{4}', A: '-\frac{\sqrt{2}}{2}', B: '-\frac{\sqrt{3}}{2}', C: -1, v: '-2 \sqrt{6}' }
+    - { k: 2, a: '\frac{4 \pi}{3}', b: '\frac{7 \pi}{4}', c: '\frac{5 \pi}{6}', A: '-\frac{\sqrt{3}}{2}', B: '\frac{\sqrt{2}}{2}', C: '-\frac{\sqrt{3}}{3}', v: '\frac{\sqrt{2}}{2}' }
+  stem: |
+    Find the exact value of
+    $${{k}}\sin\left({{a}}\right)\cos\left({{b}}\right)\tan\left({{c}}\right).$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    For each angle, find the quadrant for the sign and the acute angle with the $x$-axis for the size.
+
+    - $\sin\left({{a}}\right) = {{A}}$
+    - $\cos\left({{b}}\right) = {{B}}$
+    - $\tan\left({{c}}\right) = {{C}}$
+
+    Multiply:
+    $${{k}} \times \left({{A}}\right) \times \left({{B}}\right) \times \left({{C}}\right) = {{v}}.$$
+  verify: |
+    def answers(k, a, b, c, **z):
+        q = lambda s: pi * Rational(str(s).replace("\\frac{", "").replace(" \\pi}{", "/").replace("}", ""))
+        w = lambda t: expand_complex(exp(I * t))
+        a, b, c = q(a), q(b), q(c)
+        return {"a": radsimp(simplify(k * im(w(a)) * re(w(b)) * im(w(c)) / re(w(c))))}
+
+- id: meth.trigonometry.unit-circle.height-on-a-wheel
+  title: "How High Is the Seat?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1400
+  responseSkills: { calculation: 1380, reasoning: 1400, reading: 1390 }
+  variants:
+    - { R: 20, h: 22, d: 570, r: 210, y: '-\frac{1}{2}', v: 12, g: 150, x: '-\frac{\sqrt{3}}{2}', D: '10 \sqrt{3}', Dn: '\frac{\sqrt{3}}{2}', tw: 'one full turn' }
+    - { R: 18, h: 20, d: 1050, r: 330, y: '-\frac{1}{2}', v: 11, g: 240, x: '-\frac{1}{2}', D: 9, Dn: '\frac{1}{2}', tw: 'two full turns' }
+    - { R: 24, h: 25, d: 930, r: 210, y: '-\frac{1}{2}', v: 13, g: 135, x: '-\frac{\sqrt{2}}{2}', D: '12 \sqrt{2}', Dn: '\frac{\sqrt{2}}{2}', tw: 'two full turns' }
+    - { R: 30, h: 32, d: 510, r: 150, y: '\frac{1}{2}', v: 47, g: 225, x: '-\frac{\sqrt{2}}{2}', D: '15 \sqrt{2}', Dn: '\frac{\sqrt{2}}{2}', tw: 'one full turn' }
+  stem: |
+    A big wheel has a radius of {{R}} m, and its center is {{h}} m above the ground. A seat starts level with the center, on the right, and the wheel turns counterclockwise.
+  parts:
+    - id: a
+      prompt: |
+        How high above the ground is the seat after a turn of ${{d}}°$?
+      rating: 1390
+      answer: { type: numeric, key: '{{v}}', unit: m }
+    - id: b
+      prompt: |
+        After a turn of ${{g}}°$ instead, how far is the seat horizontally from the center line of the wheel? Give the exact distance.
+      rating: 1400
+      answer: { type: numeric, key: '{{D}}', form: [exact], unit: m }
+  solution: |
+    The wheel is a unit circle enlarged by {{R}}. After a turn of $\theta$, the seat is ${{R}}\cos\theta$ to the right of the center and ${{R}}\sin\theta$ above it.
+
+    **(a)** Take away {{tw}}: ${{d}}°$ is in the same place as ${{r}}°$. So $\sin {{d}}° = \sin {{r}}° = {{y}}$, and the height is
+    $${{h}} + {{R}} \times \left({{y}}\right) = {{v}} \text{ m}.$$
+
+    **(b)** $\cos {{g}}° = {{x}}$, so the seat is to the left of the center. The distance is ${{R}} \times {{Dn}} = {{D}}$ m.
+  verify: |
+    def answers(R, h, d, g, **k):
+        w = lambda t: expand_complex(exp(I * pi * t / 180))
+        return {"a": h + R * im(w(d)), "b": abs(R * re(w(g)))}
+
+- id: meth.trigonometry.unit-circle.walk-along-the-edge
+  title: "Walking Along the Unit Circle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { s: 4, x: '-0.6536436209', y: '-0.7568024953', xr: '-0.65', yr: '-0.76', k: 'c', w: 'third', why: '$\pi \approx 3.14$ and $\dfrac{3\pi}{2} \approx 4.71$, and 4 is between them' }
+    - { s: 5, x: '0.2836621855', y: '-0.9589242747', xr: '0.28', yr: '-0.96', k: 'd', w: 'fourth', why: '$\dfrac{3\pi}{2} \approx 4.71$ and $2\pi \approx 6.28$, and 5 is between them' }
+    - { s: 2, x: '-0.4161468365', y: '0.9092974268', xr: '-0.42', yr: '0.91', k: 'b', w: 'second', why: '$\dfrac{\pi}{2} \approx 1.57$ and $\pi \approx 3.14$, and 2 is between them' }
+    - { s: 8, x: '-0.1455000338', y: '0.9893582466', xr: '-0.15', yr: '0.99', k: 'b', w: 'second', why: '$2\pi + \dfrac{\pi}{2} \approx 7.85$ and $3\pi \approx 9.42$, and 8 is between them' }
+  stem: |
+    An ant starts at $(1, 0)$ and walks {{s}} units counterclockwise along the unit circle.
+  parts:
+    - id: a
+      prompt: |
+        In which quadrant does it stop?
+      rating: 1380
+      options:
+        - { id: a, text: 'First' }
+        - { id: b, text: 'Second' }
+        - { id: c, text: 'Third' }
+        - { id: d, text: 'Fourth' }
+      answer: { type: mcq, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find the $x$-coordinate of the point where it stops, correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}' }
+    - id: c
+      prompt: |
+        Find the $y$-coordinate, correct to 2 decimal places.
+      rating: 1410
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    The radius is 1, so the length of an arc equals its angle in radians. The ant has turned {{s}} radians around the center.
+
+    **(a)** {{why}}. So the ant is in the {{w}} quadrant.
+
+    **(b)** and **(c)** The point is $(\cos {{s}}, \sin {{s}})$. With the calculator in radians, this is about $({{xr}}, {{yr}})$.
+  verify: |
+    def answers(s, **k):
+        z = N(exp(I * s), 25)
+        x, y = re(z), im(z)
+        q = "a" if x > 0 and y > 0 else "b" if y > 0 else "c" if x < 0 else "d"
+        return {"a": q, "b": x, "c": y}
+
+- id: meth.trigonometry.unit-circle.why-tan-repeats-sooner
+  title: "Why tan Repeats Sooner Than sin"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1420
+  responseSkills: { reasoning: 1420, proof: 1410, clarity: 1370 }
+  stem: |
+    Use the unit circle in both parts.
+  parts:
+    - id: a
+      prompt: |
+        Explain why $\sin(\theta + 2\pi) = \sin\theta$ for every $\theta$, but $\sin(\theta + \pi) = \sin\theta$ only for some values of $\theta$. Which ones?
+      marks: 3
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: full, description: "Explains that a turn of 2π brings the point back to the same place, so its height is the same", points: 1, dimension: clarity }
+          - { id: half, description: "Explains that a turn of π takes (x, y) to (−x, −y), so sin(θ + π) = −sin θ", points: 1, dimension: reasoning }
+          - { id: which, description: "Deduces that they are equal only when sin θ = 0, when θ is a multiple of π", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $\tan(\theta + \pi) = \tan\theta$ whenever $\cos\theta \ne 0$.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: tan, description: "Shows that both signs change, so the ratio sin θ / cos θ stays the same", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\sin\theta$ is the height of the point $P$ on the unit circle at the angle $\theta$. Turning by $2\pi$ is a full turn. $P$ comes back to the same place, so its height is the same for every $\theta$.
+
+    Turning by $\pi$ is half a turn. It takes $P(x, y)$ to the opposite point, $(-x, -y)$. So $\sin(\theta + \pi) = -\sin\theta$. This equals $\sin\theta$ only when $\sin\theta = 0$. Then $P$ is on the $x$-axis, and $\theta$ is a multiple of $\pi$.
+
+    **(b)** Half a turn changes the signs of both coordinates, so
+    $$\tan(\theta + \pi) = \frac{-\sin\theta}{-\cos\theta} = \frac{\sin\theta}{\cos\theta} = \tan\theta.$$
+
+- id: meth.trigonometry.unit-circle.tan-and-a-sign
+  title: "Finding sin from tan and a Sign"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { t: '-\frac{3}{4}', g: '\cos\theta > 0', qn: 'fourth', s: '-\frac{3}{5}', c: '\frac{4}{5}', p: 3, q: 4, h: 5, why: '$\cos\theta$ is positive and $\tan\theta$ is negative, so $\sin\theta$ is negative' }
+    - { t: -2, g: '\cos\theta < 0', qn: 'second', s: '\frac{2 \sqrt{5}}{5}', c: '-\frac{\sqrt{5}}{5}', p: 2, q: 1, h: '\sqrt{5}', why: '$\cos\theta$ is negative and $\tan\theta$ is negative, so $\sin\theta$ is positive' }
+    - { t: '\frac{1}{3}', g: '\cos\theta < 0', qn: 'third', s: '-\frac{\sqrt{10}}{10}', c: '-\frac{3 \sqrt{10}}{10}', p: 1, q: 3, h: '\sqrt{10}', why: '$\cos\theta$ is negative and $\tan\theta$ is positive, so $\sin\theta$ is negative' }
+    - { t: '-\frac{5}{12}', g: '\sin\theta > 0', qn: 'second', s: '\frac{5}{13}', c: '-\frac{12}{13}', p: 5, q: 12, h: 13, why: '$\sin\theta$ is positive and $\tan\theta$ is negative, so $\cos\theta$ is negative' }
+  stem: |
+    $\tan\theta = {{t}}$ and ${{g}}$. Find the exact values.
+  parts:
+    - id: a
+      prompt: |
+        $\sin\theta$
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+    - id: b
+      prompt: |
+        $\cos\theta$
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+  solution: |
+    **The signs.** {{why}}. The angle is in the {{qn}} quadrant.
+
+    **The sizes.** Draw a right-angled triangle whose acute angle has a tangent of $\dfrac{ {{p}} }{ {{q}} }$: opposite side {{p}}, adjacent side {{q}}. The hypotenuse is $\sqrt{ {{p}}^2 + {{q}}^2} = {{h}}$. So the sizes are $\dfrac{ {{p}} }{ {{h}} }$ for the sine and $\dfrac{ {{q}} }{ {{h}} }$ for the cosine.
+
+    Put the signs in: $\sin\theta = {{s}}$ and $\cos\theta = {{c}}$.
+  verify: |
+    def answers(t, g, **k):
+        t = Rational(str(t).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        x, y = symbols("x y", real=True)
+        sol = solve([y - t * x, x**2 + y**2 - 1], [x, y], dict=True)
+        pick = [d for d in sol if ((d[x] if "cos" in g else d[y]) > 0) == (">" in g)]
+        assert len(pick) == 1
+        return {"a": radsimp(pick[0][y]), "b": radsimp(pick[0][x])}
+
+- id: meth.trigonometry.unit-circle.distance-between-two-points
+  title: "The Distance Between Two Points on the Circle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1440
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  variants:
+    - { a: 20, b: 140, d: 120, c: '-\frac{1}{2}', q: '3', v: '\sqrt{3}' }
+    - { a: 35, b: 125, d: 90, c: 0, q: '2', v: '\sqrt{2}' }
+    - { a: 10, b: 70, d: 60, c: '\frac{1}{2}', q: '1', v: '1' }
+    - { a: 50, b: 185, d: 135, c: '-\frac{\sqrt{2}}{2}', q: '\sqrt{2} + 2', v: '\sqrt{2 + \sqrt{2}}' }
+  stem: |
+    $P$ is the point on the unit circle at an angle of ${{a}}°$, and $Q$ is the point at ${{b}}°$. Find the exact distance $PQ$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The coordinates of $P$ and $Q$ aren't exact values that we know. But the distance depends only on the angle between $OP$ and $OQ$, which is ${{b}}° - {{a}}° = {{d}}°$.
+
+    $OP = OQ = 1$, so the cosine rule in triangle $OPQ$ gives
+    $$PQ^2 = 1^2 + 1^2 - 2 \times 1 \times 1 \times \cos {{d}}° = 2 - 2 \times \left({{c}}\right) = {{q}}.$$
+
+    So $PQ = {{v}}$.
+  verify: |
+    def answers(a, b, **k):
+        # turn the circle so that P is at (1, 0)
+        t = pi * (b - a) / 180
+        return {"a": sqrt(expand((cos(t) - 1)**2 + sin(t)**2))}
+
+- id: meth.trigonometry.unit-circle.sin-equals-cos-of-another
+  title: "When sin of One Angle Is cos of Another"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { a: 2, b: 10, c: 1, d: 20, A: '2x + 10°', B: 'x + 20°', x: 20, s: 3, T: '+ 30', u: 50, w: 40 }
+    - { a: 3, b: -5, c: 2, d: 15, A: '3x - 5°', B: '2x + 15°', x: 16, s: 5, T: '+ 10', u: 43, w: 47 }
+    - { a: 4, b: 12, c: 1, d: -7, A: '4x + 12°', B: 'x - 7°', x: 17, s: 5, T: '+ 5', u: 80, w: 10 }
+    - { a: 5, b: -20, c: 4, d: 2, A: '5x - 20°', B: '4x + 2°', x: 12, s: 9, T: '- 18', u: 40, w: 50 }
+  stem: |
+    The angles ${{A}}$ and ${{B}}$ are both acute, and $\sin({{A}}) = \cos({{B}})$. Find $x$, in degrees.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    The two acute angles of a right-angled triangle add to $90°$, and the sine of one is the cosine of the other. For acute angles this is the only way for a sine and a cosine to be equal, because each sine belongs to just one acute angle. So
+    $$({{A}}) + ({{B}}) = 90°, \qquad {{s}}x {{T}}° = 90°, \qquad x = {{x}}°.$$
+
+    Check: the angles are ${{u}}°$ and ${{w}}°$, which add to $90°$.
+  verify: |
+    def answers(a, b, c, d, **k):
+        r = [x for x in (Rational(n, 2) for n in range(0, 181)) if 0 < a * x + b < 90 and 0 < c * x + d < 90 and abs(N(sin((a * x + b) * pi / 180) - cos((c * x + d) * pi / 180), 20)) < 1e-12]
+        assert len(r) == 1
+        return {"a": r[0]}
+
+- id: meth.trigonometry.unit-circle.simplify-to-a-number
+  title: "Simplifying Shifted Angles"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1460
+  responseSkills: { calculation: 1440, reasoning: 1460 }
+  stem: |
+    Simplify each expression as far as possible.
+  parts:
+    - id: a
+      prompt: |
+        $\sin(\pi - x)\cos\left(\dfrac{\pi}{2} - x\right) + \cos(2\pi - x)\sin\left(\dfrac{\pi}{2} + x\right)$
+      marks: 2
+      rating: 1450
+      answer: { type: expression, key: '1', vars: { x: {} } }
+    - id: b
+      prompt: |
+        $\dfrac{\cos\left(x + \frac{\pi}{2}\right)}{\sin\left(x - \frac{\pi}{2}\right)}$, in terms of $\tan x$
+      marks: 2
+      rating: 1460
+      answer: { type: expression, key: '\tan x', vars: { x: { domain: [0.1, 1.4] } } }
+  solution: |
+    Replace each shifted angle, using the unit circle.
+
+    **(a)** $\sin(\pi - x) = \sin x$, $\cos\left(\dfrac{\pi}{2} - x\right) = \sin x$, $\cos(2\pi - x) = \cos x$ and $\sin\left(\dfrac{\pi}{2} + x\right) = \cos x$. So the expression is
+    $$\sin x\sin x + \cos x\cos x = \sin^2 x + \cos^2 x = 1.$$
+
+    **(b)** A quarter turn counterclockwise gives $\cos\left(x + \dfrac{\pi}{2}\right) = -\sin x$. A quarter turn clockwise gives $\sin\left(x - \dfrac{\pi}{2}\right) = -\cos x$. So
+    $$\frac{-\sin x}{-\cos x} = \tan x.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        a = expand_trig(sin(pi - x) * cos(pi / 2 - x) + cos(2 * pi - x) * sin(pi / 2 + x))
+        return {"a": simplify(a), "b": simplify(cos(x + pi / 2) / sin(x - pi / 2))}
+
+- id: meth.trigonometry.unit-circle.sines-of-whole-numbers
+  title: "Putting sin 1, sin 2, sin 3 and sin 4 in Order"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  stem: |
+    All angles are in radians. Without a calculator, put $\sin 1$, $\sin 2$, $\sin 3$ and $\sin 4$ in order from least to greatest. Answer with the numbers 1, 2, 3 and 4 in the right order.
+  parts:
+    - id: a
+      answer: { type: list, key: ['4', '3', '1', '2'] }
+  solution: |
+    Use $\pi \approx 3.14$ and $\dfrac{\pi}{2} \approx 1.57$.
+
+    - 4 is between $\pi$ and $\dfrac{3\pi}{2}$, in the third quadrant, so $\sin 4$ is negative. It is the least.
+    - 1 is in the first quadrant.
+    - 2 and 3 are in the second quadrant. Use $\sin\theta = \sin(\pi - \theta)$ to change them to acute angles: $\sin 2 = \sin(\pi - 2) \approx \sin 1.14$ and $\sin 3 = \sin(\pi - 3) \approx \sin 0.14$.
+
+    In the first quadrant the height rises as the angle grows. Since $0.14 < 1 < 1.14$,
+    $$\sin 4 < \sin 3 < \sin 1 < \sin 2.$$
+  verify: |
+    def answers():
+        return {"a": sorted([1, 2, 3, 4], key=lambda n: N(sin(n)))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.trigonometry.unit-circle.pairs-that-make-one
+  title: "Pairs of Angles That Make 90°"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { s: 10, s2: 20, s3: 30, l: 80, v: 4, m: 'There are 4 pairs, with nothing left over.', mt: '' }
+    - { s: 5, s2: 10, s3: 15, l: 85, v: '\frac{17}{2}', m: 'There are 8 pairs, and $45°$ is left over in the middle, with $\sin^2 45° = \frac{1}{2}$.', mt: ' The angle left over is $45°$, and $\tan 45° = 1$.' }
+    - { s: 2, s2: 4, s3: 6, l: 88, v: 22, m: 'There are 22 pairs, with nothing left over.', mt: '' }
+    - { s: 1, s2: 2, s3: 3, l: 89, v: '\frac{89}{2}', m: 'There are 44 pairs, and $45°$ is left over in the middle, with $\sin^2 45° = \frac{1}{2}$.', mt: ' The angle left over is $45°$, and $\tan 45° = 1$.' }
+  stem: |
+    Find the exact value of each expression without a calculator.
+  parts:
+    - id: a
+      prompt: |
+        $\sin^2 {{s}}° + \sin^2 {{s2}}° + \sin^2 {{s3}}° + \cdots + \sin^2 {{l}}°$
+      rating: 1560
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        $\tan {{s}}° \times \tan {{s2}}° \times \tan {{s3}}° \times \cdots \times \tan {{l}}°$
+      rating: 1550
+      answer: { type: numeric, key: '1' }
+  solution: |
+    Pair the first with the last, the second with the second last, and so on. The two angles in each pair add to $90°$.
+
+    **(a)** If two angles add to $90°$, the sine of one is the cosine of the other. So each pair adds to 1. For example,
+    $$\sin^2 {{s}}° + \sin^2 {{l}}° = \sin^2 {{s}}° + \cos^2 {{s}}° = 1.$$
+
+    {{m}} The total is ${{v}}$.
+
+    **(b)** In each pair,
+    $$\tan {{s}}° \times \tan {{l}}° = \frac{\sin {{s}}°}{\cos {{s}}°} \times \frac{\sin {{l}}°}{\cos {{l}}°} = \frac{\sin {{s}}°}{\cos {{s}}°} \times \frac{\cos {{s}}°}{\sin {{s}}°} = 1.$$
+
+    So every pair multiplies to 1.{{mt}} The product is 1.
+  verify: |
+    def answers(s, l, **k):
+        a = sum(N(sin(pi * d / 180), 30)**2 for d in range(s, l + 1, s))
+        b = Integer(1)
+        for d in range(s, l + 1, s):
+            b *= N(tan(pi * d / 180), 30)
+        r = lambda v: nsimplify(v, rational=True, tolerance=Rational(1, 10**18))
+        return {"a": r(a), "b": r(b)}
+
+- id: meth.trigonometry.unit-circle.cosines-that-cancel
+  title: "A Long Sum of Cosines"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { n: 7, l: 6, mid: 'Every term except the last is in a pair.' }
+    - { n: 9, l: 8, mid: 'Every term except the last is in a pair.' }
+    - { n: 11, l: 10, mid: 'Every term except the last is in a pair.' }
+    - { n: 8, l: 7, mid: 'The middle term is $\cos\dfrac{4\pi}{8} = \cos\dfrac{\pi}{2} = 0$, and every other term except the last is in a pair.' }
+  stem: |
+    Find the exact value of
+    $$\cos\frac{\pi}{ {{n}} } + \cos\frac{2\pi}{ {{n}} } + \cos\frac{3\pi}{ {{n}} } + \cdots + \cos\frac{ {{l}}\pi}{ {{n}} } + \cos\pi.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    The separate cosines have no simple values. Look for terms that cancel.
+
+    $\cos(\pi - \theta) = -\cos\theta$, because the points at $\theta$ and $\pi - \theta$ are at equal distances on each side of the $y$-axis. So
+    $$\cos\frac{\pi}{ {{n}} } + \cos\frac{ {{l}}\pi}{ {{n}} } = 0,$$
+
+    since the two angles add to $\pi$. The second term cancels the second last in the same way, and so on. {{mid}}
+
+    Only the last term is left: $\cos\pi = -1$.
+  verify: |
+    def answers(n, **k):
+        v = sum(N(cos(pi * j / n), 30) for j in range(1, n + 1))
+        return {"a": nsimplify(v, rational=True, tolerance=Rational(1, 10**18))}
+
+- id: meth.trigonometry.unit-circle.from-the-sum
+  title: "sin and cos from Their Sum"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1600
+  responseSkills: { calculation: 1570, reasoning: 1600, synthesis: 1580 }
+  variants:
+    - { k: '\frac{1}{5}', kk: '\frac{1}{25}', p: '-\frac{12}{25}', d2: '\frac{49}{25}', d: '\frac{7}{5}', s: '\frac{4}{5}', c: '-\frac{3}{5}', P: '\frac{24}{25}', T: '-\frac{4}{3}' }
+    - { k: '\frac{7}{13}', kk: '\frac{49}{169}', p: '-\frac{60}{169}', d2: '\frac{289}{169}', d: '\frac{17}{13}', s: '\frac{12}{13}', c: '-\frac{5}{13}', P: '\frac{120}{169}', T: '-\frac{12}{5}' }
+    - { k: '\frac{7}{17}', kk: '\frac{49}{289}', p: '-\frac{120}{289}', d2: '\frac{529}{289}', d: '\frac{23}{17}', s: '\frac{15}{17}', c: '-\frac{8}{17}', P: '\frac{240}{289}', T: '-\frac{15}{8}' }
+    - { k: '\frac{17}{25}', kk: '\frac{289}{625}', p: '-\frac{168}{625}', d2: '\frac{961}{625}', d: '\frac{31}{25}', s: '\frac{24}{25}', c: '-\frac{7}{25}', P: '\frac{336}{625}', T: '-\frac{24}{7}' }
+  stem: |
+    $\sin\theta + \cos\theta = {{k}}$ and $0 < \theta < \pi$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\sin\theta\cos\theta$.
+      marks: 1
+      rating: 1520
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\sin\theta - \cos\theta$.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find $\tan\theta$.
+      marks: 1
+      rating: 1600
+      answer: { type: numeric, key: '{{T}}', form: [exact] }
+  solution: |
+    **(a)** Square the sum, so that $\sin^2\theta + \cos^2\theta = 1$ can be used:
+    $$(\sin\theta + \cos\theta)^2 = 1 + 2\sin\theta\cos\theta = {{kk}}, \qquad \sin\theta\cos\theta = {{p}}.$$
+
+    **(b)** Square the difference in the same way:
+    $$(\sin\theta - \cos\theta)^2 = 1 - 2\sin\theta\cos\theta = 1 + {{P}} = {{d2}}.$$
+
+    So the difference is ${{d}}$ or $-{{d}}$. The product in (a) is negative, so $\sin\theta$ and $\cos\theta$ have different signs. For $0 < \theta < \pi$, $\sin\theta$ is positive, so $\cos\theta$ is negative. The difference is positive: ${{d}}$.
+
+    **(c)** Add and subtract the sum and the difference:
+    $$2\sin\theta = {{k}} + {{d}}, \qquad 2\cos\theta = {{k}} - {{d}}.$$
+
+    So $\sin\theta = {{s}}$, $\cos\theta = {{c}}$ and $\tan\theta = {{T}}$.
+  verify: |
+    def answers(k, **z):
+        k = Rational(str(k).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        x, y = symbols("x y", real=True)
+        sol = [d for d in solve([x + y - k, x**2 + y**2 - 1], [x, y], dict=True) if d[y] > 0]
+        assert len(sol) == 1
+        c, s = sol[0][x], sol[0][y]
+        return {"a": s * c, "b": s - c, "c": s / c}
+
+- id: meth.trigonometry.unit-circle.half-of-thirty
+  title: "Exact Values for Half an Angle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  variants:
+    - { A: 30, H: '15', a: '1', b: '\sqrt{3}', h: 2, v: '2 - \sqrt{3}', w: '\frac{1}{2 + \sqrt{3}}', m: '2 - \sqrt{3}', dn: '4 - 3' }
+    - { A: 45, H: '22.5', a: '1', b: '1', h: '\sqrt{2}', v: '\sqrt{2} - 1', w: '\frac{1}{1 + \sqrt{2}}', m: '\sqrt{2} - 1', dn: '2 - 1' }
+  stem: |
+    Triangle $ABC$ has a right angle at $C$ and $\angle CAB = {{A}}°$, with $BC = {{a}}$, $AC = {{b}}$ and $AB = {{h}}$. The side $CA$ is extended past $A$ to $D$, so that $AD = AB$.
+
+    By finding the angles of triangle $ABD$, find the exact value of $\tan {{H}}°$, with no square root in a denominator.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact, rationalized-denominator] }
+  solution: |
+    **The angle at D.** $AD = AB$, so triangle $ABD$ is isosceles, with equal angles at $D$ and $B$. The angle $CAB$ is outside this triangle at $A$, so it equals the sum of the other two inside angles:
+    $$\angle ADB + \angle ABD = {{A}}°, \qquad \text{so} \qquad \angle ADB = {{H}}°.$$
+
+    **The tangent.** Triangle $BCD$ has a right angle at $C$. Its sides are $BC = {{a}}$ and $CD = CA + AD = {{b}} + {{h}}$. So
+    $$\tan {{H}}° = \frac{BC}{CD} = {{w}}.$$
+
+    Multiply the top and bottom by ${{m}}$. The denominator becomes ${{dn}} = 1$, so $\tan {{H}}° = {{v}}$.
+  verify: |
+    def answers(A, **k):
+        t = symbols("t", positive=True)
+        # t = tan of half the angle: the point at angle A is ((1 − t²)/(1 + t²), 2t/(1 + t²))
+        r = solve(2 * t / (1 + t**2) - sin(pi * A / 180), t)
+        r = [radsimp(v) for v in r if N(v) < 1]
+        assert len(r) == 1
+        return {"a": r[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.trigonometry.unit-circle.two-runners-same-height
+  title: "Two Runners on the Unit Circle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1730
+  responseSkills: { calculation: 1670, reasoning: 1730, synthesis: 1710 }
+  variants:
+    - { a: 2, b: 5, d: 3, s: 7, f: '\frac{\pi}{7}', m1: 2, m2: 7, t: 9, T: '\frac{2 \pi}{3}', odd: 14, L: 13, at: '2t', tn: '\dfrac{2\pi n}{3}', nb: 'That would need $\dfrac{2n}{3} = \dfrac{m}{7}$, so $14n = 3m$. The left side is even. But $m$ is odd, so the right side is odd, and it never happens.' }
+    - { a: 1, b: 4, d: 3, s: 5, f: '\frac{\pi}{5}', m1: 2, m2: 5, t: 7, T: '\frac{2 \pi}{3}', odd: 10, L: 9, at: 't', tn: '\dfrac{2\pi n}{3}', nb: 'That would need $\dfrac{2n}{3} = \dfrac{m}{5}$, so $10n = 3m$. The left side is even. But $m$ is odd, so the right side is odd, and it never happens.' }
+    - { a: 3, b: 5, d: 2, s: 8, f: '\frac{\pi}{8}', m1: 1, m2: 8, t: 9, T: '\pi', odd: 16, L: 15, at: '3t', tn: '\pi n', nb: 'That would need $n\pi = \dfrac{m\pi}{8}$, so $m = 8n$. But $m$ is odd and $8n$ is even, so it never happens.' }
+    - { a: 2, b: 7, d: 5, s: 9, f: '\frac{\pi}{9}', m1: 4, m2: 9, t: 13, T: '\frac{2 \pi}{5}', odd: 18, L: 17, at: '2t', tn: '\dfrac{2\pi n}{5}', nb: 'That would need $\dfrac{2n}{5} = \dfrac{m}{9}$, so $18n = 5m$. The left side is even. But $m$ is odd, so the right side is odd, and it never happens.' }
+  stem: |
+    Two points $P$ and $Q$ start together at $(1, 0)$ and move counterclockwise around the unit circle. After $t$ seconds, $P$ has turned ${{at}}$ radians and $Q$ has turned ${{b}}t$ radians.
+  parts:
+    - id: a
+      prompt: |
+        When are they first at the same height again?
+      marks: 2
+      rating: 1660
+      answer: { type: numeric, key: '{{f}}' }
+    - id: b
+      prompt: |
+        How many times are they at the same height for $0 < t < 2\pi$?
+      marks: 3
+      rating: 1730
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    Two points on the circle have the same height in two situations: they are in the same place, or they are mirror images in the $y$-axis.
+
+    **Same place.** The angles differ by a whole number of full turns: ${{b}}t - {{at}} = 2\pi n$, so $t = {{tn}}$, where $n = 1, 2, 3, \ldots$
+
+    **Mirror images.** The angles are $\theta$ and $\pi - \theta$, plus any number of full turns. So the two angles add to $\pi$, $3\pi$, $5\pi$ and so on, an odd number of $\pi$s:
+    $${{at}} + {{b}}t = m\pi, \qquad t = \frac{m\pi}{ {{s}} }, \qquad m = 1, 3, 5, \ldots$$
+
+    **(a)** The least time from the first list is ${{T}}$. The least from the second is ${{f}}$, which is smaller. So they are first level again after ${{f}}$ seconds.
+
+    **(b)** Count the times before $2\pi$.
+
+    - First list: ${{tn}} < 2\pi$ means $n < {{d}}$. This gives {{m1}}.
+    - Second list: $\dfrac{m\pi}{ {{s}} } < 2\pi$ means $m < {{odd}}$. The odd numbers from 1 to {{L}} give {{m2}}.
+
+    Could a time be on both lists? The points would then be in the same place and also mirror images, so they would be together at the top or the bottom of the circle. {{nb}}
+
+    The total is ${{m1}} + {{m2}} = {{t}}$.
+  verify: |
+    def answers(a, b, **k):
+        ts = {Rational(2 * n, b - a) for n in range(1, 60)} | {Rational(m, a + b) for m in range(1, 120, 2)}
+        ts = sorted(t for t in ts if 0 < t < 2)
+        assert all(abs(N(sin(a * t * pi) - sin(b * t * pi), 30)) < 1e-20 for t in ts)
+        # count the sign changes as a check that none is missing
+        f = lambda t: N(sin(a * t * pi) - sin(b * t * pi))
+        pts = [0] + ts + [2]
+        signs = [f((u + v) / 2) for u, v in zip(pts, pts[1:])]
+        assert all(abs(s) > 1e-9 for s in signs)
+        return {"a": ts[0] * pi, "b": len(ts)}
+
+- id: meth.trigonometry.unit-circle.balanced-points
+  title: "Evenly Spaced Points Balance"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1730, clarity: 1690 }
+  stem: |
+    $A$, $B$ and $C$ are the points on the unit circle at the angles $\theta$, $\theta + 120°$ and $\theta + 240°$.
+  parts:
+    - id: a
+      prompt: |
+        Without using a formula for the cosine of a sum, prove that
+        $$\cos\theta + \cos(\theta + 120°) + \cos(\theta + 240°) = 0.$$
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds an approach that treats the three points together (e.g. their average point doesn't move when the circle turns 120°, or B and C are symmetrical about the line OA)", points: 1, dimension: proof }
+          - { id: carry, description: "Carries it out correctly to show that the average point is the origin, or that the coordinates cancel", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Links this clearly to the sum of the cosines", points: 1, dimension: clarity }
+    - id: b
+      prompt: |
+        $P(p, q)$ is any point on the unit circle. Prove that $PA^2 + PB^2 + PC^2$ is always the same, and find its value.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes PA² in terms of coordinates and simplifies it, using the fact that both points are on the unit circle (2 − 2(p cos θ + q sin θ))", points: 1, dimension: reasoning }
+          - { id: sines, description: "Uses the matching result for the sum of the sines, with a reason", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds the three to get 6, whatever the position of P", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $G$ be the point whose coordinates are the averages of the coordinates of $A$, $B$ and $C$:
+    $$G = \left(\frac{\cos\theta + \cos(\theta + 120°) + \cos(\theta + 240°)}{3}, \frac{\sin\theta + \sin(\theta + 120°) + \sin(\theta + 240°)}{3}\right).$$
+
+    Triangle $ABC$ is equilateral, because its corners are equally spaced. $G$ depends only on the triangle, so when the triangle is turned about $O$, $G$ turns with it.
+
+    Turn everything by $120°$ about $O$. $A$ goes to $B$, $B$ goes to $C$, and $C$ goes to $A$. The triangle looks the same as before, so its average point $G$ is in the same place. But the only point that doesn't move when the plane turns $120°$ about $O$ is $O$ itself. So $G$ is $O$.
+
+    The $x$-coordinate of $G$ is 0, so $\cos\theta + \cos(\theta + 120°) + \cos(\theta + 240°) = 0$.
+
+    **(b)** The $y$-coordinate of $G$ is also 0, so the three sines add to 0 as well.
+
+    Let $A$ be $(a, b)$. Both $A$ and $P$ are on the unit circle, so $a^2 + b^2 = 1$ and $p^2 + q^2 = 1$. Then
+    $$PA^2 = (p - a)^2 + (q - b)^2 = (p^2 + q^2) + (a^2 + b^2) - 2pa - 2qb = 2 - 2pa - 2qb.$$
+
+    $PB^2$ and $PC^2$ have the same form. Add the three:
+    $$PA^2 + PB^2 + PC^2 = 6 - 2p \times (\text{sum of the } x\text{-coordinates}) - 2q \times (\text{sum of the } y\text{-coordinates}).$$
+
+    Both sums are 0, so the total is 6 for every position of $P$.
+
+- id: meth.trigonometry.unit-circle.sin-of-eighteen
+  title: "sin 18° from a Tall Triangle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1790
+  responseSkills: { calculation: 1730, reasoning: 1790, synthesis: 1770 }
+  stem: |
+    Triangle $ABC$ has $AB = AC = 1$ and $\angle BAC = 36°$. The point $D$ is on $AC$, and $BD$ cuts the angle $ABC$ into two equal angles.
+
+    ```diagram
+    view: [-0.25, 0.87, -0.12, 1.08]
+    width: 240
+    alt: "A tall isosceles triangle ABC with a 36 degree angle at the top corner A, and a line from B to a point D on AC"
+    points: { A: [0.309, 0.951], B: [0, 0], C: [0.618, 0], D: [0.5, 0.3633] }
+    draw:
+      - { type: polygon, points: [A, B, C] }
+      - { type: segment, from: B, to: D, color: accent }
+      - { type: angle, at: A, from: B, to: C, label: '36°', radius: 22 }
+      - { type: point, at: A, label: A, pos: n }
+      - { type: point, at: B, label: B, pos: sw }
+      - { type: point, at: C, label: C, pos: se }
+      - { type: point, at: D, label: D, pos: e }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the exact length of $BC$.
+      marks: 3
+      rating: 1780
+      answer: { type: numeric, key: '\frac{\sqrt{5} - 1}{2}', form: [exact] }
+    - id: b
+      prompt: |
+        Hence find the exact value of $\sin 18°$.
+      marks: 1
+      rating: 1790
+      answer: { type: numeric, key: '\frac{\sqrt{5} - 1}{4}', form: [exact] }
+  solution: |
+    **(a)** Find the angles first. The triangle is isosceles, so $\angle ABC = \angle ACB = \dfrac{180° - 36°}{2} = 72°$. Then $\angle ABD = \angle DBC = 36°$.
+
+    - In triangle $ABD$, the angles at $A$ and $B$ are both $36°$. So $AD = BD$.
+    - In triangle $BCD$, the angles at $B$ and $C$ are $36°$ and $72°$, so the angle at $D$ is $72°$. The angles at $C$ and $D$ are equal, so $BD = BC$.
+
+    Let $BC = x$. Then $AD = BD = x$ and $DC = 1 - x$.
+
+    Triangles $ABC$ and $BCD$ both have angles of $36°$, $72°$ and $72°$, so they are similar. Compare the base with the equal sides:
+    $$\frac{BC}{AB} = \frac{DC}{BC}, \qquad \frac{x}{1} = \frac{1 - x}{x}, \qquad x^2 + x - 1 = 0.$$
+
+    By the quadratic formula, $x = \dfrac{-1 \pm \sqrt{5}}{2}$. A length is positive, so $BC = \dfrac{\sqrt{5} - 1}{2}$.
+
+    **(b)** Draw the line from $A$ to the midpoint $M$ of $BC$. It is perpendicular to $BC$ and cuts the angle at $A$ into two angles of $18°$. In triangle $ABM$, the hypotenuse is 1, so
+    $$\sin 18° = BM = \frac{1}{2}BC = \frac{\sqrt{5} - 1}{4}.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        r = solve(x**2 + x - 1, x)[0]
+        # check against the triangle itself: BC = 2 sin 18°
+        assert abs(N(r - 2 * sin(pi / 10), 30)) < 1e-25
+        return {"a": r, "b": radsimp(r / 2)}
+
+- id: meth.trigonometry.unit-circle.cos-of-sin-against-sin-of-cos
+  title: "cos(sin θ) Against sin(cos θ)"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1820
+  responseSkills: { proof: 1820, reasoning: 1810, clarity: 1770 }
+  stem: |
+    All angles are in radians. You may use the fact that $\sin x$ increases as $x$ goes from $-\dfrac{\pi}{2}$ to $\dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\sin\theta + \cos\theta \le \sqrt{2}$ for every $\theta$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: square, description: "Finds a way to bound the sum (e.g. (sin θ + cos θ)² + (sin θ − cos θ)² = 2)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Completes the proof that the sum is at most √2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\cos(\sin\theta) > \sin(\cos\theta)$ for every $\theta$.
+      marks: 4
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: convert, description: "Writes both sides with the same function (e.g. cos(sin θ) = sin(π/2 − sin θ))", points: 1, dimension: reasoning }
+          - { id: compare, description: "Uses (a) and √2 < π/2 to show that π/2 − sin θ > cos θ", points: 1, dimension: reasoning }
+          - { id: interval, description: "Deals with the fact that π/2 − sin θ may be more than π/2, so that the increasing property can be used (e.g. treats sin θ < 0 separately, or uses −sin θ)", points: 1, dimension: clarity }
+          - { id: conclude, description: "Completes the proof for every θ", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand two squares and add them:
+    $$(\sin\theta + \cos\theta)^2 + (\sin\theta - \cos\theta)^2 = 2\sin^2\theta + 2\cos^2\theta = 2.$$
+
+    The second square is at least 0, so the first is at most 2. Therefore $\sin\theta + \cos\theta \le \sqrt{2}$.
+
+    **(b)** The two sides use different functions. Since $\cos x = \sin\left(\dfrac{\pi}{2} - x\right)$, we can write
+    $$\cos(\sin\theta) = \sin\left(\frac{\pi}{2} - \sin\theta\right).$$
+
+    **Case 1: $\sin\theta \ge 0$.** By (a), and because $\sqrt{2} < 1.42$ and $\dfrac{\pi}{2} > 1.57$,
+    $$\sin\theta + \cos\theta \le \sqrt{2} < \frac{\pi}{2}, \qquad \text{so} \qquad \cos\theta < \frac{\pi}{2} - \sin\theta.$$
+
+    $\sin\theta$ is between 0 and 1, so $\dfrac{\pi}{2} - \sin\theta$ is between 0 and $\dfrac{\pi}{2}$. $\cos\theta$ is between $-1$ and 1. Both are between $-\dfrac{\pi}{2}$ and $\dfrac{\pi}{2}$, where sine is increasing. So
+    $$\sin(\cos\theta) < \sin\left(\frac{\pi}{2} - \sin\theta\right) = \cos(\sin\theta).$$
+
+    **Case 2: $\sin\theta < 0$.** Changing $\theta$ to $-\theta$ changes $\sin\theta$ to $-\sin\theta$, which is positive, and leaves $\cos\theta$ the same. It also leaves $\cos(\sin\theta)$ the same, because $\cos(-x) = \cos x$. So neither side of the inequality changes, and Case 1 applies to $-\theta$.
+
+    So $\cos(\sin\theta) > \sin(\cos\theta)$ for every $\theta$.
