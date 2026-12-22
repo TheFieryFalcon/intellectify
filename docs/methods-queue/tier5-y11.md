@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 14:13 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -19,12 +19,12 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit1/probability/binomial-expansion` | 3 | 1 | done |
 | `unit1/probability/combinations` | 3 | 0 | done |
 | `unit1/probability/conditional` | 4 | 2 | done |
-| `unit1/probability/events-sets` | 3 |  | todo |
-| `unit1/probability/independence` | 3 |  | todo |
-| `unit1/probability/probability-rules` | 3 |  | todo |
-| `unit1/reviews/functions-challenge` | 9 |  | todo |
-| `unit1/reviews/probability-challenge` | 9 |  | todo |
-| `unit1/reviews/trigonometry-challenge` | 10 |  | todo |
+| `unit1/probability/events-sets` | 3 | 0 | done |
+| `unit1/probability/independence` | 3 | 0 | done |
+| `unit1/probability/probability-rules` | 3 | 0 | done |
+| `unit1/reviews/functions-challenge` | 9 | 0 | done |
+| `unit1/reviews/probability-challenge` | 9 | 3 | done |
+| `unit1/reviews/trigonometry-challenge` | 10 | 1 | done |
 | `unit1/trigonometry/angle-sums` | 3 |  | todo |
 | `unit1/trigonometry/equations` | 3 |  | todo |
 | `unit1/trigonometry/graphs` | 3 |  | todo |
@@ -69,6 +69,10 @@ One row per question changed. No row, no change.
 | `meth.trigonometry.radians.coin-around-a-disc` | Trick: a famous puzzle | not recorded |
 | `meth.trigonometry.radians.four-quarter-circles` | Stacked: find the 30° angle, then split the region into a square and four segments | not recorded |
 | `meth.trigonometry.triangles.point-inside-equilateral` | Trick: turn a triangle by 60° about a corner | not recorded |
+| `meth.probability.ch.ten-drawers` | Trick and stacked: a famous puzzle, and it takes closed loops, then what a win means, then a count | `spec.combinatorics.ch.rooks-off-diagonal` |
+| `meth.probability.ch.three-hats` | Stacked: right and wrong answers balance, then at most 3 wrong in each loss | `spec.combinatorics.combinations.sum-divisible-by-3` |
+| `meth.probability.ch.coloring-that-must-exist` | Trick: show that something exists by choosing at random | `spec.combinatorics.pigeonhole.equilateral-triangle` |
+| `meth.trigonometry.ch.seven-real-numbers` | Stacked: see the numbers as tangents, then put seven angles into six parts | `spec.combinatorics.pigeonhole.equilateral-triangle` |
 
 ## Needs the Owner
 
