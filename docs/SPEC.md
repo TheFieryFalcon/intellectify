@@ -176,7 +176,7 @@ Sign-in uses **Google** or **email and password** (Firebase Auth, project `intel
 - **Deploy previews have no limit**, for testing (Cloudflare Workers Builds of any branch but `main`; §17.1a).
 
 ### 2.2 Courses and sign-up
-- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2). A course with no questions yet still has its map; the home page (§16.5b) shows only courses with questions, so a course's public pages are prerendered (and checked) once it has questions.
+- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2, Chemistry 3, Physics 4). A course with no questions yet still has its map; the home page (§16.5b) shows only courses with questions, so a course's public pages are prerendered (and checked) once it has questions.
 - **Signing up:** a student is signed up to one or more courses, stored on the profile as `courses` (in sign-up order) with a `defaultCourse`. Students who joined before sign-up existed are in Specialist alone.
 - **The default course** opens after sign-in and from the home page, comes first in the header and sets the course leaderboard's first course. Leaving the default course makes the first remaining one the default. A student can't leave their last course.
 - **What it changes:** the header links (one per course signed up to, default first), Iterate Mode (one switch per course signed up to, §6.4), the course leaderboard's first course, and the courses WACE Rewind counts (§5.3a). It never locks anything: any course still opens by its address, like prerequisites (§3).
@@ -245,6 +245,43 @@ Course (e.g. Mathematics Specialist)
   The draft Methods tree is in `content/curriculum/methods/`: 79 skills (IDs `meth.<section>.<skill>`), 111 suggested-prerequisite edges, all within Methods. Skills per section: Counting and probability 6, Functions and graphs 8, Trigonometric functions 7, Exponential functions 4, Sequences and series 5, Introduction to differential calculus 9, Further differentiation 9, Integrals 9, Discrete random variables 6, The logarithmic function 8, Continuous random variables 4, Interval estimates 4. Sizes: Small 8, Medium 34, Large 25, Cornerstone 12 (§3.2).
 - **Methods stays Methods.** Methods skills, subsections, tutorials and questions use only Methods syllabus content. Harder Methods questions get harder through insight and multi-step reasoning, not Specialist techniques (no integration by substitution beyond f(ax − b), no complex numbers, no proof by induction). The build checks that every link from a Specialist skill to a Methods dot point names a version and dot point that exist.
 
+- **Chemistry sections**. Sources: Year 11 syllabus for teaching from 2026; Year 12 syllabus for teaching from January 2024.
+
+  | Unit | Section | Hours | Dot points |
+  |---|---|---|---|
+  | 1 | 1.1 Properties and structure of atoms | 15 | 10 |
+  | 1 | 1.2 Properties and structure of materials | 25 | 21 |
+  | 1 | 1.3 Chemical reactions: reactants, products and energy change | 15 | 6 |
+  | 2 | 2.1 Intermolecular forces and gases | 20 | 7 |
+  | 2 | 2.2 Aqueous solutions and acidity | 20 | 9 |
+  | 2 | 2.3 Rates of chemical reactions | 15 | 6 |
+  | 3 | 3.1 Chemical equilibrium systems | 18 | 11 |
+  | 3 | 3.2 Acids and bases | 19 | 11 |
+  | 3 | 3.3 Oxidation and reduction | 18 | 13 |
+  | 4 | 4.1 Properties and structure of organic materials | 30 | 19 |
+  | 4 | 4.2 Chemical synthesis | 25 | 11 |
+
+  The draft Chemistry tree is in `content/curriculum/chemistry/`: 74 skills, 102 suggested-prerequisite edges. Skills per section: Properties and structure of atoms 5, Properties and structure of materials 11, Chemical reactions 5, Intermolecular forces and gases 6, Aqueous solutions and acidity 8, Rates of chemical reactions 4, Chemical equilibrium systems 4, Acids and bases 7, Oxidation and reduction 7, Properties and structure of organic materials 11, Chemical synthesis 6. Sizes: Small 13, Medium 37, Large 15, Cornerstone 9 (§3.2).
+
+- **Physics sections**. Sources: Year 11 and Year 12 syllabuses for teaching from 2026.
+
+  | Unit | Section | Hours | Dot points |
+  |---|---|---|---|
+  | 1 | 1.1 Motion and forces | 33 | 17 |
+  | 1 | 1.2 Mechanical and thermal energy | 22 | 11 |
+  | 2 | 2.1 Waves | 15 | 6 |
+  | 2 | 2.2 Ionizing radiation and nuclear reactions | 22 | 17 |
+  | 2 | 2.3 Electrical forces and energy | 18 | 10 |
+  | 3 | 3.1 Static equilibrium and circular motion | 20 | 6 |
+  | 3 | 3.2 Gravity and motion | 22 | 8 |
+  | 3 | 3.3 Special relativity | 13 | 4 |
+  | 4 | 4.1 Electromagnetism | 25 | 17 |
+  | 4 | 4.2 Particle accelerators and mass-energy | 12 | 5 |
+  | 4 | 4.3 Quantum theory and cosmology | 18 | 15 |
+
+  The draft Physics tree is in `content/curriculum/physics/`: 70 skills, 82 suggested-prerequisite edges. Skills per section: Motion and forces 11, Mechanical and thermal energy 8, Waves 5, Ionizing radiation and nuclear reactions 9, Electrical forces and energy 5, Static equilibrium and circular motion 5, Gravity and motion 5, Special relativity 3, Electromagnetism 10, Particle accelerators and mass-energy 3, Quantum theory and cosmology 6. Sizes: Small 11, Medium 32, Large 14, Cornerstone 13 (§3.2).
+- **Science syllabuses aren't numbered**, so dot points count the Science Understanding points of a section in printed order, and the hours split each unit's 55 by judgment. Science Inquiry Skills and Science as a Human Endeavour have no skills of their own: questions in the skills they belong to cover them. The rules for writing both courses are in `docs/science-questions.md`.
+
 - The source PDFs live in a gitignored `content/syllabus/` folder. They are SCSA documents, so they aren't committed.
 - **One file per syllabus:** `content/curriculum/<course>/<version>.yaml` (e.g. `specialist/y11-2026.yaml`) records its source document, effective date, dot points and skills, and is the source of truth. Skill IDs don't depend on syllabus numbering. Syllabi change rarely and years apart, so each change is handled by hand when it arrives.
 
@@ -291,6 +328,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Every skill has a tutorial: a missing one is an error once the skill has practice questions, and a warning before that.
 - Each tutorial has 1–3 worked examples and stays within the length budget.
 - Glossary terms are defined exactly once across the course.
+- A link to a tutorial that isn't written is an error.
 
 ---
 
@@ -306,7 +344,7 @@ Every skill has a **size**, set in the curriculum file. Bigger skills are founda
 
 - There is **no maximum**: a skill that deserves more questions gets them.
 - "θ speed" scales K in the rating update (§5.1), so θ moves more slowly in bigger skills and each rank takes more questions to earn.
-- Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction. Methods' Cornerstones: conditional probability, solving quadratics and the discriminant, trigonometric equations, stationary points and curve sketching (Year 11), combining the differentiation rules, optimization (Year 12), the fundamental theorem, areas under and between curves, the binomial distribution, calculus with ln, normal probabilities and quantiles, and confidence intervals.
+- Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction. Methods' Cornerstones: conditional probability, solving quadratics and the discriminant, trigonometric equations, stationary points and curve sketching (Year 11), combining the differentiation rules, optimization (Year 12), the fundamental theorem, areas under and between curves, the binomial distribution, calculus with ln, normal probabilities and quantiles, and confidence intervals. Chemistry's: stoichiometry with masses and with solutions, intermolecular forces, Le Châtelier's principle, titrations, galvanic cells, organic reactions, empirical formulas and structures, and limiting reagents. Physics': uniform acceleration, Newton's laws, standing waves, circuits, static equilibrium, circular motion, projectiles, satellites, magnetic force, induction, charges in fields, the photoelectric effect and atomic spectra.
 - **First-order foundations that exams rarely test on their own** (counting principles, vectors as directed line segments, component form, logic, matrix arithmetic, 3D vector algebra, …) are **Small**, even though everything builds on them. Their questions stay; only the rank requirements drop.
 - The content build warns when a skill with questions is below its size's minimums.
 - **Geometry is mostly written proofs.** In every Geometry skill (logic, proof methods and the circle theorems), at least 55% of practice questions are written (rubric-marked, §10). The auto-marked questions stay for quick checks. Written questions name their rubric dimensions as response skills (§5.6): Proof for structure, Reasoning for deductive steps, Clarity and Precision for the write-up.
@@ -371,6 +409,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
   | 90–100% | Tier 4 | Tier 5 |
 
   The other course follows from the one-tier shift (e.g. a 95% Methods mark: Methods Tier 5, Specialist Tier 4). A **Year 10** mark starts **one tier lower** (never below Tier 1).
+- **Chemistry and Physics** start at Tier 3: a maths mark says little about them, and θ moves quickly at first.
 - On first opening a skill, θ is set to the **floor of the starting tier's band** (e.g. Tier 4 → 1550) and then updates at normal speed. There is no per-skill tier chooser.
 - At any time the student can **drop a tier**. This is a **non-destructive selection shift**: θ, rank and gates are untouched, and question selection (§5.7) targets the tier below the one θ currently sits in. The student can switch it off at any time. θ keeps updating normally, and easier questions naturally give smaller gains.
 - Placement sets θ only. **Gate counts start at zero**, so placement alone never grants a rank.
@@ -439,7 +478,7 @@ Alongside content skills, every student has **response skills**, each with its o
 | Response skill | Tag when the question… |
 |---|---|
 | Every question | has at least one response skill |
-| Calculation | has a computed answer (anything but MCQ or multi-select) |
+| Calculation | has a computed answer (anything but MCQ, multi-select, a chemical formula or a chemical equation) |
 | Synthesis | is cross-skill (has secondary skills), or combines several results at Tier 4–5 |
 | Rubric dimensions | each rubric criterion's dimension is also listed in `responseSkills` |
 | Reasoning | needs a chain of deductions: choosing which result applies and justifying each step (angle chasing with reasons, case analysis, complements, logical deduction) |
@@ -527,7 +566,12 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | MCQ / multi-select | Exact set match |
 | Feature-entry | Graphical answers expressed as features: one labeled box per feature (asymptote equations, intercepts, turning points, locus equations), each a set of equations, points or values in any order, with **None** for a feature the graph doesn't have. All must be right; after the part ends, each box shows right or wrong |
 | Multi-part | (a)(b)(c) composed of the above, each part auto-marked |
+| Quantity | Science: a decimal or scientific notation with significant figures and any equivalent unit (§9.2) |
+| Chemical formula | Typed as text (`Fe^3+`, `CuSO4·5H2O`) with a typeset preview. The atoms, charge and the order they are written in must match |
+| Chemical equation | Typed as text (`2H2 + O2 -> 2H2O`): the right species, balanced in atoms and charge, in the lowest whole numbers, in any order. State symbols and the kind of arrow count only when the question asks |
 | Proof / free-response | LLM rubric marking (§10) |
+
+**Organic salts are written with the metal last** (CH₃COONa, not NaCH₃COO), in formulas and in equations: the other way gets "Write the metal last in an organic salt".
 
 In every type, a digit followed by e means a multiple of e, never scientific notation: 3e − 2 is 3e − 2, not 0.03.
 
@@ -769,6 +813,13 @@ Numeric answers also take:
 - **`rounding`**: `probability` (4 decimal places), `regression` (3) or `money` (always exactly 2, an optional $ in front); without it, 2. **`places`** sets them when the question names its own ("to 1 decimal place"); the key is then the exact value (tan⁻¹ 4 in degrees, not 76.0). An exact form always counts (13/2, 5 + 3√3/2). A decimal counts when it's the exact value written as it is (6.5; 6.50 gets "Leave off the trailing zeros"), or, when the value needs rounding, the key rounded to exactly those places (7.60 for 7.598…; 7.6 or 7.598 gets "Round to 2 decimal places"). Money not at 2 places gets "Give money to 2 decimal places". `form: [exact]` still turns decimals away, `sigFigs` replaces this rule, and a key with a `tolerance` (an older hand-rounded key) is compared by value alone.
 - **`unit`**: the answer must end with it (`m`, `cm^2`, `h`, `km/h`, `°`). Written as symbol or word, plain or in \mathrm or \text (6.5m, 6.5 m, 6.5 metres, 60 km h⁻¹). Units aren't converted. A right value with no unit gets "Include the units"; another unit gets "Give the answer in meters"; both use an attempt, as a WACE marker would take the point.
 
+- **`sigFigs`**: the number of significant figures, read from the answer as written, scientific notation included. A right value with the wrong number of figures gets "Give the answer to 3 significant figures". Zeros at the end of a whole number may count, so 1500 passes as 2, 3 or 4 figures.
+- **`workOutSigFigs`**: the question says "to the appropriate number of significant figures", and the student works out how many. The message is "Check the number of significant figures", which never names the number, and 1500 counts as 4 figures.
+- **`anyUnit`** (with `unit`): any equivalent unit is right (0.500 kJ for 500 J, 9.80 m s⁻² for 9.80 N kg⁻¹), in any usual notation, with SI prefixes. A right value with no unit gets "Include the units"; a unit of another quantity gets "Check the units".
+- With `sigFigs`, `tolerance` is the relative slack for rounding along the way, and the key is given to at least one more figure than the answer (`verify` checks it).
+
+**Chemistry answers** (`type: formula`, `type: chemical-equation`) have these messages: "The equation isn't balanced", "Use the lowest whole numbers", "Include the state symbols", "Check the state symbols", "Check the arrow", "Write the metal last in an organic salt", "Right atoms, but write the formula the usual way". All use an attempt. The build rejects a key that doesn't balance, isn't in the lowest whole numbers or writes an organic salt metal first, so these parts need no `verify`. Content writes chemistry as `$\ce{…}$`.
+
 ### 9.3 Parameterized questions
 - **Runtime templates:** parameter ranges plus constraints. The client instantiates random values and computes the key and checker in JS. Used for simple arithmetic-type items, mostly Tiers 1–2.
 - **Pre-generated variants (the default):** concrete variants are written into the question file (about 8–12 per numeric question), each SymPy-verified, and the build renders every variant's figure. A variant may carry its own figure coordinates (parameters starting with `_`, such as `_A: '1.2, -0.8'` and `_view`, used as `A: [{{_A}}]` in the figure; verify code never receives them), so a figure always matches its numbers. Numeric geometry questions have 5 variants each. Chosen over random values per serve: every served instance is checked before it ships, figures stay accurate, and serving, marking and storage only ever handle a variant number. Revisit if logs show students meeting repeats often.
@@ -821,6 +872,7 @@ Word problems change their story each time, not just their numbers, so they don'
   - It penalizes imprecise language and notation according to the rubric dimensions.
   - When in doubt, it does not award the mark.
 - **Line-by-line check first.** Before any verdict the marker lists every false or unjustified statement in the work (`errors`: part, quote, problem), including a proof that never states what it was asked to prove. A part with any listed error isn't complete, even if errors cancel and the last line is right.
+- **Science answers** are marked by the same marker with rules of their own, chosen by the question's course. Chemistry: every line of a calculation needs a clear subject (n(NaOH) = …), the mole ratio must be shown, and exact terms are needed. Physics: the relationship comes before the numbers, and vectors need a direction. Both: units on final values, 3 significant figures, and explanations that link cause to effect.
 - **Any valid method.** A part judged complete gets every criterion in full. Otherwise each criterion is met by the step in the student's own method that serves the same purpose (different origin, base vectors, theorem…); points are lost only for listed errors and missing steps, and an error loses points once, where it happens: a later step that correctly applies a valid method to the student's own earlier result keeps its points (follow-through), unless the error made it trivial. Rubric criteria name their purpose and give the model solution's way as an example.
 
 ### 10.2 Providers and transport
@@ -911,7 +963,7 @@ Language rules for every question and solution:
 2. **Constraint checks:** schema validation, form-rule sanity, diagram spec validity, and the trig simultaneous-equation constraints (§9.3).
 3. **Owner review** in git/PR.
 
-There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss. The one exception is the questions and tutorials written by scheduled runs in December 2026 (Methods, then extra questions for both courses): a separate run solves and reviews them before the owner does (`docs/methods-queue/README.md`).
+There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss. The one exception is the questions and tutorials written by scheduled runs in December 2026 (Methods, Chemistry and Physics, then extra questions for Methods and Specialist): a separate run solves and reviews them before the owner does (`docs/methods-queue/README.md`).
 
 Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for clarity: each explanation should be followable by a student meeting the topic for the first time.
 
@@ -2259,7 +2311,7 @@ netlify/               redirect page for the old Netlify address
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
 | 3: Competitive play | Frontline on three hand-made maps with chat and server-resolved orders: Campaign, the main mode (growing cities, a tech tree, alliances, push notifications), and Live, the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
-| 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
+| 5: Chemistry, Physics | Answer types and skill trees (done); tutorials and questions (`docs/science-questions.md`) |
 | 6: Native apps | Capacitor iOS/Android builds |
 
 ---
@@ -2294,5 +2346,3 @@ netlify/               redirect page for the old Netlify address
 **To tune when the economy ships**
 - Lemma rates, institute and Conjecture costs and outputs, and the Time Warp (against the calibration targets in §13.3, including Rank-into-Rank after about 1.5 years of 1.5 hours a day, with bought packs), theorem costs and effects, corollary sizes, Axiom thresholds, pack sources, odds, pity (80 packs) and shop prices, per-era pack prices, and the staff-slot schedule (copies per extra slot and the cap, §13.3) (§13), so that an era set takes weeks, not days, and the whole collection stays a long-term goal.
 
-**Owner to specify later**
-- **Science answer types** (before Phase 5): unit-aware numeric answers, significant-figure rules, chemical formula and equation input, balanced-equation checking.

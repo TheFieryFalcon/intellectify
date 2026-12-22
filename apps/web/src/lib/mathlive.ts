@@ -238,7 +238,17 @@ export function fieldKey(el: MathfieldEl, e: KeyboardEvent): boolean {
     e.stopPropagation();
     return true;
   };
-  if (el.mode !== "latex") return e.key === "Escape" ? stop() : false;
+  if (el.mode !== "latex") {
+    if (/^\d$/.test(e.key) && powerOfTen(el)) {
+      // MathLive leaves a power after one digit, so "10^15" would read 10¹5.
+      stop();
+      el.executeCommand("moveToPreviousChar");
+      insertLatex(el, e.key);
+      el.executeCommand("moveAfterParent");
+      return true;
+    }
+    return e.key === "Escape" ? stop() : false;
+  }
   const cmd = typedCommand(el);
   if (!cmd) return false;
   if ((e.key === "Tab" && !e.shiftKey) || e.key === "Enter") {
@@ -256,6 +266,13 @@ export function fieldKey(el: MathfieldEl, e: KeyboardEvent): boolean {
   }
   return false;
 }
+
+/** Whether the caret is just after a power of 10, such as 10^1. */
+function powerOfTen(el: MathfieldEl): boolean {
+  const mf = el as MathfieldEl & { position: number; selectionIsCollapsed: boolean; getValue: (from: number, to: number, format?: string) => string };
+  return mf.selectionIsCollapsed && /(?:^|[^\d.])10\^(?:\d|\{-?\d+\})$/.test(mf.getValue(0, mf.position, "latex"));
+}
+
 /** Ctrl+Alt+S reads a field's maths aloud (SPEC §16.6). Call once the element has upgraded. */
 export function addReadAloud(el: MathfieldEl) {
   const mf = el as MathfieldEl & { keybindings?: object[] };

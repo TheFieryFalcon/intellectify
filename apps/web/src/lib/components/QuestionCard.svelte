@@ -15,6 +15,7 @@
   import { partRating } from "@intellectify/content/schema";
   import { answerHint, type PartResult } from "$lib/practice";
   import Markdown from "./Markdown.svelte";
+  import ChemField from "./ChemField.svelte";
   import MathField from "./MathField.svelte";
   import MathKeypad from "./MathKeypad.svelte";
   import type { Key } from "$lib/keypad";
@@ -52,6 +53,7 @@
   /** `tried`: wrong answers already given to this part (Iterate Mode), so repeating one uses no attempt. */
   type PartState = { answer: string; choice: string[]; features: string[]; none: boolean[]; attempts: number; solvedOn: number | null; done: boolean; message: string | null; marks: boolean[] | null; tried: string[] };
   const isChoice = (spec: AnswerSpec | undefined) => spec?.type === "mcq" || spec?.type === "multi-select";
+  const isChem = (spec: AnswerSpec | undefined) => spec?.type === "formula" || spec?.type === "chemical-equation";
   const featuresOf = (spec: AnswerSpec | undefined) => (spec?.type === "features" ? spec.features : null);
   const fresh = (q: QuestionT, before?: string[]): PartState[] =>
     q.parts.map((p, i) => {
@@ -176,7 +178,7 @@
   /** Answer boxes by "part" or "part.feature". */
   let fields = $state<Record<string, MathField | undefined>>({});
   let active = $state("0");
-  const typed = $derived(question.parts.some((p) => !isChoice(p.answer)));
+  const typed = $derived(question.parts.some((p) => !isChoice(p.answer) && !isChem(p.answer)));
   const boxes = $derived(
     question.parts.flatMap((p, i) => (isChoice(p.answer) ? [] : (featuresOf(p.answer as AnswerSpec | undefined)?.map((_, j) => `${i}.${j}`) ?? [`${i}`]))),
   );
@@ -311,6 +313,9 @@
                 </div>
               {/each}
             </div>
+          {:else if isChem(p.answer)}
+            <ChemField bind:value={st.answer} equation={p.answer?.type === "chemical-equation"} disabled={st.done} label="Answer{question.parts.length > 1 ? ` to part ${p.id}` : ''}" onsubmit={check} onfocus={() => (active = `${i}`)} />
+            {#if answerHint(p.answer) && !st.done}<p class="field-hint">{answerHint(p.answer)}</p>{/if}
           {:else}
             <MathField bind:this={fields[`${i}`]} bind:value={st.answer} disabled={st.done} label="Answer{question.parts.length > 1 ? ` to part ${p.id}` : ''}" onsubmit={check} onfocus={() => (active = `${i}`)} />
             {#if answerHint(p.answer) && !st.done}<p class="field-hint">{answerHint(p.answer)}</p>{/if}

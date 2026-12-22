@@ -118,6 +118,35 @@ Feedback: one or two short sentences per criterion, written to the student ("You
 
 Reply with JSON only, matching the schema: first the "errors" list, then one "complete" entry per part, using the part ids given in the rubric (e.g. "a"), then one entry per rubric criterion, using the criterion ids exactly as given.`;
 
+const TERMS = `- Terminology is marked. Where a criterion is about precision or an explanation, the exact scientific term is needed: a vague or everyday word ("the ions move better", "it breaks", "force" for "energy") doesn't earn it. A wrong term is an error in "errors", even if the idea can be guessed.
+- An explanation must give the cause and link it to the effect. Restating the observation or the question earns nothing.
+- Units and significant figures are marked where the rubric mentions them, and a final value with no unit is not complete. Final answers have 3 significant figures unless the question says otherwise. Zeros at the end of a whole number may count, so 660 is fine as 3 significant figures.
+- "Judge only the mathematics" and "routine algebra" above mean: judge the science and its working, and only arithmetic may be skipped.`;
+
+/** What a science marker holds an answer to beyond the shared rules (SPEC §10.1), by skill prefix. */
+const SCIENCE: Record<string, { subject: string; rules: string }> = {
+  chem: {
+    subject: "chemistry",
+    rules: `Chemistry rules (these win over the rules above where they differ):
+${TERMS}
+- Calculations: every line needs a clear subject naming the quantity and the substance, such as n(NaOH) = cV = 0.100 × 0.0250 = 2.50 × 10⁻³ mol. A bare number or an expression with no subject doesn't meet a criterion about working or clarity, and a part whose working has no subjects is not complete. Any clear naming is fine: n(HCl), n of HCl, "moles of HCl".
+- The mole ratio must be stated or shown, such as n(CO₂) = 2 × n(C₂H₆). In a limiting reagent question the comparison that decides it must be shown.
+- Chemical equations must be balanced, with correct formulas and charges. State symbols matter only when the question or rubric asks for them.
+- Name particles exactly: atoms, ions, molecules, electrons and the forces between them are not interchangeable.`,
+  },
+  phys: {
+    subject: "physics",
+    rules: `Physics rules (these win over the rules above where they differ):
+${TERMS}
+- Calculations: the relationship used must be written before numbers go in, and vector answers need a direction.`,
+  },
+};
+
+const systemFor = (q: QuestionT): string => {
+  const science = SCIENCE[q.skills.primary.split(".")[0]!];
+  return science ? `${SYSTEM.replace("senior mathematics examiner", `senior ${science.subject} examiner`)}\n\n${science.rules}` : SYSTEM;
+};
+
 const APPEAL = `This is an APPEAL of an earlier marking. You are given the earlier verdict and the student's argument.
 - Re-mark the original response from scratch against the rubric, applying the same rules.
 - Change a criterion only if the argument identifies a concrete error in the earlier marking (for example, a step the marker overlooked that is genuinely present in the original response). Persuasive, emotional or vague arguments do not move the mark.
@@ -143,7 +172,7 @@ export function markingMessages(q: QuestionT, answers: Record<string, string>, a
     sections.push(fence("earlier_verdict", `${prev}\nOverall: ${appeal.previous.feedback}`), fence("appeal_argument", appeal.argument.slice(0, MAX_ARGUMENT)));
   }
   return [
-    { role: "system", content: appeal ? `${SYSTEM}\n\n${APPEAL}` : SYSTEM },
+    { role: "system", content: appeal ? `${systemFor(q)}\n\n${APPEAL}` : systemFor(q) },
     { role: "user", content: sections.join("\n\n") },
   ];
 }
@@ -162,7 +191,7 @@ export const repairLatex = (s: string) => s.replace(/\t/g, "\\t").replace(/\f/g,
 export const COMPLETE_FEEDBACK = "Met: your argument is complete and correct, so this is covered by your own method.";
 
 /** The summary when an answer is complete and correct but the marker's own marks didn't agree. */
-export const COMPLETE_SUMMARY = "Complete and correct: full points for a valid proof by your own method.";
+export const COMPLETE_SUMMARY = "Complete and correct: full points for a valid answer by your own method.";
 
 export function scoreMarking(q: QuestionT, reply: unknown, model: string, at = Date.now()): MarkResult {
   const raw = (typeof reply === "string" ? JSON.parse(reply) : reply) as { criteria?: unknown; feedback?: unknown; complete?: unknown };
@@ -446,7 +475,7 @@ export const MAX_IMAGE_DATA_URL = 4_000_000;
 export const MAX_IMAGES = 6;
 export const MAX_IMAGES_TOTAL = 5_500_000;
 
-const TRANSCRIBE = `You transcribe photos of a student's handwritten mathematics into text.
+const TRANSCRIBE = `You transcribe photos of a student's handwritten mathematics, chemistry or physics into text.
 
 - The photos are pages of one answer, in order: transcribe them in that order as one continuous answer.
 - A page may be rotated or photographed at an angle: read it the right way up.

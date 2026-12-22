@@ -3,6 +3,8 @@ import { evaluate, EvalError, freeSymbols, type Scope } from "./evaluate.js";
 import { checkForm, type FormRule } from "./forms.js";
 import { IntervalError, parseSet, sameSet, type Notation } from "./interval.js";
 import { args, head, listElements, matrixRows, parseLatex, ParseError, unwrap, type MathJson } from "./parse.js";
+import { ChemError, compareEquations, compareFormulas, parseChemEquation, parseChemFormula, type ChemVerdict } from "./chem.js";
+import { readNumber, readUnit, sameDim } from "./quantity.js";
 import { splitUnit, unitName } from "./units.js";
 
 /** How each variable is sampled for numeric equivalence. */
@@ -35,7 +37,15 @@ export type AnswerSpec =
       places?: number;
       /** The answer must end with this unit ("m", "km/h"); the key is in it. */
       unit?: string;
+      /** Science: any equivalent unit counts (0.5 kJ for 500 J), and scientific notation is read. */
+      anyUnit?: boolean;
+      /** The student has to work out how many significant figures: `sigFigs` is never named in a message. */
+      workOutSigFigs?: boolean;
     })
+  /** A chemical formula, typed as text (Fe^3+, CuSO4·5H2O). `accept`: other ways to write it. */
+  | { type: "formula"; key: string; accept?: string[] }
+  /** A balanced chemical equation, typed as text. `states` and `arrow`: also check state symbols, and → against ⇌. */
+  | { type: "chemical-equation"; key: string; states?: boolean; arrow?: boolean }
   | (Common & { type: "expression"; key: string; vars?: Vars; samples?: number; upToConstant?: boolean })
   | (Common & { type: "equation"; key: string; vars?: Vars; samples?: number })
   | (Common & { type: "vector"; key: string[]; vars?: Vars })
@@ -191,12 +201,6 @@ function equivalentEquation(student: MathJson, key: MathJson, vars: Vars, tol = 
   return compared > 0;
 }
 
-const sigFigsOf = (latex: string): number | null => {
-  const m = latex.trim().match(/^-?(\d+)(?:\.(\d+))?$/);
-  if (!m) return null;
-  const digits = (m[1]! + (m[2] ?? "")).replace(/^0+/, "");
-  return digits.length || 1;
-};
 
 type NumericSpec = Extract<AnswerSpec, { type: "numeric" }>;
 
@@ -255,6 +259,78 @@ function checkWithUnit(spec: NumericSpec & { unit: string }, answer: string): Ve
   return checkAnswer(bare, value);
 }
 
+const SIG_FIGS = (spec: NumericSpec): Verdict => ({
+  correct: false,
+  reason: "form",
+  message: spec.workOutSigFigs ? "Check the number of significant figures" : `Give the answer to ${spec.sigFigs} significant figures`,
+});
+
+/**
+ * A decimal or scientific-notation answer, with significant figures, a unit that may be any equivalent one, or both.
+ * `tolerance` (relative) allows for rounding part of the way through.
+ */
+function checkQuantity(spec: NumericSpec, answer: string): Verdict {
+  const given = readNumber(answer);
+  if (!given) return spec.sigFigs !== undefined ? SIG_FIGS(spec) : { correct: false, reason: "unreadable", message: "Give a decimal or scientific notation" };
+  const key = evaluate(typeof spec.key === "number" ? spec.key : parseLatex(spec.key)).re;
+  const close = (k: number): boolean => {
+    const step = spec.sigFigs === undefined ? 0 : 10 ** (Math.floor(Math.log10(Math.abs(k) || 1) + 1e-12) - spec.sigFigs + 1);
+    return Math.abs(given.value - k) <= Math.max(step / 2, (spec.tolerance ?? 0) * Math.abs(k)) + 1e-9 * Math.abs(k) + (k === 0 ? 1e-12 : 0);
+  };
+  let right: boolean;
+  let unitMessage: string | null = null;
+  if (!spec.unit) {
+    if (given.rest) return { correct: false, reason: "unreadable", message: "Give the number alone" };
+    right = close(key);
+  } else if (!given.rest) {
+    right = close(key);
+    unitMessage = "Include the units";
+  } else {
+    const want = readUnit(spec.unit)[0];
+    if (!want) throw new Error(`unknown unit ${spec.unit}`);
+    const same = readUnit(given.rest).filter((u) => sameDim(u, want));
+    if (same.length) right = same.some((u) => close((key * want.factor) / u.factor));
+    else {
+      right = close(key);
+      unitMessage = "Check the units";
+    }
+  }
+  if (!right) return WRONG;
+  if (unitMessage) return { correct: false, reason: "form", message: unitMessage };
+  if (spec.sigFigs !== undefined) {
+    const [few, most] = given.sigFigs;
+    // 1500 may stand for 3 figures when the question names 3, but not when working them out is the point.
+    if (spec.workOutSigFigs ? most !== spec.sigFigs : spec.sigFigs < few || spec.sigFigs > most) return SIG_FIGS(spec);
+  }
+  return { correct: true };
+}
+
+const CHEM_MESSAGES: Record<Exclude<ChemVerdict, "ok" | "wrong">, string> = {
+  unbalanced: "The equation isn't balanced",
+  "not-lowest": "Use the lowest whole numbers",
+  "states-missing": "Include the state symbols",
+  "states-wrong": "Check the state symbols",
+  arrow: "Check the arrow",
+  "metal-last": "Write the metal last in an organic salt",
+};
+
+function checkChemistry(spec: Extract<AnswerSpec, { type: "formula" | "chemical-equation" }>, answer: string): Verdict {
+  try {
+    if (spec.type === "formula") {
+      const v = compareFormulas(parseChemFormula(answer), parseChemFormula(spec.key), spec.accept?.map(parseChemFormula));
+      return v === "ok" ? { correct: true } : v === "wrong" ? WRONG : { correct: false, reason: "form", message: v === "metal-last" ? CHEM_MESSAGES[v] : "Right atoms, but write the formula the usual way" };
+    }
+    const key = parseChemEquation(spec.key);
+    const v = compareEquations(parseChemEquation(answer), key, spec);
+    // A key with a fraction (a thermochemical equation) fixes the amounts themselves.
+    if (v === "not-lowest" && [...key.left, ...key.right].some((s) => s.n[1] !== 1)) return WRONG;
+    return v === "ok" ? { correct: true } : v === "wrong" ? WRONG : { correct: false, reason: "form", message: CHEM_MESSAGES[v] };
+  } catch (err) {
+    if (err instanceof ChemError) return { correct: false, reason: "unreadable", message: err.message };
+    throw err;
+  }
+}
+
 /** Check a student's answer (LaTeX, or option IDs for MCQ) against a spec. */
 export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdict {
   if (spec.type === "mcq") return answer === spec.key ? { correct: true } : WRONG;
@@ -265,6 +341,8 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
   if (spec.type === "features") return checkFeatures(spec.features, splitFeatures(answer)).every(Boolean) ? { correct: true } : WRONG;
   if (typeof answer !== "string") return WRONG;
   if (spec.type === "interval") return checkInterval(spec, answer);
+  if (spec.type === "formula" || spec.type === "chemical-equation") return checkChemistry(spec, answer);
+  if (spec.type === "numeric" && (spec.anyUnit || (spec.sigFigs !== undefined && !spec.unit))) return checkQuantity(spec, answer);
   if (spec.type === "numeric" && spec.rounding === "money") answer = answer.replace(/^\s*\\?\$\s*/, "");
   if (spec.type === "numeric" && spec.unit) return checkWithUnit(spec as NumericSpec & { unit: string }, answer);
 
@@ -283,14 +361,6 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
       const unknown = unknownSymbolVerdict(student, allowed);
       if (unknown) return unknown;
       const key = typeof spec.key === "number" ? spec.key : parseLatex(spec.key);
-      if (spec.sigFigs !== undefined) {
-        const sf = sigFigsOf(answer);
-        if (sf !== spec.sigFigs) return { correct: false, reason: "form", message: `Give the answer to ${spec.sigFigs} significant figures` };
-        const k = evaluate(key);
-        const s = evaluate(student);
-        const unit = Math.pow(10, Math.floor(Math.log10(Math.abs(k.re) || 1)) - spec.sigFigs + 1);
-        return Math.abs(s.re - k.re) <= unit / 2 + 1e-12 ? formMsg() : WRONG;
-      }
       return checkDecimal(spec, answer, student, key, formMsg);
     }
 

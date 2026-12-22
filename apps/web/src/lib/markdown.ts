@@ -1,5 +1,6 @@
 import { mapDiagrams, renderDiagram } from "@intellectify/content/diagram";
 import katex from "katex";
+import "katex/contrib/mhchem"; // \ce{…} in Chemistry (SPEC §9.2)
 import { marked } from "marked";
 
 /**

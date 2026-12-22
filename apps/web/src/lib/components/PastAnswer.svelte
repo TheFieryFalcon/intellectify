@@ -5,6 +5,7 @@
   import { loadIndexedQuestion, loadQuestionIndex, loadWords, type QuestionT } from "$lib/content";
   import type { HistoryEntry } from "$lib/history";
   import { reserve } from "$lib/practice";
+  import { chemLatex } from "@intellectify/checker";
   import { markingFor } from "$lib/marking.svelte";
   import { session } from "$lib/session.svelte";
 
@@ -38,6 +39,10 @@
     if (part.answer?.type === "features") {
       const lines = given.split("\n");
       return part.answer.features.map((f, j) => `${f.label}: ${lines[j] === "none" || !lines[j] ? "None" : "$" + lines[j] + "$"}`).join("  \n");
+    }
+    if (part.answer?.type === "formula" || part.answer?.type === "chemical-equation") {
+      const tex = chemLatex(given);
+      return tex ? "$" + tex + "$" : given;
     }
     return "$" + given + "$";
   }
