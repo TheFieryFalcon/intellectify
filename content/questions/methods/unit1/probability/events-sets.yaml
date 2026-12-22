@@ -1,0 +1,413 @@
+# Events and set notation: sample spaces, complement, intersection, union, mutually exclusive events (1.1.4 to 1.1.6).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.events-sets.spinner-total
+  title: "Listing a Total from Two Spins"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Sample spaces and events"
+  rating: 1090
+  responseSkills: { calculation: 1060, reading: 1090 }
+  stem: |
+    A spinner has sectors numbered 1, 2, 3 and 4. It is spun twice, and each outcome is written as a pair (first spin, second spin). List every outcome in the event "the two numbers add to 6".
+  parts:
+    - id: a
+      answer: { type: set, element: point, key: ['(2, 4)', '(3, 3)', '(4, 2)'] }
+  solution: |
+    Go through the first spin in order. A first spin of 1 would need a 5, which isn't on the spinner. A first spin of 2 needs a 4, 3 needs a 3, and 4 needs a 2.
+
+    The event is $\{(2, 4), (3, 3), (4, 2)\}$. The outcomes $(2, 4)$ and $(4, 2)$ are different, because the spins happen in a different order.
+  verify: |
+    def answers():
+        return {"a": [Tuple(i, j) for i in range(1, 5) for j in range(1, 5) if i + j == 6]}
+
+- id: meth.probability.events-sets.a-but-not-b
+  title: "Outcomes in One Event but Not the Other"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1130
+  responseSkills: { calculation: 1100, reading: 1130 }
+  stem: |
+    A card is taken from a set of ten cards numbered 1 to 10. $A$ is the event "the number is even" and $B$ is the event "the number is greater than 6". List every outcome in $A \cap \overline{B}$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['2', '4', '6'] }
+  solution: |
+    $A = \{2, 4, 6, 8, 10\}$ and $\overline{B} = \{1, 2, 3, 4, 5, 6\}$, the numbers that aren't greater than 6. The outcomes in both are $A \cap \overline{B} = \{2, 4, 6\}$.
+  verify: |
+    def answers():
+        return {"a": [k for k in range(1, 11) if k % 2 == 0 and not k > 6]}
+
+- id: meth.probability.events-sets.exclusive-card-events
+  title: "Which Card Events Are Mutually Exclusive?"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Mutually exclusive events"
+  rating: 1190
+  responseSkills: { reasoning: 1190, reading: 1180 }
+  stem: |
+    One card is taken from a standard deck of 52 cards. (Hearts and diamonds are red, and clubs and spades are black. The picture cards are the jacks, queens and kings.) Select every pair of events that is mutually exclusive.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The card is a heart; the card is a spade' }
+        - { id: b, text: 'The card is a heart; the card is a king' }
+        - { id: c, text: 'The card is red; the card is a club' }
+        - { id: d, text: 'The card is a picture card; the card is an ace' }
+        - { id: e, text: 'The card is black; the card is a queen' }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    Two events are mutually exclusive when no single card belongs to both.
+
+    - No card is both a heart and a spade: mutually exclusive.
+    - The king of hearts is both a heart and a king: not mutually exclusive.
+    - Clubs are black, so no card is both red and a club: mutually exclusive.
+    - An ace isn't a jack, queen or king: mutually exclusive.
+    - The queen of spades is both black and a queen: not mutually exclusive.
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.events-sets.only-one-subject
+  title: "Studying One Subject but Not the Other"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1290
+  responseSkills: { calculation: 1260, reading: 1290 }
+  words: { s1: subject, s2: subject }
+  variants:
+    - { n: 50, a: 28, b: 21, z: 9, u: 41, both: 8, v: 20 }
+    - { n: 60, a: 35, b: 24, z: 12, u: 48, both: 11, v: 24 }
+    - { n: 45, a: 25, b: 22, z: 6, u: 39, both: 8, v: 17 }
+    - { n: 80, a: 46, b: 37, z: 11, u: 69, both: 14, v: 32 }
+  stem: |
+    Of {{n}} students, {{a}} study {{s1}}, {{b}} study {{s2}} and {{z}} study neither. How many study {{s1}} but not {{s2}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    ${{n}} - {{z}} = {{u}}$ students study at least one of the two subjects.
+
+    Adding ${{a}} + {{b}}$ counts those who study both twice, so ${{a}} + {{b}} - {{u}} = {{both}}$ study both.
+
+    So ${{a}} - {{both}} = {{v}}$ study {{s1}} but not {{s2}}.
+  verify: |
+    def answers(n, a, b, z, u, both, v):
+        x = [k for k in range(n + 1) if k <= a and k <= b and (a - k) + (b - k) + k + z == n]
+        assert len(x) == 1
+        return {"a": a - x[0]}
+
+- id: meth.probability.events-sets.exactly-one-notation
+  title: "Writing Exactly One in Set Notation"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1290
+  responseSkills: { reading: 1290, reasoning: 1270 }
+  stem: |
+    $A$ and $B$ are events. Which expression is the event "exactly one of $A$ and $B$ happens"?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$A \cup B$' }
+        - { id: b, text: '$\overline{A \cap B}$' }
+        - { id: c, text: '$(A \cup \overline{B}) \cap (\overline{A} \cup B)$' }
+        - { id: d, text: '$(A \cap \overline{B}) \cup (\overline{A} \cap B)$' }
+      answer: { type: mcq, key: d }
+  solution: |
+    Exactly one happens when $A$ happens without $B$, which is $A \cap \overline{B}$, or $B$ happens without $A$, which is $\overline{A} \cap B$. Join these two with "or": $(A \cap \overline{B}) \cup (\overline{A} \cap B)$.
+
+    The others are different:
+    - $A \cup B$ includes both happening.
+    - $\overline{A \cap B}$ is "not both", which includes neither happening.
+    - $(A \cup \overline{B}) \cap (\overline{A} \cup B)$ contains the outcomes in both events and the outcomes in neither, and no others.
+
+- id: meth.probability.events-sets.four-tosses
+  title: "First Toss a Head or Exactly Two Heads"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Sample spaces and events"
+  rating: 1370
+  responseSkills: { calculation: 1340, reading: 1360, reasoning: 1360 }
+  stem: |
+    A coin is tossed 4 times, and each outcome is a list such as HTTH. $A$ is the event "the first toss is a head" and $B$ is the event "exactly two tosses are heads". Find $n(A \cup B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: 11 }
+  solution: |
+    There are $2^4 = 16$ outcomes.
+
+    - $n(A) = 8$, because the other three tosses can each go 2 ways: $2^3 = 8$.
+    - $B = \{HHTT, HTHT, HTTH, THHT, THTH, TTHH\}$, so $n(B) = 6$.
+    - $A \cap B = \{HHTT, HTHT, HTTH\}$, so $n(A \cap B) = 3$.
+
+    So $n(A \cup B) = 8 + 6 - 3 = 11$.
+  verify: |
+    from itertools import product
+    def answers():
+        return {"a": sum(1 for t in product("HT", repeat=4) if t[0] == "H" or t.count("H") == 2)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.events-sets.three-streaming-services
+  title: "Subscribers to Three Streaming Services"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Venn diagrams with three events"
+  rating: 1410
+  responseSkills: { calculation: 1370, reading: 1410, reasoning: 1390 }
+  stem: |
+    In a survey of 50 households, 22 subscribe to service $A$, 18 to service $B$ and 16 to service $C$. Of these, 8 subscribe to both $A$ and $B$, 7 to both $A$ and $C$, 5 to both $B$ and $C$, and 3 subscribe to all three.
+  parts:
+    - id: a
+      prompt: How many households subscribe to exactly one of the services?
+      marks: 3
+      rating: 1410
+      answer: { type: numeric, key: 25 }
+    - id: b
+      prompt: Find $n\left(\overline{A \cup B} \cap C\right)$.
+      marks: 1
+      rating: 1390
+      answer: { type: numeric, key: 7 }
+  solution: |
+    **(a)** Fill in a Venn diagram from the middle, starting with the 3 in all three.
+
+    - Exactly two: $A$ and $B$ only, $8 - 3 = 5$. $A$ and $C$ only, $7 - 3 = 4$. $B$ and $C$ only, $5 - 3 = 2$.
+    - Exactly one: $A$ only, $22 - 3 - 5 - 4 = 10$. $B$ only, $18 - 3 - 5 - 2 = 8$. $C$ only, $16 - 3 - 4 - 2 = 7$.
+
+    So $10 + 8 + 7 = 25$ households subscribe to exactly one.
+
+    **(b)** $\overline{A \cup B}$ is "neither $A$ nor $B$", so this is the number who subscribe to $C$ only, which is 7.
+  verify: |
+    def answers():
+        x = symbols("a b c ab ac bc", integer=True)
+        a, b, c, ab, ac, bc = x
+        t = 3
+        s = solve([ab + t - 8, ac + t - 7, bc + t - 5, a + ab + ac + t - 22, b + ab + bc + t - 18, c + ac + bc + t - 16], x)
+        assert s[a] + s[b] + s[c] + s[ab] + s[ac] + s[bc] + t <= 50
+        return {"a": s[a] + s[b] + s[c], "b": s[c]}
+
+- id: meth.probability.events-sets.complement-of-a-union
+  title: "The Complement of a Union"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1420
+  responseSkills: { reasoning: 1410, precision: 1400, proof: 1420 }
+  stem: |
+    $A$ and $B$ are events in a sample space $S$. A student claims that $\overline{A \cap B} = \overline{A} \cap \overline{B}$.
+  parts:
+    - id: a
+      prompt: Show that the claim isn't always true, using events from one roll of a die.
+      marks: 2
+      rating: 1340
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two specific events from one roll of a die, for which the claim fails (e.g. A = {2, 4, 6} and B = {4, 5, 6})", points: 1, dimension: reasoning }
+          - { id: check, description: "Works out both sides correctly and says they are different (e.g. {1, 2, 3, 5} and {1, 3})", points: 1, dimension: precision }
+    - id: b
+      prompt: Explain why $\overline{A \cap B} = \overline{A} \cup \overline{B}$ is true for all events $A$ and $B$.
+      marks: 3
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: left, description: "Says what it means for an outcome to be in the complement of A ∩ B (e.g. it isn't in both events)", points: 1, dimension: precision }
+          - { id: link, description: "Shows that this is the same as being outside A or outside B, or both", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the two sets have the same outcomes, with an argument that works for any A and B (e.g. it goes both ways, or covers all the regions of a Venn diagram)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $A = \{2, 4, 6\}$ and $B = \{4, 5, 6\}$. Then $A \cap B = \{4, 6\}$, so $\overline{A \cap B} = \{1, 2, 3, 5\}$. But $\overline{A} = \{1, 3, 5\}$ and $\overline{B} = \{1, 2, 3\}$, so $\overline{A} \cap \overline{B} = \{1, 3\}$. The two sets are different.
+
+    **(b)** An outcome is in $\overline{A \cap B}$ when it isn't in both $A$ and $B$. That happens exactly when it is missing from at least one of them, meaning it is outside $A$, or outside $B$, or outside both. Being outside $A$ or outside $B$ or both is what it means to be in $\overline{A} \cup \overline{B}$. So every outcome in one set is in the other, and the two sets are equal.
+
+- id: meth.probability.events-sets.rain-on-holiday
+  title: "Rain on a Holiday"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Mutually exclusive events"
+  rating: 1490
+  responseSkills: { calculation: 1450, reading: 1490, reasoning: 1480 }
+  words: { who: person }
+  variants:
+    - { r: 9, a: 7, b: 6, s: 13, t: 22, v: 11 }
+    - { r: 11, a: 9, b: 8, s: 17, t: 28, v: 14 }
+    - { r: 8, a: 7, b: 5, s: 12, t: 20, v: 10 }
+  stem: |
+    {{who}} kept a weather diary on holiday. Rain in the morning and rain in the afternoon never happened on the same day. It rained on {{r}} days. There were {{a}} mornings without rain and {{b}} afternoons without rain. How many days long was the holiday?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Let the holiday be $d$ days long, with $M$ the set of days with a wet morning and $E$ the set of days with a wet afternoon. These are mutually exclusive, so $n(M) + n(E) = {{r}}$.
+
+    The dry mornings are the complement of $M$, so $d - n(M) = {{a}}$. In the same way, $d - n(E) = {{b}}$.
+
+    Add these two equations: $2d - \left(n(M) + n(E)\right) = {{s}}$, so $2d - {{r}} = {{s}}$. Then $2d = {{t}}$ and $d = {{v}}$.
+
+    The holiday was {{v}} days long.
+  verify: |
+    def answers(r, a, b, s, t, v):
+        found = [d for d in range(1, 100) for m in range(d + 1) if 0 <= r - m <= d - m and d - m == a and d - (r - m) == b]
+        assert len(found) == 1
+        return {"a": found[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.events-sets.all-three-clubs
+  title: "How Many Are in All Three?"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Venn diagrams with three events"
+  rating: 1560
+  responseSkills: { calculation: 1510, reading: 1530, reasoning: 1560, synthesis: 1540 }
+  words: { c1: club, c2: club, c3: club }
+  variants:
+    - { n: 60, a: 30, b: 28, c: 24, t: 82, y: 16, e: 22, f: 6, v: 3 }
+    - { n: 75, a: 41, b: 35, c: 32, t: 108, y: 19, e: 33, f: 14, v: 7 }
+    - { n: 48, a: 25, b: 22, c: 21, t: 68, y: 12, e: 20, f: 8, v: 4 }
+  stem: |
+    Each of {{n}} students belongs to at least one of three groups. The {{c1}} has {{a}} of them, the {{c2}} has {{b}} and the {{c3}} has {{c}}. Exactly {{y}} students belong to exactly two of the groups. How many belong to all three?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The separate overlaps aren't given, so work with the number of groups each student is in. Let $x$ students be in exactly one group and $z$ in all three.
+
+    Counting students: $x + {{y}} + z = {{n}}$.
+
+    Adding the three membership lists counts a student once for each group: $x + 2 \times {{y}} + 3z = {{a}} + {{b}} + {{c}} = {{t}}$.
+
+    Subtract the first equation from the second: ${{y}} + 2z = {{e}}$. So $2z = {{f}}$ and $z = {{v}}$.
+  verify: |
+    def answers(n, a, b, c, t, y, e, f, v):
+        x, z = symbols("x z")
+        s = solve([x + y + z - n, x + 2 * y + 3 * z - (a + b + c)], [x, z])
+        assert s[x] >= 0
+        return {"a": s[z]}
+
+- id: meth.probability.events-sets.smallest-triple-overlap
+  title: "The Smallest Possible Triple Overlap"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Venn diagrams with three events"
+  rating: 1620
+  responseSkills: { calculation: 1540, reading: 1580, reasoning: 1620, synthesis: 1600 }
+  variants:
+    - { n: 100, a: 85, b: 78, c: 70, x: 15, y: 22, z: 30, s: 67, v: 33 }
+    - { n: 120, a: 100, b: 95, c: 90, x: 20, y: 25, z: 30, s: 75, v: 45 }
+    - { n: 80, a: 70, b: 61, c: 55, x: 10, y: 19, z: 25, s: 54, v: 26 }
+  stem: |
+    Of {{n}} people at a festival, {{a}} watched the first band, {{b}} watched the second and {{c}} watched the third. What is the smallest possible number of people who watched all three bands?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Look at who **missed** a band. The first band was missed by ${{n}} - {{a}} = {{x}}$ people, the second by ${{n}} - {{b}} = {{y}}$ and the third by ${{n}} - {{c}} = {{z}}$.
+
+    A person watched all three exactly when they missed none. The number who missed at least one band is at most ${{x}} + {{y}} + {{z}} = {{s}}$, so at least ${{n}} - {{s}} = {{v}}$ people watched all three.
+
+    This can happen: it does when nobody misses more than one band, so that the three groups who missed a band are mutually exclusive. The smallest possible number is {{v}}.
+  verify: |
+    def answers(n, a, b, c, x, y, z, s, v):
+        # Smallest overlap of the first two, then of that with the third.
+        # Every value from the smallest to the largest overlap is possible, so take the best over all of them.
+        best = min(max(0, ab + c - n) for ab in range(max(0, a + b - n), min(a, b) + 1))
+        return {"a": best}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.probability.events-sets.exactly-one-of-each-pair
+  title: "Exactly One of Each Pair of Events"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Venn diagrams with three events"
+  rating: 1700
+  responseSkills: { calculation: 1620, reasoning: 1700, reading: 1660, synthesis: 1690 }
+  variants:
+    - { p: 14, q: 11, r: 9, t: 6, s: 34, h: 17, v: 23 }
+    - { p: 18, q: 15, r: 13, t: 5, s: 46, h: 23, v: 28 }
+    - { p: 21, q: 16, r: 19, t: 8, s: 56, h: 28, v: 36 }
+  stem: |
+    $A$, $B$ and $C$ are events in a sample space.
+
+    - {{p}} outcomes are in exactly one of $A$ and $B$.
+    - {{q}} outcomes are in exactly one of $B$ and $C$.
+    - {{r}} outcomes are in exactly one of $A$ and $C$.
+    - {{t}} outcomes are in all three events.
+
+    Find $n(A \cup B \cup C)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    There isn't enough information to find each region of the Venn diagram, so ask how often each kind of outcome is counted in the first three facts.
+
+    - An outcome in exactly one event, say only $A$, is in exactly one of $A$ and $B$, and in exactly one of $A$ and $C$. It is counted **twice**.
+    - An outcome in exactly two events, say $A$ and $B$ but not $C$, is in exactly one of $B$ and $C$, and in exactly one of $A$ and $C$. It is also counted **twice**.
+    - An outcome in all three events, or in none, isn't counted.
+
+    So ${{p}} + {{q}} + {{r}} = {{s}}$ is twice the number of outcomes in exactly one or exactly two of the events. There are ${{s}} \div 2 = {{h}}$ of those.
+
+    Adding the {{t}} outcomes in all three, $n(A \cup B \cup C) = {{h}} + {{t}} = {{v}}$.
+  verify: |
+    def answers(p, q, r, t, s, h, v):
+        # Search every Venn diagram that fits and check they all give the same total.
+        totals = set()
+        for a in range(p + 1):
+            for b in range(p + 1):
+                for c in range(q + 1):
+                    # exactly one of A, B: a + ac + b + bc = p, and so on
+                    for ab in range(q + 1):
+                        ac = q - b - c - ab
+                        bc = r - a - c - ab
+                        if ac >= 0 and bc >= 0 and a + ac + b + bc == p:
+                            totals.add(a + b + c + ab + ac + bc + t)
+        assert len(totals) == 1
+        return {"a": totals.pop()}
+
+- id: meth.probability.events-sets.events-with-conditions
+  title: "Counting Ways to Choose Three Events"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Mutually exclusive events"
+  rating: 1750
+  responseSkills: { calculation: 1670, reading: 1710, reasoning: 1750, synthesis: 1740 }
+  variants:
+    - { k: 6, v: 15625 }
+    - { k: 4, v: 625 }
+    - { k: 5, v: 3125 }
+  stem: |
+    A spinner has sectors numbered 1 to {{k}}, and it is spun once, so the sample space is $S = \{1, 2, \dots, {{k}}\}$. In how many ways can events $A$, $B$ and $C$ be chosen so that $A$ and $B$ are mutually exclusive and $A \cup B \cup C = S$? (An event can be any set of outcomes, including the empty set and $S$ itself.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Instead of choosing whole events, decide for one outcome at a time which of the events it belongs to. That is the same as choosing its region of the Venn diagram, which has $2 \times 2 \times 2 = 8$ regions.
+
+    - $A$ and $B$ are mutually exclusive, so the outcome can't be in both. That rules out 2 regions: in $A$ and $B$ only, and in all three.
+    - $A \cup B \cup C = S$, so the outcome can't be outside all three. That rules out 1 more region.
+
+    That leaves 5 regions: $A$ only, $B$ only, $C$ only, $A$ and $C$ only, and $B$ and $C$ only.
+
+    Each of the {{k}} outcomes can go in any of the 5 regions, whatever happens to the others. Different placements give different events, so the number of ways is $5^{ {{k}} } = {{v}}$.
+  verify: |
+    def answers(k, v):
+        full = 2**k - 1
+        return {"a": sum(1 for A in range(2**k) for B in range(2**k) if A & B == 0 for C in range(2**k) if A | B | C == full)}
+
+- id: meth.probability.events-sets.no-two-exclusive
+  title: "No Two Events Mutually Exclusive"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Mutually exclusive events"
+  rating: 1780
+  responseSkills: { calculation: 1700, reading: 1740, reasoning: 1780, synthesis: 1770 }
+  variants:
+    - { k: 6, t: 64, v: 32 }
+    - { k: 5, t: 32, v: 16 }
+    - { k: 8, t: 256, v: 128 }
+  stem: |
+    A spinner has sectors numbered 1 to {{k}} and is spun once. A list is made of different events (each event is a set of outcomes), so that no two events in the list are mutually exclusive. What is the greatest possible number of events in the list?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Each of the {{k}} outcomes is either in an event or not, so there are $2^{ {{k}} } = {{t}}$ possible events, counting the empty set and the whole sample space.
+
+    **There can't be more than {{v}}.** Pair every event with its complement. This splits the {{t}} events into ${{t}} \div 2 = {{v}}$ pairs. An event and its complement are mutually exclusive, so the list contains at most one event from each pair.
+
+    **{{v}} is possible.** Take every event that contains the outcome 1. Any two of them share that outcome, so they aren't mutually exclusive. Each of the other outcomes can be in or out, so the number of these events is $2^{ {{k}} - 1} = {{v}}$.
+
+    The greatest possible number is {{v}}.
+  verify: |
+    def answers(k, t, v):
+        # Upper bound from complementary pairs, checked against an actual list of that size.
+        full = 2**k - 1
+        pairs = {frozenset((e, full ^ e)) for e in range(2**k)}
+        assert all(min(p) & max(p) == 0 for p in pairs)
+        chosen = [e for e in range(2**k) if e & 1]
+        assert all(a & b for a in chosen for b in chosen if a != b)
+        assert len(chosen) == len(pairs)
+        return {"a": len(chosen)}
