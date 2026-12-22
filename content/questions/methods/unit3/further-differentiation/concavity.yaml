@@ -1,0 +1,1023 @@
+# Concavity and points of inflection (3.1.13–3.1.15): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.further-differentiation.concavity.shape-from-two-signs
+  title: "The Shape of a Curve From Two Values"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1090
+  responseSkills: { reasoning: 1080 }
+  variants:
+    - { p: 3, d: 2, e: -5, k: rd, w: 'positive, so the curve is rising', z: 'negative, so it is concave down' }
+    - { p: -1, d: -4, e: 7, k: fu, w: 'negative, so the curve is falling', z: 'positive, so it is concave up' }
+    - { p: 6, d: 1, e: 3, k: ru, w: 'positive, so the curve is rising', z: 'positive, so it is concave up' }
+    - { p: 2, d: -3, e: -2, k: fd, w: 'negative, so the curve is falling', z: 'negative, so it is concave down' }
+  stem: |
+    A function has $f'({{p}}) = {{d}}$ and $f''({{p}}) = {{e}}$. Which describes the curve $y = f(x)$ at $x = {{p}}$?
+  parts:
+    - id: a
+      options:
+        - { id: ru, text: "Rising and concave up" }
+        - { id: rd, text: "Rising and concave down" }
+        - { id: fu, text: "Falling and concave up" }
+        - { id: fd, text: "Falling and concave down" }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    The first derivative is {{w}}. The second derivative is {{z}}.
+  verify: |
+    def answers(d, e, **rest):
+        return {"a": ("r" if d > 0 else "f") + ("u" if e > 0 else "d")}
+
+- id: meth.further-differentiation.concavity.apply-the-test
+  title: "Applying the Second Derivative Test"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "The second derivative test"
+  rating: 1140
+  responseSkills: { reasoning: 1130 }
+  variants:
+    - { p: 4, e: -3, k: max, w: 'This is negative, so the curve is concave down at the stationary point. It is a local maximum.' }
+    - { p: -2, e: 9, k: min, w: 'This is positive, so the curve is concave up at the stationary point. It is a local minimum.' }
+    - { p: 5, e: 0, k: no, w: 'The test doesn''t decide. The point could be a local maximum, a local minimum or a horizontal point of inflection.' }
+  stem: |
+    A function has $f'({{p}}) = 0$ and $f''({{p}}) = {{e}}$. What does this tell you about the point on $y = f(x)$ where $x = {{p}}$?
+  parts:
+    - id: a
+      options:
+        - { id: max, text: "It is a local maximum" }
+        - { id: min, text: "It is a local minimum" }
+        - { id: inf, text: "It is a horizontal point of inflection" }
+        - { id: no, text: "It is a stationary point, but this isn't enough to tell which kind" }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    $f'({{p}}) = 0$, so it is a stationary point. Now look at $f''({{p}}) = {{e}}$.
+
+    {{w}}
+  verify: |
+    def answers(e, **rest):
+        return {"a": "max" if e < 0 else "min" if e > 0 else "no"}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.further-differentiation.concavity.inflection-of-a-cubic
+  title: "The Point of Inflection of a Cubic"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { F: 'x**3 - 6*x**2 + 5*x + 4', f: 'x^3 - 6x^2 + 5x + 4', d: '3x^2 - 12x + 5', e: '6x - 12', p: 2, q: -2 }
+    - { F: 'x**3 + 3*x**2 - 7*x', f: 'x^3 + 3x^2 - 7x', d: '3x^2 + 6x - 7', e: '6x + 6', p: -1, q: 9 }
+    - { F: '2*x**3 - 18*x**2 + x + 100', f: '2x^3 - 18x^2 + x + 100', d: '6x^2 - 36x + 1', e: '12x - 36', p: 3, q: -5 }
+    - { F: '-x**3 + 6*x**2 - 10*x', f: '-x^3 + 6x^2 - 10x', d: '-3x^2 + 12x - 10', e: '-6x + 12', p: 2, q: -4 }
+  stem: |
+    Find the coordinates of the point of inflection of $y = {{f}}$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: 'Point of inflection', element: point, key: ['({{p}}, {{q}})'] }] }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}}$ and $\dfrac{d^2y}{dx^2} = {{e}}$.
+
+    This is 0 at $x = {{p}}$. It is a linear function, so it has opposite signs on the two sides of its zero, and the concavity changes there.
+
+    Substituting $x = {{p}}$ into the equation of the curve gives $y = {{q}}$. The point of inflection is $({{p}}, {{q}})$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        p = solve(diff(f, x, 2), x)[0]
+        return {"a": [Tuple(p, f.subs(x, p))]}
+
+- id: meth.further-differentiation.concavity.where-a-quartic-is-concave-down
+  title: "Where a Quartic Is Concave Down"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { F: 'x**4 - 24*x**2 + 5*x', f: 'x^4 - 24x^2 + 5x', d: '4x^3 - 48x + 5', e: '12x^2 - 48 = 12(x - 2)(x + 2)', a: -2, b: 2 }
+    - { F: 'x**4 - 4*x**3 - 18*x**2', f: 'x^4 - 4x^3 - 18x^2', d: '4x^3 - 12x^2 - 36x', e: '12x^2 - 24x - 36 = 12(x + 1)(x - 3)', a: -1, b: 3 }
+    - { F: 'x**4 - 12*x**3 + 48*x**2 - x', f: 'x^4 - 12x^3 + 48x^2 - x', d: '4x^3 - 36x^2 + 96x - 1', e: '12x^2 - 72x + 96 = 12(x - 2)(x - 4)', a: 2, b: 4 }
+    - { F: 'x**4 + 10*x**3 + 24*x**2 + 7', f: 'x^4 + 10x^3 + 24x^2 + 7', d: '4x^3 + 30x^2 + 48x', e: '12x^2 + 60x + 48 = 12(x + 1)(x + 4)', a: -4, b: -1 }
+  stem: |
+    Find the values of $x$ for which the curve $y = {{f}}$ is concave down.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '({{a}}, {{b}})' }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}}$, and
+    $$\frac{d^2y}{dx^2} = {{e}}.$$
+
+    This is a parabola that opens upward, so it is negative between its zeros. The curve is concave down for ${{a}} < x < {{b}}$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        g = diff(sympify(F, locals={"x": x}), x, 2)
+        a, b = sorted(solve(g, x))
+        assert g.subs(x, (a + b)/2) < 0 < g.subs(x, b + 1)
+        return {"a": "(%s, %s)" % (a, b)}
+
+- id: meth.further-differentiation.concavity.line-plus-reciprocal
+  title: "The Two Turning Points of a Line Plus a Reciprocal"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "The second derivative test"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  variants:
+    - { a: 1, b: 9, t: 'x + \frac{9}{x}', d: '1 - \frac{9}{x^2}', e: '\frac{18}{x^3}', p: 3, q: 6 }
+    - { a: 4, b: 25, t: '4x + \frac{25}{x}', d: '4 - \frac{25}{x^2}', e: '\frac{50}{x^3}', p: '\frac{5}{2}', q: 20 }
+    - { a: 9, b: 4, t: '9x + \frac{4}{x}', d: '9 - \frac{4}{x^2}', e: '\frac{8}{x^3}', p: '\frac{2}{3}', q: 12 }
+    - { a: 2, b: 32, t: '2x + \frac{32}{x}', d: '2 - \frac{32}{x^2}', e: '\frac{64}{x^3}', p: 4, q: 16 }
+  stem: |
+    Find the local maximum and the local minimum of $y = {{t}}$, and use the second derivative to check which is which.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: max, label: 'Local maximum point', element: point, key: ['(-{{p}}, -{{q}})'] }
+          - { id: min, label: 'Local minimum point', element: point, key: ['({{p}}, {{q}})'] }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}}$, which is 0 when $x = \pm{{p}}$. The points are $({{p}}, {{q}})$ and $(-{{p}}, -{{q}})$.
+
+    $\dfrac{d^2y}{dx^2} = {{e}}$, which has the same sign as $x$.
+    - At $x = {{p}}$ it is positive, so $({{p}}, {{q}})$ is a local minimum.
+    - At $x = -{{p}}$ it is negative, so $(-{{p}}, -{{q}})$ is a local maximum.
+
+    The local maximum is lower than the local minimum. This can happen because the two points are on separate branches of the curve.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x", real=True)
+        f = a*x + b/x
+        s = solve(diff(f, x), x)
+        hi = [r for r in s if diff(f, x, 2).subs(x, r) < 0]
+        lo = [r for r in s if diff(f, x, 2).subs(x, r) > 0]
+        assert len(hi) == len(lo) == 1
+        return {"a": [Tuple(hi[0], f.subs(x, hi[0])), Tuple(lo[0], f.subs(x, lo[0]))]}
+
+- id: meth.further-differentiation.concavity.headline-to-signs
+  title: "Turning a News Report Into Derivatives"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1340
+  responseSkills: { reading: 1330, reasoning: 1330 }
+  variants:
+    - { s: 'House prices are still going up, but by less each month.', k: pn, w: 'Prices are going up, so $f''(t) > 0$. The monthly rise is getting smaller, so the rate of change is decreasing and $f''''(t) < 0$.' }
+    - { s: 'House prices are falling, and the fall gets faster every month.', k: nn, w: 'Prices are falling, so $f''(t) < 0$. The rate of change is negative and getting more negative, so it is decreasing and $f''''(t) < 0$.' }
+    - { s: 'House prices are still falling, but the worst is over: each month they fall by less.', k: np, w: 'Prices are falling, so $f''(t) < 0$. The rate of change is negative but getting closer to 0, so it is increasing and $f''''(t) > 0$.' }
+    - { s: 'House prices are going up, and the rise gets bigger every month.', k: pp, w: 'Prices are going up, so $f''(t) > 0$. The monthly rise is getting bigger, so the rate of change is increasing and $f''''(t) > 0$.' }
+  stem: |
+    A news report says: "{{s}}" Let $f(t)$ be the average house price after $t$ months. What does the report say about the derivatives of $f$?
+  parts:
+    - id: a
+      options:
+        - { id: pp, text: "$f'(t) > 0$ and $f''(t) > 0$" }
+        - { id: pn, text: "$f'(t) > 0$ and $f''(t) < 0$" }
+        - { id: np, text: "$f'(t) < 0$ and $f''(t) > 0$" }
+        - { id: nn, text: "$f'(t) < 0$ and $f''(t) < 0$" }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    {{w}}
+  verify: |
+    def answers(s, **rest):
+        up = "going up" in s
+        # sample price paths that match each report: monthly changes
+        size_grows = "bigger" in s or "faster" in s
+        ch = [m*(1 if up else -1) for m in ([1, 2, 3] if size_grows else [3, 2, 1])]
+        return {"a": ("p" if ch[0] > 0 else "n") + ("p" if ch[1] > ch[0] else "n")}
+
+- id: meth.further-differentiation.concavity.count-from-factors
+  title: "Counting Points of Inflection From Factors"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  variants:
+    - { E: 'x*(x - 4)**2*(x + 3)**3', e: 'x(x - 4)^2(x + 3)^3', k: 2, y: '$x$ and $(x + 3)^3$', n: '$(x - 4)^2$', z: '$x = 0$ and $x = -3$' }
+    - { E: '(x - 1)**4*(x + 2)*(x**2 + 5)', e: '(x - 1)^4(x + 2)(x^2 + 5)', k: 1, y: '$x + 2$', n: '$(x - 1)^4$ and $x^2 + 5$', z: '$x = -2$' }
+    - { E: 'x**3*(x - 2)*(x + 6)*(x + 1)**2', e: 'x^3(x - 2)(x + 6)(x + 1)^2', k: 3, y: '$x^3$, $x - 2$ and $x + 6$', n: '$(x + 1)^2$', z: '$x = 0$, $x = 2$ and $x = -6$' }
+    - { E: '(x - 5)**2*(x + 4)**2*(x - 7)*(x - 8)', e: '(x - 5)^2(x + 4)^2(x - 7)(x - 8)', k: 2, y: '$x - 7$ and $x - 8$', n: '$(x - 5)^2$ and $(x + 4)^2$', z: '$x = 7$ and $x = 8$' }
+  stem: |
+    A polynomial $f$ has second derivative $f''(x) = {{e}}$. How many points of inflection does the graph of $f$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    A point of inflection needs $f''$ to change sign, not only to be 0.
+
+    - {{n}}: never negative, so there is no change of sign.
+    - {{y}}: an odd power changes sign at its zero.
+
+    So there are points of inflection only at {{z}}, which makes ${{k}}$.
+  verify: |
+    def answers(E, **rest):
+        x = symbols("x", real=True)
+        g = sympify(E, locals={"x": x})
+        z = sorted(r for r in solve(g, x) if r.is_real)
+        h = Rational(1, 10)
+        return {"a": sum(1 for r in z if g.subs(x, r - h)*g.subs(x, r + h) < 0)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.further-differentiation.concavity.which-have-inflection-at-zero
+  title: "Which Curves Bend the Other Way at Zero?"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1430
+  responseSkills: { reasoning: 1420 }
+  stem: |
+    Which of these curves have a point of inflection at $x = 0$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$y = x^5 + 2x$" }
+        - { id: b, text: "$y = x^6 - 3x$" }
+        - { id: c, text: "$y = \\sin 2x$" }
+        - { id: d, text: "$y = x^4 + x^3$" }
+        - { id: e, text: "$y = x^2 + \\cos x$" }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    Find the second derivative of each, and check whether its sign changes at $x = 0$.
+
+    - $x^5 + 2x$: $20x^3$ is negative before 0 and positive after it. Yes. The gradient there is 2, but a point of inflection doesn't have to be horizontal.
+    - $x^6 - 3x$: $30x^4$ is 0 at $x = 0$ but positive on both sides. No.
+    - $\sin 2x$: $-4\sin 2x$ is positive just before 0 and negative just after it. Yes.
+    - $x^4 + x^3$: $12x^2 + 6x = 6x(2x + 1)$. Near $x = 0$ the bracket is positive, so the sign changes with $x$. Yes.
+    - $x^2 + \cos x$: $2 - \cos x$ is always positive. No.
+  verify: |
+    def answers(**rest):
+        x = symbols("x")
+        c = {"a": x**5 + 2*x, "b": x**6 - 3*x, "c": sin(2*x), "d": x**4 + x**3, "e": x**2 + cos(x)}
+        h = Rational(1, 100)
+        return {"a": ",".join(k for k, f in c.items() if diff(f, x, 2).subs(x, h)*diff(f, x, 2).subs(x, -h) < 0)}
+
+- id: meth.further-differentiation.concavity.bell-curve-inflections
+  title: "Where a Bell-Shaped Curve Changes Its Bend"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Points of inflection"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, synthesis: 1470 }
+  variants:
+    - { c: 2, i: '-2x^2', d: '-4xe^{-2x^2}', e: '(16x^2 - 4)e^{-2x^2}', q: '\frac{1}{4}', k: '\frac{1}{2}' }
+    - { c: '1/8', i: '-\frac{x^2}{8}', d: '-\frac{x}{4}e^{-\frac{x^2}{8}}', e: '\left(\frac{x^2}{16} - \frac{1}{4}\right)e^{-\frac{x^2}{8}}', q: '4', k: '2' }
+    - { c: '1/18', i: '-\frac{x^2}{18}', d: '-\frac{x}{9}e^{-\frac{x^2}{18}}', e: '\left(\frac{x^2}{81} - \frac{1}{9}\right)e^{-\frac{x^2}{18}}', q: '9', k: '3' }
+    - { c: 1, i: '-x^2', d: '-2xe^{-x^2}', e: '(4x^2 - 2)e^{-x^2}', q: '\frac{1}{2}', k: '\frac{\sqrt{2}}{2}' }
+  stem: |
+    Find the exact $x$-coordinates of the points of inflection of $y = e^{ {{i}} }$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['-{{k}}', '{{k}}'], form: [exact] }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = {{d}}$. Now use the product rule and take out the exponential:
+    $$\frac{d^2y}{dx^2} = {{e}}.$$
+
+    The exponential is always positive. The bracket is 0 when $x^2 = {{q}}$, so $x = \pm{{k}}$. It is negative between these values and positive outside them, so the sign changes at both.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        g = diff(exp(-Rational(c)*x**2), x, 2)
+        s = sorted(solve(simplify(g*exp(Rational(c)*x**2)), x))
+        assert all(g.subs(x, r - Rational(1, 100))*g.subs(x, r + Rational(1, 100)) < 0 for r in s)
+        return {"a": s}
+
+- id: meth.further-differentiation.concavity.cubic-from-its-inflection
+  title: "A Cubic From Its Point of Inflection"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  variants:
+    - { p: 2, q: 5, a: -6, b: 3, c: 15, m: 12 }
+    - { p: -1, q: 4, a: 3, b: 7, c: 9, m: -6 }
+    - { p: 3, q: -8, a: -9, b: 20, c: -14, m: 18 }
+    - { p: -2, q: 6, a: 6, b: 1, c: -8, m: -12 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + ({{c}})$ has its point of inflection at $({{p}}, {{q}})$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 + 2ax + b$ and $\dfrac{d^2y}{dx^2} = 6x + 2a$.
+
+    This must be 0 at $x = {{p}}$, so $({{m}}) + 2a = 0$ and $a = {{a}}$.
+
+    The point is also on the curve. Substitute $x = {{p}}$, $y = {{q}}$ and $a = {{a}}$:
+    $$({{p}})^3 + ({{a}}) \times ({{p}})^2 + ({{p}})b + ({{c}}) = {{q}}.$$
+    Solving this gives $b = {{b}}$.
+  verify: |
+    def answers(p, q, c, **rest):
+        x, a, b = symbols("x a b")
+        f = x**3 + a*x**2 + b*x + c
+        s = solve([diff(f, x, 2).subs(x, p), f.subs(x, p) - q], [a, b])
+        return {"a": s[a], "b": s[b]}
+
+- id: meth.further-differentiation.concavity.steepest-part-of-a-slide
+  title: "The Steepest Part of a Water Slide"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1400 }
+  variants:
+    - { W: 10, H: 5, F: '5 - 3*x**2/20 + x**3/100', f: '5 - \frac{3x^2}{20} + \frac{x^3}{100}', D: '-\frac{3x}{10} + \frac{3x^2}{100}', e: '-\frac{3}{10} + \frac{3x}{50}', p: 5, m: '-\frac{3}{4}', k: '0.75' }
+    - { W: 20, H: 8, F: '8 - 3*x**2/50 + x**3/500', f: '8 - \frac{3x^2}{50} + \frac{x^3}{500}', D: '-\frac{3x}{25} + \frac{3x^2}{500}', e: '-\frac{3}{25} + \frac{3x}{250}', p: 10, m: '-\frac{3}{5}', k: '0.6' }
+    - { W: 10, H: 10, F: '10 - 3*x**2/10 + x**3/50', f: '10 - \frac{3x^2}{10} + \frac{x^3}{50}', D: '-\frac{3x}{5} + \frac{3x^2}{50}', e: '-\frac{3}{5} + \frac{3x}{25}', p: 5, m: '-\frac{3}{2}', k: '1.5' }
+  stem: |
+    A water slide is ${{H}}$ m high at its top, where $x = 0$, and reaches the ground at $x = {{W}}$. At a horizontal distance of $x$ m from the top, its height is
+    $$h = {{f}} \text{ meters}.$$
+    What is the size of the gradient at the steepest point of the slide?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The gradient of the slide is $\dfrac{dh}{dx} = {{D}}$. We want this to be as far from 0 as possible, so differentiate it again:
+    $$\frac{d^2h}{dx^2} = {{e}}.$$
+
+    This is 0 at $x = {{p}}$. It is negative before that and positive after it, so the gradient has its least value there:
+    $$\frac{dh}{dx} = {{m}}.$$
+
+    At both ends of the slide the gradient is 0, and it is never positive in between. So the steepest gradient has size ${{k}}$.
+  verify: |
+    def answers(F, W, H, **rest):
+        x = symbols("x")
+        h = sympify(F)
+        assert h.subs(x, 0) == H and h.subs(x, W) == 0
+        g = diff(h, x)
+        c = [0, W] + [r for r in solve(diff(g, x), x) if 0 < r < W]
+        return {"a": max(abs(g.subs(x, r)) for r in c)}
+
+- id: meth.further-differentiation.concavity.read-the-second-derivative
+  title: "Reading Concavity From the Graph of f″"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Reading f, f′ and f″ from graphs"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1420 }
+  stem: |
+    This is the graph of the *second* derivative, $y = f''(x)$. It touches the $x$-axis at $0$ and crosses it at $3$, and there are no other intercepts.
+
+    ```diagram
+    view: [-2.4, 4.4, -2.8, 4.6]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "The graph of the second derivative. It comes down from the upper left, touches the x-axis at 0, rises to a small peak, then falls and crosses the x-axis at 3"
+    points: { A: [3, 0] }
+    draw:
+      - { type: function, fn: '0.25x^2(3 - x)', color: accent }
+      - { type: point, at: A, label: '3', pos: ne }
+    ```
+  parts:
+    - id: a
+      prompt: For which values of $x$ is the graph of $f$ concave down?
+      rating: 1390
+      answer: { type: interval, variable: x, key: '(3, \infty)' }
+    - id: b
+      prompt: How many points of inflection does the graph of $f$ have?
+      rating: 1430
+      answer: { type: numeric, key: '1' }
+  solution: |
+    **(a)** The graph of $f$ is concave down where $f''(x) < 0$. That is where this graph is below the $x$-axis, for $x > 3$.
+
+    **(b)** A point of inflection needs $f''$ to change sign.
+    - At $x = 3$ the graph crosses the axis, so there is a point of inflection.
+    - At $x = 0$ it only touches the axis. $f''$ is positive on both sides, so $f$ is concave up on both sides, and there is no point of inflection.
+
+    So there is one.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        g = x**2*(3 - x)/4
+        z = sorted(set(solve(g, x)))
+        ch = [r for r in z if g.subs(x, r - Rational(1, 10))*g.subs(x, r + Rational(1, 10)) < 0]
+        assert g.subs(x, z[-1] + 1) < 0 and all(g.subs(x, r) > 0 for r in (-1, 1, 2))
+        return {"a": r"(%s, \infty)" % z[-1], "b": len(ch)}
+
+- id: meth.further-differentiation.concavity.inflections-from-the-gradient-graph
+  title: "Points of Inflection From the Graph of f′"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Reading f, f′ and f″ from graphs"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1450 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. Its turning points are at $x = -1$ and $x = 2$. It crosses the $x$-axis three times.
+
+    ```diagram
+    view: [-3.2, 4.4, -2.8, 2.6]
+    width: 340
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "The graph of the derivative. It rises to a peak at x = −1, falls to a lowest point at x = 2 and rises again, crossing the x-axis three times"
+    points: { A: [-1, 1.375], B: [2, -2] }
+    draw:
+      - { type: function, fn: '0.25x^3 - 0.375x^2 - 1.5x + 0.5', color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+    ```
+  parts:
+    - id: a
+      prompt: At which values of $x$ does the graph of $f$ have points of inflection?
+      rating: 1440
+      answer: { type: set, key: ['-1', '2'] }
+    - id: b
+      prompt: How many local minimums does the graph of $f$ have?
+      rating: 1460
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** $f''$ is the gradient of this graph. It changes sign where the graph has a turning point, at $x = -1$ and $x = 2$. So these are the $x$-coordinates of the points of inflection. The zeros of $f'$ aren't what we need here.
+
+    **(b)** $f$ has a local minimum where $f'$ changes from negative to positive, which is where this graph crosses the $x$-axis going *up*. It crosses going up, then down, then up. So $f$ has 2 local minimums, with a local maximum between them.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        g = x**3/4 - 3*x**2/8 - 3*x/2 + Rational(1, 2)
+        z = [r for r in Poly(g, x).nroots() if abs(im(r)) < 1e-9]
+        assert len(z) == 3
+        return {"a": sorted(solve(diff(g, x), x)), "b": sum(1 for r in z if diff(g, x).subs(x, r) > 0)}
+
+- id: meth.further-differentiation.concavity.name-the-three-graphs
+  title: "Which Graph Is f, Which Is f′ and Which Is f″?"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Reading f, f′ and f″ from graphs"
+  rating: 1470
+  responseSkills: { reading: 1460, reasoning: 1460 }
+  stem: |
+    The three curves are the graphs of a function $f$, its derivative $f'$ and its second derivative $f''$, in some order.
+
+    ```diagram
+    view: [-3.6, 3.9, -2.5, 2.5]
+    width: 420
+    axes: { x: x, y: y }
+    alt: "Curve A is a hump with its peak on the y-axis. Curve B passes through the origin going down, with a peak on the left and a lowest point on the right. Curve C has its lowest point on the y-axis and is positive far out on each side"
+    draw:
+      - { type: function, fn: '2e^(-x^2/2)', color: accent, label: 'A', labelAt: 0.5 }
+      - { type: function, fn: '-2x*e^(-x^2/2)', color: good, label: 'B', labelAt: -1.5 }
+      - { type: function, fn: '2(x^2 - 1)*e^(-x^2/2)', color: bad, label: 'C', labelAt: 2.2 }
+    ```
+  parts:
+    - id: a
+      options:
+        - { id: abc, text: "$f$ is A, $f'$ is B, $f''$ is C" }
+        - { id: acb, text: "$f$ is A, $f'$ is C, $f''$ is B" }
+        - { id: cba, text: "$f$ is C, $f'$ is B, $f''$ is A" }
+        - { id: bca, text: "$f$ is B, $f'$ is C, $f''$ is A" }
+        - { id: bac, text: "$f$ is B, $f'$ is A, $f''$ is C" }
+      answer: { type: mcq, key: abc }
+  solution: |
+    The derivative must be 0 where a curve has a turning point, positive where it is rising and negative where it is falling.
+
+    **Curve A** rises until $x = 0$ and then falls. Its derivative is positive on the left, 0 at $x = 0$ and negative on the right. Only B fits.
+
+    **Curve B** rises, then falls through the origin, then rises again. Its derivative is positive, then negative, then positive. That is C.
+
+    So A is $f$, B is $f'$ and C is $f''$. As a check, C is lowest at $x = 0$, so its derivative would change from negative to positive there. Neither A nor B does that, so C must be the last in the chain.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        c = {"a": 2*exp(-x**2/2), "b": -2*x*exp(-x**2/2), "c": 2*(x**2 - 1)*exp(-x**2/2)}
+        from itertools import permutations
+        ok = [p for p in permutations("abc") if simplify(diff(c[p[0]], x) - c[p[1]]) == 0 and simplify(diff(c[p[1]], x) - c[p[2]]) == 0]
+        assert len(ok) == 1
+        return {"a": "".join(ok[0])}
+
+- id: meth.further-differentiation.concavity.choose-the-sketch
+  title: "Choosing the Sketch That Fits Two Derivatives"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Sketching from derivatives"
+  rating: 1410
+  responseSkills: { reading: 1400, reasoning: 1400 }
+  stem: |
+    A function has $f'(x) > 0$ for every $x$. Also $f''(x) < 0$ for $x < 1$, and $f''(x) > 0$ for $x > 1$. Which could be the graph of $f$?
+  parts:
+    - id: a
+      options:
+        - id: a
+          text: |
+            ```diagram
+            view: [-1.6, 3.6, -1.4, 3.4]
+            width: 200
+            axes: { x: x, y: y }
+            alt: "Always rising. Steep, then leveling off as x approaches 1, then getting steeper"
+            points: { P: [1, 1] }
+            draw:
+              - { type: function, fn: '0.25(x - 1)^3 + 0.25(x - 1) + 1', color: accent }
+              - { type: point, at: P }
+            ```
+        - id: b
+          text: |
+            ```diagram
+            view: [-1.6, 3.6, -1.4, 3.4]
+            width: 200
+            axes: { x: x, y: y }
+            alt: "Always rising. Nearly flat, then steepest at x = 1, then leveling off"
+            points: { P: [1, 1] }
+            draw:
+              - { type: function, fn: '3/(1 + e^(-3(x - 1))) - 0.5', color: accent }
+              - { type: point, at: P }
+            ```
+        - id: c
+          text: |
+            ```diagram
+            view: [-1.6, 3.6, -1.4, 3.4]
+            width: 200
+            axes: { x: x, y: y }
+            alt: "Always falling. Steep, then leveling off as x approaches 1, then getting steeper"
+            points: { P: [1, 1] }
+            draw:
+              - { type: function, fn: '1 - 0.25(x - 1)^3 - 0.25(x - 1)', color: accent }
+              - { type: point, at: P }
+            ```
+        - id: d
+          text: |
+            ```diagram
+            view: [-1.6, 3.6, -1.4, 3.4]
+            width: 200
+            axes: { x: x, y: y }
+            alt: "Rises to a peak, falls through the point at x = 1 to a lowest point, then rises"
+            points: { P: [1, 1] }
+            draw:
+              - { type: function, fn: '0.4(x - 1)^3 - 1.2(x - 1) + 1', color: accent }
+              - { type: point, at: P }
+            ```
+      answer: { type: mcq, key: a }
+  solution: |
+    $f'(x) > 0$ for every $x$, so the graph is always rising. That rules out the graph that always falls, and the one that rises, falls and rises.
+
+    For $x < 1$ the graph must be concave down, so it levels off as $x$ approaches 1. For $x > 1$ it must be concave up, so it gets steeper. The first graph does this.
+
+    The second graph does the opposite: it is concave up before $x = 1$ and concave down after it.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        u = x - 1
+        c = {"a": u**3/4 + u/4 + 1, "b": 3/(1 + exp(-3*u)) - Rational(1, 2), "c": 1 - u**3/4 - u/4, "d": Rational(2, 5)*u**3 - Rational(6, 5)*u + 1}
+        def ok(f):
+            pts = [Rational(j, 4) for j in range(-4, 13) if j != 4]
+            return all(N(diff(f, x).subs(x, p)) > 0 for p in pts) and all((N(diff(f, x, 2).subs(x, p)) > 0) == (p > 1) for p in pts)
+        s = [k for k, f in c.items() if ok(f)]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.concavity.features-of-a-quartic
+  title: "A Quartic With Two Different Points of Inflection"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Sketching from derivatives"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { F: 'x**4 - 8*x**3', f: 'x^4 - 8x^3', d: '4x^2(x - 6)', e: '12x(x - 4)', p: 6, M: '(6, -432)', I: '(4, -256)', v: 144 }
+    - { F: 'x**4 + 4*x**3', f: 'x^4 + 4x^3', d: '4x^2(x + 3)', e: '12x(x + 2)', p: -3, M: '(-3, -27)', I: '(-2, -16)', v: 36 }
+    - { F: '3*x**4 - 16*x**3', f: '3x^4 - 16x^3', d: '12x^2(x - 4)', e: '12x(3x - 8)', p: 4, M: '(4, -256)', I: '(\frac{8}{3}, -\frac{4096}{27})', v: 192 }
+  stem: |
+    Find the features you would mark on a sketch of $y = {{f}}$. Give exact coordinates.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: min, label: 'Local minimum point', element: point, key: ['{{M}}'] }
+          - { id: hor, label: 'Horizontal point of inflection', element: point, key: ['(0, 0)'] }
+          - { id: inf, label: 'The other point of inflection', element: point, key: ['{{I}}'] }
+  solution: |
+    **Stationary points.** $\dfrac{dy}{dx} = {{d}}$, which is 0 at $x = 0$ and $x = {{p}}$.
+
+    $\dfrac{d^2y}{dx^2} = {{e}}$. At $x = {{p}}$ this is ${{v}}$, which is positive, so ${{M}}$ is a local minimum.
+
+    At $x = 0$ it is 0, so the second derivative test doesn't decide. Look at $\dfrac{dy}{dx}$ instead. Its factor $x^2$ isn't negative on either side of 0, so the gradient has the same sign on both sides. So $(0, 0)$ is a horizontal point of inflection.
+
+    **Points of inflection.** The second derivative changes sign at both of its zeros. One is $x = 0$, which we have found. The other gives ${{I}}$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        st = solve(diff(f, x), x)
+        mn = [r for r in st if diff(f, x, 2).subs(x, r) > 0]
+        hz = [r for r in st if diff(f, x, 2).subs(x, r) == 0]
+        ot = [r for r in solve(diff(f, x, 2), x) if r not in st]
+        assert len(mn) == len(hz) == len(ot) == 1
+        return {"a": [Tuple(r[0], f.subs(x, r[0])) for r in (mn, hz, ot)]}
+
+- id: meth.further-differentiation.concavity.features-of-a-rise-and-decay
+  title: "Sketching a Rise Followed by a Long Decay"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Sketching from derivatives"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, synthesis: 1490 }
+  variants:
+    - { k: 2, f: 'xe^{-\frac{x}{2}}', d: '\left(1 - \frac{x}{2}\right)e^{-\frac{x}{2}}', e: '\left(\frac{x}{4} - 1\right)e^{-\frac{x}{2}}', M: '(2, 2e^{-1})', I: '(4, 4e^{-2})', p: 2, q: 4 }
+    - { k: 3, f: 'xe^{-\frac{x}{3}}', d: '\left(1 - \frac{x}{3}\right)e^{-\frac{x}{3}}', e: '\left(\frac{x}{9} - \frac{2}{3}\right)e^{-\frac{x}{3}}', M: '(3, 3e^{-1})', I: '(6, 6e^{-2})', p: 3, q: 6 }
+    - { k: 5, f: 'xe^{-\frac{x}{5}}', d: '\left(1 - \frac{x}{5}\right)e^{-\frac{x}{5}}', e: '\left(\frac{x}{25} - \frac{2}{5}\right)e^{-\frac{x}{5}}', M: '(5, 5e^{-1})', I: '(10, 10e^{-2})', p: 5, q: 10 }
+  stem: |
+    Find the exact features you would mark on a sketch of $y = {{f}}$ for $x \ge 0$. As $x \to \infty$, $y \to 0$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: max, label: 'Local maximum point', element: point, key: ['{{M}}'] }
+          - { id: inf, label: 'Point of inflection', element: point, key: ['{{I}}'] }
+          - { id: asy, label: 'Asymptote (equation)', element: equation, key: ['y = 0'] }
+  solution: |
+    By the product rule, $\dfrac{dy}{dx} = {{d}}$. The exponential is never 0, so the only stationary point is at $x = {{p}}$.
+
+    Differentiate again: $\dfrac{d^2y}{dx^2} = {{e}}$. At $x = {{p}}$ this is negative, so ${{M}}$ is a local maximum.
+
+    The second derivative is 0 at $x = {{q}}$, and it changes from negative to positive there. So ${{I}}$ is a point of inflection.
+
+    Since $y \to 0$ as $x \to \infty$, the line $y = 0$ is an asymptote. The curve rises from the origin to its maximum, falls, and after the point of inflection it flattens out toward the $x$-axis.
+  verify: |
+    def answers(k, **rest):
+        x, y = symbols("x y")
+        f = x*exp(-x/k)
+        p = solve(diff(f, x), x)[0]
+        q = solve(diff(f, x, 2), x)[0]
+        assert diff(f, x, 2).subs(x, p) < 0 and limit(f, x, oo) == 0
+        return {"a": [Tuple(p, f.subs(x, p)), Tuple(q, f.subs(x, q)), Eq(y, 0)]}
+
+- id: meth.further-differentiation.concavity.parabola-with-a-ripple
+  title: "A Parabola With a Ripple"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.trigonometry.equations] }
+  subsection: "Concavity"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, synthesis: 1490 }
+  variants:
+    - { F: 'x**2/4 + cos(x)', f: '\frac{x^2}{4} + \cos x', d: '\frac{x}{2} - \sin x', e: '\frac{1}{2} - \cos x', c: '\cos x > \frac{1}{2}', a: '\frac{\pi}{3}', b: '\frac{5\pi}{3}', key: '[0, \frac{\pi}{3}) \cup (\frac{5\pi}{3}, 2\pi]', z: '$0 \le x < \frac{\pi}{3}$ and $\frac{5\pi}{3} < x \le 2\pi$' }
+    - { F: 'x**2/4 + sin(x)', f: '\frac{x^2}{4} + \sin x', d: '\frac{x}{2} + \cos x', e: '\frac{1}{2} - \sin x', c: '\sin x > \frac{1}{2}', a: '\frac{\pi}{6}', b: '\frac{5\pi}{6}', key: '(\frac{\pi}{6}, \frac{5\pi}{6})', z: '$\frac{\pi}{6} < x < \frac{5\pi}{6}$' }
+    - { F: 'x**2/4 - cos(x)', f: '\frac{x^2}{4} - \cos x', d: '\frac{x}{2} + \sin x', e: '\frac{1}{2} + \cos x', c: '\cos x < -\frac{1}{2}', a: '\frac{2\pi}{3}', b: '\frac{4\pi}{3}', key: '(\frac{2\pi}{3}, \frac{4\pi}{3})', z: '$\frac{2\pi}{3} < x < \frac{4\pi}{3}$' }
+  stem: |
+    For $0 \le x \le 2\pi$, find every value of $x$ for which $y = {{f}}$ has a negative second derivative.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '{{key}}', form: [exact] }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}}$ and $\dfrac{d^2y}{dx^2} = {{e}}$.
+
+    This is negative when ${{c}}$. The two sides are equal at $x = {{a}}$ and $x = {{b}}$. From the graph or the unit circle, the inequality is true for {{z}}.
+
+    The curve is concave down there, even though the parabola part always bends upward.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        g = diff(sympify(F, locals={"x": x}), x, 2)
+        z = [j*pi/12 for j in range(0, 25) if simplify(g.subs(x, j*pi/12)) == 0]
+        # the zeros are all multiples of pi/12: count sign changes to be sure none is missed
+        h = lambdify(x, g, "math")
+        s = [h(i*0.001 + 0.0005) for i in range(6283)]
+        assert sum(1 for p, q in zip(s, s[1:]) if p*q < 0) == len(z) == 2
+        cuts = [Integer(0)] + z + [2*pi]
+        out = []
+        for lo, hi in zip(cuts, cuts[1:]):
+            if g.subs(x, (lo + hi)/2) < 0:
+                out.append(("[" if lo == 0 else "(") + latex(lo) + ", " + latex(hi) + ("]" if hi == 2*pi else ")"))
+        return {"a": r" \cup ".join(out)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.further-differentiation.concavity.quartic-without-inflections
+  title: "When a Quartic Never Changes Its Bend"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Points of inflection"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { c: 6, e: '12x^2 + 6kx + 12', h: '2x^2 + kx + 2', D: '16', k: 4 }
+    - { c: 24, e: '12x^2 + 6kx + 48', h: '2x^2 + kx + 8', D: '64', k: 8 }
+    - { c: 54, e: '12x^2 + 6kx + 108', h: '2x^2 + kx + 18', D: '144', k: 12 }
+  stem: |
+    Find every value of the constant $k$ for which the curve $y = x^4 + kx^3 + {{c}}x^2$ has no points of inflection.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[-{{k}}, {{k}}]' }
+  solution: |
+    $$\frac{d^2y}{dx^2} = {{e}} = 6\left({{h}}\right).$$
+
+    There is a point of inflection only where this changes sign. It is a quadratic in $x$ that opens upward, so it changes sign only if it has two different zeros. For no points of inflection, the discriminant must be 0 or negative:
+    $$k^2 - {{D}} \le 0, \qquad \text{so} \qquad -{{k}} \le k \le {{k}}.$$
+
+    The end values are included. When $k = \pm{{k}}$ the quadratic is 0 at one value of $x$, but it is positive on both sides, so the concavity doesn't change.
+  verify: |
+    def answers(c, **rest):
+        x, k = symbols("x k", real=True)
+        g = diff(x**4 + k*x**3 + c*x**2, x, 2)
+        d = discriminant(g, x)
+        lo, hi = sorted(solve(d, k))
+        assert d.subs(k, 0) < 0
+        return {"a": "[%s, %s]" % (lo, hi)}
+
+- id: meth.further-differentiation.concavity.gap-between-inflections
+  title: "The Gap Between Two Points of Inflection"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Points of inflection"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1600 }
+  variants:
+    - { g: 6, r: 3, k: 9 }
+    - { g: 4, r: 2, k: 4 }
+    - { g: 10, r: 5, k: 25 }
+    - { g: 8, r: 4, k: 16 }
+  stem: |
+    The curve $y = x^ne^{-x}$, where $n$ is an integer greater than 2, has two points of inflection with $x > 0$. Their $x$-coordinates differ by ${{g}}$. Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    By the product rule,
+    $$\frac{dy}{dx} = nx^{n-1}e^{-x} - x^ne^{-x}.$$
+
+    Differentiate each term in the same way:
+    $$\frac{d^2y}{dx^2} = \left(n(n-1)x^{n-2} - nx^{n-1}\right)e^{-x} - \left(nx^{n-1} - x^n\right)e^{-x}.$$
+
+    Take out $x^{n-2}e^{-x}$:
+    $$\frac{d^2y}{dx^2} = x^{n-2}e^{-x}\left(x^2 - 2nx + n(n - 1)\right).$$
+
+    For $x > 0$ the factors outside the bracket are positive. Complete the square inside it:
+    $$x^2 - 2nx + n^2 - n = (x - n)^2 - n.$$
+
+    This is 0, and changes sign, at $x = n \pm \sqrt{n}$. The gap between these is $2\sqrt{n}$, so $2\sqrt{n} = {{g}}$, $\sqrt{n} = {{r}}$ and $n = {{k}}$.
+  verify: |
+    def answers(g, **rest):
+        x = symbols("x", positive=True)
+        for n in range(3, 40):
+            s = solve(expand(simplify(diff(x**n*exp(-x), x, 2)*exp(x)/x**(n - 2))), x)
+            if len(s) == 2 and simplify(abs(s[0] - s[1]) - g) == 0:
+                return {"a": n}
+
+- id: meth.further-differentiation.concavity.tangent-at-a-bell-curve-inflection
+  title: "The Tangent Where a Bell Shape Is Steepest"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Points of inflection"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { A: 5, L: 6, c: 3 }
+    - { A: 2, L: 10, c: 5 }
+    - { A: 7, L: 1, c: '\frac{1}{2}' }
+    - { A: 4, L: 14, c: 7 }
+  stem: |
+    The curve $y = {{A}}e^{-kx^2}$, where $k$ is a positive constant, is steepest at one point with $x > 0$. The tangent at that point meets the $x$-axis at $x = {{L}}$. Find the $x$-coordinate of the point where the curve is steepest.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    $\dfrac{dy}{dx} = -2kxy$, by the chain rule. Use the product rule on this:
+    $$\frac{d^2y}{dx^2} = -2ky - 2kx \times (-2kxy) = 2ky\left(2kx^2 - 1\right).$$
+
+    The curve is steepest where this changes sign. That is where $2kx^2 = 1$. Call the positive solution $c$, so $2kc^2 = 1$.
+
+    Let the height of the curve there be $h$. The gradient is $-2kch$. Since $2kc = \dfrac{1}{c}$, this is $-\dfrac{h}{c}$.
+
+    From the point $(c, h)$ the tangent must fall by $h$ to reach the $x$-axis. With gradient $-\dfrac{h}{c}$, that takes a horizontal distance of $c$. So the tangent meets the $x$-axis at $x = 2c$.
+
+    So $2c = {{L}}$ and $c = {{c}}$.
+  verify: |
+    def answers(A, L, **rest):
+        x, k = symbols("x k", positive=True)
+        f = A*exp(-k*x**2)
+        c = solve(diff(f, x, 2), x)
+        assert len(c) == 1
+        c = c[0]
+        z = simplify(c - f.subs(x, c)/diff(f, x).subs(x, c))
+        k0 = solve(z - L, k)[0]
+        return {"a": simplify(c.subs(k, k0))}
+
+- id: meth.further-differentiation.concavity.half-turn-symmetry-of-a-cubic
+  title: "The Half-Turn Symmetry of Every Cubic"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    Let $f(x) = ax^3 + bx^2 + cx + d$, where $a \ne 0$, and let $I$ be the point $(p, f(p))$ with $f''(p) = 0$.
+  parts:
+    - id: a
+      prompt: Prove that $f(p + h) + f(p - h) = 2f(p)$ for every number $h$.
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: condition, description: "Uses f″(p) = 0 to get 6ap + 2b = 0, or p = −b/(3a)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands f(p + h) + f(p − h), with the odd powers of h canceling", points: 1, dimension: reasoning }
+          - { id: finish, description: "Shows that what is left over, 2h²(3ap + b), is 0 because of the condition", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out for a general cubic and a general h", points: 1, dimension: clarity }
+    - id: b
+      prompt: Explain what this says about the shape of the graph.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: symmetry, description: "Says that points the same horizontal distance either side of I are at heights the same amount above and below it, so I is the midpoint of the segment joining them (or the graph maps onto itself under a half turn about I)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $f'(x) = 3ax^2 + 2bx + c$ and $f''(x) = 6ax + 2b$. Since $f''(p) = 0$, $6ap + 2b = 0$, so $3ap + b = 0$.
+
+    Expand the two values:
+    $$(p + h)^3 + (p - h)^3 = 2p^3 + 6ph^2, \qquad (p + h)^2 + (p - h)^2 = 2p^2 + 2h^2,$$
+    and $(p + h) + (p - h) = 2p$. So
+    $$\begin{aligned} f(p + h) + f(p - h) &= a(2p^3 + 6ph^2) + b(2p^2 + 2h^2) + 2cp + 2d \\ &= 2\left(ap^3 + bp^2 + cp + d\right) + 2h^2(3ap + b). \end{aligned}$$
+
+    The first bracket is $f(p)$, and $3ap + b = 0$. So $f(p + h) + f(p - h) = 2f(p)$.
+
+    **(b)** The average of the heights at $p + h$ and $p - h$ is the height at $p$, for every $h$. So $I$ is the midpoint of the line segment joining the two points of the graph that are $h$ to its right and $h$ to its left. The graph fits onto itself after a half turn about $I$.
+
+- id: meth.further-differentiation.concavity.above-every-tangent
+  title: "Why a Concave Up Curve Stays Above Its Tangents"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    A function has $f''(x) > 0$ for every real $x$. The line $L$ is the tangent to $y = f(x)$ at $x = a$.
+  parts:
+    - id: a
+      prompt: Prove that the curve is above $L$ at every point except the point of contact.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: tangent, description: "Writes the tangent as y = f(a) + f′(a)(x − a)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Considers the difference g(x) between the curve and the tangent, and finds g′(x) = f′(x) − f′(a)", points: 1, dimension: proof }
+          - { id: increasing, description: "Uses f″ > 0 to say that f′ is increasing, so g′ is negative for x < a and positive for x > a", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that g decreases to 0 at x = a and then increases, so g(x) > 0 for every x ≠ a", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, without relying on a picture", points: 1, dimension: clarity }
+  solution: |
+    The tangent has gradient $f'(a)$ and passes through $(a, f(a))$, so it is $y = f(a) + f'(a)(x - a)$. Let $g(x)$ be the height of the curve above the tangent:
+    $$g(x) = f(x) - f(a) - f'(a)(x - a).$$
+
+    We must prove that $g(x) > 0$ for every $x \ne a$. First, $g(a) = 0$. Differentiate, remembering that $f(a)$ and $f'(a)$ are constants:
+    $$g'(x) = f'(x) - f'(a).$$
+
+    Since $f''(x) > 0$ for every $x$, $f'$ is always increasing. So:
+    - for $x < a$, $f'(x) < f'(a)$, so $g'(x) < 0$ and $g$ is decreasing;
+    - for $x > a$, $f'(x) > f'(a)$, so $g'(x) > 0$ and $g$ is increasing.
+
+    So $g$ falls until $x = a$, where it is 0, and then rises. So $g(x) > 0$ for every $x \ne a$, and the curve is above the tangent everywhere except at the point of contact.
+
+- id: meth.further-differentiation.concavity.combining-concave-up-functions
+  title: "Does Combining Cups Always Make a Cup?"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Concavity"
+  rating: 1660
+  responseSkills: { reasoning: 1650, proof: 1650, synthesis: 1670 }
+  stem: |
+    The functions $f$ and $g$ have $f''(x) > 0$ and $g''(x) > 0$ for every real $x$. Decide whether each statement is always true. Prove it if it is, and give a counterexample if it isn't.
+  parts:
+    - id: a
+      prompt: "The second derivative of $e^{f(x)}$ is positive for every $x$."
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates twice to get (f″(x) + (f′(x))²)e^{f(x)}", points: 1, dimension: reasoning }
+          - { id: positive, description: "Explains why each factor is positive and concludes that the statement is true", points: 1, dimension: proof }
+    - id: b
+      prompt: "If $f(x)$ and $g(x)$ are also positive for every $x$, then the second derivative of $f(x)g(x)$ is positive for every $x$."
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: false, description: "Says that the statement is false and gives two functions that are positive with positive second derivatives", points: 1, dimension: reasoning }
+          - { id: check, description: "Finds the second derivative of their product", points: 1, dimension: reasoning }
+          - { id: negative, description: "Shows that it isn't positive at some value of x, which disproves the statement", points: 1, dimension: proof }
+  solution: |
+    **(a)** This is true. By the chain rule, the derivative of $e^{f(x)}$ is $f'(x)e^{f(x)}$. By the product rule, the second derivative is
+    $$f''(x)e^{f(x)} + f'(x) \times f'(x)e^{f(x)} = \left(f''(x) + \left(f'(x)\right)^2\right)e^{f(x)}.$$
+    Here $f''(x) > 0$, a square is never negative, and an exponential is always positive. So the second derivative is positive for every $x$.
+
+    **(b)** This is false. The second derivative of $f(x)g(x)$ is $f''(x)g(x) + 2f'(x)g'(x) + f(x)g''(x)$. The middle term can be very negative if one function falls steeply while the other rises steeply. So use two parabolas with their lowest points well apart.
+
+    Take $f(x) = (x + 3)^2 + 1$ and $g(x) = (x - 3)^2 + 1$. Both are positive, and both have second derivative 2. At $x = 0$, $f(0) = g(0) = 10$, $f'(0) = 6$ and $g'(0) = -6$. So the second derivative of the product at $x = 0$ is
+    $$2 \times 10 + 2 \times 6 \times (-6) + 10 \times 2 = 20 - 72 + 20 = -32.$$
+    This is negative, so the statement isn't always true.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.further-differentiation.concavity.no-positive-cap
+  title: "A Cap Can't Stay Above the Axis Forever"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660 }
+  stem: |
+    You may use this fact: if $f''(x) < 0$ for every real $x$, then the curve $y = f(x)$ is never above any of its tangents.
+  parts:
+    - id: a
+      prompt: Prove that no function has both $f(x) > 0$ and $f''(x) < 0$ for every real $x$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: nonzero, description: "Shows that there is a point where the gradient isn't 0, because f′ is always decreasing and so isn't always 0", points: 1, dimension: proof }
+          - { id: tangent, description: "Uses the tangent at that point, which is a sloping line", points: 1, dimension: reasoning }
+          - { id: negative, description: "Shows that this line is below the x-axis for some x, whichever way it slopes, so f(x) isn't positive there", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with the contradiction or conclusion stated", points: 1, dimension: clarity }
+    - id: b
+      prompt: Give an example of a function with $f(x) > 0$ and $f''(x) < 0$ for every $x > 0$, and explain briefly why the proof in part (a) doesn't rule it out.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a correct example, such as √x or 1 − e⁻ˣ, with its second derivative checked", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains that the tangents slope up, so they only go below the x-axis for values of x outside the domain", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Suppose that there is such a function. Since $f''(x) < 0$ for every $x$, $f'$ is always decreasing. So $f'$ can't be 0 everywhere, and there is a number $a$ with $f'(a) = m \ne 0$.
+
+    The tangent at $x = a$ is $y = f(a) + m(x - a)$. This line isn't horizontal, so it goes below the $x$-axis on one side. In fact, it meets the $x$-axis at $x = a - \dfrac{f(a)}{m}$. At that value of $x$ the tangent has height 0, and by the given fact the curve isn't above the tangent. So $f(x) \le 0$ there.
+
+    This contradicts $f(x) > 0$. So there is no such function.
+
+    **(b)** Take $f(x) = \sqrt{x}$ for $x > 0$. It is positive, $f'(x) = \dfrac{1}{2}x^{-\frac{1}{2}}$ and $f''(x) = -\dfrac{1}{4}x^{-\frac{3}{2}}$, which is negative.
+
+    Every tangent to this curve has a positive gradient, so it goes below the $x$-axis only on the left. The place where it meets the axis is a value of $x$ that isn't positive, which is outside the domain. So there is no contradiction.
+
+- id: meth.further-differentiation.concavity.where-the-inflections-of-x-sin-x-lie
+  title: "One Curve Through Every Point of Inflection"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Points of inflection"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720, synthesis: 1740 }
+  stem: |
+    The curve $y = x\sin x$ has infinitely many points of inflection. There is no exact formula for their $x$-coordinates.
+  parts:
+    - id: a
+      prompt: Prove that at every point of inflection, $y = 2\cos x$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second derivative 2 cos x − x sin x", points: 1, dimension: reasoning }
+          - { id: link, description: "Says that it is 0 at a point of inflection, so x sin x = 2 cos x, which is the value of y", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that every point of inflection lies on the curve $y^2(x^2 + 4) = 4x^2$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: both, description: "Writes sin x and cos x in terms of x and y, using y = x sin x and y = 2 cos x (or multiplies up to avoid dividing by x)", points: 1, dimension: reasoning }
+          - { id: identity, description: "Uses sin²x + cos²x = 1 to remove the trigonometric functions", points: 1, dimension: reasoning }
+          - { id: finish, description: "Rearranges to the given equation, without dividing by x when x could be 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule, $\dfrac{dy}{dx} = \sin x + x\cos x$. Then
+    $$\frac{d^2y}{dx^2} = \cos x + \cos x - x\sin x = 2\cos x - x\sin x.$$
+
+    At a point of inflection the second derivative is 0, so $x\sin x = 2\cos x$. The left side is $y$, so $y = 2\cos x$.
+
+    **(b)** At a point of inflection both $y = x\sin x$ and $y = 2\cos x$ are true. The identity $\sin^2 x + \cos^2 x = 1$ links the two. Multiply it by $4x^2$, so that we never divide by $x$:
+    $$4x^2\sin^2 x + 4x^2\cos^2 x = 4x^2.$$
+
+    The first term is $4(x\sin x)^2 = 4y^2$. The second is $x^2(2\cos x)^2 = x^2y^2$. So
+    $$4y^2 + x^2y^2 = 4x^2, \qquad \text{or} \qquad y^2(x^2 + 4) = 4x^2.$$
+
+- id: meth.further-differentiation.concavity.golden-quartic
+  title: "The Golden Ratio Inside a Quartic"
+  skills: { primary: meth.further-differentiation.concavity, secondary: [meth.functions.polynomials] }
+  subsection: "Points of inflection"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790, clarity: 1750, synthesis: 1800 }
+  stem: |
+    The curve $y = x^4 + bx^2 + cx + d$ has two points of inflection, $P$ and $Q$. The straight line through $P$ and $Q$ meets the curve at two more points, $R$ and $S$, so that the order along the line is $R$, $P$, $Q$, $S$.
+
+    ```diagram
+    view: [-3, 3.2, -3.4, 2.2]
+    width: 320
+    alt: "A W-shaped quartic curve and a sloping line that meets it at four points, labeled R, P, Q and S from left to right"
+    points: { R: ['-sqrt(5)', '-0.4sqrt(5) - 1'], P: [-1, -1.4], Q: [1, -0.6], S: ['sqrt(5)', '0.4sqrt(5) - 1'] }
+    draw:
+      - { type: function, fn: '0.25x^4 - 1.5x^2 + 0.4x + 0.25', color: accent }
+      - { type: line, slope: 0.4, intercept: -1, color: muted }
+      - { type: point, at: R, label: 'R', pos: sw }
+      - { type: point, at: P, label: 'P', pos: nw }
+      - { type: point, at: Q, label: 'Q', pos: ne }
+      - { type: point, at: S, label: 'S', pos: se }
+    ```
+  parts:
+    - id: a
+      prompt: Let the $x$-coordinate of $Q$ be $t$, where $t > 0$. Show that $P$ has $x$-coordinate $-t$, and that $b = -6t^2$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second derivative 12x² + 2b and sets it equal to 0", points: 1, dimension: reasoning }
+          - { id: values, description: "Gets x² = −b/6, so the solutions are ±t and b = −6t²", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\dfrac{PQ}{QS} = \dfrac{1 + \sqrt{5}}{2}$.
+      marks: 5
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: line, description: "Finds the line PQ, or shows that the difference between the curve and the line is x⁴ − 6t²x² plus a constant", points: 1, dimension: reasoning }
+          - { id: factor, description: "Uses the fact that ±t are zeros of the difference to factorize it as (x² − t²)(x² − 5t²)", points: 1, dimension: proof }
+          - { id: others, description: "Finds the x-coordinates of R and S, ±√5 t", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Compares horizontal distances, 2t and (√5 − 1)t, explaining why their ratio is PQ : QS, and rationalizes to the golden ratio", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out for a general curve of this form", points: 1, dimension: clarity }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = 4x^3 + 2bx + c$ and $\dfrac{d^2y}{dx^2} = 12x^2 + 2b$. At a point of inflection this is 0, so $x^2 = -\dfrac{b}{6}$. This has two solutions, one the negative of the other. So if one is $t$, the other is $-t$. Then $t^2 = -\dfrac{b}{6}$, and $b = -6t^2$.
+
+    **(b)** Let the line through $P$ and $Q$ be $y = mx + k$. Take it away from the curve:
+    $$g(x) = x^4 - 6t^2x^2 + (c - m)x + (d - k).$$
+
+    $P$ and $Q$ are on both, so $g(t) = 0$ and $g(-t) = 0$. Subtracting these two equations leaves $2(c - m)t = 0$. Since $t > 0$, $c - m = 0$. So
+    $$g(x) = x^4 - 6t^2x^2 + (d - k).$$
+
+    Now $g(t) = 0$ gives $t^4 - 6t^4 + (d - k) = 0$, so $d - k = 5t^4$ and
+    $$g(x) = x^4 - 6t^2x^2 + 5t^4 = \left(x^2 - t^2\right)\left(x^2 - 5t^2\right).$$
+
+    The line meets the curve where $g(x) = 0$: at $x = \pm t$, which are $P$ and $Q$, and at $x = \pm\sqrt{5}\,t$, which are $R$ and $S$. So $S$ has $x$-coordinate $\sqrt{5}\,t$.
+
+    The four points are on one straight line, so distances along it are in the same ratio as the horizontal distances. From $P$ to $Q$ is $2t$ across, and from $Q$ to $S$ is $\left(\sqrt{5} - 1\right)t$ across. So
+    $$\frac{PQ}{QS} = \frac{2t}{\left(\sqrt{5} - 1\right)t} = \frac{2\left(\sqrt{5} + 1\right)}{\left(\sqrt{5} - 1\right)\left(\sqrt{5} + 1\right)} = \frac{2\left(\sqrt{5} + 1\right)}{4} = \frac{1 + \sqrt{5}}{2}.$$
