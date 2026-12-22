@@ -1,0 +1,389 @@
+# Logarithmic scales (4.1.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.log-scales.ph-of-a-neat-concentration
+  title: "The pH of a Liquid"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1090
+  responseSkills: { calculation: 1040 }
+  variants:
+    - { w: rainwater, n: 6 }
+    - { w: vinegar, n: 3 }
+    - { w: seawater, n: 8 }
+    - { w: tomato juice, n: 4 }
+  stem: |
+    The pH of a liquid is $-\log_{10} H$, where $H$ is the concentration of hydrogen ions in moles per liter. A sample of {{w}} has $H = 10^{-{{n}}}$. Find its pH.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    $\log_{10} 10^{-{{n}}} = -{{n}}$, so the pH is $-(-{{n}}) = {{n}}$.
+  verify: |
+    def answers(w, n):
+        return {"a": -log(Rational(1, 10**n), 10)}
+
+- id: meth.logarithms.log-scales.steps-between-earthquakes
+  title: "Whole Steps on the Richter Scale"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Comparing values on a scale"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { p: '7.2', q: '4.2', d: 3, r: 1000 }
+    - { p: '6.5', q: '4.5', d: 2, r: 100 }
+    - { p: '8.1', q: '4.1', d: 4, r: 10000 }
+  stem: |
+    The magnitude of an earthquake is $M = \log_{10} \dfrac{A}{A_0}$, where $A$ is its amplitude and $A_0$ is a constant. One earthquake has magnitude {{p}} and another has magnitude {{q}}. How many times as large is the amplitude of the first?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    The magnitudes differ by ${{p}} - {{q}} = {{d}}$. Each step of 1 multiplies the amplitude by 10, so the ratio is $10^{ {{d}} } = {{r}}$.
+  verify: |
+    def answers(p, q, d, r):
+        return {"a": 10**Rational(p)/10**Rational(q)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.log-scales.level-of-a-sound
+  title: "From Intensity to Decibels"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1270
+  requiresCalculator: true
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { m: '2', e: 5, r: '2 \times 10^7', v: '73.01' }
+    - { m: '6.4', e: 8, r: '6.4 \times 10^4', v: '48.06' }
+    - { m: '3.5', e: 3, r: '3.5 \times 10^9', v: '95.44' }
+  stem: |
+    The level of a sound with intensity $I$ W/m² is $L = 10\log_{10} \dfrac{I}{10^{-12}}$ decibels. Find the level of a sound with intensity ${{m}} \times 10^{-{{e}}}$ W/m², correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Level, in decibels
+      answer: { type: numeric, key: '10\log_{10}\left({{r}}\right)' }
+  solution: |
+    Divide the intensities first: $\dfrac{ {{m}} \times 10^{-{{e}}} }{10^{-12}} = {{r}}$.
+
+    So $L = 10\log_{10}\left({{r}}\right) \approx {{v}}$ dB.
+  verify: |
+    def answers(m, e, r, v):
+        x = N(10*log(Rational(m)*Integer(10)**(12 - e))/log(10), 30)
+        assert abs(x - Rational(v)) < Rational(1, 200)
+        return {"a": x}
+
+- id: meth.logarithms.log-scales.concentration-from-ph
+  title: "Working Back From a pH"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1290
+  requiresCalculator: true
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { w: milk, p: '6.6', n: 7, k: '10^{0.4}', v: '2.51' }
+    - { w: black coffee, p: '4.8', n: 5, k: '10^{0.2}', v: '1.58' }
+    - { w: apple juice, p: '3.3', n: 4, k: '10^{0.7}', v: '5.01' }
+  stem: |
+    The pH of a liquid is $-\log_{10} H$, where $H$ is the concentration of hydrogen ions in moles per liter. The pH of some {{w}} is {{p}}. Its concentration of hydrogen ions is $a \times 10^{-{{n}}}$ in scientific notation. Find $a$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $\log_{10} H = -{{p}}$, so in index form $H = 10^{-{{p}}}$.
+
+    Take out the factor $10^{-{{n}}}$: $H = {{k}} \times 10^{-{{n}}}$. So $a = {{k}} \approx {{v}}$.
+  verify: |
+    def answers(w, p, n, k, v):
+        a = N(10**(-Rational(p)) * 10**n, 30)
+        assert 1 <= a < 10
+        return {"a": a}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.log-scales.reading-between-the-marks
+  title: "Reading Between the Marks"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reading: 1370 }
+  stem: |
+    On this logarithmic scale, the marks for 10, 100, 1000 and 10 000 are equally spaced. $P$ is halfway between two of them. $Q$ is three quarters of the way from 1000 to 10 000.
+
+    ```diagram
+    view: [0.6, 4.6, -0.8, 0.8]
+    width: 340
+    alt: "A logarithmic scale with equally spaced marks at 10, 100, 1000 and 10 000. P is halfway between 100 and 1000, and Q is three quarters of the way from 1000 to 10 000"
+    points: { G: [0.7, 0], F: [4.5, 0], B: [1, 0], C: [2, 0], D: [3, 0], E: [4, 0], P: [2.5, 0], Q: [3.75, 0] }
+    draw:
+      - { type: vector, from: G, to: F, color: ink }
+      - { type: point, at: B, label: '10', pos: s }
+      - { type: point, at: C, label: '100', pos: s }
+      - { type: point, at: D, label: '1000', pos: s }
+      - { type: point, at: E, label: '10\,000', pos: s }
+      - { type: point, at: P, label: P, pos: n, color: accent }
+      - { type: point, at: Q, label: Q, pos: n, color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: The value at $P$, correct to 2 decimal places
+      rating: 1370
+      answer: { type: numeric, key: '10^{2.5}' }
+    - id: b
+      prompt: The value at $Q$ is how many times the value at $P$? Give your answer correct to 2 decimal places.
+      rating: 1410
+      answer: { type: numeric, key: '10^{1.25}' }
+  solution: |
+    The position on the scale is the logarithm of the value. The marks at 100 and 1000 are at positions 2 and 3.
+
+    **(a)** $P$ is at position 2.5, so its value is $10^{2.5} \approx 316.23$.
+
+    **(b)** $Q$ is at position 3.75, which is 1.25 steps after $P$. Each step multiplies by 10, so the value at $Q$ is $10^{1.25} \approx 17.78$ times the value at $P$.
+  verify: |
+    def answers():
+        P = sqrt(Integer(100)*1000)
+        Q = 1000*Integer(10)**Rational(3, 4)
+        return {"a": P, "b": N(Q/P, 30)}
+
+- id: meth.logarithms.log-scales.two-machines-together
+  title: "Two Identical Machines at Once"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { L: 80, n: Two, k: 2, b: identical, v: '83.01' }
+    - { L: 72, n: Three, k: 3, b: identical, v: '76.77' }
+    - { L: 65, n: Five, k: 5, b: identical, v: '71.99' }
+  stem: |
+    The level of a sound with intensity $I$ is $L = 10\log_{10} \dfrac{I}{I_0}$ decibels, where $I_0$ is a constant. When several machines run at once, their intensities add. {{n}} {{b}} machines each have a level of {{L}} dB when running alone. Find the level when all of them run at once, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Level, in decibels
+      answer: { type: numeric, key: '{{L}} + 10\log_{10} {{k}}' }
+  solution: |
+    The levels don't add, but the intensities do. If one machine has intensity $I$, then together they have intensity ${{k}}I$. So the level is
+    $$10\log_{10} \frac{ {{k}}I}{I_0} = 10\log_{10} {{k}} + 10\log_{10} \frac{I}{I_0} = 10\log_{10} {{k}} + {{L}} \approx {{v}} \text{ dB.}$$
+  verify: |
+    def answers(L, n, k, b, v):
+        x = N(10*log(k*Integer(10)**Rational(L, 10))/log(10), 30)
+        assert abs(x - Rational(v)) < Rational(1, 200)
+        return {"a": x}
+
+- id: meth.logarithms.log-scales.stronger-by-a-factor
+  title: "An Earthquake With a Known Ratio"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Comparing values on a scale"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360 }
+  stem: |
+    The magnitude of an earthquake with amplitude $A$ is $M = \log_{10} \dfrac{A}{A_0}$, where $A_0$ is a constant. Earthquake $X$ has magnitude 6.2. The amplitude of earthquake $Y$ is 2.5 times that of $X$, and the amplitude of earthquake $Z$ is 30% of that of $X$.
+  parts:
+    - id: a
+      prompt: The magnitude of $Y$, correct to 2 decimal places
+      rating: 1390
+      answer: { type: numeric, key: '6.2 + \log_{10} 2.5' }
+    - id: b
+      prompt: The magnitude of $Z$, correct to 2 decimal places
+      rating: 1410
+      answer: { type: numeric, key: '6.2 + \log_{10} 0.3' }
+  solution: |
+    Multiplying the amplitude by a number adds the logarithm of that number to the magnitude.
+
+    **(a)** $6.2 + \log_{10} 2.5 \approx 6.2 + 0.398 \approx 6.60$.
+
+    **(b)** $6.2 + \log_{10} 0.3 \approx 6.2 - 0.523 \approx 5.68$. The number 0.3 is less than 1, so its logarithm is negative.
+  verify: |
+    def answers():
+        A = Integer(10)**Rational(62, 10)
+        f = lambda k: N(log(k*A)/log(10), 30)
+        return {"a": f(Rational(5, 2)), "b": f(Rational(3, 10))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.log-scales.quieter-with-one-off
+  title: "Switching Off One of Two Engines"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The level of a sound with intensity $I$ is $L = 10\log_{10} \dfrac{I}{I_0}$ decibels, where $I_0$ is a constant. When two engines run at once, their intensities add. With both engines running, the level is 90 dB. With only the first running, it is 87 dB. Find the level with only the second running, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Level, in decibels
+      answer: { type: numeric, key: '10\log_{10}\left(10^9 - 10^{8.7}\right)' }
+  solution: |
+    Change the levels back to intensities, measured in multiples of $I_0$. For both engines, $\dfrac{I}{I_0} = 10^9$. For the first engine alone, it is $10^{8.7}$.
+
+    The intensities add, so the second engine alone gives $10^9 - 10^{8.7} \approx 4.988 \times 10^8$.
+
+    Its level is $10\log_{10}\left(10^9 - 10^{8.7}\right) \approx 86.98$ dB. So the two engines are almost equally loud: halving the intensity takes away only about 3 dB.
+  verify: |
+    def answers():
+        L = symbols("L", real=True)
+        r = nsolve(10**(L/10 - 9) + 10**Rational(-3, 10) - 1, L, 87, prec=30)
+        return {"a": r}
+
+- id: meth.logarithms.log-scales.straight-on-a-logarithmic-axis
+  title: "Straight Lines on a Logarithmic Axis"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1590, proof: 1580 }
+  stem: |
+    A scientist plots a positive quantity $y$ against time $x$. The horizontal axis is an ordinary one, but the vertical axis is logarithmic: the height of a point above the horizontal axis is $\log_{10} y$ units.
+  parts:
+    - id: a
+      prompt: Prove that the points lie on a straight line exactly when $y = Ab^x$ for some positive constants $A$ and $b$.
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: line, description: "Writes a straight line on this graph as log₁₀ y = mx + c", points: 1, dimension: reasoning }
+          - { id: exponential, description: "Turns this into the form y = Abˣ, naming A and b", points: 1, dimension: reasoning }
+          - { id: back, description: "Shows that y = Abˣ gives a straight line", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Makes clear that both directions have been proved", points: 1, dimension: proof }
+    - id: b
+      prompt: On such a graph, the points $(0, 200)$ and $(4, 3200)$ are joined by a straight line. (The second number is the value of $y$.) Find the value of $y$ on this line at $x = 3$.
+      rating: 1500
+      answer: { type: numeric, key: '1600' }
+  solution: |
+    **(a)** Suppose that the points lie on a straight line with gradient $m$, which meets the vertical axis at height $c$. The height is $\log_{10} y$, so
+    $$\log_{10} y = mx + c, \qquad y = 10^{mx + c} = 10^c \times \left(10^m\right)^x.$$
+    This is $y = Ab^x$ with $A = 10^c$ and $b = 10^m$, which are both positive.
+
+    Now suppose that $y = Ab^x$ with $A$ and $b$ positive. By the laws of logarithms,
+    $$\log_{10} y = \log_{10} A + x\log_{10} b,$$
+    which is a straight line with gradient $\log_{10} b$. So each statement follows from the other.
+
+    **(b)** By (a), $y = 200b^x$. At $x = 4$, $200b^4 = 3200$, so $b^4 = 16$ and $b = 2$. At $x = 3$, $y = 200 \times 8 = 1600$.
+  verify: |
+    def answers():
+        # three quarters of the way up in logarithms
+        v = N(10**(log(200, 10) + Rational(3, 4)*(log(3200, 10) - log(200, 10))), 30)
+        assert abs(v - round(v)) < 1e-18
+        return {"b": round(v)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.log-scales.mixture-below-the-average
+  title: "The pH of a Mixture"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1700, proof: 1700 }
+  stem: |
+    The pH of a liquid is $-\log_{10} H$, where $H$ is its concentration of hydrogen ions. When equal volumes of two liquids are mixed, assume that the new concentration is the average of the two concentrations.
+  parts:
+    - id: a
+      prompt: Equal volumes of liquids with pH 3 and pH 5 are mixed. Find the pH of the mixture, correct to 2 decimal places.
+      rating: 1530
+      answer: { type: numeric, key: '-\log_{10} 0.000505' }
+    - id: b
+      prompt: Prove that when equal volumes of any two liquids are mixed, the pH of the mixture is never more than the average of their two pH values.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: average, description: "Writes the average of the pH values as −log₁₀ √(H₁H₂)", points: 2, dimension: reasoning }
+          - { id: compare, description: "Proves that (H₁ + H₂)/2 ≥ √(H₁H₂) (e.g. from a square)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains that a larger concentration gives a lower pH, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** The concentrations are $10^{-3} = 0.001$ and $10^{-5} = 0.00001$. Their average is $0.000505$. The pH is $-\log_{10} 0.000505 \approx 3.30$, which is far below the average of 3 and 5.
+
+    **(b)** Let the concentrations be $H_1$ and $H_2$. The average of the pH values is
+    $$\frac{-\log_{10} H_1 - \log_{10} H_2}{2} = -\frac{1}{2}\log_{10}(H_1H_2) = -\log_{10} \sqrt{H_1H_2}.$$
+
+    The pH of the mixture is $-\log_{10} \dfrac{H_1 + H_2}{2}$. So compare $\dfrac{H_1 + H_2}{2}$ with $\sqrt{H_1H_2}$:
+    $$\frac{H_1 + H_2}{2} - \sqrt{H_1H_2} = \frac{H_1 - 2\sqrt{H_1}\sqrt{H_2} + H_2}{2} = \frac{\left(\sqrt{H_1} - \sqrt{H_2}\right)^2}{2} \ge 0.$$
+
+    So $\dfrac{H_1 + H_2}{2} \ge \sqrt{H_1H_2}$. A larger number has a larger logarithm, so after the minus sign it gives a smaller pH. The pH of the mixture is at most the average of the two pH values.
+  verify: |
+    def answers():
+        h = (Rational(1, 1000) + Rational(1, 100000))/2
+        return {"a": N(-log(h)/log(10), 30)}
+
+- id: meth.logarithms.log-scales.many-sounds-one-level
+  title: "How Loud Can Many Sounds Be Together?"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Comparing values on a scale"
+  rating: 1700
+  responseSkills: { calculation: 1560, reasoning: 1690, proof: 1690 }
+  stem: |
+    The level of a sound with intensity $I$ is $L = 10\log_{10} \dfrac{I}{I_0}$ decibels, where $I_0$ is a constant. When $n$ sounds are heard at once, their intensities add. Let $L$ be the level of the loudest of the $n$ sounds alone, and let $T$ be the level of all of them together.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $L \le T \le L + 10\log_{10} n$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: loudest, description: "Links the loudest sound to the greatest intensity", points: 1, dimension: reasoning }
+          - { id: bounds, description: "Shows that the total intensity is at least the greatest one and at most n times it", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Takes logarithms and reaches both inequalities", points: 1, dimension: proof }
+    - id: b
+      prompt: A choir must reach 95 dB. No singer can sing at more than 78 dB alone. What is the smallest number of singers that could do it?
+      rating: 1570
+      answer: { type: numeric, key: '51' }
+  requiresCalculator: true
+  solution: |
+    **(a)** The level increases when the intensity does. So the loudest sound has the greatest intensity, $I_{\max}$. Let the total intensity be $I$.
+
+    - The total includes the loudest sound and some other positive intensities, so $I \ge I_{\max}$.
+    - Each of the $n$ intensities is at most $I_{\max}$, so $I \le nI_{\max}$.
+
+    Divide by $I_0$, take logarithms and multiply by 10. This keeps the order, because a larger number has a larger logarithm:
+    $$10\log_{10} \frac{I_{\max}}{I_0} \le 10\log_{10} \frac{I}{I_0} \le 10\log_{10} \frac{nI_{\max}}{I_0} = 10\log_{10} n + 10\log_{10} \frac{I_{\max}}{I_0}.$$
+    That is, $L \le T \le L + 10\log_{10} n$.
+
+    **(b)** By (a), the level is at most $78 + 10\log_{10} n$, and it is exactly this if every singer sings at 78 dB. We need
+    $$78 + 10\log_{10} n \ge 95, \qquad \log_{10} n \ge 1.7, \qquad n \ge 10^{1.7} \approx 50.1.$$
+    So at least 51 singers are needed.
+  verify: |
+    def answers():
+        n = 1
+        while N(10*log(n*Integer(10)**Rational(78, 10))/log(10), 30) < 95:
+            n += 1
+        return {"b": n}
+
+- id: meth.logarithms.log-scales.scale-that-must-be-logarithmic
+  title: "A Scale That Has to Be Logarithmic"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770 }
+  stem: |
+    A scale gives a reading $f(x)$ for every positive quantity $x$. It is designed so that multiplying a quantity by any number $k > 0$ changes its reading by an amount that depends only on $k$, not on the quantity. Also, $f(1) = 0$ and $f(10) = 1$.
+
+    Prove that $f\left(10^q\right) = q$ for every fraction $q$, positive or negative.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: rule, description: "Turns the design into f(kx) = f(x) + f(k), using f(1) = 0", points: 2, dimension: reasoning }
+          - { id: power, description: "Deduces that f(xⁿ) = n f(x) for positive whole numbers n", points: 1, dimension: reasoning }
+          - { id: root, description: "Finds f(10^(p/n)) for positive whole numbers p and n (e.g. by raising 10^(p/n) to the power n)", points: 1, dimension: reasoning }
+          - { id: negative, description: "Deals with negative fractions (e.g. from f(x) + f(1/x) = 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "A complete argument that covers every fraction, including 0", points: 1, dimension: proof }
+  solution: |
+    **The rule.** Let $c(k)$ be the change in the reading when a quantity is multiplied by $k$. So $f(kx) - f(x) = c(k)$ for every $x$. Put $x = 1$: $f(k) - f(1) = c(k)$, and $f(1) = 0$, so $c(k) = f(k)$. So for all positive $k$ and $x$,
+    $$f(kx) = f(k) + f(x).$$
+
+    **Whole-number powers.** Use the rule again and again on $x^n = x \times x \times \cdots \times x$:
+    $$f\left(x^n\right) = f(x) + f(x) + \cdots + f(x) = n f(x)$$
+    for every positive whole number $n$.
+
+    **Positive fractions.** Let $q = \dfrac{p}{n}$, where $p$ and $n$ are positive whole numbers. Let $x = 10^{\frac{p}{n}}$, so that $x^n = 10^p$. Find $f$ of this number in two ways:
+    $$f\left(x^n\right) = n f(x) \qquad \text{and} \qquad f\left(10^p\right) = p f(10) = p.$$
+    So $n f(x) = p$, which gives $f\left(10^{\frac{p}{n}}\right) = \dfrac{p}{n}$.
+
+    **Negative fractions and 0.** For $q = 0$, $f\left(10^0\right) = f(1) = 0$. For $q > 0$, use the rule on $10^q \times 10^{-q} = 1$:
+    $$f\left(10^q\right) + f\left(10^{-q}\right) = f(1) = 0,$$
+    so $f\left(10^{-q}\right) = -q$.
+
+    So $f\left(10^q\right) = q$ for every fraction $q$. The reading has to be $\log_{10} x$ for all these quantities.
