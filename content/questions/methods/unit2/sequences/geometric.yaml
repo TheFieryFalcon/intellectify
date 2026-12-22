@@ -1,0 +1,546 @@
+# Geometric sequences (2.2.5–2.2.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.sequences.geometric.multiply-to-the-fourth-term
+  title: "Multiplying to the Fourth Term"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Recursive rules"
+  rating: 1050
+  responseSkills: { calculation: 1010, reading: 1010 }
+  variants:
+    - { s: '3t_n', a: 5, r: '3', v: 135, w: '15,\; 45,\; 135' }
+    - { s: '-2t_n', a: 7, r: '-2', v: -56, w: '-14,\; 28,\; -56' }
+    - { s: '0.5t_n', a: 96, r: '1/2', v: 12, w: '48,\; 24,\; 12' }
+    - { s: '4t_n', a: -2, r: '4', v: -128, w: '-8,\; -32,\; -128' }
+  stem: |
+    A sequence has the rule $t_{n+1} = {{s}}$, $t_1 = {{a}}$. Find $t_4$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Apply the rule three times, starting from ${{a}}$. The next terms are ${{w}}$, so $t_4 = {{v}}$.
+  verify: |
+    def answers(a, r, **rest):
+        t = Rational(a)
+        for _ in range(3):
+            t = t*Rational(r)
+        return {"a": t}
+
+- id: meth.sequences.geometric.formula-from-a-list
+  title: "The General Term From Four Terms"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1140
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { L: '5,\; 10,\; 20,\; 40', a: '5', b: '10', r: '2', R: '2', k: '5 \times 2^{n-1}' }
+    - { L: '2,\; 14,\; 98,\; 686', a: '2', b: '14', r: '7', R: '7', k: '2 \times 7^{n-1}' }
+    - { L: '54,\; 18,\; 6,\; 2', a: '54', b: '18', r: '1/3', R: '\frac{1}{3}', k: '54 \times \left(\frac{1}{3}\right)^{n-1}' }
+    - { L: '64,\; 48,\; 36,\; 27', a: '64', b: '48', r: '3/4', R: '\frac{3}{4}', k: '64 \times \left(\frac{3}{4}\right)^{n-1}' }
+  stem: |
+    Find a formula for the $n$th term of the geometric sequence ${{L}}, \ldots$
+  parts:
+    - id: a
+      prompt: $t_n =$
+      answer: { type: expression, key: '{{k}}', vars: { n: { domain: [1, 6] } } }
+  solution: |
+    The first term is ${{a}}$, and the common ratio is $\dfrac{ {{b}} }{ {{a}} } = {{R}}$. So
+    $$t_n = t_1r^{n-1} = {{k}}.$$
+  verify: |
+    def answers(a, b, **rest):
+        n = symbols("n", positive=True)
+        return {"a": Rational(a)*(Rational(b)/Rational(a))**(n - 1)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.sequences.geometric.position-of-a-value
+  title: "Which Term Is It?"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { L: '3,\; 6,\; 12', a: 3, r: '2', R: '2', V: 768, W: '768', q: '256', e: 8, k: 9 }
+    - { L: '4,\; -12,\; 36', a: 4, r: '-3', R: '(-3)', V: -972, W: '-972', q: '-243', e: 5, k: 6 }
+    - { L: '320,\; 160,\; 80', a: 320, r: '1/2', R: '\left(\frac{1}{2}\right)', V: '5/2', W: '2.5', q: '\frac{1}{128}', e: 7, k: 8 }
+  stem: |
+    Which term of the geometric sequence ${{L}}, \ldots$ is equal to ${{W}}$?
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The general term is $t_n = {{a}} \times {{R}}^{n-1}$. Setting this equal to ${{W}}$ and dividing by {{a}},
+    $${{R}}^{n-1} = {{q}} = {{R}}^{ {{e}} }.$$
+
+    So $n - 1 = {{e}}$ and $n = {{k}}$.
+  verify: |
+    def answers(a, r, V, **rest):
+        t, n = Rational(a), 1
+        while t != Rational(str(V)):
+            t, n = t*Rational(r), n + 1
+            assert n < 60
+        return {"a": n}
+
+- id: meth.sequences.geometric.ratio-from-two-terms
+  title: "First Term and Ratio From Two Terms"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { p: 3, q: 6, x: 12, y: '324', s: 3, c: '27', r: '3', a: '\frac{4}{3}', b: 2 }
+    - { p: 2, q: 7, x: 48, y: '\frac{3}{2}', s: 5, c: '\frac{1}{32}', r: '\frac{1}{2}', a: '96', b: 1 }
+    - { p: 4, q: 7, x: 40, y: '-320', s: 3, c: '-8', r: '-2', a: '-5', b: 3 }
+  stem: |
+    A geometric sequence has $t_{ {{p}} } = {{x}}$ and $t_{ {{q}} } = {{y}}$.
+  parts:
+    - id: a
+      prompt: The common ratio
+      rating: 1250
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: The first term
+      rating: 1290
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+  solution: |
+    **(a)** From $t_{ {{p}} }$ to $t_{ {{q}} }$ is {{s}} steps, so $r^{ {{s}} } = \dfrac{t_{ {{q}} }}{t_{ {{p}} }} = {{c}}$. The only real solution is $r = {{r}}$.
+
+    **(b)** The number of steps from $t_1$ to $t_{ {{p}} }$ is {{b}}. So $t_1 = {{x}} \div \left({{r}}\right)^{ {{b}} } = {{a}}$.
+  verify: |
+    def answers(p, q, x, y, **rest):
+        Y = {"324": Rational(324), "-320": Rational(-320)}.get(y, Rational(3, 2))
+        R = symbols("R", real=True)
+        r = [s for s in solve(R**(q - p) - Y/x, R) if s.is_real]
+        assert len(r) == 1
+        return {"a": r[0], "b": x/r[0]**(p - 1)}
+
+- id: meth.sequences.geometric.match-the-long-run
+  title: "Which Sequences Approach Zero?"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Long-run behavior"
+  rating: 1280
+  responseSkills: { reasoning: 1270 }
+  stem: |
+    For which of these geometric sequences do the terms approach 0 as $n$ increases? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$t_n = 500 \times 0.98^{n-1}$' }
+        - { id: b, text: '$t_n = 0.01 \times 1.1^{n-1}$' }
+        - { id: c, text: '$t_n = -6 \times \left(\dfrac{2}{3}\right)^{n-1}$' }
+        - { id: d, text: '$t_n = 7 \times (-0.9)^{n-1}$' }
+        - { id: e, text: '$t_n = 3 \times (-1)^{n-1}$' }
+        - { id: f, text: '$t_n = \dfrac{1}{2} \times \left(-\dfrac{5}{4}\right)^{n-1}$' }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    The terms approach 0 exactly when the common ratio is between $-1$ and 1. The first term makes no difference.
+
+    - $r = 0.98$, $r = \dfrac{2}{3}$ and $r = -0.9$ are all between $-1$ and 1, so these three approach 0.
+    - $r = 1.1$ is more than 1. The terms start small but grow without limit.
+    - $r = -1$ gives $3, -3, 3, \ldots$, which never settles.
+    - $r = -\dfrac{5}{4}$ is less than $-1$, so the terms grow in size.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.sequences.geometric.two-possible-sequences
+  title: "Two Sequences That Fit"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { p: 3, q: 7, m: 6, x: 18, y: 1458, c: 81, s: 4, r: 3, j: 3, v: 486 }
+    - { p: 2, q: 6, m: 5, x: 5, y: 80, c: 16, s: 4, r: 2, j: 3, v: 40 }
+    - { p: 4, q: 6, m: 9, x: 3, y: 48, c: 16, s: 2, r: 4, j: 5, v: 3072 }
+  stem: |
+    A geometric sequence has $t_{ {{p}} } = {{x}}$ and $t_{ {{q}} } = {{y}}$. Find every possible value of $t_{ {{m}} }$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{v}}', '-{{v}}'] }
+  solution: |
+    From $t_{ {{p}} }$ to $t_{ {{q}} }$ is {{s}} steps, so $r^{ {{s}} } = {{y}} \div {{x}} = {{c}}$. The power is even, so $r = {{r}}$ or $r = -{{r}}$.
+
+    From $t_{ {{p}} }$ to $t_{ {{m}} }$ is {{j}} steps, so $t_{ {{m}} } = {{x}} \times r^{ {{j}} }$. This power is odd, so the two ratios give different answers:
+    $${{x}} \times {{r}}^{ {{j}} } = {{v}} \qquad \text{or} \qquad {{x}} \times (-{{r}})^{ {{j}} } = -{{v}}.$$
+  verify: |
+    def answers(p, q, m, x, y, **rest):
+        R = symbols("R", real=True)
+        return {"a": [x*r**(m - p) for r in solve(R**(q - p) - Rational(y, x), R)]}
+
+- id: meth.sequences.geometric.first-term-past-a-million
+  title: "First Term Past a Limit"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { a: 12, r: '1.5', way: 'greater than', L: '1\,000\,000', lim: '1000000', up: 1, e: '27.9', n: '28.9', k: 29 }
+    - { a: 800, r: '0.7', way: 'less than', L: '0.01', lim: '0.01', up: 0, e: '31.7', n: '32.7', k: 33 }
+    - { a: 5, r: '1.2', way: 'greater than', L: '10\,000', lim: '10000', up: 1, e: '41.7', n: '42.7', k: 43 }
+  stem: |
+    A geometric sequence has $t_1 = {{a}}$ and $r = {{r}}$. Which is the first term that is {{way}} ${{L}}$?
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The general term is $t_n = {{a}} \times {{r}}^{n-1}$. Solving ${{a}} \times {{r}}^{n-1} = {{L}}$ with a calculator gives $n - 1 \approx {{e}}$, so $n \approx {{n}}$.
+
+    The terms keep moving in the same direction, so the first one past the limit is at the next whole number, $n = {{k}}$.
+  verify: |
+    def answers(a, r, lim, up, **rest):
+        t, n = Rational(a), 1
+        while (t <= Rational(lim)) if up else (t >= Rational(lim)):
+            t, n = t*Rational(r), n + 1
+        return {"a": n}
+
+- id: meth.sequences.geometric.expressions-in-geometric-sequence
+  title: "Three Expressions in Geometric Sequence"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The numbers $k + 2$, $3k$ and $5k + 4$ are three terms in a row of a geometric sequence. There are two possible values of $k$.
+  parts:
+    - id: a
+      prompt: Both values of $k$
+      rating: 1430
+      answer: { type: set, key: ['4', '-\frac{1}{2}'] }
+    - id: b
+      prompt: The common ratio for the larger value of $k$
+      rating: 1400
+      answer: { type: numeric, key: '2' }
+    - id: c
+      prompt: The common ratio for the smaller value of $k$
+      rating: 1440
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    **(a)** The ratios are equal, so $\dfrac{3k}{k + 2} = \dfrac{5k + 4}{3k}$, which gives
+    $$9k^2 = (k + 2)(5k + 4) = 5k^2 + 14k + 8.$$
+
+    So $4k^2 - 14k - 8 = 0$. Divide by 2: $2k^2 - 7k - 4 = (2k + 1)(k - 4) = 0$. So $k = 4$ or $k = -\dfrac{1}{2}$.
+
+    **(b)** When $k = 4$ the terms are $6, 12, 24$, so $r = 2$.
+
+    **(c)** When $k = -\dfrac{1}{2}$ the terms are $\dfrac{3}{2}, -\dfrac{3}{2}, \dfrac{3}{2}$, so $r = -1$.
+  verify: |
+    def answers():
+        k = symbols("k")
+        ks = solve(3*k/(k + 2) - (5*k + 4)/(3*k), k)
+        r = lambda v: (3*k/(k + 2)).subs(k, v)
+        return {"a": ks, "b": r(max(ks)), "c": r(min(ks))}
+
+- id: meth.sequences.geometric.level-it-settles-to
+  title: "A Sequence That Settles Above Zero"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Long-run behavior"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { c: 20, A: 12, r: '0.75', tol: '0.01', e: '24.6', n: '25.6', k: 26 }
+    - { c: 7, A: 90, r: '0.6', tol: '0.001', e: '22.3', n: '23.3', k: 24 }
+    - { c: 150, A: 40, r: '0.9', tol: '0.5', e: '41.6', n: '42.6', k: 43 }
+  stem: |
+    A sequence has general term $t_n = {{c}} + {{A}} \times {{r}}^{n-1}$.
+  parts:
+    - id: a
+      prompt: The value the terms approach as $n$ increases
+      rating: 1290
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: The first $n$ for which $t_n$ is within {{tol}} of that value
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Since ${{r}}$ is between $-1$ and 1, ${{A}} \times {{r}}^{n-1} \to 0$. So $t_n$ approaches {{c}}.
+
+    **(b)** The distance from {{c}} is ${{A}} \times {{r}}^{n-1}$. Solving ${{A}} \times {{r}}^{n-1} = {{tol}}$ with a calculator gives $n - 1 \approx {{e}}$, so $n \approx {{n}}$. The distance keeps getting smaller, so the first whole number that works is $n = {{k}}$.
+  verify: |
+    def answers(c, A, r, tol, **rest):
+        n = 1
+        while Rational(A)*Rational(r)**(n - 1) > Rational(tol):
+            n += 1
+        assert abs(Rational(A)*Rational(r)**3000) < Rational(1, 10**20)
+        return {"a": c, "b": n}
+
+- id: meth.sequences.geometric.squares-inside-squares
+  title: "Squares Drawn Inside Squares"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Recursive rules"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  stem: |
+    A square has sides of 16 cm. A second square is drawn by joining the midpoints of its sides, a third by joining the midpoints of the second square's sides, and so on.
+
+    ```diagram
+    view: [-0.5, 8.5, -0.5, 8.5]
+    width: 220
+    alt: "Four squares, each drawn by joining the midpoints of the sides of the one outside it"
+    points: { A: [0, 0], B: [8, 0], C: [8, 8], D: [0, 8], E: [4, 0], F: [8, 4], G: [4, 8], H: [0, 4], I: [6, 2], J: [6, 6], K: [2, 6], L: [2, 2], M: [6, 4], N: [4, 6], O: [2, 4], P: [4, 2] }
+    draw:
+      - { type: polygon, points: [A, B, C, D] }
+      - { type: polygon, points: [E, F, G, H] }
+      - { type: polygon, points: [I, J, K, L] }
+      - { type: polygon, points: [M, N, O, P] }
+    ```
+  parts:
+    - id: a
+      prompt: The exact number each side length is multiplied by to get the next
+      rating: 1430
+      answer: { type: numeric, key: '\frac{\sqrt{2}}{2}', form: [exact] }
+    - id: b
+      prompt: The exact side length of the tenth square, in centimeters
+      rating: 1450
+      answer: { type: numeric, key: '\frac{\sqrt{2}}{2}', form: [exact] }
+  solution: |
+    **(a)** Let a square have side $s$. Each side of the next square is the hypotenuse of a right triangle whose other sides are both $\dfrac{s}{2}$. By Pythagoras, its length is
+    $$\sqrt{\frac{s^2}{4} + \frac{s^2}{4}} = \sqrt{\frac{s^2}{2}} = \frac{s}{\sqrt{2}}.$$
+    So each side length is multiplied by $\dfrac{1}{\sqrt{2}} = \dfrac{\sqrt{2}}{2}$.
+
+    **(b)** The side lengths are geometric with $t_1 = 16$, so
+    $$t_{10} = 16 \times \left(\frac{1}{\sqrt{2}}\right)^9 = \frac{16}{(\sqrt{2})^8 \times \sqrt{2}} = \frac{16}{16\sqrt{2}} = \frac{\sqrt{2}}{2} \text{ cm}.$$
+  verify: |
+    def answers():
+        # Track one side of each square from its corner coordinates.
+        sq = [Matrix(p) for p in ((0, 0), (16, 0), (16, 16), (0, 16))]
+        sides = []
+        for _ in range(10):
+            sides.append(sqrt((sq[1] - sq[0]).dot(sq[1] - sq[0])))
+            sq = [(sq[i] + sq[(i + 1) % 4])/2 for i in range(4)]
+        return {"a": simplify(sides[1]/sides[0]), "b": simplify(sides[9])}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.sequences.geometric.both-kinds-at-once
+  title: "Arithmetic and Geometric at Once"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Recursive rules"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550 }
+  stem: |
+    A sequence is both arithmetic and geometric. Prove that all its terms are equal.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: both, description: "Uses both properties on the same terms (e.g. the first three are t₁, t₁r, t₁r² and have equal differences)", points: 1, dimension: proof }
+          - { id: equation, description: "Gets an equation for r (or d) alone (e.g. r² − 2r + 1 = 0), using that t₁ isn't 0", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves it: r = 1 (or d = 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that every term equals the first", points: 1, dimension: proof }
+  solution: |
+    Because the sequence is geometric, its first three terms are $t_1$, $t_1r$ and $t_1r^2$, where $t_1 \ne 0$.
+
+    Because it is arithmetic, the differences between them are equal:
+    $$t_1r - t_1 = t_1r^2 - t_1r.$$
+
+    Divide by $t_1$, which isn't 0, and rearrange:
+    $$r^2 - 2r + 1 = 0, \qquad \text{so} \qquad (r - 1)^2 = 0 \quad \text{and} \quad r = 1.$$
+
+    Each term is the one before it multiplied by 1, so all the terms are equal.
+
+- id: meth.sequences.geometric.product-of-nine-terms
+  title: "The Product of Nine Terms"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    All the terms of a geometric sequence are positive. The product of the first nine terms is 512, and $t_7 = 18$. Find the exact value of $t_3$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2}{9}', form: [exact] }
+  solution: |
+    Compare each term with the middle one, $t_5 = m$. The nine terms are
+    $$\frac{m}{r^4},\; \frac{m}{r^3},\; \frac{m}{r^2},\; \frac{m}{r},\; m,\; mr,\; mr^2,\; mr^3,\; mr^4.$$
+
+    In the product every power of $r$ cancels with its partner, which leaves $m^9 = 512 = 2^9$. So $m = 2$.
+
+    Now $t_3 = \dfrac{m}{r^2}$ and $t_7 = mr^2$, so $t_3 \times t_7 = m^2 = 4$. So
+    $$t_3 = \frac{4}{18} = \frac{2}{9}.$$
+  verify: |
+    def answers():
+        # Unknowns: the logs of t1 and r, base 2 (the terms are positive).
+        A, R = symbols("A R", real=True)
+        s = solve([sum(A + i*R for i in range(9)) - 9, A + 6*R - log(18, 2)], [A, R])
+        return {"a": simplify(2**(s[A] + 2*s[R]))}
+
+- id: meth.sequences.geometric.picked-from-an-arithmetic-sequence
+  title: "Geometric Terms Hidden in an Arithmetic Sequence"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    The common difference of an arithmetic sequence isn't 0. Its 2nd, 5th and 14th terms, in that order, are three terms in a row of a geometric sequence.
+  parts:
+    - id: a
+      prompt: The common ratio of the geometric sequence
+      rating: 1560
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: The position in the arithmetic sequence of the next term of the geometric sequence
+      rating: 1570
+      answer: { type: numeric, key: '41' }
+  solution: |
+    **(a)** Let the arithmetic sequence have first term $a$ and difference $d$. The three terms are $a + d$, $a + 4d$ and $a + 13d$, and the middle one squared equals the product of the others:
+    $$(a + 4d)^2 = (a + d)(a + 13d).$$
+
+    Expand: $a^2 + 8ad + 16d^2 = a^2 + 14ad + 13d^2$, so $3d^2 = 6ad$. Since $d \ne 0$, divide by $3d$ to get $d = 2a$.
+
+    The terms are $a + 2a = 3a$, $a + 8a = 9a$ and $a + 26a = 27a$. The ratio is 3.
+
+    **(b)** The next geometric term is $81a$. In the arithmetic sequence, $t_n = a + (n - 1) \times 2a = (2n - 1)a$. So $2n - 1 = 81$ and $n = 41$.
+  verify: |
+    def answers():
+        a, d, n = symbols("a d n")
+        t = lambda k: a + (k - 1)*d
+        D = [s for s in solve(t(5)**2 - t(2)*t(14), d) if s != 0]
+        assert len(D) == 1
+        r = simplify((t(5)/t(2)).subs(d, D[0]))
+        return {"a": r, "b": solve((t(n) - t(14)*r).subs(d, D[0]), n)[0]}
+
+- id: meth.sequences.geometric.right-triangle-in-geometric-sequence
+  title: "A Right Triangle With Geometric Sides"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    The three side lengths of a right triangle are three terms in a row of a geometric sequence with $r > 1$. Find the exact value of the sine of the triangle's smallest angle.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\sqrt{5} - 1}{2}', form: [exact] }
+  solution: |
+    Let the sides be $a$, $ar$ and $ar^2$. Since $r > 1$, the hypotenuse is $ar^2$ and the shortest side is $a$. The smallest angle is opposite the shortest side, so its sine is
+    $$\frac{a}{ar^2} = \frac{1}{r^2}.$$
+
+    So we only need $r^2$. By Pythagoras, $a^2 + a^2r^2 = a^2r^4$. Dividing by $a^2$, $1 + r^2 = r^4$.
+
+    Let $u = r^2$, so $u^2 - u - 1 = 0$ and $u = \dfrac{1 \pm \sqrt{5}}{2}$. Since $u = r^2$ is positive, $u = \dfrac{1 + \sqrt{5}}{2}$.
+
+    Then
+    $$\frac{1}{r^2} = \frac{2}{1 + \sqrt{5}} = \frac{2(\sqrt{5} - 1)}{(\sqrt{5} + 1)(\sqrt{5} - 1)} = \frac{\sqrt{5} - 1}{2}.$$
+  verify: |
+    def answers():
+        s = symbols("s", positive=True)
+        # sine s = 1/r^2 and the other side over the hypotenuse is 1/r = sqrt(s): squares add to 1.
+        sol = [v for v in solve(s**2 + s - 1, s) if v > 0]
+        assert len(sol) == 1
+        return {"a": sol[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.sequences.geometric.multiply-then-add
+  title: "Multiply, Then Add"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Long-run behavior"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    A sequence has $t_1 = 5$ and $t_{n+1} = 0.6t_n + 10$. It is neither arithmetic nor geometric.
+  parts:
+    - id: a
+      prompt: The value the terms approach as $n$ increases
+      rating: 1590
+      answer: { type: numeric, key: '25' }
+    - id: b
+      prompt: A formula for the general term, $t_n =$
+      rating: 1700
+      answer: { type: expression, key: '25 - 20 \times 0.6^{n-1}', vars: { n: { domain: [1, 8] } } }
+  solution: |
+    **Find a value that doesn't change.** If a term were exactly $c$ and the next were also $c$, then $c = 0.6c + 10$. So $0.4c = 10$ and $c = 25$.
+
+    **Compare every term with 25.** Let $u_n = t_n - 25$, the distance above 25. Then
+    $$u_{n+1} = t_{n+1} - 25 = 0.6t_n + 10 - 25 = 0.6t_n - 15 = 0.6(t_n - 25) = 0.6u_n.$$
+
+    So the sequence $u_n$ is geometric with ratio 0.6. Its first term is $5 - 25 = -20$, so $u_n = -20 \times 0.6^{n-1}$.
+
+    **(a)** Since $0.6$ is between $-1$ and 1, $u_n \to 0$. So $t_n$ approaches 25.
+
+    **(b)** $t_n = 25 + u_n = 25 - 20 \times 0.6^{n-1}$.
+  verify: |
+    def answers():
+        # Fit t_n = p + q(0.6)^(n-1) to the first two terms, then test it against the rule for many more.
+        n, p, q = symbols("n p q")
+        r = Rational(3, 5)
+        t = [Rational(5)]
+        for _ in range(12):
+            t.append(r*t[-1] + 10)
+        s = solve([p + q - t[0], p + q*r - t[1]], [p, q])
+        f = s[p] + s[q]*r**(n - 1)
+        assert all(f.subs(n, i + 1) == t[i] for i in range(13))
+        return {"a": s[p], "b": f}
+
+- id: meth.sequences.geometric.longest-below-a-thousand
+  title: "The Longest Geometric Sequence Below 1000"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1740 }
+  stem: |
+    A geometric sequence is increasing, and all of its terms are positive whole numbers less than 1000. Its common ratio is not a whole number. What is the greatest number of terms it can have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '7' }
+  solution: |
+    The ratio is a whole number divided by a whole number. Write it in lowest terms as $r = \dfrac{p}{q}$. It isn't a whole number, so $q \ge 2$. The sequence is increasing, so $p > q$ and $p \ge 3$.
+
+    **A limit on the length.** With $n$ terms, the last is
+    $$t_n = \frac{t_1 \times p^{n-1}}{q^{n-1}}.$$
+
+    Since $p$ and $q$ have no common factor, $q^{n-1}$ can only divide the top if it divides $t_1$. So $t_1 = m \times q^{n-1}$ for some whole number $m \ge 1$, and the last term is $m \times p^{n-1}$.
+
+    This is at least $3^{n-1}$, and it must be less than 1000. Since $3^6 = 729$ and $3^7 = 2187$, $n - 1 \le 6$. So there are at most 7 terms.
+
+    **Seven is possible.** Take $p = 3$, $q = 2$ and $t_1 = 2^6 = 64$:
+    $$64,\; 96,\; 144,\; 216,\; 324,\; 486,\; 729.$$
+
+    The greatest number of terms is 7.
+  verify: |
+    def answers():
+        best = 0
+        for a in range(1, 1000):
+            for b in range(a + 1, 1000):
+                if b % a == 0:
+                    continue
+                n, x, y = 2, a, b
+                while y*b % a == 0 and y*b//a < 1000:
+                    y, n = y*b//a, n + 1
+                best = max(best, n)
+        return {"a": best}
+
+- id: meth.sequences.geometric.two-three-and-five
+  title: "2, 3 and 5 in One Geometric Sequence"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1770
+  responseSkills: { reasoning: 1760, proof: 1760 }
+  stem: |
+    Prove that 2, 3 and 5 can't all be terms of the same geometric sequence with a positive common ratio. They don't have to be next to each other, and the first term and common ratio don't have to be whole numbers.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes all three are terms and writes their ratios as whole-number powers of r (e.g. 3/2 = r^k and 5/3 = r^m)", points: 1, dimension: proof }
+          - { id: eliminate, description: "Eliminates r by raising to suitable powers (e.g. (3/2)^m = (5/3)^k)", points: 2, dimension: reasoning }
+          - { id: signs, description: "Deals with the signs of the powers, so that both can be taken as positive (or handles every case)", points: 1, dimension: reasoning }
+          - { id: factors, description: "Clears fractions and compares factors of the two sides (e.g. 3^(m + k) = 2^m × 5^k, odd against even)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "States the contradiction and concludes", points: 1, dimension: proof }
+  solution: |
+    Suppose all three are terms of a geometric sequence with ratio $r > 0$. Going from one term to another multiplies by a whole-number power of $r$ (a negative power when going backward). So
+    $$\frac{3}{2} = r^k \qquad \text{and} \qquad \frac{5}{3} = r^m$$
+    for some whole numbers $k$ and $m$, which could be negative.
+
+    **Signs.** Neither $\dfrac{3}{2}$ nor $\dfrac{5}{3}$ is 1, so $k$ and $m$ aren't 0. Both fractions are greater than 1. If $r > 1$, then $k$ and $m$ are both positive. If $r < 1$, they are both negative. In that case, replace $r$ by $\dfrac{1}{r}$, which changes the sign of both. So we can take $k$ and $m$ to be positive.
+
+    **Eliminate $r$.** Both of these equal $r^{km}$:
+    $$\left(\frac{3}{2}\right)^m = \left(\frac{5}{3}\right)^k.$$
+
+    Multiply both sides by $2^m \times 3^k$:
+    $$3^{m+k} = 2^m \times 5^k.$$
+
+    The left side is a product of 3s, so it is odd. The right side has a factor of 2, since $m \ge 1$, so it is even. A number can't be both, which is a contradiction.
+
+    So 2, 3 and 5 can't all be terms of one geometric sequence with a positive ratio.
