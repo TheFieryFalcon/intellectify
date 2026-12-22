@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 15:25 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -45,14 +45,14 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit2/exponentials/exponential-graphs` | 4 | 0 | done |
 | `unit2/exponentials/exponential-models` | 3 | 0 | done |
 | `unit2/exponentials/index-laws` | 4 | 1 | done |
-| `unit2/reviews/differentiation-challenge` | 10 |  | todo |
-| `unit2/reviews/exponentials-challenge` | 7 |  | todo |
-| `unit2/reviews/sequences-challenge` | 7 |  | todo |
-| `unit2/sequences/arithmetic-series` | 3 |  | todo |
-| `unit2/sequences/arithmetic` | 3 |  | todo |
-| `unit2/sequences/geometric-series` | 3 |  | todo |
-| `unit2/sequences/geometric` | 3 |  | todo |
-| `unit2/sequences/growth` | 3 |  | todo |
+| `unit2/reviews/differentiation-challenge` | 10 | 1 | done |
+| `unit2/reviews/exponentials-challenge` | 7 | 3 | done |
+| `unit2/reviews/sequences-challenge` | 7 | 2 | done |
+| `unit2/sequences/arithmetic-series` | 3 | 0 | done |
+| `unit2/sequences/arithmetic` | 3 | 0 | done |
+| `unit2/sequences/geometric-series` | 3 | 0 | done |
+| `unit2/sequences/geometric` | 3 | 0 | done |
+| `unit2/sequences/growth` | 3 | 0 | done |
 
 ## Eased
 

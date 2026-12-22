@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: free
+Claim: 2026-12-22 15:27 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -43,6 +43,7 @@ One row per question changed. No row, no change.
 | `meth.logarithms.ln-calculus.product-into-sum` | Beyond the course: differentiate an equation in x and y with x held constant | not recorded |
 | `meth.logarithms.ln-problems.three-kinds-of-average` | Stacked: study a function, then choose t = √(b/a) | not recorded |
 | `meth.logarithms.log-models.one-heavy-coin` | Trick: a famous puzzle | not recorded |
+| `meth.further-differentiation.combined-rules.e-to-the-pi` | Trick: a famous puzzle, and nothing suggests replacing π by x to get a function | `spec.functions.inverses.cubic-one-to-one-condition` |
 
 ## Needs the Owner
 
