@@ -1049,8 +1049,8 @@
   title: "A Sum of Fractions That Approaches ln 2"
   skills: { primary: meth.logarithms.ln-calculus }
   subsection: "Integrating 1/x"
-  rating: 1780
-  responseSkills: { calculation: 1600, reasoning: 1770, proof: 1770 }
+  rating: 1760
+  responseSkills: { calculation: 1600, reasoning: 1750, proof: 1750 }
   stem: |
     For a positive whole number $n$, let
     $$S_n = \frac{1}{n + 1} + \frac{1}{n + 2} + \frac{1}{n + 3} + \cdots + \frac{1}{2n}.$$
@@ -1064,18 +1064,23 @@
           - { id: rectangles, description: "Compares the area with rectangles of width 1 and heights 1/k and 1/(k + 1)", points: 1, dimension: reasoning }
           - { id: conclude, description: "Uses that the graph is decreasing to reach both inequalities", points: 1, dimension: proof }
     - id: b
-      prompt: |
-        Prove that $\ln 2 - \dfrac{1}{2n} < S_n < \ln 2$.
-      marks: 5
-      rating: 1780
+      prompt: By adding inequalities from (a), prove that $S_n < \ln 2$.
+      marks: 3
+      rating: 1700
       rubric:
         criteria:
           - { id: upper, description: "Adds the left inequality of (a) for k = n to 2n − 1, and recognizes Sₙ", points: 1, dimension: reasoning }
-          - { id: integral, description: "Joins the integrals into one from n to 2n, and evaluates it as ln 2", points: 1, dimension: reasoning }
-          - { id: lower, description: "Adds the right inequality of (a) for the same values of k", points: 1, dimension: reasoning }
-          - { id: adjust, description: "Links this sum to Sₙ (it is Sₙ + 1/n − 1/(2n))", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Reaches both inequalities for every n", points: 1, dimension: proof }
+          - { id: integral, description: "Joins the integrals into one from n to 2n", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Evaluates the integral as ln 2 and concludes", points: 1, dimension: proof }
     - id: c
+      prompt: Use the other inequality in (a) to prove that $S_n > \ln 2 - \dfrac{1}{2n}$.
+      marks: 2
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: lower, description: "Adds the right inequality of (a) for k = n to 2n − 1", points: 1, dimension: reasoning }
+          - { id: adjust, description: "Links this sum to Sₙ (it is Sₙ + 1/n − 1/(2n)) and concludes", points: 1, dimension: proof }
+    - id: d
       prompt: The number that $S_n$ approaches as $n$ increases
       rating: 1610
       answer: { type: numeric, key: '\ln 2', form: [exact] }
@@ -1085,13 +1090,13 @@
     **(b)** Add the inequalities in (a) for $k = n, n + 1, \ldots, 2n - 1$. The integrals join up into one:
     $$\int_n^{2n} \frac{1}{x}\,dx = \ln 2n - \ln n = \ln 2.$$
 
-    **Left side.** The fractions $\dfrac{1}{k + 1}$ are $\dfrac{1}{n + 1}, \ldots, \dfrac{1}{2n}$, which add to $S_n$. So $S_n < \ln 2$.
+    The fractions $\dfrac{1}{k + 1}$ are $\dfrac{1}{n + 1}, \ldots, \dfrac{1}{2n}$, which add to $S_n$. So $S_n < \ln 2$.
 
-    **Right side.** The fractions $\dfrac{1}{k}$ are $\dfrac{1}{n}, \dfrac{1}{n + 1}, \ldots, \dfrac{1}{2n - 1}$. This is $S_n$ with $\dfrac{1}{n}$ put in and $\dfrac{1}{2n}$ taken out. So
+    **(c)** Add the right inequalities for the same values of $k$. The fractions $\dfrac{1}{k}$ are $\dfrac{1}{n}, \dfrac{1}{n + 1}, \ldots, \dfrac{1}{2n - 1}$. This is $S_n$ with $\dfrac{1}{n}$ put in and $\dfrac{1}{2n}$ taken out. So
     $$\ln 2 < S_n + \frac{1}{n} - \frac{1}{2n} = S_n + \frac{1}{2n},$$
     which gives $S_n > \ln 2 - \dfrac{1}{2n}$.
 
-    **(c)** As $n$ increases, $\dfrac{1}{2n} \to 0$. So $S_n$ is trapped between $\ln 2$ and numbers that approach $\ln 2$. It approaches $\ln 2$.
+    **(d)** As $n$ increases, $\dfrac{1}{2n} \to 0$. So $S_n$ is trapped between $\ln 2$ and numbers that approach $\ln 2$. It approaches $\ln 2$.
   verify: |
     def answers():
         S = lambda n: sum(Rational(1, n + j) for j in range(1, n + 1))
@@ -1099,42 +1104,56 @@
         assert all(L - Rational(1, 2*n) < S(n) < L for n in (1, 2, 7, 50))
         x = symbols("x", positive=True)
         # the sum is a right-hand sum for the area under 1/x from 1 to 2
-        return {"c": Integral(1/x, (x, 1, 2)).evalf(25)}
+        return {"d": Integral(1/x, (x, 1, 2)).evalf(25)}
 
 - id: meth.logarithms.ln-calculus.product-into-sum
   title: "The Only Function That Turns Products Into Sums"
   skills: { primary: meth.logarithms.ln-calculus }
   subsection: "The derivative of ln x"
-  rating: 1770
-  responseSkills: { reasoning: 1760, proof: 1760 }
+  rating: 1750
+  responseSkills: { calculation: 1450, reasoning: 1740, proof: 1740 }
   stem: |
     A function $f$ can be differentiated for every $x > 0$, and
     $$f(xy) = f(x) + f(y) \quad \text{for all } x > 0 \text{ and } y > 0.$$
-    Prove that $f(x) = k\ln x$ for some constant $k$.
   parts:
     - id: a
-      marks: 6
+      prompt: The value of $f(1)$
+      rating: 1500
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: Keep $x$ constant and differentiate both sides of the equation with respect to $y$. Use the result to prove that $f'(x) = \dfrac{k}{x}$ for every $x > 0$, where $k = f'(1)$.
+      marks: 3
+      rating: 1750
       rubric:
         criteria:
-          - { id: one, description: "Finds f(1) = 0", points: 1, dimension: reasoning }
-          - { id: differentiate, description: "Differentiates the equation with one of the two letters kept constant (or uses the definition of the derivative)", points: 2, dimension: reasoning }
-          - { id: derivative, description: "Chooses a value that gives f′(x) = k/x, where k = f′(1)", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates both sides with respect to y, using the chain rule on the left, to get x f′(xy) = f′(y)", points: 2, dimension: reasoning }
+          - { id: derivative, description: "Chooses y = 1 and rearranges to get f′(x) = k/x for every x > 0", points: 1, dimension: proof }
+    - id: c
+      prompt: Hence prove that $f(x) = k\ln x$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
           - { id: integrate, description: "Integrates to get f(x) = k ln x + c", points: 1, dimension: reasoning }
           - { id: conclude, description: "Uses f(1) = 0 to show that c = 0, and concludes", points: 1, dimension: proof }
   solution: |
-    **The value at 1.** Put $x = y = 1$: $f(1) = f(1) + f(1)$, so $f(1) = 0$.
+    **(a)** Put $x = y = 1$: $f(1) = f(1) + f(1)$, so $f(1) = 0$.
 
-    **The derivative.** Keep $x$ constant for now, and differentiate both sides with respect to $y$. On the left, use the chain rule with $xy$ as the inside function. Its derivative with respect to $y$ is $x$. On the right, $f(x)$ is a constant:
+    **(b)** On the left, use the chain rule with $xy$ as the inside function. Its derivative with respect to $y$ is $x$. On the right, $f(x)$ is a constant, so its derivative is 0:
     $$x f'(xy) = f'(y).$$
 
-    This is true for every $y > 0$. Put $y = 1$, and let $k = f'(1)$, which is just a number:
-    $$x f'(x) = k, \qquad f'(x) = \frac{k}{x}.$$
+    This is true for every $y > 0$. Put $y = 1$:
+    $$x f'(x) = f'(1) = k, \qquad f'(x) = \frac{k}{x}.$$
 
     $x$ could have been any positive number, so this is true for every $x > 0$.
 
-    **Integrate.** For $x > 0$, $f(x) = \displaystyle\int \frac{k}{x}\,dx = k\ln x + c$.
+    **(c)** For $x > 0$, $f(x) = \displaystyle\int \frac{k}{x}\,dx = k\ln x + c$.
 
-    Since $f(1) = 0$ and $\ln 1 = 0$, $c = 0$. So $f(x) = k\ln x$.
+    By (a), $f(1) = 0$. Since $\ln 1 = 0$, this gives $c = 0$. So $f(x) = k\ln x$.
+  verify: |
+    def answers():
+        v = symbols("v", real=True)
+        return {"a": solve(Eq(v, v + v), v)[0]}
 
 - id: meth.logarithms.ln-calculus.real-zeros-inequality
   title: "An Inequality for Polynomials With Real Zeros"
