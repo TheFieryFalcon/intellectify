@@ -988,8 +988,8 @@
   title: "A Graph Made of Larger and Larger Copies"
   skills: { primary: meth.functions.transformations }
   subsection: "Horizontal dilations"
-  rating: 1780
-  responseSkills: { calculation: 1710, reasoning: 1780, synthesis: 1760 }
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1740, synthesis: 1730 }
   variants:
     - { N: 2005, k: 6, P: 729, T: 2187, H: 1458, v: 182, j: 5, Q: 243, R: 81, x: 425, jm: 4 }
     - { N: 600, k: 5, P: 243, T: 729, H: 486, v: 129, j: 5, Q: 243, R: 81, x: 372, jm: 4 }
@@ -999,25 +999,33 @@
   parts:
     - id: a
       prompt: |
-        Find $f({{N}})$.
-      marks: 3
-      rating: 1680
-      answer: { type: numeric, key: '{{v}}' }
+        Find the greatest value of $f(x)$ for ${{P}} \le x \le {{T}}$. (Note that ${{P}} = 3^{ {{k}} }$.)
+      marks: 1
+      rating: 1580
+      answer: { type: numeric, key: '{{P}}' }
     - id: b
+      prompt: |
+        Find $f({{N}})$.
+      marks: 2
+      rating: 1660
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
       prompt: |
         Find the least $x \ge 1$ for which $f(x) = f({{N}})$.
       marks: 3
-      rating: 1780
+      rating: 1750
       answer: { type: numeric, key: '{{x}}' }
   solution: |
     The rule $f(3x) = 3f(x)$ says that when $x$ is multiplied by 3, the height is multiplied by 3 too. So the piece over $1 \le x \le 3$ is copied, 3 times as wide and 3 times as tall, over $3 \le x \le 9$. That piece is copied over $9 \le x \le 27$, and so on.
 
     Over $3^n \le x \le 3^{n+1}$ the graph goes straight from $(3^n, 0)$ up to $(2 \times 3^n, 3^n)$, then straight down to $(3^{n+1}, 0)$. An enlargement keeps gradients the same, so the pieces have gradients $1$ and $-1$.
 
-    **(a)** ${{P}} = 3^{ {{k}} }$ and ${{T}} = 3^{ {{k}} + 1}$, so {{N}} is in the piece from {{P}} to {{T}}. Its highest point is at $x = {{H}}$. Since {{N}} is more than {{H}}, it is on the way down, where $f(x) = {{T}} - x$:
+    **(a)** ${{P}} = 3^{ {{k}} }$ and ${{T}} = 3^{ {{k}} + 1}$, so this is one of the pieces. Its greatest height is {{P}}.
+
+    **(b)** {{N}} is in the piece from {{P}} to {{T}}. Its highest point is at $x = {{H}}$. Since {{N}} is more than {{H}}, it is on the way down, where $f(x) = {{T}} - x$:
     $$f({{N}}) = {{T}} - {{N}} = {{v}}.$$
 
-    **(b)** The piece that starts at $3^n$ has a greatest height of $3^n$. The piece that starts at $3^{ {{jm}} } = {{R}}$ is too low to reach {{v}}. The first piece tall enough starts at $3^{ {{j}} } = {{Q}}$. It first reaches the height {{v}} on its way up, where $f(x) = x - {{Q}}$:
+    **(c)** The piece that starts at $3^n$ has a greatest height of $3^n$. The piece that starts at $3^{ {{jm}} } = {{R}}$ is too low to reach {{v}}. The first piece tall enough starts at $3^{ {{j}} } = {{Q}}$. It first reaches the height {{v}} on its way up, where $f(x) = x - {{Q}}$:
     $$x - {{Q}} = {{v}}, \qquad x = {{x}}.$$
   verify: |
     def answers(N, **z):
@@ -1030,4 +1038,6 @@
         v = f(N)
         x = next(n for n in range(1, N + 1) if f(n) == v)
         # between whole numbers the graph is straight, so the first crossing is at a whole number
-        return {"a": v, "b": x}
+        # the greatest value of a graph of straight pieces with whole-number corners is at a whole number
+        p = next(3**i for i in range(20) if 3**(i + 1) > N)
+        return {"a": max(f(n) for n in range(p, 3 * p + 1)), "b": v, "c": x}

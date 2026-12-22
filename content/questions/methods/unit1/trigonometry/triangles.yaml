@@ -199,7 +199,7 @@
     - { m: 3, n: -4, e: '3x + 1', f: '-4x + 2', u: '71.57', w: '104.04', t: '32.47', st: 'This is already acute, so the angle is', v: '32.471192291', r: '32.5' }
     - { m: 4, n: -1, e: '4x - 3', f: '-x + 2', u: '75.96', w: '135.00', t: '59.04', st: 'This is already acute, so the angle is', v: '59.036243468', r: '59.0' }
     - { m: 2, n: -5, e: '2x + 5', f: '-5x - 1', u: '63.43', w: '101.31', t: '37.87', st: 'This is already acute, so the angle is', v: '37.874983651', r: '37.9' }
-    - { m: 5, n: -4, e: '5x', f: '-4x + 3', u: '78.69', w: '104.04', t: '25.35', st: 'This is already acute, so the angle is', v: '25.346175942', r: '25.3' }
+    - { m: 5, n: -4, e: '5x', f: '-4x + 3', u: '78.690', w: '104.036', t: '25.346', st: 'This is already acute, so the angle is', v: '25.346175942', r: '25.3' }
   stem: |
     Find the acute angle between the lines $y = {{e}}$ and $y = {{f}}$, correct to 1 decimal place.
   parts:
@@ -1005,31 +1005,47 @@
   title: "Three Distances Inside an Equilateral Triangle"
   skills: { primary: meth.trigonometry.triangles }
   subsection: "The cosine rule"
-  rating: 1860
+  rating: 1760
   requiresCalculator: true
-  responseSkills: { calculation: 1790, reasoning: 1860, synthesis: 1840 }
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1740 }
   variants:
     - { a: 3, b: 4, c: 5, LL: '45.78', v: '6.7664325675', r: '6.77' }
     - { a: 5, b: 12, c: 13, LL: '272.92', v: '16.520382818', r: '16.52' }
     - { a: 8, b: 15, c: 17, LL: '496.85', v: '22.290044794', r: '22.29' }
   stem: |
-    $P$ is a point inside an equilateral triangle $ABC$. The distances from $P$ are $PA = {{a}}$, $PB = {{b}}$ and $PC = {{c}}$. Find the side length of the triangle, correct to 2 decimal places.
+    $P$ is a point inside an equilateral triangle $ABC$. The distances from $P$ are $PA = {{a}}$, $PB = {{b}}$ and $PC = {{c}}$.
+
+    Triangle $APC$ is turned by $60°$ about $A$, so that $C$ lands on $B$. The point $P$ lands on a new point, $Q$.
   parts:
     - id: a
+      prompt: |
+        Find the length of $PQ$.
+      marks: 1
+      rating: 1580
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $\angle APB$.
+      marks: 3
+      rating: 1750
+      answer: { type: numeric, key: '150', unit: '°' }
+    - id: c
+      prompt: |
+        Find the side length of triangle $ABC$, correct to 2 decimal places.
+      marks: 2
+      rating: 1760
       answer: { type: numeric, key: '{{v}}' }
   solution: |
-    The three lengths meet at $P$, and no triangle in the figure has enough known sides. Turning part of the figure brings them together.
+    The three lengths meet at $P$, and no triangle in the figure has enough known sides. The turn brings them together. $C$ lands on $B$ because $AC = AB$ and $\angle CAB = 60°$.
 
-    **Turn the triangle through 60°.** Turn triangle $APC$ by $60°$ about $A$, so that $C$ lands on $B$. This works because $AC = AB$ and $\angle CAB = 60°$. Let $P$ land on $Q$. Lengths don't change, so $AQ = AP = {{a}}$ and $BQ = CP = {{c}}$.
+    **(a)** Lengths don't change in a turn, so $AQ = AP = {{a}}$. The turn was $60°$, so triangle $APQ$ is equilateral: $AP = AQ$ and $\angle PAQ = 60°$, so its other angles are $60°$ too, and $PQ = {{a}}$.
 
-    **Triangle APQ is equilateral.** $AP = AQ$ and $\angle PAQ = 60°$, so its other angles are $60°$ too, and $PQ = {{a}}$.
+    **(b)** $BQ$ is where $CP$ landed, so $BQ = {{c}}$. Triangle $PQB$ has sides $PQ = {{a}}$, $PB = {{b}}$ and $BQ = {{c}}$, and ${{a}}^2 + {{b}}^2 = {{c}}^2$. So $\angle QPB = 90°$.
 
-    **Triangle PQB has a right angle.** Its sides are $PQ = {{a}}$, $PB = {{b}}$ and $BQ = {{c}}$, and ${{a}}^2 + {{b}}^2 = {{c}}^2$. So $\angle QPB = 90°$.
-
-    **Put the angles together.** $Q$ is on the other side of $AB$ from $C$, so
+    $Q$ is on the other side of $AB$ from $C$, so
     $$\angle APB = \angle APQ + \angle QPB = 60° + 90° = 150°.$$
 
-    **Cosine rule in triangle APB.**
+    **(c)** Use the cosine rule in triangle $APB$:
     $$AB^2 = {{a}}^2 + {{b}}^2 - 2 \times {{a}} \times {{b}} \times \cos 150° \approx {{LL}}, \qquad AB \approx {{r}}.$$
   verify: |
     def answers(a, b, c, **k):
@@ -1048,4 +1064,11 @@
                 if py > 0 and py < sqrt(3) * px and py < sqrt(3) * (v - px):
                     ok.append(v)
         assert len(ok) == 1
-        return {"a": ok[0]}
+        v = ok[0]
+        px, py = N(X.subs(s, v), 20), N(Y.subs(s, v), 20)
+        # Q is P turned clockwise by 60° about A(0, 0), which takes C to B
+        h = sqrt(3) / 2
+        qx, qy = px / 2 + h * py, py / 2 - h * px
+        exact = lambda z: nsimplify(N(z, 15), rational=True, tolerance=Rational(1, 10**9))
+        apb = acos((px**2 + py**2 + (v - px)**2 + py**2 - v**2) / (2 * sqrt(px**2 + py**2) * sqrt((v - px)**2 + py**2)))
+        return {"a": exact(sqrt((qx - px)**2 + (qy - py)**2)), "b": exact(apb * 180 / pi), "c": v}
