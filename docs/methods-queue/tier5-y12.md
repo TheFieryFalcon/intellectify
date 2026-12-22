@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 15:52 UTC
+Claim: 2026-12-22 15:54 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -11,16 +11,16 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit3/further-differentiation/chain-rule` | 3 | 3 | done |
 | `unit3/further-differentiation/combined-rules` | 3 | 1 | done |
 | `unit3/further-differentiation/concavity` | 3 | 0 | done |
-| `unit3/further-differentiation/exponential-derivatives` | 3 |  | todo |
-| `unit3/further-differentiation/increments` | 3 |  | todo |
-| `unit3/further-differentiation/optimization` | 3 |  | todo |
-| `unit3/further-differentiation/product-quotient` | 3 |  | todo |
-| `unit3/further-differentiation/second-derivative` | 3 |  | todo |
-| `unit3/further-differentiation/trig-derivatives` | 3 |  | todo |
+| `unit3/further-differentiation/exponential-derivatives` | 3 | 0 | done |
+| `unit3/further-differentiation/increments` | 3 | 0 | done |
+| `unit3/further-differentiation/optimization` | 3 | 0 | done |
+| `unit3/further-differentiation/product-quotient` | 3 | 0 | done |
+| `unit3/further-differentiation/second-derivative` | 3 | 0 | done |
+| `unit3/further-differentiation/trig-derivatives` | 3 | 0 | done |
 | `unit3/integrals/antidifferentiation` | 3 |  | todo |
-| `unit3/integrals/area-sums` | 3 |  | todo |
-| `unit3/integrals/definite-integrals` | 3 |  | todo |
-| `unit3/integrals/exp-trig-integrals` | 3 |  | todo |
+| `unit3/integrals/area-sums` | 3 | 0 | done |
+| `unit3/integrals/definite-integrals` | 3 | 0 | done |
+| `unit3/integrals/exp-trig-integrals` | 3 | 0 | done |
 | `unit3/integrals/fundamental-theorem` | 3 |  | todo |
 | `unit3/integrals/initial-conditions` | 3 |  | todo |
 | `unit3/integrals/total-change` | 3 |  | todo |
@@ -44,6 +44,7 @@ One row per question changed. No row, no change.
 | `meth.logarithms.ln-problems.three-kinds-of-average` | Stacked: study a function, then choose t = √(b/a) | not recorded |
 | `meth.logarithms.log-models.one-heavy-coin` | Trick: a famous puzzle | not recorded |
 | `meth.further-differentiation.combined-rules.e-to-the-pi` | Trick: a famous puzzle, and nothing suggests replacing π by x to get a function | `spec.functions.inverses.cubic-one-to-one-condition` |
+| `meth.integrals.antidifferentiation.when-the-false-product-rule-works` | Beyond the course: it ends in an equation linking F to F′, and nothing suggests how to solve it | `spec.trigonometry.reciprocal.telescoping-cosecants` |
 
 ## Needs the Owner
 
