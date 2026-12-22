@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:34
+Claim: 2026-12-22 03:35
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -12,7 +12,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.probability.binomial-expansion` | 15 | written |
 | `meth.probability.events-sets` | 10 | written |
 | `meth.probability.probability-rules` | 15 | written |
-| `meth.probability.conditional` | 40 | todo |
+| `meth.probability.conditional` | 40 | tutorial |
 | `meth.probability.independence` | 25 | todo |
 | `meth.functions.linear` | 10 | todo |
 | `meth.functions.quadratic-graphs` | 25 | todo |
