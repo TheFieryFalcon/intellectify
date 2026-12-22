@@ -917,7 +917,7 @@
       rubric:
         criteria:
           - { id: translate, description: "Turns the symmetry into algebra (e.g. f(h + t) + f(h − t) = 2f(h) for every t)", points: 1, dimension: proof }
-          - { id: expand, description: "Expands f(h + t) + f(h − t), with the odd powers of t cancelling", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands f(h + t) + f(h − t), with the odd powers of t canceling", points: 1, dimension: reasoning }
           - { id: condition, description: "Finds the condition for the t² terms to disappear, 3ah + b = 0", points: 1, dimension: reasoning }
           - { id: value, description: "Gives h = −b/(3a), using a ≠ 0", points: 1, dimension: reasoning }
           - { id: conclude, description: "Explains clearly why the condition for every t proves the symmetry", points: 1, dimension: clarity }
@@ -940,27 +940,40 @@
     With this $h$, the condition holds for every $t$, so turning the graph through $180°$ about $(h, f(h))$ leaves it unchanged.
 
 - id: meth.functions.polynomials.two-cube-roots
-  title: "Two Ugly Cube Roots with a Simple Sum"
+  title: "The Difference of Two Cube Roots"
   skills: { primary: meth.functions.polynomials }
   subsection: "Expanding brackets"
-  rating: 1760
-  responseSkills: { calculation: 1700, reasoning: 1760, synthesis: 1740 }
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750, synthesis: 1730 }
   variants:
     - { m: 5, h: 2, hh: 4, H: 4, c: 1, p: 1, q: 3, v: 1, Q: 's^2 + s + 4', D: -15 }
     - { m: 50, h: 7, hh: 49, H: 14, c: 1, p: 1, q: 3, v: 2, Q: 's^2 + 2s + 7', D: -24 }
     - { m: 108, h: 10, hh: 100, H: 20, c: 8, p: 2, q: 6, v: 2, Q: 's^2 + 2s + 10', D: -36 }
   stem: |
-    Find the exact value of $\sqrt[3]{\sqrt{ {{m}} } + {{h}}} - \sqrt[3]{\sqrt{ {{m}} } - {{h}}}$, given that it is a rational number.
+    Let $a = \sqrt[3]{\sqrt{ {{m}} } + {{h}}}$ and $b = \sqrt[3]{\sqrt{ {{m}} } - {{h}}}$.
   parts:
     - id: a
+      prompt: |
+        Find the exact value of $ab$.
+      marks: 1
+      rating: 1540
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact value of $a - b$, given that it is a rational number.
+      marks: 3
+      rating: 1750
       answer: { type: numeric, key: '{{v}}', form: [exact] }
   solution: |
-    Let $a = \sqrt[3]{\sqrt{ {{m}} } + {{h}}}$ and $b = \sqrt[3]{\sqrt{ {{m}} } - {{h}}}$, and let $s = a - b$ be the value we want. Two combinations of $a$ and $b$ are simple.
+    **(a)** Multiply the cubes, using the difference of two squares:
+    $$a^3b^3 = (\sqrt{ {{m}} } + {{h}})(\sqrt{ {{m}} } - {{h}}) = {{m}} - {{hh}} = {{c}}.$$
 
-    - $a^3 - b^3 = (\sqrt{ {{m}} } + {{h}}) - (\sqrt{ {{m}} } - {{h}}) = {{H}}$
-    - $a^3b^3 = (\sqrt{ {{m}} } + {{h}})(\sqrt{ {{m}} } - {{h}}) = {{m}} - {{hh}} = {{c}}$, so $ab = {{p}}$
+    So $ab = {{p}}$.
 
-    Now cube $s$:
+    **(b)** The difference of the cubes is simple too:
+    $$a^3 - b^3 = (\sqrt{ {{m}} } + {{h}}) - (\sqrt{ {{m}} } - {{h}}) = {{H}}.$$
+
+    Let $s = a - b$ be the value we want, and cube it:
     $$(a - b)^3 = a^3 - 3a^2b + 3ab^2 - b^3 = (a^3 - b^3) - 3ab(a - b).$$
 
     So
@@ -977,4 +990,5 @@
         r = nsimplify(N(val, 40), rational=True, tolerance=Rational(1, 10**20))
         p = integer_nthroot(m - h * h, 3)[0]
         assert r**3 + 3 * p * r - 2 * h == 0
-        return {"a": r}
+        ab = nsimplify(N(cbrt(sqrt(m) + h) * cbrt(sqrt(m) - h), 40), rational=True, tolerance=Rational(1, 10**20))
+        return {"a": ab, "b": r}
