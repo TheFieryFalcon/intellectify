@@ -1,0 +1,577 @@
+# Section Challenge: Trigonometric functions (1.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: meth.trigonometry.ch.four-five-six
+  title: "The Secret of the 4, 5, 6 Triangle"
+  pool: challenge
+  skills: { primary: meth.trigonometry.triangles, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "The cosine rule"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1570, synthesis: 1560 }
+  stem: |
+    A triangle has sides of 4 cm, 5 cm and 6 cm.
+  parts:
+    - id: a
+      prompt: Prove, without finding any angle as a decimal, that its largest angle is exactly twice its smallest angle.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: cosines, description: "Finds the exact cosines of the largest and smallest angles (1/8 and 3/4)", points: 1, dimension: reasoning }
+          - { id: double, description: "Finds the cosine of twice the smallest angle exactly (e.g. from cos(A + A))", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that the two cosines are equal", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why equal cosines mean equal angles here (both are between 0° and 180°)", points: 1, dimension: proof }
+  solution: |
+    The smallest angle, $A$, is opposite the side of 4 cm. The largest, $C$, is opposite the side of 6 cm. By the cosine rule,
+    $$\cos A = \frac{5^2 + 6^2 - 4^2}{2 \times 5 \times 6} = \frac{45}{60} = \frac{3}{4}, \qquad \cos C = \frac{4^2 + 5^2 - 6^2}{2 \times 4 \times 5} = \frac{5}{40} = \frac{1}{8}.$$
+
+    Now find $\cos 2A$ from the angle sum identity, with $\sin^2 A = 1 - \dfrac{9}{16} = \dfrac{7}{16}$:
+    $$\cos 2A = \cos(A + A) = \cos^2 A - \sin^2 A = \frac{9}{16} - \frac{7}{16} = \frac{1}{8}.$$
+
+    So $\cos 2A = \cos C$. The angle $A$ is the smallest in the triangle, so it is at most $60°$, and $2A$ is between $0°$ and $180°$. So is $C$. The cosine takes each value only once between $0°$ and $180°$, so $C = 2A$.
+
+- id: meth.trigonometry.ch.rounded-triangle
+  title: "A Triangle With Rounded Sides"
+  pool: challenge
+  skills: { primary: meth.trigonometry.radians, secondary: [meth.trigonometry.triangles] }
+  subsection: "Area of a segment"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590, synthesis: 1570 }
+  stem: |
+    An equilateral triangle has sides of 10 cm. Three arcs are drawn. Each has its center at one corner and joins the other two corners. The arcs make a rounded shape.
+
+    ```diagram
+    view: [-1.2, 11.2, -2, 9.8]
+    width: 260
+    alt: "An equilateral triangle with an arc bulging outward from each side, making a rounded triangle"
+    points: { A: [0, 0], B: [10, 0], C: [5, 8.6603] }
+    draw:
+      - { type: polygon, points: [A, B, C], dashed: true }
+      - { type: parametric, x: '10cos(t)', y: '10sin(t)', t: [0, 1.0472], color: accent }
+      - { type: parametric, x: '10 + 10cos(t)', y: '10sin(t)', t: [2.0944, 3.1416], color: accent }
+      - { type: parametric, x: '5 + 10cos(t)', y: '8.6603 + 10sin(t)', t: [4.1888, 5.236], color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: Find the exact perimeter of the rounded shape.
+      rating: 1420
+      answer: { type: numeric, key: '10\pi', unit: cm, form: [exact] }
+    - id: b
+      prompt: Find its exact area.
+      rating: 1590
+      answer: { type: numeric, key: '50\pi - 50\sqrt{3}', unit: cm^2, form: [exact] }
+  solution: |
+    Each arc has a radius of 10 cm and an angle of $\dfrac{\pi}{3}$ at its center.
+
+    **(a)** The perimeter is three arcs: $3 \times 10 \times \dfrac{\pi}{3} = 10\pi$ cm. This is the same as the perimeter of a circle with a diameter of 10 cm.
+
+    **(b)** The three sectors, one from each corner, cover the whole shape. Each has an area of $\dfrac{1}{2} \times 10^2 \times \dfrac{\pi}{3} = \dfrac{50\pi}{3}$. Together they cover the triangle three times and each curved piece once.
+
+    So add the three sectors, and take the triangle away twice. The triangle has an area of $\dfrac{1}{2} \times 10 \times 10 \times \sin\dfrac{\pi}{3} = 25\sqrt{3}$. The area of the shape is
+    $$3 \times \frac{50\pi}{3} - 2 \times 25\sqrt{3} = 50\pi - 50\sqrt{3} \text{ cm}^2.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        tri = sqrt(3) / 4 * 100
+        # one curved piece, as the area between an arc and its chord
+        seg = 2 * integrate(sqrt(100 - x**2), (x, 5 * sqrt(3), 10))
+        return {"a": 3 * Rational(1, 6) * 2 * pi * 10, "b": simplify(tri + 3 * seg)}
+
+- id: meth.trigonometry.ch.polygon-in-polygon
+  title: "One Circle Between Two Polygons"
+  pool: challenge
+  skills: { primary: meth.trigonometry.triangles, secondary: [meth.trigonometry.equations] }
+  subsection: "Right-angled triangles"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1620, synthesis: 1600 }
+  stem: |
+    A regular polygon with $n$ sides is drawn inside a circle, with its corners on the circle. Another regular polygon with $n$ sides is drawn outside, with each side touching the circle at its midpoint. Let $R_n$ be the area of the inside polygon divided by the area of the outside one.
+  parts:
+    - id: a
+      prompt: Find $R_6$, for two hexagons, exactly.
+      rating: 1550
+      answer: { type: numeric, key: '\frac{3}{4}', form: [exact] }
+    - id: b
+      prompt: What is the smallest $n$ for which $R_n > 0.99$?
+      rating: 1620
+      answer: { type: numeric, key: '32' }
+  solution: |
+    Two regular polygons with the same number of sides are similar, so $R_n$ is the square of the ratio of their sizes. Compare the distance from the center to the middle of a side, in a circle with radius 1.
+
+    - Outside: the sides touch the circle at their midpoints, so this distance is 1.
+    - Inside: join the center to two neighboring corners. The angle between the two radii is $\dfrac{2\pi}{n}$. The line to the middle of the side cuts it in half, so the distance is $\cos\dfrac{\pi}{n}$.
+
+    Therefore $R_n = \cos^2\dfrac{\pi}{n}$.
+
+    **(a)** $R_6 = \cos^2\dfrac{\pi}{6} = \left(\dfrac{\sqrt{3}}{2}\right)^2 = \dfrac{3}{4}$.
+
+    **(b)** We need $\cos\dfrac{\pi}{n} > \sqrt{0.99}$. The cosine decreases for angles from $0$ to $\dfrac{\pi}{2}$, so
+    $$\frac{\pi}{n} < \cos^{-1}\left(\sqrt{0.99}\right) \approx 0.10017, \qquad n > \frac{\pi}{0.10017} \approx 31.4.$$
+
+    So the smallest $n$ is 32.
+  verify: |
+    def answers():
+        # areas from triangles at the center: inside n/2 sin(2 pi/n), outside n tan(pi/n)
+        R = lambda n: sin(2 * pi / n) / (2 * tan(pi / n))
+        n = 3
+        while N(R(n), 20) <= Rational(99, 100):
+            n += 1
+        return {"a": simplify(R(6)), "b": n}
+
+- id: meth.trigonometry.ch.three-heights-from-the-top
+  title: "Three Heights After the Top"
+  pool: challenge
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Building a model from data"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, reading: 1610, synthesis: 1630 }
+  stem: |
+    A Ferris wheel turns at a steady speed. A seat is at the very top, 34 m above the ground. One minute later its height is 30 m, and one minute after that it is 22 m. In both minutes the seat only moves down.
+  parts:
+    - id: a
+      prompt: Find the radius of the wheel.
+      rating: 1650
+      answer: { type: numeric, key: '8', unit: m }
+    - id: b
+      prompt: How long does one full turn take?
+      rating: 1640
+      answer: { type: numeric, key: '6', unit: min }
+  solution: |
+    Let the radius be $r$ m and let the wheel turn through an angle $b$ each minute. Measure from the top. After $t$ minutes the seat has dropped by $r - r\cos bt = r(1 - \cos bt)$. So
+    $$r(1 - \cos b) = 4 \qquad \text{and} \qquad r(1 - \cos 2b) = 12.$$
+
+    Write $\cos 2b$ in terms of $\cos b$, with the angle sum identity:
+    $$\cos 2b = \cos b\cos b - \sin b\sin b = \cos^2 b - (1 - \cos^2 b) = 2\cos^2 b - 1.$$
+
+    So $1 - \cos 2b = 2 - 2\cos^2 b = 2(1 - \cos b)(1 + \cos b)$. Divide the second equation by the first. Both $r$ and $1 - \cos b$ cancel:
+    $$2(1 + \cos b) = \frac{12}{4} = 3, \qquad \cos b = \frac{1}{2}.$$
+
+    **(a)** $r\left(1 - \dfrac{1}{2}\right) = 4$, so $r = 8$ m.
+
+    **(b)** The seat only moves down in the two minutes, so $2b \le \pi$. That leaves $b = \dfrac{\pi}{3}$, and a full turn takes $2\pi \div \dfrac{\pi}{3} = 6$ minutes.
+  verify: |
+    def answers():
+        # look for the angle for one minute among multiples of pi/360, then check both drops
+        for n in range(1, 181):
+            b = pi * n / 360
+            r = 4 / (1 - cos(b))
+            if abs(N(r * (1 - cos(2 * b)) - 12, 25)) < 1e-18:
+                return {"a": simplify(r), "b": 2 * pi / b}
+
+- id: meth.trigonometry.ch.two-pairs-of-numbers
+  title: "Two Pairs of Numbers on a Circle"
+  pool: challenge
+  skills: { primary: meth.trigonometry.unit-circle, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Complementary angle relationships"
+  rating: 1690
+  responseSkills: { reasoning: 1680, proof: 1690, synthesis: 1680 }
+  stem: |
+    $a$, $b$, $c$ and $d$ are real numbers with
+    $$a^2 + b^2 = 1, \qquad c^2 + d^2 = 1 \qquad \text{and} \qquad ac + bd = 0.$$
+  parts:
+    - id: a
+      prompt: Prove that $ab + cd = 0$.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: circle, description: "Finds a useful way to write the pairs (e.g. as points (cos θ, sin θ) on the unit circle), or starts a correct algebraic route", points: 1, dimension: reasoning }
+          - { id: condition, description: "Uses ac + bd = 0 to link the pairs (e.g. the angles differ by 90°)", points: 1, dimension: reasoning }
+          - { id: cases, description: "Covers every case (e.g. both directions of the quarter turn, or a value that may be 0)", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows that ab + cd = 0", points: 1, dimension: proof }
+  solution: |
+    The first two facts say that $(a, b)$ and $(c, d)$ are points on the unit circle. So there are angles $\theta$ and $\varphi$ with
+    $$a = \cos\theta, \quad b = \sin\theta, \quad c = \cos\varphi, \quad d = \sin\varphi.$$
+
+    The third fact is now an angle difference:
+    $$0 = ac + bd = \cos\theta\cos\varphi + \sin\theta\sin\varphi = \cos(\varphi - \theta).$$
+
+    A cosine is 0 only for a quarter turn in one direction or the other, apart from full turns. So the point $(c, d)$ is the point $(a, b)$ turned through $90°$, counterclockwise or clockwise.
+
+    - Counterclockwise: $(c, d) = (-\sin\theta, \cos\theta) = (-b, a)$.
+    - Clockwise: $(c, d) = (\sin\theta, -\cos\theta) = (b, -a)$.
+
+    In both cases $cd = -ab$. So $ab + cd = 0$.
+
+- id: meth.trigonometry.ch.ant-on-a-cone
+  title: "Once Around a Cone and Back"
+  pool: challenge
+  skills: { primary: meth.trigonometry.radians, secondary: [meth.trigonometry.triangles] }
+  subsection: "Arc length"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, synthesis: 1690 }
+  stem: |
+    A paper cone stands on a table. The circle at its base has a radius of 2 cm, and the distance from any point on this circle to the tip, measured along the paper, is 6 cm. An ant starts at a point $P$ on the base circle, walks once around the outside of the cone and returns to $P$. It may climb the cone on the way. Find the exact length of its shortest path.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '6\sqrt{3}', unit: cm, form: [exact] }
+  solution: |
+    Cut the cone from $P$ straight up to the tip, and lay the paper flat. It becomes a sector with a radius of 6 cm. Its arc is the base circle, with a length of $2\pi \times 2 = 4\pi$ cm. So the angle of the sector is
+    $$\theta = \frac{4\pi}{6} = \frac{2\pi}{3}.$$
+
+    The point $P$ is now at both ends of the arc. A walk once around the cone is a path on the flat paper from one end of the arc to the other. The shortest path is a straight line, which is the chord. (It stays on the paper because the angle is less than $\pi$.)
+
+    By the cosine rule,
+    $$d^2 = 6^2 + 6^2 - 2 \times 6 \times 6 \times \cos\frac{2\pi}{3} = 72 + 36 = 108, \qquad d = \sqrt{108} = 6\sqrt{3} \text{ cm}.$$
+
+    That is about 10.39 cm. Walking around the base would be $4\pi \approx 12.57$ cm.
+  verify: |
+    def answers():
+        t = 2 * pi * 2 / S(6)
+        return {"a": simplify((Matrix([6, 0]) - 6 * Matrix([cos(t), sin(t)])).norm())}
+
+- id: meth.trigonometry.ch.tenth-powers
+  title: "High Powers That Add to 1"
+  pool: challenge
+  skills: { primary: meth.trigonometry.equations, secondary: [meth.trigonometry.unit-circle, meth.functions.hyperbolas-powers] }
+  subsection: "Solving sin x = k and cos x = k"
+  rating: 1720
+  responseSkills: { calculation: 1660, reasoning: 1720, synthesis: 1700 }
+  stem: |
+    $\sin^{10} x$ means $(\sin x)^{10}$. Find every solution of
+    $$\sin^{10} x + \cos^9 x = 1 \qquad \text{for } 0 \le x \le 2\pi.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['0', '\frac{\pi}{2}', '\frac{3\pi}{2}', '2\pi'], form: [exact] }
+  solution: |
+    Compare this with an equation that is true for every $x$:
+    $$\sin^2 x + \cos^2 x = 1.$$
+
+    Sines and cosines are between $-1$ and 1. Raising such a number to a higher power doesn't make it larger in size. So
+    $$\sin^{10} x \le \sin^2 x \qquad \text{and} \qquad \cos^9 x \le \cos^2 x.$$
+
+    Add these: $\sin^{10} x + \cos^9 x \le 1$. To get exactly 1, both must be equalities.
+
+    - $\sin^{10} x = \sin^2 x$ only when $\sin x$ is 0, 1 or $-1$.
+    - $\cos^9 x = \cos^2 x$ only when $\cos x$ is 0 or 1. (For $\cos x = -1$ the left side is $-1$ and the right side is 1.)
+
+    If $\sin x = 0$, then $\cos x$ is 1 or $-1$, and only 1 is allowed: $x = 0$ or $2\pi$. If $\sin x = \pm 1$, then $\cos x = 0$, which is allowed: $x = \dfrac{\pi}{2}$ or $\dfrac{3\pi}{2}$.
+  verify: |
+    def answers():
+        import math
+        f = lambda t: math.sin(t)**10 + math.cos(t)**9
+        near = [i / 1000 for i in range(6284) if f(i / 1000) > 0.9999]
+        r = [n * pi / 2 for n in range(5) if sin(n * pi / 2)**10 + cos(n * pi / 2)**9 == 1]
+        assert all(min(abs(t - float(s)) for s in r) < 0.05 for t in near)
+        return {"a": r}
+
+- id: meth.trigonometry.ch.whole-number-tangents
+  title: "A Triangle With Whole-Number Tangents"
+  pool: challenge
+  skills: { primary: meth.trigonometry.angle-sums, secondary: [meth.trigonometry.triangles] }
+  subsection: "Proving further identities"
+  rating: 1750
+  responseSkills: { calculation: 1690, reasoning: 1740, proof: 1730, synthesis: 1740 }
+  stem: |
+    $A$, $B$ and $C$ are the angles of a triangle, and none of them is a right angle.
+  parts:
+    - id: a
+      prompt: Prove that $\tan A + \tan B + \tan C = \tan A\tan B\tan C$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: link, description: "Uses A + B + C = 180° to link tan C with tan(A + B)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands with the angle sum identity for tan", points: 1, dimension: reasoning }
+          - { id: finish, description: "Clears the fraction and rearranges to the result", points: 1, dimension: proof }
+    - id: b
+      prompt: The tangents of all three angles are positive whole numbers. Find them, from smallest to largest.
+      rating: 1750
+      answer: { type: list, key: ['1', '2', '3'] }
+  solution: |
+    **(a)** $C = 180° - (A + B)$, so $\tan C = -\tan(A + B)$. By the angle sum identity,
+    $$\tan C = -\frac{\tan A + \tan B}{1 - \tan A\tan B}.$$
+
+    Multiply by the denominator: $\tan C - \tan A\tan B\tan C = -\tan A - \tan B$. Rearranged, this is
+    $$\tan A + \tan B + \tan C = \tan A\tan B\tan C.$$
+
+    **(b)** Let the tangents be $x \le y \le z$, all positive whole numbers. By (a), $x + y + z = xyz$.
+
+    The sum is at most $3z$, so $xyz \le 3z$ and $xy \le 3$. That leaves only three pairs to try.
+
+    - $x = 1$, $y = 1$: $2 + z = z$, which is impossible.
+    - $x = 1$, $y = 2$: $3 + z = 2z$, so $z = 3$.
+    - $x = 1$, $y = 3$: $4 + z = 3z$, so $z = 2$, which is less than $y$. This is the same triangle again.
+
+    So the tangents are 1, 2 and 3.
+  verify: |
+    def answers():
+        r = []
+        for x in range(1, 40):
+            for y in range(x, 40):
+                C = pi - atan(x) - atan(y)
+                z = N(tan(C), 30)
+                if z > 0 and abs(z - round(z)) < 1e-20 and round(z) >= y:
+                    r.append([x, y, int(round(z))])
+        assert len(r) == 1
+        return {"b": r[0]}
+
+- id: meth.trigonometry.ch.three-cosines-multiplied
+  title: "Three Cosines With a Simple Product"
+  pool: challenge
+  skills: { primary: meth.trigonometry.angle-sums, secondary: [meth.trigonometry.unit-circle] }
+  subsection: "Exact values from angle sums"
+  rating: 1760
+  responseSkills: { calculation: 1700, reasoning: 1760, synthesis: 1740 }
+  stem: |
+    None of $\cos 20°$, $\cos 40°$ and $\cos 80°$ has a simple exact value, but their product does. Find the exact value of
+    $$\cos 20° \times \cos 40° \times \cos 80°.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{8}', form: [exact] }
+  solution: |
+    Each angle is twice the one before. The identity for $\sin(A + B)$ with $A = B = \theta$ is
+    $$\sin 2\theta = \sin\theta\cos\theta + \cos\theta\sin\theta = 2\sin\theta\cos\theta.$$
+
+    So a sine next to a cosine of the same angle turns into a sine of twice the angle. There is no sine in the product, so put one in. Let the product be $P$, and multiply by $\sin 20°$:
+    $$\begin{aligned} P\sin 20° &= \sin 20°\cos 20°\cos 40°\cos 80° \\ &= \frac{1}{2}\sin 40°\cos 40°\cos 80° \\ &= \frac{1}{4}\sin 80°\cos 80° \\ &= \frac{1}{8}\sin 160°. \end{aligned}$$
+
+    But $\sin 160° = \sin(180° - 160°) = \sin 20°$. So $P\sin 20° = \dfrac{1}{8}\sin 20°$, and $P = \dfrac{1}{8}$.
+  verify: |
+    def answers():
+        v = N(cos(pi / 9) * cos(2 * pi / 9) * cos(4 * pi / 9), 40)
+        return {"a": nsimplify(v, rational=True, tolerance=Rational(1, 10**25))}
+
+- id: meth.trigonometry.ch.sum-that-collapses
+  title: "Forty-Five Fractions That Collapse"
+  pool: challenge
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving further identities"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1780 }
+  stem: |
+    The sum below has 45 fractions.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$\frac{1}{\cos 0°\cos 1°} + \frac{1}{\cos 1°\cos 2°} + \frac{1}{\cos 2°\cos 3°} + \cdots + \frac{1}{\cos 44°\cos 45°} = \frac{1}{\sin 1°}.$$
+      marks: 5
+      rubric:
+        criteria:
+          - { id: idea, description: "Brings in sin 1° as the sine of a difference of neighboring angles (e.g. sin((k + 1)° − k°))", points: 2, dimension: reasoning }
+          - { id: split, description: "Writes each fraction, multiplied by sin 1°, as a difference of two tangents", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Adds them all and shows that everything cancels except tan 45° and tan 0°", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses tan 45° = 1 and tan 0° = 0, and divides by sin 1°", points: 1, dimension: proof }
+  solution: |
+    The two angles in each fraction differ by $1°$, and the answer has $\sin 1°$ in it. So look at $\sin 1°$ as the sine of a difference:
+    $$\sin 1° = \sin\left((k + 1)° - k°\right) = \sin(k + 1)°\cos k° - \cos(k + 1)°\sin k°.$$
+
+    Divide by $\cos k°\cos(k + 1)°$:
+    $$\frac{\sin 1°}{\cos k°\cos(k + 1)°} = \frac{\sin(k + 1)°}{\cos(k + 1)°} - \frac{\sin k°}{\cos k°} = \tan(k + 1)° - \tan k°.$$
+
+    Let the sum in the question be $S$. Multiply every fraction by $\sin 1°$, and use this for $k = 0, 1, 2, \ldots, 44$:
+    $$S\sin 1° = (\tan 1° - \tan 0°) + (\tan 2° - \tan 1°) + \cdots + (\tan 45° - \tan 44°).$$
+
+    Each tangent from $\tan 1°$ to $\tan 44°$ appears once with a plus and once with a minus. What is left is
+    $$S\sin 1° = \tan 45° - \tan 0° = 1 - 0 = 1.$$
+
+    So $S = \dfrac{1}{\sin 1°}$.
+
+- id: meth.trigonometry.ch.never-quite-one
+  title: "A Product That Never Quite Reaches 1"
+  pool: challenge
+  skills: { primary: meth.trigonometry.equations, secondary: [meth.trigonometry.graphs] }
+  subsection: "Solving sin x = k and cos x = k"
+  rating: 1790
+  responseSkills: { reasoning: 1780, proof: 1790, synthesis: 1780 }
+  stem: |
+    You may use the fact that $\pi$ is irrational: it can't be written as a fraction of two integers.
+  parts:
+    - id: a
+      prompt: Prove that the equation $\sin x \times \sin \pi x = 1$ has no real solutions.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: extremes, description: "Explains why both sines must be 1, or both −1", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves both equations in one case, with an integer for the number of full turns in each", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines them to write π as a fraction of two integers", points: 1, dimension: reasoning }
+          - { id: other, description: "Deals with the other case too", points: 1, dimension: proof }
+          - { id: conclude, description: "States the contradiction, having made sure that the denominator isn't 0", points: 1, dimension: proof }
+  solution: |
+    Both sines are between $-1$ and 1. A product of two such numbers is 1 only if both are 1 or both are $-1$.
+
+    **Both are 1.** $\sin x = 1$ means that $x = \dfrac{\pi}{2} + 2\pi m$ for some integer $m$. $\sin \pi x = 1$ means that $\pi x = \dfrac{\pi}{2} + 2\pi n$ for some integer $n$, so $x = \dfrac{1}{2} + 2n$. These are the same number $x$:
+    $$\pi\left(\frac{1}{2} + 2m\right) = \frac{1}{2} + 2n, \qquad \pi = \frac{1 + 4n}{1 + 4m}.$$
+
+    The denominator is odd, so it isn't 0. This writes $\pi$ as a fraction of two integers, which is impossible.
+
+    **Both are $-1$.** Now $x = -\dfrac{\pi}{2} + 2\pi m$ and $x = -\dfrac{1}{2} + 2n$ for some integers $m$ and $n$. In the same way,
+    $$\pi = \frac{4n - 1}{4m - 1},$$
+
+    and again the denominator is odd. This is impossible too.
+
+    So the equation has no real solutions.
+
+- id: meth.trigonometry.ch.wave-that-speeds-up
+  title: "A Wave That Keeps Speeding Up"
+  pool: challenge
+  skills: { primary: meth.trigonometry.graphs, secondary: [meth.trigonometry.equations] }
+  subsection: "Period"
+  rating: 1840
+  responseSkills: { reasoning: 1830, proof: 1840, synthesis: 1830 }
+  stem: |
+    A function $f$ is periodic if there is a positive number $T$ with $f(x + T) = f(x)$ for every real $x$.
+  parts:
+    - id: a
+      prompt: Prove that $f(x) = \sin(x^2)$ is not periodic.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that f has a period T > 0", points: 1, dimension: proof }
+          - { id: feature, description: "Finds a feature of the graph that can be located exactly (e.g. the zeros at x = √(nπ))", points: 1, dimension: reasoning }
+          - { id: changes, description: "Shows that this feature gets more crowded as x grows (e.g. counts the zeros in a later interval of length T, or shows that the gaps shrink to 0)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Compares it with one period to reach a contradiction", points: 1, dimension: proof }
+  solution: |
+    Suppose that $f$ is periodic, with a period $T > 0$. Then the graph from $kT$ to $(k + 1)T$ is a copy of the graph from $0$ to $T$, for every positive integer $k$. So both pieces must have the same number of zeros. We show that they don't.
+
+    **The zeros.** $\sin(x^2) = 0$ when $x^2$ is a multiple of $\pi$. For $x \ge 0$, these are $x = \sqrt{n\pi}$ with $n = 0, 1, 2, \ldots$
+
+    **From $0$ to $T$.** The zeros have $n\pi \le T^2$. This is a fixed, finite number of zeros. Call it $N$.
+
+    **From $kT$ to $(k + 1)T$.** The zeros have $k^2T^2 \le n\pi \le (k + 1)^2T^2$. So $n$ is in an interval with length
+    $$\frac{(k + 1)^2T^2 - k^2T^2}{\pi} = \frac{(2k + 1)T^2}{\pi}.$$
+
+    As $k$ grows, this length increases without limit. An interval of length $L$ contains more than $L - 1$ integers. So choose $k$ so large that $\dfrac{(2k + 1)T^2}{\pi} > N + 1$. Then there are more than $N$ zeros from $kT$ to $(k + 1)T$.
+
+    This contradicts the fact that the two pieces have the same number of zeros. So $f$ is not periodic.
+
+- id: meth.trigonometry.ch.seven-real-numbers
+  title: "Two of Any Seven Numbers"
+  pool: challenge
+  skills: { primary: meth.trigonometry.angle-sums, secondary: [meth.trigonometry.graphs] }
+  subsection: "Proving further identities"
+  rating: 1870
+  responseSkills: { reasoning: 1860, proof: 1870, synthesis: 1860 }
+  stem: |
+    Seven different real numbers are chosen. They can be any size, positive or negative.
+  parts:
+    - id: a
+      prompt: |
+        Prove that two of them, $x$ and $y$, always satisfy
+        $$0 < \frac{x - y}{1 + xy} < \frac{1}{\sqrt{3}}.$$
+      marks: 5
+      rubric:
+        criteria:
+          - { id: tangent, description: "Sees the tangent of a difference, and writes each number as the tangent of an angle", points: 2, dimension: reasoning }
+          - { id: range, description: "Places the angles between −90° and 90°, one for each number", points: 1, dimension: reasoning }
+          - { id: close, description: "Shows that two of the seven angles differ by less than 30° (e.g. by dividing the range into six parts)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Applies the tangent difference identity to these two, in the right order, to reach the result", points: 1, dimension: proof }
+  solution: |
+    The fraction looks like the identity
+    $$\tan(A - B) = \frac{\tan A - \tan B}{1 + \tan A\tan B}, \qquad \text{and} \qquad \frac{1}{\sqrt{3}} = \tan 30°.$$
+
+    **Turn numbers into angles.** Between $-90°$ and $90°$, the graph of $\tan$ rises from $-\infty$ to $\infty$ and takes every real value exactly once. So each of the seven numbers is the tangent of one angle between $-90°$ and $90°$. The numbers are different, so the seven angles are different.
+
+    **Two angles are close.** The range from $-90°$ to $90°$ is $180°$ wide. Divide it into six parts that are each $30°$ wide, counting the left end of a part as belonging to it and the right end as belonging to the next. There are seven angles and only six parts, so some part contains two of the angles. Call the larger one $A$ and the smaller one $B$. Then
+    $$0° < A - B < 30°.$$
+
+    **Go back to numbers.** Let $x = \tan A$ and $y = \tan B$, which are two of the seven numbers. The tangent increases from $0°$ to $30°$, so
+    $$0 < \tan(A - B) < \tan 30°, \qquad \text{which is} \qquad 0 < \frac{x - y}{1 + xy} < \frac{1}{\sqrt{3}}.$$
+
+    ($1 + xy$ isn't 0, because $\tan(A - B)$ is defined.)
+
+- id: meth.trigonometry.ch.sum-of-three-cosines
+  title: "The Cosines of a Triangle"
+  pool: challenge
+  skills: { primary: meth.trigonometry.angle-sums, secondary: [meth.trigonometry.triangles, meth.functions.quadratic-equations] }
+  subsection: "Proving further identities"
+  rating: 1890
+  responseSkills: { reasoning: 1880, proof: 1890, synthesis: 1880 }
+  stem: |
+    $A$, $B$ and $C$ are the angles of any triangle.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\cos A + \cos B = 2\cos\dfrac{A + B}{2}\cos\dfrac{A - B}{2}$.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: write, description: "Writes A and B as a sum and a difference of (A + B)/2 and (A − B)/2", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands and adds, so that the sine terms cancel", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Hence prove that $\cos A + \cos B + \cos C \le \dfrac{3}{2}$.
+      marks: 5
+      rating: 1890
+      rubric:
+        criteria:
+          - { id: bound, description: "Removes the difference A − B, using that a cosine is at most 1 and that cos((A + B)/2) is positive", points: 1, dimension: reasoning }
+          - { id: half, description: "Uses A + B = 180° − C to write cos((A + B)/2) as sin(C/2)", points: 1, dimension: reasoning }
+          - { id: single, description: "Writes everything in terms of s = sin(C/2), including cos C = 1 − 2s²", points: 1, dimension: reasoning }
+          - { id: square, description: "Finds the greatest value of the quadratic (e.g. by completing the square)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Puts the steps together to reach the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $p = \dfrac{A + B}{2}$ and $q = \dfrac{A - B}{2}$. Then $A = p + q$ and $B = p - q$, so
+    $$\cos A + \cos B = (\cos p\cos q - \sin p\sin q) + (\cos p\cos q + \sin p\sin q) = 2\cos p\cos q.$$
+
+    **(b)** The angles add to $180°$, so $\dfrac{A + B}{2} = 90° - \dfrac{C}{2}$. These are complementary, so $\cos\dfrac{A + B}{2} = \sin\dfrac{C}{2}$. Call this number $s$. It is positive, because $\dfrac{C}{2}$ is acute.
+
+    A cosine is at most 1, so $\cos\dfrac{A - B}{2} \le 1$. Since $s > 0$, (a) gives
+    $$\cos A + \cos B = 2s\cos\frac{A - B}{2} \le 2s.$$
+
+    Now write $\cos C$ with $s$ too:
+    $$\cos C = \cos\left(\frac{C}{2} + \frac{C}{2}\right) = \cos^2\frac{C}{2} - \sin^2\frac{C}{2} = (1 - s^2) - s^2 = 1 - 2s^2.$$
+
+    Put these together, and complete the square:
+    $$\cos A + \cos B + \cos C \le 2s + 1 - 2s^2 = \frac{3}{2} - 2\left(s - \frac{1}{2}\right)^2 \le \frac{3}{2}.$$
+
+    (There is equality for an equilateral triangle, where all three cosines are $\dfrac{1}{2}$.)
+
+- id: meth.trigonometry.ch.waves-must-go-below-zero
+  title: "A Mixture of Waves Must Go Below Zero"
+  pool: challenge
+  skills: { primary: meth.trigonometry.graphs, secondary: [meth.trigonometry.angle-sums, meth.trigonometry.unit-circle] }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1950
+  responseSkills: { reasoning: 1940, proof: 1950, synthesis: 1940 }
+  stem: |
+    Let $n$ be a positive integer, and mix $n$ waves with any real numbers $a_1, a_2, \ldots, a_n$ in front:
+    $$f(x) = a_1\cos x + a_2\cos 2x + a_3\cos 3x + \cdots + a_n\cos nx.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $N$ be a positive integer and $\theta$ an angle with $\sin\dfrac{\theta}{2} \ne 0$ and $\cos N\theta = 1$. By multiplying by $2\sin\dfrac{\theta}{2}$, prove that
+        $$\cos\theta + \cos 2\theta + \cos 3\theta + \cdots + \cos N\theta = 0.$$
+      marks: 3
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: pair, description: "Turns each product 2 sin(θ/2) cos kθ into a difference of two sines", points: 1, dimension: reasoning }
+          - { id: collapse, description: "Adds them so that everything cancels except the first and last sines", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses that Nθ is a whole number of turns to show that these two cancel as well", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $f(x)$ can't be positive for every real $x$.
+      marks: 5
+      rating: 1950
+      rubric:
+        criteria:
+          - { id: idea, description: "Has the idea of adding (or averaging) the values of f at suitable equally spaced points", points: 2, dimension: reasoning }
+          - { id: spacing, description: "Chooses enough points, so that the first part applies to every wave in the mixture (e.g. N = n + 1 points, x = 2πj/N)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks the conditions of the first part for each wave and shows that every wave adds to 0", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the values of f at these points add to 0, so they can't all be positive", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $S$ be the sum. From the angle sum and difference identities,
+    $$\sin\left(k\theta + \frac{\theta}{2}\right) - \sin\left(k\theta - \frac{\theta}{2}\right) = 2\cos k\theta\sin\frac{\theta}{2}.$$
+
+    Use this for $k = 1, 2, \ldots, N$ and add:
+    $$2S\sin\frac{\theta}{2} = \left(\sin\frac{3\theta}{2} - \sin\frac{\theta}{2}\right) + \left(\sin\frac{5\theta}{2} - \sin\frac{3\theta}{2}\right) + \cdots + \left(\sin\left(N\theta + \frac{\theta}{2}\right) - \sin\left(N\theta - \frac{\theta}{2}\right)\right).$$
+
+    Everything cancels except
+    $$2S\sin\frac{\theta}{2} = \sin\left(N\theta + \frac{\theta}{2}\right) - \sin\frac{\theta}{2}.$$
+
+    Since $\cos N\theta = 1$, $N\theta$ is a whole number of turns. So $\sin\left(N\theta + \dfrac{\theta}{2}\right) = \sin\dfrac{\theta}{2}$, and the right side is 0. We were told that $\sin\dfrac{\theta}{2} \ne 0$, so $S = 0$.
+
+    **(b)** Each wave is above zero as much as it is below, so the mixture should have an average of 0. To make this exact, take the values of $f$ at $N = n + 1$ equally spaced points in one turn:
+    $$x_j = \frac{2\pi j}{N}, \qquad j = 1, 2, \ldots, N.$$
+
+    Look at one wave, $\cos kx$, where $1 \le k \le n$. Its values at these points are $\cos j\theta$ with $\theta = \dfrac{2\pi k}{N}$. Check the conditions in (a).
+
+    - $N\theta = 2\pi k$ is a whole number of turns, so $\cos N\theta = 1$.
+    - $\dfrac{\theta}{2} = \dfrac{\pi k}{N}$. Since $1 \le k \le n < N$, this is strictly between $0$ and $\pi$, so its sine isn't 0.
+
+    So by (a), the values of $\cos kx$ at the $N$ points add to 0. This is true for every wave in the mixture, whatever number is in front of it. Therefore
+    $$f(x_1) + f(x_2) + \cdots + f(x_N) = a_1 \times 0 + a_2 \times 0 + \cdots + a_n \times 0 = 0.$$
+
+    If $f(x)$ were positive for every $x$, this sum would be positive. It is 0, so $f(x)$ can't be positive for every real $x$.

@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 05:45 UTC
+Claim: 2026-12-22 05:49 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -36,8 +36,8 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Counting and probability: section quiz | written |
 | Counting and probability: Section Challenge | written |
-| Functions and graphs: section quiz | todo |
-| Functions and graphs: Section Challenge | todo |
+| Functions and graphs: section quiz | written |
+| Functions and graphs: Section Challenge | written |
 | Trigonometric functions: section quiz | todo |
 | Trigonometric functions: Section Challenge | todo |
 | Unit 1 quiz | todo |
