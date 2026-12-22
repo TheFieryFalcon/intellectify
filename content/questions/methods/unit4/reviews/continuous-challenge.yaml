@@ -1,0 +1,553 @@
+# Section Challenge: Continuous random variables and the normal distribution (4.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# ─────────────── Green ───────────────
+- id: meth.continuous.ch.uneven-gaps-between-buses
+  title: "Why the Bus Always Seems Late"
+  pool: challenge
+  skills: { primary: meth.continuous.expectation, secondary: [meth.continuous.pdfs] }
+  subsection: "Expected value"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, reading: 1540, synthesis: 1570 }
+  stem: |
+    Buses leave a stop at 9:00, 9:20, 9:30, 9:50, 10:00 and so on. The gaps between buses are 20 minutes, 10 minutes, 20 minutes, 10 minutes, and this pattern continues all day. So the mean gap is 15 minutes.
+
+    You arrive at a random time, equally likely to be any time of the day, and wait $W$ minutes for the next bus.
+  parts:
+    - id: a
+      prompt: Find $P(W > 10)$.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{1}{3}', rounding: probability }
+    - id: b
+      prompt: Find $E(W)$.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{25}{3}' }
+    - id: c
+      prompt: You might expect a mean wait of half of the mean gap, which is $7.5$ minutes. Explain why the mean wait is longer than this.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: likely, description: "Says that you are more likely to arrive in a long gap than in a short one, because it takes up more of the time", points: 1, dimension: reasoning }
+          - { id: effect, description: "Links this to the mean, e.g. says that the longer waits in the long gaps therefore count for more than half of the arrivals", points: 1, dimension: reasoning }
+  solution: |
+    The pattern repeats every 30 minutes. So your arrival is equally likely to be anywhere in one block of 30 minutes, made of a long gap (20 minutes) and a short gap (10 minutes).
+
+    **(a)** You wait more than 10 minutes only if you arrive in the first 10 minutes of a long gap. The probability is $\dfrac{10}{30} = \dfrac{1}{3}$.
+
+    **(b)** You arrive in a long gap with probability $\dfrac{20}{30} = \dfrac{2}{3}$. Your wait is then equally likely to be anywhere from 0 to 20 minutes, with a mean of 10. You arrive in a short gap with probability $\dfrac{1}{3}$, and then the mean wait is 5. So
+    $$E(W) = \frac{2}{3} \times 10 + \frac{1}{3} \times 5 = \frac{25}{3} \approx 8.33 \text{ minutes}.$$
+
+    You can also use the density function of $W$. It is $\dfrac{2}{30}$ for $0 \le w \le 10$, since a wait of this length can happen in either gap, and $\dfrac{1}{30}$ for $10 < w \le 20$. Then
+    $$E(W) = \int_0^{10} \frac{w}{15}\,dw + \int_{10}^{20} \frac{w}{30}\,dw = \frac{10}{3} + 5 = \frac{25}{3}.$$
+
+    **(c)** Half of the *gaps* are long, but the long gaps take up two thirds of the *time*. So you are twice as likely to arrive in a long gap as in a short one. The long waits in these gaps count for two thirds of the arrivals, not half, and this makes the mean wait longer than $7.5$ minutes.
+  verify: |
+    def answers(**rest):
+        w = symbols("w", positive=True)
+        N_ = 30000
+        waits = [(20 - t) if t < 20 else (30 - t) for t in ((i + 0.5)*30/N_ for i in range(N_))]
+        p = Rational(sum(1 for v in waits if v > 10), N_)
+        mean = integrate(w*Rational(1, 15), (w, 0, 10)) + integrate(w*Rational(1, 30), (w, 10, 20))
+        assert abs(sum(waits)/N_ - float(mean)) < 1e-6
+        return {"a": p, "b": mean}
+
+- id: meth.continuous.ch.two-friends-at-the-fountain
+  title: "Will the Two Friends Meet?"
+  pool: challenge
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.probability.independence] }
+  subsection: "Probabilities as areas"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610, reading: 1580, synthesis: 1600 }
+  stem: |
+    Two friends agree to meet at a fountain between 12:00 and 1:00. They arrive $X$ hours and $Y$ hours after 12:00. $X$ and $Y$ are independent, and each is equally likely to be anywhere from 0 to 1.
+
+    So the point $(X, Y)$ is equally likely to be anywhere in the square with corners $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$. The probability that it is in a region of the square is the area of the region.
+
+    Whoever arrives first waits for a while and then leaves. A friend who is still waiting at 1:00 may stay longer.
+  parts:
+    - id: a
+      prompt: Each friend is willing to wait 15 minutes. Find the probability that they meet, as a fraction.
+      rating: 1570
+      answer: { type: numeric, key: '\frac{7}{16}', form: [exact] }
+    - id: b
+      prompt: The friends want to meet with a probability of exactly $\dfrac{1}{2}$. For how many hours must each be willing to wait? Give an exact answer.
+      rating: 1590
+      answer: { type: numeric, key: '1 - \frac{\sqrt{2}}{2}', form: [exact] }
+    - id: c
+      prompt: Instead, the friend who arrives at $X$ is willing to wait 30 minutes, and the other friend doesn't wait at all. Find the probability that they meet, as a fraction.
+      rating: 1610
+      answer: { type: numeric, key: '\frac{3}{8}', form: [exact] }
+  solution: |
+    **(a)** They meet if their arrival times are at most $\dfrac{1}{4}$ of an hour apart. They *don't* meet if $Y > X + \dfrac{1}{4}$ or $Y < X - \dfrac{1}{4}$.
+
+    In the square, each of these regions is a right-angled triangle in a corner, with two sides of length $1 - \dfrac{1}{4} = \dfrac{3}{4}$. Together the two triangles make a square with side $\dfrac{3}{4}$. So
+    $$P(\text{meet}) = 1 - \left(\frac{3}{4}\right)^2 = \frac{7}{16}.$$
+
+    **(b)** If each waits $t$ hours, the same argument gives $P(\text{meet}) = 1 - (1 - t)^2$. So
+    $$(1 - t)^2 = \frac{1}{2}, \qquad 1 - t = \frac{\sqrt{2} }{2}, \qquad t = 1 - \frac{\sqrt{2} }{2} \approx 0.29.$$
+    (We need $1 - t \ge 0$, so we take the positive root.) This is about 18 minutes.
+
+    **(c)** Now they meet only if the first friend is already there and still waiting: $X \le Y \le X + \dfrac{1}{2}$. This is the triangle above the line $Y = X$, which has area $\dfrac{1}{2}$, without the smaller triangle above the line $Y = X + \dfrac{1}{2}$, whose sides are $\dfrac{1}{2}$:
+    $$P(\text{meet}) = \frac{1}{2} - \frac{1}{2} \times \left(\frac{1}{2}\right)^2 = \frac{3}{8}.$$
+
+    The total time that they are willing to wait is the same as in part (a), but the probability is lower. It is better to share the waiting.
+  verify: |
+    def answers(**rest):
+        x, y, t = symbols("x y t", positive=True)
+        def meet(p, q):
+            # the first waits p, the second waits q: -q <= Y - X <= p
+            return 1 - integrate(1, (y, x + p, 1), (x, 0, 1 - p)) - integrate(1, (x, y + q, 1), (y, 0, 1 - q))
+        r = Rational(1, 4)
+        s = [v for v in solve(meet(t, t) - Rational(1, 2), t) if 0 < N(v) < 1]
+        assert len(s) == 1
+        return {"a": meet(r, r), "b": s[0], "c": meet(Rational(1, 2), Integer(0))}
+
+- id: meth.continuous.ch.small-shift-large-effect
+  title: "A Small Shift Makes Extreme Days Common"
+  pool: challenge
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.continuous.normal, meth.exponentials.index-laws] }
+  subsection: "Normal within a larger problem"
+  rating: 1640
+  responseSkills: { calculation: 1560, reasoning: 1640, synthesis: 1630 }
+  requiresCalculator: true
+  stem: |
+    In one city, the highest temperature on a January day is normally distributed with mean 32°C and standard deviation 3°C. As the climate warms, the mean rises to 34°C, and the standard deviation stays the same.
+
+    The density function of $N(\mu, \sigma^2)$ is $f(x) = ce^{-\frac{(x - \mu)^2}{2\sigma^2}}$, where the constant $c$ depends only on $\sigma$.
+  parts:
+    - id: a
+      prompt: The probability of a day above 38°C after the change is how many times the probability before it? Give your answer to 2 decimal places.
+      rating: 1470
+      answer: { type: numeric, key: '4.0092611301609573', places: 2 }
+    - id: b
+      prompt: Let $f$ be the density function of $N(\mu, \sigma^2)$, and let $g$ be the density function of $N(\mu + d, \sigma^2)$, where $d > 0$. Show that $\dfrac{g(x)}{f(x)} = e^{\frac{d\left(2(x - \mu) - d\right)}{2\sigma^2}}$.
+      marks: 2
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: divide, description: "Divides the two exponentials by subtracting the indices, and notes that c cancels", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies (x − μ)² − (x − μ − d)² to d(2(x − μ) − d), e.g. as a difference of two squares", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Use part (b) to explain why a rise in the mean multiplies the frequency of the highest temperatures by the most.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: increasing, description: "Says that the ratio g(x)/f(x) increases as x increases, because d > 0 and so the index increases", points: 1, dimension: reasoning }
+          - { id: meaning, description: "Interprets the ratio as how many times as often temperatures near x happen after the change", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Before the change, $P(X > 38) \approx 0.02275$. After it, with a mean of 34, $P(X > 38) \approx 0.09121$. The second is about $4.01$ times the first. The mean has moved by less than one standard deviation, but these days are four times as common.
+
+    **(b)** The standard deviations are equal, so $c$ is the same for both and cancels:
+    $$\frac{g(x)}{f(x)} = \frac{e^{-\frac{(x - \mu - d)^2}{2\sigma^2} } }{e^{-\frac{(x - \mu)^2}{2\sigma^2} } } = e^{\frac{(x - \mu)^2 - (x - \mu - d)^2}{2\sigma^2} }.$$
+
+    The top of the index is a difference of two squares:
+    $$(x - \mu)^2 - (x - \mu - d)^2 = d\left(2(x - \mu) - d\right).$$
+    This gives the result.
+
+    **(c)** The ratio $\dfrac{g(x)}{f(x)}$ says how many times as often temperatures near $x$ happen after the change. In part (b), the index is a linear function of $x$ with gradient $\dfrac{d}{\sigma^2}$, which is positive. So the index increases with $x$, and the ratio does too.
+
+    So temperatures just above the mean become a little more common, high ones become much more common, and the highest ones are multiplied by the most.
+  verify: |
+    def answers(**rest):
+        R = lambda z: erfc(z/sqrt(2))/2
+        x, m, d, s = symbols("x m d s", positive=True)
+        ratio = exp(-(x - m - d)**2/(2*s**2) + (x - m)**2/(2*s**2))
+        assert simplify(log(ratio).expand(force=True) - (d*(2*(x - m) - d)/(2*s**2)).expand()) == 0
+        return {"a": N(R(Rational(38 - 34, 3))/R(Rational(38 - 32, 3)), 20)}
+
+- id: meth.continuous.ch.triangle-around-the-bell
+  title: "The Triangle Around a Normal Curve"
+  pool: challenge
+  skills: { primary: meth.continuous.normal, secondary: [meth.further-differentiation.chain-rule, meth.differentiation.tangents] }
+  subsection: "Features of the normal curve"
+  rating: 1670
+  responseSkills: { calculation: 1620, reasoning: 1660, proof: 1650, synthesis: 1660 }
+  stem: |
+    The density function of $N(\mu, \sigma^2)$ is
+    $$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x - \mu)^2}{2\sigma^2}}.$$
+    Draw the tangents to the curve at its two points of inflection, $x = \mu - \sigma$ and $x = \mu + \sigma$.
+  parts:
+    - id: a
+      prompt: Prove that the tangent at $x = \mu + \sigma$ meets the $x$-axis at $x = \mu + 2\sigma$.
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds f′(x) = −((x − μ)/σ²) f(x) with the chain rule", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Finds that the gradient at x = μ + σ is −f(μ + σ)/σ", points: 1, dimension: reasoning }
+          - { id: intercept, description: "Uses the gradient and the height f(μ + σ) to show that the tangent reaches the x-axis σ units farther right", points: 1, dimension: proof }
+    - id: b
+      prompt: The two tangents and the $x$-axis make a triangle. Its area is the same for every $\mu$ and $\sigma$. Find the exact area.
+      rating: 1670
+      answer: { type: numeric, key: '\frac{4}{\sqrt{2\pi}}e^{-\frac{1}{2}}', form: [exact] }
+  solution: |
+    **(a)** By the chain rule,
+    $$f'(x) = -\frac{2(x - \mu)}{2\sigma^2}f(x) = -\frac{x - \mu}{\sigma^2}f(x).$$
+
+    Let $h = f(\mu + \sigma)$ be the height of the curve at $x = \mu + \sigma$. The gradient there is
+    $$f'(\mu + \sigma) = -\frac{\sigma}{\sigma^2}h = -\frac{h}{\sigma}.$$
+
+    So the tangent falls by $\dfrac{h}{\sigma}$ for each unit to the right. It starts at height $h$, so it reaches the $x$-axis after $\sigma$ more units, at $x = \mu + 2\sigma$.
+
+    **(b)** The curve is symmetrical about $x = \mu$. So the other tangent meets the axis at $\mu - 2\sigma$, and the base of the triangle is $4\sigma$.
+
+    The tangents meet on the line of symmetry. Going left from $x = \mu + \sigma$ to $x = \mu$, the tangent rises by $\sigma \times \dfrac{h}{\sigma} = h$, so the triangle has height $2h$. Its area is
+    $$\frac{1}{2} \times 4\sigma \times 2h = 4\sigma h, \qquad \text{where} \qquad h = \frac{1}{\sigma\sqrt{2\pi} }\,e^{-\frac{1}{2} }.$$
+    The $\sigma$ cancels, and $\mu$ doesn't appear. The area is
+    $$\frac{4}{\sqrt{2\pi} }\,e^{-\frac{1}{2} } \approx 0.968.$$
+
+    The area under the whole curve is 1. So this triangle, which is the same for every normal distribution apart from its scale, is a very good fit.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        areas = []
+        for m, s in [(Integer(0), Integer(1)), (Integer(5), Rational(3, 2))]:
+            f = exp(-(x - m)**2/(2*s**2))/(s*sqrt(2*pi))
+            T = lambda a: f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+            l, r = solve(T(m - s), x)[0], solve(T(m + s), x)[0]
+            assert simplify(r - (m + 2*s)) == 0
+            top = solve(T(m - s) - T(m + s), x)[0]
+            areas.append(simplify((r - l)*T(m + s).subs(x, top)/2))
+        assert simplify(areas[0] - areas[1]) == 0
+        return {"b": areas[0]}
+
+# ─────────────── Yellow ───────────────
+- id: meth.continuous.ch.how-much-to-bid
+  title: "How Much Should You Bid?"
+  pool: challenge
+  skills: { primary: meth.continuous.expectation, secondary: [meth.continuous.pdfs, meth.differentiation.optimization] }
+  subsection: "Expected value"
+  rating: 1725
+  responseSkills: { calculation: 1670, reasoning: 1725, reading: 1690, synthesis: 1715 }
+  stem: |
+    A painting is sold by secret bids. Each person writes down one bid. The highest bid wins, and the winner pays what they bid. The others pay nothing.
+
+    The painting is worth $v$ dollars to you, where $0 < v \le 100$. If you win with a bid of $b$ dollars, you gain $v - b$ dollars. If you lose, you gain 0.
+
+    You don't know what the painting is worth to anyone else. You believe that its worth to each other person, in dollars, is equally likely to be anywhere from 0 to 100, independently of the rest.
+  parts:
+    - id: a
+      prompt: There is one other person, who always bids *half* of what the painting is worth to them. Find your mean gain from a bid of $b$, where $0 \le b \le 50$, in terms of $v$ and $b$.
+      rating: 1620
+      answer: { type: expression, key: '\frac{b(v - b)}{50}', vars: { v: { domain: [50, 100] }, b: { domain: [1, 49] } } }
+    - id: b
+      prompt: Find the bid that makes your mean gain in part (a) greatest, in terms of $v$.
+      rating: 1600
+      answer: { type: expression, key: '\frac{v}{2}', vars: { v: { domain: [1, 100] } } }
+    - id: c
+      prompt: Now there are *two* other people. Each bids $k$ times what the painting is worth to them, where $0 < k < 1$. For one value of $k$, your best bid is also $k$ times what the painting is worth to you. Find this value of $k$.
+      rating: 1725
+      answer: { type: numeric, key: '\frac{2}{3}' }
+  solution: |
+    **(a)** The other person's bid is half of a number that is equally likely to be anywhere from 0 to 100. So the bid is equally likely to be anywhere from 0 to 50. You win if it is less than $b$, which has probability $\dfrac{b}{50}$. Your mean gain is
+    $$\frac{b}{50} \times (v - b) + \left(1 - \frac{b}{50}\right) \times 0 = \frac{b(v - b)}{50}.$$
+
+    **(b)** The derivative of $\dfrac{bv - b^2}{50}$ with respect to $b$ is $\dfrac{v - 2b}{50}$. It is 0 when $b = \dfrac{v}{2}$. The graph is a parabola that opens down, so this gives the greatest mean gain. (It is at most 50, so it is in the range.) So if the other person bids half, you should too.
+
+    **(c)** Each of the other bids is equally likely to be anywhere from 0 to $100k$. You win only if *both* are less than $b$. They are independent, so for $b \le 100k$ the probability is $\left(\dfrac{b}{100k}\right)^2$. Your mean gain is
+    $$\left(\frac{b}{100k}\right)^2(v - b) = \frac{vb^2 - b^3}{(100k)^2}.$$
+
+    The derivative of $vb^2 - b^3$ is $2vb - 3b^2 = b(2v - 3b)$. It is positive for $0 < b < \dfrac{2v}{3}$ and negative after that. So the best bid is $b = \dfrac{2}{3}v$, whatever $k$ is. It is the same fraction as the others use when $k = \dfrac{2}{3}$. (Then $b \le 100k$, as we needed.)
+
+    With more people against you, you have to bid closer to what the painting is really worth to you.
+  verify: |
+    def answers(**rest):
+        v, b, y = symbols("v b y", positive=True)
+        win = integrate(Rational(1, 100), (y, 0, 2*b))
+        g = win*(v - b)
+        best = solve(diff(g, b), b)
+        g2 = (b/100)**2*(v - b)
+        k = [simplify(s/v) for s in solve(diff(g2, b), b)]
+        return {"a": g, "b": best[0], "c": k[0]}
+
+- id: meth.continuous.ch.random-quadratic
+  title: "Does a Random Quadratic Have Solutions?"
+  pool: challenge
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.functions.quadratic-equations, meth.integrals.areas] }
+  subsection: "Probabilities as areas"
+  rating: 1745
+  responseSkills: { calculation: 1690, reasoning: 1740, synthesis: 1735 }
+  stem: |
+    A computer picks two numbers, $B$ and $C$. They are independent, and each is equally likely to be anywhere from 0 to $n$. So the point $(B, C)$ is equally likely to be anywhere in a square with side $n$. The probability that it is in a region of the square is the region's fraction of the area.
+
+    The computer then tries to solve the equation $x^2 + Bx + C = 0$.
+  parts:
+    - id: a
+      prompt: Let $n = 4$. Find the probability that the equation has real solutions, as a fraction.
+      rating: 1640
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+    - id: b
+      prompt: Let $n \ge 4$. Find the probability that the equation has real solutions, in terms of $n$.
+      rating: 1745
+      answer: { type: expression, key: '1 - \frac{4}{3\sqrt{n}}', vars: { n: { domain: [4, 200] } } }
+    - id: c
+      prompt: Find the smallest whole number $n$ for which this probability is more than $0.9$.
+      rating: 1660
+      answer: { type: numeric, key: '178' }
+  solution: |
+    The equation has real solutions when the discriminant isn't negative: $B^2 - 4C \ge 0$, so $C \le \dfrac{B^2}{4}$. In the square, with $B$ across and $C$ up, this is the region under the parabola $C = \dfrac{B^2}{4}$.
+
+    **(a)** When $B = 4$, the parabola has height $\dfrac{16}{4} = 4$. So it goes from one corner of the square to the opposite corner. The area under it is
+    $$\int_0^4 \frac{B^2}{4}\,dB = \left[\frac{B^3}{12}\right]_0^4 = \frac{16}{3}.$$
+    The square has area 16, so the probability is $\dfrac{1}{3}$.
+
+    **(b)** For $n > 4$, the parabola reaches the top of the square before the right-hand side: $\dfrac{B^2}{4} = n$ when $B = 2\sqrt{n}$, which is less than $n$. To the right of this, every point has $C \le \dfrac{B^2}{4}$.
+
+    So it is easier to find the region with *no* real solutions. It is between the parabola and the top of the square, for $0 \le B \le 2\sqrt{n}$:
+    $$\int_0^{2\sqrt{n} } \left(n - \frac{B^2}{4}\right)dB = \left[nB - \frac{B^3}{12}\right]_0^{2\sqrt{n} } = 2n\sqrt{n} - \frac{8n\sqrt{n} }{12} = \frac{4n\sqrt{n} }{3}.$$
+
+    Divide by the area of the square, $n^2$, and take this from 1:
+    $$P(\text{real solutions}) = 1 - \frac{4n\sqrt{n} }{3n^2} = 1 - \frac{4}{3\sqrt{n} }.$$
+    (When $n = 4$ this is $\dfrac{1}{3}$, as in part (a).)
+
+    **(c)** We need $\dfrac{4}{3\sqrt{n} } < 0.1$, so $\sqrt{n} > \dfrac{40}{3}$ and $n > \dfrac{1600}{9} \approx 177.8$. The smallest whole number is 178.
+  verify: |
+    def answers(**rest):
+        n, b = symbols("n b", positive=True)
+        p = 1 - integrate(n - b**2/4, (b, 0, 2*sqrt(n)))/n**2
+        a = integrate(b**2/4, (b, 0, 4))/16
+        assert simplify(p.subs(n, 4) - a) == 0
+        def num(m, K=2000):
+            return sum(min(((i + 0.5)*m/K)**2/4, m) for i in range(K))/K/m
+        assert abs(num(50) - float(p.subs(n, 50))) < 1e-4
+        c = next(m for m in range(4, 1000) if p.subs(n, m) > Rational(9, 10))
+        return {"a": a, "b": simplify(p), "c": c}
+
+- id: meth.continuous.ch.random-speed
+  title: "A Changing Speed Always Costs Time"
+  pool: challenge
+  skills: { primary: meth.continuous.expectation, secondary: [meth.logarithms.ln-calculus] }
+  subsection: "Expected value"
+  rating: 1770
+  responseSkills: { calculation: 1700, reasoning: 1760, proof: 1770, synthesis: 1760 }
+  stem: |
+    Every day a van drives 100 km, at a speed that stays the same for the whole trip. The speed depends on the traffic that day. It is $X$ km/h, where $X$ is a continuous random variable with positive values and mean $\mu$.
+
+    So the trip takes $\dfrac{100}{X}$ hours. You might expect the mean time to be $\dfrac{100}{\mu}$ hours.
+  parts:
+    - id: a
+      prompt: Suppose that $X$ is equally likely to be anywhere from 50 to 100. Find the exact mean time for the trip, in hours.
+      rating: 1550
+      answer: { type: numeric, key: '2\ln 2', form: [exact] }
+    - id: b
+      prompt: Prove that $\dfrac{1}{x} \ge \dfrac{2\mu - x}{\mu^2}$ for every $x > 0$.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: square, description: "Links the inequality to a square that is never negative, e.g. (x − μ)² ≥ 0", points: 1, dimension: reasoning }
+          - { id: positive, description: "Completes the proof, and uses the fact that x and μ² are positive when multiplying or dividing", points: 1, dimension: proof }
+    - id: c
+      prompt: Let $X$ take values from $p$ to $q$, where $0 < p < q$, with any density function $f$. Use part (b) to prove that $E\left(\dfrac{1}{X}\right) \ge \dfrac{1}{\mu}$. What does this say about the van?
+      marks: 3
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: integrate, description: "Multiplies the inequality by f(x) ≥ 0 and integrates from p to q", points: 1, dimension: proof }
+          - { id: evaluate, description: "Finds that the right side becomes (2μ − μ)/μ² = 1/μ, from the total area of 1 and the mean μ", points: 1, dimension: reasoning }
+          - { id: meaning, description: "Says that the mean time is at least 100/μ hours, the time at the mean speed, whatever the distribution of speeds is", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The density function is $\dfrac{1}{50}$ for $50 \le x \le 100$. The mean of $\dfrac{100}{X}$ is
+    $$\int_{50}^{100} \frac{100}{x} \times \frac{1}{50}\,dx = 2\left[\ln x\right]_{50}^{100} = 2(\ln 100 - \ln 50) = 2\ln 2 \approx 1.386.$$
+    The mean speed is 75 km/h, and at this speed the trip takes only $\dfrac{100}{75} \approx 1.333$ hours.
+
+    **(b)** A square is never negative, so $(x - \mu)^2 \ge 0$. Expand and rearrange:
+    $$x^2 - 2\mu x + \mu^2 \ge 0, \qquad \text{so} \qquad \mu^2 \ge 2\mu x - x^2 = x(2\mu - x).$$
+    $x$ and $\mu^2$ are both positive, so we can divide by $\mu^2x$ without changing the direction:
+    $$\frac{1}{x} \ge \frac{2\mu - x}{\mu^2}.$$
+
+    **(c)** $f(x)$ is never negative, so we can multiply the inequality by it and integrate:
+    $$\int_p^q \frac{1}{x}f(x)\,dx \ge \int_p^q \frac{2\mu - x}{\mu^2}f(x)\,dx = \frac{1}{\mu^2}\left(2\mu\int_p^q f(x)\,dx - \int_p^q xf(x)\,dx\right).$$
+    The left side is $E\left(\dfrac{1}{X}\right)$. On the right, the first integral is 1 and the second is $\mu$. So
+    $$E\left(\frac{1}{X}\right) \ge \frac{2\mu - \mu}{\mu^2} = \frac{1}{\mu}.$$
+
+    Multiply by 100: the mean time is at least $\dfrac{100}{\mu}$ hours. So however the speeds are spread out, the van takes at least as long on average as it would if it drove at the mean speed every day. The time lost on slow days is more than the time gained on fast days.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", positive=True)
+        return {"a": logcombine(simplify(integrate(100/x*Rational(1, 50), (x, 50, 100))))}
+
+- id: meth.continuous.ch.one-hump-or-two
+  title: "When Do Two Humps Become One?"
+  pool: challenge
+  skills: { primary: meth.continuous.normal, secondary: [meth.further-differentiation.concavity, meth.continuous.pdfs] }
+  subsection: "Features of the normal curve"
+  rating: 1805
+  responseSkills: { proof: 1805, reasoning: 1800, synthesis: 1795 }
+  stem: |
+    Let $\phi(z) = ce^{-\frac{z^2}{2}}$ be the density function of the standard normal distribution, where $c$ is a positive constant.
+
+    A large group is half of one kind and half of another. The first kind has values with distribution $N(-d, 1)$, and the second kind has values with distribution $N(d, 1)$, where $d > 0$. So the density function for the whole group is
+    $$f(x) = \frac{1}{2}\phi(x + d) + \frac{1}{2}\phi(x - d).$$
+    If the two means are far apart, the graph of $f$ has two humps, with a dip at $x = 0$.
+  parts:
+    - id: a
+      prompt: Show that $\phi''(z) = (z^2 - 1)\phi(z)$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: first, description: "Finds φ′(z) = −zφ(z) with the chain rule", points: 1, dimension: reasoning }
+          - { id: second, description: "Uses the product rule to get φ″(z) = −φ(z) + z²φ(z), which is the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that the graph of $f$ has a local minimum at $x = 0$ if $d > 1$, and a local maximum at $x = 0$ if $d < 1$.
+      marks: 4
+      rating: 1805
+      rubric:
+        criteria:
+          - { id: stationary, description: "Shows that f′(0) = 0, e.g. from φ′(d) = −φ′(−d) or from the symmetry of f", points: 1, dimension: reasoning }
+          - { id: second, description: "Uses part (a) at z = d and z = −d, with φ(−d) = φ(d), to get f″(0) = (d² − 1)φ(d)", points: 1, dimension: reasoning }
+          - { id: signs, description: "Finds the sign of f″(0) in each case, since φ(d) is positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the second derivative test to complete the proof for both cases", points: 1, dimension: proof }
+    - id: c
+      prompt: In one country, the heights of women are normally distributed with mean 165 cm, and the heights of men with mean 177 cm. Both standard deviations are 7 cm. In a crowd with equal numbers of women and men, does the density function of the heights have a dip halfway between the two means? Explain.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: scale, description: "Measures the distance from the middle, 171 cm, to each mean in standard deviations: d = 6/7", points: 1, dimension: reasoning }
+          - { id: decide, description: "Says that d < 1, so there is a local maximum in the middle and no dip", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** By the chain rule, $\phi'(z) = -z \times ce^{-\frac{z^2}{2} } = -z\phi(z)$. By the product rule,
+    $$\phi''(z) = -\phi(z) - z\phi'(z) = -\phi(z) + z^2\phi(z) = (z^2 - 1)\phi(z).$$
+
+    **(b)** Differentiate $f$ twice:
+    $$f'(x) = \frac{1}{2}\phi'(x + d) + \frac{1}{2}\phi'(x - d), \qquad f''(x) = \frac{1}{2}\phi''(x + d) + \frac{1}{2}\phi''(x - d).$$
+
+    $\phi$ contains only $z^2$, so $\phi(-d) = \phi(d)$. Then
+    $$f'(0) = \frac{1}{2}\left(-d\phi(d) + d\phi(-d)\right) = 0,$$
+    so there is a stationary point at $x = 0$. Also, by part (a),
+    $$f''(0) = \frac{1}{2}(d^2 - 1)\phi(d) + \frac{1}{2}(d^2 - 1)\phi(-d) = (d^2 - 1)\phi(d).$$
+
+    $\phi(d)$ is positive, so $f''(0)$ has the same sign as $d^2 - 1$.
+
+    - If $d > 1$, then $f''(0) > 0$, and there is a local minimum at $x = 0$.
+    - If $d < 1$, then $f''(0) < 0$, and there is a local maximum at $x = 0$.
+
+    So there is a dip in the middle only when the means are more than 2 standard deviations apart.
+
+    **(c)** Halfway is 171 cm. Each mean is 6 cm from it, which is $\dfrac{6}{7}$ of a standard deviation. Measured in standard deviations from the middle, this is the graph in part (b) with $d = \dfrac{6}{7} < 1$. So there is a local maximum in the middle and no dip, although the crowd is made of two different groups.
+
+# ─────────────── Red ───────────────
+- id: meth.continuous.ch.how-much-power-to-buy
+  title: "How Much Power Should the Town Buy?"
+  pool: challenge
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.continuous.expectation, meth.integrals.fundamental-theorem, meth.further-differentiation.optimization] }
+  subsection: "Normal within a larger problem"
+  rating: 1870
+  responseSkills: { calculation: 1760, reasoning: 1865, proof: 1870, synthesis: 1860 }
+  requiresCalculator: true
+  stem: |
+    A town needs $X$ megawatt hours (MWh) of electricity tomorrow. $X$ is a continuous random variable with density function $f$, and it is never more than $b$.
+
+    Today the town buys $s$ MWh, where $0 < s < b$, at \$40 per MWh. If this isn't enough, it must buy the rest tomorrow at \$400 per MWh. If it is too much, the extra is wasted. The mean amount that must be bought tomorrow is
+    $$M(s) = \int_s^b (x - s)f(x)\,dx.$$
+  parts:
+    - id: a
+      prompt: Prove that $M'(s) = -P(X > s)$.
+      marks: 4
+      rating: 1870
+      rubric:
+        criteria:
+          - { id: split, description: "Splits M(s) into the integral of x f(x) minus s times the integral of f(x), so that s is outside the integrals", points: 1, dimension: reasoning }
+          - { id: limit, description: "Differentiates an integral whose lower limit is s correctly, with a change of sign, e.g. the derivative of the integral of x f(x) from s to b is −s f(s)", points: 1, dimension: reasoning }
+          - { id: product, description: "Uses the product rule on s times the integral of f(x)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the terms with s f(s) cancel, and reads the integral that is left as P(X > s)", points: 1, dimension: proof }
+    - id: b
+      prompt: The town chooses $s$ to make its mean total cost as small as possible. Find the value of $P(X > s)$.
+      rating: 1780
+      answer: { type: numeric, key: '0.1', rounding: probability }
+    - id: c
+      prompt: Suppose that $X$ is approximately normal with mean 500 and standard deviation 80. How many megawatt hours should the town buy today? Give your answer to 1 decimal place.
+      rating: 1600
+      answer: { type: numeric, key: '602.52412524356803736', places: 1 }
+  solution: |
+    **(a)** Split the integral. The $s$ in the bracket is a constant while we integrate with respect to $x$, so it can go outside:
+    $$M(s) = \int_s^b xf(x)\,dx - s\int_s^b f(x)\,dx.$$
+
+    Now $s$ is a *lower* limit. Since $\displaystyle\int_s^b xf(x)\,dx = -\int_b^s xf(x)\,dx$, the fundamental theorem gives the derivative $-sf(s)$. In the same way, the derivative of $\displaystyle\int_s^b f(x)\,dx$ is $-f(s)$. With the product rule for the second term,
+    $$M'(s) = -sf(s) - \left(1 \times \int_s^b f(x)\,dx + s \times \left(-f(s)\right)\right) = -\int_s^b f(x)\,dx.$$
+
+    The two terms with $sf(s)$ cancel. The integral that is left is the area to the right of $s$, so $M'(s) = -P(X > s)$.
+
+    **(b)** The mean total cost in dollars is $C(s) = 40s + 400M(s)$. By part (a),
+    $$C'(s) = 40 - 400P(X > s).$$
+    This is 0 when $P(X > s) = \dfrac{40}{400} = 0.1$.
+
+    As $s$ increases, $P(X > s)$ decreases. So $C'(s)$ is negative for smaller $s$ and positive for larger $s$, and this gives the least mean cost.
+
+    **(c)** We need an area of $0.1$ to the right of $s$, and $0.9$ to its left. The inverse normal function with $\mu = 500$ and $\sigma = 80$ gives $s \approx 602.5$.
+
+    So the town should buy about 100 MWh more than it expects to need. Running short costs 10 times as much per MWh, so it is worth running short on only 1 day in 10.
+  verify: |
+    def answers(**rest):
+        x, s = symbols("x s", positive=True)
+        # check M' = -P(X > s) on two densities on [0, 1]
+        for f in (2*x, 6*x*(1 - x)):
+            M = integrate((x - s)*f, (x, s, 1))
+            assert simplify(diff(M, s) + integrate(f, (x, s, 1))) == 0
+        q = symbols("q")
+        p = solve(40 - 400*q, q)[0]
+        return {"b": p, "c": N(500 + 80*sqrt(2)*erfinv(1 - 2*p), 20)}
+
+# ─────────────── Black ───────────────
+- id: meth.continuous.ch.mean-and-median-stay-close
+  title: "How Far Apart Can the Mean and the Median Be?"
+  pool: challenge
+  skills: { primary: meth.continuous.expectation, secondary: [meth.continuous.pdfs, meth.discrete.expectation] }
+  subsection: "Variance and standard deviation"
+  rating: 1930
+  responseSkills: { proof: 1930, reasoning: 1920, synthesis: 1920 }
+  stem: |
+    Let $X$ be any continuous random variable with mean $\mu$, median $m$ and standard deviation $\sigma$. This problem proves that the mean and the median are never more than one standard deviation apart.
+
+    Cut the values of $X$ into two halves at the median. Let $L$ be the mean of the values below $m$, and let $R$ be the mean of the values above $m$. Each half has probability $\dfrac{1}{2}$. So the mean of any quantity over all the values, such as $X$ or $(X - \mu)^2$, is halfway between its means over the two halves.
+  parts:
+    - id: a
+      prompt: Let $Y$ be any random variable, and let $k$ be any number. Prove that $E\left((Y - k)^2\right) \ge \left(E(Y) - k\right)^2$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: relate, description: "Links the two sides through a variance, e.g. says that E(W²) − (E(W))² is the variance of W = Y − k, or expands both sides", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof, because a variance is never negative and E(Y − k) = E(Y) − k", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $D = R - \mu$. Prove that $\mu - L = D$ too, and that $m$ is at most $D$ away from $\mu$.
+      marks: 2
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: equal, description: "Uses μ = (L + R)/2 to show that L and R are the same distance D from μ", points: 1, dimension: reasoning }
+          - { id: between, description: "Uses L ≤ m ≤ R to show that m is between μ − D and μ + D", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Use parts (a) and (b) to prove that $m$ is at most $\sigma$ away from $\mu$.
+      marks: 3
+      rating: 1930
+      rubric:
+        criteria:
+          - { id: halves, description: "Writes σ² as halfway between the means of (X − μ)² over the two halves", points: 1, dimension: reasoning }
+          - { id: apply, description: "Uses part (a) with k = μ on each half separately, to show that each of these means is at least D²", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that σ² ≥ D², so σ ≥ D, and uses part (b) to finish", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $W = Y - k$. Its variance is $E(W^2) - \left(E(W)\right)^2$, and a variance is never negative. So
+    $$E(W^2) \ge \left(E(W)\right)^2.$$
+    Since $E(W) = E(Y) - k$, this is $E\left((Y - k)^2\right) \ge \left(E(Y) - k\right)^2$.
+
+    **(b)** The mean of all the values is halfway between the means of the two halves, so $\mu = \dfrac{L + R}{2}$. The middle of two numbers is the same distance from both. So $\mu - L = R - \mu = D$, which means that $L = \mu - D$ and $R = \mu + D$.
+
+    Every value in the lower half is at most $m$, so their mean $L$ is at most $m$. In the same way, $R \ge m$. Therefore
+    $$\mu - D \le m \le \mu + D,$$
+    so $m$ is at most $D$ away from $\mu$.
+
+    **(c)** The variance $\sigma^2$ is the mean of $(X - \mu)^2$. So it is halfway between the mean of $(X - \mu)^2$ over the lower half and its mean over the upper half.
+
+    Use part (a) for the lower half only, with $k = \mu$. The mean of these values is $L$, so
+    $$\text{mean of } (X - \mu)^2 \text{ over the lower half} \ge (L - \mu)^2 = D^2.$$
+    In the same way, its mean over the upper half is at least $(R - \mu)^2 = D^2$.
+
+    A number halfway between two numbers that are both at least $D^2$ is at least $D^2$ too. So $\sigma^2 \ge D^2$, and $\sigma \ge D$.
+
+    By part (b), $m$ is at most $D$ away from $\mu$. So it is at most $\sigma$ away.
+
+    (For example, if incomes in a town have mean \$70 000 and standard deviation \$15 000, the median income must be between \$55 000 and \$85 000, whatever the distribution looks like.)
