@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 04:36 UTC
+Claim: 2026-12-22 04:41 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -21,8 +21,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.functions.polynomials` | 25 | written |
 | `meth.functions.circles` | 10 | written |
 | `meth.functions.functions` | 25 | written |
-| `meth.functions.transformations` | 25 | tutorial |
-| `meth.trigonometry.triangles` | 25 | todo |
+| `meth.functions.transformations` | 25 | written |
+| `meth.trigonometry.triangles` | 25 | tutorial |
 | `meth.trigonometry.radians` | 15 | todo |
 | `meth.trigonometry.unit-circle` | 25 | todo |
 | `meth.trigonometry.graphs` | 25 | todo |
