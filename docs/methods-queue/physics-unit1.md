@@ -35,8 +35,8 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Motion and forces: section quiz | written |
 | Motion and forces: Section Challenge | written |
-| Mechanical and thermal energy: section quiz | todo |
-| Mechanical and thermal energy: Section Challenge | todo |
+| Mechanical and thermal energy: section quiz | written |
+| Mechanical and thermal energy: Section Challenge | written |
 | Unit 1 quiz | todo |
 
 ## Needs the Owner
