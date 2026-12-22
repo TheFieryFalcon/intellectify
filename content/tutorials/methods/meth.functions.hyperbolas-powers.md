@@ -54,7 +54,7 @@ This is $y = \dfrac{3}{x - 2}$. The number $a$ does two things.
 
 There is no $x$-intercept, because a fraction is 0 only when its top is 0. For the $y$-intercept, put $x = 0$.
 
-**Graphs of $y = x^n$ for whole numbers $n$.** These are **power functions**. All of them pass through $(1, 1)$, because $1^n = 1$, and through $(0, 0)$.
+**Graphs of $y = x^n$ for positive whole numbers $n$.** These are **power functions**. All of them pass through $(1, 1)$, because $1^n = 1$, and through $(0, 0)$.
 
 - **$n$ even** ($x^2, x^4, x^6, \ldots$): a negative number to an even power is positive, so $(-x)^n = x^n$. The graph is never below the $x$-axis and is symmetrical about the $y$-axis. It passes through $(-1, 1)$.
 - **$n$ odd** ($x, x^3, x^5, \ldots$): a negative number to an odd power is negative, so $(-x)^n = -x^n$. The left half is the right half turned $180°$ about the origin. It passes through $(-1, -1)$.
