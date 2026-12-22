@@ -1,0 +1,544 @@
+# Section Challenge: Interval estimates for proportions (4.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# ─────────────── Green ───────────────
+- id: meth.proportions.ch.percentages-that-cannot-be-true
+  title: "Percentages That Can't Be True"
+  pool: challenge
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1575
+  responseSkills: { calculation: 1510, reasoning: 1570, proof: 1575 }
+  requiresCalculator: true
+  stem: |
+    Reports usually give a sample proportion as a percentage, rounded to the nearest whole number. For example, 2 people out of 3 is reported as 67%. Not every percentage is possible for every sample size, so mistakes and invented results can sometimes be found without seeing the data.
+  parts:
+    - id: a
+      prompt: Which of these reported results is impossible?
+      rating: 1480
+      options:
+        - { id: a, text: 43% of a sample of 30 people }
+        - { id: b, text: 57% of a sample of 14 people }
+        - { id: c, text: 62% of a sample of 25 people }
+        - { id: d, text: 29% of a sample of 45 people }
+      answer: { type: mcq, key: c }
+    - id: b
+      prompt: A magazine says that 84% of the people it asked liked a new drink, but it doesn't say how many people it asked. What is the smallest possible number?
+      rating: 1550
+      answer: { type: numeric, key: '19' }
+    - id: c
+      prompt: Prove that if a sample has at least 100 people, every whole-number percentage from 0% to 100% is possible.
+      marks: 2
+      rating: 1575
+      rubric:
+        criteria:
+          - { id: gaps, description: "Says that neighboring possible values of the sample proportion are 1/n apart, which is at most 1 percentage point when n ≥ 100", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that some possible value is therefore close enough to round to any given whole percentage, e.g. because the values that round to it fill an interval 1 percentage point wide", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look for a whole number of people that gives the reported percentage.
+
+    - 30 people: $\dfrac{13}{30} \approx 43.3\%$, so 43% is possible.
+    - 14 people: $\dfrac{8}{14} \approx 57.1\%$, so 57% is possible.
+    - 25 people: every possible percentage is a multiple of 4%. 62% is **impossible**.
+    - 45 people: $\dfrac{13}{45} \approx 28.9\%$, so 29% is possible.
+
+    **(b)** We need a fraction $\dfrac{x}{n}$ from $0.835$ up to $0.845$. Then the proportion who *didn't* like the drink, $\dfrac{n - x}{n}$, is from $0.155$ to $0.165$.
+
+    - If 1 person didn't, $n$ is between $\dfrac{1}{0.165} \approx 6.06$ and $\dfrac{1}{0.155} \approx 6.45$. There is no whole number there.
+    - If 2 people didn't, $n$ is between $12.1$ and $12.9$. There is none.
+    - If 3 people didn't, $n$ is between $18.2$ and $19.4$. So $n = 19$ works: $\dfrac{16}{19} \approx 84.2\%$.
+
+    With more people who didn't, $n$ would be larger. The smallest sample is 19 people.
+
+    **(c)** The possible values of $\hat{p}$ are $0, \dfrac{1}{n}, \dfrac{2}{n}, \dots, 1$. Each step is $\dfrac{1}{n}$. If $n \ge 100$, a step is at most $0.01$, which is 1 percentage point.
+
+    0% and 100% are always possible. The values that round to another whole percentage $P$ go from $P - 0.5$ up to, but not including, $P + 0.5$. This interval is 1 percentage point wide. The steps start below it and end above it, and no step is longer than the interval. Since one end is included, a step can't jump over it. So at least one possible value of $\hat{p}$ rounds to $P\%$.
+  verify: |
+    def answers(**rest):
+        r = lambda k, n: int((200*k + n)//(2*n))
+        can = lambda P, n: any(r(k, n) == P for k in range(n + 1))
+        opts = {"a": (43, 30), "b": (57, 14), "c": (62, 25), "d": (29, 45)}
+        for n in range(100, 180):
+            assert all(can(P, n) for P in range(101))
+        bad = [i for i, v in opts.items() if not can(*v)]
+        assert len(bad) == 1
+        return {"a": bad[0], "b": next(n for n in range(1, 200) if can(84, n))}
+
+- id: meth.proportions.ch.too-good-to-be-true
+  title: "Results That Are Too Good to Be True"
+  pool: challenge
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.probability.independence] }
+  subsection: "Probabilities for p̂"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1600, synthesis: 1590 }
+  requiresCalculator: true
+  stem: |
+    For homework, each student must toss a fair coin 400 times and write down the proportion of heads, $\hat{p}$. Five students who sit together hand in the results $0.4975$, $0.5025$, $0.5$, $0.505$ and $0.495$. Their teacher thinks that they didn't toss any coins.
+  parts:
+    - id: a
+      prompt: Use a normal approximation to find the probability that one student who does toss the coin gets a proportion within $0.01$ of $0.5$.
+      rating: 1420
+      answer: { type: numeric, key: '0.31084348322065', rounding: probability }
+    - id: b
+      prompt: Find the probability that five students who toss their coins independently *all* get a proportion within $0.01$ of $0.5$.
+      rating: 1440
+      answer: { type: numeric, key: '0.0029020763530829', rounding: probability }
+    - id: c
+      prompt: One of the students says, "But 0.5 is the most likely result, so our answers are the best ones!" Explain why the teacher is still right to be suspicious.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: vary, description: "Says that real samples vary, with a standard deviation of 0.025 here, so most real results are farther than 0.01 from 0.5", points: 1, dimension: reasoning }
+          - { id: together, description: "Says that five results this close to 0.5 together would happen only about 3 times in 1000, so the results are not spread out enough to be believable", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p}$ has mean $0.5$ and standard deviation $\sqrt{\dfrac{0.5 \times 0.5}{400} } = 0.025$. So
+    $$P(0.49 < \hat{p} < 0.51) \approx 0.3108.$$
+
+    **(b)** The students are independent, so multiply: $0.31084^5 \approx 0.0029$.
+
+    **(c)** It is true that $0.5$ is the most likely single value. But random samples *vary*. The standard deviation is $0.025$, so more than two thirds of real results are more than $0.01$ from $0.5$. Among five students, we expect three or four to be farther away than this.
+
+    All five are this close only about 3 times in 1000. So the results don't have nearly enough spread. People who invent data often forget that chance makes results untidy.
+  verify: |
+    def answers(**rest):
+        s = sqrt(Rational(1, 4)/400)
+        p = N(erf(Rational(1, 100)/s/sqrt(2)), 25)
+        given = [0.4975, 0.5025, 0.5, 0.505, 0.495]
+        assert all(abs(g - 0.5) < 0.01 and abs(g*400 - round(g*400)) < 1e-9 for g in given)
+        return {"a": p, "b": p**5}
+
+- id: meth.proportions.ch.finding-pi-with-random-points
+  title: "Finding π With Random Points"
+  pool: challenge
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.proportions.confidence-intervals, meth.continuous.pdfs] }
+  subsection: "Choosing a sample size"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1630, synthesis: 1620 }
+  requiresCalculator: true
+  stem: |
+    A circle of radius 1 fits exactly inside a square with side 2. A computer picks random points in the square, and all parts of the square are equally likely. So the probability $p$ that a point is inside the circle is the area of the circle divided by the area of the square.
+
+    The computer doesn't know the value of $\pi$. It uses the proportion $\hat{p}$ of its points that are inside the circle to estimate it.
+  parts:
+    - id: a
+      prompt: Out of 1000 points, 790 are inside the circle. Find the ends of a 95% confidence interval for $\pi$, each to 2 decimal places, the smaller one first.
+      rating: 1590
+      answer: { type: list, key: ['3.06', '3.26'] }
+    - id: b
+      prompt: The computer wants a margin of error of at most $0.01$ for $\pi$. Use $z = 2$ and $\hat{p} = 0.79$ to find how many points it needs.
+      rating: 1620
+      answer: { type: numeric, key: '106176' }
+    - id: c
+      prompt: Every time the computer wants one more decimal place of $\pi$, the margin of error must be 10 times as small. The number of points must then be multiplied by what number?
+      rating: 1450
+      answer: { type: numeric, key: '100' }
+  solution: |
+    The circle has area $\pi$ and the square has area 4. So $p = \dfrac{\pi}{4}$, and $\pi = 4p$.
+
+    **(a)** With $\hat{p} = 0.79$, a 95% confidence interval for $p$ is
+    $$0.79 \pm 1.96\sqrt{\frac{0.79 \times 0.21}{1000} } \approx 0.79 \pm 0.02525.$$
+    Multiply everything by 4: the interval for $\pi$ is $3.16 \pm 0.101$, or $3.06 \le \pi \le 3.26$.
+
+    **(b)** A margin of error of $0.01$ for $\pi$ is a margin of error of $\dfrac{0.01}{4} = 0.0025$ for $p$. So
+    $$n = \left(\frac{2}{0.0025}\right)^2 \times 0.79 \times 0.21 = 640\,000 \times 0.1659 = 106\,176.$$
+
+    **(c)** $n$ is proportional to $\dfrac{1}{E^2}$. To divide $E$ by 10, multiply $n$ by $10^2 = 100$.
+
+    So after more than 100 000 points, the computer knows only that $\pi$ is about $3.14$, and each new digit takes 100 times as long as the last. Random points are easy to use, but they are a slow way to find $\pi$.
+  verify: |
+    def answers(**rest):
+        p = Rational(790, 1000)
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        e = 4*z*sqrt(p*(1 - p)/1000)
+        ends = [Rational(int(round(float(N(4*p + s*e, 20))*100)), 100) for s in (-1, 1)]
+        n = symbols("n", positive=True)
+        need = lambda E: solve(4*2*sqrt(p*(1 - p)/n) - E, n)[0]
+        k = need(Rational(1, 100))
+        return {"a": ends, "b": int(ceiling(k)), "c": need(Rational(1, 1000))/k}
+
+- id: meth.proportions.ch.ten-mosquitoes-at-a-time
+  title: "Testing Ten Mosquitoes at Once"
+  pool: challenge
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.discrete.binomial] }
+  subsection: "Interval estimates"
+  rating: 1670
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1660 }
+  requiresCalculator: true
+  stem: |
+    A small proportion $p$ of the mosquitoes in a region carry a virus. Testing them one at a time is slow. So scientists put 10 mosquitoes in each tube and do one test on the whole tube. The test is positive if *at least one* of the 10 carries the virus.
+
+    The scientists catch 2000 mosquitoes at random and fill 200 tubes. 46 of the 200 tests are positive. Let $r$ be the probability that a tube is positive.
+  parts:
+    - id: a
+      prompt: Use the proportion of positive tubes to estimate $p$.
+      rating: 1600
+      answer: { type: numeric, key: '0.025797875076', rounding: probability }
+    - id: b
+      prompt: Use a 95% confidence interval for $r$ to find the lower end of a 95% confidence interval for $p$.
+      rating: 1660
+      answer: { type: numeric, key: '0.018658896209', rounding: probability }
+    - id: c
+      prompt: Find the upper end of the interval for $p$.
+      rating: 1640
+      answer: { type: numeric, key: '0.033441215117', rounding: probability }
+    - id: d
+      prompt: Explain why the interval for $p$ contains the true value exactly when the interval for $r$ does.
+      marks: 2
+      rating: 1670
+      rubric:
+        criteria:
+          - { id: increasing, description: "Says that p = 1 − (1 − r)^(1/10) increases as r increases", points: 1, dimension: reasoning }
+          - { id: both, description: "Concludes that p is between the new ends exactly when r is between the old ones, so both intervals are right or both are wrong", points: 1, dimension: reasoning }
+  solution: |
+    A tube is negative only if none of its 10 mosquitoes carries the virus. So
+    $$1 - r = (1 - p)^{10}, \qquad \text{which gives} \qquad p = 1 - (1 - r)^{\frac{1}{10} }.$$
+
+    **(a)** $\hat{r} = \dfrac{46}{200} = 0.23$, so the estimate of $p$ is $1 - 0.77^{\frac{1}{10} } \approx 0.0258$.
+
+    **(b)** The 95% confidence interval for $r$ is
+    $$0.23 \pm 1.96\sqrt{\frac{0.23 \times 0.77}{200} }, \qquad \text{which is} \qquad 0.1717 \le r \le 0.2883.$$
+    Put the lower end into the formula for $p$: $1 - (1 - 0.1717)^{\frac{1}{10} } \approx 0.0187$.
+
+    **(c)** In the same way, the upper end is $1 - (1 - 0.2883)^{\frac{1}{10} } \approx 0.0334$.
+
+    **(d)** If $r$ increases, $1 - r$ decreases, so its 10th root decreases, and $p$ increases. So $p$ is an increasing function of $r$. This means that $r$ is between two numbers exactly when $p$ is between the two numbers that match them. So whenever one interval contains the true value, the other does too. Both have a confidence level of 95%.
+
+    (With only 200 tests, the scientists have used 2000 mosquitoes. This is why the interval for $p$ is so narrow.)
+  verify: |
+    def answers(**rest):
+        r = Rational(46, 200)
+        e = sqrt(2)*erfinv(Rational(95, 100))*sqrt(r*(1 - r)/200)
+        f = lambda v: N(1 - (1 - v)**Rational(1, 10), 20)
+        assert abs(1 - (1 - f(r))**10 - r) < 1e-12
+        return {"a": f(r), "b": f(r - e), "c": f(r + e)}
+
+# ─────────────── Yellow ───────────────
+- id: meth.proportions.ch.intervals-that-overlap
+  title: "What Overlapping Intervals Don't Show"
+  pool: challenge
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.proportions.margin-of-error, meth.discrete.linear-changes] }
+  subsection: "Interpreting a confidence interval"
+  rating: 1730
+  responseSkills: { calculation: 1650, reasoning: 1725, proof: 1730, synthesis: 1720 }
+  stem: |
+    Independent random samples from two cities give sample proportions $\hat{p}_1$ and $\hat{p}_2$, with $\hat{p}_1 < \hat{p}_2$. At the same confidence level, their margins of error are $E_1$ and $E_2$.
+
+    To compare the cities, we can also make a confidence interval for the *difference* between the two population proportions. It is centered at $\hat{p}_2 - \hat{p}_1$. For independent samples, the variance of the difference is the sum of the two variances.
+  parts:
+    - id: a
+      prompt: Show that the margin of error of the difference, at the same confidence level, is $\sqrt{E_1^2 + E_2^2}$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: spread, description: "Writes the standard deviation of the difference as √(σ₁² + σ₂²), where σ₁ and σ₂ are the standard deviations of the sample proportions", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Multiplies by z and takes z inside the square root to get √(E₁² + E₂²)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that if the confidence intervals of the two cities don't overlap, then the interval for the difference doesn't contain 0.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: gap, description: "Says that the intervals don't overlap when p̂₂ − p̂₁ > E₁ + E₂", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that E₁ + E₂ > √(E₁² + E₂²), e.g. by squaring both sides", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the difference is greater than its margin of error, so the lower end of its interval is above 0", points: 1, dimension: proof }
+    - id: c
+      prompt: 'The opposite isn''t true. Suppose that $E_1 = E_2 = 0.03$. The intervals of the two cities overlap, or just touch, but the interval for the difference doesn''t contain 0. For which values of $d = \hat{p}_2 - \hat{p}_1$ does this happen? Give an exact answer as an interval for $d$.'
+      rating: 1700
+      answer: { type: interval, key: '\left(0.03\sqrt{2}, 0.06\right]', variable: d }
+  solution: |
+    **(a)** Let $\sigma_1$ and $\sigma_2$ be the standard deviations of $\hat{p}_1$ and $\hat{p}_2$, so $E_1 = z\sigma_1$ and $E_2 = z\sigma_2$. The variance of the difference is $\sigma_1^2 + \sigma_2^2$. So its margin of error is
+    $$z\sqrt{\sigma_1^2 + \sigma_2^2} = \sqrt{z^2\sigma_1^2 + z^2\sigma_2^2} = \sqrt{E_1^2 + E_2^2}.$$
+
+    **(b)** The first interval ends at $\hat{p}_1 + E_1$, and the second starts at $\hat{p}_2 - E_2$. They don't overlap when $\hat{p}_1 + E_1 < \hat{p}_2 - E_2$, which is
+    $$\hat{p}_2 - \hat{p}_1 > E_1 + E_2.$$
+
+    $E_1$ and $E_2$ are positive, so
+    $$(E_1 + E_2)^2 = E_1^2 + E_2^2 + 2E_1E_2 > E_1^2 + E_2^2, \qquad \text{and} \qquad E_1 + E_2 > \sqrt{E_1^2 + E_2^2}.$$
+
+    So the difference $\hat{p}_2 - \hat{p}_1$ is greater than its own margin of error. The lower end of its interval is above 0, and the interval doesn't contain 0.
+
+    **(c)** The two intervals overlap or touch when $d \le 0.03 + 0.03 = 0.06$. The interval for the difference doesn't contain 0 when
+    $$d > \sqrt{0.03^2 + 0.03^2} = 0.03\sqrt{2} \approx 0.042.$$
+    So this happens when $0.03\sqrt{2} < d \le 0.06$.
+
+    For these values, the samples are evidence that the cities are different, although the two intervals overlap. So "the intervals overlap" is not a good reason to say that there is no difference.
+  verify: |
+    def answers(**rest):
+        E = Rational(3, 100)
+        low, high = sqrt(E**2 + E**2), E + E
+        assert low < high
+        return {"c": Interval.Lopen(low, high)}
+
+- id: meth.proportions.ch.interval-without-a-formula
+  title: "An Interval for the Middle of Any Population"
+  pool: challenge
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.discrete.binomial, meth.continuous.expectation] }
+  subsection: "Interval estimates"
+  rating: 1760
+  responseSkills: { calculation: 1690, reasoning: 1760, synthesis: 1750 }
+  requiresCalculator: true
+  stem: |
+    A biologist wants to estimate the *median* length $m$ of the fish in a large lake. The lengths have a continuous distribution, but its shape is unknown. So the biologist catches $n$ fish at random and uses the interval from the shortest of them to the longest.
+
+    Like a confidence interval, this interval is different for every sample. Sometimes it contains $m$, and sometimes it misses.
+  parts:
+    - id: a
+      prompt: Find the probability that the interval contains $m$ when $n = 5$.
+      rating: 1720
+      answer: { type: numeric, key: '\frac{15}{16}', rounding: probability }
+    - id: b
+      prompt: What is the smallest $n$ for which the interval contains $m$ with a probability of at least $0.99$?
+      rating: 1660
+      answer: { type: numeric, key: '8' }
+    - id: c
+      prompt: The longest fish may be very unusual, and make the interval too wide. So the biologist catches 10 fish and uses the interval from the *second* shortest to the *second* longest. Find the probability that it contains $m$.
+      rating: 1760
+      answer: { type: numeric, key: '\frac{501}{512}', rounding: probability }
+  solution: |
+    The key is to ask, for each fish, only whether it is longer or shorter than the median. By the definition of the median, each fish is shorter than $m$ with probability $\dfrac{1}{2}$, whatever the distribution looks like. So the number of fish shorter than $m$ is binomial with $n$ trials and $p = \dfrac{1}{2}$.
+
+    **(a)** The interval misses $m$ only if all 5 fish are shorter than $m$, or all 5 are longer. So
+    $$P(\text{contains } m) = 1 - 2 \times \left(\frac{1}{2}\right)^5 = \frac{15}{16} = 0.9375.$$
+
+    **(b)** For $n$ fish, the probability of missing is $2 \times \left(\dfrac{1}{2}\right)^n = \dfrac{1}{2^{n-1} }$. This must be at most $0.01$, so $2^{n-1} \ge 100$. Since $2^6 = 64$ and $2^7 = 128$, we need $n - 1 = 7$, so $n = 8$.
+
+    **(c)** The interval contains $m$ if at least two fish are shorter than $m$ and at least two are longer. It misses if the number of shorter fish is 0, 1, 9 or 10. These have $1 + 10 + 10 + 1 = 22$ of the $2^{10} = 1024$ equally likely patterns. So
+    $$P(\text{contains } m) = 1 - \frac{22}{1024} = \frac{501}{512} \approx 0.9785.$$
+
+    With only 10 fish, no standard deviation and no normal distribution, this is an interval of nearly 98% confidence.
+  verify: |
+    def answers(**rest):
+        def hit(n, j):
+            # j-th shortest < m < j-th longest: at least j shorter and at least j longer
+            return sum(binomial(n, i) for i in range(j, n - j + 1))*Rational(1, 2)**n
+        return {"a": hit(5, 1), "b": next(n for n in range(2, 50) if hit(n, 1) >= Rational(99, 100)), "c": hit(10, 2)}
+
+- id: meth.proportions.ch.two-extra-successes
+  title: "Why Add Two Successes and Two Failures?"
+  pool: challenge
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.functions.quadratic-equations, meth.proportions.sample-proportions] }
+  subsection: "Calculating a confidence interval"
+  rating: 1790
+  responseSkills: { proof: 1790, reasoning: 1780, synthesis: 1780 }
+  stem: |
+    In a random sample of $n$ people there are $X$ successes, so $\hat{p} = \dfrac{X}{n}$. The usual confidence interval puts $\hat{p}$ in place of $p$ in the standard deviation. Here is a way to avoid this. Say that a value of $p$ *fits* the sample if $\hat{p}$ is at most 2 standard deviations from $p$, using the true standard deviation:
+    $$\left(\hat{p} - p\right)^2 \le 4 \times \frac{p(1 - p)}{n}.$$
+    The values of $p$ that fit make an interval.
+  parts:
+    - id: a
+      prompt: Show that $p$ fits when $(n + 4)p^2 - (2X + 4)p + \dfrac{X^2}{n} \le 0$.
+      marks: 2
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: expand, description: "Multiplies by n and expands both sides, using n p̂ = X and n p̂² = X²/n", points: 1, dimension: reasoning }
+          - { id: collect, description: "Collects the terms in p² and p to get the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that the middle of the interval is $\dfrac{X + 2}{n + 4}$.
+      marks: 2
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: ends, description: "Says that the ends of the interval are the solutions of the quadratic equation, so the middle is on the axis of symmetry of the parabola, or is half of the sum of the solutions", points: 1, dimension: reasoning }
+          - { id: middle, description: "Finds the middle, (2X + 4)/(2(n + 4)), and simplifies it to complete the proof", points: 1, dimension: proof }
+    - id: c
+      prompt: Suppose that none of the 20 people in a sample has a certain allergy. What are $\hat{p}$ and the middle of the new interval? Explain what the formula in part (b) does to the sample, and why its result is more sensible here.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: values, description: "Finds that p̂ = 0 and that the middle is 2/24 = 1/12", points: 1, dimension: reasoning }
+          - { id: pretend, description: "Says that the formula is the sample proportion after adding 4 more people, 2 successes and 2 failures", points: 1, dimension: reasoning }
+          - { id: sensible, description: "Says that seeing no cases in 20 people doesn't show that nobody has the allergy, so an estimate a little above 0 is more sensible than exactly 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Multiply both sides by $n$ and expand:
+    $$n\hat{p}^2 - 2n\hat{p}p + np^2 \le 4p - 4p^2.$$
+    Since $n\hat{p} = X$ and $n\hat{p}^2 = \dfrac{X^2}{n}$, this is
+    $$\frac{X^2}{n} - 2Xp + np^2 \le 4p - 4p^2.$$
+    Move everything to the left and collect the terms:
+    $$(n + 4)p^2 - (2X + 4)p + \frac{X^2}{n} \le 0.$$
+
+    **(b)** The left side is a quadratic in $p$, and $n + 4 > 0$, so its graph is a parabola that opens up. It is at most 0 between its two zeros, so these zeros are the ends of the interval. The middle of the interval is on the axis of symmetry of the parabola:
+    $$p = \frac{2X + 4}{2(n + 4)} = \frac{X + 2}{n + 4}.$$
+
+    **(c)** Here $X = 0$ and $n = 20$. The usual estimate is $\hat{p} = 0$, and the middle of the new interval is $\dfrac{2}{24} = \dfrac{1}{12} \approx 0.083$.
+
+    $\dfrac{X + 2}{n + 4}$ is what the sample proportion would be if we added 4 more people: 2 successes and 2 failures. This moves the estimate a little toward $\dfrac{1}{2}$.
+
+    If 20 people don't have an allergy, this doesn't show that *nobody* has it. It may just be rare. So a small positive estimate is more sensible than exactly 0, which would also give the usual interval a width of 0.
+
+- id: meth.proportions.ch.spread-guessed-too-small
+  title: "The Spread Is Guessed a Little Too Small"
+  pool: challenge
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.expectation, meth.discrete.linear-changes] }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1820
+  responseSkills: { calculation: 1740, reasoning: 1815, proof: 1820, synthesis: 1810 }
+  stem: |
+    A random sample of $n$ people is taken from a large population with proportion $p$. The variance of $\hat{p}$ is $\dfrac{p(1 - p)}{n}$. We don't know $p$, so in a confidence interval we use $\hat{p}(1 - \hat{p})$ in place of $p(1 - p)$. Is this right on average?
+  parts:
+    - id: a
+      prompt: Find $E\left(\hat{p}^2\right)$ in terms of $n$ and $p$.
+      rating: 1720
+      answer: { type: expression, key: 'p^2 + \frac{p(1 - p)}{n}', vars: { p: { domain: [0.1, 0.9] }, n: { domain: [2, 50] } } }
+    - id: b
+      prompt: Prove that $E\left(\hat{p}(1 - \hat{p})\right) = \left(1 - \dfrac{1}{n}\right)p(1 - p)$, and say what this shows about the usual way of guessing the variance.
+      marks: 3
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: split, description: "Writes the mean as E(p̂) − E(p̂²)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Uses part (a) and E(p̂) = p, and factorizes to complete the proof", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that on average the guess is a little too small, by a factor of 1 − 1/n, which hardly matters when n is large", points: 1, dimension: reasoning }
+    - id: c
+      prompt: What must $\hat{p}(1 - \hat{p})$ be multiplied by, so that its mean is exactly $p(1 - p)$? Give your answer in terms of $n$.
+      rating: 1700
+      answer: { type: expression, key: '\frac{n}{n - 1}', vars: { n: { domain: [2, 50] } } }
+  solution: |
+    **(a)** For any random variable, $\text{Var}(X) = E(X^2) - \left(E(X)\right)^2$. So $E(X^2) = \text{Var}(X) + \left(E(X)\right)^2$. For $\hat{p}$, the mean is $p$, so
+    $$E\left(\hat{p}^2\right) = \frac{p(1 - p)}{n} + p^2.$$
+
+    **(b)** Expand the bracket and use part (a):
+    $$E\left(\hat{p} - \hat{p}^2\right) = E(\hat{p}) - E\left(\hat{p}^2\right) = p - p^2 - \frac{p(1 - p)}{n} = p(1 - p) - \frac{p(1 - p)}{n} = \left(1 - \frac{1}{n}\right)p(1 - p).$$
+
+    This is less than $p(1 - p)$. So on average, $\hat{p}(1 - \hat{p})$ is too small, and it makes the spread look a little smaller than it is. For a sample of 100 the guess is only 1% too small on average, so this hardly matters. For a very small sample it does.
+
+    **(c)** $1 - \dfrac{1}{n} = \dfrac{n - 1}{n}$. To cancel this factor, multiply by $\dfrac{n}{n - 1}$.
+  verify: |
+    def answers(**rest):
+        n, p = symbols("n p", positive=True)
+        # add up the binomial distribution for small n and compare
+        def mean(g, m):
+            return sum(binomial(m, x)*p**x*(1 - p)**(m - x)*g(Rational(x, m)) for x in range(m + 1))
+        sq = p**2 + p*(1 - p)/n
+        k = n/(n - 1)
+        for m in (2, 3, 5):
+            assert expand(mean(lambda t: t**2, m) - sq.subs(n, m)) == 0
+            assert expand(k.subs(n, m)*mean(lambda t: t*(1 - t), m) - p*(1 - p)) == 0
+        return {"a": sq, "c": k}
+
+# ─────────────── Red ───────────────
+- id: meth.proportions.ch.asking-each-half-separately
+  title: "Why It Pays to Ask Each Half Separately"
+  pool: challenge
+  skills: { primary: meth.proportions.sampling, secondary: [meth.proportions.sample-proportions, meth.discrete.linear-changes] }
+  subsection: "Choosing a sampling method"
+  rating: 1865
+  responseSkills: { calculation: 1760, reasoning: 1860, proof: 1865, synthesis: 1855 }
+  stem: |
+    Half of the people in a large city live in the north and half in the south. A proportion $a$ of the people in the north support a plan, and a proportion $b$ of those in the south. So for the whole city the proportion is $p = \dfrac{a + b}{2}$. There are two ways to choose a sample of $n$ people, where $n$ is even.
+
+    - **Simple random sample:** choose $n$ people from the whole city. The estimate of $p$ is the sample proportion $\hat{p}$, with variance $\dfrac{p(1 - p)}{n}$.
+    - **Stratified sample:** choose $\dfrac{n}{2}$ people at random from each half. If the two sample proportions are $\hat{a}$ and $\hat{b}$, the estimate of $p$ is $S = \dfrac{\hat{a} + \hat{b}}{2}$.
+
+    You may use the fact that for independent random variables, the variance of the sum is the sum of the variances.
+  parts:
+    - id: a
+      prompt: Show that $\text{Var}(S) = \dfrac{a(1 - a) + b(1 - b)}{2n}$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: parts, description: "Finds the variances of â and b̂ with samples of n/2 people, e.g. 2a(1 − a)/n", points: 1, dimension: reasoning }
+          - { id: combine, description: "Adds them and multiplies by 1/4, because S is half of the sum", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\text{Var}(\hat{p}) - \text{Var}(S) = \dfrac{(a - b)^2}{4n}$. What does this show about the two methods?
+      marks: 4
+      rating: 1865
+      rubric:
+        criteria:
+          - { id: common, description: "Writes both variances in terms of a and b (or p, a and b) so that they can be subtracted", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Uses a + b = 2p to cancel the terms that aren't squares, leaving (a² + b²)/2 − p² over n", points: 1, dimension: reasoning }
+          - { id: square, description: "Completes the proof by writing (a² + b²)/2 − ((a + b)/2)² as (a − b)²/4", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that the stratified sample is never less precise, and is better the more the two halves differ", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Let $a = 0.2$ and $b = 0.8$. A simple random sample must have how many times as many people as a stratified sample, to give an estimate with the same variance?
+      rating: 1740
+      answer: { type: numeric, key: '\frac{25}{16}' }
+  solution: |
+    **(a)** Each half has a sample of $\dfrac{n}{2}$ people. So $\text{Var}(\hat{a}) = a(1 - a) \div \dfrac{n}{2} = \dfrac{2a(1 - a)}{n}$, and in the same way $\text{Var}(\hat{b}) = \dfrac{2b(1 - b)}{n}$. The samples are independent, so the variance of $\hat{a} + \hat{b}$ is the sum of these. Taking half of a random variable divides its variance by 4:
+    $$\text{Var}(S) = \frac{1}{4}\left(\frac{2a(1 - a)}{n} + \frac{2b(1 - b)}{n}\right) = \frac{a(1 - a) + b(1 - b)}{2n}.$$
+
+    **(b)** Write both variances over $n$:
+    $$\text{Var}(\hat{p}) = \frac{p - p^2}{n}, \qquad \text{Var}(S) = \frac{1}{n}\left(\frac{a + b}{2} - \frac{a^2 + b^2}{2}\right) = \frac{1}{n}\left(p - \frac{a^2 + b^2}{2}\right).$$
+
+    Subtract. The $p$ cancels:
+    $$\text{Var}(\hat{p}) - \text{Var}(S) = \frac{1}{n}\left(\frac{a^2 + b^2}{2} - p^2\right) = \frac{1}{n}\left(\frac{a^2 + b^2}{2} - \frac{a^2 + 2ab + b^2}{4}\right) = \frac{a^2 - 2ab + b^2}{4n} = \frac{(a - b)^2}{4n}.$$
+
+    This is never negative. So the stratified sample is always at least as precise as a simple random sample of the same size. If $a = b$, the two are equally good. The more the halves differ, the more there is to gain, because a stratified sample can't have too many people from one half by accident.
+
+    **(c)** $p = 0.5$, so a simple random sample of $m$ people has variance $\dfrac{0.25}{m}$. The stratified sample of $n$ people has variance $\dfrac{0.16 + 0.16}{2n} = \dfrac{0.16}{n}$. These are equal when
+    $$\frac{m}{n} = \frac{0.25}{0.16} = \frac{25}{16} \approx 1.56.$$
+  verify: |
+    def answers(**rest):
+        a, b, n, m = symbols("a b n m", positive=True)
+        p = (a + b)/2
+        vs = (a*(1 - a)/(n/2) + b*(1 - b)/(n/2))/4
+        assert simplify(vs - (a*(1 - a) + b*(1 - b))/(2*n)) == 0
+        assert simplify(p*(1 - p)/n - vs - (a - b)**2/(4*n)) == 0
+        v = {a: Rational(1, 5), b: Rational(4, 5)}
+        return {"c": solve((p*(1 - p)).subs(v)/m - vs.subs(v).subs(n, 1), m)[0]}
+
+# ─────────────── Black ───────────────
+- id: meth.proportions.ch.biased-guess-that-wins
+  title: "When a Biased Guess Beats the Sample"
+  pool: challenge
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.expectation, meth.discrete.linear-changes, meth.functions.quadratic-equations] }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1925
+  responseSkills: { proof: 1925, reasoning: 1915, synthesis: 1915 }
+  stem: |
+    We want to estimate an unknown proportion $p$. An estimate $T$ is a random variable, because it depends on the sample. We measure how bad it is by its *mean squared error*, $E\left((T - p)^2\right)$, the average squared distance from the true value. A smaller mean squared error is better.
+  parts:
+    - id: a
+      prompt: Prove that the mean squared error of $T$ is $\text{Var}(T) + \left(E(T) - p\right)^2$.
+      marks: 2
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: relate, description: "Uses E(W²) = Var(W) + (E(W))² with W = T − p, or expands and uses the formula for Var(T)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof, noting that p is a constant, so Var(T − p) = Var(T) and E(T − p) = E(T) − p", points: 1, dimension: proof }
+    - id: b
+      prompt: A random sample of only 9 people gives the sample proportion $\hat{p}$. A careful student doesn't trust such a small sample, and uses the number halfway between $\hat{p}$ and $\dfrac{1}{2}$ instead, $C = \dfrac{\hat{p}}{2} + \dfrac{1}{4}$. Show that the mean squared error of $C$ is $\dfrac{p(1 - p)}{36} + \dfrac{1}{4}\left(\dfrac{1}{2} - p\right)^2$.
+      marks: 2
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: variance, description: "Finds that Var(C) = Var(p̂)/4 = p(1 − p)/36", points: 1, dimension: reasoning }
+          - { id: bias, description: "Finds that E(C) − p = (1/2 − p)/2 and puts it in part (a)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Prove that $C$ has a smaller mean squared error than $\hat{p}$ when $\dfrac{1}{4} < p < \dfrac{3}{4}$, and not otherwise.
+      marks: 4
+      rating: 1925
+      rubric:
+        criteria:
+          - { id: compare, description: "Writes the condition as an inequality, with p(1 − p)/9 for the mean squared error of p̂", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies it to a quadratic inequality, e.g. p(1 − p) > 3/16, using (1/2 − p)² = 1/4 − p(1 − p) or by expanding", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves the quadratic to find that it is true exactly for 1/4 < p < 3/4", points: 1, dimension: reasoning }
+          - { id: equivalent, description: "Makes clear that every step works in both directions, so C isn't better for other values of p", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $W = T - p$. For any random variable, $\text{Var}(W) = E(W^2) - \left(E(W)\right)^2$, so
+    $$E(W^2) = \text{Var}(W) + \left(E(W)\right)^2.$$
+    $p$ is a constant. Subtracting it doesn't change the variance, so $\text{Var}(W) = \text{Var}(T)$, and $E(W) = E(T) - p$. This gives the result.
+
+    So an estimate can be bad in two ways: by being spread out, and by being wrong on average.
+
+    **(b)** $\text{Var}(\hat{p}) = \dfrac{p(1 - p)}{9}$. Multiplying by $\dfrac{1}{2}$ divides the variance by 4, and adding $\dfrac{1}{4}$ doesn't change it. So $\text{Var}(C) = \dfrac{p(1 - p)}{36}$.
+
+    Since $E(\hat{p}) = p$, $E(C) = \dfrac{p}{2} + \dfrac{1}{4}$, and
+    $$E(C) - p = \frac{1}{4} - \frac{p}{2} = \frac{1}{2}\left(\frac{1}{2} - p\right).$$
+    By part (a), the mean squared error of $C$ is
+    $$\frac{p(1 - p)}{36} + \frac{1}{4}\left(\frac{1}{2} - p\right)^2.$$
+
+    **(c)** $E(\hat{p}) = p$, so by part (a) the mean squared error of $\hat{p}$ is just its variance, $\dfrac{p(1 - p)}{9}$. So $C$ is better exactly when
+    $$\frac{p(1 - p)}{36} + \frac{1}{4}\left(\frac{1}{2} - p\right)^2 < \frac{p(1 - p)}{9}.$$
+
+    Let $v = p(1 - p)$. Then $\left(\dfrac{1}{2} - p\right)^2 = \dfrac{1}{4} - p + p^2 = \dfrac{1}{4} - v$. Multiply the inequality by 36:
+    $$v + 9\left(\frac{1}{4} - v\right) < 4v, \qquad \text{so} \qquad \frac{9}{4} < 12v \quad \text{and} \quad v > \frac{3}{16}.$$
+
+    In terms of $p$, this is
+    $$p - p^2 > \frac{3}{16}, \qquad p^2 - p + \frac{3}{16} < 0, \qquad \left(p - \frac{1}{4}\right)\left(p - \frac{3}{4}\right) < 0.$$
+    This is true exactly when $\dfrac{1}{4} < p < \dfrac{3}{4}$. Each step can be reversed, so $C$ is better for these values of $p$ and for no others.
+
+    So a guess that is wrong on average can still be the better one, because it varies less. With a large sample, $\hat{p}$ has hardly any spread, and it is very difficult to beat.
