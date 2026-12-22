@@ -2,13 +2,13 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:13
+Claim: 2026-12-22 03:14
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `meth.probability.combinations` | 15 | todo |
+| `meth.probability.combinations` | 15 | tutorial |
 | `meth.probability.binomial-expansion` | 15 | todo |
 | `meth.probability.events-sets` | 10 | todo |
 | `meth.probability.probability-rules` | 15 | todo |
