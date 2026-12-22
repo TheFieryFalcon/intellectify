@@ -26,7 +26,12 @@ A writing run takes the first writing lane that is open, free and has work left;
 6. Do up to 10 writing items (skills, quizzes, Challenges, `tier5` files or extra batches), 4 reviews or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
 7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
 
-Push as few times as you can: every push starts a hosting build with a monthly limit. Send a finished skill's tutorial, questions and claim time together, not one by one.
+Push as few times as you can: every push starts a hosting build with a monthly limit. Send a finished skill's tutorial, questions and claim time together, not one by one. The only push without content is the first claim, plus a run's last one:
+
+- After green CI, set the status in the lane file and commit it, but don't push it: it goes up with the next skill, or with the last push.
+- Free the claim and log the work in that one last push.
+- Fix everything a failed CI run lists in one push, not one push per error.
+- After merging the branch, push only if you have work of your own to send.
 
 Before every push, fetch and merge the branch. Never force-push or rebase. Other lanes and the owner's own sessions share it, so leave files outside your lane alone.
 
@@ -66,7 +71,7 @@ Leave out any other borderline topic and list it under Needs the Owner.
 3. Write the questions (`content/questions/methods/unit<n>/<section>/<skill name>.yaml`) up to the size minimum: at least 3 at Tier 5 (as hard as a Specialist Tier 4, no harder: `docs/rating-criteria.md` §7), a couple each at Tiers 1 and 2, the rest split between Tiers 3 and 4. Cover every subsection. No monthly problems.
 4. **Rate honestly.** The calibration anchors are Specialist ones, and `docs/rating-criteria.md` §7 says how Methods differs at Tier 5. Never round a rating up to fill a tier: write a harder question.
 5. **Self-check before pushing.** For each question, cover the solution, solve it from the stem alone, then compare it with the key and the solution. Check that `verify` recomputes the answer rather than returning the key, that the wording has one reading, and that no question repeats another.
-6. Push, wait for green CI, then set the status to `written`.
+6. Push, wait for green CI, then set the status to `written` (it goes up with your next push).
 
 ## Easing Tier 5 questions
 
@@ -86,7 +91,7 @@ The owner's rulings (2026-12-22): a Methods Tier 5 is as hard as a Specialist Ti
 5. Keep it at Tier 5, with ratings in order of difficulty, and update its parts, response skills, rubric, solution and `verify` to match. A skill keeps at least 3 at Tier 5. It must still be harder than every Tier 4 in the file. A question that is too easy for its rating isn't changed here: list it under Needs the Owner.
 6. In a Section Challenge, keep the length, the rising order and the single black finale.
 7. Add a row to the lane file's **Eased** table for every question changed: its ID, the test it failed and why in a few words, and the closest Specialist question. No row, no change.
-8. Self-check, push, wait for green CI, then mark the file `done` with the number eased.
+8. Self-check, push, wait for green CI, then mark the file `done` with the number eased (it goes up with your next push).
 9. When every row is `done`, look for Unit files with Tier 5 questions and no row, and add them.
 
 ## Writing a quiz or Challenge
@@ -125,5 +130,5 @@ Come to it as a marker who has never seen it.
 2. Read the tutorial as a student meeting the topic for the first time: every claim true, no gap in the reasoning, every term defined, every worked example correct.
 3. Check scope (above), WA terminology, ratings against `docs/rating-criteria.md` (for a Tier 5, ease it only by the tests in "Easing Tier 5 questions", and name the test and the closest Specialist question in your row), subsection coverage and repeated questions.
 4. Fix clear errors directly. Replace a question that can't be repaired. List judgment calls under Needs the Owner.
-5. Push, wait for green CI, then add the skill to the table with counts of what was checked and fixed. Report what you found: a skill with no fixes says 0.
+5. Push, wait for green CI, then add the skill to the table with counts of what was checked and fixed (it goes up with your next push). Report what you found: a skill with no fixes says 0.
 6. When nothing is waiting for review, free the claim and end.
