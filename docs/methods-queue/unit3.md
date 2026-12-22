@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 09:56 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -27,18 +27,18 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.integrals.areas` | 40 | written |
 | `meth.integrals.kinematics` | 25 | written |
 | `meth.discrete.random-variables` | 15 | written |
-| `meth.discrete.expectation` | 25 | todo |
+| `meth.discrete.expectation` | 25 | written |
 | `meth.discrete.linear-changes` | 15 | written |
 | `meth.discrete.bernoulli` | 10 | written |
-| `meth.discrete.binomial` | 40 | todo |
-| `meth.discrete.binomial-problems` | 25 | todo |
+| `meth.discrete.binomial` | 40 | written |
+| `meth.discrete.binomial-problems` | 25 | written |
 
 Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| Further differentiation and applications: section quiz | todo |
-| Further differentiation and applications: Section Challenge | todo |
+| Further differentiation and applications: section quiz | written |
+| Further differentiation and applications: Section Challenge | written |
 | Integrals: section quiz | todo |
 | Integrals: Section Challenge | todo |
 | Discrete random variables: section quiz | todo |
@@ -54,3 +54,7 @@ Then, once every skill above is written or skipped:
 - `meth.further-differentiation.second-derivative` (`exponentials-that-fit`, `functions-equal-to-minus-second-derivative`), `meth.integrals.initial-conditions` (`functions-that-swap`) and `meth.integrals.fundamental-theorem` (`integral-equation-growth`): each finds functions from an equation that links a function to its derivatives, with any fact needed given in the question. Differential equations are a Specialist topic. Decide whether to keep them.
 - `meth.integrals.fundamental-theorem` (`function-in-the-top-limit`, `stretching-window`): differentiate an integral whose limit is a function of x, with the chain rule. The syllabus names only a limit of x. Decide whether to keep them.
 - `meth.integrals.total-change` (`slowing-leak`) asks for a number of liters with no unit, because the checker used to misread e⁻² before a unit. The checker is fixed now (2814b47), so the unit could be asked for again.
+- `meth.integrals.kinematics` (`slowed-by-water`) and the further differentiation Challenge (`bending-away-from-the-axis`): each starts from an equation that links a function to its derivatives (a = −kv, y″ = (1 + x²)y) and never solves it. The same decision as for differential equations above covers them.
+- `meth.discrete.binomial` (tutorial) and `meth.discrete.bernoulli` (`when-variances-add`): say that the variances of independent variables add, to explain np(1 − p). The syllabus gives only the result. Decide whether to keep the reason.
+- `meth.discrete.binomial-problems` (`p-that-fits-best`, `how-many-were-there`): find the p or n that makes a result most likely. The idea isn't named in the syllabus, but each question explains it. Decide whether to keep them.
+- `meth.discrete.binomial` (`count-the-failures`) reads probabilities from a table to 4 decimal places, so its answers have a small tolerance.
