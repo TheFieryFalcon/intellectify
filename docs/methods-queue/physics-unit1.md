@@ -8,6 +8,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 
 | Skill | Questions (min) | Status |
 |---|---|---|
+| `phys.motion.uncertainty` | 25 | todo |
 | `phys.motion.vectors` | 15 | todo |
 | `phys.motion.displacement-velocity` | 10 | todo |
 | `phys.motion.uniform-acceleration` | 40 | tutorial |

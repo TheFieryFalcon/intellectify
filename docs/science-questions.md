@@ -52,4 +52,14 @@ The scale is the exam's, as in every course (SPEC §4). Tier 3 is a typical ATAR
 | 4 | Limiting reagent with purity or a gas; back titration; explain a result that looks wrong | Stages or connected objects; a graph that has to be made linear first |
 | 5 | Unknowns found from two pieces of data; compare competing explanations of new data | An unfamiliar system that needs two sections joined |
 
-Section Challenges in science take the same shape as the others. Practical and data questions (uncertainty, controlled variables, graphs, validity) belong in the skill they are about: about 1 question in 8.
+Section Challenges in science take the same shape as the others. Practical and data questions (controlled variables, graphs, validity) belong in the skill they are about: about 1 question in 8.
+
+## Uncertainty in Physics
+
+Uncertainty has its own skill, `phys.motion.uncertainty`, the first in Unit 1.
+
+- Its settings need only everyday quantities (lengths, times, masses, areas, densities, average speeds), since it comes before the rest of the course.
+- Combining: add absolute uncertainties for a sum or difference, add percentage uncertainties for a product or quotient, and count the percentage uncertainty once for each power.
+- Percentage uncertainties are to 3 significant figures like every other answer. Choose the data so an absolute uncertainty comes out exact at 1 or 2 significant figures, and leave `sigFigs` off it. Ask for a value and its uncertainty as separate parts.
+- Leave out the uncertainty of a gradient from its steepest and shallowest lines: the syllabus asks only for uncertainty bars to be used when drawing a line of best fit.
+- Other Physics skills may use uncertainty in a practical question, with this skill as a secondary one, but don't teach it again.

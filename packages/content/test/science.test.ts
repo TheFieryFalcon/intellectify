@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { deadTutorialLinks } from "../src/build.js";
 import { markingMessages } from "../src/marking.js";
 import type { QuestionT } from "../src/schema.js";
-import { buildWith } from "./helpers.js";
+import { buildWith, replaceIn } from "./helpers.js";
 
 const question = (id: string, answer: string, stem = "A question.") => `
 - id: fixture.${id}
@@ -44,6 +44,19 @@ describe("science answer keys", () => {
     expect(of("stateless")).toMatch(/state symbol on every species/);
     expect(of("figures")).toMatch(/appropriate number of significant figures/);
     expect(of("unit")).toMatch(/a unit the checker can convert, not blobs/);
+  });
+});
+
+describe("science inquiry skills (SPEC §3)", () => {
+  it("cover inquiry points in place of dot points, and count for their weight", () => {
+    const { bundles, errors } = buildWith(() => {});
+    expect(errors).toEqual([]);
+    const skill = bundles.find((b) => b.course.id === "physics")!.course.units[0]!.sections[0]!.skills[0]!;
+    expect(skill).toMatchObject({ id: "phys.motion.uncertainty", dotPoints: [], inquiryPoints: 5, weight: 5 });
+  });
+  it("a skill with neither is an error", () => {
+    const { errors } = buildWith((d) => replaceIn(join(d, "curriculum/physics/y11-2026.yaml"), "            inquiryPoints: 5\n", ""));
+    expect(errors.join("\n")).toMatch(/needs dot points, or inquiryPoints/);
   });
 });
 

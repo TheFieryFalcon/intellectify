@@ -4,7 +4,7 @@
   import { page } from "$app/state";
   import ReportButton from "$lib/components/ReportButton.svelte";
   import TutorialText from "$lib/components/TutorialText.svelte";
-  import { indexSkills } from "$lib/content";
+  import { indexSkills, syllabusLabel } from "$lib/content";
   import { profileFor } from "$lib/profile.svelte";
   import { readingSeconds } from "$lib/reading";
   import { session } from "$lib/session.svelte";
@@ -134,7 +134,7 @@
       <h1>{entry?.skill.name}</h1>
       {#if entry}
         <p class="meta">
-          <span class="dp">{[...entry.skill.dotPoints, ...entry.skill.reviewDotPoints].join(", ")}</span>
+          <span class="dp">{syllabusLabel(entry.skill)}</span>
           {#if prereqs.length || entry.skill.external.length}
             <span class="label">Builds on</span>
             {#each prereqs as k (k.id)}

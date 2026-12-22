@@ -222,7 +222,7 @@ export function userPrompt(ctx: SkillContext, job: Job): string {
 - Name: ${k.name}
 - Summary: ${k.summary}
 - Size: ${k.size}
-- Syllabus dot points: ${k.dotPoints.join(", ")}
+- Syllabus dot points: ${k.dotPoints.join(", ") || "science inquiry skills"}
 - Subsections (existing questions in each; favor the emptiest): ${k.subsections.map((n) => `"${n}" (${bySub(n)})`).join(", ") || "none listed"}
 - Suggested first: ${ctx.prereqs.map((p) => `${p.id} (${p.name})`).join(", ") || "none"}
 

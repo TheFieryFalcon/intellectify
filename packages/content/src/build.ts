@@ -22,6 +22,8 @@ export interface BundleSkill {
   summary: string;
   size: SkillSize;
   dotPoints: string[];
+  /** Science inquiry points covered in place of numbered dot points. */
+  inquiryPoints?: number;
   reviewDotPoints: string[];
   prereqs: string[];
   external: { course: string; version: string; dotPoints: string[]; note: string }[];
@@ -444,7 +446,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
                 prereqs: k.prereqs,
                 external: k.external,
                 subsections: k.subsections,
-                weight: k.dotPoints.length + review.length,
+                weight: k.dotPoints.length + review.length + (k.inquiryPoints ?? 0),
+                ...(k.inquiryPoints ? { inquiryPoints: k.inquiryPoints } : {}),
                 questionCount: questions[k.id]?.length ?? 0,
                 hasTutorial: tutorials.has(k.id),
               };

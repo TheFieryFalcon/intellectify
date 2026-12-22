@@ -11,21 +11,25 @@ export const ExternalPrereq = z.object({
   note: z.string(),
 });
 
-export const Skill = z.object({
-  id: z.string().regex(/^[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/, "skill IDs look like spec.section.skill"),
-  name: z.string().min(1),
-  summary: z.string().min(1),
-  /** SPEC §3.2: sets the question targets and how much it takes to rank up. */
-  size: z.enum(["small", "medium", "large", "cornerstone"]),
-  dotPoints: z.array(dotPoint).min(1),
-  prereqs: z.array(z.string()).default([]),
-  external: z.array(ExternalPrereq).default([]),
-  /**
-   * Subsections (SPEC §3): the specific points the skill covers, named in words ("Pascal's rule"), never by
-   * dot-point number. Every question in the skill is tagged with one.
-   */
-  subsections: z.array(z.string().min(1).max(60)).default([]),
-});
+export const Skill = z
+  .object({
+    id: z.string().regex(/^[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/, "skill IDs look like spec.section.skill"),
+    name: z.string().min(1),
+    summary: z.string().min(1),
+    /** SPEC §3.2: sets the question targets and how much it takes to rank up. */
+    size: z.enum(["small", "medium", "large", "cornerstone"]),
+    dotPoints: z.array(dotPoint).default([]),
+    /** Science inquiry points a skill covers in place of numbered dot points (SPEC §3): how many, which is its weight. */
+    inquiryPoints: z.number().int().positive().optional(),
+    prereqs: z.array(z.string()).default([]),
+    external: z.array(ExternalPrereq).default([]),
+    /**
+     * Subsections (SPEC §3): the specific points the skill covers, named in words ("Pascal's rule"), never by
+     * dot-point number. Every question in the skill is tagged with one.
+     */
+    subsections: z.array(z.string().min(1).max(60)).default([]),
+  })
+  .refine((k) => k.dotPoints.length > 0 || k.inquiryPoints, "a skill needs dot points, or inquiryPoints");
 
 export const Section = z.object({
   id: z.string(),
