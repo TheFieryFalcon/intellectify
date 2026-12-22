@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:55
+Claim: 2026-12-22 03:59
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,8 +17,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.sequences.geometric` | 15 | written |
 | `meth.sequences.geometric-series` | 15 | written |
 | `meth.sequences.growth` | 15 | written |
-| `meth.differentiation.rates-of-change` | 15 | tutorial |
-| `meth.differentiation.first-principles` | 25 | todo |
+| `meth.differentiation.rates-of-change` | 15 | written |
+| `meth.differentiation.first-principles` | 25 | tutorial |
 | `meth.differentiation.derivative-meaning` | 15 | todo |
 | `meth.differentiation.polynomial-derivatives` | 25 | todo |
 | `meth.differentiation.tangents` | 15 | todo |
