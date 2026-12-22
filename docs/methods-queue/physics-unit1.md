@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 20:18 UTC
+Claim: 2026-12-22 20:21 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -23,8 +23,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.energy.conservation-energy` | 25 | written |
 | `phys.energy.work` | 15 | written |
 | `phys.energy.collisions` | 15 | written |
-| `phys.energy.power` | 15 | todo |
-| `phys.energy.kinetic-theory` | 10 | todo |
+| `phys.energy.power` | 15 | written |
+| `phys.energy.kinetic-theory` | 10 | written |
 | `phys.energy.heat-capacity` | 15 | todo |
 | `phys.energy.latent-heat` | 15 | todo |
 | `phys.energy.thermal-equilibrium` | 25 | todo |

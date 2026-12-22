@@ -1,0 +1,482 @@
+# Latent heat (1.2.10). Water: c = 4.18 × 10³, ice: c = 2.10 × 10³ J kg⁻¹ K⁻¹, fusion 3.34 × 10⁵, vaporization 2.26 × 10⁶ J kg⁻¹.
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.energy.latent-heat.melting-ice
+  title: "Energy to Melt Ice"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1090
+  responseSkills: { calculation: 1070 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.250', key: '83.5', r: '83.5' }
+    - { m: '1.80', key: '601.2', r: '601' }
+    - { m: '0.0640', key: '21.376', r: '21.4' }
+  stem: |
+    Calculate the energy needed to melt {{m}} kg of ice at 0°C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kJ, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    $$Q = mL_f = {{m}} \times 3.34 \times 10^5\ \text{J} = {{r}}\ \text{kJ}$$
+  verify: |
+    def answers(m, **k):
+        return {"a": Rational(m) * 334000 / 1000}
+
+- id: phys.energy.latent-heat.temperature-while-melting
+  title: "The Thermometer in the Melting Ice"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Changes of state"
+  rating: 1180
+  responseSkills: { reasoning: 1180 }
+  stem: |
+    A mixture of ice and water at 0°C is heated slowly and stirred. What happens while there is still some ice?
+  parts:
+    - id: a
+      options:
+        - { id: constant, text: 'The temperature stays at 0°C, and the internal energy increases' }
+        - { id: rise, text: 'The temperature rises, and the internal energy increases' }
+        - { id: neither, text: 'The temperature stays at 0°C, and the internal energy stays the same' }
+        - { id: fall, text: 'The temperature falls, and the internal energy increases' }
+      answer: { type: mcq, key: constant }
+  solution: |
+    While the ice melts, the energy supplied separates the particles. Their potential energy increases, so the **internal energy increases**. Their average kinetic energy doesn't change, so the **temperature stays at 0°C**.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.energy.latent-heat.latent-heat-of-a-metal
+  title: "Melting a Metal in a Furnace"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1270
+  responseSkills: { calculation: 1250 }
+  requiresCalculator: true
+  variants:
+    - { x: 'lead', m: '3.40', Q: '78.2', key: '23', r: '23.0' }
+    - { x: 'silver', m: '0.560', Q: '58.8', key: '105', r: '105' }
+    - { x: 'tin', m: '1.90', Q: '113', key: '59.47368', r: '59.5' }
+  stem: |
+    At its melting point, {{m}} kg of solid {{x}} needs {{Q}} kJ to melt completely. Calculate the latent heat of fusion of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kJ kg^-1, anyUnit: true }
+  solution: |
+    $$L_f = \frac{Q}{m} = \frac{ {{Q}} }{ {{m}} } = {{r}}\ \text{kJ kg}^{-1}$$
+  verify: |
+    def answers(m, Q, **k):
+        L = symbols("L")
+        return {"a": solve(Rational(m) * L - Rational(Q), L)[0]}
+
+- id: phys.energy.latent-heat.steam-from-a-kettle
+  title: "Water Lost From a Boiling Kettle"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1340
+  responseSkills: { calculation: 1320 }
+  requiresCalculator: true
+  variants:
+    - { P: '2.10', t: '3.00', s: '180', key: '0.1672566', r: '0.167' }
+    - { P: '1.70', t: '5.00', s: '300', key: '0.2256637', r: '0.226' }
+    - { P: '2.40', t: '2.50', s: '150', key: '0.159292', r: '0.159' }
+  stem: |
+    The water in a {{P}} kW kettle is boiling. The switch is broken, so the kettle stays on for another {{t}} minutes. All of the energy goes to the water. Calculate the mass of water that boils away.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The water is already at 100°C, so all of the energy changes it to steam:
+
+    $$m = \frac{Q}{L_v} = \frac{Pt}{L_v} = \frac{ {{P}} \times 10^3 \times {{s}} }{2.26 \times 10^6} = {{r}}\ \text{kg}$$
+  verify: |
+    def answers(P, t, **k):
+        return {"a": Rational(P) * 1000 * Rational(t) * 60 / 2260000}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.energy.latent-heat.where-the-energy-goes
+  title: "Boiling Without Getting Hotter"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Changes of state"
+  rating: 1430
+  responseSkills: { reasoning: 1430, precision: 1420 }
+  stem: |
+    A pan of water boils on a stove. The stove keeps supplying energy, but the temperature of the water stays at 100°C.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain in terms of particles why the temperature doesn't rise.
+      rubric:
+        criteria:
+          - { id: separate, description: "Says that the energy is used to separate the particles against the attractive forces between them as liquid becomes gas", points: 1, dimension: reasoning }
+          - { id: potential, description: "States that the potential energy of the particles increases", points: 1, dimension: precision }
+          - { id: kinetic, description: "States that the average translational kinetic energy of the particles doesn't change", points: 1, dimension: precision }
+          - { id: temperature, description: "Links temperature to average translational kinetic energy to conclude that the temperature is constant", points: 1, dimension: reasoning }
+  solution: |
+    In the liquid, the particles are close together and attract each other. To become a gas, they have to be pulled far apart. The energy from the stove does this work **against the attractive forces**.
+
+    So the energy increases the **potential energy** of the particles. It doesn't change their **average translational kinetic energy**.
+
+    Temperature is a measure of the average translational kinetic energy. This stays the same, so the temperature stays at 100°C until all of the water has boiled.
+
+- id: phys.energy.latent-heat.heating-curve-of-a-wax
+  title: "Reading a Heating Curve"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Heating through a change of state"
+  rating: 1440
+  responseSkills: { calculation: 1420, reading: 1440 }
+  requiresCalculator: true
+  stem: |
+    A 150 W heater warms 0.500 kg of a solid in an insulated container. The graph shows its temperature. The temperature axis is in tens of degrees Celsius.
+
+    ```diagram
+    view: [-0.8, 11.6, -0.8, 8.4]
+    width: 380
+    grid: true
+    axes: { x: 't\ (\text{min})', y: 'T\ (\times 10^\circ\text{C})', ticks: 1 }
+    alt: The temperature rises in a straight line from 20 to 50 degrees Celsius in the first 3 minutes, stays at 50 until 8 minutes, then rises to 70 degrees at 11 minutes.
+    draw:
+      - { type: segment, from: [0, 2], to: [3, 5], color: accent }
+      - { type: segment, from: [3, 5], to: [8, 5], color: accent }
+      - { type: segment, from: [8, 5], to: [11, 7], color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: State the melting point.
+      rating: 1200
+      answer: { type: numeric, key: '50', unit: °C, anyUnit: true }
+    - id: b
+      prompt: Calculate the latent heat of fusion.
+      rating: 1420
+      answer: { type: numeric, key: '90', sigFigs: 3, unit: kJ kg^-1, anyUnit: true }
+    - id: c
+      prompt: Calculate the specific heat capacity of the liquid.
+      rating: 1440
+      answer: { type: numeric, key: '2700', sigFigs: 3, unit: J kg^-1 K^-1, anyUnit: true }
+  solution: |
+    **(a)** The temperature is constant while the solid melts, at **50°C**.
+
+    **(b)** Melting lasts from 3 to 8 minutes, which is 300 s:
+
+    $$L_f = \frac{Pt}{m} = \frac{150 \times 300}{0.500} = 9.00 \times 10^4\ \text{J kg}^{-1} = 90.0\ \text{kJ kg}^{-1}$$
+
+    **(c)** From 8 to 11 minutes (180 s), the liquid warms by 20 K:
+
+    $$c = \frac{Pt}{m\Delta T} = \frac{150 \times 180}{0.500 \times 20} = 2.70 \times 10^3\ \text{J kg}^{-1}\ \text{K}^{-1}$$
+  verify: |
+    def answers(**k):
+        pts = [(0, 20), (3, 50), (8, 50), (11, 70)]
+        flat = [(a, b) for a, b in zip(pts, pts[1:]) if a[1] == b[1]][0]
+        E = lambda a, b: 150 * 60 * (b[0] - a[0])
+        return {"a": flat[0][1], "b": Rational(E(*flat)) * 2 / 1000, "c": Rational(E(pts[2], pts[3])) * 2 / (pts[3][1] - pts[2][1])}
+
+- id: phys.energy.latent-heat.freezer-to-warm-water
+  title: "From the Freezer to Warm Water"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Heating through a change of state"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.300', a: '18.0', b: '25.0', x: '11.34', y: '100.2', z: '31.35', key: '142.89', r: '143' }
+    - { m: '0.750', a: '12.0', b: '40.0', x: '18.90', y: '250.5', z: '125.4', key: '394.8', r: '395' }
+    - { m: '1.20', a: '5.00', b: '62.0', x: '12.60', y: '400.8', z: '311.0', key: '724.392', r: '724' }
+  stem: |
+    Calculate the energy needed to change {{m}} kg of ice at −{{a}}°C into water at {{b}}°C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kJ, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    There are three stages, and each has its own formula:
+
+    1. Warm the ice to 0°C: ${{m}} \times 2.10 \times {{a}} = {{x}}$ kJ
+    2. Melt the ice: ${{m}} \times 334 = {{y}}$ kJ
+    3. Warm the water to {{b}}°C: ${{m}} \times 4.18 \times {{b}} = {{z}}$ kJ
+
+    The total is {{r}} kJ to 3 significant figures. Most of it goes into the change of state.
+  verify: |
+    def answers(m, a, b, **k):
+        per_kg = 2100 * Rational(a) + 334000 + 4180 * Rational(b)
+        return {"a": Rational(m) * per_kg / 1000}
+
+- id: phys.energy.latent-heat.steam-burns
+  title: "Why Steam Burns Are Worse"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1470
+  responseSkills: { reasoning: 1470, calculation: 1440 }
+  requiresCalculator: true
+  stem: |
+    A burn from 1.00 g of steam at 100°C is much worse than a burn from 1.00 g of water at 100°C.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why, and support your answer with a calculation of the energy each gives to skin at 35°C.
+      rubric:
+        criteria:
+          - { id: condense, description: "Explains that the steam first condenses on the skin and releases its latent heat of vaporization", points: 1, dimension: reasoning }
+          - { id: water, description: "Calculates the energy from the water cooling to 35°C, about 272 J", points: 1, dimension: calculation }
+          - { id: steam, description: "Calculates the energy from the steam, about 2.53 × 10³ J, including the cooling of the condensed water", points: 1, dimension: calculation }
+          - { id: compare, description: "Concludes that the steam transfers about nine times as much energy to the skin", points: 1, dimension: reasoning }
+  solution: |
+    **Water.** As it cools from 100°C to 35°C, the water gives the skin
+
+    $$Q = mc\Delta T = 1.00 \times 10^{-3} \times 4.18 \times 10^3 \times 65 = 272\ \text{J}.$$
+
+    **Steam.** The steam first **condenses** to water at 100°C and releases its latent heat:
+
+    $$Q = mL_v = 1.00 \times 10^{-3} \times 2.26 \times 10^6 = 2260\ \text{J}$$
+
+    The hot water that forms then cools and gives another 272 J. The total is 2532 J.
+
+    So the steam gives the skin about **nine times** as much energy as the same mass of water, although both start at 100°C.
+
+- id: phys.energy.latent-heat.making-ice
+  title: "How Long to Freeze a Tray of Water?"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Heating through a change of state"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.450', T: '22.0', P: '85.0', x: '41.38', y: '150.3', key: '37.58471', r: '37.6' }
+    - { m: '0.600', T: '17.0', P: '110', x: '42.64', y: '200.4', key: '36.82364', r: '36.8' }
+    - { m: '0.320', T: '26.0', P: '64.0', x: '34.78', y: '106.9', key: '36.89', r: '36.9' }
+  stem: |
+    A tray with {{m}} kg of water at {{T}}°C is put into a freezer. The freezer takes energy from the water at an average rate of {{P}} W. Calculate the time, in minutes, until all of the water has become ice at 0°C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: min, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The freezer has to take away
+
+    - ${{m}} \times 4.18 \times {{T}} = {{x}}$ kJ to cool the water to 0°C
+    - ${{m}} \times 334 = {{y}}$ kJ to freeze it.
+
+    $$t = \frac{Q}{P} = \frac{({{x}} + {{y}}) \times 10^3}{ {{P}} }\ \text{s} = {{r}}\ \text{min}$$
+
+    to 3 significant figures, after dividing by 60.
+  verify: |
+    def answers(m, T, P, **k):
+        t = symbols("t")
+        m = Rational(m)
+        return {"a": solve(Rational(P) * 60 * t - m * 4180 * Rational(T) - m * 334000, t)[0]}
+
+- id: phys.energy.latent-heat.runner-sweats
+  title: "Keeping Cool on a Long Run"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1480
+  responseSkills: { calculation: 1460, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { m: '62.0', P: '780', t: '40.0', E: '1.872', key: '0.7735537', r: '0.774', T: '8.626728', Tr: '8.63' }
+    - { m: '71.0', P: '850', t: '30.0', E: '1.530', key: '0.6322314', r: '0.632', T: '6.156942', Tr: '6.16' }
+    - { m: '56.0', P: '690', t: '45.0', E: '1.863', key: '0.7698347', r: '0.770', T: '9.505102', Tr: '9.51' }
+  stem: |
+    The body of a {{m}} kg runner produces heat at {{P}} W for {{t}} minutes. The average specific heat capacity of the body is $3.50 \times 10^3\ \text{J kg}^{-1}\ \text{K}^{-1}$. At skin temperature, the latent heat of vaporization of sweat is $2.42 \times 10^6\ \text{J kg}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate how much the temperature of the runner would rise if none of this heat were lost.
+      rating: 1440
+      answer: { type: numeric, key: '{{T}}', sigFigs: 3, unit: K, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the mass of sweat that must evaporate to keep the temperature constant.
+      rating: 1480
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The heat produced is $Pt = {{P}} \times {{t}} \times 60 = {{E}} \times 10^6$ J.
+
+    **(a)**
+
+    $$\Delta T = \frac{Q}{mc} = \frac{ {{E}} \times 10^6}{ {{m}} \times 3.50 \times 10^3} = {{Tr}}\ \text{K}$$
+
+    **(b)** To keep the temperature constant, all of the heat has to go into evaporating sweat:
+
+    $$m = \frac{Q}{L_v} = \frac{ {{E}} \times 10^6}{2.42 \times 10^6} = {{r}}\ \text{kg}$$
+  verify: |
+    def answers(m, P, t, **k):
+        E = Rational(P) * Rational(t) * 60
+        return {"a": E / (Rational(m) * 3500), "b": E / 2420000}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.energy.latent-heat.spraying-the-vines
+  title: "Ice That Keeps the Vines Warm"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Changes of state"
+  rating: 1570
+  responseSkills: { reasoning: 1570, precision: 1550 }
+  stem: |
+    On a clear night, the air at a vineyard falls to −3°C. The buds of the vines are damaged below about −1°C. The owner sprays the vines with water at 5°C all night. A layer of ice forms on the buds and grows, but the buds aren't damaged.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain how freezing water protects the buds, and why the spraying mustn't stop before the air warms up.
+      rubric:
+        criteria:
+          - { id: release, description: "States that water releases latent heat of fusion when it freezes", points: 1, dimension: precision }
+          - { id: particles, description: "Explains the release: the potential energy of the particles falls as they take up fixed positions, or energy equal to mL_f leaves the water", points: 1, dimension: reasoning }
+          - { id: zero, description: "Explains that while ice and water are both present, the temperature stays at 0°C, above the temperature that damages the buds", points: 1, dimension: reasoning }
+          - { id: stop, description: "Explains that without new water nothing more freezes, so no more energy is released and the ice and buds cool toward −3°C", points: 1, dimension: reasoning }
+  solution: |
+    When water freezes, its particles take up fixed positions and their potential energy falls. This energy is released as the **latent heat of fusion**, $3.34 \times 10^5$ J for every kilogram.
+
+    The cold air takes energy away from the buds all night. As long as water is freezing on them, the energy comes from the water and not from the buds. A mixture of water and ice stays at **0°C** until all of the water has frozen. This is warm enough for the buds.
+
+    If the spraying stops, the last of the water freezes and no more latent heat is released. The ice then cools like any solid, and the buds cool with it toward −3°C.
+
+- id: phys.energy.latent-heat.boil-it-dry
+  title: "Until the Kettle Boils Dry"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Heating through a change of state"
+  rating: 1580
+  responseSkills: { calculation: 1550, reasoning: 1580 }
+  requiresCalculator: true
+  variants:
+    - { t: '4.00', T: '20.0', d: '80.0', q: '334.4', key: '27.03349', r: '27.0' }
+    - { t: '3.20', T: '12.0', d: '88.0', q: '367.8', key: '19.66072', r: '19.7' }
+    - { t: '5.50', T: '25.0', d: '75.0', q: '313.5', key: '39.64912', r: '39.6' }
+  stem: |
+    A kettle takes {{t}} minutes to heat some water from {{T}}°C to 100°C. It is left on. Calculate how many more minutes pass before all of the water has boiled away. Assume that the water gains energy at a constant rate.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: min, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Neither the power nor the mass is given, but they are the same in both stages. The time is proportional to the energy, so compare the energies for each kilogram:
+
+    - warming: $c\Delta T = 4.18 \times {{d}} = {{q}}$ kJ, in {{t}} minutes
+    - boiling: $L_v = 2260$ kJ
+
+    $$t = {{t}} \times \frac{2260}{ {{q}} } = {{r}}\ \text{min}$$
+  verify: |
+    def answers(t, T, **k):
+        m, P, x = symbols("m P x", positive=True)
+        power = m * 4180 * (100 - Rational(T)) / Rational(t)
+        return {"a": solve(power * x - m * 2260000, x)[0]}
+
+- id: phys.energy.latent-heat.not-enough-to-boil-it-all
+  title: "How Far Does the Energy Go?"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Heating through a change of state"
+  rating: 1600
+  responseSkills: { calculation: 1580, reasoning: 1600 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.400', a: '15.0', Q: '520', x: '12.60', y: '133.6', z: '167.2', R: '206.6', key: '0.09141593', r: '0.0914' }
+    - { m: '0.250', a: '20.0', Q: '410', x: '10.50', y: '83.50', z: '104.5', R: '211.5', key: '0.09358407', r: '0.0936' }
+    - { m: '0.500', a: '8.00', Q: '760', x: '8.400', y: '167.0', z: '209.0', R: '375.6', key: '0.1661947', r: '0.166' }
+  stem: |
+    An insulated container holds {{m}} kg of ice at −{{a}}°C. A heater transfers {{Q}} kJ to it. Calculate the mass of water that has boiled away.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.01 }
+  solution: |
+    Take the energy away stage by stage, and see how far it goes:
+
+    1. Warm the ice to 0°C: ${{m}} \times 2.10 \times {{a}} = {{x}}$ kJ
+    2. Melt it: ${{m}} \times 334 = {{y}}$ kJ
+    3. Warm the water to 100°C: ${{m}} \times 4.18 \times 100 = {{z}}$ kJ
+
+    This leaves {{R}} kJ of the {{Q}} kJ to boil the water. Boiling *all* of it would need ${{m}} \times 2260$ kJ, which is more. So the mass that boils away is
+
+    $$m = \frac{ {{R}} }{2260} = {{r}}\ \text{kg}.$$
+  verify: |
+    def answers(m, a, Q, **k):
+        m, left = Rational(m), Rational(Q) * 1000
+        for need in (2100 * Rational(a), 334000, 418000):
+            left -= m * need
+            assert left > 0
+        assert left < m * 2260000
+        return {"a": left / 2260000}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.energy.latent-heat.boiling-at-two-powers
+  title: "Measuring Latent Heat Without Insulation"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1700
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  requiresCalculator: true
+  stem: |
+    A beaker of a liquid boils on a balance, heated by an electric heater inside it. The beaker isn't insulated. With the heater at 120 W, 30.0 g of the liquid boils away in 5.00 minutes. With the heater at 200 W, 58.0 g boils away in 5.00 minutes.
+  parts:
+    - id: a
+      prompt: Calculate the latent heat of vaporization of the liquid.
+      rating: 1700
+      answer: { type: numeric, key: '857.1429', sigFigs: 3, unit: kJ kg^-1, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the rate at which energy is lost to the surroundings.
+      rating: 1690
+      answer: { type: numeric, key: '34.28571', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.01 }
+  solution: |
+    The liquid is at its boiling point in both runs, so the beaker is at the same temperature and loses energy at the same rate $P_L$. In 300 s:
+
+    - Run 1: $(120 - P_L) \times 300 = 0.0300L_v$
+    - Run 2: $(200 - P_L) \times 300 = 0.0580L_v$
+
+    **(a)** Subtract the first from the second. The loss cancels:
+
+    $$80 \times 300 = 0.0280L_v, \qquad L_v = 8.57 \times 10^5\ \text{J kg}^{-1} = 857\ \text{kJ kg}^{-1}$$
+
+    **(b)** From run 1,
+
+    $$P_L = 120 - \frac{0.0300 \times 8.571 \times 10^5}{300} = 34.3\ \text{W}.$$
+  verify: |
+    def answers(**k):
+        L, W = symbols("L W")
+        s = solve([(120 - W) * 300 - Rational("0.03") * L, (200 - W) * 300 - Rational("0.058") * L], [L, W])
+        return {"a": s[L] / 1000, "b": s[W]}
+
+- id: phys.energy.latent-heat.water-below-zero
+  title: "Water Colder Than Ice"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Changes of state"
+  rating: 1730
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  requiresCalculator: true
+  stem: |
+    Very pure water can be cooled below 0°C without freezing. A closed, insulated bottle holds water at −6.00°C. When the bottle is tapped, some of the water suddenly turns to ice, and the temperature of the mixture jumps to 0°C. Calculate the percentage of the water that freezes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '7.508982', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.006 }
+  solution: |
+    No energy enters or leaves the bottle. So where does the energy come from that warms the mixture to 0°C? It comes from the **latent heat released by the water that freezes**.
+
+    Let the total mass be $m$, and let a fraction $f$ of it freeze. Compare the start with the end by an easy route: first warm *all* of the water to 0°C, which needs $mc \times 6.00$, then freeze the fraction $f$ at 0°C, which releases $fmL_f$. The energies are equal, and $m$ cancels:
+
+    $$fL_f = c \times 6.00$$
+
+    $$f = \frac{4.18 \times 10^3 \times 6.00}{3.34 \times 10^5} = 0.0751 = 7.51\%$$
+
+    The freezing stops when the mixture reaches 0°C, because at that temperature ice and water can exist together.
+  verify: |
+    def answers(**k):
+        f = symbols("f")
+        return {"a": 100 * solve(4180 * 6 - f * 334000, f)[0]}
+
+- id: phys.energy.latent-heat.freezing-by-boiling
+  title: "Freezing Water by Boiling It"
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Changes of state"
+  rating: 1760
+  responseSkills: { calculation: 1720, reasoning: 1760 }
+  requiresCalculator: true
+  stem: |
+    An insulated flask holds 0.200 kg of water at 0°C. A pump takes away the air and the water vapor above the water, so the water keeps evaporating. No energy enters the flask. After some time, the flask holds only ice at 0°C. At 0°C, the latent heat of vaporization of water is $2.50 \times 10^6\ \text{J kg}^{-1}$. Calculate the mass of the ice.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.1764291', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Evaporation needs energy, and none comes from outside. The only source is the water itself. It is already at 0°C, so it can't give energy by cooling. It gives energy by **freezing**.
+
+    Let the mass of ice be $m$. The rest, $0.200 - m$, evaporates. The latent heat released by freezing supplies the latent heat needed for evaporation:
+
+    $$m \times 3.34 \times 10^5 = (0.200 - m) \times 2.50 \times 10^6$$
+
+    $$m(3.34 \times 10^5 + 25.0 \times 10^5) = 5.00 \times 10^5$$
+
+    $$m = \frac{5.00 \times 10^5}{28.34 \times 10^5} = 0.176\ \text{kg}$$
+
+    Only 0.0236 kg evaporates, because it takes much more energy to evaporate a kilogram of water than to melt a kilogram of ice.
+  verify: |
+    def answers(**k):
+        ice, vapor = symbols("ice vapor")
+        s = solve([ice + vapor - Rational("0.2"), ice * 334000 - vapor * 2500000], [ice, vapor])
+        return {"a": s[ice]}
