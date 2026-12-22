@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:37
+Claim: 2026-12-22 03:42
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,8 +10,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `meth.further-differentiation.exponential-derivatives` | 15 | written |
 | `meth.further-differentiation.trig-derivatives` | 15 | written |
-| `meth.further-differentiation.product-quotient` | 25 | tutorial |
-| `meth.further-differentiation.chain-rule` | 25 | todo |
+| `meth.further-differentiation.product-quotient` | 25 | written |
+| `meth.further-differentiation.chain-rule` | 25 | tutorial |
 | `meth.further-differentiation.combined-rules` | 40 | todo |
 | `meth.further-differentiation.increments` | 10 | todo |
 | `meth.further-differentiation.second-derivative` | 15 | todo |
