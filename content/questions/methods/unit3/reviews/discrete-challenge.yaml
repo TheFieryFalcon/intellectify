@@ -192,49 +192,58 @@
         while two/(two + fair(n)) < Rational(99, 100): n += 1
         return {"a": a, "b": b, "c": n}
 
-- id: meth.discrete.ch.secret-answers
-  title: "A Survey That Keeps Secrets"
+- id: meth.discrete.ch.runs-in-coin-tosses
+  title: "Counting the Runs in Coin Tosses"
   pool: challenge
-  skills: { primary: meth.discrete.bernoulli, secondary: [meth.probability.conditional, meth.discrete.random-variables] }
+  skills: { primary: meth.discrete.bernoulli, secondary: [meth.discrete.binomial, meth.discrete.linear-changes] }
   subsection: "Bernoulli models"
   rating: 1650
-  responseSkills: { calculation: 1600, reasoning: 1650, reading: 1620, synthesis: 1640 }
+  responseSkills: { calculation: 1600, reasoning: 1650, synthesis: 1640 }
   stem: |
-    A school wants to know what fraction $p$ of its students have ever copied homework, but nobody wants to admit it. So each student tosses a fair coin in secret.
+    A fair coin is tossed again and again. A *run* is a group of equal results in a row, as long as possible. For example, HHTHHH has three runs: HH, T and HHH.
 
-    - If it lands heads, the student answers "Have you ever copied homework?" truthfully.
-    - If it lands tails, the student tosses the coin again, and answers "yes" for heads and "no" for tails.
-
-    Let $X = 1$ if a student chosen at random says "yes", and $X = 0$ if not.
+    Look at each toss after the first. Let it be a success if it is different from the toss just before it.
   parts:
     - id: a
-      prompt: Find $E(X)$ in terms of $p$.
-      rating: 1570
-      answer: { type: expression, key: '\frac{p}{2} + \frac{1}{4}', vars: { p: { domain: [0, 1] } } }
+      prompt: The coin is tossed 8 times. Find the probability that there are exactly 3 runs, as a fraction.
+      rating: 1620
+      answer: { type: numeric, key: '\frac{21}{128}', form: [exact] }
     - id: b
-      prompt: Of 400 students, 130 say "yes". Use this to estimate $p$.
-      rating: 1580
-      answer: { type: numeric, key: '0.15', rounding: probability }
+      prompt: The coin is tossed 101 times. Find the expected number of runs.
+      rating: 1620
+      answer: { type: numeric, key: '51' }
     - id: c
-      prompt: Suppose that $p$ is exactly your estimate. One of the students says "yes". Find the probability that this student really has copied homework, as a fraction.
+      prompt: Find the standard deviation of the number of runs in 101 tosses.
       rating: 1650
-      answer: { type: numeric, key: '\frac{9}{26}', form: [exact] }
+      answer: { type: numeric, key: '5' }
   solution: |
-    **(a)** $E(X)$ is the probability of a "yes". There are two ways to get one: heads and then a true "yes", or tails and then heads. So
-    $$E(X) = \frac{1}{2} \times p + \frac{1}{2} \times \frac{1}{2} = \frac{p}{2} + \frac{1}{4}.$$
+    Whatever the last toss was, the next one is different from it with probability $\dfrac{1}{2}$. So each toss after the first is a Bernoulli trial with probability of success $\dfrac{1}{2}$, and these trials are independent.
 
-    **(b)** The relative frequency of "yes" is $\dfrac{130}{400} = 0.325$. Then $\dfrac{p}{2} + 0.25 = 0.325$, so $p = 0.15$.
+    A new run starts exactly when there is a success. The first toss starts the first run. So if $X$ is the number of successes, the number of runs is $R = X + 1$.
 
-    **(c)** A student who has copied says "yes" with probability $\dfrac{1}{2} + \dfrac{1}{4} = \dfrac{3}{4}$. So
-    $$P(\text{copied} \mid \text{yes}) = \frac{0.15 \times 0.75}{0.325} = \frac{0.1125}{0.325} = \frac{9}{26} \approx 0.35.$$
+    **(a)** With 8 tosses there are 7 trials, so $X \sim \text{Bin}\left(7, \dfrac{1}{2}\right)$. Three runs means $X = 2$:
+    $$P(X = 2) = \binom{7}{2}\left(\frac{1}{2}\right)^7 = \frac{21}{128}.$$
 
-    So a "yes" doesn't give anyone away: most students who say it have never copied. But all the answers together still tell the school the value of $p$.
+    **(b)** With 101 tosses there are 100 trials, so $E(X) = 100 \times \dfrac{1}{2} = 50$ and $E(R) = 51$.
+
+    **(c)** $\text{Var}(X) = 100 \times \dfrac{1}{2} \times \dfrac{1}{2} = 25$. Adding 1 doesn't change the spread, so the standard deviation of $R$ is 5.
+
+    (People who make up a list of "random" tosses usually change between heads and tails too often. Counting the runs catches them.)
   verify: |
     def answers(**rest):
-        p = symbols("p")
-        yes = p*(Rational(1, 2) + Rational(1, 4)) + (1 - p)*Rational(1, 4)
-        e = solve(yes - Rational(130, 400), p)[0]
-        return {"a": expand(yes), "b": e, "c": (p*Rational(3, 4)/yes).subs(p, e)}
+        from itertools import product
+        runs = lambda s: 1 + sum(1 for u, v in zip(s, s[1:]) if u != v)
+        n = [runs(s) for s in product("HT", repeat=8)]
+        # exact distribution of the number of runs, one toss at a time
+        d = {1: Integer(1)}
+        for _ in range(100):
+            new = {}
+            for r, w in d.items():
+                new[r] = new.get(r, 0) + w/2
+                new[r + 1] = new.get(r + 1, 0) + w/2
+            d = new
+        m = sum(r*w for r, w in d.items())
+        return {"a": Rational(n.count(3), len(n)), "b": m, "c": sqrt(sum((r - m)**2*w for r, w in d.items()))}
 
 - id: meth.discrete.ch.when-to-stop-rolling
   title: "Greed, and When to Stop Rolling"
@@ -376,57 +385,60 @@
         d = {x: (100*Rational(3, 2)**x*Rational(3, 5)**(10 - x), binomial(10, x)*Rational(1, 2)**10) for x in range(11)}
         return {"a": N(sum(m*p for m, p in d.values()), 15), "b": sum(p for m, p in d.values() if m > 100)}
 
-- id: meth.discrete.ch.why-your-class-is-full
-  title: "Why Your Class Seems So Full"
+- id: meth.discrete.ch.spread-without-a-mean
+  title: "Measuring Spread Without the Mean"
   pool: challenge
-  skills: { primary: meth.discrete.expectation, secondary: [meth.discrete.random-variables] }
+  skills: { primary: meth.discrete.expectation, secondary: [meth.discrete.random-variables, meth.probability.independence] }
   subsection: "Variance"
   rating: 1765
-  responseSkills: { calculation: 1700, reasoning: 1760, proof: 1760, synthesis: 1755 }
+  responseSkills: { calculation: 1690, reasoning: 1760, proof: 1765, synthesis: 1755 }
   stem: |
-    A school says that its classes have a mean size of 30. But when the students are asked how many are in their class, the mean of their answers is much higher. Nobody is lying.
+    The variance measures how far a value is from the *mean*. But we could also measure spread by how far two values are from *each other*.
+
+    Let $X$ and $Y$ be two independent values from the same distribution, which has mean $\mu$ and variance $\sigma^2$. Let $D = E\left((X - Y)^2\right)$.
   parts:
     - id: a
-      prompt: The school has three classes, with 10, 20 and 60 students. Each student is in one class. One of the 90 students is chosen at random. Find the expected size of this student's class, as a fraction.
-      rating: 1600
-      answer: { type: numeric, key: '\frac{410}{9}', form: [exact] }
+      prompt: Two fair spinners each show 1, 2 or 3. Find $D$, as a fraction.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{4}{3}', form: [exact] }
     - id: b
-      prompt: Another school has $N$ classes. Let $X$ be the size of a *class* chosen at random, with mean $\mu$ and variance $\sigma^2$. Let $Y$ be the size of the class of a *student* chosen at random. Prove that $E(Y) = \mu + \dfrac{\sigma^2}{\mu}$.
-      marks: 4
+      prompt: Let $y$ be any fixed number. Prove that $E\left((X - y)^2\right) = \sigma^2 + (\mu - y)^2$.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: expand, description: "Finds that E((X − y)²) = E(X²) − 2yμ + y²", points: 1, dimension: reasoning }
+          - { id: variance, description: "Uses E(X²) = σ² + μ² and collects the rest as (μ − y)² to complete the proof", points: 1, dimension: proof }
+    - id: c
+      prompt: Use part (b) to prove that $D = 2\sigma^2$ for every distribution.
+      marks: 3
       rating: 1765
       rubric:
         criteria:
-          - { id: students, description: "Finds the total number of students, Nμ, from the mean class size", points: 1, dimension: reasoning }
-          - { id: weights, description: "Finds that a class of size x is the chosen student's class with probability x/(Nμ)", points: 1, dimension: reasoning }
-          - { id: square, description: "Adds up x × x/(Nμ) over all the classes to get E(X²)/μ", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Uses E(X²) = σ² + μ² to complete the proof", points: 1, dimension: proof }
-    - id: c
-      prompt: When are $E(X)$ and $E(Y)$ equal? Explain why $E(Y)$ is larger in every other case.
-      marks: 1
-      rating: 1680
-      rubric:
-        criteria:
-          - { id: equal, description: "Says that they are equal only when σ = 0, so when all classes have the same size, and that σ²/μ is positive otherwise", points: 1, dimension: reasoning }
+          - { id: fix, description: "Says that when Y has the value y, the expected value of (X − Y)² is σ² + (μ − y)², because X doesn't depend on Y", points: 1, dimension: reasoning }
+          - { id: average, description: "Averages this over the values of Y, using their probabilities, to get σ² + E((μ − Y)²)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Recognizes E((μ − Y)²) as the variance of Y, which is σ², and concludes that D = 2σ²", points: 1, dimension: proof }
   solution: |
-    **(a)** The student is in the class of 10 with probability $\dfrac{10}{90}$, in the class of 20 with probability $\dfrac{20}{90}$, and in the class of 60 with probability $\dfrac{60}{90}$. The expected size is
-    $$10 \times \frac{10}{90} + 20 \times \frac{20}{90} + 60 \times \frac{60}{90} = \frac{100 + 400 + 3600}{90} = \frac{410}{9} \approx 45.6.$$
+    **(a)** There are 9 equally likely pairs. The numbers are equal in 3 of them, 1 apart in 4, and 2 apart in 2. So
+    $$D = \frac{3 \times 0 + 4 \times 1 + 2 \times 4}{9} = \frac{12}{9} = \frac{4}{3}.$$
 
-    **(b)** Let the sizes of the classes be $x_1, x_2, \dots, x_N$. Their mean is $\mu$, so there are $x_1 + x_2 + \dots + x_N = N\mu$ students altogether. The student is in the first class with probability $\dfrac{x_1}{N\mu}$, and so on. Therefore
-    $$E(Y) = x_1 \times \frac{x_1}{N\mu} + x_2 \times \frac{x_2}{N\mu} + \dots + x_N \times \frac{x_N}{N\mu} = \frac{1}{\mu} \times \frac{x_1^2 + x_2^2 + \dots + x_N^2}{N}.$$
+    **(b)** Expand the square. Since $y$ is a constant,
+    $$E\left((X - y)^2\right) = E(X^2) - 2yE(X) + y^2 = E(X^2) - 2y\mu + y^2.$$
+    The variance is $\sigma^2 = E(X^2) - \mu^2$, so $E(X^2) = \sigma^2 + \mu^2$. Then
+    $$E\left((X - y)^2\right) = \sigma^2 + \mu^2 - 2y\mu + y^2 = \sigma^2 + (\mu - y)^2.$$
 
-    The last fraction is the mean of the squares of the class sizes, $E(X^2)$. Since $\sigma^2 = E(X^2) - \mu^2$, it is $\sigma^2 + \mu^2$. So
-    $$E(Y) = \frac{\sigma^2 + \mu^2}{\mu} = \mu + \frac{\sigma^2}{\mu}.$$
+    **(c)** Suppose that $Y$ turns out to be $y$. This tells us nothing about $X$, because they are independent. So by part (b), the expected value of $(X - Y)^2$ is then $\sigma^2 + (\mu - y)^2$.
 
-    **(c)** They are equal only when $\sigma = 0$, which means that all the classes have the same size. If the sizes are different, then $\dfrac{\sigma^2}{\mu}$ is positive and $E(Y) > E(X)$. A large class has many students in it to report that it is large, and a small class has only a few.
+    Now multiply by the probability of each $y$, and add over all the values of $Y$. The first part is $\sigma^2$ every time, so it gives $\sigma^2$. The second part gives $E\left((\mu - Y)^2\right)$, which is the variance of $Y$. $Y$ has the same distribution as $X$, so this is also $\sigma^2$. Therefore
+    $$D = \sigma^2 + \sigma^2 = 2\sigma^2.$$
+
+    So the mean squared distance between two values is always twice the variance. For the spinners, the variance is $\dfrac{2}{3}$, and $D = \dfrac{4}{3}$.
   verify: |
     def answers(**rest):
-        students = [c for c in (10, 20, 60) for _ in range(c)]
-        a = Rational(sum(students), len(students))
-        sizes = [10, 20, 60]
-        m = Rational(sum(sizes), 3)
-        v = Rational(sum(s*s for s in sizes), 3) - m**2
-        assert a == m + v/m
-        return {"a": a}
+        d = [Rational((x - y)**2, 9) for x in (1, 2, 3) for y in (1, 2, 3)]
+        var = Rational(1 + 4 + 9, 3) - 4
+        assert sum(d) == 2*var
+        return {"a": sum(d)}
 
 - id: meth.discrete.ch.far-from-the-mean
   title: "How Often Can a Value Be Far From the Mean?"

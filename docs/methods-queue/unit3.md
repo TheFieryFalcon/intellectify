@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:42 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -43,7 +43,7 @@ Then, once every skill above is written or skipped:
 | Integrals: Section Challenge | written |
 | Discrete random variables: section quiz | written |
 | Discrete random variables: Section Challenge | written |
-| Unit 3 quiz | todo |
+| Unit 3 quiz | written |
 
 ## Needs the Owner
 
