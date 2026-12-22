@@ -1,0 +1,516 @@
+# Probability rules: the scale, complement and addition rules, two-way tables, relative frequency (1.1.7 to 1.1.10).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.probability-rules.possible-values
+  title: "Which Numbers Can Be Probabilities?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The probability scale"
+  rating: 1040
+  responseSkills: { reasoning: 1040 }
+  stem: |
+    Select every number that could be the probability of an event.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$0.07$' }
+        - { id: b, text: '$\dfrac{7}{5}$' }
+        - { id: c, text: '$0$' }
+        - { id: d, text: '$-0.4$' }
+        - { id: e, text: '$\dfrac{12}{13}$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    A probability is a number from 0 to 1, including both ends.
+    - $0.07$ and $\dfrac{12}{13}$ are between 0 and 1.
+    - $0$ is the probability of an impossible event.
+    - $\dfrac{7}{5} = 1.4$ is greater than 1, and $-0.4$ is less than 0, so neither can be a probability.
+
+- id: meth.probability.probability-rules.not-late
+  title: "The Probability of Not Being Late"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The complement rule"
+  rating: 1060
+  responseSkills: { calculation: 1050, reading: 1050 }
+  variants:
+    - { p: 0.15, v: 0.85 }
+    - { p: 0.08, v: 0.92 }
+    - { p: 0.23, v: 0.77 }
+    - { p: 0.04, v: 0.96 }
+  stem: |
+    The probability that a flight leaves late is ${{p}}$. What is the probability that it doesn't leave late?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    "Doesn't leave late" is the complement of "leaves late", so its probability is $1 - {{p}} = {{v}}$.
+  verify: |
+    def answers(p, v):
+        return {"a": 1 - Rational(str(p))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.probability-rules.find-the-intersection
+  title: "The Probability of Both Events"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { a: 0.6, b: 0.35, u: 0.8, s: 0.95, v: 0.15 }
+    - { a: 0.45, b: 0.5, u: 0.73, s: 0.95, v: 0.22 }
+    - { a: 0.7, b: 0.4, u: 0.85, s: 1.1, v: 0.25 }
+    - { a: 0.38, b: 0.27, u: 0.52, s: 0.65, v: 0.13 }
+  stem: |
+    $P(A) = {{a}}$, $P(B) = {{b}}$ and $P(A \cup B) = {{u}}$. Find $P(A \cap B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    By the addition rule, ${{u}} = {{a}} + {{b}} - P(A \cap B)$, so
+    $$P(A \cap B) = {{s}} - {{u}} = {{v}}.$$
+  verify: |
+    def answers(a, b, u, s, v):
+        a, b, u = (Rational(str(t)) for t in (a, b, u))
+        x = symbols("x")
+        return {"a": solve(Eq(u, a + b - x), x)[0]}
+
+- id: meth.probability.probability-rules.drawing-pin
+  title: "Dropping a Drawing Pin"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1260
+  responseSkills: { calculation: 1250, reading: 1260 }
+  variants:
+    - { n: 250, u: 155, r: 0.62, m: 600, v: 372 }
+    - { n: 200, u: 116, r: 0.58, m: 350, v: 203 }
+    - { n: 400, u: 260, r: 0.65, m: 180, v: 117 }
+  stem: |
+    A drawing pin is dropped {{n}} times and lands point up {{u}} times.
+  parts:
+    - id: a
+      prompt: Estimate the probability that the pin lands point up.
+      rating: 1150
+      answer: { type: numeric, key: '{{r}}', rounding: probability }
+    - id: b
+      prompt: About how many times should it land point up in {{m}} more drops?
+      rating: 1260
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** Use the relative frequency: $\dfrac{ {{u}} }{ {{n}} } = {{r}}$.
+
+    **(b)** The expected number is ${{r}} \times {{m}} = {{v}}$.
+  verify: |
+    def answers(n, u, r, m, v):
+        return {"a": Rational(u, n), "b": Rational(u, n) * m}
+
+- id: meth.probability.probability-rules.licence-table
+  title: "Driver's Licenses in Two Year Groups"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Two-way tables"
+  rating: 1310
+  responseSkills: { calculation: 1290, reading: 1310 }
+  variants:
+    - { n: 120, t: 65, a: 18, l: 59, b: 55, c: 41, d: 14, p: '\frac{7}{60}', q: '\frac{53}{60}', w: 106 }
+    - { n: 130, t: 70, a: 12, l: 48, b: 60, c: 36, d: 24, p: '\frac{12}{65}', q: '\frac{53}{65}', w: 106 }
+    - { n: 150, t: 80, a: 21, l: 66, b: 70, c: 45, d: 25, p: '\frac{1}{6}', q: '\frac{5}{6}', w: 125 }
+  stem: |
+    The table shows how many students in two year groups have a driver's license. Some of the entries are missing.
+
+    | | License | No license | Total |
+    |---|---|---|---|
+    | Year 11 | {{a}} | | {{t}} |
+    | Year 12 | | | |
+    | Total | {{l}} | | {{n}} |
+
+    One of the {{n}} students is chosen at random.
+  parts:
+    - id: a
+      prompt: Find the probability that the student is in Year 12 and has no license.
+      marks: 2
+      rating: 1290
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that the student is in Year 11 or has a license.
+      marks: 1
+      rating: 1310
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+  solution: |
+    **(a)** There are ${{n}} - {{t}} = {{b}}$ Year 12 students, and ${{l}} - {{a}} = {{c}}$ of them have a license. So ${{b}} - {{c}} = {{d}}$ have no license, and the probability is $\dfrac{ {{d}} }{ {{n}} } = {{p}}$.
+
+    **(b)** The only students left out are those in Year 12 with no license, so this is the complement of the event in (a): $1 - {{p}} = {{q}}$.
+
+    Check by counting: ${{t}} + {{c}} = {{w}}$ students, and $\dfrac{ {{w}} }{ {{n}} } = {{q}}$.
+  verify: |
+    def answers(n, t, a, l, b, c, d, p, q, w):
+        y12_licensed = l - a
+        y12_none = (n - t) - y12_licensed
+        return {"a": Rational(y12_none, n), "b": Rational(t + y12_licensed, n)}
+
+- id: meth.probability.probability-rules.weighted-die
+  title: "A Die That Favors Six"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The probability scale"
+  rating: 1340
+  responseSkills: { calculation: 1320, reading: 1330, reasoning: 1330 }
+  variants:
+    - { k: 3, w: three times, t: 8, e: 5, v: '\frac{5}{8}' }
+    - { k: 4, w: four times, t: 9, e: 6, v: '\frac{2}{3}' }
+    - { k: 5, w: five times, t: 10, e: 7, v: '\frac{7}{10}' }
+  stem: |
+    A die is weighted so that a 6 is {{w}} as likely as each of the other numbers. The numbers 1 to 5 are equally likely. Find the probability that the die shows an even number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Let each of 1 to 5 have probability $p$. Then $P(6) = {{k}}p$. The probabilities of all the outcomes add to 1:
+    $$5p + {{k}}p = 1, \qquad \text{so} \qquad p = \frac{1}{ {{t}} }.$$
+
+    An even number is 2, 4 or 6: $p + p + {{k}}p = {{e}}p = \dfrac{ {{e}} }{ {{t}} }$, so the probability is ${{v}}$.
+  verify: |
+    def answers(k, w, t, e, v):
+        weights = [1, 1, 1, 1, 1, k]
+        return {"a": Rational(weights[1] + weights[3] + weights[5], sum(weights))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.probability-rules.exactly-one-happens
+  title: "Exactly One of Two Events"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1390, reading: 1380 }
+  variants:
+    - { a: 0.5, b: 0.4, z: 0.3, u: 0.7, i: 0.2, v: 0.5 }
+    - { a: 0.65, b: 0.3, z: 0.15, u: 0.85, i: 0.1, v: 0.75 }
+    - { a: 0.45, b: 0.6, z: 0.2, u: 0.8, i: 0.25, v: 0.55 }
+  stem: |
+    The probability that a traveler visits the museum is ${{a}}$, the probability that the traveler visits the gallery is ${{b}}$, and the probability that the traveler visits neither is ${{z}}$. Find the probability that the traveler visits exactly one of the two places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Let $M$ be "visits the museum" and $G$ be "visits the gallery".
+
+    "At least one" is the complement of "neither": $P(M \cup G) = 1 - {{z}} = {{u}}$.
+
+    By the addition rule, $P(M \cap G) = {{a}} + {{b}} - {{u}} = {{i}}$.
+
+    "Exactly one" is "at least one" without "both": ${{u}} - {{i}} = {{v}}$.
+  verify: |
+    def answers(a, b, z, u, i, v):
+        a, b, z = (Rational(str(t)) for t in (a, b, z))
+        x, y, w = symbols("x y w")
+        s = solve([x + w - a, y + w - b, x + y + w + z - 1], [x, y, w])
+        return {"a": s[x] + s[y]}
+
+- id: meth.probability.probability-rules.whole-run-and-part
+  title: "Relative Frequency in the Last Part of a Run"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1400
+  responseSkills: { calculation: 1370, reading: 1400, reasoning: 1380 }
+  variants:
+    - { m: 40, r: 0.35, n: 100, s: 0.41, x: 14, y: 41, d: 27, k: 60, v: 0.45 }
+    - { m: 50, r: 0.3, n: 150, s: 0.42, x: 15, y: 63, d: 48, k: 100, v: 0.48 }
+    - { m: 60, r: 0.45, n: 100, s: 0.37, x: 27, y: 37, d: 10, k: 40, v: 0.25 }
+  stem: |
+    A spinner has a red sector. After {{m}} spins, the relative frequency of red is ${{r}}$. After {{n}} spins altogether, it is ${{s}}$. What is the relative frequency of red in the last {{k}} spins alone?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Turn the relative frequencies back into counts.
+
+    - First {{m}} spins: ${{r}} \times {{m}} = {{x}}$ reds.
+    - All {{n}} spins: ${{s}} \times {{n}} = {{y}}$ reds.
+
+    So there were ${{y}} - {{x}} = {{d}}$ reds in the last {{k}} spins, and the relative frequency is $\dfrac{ {{d}} }{ {{k}} } = {{v}}$.
+  verify: |
+    def answers(m, r, n, s, x, y, d, k, v):
+        reds = Rational(str(s)) * n - Rational(str(r)) * m
+        return {"a": reds / (n - m)}
+
+- id: meth.probability.probability-rules.counting-fish
+  title: "Estimating the Number of Fish in a Lake"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1410
+  responseSkills: { calculation: 1370, reading: 1410, reasoning: 1400 }
+  variants:
+    - { t: 60, c: 45, g: 9, f: '\frac{1}{5}', v: 300 }
+    - { t: 80, c: 48, g: 6, f: '\frac{1}{8}', v: 640 }
+    - { t: 75, c: 40, g: 4, f: '\frac{1}{10}', v: 750 }
+  stem: |
+    Scientists catch {{t}} fish in a lake, tag them and let them go. A week later, when the tagged fish have mixed with the others, they catch {{c}} fish and find that {{g}} of them have tags. Use this to estimate the number of fish in the lake.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The relative frequency of tagged fish in the second catch is $\dfrac{ {{g}} }{ {{c}} } = {{f}}$. This estimates the probability that a fish caught in the lake is tagged.
+
+    If the lake has $N$ fish, {{t}} of them tagged, that probability is $\dfrac{ {{t}} }{N}$. So $\dfrac{ {{t}} }{N} = {{f}}$, which gives $N = {{v}}$.
+  verify: |
+    def answers(t, c, g, f, v):
+        N = symbols("N", positive=True)
+        return {"a": solve(Eq(Rational(t) / N, Rational(g, c)), N)[0]}
+
+- id: meth.probability.probability-rules.is-the-coin-fair
+  title: "Whose Coin Looks Unfair?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1420
+  responseSkills: { reasoning: 1420, reading: 1380, clarity: 1370 }
+  words: { p1: person, p2: person }
+  stem: |
+    {{p1}} tosses a coin 10 times and gets 7 heads. {{p2}} tosses a different coin 1000 times and gets 620 heads. {{p1}} says, "My coin has the higher relative frequency of heads, so there is stronger evidence that my coin is unfair."
+
+    Is {{p1}} right? Explain, using the relative frequencies.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: values, description: "Finds both relative frequencies, 0.7 and 0.62, and compares them with 0.5", points: 1, dimension: reading }
+          - { id: small, description: "Explains that a relative frequency from few trials can easily be far from the probability (e.g. 7 heads in 10 tosses is only 2 more than expected and is common for a fair coin)", points: 1, dimension: reasoning }
+          - { id: large, description: "Explains that over many trials the relative frequency should be close to the probability, so 0.62 from 1000 tosses is strong evidence that the second coin is unfair", points: 1, dimension: reasoning }
+          - { id: conclude, description: "States clearly that the claim is wrong and that the evidence against the second coin is stronger", points: 1, dimension: clarity }
+  solution: |
+    {{p1}} is not right.
+
+    The relative frequencies of heads are $\dfrac{7}{10} = 0.7$ and $\dfrac{620}{1000} = 0.62$. A fair coin has probability $0.5$ of landing heads, so {{p1}}'s relative frequency is indeed further from $0.5$. But the number of trials matters too.
+
+    With only 10 tosses, the relative frequency can easily be far from the probability. A fair coin gives 5 heads on average in 10 tosses, and 7 is only 2 more than that, which often happens by chance.
+
+    Over 1000 tosses, the relative frequency should have settled close to the probability. A fair coin would give about 500 heads, and 620 is 120 more. That is very unlikely to be chance, so there is much stronger evidence that {{p2}}'s coin is unfair.
+
+- id: meth.probability.probability-rules.twice-as-likely
+  title: "One Event Twice as Likely as the Other"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Two-way tables"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { i: 0.2, z: 0.3, u: 0.7, s: 0.9, b: 0.3, a: 0.6, v: 0.4 }
+    - { i: 0.05, z: 0.3, u: 0.7, s: 0.75, b: 0.25, a: 0.5, v: 0.45 }
+    - { i: 0.1, z: 0.05, u: 0.95, s: 1.05, b: 0.35, a: 0.7, v: 0.6 }
+  stem: |
+    Event $A$ is twice as likely as event $B$. Also, $P(A \cap B) = {{i}}$ and $P(\overline{A} \cap \overline{B}) = {{z}}$. Find $P(A \cap \overline{B})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Let $P(B) = b$, so $P(A) = 2b$. Fill in a two-way table with what is known.
+
+    | | $B$ | $\overline{B}$ | Total |
+    |---|---|---|---|
+    | $A$ | ${{i}}$ | | $2b$ |
+    | $\overline{A}$ | | ${{z}}$ | |
+    | Total | $b$ | | $1$ |
+
+    $P(A \cup B)$ is the complement of the entry ${{z}}$, so $P(A \cup B) = 1 - {{z}} = {{u}}$. By the addition rule,
+    $$2b + b - {{i}} = {{u}}, \qquad \text{so} \qquad 3b = {{s}} \quad \text{and} \quad b = {{b}}.$$
+
+    So $P(A) = {{a}}$, and the first row gives $P(A \cap \overline{B}) = {{a}} - {{i}} = {{v}}$.
+  verify: |
+    def answers(i, z, u, s, b, a, v):
+        i, z = Rational(str(i)), Rational(str(z))
+        x, y = symbols("x y")
+        # x = P(A only), y = P(B only)
+        r = solve([x + y + i + z - 1, x + i - 2 * (y + i)], [x, y])
+        assert r[y] >= 0
+        return {"a": r[x]}
+
+- id: meth.probability.probability-rules.intersection-is-a-square
+  title: "Probabilities Given in Terms of k"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { u: 0.56, v: 0.2, o: 2.8 }
+    - { u: 0.81, v: 0.3, o: 2.7 }
+    - { u: 0.29, v: 0.1, o: 2.9 }
+  stem: |
+    For two events, $P(A) = k$, $P(B) = 2k$, $P(A \cap B) = k^2$ and $P(A \cup B) = {{u}}$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    By the addition rule, ${{u}} = k + 2k - k^2$, so
+    $$k^2 - 3k + {{u}} = 0, \qquad (k - {{v}})(k - {{o}}) = 0.$$
+
+    This gives $k = {{v}}$ or $k = {{o}}$. Since $k$ is a probability, it can't be greater than 1, so $k = {{v}}$.
+  verify: |
+    def answers(u, v, o):
+        k = symbols("k")
+        roots = [r for r in solve(Eq(3 * k - k**2, Rational(str(u))), k) if 0 <= r <= 1]
+        assert len(roots) == 1
+        return {"a": roots[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.probability-rules.range-of-intersection
+  title: "Smallest and Greatest Overlap"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { a: 0.7, b: 0.6, s: 1.3, lo: 0.3, hi: 0.6 }
+    - { a: 0.8, b: 0.5, s: 1.3, lo: 0.3, hi: 0.5 }
+    - { a: 0.9, b: 0.75, s: 1.65, lo: 0.65, hi: 0.75 }
+  stem: |
+    Two events have $P(A) = {{a}}$ and $P(B) = {{b}}$. Nothing else is known about them.
+  parts:
+    - id: a
+      prompt: What is the smallest possible value of $P(A \cap B)$?
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{lo}}', rounding: probability }
+    - id: b
+      prompt: What is the greatest possible value of $P(A \cap B)$?
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{hi}}', rounding: probability }
+  solution: |
+    **(a)** By the addition rule, $P(A \cap B) = {{a}} + {{b}} - P(A \cup B) = {{s}} - P(A \cup B)$. This is smallest when $P(A \cup B)$ is greatest. A probability can't be more than 1, so the smallest value is ${{s}} - 1 = {{lo}}$. It happens when $A$ and $B$ cover the whole sample space between them.
+
+    **(b)** Every outcome in $A \cap B$ is in $B$, so $P(A \cap B)$ can't be more than $P(B) = {{b}}$. It equals ${{hi}}$ when every outcome of $B$ is also in $A$, which is possible because $P(B) < P(A)$. The greatest value is ${{hi}}$.
+  verify: |
+    def answers(a, b, s, lo, hi):
+        # Put A and B on 100 equal outcomes and try every overlap that fits.
+        A, B = (int(100 * Rational(str(t))) for t in (a, b))
+        fits = [k for k in range(101) if k <= A and k <= B and A + B - k <= 100]
+        return {"a": Rational(min(fits), 100), "b": Rational(max(fits), 100)}
+
+- id: meth.probability.probability-rules.highest-die
+  title: "The Highest of Three Dice"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The complement rule"
+  rating: 1580
+  responseSkills: { calculation: 1530, reading: 1540, reasoning: 1580, synthesis: 1560 }
+  variants:
+    - { h: 5, g: 4, x: 125, y: 64, d: 61, v: '\frac{61}{216}' }
+    - { h: 4, g: 3, x: 64, y: 27, d: 37, v: '\frac{37}{216}' }
+    - { h: 3, g: 2, x: 27, y: 8, d: 19, v: '\frac{19}{216}' }
+  stem: |
+    Three fair dice are rolled. Find the probability that the highest number showing is exactly {{h}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    There are $6^3 = 216$ equally likely outcomes.
+
+    "The highest is exactly {{h}}" is awkward to count directly, because one, two or all three dice could show {{h}}. "The highest is at most {{h}}" is easy: it means that every die shows {{h}} or less, so there are ${{h}}^3 = {{x}}$ outcomes.
+
+    From these, take out the outcomes with no {{h}} at all. In those every die shows {{g}} or less, so there are ${{g}}^3 = {{y}}$ of them.
+
+    That leaves ${{x}} - {{y}} = {{d}}$ outcomes, and the probability is ${{v}}$.
+  verify: |
+    from itertools import product
+    def answers(h, g, x, y, d, v):
+        return {"a": Rational(sum(1 for t in product(range(1, 7), repeat=3) if max(t) == h), 216)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.probability.probability-rules.sum-of-many-rolls
+  title: "The Total of Ten Rolls"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1710
+  responseSkills: { calculation: 1630, reasoning: 1710, synthesis: 1700 }
+  variants:
+    - { n: 10, m: 9 }
+    - { n: 8, m: 7 }
+    - { n: 12, m: 11 }
+  stem: |
+    A fair die is rolled {{n}} times and the numbers are added. Find the exact probability that the total is a multiple of 2 or a multiple of 3.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    All $6^{ {{n}} }$ lists of {{n}} rolls are equally likely. Group them by what happened in the first {{m}} rolls. Suppose the total after {{m}} rolls is $t$. The last roll makes the final total one of
+    $$t + 1,\ t + 2,\ t + 3,\ t + 4,\ t + 5,\ t + 6.$$
+
+    These are six consecutive whole numbers. Whatever $t$ is, exactly 3 of them are multiples of 2, exactly 2 are multiples of 3, and exactly 1 is a multiple of both (a multiple of 6).
+
+    So, for every possible start, the last roll gives a multiple of 2 or 3 in $3 + 2 - 1 = 4$ of its 6 cases. That is the same fraction in every group, so it is the fraction overall. The probability is $\dfrac{4}{6} = \dfrac{2}{3}$.
+  verify: |
+    def answers(n, m):
+        ways = {0: 1}
+        for _ in range(n):
+            nxt = {}
+            for t, w in ways.items():
+                for d in range(1, 7):
+                    nxt[t + d] = nxt.get(t + d, 0) + w
+            ways = nxt
+        return {"a": Rational(sum(w for t, w in ways.items() if t % 2 == 0 or t % 3 == 0), 6**n)}
+
+- id: meth.probability.probability-rules.one-extra-coin
+  title: "One Extra Coin"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The complement rule"
+  rating: 1760
+  responseSkills: { calculation: 1680, reading: 1700, reasoning: 1760, synthesis: 1750 }
+  words: { p1: person, p2: person }
+  variants:
+    - { a: 11, b: 10, t: 21 }
+    - { a: 21, b: 20, t: 41 }
+    - { a: 16, b: 15, t: 31 }
+  stem: |
+    {{p1}} tosses {{a}} fair coins and {{p2}} tosses {{b}} fair coins. Find the exact probability that {{p1}} gets more heads than {{p2}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{2}', form: [exact] }
+  solution: |
+    All $2^{ {{t}} }$ outcomes for the {{t}} coins are equally likely. Let $A$ be the event "{{p1}} gets more heads than {{p2}}".
+
+    Match each outcome with the one made by turning over every coin, so that heads become tails and tails become heads. This pairs up all the outcomes.
+
+    Suppose {{p1}} has $x$ heads and {{p2}} has $y$ heads. After turning every coin over, they have ${{a}} - x$ and ${{b}} - y$ heads. In the new outcome, $A$ happens when
+    $${{a}} - x > {{b}} - y, \qquad \text{that is,} \qquad x < y + 1.$$
+
+    Since $x$ and $y$ are whole numbers, this means $x \le y$, which is exactly when $A$ did **not** happen in the original outcome.
+
+    So in every pair, $A$ happens in one outcome and not in the other. This means $P(A) = P(\overline{A})$. These add to 1, so $P(A) = \dfrac{1}{2}$.
+  verify: |
+    def answers(a, b, t):
+        good = sum(binomial(a, x) * binomial(b, y) for x in range(a + 1) for y in range(b + 1) if x > y)
+        return {"a": Rational(good, 2**(a + b))}
+
+- id: meth.probability.probability-rules.passing-eighty-percent
+  title: "Passing Exactly 80 Percent"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1840
+  responseSkills: { reasoning: 1840, proof: 1830, clarity: 1790, synthesis: 1820 }
+  words: { who: person }
+  stem: |
+    {{who}} practices basketball free throws and, after each throw, works out the relative frequency of successful throws so far. Early in the season it was below 80%. At the end of the season it was above 80%.
+  parts:
+    - id: a
+      prompt: Prove that at some moment in between, the relative frequency was exactly 80%.
+      marks: 5
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: jump, description: "Sets up the only way to avoid exactly 80%: some single throw takes the relative frequency from below 80% to above 80%", points: 1, dimension: proof }
+          - { id: algebra, description: "Writes this as inequalities in whole numbers (e.g. s/n < 4/5 and (s + 1)/(n + 1) > 4/5, with s successes in n throws, noting that the throw must be successful)", points: 1, dimension: reasoning }
+          - { id: clash, description: "Shows the inequalities can't both hold (e.g. they give 4n − 1 < 5s < 4n, but 5s is a whole number)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly that the relative frequency must have equaled 80% at some moment", points: 1, dimension: clarity }
+    - id: b
+      prompt: Show, with an example, that the same statement is not always true for 70%.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a specific sequence of throws, or counts before and after one throw, that goes from below 70% to above 70% (e.g. 2 out of 3, then 3 out of 4)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks that 70% itself is never reached between the two moments", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Suppose the relative frequency was never exactly 80% in between. It started below 80% and finished above, so at some moment a single throw took it from below 80% to above 80%. That throw must have been successful, because a miss lowers the relative frequency (or leaves it at 0).
+
+    Let there be $s$ successes in $n$ throws just before that throw. Then
+    $$\frac{s}{n} < \frac{4}{5} \qquad \text{and} \qquad \frac{s + 1}{n + 1} > \frac{4}{5}.$$
+
+    The first inequality gives $5s < 4n$. The second gives $5s + 5 > 4n + 4$, so $5s > 4n - 1$. Together,
+    $$4n - 1 < 5s < 4n.$$
+
+    But $5s$ is a whole number, and there is no whole number between the consecutive whole numbers $4n - 1$ and $4n$. This is impossible, so the relative frequency must have been exactly 80% at some moment.
+
+    **(b)** Suppose the first throw misses and the next three are successful. After 3 throws the relative frequency is $\dfrac{2}{3} \approx 66.7\%$, which is below 70%. After 4 throws it is $\dfrac{3}{4} = 75\%$, which is above 70%. There is no throw between these two moments, so the relative frequency was never exactly 70%.
