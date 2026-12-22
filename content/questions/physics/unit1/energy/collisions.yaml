@@ -1,0 +1,577 @@
+# Elastic and inelastic collisions (1.2.4).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.energy.collisions.what-is-conserved
+  title: "What Stays the Same in an Inelastic Collision?"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Testing for an elastic collision"
+  rating: 1160
+  responseSkills: { reasoning: 1160 }
+  stem: |
+    Two carts collide on a smooth, level track. The collision is inelastic. Which quantity is the same before and after the collision?
+  parts:
+    - id: a
+      options:
+        - { id: momentum, text: 'Their total momentum, but not their total kinetic energy' }
+        - { id: kinetic, text: 'Their total kinetic energy, but not their total momentum' }
+        - { id: both, text: 'Both their total momentum and their total kinetic energy' }
+        - { id: neither, text: 'Neither their total momentum nor their total kinetic energy' }
+      answer: { type: mcq, key: momentum }
+  solution: |
+    No net external force acts, so the **total momentum** is conserved in every collision, elastic or not.
+
+    In an inelastic collision, some of the kinetic energy is changed into other forms, so the total kinetic energy falls.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.energy.collisions.joined-carts-lose-energy
+  title: "Energy Lost When Carts Join"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Kinetic energy lost"
+  rating: 1340
+  responseSkills: { calculation: 1320 }
+  requiresCalculator: true
+  variants:
+    - { a: '1.60', u: '2.50', b: '0.900', s: '2.50', v: '1.60', K: '5.000', J: '3.200', key: '1.8', r: '1.80' }
+    - { a: '0.800', u: '3.60', b: '1.60', s: '2.40', v: '1.20', K: '5.184', J: '1.728', key: '3.456', r: '3.46' }
+    - { a: '2.10', u: '2.40', b: '0.700', s: '2.80', v: '1.80', K: '6.048', J: '4.536', key: '1.512', r: '1.51' }
+  stem: |
+    A cart of mass {{a}} kg moves at ${{u}}\ \text{m s}^{-1}$ and hits a cart of mass {{b}} kg at rest. They stick together and move at ${{v}}\ \text{m s}^{-1}$. Calculate the kinetic energy lost in the collision.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    - Before: $\frac{1}{2} \times {{a}} \times {{u}}^2 = {{K}}$ J
+    - After: $\frac{1}{2} \times {{s}} \times {{v}}^2 = {{J}}$ J
+
+    The kinetic energy lost is ${{K}} - {{J}} = {{r}}$ J to 3 significant figures.
+  verify: |
+    def answers(a, u, b, **k):
+        a, u, b = Rational(a), Rational(u), Rational(b)
+        v = a * u / (a + b)
+        return {"a": a * u**2 / 2 - (a + b) * v**2 / 2}
+
+- id: phys.energy.collisions.pool-balls-test
+  title: "Is This Collision Elastic?"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Testing for an elastic collision"
+  rating: 1360
+  responseSkills: { calculation: 1340, reasoning: 1340 }
+  requiresCalculator: true
+  stem: |
+    On a smooth track, glider A has a mass of 0.300 kg and moves at $2.00\ \text{m s}^{-1}$. It hits glider B, of mass 0.500 kg, which is at rest. After the collision, A moves back at $0.500\ \text{m s}^{-1}$ and B moves forward at $1.50\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the total kinetic energy after the collision.
+      rating: 1330
+      answer: { type: numeric, key: '0.6', sigFigs: 3, unit: J, anyUnit: true }
+    - id: b
+      prompt: State the type of collision.
+      rating: 1360
+      options:
+        - { id: elastic, text: 'Elastic' }
+        - { id: inelastic, text: 'Inelastic' }
+      answer: { type: mcq, key: elastic }
+  solution: |
+    **(a)** After the collision,
+
+    $$E_k = \tfrac{1}{2} \times 0.300 \times 0.500^2 + \tfrac{1}{2} \times 0.500 \times 1.50^2 = 0.0375 + 0.5625 = 0.600\ \text{J}.$$
+
+    **(b)** Before the collision, only A moves: $\frac{1}{2} \times 0.300 \times 2.00^2 = 0.600$ J. The total kinetic energy is the same before and after, so the collision is **elastic**.
+  verify: |
+    def answers(**k):
+        a, b, half = Rational("0.3"), Rational("0.5"), Rational(1, 2)
+        assert a * 2 == a * -half + b * Rational(3, 2)
+        after = a * half**2 / 2 + b * Rational(9, 4) / 2
+        return {"a": after, "b": "elastic" if after == a * 4 / 2 else "inelastic"}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.energy.collisions.percentage-lost
+  title: "What Percentage Is Lost?"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Kinetic energy lost"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1400 }
+  requiresCalculator: true
+  variants:
+    - { a: '1400', u: '15.0', b: '1100', w: '4.00', s: '2500', v: '10.16', vr: '10.16', K: '166300', Kr: '166.3', Jr: '129.0', key: '22.4101', r: '22.4' }
+    - { a: '1800', u: '20.0', b: '1200', w: '8.00', s: '3000', v: '15.2', vr: '15.20', K: '398400', Kr: '398.4', Jr: '346.6', key: '13.01205', r: '13.0' }
+    - { a: '1250', u: '18.0', b: '1750', w: '6.00', s: '3000', v: '11', vr: '11.00', K: '234000', Kr: '234.0', Jr: '181.5', key: '22.4359', r: '22.4' }
+  stem: |
+    A car of mass {{a}} kg traveling at ${{u}}\ \text{m s}^{-1}$ runs into the back of a car of mass {{b}} kg traveling in the same direction at ${{w}}\ \text{m s}^{-1}$. The cars lock together. Calculate the percentage of the total kinetic energy that is lost in the collision.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **Momentum** gives the speed after the collision:
+
+    $$v = \frac{ {{a}} \times {{u}} + {{b}} \times {{w}} }{ {{s}} } = {{vr}}\ \text{m s}^{-1}$$
+
+    **Kinetic energy:**
+
+    - before: $\frac{1}{2} \times {{a}} \times {{u}}^2 + \frac{1}{2} \times {{b}} \times {{w}}^2 = {{Kr}}$ kJ
+    - after: $\frac{1}{2} \times {{s}} \times {{vr}}^2 = {{Jr}}$ kJ
+
+    $$\frac{ {{Kr}} - {{Jr}} }{ {{Kr}} } \times 100\% = {{r}}\%$$
+  verify: |
+    def answers(a, u, b, w, **k):
+        a, u, b, w = (Rational(x) for x in (a, u, b, w))
+        # The energy lost depends only on the difference in velocity.
+        lost = a * b / (a + b) * (u - w)**2 / 2
+        return {"a": 100 * lost / (a * u**2 / 2 + b * w**2 / 2)}
+
+- id: phys.energy.collisions.crumpled-cars
+  title: "Crumpled Metal, Conserved Momentum"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Kinetic energy lost"
+  rating: 1430
+  responseSkills: { reasoning: 1430, precision: 1420 }
+  stem: |
+    Two cars collide and crumple. A student says, "Kinetic energy was lost, so momentum must have been lost too."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the student is wrong.
+      rubric:
+        criteria:
+          - { id: inelastic, description: "Identifies the collision as inelastic, with kinetic energy changed into other forms (internal energy or heat, sound, work done to bend the metal)", points: 1, dimension: precision }
+          - { id: total, description: "States that the total energy is still conserved", points: 1, dimension: reasoning }
+          - { id: forces, description: "Explains that the cars exert equal and opposite forces on each other for the same time, so their momentum changes are equal and opposite", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that total momentum is conserved, because no significant external force acts, whatever happens to the kinetic energy", points: 1, dimension: reasoning }
+  solution: |
+    **Kinetic energy.** The collision is **inelastic**. Work is done to bend the metal, and the kinetic energy lost becomes heat and sound. The total energy is still conserved, but there is less kinetic energy.
+
+    **Momentum.** By Newton's third law, the cars exert equal and opposite forces on each other, for the same time. So the impulses on them are equal and opposite, and one car gains exactly the momentum that the other loses. During the short collision, external forces such as friction are negligible, so the **total momentum is conserved**.
+
+    Momentum can't be changed into another form in the way that kinetic energy can. A loss of kinetic energy says nothing about momentum.
+
+- id: phys.energy.collisions.ball-stops-dead
+  title: "Which Outcome Is Possible?"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Testing for an elastic collision"
+  rating: 1470
+  responseSkills: { reasoning: 1470 }
+  stem: |
+    A steel ball moving at speed $u$ hits an identical steel ball at rest, head-on. The collision is elastic. Which are the velocities of the first and the second ball after the collision?
+  parts:
+    - id: a
+      options:
+        - { id: share, text: '$\frac{1}{2}u$ and $\frac{1}{2}u$' }
+        - { id: swap, text: '$0$ and $u$' }
+        - { id: back, text: '$-u$ and $2u$' }
+        - { id: third, text: '$\frac{1}{3}u$ and $\frac{2}{3}u$' }
+      answer: { type: mcq, key: swap }
+  solution: |
+    Let each mass be $m$. The momentum before is $mu$ and the kinetic energy is $\frac{1}{2}mu^2$. Test both for every option.
+
+    All four options give a total momentum of $mu$, so momentum doesn't decide it. The kinetic energies, in units of $\frac{1}{2}mu^2$, are
+
+    - $\frac{1}{2}u$ and $\frac{1}{2}u$: $\frac{1}{4} + \frac{1}{4} = \frac{1}{2}$. Energy is lost.
+    - $0$ and $u$: $0 + 1 = 1$. This is the same as before.
+    - $-u$ and $2u$: $1 + 4 = 5$. This would need energy from nowhere.
+    - $\frac{1}{3}u$ and $\frac{2}{3}u$: $\frac{1}{9} + \frac{4}{9} = \frac{5}{9}$. Energy is lost.
+
+    Only **$0$ and $u$** conserves both. The first ball stops and the second moves off with its velocity.
+
+- id: phys.energy.collisions.spring-pushes-trolleys
+  title: "Energy Stored Between Two Trolleys"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1480
+  responseSkills: { calculation: 1460, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { a: '0.600', v: '1.80', b: '0.900', w: '1.2', wr: '1.20', key: '1.62', r: '1.62' }
+    - { a: '0.750', v: '2.40', b: '1.25', w: '1.44', wr: '1.44', key: '3.456', r: '3.46' }
+    - { a: '1.20', v: '1.20', b: '0.800', w: '1.8', wr: '1.80', key: '2.16', r: '2.16' }
+  stem: |
+    Two trolleys, P and Q, are at rest on a smooth, level track with a squashed spring between them. The spring is released and pushes them apart. P has a mass of {{a}} kg and moves off at ${{v}}\ \text{m s}^{-1}$. Q has a mass of {{b}} kg. All of the energy stored in the spring becomes kinetic energy. Calculate this energy.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The total momentum is zero, so the momenta of P and Q have the same magnitude:
+
+    $${{a}} \times {{v}} = {{b}}v_Q, \qquad v_Q = {{wr}}\ \text{m s}^{-1}$$
+
+    The energy of the spring is the total kinetic energy:
+
+    $$E = \tfrac{1}{2} \times {{a}} \times {{v}}^2 + \tfrac{1}{2} \times {{b}} \times {{wr}}^2 = {{r}}\ \text{J}$$
+
+    Kinetic energies add even though the trolleys move in opposite directions.
+  verify: |
+    def answers(a, v, b, **k):
+        p = Rational(a) * Rational(v)
+        return {"a": p**2 / (2 * Rational(a)) + p**2 / (2 * Rational(b))}
+
+- id: phys.energy.collisions.air-track-table
+  title: "Three Collisions on an Air Track"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Testing for an elastic collision"
+  rating: 1500
+  responseSkills: { calculation: 1470, reading: 1490, reasoning: 1500 }
+  requiresCalculator: true
+  stem: |
+    In each trial, glider A, of mass 0.200 kg, moves at $0.600\ \text{m s}^{-1}$ and hits glider B, of mass 0.400 kg, at rest. Positive velocities are in the initial direction of A.
+
+    | Trial | Velocity of A after ($\text{m s}^{-1}$) | Velocity of B after ($\text{m s}^{-1}$) |
+    |---|---|---|
+    | 1 | $-0.200$ | $0.400$ |
+    | 2 | $0$ | $0.300$ |
+    | 3 | $-0.300$ | $0.550$ |
+  parts:
+    - id: a
+      prompt: Which trial is an elastic collision?
+      rating: 1480
+      options:
+        - { id: one, text: 'Trial 1' }
+        - { id: two, text: 'Trial 2' }
+        - { id: three, text: 'Trial 3' }
+      answer: { type: mcq, key: one }
+    - id: b
+      prompt: One trial must contain an error in measurement. Which one?
+      rating: 1500
+      options:
+        - { id: one, text: 'Trial 1' }
+        - { id: two, text: 'Trial 2' }
+        - { id: three, text: 'Trial 3' }
+      answer: { type: mcq, key: three }
+    - id: c
+      prompt: Calculate the kinetic energy lost in Trial 2.
+      rating: 1420
+      answer: { type: numeric, key: '0.018', sigFigs: 3, unit: J, anyUnit: true }
+  solution: |
+    Before each collision, the momentum is $0.200 \times 0.600 = 0.120\ \text{kg m s}^{-1}$ and the kinetic energy is $\frac{1}{2} \times 0.200 \times 0.600^2 = 0.0360$ J. After each collision:
+
+    | Trial | Momentum ($\text{kg m s}^{-1}$) | Kinetic energy (J) |
+    |---|---|---|
+    | 1 | $-0.040 + 0.160 = 0.120$ | $0.0040 + 0.0320 = 0.0360$ |
+    | 2 | $0 + 0.120 = 0.120$ | $0 + 0.0180 = 0.0180$ |
+    | 3 | $-0.060 + 0.220 = 0.160$ | $0.0090 + 0.0605 = 0.0695$ |
+
+    **(a)** In **Trial 1**, the kinetic energy doesn't change, so this collision is elastic.
+
+    **(b)** In **Trial 3**, the momentum isn't conserved. The kinetic energy also rises, although nothing supplied any energy. So a measurement must be wrong.
+
+    **(c)** In Trial 2, the loss is $0.0360 - 0.0180 = 0.0180$ J.
+  verify: |
+    def answers(**k):
+        A, B, u = Rational("0.2"), Rational("0.4"), Rational("0.6")
+        rows = {"one": ("-0.2", "0.4"), "two": ("0", "0.3"), "three": ("-0.3", "0.55")}
+        p = lambda v, w: A * Rational(v) + B * Rational(w)
+        E = lambda v, w: A * Rational(v)**2 / 2 + B * Rational(w)**2 / 2
+        E0 = A * u**2 / 2
+        return {"a": [n for n, r in rows.items() if p(*r) == A * u and E(*r) == E0][0],
+                "b": [n for n, r in rows.items() if p(*r) != A * u][0], "c": E0 - E(*rows["two"])}
+
+- id: phys.energy.collisions.pellet-into-a-block
+  title: "Finding the Speed of a Pellet"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1540
+  responseSkills: { calculation: 1510, reasoning: 1540 }
+  requiresCalculator: true
+  variants:
+    - { m: '5.20', M: '0.850', h: '0.0940', V: '1.357', t: '0.8552', kg: '0.00520', key: '223.2319', r: '223' }
+    - { m: '4.50', M: '0.620', h: '0.121', V: '1.540', t: '0.6245', kg: '0.00450', key: '213.7178', r: '214' }
+    - { m: '8.00', M: '1.45', h: '0.0750', V: '1.212', t: '1.458', kg: '0.00800', key: '220.9664', r: '221' }
+  stem: |
+    A block of mass {{M}} kg hangs at rest from long, light strings. A pellet of mass {{m}} g is fired horizontally into the block and stays in it. The block swings up through a height of {{h}} m. Calculate the speed of the pellet before it hits the block.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    There are two stages, and each needs a different law.
+
+    **The swing.** No energy is lost after the collision, so the kinetic energy becomes potential energy:
+
+    $$V = \sqrt{2gh} = \sqrt{2 \times 9.80 \times {{h}} } = {{V}}\ \text{m s}^{-1}$$
+
+    **The collision.** Kinetic energy is lost here, so use momentum:
+
+    $${{kg}}u = {{t}} \times {{V}}, \qquad u = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(m, M, h, **k):
+        V, u = symbols("V u", positive=True)
+        m, M = Rational(m) / 1000, Rational(M)
+        speed = solve((m + M) * V**2 / 2 - (m + M) * Rational("9.8") * Rational(h), V)[0]
+        return {"a": N(solve(m * u - (m + M) * speed, u)[0], 15)}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.energy.collisions.firework-shares-energy
+  title: "Sharing the Energy of an Explosion"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1570
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  requiresCalculator: true
+  variants:
+    - { a: '2.00', b: '3.00', E: '450', key: '16.43168', r: '16.4', q: '0.6667', c: '1.667' }
+    - { a: '1.50', b: '2.50', E: '320', key: '16.32993', r: '16.3', q: '0.6000', c: '1.200' }
+    - { a: '4.00', b: '5.00', E: '720', key: '14.14214', r: '14.1', q: '0.8000', c: '3.600' }
+  stem: |
+    An object at rest explodes into two pieces of mass {{a}} kg and {{b}} kg. The pieces have a total kinetic energy of {{E}} J. Calculate the speed of the {{a}} kg piece just after the explosion.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Let the {{a}} kg piece have a speed $v$ and the other piece a speed $w$.
+
+    **Momentum.** The total is zero, so
+
+    $${{a}}v = {{b}}w, \qquad w = {{q}}v.$$
+
+    **Energy.** Put this into the total kinetic energy:
+
+    $$\tfrac{1}{2} \times {{a}}v^2 + \tfrac{1}{2} \times {{b}}({{q}}v)^2 = {{E}}$$
+
+    $${{c}}v^2 = {{E}}, \qquad v = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(a, b, E, **k):
+        p = symbols("p", positive=True)
+        a, b = Rational(a), Rational(b)
+        s = solve(p**2 / (2 * a) + p**2 / (2 * b) - Rational(E), p)[0]
+        return {"a": N(s / a, 15)}
+
+- id: phys.energy.collisions.mass-ratio-from-loss
+  title: "How Heavy Was the Second Trolley?"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Kinetic energy lost"
+  rating: 1600
+  responseSkills: { calculation: 1570, reasoning: 1600 }
+  requiresCalculator: true
+  variants:
+    - { m: '1.20', p: '60.0', f: '0.400', key: '1.8', r: '1.80', t: '3.00' }
+    - { m: '0.900', p: '25.0', f: '0.750', key: '0.3', r: '0.300', t: '1.20' }
+    - { m: '1.40', p: '30.0', f: '0.700', key: '0.6', r: '0.600', t: '2.00' }
+  stem: |
+    A trolley of mass {{m}} kg hits a second trolley at rest on a smooth, level track. They stick together, and {{p}}% of the kinetic energy is lost. Calculate the mass of the second trolley.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The speed isn't given, so call it $u$, and let $M$ be the total mass of the two trolleys.
+
+    **Momentum:** ${{m}}u = Mv$, so $v = \dfrac{ {{m}}u}{M}$.
+
+    **Kinetic energy:** a fraction of {{f}} is left.
+
+    $$\tfrac{1}{2}Mv^2 = {{f}} \times \tfrac{1}{2} \times {{m}}u^2$$
+
+    Put in $v$. The left side becomes $\dfrac{ {{m}}^2u^2}{2M}$, and $u^2$ cancels:
+
+    $$\frac{ {{m}} }{M} = {{f}}, \qquad M = {{t}}\ \text{kg}$$
+
+    The second trolley has a mass of ${{t}} - {{m}} = {{r}}$ kg.
+  verify: |
+    def answers(m, p, **k):
+        x, u = symbols("x u", positive=True)
+        m = Rational(m)
+        v = m * u / (m + x)
+        left = (m + x) * v**2 / (m * u**2)
+        return {"a": solve(simplify(left) - 1 + Rational(p) / 100, x)[0]}
+
+- id: phys.energy.collisions.elastic-from-both-laws
+  title: "Two Laws, Two Unknown Speeds"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1630
+  responseSkills: { calculation: 1610, reasoning: 1630 }
+  requiresCalculator: true
+  variants:
+    - { a: '3.00', b: '1.00', u: '4.00', q: '3', p: '12', V: '2', Vr: '2.00', W: '6', Wr: '6.00' }
+    - { a: '4.00', b: '1.00', u: '5.00', q: '4', p: '20', V: '3', Vr: '3.00', W: '8', Wr: '8.00' }
+    - { a: '3.00', b: '2.00', u: '6.00', q: '1.5', p: '9', V: '1.2', Vr: '1.20', W: '7.2', Wr: '7.20' }
+  stem: |
+    A ball of mass {{a}} kg moves at ${{u}}\ \text{m s}^{-1}$ on a smooth, level surface and hits a ball of mass {{b}} kg at rest, head-on. The collision is elastic.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the {{a}} kg ball after the collision.
+      answer: { type: numeric, key: '{{V}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the speed of the {{b}} kg ball after the collision.
+      rating: 1610
+      answer: { type: numeric, key: '{{W}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    Let the velocities after the collision be $v$ for the {{a}} kg ball and $w$ for the {{b}} kg ball.
+
+    - Momentum: ${{a}} \times {{u}} = {{a}}v + {{b}}w$, so $w = {{p}} - {{q}}v$.
+    - Kinetic energy: $\frac{1}{2} \times {{a}} \times {{u}}^2 = \frac{1}{2} \times {{a}}v^2 + \frac{1}{2} \times {{b}}w^2$.
+
+    Solve the two equations together on a calculator. There are two solutions:
+
+    - $v = {{u}}$ and $w = 0$. This is the motion *before* the collision, so reject it.
+    - $v = {{Vr}}$ and $w = {{Wr}}$.
+
+    **(a)** ${{Vr}}\ \text{m s}^{-1}$
+
+    **(b)** ${{Wr}}\ \text{m s}^{-1}$
+  verify: |
+    def answers(a, b, u, **k):
+        v, w = symbols("v w")
+        a, b, u = Rational(a), Rational(b), Rational(u)
+        found = solve([a * u - a * v - b * w, a * u**2 - a * v**2 - b * w**2], [v, w], dict=True)
+        s = [x for x in found if x[w] != 0]
+        assert len(s) == 1
+        return {"a": s[0][v], "b": s[0][w]}
+
+- id: phys.energy.collisions.clay-pendulums
+  title: "Two Lumps of Clay Swing Up"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1580
+  responseSkills: { calculation: 1550, reasoning: 1580 }
+  requiresCalculator: true
+  variants:
+    - { a: '0.300', b: '0.450', h: '0.500', s: '0.750', q: '0.400', key: '0.08', r: '0.0800' }
+    - { a: '0.400', b: '0.100', h: '0.350', s: '0.500', q: '0.800', key: '0.224', r: '0.224' }
+    - { a: '0.210', b: '0.140', h: '0.620', s: '0.350', q: '0.600', key: '0.2232', r: '0.223' }
+  stem: |
+    Two lumps of clay hang side by side on strings of equal length. Lump P has a mass of {{a}} kg and lump Q has a mass of {{b}} kg. P is pulled aside until it is {{h}} m higher than Q, with its string tight, and released from rest. It hits Q, and they stick together. Calculate the height to which they rise.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    There are three stages. Keep the letters as long as possible.
+
+    1. **P swings down.** Energy is conserved, so $u^2 = 2g \times {{h}}$.
+    2. **The collision.** Momentum is conserved: ${{a}}u = {{s}}v$, so $v = {{q}}u$.
+    3. **Both swing up.** Energy is conserved again: $v^2 = 2gH$.
+
+    So
+
+    $$H = \frac{v^2}{2g} = {{q}}^2 \times \frac{u^2}{2g} = {{q}}^2 \times {{h}} = {{r}}\ \text{m}$$
+
+    to 3 significant figures. Energy isn't conserved from start to finish, because some is lost in the collision.
+  verify: |
+    def answers(a, b, h, **k):
+        g = Rational("9.8")
+        a, b = Rational(a), Rational(b)
+        u = sqrt(2 * g * Rational(h))
+        v = a * u / (a + b)
+        return {"a": simplify(v**2 / (2 * g))}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.energy.collisions.ball-meets-a-truck
+  title: "A Ball Meets an Oncoming Truck"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1710
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    A rubber ball moves horizontally at $20.0\ \text{m s}^{-1}$ toward a truck, and the truck moves toward the ball at $15.0\ \text{m s}^{-1}$. The ball bounces straight back off the flat front of the truck in an elastic collision. The truck is so heavy that its velocity doesn't change. Consider the collision as the truck driver sees it, and calculate the speed of the ball relative to the ground after the collision.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '50', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    **As the driver sees it.** The truck is at rest, and the ball arrives at $20.0 + 15.0 = 35.0\ \text{m s}^{-1}$. For the driver, this is a ball that hits a wall at rest. The collision is elastic, and the truck keeps no kinetic energy, so the ball leaves with the same speed: $35.0\ \text{m s}^{-1}$ away from the truck.
+
+    **As seen from the ground.** The truck itself moves in this direction at $15.0\ \text{m s}^{-1}$, so the ball moves at
+
+    $$35.0 + 15.0 = 50.0\ \text{m s}^{-1}.$$
+
+    The ball gains kinetic energy. It comes from the truck, which slows down by an amount too small to notice.
+  verify: |
+    def answers(**k):
+        # Take the limit of a very heavy truck in the exact elastic collision.
+        M, v, w = symbols("M v w")
+        found = solve([-20 + 15 * M - v - M * w, 400 + 225 * M - v**2 - M * w**2], [v, w], dict=True)
+        after = [s for s in found if simplify(s[v] + 20) != 0][0]
+        return {"a": limit(after[v], M, oo)}
+
+- id: phys.energy.collisions.relative-speed-reversed
+  title: "The Speed of Approach Comes Back"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Testing for an elastic collision"
+  rating: 1750
+  responseSkills: { proof: 1750, reasoning: 1740 }
+  stem: |
+    Two objects with masses $m_1$ and $m_2$ move along a line with velocities $u_1$ and $u_2$. They have an elastic collision and then move along the same line with velocities $v_1$ and $v_2$.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that $u_1 - u_2 = v_2 - v_1$. Begin by writing each conservation law with the terms for $m_1$ on one side and the terms for $m_2$ on the other.
+      rubric:
+        criteria:
+          - { id: momentum, description: "Writes conservation of momentum as m₁(u₁ − v₁) = m₂(v₂ − u₂)", points: 1, dimension: proof }
+          - { id: energy, description: "Writes conservation of kinetic energy as m₁(u₁² − v₁²) = m₂(v₂² − u₂²)", points: 1, dimension: proof }
+          - { id: factor, description: "Factors the differences of two squares", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides the equations to get u₁ + v₁ = v₂ + u₂, and notes that this is allowed because the velocities change in the collision (u₁ ≠ v₁)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Rearranges to u₁ − u₂ = v₂ − v₁", points: 1, dimension: proof }
+  solution: |
+    **Momentum** is conserved:
+
+    $$m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2, \qquad m_1(u_1 - v_1) = m_2(v_2 - u_2) \qquad (1)$$
+
+    **Kinetic energy** is conserved, because the collision is elastic. Multiply by 2 and collect the terms:
+
+    $$m_1(u_1^2 - v_1^2) = m_2(v_2^2 - u_2^2)$$
+
+    Each side is a difference of two squares:
+
+    $$m_1(u_1 - v_1)(u_1 + v_1) = m_2(v_2 - u_2)(v_2 + u_2) \qquad (2)$$
+
+    The objects collide, so their velocities change and $u_1 - v_1 \neq 0$. By (1), $m_2(v_2 - u_2)$ isn't zero either. So we can divide (2) by (1):
+
+    $$u_1 + v_1 = v_2 + u_2$$
+
+    Rearrange:
+
+    $$u_1 - u_2 = v_2 - v_1$$
+
+    The left side is how fast the objects approach each other, and the right side is how fast they separate. In an elastic collision the two are equal, whatever the masses.
+
+- id: phys.energy.collisions.best-target-mass
+  title: "The Best Target for Giving Away Energy"
+  skills: { primary: phys.energy.collisions }
+  subsection: "Using momentum and energy together"
+  rating: 1780
+  responseSkills: { proof: 1780, reasoning: 1770, calculation: 1700 }
+  requiresCalculator: true
+  stem: |
+    A particle of mass $m$ hits a particle of mass $M$ at rest, head-on, in an elastic collision. The first particle has an initial velocity $u$. It can be shown that the second particle moves off with a velocity of
+
+    $$w = \frac{2mu}{m + M}.$$
+  parts:
+    - id: a
+      marks: 2
+      prompt: Show that the fraction of the kinetic energy passed to the second particle is $\dfrac{4mM}{(m + M)^2}$.
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: ratio, description: "Writes the fraction as the final kinetic energy of M over the initial kinetic energy of m", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Substitutes w and simplifies to the given result", points: 1, dimension: reasoning }
+    - id: b
+      marks: 3
+      prompt: Prove that this fraction is less than 1 unless the masses are equal.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the numerator with the denominator, e.g. considers (m + M)² − 4mM", points: 1, dimension: proof }
+          - { id: square, description: "Shows that the difference is (m − M)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the difference is positive when m ≠ M, so the fraction is less than 1, and equals 1 only when m = M", points: 1, dimension: proof }
+    - id: c
+      prompt: A neutron hits a carbon atom at rest in this way. The carbon atom has 12 times the mass of the neutron. Calculate the percentage of its kinetic energy that the neutron passes on.
+      rating: 1480
+      answer: { type: numeric, key: '28.40237', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    **(a)** The second particle has a kinetic energy of $\frac{1}{2}Mw^2$, and the first had $\frac{1}{2}mu^2$. The fraction is
+
+    $$\frac{\frac{1}{2}Mw^2}{\frac{1}{2}mu^2} = \frac{M}{mu^2} \times \frac{4m^2u^2}{(m + M)^2} = \frac{4mM}{(m + M)^2}.$$
+
+    **(b)** Compare the denominator with the numerator by subtracting:
+
+    $$(m + M)^2 - 4mM = m^2 - 2mM + M^2 = (m - M)^2$$
+
+    If $m \neq M$, this square is positive, so the denominator is larger than the numerator and the fraction is less than 1. If $m = M$, the difference is zero and the fraction is exactly 1.
+
+    So the first particle gives away *all* of its kinetic energy only to a particle of its own mass.
+
+    **(c)** With $M = 12m$,
+
+    $$\frac{4 \times 12}{13^2} \times 100\% = 28.4\%.$$
+  verify: |
+    def answers(**k):
+        v, w = symbols("v w")
+        found = solve([1 - v - 12 * w, 1 - v**2 - 12 * w**2], [v, w], dict=True)
+        s = [x for x in found if x[w] != 0][0]
+        return {"c": 100 * 12 * s[w]**2}

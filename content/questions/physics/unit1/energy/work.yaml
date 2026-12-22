@@ -1,0 +1,553 @@
+# Work (1.2.3).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.energy.work.pushing-a-trolley
+  title: "Work Done by a Horizontal Push"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1080
+  responseSkills: { calculation: 1060 }
+  requiresCalculator: true
+  variants:
+    - { F: '42.0', s: '6.50', key: '273', r: '273' }
+    - { F: '185', s: '3.20', key: '592', r: '592' }
+    - { F: '7.80', s: '24.0', key: '187.2', r: '187' }
+  stem: |
+    A horizontal force of {{F}} N pushes an object {{s}} m along a level floor in the direction of the force. Calculate the work done by the force.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true }
+  solution: |
+    $$W = Fs = {{F}} \times {{s}} = {{r}}\ \text{J}$$
+  verify: |
+    def answers(F, s, **k):
+        return {"a": Rational(F) * Rational(s)}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.energy.work.waiter-with-a-tray
+  title: "The Waiter and the Tray"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1280
+  responseSkills: { reasoning: 1280 }
+  stem: |
+    A waiter holds a tray of weight 20 N level and walks 10 m across a room at a constant velocity. How much work does the upward force of the waiter's hand do on the tray?
+  parts:
+    - id: a
+      options:
+        - { id: zero, text: '0' }
+        - { id: two, text: '2 J' }
+        - { id: hundred, text: '100 J' }
+        - { id: twohundred, text: '200 J' }
+      answer: { type: mcq, key: zero }
+  solution: |
+    The force is upward and the displacement is horizontal, so the angle between them is $90^\circ$.
+
+    $$W = Fs\cos 90^\circ = \mathbf{0}$$
+
+    The height and the speed of the tray don't change, so its energy doesn't change either.
+
+- id: phys.energy.work.wagon-handle
+  title: "Pulling a Wagon by Its Handle"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1270
+  responseSkills: { calculation: 1250 }
+  requiresCalculator: true
+  variants:
+    - { F: '65.0', t: '35.0', s: '18.0', key: '958.4079', r: '958' }
+    - { F: '48.0', t: '28.0', s: '25.0', key: '1059.537', r: '1060' }
+    - { F: '92.0', t: '41.0', s: '12.5', key: '867.916', r: '868' }
+  stem: |
+    A child pulls a wagon {{s}} m along level ground with a force of {{F}} N. The handle is at {{t}}° above the horizontal. Calculate the work done by the child on the wagon.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true }
+  solution: |
+    Only the component of the force along the displacement does work:
+
+    $$W = Fs\cos\theta = {{F}} \times {{s}} \times \cos {{t}}^\circ = {{r}}\ \text{J}$$
+  verify: |
+    def answers(F, t, s, **k):
+        th = Rational(t) * pi / 180
+        force = Rational(F) * Matrix([cos(th), sin(th)])
+        return {"a": N(force.dot(Matrix([Rational(s), 0])), 15)}
+
+- id: phys.energy.work.force-from-speed-change
+  title: "Force From a Change in Speed"
+  skills: { primary: phys.energy.work }
+  subsection: "Work and energy change"
+  rating: 1340
+  responseSkills: { calculation: 1320 }
+  requiresCalculator: true
+  variants:
+    - { m: '32.0', u: '1.20', v: '3.40', s: '4.50', W: '161.9', key: '35.98222', r: '36.0' }
+    - { m: '1250', u: '8.00', v: '14.0', s: '52.0', W: '82500', key: '1586.538', r: '1590' }
+    - { m: '6.40', u: '2.50', v: '7.10', s: '3.80', W: '141.3', key: '37.18737', r: '37.2' }
+  stem: |
+    A constant net force speeds up an object of mass {{m}} kg from ${{u}}\ \text{m s}^{-1}$ to ${{v}}\ \text{m s}^{-1}$ over a distance of {{s}} m. Calculate the net force.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The work done by the net force equals the change in kinetic energy:
+
+    $$W = \tfrac{1}{2} \times {{m}} \times ({{v}}^2 - {{u}}^2) = {{W}}\ \text{J}$$
+
+    $$F = \frac{W}{s} = \frac{ {{W}} }{ {{s}} } = {{r}}\ \text{N}$$
+  verify: |
+    def answers(m, u, v, s, **k):
+        # From the equations of motion.
+        a = (Rational(v)**2 - Rational(u)**2) / (2 * Rational(s))
+        return {"a": Rational(m) * a}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.energy.work.braking-distance-doubles
+  title: "Why Speed Limits Matter"
+  skills: { primary: phys.energy.work }
+  subsection: "Work and energy change"
+  rating: 1420
+  responseSkills: { reasoning: 1420, clarity: 1380 }
+  stem: |
+    A driver says, "If I drive at $100\ \text{km h}^{-1}$ instead of $50\ \text{km h}^{-1}$, my car needs twice the distance to brake to a stop."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Use work and energy to show that the driver is wrong. Assume the same braking force.
+      rubric:
+        criteria:
+          - { id: work, description: "States that the work done by the braking force equals the kinetic energy that has to be removed: Fs = ½mv²", points: 1, dimension: reasoning }
+          - { id: square, description: "Uses the fact that kinetic energy is proportional to the square of the speed, so twice the speed gives four times the kinetic energy", points: 1, dimension: reasoning }
+          - { id: distance, description: "Concludes that with the same force and mass, the braking distance is four times as large", points: 1, dimension: reasoning }
+          - { id: clear, description: "Sets the argument out in a clear order from work, to energy, to distance", points: 1, dimension: clarity }
+  solution: |
+    To stop the car, the braking force $F$ has to do work equal to the kinetic energy of the car:
+
+    $$Fs = \tfrac{1}{2}mv^2, \qquad s = \frac{mv^2}{2F}$$
+
+    The mass and the braking force are the same at both speeds, so the braking distance is proportional to the **square** of the speed.
+
+    At twice the speed, the car has $2^2 = 4$ times the kinetic energy. The same force has to do four times the work, so it needs **four times the distance**, not twice.
+
+- id: phys.energy.work.box-against-friction
+  title: "Where Does the Work Go?"
+  skills: { primary: phys.energy.work }
+  subsection: "Work against friction"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { m: '24.0', P: '130', f: '85.0', s: '5.20', W: '676', H: '442', hr: '442', n: '45.0', K: '234', key: '4.41588', r: '4.42' }
+    - { m: '38.0', P: '210', f: '148', s: '3.60', W: '756', H: '532.8', hr: '533', n: '62.0', K: '223', key: '3.427443', r: '3.43' }
+    - { m: '15.5', P: '74.0', f: '46.0', s: '7.50', W: '555', H: '345', hr: '345', n: '28.0', K: '210', key: '5.205456', r: '5.21' }
+  stem: |
+    A box of mass {{m}} kg is at rest on a level floor. A horizontal force of {{P}} N pushes it {{s}} m against a friction force of {{f}} N.
+  parts:
+    - id: a
+      prompt: Calculate the energy transferred to heat by friction.
+      rating: 1370
+      answer: { type: numeric, key: '{{H}}', sigFigs: 3, unit: J, anyUnit: true }
+    - id: b
+      prompt: Calculate the speed of the box after the {{s}} m.
+      rating: 1430
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** This is the work done against friction:
+
+    $$W = {{f}} \times {{s}} = {{hr}}\ \text{J}$$
+
+    **(b)** The rest of the work done by the push becomes kinetic energy:
+
+    $$E_k = ({{P}} - {{f}}) \times {{s}} = {{K}}\ \text{J}$$
+
+    $$v = \sqrt{\frac{2E_k}{m} } = \sqrt{\frac{2 \times {{K}} }{ {{m}} } } = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(m, P, f, s, **k):
+        a = (Rational(P) - Rational(f)) / Rational(m)
+        return {"a": Rational(f) * Rational(s), "b": N(sqrt(2 * a * Rational(s)), 15)}
+
+- id: phys.energy.work.crate-up-a-ramp
+  title: "Straight Up, or Up the Ramp?"
+  skills: { primary: phys.energy.work }
+  subsection: "Work against friction"
+  rating: 1460
+  responseSkills: { calculation: 1440, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { m: '55.0', h: '1.20', L: '4.80', f: '95.0', p: '646.8', q: '456', key: '1102.8', r: '1100', F: '229.75', Fr: '230', w: '539' }
+    - { m: '82.0', h: '0.900', L: '3.60', f: '130', p: '723.2', q: '468', key: '1191.24', r: '1190', F: '330.9', Fr: '331', w: '804' }
+    - { m: '40.0', h: '1.50', L: '5.00', f: '72.0', p: '588.0', q: '360', key: '948', r: '948', F: '189.6', Fr: '190', w: '392' }
+  stem: |
+    A crate of mass {{m}} kg is pushed at a constant velocity up a ramp {{L}} m long onto a platform {{h}} m high. The push is parallel to the ramp, and friction is {{f}} N.
+  parts:
+    - id: a
+      prompt: Calculate the work done by the push.
+      rating: 1440
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the push.
+      rating: 1460
+      answer: { type: numeric, key: '{{F}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The velocity is constant, so the kinetic energy doesn't change. The work done by the push goes into two places:
+
+    - potential energy: $mgh = {{m}} \times 9.80 \times {{h}} = {{p}}$ J
+    - heat from friction: ${{f}} \times {{L}} = {{q}}$ J
+
+    The total is ${{p}} + {{q}} = {{r}}$ J to 3 significant figures ({{key}} J before rounding).
+
+    **(b)** The push acts along the {{L}} m of the ramp:
+
+    $$F = \frac{W}{s} = \frac{ {{key}} }{ {{L}} } = {{Fr}}\ \text{N}$$
+
+    Lifting the crate straight up needs less work, but a larger force of {{w}} N.
+  verify: |
+    def answers(m, h, L, f, **k):
+        m, h, L, f = (Rational(x) for x in (m, h, L, f))
+        push = m * Rational("9.8") * h / L + f
+        return {"a": push * L, "b": push}
+
+- id: phys.energy.work.force-distance-graph
+  title: "Work From a Graph"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1470
+  responseSkills: { calculation: 1440, reading: 1470, reasoning: 1440 }
+  requiresCalculator: true
+  stem: |
+    A net force acts on a 0.500 kg cart along a straight track. The cart starts from rest, and the force is always in its direction of motion. The graph shows how the force changes with the distance traveled.
+
+    ```diagram
+    view: [-0.8, 6.8, -0.7, 5]
+    width: 340
+    grid: true
+    axes: { x: 's\ (\text{m})', y: 'F\ (\text{N})', ticks: 1 }
+    alt: The force is 4 newtons from 0 to 2 meters, then falls in a straight line to 0 at 6 meters.
+    draw:
+      - { type: segment, from: [0, 4], to: [2, 4], color: accent }
+      - { type: segment, from: [2, 4], to: [6, 0], color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the speed of the cart at $s = 6$ m.
+      rating: 1460
+      answer: { type: numeric, key: '8', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the speed of the cart at $s = 4$ m.
+      rating: 1470
+      answer: { type: numeric, key: '7.483315', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The work done is the area under a graph of force against distance.
+
+    **(a)** Up to 6 m, the area is a rectangle and a triangle:
+
+    $$W = 4 \times 2 + \tfrac{1}{2} \times 4 \times 4 = 16\ \text{J}$$
+
+    This is the kinetic energy, so $v = \sqrt{\dfrac{2 \times 16}{0.500} } = 8.00\ \text{m s}^{-1}$.
+
+    **(b)** At 4 m the force is 2 N. The area is a rectangle and a trapezium:
+
+    $$W = 4 \times 2 + \tfrac{1}{2}(4 + 2) \times 2 = 14\ \text{J}$$
+
+    $$v = \sqrt{\frac{2 \times 14}{0.500} } = 7.48\ \text{m s}^{-1}$$
+  verify: |
+    def answers(**k):
+        x = symbols("x")
+        W = lambda s: 8 + integrate(6 - x, (x, 2, s))
+        return {"a": sqrt(2 * W(6) / Rational(1, 2)), "b": N(sqrt(2 * W(4) / Rational(1, 2)), 15)}
+
+- id: phys.energy.work.lowering-a-box
+  title: "Lowering a Heavy Box"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1430
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A person lowers a heavy box from a shelf to the floor at a constant velocity. Select every correct statement about the box on the way down.
+  parts:
+    - id: a
+      options:
+        - { id: gravity, text: 'Its weight does positive work' }
+        - { id: person, text: 'The upward force of the person does negative work' }
+        - { id: total, text: 'The total work done on it is zero' }
+        - { id: none, text: 'The person does no work, because the velocity is constant' }
+        - { id: kinetic, text: 'Its kinetic energy increases' }
+      answer: { type: multi-select, key: [gravity, person, total] }
+  solution: |
+    - The weight is downward, in the direction of motion, so it does **positive** work. Correct.
+    - The force of the person is upward, opposite to the motion, so it does **negative** work. It takes energy away from the box. Correct.
+    - The two forces are equal and opposite, so the total work is **zero**. Correct.
+    - Constant velocity means that the *net* force does no work. Each force on its own still does. Wrong.
+    - The speed is constant, so the kinetic energy is too. Wrong.
+
+- id: phys.energy.work.friction-from-two-stops
+  title: "Testing Work Against Friction"
+  skills: { primary: phys.energy.work }
+  subsection: "Work against friction"
+  rating: 1510
+  responseSkills: { calculation: 1480, reading: 1490, reasoning: 1510, precision: 1490 }
+  requiresCalculator: true
+  stem: |
+    Students launch a 0.250 kg block along a level bench at different speeds and measure how far it slides before it stops.
+
+    | Launch speed ($\text{m s}^{-1}$) | Distance (m) |
+    |---|---|
+    | 1.00 | 0.170 |
+    | 1.50 | 0.383 |
+    | 2.00 | 0.680 |
+  parts:
+    - id: a
+      prompt: Calculate the friction on the block, using the last row.
+      rating: 1420
+      answer: { type: numeric, key: '0.7352941', sigFigs: 3, unit: N, anyUnit: true }
+    - id: b
+      marks: 3
+      prompt: The students suggest that friction doesn't depend on the speed. Evaluate this suggestion using all of the data.
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: method, description: "Uses all three rows in a valid test, e.g. the friction from each row, or the ratio of distance to speed squared", points: 1, dimension: reading }
+          - { id: values, description: "Finds that the values agree, e.g. 0.735 N, 0.734 N and 0.735 N (or s/v² = 0.170 each time)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the data support the suggestion for speeds up to 2.00 m/s, and doesn't claim more than this", points: 1, dimension: precision }
+  solution: |
+    **(a)** The work done against friction equals the kinetic energy lost:
+
+    $$Fs = \tfrac{1}{2}mv^2, \qquad F = \frac{\frac{1}{2} \times 0.250 \times 2.00^2}{0.680} = 0.735\ \text{N}$$
+
+    **(b)** Do the same for the other rows:
+
+    - $1.00\ \text{m s}^{-1}$: $F = \dfrac{0.125}{0.170} = 0.735$ N
+    - $1.50\ \text{m s}^{-1}$: $F = \dfrac{0.2813}{0.383} = 0.734$ N
+
+    The three values agree to within 0.2%. So the data **support** the suggestion that friction is constant. They cover only launch speeds from 1.00 to $2.00\ \text{m s}^{-1}$, so they say nothing about higher speeds.
+  verify: |
+    def answers(**k):
+        F = lambda v, s: Rational("0.25") * Rational(v)**2 / 2 / Rational(s)
+        all3 = [F(*r) for r in (("1", "0.17"), ("1.5", "0.383"), ("2", "0.68"))]
+        assert max(all3) / min(all3) < 1.002
+        return {"a": all3[2]}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.energy.work.hammer-and-nail
+  title: "A Falling Weight Drives In a Post"
+  skills: { primary: phys.energy.work }
+  subsection: "Work and energy change"
+  rating: 1570
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  requiresCalculator: true
+  variants:
+    - { m: '85.0', h: '2.40', d: '0.0650', W: '833', t: '2.465', key: '31.58992', r: '31.6' }
+    - { m: '120', h: '1.80', d: '0.0480', W: '1176', t: '1.848', key: '45.276', r: '45.3' }
+    - { m: '65.0', h: '3.10', d: '0.0820', W: '637', t: '3.182', key: '24.71871', r: '24.7' }
+  stem: |
+    A steel weight of mass {{m}} kg falls {{h}} m from rest onto the top of a light post. It stays on the post and pushes it {{d}} m into the ground. Calculate the average resistance force of the ground on the post.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kN, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Compare the moment of release with the moment when everything has stopped. The kinetic energy is zero at both.
+
+    The weight keeps losing potential energy while the post moves, so it falls ${{h}} + {{d}} = {{t}}$ m in total. The work done against the ground equals all of this energy:
+
+    $$F \times {{d}} = {{m}} \times 9.80 \times {{t}}$$
+
+    $$F = {{r}} \times 10^3\ \text{N} = {{r}}\ \text{kN}$$
+  verify: |
+    def answers(m, h, d, **k):
+        # From the motion: speed on landing, then the net force that stops the weight.
+        g, m, h, d = Rational("9.8"), Rational(m), Rational(h), Rational(d)
+        a = 2 * g * h / (2 * d)
+        return {"a": m * (g + a) / 1000}
+
+- id: phys.energy.work.ramp-then-rough-floor
+  title: "How Far Along the Loading Dock?"
+  skills: { primary: phys.energy.work, secondary: [phys.motion.weight-friction] }
+  subsection: "Work against friction"
+  rating: 1580
+  responseSkills: { calculation: 1550, reasoning: 1580, synthesis: 1570 }
+  requiresCalculator: true
+  variants:
+    - { u: '3.40', h: '0.650', mu: '0.320', key: '3.874362', r: '3.87', a: '5.780', b: '6.370', c: '3.136' }
+    - { u: '2.80', h: '0.900', mu: '0.410', key: '3.170732', r: '3.17', a: '3.920', b: '8.820', c: '4.018' }
+    - { u: '4.20', h: '0.480', mu: '0.280', key: '4.928571', r: '4.93', a: '8.820', b: '4.704', c: '2.744' }
+  stem: |
+    A parcel is pushed off at ${{u}}\ \text{m s}^{-1}$ at the top of a smooth, curved chute {{h}} m high. At the bottom it slides onto a level floor. The coefficient of kinetic friction between the parcel and the floor is {{mu}}. Calculate how far the parcel slides along the floor.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Compare the top of the chute with the place where the parcel stops. All of its energy at the top has been used up as work against friction on the floor, where $F_f = \mu_k N = \mu_k mg$:
+
+    $$\tfrac{1}{2}mu^2 + mgh = \mu_k mg \times s$$
+
+    The mass cancels:
+
+    $$s = \frac{\frac{1}{2}u^2 + gh}{\mu_k g} = \frac{ {{a}} + {{b}} }{ {{c}} } = {{r}}\ \text{m}$$
+  verify: |
+    def answers(u, h, mu, **k):
+        g = Rational("9.8")
+        v2 = Rational(u)**2 + 2 * g * Rational(h)
+        return {"a": v2 / (2 * Rational(mu) * g)}
+
+- id: phys.energy.work.same-force-same-distance
+  title: "Same Push, Same Distance"
+  skills: { primary: phys.energy.work, secondary: [phys.motion.impulse] }
+  subsection: "Work and energy change"
+  rating: 1640
+  responseSkills: { reasoning: 1640, precision: 1600, synthesis: 1620 }
+  stem: |
+    Two carts are at rest on a smooth, level floor. Cart B has a larger mass than cart A. Each is pushed by the same constant force $F$ through the same distance $s$.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Compare the final kinetic energies and the final momenta of the carts. Explain your answers.
+      rubric:
+        criteria:
+          - { id: work, description: "States that the same work Fs is done on each, so the kinetic energies are equal", points: 1, dimension: reasoning }
+          - { id: time, description: "Explains that the heavier cart accelerates less, so it takes longer to cover the distance", points: 1, dimension: reasoning }
+          - { id: impulse, description: "Uses impulse FΔt: the same force for a longer time gives the heavier cart more momentum (or uses p = √(2mE_k))", points: 1, dimension: synthesis }
+          - { id: terms, description: "Links distance to work and energy, and time to impulse and momentum, without confusing them", points: 1, dimension: precision }
+  solution: |
+    **Kinetic energy.** The floor is smooth, so the push is the net force. It does the same work $W = Fs$ on each cart. Work equals the change in kinetic energy, and both start at rest, so the kinetic energies are **equal**.
+
+    **Momentum.** Cart B has a larger mass, so its acceleration $\dfrac{F}{m}$ is smaller. It takes a longer time to cover the same distance. The impulse $F\Delta t$ is the change in momentum, so the same force for a longer time gives B **more momentum** than A.
+
+    Work depends on the *distance* over which a force acts. Impulse depends on the *time*.
+
+    As a check, $p^2 = m^2v^2 = 2m \times \frac{1}{2}mv^2$, so $p = \sqrt{2mE_k}$. With equal kinetic energies, the larger mass has the larger momentum.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.energy.work.stretching-a-spring
+  title: "Launched by a Spring"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1710
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  requiresCalculator: true
+  stem: |
+    The force needed to hold a spring squashed by a distance $x$ is proportional to $x$. It is 60.0 N when $x = 0.100$ m. A 0.200 kg block is held against the spring on a level floor, with the spring squashed by 0.100 m, and then released. The block leaves the spring when the spring returns to its natural length. Friction on the block is a constant 1.50 N.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the block when it leaves the spring.
+      rating: 1660
+      answer: { type: numeric, key: '5.338539', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: The block has its greatest speed just before it leaves the spring. Calculate how far the spring is still squashed at this moment.
+      rating: 1710
+      answer: { type: numeric, key: '0.0025', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    **(a)** The force of the spring falls evenly from 60.0 N to zero over 0.100 m. The graph of force against distance is a triangle, so the spring does
+
+    $$W = \tfrac{1}{2} \times 0.100 \times 60.0 = 3.00\ \text{J}$$
+
+    of work on the block. Friction takes away $1.50 \times 0.100 = 0.150$ J. The rest is kinetic energy:
+
+    $$\tfrac{1}{2} \times 0.200v^2 = 2.85, \qquad v = \sqrt{28.5} = 5.34\ \text{m s}^{-1}$$
+
+    **(b)** The block speeds up as long as the spring pushes harder than friction pulls back. So its speed is greatest when the two are equal, at 1.50 N. The force is proportional to $x$:
+
+    $$x = \frac{1.50}{60.0} \times 0.100 = 0.00250\ \text{m}$$
+
+    In the last 2.50 mm, the net force is backward and the block slows down slightly.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        net = 600 * x - Rational("1.5")
+        E = integrate(net, (x, 0, Rational("0.1")))
+        return {"a": N(sqrt(2 * E / Rational("0.2")), 15), "b": solve(net, x)[0]}
+
+- id: phys.energy.work.rope-half-the-force
+  title: "Half the Force Isn't Half the Work"
+  skills: { primary: phys.energy.work }
+  subsection: "Work done by a force"
+  rating: 1730
+  responseSkills: { reasoning: 1730, proof: 1720 }
+  stem: |
+    One end of a light rope is tied to a beam. The rope goes down, under a light, smooth pulley that carries a load, and back up to a person, who pulls the free end upward.
+
+    ```diagram
+    view: [-1.6, 2.6, -2.9, 3]
+    width: 230
+    alt: A rope tied to a beam on the left goes down under a pulley and up to an arrow pointing up on the right. A load hangs from the pulley.
+    draw:
+      - { type: segment, from: [-1.2, 2.4], to: [0.2, 2.4] }
+      - { type: segment, from: [-0.5, 2.4], to: [-0.5, 0] }
+      - { type: circle, center: [0, 0], radius: 0.5 }
+      - { type: vector, from: [0.5, 0], to: [0.5, 1.9], color: accent }
+      - { type: segment, from: [0, 0], to: [0, -1.2] }
+      - { type: polygon, points: [[-0.45, -1.2], [0.45, -1.2], [0.45, -2.1], [-0.45, -2.1]], fill: true }
+      - { type: text, at: [1.05, 1.5], text: 'F' }
+    ```
+  parts:
+    - id: a
+      marks: 2
+      prompt: Show that the person can lift a load of weight $W$ at a constant velocity with a force of $\frac{1}{2}W$.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: tension, description: "States that the tension is the same, F, on both sides of the smooth pulley, so the rope pulls up with 2F", points: 1, dimension: reasoning }
+          - { id: balance, description: "Uses zero net force at a constant velocity: 2F = W, so F = W/2", points: 1, dimension: reasoning }
+    - id: b
+      marks: 4
+      prompt: Prove that the person does as much work with this pulley as by lifting the load directly through the same height.
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: rope, description: "Uses the fixed length of the rope to relate the distances: when the load rises h, both sides of the rope get shorter by h", points: 1, dimension: proof }
+          - { id: twice, description: "Concludes that the free end moves up 2h", points: 1, dimension: reasoning }
+          - { id: work, description: "Finds the work done by the person with the pulley: ½W × 2h = Wh", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares this with Wh for a direct lift and concludes that they are equal", points: 1, dimension: proof }
+  solution: |
+    **(a)** The pulley is smooth and light, so the tension is the same on both sides and equals the person's force $F$. The rope pulls the pulley up on both sides, with a total of $2F$. The velocity is constant, so the net force on the load and pulley is zero:
+
+    $$2F = W, \qquad F = \tfrac{1}{2}W$$
+
+    **(b)** Let the load rise a height $h$. The pulley rises with it, so the part of the rope on the left gets shorter by $h$. If the hand stayed where it was, the part on the right would get shorter by $h$ too, and a length $2h$ of rope would hang loose. The rope has a fixed length and stays tight, so the hand must move up **$2h$**.
+
+    The work done by the person is
+
+    $$\tfrac{1}{2}W \times 2h = Wh.$$
+
+    Lifting the load directly needs a force $W$ through a height $h$, which is also $Wh$. So the work is the **same**. The pulley halves the force and doubles the distance.
+
+- id: phys.energy.work.planks-in-a-stack
+  title: "A Tenth of the Speed in Every Plank?"
+  skills: { primary: phys.energy.work }
+  subsection: "Work and energy change"
+  rating: 1750
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  requiresCalculator: true
+  stem: |
+    A bullet passes through a wooden plank and loses one tenth of its speed. A stack is made of planks like this one, one behind another. The resistance force of the wood is always the same.
+  parts:
+    - id: a
+      prompt: Calculate the percentage of its original kinetic energy that the bullet loses in the first plank.
+      rating: 1500
+      answer: { type: numeric, key: '19', sigFigs: 3, unit: '%', anyUnit: true }
+    - id: b
+      prompt: Find how many planks the bullet passes right through.
+      rating: 1700
+      answer: { type: numeric, key: '5' }
+    - id: c
+      prompt: The bullet has a speed of $400\ \text{m s}^{-1}$ at first. Calculate its speed when it leaves the last plank that it passes right through.
+      rating: 1750
+      answer: { type: numeric, key: '89.44272', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The speed falls to $0.900$ of its first value, so the kinetic energy falls to $0.900^2 = 0.810$ of it. The bullet loses **19.0%**.
+
+    **(b)** It is tempting to say that every plank takes away one tenth of the speed. What is really the same for every plank is the **work** done against the wood: the same force over the same thickness. So every plank takes away the same amount of energy, 19.0% of the *original* kinetic energy.
+
+    $$\frac{100}{19.0} = 5.26$$
+
+    The bullet passes right through **5** planks and stops in the sixth.
+
+    **(c)** After 5 planks, $1 - 5 \times 0.190 = 0.0500$ of the original energy is left. Kinetic energy is proportional to $v^2$, so
+
+    $$v = 400\sqrt{0.0500} = 89.4\ \text{m s}^{-1}.$$
+  verify: |
+    def answers(**k):
+        loss = 1 - Rational(9, 10)**2
+        left, n = Integer(1), 0
+        while left >= loss:
+            left, n = left - loss, n + 1
+        return {"a": 100 * loss, "b": n, "c": N(400 * sqrt(left), 15)}
