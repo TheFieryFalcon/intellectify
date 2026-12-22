@@ -29,7 +29,7 @@ $$S_n = \frac{t_1(r^n - 1)}{r - 1}.$$
 Multiplying the top and bottom by $-1$ gives another version of the same formula:
 $$S_n = \frac{t_1(1 - r^n)}{1 - r}.$$
 
-They always agree. The first avoids negative numbers when $r > 1$, and the second does when $r < 1$.
+They always agree. The first avoids negative numbers when $r > 1$, and the second does when $-1 < r < 1$. If $r < -1$, use either one.
 
 **When $r = 1$.** The formula would divide by 0, so it can't be used. It isn't needed either: every term is $t_1$, so $S_n = n \times t_1$.
 
