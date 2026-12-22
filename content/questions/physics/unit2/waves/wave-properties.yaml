@@ -1,0 +1,681 @@
+# Amplitude, wavelength, period, frequency and speed of waves (2.1.3).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.waves.wave-properties.speed-from-frequency
+  title: "Speed of a Wave"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "The wave equation"
+  rating: 1070
+  responseSkills: { calculation: 1060 }
+  requiresCalculator: true
+  variants:
+    - { f: '4.50', L: '1.60', key: '7.2', r: '7.20' }
+    - { f: '256', L: '1.34', key: '343.04', r: '343' }
+    - { f: '12.0', L: '0.275', key: '3.3', r: '3.30' }
+  stem: |
+    A wave has a frequency of {{f}} Hz and a wavelength of {{L}} m. Calculate its speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    $$v = f\lambda = {{f}} \times {{L}} = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(f, L, **k):
+        T = 1 / Rational(f)
+        return {"a": Rational(L) / T}
+
+- id: phys.waves.wave-properties.wings-of-an-insect
+  title: "Beats of an Insect's Wings"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Period and frequency"
+  rating: 1140
+  responseSkills: { calculation: 1120 }
+  requiresCalculator: true
+  variants:
+    - { n: '920', t: '4.00', f: '230', key: '4.347826', r: '4.35', s: '4.35 \times 10^{-3}' }
+    - { n: '1200', t: '2.00', f: '600', key: '1.666667', r: '1.67', s: '1.67 \times 10^{-3}' }
+    - { n: '624', t: '3.00', f: '208', key: '4.807692', r: '4.81', s: '4.81 \times 10^{-3}' }
+  stem: |
+    An insect beats its wings {{n}} times in {{t}} s. Calculate the period of the sound wave that they produce.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: ms, anyUnit: true, tolerance: 0.001 }
+  solution: |
+    The frequency is $f = \dfrac{ {{n}} }{ {{t}} } = {{f}}$ Hz.
+
+    $$T = \frac{1}{f} = \frac{1}{ {{f}} } = {{s}}\ \text{s} = {{r}}\ \text{ms}$$
+  verify: |
+    def answers(n, t, **k):
+        return {"a": 1000 * Rational(t) / Rational(n)}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.waves.wave-properties.photograph-of-a-wave
+  title: "Photograph of a Rope Wave"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-distance graphs"
+  rating: 1260
+  responseSkills: { reading: 1260, calculation: 1220 }
+  variants:
+    - { A: 3, L: 4, H: 6, end: 8 }
+    - { A: 2, L: 6, H: 4, end: 9 }
+    - { A: 4, L: 5, H: 8, end: 10 }
+  stem: |
+    The graph shows the displacement of a rope at one moment.
+
+    ```diagram
+    view: [-0.8, 11.2, -4.8, 5.4]
+    width: 380
+    grid: true
+    axes: { x: 'x\ (\text{m})', y: 'y\ (\text{cm})', ticks: 1 }
+    alt: A wave that starts at zero, rises first, and has a greatest displacement of {{A}} cm. It repeats every {{L}} m.
+    draw:
+      - { type: function, fn: '{{A}}sin(2pi*x/{{L}})', domain: [0, {{end}}] }
+    ```
+  parts:
+    - id: a
+      prompt: Find the amplitude of the wave.
+      rating: 1200
+      answer: { type: numeric, key: '{{A}}', sigFigs: 3, unit: cm, anyUnit: true }
+    - id: b
+      prompt: Find the wavelength.
+      rating: 1210
+      answer: { type: numeric, key: '{{L}}', sigFigs: 3, unit: m, anyUnit: true }
+    - id: c
+      prompt: Find the vertical distance between a crest and a trough.
+      rating: 1260
+      answer: { type: numeric, key: '{{H}}', sigFigs: 3, unit: cm, anyUnit: true }
+  solution: |
+    **(a)** The amplitude is measured from the rest position to a crest: ${{A}}.00$ cm.
+
+    **(b)** One complete wave, for example from $x = 0$ up, down and back to the axis on its way up again, is ${{L}}.00$ m long.
+
+    **(c)** A crest is ${{A}}$ cm above the axis and a trough is ${{A}}$ cm below it, so the vertical distance is ${{H}}.00$ cm, twice the amplitude.
+  verify: |
+    def answers(A, L, **k):
+        x = symbols("x")
+        y = A * sin(2 * pi * x / L)
+        crest, trough = y.subs(x, Rational(L, 4)), y.subs(x, Rational(3 * L, 4))
+        return {"a": crest, "b": periodicity(y, x), "c": crest - trough}
+
+- id: phys.waves.wave-properties.one-particle-in-time
+  title: "One Particle, Several Oscillations"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-time graphs"
+  rating: 1290
+  responseSkills: { reading: 1280, calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { p: 4, w: 9, key: '250', r: '250', s: '4.00 \times 10^{-3}' }
+    - { p: 5, w: 10, key: '200', r: '200', s: '5.00 \times 10^{-3}' }
+    - { p: 8, w: 10, key: '125', r: '125', s: '8.00 \times 10^{-3}' }
+  stem: |
+    The graph shows the displacement of an air particle as a sound wave passes it.
+
+    ```diagram
+    view: [-0.8, 11.4, -3.3, 4]
+    width: 400
+    grid: true
+    axes: { x: 't\ (\text{ms})', y: 'y\ (\mu\text{m})', ticks: 1 }
+    alt: A wave that starts at its greatest displacement of 2 micrometers at time zero and returns to it every {{p}} ms.
+    draw:
+      - { type: function, fn: '2cos(2pi*x/{{p}})', domain: [0, {{w}}] }
+    ```
+
+    Calculate the frequency of the sound.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Hz, anyUnit: true }
+  solution: |
+    The horizontal axis is a time, so the length of one complete oscillation is the period: $T = {{p}}$ ms $= {{s}}$ s.
+
+    $$f = \frac{1}{T} = \frac{1}{ {{s}} } = {{r}}\ \text{Hz}$$
+  verify: |
+    def answers(p, **k):
+        t = symbols("t")
+        T = periodicity(cos(2 * pi * t / p), t)
+        return {"a": 1000 / T}
+
+- id: phys.waves.wave-properties.ultrasound-in-tissue
+  title: "Wavelength of Ultrasound"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "The wave equation"
+  rating: 1310
+  responseSkills: { calculation: 1290 }
+  requiresCalculator: true
+  variants:
+    - { v: '1540', f: '3.50', key: '0.44', r: '0.440', s: '4.40 \times 10^{-4}' }
+    - { v: '1450', f: '5.00', key: '0.29', r: '0.290', s: '2.90 \times 10^{-4}' }
+    - { v: '4080', f: '2.40', key: '1.7', r: '1.70', s: '1.70 \times 10^{-3}' }
+  stem: |
+    Ultrasound with a frequency of {{f}} MHz travels at ${{v}}\ \text{m s}^{-1}$ through part of a patient's body. Calculate its wavelength.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mm, anyUnit: true }
+  solution: |
+    $$\lambda = \frac{v}{f} = \frac{ {{v}} }{ {{f}} \times 10^6} = {{s}}\ \text{m} = {{r}}\ \text{mm}$$
+  verify: |
+    def answers(v, f, **k):
+        L = symbols("L")
+        return {"a": solve(Rational(f) * 10**6 * L / 1000 - Rational(v), L)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.waves.wave-properties.wavelength-that-was-a-time
+  title: "A Student Reads the Wrong Wavelength"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-time graphs"
+  rating: 1410
+  responseSkills: { reading: 1400, reasoning: 1410, calculation: 1390 }
+  stem: |
+    The graph shows the displacement of a buoy as waves pass it. The waves travel at $3.00\ \text{m s}^{-1}$.
+
+    ```diagram
+    view: [-0.8, 11.2, -1.8, 2.4]
+    width: 400
+    grid: true
+    axes: { x: 't\ (\text{s})', y: 'y\ (\text{m})', ticks: 1 }
+    alt: A wave that rises from zero, with a greatest displacement of 1 m. It repeats every 5 seconds.
+    draw:
+      - { type: function, fn: 'sin(2pi*x/5)', domain: [0, 10] }
+    ```
+
+    A student says, "One complete wave on the graph is 5 long, so the wavelength is 5 m."
+  parts:
+    - id: a
+      marks: 3
+      prompt: Identify the student's mistake and find the correct wavelength.
+      rubric:
+        criteria:
+          - { id: axis, description: "Says that the horizontal axis shows time, so the graph follows one point (the buoy) and doesn't show the shape of the wave in space", points: 1, dimension: reading }
+          - { id: period, description: "States that the 5 is the period, 5 s", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds the wavelength as speed × period, 15.0 m", points: 1, dimension: calculation }
+  solution: |
+    The horizontal axis shows **time**, not distance. The graph follows one buoy as it moves up and down. It isn't a picture of the water at one moment.
+
+    So the length of one oscillation on the graph is the **period**, $T = 5.00$ s. In this time the wave travels one wavelength:
+
+    $$\lambda = vT = 3.00 \times 5.00 = 15.0\ \text{m}$$
+
+- id: phys.waves.wave-properties.crests-past-a-pier
+  title: "Counting Crests at a Jetty"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Period and frequency"
+  rating: 1430
+  responseSkills: { calculation: 1410, reading: 1430 }
+  requiresCalculator: true
+  variants:
+    - { n: 10, w: 9, t: '41.4', d: '30.0', c: 5, e: 4, T: '4.60', L: '7.50', key: '1.630435', r: '1.63' }
+    - { n: 13, w: 12, t: '63.6', d: '46.5', c: 4, e: 3, T: '5.30', L: '15.5', key: '2.924528', r: '2.92' }
+    - { n: 8, w: 7, t: '27.3', d: '42.0', c: 6, e: 5, T: '3.90', L: '8.40', key: '2.153846', r: '2.15' }
+  stem: |
+    Waves travel straight along a jetty. A stopwatch is started as a crest passes the end of the jetty and stopped at {{t}} s, as the {{n}}th crest passes, counting the first one as number 1. In a photograph, {{c}} crests in a row are seen along the jetty, and the first and last of these are {{d}} m apart. Calculate the speed of the waves.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **Period.** From the 1st crest to the {{n}}th there are {{w}} complete waves:
+
+    $$T = \frac{ {{t}} }{ {{w}} } = {{T}}\ \text{s}$$
+
+    **Wavelength.** From the first of the {{c}} crests to the last there are {{e}} wavelengths:
+
+    $$\lambda = \frac{ {{d}} }{ {{e}} } = {{L}}\ \text{m}$$
+
+    **Speed.**
+
+    $$v = \frac{\lambda}{T} = \frac{ {{L}} }{ {{T}} } = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(n, t, d, c, **k):
+        f = (n - 1) / Rational(t)
+        return {"a": f * Rational(d) / (c - 1)}
+
+- id: phys.waves.wave-properties.two-graphs-one-wave
+  title: "Joining Two Graphs of One Wave"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-distance graphs"
+  rating: 1440
+  responseSkills: { reading: 1440, calculation: 1410 }
+  requiresCalculator: true
+  variants:
+    - { L: 6, T: 4, key: '150', r: '150', wr: '0.0600', tr: '4.00 \times 10^{-4}' }
+    - { L: 8, T: 5, key: '160', r: '160', wr: '0.0800', tr: '5.00 \times 10^{-4}' }
+    - { L: 5, T: 2, key: '250', r: '250', wr: '0.0500', tr: '2.00 \times 10^{-4}' }
+  stem: |
+    A wave travels along a wire. The first graph shows the wire at one moment. The second shows one point of the wire as time passes. Notice the units on the axes.
+
+    ```diagram
+    view: [-0.8, 11.4, -2.8, 3.4]
+    width: 380
+    grid: true
+    axes: { x: 'x\ (\text{cm})', y: 'y\ (\text{mm})', ticks: 1 }
+    alt: Displacement in millimeters against distance in centimeters. The wave starts at zero, rises to 2 mm and repeats every {{L}} cm.
+    draw:
+      - { type: function, fn: '2sin(2pi*x/{{L}})', domain: [0, 10] }
+    ```
+
+    ```diagram
+    view: [-0.8, 11.4, -2.8, 3.4]
+    width: 380
+    grid: true
+    axes: { x: 't\ (\times 10^{-4}\ \text{s})', y: 'y\ (\text{mm})', ticks: 1 }
+    alt: Displacement in millimeters against time in units of ten to the power of minus four seconds. The displacement starts at 2 mm and repeats every {{T}} units.
+    draw:
+      - { type: function, fn: '2cos(2pi*x/{{T}})', domain: [0, 10] }
+    ```
+
+    Calculate the speed of the wave.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    The first graph has distance on its horizontal axis, so it gives the wavelength: $\lambda = {{L}}$ cm $= {{wr}}$ m.
+
+    The second has time, so it gives the period: $T = {{tr}}$ s.
+
+    $$v = \frac{\lambda}{T} = \frac{ {{wr}} }{ {{tr}} } = {{r}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(L, T, **k):
+        return {"a": Rational(L, 100) * (Rational(10)**4 / T)}
+
+- id: phys.waves.wave-properties.shake-it-faster
+  title: "Does Shaking Faster Send It Faster?"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "The wave equation"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    Two students hold the ends of a long rope that is kept at the same tension. One shakes an end up and down to send waves along it, and wants them to reach the other student sooner. "I'll double the frequency," the student says. "Since $v = f\lambda$, the speed will double."
+  parts:
+    - id: a
+      marks: 3
+      prompt: Evaluate the student's reasoning.
+      rubric:
+        criteria:
+          - { id: medium, description: "States that the speed of a wave depends on the medium (the rope and its tension), which hasn't changed, so the speed stays the same", points: 1, dimension: precision }
+          - { id: lambda, description: "Uses v = fλ correctly: with v constant, doubling f halves the wavelength", points: 1, dimension: reasoning }
+          - { id: error, description: "Identifies the mistake: the student assumed that the wavelength stays the same (or concludes that the waves arrive no sooner)", points: 1, dimension: reasoning }
+  solution: |
+    The student is wrong. The speed of a wave is set by the **medium**. The rope and its tension haven't changed, so the waves travel at the same speed as before and don't arrive any sooner.
+
+    The equation $v = f\lambda$ is still true. The mistake is to assume that $\lambda$ stays the same. With $v$ constant, doubling the frequency **halves the wavelength**: the crests leave the hand twice as often, so they are half as far apart.
+
+- id: phys.waves.wave-properties.next-crest-at-p
+  title: "When Will the Crest Reach P?"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-distance graphs"
+  rating: 1490
+  responseSkills: { reading: 1490, calculation: 1460 }
+  requiresCalculator: true
+  variants:
+    - { v: '2.50', key: '2', r: '2.00', k2: '0.4', r2: '0.400' }
+    - { v: '4.00', key: '1.25', r: '1.25', k2: '0.25', r2: '0.250' }
+    - { v: '1.60', key: '3.125', r: '3.13', k2: '0.625', r2: '0.625' }
+  stem: |
+    The graph shows a wave at $t = 0$. It travels to the **right** at ${{v}}\ \text{m s}^{-1}$. P is a point of the medium at $x = 7$ m.
+
+    ```diagram
+    view: [-0.8, 13.4, -2.8, 3.4]
+    width: 420
+    grid: true
+    axes: { x: 'x\ (\text{m})', y: 'y\ (\text{cm})', ticks: 1 }
+    alt: A wave with crests at 2 m and 10 m, a trough at 6 m, and zeros at 0, 4, 8 and 12 m. P is marked on the curve at 7 m, on the way up from the trough to zero.
+    draw:
+      - { type: function, fn: '2sin(pi*x/4)', domain: [0, 12] }
+      - { type: point, at: [7, '2sin(7pi/4)'], label: 'P', pos: se }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the time at which P is first at a crest.
+      rating: 1470
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true }
+    - id: b
+      prompt: Calculate the time at which P is first at a trough.
+      rating: 1490
+      answer: { type: numeric, key: '{{k2}}', sigFigs: 3, unit: s, anyUnit: true }
+  solution: |
+    The wave moves to the right, so what reaches P next is what is now on its **left**.
+
+    **(a)** The nearest crest on the left of P is at $x = 2$ m. It has to travel $7 - 2 = 5$ m:
+
+    $$t = \frac{5}{ {{v}} } = {{r}}\ \text{s}$$
+
+    The crest at $x = 10$ m is closer, but it is moving away from P.
+
+    **(b)** The trough at $x = 6$ m has to travel 1 m:
+
+    $$t = \frac{1}{ {{v}} } = {{r2}}\ \text{s}$$
+
+    So P goes down to a trough first and then up to a crest.
+  verify: |
+    def answers(v, **k):
+        v = Rational(v)
+        lam = 8
+        # Phase at P: crests start at 2 + 8n, troughs at 6 + 8n.
+        crest = min((7 - x) / v for x in range(2 - 5 * lam, 60, lam) if x <= 7)
+        trough = min((7 - x) / v for x in range(6 - 5 * lam, 60, lam) if x <= 7)
+        return {"a": crest, "b": trough}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.waves.wave-properties.buoys-always-opposite
+  title: "Two Buoys That Never Agree"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-distance graphs"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { d: '42.0', T: '4.00', L: '28.0', key: '7', r: '7.00' }
+    - { d: '57.0', T: '5.00', L: '38.0', key: '7.6', r: '7.60' }
+    - { d: '30.0', T: '3.20', L: '20.0', key: '6.25', r: '6.25' }
+  stem: |
+    Two buoys float {{d}} m apart, along the direction in which waves travel. Whenever one buoy is on a crest, the other is in a trough, and there is exactly one other crest between them. Each buoy takes {{T}} s to go from a crest to the next crest. Calculate the speed of the waves.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Imagine the moment when buoy A is on a crest. Going from A toward buoy B, one wavelength brings you to the next crest, which is the one between the buoys. Half a wavelength further is a trough, and B is there. If B were in a later trough, there would be more crests between them.
+
+    $$1.5\lambda = {{d}}, \qquad \lambda = {{L}}\ \text{m}$$
+
+    The period is {{T}} s, so
+
+    $$v = \frac{\lambda}{T} = \frac{ {{L}} }{ {{T}} } = {{r}}\ \text{m s}^{-1}.$$
+  verify: |
+    def answers(d, T, **k):
+        d = Rational(d)
+        # Trough at B with a crest at A: d = (n + 1/2)λ, with n crests strictly between.
+        n = 1
+        lam = d / (n + Rational(1, 2))
+        between = [j for j in range(1, 10) if j * lam < d]
+        assert len(between) == 1
+        return {"a": lam / Rational(T)}
+
+- id: phys.waves.wave-properties.two-photographs
+  title: "Two Photographs, Two Possible Stories"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-distance graphs"
+  rating: 1600
+  responseSkills: { reading: 1580, calculation: 1570, reasoning: 1600 }
+  requiresCalculator: true
+  stem: |
+    The solid curve shows a rope at $t = 0$. The dashed curve shows the same rope at $t = 0.250$ s. The period of the wave is more than 0.250 s.
+
+    ```diagram
+    view: [-0.8, 13.4, -2.8, 3.4]
+    width: 420
+    grid: true
+    axes: { x: 'x\ (\text{m})', y: 'y\ (\text{cm})', ticks: 1 }
+    alt: Two waves with a wavelength of 8 m. The solid one has crests at 2 m and 10 m. The dashed one has crests at 5 m and 13 m and a trough at 1 m.
+    draw:
+      - { type: function, fn: '2sin(pi*x/4)', domain: [0, 13], color: accent }
+      - { type: function, fn: '2sin(pi*(x-3)/4)', domain: [0, 13], dashed: true, color: ink }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the speed of the wave if it travels to the right.
+      rating: 1510
+      answer: { type: numeric, key: '12', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the frequency of the wave if it travels to the left.
+      rating: 1600
+      answer: { type: numeric, key: '2.5', sigFigs: 3, unit: Hz, anyUnit: true }
+    - id: c
+      marks: 2
+      prompt: Explain why the condition on the period is needed.
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: whole, description: "Says that moving the wave by any whole number of extra wavelengths gives the same dashed curve", points: 1, dimension: reasoning }
+          - { id: less, description: "Explains that a time shorter than one period means that the wave has moved less than one wavelength, so only one distance is possible in each direction", points: 1, dimension: reasoning }
+  solution: |
+    The wavelength is 8 m, from the crest at 2 m to the crest at 10 m.
+
+    **(a)** Moving to the right, the crest at 2 m has gone to the dashed crest at 5 m. This is 3 m in 0.250 s:
+
+    $$v = \frac{3}{0.250} = 12.0\ \text{m s}^{-1}$$
+
+    **(b)** Moving to the left, the crest at 10 m has gone to the dashed crest at 5 m. This is 5 m in 0.250 s:
+
+    $$v = \frac{5}{0.250} = 20.0\ \text{m s}^{-1}$$
+
+    $$f = \frac{v}{\lambda} = \frac{20.0}{8} = 2.50\ \text{Hz}$$
+
+    **(c)** The rope looks the same after it has moved by a whole number of wavelengths. So the two curves alone would also fit a movement of $3 + 8 = 11$ m, $3 + 16 = 19$ m and so on. In one period a wave moves exactly one wavelength. The time is less than one period, so the wave has moved **less than 8 m**, and only 3 m to the right or 5 m to the left is possible.
+  verify: |
+    def answers(**k):
+        x, d = symbols("x d")
+        solid = lambda u: 2 * sin(pi * u / 4)
+        dashed = lambda u: 2 * sin(pi * (u - 3) / 4)
+        fits = lambda s: all(simplify(solid(u - s) - dashed(u)) == 0 for u in range(8))
+        right = [s for s in range(0, 8) if fits(s)]
+        left = [s for s in range(0, 8) if fits(-s)]
+        assert len(right) == len(left) == 1
+        return {"a": right[0] / Rational(1, 4), "b": left[0] / Rational(1, 4) / 8}
+
+- id: phys.waves.wave-properties.faster-than-the-wave
+  title: "Can a Particle Outrun Its Wave?"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Period and frequency"
+  rating: 1620
+  responseSkills: { calculation: 1590, reasoning: 1620 }
+  requiresCalculator: true
+  variants:
+    - { A: '1.50', f: '4.00', v: '3.60', key: '24', r: '24.0', kb: '60', rb: '60.0', m: '0.0150' }
+    - { A: '2.40', f: '5.00', v: '7.20', key: '48', r: '48.0', kb: '75', rb: '75.0', m: '0.0240' }
+    - { A: '0.800', f: '12.0', v: '4.80', key: '38.4', r: '38.4', kb: '150', rb: '150', m: '0.00800' }
+  stem: |
+    A machine shakes the end of a string and sends a transverse wave along it at ${{v}}\ \text{m s}^{-1}$. The amplitude is {{A}} cm and stays the same, but the frequency can be changed. The frequency doesn't affect the speed of the wave.
+  parts:
+    - id: a
+      prompt: Calculate the average speed of a particle of the string over one oscillation when the frequency is {{f}} Hz.
+      rating: 1560
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: cm s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the frequency at which this average speed would equal the speed of the wave.
+      rating: 1620
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: Hz, anyUnit: true }
+  solution: |
+    **(a)** In one oscillation, a particle goes from its rest position to one side, back, to the other side, and back again. Each of these four movements is one amplitude, so it travels $4A$ in one period:
+
+    $$\text{average speed} = \frac{4A}{T} = 4Af = 4 \times {{A}} \times {{f}} = {{r}}\ \text{cm s}^{-1}$$
+
+    **(b)** Set $4Af$ equal to the speed of the wave, with the amplitude in meters:
+
+    $$4 \times {{m}} \times f = {{v}}, \qquad f = {{rb}}\ \text{Hz}$$
+
+    The speed of the particles depends on the amplitude and the frequency. The speed of the wave depends on neither.
+  verify: |
+    def answers(A, f, v, **k):
+        A, f, v = Rational(A), Rational(f), Rational(v)
+        x = symbols("x", positive=True)
+        path = 2 * (A - (-A))
+        return {"a": path / (1 / f), "b": solve(path / 100 / (1 / x) - v, x)[0]}
+
+- id: phys.waves.wave-properties.one-point-then-the-other
+  title: "Two Sensors on a Cable"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Displacement-time graphs"
+  rating: 1640
+  responseSkills: { reading: 1630, calculation: 1610, reasoning: 1640 }
+  requiresCalculator: true
+  stem: |
+    A wave travels along a cable from sensor P to sensor Q, which are 21.0 m apart. The graph shows the displacement at P (solid) and at Q (dashed). The wavelength is between 10 m and 20 m.
+
+    ```diagram
+    view: [-0.8, 11.6, -2.8, 3.4]
+    width: 420
+    grid: true
+    axes: { x: 't\ (\text{s})', y: 'y\ (\text{cm})', ticks: 1 }
+    alt: Two waves with a period of 8 s. The solid one, for P, is at its greatest at 2 s and 10 s. The dashed one, for Q, is at its greatest at 4 s and at its lowest at 0 and 8 s.
+    draw:
+      - { type: function, fn: '2sin(pi*x/4)', domain: [0, 11], color: accent }
+      - { type: function, fn: '2sin(pi*(x-2)/4)', domain: [0, 11], dashed: true, color: ink }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the wavelength.
+      rating: 1640
+      answer: { type: numeric, key: '16.8', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: Calculate the speed of the wave.
+      rating: 1600
+      answer: { type: numeric, key: '2.1', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    **(a)** The period is 8 s, from one greatest value of P to the next. Q reaches its greatest value 2 s after P, which is $\frac{1}{4}$ of a period.
+
+    So the wave takes $\frac{1}{4}T$ to go from P to Q, or a whole number of periods more than this. In one period it moves one wavelength, so the distance from P to Q is $\frac{1}{4}\lambda$, $1\frac{1}{4}\lambda$, $2\frac{1}{4}\lambda$ and so on. Try each one:
+
+    - $\frac{1}{4}\lambda = 21.0$ gives $\lambda = 84.0$ m, which is too long.
+    - $\frac{5}{4}\lambda = 21.0$ gives $\lambda = 16.8$ m, which is between 10 m and 20 m.
+    - $\frac{9}{4}\lambda = 21.0$ gives $\lambda = 9.33$ m, which is too short.
+
+    The wavelength is 16.8 m.
+
+    **(b)** $v = \dfrac{\lambda}{T} = \dfrac{16.8}{8.00} = 2.10\ \text{m s}^{-1}$
+  verify: |
+    def answers(**k):
+        T, delay = 8, 2
+        found = []
+        for n in range(20):
+            v = Rational(21) / (delay + n * T)
+            if 10 < v * T < 20:
+                found.append(v)
+        assert len(found) == 1
+        return {"a": found[0] * T, "b": found[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.waves.wave-properties.frequencies-that-agree
+  title: "Two Microphones That Agree"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "The wave equation"
+  rating: 1720
+  responseSkills: { calculation: 1690, reasoning: 1720 }
+  requiresCalculator: true
+  variants:
+    - { d: '2.40', f: '700', g: '840', v: '336', n: 5, m: 6, key: '336', D: '140' }
+    - { d: '1.90', f: '540', g: '720', v: '342', n: 3, m: 4, key: '342', D: '180' }
+    - { d: '1.65', f: '800', g: '1000', v: '330', n: 4, m: 5, key: '330', D: '200' }
+  stem: |
+    A loudspeaker and two microphones are in a straight line, with the microphones {{d}} m apart. As the frequency is slowly raised, the two microphones are in phase at {{f}} Hz. They next become in phase at {{g}} Hz. Calculate the speed of sound in the air.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The microphones are in phase when the distance between them is a whole number of wavelengths. Neither the number nor the wavelength is known, so use both frequencies.
+
+    Let the distance be $n$ wavelengths at {{f}} Hz. As the frequency rises, the wavelength gets shorter, so the next time it is $n + 1$ wavelengths. With $\lambda = \dfrac{v}{f}$,
+
+    $$ {{d}} = \frac{nv}{ {{f}} } \qquad \text{and} \qquad {{d}} = \frac{(n + 1)v}{ {{g}} }.$$
+
+    So $nv = {{d}} \times {{f}}$ and $(n + 1)v = {{d}} \times {{g}}$. Subtract the first from the second:
+
+    $$v = {{d}} \times ({{g}} - {{f}}) = {{d}} \times {{D}} = {{v}}\ \text{m s}^{-1}$$
+
+    Check: $n = \dfrac{ {{d}} \times {{f}} }{ {{v}} } = {{n}}$, a whole number.
+  verify: |
+    def answers(d, f, g, **k):
+        n, v = symbols("n v", positive=True)
+        d, f, g = Rational(d), Rational(f), Rational(g)
+        s = solve([d * f - n * v, d * g - (n + 1) * v], [n, v], dict=True)[0]
+        assert s[n].is_integer
+        return {"a": s[v]}
+
+- id: phys.waves.wave-properties.boat-into-the-waves
+  title: "A Boat Heads Into the Waves"
+  skills: { primary: phys.waves.wave-properties }
+  subsection: "Period and frequency"
+  rating: 1740
+  responseSkills: { calculation: 1710, reasoning: 1740 }
+  requiresCalculator: true
+  variants:
+    - { T: '4.00', u: '5.00', S: '2.50', w: '8.333333', wr: '8.33', key: '33.33333', r: '33.3' }
+    - { T: '6.00', u: '4.00', S: '4.20', w: '9.333333', wr: '9.33', key: '56', r: '56.0' }
+    - { T: '5.00', u: '6.00', S: '2.80', w: '7.636364', wr: '7.64', key: '38.18182', r: '38.2' }
+  stem: |
+    A boat at rest meets a crest every {{T}} s. It then travels straight into the same waves at ${{u}}\ \text{m s}^{-1}$ and meets a crest every {{S}} s.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the waves relative to the water.
+      rating: 1740
+      answer: { type: numeric, key: '{{w}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the wavelength.
+      rating: 1720
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The distance between the crests doesn't change when the boat moves. What changes is how fast the boat and a crest approach each other.
+
+    **At rest.** A crest travels one wavelength in {{T}} s, at a speed $v$:
+
+    $$\lambda = {{T}}v$$
+
+    **Moving.** The boat and the next crest are one wavelength apart and approach each other at $v + {{u}}$. They meet after {{S}} s:
+
+    $$\lambda = {{S}}(v + {{u}})$$
+
+    **(a)** The two are equal:
+
+    $$ {{T}}v = {{S}}v + {{S}} \times {{u}}, \qquad v = \frac{ {{S}} \times {{u}} }{ {{T}} - {{S}} } = {{wr}}\ \text{m s}^{-1}$$
+
+    **(b)** $\lambda = {{T}} \times v = {{r}}$ m
+  verify: |
+    def answers(T, u, S, **k):
+        v, L = symbols("v L")
+        T, u, S = Rational(T), Rational(u), Rational(S)
+        s = solve([L / v - T, L / (v + u) - S], [v, L], dict=True)[0]
+        return {"a": s[v], "b": s[L]}
+
+- id: phys.waves.wave-properties.storm-far-away
+  title: "How Far Away Was the Storm?"
+  skills: { primary: phys.waves.wave-properties, secondary: [phys.motion.displacement-velocity] }
+  subsection: "Period and frequency"
+  rating: 1780
+  responseSkills: { calculation: 1740, reasoning: 1780, synthesis: 1760 }
+  requiresCalculator: true
+  stem: |
+    Waves on deep water are unusual, because their speed depends on their wavelength:
+
+    $$v = \sqrt{\frac{g\lambda}{2\pi}}.$$
+
+    A storm far out at sea makes waves of many wavelengths at the same time. At a beach, waves with a period of 20.0 s arrive first. Waves with a period of 15.0 s arrive 12.0 hours later. The water is deep all the way.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Show that $v = \dfrac{gT}{2\pi}$, where $T$ is the period.
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: link, description: "Uses λ = vT to replace the wavelength", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares both sides to get v² = gvT/(2π)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by v, which isn't zero, to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the distance from the storm to the beach.
+      rating: 1780
+      answer: { type: numeric, key: '4042.790', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** In one period, a wave travels one wavelength, so $\lambda = vT$. Put this into the given equation and square both sides:
+
+    $$v^2 = \frac{g \times vT}{2\pi}$$
+
+    The speed isn't zero, so divide both sides by $v$:
+
+    $$v = \frac{gT}{2\pi}$$
+
+    So waves with a longer period travel faster, which is why they arrive first.
+
+    **(b)** The speeds are
+
+    $$v_1 = \frac{9.80 \times 20.0}{2\pi} = 31.19\ \text{m s}^{-1} \qquad \text{and} \qquad v_2 = \frac{9.80 \times 15.0}{2\pi} = 23.40\ \text{m s}^{-1}.$$
+
+    Both kinds travel the same distance $d$, and the slower ones take $12.0 \times 3600 = 43\,200$ s longer:
+
+    $$\frac{d}{23.40} - \frac{d}{31.19} = 43\,200$$
+
+    $$d(0.04274 - 0.03206) = 43\,200, \qquad d = 4.04 \times 10^6\ \text{m}$$
+
+    The storm was about 4040 km away.
+  verify: |
+    def answers(**k):
+        d = symbols("d")
+        g = Rational("9.8")
+        v = lambda T: g * T / (2 * pi)
+        return {"b": N(solve(d / v(15) - d / v(20) - 43200, d)[0] / 1000, 15)}
