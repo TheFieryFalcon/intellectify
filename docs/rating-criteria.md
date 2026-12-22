@@ -122,3 +122,14 @@ Unit 4 (integration, differential equations, statistical inference):
 - 1800: the volume inside two crossing cylinders.
 - 1880: the most salt ever in the second of two tanks in a row.
 - 1920: ∫ ln(1 + tan x) dx from 0 to π/4.
+
+## 7. Methods questions
+
+Sections 1 to 6 describe Specialist. Methods uses the same bands, except that **a Methods Tier 5 is only as hard as a Specialist Tier 4** (SPEC §4). When you rate a Methods question at 1700 or more:
+
+- Compare it with the Specialist anchors from 1550 to 1699 in §6. If it is harder than those, it is too hard for Methods: make it easier, don't raise its rating.
+- It has one idea the student has to see. It isn't several such ideas combined, and it isn't an olympiad problem or a famous puzzle whose trick has to be known.
+- Order questions within 1700 to 1999 by difficulty. Practice questions are mostly 1700 to 1800. Only the last problems of a Section Challenge go above 1850, and they are as hard as a Specialist question near 1690.
+- A Methods Tier 4 is one of the hardest questions on a Methods exam, and is easier than every Tier 5 in its skill.
+
+Ways to make a question easier while keeping its idea: ask for a middle result in an earlier part; state the key fact, or say what to consider; use small numbers in place of a general n; drop a case or a part; ask for a value in place of a proof.
