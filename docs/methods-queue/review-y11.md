@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 16:39 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -42,6 +42,10 @@ Claim: 2026-12-22 16:39 UTC
 | `meth.differentiation.motion` | 2026-12-22 15:42 | 18 and the tutorial | 1: the solution of `at-the-origin-twice` didn't say why a line that crosses the graph three times never does so before t = 0, which would leave two times (its answers weren't wrong) |
 | `meth.differentiation.curve-sketching` | 2026-12-22 15:42 | 41 and the tutorial | 0 |
 | `meth.differentiation.optimization` | 2026-12-22 15:42 | 26 and the tutorial | 0 |
+| `meth.differentiation.antiderivatives` | 2026-12-22 16:42 | 14 and the tutorial | 1: `where-was-it-at-the-start` showed a hyphen for the minus sign in one variant |
+| Exponential functions: section quiz | 2026-12-22 16:42 | 16 | 0 |
+| Exponential functions: Section Challenge | 2026-12-22 16:42 | 10 | 0 |
+| Arithmetic and geometric sequences and series: section quiz | 2026-12-22 16:42 | 16 | 0 |
 
 ## Review Again
 
@@ -63,3 +67,5 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - `meth.differentiation.polynomial-derivatives` (`smooth-ramp`) and `meth.differentiation.curve-sketching` (`cubic-from-both-turning-points`): both find a cubic from two points where the gradient is 0. The ramp also asks for its greatest gradient, and the solutions use different methods. Decide whether to keep both.
 - The 4 skills logged last on 2026-12-22, from `meth.trigonometry.unit-circle` on, were solved from the stems by hand for nearly every variant, with the proofs in outline, before the solutions were opened. In `one-gradient-four-times-another`, `high-power-by-sliding` and the third variant of `how-many-peaks`, the variants after the first were worked out only after their keys were seen. The decision above on how much is enough covers them too.
 - The 4 skills logged on 2026-12-22 at 15:42 (`meth.differentiation.tangents`, `motion`, `curve-sketching` and `optimization`) took about 4 minutes by the clock. Answers were worked out from the stems by hand for every variant, with the proofs in outline, and written down before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
+- Exponential functions Section Challenge (`only-one-rule`): the first steps of its proof (f is never 0 and always positive, then its value at a fraction) are also asked in the practice question `product-rule-function` in `meth.exponentials.exponential-graphs`. The step to irrational numbers is new. Decide whether the overlap is fine for the finale.
+- The 4 items logged on 2026-12-22 at 16:42 took under 5 minutes by the clock. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
