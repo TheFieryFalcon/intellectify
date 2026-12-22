@@ -1,0 +1,611 @@
+# Exponential functions and their graphs (2.1.4, 2.1.5): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.exponentials.exponential-graphs.factor-over-several-steps
+  title: "The Growth Factor Over Several Steps"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { b: 5, n: 3, v: 125 }
+    - { b: 2, n: 6, v: 64 }
+    - { b: 3, n: 4, v: 81 }
+    - { b: 4, n: 3, v: 64 }
+    - { b: 10, n: 2, v: 100 }
+  stem: |
+    $f(x) = {{b}}^x$. By what number is $f(x)$ multiplied each time $x$ increases by ${{n}}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Adding ${{n}}$ to the index multiplies by ${{b}}^{ {{n}} }$:
+    $$f(x + {{n}}) = {{b}}^{x + {{n}}} = {{b}}^x \times {{b}}^{ {{n}} } = {{v}} \times f(x).$$
+  verify: |
+    def answers(b, n, v):
+        ratios = {Integer(b)**(k + n) / Integer(b)**k for k in range(-3, 4)}
+        assert len(ratios) == 1
+        return {"a": ratios.pop()}
+
+- id: meth.exponentials.exponential-graphs.asymptote-and-intercept
+  title: "The Asymptote and Intercept of a Raised Curve"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { b: 5, op: '+', c: 3, k: 3, y0: 4, way: up }
+    - { b: 2, op: '-', c: 7, k: -7, y0: -6, way: down }
+    - { b: 4, op: '+', c: 6, k: 6, y0: 7, way: up }
+    - { b: 7, op: '-', c: 4, k: -4, y0: -3, way: down }
+  stem: |
+    Consider the graph of $y = {{b}}^x {{op}} {{c}}$.
+  parts:
+    - id: a
+      prompt: The equation of its asymptote
+      answer: { type: equation, key: 'y = {{k}}', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Its $y$-intercept, $y =$
+      answer: { type: numeric, key: '{{y0}}' }
+  solution: |
+    This is the graph of $y = {{b}}^x$ moved ${{c}}$ units {{way}}, so the asymptote moves from $y = 0$ to $y = {{k}}$.
+
+    At $x = 0$, ${{b}}^0 = 1$, so $y = 1 {{op}} {{c}} = {{y0}}$.
+  verify: |
+    def answers(b, op, c, **rest):
+        x, y = symbols("x y", real=True)
+        f = b**x + (c if op == "+" else -c)
+        return {"a": Eq(y, limit(f, x, -oo)), "b": f.subs(x, 0)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.exponentials.exponential-graphs.base-from-a-point
+  title: "Finding the Base From One Point"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Graphs of y = aˣ"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { p: 3, n: 27, d: 8, t: '\frac{27}{8}', v: '\frac{3}{2}' }
+    - { p: 2, n: 1, d: 25, t: '\frac{1}{25}', v: '\frac{1}{5}' }
+    - { p: -2, n: 16, d: 1, t: '16', v: '\frac{1}{4}' }
+    - { p: -3, n: 8, d: 125, t: '\frac{8}{125}', v: '\frac{5}{2}' }
+  stem: |
+    The graph of $y = a^x$ passes through $\left({{p}},\; {{t}}\right)$. Find $a$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Substitute the point: $a^{ {{p}} } = {{t}}$.
+
+    Raise both sides to the power $\dfrac{1}{ {{p}} }$, which undoes the index ${{p}}$. The base is positive, so there is only one value: $a = \left({{t}}\right)^{\frac{1}{ {{p}} }} = {{v}}$.
+  verify: |
+    def answers(p, n, d, **rest):
+        a = symbols("a", positive=True)
+        sols = solve(Eq(a**p, Rational(n, d)), a)
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+- id: meth.exponentials.exponential-graphs.spot-the-decay
+  title: "Which Functions Decay?"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1300
+  responseSkills: { reasoning: 1290 }
+  stem: |
+    Select every function whose graph falls from left to right.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = 3^{-x}$' }
+        - { id: b, text: '$y = \left(\dfrac{5}{4}\right)^x$' }
+        - { id: c, text: '$y = \left(\dfrac{2}{3}\right)^{-x}$' }
+        - { id: d, text: '$y = 6 \times 0.9^x$' }
+        - { id: e, text: '$y = 2^{x - 5}$' }
+        - { id: f, text: '$y = \left(\dfrac{1}{2}\right)^x + 8$' }
+      answer: { type: multi-select, key: [a, d, f] }
+  solution: |
+    Write each one with index $x$ and look at the base. The graph falls when the base is between 0 and 1.
+    - $3^{-x} = \left(\dfrac{1}{3}\right)^x$ falls.
+    - $\left(\dfrac{5}{4}\right)^x$ has a base greater than 1, so it rises.
+    - $\left(\dfrac{2}{3}\right)^{-x} = \left(\dfrac{3}{2}\right)^x$ rises.
+    - $6 \times 0.9^x$ falls. Multiplying by 6 makes the graph taller but doesn't change its direction.
+    - $2^{x - 5}$ is $2^x$ moved 5 units right, so it rises.
+    - $\left(\dfrac{1}{2}\right)^x + 8$ falls. Moving it up doesn't change its direction.
+
+- id: meth.exponentials.exponential-graphs.moved-left-and-down
+  title: "An Exponential Graph Moved Left and Down"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { b: 3, l: 2, d: 5, pw: 9, y0: 4 }
+    - { b: 2, l: 3, d: 1, pw: 8, y0: 7 }
+    - { b: 5, l: 1, d: 6, pw: 5, y0: -1 }
+    - { b: 4, l: 2, d: 3, pw: 16, y0: 13 }
+  stem: |
+    The graph of $y = {{b}}^x$ is translated ${{l}}$ left and ${{d}}$ down.
+  parts:
+    - id: a
+      prompt: The $y$-intercept of the new graph, $y =$
+      answer: { type: numeric, key: '{{y0}}' }
+    - id: b
+      prompt: The range of the new graph, in terms of $y$
+      answer: { type: interval, variable: y, key: '(-{{d}}, \infty)' }
+  solution: |
+    Moving ${{l}}$ left replaces $x$ with $x + {{l}}$, and moving ${{d}}$ down subtracts ${{d}}$. The new rule is $y = {{b}}^{x + {{l}}} - {{d}}$.
+
+    **(a)** At $x = 0$, $y = {{b}}^{ {{l}} } - {{d}} = {{pw}} - {{d}} = {{y0}}$.
+
+    **(b)** ${{b}}^{x + {{l}}}$ takes every positive value, so the range is $y > -{{d}}$.
+  verify: |
+    def answers(b, l, d, pw, y0):
+        x = symbols("x", real=True)
+        f = Integer(b)**(x + l) - d
+        low = limit(f, x, -oo)
+        assert limit(f, x, oo) == oo
+        return {"a": f.subs(x, 0), "b": r"(%s, \infty)" % low}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.exponentials.exponential-graphs.read-two-translations
+  title: "Reading Two Translations From a Graph"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1370 }
+  stem: |
+    The graph shows $y = 2^{x - b} + c$ and its asymptote.
+
+    ```diagram
+    view: [-3, 6.6, -4, 5]
+    width: 320
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A rising exponential curve with a dashed asymptote at y = -3, passing through the point (5, 1)"
+    points: { P: [5, 1] }
+    draw:
+      - { type: line, y: -3, dashed: true, color: muted }
+      - { type: function, fn: '2^(x - 3) - 3', color: accent }
+      - { type: point, at: P, label: '(5, 1)', pos: se }
+    ```
+  parts:
+    - id: a
+      prompt: $c =$
+      rating: 1200
+      answer: { type: numeric, key: '-3' }
+    - id: b
+      prompt: $b =$
+      rating: 1390
+      answer: { type: numeric, key: '3' }
+    - id: c
+      prompt: The exact $y$-intercept, $y =$
+      rating: 1410
+      answer: { type: numeric, key: '-\frac{23}{8}', form: [exact] }
+  solution: |
+    **(a)** The asymptote is $y = -3$, so $c = -3$.
+
+    **(b)** The point $(5, 1)$ is on the graph: $2^{5 - b} - 3 = 1$, so $2^{5 - b} = 4 = 2^2$. Then $5 - b = 2$ and $b = 3$.
+
+    **(c)** At $x = 0$, $y = 2^{-3} - 3 = \dfrac{1}{8} - 3 = -\dfrac{23}{8}$.
+  verify: |
+    def answers():
+        c = -3
+        b = next(k for k in range(-20, 21) if Integer(2)**(5 - k) + c == 1)
+        return {"a": c, "b": b, "c": Integer(2)**(-b) + c}
+
+- id: meth.exponentials.exponential-graphs.combine-known-values
+  title: "Values of f Without Knowing the Base"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { u: 3, w: 4, u2: 9, rw: 2, v: '\frac{9}{2}' }
+    - { u: 5, w: 9, u2: 25, rw: 3, v: '\frac{25}{3}' }
+    - { u: 2, w: 25, u2: 4, rw: 5, v: '\frac{4}{5}' }
+    - { u: 7, w: 16, u2: 49, rw: 4, v: '\frac{49}{4}' }
+  stem: |
+    $f(x) = a^x$, where $a > 0$. For two numbers $p$ and $q$, $f(p) = {{u}}$ and $f(q) = {{w}}$. Find the exact value of $f\left(2p - \dfrac{q}{2}\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Use the index laws to split the index:
+    $$a^{2p - \frac{q}{2}} = \frac{a^{2p}}{a^{\frac{q}{2}}} = \frac{(a^p)^2}{(a^q)^{\frac{1}{2}}}.$$
+
+    Here $(a^p)^2 = {{u}}^2 = {{u2}}$ and $(a^q)^{\frac{1}{2}} = \sqrt{ {{w}} } = {{rw}}$ (positive, because powers of $a$ are positive). So the value is ${{v}}$.
+  verify: |
+    def answers(u, w, **rest):
+        # Take a = 2, find p and q, then evaluate directly.
+        p, q = log(u, 2), log(w, 2)
+        val = N(2**(2*p - q/2), 30)
+        r = nsimplify(val, rational=True, tolerance=1e-20)
+        return {"a": r}
+
+- id: meth.exponentials.exponential-graphs.order-the-bases
+  title: "Ordering Bases From Their Graphs"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Graphs of y = aˣ"
+  rating: 1400
+  responseSkills: { reasoning: 1390, reading: 1360 }
+  stem: |
+    The curves $P$, $Q$, $R$ and $S$ are the graphs of $y = p^x$, $y = q^x$, $y = r^x$ and $y = s^x$.
+
+    ```diagram
+    view: [-3.2, 3.2, -0.6, 6]
+    width: 340
+    axes: { x: x, y: y }
+    alt: "Four exponential curves through one point on the y-axis. P and R rise, with R above P on the right. Q and S fall, with Q above S on the left."
+    draw:
+      - { type: function, fn: '1.6^x', color: accent, label: 'P', labelAt: 2.7 }
+      - { type: function, fn: '0.3^x', color: good, label: 'Q', labelAt: -1.3 }
+      - { type: function, fn: '3^x', color: ink, label: 'R', labelAt: 1.4 }
+      - { type: function, fn: '0.6^x', color: bad, label: 'S', labelAt: -2.7 }
+    ```
+
+    Which list has the bases in order from smallest to largest?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$q, s, p, r$' }
+        - { id: b, text: '$s, q, p, r$' }
+        - { id: c, text: '$p, r, s, q$' }
+        - { id: d, text: '$q, s, r, p$' }
+        - { id: e, text: '$s, q, r, p$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    At $x = 1$ the height of $y = a^x$ is $a$ itself. So the order of the curves on the vertical line $x = 1$ is the order of the bases.
+
+    $Q$ and $S$ fall, so their bases are between 0 and 1. $P$ and $R$ rise, so their bases are greater than 1.
+
+    On the right, $R$ is above $P$, so $r > p$.
+
+    On the left, $Q$ is above $S$. At $x = -1$ the heights are $\dfrac{1}{q}$ and $\dfrac{1}{s}$, so $\dfrac{1}{q} > \dfrac{1}{s}$, which means $q < s$.
+
+    The order is $q, s, p, r$.
+
+- id: meth.exponentials.exponential-graphs.translation-or-dilation
+  title: "One Graph, Moved or Dilated"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { l: 4, k: 81, a: 3, f: '\frac{1}{9\sqrt{3}}', d: '\frac{5}{2}' }
+    - { l: 3, k: 64, a: 4, f: '\frac{1}{8}', d: '\frac{3}{2}' }
+    - { l: 2, k: 25, a: 5, f: '\frac{1}{\sqrt{5}}', d: '\frac{1}{2}' }
+  stem: |
+    Translating the graph of $y = a^x$ by ${{l}}$ units left gives exactly the same curve as dilating it vertically by a factor of ${{k}}$.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1380
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: The number of units right the graph of $y = a^x$ must be translated to match a vertical dilation by a factor of ${{f}}$
+      rating: 1430
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+  solution: |
+    **(a)** Moving ${{l}}$ left gives $y = a^{x + {{l}}} = a^{ {{l}} } \times a^x$. That is a vertical dilation by a factor of $a^{ {{l}} }$, so $a^{ {{l}} } = {{k}}$ and $a = {{a}}$, since $a > 0$.
+
+    **(b)** Moving $d$ right gives $y = {{a}}^{x - d} = {{a}}^{-d} \times {{a}}^x$, so ${{a}}^{-d} = {{f}}$.
+
+    As a power of ${{a}}$, ${{f}} = {{a}}^{-{{d}}}$. So $d = {{d}}$.
+  verify: |
+    def answers(l, k, a, f, d):
+        base = integer_nthroot(k, l)
+        assert base[1]
+        factor = {3: 1/(9*sqrt(3)), 4: Rational(1, 8), 5: 1/sqrt(5)}[base[0]]
+        shift = nsimplify(N(-log(factor)/log(base[0]), 30), rational=True, tolerance=1e-20)
+        return {"a": base[0], "b": shift}
+
+- id: meth.exponentials.exponential-graphs.constant-horizontal-gap
+  title: "The Horizontal Gap Between Two Growth Curves"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { b: 4, k: 32, v: '\frac{5}{2}', w: '2^{2v} = 2^5' }
+    - { b: 9, k: 27, v: '\frac{3}{2}', w: '3^{2v} = 3^3' }
+    - { b: 8, k: 16, v: '\frac{4}{3}', w: '2^{3v} = 2^4' }
+  stem: |
+    A horizontal line above the $x$-axis meets the graph of $y = {{b}}^x$ at $P$ and the graph of $y = {{k}} \times {{b}}^x$ at $Q$. Find the exact length of $PQ$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Let $P$ have $x$-coordinate $p$ and $Q$ have $x$-coordinate $q$. The heights are equal:
+    $${{b}}^p = {{k}} \times {{b}}^q, \qquad \text{so} \qquad {{b}}^{p - q} = {{k}}.$$
+
+    Write $v = p - q$ and use one base: ${{w}}$. So $v = {{v}}$.
+
+    The height of the line doesn't matter: the gap is always ${{v}}$.
+  verify: |
+    def answers(b, k, v, w):
+        gaps = []
+        for h in (Rational(1, 3), 2, 50):
+            p = N(log(h)/log(b), 30)
+            q = N(log(Rational(h)/k)/log(b), 30)
+            gaps.append(nsimplify(p - q, rational=True, tolerance=1e-20))
+        assert len(set(gaps)) == 1
+        return {"a": gaps[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.exponentials.exponential-graphs.translated-copy-crosses
+  title: "A Translated Copy That Crosses the Original"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { y0: '\frac{9}{2}', n: 9, m: 2, t: '\frac{1}{2}', g: '\frac{7}{2}', b: 1, c: 4 }
+    - { y0: '\frac{25}{4}', n: 25, m: 4, t: '\frac{1}{4}', g: '\frac{7}{4}', b: 2, c: 6 }
+    - { y0: '\frac{57}{8}', n: 57, m: 8, t: '\frac{1}{8}', g: '\frac{7}{8}', b: 3, c: 7 }
+  stem: |
+    The graph of $y = 2^x$ is translated $b$ units right and $c$ units up. The new graph crosses the original at $(3, 8)$ and has $y$-intercept ${{y0}}$. Find $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: $c =$
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The new graph is $y = 2^{x - b} + c$. Both conditions involve $2^{-b}$, so let $t = 2^{-b}$. Then the rule is $y = t \times 2^x + c$.
+
+    - Through $(3, 8)$: $8t + c = 8$.
+    - Through $\left(0, {{y0}}\right)$: $t + c = {{y0}}$.
+
+    Subtract: $7t = 8 - {{y0}} = {{g}}$, so $t = {{t}}$.
+
+    Then $2^{-b} = {{t}}$ gives $b = {{b}}$, and $c = 8 - 8t = {{c}}$.
+  verify: |
+    def answers(n, m, **rest):
+        t, c = symbols("t c")
+        s = solve([8*t + c - 8, t + c - Rational(n, m)], [t, c])
+        b = next(k for k in range(-10, 11) if Integer(2)**(-k) == s[t])
+        return {"a": b, "b": s[c]}
+
+- id: meth.exponentials.exponential-graphs.equally-spaced-points
+  title: "Three Equally Spaced Points on an Exponential Curve"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    $P$, $Q$ and $R$ lie on the graph of $y = a^x$, where $a > 0$ and $a \ne 1$. Their $x$-coordinates are $m - d$, $m$ and $m + d$, where $d > 0$. Prove that $Q$ is below the midpoint of $PR$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: setup, description: "Turns the claim into an inequality between heights at x = m (e.g. a^m < (a^(m − d) + a^(m + d))/2)", points: 1, dimension: proof }
+          - { id: relate, description: "Uses index laws to relate the three heights (e.g. factorizes out a^m, or shows a^(m − d) × a^(m + d) = (a^m)²)", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows the inequality is true for every m and d (e.g. the difference is a perfect square, such as (√p − √r)² with p and r the heights of P and R)", points: 2, dimension: reasoning }
+          - { id: strict, description: "Explains why equality can't happen (e.g. the heights of P and R differ because d > 0 and a ≠ 1)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let the heights of $P$, $Q$ and $R$ be $p = a^{m - d}$, $q = a^m$ and $r = a^{m + d}$, all positive.
+
+    The midpoint of $PR$ has $x$-coordinate $\dfrac{(m - d) + (m + d)}{2} = m$, directly above or below $Q$. Its height is $\dfrac{p + r}{2}$. So we must show that $q < \dfrac{p + r}{2}$.
+
+    **Relate the heights.** $pr = a^{m - d} \times a^{m + d} = a^{2m} = q^2$. Since $q > 0$, $q = \sqrt{pr} = \sqrt{p}\sqrt{r}$.
+
+    **Compare.**
+    $$\frac{p + r}{2} - q = \frac{p - 2\sqrt{p}\sqrt{r} + r}{2} = \frac{(\sqrt{p} - \sqrt{r})^2}{2} \ge 0.$$
+
+    This is 0 only if $p = r$. But $\dfrac{r}{p} = a^{2d}$, and that is not 1 because $a \ne 1$ and $2d \ne 0$. So the difference is positive, and $Q$ is below the midpoint of $PR$.
+
+- id: meth.exponentials.exponential-graphs.staircase-between-curves
+  title: "A Staircase Between y = 2ˣ and y = 4ˣ"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Graphs of y = aˣ"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1610, reading: 1580 }
+  stem: |
+    A point starts at $(8, 256)$ on the graph of $y = 2^x$. In each round it moves horizontally to the graph of $y = 4^x$, then vertically back to the graph of $y = 2^x$.
+  parts:
+    - id: a
+      prompt: The $x$-coordinate of the point after 3 rounds
+      rating: 1500
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: The number of rounds it takes for the height to first be below 1.01 at the end of a round
+      rating: 1620
+      answer: { type: numeric, key: '10' }
+  solution: |
+    **One round.** Suppose the point is at $(x, 2^x)$. Moving horizontally keeps the height, so it reaches $y = 4^x$ at the $x$-coordinate $u$ with $4^u = 2^x$. That is $2^{2u} = 2^x$, so $u = \dfrac{x}{2}$. Moving vertically keeps the new $x$-coordinate. So each round halves the $x$-coordinate.
+
+    **(a)** $8 \to 4 \to 2 \to 1$. After 3 rounds the $x$-coordinate is 1.
+
+    **(b)** After $n$ rounds the $x$-coordinate is $\dfrac{8}{2^n}$ and the height is $2^{8/2^n}$.
+    - After 9 rounds, $x = \dfrac{8}{512} = \dfrac{1}{64}$ and the height is $2^{\frac{1}{64}} \approx 1.0109$.
+    - After 10 rounds, $x = \dfrac{1}{128}$ and the height is $2^{\frac{1}{128}} \approx 1.0054$.
+
+    The height falls every round, so it is first below 1.01 after 10 rounds.
+  verify: |
+    def answers():
+        import math
+        def step(x):
+            return math.log(2**x, 4)
+        x, xs = 8.0, []
+        while True:
+            x = step(x)
+            xs.append(x)
+            if 2**x < 1.01:
+                break
+        return {"a": Integer(round(xs[2]*10**6)) / 10**6, "b": len(xs)}
+
+- id: meth.exponentials.exponential-graphs.copies-meet-at-most-once
+  title: "When a Translated Copy Meets y = 2ˣ"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1680
+  responseSkills: { reasoning: 1670, proof: 1670, clarity: 1630 }
+  stem: |
+    The graph of $y = 2^x$ is translated $b$ units right and $c$ units up, where $b$ and $c$ are not both 0. Either may be negative or 0. Prove that the new graph meets the original at most once, and find exactly which values of $b$ and $c$ make them meet.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: equation, description: "Sets up the condition for a common point (e.g. 2^(x − b) + c = 2^x) and collects the powers of 2 (e.g. 2^x(1 − 2^(−b)) = c)", points: 2, dimension: reasoning }
+          - { id: b-zero, description: "Handles b = 0 separately: then c ≠ 0 and the graphs never meet", points: 1, dimension: proof }
+          - { id: once, description: "For b ≠ 0, shows there is at most one common point (e.g. 2^x equals a fixed number, and 2^x takes each value at most once)", points: 1, dimension: proof }
+          - { id: signs, description: "Finds when that number is positive by comparing signs: b > 0 needs c > 0, and b < 0 needs c < 0", points: 2, dimension: reasoning }
+          - { id: clear, description: "Clearly set out, with the final condition stated: b and c are both positive or both negative", points: 1, dimension: clarity }
+  solution: |
+    The new graph is $y = 2^{x - b} + c$. The graphs share a point with $x$-coordinate $x$ exactly when
+    $$2^{x - b} + c = 2^x, \qquad \text{that is,} \qquad 2^x\left(1 - 2^{-b}\right) = c.$$
+
+    **If $b = 0$,** the left side is 0. But $c \ne 0$, since $b$ and $c$ aren't both 0. So the graphs never meet.
+
+    **If $b \ne 0$,** then $2^{-b} \ne 1$, and we can divide:
+    $$2^x = \frac{c}{1 - 2^{-b}}.$$
+    The right side is a fixed number. The graph of $y = 2^x$ always rises, so it reaches each height at most once. So there is at most one solution.
+
+    **When there is a solution.** $2^x$ takes every positive value and no others, so the graphs meet exactly when $\dfrac{c}{1 - 2^{-b}} > 0$.
+    - If $b > 0$, then $2^{-b} < 1$ and the bottom is positive, so $c$ must be positive.
+    - If $b < 0$, then $2^{-b} > 1$ and the bottom is negative, so $c$ must be negative.
+
+    So the graphs meet, exactly once, when $b$ and $c$ are both positive or both negative. Otherwise they don't meet.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.exponentials.exponential-graphs.asymptote-from-three-heights
+  title: "The Asymptote From Three Heights"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    The graph of $y = k \times a^x + c$, where $k \ne 0$, passes through $(0, p)$, $(1, q)$ and $(2, r)$. Its asymptote is $y = c$. Find $c$ in terms of $p$, $q$ and $r$.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer:
+        type: expression
+        key: '\frac{pr - q^2}{p + r - 2q}'
+        vars: { p: { domain: [20, 25] }, q: { domain: [8, 10] }, r: { domain: [1, 4] } }
+  solution: |
+    Subtract the asymptote from each height, which leaves the part that multiplies by $a$ each step:
+    $$p - c = k, \qquad q - c = ka, \qquad r - c = ka^2.$$
+
+    The product of the first and last is $k^2a^2$, the square of the middle one. So
+    $$(p - c)(r - c) = (q - c)^2.$$
+
+    Expand: $pr - (p + r)c + c^2 = q^2 - 2qc + c^2$. The $c^2$ terms cancel, which leaves
+    $$pr - q^2 = (p + r - 2q)c.$$
+
+    Here $p + r - 2q = k - 2ka + ka^2 = k(a - 1)^2$, which isn't 0 because $k \ne 0$ and $a \ne 1$. So
+    $$c = \frac{pr - q^2}{p + r - 2q}.$$
+  verify: |
+    def answers():
+        # Eliminate k and a: k = p - c, a = (q - c)/k, then use the third point.
+        p, q, r, c = symbols("p q r c")
+        k = p - c
+        a = (q - c)/k
+        sols = solve(numer(together(k*a**2 + c - r)), c)
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+- id: meth.exponentials.exponential-graphs.pairs-that-add-to-one
+  title: "Ninety-Nine Values That Pair Up"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    $f(x) = \dfrac{4^x}{4^x + 2}$. Find the exact value of
+    $$f\left(\tfrac{1}{100}\right) + f\left(\tfrac{2}{100}\right) + f\left(\tfrac{3}{100}\right) + \cdots + f\left(\tfrac{99}{100}\right).$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{99}{2}', form: [exact] }
+  solution: |
+    The inputs pair up from the two ends: $\dfrac{1}{100}$ with $\dfrac{99}{100}$, and so on, each pair adding to 1. So look at $f(1 - x)$.
+
+    Since $4^{1 - x} = \dfrac{4}{4^x}$,
+    $$f(1 - x) = \frac{\frac{4}{4^x}}{\frac{4}{4^x} + 2} = \frac{4}{4 + 2 \times 4^x} = \frac{2}{2 + 4^x}.$$
+
+    Then
+    $$f(x) + f(1 - x) = \frac{4^x}{4^x + 2} + \frac{2}{4^x + 2} = 1.$$
+
+    There are 49 such pairs, from $\dfrac{1}{100}$ with $\dfrac{99}{100}$ to $\dfrac{49}{100}$ with $\dfrac{51}{100}$. The middle value is $f\left(\dfrac{1}{2}\right) = \dfrac{2}{2 + 2} = \dfrac{1}{2}$.
+
+    The total is $49 + \dfrac{1}{2} = \dfrac{99}{2}$.
+  verify: |
+    def answers():
+        total = sum(N(4**Rational(k, 100) / (4**Rational(k, 100) + 2), 40) for k in range(1, 100))
+        r = Rational(int(floor(total*2 + 0.5)), 2)
+        assert abs(total - r) < 1e-30
+        return {"a": r}
+
+- id: meth.exponentials.exponential-graphs.product-rule-function
+  title: "A Function Known Only by f(x + y) = f(x)f(y)"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    A function $f$ is defined for all real numbers. You know only two things about it: $f(1) = 8$, and $f(x + y) = f(x)f(y)$ for all real $x$ and $y$.
+  parts:
+    - id: a
+      prompt: Prove that $f(x) > 0$ for every real number $x$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: not-negative, description: "Shows f(x) can't be negative by writing it as a square (e.g. f(x) = f(x/2 + x/2) = (f(x/2))²)", points: 2, dimension: reasoning }
+          - { id: not-zero, description: "Shows f(x) can't be 0 (e.g. if f(x) = 0 then f(1) = f(x)f(1 − x) = 0, but f(1) = 8)", points: 1, dimension: proof }
+          - { id: clear-a, description: "Uses only the two given facts, and concludes clearly", points: 1, dimension: clarity }
+    - id: b
+      prompt: Prove that $f\left(\dfrac{2}{3}\right) = 4$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: cube, description: "Relates f(1) to f(1/3) (e.g. f(1) = f(1/3 + 1/3 + 1/3) = (f(1/3))³)", points: 1, dimension: reasoning }
+          - { id: third, description: "Deduces f(1/3) = 2, the only real cube root of 8", points: 1, dimension: reasoning }
+          - { id: finish, description: "Deduces f(2/3) = (f(1/3))² = 4", points: 1, dimension: proof }
+  solution: |
+    We can't assume that $f(x) = 8^x$. Everything must come from the two facts.
+
+    **(a)** Take any real $x$. Splitting it into two equal halves,
+    $$f(x) = f\left(\frac{x}{2} + \frac{x}{2}\right) = \left(f\left(\frac{x}{2}\right)\right)^2.$$
+    A square is never negative, so $f(x) \ge 0$.
+
+    Could $f(x)$ be 0? If it were, then $f(1) = f(x + (1 - x)) = f(x)f(1 - x) = 0$. But $f(1) = 8$. So $f(x) \ne 0$, and therefore $f(x) > 0$.
+
+    **(b)** Use the rule twice:
+    $$8 = f(1) = f\left(\tfrac{1}{3} + \tfrac{1}{3} + \tfrac{1}{3}\right) = \left(f\left(\tfrac{1}{3}\right)\right)^3.$$
+    The only real number whose cube is 8 is 2, so $f\left(\tfrac{1}{3}\right) = 2$.
+
+    Then $f\left(\tfrac{2}{3}\right) = f\left(\tfrac{1}{3} + \tfrac{1}{3}\right) = 2 \times 2 = 4$.
+
+- id: meth.exponentials.exponential-graphs.no-three-in-a-line
+  title: "No Three Points of y = 2ˣ in a Line"
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.functions.linear] }
+  subsection: "Graphs of y = aˣ"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690, synthesis: 1720 }
+  stem: |
+    Mark every point on the graph of $y = 2^x$ whose $x$-coordinate is an integer (positive, negative or 0). Prove that no three of the marked points lie on a straight line.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: gradients, description: "Reduces the claim to comparing two gradients (e.g. for l < m < n, the line from l to m and the line from m to n have different gradients)", points: 1, dimension: proof }
+          - { id: steps, description: "Finds how far the graph rises over one step (e.g. from x = k to x = k + 1 it rises by 2^k)", points: 1, dimension: reasoning }
+          - { id: left, description: "Bounds the gradient on the left from above (e.g. it is an average of rises that are all at most 2^(m − 1))", points: 2, dimension: reasoning }
+          - { id: right, description: "Bounds the gradient on the right from below (e.g. it is an average of rises that are all at least 2^m)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the gradients differ, so the three points aren't in a line", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Take any three marked points $L$, $M$ and $N$, with $x$-coordinates $l < m < n$, all integers. If they were on one line, the gradients of $LM$ and $MN$ would be equal. We show that they aren't.
+
+    **One step.** From $x = k$ to $x = k + 1$ the graph rises by $2^{k+1} - 2^k = 2^k(2 - 1) = 2^k$.
+
+    **The gradient of $LM$.** Going from $l$ to $m$ takes $m - l$ steps, which rise by $2^l, 2^{l+1}, \ldots, 2^{m-1}$. The gradient is the total rise divided by the number of steps, so it is the average of these rises. The largest of them is $2^{m-1}$, so the gradient of $LM$ is at most $2^{m-1}$.
+
+    **The gradient of $MN$.** In the same way, it is the average of $2^m, 2^{m+1}, \ldots, 2^{n-1}$. The smallest of these is $2^m$, so the gradient of $MN$ is at least $2^m$.
+
+    Since $2^{m-1} < 2^m$, the gradient of $LM$ is less than the gradient of $MN$. So $L$, $M$ and $N$ are not on a straight line.
