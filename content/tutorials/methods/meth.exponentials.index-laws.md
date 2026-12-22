@@ -2,7 +2,7 @@
 skill: meth.exponentials.index-laws
 status: draft
 terms:
-  - term: base
+  - term: base of a power
     definition: In a power such as aⁿ, the number a that is raised to the power.
   - term: index
     definition: In a power such as aⁿ, the small raised number n. The plural is indices.
