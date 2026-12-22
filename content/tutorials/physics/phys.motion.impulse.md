@@ -49,7 +49,7 @@ width: 360
 axes: { x: 't', y: 'F' }
 alt: A curve rises from zero to a peak and falls to zero. A dashed horizontal line at a lower height covers the same time and has the same area under it.
 draw:
-  - { type: region, fn: '4sin(pi*x/6)', a: 0, b: 6 }
+  - { type: region, fn: '4sin(pi*x/6)', from: 0, to: 6 }
   - { type: function, fn: '4sin(pi*x/6)', domain: [0, 6], color: accent }
   - { type: segment, from: [0, 2.55], to: [6, 2.55], dashed: true }
   - { type: text, at: [6.6, 2.55], text: 'F_\text{av}' }
