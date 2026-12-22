@@ -1,0 +1,518 @@
+# Section quiz pool: Integrals (3.2). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.sq.above-then-below
+  title: "Above the Axis, Then Below It"
+  pool: section-quiz
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Signed area"
+  rating: 1140
+  responseSkills: { calculation: 1090, reading: 1100 }
+  variants:
+    - { a: 3, b: 7, p: 11, q: 4, k: 7 }
+    - { a: 2, b: 5, p: 6, q: 10, k: -4 }
+    - { a: 4, b: 9, p: 15, q: 8, k: 7 }
+    - { a: 5, b: 6, p: 9, q: 12, k: -3 }
+  stem: |
+    The graph of $y = f(x)$ is above the $x$-axis for $0 < x < {{a}}$ and below it for ${{a}} < x < {{b}}$. The region between the graph and the axis has an area of {{p}} from $x = 0$ to $x = {{a}}$, and an area of {{q}} from $x = {{a}}$ to $x = {{b}}$. Find $\displaystyle\int_0^{ {{b}} } f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    An area above the axis counts as positive, and an area below it counts as negative. So
+    $$\int_0^{ {{b}} } f(x)\,dx = {{p}} - {{q}} = {{k}}.$$
+  verify: |
+    def answers(a, b, p, q, **rest):
+        x = symbols("x")
+        # one graph with these areas: a flat piece on each interval
+        return {"a": integrate(Rational(p, a), (x, 0, a)) + integrate(-Rational(q, b - a), (x, a, b))}
+
+- id: meth.integrals.sq.exponential-and-sine
+  title: "Integrating an Exponential and a Sine"
+  pool: section-quiz
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating eˣ"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { F: '6*exp(2*x) + 5*sin(x)', f: '6e^{2x} + 5\sin x', k: '3e^{2x} - 5\cos x' }
+    - { F: '6*exp(3*x) - 4*sin(x)', f: '6e^{3x} - 4\sin x', k: '2e^{3x} + 4\cos x' }
+    - { F: '20*exp(4*x) + 3*sin(x)', f: '20e^{4x} + 3\sin x', k: '5e^{4x} - 3\cos x' }
+    - { F: '15*exp(5*x) - 2*sin(x)', f: '15e^{5x} - 2\sin x', k: '3e^{5x} + 2\cos x' }
+  stem: |
+    Find $\displaystyle\int \left({{f}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-1, 1] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    To integrate $e^{kx}$, divide by $k$. The integral of $\sin x$ is $-\cos x$. So the integral is
+    $${{k}} + c.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        return {"a": integrate(sympify(F), x)}
+
+- id: meth.integrals.sq.root-between-limits
+  title: "A Square Root Between Two Limits"
+  pool: section-quiz
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1210
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { m: 3, a: 1, b: 4, c: 2, u: 16, l: 2, k: 14 }
+    - { m: 6, a: 0, b: 4, c: 4, u: 32, l: 0, k: 32 }
+    - { m: 3, a: 4, b: 9, c: 2, u: 54, l: 16, k: 38 }
+    - { m: 9, a: 1, b: 4, c: 6, u: 48, l: 6, k: 42 }
+  stem: |
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } {{m}}\sqrt{x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Write $\sqrt{x}$ as $x^{\frac{1}{2} }$. Add 1 to the index and divide by the new index, $\dfrac{3}{2}$:
+    $$\int_{ {{a}} }^{ {{b}} } {{m}}x^{\frac{1}{2} }\,dx = \left[{{c}}x^{\frac{3}{2} }\right]_{ {{a}} }^{ {{b}} } = {{u}} - {{l}} = {{k}}.$$
+  verify: |
+    def answers(m, a, b, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(m*sqrt(x), (x, a, b))}
+
+- id: meth.integrals.sq.next-value-from-a-derivative
+  title: "From One Value of a Function to Another"
+  pool: section-quiz
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  variants:
+    - { A: 6, B: 2, g: '6x^2 + 2', F: '2x^3 + 2x', p: 5, s: 4, c: 1, k: 21 }
+    - { A: 3, B: -4, g: '3x^2 - 4', F: 'x^3 - 4x', p: 1, s: -3, c: 4, k: 4 }
+    - { A: 9, B: -5, g: '9x^2 - 5', F: '3x^3 - 5x', p: 4, s: -2, c: 6, k: 20 }
+    - { A: 12, B: 1, g: '12x^2 + 1', F: '4x^3 + x', p: 3, s: 5, c: -2, k: 32 }
+  stem: |
+    A function has $f'(x) = {{g}}$ and $f(1) = {{p}}$. Find $f(2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Integrate: $f(x) = {{F}} + c$.
+
+    At $x = 1$ this is ${{s}} + c$, and it must be ${{p}}$. So $c = {{c}}$. Then put in $x = 2$: $f(2) = {{k}}$.
+  verify: |
+    def answers(A, B, p, **rest):
+        x = symbols("x")
+        return {"a": p + integrate(A*x**2 + B, (x, 1, 2))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.sq.river-in-strips
+  title: "How Much Water Does the River Carry?"
+  pool: section-quiz
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Rectangles under a curve"
+  rating: 1300
+  responseSkills: { calculation: 1250, reading: 1280 }
+  variants:
+    - { w: 3, W: 15, x1: 3, x2: 6, x3: 9, x4: 12, a: '1.2', b: '2.5', c: '2.1', d: '0.8', s: '6.6', A: '19.8', v: 2, k: 2376 }
+    - { w: 4, W: 20, x1: 4, x2: 8, x3: 12, x4: 16, a: '0.9', b: '1.8', c: '2.4', d: '1.4', s: '6.5', A: '26', v: 3, k: 4680 }
+    - { w: 2, W: 10, x1: 2, x2: 4, x3: 6, x4: 8, a: '0.7', b: '1.6', c: '1.9', d: '1.3', s: '5.5', A: '11', v: 4, k: 2640 }
+    - { w: 5, W: 25, x1: 5, x2: 10, x3: 15, x4: 20, a: '1.1', b: '2.3', c: '3.2', d: '1.8', s: '8.4', A: '42', v: 1, k: 2520 }
+  stem: |
+    A river is {{W}} m wide. Its depth is measured straight across from one bank, every {{w}} m.
+
+    | Distance from the bank (m) | 0 | {{x1}} | {{x2}} | {{x3}} | {{x4}} | {{W}} |
+    |---|---|---|---|---|---|---|
+    | Depth (m) | 0 | {{a}} | {{b}} | {{c}} | {{d}} | 0 |
+
+    The water flows at {{v}} m/s everywhere.
+  parts:
+    - id: a
+      prompt: Use rectangles of width {{w}} m, with each height taken at the left end of its strip, to estimate the area of the river's cross-section.
+      rating: 1250
+      answer: { type: numeric, key: '{{A}}', unit: 'm^2' }
+    - id: b
+      prompt: Use your answer to estimate the number of cubic meters of water that flow past in one minute.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The left ends are at 0, {{x1}}, {{x2}}, {{x3}} and {{x4}} m from the bank. The area is about
+    $${{w}} \times (0 + {{a}} + {{b}} + {{c}} + {{d}}) = {{w}} \times {{s}} = {{A}}\text{ m}^2.$$
+
+    **(b)** In one second, a block of water {{v}} m long flows past, with this cross-section. In 60 seconds the volume is about
+    $${{A}} \times {{v}} \times 60 = {{k}}\text{ m}^3.$$
+  verify: |
+    def answers(w, a, b, c, d, v, **rest):
+        area = w*sum(Rational(str(z)) for z in (0, a, b, c, d))
+        return {"a": area, "b": area*v*60}
+
+- id: meth.integrals.sq.above-the-line-y-equals-1
+  title: "Between a Falling Curve and a Flat Line"
+  pool: section-quiz
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1320 }
+  variants:
+    - { a: 3, s: 9, u: -6, l: -10, k: 4 }
+    - { a: 4, s: 16, u: -8, l: -17, k: 9 }
+    - { a: 5, s: 25, u: -10, l: -26, k: 16 }
+    - { a: 6, s: 36, u: -12, l: -37, k: 25 }
+  stem: |
+    Find the area of the region enclosed by the curve $y = \dfrac{ {{s}} }{x^2}$, for $x > 0$, and the lines $y = 1$ and $x = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curve meets $y = 1$ where $x^2 = {{s}}$, so at $x = {{a}}$. From $x = 1$ to $x = {{a}}$ the curve is above the line. The area is
+    $$\int_1^{ {{a}} } \left({{s}}x^{-2} - 1\right)dx = \left[-\frac{ {{s}} }{x} - x\right]_1^{ {{a}} } = {{u}} - ({{l}}) = {{k}}.$$
+  verify: |
+    def answers(s, **rest):
+        x = symbols("x", positive=True)
+        r = solve(s/x**2 - 1, x)
+        assert len(r) == 1
+        return {"a": integrate(s/x**2 - 1, (x, 1, r[0]))}
+
+- id: meth.integrals.sq.fading-push
+  title: "A Push That Fades Away"
+  pool: section-quiz
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1350 }
+  variants:
+    - { A: 6, n: 2, u: 1, B: 3, c: 4 }
+    - { A: 12, n: 3, u: 2, B: 4, c: 6 }
+    - { A: 10, n: 2, u: 3, B: 5, c: 8 }
+    - { A: 8, n: 4, u: 5, B: 2, c: 7 }
+  stem: |
+    A cart on a straight track has a velocity of {{u}} m/s when $t = 0$. After $t$ seconds its acceleration is ${{A}}e^{-{{n}}t}$ m/s².
+  parts:
+    - id: a
+      prompt: Find its velocity $v$, in m/s, in terms of $t$.
+      rating: 1340
+      answer: { type: expression, key: '{{c}} - {{B}}e^{-{{n}}t}', vars: { t: { domain: [0, 2] } } }
+    - id: b
+      prompt: As $t$ increases, the velocity gets closer and closer to a fixed number of m/s. What is it?
+      rating: 1370
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** Integrate the acceleration: $v = -{{B}}e^{-{{n}}t} + c$. At $t = 0$, $e^0 = 1$, so ${{u}} = -{{B}} + c$ and $c = {{c}}$. Therefore $v = {{c}} - {{B}}e^{-{{n}}t}$.
+
+    **(b)** As $t$ increases, $e^{-{{n}}t}$ gets closer and closer to 0. So the velocity gets closer and closer to {{c}} m/s.
+  verify: |
+    def answers(A, n, u, **rest):
+        t, s = symbols("t s", positive=True)
+        v = u + integrate(A*exp(-n*s), (s, 0, t))
+        return {"a": v, "b": limit(v, t, oo)}
+
+- id: meth.integrals.sq.revenue-per-ticket
+  title: "Revenue From Cheaper and Cheaper Tickets"
+  pool: section-quiz
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1300
+  responseSkills: { calculation: 1250, reading: 1280 }
+  variants:
+    - { R: 60, r: '0.1', h: '0.05', n: 100, T: 5500, k: 55 }
+    - { R: 80, r: '0.2', h: '0.1', n: 200, T: 12000, k: 60 }
+    - { R: 45, r: '0.04', h: '0.02', n: 500, T: 17500, k: 35 }
+    - { R: 90, r: '0.3', h: '0.15', n: 200, T: 12000, k: 60 }
+  stem: |
+    A theater lowers its price as more tickets are sold. When $x$ tickets have been sold, the marginal revenue is $R'(x) = {{R}} - {{r}}x$ dollars per ticket. With no tickets sold, the revenue is 0.
+  parts:
+    - id: a
+      prompt: Find the total revenue, in dollars, from the first {{n}} tickets.
+      rating: 1290
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: Find the mean revenue per ticket, in dollars, for these tickets.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The total revenue is the integral of the marginal revenue:
+    $$\int_0^{ {{n}} } ({{R}} - {{r}}x)\,dx = \left[{{R}}x - {{h}}x^2\right]_0^{ {{n}} } = {{T}}.$$
+
+    **(b)** Divide by the number of tickets: ${{T}} \div {{n}} = {{k}}$ dollars per ticket.
+  verify: |
+    def answers(R, r, n, **rest):
+        x = symbols("x")
+        T = integrate(R - Rational(str(r))*x, (x, 0, n))
+        return {"a": T, "b": T/n}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.sq.integral-you-cannot-find
+  title: "Differentiating Without Finding the Integral"
+  pool: section-quiz
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Differentiating an integral"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1450, synthesis: 1450 }
+  variants:
+    - { a: 2, G: 't**3 + 1', g: '\sqrt{t^3 + 1}', gx: '\sqrt{x^3 + 1}', v: 3, s: 4, d: 4, k: 12 }
+    - { a: 3, G: 't**2 + 7', g: '\sqrt{t^2 + 7}', gx: '\sqrt{x^2 + 7}', v: 4, s: 9, d: 6, k: 36 }
+    - { a: 2, G: 't**4 + 9', g: '\sqrt{t^4 + 9}', gx: '\sqrt{x^4 + 9}', v: 5, s: 4, d: 4, k: 20 }
+    - { a: 4, G: 't**2 + 9', g: '\sqrt{t^2 + 9}', gx: '\sqrt{x^2 + 9}', v: 5, s: 16, d: 8, k: 80 }
+  stem: |
+    Let $H(x) = x^2\displaystyle\int_{ {{a}} }^x {{g}}\,dt$. Find $H'({{a}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $H$ is a product of $x^2$ and $F(x) = \displaystyle\int_{ {{a}} }^x {{g}}\,dt$. By the fundamental theorem, $F'(x) = {{gx}}$. So the product rule gives
+    $$H'(x) = 2xF(x) + x^2{{gx}}.$$
+
+    At $x = {{a}}$ the integral goes from {{a}} to {{a}}, so $F({{a}}) = 0$. Then
+    $$H'({{a}}) = {{d}} \times 0 + {{s}} \times {{v}} = {{k}}.$$
+  verify: |
+    def answers(a, G, **rest):
+        t, x = symbols("t x", positive=True)
+        g = sqrt(sympify(G, locals={"t": t}))
+        # H(a) = 0, so H'(a) is the limit of (a + h)^2 * (integral from a to a + h)/h
+        F = Function("F")
+        d = diff(x**2*F(x), x).subs(Derivative(F(x), x), g.subs(t, x)).subs(F(x), 0).subs(x, a)
+        h = 1e-4
+        num = (a + h)**2*float(N(Integral(g, (t, a, a + h))))/h
+        assert abs(num - float(d)) < 0.05
+        return {"a": d}
+
+- id: meth.integrals.sq.cubic-against-a-parabola
+  title: "Two Regions Between a Cubic and a Parabola"
+  pool: section-quiz
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { p: 2, q: 1, g: 'x^2 + 2x', d: 'x^3 - x^2 - 2x', F: '\frac{x^4}{4} - \frac{x^3}{3} - x^2', A: '\frac{5}{12}', B: '\frac{8}{3}', k: '\frac{37}{12}' }
+    - { p: 3, q: 1, g: '2x^2 + 3x', d: 'x^3 - 2x^2 - 3x', F: '\frac{x^4}{4} - \frac{2x^3}{3} - \frac{3x^2}{2}', A: '\frac{7}{12}', B: '\frac{45}{4}', k: '\frac{71}{6}' }
+    - { p: 1, q: 2, g: '2x - x^2', d: 'x^3 + x^2 - 2x', F: '\frac{x^4}{4} + \frac{x^3}{3} - x^2', A: '\frac{8}{3}', B: '\frac{5}{12}', k: '\frac{37}{12}' }
+    - { p: 3, q: 2, g: 'x^2 + 6x', d: 'x^3 - x^2 - 6x', F: '\frac{x^4}{4} - \frac{x^3}{3} - 3x^2', A: '\frac{16}{3}', B: '\frac{63}{4}', k: '\frac{253}{12}' }
+  stem: |
+    Find the exact total area of the regions enclosed by the curves $y = x^3$ and $y = {{g}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curves meet where ${{d}} = 0$, which is $x(x - {{p}})(x + {{q}}) = 0$. So they meet at $x = -{{q}}$, $x = 0$ and $x = {{p}}$.
+
+    From $x = -{{q}}$ to $x = 0$ the cubic is on top, and from $x = 0$ to $x = {{p}}$ it is underneath. An antiderivative of the difference ${{d}}$ is
+    $${{F}},$$
+    which is 0 at $x = 0$. It gives an area of ${{A}}$ on the left and ${{B}}$ on the right. The total is
+    $${{A}} + {{B}} = {{k}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        x = symbols("x", real=True)
+        d = expand(x*(x - p)*(x + q))
+        r = sorted(solve(d, x))
+        return {"a": sum(Abs(integrate(d, (x, u, v))) for u, v in zip(r, r[1:]))}
+
+- id: meth.integrals.sq.x-sine-backward
+  title: "Integrating x Times a Cosine"
+  pool: section-quiz
+  skills: { primary: meth.integrals.exp-trig-integrals, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1460 }
+  variants:
+    - { n: 2, m: 4, S: '\sin 2x', C: '\cos 2x', r: 2, k: '2x\sin 2x + \cos 2x', i: '\cos 2x' }
+    - { n: 3, m: 9, S: '\sin 3x', C: '\cos 3x', r: 3, k: '3x\sin 3x + \cos 3x', i: '\cos 3x' }
+    - { n: 2, m: 8, S: '\sin 2x', C: '\cos 2x', r: 4, k: '4x\sin 2x + 2\cos 2x', i: '2\cos 2x' }
+    - { n: 4, m: 16, S: '\sin 4x', C: '\cos 4x', r: 4, k: '4x\sin 4x + \cos 4x', i: '\cos 4x' }
+  stem: |
+    Differentiate $x{{S}}$, and use the result to find $\displaystyle\int {{m}}x{{C}}\,dx$.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int {{m}}x{{C}}\,dx =$
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    By the product and chain rules,
+    $$\frac{d}{dx}\left(x{{S}}\right) = {{S}} + {{n}}x{{C}}.$$
+
+    Multiply by {{r}} to get ${{m}}x{{C}}$ on the right, and integrate both sides:
+    $${{r}}x{{S}} = \int {{r}}{{S}}\,dx + \int {{m}}x{{C}}\,dx.$$
+
+    The first integral on the right is $-{{i}}$ (plus a constant). Therefore
+    $$\int {{m}}x{{C}}\,dx = {{k}} + c.$$
+  verify: |
+    def answers(n, m, **rest):
+        x = symbols("x", real=True)
+        return {"a": integrate(m*x*cos(n*x), x)}
+
+- id: meth.integrals.sq.out-and-back
+  title: "Out From the Start and Back Again"
+  pool: section-quiz
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { m: 6, b: 12, u: 9, v: '3t^2 - 12t + 9', X: 't^3 - 6t^2 + 9t', f: '3(t - 1)(t - 3)', a: 1, c: 3, g: 't(t - 3)^2', k: 4, D: 8 }
+    - { m: 6, b: 24, u: 36, v: '3t^2 - 24t + 36', X: 't^3 - 12t^2 + 36t', f: '3(t - 2)(t - 6)', a: 2, c: 6, g: 't(t - 6)^2', k: 32, D: 64 }
+    - { m: 12, b: 24, u: 18, v: '6t^2 - 24t + 18', X: '2t^3 - 12t^2 + 18t', f: '6(t - 1)(t - 3)', a: 1, c: 3, g: '2t(t - 3)^2', k: 8, D: 16 }
+    - { m: 3, b: 12, u: 18, v: '1.5t^2 - 12t + 18', X: '0.5t^3 - 6t^2 + 18t', f: '1.5(t - 2)(t - 6)', a: 2, c: 6, g: '0.5t(t - 6)^2', k: 16, D: 32 }
+  stem: |
+    A particle starts from the origin with a velocity of {{u}} m/s, and moves in a straight line. After $t$ seconds its acceleration is $({{m}}t - {{b}})$ m/s².
+  parts:
+    - id: a
+      prompt: At what times is the particle at rest? Give the numbers of seconds.
+      rating: 1390
+      answer: { type: set, key: ['{{a}}', '{{c}}'] }
+    - id: b
+      prompt: Find the distance the particle travels in the first {{c}} seconds, in meters.
+      rating: 1440
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    **(a)** Integrate, using $v = {{u}}$ when $t = 0$:
+    $$v = {{v}} = {{f}}.$$
+    So the particle is at rest at $t = {{a}}$ and $t = {{c}}$.
+
+    **(b)** Integrate again, using $x = 0$ when $t = 0$:
+    $$x = {{X}}.$$
+
+    At $t = {{a}}$, $x = {{k}}$. At $t = {{c}}$, $x = 0$. Between these times the velocity is negative. So the particle goes out {{k}} m and comes all the way back, and travels {{D}} m.
+  verify: |
+    def answers(m, b, u, **rest):
+        t, s = symbols("t s", real=True)
+        v = u + integrate(m*s - b, (s, 0, t))
+        r = sorted(solve(v, t))
+        pts = [0] + r
+        return {"a": r, "b": sum(Abs(integrate(v, (t, p, q))) for p, q in zip(pts, pts[1:]))}
+
+- id: meth.integrals.sq.hill-and-hollow
+  title: "A Hill Several Times as High as the Hollow"
+  pool: section-quiz
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.differentiation.curve-sketching] }
+  subsection: "Finding the constant from a point"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1470 }
+  variants:
+    - { a: 1, T: 3, B: 3, h: 2, n: 3, w: three, c: 4 }
+    - { a: 2, T: 12, B: 12, h: 16, n: 3, w: three, c: 32 }
+    - { a: 1, T: 3, B: 3, h: 2, n: 5, w: five, c: 3 }
+    - { a: 2, T: 12, B: 12, h: 16, n: 5, w: five, c: 24 }
+  stem: |
+    A curve has $\dfrac{dy}{dx} = 3x^2 - {{T}}$. Its local maximum is {{w}} times as high above the $x$-axis as its local minimum. Find the equation of the curve.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: 'x^3 - {{B}}x + {{c}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    Integrate: $y = x^3 - {{B}}x + c$.
+
+    The gradient is 0 at $x = -{{a}}$ and $x = {{a}}$. The gradient changes from positive to negative at $x = -{{a}}$, so this is the local maximum. Its height is ${{h}} + c$. The local minimum is at $x = {{a}}$, with height $-{{h}} + c$.
+
+    The maximum is {{w}} times as high:
+    $${{h}} + c = {{n}}(-{{h}} + c), \qquad \text{so} \qquad c = {{c}}.$$
+
+    The curve is $y = x^3 - {{B}}x + {{c}}$.
+  verify: |
+    def answers(T, n, **rest):
+        x, c = symbols("x c", real=True)
+        y = integrate(3*x**2 - T, x) + c
+        r = sorted(solve(diff(y, x), x))
+        hi, lo = [y.subs(x, z) for z in r]
+        s = solve(hi - n*lo, c)
+        assert len(s) == 1 and lo.subs(c, s[0]) > 0
+        return {"a": y.subs(c, s[0])}
+
+- id: meth.integrals.sq.left-ends-always-under
+  title: "Are Left-End Rectangles Always Too Small?"
+  pool: section-quiz
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1420
+  responseSkills: { reasoning: 1420, clarity: 1370 }
+  words: { who: person }
+  stem: |
+    {{who}} estimates the area under $y = x^2$ from $x = 0$ to $x = 4$ with rectangles of equal width, taking each height at the left end of its strip. The estimate is too small. {{who}} says, "Left ends always give an estimate that is too small."
+  parts:
+    - id: a
+      prompt: Explain why the estimate is too small for $y = x^2$, and show with an example that {{who}}'s statement is wrong. Then say whether using more, thinner strips would make the estimate for $y = x^2$ better or worse, and why.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: increasing, description: "Explains that y = x² is increasing for x ≥ 0, so the left end is the lowest point of each strip", points: 1, dimension: reasoning }
+          - { id: under, description: "Says that every rectangle is therefore inside the region under the curve, so the total is too small", points: 1, dimension: clarity }
+          - { id: example, description: "Gives an example where left ends give too much, such as any positive decreasing function (e.g. y = 5 − x from 0 to 4) or a constant function where they are exact, with a reason", points: 1, dimension: reasoning }
+          - { id: thinner, description: "Says that thinner strips make the estimate better, because the gaps between the rectangles and the curve get smaller in total", points: 1, dimension: reasoning }
+  solution: |
+    For $0 \le x \le 4$, the curve $y = x^2$ is increasing. So in each strip the lowest point of the curve is at the left end. A rectangle with this height is completely under the curve, and leaves a gap above it. Every rectangle after the first strip is like this, and the first has a height of 0. So the total is too small.
+
+    This depends on the curve going up. For a positive function that is *decreasing*, the left end is the highest point of each strip. For example, look at $y = 5 - x$ from $x = 0$ to $x = 4$. With one strip, the left-end rectangle has an area of $4 \times 5 = 20$. The true area is a trapezium, $\dfrac{5 + 1}{2} \times 4 = 12$. So here left ends give an estimate that is too *large*.
+
+    Thinner strips make the estimate for $y = x^2$ better. The curve has less room to rise within each strip, so the gaps above the rectangles are smaller in total. As the strips get thinner, the estimate gets closer and closer to the true area.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.sq.root-of-one-minus-a-square
+  title: "The Square Root That Hides a Sign"
+  pool: section-quiz
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.trigonometry.graphs] }
+  subsection: "Evaluating definite integrals"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, synthesis: 1560 }
+  variants:
+    - { m: 1, n: 2, S: 1, f: '\sqrt{1 - \cos^2 x}', b: '2\pi', A: '', B: 2, arches: '2', k: 4 }
+    - { m: 2, n: 3, S: 4, f: '\sqrt{4 - 4\cos^2 x}', b: '3\pi', A: 2, B: 4, arches: '3', k: 12 }
+    - { m: 3, n: 2, S: 9, f: '\sqrt{9 - 9\cos^2 x}', b: '2\pi', A: 3, B: 6, arches: '2', k: 12 }
+    - { m: 5, n: 4, S: 25, f: '\sqrt{25 - 25\cos^2 x}', b: '4\pi', A: 5, B: 10, arches: '4', k: 40 }
+  stem: |
+    Find $\displaystyle\int_0^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Since $1 - \cos^2 x = \sin^2 x$, the function is $\sqrt{ {{S}}\sin^2 x}$. A square root is never negative, so this is ${{A}}\sin x$ only where $\sin x$ is positive. Where $\sin x$ is negative, it is $-{{A}}\sin x$.
+
+    So the graph is a row of equal arches, all above the $x$-axis, each $\pi$ wide. The area of one arch is
+    $$\int_0^{\pi} {{A}}\sin x\,dx = \left[-{{A}}\cos x\right]_0^{\pi} = {{B}}.$$
+
+    From $x = 0$ to $x = {{b}}$ there are {{arches}} arches, so the integral is ${{arches}} \times {{B}} = {{k}}$.
+
+    (Writing ${{A}}\sin x$ for the whole interval would let the arches cancel each other, which can't be right for a function that is never negative.)
+  verify: |
+    def answers(m, n, S, **rest):
+        x = symbols("x", real=True)
+        k = sum(Abs(integrate(m*sin(x), (x, j*pi, (j + 1)*pi))) for j in range(n))
+        from math import sqrt as rt, cos as c, pi as P
+        M = 4000*n
+        num = sum(rt(max(0, S - S*c((i + 0.5)*n*P/M)**2)) for i in range(M))*n*P/M
+        assert abs(num - float(k)) < 1e-3
+        return {"a": k}
+
+- id: meth.integrals.sq.tangent-over-a-root-curve
+  title: "The Gap Between a Root Curve and Its Tangent"
+  pool: section-quiz
+  skills: { primary: meth.integrals.areas, secondary: [meth.differentiation.tangents] }
+  subsection: "Finding a limit from an area"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  variants:
+    - { A: '\frac{2}{3}', p: 2, q: 3, r: 8, s: 2, k: 4 }
+    - { A: '\frac{9}{4}', p: 9, q: 4, r: 27, s: 3, k: 9 }
+    - { A: '\frac{16}{3}', p: 16, q: 3, r: 64, s: 4, k: 16 }
+    - { A: '\frac{125}{12}', p: 125, q: 12, r: 125, s: 5, k: 25 }
+  stem: |
+    The tangent to the curve $y = \sqrt{x}$ is drawn at the point where $x = a$, with $a > 0$. The region enclosed by the curve, this tangent and the $y$-axis has an area of ${{A}}$. Find $a$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The gradient of $y = x^{\frac{1}{2} }$ is $\dfrac{1}{2\sqrt{x} }$. So the tangent at $(a, \sqrt{a})$ is
+    $$y = \sqrt{a} + \frac{x - a}{2\sqrt{a} } = \frac{x}{2\sqrt{a} } + \frac{\sqrt{a} }{2}.$$
+
+    The curve is concave down, so the tangent is above it. The area between them from $x = 0$ to $x = a$ is
+    $$\int_0^a \left(\frac{x}{2\sqrt{a} } + \frac{\sqrt{a} }{2} - x^{\frac{1}{2} }\right)dx = \frac{a^2}{4\sqrt{a} } + \frac{a\sqrt{a} }{2} - \frac{2}{3}a\sqrt{a}.$$
+
+    Since $\dfrac{a^2}{\sqrt{a} } = a\sqrt{a}$, this is $\left(\dfrac{1}{4} + \dfrac{1}{2} - \dfrac{2}{3}\right)a\sqrt{a} = \dfrac{a\sqrt{a} }{12}$.
+
+    So $a\sqrt{a} = 12 \times {{A}} = {{r}}$, which is $\left(\sqrt{a}\right)^3 = {{r}}$. Then $\sqrt{a} = {{s}}$ and $a = {{k}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x, s = symbols("x s", positive=True)
+        f = sqrt(x)
+        a = s**2
+        tan = f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+        area = simplify(integrate(tan - f, (x, 0, a)))
+        r = [z for z in solve(area - Rational(p, q), s) if z.is_real and z > 0]
+        assert len(r) == 1
+        return {"a": r[0]**2}

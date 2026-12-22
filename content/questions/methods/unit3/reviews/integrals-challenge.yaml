@@ -1,0 +1,735 @@
+# Section Challenge: Integrals (3.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# ─────────────── Green ───────────────
+- id: meth.integrals.ch.star-with-four-points
+  title: "A Star With Four Points"
+  pool: challenge
+  skills: { primary: meth.integrals.areas, secondary: [meth.functions.transformations] }
+  subsection: "Area under a curve"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    A star is the set of all points $(x, y)$ with
+    $$\sqrt{|x|} + \sqrt{|y|} = 1.$$
+    Here $|x|$ is the size of $x$ without its sign, so $|3| = 3$ and $|-3| = 3$.
+  parts:
+    - id: a
+      prompt: Find the area inside the star.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+    - id: b
+      prompt: Find the area inside the larger star $\sqrt{|x|} + \sqrt{|y|} = 3$.
+      rating: 1570
+      answer: { type: numeric, key: '54' }
+  solution: |
+    **(a)** Changing the sign of $x$ or of $y$ changes nothing in the equation. So the star is symmetrical about both axes, and its area is 4 times the area of the part with $x \ge 0$ and $y \ge 0$.
+
+    In this part, $\sqrt{y} = 1 - \sqrt{x}$ with $0 \le x \le 1$, so $y = (1 - \sqrt{x})^2 = 1 - 2\sqrt{x} + x$. The area under this curve is
+    $$\int_0^1 \left(1 - 2x^{\frac{1}{2} } + x\right)dx = \left[x - \frac{4}{3}x^{\frac{3}{2} } + \frac{x^2}{2}\right]_0^1 = 1 - \frac{4}{3} + \frac{1}{2} = \frac{1}{6}.$$
+
+    The star has an area of $4 \times \dfrac{1}{6} = \dfrac{2}{3}$.
+
+    **(b)** Divide the equation by 3. Since $\dfrac{\sqrt{|x|} }{3} = \sqrt{\dfrac{|x|}{9} }$, it becomes
+    $$\sqrt{\frac{|x|}{9} } + \sqrt{\frac{|y|}{9} } = 1.$$
+    So this is the first star, dilated by a factor of 9 in both directions. Its area is $9 \times 9 \times \dfrac{2}{3} = 54$.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", positive=True)
+        area = lambda a: 4*integrate(expand((a - sqrt(x))**2), (x, 0, a**2))
+        return {"a": area(1), "b": area(3)}
+
+- id: meth.integrals.ch.fastest-trip-between-stops
+  title: "The Fastest Trip Between Two Stops"
+  pool: challenge
+  skills: { primary: meth.integrals.kinematics, secondary: [meth.integrals.definite-integrals] }
+  subsection: "Displacement from velocity"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    Two stops on a straight track are 1200 m apart. A tram starts from rest at one and must be at rest again at the other. It can speed up at up to 1 m/s² and slow down at up to 2 m/s².
+
+    To take the least time, it always speeds up and slows down as hard as it can.
+  parts:
+    - id: a
+      prompt: Find the least time for the trip if the tram can go as fast as it likes.
+      rating: 1570
+      answer: { type: numeric, key: '60', unit: s }
+    - id: b
+      prompt: Find the least time if the tram may not go faster than 30 m/s.
+      rating: 1590
+      answer: { type: numeric, key: '62.5', unit: s }
+  solution: |
+    Draw the velocity–time graph. The distance is the area under it.
+
+    **(a)** The tram speeds up until it has to start slowing down, so the graph is a triangle. Let its greatest velocity be $V$ m/s. It takes $V$ seconds to reach this at 1 m/s², and $\dfrac{V}{2}$ seconds to stop at 2 m/s². The area of the triangle is
+    $$\frac{1}{2} \times \left(V + \frac{V}{2}\right) \times V = \frac{3V^2}{4} = 1200.$$
+    So $V^2 = 1600$ and $V = 40$. The time is $40 + 20 = 60$ s.
+
+    **(b)** Now the graph is a trapezium with a flat top at 30 m/s. The tram takes 30 s to reach 30 m/s and 15 s to stop. In these times it covers
+    $$\frac{1}{2} \times 30 \times 30 + \frac{1}{2} \times 15 \times 30 = 450 + 225 = 675 \text{ m}.$$
+
+    The other $1200 - 675 = 525$ m is at 30 m/s, and takes $525 \div 30 = 17.5$ s. The total is $30 + 17.5 + 15 = 62.5$ s.
+  verify: |
+    def answers(**rest):
+        V, T = symbols("V T", positive=True)
+        t = symbols("t", nonnegative=True)
+        dist = lambda V, flat: integrate(t, (t, 0, V)) + V*flat + integrate(V - 2*t, (t, 0, V/2))
+        v = solve(dist(V, 0) - 1200, V)[0]
+        flat = solve(dist(Integer(30), T) - 1200, T)[0]
+        return {"a": v + v/2, "b": 30 + flat + 15}
+
+- id: meth.integrals.ch.two-average-chords
+  title: "Two Answers for the Average Chord"
+  pool: challenge
+  skills: { primary: meth.integrals.exp-trig-integrals, secondary: [meth.integrals.definite-integrals, meth.trigonometry.triangles] }
+  subsection: "Integrating sin x and cos x"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1620, synthesis: 1610 }
+  stem: |
+    The average height of the graph of $y = f(x)$ from $x = a$ to $x = b$ is $\dfrac{1}{b - a}\displaystyle\int_a^b f(x)\,dx$.
+
+    How long is an average chord of a circle with radius 1? It depends on how you go through all the chords.
+  parts:
+    - id: a
+      prompt: The circle is $x^2 + y^2 = 1$. For each $x$ from $-1$ to 1 there is one vertical chord. Find the average length of these chords, exactly.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{\pi}{2}', form: [exact] }
+    - id: b
+      prompt: Now fix a point $P$ on the circle, and draw every chord that starts at $P$. Each chord makes an angle $\theta$ with the diameter through $P$, for $-\dfrac{\pi}{2} < \theta < \dfrac{\pi}{2}$. Write the length of the chord in terms of $\theta$, and find the average length from $\theta = -\dfrac{\pi}{2}$ to $\theta = \dfrac{\pi}{2}$, exactly.
+      rating: 1620
+      answer: { type: numeric, key: '\frac{4}{\pi}', form: [exact] }
+  solution: |
+    **(a)** Let $L(x)$ be the length of the chord at $x$. The integral of $L(x)$ from $-1$ to 1 is the area of the circle, because $L(x)$ is the distance from the bottom of the circle to the top. So no antiderivative is needed:
+    $$\frac{1}{2}\int_{-1}^1 L(x)\,dx = \frac{1}{2} \times \pi = \frac{\pi}{2}.$$
+
+    **(b)** Let $PQ$ be the diameter and $PR$ a chord at an angle $\theta$ to it. The angle $PRQ$ is in a semicircle, so it is $90°$. In this right-angled triangle the hypotenuse $PQ$ is 2, so $PR = 2\cos\theta$. The average is
+    $$\frac{1}{\pi}\int_{-\frac{\pi}{2} }^{\frac{\pi}{2} } 2\cos\theta\,d\theta = \frac{1}{\pi}\left[2\sin\theta\right]_{-\frac{\pi}{2} }^{\frac{\pi}{2} } = \frac{4}{\pi}.$$
+
+    The first average is about $1.57$ and the second about $1.27$. The second way uses more short chords, close to the tangent at $P$. So "an average chord" means nothing until we say how the chords are chosen.
+  verify: |
+    def answers(**rest):
+        x, a = symbols("x a", real=True)
+        # the chord from P(-1, 0) at angle a: P + r(cos a, sin a) is on the circle
+        r = symbols("r")
+        s = [z for z in solve((-1 + r*cos(a))**2 + (r*sin(a))**2 - 1, r) if z != 0][0]
+        L = simplify(s)
+        return {"a": integrate(2*sqrt(1 - x**2), (x, -1, 1))/2, "b": simplify(integrate(L, (a, -pi/2, pi/2))/pi)}
+
+- id: meth.integrals.ch.steps-under-a-root
+  title: "The Staircase Under a Square Root"
+  pool: challenge
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.integrals.definite-integrals, meth.integrals.fundamental-theorem] }
+  subsection: "Rectangles under a curve"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, synthesis: 1630 }
+  stem: |
+    For $x \ge 0$, let $s(x)$ be the greatest whole number that is not more than $\sqrt{x}$. For example, $s(10) = 3$, because $\sqrt{10} \approx 3.16$. The graph of $y = s(x)$ is a staircase.
+
+    You may use the fact that $1^2 + 2^2 + \dots + n^2 = \dfrac{n(n + 1)(2n + 1)}{6}$.
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_0^9 s(x)\,dx$.
+      rating: 1550
+      answer: { type: numeric, key: '13' }
+    - id: b
+      prompt: Find $\displaystyle\int_0^{100} s(x)\,dx$.
+      rating: 1640
+      answer: { type: numeric, key: '615' }
+    - id: c
+      prompt: Find the exact area between the staircase and the curve $y = \sqrt{x}$ from $x = 0$ to $x = 100$.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{155}{3}', form: [exact] }
+  solution: |
+    $s(x) = k$ when $k \le \sqrt{x} < k + 1$, which is $k^2 \le x < (k + 1)^2$. So the step at height $k$ has a width of
+    $$(k + 1)^2 - k^2 = 2k + 1.$$
+
+    **(a)** From 0 to 9 the steps have heights 0, 1 and 2. Their areas add to $0 + 1 \times 3 + 2 \times 5 = 13$.
+
+    **(b)** From 0 to 100 the heights are 0 to 9. The step at height $k$ has an area of $k(2k + 1) = 2k^2 + k$. Add these for $k = 1$ to 9:
+    $$2(1^2 + 2^2 + \dots + 9^2) + (1 + 2 + \dots + 9) = 2 \times \frac{9 \times 10 \times 19}{6} + 45 = 570 + 45 = 615.$$
+
+    **(c)** The area under the curve is
+    $$\int_0^{100} x^{\frac{1}{2} }\,dx = \left[\frac{2}{3}x^{\frac{3}{2} }\right]_0^{100} = \frac{2000}{3}.$$
+    The staircase is never above the curve, so the area between them is $\dfrac{2000}{3} - 615 = \dfrac{155}{3}$.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", positive=True)
+        from math import isqrt
+        S = lambda n: sum(isqrt(i) for i in range(n))
+        return {"a": S(9), "b": S(100), "c": integrate(sqrt(x), (x, 0, 100)) - S(100)}
+
+- id: meth.integrals.ch.battery-for-a-solar-house
+  title: "A Battery for a Solar House"
+  pool: challenge
+  skills: { primary: meth.integrals.total-change, secondary: [meth.integrals.exp-trig-integrals, meth.trigonometry.equations] }
+  subsection: "Change from a rate"
+  rating: 1670
+  responseSkills: { calculation: 1620, reasoning: 1670, reading: 1640, synthesis: 1660 }
+  requiresCalculator: true
+  stem: |
+    Solar panels on a house make energy at a rate of $\pi\sin\left(\dfrac{\pi t}{12}\right)$ units per hour for the 12 hours of daylight, $0 \le t \le 12$, and none for the 12 hours of night. The house uses energy at a steady rate of $u$ units per hour, day and night.
+
+    A battery stores any extra energy, and supplies the house when the panels don't make enough. Every day is the same, and after each 24 hours the battery holds what it held at the start.
+  parts:
+    - id: a
+      prompt: Find $u$.
+      rating: 1560
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: How many units of energy must the battery be able to hold, at least? Give your answer to 2 decimal places.
+      rating: 1670
+      answer: { type: numeric, key: '24\sqrt{1 - \frac{1}{\pi^2}} - 12 + \frac{24}{\pi}\sin^{-1}\left(\frac{1}{\pi}\right)', places: 2 }
+  solution: |
+    **(a)** The energy made in a day is
+    $$\int_0^{12} \pi\sin\left(\frac{\pi t}{12}\right)dt = \left[-12\cos\left(\frac{\pi t}{12}\right)\right]_0^{12} = 12 + 12 = 24.$$
+    The house uses $24u$ units in a day, and the two are equal. So $u = 1$.
+
+    **(b)** The battery fills while the panels make more than 1 unit per hour, and it empties for the rest of the day and night. So it goes from its least amount to its greatest between the two times when
+    $$\pi\sin\left(\frac{\pi t}{12}\right) = 1.$$
+    A calculator gives $t = 1.2373\ldots$ and $t = 10.7626\ldots$
+
+    The energy that goes into the battery between these times is
+    $$\int_{1.2373\ldots}^{10.7626\ldots} \left(\pi\sin\left(\frac{\pi t}{12}\right) - 1\right)dt \approx 13.23.$$
+
+    The battery must be able to hold at least about $13.23$ units. This is enough, because it loses exactly the same amount over the rest of the 24 hours.
+  verify: |
+    def answers(**rest):
+        t = symbols("t", real=True)
+        g = pi*sin(pi*t/12)
+        u = integrate(g, (t, 0, 12))/24
+        a = 12*asin(1/pi)/pi
+        cap = integrate(g - u, (t, a, 12 - a))
+        # follow the battery through a day in small steps
+        from math import sin as s, pi as P
+        E, lo, hi, n = 0.0, 0.0, 0.0, 48000
+        for i in range(n):
+            z = (i + 0.5)*24/n
+            E += ((P*s(P*z/12) if z < 12 else 0) - 1)*24/n
+            lo, hi = min(lo, E), max(hi, E)
+        assert abs(E) < 1e-3 and abs(hi - lo - float(N(cap))) < 1e-3
+        return {"a": u, "b": cap}
+
+- id: meth.integrals.ch.needle-on-the-floorboards
+  title: "Finding π With a Dropped Needle"
+  pool: challenge
+  skills: { primary: meth.integrals.areas, secondary: [meth.integrals.exp-trig-integrals, meth.probability.probability-rules] }
+  subsection: "Area under a curve"
+  rating: 1690
+  responseSkills: { calculation: 1640, reasoning: 1690, reading: 1650, synthesis: 1680 }
+  requiresCalculator: true
+  stem: |
+    A floor has parallel lines on it, 1 unit apart. A needle of length 1 is dropped on the floor. Let $y$ be the distance from the lower end of the needle up to the next line, so $0 \le y \le 1$. Let $\theta$ be the angle between the needle and the lines, so $0 \le \theta \le \pi$.
+
+    ```diagram
+    view: [-0.6, 5.2, -0.5, 2.5]
+    width: 380
+    points: { P: [2, 0.45], Q: [2.616, 1.238], F: [2, 1], G: [4, 0.45], A: [-0.5, 0], B: [5, 0], C: [-0.5, 1], D: [5, 1] }
+    alt: "Two parallel horizontal lines, 1 unit apart. A needle starts below the upper line and crosses it. The distance from its lower end straight up to the line is y, and the angle between the needle and the direction of the lines is theta."
+    draw:
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: C, to: D }
+      - { type: segment, from: P, to: Q, color: accent }
+      - { type: segment, from: P, to: F, dashed: true, label: 'y' }
+      - { type: segment, from: P, to: G, dashed: true }
+      - { type: angle, at: P, from: G, to: Q, label: '\theta' }
+    ```
+
+    Each drop gives one point $(\theta, y)$ in the rectangle with $0 \le \theta \le \pi$ and $0 \le y \le 1$. All points of the rectangle are equally likely. So the probability that the point is in some region is that region's fraction of the area of the rectangle.
+  parts:
+    - id: a
+      prompt: Find the exact probability that the needle crosses a line.
+      rating: 1690
+      answer: { type: numeric, key: '\frac{2}{\pi}', form: [exact] }
+    - id: b
+      prompt: Find the exact probability for a needle of length $\dfrac{1}{2}$ instead.
+      rating: 1650
+      answer: { type: numeric, key: '\frac{1}{\pi}', form: [exact] }
+    - id: c
+      prompt: A needle of length 1 is dropped 2000 times, and it crosses a line 1270 times. What estimate does this give for $\pi$? Give your answer to 2 decimal places.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{4000}{1270}', places: 2 }
+  solution: |
+    **(a)** The top end of the needle is a height of $1 \times \sin\theta$ above the lower end. The needle reaches the next line when this is at least $y$. So it crosses when
+    $$y \le \sin\theta.$$
+
+    On the rectangle, this is the region under the curve $y = \sin\theta$. Its area is
+    $$\int_0^{\pi} \sin\theta\,d\theta = \left[-\cos\theta\right]_0^{\pi} = 2.$$
+
+    The rectangle has an area of $\pi \times 1 = \pi$. So the probability is $\dfrac{2}{\pi} \approx 0.64$.
+
+    **(b)** Now the needle rises only $\dfrac{1}{2}\sin\theta$. The region under $y = \dfrac{1}{2}\sin\theta$ has half the area, 1, so the probability is $\dfrac{1}{\pi}$.
+
+    **(c)** The fraction of drops that cross a line is close to the probability:
+    $$\frac{1270}{2000} \approx \frac{2}{\pi}, \qquad \text{so} \qquad \pi \approx \frac{2 \times 2000}{1270} \approx 3.15.$$
+  verify: |
+    def answers(**rest):
+        a, p = symbols("a p", positive=True)
+        P = lambda L: integrate(L*sin(a), (a, 0, pi))/pi
+        est = solve(Rational(1270, 2000) - 2/p, p)[0]
+        return {"a": P(1), "b": P(Rational(1, 2)), "c": est}
+
+# ─────────────── Yellow ───────────────
+- id: meth.integrals.ch.ant-in-the-honey
+  title: "An Ant in Thicker and Thicker Honey"
+  pool: challenge
+  skills: { primary: meth.integrals.total-change, secondary: [meth.integrals.kinematics, meth.functions.quadratic-equations] }
+  subsection: "Change from a rate"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1720, reading: 1680, synthesis: 1710 }
+  stem: |
+    An ant walks along a stick covered with honey. The honey gets thicker along the way. When the ant is $x$ cm from the start, its velocity is $\dfrac{1}{1 + 2x}$ cm/s. So you know the velocity at each *place*, but not at each *time*.
+
+    Think about how long a very short step of $\delta x$ cm takes when the ant is $x$ cm from the start.
+  parts:
+    - id: a
+      prompt: How long does the ant take to walk the first 5 cm?
+      rating: 1690
+      answer: { type: numeric, key: '30', unit: s }
+    - id: b
+      prompt: How far has the ant gone after 56 seconds?
+      rating: 1700
+      answer: { type: numeric, key: '7', unit: cm }
+    - id: c
+      prompt: Find the ant's velocity, in cm/s, in terms of the time $t$ seconds since it started.
+      rating: 1720
+      answer: { type: expression, key: '\frac{1}{\sqrt{1 + 4t}}', vars: { t: { domain: [0, 30] } } }
+  solution: |
+    **(a)** During a very short step the velocity hardly changes. So a step of $\delta x$ cm takes about
+    $$\frac{\delta x}{\text{velocity} } = (1 + 2x)\,\delta x \text{ seconds}.$$
+    Add up all the steps. As they get shorter, the sum becomes an integral. The time to walk the first 5 cm is
+    $$\int_0^5 (1 + 2x)\,dx = \left[x + x^2\right]_0^5 = 30 \text{ s}.$$
+
+    **(b)** In the same way, the time to walk the first $x$ cm is $t = x + x^2$. When $t = 56$,
+    $$x^2 + x - 56 = (x - 7)(x + 8) = 0.$$
+    Since $x \ge 0$, the ant has gone 7 cm.
+
+    **(c)** Solve $x^2 + x - t = 0$ with the quadratic formula. Since $x \ge 0$,
+    $$x = \frac{-1 + \sqrt{1 + 4t} }{2}, \qquad \text{so} \qquad 1 + 2x = \sqrt{1 + 4t}.$$
+
+    The velocity is $\dfrac{1}{1 + 2x} = \dfrac{1}{\sqrt{1 + 4t} }$ cm/s.
+  verify: |
+    def answers(**rest):
+        x, t, z = symbols("x t z", positive=True)
+        T = integrate(1 + 2*z, (z, 0, x))
+        s = [r for r in solve(T - t, x) if r.subs(t, 6) > 0][0]
+        v = diff(s, t)
+        assert simplify(v - 1/(1 + 2*s)) == 0
+        return {"a": T.subs(x, 5), "b": s.subs(t, 56), "c": simplify(v)}
+
+- id: meth.integrals.ch.roof-over-an-arch
+  title: "The Closest Roof Over an Arch"
+  pool: challenge
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.optimization, meth.differentiation.tangents] }
+  subsection: "Area between two curves"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1740, synthesis: 1730 }
+  stem: |
+    The curve $y = 1 - x^2$, for $0 \le x \le 1$, is one half of an arch. A straight roof touches the arch at the point where $x = a$, with $0 < a < 1$. So the roof is part of the tangent there, and it goes from the $y$-axis down to the $x$-axis.
+  parts:
+    - id: a
+      prompt: Find the area of the triangle between the roof and the two axes, in terms of $a$.
+      rating: 1580
+      answer: { type: expression, key: '\frac{(1 + a^2)^2}{4a}', vars: { a: { domain: [0.1, 1] } } }
+    - id: b
+      prompt: Find the value of $a$ that makes the area between the roof and the arch as small as possible. Give an exact answer.
+      rating: 1740
+      answer: { type: numeric, key: '\frac{1}{\sqrt{3}}', form: [exact] }
+    - id: c
+      prompt: Find this smallest area. Give an exact answer.
+      rating: 1710
+      answer: { type: numeric, key: '\frac{4\sqrt{3}}{9} - \frac{2}{3}', form: [exact] }
+  solution: |
+    **(a)** The gradient at $x = a$ is $-2a$, so the tangent is
+    $$y = 1 - a^2 - 2a(x - a) = 1 + a^2 - 2ax.$$
+    It meets the $y$-axis at $1 + a^2$ and the $x$-axis at $\dfrac{1 + a^2}{2a}$. The area of the triangle is
+    $$\frac{1}{2} \times (1 + a^2) \times \frac{1 + a^2}{2a} = \frac{(1 + a^2)^2}{4a}.$$
+
+    **(b)** The area under the arch, $\displaystyle\int_0^1 (1 - x^2)\,dx = \frac{2}{3}$, doesn't depend on $a$. So we need the smallest triangle. By the quotient rule, the derivative of $\dfrac{(1 + a^2)^2}{4a}$ is
+    $$\frac{4a(1 + a^2) \times 4a - 4(1 + a^2)^2}{16a^2} = \frac{(1 + a^2)\left(4a^2 - (1 + a^2)\right)}{4a^2} = \frac{(1 + a^2)(3a^2 - 1)}{4a^2}.$$
+
+    This is 0 when $a^2 = \dfrac{1}{3}$, so $a = \dfrac{1}{\sqrt{3} }$. The derivative is negative for smaller $a$ and positive for larger $a$, so this gives the smallest area.
+
+    **(c)** With $a^2 = \dfrac{1}{3}$, the triangle has an area of
+    $$\frac{\left(\frac{4}{3}\right)^2}{\frac{4}{\sqrt{3} }} = \frac{16}{9} \times \frac{\sqrt{3} }{4} = \frac{4\sqrt{3} }{9}.$$
+    Take away the area under the arch: $\dfrac{4\sqrt{3} }{9} - \dfrac{2}{3} \approx 0.10$.
+  verify: |
+    def answers(**rest):
+        a, x = symbols("a x", positive=True)
+        f = 1 - x**2
+        tan = f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+        T = simplify(tan.subs(x, 0)*solve(tan, x)[0]/2)
+        s = [r for r in solve(numer(together(diff(T, a))), a) if r.is_real and r > 0]
+        assert len(s) == 1
+        return {"a": T, "b": s[0], "c": simplify(T.subs(a, s[0]) - integrate(f, (x, 0, 1)))}
+
+- id: meth.integrals.ch.two-readings-are-enough
+  title: "Two Readings Are Enough"
+  pool: challenge
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.integrals.kinematics, meth.functions.polynomials] }
+  subsection: "Evaluating definite integrals"
+  rating: 1760
+  responseSkills: { calculation: 1700, reasoning: 1750, proof: 1750, synthesis: 1750 }
+  stem: |
+    There is a number $k > 0$ for which
+    $$\int_{-1}^1 p(x)\,dx = p(-k) + p(k)$$
+    for *every* polynomial $p(x) = ax^3 + bx^2 + cx + d$. So two values of the polynomial are enough to find the whole integral.
+  parts:
+    - id: a
+      prompt: Use $p(x) = x^2$ to find what $k$ has to be. Give an exact answer.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{1}{\sqrt{3}}', form: [exact] }
+    - id: b
+      prompt: Prove that this value of $k$ works for every polynomial $p(x) = ax^3 + bx^2 + cx + d$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: integral, description: "Finds that the integral is 2b/3 + 2d", points: 1, dimension: reasoning }
+          - { id: values, description: "Finds that p(−k) + p(k) = 2bk² + 2d, with the odd powers canceling", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses k² = 1/3 to conclude that the two are equal for every a, b, c and d", points: 1, dimension: proof }
+    - id: c
+      prompt: For $0 \le t \le 6$, a car's velocity after $t$ seconds is a cubic polynomial in $t$, but nobody knows its coefficients. The velocity is measured at two times, chosen in the same way as above. What is the later of these times? Give an exact number of seconds.
+      rating: 1740
+      answer: { type: numeric, key: '3 + \sqrt{3}', form: [exact] }
+    - id: d
+      prompt: The two readings are 14 m/s and 20 m/s. Find the displacement of the car, in meters, in the 6 seconds.
+      rating: 1760
+      answer: { type: numeric, key: '102' }
+  solution: |
+    **(a)** For $p(x) = x^2$ the left side is $\left[\dfrac{x^3}{3}\right]_{-1}^1 = \dfrac{2}{3}$, and the right side is $2k^2$. So $k^2 = \dfrac{1}{3}$ and $k = \dfrac{1}{\sqrt{3} }$.
+
+    **(b)** The integral is
+    $$\left[\frac{ax^4}{4} + \frac{bx^3}{3} + \frac{cx^2}{2} + dx\right]_{-1}^1 = \frac{2b}{3} + 2d,$$
+    because the even powers are the same at both limits and cancel. On the other side,
+    $$p(-k) + p(k) = (-ak^3 + bk^2 - ck + d) + (ak^3 + bk^2 + ck + d) = 2bk^2 + 2d.$$
+    Since $k^2 = \dfrac{1}{3}$, this is also $\dfrac{2b}{3} + 2d$. So the two sides are equal for every $a$, $b$, $c$ and $d$.
+
+    **(c)** The interval from 0 to 6 has its middle at 3, and it goes 3 to each side. The interval from $-1$ to 1 goes 1 to each side. So the graph over $0 \le t \le 6$ is a graph over $-1 \le x \le 1$, dilated by a factor of 3 horizontally and translated 3 to the right: $t = 3 + 3x$. A cubic stays a cubic. The two times are $3 \pm \dfrac{3}{\sqrt{3} } = 3 \pm \sqrt{3}$, and the later one is $3 + \sqrt{3}$.
+
+    **(d)** A horizontal dilation by a factor of 3 multiplies the signed area by 3. So the displacement is
+    $$3 \times (14 + 20) = 102 \text{ m}.$$
+  verify: |
+    def answers(**rest):
+        x, a, b, c, d = symbols("x a b c d")
+        k = symbols("k", positive=True)
+        ks = solve(integrate(x**2, (x, -1, 1)) - 2*k**2, k)[0]
+        p = a*x**3 + b*x**2 + c*x + d
+        assert simplify(integrate(p, (x, -1, 1)) - p.subs(x, ks) - p.subs(x, -ks)) == 0
+        t1, t2 = 3 - 3*ks, 3 + 3*ks
+        s = solve([p.subs(x, t1) - 14, p.subs(x, t2) - 20], [c, d])
+        return {"a": ks, "c": simplify(t2), "d": simplify(integrate(p.subs(s), (x, 0, 6)))}
+
+- id: meth.integrals.ch.balance-point-of-a-symmetrical-graph
+  title: "Multiplying a Symmetrical Graph by x"
+  pool: challenge
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.functions.transformations, meth.functions.circles] }
+  subsection: "Linearity"
+  rating: 1780
+  responseSkills: { calculation: 1720, reasoning: 1770, proof: 1780, synthesis: 1770 }
+  stem: |
+    The graph of $y = f(x)$ for $0 \le x \le c$ is symmetrical about the vertical line through the middle of this interval. So $f(c - x) = f(x)$.
+
+    Reflecting a graph in this line doesn't change its signed area from 0 to $c$. So for every function $g$,
+    $$\int_0^c g(c - x)\,dx = \int_0^c g(x)\,dx.$$
+  parts:
+    - id: a
+      prompt: Use this fact with $g(x) = xf(x)$ to prove that $\displaystyle\int_0^c xf(x)\,dx = \frac{c}{2}\int_0^c f(x)\,dx$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: reflect, description: "Finds that g(c − x) = (c − x)f(c − x) = (c − x)f(x), using the symmetry of f", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits the integral of (c − x)f(x) into c times the integral of f minus the integral of xf(x)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Solves for the integral of xf(x) to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the exact value of $\displaystyle\int_0^{\pi} x\sin x\,dx$.
+      rating: 1660
+      answer: { type: numeric, key: '\pi', form: [exact] }
+    - id: c
+      prompt: Find the exact value of $\displaystyle\int_0^1 x\sqrt{x - x^2}\,dx$.
+      rating: 1780
+      answer: { type: numeric, key: '\frac{\pi}{16}', form: [exact] }
+  solution: |
+    **(a)** Let $g(x) = xf(x)$ and $I = \displaystyle\int_0^c xf(x)\,dx$. Then $g(c - x) = (c - x)f(c - x) = (c - x)f(x)$. So
+    $$I = \int_0^c (c - x)f(x)\,dx = c\int_0^c f(x)\,dx - \int_0^c xf(x)\,dx = c\int_0^c f(x)\,dx - I.$$
+    Therefore $2I = c\displaystyle\int_0^c f(x)\,dx$, and dividing by 2 gives the result.
+
+    **(b)** $\sin(\pi - x) = \sin x$, so $f(x) = \sin x$ is symmetrical with $c = \pi$. Then
+    $$\int_0^{\pi} x\sin x\,dx = \frac{\pi}{2}\int_0^{\pi} \sin x\,dx = \frac{\pi}{2} \times 2 = \pi.$$
+
+    **(c)** Let $f(x) = \sqrt{x - x^2} = \sqrt{x(1 - x)}$. Changing $x$ to $1 - x$ only swaps the two factors, so $f$ is symmetrical with $c = 1$.
+
+    To find the area under $f$, look at the shape of its graph. $y = \sqrt{x - x^2}$ gives $x^2 - x + y^2 = 0$. Complete the square:
+    $$\left(x - \frac{1}{2}\right)^2 + y^2 = \frac{1}{4}.$$
+    So the graph is the top half of a circle with radius $\dfrac{1}{2}$, and the area under it is $\dfrac{1}{2} \times \pi \times \dfrac{1}{4} = \dfrac{\pi}{8}$. By part (a),
+    $$\int_0^1 x\sqrt{x - x^2}\,dx = \frac{1}{2} \times \frac{\pi}{8} = \frac{\pi}{16}.$$
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        k = pi*Rational(1, 2)**2/2/2
+        M = 200000
+        from math import sqrt as rt
+        num = sum((i + 0.5)/M*rt((i + 0.5)/M*(1 - (i + 0.5)/M)) for i in range(M))/M
+        assert abs(num - float(k)) < 1e-6
+        return {"b": integrate(x*sin(x), (x, 0, pi)), "c": k}
+
+- id: meth.integrals.ch.square-of-the-area
+  title: "The Square of an Area and the Area of a Cube"
+  pool: challenge
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule, meth.integrals.initial-conditions] }
+  subsection: "Differentiating an integral"
+  rating: 1800
+  responseSkills: { proof: 1800, reasoning: 1790, synthesis: 1790 }
+  stem: |
+    A function $f$ can be differentiated for $x \ge 0$, with $f(0) = 0$ and $f(x) > 0$ for every $x > 0$. For every $x \ge 0$,
+    $$\left(\int_0^x f(t)\,dt\right)^2 = \int_0^x \left(f(t)\right)^3dt.$$
+  parts:
+    - id: a
+      prompt: By differentiating both sides, prove that $\left(f(x)\right)^2 = 2\displaystyle\int_0^x f(t)\,dt$ for every $x > 0$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: left, description: "Differentiates the left side with the chain rule to get 2F(x)f(x), where F(x) is the integral of f", points: 1, dimension: reasoning }
+          - { id: right, description: "Differentiates the right side with the fundamental theorem to get (f(x))³", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by f(x), which isn't 0 for x > 0, to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that there is only one such function $f$. Find it, and check that it really has the property above.
+      marks: 4
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: again, description: "Differentiates the result of part (a) to get 2f(x)f′(x) = 2f(x)", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Divides by f(x) to get f′(x) = 1 for x > 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses f(0) = 0 to conclude that f(x) = x is the only possibility", points: 1, dimension: proof }
+          - { id: check, description: "Checks that f(x) = x works, since (x²/2)² and x⁴/4 are equal", points: 1, dimension: proof }
+  solution: |
+    Let $F(x) = \displaystyle\int_0^x f(t)\,dt$, so $F'(x) = f(x)$ by the fundamental theorem.
+
+    **(a)** The left side is $\left(F(x)\right)^2$. By the chain rule its derivative is $2F(x)f(x)$. By the fundamental theorem, the derivative of the right side is $\left(f(x)\right)^3$. The two sides are equal for every $x$, so their derivatives are equal:
+    $$2F(x)f(x) = \left(f(x)\right)^3.$$
+    For $x > 0$, $f(x)$ isn't 0, so we can divide by it: $2F(x) = \left(f(x)\right)^2$.
+
+    **(b)** Differentiate this result:
+    $$2f(x)f'(x) = 2f(x).$$
+    Divide by $2f(x)$ again: $f'(x) = 1$ for every $x > 0$. So $f(x) = x + c$. Since $f$ can be differentiated, its graph has no breaks, and $f(0) = 0$ gives $c = 0$. The only possible function is $f(x) = x$.
+
+    Check it: the left side is $\left(\dfrac{x^2}{2}\right)^2 = \dfrac{x^4}{4}$, and the right side is $\displaystyle\int_0^x t^3\,dt = \frac{x^4}{4}$. They are equal, so $f(x) = x$ does have the property.
+
+    (Whole numbers do something similar: $(1 + 2 + \dots + n)^2 = 1^3 + 2^3 + \dots + n^3$.)
+
+- id: meth.integrals.ch.weight-on-the-right
+  title: "More Weight on the Right-Hand Side"
+  pool: challenge
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.integrals.fundamental-theorem] }
+  subsection: "Signed area"
+  rating: 1820
+  responseSkills: { proof: 1820, reasoning: 1810, synthesis: 1810 }
+  stem: |
+    Let $f$ be an increasing function for $0 \le x \le 1$, and let $m = f\left(\dfrac{1}{2}\right)$ be its value in the middle.
+  parts:
+    - id: a
+      prompt: Show that $\left(x - \dfrac{1}{2}\right)\left(f(x) - m\right) \ge 0$ for every $x$ with $0 \le x \le 1$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: right, description: "Shows that both factors are at least 0 when x ≥ 1/2", points: 1, dimension: reasoning }
+          - { id: left, description: "Shows that both factors are at most 0 when x ≤ 1/2, so that the product is still at least 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\displaystyle\int_0^1 xf(x)\,dx \ge \frac{1}{2}\int_0^1 f(x)\,dx$.
+      marks: 3
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: integrate, description: "Integrates the inequality from part (a) from 0 to 1", points: 1, dimension: proof }
+          - { id: zero, description: "Shows that the integral of m(x − 1/2) from 0 to 1 is 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Separates what is left into the two integrals and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** If $x \ge \dfrac{1}{2}$, then $x - \dfrac{1}{2} \ge 0$. Since $f$ is increasing, $f(x) \ge f\left(\dfrac{1}{2}\right) = m$, so the other factor is also at least 0. The product is at least 0.
+
+    If $x \le \dfrac{1}{2}$, then $x - \dfrac{1}{2} \le 0$ and $f(x) \le m$. Neither factor is positive, so the product is again at least 0.
+
+    **(b)** The integral of a function that is never negative can't be negative. So by part (a),
+    $$\int_0^1 \left(x - \frac{1}{2}\right)\left(f(x) - m\right)dx \ge 0.$$
+
+    Split this into two integrals:
+    $$\int_0^1 \left(x - \frac{1}{2}\right)f(x)\,dx - m\int_0^1 \left(x - \frac{1}{2}\right)dx \ge 0.$$
+
+    The second integral is $\left[\dfrac{x^2}{2} - \dfrac{x}{2}\right]_0^1 = 0$. So only the first is left:
+    $$\int_0^1 xf(x)\,dx - \frac{1}{2}\int_0^1 f(x)\,dx \ge 0,$$
+    which is the result.
+
+    (Multiplying by $x$ gives more weight to the right-hand side of the graph, where an increasing function is larger.)
+
+# ─────────────── Red ───────────────
+- id: meth.integrals.ch.ripples-that-die-away
+  title: "Ripples That Die Away"
+  pool: challenge
+  skills: { primary: meth.integrals.exp-trig-integrals, secondary: [meth.integrals.areas, meth.sequences.geometric-series] }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1860
+  responseSkills: { calculation: 1800, reasoning: 1850, proof: 1840, synthesis: 1850 }
+  stem: |
+    The curve $y = e^{-x}\sin x$, for $x \ge 0$, crosses the $x$-axis at $0, \pi, 2\pi, 3\pi$ and so on. Between these points it makes ripples, by turns above and below the axis. Let $A_1$ be the area between the first ripple and the axis, $A_2$ the area for the second, and so on.
+  parts:
+    - id: a
+      prompt: Differentiate $e^{-x}(\sin x + \cos x)$, and use the result to find $A_1$. Give an exact answer.
+      rating: 1640
+      answer: { type: numeric, key: '\frac{1 + e^{-\pi}}{2}', form: [exact] }
+    - id: b
+      prompt: Prove that the area of every ripple is $e^{-\pi}$ times the area of the one before it.
+      marks: 3
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: shift, description: "Links one ripple to the next, e.g. shows that f(x + π) = −e^(−π)f(x), or finds the area of ripple number n from the antiderivative", points: 1, dimension: reasoning }
+          - { id: sign, description: "Deals with the signs of the ripples, so that areas are positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that each area is e^(−π) times the one before, for every ripple", points: 1, dimension: proof }
+    - id: c
+      prompt: Find the number that the total area $A_1 + A_2 + \dots + A_n$ gets closer and closer to as $n$ increases. Give an exact answer.
+      rating: 1860
+      answer: { type: numeric, key: '\frac{1 + e^{-\pi}}{2(1 - e^{-\pi})}', form: [exact] }
+  solution: |
+    **(a)** By the product rule, the derivative is
+    $$-e^{-x}(\sin x + \cos x) + e^{-x}(\cos x - \sin x) = -2e^{-x}\sin x.$$
+    So an antiderivative of $e^{-x}\sin x$ is $-\dfrac{1}{2}e^{-x}(\sin x + \cos x)$. The first ripple is above the axis, so
+    $$A_1 = \left[-\frac{1}{2}e^{-x}(\sin x + \cos x)\right]_0^{\pi} = \frac{1}{2}e^{-\pi} + \frac{1}{2} = \frac{1 + e^{-\pi} }{2}.$$
+
+    **(b)** Let $f(x) = e^{-x}\sin x$. Move along the curve by $\pi$. Since $\sin(x + \pi) = -\sin x$,
+    $$f(x + \pi) = e^{-x - \pi} \times (-\sin x) = -e^{-\pi}f(x).$$
+
+    So each ripple is the one before it, moved $\pi$ to the right, flipped over the axis, and dilated vertically by a factor of $e^{-\pi}$. Moving and flipping don't change an area, and the dilation multiplies it by $e^{-\pi}$. This is true wherever the ripple starts, so it is true for every ripple.
+
+    **(c)** The areas are a geometric sequence with first term $A_1$ and common ratio $r = e^{-\pi}$. The total of the first $n$ is
+    $$\frac{A_1(1 - r^n)}{1 - r}, \qquad \text{where} \qquad r^n = e^{-n\pi}.$$
+    As $n$ increases, $e^{-n\pi}$ gets closer and closer to 0. So the total gets closer and closer to
+    $$\frac{A_1}{1 - r} = \frac{1 + e^{-\pi} }{2(1 - e^{-\pi})} \approx 0.545.$$
+  verify: |
+    def answers(**rest):
+        x = symbols("x", real=True)
+        F = -exp(-x)*(sin(x) + cos(x))/2
+        assert simplify(diff(F, x) - exp(-x)*sin(x)) == 0
+        A = [Abs(F.subs(x, (k + 1)*pi) - F.subs(x, k*pi)) for k in range(12)]
+        r = exp(-pi)
+        for u, v in zip(A[:6], A[1:]): assert abs(N(v/u - r)) < 1e-12
+        T = A[0]/(1 - r)
+        assert abs(N(sum(A)) - N(T)) < 1e-12
+        return {"a": (1 + exp(-pi))/2 if abs(N(A[0] - (1 + exp(-pi))/2)) < 1e-12 else A[0], "c": T}
+
+- id: meth.integrals.ch.area-that-counts-doublings
+  title: "An Area That Counts Doublings"
+  pool: challenge
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule, meth.integrals.area-sums] }
+  subsection: "The signed area function"
+  rating: 1880
+  responseSkills: { proof: 1880, reasoning: 1870, synthesis: 1870 }
+  stem: |
+    The rule for integrating $x^n$ doesn't work for $\dfrac{1}{x}$. But the area under $y = \dfrac{1}{x}$ exists, so we can still study it. For $x \ge 1$, let
+    $$G(x) = \int_1^x \frac{1}{t}\,dt.$$
+  parts:
+    - id: a
+      prompt: Let $D(x) = G(2x) - G(x)$. Show that $D'(x) = 0$ for every $x > 1$, and say what this tells you about the area under $y = \dfrac{1}{t}$ from $t = x$ to $t = 2x$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: fundamental, description: "Uses the fundamental theorem to get G′(x) = 1/x", points: 1, dimension: reasoning }
+          - { id: chain, description: "Uses the chain rule to get 2 × 1/(2x) as the derivative of G(2x), so that D′(x) = 0", points: 1, dimension: reasoning }
+          - { id: meaning, description: "Concludes that the area from x to 2x is the same for every x", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Let $A$ be the area from $t = 1$ to $t = 2$. Prove that $A > \dfrac{1}{2}$, and that $G(2^n) = nA$ for every positive integer $n$.
+      marks: 3
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: bound, description: "Compares the area from 1 to 2 with a rectangle of height 1/2", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits the interval from 1 to 2ⁿ into the n pieces from 1 to 2, from 2 to 4, from 4 to 8, and so on", points: 1, dimension: proof }
+          - { id: add, description: "Uses part (a) to say that every piece has area A, so the total is nA", points: 1, dimension: proof }
+    - id: c
+      prompt: The curves $y = \dfrac{1}{x}$ and $y = \dfrac{1}{x^2}$ both get closer and closer to the $x$-axis. Prove that the area under $y = \dfrac{1}{x}$ from $x = 1$ to $x = b$ is more than 1000 for some $b$, but the area under $y = \dfrac{1}{x^2}$ from $x = 1$ to $x = b$ is never more than 1.
+      marks: 3
+      rating: 1880
+      rubric:
+        criteria:
+          - { id: thousand, description: "Chooses b = 2ⁿ with n large enough, such as n = 2000, so that nA > 1000", points: 1, dimension: proof }
+          - { id: square, description: "Finds that the area under 1/x² from 1 to b is 1 − 1/b", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that this is less than 1 for every b > 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the fundamental theorem, $G'(x) = \dfrac{1}{x}$. By the chain rule, the derivative of $G(2x)$ is $\dfrac{1}{2x} \times 2 = \dfrac{1}{x}$. So
+    $$D'(x) = \frac{1}{x} - \frac{1}{x} = 0.$$
+    A function whose derivative is always 0 is constant. $D(x)$ is the area from $t = x$ to $t = 2x$, so this area is the same wherever $x$ is.
+
+    **(b)** From $t = 1$ to $t = 2$ the curve is above the line $y = \dfrac{1}{2}$, except at the right end. A rectangle with width 1 and height $\dfrac{1}{2}$ fits under it, with some space left over. So $A > \dfrac{1}{2}$.
+
+    Split the interval from 1 to $2^n$ at $2, 4, 8, \dots$ This makes $n$ pieces: from 1 to 2, from 2 to 4, from 4 to 8, and so on, up to the piece from $2^{n-1}$ to $2^n$. Each piece goes from some number to twice that number. By part (a), each has the same area as the first, which is $A$. So $G(2^n) = nA$.
+
+    **(c)** Take $n = 2000$, so $b = 2^{2000}$. Then the area under $y = \dfrac{1}{x}$ is
+    $$2000A > 2000 \times \frac{1}{2} = 1000.$$
+
+    For the other curve, the area is
+    $$\int_1^b x^{-2}\,dx = \left[-\frac{1}{x}\right]_1^b = 1 - \frac{1}{b},$$
+    which is less than 1 for every $b > 1$.
+
+    So one area grows past every number, although very slowly, while the other never passes 1.
+
+# ─────────────── Black ───────────────
+- id: meth.integrals.ch.e-is-not-a-fraction
+  title: "Why e Can't Be a Fraction"
+  pool: challenge
+  skills: { primary: meth.integrals.exp-trig-integrals, secondary: [meth.integrals.fundamental-theorem, meth.integrals.definite-integrals] }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1930
+  responseSkills: { proof: 1930, reasoning: 1920, synthesis: 1920 }
+  stem: |
+    A calculator shows $e \approx 2.71828182845\ldots$ How can we be sure that $e$ isn't a fraction of two whole numbers, with a very large bottom? For $n = 0, 1, 2, \dots$, let
+    $$I_n = \int_0^1 x^ne^x\,dx.$$
+    So $I_0 = \displaystyle\int_0^1 e^x\,dx = e - 1$.
+  parts:
+    - id: a
+      prompt: By differentiating $x^ne^x$, prove that $I_n = e - nI_{n-1}$ for every $n \ge 1$.
+      marks: 2
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds that the derivative of xⁿeˣ is nxⁿ⁻¹eˣ + xⁿeˣ", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates from 0 to 1 to get e = nIₙ₋₁ + Iₙ, and rearranges", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $0 < I_n < \dfrac{e}{n}$ for every $n \ge 1$.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: positive, description: "Says that xⁿeˣ > 0 for 0 < x ≤ 1, so the integral is positive", points: 1, dimension: reasoning }
+          - { id: bound, description: "Shows that Iₙ < e/n, e.g. from eˣ ≤ e, which gives Iₙ ≤ e/(n + 1), or from part (a) with Iₙ₊₁ > 0", points: 1, dimension: proof }
+    - id: c
+      prompt: Suppose that $e = \dfrac{p}{q}$, where $p$ and $q$ are positive whole numbers. Look at the numbers $qI_0, qI_1, qI_2, \dots$ Explain why they are all whole numbers, and use part (b) to show that this is impossible.
+      marks: 4
+      rating: 1930
+      rubric:
+        criteria:
+          - { id: first, description: "Shows that qI₀ = p − q is a whole number", points: 1, dimension: reasoning }
+          - { id: chain, description: "Shows from part (a) that qIₙ = p − n(qIₙ₋₁), so each number is whole because the one before it is", points: 1, dimension: proof }
+          - { id: small, description: "Uses part (b) to show that 0 < qIₙ < p/n, which is at most 1 when n is large enough (e.g. n = p)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Concludes that there is no whole number strictly between 0 and 1, so e isn't a fraction", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule, the derivative of $x^ne^x$ is $nx^{n-1}e^x + x^ne^x$. Integrate both sides from 0 to 1. On the left, integrating a derivative gives the change in the function:
+    $$\left[x^ne^x\right]_0^1 = e - 0 = nI_{n-1} + I_n.$$
+    So $I_n = e - nI_{n-1}$.
+
+    **(b)** For $0 < x \le 1$, $x^ne^x$ is positive, so its integral is positive: $I_n > 0$.
+
+    Also $e^x \le e$ for $0 \le x \le 1$, so $x^ne^x \le ex^n$. Therefore
+    $$I_n \le e\int_0^1 x^n\,dx = \frac{e}{n + 1} < \frac{e}{n}.$$
+
+    **(c)** Suppose that $e = \dfrac{p}{q}$, so $qe = p$.
+
+    The first number is $qI_0 = qe - q = p - q$, which is a whole number.
+
+    Multiply the result of part (a) by $q$:
+    $$qI_n = qe - nqI_{n-1} = p - n \times (qI_{n-1}).$$
+    If $qI_{n-1}$ is whole, then so is $qI_n$. The first number is whole, so the second is, so the third is, and so on. All of them are whole numbers.
+
+    Now multiply part (b) by $q$:
+    $$0 < qI_n < \frac{qe}{n} = \frac{p}{n}.$$
+    Choose $n = p$. Then $0 < qI_p < 1$. But $qI_p$ is a whole number, and there is no whole number between 0 and 1. This is a contradiction. So $e$ can't be written as a fraction of two whole numbers.
