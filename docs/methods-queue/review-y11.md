@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 20:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -58,10 +58,16 @@ Claim: 2026-12-22 20:40 UTC
 | Unit 1 quiz | 2026-12-22 19:43 | 30 | 0 |
 | Introduction to differential calculus: section quiz | 2026-12-22 19:43 | 16 | 0 |
 | Introduction to differential calculus: Section Challenge | 2026-12-22 19:43 | 15 | 1: `ball-in-a-bowl` was the practice question `closest-to-the-curve` in `meth.functions.circles` turned on its side, with the same answer of 1/2 (its answers weren't wrong), so `zeros-and-turning-points` replaces it (written in this review, so not counted as checked) |
+| Unit 2 quiz | 2026-12-22 20:42 | 30 | 0 |
+| `meth.probability.combinations` (again) | 2026-12-22 20:42 | 18 and the tutorial | 0 |
+| `meth.exponentials.index-laws` (again) | 2026-12-22 20:42 | 18 and the tutorial | 1: part (b) of `half-index-sum` was the same calculation as the practice question `number-and-its-reciprocal` in `meth.functions.polynomials`, with √x for x and the same answer of 18 in one variant (its answers weren't wrong), so `back-to-half-indices` replaces it at the same rating (written in this review, so not counted as checked) |
+| `meth.probability.binomial-expansion` (again) | 2026-12-22 20:42 | 18 and the tutorial | 0 |
 
 ## Review Again
 
 The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too fast to have solved all 138 questions. Once nothing else is waiting, review them again and add new rows.
+
+Done: `meth.probability.combinations`, `meth.exponentials.index-laws` and `meth.probability.binomial-expansion`. The other 5 are still waiting: `meth.exponentials.exponential-graphs`, `meth.probability.events-sets`, `meth.exponentials.exponential-equations`, `meth.probability.probability-rules` and `meth.exponentials.exponential-models`.
 
 ## Needs the Owner
 
@@ -91,3 +97,6 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - Differential calculus Section Challenge (`integers-in-a-circle`): part (a) is the same proof as part (a) of the practice question `impossible-integer-values` in `meth.functions.polynomials`, and part (b) is a well-known competition problem. It was left alone because part (a) leads into (b), which is new here. Decide whether to keep it.
 - Unit 1 quiz (`two-sines-equal`): uses the same method as the practice question `two-cosines-agree` in `meth.trigonometry.equations`, with sine in place of cosine. Decide whether that is different enough for a quiz.
 - The 4 items logged on 2026-12-22 at 19:43 took about 6 minutes by the clock, CI included. Answers were worked out from the stems by hand, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
+- `meth.exponentials.index-laws` (`cube-roots-add-to-four`, 1740) and `meth.functions.polynomials` (`two-cube-roots`, 1750): both cube a sum or difference of two cube roots and solve the cubic that comes out. Here the value is given, and a shorter way works too. Decide whether to keep both.
+- `meth.exponentials.index-laws` (`back-to-half-indices`, 1560): written during a review, so nobody else has solved it. Check the question and its rating.
+- The 4 items logged last on 2026-12-22 (the Unit 2 quiz and the first 3 of Review Again) took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too, and Review Again was set up because of speed, so decide whether these 3 skills count as done.
