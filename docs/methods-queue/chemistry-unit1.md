@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 18:26 UTC
+Claim: 2026-12-22 18:29 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,7 +15,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.atoms.relative-atomic-mass` | 15 | written |
 | `chem.materials.mixtures` | 10 | written |
 | `chem.materials.nanomaterials` | 10 | written |
-| `chem.materials.ionic-formulas` | 15 | todo |
+| `chem.materials.ionic-formulas` | 15 | written |
 | `chem.materials.ionic-bonding` | 15 | todo |
 | `chem.materials.metallic-bonding` | 15 | todo |
 | `chem.materials.covalent-molecular` | 15 | todo |
