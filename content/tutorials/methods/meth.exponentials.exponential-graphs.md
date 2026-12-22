@@ -70,8 +70,8 @@ draw:
 - The **asymptote moves with the graph**, from $y = 0$ to $y = c$. Moving sideways doesn't change it.
 - The **range** becomes $y > c$.
 - The point $(0, 1)$ moves to $(b, 1 + c)$.
-- The $y$-intercept is no longer 1. Find it by putting $x = 0$.
-- There may now be an $x$-intercept, if $c$ is negative.
+- The $y$-intercept is usually not 1 any more. Find it by putting $x = 0$.
+- If $c$ is negative, there is now an $x$-intercept, because part of the graph is now below the $x$-axis.
 
 **Multiplying by a constant.** In $y = k \times a^x$, every height is multiplied by $k$. The $y$-intercept becomes $k$, and the asymptote stays at $y = 0$. A sideways translation does the same thing, since $2^{x+3} = 2^3 \times 2^x = 8 \times 2^x$.
 
