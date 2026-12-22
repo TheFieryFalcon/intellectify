@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22T18:11Z
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -13,8 +13,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.atoms.spectroscopy` | 15 | written |
 | `chem.atoms.isotopes` | 10 | written |
 | `chem.atoms.relative-atomic-mass` | 15 | written |
-| `chem.materials.mixtures` | 10 | todo |
-| `chem.materials.nanomaterials` | 10 | todo |
+| `chem.materials.mixtures` | 10 | written |
+| `chem.materials.nanomaterials` | 10 | written |
 | `chem.materials.ionic-formulas` | 15 | todo |
 | `chem.materials.ionic-bonding` | 15 | todo |
 | `chem.materials.metallic-bonding` | 15 | todo |
@@ -44,4 +44,9 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `chem.atoms.atomic-structure` (`second-electron-for-oxygen`, `how-much-nucleus-does-it-feel`): Tier 5 questions on the energy of gaining an electron and on one-electron ions, with the data given. The syllabus names neither. Decide whether to keep them.
+- `chem.atoms.periodic-trends` (`dips-in-the-graph`): gives sublevels in the stem to explain the dips from Be to B and from N to O. The syllabus stops at energy levels. Decide whether to keep it, with `gallium-is-too-small` (18 electrons in the third level) and `electronegativity-from-energies` (Mulliken's scale).
+- `chem.atoms.periodic-trends`: ionization energies are in kJ mol⁻¹ before the mole is taught (1.3), so the tutorial calls it the energy for a certain very large number of atoms. Confirm that this is enough.
+- `chem.atoms.isotopes` (`how-identical-are-they`): shows that isotopes can react at different speeds, with the data given, although the syllabus says that their chemical properties are the same. Decide whether to keep it.
+- `chem.atoms.relative-atomic-mass`: the tutorial describes a mass spectrometer that separates ions with a magnetic field. The rubrics accept other ways of separating by mass-to-charge ratio. Confirm that this is the kind to teach.
+- `chem.materials.mixtures` (`boils-like-a-pure-liquid`, `two-stage-column`): a mixture that boils at one temperature, and repeated distillation as a ratio. Each idea is explained in the question. Decide whether to keep them.
