@@ -1,0 +1,584 @@
+# Section quiz pool: Discrete random variables (3.3). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.sq.multiples-in-a-draw
+  title: "Drawing a Multiple From a Drum"
+  pool: section-quiz
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { n: 20, m: 3, c: 6, l: '3, 6, 9, 12, 15 and 18', k: '\frac{3}{10}' }
+    - { n: 25, m: 4, c: 6, l: '4, 8, 12, 16, 20 and 24', k: '\frac{6}{25}' }
+    - { n: 30, m: 7, c: 4, l: '7, 14, 21 and 28', k: '\frac{2}{15}' }
+    - { n: 40, m: 6, c: 6, l: '6, 12, 18, 24, 30 and 36', k: '\frac{3}{20}' }
+  stem: |
+    $X$ is equally likely to be any whole number from 1 to {{n}}. Find the probability that $X$ is a multiple of {{m}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The multiples of {{m}} are {{l}}. There are {{c}} of them, out of {{n}} equally likely numbers. So the probability is $\dfrac{ {{c}} }{ {{n}} } = {{k}}$.
+  verify: |
+    def answers(n, m, **rest):
+        return {"a": Rational(sum(1 for x in range(1, n + 1) if x % m == 0), n)}
+
+- id: meth.discrete.sq.mean-from-a-formula
+  title: "The Mean From a Probability Function"
+  pool: section-quiz
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  variants:
+    - { F: 'x/10', N: 4, f: '\dfrac{x}{10}', xs: '1, 2, 3, 4', w: '1 \times \frac{1}{10} + 2 \times \frac{2}{10} + 3 \times \frac{3}{10} + 4 \times \frac{4}{10}', k: 3 }
+    - { F: 'x/6', N: 3, f: '\dfrac{x}{6}', xs: '1, 2, 3', w: '1 \times \frac{1}{6} + 2 \times \frac{2}{6} + 3 \times \frac{3}{6}', k: '\frac{7}{3}' }
+    - { F: '(5 - x)/10', N: 4, f: '\dfrac{5 - x}{10}', xs: '1, 2, 3, 4', w: '1 \times \frac{4}{10} + 2 \times \frac{3}{10} + 3 \times \frac{2}{10} + 4 \times \frac{1}{10}', k: 2 }
+    - { F: '(4 - x)/6', N: 3, f: '\dfrac{4 - x}{6}', xs: '1, 2, 3', w: '1 \times \frac{3}{6} + 2 \times \frac{2}{6} + 3 \times \frac{1}{6}', k: '\frac{5}{3}' }
+  stem: |
+    A random variable $X$ has the probability function $P(X = x) = {{f}}$ for $x = {{xs}}$. Find $E(X)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Multiply each value by its probability, and add:
+    $$E(X) = {{w}} = {{k}}.$$
+  verify: |
+    def answers(F, N, **rest):
+        x = symbols("x")
+        p = [sympify(F).subs(x, i) for i in range(1, N + 1)]
+        assert sum(p) == 1
+        return {"a": sum(i*q for i, q in zip(range(1, N + 1), p))}
+
+- id: meth.discrete.sq.green-light
+  title: "Green Light or Not"
+  pool: section-quiz
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { p: '0.8', q: '0.2', v: '0.16', s: '0.4' }
+    - { p: '0.1', q: '0.9', v: '0.09', s: '0.3' }
+    - { p: '0.5', q: '0.5', v: '0.25', s: '0.5' }
+    - { p: '0.2', q: '0.8', v: '0.16', s: '0.4' }
+  stem: |
+    Let $X = 1$ if a traffic light is green when a car gets to it, and $X = 0$ if not. The mean of $X$ is {{p}}.
+  parts:
+    - id: a
+      prompt: Find the probability that the light isn't green.
+      rating: 1080
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+    - id: b
+      prompt: Find the standard deviation of $X$.
+      rating: 1160
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The mean of a Bernoulli random variable is the probability of success. So $p = {{p}}$, and the light isn't green with probability $1 - {{p}} = {{q}}$.
+
+    **(b)** The variance is $p(1 - p) = {{p}} \times {{q}} = {{v}}$. The standard deviation is $\sqrt{ {{v}} } = {{s}}$.
+  verify: |
+    def answers(p, **rest):
+        p = Rational(str(p))
+        var = (1 - p)*(0 - p)**2 + p*(1 - p)**2
+        return {"a": 1 - p, "b": sqrt(var)}
+
+- id: meth.discrete.sq.spot-the-binomial
+  title: "Which One Is Bin(10, 0.25)?"
+  pool: section-quiz
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1170
+  responseSkills: { reasoning: 1160, reading: 1130 }
+  stem: |
+    Which of these random variables has the distribution $\text{Bin}(10, 0.25)$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The number of hearts in 10 cards dealt from a pack of 52 cards, a quarter of which are hearts' }
+        - { id: b, text: 'The number of hearts in 10 draws, when each card is put back and the pack is shuffled before the next draw' }
+        - { id: c, text: 'The number of draws needed to get the first heart, when each card is put back before the next draw' }
+        - { id: d, text: 'The number of hearts in 4 draws, when each card is put back and the pack is shuffled before the next draw' }
+      answer: { type: mcq, key: b }
+  solution: |
+    A binomial random variable counts the successes in a fixed number of independent trials, all with the same probability of success.
+
+    - In the first, the cards aren't put back. So each draw changes the probabilities for the next one, and the draws aren't independent.
+    - In the second, there are 10 independent draws, and each is a heart with probability $0.25$. This is $\text{Bin}(10, 0.25)$.
+    - In the third, the number of draws isn't fixed.
+    - The fourth is binomial, but with 4 trials: $\text{Bin}(4, 0.25)$.
+  verify: |
+    def answers(**rest):
+        # P(first two draws are hearts) is 1/16 only when the cards are put back
+        kept_out = Rational(13, 52)*Rational(12, 51)
+        put_back = Rational(13, 52)**2
+        assert kept_out != Rational(1, 4)**2 and put_back == Rational(1, 4)**2
+        return {"a": "b"}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.sq.taxi-fares
+  title: "From Kilometers to Taxi Fares"
+  pool: section-quiz
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1290
+  responseSkills: { calculation: 1240, reading: 1260 }
+  variants:
+    - { f: 4, r: '2.5', m: 8, s: '3.2', M: 24, S: 8 }
+    - { f: 5, r: 2, m: 12, s: '4.5', M: 29, S: 9 }
+    - { f: 3, r: '1.5', m: 10, s: 6, M: 18, S: 9 }
+    - { f: 6, r: 3, m: 7, s: '2.5', M: 27, S: '7.5' }
+  stem: |
+    A taxi charges \${{f}} for each trip, plus \${{r}} per kilometer. The lengths of its trips are whole numbers of kilometers, with a mean of {{m}} km and a standard deviation of {{s}} km.
+  parts:
+    - id: a
+      prompt: Find the mean fare, in dollars.
+      rating: 1250
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Find the standard deviation of the fares, in dollars.
+      rating: 1290
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    If a trip is $X$ km, then the fare is $F = {{r}}X + {{f}}$ dollars.
+
+    **(a)** $E(F) = {{r}} \times {{m}} + {{f}} = {{M}}$ dollars.
+
+    **(b)** The fixed \${{f}} moves every fare up by the same amount, so it doesn't change the spread. The standard deviation is ${{r}} \times {{s}} = {{S}}$ dollars.
+  verify: |
+    def answers(f, r, m, s, **rest):
+        f, r, m, s = (Rational(str(z)) for z in (f, r, m, s))
+        # a simple distribution with this mean and standard deviation
+        F = [r*(m - s) + f, r*(m + s) + f]
+        mean = sum(F)/2
+        return {"a": mean, "b": sqrt(sum((z - mean)**2 for z in F)/2)}
+
+- id: meth.discrete.sq.typing-mistakes
+  title: "At Most Two Typing Mistakes"
+  pool: section-quiz
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1310
+  responseSkills: { calculation: 1260, reading: 1280 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.02', n: 50, x: 2, y: 3, k: '0.92157225164903', l: '0.07842774835097', K: '0.9216', L: '0.0784' }
+    - { p: '0.03', n: 100, x: 2, y: 3, k: '0.41977508298186', l: '0.58022491701814', K: '0.4198', L: '0.5802' }
+    - { p: '0.01', n: 200, x: 3, y: 4, k: '0.85803403444474', l: '0.14196596555526', K: '0.8580', L: '0.1420' }
+    - { p: '0.05', n: 60, x: 4, y: 5, k: '0.81966494380722', l: '0.18033505619278', K: '0.8197', L: '0.1803' }
+  stem: |
+    {{who}} hits the wrong key with probability {{p}} each time, independently. {{who}} types a message that needs {{n}} key presses.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: Find the probability that there are at most {{x}} mistakes.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that there are at least {{y}} mistakes.
+      rating: 1310
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    The number of mistakes is $X \sim \text{Bin}({{n}}, {{p}})$. Use the binomial cumulative distribution function on a calculator.
+
+    **(a)** $P(X \le {{x}}) \approx {{K}}$.
+
+    **(b)** "At least {{y}}" is everything except "at most {{x}}". So $P(X \ge {{y}}) = 1 - P(X \le {{x}}) \approx {{L}}$.
+  verify: |
+    def answers(p, n, x, y, **rest):
+        p = Rational(str(p))
+        f = lambda i: binomial(n, i)*p**i*(1 - p)**(n - i)
+        return {"a": N(sum(f(i) for i in range(0, x + 1)), 15), "b": N(sum(f(i) for i in range(y, n + 1)), 15)}
+
+- id: meth.discrete.sq.fair-top-prize
+  title: "A Top Prize That Makes the Game Fair"
+  pool: section-quiz
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1320 }
+  variants:
+    - { n: 8, a: 2, s: 4, c: 3, A: 8, T: 24, W: 16 }
+    - { n: 10, a: 3, s: 5, c: 4, A: 15, T: 40, W: 25 }
+    - { n: 12, a: 4, s: 6, c: 5, A: 24, T: 60, W: 36 }
+    - { n: 20, a: 5, s: 8, c: 6, A: 40, T: 120, W: 80 }
+  stem: |
+    A wheel has {{n}} equal sectors. One sector pays the top prize, {{a}} sectors pay \${{s}} each, and the others pay nothing. It costs \${{c}} to spin the wheel once. What top prize, in dollars, makes the game fair?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{W}}' }
+  solution: |
+    Let the top prize be $W$ dollars. In a fair game, the expected payment equals the cost:
+    $$W \times \frac{1}{ {{n}} } + {{s}} \times \frac{ {{a}} }{ {{n}} } = {{c}}.$$
+    Multiply by {{n}}: $W + {{A}} = {{T}}$, so $W = {{W}}$. The top prize must be \${{W}}.
+  verify: |
+    def answers(n, a, s, c, **rest):
+        w = symbols("w")
+        return {"a": solve(w*Rational(1, n) + s*Rational(a, n) - c, w)[0]}
+
+- id: meth.discrete.sq.cats-in-a-street
+  title: "Pets in the Homes With Pets"
+  pool: section-quiz
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.probability.conditional] }
+  subsection: "Estimates from data"
+  rating: 1310
+  responseSkills: { calculation: 1260, reading: 1290, synthesis: 1300 }
+  variants:
+    - { a: 90, b: 60, c: 35, d: 15, n: 200, e: 50, f: 110, k1: '\frac{1}{4}', k2: '\frac{5}{11}' }
+    - { a: 70, b: 45, c: 25, d: 10, n: 150, e: 35, f: 80, k1: '\frac{7}{30}', k2: '\frac{7}{16}' }
+    - { a: 100, b: 80, c: 50, d: 20, n: 250, e: 70, f: 150, k1: '\frac{7}{25}', k2: '\frac{7}{15}' }
+    - { a: 55, b: 35, c: 20, d: 10, n: 120, e: 30, f: 65, k1: '\frac{1}{4}', k2: '\frac{6}{13}' }
+  stem: |
+    A vet asked {{n}} homes in a town how many cats they have.
+
+    | Cats | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | Homes | {{a}} | {{b}} | {{c}} | {{d}} |
+
+    $X$ is the number of cats in a home in the town chosen at random. Use the data to estimate each probability.
+  parts:
+    - id: a
+      prompt: $P(X \ge 2)$
+      rating: 1240
+      answer: { type: numeric, key: '{{k1}}', rounding: probability }
+    - id: b
+      prompt: $P(X \ge 2 \mid X \ge 1)$
+      rating: 1310
+      answer: { type: numeric, key: '{{k2}}', rounding: probability }
+  solution: |
+    **(a)** ${{c}} + {{d}} = {{e}}$ of the {{n}} homes have 2 or more cats. The relative frequency is $\dfrac{ {{e}} }{ {{n}} } = {{k1}}$.
+
+    **(b)** Now look only at the homes with at least one cat. There are ${{n}} - {{a}} = {{f}}$ of them, and {{e}} of these have 2 or more. The estimate is $\dfrac{ {{e}} }{ {{f}} } = {{k2}}$.
+  verify: |
+    def answers(a, b, c, d, n, **rest):
+        assert a + b + c + d == n
+        return {"a": Rational(c + d, n), "b": Rational(c + d, b + c + d)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.sq.lucky-perfect-score
+  title: "A Perfect Score by Guessing"
+  pool: section-quiz
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { n: 8, a: 5, T: 256, s: '56 + 28 + 8 + 1', c: 93, k1: '\frac{93}{256}', k2: '\frac{1}{93}' }
+    - { n: 6, a: 4, T: 64, s: '15 + 6 + 1', c: 22, k1: '\frac{11}{32}', k2: '\frac{1}{22}' }
+    - { n: 7, a: 5, T: 128, s: '21 + 7 + 1', c: 29, k1: '\frac{29}{128}', k2: '\frac{1}{29}' }
+    - { n: 10, a: 7, T: 1024, s: '120 + 45 + 10 + 1', c: 176, k1: '\frac{11}{64}', k2: '\frac{1}{176}' }
+  stem: |
+    A test has {{n}} true-or-false questions. A student passes with {{a}} or more right answers. One student guesses every answer.
+  parts:
+    - id: a
+      prompt: Find the probability that this student passes, as a fraction.
+      rating: 1390
+      answer: { type: numeric, key: '{{k1}}', form: [exact] }
+    - id: b
+      prompt: The student passed. Find the probability that every answer was right, as a fraction.
+      rating: 1430
+      answer: { type: numeric, key: '{{k2}}', form: [exact] }
+  solution: |
+    The number of right answers is $X \sim \text{Bin}({{n}}, 0.5)$. Each of the $2^{ {{n}} } = {{T}}$ ways to answer the test is equally likely, and $\binom{ {{n}} }{x}$ of them have exactly $x$ right.
+
+    **(a)** Add the numbers of ways for $x = {{a}}$ up to $x = {{n}}$: ${{s}} = {{c}}$. So
+    $$P(X \ge {{a}}) = \frac{ {{c}} }{ {{T}} } = {{k1}}.$$
+
+    **(b)** Only 1 of these {{c}} equally likely ways has every answer right. So the probability is ${{k2}}$.
+  verify: |
+    def answers(n, a, **rest):
+        f = lambda x: binomial(n, x)*Rational(1, 2)**n
+        P = sum(f(x) for x in range(a, n + 1))
+        return {"a": P, "b": f(n)/P}
+
+- id: meth.discrete.sq.three-probabilities-from-two-facts
+  title: "Three Probabilities From a Mean and a Variance"
+  pool: section-quiz
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: '1.1', v: '0.49', s: '1.7', d: '0.6', a: '0.2', b: '0.5', c: '0.3' }
+    - { m: '1', v: '0.6', s: '1.6', d: '0.6', a: '0.3', b: '0.4', c: '0.3' }
+    - { m: '1.2', v: '0.36', s: '1.8', d: '0.6', a: '0.1', b: '0.6', c: '0.3' }
+    - { m: '1.3', v: '0.61', s: '2.3', d: '1', a: '0.2', b: '0.3', c: '0.5' }
+  stem: |
+    A random variable $X$ takes only the values 0, 1 and 2. Its mean is {{m}} and its variance is {{v}}.
+  parts:
+    - id: a
+      prompt: Find $E(X^2)$.
+      rating: 1330
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: Find $P(X = 0)$, $P(X = 1)$ and $P(X = 2)$, in that order.
+      rating: 1450
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+  solution: |
+    Let the probabilities of 0, 1 and 2 be $a$, $b$ and $c$.
+
+    **(a)** $\text{Var}(X) = E(X^2) - \left(E(X)\right)^2$, so $E(X^2) = {{v}} + {{m}}^2 = {{s}}$.
+
+    **(b)** The mean gives $b + 2c = {{m}}$, and $E(X^2)$ gives $b + 4c = {{s}}$. Subtract: $2c = {{d}}$, so $c = {{c}}$. Then $b = {{m}} - 2 \times {{c}} = {{b}}$. The probabilities add to 1, so $a = 1 - {{b}} - {{c}} = {{a}}$.
+  verify: |
+    def answers(m, v, **rest):
+        m, v = Rational(str(m)), Rational(str(v))
+        a, b, c = symbols("a b c")
+        s = solve([a + b + c - 1, b + 2*c - m, b + 4*c - m**2 - v], [a, b, c])
+        assert all(0 < z < 1 for z in s.values())
+        return {"a": s[b] + 4*s[c], "b": [s[a], s[b], s[c]]}
+
+- id: meth.discrete.sq.penalty-points
+  title: "Points Lost for Every Mistake"
+  pool: section-quiz
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { A: 10, B: 3, M: '4.9', S: '2.7' }
+    - { A: 20, B: 5, M: '11.5', S: '4.5' }
+    - { A: 8, B: 2, M: '4.6', S: '1.8' }
+    - { A: 30, B: 10, M: 13, S: 9 }
+  stem: |
+    In a riding event, $X$ is the number of fences that a horse knocks down.
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | 0.1 | 0.3 | 0.4 | 0.2 |
+
+    The score is {{A}} points, minus {{B}} points for each fence knocked down. Let $Y$ be the score.
+  parts:
+    - id: a
+      prompt: Find the mean of $Y$.
+      rating: 1390
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Find the standard deviation of $Y$.
+      rating: 1430
+      answer: { type: numeric, key: '{{S}}' }
+    - id: c
+      prompt: Find the probability that the score is higher than the mean score.
+      rating: 1420
+      answer: { type: numeric, key: '0.4', rounding: probability }
+  solution: |
+    $E(X) = 0 \times 0.1 + 1 \times 0.3 + 2 \times 0.4 + 3 \times 0.2 = 1.7$ and $E(X^2) = 0.3 + 1.6 + 1.8 = 3.7$. So $\text{Var}(X) = 3.7 - 1.7^2 = 0.81$, and the standard deviation of $X$ is $0.9$.
+
+    The score is $Y = {{A}} - {{B}}X$.
+
+    **(a)** $E(Y) = {{A}} - {{B}} \times 1.7 = {{M}}$.
+
+    **(b)** The multiplier is $-{{B}}$, but a standard deviation is never negative. So it is ${{B}} \times 0.9 = {{S}}$.
+
+    **(c)** A higher score means fewer fences down. $Y$ is above its mean when $X$ is below its mean of $1.7$, so when $X$ is 0 or 1. The probability is $0.1 + 0.3 = 0.4$.
+  verify: |
+    def answers(A, B, **rest):
+        d = {0: Rational(1, 10), 1: Rational(3, 10), 2: Rational(4, 10), 3: Rational(2, 10)}
+        y = {A - B*x: p for x, p in d.items()}
+        m = sum(v*p for v, p in y.items())
+        return {"a": m, "b": sqrt(sum((v - m)**2*p for v, p in y.items())), "c": sum(p for v, p in y.items() if v > m)}
+
+- id: meth.discrete.sq.one-against-none
+  title: "One Success Is More Likely Than None"
+  pool: section-quiz
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { n: 6, m: 5, r: 3, w: three, k: '\frac{1}{3}', t: 9, E: 2 }
+    - { n: 8, m: 7, r: 2, w: two, k: '\frac{1}{5}', t: 10, E: '\frac{8}{5}' }
+    - { n: 12, m: 11, r: 4, w: four, k: '\frac{1}{4}', t: 16, E: 3 }
+    - { n: 5, m: 4, r: 5, w: five, k: '\frac{1}{2}', t: 10, E: '\frac{5}{2}' }
+  stem: |
+    $X \sim \text{Bin}({{n}}, p)$, where $0 < p < 1$. $P(X = 1)$ is {{w}} times $P(X = 0)$.
+  parts:
+    - id: a
+      prompt: Find $p$.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find $E(X)$.
+      rating: 1400
+      answer: { type: numeric, key: '{{E}}' }
+  solution: |
+    **(a)** $P(X = 0) = (1 - p)^{ {{n}} }$ and $P(X = 1) = {{n}}p(1 - p)^{ {{m}} }$. So
+    $${{n}}p(1 - p)^{ {{m}} } = {{r}}(1 - p)^{ {{n}} }.$$
+    $1 - p$ isn't 0, so divide both sides by $(1 - p)^{ {{m}} }$:
+    $${{n}}p = {{r}}(1 - p), \qquad \text{so} \qquad {{t}}p = {{r}} \quad \text{and} \quad p = {{k}}.$$
+
+    **(b)** $E(X) = np = {{n}} \times {{k}} = {{E}}$.
+  verify: |
+    def answers(n, r, **rest):
+        p = symbols("p", positive=True)
+        s = [z for z in solve(n*p*(1 - p)**(n - 1) - r*(1 - p)**n, p) if z != 1]
+        assert len(s) == 1
+        return {"a": s[0], "b": sum(x*binomial(n, x)*s[0]**x*(1 - s[0])**(n - x) for x in range(n + 1))}
+
+- id: meth.discrete.sq.umbrella-stall
+  title: "An Umbrella Seller's Week"
+  pool: section-quiz
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.linear-changes] }
+  subsection: "Binomial within a larger problem"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430, synthesis: 1470 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.3', a: 200, b: 500, d: 300, D: 1400, T: 2500, x: 4, m: 2030, s: '300\sqrt{7 \times 0.3 \times 0.7}', S: '363.73', P: '0.126036', Q: '0.1260' }
+    - { p: '0.4', a: 150, b: 400, d: 250, D: 1050, T: 2000, x: 4, m: 1750, s: '250\sqrt{7 \times 0.4 \times 0.6}', S: '324.04', P: '0.289792', Q: '0.2898' }
+    - { p: '0.2', a: 100, b: 600, d: 500, D: 700, T: 2000, x: 3, m: 1400, s: '500\sqrt{7 \times 0.2 \times 0.8}', S: '529.15', P: '0.148032', Q: '0.1480' }
+  stem: |
+    A street seller earns \${{b}} on a rainy day and \${{a}} on a dry day. Each day of a certain week is rainy with probability {{p}}, independently of the others. Let $X$ be the number of rainy days in the 7 days, and let $T$ dollars be the total earned in the week.
+  parts:
+    - id: a
+      prompt: Find $E(T)$.
+      rating: 1400
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the standard deviation of $T$, to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '{{s}}', places: 2 }
+    - id: c
+      prompt: Find the probability that the seller earns more than \${{T}} in the week.
+      rating: 1470
+      answer: { type: numeric, key: '{{P}}', rounding: probability }
+  solution: |
+    $X \sim \text{Bin}(7, {{p}})$. If every day were dry, the seller would earn $7 \times {{a}} = {{D}}$ dollars. Each rainy day adds another ${{b}} - {{a}} = {{d}}$ dollars. So $T = {{D}} + {{d}}X$.
+
+    **(a)** $E(X) = 7 \times {{p}}$, so $E(T) = {{D}} + {{d}} \times 7 \times {{p}} = {{m}}$.
+
+    **(b)** The standard deviation of $X$ is $\sqrt{7 \times {{p}} \times (1 - {{p}})}$. Multiply it by {{d}} to get about ${{S}}$. Adding {{D}} doesn't change it.
+
+    **(c)** ${{D}} + {{d}}X > {{T}}$ when $X \ge {{x}}$, because $X$ is a whole number. A calculator gives $P(X \ge {{x}}) \approx {{Q}}$.
+  verify: |
+    def answers(p, a, b, T, **rest):
+        p = Rational(str(p))
+        d = {b*x + a*(7 - x): binomial(7, x)*p**x*(1 - p)**(7 - x) for x in range(8)}
+        m = sum(t*q for t, q in d.items())
+        return {"a": m, "b": sqrt(sum((t - m)**2*q for t, q in d.items())), "c": sum(q for t, q in d.items() if t > T)}
+
+- id: meth.discrete.sq.why-square-the-distances
+  title: "Why Does the Variance Use Squares?"
+  pool: section-quiz
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1460
+  responseSkills: { proof: 1450, reasoning: 1450, clarity: 1410 }
+  words: { who: person }
+  stem: |
+    A random variable $X$ takes the values $x_1, x_2, x_3$ with probabilities $p_1, p_2, p_3$, and its mean is $\mu$. To measure spread, {{who}} suggests using the expected value of $X - \mu$, without squaring.
+  parts:
+    - id: a
+      prompt: Prove that $E(X - \mu) = 0$, whatever the values and probabilities are. Use your result to explain why {{who}}'s idea doesn't work, and why squaring fixes the problem.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes E(X − μ) as a sum and separates it into the sum of xp and μ times the sum of p (or uses the rule for the mean of X + b)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses that the sum of xp is μ and that the probabilities add to 1 to conclude that E(X − μ) = 0", points: 1, dimension: proof }
+          - { id: useless, description: "Explains that the result is 0 for every distribution, however spread out, because distances above and below the mean cancel", points: 1, dimension: clarity }
+          - { id: squares, description: "Explains that squares are never negative, so they can't cancel, and larger distances give a larger result", points: 1, dimension: clarity }
+  solution: |
+    Multiply each value of $X - \mu$ by its probability, and add:
+    $$E(X - \mu) = (x_1 - \mu)p_1 + (x_2 - \mu)p_2 + (x_3 - \mu)p_3.$$
+
+    Expand and collect the terms:
+    $$E(X - \mu) = (x_1p_1 + x_2p_2 + x_3p_3) - \mu(p_1 + p_2 + p_3).$$
+
+    The first bracket is the mean, $\mu$. The second is 1, because the probabilities add to 1. So $E(X - \mu) = \mu - \mu = 0$.
+
+    This means that {{who}}'s measure is 0 for *every* distribution. Values above the mean give positive distances and values below it give negative ones, and they always cancel exactly. So the measure can't tell a narrow distribution from a wide one.
+
+    The squares $(X - \mu)^2$ are never negative, so nothing cancels. The farther the values are from the mean, the larger $E\left((X - \mu)^2\right)$ is. It is 0 only if $X$ always equals its mean.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.sq.forward-and-back
+  title: "Steps Forward and Steps Back"
+  pool: section-quiz
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.linear-changes] }
+  subsection: "Binomial probabilities"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.6', q: '0.4', n: 6, d: 2, x: 4, y: 2, D: 8, m: '1.2', S: '2.4', P: '0.31104', Q: '0.3110' }
+    - { p: '0.8', q: '0.2', n: 9, d: 5, x: 7, y: 2, D: 14, m: '5.4', S: '2.4', P: '0.301989888', Q: '0.3020' }
+    - { p: '0.5', q: '0.5', n: 9, d: 3, x: 6, y: 3, D: 12, m: 0, S: 3, P: '0.1640625', Q: '0.1641' }
+    - { p: '0.9', q: '0.1', n: 16, d: 12, x: 14, y: 2, D: 28, m: '12.8', S: '2.4', P: '0.27452150945953', Q: '0.2745' }
+  stem: |
+    A counter starts at 0 on a number line. Each turn it moves 1 to the right with probability {{p}}, or 1 to the left with probability {{q}}, independently of the other turns. Let $S$ be its position after {{n}} turns.
+  parts:
+    - id: a
+      prompt: Find $P(S = {{d}})$.
+      rating: 1550
+      answer: { type: numeric, key: '{{P}}', rounding: probability }
+    - id: b
+      prompt: Find $E(S)$.
+      rating: 1550
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: Find the standard deviation of $S$.
+      rating: 1570
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    $S$ isn't binomial, but the number of moves to the right is: $X \sim \text{Bin}({{n}}, {{p}})$. The other ${{n}} - X$ moves are to the left. So
+    $$S = X - ({{n}} - X) = 2X - {{n}}.$$
+
+    **(a)** $S = {{d}}$ when $2X = {{D}}$, so when $X = {{x}}$:
+    $$P(S = {{d}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } \approx {{Q}}.$$
+
+    **(b)** $E(S) = 2E(X) - {{n}} = 2 \times {{n}} \times {{p}} - {{n}} = {{m}}$.
+
+    **(c)** The standard deviation of $X$ is $\sqrt{ {{n}} \times {{p}} \times {{q}} }$. Doubling $X$ doubles it, and subtracting {{n}} doesn't change it:
+    $$2\sqrt{ {{n}} \times {{p}} \times {{q}} } = {{S}}.$$
+  verify: |
+    def answers(p, n, d, **rest):
+        p = Rational(str(p))
+        # follow the counter one turn at a time
+        pos = {0: Integer(1)}
+        for _ in range(n):
+            new = {}
+            for s, w in pos.items():
+                new[s + 1] = new.get(s + 1, 0) + w*p
+                new[s - 1] = new.get(s - 1, 0) + w*(1 - p)
+            pos = new
+        m = sum(s*w for s, w in pos.items())
+        return {"a": pos[d], "b": m, "c": sqrt(sum((s - m)**2*w for s, w in pos.items()))}
+
+- id: meth.discrete.sq.two-keys-that-fit
+  title: "Trying Keys Until One Fits"
+  pool: section-quiz
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.discrete.expectation, meth.probability.conditional] }
+  subsection: "Probability functions"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { n: 5, f: 3, k1: '\frac{3}{10}', m: 4, t: '1 \times \frac{4}{10} + 2 \times \frac{3}{10} + 3 \times \frac{2}{10} + 4 \times \frac{1}{10}', C: 10, k2: 2 }
+    - { n: 4, f: 2, k1: '\frac{1}{3}', m: 3, t: '1 \times \frac{3}{6} + 2 \times \frac{2}{6} + 3 \times \frac{1}{6}', C: 6, k2: '\frac{5}{3}' }
+    - { n: 6, f: 4, k1: '\frac{4}{15}', m: 5, t: '1 \times \frac{5}{15} + 2 \times \frac{4}{15} + 3 \times \frac{3}{15} + 4 \times \frac{2}{15} + 5 \times \frac{1}{15}', C: 15, k2: '\frac{7}{3}' }
+    - { n: 7, f: 5, k1: '\frac{5}{21}', m: 6, t: '1 \times \frac{6}{21} + 2 \times \frac{5}{21} + 3 \times \frac{4}{21} + \dots + 6 \times \frac{1}{21}', C: 21, k2: '\frac{8}{3}' }
+  stem: |
+    A ring holds {{n}} keys that look the same. Two of them open a certain door. In the dark, you try the keys one at a time in a random order, never the same key twice, until the door opens. Let $X$ be the number of keys you try.
+  parts:
+    - id: a
+      prompt: Find $P(X = 2)$, as a fraction.
+      rating: 1500
+      answer: { type: numeric, key: '{{k1}}', form: [exact] }
+    - id: b
+      prompt: Find $E(X)$. Give the exact value.
+      rating: 1580
+      answer: { type: numeric, key: '{{k2}}', form: [exact] }
+  solution: |
+    Imagine that all {{n}} keys are laid out in the random order in which you would try them. The two right keys are equally likely to be in any 2 of the {{n}} places, which gives $\binom{ {{n}} }{2} = {{C}}$ equally likely pairs of places.
+
+    $X = x$ means that the first right key is in place $x$ and the other is in one of the ${{n}} - x$ places after it. So
+    $$P(X = x) = \frac{ {{n}} - x}{ {{C}} } \quad \text{for } x = 1, 2, \dots, {{m}}.$$
+
+    **(a)** $P(X = 2) = \dfrac{ {{f}} }{ {{C}} } = {{k1}}$.
+
+    **(b)** $E(X) = {{t}} = {{k2}}$.
+  verify: |
+    def answers(n, **rest):
+        from itertools import combinations
+        first = [min(c) for c in combinations(range(1, n + 1), 2)]
+        return {"a": Rational(first.count(2), len(first)), "b": Rational(sum(first), len(first))}

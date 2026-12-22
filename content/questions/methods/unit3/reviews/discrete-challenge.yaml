@@ -1,0 +1,742 @@
+# Section Challenge: Discrete random variables (3.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# ─────────────── Green ───────────────
+- id: meth.discrete.ch.dice-that-beat-each-other
+  title: "Three Dice With No Best One"
+  pool: challenge
+  skills: { primary: meth.discrete.expectation, secondary: [meth.probability.independence] }
+  subsection: "Expected value"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    Three fair dice have unusual numbers on their six sides.
+
+    - Die $A$: 2, 2, 4, 4, 9, 9
+    - Die $B$: 1, 1, 6, 6, 8, 8
+    - Die $C$: 3, 3, 5, 5, 7, 7
+
+    In a game, each of two players rolls a different die, and the higher number wins.
+  parts:
+    - id: a
+      prompt: Find the expected values of the numbers on $A$, $B$ and $C$, in that order.
+      rating: 1500
+      answer: { type: list, key: ['5', '5', '5'] }
+    - id: b
+      prompt: Find the probability that $A$ beats $B$, as a fraction.
+      rating: 1550
+      answer: { type: numeric, key: '\frac{5}{9}', form: [exact] }
+    - id: c
+      prompt: You play many games, and your opponent always chooses a die first. You then choose one of the other two. Which choices give you the better chance of winning, whatever your opponent does?
+      rating: 1570
+      options:
+        - { id: a, text: 'Always $A$, or $B$ if $A$ is taken' }
+        - { id: b, text: '$C$ against $A$, $A$ against $B$, and $B$ against $C$' }
+        - { id: c, text: '$B$ against $A$, $C$ against $B$, and $A$ against $C$' }
+        - { id: d, text: 'It makes no difference, because the dice have the same mean' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** Each number on a die has probability $\dfrac{1}{3}$. The means are $\dfrac{2 + 4 + 9}{3}$, $\dfrac{1 + 6 + 8}{3}$ and $\dfrac{3 + 5 + 7}{3}$. All three are 5.
+
+    **(b)** There are $3 \times 3 = 9$ equally likely pairs of numbers. $A$ beats $B$ with 2 against 1, with 4 against 1, and with 9 against 1, 6 or 8. That is 5 pairs, so the probability is $\dfrac{5}{9}$.
+
+    **(c)** Count the pairs for the other two games.
+
+    - $B$ against $C$: 6 beats 3 and 5, and 8 beats 3, 5 and 7. $B$ wins 5 of the 9 pairs.
+    - $C$ against $A$: 3 beats 2, 5 beats 2 and 4, and 7 beats 2 and 4. $C$ wins 5 of the 9 pairs.
+
+    So $A$ usually beats $B$, $B$ usually beats $C$, and $C$ usually beats $A$! Whichever die your opponent takes, you can take the one that beats it with probability $\dfrac{5}{9}$: $C$ against $A$, $A$ against $B$, and $B$ against $C$.
+
+    The means are equal, but the mean says nothing about how often one die is higher than another.
+  verify: |
+    def answers(**rest):
+        D = {"A": [2, 4, 9], "B": [1, 6, 8], "C": [3, 5, 7]}
+        P = lambda x, y: Rational(sum(1 for u in D[x] for v in D[y] if u > v), 9)
+        best = {o: max((d for d in D if d != o), key=lambda d: P(d, o)) for o in D}
+        assert best == {"A": "C", "B": "A", "C": "B"}
+        return {"a": [Rational(sum(D[k]), 3) for k in "ABC"], "b": P("A", "B"), "c": "b"}
+
+- id: meth.discrete.ch.fair-tosses-from-a-bent-coin
+  title: "Fair Tosses From a Bent Coin"
+  pool: challenge
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.probability.conditional, meth.probability.independence] }
+  subsection: "Binomial within a larger problem"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590, synthesis: 1580 }
+  requiresCalculator: true
+  stem: |
+    Two teams want to toss for the first turn, but their only coin is bent. It lands heads with probability $0.7$. So they use this rule.
+
+    - Toss the coin twice.
+    - If the results are different, stop. The *first* of the two tosses decides.
+    - If the results are the same, forget them and start again with two new tosses.
+  parts:
+    - id: a
+      prompt: The first two tosses are different. Find the probability that the first of them is heads.
+      rating: 1560
+      answer: { type: numeric, key: '0.5', rounding: probability }
+    - id: b
+      prompt: Find the probability that nothing is decided in the first 5 pairs of tosses.
+      rating: 1560
+      answer: { type: numeric, key: '0.58^5', rounding: probability }
+    - id: c
+      prompt: How many pairs of tosses must they have time for, so that the probability of a decision is at least $0.99$?
+      rating: 1590
+      answer: { type: numeric, key: '9' }
+  solution: |
+    **(a)** Heads then tails has probability $0.7 \times 0.3 = 0.21$. Tails then heads has probability $0.3 \times 0.7 = 0.21$. They are equally likely! So given that the tosses are different, the first is heads with probability
+    $$\frac{0.21}{0.21 + 0.21} = 0.5.$$
+    The rule is fair, however the coin is bent.
+
+    **(b)** A pair decides with probability $0.21 + 0.21 = 0.42$, so it doesn't decide with probability $0.58$. The pairs are independent, so five in a row fail to decide with probability $0.58^5 \approx 0.0656$.
+
+    **(c)** We need $1 - 0.58^n \ge 0.99$, which is $0.58^n \le 0.01$. By calculator, $0.58^8 \approx 0.0128$ and $0.58^9 \approx 0.0074$. So 9 pairs are needed.
+  verify: |
+    def answers(**rest):
+        p = Rational(7, 10)
+        ht, th = p*(1 - p), (1 - p)*p
+        same = 1 - ht - th
+        n = 1
+        while 1 - same**n < Rational(99, 100): n += 1
+        return {"a": ht/(ht + th), "b": same**5, "c": n}
+
+- id: meth.discrete.ch.coats-at-random
+  title: "Four Coats Handed Back at Random"
+  pool: challenge
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.discrete.expectation, meth.probability.combinations] }
+  subsection: "Probability functions"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610, synthesis: 1600 }
+  stem: |
+    Four people leave their coats at a restaurant. The tickets are lost, so the coats are given back in a random order, one to each person. Let $X$ be the number of people who get their own coat.
+  parts:
+    - id: a
+      prompt: Find $P(X = 2)$, as a fraction.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{1}{4}', form: [exact] }
+    - id: b
+      prompt: Find $P(X = 0)$, as a fraction.
+      rating: 1610
+      answer: { type: numeric, key: '\frac{3}{8}', form: [exact] }
+    - id: c
+      prompt: Find $E(X)$ and $\text{Var}(X)$, in that order.
+      rating: 1600
+      answer: { type: list, key: ['1', '1'] }
+  solution: |
+    There are $4 \times 3 \times 2 \times 1 = 24$ equally likely orders. Count the orders for each value of $X$.
+
+    - $X = 4$: 1 order.
+    - $X = 3$: impossible. If three people have their own coats, the last coat belongs to the last person.
+    - $X = 2$: choose the two people who get their own coats, in $\binom{4}{2} = 6$ ways. The other two must swap. That is 6 orders.
+    - $X = 1$: choose the person, in 4 ways. The other three must all get a wrong coat. The coats can go around the three people in either direction, which is 2 ways. That is 8 orders.
+    - $X = 0$: all the others, $24 - 1 - 6 - 8 = 9$ orders.
+
+    **(a)** $P(X = 2) = \dfrac{6}{24} = \dfrac{1}{4}$.
+
+    **(b)** $P(X = 0) = \dfrac{9}{24} = \dfrac{3}{8}$.
+
+    **(c)** $E(X) = \dfrac{1 \times 8 + 2 \times 6 + 4 \times 1}{24} = 1$ and $E(X^2) = \dfrac{1 \times 8 + 4 \times 6 + 16 \times 1}{24} = 2$. So $\text{Var}(X) = 2 - 1^2 = 1$.
+  verify: |
+    def answers(**rest):
+        from itertools import permutations
+        xs = [sum(1 for i, j in enumerate(p) if i == j) for p in permutations(range(4))]
+        n = len(xs)
+        m = Rational(sum(xs), n)
+        return {"a": Rational(xs.count(2), n), "b": Rational(xs.count(0), n), "c": [m, Rational(sum(x*x for x in xs), n) - m**2]}
+
+- id: meth.discrete.ch.is-it-the-two-headed-coin
+  title: "Is It the Coin With Two Heads?"
+  pool: challenge
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.probability.conditional] }
+  subsection: "Conditional binomial probabilities"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1630, synthesis: 1620 }
+  requiresCalculator: true
+  stem: |
+    A bag holds 8 coins. Seven are ordinary fair coins, and one has a head on both sides. You take a coin at random and toss it 3 times without looking at it closely. It lands heads all 3 times.
+  parts:
+    - id: a
+      prompt: Find the probability that you have an ordinary coin, as a fraction.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{7}{15}', form: [exact] }
+    - id: b
+      prompt: You toss the same coin again. Find the probability that it lands heads this time too, as a fraction.
+      rating: 1630
+      answer: { type: numeric, key: '\frac{23}{30}', form: [exact] }
+    - id: c
+      prompt: How many heads in a row, from the first toss, would make you at least 99% sure that you have the coin with two heads?
+      rating: 1630
+      answer: { type: numeric, key: '10' }
+  solution: |
+    **(a)** Three heads in a row happens in one of two ways.
+
+    - Ordinary coin: $\dfrac{7}{8} \times \left(\dfrac{1}{2}\right)^3 = \dfrac{7}{64}$.
+    - Two-headed coin: $\dfrac{1}{8} \times 1 = \dfrac{8}{64}$.
+
+    So given 3 heads, the coin is ordinary with probability $\dfrac{7}{7 + 8} = \dfrac{7}{15}$.
+
+    **(b)** Now the coin is ordinary with probability $\dfrac{7}{15}$ and two-headed with probability $\dfrac{8}{15}$. The next toss is heads with probability
+    $$\frac{7}{15} \times \frac{1}{2} + \frac{8}{15} \times 1 = \frac{23}{30}.$$
+
+    **(c)** After $n$ heads, the probability of the two-headed coin is
+    $$\frac{\frac{1}{8} }{\frac{1}{8} + \frac{7}{8} \times \left(\frac{1}{2}\right)^n} = \frac{2^n}{2^n + 7}.$$
+
+    This is at least $0.99$ when $0.01 \times 2^n \ge 6.93$, so when $2^n \ge 693$. Since $2^9 = 512$ and $2^{10} = 1024$, it takes 10 heads in a row.
+  verify: |
+    def answers(**rest):
+        h = Rational(1, 2)
+        fair = lambda n: Rational(7, 8)*h**n
+        two = Rational(1, 8)
+        a = fair(3)/(fair(3) + two)
+        b = (fair(4) + two)/(fair(3) + two)
+        n = 1
+        while two/(two + fair(n)) < Rational(99, 100): n += 1
+        return {"a": a, "b": b, "c": n}
+
+- id: meth.discrete.ch.secret-answers
+  title: "A Survey That Keeps Secrets"
+  pool: challenge
+  skills: { primary: meth.discrete.bernoulli, secondary: [meth.probability.conditional, meth.discrete.random-variables] }
+  subsection: "Bernoulli models"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1650, reading: 1620, synthesis: 1640 }
+  stem: |
+    A school wants to know what fraction $p$ of its students have ever copied homework, but nobody wants to admit it. So each student tosses a fair coin in secret.
+
+    - If it lands heads, the student answers "Have you ever copied homework?" truthfully.
+    - If it lands tails, the student tosses the coin again, and answers "yes" for heads and "no" for tails.
+
+    Let $X = 1$ if a student chosen at random says "yes", and $X = 0$ if not.
+  parts:
+    - id: a
+      prompt: Find $E(X)$ in terms of $p$.
+      rating: 1570
+      answer: { type: expression, key: '\frac{p}{2} + \frac{1}{4}', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: Of 400 students, 130 say "yes". Use this to estimate $p$.
+      rating: 1580
+      answer: { type: numeric, key: '0.15', rounding: probability }
+    - id: c
+      prompt: Suppose that $p$ is exactly your estimate. One of the students says "yes". Find the probability that this student really has copied homework, as a fraction.
+      rating: 1650
+      answer: { type: numeric, key: '\frac{9}{26}', form: [exact] }
+  solution: |
+    **(a)** $E(X)$ is the probability of a "yes". There are two ways to get one: heads and then a true "yes", or tails and then heads. So
+    $$E(X) = \frac{1}{2} \times p + \frac{1}{2} \times \frac{1}{2} = \frac{p}{2} + \frac{1}{4}.$$
+
+    **(b)** The relative frequency of "yes" is $\dfrac{130}{400} = 0.325$. Then $\dfrac{p}{2} + 0.25 = 0.325$, so $p = 0.15$.
+
+    **(c)** A student who has copied says "yes" with probability $\dfrac{1}{2} + \dfrac{1}{4} = \dfrac{3}{4}$. So
+    $$P(\text{copied} \mid \text{yes}) = \frac{0.15 \times 0.75}{0.325} = \frac{0.1125}{0.325} = \frac{9}{26} \approx 0.35.$$
+
+    So a "yes" doesn't give anyone away: most students who say it have never copied. But all the answers together still tell the school the value of $p$.
+  verify: |
+    def answers(**rest):
+        p = symbols("p")
+        yes = p*(Rational(1, 2) + Rational(1, 4)) + (1 - p)*Rational(1, 4)
+        e = solve(yes - Rational(130, 400), p)[0]
+        return {"a": expand(yes), "b": e, "c": (p*Rational(3, 4)/yes).subs(p, e)}
+
+- id: meth.discrete.ch.when-to-stop-rolling
+  title: "Greed, and When to Stop Rolling"
+  pool: challenge
+  skills: { primary: meth.discrete.expectation, secondary: [meth.discrete.linear-changes, meth.probability.probability-rules] }
+  subsection: "Expected value"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1680, synthesis: 1670 }
+  stem: |
+    In a dice game, you roll a fair die as many times as you like, and add up the numbers. You can stop at any time and keep your total. But if you ever roll a 1, you lose everything and score 0.
+
+    Your total so far is $t$. You think about rolling exactly once more and then stopping.
+  parts:
+    - id: a
+      prompt: Find the expected value of your score if you roll once more, in terms of $t$.
+      rating: 1590
+      answer: { type: expression, key: '\frac{5t + 20}{6}', vars: { t: { domain: [0, 40] } } }
+    - id: b
+      prompt: What is the largest total $t$ for which rolling once more gives a higher expected score than stopping?
+      rating: 1600
+      answer: { type: numeric, key: '19' }
+    - id: c
+      prompt: Now change the game. You roll two fair dice each time and add both numbers to your total, but you lose everything if at least one of them shows a 1. What is the largest total $t$ for which rolling once more gives a higher expected score than stopping?
+      rating: 1680
+      answer: { type: numeric, key: '18' }
+  solution: |
+    **(a)** The die shows 1 with probability $\dfrac{1}{6}$, and you score 0. Each of 2, 3, 4, 5 and 6 also has probability $\dfrac{1}{6}$. The expected score is
+    $$\frac{0 + (t + 2) + (t + 3) + (t + 4) + (t + 5) + (t + 6)}{6} = \frac{5t + 20}{6}.$$
+
+    **(b)** Rolling is better when $\dfrac{5t + 20}{6} > t$, which is $20 > t$. The largest whole number is 19. (With a total of 20, the two choices have the same expected score.)
+
+    **(c)** Neither die shows a 1 with probability $\dfrac{5}{6} \times \dfrac{5}{6} = \dfrac{25}{36}$. If so, each die is equally likely to show 2, 3, 4, 5 or 6, with a mean of 4. So the two dice add 8 on average, and the expected score is
+    $$\frac{25}{36}(t + 8).$$
+
+    Rolling is better when $25(t + 8) > 36t$, which is $200 > 11t$, or $t < 18.18\ldots$ The largest whole number is 18.
+  verify: |
+    def answers(**rest):
+        t = symbols("t")
+        one = sum(t + k for k in range(2, 7))/6
+        two = sum(t + i + j for i in range(2, 7) for j in range(2, 7))/36
+        best = lambda e: max(n for n in range(0, 200) if e.subs(t, n) > n)
+        return {"a": one, "b": best(one), "c": best(two)}
+
+# ─────────────── Yellow ───────────────
+- id: meth.discrete.ch.let-the-first-one-go
+  title: "Let the First Offer Go"
+  pool: challenge
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.probability.conditional, meth.probability.combinations] }
+  subsection: "Probability functions"
+  rating: 1720
+  responseSkills: { calculation: 1660, reasoning: 1720, reading: 1680, synthesis: 1710 }
+  stem: |
+    You are selling a bike. You know that a certain number of buyers will come, one at a time, in a random order, and that their offers are all different. You must accept or refuse each offer at once, before the next buyer comes, and you can't go back. You want the *highest* offer, and nothing else counts as a success.
+
+    **The plan:** refuse the first offer, whatever it is. Then accept the first offer that is higher than it. (If no later offer is higher, the plan fails.)
+  parts:
+    - id: a
+      prompt: There are 3 buyers. Find the probability that the plan gets the highest offer.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
+    - id: b
+      prompt: There are 4 buyers. Find the probability that the plan gets the highest offer, as a fraction.
+      rating: 1720
+      answer: { type: numeric, key: '\frac{11}{24}', form: [exact] }
+  solution: |
+    Number the offers from 1 (the highest) downward.
+
+    **(a)** There are 6 equally likely orders of 1, 2 and 3. The plan fails if 1 comes first, because it is refused. So look at the other four orders.
+
+    - 2, 1, 3 and 2, 3, 1: the only offer higher than 2 is 1, so the plan gets 1.
+    - 3, 1, 2: the first offer higher than 3 is 1. The plan gets 1.
+    - 3, 2, 1: the first offer higher than 3 is 2. The plan fails.
+
+    It works for 3 of the 6 orders, so the probability is $\dfrac{1}{2}$. Taking an offer without any plan would work with probability only $\dfrac{1}{3}$.
+
+    **(b)** There are $4 \times 3 \times 2 \times 1 = 24$ orders, and each offer comes first in 6 of them. Which offer comes first decides everything.
+
+    - 1 first: the plan fails.
+    - 2 first: the only higher offer is 1, so the plan always works. That is 6 orders.
+    - 3 first: the plan takes whichever of 1 and 2 comes earlier. This is 1 in half of the orders. That is 3 orders.
+    - 4 first: the plan takes the very next offer. This is 1 in a third of the orders. That is 2 orders.
+
+    The total is $6 + 3 + 2 = 11$ orders, so the probability is $\dfrac{11}{24}$.
+  verify: |
+    def answers(**rest):
+        from itertools import permutations
+        def P(n):
+            wins = total = 0
+            for o in permutations(range(1, n + 1)):
+                total += 1
+                later = [z for z in o[1:] if z < o[0]]
+                wins += bool(later) and later[0] == 1
+            return Rational(wins, total)
+        return {"a": P(3), "b": P(4)}
+
+- id: meth.discrete.ch.good-bet-for-nobody
+  title: "A Good Bet That Most People Lose"
+  pool: challenge
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.expectation, meth.probability.binomial-expansion] }
+  subsection: "Binomial within a larger problem"
+  rating: 1745
+  responseSkills: { calculation: 1690, reasoning: 1740, clarity: 1690, synthesis: 1735 }
+  requiresCalculator: true
+  stem: |
+    A player starts with \$100. In each round a fair coin is tossed. For heads, the player's money is multiplied by $1.5$. For tails, it is multiplied by $0.6$. The player plays 10 rounds. Let $X$ be the number of heads, and let $M$ dollars be the player's money at the end.
+  parts:
+    - id: a
+      prompt: Find $E(M)$, to the nearest cent.
+      rating: 1745
+      answer: { type: numeric, key: '100 \times 1.05^{10}', rounding: money }
+    - id: b
+      prompt: Find the probability that the player finishes with more than \$100.
+      rating: 1680
+      answer: { type: numeric, key: '\frac{386}{1024}', rounding: probability }
+    - id: c
+      prompt: The expected value of $M$ is much greater than \$100, but most players finish with less than \$100. Explain how both of these can be true.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: few, description: "Says that a few players with many heads finish with very large amounts, e.g. about 5767 dollars for 10 heads", points: 1, dimension: reasoning }
+          - { id: pull, description: "Explains that these rare large amounts pull the mean up, while the typical result (e.g. about 59 dollars for 5 heads) is a loss", points: 1, dimension: clarity }
+  solution: |
+    With $X$ heads there are $10 - X$ tails, so $M = 100 \times 1.5^X \times 0.6^{10 - X}$, and $X \sim \text{Bin}(10, 0.5)$.
+
+    **(a)** Multiply each possible amount by its probability, and add:
+    $$E(M) = 100\sum \binom{10}{x} (0.5)^{10} \times 1.5^x \times 0.6^{10 - x} = 100\sum \binom{10}{x} (0.5 \times 1.5)^x (0.5 \times 0.6)^{10 - x}.$$
+    (The sum is over $x = 0, 1, \dots, 10$. The ten factors of $0.5$ have been shared out, one to each toss.) By the binomial theorem this is
+    $$100(0.75 + 0.3)^{10} = 100 \times 1.05^{10} \approx 162.89.$$
+
+    A table of all 11 values on a calculator gives the same answer.
+
+    **(b)** The player finishes with more than \$100 if $1.5^x \times 0.6^{10 - x} > 1$. By calculator, this is $1.5^5 \times 0.6^5 \approx 0.59$ for $x = 5$ and $1.5^6 \times 0.6^4 \approx 1.48$ for $x = 6$. So the player needs at least 6 heads:
+    $$P(X \ge 6) = \frac{210 + 120 + 45 + 10 + 1}{1024} = \frac{386}{1024} \approx 0.3770.$$
+
+    **(c)** The most likely result is 5 heads, which leaves only about \$59. One head and one tail multiply the money by $1.5 \times 0.6 = 0.9$, so a typical player loses. But a few lucky players finish with huge amounts: 10 heads give about \$5767. These rare results pull the mean up to about \$163, although most players finish with less than they started with. The mean isn't the typical result.
+  verify: |
+    def answers(**rest):
+        d = {x: (100*Rational(3, 2)**x*Rational(3, 5)**(10 - x), binomial(10, x)*Rational(1, 2)**10) for x in range(11)}
+        return {"a": N(sum(m*p for m, p in d.values()), 15), "b": sum(p for m, p in d.values() if m > 100)}
+
+- id: meth.discrete.ch.why-your-class-is-full
+  title: "Why Your Class Seems So Full"
+  pool: challenge
+  skills: { primary: meth.discrete.expectation, secondary: [meth.discrete.random-variables] }
+  subsection: "Variance"
+  rating: 1765
+  responseSkills: { calculation: 1700, reasoning: 1760, proof: 1760, synthesis: 1755 }
+  stem: |
+    A school says that its classes have a mean size of 30. But when the students are asked how many are in their class, the mean of their answers is much higher. Nobody is lying.
+  parts:
+    - id: a
+      prompt: The school has three classes, with 10, 20 and 60 students. Each student is in one class. One of the 90 students is chosen at random. Find the expected size of this student's class, as a fraction.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{410}{9}', form: [exact] }
+    - id: b
+      prompt: Another school has $N$ classes. Let $X$ be the size of a *class* chosen at random, with mean $\mu$ and variance $\sigma^2$. Let $Y$ be the size of the class of a *student* chosen at random. Prove that $E(Y) = \mu + \dfrac{\sigma^2}{\mu}$.
+      marks: 4
+      rating: 1765
+      rubric:
+        criteria:
+          - { id: students, description: "Finds the total number of students, Nμ, from the mean class size", points: 1, dimension: reasoning }
+          - { id: weights, description: "Finds that a class of size x is the chosen student's class with probability x/(Nμ)", points: 1, dimension: reasoning }
+          - { id: square, description: "Adds up x × x/(Nμ) over all the classes to get E(X²)/μ", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses E(X²) = σ² + μ² to complete the proof", points: 1, dimension: proof }
+    - id: c
+      prompt: When are $E(X)$ and $E(Y)$ equal? Explain why $E(Y)$ is larger in every other case.
+      marks: 1
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: equal, description: "Says that they are equal only when σ = 0, so when all classes have the same size, and that σ²/μ is positive otherwise", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The student is in the class of 10 with probability $\dfrac{10}{90}$, in the class of 20 with probability $\dfrac{20}{90}$, and in the class of 60 with probability $\dfrac{60}{90}$. The expected size is
+    $$10 \times \frac{10}{90} + 20 \times \frac{20}{90} + 60 \times \frac{60}{90} = \frac{100 + 400 + 3600}{90} = \frac{410}{9} \approx 45.6.$$
+
+    **(b)** Let the sizes of the classes be $x_1, x_2, \dots, x_N$. Their mean is $\mu$, so there are $x_1 + x_2 + \dots + x_N = N\mu$ students altogether. The student is in the first class with probability $\dfrac{x_1}{N\mu}$, and so on. Therefore
+    $$E(Y) = x_1 \times \frac{x_1}{N\mu} + x_2 \times \frac{x_2}{N\mu} + \dots + x_N \times \frac{x_N}{N\mu} = \frac{1}{\mu} \times \frac{x_1^2 + x_2^2 + \dots + x_N^2}{N}.$$
+
+    The last fraction is the mean of the squares of the class sizes, $E(X^2)$. Since $\sigma^2 = E(X^2) - \mu^2$, it is $\sigma^2 + \mu^2$. So
+    $$E(Y) = \frac{\sigma^2 + \mu^2}{\mu} = \mu + \frac{\sigma^2}{\mu}.$$
+
+    **(c)** They are equal only when $\sigma = 0$, which means that all the classes have the same size. If the sizes are different, then $\dfrac{\sigma^2}{\mu}$ is positive and $E(Y) > E(X)$. A large class has many students in it to report that it is large, and a small class has only a few.
+  verify: |
+    def answers(**rest):
+        students = [c for c in (10, 20, 60) for _ in range(c)]
+        a = Rational(sum(students), len(students))
+        sizes = [10, 20, 60]
+        m = Rational(sum(sizes), 3)
+        v = Rational(sum(s*s for s in sizes), 3) - m**2
+        assert a == m + v/m
+        return {"a": a}
+
+- id: meth.discrete.ch.far-from-the-mean
+  title: "How Often Can a Value Be Far From the Mean?"
+  pool: challenge
+  skills: { primary: meth.discrete.expectation, secondary: [meth.probability.probability-rules] }
+  subsection: "Standard deviation"
+  rating: 1790
+  responseSkills: { proof: 1790, reasoning: 1780, synthesis: 1780 }
+  stem: |
+    This problem is about *every* discrete random variable with a mean and a standard deviation, whatever its distribution is.
+  parts:
+    - id: a
+      prompt: A random variable $W$ is never negative, and its mean is $m > 0$. Prove that $P(W \ge 4m) \le \dfrac{1}{4}$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: keep, description: "Separates the sum for E(W) into the values with W ≥ 4m and the rest, and says that the rest add at least 0", points: 1, dimension: reasoning }
+          - { id: replace, description: "Replaces each value in the first group by 4m, so that E(W) ≥ 4m × P(W ≥ 4m)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by 4m to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $X$ be any random variable with mean $\mu$ and standard deviation $\sigma > 0$. By choosing a suitable $W$, prove that the probability that $X$ is at least 2 standard deviations away from its mean is at most $\dfrac{1}{4}$.
+      marks: 3
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses W = (X − μ)², which is never negative", points: 1, dimension: reasoning }
+          - { id: mean, description: "Says that the mean of this W is σ², the variance of X", points: 1, dimension: reasoning }
+          - { id: translate, description: "Shows that W ≥ 4σ² exactly when X is at least 2σ from μ, and applies part (a)", points: 1, dimension: proof }
+  solution: |
+    **(a)** $E(W)$ is the sum of (value) × (probability) over all the values of $W$. Split the values into two groups: those that are at least $4m$, and those that are less.
+
+    No value is negative, so the second group adds at least 0 to the sum. In the first group, every value is at least $4m$. So the first group adds at least $4m$ times the total probability of the group, which is $P(W \ge 4m)$. Therefore
+    $$m = E(W) \ge 4m \times P(W \ge 4m).$$
+
+    Divide by $4m$, which is positive: $P(W \ge 4m) \le \dfrac{1}{4}$.
+
+    **(b)** Let $W = (X - \mu)^2$. It is a square, so it is never negative. Its mean is $E\left((X - \mu)^2\right) = \sigma^2$, by the definition of the variance. This is positive. So part (a), with $m = \sigma^2$, gives
+    $$P\left((X - \mu)^2 \ge 4\sigma^2\right) \le \frac{1}{4}.$$
+
+    Now $(X - \mu)^2 \ge 4\sigma^2$ exactly when the distance from $X$ to $\mu$ is at least $2\sigma$. So the probability that $X$ is at least 2 standard deviations from its mean is at most $\dfrac{1}{4}$.
+
+- id: meth.discrete.ch.coin-under-a-cup
+  title: "The Coin Under the Cup"
+  pool: challenge
+  skills: { primary: meth.discrete.expectation, secondary: [meth.probability.independence, meth.functions.linear] }
+  subsection: "Fair games"
+  rating: 1815
+  responseSkills: { calculation: 1740, reasoning: 1810, proof: 1810, synthesis: 1805 }
+  stem: |
+    Ana hides a coin under a cup, with heads or tails facing up. Ben guesses which. If it is heads and Ben guesses heads, Ana pays Ben \$3. If it is tails and Ben guesses tails, Ana pays Ben \$1. If Ben is wrong, nobody pays.
+
+    They will play many times, so each of them can learn how the other plays. Ana chooses heads with probability $q$ each time, at random, so that Ben can't see a pattern.
+  parts:
+    - id: a
+      prompt: For each value of $q$, Ben will find the guess with the higher expected payment. Which value of $q$ makes that higher payment as small as possible?
+      rating: 1720
+      answer: { type: numeric, key: '0.25', rounding: probability }
+    - id: b
+      prompt: What does Ana then expect to pay per game, in dollars?
+      rating: 1690
+      answer: { type: numeric, key: '0.75', rounding: money }
+    - id: c
+      prompt: Suppose that Ben doesn't know $q$. Prove that Ben can choose a probability of guessing heads that makes Ben's expected payment \$0.75 per game, *whatever* Ana does. Explain why this means that Ana can't do better than your answer to part (a).
+      marks: 4
+      rating: 1815
+      rubric:
+        criteria:
+          - { id: payments, description: "Finds Ben's expected payment when the coin is heads (3r) and when it is tails (1 − r), where r is Ben's probability of guessing heads", points: 1, dimension: reasoning }
+          - { id: equalize, description: "Chooses r so that the two are equal, which gives r = 1/4", points: 1, dimension: reasoning }
+          - { id: always, description: "Shows that Ben's expected payment is then 0.75 for heads and for tails, so for every choice Ana makes", points: 1, dimension: proof }
+          - { id: optimal, description: "Concludes that Ana can't make Ben's expected payment lower than 0.75, and the choice of q = 1/4 already keeps it at 0.75", points: 1, dimension: proof }
+  solution: |
+    **(a)** If Ben guesses heads, the expected payment is $3q$. If Ben guesses tails, it is $1 - q$. As $q$ increases from 0 to 1, the first rises from 0 to 3 and the second falls from 1 to 0.
+
+    Draw both lines. The higher of the two falls until the lines cross, and rises after that. So it is smallest where they cross:
+    $$3q = 1 - q, \qquad \text{so} \qquad q = 0.25.$$
+
+    **(b)** At $q = 0.25$ both guesses have an expected payment of $3 \times 0.25 = 0.75$. Ana expects to pay \$0.75 per game, whatever Ben guesses.
+
+    **(c)** Let Ben guess heads with probability $r$, at random.
+
+    - If the coin is heads, Ben is right with probability $r$, so the expected payment is $3r$.
+    - If the coin is tails, Ben is right with probability $1 - r$, so the expected payment is $1 - r$.
+
+    Choose $r$ to make these equal: $3r = 1 - r$, so $r = 0.25$. Then the expected payment is $0.75$ if the coin is heads, and also $0.75$ if it is tails. So it is $0.75$ whatever Ana does, even if Ana's plan changes from game to game.
+
+    So Ben can always be sure of an expected \$0.75, and no plan of Ana's can push it lower. By part (b), $q = 0.25$ makes sure that Ben gets no more than this. It is the best that Ana can do.
+  verify: |
+    def answers(**rest):
+        q = symbols("q")
+        c = solve(3*q - (1 - q), q)[0]
+        worst = lambda z: max(3*z, 1 - z)
+        assert all(worst(Rational(i, 200)) >= worst(c) for i in range(201))
+        return {"a": c, "b": worst(c)}
+
+- id: meth.discrete.ch.only-straight-lines
+  title: "Only Straight Lines Respect the Mean"
+  pool: challenge
+  skills: { primary: meth.discrete.linear-changes, secondary: [meth.discrete.bernoulli, meth.functions.linear] }
+  subsection: "Both together"
+  rating: 1835
+  responseSkills: { proof: 1835, reasoning: 1825, synthesis: 1825 }
+  stem: |
+    For a linear change $g(x) = ax + b$, the rule $E(g(X)) = g(E(X))$ is true for every random variable $X$: the mean of the new values is the new value of the mean.
+  parts:
+    - id: a
+      prompt: Show that the rule isn't true for $g(x) = x^2$, by finding a random variable $X$ for which $E(X^2)$ and $\left(E(X)\right)^2$ are different.
+      marks: 1
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: example, description: "Gives any variable that isn't constant, with both values, e.g. X = 0 or 2 with probability 1/2 each, where E(X²) = 2 but (E(X))² = 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Suppose that $g$ is a function for which the rule is true for *every* random variable $X$. Prove that the graph of $y = g(x)$ for $0 \le x \le 1$ is a straight line segment.
+      marks: 4
+      rating: 1835
+      rubric:
+        criteria:
+          - { id: choose, description: "Uses a Bernoulli random variable, with values 0 and 1 and probability of success p", points: 1, dimension: reasoning }
+          - { id: right, description: "Finds that E(X) = p, so the right side of the rule is g(p)", points: 1, dimension: reasoning }
+          - { id: left, description: "Finds that the left side is (1 − p)g(0) + p g(1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that g(p) = g(0) + (g(1) − g(0))p for every p from 0 to 1, which is linear in p", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $X$ be 0 or 2, each with probability $\dfrac{1}{2}$. Then $E(X) = 1$, so $\left(E(X)\right)^2 = 1$. But $E(X^2) = 0 \times \dfrac{1}{2} + 4 \times \dfrac{1}{2} = 2$.
+
+    **(b)** The rule is true for every $X$, so we can choose any $X$ that helps. Let $X$ be a Bernoulli random variable with probability of success $p$. It is 1 with probability $p$, and 0 with probability $1 - p$.
+
+    Its mean is $p$, so the right side of the rule is $g(E(X)) = g(p)$.
+
+    On the left side, $g(X)$ is $g(1)$ with probability $p$ and $g(0)$ with probability $1 - p$. So $E(g(X)) = (1 - p)g(0) + pg(1)$. The rule says that
+    $$g(p) = (1 - p)g(0) + pg(1) = g(0) + \left(g(1) - g(0)\right)p.$$
+
+    This is true for every $p$ with $0 \le p \le 1$. Here $g(0)$ and $g(1)$ are just two constants. So $g(p) = ap + b$, with $a = g(1) - g(0)$ and $b = g(0)$. The graph from 0 to 1 is a straight line segment.
+
+    (Using the values 0 and $N$ in place of 0 and 1 proves the same thing from 0 to any number $N$.)
+
+# ─────────────── Red ───────────────
+- id: meth.discrete.ch.many-chances-each-one-small
+  title: "Many Chances, Each One Small"
+  pool: challenge
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.binomial-problems, meth.further-differentiation.exponential-derivatives] }
+  subsection: "Binomial probabilities"
+  rating: 1855
+  responseSkills: { calculation: 1780, reasoning: 1850, proof: 1850, synthesis: 1845 }
+  stem: |
+    A 500-page book has 1000 misprints. Each misprint is equally likely to be on any page, independently of the others. So the number of misprints on page 1 is binomial, with a large number of trials and a very small probability of success.
+
+    More generally, let $X \sim \text{Bin}\left(n, \dfrac{m}{n}\right)$, where $m$ is a fixed positive number and $n$ is large. You may use the fact that $\left(1 - \dfrac{m}{n}\right)^n$ gets closer and closer to $e^{-m}$ as $n$ increases.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{P(X = x + 1)}{P(X = x)} = \dfrac{m}{x + 1} \times \dfrac{n - x}{n - m}$ for $x = 0, 1, \dots, n - 1$.
+      marks: 3
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: coefficients, description: "Finds that the ratio of the binomial coefficients is (n − x)/(x + 1)", points: 1, dimension: reasoning }
+          - { id: powers, description: "Finds that the powers leave p/(1 − p), and that this is m/(n − m) when p = m/n", points: 1, dimension: reasoning }
+          - { id: combine, description: "Multiplies the two to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: For large $n$, use part (a) to find what number $P(X = 3)$ gets close to, in terms of $m$.
+      rating: 1855
+      answer: { type: expression, key: '\frac{m^3 e^{-m}}{6}', vars: { m: { domain: [0.5, 5] } } }
+    - id: c
+      prompt: Use this to estimate the probability that page 1 of the book has exactly 3 misprints. Give your answer in terms of $e$.
+      rating: 1700
+      answer: { type: numeric, key: '\frac{4}{3}e^{-2}', form: [exact] }
+  solution: |
+    **(a)** Let $p = \dfrac{m}{n}$. Then
+    $$\frac{P(X = x + 1)}{P(X = x)} = \frac{\binom{n}{x + 1} }{\binom{n}{x} } \times \frac{p^{x+1}(1 - p)^{n-x-1} }{p^x(1 - p)^{n-x} } = \frac{n - x}{x + 1} \times \frac{p}{1 - p}.$$
+
+    (The first ratio comes from $\binom{n}{x + 1} = \binom{n}{x} \times \dfrac{n - x}{x + 1}$: each new choice has one more factor on the top and one more on the bottom.)
+
+    Since $p = \dfrac{m}{n}$, $\dfrac{p}{1 - p} = \dfrac{m}{n - m}$. So the ratio is
+    $$\frac{n - x}{x + 1} \times \frac{m}{n - m} = \frac{m}{x + 1} \times \frac{n - x}{n - m}.$$
+
+    **(b)** When $n$ is very large and $x$ and $m$ are fixed, $\dfrac{n - x}{n - m}$ is close to 1. So the ratio is close to $\dfrac{m}{x + 1}$.
+
+    Start with $P(X = 0) = \left(1 - \dfrac{m}{n}\right)^n$, which is close to $e^{-m}$. Then multiply by the ratios for $x = 0$, 1 and 2, which are close to $\dfrac{m}{1}$, $\dfrac{m}{2}$ and $\dfrac{m}{3}$:
+    $$P(X = 3) \approx e^{-m} \times \frac{m}{1} \times \frac{m}{2} \times \frac{m}{3} = \frac{m^3e^{-m} }{6}.$$
+
+    **(c)** Here $n = 1000$ and $p = \dfrac{1}{500} = \dfrac{2}{1000}$, so $m = 2$. The probability is about
+    $$\frac{8e^{-2} }{6} = \frac{4}{3}e^{-2} \approx 0.180.$$
+    (The exact binomial probability is about $0.181$.)
+  verify: |
+    def answers(**rest):
+        m = symbols("m", positive=True)
+        k = exp(-m)
+        for x in range(3): k = k*m/(x + 1)
+        c = k.subs(m, 2)
+        exact = binomial(1000, 3)*Rational(1, 500)**3*Rational(499, 500)**997
+        assert abs(N(exact) - N(c)) < 0.001
+        big = 10**7
+        assert abs(N(binomial(big, 3)*(1.5/big)**3*(1 - 1.5/big)**(big - 3)) - N(k.subs(m, 1.5))) < 1e-5
+        return {"b": k, "c": c}
+
+- id: meth.discrete.ch.bold-or-careful
+  title: "One Bold Bet or Many Careful Ones"
+  pool: challenge
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.probability.conditional, meth.functions.quadratic-equations] }
+  subsection: "Binomial within a larger problem"
+  rating: 1880
+  responseSkills: { calculation: 1800, reasoning: 1870, proof: 1880, synthesis: 1870 }
+  stem: |
+    You have \$2 and need \$4. You can bet on a game that you win with probability $p$ each time, independently. If you win a bet you gain what you bet, and if you lose you lose it.
+
+    - **Bold plan:** bet the whole \$2 once.
+    - **Careful plan:** bet \$1 at a time, until you have \$4 or nothing.
+
+    For the careful plan, let $q = 1 - p$, and let $h$ be the probability that you reach \$4 from \$2. You may assume that the careful plan always ends at some point.
+  parts:
+    - id: a
+      prompt: Look at the first *two* bets of the careful plan. Explain why $h = p^2 + 2pqh$, and use this to show that $h = \dfrac{p^2}{p^2 + q^2}$.
+      marks: 3
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: cases, description: "Says that after two bets you have 4 dollars with probability p², nothing with probability q², and 2 dollars again with probability 2pq", points: 1, dimension: reasoning }
+          - { id: restart, description: "Explains that being back at 2 dollars is the same as starting again, so the probability of success from there is h", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves for h, using 1 − 2pq = p² + q² (since (p + q)² = 1)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Find $h$ when $p = 0.4$, as a fraction.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{4}{13}', form: [exact] }
+    - id: c
+      prompt: Prove that the bold plan is better than the careful plan for every $p$ with $0 < p < \dfrac{1}{2}$.
+      marks: 3
+      rating: 1880
+      rubric:
+        criteria:
+          - { id: compare, description: "Sets up the comparison of p with p²/(p² + q²), e.g. as p² + q² > p", points: 1, dimension: proof }
+          - { id: factor, description: "Rewrites the difference in one variable and factorizes it, e.g. as (1 − p)(1 − 2p)", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows that this is positive for 0 < p < 1/2 and concludes that the bold plan is better", points: 1, dimension: proof }
+  solution: |
+    **(a)** After two bets of \$1 there are three possibilities.
+
+    - Two wins, with probability $p^2$: you have \$4, and the plan has worked.
+    - Two losses, with probability $q^2$: you have nothing, and the plan has failed.
+    - One of each, with probability $2pq$: you have \$2 again. This is exactly where you started, so the probability of reaching \$4 from here is $h$.
+
+    So $h = p^2 + 2pqh$, and $h(1 - 2pq) = p^2$. Since $p + q = 1$, $1 = (p + q)^2 = p^2 + 2pq + q^2$, so $1 - 2pq = p^2 + q^2$. Therefore
+    $$h = \frac{p^2}{p^2 + q^2}.$$
+
+    **(b)** $h = \dfrac{0.16}{0.16 + 0.36} = \dfrac{16}{52} = \dfrac{4}{13} \approx 0.31$. The bold plan works with probability $0.4$.
+
+    **(c)** The bold plan works with probability $p$. We want to show that
+    $$p > \frac{p^2}{p^2 + q^2}.$$
+    Since $p > 0$ and $p^2 + q^2 > 0$, this is the same as $p^2 + q^2 > p$. Put $q = 1 - p$:
+    $$p^2 + (1 - p)^2 - p = 2p^2 - 3p + 1 = (1 - p)(1 - 2p).$$
+
+    For $0 < p < \dfrac{1}{2}$ both brackets are positive, so the difference is positive. So the bold plan is better.
+
+    (When a game is against you, every extra bet gives it another chance to take your money. It is best to bet as few times as possible.)
+  verify: |
+    def answers(**rest):
+        a, b, c = symbols("a b c")
+        p = Rational(2, 5)
+        # chances of reaching 4 from 1, 2 and 3, one bet at a time
+        s = solve([a - p*b, b - p*c - (1 - p)*a, c - p - (1 - p)*b], [a, b, c])
+        return {"b": s[b]}
+
+# ─────────────── Black ───────────────
+- id: meth.discrete.ch.every-total-equally-likely
+  title: "Can Every Total Be Equally Likely?"
+  pool: challenge
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.probability.independence, meth.probability.probability-rules] }
+  subsection: "Uniform distributions"
+  rating: 1930
+  responseSkills: { proof: 1930, reasoning: 1920, synthesis: 1920 }
+  stem: |
+    With two fair dice, a total of 7 is much more likely than a total of 2. A company claims that it has made two *biased* dice for which all eleven totals, from 2 to 12, are equally likely.
+
+    The first die shows $1, 2, \dots, 6$ with probabilities $p_1, p_2, \dots, p_6$, and the second with probabilities $r_1, r_2, \dots, r_6$. The dice are independent.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{s}{t} + \dfrac{t}{s} \ge 2$ for all positive numbers $s$ and $t$.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: square, description: "Proves it, e.g. from (s − t)² ≥ 0, dividing by st > 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose that the claim is true. Find $p_1r_1$ and $p_6r_6$, and show that $r_1 = \dfrac{1}{11p_1}$ and $r_6 = \dfrac{1}{11p_6}$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: ends, description: "Says that a total of 2 needs two 1s and a total of 12 needs two 6s, so p₁r₁ = p₆r₆ = 1/11", points: 1, dimension: reasoning }
+          - { id: divide, description: "Notes that p₁ and p₆ aren't 0, and divides to get r₁ and r₆", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Look at a total of 7, and prove that the claim is false.
+      marks: 4
+      rating: 1930
+      rubric:
+        criteria:
+          - { id: seven, description: "Says that P(total is 7) is at least p₁r₆ + p₆r₁, because 1 with 6 and 6 with 1 both give 7", points: 1, dimension: reasoning }
+          - { id: substitute, description: "Uses part (b) to write this as (1/11)(p₁/p₆ + p₆/p₁)", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Uses part (a) to show that this is at least 2/11", points: 1, dimension: proof }
+          - { id: contradiction, description: "Concludes that this contradicts P(total is 7) = 1/11, so there are no such dice", points: 1, dimension: proof }
+  solution: |
+    **(a)** $(s - t)^2 \ge 0$, so $s^2 + t^2 \ge 2st$. Divide by $st$, which is positive:
+    $$\frac{s}{t} + \frac{t}{s} \ge 2.$$
+
+    **(b)** There are eleven totals. If they are equally likely, each has probability $\dfrac{1}{11}$. The only way to get 2 is a 1 on both dice, and the only way to get 12 is a 6 on both. The dice are independent, so
+    $$p_1r_1 = \frac{1}{11} \qquad \text{and} \qquad p_6r_6 = \frac{1}{11}.$$
+    Neither product is 0, so $p_1$ and $p_6$ aren't 0, and we can divide: $r_1 = \dfrac{1}{11p_1}$ and $r_6 = \dfrac{1}{11p_6}$.
+
+    **(c)** A total of 7 can come from a 1 and then a 6, or from a 6 and then a 1. There are other ways too, which can only add to the probability. So
+    $$P(\text{total is } 7) \ge p_1r_6 + p_6r_1 = \frac{p_1}{11p_6} + \frac{p_6}{11p_1} = \frac{1}{11}\left(\frac{p_1}{p_6} + \frac{p_6}{p_1}\right).$$
+
+    By part (a), the bracket is at least 2. So $P(\text{total is } 7) \ge \dfrac{2}{11}$.
+
+    But the claim says that $P(\text{total is } 7) = \dfrac{1}{11}$. This is a contradiction. So the claim is false: no two dice can make all eleven totals equally likely, however they are biased.

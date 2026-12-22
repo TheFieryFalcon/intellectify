@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:29 UTC
+Claim: 2026-12-22 10:36 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -47,6 +47,9 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
+- Integrals Section Challenge (`area-that-counts-doublings`, `ripples-that-die-away`): the first differentiates an integral whose limit is 2x, and the second lets a geometric total get closer to a limit. The same decisions as for `stretching-window` above and `meth.sequences.geometric-series` in Unit 2 cover them.
+- Integrals Section Challenge (`needle-on-the-floorboards`): uses a probability as a fraction of an area, which the question explains. Decide whether to keep it before Unit 4's continuous random variables.
+- Discrete Section Challenge (`many-chances-each-one-small`): finds the limit of binomial probabilities when p is small, with the limit needed given in the question. The syllabus doesn't name it. Decide whether to keep it.
 - `meth.further-differentiation.chain-rule`: the tutorial derives the derivative of √x, and `fractional-power-rule` proves the power rule for fractional indices. Unit 2 only covers positive integer indices. Keep both here, or leave roots to `combined-rules`?
 - Checks: a tutorial link to a tutorial that isn't written yet breaks the web build (Cloudflare's Workers Builds), but `checks` passes because it skips the web build for content. Three such links in this lane's tutorials were removed. Should the content build reject dead tutorial links? Until then, link only to tutorials that exist.
 - Cloudflare: Workers Builds failed on this branch for a while after that fix (for example 413a08c), but passes again on 7533d62.
