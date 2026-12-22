@@ -2,14 +2,14 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:17
+Claim: 2026-12-22 03:21
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `meth.exponentials.index-laws` | 15 | tutorial |
-| `meth.exponentials.exponential-graphs` | 15 | todo |
+| `meth.exponentials.index-laws` | 15 | written |
+| `meth.exponentials.exponential-graphs` | 15 | tutorial |
 | `meth.exponentials.exponential-equations` | 15 | todo |
 | `meth.exponentials.exponential-models` | 15 | todo |
 | `meth.sequences.arithmetic` | 15 | todo |
