@@ -1,0 +1,442 @@
+# The increments formula (3.1.10): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.further-differentiation.increments.change-from-a-gradient
+  title: "Estimating a Change From the Gradient"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Estimating a change"
+  rating: 1090
+  responseSkills: { calculation: 1040 }
+  variants:
+    - { x: 4, g: 7, x1: '4.03', d: '0.03', v: '0.21' }
+    - { x: 10, g: -5, x1: '10.04', d: '0.04', v: '-0.2' }
+    - { x: 6, g: 8, x1: '5.98', d: '-0.02', v: '-0.16' }
+    - { x: 3, g: -6, x1: '2.95', d: '-0.05', v: '0.3' }
+  stem: |
+    A curve has gradient ${{g}}$ at the point where $x = {{x}}$. Use the increments formula to estimate the change in $y$ when $x$ changes from ${{x}}$ to ${{x1}}$.
+  parts:
+    - id: a
+      prompt: $\delta y \approx$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The change in $x$ is $\delta x = {{x1}} - {{x}} = {{d}}$. So
+    $$\delta y \approx \frac{dy}{dx} \times \delta x = {{g}} \times ({{d}}) = {{v}}.$$
+  verify: |
+    def answers(x, g, x1, **rest):
+        return {"a": g*(Rational(x1) - x)}
+
+- id: meth.further-differentiation.increments.percentage-for-a-power
+  title: "A Percentage Change in a Power"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Percentage changes"
+  rating: 1180
+  responseSkills: { calculation: 1130, reading: 1140 }
+  variants:
+    - { s: 'The volume of a sphere is $V = \frac{4}{3}\pi r^3$. Its radius $r$ increases by 2%.', q: volume, n: 3, i: '3', p: '2', v: '6' }
+    - { s: 'The power of a wind turbine is $P = kv^3$, where $v$ is the wind speed and $k$ is a constant. The wind speed increases by 1.5%.', q: power, n: 3, i: '3', p: '1.5', v: '4.5' }
+    - { s: 'The flow through a pipe of radius $r$ is $Q = kr^4$, where $k$ is a constant. The radius increases by 0.5%.', q: flow, n: 4, i: '4', p: '0.5', v: '2' }
+    - { s: 'The side length of a square with area $A$ is $s = \sqrt{A}$. The area increases by 3%.', q: side length, n: '1/2', i: '\frac{1}{2}', p: '3', v: '1.5' }
+  stem: |
+    {{s}} Estimate the percentage increase in the {{q}}.
+  parts:
+    - id: a
+      prompt: Percentage increase (%)
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The formula is a single power, with index $n = {{i}}$. So the percentage change in the {{q}} is about $n$ times the percentage change in the variable:
+    $${{i}} \times {{p}}\% = {{v}}\%.$$
+  verify: |
+    def answers(n, p, **rest):
+        x = symbols("x", positive=True)
+        y = x**Rational(n)
+        return {"a": simplify(diff(y, x)*(Rational(p)/100*x)/y*100)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.further-differentiation.increments.cube-root-by-hand
+  title: "A Cube Root Without a Calculator"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Estimating a change"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { N: '8.12', a: 8, r: 2, d: '0.12', g: 12, c: '0.01', v: '2.01' }
+    - { N: '26.73', a: 27, r: 3, d: '-0.27', g: 27, c: '-0.01', v: '2.99' }
+    - { N: '64.96', a: 64, r: 4, d: '0.96', g: 48, c: '0.02', v: '4.02' }
+    - { N: '997', a: 1000, r: 10, d: '-3', g: 300, c: '-0.01', v: '9.99' }
+  stem: |
+    Use the increments formula with $y = \sqrt[3]{x}$ to estimate $\sqrt[3]{ {{N}} }$, without a calculator.
+  parts:
+    - id: a
+      prompt: $\sqrt[3]{ {{N}} } \approx$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Start at $x = {{a}}$, which is close to ${{N}}$ and has an easy cube root, ${{r}}$. The change is $\delta x = {{d}}$.
+
+    Since $y = x^{\frac{1}{3}}$,
+    $$\frac{dy}{dx} = \frac{1}{3}x^{-\frac{2}{3}} = \frac{1}{3\left(\sqrt[3]{x}\right)^2} = \frac{1}{ {{g}} } \quad \text{at } x = {{a}}.$$
+
+    So $\delta y \approx \dfrac{1}{ {{g}} } \times ({{d}}) = {{c}}$, and $\sqrt[3]{ {{N}} } \approx {{r}} + ({{c}}) = {{v}}$.
+  verify: |
+    def answers(N, **rest):
+        x = symbols("x", positive=True)
+        N = Rational(N)
+        r = min(range(1, 20), key=lambda j: abs(j**3 - N))
+        a = r**3
+        return {"a": r + diff(x**Rational(1, 3), x).subs(x, a)*(N - a)}
+
+- id: meth.further-differentiation.increments.how-accurate-a-radius
+  title: "How Accurately to Cut a Disc"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Estimating a change"
+  rating: 1350
+  responseSkills: { calculation: 1300, reading: 1310 }
+  variants:
+    - { r: 30, A: '900\pi', E: 6, g: '60\pi', v: '0.1' }
+    - { r: 20, A: '400\pi', E: 2, g: '40\pi', v: '0.05' }
+    - { r: 50, A: '2500\pi', E: 4, g: '100\pi', v: '0.04' }
+    - { r: 40, A: '1600\pi', E: 16, g: '80\pi', v: '0.2' }
+  stem: |
+    A machine cuts circular discs of radius {{r}} cm. The area of a disc must be within ${{E}}\pi$ cm² of ${{A}}$ cm². Use the increments formula to estimate the greatest error allowed in the radius.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: cm }
+  solution: |
+    $A = \pi r^2$, so $\dfrac{dA}{dr} = 2\pi r = {{g}}$ when $r = {{r}}$.
+
+    Here we know the change in the area and want the change in the radius. The greatest change allowed is $\delta A = {{E}}\pi$:
+    $${{E}}\pi \approx {{g}} \times \delta r, \qquad \text{so} \qquad \delta r \approx \frac{ {{E}}\pi }{ {{g}} } = {{v}}.$$
+
+    The radius can be wrong by up to about {{v}} cm.
+  verify: |
+    def answers(r, E, **rest):
+        R = symbols("R")
+        return {"a": E*pi/diff(pi*R**2, R).subs(R, r)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.further-differentiation.increments.stopping-distance
+  title: "Stopping Distance When Speed Creeps Up"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Percentage changes"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  variants:
+    - { a: '0.2', b: '0.005', b2: '0.01', s: 60, p: 5, ds: 3, D: 30, g: '0.8', dD: '2.4', v: 8 }
+    - { a: '0.2', b: '0.006', b2: '0.012', s: 50, p: 10, ds: 5, D: 25, g: '0.8', dD: '4', v: 16 }
+    - { a: '0.2', b: '0.0075', b2: '0.015', s: 80, p: 4, ds: '3.2', D: 64, g: '1.4', dD: '4.48', v: 7 }
+    - { a: '0.3', b: '0.005', b2: '0.01', s: 60, p: 2, ds: '1.2', D: 36, g: '0.9', dD: '1.08', v: 3 }
+  stem: |
+    On a dry road, a car traveling at $s$ km/h needs about
+    $$D = {{a}}s + {{b}}s^2$$
+    meters to stop. A driver who should be traveling at {{s}} km/h goes {{p}}% faster. Use the increments formula to estimate the percentage increase in the stopping distance.
+  parts:
+    - id: a
+      prompt: Percentage increase (%)
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $D$ is a sum of two powers, so the rule for a single power doesn't apply. Find the change first.
+
+    At $s = {{s}}$, $D = {{D}}$ and $\dfrac{dD}{ds} = {{a}} + {{b2}}s = {{g}}$.
+
+    The speed increases by {{p}}% of {{s}}, so $\delta s = {{ds}}$, and
+    $$\delta D \approx {{g}} \times {{ds}} = {{dD}}.$$
+
+    As a percentage of the starting distance, this is $\dfrac{ {{dD}} }{ {{D}} } \times 100\% = {{v}}\%$.
+  verify: |
+    def answers(a, b, s, p, **rest):
+        S = symbols("S")
+        D = Rational(a)*S + Rational(b)*S**2
+        dD = diff(D, S).subs(S, s)*Rational(p, 100)*s
+        return {"a": dD/D.subs(S, s)*100}
+
+- id: meth.further-differentiation.increments.step-from-the-error
+  title: "Finding the Step From the Size of the Error"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 4, a2: 8, b: '-7x', B: -7, c: '+ 2', E: '0.0036', q: '0.0009', v: '0.03' }
+    - { a: 5, a2: 10, b: '+ 3x', B: 3, c: '- 8', E: '0.002', q: '0.0004', v: '0.02' }
+    - { a: 3, a2: 6, b: '-10x', B: -10, c: '+ 1', E: '0.0075', q: '0.0025', v: '0.05' }
+    - { a: 2, a2: 4, b: '+ 9x', B: 9, c: '- 5', E: '0.0032', q: '0.0016', v: '0.04' }
+  stem: |
+    A student uses the increments formula to estimate the change in $y = {{a}}x^2 {{b}} {{c}}$ when $x$ increases by a small amount $h$. The exact change is ${{E}}$ more than the estimate. Find $h$.
+  parts:
+    - id: a
+      prompt: $h =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The starting value of $x$ isn't given, so work with a general $x$.
+
+    The estimate is $\dfrac{dy}{dx} \times h = ({{a2}}x + ({{B}}))h$.
+
+    In the exact change, the constant cancels:
+    $${{a}}(x + h)^2 - {{a}}x^2 + ({{B}})(x + h) - ({{B}})x = {{a2}}xh + {{a}}h^2 + ({{B}})h.$$
+
+    The difference is ${{a}}h^2$, which doesn't depend on $x$. So ${{a}}h^2 = {{E}}$ and $h^2 = {{q}}$. Since $x$ increases, $h$ is positive, and $h = {{v}}$.
+  verify: |
+    def answers(a, B, E, **rest):
+        x, h = symbols("x h")
+        f = a*x**2 + B*x
+        e = expand(f.subs(x, x + h) - f - diff(f, x)*h)
+        assert not e.has(x)
+        s = [r for r in solve(e - Rational(E), h) if r > 0]
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.increments.angle-of-elevation-error
+  title: "A Small Error in an Angle"
+  skills: { primary: meth.further-differentiation.increments, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Estimating a change"
+  rating: 1480
+  responseSkills: { calculation: 1430, reading: 1440, synthesis: 1480 }
+  variants:
+    - { d: 20, A: 45, r: '\frac{\pi}{4}', s: 2, g: 40, v: '\frac{2\pi}{9}' }
+    - { d: 45, A: 60, r: '\frac{\pi}{3}', s: 4, g: 180, v: '\pi' }
+    - { d: 36, A: 30, r: '\frac{\pi}{6}', s: '\frac{4}{3}', g: 48, v: '\frac{4\pi}{15}' }
+    - { d: 30, A: 45, r: '\frac{\pi}{4}', s: 2, g: 60, v: '\frac{\pi}{3}' }
+  stem: |
+    From a point on level ground {{d}} m from the foot of a tree, the angle of elevation of the top is measured as {{A}}°. The measurement could be wrong by up to 1°. Use the increments formula to estimate the greatest error in the calculated height, as an exact value in meters.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Let $\theta$ be the angle of elevation. The height is $h = {{d}}\tan\theta$, so
+    $$\frac{dh}{d\theta} = \frac{ {{d}} }{\cos^2\theta}.$$
+
+    This derivative is only true for angles in radians. So use $\theta = {{r}}$ and $\delta\theta = 1° = \dfrac{\pi}{180}$.
+
+    At $\theta = {{r}}$, $\dfrac{1}{\cos^2\theta} = {{s}}$, so $\dfrac{dh}{d\theta} = {{g}}$ and
+    $$\delta h \approx {{g}} \times \frac{\pi}{180} = {{v}}.$$
+  verify: |
+    def answers(d, A, **rest):
+        t = symbols("t")
+        return {"a": simplify(diff(d*tan(t), t).subs(t, A*pi/180)*pi/180)}
+
+- id: meth.further-differentiation.increments.growth-rate-accuracy
+  title: "How Well a Growth Rate Must Be Known"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Percentage changes"
+  rating: 1530
+  responseSkills: { calculation: 1480, reading: 1490, reasoning: 1520 }
+  variants:
+    - { k: '0.05', T: 40, m: 2, p: 1, v: '0.5' }
+    - { k: '0.02', T: 200, m: 4, p: 2, v: '0.5' }
+    - { k: '0.1', T: 50, m: 5, p: 3, v: '0.6' }
+    - { k: '0.04', T: 125, m: 5, p: 2, v: '0.4' }
+  stem: |
+    A scientist models a population by $P = Ae^{kt}$ and estimates that $k = {{k}}$, with $t$ in days. The value of $A$ is known exactly. The predicted population when $t = {{T}}$ must be within {{p}}% of the true value. Use the increments formula to estimate the greatest percentage error allowed in $k$.
+  parts:
+    - id: a
+      prompt: Greatest percentage error in $k$ (%)
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The time is fixed at $t = {{T}}$, and the quantity that could be wrong is $k$. So treat $P = Ae^{ {{T}}k}$ as a function of $k$:
+    $$\frac{dP}{dk} = {{T}}Ae^{ {{T}}k} = {{T}}P, \qquad \text{so} \qquad \frac{\delta P}{P} \approx {{T}}\,\delta k.$$
+
+    To compare with the percentage error in $k$, write $\delta k = k \times \dfrac{\delta k}{k}$:
+    $$\frac{\delta P}{P} \approx {{T}} \times {{k}} \times \frac{\delta k}{k} = {{m}} \times \frac{\delta k}{k}.$$
+
+    So the percentage error in $P$ is about {{m}} times the percentage error in $k$. For at most {{p}}% in $P$, the error in $k$ can be at most ${{p}}\% \div {{m}} = {{v}}\%$.
+  verify: |
+    def answers(k, T, p, **rest):
+        K, q = symbols("K q", positive=True)
+        P = exp(K*T)
+        rel = simplify(diff(P, K)/P*K*q/100*100).subs(K, Rational(k))
+        return {"a": solve(rel - p, q)[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.further-differentiation.increments.thick-coat-on-a-ball
+  title: "When a Coat of Paint Isn't Thin"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1570
+  responseSkills: { calculation: 1520, reading: 1530, reasoning: 1560 }
+  variants:
+    - { r: 10, p: 33, P: '1.33', u: '0.3', c: '0.99', o: '3.3', v: 3 }
+    - { r: 20, p: 72, P: '1.72', u: '0.6', c: '2.16', o: '3.6', v: 12 }
+    - { r: 50, p: '3.03', P: '1.0303', u: '0.03', c: '0.0909', o: '3.03', v: '1.5' }
+    - { r: 10, p: 117, P: '2.17', u: '0.9', c: '3.51', o: '3.9', v: 9 }
+  stem: |
+    A ball of radius {{r}} cm is given an even coat of plastic, $t$ cm thick. A designer uses the increments formula to estimate the volume of plastic needed. The exact volume is {{p}}% more than this estimate. Find $t$.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Let the radius of the ball be $r$. Since $V = \frac{4}{3}\pi r^3$ and $\dfrac{dV}{dr} = 4\pi r^2$, the estimate is $4\pi r^2t$.
+
+    The exact volume of plastic is
+    $$\frac{4}{3}\pi(r + t)^3 - \frac{4}{3}\pi r^3 = 4\pi r^2t + 4\pi rt^2 + \frac{4}{3}\pi t^3.$$
+
+    Divide this by the estimate. Only the ratio $u = \dfrac{t}{r}$ is left:
+    $$\frac{\text{exact}}{\text{estimate}} = 1 + \frac{t}{r} + \frac{t^2}{3r^2} = 1 + u + \frac{u^2}{3}.$$
+
+    This ratio is ${{P}}$. Take away 1 and multiply by 3:
+    $$u^2 + 3u - {{c}} = 0, \qquad \text{so} \qquad (u - {{u}})(u + {{o}}) = 0.$$
+
+    Since $u > 0$, $u = {{u}}$, and $t = {{u}} \times {{r}} = {{v}}$.
+  verify: |
+    def answers(r, p, **rest):
+        t = symbols("t")
+        V = lambda R: Rational(4, 3)*pi*R**3
+        x = symbols("x")
+        est = diff(V(x), x).subs(x, r)*t
+        s = solve(expand((V(r + t) - V(r) - est*(1 + Rational(p)/100))/(pi*t)), t)
+        s = [q for q in s if q > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.increments.estimate-for-a-reciprocal
+  title: "Always Too Low for a Reciprocal"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    The increments formula is used to estimate $\dfrac{1}{a + h}$ from the value of $\dfrac{1}{a}$, where $a > 0$, $h \ne 0$ and $a + h > 0$.
+  parts:
+    - id: a
+      prompt: Prove that the estimate is always less than the exact value, whether $h$ is positive or negative.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: estimate, description: "Finds the estimate 1/a − h/a²", points: 1, dimension: reasoning }
+          - { id: difference, description: "Finds the exact value minus the estimate as one fraction, h²/(a²(a + h)), or an equivalent form whose sign can be seen", points: 1, dimension: reasoning }
+          - { id: sign, description: "Explains why this is positive for both signs of h, using h² > 0 and a + h > 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, without assuming what is to be proved", points: 1, dimension: clarity }
+  solution: |
+    Let $y = \dfrac{1}{x}$, so $\dfrac{dy}{dx} = -\dfrac{1}{x^2}$. At $x = a$ the formula gives $\delta y \approx -\dfrac{h}{a^2}$, so the estimate of $\dfrac{1}{a + h}$ is
+    $$\frac{1}{a} - \frac{h}{a^2} = \frac{a - h}{a^2}.$$
+
+    Take the estimate away from the exact value:
+    $$\frac{1}{a + h} - \frac{a - h}{a^2} = \frac{a^2 - (a - h)(a + h)}{a^2(a + h)} = \frac{a^2 - (a^2 - h^2)}{a^2(a + h)} = \frac{h^2}{a^2(a + h)}.$$
+
+    Since $h \ne 0$, $h^2 > 0$ for both signs of $h$. Also $a^2 > 0$ and $a + h > 0$. So the difference is positive, and the estimate is always less than the exact value.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.further-differentiation.increments.where-to-stand
+  title: "Where to Stand to Measure a Tower"
+  skills: { primary: meth.further-differentiation.increments, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Estimating a change"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, reading: 1670, synthesis: 1720 }
+  variants:
+    - { H: 40 }
+    - { H: 55 }
+    - { H: 72 }
+    - { H: 28 }
+  stem: |
+    A surveyor will find the height of a tower by standing on level ground a known distance $d$ m from its foot, measuring the angle of elevation $\theta$ of the top, and calculating $d\tan\theta$. The distance is exact, but the angle has the same small error wherever the surveyor stands. The tower is in fact {{H}} m tall. According to the increments formula, what distance $d$ makes the error in the calculated height as small as possible?
+  parts:
+    - id: a
+      prompt: $d =$
+      answer: { type: numeric, key: '{{H}}' }
+  solution: |
+    Let the error in the angle be $\delta\theta$ radians. For a fixed distance $d$, the height is $h = d\tan\theta$, so
+    $$\delta h \approx \frac{d}{\cos^2\theta}\,\delta\theta.$$
+
+    Standing closer makes $d$ smaller but $\theta$ larger, so the two effects compete. They are linked by the true height, ${{H}} = d\tan\theta$, which gives $d = \dfrac{ {{H}}\cos\theta }{\sin\theta}$. Substitute:
+    $$\delta h \approx \frac{ {{H}}\cos\theta }{\sin\theta} \times \frac{1}{\cos^2\theta}\,\delta\theta = \frac{ {{H}} }{\sin\theta\cos\theta}\,\delta\theta.$$
+
+    The error is least when $S = \sin\theta\cos\theta$ is greatest, for $0 < \theta < \dfrac{\pi}{2}$. By the product rule,
+    $$\frac{dS}{d\theta} = \cos^2\theta - \sin^2\theta.$$
+
+    This is 0 when $\cos\theta = \sin\theta$, so $\theta = \dfrac{\pi}{4}$. It is positive for smaller angles and negative for larger ones, so $S$ is greatest there.
+
+    Then $\tan\theta = 1$ and $d = {{H}}$. The best place to stand is as far from the tower as the tower is tall.
+  verify: |
+    def answers(H, **rest):
+        d, t = symbols("d t", positive=True)
+        # error per radian, with theta = atan(H/d)
+        e = simplify((d/cos(t)**2).subs(t, atan(H/d)))
+        s = solve(diff(e, d), d)
+        assert len(s) == 1 and diff(e, d, 2).subs(d, s[0]) > 0
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.increments.only-powers-scale-this-way
+  title: "The Only Functions With a Constant Percentage Multiplier"
+  skills: { primary: meth.further-differentiation.increments, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Percentage changes"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, synthesis: 1710 }
+  stem: |
+    A function $f$ is positive and differentiable for $x > 0$. At every starting value of $x$, the increments formula says that a small percentage change in $x$ gives $n$ times that percentage change in $f(x)$, where $n$ is a fixed positive integer. You may use the fact that a function whose derivative is 0 for every $x > 0$ is constant there.
+  parts:
+    - id: a
+      prompt: Show that $x f'(x) = n f(x)$ for every $x > 0$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes δf ≈ f′(x) δx and divides by f(x) to get the proportional change in f", points: 1, dimension: reasoning }
+          - { id: equate, description: "Sets this equal to n δx/x and cancels δx to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $f(x) = kx^n$ for some constant $k$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: setup, description: "Considers f(x)/xⁿ, or f(x)x⁻ⁿ, or another function that would be constant if the claim is true", points: 1, dimension: proof }
+          - { id: derivative, description: "Differentiates it correctly and uses part (a) to show the derivative is 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it equals a constant k, so f(x) = kxⁿ", points: 1, dimension: proof }
+  solution: |
+    **(a)** The increments formula gives $\delta f \approx f'(x)\,\delta x$. So the changes in $f(x)$ and $x$, compared with their starting values, are
+    $$\frac{f'(x)\,\delta x}{f(x)} \qquad \text{and} \qquad \frac{\delta x}{x}.$$
+
+    The first is $n$ times the second:
+    $$\frac{f'(x)\,\delta x}{f(x)} = \frac{n\,\delta x}{x}.$$
+
+    Divide by $\delta x$ and multiply both sides by $xf(x)$ to get $xf'(x) = nf(x)$.
+
+    **(b)** If the claim is true, then $\dfrac{f(x)}{x^n}$ is constant. So let $g(x) = \dfrac{f(x)}{x^n}$ for $x > 0$, and show that its derivative is 0. By the quotient rule,
+    $$g'(x) = \frac{f'(x)x^n - f(x) \times nx^{n-1}}{x^{2n}} = \frac{x^{n-1}\left(xf'(x) - nf(x)\right)}{x^{2n}}.$$
+
+    By part (a) the bracket is 0, so $g'(x) = 0$ for every $x > 0$. So $g(x)$ is a constant, $k$. That is, $\dfrac{f(x)}{x^n} = k$, and $f(x) = kx^n$.
+
+- id: meth.further-differentiation.increments.square-roots-by-repeating
+  title: "Closing In on a Square Root"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    Let $N$ be a positive number, and let $a$ be a positive number with $a^2 \ne N$, used as a first guess for $\sqrt{N}$. The increments formula with $y = \sqrt{x}$, starting at $x = a^2$, gives a new estimate $b$ of $\sqrt{N}$.
+  parts:
+    - id: a
+      prompt: Show that $b = \dfrac{1}{2}\left(a + \dfrac{N}{a}\right)$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: change, description: "Uses δx = N − a² and the gradient 1/(2a) at x = a²", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Adds the change to a and simplifies to the given form", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $b > \sqrt{N}$, whether $a$ was too big or too small.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: square, description: "Shows that b − √N = (a − √N)²/(2a), or an equivalent argument such as b² − N = (a − N/a)²/4", points: 1, dimension: proof }
+          - { id: positive, description: "Explains why this is positive, including why it isn't 0", points: 1, dimension: proof }
+    - id: c
+      prompt: The method is now repeated, using $b$ as the guess. Prove that the new error is less than half of the error in $b$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: reuse, description: "Writes the new error as (b − √N)²/(2b), by using part (b) again or by a direct calculation", points: 1, dimension: reasoning }
+          - { id: bound, description: "Shows that (b − √N)/(2b) is less than 1/2, because √N > 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with the conclusion stated", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Since $\dfrac{dy}{dx} = \dfrac{1}{2\sqrt{x}}$, the gradient at $x = a^2$ is $\dfrac{1}{2a}$. We want the value at $x = N$, so $\delta x = N - a^2$. The estimate is
+    $$b = a + \frac{N - a^2}{2a} = a + \frac{N}{2a} - \frac{a}{2} = \frac{1}{2}\left(a + \frac{N}{a}\right).$$
+
+    **(b)** Compare $b$ with $\sqrt{N}$:
+    $$b - \sqrt{N} = \frac{a^2 + N - 2a\sqrt{N}}{2a} = \frac{\left(a - \sqrt{N}\right)^2}{2a}.$$
+
+    Since $a^2 \ne N$ and both numbers are positive, $a \ne \sqrt{N}$. So the square is positive, and $2a$ is positive too. So $b > \sqrt{N}$, whether $a$ was too big or too small.
+
+    **(c)** The working in part (b) is true for any positive guess, so use it with $b$ in place of $a$. The new error is
+    $$\frac{\left(b - \sqrt{N}\right)^2}{2b} = \frac{b - \sqrt{N}}{2b} \times \left(b - \sqrt{N}\right).$$
+
+    Now $\sqrt{N} > 0$, so $b - \sqrt{N} < b$ and $\dfrac{b - \sqrt{N}}{2b} < \dfrac{1}{2}$. The error $b - \sqrt{N}$ is positive by part (b). So the new error is less than half of the error in $b$.
