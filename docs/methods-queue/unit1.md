@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 05:22 UTC
+Claim: 2026-12-22 05:32 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -27,7 +27,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.trigonometry.unit-circle` | 25 | written |
 | `meth.trigonometry.graphs` | 25 | written |
 | `meth.trigonometry.angle-sums` | 15 | written |
-| `meth.trigonometry.equations` | 40 | todo |
+| `meth.trigonometry.equations` | 40 | tutorial |
 | `meth.trigonometry.modeling` | 15 | todo |
 
 Then, once every skill above is written or skipped:
