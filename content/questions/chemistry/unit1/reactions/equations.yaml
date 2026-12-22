@@ -1,5 +1,5 @@
 # Chemical equations: formulas, balancing, state symbols and combustion (1.3.1).
-# The first questions, written to show each answer type. The skill still needs the rest of its pool.
+# The first questions of Tiers 1 and 2 were written to show each answer type.
 
 # ─────────────── Tier 1 ───────────────
 - id: chem.reactions.equations.aluminum-sulfate
@@ -18,7 +18,80 @@
 
     The sulfate ion needs brackets because there is more than one of it.
 
+- id: chem.reactions.equations.atoms-behind-a-coefficient
+  title: "Atoms Behind a Coefficient"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1110
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { c: 3, f: 'Al2(SO4)3', x: 'oxygen', one: '3 \times 4 = 12', i: 12, k: 36 }
+    - { c: 2, f: '(NH4)2CO3', x: 'hydrogen', one: '2 \times 4 = 8', i: 8, k: 16 }
+    - { c: 4, f: 'Ca(NO3)2', x: 'oxygen', one: '2 \times 3 = 6', i: 6, k: 24 }
+    - { c: 5, f: '(CH3COO)2Ca', x: 'hydrogen', one: '2 \times 3 = 6', i: 6, k: 30 }
+  stem: |
+    In a balanced equation, how many {{x}} atoms does $\ce{ {{c}}{{f}} }$ stand for?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    One formula contains ${{one}}$ {{x}} atoms. The coefficient multiplies the whole formula, so there are ${{c}} \times {{i}} = {{k}}$.
+  verify: |
+    def answers(c, f, x, **rest):
+        import re
+        el = {"oxygen": "O", "hydrogen": "H"}[x]
+        count = lambda s: sum(int(n or 1) for e, n in re.findall(r"([A-Z][a-z]?)(\d*)", s) if e == el)
+        inside = sum(count(g)*int(n or 1) for g, n in re.findall(r"\(([^)]*)\)(\d*)", f))
+        return {"a": c*(inside + count(re.sub(r"\([^)]*\)\d*", "", f)))}
+
 # ─────────────── Tier 2 ───────────────
+- id: chem.reactions.equations.balance-the-skeleton
+  title: "Putting In the Coefficients"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1290
+  responseSkills: { precision: 1290 }
+  variants:
+    - { s: 'Fe2O3 + CO -> Fe + CO2', key: 'Fe2O3 + 3CO -> 2Fe + 3CO2', why: 'Each CO takes one oxygen atom to become CO₂. There are 3 oxygen atoms to remove from Fe₂O₃, so 3 CO are needed. Then balance iron.' }
+    - { s: 'NH3 + O2 -> NO + H2O', key: '4NH3 + 5O2 -> 4NO + 6H2O', why: 'Hydrogen needs 2 NH₃ for 3 H₂O, which also gives 2 NO. The right side then has 5 oxygen atoms, or 2.5 O₂, so double every coefficient.' }
+    - { s: 'Al + Fe3O4 -> Al2O3 + Fe', key: '8Al + 3Fe3O4 -> 4Al2O3 + 9Fe', why: 'Oxygen comes in fours on the left and threes on the right, so use 3 Fe₃O₄ and 4 Al₂O₃ for 12 on each side. Then balance iron and aluminum.' }
+    - { s: 'KClO3 -> KCl + O2', key: '2KClO3 -> 2KCl + 3O2', why: 'Oxygen comes in threes on the left and twos on the right, so use 2 KClO₃ and 3 O₂ for 6 on each side. Then balance potassium and chlorine.' }
+  stem: |
+    Write the balanced equation.
+
+    $$\ce{ {{s}} }$$
+  parts:
+    - id: a
+      answer: { type: chemical-equation, key: '{{key}}' }
+  solution: |
+    {{why}}
+
+    $$\ce{ {{key}} }$$
+
+- id: chem.reactions.equations.balancing-with-peroxide
+  title: "Balanced, but Wrong"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1350
+  responseSkills: { precision: 1340, reasoning: 1350 }
+  stem: |
+    Hydrogen burns in oxygen to form water. A student starts with $\ce{H2 + O2 -> H2O}$, sees that oxygen isn't balanced, and changes it to $\ce{H2 + O2 -> H2O2}$.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain what is wrong with the student's equation, although each side has the same atoms. Give the correct equation.
+      rubric:
+        criteria:
+          - { id: substance, description: "Says that changing the subscript changes the substance: H₂O₂ is hydrogen peroxide, not water", points: 1, dimension: reasoning }
+          - { id: coefficient, description: "Says that an equation is balanced only by changing the coefficients in front of the formulas", points: 1, dimension: precision }
+          - { id: equation, description: "Gives 2H₂ + O₂ → 2H₂O", points: 1, dimension: precision }
+  solution: |
+    The equation is balanced, but it describes a different reaction. A subscript is part of the formula of a substance. $\ce{H2O2}$ is hydrogen peroxide, and the product here is water, $\ce{H2O}$.
+
+    The formulas are fixed by the substances, so only the coefficients can be changed. Two oxygen atoms on the left make 2 water molecules, which need 4 hydrogen atoms:
+
+    $$\ce{2H2 + O2 -> 2H2O}$$
+
 - id: chem.reactions.equations.burning-propane
   title: "Complete Combustion of Propane"
   skills: { primary: chem.reactions.equations }
@@ -54,3 +127,393 @@
     $$\ce{Zn(s) + 2HCl(aq) -> ZnCl2(aq) + H2(g)}$$
 
     The 2 in front of $\ce{HCl}$ supplies the two chloride ions in $\ce{ZnCl2}$ and the two hydrogen atoms in $\ce{H2}$.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.reactions.equations.three-meanings-of-nitrogen
+  title: "Three Formulas for Nitrogen"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Formulas from names"
+  rating: 1400
+  responseSkills: { precision: 1400, reasoning: 1390 }
+  stem: |
+    Magnesium burns in nitrogen gas to form magnesium nitride. Three students disagree about how nitrogen should be written on the left of the equation: $\ce{N}$, $\ce{N2}$ or $\ce{N^3-}$.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain what each formula stands for, decide which is right here, and write the balanced equation.
+      rubric:
+        criteria:
+          - { id: atom, description: "Says that N is a single nitrogen atom, which isn't how the gas exists", points: 1, dimension: precision }
+          - { id: ion, description: "Says that N³⁻ is the nitride ion, which is present only in the product", points: 1, dimension: precision }
+          - { id: molecule, description: "Chooses N₂, because nitrogen gas consists of diatomic molecules", points: 1, dimension: reasoning }
+          - { id: equation, description: "Gives 3Mg + N₂ → Mg₃N₂", points: 1, dimension: precision }
+  solution: |
+    - $\ce{N}$ is one nitrogen atom. Nitrogen gas doesn't exist as single atoms.
+    - $\ce{N2}$ is a nitrogen molecule. Nitrogen gas consists of these diatomic molecules, so this is the right formula for the reactant.
+    - $\ce{N^3-}$ is the nitride ion. It forms in the reaction, when nitrogen atoms gain electrons from magnesium, so it is part of the product.
+
+    Magnesium nitride contains $\ce{Mg^2+}$ and $\ce{N^3-}$ ions, so its formula is $\ce{Mg3N2}$. It has 2 nitrogen atoms, the same as one $\ce{N2}$ molecule, and 3 magnesium atoms:
+
+    $$\ce{3Mg + N2 -> Mg3N2}$$
+
+- id: chem.reactions.equations.fuels-that-contain-oxygen
+  title: "Burning a Fuel That Contains Oxygen"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Combustion equations"
+  rating: 1410
+  responseSkills: { precision: 1410 }
+  variants:
+    - { x: 'ethanol, $\ce{C2H5OH}$', key: 'C2H5OH + 3O2 -> 2CO2 + 3H2O', c: 2, h: 3, r: 7, own: 1, n: 6, fin: 'This is 3 molecules of oxygen.' }
+    - { x: 'methanol, $\ce{CH3OH}$', key: '2CH3OH + 3O2 -> 2CO2 + 4H2O', c: 1, h: 2, r: 4, own: 1, n: 3, fin: 'This is 1.5 molecules of oxygen, so double every coefficient.' }
+    - { x: 'glucose, $\ce{C6H12O6}$', key: 'C6H12O6 + 6O2 -> 6CO2 + 6H2O', c: 6, h: 6, r: 18, own: 6, n: 12, fin: 'This is 6 molecules of oxygen.' }
+    - { x: 'glycerol, $\ce{C3H8O3}$', key: '2C3H8O3 + 7O2 -> 6CO2 + 8H2O', c: 3, h: 4, r: 10, own: 3, n: 7, fin: 'This is 3.5 molecules of oxygen, so double every coefficient.' }
+  stem: |
+    Write the balanced equation for the complete combustion of {{x}}.
+  parts:
+    - id: a
+      answer: { type: chemical-equation, key: '{{key}}' }
+  solution: |
+    One molecule of the fuel gives {{c}} $\ce{CO2}$ and {{h}} $\ce{H2O}$, which contain {{r}} oxygen atoms. The fuel itself supplies {{own}} of them, so {{n}} must come from $\ce{O2}$. {{fin}}
+
+    $$\ce{ {{key}} }$$
+
+- id: chem.reactions.equations.a-precipitate-forms
+  title: "Two Solutions and a Precipitate"
+  skills: { primary: chem.reactions.equations }
+  subsection: "State symbols"
+  rating: 1440
+  responseSkills: { precision: 1440, reading: 1420 }
+  variants:
+    - { x: 'silver nitrate and calcium chloride', p: 'silver chloride', o: 'calcium nitrate', key: '2AgNO3(aq) + CaCl2(aq) -> 2AgCl(s) + Ca(NO3)2(aq)', why: 'The formulas are AgNO₃, CaCl₂, AgCl and Ca(NO₃)₂. The two chloride ions in CaCl₂ make 2 AgCl, which need 2 AgNO₃.' }
+    - { x: 'iron(III) chloride and sodium hydroxide', p: 'iron(III) hydroxide', o: 'sodium chloride', key: 'FeCl3(aq) + 3NaOH(aq) -> Fe(OH)3(s) + 3NaCl(aq)', why: 'The formulas are FeCl₃, NaOH, Fe(OH)₃ and NaCl. Each Fe(OH)₃ needs 3 hydroxide ions, so 3 NaOH are needed, and 3 NaCl form.' }
+    - { x: 'barium nitrate and potassium phosphate', p: 'barium phosphate', o: 'potassium nitrate', key: '3Ba(NO3)2(aq) + 2K3PO4(aq) -> Ba3(PO4)2(s) + 6KNO3(aq)', why: 'The formulas are Ba(NO₃)₂, K₃PO₄, Ba₃(PO₄)₂ and KNO₃. Each Ba₃(PO₄)₂ needs 3 barium ions and 2 phosphate ions, and 6 KNO₃ form.' }
+  stem: |
+    When solutions of {{x}} are mixed, a precipitate of {{p}} forms, and {{o}} remains in solution. Write the balanced equation, including state symbols.
+  parts:
+    - id: a
+      answer: { type: chemical-equation, key: '{{key}}', states: true }
+  solution: |
+    {{why}} The precipitate is a solid, and the other three compounds are dissolved in water.
+
+    $$\ce{ {{key}} }$$
+
+- id: chem.reactions.equations.vinegar-reactions
+  title: "What Vinegar Does to Solids"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Formulas from names"
+  rating: 1460
+  responseSkills: { precision: 1460, reading: 1440 }
+  variants:
+    - { x: 'Solid calcium carbonate', p: 'calcium ethanoate, water and carbon dioxide', key: 'CaCO3 + 2CH3COOH -> (CH3COO)2Ca + H2O + CO2', ion: 'Ca^2+', s: '(CH3COO)2Ca' }
+    - { x: 'Magnesium', p: 'magnesium ethanoate and hydrogen', key: 'Mg + 2CH3COOH -> (CH3COO)2Mg + H2', ion: 'Mg^2+', s: '(CH3COO)2Mg' }
+    - { x: 'Copper(II) oxide', p: 'copper(II) ethanoate and water', key: 'CuO + 2CH3COOH -> (CH3COO)2Cu + H2O', ion: 'Cu^2+', s: '(CH3COO)2Cu' }
+    - { x: 'Solid sodium carbonate', p: 'sodium ethanoate, water and carbon dioxide', key: 'Na2CO3 + 2CH3COOH -> 2CH3COONa + H2O + CO2', ion: 'Na+', s: 'CH3COONa' }
+  stem: |
+    {{x}} reacts with ethanoic acid, $\ce{CH3COOH}$, to produce {{p}}. Write the balanced equation.
+  parts:
+    - id: a
+      answer: { type: chemical-equation, key: '{{key}}' }
+  solution: |
+    The salt contains $\ce{ {{ion}} }$ and $\ce{CH3COO-}$ ions. The charges must cancel, and in an organic salt the metal is written last: $\ce{ {{s}} }$. There are two ethanoate ions on the right, so two $\ce{CH3COOH}$ are needed.
+
+    $$\ce{ {{key}} }$$
+
+- id: chem.reactions.equations.gas-liquid-or-dissolved
+  title: "Same Formula, Different State"
+  skills: { primary: chem.reactions.equations }
+  subsection: "State symbols"
+  rating: 1420
+  responseSkills: { precision: 1420, reasoning: 1410 }
+  stem: |
+    A student writes that $\ce{NaCl(l)}$ and $\ce{NaCl(aq)}$ mean the same, "because both are liquid sodium chloride".
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain what each symbol describes. Then give the state symbols that should be used for the sodium chloride and the water in a beaker of salt water that is boiled until it is dry, before and after.
+      rubric:
+        criteria:
+          - { id: liquid, description: "Says that NaCl(l) is pure molten sodium chloride, which exists only above about 800°C", points: 1, dimension: precision }
+          - { id: aqueous, description: "Says that NaCl(aq) is sodium chloride dissolved in water, a mixture", points: 1, dimension: precision }
+          - { id: before, description: "Before: NaCl(aq) and H₂O(l)", points: 1, dimension: reasoning }
+          - { id: after, description: "After: NaCl(s) and H₂O(g)", points: 1, dimension: reasoning }
+  solution: |
+    $\ce{NaCl(l)}$ is pure sodium chloride that has melted. This happens only at a very high temperature, about 800°C. It contains no water.
+
+    $\ce{NaCl(aq)}$ is sodium chloride dissolved in water. It is a mixture, and it can exist at room temperature.
+
+    Before boiling, the sodium chloride is $\ce{NaCl(aq)}$ and the water is $\ce{H2O(l)}$. After boiling, solid sodium chloride is left, $\ce{NaCl(s)}$, and the water has become a gas, $\ce{H2O(g)}$.
+
+- id: chem.reactions.equations.full-of-mistakes
+  title: "An Equation Full of Mistakes"
+  skills: { primary: chem.reactions.equations }
+  subsection: "State symbols"
+  rating: 1460
+  responseSkills: { precision: 1460, reading: 1440 }
+  stem: |
+    Aluminum powder is added to dilute hydrochloric acid at room temperature. There is effervescence, and the aluminum disappears to leave a colorless solution of aluminum chloride. A student writes
+
+    $$\ce{Al(l) + HCl(l) -> AlCl2(s) + H(g)}.$$
+  parts:
+    - id: a
+      marks: 5
+      prompt: Correct all of the mistakes, with a reason for each, and write the correct equation.
+      rubric:
+        criteria:
+          - { id: aluminum, description: "Changes Al(l) to Al(s), because the aluminum is a solid powder", points: 1, dimension: reading }
+          - { id: acid, description: "Changes the state of HCl to (aq), because dilute hydrochloric acid is a solution in water", points: 1, dimension: precision }
+          - { id: salt, description: "Changes AlCl₂(s) to AlCl₃(aq), because the aluminum ion is Al³⁺ and the salt is in the solution", points: 1, dimension: precision }
+          - { id: hydrogen, description: "Changes H to H₂, because hydrogen gas is diatomic", points: 1, dimension: precision }
+          - { id: balance, description: "Gives 2Al(s) + 6HCl(aq) → 2AlCl₃(aq) + 3H₂(g)", points: 1, dimension: precision }
+  solution: |
+    - Aluminum is a solid powder, so it is $\ce{Al(s)}$.
+    - Dilute hydrochloric acid is hydrogen chloride dissolved in water, so it is $\ce{HCl(aq)}$.
+    - The aluminum ion is $\ce{Al^3+}$, so it needs three $\ce{Cl-}$ ions. The formula is $\ce{AlCl3}$, and it is in the solution, so its state is (aq).
+    - Hydrogen gas consists of diatomic molecules, $\ce{H2}$.
+    - The equation has to be balanced. Hydrogen comes in twos on the right and chlorine in threes, so use 6 $\ce{HCl}$:
+
+    $$\ce{2Al(s) + 6HCl(aq) -> 2AlCl3(aq) + 3H2(g)}$$
+
+- id: chem.reactions.equations.what-an-equation-leaves-out
+  title: "What an Equation Doesn't Say"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1450
+  responseSkills: { clarity: 1430, reasoning: 1450, reading: 1440 }
+  stem: |
+    A piece of copper wire is left in a colorless solution. The reaction is
+
+    $$\ce{Cu(s) + 2AgNO3(aq) -> 2Ag(s) + Cu(NO3)2(aq)}.$$
+  parts:
+    - id: a
+      marks: 2
+      prompt: Copper(II) nitrate solution is blue. Predict two observations.
+      rating: 1390
+      rubric:
+        criteria:
+          - { id: solid, description: "Predicts that a solid (silver) forms on the wire, or that the wire gets thinner", points: 1, dimension: reading }
+          - { id: blue, description: "Predicts that the solution turns from colorless to blue", points: 1, dimension: reading }
+    - id: b
+      marks: 3
+      prompt: 'A student says, "The equation shows that 1 g of copper reacts with 2 g of silver nitrate, and that the reaction is fast." Evaluate both claims.'
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: particles, description: "Says that the coefficients give a ratio of particles (1 copper atom to 2 silver nitrate units), not of masses", points: 1, dimension: reasoning }
+          - { id: masses, description: "Says that the masses aren't in the same ratio, because the particles have different masses", points: 1, dimension: reasoning }
+          - { id: speed, description: "States clearly that an equation gives no information about how fast a reaction is", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Silver is a product and a solid, so a layer of silver forms on the wire. Copper is used up, so the wire gets thinner. Copper(II) nitrate forms in the solution, so the colorless solution turns blue.
+
+    **(b)** Both claims are wrong.
+
+    The coefficients count particles. One copper atom reacts with 2 formula units of silver nitrate. A copper atom has a relative mass of 63.55, and one $\ce{AgNO3}$ has 169.9, so the ratio of the masses is $63.55 : 2 \times 169.9$, or about $1 : 5.3$, not $1 : 2$.
+
+    An equation shows which substances react and form, and in what ratio. It doesn't show how fast the reaction is. That has to be measured.
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.reactions.equations.heating-a-nitrate
+  title: "Three Products From One Solid"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1550
+  responseSkills: { precision: 1550, reading: 1520 }
+  variants:
+    - { x: 'copper(II)', key: '2Cu(NO3)2 -> 2CuO + 4NO2 + O2', f: 'Cu(NO3)2', ox: 'CuO' }
+    - { x: 'lead(II)', key: '2Pb(NO3)2 -> 2PbO + 4NO2 + O2', f: 'Pb(NO3)2', ox: 'PbO' }
+    - { x: 'zinc', key: '2Zn(NO3)2 -> 2ZnO + 4NO2 + O2', f: 'Zn(NO3)2', ox: 'ZnO' }
+    - { x: 'magnesium', key: '2Mg(NO3)2 -> 2MgO + 4NO2 + O2', f: 'Mg(NO3)2', ox: 'MgO' }
+  stem: |
+    When {{x}} nitrate is heated strongly, it decomposes. A solid oxide with the same metal ion, brown nitrogen dioxide gas and a gas that relights a glowing splint are produced. Write the balanced equation.
+  parts:
+    - id: a
+      answer: { type: chemical-equation, key: '{{key}}' }
+  solution: |
+    The gas that relights a glowing splint is oxygen, so the reaction is $\ce{ {{f}} -> {{ox}} + NO2 + O2}$.
+
+    Oxygen is in every product, so leave it until last. One $\ce{ {{f}} }$ has 2 nitrogen atoms, which give 2 $\ce{NO2}$. The left side has 6 oxygen atoms. The metal oxide and 2 $\ce{NO2}$ contain $1 + 4 = 5$, so 1 oxygen atom is left, which is half of an $\ce{O2}$ molecule. Double every coefficient:
+
+    $$\ce{ {{key}} }$$
+
+- id: chem.reactions.equations.hydrocarbon-from-the-oxygen
+  title: "Naming a Fuel From the Oxygen It Uses"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Combustion equations"
+  rating: 1570
+  responseSkills: { clarity: 1540, reasoning: 1570 }
+  stem: |
+    When one molecule of a hydrocarbon burns completely, it uses 11 molecules of oxygen and produces 7 molecules of carbon dioxide.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Find the molecular formula of the hydrocarbon, and write the balanced equation.
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: carbon, description: "Says that there are 7 carbon atoms in the molecule, because all of its carbon becomes CO₂", points: 1, dimension: reasoning }
+          - { id: water, description: "Uses the oxygen atoms to find the number of water molecules (22 − 14 = 8)", points: 1, dimension: reasoning }
+          - { id: hydrogen, description: "Finds 16 hydrogen atoms, so the formula is C₇H₁₆", points: 1, dimension: reasoning }
+          - { id: equation, description: "Writes C₇H₁₆ + 11O₂ → 7CO₂ + 8H₂O, with the working set out clearly", points: 1, dimension: clarity }
+    - id: b
+      marks: 2
+      prompt: Another student measures 10 molecules of oxygen for the same 7 molecules of carbon dioxide. Without finding the formula first, explain what this shows about the number of hydrogen atoms.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: less, description: "Says that the carbon still uses 7 oxygen molecules, so 1 fewer oxygen molecule means 2 fewer water molecules", points: 1, dimension: reasoning }
+          - { id: four, description: "Concludes that the molecule has 4 fewer hydrogen atoms", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** All of the carbon in the hydrocarbon becomes carbon dioxide, so 7 molecules of $\ce{CO2}$ mean 7 carbon atoms.
+
+    The 11 oxygen molecules contain 22 oxygen atoms. The 7 $\ce{CO2}$ molecules contain 14 of them. The other $22 - 14 = 8$ are in water, so there are 8 $\ce{H2O}$ molecules, with 16 hydrogen atoms. All of these came from the hydrocarbon, so its formula is $\ce{C7H16}$.
+
+    $$\ce{C7H16 + 11O2 -> 7CO2 + 8H2O}$$
+
+    **(b)** Making 7 $\ce{CO2}$ always uses 7 $\ce{O2}$. So one fewer oxygen molecule means 2 fewer oxygen atoms for making water, and 2 fewer water molecules. Each has 2 hydrogen atoms, so this hydrocarbon has 4 fewer hydrogen atoms: $16 - 4 = 12$.
+
+- id: chem.reactions.equations.balanced-in-two-ways
+  title: "Balanced in More Than One Way"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1590
+  responseSkills: { precision: 1560, reasoning: 1590 }
+  stem: |
+    Hot carbon reacts with oxygen to form both carbon monoxide and carbon dioxide. Two students write different equations, and both are balanced:
+
+    $$\ce{3C + 2O2 -> 2CO + CO2}$$
+    $$\ce{4C + 3O2 -> 2CO + 2CO2}$$
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why both equations can be balanced, although one isn't a multiple of the other.
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: two, description: "Says that two separate reactions take place: 2C + O₂ → 2CO and C + O₂ → CO₂", points: 1, dimension: reasoning }
+          - { id: add, description: "Shows that each student's equation is a sum of these, e.g. the first is one of each, and the second is the first reaction once and the second reaction twice", points: 1, dimension: reasoning }
+          - { id: share, description: "Says that any mixture of the two gives a balanced equation, so there is no single right ratio of CO to CO₂", points: 1, dimension: precision }
+    - id: b
+      marks: 1
+      prompt: What has to be measured to decide which equation describes a particular fire?
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: measure, description: "Says the relative amounts of CO and CO₂ in the gas produced (or the carbon and oxygen used)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Two different reactions take place at the same time:
+
+    $$\ce{2C + O2 -> 2CO} \qquad \ce{C + O2 -> CO2}$$
+
+    Adding them once each gives $\ce{3C + 2O2 -> 2CO + CO2}$, the first student's equation. Adding the first reaction once and the second twice gives $\ce{4C + 3O2 -> 2CO + 2CO2}$, the second student's equation.
+
+    Each reaction is balanced, so any combination of them is balanced too. The number of times that each happens isn't fixed by the formulas. So there is no single correct ratio of carbon monoxide to carbon dioxide.
+
+    **(b)** The ratio of carbon monoxide to carbon dioxide in the gas produced. It depends on the conditions, such as how much oxygen reaches the carbon.
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.reactions.equations.solid-rocket-fuel
+  title: "Balancing the Fuel of a Rocket"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Balancing"
+  rating: 1710
+  responseSkills: { precision: 1690, reasoning: 1710 }
+  stem: |
+    A solid rocket fuel contains aluminum and ammonium perchlorate, $\ce{NH4ClO4}$. The products of its reaction are aluminum oxide, aluminum chloride, nitrogen monoxide and water. Write the balanced equation.
+  parts:
+    - id: a
+      answer: { type: chemical-equation, key: '3Al + 3NH4ClO4 -> Al2O3 + AlCl3 + 3NO + 6H2O' }
+  solution: |
+    The formulas give $\ce{Al + NH4ClO4 -> Al2O3 + AlCl3 + NO + H2O}$.
+
+    Nitrogen, hydrogen and chlorine are each in only one product. So link everything to the number of $\ce{NH4ClO4}$ units. Call it $n$.
+
+    - Nitrogen: $n$ $\ce{NO}$.
+    - Hydrogen: $4n$ atoms, which make $2n$ $\ce{H2O}$.
+    - Chlorine: $n$ atoms, which make $\frac{n}{3}$ $\ce{AlCl3}$.
+    - Oxygen: there are $4n$ atoms on the left. $\ce{NO}$ and $\ce{H2O}$ use $n + 2n = 3n$, so $n$ are left for $\ce{Al2O3}$, which is $\frac{n}{3}$ units.
+    - Aluminum: $2 \times \frac{n}{3} + \frac{n}{3} = n$ atoms.
+
+    The smallest $n$ that makes every number whole is 3:
+
+    $$\ce{3Al + 3NH4ClO4 -> Al2O3 + AlCl3 + 3NO + 6H2O}$$
+
+    Check oxygen: 12 on the left, and $3 + 3 + 6 = 12$ on the right.
+
+- id: chem.reactions.equations.starved-of-oxygen
+  title: "How Much Oxygen Is Too Little?"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Combustion equations"
+  rating: 1740
+  responseSkills: { clarity: 1700, precision: 1700, reasoning: 1740 }
+  stem: |
+    Hexane, $\ce{C6H14}$, burns in an engine. All of its hydrogen becomes water, and its carbon becomes carbon dioxide, carbon monoxide or both.
+  parts:
+    - id: a
+      marks: 3
+      prompt: In one test, each hexane molecule uses 8 oxygen molecules, and no soot forms. Find the ratio of carbon monoxide to carbon dioxide produced, and write the balanced equation.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: water, description: "Finds that 7 of the 16 oxygen atoms go into water, which leaves 9 for the oxides of carbon", points: 1, dimension: reasoning }
+          - { id: split, description: "Finds that 6 carbon atoms sharing 9 oxygen atoms gives 3 CO and 3 CO₂, a ratio of 1 : 1", points: 1, dimension: reasoning }
+          - { id: equation, description: "Writes C₆H₁₄ + 8O₂ → 3CO + 3CO₂ + 7H₂O", points: 1, dimension: precision }
+    - id: b
+      marks: 3
+      prompt: Find the smallest number of oxygen molecules for each hexane molecule at which soot doesn't have to form. Explain what must happen to the carbon if there is less.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: all, description: "Says that the least oxygen is used when all of the carbon becomes CO", points: 1, dimension: reasoning }
+          - { id: number, description: "Finds 7 + 6 = 13 oxygen atoms, or 6.5 molecules", points: 1, dimension: reasoning }
+          - { id: soot, description: "Explains clearly that with less than this there aren't enough oxygen atoms for every carbon atom to have one, so some carbon must stay as soot", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The 14 hydrogen atoms form 7 water molecules, which contain 7 oxygen atoms. Eight $\ce{O2}$ molecules contain 16 oxygen atoms, so $16 - 7 = 9$ are left for the 6 carbon atoms.
+
+    If every carbon atom took one oxygen atom, as in $\ce{CO}$, only 6 would be used. The other 3 turn 3 of the $\ce{CO}$ molecules into $\ce{CO2}$. So there are 3 $\ce{CO}$ and 3 $\ce{CO2}$, a ratio of $1 : 1$.
+
+    $$\ce{C6H14 + 8O2 -> 3CO + 3CO2 + 7H2O}$$
+
+    **(b)** Carbon uses the least oxygen without forming soot when all of it becomes $\ce{CO}$, with one oxygen atom for each carbon atom. Then the oxygen atoms needed are 7 for water and 6 for carbon monoxide, which is 13, or 6.5 molecules of $\ce{O2}$ for each molecule of hexane.
+
+    If there is less oxygen than this, there are fewer than 6 oxygen atoms left for the 6 carbon atoms after the water has formed. Not every carbon atom can have one. So some carbon must be left over as soot.
+
+- id: chem.reactions.equations.a-compound-with-its-own-oxygen
+  title: "The Compound That Carries Its Own Oxygen"
+  skills: { primary: chem.reactions.equations }
+  subsection: "Combustion equations"
+  rating: 1750
+  responseSkills: { clarity: 1710, reasoning: 1750, reading: 1720 }
+  stem: |
+    X is a molecular compound. When it burns in plenty of oxygen, the reaction is
+
+    $$\ce{4X + 21O2 -> 28CO2 + 10H2O + 6N2}.$$
+
+    X can also react extremely fast without any air. It then forms a cloud of black smoke.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Deduce the molecular formula of X.
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: count, description: "Counts the atoms on the right: 28 C, 20 H, 12 N and 66 O", points: 1, dimension: reading }
+          - { id: subtract, description: "Says that 42 of the oxygen atoms come from O₂, so 24 come from X", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by 4 to get C₇H₅N₃O₆", points: 1, dimension: reasoning }
+    - id: b
+      marks: 3
+      prompt: Use the formula to explain how X can react without air, and why black smoke forms.
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: own, description: "Says that the molecule contains oxygen atoms of its own, which can bond to its carbon and hydrogen", points: 1, dimension: reasoning }
+          - { id: enough, description: "Shows that 6 oxygen atoms aren't enough: e.g. 7 carbon atoms need 7 even to form CO, and hydrogen needs some too", points: 1, dimension: reasoning }
+          - { id: soot, description: "Concludes clearly that some of the carbon is left over as soot, which is the black smoke", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Count the atoms in the products: 28 carbon, 20 hydrogen, 12 nitrogen, and $2 \times 28 + 10 = 66$ oxygen.
+
+    All of the carbon, hydrogen and nitrogen comes from X. The 21 $\ce{O2}$ molecules supply 42 of the oxygen atoms, so the other $66 - 42 = 24$ come from X.
+
+    These are the atoms in 4 molecules of X. Dividing by 4 gives $\ce{C7H5N3O6}$.
+
+    **(b)** Each molecule contains 6 oxygen atoms. When the molecules break up, these atoms can bond to the carbon and hydrogen atoms in the same solid, so no oxygen from the air is needed. This is also why the reaction is so fast: it doesn't have to wait for air to reach the solid.
+
+    But 6 oxygen atoms aren't enough. Each molecule has 7 carbon atoms, which would need 7 oxygen atoms even to form carbon monoxide, and the hydrogen can take 2 or 3 more to form water. So some carbon atoms get no oxygen. They form soot, and this is the black smoke.
