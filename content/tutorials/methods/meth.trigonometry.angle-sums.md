@@ -45,7 +45,7 @@ The two results are equal, so
 
 $$\cos(A - B) = \cos A\cos B + \sin A\sin B.$$
 
-This works for all angles. If the angle inside the triangle isn't $A - B$ itself, it differs from it only by a sign or by full turns, and neither changes a cosine.
+This works for all angles. If the angle inside the triangle isn't $A - B$ itself, it differs from it only by a sign or by full turns, and neither changes a cosine. If $O$, $P$ and $Q$ are in a line, there is no triangle, but $PQ$ is 0 or 2 and the result still fits.
 
 **The other three.** We don't need a new picture. Each one comes from the first.
 

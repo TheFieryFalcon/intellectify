@@ -95,6 +95,8 @@ draw:
 - $\sin(\pi + \theta) = -\sin\theta$ and $\cos(\pi + \theta) = -\cos\theta$
 - $\sin(2\pi - \theta) = -\sin\theta$ and $\cos(2\pi - \theta) = \cos\theta$
 
+The reflections work in the same way wherever $P$ is, so these are true for every angle. The angle $-\theta$ ends at the same point as $2\pi - \theta$, so $\sin(-\theta) = -\sin\theta$ and $\cos(-\theta) = \cos\theta$.
+
 So to find a sine or cosine for any angle, you need only the acute angle that $OP$ makes with the $x$-axis, and the signs for the quadrant.
 
 **Repeating.** A full turn, $2\pi$, brings $P$ back to the same place. So
@@ -110,6 +112,8 @@ $$\sin\left(\theta + \frac{\pi}{2}\right) = \cos\theta, \qquad \cos\left(\theta 
 **Complementary angles** add to $\dfrac{\pi}{2}$. In a right-angled triangle the two acute angles are complementary, and the side opposite one is adjacent to the other. So
 
 $$\sin\left(\frac{\pi}{2} - \theta\right) = \cos\theta, \qquad \cos\left(\frac{\pi}{2} - \theta\right) = \sin\theta.$$
+
+These are true for every angle, not only acute ones. To see why, put $-\theta$ in place of $\theta$ in the two quarter-turn rules.
 
 ## Method
 

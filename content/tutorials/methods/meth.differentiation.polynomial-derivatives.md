@@ -9,7 +9,7 @@ terms:
 
 We know that the derivative of $x^n$ is $nx^{n-1}$ for every positive whole number $n$. Two more rules let us differentiate every [polynomial](/methods/learn/meth.functions.polynomials), without going back to [first principles](/methods/learn/meth.differentiation.first-principles) each time.
 
-**A number in front stays in front.** Compare $y = x^2$ with $y = 5x^2$. Every height on the second graph is 5 times the height on the first. So every rise is 5 times as large for the same run, and every gradient is 5 times as steep. The derivative of $5x^2$ is $5 \times 2x = 10x$.
+**A number in front stays in front.** Compare $y = x^2$ with $y = 5x^2$. Every height on the second graph is 5 times the height on the first. So every rise is 5 times as large for the same run, and every gradient is 5 times as large. The derivative of $5x^2$ is $5 \times 2x = 10x$.
 
 The same is true for any function $f$ and any number $k$:
 $$\frac{d}{dx}\left(k f(x)\right) = k f'(x).$$
