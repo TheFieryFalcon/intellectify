@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:52 UTC
+Claim: 2026-12-22 10:57 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -44,3 +44,6 @@ Then, once every skill above is written or skipped:
 - `meth.continuous.pdfs` (`area-of-a-random-square`, `the-larger-of-two`, `sum-of-two-random-numbers`): find the density of a new variable from its cumulative distribution function. The syllabus names only linear changes. Decide whether to keep them.
 - `meth.continuous.normal` and `meth.continuous.normal-probabilities` (`trapping-the-tail`, `why-the-variance-is-one`, `average-of-the-above-average`): let a limit of integration increase without limit, with the fact needed given in the question. Decide whether to keep them.
 - `meth.proportions.sample-proportions`: uses the rule that np and n(1 − p) are both at least 10 for the normal approximation. The syllabus gives no number, and some books use 5. Confirm the rule.
+- `meth.proportions.confidence-intervals` (`no-faults-found`, `without-the-shortcut`, `sure-of-all-of-them`): Tier 5 questions about intervals made without the usual formula, or about ten intervals at once, with every idea explained in the question. The syllabus names only the usual interval. Decide whether to keep them.
+- `meth.proportions.margin-of-error` (`likely-to-show-a-majority`): finds the sample size for which a survey probably succeeds. The syllabus doesn't name it. Decide whether to keep it.
+- Checks: `%` works as a unit only in science answers, so questions here ask for "the percentage as a whole number". Should Methods answers accept "95%" too?

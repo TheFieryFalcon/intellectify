@@ -1,0 +1,850 @@
+# ─────────────── Tier 1 ───────────────
+- id: meth.proportions.margin-of-error.half-the-width
+  title: "Reading a Margin of Error From an Interval"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { a: '0.41', b: '0.49', w: '0.08', k: '0.04' }
+    - { a: '0.63', b: '0.69', w: '0.06', k: '0.03' }
+    - { a: '0.15', b: '0.25', w: '0.1', k: '0.05' }
+    - { a: '0.72', b: '0.76', w: '0.04', k: '0.02' }
+  stem: |
+    A 95% confidence interval for a proportion is ${{a}} \le p \le {{b}}$. Find the margin of error.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The margin of error is half of the width of the interval. The width is ${{b}} - {{a}} = {{w}}$, so $E = {{k}}$.
+  verify: |
+    def answers(a, b, **rest):
+        return {"a": (Rational(str(b)) - Rational(str(a)))/2}
+
+- id: meth.proportions.margin-of-error.what-makes-it-smaller
+  title: "What Makes the Margin of Error Smaller?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1180
+  responseSkills: { reasoning: 1180 }
+  stem: |
+    A survey has $\hat{p} = 0.35$. Which of these changes would make the margin of error smaller, if $\hat{p}$ stayed the same? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Asking more people' }
+        - { id: b, text: 'Asking fewer people' }
+        - { id: c, text: 'Using a 99% confidence level in place of 95%' }
+        - { id: d, text: 'Using a 90% confidence level in place of 95%' }
+      answer: { type: multi-select, key: [a, d] }
+  solution: |
+    Look at $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$.
+
+    - A larger $n$ makes $E$ smaller, and a smaller $n$ makes it larger.
+    - A lower confidence level has a smaller $z$, so $E$ is smaller. A higher level has a larger $z$, so $E$ is larger.
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.proportions.margin-of-error.from-a-count
+  title: "The Margin of Error From a Count"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  requiresCalculator: true
+  variants:
+    - { n: 250, x: 60, c: 95, p: '0.24', q: '0.76', z: '1.96', k: '0.05294080048109', K: '0.0529' }
+    - { n: 400, x: 92, c: 90, p: '0.23', q: '0.77', z: '1.645', k: '0.03461039387671', K: '0.0346' }
+    - { n: 300, x: 126, c: 99, p: '0.42', q: '0.58', z: '2.576', k: '0.07339983678476', K: '0.0734' }
+    - { n: 500, x: 65, c: 95, p: '0.13', q: '0.87', z: '1.96', k: '0.02947775407389', K: '0.0295' }
+  stem: |
+    In a random sample of {{n}} passengers on a train line, {{x}} said that their train had been late that week. Find the margin of error at the {{c}}% confidence level for the proportion of all passengers whose train was late.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $\hat{p} = \dfrac{ {{x}} }{ {{n}} } = {{p}}$, and $z = {{z}}$ for {{c}}%. So
+    $$E = {{z}}\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{K}}.$$
+  verify: |
+    def answers(n, x, c, **rest):
+        p = Rational(x, n)
+        return {"a": N(sqrt(2)*erfinv(Rational(c, 100))*sqrt(p*(1 - p)/n), 20)}
+
+- id: meth.proportions.margin-of-error.many-more-people
+  title: "Asking Many More People"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1290
+  responseSkills: { calculation: 1240, reasoning: 1270 }
+  variants:
+    - { E: '0.06', n: 250, m: 1000, f: 4, r: 2, k: '0.03' }
+    - { E: '0.09', n: 100, m: 900, f: 9, r: 3, k: '0.03' }
+    - { E: '0.08', n: 150, m: 2400, f: 16, r: 4, k: '0.02' }
+    - { E: '0.05', n: 350, m: 1400, f: 4, r: 2, k: '0.025' }
+  stem: |
+    A survey of {{n}} people has a margin of error of ${{E}}$. It is repeated with {{m}} people, at the same confidence level, and the sample proportion is the same. What is the new margin of error?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The new sample is ${{m}} \div {{n}} = {{f}}$ times as large. In $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$, $n$ is on the bottom inside a square root. So the margin of error is divided by $\sqrt{ {{f}} } = {{r}}$:
+    $$\frac{ {{E}} }{ {{r}} } = {{k}}.$$
+  verify: |
+    def answers(E, n, m, **rest):
+        return {"a": Rational(str(E))*sqrt(Rational(n, m))}
+
+- id: meth.proportions.margin-of-error.size-from-an-earlier-survey
+  title: "A Sample Size From an Earlier Estimate"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1350
+  responseSkills: { calculation: 1300 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.3', q: '0.7', E: '0.04', c: 95, z: '1.96', r: '504.2', k: 505 }
+    - { p: '0.12', q: '0.88', E: '0.03', c: 90, z: '1.645', r: '317.5', k: 318 }
+    - { p: '0.2', q: '0.8', E: '0.05', c: 99, z: '2.576', r: '424.7', k: 425 }
+    - { p: '0.15', q: '0.85', E: '0.02', c: 95, z: '1.96', r: '1224.5', k: 1225 }
+    - { p: '0.08', q: '0.92', E: '0.025', c: 95, z: '1.96', r: '452.4', k: 453 }
+  stem: |
+    A hospital wants to estimate the proportion of its patients who miss their appointments. Last year the proportion was about ${{p}}$. How many patients should be in the sample, at least, for a margin of error of at most ${{E}}$ at the {{c}}% confidence level? Use last year's proportion in your calculation.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Use $z = {{z}}$, $E = {{E}}$ and $\hat{p} = {{p}}$:
+    $$n = \left(\frac{ {{z}} }{ {{E}} }\right)^2 \times {{p}} \times {{q}} \approx {{r}}.$$
+    A smaller sample would give a larger margin of error, so round up: {{k}} patients.
+  verify: |
+    def answers(p, E, c, **rest):
+        p, E = Rational(str(p)), Rational(str(E))
+        return {"a": int(ceiling(N((sqrt(2)*erfinv(Rational(c, 100))/E)**2*p*(1 - p), 20)))}
+
+- id: meth.proportions.margin-of-error.size-with-no-estimate
+  title: "A Sample Size When Nothing Is Known"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  requiresCalculator: true
+  variants:
+    - { P: 3, c: 95, E: '0.03', z: '1.96', r: '1067.1', k: 1068 }
+    - { P: 5, c: 99, E: '0.05', z: '2.576', r: '663.6', k: 664 }
+    - { P: 4, c: 90, E: '0.04', z: '1.645', r: '422.8', k: 423 }
+    - { P: 5, c: 95, E: '0.05', z: '1.96', r: '384.2', k: 385 }
+  stem: |
+    A company wants to estimate the proportion of people who like a new flavor of ice cream. It has no idea what the proportion might be. What is the smallest random sample that is certain to give a margin of error of at most {{P}}% at the {{c}}% confidence level?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    With no estimate of $\hat{p}$, use $\hat{p} = 0.5$. This makes $\hat{p}(1 - \hat{p})$ as large as it can be, so the sample is large enough whatever happens. With $z = {{z}}$ and $E = {{E}}$,
+    $$n = \left(\frac{ {{z}} }{ {{E}} }\right)^2 \times 0.5 \times 0.5 \approx {{r}}.$$
+    Round up: {{k}} people.
+  verify: |
+    def answers(P, c, **rest):
+        E = Rational(str(P))/100
+        z = sqrt(2)*erfinv(Rational(c, 100))
+        need = lambda p: (z/E)**2*p*(1 - p)
+        return {"a": max(int(ceiling(N(need(Rational(i, 20)), 20))) for i in range(1, 20))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.proportions.margin-of-error.level-of-a-published-poll
+  title: "The Level Behind a Published Margin"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { P: 20, n: 400, M: '3.3', p: '0.2', q: '0.8', E: '0.033', z: '1.65', A: '0.9011', c: 90 }
+    - { P: 15, n: 600, M: '3.4', p: '0.15', q: '0.85', E: '0.034', z: '2.33', A: '0.9803', c: 98 }
+    - { P: 25, n: 500, M: '5', p: '0.25', q: '0.75', E: '0.05', z: '2.58', A: '0.9902', c: 99 }
+  stem: |
+    A website reports that {{P}}% of a random sample of {{n}} adults own an electric car, "with a margin of error of {{M}}%". What confidence level did it use? Give the percentage as a whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    $\hat{p} = {{p}}$ and $E = {{E}}$. So
+    $${{E}} = z\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }}, \qquad \text{which gives} \qquad z \approx {{z}}.$$
+
+    The area under the standard normal curve from $-{{z}}$ to ${{z}}$ is about ${{A}}$, so the level is {{c}}%.
+  verify: |
+    def answers(P, n, M, **rest):
+        p, E = Rational(P, 100), Rational(str(M))/100
+        z = E/sqrt(p*(1 - p)/n)
+        return {"a": int(round(100*float(N(erf(z/sqrt(2))))))}
+
+- id: meth.proportions.margin-of-error.more-confident-less-precise
+  title: "The Price of More Confidence"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  requiresCalculator: true
+  variants:
+    - { E: '0.05', c: 90, d: 99, z: '1.645', y: '2.576', k: '0.07829965114655', K: '0.0783', l: '2.45233414786885', L: '2.45' }
+    - { E: '0.04', c: 95, d: 99, z: '1.96', y: '2.576', k: '0.05256891093646', K: '0.0526', l: '1.72718149815344', L: '1.73' }
+    - { E: '0.03', c: 90, d: 95, z: '1.645', y: '1.96', k: '0.03574720484106', K: '0.0357', l: '1.41984739327667', L: '1.42' }
+    - { E: '0.06', c: 95, d: 98, z: '1.96', y: '2.326', k: '0.07121603944942', K: '0.0712', l: '1.40881229857267', L: '1.41' }
+    - { E: '0.02', c: 90, d: 99, z: '1.645', y: '2.576', k: '0.03131986045862', K: '0.0313', l: '2.45233414786885', L: '2.45' }
+  stem: |
+    A random sample gives a margin of error of ${{E}}$ at the {{c}}% confidence level.
+  parts:
+    - id: a
+      prompt: Find the margin of error at the {{d}}% level for the same sample.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: How many times as large a sample would be needed to bring the margin of error at the {{d}}% level back down to ${{E}}$? (Assume that $\hat{p}$ doesn't change.) Give your answer to 2 decimal places.
+      rating: 1410
+      answer: { type: numeric, key: '{{l}}', places: 2 }
+  solution: |
+    **(a)** For the same sample, only $z$ changes, from ${{z}}$ to ${{y}}$. So
+    $$E = {{E}} \times \frac{ {{y}} }{ {{z}} } \approx {{K}}.$$
+
+    **(b)** The margin of error must be divided by $\dfrac{ {{y}} }{ {{z}} }$. It is proportional to $\dfrac{1}{\sqrt{n}}$, so $n$ must be multiplied by the square of this:
+    $$\left(\frac{ {{y}} }{ {{z}} }\right)^2 \approx {{L}}.$$
+  verify: |
+    def answers(E, c, d, **rest):
+        z = lambda q: sqrt(2)*erfinv(Rational(q, 100))
+        r = z(d)/z(c)
+        return {"a": N(Rational(str(E))*r, 20), "b": N(r**2, 20)}
+
+- id: meth.proportions.margin-of-error.survey-on-a-budget
+  title: "The Best Survey for the Money"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1410 }
+  requiresCalculator: true
+  variants:
+    - { F: 500, u: 12, B: 5000, R: 4500, n: 375, k: '0.05060605247527', K: '0.0506' }
+    - { F: 800, u: 8, B: 4000, R: 3200, n: 400, k: '0.0489990996135', K: '0.0490' }
+    - { F: 1000, u: 9, B: 5500, R: 4500, n: 500, k: '0.04382612702883', K: '0.0438' }
+  stem: |
+    It costs \${{F}} to set up a survey, and \${{u}} more for each person who is asked. A charity can spend \${{B}}.
+  parts:
+    - id: a
+      prompt: What is the largest number of people it can ask?
+      rating: 1300
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: The charity doesn't know the proportion in advance. What is the largest that the margin of error could be, at the 95% level?
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** After the setup cost, ${{B}} - {{F}} = {{R}}$ dollars are left for asking people. This pays for ${{R}} \div {{u}} = {{n}}$ people.
+
+    **(b)** The margin of error is largest when $\hat{p} = 0.5$:
+    $$E = 1.96\sqrt{\frac{0.5 \times 0.5}{ {{n}} }} \approx {{K}}.$$
+  verify: |
+    def answers(F, u, B, **rest):
+        n = (B - F)//u
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        return {"a": n, "b": N(max((z*sqrt(Rational(i, 20)*(1 - Rational(i, 20))/n) for i in range(1, 20)), key=lambda v: float(N(v))), 20)}
+
+- id: meth.proportions.margin-of-error.four-plans
+  title: "Which Plan Is the Most Precise?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  requiresCalculator: true
+  stem: |
+    Four plans for a survey are being compared. Assume that $\hat{p}$ would be the same for all of them. Which plan has the smallest margin of error?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '200 people, 90% confidence level' }
+        - { id: b, text: '300 people, 95% confidence level' }
+        - { id: c, text: '500 people, 99% confidence level' }
+        - { id: d, text: '100 people, 80% confidence level' }
+      answer: { type: mcq, key: b }
+  solution: |
+    $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}} = \dfrac{z}{\sqrt{n}} \times \sqrt{\hat{p}(1 - \hat{p})}$. The last part is the same for every plan, so compare $\dfrac{z}{\sqrt{n}}$.
+
+    - $\dfrac{1.645}{\sqrt{200}} \approx 0.1163$
+    - $\dfrac{1.96}{\sqrt{300}} \approx 0.1132$
+    - $\dfrac{2.576}{\sqrt{500}} \approx 0.1152$
+    - $\dfrac{1.282}{\sqrt{100}} \approx 0.1282$
+
+    The smallest is for 300 people at the 95% level.
+  verify: |
+    def answers(**rest):
+        plans = {"a": (200, 90), "b": (300, 95), "c": (500, 99), "d": (100, 80)}
+        return {"a": min(plans, key=lambda k: float(N(sqrt(2)*erfinv(Rational(plans[k][1], 100))/sqrt(plans[k][0]))))}
+
+- id: meth.proportions.margin-of-error.rare-against-common
+  title: "Rare and Common Answers in One Survey"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { P: 50, Q: 10, r: '0.5', s: '0.3', E: '0.04', k: '0.024', u: '0.25', v: '0.09' }
+    - { P: 50, Q: 20, r: '0.5', s: '0.4', E: '0.05', k: '0.04', u: '0.25', v: '0.16' }
+    - { P: 20, Q: 10, r: '0.4', s: '0.3', E: '0.036', k: '0.027', u: '0.16', v: '0.09' }
+    - { P: 80, Q: 50, r: '0.4', s: '0.5', E: '0.032', k: '0.04', u: '0.16', v: '0.25' }
+  stem: |
+    The same random sample of people answers two questions. {{P}}% say yes to the first question, and the margin of error for this proportion is ${{E}}$. {{Q}}% say yes to the second question. Find the margin of error for the second proportion at the same confidence level.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Both questions have the same $z$ and the same $n$. So the margins of error are in the same ratio as the values of $\sqrt{\hat{p}(1 - \hat{p})}$.
+
+    For the first question this is $\sqrt{ {{u}} } = {{r}}$, and for the second it is $\sqrt{ {{v}} } = {{s}}$. So the second margin of error is
+    $${{E}} \times \frac{ {{s}} }{ {{r}} } = {{k}}.$$
+  verify: |
+    def answers(P, Q, E, **rest):
+        f = lambda t: sqrt(Rational(t, 100)*(1 - Rational(t, 100)))
+        return {"a": Rational(str(E))*f(Q)/f(P)}
+
+- id: meth.proportions.margin-of-error.sharper-and-surer
+  title: "Sharper and Surer at Once"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { n: 200, c: 90, d: 99, f: 2, g: 4, w: 'half', z: '1.645', y: '2.576', r: '1961.8', k: 1962 }
+    - { n: 150, c: 95, d: 99, f: 2, g: 4, w: 'half', z: '1.96', y: '2.576', r: '1036.4', k: 1037 }
+    - { n: 100, c: 90, d: 95, f: 3, g: 9, w: 'one third', z: '1.645', y: '1.96', r: '1277.7', k: 1278 }
+    - { n: 250, c: 95, d: 98, f: 2, g: 4, w: 'half', z: '1.96', y: '2.326', r: '1408.3', k: 1409 }
+  stem: |
+    A survey of {{n}} people was done at the {{c}}% confidence level. The next survey must have a margin of error {{w}} as large, at the {{d}}% level. Assume that the sample proportion will be the same. How many people must be asked?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    From $n = \left(\dfrac{z}{E}\right)^2\hat{p}(1 - \hat{p})$, the sample size is proportional to $z^2$ and to $\dfrac{1}{E^2}$.
+
+    - Dividing $E$ by {{f}} multiplies $n$ by ${{f}}^2 = {{g}}$.
+    - Changing $z$ from ${{z}}$ to ${{y}}$ multiplies $n$ by $\left(\dfrac{ {{y}} }{ {{z}} }\right)^2$.
+
+    So $n = {{n}} \times {{g}} \times \left(\dfrac{ {{y}} }{ {{z}} }\right)^2 \approx {{r}}$. Round up: {{k}} people.
+  verify: |
+    def answers(n, c, d, f, **rest):
+        z = lambda q: sqrt(2)*erfinv(Rational(q, 100))
+        return {"a": int(ceiling(N(n*f**2*(z(d)/z(c))**2, 20)))}
+
+- id: meth.proportions.margin-of-error.fifty-two-percent
+  title: "Is 52% a Majority?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1420
+  responseSkills: { reasoning: 1420, clarity: 1380 }
+  stem: |
+    A headline says, "Most voters want the new bridge." The article below it says that 52% of a random sample of voters want the bridge, with a margin of error of 3% at the 95% confidence level.
+  parts:
+    - id: a
+      prompt: Explain why the survey doesn't support the headline. Then describe a result with the same margin of error that *would* support it.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: interval, description: "Finds the confidence interval from 49% to 55%", points: 1, dimension: reasoning }
+          - { id: half, description: "Explains that the interval includes values of 50% and less, so the survey is consistent with there being no majority", points: 1, dimension: clarity }
+          - { id: result, description: "Gives a sample percentage of more than 53%, so that the whole interval is above 50%", points: 1, dimension: reasoning }
+  solution: |
+    With a margin of error of 3%, the 95% confidence interval is from $52\% - 3\% = 49\%$ to $52\% + 3\% = 55\%$.
+
+    "Most voters" means that the proportion is more than 50%. But the interval includes 49% and 50%. So a true proportion of 50% or a little less is consistent with this survey. It isn't clear evidence of a majority.
+
+    To support the headline, the whole interval must be above 50%. With the same margin of error, the sample percentage must be more than 53%. For example, a result of 54% gives an interval from 51% to 57%.
+
+- id: meth.proportions.margin-of-error.town-or-country
+  title: "Does a Bigger Country Need a Bigger Sample?"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.proportions.sampling] }
+  subsection: "Choosing a sample size"
+  rating: 1430
+  responseSkills: { reasoning: 1430, clarity: 1380, synthesis: 1420 }
+  words: { who: person }
+  stem: |
+    A random sample of 1000 people is taken from a city of 200 000, and another random sample of 1000 from a country of 20 million. The sample proportions are the same. {{who}} says, "The survey of the country is much less accurate, because it asked only one person in 20 000."
+  parts:
+    - id: a
+      prompt: Explain why {{who}} is wrong. Then explain what would be different if the sample of 1000 came from a town of only 1500 people.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: formula, description: "Says that the margin of error depends on n, the sample proportion and the confidence level, not on the size of the population, so the two are the same", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why, e.g. each person picked at random is a success with probability p in both places, so the number of successes has the same distribution", points: 1, dimension: clarity }
+          - { id: small, description: "Says that in the small town most of the population is in the sample, so the picks aren't independent (each one changes p noticeably) and the formula doesn't fit; the estimate would in fact be more accurate", points: 1, dimension: reasoning }
+  solution: |
+    The margin of error is $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. The size of the population isn't in it. Both surveys have $n = 1000$ and the same $\hat{p}$, so at the same confidence level they have the same margin of error.
+
+    This makes sense. Each person picked at random has the property with probability $p$, whether the population is large or very large. So the number of successes in 1000 picks has almost exactly the same distribution in both places. (Think of tasting soup: one well-stirred spoonful tells you as much about a large pot as about a small one.)
+
+    A town of 1500 is different, because the sample is most of the population. Taking people out changes the proportion among those who are left, so the picks aren't independent and the binomial model doesn't fit. Two thirds of the town have been asked, so only the other 500 people are unknown. The estimate would really be *more* accurate than the formula says.
+
+- id: meth.proportions.margin-of-error.three-ways-to-narrow
+  title: "Three Ways to Make an Interval Narrower"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1450
+  responseSkills: { calculation: 1390, reasoning: 1440, clarity: 1400 }
+  requiresCalculator: true
+  stem: |
+    A random sample of 400 students finds that 160 have a part-time job. The margin of error at the 95% level is $0.048$. The researcher wants it to be only $0.024$.
+  parts:
+    - id: a
+      prompt: How many students would have to be asked in all, if the level stays at 95% and $\hat{p}$ stays the same?
+      rating: 1340
+      answer: { type: numeric, key: '1600' }
+    - id: b
+      prompt: What confidence level would give this margin of error with the 400 students already asked? Give the percentage as a whole number.
+      rating: 1450
+      answer: { type: numeric, key: '67' }
+    - id: c
+      prompt: Give one disadvantage of each of these two changes.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: cost, description: "Says that asking 1600 students takes more time or money", points: 1, dimension: clarity }
+          - { id: level, description: "Says that at the lower level about a third of such intervals miss the true proportion, so the interval can't be trusted much", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Halving the margin of error takes 4 times as many people: $4 \times 400 = 1600$.
+
+    **(b)** With the same sample, $E$ is proportional to $z$. Halving $E$ halves $z$, so $z = 0.98$. The area under the standard normal curve from $-0.98$ to $0.98$ is about $0.673$. The level is only 67%.
+
+    **(c)** Asking 1600 students costs more time and money. Lowering the level to 67% is free, but about one third of the intervals made in this way miss the true proportion. The interval is narrower only because we have accepted a much greater risk that it is wrong.
+  verify: |
+    def answers(**rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        return {"a": 400*4, "b": int(round(100*float(N(erf(z/2/sqrt(2))))))}
+
+- id: meth.proportions.margin-of-error.within-so-many-homes
+  title: "An Error Measured in Homes"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1450 }
+  requiresCalculator: true
+  variants:
+    - { N: 50000, h: 1000, P: 20, E: '0.02', p: '0.2', q: '0.8', r: '1536.6', k: 1537 }
+    - { N: 40000, h: 1000, P: 30, E: '0.025', p: '0.3', q: '0.7', r: '1290.8', k: 1291 }
+    - { N: 20000, h: 600, P: 15, E: '0.03', p: '0.15', q: '0.85', r: '544.2', k: 545 }
+    - { N: 80000, h: 2000, P: 10, E: '0.025', p: '0.1', q: '0.9', r: '553.2', k: 554 }
+  stem: |
+    A power company supplies {{N}} homes. It wants to estimate the *number* of these homes that have a heat pump, with an error of at most {{h}} homes at the 95% confidence level. It thinks that about {{P}}% of homes have one. How many homes should be in its random sample, at least?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The number of homes is ${{N}}p$. So an error of {{h}} homes is an error of $\dfrac{ {{h}} }{ {{N}} } = {{E}}$ in the proportion. Use this as the margin of error, with $\hat{p} = {{p}}$:
+    $$n = \left(\frac{1.96}{ {{E}} }\right)^2 \times {{p}} \times {{q}} \approx {{r}}.$$
+    Round up: {{k}} homes.
+  verify: |
+    def answers(N, h, P, **rest):
+        p, E = Rational(P, 100), Rational(h, N)
+        return {"a": int(ceiling(((sqrt(2)*erfinv(Rational(95, 100))/E)**2*p*(1 - p)).evalf(20)))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.proportions.margin-of-error.enough-from-a-small-group
+  title: "Enough People From a Smaller Group"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550, reading: 1530 }
+  requiresCalculator: true
+  variants:
+    - { G: 20, g: '0.2', P: 5, E: '0.05', r: '384.2', m: 385, k: 1925 }
+    - { G: 10, g: '0.1', P: 4, E: '0.04', r: '600.2', m: 601, k: 6010 }
+    - { G: 25, g: '0.25', P: 3, E: '0.03', r: '1067.1', m: 1068, k: 4272 }
+    - { G: 12, g: '0.12', P: 6, E: '0.06', r: '266.8', m: 267, k: 2225 }
+  stem: |
+    {{G}}% of the adults in a city are left-handed or use both hands. A designer wants to know what proportion *of these people* have trouble with ordinary scissors, with a margin of error of at most {{P}}% at the 95% level, whatever the proportion is. The only way to find them is to ask a random sample of all adults, and then ask the scissors question to those who are left-handed or use both hands. How many adults must the designer expect to ask, at least?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The margin of error depends on the number of people who answer the scissors question, not on the number of adults asked at the start. Nothing is known about the proportion, so use $\hat{p} = 0.5$:
+    $$\left(\frac{1.96}{ {{E}} }\right)^2 \times 0.25 \approx {{r}}.$$
+    So {{m}} left-handed people (or people who use both hands) are needed.
+
+    These are only {{G}}% of the adults asked. So the designer must expect to ask ${{m}} \div {{g}} = {{k}}$ adults.
+  verify: |
+    def answers(G, P, **rest):
+        E = Rational(P, 100)
+        m = int(ceiling(N((sqrt(2)*erfinv(Rational(95, 100))/E)**2/4, 20)))
+        return {"a": int(ceiling(Rational(100*m, G)))}
+
+- id: meth.proportions.margin-of-error.how-many-more
+  title: "How Many More People to Ask?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  requiresCalculator: true
+  variants:
+    - { a: '0.332', b: '0.468', n: 200, F: '0.03', p: '0.4', q: '0.6', r: '1024.4', t: 1025, k: 825 }
+    - { a: '0.181', b: '0.319', n: 150, F: '0.04', p: '0.25', q: '0.75', r: '450.2', t: 451, k: 301 }
+    - { a: '0.545', b: '0.655', n: 300, F: '0.025', p: '0.6', q: '0.4', r: '1475.2', t: 1476, k: 1176 }
+    - { a: '0.243', b: '0.357', n: 250, F: '0.02', p: '0.3', q: '0.7', r: '2016.8', t: 2017, k: 1767 }
+  stem: |
+    A random sample gives the 95% confidence interval ${{a}} \le p \le {{b}}$. More people will be added to the same sample, to bring the margin of error down to at most ${{F}}$. Assume that the sample proportion doesn't change, and that the original sample had {{n}} people. How many *more* people must be asked, at least?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The middle of the interval is $\hat{p} = {{p}}$. For a margin of error of ${{F}}$, the total number of people must be at least
+    $$\left(\frac{1.96}{ {{F}} }\right)^2 \times {{p}} \times {{q}} \approx {{r}},$$
+    which is {{t}} people. Of these, {{n}} have already been asked. So ${{t}} - {{n}} = {{k}}$ more are needed.
+  verify: |
+    def answers(a, b, F, n, **rest):
+        p, F = (Rational(str(a)) + Rational(str(b)))/2, Rational(str(F))
+        return {"a": int(ceiling(N((sqrt(2)*erfinv(Rational(95, 100))/F)**2*p*(1 - p), 20))) - n}
+
+- id: meth.proportions.margin-of-error.known-to-be-in-a-range
+  title: "When the Proportion Is Roughly Known"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  requiresCalculator: true
+  variants:
+    - { E: '0.04', a: '0.1', b: '0.3', c: '0.35', d: '0.7', e: '0.7', r: '504.2', k: 505, s: '600.2', l: 601 }
+    - { E: '0.03', a: '0.05', b: '0.25', c: '0.4', d: '0.55', e: '0.75', r: '800.3', k: 801, s: '1067.1', l: 1068 }
+    - { E: '0.05', a: '0.2', b: '0.35', c: '0.3', d: '0.6', e: '0.65', r: '349.6', k: 350, s: '384.2', l: 385 }
+    - { E: '0.02', a: '0.02', b: '0.1', c: '0.45', d: '0.8', e: '0.9', r: '864.4', k: 865, s: '2401.0', l: 2401 }
+  stem: |
+    Two surveys are being planned. Each must have a margin of error of at most ${{E}}$ at the 95% level. Find the smallest sample size that is certain to be large enough, if the sample proportion will be somewhere in the range given.
+  parts:
+    - id: a
+      prompt: The sample proportion will be between ${{a}}$ and ${{b}}$.
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The sample proportion will be between ${{c}}$ and ${{d}}$.
+      rating: 1570
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    $n = \left(\dfrac{1.96}{ {{E}} }\right)^2\hat{p}(1 - \hat{p})$. We need the *largest* value of $\hat{p}(1 - \hat{p})$ in each range. The graph of $\hat{p}(1 - \hat{p})$ is a parabola with its highest point at $\hat{p} = 0.5$. So the worst case is the value in the range that is closest to $0.5$.
+
+    **(a)** The closest value to $0.5$ is ${{b}}$. So $n = \left(\dfrac{1.96}{ {{E}} }\right)^2 \times {{b}} \times {{e}} \approx {{r}}$. Round up to {{k}}.
+
+    **(b)** This range includes $0.5$ itself. So the worst case is inside the range, not at one of its ends: $n = \left(\dfrac{1.96}{ {{E}} }\right)^2 \times 0.25 \approx {{s}}$. Round up to {{l}}.
+  verify: |
+    def answers(E, a, b, c, d, **rest):
+        E, a, b, c, d = (Rational(str(v)) for v in (E, a, b, c, d))
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        def need(lo, hi):
+            top = max((lo + (hi - lo)*Rational(i, 600))*(1 - lo - (hi - lo)*Rational(i, 600)) for i in range(601))
+            top = Rational(1, 4) if lo <= Rational(1, 2) <= hi else top
+            return int(ceiling(N((z/E)**2*top, 20)))
+        return {"a": need(a, b), "b": need(c, d)}
+
+- id: meth.proportions.margin-of-error.highest-safe-level
+  title: "The Highest Level You Can Promise"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { n: 600, P: 3, E: '0.03', z: '1.470', A: '0.8584', c: 85, d: 86 }
+    - { n: 900, P: 3, E: '0.03', z: '1.800', A: '0.9281', c: 92, d: 93 }
+    - { n: 250, P: 5, E: '0.05', z: '1.581', A: '0.8862', c: 88, d: 89 }
+    - { n: 1000, P: 2, E: '0.02', z: '1.265', A: '0.7941', c: 79, d: 80 }
+  stem: |
+    A company can ask only {{n}} people. It wants to promise a margin of error of at most {{P}}%, *whatever* the sample proportion turns out to be. What is the highest confidence level for which it can keep this promise? Give the percentage as a whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The margin of error is largest when $\hat{p} = 0.5$. So the promise is safe if
+    $$z\sqrt{\frac{0.25}{ {{n}} }} \le {{E}}, \qquad \text{which is} \qquad z \le {{E}} \times 2\sqrt{ {{n}} } \approx {{z}}.$$
+
+    The area under the standard normal curve from $-{{z}}$ to ${{z}}$ is about ${{A}}$. A level of {{c}}% is just low enough, and {{d}}% would be too high.
+  verify: |
+    def answers(n, P, **rest):
+        E = Rational(P, 100)
+        e = lambda c: float(N(sqrt(2)*erfinv(Rational(c, 100))*sqrt(Rational(1, 4)/n)))
+        return {"a": max(c for c in range(50, 100) if e(c) <= float(E))}
+
+- id: meth.proportions.margin-of-error.one-percent-more-people
+  title: "What 1 Percent More People Buys"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.further-differentiation.increments] }
+  subsection: "Choosing a sample size"
+  rating: 1580
+  responseSkills: { proof: 1570, reasoning: 1570, calculation: 1500, synthesis: 1580 }
+  stem: |
+    Suppose that $z$ and $\hat{p}$ stay the same, so the margin of error is $E = kn^{-\frac{1}{2}}$ for some constant $k$.
+  parts:
+    - id: a
+      prompt: Use the increments formula to prove that when $n$ increases by a small percentage $r\%$, $E$ decreases by about $\dfrac{r}{2}\%$, whatever $n$ is.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds that dE/dn = −(k/2)n^(−3/2)", points: 1, dimension: reasoning }
+          - { id: increments, description: "Uses δE ≈ (dE/dn) × δn and divides by E to get δE/E ≈ −(1/2) × δn/n", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Interprets this as a decrease of about r/2 percent, which doesn't depend on n", points: 1, dimension: proof }
+    - id: b
+      prompt: A survey has a margin of error of $0.04$. Use part (a) to estimate its margin of error if 3% more people had been asked.
+      rating: 1510
+      answer: { type: numeric, key: '0.0394', rounding: probability }
+  solution: |
+    **(a)** $\dfrac{dE}{dn} = -\dfrac{k}{2}n^{-\frac{3}{2}}$. By the increments formula,
+    $$\delta E \approx -\frac{k}{2}n^{-\frac{3}{2}} \times \delta n.$$
+
+    Divide by $E = kn^{-\frac{1}{2}}$. The $k$ cancels:
+    $$\frac{\delta E}{E} \approx -\frac{1}{2} \times n^{-1} \times \delta n = -\frac{1}{2} \times \frac{\delta n}{n}.$$
+
+    If $n$ increases by $r\%$, then $\dfrac{\delta n}{n} = \dfrac{r}{100}$, so $\dfrac{\delta E}{E} \approx -\dfrac{r}{200}$. This is a decrease of about $\dfrac{r}{2}\%$. There is no $n$ in the result, so it is the same for every sample size.
+
+    **(b)** The margin of error goes down by about $1.5\%$: $0.04 \times (1 - 0.015) = 0.0394$.
+  verify: |
+    def answers(**rest):
+        n, k = symbols("n k", positive=True)
+        E = k/sqrt(n)
+        rel = simplify(diff(E, n)*(Rational(3, 100)*n)/E)
+        return {"b": Rational(4, 100)*(1 + rel)}
+
+- id: meth.proportions.margin-of-error.adding-equal-surveys
+  title: "Adding Up Equal Surveys"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { E: '0.04', F: '0.01', a: 4, k: 16, l: '0.02\sqrt{2}', L: '0.0283' }
+    - { E: '0.05', F: '0.01', a: 5, k: 25, l: '0.025\sqrt{2}', L: '0.0354' }
+    - { E: '0.06', F: '0.02', a: 3, k: 9, l: '0.03\sqrt{2}', L: '0.0424' }
+    - { E: '0.09', F: '0.015', a: 6, k: 36, l: '0.045\sqrt{2}', L: '0.0636' }
+  stem: |
+    Several teams do the same survey. Each team asks its own random sample, and all the samples are the same size. Every team gets the same sample proportion, with a margin of error of ${{E}}$. The teams then put their answers together, as one large sample.
+  parts:
+    - id: a
+      prompt: Find the margin of error for the answers of 2 teams together, at the same confidence level.
+      rating: 1500
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: b
+      prompt: How many teams are needed for a margin of error of ${{F}}$?
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    With $m$ teams, the sample is $m$ times as large, and $\hat{p}$ is the same. So the margin of error is divided by $\sqrt{m}$.
+
+    **(a)** $\dfrac{ {{E}} }{\sqrt{2}} \approx {{L}}$. (Two teams don't halve the margin of error.)
+
+    **(b)** ${{E}}$ must be divided by ${{E}} \div {{F}} = {{a}}$. So $\sqrt{m} = {{a}}$, and $m = {{k}}$ teams.
+  verify: |
+    def answers(E, F, **rest):
+        E, F = Rational(str(E)), Rational(str(F))
+        m = symbols("m", positive=True)
+        return {"a": E/sqrt(2), "b": solve(E/sqrt(m) - F, m)[0]}
+
+- id: meth.proportions.margin-of-error.cost-of-playing-safe
+  title: "The Cost of Playing Safe"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Choosing a sample size"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { P: 25, r: '1.25', v: '0.2', D: '0.2', k1: '\frac{1}{2} - \frac{1}{2\sqrt{5}}', k2: '\frac{1}{2} + \frac{1}{2\sqrt{5}}', t: '\frac{5}{4}', a: '0.2764', b: '0.7236' }
+    - { P: 100, r: '2', v: '0.125', D: '0.5', k1: '\frac{1}{2} - \frac{1}{2\sqrt{2}}', k2: '\frac{1}{2} + \frac{1}{2\sqrt{2}}', t: '2', a: '0.1464', b: '0.8536' }
+    - { P: 300, r: '4', v: '0.0625', D: '0.75', k1: '\frac{1}{2} - \frac{\sqrt{3}}{4}', k2: '\frac{1}{2} + \frac{\sqrt{3}}{4}', t: '4', a: '0.0670', b: '0.9330' }
+  stem: |
+    A survey planner always chooses the sample size with $\hat{p} = 0.5$, to be safe. After one survey, the planner finds that the sample was {{P}}% larger than was really needed for the margin of error that was wanted. Find the two possible values of $\hat{p}$ in this survey, correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: The smaller value
+      answer: { type: numeric, key: '{{k1}}', rounding: probability }
+    - id: b
+      prompt: The larger value
+      answer: { type: numeric, key: '{{k2}}', rounding: probability }
+  solution: |
+    For the same $z$ and $E$, $n = \left(\dfrac{z}{E}\right)^2\hat{p}(1 - \hat{p})$ is proportional to $\hat{p}(1 - \hat{p})$. The planner used $0.5 \times 0.5 = 0.25$. This was {{P}}% more than was needed, so
+    $$0.25 = {{r}} \times \hat{p}(1 - \hat{p}), \qquad \text{and} \qquad \hat{p}(1 - \hat{p}) = {{v}}.$$
+
+    This is $\hat{p}^2 - \hat{p} + {{v}} = 0$. By the quadratic formula,
+    $$\hat{p} = \frac{1 \pm \sqrt{1 - 4 \times {{v}} }}{2} = \frac{1 \pm \sqrt{ {{D}} }}{2}.$$
+    So $\hat{p} \approx {{a}}$ or $\hat{p} \approx {{b}}$.
+  verify: |
+    def answers(P, **rest):
+        p = symbols("p", real=True)
+        s = sorted(solve(p*(1 - p)*(1 + Rational(P, 100)) - Rational(1, 4), p))
+        return {"a": s[0], "b": s[1]}
+
+- id: meth.proportions.margin-of-error.margin-for-a-lead
+  title: "The Margin of Error of a Lead"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.discrete.linear-changes] }
+  subsection: "Margin of error"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590, synthesis: 1580 }
+  requiresCalculator: true
+  variants:
+    - { n: 1000, P: 53, p: '0.53', q: '0.47', l: '0.06', k: '0.03093391976835', K: '0.0309', m: '0.06186783953671', M: '0.0619' }
+    - { n: 800, P: 54, p: '0.54', q: '0.46', l: '0.08', k: '0.03453654533716', K: '0.0345', m: '0.06907309067431', M: '0.0691' }
+    - { n: 1200, P: 52, p: '0.52', q: '0.48', l: '0.04', k: '0.02826700257729', K: '0.0283', m: '0.05653400515457', M: '0.0565' }
+    - { n: 600, P: 55, p: '0.55', q: '0.45', l: '0.1', k: '0.03980705670527', K: '0.0398', m: '0.07961411341053', M: '0.0796' }
+  stem: |
+    In an election there are only two candidates, $A$ and $B$. In a random sample of {{n}} voters, {{P}}% support $A$ and the rest support $B$. The *lead* of $A$ is the proportion who support $A$ minus the proportion who support $B$. In the sample, the lead is ${{l}}$.
+  parts:
+    - id: a
+      prompt: Find the margin of error for the proportion who support $A$, at the 95% level.
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the margin of error for the *lead* of $A$, at the 95% level.
+      rating: 1590
+      answer: { type: numeric, key: '{{m}}', rounding: probability }
+  solution: |
+    **(a)** $E = 1.96\sqrt{\dfrac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{K}}$.
+
+    **(b)** Let $p$ be the proportion of all voters who support $A$. The others all support $B$, so the lead is
+    $$p - (1 - p) = 2p - 1.$$
+
+    The confidence interval $\hat{p} - E \le p \le \hat{p} + E$ becomes
+    $$(2\hat{p} - 1) - 2E \le 2p - 1 \le (2\hat{p} - 1) + 2E.$$
+
+    So the margin of error for the lead is $2E \approx {{M}}$. If the survey is wrong about $A$ by 1%, it is also wrong about $B$ by 1% in the other direction, so it is wrong about the lead by 2%.
+  verify: |
+    def answers(n, P, **rest):
+        p = Rational(P, 100)
+        e = sqrt(2)*erfinv(Rational(95, 100))*sqrt(p*(1 - p)/n)
+        lead = lambda v: v - (1 - v)
+        return {"a": N(e, 20), "b": N((lead(p + e) - lead(p - e))/2, 20)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.proportions.margin-of-error.two-margins-into-one
+  title: "Two Margins of Error Into One"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, calculation: 1640, synthesis: 1700 }
+  stem: |
+    Two independent random samples from the same population have sizes $m$ and $n$. They happen to have the same sample proportion, $\hat{p}$. At one confidence level, their margins of error are $E_1$ and $E_2$. The two samples are put together as one sample, with margin of error $E$ at the same level.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{1}{E^2} = \dfrac{1}{E_1^2} + \dfrac{1}{E_2^2}$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: same, description: "Says that the combined sample has size m + n and the same sample proportion", points: 1, dimension: reasoning }
+          - { id: subject, description: "Writes 1/E² for each sample as its size divided by the same constant, z²p̂(1 − p̂)", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the two to get (m + n) divided by the constant, which is 1/E²", points: 1, dimension: proof }
+    - id: b
+      prompt: Two samples with the same $\hat{p}$ have margins of error of $0.06$ and $0.08$. Find the margin of error when they are put together.
+      rating: 1620
+      answer: { type: numeric, key: '0.048', rounding: probability }
+  solution: |
+    **(a)** The successes in the two samples number $m\hat{p}$ and $n\hat{p}$. Together there are $(m + n)\hat{p}$ successes in $m + n$ people. So the combined sample also has the proportion $\hat{p}$.
+
+    Let $c = z^2\hat{p}(1 - \hat{p})$. This is the same for all three samples. Squaring $E_1 = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{m}}$ gives $E_1^2 = \dfrac{c}{m}$, so
+    $$\frac{1}{E_1^2} = \frac{m}{c}, \qquad \text{and in the same way} \qquad \frac{1}{E_2^2} = \frac{n}{c} \quad \text{and} \quad \frac{1}{E^2} = \frac{m + n}{c}.$$
+
+    Therefore
+    $$\frac{1}{E_1^2} + \frac{1}{E_2^2} = \frac{m}{c} + \frac{n}{c} = \frac{m + n}{c} = \frac{1}{E^2}.$$
+
+    **(b)** $\dfrac{1}{E^2} = \dfrac{1}{0.0036} + \dfrac{1}{0.0064} = \dfrac{0.0064 + 0.0036}{0.0036 \times 0.0064}$. So
+    $$E^2 = \frac{0.0036 \times 0.0064}{0.01}, \qquad E = \frac{0.06 \times 0.08}{0.1} = 0.048.$$
+  verify: |
+    def answers(**rest):
+        # sample sizes in the right ratio for these two margins, then one combined sample
+        c = symbols("c", positive=True)
+        m, n = c/Rational(6, 100)**2, c/Rational(8, 100)**2
+        return {"b": simplify(sqrt(c/(m + n)))}
+
+- id: meth.proportions.margin-of-error.when-is-more-worth-it
+  title: "How Large Should a Survey Be?"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Choosing a sample size"
+  rating: 1730
+  responseSkills: { calculation: 1670, reasoning: 1730, reading: 1690, synthesis: 1720 }
+  variants:
+    - { u: 5, L: '5\,000\,000', B: 5000000, n: 1000, s: '1\,000\,000', C: 10000, h: 5000 }
+    - { u: 8, L: '2\,000\,000', B: 2000000, n: 500, s: '250\,000', C: 8000, h: 4000 }
+    - { u: 10, L: '1\,600\,000', B: 1600000, n: 400, s: '160\,000', C: 8000, h: 4000 }
+    - { u: 4, L: '1\,440\,000', B: 1440000, n: 600, s: '360\,000', C: 4800, h: 2400 }
+  stem: |
+    A company will use a survey to plan a new product. Each person asked costs \${{u}}. But a poor estimate is also expensive: with a margin of error of $E$, the company expects to lose ${{L}}E^2$ dollars from bad planning.
+
+    The company takes $z = 2$ and $\hat{p} = 0.5$.
+  parts:
+    - id: a
+      prompt: Write the company's total expected cost, $C$ dollars (the survey and the bad planning), in terms of the sample size $n$.
+      rating: 1660
+      answer: { type: expression, key: '{{u}}n + \frac{ {{B}} }{n}', vars: { n: { domain: [100, 2000] } } }
+    - id: b
+      prompt: Find the sample size that makes the total cost as small as possible.
+      rating: 1730
+      answer: { type: numeric, key: '{{n}}' }
+    - id: c
+      prompt: Find the least total cost, in dollars.
+      rating: 1690
+      answer: { type: numeric, key: '{{C}}' }
+  solution: |
+    **(a)** $E = 2\sqrt{\dfrac{0.25}{n}}$, so $E^2 = 4 \times \dfrac{0.25}{n} = \dfrac{1}{n}$. The total cost is
+    $$C = {{u}}n + \frac{ {{L}} }{n}.$$
+
+    **(b)** $\dfrac{dC}{dn} = {{u}} - \dfrac{ {{L}} }{n^2}$. This is 0 when $n^2 = {{s}}$, so $n = {{n}}$. The second derivative, $\dfrac{2 \times {{L}} }{n^3}$, is positive for every $n > 0$. So this is the minimum.
+
+    **(c)** $C = {{h}} + {{h}} = {{C}}$ dollars. At the best size, the company spends exactly as much on the survey as it expects to lose from bad planning. Beyond this, asking more people costs more than it saves.
+  verify: |
+    def answers(u, B, **rest):
+        n = symbols("n", positive=True)
+        E = 2*sqrt(Rational(1, 4)/n)
+        C = u*n + B*E**2
+        s = solve(diff(C, n), n)
+        assert len(s) == 1
+        return {"a": simplify(C), "b": s[0], "c": C.subs(n, s[0])}
+
+- id: meth.proportions.margin-of-error.likely-to-show-a-majority
+  title: "A Survey Likely to Show a Majority"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.proportions.sample-proportions, meth.continuous.normal-probabilities] }
+  subsection: "Choosing a sample size"
+  rating: 1770
+  responseSkills: { calculation: 1700, reasoning: 1770, synthesis: 1760 }
+  requiresCalculator: true
+  variants:
+    - { P: 56, p: '0.56', m: 400, t: '0.9', k: '0.5489990996135', K: '0.5490', s: '0.0250', l: '0.67004448869042', L: '0.6700', y: '1.282', d: '0.06', r: '729.9', N: 730 }
+    - { P: 54, p: '0.54', m: 900, t: '0.8', k: '0.532666066409', K: '0.5327', s: '0.0167', l: '0.67004448869042', L: '0.6700', y: '0.842', d: '0.04', r: '1226.8', N: 1227 }
+    - { P: 58, p: '0.58', m: 225, t: '0.9', k: '0.565332132818', K: '0.5653', s: '0.0333', l: '0.67004448869042', L: '0.6700', y: '1.282', d: '0.08', r: '410.6', N: 411 }
+  stem: |
+    A politician believes that {{P}}% of voters agree with a plan, and wants a survey to show it. The survey *succeeds* if the whole 95% confidence interval is above $0.5$. Suppose that the politician is right, so $p = {{p}}$. The sample proportion is random, so the survey may fail even then.
+
+    To make things simpler, use $\dfrac{1}{2\sqrt{n}}$ for the standard deviation of $\hat{p}$ everywhere, both in the margin of error and in the distribution of $\hat{p}$.
+  parts:
+    - id: a
+      prompt: If $n = {{m}}$, how large must $\hat{p}$ be for the survey to succeed? Give your answer to 4 decimal places.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: If $n = {{m}}$, find the probability that the survey succeeds.
+      rating: 1700
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: How many voters must be asked for the survey to succeed with a probability of at least {{t}}?
+      rating: 1770
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** The lower end of the interval must be above $0.5$, so $\hat{p}$ must be more than one margin of error above $0.5$:
+    $$\hat{p} > 0.5 + \frac{1.96}{2\sqrt{ {{m}} }} \approx {{K}}.$$
+
+    **(b)** $\hat{p}$ is approximately normal with mean ${{p}}$ and standard deviation $\dfrac{1}{2\sqrt{ {{m}} }} \approx {{s}}$. So
+    $$P(\hat{p} > {{K}}) \approx {{L}}.$$
+
+    **(c)** We need $P\left(\hat{p} > 0.5 + \dfrac{1.96}{2\sqrt{n}}\right) \ge {{t}}$. For a normal distribution, the value with an area of ${{t}}$ above it is ${{y}}$ standard deviations below the mean. So the number in the bracket must be at least this far below ${{p}}$:
+    $$0.5 + \frac{1.96}{2\sqrt{n}} \le {{p}} - \frac{ {{y}} }{2\sqrt{n}}.$$
+
+    Collect the terms with $\sqrt{n}$:
+    $$\frac{1.96 + {{y}} }{2\sqrt{n}} \le {{d}}, \qquad \text{so} \qquad \sqrt{n} \ge \frac{1.96 + {{y}} }{2 \times {{d}} } \quad \text{and} \quad n \ge {{r}}\ldots$$
+    So {{N}} voters must be asked.
+  verify: |
+    def answers(P, m, t, **rest):
+        p, t = Rational(P, 100), Rational(str(t))
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        cut = lambda n: Rational(1, 2) + z/(2*sqrt(n))
+        win = lambda n: (1 + erf((p - cut(n))*2*sqrt(n)/sqrt(2)))/2
+        lo, hi = 1, 10**5
+        while lo < hi:
+            mid = (lo + hi)//2
+            if float(N(win(mid), 20)) >= float(t): hi = mid
+            else: lo = mid + 1
+        return {"a": N(cut(m), 20), "b": N(win(m), 20), "c": lo}
