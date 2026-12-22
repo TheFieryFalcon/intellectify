@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:57 UTC
+Claim: 2026-12-22 11:03 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -22,8 +22,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.continuous.normal-probabilities` | 40 | written |
 | `meth.proportions.sampling` | 15 | written |
 | `meth.proportions.sample-proportions` | 25 | written |
-| `meth.proportions.confidence-intervals` | 40 | todo |
-| `meth.proportions.margin-of-error` | 25 | todo |
+| `meth.proportions.confidence-intervals` | 40 | written |
+| `meth.proportions.margin-of-error` | 25 | written |
 
 Then, once every skill above is written or skipped:
 
@@ -47,3 +47,4 @@ Then, once every skill above is written or skipped:
 - `meth.proportions.confidence-intervals` (`no-faults-found`, `without-the-shortcut`, `sure-of-all-of-them`): Tier 5 questions about intervals made without the usual formula, or about ten intervals at once, with every idea explained in the question. The syllabus names only the usual interval. Decide whether to keep them.
 - `meth.proportions.margin-of-error` (`likely-to-show-a-majority`): finds the sample size for which a survey probably succeeds. The syllabus doesn't name it. Decide whether to keep it.
 - Checks: `%` works as a unit only in science answers, so questions here ask for "the percentage as a whole number". Should Methods answers accept "95%" too?
+- The logarithmic function Section Challenge (`tower-of-powers`, `leaning-tower-of-blocks`, `the-thirty-seven-percent-rule`, `never-enough-primes`): use the ideas of getting closer to a limit or growing past every number, each explained in the question. Decide whether to keep them.

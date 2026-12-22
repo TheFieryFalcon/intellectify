@@ -1,0 +1,657 @@
+# Section Challenge: The logarithmic function (4.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+# ─────────────── Green ───────────────
+- id: meth.logarithms.ch.multiplying-with-two-rulers
+  title: "Multiplying With Two Rulers"
+  pool: challenge
+  skills: { primary: meth.logarithms.log-scales, secondary: [meth.logarithms.log-laws] }
+  subsection: "Reading logarithmic scales"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, reading: 1540, synthesis: 1560 }
+  requiresCalculator: true
+  stem: |
+    Before calculators, engineers multiplied with two sliding rulers. On each ruler, the number $x$ (from 1 to 10) is marked at a distance of $25\log_{10} x$ cm from the left end. So 1 is at the left end and 10 is at the right end, 25 cm away.
+  parts:
+    - id: a
+      prompt: How far apart are the marks for 2 and 6? Give your answer in centimeters to 2 decimal places.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{25\ln 3}{\ln 10}', places: 2 }
+    - id: b
+      prompt: The second ruler is put under the first and moved right, until its mark for 1 is directly under the mark for $2.5$ on the first ruler. Which number on the first ruler is directly above the mark for $3.2$ on the second?
+      rating: 1550
+      answer: { type: numeric, key: '8' }
+    - id: c
+      prompt: Two marks on the same ruler are exactly 10 cm apart. The larger number is how many times the smaller one? Give your answer to 2 decimal places.
+      rating: 1570
+      answer: { type: numeric, key: '10^{0.4}', places: 2 }
+  solution: |
+    **(a)** The distance is $25\log_{10} 6 - 25\log_{10} 2 = 25\log_{10} \dfrac{6}{2} = 25\log_{10} 3 \approx 11.93$ cm.
+
+    **(b)** The mark for $3.2$ is $25\log_{10} 3.2$ cm from the left end of the second ruler. That end is $25\log_{10} 2.5$ cm from the left end of the first ruler. So the number $x$ directly above it has
+    $$25\log_{10} x = 25\log_{10} 2.5 + 25\log_{10} 3.2 = 25\log_{10}(2.5 \times 3.2).$$
+    So $x = 2.5 \times 3.2 = 8$. Adding the lengths multiplies the numbers. This is how the rulers work.
+
+    **(c)** If the numbers are $x$ and $rx$, the distance between them is $25\log_{10} r$, whatever $x$ is. So $\log_{10} r = \dfrac{10}{25} = 0.4$ and $r = 10^{0.4} \approx 2.51$.
+  verify: |
+    def answers(**rest):
+        pos = lambda x: 25*log(x)/log(10)
+        above = 10**((pos(Rational(5, 2)) + pos(Rational(16, 5)))/25)
+        return {"a": N(pos(Integer(6)) - pos(Integer(2)), 20), "b": nsimplify(round(float(N(above)), 9)), "c": N(10**Rational(10, 25), 20)}
+
+- id: meth.logarithms.ch.curve-and-its-mirror-image
+  title: "A Logarithm and Its Mirror Image"
+  pool: challenge
+  skills: { primary: meth.logarithms.log-graphs, secondary: [meth.logarithms.ln-calculus, meth.integrals.areas] }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600, synthesis: 1590 }
+  stem: |
+    Let $c > 1$ be a constant. The graph of $y = \ln(c - x)$ is the reflection of the graph of $y = \ln x$ in a vertical line.
+  parts:
+    - id: a
+      prompt: The two graphs cross once. For which value of $c$ do they cross at right angles?
+      rating: 1580
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: Now let $c = 2e$. Find the area of the region enclosed by the two graphs and the $x$-axis. You may use the fact that the derivative of $x\ln x - x$ is $\ln x$.
+      rating: 1600
+      answer: { type: numeric, key: '2' }
+  solution: |
+    The graphs cross when $x = c - x$, so at $x = \dfrac{c}{2}$. This is the line of reflection.
+
+    **(a)** The gradients are $\dfrac{1}{x}$ and $-\dfrac{1}{c - x}$. At $x = \dfrac{c}{2}$ they are $\dfrac{2}{c}$ and $-\dfrac{2}{c}$. The graphs cross at right angles when the product of the gradients is $-1$:
+    $$-\frac{4}{c^2} = -1, \qquad \text{so} \qquad c = 2.$$
+
+    **(b)** The graphs cross at $x = e$, at a height of $\ln e = 1$. The first graph leaves the $x$-axis at $x = 1$, and the second comes back to it at $x = 2e - 1$. The region is symmetrical about the line $x = e$, so its area is
+    $$2\int_1^e \ln x\,dx = 2\left[x\ln x - x\right]_1^e = 2\left((e - e) - (0 - 1)\right) = 2.$$
+  verify: |
+    def answers(**rest):
+        x, c = symbols("x c", positive=True)
+        f, g = log(x), log(c - x)
+        s = solve((diff(f, x)*diff(g, x)).subs(x, c/2) + 1, c)
+        area = integrate(log(x), (x, 1, E)) + integrate(log(x), (x, 1, E))
+        num = N(Integral(log(x), (x, 1, E))) + N(Integral(log(2*E - x), (x, E, 2*E - 1)))
+        assert abs(num - N(area)) < 1e-9
+        return {"a": s[0], "b": simplify(area)}
+
+- id: meth.logarithms.ch.when-did-the-pie-come-out
+  title: "When Did the Pie Come Out of the Oven?"
+  pool: challenge
+  skills: { primary: meth.logarithms.natural-log, secondary: [meth.logarithms.log-models, meth.further-differentiation.exponential-derivatives] }
+  subsection: "Solving with ln"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1620, reading: 1590, synthesis: 1610 }
+  requiresCalculator: true
+  stem: |
+    A pie comes out of an oven at 180°C, and is left to cool in a kitchen at 20°C. The difference between its temperature and the kitchen's is modeled by $D = 160e^{-kt}$, where $t$ is in minutes since it came out, and $k$ is a constant.
+
+    Nobody noticed the time when it came out. At 3:00 pm the pie is at 100°C, and at 3:10 pm it is at 80°C.
+  parts:
+    - id: a
+      prompt: Find the exact value of $k$.
+      rating: 1570
+      answer: { type: numeric, key: '\frac{1}{10}\ln\left(\frac{4}{3}\right)', form: [exact] }
+    - id: b
+      prompt: How many minutes before 3:00 pm did the pie come out of the oven? Give your answer to 2 decimal places.
+      rating: 1620
+      answer: { type: numeric, key: '\frac{10\ln 2}{\ln\left(\frac{4}{3}\right)}', places: 2 }
+  solution: |
+    **(a)** The difference is $100 - 20 = 80$ at 3:00 pm, and $80 - 20 = 60$ at 3:10 pm. We don't know $t$ at either time, but we know that they are 10 minutes apart. In 10 minutes $D$ is multiplied by $e^{-10k}$, wherever the 10 minutes start:
+    $$e^{-10k} = \frac{60}{80} = \frac{3}{4}, \qquad \text{so} \qquad 10k = \ln\frac{4}{3} \quad \text{and} \quad k = \frac{1}{10}\ln\frac{4}{3}.$$
+
+    **(b)** At 3:00 pm the difference had fallen from 160 to 80. So $e^{-kt} = \dfrac{1}{2}$ and $kt = \ln 2$:
+    $$t = \frac{\ln 2}{k} = \frac{10\ln 2}{\ln\frac{4}{3} } \approx 24.09 \text{ minutes}.$$
+  verify: |
+    def answers(**rest):
+        k, t = symbols("k t", positive=True)
+        ks = solve(exp(-10*k) - Rational(60, 80), k)[0]
+        ts = solve(160*exp(-ks*t) - 80, t)[0]
+        return {"a": log(Rational(4, 3))/10 if abs(N(ks - log(Rational(4, 3))/10)) < 1e-12 else ks, "b": N(ts, 20)}
+
+- id: meth.logarithms.ch.variable-in-the-base
+  title: "When the Base Is the Variable"
+  pool: challenge
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.logarithms.log-laws, meth.further-differentiation.chain-rule] }
+  subsection: "The derivative of ln x"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, synthesis: 1630 }
+  stem: |
+    For $x > 1$, let $y = \log_x 2$. So $y$ is the index that changes $x$ into 2.
+  parts:
+    - id: a
+      prompt: Write $y$ in terms of $\ln x$.
+      rating: 1560
+      answer: { type: expression, key: '\frac{\ln 2}{\ln x}', vars: { x: { domain: [1.5, 8] } } }
+    - id: b
+      prompt: Find the exact gradient of the curve $y = \log_x 2$ at $x = 2$.
+      rating: 1620
+      answer: { type: numeric, key: '-\frac{1}{2\ln 2}', form: [exact] }
+    - id: c
+      prompt: The curve $y = \log_x 2$ crosses the curve $y = \log_2 x$ at one point with $x > 1$. Find the product of the gradients of the two curves at this point. Give an exact answer.
+      rating: 1640
+      answer: { type: numeric, key: '-\frac{1}{4(\ln 2)^2}', form: [exact] }
+  solution: |
+    **(a)** $y = \log_x 2$ means that $x^y = 2$. Take $\ln$ of both sides: $y\ln x = \ln 2$, so $y = \dfrac{\ln 2}{\ln x}$.
+
+    **(b)** Write $y = \ln 2 \times (\ln x)^{-1}$. By the chain rule,
+    $$\frac{dy}{dx} = -\ln 2 \times (\ln x)^{-2} \times \frac{1}{x} = -\frac{\ln 2}{x(\ln x)^2}.$$
+    At $x = 2$ this is $-\dfrac{\ln 2}{2(\ln 2)^2} = -\dfrac{1}{2\ln 2}$.
+
+    **(c)** In the same way, $\log_2 x = \dfrac{\ln x}{\ln 2}$. The curves cross when $\dfrac{\ln 2}{\ln x} = \dfrac{\ln x}{\ln 2}$, so when $(\ln x)^2 = (\ln 2)^2$. For $x > 1$, $\ln x$ is positive, so $x = 2$.
+
+    The gradient of $y = \log_2 x$ is $\dfrac{1}{x\ln 2}$, which is $\dfrac{1}{2\ln 2}$ at $x = 2$. The product is
+    $$-\frac{1}{2\ln 2} \times \frac{1}{2\ln 2} = -\frac{1}{4(\ln 2)^2}.$$
+  verify: |
+    def answers(**rest):
+        x = symbols("x", positive=True)
+        y, w = log(2)/log(x), log(x)/log(2)
+        assert simplify((x**y).subs(x, 5) - 2) == 0 or abs(N((x**y).subs(x, 5)) - 2) < 1e-12
+        g = simplify(diff(y, x).subs(x, 2))
+        return {"a": y, "b": g, "c": simplify(g*diff(w, x).subs(x, 2))}
+
+- id: meth.logarithms.ch.fifths-and-octaves
+  title: "Why a Piano Is Never Quite in Tune"
+  pool: challenge
+  skills: { primary: meth.logarithms.log-models, secondary: [meth.logarithms.log-laws, meth.logarithms.log-scales] }
+  subsection: "Logarithmic models"
+  rating: 1660
+  responseSkills: { calculation: 1600, reasoning: 1650, proof: 1660, synthesis: 1650 }
+  requiresCalculator: true
+  stem: |
+    Each key on a piano has a frequency $2^{\frac{1}{12}}$ times that of the key just before it. So 12 steps up the keyboard double the frequency. This is called an *octave*.
+
+    Two notes sound best together when their frequencies are in a simple ratio, such as $3 : 2$. This is called a *perfect fifth*.
+  parts:
+    - id: a
+      prompt: 'How many steps would make a frequency ratio of exactly $3 : 2$? Give your answer to 2 decimal places.'
+      rating: 1560
+      answer: { type: numeric, key: '\frac{12\ln 1.5}{\ln 2}', places: 2 }
+    - id: b
+      prompt: Twelve perfect fifths, one after another, are very close to a whole number of octaves. How many octaves?
+      rating: 1580
+      answer: { type: numeric, key: '7' }
+    - id: c
+      prompt: Prove that no number of perfect fifths, one after another, is *exactly* a whole number of octaves.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: equation, description: "Supposes that m fifths make n octaves and writes (3/2)^m = 2^n for positive whole numbers m and n", points: 1, dimension: proof }
+          - { id: rearrange, description: "Rearranges to 3^m = 2^(m+n)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Says that the left side is odd and the right side is even, which is a contradiction", points: 1, dimension: proof }
+  solution: |
+    **(a)** We need $\left(2^{\frac{1}{12} }\right)^s = 1.5$, which is $2^{\frac{s}{12} } = 1.5$. So
+    $$\frac{s}{12} = \log_2 1.5, \qquad s = 12\log_2 1.5 = \frac{12\ln 1.5}{\ln 2} \approx 7.02.$$
+    So 7 keys up is very nearly a perfect fifth, but not exactly.
+
+    **(b)** Twelve fifths are $12 \times 7.0196 \approx 84.23$ steps. Since $84 = 7 \times 12$, this is very close to 7 octaves.
+
+    **(c)** Suppose that $m$ perfect fifths make exactly $n$ octaves, where $m$ and $n$ are positive whole numbers. Then
+    $$\left(\frac{3}{2}\right)^m = 2^n, \qquad \text{so} \qquad 3^m = 2^n \times 2^m = 2^{m+n}.$$
+    A product of 3s is odd, so the left side is odd. The right side is even. This is a contradiction, so it can never happen.
+
+    (So no piano can have perfect fifths and perfect octaves at the same time. Every tuning is a compromise.)
+  verify: |
+    def answers(**rest):
+        s = 12*log(Rational(3, 2))/log(2)
+        return {"a": N(s, 20), "b": int(round(float(N(12*s/12))))}
+
+- id: meth.logarithms.ch.powers-of-two-and-three
+  title: "The Powers of 3 Among the Powers of 2"
+  pool: challenge
+  skills: { primary: meth.logarithms.log-equations, secondary: [meth.logarithms.log-laws] }
+  subsection: "Index equations"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1680, synthesis: 1670 }
+  requiresCalculator: true
+  stem: |
+    The powers of 2 and of 3 are mixed together on the number line: $2, 3, 4, 8, 9, 16, 27, 32, \dots$ A calculator can't show numbers such as $2^{1000}$ in full, but logarithms can still compare them.
+  parts:
+    - id: a
+      prompt: How many of the powers of 2 are between $3^{10}$ and $3^{20}$?
+      rating: 1600
+      answer: { type: numeric, key: '16' }
+    - id: b
+      prompt: How many of the powers $3^1, 3^2, 3^3, \dots$ are less than $2^{1000}$?
+      rating: 1620
+      answer: { type: numeric, key: '630' }
+    - id: c
+      prompt: Look at the 999 gaps between neighbors in the list $2^1, 2^2, 2^3, \dots, 2^{1000}$. How many of the gaps have *no* power of 3 in them?
+      rating: 1680
+      answer: { type: numeric, key: '369' }
+  solution: |
+    **(a)** $3^{10} < 2^n < 3^{20}$. Take logarithms to base 2: $10\log_2 3 < n < 20\log_2 3$, which is $15.84\ldots < n < 31.69\ldots$ So $n$ goes from 16 to 31, which is 16 powers.
+
+    **(b)** $3^m < 2^{1000}$ when $m < 1000\log_3 2 = 1000 \times \dfrac{\log_{10} 2}{\log_{10} 3} \approx 630.9$. So $m$ goes from 1 to 630, which is 630 powers.
+
+    **(c)** The numbers at the two ends of a gap are $2^n$ and $2^{n+1}$, and the second is only 2 times the first. Neighboring powers of 3 are 3 times apart. So no gap can have two powers of 3 in it.
+
+    All of the 630 powers of 3 in part (b) are greater than $2^1$ and less than $2^{1000}$, and none of them is a power of 2. So each is in one of the gaps, and they are all in different gaps. That fills 630 gaps, and $999 - 630 = 369$ gaps have no power of 3.
+  verify: |
+    def answers(**rest):
+        a = sum(1 for n in range(1, 60) if 3**10 < 2**n < 3**20)
+        b = 0
+        while 3**(b + 1) < 2**1000: b += 1
+        P = {3**m for m in range(1, b + 1)}
+        full = {p.bit_length() for p in P}
+        return {"a": a, "b": b, "c": 999 - len(full)}
+
+# ─────────────── Yellow ───────────────
+- id: meth.logarithms.ch.leaning-tower-of-blocks
+  title: "How Far Can a Pile of Blocks Lean?"
+  pool: challenge
+  skills: { primary: meth.logarithms.ln-problems, secondary: [meth.integrals.area-sums, meth.logarithms.ln-calculus] }
+  subsection: "Areas with 1/x"
+  rating: 1725
+  responseSkills: { calculation: 1660, reasoning: 1720, proof: 1725, synthesis: 1715 }
+  requiresCalculator: true
+  stem: |
+    Equal blocks are piled at the edge of a table, each one sticking out a little farther than the one below it. It can be shown that a pile of $n$ blocks can stick out past the edge by $\dfrac{1}{2}S_n$ block lengths without falling, where
+    $$S_n = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n}.$$
+  parts:
+    - id: a
+      prompt: By drawing rectangles of width 1 with the curve $y = \dfrac{1}{x}$, prove that $S_n > \ln(n + 1)$.
+      marks: 3
+      rating: 1725
+      rubric:
+        criteria:
+          - { id: rectangles, description: "Uses rectangles on the intervals from 1 to 2, from 2 to 3, up to n to n + 1, with heights 1, 1/2, …, 1/n, whose total area is Sₙ", points: 1, dimension: reasoning }
+          - { id: above, description: "Says that each rectangle goes above the curve, because 1/x is decreasing and the height is taken at the left end", points: 1, dimension: reasoning }
+          - { id: area, description: "Compares with the area under the curve from 1 to n + 1, which is ln(n + 1), to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) to find the smallest number of blocks for which $\ln(n + 1)$ *guarantees* that the pile can stick out by at least 3 block lengths.
+      rating: 1640
+      answer: { type: numeric, key: '403' }
+    - id: c
+      prompt: Is there a limit to how far a pile can stick out? Explain.
+      marks: 1
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: no-limit, description: "Says that there is no limit, because ln(n + 1) grows past every number as n increases, and half of Sₙ is greater than half of it", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Draw rectangles with width 1 on the intervals from 1 to 2, from 2 to 3, and so on up to the interval from $n$ to $n + 1$. Take the height of each at its left end: $1, \dfrac{1}{2}, \dfrac{1}{3}, \dots, \dfrac{1}{n}$. Their total area is $S_n$.
+
+    The curve $y = \dfrac{1}{x}$ is decreasing, so its highest point in each interval is at the left end. So the rectangles cover the whole region under the curve, with some area to spare. Therefore
+    $$S_n > \int_1^{n+1} \frac{1}{x}\,dx = \left[\ln x\right]_1^{n+1} = \ln(n + 1).$$
+
+    **(b)** To stick out by 3 block lengths we need $\dfrac{1}{2}S_n \ge 3$, so $S_n \ge 6$. This is certain if $\ln(n + 1) \ge 6$, which is $n + 1 \ge e^6 \approx 403.4$. So $n \ge 402.4\ldots$, and 403 blocks are enough.
+
+    **(c)** There is no limit. $\ln(n + 1)$ grows past every number, if $n$ is large enough. $\dfrac{1}{2}S_n$ is more than half of it, so it grows past every number too. But the pile gets very tall: each extra block length needs more than 7 times as many blocks.
+  verify: |
+    def answers(**rest):
+        n = int(ceiling(N(exp(6) - 1, 20)))
+        S = sum(1.0/k for k in range(1, n + 1))
+        assert S > 6 and S > float(N(log(n + 1)))
+        return {"b": n}
+
+- id: meth.logarithms.ch.which-power-is-larger
+  title: "Swapping the Base and the Index"
+  pool: challenge
+  skills: { primary: meth.logarithms.ln-problems, secondary: [meth.logarithms.natural-log, meth.further-differentiation.product-quotient] }
+  subsection: "Stationary points with ln"
+  rating: 1750
+  responseSkills: { proof: 1750, reasoning: 1740, synthesis: 1740 }
+  stem: |
+    $2^3$ is less than $3^2$, but $3^4$ is greater than $4^3$. Let $f(x) = \dfrac{\ln x}{x}$ for $x > 0$.
+  parts:
+    - id: a
+      prompt: Prove that $f$ is increasing for $0 < x < e$ and decreasing for $x > e$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds that f′(x) = (1 − ln x)/x²", points: 1, dimension: reasoning }
+          - { id: signs, description: "Uses the sign of 1 − ln x on each side of x = e to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that if $e \le a < b$, then $a^b > b^a$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: decreasing, description: "Uses part (a) to say that ln a / a > ln b / b", points: 1, dimension: reasoning }
+          - { id: powers, description: "Multiplies by ab and uses the laws of logarithms to get ln(a^b) > ln(b^a), and so a^b > b^a", points: 1, dimension: proof }
+    - id: c
+      prompt: Find all pairs of positive whole numbers $a < b$ with $a^b = b^a$, and prove that there are no others.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: sides, description: "Shows that a must be less than e, so a is 1 or 2, e.g. because part (b) rules out a ≥ 3", points: 1, dimension: proof }
+          - { id: one, description: "Rules out a = 1, since 1^b = 1 but b^1 = b > 1", points: 1, dimension: reasoning }
+          - { id: two, description: "Shows that a = 2 gives only b = 4, e.g. because f(4) = f(2), f is decreasing for x > e, and b = 3 fails", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the quotient rule,
+    $$f'(x) = \frac{\frac{1}{x} \times x - \ln x}{x^2} = \frac{1 - \ln x}{x^2}.$$
+    The bottom is positive. If $0 < x < e$ then $\ln x < 1$, so $f'(x) > 0$ and $f$ is increasing. If $x > e$ then $\ln x > 1$, so $f'(x) < 0$ and $f$ is decreasing.
+
+    **(b)** $f$ is decreasing from $x = e$ onward, so $f(a) > f(b)$:
+    $$\frac{\ln a}{a} > \frac{\ln b}{b}.$$
+    Multiply by $ab$, which is positive: $b\ln a > a\ln b$. By the power law, $\ln(a^b) > \ln(b^a)$. Since $\ln$ is an increasing function, $a^b > b^a$.
+
+    **(c)** If $a \ge 3$, then $a > e$, and part (b) says that $a^b > b^a$. So they can't be equal, and $a$ must be 1 or 2.
+
+    - If $a = 1$, then $a^b = 1$ and $b^a = b > 1$. They aren't equal.
+    - If $a = 2$, then $b \ge 3 > e$. We need $f(b) = f(2)$. Since $2^4 = 16 = 4^2$, $b = 4$ works, so $f(4) = f(2)$. But $f$ is decreasing for $x > e$, so it can't have the same value at any other $b > e$.
+
+    So the only pair is $a = 2$, $b = 4$.
+
+- id: meth.logarithms.ch.the-thirty-seven-percent-rule
+  title: "Look at 37%, Then Choose"
+  pool: challenge
+  skills: { primary: meth.logarithms.ln-problems, secondary: [meth.logarithms.ln-calculus, meth.discrete.random-variables] }
+  subsection: "Stationary points with ln"
+  rating: 1780
+  responseSkills: { calculation: 1710, reasoning: 1780, synthesis: 1770 }
+  stem: |
+    You are looking for a flat, and $n$ flats will be shown to you one at a time, in a random order. You must take or refuse each one at once. You want the *best* of all of them.
+
+    **The plan:** refuse the first $r$ flats, whatever they are like. Then take the first flat that is better than all of those. It can be shown that the probability of getting the best flat is
+    $$P = \frac{r}{n}\left(\frac{1}{r} + \frac{1}{r + 1} + \dots + \frac{1}{n - 1}\right).$$
+  parts:
+    - id: a
+      prompt: Suppose that $n$ and $r$ are large, and let $x = \dfrac{r}{n}$. By comparing the sum in the bracket with an area under $y = \dfrac{1}{t}$, explain why $P$ is close to $-x\ln x$.
+      marks: 3
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: strips, description: "Reads the sum as the total area of rectangles with width 1 and heights 1/r, 1/(r + 1), …, 1/(n − 1)", points: 1, dimension: reasoning }
+          - { id: area, description: "Says that this is close to the area under y = 1/t from t = r to t = n, which is ln n − ln r = ln(n/r)", points: 1, dimension: reasoning }
+          - { id: substitute, description: "Uses n/r = 1/x to get P close to x ln(1/x) = −x ln x", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Find the exact value of $x$ that makes $-x\ln x$ greatest.
+      rating: 1640
+      answer: { type: numeric, key: '\frac{1}{e}', form: [exact] }
+    - id: c
+      prompt: If you use the best value of $r$, what number is the probability of getting the best flat close to? Give an exact answer.
+      rating: 1660
+      answer: { type: numeric, key: '\frac{1}{e}', form: [exact] }
+  solution: |
+    **(a)** Draw rectangles with width 1 on the intervals from $r$ to $r + 1$, from $r + 1$ to $r + 2$, and so on up to the interval from $n - 1$ to $n$. Take each height from the curve $y = \dfrac{1}{t}$ at the left end. Their total area is the sum in the bracket.
+
+    When $r$ is large, the curve is almost flat across each strip. So the total is close to the area under the curve:
+    $$\int_r^n \frac{1}{t}\,dt = \ln n - \ln r = \ln\frac{n}{r} = \ln\frac{1}{x} = -\ln x.$$
+    Then $P$ is close to $x \times (-\ln x) = -x\ln x$.
+
+    **(b)** By the product rule, the derivative of $-x\ln x$ is $-\ln x - x \times \dfrac{1}{x} = -\ln x - 1$. This is 0 when $\ln x = -1$, so when $x = e^{-1} = \dfrac{1}{e}$. The derivative is positive for smaller $x$ and negative for larger $x$, so this is the greatest value.
+
+    **(c)** At $x = \dfrac{1}{e}$, $-x\ln x = -\dfrac{1}{e} \times (-1) = \dfrac{1}{e} \approx 0.37$.
+
+    So look at the first 37% of the flats without taking any. Then take the next one that beats them all. You get the very best flat about 37% of the time, even out of thousands.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", positive=True)
+        g = -x*log(x)
+        s = solve(diff(g, x), x)[0]
+        n = 2000
+        P = lambda r: r/n*sum(1.0/k for k in range(r, n))
+        best = max(range(600, 900), key=P)
+        assert abs(best/n - float(N(s))) < 0.002 and abs(P(best) - float(N(g.subs(x, s)))) < 0.002
+        return {"b": s, "c": simplify(g.subs(x, s))}
+
+- id: meth.logarithms.ch.product-and-the-mean
+  title: "The Greatest Product With a Fixed Sum"
+  pool: challenge
+  skills: { primary: meth.logarithms.natural-log, secondary: [meth.logarithms.log-laws, meth.logarithms.ln-problems] }
+  subsection: "Solving with ln"
+  rating: 1805
+  responseSkills: { calculation: 1720, reasoning: 1800, proof: 1805, synthesis: 1795 }
+  stem: |
+    You may use this fact: $\ln x \le x - 1$ for every $x > 0$, and the two sides are equal only when $x = 1$.
+
+    Let $a_1, a_2, \dots, a_n$ be positive numbers with mean $m$, so $a_1 + a_2 + \dots + a_n = nm$.
+  parts:
+    - id: a
+      prompt: Use the fact with $x = \dfrac{a_1}{m}$, then with $x = \dfrac{a_2}{m}$, and so on, to prove that $a_1 \times a_2 \times \dots \times a_n \le m^n$.
+      marks: 4
+      rating: 1805
+      rubric:
+        criteria:
+          - { id: add, description: "Adds the n inequalities ln(aᵢ/m) ≤ aᵢ/m − 1", points: 1, dimension: reasoning }
+          - { id: right, description: "Shows that the right side adds up to nm/m − n = 0", points: 1, dimension: reasoning }
+          - { id: left, description: "Uses the laws of logarithms to write the left side as ln(a₁a₂…aₙ/mⁿ)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the fraction is at most 1, so the product is at most mⁿ", points: 1, dimension: proof }
+    - id: b
+      prompt: Four positive numbers add up to 20. What is the greatest possible value of their product?
+      rating: 1600
+      answer: { type: numeric, key: '625' }
+  solution: |
+    **(a)** The fact gives $n$ inequalities:
+    $$\ln\frac{a_1}{m} \le \frac{a_1}{m} - 1, \qquad \ln\frac{a_2}{m} \le \frac{a_2}{m} - 1, \qquad \dots, \qquad \ln\frac{a_n}{m} \le \frac{a_n}{m} - 1.$$
+
+    Add them all. The right side is
+    $$\frac{a_1 + a_2 + \dots + a_n}{m} - n = \frac{nm}{m} - n = 0.$$
+
+    On the left, adding logarithms multiplies the numbers:
+    $$\ln\left(\frac{a_1}{m} \times \frac{a_2}{m} \times \dots \times \frac{a_n}{m}\right) = \ln\left(\frac{a_1a_2 \dots a_n}{m^n}\right).$$
+
+    So this logarithm is at most 0. A number whose logarithm is at most 0 is at most 1. Therefore $\dfrac{a_1a_2 \dots a_n}{m^n} \le 1$, and $a_1a_2 \dots a_n \le m^n$.
+
+    **(b)** The mean is $m = 5$, so the product is at most $5^4 = 625$. Four 5s add to 20 and have this product, so the greatest value is 625.
+  verify: |
+    def answers(**rest):
+        best = 0
+        for a in range(1, 18):
+            for b in range(1, 19 - a):
+                for c in range(1, 20 - a - b):
+                    best = max(best, a*b*c*(20 - a - b - c))
+        assert best == Rational(20, 4)**4
+        return {"b": Rational(20, 4)**4}
+
+- id: meth.logarithms.ch.digits-of-a-factorial
+  title: "How Long Is 100 Factorial?"
+  pool: challenge
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.integrals.area-sums, meth.logarithms.log-laws] }
+  subsection: "The derivative of ln x"
+  rating: 1835
+  responseSkills: { proof: 1835, reasoning: 1825, synthesis: 1825 }
+  requiresCalculator: true
+  stem: |
+    $n!$ means $1 \times 2 \times 3 \times \dots \times n$. For example, $4! = 24$. How many digits does $100!$ have?
+  parts:
+    - id: a
+      prompt: Show that the derivative of $x\ln x - x$ is $\ln x$, and use this to find $\displaystyle\int_1^n \ln x\,dx$ in terms of $n$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates x ln x − x with the product rule to get ln x", points: 1, dimension: reasoning }
+          - { id: integral, description: "Finds that the integral is n ln n − n + 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: By comparing rectangles of width 1 with the area under $y = \ln x$, prove that $\ln(n!) \ge n\ln n - n + 1$.
+      marks: 3
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: sum, description: "Writes ln(n!) as ln 1 + ln 2 + … + ln n = ln 2 + … + ln n", points: 1, dimension: reasoning }
+          - { id: rectangles, description: "Reads this as the area of rectangles on the intervals from 1 to n, each with its height at the right end", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that the rectangles cover the region under the curve because ln x is increasing, and uses part (a) to conclude", points: 1, dimension: proof }
+    - id: c
+      prompt: Use part (b) to prove that $100!$ has at least 158 digits.
+      marks: 2
+      rating: 1835
+      rubric:
+        criteria:
+          - { id: convert, description: "Divides by ln 10 to get log₁₀(100!) ≥ (100 ln 100 − 99)/ln 10, which is about 157.005", points: 1, dimension: reasoning }
+          - { id: digits, description: "Concludes that 100! is greater than 10^157, the smallest number with 158 digits", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule, the derivative of $x\ln x - x$ is $\ln x + x \times \dfrac{1}{x} - 1 = \ln x$. So
+    $$\int_1^n \ln x\,dx = \left[x\ln x - x\right]_1^n = (n\ln n - n) - (0 - 1) = n\ln n - n + 1.$$
+
+    **(b)** By the product law, and since $\ln 1 = 0$,
+    $$\ln(n!) = \ln 1 + \ln 2 + \dots + \ln n = \ln 2 + \ln 3 + \dots + \ln n.$$
+
+    Draw rectangles with width 1 on the intervals from 1 to 2, from 2 to 3, and so on up to the interval from $n - 1$ to $n$. Take each height at the *right* end: $\ln 2, \ln 3, \dots, \ln n$. Their total area is $\ln(n!)$.
+
+    $\ln x$ is increasing, so in each interval the curve is highest at the right end. So the rectangles cover the whole region under the curve from 1 to $n$. Therefore
+    $$\ln(n!) \ge \int_1^n \ln x\,dx = n\ln n - n + 1.$$
+
+    **(c)** Put $n = 100$: $\ln(100!) \ge 100\ln 100 - 99$. For any positive number $N$, $\log_{10} N = \dfrac{\ln N}{\ln 10}$. So
+    $$\log_{10}(100!) \ge \frac{100\ln 100 - 99}{\ln 10} = 200 - \frac{99}{\ln 10} \approx 157.005.$$
+
+    So $100! > 10^{157}$. The number $10^{157}$ is a 1 followed by 157 zeros, which has 158 digits. So $100!$ has at least 158 digits.
+
+    (It has exactly 158. The estimate is very good.)
+
+# ─────────────── Red ───────────────
+- id: meth.logarithms.ch.just-touching-the-mirror
+  title: "The Base for Which They Just Touch"
+  pool: challenge
+  skills: { primary: meth.logarithms.log-graphs, secondary: [meth.logarithms.natural-log, meth.further-differentiation.exponential-derivatives] }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1860
+  responseSkills: { calculation: 1790, reasoning: 1860, synthesis: 1850 }
+  stem: |
+    Let $a > 1$. The graphs of $y = a^x$ and $y = \log_a x$ are reflections of each other in the line $y = x$. If $a$ is close to 1, the graphs meet twice. If $a$ is large, they don't meet at all. In between, there is one value of $a$ for which they just touch.
+
+    You may use the fact that when $a > 1$, the graphs can only meet on the line $y = x$. So when they just touch, the line $y = x$ is a tangent to both.
+  parts:
+    - id: a
+      prompt: Write $a^x$ in the form $e^{kx}$, and find the $x$-coordinate of the point where the graphs touch. Give an exact answer.
+      rating: 1840
+      answer: { type: numeric, key: 'e', form: [exact] }
+    - id: b
+      prompt: Find the value of $a$ for which the graphs touch. Give an exact answer.
+      rating: 1860
+      answer: { type: numeric, key: 'e^{\frac{1}{e}}', form: [exact] }
+    - id: c
+      prompt: How many times do the graphs meet when $a = 1.4$?
+      rating: 1700
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** $a = e^{\ln a}$, so $a^x = e^{kx}$ with $k = \ln a$.
+
+    At the point where the graphs touch, two things are true. The point is on $y = x$, so $e^{kx} = x$. Also, the curve has the same gradient as the line $y = x$ there, which is 1. The derivative of $e^{kx}$ is $ke^{kx}$, so $ke^{kx} = 1$.
+
+    Put the first into the second: $kx = 1$. Then $e^{kx} = e^1 = e$, and the first equation says that $x = e$.
+
+    **(b)** $k = \dfrac{1}{x} = \dfrac{1}{e}$. Since $k = \ln a$, $a = e^{\frac{1}{e} } \approx 1.44$.
+
+    **(c)** $1.4$ is less than $e^{\frac{1}{e} } \approx 1.44$. As $a$ gets smaller, the graph of $y = a^x$ moves down for $x > 0$. So for $a = 1.4$ it goes below the line $y = x$ and comes back above it. The graphs meet twice.
+  verify: |
+    def answers(**rest):
+        x, k = symbols("x k", positive=True)
+        # touching: e^(kx) = x and k e^(kx) = 1
+        ks = 1/x
+        xs = solve(exp(ks*x) - x, x)
+        assert xs == [E]
+        a = exp(1/xs[0])
+        from math import exp as ex, log as ln
+        d = [1.4**(0.5 + i*0.01) - (0.5 + i*0.01) for i in range(2000)]
+        n = sum(1 for u, v in zip(d, d[1:]) if u*v < 0)
+        return {"a": xs[0], "b": a, "c": n}
+
+- id: meth.logarithms.ch.tower-of-powers
+  title: "A Tower of Powers That Never Ends"
+  pool: challenge
+  skills: { primary: meth.logarithms.ln-problems, secondary: [meth.logarithms.log-equations, meth.exponentials.exponential-graphs] }
+  subsection: "Stationary points with ln"
+  rating: 1885
+  responseSkills: { calculation: 1790, reasoning: 1880, proof: 1885, synthesis: 1875 }
+  stem: |
+    Let $a > 1$. Start with $t_1 = a$, and let each new number be $a$ to the power of the last one:
+    $$t_2 = a^{t_1}, \qquad t_3 = a^{t_2}, \qquad t_4 = a^{t_3}, \qquad \dots$$
+    So $t_3$ is a tower of three $a$s. The numbers always increase. For some values of $a$ they get closer and closer to a number $L$, and then $L = a^L$. For other values of $a$ they grow without limit.
+  parts:
+    - id: a
+      prompt: Let $a = \sqrt{2}$. Prove that if $t < 2$, then $\left(\sqrt{2}\right)^t < 2$. Explain why every number in this list is less than 2.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: step, description: "Says that (√2)^t increases with t, so for t < 2 it is less than (√2)² = 2", points: 1, dimension: reasoning }
+          - { id: chain, description: "Says that the first number, √2, is less than 2, so the second is, so the third is, and so on", points: 1, dimension: proof }
+    - id: b
+      prompt: The equation $L = \left(\sqrt{2}\right)^L$ has exactly two solutions, and both are whole numbers. Which number does the list for $a = \sqrt{2}$ get closer and closer to?
+      rating: 1700
+      answer: { type: numeric, key: '2' }
+    - id: c
+      prompt: Prove that if the numbers get closer and closer to a number $L$, then $a \le e^{\frac{1}{e}}$.
+      marks: 4
+      rating: 1885
+      rubric:
+        criteria:
+          - { id: logs, description: "Takes ln of L = a^L to get ln a = (ln L)/L", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates (ln x)/x to get (1 − ln x)/x², and finds the stationary point x = e", points: 1, dimension: reasoning }
+          - { id: maximum, description: "Shows that this is the greatest value, so (ln L)/L ≤ 1/e", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that ln a ≤ 1/e, so a ≤ e^(1/e)", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\sqrt{2} > 1$, so $\left(\sqrt{2}\right)^t$ increases as $t$ increases. When $t = 2$ it is exactly 2. So when $t < 2$, it is less than 2.
+
+    The first number is $\sqrt{2} \approx 1.41$, which is less than 2. So the second number is less than 2. Then the third is, and so on. Each number passes the property on to the next, so all of them are less than 2.
+
+    **(b)** The solutions are $L = 2$, because $\left(\sqrt{2}\right)^2 = 2$, and $L = 4$, because $\left(\sqrt{2}\right)^4 = 4$. The numbers are always less than 2, so they can't get close to 4. They get closer and closer to 2.
+
+    **(c)** If the numbers approach $L$, then $L = a^L$. $L$ is positive, so take $\ln$ of both sides:
+    $$\ln L = L\ln a, \qquad \text{so} \qquad \ln a = \frac{\ln L}{L}.$$
+
+    How large can the right side be? Let $f(x) = \dfrac{\ln x}{x}$ for $x > 0$. Then
+    $$f'(x) = \frac{\frac{1}{x} \times x - \ln x}{x^2} = \frac{1 - \ln x}{x^2}.$$
+    This is positive for $x < e$ and negative for $x > e$. So the greatest value of $f$ is $f(e) = \dfrac{1}{e}$.
+
+    Therefore $\ln a = f(L) \le \dfrac{1}{e}$, and $a \le e^{\frac{1}{e} } \approx 1.44$. For any larger $a$, the tower grows without limit.
+  verify: |
+    def answers(**rest):
+        a = 2**0.5
+        t = a
+        for _ in range(500): t = a**t
+        assert abs(t - 2) < 1e-9
+        s = [L for L in range(1, 50) if L**2 == 2**L]
+        assert s == [2, 4]
+        return {"b": min(s)}
+
+# ─────────────── Black ───────────────
+- id: meth.logarithms.ch.never-enough-primes
+  title: "Why a Few Primes Are Never Enough"
+  pool: challenge
+  skills: { primary: meth.logarithms.log-laws, secondary: [meth.logarithms.log-equations, meth.exponentials.exponential-models] }
+  subsection: "Logarithms as indices"
+  rating: 1930
+  responseSkills: { proof: 1930, reasoning: 1920, synthesis: 1920 }
+  stem: |
+    A prime number is a whole number greater than 1 that can't be divided by any smaller whole number except 1. Every whole number greater than 1 is a product of primes. For example, $360 = 2^3 \times 3^2 \times 5$.
+
+    How many numbers can be made from only the primes 2, 3 and 5? These are the numbers $2^a \times 3^b \times 5^c$, where $a$, $b$ and $c$ are whole numbers that may be 0.
+  parts:
+    - id: a
+      prompt: Suppose that $2^a \times 3^b \times 5^c \le N$, where $N > 1$. Prove that $a$, $b$ and $c$ are each at most $\log_2 N$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: factor, description: "Says that each of 2^a, 3^b and 5^c is at most N, because the other factors are at least 1", points: 1, dimension: reasoning }
+          - { id: logs, description: "Uses 2^b ≤ 3^b and 2^c ≤ 5^c, and takes logarithms to base 2, to get a, b and c ≤ log₂ N", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $N = 2^{12}$. Prove that at most $13^3$ of the numbers from 1 to $N$ can be made from 2, 3 and 5, and explain why this shows that there is another prime.
+      marks: 3
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: choices, description: "Says that a, b and c are each one of the 13 numbers 0, 1, …, 12, so there are at most 13³ products", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares 13³ = 2197 with 2¹² = 4096, so some number up to 4096 can't be made", points: 1, dimension: reasoning }
+          - { id: prime, description: "Says that this number is a product of primes, so it must have a prime factor other than 2, 3 and 5", points: 1, dimension: proof }
+    - id: c
+      prompt: Prove that there are infinitely many primes. You may use the fact that for every positive whole number $k$, $2^m > (m + 1)^k$ when $m$ is large enough.
+      marks: 3
+      rating: 1930
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that there are only k primes, and that every whole number is a product of powers of them", points: 1, dimension: proof }
+          - { id: count, description: "Shows that at most (m + 1)^k of the numbers from 1 to 2^m can be made from them", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Chooses m with 2^m > (m + 1)^k to get a number that can't be made, which is a contradiction", points: 1, dimension: proof }
+  solution: |
+    **(a)** Each of $2^a$, $3^b$ and $5^c$ is at least 1. So none of them can be greater than the whole product, and each is at most $N$. Also $2^b \le 3^b$ and $2^c \le 5^c$. Therefore
+    $$2^a \le N, \qquad 2^b \le N, \qquad 2^c \le N.$$
+    Take logarithms to base 2, which is an increasing function: $a$, $b$ and $c$ are each at most $\log_2 N$.
+
+    **(b)** $\log_2 N = 12$. So each of $a$, $b$ and $c$ is one of the 13 whole numbers $0, 1, 2, \dots, 12$. There are $13 \times 13 \times 13 = 13^3$ ways to choose them. So at most $13^3 = 2197$ different numbers up to $N$ can be made. (Many choices give a product greater than $N$, so the true count is much smaller.)
+
+    But there are $2^{12} = 4096$ whole numbers from 1 to $N$. So some of them can't be made from 2, 3 and 5. Take one of these. It isn't 1, because $1 = 2^0 \times 3^0 \times 5^0$. So it is a product of primes, and at least one of these primes isn't 2, 3 or 5. So there is another prime.
+
+    **(c)** Suppose that there were only $k$ primes. Then every whole number from 1 to $2^m$ would be a product of powers of these $k$ primes.
+
+    Every prime is at least 2. So the argument in part (a) works for each of them: every index is at most $\log_2(2^m) = m$. Each of the $k$ indices is one of the $m + 1$ numbers $0, 1, \dots, m$. So at most $(m + 1)^k$ numbers can be made.
+
+    Now choose $m$ large enough that $2^m > (m + 1)^k$. Then there are more numbers from 1 to $2^m$ than can be made from the $k$ primes. This is a contradiction. So there are infinitely many primes.
+
+    (Exponential growth always beats a power. A fixed set of primes can't keep up.)

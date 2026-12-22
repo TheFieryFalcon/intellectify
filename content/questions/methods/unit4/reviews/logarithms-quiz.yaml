@@ -1,0 +1,469 @@
+# Section quiz pool: The logarithmic function (4.1). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.sq.root-as-a-logarithm
+  title: "A Logarithm Less Than 1"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1140
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { a: 9, y: 3, r: 2, k: '\frac{1}{2}' }
+    - { a: 8, y: 2, r: 3, k: '\frac{1}{3}' }
+    - { a: 16, y: 2, r: 4, k: '\frac{1}{4}' }
+    - { a: 125, y: 5, r: 3, k: '\frac{1}{3}' }
+  stem: |
+    Find the exact value of $\log_{ {{a}} } {{y}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The logarithm is the index that changes {{a}} into {{y}}. Since ${{y}}^{ {{r}} } = {{a}}$, ${{y}} = {{a}}^{ {{k}} }$. So $\log_{ {{a}} } {{y}} = {{k}}$.
+  verify: |
+    def answers(a, y, **rest):
+        return {"a": nsimplify(simplify(log(y)/log(a)))}
+
+- id: meth.logarithms.sq.e-and-ln-together
+  title: "e and ln Undoing Each Other"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { a: 5, b: 2, k: 7 }
+    - { a: 9, b: 4, k: 13 }
+    - { a: 3, b: -5, k: -2 }
+    - { a: 12, b: -4, k: 8 }
+  stem: |
+    Find the value of $e^{\ln {{a}} } + \ln\left(e^{ {{b}} }\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $e^x$ and $\ln x$ are inverse functions, so each undoes the other. The first term is {{a}} and the second is ${{b}}$. The sum is ${{k}}$.
+  verify: |
+    def answers(a, b, **rest):
+        return {"a": simplify(exp(log(a)) + log(exp(Integer(b))))}
+
+- id: meth.logarithms.sq.where-it-meets-the-axis
+  title: "Where a Translated Logarithm Crosses the Axis"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { a: 3, b: 4, e: 'x - 4', t: '4 units right', k: 5 }
+    - { a: 5, b: 7, e: 'x - 7', t: '7 units right', k: 8 }
+    - { a: 2, b: -3, e: 'x + 3', t: '3 units left', k: -2 }
+    - { a: 10, b: -6, e: 'x + 6', t: '6 units left', k: -5 }
+  stem: |
+    Find the $x$-coordinate of the point where the graph of $y = \log_{ {{a}} }({{e}})$ crosses the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $\log_{ {{a}} } 1 = 0$, so $y = 0$ when ${{e}} = 1$. This gives $x = {{k}}$.
+
+    (The graph of $y = \log_{ {{a}} } x$ crosses the axis at $x = 1$, and this one has been moved {{t}}.)
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x", real=True)
+        return {"a": solve(log(x - b)/log(a), x)[0]}
+
+- id: meth.logarithms.sq.gradient-of-a-multiple-of-ln
+  title: "The Gradient of a Multiple of ln x"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { A: 6, p: 2, k: 3 }
+    - { A: 10, p: 4, k: '\frac{5}{2}' }
+    - { A: -8, p: 4, k: -2 }
+    - { A: 15, p: 3, k: 5 }
+  stem: |
+    Find the gradient of $y = {{A}}\ln x$ at $x = {{p}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $\dfrac{dy}{dx} = {{A}} \times \dfrac{1}{x}$. At $x = {{p}}$ this is ${{k}}$.
+  verify: |
+    def answers(A, p, **rest):
+        x = symbols("x", positive=True)
+        return {"a": diff(A*log(x), x).subs(x, p)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.sq.sea-water-ph
+  title: "A Small Change in pH"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Comparing values on a scale"
+  rating: 1310
+  responseSkills: { calculation: 1260, reasoning: 1290 }
+  requiresCalculator: true
+  variants:
+    - { p: '8.2', q: '7.9', d: '0.3', r: '2.00' }
+    - { p: '7.4', q: '6.8', d: '0.6', r: '3.98' }
+    - { p: '6.5', q: '5.7', d: '0.8', r: '6.31' }
+    - { p: '8.1', q: '7.7', d: '0.4', r: '2.51' }
+  stem: |
+    The pH of water is $-\log_{10} H$, where $H$ is its concentration of hydrogen ions. The pH of a lake falls from {{p}} to {{q}}. By what factor is the concentration of hydrogen ions multiplied? Give your answer to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '10^{ {{d}} }', places: 2 }
+  solution: |
+    $H = 10^{-\text{pH} }$. So the concentration changes from $10^{-{{p}} }$ to $10^{-{{q}} }$. The factor is
+    $$\frac{10^{-{{q}} }}{10^{-{{p}} }} = 10^{ {{p}} - {{q}} } = 10^{ {{d}} } \approx {{r}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        p, q = Rational(str(p)), Rational(str(q))
+        return {"a": N(10**(-q)/10**(-p), 20)}
+
+- id: meth.logarithms.sq.two-logarithms-on-one-side
+  title: "One Logarithm Equal to a Sum of Two"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { a: 2, m: 3, c: -1, l: '3x - 1', u: 4, v: 5, p: 20, t: 21, k: 7 }
+    - { a: 5, m: 2, c: 3, l: '2x + 3', u: 3, v: 7, p: 21, t: 18, k: 9 }
+    - { a: 3, m: 4, c: 6, l: '4x + 6', u: 5, v: 6, p: 30, t: 24, k: 6 }
+    - { a: 10, m: 5, c: -4, l: '5x - 4', u: 2, v: 8, p: 16, t: 20, k: 4 }
+  stem: |
+    Solve $\log_{ {{a}} }({{l}}) = \log_{ {{a}} } {{u}} + \log_{ {{a}} } {{v}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Adding logarithms multiplies the numbers: the right side is $\log_{ {{a}} } {{p}}$. So ${{l}} = {{p}}$, which gives ${{m}}x = {{t}}$ and $x = {{k}}$. (The number inside the logarithm is then {{p}}, which is positive.)
+  verify: |
+    def answers(m, c, u, v, **rest):
+        x = symbols("x")
+        s = [r for r in solve(m*x + c - u*v, x) if m*r + c > 0]
+        return {"a": s[0]}
+
+- id: meth.logarithms.sq.species-on-an-island
+  title: "Birds on Islands of Different Sizes"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1320
+  responseSkills: { calculation: 1270, reading: 1290 }
+  requiresCalculator: true
+  variants:
+    - { a: 12, b: 8, S: 30, d: 18, i: '2.25', r: '177.83' }
+    - { a: 5, b: 10, S: 26, d: 21, i: '2.1', r: '125.89' }
+    - { a: 8, b: 20, S: 41, d: 33, i: '1.65', r: '44.67' }
+    - { a: 15, b: 5, S: 24, d: 9, i: '1.8', r: '63.10' }
+  stem: |
+    The number of species of birds on an island with an area of $A$ km² is modeled by $S = {{a}} + {{b}}\log_{10} A$. What area does the model give for an island with {{S}} species? Answer in square kilometers, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '10^{ {{i}} }', places: 2 }
+  solution: |
+    Solve ${{S}} = {{a}} + {{b}}\log_{10} A$. Subtract {{a}} and divide by {{b}}:
+    $$\log_{10} A = \frac{ {{d}} }{ {{b}} } = {{i}}, \qquad \text{so} \qquad A = 10^{ {{i}} } \approx {{r}} \text{ km}^2.$$
+  verify: |
+    def answers(a, b, S, **rest):
+        return {"a": N(10**Rational(S - a, b), 20)}
+
+- id: meth.logarithms.sq.area-up-to-e
+  title: "An Area That Ends at e"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { m: 1, n: 3, f: '1 + \frac{3}{x}', F: 'x + 3\ln x', u: 'e + 3', l: 1, k: 'e + 2' }
+    - { m: 2, n: 5, f: '2 + \frac{5}{x}', F: '2x + 5\ln x', u: '2e + 5', l: 2, k: '2e + 3' }
+    - { m: 4, n: 1, f: '4 + \frac{1}{x}', F: '4x + \ln x', u: '4e + 1', l: 4, k: '4e - 3' }
+    - { m: 3, n: 3, f: '3 + \frac{3}{x}', F: '3x + 3\ln x', u: '3e + 3', l: 3, k: '3e' }
+  stem: |
+    Find the exact area of the region between the curve $y = {{f}}$ and the $x$-axis from $x = 1$ to $x = e$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve is above the $x$-axis, so the area is
+    $$\int_1^e \left({{f}}\right)dx = \left[{{F}}\right]_1^e = ({{u}}) - {{l}} = {{k}}.$$
+    (Here $\ln e = 1$ and $\ln 1 = 0$.)
+  verify: |
+    def answers(m, n, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(m + n/x, (x, 1, E))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.sq.power-over-a-linear
+  title: "Simplify First, Then Differentiate"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.logarithms.log-laws] }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420, synthesis: 1420 }
+  variants:
+    - { m: 2, c: 1, n: 3, d: 2, u: '(2x + 1)^3', v: 'x + 2', lu: '3\ln(2x + 1)', du: '\frac{6}{2x + 1}', s: '\frac{6}{3}', t: '\frac{1}{3}', k: '\frac{5}{3}' }
+    - { m: 3, c: 1, n: 4, d: 1, u: '(3x + 1)^4', v: 'x + 1', lu: '4\ln(3x + 1)', du: '\frac{12}{3x + 1}', s: '\frac{12}{4}', t: '\frac{1}{2}', k: '\frac{5}{2}' }
+    - { m: 4, c: -1, n: 2, d: 5, u: '(4x - 1)^2', v: 'x + 5', lu: '2\ln(4x - 1)', du: '\frac{8}{4x - 1}', s: '\frac{8}{3}', t: '\frac{1}{6}', k: '\frac{5}{2}' }
+    - { m: 5, c: -3, n: 3, d: 1, u: '(5x - 3)^3', v: 'x + 1', lu: '3\ln(5x - 3)', du: '\frac{15}{5x - 3}', s: '\frac{15}{2}', t: '\frac{1}{2}', k: 7 }
+  stem: |
+    Find the gradient of $y = \ln\left(\dfrac{ {{u}} }{ {{v}} }\right)$ at $x = 1$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Use the laws of logarithms first, so that there is no quotient to differentiate:
+    $$y = {{lu}} - \ln({{v}}), \qquad \frac{dy}{dx} = {{du}} - \frac{1}{ {{v}} }.$$
+
+    At $x = 1$ this is ${{s}} - {{t}} = {{k}}$.
+  verify: |
+    def answers(m, c, n, d, **rest):
+        x = symbols("x", positive=True)
+        return {"a": simplify(diff(log((m*x + c)**n/(x + d)), x).subs(x, 1))}
+
+- id: meth.logarithms.sq.values-of-two-logarithms
+  title: "Combining Two Known Logarithms"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  variants:
+    - { p: 3, q: -2, k: 8, t: '2 \times 3 - \frac{1}{2} \times (-2) + 1' }
+    - { p: 5, q: 4, k: 9, t: '2 \times 5 - \frac{1}{2} \times 4 + 1' }
+    - { p: -1, q: -6, k: 2, t: '2 \times (-1) - \frac{1}{2} \times (-6) + 1' }
+    - { p: 4, q: 10, k: 4, t: '2 \times 4 - \frac{1}{2} \times 10 + 1' }
+  stem: |
+    $\log_a x = {{p}}$ and $\log_a y = {{q}}$. Find the value of $\log_a \dfrac{ax^2}{\sqrt{y} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Use the laws of logarithms, with $\sqrt{y} = y^{\frac{1}{2} }$:
+    $$\log_a \frac{ax^2}{\sqrt{y} } = \log_a a + 2\log_a x - \frac{1}{2}\log_a y.$$
+
+    Since $\log_a a = 1$, this is ${{t}} = {{k}}$.
+  verify: |
+    def answers(p, q, **rest):
+        a = Integer(4)
+        x, y = a**p, a**q
+        return {"a": nsimplify(simplify(log(a*x**2/sqrt(y))/log(a)))}
+
+- id: meth.logarithms.sq.growing-against-shrinking
+  title: "When a Growing Power Meets a Shrinking One"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { a: 2, b: 3, c: 5, m: 6, r: '0.90' }
+    - { a: 3, b: 5, c: 20, m: 15, r: '1.11' }
+    - { a: 2, b: 7, c: 50, m: 14, r: '1.48' }
+    - { a: 4, b: 3, c: 90, m: 12, r: '1.81' }
+  stem: |
+    Solve ${{a}}^x = {{c}} \times {{b}}^{-x}$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\frac{\ln {{c}} }{\ln {{m}} }', places: 2 }
+  solution: |
+    Multiply both sides by ${{b}}^x$. On the right, ${{b}}^{-x} \times {{b}}^x = 1$. On the left, the two powers have the same index, so multiply their bases:
+    $${{a}}^x \times {{b}}^x = {{m}}^x = {{c}}.$$
+
+    So $x = \log_{ {{m}} } {{c}} = \dfrac{\log_{10} {{c}} }{\log_{10} {{m}} } \approx {{r}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x", real=True)
+        s = log(c)/(log(a) + log(b))
+        assert abs(N(a**s - c*b**(-s))) < 1e-12
+        return {"a": N(s, 20)}
+
+- id: meth.logarithms.sq.asymptote-and-two-points
+  title: "A Logarithmic Curve From Three Facts"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { b: 3, x1: 1, y1: 5, x2: 5, y2: 6, u: 4, v: 8, d: 1, r: 2, h: 'x + 3', a: 2, e: 2, c: 3 }
+    - { b: 2, x1: 1, y1: 3, x2: 25, y2: 5, u: 3, v: 27, d: 2, r: 9, h: 'x + 2', a: 3, e: 1, c: 2 }
+    - { b: -1, x1: 5, y1: 0, x2: 17, y2: 1, u: 4, v: 16, d: 1, r: 4, h: 'x - 1', a: 4, e: 1, c: -1 }
+    - { b: -2, x1: 27, y1: 7, x2: 127, y2: 8, u: 25, v: 125, d: 1, r: 5, h: 'x - 2', a: 5, e: 2, c: 5 }
+  stem: |
+    The graph of $y = \log_a({{h}}) + c$, where $a > 1$, passes through $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$. Find $a$ and $c$, in that order.
+  parts:
+    - id: a
+      answer: { type: list, key: ['{{a}}', '{{c}}'] }
+  solution: |
+    Put in the two points:
+    $$\log_a {{u}} + c = {{y1}}, \qquad \log_a {{v}} + c = {{y2}}.$$
+
+    Subtract the first equation from the second. The $c$ cancels:
+    $$\log_a {{v}} - \log_a {{u}} = \log_a {{r}} = {{d}}.$$
+    So $a^{ {{d}} } = {{r}}$. Since $a > 1$, $a = {{a}}$.
+
+    Then $\log_{ {{a}} } {{u}} = {{e}}$, so $c = {{y1}} - {{e}} = {{c}}$.
+  verify: |
+    def answers(b, x1, y1, x2, y2, **rest):
+        a = symbols("a", positive=True)
+        s = [r for r in solve(a**(y2 - y1) - Rational(x2 + b, x1 + b), a) if r > 1][0]
+        return {"a": [s, nsimplify(simplify(y1 - log(x1 + b)/log(s)))]}
+
+- id: meth.logarithms.sq.robot-that-turns-back
+  title: "A Robot That Turns Back"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.ln-problems, secondary: [meth.further-differentiation.second-derivative] }
+  subsection: "Stationary points with ln"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1440 }
+  variants:
+    - { A: 10, b: 2, T: 4, n: 5, k: '10\ln 5 - 8', B: 8 }
+    - { A: 12, b: 3, T: 3, n: 4, k: '12\ln 4 - 9', B: 9 }
+    - { A: 20, b: 2, T: 9, n: 10, k: '20\ln 10 - 18', B: 18 }
+    - { A: 14, b: 2, T: 6, n: 7, k: '14\ln 7 - 12', B: 12 }
+  stem: |
+    A robot moves along a straight track. After $t$ seconds its displacement from its starting point is $x = {{A}}\ln(t + 1) - {{b}}t$ meters, for $t \ge 0$.
+  parts:
+    - id: a
+      prompt: When does the robot turn back toward its starting point?
+      rating: 1420
+      answer: { type: numeric, key: '{{T}}', unit: s }
+    - id: b
+      prompt: Find its greatest displacement, as an exact number of meters.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The velocity is $v = \dfrac{ {{A}} }{t + 1} - {{b}}$. This is 0 when $t + 1 = \dfrac{ {{A}} }{ {{b}} } = {{n}}$, so at $t = {{T}}$ s. Before this the velocity is positive, and after it the velocity is negative. So this is when the robot turns back.
+
+    **(b)** The displacement is greatest at this moment: $x = {{A}}\ln {{n}} - {{b}} \times {{T}} = {{A}}\ln {{n}} - {{B}}$ meters.
+  verify: |
+    def answers(A, b, **rest):
+        t = symbols("t", positive=True)
+        X = A*log(t + 1) - b*t
+        s = solve(diff(X, t), t)
+        assert len(s) == 1 and diff(X, t, 2).subs(t, s[0]) < 0
+        return {"a": s[0], "b": X.subs(t, s[0])}
+
+- id: meth.logarithms.sq.logarithm-of-a-sum
+  title: "A Law That Doesn't Exist"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440, clarity: 1390 }
+  words: { who: person }
+  stem: |
+    {{who}} writes $\log_2(x + 4) = \log_2 x + \log_2 4$.
+  parts:
+    - id: a
+      prompt: Use $x = 4$ to show that this isn't true for every positive $x$. Then explain which law {{who}} is thinking of, and write the right side correctly as a single logarithm.
+      marks: 3
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: example, description: "Shows that for x = 4 the left side is log₂ 8 = 3 but the right side is 2 + 2 = 4", points: 1, dimension: reasoning }
+          - { id: law, description: "Explains that adding logarithms goes with multiplying the numbers, not adding them", points: 1, dimension: clarity }
+          - { id: single, description: "Writes log₂ x + log₂ 4 = log₂(4x)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: There is exactly one value of $x$ for which the equation is true. Find it.
+      rating: 1440
+      answer: { type: numeric, key: '\frac{4}{3}' }
+  solution: |
+    **(a)** When $x = 4$, the left side is $\log_2 8 = 3$. The right side is $\log_2 4 + \log_2 4 = 2 + 2 = 4$. They are different.
+
+    The law is $\log_a m + \log_a n = \log_a(mn)$. Adding two logarithms goes with *multiplying* the numbers inside, not adding them. There is no law for the logarithm of a sum. The right side is really $\log_2(4x)$.
+
+    **(b)** The equation is true when $\log_2(x + 4) = \log_2(4x)$. Then $x + 4 = 4x$, so $3x = 4$ and $x = \dfrac{4}{3}$.
+  verify: |
+    def answers(**rest):
+        x = symbols("x", positive=True)
+        s = solve(x + 4 - 4*x, x)
+        assert abs(N(log(s[0] + 4, 2) - log(s[0], 2) - 2)) < 1e-12
+        return {"b": s[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.sq.hidden-derivative-below
+  title: "A Bottom Whose Derivative Is on Top"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590, synthesis: 1580 }
+  variants:
+    - { a: 2, n: 2, b: 4, L: '2\ln 2', p: 8, q: 2, k: '\ln 4', w: '4 \times 2\ln 2' }
+    - { a: 3, n: 2, b: 9, L: '2\ln 3', p: 18, q: 3, k: '\ln 6', w: '9 \times 2\ln 3' }
+    - { a: 2, n: 3, b: 8, L: '3\ln 2', p: 24, q: 2, k: '\ln 12', w: '8 \times 3\ln 2' }
+    - { a: 5, n: 2, b: 25, L: '2\ln 5', p: 50, q: 5, k: '\ln 10', w: '25 \times 2\ln 5' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{b}} } \frac{1 + \ln x}{x\ln x}\,dx$, as a single logarithm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Differentiate the bottom. By the product rule, the derivative of $x\ln x$ is
+    $$1 \times \ln x + x \times \frac{1}{x} = \ln x + 1,$$
+    which is exactly the top. So the integral has the form $\displaystyle\int \frac{f'(x)}{f(x)}\,dx$ with $f(x) = x\ln x$, which is positive for $x > 1$:
+    $$\int_{ {{a}} }^{ {{b}} } \frac{1 + \ln x}{x\ln x}\,dx = \left[\ln(x\ln x)\right]_{ {{a}} }^{ {{b}} } = \ln\left(\frac{ {{b}}\ln {{b}} }{ {{a}}\ln {{a}} }\right).$$
+
+    Since ${{b}} = {{a}}^{ {{n}} }$, $\ln {{b}} = {{L}}$, so the top is ${{w}} = {{p}}\ln {{a}}$. The $\ln {{a}}$ cancels, and $\ln\dfrac{ {{p}} }{ {{q}} } = {{k}}$.
+  verify: |
+    def answers(a, b, n, **rest):
+        x = symbols("x", positive=True)
+        F = log(x*log(x))
+        assert simplify(diff(F, x) - (1 + log(x))/(x*log(x))) == 0
+        num = N(Integral((1 + log(x))/(x*log(x)), (x, a, b)))
+        k = log(Rational(b*n, a))
+        assert abs(num - N(k)) < 1e-9
+        return {"a": k}
+
+- id: meth.logarithms.sq.walking-away-from-a-speaker
+  title: "Walking Away From a Loudspeaker"
+  pool: section-quiz
+  skills: { primary: meth.logarithms.log-scales, secondary: [meth.logarithms.log-equations] }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  variants:
+    - { d: 5, L: 90, m: 50, M: 70, q: 60, i: '1.5', r: '158.11' }
+    - { d: 2, L: 100, m: 20, M: 80, q: 65, i: '1.75', r: '112.47' }
+    - { d: 4, L: 95, m: 40, M: 75, q: 60, i: '1.75', r: '224.94' }
+    - { d: 3, L: 88, m: 30, M: 68, q: 50, i: '1.9', r: '238.30' }
+  stem: |
+    The level of a sound with intensity $I$ is $10\log_{10} \dfrac{I}{I_0}$ decibels, where $I_0$ is a constant. In the open air, the intensity of the sound from a loudspeaker is $\dfrac{k}{d^2}$ at a distance of $d$ meters, where $k$ is a constant. At {{d}} m the level is {{L}} decibels.
+  parts:
+    - id: a
+      prompt: Find the level, in decibels, at {{m}} m.
+      rating: 1530
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: At what distance, in meters, is the level {{q}} decibels? Give your answer to 2 decimal places.
+      rating: 1570
+      answer: { type: numeric, key: '{{d}} \times 10^{ {{i}} }', places: 2 }
+  solution: |
+    When the distance is multiplied by $r$, the intensity is divided by $r^2$. So the level goes down by
+    $$10\log_{10} r^2 = 20\log_{10} r \text{ decibels}.$$
+
+    **(a)** From {{d}} m to {{m}} m, $r = 10$. The level goes down by $20\log_{10} 10 = 20$, to {{M}} decibels.
+
+    **(b)** The level must go down by ${{L}} - {{q}}$ decibels. So
+    $$20\log_{10} r = {{L}} - {{q}}, \qquad \log_{10} r = {{i}}, \qquad r = 10^{ {{i}} }.$$
+    The distance is ${{d}} \times 10^{ {{i}} } \approx {{r}}$ m.
+  verify: |
+    def answers(d, L, m, q, **rest):
+        x = symbols("x", positive=True)
+        level = lambda y: L + 10*log(Rational(d)**2/y**2)/log(10)
+        s = d*10**Rational(L - q, 20)
+        assert abs(N(level(s) - q)) < 1e-9
+        return {"a": nsimplify(simplify(level(Integer(m)))), "b": N(s, 20)}
