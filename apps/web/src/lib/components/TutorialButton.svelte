@@ -4,7 +4,7 @@
    * The skill's tutorial beside the question (SPEC §16.4): a side panel on computers, a bottom sheet on
    * phones. It doesn't block the question, so the student can read and answer at once.
    */
-  import Markdown from "./Markdown.svelte";
+  import TutorialText from "./TutorialText.svelte";
   import { indexSkills, loadTutorial, type CourseBundle, type TutorialT } from "$lib/content";
   import { stuck } from "$lib/iterate.svelte";
 
@@ -44,7 +44,7 @@
     <div class="body">
       {#if tutorial === undefined}<p class="muted">Loading…</p>
       {:else if tutorial === null}<p class="muted">No tutorial yet</p>
-      {:else}<Markdown text={tutorial.markdown} />{/if}
+      {:else}<TutorialText markdown={tutorial.markdown} />{/if}
     </div>
   </dialog>
 {/if}
@@ -76,11 +76,10 @@
   .close:hover, .close:focus-visible { color: var(--ink); background: var(--region); }
   .body { overflow-y: auto; padding: 4px 18px 24px; line-height: 1.6; font-size: 15px; }
   .body :global(h2) { font-size: 17px; margin: 20px 0 6px; }
-  .body :global(h3) { font-size: 15px; margin: 16px 0 4px; }
   .body :global(ul) { padding-left: 20px; }
   .body :global(table) { border-collapse: collapse; }
   .body :global(th), .body :global(td) { border: 1px solid var(--line); padding: 4px 8px; }
-  .body :global(svg) { max-width: 100%; height: auto; }
+  .body :global(.diagram-wrap svg) { max-width: 100%; height: auto; }
   .body :global(.katex-display) { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
   @media (max-width: 640px) {
     .panel { inset: auto 0 0 0; width: 100vw; height: 72dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgb(0 0 0 / 0.2); }

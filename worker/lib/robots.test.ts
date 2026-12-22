@@ -20,6 +20,10 @@ describe("search engines (SPEC §16.5b)", () => {
     files["specialist/past-papers.json"] = { papers: [], bySkill: {} };
     expect(await sitemapPaths(async (p) => files[p] ?? null)).not.toContain("/specialist/past-papers");
   });
+  it("leaves out a course still being written (SPEC §2.2)", async () => {
+    const files: Record<string, unknown> = { "index.json": [{ id: "physics", public: false }], "physics/course.json": { units: [] } };
+    expect(await sitemapPaths(async (p) => files[p] ?? null)).toEqual(["/", "/privacy"]);
+  });
   it("keeps them out of branch previews and any other host", () => {
     expect(robotsTxt("claude-x.preview.intellectify.net")).toBe("User-agent: *\nDisallow: /\n");
     expect(robotsTxt("intellectify.example.workers.dev")).toBe("User-agent: *\nDisallow: /\n");

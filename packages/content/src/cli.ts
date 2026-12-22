@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildContent } from "./build.js";
-import { buildQuestionIndex, questionCounts } from "./question-index.js";
+import { buildQuestionIndex, questionCounts, isPublic } from "./question-index.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const contentDir = join(root, "content");
@@ -65,5 +65,10 @@ console.log(`achievements: ${achievements.length} (${achievements.filter((a) => 
 // The course list, with each course's question count per pool (the home page shows them, SPEC §16.5b).
 writeFileSync(
   join(outDir, "index.json"),
-  JSON.stringify(bundles.map((b) => ({ id: b.course.id, name: b.course.name, shortName: b.course.shortName, questions: questionCounts(b.questions, b.sectionReviews, b.unitReviews) }))),
+  JSON.stringify(
+    bundles.map((b) => {
+      const counts = questionCounts(b.questions, b.sectionReviews, b.unitReviews);
+      return { id: b.course.id, name: b.course.name, shortName: b.course.shortName, questions: counts, public: isPublic(counts) };
+    }),
+  ),
 );
