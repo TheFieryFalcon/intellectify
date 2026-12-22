@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: free
+Claim: 2026-12-22 06:58 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -53,3 +53,4 @@ Then, once every skill above is written or skipped:
 - `meth.integrals.exp-trig-integrals` (`cube-of-sine`, `square-of-sine`, `one-over-one-plus-sine`, `x-times-a-shifted-root`, `fourth-power-of-cosine`): Tier 4 and 5 integrals found by recognizing a derivative, without substitution. Specialist teaches the same integrals with substitution and identities. Decide whether to keep them.
 - `meth.further-differentiation.second-derivative` (`exponentials-that-fit`, `functions-equal-to-minus-second-derivative`), `meth.integrals.initial-conditions` (`functions-that-swap`) and `meth.integrals.fundamental-theorem` (`integral-equation-growth`): each finds functions from an equation that links a function to its derivatives, with any fact needed given in the question. Differential equations are a Specialist topic. Decide whether to keep them.
 - `meth.integrals.fundamental-theorem` (`function-in-the-top-limit`, `stretching-window`): differentiate an integral whose limit is a function of x, with the chain rule. The syllabus names only a limit of x. Decide whether to keep them.
+- Checker: an answer with a unit and a negative power of e, such as 40 + 60e⁻² L, is marked wrong. `splitUnit` (`packages/checker/src/units.ts`) rewrites e^{-2} as if it were part of a unit. `meth.integrals.total-change` (`slowing-leak`) asks for a number of liters with no unit to avoid it. Fix the checker?

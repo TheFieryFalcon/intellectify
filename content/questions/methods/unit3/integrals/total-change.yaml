@@ -1,0 +1,607 @@
+# Total change from a rate (3.2.18): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.total-change.water-into-a-tank
+  title: "Water Pumped Into a Tank"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1190
+  responseSkills: { calculation: 1140, reading: 1150 }
+  variants:
+    - { m: 6, c: 5, F: '3t^2 + 5t', T: 4, k: 68 }
+    - { m: 4, c: 10, F: '2t^2 + 10t', T: 5, k: 100 }
+    - { m: 8, c: 3, F: '4t^2 + 3t', T: 3, k: 45 }
+    - { m: 2, c: 7, F: 't^2 + 7t', T: 6, k: 78 }
+  stem: |
+    Water is pumped into a tank. After $t$ minutes, it is flowing in at a rate of $({{m}}t + {{c}})$ liters per minute. How much water flows in during the first {{T}} minutes?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: L }
+  solution: |
+    The volume that flows in is the integral of the rate:
+    $$\int_0^{ {{T}} } ({{m}}t + {{c}})\,dt = \Big[{{F}}\Big]_0^{ {{T}} } = {{k}}.$$
+
+    So {{k}} liters flow in.
+  verify: |
+    def answers(m, c, T, **rest):
+        t = symbols("t")
+        return {"a": integrate(m*t + c, (t, 0, T))}
+
+- id: meth.integrals.total-change.amount-from-a-given-integral
+  title: "Using a Change to Find an Amount"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1130
+  responseSkills: { calculation: 1080, reading: 1100 }
+  variants:
+    - { p: 40, a: 3, b: 8, I: -12, k: 28 }
+    - { p: 25, a: 2, b: 6, I: 17, k: 42 }
+    - { p: 90, a: 1, b: 9, I: -35, k: 55 }
+  stem: |
+    A tray holds $M(t)$ grams of sand after $t$ minutes. When $t = {{a}}$ it holds {{p}} grams, and $\displaystyle\int_{ {{a}} }^{ {{b}} } M'(t)\,dt = {{I}}$. How much sand does it hold when $t = {{b}}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: g }
+  solution: |
+    The integral of the rate $M'(t)$ is the change in the mass, $M({{b}}) - M({{a}})$. So the mass changes by ${{I}}$ grams:
+    $$M({{b}}) = M({{a}}) + ({{I}}) = {{p}} + ({{I}}) = {{k}}.$$
+
+    The tray holds {{k}} grams.
+  verify: |
+    def answers(p, a, b, I, **rest):
+        t, r = symbols("t r")
+        # a mass that changes at a steady rate r with this integral
+        rate = solve(integrate(r, (t, a, b)) - I, r)[0]
+        M = p + rate*(t - a)
+        return {"a": M.subs(t, b)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.total-change.making-more-lamps
+  title: "The Extra Cost of Making More Lamps"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1280
+  responseSkills: { calculation: 1230, reading: 1240 }
+  variants:
+    - { c: 50, n: '- 0.2x', m: '-1/5', F: '50x - 0.1x^2', a: 100, b: 150, A: 4000, B: 5250, k: 1250 }
+    - { c: 80, n: '- 0.4x', m: '-2/5', F: '80x - 0.2x^2', a: 50, b: 100, A: 3500, B: 6000, k: 2500 }
+    - { c: 30, n: '+ 0.1x', m: '1/10', F: '30x + 0.05x^2', a: 200, b: 260, A: 8000, B: 11180, k: 3180 }
+    - { c: 24, n: '+ 0.06x', m: '3/50', F: '24x + 0.03x^2', a: 100, b: 200, A: 2700, B: 6000, k: 3300 }
+  stem: |
+    When a factory has made $x$ lamps, its marginal cost is $C'(x) = {{c}} {{n}}$ dollars per lamp. Find the extra cost, in dollars, of making {{b}} lamps instead of {{a}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    The extra cost is the change in $C(x)$ from $x = {{a}}$ to $x = {{b}}$, so integrate the marginal cost:
+    $$C({{b}}) - C({{a}}) = \int_{ {{a}} }^{ {{b}} } ({{c}} {{n}})\,dx = \Big[{{F}}\Big]_{ {{a}} }^{ {{b}} } = {{B}} - {{A}} = {{k}}.$$
+
+    The extra cost is \${{k}}.00.
+  verify: |
+    def answers(c, m, a, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(c + sympify(m)*x, (x, a, b))}
+
+- id: meth.integrals.total-change.slowing-leak
+  title: "A Leak That Slows Down"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1360
+  responseSkills: { calculation: 1310, reading: 1320 }
+  requiresCalculator: true
+  variants:
+    - { S: 100, r: 12, d: '0.2', D: '1/5', q: 60, T: 10, w: 40, k: '48.12' }
+    - { S: 90, r: 20, d: '0.5', D: '1/2', q: 40, T: 4, w: 50, k: '55.41' }
+    - { S: 200, r: 15, d: '0.1', D: '1/10', q: 150, T: 20, w: 50, k: '70.30' }
+  stem: |
+    A barrel holds {{S}} liters of water when it starts to leak. After $t$ minutes, water is leaking out at a rate of ${{r}}e^{-{{d}}t}$ liters per minute. How many liters are left in the barrel after {{T}} minutes?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{w}} + {{q}}e^{-2}' }
+  solution: |
+    The volume that leaks out in {{T}} minutes is
+    $$\int_0^{ {{T}} } {{r}}e^{-{{d}}t}\,dt = \Big[-{{q}}e^{-{{d}}t}\Big]_0^{ {{T}} } = -{{q}}e^{-2} + {{q}}.$$
+
+    Take this away from the starting volume:
+    $${{S}} - \left({{q}} - {{q}}e^{-2}\right) = {{w}} + {{q}}e^{-2} \approx {{k}}.$$
+
+    About {{k}} liters are left.
+  verify: |
+    def answers(S, r, D, T, **rest):
+        t = symbols("t")
+        return {"a": S - integrate(r*exp(-sympify(D)*t), (t, 0, T))}
+
+- id: meth.integrals.total-change.reading-a-rate-graph
+  title: "What a Graph of a Rate Tells You"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1390
+  responseSkills: { calculation: 1340, reading: 1390 }
+  stem: |
+    A pool holds 10 cubic meters of water at $t = 0$. The graph shows the rate of change of its volume, $V'(t)$, in cubic meters per hour, where $t$ is in hours.
+
+    ```diagram
+    view: [-0.9, 9.9, -5, 5.4]
+    width: 420
+    grid: true
+    axes: { x: t, y: "V'(t)", ticks: 1 }
+    alt: "The graph of the rate of change of volume. It is constant at 4 from t = 0 to t = 3, falls in a straight line to −4 at t = 7, crossing the t-axis at t = 5, and is constant at −4 from t = 7 to t = 9"
+    points: { A: [0, 4], B: [3, 4], C: [7, -4], D: [9, -4] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+      - { type: point, at: C }
+      - { type: point, at: D }
+    ```
+  parts:
+    - id: a
+      prompt: Find the volume of water in the pool at $t = 3$.
+      rating: 1250
+      answer: { type: numeric, key: '22', unit: 'm^3' }
+    - id: b
+      prompt: Find the greatest volume of water in the pool for $0 \le t \le 9$.
+      rating: 1390
+      answer: { type: numeric, key: '26', unit: 'm^3' }
+    - id: c
+      prompt: Find the volume of water in the pool at $t = 9$.
+      rating: 1370
+      answer: { type: numeric, key: '14', unit: 'm^3' }
+  solution: |
+    The change in volume is the signed area between the graph of the rate and the $t$-axis.
+
+    **(a)** From 0 to 3 the region is a rectangle of area $3 \times 4 = 12$. The volume is $10 + 12 = 22$ m³.
+
+    **(b)** The volume grows while the rate is positive, which is until $t = 5$. From 3 to 5 the region is a triangle of area $\dfrac{1}{2} \times 2 \times 4 = 4$. The greatest volume is $22 + 4 = 26$ m³.
+
+    **(c)** After $t = 5$ the rate is negative. The triangle from 5 to 7 has area 4 and the rectangle from 7 to 9 has area 8, so the pool loses 12 m³. The volume is $26 - 12 = 14$ m³.
+  verify: |
+    def answers(**rest):
+        t = symbols("t")
+        r = Piecewise((4, t <= 3), (4 - 2*(t - 3), t <= 7), (-4, True))
+        V = lambda T: 10 + integrate(r, (t, 0, T))
+        vals = [V(Rational(i, 2)) for i in range(19)]
+        return {"a": V(3), "b": max(vals), "c": V(9)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.total-change.time-to-fill
+  title: "How Long Until the Tank Is Full?"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1400
+  responseSkills: { calculation: 1350, reading: 1360 }
+  variants:
+    - { m: 6, c: 2, F: '3T^2 + 2T', S: 30, H: 150, d: 120, f: '(3T + 20)(T - 6)', k: 6 }
+    - { m: 4, c: 6, F: '2T^2 + 6T', S: 60, H: 200, d: 140, f: '2(T + 10)(T - 7)', k: 7 }
+    - { m: 2, c: 5, F: 'T^2 + 5T', S: 16, H: 100, d: 84, f: '(T + 12)(T - 7)', k: 7 }
+  stem: |
+    A tank that can hold {{H}} liters already contains {{S}} liters. More water is added at a rate of $({{m}}t + {{c}})$ liters per minute, where $t$ is the number of minutes since the tap was opened. After how many minutes is the tank full?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: min }
+  solution: |
+    The tank needs another ${{H}} - {{S}} = {{d}}$ liters. Let it be full after $T$ minutes. Then
+    $$\int_0^T ({{m}}t + {{c}})\,dt = {{F}} = {{d}}.$$
+
+    So ${{F}} - {{d}} = 0$, which factorizes as ${{f}} = 0$. Since $T > 0$, $T = {{k}}$.
+
+    The tank is full after {{k}} minutes.
+  verify: |
+    def answers(m, c, S, H, **rest):
+        t, T = symbols("t T")
+        s = [r for r in solve(S + integrate(m*t + c, (t, 0, T)) - H, T) if r > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.integrals.total-change.tap-and-growing-leak
+  title: "A Tap Running and a Leak Getting Worse"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { S: 20, a: 12, b: 3, T: 16, B: 2, i: 192, o: 128, c: 64, k: 84 }
+    - { S: 10, a: 15, b: 5, T: 9, B: '\frac{10}{3}', i: 135, o: 90, c: 45, k: 55 }
+    - { S: 25, a: 6, b: 2, T: 9, B: '\frac{4}{3}', i: 54, o: 36, c: 18, k: 43 }
+    - { S: 30, a: 12, b: 6, T: 4, B: 4, i: 48, o: 32, c: 16, k: 46 }
+  stem: |
+    A tub contains {{S}} liters of water. A tap adds water at a steady {{a}} liters per minute. At the same time, water leaks out at a rate of ${{b}}\sqrt{t}$ liters per minute, where $t$ is the time in minutes. The tub never overflows.
+  parts:
+    - id: a
+      prompt: When does the tub contain the most water?
+      rating: 1400
+      answer: { type: numeric, key: '{{T}}', unit: min }
+    - id: b
+      prompt: How much water does it contain then?
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', unit: L }
+  solution: |
+    The volume changes at a rate of $V'(t) = {{a}} - {{b}}\sqrt{t}$.
+
+    **(a)** $V'(t) = 0$ when $\sqrt{t} = \dfrac{ {{a}} }{ {{b}} }$, so $t = {{T}}$. Before this the rate is positive, and after it the rate is negative. So the tub contains the most water after {{T}} minutes.
+
+    **(b)** An antiderivative of ${{b}}t^{\frac{1}{2}}$ is ${{B}}t^{\frac{3}{2}}$. So the change in volume is
+    $$\int_0^{ {{T}} } \left({{a}} - {{b}}\sqrt{t}\right)dt = \Big[{{a}}t - {{B}}t^{\frac{3}{2}}\Big]_0^{ {{T}} } = {{i}} - {{o}} = {{c}}.$$
+
+    The tub contains ${{S}} + {{c}} = {{k}}$ liters.
+  verify: |
+    def answers(S, a, b, **rest):
+        t = symbols("t", positive=True)
+        r = a - b*sqrt(t)
+        T = solve(r, t)[0]
+        assert r.subs(t, T/4) > 0 and r.subs(t, 4*T) < 0
+        return {"a": T, "b": S + integrate(r, (t, 0, T))}
+
+- id: meth.integrals.total-change.greatest-profit-from-marginals
+  title: "Profit From Two Marginal Rates"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1470
+  responseSkills: { calculation: 1420, reading: 1440, reasoning: 1450 }
+  variants:
+    - { R: 100, r: '0.4', C: 20, c: '0.4', F: 500, D: 80, d: '0.8', h: '0.4', X: 100, G: 4000, k: 3500 }
+    - { R: 90, r: '0.2', C: 30, c: '0.1', F: 1500, D: 60, d: '0.3', h: '0.15', X: 200, G: 6000, k: 4500 }
+    - { R: 60, r: '0.3', C: 12, c: '0.1', F: 900, D: 48, d: '0.4', h: '0.2', X: 120, G: 2880, k: 1980 }
+  stem: |
+    A company sells everything it makes. When it makes $x$ items in a month, its marginal revenue is $R'(x) = {{R}} - {{r}}x$ and its marginal cost is $C'(x) = {{C}} + {{c}}x$, both in dollars per item. Its fixed costs are \${{F}} a month, even if it makes nothing.
+  parts:
+    - id: a
+      prompt: How many items should it make in a month for the greatest profit?
+      rating: 1410
+      answer: { type: numeric, key: '{{X}}' }
+    - id: b
+      prompt: Find the greatest monthly profit, in dollars.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    Profit is revenue minus cost, so the marginal profit is
+    $$P'(x) = ({{R}} - {{r}}x) - ({{C}} + {{c}}x) = {{D}} - {{d}}x.$$
+
+    **(a)** $P'(x) = 0$ when $x = \dfrac{ {{D}} }{ {{d}} } = {{X}}$. The marginal profit is positive before this and negative after, so the profit is greatest at {{X}} items.
+
+    **(b)** With no items, there is no revenue but the fixed costs are still paid, so $P(0) = -{{F}}$. Then
+    $$P({{X}}) = -{{F}} + \int_0^{ {{X}} } ({{D}} - {{d}}x)\,dx = -{{F}} + \Big[{{D}}x - {{h}}x^2\Big]_0^{ {{X}} } = -{{F}} + {{G}} = {{k}}.$$
+
+    The greatest profit is \${{k}}.00.
+  verify: |
+    def answers(R, r, C, c, F, **rest):
+        x = symbols("x")
+        dR = R - Rational(r)*x
+        dC = C + Rational(c)*x
+        X = solve(dR - dC, x)[0]
+        assert diff(dR - dC, x) < 0
+        rev = integrate(dR, (x, 0, X))
+        cost = F + integrate(dC, (x, 0, X))
+        return {"a": X, "b": rev - cost}
+
+- id: meth.integrals.total-change.temperature-over-a-day
+  title: "The Temperature From Its Rate of Change"
+  skills: { primary: meth.integrals.total-change, secondary: [meth.integrals.exp-trig-integrals] }
+  subsection: "Amount at a later time"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1420, synthesis: 1440 }
+  variants:
+    - { A: 6, r: '\frac{\pi}{2}', T0: 14, T: 10, s: '\frac{5\pi}{6}', c: 3, k: 17, M: 20 }
+    - { A: 8, r: '\frac{2\pi}{3}', T0: 18, T: 14, s: '\frac{7\pi}{6}', c: -4, k: 14, M: 26 }
+    - { A: 4, r: '\frac{\pi}{3}', T0: 5, T: 18, s: '\frac{3\pi}{2}', c: -4, k: 1, M: 9 }
+  stem: |
+    At 9 am the temperature is {{T0}} °C. After $t$ hours, it is changing at a rate of ${{r}}\cos\left(\dfrac{\pi t}{12}\right)$ °C per hour, for $0 \le t \le 24$.
+  parts:
+    - id: a
+      prompt: Find the temperature when $t = {{T}}$.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', unit: '°C' }
+    - id: b
+      prompt: Find the highest temperature in these 24 hours.
+      rating: 1440
+      answer: { type: numeric, key: '{{M}}', unit: '°C' }
+  solution: |
+    An antiderivative of $\cos\left(\dfrac{\pi t}{12}\right)$ is $\dfrac{12}{\pi}\sin\left(\dfrac{\pi t}{12}\right)$, and ${{r}} \times \dfrac{12}{\pi} = {{A}}$. So the change in temperature from 0 to $x$ hours is
+    $$\left[{{A}}\sin\left(\frac{\pi t}{12}\right)\right]_0^x = {{A}}\sin\left(\frac{\pi x}{12}\right).$$
+
+    **(a)** When $x = {{T}}$, the change is ${{A}}\sin\left({{s}}\right) = {{c}}$. The temperature is ${{T0}} + ({{c}}) = {{k}}$ °C.
+
+    **(b)** The greatest value of the sine is 1, when $x = 6$. So the highest temperature is ${{T0}} + {{A}} = {{M}}$ °C.
+  verify: |
+    def answers(A, T0, T, **rest):
+        t, u = symbols("t u")
+        rate = A*pi/12*cos(pi*t/12)
+        temp = lambda x: T0 + integrate(rate, (t, 0, x))
+        crit = [6, 18]
+        assert all(rate.subs(t, c) == 0 for c in crit)
+        return {"a": temp(T), "b": max(temp(x) for x in [0, 24] + crit)}
+
+- id: meth.integrals.total-change.followers-back-where-they-started
+  title: "Back Where It Started, but Not Unchanged"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1430
+  responseSkills: { reasoning: 1430, clarity: 1390 }
+  words: { who: person }
+  stem: |
+    The number of people who follow a band online changes at a rate of $N'(t) = 60 - 12t$ people per day, for $0 \le t \le 10$, where $t$ is in days. {{who}} works out that $\displaystyle\int_0^{10} (60 - 12t)\,dt = 0$ and says, "So the number of followers never changed in these 10 days."
+  parts:
+    - id: a
+      prompt: Explain what the integral does tell us, and why {{who}} is wrong. Include the greatest number of followers gained since the start.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: meaning, description: "Says that the integral is the total change N(10) − N(0), so the number at the end equals the number at the start", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows that the number did change, e.g. the rate is positive before t = 5 and negative after it", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Finds that the greatest gain is 150 followers, at t = 5", points: 1, dimension: reasoning }
+          - { id: clear, description: "Explains clearly that the gain and the loss are equal and cancel in the integral", points: 1, dimension: clarity }
+  solution: |
+    The integral of the rate is the total change, $N(10) - N(0)$. It is 0, so the band has the same number of followers after 10 days as at the start. It says nothing about the days in between.
+
+    $N'(t) = 60 - 12t$ is positive for $0 \le t < 5$, so the number of followers rises until $t = 5$. It is negative for $5 < t \le 10$, so then the number falls. The greatest gain is at $t = 5$:
+    $$\int_0^5 (60 - 12t)\,dt = \Big[60t - 6t^2\Big]_0^5 = 300 - 150 = 150.$$
+
+    So the band gains 150 followers in the first 5 days and loses 150 in the next 5. The two changes cancel in the integral, but the number of followers was changing almost all the time.
+
+- id: meth.integrals.total-change.filling-a-vase
+  title: "Pouring Water Into a Widening Vase"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1450 }
+  variants:
+    - { m: 6, c: 10, F: '3H^2 + 10H', q: 25, T: 16, V: 400, f: '(3H + 40)(H - 10)', k: 10 }
+    - { m: 4, c: 8, F: '2H^2 + 8H', q: 12, T: 10, V: 120, f: '2(H + 10)(H - 6)', k: 6 }
+    - { m: 2, c: 30, F: 'H^2 + 30H', q: 20, T: 20, V: 400, f: '(H + 40)(H - 10)', k: 10 }
+  stem: |
+    A vase gets wider toward the top. When the water in it is $h$ cm deep, the volume of water changes with depth at a rate of $\dfrac{dV}{dh} = {{m}}h + {{c}}$ cm³ per cm. Water is poured into the empty vase at a steady {{q}} cm³ per second. How deep is the water after {{T}} seconds?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: cm }
+  solution: |
+    There are two rates here, one per second and one per cm of depth. Each gives the volume in its own way.
+
+    After {{T}} seconds, the volume poured in is ${{q}} \times {{T}} = {{V}}$ cm³.
+
+    If the depth is then $H$ cm, the volume is also the total change from depth 0 to depth $H$:
+    $$\int_0^H ({{m}}h + {{c}})\,dh = {{F}}.$$
+
+    So ${{F}} = {{V}}$, which gives ${{f}} = 0$. Since $H > 0$, $H = {{k}}$. The water is {{k}} cm deep.
+  verify: |
+    def answers(m, c, q, T, **rest):
+        h, H = symbols("h H")
+        s = [r for r in solve(integrate(m*h + c, (h, 0, H)) - q*T, H) if r > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.total-change.switch-off-the-heater
+  title: "When to Switch Off the Heater"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1530 }
+  variants:
+    - { S: 20, a: 6, c: 2, h: '', N: 10, E: 64, K: 44, q: 'T^2 - 26T + 144 = 0', f: '(T - 8)(T - 18) = 0', o: 18, k: 8 }
+    - { S: 18, a: 9, c: 2, h: '', N: 6, E: 50, K: 32, q: 'T^2 - 21T + 68 = 0', f: '(T - 4)(T - 17) = 0', o: 17, k: 4 }
+    - { S: 15, a: 5, c: 4, h: 2, N: 12, E: 57, K: 42, q: '2T^2 - 53T + 330 = 0', f: '(T - 10)(2T - 33) = 0', o: '16.5', k: 10 }
+  stem: |
+    A liquid is at {{S}} °C. While a heater is on, its temperature rises at a steady {{a}} °C per minute. Once the heater is switched off, the temperature falls faster and faster: $s$ minutes after switching off, it is falling at ${{c}}s$ °C per minute.
+
+    The heater is switched on now. The liquid must be at exactly {{E}} °C in {{N}} minutes' time. After how many minutes should the heater be switched off?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: min }
+  solution: |
+    Suppose that the heater is switched off after $T$ minutes. There are two stages.
+
+    - Heating for $T$ minutes raises the temperature by ${{a}}T$ degrees.
+    - The liquid then cools for the remaining ${{N}} - T$ minutes. The temperature falls by
+    $$\int_0^{ {{N}} - T} {{c}}s\,ds = {{h}}({{N}} - T)^2.$$
+
+    The total change has to be ${{E}} - {{S}} = {{K}}$ degrees, so
+    $${{a}}T - {{h}}({{N}} - T)^2 = {{K}}.$$
+
+    Expanding and collecting terms gives ${{q}}$, so ${{f}}$.
+
+    The solution $T = {{o}}$ is after the {{N}} minutes are over, so it is rejected. The heater should be switched off after {{k}} minutes.
+  verify: |
+    def answers(S, a, c, N, E, **rest):
+        s, T = symbols("s T")
+        end = S + a*T - integrate(c*s, (s, 0, N - T))
+        r = [v for v in solve(end - E, T) if 0 <= v <= N]
+        assert len(r) == 1
+        return {"a": r[0]}
+
+- id: meth.integrals.total-change.queue-at-the-gate
+  title: "How Long Does the Queue Last?"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, reading: 1610 }
+  variants:
+    - { k: 3, K: 3, s: 14, m: 42, g: 120, p: 4, q: 10, d: 6, D: 9, e: '9u^2 - u^3', w: 'u^2(9 - u)', L: 108, T: 13 }
+    - { k: 3, K: 3, s: 12, m: 36, g: 96, p: 4, q: 8, d: 4, D: 6, e: '6u^2 - u^3', w: 'u^2(6 - u)', L: 32, T: 10 }
+    - { k: 3, K: 3, s: 10, m: 30, g: 63, p: 3, q: 7, d: 4, D: 6, e: '6u^2 - u^3', w: 'u^2(6 - u)', L: 32, T: 9 }
+  stem: |
+    People arrive at a stadium gate at a rate of $({{m}}t - {{k}}t^2)$ people per minute, where $t$ is the time in minutes after 7 pm and $0 \le t \le {{s}}$. The gate can let in at most {{g}} people per minute. Anyone who can't get in at once joins a queue.
+  parts:
+    - id: a
+      prompt: How many people are in the queue when it is longest?
+      rating: 1580
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: At what value of $t$ does the queue disappear?
+      rating: 1650
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    A queue starts only when people arrive faster than the gate lets them in. The two rates are equal when
+    $${{m}}t - {{k}}t^2 = {{g}}, \qquad \text{so} \qquad {{k}}(t - {{p}})(t - {{q}}) = 0,$$
+    which gives $t = {{p}}$ and $t = {{q}}$. Before $t = {{p}}$ there is no queue. (The gate isn't fully used then, and that spare time can't be saved for later.)
+
+    From $t = {{p}}$, the queue grows at a rate of ${{m}}t - {{k}}t^2 - {{g}} = {{k}}(t - {{p}})({{q}} - t)$ people per minute. Measure time from the start of the queue by letting $u = t - {{p}}$. Then the rate is ${{k}}u({{d}} - u)$, and the length of the queue is
+    $$\int_0^u {{k}}x({{d}} - x)\,dx = {{e}}.$$
+
+    **(a)** The queue grows until $t = {{q}}$, when the rate becomes negative. That is $u = {{d}}$, and ${{e}} = {{L}}$. The longest queue has {{L}} people.
+
+    **(b)** The queue doesn't disappear at $t = {{q}}$. That is only when it starts to shrink. It disappears when its length is 0 again:
+    $${{e}} = {{w}} = 0, \qquad \text{so} \qquad u = {{D}}.$$
+
+    So the queue disappears at $t = {{p}} + {{D}} = {{T}}$.
+  verify: |
+    def answers(k, m, g, s, **rest):
+        t, T = symbols("t T")
+        r = m*t - k*t**2 - g
+        p, q = sorted(solve(r, t))
+        Q = integrate(r, (t, p, T))
+        end = [v for v in solve(Q, T) if v > p]
+        assert len(end) == 1 and q < end[0] <= s
+        return {"a": Q.subs(T, q), "b": end[0]}
+
+- id: meth.integrals.total-change.cost-of-one-more
+  title: "The Real Cost of One More Item"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1570 }
+  stem: |
+    $C(x)$ dollars is the cost of making $x$ items, and the marginal cost $C'(x)$ is an increasing function. People often use $C'(n)$ as an estimate of the cost of making item number $n + 1$.
+  parts:
+    - id: a
+      prompt: Write the exact cost of making item number $n + 1$ as an integral, and use it to prove that this cost is more than $C'(n)$ but less than $C'(n + 1)$.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: integral, description: "Writes the cost as C(n + 1) − C(n), the integral of C′(x) from n to n + 1", points: 1, dimension: reasoning }
+          - { id: bounds, description: "Uses the fact that C′ is increasing to say that C′(n) < C′(x) < C′(n + 1) between n and n + 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the area with rectangles of width 1 (or integrates the inequality) to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: A student adds up $C'(0) + C'(1) + \dots + C'(99)$ to estimate the extra cost of making 100 items instead of none. Prove that this estimate is too low, by less than $C'(100) - C'(0)$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: low, description: "Uses part (a) for each of the 100 items and adds, to show that the estimate is too low", points: 1, dimension: proof }
+          - { id: high, description: "Uses the upper bounds in the same way, to show that the cost is less than C′(1) + … + C′(100)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Subtracts the two sums, where every term but C′(100) and C′(0) cancels", points: 1, dimension: proof }
+  solution: |
+    **(a)** The cost of item number $n + 1$ is the extra cost of making $n + 1$ items instead of $n$:
+    $$C(n + 1) - C(n) = \int_n^{n+1} C'(x)\,dx.$$
+
+    Since $C'$ is increasing, $C'(n) < C'(x) < C'(n + 1)$ for every $x$ between $n$ and $n + 1$. So the region under the graph of $C'(x)$ contains the rectangle of width 1 and height $C'(n)$, and it is inside the rectangle of width 1 and height $C'(n + 1)$. Therefore
+    $$C'(n) < C(n + 1) - C(n) < C'(n + 1).$$
+
+    **(b)** Write the result of part (a) for $n = 0, 1, 2, \dots, 99$ and add all 100 lines. In the middle, the costs of the 100 items add up to $C(100) - C(0)$, the true extra cost. So
+    $$C'(0) + C'(1) + \dots + C'(99) < C(100) - C(0) < C'(1) + C'(2) + \dots + C'(100).$$
+
+    The left side is the student's estimate, so the estimate is too low. The error is less than the difference between the right side and the left side. In that difference, $C'(1), C'(2), \dots, C'(99)$ are in both sums and cancel. Only $C'(100) - C'(0)$ is left. So the estimate is too low by less than $C'(100) - C'(0)$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.total-change.average-visit
+  title: "How Long Does the Average Visitor Stay?"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, reading: 1680 }
+  variants:
+    - { k: 15, H: 8, m: 120, G: '60t^2 - 5t^3', E: 640, I: 1280, a: 2 }
+    - { k: 12, H: 10, m: 120, G: '60t^2 - 4t^3', E: 800, I: 2000, a: '2.5' }
+    - { k: 20, H: 6, m: 120, G: '60t^2 - \frac{20t^3}{3}', E: 480, I: 720, a: '1.5' }
+  stem: |
+    A museum is open for {{H}} hours. After $t$ hours, the number of people inside is $N(t) = {{k}}t({{H}} - t)$, so it is empty when it opens and when it closes. A counter at the door shows that {{E}} people came in during the day, and nobody came twice.
+
+    Find the mean length of a visit.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{a}}', unit: h }
+  solution: |
+    The mean length of a visit is the total of all the visit lengths divided by {{E}}. We don't know any single visit, but we can find the total in another way.
+
+    Look at a very short time $\delta t$. There are $N(t)$ people inside, and each of them adds $\delta t$ to the length of their own visit. So together they add $N(t)\,\delta t$ hours to the total. In other words, $N(t)$ is the *rate* at which the total visiting time grows. So over the day the total is
+    $$\int_0^{ {{H}} } {{k}}t({{H}} - t)\,dt = \int_0^{ {{H}} } ({{m}}t - {{k}}t^2)\,dt = \Big[{{G}}\Big]_0^{ {{H}} } = {{I}} \text{ hours}.$$
+
+    There were {{E}} visits, so the mean length is $\dfrac{ {{I}} }{ {{E}} } = {{a}}$ hours.
+  verify: |
+    def answers(k, H, E, **rest):
+        t = symbols("t")
+        return {"a": integrate(k*t*(H - t), (t, 0, H))/E}
+
+- id: meth.integrals.total-change.trees-of-every-age
+  title: "A Forest With Trees of Every Age"
+  skills: { primary: meth.integrals.total-change, secondary: [meth.integrals.exp-trig-integrals] }
+  subsection: "Amount at a later time"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1740 }
+  requiresCalculator: true
+  variants:
+    - { S: 1000, p: 200, d: '0.05', D: '1/20', q: 4000, T: 20, r: 1, e: 'e^{-1}', w: 3000, k: 2896 }
+    - { S: 500, p: 300, d: '0.1', D: '1/10', q: 3000, T: 20, r: 2, e: 'e^{-2}', w: 2500, k: 2662 }
+    - { S: 6000, p: 100, d: '0.02', D: '1/50', q: 5000, T: 50, r: 1, e: 'e^{-1}', w: -1000, k: 5368 }
+  stem: |
+    Some of the trees in a forest die each year. For any group of trees, the fraction still alive $x$ years later is $e^{-{{d}}x}$, however old the trees were at the start.
+
+    The forest has {{S}} trees now. From now on, new trees are planted steadily through the year, at {{p}} trees per year. How many trees are alive after {{T}} years? Give your answer to the nearest whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{q}} - ({{w}}) \times {{e}}', places: 0 }
+  solution: |
+    The trees planted at different times have had different lengths of time to die, so count them separately and then add.
+
+    **The trees here now.** After {{T}} years, ${{S}}e^{-{{d}} \times {{T}} } = {{S}}{{e}}$ of them are alive.
+
+    **The new trees.** In a short time $\delta t$ around time $t$, ${{p}}\,\delta t$ trees are planted. At time {{T}} they have been in the ground for ${{T}} - t$ years, so ${{p}}e^{-{{d}}({{T}} - t)}\,\delta t$ of them are still alive. Adding these up over all the planting times gives an integral:
+    $$\int_0^{ {{T}} } {{p}}e^{-{{d}}({{T}} - t)}\,dt = \Big[{{q}}e^{-{{d}}({{T}} - t)}\Big]_0^{ {{T}} } = {{q}} - {{q}}{{e}}.$$
+
+    **The total** is
+    $${{S}}{{e}} + {{q}} - {{q}}{{e}} \approx {{k}}.$$
+
+    About {{k}} trees are alive.
+  verify: |
+    def answers(S, p, D, T, **rest):
+        # step the forest forward in time: N' = p - D*N, N(0) = S
+        f = Function("f")
+        t = symbols("t")
+        sol = dsolve(Eq(f(t).diff(t), p - Rational(D)*f(t)), f(t), ics={f(0): S})
+        return {"a": simplify(sol.rhs.subs(t, T))}
+
+- id: meth.integrals.total-change.an-hour-that-matches-the-average
+  title: "One Hour That Matches the Average"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1760, clarity: 1700 }
+  stem: |
+    Water flows into a dam for 3 hours, and 240 megaliters go in altogether. The rate $r(t)$ megaliters per hour changes with the time $t$ hours, and its graph has no breaks. Let
+    $$f(t) = \int_t^{t+1} r(x)\,dx, \qquad 0 \le t \le 2.$$
+  parts:
+    - id: a
+      prompt: Say what $f(t)$ means, and find $f(0) + f(1) + f(2)$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: meaning, description: "Says that f(t) is the volume of water that flows in during the 1 hour starting at time t", points: 1, dimension: clarity }
+          - { id: sum, description: "Finds that the sum is 240, because the three intervals join up to make the whole 3 hours", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that there is a period of exactly 1 hour, starting at some time $t$ with $0 \le t \le 2$, in which exactly 80 megaliters flow in. You may use the fact that the graph of $f$ has no breaks.
+      marks: 4
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: average, description: "Uses the sum to show that f(0), f(1) and f(2) can't all be more than 80 and can't all be less than 80", points: 2, dimension: proof }
+          - { id: cross, description: "Says that either one of them equals 80, or one is above 80 and another is below it, so the graph of f, which has no breaks, must cross the height 80 in between", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that f(t) = 80 for some t from 0 to 2, and says that this is the hour wanted", points: 1, dimension: proof }
+  solution: |
+    **(a)** $f(t)$ is the volume of water, in megaliters, that flows in during the 1 hour that starts at time $t$.
+
+    The three intervals from 0 to 1, from 1 to 2 and from 2 to 3 join up, so
+    $$f(0) + f(1) + f(2) = \int_0^1 r(x)\,dx + \int_1^2 r(x)\,dx + \int_2^3 r(x)\,dx = \int_0^3 r(x)\,dx = 240.$$
+
+    **(b)** The mean of $f(0)$, $f(1)$ and $f(2)$ is $240 \div 3 = 80$.
+
+    - If all three were more than 80, their sum would be more than 240. So they aren't all more than 80.
+    - If all three were less than 80, their sum would be less than 240. So they aren't all less than 80.
+
+    If one of the three is equal to 80, that hour is the one we want.
+
+    If none of them is equal to 80, then at least one is above 80 and at least one is below 80. The graph of $f$ has no breaks, so between those two values of $t$ it must cross the height 80. So $f(t) = 80$ for some $t$ between 0 and 2.
+
+    In both cases there is a time $t$ with $0 \le t \le 2$ and $f(t) = 80$. In the hour starting at that time, exactly 80 megaliters flow in.
