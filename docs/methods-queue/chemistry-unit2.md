@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 20:41 UTC
+Claim: 2026-12-22 20:45 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,7 +10,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `chem.gases.shapes` | 25 | written |
 | `chem.gases.polarity` | 15 | written |
-| `chem.gases.intermolecular-forces` | 40 | todo |
+| `chem.gases.intermolecular-forces` | 40 | written |
 | `chem.gases.chromatography` | 15 | todo |
 | `chem.gases.kinetic-theory` | 10 | todo |
 | `chem.gases.gas-volumes` | 15 | todo |

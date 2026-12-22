@@ -1,0 +1,549 @@
+# Chromatography (2.1.5): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: chem.gases.chromatography.name-the-phase
+  title: "Which Part Stays and Which Part Moves?"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Stationary and mobile phases"
+  rating: 1120
+  responseSkills: { precision: 1120 }
+  variants:
+    - { x: 'the mobile phase in gas chromatography', a: 'a coating inside the column', b: 'a gas that doesn''t react', c: 'a liquid at high pressure', d: 'the detector', key: b, why: 'A gas such as helium flows through the column and carries the components with it. The coating inside the column is the stationary phase.' }
+    - { x: 'the stationary phase in thin layer chromatography', a: 'the layer of silica on the plate', b: 'the rising solvent', c: 'the spots', d: 'the solvent front', key: a, why: 'The layer of silica stays in place while the solvent, which is the mobile phase, rises through it.' }
+    - { x: 'the mobile phase in HPLC', a: 'the packed particles', b: 'the injected sample', c: 'helium gas', d: 'a liquid pumped through the column', key: d, why: 'A liquid is pumped through the column at high pressure. The packed particles are the stationary phase.' }
+  stem: |
+    What is {{x}}?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '{{a}}' }
+        - { id: b, text: '{{b}}' }
+        - { id: c, text: '{{c}}' }
+        - { id: d, text: '{{d}}' }
+      answer: { type: mcq, key: '{{key}}' }
+  solution: |
+    {{why}}
+
+- id: chem.gases.chromatography.calculate-rf
+  title: "How Far Did the Spot Go?"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Thin layer chromatography"
+  rating: 1160
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { s: '3.24', f: '7.20', key: '0.450' }
+    - { s: '4.96', f: '8.00', key: '0.620' }
+    - { s: '1.47', f: '6.00', key: '0.245' }
+    - { s: '5.25', f: '7.50', key: '0.700' }
+  stem: |
+    On a thin layer plate, a spot is {{s}} cm above the base line, and the solvent front is {{f}} cm above the base line. Calculate the $R_f$ value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3 }
+  solution: |
+    $$R_f = \frac{\text{distance moved by the spot}}{\text{distance moved by the solvent}} = \frac{ {{s}} }{ {{f}} } = {{key}}$$
+  verify: |
+    def answers(s, f, **rest):
+        return {"a": Rational(s)/Rational(f)}
+
+# ─────────────── Tier 2 ───────────────
+- id: chem.gases.chromatography.most-attracted-to-silica
+  title: "Held Most Strongly by the Plate"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Thin layer chromatography"
+  rating: 1290
+  responseSkills: { reading: 1280, reasoning: 1290 }
+  variants:
+    - { w: '0.62', x: '0.15', y: '0.48', z: '0.81', q: 'is attracted most strongly to the stationary phase', key: b, why: 'X has the smallest $R_f$ value, so it moved the shortest distance. It spent the most time held by the stationary phase.' }
+    - { w: '0.35', x: '0.71', y: '0.92', z: '0.54', q: 'is attracted most strongly to the mobile phase, compared with the stationary phase', key: c, why: 'Y has the largest $R_f$ value, so it moved the greatest distance. It spent the most time in the mobile phase.' }
+    - { w: '0.08', x: '0.44', y: '0.29', z: '0.66', q: 'is probably the most polar, if the plate is coated with silica', key: a, why: 'Silica is polar, so it holds polar substances most strongly. W has the smallest $R_f$ value, so it was held most strongly.' }
+  stem: |
+    Four substances are spotted on the same thin layer plate.
+
+    | Substance | W | X | Y | Z |
+    |---|---|---|---|---|
+    | $R_f$ | {{w}} | {{x}} | {{y}} | {{z}} |
+
+    Which substance {{q}}?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'W' }
+        - { id: b, text: 'X' }
+        - { id: c, text: 'Y' }
+        - { id: d, text: 'Z' }
+      answer: { type: mcq, key: '{{key}}' }
+  solution: |
+    {{why}}
+
+- id: chem.gases.chromatography.percentage-from-areas
+  title: "Composition From Three Peaks"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Composition and purity from data"
+  rating: 1300
+  responseSkills: { calculation: 1300, reading: 1290 }
+  variants:
+    - { a: '124', b: '316', c: '60', t: 500, x: 2, m: '316', key: '63.2' }
+    - { a: '45.0', b: '90.0', c: '215', t: 350, x: 3, m: '215', key: '61.4286' }
+    - { a: '270', b: '36.0', c: '94.0', t: 400, x: 1, m: '270', key: '67.5' }
+  stem: |
+    The gas chromatogram of a mixture has three peaks.
+
+    | Peak | 1 | 2 | 3 |
+    |---|---|---|---|
+    | Area (units) | {{a}} | {{b}} | {{c}} |
+
+    The detector gives the same signal for the same mass of each component. Calculate the percentage by mass of the component that gives peak {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    The total area is ${{a}} + {{b}} + {{c}} = {{t}}$ units.
+
+    $$\frac{ {{m}} }{ {{t}} } \times 100 = {{key}}\%$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(a, b, c, x, **rest):
+        areas = [Rational(a), Rational(b), Rational(c)]
+        return {"a": 100*areas[x - 1]/sum(areas)}
+
+- id: chem.gases.chromatography.is-the-tablet-pure
+  title: "Two Tablets on One Plate"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Composition and purity from data"
+  rating: 1360
+  responseSkills: { precision: 1350, reasoning: 1360, reading: 1350 }
+  stem: |
+    A laboratory tests two tablets by thin layer chromatography, next to a sample of pure aspirin.
+
+    ```diagram
+    view: [-1.9, 6.5, -0.7, 6.9]
+    width: 302
+    alt: 'A thin layer plate with three samples. Pure aspirin and tablet A each have one spot at the same height. Tablet B has a spot at that height and another lower down.'
+    draw:
+      - { type: polygon, points: [[0, 0], [4.300000000000001, 0], [4.300000000000001, 6.6], [0, 6.6]], color: muted }
+      - { type: segment, from: [0, 1], to: [4.300000000000001, 1], color: muted }
+      - { type: segment, from: [0, 6], to: [4.300000000000001, 6], dashed: true, color: muted }
+      - { type: text, at: [-1.05, 1], text: '\text{base line}' }
+      - { type: text, at: [5.5, 6], text: '\text{solvent front}' }
+      - { type: text, at: [0.85, -0.35], text: '\text{aspirin}' }
+      - { type: circle, center: [0.85, 4.00], radius: 0.17, color: accent, fill: true }
+      - { type: text, at: [2.15, -0.35], text: '\text{A}' }
+      - { type: circle, center: [2.15, 4.00], radius: 0.17, color: accent, fill: true }
+      - { type: text, at: [3.45, -0.35], text: '\text{B}' }
+      - { type: circle, center: [3.45, 2.10], radius: 0.17, color: accent, fill: true }
+      - { type: circle, center: [3.45, 4.00], radius: 0.17, color: accent, fill: true }
+    ```
+  parts:
+    - id: a
+      marks: 3
+      prompt: State what the plate shows about each tablet. Explain why the pure aspirin was put on the same plate.
+      rubric:
+        criteria:
+          - { id: a, description: "Says that tablet A gives one spot at the same height as aspirin, so it seems to contain only aspirin", points: 1, dimension: reading }
+          - { id: b, description: "Says that tablet B contains aspirin and at least one other substance", points: 1, dimension: precision }
+          - { id: same, description: "Says that R_f values can be compared only under the same conditions (plate, solvent, temperature), so a known sample on the same plate is needed to identify a spot", points: 1, dimension: reasoning }
+  solution: |
+    Tablet A gives a single spot at the same height as pure aspirin. As far as this test shows, it contains only aspirin.
+
+    Tablet B gives two spots. One matches aspirin. The other shows that it contains at least one other substance.
+
+    The $R_f$ value of a substance depends on the plate, the solvent and the temperature. When the pure aspirin runs on the same plate, all of these are the same, so the heights can be compared directly.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.gases.chromatography.order-on-silica
+  title: "Three Substances on a Polar Plate"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Thin layer chromatography"
+  rating: 1450
+  responseSkills: { precision: 1440, reasoning: 1450 }
+  stem: |
+    Three substances are run on a silica plate with a solvent that is almost non-polar. Silica has $\ce{O-H}$ groups on its surface.
+
+    - $\ce{CH3(CH2)6CH3}$
+    - $\ce{CH3(CH2)5CHO}$, which has a $\ce{C=O}$ double bond
+    - $\ce{CH3(CH2)5CH2OH}$
+  parts:
+    - id: a
+      marks: 4
+      prompt: Predict the order of their $R_f$ values, and explain it in terms of intermolecular forces.
+      rubric:
+        criteria:
+          - { id: order, description: "Gives the order, from largest R_f to smallest: CH₃(CH₂)₆CH₃, CH₃(CH₂)₅CHO, CH₃(CH₂)₅CH₂OH", points: 1, dimension: reasoning }
+          - { id: alkane, description: "Says that the alkane is non-polar, so only dispersion forces attract it to silica, and it moves the fastest", points: 1, dimension: precision }
+          - { id: alcohol, description: "Says that the O–H group forms hydrogen bonds with the O–H groups of the silica (both as the hydrogen atom and as the lone pair), so this substance is held most strongly", points: 1, dimension: precision }
+          - { id: middle, description: "Explains the middle position: the C=O group is polar and can accept hydrogen bonds from silica, but has no O–H of its own", points: 1, dimension: reasoning }
+  solution: |
+    From the largest $R_f$ value to the smallest, the order is $\ce{CH3(CH2)6CH3}$, $\ce{CH3(CH2)5CHO}$, $\ce{CH3(CH2)5CH2OH}$.
+
+    The stronger the attraction to the stationary phase, the more slowly a substance moves. The three molecules have similar numbers of electrons, so the other forces decide.
+
+    - The alkane is non-polar. Only dispersion forces attract it to the silica, so it is held weakly and moves almost as fast as the solvent.
+    - The $\ce{C=O}$ bond is polar, and its oxygen atom has lone pairs, which form hydrogen bonds with the $\ce{O-H}$ groups of the silica. This substance is held more strongly.
+    - The $\ce{O-H}$ group forms hydrogen bonds in two ways: its oxygen atom has lone pairs, and its hydrogen atom is attracted to lone pairs on the silica. This substance is held most strongly and moves the shortest distance.
+
+- id: chem.gases.chromatography.caffeine-by-hplc
+  title: "Caffeine in an Energy Drink"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "High-performance liquid chromatography"
+  rating: 1440
+  responseSkills: { calculation: 1440, reading: 1420 }
+  requiresCalculator: true
+  variants:
+    - { cs: '50.0', as: '1250', ax: '810', d: 10, v: 500, vl: '0.500', cx: '32.4', cd: '324', key: '162' }
+    - { cs: '40.0', as: '960', ax: '744', d: 10, v: 250, vl: '0.250', cx: '31.0', cd: '310', key: '77.5' }
+    - { cs: '25.0', as: '700', ax: '448', d: 20, v: 355, vl: '0.355', cx: '16.0', cd: '320', key: '113.6' }
+  stem: |
+    A solution with {{cs}} mg L⁻¹ of caffeine gives a peak of area {{as}} units in HPLC. An energy drink is diluted, so that its concentration becomes $\frac{1}{ {{d}} }$ of the original. The diluted drink gives a peak of area {{ax}} units at the same retention time. Calculate the mass of caffeine in a {{v}} mL can of the drink.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.003, unit: mg, anyUnit: true }
+  solution: |
+    The area is proportional to the concentration, so in the diluted drink the concentration is
+
+    $$\frac{ {{ax}} }{ {{as}} } \times {{cs}} = {{cx}}\ \text{mg L}^{-1}.$$
+
+    The original drink is {{d}} times as concentrated: ${{cx}} \times {{d}} = {{cd}}$ mg L⁻¹.
+
+    A can contains {{vl}} L, so the mass is ${{cd}} \times {{vl}} = {{key}}$ mg. Give this to 3 significant figures.
+  verify: |
+    def answers(cs, ax, d, v, **rest):
+        per_unit = Rational(cs)/Rational(rest["as"])
+        return {"a": Rational(ax)*per_unit*d*Rational(v)/1000}
+
+- id: chem.gases.chromatography.three-alkanes-in-a-column
+  title: "Three Alkanes Leave the Column"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Gas chromatography"
+  rating: 1440
+  responseSkills: { precision: 1420, reasoning: 1440 }
+  stem: |
+    A mixture of pentane, hexane and heptane is separated by gas chromatography. The column has a non-polar coating.
+
+    | Peak | 1 | 2 | 3 |
+    |---|---|---|---|
+    | Retention time (min) | 2.1 | 3.4 | 5.9 |
+  parts:
+    - id: a
+      marks: 4
+      prompt: Identify the substance that gives each peak, and explain your reasoning.
+      rubric:
+        criteria:
+          - { id: match, description: "Identifies peak 1 as pentane, peak 2 as hexane and peak 3 as heptane", points: 1, dimension: reasoning }
+          - { id: forces, description: "Says that heptane has the most electrons (longest molecules), so the strongest dispersion forces", points: 1, dimension: precision }
+          - { id: stationary, description: "Says that it is therefore attracted most strongly to the non-polar coating (or has the highest boiling point), and spends the least time as a gas", points: 1, dimension: reasoning }
+          - { id: slow, description: "Links this to slower movement through the column and a longer retention time", points: 1, dimension: reasoning }
+  solution: |
+    Peak 1 is pentane, peak 2 is hexane and peak 3 is heptane.
+
+    All three are non-polar, so only dispersion forces attract them to the coating. These are stronger for longer molecules, which have more electrons and more contact. Heptane is held most strongly by the coating, and it also has the highest boiling point. So its molecules spend the most time in the stationary phase and the least time in the moving gas. It moves through the column most slowly and has the longest retention time. Pentane is held most weakly and comes out first.
+
+- id: chem.gases.chromatography.which-machine
+  title: "Which Machine for Which Mixture?"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Gas chromatography"
+  rating: 1450
+  responseSkills: { clarity: 1430, reasoning: 1450 }
+  stem: |
+    A laboratory has a gas chromatograph and an HPLC instrument. It has to analyze two samples: the hydrocarbons in petrol, and the sugars in a fruit juice. The sugars have many $\ce{O-H}$ groups, and turn brown and decompose when they are heated.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Recommend an instrument for each sample, and justify both choices.
+      rubric:
+        criteria:
+          - { id: petrol, description: "Chooses GC for the petrol, because hydrocarbons have only weak forces between their molecules and turn into a gas easily without decomposing", points: 1, dimension: reasoning }
+          - { id: juice, description: "Chooses HPLC for the sugars, because nothing has to be turned into a gas", points: 1, dimension: reasoning }
+          - { id: sugar, description: "Says that sugars can't be used in GC: many hydrogen bonds give very high boiling points, and they decompose before they evaporate", points: 1, dimension: reasoning }
+          - { id: clear, description: "Links each choice clearly to a property of that sample, and not only to a description of the instrument", points: 1, dimension: clarity }
+  solution: |
+    **Petrol: gas chromatography.** In GC, the sample must turn into a gas without decomposing. The hydrocarbons in petrol are non-polar, with only dispersion forces between their molecules, so they evaporate easily, and heating to the temperature of the column doesn't decompose them.
+
+    **Fruit juice: HPLC.** Sugar molecules have many $\ce{O-H}$ groups, so there are many hydrogen bonds between them. They would need a very high temperature to evaporate, and they decompose first. In HPLC, the sample stays dissolved in a liquid near room temperature, so the sugars aren't damaged.
+
+- id: chem.gases.chromatography.same-dye-different-rf
+  title: "The Same Dye With Two Values"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Stationary and mobile phases"
+  rating: 1480
+  responseSkills: { precision: 1450, reasoning: 1480 }
+  stem: |
+    A polar dye has an $R_f$ value of 0.21 on a silica plate when the solvent is hexane mixed with a little ethanol. With a solvent that contains much more ethanol, its $R_f$ value is 0.64. The temperature is the same.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain the change.
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: polar, description: "Says that more ethanol makes the mobile phase more polar (able to form hydrogen bonds)", points: 1, dimension: precision }
+          - { id: attraction, description: "Says that the polar dye is then attracted more strongly to the mobile phase (or that ethanol takes its place on the silica)", points: 1, dimension: reasoning }
+          - { id: move, description: "Says that it spends more time in the mobile phase, so it moves further and R_f increases", points: 1, dimension: reasoning }
+    - id: b
+      marks: 1
+      prompt: A student finds a dye with $R_f = 0.64$ in a table and concludes that it is this dye. State what the student must check first.
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: conditions, description: "Says that the value in the table must have been measured under the same conditions: the same stationary phase, solvent (and temperature)", points: 1, dimension: precision }
+  solution: |
+    **(a)** Ethanol is polar and forms hydrogen bonds, so a solvent with more ethanol is more polar. The polar dye is attracted to it more strongly. Ethanol molecules also attach to the silica and take up places that would otherwise hold the dye. So the dye spends more of its time in the mobile phase, moves further, and has a larger $R_f$ value.
+
+    **(b)** The student must check that the value in the table was measured with the same stationary phase and the same solvent, at the same temperature. An $R_f$ value means nothing without its conditions.
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.gases.chromatography.one-spot-isnt-proof
+  title: "When One Spot Isn't Enough"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Composition and purity from data"
+  rating: 1570
+  responseSkills: { clarity: 1540, reasoning: 1570, reading: 1550 }
+  stem: |
+    A green dye gives one green spot on a thin layer plate with solvent 1. The maker says that this proves that the dye is pure. A chemist cuts out the spot, dissolves it, and runs it on a new plate with solvent 2. A yellow spot and a blue spot appear.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain what happened with each solvent, and what is wrong with the maker's reasoning.
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: first, description: "Says that the dye is a mixture of a yellow and a blue substance, which have the same (or nearly the same) R_f value in solvent 1", points: 1, dimension: reasoning }
+          - { id: second, description: "Says that the two substances are attracted differently to solvent 2 and the plate, so they move at different speeds and separate", points: 1, dimension: reasoning }
+          - { id: logic, description: "Explains clearly that two spots prove a mixture, but one spot shows only that no separation was seen under those conditions", points: 1, dimension: clarity }
+    - id: b
+      marks: 2
+      prompt: The chemist now claims that the dye contains exactly two substances. Evaluate this claim, and suggest one way to test it further.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: atleast, description: "Says that the result shows at least two: either spot might contain more than one substance, or a colorless substance might not have been seen", points: 1, dimension: reading }
+          - { id: test, description: "Suggests a sensible test, e.g. run each spot again with another solvent or by HPLC, or look at the plate under ultraviolet light", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The dye is a mixture of a yellow substance and a blue one. In solvent 1, both have the same $R_f$ value, so their spots are on top of each other and look green. In solvent 2, the balance between the attraction to the solvent and to the plate is different for each substance. They move at different speeds and separate.
+
+    The maker's reasoning works in only one direction. Two spots prove that a sample is a mixture. One spot shows only that nothing was separated under these conditions, so it doesn't prove that the sample is pure.
+
+    **(b)** The same problem remains. The yellow spot or the blue spot could still be two substances that move together, and a colorless substance wouldn't have been seen at all. So the dye contains *at least* two substances.
+
+    The chemist could run each spot again with a third solvent, or use HPLC, which separates better and has a detector that can also find colorless substances.
+
+- id: chem.gases.chromatography.reversed-column
+  title: "Turning the Column Around"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "High-performance liquid chromatography"
+  rating: 1560
+  responseSkills: { reasoning: 1560, reading: 1530 }
+  stem: |
+    Many HPLC columns contain silica particles whose surface has been covered with long hydrocarbon chains. The mobile phase is a mixture of water and methanol. A sample contains these three substances:
+
+    - P: $\ce{CH3CH2OH}$
+    - Q: $\ce{CH3(CH2)3OH}$
+    - R: $\ce{CH3(CH2)5OH}$
+  parts:
+    - id: a
+      prompt: In what order do they leave the column, from first to last?
+      rating: 1540
+      options:
+        - { id: a, text: 'P, Q, R' }
+        - { id: b, text: 'R, Q, P' }
+        - { id: c, text: 'Q, P, R' }
+        - { id: d, text: 'P, R, Q' }
+      answer: { type: mcq, key: a }
+    - id: b
+      prompt: The mobile phase is changed to one with more methanol and less water. What happens to the retention time of R?
+      rating: 1560
+      options:
+        - { id: a, text: 'It becomes longer, because methanol pushes R into the stationary phase.' }
+        - { id: b, text: 'It becomes shorter, because the mobile phase is less polar and attracts R more strongly.' }
+        - { id: c, text: 'It becomes longer, because methanol molecules are heavier than water molecules.' }
+        - { id: d, text: 'It doesn''t change, because the stationary phase is the same.' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** The hydrocarbon chains make the stationary phase non-polar, and the mobile phase is polar. This is the opposite of a plain silica plate. All three molecules have one $\ce{O-H}$ group, but their hydrocarbon chains have 2, 4 and 6 carbon atoms.
+
+    A longer chain has stronger dispersion forces with the hydrocarbon chains of the stationary phase, and fits less well among water molecules. So R is held most strongly and P least. They leave in the order P, Q, R.
+
+    **(b)** Methanol has a $\ce{CH3}$ group, so it is less polar than water. With more methanol, the mobile phase attracts the long hydrocarbon chain of R more strongly. R spends more time in the mobile phase, moves faster, and has a shorter retention time.
+
+- id: chem.gases.chromatography.a-reference-in-every-sample
+  title: "A Reference in Every Injection"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Gas chromatography"
+  rating: 1610
+  responseSkills: { calculation: 1570, reasoning: 1610, reading: 1580 }
+  requiresCalculator: true
+  stem: |
+    The police measure ethanol in blood by gas chromatography. A tiny volume is injected by hand, and it is never exactly the same. So the laboratory adds the same concentration of propan-1-ol, a reference substance, to every sample before injecting it.
+
+    | Sample | Peak area of ethanol | Peak area of propan-1-ol |
+    |---|---|---|
+    | standard with 0.800 g L⁻¹ of ethanol | 1240 | 1550 |
+    | driver's blood | 1170 | 1300 |
+  parts:
+    - id: a
+      prompt: Calculate the concentration of ethanol in the driver's blood.
+      rating: 1590
+      answer: { type: numeric, key: '0.900', sigFigs: 3, tolerance: 0.003, unit: g/L, anyUnit: true }
+    - id: b
+      marks: 3
+      prompt: A lawyer says, "The ethanol peak of my client is smaller than the peak of the standard, so the concentration must be below 0.800 g L⁻¹." Explain the mistake.
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: less, description: "Says that the propan-1-ol peak is also smaller, although its concentration is the same, so less of the driver's sample was injected", points: 1, dimension: reading }
+          - { id: ratio, description: "Says that injecting less makes both peaks smaller by the same factor, so their ratio isn't affected", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the ratios (0.900 for the driver, 0.800 for the standard) to show that the driver's concentration is higher", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The volume injected affects both peaks in the same way, so compare the *ratio* of the ethanol peak to the propan-1-ol peak.
+
+    - Standard: $\dfrac{1240}{1550} = 0.800$, for 0.800 g L⁻¹
+    - Driver: $\dfrac{1170}{1300} = 0.900$
+
+    The ratio is proportional to the concentration of ethanol, so the concentration is
+
+    $$\frac{0.900}{0.800} \times 0.800 = 0.900\ \text{g L}^{-1}.$$
+
+    **(b)** Both samples have the same concentration of propan-1-ol, but its peak is only 1300 units for the driver and 1550 for the standard. So a smaller volume of the driver's sample was injected. This makes the ethanol peak smaller too, by the same factor.
+
+    The area of the ethanol peak alone can't be compared. The ratio of the two peaks doesn't depend on the volume, and it is larger for the driver. So the driver's concentration is above 0.800 g L⁻¹.
+  verify: |
+    def answers(**rest):
+        # Scale the driver's peaks up to the volume injected for the standard, using the reference.
+        scaled = Rational(1170)*Rational(1550, 1300)
+        return {"a": scaled/1240*Rational("0.800")}
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.gases.chromatography.unequal-signals
+  title: "When Equal Masses Give Unequal Peaks"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Composition and purity from data"
+  rating: 1720
+  responseSkills: { calculation: 1680, reasoning: 1720, reading: 1690 }
+  requiresCalculator: true
+  stem: |
+    A detector doesn't give the same signal for the same mass of every substance. To allow for this, a chemist first injects a mixture that is 50.0% ethanol and 50.0% heptane by mass. The peak areas are 420 for ethanol and 700 for heptane.
+
+    A fuel that contains only ethanol and heptane then gives peak areas of 90.0 for ethanol and 850 for heptane.
+  parts:
+    - id: a
+      prompt: Calculate the percentage by mass of ethanol in the fuel.
+      rating: 1700
+      answer: { type: numeric, key: '15.0', sigFigs: 3, tolerance: 0.004, unit: '%', anyUnit: true }
+    - id: b
+      marks: 2
+      prompt: Another chemist uses the areas directly and finds 9.57%. Explain whether this method gives a value that is too low for every mixture of ethanol and heptane.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: low, description: "Says that ethanol gives a smaller signal for the same mass, so its share of the total area is always smaller than its share of the mass", points: 1, dimension: reasoning }
+          - { id: ends, description: "Concludes that the value is too low for every mixture (it is right only for the pure substances, 0% or 100%)", points: 1, dimension: reading }
+  solution: |
+    **(a)** In the first mixture, the masses are equal, so the areas show how strongly the detector responds to each gram. For the same mass, the area for ethanol is $\frac{420}{700} = 0.600$ of the area for heptane.
+
+    To compare masses in the fuel, divide the ethanol area by 0.600: $\dfrac{90.0}{0.600} = 150$. The heptane area stays 850.
+
+    $$\frac{150}{150 + 850} \times 100 = 15.0\%$$
+
+    **(b)** Yes. For every gram, ethanol gives only 0.600 of the area that heptane does. So whatever the mixture, ethanol's share of the total area is smaller than its share of the mass, and the direct method gives a value that is too low. The only exceptions are pure ethanol and pure heptane, where the share is 100% or 0% by either method.
+  verify: |
+    def answers(**rest):
+        x = symbols("x")
+        # x grams of ethanol in 100 g of fuel, with signals in proportion to 420 and 700 for each gram.
+        return {"a": solve(Rational(420)*x*850 - Rational(700)*(100 - x)*90, x)[0]}
+
+- id: chem.gases.chromatography.oven-gets-hotter
+  title: "Why the Oven Gets Hotter During the Run"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Gas chromatography"
+  rating: 1750
+  responseSkills: { precision: 1700, reasoning: 1750, reading: 1730 }
+  stem: |
+    The column of a gas chromatograph is in an oven. The same mixture of four alkanes is run three times.
+
+    | Oven | $\ce{C5H12}$ | $\ce{C6H14}$ | $\ce{C10H22}$ | $\ce{C12H26}$ |
+    |---|---|---|---|---|
+    | 50°C all the time | 2.1 min | 3.0 min | 48 min | no peak after 2 hours |
+    | 180°C all the time | 1.1 min | 1.1 min | 2.4 min | 4.0 min |
+    | from 50°C, rising to 200°C | 2.1 min | 2.9 min | 9.5 min | 12 min |
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why every retention time is shorter at 180°C than at 50°C.
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: energy, description: "Says that at a higher temperature more molecules have enough energy to overcome their attraction to the stationary phase", points: 1, dimension: reasoning }
+          - { id: gas, description: "Says that they spend a larger share of the time in the gas, the mobile phase", points: 1, dimension: precision }
+          - { id: fast, description: "Says that they are therefore carried through the column faster", points: 1, dimension: reasoning }
+    - id: b
+      marks: 4
+      prompt: Explain why neither constant temperature gives a useful result for this mixture, and how a rising temperature solves both problems.
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: cold, description: "Says that at 50°C the large alkanes have strong dispersion forces with the stationary phase and hardly ever enter the gas, so they take far too long", points: 1, dimension: reasoning }
+          - { id: hot, description: "Says that at 180°C pentane and hexane are hardly held at all, so they come out together and aren't separated", points: 1, dimension: reading }
+          - { id: early, description: "Says that with a rising temperature, the small molecules separate while the column is still cool", points: 1, dimension: reasoning }
+          - { id: late, description: "Says that the large ones stay near the start of the column until it is hot enough for them to move, and then come out in a reasonable time", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Molecules are held in the stationary phase by intermolecular forces. At a higher temperature, more of them have enough energy to overcome these forces and enter the gas. They spend a larger share of their time in the moving gas, so they are carried through the column faster.
+
+    **(b)** The four alkanes are too different for one temperature.
+
+    - At 50°C, the small molecules separate well. But $\ce{C10H22}$ and $\ce{C12H26}$ have many electrons and strong dispersion forces with the stationary phase. Very few of their molecules are in the gas, so they hardly move.
+    - At 180°C, the large molecules come out quickly. But $\ce{C5H12}$ and $\ce{C6H14}$ are hardly held at all. Both are carried along at almost the speed of the gas, so they come out together at 1.1 min.
+
+    With a rising temperature, pentane and hexane pass through while the column is cool, and separate. Meanwhile, the large alkanes wait near the start of the column. As the oven gets hotter, each of them starts to move when it has enough energy, first $\ce{C10H22}$ and then $\ce{C12H26}$. All four are separated in 12 minutes.
+
+- id: chem.gases.chromatography.run-it-twice
+  title: "Running the Same Plate Twice"
+  skills: { primary: chem.gases.chromatography }
+  subsection: "Thin layer chromatography"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1780, reading: 1740 }
+  requiresCalculator: true
+  stem: |
+    Two dyes have $R_f$ values of 0.20 and 0.25. On a certain plate, the solvent always rises 10.0 cm above the base line. When the solvent has reached the top, the plate can be dried and put back into fresh solvent. The solvent rises again from the bottom. A spot doesn't move until the solvent reaches it. From then on, it moves with the same $R_f$ value, applied to the distance that the solvent rises *above the spot*.
+  parts:
+    - id: a
+      prompt: How far apart are the two spots after one run?
+      rating: 1420
+      answer: { type: numeric, key: '0.5', unit: cm }
+    - id: b
+      prompt: How far apart are they after the second run?
+      rating: 1740
+      answer: { type: numeric, key: '0.775', unit: cm, places: 3 }
+    - id: c
+      marks: 3
+      prompt: A student suggests that running the plate 50 times will separate the dyes even better. Explain what would really happen.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: top, description: "Says that each run moves both spots closer to the top, and neither can pass the solvent front at 10.0 cm", points: 1, dimension: reasoning }
+          - { id: slower, description: "Says that the spot that is ahead has less distance left, so its steps become smaller, and after enough runs the lower spot begins to catch up", points: 1, dimension: reasoning }
+          - { id: together, description: "Concludes that after many runs both spots are near the top and almost together, so there is a best number of runs", points: 1, dimension: reading }
+  solution: |
+    **(a)** The spots move $0.20 \times 10.0 = 2.0$ cm and $0.25 \times 10.0 = 2.5$ cm. They are 0.5 cm apart.
+
+    **(b)** In the second run, the solvent rises $10.0 - 2.0 = 8.0$ cm above the first spot and $10.0 - 2.5 = 7.5$ cm above the second.
+
+    - First spot: $2.0 + 0.20 \times 8.0 = 3.6$ cm
+    - Second spot: $2.5 + 0.25 \times 7.5 = 4.375$ cm
+
+    They are $4.375 - 3.6 = 0.775$ cm apart.
+
+    **(c)** Each run moves a spot by a fixed fraction of the distance that is left above it. So both spots get closer and closer to the solvent front at 10.0 cm, and neither can pass it.
+
+    At first the second dye moves further in each run, and the gap grows. But it is always nearer the top, so it has less distance left, and its steps soon become smaller than those of the first dye. The first dye then starts to catch up. After 50 runs, both are almost at 10.0 cm, and they are hardly separated at all. A few runs help, but too many bring the spots together again. (The gap is largest after 4 runs, at about 0.93 cm.)
+  verify: |
+    def answers(**rest):
+        d = Rational(10)
+        def after(r, n):
+            y = Rational(0)
+            for _ in range(n):
+                y += r*(d - y)
+            return y
+        gap = lambda n: after(Rational(1, 4), n) - after(Rational(1, 5), n)
+        assert max(range(1, 51), key=gap) == 4 and abs(gap(4) - Rational("0.93")) < Rational("0.005")
+        return {"a": gap(1), "b": gap(2)}
