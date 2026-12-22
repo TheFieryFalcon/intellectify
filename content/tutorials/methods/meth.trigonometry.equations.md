@@ -26,7 +26,7 @@ draw:
 
 There are two such points in one turn, at $x = \dfrac{\pi}{6}$ and $x = \dfrac{5\pi}{6}$. Every extra full turn, forward or backward, brings us back to the same two points. So the equation has infinitely many solutions, and a question gives a domain, such as $0 \le x \le 2\pi$, to say which ones it wants.
 
-**The second solution.** Once you know one solution, symmetry gives the other one in the same turn.
+**The second solution.** Once you know one solution, symmetry gives an angle for the other point.
 
 - **Sine.** Two points at the same height are mirror images in the $y$-axis. If $\alpha$ is a solution of $\sin x = k$, so is $\pi - \alpha$.
 - **Cosine.** Two points at the same distance to the right are mirror images in the $x$-axis. If $\alpha$ is a solution of $\cos x = k$, so is $2\pi - \alpha$.
