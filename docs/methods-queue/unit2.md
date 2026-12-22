@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 05:22 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -31,10 +31,10 @@ Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| Exponential functions: section quiz | todo |
-| Exponential functions: Section Challenge | todo |
-| Arithmetic and geometric sequences and series: section quiz | todo |
-| Arithmetic and geometric sequences and series: Section Challenge | todo |
+| Exponential functions: section quiz | written |
+| Exponential functions: Section Challenge | written |
+| Arithmetic and geometric sequences and series: section quiz | written |
+| Arithmetic and geometric sequences and series: Section Challenge | written |
 | Introduction to differential calculus: section quiz | todo |
 | Introduction to differential calculus: Section Challenge | todo |
 | Unit 2 quiz | todo |

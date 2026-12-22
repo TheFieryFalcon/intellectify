@@ -1,0 +1,423 @@
+# Section Challenge: Arithmetic and geometric sequences and series (2.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: meth.sequences.ch.geometric-turned-arithmetic
+  title: "Geometric Until You Add 1, 6 and 3"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric, secondary: [meth.sequences.arithmetic] }
+  subsection: "Finding the first term and ratio"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1560 }
+  stem: |
+    Three numbers form an increasing geometric sequence, and they add to 26. If you add 1 to the first, 6 to the second and 3 to the third, the results form an arithmetic sequence. Find the three numbers.
+  parts:
+    - id: a
+      prompt: The three numbers, in increasing order
+      answer: { type: list, key: ['2', '6', '18'] }
+  solution: |
+    Use the arithmetic sequence first, because its sum gives its middle term. The new numbers add to $26 + 1 + 6 + 3 = 36$. In an arithmetic sequence of three terms, the middle one is the average, so it is $36 \div 3 = 12$.
+
+    The middle number was therefore $12 - 6 = 6$. So the other two numbers, $a$ and $c$, satisfy
+
+    - $a + c = 26 - 6 = 20$;
+    - $ac = 6^2 = 36$, because $\dfrac{6}{a} = \dfrac{c}{6}$ in a geometric sequence.
+
+    Two numbers with sum 20 and product 36 are 2 and 18. In increasing order, the numbers are 2, 6 and 18.
+
+    Check: adding 1, 6 and 3 gives 3, 12 and 21, which goes up by 9 each time.
+  verify: |
+    def answers():
+        a, r = symbols("a r", real=True)
+        s = solve([a + a*r + a*r**2 - 26, 2*(a*r + 6) - (a + 1) - (a*r**2 + 3)], [a, r], dict=True)
+        t = [[q[a], q[a]*q[r], q[a]*q[r]**2] for q in s]
+        t = [v for v in t if v[0] < v[1] < v[2]]
+        assert len(t) == 1
+        return {"a": t[0]}
+
+- id: meth.sequences.ch.products-of-neighbors
+  title: "Adding One Over the Products of Neighbors"
+  pool: challenge
+  skills: { primary: meth.sequences.arithmetic-series, secondary: [meth.sequences.arithmetic] }
+  subsection: "Sums of n terms"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, proof: 1640, synthesis: 1630 }
+  stem: |
+    An arithmetic sequence $t_1, t_2, t_3, \ldots$ has positive terms and common difference $d > 0$.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{1}{t_1t_2} + \dfrac{1}{t_2t_3} + \cdots + \dfrac{1}{t_nt_{n+1}} = \dfrac{n}{t_1t_{n+1}}$.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: split, description: "Writes each term as a difference (e.g. 1/(tₖtₖ₊₁) = (1/d)(1/tₖ − 1/tₖ₊₁))", points: 2, dimension: reasoning }
+          - { id: cancel, description: "Adds them so that everything but the first and last parts cancels", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses tₙ₊₁ − t₁ = nd to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the exact value of $\dfrac{1}{2 \times 5} + \dfrac{1}{5 \times 8} + \dfrac{1}{8 \times 11} + \cdots + \dfrac{1}{98 \times 101}$.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{33}{202}', form: [exact] }
+  solution: |
+    **(a)** Neighboring terms differ by $d$, so
+    $$\frac{1}{t_k} - \frac{1}{t_{k+1}} = \frac{t_{k+1} - t_k}{t_kt_{k+1}} = \frac{d}{t_kt_{k+1}}, \qquad \text{which gives} \qquad \frac{1}{t_kt_{k+1}} = \frac{1}{d}\left(\frac{1}{t_k} - \frac{1}{t_{k+1}}\right).$$
+
+    Add these for $k = 1, 2, \ldots, n$. Each fraction that is taken away is added back in the next bracket, so only the first and the last are left:
+    $$\frac{1}{d}\left(\frac{1}{t_1} - \frac{1}{t_{n+1}}\right) = \frac{1}{d} \times \frac{t_{n+1} - t_1}{t_1t_{n+1}} = \frac{1}{d} \times \frac{nd}{t_1t_{n+1}} = \frac{n}{t_1t_{n+1}}.$$
+
+    **(b)** The numbers $2, 5, 8, \ldots, 101$ are an arithmetic sequence with $d = 3$. From 2 to 101 there are $99 \div 3 = 33$ steps, so there are 33 fractions. By (a), the sum is $\dfrac{33}{2 \times 101} = \dfrac{33}{202}$.
+  verify: |
+    def answers():
+        return {"b": sum(Rational(1, k*(k + 3)) for k in range(2, 99, 3))}
+
+- id: meth.sequences.ch.snowflake
+  title: "A Snowflake With a Growing Edge"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric-series, secondary: [meth.sequences.geometric] }
+  subsection: "Sums of n terms"
+  rating: 1680
+  responseSkills: { calculation: 1630, reasoning: 1670, proof: 1670, synthesis: 1660 }
+  stem: |
+    Start with an equilateral triangle of area 1 and perimeter 3 units. In each step, divide every edge of the shape into three equal parts, and build a new equilateral triangle outward on the middle part. The middle part is then inside the shape, so it is no longer an edge.
+  parts:
+    - id: a
+      prompt: The number of edges after $n$ steps
+      rating: 1450
+      answer: { type: expression, key: '3 \times 4^n', vars: { n: { domain: [1, 6] } } }
+    - id: b
+      prompt: The area after $n$ steps
+      rating: 1680
+      answer: { type: expression, key: '\frac{8}{5} - \frac{3}{5}\left(\frac{4}{9}\right)^n', vars: { n: { domain: [1, 6] } } }
+    - id: c
+      prompt: Explain why the area is always less than 1.6, although the perimeter passes every number if there are enough steps.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: area, description: "Shows the area is 8/5 less a positive amount", points: 1, dimension: reasoning }
+          - { id: perimeter, description: "Finds that the perimeter is multiplied by 4/3 in each step (3 × (4/3)ⁿ)", points: 1, dimension: reasoning }
+          - { id: grows, description: "Concludes that it passes every number, because it is geometric with ratio greater than 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** Each edge is replaced by 4 shorter ones, so the number of edges is multiplied by 4 in each step. After $n$ steps it is $3 \times 4^n$.
+
+    **(b)** Find the area added in step $k$. Just before it there are $3 \times 4^{k-1}$ edges, so that many triangles are added.
+
+    The new triangles have sides $\dfrac{1}{3}$ as long as the edges they are built on. So the triangles of step 1 have area $\dfrac{1}{9}$, those of step 2 have area $\left(\dfrac{1}{9}\right)^2$, and those of step $k$ have area $\left(\dfrac{1}{9}\right)^k$. The area added in step $k$ is
+    $$3 \times 4^{k-1} \times \left(\frac{1}{9}\right)^k = \frac{1}{3}\left(\frac{4}{9}\right)^{k-1}.$$
+
+    This is a geometric sequence with first term $\dfrac{1}{3}$ and ratio $\dfrac{4}{9}$. So after $n$ steps the area is
+    $$1 + \frac{\frac{1}{3}\left(1 - \left(\frac{4}{9}\right)^n\right)}{1 - \frac{4}{9}} = 1 + \frac{3}{5}\left(1 - \left(\frac{4}{9}\right)^n\right) = \frac{8}{5} - \frac{3}{5}\left(\frac{4}{9}\right)^n.$$
+
+    **(c)** The area is $\dfrac{8}{5} = 1.6$ less a positive amount, so it is always less than 1.6.
+
+    In each step, every edge is replaced by 4 edges that are each a third as long. So the perimeter is multiplied by $\dfrac{4}{3}$, and after $n$ steps it is $3 \times \left(\dfrac{4}{3}\right)^n$. This is a geometric sequence with a ratio greater than 1, so its terms pass every number.
+  verify: |
+    def answers():
+        n = symbols("n")
+        area, edges, tri = Integer(1), Integer(3), Integer(1)
+        E, A = [], []
+        for _ in range(4):
+            tri = tri/9
+            area += edges*tri
+            edges *= 4
+            E.append(edges)
+            A.append(area)
+        f = 3*4**n
+        g = Rational(8, 5) - Rational(3, 5)*Rational(4, 9)**n
+        assert [f.subs(n, k + 1) for k in range(4)] == E and [g.subs(n, k + 1) for k in range(4)] == A
+        return {"a": f, "b": g}
+
+- id: meth.sequences.ch.two-ratios-in-one-rule
+  title: "Two Geometric Sequences Inside One Rule"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Recursive rules"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1730 }
+  stem: |
+    A sequence has $t_1 = 1$, $t_2 = 8$ and
+    $$t_{n+2} = 7t_{n+1} - 12t_n \quad \text{for } n \ge 1.$$
+  parts:
+    - id: a
+      prompt: The two values of $r \ne 0$ for which the geometric sequence $1, r, r^2, \ldots$ satisfies the same rule
+      rating: 1590
+      answer: { type: set, key: ['3', '4'] }
+    - id: b
+      prompt: A formula for the general term, $t_n =$
+      rating: 1740
+      answer: { type: expression, key: '5 \times 4^{n-1} - 4 \times 3^{n-1}', vars: { n: { domain: [1, 6] } } }
+  solution: |
+    **(a)** The rule must hold for three terms in a row, $r^{n-1}$, $r^n$ and $r^{n+1}$:
+    $$r^{n+1} = 7r^n - 12r^{n-1}.$$
+
+    Divide by $r^{n-1}$, which isn't 0: $r^2 - 7r + 12 = 0$, so $(r - 3)(r - 4) = 0$. So $r = 3$ or $r = 4$.
+
+    **(b)** The sequence isn't geometric, since the next term is $7 \times 8 - 12 = 44$, not 64. But the rule only multiplies terms by numbers and adds. So if two sequences satisfy it, any multiples of them added together satisfy it as well. Try
+    $$t_n = A \times 3^{n-1} + B \times 4^{n-1}.$$
+
+    Choose $A$ and $B$ to give the right first two terms:
+
+    - $n = 1$: $A + B = 1$.
+    - $n = 2$: $3A + 4B = 8$.
+
+    So $B = 5$ and $A = -4$. The formula $t_n = 5 \times 4^{n-1} - 4 \times 3^{n-1}$ gives the right first two terms and satisfies the rule. The first two terms and the rule fix every later term, so the formula is right for every $n$.
+
+    Check: $t_3 = 5 \times 16 - 4 \times 9 = 44$.
+  verify: |
+    def answers():
+        n, r = symbols("n r")
+        t = [Integer(1), Integer(8)]
+        for _ in range(8):
+            t.append(7*t[-1] - 12*t[-2])
+        roots_ = solve(r**2 - 7*r + 12, r)
+        A, B = symbols("A B")
+        s = solve([A + B - t[0], A*roots_[0] + B*roots_[1] - t[1]], [A, B])
+        f = s[A]*roots_[0]**(n - 1) + s[B]*roots_[1]**(n - 1)
+        assert [f.subs(n, k + 1) for k in range(10)] == t
+        return {"a": roots_, "b": f}
+
+- id: meth.sequences.ch.rows-of-ones
+  title: "Dividing One Row of 1s by Another"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric-series, secondary: [meth.exponentials.index-laws] }
+  subsection: "Sums of n terms"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, synthesis: 1770 }
+  stem: |
+    Let $R_n$ be the number written with $n$ digits, all of them 1. So $R_1 = 1$, $R_2 = 11$ and $R_3 = 111$.
+  parts:
+    - id: a
+      prompt: Prove that $R_n = \dfrac{10^n - 1}{9}$, and that if $n$ is a multiple of $m$, then $R_n$ is a multiple of $R_m$.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: series, description: "Writes Rₙ as a geometric series and sums it", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Writes Rₙ/Rₘ with n = mk as (10^(mk) − 1)/(10ᵐ − 1)", points: 1, dimension: reasoning }
+          - { id: whole, description: "Recognizes this as a geometric series with ratio 10ᵐ, so it is a whole number (or splits the digits into blocks)", points: 2, dimension: proof }
+    - id: b
+      prompt: Prove that if $R_n$ is a multiple of $R_m$, then $n$ is a multiple of $m$.
+      marks: 4
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: remainder, description: "Writes n = mk + s with 0 ≤ s < m", points: 1, dimension: proof }
+          - { id: split, description: "Links Rₙ, R₍ₘₖ₎ and Rₛ (e.g. Rₙ = 10ˢ × R₍ₘₖ₎ + Rₛ)", points: 1, dimension: reasoning }
+          - { id: divides, description: "Deduces that Rₛ is a multiple of Rₘ (taking Rₛ = 0 when s = 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses Rₛ < Rₘ to conclude that s = 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Each digit 1 stands for a power of 10, so
+    $$R_n = 1 + 10 + 10^2 + \cdots + 10^{n-1} = \frac{10^n - 1}{10 - 1} = \frac{10^n - 1}{9}.$$
+
+    Now let $n = mk$. The nines cancel:
+    $$\frac{R_{mk}}{R_m} = \frac{10^{mk} - 1}{10^m - 1} = \frac{\left(10^m\right)^k - 1}{10^m - 1} = 1 + 10^m + 10^{2m} + \cdots + 10^{(k-1)m}.$$
+
+    The last step is the sum of a geometric series with first term 1, ratio $10^m$ and $k$ terms, read backward. It is a whole number, so $R_n$ is a multiple of $R_m$.
+
+    **(b)** Divide $n$ by $m$: $n = mk + s$, where the remainder $s$ satisfies $0 \le s < m$. If $n < m$, then $R_n$ is positive and less than $R_m$, so it can't be a multiple. So $k \ge 1$.
+
+    Split the $n$ digits of $R_n$ into the first $mk$ and the last $s$:
+    $$R_n = 10^s \times R_{mk} + R_s,$$
+    where $R_0$ means 0. By (a), $R_{mk}$ is a multiple of $R_m$. We are told that $R_n$ is too. So $R_s = R_n - 10^sR_{mk}$ is a multiple of $R_m$.
+
+    But $s < m$, so $0 \le R_s < R_m$. The only multiple of $R_m$ in this range is 0. So $R_s = 0$, which means $s = 0$, and $n = mk$ is a multiple of $m$.
+
+- id: meth.sequences.ch.geometric-inside-arithmetic
+  title: "A Geometric Sequence Inside Every Arithmetic One"
+  pool: challenge
+  skills: { primary: meth.sequences.arithmetic, secondary: [meth.sequences.geometric, meth.probability.binomial-expansion] }
+  subsection: "The general term"
+  rating: 1790
+  responseSkills: { reasoning: 1780, proof: 1780, synthesis: 1790 }
+  stem: |
+    An arithmetic sequence never ends. Its first term $a$ and common difference $d$ are positive whole numbers.
+
+    Prove that you can choose terms from it, in order, that form a geometric sequence that never ends.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: member, description: "States when a number is a term of the arithmetic sequence (it is a plus a whole-number multiple of d)", points: 1, dimension: reasoning }
+          - { id: choice, description: "Chooses a geometric sequence that could work (e.g. first term a and ratio 1 + d)", points: 2, dimension: reasoning }
+          - { id: check, description: "Proves that every one of its terms is in the arithmetic sequence (e.g. a(1 + d)ᵏ − a is a multiple of d)", points: 1, dimension: proof }
+          - { id: conclude, description: "Notes that the terms increase, so they are different terms in order, and concludes", points: 1, dimension: proof }
+  solution: |
+    A number is a term of the arithmetic sequence exactly when it is $a + md$ for some whole number $m \ge 0$.
+
+    **The choice.** Take the geometric sequence with first term $a$ and ratio $1 + d$:
+    $$a,\; a(1 + d),\; a(1 + d)^2,\; a(1 + d)^3,\; \ldots$$
+
+    **Every term is in the arithmetic sequence.** By the binomial expansion, for $k \ge 1$,
+    $$(1 + d)^k = 1 + \binom{k}{1}d + \binom{k}{2}d^2 + \cdots + d^k.$$
+
+    Every term after the first has a factor of $d$. So $(1 + d)^k = 1 + dq$ for some positive whole number $q$. Then
+    $$a(1 + d)^k = a + (aq)d,$$
+    which is $a + md$ with $m = aq$, a whole number. For $k = 0$ the term is $a$ itself.
+
+    **In order.** The ratio $1 + d$ is greater than 1 and $a > 0$, so the terms increase. The arithmetic sequence also increases, so they are met in the same order.
+
+    So these terms form a geometric sequence that never ends, inside the arithmetic one. For example, $2, 5, 8, 11, \ldots$ contains $2, 8, 32, 128, \ldots$
+
+- id: meth.sequences.ch.between-fixed-ends
+  title: "Same Two Ends, Two Ways to Fill the Gap"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric, secondary: [meth.sequences.arithmetic] }
+  subsection: "The general term"
+  rating: 1820
+  responseSkills: { reasoning: 1810, proof: 1810, clarity: 1770, synthesis: 1810 }
+  stem: |
+    An arithmetic sequence and a geometric sequence each have $n$ terms, where $n \ge 3$. They have the same first term $a$ and the same last term $b$, with $0 < a < b$. All the terms are positive.
+
+    Prove that every term between the ends is greater in the arithmetic sequence than in the geometric sequence.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: steps, description: "Looks at the steps between neighboring terms, and shows that the geometric steps get larger and larger", points: 2, dimension: reasoning }
+          - { id: total, description: "Uses that both sets of n − 1 steps add to b − a, so the arithmetic step d is the average of the geometric steps", points: 1, dimension: reasoning }
+          - { id: turn, description: "Explains that the geometric steps start below d and end above d, and change over only once", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the arithmetic sequence is ahead at every term between the ends", points: 1, dimension: proof }
+          - { id: clear, description: "Deals clearly with the terms before and after the changeover", points: 1, dimension: clarity }
+  solution: |
+    Let the arithmetic sequence have common difference $d$, and let the geometric sequence be $g_1, g_2, \ldots, g_n$ with ratio $r$. All the terms are positive and $g_n = b > a = g_1$, so $r > 1$.
+
+    **The steps.** The steps of the arithmetic sequence are all $d$. The steps of the geometric sequence are
+    $$g_{k+1} - g_k = g_k(r - 1),$$
+    which get larger and larger, because $g_k$ does and $r - 1 > 0$.
+
+    Both sequences go from $a$ to $b$ in $n - 1$ steps. So both sets of steps add to $b - a$, and $d$ is the average of the geometric steps. These steps aren't all equal, so the first (smallest) one is less than $d$ and the last (largest) one is greater than $d$.
+
+    **The lead.** Let $D_k$ be the $k$th arithmetic term minus the $k$th geometric term. So $D_1 = 0$ and $D_n = 0$. In each step, $D_k$ changes by $d$ minus the geometric step. Because the geometric steps increase, this change is positive at first. Later it may be 0 once, and after that it is negative.
+
+    - **While the change is positive or 0,** starting from $D_1 = 0$, the lead is already positive after the first step, and it doesn't go down. So $D_k > 0$ for these terms.
+    - **Once the changes are negative,** the lead decreases all the way to $D_n = 0$. So at every earlier term in this part it must be greater than 0.
+
+    Every term between the ends is in one of these two parts, so $D_k > 0$ for all of them. The arithmetic term is always the greater one.
+
+- id: meth.sequences.ch.passes-every-number
+  title: "Tiny Terms That Pass Every Number"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric-series, secondary: [meth.sequences.geometric] }
+  subsection: "Comparing arithmetic and geometric sums"
+  rating: 1850
+  responseSkills: { reasoning: 1840, proof: 1840, synthesis: 1830 }
+  stem: |
+    Let $H_n = 1 + \dfrac{1}{2} + \dfrac{1}{3} + \cdots + \dfrac{1}{n}$. The terms being added approach 0, and the total grows very slowly. For example, $H_{1000} \approx 7.49$.
+  parts:
+    - id: a
+      prompt: Prove that, for any number $M$ you choose, $H_n > M$ if $n$ is large enough.
+      marks: 4
+      rating: 1810
+      rubric:
+        criteria:
+          - { id: group, description: "Groups the terms in a useful way (e.g. blocks ending at powers of 2)", points: 2, dimension: reasoning }
+          - { id: half, description: "Shows that each block adds at least a fixed amount (e.g. 1/2)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that enough blocks pass any M", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $H_n$ is still less than 21 when $n = 1\,000\,000$. You may use $2^{20} = 1\,048\,576$.
+      marks: 4
+      rating: 1850
+      rubric:
+        criteria:
+          - { id: group, description: "Groups the terms in blocks that start at powers of 2", points: 1, dimension: reasoning }
+          - { id: bound, description: "Shows that each block adds at most 1", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Counts 20 blocks up to 2²⁰ − 1 and concludes", points: 1, dimension: proof }
+  solution: |
+    The idea in both parts is to put the terms in blocks, where each block has twice as many terms as the one before.
+
+    **(a)** After the first term, take blocks that *end* at a power of 2:
+    $$1 + \left(\frac{1}{2}\right) + \left(\frac{1}{3} + \frac{1}{4}\right) + \left(\frac{1}{5} + \frac{1}{6} + \frac{1}{7} + \frac{1}{8}\right) + \cdots$$
+
+    The block that ends at $\dfrac{1}{2^k}$ has $2^{k-1}$ terms, and its last term is the smallest. So the block adds at least
+    $$2^{k-1} \times \frac{1}{2^k} = \frac{1}{2}.$$
+
+    After $k$ blocks, $H_{2^k} \ge 1 + \dfrac{k}{2}$. Given any $M$, choose a whole number $k > 2M$. Then $H_{2^k} > M$. All the terms are positive, so $H_n > M$ for every $n \ge 2^k$ as well.
+
+    **(b)** This time, take blocks that *start* at a power of 2:
+    $$\left(1\right) + \left(\frac{1}{2} + \frac{1}{3}\right) + \left(\frac{1}{4} + \frac{1}{5} + \frac{1}{6} + \frac{1}{7}\right) + \cdots$$
+
+    The block that starts at $\dfrac{1}{2^k}$ has $2^k$ terms, and its first term is the largest. So the block adds at most $2^k \times \dfrac{1}{2^k} = 1$.
+
+    The first 20 blocks start at $1, 2, 4, \ldots, 2^{19}$. They cover all the terms up to $\dfrac{1}{2^{20} - 1}$, and together they add at most 20. Since $1\,000\,000 < 2^{20}$, every term of $H_{1\,000\,000}$ is in these blocks. So $H_{1\,000\,000} \le 20 < 21$.
+
+- id: meth.sequences.ch.weights-that-double
+  title: "Weights That Double"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric-series, secondary: [meth.exponentials.index-laws] }
+  subsection: "Deriving the sum formula"
+  rating: 1870
+  responseSkills: { reasoning: 1860, proof: 1860, synthesis: 1850 }
+  stem: |
+    A set of weights has one weight of each size $1, 2, 4, 8, \ldots$ grams. Each is twice as heavy as the one before, and the set never runs out of larger sizes.
+
+    Prove that every positive whole number of grams can be made with these weights, and that there is only one way to make it. (Each weight is used at most once, and the order doesn't matter.)
+  parts:
+    - id: a
+      marks: 7
+      rubric:
+        criteria:
+          - { id: sum, description: "Uses 1 + 2 + 4 + … + 2ᵏ⁻¹ = 2ᵏ − 1", points: 1, dimension: reasoning }
+          - { id: greedy, description: "For existence, takes the largest weight that fits and shows that what is left is smaller than that weight (or counts the totals)", points: 2, dimension: reasoning }
+          - { id: ends, description: "Shows that the process never repeats a weight and must end at 0", points: 1, dimension: proof }
+          - { id: differ, description: "For uniqueness, compares two different ways at the largest weight where they differ", points: 2, dimension: proof }
+          - { id: conclude, description: "Shows that the smaller weights can't make up the difference, and concludes", points: 1, dimension: reasoning }
+  solution: |
+    Both parts use one fact. The weights lighter than $2^k$ form a geometric series:
+    $$1 + 2 + 4 + \cdots + 2^{k-1} = \frac{2^k - 1}{2 - 1} = 2^k - 1.$$
+    So *all* the lighter weights together are still 1 gram less than the next weight.
+
+    **There is a way.** Let $N$ be a positive whole number. Take the largest weight $2^k$ that is at most $N$. Then $N < 2^{k+1}$, so what is left is
+    $$N - 2^k < 2^{k+1} - 2^k = 2^k.$$
+
+    If something is left, do the same with it. The amount left is less than $2^k$, so the next weight is lighter than $2^k$. So no weight is used twice, and the amount left is a whole number that gets smaller each time. The process must end, and it can only end when nothing is left. The weights used add to exactly $N$.
+
+    **There is only one way.** Suppose that two different sets of weights have the same total. Look at the heaviest weight that is in one set but not in the other, and call it $2^k$. All the weights heavier than $2^k$ are the same in both sets, so remove them from both. The totals are still equal.
+
+    - The set that has $2^k$ now has a total of at least $2^k$.
+    - The other set has only weights lighter than $2^k$, so its total is at most $2^k - 1$.
+
+    So the totals are different, which is a contradiction. So there is only one way to make each number.
+
+- id: meth.sequences.ch.never-a-whole-number
+  title: "A Sum That Is Never a Whole Number"
+  pool: challenge
+  skills: { primary: meth.sequences.geometric, secondary: [meth.exponentials.index-laws] }
+  subsection: "The general term"
+  rating: 1910
+  responseSkills: { reasoning: 1900, proof: 1900, clarity: 1860, synthesis: 1890 }
+  stem: |
+    Let $H_n = 1 + \dfrac{1}{2} + \dfrac{1}{3} + \cdots + \dfrac{1}{n}$. As $n$ increases, $H_n$ passes every whole number.
+
+    Prove that $H_n$ is never equal to a whole number when $n \ge 2$.
+  parts:
+    - id: a
+      marks: 8
+      rubric:
+        criteria:
+          - { id: power, description: "Looks at the largest power of 2 that is at most n, 2ᵏ", points: 2, dimension: reasoning }
+          - { id: only, description: "Proves that no other number from 1 to n is a multiple of 2ᵏ", points: 1, dimension: proof }
+          - { id: multiply, description: "Multiplies the sum by a suitable number (e.g. 2ᵏ⁻¹ times the product of the odd parts), or uses an equivalent common denominator", points: 2, dimension: reasoning }
+          - { id: count, description: "Shows that every term becomes a whole number except the one from 1/2ᵏ, which doesn't", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches a contradiction if Hₙ is a whole number", points: 1, dimension: proof }
+          - { id: clear, description: "Clear and in a logical order", points: 1, dimension: clarity }
+  solution: |
+    The idea is to find one term that can't be canceled by the others.
+
+    **The special term.** Let $2^k$ be the largest term of the geometric sequence $1, 2, 4, 8, \ldots$ that is at most $n$. Since $n \ge 2$, $k \ge 1$. Also, $n < 2^{k+1}$.
+
+    No other whole number from 1 to $n$ is a multiple of $2^k$. The next multiple after $2^k$ is $2 \times 2^k = 2^{k+1}$, which is more than $n$.
+
+    **Odd parts.** Every whole number can be written as a power of 2 times an odd number, by dividing by 2 until the result is odd. For example, $12 = 2^2 \times 3$. For each $j$ from 1 to $n$, write
+    $$j = 2^{e} \times m, \qquad m \text{ odd},$$
+    where $e$ and $m$ depend on $j$. For $j = 2^k$, $e = k$ and $m = 1$. For every other $j$, $j$ isn't a multiple of $2^k$, so $e \le k - 1$.
+
+    **Multiply by a well-chosen number.** Let $Q$ be the product of all these odd numbers $m$, one for each $j$ from 1 to $n$. $Q$ is a product of odd numbers, so it is odd. Let
+    $$L = 2^{k-1} \times Q,$$
+    and multiply every term of $H_n$ by $L$.
+
+    - **For $j \ne 2^k$,** $\dfrac{L}{j} = \dfrac{2^{k-1}}{2^e} \times \dfrac{Q}{m}$. Here $e \le k - 1$, and $m$ is one of the factors of $Q$. So this is a whole number.
+    - **For $j = 2^k$,** $\dfrac{L}{2^k} = \dfrac{Q}{2}$. $Q$ is odd, so this is *not* a whole number.
+
+    **The contradiction.** Adding these, $L \times H_n$ is a whole number plus $\dfrac{Q}{2}$, so it isn't a whole number. But if $H_n$ were a whole number, then $L \times H_n$ would be one too, because $L$ is a whole number. This is a contradiction.
+
+    So $H_n$ is not a whole number for any $n \ge 2$.
