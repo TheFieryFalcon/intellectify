@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 15:54 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -17,7 +17,7 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit3/further-differentiation/product-quotient` | 3 | 0 | done |
 | `unit3/further-differentiation/second-derivative` | 3 | 0 | done |
 | `unit3/further-differentiation/trig-derivatives` | 3 | 0 | done |
-| `unit3/integrals/antidifferentiation` | 3 |  | todo |
+| `unit3/integrals/antidifferentiation` | 3 | 1 | done |
 | `unit3/integrals/area-sums` | 3 | 0 | done |
 | `unit3/integrals/definite-integrals` | 3 | 0 | done |
 | `unit3/integrals/exp-trig-integrals` | 3 | 0 | done |
