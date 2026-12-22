@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 21:14 UTC
+Claim: 2026-12-22 21:20 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -50,3 +50,6 @@ Then, once every skill above is written or skipped:
 - `chem.gases.gas-volumes`: uses 0°C, 100 kPa and 22.71 L mol⁻¹ for STP, from memory of the SCSA data booklet. Check against the current booklet.
 - `chem.solutions.concentration` (`strength-without-a-scale`, `rinse-three-times`): standard addition and repeated rinsing, each explained in the question. Decide whether to keep them.
 - `chem.solutions.solubility` (`curve-with-a-corner`, `small-ion-slow-ion`): sodium sulfate changing its solid at 32°C, and the speeds of ions in water, with the data given. Decide whether to keep them.
+- `chem.solutions.identifying-ions`: the colors of ions, the solubility table and the colors of precipitates are from memory of the SCSA data booklet. Check them against the current booklet.
+- `chem.solutions.identifying-ions` (`two-tests-for-four`, `solid-that-changes-color`): the smallest number of tests, and one insoluble silver compound changing into another, with the data given. Decide whether to keep them.
+- `chem.solutions.arrhenius` (`more-water-more-ionized`, `reading-that-falls-then-rises`, `second-hydrogen-of-sulfuric-acid`): dilution of a weak acid, conductivity while a base is added, and the second ionization of sulfuric acid, with the data given. The first two come close to Unit 3. Decide whether to keep them.
