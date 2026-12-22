@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 21:33 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -21,7 +21,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.solutions.arrhenius` | 15 | written |
 | `chem.solutions.ph-scale` | 10 | written |
 | `chem.solutions.acid-reactions` | 25 | written |
-| `chem.solutions.solution-stoichiometry` | 40 | todo |
+| `chem.solutions.solution-stoichiometry` | 40 | written |
 | `chem.rates.measuring-rates` | 10 | todo |
 | `chem.rates.collision-theory` | 25 | todo |
 | `chem.rates.activation-energy` | 15 | todo |
