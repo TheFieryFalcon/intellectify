@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 14:24 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -25,16 +25,16 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit1/reviews/functions-challenge` | 9 | 0 | done |
 | `unit1/reviews/probability-challenge` | 9 | 3 | done |
 | `unit1/reviews/trigonometry-challenge` | 10 | 1 | done |
-| `unit1/trigonometry/angle-sums` | 3 |  | todo |
-| `unit1/trigonometry/equations` | 3 |  | todo |
-| `unit1/trigonometry/graphs` | 3 |  | todo |
-| `unit1/trigonometry/modeling` | 3 |  | todo |
-| `unit1/trigonometry/radians` | 3 |  | todo |
-| `unit1/trigonometry/triangles` | 3 |  | todo |
-| `unit1/trigonometry/unit-circle` | 4 |  | todo |
-| `unit2/differentiation/antiderivatives` | 3 |  | todo |
-| `unit2/differentiation/curve-sketching` | 3 |  | todo |
-| `unit2/differentiation/derivative-meaning` | 3 |  | todo |
+| `unit1/trigonometry/angle-sums` | 3 | 0 | done |
+| `unit1/trigonometry/equations` | 3 | 0 | done |
+| `unit1/trigonometry/graphs` | 3 | 0 | done |
+| `unit1/trigonometry/modeling` | 3 | 0 | done |
+| `unit1/trigonometry/radians` | 3 | 0 | done |
+| `unit1/trigonometry/triangles` | 3 | 0 | done |
+| `unit1/trigonometry/unit-circle` | 4 | 1 | done |
+| `unit2/differentiation/antiderivatives` | 3 | 0 | done |
+| `unit2/differentiation/curve-sketching` | 3 | 0 | done |
+| `unit2/differentiation/derivative-meaning` | 3 | 0 | done |
 | `unit2/differentiation/first-principles` | 3 |  | todo |
 | `unit2/differentiation/motion` | 3 |  | todo |
 | `unit2/differentiation/optimization` | 3 |  | todo |
@@ -73,6 +73,7 @@ One row per question changed. No row, no change.
 | `meth.probability.ch.three-hats` | Stacked: right and wrong answers balance, then at most 3 wrong in each loss | `spec.combinatorics.combinations.sum-divisible-by-3` |
 | `meth.probability.ch.coloring-that-must-exist` | Trick: show that something exists by choosing at random | `spec.combinatorics.pigeonhole.equilateral-triangle` |
 | `meth.trigonometry.ch.seven-real-numbers` | Stacked: see the numbers as tangents, then put seven angles into six parts | `spec.combinatorics.pigeonhole.equilateral-triangle` |
+| `meth.trigonometry.unit-circle.cos-of-sin-against-sin-of-cos` | Stacked: write both sides with sine, then see that the given fact fails when sin θ < 0 and use −θ | `spec.vectors-2d.scalar-product.cauchy-schwarz` |
 
 ## Needs the Owner
 
