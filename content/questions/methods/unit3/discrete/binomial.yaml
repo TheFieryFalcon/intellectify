@@ -1,0 +1,1459 @@
+# The binomial distribution: trials, probabilities, mean and variance (3.3.13 to 3.3.15): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.binomial.mean-and-variance
+  title: "Mean and Variance From n and p"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { n: 50, p: '0.2', q: '0.8', m: '10', v: '8', s: '2\sqrt{2}' }
+    - { n: 64, p: '0.5', q: '0.5', m: '32', v: '16', s: '4' }
+    - { n: 100, p: '0.1', q: '0.9', m: '10', v: '9', s: '3' }
+    - { n: 75, p: '0.4', q: '0.6', m: '30', v: '18', s: '3\sqrt{2}' }
+  stem: |
+    $X \sim \text{Bin}({{n}}, {{p}})$.
+  parts:
+    - id: a
+      prompt: Find $E(X)$.
+      rating: 1060
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the standard deviation of $X$.
+      rating: 1110
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** $E(X) = np = {{n}} \times {{p}} = {{m}}$.
+
+    **(b)** $\text{Var}(X) = np(1 - p) = {{m}} \times {{q}} = {{v}}$, so the standard deviation is $\sqrt{ {{v}} } = {{s}}$.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        P = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        m = sum(k*w for k, w in enumerate(P))
+        return {"a": m, "b": sqrt(sum((k - m)**2*w for k, w in enumerate(P)))}
+
+- id: meth.discrete.binomial.choose-the-expression
+  title: "The Expression for Exactly Three Successes"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1150
+  responseSkills: { reading: 1150 }
+  stem: |
+    Each packet of cereal contains a gold token with probability $0.2$, independently of the other packets. Which expression is the probability that exactly 3 out of 8 packets contain a gold token?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$0.2^3 \times 0.8^5$' }
+        - { id: b, text: '$\binom{8}{3} \times 0.2^3 \times 0.8^5$' }
+        - { id: c, text: '$\binom{8}{3} \times 0.2^5 \times 0.8^3$' }
+        - { id: d, text: '$8 \times 0.2^3 \times 0.8^5$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    A token is a success, so there are 3 successes, each with probability $0.2$, and 5 failures, each with probability $0.8$. One particular order has probability $0.2^3 \times 0.8^5$. There are $\binom{8}{3}$ ways to choose which 3 packets have the tokens. So the probability is $\binom{8}{3} \times 0.2^3 \times 0.8^5$.
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.binomial.exactly-that-many
+  title: "Exactly That Many Seeds"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1250
+  responseSkills: { calculation: 1200, reading: 1220 }
+  requiresCalculator: true
+  variants:
+    - { c: 80, n: 10, x: 7, p: '0.8', q: '0.2', y: 3, k: '\binom{10}{7} \times 0.8^7 \times 0.2^3', d: '0.2013' }
+    - { c: 65, n: 12, x: 8, p: '0.65', q: '0.35', y: 4, k: '\binom{12}{8} \times 0.65^8 \times 0.35^4', d: '0.2367' }
+    - { c: 90, n: 15, x: 13, p: '0.9', q: '0.1', y: 2, k: '\binom{15}{13} \times 0.9^{13} \times 0.1^2', d: '0.2669' }
+    - { c: 70, n: 9, x: 6, p: '0.7', q: '0.3', y: 3, k: '\binom{9}{6} \times 0.7^6 \times 0.3^3', d: '0.2668' }
+  stem: |
+    {{c}}% of the seeds of a certain plant grow. {{n}} seeds are planted, and they grow or fail independently. Find the probability that exactly {{x}} of them grow.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the number that grow. $X \sim \text{Bin}({{n}}, {{p}})$, so
+    $$P(X = {{x}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } \approx {{d}}.$$
+  verify: |
+    def answers(n, c, x, **rest):
+        p = Rational(c, 100)
+        z = symbols("z")
+        return {"a": Poly(expand((1 - p + p*z)**n), z).coeff_monomial(z**x)}
+
+- id: meth.discrete.binomial.at-most-one
+  title: "No Successes or Just One"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { n: 4, a1: 1, b1: 3, p: '\frac{1}{3}', q: '\frac{2}{3}', n1: 3, a: '\frac{16}{81}', b: '\frac{32}{81}', k: '\frac{16}{27}' }
+    - { n: 5, a1: 1, b1: 2, p: '\frac{1}{2}', q: '\frac{1}{2}', n1: 4, a: '\frac{1}{32}', b: '\frac{5}{32}', k: '\frac{3}{16}' }
+    - { n: 3, a1: 1, b1: 4, p: '\frac{1}{4}', q: '\frac{3}{4}', n1: 2, a: '\frac{27}{64}', b: '\frac{27}{64}', k: '\frac{27}{32}' }
+    - { n: 4, a1: 2, b1: 3, p: '\frac{2}{3}', q: '\frac{1}{3}', n1: 3, a: '\frac{1}{81}', b: '\frac{8}{81}', k: '\frac{1}{9}' }
+  stem: |
+    $X \sim \text{Bin}({{n}}, {{p}})$. Without a calculator, find $P(X \le 1)$ as a fraction.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    $X \le 1$ means that $X$ is 0 or 1.
+
+    - $P(X = 0) = \left({{q}}\right)^{ {{n}} } = {{a}}$
+    - $P(X = 1) = {{n}} \times {{p}} \times \left({{q}}\right)^{ {{n1}} } = {{b}}$
+
+    So $P(X \le 1) = {{a}} + {{b}} = {{k}}$.
+  verify: |
+    from itertools import product
+    def answers(n, a1, b1, **rest):
+        p = Rational(a1, b1)
+        t = 0
+        for z in product([0, 1], repeat=n):
+            if sum(z) <= 1:
+                w = Integer(1)
+                for i in z: w *= p if i else 1 - p
+                t += w
+        return {"a": t}
+
+- id: meth.discrete.binomial.when-does-it-fit
+  title: "Which Counts Are Binomial?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1290
+  responseSkills: { reasoning: 1290, reading: 1270 }
+  stem: |
+    In which of these does $X$ have a binomial distribution? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'A fair die is rolled 12 times. $X$ is the number of rolls that show 5 or more.' }
+        - { id: b, text: 'Five people are chosen at random from a club of 6 women and 8 men. $X$ is the number of women chosen.' }
+        - { id: c, text: 'A coin is tossed until it has landed heads 3 times. $X$ is the number of tosses.' }
+        - { id: d, text: 'A biased coin is tossed 20 times. $X$ is the number of tails.' }
+        - { id: e, text: 'A fair die is rolled 10 times. $X$ is the total of the numbers rolled.' }
+      answer: { type: multi-select, key: [a, d] }
+  solution: |
+    We need a fixed number of independent trials with the same probability of success, and $X$ must count the successes.
+
+    - 12 rolls, with "5 or more" as a success: $\text{Bin}\left(12, \frac{1}{3}\right)$. **Binomial.**
+    - The people are chosen without replacement from a small group, so the choices aren't independent.
+    - The number of tosses isn't fixed. It is what $X$ measures.
+    - 20 tosses, with tails as a success. The coin is biased, but the probability of tails is the same every time. **Binomial.**
+    - $X$ adds up numbers from 1 to 6. It doesn't count successes.
+
+- id: meth.discrete.binomial.at-least-by-calculator
+  title: "At Least, More Than, Fewer Than"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1310
+  responseSkills: { calculation: 1260, reading: 1290 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, p: '0.8', a: 17, b: 13, c: 17, b1: 14, c1: 16, k: '0.41144886195657', l: '0.50185862447603', d: '0.4114', e: '0.5019' }
+    - { n: 15, p: '0.7', a: 12, b: 8, c: 12, b1: 9, c1: 11, k: '0.29686792788705', l: '0.57198949872983', d: '0.2969', e: '0.5720' }
+    - { n: 25, p: '0.9', a: 23, b: 20, c: 24, b1: 21, c1: 23, k: '0.53709405005094', l: '0.63080047234317', d: '0.5371', e: '0.6308' }
+    - { n: 18, p: '0.75', a: 15, b: 10, c: 15, b1: 11, c1: 14, k: '0.30568917060737', l: '0.63736284873448', d: '0.3057', e: '0.6374' }
+  stem: |
+    A bus is on time with probability {{p}} each day, independently of other days. $X$ is the number of days it is on time out of {{n}} days.
+  parts:
+    - id: a
+      prompt: Find the probability that it is on time on at least {{a}} days.
+      rating: 1270
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that it is on time on more than {{b}} but fewer than {{c}} days.
+      rating: 1310
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    $X \sim \text{Bin}({{n}}, {{p}})$. Rewrite each event with both ends included, and use the binomial CDF.
+
+    **(a)** "At least {{a}}" is ${{a}} \le X \le {{n}}$. The probability is {{d}}.
+
+    **(b)** "More than {{b}} but fewer than {{c}}" is ${{b1}} \le X \le {{c1}}$. The probability is {{e}}.
+  verify: |
+    def answers(n, p, a, b, c, **rest):
+        p = Rational(str(p))
+        P = lambda k: binomial(n, k)*p**k*(1 - p)**(n - k)
+        return {"a": sum(P(k) for k in range(n + 1) if k >= a), "b": sum(P(k) for k in range(n + 1) if b < k < c)}
+
+- id: meth.discrete.binomial.at-least-one
+  title: "At Least One Winning Ticket"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1280 }
+  requiresCalculator: true
+  variants:
+    - { b: 5, n: 6, q: 4, k: '1 - \left(\frac{4}{5}\right)^6', d: '0.7379' }
+    - { b: 8, n: 10, q: 7, k: '1 - \left(\frac{7}{8}\right)^{10}', d: '0.7369' }
+    - { b: 12, n: 15, q: 11, k: '1 - \left(\frac{11}{12}\right)^{15}', d: '0.7289' }
+    - { b: 20, n: 25, q: 19, k: '1 - \left(\frac{19}{20}\right)^{25}', d: '0.7226' }
+  stem: |
+    Each scratch ticket wins a prize with probability $\dfrac{1}{ {{b}} }$, independently of other tickets. Find the probability that at least one of {{n}} tickets wins a prize.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the number of winning tickets, so $X \sim \text{Bin}\left({{n}}, \frac{1}{ {{b}} }\right)$. The complement of "at least one" is "none":
+    $$P(X \ge 1) = 1 - P(X = 0) = 1 - \left(\frac{ {{q}} }{ {{b}} }\right)^{ {{n}} } \approx {{d}}.$$
+  verify: |
+    def answers(b, n, **rest):
+        p = Rational(1, b)
+        return {"a": sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(1, n + 1))}
+
+- id: meth.discrete.binomial.read-the-formula
+  title: "Reading n and p From a Probability"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1280
+  responseSkills: { calculation: 1230, reading: 1280 }
+  variants:
+    - { n: 9, x: 4, p: '0.35', q: '0.65', y: 5, m: '3.15', v: '2.0475' }
+    - { n: 12, x: 5, p: '0.4', q: '0.6', y: 7, m: '4.8', v: '2.88' }
+    - { n: 20, x: 6, p: '0.25', q: '0.75', y: 14, m: '5', v: '3.75' }
+    - { n: 15, x: 11, p: '0.8', q: '0.2', y: 4, m: '12', v: '2.4' }
+  stem: |
+    $X$ is a binomial random variable, and
+    $$P(X = {{x}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} }.$$
+  parts:
+    - id: a
+      prompt: Find the mean of $X$.
+      rating: 1240
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the variance of $X$. Give the exact value.
+      rating: 1280
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Compare with $\binom{n}{x}p^x(1 - p)^{n - x}$. The top of $\binom{ {{n}} }{ {{x}} }$ is the number of trials, so $n = {{n}}$. The number raised to the power {{x}} is $p = {{p}}$.
+
+    **(a)** $E(X) = {{n}} \times {{p}} = {{m}}$.
+
+    **(b)** $\text{Var}(X) = {{m}} \times {{q}} = {{v}}$.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        P = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        m = sum(k*w for k, w in enumerate(P))
+        return {"a": m, "b": sum(k*k*w for k, w in enumerate(P)) - m**2}
+
+- id: meth.discrete.binomial.one-order-or-any-order
+  title: "In This Order or in Any Order"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1320 }
+  variants:
+    - { n: 5, x: 2, a1: 1, b1: 3, p: '\frac{1}{3}', q: '\frac{2}{3}', y: 3, N: 10, a: '\frac{8}{243}', b: '\frac{80}{243}', c: '\frac{1}{10}' }
+    - { n: 4, x: 2, a1: 1, b1: 4, p: '\frac{1}{4}', q: '\frac{3}{4}', y: 2, N: 6, a: '\frac{9}{256}', b: '\frac{27}{128}', c: '\frac{1}{6}' }
+    - { n: 5, x: 3, a1: 2, b1: 3, p: '\frac{2}{3}', q: '\frac{1}{3}', y: 2, N: 10, a: '\frac{8}{243}', b: '\frac{80}{243}', c: '\frac{1}{10}' }
+    - { n: 4, x: 3, a1: 1, b1: 2, p: '\frac{1}{2}', q: '\frac{1}{2}', y: 1, N: 4, a: '\frac{1}{16}', b: '\frac{1}{4}', c: '\frac{1}{4}' }
+  stem: |
+    A spinner lands on red with probability ${{p}}$. It is spun {{n}} times.
+  parts:
+    - id: a
+      prompt: Find the probability that the first {{x}} spins are red and the rest are not.
+      rating: 1260
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that exactly {{x}} of the {{n}} spins are red.
+      rating: 1310
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: Exactly {{x}} of the {{n}} spins were red. Find the probability that they were the first {{x}} spins.
+      rating: 1330
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+  solution: |
+    **(a)** The spins are independent, so multiply: $\left({{p}}\right)^{ {{x}} } \times \left({{q}}\right)^{ {{y}} } = {{a}}$.
+
+    **(b)** There are $\binom{ {{n}} }{ {{x}} } = {{N}}$ orders, and each has the probability in part (a). So the probability is ${{N}} \times {{a}} = {{b}}$.
+
+    **(c)** All {{N}} orders are equally likely, and only one of them has the first {{x}} spins red. So the probability is ${{c}}$.
+  verify: |
+    from itertools import product
+    def answers(n, x, a1, b1, **rest):
+        p = Rational(a1, b1)
+        tot = first = 0
+        for z in product([1, 0], repeat=n):
+            if sum(z) == x:
+                w = p**x*(1 - p)**(n - x)
+                tot += w
+                if all(z[:x]): first += w
+        return {"a": first, "b": tot, "c": first/tot}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.binomial.n-and-p-from-two-facts
+  title: "Finding n and p From Mean and Variance"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { m: '6', v: '4.2', x: 5, n: 20, p: '0.3', q: '0.7', y: 15, k: '\binom{20}{5} \times 0.3^5 \times 0.7^{15}', d: '0.1789' }
+    - { m: '9', v: '3.6', x: 10, n: 15, p: '0.6', q: '0.4', y: 5, k: '\binom{15}{10} \times 0.6^{10} \times 0.4^5', d: '0.1859' }
+    - { m: '6', v: '4.5', x: 6, n: 24, p: '0.25', q: '0.75', y: 18, k: '\binom{24}{6} \times 0.25^6 \times 0.75^{18}', d: '0.1853' }
+    - { m: '6', v: '4.8', x: 8, n: 30, p: '0.2', q: '0.8', y: 22, k: '\binom{30}{8} \times 0.2^8 \times 0.8^{22}', d: '0.1106' }
+  stem: |
+    A binomial random variable $X$ has a mean of {{m}} and a variance of {{v}}.
+  parts:
+    - id: a
+      prompt: Find the number of trials.
+      rating: 1390
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: Find $P(X = {{x}})$.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $np = {{m}}$ and $np(1 - p) = {{v}}$. Divide the second by the first:
+    $$1 - p = \frac{ {{v}} }{ {{m}} } = {{q}}, \qquad \text{so} \qquad p = {{p}} \quad \text{and} \quad n = \frac{ {{m}} }{ {{p}} } = {{n}}.$$
+
+    **(b)** $P(X = {{x}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } \approx {{d}}$.
+  verify: |
+    def answers(m, v, x, **rest):
+        n, p = symbols("n p", positive=True)
+        s = solve([n*p - Rational(str(m)), n*p*(1 - p) - Rational(str(v))], [n, p], dict=True)
+        assert len(s) == 1
+        N_, P_ = s[0][n], s[0][p]
+        return {"a": N_, "b": binomial(N_, x)*P_**x*(1 - P_)**(N_ - x)}
+
+- id: meth.discrete.binomial.more-than-the-mean
+  title: "Beating the Average"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1400
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { n: 12, p: '0.3', m: '3.6', a: 4, k: '0.50748422656500', d: '0.5075' }
+    - { n: 20, p: '0.4', m: '8', a: 9, k: '0.40440127468778', d: '0.4044' }
+    - { n: 15, p: '0.2', m: '3', a: 4, k: '0.35183789542605', d: '0.3518' }
+    - { n: 18, p: '0.35', m: '6.3', a: 7, k: '0.45089688735231', d: '0.4509' }
+  words: { who: person }
+  stem: |
+    {{who}} hits the center of a dartboard with probability {{p}} on each throw, independently of the other throws. In a game {{who}} throws {{n}} darts. Find the probability that {{who}} hits the center more often than the expected number of times.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the number of hits. $X \sim \text{Bin}({{n}}, {{p}})$, so the expected number is ${{n}} \times {{p}} = {{m}}$.
+
+    $X$ is a whole number, so "more than {{m}}" means $X \ge {{a}}$. By calculator, $P(X \ge {{a}}) \approx {{d}}$.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        return {"a": sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1) if k > n*p)}
+
+- id: meth.discrete.binomial.within-one-standard-deviation
+  title: "How Often Is a Count Close to Its Mean?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, p: '0.4', m: '8', q: '0.6', v: '4.8', s: '\sqrt{4.8}', ds: '2.19', lo: '5.81', hi: '10.19', a: 6, b: 10, k: '0.74687978112975', d: '0.7469' }
+    - { n: 30, p: '0.3', m: '9', q: '0.7', v: '6.3', s: '\sqrt{6.3}', ds: '2.51', lo: '6.49', hi: '11.51', a: 7, b: 11, k: '0.68115522311620', d: '0.6812' }
+    - { n: 50, p: '0.2', m: '10', q: '0.8', v: '8', s: '\sqrt{8}', ds: '2.83', lo: '7.17', hi: '12.83', a: 8, b: 12, k: '0.62353319495519', d: '0.6235' }
+    - { n: 40, p: '0.6', m: '24', q: '0.4', v: '9.6', s: '\sqrt{9.6}', ds: '3.10', lo: '20.90', hi: '27.10', a: 21, b: 27, k: '0.74172461610741', d: '0.7417' }
+  stem: |
+    $X \sim \text{Bin}({{n}}, {{p}})$, with mean $\mu$ and standard deviation $\sigma$.
+  parts:
+    - id: a
+      prompt: Find $\sigma$.
+      rating: 1200
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: Find $P(\mu - \sigma < X < \mu + \sigma)$.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $\mu = {{n}} \times {{p}} = {{m}}$ and $\sigma = \sqrt{ {{m}} \times {{q}} } = \sqrt{ {{v}} } \approx {{ds}}$.
+
+    **(b)** The interval goes from about {{lo}} to about {{hi}}. $X$ is a whole number, so it is from {{a}} to {{b}}. By calculator, $P({{a}} \le X \le {{b}}) \approx {{d}}$.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        v = n*p*(1 - p)
+        return {"a": sqrt(v), "b": sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1) if (k - n*p)**2 < v)}
+
+- id: meth.discrete.binomial.two-equal-neighbors
+  title: "When Two and Three Are Equally Likely"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { n: 11, a: 9, b: 8, A: 55, B: 165, p: '\frac{1}{4}' }
+    - { n: 14, a: 12, b: 11, A: 91, B: 364, p: '\frac{1}{5}' }
+    - { n: 8, a: 6, b: 5, A: 28, B: 56, p: '\frac{1}{3}' }
+    - { n: 6, a: 4, b: 3, A: 15, B: 20, p: '\frac{3}{7}' }
+  stem: |
+    $X \sim \text{Bin}({{n}}, p)$, where $0 < p < 1$, and $P(X = 2) = P(X = 3)$. Find $p$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    Write both probabilities with the formula:
+    $$\binom{ {{n}} }{2}p^2(1 - p)^{ {{a}} } = \binom{ {{n}} }{3}p^3(1 - p)^{ {{b}} }.$$
+
+    Neither $p$ nor $1 - p$ is 0, so divide both sides by $p^2(1 - p)^{ {{b}} }$. Also, $\binom{ {{n}} }{2} = {{A}}$ and $\binom{ {{n}} }{3} = {{B}}$:
+    $${{A}}(1 - p) = {{B}}p, \qquad \text{so} \qquad p = \frac{ {{A}} }{ {{A}} + {{B}} } = {{p}}.$$
+  verify: |
+    def answers(n, **rest):
+        p = symbols("p")
+        f = binomial(n, 2)*p**2*(1 - p)**(n - 2) - binomial(n, 3)*p**3*(1 - p)**(n - 3)
+        s = [r for r in roots(Poly(f, p)) if r.is_real and 0 < r < 1]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.discrete.binomial.with-and-without-replacement
+  title: "Putting the Counter Back or Keeping It"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.random-variables] }
+  subsection: "When a binomial model fits"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1430, synthesis: 1440 }
+  variants:
+    - { r: 4, b: 6, n: 10, p: '\frac{2}{5}', q: '\frac{3}{5}', k: '\frac{36}{125}', A: 36, N: 120, l: '\frac{3}{10}' }
+    - { r: 5, b: 5, n: 10, p: '\frac{1}{2}', q: '\frac{1}{2}', k: '\frac{3}{8}', A: 50, N: 120, l: '\frac{5}{12}' }
+    - { r: 6, b: 3, n: 9, p: '\frac{2}{3}', q: '\frac{1}{3}', k: '\frac{4}{9}', A: 45, N: 84, l: '\frac{15}{28}' }
+    - { r: 3, b: 5, n: 8, p: '\frac{3}{8}', q: '\frac{5}{8}', k: '\frac{135}{512}', A: 15, N: 56, l: '\frac{15}{56}' }
+  stem: |
+    A bag holds {{r}} red and {{b}} blue counters. Three counters are taken at random, one at a time, and $X$ is the number of red ones.
+  parts:
+    - id: a
+      prompt: Find $P(X = 2)$ if each counter is put back before the next is taken.
+      rating: 1350
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find $P(X = 2)$ if the counters are not put back.
+      rating: 1410
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: In which case does $X$ have a binomial distribution?
+      rating: 1340
+      options:
+        - { id: a, text: 'Only when the counters are put back' }
+        - { id: b, text: 'Only when they are not put back' }
+        - { id: c, text: 'In both cases' }
+        - { id: d, text: 'In neither case' }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** Each draw is red with probability $\frac{ {{r}} }{ {{n}} } = {{p}}$, independently. So $X \sim \text{Bin}\left(3, {{p}}\right)$ and
+    $$P(X = 2) = 3 \times \left({{p}}\right)^2 \times {{q}} = {{k}}.$$
+
+    **(b)** Now each draw changes what is left. Count the groups of 3 counters instead:
+    $$P(X = 2) = \frac{\binom{ {{r}} }{2}\binom{ {{b}} }{1} }{\binom{ {{n}} }{3} } = \frac{ {{A}} }{ {{N}} } = {{l}}.$$
+
+    **(c)** Only when the counters are put back. Without this, the draws aren't independent.
+  verify: |
+    from itertools import product, permutations
+    def answers(r, b, **rest):
+        bag = [1]*r + [0]*b
+        n = r + b
+        back = list(product(range(n), repeat=3))
+        keep = list(permutations(range(n), 3))
+        P = lambda S: Rational(sum(1 for s in S if sum(bag[i] for i in s) == 2), len(S))
+        return {"a": P(back), "b": P(keep), "c": "a"}
+
+- id: meth.discrete.binomial.why-a-large-population-helps
+  title: "Why a Large Population Helps"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1450
+  responseSkills: { reasoning: 1450, clarity: 1410 }
+  stem: |
+    Ten people are chosen at random, without replacement, from each of two groups. In both groups, 30% of the people are left-handed. $X$ is the number of left-handed people chosen.
+
+    - Group 1 is a class of 20 students.
+    - Group 2 is a city of 500 000 people.
+  parts:
+    - id: a
+      prompt: For which group is $\text{Bin}(10, 0.3)$ a good model for $X$? Explain why, using what happens to the probability of choosing a left-handed person as the ten are chosen.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: condition, description: "Says that a binomial model needs independent trials with the same probability each time", points: 1, dimension: reasoning }
+          - { id: class, description: "Shows that in the class the probability changes a lot, e.g. 6/20 at first and 5/19 after one left-handed person", points: 1, dimension: reasoning }
+          - { id: city, description: "Says that in the city the probability hardly changes, because 10 people are a tiny part of 500 000", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly that the model is good for the city and not for the class, and that even for the city it is an approximation", points: 1, dimension: clarity }
+  solution: |
+    A binomial model needs trials that are independent, with the same probability of success every time.
+
+    **The class.** 6 of the 20 students are left-handed, so the first person chosen is left-handed with probability $\frac{6}{20} = 0.3$. If that happens, the probability for the next one is $\frac{5}{19} \approx 0.26$. If not, it is $\frac{6}{19} \approx 0.32$. By the last choice, only 11 students are left, and the probability could be anything from 0 to $\frac{6}{11}$. The trials are far from independent, so the binomial model isn't good here.
+
+    **The city.** 150 000 people are left-handed. After one of them is chosen, the probability is $\frac{149\,999}{499\,999}$, which is still $0.3$ to 5 decimal places. Taking 10 people makes almost no difference to such a large group. So the trials are very nearly independent, with probability $0.3$ each time.
+
+    So $\text{Bin}(10, 0.3)$ is a good model for the city, but not for the class. Even for the city it is an approximation, but a very close one.
+
+- id: meth.discrete.binomial.count-the-failures
+  title: "Using a Table for the Wrong Outcome"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  stem: |
+    The table gives some probabilities for $Y \sim \text{Bin}(10, 0.3)$, correct to 4 decimal places.
+
+    | $y$ | 0 | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|---|
+    | $P(Y \le y)$ | 0.0282 | 0.1493 | 0.3828 | 0.6496 | 0.8497 |
+
+    A plane is on time with probability $0.7$ on each flight, independently of its other flights. $X$ is the number of times it is on time in 10 flights. Use only the table to answer these.
+  parts:
+    - id: a
+      prompt: Find $P(X \ge 8)$.
+      rating: 1410
+      answer: { type: numeric, key: '0.3828', rounding: probability, tolerance: 0.0002 }
+    - id: b
+      prompt: Find $P(X = 7)$.
+      rating: 1430
+      answer: { type: numeric, key: '0.2668', rounding: probability, tolerance: 0.0002 }
+  solution: |
+    $X \sim \text{Bin}(10, 0.7)$, which isn't in the table. But the number of *late* flights is $10 - X$, and it has the distribution $\text{Bin}(10, 0.3)$. So let $Y = 10 - X$.
+
+    **(a)** At least 8 on time is the same as at most 2 late: $P(X \ge 8) = P(Y \le 2) = 0.3828$.
+
+    **(b)** Exactly 7 on time is exactly 3 late:
+    $$P(Y = 3) = P(Y \le 3) - P(Y \le 2) = 0.6496 - 0.3828 = 0.2668.$$
+  verify: |
+    def answers(**rest):
+        p = Rational(7, 10)
+        P = lambda k: binomial(10, k)*p**k*(1 - p)**(10 - k)
+        r = lambda v: Rational(round(v*10000), 10000)
+        return {"a": r(P(8) + P(9) + P(10)), "b": r(P(7))}
+
+- id: meth.discrete.binomial.third-success-on-a-given-trial
+  title: "The Third Success on the Last Trial"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { r: 3, p: '0.4', n: 7, q: '0.6', r1: 2, n1: 6, f: 4, d1: '0.3110', k: '\binom{6}{2} \times 0.4^3 \times 0.6^4', d: '0.1244' }
+    - { r: 3, p: '0.3', n: 8, q: '0.7', r1: 2, n1: 7, f: 5, d1: '0.3177', k: '\binom{7}{2} \times 0.3^3 \times 0.7^5', d: '0.0953' }
+    - { r: 4, p: '0.5', n: 9, q: '0.5', r1: 3, n1: 8, f: 5, d1: '0.2188', k: '\binom{8}{3} \times 0.5^4 \times 0.5^5', d: '0.1094' }
+    - { r: 2, p: '0.15', n: 6, q: '0.85', r1: 1, n1: 5, f: 4, d1: '0.3915', k: '\binom{5}{1} \times 0.15^2 \times 0.85^4', d: '0.0587' }
+  stem: |
+    A nurse needs {{r}} blood donors of a certain type. Each person who comes in has this type with probability {{p}}, independently of the others. Find the probability that the nurse finds the last donor needed when person number {{n}} comes in.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Two things must happen, and they are independent.
+
+    - Exactly {{r1}} of the first {{n1}} people have the type. The number is $\text{Bin}({{n1}}, {{p}})$, so the probability is $\binom{ {{n1}} }{ {{r1}} } \times {{p}}^{ {{r1}} } \times {{q}}^{ {{f}} } \approx {{d1}}$.
+    - Person number {{n}} has the type, with probability {{p}}.
+
+    Multiply: $\binom{ {{n1}} }{ {{r1}} } \times {{p}}^{ {{r}} } \times {{q}}^{ {{f}} } \approx {{d}}$.
+
+    (It isn't $\binom{ {{n}} }{ {{r}} }$, because the last success can't be anywhere else.)
+  verify: |
+    from itertools import product
+    def answers(r, p, n, **rest):
+        p = Rational(str(p))
+        c = sum(1 for z in product([0, 1], repeat=n) if sum(z) == r and z[-1] == 1)
+        return {"a": c*p**r*(1 - p)**(n - r)}
+
+- id: meth.discrete.binomial.adding-two-binomials
+  title: "Two Practice Sessions Together"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { a: 8, b: 12, p: '0.6', t: 13, n: 20, q: '0.4', v: '4.8', s: '\sqrt{4.8}', ds: '2.19', f: 7, k: '\binom{20}{13} \times 0.6^{13} \times 0.4^7', d: '0.1659' }
+    - { a: 10, b: 15, p: '0.7', t: 18, n: 25, q: '0.3', v: '5.25', s: '\sqrt{5.25}', ds: '2.29', f: 7, k: '\binom{25}{18} \times 0.7^{18} \times 0.3^7', d: '0.1712' }
+    - { a: 6, b: 9, p: '0.8', t: 12, n: 15, q: '0.2', v: '2.4', s: '\sqrt{2.4}', ds: '1.55', f: 3, k: '\binom{15}{12} \times 0.8^{12} \times 0.2^3', d: '0.2501' }
+    - { a: 12, b: 18, p: '0.5', t: 16, n: 30, q: '0.5', v: '7.5', s: '\sqrt{7.5}', ds: '2.74', f: 14, k: '\binom{30}{16} \times 0.5^{16} \times 0.5^{14}', d: '0.1354' }
+  words: { who: person }
+  stem: |
+    {{who}} serves a tennis ball in with probability {{p}} each time, independently. $X$ is the number of good serves out of {{a}} on Saturday, and $Y$ is the number out of {{b}} on Sunday.
+  parts:
+    - id: a
+      prompt: Find the standard deviation of $X + Y$.
+      rating: 1390
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: Find $P(X + Y = {{t}})$.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Put the two days together. There are ${{a}} + {{b}} = {{n}}$ independent serves, each good with the same probability {{p}}, and $X + Y$ counts all the good ones. So $X + Y \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** $\sqrt{ {{n}} \times {{p}} \times {{q}} } = \sqrt{ {{v}} } \approx {{ds}}$.
+
+    **(b)** $P(X + Y = {{t}}) = \binom{ {{n}} }{ {{t}} } \times {{p}}^{ {{t}} } \times {{q}}^{ {{f}} } \approx {{d}}$. There is no need to add up every way of sharing the {{t}} good serves between the two days.
+  verify: |
+    def answers(a, b, p, t, **rest):
+        p = Rational(str(p))
+        B = lambda n: [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        X, Y = B(a), B(b)
+        S = [sum(X[i]*Y[j - i] for i in range(a + 1) if 0 <= j - i <= b) for j in range(a + b + 1)]
+        m = sum(j*w for j, w in enumerate(S))
+        return {"a": sqrt(sum((j - m)**2*w for j, w in enumerate(S))), "b": S[t]}
+
+- id: meth.discrete.binomial.guessing-on-a-test
+  title: "Losing Points for Wrong Guesses"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.linear-changes] }
+  subsection: "Mean and variance"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1460 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, o: 5, w: 4, l1: 1, l: '1 point', c: 9, a: 5, b: 20, mx: 4, m: 0, o1: 4, sx: '\frac{4\sqrt{5}}{5}', s: '4\sqrt{5}', ds: '8.94', h: '5.8', x: 6, k: '0.19579221454045', d: '0.1958' }
+    - { n: 24, o: 4, w: 3, l1: 1, l: '1 point', c: 11, a: 4, b: 24, mx: 6, m: 0, o1: 3, sx: '\frac{3\sqrt{2}}{2}', s: '6\sqrt{2}', ds: '8.49', h: '8.75', x: 9, k: '0.12131828361813', d: '0.1213' }
+    - { n: 30, o: 5, w: 5, l1: 1, l: '1 point', c: 20, a: 6, b: 30, mx: 6, m: 6, o1: 4, sx: '\frac{2\sqrt{30}}{5}', s: '\frac{12\sqrt{30}}{5}', ds: '13.15', h: '\frac{25}{3}', x: 9, k: '0.12865075391404', d: '0.1287' }
+    - { n: 16, o: 4, w: 4, l1: 2, l: '2 points', c: 5, a: 6, b: 32, mx: 4, m: -8, o1: 3, sx: '\sqrt{3}', s: '6\sqrt{3}', ds: '10.39', h: '\frac{37}{6}', x: 7, k: '0.079557251883671', d: '0.0796' }
+  stem: |
+    A test has {{n}} multiple-choice questions, each with {{o}} options. A right answer scores {{w}} points and a wrong answer loses {{l}}. A student guesses every answer at random. Let $X$ be the number of right answers and $S$ the total score.
+  parts:
+    - id: a
+      prompt: Find the mean of $S$.
+      rating: 1420
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the standard deviation of $S$.
+      rating: 1440
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: Find the probability that the student's score is more than {{c}}.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    $X \sim \text{Bin}\left({{n}}, \frac{1}{ {{o}} }\right)$. With $X$ right answers there are ${{n}} - X$ wrong ones, so
+    $$S = {{w}}X - {{l1}}({{n}} - X) = {{a}}X - {{b}}.$$
+
+    **(a)** $E(X) = \dfrac{ {{n}} }{ {{o}} } = {{mx}}$, so $E(S) = {{a}} \times {{mx}} - {{b}} = {{m}}$.
+
+    **(b)** The standard deviation of $X$ is $\sqrt{ {{mx}} \times \frac{ {{o1}} }{ {{o}} } } = {{sx}}$. So the standard deviation of $S$ is {{a}} times this: ${{s}} \approx {{ds}}$.
+
+    **(c)** ${{a}}X - {{b}} > {{c}}$ gives $X > {{h}}$, so $X \ge {{x}}$. By calculator, $P(X \ge {{x}}) \approx {{d}}$.
+  verify: |
+    def answers(n, o, w, l1, c, **rest):
+        p = Rational(1, o)
+        D = [(w*k - l1*(n - k), binomial(n, k)*p**k*(1 - p)**(n - k)) for k in range(n + 1)]
+        m = sum(s*q for s, q in D)
+        return {"a": m, "b": sqrt(sum((s - m)**2*q for s, q in D)), "c": sum(q for s, q in D if s > c)}
+
+- id: meth.discrete.binomial.where-the-formula-comes-from
+  title: "Where the Binomial Formula Comes From"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1400
+  bookwork: true
+  responseSkills: { reasoning: 1400, clarity: 1360 }
+  stem: |
+    There are $n$ independent trials, each with probability of success $p$. $X$ is the number of successes. Explain why
+    $$P(X = x) = \binom{n}{x}p^x(1 - p)^{n - x}.$$
+    Say what each of the three factors stands for.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: one-order, description: "Explains that one particular order with x successes has probability pˣ(1 − p)ⁿ⁻ˣ, because the trials are independent", points: 1, dimension: reasoning }
+          - { id: orders, description: "Explains that the number of orders is nCx, the number of ways to choose which x trials are the successes", points: 1, dimension: reasoning }
+          - { id: add, description: "Says that the orders are mutually exclusive and equally likely, so the probability of one is multiplied by the number of them", points: 1, dimension: clarity }
+  solution: |
+    Take one particular order in which $x$ trials are successes and the other $n - x$ are failures, such as all the successes first. The trials are independent, so multiply their probabilities. Each success gives a factor $p$, and each failure gives a factor $1 - p$. So this order has probability $p^x(1 - p)^{n - x}$. Any other order with $x$ successes has the same factors, so it has the same probability.
+
+    To make an order, choose which $x$ of the $n$ trials are the successes. There are $\binom{n}{x}$ ways to do this.
+
+    Two different orders can't both happen, so add their probabilities. This means adding $\binom{n}{x}$ equal numbers, which gives $\binom{n}{x}p^x(1 - p)^{n - x}$.
+
+- id: meth.discrete.binomial.they-add-to-one
+  title: "Do the Probabilities Add to 1?"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.binomial-expansion] }
+  subsection: "Binomial probabilities"
+  rating: 1470
+  responseSkills: { proof: 1470, reasoning: 1460, synthesis: 1470 }
+  stem: |
+    For $X \sim \text{Bin}(n, p)$, let $q = 1 - p$.
+  parts:
+    - id: a
+      prompt: Prove that $P(X = 0) + P(X = 1) + \dots + P(X = n) = 1$.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: expansion, description: "Recognizes the sum as the binomial expansion of (q + p)ⁿ", points: 1, dimension: proof }
+          - { id: one, description: "Uses q + p = 1 to conclude that the sum is 1", points: 1, dimension: proof }
+    - id: b
+      prompt: By putting $p = \frac{1}{2}$ in part (a), show that $\binom{n}{0} + \binom{n}{1} + \dots + \binom{n}{n} = 2^n$.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: common, description: "Finds that every term has the same factor, (1/2)ⁿ", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Multiplies both sides by 2ⁿ to reach the result", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The sum is
+    $$\binom{n}{0}q^n + \binom{n}{1}pq^{n-1} + \binom{n}{2}p^2q^{n-2} + \dots + \binom{n}{n}p^n.$$
+
+    This is exactly the binomial expansion of $(q + p)^n$. Since $q + p = 1$, the sum is $1^n = 1$. (This is also where the distribution gets its name.)
+
+    **(b)** If $p = \frac{1}{2}$, then $q = \frac{1}{2}$, and every term has $p^xq^{n-x} = \left(\frac{1}{2}\right)^n$. So part (a) says that
+    $$\left(\frac{1}{2}\right)^n\left[\binom{n}{0} + \binom{n}{1} + \dots + \binom{n}{n}\right] = 1.$$
+
+    Multiply both sides by $2^n$ to get the result.
+
+- id: meth.discrete.binomial.two-of-three-sensors
+  title: "Two Out of Three Sensors"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  variants:
+    - { p: '0.9', k: '0.972', c: '0.729', l: '\frac{3}{4}' }
+    - { p: '0.8', k: '0.896', c: '0.512', l: '\frac{4}{7}' }
+    - { p: '0.7', k: '0.784', c: '0.343', l: '\frac{7}{16}' }
+    - { p: '0.6', k: '0.648', c: '0.216', l: '\frac{1}{3}' }
+  stem: |
+    An alarm has three sensors. In a fire each one goes off with probability $p$, independently. The alarm rings if at least two of them go off.
+  parts:
+    - id: a
+      prompt: Find the probability that the alarm rings in a fire, in terms of $p$.
+      rating: 1420
+      answer: { type: expression, key: '3p^2 - 2p^3', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: Find this probability when $p = {{p}}$.
+      rating: 1320
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: With $p = {{p}}$, the alarm rings in a fire. Find the probability that all three sensors went off.
+      rating: 1430
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    Let $X$ be the number of sensors that go off, so $X \sim \text{Bin}(3, p)$.
+
+    **(a)** $P(X \ge 2) = P(X = 2) + P(X = 3) = 3p^2(1 - p) + p^3 = 3p^2 - 2p^3$.
+
+    **(b)** $3 \times {{p}}^2 - 2 \times {{p}}^3 = {{k}}$.
+
+    **(c)** $P(X = 3 \mid X \ge 2) = \dfrac{ {{p}}^3}{ {{k}} } = \dfrac{ {{c}} }{ {{k}} } = {{l}}$.
+  verify: |
+    from itertools import product
+    def answers(p, **rest):
+        z = symbols("p")
+        f = expand(sum(z**sum(s)*(1 - z)**(3 - sum(s)) for s in product([0, 1], repeat=3) if sum(s) >= 2))
+        v = Rational(str(p))
+        return {"a": f, "b": f.subs(z, v), "c": v**3/f.subs(z, v)}
+
+- id: meth.discrete.binomial.does-the-data-fit
+  title: "Testing a Model on Boxes of Eggs"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.random-variables] }
+  subsection: "When a binomial model fits"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1440, synthesis: 1460 }
+  stem: |
+    A shop opened 200 boxes of 4 eggs and counted the brown eggs in each box.
+
+    | Brown eggs | 0 | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|---|
+    | Boxes | 60 | 48 | 36 | 24 | 32 |
+  parts:
+    - id: a
+      prompt: Use the data to estimate the probability that an egg is brown.
+      rating: 1390
+      answer: { type: numeric, key: '0.4', rounding: probability }
+    - id: b
+      prompt: If the eggs in a box were independent, with this probability, in how many of the 200 boxes would you expect no brown eggs? Give your answer to 1 decimal place.
+      rating: 1430
+      answer: { type: numeric, key: '25.92', places: 1 }
+    - id: c
+      prompt: What do the results suggest?
+      rating: 1460
+      options:
+        - { id: a, text: 'The binomial model fits well' }
+        - { id: b, text: 'Eggs in the same box tend to be the same color, so they aren''t independent' }
+        - { id: c, text: 'Eggs in the same box tend to be different colors, so they aren''t independent' }
+        - { id: d, text: 'Brown eggs are more common than white ones' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** The number of brown eggs is $1 \times 48 + 2 \times 36 + 3 \times 24 + 4 \times 32 = 320$. There were $200 \times 4 = 800$ eggs, so the estimate is $\dfrac{320}{800} = 0.4$.
+
+    **(b)** With $X \sim \text{Bin}(4, 0.4)$, $P(X = 0) = 0.6^4 = 0.1296$. We would expect $200 \times 0.1296 = 25.92$, which is $25.9$ boxes.
+
+    **(c)** There were really 60 boxes with no brown eggs, more than twice as many. In the same way, we would expect $200 \times 0.4^4 = 5.12$ boxes with 4 brown eggs, and there were 32. There are far too many boxes with all their eggs the same color. So the colors in one box aren't independent: eggs in the same box tend to match, perhaps because they come from the same hens.
+  verify: |
+    def answers(**rest):
+        f = [60, 48, 36, 24, 32]
+        p = Rational(sum(k*n for k, n in enumerate(f)), 4*sum(f))
+        e = [sum(f)*binomial(4, k)*p**k*(1 - p)**(4 - k) for k in range(5)]
+        assert f[0] > 2*e[0] and f[4] > 2*e[4]
+        return {"a": p, "b": e[0], "c": "b"}
+
+- id: meth.discrete.binomial.which-condition-fails
+  title: "Which Condition Fails?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1420
+  responseSkills: { reasoning: 1420, clarity: 1380 }
+  stem: |
+    None of these random variables has a binomial distribution. For each one, say which condition fails, and why.
+  parts:
+    - id: a
+      prompt: An archer shoots 10 arrows, moving 2 m farther back after each shot. $X$ is the number of hits.
+      marks: 1
+      rating: 1380
+      rubric:
+        criteria:
+          - { id: same-p, description: "Says that the probability of a hit isn't the same for every shot, because it gets smaller as the archer moves back", points: 1, dimension: reasoning }
+    - id: b
+      prompt: A netball player practices until 5 shots in total have gone in. $X$ is the number of shots taken.
+      marks: 1
+      rating: 1380
+      rubric:
+        criteria:
+          - { id: fixed-n, description: "Says that the number of trials isn't fixed in advance (X counts trials, not successes)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Thirty people sit in one bus on a day when a cold is going around. $X$ is the number who catch the cold on the trip.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: independent, description: "Says that the trials aren't independent", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains clearly why, e.g. the passengers share the same air, so if one person catches it, the others are more likely to", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The probability of success isn't the same in every trial. Each shot is from farther away, so a hit becomes less likely.
+
+    **(b)** The number of trials isn't fixed. The player keeps going until there are 5 successes, and $X$ is the number of trials. A binomial variable counts the successes in a fixed number of trials.
+
+    **(c)** The trials aren't independent. The passengers share the same air. If one person catches the cold, there was probably a sick passenger on board, and then the people nearby are more likely to catch it too.
+
+- id: meth.discrete.binomial.mean-of-the-square
+  title: "The Mean of X² for a Binomial Variable"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { n: 10, p: '0.4', m: '4', q: '0.6', v: '2.4', k: '18.4' }
+    - { n: 12, p: '0.5', m: '6', q: '0.5', v: '3', k: '39' }
+    - { n: 20, p: '0.3', m: '6', q: '0.7', v: '4.2', k: '40.2' }
+    - { n: 8, p: '0.75', m: '6', q: '0.25', v: '1.5', k: '37.5' }
+  stem: |
+    The side of a square garden bed is $X$ meters, where $X \sim \text{Bin}({{n}}, {{p}})$. Find the mean area of the bed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: 'm^2' }
+  solution: |
+    The area is $X^2$, so we want $E(X^2)$. This isn't the square of the mean. Use the variance instead:
+    $$\text{Var}(X) = E(X^2) - \left(E(X)\right)^2, \qquad \text{so} \qquad E(X^2) = \text{Var}(X) + \left(E(X)\right)^2.$$
+
+    Here $E(X) = {{n}} \times {{p}} = {{m}}$ and $\text{Var}(X) = {{m}} \times {{q}} = {{v}}$. So the mean area is ${{v}} + {{m}}^2 = {{k}}$ m².
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        return {"a": sum(k*k*binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1))}
+
+- id: meth.discrete.binomial.match-the-graph
+  title: "Which p Gives This Graph?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1400
+  responseSkills: { reading: 1400, reasoning: 1390 }
+  stem: |
+    The graph shows the distribution of $X \sim \text{Bin}(5, p)$.
+
+    ```diagram
+    view: [-0.9, 6, -0.8, 4.4]
+    width: 300
+    axes: { x: x, y: 'P(X = x)' }
+    alt: "A column graph for x from 0 to 5. The columns at 0 and 1 are tiny, the column at 2 is about a third of the tallest, the column at 3 is a little shorter than the tallest, the tallest is at 4, and the column at 5 is about half of the tallest"
+    points: { A0: [0, 0], B0: [0, 0.02], A1: [1, 0], B1: [1, 0.28], A2: [2, 0], B2: [2, 1.32], A3: [3, 0], B3: [3, 3.09], A4: [4, 0], B4: [4, 3.6], A5: [5, 0], B5: [5, 1.68] }
+    draw:
+      - { type: segment, from: A0, to: B0, color: accent }
+      - { type: segment, from: A1, to: B1, color: accent }
+      - { type: segment, from: A2, to: B2, color: accent }
+      - { type: segment, from: A3, to: B3, color: accent }
+      - { type: segment, from: A4, to: B4, color: accent }
+      - { type: segment, from: A5, to: B5, color: accent }
+      - { type: point, at: B0 }
+      - { type: point, at: B1 }
+      - { type: point, at: B2 }
+      - { type: point, at: B3 }
+      - { type: point, at: B4 }
+      - { type: point, at: B5 }
+      - { type: text, at: [0, -0.4], text: '0' }
+      - { type: text, at: [1, -0.4], text: '1' }
+      - { type: text, at: [2, -0.4], text: '2' }
+      - { type: text, at: [3, -0.4], text: '3' }
+      - { type: text, at: [4, -0.4], text: '4' }
+      - { type: text, at: [5, -0.4], text: '5' }
+    ```
+
+    Which of these is the value of $p$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$0.3$' }
+        - { id: b, text: '$0.5$' }
+        - { id: c, text: '$0.7$' }
+        - { id: d, text: '$0.9$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The peak is to the right of the middle, so $p > 0.5$. That leaves $0.7$ and $0.9$.
+
+    The mean is $5p$, which is $3.5$ for $p = 0.7$ and $4.5$ for $p = 0.9$. The tallest columns are at 3 and 4, on either side of $3.5$. Also, if $p$ were $0.9$, five successes would be the most likely result: $0.9^5 \approx 0.59$. But the column at 5 is only about half as tall as the column at 4. So $p = 0.7$.
+
+- id: meth.discrete.binomial.more-heads-than-tails
+  title: "More Heads Than Tails"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { n: 6, h: 3, N: 20, M: 64, t: '\frac{5}{16}', k: '\frac{11}{32}' }
+    - { n: 8, h: 4, N: 70, M: 256, t: '\frac{35}{128}', k: '\frac{93}{256}' }
+    - { n: 12, h: 6, N: 924, M: 4096, t: '\frac{231}{1024}', k: '\frac{793}{2048}' }
+    - { n: 4, h: 2, N: 6, M: 16, t: '\frac{3}{8}', k: '\frac{5}{16}' }
+  stem: |
+    A fair coin is tossed {{n}} times. Find the exact probability that there are more heads than tails.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Heads and tails are equally likely, so "more heads than tails" has the same probability as "more tails than heads". The only other possibility is a tie, with {{h}} of each. So first find the probability of a tie:
+    $$P(X = {{h}}) = \binom{ {{n}} }{ {{h}} }\left(\frac{1}{2}\right)^{ {{h}} }\left(\frac{1}{2}\right)^{ {{h}} } = \frac{ {{N}} }{ {{M}} } = {{t}}.$$
+
+    The rest is shared equally:
+    $$\frac{1}{2}\left(1 - {{t}}\right) = {{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        return {"a": Rational(sum(binomial(n, k) for k in range(n + 1) if k > n - k), 2**n)}
+
+- id: meth.discrete.binomial.one-six-or-two-sixes
+  title: "One Six in Six Rolls or Two in Twelve"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  requiresCalculator: true
+  stem: |
+    Two games are played with fair dice.
+
+    - **Game 1:** roll 6 dice. You win if there is at least one 6.
+    - **Game 2:** roll 12 dice. You win if there are at least two 6s.
+  parts:
+    - id: a
+      prompt: Find the probability of winning Game 1.
+      rating: 1300
+      answer: { type: numeric, key: '1 - \left(\frac{5}{6}\right)^6', rounding: probability }
+    - id: b
+      prompt: Find the probability of winning Game 2.
+      rating: 1400
+      answer: { type: numeric, key: '1 - \left(\frac{5}{6}\right)^{12} - 2\left(\frac{5}{6}\right)^{11}', rounding: probability }
+    - id: c
+      prompt: In both games you win if the number of 6s is at least its expected value. In which game is it more likely that the number of 6s is *exactly* its expected value?
+      rating: 1450
+      options:
+        - { id: a, text: 'Game 1' }
+        - { id: b, text: 'Game 2' }
+        - { id: c, text: 'Equally likely' }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** $1 - P(\text{no 6s}) = 1 - \left(\frac{5}{6}\right)^6 \approx 0.6651$.
+
+    **(b)** Let $X \sim \text{Bin}\left(12, \frac{1}{6}\right)$. Then
+    $$P(X \ge 2) = 1 - P(X = 0) - P(X = 1) = 1 - \left(\frac{5}{6}\right)^{12} - 12 \times \frac{1}{6} \times \left(\frac{5}{6}\right)^{11} \approx 0.6187.$$
+
+    So Game 1 is the better one to play, although both seem to ask for "one 6 in every six dice".
+
+    **(c)** The expected numbers are $6 \times \frac{1}{6} = 1$ and $12 \times \frac{1}{6} = 2$.
+
+    - Game 1: $6 \times \frac{1}{6} \times \left(\frac{5}{6}\right)^5 \approx 0.4019$.
+    - Game 2: $\binom{12}{2}\left(\frac{1}{6}\right)^2\left(\frac{5}{6}\right)^{10} \approx 0.2961$.
+
+    It is more likely in Game 1. With more dice, the distribution is spread over more values, so each one is less likely.
+  verify: |
+    def answers(**rest):
+        p = Rational(1, 6)
+        P = lambda n, k: binomial(n, k)*p**k*(1 - p)**(n - k)
+        return {"a": sum(P(6, k) for k in range(1, 7)), "b": sum(P(12, k) for k in range(2, 13)), "c": "a" if P(6, 1) > P(12, 2) else "b"}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.binomial.do-three-heads-beat-one
+  title: "Is a Vote of Three Better Than One Person?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1580 }
+  stem: |
+    One judge makes the right decision with probability $p$, where $0 < p < 1$. A panel of three such judges, who decide independently, goes with the majority.
+
+    Find all the values of $p$ for which the panel is more likely to be right than a single judge. Prove your answer.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: panel, description: "Finds that the panel is right with probability 3p²(1 − p) + p³ = 3p² − 2p³", points: 1, dimension: reasoning }
+          - { id: difference, description: "Compares with p, e.g. by forming 3p² − 2p³ − p", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes the difference as p(1 − p)(2p − 1), or finds its sign in another valid way", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the panel is better exactly when p > 1/2", points: 1, dimension: proof }
+  solution: |
+    The panel is right if 2 or 3 judges are right. The number who are right is $\text{Bin}(3, p)$, so the probability is
+    $$3p^2(1 - p) + p^3 = 3p^2 - 2p^3.$$
+
+    The panel is better when this is more than $p$. Look at the difference:
+    $$3p^2 - 2p^3 - p = -p(2p^2 - 3p + 1) = -p(2p - 1)(p - 1) = p(1 - p)(2p - 1).$$
+
+    Since $0 < p < 1$, both $p$ and $1 - p$ are positive. So the difference has the same sign as $2p - 1$. It is positive exactly when $p > \frac{1}{2}$.
+
+    So the panel is better when $p > \frac{1}{2}$, and worse when $p < \frac{1}{2}$. If $p = \frac{1}{2}$, there is no difference. A majority makes good judges better, but it also makes bad judges worse.
+
+- id: meth.discrete.binomial.most-likely-count
+  title: "The Most Likely Number of Successes"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1630 }
+  variants:
+    - { n: 40, p: '0.3', q: '0.7', n1: 39, r: '\frac{3}{7}', f: '\frac{3(40 - x)}{7(x + 1)}', a: 3, b: 7, c: 10, d: 113, e: '11.3', j: 11, k: 12 }
+    - { n: 50, p: '0.2', q: '0.8', n1: 49, r: '\frac{1}{4}', f: '\frac{50 - x}{4(x + 1)}', a: '', b: 4, c: 5, d: 46, e: '9.2', j: 9, k: 10 }
+    - { n: 30, p: '0.6', q: '0.4', n1: 29, r: '\frac{3}{2}', f: '\frac{3(30 - x)}{2(x + 1)}', a: 3, b: 2, c: 5, d: 88, e: '17.6', j: 17, k: 18 }
+    - { n: 25, p: '0.25', q: '0.75', n1: 24, r: '\frac{1}{3}', f: '\frac{25 - x}{3(x + 1)}', a: '', b: 3, c: 4, d: 22, e: '5.5', j: 5, k: 6 }
+  stem: |
+    $X \sim \text{Bin}({{n}}, {{p}})$.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{P(X = x + 1)}{P(X = x)}$ in terms of $x$, in its simplest form, for $x = 0, 1, \dots, {{n1}}$.
+      rating: 1600
+      answer: { type: expression, key: '{{f}}', vars: { x: { domain: [0, 24] } } }
+    - id: b
+      prompt: Which value of $X$ is the most likely?
+      rating: 1630
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Most of the factors cancel. For the numbers of ways,
+    $$\binom{ {{n}} }{x + 1} \div \binom{ {{n}} }{x} = \frac{x!\,({{n}} - x)!}{(x + 1)!\,({{n1}} - x)!} = \frac{ {{n}} - x}{x + 1}.$$
+
+    For the powers, there is one more factor of {{p}} and one fewer factor of {{q}}, which gives $\dfrac{ {{p}} }{ {{q}} } = {{r}}$. So the ratio is
+    $$ {{f}}.$$
+
+    **(b)** The probabilities go up as long as this ratio is more than 1:
+    $${{a}}({{n}} - x) > {{b}}(x + 1), \qquad \text{so} \qquad {{c}}x < {{d}} \qquad \text{and} \qquad x < {{e}}.$$
+
+    So $P(X = x + 1)$ is greater than $P(X = x)$ for every $x$ up to {{j}}, and smaller from $x = {{k}}$ on. The most likely value is {{k}}.
+  verify: |
+    def answers(n, p, **rest):
+        x = symbols("x")
+        p = Rational(str(p))
+        P = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        ratio = (n - x)*p/((x + 1)*(1 - p))
+        assert all(P[k + 1]/P[k] == ratio.subs(x, k) for k in range(n))
+        assert P.count(max(P)) == 1
+        return {"a": ratio, "b": P.index(max(P))}
+
+- id: meth.discrete.binomial.proving-the-mean
+  title: "Proving That the Mean Is np"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1660
+  responseSkills: { proof: 1660, reasoning: 1650 }
+  stem: |
+    Let $X \sim \text{Bin}(n, p)$, and let $q = 1 - p$.
+  parts:
+    - id: a
+      prompt: Prove that $x\dbinom{n}{x} = n\dbinom{n - 1}{x - 1}$ for $x = 1, 2, \dots, n$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: write, description: "Writes the combinations with factorials (or counts teams with a captain in two ways)", points: 1, dimension: reasoning }
+          - { id: reach, description: "Cancels x and takes out n to reach the other side (or completes the counting argument)", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) to prove that $E(X) = np$.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: sum, description: "Writes E(X) as a sum and uses part (a) in every term", points: 1, dimension: reasoning }
+          - { id: factor, description: "Takes np out of the sum, leaving a sum with powers of p from 0 to n − 1", points: 1, dimension: proof }
+          - { id: expansion, description: "Recognizes what is left as (q + p)ⁿ⁻¹ = 1 (or as all the probabilities of Bin(n − 1, p))", points: 1, dimension: proof }
+  solution: |
+    **(a)** $x$ cancels with the first factor of $x! = x(x - 1)!$, and $n! = n(n - 1)!$. So
+    $$x\binom{n}{x} = \frac{x \times n!}{x!\,(n - x)!} = \frac{n!}{(x - 1)!\,(n - x)!} = n \times \frac{(n - 1)!}{(x - 1)!\,(n - x)!} = n\binom{n - 1}{x - 1}.$$
+
+    The last step works because $(n - 1) - (x - 1) = n - x$.
+
+    **(b)** The value $x = 0$ adds nothing to the mean, so start from $x = 1$:
+    $$E(X) = \sum_{x=1}^n x\binom{n}{x}p^xq^{n - x} = \sum_{x=1}^n n\binom{n - 1}{x - 1}p^xq^{n - x}.$$
+
+    Every term has a factor $n$ and at least one factor $p$. Take $np$ out:
+    $$E(X) = np\sum_{x=1}^n \binom{n - 1}{x - 1}p^{x - 1}q^{n - x}.$$
+
+    Write out the sum: $\binom{n-1}{0}q^{n-1} + \binom{n-1}{1}pq^{n-2} + \dots + \binom{n-1}{n-1}p^{n-1}$. This is the binomial expansion of $(q + p)^{n - 1}$, which is $1^{n-1} = 1$. So $E(X) = np$.
+
+- id: meth.discrete.binomial.spread-of-a-proportion
+  title: "How Many Tosses to Halve the Spread?"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.linear-changes] }
+  subsection: "Mean and variance"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { p: '0.6', q: '0.4', v: '0.24', s: '0.02', s2: '0.0004', k: 600, c: 2, l: 4 }
+    - { p: '0.2', q: '0.8', v: '0.16', s: '0.04', s2: '0.0016', k: 100, c: 3, l: 9 }
+    - { p: '0.5', q: '0.5', v: '0.25', s: '0.05', s2: '0.0025', k: 100, c: 4, l: 16 }
+    - { p: '0.9', q: '0.1', v: '0.09', s: '0.01', s2: '0.0001', k: 900, c: 5, l: 25 }
+  stem: |
+    A biased coin lands heads with probability {{p}}. It is tossed $n$ times, $X$ is the number of heads, and $F = \dfrac{X}{n}$ is the fraction of the tosses that are heads.
+  parts:
+    - id: a
+      prompt: Find the variance of $F$ in terms of $n$.
+      rating: 1530
+      answer: { type: expression, key: '\frac{ {{v}} }{n}', vars: { n: { domain: [1, 100] } } }
+    - id: b
+      prompt: How many tosses are needed to make the standard deviation of $F$ equal to {{s}}?
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: By what factor must the number of tosses be multiplied to make the standard deviation {{c}} times as small?
+      rating: 1570
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    **(a)** $\text{Var}(X) = n \times {{p}} \times {{q}} = {{v}}n$. Dividing $X$ by $n$ is a change of scale with multiplier $\dfrac{1}{n}$, so
+    $$\text{Var}(F) = \frac{1}{n^2} \times {{v}}n = \frac{ {{v}} }{n}.$$
+
+    **(b)** The variance has to be ${{s}}^2 = {{s2}}$. So $n = {{v}} \div {{s2}} = {{k}}$.
+
+    **(c)** The standard deviation is $\sqrt{\dfrac{ {{v}} }{n} }$. To divide it by {{c}}, the variance must be divided by ${{c}}^2 = {{l}}$. So $n$ must be multiplied by {{l}}.
+  verify: |
+    def answers(p, s, c, **rest):
+        n, f = symbols("n f", positive=True)
+        p, s = Rational(str(p)), Rational(str(s))
+        var = simplify(n*p*(1 - p)/n**2)
+        return {"a": var, "b": solve(var - s**2, n)[0], "c": solve(sqrt(var.subs(n, f*n)) - sqrt(var)/c, f)[0]}
+
+- id: meth.discrete.binomial.where-were-the-successes
+  title: "Where Were the Two Successes?"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.conditional] }
+  subsection: "Bernoulli trials"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { n: 10, n1: 9, n2: 8, N: 45, a: '\frac{1}{5}', b: '\frac{1}{5}' }
+    - { n: 8, n1: 7, n2: 6, N: 28, a: '\frac{1}{4}', b: '\frac{1}{4}' }
+    - { n: 12, n1: 11, n2: 10, N: 66, a: '\frac{1}{6}', b: '\frac{1}{6}' }
+    - { n: 9, n1: 8, n2: 7, N: 36, a: '\frac{2}{9}', b: '\frac{2}{9}' }
+  stem: |
+    A phone company knows that each call drops out with probability $p$, independently of the others. A customer made {{n}} calls one after another, and exactly 2 of them dropped out. Nobody knows the value of $p$.
+  parts:
+    - id: a
+      prompt: Find the probability that the first call dropped out.
+      rating: 1550
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that the two calls that dropped out were one straight after the other.
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    Any particular pair of calls is the pair that dropped out with probability $p^2(1 - p)^{ {{n2}} }$. This is the same for every pair. So, given that exactly 2 dropped out, all $\binom{ {{n}} }{2} = {{N}}$ pairs are equally likely, whatever $p$ is. Now it is only a matter of counting pairs.
+
+    **(a)** Pairs that include the first call: the other one can be any of the remaining {{n1}} calls. The probability is $\dfrac{ {{n1}} }{ {{N}} } = {{a}}$.
+
+    **(b)** Pairs of calls in a row: 1 and 2, 2 and 3, and so on up to {{n1}} and {{n}}. There are {{n1}} of these too, so the probability is also $\dfrac{ {{n1}} }{ {{N}} } = {{b}}$.
+  verify: |
+    from itertools import product
+    def answers(n, **rest):
+        p = symbols("p", positive=True)
+        S = [z for z in product([0, 1], repeat=n) if sum(z) == 2]
+        w = p**2*(1 - p)**(n - 2)
+        adj = [z for z in S if any(z[i] and z[i + 1] for i in range(n - 1))]
+        return {"a": simplify(w*sum(1 for z in S if z[0])/(w*len(S))), "b": simplify(w*len(adj)/(w*len(S)))}
+
+- id: meth.discrete.binomial.no-two-in-a-row
+  title: "Three Rainy Days, No Two in a Row"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.combinations] }
+  subsection: "Bernoulli trials"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, synthesis: 1630 }
+  requiresCalculator: true
+  variants:
+    - { n: 7, r: 3, p: '0.3', q: '0.7', f: 4, g: 5, N: 10, k: '10 \times 0.3^3 \times 0.7^4', d: '0.0648' }
+    - { n: 8, r: 3, p: '0.4', q: '0.6', f: 5, g: 6, N: 20, k: '20 \times 0.4^3 \times 0.6^5', d: '0.0995' }
+    - { n: 9, r: 4, p: '0.35', q: '0.65', f: 5, g: 6, N: 15, k: '15 \times 0.35^4 \times 0.65^5', d: '0.0261' }
+    - { n: 10, r: 3, p: '0.2', q: '0.8', f: 7, g: 8, N: 56, k: '56 \times 0.2^3 \times 0.8^7', d: '0.0940' }
+  stem: |
+    In one season, it rains on each day with probability {{p}}, independently of the other days. Find the probability that in {{n}} days there are exactly {{r}} rainy days and no two of them are in a row.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Any one pattern with {{r}} rainy days has probability ${{p}}^{ {{r}} } \times {{q}}^{ {{f}} }$. So we need the number of patterns with no two rainy days in a row.
+
+    Write down the {{f}} dry days first, in a line. The rainy days have to go into the gaps: before the first dry day, between two dry days, or after the last one. That is {{g}} gaps, and each can hold at most one rainy day. Choose {{r}} of them: $\binom{ {{g}} }{ {{r}} } = {{N}}$ patterns.
+
+    The probability is ${{N}} \times {{p}}^{ {{r}} } \times {{q}}^{ {{f}} } \approx {{d}}$.
+  verify: |
+    from itertools import product
+    def answers(n, r, p, **rest):
+        p = Rational(str(p))
+        c = sum(1 for z in product([0, 1], repeat=n) if sum(z) == r and not any(z[i] and z[i + 1] for i in range(n - 1)))
+        return {"a": c*p**r*(1 - p)**(n - r)}
+
+- id: meth.discrete.binomial.impossible-reports
+  title: "Can These Reports Be Right?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1560
+  responseSkills: { reasoning: 1560, proof: 1550 }
+  stem: |
+    Three students each give the mean and variance of a random variable, and each says that it has a binomial distribution with $0 < p < 1$.
+
+    - Student 1: mean 6, variance $7.5$.
+    - Student 2: mean 6, variance $2.4$.
+    - Student 3: mean 6, variance $2.6$.
+  parts:
+    - id: a
+      prompt: Prove that Student 1 must be wrong, without finding $n$ or $p$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: relation, description: "Uses Var(X) = (1 − p)E(X)", points: 1, dimension: reasoning }
+          - { id: less, description: "Shows that the variance must be less than the mean, because 1 − p < 1", points: 1, dimension: proof }
+    - id: b
+      prompt: Decide whether each of the other two students could be right. Give a reason for each.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: second, description: "Finds p = 0.6 and n = 10 for Student 2, who could be right", points: 1, dimension: reasoning }
+          - { id: third, description: "Finds p = 17/30 and n = 180/17 ≈ 10.59 for Student 3, who is wrong because n must be a whole number", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** For a binomial random variable, $\text{Var}(X) = np(1 - p) = (1 - p) \times E(X)$. Since $p > 0$, $1 - p$ is less than 1. So the variance is always less than the mean. Student 1 has a variance of $7.5$ and a mean of 6, so Student 1 must be wrong.
+
+    **(b)** Divide the variance by the mean to get $1 - p$.
+
+    - **Student 2:** $1 - p = \dfrac{2.4}{6} = 0.4$, so $p = 0.6$ and $n = \dfrac{6}{0.6} = 10$. This works, so Student 2 could be right.
+    - **Student 3:** $1 - p = \dfrac{2.6}{6} = \dfrac{13}{30}$, so $p = \dfrac{17}{30}$ and $n = 6 \div \dfrac{17}{30} = \dfrac{180}{17} \approx 10.59$. The number of trials must be a whole number, so Student 3 is wrong.
+
+- id: meth.discrete.binomial.a-coin-chosen-at-random
+  title: "Choosing a Coin, Then Tossing It"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.expectation] }
+  subsection: "When a binomial model fits"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610, synthesis: 1600 }
+  variants:
+    - { a: '0.2', b: '0.8', n: 10, m1: '2', m2: '8', m: '5', a1: '0.8', b1: '0.2', e1: '5.6', e2: '65.6', e: '35.6', v: '10.6', p: '0.5', q: '0.5', w: '2.5' }
+    - { a: '0.5', b: '0.9', n: 10, m1: '5', m2: '9', m: '7', a1: '0.5', b1: '0.1', e1: '27.5', e2: '81.9', e: '54.7', v: '5.7', p: '0.7', q: '0.3', w: '2.1' }
+    - { a: '0.3', b: '0.7', n: 20, m1: '6', m2: '14', m: '10', a1: '0.7', b1: '0.3', e1: '40.2', e2: '200.2', e: '120.2', v: '20.2', p: '0.5', q: '0.5', w: '5' }
+    - { a: '0.1', b: '0.5', n: 20, m1: '2', m2: '10', m: '6', a1: '0.9', b1: '0.5', e1: '5.8', e2: '105', e: '55.4', v: '19.4', p: '0.3', q: '0.7', w: '4.2' }
+  stem: |
+    One of two coins is chosen at random. The first lands heads with probability {{a}} and the second with probability {{b}}. The chosen coin is then tossed {{n}} times. Let $X$ be the number of heads.
+  parts:
+    - id: a
+      prompt: Find $E(X)$.
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find $\text{Var}(X)$. Give the exact value.
+      rating: 1610
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: What would the variance be if $X$ were binomial with {{n}} trials and the same mean? Give the exact value.
+      rating: 1520
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    Once the coin is chosen, the number of heads is binomial. But we don't know which coin it is, so $X$ itself isn't binomial.
+
+    **(a)** The means for the two coins are ${{n}} \times {{a}} = {{m1}}$ and ${{n}} \times {{b}} = {{m2}}$. Each coin is chosen half the time, so $E(X) = \dfrac{ {{m1}} + {{m2}} }{2} = {{m}}$.
+
+    **(b)** Average $E(X^2)$ in the same way. For each coin, $E(X^2)$ is its variance plus the square of its mean.
+
+    - First coin: ${{m1}} \times {{a1}} + {{m1}}^2 = {{e1}}$.
+    - Second coin: ${{m2}} \times {{b1}} + {{m2}}^2 = {{e2}}$.
+
+    So $E(X^2) = \dfrac{ {{e1}} + {{e2}} }{2} = {{e}}$, and $\text{Var}(X) = {{e}} - {{m}}^2 = {{v}}$.
+
+    **(c)** The probability of heads on any one toss would be ${{m}} \div {{n}} = {{p}}$. The variance would be ${{m}} \times {{q}} = {{w}}$.
+
+    The real variance is much larger. The tosses aren't independent: heads on the first toss makes it more likely that we have the coin that favors heads, so more heads are likely to follow.
+  verify: |
+    def answers(a, b, n, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        P = [(binomial(n, k)*a**k*(1 - a)**(n - k) + binomial(n, k)*b**k*(1 - b)**(n - k))/2 for k in range(n + 1)]
+        m = sum(k*w for k, w in enumerate(P))
+        p = m/n
+        return {"a": m, "b": sum(k*k*w for k, w in enumerate(P)) - m**2, "c": n*p*(1 - p)}
+
+- id: meth.discrete.binomial.scaling-up-at-least-one
+  title: "At Least One in Three Times as Many"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { a: '0.36', h: 4, H: 8, j: 2, jw: '2 hours', c: 2, b: '0.64', x: '0.4096', k: '0.5904', f: '\frac{1}{2}', g: 2, y: '0.8', l: '0.2' }
+    - { a: '0.19', h: 2, H: 6, j: 1, jw: '1 hour', c: 3, b: '0.81', x: '0.531441', k: '0.468559', f: '\frac{1}{2}', g: 2, y: '0.9', l: '0.1' }
+    - { a: '0.75', h: 6, H: 12, j: 3, jw: '3 hours', c: 2, b: '0.25', x: '0.0625', k: '0.9375', f: '\frac{1}{2}', g: 2, y: '0.5', l: '0.5' }
+    - { a: '0.51', h: 4, H: 8, j: 2, jw: '2 hours', c: 2, b: '0.49', x: '0.2401', k: '0.7599', f: '\frac{1}{2}', g: 2, y: '0.7', l: '0.3' }
+  stem: |
+    On a certain beach, each hour of searching is independent, and the probability of finding at least one fossil in {{h}} hours is {{a}}.
+  parts:
+    - id: a
+      prompt: Find the probability of finding at least one fossil in {{H}} hours.
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the probability of finding at least one fossil in {{jw}}.
+      rating: 1550
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    Work with finding *nothing*, because those probabilities multiply. Let $q$ be the probability of finding nothing in one hour. Then $q^{ {{h}} } = 1 - {{a}} = {{b}}$.
+
+    **(a)** {{H}} hours is {{c}} lots of {{h}} hours: $q^{ {{H}} } = \left(q^{ {{h}} }\right)^{ {{c}} } = {{b}}^{ {{c}} } = {{x}}$. The probability of at least one fossil is $1 - {{x}} = {{k}}$.
+
+    **(b)** $q^{ {{j}} } = {{b}}^{ {{f}} } = {{y}}$, because ${{y}}^{ {{g}} } = {{b}}$. The probability is $1 - {{y}} = {{l}}$.
+  verify: |
+    def answers(a, h, H, j, **rest):
+        q = symbols("q", positive=True)
+        Q = [r for r in solve(q**h - (1 - Rational(str(a))), q) if r.is_real and r > 0][0]
+        return {"a": simplify(1 - Q**H), "b": simplify(1 - Q**j)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.discrete.binomial.longer-matches
+  title: "Should the Better Player Want a Longer Match?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1750
+  responseSkills: { proof: 1750, reasoning: 1740 }
+  stem: |
+    The better of two players wins each game with probability $p$, where $\frac{1}{2} < p < 1$, independently of the other games. In a "best of 3" the winner is the first to win 2 games, and in a "best of 5" the first to win 3.
+
+    To make this simpler, imagine that all 3 (or all 5) games are played even if the match is already decided. This doesn't change who wins.
+  parts:
+    - id: a
+      prompt: Suppose that a best of 3 is made longer by playing 2 more games. The better player has won $X$ of the first 3 games. For which values of $X$ can the 2 extra games change the winner, and what has to happen in them each time?
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: one, description: "Says that with X = 1 (losing), the better player wins the longer match only by winning both extra games", points: 1, dimension: reasoning }
+          - { id: two, description: "Says that with X = 2 (winning), the better player loses the longer match only by losing both extra games, and that with X = 0 or 3 nothing can change", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that the better player is more likely to win a best of 5 than a best of 3.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: gain, description: "Finds the probability that the extra games turn a loss into a win: 3p(1 − p)² × p²", points: 1, dimension: reasoning }
+          - { id: loss, description: "Finds the probability that they turn a win into a loss: 3p²(1 − p) × (1 − p)²", points: 1, dimension: reasoning }
+          - { id: difference, description: "Subtracts and factorizes: 3p²(1 − p)²(2p − 1)", points: 1, dimension: proof }
+          - { id: conclude, description: "Says that this is positive because p > 1/2, so the longer match is better for the better player", points: 1, dimension: proof }
+  solution: |
+    **(a)** To win the best of 5, the better player needs at least 3 wins out of 5.
+
+    - $X = 0$: even 2 more wins make only 2, so the better player still loses.
+    - $X = 1$: the better player has lost the best of 3. Winning **both** extra games makes 3 wins, and changes the result.
+    - $X = 2$: the better player has won the best of 3. Losing **both** extra games leaves only 2 wins, and changes the result.
+    - $X = 3$: the better player has already won.
+
+    **(b)** The longer match helps the better player if $X = 1$ and both extra games are won. This has probability
+    $$3p(1 - p)^2 \times p^2 = 3p^3(1 - p)^2.$$
+
+    It hurts the better player if $X = 2$ and both extra games are lost. This has probability
+    $$3p^2(1 - p) \times (1 - p)^2 = 3p^2(1 - p)^3.$$
+
+    In every other case the result is the same. So the probability of winning goes up by
+    $$3p^3(1 - p)^2 - 3p^2(1 - p)^3 = 3p^2(1 - p)^2\left(p - (1 - p)\right) = 3p^2(1 - p)^2(2p - 1).$$
+
+    Since $\frac{1}{2} < p < 1$, every factor is positive. So the better player is more likely to win a best of 5.
+
+- id: meth.discrete.binomial.split-does-not-depend-on-p
+  title: "Sharing the Successes Between Two Halves"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.conditional] }
+  subsection: "Binomial probabilities"
+  rating: 1720
+  responseSkills: { proof: 1710, reasoning: 1710, synthesis: 1720, calculation: 1670 }
+  stem: |
+    A player takes 5 shots in the first half of a game and 5 in the second half. Each shot goes in with probability $p$, independently of the others. $X$ is the number that go in during the first half, and $Y$ is the number during the second half.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$P(X = 3 \mid X + Y = 4) = \frac{\binom{5}{3}\binom{5}{1} }{\binom{10}{4} },$$
+        whatever the value of $p$ (with $0 < p < 1$).
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: both, description: "Writes P(X = 3 and Y = 1) as a product of two binomial probabilities, using independence", points: 1, dimension: reasoning }
+          - { id: total, description: "Uses the fact that X + Y ~ Bin(10, p) to find P(X + Y = 4)", points: 1, dimension: proof }
+          - { id: cancel, description: "Divides, and shows that p⁴(1 − p)⁶ cancels", points: 1, dimension: proof }
+    - id: b
+      prompt: The player scored 4 of the 10 shots. Find the probability that the player scored more in the first half than in the second.
+      marks: 2
+      rating: 1700
+      answer: { type: numeric, key: '\frac{11}{42}', rounding: probability }
+  solution: |
+    **(a)** If $X = 3$ and $X + Y = 4$, then $Y = 1$. The two halves are independent, so
+    $$P(X = 3 \text{ and } Y = 1) = \binom{5}{3}p^3(1 - p)^2 \times \binom{5}{1}p(1 - p)^4 = \binom{5}{3}\binom{5}{1}p^4(1 - p)^6.$$
+
+    $X + Y$ counts the successes in all 10 shots, so $X + Y \sim \text{Bin}(10, p)$ and $P(X + Y = 4) = \binom{10}{4}p^4(1 - p)^6$.
+
+    Divide. The factors $p^4(1 - p)^6$ are the same in both, and they aren't 0, so they cancel:
+    $$P(X = 3 \mid X + Y = 4) = \frac{\binom{5}{3}\binom{5}{1} }{\binom{10}{4} }.$$
+
+    **(b)** "More in the first half" means a split of 3 and 1 or a split of 4 and 0. Part (a) works in the same way for the second one:
+    $$\frac{\binom{5}{3}\binom{5}{1} + \binom{5}{4}\binom{5}{0} }{\binom{10}{4} } = \frac{50 + 5}{210} = \frac{11}{42}.$$
+
+    We didn't need to know $p$.
+  verify: |
+    def answers(**rest):
+        p = symbols("p", positive=True)
+        B = lambda k: binomial(5, k)*p**k*(1 - p)**(5 - k)
+        num = sum(B(i)*B(4 - i) for i in range(5) if i > 4 - i)
+        den = sum(B(i)*B(4 - i) for i in range(5))
+        return {"b": simplify(num/den)}
+
+- id: meth.discrete.binomial.equal-numbers-of-heads
+  title: "The Same Number of Heads Each"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.combinations] }
+  subsection: "Binomial probabilities"
+  rating: 1770
+  responseSkills: { proof: 1770, reasoning: 1760, synthesis: 1770, calculation: 1700 }
+  stem: |
+    Two players each toss a fair coin $n$ times. $X$ is the number of heads that the first player gets, and $Y$ is the number of **tails** that the second player gets.
+  parts:
+    - id: a
+      prompt: Explain why the players get the same number of heads exactly when $X + Y = n$.
+      marks: 1
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: tails, description: "Says that the second player has n − Y heads, so equal heads means X = n − Y", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that the probability that they get the same number of heads is $\dbinom{2n}{n} \div 4^n$.
+      marks: 3
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: count, description: "Says that X + Y counts successes in 2n independent trials, if heads is a success for the first player and tails is a success for the second", points: 1, dimension: proof }
+          - { id: binomial, description: "Says that X + Y ~ Bin(2n, 1/2), because heads and tails are equally likely", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds P(X + Y = n) = (2n choose n)(1/2)²ⁿ and writes it in the form asked for", points: 1, dimension: proof }
+    - id: c
+      prompt: Find the probability that the first player gets more heads than the second when each tosses the coin 5 times.
+      marks: 2
+      rating: 1700
+      answer: { type: numeric, key: '\frac{193}{512}', rounding: probability }
+  solution: |
+    **(a)** The second player has $Y$ tails, and so $n - Y$ heads. The players have the same number of heads when $X = n - Y$, which is $X + Y = n$.
+
+    **(b)** Look at all $2n$ tosses together. For the first player's tosses, call heads a success. For the second player's, call *tails* a success. The coins are fair, so every one of the $2n$ tosses is a success with probability $\frac{1}{2}$, and they are independent. $X + Y$ is the total number of successes, so $X + Y \sim \text{Bin}\left(2n, \frac{1}{2}\right)$.
+
+    By part (a), the probability we want is
+    $$P(X + Y = n) = \binom{2n}{n}\left(\frac{1}{2}\right)^n\left(\frac{1}{2}\right)^n = \binom{2n}{n}\left(\frac{1}{2}\right)^{2n} = \binom{2n}{n} \div 4^n.$$
+
+    **(c)** With $n = 5$, the probability of the same number is $\dfrac{252}{1024} = \dfrac{63}{256}$. Otherwise one player has more, and by symmetry each player is equally likely to be the one. So the probability is
+    $$\frac{1}{2}\left(1 - \frac{63}{256}\right) = \frac{193}{512}.$$
+  verify: |
+    def answers(**rest):
+        c = [binomial(5, k) for k in range(6)]
+        return {"c": Rational(sum(c[i]*c[j] for i in range(6) for j in range(6) if i > j), 4**5)}
