@@ -12,7 +12,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.exponentials.exponential-graphs` | 15 | written |
 | `meth.exponentials.exponential-equations` | 15 | written |
 | `meth.exponentials.exponential-models` | 15 | written |
-| `meth.sequences.arithmetic` | 15 | todo |
+| `meth.sequences.arithmetic` | 15 | tutorial |
 | `meth.sequences.arithmetic-series` | 15 | todo |
 | `meth.sequences.geometric` | 15 | todo |
 | `meth.sequences.geometric-series` | 15 | todo |
