@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:42
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -11,7 +11,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.further-differentiation.exponential-derivatives` | 15 | written |
 | `meth.further-differentiation.trig-derivatives` | 15 | written |
 | `meth.further-differentiation.product-quotient` | 25 | written |
-| `meth.further-differentiation.chain-rule` | 25 | tutorial |
+| `meth.further-differentiation.chain-rule` | 25 | written |
 | `meth.further-differentiation.combined-rules` | 40 | todo |
 | `meth.further-differentiation.increments` | 10 | todo |
 | `meth.further-differentiation.second-derivative` | 15 | todo |
@@ -47,4 +47,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `meth.further-differentiation.chain-rule`: the tutorial derives the derivative of √x, and `fractional-power-rule` proves the power rule for fractional indices. Unit 2 only covers positive integer indices. Keep both here, or leave roots to `combined-rules`?
