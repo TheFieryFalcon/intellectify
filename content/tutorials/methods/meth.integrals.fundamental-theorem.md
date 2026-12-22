@@ -9,7 +9,7 @@ terms:
 ---
 ## Key ideas
 
-**Two meanings of ∫.** So far there have been two separate ideas. An [indefinite integral](/methods/learn/meth.integrals.antidifferentiation) is an antiderivative. A [definite integral](/methods/learn/meth.integrals.definite-integrals) is a signed area, found as a limit of sums. This tutorial shows that the two are connected. It gives a quick way to find areas exactly.
+**Two meanings of ∫.** So far there have been two separate ideas. An [indefinite integral](/methods/learn/meth.integrals.antidifferentiation) is an antiderivative. A [definite integral](/methods/learn/meth.integrals.definite-integrals) is a signed area, found as a limit of sums. In fact the two are connected, and the connection gives a quick way to find areas exactly.
 
 **The signed area function.** Fix the left end of an interval at $a$, and let the right end $x$ move. The signed area from $a$ to $x$ then depends on $x$, so it is a function:
 $$F(x) = \int_a^x f(t)\,dt.$$
