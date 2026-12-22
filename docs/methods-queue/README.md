@@ -80,6 +80,8 @@ The owner's rulings (2026-12-22): a Methods Tier 5 is as hard as a Specialist Ti
    - **Beyond the course:** it needs a method Methods doesn't teach and the question doesn't explain.
 
    None of these is a reason: it's a proof, it uses letters in place of numbers, the algebra is long, the setting is unfamiliar, it has no parts to guide the student, or its rating is high. If you aren't sure, leave it alone.
+
+   Right to leave alone, all restored on 2026-12-22 after being eased for no good reason: `meth.functions.quadratic-equations.all-odd-coefficients`, `meth.functions.hyperbolas-powers.equal-end-pieces`, `meth.functions.quadratic-graphs.integers-forever` and `meth.probability.combinations.every-three-share-a-table`. Each has one idea to find, like most Specialist proofs near 1680. Right to ease: the rows in the two lane files' **Eased** tables. Don't ease a restored question again.
 4. Make the smallest change that fixes the test it failed: usually one hint or one middle result. Keep its idea and its ID. The student must still see the main idea alone: if the parts now walk through the solution, you have eased it too far. If the idea itself is too hard, replace the question with a new one and a new ID.
 5. Keep it at Tier 5, with ratings in order of difficulty, and update its parts, response skills, rubric, solution and `verify` to match. A skill keeps at least 3 at Tier 5. It must still be harder than every Tier 4 in the file. A question that is too easy for its rating isn't changed here: list it under Needs the Owner.
 6. In a Section Challenge, keep the length, the rising order and the single black finale.

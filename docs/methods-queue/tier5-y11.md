@@ -2,23 +2,23 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 11:25 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
 | File | Tier 5 questions | Eased | Status |
 |---|---|---|---|
 | `unit1/functions/circles` | 3 | 1 | done |
-| `unit1/functions/functions` | 4 | 1 | done |
-| `unit1/functions/hyperbolas-powers` | 3 | 3 | done |
+| `unit1/functions/functions` | 4 | 0 | done |
+| `unit1/functions/hyperbolas-powers` | 3 | 0 | done |
 | `unit1/functions/linear` | 3 | 0 | done |
-| `unit1/functions/polynomials` | 4 | 2 | done |
-| `unit1/functions/quadratic-equations` | 4 | 1 | done |
-| `unit1/functions/quadratic-graphs` | 4 | 2 | done |
-| `unit1/functions/transformations` | 3 | 1 | done |
+| `unit1/functions/polynomials` | 4 | 1 | done |
+| `unit1/functions/quadratic-equations` | 4 | 0 | done |
+| `unit1/functions/quadratic-graphs` | 4 | 0 | done |
+| `unit1/functions/transformations` | 3 | 0 | done |
 | `unit1/probability/binomial-expansion` | 3 | 1 | done |
-| `unit1/probability/combinations` | 3 | 1 | done |
-| `unit1/probability/conditional` | 4 | 3 | done |
+| `unit1/probability/combinations` | 3 | 0 | done |
+| `unit1/probability/conditional` | 4 | 2 | done |
 | `unit1/probability/events-sets` | 3 |  | todo |
 | `unit1/probability/independence` | 3 |  | todo |
 | `unit1/probability/probability-rules` | 3 |  | todo |
@@ -60,6 +60,15 @@ One row per question changed. No row, no change.
 
 | Question | Test failed | Closest Specialist question |
 |---|---|---|
+| `meth.functions.circles.at-most-one-integer-point` | Stacked: use that √2 is irrational to match one coordinate, then rule out the other | not recorded |
+| `meth.functions.polynomials.two-cube-roots` | Stacked: find the product, turn it into a cubic, then find its rational zero | not recorded |
+| `meth.probability.binomial-expansion.almost-whole` | Trick: add the power of the conjugate | not recorded |
+| `meth.probability.conditional.growing-bag` | Stacked, and the owner asked for it: every order has the same chance, then the product | not recorded |
+| `meth.probability.conditional.last-passenger` | Trick: a famous puzzle | not recorded |
+| `meth.differentiation.derivative-meaning.same-speed-at-some-moment` | Stacked: study the difference, then prove the derivative is 0 at its greatest value | not recorded |
+| `meth.trigonometry.radians.coin-around-a-disc` | Trick: a famous puzzle | not recorded |
+| `meth.trigonometry.radians.four-quarter-circles` | Stacked: find the 30° angle, then split the region into a square and four segments | not recorded |
+| `meth.trigonometry.triangles.point-inside-equilateral` | Trick: turn a triangle by 60° about a corner | not recorded |
 
 ## Needs the Owner
 

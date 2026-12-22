@@ -1356,43 +1356,51 @@
   skills: { primary: meth.probability.conditional }
   subsection: "Tree diagrams"
   rating: 1720
-  responseSkills: { calculation: 1660, reading: 1690, reasoning: 1720, synthesis: 1700 }
+  responseSkills: { calculation: 1680, reading: 1690, reasoning: 1720, synthesis: 1700 }
   stem: |
-    Four different offers for a car will arrive one at a time, in a random order. The seller must accept or refuse each one as it comes, and a refused offer is gone.
+    Four different offers for a car will arrive one at a time, in a random order. The seller must accept or refuse each one as it comes, and a refused offer is gone. The seller can compare offers only with those already seen.
 
     The seller decides to refuse the first offer, whatever it is, and then accept the first offer that is higher than every one before it. (If none is, the seller has to take the last offer.)
   parts:
     - id: a
       prompt: |
-        Given that the highest offer arrives third, find the probability that the seller accepts it.
-      marks: 2
-      rating: 1580
-      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
-    - id: b
-      prompt: |
         Find the probability that the seller accepts the highest of the four offers.
-      marks: 3
+      marks: 4
       rating: 1720
       answer: { type: numeric, key: '\frac{11}{24}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability if the seller refuses the first **two** offers instead, and then uses the same rule.
+      marks: 2
+      rating: 1700
+      answer: { type: numeric, key: '\frac{5}{12}', rounding: probability }
   solution: |
-    **(a)** The seller refuses the first offer. If the second offer is higher than the first, the seller stops there and misses the highest. So the seller reaches the third offer only when the second is lower than the first. Each of the first two is equally likely to be the higher one, so the probability is $\frac{1}{2}$.
+    The highest offer is equally likely to be in each position, with probability $\frac{1}{4}$. Take each position in turn, and find the probability that the seller accepts it given that it is there.
 
-    **(b)** The highest offer is equally likely to be in each position, with probability $\frac{1}{4}$. Find the probability that it is accepted, given each position.
+    **(a)**
 
     - Highest is first: it is refused, so 0.
     - Highest is second: it beats the first, so it is accepted. The probability is 1.
-    - Highest is third: $\frac{1}{2}$, from part (a).
+    - Highest is third: the seller must not have stopped at the second. That happens when the second is lower than the first, that is, when the best of the first two came first. The probability is $\frac{1}{2}$.
     - Highest is fourth: the seller must not have stopped at the second or third. That happens when the best of the first three came first. The probability is $\frac{1}{3}$.
 
     $$\frac{1}{4}\left(0 + 1 + \frac{1}{2} + \frac{1}{3}\right) = \frac{1}{4} \times \frac{11}{6} = \frac{11}{24}$$
+
+    **(b)** If the highest is first or second, it is refused. If it is third, it is accepted. If it is fourth, the seller must not have stopped at the third, so the best of the first three must be among the first two. The probability of that is $\frac{2}{3}$.
+
+    $$\frac{1}{4}\left(0 + 0 + 1 + \frac{2}{3}\right) = \frac{5}{12}$$
+
+    Refusing one offer is slightly better, and both are much better than picking a position in advance, which gives only $\frac{1}{4}$.
   verify: |
     from itertools import permutations
     def answers():
-        def accepts(o):
-            return next((o[i] for i in range(1, 4) if o[i] > max(o[:i])), o[-1]) == 4
-        orders = list(permutations(range(1, 5)))
-        third = [o for o in orders if o[2] == 4]
-        return {"a": Rational(sum(map(accepts, third)), len(third)), "b": Rational(sum(map(accepts, orders)), len(orders))}
+        def rate(skip):
+            good = 0
+            for o in permutations(range(1, 5)):
+                pick = next((o[i] for i in range(skip, 4) if o[i] > max(o[:i])), o[-1])
+                good += pick == 4
+            return Rational(good, 24)
+        return {"a": rate(1), "b": rate(2)}
 
 - id: meth.probability.conditional.growing-bag
   title: "A Bag That Grows with Every Draw"

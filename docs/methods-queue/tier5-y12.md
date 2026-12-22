@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 11:25 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -37,6 +37,12 @@ One row per question changed. No row, no change.
 
 | Question | Test failed | Closest Specialist question |
 |---|---|---|
+| `meth.further-differentiation.chain-rule.partners-with-swapped-derivatives` | Trick: which functions to study isn't suggested | not recorded |
+| `meth.further-differentiation.chain-rule.doubling-forces-a-line` | Stacked: keep halving, then take a limit | not recorded |
+| `meth.further-differentiation.chain-rule.no-such-function` | Stacked, and the owner asked for it: fixed points, then the swap, then the derivatives | not recorded |
+| `meth.logarithms.ln-calculus.product-into-sum` | Beyond the course: differentiate an equation in x and y with x held constant | not recorded |
+| `meth.logarithms.ln-problems.three-kinds-of-average` | Stacked: study a function, then choose t = √(b/a) | not recorded |
+| `meth.logarithms.log-models.one-heavy-coin` | Trick: a famous puzzle | not recorded |
 
 ## Needs the Owner
 
