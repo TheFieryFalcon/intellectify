@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 19:03 UTC
+Claim: 2026-12-22 19:07 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,7 +10,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `phys.motion.uncertainty` | 25 | written |
 | `phys.motion.vectors` | 15 | written |
-| `phys.motion.displacement-velocity` | 10 | todo |
+| `phys.motion.displacement-velocity` | 10 | written |
 | `phys.motion.uniform-acceleration` | 40 | tutorial |
 | `phys.motion.motion-graphs` | 25 | todo |
 | `phys.motion.vertical-motion` | 15 | todo |

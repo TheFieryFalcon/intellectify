@@ -1,5 +1,4 @@
 # Uniformly accelerated motion (1.1.7).
-# The first questions, written to show the house style. The skill still needs the rest of its pool.
 
 # ─────────────── Tier 1 ───────────────
 - id: phys.motion.uniform-acceleration.scooter
@@ -28,7 +27,811 @@
     def answers(v, t, **k):
         return {"a": Rational(v) / Rational(t)}
 
+- id: phys.motion.uniform-acceleration.go-kart-final-velocity
+  title: "A Go-Kart Leaves the Corner"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1170
+  responseSkills: { calculation: 1150 }
+  requiresCalculator: true
+  variants:
+    - { u: '4.20', a: '1.60', t: '3.50', p: '5.60', key: '9.8' , k3: '9.80' }
+    - { u: '8.50', a: '0.750', t: '6.00', p: '4.50', key: '13', k3: '13.0' }
+    - { u: '2.40', a: '2.20', t: '4.50', p: '9.90', key: '12.3', k3: '12.3' }
+  stem: |
+    A go-kart leaves a corner at ${{u}}\ \text{m s}^{-1}$ and accelerates uniformly at ${{a}}\ \text{m s}^{-2}$ along a straight for {{t}} s. Calculate its final speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    $$v = u + at = {{u}} + {{a}} \times {{t}} = {{u}} + {{p}} = {{k3}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(u, a, t, **k):
+        return {"a": Rational(u) + Rational(a) * Rational(t)}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.motion.uniform-acceleration.tram-slowing
+  title: "A Tram Slows for a Crossing"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Acceleration"
+  rating: 1260
+  responseSkills: { calculation: 1240, precision: 1220 }
+  variants:
+    - { u: '22.0', v: '8.00', t: '4.00', d: '14.0', key: '3.5', k3: '3.50' }
+    - { u: '18.5', v: '6.50', t: '5.00', d: '12.0', key: '2.4', k3: '2.40' }
+    - { u: '27.0', v: '12.6', t: '3.20', d: '14.4', key: '4.5', k3: '4.50' }
+  stem: |
+    A tram traveling east slows uniformly from ${{u}}\ \text{m s}^{-1}$ to ${{v}}\ \text{m s}^{-1}$ in {{t}} s.
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of its acceleration.
+      rating: 1230
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true }
+    - id: b
+      prompt: State the direction of its acceleration.
+      rating: 1260
+      options:
+        - { id: e, text: 'East' }
+        - { id: w, text: 'West' }
+        - { id: none, text: 'It has no direction' }
+      answer: { type: mcq, key: w }
+  solution: |
+    Take east as positive.
+
+    $$a = \frac{v - u}{t} = \frac{ {{v}} - {{u}} }{ {{t}} } = \frac{-{{d}} }{ {{t}} } = -{{k3}}\ \text{m s}^{-2}$$
+
+    **(a)** The magnitude is ${{k3}}\ \text{m s}^{-2}$.
+
+    **(b)** The acceleration is negative, so it is to the **west**, opposite to the motion.
+  verify: |
+    def answers(u, v, t, **k):
+        a = (Rational(v) - Rational(u)) / Rational(t)
+        return {"a": Abs(a), "b": "w" if a < 0 else "e"}
+
+- id: phys.motion.uniform-acceleration.car-advertisement
+  title: "Zero to a Hundred"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Acceleration"
+  rating: 1280
+  responseSkills: { calculation: 1260 }
+  requiresCalculator: true
+  variants:
+    - { k: '100', t: '3.40', u: '27.78', key: '8.169935' }
+    - { k: '60.0', t: '2.60', u: '16.67', key: '6.410256' }
+    - { k: '80.0', t: '4.20', u: '22.22', key: '5.291005' }
+  stem: |
+    An electric car can go from rest to ${{k}}\ \text{km h}^{-1}$ in {{t}} s. Calculate its acceleration in $\text{m s}^{-2}$, assuming that it is uniform.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    Change the speed to meters per second: $\dfrac{ {{k}} }{3.6} = {{u}}\ \text{m s}^{-1}$.
+
+    $$a = \frac{v - u}{t} = \frac{ {{u}} - 0}{ {{t}} } = {{key}}\ \text{m s}^{-2}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(k, t, **r):
+        return {"a": Rational(k) * 1000 / 3600 / Rational(t)}
+
+- id: phys.motion.uniform-acceleration.which-are-slowing
+  title: "Which Ones Are Slowing Down?"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Sign conventions"
+  rating: 1290
+  responseSkills: { reasoning: 1290, reading: 1260 }
+  stem: |
+    The table shows the velocity and acceleration of five objects at one moment. Right is positive.
+
+    | Object | Velocity (m s⁻¹) | Acceleration (m s⁻²) |
+    |---|---|---|
+    | P | $+6$ | $-2$ |
+    | Q | $-6$ | $-2$ |
+    | R | $-3$ | $+4$ |
+    | S | $+1$ | $+5$ |
+    | T | $-8$ | $0$ |
+
+    Which objects are slowing down? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: p, text: 'P' }
+        - { id: q, text: 'Q' }
+        - { id: r, text: 'R' }
+        - { id: s, text: 'S' }
+        - { id: t, text: 'T' }
+      answer: { type: multi-select, key: [p, r] }
+  solution: |
+    An object slows down when its velocity and acceleration have opposite signs.
+
+    - **P** moves right and accelerates left. It is slowing down.
+    - Q moves left and accelerates left. It is speeding up.
+    - **R** moves left and accelerates right. It is slowing down.
+    - S moves right and accelerates right. It is speeding up.
+    - T has no acceleration, so its velocity is constant.
+
+- id: phys.motion.uniform-acceleration.speedboat-displacement
+  title: "A Speedboat Picks Up Speed"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1290
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { u: '3.40', a: '1.20', t: '6.00', x: '20.4', y: '21.6', key: '42', k3: '42.0' }
+    - { u: '5.50', a: '0.800', t: '7.50', x: '41.25', y: '22.5', key: '63.75', k3: '63.8' }
+    - { u: '2.10', a: '2.40', t: '4.20', x: '8.82', y: '21.168', key: '29.988', k3: '30.0' }
+  stem: |
+    A speedboat moving at ${{u}}\ \text{m s}^{-1}$ accelerates uniformly at ${{a}}\ \text{m s}^{-2}$ in a straight line. Calculate how far it travels in the next {{t}} s.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    The final velocity isn't given or asked for, so use $s = ut + \frac{1}{2}at^2$.
+
+    $$s = {{u}} \times {{t}} + \tfrac{1}{2} \times {{a}} \times {{t}}^2 = {{x}} + {{y}} = {{k3}}\ \text{m}$$
+  verify: |
+    def answers(u, a, t, **k):
+        x = symbols("x")
+        return {"a": integrate(Rational(u) + Rational(a) * x, (x, 0, Rational(t)))}
+
+- id: phys.motion.uniform-acceleration.train-leaving-a-tunnel
+  title: "Between Two Known Speeds"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1290
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { u: '12.4', v: '28.6', t: '7.20', m: '20.5', key: '147.6', k3: '148' }
+    - { u: '9.50', v: '21.3', t: '5.50', m: '15.4', key: '84.7', k3: '84.7' }
+    - { u: '16.2', v: '33.0', t: '8.40', m: '24.6', key: '206.64', k3: '207' }
+  stem: |
+    A train accelerates uniformly from ${{u}}\ \text{m s}^{-1}$ to ${{v}}\ \text{m s}^{-1}$ in {{t}} s. Calculate how far it travels in this time.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    The acceleration isn't given or asked for, so use the average velocity.
+
+    $$s = \frac{u + v}{2}\,t = \frac{ {{u}} + {{v}} }{2} \times {{t}} = {{m}} \times {{t}} = {{k3}}\ \text{m}$$
+  verify: |
+    def answers(u, v, t, **k):
+        U, V, T = map(Rational, (u, v, t))
+        a = (V - U) / T
+        return {"a": U * T + a * T**2 / 2}
+
+- id: phys.motion.uniform-acceleration.skier-down-a-run
+  title: "A Skier's Speed at the Flag"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1310
+  responseSkills: { calculation: 1290 }
+  requiresCalculator: true
+  variants:
+    - { u: '6.50', a: '1.80', s: '42.0', w: '193.45', key: '13.90863' }
+    - { u: '11.0', a: '0.950', s: '85.0', w: '282.5', key: '16.80774' }
+    - { u: '4.80', a: '3.10', s: '16.5', w: '125.34', key: '11.19553' }
+  stem: |
+    A skier moving at ${{u}}\ \text{m s}^{-1}$ accelerates uniformly at ${{a}}\ \text{m s}^{-2}$ in a straight line toward a flag {{s}} m away. Calculate the skier's speed at the flag.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    The time isn't given or asked for, so use $v^2 = u^2 + 2as$.
+
+    $$v^2 = {{u}}^2 + 2 \times {{a}} \times {{s}} = {{w}}, \qquad v = {{key}}\ \text{m s}^{-1}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(u, a, s, **k):
+        t = symbols("t", positive=True)
+        U, A, S = map(Rational, (u, a, s))
+        T = solve(U * t + A * t**2 / 2 - S, t)[0]
+        return {"a": N(U + A * T, 15)}
+
+- id: phys.motion.uniform-acceleration.time-to-stop
+  title: "How Long Does the Stop Take?"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1340
+  responseSkills: { calculation: 1320, reasoning: 1310 }
+  variants:
+    - { u: '25.0', s: '60.0', m: '12.5', key: '4.8', k3: '4.80' }
+    - { u: '16.0', s: '36.0', m: '8.00', key: '4.5', k3: '4.50' }
+    - { u: '31.0', s: '95.0', m: '15.5', key: '6.129032', k3: '6.13' }
+  stem: |
+    A driver traveling at ${{u}}\ \text{m s}^{-1}$ brakes uniformly and comes to a stop in {{s}} m. Calculate the time taken to stop.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true }
+  solution: |
+    The car stops, so $v = 0$. The acceleration isn't given or asked for, so use $s = \dfrac{u + v}{2}\,t$.
+
+    $${{s}} = \frac{ {{u}} + 0}{2}\,t = {{m}}t, \qquad t = \frac{ {{s}} }{ {{m}} } = {{k3}}\ \text{s}$$
+  verify: |
+    def answers(u, s, **k):
+        U, S = Rational(u), Rational(s)
+        a = -U**2 / (2 * S)
+        return {"a": -U / a}
+
 # ─────────────── Tier 3 ───────────────
+- id: phys.motion.uniform-acceleration.braking-from-the-speed-limit
+  title: "Stopping From the Speed Limit"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1400
+  responseSkills: { calculation: 1380, reasoning: 1370 }
+  requiresCalculator: true
+  variants:
+    - { k: '60.0', a: '6.40', u: '16.67', key: '21.70139' }
+    - { k: '80.0', a: '7.20', u: '22.22', key: '34.29355' }
+    - { k: '110', a: '5.80', u: '30.56', key: '80.48638' }
+  stem: |
+    The brakes of a car can slow it at a uniform ${{a}}\ \text{m s}^{-2}$. Calculate the shortest distance in which the car can stop from ${{k}}\ \text{km h}^{-1}$ once the brakes are on.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Change the unit: $u = \dfrac{ {{k}} }{3.6} = {{u}}\ \text{m s}^{-1}$. The car stops, so $v = 0$, and the acceleration is opposite to the motion, so $a = -{{a}}\ \text{m s}^{-2}$.
+
+    $$v^2 = u^2 + 2as \quad \text{gives} \quad s = \frac{0 - {{u}}^2}{2 \times (-{{a}})} = {{key}}\ \text{m}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(k, a, **r):
+        t = symbols("t")
+        u, A = Rational(k) * 5 / 18, Rational(a)
+        return {"a": integrate(u - A * t, (t, 0, u / A))}
+
+- id: phys.motion.uniform-acceleration.boat-reverses
+  title: "A Boat Pushed Backward"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Sign conventions"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { u: '3.00', a: '0.500', t: '10.0', v: '-2', v3: '-2.00', key: '2', k3: '2.00', s: '5', s3: '5.00' }
+    - { u: '4.20', a: '0.600', t: '12.0', v: '-3', v3: '-3.00', key: '3', k3: '3.00', s: '7.2', s3: '7.20' }
+    - { u: '2.50', a: '0.400', t: '11.0', v: '-1.9', v3: '-1.90', key: '1.9', k3: '1.90', s: '3.3', s3: '3.30' }
+  stem: |
+    A boat is moving east at ${{u}}\ \text{m s}^{-1}$ when its engine is put into reverse. This gives it a uniform acceleration of ${{a}}\ \text{m s}^{-2}$ west for {{t}} s.
+  parts:
+    - id: a
+      prompt: Calculate the boat's final speed.
+      rating: 1370
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Calculate the magnitude of the boat's displacement in this time.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}', sigFigs: 3, unit: m, anyUnit: true }
+    - id: c
+      prompt: At the end of this time, where is the boat, and which way is it moving?
+      rating: 1410
+      options:
+        - { id: ee, text: 'East of where the engine was reversed, moving east' }
+        - { id: ew, text: 'East of where the engine was reversed, moving west' }
+        - { id: we, text: 'West of where the engine was reversed, moving east' }
+        - { id: ww, text: 'West of where the engine was reversed, moving west' }
+      answer: { type: mcq, key: ew }
+  solution: |
+    Take east as positive: $u = +{{u}}$, $a = -{{a}}$, $t = {{t}}$.
+
+    **(a)** $v = u + at = {{u}} - {{a}} \times {{t}} = {{v3}}\ \text{m s}^{-1}$, so the speed is ${{k3}}\ \text{m s}^{-1}$.
+
+    **(b)** $s = ut + \frac{1}{2}at^2 = {{u}} \times {{t}} - \frac{1}{2} \times {{a}} \times {{t}}^2 = +{{s3}}$ m
+
+    **(c)** The displacement is positive, so the boat is still **east** of where the engine was reversed. The velocity is negative, so it is now moving **west**.
+  verify: |
+    def answers(u, a, t, **k):
+        U, A, T = Rational(u), -Rational(a), Rational(t)
+        v, s = U + A * T, U * T + A * T**2 / 2
+        return {"a": Abs(v), "b": Abs(s), "c": ("e" if s > 0 else "w") + ("e" if v > 0 else "w")}
+
+- id: phys.motion.uniform-acceleration.unknown-start
+  title: "Working Back to the Start"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1400 }
+  requiresCalculator: true
+  variants:
+    - { v: '4.00', a: '6.00', t: '3.00', p: '18.0', u: '22.0', key: '39', k3: '39.0' }
+    - { v: '6.50', a: '4.80', t: '2.50', p: '12.0', u: '18.5', key: '31.25', k3: '31.3' }
+    - { v: '3.20', a: '5.50', t: '2.20', p: '12.1', u: '15.3', key: '20.35', k3: '20.4' }
+  stem: |
+    A motorcycle brakes with a uniform acceleration of magnitude ${{a}}\ \text{m s}^{-2}$ for {{t}} s. At the end it is moving at ${{v}}\ \text{m s}^{-1}$. Calculate the distance it travels while braking.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The initial speed isn't given. Find it first, with $a = -{{a}}\ \text{m s}^{-2}$:
+
+    $$u = v - at = {{v}} + {{a}} \times {{t}} = {{v}} + {{p}} = {{u}}\ \text{m s}^{-1}$$
+
+    Then use the average velocity:
+
+    $$s = \frac{u + v}{2}\,t = \frac{ {{u}} + {{v}} }{2} \times {{t}} = {{k3}}\ \text{m}$$
+  verify: |
+    def answers(v, a, t, **k):
+        V, A, T = map(Rational, (v, a, t))
+        return {"a": V * T + A * T**2 / 2}
+
+- id: phys.motion.uniform-acceleration.does-negative-mean-slower
+  title: "Does Negative Mean Slowing Down?"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Sign conventions"
+  rating: 1420
+  responseSkills: { reasoning: 1420, precision: 1400 }
+  stem: |
+    A student writes: "An object with a negative acceleration is slowing down."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Evaluate this statement, using an example of an object with a negative acceleration that is speeding up.
+      rubric:
+        criteria:
+          - { id: sign, description: "Says that the sign of an acceleration shows its direction, which depends on the direction chosen as positive", points: 1, dimension: precision }
+          - { id: rule, description: "States that an object slows down when its velocity and acceleration are in opposite directions (have opposite signs)", points: 1, dimension: reasoning }
+          - { id: example, description: "Gives an example with a negative velocity and a negative acceleration, e.g. a car moving left with right positive", points: 1, dimension: reasoning }
+          - { id: shows, description: "Shows that the speed in the example increases, e.g. the velocity goes from −5 m/s to −8 m/s", points: 1, dimension: reasoning }
+  solution: |
+    The statement isn't always true. The sign of an acceleration shows only its direction, compared with the direction chosen as positive.
+
+    An object slows down when its velocity and acceleration are in *opposite* directions. A negative acceleration slows an object only if its velocity is positive.
+
+    For example, let right be positive. A car moves left at $5\ \text{m s}^{-1}$, so $v = -5\ \text{m s}^{-1}$, with an acceleration of $-3\ \text{m s}^{-2}$. One second later, its velocity is $-5 - 3 = -8\ \text{m s}^{-1}$. Its speed has risen from 5 to $8\ \text{m s}^{-1}$, so it is speeding up.
+
+- id: phys.motion.uniform-acceleration.reaction-then-brakes
+  title: "Reaction First, Then Brakes"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { k: '60.0', r: '1.50', a: '7.00', u: '16.67', s1: '25.0', s2: '19.8', key: '44.84127' }
+    - { k: '80.0', r: '1.20', a: '6.50', u: '22.22', s1: '26.7', s2: '38.0', key: '64.65337' }
+    - { k: '50.0', r: '0.900', a: '7.50', u: '13.89', s1: '12.5', s2: '12.9', key: '25.36008' }
+  stem: |
+    A driver traveling at ${{k}}\ \text{km h}^{-1}$ sees a kangaroo on the road. The driver takes {{r}} s to react, then brakes with a uniform acceleration of magnitude ${{a}}\ \text{m s}^{-2}$. Calculate the distance the car travels from the moment the driver sees the kangaroo until it stops.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The speed is $\dfrac{ {{k}} }{3.6} = {{u}}\ \text{m s}^{-1}$. Treat the two stages separately.
+
+    **Reacting:** the velocity is constant, so $s_1 = {{u}} \times {{r}} = {{s1}}$ m.
+
+    **Braking:** from ${{u}}\ \text{m s}^{-1}$ to rest,
+
+    $$s_2 = \frac{0 - {{u}}^2}{2 \times (-{{a}})} = {{s2}}\ \text{m}$$
+
+    The total is ${{key}}$ m. Give this to 3 significant figures.
+  verify: |
+    def answers(k, r, a, **z):
+        t = symbols("t")
+        u = Rational(k) * 5 / 18
+        return {"a": u * Rational(r) + integrate(u - Rational(a) * t, (t, 0, u / Rational(a)))}
+
+- id: phys.motion.uniform-acceleration.ball-up-a-ramp
+  title: "Up the Ramp and Back"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Sign conventions"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { u: '6.40', a: '1.60', s: '12.8', s3: '12.8', T: '8', T3: '8.00', half: '4.00' }
+    - { u: '5.10', a: '1.50', s: '8.67', s3: '8.67', T: '6.8', T3: '6.80', half: '3.40' }
+    - { u: '7.20', a: '2.40', s: '10.8', s3: '10.8', T: '6', T3: '6.00', half: '3.00' }
+  stem: |
+    A ball is rolled up a long ramp with an initial speed of ${{u}}\ \text{m s}^{-1}$. Its acceleration is ${{a}}\ \text{m s}^{-2}$ down the ramp the whole time, on the way up and on the way back.
+  parts:
+    - id: a
+      prompt: Calculate the greatest distance that the ball gets up the ramp.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: Calculate the time for the ball to return to its starting point.
+      rating: 1450
+      answer: { type: numeric, key: '{{T}}', sigFigs: 3, unit: s, anyUnit: true }
+  solution: |
+    Take up the ramp as positive: $u = {{u}}$ and $a = -{{a}}$.
+
+    **(a)** At the highest point, $v = 0$:
+
+    $$s = \frac{v^2 - u^2}{2a} = \frac{0 - {{u}}^2}{2 \times (-{{a}})} = {{s3}}\ \text{m}$$
+
+    **(b)** The ball is back at the start when its displacement is zero:
+
+    $$0 = {{u}}t - \tfrac{1}{2} \times {{a}}t^2 = t\left({{u}} - \tfrac{1}{2} \times {{a}}t\right)$$
+
+    The solution $t = 0$ is the start. The other is $t = \dfrac{2 \times {{u}} }{ {{a}} } = {{T3}}$ s.
+
+    This is twice the ${{half}}$ s that the ball takes to reach the highest point.
+  verify: |
+    def answers(u, a, **k):
+        t = symbols("t")
+        x = Rational(u) * t - Rational(a) * t**2 / 2
+        top = solve(diff(x, t), t)[0]
+        return {"a": x.subs(t, top), "b": max(solve(x, t))}
+
+- id: phys.motion.uniform-acceleration.bobsled-gate
+  title: "When Does the Sled Reach the Gate?"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1450
+  responseSkills: { calculation: 1440, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { u: '3.00', a: '1.40', s: '40.0', h: '0.700', key: '5.714286', v: '11.0' }
+    - { u: '5.20', a: '0.900', s: '60.0', h: '0.450', key: '7.134079', v: '11.6' }
+    - { u: '2.50', a: '2.00', s: '28.0', h: '1.00', key: '4.187141', v: '10.9' }
+  stem: |
+    A bobsled is moving at ${{u}}\ \text{m s}^{-1}$ when it begins a uniform acceleration of ${{a}}\ \text{m s}^{-2}$ down a straight track. Calculate the time it takes to reach a gate {{s}} m further on.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Use $s = ut + \frac{1}{2}at^2$, which gives a quadratic in $t$:
+
+    $${{h}}t^2 + {{u}}t - {{s}} = 0$$
+
+    The positive solution is $t = {{key}}$ s. The negative one is before the acceleration began, so it isn't an answer here.
+
+    To avoid the quadratic, find the final velocity first: $v = \sqrt{ {{u}}^2 + 2 \times {{a}} \times {{s}} } = {{v}}\ \text{m s}^{-1}$. Then use $t = \dfrac{v - u}{a}$.
+
+    Give the time to 3 significant figures.
+  verify: |
+    def answers(u, a, s, **k):
+        U, A, S = map(Rational, (u, a, s))
+        return {"a": N((sqrt(U**2 + 2 * A * S) - U) / A, 15)}
+
+- id: phys.motion.uniform-acceleration.three-stage-trip
+  title: "Station to Station in Three Stages"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { a: '1.20', t1: '12.0', t2: '45.0', b: '1.80', v: '14.4', s1: '86.4', s2: '648', s3: '57.6', t3: '8.00', key: '792', T: '65.0', av: '12.18462' }
+    - { a: '0.900', t1: '16.0', t2: '60.0', b: '1.20', v: '14.4', s1: '115.2', s2: '864', s3: '86.4', t3: '12.0', key: '1065.6', T: '88.0', av: '12.10909' }
+    - { a: '1.50', t1: '10.0', t2: '38.0', b: '2.00', v: '15.0', s1: '75.0', s2: '570', s3: '56.25', t3: '7.50', key: '701.25', T: '55.5', av: '12.63514' }
+  stem: |
+    A train leaves a station from rest and accelerates at ${{a}}\ \text{m s}^{-2}$ for {{t1}} s. It travels at a constant velocity for {{t2}} s, then brakes at a uniform ${{b}}\ \text{m s}^{-2}$ and stops at the next station.
+  parts:
+    - id: a
+      prompt: Calculate the distance between the stations.
+      rating: 1460
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the train's average speed between the stations.
+      rating: 1470
+      answer: { type: numeric, key: '{{av}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The velocity at the end of the first stage is $v = {{a}} \times {{t1}} = {{v}}\ \text{m s}^{-1}$.
+
+    | Stage | Distance (m) | Time (s) |
+    |---|---|---|
+    | Speeding up | $\frac{1}{2} \times {{a}} \times {{t1}}^2 = {{s1}}$ | {{t1}} |
+    | Constant velocity | ${{v}} \times {{t2}} = {{s2}}$ | {{t2}} |
+    | Braking | $\dfrac{ {{v}}^2}{2 \times {{b}} } = {{s3}}$ | $\dfrac{ {{v}} }{ {{b}} } = {{t3}}$ |
+
+    **(a)** The distances add to ${{key}}$ m.
+
+    **(b)** The times add to ${{T}}$ s, so the average speed is $\dfrac{ {{key}} }{ {{T}} } = {{av}}\ \text{m s}^{-1}$.
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(a, t1, t2, b, **k):
+        A, T1, T2, B = map(Rational, (a, t1, t2, b))
+        v = A * T1
+        T3 = v / B
+        s = v * T1 / 2 + v * T2 + v * T3 / 2
+        return {"a": s, "b": s / (T1 + T2 + T3)}
+
+- id: phys.motion.uniform-acceleration.twenty-percent-faster
+  title: "A Little Faster, Much Further"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { p: '20.0', f: '1.200', q: '1.440', key: '44' }
+    - { p: '15.0', f: '1.150', q: '1.3225', key: '32.25' }
+    - { p: '30.0', f: '1.300', q: '1.690', key: '69' }
+    - { p: '10.0', f: '1.100', q: '1.210', key: '21' }
+  stem: |
+    A car brakes with the same uniform acceleration whatever its speed. Calculate the percentage by which its braking distance increases when its speed increases by {{p}}%.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    Let the magnitude of the acceleration be $a$. With $v = 0$ in $v^2 = u^2 + 2as$, the braking distance is
+
+    $$s = \frac{u^2}{2a}.$$
+
+    The acceleration stays the same, so $s$ is proportional to $u^2$. The new speed is ${{f}}u$, and the braking distance is multiplied by ${{f}}^2 = {{q}}$.
+
+    This is an increase of ${{key}}\%$. Give this to 3 significant figures.
+  verify: |
+    def answers(p, **k):
+        u, a = symbols("u a", positive=True)
+        s = lambda w: w**2 / (2 * a)
+        return {"a": simplify(100 * (s(u * (1 + Rational(p) / 100)) / s(u) - 1))}
+
+- id: phys.motion.uniform-acceleration.still-accelerating-at-rest
+  title: "At Rest but Accelerating"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Acceleration"
+  rating: 1460
+  responseSkills: { reasoning: 1460, precision: 1440 }
+  stem: |
+    A ball rolls up a smooth ramp with a uniform acceleration, stops for an instant and rolls back down. A student says that its acceleration must be zero at the highest point, because it isn't moving there.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why the student is wrong.
+      rubric:
+        criteria:
+          - { id: rate, description: "States that acceleration is the rate of change of velocity, not the velocity itself", points: 1, dimension: precision }
+          - { id: changing, description: "Explains that the velocity is still changing at the highest point: up the ramp just before, down the ramp just after", points: 1, dimension: reasoning }
+          - { id: stay, description: "Points out that with zero velocity and zero acceleration the ball would stay at rest at the highest point, which it doesn't", points: 1, dimension: reasoning }
+  solution: |
+    Acceleration is the rate at which velocity *changes*. It doesn't depend on how large the velocity is at that moment.
+
+    Just before the highest point, the velocity is a little up the ramp. Just after, it is a little down the ramp. The velocity is changing through zero, so there is an acceleration down the ramp.
+
+    If the acceleration were zero while the velocity was zero, the velocity would stay zero, and the ball would stay at the highest point. It rolls back, so the acceleration there isn't zero. It has the same value as everywhere else on the ramp.
+
+- id: phys.motion.uniform-acceleration.gap-that-grows
+  title: "Two Seconds Behind"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1500
+  responseSkills: { calculation: 1460, reasoning: 1500 }
+  stem: |
+    Two identical scooters start from rest at the same line and accelerate at $1.50\ \text{m s}^{-2}$ in the same direction. The second starts 2.00 s after the first.
+  parts:
+    - id: a
+      prompt: Calculate the distance between them 6.00 s after the first scooter starts.
+      rating: 1460
+      answer: { type: numeric, key: '15', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      marks: 2
+      prompt: Both keep accelerating at the same rate. Explain whether the distance between them stays the same.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: faster, description: "Shows that once both are moving, the first scooter is always faster, by a fixed 3.00 m/s (it has been accelerating for 2.00 s longer)", points: 1, dimension: reasoning }
+          - { id: grows, description: "Concludes that the distance between them keeps growing", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The first scooter has been moving for 6.00 s and the second for 4.00 s.
+
+    $$s_1 = \tfrac{1}{2} \times 1.50 \times 6.00^2 = 27.0\ \text{m}, \qquad s_2 = \tfrac{1}{2} \times 1.50 \times 4.00^2 = 12.0\ \text{m}$$
+
+    The distance between them is $27.0 - 12.0 = 15.0$ m.
+
+    **(b)** The first scooter has always been accelerating for 2.00 s longer, so its velocity is always $1.50 \times 2.00 = 3.00\ \text{m s}^{-1}$ greater. It moves away from the second scooter by 3.00 m every second, so the distance between them **keeps growing**. Having equal accelerations keeps the difference in velocity constant, not the distance.
+  verify: |
+    def answers(**k):
+        x = lambda t: Rational("1.5") * t**2 / 2
+        return {"a": x(6) - x(4)}
+
+- id: phys.motion.uniform-acceleration.sprint-to-the-line
+  title: "The First Seconds of a Sprint"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1490
+  responseSkills: { calculation: 1480, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { a: '4.20', t: '2.50', D: '100', v: '10.5', s: '13.125', r: '86.875', t2: '8.274', key: '10.77381' }
+    - { a: '3.80', t: '2.40', D: '60.0', v: '9.12', s: '10.944', r: '49.056', t2: '5.379', key: '7.778947' }
+    - { a: '3.50', t: '2.80', D: '200', v: '9.80', s: '13.72', r: '186.28', t2: '19.008', key: '21.80816' }
+  stem: |
+    A sprinter accelerates from rest at a uniform ${{a}}\ \text{m s}^{-2}$ for {{t}} s, then keeps a constant velocity to the end of a {{D}} m race. Calculate the sprinter's time for the race.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    **Speeding up:** the velocity reached is ${{a}} \times {{t}} = {{v}}\ \text{m s}^{-1}$, and the distance is $\frac{1}{2} \times {{a}} \times {{t}}^2 = {{s}}$ m.
+
+    **Constant velocity:** there are ${{D}} - {{s}} = {{r}}$ m left, which take $\dfrac{ {{r}} }{ {{v}} } = {{t2}}$ s.
+
+    The total time is ${{t}} + {{t2}} = {{key}}$ s. Give this to 3 significant figures.
+  verify: |
+    def answers(a, t, D, **k):
+        T = symbols("T")
+        A, T1 = Rational(a), Rational(t)
+        return {"a": solve(A * T1**2 / 2 + A * T1 * (T - T1) - Rational(D), T)[0]}
+
+- id: phys.motion.uniform-acceleration.catching-the-speeder
+  title: "Catching a Speeding Car"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1490
+  responseSkills: { calculation: 1470, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { v: '22.0', a: '3.20', key: '13.75', k3: '13.8', V: '44', V3: '44.0' }
+    - { v: '18.0', a: '2.40', key: '15', k3: '15.0', V: '36', V3: '36.0' }
+    - { v: '25.0', a: '3.80', key: '13.15789', k3: '13.2', V: '50', V3: '50.0' }
+  stem: |
+    A car passes a parked police motorcycle at a constant ${{v}}\ \text{m s}^{-1}$. At that moment the motorcycle starts after it from rest, with a uniform acceleration of ${{a}}\ \text{m s}^{-2}$.
+  parts:
+    - id: a
+      prompt: Calculate the time that the motorcycle takes to catch the car.
+      rating: 1470
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.002 }
+    - id: b
+      prompt: Calculate the speed of the motorcycle as it catches the car.
+      rating: 1490
+      answer: { type: numeric, key: '{{V}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Measure positions from the motorcycle's starting point.
+
+    **(a)** The motorcycle catches the car when both have the same position:
+
+    $${{v}}t = \tfrac{1}{2} \times {{a}}t^2$$
+
+    One solution is $t = 0$, when the car passes. The other is $t = \dfrac{2 \times {{v}} }{ {{a}} } = {{k3}}$ s.
+
+    **(b)** The speed is ${{a}} \times \dfrac{2 \times {{v}} }{ {{a}} } = {{V3}}\ \text{m s}^{-1}$, which is twice the speed of the car. Both cover the same distance in the same time, so they have the same average speed, and the motorcycle's average is half of its final speed.
+  verify: |
+    def answers(v, a, **k):
+        t = symbols("t", positive=True)
+        T = solve(Rational(v) * t - Rational(a) * t**2 / 2, t)[0]
+        return {"a": T, "b": Rational(a) * T}
+
+- id: phys.motion.uniform-acceleration.uneven-pedal
+  title: "When the Speed Doesn't Rise Evenly"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1510
+  responseSkills: { reasoning: 1510, precision: 1480 }
+  stem: |
+    A car goes from $10\ \text{m s}^{-1}$ to $20\ \text{m s}^{-1}$ in 6.0 s along a straight road. Most of the increase happens in the first 2.0 s. A student calculates the distance as $\dfrac{10 + 20}{2} \times 6.0 = 90$ m.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why this method isn't valid here, and whether the real distance is more or less than 90 m.
+      rubric:
+        criteria:
+          - { id: uniform, description: "States that s = ½(u + v)t needs a uniform acceleration, and this one isn't uniform", points: 1, dimension: precision }
+          - { id: mean, description: "Explains that the average velocity isn't halfway between 10 and 20 m/s: the car spends most of the time close to 20 m/s", points: 1, dimension: reasoning }
+          - { id: more, description: "Concludes that the average velocity is more than 15 m/s, so the distance is more than 90 m", points: 1, dimension: reasoning }
+  solution: |
+    The student used $s = \dfrac{u + v}{2}\,t$. This works only when the acceleration is uniform, because only then is the average velocity halfway between the initial and final velocities. Here the acceleration is larger at first and smaller later, so it isn't uniform.
+
+    After the first 2.0 s, the car is already close to $20\ \text{m s}^{-1}$, and it stays near that speed for the other 4.0 s. Its average velocity is therefore more than $15\ \text{m s}^{-1}$, and the real distance is **more than 90 m**.
+
+- id: phys.motion.uniform-acceleration.trolley-and-t-squared
+  title: "A Trolley and a Straight-Line Graph"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Acceleration"
+  rating: 1520
+  responseSkills: { calculation: 1480, reading: 1490, reasoning: 1520 }
+  requiresCalculator: true
+  stem: |
+    A trolley is released from rest on a ramp, and students measure the time $t$ that it takes to travel different distances $s$. They plot $s$ against $t^2$ and draw the line of best fit.
+
+    ```diagram
+    view: [-0.45, 3.9, -0.22, 1.35]
+    width: 420
+    axes: { x: 't^2\ (\text{s}^2)', y: 's\ (\text{m})', ticks: [0.5, 0.2] }
+    grid: true
+    alt: Points at (0.62, 0.2), (1.25, 0.4), (1.88, 0.6), (2.5, 0.8) and (3.13, 1.0). The line of best fit passes through the origin and (3.00, 0.96).
+    draw:
+      - { type: function, fn: '0.32x', domain: [0, 3.5] }
+      - { type: point, at: [0.62, 0.2] }
+      - { type: point, at: [1.25, 0.4] }
+      - { type: point, at: [1.88, 0.6] }
+      - { type: point, at: [2.5, 0.8] }
+      - { type: point, at: [3.13, 1.0] }
+    ```
+
+    The line passes through the origin and the point $(3.00, 0.960)$.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Explain why the students plotted $s$ against $t^2$, not against $t$.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: equation, description: "Uses s = ut + ½at² with u = 0 to get s = ½at²", points: 1, dimension: reasoning }
+          - { id: straight, description: "Says that s is proportional to t², so a uniform acceleration gives a straight line, whose gradient can be measured (s against t is a curve)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the acceleration of the trolley.
+      rating: 1520
+      answer: { type: numeric, key: '0.64', sigFigs: 3, unit: m s^-2, anyUnit: true }
+  solution: |
+    **(a)** The trolley starts from rest, so $s = ut + \frac{1}{2}at^2$ becomes $s = \frac{1}{2}at^2$. For a uniform acceleration, $s$ is proportional to $t^2$, so the graph is a straight line through the origin, and its gradient can be found from the line of best fit. A graph of $s$ against $t$ would be a curve. It is hard to tell by eye whether a curve has the right shape, or to find $a$ from it.
+
+    **(b)** Compare $s = \frac{1}{2}a \times t^2$ with the equation of a line through the origin. The gradient is $\frac{1}{2}a$:
+
+    $$\tfrac{1}{2}a = \frac{0.960 - 0}{3.00 - 0} = 0.320, \qquad a = 0.640\ \text{m s}^{-2}$$
+  verify: |
+    def answers(**k):
+        a = symbols("a")
+        return {"b": solve(a * 3 / 2 - Rational("0.96"), a)[0]}
+
+- id: phys.motion.uniform-acceleration.further-than-it-looks
+  title: "Further Than the Displacement"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Sign conventions"
+  rating: 1530
+  responseSkills: { calculation: 1510, reasoning: 1530 }
+  requiresCalculator: true
+  stem: |
+    A toy car is pushed up a slope with an initial velocity of $4.00\ \text{m s}^{-1}$. Its acceleration is a constant $1.60\ \text{m s}^{-2}$ down the slope.
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of its displacement after 4.00 s.
+      rating: 1410
+      answer: { type: numeric, key: '3.2', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: Calculate the distance that it travels in the 4.00 s.
+      rating: 1530
+      answer: { type: numeric, key: '6.8', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    Take up the slope as positive.
+
+    **(a)** $s = 4.00 \times 4.00 - \frac{1}{2} \times 1.60 \times 4.00^2 = 16.0 - 12.8 = 3.20$ m
+
+    **(b)** First check whether the car turns around. Its velocity is zero when $t = \dfrac{4.00}{1.60} = 2.50$ s, so it does, before 4.00 s. Its greatest displacement is
+
+    $$\frac{4.00^2}{2 \times 1.60} = 5.00\ \text{m}.$$
+
+    It then rolls back from 5.00 m to 3.20 m, which is 1.80 m. The distance is $5.00 + 1.80 = 6.80$ m.
+  verify: |
+    def answers(**k):
+        t = symbols("t")
+        v = 4 - Rational("1.6") * t
+        turn = solve(v, t)[0]
+        return {"a": integrate(v, (t, 0, 4)), "b": integrate(v, (t, 0, turn)) - integrate(v, (t, turn, 4))}
+
+- id: phys.motion.uniform-acceleration.uniform-within-uncertainty
+  title: "Uniform, as Far as We Can Tell"
+  skills: { primary: phys.motion.uniform-acceleration, secondary: [phys.motion.uncertainty] }
+  subsection: "Acceleration"
+  rating: 1540
+  responseSkills: { reasoning: 1540, precision: 1510, synthesis: 1540 }
+  stem: |
+    A sensor measures the velocity of a trolley every 2.00 s. Each velocity has an uncertainty of $\pm 0.1\ \text{m s}^{-1}$, and the times are exact.
+
+    | $t$ (s) | 0 | 2.00 | 4.00 | 6.00 |
+    |---|---|---|---|---|
+    | $v$ (m s⁻¹) | 3.0 | 4.6 | 6.3 | 7.7 |
+
+    A student says that the acceleration can't be uniform, because the velocity rises by 1.6, then 1.7, then $1.4\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Evaluate the student's conclusion.
+      rubric:
+        criteria:
+          - { id: test, description: "States that a uniform acceleration means equal changes in velocity in equal times", points: 1, dimension: precision }
+          - { id: difference, description: "Finds that each change is a difference of two readings, so it has an uncertainty of ±0.2 m/s", points: 1, dimension: reasoning }
+          - { id: overlap, description: "Compares the ranges 1.4 to 1.8, 1.5 to 1.9 and 1.2 to 1.6, and finds values that all three allow (1.5 to 1.6)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the data agree with a uniform acceleration (about 0.8 m/s²), so the student's conclusion isn't justified, though they don't prove that it is uniform", points: 1, dimension: reasoning }
+  solution: |
+    A uniform acceleration means that the velocity changes by equal amounts in equal times. The measured changes are 1.6, 1.7 and $1.4\ \text{m s}^{-1}$, but they have an uncertainty.
+
+    Each change is a difference of two readings, so the absolute uncertainties add: $0.1 + 0.1 = 0.2\ \text{m s}^{-1}$. The changes could be
+
+    - 1.4 to 1.8
+    - 1.5 to 1.9
+    - 1.2 to 1.6.
+
+    A change of $1.5$ to $1.6\ \text{m s}^{-1}$ is possible in all three. For example, a line that starts at 3.0 and rises by 1.6 each time gives 3.0, 4.6, 6.2 and 7.8, all within $0.1\ \text{m s}^{-1}$ of the readings.
+
+    The student's conclusion isn't justified. The data agree with a uniform acceleration of about $0.8\ \text{m s}^{-2}$. They don't prove that it is uniform: more precise readings might show small changes.
+
 - id: phys.motion.uniform-acceleration.electron-gun
   title: "An Electron Speeding Up Between Plates"
   skills: { primary: phys.motion.uniform-acceleration }
@@ -53,3 +856,567 @@
     def answers(u, v, s, **k):
         U, V, S = Rational(u) * 10**6, Rational(v) * 10**6, Rational(s) / 100
         return {"a": (V**2 - U**2) / (2 * S)}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.motion.uniform-acceleration.toward-each-other
+  title: "Two Carts Toward Each Other"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  requiresCalculator: true
+  variants:
+    - { D: '120', a: '2.00', v: '8.00', h: '1.00', key: '7.661904', T: '7.662', s: '58.70477' }
+    - { D: '90.0', a: '1.60', v: '5.00', h: '0.800', key: '7.932379', T: '7.932', s: '50.33811' }
+    - { D: '150', a: '2.40', v: '6.00', h: '1.20', key: '8.956439', T: '8.956', s: '96.26137' }
+  stem: |
+    Two mining carts are {{D}} m apart on a straight track. At the same moment, cart P starts from rest and accelerates toward cart Q at ${{a}}\ \text{m s}^{-2}$, and cart Q starts moving toward P at a constant ${{v}}\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the time until they meet.
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.002 }
+    - id: b
+      prompt: Calculate how far P has traveled when they meet.
+      rating: 1540
+      answer: { type: numeric, key: '{{s}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    Measure positions from P's starting point, with the direction toward Q as positive. After $t$ seconds,
+
+    $$x_P = \tfrac{1}{2} \times {{a}}t^2 = {{h}}t^2, \qquad x_Q = {{D}} - {{v}}t.$$
+
+    **(a)** They meet when $x_P = x_Q$:
+
+    $${{h}}t^2 + {{v}}t - {{D}} = 0$$
+
+    The positive solution is $t = {{key}}$ s.
+
+    **(b)** $x_P = {{h}} \times {{T}}^2 = {{s}}$ m
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(D, a, v, **k):
+        t = symbols("t", positive=True)
+        A = Rational(a)
+        T = [r for r in solve(A * t**2 / 2 + Rational(v) * t - Rational(D), t) if r > 0][0]
+        return {"a": N(T, 15), "b": N(A * T**2 / 2, 15)}
+
+- id: phys.motion.uniform-acceleration.during-the-fifth-second
+  title: "One Particular Second"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1570
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  variants:
+    - { d: '18.0', nth: fifth, n: '5', m: '4', n3: '5.00', m3: '4.00', f: '4.50', key: '4', k3: '4.00' }
+    - { d: '14.0', nth: fourth, n: '4', m: '3', n3: '4.00', m3: '3.00', f: '3.50', key: '4', k3: '4.00' }
+    - { d: '33.0', nth: sixth, n: '6', m: '5', n3: '6.00', m3: '5.00', f: '5.50', key: '6', k3: '6.00' }
+  stem: |
+    A dragster accelerates uniformly from rest. It travels {{d}} m during the {{nth}} second of its motion. Calculate its acceleration.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true }
+  solution: |
+    The {{nth}} second is the time from $t = {{m3}}$ s to $t = {{n3}}$ s. The dragster starts from rest, so its displacement after $t$ seconds is $\frac{1}{2}at^2$. Subtract:
+
+    $$\tfrac{1}{2}a \times {{n3}}^2 - \tfrac{1}{2}a \times {{m3}}^2 = {{d}}$$
+
+    $${{f}}a = {{d}}, \qquad a = {{k3}}\ \text{m s}^{-2}$$
+  verify: |
+    def answers(d, n, m, **k):
+        a, t = symbols("a t")
+        return {"a": solve(integrate(a * t, (t, Integer(m), Integer(n))) - Rational(d), a)[0]}
+
+- id: phys.motion.uniform-acceleration.shortest-trip-with-a-limit
+  title: "The Fastest Trip Under a Speed Limit"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1570 }
+  requiresCalculator: true
+  stem: |
+    Two metro stations are 1500 m apart. A train can speed up at no more than $1.00\ \text{m s}^{-2}$, brake at no more than $1.50\ \text{m s}^{-2}$ and travel at no more than $25.0\ \text{m s}^{-1}$. Calculate the shortest time for a train to go from rest at one station to rest at the other.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '80.83333', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The train should speed up as quickly as it can to the greatest speed, keep that speed for as long as it can, then brake as hard as it can.
+
+    - **Speeding up:** $t_1 = \dfrac{25.0}{1.00} = 25.0$ s and $s_1 = \dfrac{25.0}{2} \times 25.0 = 312.5$ m
+    - **Braking:** $t_3 = \dfrac{25.0}{1.50} = 16.67$ s and $s_3 = \dfrac{25.0}{2} \times 16.67 = 208.3$ m
+
+    These use $520.8$ m, less than 1500 m, so the train does have room to reach $25.0\ \text{m s}^{-1}$. The rest is covered at that speed:
+
+    $$t_2 = \frac{1500 - 520.8}{25.0} = 39.17\ \text{s}$$
+
+    The shortest time is $25.0 + 39.17 + 16.67 = 80.8$ s.
+  verify: |
+    def answers(**k):
+        t = symbols("t")
+        v, a, b = 25, 1, Rational(3, 2)
+        up, down = Rational(v, a), v / b
+        mid = solve(v * up / 2 + v * t + v * down / 2 - 1500, t)[0]
+        assert mid > 0
+        return {"a": up + mid + down}
+
+- id: phys.motion.uniform-acceleration.average-is-half-the-top-speed
+  title: "Half the Top Speed, Whatever the Brakes"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1580, clarity: 1540 }
+  stem: |
+    A tram starts from rest, accelerates uniformly to a speed $V$, and at once brakes uniformly to rest. The two accelerations can have different magnitudes.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that the tram's average speed for the whole trip is $\frac{1}{2}V$.
+      rubric:
+        criteria:
+          - { id: stages, description: "Treats the two stages separately, with its own symbol for the time of each", points: 1, dimension: clarity }
+          - { id: distances, description: "Finds the distance of each stage in terms of V and its time, e.g. ½Vt₁ and ½Vt₂", points: 1, dimension: reasoning }
+          - { id: total, description: "Divides the total distance by the total time", points: 1, dimension: reasoning }
+          - { id: complete, description: "Completes the argument: the times cancel, leaving ½V whatever the two accelerations are", points: 1, dimension: proof }
+  solution: |
+    Let the first stage take a time $t_1$ and the second a time $t_2$. The acceleration is uniform in each stage, so use $s = \dfrac{u + v}{2}\,t$ for each.
+
+    - Speeding up from 0 to $V$: $s_1 = \dfrac{0 + V}{2}\,t_1 = \frac{1}{2}Vt_1$
+    - Braking from $V$ to 0: $s_2 = \dfrac{V + 0}{2}\,t_2 = \frac{1}{2}Vt_2$
+
+    The average speed is the total distance divided by the total time:
+
+    $$\frac{s_1 + s_2}{t_1 + t_2} = \frac{\frac{1}{2}V(t_1 + t_2)}{t_1 + t_2} = \tfrac{1}{2}V$$
+
+    The times cancel, so the result doesn't depend on $t_1$ and $t_2$, or on the two accelerations.
+
+- id: phys.motion.uniform-acceleration.overtaking-a-truck
+  title: "Room to Overtake"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1620
+  responseSkills: { calculation: 1590, reasoning: 1620, reading: 1560 }
+  requiresCalculator: true
+  stem: |
+    A car follows a truck along a straight road, both at a constant $20.0\ \text{m s}^{-1}$. To overtake, the car accelerates uniformly at $1.80\ \text{m s}^{-2}$ until it is 40.0 m further ahead, compared with the truck, than when it began. The truck keeps a constant velocity.
+  parts:
+    - id: a
+      prompt: Calculate the distance that the car travels along the road while overtaking.
+      rating: 1590
+      answer: { type: numeric, key: '173.3333', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Another car is coming the other way at a constant $25.0\ \text{m s}^{-1}$. Calculate the smallest distance that it can be from the first car when the overtaking begins, so that the two cars don't meet before the overtaking ends.
+      rating: 1620
+      answer: { type: numeric, key: '340', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** After $t$ seconds, the truck has traveled $20.0t$ and the car $20.0t + \frac{1}{2} \times 1.80t^2$. The car has gained the difference:
+
+    $$0.900t^2 = 40.0, \qquad t = 6.667\ \text{s}$$
+
+    In this time the truck travels $20.0 \times 6.667 = 133.3$ m, and the car travels 40.0 m more, which is $173$ m.
+
+    **(b)** The oncoming car travels $25.0 \times 6.667 = 166.7$ m in this time. The two cars move toward each other, so together they cover
+
+    $$173.3 + 166.7 = 340\ \text{m}.$$
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        T = solve(20 * t + Rational("0.9") * t**2 - 20 * t - 40, t)[0]
+        car = 20 * T + Rational("0.9") * T**2
+        return {"a": car, "b": car + 25 * T}
+
+- id: phys.motion.uniform-acceleration.safe-speed-in-fog
+  title: "How Fast in the Fog?"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1610
+  responseSkills: { calculation: 1590, reasoning: 1610 }
+  requiresCalculator: true
+  variants:
+    - { d: '45.0', r: '1.20', a: '7.00', key: '18.06809', A2: '14.0' }
+    - { d: '60.0', r: '1.50', a: '6.50', key: '19.83146', A2: '13.0' }
+    - { d: '35.0', r: '1.00', a: '7.50', key: '16.60913', A2: '15.0' }
+  stem: |
+    In fog, a driver can see only {{d}} m ahead. The driver takes {{r}} s to react to anything on the road, and the brakes then slow the car at a uniform ${{a}}\ \text{m s}^{-2}$. Calculate the greatest speed at which the driver can stop within the distance that can be seen.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Let the speed be $v$. The car travels ${{r}}v$ while the driver reacts, then $\dfrac{v^2}{2 \times {{a}} }$ while it brakes. At the greatest speed, these add to exactly {{d}} m:
+
+    $${{r}}v + \frac{v^2}{ {{A2}} } = {{d}}$$
+
+    This is a quadratic in $v$. Its positive solution is $v = {{key}}\ \text{m s}^{-1}$. Give this to 3 significant figures.
+  verify: |
+    def answers(d, r, a, **k):
+        v = symbols("v", positive=True)
+        roots = solve(Rational(r) * v + v**2 / (2 * Rational(a)) - Rational(d), v)
+        return {"a": N([x for x in roots if x > 0][0], 15)}
+
+- id: phys.motion.uniform-acceleration.three-posts
+  title: "Timing a Car Past Three Posts"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1630
+  responseSkills: { calculation: 1610, reasoning: 1630 }
+  requiresCalculator: true
+  variants:
+    - { s: '50.0', S: '100', t1: '4.00', t2: '3.00', T: '7.00', p: '8.00', q: '24.5', key: '1.190476', u: '10.11905' }
+    - { s: '60.0', S: '120', t1: '5.00', t2: '4.00', T: '9.00', p: '12.5', q: '40.5', key: '0.6666667', u: '10.33333' }
+    - { s: '80.0', S: '160', t1: '5.00', t2: '3.00', T: '8.00', p: '12.5', q: '32.0', key: '2.666667', u: '9.333333' }
+  stem: |
+    Three posts stand {{s}} m apart beside a straight road. A car with uniform acceleration takes {{t1}} s to go from the first post to the second, and {{t2}} s to go from the second to the third.
+  parts:
+    - id: a
+      prompt: Calculate the acceleration of the car.
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the speed of the car at the first post.
+      answer: { type: numeric, key: '{{u}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Let the speed at the first post be $u$ and the acceleration $a$. Start both parts of the motion at the first post, so that they have the same $u$. Use $s = ut + \frac{1}{2}at^2$:
+
+    - to the second post, ${{s}} = {{t1}}u + {{p}}a$
+    - to the third post, after {{T}} s, ${{S}} = {{T}}u + {{q}}a$.
+
+    Solve these together, by substitution or on a calculator.
+
+    **(a)** $a = {{key}}\ \text{m s}^{-2}$
+
+    **(b)** $u = {{u}}\ \text{m s}^{-1}$
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(s, t1, t2, **k):
+        u, a = symbols("u a")
+        S, T1, T2 = map(Rational, (s, t1, t2))
+        v = u + a * T1
+        sol = solve([u * T1 + a * T1**2 / 2 - S, v * T2 + a * T2**2 / 2 - S], [u, a])
+        return {"a": sol[a], "b": sol[u]}
+
+- id: phys.motion.uniform-acceleration.brakes-behind-a-truck
+  title: "Just Avoiding the Truck Ahead"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1640
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  requiresCalculator: true
+  variants:
+    - { u: '28.0', w: '18.0', d: '40.0', g: '10.0', key: '1.25', k3: '1.25', T: '8.00' }
+    - { u: '31.0', w: '22.0', d: '35.0', g: '9.00', key: '1.157143', k3: '1.16', T: '7.78' }
+    - { u: '25.0', w: '13.0', d: '48.0', g: '12.0', key: '1.5', k3: '1.50', T: '8.00' }
+  stem: |
+    A car traveling at ${{u}}\ \text{m s}^{-1}$ comes around a corner. The driver sees a truck {{d}} m ahead, moving in the same direction at a constant ${{w}}\ \text{m s}^{-1}$, and brakes at once with a uniform acceleration. Calculate the smallest magnitude of the acceleration that avoids a collision.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The car doesn't need to stop. It only needs to slow to the speed of the truck before it reaches it. From then on, the car is no faster than the truck.
+
+    In the smallest case, the car just reaches the truck as the two speeds become equal. Let this take $t$ seconds. In that time the car's average velocity is halfway between ${{u}}$ and ${{w}}$, and it has to gain {{d}} m on the truck:
+
+    $$\frac{ {{u}} + {{w}} }{2}\,t - {{w}}t = {{d}}, \qquad \text{so} \qquad \frac{ {{g}} }{2}\,t = {{d}}, \quad t = {{T}}\ \text{s}$$
+
+    The velocity falls by ${{g}}\ \text{m s}^{-1}$ in this time:
+
+    $$\frac{ {{g}} }{ {{T}} } = {{k3}}\ \text{m s}^{-2}$$
+  verify: |
+    def answers(u, w, d, **k):
+        a, t = symbols("a t", positive=True)
+        # The gap d + wt - (ut - at^2/2) just touches zero, so its discriminant is zero.
+        gap = Rational(d) + (Rational(w) - Rational(u)) * t + a * t**2 / 2
+        return {"a": solve(discriminant(gap, t), a)[0]}
+
+- id: phys.motion.uniform-acceleration.passing-the-mark-twice
+  title: "Passing the Same Mark Twice"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Sign conventions"
+  rating: 1660
+  responseSkills: { calculation: 1630, reasoning: 1660 }
+  requiresCalculator: true
+  variants:
+    - { s: '5.40', p: '1.50', q: '4.50', h: '3.00', key: '1.6', a3: '1.60', u: '4.8', u3: '4.80', g: '1.50', d: '3.00' }
+    - { s: '6.40', p: '2.00', q: '5.00', h: '3.50', key: '1.28', a3: '1.28', u: '4.48', u3: '4.48', g: '1.50', d: '3.00' }
+    - { s: '4.80', p: '1.20', q: '5.00', h: '3.10', key: '1.6', a3: '1.60', u: '4.96', u3: '4.96', g: '1.90', d: '3.80' }
+  stem: |
+    A ball is rolled up a long ramp and has the same uniform acceleration all the time it is on the ramp. It passes a mark {{s}} m up the ramp {{p}} s after it is released, and passes it again {{q}} s after it is released.
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of the ball's acceleration.
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the speed at which the ball is released.
+      rating: 1640
+      answer: { type: numeric, key: '{{u}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Take up the ramp as positive, with release at $u$ and an acceleration of $-a$. The displacement is ${{s}}$ m at both times:
+
+    $${{s}} = {{p}}u - \tfrac{1}{2}a \times {{p}}^2 \qquad \text{and} \qquad {{s}} = {{q}}u - \tfrac{1}{2}a \times {{q}}^2$$
+
+    The motion up and back is symmetrical, so the ball is at its highest point halfway between the two times, at ${{h}}$ s. There its velocity is zero:
+
+    $$u = {{h}}a$$
+
+    Put this into the first equation:
+
+    $${{s}} = {{p}} \times {{h}}a - \tfrac{1}{2} \times {{p}}^2a$$
+
+    **(a)** $a = {{a3}}\ \text{m s}^{-2}$
+
+    **(b)** $u = {{h}} \times {{a3}} = {{u3}}\ \text{m s}^{-1}$
+
+    Solving the two equations together on a calculator gives the same values.
+  verify: |
+    def answers(s, p, q, **k):
+        u, a = symbols("u a")
+        S, P, Q = map(Rational, (s, p, q))
+        sol = solve([u * P - a * P**2 / 2 - S, u * Q - a * Q**2 / 2 - S], [u, a])
+        return {"a": sol[a], "b": sol[u]}
+
+- id: phys.motion.uniform-acceleration.no-time-to-cruise
+  title: "No Time to Cruise"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1660
+  responseSkills: { calculation: 1630, reasoning: 1660 }
+  requiresCalculator: true
+  variants:
+    - { s: '1200', a: '0.800', b: '1.20', V: '33.94113', key: '70.71068', V4: '33.94', q: '1.0417' }
+    - { s: '900', a: '0.900', b: '1.50', V: '31.81981', key: '56.56854', V4: '31.82', q: '0.88889' }
+    - { s: '1600', a: '0.500', b: '0.800', V: '31.37858', key: '101.9804', V4: '31.38', q: '1.6250' }
+  stem: |
+    A train travels {{s}} m between two stations, from rest to rest, in the shortest possible time. It can speed up at ${{a}}\ \text{m s}^{-2}$ and brake at ${{b}}\ \text{m s}^{-2}$, and it has no speed limit.
+  parts:
+    - id: a
+      prompt: Calculate the greatest speed that the train reaches.
+      rating: 1640
+      answer: { type: numeric, key: '{{V}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the time for the trip.
+      rating: 1660
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    To take the shortest time, the train speeds up for as long as it can, then brakes. There is no stage at constant velocity. Let the greatest speed be $V$.
+
+    **(a)** Speeding up takes a distance $\dfrac{V^2}{2 \times {{a}} }$ and braking takes $\dfrac{V^2}{2 \times {{b}} }$. Together they make {{s}} m:
+
+    $$V^2\left(\frac{1}{2 \times {{a}} } + \frac{1}{2 \times {{b}} }\right) = {{q}}V^2 = {{s}}, \qquad V = {{V}}\ \text{m s}^{-1}$$
+
+    **(b)** The two stages take $\dfrac{V}{ {{a}} }$ and $\dfrac{V}{ {{b}} }$:
+
+    $$t = \frac{ {{V4}} }{ {{a}} } + \frac{ {{V4}} }{ {{b}} } = {{key}}\ \text{s}$$
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(s, a, b, **k):
+        S, A, B = map(Rational, (s, a, b))
+        t1 = symbols("t1", positive=True)
+        V = A * t1
+        T = solve(V * (t1 + V / B) / 2 - S, t1)[0]
+        return {"a": N(A * T, 15), "b": N(T + A * T / B, 15)}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.motion.uniform-acceleration.running-for-the-bus
+  title: "Running for the Bus"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1710
+  responseSkills: { calculation: 1680, reasoning: 1710 }
+  requiresCalculator: true
+  stem: |
+    A passenger is 24.0 m behind the door of a bus when the bus starts from rest with a uniform acceleration of $1.20\ \text{m s}^{-2}$. The passenger runs after it at a constant speed, starting at the same moment.
+  parts:
+    - id: a
+      prompt: Calculate the smallest speed at which the passenger can reach the door.
+      rating: 1690
+      answer: { type: numeric, key: '7.589466', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: The passenger runs at $8.00\ \text{m s}^{-1}$. Calculate the time until the passenger first reaches the door.
+      rating: 1580
+      answer: { type: numeric, key: '4.558482', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+    - id: c
+      marks: 3
+      prompt: The equation in part (b) has a second positive solution. Explain what it means if the passenger keeps running beside the bus, and why a slower passenger than in part (a) gets no solution at all.
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: passes, description: "Explains that at the first time the passenger is faster than the bus, so the passenger would get ahead of the door", points: 1, dimension: reasoning }
+          - { id: again, description: "Explains that the bus keeps speeding up and the door catches up with the passenger at the second time", points: 1, dimension: reasoning }
+          - { id: none, description: "Explains that a slower passenger still has a gap to close when the bus reaches the passenger's speed, and after that the gap only grows", points: 1, dimension: reasoning }
+  solution: |
+    Measure positions from where the passenger starts. After $t$ seconds, the passenger is at $vt$ and the door is at $24.0 + 0.600t^2$. They are level when
+
+    $$0.600t^2 - vt + 24.0 = 0.$$
+
+    **(a)** This has a solution only if its discriminant isn't negative:
+
+    $$v^2 - 4 \times 0.600 \times 24.0 \ge 0, \qquad v \ge \sqrt{57.6} = 7.59\ \text{m s}^{-1}$$
+
+    **(b)** With $v = 8.00$, the solutions of $0.600t^2 - 8.00t + 24.0 = 0$ are $t = 4.56$ s and $t = 8.77$ s. The passenger first reaches the door after $4.56$ s.
+
+    **(c)** At 4.56 s the bus is moving at $1.20 \times 4.56 = 5.47\ \text{m s}^{-1}$, slower than the passenger. A passenger who keeps running gets ahead of the door. The bus keeps accelerating, becomes the faster of the two, and the door draws level again at 8.77 s. This is the second solution.
+
+    The passenger gains on the door only while the bus is the slower one. If the passenger runs at less than $7.59\ \text{m s}^{-1}$, there is still a gap when the bus reaches the same speed. After that the bus is faster and the gap only grows, so the passenger never reaches the door.
+  verify: |
+    def answers(**k):
+        t, v = symbols("t v", positive=True)
+        gap = Rational("0.6") * t**2 - v * t + 24
+        return {"a": N(solve(discriminant(gap, t), v)[0], 15), "b": N(min(solve(gap.subs(v, 8), t)), 15)}
+
+- id: phys.motion.uniform-acceleration.oil-drips
+  title: "What the Oil Drips Show"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1720, calculation: 1660, clarity: 1680 }
+  stem: |
+    A car drips oil onto a straight road once every $T$ seconds.
+  parts:
+    - id: a
+      marks: 4
+      prompt: The car has a uniform acceleration $a$ and any initial velocity. Prove that each gap between drips is longer than the one before by $aT^2$.
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: setup, description: "Defines symbols for the velocity at some drip and uses it for two gaps in a row, not only the first two gaps from rest", points: 1, dimension: clarity }
+          - { id: first, description: "Writes the length of one gap, e.g. uT + ½aT²", points: 1, dimension: reasoning }
+          - { id: second, description: "Writes the length of the next gap, using the new initial velocity u + aT (or the displacement over 2T less the first gap)", points: 1, dimension: reasoning }
+          - { id: complete, description: "Subtracts to get aT² and says that this doesn't depend on u, so it holds for every pair of neighboring gaps", points: 1, dimension: proof }
+    - id: b
+      prompt: The drips fall every 2.00 s. The first four gaps are 14.0 m, 20.0 m, 26.0 m and 32.0 m long. Calculate the acceleration of the car.
+      rating: 1620
+      answer: { type: numeric, key: '1.5', sigFigs: 3, unit: m s^-2, anyUnit: true }
+    - id: c
+      prompt: Calculate the speed of the car at the first drip.
+      rating: 1640
+      answer: { type: numeric, key: '5.5', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    **(a)** Take any drip, and let the car's velocity there be $u$. The next gap takes a time $T$, so its length is
+
+    $$s_1 = uT + \tfrac{1}{2}aT^2.$$
+
+    At the end of this gap, the velocity is $u + aT$. The gap after it has this initial velocity:
+
+    $$s_2 = (u + aT)T + \tfrac{1}{2}aT^2 = uT + \tfrac{3}{2}aT^2$$
+
+    Subtract:
+
+    $$s_2 - s_1 = aT^2$$
+
+    This doesn't contain $u$, so it is the same wherever we start. Each gap is longer than the one before by $aT^2$.
+
+    **(b)** Each gap is 6.0 m longer than the one before:
+
+    $$a \times 2.00^2 = 6.0, \qquad a = 1.50\ \text{m s}^{-2}$$
+
+    **(c)** Use the first gap:
+
+    $$14.0 = 2.00u + \tfrac{1}{2} \times 1.50 \times 2.00^2 = 2.00u + 3.00, \qquad u = 5.50\ \text{m s}^{-1}$$
+  verify: |
+    def answers(**k):
+        u, a = symbols("u a")
+        x = lambda t: u * t + a * t**2 / 2
+        sol = solve([x(2) - 14, x(4) - 34], [u, a])
+        assert (x(6) - x(4)).subs(sol) == 26 and (x(8) - x(6)).subs(sol) == 32
+        return {"b": sol[a], "c": sol[u]}
+
+- id: phys.motion.uniform-acceleration.halfway-in-time-or-distance
+  title: "Halfway in Time, Halfway in Distance"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Choosing an equation"
+  rating: 1750
+  responseSkills: { proof: 1750, reasoning: 1740, clarity: 1700 }
+  stem: |
+    A cyclist accelerates uniformly in a straight line from a speed $u$ to a greater speed $v$. Let $P$ be the point that the cyclist reaches after half of the *time*, and $Q$ the point halfway along the *distance*.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Show that the speed at $Q$ is $\sqrt{\dfrac{u^2 + v^2}{2} }$.
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: halves, description: "Uses the equation without time for the first half and for the second half (or the whole) of the distance, e.g. w² = u² + as and v² = u² + 2as for total distance s", points: 1, dimension: reasoning }
+          - { id: speed, description: "Eliminates as to reach the given result", points: 1, dimension: reasoning }
+    - id: b
+      marks: 4
+      prompt: Prove that the cyclist always reaches $P$ before $Q$.
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: p, description: "Finds the speed at P as (u + v)/2", points: 1, dimension: reasoning }
+          - { id: compare, description: "Reduces the comparison of the two speeds to something certain, e.g. the difference of their squares is (v − u)²/4", points: 1, dimension: proof }
+          - { id: order, description: "Links the smaller speed at P to reaching P first, because the speed is always increasing", points: 1, dimension: proof }
+          - { id: clear, description: "Sets out the steps in order, comparing squares only because both speeds are positive", points: 1, dimension: clarity }
+  solution: |
+    Let the acceleration be $a$ and the total distance $s$.
+
+    **(a)** Let the speed at $Q$ be $w$. Over the whole distance, $v^2 = u^2 + 2as$. Over the first half,
+
+    $$w^2 = u^2 + 2a \times \frac{s}{2} = u^2 + as.$$
+
+    From the first equation, $as = \dfrac{v^2 - u^2}{2}$, so
+
+    $$w^2 = u^2 + \frac{v^2 - u^2}{2} = \frac{u^2 + v^2}{2}, \qquad w = \sqrt{\frac{u^2 + v^2}{2} }.$$
+
+    **(b)** The velocity increases at a constant rate, so after half of the time it has gone up by half of the total increase. The speed at $P$ is $\dfrac{u + v}{2}$.
+
+    Compare the squares of the two speeds. Both speeds are positive, so the one with the larger square is the larger.
+
+    $$\frac{u^2 + v^2}{2} - \left(\frac{u + v}{2}\right)^2 = \frac{2u^2 + 2v^2 - u^2 - 2uv - v^2}{4} = \frac{(v - u)^2}{4}$$
+
+    This is positive, because $v$ is greater than $u$. So the speed at $P$ is less than the speed at $Q$.
+
+    The cyclist's speed increases all the time, so the cyclist has the smaller speed first, and reaches $P$ before $Q$.
+
+- id: phys.motion.uniform-acceleration.closest-while-braking
+  title: "Closest Before They Stop"
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Two moving objects"
+  rating: 1790
+  responseSkills: { calculation: 1760, reasoning: 1790 }
+  requiresCalculator: true
+  stem: |
+    A van and a car travel along a straight road at $25.0\ \text{m s}^{-1}$, with the car behind. The van brakes to a stop at a uniform $6.00\ \text{m s}^{-2}$. The driver of the car reacts 0.800 s later, then brakes to a stop at a uniform $8.00\ \text{m s}^{-2}$.
+  parts:
+    - id: a
+      prompt: Calculate how much further the car travels than the van, from when the van begins to brake until both have stopped.
+      rating: 1580
+      answer: { type: numeric, key: '6.979167', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.01 }
+    - id: b
+      prompt: Calculate the smallest gap that there must be between them when the van begins to brake, so that they don't collide.
+      rating: 1790
+      answer: { type: numeric, key: '7.68', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
+    - id: c
+      marks: 2
+      prompt: Explain why the answer to part (b) is greater than the answer to part (a).
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: before, description: "Says that the car gains on the van only while the car is faster, so they are closest when their speeds are equal, before they stop", points: 1, dimension: reasoning }
+          - { id: after, description: "Explains that after this the car, with the stronger brakes, is slower than the van, so the gap opens again before both have stopped", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The van travels $\dfrac{25.0^2}{2 \times 6.00} = 52.08$ m.
+
+    The car travels $25.0 \times 0.800 = 20.0$ m while the driver reacts, then $\dfrac{25.0^2}{2 \times 8.00} = 39.06$ m, which is $59.06$ m in total.
+
+    The difference is $59.06 - 52.08 = 6.98$ m.
+
+    **(b)** The car gains on the van as long as the car is faster. Find when their speeds are equal, $t$ seconds after the van begins to brake:
+
+    $$25.0 - 6.00t = 25.0 - 8.00(t - 0.800), \qquad 2.00t = 6.40, \qquad t = 3.20\ \text{s}$$
+
+    At this time both are still moving, at $25.0 - 6.00 \times 3.20 = 5.80\ \text{m s}^{-1}$. Find how far each has gone:
+
+    - van: $25.0 \times 3.20 - \frac{1}{2} \times 6.00 \times 3.20^2 = 49.28$ m
+    - car: $20.0 + 25.0 \times 2.40 - \frac{1}{2} \times 8.00 \times 2.40^2 = 56.96$ m.
+
+    The car has gained $56.96 - 49.28 = 7.68$ m, so the gap must be at least 7.68 m.
+
+    **(c)** The car and the van are closest at 3.20 s, when their speeds are equal, not when they stop. The car has stronger brakes, so after 3.20 s it is slower than the van and falls back. The gap grows by 0.70 m before both have stopped. Comparing only the stopping positions misses the moment when they are closest.
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        r = Rational("0.8")
+        van = 25 * t - 3 * t**2
+        car = 25 * r + 25 * (t - r) - 4 * (t - r)**2
+        T = solve(diff(car - van, t), t)[0]
+        assert r < T < Rational(25, 6)
+        return {"a": 25 * r + Rational(625, 16) - Rational(625, 12), "b": (car - van).subs(t, T)}
