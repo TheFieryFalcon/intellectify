@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 06:22 UTC
+Claim: 2026-12-22 06:30 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,9 +17,9 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.further-differentiation.second-derivative` | 15 | written |
 | `meth.further-differentiation.concavity` | 25 | written |
 | `meth.further-differentiation.optimization` | 40 | written |
-| `meth.integrals.antidifferentiation` | 25 | todo |
-| `meth.integrals.exp-trig-integrals` | 25 | todo |
-| `meth.integrals.initial-conditions` | 15 | todo |
+| `meth.integrals.antidifferentiation` | 25 | written |
+| `meth.integrals.exp-trig-integrals` | 25 | written |
+| `meth.integrals.initial-conditions` | 15 | written |
 | `meth.integrals.area-sums` | 15 | todo |
 | `meth.integrals.definite-integrals` | 15 | todo |
 | `meth.integrals.fundamental-theorem` | 40 | todo |

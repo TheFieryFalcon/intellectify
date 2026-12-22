@@ -1,0 +1,582 @@
+# Definite integrals and signed area (3.2.12–3.2.14): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.definite-integrals.join-two-intervals
+  title: "Joining Two Intervals"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { a: 1, b: 4, c: 9, p: 7, q: -2, k: 5 }
+    - { a: 0, b: 3, c: 5, p: -4, q: -6, k: -10 }
+    - { a: -2, b: 1, c: 6, p: -3, q: 11, k: 8 }
+  stem: |
+    Given that $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{p}}$ and $\displaystyle\int_{ {{b}} }^{ {{c}} } f(x)\,dx = {{q}}$, find $\displaystyle\int_{ {{a}} }^{ {{c}} } f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The two intervals join at $x = {{b}}$, so add the integrals: ${{p}} + ({{q}}) = {{k}}$.
+  verify: |
+    def answers(a, b, c, p, q, **rest):
+        x = symbols("x")
+        # a step function with these two integrals
+        f = Piecewise((Rational(p, b - a), x < b), (Rational(q, c - b), True))
+        return {"a": integrate(f, (x, a, c))}
+
+- id: meth.integrals.definite-integrals.area-of-a-trapezium
+  title: "The Integral of a Line Above the Axis"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1180
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { m: 2, c: 3, f: '2x + 3', a: 1, b: 5, p: 5, q: 13, w: 4, k: 36 }
+    - { m: 1, c: 4, f: 'x + 4', a: 0, b: 6, p: 4, q: 10, w: 6, k: 42 }
+    - { m: -1, c: 9, f: '9 - x', a: 2, b: 6, p: 7, q: 3, w: 4, k: 20 }
+    - { m: 3, c: 1, f: '3x + 1', a: 0, b: 4, p: 1, q: 13, w: 4, k: 28 }
+  stem: |
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } ({{f}})\,dx$ by finding an area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The line $y = {{f}}$ is above the $x$-axis on this interval, so the integral is the area under it. The region is a trapezium of width ${{w}}$. Its parallel sides are the heights at the ends, ${{p}}$ and ${{q}}$:
+    $$\frac{ {{p}} + {{q}} }{2} \times {{w}} = {{k}}.$$
+  verify: |
+    def answers(m, c, a, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(m*x + c, (x, a, b))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.definite-integrals.multiple-and-a-constant
+  title: "A Multiple of a Function and a Constant"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Linearity"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { a: 2, b: 6, I: 7, m: 3, n: '- 4', N: -4, s: 21, t: -16, k: 5 }
+    - { a: 1, b: 8, I: -2, m: 5, n: '+ 3', N: 3, s: -10, t: 21, k: 11 }
+    - { a: -3, b: 2, I: 4, m: 2, n: '- 1', N: -1, s: 8, t: -5, k: 3 }
+    - { a: -1, b: 9, I: 6, m: -4, n: '+ 5', N: 5, s: -24, t: 50, k: 26 }
+  stem: |
+    Given that $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}$, find $\displaystyle\int_{ {{a}} }^{ {{b}} } \left({{m}}f(x) {{n}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Split the integral. The first part is ${{m}} \times ({{I}}) = {{s}}$.
+
+    The second part is the integral of a constant, which is the constant times the width of the interval: ${{N}} \times ({{b}} - ({{a}})) = {{t}}$.
+
+    The total is ${{s}} + ({{t}}) = {{k}}$.
+  verify: |
+    def answers(a, b, I, m, N, **rest):
+        x = symbols("x")
+        f = Rational(I, b - a) + (x - Rational(a + b, 2))
+        return {"a": integrate(m*f + N, (x, a, b))}
+
+- id: meth.integrals.definite-integrals.swapped-limits
+  title: "Working With Limits in the Wrong Order"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { a: 0, b: 5, c: 8, p: 12, q: 3, k: -9 }
+    - { a: 1, b: 4, c: 10, p: 6, q: -5, k: -11 }
+    - { a: -3, b: 2, c: 7, p: -4, q: 9, k: 13 }
+  stem: |
+    Given that $\displaystyle\int_{ {{a}} }^{ {{c}} } f(x)\,dx = {{p}}$ and $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{q}}$, find $\displaystyle\int_{ {{c}} }^{ {{b}} } f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Take the first part of the interval away from the whole:
+    $$\int_{ {{b}} }^{ {{c}} } f(x)\,dx = {{p}} - ({{q}}).$$
+
+    The integral we want has these limits the other way round, so its sign changes:
+    $$\int_{ {{c}} }^{ {{b}} } f(x)\,dx = {{q}} - ({{p}}) = {{k}}.$$
+  verify: |
+    def answers(a, b, c, p, q, **rest):
+        x = symbols("x")
+        r, s = symbols("r s")
+        f = r + s*x
+        v = solve([integrate(f, (x, a, c)) - p, integrate(f, (x, a, b)) - q], [r, s])
+        return {"a": integrate(f.subs(v), (x, c, b))}
+
+- id: meth.integrals.definite-integrals.triangles-and-a-semicircle
+  title: "Integrals From a Graph of Simple Shapes"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Integrals from a graph"
+  rating: 1380
+  responseSkills: { calculation: 1330, reading: 1370 }
+  stem: |
+    The graph of $y = f(x)$ is made of two straight pieces and a semicircle.
+
+    ```diagram
+    view: [-0.9, 10.9, -2.8, 4.8]
+    width: 420
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A graph that goes in a straight line from (0, 0) up to (2, 4), in a straight line down to (6, 0), and then along a semicircle below the x-axis from (6, 0) to (10, 0)"
+    points: { O: [0, 0], A: [2, 4], B: [6, 0], C: [10, 0] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: function, fn: '-sqrt(4 - (x - 8)^2)', domain: [6, 10], color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+      - { type: point, at: C }
+    ```
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_0^6 f(x)\,dx$.
+      rating: 1200
+      answer: { type: numeric, key: '12' }
+    - id: b
+      prompt: Find the exact value of $\displaystyle\int_0^{10} f(x)\,dx$.
+      rating: 1330
+      answer: { type: numeric, key: '12 - 2\pi', form: [exact] }
+    - id: c
+      prompt: Find $\displaystyle\int_1^6 f(x)\,dx$.
+      rating: 1380
+      answer: { type: numeric, key: '11' }
+  solution: |
+    **(a)** The region is a triangle with base 6 and height 4, above the axis. The integral is $\dfrac{1}{2} \times 6 \times 4 = 12$.
+
+    **(b)** The semicircle has radius 2, so its area is $\dfrac{1}{2}\pi \times 2^2 = 2\pi$. It is below the axis, so it counts as $-2\pi$. The integral is $12 - 2\pi$.
+
+    **(c)** Take away the part from 0 to 1. The first line has gradient 2, so that part is a triangle with base 1 and height 2, of area 1. The integral is $12 - 1 = 11$.
+  verify: |
+    def answers(**rest):
+        x = symbols("x")
+        a = integrate(2*x, (x, 0, 2)) + integrate(6 - x, (x, 2, 6))
+        return {"a": a, "b": a - pi*2**2/2, "c": integrate(2*x, (x, 1, 2)) + integrate(6 - x, (x, 2, 6))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.definite-integrals.integral-and-total-area
+  title: "An Integral and a Total Area"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Signed area"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { m: 2, c: -6, f: '2x - 6', a: 0, b: 8, r: 3, p: 6, q: 10, A: 9, B: 25, k: 16, t: 34 }
+    - { m: 1, c: -2, f: 'x - 2', a: -4, b: 4, r: 2, p: 6, q: 2, A: 18, B: 2, k: -16, t: 20 }
+    - { m: 4, c: -4, f: '4x - 4', a: -1, b: 4, r: 1, p: 8, q: 12, A: 8, B: 18, k: 10, t: 26 }
+  stem: |
+    Look at the line $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$.
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_{ {{a}} }^{ {{b}} } ({{f}})\,dx$.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the total area between the line and the $x$-axis on this interval.
+      rating: 1400
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    The line crosses the $x$-axis at $x = {{r}}$. It is below the axis before this and above it after.
+
+    - Below the axis: a triangle with base ${{r}} - ({{a}})$ and height ${{p}}$, of area ${{A}}$.
+    - Above the axis: a triangle with base ${{b}} - {{r}}$ and height ${{q}}$, of area ${{B}}$.
+
+    **(a)** The area below the axis counts as negative: $-{{A}} + {{B}} = {{k}}$.
+
+    **(b)** For the total area, both count as positive: ${{A}} + {{B}} = {{t}}$.
+  verify: |
+    def answers(m, c, a, b, **rest):
+        x = symbols("x")
+        f = m*x + c
+        r = solve(f, x)[0]
+        return {"a": integrate(f, (x, a, b)), "b": abs(integrate(f, (x, a, r))) + abs(integrate(f, (x, r, b)))}
+
+- id: meth.integrals.definite-integrals.semicircle-on-a-step
+  title: "A Semicircle Sitting on a Rectangle"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { r: 3, R: 9, m: 2, n: '+ 5', N: 5, h: '\frac{9\pi}{2}', w: 6, t: 30, k: '9\pi + 30' }
+    - { r: 4, R: 16, m: 1, n: '- 2', N: -2, h: '8\pi', w: 8, t: -16, k: '8\pi - 16' }
+    - { r: 2, R: 4, m: 5, n: '+ 1', N: 1, h: '2\pi', w: 4, t: 4, k: '10\pi + 4' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{-{{r}} }^{ {{r}} } \left({{m}}\sqrt{ {{R}} - x^2} {{n}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Split the integral into a multiple of $\displaystyle\int_{-{{r}} }^{ {{r}} } \sqrt{ {{R}} - x^2}\,dx$ and the integral of a constant.
+
+    Squaring $y = \sqrt{ {{R}} - x^2}$ gives $x^2 + y^2 = {{R}}$. Since $y \ge 0$, the graph is a semicircle of radius ${{r}}$, with area ${{h}}$.
+
+    The constant gives ${{N}}$ times the width of the interval, ${{w}}$, which is ${{t}}$.
+
+    So the integral is ${{m}} \times {{h}} + ({{t}}) = {{k}}$.
+  verify: |
+    def answers(r, m, N, **rest):
+        x = symbols("x", real=True)
+        return {"a": simplify(m*integrate(sqrt(r**2 - x**2), (x, -r, r)) + integrate(N, (x, -r, r)))}
+
+- id: meth.integrals.definite-integrals.symmetry-shortcuts
+  title: "Letting Symmetry Do the Work"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Signed area"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { F: 'x**5 - 4*sin(x) + 3', f: 'x^5 - 4\sin x + 3', a: 2, z: '$x^5$ and $-4\sin x$', c: 3, w: 4, k: 12 }
+    - { F: 'x**3*cos(x) + 7', f: 'x^3\cos x + 7', a: 5, z: '$x^3\cos x$', c: 7, w: 10, k: 70 }
+    - { F: '(x + 1)**3 - 3*x**2 + 4', f: '(x + 1)^3 - 3x^2 + 4', a: 3, z: '$x^3$ and $3x$ (after expanding, the integrand is $x^3 + 3x + 5$)', c: 5, w: 6, k: 30 }
+  stem: |
+    Find $\displaystyle\int_{-{{a}} }^{ {{a}} } \left({{f}}\right)dx$ without finding any antiderivatives.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The limits are the same distance on each side of 0, so look at what each term does when $x$ changes sign.
+
+    These terms change sign when $x$ does: {{z}}. So each region on one side of 0 has a matching region on the other side, with the opposite sign. They cancel, and these terms contribute 0.
+
+    Only the constant ${{c}}$ is left. It gives ${{c}} \times {{w}} = {{k}}$.
+  verify: |
+    def answers(F, a, **rest):
+        x = symbols("x")
+        return {"a": simplify(integrate(expand(sympify(F)), (x, -a, a)))}
+
+- id: meth.integrals.definite-integrals.limit-from-a-signed-area
+  title: "Where Must the Interval End?"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Signed area"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { m: 2, c: -4, f: '2x - 4', V: 12, r: 2, A: 4, B: 16, h: '2(b - 2)', e: '(b - 2)^2 = 16', s: 4, k: 6 }
+    - { m: 1, c: -3, f: 'x - 3', V: 8, r: 3, A: '4.5', B: '12.5', h: 'b - 3', e: '\frac{1}{2}(b - 3)^2 = 12.5', s: 5, k: 8 }
+    - { m: 4, c: -4, f: '4x - 4', V: 6, r: 1, A: 2, B: 8, h: '4(b - 1)', e: '2(b - 1)^2 = 8', s: 2, k: 3 }
+    - { m: 2, c: -10, f: '2x - 10', V: 0, r: 5, A: 25, B: 25, h: '2(b - 5)', e: '(b - 5)^2 = 25', s: 5, k: 10 }
+  stem: |
+    Find the value of $b > 0$ for which $\displaystyle\int_0^b ({{f}})\,dx = {{V}}$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The line $y = {{f}}$ is below the $x$-axis until $x = {{r}}$. Up to there, the region is a triangle of area ${{A}}$, which counts as $-{{A}}$.
+
+    So $b$ must be greater than ${{r}}$, and the triangle above the axis must have area ${{V}} + {{A}} = {{B}}$. Its base is $b - {{r}}$ and its height is ${{h}}$. So
+    $${{e}}.$$
+
+    Since $b > {{r}}$, $b - {{r}} = {{s}}$ and $b = {{k}}$.
+  verify: |
+    def answers(m, c, V, **rest):
+        x, b = symbols("x b")
+        s = [r for r in solve(integrate(m*x + c, (x, 0, b)) - V, b) if r > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.integrals.definite-integrals.two-unknown-integrals
+  title: "Two Integrals From Two Combinations"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Linearity"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { a: 1, b: 4, p: 8, q: 3, n: 2, c: 6, P: 2, Q: 3, e1: 'F + 2G = 8', e2: '3F - G = 3', k: 11 }
+    - { a: 0, b: 2, p: 1, q: 17, n: -4, c: -8, P: 5, Q: -2, e1: 'F + 2G = 1', e2: '3F - G = 17', k: -5 }
+    - { a: 3, b: 10, p: 10, q: 2, n: 1, c: 7, P: 2, Q: 4, e1: 'F + 2G = 10', e2: '3F - G = 2', k: 13 }
+  stem: |
+    Given that $\displaystyle\int_{ {{a}} }^{ {{b}} } \left(f(x) + 2g(x)\right)dx = {{p}}$ and $\displaystyle\int_{ {{a}} }^{ {{b}} } \left(3f(x) - g(x)\right)dx = {{q}}$, find $\displaystyle\int_{ {{a}} }^{ {{b}} } \left(f(x) + g(x) + ({{n}})\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $F$ and $G$ be the integrals of $f(x)$ and $g(x)$ from ${{a}}$ to ${{b}}$. By linearity,
+    $${{e1}} \qquad \text{and} \qquad {{e2}}.$$
+
+    Solving these together gives $F = {{P}}$ and $G = {{Q}}$.
+
+    The constant ${{n}}$ gives ${{n}} \times ({{b}} - {{a}}) = {{c}}$. So the integral is ${{P}} + ({{Q}}) + ({{c}}) = {{k}}$.
+  verify: |
+    def answers(a, b, p, q, n, **rest):
+        F, G = symbols("F G")
+        s = solve([F + 2*G - p, 3*F - G - q], [F, G])
+        return {"a": s[F] + s[G] + n*(b - a)}
+
+- id: meth.integrals.definite-integrals.moving-the-graph
+  title: "What a Translation Does to an Integral"
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.functions.transformations] }
+  subsection: "Integrals from a graph"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, synthesis: 1480 }
+  variants:
+    - { a: 2, b: 5, I: 7, h: 4, c: 6, d: 9, n: '+ 1', N: 1, w: 3, t: 3, m: 2, s: 14, k: 17 }
+    - { a: 1, b: 6, I: -3, h: 2, c: 3, d: 8, n: '+ 4', N: 4, w: 5, t: 20, m: 3, s: -9, k: 11 }
+    - { a: 0, b: 4, I: 5, h: 7, c: 7, d: 11, n: '- 2', N: -2, w: 4, t: -8, m: 4, s: 20, k: 12 }
+  stem: |
+    Given that $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}$, find $\displaystyle\int_{ {{c}} }^{ {{d}} } \left({{m}}f(x - {{h}}) {{n}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graph of $y = f(x - {{h}})$ is the graph of $y = f(x)$ moved ${{h}}$ to the right. The interval from ${{a}}$ to ${{b}}$ moves with it, to the interval from ${{c}}$ to ${{d}}$. The regions are the same shapes, so
+    $$\int_{ {{c}} }^{ {{d}} } f(x - {{h}})\,dx = \int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}.$$
+
+    Now use linearity. The multiple gives ${{m}} \times ({{I}}) = {{s}}$, and the constant gives ${{N}} \times {{w}} = {{t}}$. The integral is ${{s}} + ({{t}}) = {{k}}$.
+  verify: |
+    def answers(a, b, I, h, c, d, m, N, **rest):
+        x = symbols("x")
+        f = Rational(I, b - a) + (x - Rational(a + b, 2))
+        return {"a": integrate(expand(m*f.subs(x, x - h) + N), (x, c, d))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.definite-integrals.interval-with-the-greatest-integral
+  title: "The Interval With the Greatest Integral"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Signed area"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { F: '6 + x - x**2', f: '6 + x - x^2', g: '(3 - x)(2 + x)', a: -2, b: 3 }
+    - { F: '4 + 3*x - x**2', f: '4 + 3x - x^2', g: '(4 - x)(1 + x)', a: -1, b: 4 }
+    - { F: '10 - 3*x - x**2', f: '10 - 3x - x^2', g: '(2 - x)(5 + x)', a: -5, b: 2 }
+  stem: |
+    The numbers $a$ and $b$, with $a < b$, are chosen to make $\displaystyle\int_a^b ({{f}})\,dx$ as large as possible. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    There is no need to work out the integral. Think about signed area.
+
+    ${{f}} = {{g}}$, so the parabola is above the $x$-axis for ${{a}} < x < {{b}}$ and below it everywhere else.
+
+    Any part of the interval where the curve is above the axis adds to the integral, so the interval should include all of ${{a}} < x < {{b}}$. Any part where it is below the axis takes away from it, so the interval should include none of that. So $a = {{a}}$ and $b = {{b}}$.
+  verify: |
+    def answers(F, **rest):
+        x, a, b = symbols("x a b")
+        f = sympify(F)
+        r = sorted(solve(f, x))
+        G = lambda p, q: integrate(f, (x, p, q))
+        best = max(((G(Rational(i, 2), Rational(j, 2)), Rational(i, 2), Rational(j, 2)) for i in range(-14, 14) for j in range(i + 1, 15)), key=lambda t: t[0])
+        assert [best[1], best[2]] == r
+        return {"a": r[0], "b": r[1]}
+
+- id: meth.integrals.definite-integrals.squashed-graph
+  title: "Dilating a Graph Dilates the Integral"
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.functions.transformations] }
+  subsection: "Integrals from a graph"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1580 }
+  variants:
+    - { d: 6, I: 10, p: 4, A: 4, n: 2, e: 'f(2x)', s: 'half as wide', m: '\frac{1}{2}', a: 2, b: 3, k: 3 }
+    - { d: 12, I: 18, p: 6, A: 6, n: 3, e: 'f(3x)', s: 'a third as wide', m: '\frac{1}{3}', a: 2, b: 4, k: 4 }
+    - { d: 8, I: 20, p: 4, A: -4, n: 4, e: 'f(4x)', s: 'a quarter as wide', m: '\frac{1}{4}', a: 1, b: 2, k: 6 }
+  stem: |
+    Given that $\displaystyle\int_0^{ {{d}} } f(x)\,dx = {{I}}$ and $\displaystyle\int_0^{ {{p}} } f(x)\,dx = {{A}}$, find $\displaystyle\int_{ {{a}} }^{ {{b}} } {{e}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graph of $y = {{e}}$ is the graph of $y = f(x)$ made {{s}}, with the same heights. When $x$ goes from ${{a}}$ to ${{b}}$, ${{n}}x$ goes from ${{p}}$ to ${{d}}$. So this region is the region under $y = f(x)$ from ${{p}}$ to ${{d}}$, made {{s}}.
+
+    Every thin rectangle keeps its height, and its width is multiplied by ${{m}}$. So the integral is multiplied by ${{m}}$ too:
+    $$\int_{ {{a}} }^{ {{b}} } {{e}}\,dx = {{m}}\int_{ {{p}} }^{ {{d}} } f(x)\,dx = {{m}}\left({{I}} - ({{A}})\right) = {{k}}.$$
+  verify: |
+    def answers(d, I, p, A, n, a, b, **rest):
+        x, r, s = symbols("x r s")
+        f = r + s*x
+        v = solve([integrate(f, (x, 0, d)) - I, integrate(f, (x, 0, p)) - A], [r, s])
+        return {"a": integrate(expand(f.subs(v).subs(x, n*x)), (x, a, b))}
+
+- id: meth.integrals.definite-integrals.area-from-the-other-axis
+  title: "An Area Seen From the Other Axis"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { n: 2, f: 'x^2', g: '\sqrt{x}', b: 2, B: 4, I: '\frac{8}{3}', R: 8, k: '\frac{16}{3}' }
+    - { n: 3, f: 'x^3', g: '\sqrt[3]{x}', b: 2, B: 8, I: '4', R: 16, k: '12' }
+    - { n: 2, f: 'x^2', g: '\sqrt{x}', b: 3, B: 9, I: '9', R: 27, k: '18' }
+    - { n: 4, f: 'x^4', g: '\sqrt[4]{x}', b: 1, B: 1, I: '\frac{1}{5}', R: 1, k: '\frac{4}{5}' }
+  stem: |
+    You are given that $\displaystyle\int_0^{ {{b}} } {{f}}\,dx = {{I}}$. Without finding an antiderivative, find $\displaystyle\int_0^{ {{B}} } {{g}}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    For $x \ge 0$, the curve $y = {{g}}$ is the same as $x = y^{ {{n}} }$. That is the curve $y = {{f}}$ with $x$ and $y$ swapped, so it is a reflection of it.
+
+    Draw $y = {{f}}$ from $(0, 0)$ to $({{b}}, {{B}})$, inside the rectangle with these opposite corners. The curve cuts the rectangle into two regions.
+    - The region *under* the curve has area $\displaystyle\int_0^{ {{b}} } {{f}}\,dx = {{I}}$.
+    - The region between the curve and the $y$-axis, from $y = 0$ to $y = {{B}}$, becomes the region under $y = {{g}}$ from $x = 0$ to $x = {{B}}$ when we swap the axes. So its area is the integral we want.
+
+    The rectangle has area ${{b}} \times {{B}} = {{R}}$. So
+    $$\int_0^{ {{B}} } {{g}}\,dx = {{R}} - {{I}} = {{k}}.$$
+  verify: |
+    def answers(n, B, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(x**Rational(1, n), (x, 0, B))}
+
+- id: meth.integrals.definite-integrals.trapping-an-integral
+  title: "Trapping an Integral You Can't Work Out"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1580, clarity: 1540 }
+  stem: |
+    No formula in this course gives an antiderivative of $\sqrt{1 + x^4}$.
+  parts:
+    - id: a
+      prompt: Prove that $1 < \displaystyle\int_0^1 \sqrt{1 + x^4}\,dx < \sqrt{2}$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: bounds, description: "Shows that 1 ≤ √(1 + x⁴) ≤ √2 for 0 ≤ x ≤ 1", points: 1, dimension: reasoning }
+          - { id: areas, description: "Compares the region with rectangles of width 1 to get the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove the better upper bound $\displaystyle\int_0^1 \sqrt{1 + x^4}\,dx < \frac{7}{6}$. You may use $\displaystyle\int_0^1 x^4\,dx = \frac{1}{5}$ or $\displaystyle\int_0^1 x^2\,dx = \frac{1}{3}$ if they help.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds a function that is at least √(1 + x⁴) on the interval and easy to integrate, such as 1 + x⁴/2, and proves the inequality (e.g. by squaring)", points: 1, dimension: proof }
+          - { id: integrate, description: "Integrates it with linearity, e.g. 1 + 1/10 = 11/10, or any value less than 7/6", points: 1, dimension: reasoning }
+          - { id: clear, description: "Concludes clearly, linking the inequality between the functions to the one between the integrals", points: 1, dimension: clarity }
+  solution: |
+    **(a)** For $0 \le x \le 1$, $x^4$ goes from 0 to 1. So $1 \le 1 + x^4 \le 2$, and $1 \le \sqrt{1 + x^4} \le \sqrt{2}$.
+
+    So the region under the curve contains a rectangle of width 1 and height 1, and is inside a rectangle of width 1 and height $\sqrt{2}$. The curve touches the lower height only at $x = 0$ and the upper one only at $x = 1$, so both inequalities are strict:
+    $$1 < \int_0^1 \sqrt{1 + x^4}\,dx < \sqrt{2}.$$
+
+    **(b)** Look for something simple that is a little bigger than the square root. Since
+    $$\left(1 + \frac{x^4}{2}\right)^2 = 1 + x^4 + \frac{x^8}{4} \ge 1 + x^4,$$
+    and both sides are positive, $\sqrt{1 + x^4} \le 1 + \dfrac{x^4}{2}$.
+
+    So the curve $y = \sqrt{1 + x^4}$ is never above $y = 1 + \dfrac{x^4}{2}$, and the area under it is no greater. By linearity,
+    $$\int_0^1 \sqrt{1 + x^4}\,dx \le \int_0^1 1\,dx + \frac{1}{2}\int_0^1 x^4\,dx = 1 + \frac{1}{2} \times \frac{1}{5} = \frac{11}{10}.$$
+
+    Since $\dfrac{11}{10} < \dfrac{7}{6}$, the integral is less than $\dfrac{7}{6}$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.definite-integrals.square-of-sine-by-symmetry
+  title: "The Area Under sin²x Without an Antiderivative"
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.trigonometry.graphs] }
+  subsection: "Linearity"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1700 }
+  variants:
+    - { m: 1, f: '\sin^2 x', b: '\frac{\pi}{2}', Q: 1, q: 'one', k: '\frac{\pi}{4}' }
+    - { m: 6, f: '6\sin^2 x', b: '\pi', Q: 2, q: 'two', k: '3\pi' }
+    - { m: 4, f: '4\sin^2 x', b: '2\pi', Q: 4, q: 'four', k: '4\pi' }
+  stem: |
+    Without finding an antiderivative, find the exact value of $\displaystyle\int_0^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Start with the interval from 0 to $\dfrac{\pi}{2}$. Let
+    $$S = \int_0^{\frac{\pi}{2}} \sin^2 x\,dx \qquad \text{and} \qquad C = \int_0^{\frac{\pi}{2}} \cos^2 x\,dx.$$
+
+    **They are equal.** Since $\cos x = \sin\left(\dfrac{\pi}{2} - x\right)$, the graph of $\cos^2 x$ on this interval is the graph of $\sin^2 x$ reflected in the vertical line halfway along, $x = \dfrac{\pi}{4}$. A reflection doesn't change the area, so $S = C$.
+
+    **Their sum is easy.** By linearity,
+    $$S + C = \int_0^{\frac{\pi}{2}} \left(\sin^2 x + \cos^2 x\right)dx = \int_0^{\frac{\pi}{2}} 1\,dx = \frac{\pi}{2}.$$
+
+    So $S = \dfrac{\pi}{4}$.
+
+    **The whole interval.** The interval from 0 to ${{b}}$ is made of {{q}} of these quarter periods. On each one the graph of $\sin^2 x$ is the same shape or its mirror image, so each gives $\dfrac{\pi}{4}$. With the factor of ${{m}}$, the integral is
+    $${{m}} \times {{Q}} \times \frac{\pi}{4} = {{k}}.$$
+  verify: |
+    def answers(m, Q, **rest):
+        x = symbols("x")
+        return {"a": simplify(integrate(m*sin(x)**2, (x, 0, Q*pi/2)))}
+
+- id: meth.integrals.definite-integrals.function-over-itself-and-its-reflection
+  title: "A Fraction That Balances Its Reflection"
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.functions.transformations] }
+  subsection: "Linearity"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1760, synthesis: 1780 }
+  variants:
+    - { a: '6', A: 6, f: '\frac{\sqrt{x}}{\sqrt{x} + \sqrt{6 - x}}', g: '\frac{\sqrt{6 - x}}{\sqrt{6 - x} + \sqrt{x}}', h: 3, k: '3', N: 'sqrt(x)' }
+    - { a: '10', A: 10, f: '\frac{x^4}{x^4 + (10 - x)^4}', g: '\frac{(10 - x)^4}{(10 - x)^4 + x^4}', h: 5, k: '5', N: 'x**4' }
+    - { a: '4', A: 4, f: '\frac{e^{x^2}}{e^{x^2} + e^{(4 - x)^2}}', g: '\frac{e^{(4 - x)^2}}{e^{(4 - x)^2} + e^{x^2}}', h: 2, k: '2', N: 'exp(x**2)' }
+  stem: |
+    Find $\displaystyle\int_0^{ {{a}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $I$ be the integral. An antiderivative would be hopeless, so use the shape of the integrand. It contains both $x$ and ${{a}} - x$, and swapping these is a reflection.
+
+    Reflect the graph in the vertical line $x = {{h}}$, the middle of the interval. This replaces $x$ by ${{a}} - x$, and it maps the interval from 0 to ${{a}}$ onto itself. A reflection doesn't change the area, so
+    $$I = \int_0^{ {{a}} } {{g}}\,dx.$$
+
+    The two forms of $I$ have the same denominator. Add them:
+    $$2I = \int_0^{ {{a}} } \left({{f}} + {{g}}\right)dx = \int_0^{ {{a}} } 1\,dx = {{a}},$$
+    because the two tops add to the denominator. So $I = {{k}}$.
+  verify: |
+    def answers(A, N, **rest):
+        import math
+        x = symbols("x")
+        f = lambdify(x, sympify(N), "math")
+        n = 20000
+        w = A/n
+        s = sum(f(t)/(f(t) + f(A - t)) for t in ((i + 0.5)*w for i in range(n)))*w
+        k = Rational(A, 2)
+        assert abs(s - float(k)) < 1e-6
+        return {"a": k}
+
+- id: meth.integrals.definite-integrals.square-of-an-integral
+  title: "The Square of an Integral and the Integral of a Square"
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Linearity"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, synthesis: 1760 }
+  stem: |
+    Let $f$ be a function whose graph has no breaks for $0 \le x \le 1$, and let $m = \displaystyle\int_0^1 f(x)\,dx$.
+  parts:
+    - id: a
+      prompt: Explain why $\displaystyle\int_0^1 \left(f(x) - m\right)^2dx \ge 0$, and use this to prove that $\left(\displaystyle\int_0^1 f(x)\,dx\right)^2 \le \int_0^1 \left(f(x)\right)^2dx$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: square, description: "Says that a square is never negative, so its graph is never below the axis and its integral isn't negative", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands the square and uses linearity, treating m as a constant", points: 1, dimension: reasoning }
+          - { id: replace, description: "Replaces the integral of f by m, to get the integral of f² minus m²", points: 1, dimension: proof }
+          - { id: conclude, description: "Rearranges to the result", points: 1, dimension: proof }
+    - id: b
+      prompt: For which functions $f$ are the two sides equal? Explain.
+      marks: 2
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that equality needs the integral of (f(x) − m)² to be 0, which forces f(x) − m to be 0 everywhere because the graph has no breaks", points: 1, dimension: proof }
+          - { id: constant, description: "Concludes that f must be constant, and that every constant function works", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** A square is never negative, so the graph of $y = \left(f(x) - m\right)^2$ is never below the $x$-axis. There is no negative signed area, so its integral is at least 0.
+
+    Expand the square. Since $m$ is a constant, linearity gives
+    $$\int_0^1 \left(f(x) - m\right)^2dx = \int_0^1 \left(f(x)\right)^2dx - 2m\int_0^1 f(x)\,dx + \int_0^1 m^2\,dx.$$
+
+    The middle integral is $m$, and the last one is $m^2 \times (1 - 0) = m^2$. So
+    $$0 \le \int_0^1 \left(f(x)\right)^2dx - 2m^2 + m^2 = \int_0^1 \left(f(x)\right)^2dx - m^2.$$
+
+    So $m^2 \le \displaystyle\int_0^1 \left(f(x)\right)^2dx$, which is the result.
+
+    **(b)** The two sides are equal exactly when $\displaystyle\int_0^1 \left(f(x) - m\right)^2dx = 0$.
+
+    Suppose that $f(x) \ne m$ at some point. Then $\left(f(x) - m\right)^2$ is positive there. The graph has no breaks, so it stays above the axis for some distance around that point, and there is a positive area. Nothing can cancel it, so the integral is positive. So for equality $f(x) = m$ for every $x$ in the interval, and $f$ is constant.
+
+    Every constant function works: if $f(x) = k$, both sides are $k^2$.
