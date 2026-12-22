@@ -1,0 +1,571 @@
+# The number e and the derivative of eˣ (3.1.1 to 3.1.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.further-differentiation.exponential-derivatives.differentiate-an-exponential
+  title: "Differentiating One Exponential Term"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { A: '3', k: '4', f: '3e^{4x}', d: '12e^{4x}' }
+    - { A: '-2', k: '5', f: '-2e^{5x}', d: '-10e^{5x}' }
+    - { A: '7', k: '-3', f: '7e^{-3x}', d: '-21e^{-3x}' }
+    - { A: '10', k: '1/2', f: '10e^{\frac{x}{2}}', d: '5e^{\frac{x}{2}}' }
+    - { A: '-6', k: '-1/3', f: '-6e^{-\frac{x}{3}}', d: '2e^{-\frac{x}{3}}' }
+  stem: |
+    Differentiate $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{d}}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    The derivative of $Ae^{kx}$ is $kAe^{kx}$: multiply by the number in front of $x$ and keep the index.
+    $$\frac{dy}{dx} = {{d}}$$
+  verify: |
+    def answers(A, k, f, d):
+        x = symbols("x")
+        return {"a": diff(sympify(A)*exp(Rational(k)*x), x)}
+
+- id: meth.further-differentiation.exponential-derivatives.estimate-the-limit
+  title: "Estimating the Gradient at the y-Axis"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1150
+  requiresCalculator: true
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { a: '4', h: '0.01', key: '100(4^{0.01} - 1)', v: '1.396' }
+    - { a: '6', h: '0.01', key: '100(6^{0.01} - 1)', v: '1.808' }
+    - { a: '1.5', h: '0.01', key: '100(1.5^{0.01} - 1)', v: '0.406' }
+    - { a: '0.5', h: '0.01', key: '100(0.5^{0.01} - 1)', v: '-0.691' }
+  stem: |
+    Estimate the gradient of $y = {{a}}^x$ at $x = 0$ by finding $\dfrac{ {{a}}^h - 1}{h}$ with $h = {{h}}$. Round to 3 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', places: 3 }
+  solution: |
+    $$\frac{ {{a}}^{ {{h}} } - 1}{ {{h}} } \approx {{v}}$$
+  verify: |
+    def answers(a, h, key, v):
+        g = N((Rational(a)**Rational(h) - 1)/Rational(h), 30)
+        assert abs(g - Rational(v)) < Rational(1, 2000)
+        return {"a": g}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.further-differentiation.exponential-derivatives.gradient-equals-height
+  title: "Reading the Height From the Gradient"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1260
+  responseSkills: { calculation: 1210, reasoning: 1250 }
+  variants:
+    - { m: 7, c: 4, op: '+', y: 11 }
+    - { m: 12, c: 5, op: '-', y: 7 }
+    - { m: 9, c: 6, op: '+', y: 15 }
+    - { m: 3, c: 8, op: '-', y: -5 }
+  stem: |
+    At a point $P$ on the graph of $y = e^x {{op}} {{c}}$, the gradient is ${{m}}$. Find the $y$-coordinate of $P$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    The constant differentiates to 0, so $\dfrac{dy}{dx} = e^x$. At $P$, $e^x = {{m}}$.
+
+    So $y = e^x {{op}} {{c}} = {{m}} {{op}} {{c}} = {{y}}$. You don't need the $x$-coordinate.
+  verify: |
+    def answers(m, c, op, y):
+        x = symbols("x", real=True)
+        f = exp(x) + (c if op == "+" else -c)
+        p = solve(Eq(diff(f, x), m), x)
+        assert len(p) == 1
+        return {"a": simplify(f.subs(x, p[0]))}
+
+- id: meth.further-differentiation.exponential-derivatives.rate-at-a-given-amount
+  title: "How Fast at This Size?"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1290
+  requiresCalculator: true
+  responseSkills: { calculation: 1240, reading: 1250 }
+  variants:
+    - { A: 400, k: '0.05', t: 10, N: 900, key: '20e^{0.5}', v: '32.97', r: '45', kA: 20, kt: '0.5' }
+    - { A: 250, k: '0.12', t: 5, N: 650, key: '30e^{0.6}', v: '54.66', r: '78', kA: 30, kt: '0.6' }
+    - { A: 800, k: '0.04', t: 20, N: 3000, key: '32e^{0.8}', v: '71.22', r: '120', kA: 32, kt: '0.8' }
+  stem: |
+    After $t$ days, a colony has $N = {{A}}e^{ {{k}}t}$ ants. Find how fast the colony is growing, in ants per day:
+  parts:
+    - id: a
+      prompt: after {{t}} days
+      rating: 1240
+      answer: { type: numeric, key: '{{key}}' }
+    - id: b
+      prompt: when it has {{N}} ants
+      rating: 1290
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** $\dfrac{dN}{dt} = {{k}} \times {{A}}e^{ {{k}}t} = {{kA}}e^{ {{k}}t}$. At $t = {{t}}$ this is ${{kA}}e^{ {{kt}} } \approx {{v}}$ ants per day.
+
+    **(b)** The derivative is ${{k}}$ times the amount present, $\dfrac{dN}{dt} = {{k}}N$. When $N = {{N}}$, the rate is ${{k}} \times {{N}} = {{r}}$ ants per day.
+  verify: |
+    def answers(A, k, t, N, **rest):
+        s = symbols("s", real=True)
+        f = A*exp(Rational(k)*s)
+        when = solve(Eq(f, N), s)[0]
+        return {"a": diff(f, s).subs(s, t).evalf(30), "b": nsimplify(diff(f, s).subs(s, when).evalf(30), rational=True, tolerance=1e-15)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.further-differentiation.exponential-derivatives.stationary-point-two-terms
+  title: "The Lowest Point of an Exponential Minus a Line"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { k: 2, c: 1, f: 'e^{2x} - 2ex', d: '2e^{2x} - 2e', x0: '\frac{1}{2}', y0: '0', sub: 'e - 2e \times \frac{1}{2}', p: 1 }
+    - { k: 3, c: 1, f: 'e^{3x} - 3e^2x', d: '3e^{3x} - 3e^2', x0: '\frac{2}{3}', y0: '-e^2', sub: 'e^2 - 3e^2 \times \frac{2}{3}', p: 2 }
+    - { k: 2, c: 1, f: 'e^{2x} - 2e^4x', d: '2e^{2x} - 2e^4', x0: '2', y0: '-3e^4', sub: 'e^4 - 2e^4 \times 2', p: 4 }
+  stem: |
+    The graph of $y = {{f}}$ has one stationary point. Find its exact coordinates.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x0}}', form: [exact] }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '{{y0}}', form: [exact] }
+  solution: |
+    In the second term, the power of $e$ is only a constant multiplying $x$. So
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    At a stationary point this is 0, so $e^{ {{k}}x} = e^{ {{p}} }$. The indices must be equal: ${{k}}x = {{p}}$, so $x = {{x0}}$.
+
+    Then $y = {{sub}} = {{y0}}$.
+  verify: |
+    def answers(k, p, **rest):
+        x = symbols("x", real=True)
+        f = exp(k*x) - k*exp(p)*x
+        s = solve(diff(f, x), x)
+        assert len(s) == 1
+        return {"a": simplify(s[0]), "b": simplify(f.subs(x, s[0]))}
+
+- id: meth.further-differentiation.exponential-derivatives.decay-from-two-facts
+  title: "A Decay Rate That Changes With the Mass"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  variants:
+    - { m: 40, r: 6, M: 100, k: '0.15', R: 15, s: '2.4', x: 16 }
+    - { m: 50, r: 4, M: 125, k: '0.08', R: 10, s: '2.4', x: 30 }
+    - { m: 30, r: 6, M: 85, k: '0.2', R: 17, s: '1.4', x: 7 }
+    - { m: 80, r: 20, M: 144, k: '0.25', R: 36, s: '5.5', x: 22 }
+  stem: |
+    A substance decays so that its mass after $t$ hours is $M = {{M}}e^{-kt}$ grams, where $k$ is a positive constant. When {{m}} g is left, it is decaying at {{r}} g per hour.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find how fast it is decaying at $t = 0$, in g per hour.
+      rating: 1400
+      answer: { type: numeric, key: '{{R}}' }
+    - id: c
+      prompt: Find the mass left when it is decaying at {{s}} g per hour. Include the unit.
+      rating: 1430
+      answer: { type: numeric, key: '{{x}}', unit: g }
+  solution: |
+    Differentiate: $\dfrac{dM}{dt} = -k \times {{M}}e^{-kt} = -kM$. So the substance decays at a rate of $kM$ grams per hour.
+
+    **(a)** ${{r}} = k \times {{m}}$, so $k = {{k}}$.
+
+    **(b)** At $t = 0$ the mass is ${{M}}$ g, so the rate is ${{k}} \times {{M}} = {{R}}$ g per hour.
+
+    **(c)** ${{s}} = {{k}}M$, so $M = {{s}} \div {{k}} = {{x}}$ g.
+  verify: |
+    def answers(m, r, M, k, R, s, x):
+        t, K = symbols("t K", positive=True)
+        f = M*exp(-K*t)
+        T = solve(Eq(f, m), t)[0]
+        kk = solve(Eq(simplify(-diff(f, t).subs(t, T)), r), K)[0]
+        g = f.subs(K, kk)
+        rate = -diff(g, t)
+        T2 = solve(Eq(rate, Rational(s)), t)[0]
+        return {"a": kk, "b": rate.subs(t, 0), "c": simplify(g.subs(t, T2))}
+
+- id: meth.further-differentiation.exponential-derivatives.scale-a-known-limit
+  title: "Using the Limit for 2ˣ"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    To 4 decimal places, $\displaystyle\lim_{h \to 0} \frac{2^h - 1}{h} = 0.6931$. Use this value to estimate each gradient to 2 decimal places.
+  parts:
+    - id: a
+      prompt: The gradient of $y = 2^x$ at $x = 5$
+      rating: 1330
+      answer: { type: numeric, key: '22.1792' }
+    - id: b
+      prompt: The gradient of $y = 8^x$ at $x = 0$
+      rating: 1450
+      answer: { type: numeric, key: '2.0793' }
+  solution: |
+    **(a)** The derivative of $2^x$ is $2^x$ times the limit. At $x = 5$ the gradient is about $32 \times 0.6931 \approx 22.18$.
+
+    **(b)** The gradient is $\displaystyle\lim_{h \to 0} \frac{8^h - 1}{h}$. Since $8 = 2^3$, write $8^h = 2^{3h}$ and match the bottom to the index:
+    $$\frac{2^{3h} - 1}{h} = 3 \times \frac{2^{3h} - 1}{3h}.$$
+    As $h \to 0$, $3h \to 0$, so the last fraction approaches $0.6931$. The gradient is about $3 \times 0.6931 \approx 2.08$.
+  verify: |
+    def answers():
+        # Independent check against the true gradients, then the values from the given constant.
+        h = Rational(1, 10**8)
+        L = Rational(6931, 10000)
+        ga = N((2**(5 + h) - 2**(5 - h))/(2*h), 20)
+        gb = N((8**h - 8**(-h))/(2*h), 20)
+        a, b = 2**5*L, 3*L
+        assert abs(ga - a) < 0.005 and abs(gb - b) < 0.001
+        assert round(float(ga), 2) == round(float(a), 2) and round(float(gb), 2) == round(float(b), 2)
+        return {"a": a, "b": b}
+
+- id: meth.further-differentiation.exponential-derivatives.curve-from-its-tangent
+  title: "Rebuilding the Curve From One Tangent"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { p: 2, m: 6, c: 9, line: '6x - 9', y0: 3, k: '2', A: '3e^{-4}', kp: '4' }
+    - { p: 3, m: 2, c: 2, line: '2x - 2', y0: 4, k: '\frac{1}{2}', A: '4e^{-\frac{3}{2}}', kp: '\frac{3}{2}' }
+    - { p: 1, m: 10, c: 8, line: '10x - 8', y0: 2, k: '5', A: '2e^{-5}', kp: '5' }
+    - { p: 4, m: 3, c: 7, line: '3x - 7', y0: 5, k: '\frac{3}{5}', A: '5e^{-\frac{12}{5}}', kp: '\frac{12}{5}' }
+  stem: |
+    The tangent to the curve $y = Ae^{kx}$ at $x = {{p}}$ is $y = {{line}}$. Find the exact values of $k$ and $A$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: $A =$
+      answer: { type: numeric, key: '{{A}}', form: [exact] }
+  solution: |
+    The tangent touches the curve at $x = {{p}}$, so both have the same height there: $y = {{m}} \times {{p}} - {{c}} = {{y0}}$. The gradient there is ${{m}}$.
+
+    For this curve, $\dfrac{dy}{dx} = kAe^{kx} = ky$. So ${{m}} = {{y0}}k$ and $k = {{k}}$.
+
+    The height gives $Ae^{ {{kp}} } = {{y0}}$, so $A = {{A}}$.
+  verify: |
+    def answers(p, m, c, **rest):
+        x, K = symbols("x K", positive=True)
+        # Curve through (p, mp - c) for any K; choose K so that the gradient there is m.
+        h = m*p - c
+        f = h*exp(-K*p)*exp(K*x)
+        s = solve(Eq(diff(f, x).subs(x, p), m), K)
+        assert len(s) == 1
+        return {"a": s[0], "b": f.subs(K, s[0]).subs(x, 0)}
+
+- id: meth.further-differentiation.exponential-derivatives.chord-to-tangent
+  title: "From a Chord's Gradient to the Tangent's"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { d: '0.5', m: 10, key: '\frac{5}{e^{0.5} - 1}', v: '7.71', n: '5' }
+    - { d: '0.2', m: 30, key: '\frac{6}{e^{0.2} - 1}', v: '27.10', n: '6' }
+    - { d: '2', m: 8, key: '\frac{16}{e^{2} - 1}', v: '2.50', n: '16' }
+  stem: |
+    $P$ and $Q$ are points on the graph of $y = e^x$. The $x$-coordinate of $Q$ is {{d}} more than the $x$-coordinate of $P$. The chord $PQ$ has gradient {{m}}. Find the gradient of the tangent at $P$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}' }
+  solution: |
+    Let $P$ have $x$-coordinate $p$. The gradient of the chord is
+    $$\frac{e^{p + {{d}}} - e^p}{ {{d}} } = \frac{e^p\left(e^{ {{d}} } - 1\right)}{ {{d}} } = {{m}}.$$
+
+    The gradient of the tangent at $P$ is $e^p$, so solve for $e^p$ directly:
+    $$e^p = \frac{ {{m}} \times {{d}} }{e^{ {{d}} } - 1} = \frac{ {{n}} }{e^{ {{d}} } - 1} \approx {{v}}.$$
+  verify: |
+    def answers(d, m, **rest):
+        p = symbols("p", real=True)
+        D = Rational(d)
+        root = nsolve(exp(p + D) - exp(p) - m*D, p, 2, prec=30)
+        return {"a": exp(root).evalf(25)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.further-differentiation.exponential-derivatives.crossing-at-right-angles
+  title: "Two Exponential Curves That Cross at Right Angles"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { a: 2, a2: 4, k: '\frac{1}{4}', y: '\frac{1}{2}' }
+    - { a: 3, a2: 9, k: '\frac{1}{9}', y: '\frac{1}{3}' }
+    - { a: 5, a2: 25, k: '\frac{1}{25}', y: '\frac{1}{5}' }
+  stem: |
+    The graphs of $y = e^{ {{a}}x}$ and $y = ce^{-{{a}}x}$, where $c > 0$, cross at right angles. Find the exact values of $c$ and the $y$-coordinate of the crossing point.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '{{y}}', form: [exact] }
+  solution: |
+    At right angles, the product of the gradients is $-1$. The gradients are ${{a}}e^{ {{a}}x}$ and $-{{a}}ce^{-{{a}}x}$, so
+    $${{a}}e^{ {{a}}x} \times \left(-{{a}}ce^{-{{a}}x}\right) = -1.$$
+
+    The exponentials multiply to $e^0 = 1$, which leaves $-{{a2}}c = -1$. So $c = {{k}}$.
+
+    Where the curves cross, both heights are $y$. Their product is $e^{ {{a}}x} \times ce^{-{{a}}x} = c$, so $y^2 = {{k}}$. The height is positive, so $y = {{y}}$.
+  verify: |
+    def answers(a, **rest):
+        u, c = symbols("u c", positive=True)   # u = e^(ax) at the crossing point
+        x = symbols("x", real=True)
+        g1 = diff(exp(a*x), x)
+        g2 = diff(c*exp(-a*x), x)
+        prod = simplify(g1*g2)
+        s = solve([Eq(u, c/u), Eq(prod, -1)], [u, c], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][c], "b": s[0][u]}
+
+- id: meth.further-differentiation.exponential-derivatives.triangle-under-tangent
+  title: "The Triangle Under a Tangent"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { q: 3, ar: 6, y: '4', g: '\frac{4}{3}' }
+    - { q: 5, ar: 20, y: '8', g: '\frac{8}{5}' }
+    - { q: 4, ar: 18, y: '9', g: '\frac{9}{4}' }
+  stem: |
+    $P$ is a point on the graph of $y = e^{\frac{x}{ {{q}} }}$. The tangent at $P$, the vertical line through $P$ and the $x$-axis enclose a triangle with area {{ar}}. Find the gradient of the tangent at $P$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{g}}', form: [exact] }
+  solution: |
+    Let $P$ have height $y$. Since $\dfrac{d}{dx}\left(e^{\frac{x}{ {{q}} }}\right) = \dfrac{1}{ {{q}} }e^{\frac{x}{ {{q}} }}$, the gradient at $P$ is $\dfrac{y}{ {{q}} }$.
+
+    The triangle has a right angle on the $x$-axis below $P$. Its height is $y$, and its base $b$ satisfies
+    $$\text{gradient} = \frac{y}{b} = \frac{y}{ {{q}} }, \qquad \text{so} \qquad b = {{q}}.$$
+
+    The base is ${{q}}$ wherever $P$ is. The area is $\dfrac{1}{2} \times {{q}} \times y = {{ar}}$, so $y = {{y}}$.
+
+    The gradient is $\dfrac{y}{ {{q}} } = {{g}}$.
+  verify: |
+    def answers(q, ar, y, g):
+        p, X = symbols("p X", real=True)
+        f = exp(X/q)
+        fp = diff(f, X).subs(X, p)
+        meets = p - f.subs(X, p)/fp
+        area = simplify((p - meets)*f.subs(X, p)/2)
+        s = solve(Eq(area, ar), p)
+        assert len(s) == 1
+        return {"a": simplify(fp.subs(p, s[0]))}
+
+- id: meth.further-differentiation.exponential-derivatives.lines-that-miss-the-curve
+  title: "Lines Through the Origin That Miss y = eˣ"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The line $y = mx$ passes through the origin.
+  parts:
+    - id: a
+      prompt: Find the exact value of $m$ for which the line is a tangent to $y = e^x$.
+      rating: 1470
+      answer: { type: numeric, key: 'e', form: [exact] }
+    - id: b
+      prompt: Find every value of $m$ for which the line never meets $y = e^x$.
+      rating: 1600
+      answer: { type: interval, variable: m, key: '[0, e)' }
+  solution: |
+    **(a)** Suppose the line touches the curve at $x = a$. The heights are equal, so $ma = e^a$. The gradients are equal, so $m = e^a$.
+
+    Together, $e^a \times a = e^a$. Since $e^a \ne 0$, $a = 1$ and $m = e$.
+
+    **(b)** Turn the line about the origin, and look at each kind of gradient.
+    - **$m < 0$:** to the left of the $y$-axis, the line rises without limit as $x$ decreases, while the curve falls toward 0. At $x = 0$ the line is below the curve. So they cross.
+    - **$m = 0$:** the line is the $x$-axis. The curve is always above it, so they never meet.
+    - **$m > 0$:** where $x \le 0$, the line is on or below the $x$-axis, so it can only meet the curve where $x > 0$. There, the tangent $y = ex$ touches the curve at $(1, e)$ and the curve is above it everywhere else. A less steep line lies below the tangent for $x > 0$, so it misses the curve. A steeper line is above the curve at $x = 1$ and below it at $x = 0$, so it crosses.
+
+    The line never meets the curve when $0 \le m < e$.
+  verify: |
+    def answers():
+        x, m = symbols("x m", real=True)
+        # Tangent from the origin: e^a = a e^a.
+        a = solve(Eq(exp(x), x*exp(x)), x)
+        assert a == [1]
+        # e^x/x for x > 0 has least value e^a/a; for x < 0 it takes every negative value.
+        g = lambda t: math_exp(t)/t
+        from math import exp as math_exp
+        assert min(g(k/1000) for k in range(1, 8000)) >= g(1.0) - 1e-12
+        assert g(-1e-6) < -1e5 and -1e-6 < g(-20.0) < 0
+        return {"a": exp(a[0]), "b": r"[0, e)"}
+
+- id: meth.further-differentiation.exponential-derivatives.limit-of-a-product
+  title: "The Limits for Two Bases and Their Product"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1660
+  responseSkills: { reasoning: 1650, proof: 1650, clarity: 1610 }
+  stem: |
+    For each positive number $a$, let $L(a) = \displaystyle\lim_{h \to 0} \frac{a^h - 1}{h}$. You may assume that this limit exists for every positive $a$.
+  parts:
+    - id: a
+      prompt: Prove that $L(ab) = L(a) + L(b)$ for all positive numbers $a$ and $b$.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: split, description: "Rewrites the quotient for ab so that the quotients for a and b both appear (e.g. a^h b^h − 1 = a^h(b^h − 1) + (a^h − 1))", points: 2, dimension: reasoning }
+          - { id: limit, description: "Takes the limit of each piece, including a^h → 1 where it is used", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, keeping the limit until the last step", points: 1, dimension: clarity }
+    - id: b
+      prompt: Deduce that $L\left(\dfrac{1}{a}\right) = -L(a)$, and explain what this says about the graphs of $y = a^x$ and $y = \left(\dfrac{1}{a}\right)^x$.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: one, description: "Uses the result of part a with a product equal to 1 (e.g. b = 1/a)", points: 1, dimension: reasoning }
+          - { id: l-one, description: "Shows L(1) = 0, since 1^h − 1 = 0", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that the gradients of the two graphs at x = 0 are opposite in sign and equal in size (e.g. because they are reflections in the y-axis)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Since $(ab)^h = a^h b^h$, we want to split $a^h b^h - 1$ into pieces that contain $b^h - 1$ and $a^h - 1$. Subtract and add $a^h$:
+    $$a^h b^h - 1 = a^h b^h - a^h + a^h - 1 = a^h\left(b^h - 1\right) + \left(a^h - 1\right).$$
+
+    Divide by $h$:
+    $$\frac{(ab)^h - 1}{h} = a^h \times \frac{b^h - 1}{h} + \frac{a^h - 1}{h}.$$
+
+    Let $h \to 0$. Then $a^h \to a^0 = 1$, the first fraction approaches $L(b)$ and the second approaches $L(a)$. So
+    $$L(ab) = 1 \times L(b) + L(a) = L(a) + L(b).$$
+
+    **(b)** Take $b = \dfrac{1}{a}$, so that $ab = 1$. Then $L(a) + L\left(\dfrac{1}{a}\right) = L(1)$.
+
+    For every $h$, $1^h - 1 = 0$, so $L(1) = 0$. Therefore $L\left(\dfrac{1}{a}\right) = -L(a)$.
+
+    $L(a)$ is the gradient of $y = a^x$ at $x = 0$. So where the two graphs cross, at $(0, 1)$, one is exactly as steep as the other but slopes the opposite way. This fits the picture: each graph is the reflection of the other in the $y$-axis.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.further-differentiation.exponential-derivatives.base-that-touches-a-line
+  title: "The Exponential Curve That Touches y = x"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    For exactly one base $a > 1$, the graph of $y = a^x$ touches the line $y = x$ without crossing it. Find the exact value of $a$ and the point where they touch.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: 'e^{\frac{1}{e}}', form: [exact] }
+    - id: b
+      prompt: The $x$-coordinate of the point
+      answer: { type: numeric, key: 'e', form: [exact] }
+  solution: |
+    We can't differentiate $a^x$ directly, but we can write it with base $e$. Let $a = e^k$, so $y = e^{kx}$ and $\dfrac{dy}{dx} = ke^{kx}$.
+
+    Suppose the graph touches $y = x$ at $x = p$.
+    - Equal heights: $e^{kp} = p$.
+    - Equal gradients: $ke^{kp} = 1$.
+
+    Put the first into the second: $kp = 1$. Now the first equation says $e^{1} = p$, so $p = e$ and $k = \dfrac{1}{e}$.
+
+    So $a = e^{\frac{1}{e}}$, which is about 1.44, and they touch at $(e, e)$.
+  verify: |
+    def answers():
+        # Solve the two touching conditions numerically, then compare with the closed forms.
+        k, p = symbols("k p")
+        s = nsolve([exp(k*p) - p, k*exp(k*p) - 1], [k, p], [0.4, 2.5], prec=30)
+        return {"a": exp(s[0]).evalf(25), "b": s[1].evalf(25)}
+
+- id: meth.further-differentiation.exponential-derivatives.derivative-from-an-addition-rule
+  title: "A Derivative From an Addition Rule"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    A function $f$ is differentiable at every real number, and
+    $$f(x + y) = e^y f(x) + e^x f(y)$$
+    for all real $x$ and $y$. Also, $f'(0) = 2$ and $f(3) = 6e^3$. Find the exact value of $f'(3)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8e^3', form: [exact] }
+  solution: |
+    We have no formula for $f$, so use the definition of the derivative. The rule tells us how to expand $f(x + h)$.
+
+    **First find $f(0)$.** Put $x = y = 0$: $f(0) = f(0) + f(0)$, so $f(0) = 0$. This means that
+    $$f'(0) = \lim_{h \to 0} \frac{f(0 + h) - f(0)}{h} = \lim_{h \to 0} \frac{f(h)}{h} = 2.$$
+
+    **Now differentiate at any $x$.** With $y = h$ in the rule,
+    $$\frac{f(x + h) - f(x)}{h} = \frac{e^h f(x) + e^x f(h) - f(x)}{h} = f(x) \times \frac{e^h - 1}{h} + e^x \times \frac{f(h)}{h}.$$
+
+    As $h \to 0$, the first fraction approaches 1 and the second approaches 2. So
+    $$f'(x) = f(x) + 2e^x.$$
+
+    At $x = 3$: $f'(3) = 6e^3 + 2e^3 = 8e^3$.
+  verify: |
+    def answers():
+        # A function that satisfies every condition: f(x) = 2x e^x. Check each one, then differentiate it.
+        x, y = symbols("x y", real=True)
+        f = lambda t: 2*t*exp(t)
+        assert simplify(expand(f(x + y) - exp(y)*f(x) - exp(x)*f(y), power_exp=True)) == 0
+        assert diff(f(x), x).subs(x, 0) == 2 and simplify(f(3) - 6*exp(3)) == 0
+        return {"a": simplify(diff(f(x), x).subs(x, 3))}
+
+- id: meth.further-differentiation.exponential-derivatives.trapping-e
+  title: "Trapping e Between Two Powers"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    This question shows that $e$ lies between two numbers you can work out by multiplication alone.
+  parts:
+    - id: a
+      prompt: Prove that $e^x > 1 + x$ for every real number $x$ except 0.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: difference, description: "Turns the claim into one about a single function (e.g. g(x) = e^x − 1 − x is positive except at 0), or compares the curve with its tangent at x = 0", points: 1, dimension: proof }
+          - { id: signs, description: "Finds the sign of the derivative e^x − 1 on each side of 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that g decreases before 0 and increases after it, so g(x) > g(0) = 0 for x ≠ 0", points: 1, dimension: proof }
+          - { id: clear-a, description: "Clearly set out, covering both x < 0 and x > 0", points: 1, dimension: clarity }
+    - id: b
+      prompt: Hence prove that $\left(1 + \dfrac{1}{n}\right)^n < e < \left(1 + \dfrac{1}{n}\right)^{n+1}$ for every positive integer $n$.
+      marks: 5
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: lower, description: "Chooses a value of x that gives the left inequality (e.g. x = 1/n, then raises both sides to the power n)", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses a negative value of x that leads to the right inequality (e.g. x = −1/(n + 1))", points: 2, dimension: reasoning }
+          - { id: upper, description: "Rewrites the result to reach e < (1 + 1/n)^(n + 1) (e.g. using 1 − 1/(n + 1) = n/(n + 1) and taking reciprocals)", points: 1, dimension: proof }
+          - { id: positive, description: "Notes that the numbers are positive where both sides are raised to a power or turned upside down", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $g(x) = e^x - 1 - x$. We show that $g(x) > 0$ unless $x = 0$.
+
+    $g'(x) = e^x - 1$. Since $e^x$ increases and $e^0 = 1$:
+    - for $x < 0$, $e^x < 1$ and $g'(x) < 0$, so $g$ is decreasing;
+    - for $x > 0$, $e^x > 1$ and $g'(x) > 0$, so $g$ is increasing.
+
+    So $g$ falls until $x = 0$ and rises after it. Its value everywhere else is greater than $g(0) = e^0 - 1 - 0 = 0$. So $e^x > 1 + x$ for $x \ne 0$.
+
+    **(b) The left side.** Put $x = \dfrac{1}{n}$ in part (a): $e^{\frac{1}{n}} > 1 + \dfrac{1}{n}$. Both sides are positive, so raising them to the power $n$ keeps the inequality:
+    $$e > \left(1 + \frac{1}{n}\right)^n.$$
+
+    **The right side.** We need $e$ to be *smaller* than something. A negative $x$ does this, because it puts $e$ on the bottom of a fraction. Put $x = -\dfrac{1}{n + 1}$:
+    $$e^{-\frac{1}{n + 1}} > 1 - \frac{1}{n + 1} = \frac{n}{n + 1}.$$
+
+    Both sides are positive, so turning them upside down reverses the inequality:
+    $$e^{\frac{1}{n + 1}} < \frac{n + 1}{n} = 1 + \frac{1}{n}.$$
+
+    Raise both sides to the power $n + 1$:
+    $$e < \left(1 + \frac{1}{n}\right)^{n + 1}.$$
