@@ -1,0 +1,553 @@
+# Section Challenge: Functions and graphs (1.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: meth.functions.ch.middles-of-parallel-chords
+  title: "The Middles of Parallel Chords"
+  pool: challenge
+  skills: { primary: meth.functions.quadratic-graphs, secondary: [meth.functions.linear] }
+  subsection: "General form"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1560, synthesis: 1550 }
+  stem: |
+    A chord of a curve is a line segment that joins two different points on it. Many chords of the parabola $y = ax^2 + bx + c$ are drawn, all with the same gradient $m$.
+  parts:
+    - id: a
+      prompt: Prove that the midpoints of all these chords lie on one vertical line.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: gradient, description: "Writes the gradient of a chord in terms of the x-coordinates of its ends", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Divides by the difference of the x-coordinates (e.g. to get m = a(p + q) + b)", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Finds the x-coordinate of the midpoint in terms of a, b and m only", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is the same for every chord with this gradient", points: 1, dimension: proof }
+  solution: |
+    Let the ends of a chord have $x$-coordinates $p$ and $q$, with $p \ne q$. Its gradient is
+    $$m = \frac{(ap^2 + bp + c) - (aq^2 + bq + c)}{p - q} = \frac{a(p - q)(p + q) + b(p - q)}{p - q} = a(p + q) + b.$$
+
+    So $p + q = \dfrac{m - b}{a}$. The $x$-coordinate of the midpoint is
+    $$\frac{p + q}{2} = \frac{m - b}{2a}.$$
+
+    This has no $p$ or $q$ in it, so it is the same for every chord with gradient $m$. All the midpoints lie on the vertical line $x = \dfrac{m - b}{2a}$.
+
+- id: meth.functions.ch.cake-with-a-hole
+  title: "One Cut Through a Cake With a Hole"
+  pool: challenge
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580 }
+  stem: |
+    A rectangular cake has corners at $(0, 0)$, $(12, 0)$, $(12, 8)$ and $(0, 8)$. Someone has already cut out and eaten a rectangular piece with corners at $(2, 4)$, $(6, 4)$, $(6, 6)$ and $(2, 6)$.
+
+    ```diagram
+    view: [-1, 13, -1, 9]
+    width: 320
+    axes: { x: x, y: y, ticks: [2, 2] }
+    alt: "A large rectangle 12 wide and 8 high, with a small rectangular hole from x = 2 to x = 6 and y = 4 to y = 6"
+    points: { A: [0, 0], B: [12, 0], C: [12, 8], D: [0, 8], P: [2, 4], Q: [6, 4], R: [6, 6], S: [2, 6] }
+    draw:
+      - { type: polygon, points: [A, B, C, D] }
+      - { type: polygon, points: [P, Q, R, S], fill: true }
+    ```
+
+    One straight cut divides what is left into two equal areas. The line of the cut also divides the hole into two equal areas. Find the equation of the line of the cut.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'x + 2y = 14', vars: { x: {}, y: {} } }
+  solution: |
+    Turn a rectangle through $180°$ about its center, and it lands on itself. A line through the center lands on itself too, and the two pieces swap places. So **every** line through the center of a rectangle divides it into two equal areas.
+
+    A line that doesn't pass through the center is parallel to one that does. One of its pieces is larger than half and the other is smaller. So only lines through the center work.
+
+    The cut divides the hole equally, and what is left equally. So it divides the whole rectangle equally too. It must pass through both centers:
+
+    - the center of the cake, $(6, 4)$
+    - the center of the hole, $(4, 5)$.
+
+    The gradient is $\dfrac{4 - 5}{6 - 4} = -\dfrac{1}{2}$. So $y - 4 = -\dfrac{1}{2}(x - 6)$, or $x + 2y = 14$.
+  verify: |
+    def answers():
+        x, y, m = symbols("x y m")
+        # area under the cut through (6, 4) inside each rectangle; the hole must be halved as well
+        cut = lambda t: 4 + m * (t - 6)
+        s = solve(integrate(cut(x) - 4, (x, 2, 6)) - 4, m)[0]
+        f = lambda t: cut(t).subs(m, s)
+        assert all(4 <= f(t) <= 6 for t in (2, 6)) and all(0 <= f(t) <= 8 for t in (0, 12))
+        assert integrate(f(x), (x, 0, 12)) == 48
+        return {"a": Eq(y, expand(f(x)))}
+
+- id: meth.functions.ch.four-numbers-in-a-row
+  title: "Four Brackets, One Step Apart"
+  pool: challenge
+  skills: { primary: meth.functions.quadratic-equations, secondary: [meth.functions.polynomials] }
+  subsection: "Solving by factorizing"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  stem: |
+    Find every real solution of
+    $$x(x + 1)(x + 2)(x + 3) = 120.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['2', '-5'] }
+  solution: |
+    Expanding gives a polynomial of degree 4. Instead, multiply the outside pair and the inside pair:
+    $$x(x + 3) = x^2 + 3x \qquad \text{and} \qquad (x + 1)(x + 2) = x^2 + 3x + 2.$$
+
+    They differ by 2. Let $u = x^2 + 3x$:
+    $$u(u + 2) = 120, \qquad u^2 + 2u - 120 = 0, \qquad (u + 12)(u - 10) = 0.$$
+
+    - $u = 10$: $x^2 + 3x - 10 = (x + 5)(x - 2) = 0$, so $x = 2$ or $x = -5$.
+    - $u = -12$: $x^2 + 3x + 12 = 0$ has the discriminant $9 - 48 < 0$, so there are no real solutions.
+
+    So $x = 2$ or $x = -5$. Check: $2 \times 3 \times 4 \times 5 = 120$, and $(-5)(-4)(-3)(-2) = 120$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": real_roots(Poly(expand(x * (x + 1) * (x + 2) * (x + 3) - 120), x))}
+
+- id: meth.functions.ch.two-hundred-values
+  title: "Two Hundred Values Added at Once"
+  pool: challenge
+  skills: { primary: meth.functions.hyperbolas-powers, secondary: [meth.functions.transformations] }
+  subsection: "Hyperbolas and their asymptotes"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1620, synthesis: 1600 }
+  stem: |
+    Let $f(x) = \dfrac{2x + 1}{x - 3}$. Find the exact value of
+    $$f(-97) + f(-96) + f(-95) + \cdots + f(102) + f(103),$$
+    where $x$ takes every integer value from $-97$ to $103$ except 3.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '400', form: [exact] }
+  solution: |
+    Write $2x + 1$ as $2(x - 3) + 7$. Then
+    $$f(x) = \frac{2(x - 3) + 7}{x - 3} = 2 + \frac{7}{x - 3}.$$
+
+    This is the hyperbola $y = \dfrac{7}{x}$ moved 3 to the right and 2 up. The hyperbola $y = \dfrac{7}{x}$ has opposite values at $t$ and $-t$. So take the values of $f$ in pairs, at the same distance on each side of 3:
+    $$f(3 + t) + f(3 - t) = 2 + \frac{7}{t} + 2 - \frac{7}{t} = 4.$$
+
+    The list goes from $3 - 100$ to $3 + 100$, without 3 itself. So there are 100 pairs, for $t = 1, 2, \ldots, 100$, and the sum is $100 \times 4 = 400$.
+  verify: |
+    def answers():
+        return {"a": sum(Rational(2 * n + 1, n - 3) for n in range(-97, 104) if n != 3)}
+
+- id: meth.functions.ch.circles-that-touch-three-lines
+  title: "Circles That Touch Three Lines"
+  pool: challenge
+  skills: { primary: meth.functions.circles, secondary: [meth.functions.linear] }
+  subsection: "Center and radius"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, synthesis: 1620 }
+  stem: |
+    A circle touches the $x$-axis, the $y$-axis and the line $3x + 4y = 12$, without crossing any of them. Its center has two positive coordinates. Find every possible radius.
+
+    (The radius to the point where a circle touches a line is perpendicular to the line.)
+  parts:
+    - id: a
+      answer: { type: set, key: ['1', '6'] }
+  solution: |
+    Let the radius be $r$. The circle touches both axes and its center has positive coordinates, so the center is $(r, r)$.
+
+    Now find the distance from $(r, r)$ to the line. The line $3x + 4y = 12$ has gradient $-\dfrac{3}{4}$, so the perpendicular to it goes 3 across for every 4 up. A point on the perpendicular through $(r, r)$ is $(r + 3s, r + 4s)$ for some number $s$. It is on the line when
+    $$3(r + 3s) + 4(r + 4s) = 12, \qquad 25s = 12 - 7r.$$
+
+    Its distance from the center is $\sqrt{(3s)^2 + (4s)^2} = 5|s|$. This must be $r$, so $25|s| = 5r$, and
+    $$12 - 7r = 5r \qquad \text{or} \qquad 12 - 7r = -5r.$$
+
+    So $r = 1$ or $r = 6$. The small circle is inside the triangle made by the three lines, and the large one is on the other side of the sloping line.
+  verify: |
+    def answers():
+        x, r = symbols("x r", real=True)
+        # the line meets the circle once: zero discriminant
+        y = (12 - 3 * x) / 4
+        d = discriminant(expand((x - r)**2 + (y - r)**2 - r**2), x)
+        return {"a": [s for s in solve(d, r) if s > 0]}
+
+- id: meth.functions.ch.doing-it-twice-changes-nothing
+  title: "Functions Where a Second Time Changes Nothing"
+  pool: challenge
+  skills: { primary: meth.functions.functions, secondary: [meth.probability.combinations] }
+  subsection: "Functions as mappings and rules"
+  rating: 1680
+  responseSkills: { calculation: 1620, reasoning: 1680, synthesis: 1670 }
+  stem: |
+    A function $f$ has the domain $\{1, 2, 3, 4\}$, and each of its outputs is one of 1, 2, 3 and 4. For every $x$ in the domain, $f(f(x)) = f(x)$. How many different functions like this are there?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '41' }
+  solution: |
+    Call an input *fixed* if $f(x) = x$. The condition says that every output $f(x)$ is sent to itself, so every output is a fixed input. The other way around, if every input is sent to a fixed one, the condition is true.
+
+    So choose which inputs are fixed, then send each of the others to any fixed one. With $k$ fixed inputs there are $\dbinom{4}{k}$ choices for them, and $k$ choices for each of the other $4 - k$ inputs.
+
+    | $k$ | functions |
+    |---|---|
+    | 1 | $4 \times 1^3 = 4$ |
+    | 2 | $6 \times 2^2 = 24$ |
+    | 3 | $4 \times 3^1 = 12$ |
+    | 4 | $1$ |
+
+    ($k = 0$ is impossible, because the outputs have to be fixed inputs.) The total is $4 + 24 + 12 + 1 = 41$.
+  verify: |
+    from itertools import product
+    def answers():
+        return {"a": sum(1 for f in product(range(4), repeat=4) if all(f[f[x]] == f[x] for x in range(4)))}
+
+- id: meth.functions.ch.two-unit-fractions
+  title: "Two Fractions That Add to One Small Fraction"
+  pool: challenge
+  skills: { primary: meth.functions.hyperbolas-powers, secondary: [meth.functions.polynomials] }
+  subsection: "Hyperbolas and their asymptotes"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1700, synthesis: 1680 }
+  variants:
+    - { n: 12, s: 144, d: '1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, 72, 144', c: 15 }
+    - { n: 10, s: 100, d: '1, 2, 4, 5, 10, 20, 25, 50, 100', c: 9 }
+    - { n: 14, s: 196, d: '1, 2, 4, 7, 14, 28, 49, 98, 196', c: 9 }
+  stem: |
+    How many pairs $(x, y)$ of positive integers satisfy
+    $$\frac{1}{x} + \frac{1}{y} = \frac{1}{ {{n}} }?$$
+    Count $(x, y)$ and $(y, x)$ as different pairs if $x \ne y$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Multiply both sides by ${{n}}xy$ and move everything to one side:
+    $${{n}}y + {{n}}x = xy, \qquad xy - {{n}}x - {{n}}y = 0.$$
+
+    The left side is almost a product of two brackets. Add ${{s}}$ to both sides:
+    $$(x - {{n}})(y - {{n}}) = {{s}}.$$
+
+    So the graph is a hyperbola with its center moved to $({{n}}, {{n}})$, and we want its points with positive integer coordinates.
+
+    $x - {{n}}$ and $y - {{n}}$ are integers that multiply to {{s}}. If both were negative, one of them would be $-{{n}}$ or less, because their product is ${{n}}^2$. Then $x$ or $y$ wouldn't be positive. So both are positive.
+
+    For each positive factor of {{s}}, let $x - {{n}}$ be that factor, and $y - {{n}}$ is then fixed. The factors are
+    $${{d}}.$$
+
+    There are {{c}} of them, so there are {{c}} pairs.
+  verify: |
+    def answers(n, **z):
+        return {"a": sum(1 for x in range(n + 1, n * n + n + 1) if (n * x) % (x - n) == 0)}
+
+- id: meth.functions.ch.two-mirror-lines
+  title: "A Graph With Two Mirror Lines"
+  pool: challenge
+  skills: { primary: meth.functions.transformations, secondary: [meth.functions.functions] }
+  subsection: "Horizontal translations"
+  rating: 1730
+  responseSkills: { calculation: 1670, reasoning: 1720, proof: 1730, synthesis: 1720 }
+  stem: |
+    The function $f$ is defined for all real numbers, and its graph is symmetrical about the line $x = 3$ and also about the line $x = 8$.
+  parts:
+    - id: a
+      prompt: Prove that moving the graph 10 units to the right doesn't change it.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: mirror, description: "Writes a mirror line as an equation (e.g. f(6 − x) = f(x))", points: 1, dimension: reasoning }
+          - { id: both, description: "Does this for both lines", points: 1, dimension: reasoning }
+          - { id: combine, description: "Uses one after the other to link f(x) with f(x + 10) or f(x − 10)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "States that this holds for every x, so the graph moved 10 units to the right is the same graph", points: 1, dimension: proof }
+    - id: b
+      prompt: For $3 \le x \le 8$, $f(x) = 2x$. Find $f(100)$.
+      rating: 1690
+      answer: { type: numeric, key: '12' }
+  solution: |
+    **(a)** The mirror image of $x$ in the line $x = 3$ is the point the same distance on the other side: $3 - (x - 3) = 6 - x$. So the first symmetry says that
+    $$f(6 - x) = f(x) \text{ for every } x.$$
+
+    In the same way, the second says that $f(16 - x) = f(x)$ for every $x$.
+
+    Use the second with $x$, then the first with $16 - x$:
+    $$f(x) = f(16 - x) = f(6 - (16 - x)) = f(x - 10).$$
+
+    The graph of $y = f(x - 10)$ is the graph of $y = f(x)$ moved 10 units to the right. Since $f(x - 10) = f(x)$ for every $x$, it is the same graph.
+
+    **(b)** By (a), we can take away 10 as often as we like: $f(100) = f(10)$. The mirror line $x = 8$ gives $f(10) = f(6)$. And 6 is between 3 and 8, so $f(6) = 12$.
+  verify: |
+    def answers():
+        t = 100
+        while not 3 <= t <= 8:
+            # reflect toward the interval in the nearer mirror
+            t = 16 - t if t > 8 else 6 - t
+        return {"b": 2 * t}
+
+- id: meth.functions.ch.circle-meets-parabola
+  title: "Four Points on a Circle and a Parabola"
+  pool: challenge
+  skills: { primary: meth.functions.circles, secondary: [meth.functions.polynomials] }
+  subsection: "Completing the square for circles"
+  rating: 1750
+  responseSkills: { calculation: 1690, reasoning: 1740, proof: 1750, synthesis: 1740 }
+  stem: |
+    A circle meets the parabola $y = x^2$ at four different points, with $x$-coordinates $p$, $q$, $r$ and $s$.
+  parts:
+    - id: a
+      prompt: Prove that $p + q + r + s = 0$.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: substitute, description: "Puts y = x² into the general equation of a circle to get a polynomial equation of degree 4", points: 1, dimension: reasoning }
+          - { id: missing, description: "Notices that it has no x³ term", points: 1, dimension: reasoning }
+          - { id: factors, description: "Writes the polynomial as (x − p)(x − q)(x − r)(x − s), with a reason", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the coefficients of x³ to conclude", points: 1, dimension: proof }
+    - id: b
+      prompt: A circle passes through $(1, 1)$, $(2, 4)$ and $(3, 9)$. Find the $x$-coordinate of the fourth point where it meets the parabola.
+      rating: 1600
+      answer: { type: numeric, key: '-6' }
+  solution: |
+    **(a)** Expanding $(x - h)^2 + (y - k)^2 = R^2$ gives an equation of the form
+    $$x^2 + y^2 + ax + by + c = 0.$$
+
+    On the parabola $y = x^2$, so at a common point
+    $$x^2 + x^4 + ax + bx^2 + c = 0, \qquad x^4 + (1 + b)x^2 + ax + c = 0.$$
+
+    This polynomial has degree 4, and $p$, $q$, $r$ and $s$ are four different zeros. So it has the factors $x - p$, $x - q$, $x - r$ and $x - s$, and its leading coefficient is 1:
+    $$x^4 + (1 + b)x^2 + ax + c = (x - p)(x - q)(x - r)(x - s).$$
+
+    On the right, an $x^3$ term comes from taking $x$ from three brackets and the number from the fourth. So its coefficient is $-(p + q + r + s)$. On the left there is no $x^3$ term. Therefore $p + q + r + s = 0$.
+
+    **(b)** The four $x$-coordinates add to 0, so the fourth is $-(1 + 2 + 3) = -6$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c")
+        g = lambda t: t**2 + t**4 + a * t + b * t**2 + c
+        s = solve([g(1), g(2), g(3)], [a, b, c])
+        r = [t for t in roots(Poly(g(x).subs(s), x)) if t not in (1, 2, 3)]
+        return {"b": r[0]}
+
+- id: meth.functions.ch.a-rule-that-goes-around
+  title: "A Rule That Goes Around in a Circle"
+  pool: challenge
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1760
+  responseSkills: { calculation: 1700, reasoning: 1760, synthesis: 1740 }
+  stem: |
+    A function $f$ is defined for every real number except 0 and 1, and for all of these numbers
+    $$f(x) + f\left(\frac{1}{1 - x}\right) = x.$$
+    Find the exact value of $f(2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{7}{4}', form: [exact] }
+  solution: |
+    Put $x = 2$. Since $\dfrac{1}{1 - 2} = -1$, this gives $f(2) + f(-1) = 2$. There is a new unknown, $f(-1)$, so put $x = -1$ next, and so on:
+
+    - $x = 2$: $f(2) + f(-1) = 2$
+    - $x = -1$: $\dfrac{1}{1 - (-1)} = \dfrac{1}{2}$, so $f(-1) + f\left(\dfrac{1}{2}\right) = -1$
+    - $x = \dfrac{1}{2}$: $\dfrac{1}{1 - \frac{1}{2}} = 2$, so $f\left(\dfrac{1}{2}\right) + f(2) = \dfrac{1}{2}$.
+
+    The inputs have come back to 2, so we have three equations for three unknowns. Add the first and the third, then subtract the second:
+    $$2f(2) = 2 + \frac{1}{2} - (-1) = \frac{7}{2}, \qquad f(2) = \frac{7}{4}.$$
+  verify: |
+    def answers():
+        u = {}
+        name = lambda t: u.setdefault(t, Symbol("f%d" % len(u)))
+        eqs, t = [], Rational(2)
+        for _ in range(3):
+            n = 1 / (1 - t)
+            eqs.append(name(t) + name(n) - t)
+            t = n
+        return {"a": solve(eqs, list(u.values()))[u[Rational(2)]]}
+
+- id: meth.functions.ch.cubic-that-looks-like-one-over-n
+  title: "A Cubic That Copies a Hyperbola Four Times"
+  pool: challenge
+  skills: { primary: meth.functions.polynomials, secondary: [meth.functions.hyperbolas-powers] }
+  subsection: "Factorizing cubics"
+  rating: 1780
+  responseSkills: { calculation: 1720, reasoning: 1780, synthesis: 1760 }
+  stem: |
+    $P(x)$ is a polynomial of degree 3. Its graph meets the hyperbola $y = \dfrac{1}{x}$ at the points where $x = 1$, $2$, $3$ and $4$. Without finding the coefficients of $P(x)$, find the exact value of $P(6)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-\frac{2}{3}', form: [exact] }
+  solution: |
+    We know that $P(n) = \dfrac{1}{n}$ for $n = 1, 2, 3, 4$. A polynomial can't equal $\dfrac{1}{x}$ everywhere, so multiply by $x$ to get rid of the fraction. Let
+    $$Q(x) = xP(x) - 1.$$
+
+    This is a polynomial of degree 4, and $Q(1) = Q(2) = Q(3) = Q(4) = 0$. So all its factors are known, apart from a number $k$:
+    $$xP(x) - 1 = k(x - 1)(x - 2)(x - 3)(x - 4).$$
+
+    To find $k$, choose a value of $x$ where we know the left side. At $x = 0$ the left side is $-1$, whatever $P(0)$ is:
+    $$-1 = k \times (-1)(-2)(-3)(-4) = 24k, \qquad k = -\frac{1}{24}.$$
+
+    At $x = 6$:
+    $$6P(6) - 1 = -\frac{1}{24} \times 5 \times 4 \times 3 \times 2 = -5, \qquad P(6) = -\frac{4}{6} = -\frac{2}{3}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        p = interpolate([(n, Rational(1, n)) for n in range(1, 5)], x)
+        assert degree(p, x) == 3
+        return {"a": p.subs(x, 6)}
+
+- id: meth.functions.ch.three-times-one-never-zero
+  title: "Equal to 1 Three Times, Never 0"
+  pool: challenge
+  skills: { primary: meth.functions.polynomials, secondary: [meth.functions.functions] }
+  subsection: "Factorizing cubics"
+  rating: 1850
+  responseSkills: { reasoning: 1840, proof: 1850, synthesis: 1840 }
+  stem: |
+    $P(x) = kx^3 + lx^2 + mx + n$, where $k$, $l$, $m$ and $n$ are integers and $k \ne 0$. There are three different integers $a$, $b$ and $c$ with $P(a) = P(b) = P(c) = 1$.
+  parts:
+    - id: a
+      prompt: Prove that $P(x) = 0$ has no integer solutions.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: shift, description: "Looks at P(x) − 1, which has the zeros a, b and c", points: 1, dimension: reasoning }
+          - { id: factor, description: "Writes P(x) − 1 = k(x − a)(x − b)(x − c), with k an integer", points: 1, dimension: reasoning }
+          - { id: suppose, description: "Supposes that P has an integer zero and substitutes it, to get a product of integers equal to −1", points: 1, dimension: proof }
+          - { id: units, description: "Deduces that each factor is 1 or −1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses that the three brackets are all different to reach a contradiction", points: 1, dimension: proof }
+  solution: |
+    The polynomial $P(x) - 1$ has degree 3 and is 0 at $a$, $b$ and $c$. So it has the factors $x - a$, $x - b$ and $x - c$. Its leading coefficient is $k$, so
+    $$P(x) - 1 = k(x - a)(x - b)(x - c).$$
+
+    Suppose that $P(t) = 0$ for some integer $t$. Put $x = t$:
+    $$-1 = k(t - a)(t - b)(t - c).$$
+
+    All four numbers on the right are integers, and they multiply to $-1$. So each of them is 1 or $-1$.
+
+    But $a$, $b$ and $c$ are different, so $t - a$, $t - b$ and $t - c$ are three different numbers. There are only two numbers to choose from, 1 and $-1$, so two of them must be equal. This is a contradiction.
+
+    So there is no integer $t$ with $P(t) = 0$.
+
+- id: meth.functions.ch.half-of-plus-one
+  title: "Can a Function Be Half of Adding 1?"
+  pool: challenge
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1860
+  responseSkills: { reasoning: 1850, proof: 1860, clarity: 1810 }
+  stem: |
+    Doing "add $\dfrac{1}{2}$" twice is the same as adding 1. So for real numbers there is a function $f$ with $f(f(x)) = x + 1$ for every $x$.
+  parts:
+    - id: a
+      prompt: |
+        Now let the domain be the integers, and let every output be an integer too. Prove that there is no function $f$ with $f(f(n)) = n + 1$ for every integer $n$.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: thrice, description: "Applies f three times in a row and works it out in two ways (e.g. f(f(f(n))))", points: 2, dimension: reasoning }
+          - { id: step, description: "Deduces that f(n + 1) = f(n) + 1 for every n", points: 1, dimension: reasoning }
+          - { id: rule, description: "Deduces clearly that f(n) = n + c for a constant integer c", points: 1, dimension: clarity }
+          - { id: conclude, description: "Shows that this would need c = 1/2, a contradiction", points: 1, dimension: proof }
+  solution: |
+    Suppose that there is such a function. We know what $f$ does twice. Look at what it does **three** times, $f(f(f(n)))$, in two ways.
+
+    - The inner two first: $f(f(n)) = n + 1$, so $f(f(f(n))) = f(n + 1)$.
+    - The outer two first: $f(f(m)) = m + 1$ is true for every integer $m$. With $m = f(n)$, this gives $f(f(f(n))) = f(n) + 1$.
+
+    So for every integer $n$,
+    $$f(n + 1) = f(n) + 1.$$
+
+    When the input goes up by 1, the output goes up by 1, and when the input goes down by 1, the output goes down by 1. Let $c = f(0)$, which is an integer. Step by step from 0 in both directions, $f(n) = n + c$ for every integer $n$.
+
+    Now do this twice:
+    $$f(f(n)) = (n + c) + c = n + 2c.$$
+
+    It has to be $n + 1$, so $2c = 1$ and $c = \dfrac{1}{2}$. But $c$ is an integer. This is a contradiction, so there is no such function.
+
+- id: meth.functions.ch.inequality-from-a-hidden-parabola
+  title: "An Inequality With a Parabola Behind It"
+  pool: challenge
+  skills: { primary: meth.functions.quadratic-equations, secondary: [meth.functions.quadratic-graphs] }
+  subsection: "The discriminant"
+  rating: 1890
+  responseSkills: { reasoning: 1880, proof: 1890, synthesis: 1880 }
+  stem: |
+    $a$, $b$ and $c$ are real numbers with $a \ne 0$ and
+    $$(a + c)(a + b + c) < 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $(b - c)^2 > 4a(a + b + c)$.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: see, description: "Sees that the result is about a discriminant, and names a suitable quadratic (e.g. ax² + (b − c)x + (a + b + c))", points: 2, dimension: reasoning }
+          - { id: values, description: "Finds values of the quadratic that match the two factors in the given fact (e.g. at 0 and −1)", points: 1, dimension: reasoning }
+          - { id: cross, description: "Uses the opposite signs to show that the graph crosses the x-axis, so there are two different real zeros", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the discriminant is positive, which is the required result", points: 1, dimension: proof }
+  solution: |
+    Rearranged, the result says that $(b - c)^2 - 4a(a + b + c) > 0$. This looks like a discriminant, $B^2 - 4AC$, with $A = a$, $B = b - c$ and $C = a + b + c$. So look at the quadratic
+    $$g(x) = ax^2 + (b - c)x + (a + b + c).$$
+
+    We need to show that $g(x) = 0$ has two different real solutions. Look for the numbers in the given fact:
+
+    - $g(0) = a + b + c$
+    - $g(-1) = a - (b - c) + (a + b + c) = 2a + 2c = 2(a + c)$.
+
+    So
+    $$g(0) \times g(-1) = 2(a + c)(a + b + c) < 0.$$
+
+    One of $g(0)$ and $g(-1)$ is positive and the other is negative. The graph of $g$ is a parabola with no gaps, so it crosses the $x$-axis between $-1$ and $0$.
+
+    A parabola that crosses the axis from one side to the other can't be just touching it. So $g$ has two different real zeros, and its discriminant is positive:
+    $$(b - c)^2 - 4a(a + b + c) > 0, \qquad \text{so} \qquad (b - c)^2 > 4a(a + b + c).$$
+
+- id: meth.functions.ch.flattest-cubic
+  title: "The Flattest Cubic of All"
+  pool: challenge
+  skills: { primary: meth.functions.polynomials, secondary: [meth.functions.functions, meth.functions.quadratic-equations] }
+  subsection: "Graphs of cubics"
+  rating: 1930
+  responseSkills: { reasoning: 1920, proof: 1930, synthesis: 1920 }
+  stem: |
+    Look only at $-1 \le x \le 1$. A cubic $P(x) = x^3 + ax^2 + bx + c$ always has an $x^3$ term with coefficient 1, so it can't stay at 0. How close to 0 can it stay?
+  parts:
+    - id: a
+      prompt: |
+        Let $T(x) = x^3 - \dfrac{3}{4}x$. By factorizing $T(x) - \dfrac{1}{4}$ and $T(x) + \dfrac{1}{4}$, prove that $-\dfrac{1}{4} \le T(x) \le \dfrac{1}{4}$ for $-1 \le x \le 1$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: upper, description: "Factorizes T(x) − 1/4 as (x − 1)(x + 1/2)²", points: 1, dimension: reasoning }
+          - { id: lower, description: "Factorizes T(x) + 1/4 as (x + 1)(x − 1/2)²", points: 1, dimension: reasoning }
+          - { id: signs, description: "Uses the signs of the factors for −1 ≤ x ≤ 1 to conclude", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that no cubic $P(x) = x^3 + ax^2 + bx + c$ does better. That is, show that $-\dfrac{1}{4} < P(x) < \dfrac{1}{4}$ can't be true for every $x$ with $-1 \le x \le 1$.
+      marks: 5
+      rating: 1930
+      rubric:
+        criteria:
+          - { id: points, description: "Chooses the useful values of x, where T reaches ±1/4 (x = −1, −1/2, 1/2, 1)", points: 1, dimension: reasoning }
+          - { id: idea, description: "Has a way to link any cubic P at these points (e.g. a combination of its values, or the difference P − T and its signs)", points: 2, dimension: reasoning }
+          - { id: work, description: "Carries it out correctly (e.g. P(1) − 2P(1/2) + 2P(−1/2) − P(−1) = 3/2 for every a, b, c; or P − T, of degree at most 2, changes sign three times)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches a contradiction", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expanding shows that
+    $$T(x) - \frac{1}{4} = (x - 1)\left(x + \frac{1}{2}\right)^2 \qquad \text{and} \qquad T(x) + \frac{1}{4} = (x + 1)\left(x - \frac{1}{2}\right)^2.$$
+
+    The squares are never negative. For $-1 \le x \le 1$, $x - 1 \le 0$ and $x + 1 \ge 0$. So $T(x) - \dfrac{1}{4} \le 0$ and $T(x) + \dfrac{1}{4} \ge 0$, which is the result.
+
+    **(b)** From (a), $T$ reaches its limits at four places, up and down in turn:
+
+    | $x$ | $-1$ | $-\frac{1}{2}$ | $\frac{1}{2}$ | $1$ |
+    |---|---|---|---|---|
+    | $T(x)$ | $-\frac{1}{4}$ | $\frac{1}{4}$ | $-\frac{1}{4}$ | $\frac{1}{4}$ |
+
+    Suppose that some $P$ does better, so $-\dfrac{1}{4} < P(x) < \dfrac{1}{4}$ for every $x$ in the domain. Let
+    $$D(x) = P(x) - T(x).$$
+
+    The $x^3$ terms cancel, so $D(x) = ax^2 + \left(b + \dfrac{3}{4}\right)x + c$, which has degree 2 at most.
+
+    Look at $D$ at the four places. Where $T = \dfrac{1}{4}$, $P$ is less than $T$, so $D < 0$. Where $T = -\dfrac{1}{4}$, $P$ is more than $T$, so $D > 0$. So $D$ is
+
+    - positive at $-1$
+    - negative at $-\dfrac{1}{2}$
+    - positive at $\dfrac{1}{2}$
+    - negative at $1$.
+
+    The graph of $D$ has no gaps, so it crosses the $x$-axis at least three times, once between each place and the next.
+
+    But $D$ is a polynomial of degree 2 at most, so it has at most 2 zeros unless it is 0 everywhere. It isn't 0 everywhere, because it is positive at $-1$. This is a contradiction.
+
+    So no cubic of this kind stays strictly between $-\dfrac{1}{4}$ and $\dfrac{1}{4}$, and $T$ is as flat as possible.

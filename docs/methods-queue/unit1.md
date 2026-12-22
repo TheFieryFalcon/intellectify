@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 05:41 UTC
+Claim: 2026-12-22 05:45 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -27,15 +27,15 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.trigonometry.unit-circle` | 25 | written |
 | `meth.trigonometry.graphs` | 25 | written |
 | `meth.trigonometry.angle-sums` | 15 | written |
-| `meth.trigonometry.equations` | 40 | tutorial |
-| `meth.trigonometry.modeling` | 15 | tutorial |
+| `meth.trigonometry.equations` | 40 | written |
+| `meth.trigonometry.modeling` | 15 | written |
 
 Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| Counting and probability: section quiz | todo |
-| Counting and probability: Section Challenge | todo |
+| Counting and probability: section quiz | written |
+| Counting and probability: Section Challenge | written |
 | Functions and graphs: section quiz | todo |
 | Functions and graphs: Section Challenge | todo |
 | Trigonometric functions: section quiz | todo |
@@ -47,3 +47,4 @@ Then, once every skill above is written or skipped:
 - `meth.probability.combinations` (`same-color-counters`) and `meth.probability.probability-rules` (`intersection-is-a-square`): both solve a simple quadratic, which Unit 1 only revisits in section 1.2. Decide whether Year 10 factorizing can be assumed in section 1.1.
 - `meth.functions.functions` (`twice-applied-line`, `zeros-of-f-of-f`, `around-in-threes`, `folded-graph`, `undoing-itself`): these put a function into itself, f(f(x)), using function notation only. Composite functions are named in Unit 3. Decide whether f(f(x)) is in scope in Year 11.
 - `meth.trigonometry.angle-sums` (`sin-ten-is-irrational`): finds sin 2x and cos 2x from the angle sums on the way to sin 3x. Double-angle identities are a Specialist topic. Decide whether to keep it.
+- `meth.trigonometry.equations` (`lost-by-dividing`): factorizes sin x(2cos x − 1) = 0, a product of two different ratios. It isn't a quadratic trigonometric equation, but it is close. Decide whether to keep it.
