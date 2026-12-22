@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 06:30 UTC
+Claim: 2026-12-22 06:36 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -20,8 +20,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.integrals.antidifferentiation` | 25 | written |
 | `meth.integrals.exp-trig-integrals` | 25 | written |
 | `meth.integrals.initial-conditions` | 15 | written |
-| `meth.integrals.area-sums` | 15 | todo |
-| `meth.integrals.definite-integrals` | 15 | todo |
+| `meth.integrals.area-sums` | 15 | written |
+| `meth.integrals.definite-integrals` | 15 | written |
 | `meth.integrals.fundamental-theorem` | 40 | todo |
 | `meth.integrals.total-change` | 15 | todo |
 | `meth.integrals.areas` | 40 | todo |
