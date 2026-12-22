@@ -1,0 +1,680 @@
+# The normal distribution and standard scores (4.2.5, 4.2.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.continuous.normal.one-standard-score
+  title: "Finding a Standard Score"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { m: 70, v: 64, s: 8, x: 82, z: '1.5' }
+    - { m: 35, v: 16, s: 4, x: 25, z: '-2.5' }
+    - { m: 120, v: 100, s: 10, x: 112, z: '-0.8' }
+    - { m: 18, v: 25, s: 5, x: 26, z: '1.6' }
+  stem: |
+    $X \sim N({{m}}, {{v}})$. Find the standard score of {{x}}.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: numeric, key: '{{z}}' }
+  solution: |
+    The variance is {{v}}, so the standard deviation is {{s}}. The standard score is
+    $$z = \frac{ {{x}} - {{m}} }{ {{s}} } = {{z}}.$$
+  verify: |
+    def answers(m, v, x, **rest):
+        return {"a": (x - m)/sqrt(v)}
+
+- id: meth.continuous.normal.which-could-be-normal
+  title: "Which Could Be Modeled by a Normal Distribution?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "When a normal model fits"
+  rating: 1150
+  responseSkills: { reading: 1150 }
+  stem: |
+    For which of these would a normal distribution be a suitable model? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The masses of adult magpies of the same sex' }
+        - { id: b, text: 'The result of one roll of a fair die' }
+        - { id: c, text: 'The errors made by a machine that cuts pipes to a set length' }
+        - { id: d, text: 'The time until the next car passes a house, where short waits are the most common' }
+        - { id: e, text: 'The yearly incomes of all the adults in a country, where a few people earn far more than the rest' }
+      answer: { type: multi-select, key: [a, c] }
+  solution: |
+    A normal distribution is continuous and symmetrical, with most values near the mean.
+
+    - Masses of similar animals and small errors in cutting are both the result of many small effects. They are spread evenly on both sides of the mean, so a normal model suits them.
+    - A die has only six results, and they are equally likely.
+    - Waiting times are most often near 0, with a long part on the right, so they aren't symmetrical.
+    - Incomes have a long part on the right too.
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.continuous.normal.areas-from-the-rule
+  title: "Using the 68–95–99.7 Rule"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { m: 58, s: 4, lo: 54, hi: 62, c: 66, n: 1, w: 68%, p: '0.68', d: 2, h: 95%, q: '0.025' }
+    - { m: 200, s: 15, lo: 170, hi: 230, c: 245, n: 2, w: 95%, p: '0.95', d: 3, h: 99.7%, q: '0.0015' }
+    - { m: 31, s: 3, lo: 22, hi: 40, c: 34, n: 3, w: 99.7%, p: '0.997', d: 1, h: 68%, q: '0.16' }
+  stem: |
+    The masses of eggs from a farm are normally distributed with mean {{m}} g and standard deviation {{s}} g. Use the 68–95–99.7 rule to estimate these probabilities for an egg chosen at random.
+  parts:
+    - id: a
+      prompt: The mass is between {{lo}} g and {{hi}} g
+      rating: 1200
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: The mass is more than {{c}} g
+      rating: 1280
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+  solution: |
+    **(a)** {{lo}} and {{hi}} are {{n}} standard deviations below and above the mean, so the probability is about {{w}}, or ${{p}}$.
+
+    **(b)** {{c}} is {{d}} standard deviations above the mean. About {{h}} of the masses are within {{d}} standard deviations. The rest is split equally between the two sides, so half of it is above {{c}}. The probability is about ${{q}}$.
+  verify: |
+    def answers(m, s, lo, hi, c, **rest):
+        rule = {1: Rational(68, 100), 2: Rational(95, 100), 3: Rational(997, 1000)}
+        assert m - lo == hi - m
+        return {"a": rule[(hi - m)//s], "b": (1 - rule[(c - m)//s])/2}
+
+- id: meth.continuous.normal.better-of-two-tests
+  title: "Which Test Went Better?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1280
+  responseSkills: { calculation: 1230, reasoning: 1270 }
+  stem: |
+    {{who}} scores 78 in Physics, where the class has mean 70 and standard deviation 5, and 84 in History, where the class has mean 72 and standard deviation 10.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: The standard score in Physics
+      rating: 1100
+      answer: { type: numeric, key: '1.6' }
+    - id: b
+      prompt: The standard score in History
+      rating: 1100
+      answer: { type: numeric, key: '1.2' }
+    - id: c
+      prompt: The score that {{who}} would need in History to match the Physics result, compared with each class
+      rating: 1280
+      answer: { type: numeric, key: '88' }
+  solution: |
+    **(a)** $\dfrac{78 - 70}{5} = 1.6$
+
+    **(b)** $\dfrac{84 - 72}{10} = 1.2$. So the Physics result is better compared with the class, even though the History score is higher.
+
+    **(c)** A standard score of $1.6$ in History is $72 + 1.6 \times 10 = 88$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        p = Rational(78 - 70, 5)
+        return {"a": p, "b": Rational(84 - 72, 10), "c": solve((x - 72)/10 - p, x)[0]}
+
+- id: meth.continuous.normal.reading-the-curve
+  title: "Reading a Normal Curve"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1300
+  responseSkills: { calculation: 1250, reading: 1290 }
+  stem: |
+    The graph shows the density function of $X$, which is normally distributed. The points marked $P$ and $Q$ are its points of inflection.
+
+    ```diagram
+    view: [-3.7, 3.9, -0.8, 3]
+    width: 380
+    alt: "A normal curve. Its two points of inflection, P and Q, are above 41 and 53 on the horizontal axis"
+    points: { L: [-3.6, 0], R: [3.6, 0], P: [-1, '2.6e^(-0.5)'], Q: [1, '2.6e^(-0.5)'], A: [-1, 0], B: [1, 0] }
+    draw:
+      - { type: function, fn: '2.6e^(-x^2/2)', domain: [-3.5, 3.5], color: accent }
+      - { type: segment, from: L, to: R }
+      - { type: segment, from: P, to: A, dashed: true, color: muted }
+      - { type: segment, from: Q, to: B, dashed: true, color: muted }
+      - { type: point, at: P }
+      - { type: point, at: Q }
+      - { type: text, at: [-1.35, 1.75], text: 'P' }
+      - { type: text, at: [1.35, 1.75], text: 'Q' }
+      - { type: text, at: [-1, -0.35], text: '41' }
+      - { type: text, at: [1, -0.35], text: '53' }
+    ```
+  parts:
+    - id: a
+      prompt: The mean of $X$
+      rating: 1200
+      answer: { type: numeric, key: '47' }
+    - id: b
+      prompt: The standard deviation of $X$
+      rating: 1290
+      answer: { type: numeric, key: '6' }
+    - id: c
+      prompt: Use the 68–95–99.7 rule to estimate $P(X > 53)$.
+      rating: 1300
+      answer: { type: numeric, key: '0.16', rounding: probability }
+  solution: |
+    **(a)** The curve is symmetrical, so the mean is halfway between $P$ and $Q$: $\dfrac{41 + 53}{2} = 47$.
+
+    **(b)** The points of inflection are 1 standard deviation from the mean, so $\sigma = 53 - 47 = 6$.
+
+    **(c)** About 68% of values are from 41 to 53. Half of the other 32% is above 53, so the probability is about $0.16$.
+  verify: |
+    def answers():
+        m, s = symbols("m s", positive=True)
+        r = solve([m - s - 41, m + s - 53], [m, s])
+        return {"a": r[m], "b": r[s], "c": (1 - Rational(68, 100))/2}
+
+- id: meth.continuous.normal.symmetry-of-z
+  title: "One Probability Gives Several More"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1310 }
+  variants:
+    - { p: '0.9', q: '0.1', r: '0.8' }
+    - { p: '0.85', q: '0.15', r: '0.7' }
+    - { p: '0.72', q: '0.28', r: '0.44' }
+  stem: |
+    $Z$ has the standard normal distribution, and $P(Z < a) = {{p}}$.
+  parts:
+    - id: a
+      prompt: $P(Z < -a) =$
+      rating: 1250
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+    - id: b
+      prompt: $P(Z > -a) =$
+      rating: 1260
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: c
+      prompt: $P(-a < Z < a) =$
+      rating: 1330
+      answer: { type: numeric, key: '{{r}}', rounding: probability }
+  solution: |
+    The curve is symmetrical about 0.
+
+    **(a)** The area to the left of $-a$ is the same as the area to the right of $a$: $1 - {{p}} = {{q}}$.
+
+    **(b)** $1 - {{q}} = {{p}}$
+
+    **(c)** Take the left part away from everything below $a$: ${{p}} - {{q}} = {{r}}$.
+  verify: |
+    def answers(p, **rest):
+        a = N(sqrt(2)*erfinv(2*Rational(p) - 1), 30)
+        Phi = lambda z: (1 + erf(z/sqrt(2)))/2
+        return {"a": N(Phi(-a), 20), "b": N(1 - Phi(-a), 20), "c": N(Phi(a) - Phi(-a), 20)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.continuous.normal.given-above-a-value
+  title: "A Condition on the Standard Normal"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: '0.6', q: '0.9', r: '0.5', w: '0.8', l: '0.1', t: '0.4', k: '\frac{5}{8}' }
+    - { p: '0.7', q: '0.8', r: '0.5', w: '0.6', l: '0.2', t: '0.3', k: '\frac{5}{6}' }
+    - { p: '0.55', q: '0.85', r: '0.4', w: '0.7', l: '0.15', t: '0.45', k: '\frac{4}{7}' }
+  stem: |
+    $Z$ has the standard normal distribution. For two positive numbers $a$ and $b$, $P(Z < a) = {{p}}$ and $P(Z < b) = {{q}}$.
+  parts:
+    - id: a
+      prompt: $P(-a < Z < b) =$
+      rating: 1410
+      answer: { type: numeric, key: '{{r}}', rounding: probability }
+    - id: b
+      prompt: $P(Z > -a \mid -b < Z < b) =$
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    By symmetry, $P(Z < -a) = 1 - {{p}} = {{t}}$ and $P(Z < -b) = 1 - {{q}} = {{l}}$.
+
+    **(a)** ${{q}} - {{t}} = {{r}}$
+
+    **(b)** The condition has probability $P(-b < Z < b) = {{q}} - {{l}} = {{w}}$. Since $a < b$, values that also satisfy $Z > -a$ are from $-a$ to $b$, with probability ${{r}}$ from (a). So the answer is ${{r}} \div {{w}} = {{k}}$.
+  verify: |
+    def answers(p, q, **rest):
+        p, q = Rational(p), Rational(q)
+        assert Rational(1, 2) < p < q
+        return {"a": q - (1 - p), "b": (q - (1 - p))/(2*q - 1)}
+
+- id: meth.continuous.normal.same-area-other-side
+  title: "Matching Areas on Two Sides"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { m: 20, v: 16, s: 4, x: 26, z: '1.5', k: '-1.5', y: 14 }
+    - { m: 50, v: 100, s: 10, x: 68, z: '1.8', k: '-1.8', y: 32 }
+    - { m: 80, v: 25, s: 5, x: 72, z: '-1.6', k: '1.6', y: 88 }
+  stem: |
+    $X \sim N({{m}}, {{v}})$, and $Z$ has the standard normal distribution.
+  parts:
+    - id: a
+      prompt: $P(X > {{x}}) = P(Z < k)$. Find $k$.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: $P(X > {{x}}) = P(X < c)$. Find $c$.
+      rating: 1400
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** The standard deviation is {{s}}, so the standard score of {{x}} is $\dfrac{ {{x}} - {{m}} }{ {{s}} } = {{z}}$. So $P(X > {{x}}) = P(Z > {{z}})$. By symmetry about 0, this is $P(Z < {{k}})$.
+
+    **(b)** The value with standard score ${{k}}$ is ${{m}} + ({{k}}) \times {{s}} = {{y}}$. It is as far from the mean as {{x}}, on the other side.
+  verify: |
+    def answers(m, v, x, **rest):
+        k, c = symbols("k c", real=True)
+        z = (x - m)/sqrt(v)
+        return {"a": solve(k + z, k)[0], "b": solve(c + x - 2*m, c)[0]}
+
+- id: meth.continuous.normal.peak-heights
+  title: "Comparing the Peaks of Two Normal Curves"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    $X \sim N(10, 4)$ and $Y \sim N(25, 36)$. The density function of a normal distribution is $f(x) = \dfrac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2}$.
+  parts:
+    - id: a
+      prompt: How many times as high as the peak of the curve for $Y$ is the peak of the curve for $X$?
+      rating: 1390
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: At $x = 12$, the height of the curve for $X$ is $k$ times the height of its peak. Find the exact value of $k$.
+      rating: 1420
+      answer: { type: numeric, key: 'e^{-\frac{1}{2}}', form: [exact] }
+  solution: |
+    **(a)** At the peak $x = \mu$, so the power of $e$ is $e^0 = 1$ and the height is $\dfrac{1}{\sigma\sqrt{2\pi}}$. The standard deviations are 2 and 6. So the peak for $X$ is $6 \div 2 = 3$ times as high.
+
+    **(b)** $x = 12$ is 1 standard deviation above the mean. So the height is multiplied by $e^{-\frac{1}{2} \times 1^2} = e^{-\frac{1}{2}} \approx 0.61$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda m, v: exp(-(x - m)**2/(2*v))/sqrt(2*pi*v)
+        X, Y = f(10, 4), f(25, 36)
+        return {"a": simplify(X.subs(x, 10)/Y.subs(x, 25)), "b": simplify(X.subs(x, 12)/X.subs(x, 10))}
+
+- id: meth.continuous.normal.equal-standard-scores
+  title: "Two Results That Are Equally Good"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { a: 85, m: 70, s: 10, b: 74, n: 62, z: '1.5', d: 12, k: 8 }
+    - { a: 41, m: 50, s: 5, b: 57, n: 75, z: '-1.8', d: -18, k: 10 }
+    - { a: 96, m: 80, s: 20, b: 68, n: 60, z: '0.8', d: 8, k: 10 }
+  stem: |
+    A score of {{a}} on test $A$, which has mean {{m}} and standard deviation {{s}}, has the same standard score as {{b}} on test $B$, which has mean {{n}}. Find the standard deviation of test $B$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    On test $A$ the standard score is $\dfrac{ {{a}} - {{m}} }{ {{s}} } = {{z}}$. On test $B$,
+    $$\frac{ {{b}} - {{n}} }{\sigma} = {{z}}, \qquad \sigma = \frac{ {{d}} }{ {{z}} } = {{k}}.$$
+  verify: |
+    def answers(a, m, s, b, n, **rest):
+        t = symbols("t", positive=True)
+        return {"a": solve((b - n)/t - Rational(a - m, s), t)[0]}
+
+- id: meth.continuous.normal.does-the-data-look-normal
+  title: "Do These Reaction Times Look Normal?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "When a normal model fits"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430, clarity: 1380 }
+  stem: |
+    The reaction times of 400 people have mean 250 ms and standard deviation 30 ms.
+
+    | Time (ms) | under 190 | 190 to 220 | 220 to 250 | 250 to 280 | 280 to 310 | over 310 |
+    |---|---|---|---|---|---|---|
+    | People | 9 | 56 | 134 | 138 | 52 | 11 |
+  parts:
+    - id: a
+      prompt: The percentage of these people within 1 standard deviation of the mean
+      rating: 1300
+      answer: { type: numeric, key: '68' }
+    - id: b
+      prompt: The percentage of these people within 2 standard deviations of the mean
+      rating: 1310
+      answer: { type: numeric, key: '95' }
+    - id: c
+      prompt: Decide whether a normal model is suitable, with two reasons.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: rule, description: "Compares the percentages within 1 and 2 standard deviations with 68% and 95%", points: 1, dimension: reasoning }
+          - { id: shape, description: "Concludes clearly that a normal model is suitable, noting that the data are roughly symmetrical about the mean, with most values near it", points: 1, dimension: clarity }
+  solution: |
+    **(a)** From 220 to 280 there are $134 + 138 = 272$ people, which is $\dfrac{272}{400} = 68\%$.
+
+    **(b)** From 190 to 310 there are $56 + 272 + 52 = 380$ people, which is $\dfrac{380}{400} = 95\%$.
+
+    **(c)** A normal model is suitable. These percentages match the 68% and 95% expected for a normal distribution. The numbers are also nearly symmetrical about the mean (134 and 138, 56 and 52, 9 and 11), with most of the values near the center.
+  verify: |
+    def answers():
+        n = [9, 56, 134, 138, 52, 11]
+        return {"a": Rational(100*(n[2] + n[3]), sum(n)), "b": Rational(100*sum(n[1:5]), sum(n))}
+
+- id: meth.continuous.normal.negative-waiting-times
+  title: "A Model That Predicts Negative Times"
+  skills: { primary: meth.continuous.normal }
+  subsection: "When a normal model fits"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    The times that callers wait on a help line have mean 6 minutes and standard deviation 6 minutes. A manager suggests using a normal model with this mean and standard deviation.
+  parts:
+    - id: a
+      prompt: Use the 68–95–99.7 rule to find the probability that this model gives to waiting times below 0.
+      rating: 1380
+      answer: { type: numeric, key: '0.16', rounding: probability }
+    - id: b
+      prompt: Explain why the model isn't suitable, and describe what the shape of the real distribution is likely to be.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: impossible, description: "Says that the model gives a sizable probability to negative times, which are impossible", points: 1, dimension: reasoning }
+          - { id: shape, description: "Describes a distribution that isn't symmetrical: many short waits and a long part to the right", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** 0 is 1 standard deviation below the mean. About 32% of a normal distribution is more than 1 standard deviation from the mean, and half of that is on the left. So the model gives about $0.16$.
+
+    **(b)** A waiting time can't be negative, but the model says that about 16% of them are. So it isn't suitable.
+
+    The times can't go below 0, which is only 6 minutes below the mean. To have a standard deviation as large as 6 minutes, some must be a long way *above* the mean. So the distribution is likely to have many short waits and a long part stretching to the right.
+  verify: |
+    def answers():
+        assert Rational(0 - 6, 6) == -1
+        return {"a": (1 - Rational(68, 100))/2}
+
+- id: meth.continuous.normal.scaled-scores
+  title: "Scaling Scores Without Changing Anyone's Place"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1380 }
+  variants:
+    - { m: 65, s: 8, M: 60, S: 12, x: 71, z: '0.75', y: 69, u: 36, w: -2, t: 49 }
+    - { m: 48, s: 10, M: 65, S: 15, x: 60, z: '1.2', y: 83, u: 50, w: -1, t: 38 }
+    - { m: 72, s: 5, M: 60, S: 14, x: 68, z: '-0.8', y: '48.8', u: 88, w: 2, t: 82 }
+  stem: |
+    Raw scores in an exam have mean {{m}} and standard deviation {{s}}. They are scaled so that the mean is {{M}} and the standard deviation is {{S}}, and every student keeps the same standard score.
+  parts:
+    - id: a
+      prompt: The scaled score of a student with a raw score of {{x}}
+      rating: 1380
+      answer: { type: numeric, key: '{{y}}' }
+    - id: b
+      prompt: The raw score of a student with a scaled score of {{u}}
+      rating: 1410
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** The standard score is $\dfrac{ {{x}} - {{m}} }{ {{s}} } = {{z}}$. On the new scale, this is ${{M}} + ({{z}}) \times {{S}} = {{y}}$.
+
+    **(b)** The standard score is $\dfrac{ {{u}} - {{M}} }{ {{S}} } = {{w}}$. On the old scale, this is ${{m}} + ({{w}}) \times {{s}} = {{t}}$.
+  verify: |
+    def answers(m, s, M, S, x, u, **rest):
+        a, b, r = symbols("a b r")
+        c = solve([a*m + b - M, a*(m + s) + b - (M + S)], [a, b])
+        return {"a": c[a]*x + c[b], "b": solve(c[a]*r + c[b] - u, r)[0]}
+
+- id: meth.continuous.normal.mean-and-sd-from-two-tails
+  title: "Finding μ and σ With the Rule"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { hp: 2.5%, h: 84, hz: 2, lp: 16%, l: 60, lz: 1, m: 68, s: 8 }
+    - { hp: 16%, h: 45, hz: 1, lp: 0.15%, l: 25, lz: 3, m: 40, s: 5 }
+    - { hp: 0.15%, h: 130, hz: 3, lp: 2.5%, l: 80, lz: 2, m: 100, s: 10 }
+  stem: |
+    The lengths of a kind of fish are normally distributed. About {{hp}} of them are longer than {{h}} cm, and about {{lp}} are shorter than {{l}} cm. Use the 68–95–99.7 rule to find the mean and standard deviation, in centimeters.
+  parts:
+    - id: a
+      prompt: $\mu =$
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: $\sigma =$
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    By the rule, about 16% of values are more than 1 standard deviation above the mean, about 2.5% are more than 2 above, and about 0.15% are more than 3 above. The same is true below the mean.
+
+    So {{h}} is {{hz}}$\sigma$ above the mean, and {{l}} is {{lz}}$\sigma$ below it:
+    $$\mu + {{hz}}\sigma = {{h}}, \qquad \mu - {{lz}}\sigma = {{l}}.$$
+
+    Subtract: $({{hz}} + {{lz}})\sigma = {{h}} - {{l}}$, so $\sigma = {{s}}$. Then $\mu = {{m}}$.
+  verify: |
+    def answers(hp, h, lp, l, **rest):
+        z = {"16%": 1, "2.5%": 2, "0.15%": 3}
+        m, s = symbols("m s")
+        r = solve([m + z[hp]*s - h, m - z[lp]*s - l], [m, s])
+        return {"a": r[m], "b": r[s]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.continuous.normal.why-inflection-at-one-sigma
+  title: "Why the Curve Changes Its Bend at One Standard Deviation"
+  skills: { primary: meth.continuous.normal, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Features of the normal curve"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, proof: 1560, synthesis: 1570 }
+  stem: |
+    The density function of the standard normal distribution is $\phi(z) = ce^{-\frac{z^2}{2}}$, where $c$ is a positive constant.
+  parts:
+    - id: a
+      prompt: $\phi'(z) = g(z)\,\phi(z)$. Find $g(z)$.
+      rating: 1450
+      answer: { type: expression, key: '-z', vars: { z: { domain: [-2, 2] } } }
+    - id: b
+      prompt: Prove that the graph of $\phi$ has points of inflection at $z = -1$ and $z = 1$, and nowhere else.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: second, description: "Differentiates again with the product rule to reach (z² − 1)φ(z)", points: 2, dimension: reasoning }
+          - { id: zeros, description: "Uses φ(z) > 0 to show that this is 0 only at z = ±1", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows that the sign changes at both values and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the chain rule, $\phi'(z) = ce^{-\frac{z^2}{2}} \times (-z) = -z\,\phi(z)$. So $g(z) = -z$.
+
+    **(b)** Use the product rule on $-z\,\phi(z)$, and then use (a):
+    $$\phi''(z) = -\phi(z) - z\,\phi'(z) = -\phi(z) + z^2\phi(z) = (z^2 - 1)\phi(z).$$
+
+    A power of $e$ is always positive, so $\phi(z) > 0$. So $\phi''(z) = 0$ only when $z^2 = 1$, which is $z = \pm 1$.
+
+    For $-1 < z < 1$, $z^2 - 1 < 0$ and the graph is concave down. For $z < -1$ and for $z > 1$, $z^2 - 1 > 0$ and it is concave up. The concavity changes at both $z = -1$ and $z = 1$, so these are points of inflection, and there are no others.
+  verify: |
+    def answers():
+        z = symbols("z", real=True)
+        f = exp(-z**2/2)
+        assert set(solve(simplify(diff(f, z, 2)/f), z)) == {-1, 1}
+        return {"a": simplify(diff(f, z)/f)}
+
+- id: meth.continuous.normal.sorting-two-kinds
+  title: "Where Should the Sorting Line Go?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  stem: |
+    A machine sorts two kinds of apple by mass. The masses of kind $A$ are $N(150, 36)$ and the masses of kind $B$ are $N(174, 36)$, in grams. An apple below $c$ g is put with kind $A$, and any other apple is put with kind $B$. Equal numbers of both kinds are sorted.
+  parts:
+    - id: a
+      prompt: At what mass are the two normal curves the same height?
+      rating: 1480
+      answer: { type: numeric, key: '162' }
+    - id: b
+      prompt: $c$ is set to the mass in (a). Use the 68–95–99.7 rule to estimate the proportion of all the apples that are sorted wrongly.
+      rating: 1530
+      answer: { type: numeric, key: '0.025', rounding: probability }
+    - id: c
+      prompt: $c$ is moved so that only about 0.15% of kind $A$ are sorted wrongly. About what proportion of kind $B$ are now sorted wrongly?
+      rating: 1560
+      answer: { type: numeric, key: '0.16', rounding: probability }
+  solution: |
+    **(a)** The curves have the same shape, because the standard deviations are both 6. So they are the same height halfway between the means, at $\dfrac{150 + 174}{2} = 162$ g.
+
+    **(b)** 162 is 2 standard deviations above 150, so about 2.5% of kind $A$ are heavier than this and are sorted wrongly. It is also 2 standard deviations below 174, so about 2.5% of kind $B$ are sorted wrongly. Overall the proportion is about $0.025$.
+
+    **(c)** Kind $A$ is sorted wrongly when it is above $c$. For 0.15%, $c$ is 3 standard deviations above 150, which is $168$ g. This is only 1 standard deviation below 174, so about 16% of kind $B$ are now sorted wrongly.
+
+    Over all the apples, this is about $\dfrac{0.15 + 16}{2} \approx 8\%$, which is much worse than the 2.5% in (b).
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        mid = solve((x - 150)**2 - (x - 174)**2, x)[0]
+        up = {1: Rational(16, 100), 2: Rational(25, 1000), 3: Rational(15, 10000)}
+        b = (up[int((mid - 150)/6)] + up[int((174 - mid)/6)])/2
+        c = 150 + 3*6
+        return {"a": mid, "b": b, "c": up[(174 - c)//6]}
+
+- id: meth.continuous.normal.z-after-a-linear-change
+  title: "What a Change of Units Does to Standard Scores"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540 }
+  stem: |
+    $X$ has mean $\mu$ and standard deviation $\sigma$. Let $Y = aX + b$, where $a \ne 0$. A value $x$ of $X$ becomes the value $y = ax + b$ of $Y$.
+  parts:
+    - id: a
+      prompt: Prove that $x$ and $y$ have the same standard score if $a > 0$, and find how the two standard scores are related if $a < 0$.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: moments, description: "States that Y has mean aμ + b and standard deviation |a|σ", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the standard score of y to a(x − μ)/(|a|σ)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that they are equal for a > 0", points: 1, dimension: proof }
+          - { id: negative, description: "Finds that they are opposites for a < 0", points: 1, dimension: reasoning }
+  solution: |
+    $Y$ has mean $a\mu + b$ and standard deviation $|a|\sigma$. So the standard score of $y$ is
+    $$\frac{(ax + b) - (a\mu + b)}{|a|\sigma} = \frac{a(x - \mu)}{|a|\sigma} = \frac{a}{|a|} \times \frac{x - \mu}{\sigma}.$$
+
+    The last fraction is the standard score of $x$.
+
+    - If $a > 0$, $\dfrac{a}{|a|} = 1$, so the two standard scores are equal. For example, a temperature has the same standard score in degrees Celsius and in degrees Fahrenheit.
+    - If $a < 0$, $\dfrac{a}{|a|} = -1$, so the standard score of $y$ is the negative of the standard score of $x$. The order of the values is reversed.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.continuous.normal.where-two-curves-cross
+  title: "Where a Tall Curve Crosses a Wide One"
+  skills: { primary: meth.continuous.normal, secondary: [meth.logarithms.natural-log] }
+  subsection: "Features of the normal curve"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1710 }
+  stem: |
+    The density function of $N(0, \sigma^2)$ is $\dfrac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{x^2}{2\sigma^2}}$. The curve for $\sigma = 1$ is higher in the middle, and the curve for $\sigma = 3$ is higher far from the middle.
+  parts:
+    - id: a
+      prompt: Find the exact positive value of $x$ at which the two curves cross.
+      rating: 1700
+      answer: { type: numeric, key: '\frac{3\sqrt{\ln 3}}{2}', form: [exact] }
+    - id: b
+      prompt: A value is picked from one of the two distributions. For which values of $x > 0$ is it more likely to be near $x$ if it came from the distribution with $\sigma = 3$?
+      rating: 1710
+      answer: { type: interval, variable: x, key: '\left(\frac{3\sqrt{\ln 3}}{2}, \infty\right)' }
+  solution: |
+    **(a)** Make the heights equal, and cancel $\dfrac{1}{\sqrt{2\pi}}$:
+    $$e^{-\frac{x^2}{2}} = \frac{1}{3}e^{-\frac{x^2}{18}}.$$
+
+    Take $\ln$ of both sides: $-\dfrac{x^2}{2} = -\ln 3 - \dfrac{x^2}{18}$. Collect the $x^2$ terms:
+    $$\ln 3 = \frac{x^2}{2} - \frac{x^2}{18} = \frac{4x^2}{9}, \qquad x^2 = \frac{9\ln 3}{4}, \qquad x = \frac{3\sqrt{\ln 3}}{2} \approx 1.57.$$
+
+    **(b)** The height of a density says how closely packed the probability is near $x$. The curve for $\sigma = 3$ is the higher one after the crossing point, so $x > \dfrac{3\sqrt{\ln 3}}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        g = lambda s: exp(-x**2/(2*s**2))/s
+        r = nsolve(g(1) - g(3), x, 1.5, prec=30)
+        exact = 3*sqrt(log(3))/2
+        assert abs(N(exact, 30) - r) < 1e-20 and N((g(3) - g(1)).subs(x, 2)) > 0
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        return {"a": r, "b": Interval.open(exact.replace(log, ln), oo)}
+
+- id: meth.continuous.normal.trapping-the-tail
+  title: "How Small Is the Tail of a Normal Curve?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    $\phi(z) = ce^{-\frac{z^2}{2}}$ is the density function of the standard normal distribution $Z$, where $c$ is a positive constant. Let $0 < a < b$.
+  parts:
+    - id: a
+      prompt: Differentiate $-\phi(z)$, and use the result to show that $\displaystyle\int_a^b z\,\phi(z)\,dz = \phi(a) - \phi(b)$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds that the derivative of −φ(z) is zφ(z)", points: 1, dimension: reasoning }
+          - { id: evaluate, description: "Uses this antiderivative to evaluate the integral", points: 1, dimension: proof }
+    - id: b
+      prompt: For $z \ge a$, $\dfrac{z}{a} \ge 1$. Use this to prove that $P(a < Z < b) < \dfrac{\phi(a)}{a}$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: compare, description: "Deduces that φ(z) ≤ (z/a)φ(z) for z ≥ a", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates from a to b and uses (a)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Drops φ(b), which is positive, to reach the strict inequality", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the chain rule, $\dfrac{d}{dz}\left(-ce^{-\frac{z^2}{2}}\right) = -ce^{-\frac{z^2}{2}} \times (-z) = z\,\phi(z)$. So $-\phi(z)$ is an antiderivative of $z\,\phi(z)$, and
+    $$\int_a^b z\,\phi(z)\,dz = \Big[-\phi(z)\Big]_a^b = \phi(a) - \phi(b).$$
+
+    **(b)** $\phi(z)$ has no antiderivative that we can write down, but $z\,\phi(z)$ has. For $z \ge a$, multiply $1 \le \dfrac{z}{a}$ by $\phi(z)$, which is positive:
+    $$\phi(z) \le \frac{z}{a}\,\phi(z).$$
+
+    So the area under $\phi$ from $a$ to $b$ is at most the area under the graph of the right side:
+    $$P(a < Z < b) = \int_a^b \phi(z)\,dz \le \frac{1}{a}\int_a^b z\,\phi(z)\,dz = \frac{\phi(a) - \phi(b)}{a}.$$
+
+    Since $\phi(b) > 0$, this is less than $\dfrac{\phi(a)}{a}$. The right side doesn't depend on $b$, so it limits the whole area to the right of $a$, however far it goes.
+
+- id: meth.continuous.normal.why-the-variance-is-one
+  title: "Checking That Z Has Variance 1"
+  skills: { primary: meth.continuous.normal, secondary: [meth.continuous.expectation] }
+  subsection: "The standard normal distribution"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, synthesis: 1720 }
+  stem: |
+    $\phi(z) = ce^{-\frac{z^2}{2}}$ is the density function of the standard normal distribution $Z$, where $c$ is a positive constant.
+
+    You may use these two facts: the derivative of $\phi(z)$ is $-z\,\phi(z)$, and $b\,\phi(b)$ approaches 0 as $b$ increases without limit.
+  parts:
+    - id: a
+      prompt: By differentiating $z\,\phi(z)$, prove that $\displaystyle\int_{-b}^b z^2\phi(z)\,dz = \int_{-b}^b \phi(z)\,dz - 2b\,\phi(b)$ for every $b > 0$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates zφ(z) to get φ(z) − z²φ(z)", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates both sides from −b to b", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Evaluates the left side as 2bφ(b), using the symmetry of φ, and rearranges", points: 1, dimension: proof }
+    - id: b
+      prompt: Deduce that the variance of $Z$ is 1.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: limit, description: "Lets b increase, using that the area under φ is 1 and that bφ(b) approaches 0", points: 1, dimension: reasoning }
+          - { id: mean, description: "Uses that the mean is 0 (by symmetry), so that E(Z²) is the variance", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule and the first fact,
+    $$\frac{d}{dz}\left(z\,\phi(z)\right) = \phi(z) + z \times \left(-z\,\phi(z)\right) = \phi(z) - z^2\phi(z).$$
+
+    Integrate both sides from $-b$ to $b$. The left side is the change in $z\,\phi(z)$:
+    $$b\,\phi(b) - (-b)\,\phi(-b) = \int_{-b}^b \phi(z)\,dz - \int_{-b}^b z^2\phi(z)\,dz.$$
+
+    $\phi(-b) = \phi(b)$, because $(-b)^2 = b^2$. So the left side is $2b\,\phi(b)$. Rearranging gives the result.
+
+    **(b)** Let $b$ increase without limit. The integral of $\phi$ approaches the total area under the curve, which is 1. By the second fact, $2b\,\phi(b)$ approaches 0. So $E(Z^2) = 1 - 0 = 1$.
+
+    The curve is symmetrical about 0, so the mean of $Z$ is 0. So $\text{Var}(Z) = E(Z^2) - 0^2 = 1$.
