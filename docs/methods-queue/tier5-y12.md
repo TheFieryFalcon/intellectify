@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22T17:22Z
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -40,17 +40,17 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit3/discrete/random-variables` | 3 | 0 | done |
 | `unit3/reviews/further-differentiation-challenge` | 9 | 0 | done |
 | `unit3/reviews/integrals-challenge` | 9 | 0 | done |
-| `unit3/reviews/discrete-challenge` | 9 |  | todo |
+| `unit3/reviews/discrete-challenge` | 9 | 0 | done |
 | `unit4/logarithms/ln-calculus` | 4 | 1 | done |
-| `unit4/logarithms/ln-problems` | 3 |  | todo |
-| `unit4/continuous/pdfs` | 3 |  | todo |
-| `unit4/continuous/expectation` | 3 |  | todo |
-| `unit4/continuous/normal` | 3 |  | todo |
-| `unit4/continuous/normal-probabilities` | 3 |  | todo |
-| `unit4/proportions/sampling` | 3 |  | todo |
-| `unit4/proportions/sample-proportions` | 3 |  | todo |
-| `unit4/proportions/confidence-intervals` | 3 |  | todo |
-| `unit4/proportions/margin-of-error` | 3 |  | todo |
+| `unit4/logarithms/ln-problems` | 3 | 1 | done |
+| `unit4/continuous/pdfs` | 3 | 0 | done |
+| `unit4/continuous/expectation` | 3 | 0 | done |
+| `unit4/continuous/normal` | 3 | 0 | done |
+| `unit4/continuous/normal-probabilities` | 3 | 0 | done |
+| `unit4/proportions/sampling` | 3 | 0 | done |
+| `unit4/proportions/sample-proportions` | 3 | 0 | done |
+| `unit4/proportions/confidence-intervals` | 3 | 0 | done |
+| `unit4/proportions/margin-of-error` | 3 | 0 | done |
 | `unit4/reviews/logarithms-challenge` | 8 |  | todo |
 | `unit4/reviews/continuous-challenge` | 6 |  | todo |
 | `unit4/reviews/proportions-challenge` | 6 |  | todo |
