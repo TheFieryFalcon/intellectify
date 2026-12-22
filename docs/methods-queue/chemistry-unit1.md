@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 19:29 UTC
+Claim: 2026-12-22 19:32 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -25,8 +25,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.materials.naming-hydrocarbons` | 15 | written |
 | `chem.materials.hydrocarbon-reactions` | 15 | written |
 | `chem.reactions.equations` | 15 | written |
-| `chem.reactions.enthalpy` | 15 | todo |
-| `chem.reactions.fuels` | 10 | todo |
+| `chem.reactions.enthalpy` | 15 | written |
+| `chem.reactions.fuels` | 10 | written |
 | `chem.reactions.mole` | 15 | todo |
 | `chem.reactions.mass-stoichiometry` | 40 | tutorial |
 

@@ -1,0 +1,593 @@
+# The mole: Avogadro's number, particles in a formula, molar mass, mass and moles (1.3.5).
+
+# ─────────────── Tier 1 ───────────────
+- id: chem.reactions.mole.molar-mass-from-a-name
+  title: "Molar Mass From a Name"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Molar mass"
+  rating: 1160
+  responseSkills: { calculation: 1160 }
+  requiresCalculator: true
+  variants:
+    - { x: 'magnesium hydroxide', f: 'Mg(OH)2', sum: '24.31 + 2 \times 16.00 + 2 \times 1.008', c: '1:24.31,2:16.00,2:1.008', key: '58.326' }
+    - { x: 'ammonium sulfate', f: '(NH4)2SO4', sum: '2 \times 14.01 + 8 \times 1.008 + 32.06 + 4 \times 16.00', c: '2:14.01,8:1.008,1:32.06,4:16.00', key: '132.144' }
+    - { x: 'aluminum nitrate', f: 'Al(NO3)3', sum: '26.98 + 3 \times 14.01 + 9 \times 16.00', c: '1:26.98,3:14.01,9:16.00', key: '213.01' }
+    - { x: 'magnesium ethanoate', f: '(CH3COO)2Mg', sum: '4 \times 12.01 + 6 \times 1.008 + 4 \times 16.00 + 24.31', c: '4:12.01,6:1.008,4:16.00,1:24.31', key: '142.398' }
+  stem: |
+    Calculate the molar mass of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.001, unit: g mol^-1, anyUnit: true }
+  solution: |
+    The formula is $\ce{ {{f}} }$. Add the relative atomic masses of all of its atoms.
+
+    $$M(\ce{ {{f}} }) = {{sum}} = {{key}}\ \text{g mol}^{-1}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(c, **rest):
+        return {"a": sum(Rational(p.split(":")[0])*Rational(p.split(":")[1]) for p in c.split(","))}
+
+- id: chem.reactions.mole.moles-to-particles
+  title: "How Many Particles in the Sample?"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Avogadro's number"
+  rating: 1140
+  responseSkills: { calculation: 1140 }
+  requiresCalculator: true
+  variants:
+    - { n: '0.250', x: 'molecules', y: 'carbon dioxide', f: 'CO2', key: '1.5055 \times 10^{23}' }
+    - { n: '3.20', x: 'atoms', y: 'neon', f: 'Ne', key: '1.92704 \times 10^{24}' }
+    - { n: '0.0450', x: 'molecules', y: 'water', f: 'H2O', key: '2.7099 \times 10^{22}' }
+    - { n: '1.75', x: 'atoms', y: 'silver', f: 'Ag', key: '1.05385 \times 10^{24}' }
+  stem: |
+    Calculate the number of {{x}} in {{n}} mol of {{y}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3 }
+  solution: |
+    One mole contains $6.022 \times 10^{23}$ particles.
+
+    $$N(\ce{ {{f}} }) = nN_A = {{n}} \times 6.022 \times 10^{23} = {{key}}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(n, **rest):
+        return {"a": Rational(n)*6022*10**20}
+
+# ─────────────── Tier 2 ───────────────
+- id: chem.reactions.mole.mass-to-moles
+  title: "Moles in a Weighed Sample"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Mass and moles"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  requiresCalculator: true
+  variants:
+    - { x: 'carbon dioxide', f: 'CO2', m: '6.60', g: '6.60', mm: '44.01', unit: 'g', k: 1, key: '0.149966' }
+    - { x: 'iron(III) oxide', f: 'Fe2O3', m: '0.0240', g: '24.0', mm: '159.70', unit: 'kg', k: 1000, key: '0.150282' }
+    - { x: 'glucose, $\ce{C6H12O6}$', f: 'C6H12O6', m: '4.50', g: '4.50', mm: '180.156', unit: 'g', k: 1, key: '0.0249784' }
+    - { x: 'sodium carbonate', f: 'Na2CO3', m: '530', g: '0.530', mm: '105.99', unit: 'mg', k: '1/1000', key: '0.00500047' }
+  stem: |
+    Calculate the number of moles in {{m}} {{unit}} of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.001, unit: mol, anyUnit: true }
+  solution: |
+    The mass in grams is {{g}} g, and the molar mass is $M(\ce{ {{f}} }) = {{mm}}\ \text{g mol}^{-1}$.
+
+    $$n(\ce{ {{f}} }) = \frac{m}{M} = \frac{ {{g}} }{ {{mm}} } = {{key}}\ \text{mol}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(f, m, k, **rest):
+        import re
+        A = {"H": "1.008", "C": "12.01", "O": "16.00", "Na": "22.99", "Fe": "55.85"}
+        M = sum(Rational(A[e])*int(n or 1) for e, n in re.findall(r"([A-Z][a-z]?)(\d*)", f))
+        return {"a": Rational(m)*Rational(k)/M}
+
+- id: chem.reactions.mole.ions-in-a-compound
+  title: "Moles of Ions in a Compound"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Particles in a formula"
+  rating: 1290
+  responseSkills: { calculation: 1280, reading: 1290 }
+  requiresCalculator: true
+  variants:
+    - { n: '0.150', x: 'aluminum sulfate', f: 'Al2(SO4)3', c: 2, a: 3, ion1: 'Al^3+', ion2: 'SO4^2-', t: 5, key: '0.750' }
+    - { n: '0.0840', x: 'calcium nitrate', f: 'Ca(NO3)2', c: 1, a: 2, ion1: 'Ca^2+', ion2: 'NO3-', t: 3, key: '0.252' }
+    - { n: '0.215', x: 'ammonium phosphate', f: '(NH4)3PO4', c: 3, a: 1, ion1: 'NH4+', ion2: 'PO4^3-', t: 4, key: '0.860' }
+    - { n: '1.30', x: 'iron(III) chloride', f: 'FeCl3', c: 1, a: 3, ion1: 'Fe^3+', ion2: 'Cl-', t: 4, key: '5.20' }
+  stem: |
+    Calculate the total number of moles of ions in {{n}} mol of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mol, anyUnit: true }
+  solution: |
+    The formula is $\ce{ {{f}} }$. One formula unit contains {{c}} $\ce{ {{ion1}} }$ and {{a}} $\ce{ {{ion2}} }$, which is {{t}} ions.
+
+    $$n(\text{ions}) = {{t}} \times n(\ce{ {{f}} }) = {{t}} \times {{n}} = {{key}}\ \text{mol}$$
+
+    A polyatomic ion counts as one ion.
+  verify: |
+    def answers(n, c, a, **rest):
+        return {"a": Rational(n)*(c + a)}
+
+- id: chem.reactions.mole.same-number-different-mass
+  title: "One Mole, Two Different Masses"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Avogadro's number"
+  rating: 1340
+  responseSkills: { precision: 1330, reasoning: 1340 }
+  stem: |
+    A display at a science museum shows 12.0 g of carbon and 63.6 g of copper side by side. The label says "1 mole of each". A visitor says, "That can't be right. They aren't the same amount."
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain what is the same about the two samples, and why their masses are different.
+      rubric:
+        criteria:
+          - { id: number, description: "Says that both samples contain the same number of atoms", points: 1, dimension: reasoning }
+          - { id: value, description: "Gives this number as Avogadro's number, 6.022 × 10²³", points: 1, dimension: precision }
+          - { id: heavier, description: "Says that each copper atom has a greater mass (more than 5 times as much) than a carbon atom, so the same number of them has a greater mass", points: 1, dimension: reasoning }
+  solution: |
+    A mole is a number of particles, not a mass. Both samples contain Avogadro's number of atoms, $6.022 \times 10^{23}$.
+
+    The masses are different because the atoms have different masses. The relative atomic mass is 12.01 for carbon and 63.55 for copper, so each copper atom is more than 5 times as heavy. The same number of copper atoms therefore has more than 5 times the mass.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.reactions.mole.atoms-in-a-mass
+  title: "Counting Atoms by Weighing"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Particles in a formula"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  requiresCalculator: true
+  variants:
+    - { m: '4.50', x: 'water', f: 'H2O', e: 'hydrogen', s: 'H', k: 2, mm: '18.016', n: '0.249778', key: '3.00833 \times 10^{23}' }
+    - { m: '5.33', x: 'aluminum nitrate', f: 'Al(NO3)3', e: 'oxygen', s: 'O', k: 9, mm: '213.01', n: '0.0250223', key: '1.35616 \times 10^{23}' }
+    - { m: '3.30', x: 'ammonium sulfate', f: '(NH4)2SO4', e: 'hydrogen', s: 'H', k: 8, mm: '132.144', n: '0.0249728', key: '1.20309 \times 10^{23}' }
+    - { m: '2.85', x: 'magnesium ethanoate', f: '(CH3COO)2Mg', e: 'hydrogen', s: 'H', k: 6, mm: '142.398', n: '0.0200143', key: '7.23158 \times 10^{22}' }
+  stem: |
+    Calculate the number of {{e}} atoms in {{m}} g of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.004 }
+  solution: |
+    The formula is $\ce{ {{f}} }$, and $M(\ce{ {{f}} }) = {{mm}}\ \text{g mol}^{-1}$.
+
+    $$n(\ce{ {{f}} }) = \frac{m}{M} = \frac{ {{m}} }{ {{mm}} } = {{n}}\ \text{mol}$$
+
+    Each formula contains {{k}} {{e}} atoms:
+
+    $$n(\ce{ {{s}} }) = {{k}} \times n(\ce{ {{f}} }) = {{k}} \times {{n}}\ \text{mol}$$
+
+    $$N(\ce{ {{s}} }) = nN_A = {{k}} \times {{n}} \times 6.022 \times 10^{23} = {{key}}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(m, f, k, **rest):
+        A = {"H": "1.008", "C": "12.01", "N": "14.01", "O": "16.00", "Mg": "24.31", "Al": "26.98", "S": "32.06"}
+        F = {"H2O": {"H": 2, "O": 1}, "Al(NO3)3": {"Al": 1, "N": 3, "O": 9}, "(NH4)2SO4": {"N": 2, "H": 8, "S": 1, "O": 4}, "(CH3COO)2Mg": {"C": 4, "H": 6, "O": 4, "Mg": 1}}[f]
+        M = sum(Rational(A[e])*n for e, n in F.items())
+        return {"a": Rational(m)/M*k*6022*10**20}
+
+- id: chem.reactions.mole.atoms-in-a-tiny-piece
+  title: "Atoms in a Tiny Piece of Jewelry"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Mass and moles"
+  rating: 1410
+  responseSkills: { calculation: 1390, precision: 1410 }
+  requiresCalculator: true
+  variants:
+    - { x: 'diamond', where: 'in a ring', e: 'C', y: 'carbon', m: '0.050', ar: '12.01', key: '2.5071 \times 10^{21}' }
+    - { x: 'silver', where: 'plated on an earring', e: 'Ag', y: 'silver', m: '0.0040', ar: '107.9', key: '2.2324 \times 10^{19}' }
+    - { x: 'copper', where: 'in a thin wire', e: 'Cu', y: 'copper', m: '0.10', ar: '63.55', key: '9.4760 \times 10^{20}' }
+    - { x: 'aluminum', where: 'in a small bead', e: 'Al', y: 'aluminum', m: '0.0075', ar: '26.98', key: '1.6740 \times 10^{20}' }
+  stem: |
+    The mass of {{x}} {{where}} is {{m}} g. Calculate the number of {{y}} atoms in it. Give the answer to the appropriate number of significant figures.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 2, workOutSigFigs: true, tolerance: 0.002 }
+  solution: |
+    $$n(\ce{ {{e}} }) = \frac{m}{M} = \frac{ {{m}} }{ {{ar}} }\ \text{mol}$$
+
+    $$N(\ce{ {{e}} }) = nN_A = \frac{ {{m}} }{ {{ar}} } \times 6.022 \times 10^{23} = {{key}}$$
+
+    The molar mass and Avogadro's number both have 4 significant figures. The mass, {{m}} g, has only 2, because zeros at the front don't count. So round the answer to 2 significant figures.
+  verify: |
+    def answers(m, ar, **rest):
+        return {"a": Rational(m)/Rational(ar)*6022*10**20}
+
+- id: chem.reactions.mole.a-mole-of-oxygen
+  title: "Is a Mole of Oxygen 16 Grams?"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Particles in a formula"
+  rating: 1430
+  responseSkills: { clarity: 1410, precision: 1430, reasoning: 1430 }
+  stem: |
+    A worksheet asks, "What is the mass of one mole of oxygen?" Kai answers 16.00 g. Mei answers 32.00 g. The teacher says that both could be right.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain how both answers could be right, and rewrite the question so that only Mei is right.
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: atoms, description: "Says that Kai found the mass of one mole of oxygen atoms, O", points: 1, dimension: precision }
+          - { id: molecules, description: "Says that Mei found the mass of one mole of oxygen molecules, O₂", points: 1, dimension: precision }
+          - { id: rewrite, description: "Writes a question that names the particle clearly, such as 'one mole of oxygen molecules' or 'one mole of O₂'", points: 1, dimension: clarity }
+    - id: b
+      marks: 2
+      prompt: Kai has 16.00 g of oxygen gas in a sealed flask. State the number of moles of molecules and the number of moles of atoms in the flask, and explain how they are related.
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: values, description: "Gives 0.500 mol of O₂ molecules and 1.00 mol of O atoms", points: 1, dimension: reasoning }
+          - { id: relation, description: "Explains that each molecule contains 2 atoms, so there are twice as many moles of atoms", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** "Oxygen" doesn't say which particle is meant. One mole of oxygen *atoms*, $\ce{O}$, has a mass of 16.00 g. One mole of oxygen *molecules*, $\ce{O2}$, has a mass of $2 \times 16.00 = 32.00$ g.
+
+    A clear question is "What is the mass of one mole of $\ce{O2}$ molecules?"
+
+    **(b)** $n(\ce{O2}) = \dfrac{16.00}{32.00} = 0.500\ \text{mol}$. Each molecule contains 2 atoms, so $n(\ce{O}) = 2 \times 0.500 = 1.00\ \text{mol}$. The mass is the same. Only the particle being counted is different.
+
+- id: chem.reactions.mole.ethanoate-ions
+  title: "Counting the Ethanoate Ions"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Particles in a formula"
+  rating: 1450
+  responseSkills: { calculation: 1420, clarity: 1420, precision: 1430, reasoning: 1440 }
+  requiresCalculator: true
+  stem: |
+    Calcium ethanoate is added to bread to stop mold from growing. A loaf contains 2.50 g of it.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Calculate the number of ethanoate ions in the loaf.
+      rubric:
+        criteria:
+          - { id: formula, description: "Uses the formula (CH₃COO)₂Ca, with the metal last", points: 1, dimension: precision }
+          - { id: moles, description: "Finds the molar mass and the moles of the salt: n = 2.50 / 158.17 = 0.0158 mol", points: 1, dimension: calculation }
+          - { id: ratio, description: "Uses 2 ethanoate ions for each formula unit: n(CH₃COO⁻) = 0.0316 mol", points: 1, dimension: reasoning }
+          - { id: number, description: "Multiplies by Avogadro's number and gives 1.90 × 10²² ions, to 3 significant figures", points: 1, dimension: calculation }
+          - { id: subjects, description: "Every line of working has a clear subject naming the quantity and the substance (e.g. n((CH₃COO)₂Ca) =, n(CH₃COO⁻) =, N(CH₃COO⁻) =)", points: 1, dimension: clarity }
+  solution: |
+    One $\ce{Ca^2+}$ ion needs two $\ce{CH3COO-}$ ions, so the formula is $\ce{(CH3COO)2Ca}$.
+
+    $$M(\ce{(CH3COO)2Ca}) = 4 \times 12.01 + 6 \times 1.008 + 4 \times 16.00 + 40.08 = 158.17\ \text{g mol}^{-1}$$
+
+    $$n(\ce{(CH3COO)2Ca}) = \frac{m}{M} = \frac{2.50}{158.17} = 0.015806\ \text{mol}$$
+
+    $$n(\ce{CH3COO-}) = 2 \times n(\ce{(CH3COO)2Ca}) = 0.031612\ \text{mol}$$
+
+    $$N(\ce{CH3COO-}) = nN_A = 0.031612 \times 6.022 \times 10^{23} = 1.90 \times 10^{22}$$
+
+    There are $1.90 \times 10^{22}$ ethanoate ions in the loaf.
+
+- id: chem.reactions.mole.cheapest-magnesium
+  title: "Which Bag Is Better Value?"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Mass and moles"
+  rating: 1480
+  responseSkills: { calculation: 1450, clarity: 1450, reasoning: 1480 }
+  requiresCalculator: true
+  stem: |
+    A farmer adds magnesium ions to soil. A supplier sells two solids:
+
+    | Solid | Price for 1 kg |
+    |---|---|
+    | anhydrous magnesium sulfate, $\ce{MgSO4}$ | \$9.20 |
+    | Epsom salt, $\ce{MgSO4*7H2O}$ | \$5.60 |
+  parts:
+    - id: a
+      marks: 4
+      prompt: Determine which solid is cheaper for each mole of magnesium ions.
+      rubric:
+        criteria:
+          - { id: masses, description: "Finds both molar masses: 120.37 and 246.48 g mol⁻¹ (the hydrate includes 7 water molecules)", points: 1, dimension: calculation }
+          - { id: basis, description: "Compares the solids on the same basis, using 1 mol of Mg²⁺ in each mole of either solid", points: 1, dimension: reasoning }
+          - { id: costs, description: "Finds the cost for each mole (about 1.11 and 1.38 dollars), or the moles in 1 kg (8.31 and 4.06) and the cost from these", points: 1, dimension: calculation }
+          - { id: conclude, description: "States clearly that the anhydrous solid is cheaper for each mole, although 1 kg of it costs more", points: 1, dimension: clarity }
+  solution: |
+    Each formula unit of either solid contains one $\ce{Mg^2+}$ ion. So 1 mol of either solid supplies 1 mol of magnesium ions, and the solids can be compared by the cost of 1 mol.
+
+    $$M(\ce{MgSO4}) = 24.31 + 32.06 + 4 \times 16.00 = 120.37\ \text{g mol}^{-1}$$
+
+    $$M(\ce{MgSO4*7H2O}) = 120.37 + 7 \times 18.016 = 246.48\ \text{g mol}^{-1}$$
+
+    The cost of 1 mol is
+
+    $$\ce{MgSO4}: 0.12037 \times 9.20 = 1.11 \qquad \ce{MgSO4*7H2O}: 0.24648 \times 5.60 = 1.38$$
+
+    in dollars. The anhydrous solid is cheaper for each mole of magnesium ions, although a kilogram of it costs more. More than half of the mass of Epsom salt is water.
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.reactions.mole.which-metal-nitrate
+  title: "Identifying a Metal by Counting Ions"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Molar mass"
+  rating: 1560
+  responseSkills: { precision: 1530, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { m: '4.10', a: '3.01', p: 22, ni: '0.04998', nf: '0.02499', mm: '164.1', r: '40.0', key: 'Ca(NO3)2', x: 'calcium' }
+    - { m: '8.90', a: '7.23', p: 22, ni: '0.12006', nf: '0.06003', mm: '148.3', r: '24.2', key: 'Mg(NO3)2', x: 'magnesium' }
+    - { m: '8.52', a: '5.42', p: 22, ni: '0.09000', nf: '0.04500', mm: '189.3', r: '65.3', key: 'Zn(NO3)2', x: 'zinc' }
+  stem: |
+    A metal X forms only $\ce{X^2+}$ ions. A {{m}} g sample of its nitrate contains ${{a}} \times 10^{ {{p}} }$ nitrate ions. Identify the metal, and write the formula of the nitrate.
+  parts:
+    - id: a
+      answer: { type: formula, key: '{{key}}' }
+  solution: |
+    The formula is $\ce{X(NO3)2}$, because two $\ce{NO3-}$ ions balance one $\ce{X^2+}$ ion.
+
+    $$n(\ce{NO3-}) = \frac{N}{N_A} = \frac{ {{a}} \times 10^{ {{p}} } }{6.022 \times 10^{23}} = {{ni}}\ \text{mol}$$
+
+    $$n(\ce{X(NO3)2}) = \frac{1}{2} \times n(\ce{NO3-}) = {{nf}}\ \text{mol}$$
+
+    $$M(\ce{X(NO3)2}) = \frac{m}{n} = \frac{ {{m}} }{ {{nf}} } = {{mm}}\ \text{g mol}^{-1}$$
+
+    Two nitrate ions contribute $2 \times (14.01 + 3 \times 16.00) = 124.02$, so the metal contributes about {{r}} g mol⁻¹. This matches {{x}}, so the formula is $\ce{ {{key}} }$.
+
+- id: chem.reactions.mole.most-atoms-without-calculating
+  title: "Most Atoms for the Same Mass"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Mass and moles"
+  rating: 1580
+  responseSkills: { clarity: 1550, reasoning: 1580 }
+  stem: |
+    Four gas cylinders each contain 100 g of one gas: ammonia, carbon dioxide, methane or neon.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Put the cylinders in order of the total number of atoms they contain, from fewest to most. Explain your method, without finding the number of atoms in any cylinder.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: moles, description: "Says that for the same mass, the number of moles of particles depends on 1/M", points: 1, dimension: reasoning }
+          - { id: atoms, description: "Multiplies by the atoms in each particle: NH₃ 4, CO₂ 3, CH₄ 5, Ne 1", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares atoms ÷ M (or the mean mass for each atom): Ne 1/20.2, CO₂ 3/44.0, NH₃ 4/17.0, CH₄ 5/16.0", points: 1, dimension: reasoning }
+          - { id: order, description: "States the order clearly: neon, carbon dioxide, ammonia, methane", points: 1, dimension: clarity }
+    - id: b
+      marks: 1
+      prompt: Ammonia and methane have almost the same molar mass. Explain why hydrogen gas, $\ce{H2}$, would contain more atoms for each gram than any other substance.
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: lightest, description: "Says that hydrogen atoms have the smallest mass of all atoms, and hydrogen gas contains no heavier atoms, so its mean mass for each atom is the smallest possible", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** All four masses are equal, and $n = \dfrac{m}{M}$. So the number of moles of particles is proportional to $\dfrac{1}{M}$. To count atoms, multiply by the number of atoms in each particle.
+
+    | Gas | Atoms in one particle | $M$ (g mol⁻¹) | Atoms ÷ $M$ |
+    |---|---|---|---|
+    | neon, $\ce{Ne}$ | 1 | 20.18 | about 0.05 |
+    | carbon dioxide, $\ce{CO2}$ | 3 | 44.01 | about 0.07 |
+    | ammonia, $\ce{NH3}$ | 4 | 17.03 | about 0.23 |
+    | methane, $\ce{CH4}$ | 5 | 16.04 | about 0.31 |
+
+    The order from fewest to most is neon, carbon dioxide, ammonia, methane.
+
+    **(b)** The number of atoms in each gram is largest when the mean mass of an atom is smallest. Hydrogen atoms are the lightest of all atoms. Any other substance contains heavier atoms, which raise the mean.
+
+- id: chem.reactions.mole.pellets-in-damp-air
+  title: "The Pellets That Drink From the Air"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Mass and moles"
+  rating: 1560
+  responseSkills: { calculation: 1520, clarity: 1530, reasoning: 1560 }
+  requiresCalculator: true
+  stem: |
+    Sodium hydroxide pellets take in water from the air. A student needs 0.100 mol of sodium hydroxide, so the student leaves some pellets in an open dish, then weighs out 4.00 g of them. The pellets are 91.0% sodium hydroxide by mass at that moment, and the rest is water.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Calculate the number of moles of sodium hydroxide that the student has.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: mass, description: "Finds the mass of sodium hydroxide: 0.910 × 4.00 = 3.64 g", points: 1, dimension: calculation }
+          - { id: moles, description: "Finds n(NaOH) = 3.64 / 40.00 = 0.0910 mol", points: 1, dimension: calculation }
+    - id: b
+      marks: 3
+      prompt: 'The student says, "I''ll repeat the weighing five times and take the average, and then the amount will be right." Evaluate this plan, and suggest a better one.'
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: same, description: "Says that every weighing includes water, so all of the results are wrong in the same direction", points: 1, dimension: reasoning }
+          - { id: average, description: "Concludes clearly that averaging doesn't remove an error that is always in the same direction", points: 1, dimension: clarity }
+          - { id: plan, description: "Suggests a valid improvement, such as keeping the pellets in a sealed container and weighing them quickly, or measuring the actual amount by a reaction afterwards", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Only 91.0% of the mass is sodium hydroxide.
+
+    $$m(\ce{NaOH}) = 0.910 \times 4.00 = 3.64\ \text{g}$$
+
+    $$n(\ce{NaOH}) = \frac{m}{M} = \frac{3.64}{40.00} = 0.0910\ \text{mol}$$
+
+    The student has 9% less than the amount needed.
+
+    **(b)** Averaging helps when errors are sometimes too high and sometimes too low. Here, every sample contains water, so every sample has too little sodium hydroxide. The average is too low as well. It even gets worse with time, because the pellets keep taking in water.
+
+    A better plan is to keep the pellets in a sealed container, take them out only when needed, and weigh them quickly. If the exact amount matters, the student can measure how much sodium hydroxide is present with a reaction.
+
+- id: chem.reactions.mole.iron-for-the-blood
+  title: "From an Iron Tablet to Hemoglobin"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Particles in a formula"
+  rating: 1580
+  responseSkills: { calculation: 1550, clarity: 1540, precision: 1540, reasoning: 1580 }
+  requiresCalculator: true
+  stem: |
+    A tablet for people with too little iron contains 325 mg of $\ce{FeSO4*7H2O}$. The body absorbs 20.0% of the iron. The iron is used to make hemoglobin, the molecule that carries oxygen in blood. Each hemoglobin molecule contains 4 iron ions.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Calculate the greatest number of hemoglobin molecules that could be made with the iron from one tablet.
+      rubric:
+        criteria:
+          - { id: moles, description: "Finds the moles of the hydrate with the mass in grams and the water in the molar mass: n = 0.325 / 278.02 = 1.17 × 10⁻³ mol", points: 1, dimension: calculation }
+          - { id: absorbed, description: "Finds the iron absorbed: 20.0% of it, 2.34 × 10⁻⁴ mol", points: 1, dimension: calculation }
+          - { id: four, description: "Divides by 4 (not multiplies), because each molecule needs 4 iron ions", points: 1, dimension: reasoning }
+          - { id: number, description: "Gives 3.52 × 10¹⁹ molecules, to 3 significant figures", points: 1, dimension: precision }
+          - { id: subjects, description: "Every line of working has a clear subject naming the quantity and the substance", points: 1, dimension: clarity }
+  solution: |
+    $$M(\ce{FeSO4*7H2O}) = 55.85 + 32.06 + 4 \times 16.00 + 7 \times 18.016 = 278.02\ \text{g mol}^{-1}$$
+
+    $$n(\ce{FeSO4*7H2O}) = \frac{m}{M} = \frac{0.325}{278.02} = 1.1690 \times 10^{-3}\ \text{mol}$$
+
+    Each formula unit contains one iron ion, so $n(\ce{Fe^2+}) = 1.1690 \times 10^{-3}\ \text{mol}$ in the tablet.
+
+    $$n(\ce{Fe^2+}\ \text{absorbed}) = 0.200 \times 1.1690 \times 10^{-3} = 2.3379 \times 10^{-4}\ \text{mol}$$
+
+    Each hemoglobin molecule needs 4 iron ions:
+
+    $$n(\text{hemoglobin}) = \frac{1}{4} \times 2.3379 \times 10^{-4} = 5.8449 \times 10^{-5}\ \text{mol}$$
+
+    $$N(\text{hemoglobin}) = nN_A = 5.8449 \times 10^{-5} \times 6.022 \times 10^{23} = 3.52 \times 10^{19}$$
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.reactions.mole.atoms-in-aluminum-bronze
+  title: "Finding an Alloy by Counting Its Atoms"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Mass and moles"
+  rating: 1710
+  responseSkills: { calculation: 1690, reasoning: 1710 }
+  requiresCalculator: true
+  variants:
+    - { m: '10.0', a: '1.05', p: 23, n: '0.174361', key: '92.0276' }
+    - { m: '8.00', a: '8.60', p: 22, n: '0.142810', key: '90.0812' }
+    - { m: '12.0', a: '1.30', p: 23, n: '0.215875', key: '89.4324' }
+  stem: |
+    Aluminum bronze is a mixture of copper and aluminum only. A {{m}} g piece of it contains ${{a}} \times 10^{ {{p}} }$ atoms in total. Calculate the percentage by mass of copper.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.006, unit: '%', anyUnit: true }
+  solution: |
+    The total amount of atoms is
+
+    $$n(\text{atoms}) = \frac{ {{a}} \times 10^{ {{p}} } }{6.022 \times 10^{23}} = {{n}}\ \text{mol}.$$
+
+    Let the mass of copper be $x$ g. The mass of aluminum is then $({{m}} - x)$ g, and the moles of the two metals add up to the total:
+
+    $$\frac{x}{63.55} + \frac{ {{m}} - x}{26.98} = {{n}}$$
+
+    Solve this for $x$, keeping all of the figures in the calculator. Then the percentage of copper is
+
+    $$\frac{x}{ {{m}} } \times 100 = {{key}}\%.$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(m, a, p, **rest):
+        x = symbols("x")
+        total = Rational(a)*10**p/(6022*Integer(10)**20)
+        s = solve(x/Rational("63.55") + (Rational(m) - x)/Rational("26.98") - total, x)[0]
+        return {"a": 100*s/Rational(m)}
+
+- id: chem.reactions.mole.if-the-mole-were-rounder
+  title: "If a Mole Were a Rounder Number"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Avogadro's number"
+  rating: 1730
+  responseSkills: { calculation: 1680, clarity: 1690, reasoning: 1730 }
+  requiresCalculator: true
+  stem: |
+    Suppose that chemists had chosen a simpler number, and one mole meant exactly $1.000 \times 10^{24}$ particles. Nothing in nature changes, only the definition.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Calculate the molar mass that carbon would have.
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: scale, description: "Uses the fact that the mass of one atom is unchanged (12.01 / 6.022 × 10²³ g), or scales by 10.00 / 6.022 = 1.661", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds 19.9 g mol⁻¹", points: 1, dimension: calculation }
+    - id: b
+      marks: 4
+      prompt: 'State whether each of these would change, with a reason: the relative atomic mass of carbon, the coefficients in $\ce{2Mg + O2 -> 2MgO}$, the number of moles in 12.01 g of carbon, and the mass of magnesium oxide produced from 1.00 g of magnesium.'
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: relative, description: "Relative atomic mass: unchanged, because it compares the masses of atoms with carbon-12 and doesn't use the mole", points: 1, dimension: reasoning }
+          - { id: coefficients, description: "Coefficients: unchanged, because they are a ratio of particles", points: 1, dimension: reasoning }
+          - { id: moles, description: "Moles in 12.01 g: changes, to 0.6022 mol, because the same number of atoms is a smaller fraction of a larger group", points: 1, dimension: reasoning }
+          - { id: mass, description: "Mass of magnesium oxide: unchanged, because the same atoms react, and all molar masses are scaled by the same factor", points: 1, dimension: reasoning }
+    - id: c
+      marks: 1
+      prompt: Explain what makes $6.022 \times 10^{23}$ the more convenient choice.
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: convenient, description: "States clearly that it makes the molar mass in grams equal in number to the relative mass, so it can be read from the periodic table", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The mass of one carbon atom doesn't change. It is $\dfrac{12.01}{6.022 \times 10^{23}} = 1.994 \times 10^{-23}$ g. So the new mole of carbon would have a mass of
+
+    $$1.994 \times 10^{-23} \times 1.000 \times 10^{24} = 19.9\ \text{g}.$$
+
+    **(b)**
+
+    - *Relative atomic mass:* no change. It compares the average mass of a carbon atom with one twelfth of the mass of a carbon-12 atom. The mole isn't part of it.
+    - *Coefficients:* no change. They show that 2 magnesium atoms react with 1 oxygen molecule, whatever size of group is used to count them.
+    - *Moles in 12.01 g of carbon:* this changes. The sample still has $6.022 \times 10^{23}$ atoms, but a mole is now larger, so it is only 0.6022 mol.
+    - *Mass of magnesium oxide:* no change. The same atoms are in the same 1.00 g of magnesium. In the calculation, every molar mass is larger by the same factor, and the factor cancels.
+
+    **(c)** With $6.022 \times 10^{23}$, the molar mass in g mol⁻¹ is the same number as the relative mass. So it can be read straight from the periodic table.
+
+- id: chem.reactions.mole.oil-on-water
+  title: "Measuring Avogadro's Number in a Tray"
+  skills: { primary: chem.reactions.mole }
+  subsection: "Avogadro's number"
+  rating: 1770
+  responseSkills: { calculation: 1730, reasoning: 1770, reading: 1740 }
+  requiresCalculator: true
+  stem: |
+    Stearic acid, $\ce{C18H36O2}$, spreads out on water until it is one molecule thick, with the molecules standing side by side. Experiments with X-rays show that each molecule then covers an area of 0.205 nm².
+
+    A student dissolves 0.100 g of stearic acid to make 1.00 L of solution in a liquid that evaporates quickly. When 0.250 mL of the solution is dropped onto a tray of water, the liquid evaporates and leaves a layer of stearic acid that covers 109 cm².
+
+    $$1\ \text{cm}^2 = 1 \times 10^{14}\ \text{nm}^2$$
+  parts:
+    - id: a
+      prompt: Calculate the number of stearic acid molecules in the layer.
+      rating: 1620
+      answer: { type: numeric, key: '5.31707 \times 10^{16}', sigFigs: 3, tolerance: 0.004 }
+    - id: b
+      prompt: Use the experiment to calculate a value for the number of particles in one mole.
+      rating: 1720
+      answer: { type: numeric, key: '6.05015 \times 10^{23}', sigFigs: 3, tolerance: 0.005 }
+    - id: c
+      marks: 3
+      prompt: In another trial, some of the molecules lie on top of others, so parts of the layer are two molecules thick. Deduce whether the value for the number of particles in one mole is then too high or too low.
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: area, description: "Says that the layer covers a smaller area than it should", points: 1, dimension: reasoning }
+          - { id: count, description: "Says that the student, who assumes one layer, calculates too few molecules for the same mass", points: 1, dimension: reasoning }
+          - { id: low, description: "Concludes that the value is too low, because the moles (from the mass) are unchanged", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The area of the layer is $109 \times 10^{14} = 1.09 \times 10^{16}$ nm². Each molecule covers 0.205 nm².
+
+    $$N = \frac{1.09 \times 10^{16}}{0.205} = 5.317 \times 10^{16}$$
+
+    **(b)** The mass of stearic acid in 0.250 mL of solution is
+
+    $$m(\ce{C18H36O2}) = 0.100 \times \frac{0.250}{1000} = 2.50 \times 10^{-5}\ \text{g}.$$
+
+    $$M(\ce{C18H36O2}) = 18 \times 12.01 + 36 \times 1.008 + 2 \times 16.00 = 284.47\ \text{g mol}^{-1}$$
+
+    $$n(\ce{C18H36O2}) = \frac{m}{M} = \frac{2.50 \times 10^{-5}}{284.47} = 8.788 \times 10^{-8}\ \text{mol}$$
+
+    So the number of particles in one mole is
+
+    $$\frac{N}{n} = \frac{5.317 \times 10^{16}}{8.788 \times 10^{-8}} = 6.05 \times 10^{23}.$$
+
+    This is within 1% of the accepted value.
+
+    **(c)** Where the layer is two molecules thick, half of the molecules there don't touch the water. So the same number of molecules covers a smaller area. The student divides this smaller area by 0.205 nm² and gets too few molecules.
+
+    The mass of stearic acid hasn't changed, so $n$ is still right. A value of $N$ that is too low, divided by the correct $n$, gives a result that is too low.
+  verify: |
+    def answers(**rest):
+        N_ = Rational(109)*10**14/Rational("0.205")
+        M = 18*Rational("12.01") + 36*Rational("1.008") + 2*Rational("16.00")
+        n = Rational("0.100")*Rational("0.250")/1000/M
+        return {"a": N_, "b": N_/n}
