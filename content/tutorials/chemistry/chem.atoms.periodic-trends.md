@@ -47,8 +47,8 @@ The values are in kJ mol⁻¹, which is the energy for a certain very large numb
 A stronger attraction makes the electron harder to remove. So the first ionization energy *increases* across a period and *decreases* down a group. The graph shows both. It rises to a peak at each element of group 18, then falls sharply, because the next electron is in a new energy level.
 
 ```diagram
-view: [-1.5, 22, -2.5, 26]
-width: 420
+view: [-1.5, 24.6, -2.5, 26]
+width: 460
 alt: First ionization energy against atomic number from 1 to 20. There are peaks at helium, neon and argon, each lower than the last, and low points at lithium, sodium and potassium.
 axes: { x: '\text{atomic number}', y: '\text{first ionization energy (100 kJ/mol)}', ticks: [5, 5] }
 draw:
