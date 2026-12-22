@@ -1,0 +1,1517 @@
+# Optimization with first and second derivatives (3.1.16): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.further-differentiation.optimization.fencing-in-terms-of-one-side
+  title: "A Fence Length in Terms of One Side"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1190
+  responseSkills: { calculation: 1140, reading: 1150 }
+  variants:
+    - { A: 200, n: 1, w: 'a single fence', c: 2, k: '2x + \frac{400}{x}', y: 400 }
+    - { A: 150, n: 2, w: 'a fence, and one more piece of fence parallel to the side of length $x$ m divides it in two', c: 3, k: '3x + \frac{300}{x}', y: 300 }
+    - { A: 320, n: 3, w: 'a fence, and two more pieces of fence parallel to the side of length $x$ m divide it in three', c: 4, k: '4x + \frac{640}{x}', y: 640 }
+  stem: |
+    A rectangular paddock has an area of {{A}} m², and one side is $x$ m long. It is surrounded by {{w}}. Find the total length of fence, $L$ meters, in terms of $x$.
+  parts:
+    - id: a
+      prompt: $L =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [2, 20] } } }
+  solution: |
+    The area is fixed, so the other side is $\dfrac{ {{A}} }{x}$ m.
+
+    There are ${{c}}$ pieces of fence of length $x$ and 2 pieces of length $\dfrac{ {{A}} }{x}$, so
+    $$L = {{c}}x + 2 \times \frac{ {{A}} }{x} = {{k}}.$$
+  verify: |
+    def answers(A, n, **rest):
+        x, y = symbols("x y")
+        other = solve(x*y - A, y)[0]
+        return {"a": (n + 1)*x + 2*other}
+
+- id: meth.further-differentiation.optimization.always-rising-cost
+  title: "The Least Cost When the Cost Always Rises"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1210
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { C: 'x**3 + 4*x + 10', c: 'x^3 + 4x + 10', d: '3x^2 + 4', a: 2, b: 9, k: 26 }
+    - { C: 'x**3 + 6*x + 5', c: 'x^3 + 6x + 5', d: '3x^2 + 6', a: 3, b: 8, k: 50 }
+    - { C: '2*x**3 + x + 40', c: '2x^3 + x + 40', d: '6x^2 + 1', a: 1, b: 7, k: 43 }
+  stem: |
+    A factory must make between {{a}} and {{b}} tonnes of paint a day. Making $x$ tonnes costs $C = {{c}}$ hundred dollars. Find the least possible value of $C$.
+  parts:
+    - id: a
+      prompt: $C =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $\dfrac{dC}{dx} = {{d}}$, which is positive for every $x$. So there is no stationary point, and the cost goes up all the way from $x = {{a}}$ to $x = {{b}}$.
+
+    The least value is at the lower end, $x = {{a}}$, where $C = {{k}}$.
+  verify: |
+    def answers(C, a, b, **rest):
+        x = symbols("x", real=True)
+        f = sympify(C, locals={"x": x})
+        c = [a, b] + [r for r in solve(diff(f, x), x) if a < r < b]
+        return {"a": min(f.subs(x, r) for r in c)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.further-differentiation.optimization.lowest-average-cost
+  title: "The Batch Size With the Lowest Average Cost"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1330
+  responseSkills: { calculation: 1280, reading: 1290 }
+  variants:
+    - { a: '1/10', C: '\frac{x^2}{10} + 5x + 250', A: '\frac{x}{10} + 5 + \frac{250}{x}', d: '\frac{1}{10} - \frac{250}{x^2}', dd: '\frac{500}{x^3}', b: 5, c: 250, q: 2500, p: 50, m: 15 }
+    - { a: '1/5', C: '\frac{x^2}{5} + 3x + 80', A: '\frac{x}{5} + 3 + \frac{80}{x}', d: '\frac{1}{5} - \frac{80}{x^2}', dd: '\frac{160}{x^3}', b: 3, c: 80, q: 400, p: 20, m: 11 }
+    - { a: '1/20', C: '\frac{x^2}{20} + 4x + 180', A: '\frac{x}{20} + 4 + \frac{180}{x}', d: '\frac{1}{20} - \frac{180}{x^2}', dd: '\frac{360}{x^3}', b: 4, c: 180, q: 3600, p: 60, m: 10 }
+    - { a: '1/2', C: '\frac{x^2}{2} + 6x + 72', A: '\frac{x}{2} + 6 + \frac{72}{x}', d: '\frac{1}{2} - \frac{72}{x^2}', dd: '\frac{144}{x^3}', b: 6, c: 72, q: 144, p: 12, m: 18 }
+  stem: |
+    It costs ${{C}}$ dollars in total to make a batch of $x$ lamps. The average cost is the total cost divided by the number of lamps.
+  parts:
+    - id: a
+      prompt: How many lamps should be in a batch to make the average cost as low as possible?
+      rating: 1330
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Find the lowest average cost, in dollars per lamp.
+      rating: 1310
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Divide the total cost by $x$: the average cost is
+    $$A = {{A}}, \qquad x > 0.$$
+
+    $\dfrac{dA}{dx} = {{d}}$, which is 0 when $x^2 = {{q}}$, so $x = {{p}}$.
+
+    $\dfrac{d^2A}{dx^2} = {{dd}}$ is positive for every $x > 0$, so this is the global minimum. A batch should have {{p}} lamps.
+
+    **(b)** Substituting $x = {{p}}$ gives $A = {{m}}$ dollars per lamp.
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x", positive=True)
+        A = (Rational(a)*x**2 + b*x + c)/x
+        s = solve(diff(A, x), x)
+        assert len(s) == 1 and diff(A, x, 2).subs(x, s[0]) > 0
+        return {"a": s[0], "b": A.subs(x, s[0])}
+
+- id: meth.further-differentiation.optimization.open-tank-least-area
+  title: "The Least Metal for an Open Tank"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1380
+  responseSkills: { calculation: 1330, reading: 1340 }
+  variants:
+    - { V: 32, V4: 128, V8: 256, c: 64, p: 4, m: 48 }
+    - { V: 108, V4: 432, V8: 864, c: 216, p: 6, m: 108 }
+    - { V: 500, V4: 2000, V8: 4000, c: 1000, p: 10, m: 300 }
+    - { V: 256, V4: 1024, V8: 2048, c: 512, p: 8, m: 192 }
+  stem: |
+    A tank with a square base, four vertical sides and no lid must hold {{V}} m³. Find the least area of metal that can be used to make it, in m².
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Let the base have sides of $x$ m and the height be $h$ m. The volume is fixed: $x^2h = {{V}}$, so $h = \dfrac{ {{V}} }{x^2}$.
+
+    The area is the base and four sides:
+    $$S = x^2 + 4xh = x^2 + \frac{ {{V4}} }{x}, \qquad x > 0.$$
+
+    $\dfrac{dS}{dx} = 2x - \dfrac{ {{V4}} }{x^2}$, which is 0 when $x^3 = {{c}}$, so $x = {{p}}$.
+
+    $\dfrac{d^2S}{dx^2} = 2 + \dfrac{ {{V8}} }{x^3}$ is positive for every $x > 0$, so this is the global minimum. Then $S = {{m}}$, so the least area is ${{m}}$ m².
+  verify: |
+    def answers(V, **rest):
+        x = symbols("x", positive=True)
+        S = x**2 + 4*x*(V/x**2)
+        s = solve(diff(S, x), x)
+        assert len(s) == 1 and diff(S, x, 2).subs(x, s[0]) > 0
+        return {"a": simplify(S.subs(x, s[0]))}
+
+- id: meth.further-differentiation.optimization.greatest-and-least-on-an-interval
+  title: "The Greatest and Least of a Square Plus a Reciprocal"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1350
+  responseSkills: { calculation: 1300 }
+  variants:
+    - { k: 16, a: 1, b: 4, p: 2, c: 8, d: '2x - \frac{16}{x^2}', fa: '17', fp: '12', fb: '20', M: 20 }
+    - { k: 54, a: 1, b: 6, p: 3, c: 27, d: '2x - \frac{54}{x^2}', fa: '55', fp: '27', fb: '45', M: 55 }
+    - { k: 128, a: 2, b: 8, p: 4, c: 64, d: '2x - \frac{128}{x^2}', fa: '68', fp: '48', fb: '80', M: 80 }
+    - { k: 250, a: 2, b: 10, p: 5, c: 125, d: '2x - \frac{250}{x^2}', fa: '129', fp: '75', fb: '125', M: 129 }
+  stem: |
+    Let $f(x) = x^2 + \dfrac{ {{k}} }{x}$ for ${{a}} \le x \le {{b}}$. Find the greatest and least values of $f(x)$.
+  parts:
+    - id: a
+      prompt: Greatest value
+      rating: 1350
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Least value
+      rating: 1320
+      answer: { type: numeric, key: '{{fp}}' }
+  solution: |
+    $f'(x) = {{d}}$, which is 0 when $x^3 = {{c}}$, so $x = {{p}}$. This is in the domain.
+
+    Compare the values at this point and at the two ends:
+    $$f({{a}}) = {{fa}}, \qquad f({{p}}) = {{fp}}, \qquad f({{b}}) = {{fb}}.$$
+
+    The greatest value is ${{M}}$, at an end of the domain. The least value is ${{fp}}$, at the stationary point.
+  verify: |
+    def answers(k, a, b, **rest):
+        x = symbols("x", positive=True)
+        f = x**2 + k/x
+        v = [f.subs(x, r) for r in [a, b] + [r for r in solve(diff(f, x), x) if a < r < b]]
+        return {"a": max(v), "b": min(v)}
+
+- id: meth.further-differentiation.optimization.fish-farm-harvest
+  title: "When to Harvest a Fish Farm"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1390
+  responseSkills: { calculation: 1340, reading: 1350 }
+  variants:
+    - { N: 1000, k: 10, a: '1', b: '0.5', d: '\frac{1}{2} - \frac{1 + 0.5t}{10}', s: '1 + 0.5t = 5', t: 8 }
+    - { N: 5000, k: 20, a: '2', b: '0.25', d: '\frac{1}{4} - \frac{2 + 0.25t}{20}', s: '2 + 0.25t = 5', t: 12 }
+    - { N: 2000, k: 12, a: '0.6', b: '0.2', d: '\frac{1}{5} - \frac{0.6 + 0.2t}{12}', s: '0.6 + 0.2t = 2.4', t: 9 }
+    - { N: 3000, k: 8, a: '0.5', b: '0.1', d: '\frac{1}{10} - \frac{0.5 + 0.1t}{8}', s: '0.5 + 0.1t = 0.8', t: 3 }
+  stem: |
+    A fish farm starts with {{N}} fish. After $t$ weeks there are ${{N}}e^{-\frac{t}{ {{k}} }}$ fish left, and each one has a mass of ${{a}} + {{b}}t$ kg. After how many weeks is the total mass of the fish greatest?
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    The total mass is the number of fish times the mass of each:
+    $$M = {{N}}({{a}} + {{b}}t)e^{-\frac{t}{ {{k}} }}, \qquad t \ge 0.$$
+
+    By the product rule, and taking out ${{N}}e^{-\frac{t}{ {{k}} }}$,
+    $$\frac{dM}{dt} = {{N}}e^{-\frac{t}{ {{k}} }}\left({{d}}\right).$$
+
+    The exponential is always positive. The bracket is 0 when ${{s}}$, so $t = {{t}}$. The bracket decreases as $t$ increases, so it is positive before this time and negative after it. So the total mass is greatest after {{t}} weeks.
+  verify: |
+    def answers(N, k, a, b, **rest):
+        t = symbols("t", real=True)
+        M = N*(Rational(a) + Rational(b)*t)*exp(-t/k)
+        s = solve(diff(M, t), t)
+        assert len(s) == 1 and s[0] > 0 and diff(M, t, 2).subs(t, s[0]) < 0
+        return {"a": s[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.further-differentiation.optimization.least-metal-for-a-can
+  title: "The Least Metal for a Closed Can"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  variants:
+    - { V: 16, V2: 32, V4: 64, c: 8, r: 2, m: '24\pi' }
+    - { V: 54, V2: 108, V4: 216, c: 27, r: 3, m: '54\pi' }
+    - { V: 128, V2: 256, V4: 512, c: 64, r: 4, m: '96\pi' }
+    - { V: 250, V2: 500, V4: 1000, c: 125, r: 5, m: '150\pi' }
+  stem: |
+    A closed cylindrical can must hold ${{V}}\pi$ cm³. Find the least possible area of metal in the can, as an exact value in cm².
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+  solution: |
+    Let the radius be $r$ and the height $h$. The volume is fixed: $\pi r^2h = {{V}}\pi$, so $h = \dfrac{ {{V}} }{r^2}$.
+
+    The area is two circles and the curved side:
+    $$S = 2\pi r^2 + 2\pi rh = 2\pi r^2 + \frac{ {{V2}}\pi }{r}, \qquad r > 0.$$
+
+    $\dfrac{dS}{dr} = 4\pi r - \dfrac{ {{V2}}\pi }{r^2}$, which is 0 when $r^3 = {{c}}$, so $r = {{r}}$.
+
+    $\dfrac{d^2S}{dr^2} = 4\pi + \dfrac{ {{V4}}\pi }{r^3}$ is positive for every $r > 0$, so this is the global minimum. The least area is $S = {{m}}$ cm².
+  verify: |
+    def answers(V, **rest):
+        r = symbols("r", positive=True)
+        S = 2*pi*r**2 + 2*pi*r*(V*pi/(pi*r**2))
+        s = solve(diff(S, r), r)
+        assert len(s) == 1 and diff(S, r, 2).subs(r, s[0]) > 0
+        return {"a": simplify(S.subs(r, s[0]))}
+
+- id: meth.further-differentiation.optimization.poster-with-margins
+  title: "The Smallest Poster With Fixed Margins"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1470
+  responseSkills: { calculation: 1420, reading: 1430 }
+  variants:
+    - { A: 384, s: 4, t: 6, s2: 8, t2: 12, K: 480, B: 3072, q: 256, x: 16, y: 24, W: 24, H: 36, k: 864 }
+    - { A: 150, s: 2, t: 3, s2: 4, t2: 6, K: 174, B: 600, q: 100, x: 10, y: 15, W: 14, H: 21, k: 294 }
+    - { A: 96, s: 2, t: 3, s2: 4, t2: 6, K: 120, B: 384, q: 64, x: 8, y: 12, W: 12, H: 18, k: 216 }
+    - { A: 200, s: 1, t: 2, s2: 2, t2: 4, K: 208, B: 400, q: 100, x: 10, y: 20, W: 12, H: 24, k: 288 }
+  stem: |
+    A poster has a rectangular printed part with an area of {{A}} cm². Around it there are margins of {{s}} cm on each side, and {{t}} cm at the top and at the bottom. Find the least possible area of the whole poster, in cm².
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let the printed part be $x$ cm wide. Its height is $\dfrac{ {{A}} }{x}$ cm.
+
+    The whole poster is $x + {{s2}}$ wide and $\dfrac{ {{A}} }{x} + {{t2}}$ high, so its area is
+    $$P = (x + {{s2}})\left(\frac{ {{A}} }{x} + {{t2}}\right) = {{K}} + {{t2}}x + \frac{ {{B}} }{x}, \qquad x > 0.$$
+
+    $\dfrac{dP}{dx} = {{t2}} - \dfrac{ {{B}} }{x^2}$, which is 0 when $x^2 = {{q}}$, so $x = {{x}}$. The second derivative, $\dfrac{2 \times {{B}} }{x^3}$, is positive for every $x > 0$, so this is the global minimum.
+
+    The printed part is ${{x}}$ by ${{y}}$ cm, so the poster is ${{W}}$ by ${{H}}$ cm, with an area of ${{k}}$ cm².
+  verify: |
+    def answers(A, s, t, **rest):
+        x = symbols("x", positive=True)
+        P = (x + 2*s)*(A/x + 2*t)
+        r = solve(diff(P, x), x)
+        assert len(r) == 1 and diff(P, x, 2).subs(x, r[0]) > 0
+        return {"a": simplify(P.subs(x, r[0]))}
+
+- id: meth.further-differentiation.optimization.cheapest-cruising-speed
+  title: "The Cheapest Cruising Speed for a Ship"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1450
+  responseSkills: { calculation: 1400, reading: 1410 }
+  variants:
+    - { a: 160, b: 100, D: 500, v3: 8000, v: 20, k: 6000, c: 12 }
+    - { a: 40, b: 50, D: 300, v3: 1000, v: 10, k: 1800, c: 6 }
+    - { a: 540, b: 100, D: 400, v3: 27000, v: 30, k: 10800, c: 27 }
+    - { a: 135, b: 50, D: 200, v3: 3375, v: 15, k: 2700, c: '13.5' }
+  stem: |
+    When a ship travels at $v$ km/h, its fuel costs $\dfrac{v^3}{ {{b}} }$ dollars per hour. All its other costs come to ${{a}}$ dollars per hour. It makes a trip of {{D}} km at a constant speed.
+  parts:
+    - id: a
+      prompt: Find the cheapest speed, in km/h.
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: Find the cost of the trip at this speed, in dollars.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The trip takes $\dfrac{ {{D}} }{v}$ hours, so it costs
+    $$C = \frac{ {{D}} }{v}\left(\frac{v^3}{ {{b}} } + {{a}}\right) = {{D}}\left(\frac{v^2}{ {{b}} } + \frac{ {{a}} }{v}\right), \qquad v > 0.$$
+
+    $$\frac{dC}{dv} = {{D}}\left(\frac{2v}{ {{b}} } - \frac{ {{a}} }{v^2}\right).$$
+
+    This is 0 when $2v^3 = {{a}} \times {{b}}$, so $v^3 = {{v3}}$ and $v = {{v}}$. The second derivative, ${{D}}\left(\dfrac{2}{ {{b}} } + \dfrac{2 \times {{a}} }{v^3}\right)$, is positive for every $v > 0$, so this is the global minimum. The cheapest speed is {{v}} km/h.
+
+    **(b)** At this speed the bracket in $C$ is ${{c}}$ dollars per kilometer, so the trip costs ${{D}} \times {{c}} = {{k}}$ dollars.
+  verify: |
+    def answers(a, b, D, **rest):
+        v = symbols("v", positive=True)
+        C = D/v*(v**3/b + a)
+        s = [r for r in solve(diff(C, v), v) if r.is_real]
+        assert len(s) == 1 and diff(C, v, 2).subs(v, s[0]) > 0
+        return {"a": s[0], "b": simplify(C.subs(v, s[0]))}
+
+- id: meth.further-differentiation.optimization.perimeter-in-a-semicircle
+  title: "The Longest Perimeter Inside a Semicircle"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { r: 5, a: 20, b: 10, k: '10\sqrt{5}' }
+    - { r: 3, a: 12, b: 6, k: '6\sqrt{5}' }
+    - { r: 10, a: 40, b: 20, k: '20\sqrt{5}' }
+    - { r: 4, a: 16, b: 8, k: '8\sqrt{5}' }
+  stem: |
+    A rectangle has one side along the diameter of a semicircle of radius {{r}} cm. Its other two corners are on the arc. The angle $\theta$ is marked at the center.
+
+    ```diagram
+    view: [-5.8, 5.8, -0.9, 5.6]
+    width: 320
+    alt: "A semicircle with a rectangle standing on its diameter. A radius goes from the center to the rectangle's top right corner, at an angle theta to the diameter"
+    points: { O: [0, 0], A: [-5, 0], B: [5, 0], P: [4, 0], Q: [4, 3], R: [-4, 3], S: [-4, 0] }
+    draw:
+      - { type: function, fn: 'sqrt(25 - x^2)', domain: [-5, 5], color: ink }
+      - { type: segment, from: A, to: B }
+      - { type: polygon, points: [P, Q, R, S], color: accent }
+      - { type: segment, from: O, to: Q, color: muted }
+      - { type: angle, at: O, from: P, to: Q, label: '\theta' }
+      - { type: point, at: O }
+    ```
+
+    Find the greatest possible perimeter of the rectangle, as an exact value in cm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The top right corner is ${{r}}\cos\theta$ to the right of the center and ${{r}}\sin\theta$ above the diameter. So the rectangle is $2 \times {{r}}\cos\theta$ wide and ${{r}}\sin\theta$ high, and its perimeter is
+    $$P = {{a}}\cos\theta + {{b}}\sin\theta, \qquad 0 < \theta < \frac{\pi}{2}.$$
+
+    $\dfrac{dP}{d\theta} = -{{a}}\sin\theta + {{b}}\cos\theta$, which is 0 when $\tan\theta = \dfrac{1}{2}$.
+
+    $\dfrac{d^2P}{d\theta^2} = -{{a}}\cos\theta - {{b}}\sin\theta$ is negative for every angle in the domain, so this is the global maximum.
+
+    Draw a right-angled triangle with opposite side 1 and adjacent side 2. Its hypotenuse is $\sqrt{5}$, so $\sin\theta = \dfrac{1}{\sqrt{5}}$ and $\cos\theta = \dfrac{2}{\sqrt{5}}$. Then
+    $$P = \frac{2 \times {{a}} + {{b}} }{\sqrt{5}} = {{k}}.$$
+  verify: |
+    def answers(r, **rest):
+        x = symbols("x", positive=True)
+        P = 4*x + 2*sqrt(r**2 - x**2)
+        s = [q for q in solve(diff(P, x), x) if 0 < q < r]
+        assert len(s) == 1 and P.subs(x, s[0]) > 4*r
+        return {"a": simplify(P.subs(x, s[0]))}
+
+- id: meth.further-differentiation.optimization.paper-cup
+  title: "A Paper Cup With a Fixed Slant"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1420 }
+  variants:
+    - { s: '6\sqrt{3}', n: 6, L: 108, q: 36, h: 6, k: '144\pi' }
+    - { s: '3\sqrt{3}', n: 3, L: 27, q: 9, h: 3, k: '18\pi' }
+    - { s: '9\sqrt{3}', n: 9, L: 243, q: 81, h: 9, k: '486\pi' }
+    - { s: '12\sqrt{3}', n: 12, L: 432, q: 144, h: 12, k: '1152\pi' }
+  stem: |
+    A paper cup is a cone, open at the top. The distance from its tip to its rim, measured along the paper, is ${{s}}$ cm. Find the greatest volume that it can have, as an exact value in cm³.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let the cone have radius $r$ and height $h$. The radius, the height and the slanted side make a right-angled triangle, so $r^2 + h^2 = {{L}}$ and $r^2 = {{L}} - h^2$.
+
+    The volume uses $r^2$, so $h$ is the easier variable:
+    $$V = \frac{1}{3}\pi r^2h = \frac{\pi}{3}\left({{L}}h - h^3\right), \qquad 0 < h < {{s}}.$$
+
+    $\dfrac{dV}{dh} = \dfrac{\pi}{3}\left({{L}} - 3h^2\right)$, which is 0 when $h^2 = {{q}}$, so $h = {{h}}$.
+
+    $\dfrac{d^2V}{dh^2} = -2\pi h$ is negative on the whole domain, so this is the global maximum. The greatest volume is
+    $$V = \frac{\pi}{3}\left({{L}} - {{q}}\right) \times {{h}} = {{k}} \text{ cm}^3.$$
+  verify: |
+    def answers(n, **rest):
+        h = symbols("h", positive=True)
+        V = pi/3*(3*n**2 - h**2)*h
+        s = solve(diff(V, h), h)
+        assert len(s) == 1 and diff(V, h, 2).subs(h, s[0]) < 0
+        return {"a": V.subs(h, s[0])}
+
+- id: meth.further-differentiation.optimization.price-with-fading-demand
+  title: "The Best Price When Demand Fades Away"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  variants:
+    - { N: 500, k: 4, c: 3, p: 7 }
+    - { N: 800, k: 10, c: 6, p: 16 }
+    - { N: 300, k: 5, c: 8, p: 13 }
+    - { N: 1200, k: 20, c: 15, p: 35 }
+  stem: |
+    Each week a shop sells ${{N}}e^{-\frac{p}{ {{k}} }}$ phone covers when the price is $p$ dollars. Each cover costs the shop ${{c}}$ dollars. What price gives the greatest weekly profit?
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    The profit on each cover is $p - {{c}}$ dollars, so the weekly profit is
+    $$P = {{N}}(p - {{c}})e^{-\frac{p}{ {{k}} }}.$$
+
+    By the product rule, and taking out the exponential,
+    $$\frac{dP}{dp} = {{N}}e^{-\frac{p}{ {{k}} }}\left(1 - \frac{p - {{c}} }{ {{k}} }\right).$$
+
+    The exponential is never 0, so $p - {{c}} = {{k}}$ and $p = {{p}}$. The bracket is positive for smaller prices and negative for larger ones, so this is the global maximum.
+  verify: |
+    def answers(N, k, c, **rest):
+        p = symbols("p", real=True)
+        P = N*(p - c)*exp(-p/k)
+        s = solve(diff(P, p), p)
+        assert len(s) == 1 and diff(P, p, 2).subs(p, s[0]) < 0
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.optimization.how-often-to-order
+  title: "How Many Bags to Order at a Time"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1430 }
+  variants:
+    - { D: 1200, K: 12, h: 2, B: 14400, H: '1', q: 14400, x: 120 }
+    - { D: 900, K: 50, h: 4, B: 45000, H: '2', q: 22500, x: 150 }
+    - { D: 1000, K: 20, h: 4, B: 20000, H: '2', q: 10000, x: 100 }
+    - { D: 800, K: 25, h: 1, B: 20000, H: '\frac{1}{2}', q: 40000, x: 200 }
+  stem: |
+    A cafe uses {{D}} bags of coffee a year, at a steady rate. It orders $x$ bags at a time, and each new order arrives just as the last bag runs out. Every order has a delivery fee of ${{K}}$ dollars. Storage costs ${{h}}$ dollars a year for each bag in the *average* stock, which is $\dfrac{x}{2}$ bags. Find the value of $x$ that gives the least total cost of delivery and storage.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    The cafe places $\dfrac{ {{D}} }{x}$ orders a year, so delivery costs $\dfrac{ {{D}} }{x} \times {{K}} = \dfrac{ {{B}} }{x}$ dollars. Storage costs ${{h}} \times \dfrac{x}{2} = {{H}} \times x$ dollars. The total is
+    $$C = \frac{ {{B}} }{x} + {{H}} \times x, \qquad x > 0.$$
+
+    $\dfrac{dC}{dx} = -\dfrac{ {{B}} }{x^2} + {{H}}$, which is 0 when $x^2 = {{q}}$, so $x = {{x}}$.
+
+    $\dfrac{d^2C}{dx^2} = \dfrac{2 \times {{B}} }{x^3}$ is positive for every $x > 0$, so this is the global minimum. The cafe should order {{x}} bags at a time.
+  verify: |
+    def answers(D, K, h, **rest):
+        x = symbols("x", positive=True)
+        C = Rational(D)/x*K + h*x/2
+        s = solve(diff(C, x), x)
+        assert len(s) == 1 and diff(C, x, 2).subs(x, s[0]) > 0
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.optimization.window-with-a-round-top
+  title: "The Brightest Window With a Round Top"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1490
+  responseSkills: { calculation: 1440, reading: 1450 }
+  variants:
+    - { P: 12, k: '\frac{72}{4 + \pi}', Q: 144 }
+    - { P: 10, k: '\frac{50}{4 + \pi}', Q: 100 }
+    - { P: 8, k: '\frac{32}{4 + \pi}', Q: 64 }
+    - { P: 6, k: '\frac{18}{4 + \pi}', Q: 36 }
+  stem: |
+    A window is a rectangle with a semicircle on top. The diameter of the semicircle is the full width of the rectangle. The distance around the outside of the window is {{P}} m. Find the greatest possible area of the window, as an exact value in m².
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let the semicircle have radius $r$, so the rectangle is $2r$ wide, and let the rectangle be $h$ high. Around the outside there is the base, two sides and the arc:
+    $$2r + 2h + \pi r = {{P}}, \qquad \text{so} \qquad 2h = {{P}} - 2r - \pi r.$$
+
+    The area is
+    $$A = 2rh + \frac{1}{2}\pi r^2 = r({{P}} - 2r - \pi r) + \frac{1}{2}\pi r^2 = {{P}}r - 2r^2 - \frac{1}{2}\pi r^2.$$
+
+    $\dfrac{dA}{dr} = {{P}} - (4 + \pi)r$, which is 0 when $r = \dfrac{ {{P}} }{4 + \pi}$. For this $r$, $2h = \dfrac{2 \times {{P}} }{4 + \pi}$, which is positive, so such a window is possible.
+
+    $\dfrac{d^2A}{dr^2} = -(4 + \pi)$ is always negative, so this is the global maximum. Writing $A = r\left({{P}} - \dfrac{4 + \pi}{2}r\right)$,
+    $$A = \frac{ {{P}} }{4 + \pi} \times \left({{P}} - \frac{ {{P}} }{2}\right) = \frac{ {{Q}} }{2(4 + \pi)} = {{k}}.$$
+  verify: |
+    def answers(P, **rest):
+        r = symbols("r", positive=True)
+        h = (P - 2*r - pi*r)/2
+        A = expand(2*r*h + pi*r**2/2)
+        s = solve(diff(A, r), r)[0]
+        assert h.subs(r, s) > 0 and diff(A, r, 2) < 0
+        return {"a": simplify(A.subs(r, s))}
+
+- id: meth.further-differentiation.optimization.rowing-time-function
+  title: "A Trip Partly by Kayak and Partly on Foot"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1400 }
+  words: { who: person }
+  variants:
+    - { a: 3, a2: 9, u: 4, w: 6, D: 10, k: '\frac{\sqrt{x^2 + 9}}{4} + \frac{10 - x}{6}' }
+    - { a: 2, a2: 4, u: 3, w: 5, D: 8, k: '\frac{\sqrt{x^2 + 4}}{3} + \frac{8 - x}{5}' }
+    - { a: 5, a2: 25, u: 6, w: 8, D: 12, k: '\frac{\sqrt{x^2 + 25}}{6} + \frac{12 - x}{8}' }
+  stem: |
+    {{who}} is in a kayak, {{a}} km from the nearest point $N$ of a straight beach. A cafe is on the beach, {{D}} km from $N$. {{who}} paddles in a straight line at {{u}} km/h to a point on the beach between $N$ and the cafe, $x$ km from $N$. Then {{who}} jogs along the beach to the cafe at {{w}} km/h. Find the total time, $T$ hours, in terms of $x$.
+  parts:
+    - id: a
+      prompt: $T =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0, 8] } } }
+  solution: |
+    The paddling route is the hypotenuse of a right-angled triangle with short sides {{a}} km and $x$ km, so it is $\sqrt{x^2 + {{a2}} }$ km long. The jog is ${{D}} - x$ km long.
+
+    Time is distance divided by speed, so
+    $$T = {{k}}.$$
+  verify: |
+    def answers(a, u, w, D, **rest):
+        x = symbols("x", real=True)
+        paddle = Point(0, a).distance(Point(x, 0))
+        return {"a": paddle/u + (D - x)/w}
+
+- id: meth.further-differentiation.optimization.rectangle-under-a-bell-curve
+  title: "The Largest Rectangle Under a Bell Curve"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1460
+  responseSkills: { calculation: 1410 }
+  variants:
+    - { c: 2, i: '-\frac{x^2}{2}', d: '2(1 - x^2)', p: 1, k: '2e^{-\frac{1}{2}}' }
+    - { c: 8, i: '-\frac{x^2}{8}', d: '2\left(1 - \frac{x^2}{4}\right)', p: 2, k: '4e^{-\frac{1}{2}}' }
+    - { c: 18, i: '-\frac{x^2}{18}', d: '2\left(1 - \frac{x^2}{9}\right)', p: 3, k: '6e^{-\frac{1}{2}}' }
+    - { c: 32, i: '-\frac{x^2}{32}', d: '2\left(1 - \frac{x^2}{16}\right)', p: 4, k: '8e^{-\frac{1}{2}}' }
+  stem: |
+    A rectangle has two corners on the $x$-axis and two on the curve $y = e^{ {{i}} }$. Find its greatest possible area, as an exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve is symmetrical about the $y$-axis, because $x$ appears only as $x^2$. The top corners are at the same height, so they are at $-x$ and $x$ for some $x > 0$. The rectangle is $2x$ wide, and its area is
+    $$A = 2xe^{ {{i}} }.$$
+
+    By the product and chain rules, taking out the exponential,
+    $$\frac{dA}{dx} = {{d}}e^{ {{i}} }.$$
+
+    For $x > 0$ this is 0 only at $x = {{p}}$. It is positive before that and negative after it, so this is the global maximum. The greatest area is $2 \times {{p}} \times e^{-\frac{1}{2}} = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", positive=True)
+        A = 2*x*exp(-x**2/c)
+        s = solve(diff(A, x), x)
+        assert len(s) == 1 and diff(A, x, 2).subs(x, s[0]) < 0
+        return {"a": A.subs(x, s[0])}
+
+- id: meth.further-differentiation.optimization.constant-from-a-least-value
+  title: "Finding a Constant From a Least Value"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { m: 12, q: 4, p: 2, k: 16 }
+    - { m: 27, q: 9, p: 3, k: 54 }
+    - { m: 48, q: 16, p: 4, k: 128 }
+    - { m: 75, q: 25, p: 5, k: 250 }
+  stem: |
+    For $x > 0$, the least value of $x^2 + \dfrac{k}{x}$ is ${{m}}$, where $k$ is a positive constant. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $y = x^2 + \dfrac{k}{x}$. Then $\dfrac{dy}{dx} = 2x - \dfrac{k}{x^2}$, which is 0 when $k = 2x^3$. The second derivative, $2 + \dfrac{2k}{x^3}$, is positive for every $x > 0$, so the least value is at this point.
+
+    Rather than finding $x$ in terms of $k$, replace $k$ with $2x^3$. At the lowest point,
+    $$y = x^2 + \frac{2x^3}{x} = 3x^2.$$
+
+    So $3x^2 = {{m}}$, $x^2 = {{q}}$ and $x = {{p}}$. Then $k = 2 \times {{p}}^3 = {{k}}$.
+  verify: |
+    def answers(m, **rest):
+        x, k = symbols("x k", positive=True)
+        s = solve([x**2 + k/x - m, diff(x**2 + k/x, x)], [x, k], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][k]}
+
+- id: meth.further-differentiation.optimization.insulation-thickness
+  title: "How Thick Should the Insulation Be?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1480
+  responseSkills: { calculation: 1430, reading: 1440, reasoning: 1470 }
+  variants:
+    - { c: 40, K: 1000, m: 2, q: 25, r: 5, s: 3, x: 3, w: 'This is in the domain, and the derivative changes from negative to positive there. So the cost is least when $x = 3$.' }
+    - { c: 10, K: 90, m: 4, q: 9, r: 3, s: -1, x: 0, w: 'This is outside the domain. For every $x$ in the domain $(x + 4)^2$ is at least 16, so the derivative is positive and the cost only goes up. So the cost is least at the lower end, $x = 0$: it isn''t worth adding any.' }
+    - { c: 25, K: 400, m: 1, q: 16, r: 4, s: 3, x: 3, w: 'This is in the domain, and the derivative changes from negative to positive there. So the cost is least when $x = 3$.' }
+    - { c: 30, K: 120, m: 5, q: 4, r: 2, s: -3, x: 0, w: 'This is outside the domain. For every $x$ in the domain $(x + 5)^2$ is at least 25, so the derivative is positive and the cost only goes up. So the cost is least at the lower end, $x = 0$: it isn''t worth adding any.' }
+  stem: |
+    Adding $x$ cm of insulation to a roof costs ${{c}}x$ dollars per square meter. Over ten years, the heat lost through the roof then costs $\dfrac{ {{K}} }{x + {{m}} }$ dollars per square meter. Up to 10 cm can be added. What value of $x$ makes the total cost least?
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    The total cost per square meter is
+    $$C = {{c}}x + \frac{ {{K}} }{x + {{m}} }, \qquad 0 \le x \le 10.$$
+
+    Write the fraction as ${{K}}(x + {{m}})^{-1}$ and use the chain rule:
+    $$\frac{dC}{dx} = {{c}} - \frac{ {{K}} }{(x + {{m}})^2}.$$
+
+    For $x \ge 0$, this can be 0 only when $(x + {{m}})^2 = {{q}}$, so $x + {{m}} = {{r}}$ and $x = {{s}}$.
+
+    {{w}}
+  verify: |
+    def answers(c, K, m, **rest):
+        x = symbols("x", real=True)
+        C = c*x + K/(x + m)
+        cand = [Integer(0), Integer(10)] + [r for r in solve(diff(C, x), x) if 0 < r < 10]
+        return {"a": min(cand, key=lambda r: C.subs(x, r))}
+
+- id: meth.further-differentiation.optimization.two-cyclists-crossroads
+  title: "Two Cyclists Heading for a Crossroads"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1480
+  responseSkills: { calculation: 1430, reading: 1440, reasoning: 1470 }
+  variants:
+    - { p: 100, q: 50, u: 3, v: 4, u2: 6, v2: 8, S: 1000, s: 50, t: 20, P: 40, Q: -30, k: 50 }
+    - { p: 150, q: 50, u: 3, v: 4, u2: 6, v2: 8, S: 1300, s: 50, t: 26, P: 72, Q: -54, k: 90 }
+    - { p: 100, q: 150, u: 4, v: 3, u2: 8, v2: 6, S: 1700, s: 50, t: 34, P: -36, Q: 48, k: 60 }
+    - { p: 200, q: 100, u: 6, v: 8, u2: 12, v2: 16, S: 4000, s: 200, t: 20, P: 80, Q: -60, k: 100 }
+  stem: |
+    Two straight roads cross at right angles at $O$. One cyclist is {{p}} m from $O$ on the first road, riding toward $O$ at {{u}} m/s. At the same moment another is {{q}} m from $O$ on the second road, riding toward $O$ at {{v}} m/s. Both keep riding at the same speed, straight through the crossing. Find the shortest distance between them, in meters.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    After $t$ seconds their distances from $O$ along the roads are ${{p}} - {{u}}t$ and ${{q}} - {{v}}t$ (negative once a cyclist has passed $O$). The distance $D$ between them is the hypotenuse of a right-angled triangle:
+    $$D^2 = ({{p}} - {{u}}t)^2 + ({{q}} - {{v}}t)^2.$$
+
+    $D$ is positive, so it is least when $D^2$ is least. This avoids the square root. Let $E = D^2$. By the chain rule,
+    $$\frac{dE}{dt} = -{{u2}}({{p}} - {{u}}t) - {{v2}}({{q}} - {{v}}t) = {{s}}t - {{S}}.$$
+
+    This is 0 when $t = {{t}}$. The second derivative is ${{s}}$, which is positive, so this is the global minimum.
+
+    At this time the two distances along the roads are ${{P}}$ and ${{Q}}$, so
+    $$D = \sqrt{({{P}})^2 + ({{Q}})^2} = {{k}}.$$
+  verify: |
+    def answers(p, q, u, v, **rest):
+        t = symbols("t", real=True)
+        E = (p - u*t)**2 + (q - v*t)**2
+        s = solve(diff(E, t), t)[0]
+        assert s > 0
+        return {"a": sqrt(E.subs(t, s))}
+
+- id: meth.further-differentiation.optimization.sector-of-fixed-perimeter
+  title: "The Largest Slice With a Fixed Edge"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.trigonometry.radians] }
+  subsection: "Shapes, areas and volumes"
+  rating: 1430
+  responseSkills: { calculation: 1380, synthesis: 1430 }
+  variants:
+    - { P: 20, h: 10, r: 5, k: 25 }
+    - { P: 12, h: 6, r: 3, k: 9 }
+    - { P: 28, h: 14, r: 7, k: 49 }
+    - { P: 32, h: 16, r: 8, k: 64 }
+  stem: |
+    A garden bed is a sector of a circle. The edging around it, along both straight sides and the arc, is {{P}} m long.
+  parts:
+    - id: a
+      prompt: Find the greatest possible area of the garden bed, in m².
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the angle of the sector that gives this area, in radians.
+      rating: 1420
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** Let the radius be $r$ and the angle $\theta$ radians. The edging is $2r + r\theta = {{P}}$, so the arc is $r\theta = {{P}} - 2r$.
+
+    The area is
+    $$A = \frac{1}{2}r^2\theta = \frac{1}{2}r \times r\theta = \frac{1}{2}r({{P}} - 2r) = {{h}}r - r^2.$$
+
+    $\dfrac{dA}{dr} = {{h}} - 2r$, which is 0 when $r = {{r}}$. The second derivative is $-2$, so this is the global maximum. The greatest area is ${{k}}$ m².
+
+    **(b)** The arc is ${{P}} - 2 \times {{r}} = {{h}}$ m, which is twice the radius. So $\theta = 2$ radians. This is less than a full turn, so the sector is possible.
+  verify: |
+    def answers(P, **rest):
+        r, th = symbols("r theta", positive=True)
+        T = solve(2*r + r*th - P, th)[0]
+        A = simplify(r**2*T/2)
+        s = solve(diff(A, r), r)[0]
+        assert 0 < T.subs(r, s) < 2*pi
+        return {"a": A.subs(r, s), "b": T.subs(r, s)}
+
+- id: meth.further-differentiation.optimization.least-marginal-cost
+  title: "When Is the Next Item Cheapest to Make?"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Costs, profits and rates"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1370, synthesis: 1410 }
+  variants:
+    - { b: 30, c: 500, f: 800, d: '3x^2 - 60x + 500', e: '6x - 60', p: 10, k: 200 }
+    - { b: 24, c: 300, f: 650, d: '3x^2 - 48x + 300', e: '6x - 48', p: 8, k: 108 }
+    - { b: 45, c: 900, f: 700, d: '3x^2 - 90x + 900', e: '6x - 90', p: 15, k: 225 }
+    - { b: 36, c: 600, f: 400, d: '3x^2 - 72x + 600', e: '6x - 72', p: 12, k: 168 }
+  stem: |
+    It costs $C = x^3 - {{b}}x^2 + {{c}}x + {{f}}$ dollars to build $x$ boats in a year. The *marginal cost* is $\dfrac{dC}{dx}$, which is about the cost of building one more boat.
+  parts:
+    - id: a
+      prompt: For what value of $x$ is the marginal cost least?
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Find the least marginal cost, in dollars per boat.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The quantity to minimize is the marginal cost, $M = \dfrac{dC}{dx} = {{d}}$, not $C$.
+
+    $\dfrac{dM}{dx} = {{e}}$, which is 0 at $x = {{p}}$. The second derivative of $M$ is 6, which is positive, so this is the global minimum. On the graph of $C$, it is the point of inflection.
+
+    **(b)** At $x = {{p}}$, $M = {{k}}$ dollars per boat.
+  verify: |
+    def answers(b, c, f, **rest):
+        x = symbols("x")
+        M = diff(x**3 - b*x**2 + c*x + f, x)
+        s = solve(diff(M, x), x)[0]
+        return {"a": s, "b": M.subs(x, s)}
+
+- id: meth.further-differentiation.optimization.line-plus-cosine
+  title: "The Extremes of a Line Plus a Cosine"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { a: '1', t: 'x + 2\cos x', d: '1 - 2\sin x', s: '\frac{1}{2}', p: '\frac{\pi}{6}', fp: '\frac{\pi}{6} + \sqrt{3}', D: '2.26', fe: '\frac{\pi}{2}', E: '1.57', m: '\frac{\pi}{2}' }
+    - { a: 'sqrt(2)', t: '\sqrt{2}x + 2\cos x', d: '\sqrt{2} - 2\sin x', s: '\frac{\sqrt{2}}{2}', p: '\frac{\pi}{4}', fp: '\frac{\sqrt{2}\pi}{4} + \sqrt{2}', D: '2.52', fe: '\frac{\sqrt{2}\pi}{2}', E: '2.22', m: '2' }
+    - { a: 'sqrt(3)', t: '\sqrt{3}x + 2\cos x', d: '\sqrt{3} - 2\sin x', s: '\frac{\sqrt{3}}{2}', p: '\frac{\pi}{3}', fp: '\frac{\sqrt{3}\pi}{3} + 1', D: '2.81', fe: '\frac{\sqrt{3}\pi}{2}', E: '2.72', m: '2' }
+  stem: |
+    Let $f(x) = {{t}}$ for $0 \le x \le \dfrac{\pi}{2}$. Find the exact greatest and least values of $f(x)$.
+  parts:
+    - id: a
+      prompt: Greatest value
+      rating: 1420
+      answer: { type: numeric, key: '{{fp}}', form: [exact] }
+    - id: b
+      prompt: Least value
+      rating: 1430
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+  solution: |
+    $f'(x) = {{d}}$, which is 0 when $\sin x = {{s}}$. In this domain that is only at $x = {{p}}$.
+
+    $f''(x) = -2\cos x$ is negative there, so it is a local maximum. Compare its value with the values at the ends:
+    - $f(0) = 2$
+    - $f\left({{p}}\right) = {{fp}} \approx {{D}}$
+    - $f\left(\dfrac{\pi}{2}\right) = {{fe}} \approx {{E}}$
+
+    So the greatest value is ${{fp}}$ and the least value is ${{m}}$, at an end of the domain.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", real=True)
+        f = sympify(a)*x + 2*cos(x)
+        s = [j*pi/12 for j in range(0, 7) if simplify(diff(f, x).subs(x, j*pi/12)) == 0]
+        assert len(s) == 1
+        v = [f.subs(x, r) for r in [Integer(0), pi/2] + s]
+        return {"a": max(v, key=N), "b": min(v, key=N)}
+
+- id: meth.further-differentiation.optimization.hose-under-a-low-roof
+  title: "Aiming a Hose Under a Low Roof"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { K: 40, k: '10\sqrt{3}' }
+    - { K: 24, k: '6\sqrt{3}' }
+    - { K: 32, k: '8\sqrt{3}' }
+    - { K: 60, k: '15\sqrt{3}' }
+  stem: |
+    Water from a hose held at an angle of $\theta$ radians to the ground lands $R = {{K}}\sin\theta\cos\theta$ meters away, for $0 \le \theta \le \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      prompt: Find the exact angle, in radians, that sends the water furthest.
+      rating: 1400
+      answer: { type: numeric, key: '\frac{\pi}{4}', form: [exact] }
+    - id: b
+      prompt: Under a low roof, $\theta$ can be at most $\dfrac{\pi}{6}$. Find the greatest distance the water can reach, as an exact value in meters.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** By the product rule, $\dfrac{dR}{d\theta} = {{K}}\left(\cos^2\theta - \sin^2\theta\right)$.
+
+    In this domain $\sin\theta$ and $\cos\theta$ aren't negative, so this is 0 only when $\sin\theta = \cos\theta$. Then $\tan\theta = 1$ and $\theta = \dfrac{\pi}{4}$. The derivative is positive for smaller angles and negative for larger ones, so $R$ is greatest there.
+
+    **(b)** Now the domain is $0 \le \theta \le \dfrac{\pi}{6}$, which doesn't include $\dfrac{\pi}{4}$. The derivative is positive all the way across it, so $R$ is greatest at the upper end:
+    $$R = {{K}}\sin\frac{\pi}{6}\cos\frac{\pi}{6} = {{K}} \times \frac{1}{2} \times \frac{\sqrt{3}}{2} = {{k}}.$$
+  verify: |
+    def answers(K, **rest):
+        t = symbols("t", real=True)
+        R = K*sin(t)*cos(t)
+        def best(top):
+            c = [j*pi/24 for j in range(0, 13) if j*pi/24 <= top]
+            return max(c, key=lambda r: N(R.subs(t, r)))
+        a = best(pi/2)
+        assert simplify(diff(R, t).subs(t, a)) == 0
+        return {"a": a, "b": R.subs(t, best(pi/6))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.further-differentiation.optimization.shortest-ladder
+  title: "The Shortest Ladder Over a Wall"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1610
+  responseSkills: { calculation: 1560, reading: 1570, reasoning: 1600, synthesis: 1610 }
+  variants:
+    - { a: '6.4', b: '2.7', f: '\frac{64}{27}', t: '\frac{4}{3}', s: '\frac{4}{5}', c: '\frac{3}{5}', p: 8, q: '4.5', k: '12.5' }
+    - { a: '2.7', b: '6.4', f: '\frac{27}{64}', t: '\frac{3}{4}', s: '\frac{3}{5}', c: '\frac{4}{5}', p: '4.5', q: 8, k: '12.5' }
+    - { a: '3.2', b: '1.35', f: '\frac{64}{27}', t: '\frac{4}{3}', s: '\frac{4}{5}', c: '\frac{3}{5}', p: 4, q: '2.25', k: '6.25' }
+    - { a: '1.35', b: '3.2', f: '\frac{27}{64}', t: '\frac{3}{4}', s: '\frac{3}{5}', c: '\frac{4}{5}', p: '2.25', q: 4, k: '6.25' }
+  stem: |
+    A garden wall is {{a}} m high. It is {{b}} m from the vertical side of a tall building, and parallel to it. A ladder stands on the ground outside the wall, passes over the top of the wall and leans on the building. Find the length of the shortest ladder that can do this.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    The shortest ladder just touches the top of the wall. Let $\theta$ be its angle with the ground. The top of the wall divides it into two parts.
+    - The lower part is the hypotenuse of a right-angled triangle whose vertical side is the wall, so its length is $\dfrac{ {{a}} }{\sin\theta}$.
+    - The upper part is the hypotenuse of a triangle whose horizontal side is the gap to the building, so its length is $\dfrac{ {{b}} }{\cos\theta}$.
+
+    So $L = {{a}}(\sin\theta)^{-1} + {{b}}(\cos\theta)^{-1}$ for $0 < \theta < \dfrac{\pi}{2}$. By the chain rule,
+    $$\frac{dL}{d\theta} = -\frac{ {{a}}\cos\theta }{\sin^2\theta} + \frac{ {{b}}\sin\theta }{\cos^2\theta}.$$
+
+    This is 0 when ${{b}}\sin^3\theta = {{a}}\cos^3\theta$, so $\tan^3\theta = {{f}}$ and $\tan\theta = {{t}}$.
+
+    When $\theta$ is smaller than this, $\tan\theta$ is smaller and the derivative is negative. When $\theta$ is larger, it is positive. So this is the global minimum.
+
+    From a triangle with sides 3, 4 and 5, $\sin\theta = {{s}}$ and $\cos\theta = {{c}}$. So
+    $$L = {{a}} \div {{s}} + {{b}} \div {{c}} = {{p}} + {{q}} = {{k}} \text{ m}.$$
+  verify: |
+    def answers(a, b, **rest):
+        a, b = Rational(a), Rational(b)
+        u = symbols("u", positive=True)  # u = tan(theta)
+        L = a*sqrt(1 + u**2)/u + b*sqrt(1 + u**2)
+        s = [r for r in (Rational(4, 3), Rational(3, 4)) if simplify(diff(L, u).subs(u, r)) == 0]
+        assert len(s) == 1
+        g = lambdify(u, L, "math")
+        assert min(g(i*0.01) for i in range(5, 2000)) >= g(float(s[0])) - 1e-12
+        return {"a": simplify(L.subs(u, s[0]))}
+
+- id: meth.further-differentiation.optimization.across-or-around-the-lake
+  title: "Across the Lake or Around It?"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.trigonometry.radians] }
+  subsection: "Checking the endpoints"
+  rating: 1630
+  responseSkills: { calculation: 1580, reading: 1590, reasoning: 1620, synthesis: 1630 }
+  variants:
+    - { r: 2, d: 4, u: 3, w: 6, A: '\frac{4}{3}', B: '\frac{\pi}{3}', a: '1.33', b: '1.05', s: '\frac{1}{2}', k: '\frac{\pi}{3}', z: 'walking all the way around' }
+    - { r: 2, d: 4, u: 4, w: 5, A: '1', B: '\frac{2\pi}{5}', a: '1.00', b: '1.26', s: '\frac{4}{5}', k: '1', z: 'rowing straight across' }
+    - { r: 3, d: 6, u: 4, w: 6, A: '\frac{3}{2}', B: '\frac{\pi}{2}', a: '1.50', b: '1.57', s: '\frac{2}{3}', k: '\frac{3}{2}', z: 'rowing straight across' }
+    - { r: 3, d: 6, u: 2, w: 6, A: '3', B: '\frac{\pi}{2}', a: '3.00', b: '1.57', s: '\frac{1}{3}', k: '\frac{\pi}{2}', z: 'walking all the way around' }
+  stem: |
+    A circular lake has a radius of {{r}} km. $A$ and $C$ are at opposite ends of a diameter. To get from $A$ to $C$, a ranger can row in a straight line to any point $B$ on the shore at {{u}} km/h, and then walk around the shore to $C$ at {{w}} km/h.
+
+    ```diagram
+    view: [-2.7, 2.7, -2.4, 2.5]
+    width: 260
+    alt: "A circle with diameter AC and a point B on it. The chord AB makes an angle theta with the diameter"
+    points: { O: [0, 0], A: [-2, 0], C: [2, 0], B: ['2cos(1.2)', '2sin(1.2)'] }
+    draw:
+      - { type: circle, center: O, radius: 2, color: muted }
+      - { type: segment, from: A, to: C, dashed: true, color: muted }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: angle, at: A, from: C, to: B, label: '\theta' }
+      - { type: point, at: A, label: 'A', pos: w }
+      - { type: point, at: B, label: 'B', pos: ne }
+      - { type: point, at: C, label: 'C', pos: e }
+    ```
+
+    Find the exact shortest time for the trip, in hours.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let $\theta$ be the angle $BAC$. The angle at $B$ is a right angle, because $AC$ is a diameter. So $AB = {{d}}\cos\theta$.
+
+    The angle at the center on the arc $BC$ is $2\theta$, twice the angle at $A$. So the arc is ${{r}} \times 2\theta = {{d}}\theta$. The time is
+    $$T = \frac{ {{d}}\cos\theta }{ {{u}} } + \frac{ {{d}}\theta }{ {{w}} }, \qquad 0 \le \theta \le \frac{\pi}{2}.$$
+
+    $\dfrac{dT}{d\theta} = -\dfrac{ {{d}}\sin\theta }{ {{u}} } + \dfrac{ {{d}} }{ {{w}} }$, which is 0 when $\sin\theta = {{s}}$. It is tempting to stop there. But
+    $$\frac{d^2T}{d\theta^2} = -\frac{ {{d}}\cos\theta }{ {{u}} },$$
+    which is negative, so this is a *maximum*: the slowest trip of all.
+
+    So the least time is at an end of the domain.
+    - $\theta = 0$, rowing straight across: $T = {{A}} \approx {{a}}$ hours.
+    - $\theta = \dfrac{\pi}{2}$, walking all the way around: $T = {{B}} \approx {{b}}$ hours.
+
+    The shortest time is ${{k}}$ hours, by {{z}}.
+  verify: |
+    def answers(r, u, w, **rest):
+        t = symbols("t", real=True)
+        T = 2*r*cos(t)/u + 2*r*t/w
+        g = lambdify(t, T, "math")
+        ends = [T.subs(t, 0), T.subs(t, pi/2)]
+        k = min(ends, key=N)
+        assert min(g(i*0.0005) for i in range(0, 3142)) >= float(N(k)) - 1e-9
+        return {"a": k}
+
+- id: meth.further-differentiation.optimization.where-to-land
+  title: "Where to Land the Boat"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reading: 1530, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { a: 3, a2: 9, u: 4, w: 5, u2: 16, w2: 25, l: 9, r: 144, q: 16, x: 4, D: 10, d: 2 }
+    - { a: 6, a2: 36, u: 3, w: 5, u2: 9, w2: 25, l: 16, r: 324, q: '\frac{81}{4}', x: '4.5', D: 12, d: 3 }
+    - { a: 6, a2: 36, u: 4, w: 5, u2: 16, w2: 25, l: 9, r: 576, q: 64, x: 8, D: 15, d: 5 }
+    - { a: 12, a2: 144, u: 5, w: 13, u2: 25, w2: 169, l: 144, r: 3600, q: 25, x: 5, D: 20, d: 4 }
+  stem: |
+    A boat is {{a}} km from the nearest point $N$ of a straight coast. A sailor will row in a straight line at {{u}} km/h to a point on the coast, and then run along the coast at {{w}} km/h to a town. The sailor wants to reach the town as soon as possible.
+  parts:
+    - id: a
+      prompt: The town is {{D}} km from $N$. How many kilometers from $N$ should the sailor land?
+      rating: 1500
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: Suppose instead that the town is {{d}} km from $N$. How many kilometers from $N$ should the sailor land?
+      rating: 1570
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** Let the landing point be $x$ km from $N$. The time is
+    $$T = \frac{\sqrt{x^2 + {{a2}} }}{ {{u}} } + \frac{ {{D}} - x}{ {{w}} }, \qquad 0 \le x \le {{D}}.$$
+
+    By the chain rule,
+    $$\frac{dT}{dx} = \frac{x}{ {{u}}\sqrt{x^2 + {{a2}} }} - \frac{1}{ {{w}} }.$$
+
+    This is 0 when ${{w}}x = {{u}}\sqrt{x^2 + {{a2}} }$. Both sides are positive, so square them: ${{w2}}x^2 = {{u2}}(x^2 + {{a2}})$. So ${{l}}x^2 = {{r}}$, $x^2 = {{q}}$ and $x = {{x}}$.
+
+    At $x = 0$ the derivative is $-\dfrac{1}{ {{w}} }$, which is negative, and at $x = {{D}}$ it is positive. It is 0 only once in between, so $T$ falls until $x = {{x}}$ and then rises. The sailor should land {{x}} km from $N$.
+
+    **(b)** With the town {{d}} km from $N$, only the constant ${{D}}$ in $T$ changes, so the derivative is the same. But now the domain is $0 \le x \le {{d}}$, which stops before the stationary point. The derivative is negative on the whole domain, so $T$ is least at the upper end, $x = {{d}}$.
+
+    The sailor should row straight to the town, landing {{d}} km from $N$.
+  verify: |
+    def answers(a, u, w, D, d, **rest):
+        x = symbols("x", real=True)
+        def best(town):
+            T = sqrt(x**2 + a**2)/u + (town - x)/w
+            c = [Integer(0), Integer(town)] + [r for r in solve(diff(T, x), x) if 0 < r < town]
+            return min(c, key=lambda r: N(T.subs(x, r)))
+        return {"a": best(D), "b": best(d)}
+
+- id: meth.further-differentiation.optimization.lamp-above-a-table
+  title: "How High to Hang a Lamp"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1600
+  responseSkills: { calculation: 1550, reading: 1560, reasoning: 1590, synthesis: 1600 }
+  variants:
+    - { a: 60, k: '30\sqrt{2}' }
+    - { a: 80, k: '40\sqrt{2}' }
+    - { a: 50, k: '25\sqrt{2}' }
+    - { a: 100, k: '50\sqrt{2}' }
+  stem: |
+    A lamp hangs above the center of a round table of radius {{a}} cm. The brightness at a point on the edge of the table is $\dfrac{c\cos\theta}{d^2}$, where $d$ is the distance from the lamp to that point, $\theta$ is the angle between that line and the vertical, and $c$ is a constant. How high above the table should the lamp hang to make the edge as bright as possible? Give an exact answer in cm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Both $\theta$ and $d$ change with the height, so write one in terms of the other. The lamp, the center and the point on the edge make a right-angled triangle in which $\sin\theta = \dfrac{ {{a}} }{d}$, so $\dfrac{1}{d} = \dfrac{\sin\theta}{ {{a}} }$. The brightness is
+    $$B = \frac{c}{ {{a}}^2}\cos\theta\sin^2\theta, \qquad 0 < \theta < \frac{\pi}{2}.$$
+
+    By the product and chain rules,
+    $$\frac{dB}{d\theta} = \frac{c}{ {{a}}^2}\left(-\sin^3\theta + 2\sin\theta\cos^2\theta\right) = \frac{c}{ {{a}}^2}\sin\theta\left(2\cos^2\theta - \sin^2\theta\right).$$
+
+    In this domain $\sin\theta$ isn't 0, so $\sin^2\theta = 2\cos^2\theta$. So $\tan^2\theta = 2$ and $\tan\theta = \sqrt{2}$. For smaller angles the bracket is positive, and for larger angles it is negative, so this is the global maximum.
+
+    The height $h$ satisfies $\tan\theta = \dfrac{ {{a}} }{h}$, so
+    $$h = \frac{ {{a}} }{\sqrt{2}} = {{k}} \text{ cm}.$$
+  verify: |
+    def answers(a, **rest):
+        h = symbols("h", positive=True)
+        B = h/(a**2 + h**2)**Rational(3, 2)   # cos(theta) = h/d
+        s = solve(numer(together(diff(B, h))), h)
+        assert len(s) == 1
+        g = lambdify(h, B, "math")
+        assert max(g(i*0.1) for i in range(1, 5000)) <= g(float(s[0])) + 1e-15
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.optimization.cone-around-a-ball
+  title: "The Smallest Cone Around a Ball"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Shapes, areas and volumes"
+  rating: 1670
+  responseSkills: { calculation: 1620, reasoning: 1660, reading: 1630, synthesis: 1670 }
+  variants:
+    - { R: 3, R2: 9, D: 6, h: 12, k: '72\pi' }
+    - { R: 6, R2: 36, D: 12, h: 24, k: '576\pi' }
+    - { R: 9, R2: 81, D: 18, h: 36, k: '1944\pi' }
+    - { R: 12, R2: 144, D: 24, h: 48, k: '4608\pi' }
+  stem: |
+    A ball of radius {{R}} cm rests inside a closed hollow cone. It touches the center of the base, and it touches the slanted surface all the way around. Find the least possible volume of the cone, as an exact value in cm³.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Look at a slice down the middle. Let the cone have height $h$ and base radius $r$. The center of the ball is $h - {{R}}$ below the tip. A radius of the ball meets the slanted side at a right angle.
+
+    Two right-angled triangles share the angle at the tip: the small one with sides ${{R}}$ (opposite) and $h - {{R}}$ (hypotenuse), and the large one with sides $r$ (opposite) and $\sqrt{r^2 + h^2}$ (hypotenuse). They are similar, so
+    $$\frac{ {{R}} }{h - {{R}} } = \frac{r}{\sqrt{r^2 + h^2}}.$$
+
+    Square and rearrange for $r^2$:
+    $${{R2}}(r^2 + h^2) = r^2(h - {{R}})^2, \qquad \text{so} \qquad r^2\left((h - {{R}})^2 - {{R2}}\right) = {{R2}}h^2.$$
+
+    The bracket is $h^2 - {{D}}h = h(h - {{D}})$, so $r^2 = \dfrac{ {{R2}}h}{h - {{D}} }$, and
+    $$V = \frac{1}{3}\pi r^2h = \frac{ {{R2}}\pi }{3} \times \frac{h^2}{h - {{D}} }, \qquad h > {{D}}.$$
+
+    By the quotient rule,
+    $$\frac{dV}{dh} = \frac{ {{R2}}\pi }{3} \times \frac{2h(h - {{D}}) - h^2}{(h - {{D}})^2} = \frac{ {{R2}}\pi }{3} \times \frac{h(h - {{h}})}{(h - {{D}})^2}.$$
+
+    For $h > {{D}}$ this is 0 only at $h = {{h}}$. It is negative before that and positive after it, so this is the global minimum. The least volume is
+    $$V = \frac{ {{R2}}\pi }{3} \times \frac{ {{h}}^2}{ {{h}} - {{D}} } = {{k}} \text{ cm}^3.$$
+  verify: |
+    def answers(R, **rest):
+        h, q = symbols("h q", positive=True)   # q = r^2
+        r2 = solve(R**2*(q + h**2) - q*(h - R)**2, q)[0]
+        V = simplify(pi*r2*h/3)
+        s = [t for t in solve(numer(together(diff(V, h))), h) if t > 2*R]
+        assert len(s) == 1 and diff(V, h, 2).subs(h, s[0]) > 0
+        return {"a": simplify(V.subs(h, s[0]))}
+
+- id: meth.further-differentiation.optimization.joining-three-towns
+  title: "The Shortest Cable Joining Three Towns"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Setting up the function"
+  rating: 1590
+  responseSkills: { calculation: 1540, reading: 1550, reasoning: 1580, synthesis: 1590 }
+  variants:
+    - { a: 6, a2: 36, A: 12, h: 10, x: '2\sqrt{3}', y: '4\sqrt{3}', k: '10 + 6\sqrt{3}', e0: '22', e1: '23.32', D: '20.39' }
+    - { a: 5, a2: 25, A: 10, h: 9, x: '\frac{5\sqrt{3}}{3}', y: '\frac{10\sqrt{3}}{3}', k: '9 + 5\sqrt{3}', e0: '19', e1: '20.59', D: '17.66' }
+    - { a: 3, a2: 9, A: 6, h: 7, x: '\sqrt{3}', y: '2\sqrt{3}', k: '7 + 3\sqrt{3}', e0: '13', e1: '15.23', D: '12.20' }
+    - { a: 4, a2: 16, A: 8, h: 12, x: '\frac{4\sqrt{3}}{3}', y: '\frac{8\sqrt{3}}{3}', k: '12 + 4\sqrt{3}', e0: '20', e1: '25.30', D: '18.93' }
+  stem: |
+    Towns $A$ and $B$ are {{A}} km apart. Town $C$ is {{h}} km from the midpoint of $AB$, in the direction at right angles to $AB$. A cable joins the towns in a Y shape: it runs from $C$ straight toward the midpoint of $AB$, then splits at a junction into two straight pieces, one to $A$ and one to $B$. Find the exact least total length of cable, in km.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let the junction be $x$ km from the midpoint of $AB$. The piece from $C$ is ${{h}} - x$ km long. Each of the other two is the hypotenuse of a right-angled triangle with short sides ${{a}}$ and $x$. The total length is
+    $$L = {{h}} - x + 2\sqrt{x^2 + {{a2}} }, \qquad 0 \le x \le {{h}}.$$
+
+    By the chain rule, $\dfrac{dL}{dx} = -1 + \dfrac{2x}{\sqrt{x^2 + {{a2}} }}$. This is 0 when $2x = \sqrt{x^2 + {{a2}} }$. Square both sides: $4x^2 = x^2 + {{a2}}$, so $3x^2 = {{a2}}$ and $x = {{x}}$, which is in the domain.
+
+    At this point each of the two pieces is $2x = {{y}}$ km long, so
+    $$L = {{h}} - x + 4x = {{h}} + 3x = {{k}} \approx {{D}}.$$
+
+    At the ends of the domain, $x = 0$ gives $L = {{e0}}$ and $x = {{h}}$ gives $L \approx {{e1}}$. Both are longer, so the least length is ${{k}}$ km.
+  verify: |
+    def answers(a, h, **rest):
+        x = symbols("x", positive=True)
+        L = h - x + 2*sqrt(x**2 + a**2)
+        s = solve(diff(L, x), x)
+        assert len(s) == 1 and s[0] < h
+        v = L.subs(x, s[0])
+        assert N(v) < N(L.subs(x, 0)) and N(v) < N(L.subs(x, h))
+        return {"a": simplify(v)}
+
+- id: meth.further-differentiation.optimization.when-to-sell-a-painting
+  title: "The Best Time to Sell a Painting"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Costs, profits and rates"
+  rating: 1560
+  responseSkills: { calculation: 1510, reading: 1550, synthesis: 1560 }
+  variants:
+    - { W: 8000, c: '0.5', r: '0.05', h: '0.25', s: 5, t: 25 }
+    - { W: 5000, c: '0.6', r: '0.1', h: '0.3', s: 3, t: 9 }
+    - { W: 9000, c: '0.4', r: '0.05', h: '0.2', s: 4, t: 16 }
+    - { W: 3000, c: '0.6', r: '0.05', h: '0.3', s: 6, t: 36 }
+  stem: |
+    A painting can be sold for ${{W}}e^{ {{c}}\sqrt{t} }$ dollars after $t$ years. Its owner could put the money in a bank instead, so money received after $t$ years is worth only $e^{-{{r}}t}$ times as much today. After how many years should the owner sell the painting, to make what it is worth today as large as possible?
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    Selling after $t$ years is worth this much today:
+    $$P = {{W}}e^{ {{c}}\sqrt{t} } \times e^{-{{r}}t} = {{W}}e^{ {{c}}\sqrt{t} - {{r}}t}.$$
+
+    By the chain rule, $\dfrac{dP}{dt}$ is $P$ times the derivative of the index:
+    $$\frac{dP}{dt} = P\left(\frac{ {{h}} }{\sqrt{t}} - {{r}}\right).$$
+
+    $P$ is always positive, so this is 0 when $\sqrt{t} = \dfrac{ {{h}} }{ {{r}} } = {{s}}$, and $t = {{t}}$.
+
+    For smaller $t$ the bracket is positive, and for larger $t$ it is negative. So $P$ is greatest when the painting is sold after {{t}} years.
+  verify: |
+    def answers(c, r, **rest):
+        t = symbols("t", positive=True)
+        P = exp(Rational(c)*sqrt(t) - Rational(r)*t)
+        s = solve(simplify(diff(P, t)/P), t)
+        assert len(s) == 1 and simplify(diff(P, t, 2)/P).subs(t, s[0]) < 0
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.optimization.best-viewing-distance
+  title: "The Best Place to View a Mural"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Setting up the function"
+  rating: 1590
+  responseSkills: { calculation: 1540, reading: 1550, reasoning: 1580, synthesis: 1590 }
+  variants:
+    - { p: '4', q: '1', d: '3', m: '4', x: 2 }
+    - { p: '4.5', q: '2', d: '2.5', m: '9', x: 3 }
+    - { p: '5', q: '0.8', d: '4.2', m: '4', x: 2 }
+    - { p: '6', q: '1.5', d: '4.5', m: '9', x: 3 }
+  stem: |
+    The top of a mural is {{p}} m above a visitor's eye level, and the bottom is {{q}} m above eye level. The visitor stands $x$ m from the wall. The viewing angle is the angle at the visitor's eye between the lines to the top and the bottom of the mural. You may use the identity
+    $$\tan(\alpha - \beta) = \frac{\tan\alpha - \tan\beta}{1 + \tan\alpha\tan\beta}.$$
+    Find the value of $x$ that makes the viewing angle as large as possible.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Let $\alpha$ and $\beta$ be the angles of elevation of the top and the bottom. Then $\tan\alpha = \dfrac{ {{p}} }{x}$ and $\tan\beta = \dfrac{ {{q}} }{x}$, and the viewing angle is $\alpha - \beta$.
+
+    This angle is between 0 and $\dfrac{\pi}{2}$, where $\tan$ is increasing. So the angle is largest when its tangent is largest. By the identity, the tangent is
+    $$y = \frac{\dfrac{ {{p}} }{x} - \dfrac{ {{q}} }{x}}{1 + \dfrac{ {{p}} \times {{q}} }{x^2}} = \frac{ {{d}}x}{x^2 + {{m}} }, \qquad x > 0,$$
+    after multiplying the top and bottom by $x^2$.
+
+    By the quotient rule,
+    $$\frac{dy}{dx} = \frac{ {{d}}(x^2 + {{m}}) - {{d}}x \times 2x}{(x^2 + {{m}})^2} = \frac{ {{d}}({{m}} - x^2)}{(x^2 + {{m}})^2}.$$
+
+    For $x > 0$ this is 0 only at $x = {{x}}$. It is positive before that and negative after it, so the viewing angle is largest when $x = {{x}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x = symbols("x", positive=True)
+        p, q = Rational(p), Rational(q)
+        A = atan(p/x) - atan(q/x)
+        s = solve(numer(together(diff(A, x))), x)
+        assert len(s) == 1 and N(diff(A, x, 2).subs(x, s[0])) < 0
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.optimization.triangle-cut-off-by-a-line
+  title: "The Smallest Triangle Through a Point"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.functions.linear] }
+  subsection: "Setting up the function"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { a: 3, b: 4, a2: 9, b2: 16, c: 24, g: '\frac{4}{3}', k: 24 }
+    - { a: 5, b: 2, a2: 25, b2: 4, c: 20, g: '\frac{2}{5}', k: 20 }
+    - { a: 6, b: 7, a2: 36, b2: 49, c: 84, g: '\frac{7}{6}', k: 84 }
+    - { a: 9, b: 4, a2: 81, b2: 16, c: 72, g: '\frac{4}{9}', k: 72 }
+  stem: |
+    A line passes through the point $({{a}}, {{b}})$ and meets the positive $x$-axis and the positive $y$-axis. With the two axes it makes a triangle. Find the least possible area of this triangle.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The line must slope down, so let its gradient be $-m$, where $m > 0$. Its equation is $y - {{b}} = -m(x - {{a}})$.
+
+    When $x = 0$, $y = {{b}} + {{a}}m$. When $y = 0$, $x = {{a}} + \dfrac{ {{b}} }{m}$. So the area is
+    $$A = \frac{1}{2}\left({{a}} + \frac{ {{b}} }{m}\right)({{b}} + {{a}}m) = \frac{1}{2}\left({{c}} + {{a2}}m + \frac{ {{b2}} }{m}\right).$$
+
+    $\dfrac{dA}{dm} = \dfrac{1}{2}\left({{a2}} - \dfrac{ {{b2}} }{m^2}\right)$, which is 0 when $m^2 = \dfrac{ {{b2}} }{ {{a2}} }$, so $m = {{g}}$.
+
+    $\dfrac{d^2A}{dm^2} = \dfrac{ {{b2}} }{m^3}$ is positive for every $m > 0$, so this is the global minimum. Then ${{a2}}m$ and $\dfrac{ {{b2}} }{m}$ are both ${{a}} \times {{b}}$, so
+    $$A = \frac{1}{2}({{c}} + {{c}}) = {{k}}.$$
+  verify: |
+    def answers(a, b, **rest):
+        p = symbols("p", positive=True)   # x-intercept, more than a
+        q = b*p/(p - a)
+        A = p*q/2
+        s = [r for r in solve(numer(together(diff(A, p))), p) if r > a]
+        assert len(s) == 1 and diff(A, p, 2).subs(p, s[0]) > 0
+        return {"a": A.subs(p, s[0])}
+
+- id: meth.further-differentiation.optimization.can-with-waste
+  title: "The Best Can When the Offcuts Are Wasted"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1580
+  responseSkills: { calculation: 1530, reading: 1540, reasoning: 1570 }
+  variants:
+    - { n: 2, w: 'closed can, with a top and a bottom,', e: 'two squares', s: 8, d: 16, c: 8, k: '\frac{8}{\pi}' }
+    - { n: 1, w: 'can with a bottom but no top', e: 'one square', s: 4, d: 8, c: 4, k: '\frac{4}{\pi}' }
+  stem: |
+    A cylindrical {{w}} must hold a fixed volume. The curved side is cut from sheet metal with no waste. Each circular end is cut from its own square of metal, just big enough for it, and the corners of the square are thrown away. The maker wants to use as little sheet metal as possible, including the waste. Find the exact value of $\dfrac{\text{height} }{\text{radius} }$ for the best can.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let the radius be $r$, the height $h$ and the fixed volume $V$, so $\pi r^2h = V$.
+
+    A circle of radius $r$ needs a square with sides of $2r$, which has area $4r^2$. The metal used is {{e}} and the curved side, $2\pi rh = \dfrac{2V}{r}$:
+    $$S = {{s}}r^2 + \frac{2V}{r}, \qquad r > 0.$$
+
+    $\dfrac{dS}{dr} = {{d}}r - \dfrac{2V}{r^2}$, which is 0 when $V = {{c}}r^3$. The second derivative, ${{d}} + \dfrac{4V}{r^3}$, is positive for every $r > 0$, so this is the global minimum.
+
+    We don't need the value of $r$. Put $V = \pi r^2h$ back in:
+    $$\pi r^2h = {{c}}r^3, \qquad \text{so} \qquad \frac{h}{r} = {{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        r, V = symbols("r V", positive=True)
+        h = V/(pi*r**2)
+        S = n*(2*r)**2 + 2*pi*r*h
+        s = solve(diff(S, r), r)
+        assert len(s) == 1
+        return {"a": simplify((h/r).subs(r, s[0]))}
+
+- id: meth.further-differentiation.optimization.every-best-can
+  title: "Every Best Can Has the Same Shape"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540, clarity: 1500 }
+  stem: |
+    A closed cylinder has a fixed surface area $S$, including both ends.
+  parts:
+    - id: a
+      prompt: Prove that its volume is greatest when its height is equal to its diameter, whatever the value of $S$.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: volume, description: "Uses S = 2πr² + 2πrh to write the volume in terms of r and the constant S, V = Sr/2 − πr³", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Differentiates, treating S as a constant, and finds S = 6πr² at the stationary point", points: 1, dimension: reasoning }
+          - { id: shape, description: "Substitutes back into the surface area to get h = 2r", points: 1, dimension: proof }
+          - { id: global, description: "Justifies a global maximum, for example with d²V/dr² = −6πr < 0 for every r > 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out for a general S", points: 1, dimension: clarity }
+  solution: |
+    Let the radius be $r$ and the height $h$. The surface area is $S = 2\pi r^2 + 2\pi rh$, so $2\pi rh = S - 2\pi r^2$. The volume is
+    $$V = \pi r^2h = \frac{r}{2} \times 2\pi rh = \frac{r}{2}(S - 2\pi r^2) = \frac{Sr}{2} - \pi r^3.$$
+
+    $S$ is a constant, so
+    $$\frac{dV}{dr} = \frac{S}{2} - 3\pi r^2, \qquad \frac{d^2V}{dr^2} = -6\pi r.$$
+
+    The second derivative is negative for every $r > 0$, so the curve is concave down on the whole domain. So a stationary point is the global maximum.
+
+    $\dfrac{dV}{dr} = 0$ when $S = 6\pi r^2$, which has one positive solution for $r$. Put this back into the surface area:
+    $$6\pi r^2 = 2\pi r^2 + 2\pi rh, \qquad \text{so} \qquad 4\pi r^2 = 2\pi rh \qquad \text{and} \qquad h = 2r.$$
+
+    So the volume is greatest when the height is equal to the diameter. This is true for every value of $S$.
+
+- id: meth.further-differentiation.optimization.only-one-stationary-point
+  title: "When a Local Minimum Must Be the Least Value"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    A function $f$ is defined on an interval, and $f'$ and $f''$ exist and have no jumps there. Its *only* stationary point on the interval is at $x = c$, and $f''(c) > 0$.
+  parts:
+    - id: a
+      prompt: Prove that $f(c)$ is the least value of $f$ on the whole interval.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: near, description: "Uses f″(c) > 0 to say that f′ is negative just before c and positive just after it (or that c is a local minimum)", points: 1, dimension: reasoning }
+          - { id: sign, description: "Explains that f′ can't change sign anywhere else, because it would have to be 0 there, so it stays negative before c and positive after it", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that f decreases up to c and increases after it, so f(c) is the least value", points: 1, dimension: proof }
+    - id: b
+      prompt: Show with an example that this can fail when $f$ has a second stationary point.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a function and domain with a local minimum where f″ > 0 and another stationary point, such as x³ − 3x", points: 1, dimension: reasoning }
+          - { id: lower, description: "Shows a value in the domain where the function is lower than at the local minimum", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Since $f''(c) > 0$, $f'$ is increasing at $x = c$. Its value at $c$ is 0, so $f'$ is negative just before $c$ and positive just after it.
+
+    $f'$ has no jumps, so it can only change sign by passing through 0. But it is 0 only at $x = c$. So $f'$ stays negative on the whole part of the interval before $c$, and stays positive on the whole part after $c$.
+
+    So $f$ decreases all the way to $x = c$ and increases all the way after it. So $f(c)$ is the least value on the interval.
+
+    **(b)** Take $f(x) = x^3 - 3x$ for every real $x$. $f'(x) = 3x^2 - 3$, so the stationary points are at $x = -1$ and $x = 1$. At $x = 1$, $f''(1) = 6 > 0$, so there is a local minimum, with $f(1) = -2$.
+
+    But $f(-3) = -27 + 9 = -18$, which is less than $-2$. So $f(1)$ isn't the least value.
+
+- id: meth.further-differentiation.optimization.triangle-under-a-decay-curve
+  title: "The Largest Triangle Cut Off by a Tangent"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { k: 2, e: '-2x', E: '-2a', g: '-2e^{-2a}', Y: '(1 + 2a)e^{-2a}', X: 'a + \frac{1}{2}', A: '\frac{1}{4}(1 + 2a)^2e^{-2a}', d: '\frac{1}{2}(1 + 2a)(1 - 2a)e^{-2a}', p: '\frac{1}{2}', K: 'e^{-1}' }
+    - { k: 1, e: '-x', E: '-a', g: '-e^{-a}', Y: '(1 + a)e^{-a}', X: 'a + 1', A: '\frac{1}{2}(1 + a)^2e^{-a}', d: '\frac{1}{2}(1 + a)(1 - a)e^{-a}', p: '1', K: '2e^{-1}' }
+    - { k: 4, e: '-4x', E: '-4a', g: '-4e^{-4a}', Y: '(1 + 4a)e^{-4a}', X: 'a + \frac{1}{4}', A: '\frac{1}{8}(1 + 4a)^2e^{-4a}', d: '\frac{1}{2}(1 + 4a)(1 - 4a)e^{-4a}', p: '\frac{1}{4}', K: '\frac{1}{2}e^{-1}' }
+  stem: |
+    The tangent to $y = e^{ {{e}} }$ at a point with $x \ge 0$ makes a triangle with the $x$-axis and the $y$-axis. Find the greatest possible area of the triangle, as an exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{K}}', form: [exact] }
+  solution: |
+    Let the point be at $x = a$, where $a \ge 0$. The gradient there is ${{g}}$, so the tangent is
+    $$y = e^{ {{E}} } + ({{g}})(x - a).$$
+
+    At $x = 0$, $y = {{Y}}$. At $y = 0$, dividing by $e^{ {{E}} }$ gives $x = {{X}}$. So the area is
+    $$A = \frac{1}{2}\left({{X}}\right) \times {{Y}} = {{A}}.$$
+
+    By the product and chain rules, and taking out common factors,
+    $$\frac{dA}{da} = {{d}}.$$
+
+    For $a \ge 0$ this is 0 only at $a = {{p}}$. It is positive before that and negative after it, so this is the global maximum. Substituting gives a greatest area of ${{K}}$.
+  verify: |
+    def answers(k, **rest):
+        a, x = symbols("a x", positive=True)
+        f = exp(-k*x)
+        m, h = diff(f, x).subs(x, a), f.subs(x, a)
+        A = simplify((h - m*a)*(a - h/m)/2)
+        s = solve(simplify(diff(A, a)*exp(k*a)), a)
+        assert len(s) == 1 and N(A.subs(a, s[0])) > N(limit(A, a, 0))
+        return {"a": simplify(A.subs(a, s[0]))}
+
+- id: meth.further-differentiation.optimization.nearest-point-meets-at-right-angles
+  title: "The Shortest Way to Any Curve"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Setting up the function"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, synthesis: 1600 }
+  stem: |
+    $P$ is a point that isn't on the curve $y = f(x)$, where $f$ is differentiable for every real $x$. $Q$ is the point of the curve closest to $P$.
+  parts:
+    - id: a
+      prompt: Prove that $PQ$ is at right angles to the tangent at $Q$.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: distance, description: "Writes the square of the distance from P(p, q) to a general point, (x − p)² + (f(x) − q)²", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates it with the chain rule and sets the derivative to 0 at Q", points: 1, dimension: reasoning }
+          - { id: gradients, description: "Rearranges to show that the gradients of PQ and the tangent multiply to −1", points: 1, dimension: proof }
+          - { id: special, description: "Deals with the case where PQ is vertical (or the tangent is horizontal), where the product of gradients can't be used", points: 1, dimension: proof }
+  solution: |
+    Let $P$ be $(p, q)$. The square of the distance from $P$ to the point $(x, f(x))$ is
+    $$E = (x - p)^2 + \left(f(x) - q\right)^2.$$
+
+    The distance is least where $E$ is least. The domain has no ends, so this must be at a stationary point of $E$. By the chain rule,
+    $$\frac{dE}{dx} = 2(x - p) + 2\left(f(x) - q\right)f'(x).$$
+
+    Let $Q$ be $(a, f(a))$. Then the derivative is 0 at $x = a$:
+    $$(a - p) + \left(f(a) - q\right)f'(a) = 0.$$
+
+    **If $a \ne p$**, then $\left(f(a) - q\right)f'(a) = -(a - p)$, and dividing by $a - p$ gives
+    $$\frac{f(a) - q}{a - p} \times f'(a) = -1.$$
+    The fraction is the gradient of $PQ$, and $f'(a)$ is the gradient of the tangent at $Q$. Their product is $-1$, so the lines are at right angles.
+
+    **If $a = p$**, then $PQ$ is vertical, and the equation says that $\left(f(a) - q\right)f'(a) = 0$. $P$ isn't on the curve, so $f(a) \ne q$. So $f'(a) = 0$ and the tangent is horizontal. The lines are at right angles in this case too.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.further-differentiation.optimization.quickest-path-across-a-boundary
+  title: "The Quickest Path Across a Boundary"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710, clarity: 1670, synthesis: 1730 }
+  stem: |
+    A lifeguard at $A$ on the sand must reach a swimmer at $B$ in the water. The edge of the water is a straight line. $A$ is $a$ meters from it and $B$ is $b$ meters from it, and the closest points of the edge to $A$ and $B$ are $d$ meters apart. The lifeguard runs at speed $u$ and swims at speed $w$, in a straight line each time, crossing the edge at $P$.
+
+    ```diagram
+    view: [-1.2, 7.2, -3.4, 4.2]
+    width: 340
+    alt: "A horizontal line is the water's edge. A is above it on the left and B is below it on the right. The path goes from A to P on the edge and then to B. Alpha and beta are the angles between the path and a dashed vertical line through P"
+    points: { A: [0, 3], B: [6, -2.4], P: [4, 0], M: [4, 1.8], K: [4, -1.8], F: [0, 0], G: [6, 0], L: [-1, 0], R: [7, 0] }
+    draw:
+      - { type: segment, from: L, to: R, color: muted }
+      - { type: segment, from: M, to: K, color: muted, dashed: true }
+      - { type: segment, from: A, to: P, color: accent }
+      - { type: segment, from: P, to: B, color: accent }
+      - { type: segment, from: A, to: F, color: muted, dashed: true }
+      - { type: segment, from: B, to: G, color: muted, dashed: true }
+      - { type: angle, at: P, from: M, to: A, label: '\alpha' }
+      - { type: angle, at: P, from: K, to: B, label: '\beta' }
+      - { type: point, at: A, label: 'A', pos: nw }
+      - { type: point, at: B, label: 'B', pos: se }
+      - { type: point, at: P, label: 'P', pos: ne }
+      - { type: text, at: [-0.4, 1.5], text: 'a' }
+      - { type: text, at: [6.4, -1.2], text: 'b' }
+    ```
+  parts:
+    - id: a
+      prompt: Prove that on the quickest path $\dfrac{\sin\alpha}{u} = \dfrac{\sin\beta}{w}$, where $\alpha$ and $\beta$ are the angles that the two parts of the path make with a line at right angles to the edge.
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: time, description: "Writes the time as a function of one variable, such as √(a² + x²)/u + √(b² + (d − x)²)/w", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates it correctly with the chain rule", points: 1, dimension: reasoning }
+          - { id: angles, description: "Sets the derivative to 0 and recognizes the two fractions as sin α and sin β", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that exactly one crossing point satisfies this condition, and that it does give the least time.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: second, description: "Shows that the second derivative of the time is positive for every x, for example a²/(u(a² + x²)^(3/2)) plus a similar positive term", points: 1, dimension: reasoning }
+          - { id: exists, description: "Shows that the derivative is negative at x = 0 and positive at x = d, so it is 0 somewhere between", points: 1, dimension: proof }
+          - { id: unique, description: "Uses the second derivative to say that the derivative is increasing, so it is 0 only once, and that this is the global minimum", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out for general values", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Let $P$ be $x$ meters along the edge from the closest point to $A$. Then $AP = \sqrt{a^2 + x^2}$ and $PB = \sqrt{b^2 + (d - x)^2}$, so the time is
+    $$T = \frac{\sqrt{a^2 + x^2}}{u} + \frac{\sqrt{b^2 + (d - x)^2}}{w}.$$
+
+    By the chain rule,
+    $$\frac{dT}{dx} = \frac{x}{u\sqrt{a^2 + x^2}} - \frac{d - x}{w\sqrt{b^2 + (d - x)^2}}.$$
+
+    In the right-angled triangle with hypotenuse $AP$, $\alpha$ is the angle at $A$ (it is between two lines at right angles to the edge and the same path), and the side opposite it is $x$. So $\sin\alpha = \dfrac{x}{\sqrt{a^2 + x^2}}$. In the same way $\sin\beta = \dfrac{d - x}{\sqrt{b^2 + (d - x)^2}}$. So
+    $$\frac{dT}{dx} = \frac{\sin\alpha}{u} - \frac{\sin\beta}{w}.$$
+
+    Crossing at $x < 0$ or $x > d$ makes both parts of the path longer than crossing at the nearer of $x = 0$ and $x = d$. So the least time has $0 \le x \le d$. Part (b) shows that it isn't at either end, so $\dfrac{dT}{dx} = 0$ there, and $\dfrac{\sin\alpha}{u} = \dfrac{\sin\beta}{w}$.
+
+    **(b)** Differentiate the first term again, with the quotient rule:
+    $$\frac{d}{dx}\left(\frac{x}{\sqrt{a^2 + x^2}}\right) = \frac{\sqrt{a^2 + x^2} - x \times \dfrac{x}{\sqrt{a^2 + x^2}}}{a^2 + x^2} = \frac{(a^2 + x^2) - x^2}{(a^2 + x^2)^{\frac{3}{2}}} = \frac{a^2}{(a^2 + x^2)^{\frac{3}{2}}}.$$
+
+    The second term works in the same way, with $d - x$ in place of $x$. The minus sign from the chain rule cancels the minus sign in front. So
+    $$\frac{d^2T}{dx^2} = \frac{a^2}{u(a^2 + x^2)^{\frac{3}{2}}} + \frac{b^2}{w\left(b^2 + (d - x)^2\right)^{\frac{3}{2}}},$$
+    which is positive for every $x$. So $\dfrac{dT}{dx}$ is always increasing.
+
+    At $x = 0$, $\dfrac{dT}{dx} = -\dfrac{d}{w\sqrt{b^2 + d^2}} < 0$. At $x = d$, $\dfrac{dT}{dx} = \dfrac{d}{u\sqrt{a^2 + d^2}} > 0$. So it is 0 somewhere between, and because it is always increasing, it is 0 only once.
+
+    Before that point $T$ is decreasing, and after it $T$ is increasing. So there is exactly one crossing point that satisfies the condition, and it gives the least time.
+
+- id: meth.further-differentiation.optimization.shortest-crease
+  title: "The Shortest Crease in a Folded Page"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Shapes, areas and volumes"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1760, reading: 1730, synthesis: 1780 }
+  variants:
+    - { a: 8, a2: 64, A: 16, x: 6, k: '6\sqrt{3}', q: 108, n: 432, d: 4 }
+    - { a: 12, a2: 144, A: 24, x: 9, k: '9\sqrt{3}', q: 243, n: 1458, d: 6 }
+    - { a: 20, a2: 400, A: 40, x: 15, k: '15\sqrt{3}', q: 675, n: 6750, d: 10 }
+    - { a: 16, a2: 256, A: 32, x: 12, k: '12\sqrt{3}', q: 432, n: 3456, d: 8 }
+  stem: |
+    A long strip of paper is {{a}} cm wide. Its bottom left corner $A$ is folded over so that it lands on the right edge, at $A'$. The crease runs from $P$ on the bottom edge to $Q$ on the left edge.
+
+    ```diagram
+    view: [-1.4, 9.6, -1.3, 12]
+    width: 250
+    alt: "A strip of paper with corner A at the bottom left. The crease PQ runs from the bottom edge to the left edge. A lands at A′ on the right edge, and dashed lines join A′ to P and to Q"
+    points: { A: [0, 0], B: [8, 0], C: [8, 11.6], D: [0, 11.6], P: [6, 0], Q: [0, 8.4853], T: [8, 5.6569] }
+    draw:
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: B, to: C }
+      - { type: segment, from: A, to: D }
+      - { type: segment, from: P, to: Q, color: accent }
+      - { type: segment, from: P, to: T, color: muted, dashed: true }
+      - { type: segment, from: Q, to: T, color: muted, dashed: true }
+      - { type: point, at: A, label: 'A', pos: sw }
+      - { type: point, at: P, label: 'P', pos: s }
+      - { type: point, at: Q, label: 'Q', pos: w }
+      - { type: point, at: T, label: 'A''', pos: e }
+    ```
+
+    Find the exact length of the shortest possible crease, in cm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let $AP = x$ and $AQ = y$. Folding doesn't change lengths, so $PA' = x$ and $QA' = y$. Let $A'$ be $h$ above the bottom edge.
+
+    **Find $h$.** $P$ is ${{a}} - x$ from the right edge, so in the right-angled triangle there,
+    $$h^2 = x^2 - ({{a}} - x)^2 = {{A}}x - {{a2}}.$$
+
+    **Find $y$.** $A'$ is ${{a}}$ across from the left edge, and its height differs from that of $Q$ by $y - h$. So $y^2 = {{a2}} + (y - h)^2$, which gives $2yh = {{a2}} + h^2 = {{A}}x$, and $y = \dfrac{ {{a}}x}{h}$.
+
+    **The crease.** The angle at $A$ is a right angle, so the length $L$ of the crease satisfies
+    $$L^2 = x^2 + y^2 = x^2 + \frac{ {{a2}}x^2}{ {{A}}x - {{a2}} } = x^2 + \frac{ {{a}}x^2}{2x - {{a}} } = \frac{2x^3}{2x - {{a}} }.$$
+
+    $L$ is least when $E = L^2$ is least. The fold needs $h^2 > 0$, so $x > \dfrac{ {{a}} }{2}$, and $x \le {{a}}$. By the quotient rule,
+    $$\frac{dE}{dx} = \frac{6x^2(2x - {{a}}) - 2x^3 \times 2}{(2x - {{a}})^2} = \frac{2x^2(4x - 3 \times {{a}})}{(2x - {{a}})^2}.$$
+
+    This is 0 when $4x = 3 \times {{a}}$, so $x = {{x}}$. It is negative before that and positive after it, so this is the global minimum. Then
+    $$L^2 = \frac{2 \times {{x}}^3}{2 \times {{x}} - {{a}} } = {{q}}, \qquad \text{so} \qquad L = {{k}}.$$
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", positive=True)
+        def crease2(X):
+            # reflect A = (0, 0) in the line PQ and make it land on the right edge
+            h = sqrt(X**2 - (a - X)**2)
+            y = symbols("y")
+            Y = solve(a**2 + (y - h)**2 - y**2, y)[0]
+            return simplify(X**2 + Y**2)
+        E = crease2(x)
+        s = [r for r in solve(numer(together(diff(E, x))), x) if Rational(a, 2) < r <= a]
+        assert len(s) == 1 and simplify(diff(E, x, 2).subs(x, s[0])) > 0
+        return {"a": sqrt(simplify(E.subs(x, s[0])))}
+
+- id: meth.further-differentiation.optimization.average-beats-product
+  title: "One Inequality for Any Number of Numbers"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790, clarity: 1750, synthesis: 1810 }
+  stem: |
+    The least value of $e^t - t - 1$ is 0, and it is reached only at $t = 0$. So $1 + t \le e^t$ for every real number $t$, and the two sides are equal only when $t = 0$.
+
+    Let $x_1, x_2, \ldots, x_n$ be positive numbers with mean $A$.
+  parts:
+    - id: a
+      prompt: Prove that $x_1x_2 \cdots x_n \le A^n$, and find exactly when the two sides are equal.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: substitute, description: "Uses the given inequality with a well-chosen t for each number, such as t = xᵢ/A − 1, giving xᵢ/A ≤ e^(xᵢ/A − 1)", points: 1, dimension: proof }
+          - { id: multiply, description: "Multiplies the n inequalities, saying that this is allowed because every side is positive", points: 1, dimension: reasoning }
+          - { id: sum, description: "Shows that the indices add to 0, so the right side is 1", points: 1, dimension: reasoning }
+          - { id: equality, description: "Explains that the sides are equal only when every t is 0, so when all the numbers are equal", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    We want to compare each number with the mean. So for each number use $t = \dfrac{x_i}{A} - 1$ in the given inequality:
+    $$\frac{x_i}{A} \le e^{\frac{x_i}{A} - 1}.$$
+
+    Every side of these $n$ inequalities is positive, so we can multiply them together:
+    $$\frac{x_1}{A} \times \frac{x_2}{A} \times \cdots \times \frac{x_n}{A} \le e^{\left(\frac{x_1}{A} - 1\right) + \left(\frac{x_2}{A} - 1\right) + \cdots + \left(\frac{x_n}{A} - 1\right)}.$$
+
+    The index is $\dfrac{x_1 + x_2 + \cdots + x_n}{A} - n$. The numbers have mean $A$, so they add to $nA$, and the index is $n - n = 0$. So the right side is $e^0 = 1$, and
+    $$\frac{x_1x_2 \cdots x_n}{A^n} \le 1, \qquad \text{so} \qquad x_1x_2 \cdots x_n \le A^n.$$
+
+    If the two sides are equal, none of the $n$ inequalities can be strict, because that would make the product strictly smaller. So $\dfrac{x_i}{A} - 1 = 0$ for every $i$, and every number is equal to $A$. If all the numbers are equal, both sides are clearly the same. So the sides are equal exactly when all the numbers are equal.
