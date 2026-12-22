@@ -1,0 +1,892 @@
+# Differentiating polynomials (2.3.14–2.3.16): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.differentiation.polynomial-derivatives.term-by-term
+  title: "Differentiating Term by Term"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1090
+  responseSkills: { calculation: 1040 }
+  variants:
+    - { f: '3x^4 - 5x^2 + 2x - 8', F: '3*x**4 - 5*x**2 + 2*x - 8', k: '12x^3 - 10x + 2' }
+    - { f: '2x^3 + 7x^2 - x + 4', F: '2*x**3 + 7*x**2 - x + 4', k: '6x^2 + 14x - 1' }
+    - { f: '9 - 4x + x^5', F: '9 - 4*x + x**5', k: '-4 + 5x^4' }
+    - { f: '\dfrac{x^6}{3} - 6x^3 + 1', F: 'x**6/3 - 6*x**3 + 1', k: '2x^5 - 18x^2' }
+  stem: |
+    Differentiate $f(x) = {{f}}$.
+  parts:
+    - id: a
+      prompt: $f'(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    Differentiate each term: bring the index to the front, multiply, and lower the index by 1. The constant term has derivative 0. So
+    $$f'(x) = {{k}}.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        return {"a": diff(sympify(F), x)}
+
+- id: meth.differentiation.polynomial-derivatives.combining-known-gradients
+  title: "Combining Two Known Gradients"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1190
+  responseSkills: { calculation: 1140 }
+  variants:
+    - { c: 2, u: 5, w: -3, p: 4, q: 2, k: 9, s: '4 \times 5 - 2 \times (-3)', v: 26 }
+    - { c: -1, u: 6, w: 4, p: 3, q: 5, k: 1, s: '3 \times 6 - 5 \times 4', v: -2 }
+    - { c: 5, u: -2, w: 7, p: 6, q: 3, k: 10, s: '6 \times (-2) - 3 \times 7', v: -33 }
+  stem: |
+    Two functions have $f'({{c}}) = {{u}}$ and $g'({{c}}) = {{w}}$. Let $h(x) = {{p}}f(x) - {{q}}g(x) + {{k}}$.
+  parts:
+    - id: a
+      prompt: $h'({{c}}) =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Differentiate term by term, keeping the numbers in front. The constant {{k}} has derivative 0:
+    $$h'(x) = {{p}}f'(x) - {{q}}g'(x).$$
+
+    So $h'({{c}}) = {{s}} = {{v}}$.
+  verify: |
+    def answers(c, u, w, p, q, k, **rest):
+        x, a, b = symbols("x a b")
+        f = u*(x - c) + a*(x - c)**2
+        g = w*(x - c) + b*(x - c)**3 + 1
+        return {"a": diff(p*f - q*g + k, x).subs(x, c)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.differentiation.polynomial-derivatives.expand-then-differentiate
+  title: "Expanding Two Brackets First"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { f: '(3x - 2)(x^2 + 4)', F: '(3*x - 2)*(x**2 + 4)', e: '3x^3 - 2x^2 + 12x - 8', k: '9x^2 - 4x + 12' }
+    - { f: '(x^2 - 5)(2x + 3)', F: '(x**2 - 5)*(2*x + 3)', e: '2x^3 + 3x^2 - 10x - 15', k: '6x^2 + 6x - 10' }
+    - { f: '(4 - x)(x^2 + x)', F: '(4 - x)*(x**2 + x)', e: '-x^3 + 3x^2 + 4x', k: '-3x^2 + 6x + 4' }
+  stem: |
+    Find $\dfrac{dy}{dx}$ when $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    The rules work on sums, so expand first:
+    $$y = {{e}}.$$
+
+    Then differentiate each term:
+    $$\frac{dy}{dx} = {{k}}.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        return {"a": expand(diff(sympify(F), x))}
+
+- id: meth.differentiation.polynomial-derivatives.divide-then-differentiate
+  title: "Dividing Through First"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { f: '\dfrac{8x^4 - 6x^3 + 2x}{2x}', F: '(8*x**4 - 6*x**3 + 2*x)/(2*x)', r: 'x \ne 0', e: '4x^3 - 3x^2 + 1', d: '12x^2 - 6x', a: 2, v: 36, how: 'Divide each term on the top by $2x$' }
+    - { f: '\dfrac{x^3 - 9x}{x - 3}', F: '(x**3 - 9*x)/(x - 3)', r: 'x \ne 3', e: 'x^2 + 3x', d: '2x + 3', a: 4, v: 11, how: 'The top is $x(x - 3)(x + 3)$, so cancel $x - 3$' }
+    - { f: '\dfrac{x^4 - 4x^2}{x + 2}', F: '(x**4 - 4*x**2)/(x + 2)', r: 'x \ne -2', e: 'x^3 - 2x^2', d: '3x^2 - 4x', a: 3, v: 15, how: 'The top is $x^2(x - 2)(x + 2)$, so cancel $x + 2$' }
+  stem: |
+    Let $f(x) = {{f}}$ for ${{r}}$. Find $f'({{a}})$.
+  parts:
+    - id: a
+      prompt: $f'({{a}}) =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write $f(x)$ as a polynomial first. {{how}}:
+    $$f(x) = {{e}} \qquad ({{r}}).$$
+
+    So $f'(x) = {{d}}$, and $f'({{a}}) = {{v}}$.
+  verify: |
+    def answers(F, a, **rest):
+        x = symbols("x")
+        return {"a": diff(cancel(sympify(F)), x).subs(x, a)}
+
+- id: meth.differentiation.polynomial-derivatives.draining-pool
+  title: "How Fast Is the Pool Emptying?"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1270
+  responseSkills: { calculation: 1220, reading: 1230 }
+  variants:
+    - { V: '1800 - 120t + 2t^2', c: 1800, p: 120, q: 2, d: '-120 + 4t', a: 10, w: -80, r: 80, s: 25, m: 20 }
+    - { V: '4500 - 300t + 5t^2', c: 4500, p: 300, q: 5, d: '-300 + 10t', a: 12, w: -180, r: 180, s: 20, m: 100 }
+    - { V: '3200 - 160t + 2t^2', c: 3200, p: 160, q: 2, d: '-160 + 4t', a: 15, w: -100, r: 100, s: 30, m: 40 }
+  stem: |
+    A paddling pool is being emptied. After $t$ minutes it holds $V = {{V}}$ liters, until it is empty.
+  parts:
+    - id: a
+      prompt: How fast water is leaving when $t = {{a}}$, in liters per minute
+      rating: 1240
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: The value of $t$ when water is leaving at {{m}} liters per minute
+      rating: 1270
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    The rate of change of the volume is $\dfrac{dV}{dt} = {{d}}$.
+
+    **(a)** When $t = {{a}}$, $\dfrac{dV}{dt} = {{w}}$. The minus sign means that the volume is falling, so water is leaving at {{r}} liters per minute.
+
+    **(b)** Water leaves at {{m}} liters per minute when $\dfrac{dV}{dt} = -{{m}}$. Solving ${{d}} = -{{m}}$ gives $t = {{s}}$.
+  verify: |
+    def answers(c, p, q, a, m, **rest):
+        t = symbols("t")
+        V = c - p*t + q*t**2
+        s = solve(diff(V, t) + m, t)[0]
+        assert all(s <= r for r in solve(V, t) if r > 0)
+        return {"a": -diff(V, t).subs(t, a), "b": s}
+
+- id: meth.differentiation.polynomial-derivatives.point-on-a-parabola
+  title: "The Point With a Given Gradient"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { f: '2x^2 - 7x + 1', F: '2*x**2 - 7*x + 1', m: 5, d: '4x - 7', X: 3, Y: -2 }
+    - { f: '4 + 6x - x^2', F: '4 + 6*x - x**2', m: 10, d: '6 - 2x', X: -2, Y: -12 }
+    - { f: '3x^2 + 4x - 5', F: '3*x**2 + 4*x - 5', m: -8, d: '6x + 4', X: -2, Y: -1 }
+  stem: |
+    Find the coordinates of the point on $y = {{f}}$ where the gradient is {{m}}.
+  parts:
+    - id: a
+      answer: { type: set, key: ['({{X}}, {{Y}})'], element: point }
+  solution: |
+    The gradient is $\dfrac{dy}{dx} = {{d}}$. Setting ${{d}} = {{m}}$ gives $x = {{X}}$.
+
+    The height comes from the curve, not from the derivative. Substituting $x = {{X}}$ into $y = {{f}}$ gives $y = {{Y}}$. The point is $({{X}}, {{Y}})$.
+  verify: |
+    def answers(F, m, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        return {"a": [Tuple(s, f.subs(x, s)) for s in solve(diff(f, x) - m, x)]}
+
+- id: meth.differentiation.polynomial-derivatives.balloon-volume
+  title: "Volume Gained per Centimeter of Radius"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1310
+  responseSkills: { calculation: 1260, reading: 1270 }
+  variants:
+    - { m: 100, q: 25, r: 5 }
+    - { m: 144, q: 36, r: 6 }
+    - { m: 324, q: 81, r: 9 }
+  stem: |
+    A ball of radius $r$ cm has volume $V = \dfrac{4}{3}\pi r^3$ cm³. Find the radius at which the rate of change of the volume with respect to the radius is ${{m}}\pi$ cm³ per cm.
+  parts:
+    - id: a
+      prompt: Radius, with units
+      answer: { type: numeric, key: '{{r}}', unit: cm }
+  solution: |
+    Here $\dfrac{4}{3}\pi$ is a number that multiplies $r^3$, so it stays in front:
+    $$\frac{dV}{dr} = \frac{4}{3}\pi \times 3r^2 = 4\pi r^2.$$
+
+    Setting $4\pi r^2 = {{m}}\pi$ gives $r^2 = {{q}}$. A radius is positive, so $r = {{r}}$ cm.
+  verify: |
+    def answers(m, **rest):
+        r = symbols("r", positive=True)
+        return {"a": solve(diff(Rational(4, 3)*pi*r**3, r) - m*pi, r)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.differentiation.polynomial-derivatives.two-points-on-a-cubic
+  title: "Two Points on a Cubic With the Same Gradient"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 5x + 2', F: 'x**3 - 3*x**2 - 5*x + 2', l: '4x + 1', m: 4, d: '3x^2 - 6x - 5', q: 'x^2 - 2x - 3', X: -1, Y: 3, Z: 3, W: -13 }
+    - { f: '2x^3 + 3x^2 - 30x', F: '2*x**3 + 3*x**2 - 30*x', l: '6x - 5', m: 6, d: '6x^2 + 6x - 30', q: 'x^2 + x - 6', X: -3, Y: 63, Z: 2, W: -32 }
+    - { f: 'x^3 - 9x^2 + 20x - 7', F: 'x**3 - 9*x**2 + 20*x - 7', l: '3 - 4x', m: -4, d: '3x^2 - 18x + 20', q: 'x^2 - 6x + 8', X: 2, Y: 5, Z: 4, W: -7 }
+  stem: |
+    Find the coordinates of both points on the curve $y = {{f}}$ where the tangent is parallel to the line $y = {{l}}$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['({{X}}, {{Y}})', '({{Z}}, {{W}})'], element: point }
+  solution: |
+    Parallel lines have equal gradients, so we need the points where the gradient is {{m}}.
+
+    The gradient is $\dfrac{dy}{dx} = {{d}}$. Setting it equal to {{m}} and simplifying gives ${{q}} = 0$, so $x = {{X}}$ or $x = {{Z}}$.
+
+    Substituting each into $y = {{f}}$ gives the points $({{X}}, {{Y}})$ and $({{Z}}, {{W}})$.
+  verify: |
+    def answers(F, m, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        return {"a": [Tuple(s, f.subs(x, s)) for s in solve(diff(f, x) - m, x)]}
+
+- id: meth.differentiation.polynomial-derivatives.cube-of-a-bracket
+  title: "Differentiating the Cube of a Bracket"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { b: '2x + 1', B: '2*x + 1', e: '8x^3 + 12x^2 + 6x + 1', d: '24x^2 + 24x + 6', p: 6, K: 6 }
+    - { b: '3x - 1', B: '3*x - 1', e: '27x^3 - 27x^2 + 9x - 1', d: '81x^2 - 54x + 9', p: 9, K: 9 }
+    - { b: '2x - 5', B: '2*x - 5', e: '8x^3 - 60x^2 + 150x - 125', d: '24x^2 - 120x + 150', p: 6, K: 6 }
+  stem: |
+    Let $y = ({{b}})^3$.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{dy}{dx}$ by expanding. Give your answer in expanded form.
+      rating: 1370
+      answer: { type: expression, key: '{{d}}', vars: { x: {} }, form: [expanded] }
+    - id: b
+      prompt: The derivative can be written as $K({{b}})^2$. $K =$
+      rating: 1410
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    **(a)** By the binomial expansion, $y = {{e}}$. So
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    **(b)** Take out the common factor {{p}}. What is left is the square of ${{b}}$:
+    $${{d}} = {{p}}({{b}})^2.$$
+
+    So $K = {{K}}$. It is not 3: the gradient is also multiplied by the coefficient of $x$ in the bracket.
+  verify: |
+    def answers(B, **rest):
+        x = symbols("x")
+        b = sympify(B)
+        d = expand(diff(expand(b**3), x))
+        return {"a": d, "b": cancel(d/b**2)}
+
+- id: meth.differentiation.polynomial-derivatives.two-coefficients
+  title: "Two Unknown Coefficients in a Cubic"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { c: 5, cs: '+ 5', X: 2, Y: 13, m: 20, E: '8a + 2b + 5 = 13', G: '12a + b = 20', a: 2, b: -4 }
+    - { c: -1, cs: '- 1', X: -1, Y: -6, m: 9, E: '-a - b - 1 = -6', G: '3a + b = 9', a: 2, b: 3 }
+    - { c: 4, cs: '+ 4', X: 3, Y: -2, m: 16, E: '27a + 3b + 4 = -2', G: '27a + b = 16', a: 1, b: -11 }
+  stem: |
+    The curve $y = ax^3 + bx {{cs}}$ passes through $({{X}}, {{Y}})$, and its gradient there is {{m}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Each fact gives one equation.
+
+    - The point is on the curve: ${{E}}$.
+    - The gradient is $\dfrac{dy}{dx} = 3ax^2 + b$, which is {{m}} at $x = {{X}}$: ${{G}}$.
+
+    Solving these together gives $a = {{a}}$ and $b = {{b}}$.
+  verify: |
+    def answers(c, X, Y, m, **rest):
+        x, p, q = symbols("x p q")
+        y = p*x**3 + q*x + c
+        s = solve([y.subs(x, X) - Y, diff(y, x).subs(x, X) - m], [p, q])
+        return {"a": s[p], "b": s[q]}
+
+- id: meth.differentiation.polynomial-derivatives.busiest-moment
+  title: "The Busiest Moment at the Gates"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  variants:
+    - { N: '45t^2 - t^3', p: 45, T: 30, d: '90t - 3t^2', z: 30, s: 15, v: 675 }
+    - { N: '60t^2 - t^3', p: 60, T: 40, d: '120t - 3t^2', z: 40, s: 20, v: 1200 }
+    - { N: '36t^2 - t^3', p: 36, T: 24, d: '72t - 3t^2', z: 24, s: 12, v: 432 }
+  stem: |
+    The gates at a stadium are open for {{T}} minutes. After $t$ minutes, $N = {{N}}$ people have entered.
+  parts:
+    - id: a
+      prompt: The value of $t$ when people are entering fastest
+      rating: 1450
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: The rate at that moment, in people per minute
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    People enter at the rate $\dfrac{dN}{dt} = {{d}}$. We need the greatest value of this *rate*, not of $N$.
+
+    **(a)** The graph of the rate against $t$ is a parabola that opens downward. Since ${{d}} = 3t({{z}} - t)$, it is 0 at $t = 0$ and $t = {{z}}$. Its highest point is halfway between, at $t = {{s}}$.
+
+    **(b)** When $t = {{s}}$, the rate is $3 \times {{s}} \times {{s}} = {{v}}$ people per minute.
+  verify: |
+    def answers(p, T, **rest):
+        t = symbols("t")
+        r = Poly(diff(p*t**2 - t**3, t), t)
+        a, b, c = r.all_coeffs()
+        s = -b/(2*a)
+        assert a < 0 and 0 < s < T
+        return {"a": s, "b": r.eval(s)}
+
+- id: meth.differentiation.polynomial-derivatives.equal-rates-two-tanks
+  title: "Two Water Levels Changing at the Same Rate"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1370 }
+  variants:
+    - { P: '\frac{t^3}{3} + 2t + 10', p3: '1/3', p1: 2, p0: 10, Q: '4t^2 - 10t + 30', q2: 4, q1: -10, q0: 30, T: 10, dp: 't^2 + 2', dq: '8t - 10', e: 't^2 - 8t + 12', r: 2, s: 6 }
+    - { P: '\frac{t^3}{3} + 5t + 4', p3: '1/3', p1: 5, p0: 4, Q: '5t^2 - 11t + 20', q2: 5, q1: -11, q0: 20, T: 12, dp: 't^2 + 5', dq: '10t - 11', e: 't^2 - 10t + 16', r: 2, s: 8 }
+  stem: |
+    The water in two tanks is $P = {{P}}$ mm and $Q = {{Q}}$ mm deep after $t$ hours, for $0 \le t \le {{T}}$. Find every time at which the two depths are changing at the same rate.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: set, key: ['{{r}}', '{{s}}'] }
+  solution: |
+    The rates of change are $\dfrac{dP}{dt} = {{dp}}$ and $\dfrac{dQ}{dt} = {{dq}}$ mm per hour. They are equal when
+    $${{dp}} = {{dq}}, \qquad \text{so} \qquad {{e}} = 0.$$
+
+    This factorizes to $(t - {{r}})(t - {{s}}) = 0$. Both $t = {{r}}$ and $t = {{s}}$ are in the period, so there are two such times.
+
+    Equal *rates* don't mean equal depths. Equal depths would come from solving $P = Q$.
+  verify: |
+    def answers(p3, p1, p0, q2, q1, q0, T, **rest):
+        t = symbols("t")
+        P = Rational(p3)*t**3 + p1*t + p0
+        Q = q2*t**2 + q1*t + q0
+        return {"a": [s for s in solve(diff(P - Q, t), t) if 0 <= s <= T]}
+
+- id: meth.differentiation.polynomial-derivatives.gradient-below-a-value
+  title: "Where the Gradient Is Below a Given Value"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 11x', F: 'x**3 - 6*x**2 + 11*x', m: 2, d: '3x^2 - 12x + 11', q: 'x^2 - 4x + 3', g: '(x - 1)(x - 3)', l: 1, r: 3 }
+    - { f: 'x^3 + 3x^2 - 20x', F: 'x**3 + 3*x**2 - 20*x', m: 4, d: '3x^2 + 6x - 20', q: 'x^2 + 2x - 8', g: '(x + 4)(x - 2)', l: -4, r: 2 }
+    - { f: '2x^3 - 3x^2 - 8x', F: '2*x**3 - 3*x**2 - 8*x', m: 4, d: '6x^2 - 6x - 8', q: 'x^2 - x - 2', g: '(x + 1)(x - 2)', l: -1, r: 2 }
+  stem: |
+    For which values of $x$ is the gradient of $y = {{f}}$ less than {{m}}?
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '({{l}}, {{r}})' }
+  solution: |
+    The gradient is $\dfrac{dy}{dx} = {{d}}$. We need ${{d}} < {{m}}$. Take {{m}} from both sides and divide by the common factor:
+    $${{q}} < 0, \qquad \text{so} \qquad {{g}} < 0.$$
+
+    The graph of ${{q}}$ is a parabola that opens upward, so it is below the axis between its zeros. The gradient is less than {{m}} for ${{l}} < x < {{r}}$.
+  verify: |
+    def answers(F, m, **rest):
+        x = symbols("x", real=True)
+        d = diff(sympify(F, locals={"x": x}), x) - m
+        lo, hi = sorted(solve(d, x))
+        assert d.subs(x, (lo + hi)/2) < 0 and d.subs(x, hi + 1) > 0 and d.subs(x, lo - 1) > 0
+        return {"a": Interval.open(lo, hi)}
+
+- id: meth.differentiation.polynomial-derivatives.which-rules-hold
+  title: "Which Differentiation Rules Are True?"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1420
+  responseSkills: { reasoning: 1410 }
+  stem: |
+    Which statements are true for *every* pair of polynomials $f$ and $g$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The derivative of $f(x) - g(x)$ is $f''(x) - g''(x)$' }
+        - { id: b, text: 'The derivative of $f(x) \times g(x)$ is $f''(x) \times g''(x)$' }
+        - { id: c, text: 'If $f(x) = g(x) + 5$, then $f''(x) = g''(x)$' }
+        - { id: d, text: 'If $f(3) = g(3)$, then $f''(3) = g''(3)$' }
+        - { id: e, text: 'The derivative of $\dfrac{f(x) + g(x)}{2}$ is $\dfrac{f''(x) + g''(x)}{2}$' }
+        - { id: f, text: 'The derivative of $\left(f(x)\right)^2$ is $2f(x)$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    - The first is linearity: a difference is differentiated term by term. **True.**
+    - The second fails for $f(x) = g(x) = x$. The product $x^2$ has derivative $2x$, but $1 \times 1 = 1$. **False.**
+    - The third is true, because the constant 5 has derivative 0. **True.**
+    - The fourth says that two graphs that meet must have the same gradient there. The lines $y = x$ and $y = 3$ meet at $x = 3$ with gradients 1 and 0. **False.**
+    - The fifth is linearity again, with the number $\dfrac{1}{2}$ in front of the sum. **True.**
+    - The last fails for $f(x) = x^2$. The square is $x^4$, with derivative $4x^3$, but $2f(x) = 2x^2$. **False.**
+
+- id: meth.differentiation.polynomial-derivatives.least-gradient
+  title: "The Least Gradient of a Cubic"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 5x + 4', F: 'x**3 - 6*x**2 + 5*x + 4', d: '3x^2 - 12x + 5', s: '3(x - 2)^2 - 7', m: -7, X: 2, Y: -2 }
+    - { f: 'x^3 + 9x^2 + 30x + 10', F: 'x**3 + 9*x**2 + 30*x + 10', d: '3x^2 + 18x + 30', s: '3(x + 3)^2 + 3', m: 3, X: -3, Y: -26 }
+    - { f: '2x^3 - 6x^2 + x', F: '2*x**3 - 6*x**2 + x', d: '6x^2 - 12x + 1', s: '6(x - 1)^2 - 5', m: -5, X: 1, Y: -3 }
+  stem: |
+    The gradient of the curve $y = {{f}}$ is never less than one particular value.
+  parts:
+    - id: a
+      prompt: The least gradient
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: The point on the curve where the gradient is least
+      rating: 1470
+      answer: { type: set, key: ['({{X}}, {{Y}})'], element: point }
+  solution: |
+    The gradient is $\dfrac{dy}{dx} = {{d}}$, a quadratic in $x$. Complete the square to find its least value:
+    $$\frac{dy}{dx} = {{s}}.$$
+
+    **(a)** The squared part is never negative, so the least gradient is {{m}}.
+
+    **(b)** It occurs when the bracket is 0, at $x = {{X}}$. On the curve, $y = {{Y}}$ there. The point is $({{X}}, {{Y}})$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        a, b, c = Poly(diff(f, x), x).all_coeffs()
+        assert a > 0
+        s = -b/(2*a)
+        return {"a": diff(f, x).subs(x, s), "b": [Tuple(s, f.subs(x, s))]}
+
+- id: meth.differentiation.polynomial-derivatives.one-gradient-four-times-another
+  title: "One Gradient Is Four Times Another"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { c: -4, cs: '- 4', p: 1, q: 2, u: '2k - 1', w: '4k + 8', e: '4k + 8 = 8k - 4', k: 3 }
+    - { c: 7, cs: '+ 7', p: 1, q: 3, u: '2k + 10', w: '6k + 34', e: '6k + 34 = 8k + 40', k: -3 }
+    - { c: 2, cs: '+ 2', p: -1, q: 1, u: '5 - 2k', w: '5 + 2k', e: '5 + 2k = 20 - 8k', k: '1.5' }
+  stem: |
+    The curve $y = x^3 + kx^2 {{cs}}x$ has a gradient at $x = {{q}}$ that is 4 times its gradient at $x = {{p}}$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The letter $k$ is a constant, so $\dfrac{dy}{dx} = 3x^2 + 2kx {{cs}}$.
+
+    - At $x = {{p}}$ the gradient is ${{u}}$.
+    - At $x = {{q}}$ the gradient is ${{w}}$.
+
+    The second is 4 times the first: ${{e}}$. So $k = {{k}}$.
+  verify: |
+    def answers(c, p, q, **rest):
+        x, k = symbols("x k")
+        d = diff(x**3 + k*x**2 + c*x, x)
+        return {"a": solve(d.subs(x, q) - 4*d.subs(x, p), k)[0]}
+
+- id: meth.differentiation.polynomial-derivatives.gradients-at-two-zeros
+  title: "The Gradients Where a Parabola Crosses the Axis"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1460
+  responseSkills: { reasoning: 1450, proof: 1450 }
+  stem: |
+    A parabola $y = a(x - p)(x - q)$ crosses the $x$-axis at $x = p$ and $x = q$, where $p \ne q$ and $a \ne 0$. Prove that its gradients at these two points add to 0.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes the function in a form that can be differentiated (e.g. ax² − a(p + q)x + apq)", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates correctly, treating a, p and q as constants (2ax − a(p + q))", points: 1, dimension: reasoning }
+          - { id: gradients, description: "Finds both gradients (a(p − q) and a(q − p))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows the sum is 0", points: 1, dimension: proof }
+  solution: |
+    Expand first:
+    $$y = ax^2 - a(p + q)x + apq.$$
+
+    The letters $a$, $p$ and $q$ are constants, so
+    $$\frac{dy}{dx} = 2ax - a(p + q).$$
+
+    - At $x = p$ the gradient is $2ap - ap - aq = a(p - q)$.
+    - At $x = q$ the gradient is $2aq - ap - aq = a(q - p)$.
+
+    Their sum is $a(p - q) + a(q - p) = 0$. So the parabola crosses the axis equally steeply at both points, once going up and once going down.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.differentiation.polynomial-derivatives.never-falling
+  title: "Keeping a Cubic From Ever Falling"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { c: 12, D: '4k^2 - 144', q: 36, r: 6 }
+    - { c: 3, D: '4k^2 - 36', q: 9, r: 3 }
+    - { c: 27, D: '4k^2 - 324', q: 81, r: 9 }
+  stem: |
+    Find all values of $k$ for which the gradient of $y = x^3 + kx^2 + {{c}}x - 1$ is never negative.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[-{{r}}, {{r}}]' }
+  solution: |
+    The gradient is $\dfrac{dy}{dx} = 3x^2 + 2kx + {{c}}$. As a function of $x$, this is a parabola that opens upward. It is never negative when it doesn't go below the $x$-axis. So it has at most one zero, and its discriminant is not positive:
+    $$(2k)^2 - 4 \times 3 \times {{c}} \le 0, \qquad \text{so} \qquad {{D}} \le 0 \qquad \text{and} \qquad k^2 \le {{q}}.$$
+
+    So $-{{r}} \le k \le {{r}}$. The end values are included: there the gradient is 0 at one point, which is not negative.
+  verify: |
+    def answers(c, **rest):
+        x, k = symbols("x k", real=True)
+        D = discriminant(diff(x**3 + k*x**2 + c*x - 1, x), x)
+        lo, hi = sorted(solve(D, k))
+        assert D.subs(k, 0) < 0
+        return {"a": Interval(lo, hi)}
+
+- id: meth.differentiation.polynomial-derivatives.function-plus-its-derivative
+  title: "A Function Plus Its Own Derivative"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { R: '2x^2 + 7x + 1', r2: 2, r1: 7, r0: 1, a: 2, e: '2a + b = 7', b: 3, g: 'b + c = 1', c: -2, k: '2x^2 + 3x - 2' }
+    - { R: 'x^2 - 4x + 3', r2: 1, r1: -4, r0: 3, a: 1, e: '2a + b = -4', b: -6, g: 'b + c = 3', c: 9, k: 'x^2 - 6x + 9' }
+    - { R: '3x^2 + 5x - 6', r2: 3, r1: 5, r0: -6, a: 3, e: '2a + b = 5', b: -1, g: 'b + c = -6', c: -5, k: '3x^2 - x - 5' }
+  stem: |
+    A polynomial $f$ satisfies $f(x) + f'(x) = {{R}}$ for every $x$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    Differentiating lowers the degree by 1. So the highest power on the left comes from $f$ alone, and $f$ must have degree 2. Let $f(x) = ax^2 + bx + c$. Then
+    $$f(x) + f'(x) = ax^2 + (2a + b)x + (b + c).$$
+
+    This equals ${{R}}$ for every $x$, so the coefficients match:
+
+    - $a = {{a}}$
+    - ${{e}}$, so $b = {{b}}$
+    - ${{g}}$, so $c = {{c}}$
+
+    So $f(x) = {{k}}$.
+  verify: |
+    def answers(r2, r1, r0, **rest):
+        x, a, b, c, d = symbols("x a b c d")
+        f = d*x**3 + a*x**2 + b*x + c
+        s = solve(Poly(f + diff(f, x) - (r2*x**2 + r1*x + r0), x).coeffs(), [a, b, c, d], dict=True)
+        assert len(s) == 1
+        return {"a": f.subs(s[0])}
+
+- id: meth.differentiation.polynomial-derivatives.high-power-by-sliding
+  title: "A High Power Without Expanding"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { c: 3, n: 10, a: 2, u: -1, m: 9, b: 4, w: '10 \times (-1)^9 + 8 \times 2', q: 6 }
+    - { c: 4, n: 7, a: 6, u: 2, m: 6, b: 5, w: '7 \times 2^6 + 10 \times 6', q: 508 }
+    - { c: 2, n: 8, a: 1, u: -1, m: 7, b: 3, w: '8 \times (-1)^7 + 6 \times 1', q: -2 }
+  stem: |
+    The graph of $y = (x - {{c}})^{ {{n}} }$ is the graph of $y = x^{ {{n}} }$ moved {{c}} units to the right. Use this, without expanding, to find the gradient of
+    $$y = (x - {{c}})^{ {{n}} } + {{b}}x^2$$
+    at $x = {{a}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    Moving a graph sideways moves its gradients with it. The gradient of $y = (x - {{c}})^{ {{n}} }$ at $x$ is the gradient of $y = x^{ {{n}} }$ at a point {{c}} units to the left, at $x - {{c}}$. That gradient is ${{n}}(x - {{c}})^{ {{m}} }$.
+
+    So for the whole function,
+    $$\frac{dy}{dx} = {{n}}(x - {{c}})^{ {{m}} } + 2 \times {{b}}x.$$
+
+    At $x = {{a}}$, $x - {{c}} = {{u}}$, so the gradient is ${{w}} = {{q}}$.
+  verify: |
+    def answers(c, n, a, b, **rest):
+        x = symbols("x")
+        return {"a": diff(expand((x - c)**n + b*x**2), x).subs(x, a)}
+
+- id: meth.differentiation.polynomial-derivatives.long-polynomial
+  title: "A Gradient That Adds Up Powers of 2"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { b: 2, G: 1023, s: '2^n - 1', t: '2^n = 1024', n: 10 }
+    - { b: 3, G: 1093, s: '\dfrac{3^n - 1}{2}', t: '3^n = 2187', n: 7 }
+    - { b: 2, G: 4095, s: '2^n - 1', t: '2^n = 4096', n: 12 }
+  stem: |
+    Let $f(x) = x + \dfrac{x^2}{2} + \dfrac{x^3}{3} + \cdots + \dfrac{x^n}{n}$, where $n$ is a positive whole number.
+  parts:
+    - id: a
+      prompt: Find $f'(1)$ in terms of $n$.
+      rating: 1420
+      answer: { type: expression, key: 'n', vars: { n: { domain: [1, 20] } } }
+    - id: b
+      prompt: Given that $f'({{b}}) = {{G}}$, find $n$.
+      rating: 1560
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Differentiating each term cancels its denominator, because $\dfrac{1}{k} \times kx^{k-1} = x^{k-1}$:
+    $$f'(x) = 1 + x + x^2 + \cdots + x^{n-1}.$$
+
+    **(a)** There are $n$ terms, and each is 1 when $x = 1$. So $f'(1) = n$.
+
+    **(b)** $f'({{b}}) = 1 + {{b}} + {{b}}^2 + \cdots + {{b}}^{n-1}$ is a geometric series with first term 1, common ratio {{b}} and $n$ terms. Its sum is ${{s}}$.
+
+    Setting this equal to {{G}} gives ${{t}}$, so $n = {{n}}$.
+  verify: |
+    def answers(b, G, **rest):
+        x = symbols("x")
+        N = symbols("n", positive=True)
+        f = lambda n: sum(x**k/k for k in range(1, n + 1))
+        ones = [diff(f(n), x).subs(x, 1) for n in range(1, 5)]
+        hits = [n for n in range(1, 16) if diff(f(n), x).subs(x, b) == G]
+        assert len(hits) == 1
+        return {"a": interpolate(ones, N), "b": hits[0]}
+
+- id: meth.differentiation.polynomial-derivatives.smooth-ramp
+  title: "A Ramp That Starts and Ends Level"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { L: 2, H: 4, e1: '8a + 4b = 4', e2: '12a + 4b = 0', a: -1, b: 3, k: '-x^3 + 3x^2', d: '-3x^2 + 6x', h: 1, m: 3 }
+    - { L: 6, H: 4, e1: '216a + 36b = 4', e2: '108a + 12b = 0', a: '-\frac{1}{27}', b: '\frac{1}{3}', k: '-\frac{x^3}{27} + \frac{x^2}{3}', d: '-\frac{x^2}{9} + \frac{2x}{3}', h: 3, m: 1 }
+    - { L: 4, H: 4, e1: '64a + 16b = 4', e2: '48a + 8b = 0', a: '-\frac{1}{8}', b: '\frac{3}{4}', k: '-\frac{x^3}{8} + \frac{3x^2}{4}', d: '-\frac{3x^2}{8} + \frac{3x}{2}', h: 2, m: '\frac{3}{2}' }
+  stem: |
+    A skate ramp joins level ground at $(0, 0)$ to a level platform that starts at $({{L}}, {{H}})$, with distances in meters. Its shape is a cubic $y = ax^3 + bx^2 + cx + d$ for $0 \le x \le {{L}}$. To make it smooth, its gradient is 0 at both ends.
+  parts:
+    - id: a
+      prompt: $y =$
+      rating: 1530
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+    - id: b
+      prompt: The greatest gradient of the ramp
+      rating: 1580
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Use the four facts, with $\dfrac{dy}{dx} = 3ax^2 + 2bx + c$.
+
+    - At $(0, 0)$ the height is 0 and the gradient is 0, so $d = 0$ and $c = 0$.
+    - The curve passes through $({{L}}, {{H}})$: ${{e1}}$.
+    - The gradient at $x = {{L}}$ is 0: ${{e2}}$.
+
+    Subtracting suitable multiples of these equations gives $a = {{a}}$ and $b = {{b}}$. So $y = {{k}}$.
+
+    **(b)** The gradient is ${{d}}$. Its graph is a parabola that opens downward and is 0 at both ends, $x = 0$ and $x = {{L}}$. So it is greatest halfway along, at $x = {{h}}$, where it equals {{m}}.
+  verify: |
+    def answers(L, H, **rest):
+        x, a, b, c, d = symbols("x a b c d")
+        y = a*x**3 + b*x**2 + c*x + d
+        g = diff(y, x)
+        s = solve([y.subs(x, 0), g.subs(x, 0), y.subs(x, L) - H, g.subs(x, L)], [a, b, c, d])
+        g = g.subs(s)
+        top = max([g.subs(x, v) for v in [0, L] + solve(diff(g, x), x)])
+        return {"a": y.subs(s), "b": top}
+
+- id: meth.differentiation.polynomial-derivatives.average-of-two-gradients
+  title: "The Gradient in the Middle of Two Others"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1560 }
+  stem: |
+    For a polynomial $f$, let $M$ be the average of its gradients at $x = m - h$ and $x = m + h$, where $h > 0$. Let $G$ be its gradient at the middle, $x = m$.
+  parts:
+    - id: a
+      prompt: Prove that $M = G$ for every quadratic $f$.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: gradients, description: "Finds the gradients at m − h and m + h for a general quadratic", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows their average is 2am + b, the gradient at m", points: 1, dimension: proof }
+    - id: b
+      prompt: For a cubic $f(x) = ax^3 + bx^2 + cx + d$, find $M - G$. Use it to prove that $M$ is never equal to $G$, and to describe when $M$ is greater.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates the general cubic (3ax² + 2bx + c)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Finds M − G = 3ah²", points: 1, dimension: reasoning }
+          - { id: never, description: "Concludes it is never 0, since a ≠ 0 and h > 0", points: 1, dimension: proof }
+          - { id: when, description: "States that M is greater exactly when a > 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $f(x) = ax^2 + bx + c$, so $f'(x) = 2ax + b$. The average of the two gradients is
+    $$M = \frac{2a(m - h) + b + 2a(m + h) + b}{2} = \frac{4am + 2b}{2} = 2am + b = f'(m) = G.$$
+
+    **(b)** Now $f'(x) = 3ax^2 + 2bx + c$. Since $(m - h)^2 + (m + h)^2 = 2m^2 + 2h^2$,
+    $$M = \frac{3a(2m^2 + 2h^2) + 2b(2m) + 2c}{2} = 3am^2 + 3ah^2 + 2bm + c.$$
+
+    The gradient in the middle is $G = 3am^2 + 2bm + c$. So
+    $$M - G = 3ah^2.$$
+
+    A cubic has $a \ne 0$, and $h > 0$, so this is never 0. It has the same sign as $a$. So $M > G$ when $a > 0$, and $M < G$ when $a < 0$.
+
+- id: meth.differentiation.polynomial-derivatives.x-times-the-derivative
+  title: "When x Times the Derivative Is a Multiple"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, proof: 1630 }
+  stem: |
+    This question is about polynomials $f$ for which $x f'(x)$ is a multiple of $f(x)$.
+  parts:
+    - id: a
+      prompt: Let $f(x) = 5x^3$. For this function, $x f'(x) = k f(x)$ for every $x$. $k =$
+      rating: 1290
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: Suppose that a polynomial $f$ satisfies $x f'(x) = 3f(x)$ for every $x$. Prove that $f(x) = ax^3$ for some constant $a$.
+      marks: 5
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: general, description: "Writes f as a general polynomial, with any degree and any coefficients", points: 1, dimension: proof }
+          - { id: product, description: "Finds x f′(x), where the term cxᵏ becomes kcxᵏ", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares coefficients to get kc = 3c for each power k", points: 1, dimension: reasoning }
+          - { id: zero, description: "Deduces that c = 0 unless k = 3", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that only the x³ term is left, with the constant term also dealt with", points: 1, dimension: proof }
+  solution: |
+    **(a)** $f'(x) = 15x^2$, so $x f'(x) = 15x^3 = 3 \times 5x^3$. So $k = 3$.
+
+    **(b)** Write $f$ as a general polynomial:
+    $$f(x) = c_0 + c_1x + c_2x^2 + \cdots + c_nx^n.$$
+
+    Take one term, $c_kx^k$. Its derivative is $kc_kx^{k-1}$, and multiplying by $x$ gives $kc_kx^k$. (For the constant term this is 0, which fits with $k = 0$.) So
+    $$x f'(x) = 0c_0 + 1c_1x + 2c_2x^2 + \cdots + nc_nx^n.$$
+
+    This equals $3f(x)$ for every $x$, so the coefficients of each power match:
+    $$kc_k = 3c_k, \qquad \text{so} \qquad (k - 3)c_k = 0.$$
+
+    If $k \ne 3$, then $c_k = 0$. So the only coefficient that can be different from 0 is $c_3$, and $f(x) = c_3x^3$. This has the form $ax^3$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 5*x**3
+        return {"a": cancel(x*diff(f, x)/f)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.differentiation.polynomial-derivatives.weighted-row-of-pascal
+  title: "A Weighted Row of Pascal's Triangle"
+  skills: { primary: meth.differentiation.polynomial-derivatives, secondary: [meth.probability.binomial-expansion] }
+  subsection: "Linearity"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1730, synthesis: 1740 }
+  stem: |
+    The binomial expansion says that for every $x$,
+    $$(1 + x)^n = \binom{n}{0} + \binom{n}{1}x + \binom{n}{2}x^2 + \cdots + \binom{n}{n}x^n.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$1\binom{n}{1} + 2\binom{n}{2} + 3\binom{n}{3} + \cdots + n\binom{n}{n} = n \times 2^{n-1}$$
+        for every positive whole number $n$. Justify the derivative of $(1 + x)^n$ that you use.
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: idea, description: "Differentiates both sides, so that each binomial coefficient is multiplied by its index", points: 2, dimension: proof }
+          - { id: right, description: "Differentiates the right side term by term correctly", points: 1, dimension: reasoning }
+          - { id: left, description: "Justifies that the derivative of (1 + x)ⁿ is n(1 + x)ⁿ⁻¹ (e.g. it is the graph of xⁿ moved 1 to the left)", points: 1, dimension: reasoning }
+          - { id: substitute, description: "Substitutes x = 1 to reach the result (or completes another valid proof)", points: 1, dimension: proof }
+    - id: b
+      prompt: $1\dbinom{12}{1} - 2\dbinom{12}{2} + 3\dbinom{12}{3} - \cdots - 12\dbinom{12}{12} =$
+      rating: 1640
+      answer: { type: numeric, key: '0' }
+  solution: |
+    **(a)** The two sides of the binomial expansion are the same function of $x$, so they have the same derivative.
+
+    *Left side.* The graph of $y = (x + 1)^n$ is the graph of $y = x^n$ moved 1 unit to the left. So its gradient at $x$ is the gradient of $y = x^n$ at $x + 1$, which is $n(x + 1)^{n-1}$.
+
+    *Right side.* Differentiate term by term. The numbers $\binom{n}{r}$ stay in front, and the first term is a constant:
+    $$\binom{n}{1} + 2\binom{n}{2}x + 3\binom{n}{3}x^2 + \cdots + n\binom{n}{n}x^{n-1}.$$
+
+    So for every $x$,
+    $$n(1 + x)^{n-1} = 1\binom{n}{1} + 2\binom{n}{2}x + 3\binom{n}{3}x^2 + \cdots + n\binom{n}{n}x^{n-1}.$$
+
+    Putting $x = 1$ gives $n \times 2^{n-1}$ on the left, and exactly the sum we want on the right.
+
+    **(b)** The signs alternate, so put $x = -1$ in the same equation, with $n = 12$. The odd powers of $x$ give the minus signs on the even multiples. The left side is $12 \times 0^{11} = 0$, so the sum is 0.
+  verify: |
+    def answers():
+        for n in range(1, 9):
+            assert sum(r*binomial(n, r) for r in range(1, n + 1)) == n*2**(n - 1)
+        return {"b": sum((-1)**(r + 1)*r*binomial(12, r) for r in range(1, 13))}
+
+- id: meth.differentiation.polynomial-derivatives.square-of-the-derivative
+  title: "When the Derivative Squared Gives Back the Function"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    Find every polynomial $f$ for which
+    $$\left(f'(x)\right)^2 = 4f(x)$$
+    for every real number $x$. Prove that you have found them all.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: constant, description: "Deals with constant polynomials, finding f(x) = 0", points: 1, dimension: reasoning }
+          - { id: degree, description: "Compares the degrees of the two sides (2(n − 1) = n) to show a non-constant f has degree 2", points: 2, dimension: proof }
+          - { id: coefficients, description: "Substitutes a general quadratic and compares coefficients", points: 1, dimension: reasoning }
+          - { id: solve, description: "Finds a = 1 and c = b²/4, with b free", points: 1, dimension: reasoning }
+          - { id: conclude, description: "States the full answer, f(x) = 0 or f(x) = (x + k)² for any constant k, and that these work", points: 1, dimension: proof }
+  solution: |
+    **Constant polynomials.** If $f(x) = c$, then $f'(x) = 0$, so we need $0 = 4c$. The only one is $f(x) = 0$.
+
+    **The degree.** Now let $f$ have degree $n \ge 1$. Then $f'$ has degree $n - 1$, and its square has degree $2(n - 1)$. The right side, $4f(x)$, has degree $n$. The two sides are the same polynomial, so
+    $$2(n - 1) = n, \qquad \text{which gives} \qquad n = 2.$$
+
+    **The coefficients.** Let $f(x) = ax^2 + bx + c$ with $a \ne 0$. Then
+    $$\left(f'(x)\right)^2 = (2ax + b)^2 = 4a^2x^2 + 4abx + b^2, \qquad 4f(x) = 4ax^2 + 4bx + 4c.$$
+
+    - From $x^2$: $4a^2 = 4a$, and $a \ne 0$, so $a = 1$.
+    - From $x$: $4ab = 4b$, which is true for every $b$ when $a = 1$.
+    - From the constants: $b^2 = 4c$, so $c = \dfrac{b^2}{4}$.
+
+    So $f(x) = x^2 + bx + \dfrac{b^2}{4} = \left(x + \dfrac{b}{2}\right)^2$. Writing $k$ for $\dfrac{b}{2}$, which can be any number, the polynomials are
+    $$f(x) = 0 \qquad \text{and} \qquad f(x) = (x + k)^2 \text{ for any constant } k.$$
+
+    Every one of these works, because all three coefficient conditions hold.
+
+- id: meth.differentiation.polynomial-derivatives.exact-step-of-one
+  title: "When a Step of 1 Gives the Exact Gradient"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    A step of $h = 1$ usually gives only a rough estimate of a gradient. For which polynomials $f$ is it always exact, so that
+    $$f(x + 1) - f(x) = f'(x)$$
+    for every $x$? Find them all, and prove your answer.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: lines, description: "Shows that every polynomial of degree 1 or less works", points: 1, dimension: reasoning }
+          - { id: leading, description: "For degree n ≥ 2, expands the leading term a(x + 1)ⁿ far enough to see the xⁿ⁻² term", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that the xⁿ⁻¹ terms of the two sides agree (so they can't settle it)", points: 1, dimension: reasoning }
+          - { id: mismatch, description: "Finds the xⁿ⁻² terms, including what the next coefficient of f contributes, and shows they differ by a·C(n, 2) ≠ 0", points: 2, dimension: proof }
+          - { id: conclude, description: "Concludes clearly that only f(x) = mx + c works", points: 1, dimension: clarity }
+  solution: |
+    **Lines work.** If $f(x) = mx + c$, then $f(x + 1) - f(x) = m = f'(x)$. This includes constants, where $m = 0$.
+
+    **Nothing else works.** Suppose $f$ has degree $n \ge 2$, and write
+    $$f(x) = ax^n + bx^{n-1} + (\text{lower powers}), \qquad a \ne 0.$$
+
+    Look at each term's part of $f(x + 1) - f(x)$, using the binomial expansion.
+
+    - From $ax^n$: $a(x + 1)^n - ax^n = nax^{n-1} + \binom{n}{2}ax^{n-2} + (\text{lower powers})$.
+    - From $bx^{n-1}$: $b(x + 1)^{n-1} - bx^{n-1} = (n - 1)bx^{n-2} + (\text{lower powers})$.
+    - A term with a power of $n - 2$ or lower gives only powers of $n - 3$ or lower, or nothing.
+
+    So
+    $$f(x + 1) - f(x) = nax^{n-1} + \left[\binom{n}{2}a + (n - 1)b\right]x^{n-2} + (\text{lower powers}).$$
+
+    The derivative is
+    $$f'(x) = nax^{n-1} + (n - 1)bx^{n-2} + (\text{lower powers}).$$
+
+    The $x^{n-1}$ terms agree. But the coefficients of $x^{n-2}$ differ by $\binom{n}{2}a$. This isn't 0, because $a \ne 0$ and $n \ge 2$. So the two sides are different polynomials, and they can't be equal for every $x$.
+
+    So the polynomials are exactly $f(x) = mx + c$, for any constants $m$ and $c$.
