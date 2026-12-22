@@ -1,0 +1,755 @@
+# Index equations and logarithmic equations (4.1.5, 4.1.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.log-equations.straight-to-index-form
+  title: "One Logarithm, One Step"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { a: 2, k: 5, x: '32' }
+    - { a: 3, k: 4, x: '81' }
+    - { a: 10, k: -2, x: '\frac{1}{100}' }
+    - { a: 5, k: -1, x: '\frac{1}{5}' }
+  stem: |
+    Solve $\log_{ {{a}} } x = {{k}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    In index form, $x = {{a}}^{ {{k}} } = {{x}}$.
+  verify: |
+    def answers(a, k, x):
+        return {"a": Integer(a)**k}
+
+- id: meth.logarithms.log-equations.decimal-value-of-an-index
+  title: "An Index to Two Decimal Places"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1110
+  requiresCalculator: true
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { a: 3, y: 40, v: '3.36' }
+    - { a: 10, y: 7, v: '0.85' }
+    - { a: 6, y: 100, v: '2.57' }
+    - { a: 2, y: 0.3, v: '-1.74' }
+  stem: |
+    Solve ${{a}}^x = {{y}}$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\log_{ {{a}} } {{y}}' }
+  solution: |
+    In logarithm form, $x = \log_{ {{a}} } {{y}} \approx {{v}}$.
+  verify: |
+    def answers(a, y, v):
+        x = symbols("x", real=True)
+        r = nsolve(a**x - Rational(str(y)), x, (-5, 5), solver="bisect", prec=30)
+        assert abs(r - Rational(v)) < Rational(1, 200)
+        return {"a": r}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.log-equations.linear-index
+  title: "An Expression in the Index"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1280
+  requiresCalculator: true
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { A: 2, a: 3, m: 2, c: '- 1', n: -1, y: 40, z: 20, k: '\frac{1 + \log_3 20}{2}', v: '1.86' }
+    - { A: 5, a: 2, m: 3, c: '+ 1', n: 1, y: 60, z: 12, k: '\frac{\log_2 12 - 1}{3}', v: '0.86' }
+    - { A: 4, a: 7, m: 2, c: '+ 3', n: 3, y: 100, z: 25, k: '\frac{\log_7 25 - 3}{2}', v: '-0.67' }
+  stem: |
+    Solve ${{A}} \times {{a}}^{ {{m}}x {{c}} } = {{y}}$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Divide by {{A}} first: ${{a}}^{ {{m}}x {{c}} } = {{z}}$.
+
+    In logarithm form, ${{m}}x {{c}} = \log_{ {{a}} } {{z}}$. So $x = {{k}} \approx {{v}}$.
+  verify: |
+    def answers(A, a, m, n, y, v, **rest):
+        x = symbols("x", real=True)
+        r = nsolve(A*a**(m*x + n) - y, x, (-5, 5), solver="bisect", prec=30)
+        assert abs(r - Rational(v)) < Rational(1, 200)
+        return {"a": r}
+
+- id: meth.logarithms.log-equations.expression-inside
+  title: "A Linear Expression Inside a Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { a: 3, m: 2, s: '-', c: 1, k: 4, p: 81, x: '41' }
+    - { a: 2, m: 3, s: '+', c: 4, k: 6, p: 64, x: '20' }
+    - { a: 5, m: 4, s: '+', c: 7, k: 2, p: 25, x: '4.5' }
+  stem: |
+    Solve $\log_{ {{a}} }({{m}}x {{s}} {{c}}) = {{k}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    In index form, ${{m}}x {{s}} {{c}} = {{a}}^{ {{k}} } = {{p}}$. So $x = {{x}}$.
+  verify: |
+    def answers(a, m, s, c, k, p, x):
+        t = symbols("t", real=True)
+        e = m*t + (c if s == "+" else -c)
+        r = solve(e - Integer(a)**k, t)[0]
+        assert e.subs(t, r) > 0
+        return {"a": r}
+
+- id: meth.logarithms.log-equations.only-one-square-root
+  title: "A Number in Front of the Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1320 }
+  variants:
+    - { b: 5, y: 49, x: 7 }
+    - { b: 2, y: 121, x: 11 }
+    - { b: 7, y: 225, x: 15 }
+  stem: |
+    Find all the solutions of $2\log_{ {{b}} } x = \log_{ {{b}} } {{y}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{x}}'] }
+  solution: |
+    By the power law, $\log_{ {{b}} } x^2 = \log_{ {{b}} } {{y}}$. So $x^2 = {{y}}$, which gives $x = {{x}}$ or $x = -{{x}}$.
+
+    The original equation contains $\log_{ {{b}} } x$, which exists only for $x > 0$. So the only solution is $x = {{x}}$.
+  verify: |
+    def answers(b, y, x):
+        t = symbols("t", positive=True)
+        return {"a": [r for r in range(-100, 101) if r != 0 and r > 0 and abs(N(2*log(r) - log(y), 30)) < 1e-20]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.log-equations.difference-of-logarithms
+  title: "A Difference of Two Logarithms"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { b: 2, p: 6, q: 1, k: 3, r: 8, x: '2' }
+    - { b: 3, p: 12, q: 4, k: 2, r: 9, x: '6' }
+    - { b: 5, p: 7, q: 1, k: 1, r: 5, x: '3' }
+  stem: |
+    Solve $\log_{ {{b}} }(x + {{p}}) - \log_{ {{b}} }(x - {{q}}) = {{k}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Combine the logarithms and write the equation in index form:
+    $$\log_{ {{b}} } \frac{x + {{p}}}{x - {{q}}} = {{k}}, \qquad \frac{x + {{p}}}{x - {{q}}} = {{b}}^{ {{k}} } = {{r}}.$$
+
+    So $x + {{p}} = {{r}}(x - {{q}})$, which gives $x = {{x}}$. This is greater than {{q}}, so both logarithms exist.
+  verify: |
+    def answers(b, p, q, k, r, x):
+        t = symbols("t", real=True)
+        s = [v for v in solve(t + p - Integer(b)**k*(t - q), t) if v + p > 0 and v - q > 0]
+        assert len(s) == 1 and abs(N((log(s[0] + p) - log(s[0] - q))/log(b) - k, 25)) < 1e-15
+        return {"a": s[0]}
+
+- id: meth.logarithms.log-equations.different-bases-both-sides
+  title: "Unknown Indices on Different Bases"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380 }
+  variants:
+    - { a: 5, b: 3, c: 2, n: 9, v: '4.30' }
+    - { a: 7, b: 4, c: 1, n: 4, v: '2.48' }
+    - { a: 6, b: 5, c: 1, n: 5, v: '8.83' }
+  stem: |
+    Solve ${{a}}^x = {{b}}^{x + {{c}}}$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\frac{ {{c}}\log_{10} {{b}} }{\log_{10} {{a}} - \log_{10} {{b}} }' }
+  solution: |
+    Take logarithms of both sides and use the power law:
+    $$x\log_{10} {{a}} = (x + {{c}})\log_{10} {{b}}.$$
+
+    The logarithms are just numbers. Collect the $x$ terms:
+    $$x\left(\log_{10} {{a}} - \log_{10} {{b}}\right) = {{c}}\log_{10} {{b}}, \qquad x = \frac{ {{c}}\log_{10} {{b}} }{\log_{10} {{a}} - \log_{10} {{b}} } \approx {{v}}.$$
+
+    Another way is to divide both sides by ${{b}}^x$. This gives $\left(\dfrac{ {{a}} }{ {{b}} }\right)^x = {{n}}$.
+  verify: |
+    def answers(a, b, c, n, v):
+        x = symbols("x", real=True)
+        r = nsolve(Rational(a, b)**x - b**c, x, (0, 20), solver="bisect", prec=30)
+        assert abs(r - Rational(v)) < Rational(1, 200)
+        return {"a": r}
+
+- id: meth.logarithms.log-equations.number-and-logarithm-mixed
+  title: "A Number Between Two Logarithms"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { b: 2, k: 3, m: 18, n: 8, y: 144, x: 12 }
+    - { b: 3, k: 2, m: 25, n: 9, y: 225, x: 15 }
+    - { b: 5, k: 1, m: 20, n: 5, y: 100, x: 10 }
+  stem: |
+    Solve $2\log_{ {{b}} } x = {{k}} + \log_{ {{b}} } {{m}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Write {{k}} as a logarithm: ${{k}} = \log_{ {{b}} } {{b}}^{ {{k}} } = \log_{ {{b}} } {{n}}$. Then the right side is $\log_{ {{b}} }({{n}} \times {{m}}) = \log_{ {{b}} } {{y}}$.
+
+    So $x^2 = {{y}}$. Since $\log_{ {{b}} } x$ needs $x > 0$, $x = {{x}}$.
+  verify: |
+    def answers(b, k, m, n, y, x):
+        r = N(exp((k*log(b) + log(m))/2), 30)
+        assert abs(r - round(r)) < 1e-20
+        return {"a": round(r)}
+
+- id: meth.logarithms.log-equations.line-and-logarithm
+  title: "Where a Line Cuts a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360 }
+  stem: |
+    The graphs of $y = \log_2 x$ and $y = x - 2$ cross at two points. One of the solutions of $\log_2 x = x - 2$ is a whole number.
+  parts:
+    - id: a
+      prompt: The whole-number solution
+      rating: 1330
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: The other solution, correct to 2 decimal places
+      rating: 1410
+      answer: { type: numeric, key: '0.3099069' }
+  solution: |
+    **(a)** Try the powers of 2, because their logarithms are whole numbers. At $x = 4$, $\log_2 4 = 2$ and $4 - 2 = 2$. So $x = 4$ is a solution.
+
+    **(b)** The laws of logarithms can't solve this equation, so use the graphs or a solve command. Near the $y$-axis, the logarithmic graph is far below the line. At $x = 1$ it is above it, since $0 > -1$. So the other crossing is between 0 and 1. A calculator gives $x \approx 0.31$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        f = log(x)/log(2) - x + 2
+        a = [n for n in range(1, 50) if abs(N(f.subs(x, n), 20)) < 1e-15]
+        assert a == [4]
+        r = nsolve(f, x, (0.01, 1), solver="bisect", prec=20)
+        return {"a": 4, "b": round(r, 7)}
+
+- id: meth.logarithms.log-equations.how-many-crossings
+  title: "Counting Solutions With a Sketch"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1440
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    How many solutions does $\log_{10} x = (x - 5)^2$ have?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '0' }
+        - { id: b, text: '1' }
+        - { id: c, text: '2' }
+        - { id: d, text: '3' }
+      answer: { type: mcq, key: c }
+  solution: |
+    Sketch $y = \log_{10} x$ and the parabola $y = (x - 5)^2$, which has its lowest point at $(5, 0)$.
+
+    - At $x = 5$, the parabola is at 0 and $\log_{10} 5 \approx 0.7$. So the logarithmic graph is above the parabola there.
+    - At $x = 4$ and $x = 6$, the parabola is at 1, and the logarithms are less than 1. So the parabola is above.
+
+    So the graphs cross once between 4 and 5, and once between 5 and 6. To the left of 4 the parabola gets higher while the logarithm gets lower, so they don't meet again. To the right of 6 the parabola rises much faster than the logarithm. There are 2 solutions.
+
+- id: meth.logarithms.log-equations.hidden-power-of-ten
+  title: "Two Bases That Make a Third"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { a: 2, b: 5, c: 1, y: 40, B: 10, z: 200, k: '\log_{10} 200' }
+    - { a: 2, b: 3, c: 2, y: 5, B: 6, z: 45, k: '\log_6 45' }
+    - { a: 5, b: 3, c: 1, y: 6, B: 15, z: 18, k: '\log_{15} 18' }
+  stem: |
+    Solve ${{a}}^x \times {{b}}^{x - {{c}}} = {{y}}$. Write your answer as a single logarithm.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Multiply both sides by ${{b}}^{ {{c}} }$, so that both indices are $x$:
+    $${{a}}^x \times {{b}}^x = {{y}} \times {{b}}^{ {{c}} } = {{z}}.$$
+
+    The indices are the same, so multiply the bases: ${{B}}^x = {{z}}$. So $x = {{k}}$.
+  verify: |
+    def answers(a, b, c, y, **rest):
+        x = symbols("x", real=True)
+        return {"a": nsolve(x*log(a) + (x - c)*log(b) - log(y), x, 1, prec=30)}
+
+- id: meth.logarithms.log-equations.two-equations-in-logarithms
+  title: "A Pair of Equations in Logarithms"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { b: 2, s: 7, d: 1, u: 4, w: 3, x: 16, y: 8 }
+    - { b: 3, s: 5, d: 1, u: 3, w: 2, x: 27, y: 9 }
+    - { b: 10, s: 2, d: 4, u: 3, w: -1, x: 1000, y: '0.1' }
+  stem: |
+    Solve the simultaneous equations
+    $$\log_{ {{b}} }(xy) = {{s}}, \qquad \log_{ {{b}} } \frac{x}{y} = {{d}}.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    Let $u = \log_{ {{b}} } x$ and $w = \log_{ {{b}} } y$. By the laws of logarithms, the equations are $u + w = {{s}}$ and $u - w = {{d}}$.
+
+    Add them: $2u = {{s}} + {{d}}$, so $u = {{u}}$. Then $w = {{w}}$. In index form, $x = {{b}}^{ {{u}} } = {{x}}$ and $y = {{b}}^{ {{w}} } = {{y}}$.
+  verify: |
+    def answers(b, s, d, **rest):
+        # multiply and divide the index forms: x^2 = b^(s + d), y^2 = b^(s - d)
+        return {"a": sqrt(Integer(b)**(s + d)), "b": sqrt(Integer(b)**(s - d))}
+
+- id: meth.logarithms.log-equations.logarithm-of-a-logarithm
+  title: "A Logarithm Inside a Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { p: 2, q: 3, k: 1, m: 2, x: 9 }
+    - { p: 3, q: 2, k: 2, m: 9, x: 512 }
+    - { p: 4, q: 25, k: '\frac{1}{2}', m: 2, x: 625 }
+  stem: |
+    Solve $\log_{ {{p}} }\left(\log_{ {{q}} } x\right) = {{k}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Undo the outside logarithm first: $\log_{ {{q}} } x = {{p}}^{ {{k}} } = {{m}}$.
+
+    Then undo the inside one: $x = {{q}}^{ {{m}} } = {{x}}$.
+  verify: |
+    def answers(p, q, k, m, x):
+        K = Rational(1, 2) if isinstance(k, str) else k
+        return {"a": Integer(q)**(Integer(p)**K)}
+
+- id: meth.logarithms.log-equations.shrinking-below-a-limit
+  title: "How Many Steps Until It Is Tiny?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { r: '0.7', t: '0.001', q: '19.37', n: 20 }
+    - { r: '0.85', t: '0.01', q: '28.34', n: 29 }
+    - { r: '0.6', t: '0.0005', q: '14.88', n: 15 }
+  stem: |
+    Find the smallest whole number $n$ for which ${{r}}^n < {{t}}$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Take logarithms of both sides. This keeps the order, because a larger number has a larger logarithm:
+    $$n\log_{10} {{r}} < \log_{10} {{t}}.$$
+
+    Now divide by $\log_{10} {{r}}$. This is *negative*, because ${{r}} < 1$, so the inequality sign turns around:
+    $$n > \frac{\log_{10} {{t}} }{\log_{10} {{r}} } \approx {{q}}.$$
+
+    The smallest whole number is $n = {{n}}$.
+  verify: |
+    def answers(r, t, q, n):
+        k = 1
+        while Rational(r)**k >= Rational(t):
+            k += 1
+        return {"a": k}
+
+- id: meth.logarithms.log-equations.square-inside-or-outside
+  title: "Is the Square Inside the Logarithm?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    A student says that $\log_2\left(x^2\right) = 6$ and $2\log_2 x = 6$ are the same equation, because of the power law. Find all the solutions of each one.
+  parts:
+    - id: a
+      prompt: |
+        $\log_2\left(x^2\right) = 6$
+      rating: 1430
+      answer: { type: set, key: ['8', '-8'] }
+    - id: b
+      prompt: |
+        $2\log_2 x = 6$
+      rating: 1290
+      answer: { type: set, key: ['8'] }
+  solution: |
+    **(a)** In index form, $x^2 = 2^6 = 64$. So $x = 8$ or $x = -8$. Both work, because the number inside the logarithm is $x^2$, which is positive for both.
+
+    **(b)** $\log_2 x = 3$, so $x = 8$. A negative value isn't possible here, because $\log_2 x$ needs $x > 0$.
+
+    The law $\log_2\left(x^2\right) = 2\log_2 x$ is true only for $x > 0$, so using it in (a) loses the solution $-8$.
+  verify: |
+    def answers():
+        inside = [n for n in range(-100, 101) if n != 0 and n*n == 2**6]
+        outside = [n for n in range(1, 101) if abs(N(2*log(n)/log(2) - 6, 25)) < 1e-18]
+        return {"a": inside, "b": outside}
+
+- id: meth.logarithms.log-equations.solution-that-disappears
+  title: "An Equation That Loses Its Solution"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1470
+  responseSkills: { reasoning: 1460, proof: 1460 }
+  stem: |
+    Prove that the equation $\log_2(3x - 1) = 1 + \log_2(x - 5)$ has no solutions.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: combine, description: "Combines the right side into one logarithm (or uses a law in an equivalent way)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Finds the only possible value, x = −9", points: 1, dimension: reasoning }
+          - { id: reject, description: "Shows that a logarithm in the original equation doesn't exist for this value, and concludes", points: 1, dimension: proof }
+  solution: |
+    Suppose that $x$ is a solution. Since $1 = \log_2 2$, the right side is $\log_2 2(x - 5)$. So
+    $$\log_2(3x - 1) = \log_2(2x - 10).$$
+
+    The numbers inside must be equal: $3x - 1 = 2x - 10$, so $x = -9$.
+
+    But at $x = -9$, $x - 5 = -14$. A negative number has no logarithm, so $\log_2(x - 5)$ doesn't exist and $-9$ isn't a solution. It was the only possible value, so there are no solutions.
+
+- id: meth.logarithms.log-equations.powers-of-one-base-collected
+  title: "Two Powers of One Base Added Together"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { b: 2, p: 3, c: 9, y: 63, z: 7, k: '\log_2 7' }
+    - { b: 3, p: 2, c: 10, y: 50, z: 5, k: '\log_3 5' }
+    - { b: 5, p: 1, c: 6, y: 78, z: 13, k: '\log_5 13' }
+  stem: |
+    Find the exact solution of ${{b}}^{x + {{p}}} + {{b}}^x = {{y}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Taking logarithms now wouldn't help, because the logarithm of a sum can't be split up. Collect the powers first. Since ${{b}}^{x + {{p}}} = {{b}}^{ {{p}} } \times {{b}}^x$,
+    $${{b}}^x\left({{b}}^{ {{p}} } + 1\right) = {{y}}, \qquad {{c}} \times {{b}}^x = {{y}}, \qquad {{b}}^x = {{z}}.$$
+
+    So $x = {{k}}$.
+  verify: |
+    def answers(b, p, y, **rest):
+        x = symbols("x", real=True)
+        return {"a": nsolve(b**(x + p) + b**x - y, x, (0, 5), solver="bisect", prec=30)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.log-equations.mixed-bases
+  title: "Logarithms With Related Bases"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { p: 3, q: 9, n: 2, s: 6, f: '\frac{3}{2}', u: 4, x: 81 }
+    - { p: 2, q: 8, n: 3, s: 8, f: '\frac{4}{3}', u: 6, x: 64 }
+    - { p: 5, q: 25, n: 2, s: 3, f: '\frac{3}{2}', u: 2, x: 25 }
+  stem: |
+    Solve $\log_{ {{p}} } x + \log_{ {{q}} } x = {{s}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    The laws need equal bases, so link the two logarithms first. Let $u = \log_{ {{p}} } x$, so $x = {{p}}^u$. Since ${{p}} = {{q}}^{\frac{1}{ {{n}} }}$,
+    $$x = {{q}}^{\frac{u}{ {{n}} }}, \qquad \text{so} \qquad \log_{ {{q}} } x = \frac{u}{ {{n}} }.$$
+
+    The equation becomes $u + \dfrac{u}{ {{n}} } = {{s}}$, or ${{f}}u = {{s}}$. So $u = {{u}}$ and $x = {{p}}^{ {{u}} } = {{x}}$.
+  verify: |
+    def answers(p, q, s, **rest):
+        t = symbols("t", real=True)   # t is the natural logarithm of x
+        r = N(exp(solve(t/log(p) + t/log(q) - s, t)[0]), 30)
+        assert abs(r - round(r)) < 1e-18
+        return {"a": round(r)}
+
+- id: meth.logarithms.log-equations.indices-that-add-to-one
+  title: "Equal Powers, Indices That Add to 1"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $x$ and $y$ are real numbers with $2^x = 3^y$ and $x + y = 1$. Write $x$ as a single logarithm.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\log_6 3', form: [exact] }
+  solution: |
+    Substitute $y = 1 - x$:
+    $$2^x = 3^{1 - x} = \frac{3}{3^x}.$$
+
+    Multiply both sides by $3^x$. The indices are now the same, so the bases multiply:
+    $$2^x \times 3^x = 3, \qquad 6^x = 3, \qquad x = \log_6 3.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": nsolve(x*log(2) - (1 - x)*log(3), x, 0.5, prec=30)}
+
+- id: meth.logarithms.log-equations.when-is-there-a-solution
+  title: "When Does the Equation Have a Solution?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  stem: |
+    For which values of the constant $k$ does the equation $\log_2(kx) = \log_2(x + 3)$ have a solution?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-\infty, 0) \cup (1, \infty)' }
+  solution: |
+    The numbers inside must be equal, so $kx = x + 3$ and $(k - 1)x = 3$. If $k = 1$ this is impossible. Otherwise
+    $$x = \frac{3}{k - 1}.$$
+
+    This is a solution only if the numbers inside the logarithms are positive. They are equal, so checking one is enough:
+    $$x + 3 = \frac{3}{k - 1} + 3 = \frac{3 + 3(k - 1)}{k - 1} = \frac{3k}{k - 1} > 0.$$
+
+    A fraction is positive when its top and bottom have the same sign.
+
+    - Both are positive when $k > 1$.
+    - Both are negative when $k < 0$.
+
+    So there is a solution when $k < 0$ or $k > 1$. When $k < 0$, $x$ is negative too, but $kx$ is positive, so the logarithms still exist.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        x = 3/(k - 1)
+        return {"a": solve_univariate_inequality(together(x + 3) > 0, k, relational=False).intersect(solve_univariate_inequality(together(k*x) > 0, k, relational=False))}
+
+- id: meth.logarithms.log-equations.inequality-with-a-small-base
+  title: "An Inequality With a Base Below 1"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find all values of $x$ for which $\log_{\frac{1}{2}}(x - 1) > 3$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '\left(1, \frac{9}{8}\right)' }
+  solution: |
+    Let $u = \log_{\frac{1}{2}}(x - 1)$. In index form, $x - 1 = \left(\dfrac{1}{2}\right)^u$.
+
+    The base is less than 1, so a larger index gives a *smaller* power. So $u > 3$ means that
+    $$x - 1 < \left(\frac{1}{2}\right)^3 = \frac{1}{8}.$$
+
+    The logarithm exists only if $x - 1 > 0$. Together, $0 < x - 1 < \dfrac{1}{8}$, so $1 < x < \dfrac{9}{8}$.
+  verify: |
+    def answers():
+        # the boundary, then test points on each side of it
+        b = 1 + Rational(1, 2)**3
+        f = lambda x: N(log(x - 1)/log(Rational(1, 2)), 20)
+        assert f(b - Rational(1, 1000)) > 3 and f(1 + Rational(1, 10**6)) > 3 and f(b + Rational(1, 1000)) < 3 and f(5) < 3
+        return {"a": Interval.open(1, b)}
+
+- id: meth.logarithms.log-equations.swapped-indices
+  title: "Two Equations With Swapped Indices"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { a: 2, b: 3, p: 12, q: 18, m: 216, B: 6, s: 3, r: '\frac{2}{3}', d: 1, x: 2, y: 1 }
+    - { a: 3, b: 5, p: 135, q: 375, m: 50625, B: 15, s: 4, r: '\frac{9}{25}', d: 2, x: 3, y: 1 }
+    - { a: 2, b: 5, p: 50, q: 20, m: 1000, B: 10, s: 3, r: '\frac{5}{2}', d: -1, x: 1, y: 2 }
+  stem: |
+    Find the real numbers $x$ and $y$ for which
+    $${{a}}^x \times {{b}}^y = {{p}} \qquad \text{and} \qquad {{b}}^x \times {{a}}^y = {{q}}.$$
+  parts:
+    - id: a
+      prompt: $x$ and $y$, in that order
+      answer: { type: list, key: ['{{x}}', '{{y}}'] }
+  solution: |
+    **Multiply the equations.** Each index then belongs to both bases:
+    $${{B}}^x \times {{B}}^y = {{m}}, \qquad {{B}}^{x + y} = {{B}}^{ {{s}} }, \qquad x + y = {{s}}.$$
+
+    **Divide the first by the second.**
+    $$\left(\frac{ {{a}} }{ {{b}} }\right)^{x - y} = {{r}} = \left(\frac{ {{a}} }{ {{b}} }\right)^{ {{d}} }, \qquad x - y = {{d}}.$$
+
+    Add these: $2x = {{s}} + ({{d}})$, so $x = {{x}}$ and $y = {{y}}$.
+  verify: |
+    def answers(a, b, p, q, **rest):
+        x, y = symbols("x y")
+        A, B = N(log(a), 40), N(log(b), 40)
+        s = solve([A*x + B*y - N(log(p), 40), B*x + A*y - N(log(q), 40)], [x, y])
+        assert all(abs(v - round(v)) < 1e-25 for v in s.values())
+        return {"a": [round(s[x]), round(s[y])]}
+
+- id: meth.logarithms.log-equations.exactly-one-crossing
+  title: "Only One Place Where They Meet"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570 }
+  stem: |
+    Prove that $x = 1$ is the only solution of $\log_2 x = \sin(\pi x)$. (The angle is in radians.)
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: check, description: "Checks that x = 1 is a solution", points: 1, dimension: reasoning }
+          - { id: range, description: "Uses −1 ≤ sin(πx) ≤ 1 to show that any solution has 1/2 ≤ x ≤ 2", points: 2, dimension: reasoning }
+          - { id: signs, description: "Compares the signs of the two sides on each side of x = 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deals with the ends of the interval and concludes", points: 1, dimension: proof }
+  solution: |
+    **$x = 1$ is a solution,** because $\log_2 1 = 0$ and $\sin \pi = 0$.
+
+    **Where could another solution be?** $\sin(\pi x)$ is always between $-1$ and $1$. So a solution needs $-1 \le \log_2 x \le 1$, which means that $\dfrac{1}{2} \le x \le 2$.
+
+    **From $\dfrac{1}{2}$ up to 1.** For $\dfrac{1}{2} \le x < 1$, the angle $\pi x$ is from $\dfrac{\pi}{2}$ up to $\pi$, so $\sin(\pi x) > 0$. But $\log_2 x < 0$ for $x < 1$. So the sides can't be equal.
+
+    **From 1 to 2.** For $1 < x \le 2$, the angle $\pi x$ is more than $\pi$ and at most $2\pi$, so $\sin(\pi x) \le 0$. But $\log_2 x > 0$ for $x > 1$. So the sides can't be equal here either.
+
+    So $x = 1$ is the only solution.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.log-equations.wave-against-a-logarithm
+  title: "A Wave Against a Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1790
+  responseSkills: { calculation: 1740, reasoning: 1780 }
+  stem: |
+    How many solutions does $\log_{10} x = \cos(2\pi x)$ have? (The angle is in radians.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '21' }
+  solution: |
+    $\cos(2\pi x)$ is always between $-1$ and $1$, so a solution needs $-1 \le \log_{10} x \le 1$, that is, $0.1 \le x \le 10$. The cosine has period 1. It is 1 at every whole number and $-1$ halfway between them.
+
+    **From 0.1 to 1.** At $x = 0.1$ the cosine is positive and the logarithm is $-1$, so the cosine is higher. At $x = 0.5$ the cosine is $-1$ and the logarithm is about $-0.3$, so the logarithm is higher. At $x = 1$ the cosine is 1 and the logarithm is 0, so the cosine is higher again. The graphs cross twice: once while the cosine falls, and once while it rises.
+
+    **From $n$ to $n + 1$, for $n = 1, 2, \ldots, 8$.** The logarithm stays between 0 and 1. The cosine starts at 1, falls to $-1$ and returns to 1, so the graphs cross twice in each of these 8 intervals. That gives 16 solutions.
+
+    **From 9 to 10.** The graphs cross once while the cosine falls. While it rises, look closely at the end. At $x = 10$ both sides are exactly 1, so $x = 10$ is a solution. But the cosine is almost flat there, while the logarithm is still rising. So just before $x = 10$, the cosine is *higher* than the logarithm. For example, at $x = 9.999$ the cosine is about $0.99998$ and the logarithm is about $0.99996$. Since the cosine was lower at $x = 9.5$, there is another crossing just before 10. That makes 3 solutions in this interval.
+
+    The total is $2 + 16 + 3 = 21$.
+  verify: |
+    def answers():
+        import math
+        f = lambda x: math.cos(2*math.pi*x) - math.log10(x)
+        # sign changes on a fine grid that stops just short of x = 10, plus the exact solution x = 10
+        n, prev, x = 0, f(0.05), 0.05
+        step = 0.0003
+        while x + step < 9.9999:
+            x += step
+            c = f(x)
+            if (c > 0) != (prev > 0):
+                n += 1
+            prev = c
+        assert prev > 0 and abs(f(10)) < 1e-12 and f(9.9995) > 0
+        return {"a": n + 1}
+
+- id: meth.logarithms.log-equations.sum-becomes-product
+  title: "When Adding Is the Same as Multiplying"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1730 }
+  stem: |
+    $a$, $b$ and $c$ are positive whole numbers with $a \le b \le c$ and
+    $$\log_{10} a + \log_{10} b + \log_{10} c = \log_{10}(a + b + c).$$
+  parts:
+    - id: a
+      prompt: Find $a$, $b$ and $c$, in that order.
+      rating: 1600
+      answer: { type: list, key: ['1', '2', '3'] }
+    - id: b
+      prompt: Prove that there are no other possibilities.
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: product, description: "Turns the equation into abc = a + b + c", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses the order to limit the possibilities (e.g. abc ≤ 3c, so ab ≤ 3)", points: 2, dimension: reasoning }
+          - { id: cases, description: "Checks every remaining case", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that only 1, 2, 3 works", points: 1, dimension: proof }
+  solution: |
+    By the product law, the equation says that $\log_{10}(abc) = \log_{10}(a + b + c)$. So
+    $$abc = a + b + c.$$
+
+    $c$ is the largest of the three, so $a + b + c \le 3c$. So $abc \le 3c$, and dividing by $c$ gives $ab \le 3$. Since $a \le b$, there are only three cases.
+
+    - **$a = 1, b = 1$:** the equation is $c = 2 + c$, which is impossible.
+    - **$a = 1, b = 2$:** the equation is $2c = 3 + c$, so $c = 3$.
+    - **$a = 1, b = 3$:** the equation is $3c = 4 + c$, so $c = 2$. But $c$ must be at least $b$, so this isn't allowed. (It is the same three numbers in a different order.)
+
+    So the only possibility is $a = 1$, $b = 2$, $c = 3$. Check: $1 \times 2 \times 3 = 6 = 1 + 2 + 3$.
+  verify: |
+    def answers():
+        s = [(a, b, c) for a in range(1, 40) for b in range(a, 40) for c in range(b, 40) if a*b*c == a + b + c]
+        assert len(s) == 1
+        return {"a": list(s[0])}
+
+- id: meth.logarithms.log-equations.root-in-one-base
+  title: "Two Bases and a Square Root"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1770
+  responseSkills: { calculation: 1700, reasoning: 1760, proof: 1760 }
+  stem: |
+    Look at the equation $\log_2\left(1 + \sqrt{x}\right) = \log_3 x$.
+  parts:
+    - id: a
+      prompt: Find a solution.
+      rating: 1690
+      answer: { type: numeric, key: '9' }
+    - id: b
+      prompt: Prove that it is the only solution.
+      marks: 5
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: name, description: "Names the common value of the two sides, and writes x and 1 + √x as powers", points: 1, dimension: reasoning }
+          - { id: single, description: "Finds an equation with only the new unknown, such as 1 + (√3)ᵗ = 2ᵗ", points: 1, dimension: reasoning }
+          - { id: divide, description: "Rearranges it so that one side always decreases (e.g. divides by 2ᵗ)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that there is only one value of t, so only one x", points: 1, dimension: proof }
+  solution: |
+    Let both sides equal $t$. In index form, $x = 3^t$ and $1 + \sqrt{x} = 2^t$. Since $\sqrt{x} = 3^{\frac{t}{2}} = \left(\sqrt{3}\right)^t$,
+    $$1 + \left(\sqrt{3}\right)^t = 2^t.$$
+
+    **(a)** Try whole numbers. At $t = 2$, the left side is $1 + 3 = 4$ and the right side is 4. So $t = 2$ and $x = 3^2 = 9$. Check: $\log_2(1 + 3) = 2$ and $\log_3 9 = 2$.
+
+    **(b)** Every solution $x$ gives a value of $t$ that satisfies the equation above. Divide it by $2^t$, which is never 0:
+    $$\left(\frac{1}{2}\right)^t + \left(\frac{\sqrt{3}}{2}\right)^t = 1.$$
+
+    Both $\dfrac{1}{2}$ and $\dfrac{\sqrt{3}}{2}$ are between 0 and 1. So both terms on the left decrease as $t$ increases, and so does their sum. A function that always decreases can't have the value 1 more than once. So $t = 2$ is the only solution, and $x = 9$ is the only solution of the original equation.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        r = nsolve((1/2)**t + (sqrt(3)/2)**t - 1, t, (0, 6), solver="bisect", prec=20)
+        assert abs(r - 2) < 1e-10
+        return {"a": 3**round(r)}
