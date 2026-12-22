@@ -1,0 +1,521 @@
+# Exponential equations (2.1.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.exponentials.exponential-equations.known-power
+  title: "Which Power Gives This Number?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1070
+  responseSkills: { calculation: 1020 }
+  variants:
+    - { b: 2, n: 64, d: 1, t: '64', v: 6 }
+    - { b: 5, n: 1, d: 25, t: '\frac{1}{25}', v: -2 }
+    - { b: 3, n: 81, d: 1, t: '81', v: 4 }
+    - { b: 10, n: 1, d: 1000, t: '0.001', v: -3 }
+    - { b: 7, n: 1, d: 1, t: '1', v: 0 }
+  stem: |
+    Solve ${{b}}^x = {{t}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write the right side as a power of ${{b}}$: ${{t}} = {{b}}^{ {{v}} }$. The bases are the same, so the indices are equal: $x = {{v}}$.
+  verify: |
+    def answers(b, n, d, **rest):
+        hits = [k for k in range(-20, 21) if Integer(b)**k == Rational(n, d)]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.exponentials.exponential-equations.undo-a-root
+  title: "Undoing a Root"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { q: 3, r: 4, v: 64 }
+    - { q: 4, r: 3, v: 81 }
+    - { q: 5, r: 2, v: 32 }
+    - { q: 3, r: 10, v: 1000 }
+  stem: |
+    Solve $x^{\frac{1}{ {{q}} }} = {{r}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Raise both sides to the power ${{q}}$, which undoes the index $\dfrac{1}{ {{q}} }$: $x = {{r}}^{ {{q}} } = {{v}}$.
+  verify: |
+    def answers(q, r, v):
+        x = symbols("x", positive=True)
+        sols = solve(Eq(x**Rational(1, q), r), x)
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.exponentials.exponential-equations.two-related-bases
+  title: "Two Different Powers of One Prime"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { A: 9, B: 27, s: 'x + 1', t: 'x - 2', b: 3, p: 2, q: 3, r1: 1, r2: -2, l: '2x + 2', m: '3x - 6', v: 8 }
+    - { A: 25, B: 125, s: 'x - 1', t: 'x + 2', b: 5, p: 2, q: 3, r1: -1, r2: 2, l: '2x - 2', m: '3x + 6', v: -8 }
+    - { A: 16, B: 8, s: 'x + 1', t: 'x + 3', b: 2, p: 4, q: 3, r1: 1, r2: 3, l: '4x + 4', m: '3x + 9', v: 5 }
+    - { A: 4, B: 32, s: 'x + 3', t: 'x - 3', b: 2, p: 2, q: 5, r1: 3, r2: -3, l: '2x + 6', m: '5x - 15', v: 7 }
+  stem: |
+    Solve ${{A}}^{ {{s}} } = {{B}}^{ {{t}} }$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Both bases are powers of ${{b}}$: ${{A}} = {{b}}^{ {{p}} }$ and ${{B}} = {{b}}^{ {{q}} }$. So
+    $${{b}}^{ {{p}}({{s}}) } = {{b}}^{ {{q}}({{t}}) }.$$
+
+    Equate the indices: ${{l}} = {{m}}$, so $x = {{v}}$.
+  verify: |
+    def answers(A, B, r1, r2, **rest):
+        hits = [k for k in range(-30, 31) if Integer(A)**(k + r1) == Integer(B)**(k + r2)]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.exponentials.exponential-equations.undo-a-fractional-index
+  title: "Undoing a Fractional Index"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { p: '\frac{3}{4}', pn: 3, pd: 4, n: 27, d: 1, t: '27', i: '\frac{4}{3}', v: '81' }
+    - { p: '-\frac{2}{3}', pn: -2, pd: 3, n: 1, d: 25, t: '\frac{1}{25}', i: '-\frac{3}{2}', v: '125' }
+    - { p: '\frac{3}{2}', pn: 3, pd: 2, n: 8, d: 27, t: '\frac{8}{27}', i: '\frac{2}{3}', v: '\frac{4}{9}' }
+    - { p: '-\frac{3}{5}', pn: -3, pd: 5, n: 8, d: 1, t: '8', i: '-\frac{5}{3}', v: '\frac{1}{32}' }
+  stem: |
+    Solve $x^{ {{p}} } = {{t}}$ for $x > 0$, giving an exact answer.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Raise both sides to the power ${{i}}$, because ${{p}} \times \left({{i}}\right) = 1$:
+    $$x = \left({{t}}\right)^{ {{i}} } = {{v}}.$$
+  verify: |
+    def answers(pn, pd, n, d, **rest):
+        x = symbols("x", positive=True)
+        # Clear the index with whole powers: x^pn = (n/d)^pd.
+        sols = solve(Eq(x**pn, Rational(n, d)**pd), x)
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+- id: meth.exponentials.exponential-equations.isolate-then-solve
+  title: "Leaving the Power on Its Own"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1250
+  requiresCalculator: true
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { k: 3, b: '1.5', op: '-', c: 4, r: 20, u: 24, w: '8', v: '5.128533874', s: '5.13' }
+    - { k: 2, b: '1.2', op: '-', c: 5, r: 31, u: 36, w: '18', v: '15.853154222', s: '15.85' }
+    - { k: 7, b: '1.1', op: '-', c: 3, r: 60, u: 63, w: '9', v: '23.053409214', s: '23.05' }
+    - { k: 4, b: '0.8', op: '+', c: 1, r: 2, u: 1, w: '0.25', v: '6.212567439', s: '6.21' }
+  stem: |
+    Solve ${{k}} \times {{b}}^x {{op}} {{c}} = {{r}}$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Leave the power on its own first: ${{k}} \times {{b}}^x = {{u}}$, so ${{b}}^x = {{w}}$.
+
+    ${{w}}$ isn't a convenient power of ${{b}}$, so use a calculator's solve command, or find where the graph of $y = {{b}}^x$ meets the line $y = {{w}}$: $x \approx {{s}}$.
+  verify: |
+    def answers(k, b, op, c, r, **rest):
+        x = symbols("x")
+        shift = c if op == "+" else -c
+        return {"a": nsolve(k*Rational(b)**x + shift - r, x, 6, prec=20)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.exponentials.exponential-equations.two-unknown-indices
+  title: "Two Equations, Two Unknown Indices"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find $x$ and $y$ if $4^x \times 8^y = \dfrac{1}{2}$ and $\dfrac{9^x}{3^y} = 27$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    Write the first equation with base 2: $2^{2x} \times 2^{3y} = 2^{-1}$, so $2x + 3y = -1$.
+
+    Write the second with base 3: $3^{2x - y} = 3^3$, so $2x - y = 3$.
+
+    Subtract the second from the first: $4y = -4$, so $y = -1$. Then $2x + 1 = 3$ and $x = 1$.
+  verify: |
+    def answers():
+        hits = [(x, y) for x in range(-12, 13) for y in range(-12, 13)
+                if Integer(4)**x * Integer(8)**y == Rational(1, 2) and Integer(9)**x / Integer(3)**y == 27]
+        assert len(hits) == 1
+        return {"a": hits[0][0], "b": hits[0][1]}
+
+- id: meth.exponentials.exponential-equations.product-of-roots-equation
+  title: "Two Roots of the Same Unknown"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { p: 2, q: 3, lhs: '\sqrt{x} \times \sqrt[3]{x}', sum: '\frac{1}{2} + \frac{1}{3} = \frac{5}{6}', r: 32, i: '\frac{6}{5}', v: 64 }
+    - { p: 2, q: 4, lhs: '\sqrt{x} \times \sqrt[4]{x}', sum: '\frac{1}{2} + \frac{1}{4} = \frac{3}{4}', r: 125, i: '\frac{4}{3}', v: 625 }
+    - { p: 3, q: 6, lhs: '\sqrt[3]{x} \times \sqrt[6]{x}', sum: '\frac{1}{3} + \frac{1}{6} = \frac{1}{2}', r: 9, i: '2', v: 81 }
+  stem: |
+    Solve ${{lhs}} = {{r}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write the radicals as fractional indices and add them: ${{sum}}$. So the left side is a single power of $x$.
+
+    Undo that index by raising both sides to the power ${{i}}$, which gives $x = {{r}}^{ {{i}} } = {{v}}$.
+  verify: |
+    def answers(p, q, r, **rest):
+        # Put x = u^12, so that every root is a whole power of u.
+        u = symbols("u", positive=True)
+        sols = solve(Eq(u**(12//p + 12//q), r), u)
+        assert len(sols) == 1
+        return {"a": simplify(sols[0]**12)}
+
+- id: meth.exponentials.exponential-equations.sum-of-two-powers
+  title: "When Two Powers Are Added"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { b: 3, op: '-', sq: 9, f: 8, r: 72, w: 9, e: '3^2', x1: '2', v: '3' }
+    - { b: 5, op: '+', sq: 25, f: 26, r: 130, w: 5, e: '5^1', x1: '1', v: '2' }
+    - { b: 2, op: '+', sq: 4, f: 5, r: 80, w: 16, e: '2^4', x1: '4', v: '5' }
+    - { b: 4, op: '-', sq: 16, f: 15, r: 30, w: 2, e: '4^{\frac{1}{2}}', x1: '\frac{1}{2}', v: '\frac{3}{2}' }
+  stem: |
+    Solve ${{b}}^{x + 1} {{op}} {{b}}^{x - 1} = {{r}}$, giving an exact answer.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The left side isn't a single power, so the indices can't be equated yet. Factorize, using the smaller power ${{b}}^{x - 1}$. Since ${{b}}^{x + 1} = {{b}}^2 \times {{b}}^{x - 1}$,
+    $${{b}}^{x - 1}({{sq}} {{op}} 1) = {{r}}, \qquad \text{so} \qquad {{b}}^{x - 1} = \frac{ {{r}} }{ {{f}} } = {{w}}.$$
+
+    Now ${{w}} = {{e}}$, so $x - 1 = {{x1}}$ and $x = {{v}}$.
+  verify: |
+    def answers(b, op, r, **rest):
+        s = 1 if op == "+" else -1
+        # The left side changes in one direction only, so there is one solution: search the halves.
+        hits = [Rational(k, 2) for k in range(-20, 21)
+                if simplify(Integer(b)**(Rational(k, 2) + 1) + s*Integer(b)**(Rational(k, 2) - 1) - r) == 0]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.exponentials.exponential-equations.curve-and-line
+  title: "Where 3ˣ Equals x + 4"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    The equation $3^x = x + 4$ has exactly two solutions. Find each one, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: The smaller solution, $x =$
+      answer: { type: numeric, key: '-3.987483384' }
+    - id: b
+      prompt: The larger solution, $x =$
+      answer: { type: numeric, key: '1.561918766' }
+  solution: |
+    The unknown is both in the index and outside it, so index laws can't solve this. Draw $y = 3^x$ and $y = x + 4$ on a calculator, and find where they cross.
+
+    - On the left, $3^x$ is very close to 0, so the line crosses the curve just after it crosses the $x$-axis at $x = -4$: $x \approx -3.99$.
+    - On the right, $3^1 = 3 < 5$ but $3^2 = 9 > 6$, so there is a solution between 1 and 2: $x \approx 1.56$.
+
+    A solve command may give only one of these, so the graph is the safer check.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 3**x - x - 4
+        return {"a": nsolve(f, x, (-5, -3), solver="bisect", prec=20), "b": nsolve(f, x, (1, 2), solver="bisect", prec=20)}
+
+- id: meth.exponentials.exponential-equations.true-for-every-x
+  title: "An Exponential Equation True for Every x"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    For one value of $k$, the equation $27^{2x + k} = \sqrt{3} \times 9^{3x - 1}$ is true for every real number $x$. For any other value of $k$ it has no solutions. Find $k$ exactly.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '-\frac{1}{2}', form: [exact] }
+  solution: |
+    Write everything with base 3.
+    - Left: $27^{2x + k} = 3^{3(2x + k)} = 3^{6x + 3k}$.
+    - Right: $\sqrt{3} \times 9^{3x - 1} = 3^{\frac{1}{2}} \times 3^{6x - 2} = 3^{6x - \frac{3}{2}}$.
+
+    Equate the indices: $6x + 3k = 6x - \dfrac{3}{2}$. The $6x$ cancels, which leaves $3k = -\dfrac{3}{2}$.
+
+    So the equation is true for every $x$ when $k = -\dfrac{1}{2}$, and for no $x$ otherwise.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        found = set()
+        for x0 in (-2, 0, 1, 5):
+            c = sqrt(3) * Integer(9)**(3*x0 - 1) / Integer(27)**(2*x0)
+            # 27^k = c
+            found.add(nsimplify(N(log(c)/log(27), 30), rational=True, tolerance=1e-20))
+        assert len(found) == 1
+        return {"a": found.pop()}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.exponentials.exponential-equations.matching-prime-powers
+  title: "Three Bases, Three Primes"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    $a$, $b$ and $c$ are positive integers with $6^a \times 10^b \times 15^c = 2^7 \times 3^5 \times 5^4$. Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $a, b, c$, in that order
+      answer: { type: list, key: ['4', '3', '1'] }
+  solution: |
+    Break each base into primes: $6 = 2 \times 3$, $10 = 2 \times 5$ and $15 = 3 \times 5$. The left side is
+    $$2^a3^a \times 2^b5^b \times 3^c5^c = 2^{a + b} \times 3^{a + c} \times 5^{b + c}.$$
+
+    A whole number breaks into primes in only one way, so the index of each prime must match:
+    $$a + b = 7, \qquad a + c = 5, \qquad b + c = 4.$$
+
+    Add all three: $2(a + b + c) = 16$, so $a + b + c = 8$. Subtract each equation from this: $c = 1$, $b = 3$ and $a = 4$.
+  verify: |
+    def answers():
+        target = 2**7 * 3**5 * 5**4
+        hits = [(a, b, c) for a in range(1, 14) for b in range(1, 14) for c in range(1, 14) if 6**a * 10**b * 15**c == target]
+        assert len(hits) == 1
+        return {"a": list(hits[0])}
+
+- id: meth.exponentials.exponential-equations.unknown-base-and-index
+  title: "The Unknown in the Base and the Index"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find every positive number $x$ with $x^{\sqrt{x}} = \left(\sqrt{x}\right)^x$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['1', '4'] }
+  solution: |
+    Write the right side with base $x$: $\left(x^{\frac{1}{2}}\right)^x = x^{\frac{x}{2}}$. The equation is
+    $$x^{\sqrt{x}} = x^{\frac{x}{2}}.$$
+
+    Equal powers of the same base have equal indices only when the base is not 1, so there are two cases.
+
+    **If $x = 1$,** both sides are 1, so $x = 1$ is a solution.
+
+    **If $x \ne 1$,** the indices are equal: $\sqrt{x} = \dfrac{x}{2}$. Since $x = \sqrt{x} \times \sqrt{x}$ and $\sqrt{x} > 0$, divide both sides by $\sqrt{x}$: $1 = \dfrac{\sqrt{x}}{2}$. So $\sqrt{x} = 2$ and $x = 4$.
+
+    Check: $4^{\sqrt{4}} = 16$ and $2^4 = 16$. The solutions are 1 and 4.
+  verify: |
+    def answers():
+        import math
+        # Compare the logarithms of the two sides across (0, 50] and locate every zero.
+        g = lambda t: math.sqrt(t)*math.log(t) - t*math.log(math.sqrt(t))
+        zeros, step = [], 0.01
+        t = 0.013
+        while t < 50:
+            if g(t)*g(t + step) < 0:
+                lo, hi = t, t + step
+                for _ in range(80):
+                    mid = (lo + hi)/2
+                    if g(lo)*g(mid) <= 0:
+                        hi = mid
+                    else:
+                        lo = mid
+                zeros.append(Rational(round(lo*10**8), 10**8))
+            t += step
+        return {"a": zeros}
+
+- id: meth.exponentials.exponential-equations.line-cuts-a-gap-of-three
+  title: "A Line That Cuts y = 2ˣ Three Apart"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The line $y = x + k$ meets the graph of $y = 2^x$ at two points whose $x$-coordinates differ by 3. Find $k$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '1.65096385' }
+  solution: |
+    Let the $x$-coordinates be $p$ and $p + 3$. Both points are on the line and on the curve:
+    $$2^p = p + k, \qquad 2^{p + 3} = p + 3 + k.$$
+
+    Subtract the first from the second. The $p$ and $k$ cancel on the right:
+    $$2^{p + 3} - 2^p = 3, \qquad \text{so} \qquad 7 \times 2^p = 3 \qquad \text{and} \qquad 2^p = \frac{3}{7}.$$
+
+    A calculator gives $p \approx -1.2224$. From the first equation, $k = 2^p - p = \dfrac{3}{7} + 1.2224 \approx 1.65$.
+  verify: |
+    def answers():
+        p, k = symbols("p k")
+        sol = nsolve([2**p - p - k, 2**(p + 3) - p - 3 - k], [p, k], [-1, 1.5], prec=20)
+        return {"a": sol[1]}
+
+- id: meth.exponentials.exponential-equations.swapped-base-and-index
+  title: "Swapping the Base and the Index"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  stem: |
+    $a$ and $b$ are positive numbers with $a^b = b^a$ and $b = ka$, where $k$ is positive and not 1.
+  parts:
+    - id: a
+      prompt: Find $a$ in terms of $k$.
+      rating: 1650
+      answer: { type: expression, key: 'k^{\frac{1}{k - 1}}', vars: { k: { domain: [1.5, 6] } } }
+    - id: b
+      prompt: Find the exact value of $b$ when $k = \dfrac{3}{2}$.
+      rating: 1650
+      answer: { type: numeric, key: '\frac{27}{8}', form: [exact] }
+  solution: |
+    **(a)** Substitute $b = ka$: $a^{ka} = (ka)^a$.
+
+    Every index has the factor $a$, and $a > 0$, so raise both sides to the power $\dfrac{1}{a}$:
+    $$a^k = ka.$$
+
+    Divide by $a$: $a^{k - 1} = k$. Since $k \ne 1$, undo the index by raising both sides to the power $\dfrac{1}{k - 1}$:
+    $$a = k^{\frac{1}{k - 1}}.$$
+
+    **(b)** With $k = \dfrac{3}{2}$, $\dfrac{1}{k - 1} = 2$. So $a = \left(\dfrac{3}{2}\right)^2 = \dfrac{9}{4}$ and $b = \dfrac{3}{2} \times \dfrac{9}{4} = \dfrac{27}{8}$.
+  verify: |
+    def answers():
+        k, a = symbols("k a", positive=True)
+        # From b*ln(a) = a*ln(b) with b = k*a: k*ln(a) = ln(k) + ln(a).
+        s = solve(Eq(k*log(a), log(k) + log(a)), a)
+        assert len(s) == 1
+        a1 = nsimplify(N(s[0].subs(k, Rational(3, 2)), 30), rational=True, tolerance=1e-20)
+        b1 = a1*Rational(3, 2)
+        assert abs(N(a1**b1 - b1**a1, 30)) < 1e-20
+        return {"a": s[0], "b": b1}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.exponentials.exponential-equations.three-four-five-powers
+  title: "3ˣ + 4ˣ = 5ˣ Has One Solution"
+  skills: { primary: meth.exponentials.exponential-equations, secondary: [meth.exponentials.exponential-graphs] }
+  subsection: "Writing both sides with one base"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660, synthesis: 1690 }
+  stem: |
+    Prove that $x = 2$ is the only real solution of $3^x + 4^x = 5^x$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: check, description: "Shows that x = 2 is a solution", points: 1, dimension: reasoning }
+          - { id: rewrite, description: "Rewrites the equation so that one side changes in only one direction (e.g. divides by 5^x to get (3/5)^x + (4/5)^x = 1)", points: 2, dimension: proof }
+          - { id: direction, description: "Justifies the direction (e.g. both bases are between 0 and 1, so both powers decrease and so does their sum)", points: 1, dimension: reasoning }
+          - { id: only, description: "Concludes there is no solution on either side of x = 2", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **It is a solution.** $3^2 + 4^2 = 9 + 16 = 25 = 5^2$.
+
+    **There are no others.** $5^x$ is never 0, so divide both sides by it:
+    $$\left(\frac{3}{5}\right)^x + \left(\frac{4}{5}\right)^x = 1.$$
+    This equation has exactly the same solutions as the original.
+
+    Both bases are between 0 and 1, so each power on the left decreases as $x$ increases. Therefore their sum decreases too.
+
+    The sum is 1 at $x = 2$. For $x < 2$ it is greater than 1, and for $x > 2$ it is less than 1. So it equals 1 only at $x = 2$.
+
+- id: meth.exponentials.exponential-equations.three-bases-sum-of-squares
+  title: "One Equation That Fixes Two Unknowns"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    Find all real numbers $x$ and $y$ with
+    $$4^x + 9^y + 1 = 2^x \times 3^y + 2^x + 3^y,$$
+    and prove that there are no others.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: rename, description: "Writes the equation in terms of two numbers (e.g. a = 2^x and b = 3^y give a² + b² + 1 = ab + a + b)", points: 1, dimension: reasoning }
+          - { id: squares, description: "Rewrites it in a form that forces the values (e.g. doubles it to get (a − b)² + (a − 1)² + (b − 1)² = 0)", points: 3, dimension: proof }
+          - { id: zero, description: "Deduces a = b = 1, because squares of real numbers add to 0 only when each is 0", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves 2^x = 1 and 3^y = 1 to get x = y = 0 only, and confirms it works", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $a = 2^x$ and $b = 3^y$. Then $4^x = a^2$ and $9^y = b^2$, so the equation is
+    $$a^2 + b^2 + 1 = ab + a + b.$$
+
+    Double it and move everything to the left:
+    $$2a^2 + 2b^2 + 2 - 2ab - 2a - 2b = 0.$$
+
+    Share the terms out into three perfect squares:
+    $$(a^2 - 2ab + b^2) + (a^2 - 2a + 1) + (b^2 - 2b + 1) = 0,$$
+    $$(a - b)^2 + (a - 1)^2 + (b - 1)^2 = 0.$$
+
+    A square is never negative, so three squares add to 0 only when each of them is 0. So $a = 1$ and $b = 1$.
+
+    Then $2^x = 1 = 2^0$ gives $x = 0$, and $3^y = 1 = 3^0$ gives $y = 0$. These work, since both sides of the equation are then 3.
+
+    So $x = 0$, $y = 0$ is the only solution.
+
+- id: meth.exponentials.exponential-equations.powers-that-differ-by-one
+  title: "A Power of 3 Just After a Power of 2"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1820
+  responseSkills: { reasoning: 1810, proof: 1810, clarity: 1770 }
+  stem: |
+    Find every pair of positive integers $m$ and $n$ with $3^n - 2^m = 1$, and prove that there are no others.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: pairs, description: "Finds both solutions: m = 1, n = 1 and m = 3, n = 2", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits into cases that cover every n (e.g. n odd and n even)", points: 1, dimension: proof }
+          - { id: odd, description: "Settles odd n (e.g. 3ⁿ leaves remainder 3 when divided by 4, so 2^m = 3ⁿ − 1 isn't a multiple of 4, and m = 1)", points: 2, dimension: reasoning }
+          - { id: even, description: "For even n = 2k, factorizes 2^m as (3^k − 1)(3^k + 1) and notes both factors are powers of 2", points: 2, dimension: reasoning }
+          - { id: differ, description: "Uses the factors differing by 2 to force 2 and 4, so k = 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The equation is $2^m = 3^n - 1$. Treat odd and even $n$ separately.
+
+    **If $n$ is odd.** Look at remainders on dividing by 4. $3^1 = 3$ leaves remainder 3. Multiplying by $3^2 = 9 = 2 \times 4 + 1$ doesn't change the remainder, so $3^1, 3^3, 3^5, \ldots$ all leave remainder 3. Then $3^n - 1$ leaves remainder 2, so $2^m$ is not a multiple of 4. The only possibility is $m = 1$. Then $3^n = 3$ and $n = 1$.
+
+    **If $n$ is even.** Write $n = 2k$, where $k$ is a positive integer. The right side is a difference of two squares:
+    $$2^m = 3^{2k} - 1 = (3^k - 1)(3^k + 1).$$
+
+    The only factors of a power of 2 are powers of 2, so $3^k - 1$ and $3^k + 1$ are both powers of 2. They differ by 2.
+
+    The powers of 2 are $1, 2, 4, 8, 16, \ldots$ The gap from 2 to 4 is 2. From 4 onward, any two different powers of 2 are at least 4 apart, and 1 is an odd distance from every other power. So the factors are 2 and 4.
+
+    Then $3^k - 1 = 2$, so $k = 1$ and $n = 2$. This gives $2^m = 8$ and $m = 3$.
+
+    So the only pairs are $m = 1$, $n = 1$ (since $3 - 2 = 1$) and $m = 3$, $n = 2$ (since $9 - 8 = 1$).
