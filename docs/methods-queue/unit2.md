@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 04:57 UTC
+Claim: 2026-12-22 05:00 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -21,7 +21,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.differentiation.first-principles` | 25 | written |
 | `meth.differentiation.derivative-meaning` | 15 | written |
 | `meth.differentiation.polynomial-derivatives` | 25 | tutorial |
-| `meth.differentiation.tangents` | 15 | todo |
+| `meth.differentiation.tangents` | 15 | tutorial |
 | `meth.differentiation.motion` | 15 | todo |
 | `meth.differentiation.curve-sketching` | 40 | todo |
 | `meth.differentiation.optimization` | 25 | todo |
