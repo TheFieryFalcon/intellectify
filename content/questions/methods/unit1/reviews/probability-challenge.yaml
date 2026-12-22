@@ -1,0 +1,630 @@
+# Section Challenge: Counting and probability (1.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: meth.probability.ch.dice-that-beat-each-other
+  title: "Three Dice That Beat Each Other"
+  pool: challenge
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  stem: |
+    Three fair dice have unusual numbers. Each number appears on two faces.
+
+    - Die $A$: 3, 5, 7
+    - Die $B$: 2, 4, 9
+    - Die $C$: 1, 6, 8
+
+    When two dice are rolled, the higher number wins. Give exact answers.
+  parts:
+    - id: a
+      prompt: Find the probability that $A$ beats $B$.
+      rating: 1400
+      answer: { type: numeric, key: '\frac{5}{9}', form: [exact] }
+    - id: b
+      prompt: You choose a die. Then your opponent chooses one of the other two, playing as well as possible. Find your probability of winning if you choose as well as possible.
+      rating: 1530
+      answer: { type: numeric, key: '\frac{4}{9}', form: [exact] }
+    - id: c
+      prompt: All three dice are rolled together. Find the probability that $A$ shows the highest number.
+      rating: 1550
+      answer: { type: numeric, key: '\frac{7}{27}', form: [exact] }
+  solution: |
+    Each die shows its three numbers with probability $\dfrac{1}{3}$ each, independently of the others.
+
+    **(a)** There are 9 equally likely pairs. $A$ wins with 3 against 2, with 5 against 2 or 4, and with 7 against 2 or 4. That is 5 pairs, so the probability is $\dfrac{5}{9}$.
+
+    **(b)** Check the other two pairs of dice in the same way.
+
+    - $B$ beats $C$ with 2 against 1, 4 against 1, and 9 against all three: $\dfrac{5}{9}$.
+    - $C$ beats $A$ with 6 against 3 or 5, and with 8 against all three: $\dfrac{5}{9}$.
+
+    So $A$ beats $B$, $B$ beats $C$ and $C$ beats $A$. Whichever die you choose, one of the others beats it with probability $\dfrac{5}{9}$, and your opponent takes that one. Your probability of winning is $1 - \dfrac{5}{9} = \dfrac{4}{9}$.
+
+    **(c)** Count the numbers on $B$ and $C$ that are below the number on $A$.
+
+    - $A$ shows 3: $B$ must show 2 and $C$ must show 1. That is $1 \times 1 = 1$ way.
+    - $A$ shows 5: $B$ shows 2 or 4 and $C$ shows 1. That is $2 \times 1 = 2$ ways.
+    - $A$ shows 7: $B$ shows 2 or 4 and $C$ shows 1 or 6. That is $2 \times 2 = 4$ ways.
+
+    There are $3^3 = 27$ equally likely results, so the probability is $\dfrac{7}{27}$.
+  verify: |
+    from itertools import product
+    def answers():
+        d = {"A": (3, 5, 7), "B": (2, 4, 9), "C": (1, 6, 8)}
+        w = lambda p, q: Rational(sum(1 for x, y in product(d[p], d[q]) if x > y), 9)
+        best = max(min(w(p, q) for q in d if q != p) for p in d)
+        top = sum(1 for a, b, c in product(d["A"], d["B"], d["C"]) if a > b and a > c)
+        return {"a": w("A", "B"), "b": best, "c": Rational(top, 27)}
+
+- id: meth.probability.ch.squares-among-rectangles
+  title: "How Many Rectangles Are Squares?"
+  pool: challenge
+  skills: { primary: meth.probability.combinations, secondary: [meth.probability.probability-rules] }
+  subsection: "Choosing a group"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1560 }
+  stem: |
+    A sheet of paper is ruled into small squares, 5 rows of 7. Many rectangles can be drawn along the ruled lines, including the squares. One of all these rectangles is chosen at random. Find the exact probability that it is a square.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{17}{84}', form: [exact] }
+  solution: |
+    **All rectangles.** A rectangle is fixed by its two horizontal edges and its two vertical edges. There are 6 horizontal lines and 8 vertical lines, so the number of rectangles is
+    $$\binom{6}{2} \times \binom{8}{2} = 15 \times 28 = 420.$$
+
+    **Squares.** A square with sides of $k$ units can start in $6 - k$ rows and $8 - k$ columns. For $k = 1, 2, 3, 4, 5$:
+    $$5 \times 7 + 4 \times 6 + 3 \times 5 + 2 \times 4 + 1 \times 3 = 35 + 24 + 15 + 8 + 3 = 85.$$
+
+    The probability is $\dfrac{85}{420} = \dfrac{17}{84}$.
+  verify: |
+    from itertools import combinations
+    def answers():
+        r = [(b - a, d - c) for a, b in combinations(range(6), 2) for c, d in combinations(range(8), 2)]
+        return {"a": Rational(sum(1 for h, w in r if h == w), len(r))}
+
+- id: meth.probability.ch.chords-that-cross
+  title: "Do the Two Chords Cross?"
+  pool: challenge
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1620 }
+  stem: |
+    Ten points are marked on a circle, and every two of them are joined by a chord. Two different chords are chosen at random. Find the exact probability that they cross inside the circle. (Chords that meet at one of the ten points don't cross inside it.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{7}{33}', form: [exact] }
+  solution: |
+    There are $\dbinom{10}{2} = 45$ chords, so there are $\dbinom{45}{2} = 990$ equally likely pairs of chords.
+
+    Counting the crossing pairs directly is hard, because the chords have many positions. Look at the four ends instead. Two chords that cross have four different ends. And any 4 of the ten points can be joined in two pairs in three ways, but in only one of these do the chords cross: when each point is joined to the opposite one.
+
+    So there is exactly one crossing pair of chords for each group of 4 points: $\dbinom{10}{4} = 210$ pairs.
+
+    The probability is $\dfrac{210}{990} = \dfrac{7}{33}$.
+  verify: |
+    from itertools import combinations
+    def answers():
+        ch = list(combinations(range(10), 2))
+        p = list(combinations(ch, 2))
+        cross = lambda s, t: len({*s, *t}) == 4 and (s[0] < t[0] < s[1]) != (s[0] < t[1] < s[1])
+        return {"a": Rational(sum(1 for s, t in p if cross(s, t)), len(p))}
+
+- id: meth.probability.ch.second-best-player
+  title: "Does the Second-Best Player Reach the Final?"
+  pool: challenge
+  skills: { primary: meth.probability.conditional, secondary: [meth.probability.combinations] }
+  subsection: "The multiplication rule"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, synthesis: 1620 }
+  stem: |
+    Eight players enter a knockout tournament. They are put at random into the eight places of the draw below. The winner of each match goes on to the next round, and the loser is out. No two players are equally good, and the better player always wins.
+
+    ```diagram
+    view: [-0.3, 6.6, -0.6, 7.6]
+    width: 280
+    alt: "A knockout draw. Eight places on the left are joined in four matches, the four winners in two matches, and the two winners in the final"
+    points: {}
+    draw:
+      - { type: segment, from: [0, 0], to: [1.6, 0] }
+      - { type: segment, from: [0, 1], to: [1.6, 1] }
+      - { type: segment, from: [0, 2], to: [1.6, 2] }
+      - { type: segment, from: [0, 3], to: [1.6, 3] }
+      - { type: segment, from: [0, 4], to: [1.6, 4] }
+      - { type: segment, from: [0, 5], to: [1.6, 5] }
+      - { type: segment, from: [0, 6], to: [1.6, 6] }
+      - { type: segment, from: [0, 7], to: [1.6, 7] }
+      - { type: segment, from: [1.6, 0], to: [1.6, 1] }
+      - { type: segment, from: [1.6, 2], to: [1.6, 3] }
+      - { type: segment, from: [1.6, 4], to: [1.6, 5] }
+      - { type: segment, from: [1.6, 6], to: [1.6, 7] }
+      - { type: segment, from: [1.6, 0.5], to: [3.2, 0.5] }
+      - { type: segment, from: [1.6, 2.5], to: [3.2, 2.5] }
+      - { type: segment, from: [1.6, 4.5], to: [3.2, 4.5] }
+      - { type: segment, from: [1.6, 6.5], to: [3.2, 6.5] }
+      - { type: segment, from: [3.2, 0.5], to: [3.2, 2.5] }
+      - { type: segment, from: [3.2, 4.5], to: [3.2, 6.5] }
+      - { type: segment, from: [3.2, 1.5], to: [4.8, 1.5] }
+      - { type: segment, from: [3.2, 5.5], to: [4.8, 5.5] }
+      - { type: segment, from: [4.8, 1.5], to: [4.8, 5.5] }
+      - { type: segment, from: [4.8, 3.5], to: [6.3, 3.5] }
+    ```
+
+    Give exact answers.
+  parts:
+    - id: a
+      prompt: Find the probability that the second-best player reaches the final.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{4}{7}', form: [exact] }
+    - id: b
+      prompt: Find the probability that the third-best player is knocked out by the best player.
+      rating: 1640
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    Put the best player in the draw first. Seven places are left. Group them by the round in which their player could meet the best one:
+
+    - 1 place: the first round
+    - 2 places: the second round
+    - 4 places: the final.
+
+    From each of these three groups, only the strongest player gets to meet the best player.
+
+    **(a)** The second-best player loses only to the best. So that player reaches the final when placed in the last group: $\dfrac{4}{7}$.
+
+    **(b)** The second-best player beats everyone else in their own group. The third-best player is beaten by the best one unless the second-best is in the same group and wins first.
+
+    The two are in the same group if both are in the group of 2, or both in the group of 4. There are $\dbinom{7}{2} = 21$ equally likely pairs of places for the two of them, and $\dbinom{2}{2} + \dbinom{4}{2} = 7$ of these are in one group. So the probability is
+    $$1 - \frac{7}{21} = \frac{2}{3}.$$
+  verify: |
+    from itertools import permutations
+    def answers():
+        f = t = n = 0
+        # places of the best three players; the others never beat them
+        for a, b, c in permutations(range(8), 3):
+            draw = [9] * 8
+            draw[a], draw[b], draw[c] = 1, 2, 3
+            n += 1
+            out = {}
+            while len(draw) > 1:
+                if len(draw) == 2:
+                    f += 2 in draw
+                nxt = []
+                for i in range(0, len(draw), 2):
+                    w, l = min(draw[i:i + 2]), max(draw[i:i + 2])
+                    out[l] = w
+                    nxt.append(w)
+                draw = nxt
+            t += out[3] == 1
+        return {"a": Rational(f, n), "b": Rational(t, n)}
+
+- id: meth.probability.ch.squares-of-a-row
+  title: "Squaring Every Entry in a Row"
+  pool: challenge
+  skills: { primary: meth.probability.binomial-expansion, secondary: [meth.probability.combinations] }
+  subsection: "Finding a single term"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1640, proof: 1640, synthesis: 1640 }
+  stem: |
+    Row $n$ of Pascal's triangle is $\dbinom{n}{0}, \dbinom{n}{1}, \ldots, \dbinom{n}{n}$.
+  parts:
+    - id: a
+      prompt: Prove that if every entry in row $n$ is squared, the squares add to $\dbinom{2n}{n}$.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: whole, description: "Finds something that C(2n, n) counts or is the coefficient of (e.g. xⁿ in (1 + x)²ⁿ, or groups of n from 2n people)", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits it into two halves of size n (e.g. (1 + x)ⁿ(1 + x)ⁿ, or n women and n men)", points: 1, dimension: reasoning }
+          - { id: products, description: "Gets the sum of the products C(n, k) × C(n, n − k)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses C(n, n − k) = C(n, k) to turn each product into a square and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Hence evaluate $\dbinom{10}{1}^2 + \dbinom{10}{2}^2 + \cdots + \dbinom{10}{9}^2$.
+      rating: 1500
+      answer: { type: numeric, key: '184754' }
+  solution: |
+    **(a)** $\dbinom{2n}{n}$ is the coefficient of $x^n$ in $(1 + x)^{2n}$. Write this expansion as a product:
+    $$(1 + x)^{2n} = (1 + x)^n(1 + x)^n.$$
+
+    To make $x^n$ from the product, take $x^k$ from the first bracket and $x^{n - k}$ from the second, for each $k$ from 0 to $n$. So the coefficient is
+    $$\binom{n}{0}\binom{n}{n} + \binom{n}{1}\binom{n}{n - 1} + \cdots + \binom{n}{n}\binom{n}{0}.$$
+
+    Since $\dbinom{n}{n - k} = \dbinom{n}{k}$, each product is the square of $\dbinom{n}{k}$. So the squares add to $\dbinom{2n}{n}$.
+
+    **(b)** With $n = 10$, all the squares add to $\dbinom{20}{10} = 184\,756$. The sum in the question leaves out the first and last entries, which are both 1. So it is $184\,756 - 2 = 184\,754$.
+  verify: |
+    def answers():
+        return {"b": sum(binomial(10, k)**2 for k in range(1, 10))}
+
+- id: meth.probability.ch.two-random-guest-lists
+  title: "Two Random Guest Lists"
+  pool: challenge
+  skills: { primary: meth.probability.independence, secondary: [meth.probability.events-sets, meth.probability.conditional] }
+  subsection: "Multiplying independent probabilities"
+  rating: 1660
+  responseSkills: { calculation: 1610, reasoning: 1650, synthesis: 1650 }
+  stem: |
+    Six friends make up the set $S$. Two guest lists, $A$ and $B$, are chosen independently. Each list is equally likely to be any of the 64 sets of friends, from nobody to all six.
+  parts:
+    - id: a
+      prompt: Find the exact probability that nobody is on both lists.
+      rating: 1610
+      answer: { type: numeric, key: '\frac{729}{4096}', form: [exact] }
+    - id: b
+      prompt: Given that nobody is on both lists, find the exact probability that $A \cup B = S$.
+      rating: 1660
+      answer: { type: numeric, key: '\frac{64}{729}', form: [exact] }
+  solution: |
+    Look at one friend at a time. Choosing a list so that all 64 sets are equally likely is the same as tossing a fair coin for each friend. So for each friend there are 4 equally likely cases: on both lists, only on $A$, only on $B$, or on neither. The friends are independent of each other.
+
+    **(a)** Each friend must avoid the case "both", with probability $\dfrac{3}{4}$. For all six,
+    $$\left(\frac{3}{4}\right)^6 = \frac{729}{4096}.$$
+
+    **(b)** Given that "both" didn't happen, the other three cases are equally likely for each friend. $A \cup B = S$ means that no friend is on neither list, so each friend is in one of two of the three cases:
+    $$\left(\frac{2}{3}\right)^6 = \frac{64}{729}.$$
+  verify: |
+    def answers():
+        p = [(a, b) for a in range(64) for b in range(64)]
+        d = [q for q in p if q[0] & q[1] == 0]
+        return {"a": Rational(len(d), len(p)), "b": Rational(sum(1 for a, b in d if a | b == 63), len(d))}
+
+- id: meth.probability.ch.home-or-river
+  title: "Home or the River"
+  pool: challenge
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1730
+  responseSkills: { calculation: 1670, reasoning: 1730, synthesis: 1710 }
+  stem: |
+    A straight path has posts numbered 0 to 10. There is a river at post 0 and a home at post 10. A lost walker starts at post 3. The walker tosses a fair coin again and again, going one post toward home for a head and one post toward the river for a tail, and stops at the river or at home. (You may assume that the walker reaches one of them at some stage.) Give exact answers.
+  parts:
+    - id: a
+      prompt: Find the probability that the walker gets home.
+      rating: 1720
+      answer: { type: numeric, key: '\frac{3}{10}', form: [exact] }
+    - id: b
+      prompt: The walker did get home. Find the probability that the first toss was a head.
+      rating: 1730
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    A tree diagram for the whole walk never ends. Instead, look at every starting post at once.
+
+    **(a)** Let $p_k$ be the probability of getting home from post $k$. Then $p_0 = 0$ and $p_{10} = 1$. From any post in between, look at the first toss: the walker goes to post $k + 1$ or $k - 1$, each with probability $\dfrac{1}{2}$, and starts again from there. So
+    $$p_k = \frac{1}{2}p_{k + 1} + \frac{1}{2}p_{k - 1}, \qquad \text{which rearranges to} \qquad p_{k + 1} - p_k = p_k - p_{k - 1}.$$
+
+    So the probabilities go up by the same amount from each post to the next. There are 10 equal steps from 0 to 1, so each step is $\dfrac{1}{10}$ and $p_k = \dfrac{k}{10}$. From post 3 the probability is $\dfrac{3}{10}$.
+
+    **(b)** After a head the walker is at post 4 and gets home with probability $\dfrac{4}{10}$. So
+    $$P(\text{head first} \mid \text{home}) = \frac{\frac{1}{2} \times \frac{4}{10}}{\frac{3}{10}} = \frac{2}{3}.$$
+  verify: |
+    def answers():
+        p = symbols("p0:11")
+        s = solve([p[0], p[10] - 1] + [2 * p[k] - p[k + 1] - p[k - 1] for k in range(1, 10)], p)
+        return {"a": s[p[3]], "b": s[p[4]] / 2 / s[p[3]]}
+
+- id: meth.probability.ch.one-outcome-in-most-events
+  title: "An Outcome That Is in Most of the Events"
+  pool: challenge
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Sample spaces and events"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1740, clarity: 1690 }
+  stem: |
+    An experiment has a finite number of possible outcomes. A list of events is made, and each event on the list contains more than half of the outcomes.
+  parts:
+    - id: a
+      prompt: Prove that some outcome is in more than half of the events on the list.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: count, description: "Sets up a count that involves both outcomes and events (e.g. the number of ticks in a table of outcomes against events)", points: 1, dimension: reasoning }
+          - { id: total, description: "Uses the given fact to show that the total is more than half of (outcomes × events)", points: 1, dimension: reasoning }
+          - { id: other, description: "Looks at the same total outcome by outcome, and shows that it would be too small if no outcome were in more than half of the events", points: 1, dimension: proof }
+          - { id: write, description: "Sets out the argument clearly, defining what is counted, and states the conclusion", points: 1, dimension: clarity }
+  solution: |
+    Suppose there are $n$ outcomes and $m$ events on the list. Draw a table with a row for each event and a column for each outcome. Put a tick where the outcome is in the event. Count the ticks in two ways.
+
+    **By rows.** Each event contains more than $\dfrac{n}{2}$ outcomes, so each of the $m$ rows has more than $\dfrac{n}{2}$ ticks. The total is more than $\dfrac{mn}{2}$.
+
+    **By columns.** Suppose that no outcome is in more than half of the events. Then each of the $n$ columns has at most $\dfrac{m}{2}$ ticks, and the total is at most $\dfrac{mn}{2}$.
+
+    This contradicts the count by rows. So some column has more than $\dfrac{m}{2}$ ticks, which means that some outcome is in more than half of the events.
+
+- id: meth.probability.ch.rows-with-only-odd-numbers
+  title: "Rows of Pascal's Triangle With Only Odd Numbers"
+  pool: challenge
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1790
+  responseSkills: { reasoning: 1780, proof: 1790 }
+  stem: |
+    Row 3 of Pascal's triangle, $1, 3, 3, 1$, has only odd numbers, and so does row 7. Here row $n$ is the row that begins $1, n$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that every entry in row $n$, except the 1 at each end, is even. Prove that the same is true for row $2n$. (Hint: $(1 + x)^{2n}$ is the square of $(1 + x)^n$.)
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: write, description: "Writes (1 + x)ⁿ as 1 + xⁿ plus an expression with only even coefficients", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares it and shows that every extra term has an even coefficient, including the 2xⁿ", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that only the two ends of row 2n are odd", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that every entry in row 1023 is odd. ($1024 = 2^{10}$.)
+      marks: 3
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: chain, description: "Uses the first part again and again from row 2 to reach row 1024", points: 1, dimension: reasoning }
+          - { id: sums, description: "Uses that each entry inside row 1024 is the sum of two neighbors in row 1023", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that neighbors in row 1023 are both odd or both even, and starts from the 1 at the end to conclude", points: 1, dimension: proof }
+  solution: |
+    **(a)** The entries in row $n$ are the coefficients of $(1 + x)^n$. All except the first and last are even, so
+    $$(1 + x)^n = 1 + x^n + 2P,$$
+
+    where $P$ is an expression in $x$ with whole-number coefficients. Square both sides:
+    $$(1 + x)^{2n} = (1 + x^n)^2 + 4P(1 + x^n) + 4P^2 = 1 + x^{2n} + 2\left(x^n + 2P(1 + x^n) + 2P^2\right).$$
+
+    The last bracket has whole-number coefficients, and it is multiplied by 2. So every coefficient is even, apart from the 1s that belong to $1$ and $x^{2n}$. (The terms at the two ends of row $2n$ are exactly 1, so nothing in the last bracket changes them.)
+
+    **(b)** Row 2 is $1, 2, 1$, and its only inside entry is even. By (a) the same is true for row 4, then row 8, and so on. After 9 doublings it is true for row 1024.
+
+    Each inside entry of row 1024 is the sum of two neighbors in row 1023. The sum is even, so the two neighbors are both even or both odd. Now start at the left end of row 1023, which is 1. It is odd, so its neighbor is odd, so the next one is odd, and so on to the other end. So every entry in row 1023 is odd.
+
+- id: meth.probability.ch.card-after-the-first-ace
+  title: "The Card After the First Ace"
+  pool: challenge
+  skills: { primary: meth.probability.conditional, secondary: [meth.probability.probability-rules] }
+  subsection: "The language of conditionality"
+  rating: 1810
+  responseSkills: { calculation: 1740, reasoning: 1810, synthesis: 1790 }
+  stem: |
+    A pack of 52 cards, with 4 aces, is well shuffled. The cards are turned over one at a time until the first ace appears. Then one more card is turned over. Find the exact probability that this next card is
+  parts:
+    - id: a
+      prompt: the ace of spades
+      rating: 1810
+      answer: { type: numeric, key: '\frac{1}{52}', form: [exact] }
+    - id: b
+      prompt: the two of clubs
+      rating: 1800
+      answer: { type: numeric, key: '\frac{1}{52}', form: [exact] }
+    - id: c
+      prompt: any ace.
+      rating: 1810
+      answer: { type: numeric, key: '\frac{1}{13}', form: [exact] }
+  solution: |
+    It seems that the ace of spades should be less likely than the two of clubs, because it may be the first ace itself. But the two of clubs may have gone past already. A neat way of shuffling settles it.
+
+    **(a)** Take the ace of spades out, shuffle the other 51 cards, then put it back in one of the 52 possible places at random. All orders of the pack are still equally likely. The 51 cards have a first ace somewhere. The ace of spades is the card right after the first ace of the whole pack only if it is put in the place right behind that card. (If it is put anywhere before that card, it is the first ace itself.) That is 1 place out of 52, so the probability is $\dfrac{1}{52}$.
+
+    **(b)** The same argument works for the two of clubs. Take it out, shuffle the others and put it back. It is right after the first ace for exactly 1 of the 52 places: $\dfrac{1}{52}$.
+
+    **(c)** The argument in (a) works for each of the 4 aces. Only one card can be right after the first ace, so these events are mutually exclusive and their probabilities add: $\dfrac{4}{52} = \dfrac{1}{13}$.
+  verify: |
+    def answers():
+        # place of the first ace = k, then the next card, from the counts of what is left
+        ace = other = S(0)
+        for k in range(1, 50):
+            first = binomial(52 - k, 3) / binomial(52, 4)
+            ace += first * Rational(3, 52 - k)
+            other += first * Rational(52 - k - 3, 52 - k)
+        return {"a": ace / 4, "b": other / 48, "c": ace}
+
+- id: meth.probability.ch.ahead-all-the-way
+  title: "Ahead All the Way Through the Count"
+  pool: challenge
+  skills: { primary: meth.probability.combinations, secondary: [meth.probability.probability-rules] }
+  subsection: "Probabilities by counting"
+  rating: 1830
+  responseSkills: { calculation: 1770, reasoning: 1830, synthesis: 1810 }
+  stem: |
+    In an election, {{A}} people vote for Ash and {{B}} vote for Blake. The votes are counted one at a time, in a random order. Find the exact probability that Ash is ahead of Blake after every single vote, from the first to the last.
+  variants:
+    - { A: 7, B: 5, n: 12, m: 11, T: 792, b: 330, d: 660, g: 132, v: '\frac{1}{6}', Bm: 4 }
+    - { A: 8, B: 4, n: 12, m: 11, T: 495, b: 165, d: 330, g: 165, v: '\frac{1}{3}', Bm: 3 }
+    - { A: 6, B: 4, n: 10, m: 9, T: 210, b: 84, d: 168, g: 42, v: '\frac{1}{5}', Bm: 3 }
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    An order of counting is a string of {{A}} A's and {{B}} B's. There are $\dbinom{ {{n}} }{ {{B}} } = {{T}}$ of them, all equally likely. Count the bad ones, in which Ash isn't ahead at some moment.
+
+    **Strings that start with B** are all bad. The other {{m}} votes include {{Bm}} B's, so there are $\dbinom{ {{m}} }{ {{Bm}} } = {{b}}$ of these.
+
+    **Bad strings that start with A.** Ash is ahead at first, so there must be a first moment when the two are level. Take the part of the string up to that moment, and swap every A in it with a B and every B with an A. That part has equal numbers of each, so the whole string still has {{A}} A's and {{B}} B's, but now it starts with B.
+
+    This works backward too. A string that starts with B must become level at some moment, because Ash wins in the end. Swap the part up to the first such moment, and we get a bad string that starts with A. So the two kinds of bad string match up in pairs, and there are {{b}} of this kind as well.
+
+    That makes $2 \times {{b}} = {{d}}$ bad strings and ${{T}} - {{d}} = {{g}}$ good ones. The probability is $\dfrac{ {{g}} }{ {{T}} } = {{v}}$.
+  verify: |
+    from itertools import combinations
+    def answers(A, B, **z):
+        n = A + B
+        good = 0
+        for c in combinations(range(n), B):
+            s, lead, ok = set(c), 0, True
+            for i in range(n):
+                lead += -1 if i in s else 1
+                if lead <= 0:
+                    ok = False
+                    break
+            good += ok
+        return {"a": Rational(good, binomial(n, B))}
+
+- id: meth.probability.ch.no-pair-gives-equal-totals
+  title: "Dice That Can't Make All Totals Equal"
+  pool: challenge
+  skills: { primary: meth.probability.independence, secondary: [meth.probability.probability-rules] }
+  subsection: "Multiplying independent probabilities"
+  rating: 1860
+  responseSkills: { reasoning: 1850, proof: 1860, synthesis: 1850 }
+  stem: |
+    A die with faces numbered 1 to 6 can be weighted, so that its faces have any probabilities that add to 1. Two dice, which may be weighted differently, are rolled independently and their numbers are added.
+  parts:
+    - id: a
+      prompt: Prove that however the two dice are weighted, the 11 possible totals $2, 3, \ldots, 12$ can't all be equally likely.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that each total has probability 1/11", points: 1, dimension: proof }
+          - { id: ends, description: "Uses independence for the totals 2 and 12, which can each happen in only one way", points: 1, dimension: reasoning }
+          - { id: seven, description: "Finds a useful lower bound for the probability of a total that can happen in several ways (e.g. a 7 from 1 + 6 or 6 + 1)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Links that bound to the probabilities of 2 and 12 (e.g. with a square that can't be negative)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches a contradiction", points: 1, dimension: proof }
+  solution: |
+    Let the first die show 1 with probability $a$ and 6 with probability $b$. Let the second show 1 with probability $c$ and 6 with probability $d$. Suppose that all 11 totals are equally likely, so each has probability $\dfrac{1}{11}$.
+
+    **The two ends.** A total of 2 needs two 1s, and a total of 12 needs two 6s. The dice are independent, so
+    $$ac = \frac{1}{11} \qquad \text{and} \qquad bd = \frac{1}{11}.$$
+
+    **The middle.** A total of 7 can happen as 1 then 6, or as 6 then 1, and in other ways. So
+    $$P(7) \ge ad + bc.$$
+
+    **Comparing them.** The product of the two parts is $ad \times bc = ac \times bd = \dfrac{1}{121}$. For any two numbers $p$ and $q$, $(p + q)^2 = (p - q)^2 + 4pq \ge 4pq$. With $p = ad$ and $q = bc$,
+    $$(ad + bc)^2 \ge \frac{4}{121}, \qquad \text{so} \qquad ad + bc \ge \frac{2}{11}.$$
+
+    Then $P(7) \ge \dfrac{2}{11}$. But we supposed that $P(7) = \dfrac{1}{11}$. This is a contradiction, so the totals can't all be equally likely.
+
+- id: meth.probability.ch.ten-drawers
+  title: "Ten People and Ten Drawers"
+  pool: challenge
+  skills: { primary: meth.probability.probability-rules, secondary: [meth.probability.combinations] }
+  subsection: "The complement rule"
+  rating: 1880
+  requiresCalculator: true
+  responseSkills: { calculation: 1820, reasoning: 1880, reading: 1840, synthesis: 1860 }
+  stem: |
+    Ten people are numbered 1 to 10, and so are ten closed drawers. Ten slips with the numbers 1 to 10 are put into the drawers at random, one in each. The people go into the room one at a time and can't pass on any information. Each may open up to 5 drawers, then closes them again. The team wins only if **everyone** finds the slip with their own number.
+
+    If they all open drawers at random, the probability of winning is $\left(\frac{1}{2}\right)^{10}$, less than 0.001. Instead they agree on a plan. Each person first opens the drawer with their own number on the front. The slip inside names the next drawer to open, and so on, until they find their own number or have opened 5 drawers.
+
+    Find the probability that the team wins with this plan, correct to 4 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{893}{2520}', rounding: probability }
+  solution: |
+    Follow the slips from drawer to drawer. Each slip leads to one drawer, and each drawer is named by one slip. So from any drawer you must at last come back to where you started, and the drawers are split into closed loops.
+
+    A person starts at the drawer with their own number, and finds their own slip in the last drawer of that loop. So a person succeeds exactly when their loop has at most 5 drawers. The team wins when **no loop has more than 5 drawers**.
+
+    **Count the arrangements with a loop of exactly $k$ drawers, where $k \ge 6$.** There are $10!$ arrangements of the slips.
+
+    - Choose the drawers in the loop: $\dbinom{10}{k}$ ways.
+    - Choose the order of the loop. Start from one of its drawers. The next can be any of the other $k - 1$, then any of $k - 2$, and so on: $(k - 1)!$ ways.
+    - Arrange the other $10 - k$ slips in the other drawers: $(10 - k)!$ ways.
+
+    Altogether that is
+    $$\frac{10!}{k!(10 - k)!} \times (k - 1)! \times (10 - k)! = \frac{10!}{k}.$$
+
+    So the probability of a loop of exactly $k$ drawers is $\dfrac{1}{k}$. Two loops of more than 5 don't fit into 10 drawers, so these events are mutually exclusive for $k = 6, 7, 8, 9, 10$. By the complement rule,
+    $$P(\text{win}) = 1 - \left(\frac{1}{6} + \frac{1}{7} + \frac{1}{8} + \frac{1}{9} + \frac{1}{10}\right) = \frac{893}{2520} \approx 0.3544.$$
+
+    Each person alone still succeeds with probability $\dfrac{1}{2}$. The plan works because they now succeed or fail together.
+  verify: |
+    def answers():
+        # arrangements of n slips with every loop at most 5 long, by the loop that contains slip n
+        a = {0: 1}
+        for n in range(1, 11):
+            a[n] = sum(factorial(n - 1) / factorial(n - k) * a[n - k] for k in range(1, min(n, 5) + 1))
+        return {"a": a[10] / factorial(10)}
+
+- id: meth.probability.ch.three-hats
+  title: "Three Hats and One Silent Plan"
+  pool: challenge
+  skills: { primary: meth.probability.conditional, secondary: [meth.probability.independence] }
+  subsection: "The language of conditionality"
+  rating: 1890
+  responseSkills: { calculation: 1830, reasoning: 1880, proof: 1890, synthesis: 1880 }
+  stem: |
+    Three players each get a red or a blue hat, chosen by a separate toss of a fair coin. Each sees the other two hats but not their own. At the same moment, each writes "red", "blue" or "pass" for their own hat. The team wins if at least one player names a color and nobody names a wrong one. The players may agree on a plan before they get the hats, but can't communicate afterward.
+  parts:
+    - id: a
+      prompt: |
+        The plan is: "If the two hats you see are the same color, write the other color. If they are different, pass." Find the exact probability that the team wins.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{3}{4}', form: [exact] }
+    - id: b
+      prompt: |
+        A plan tells each player exactly what to write for each pair of hats they might see. Prove that no plan wins with a higher probability than this.
+      marks: 5
+      rating: 1890
+      rubric:
+        criteria:
+          - { id: half, description: "Explains that whenever a player names a color, their own hat is equally likely to be either color, whatever they see", points: 1, dimension: reasoning }
+          - { id: balance, description: "Deduces that over the 8 equally likely arrangements, there are as many right answers as wrong answers", points: 1, dimension: reasoning }
+          - { id: win, description: "Uses that each winning arrangement has at least 1 right answer", points: 1, dimension: reasoning }
+          - { id: lose, description: "Uses that all the wrong answers are in losing arrangements, at most 3 in each", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Combines these to show that at most 6 of the 8 arrangements win", points: 1, dimension: proof }
+  solution: |
+    There are 8 equally likely arrangements of the hats.
+
+    **(a)** If all three hats are the same color (2 arrangements), everyone sees two equal hats and everyone writes the wrong color. The team loses.
+
+    Otherwise (6 arrangements), there are two hats of one color and one of the other. The player with the odd hat sees two equal hats and is right. The other two see different hats and pass. The team wins.
+
+    The probability is $\dfrac{6}{8} = \dfrac{3}{4}$.
+
+    **(b)** Take any plan, and count right and wrong answers over all 8 arrangements.
+
+    *Right and wrong answers balance.* Suppose the plan tells a player to name a color when seeing a certain pair of hats. Exactly two arrangements show that pair, one for each color of the player's own hat. The player writes the same thing in both, because they look the same. So the answer is right in one and wrong in the other. (What a player sees gives no information about their own hat, because the tosses are independent.) So over all 8 arrangements,
+    $$\text{number of right answers} = \text{number of wrong answers}.$$
+
+    *Winning and losing.* Let $W$ of the 8 arrangements be wins. Each win needs at least one right answer, so there are at least $W$ right answers. Wrong answers happen only in the $8 - W$ losing arrangements, with at most 3 in each. So there are at most $3(8 - W)$ wrong answers. Therefore
+    $$W \le 3(8 - W), \qquad 4W \le 24, \qquad W \le 6.$$
+
+    So no plan can win with a probability of more than $\dfrac{6}{8} = \dfrac{3}{4}$.
+
+    The plan in (a) is best because it packs its wrong answers together, three at a time.
+  verify: |
+    from itertools import product
+    def answers():
+        wins = 0
+        for h in product((0, 1), repeat=3):
+            said = []
+            for i in range(3):
+                o = [h[j] for j in range(3) if j != i]
+                if o[0] == o[1]:
+                    said.append((1 - o[0]) == h[i])
+            wins += bool(said) and all(said)
+        return {"a": Rational(wins, 8)}
+
+- id: meth.probability.ch.coloring-that-must-exist
+  title: "A Coloring That Must Exist"
+  pool: challenge
+  skills: { primary: meth.probability.probability-rules, secondary: [meth.probability.combinations, meth.probability.independence] }
+  subsection: "The addition rule"
+  rating: 1930
+  responseSkills: { reasoning: 1920, proof: 1930, clarity: 1880, synthesis: 1920 }
+  stem: |
+    Eleven points are drawn, no three of them on a line, and every two are joined by a line segment. Each of the 55 segments is to be colored red or blue.
+
+    Prove that it can be done so that **no** five of the points have all 10 of the segments between them the same color.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: random, description: "Has the idea of coloring at random (or of counting all 2⁵⁵ colorings)", points: 2, dimension: reasoning }
+          - { id: one, description: "Finds the probability that one particular group of five is all one color, 2/2¹⁰ = 1/512 (or the matching count)", points: 1, dimension: reasoning }
+          - { id: groups, description: "Counts the groups of five, C(11, 5) = 462, and explains why the probability of at least one bad group is at most the sum", points: 1, dimension: proof }
+          - { id: less, description: "Shows that this is less than 1", points: 1, dimension: proof }
+          - { id: exists, description: "Explains clearly why a probability less than 1 means that a good coloring exists", points: 1, dimension: clarity }
+  solution: |
+    Trying to describe a good coloring is hard. We don't have to: it is enough to show that a **random** coloring can be good.
+
+    **Color at random.** Toss a fair coin for each segment, independently, and color it red for heads and blue for tails.
+
+    **One group of five.** Take five particular points. There are $\dbinom{5}{2} = 10$ segments between them. Call the group bad if all 10 are the same color. The probability of this is
+    $$\left(\frac{1}{2}\right)^{10} + \left(\frac{1}{2}\right)^{10} = \frac{1}{512},$$
+
+    for all red or all blue.
+
+    **All the groups.** There are $\dbinom{11}{5} = 462$ groups of five. We want the probability that at least one of them is bad. By the addition rule,
+    $$P(A \cup B) = P(A) + P(B) - P(A \cap B) \le P(A) + P(B).$$
+
+    So the probability of a union of two events is at most the sum of their probabilities. Add one more event at a time, and the same is true for any number of events. So
+    $$P(\text{at least one bad group}) \le 462 \times \frac{1}{512} = \frac{462}{512} < 1.$$
+
+    **Conclusion.** The complement, "no group is bad", has a probability of at least $\dfrac{50}{512}$, which is more than 0. An event with a probability above 0 contains at least one outcome. So there is at least one coloring in which no five points have all their segments the same color.

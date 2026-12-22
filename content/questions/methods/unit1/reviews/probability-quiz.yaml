@@ -1,0 +1,371 @@
+# Section quiz pool: Counting and probability (1.1). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.sq.same-number-of-groups
+  title: "Two Group Sizes With the Same Count"
+  pool: section-quiz
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1130
+  responseSkills: { calculation: 1080, reasoning: 1120 }
+  stem: |
+    $\dbinom{20}{3} = \dbinom{20}{k}$, where $k$ isn't 3. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '17' }
+  solution: |
+    Choosing 3 objects to take from 20 leaves a group of 17 behind. So there are as many groups of 17 as groups of 3, and $k = 17$.
+  verify: |
+    def answers():
+        return {"a": [k for k in range(21) if k != 3 and binomial(20, k) == binomial(20, 3)][0]}
+
+- id: meth.probability.sq.terms-in-an-expansion
+  title: "The Size of a Long Expansion"
+  pool: section-quiz
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1120
+  responseSkills: { calculation: 1080 }
+  stem: |
+    $(x + y)^{12}$ is expanded and like terms are collected.
+  parts:
+    - id: a
+      prompt: How many terms are there?
+      rating: 1090
+      answer: { type: numeric, key: '13' }
+    - id: b
+      prompt: What is the coefficient of $x^{11}y$?
+      rating: 1120
+      answer: { type: numeric, key: '12' }
+  solution: |
+    **(a)** The powers of $y$ go from 0 to 12, so there are 13 terms.
+
+    **(b)** The $y$ comes from one of the 12 brackets, so the coefficient is $\dbinom{12}{1} = 12$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        p = Poly((x + y)**12, x, y)
+        return {"a": len(p.terms()), "b": p.coeff_monomial(x**11 * y)}
+
+- id: meth.probability.sq.not-in-a
+  title: "Outcomes Outside an Event"
+  pool: section-quiz
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1100
+  responseSkills: { calculation: 1060 }
+  stem: |
+    A number is chosen from 1 to 30. $A$ is the event "the number is a multiple of 4". Find $n(\overline{A})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '23' }
+  solution: |
+    The multiples of 4 are 4, 8, 12, 16, 20, 24 and 28, so $n(A) = 7$. The other outcomes are in $\overline{A}$: $30 - 7 = 23$.
+  verify: |
+    def answers():
+        return {"a": sum(1 for n in range(1, 31) if n % 4)}
+
+- id: meth.probability.sq.coin-and-die
+  title: "A Coin and a Die Together"
+  pool: section-quiz
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1100
+  responseSkills: { calculation: 1060 }
+  stem: |
+    A fair coin is tossed and a fair die is rolled. Find the exact probability of getting a head and a number greater than 4.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{6}', form: [exact] }
+  solution: |
+    The coin and the die are independent, so multiply. The numbers greater than 4 are 5 and 6:
+    $$\frac{1}{2} \times \frac{2}{6} = \frac{1}{6}.$$
+  verify: |
+    def answers():
+        s = [(c, d) for c in "HT" for d in range(1, 7)]
+        return {"a": Rational(sum(1 for c, d in s if c == "H" and d > 4), len(s))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.sq.neither-sport-nor-music
+  title: "Neither Sport nor Music"
+  pool: section-quiz
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1290
+  responseSkills: { calculation: 1250, reading: 1250 }
+  stem: |
+    A student is chosen at random. The probability that the student plays a sport is 0.6, that the student plays an instrument is 0.35, and that the student does both is 0.2. Find the probability that the student does neither.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.25', rounding: probability }
+  solution: |
+    By the addition rule, the probability of at least one is $0.6 + 0.35 - 0.2 = 0.75$.
+
+    "Neither" is the complement: $1 - 0.75 = 0.25$.
+  verify: |
+    def answers():
+        # out of 100 students: only sport, only music, both
+        return {"a": Rational(100 - (60 - 20) - (35 - 20) - 20, 100)}
+
+- id: meth.probability.sq.condition-and-complement
+  title: "A Condition and Its Complement"
+  pool: section-quiz
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1300
+  responseSkills: { calculation: 1260 }
+  stem: |
+    For two events, $P(B) = 0.48$ and $P(A \cap B) = 0.12$.
+  parts:
+    - id: a
+      prompt: Find $P(A \mid B)$.
+      rating: 1250
+      answer: { type: numeric, key: '0.25', rounding: probability }
+    - id: b
+      prompt: Find $P(\overline{A} \cap B)$.
+      rating: 1300
+      answer: { type: numeric, key: '0.36', rounding: probability }
+  solution: |
+    **(a)** $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)} = \dfrac{0.12}{0.48} = 0.25$.
+
+    **(b)** The event $B$ is made of two parts, one inside $A$ and one outside. So $P(\overline{A} \cap B) = 0.48 - 0.12 = 0.36$.
+  verify: |
+    def answers():
+        both, only_b = 12, 48 - 12
+        return {"a": Rational(both, both + only_b), "b": Rational(only_b, 100)}
+
+- id: meth.probability.sq.middle-term-with-signs
+  title: "The Middle Term of a Fourth Power"
+  pool: section-quiz
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1310
+  responseSkills: { calculation: 1280 }
+  stem: |
+    Find the coefficient of $x^2$ in the expansion of $(3 - 2x)^4$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '216' }
+  solution: |
+    The term with $x^2$ takes $-2x$ from 2 of the 4 brackets and 3 from the others:
+    $$\binom{4}{2} \times 3^2 \times (-2x)^2 = 6 \times 9 \times 4x^2 = 216x^2.$$
+
+    The coefficient is 216.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": expand((3 - 2 * x)**4).coeff(x, 2)}
+
+- id: meth.probability.sq.diagonals-of-a-polygon
+  title: "The Diagonals of a Twelve-Sided Shape"
+  pool: section-quiz
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1370
+  responseSkills: { calculation: 1330, reasoning: 1360 }
+  stem: |
+    A diagonal of a polygon joins two corners that aren't next to each other. How many diagonals does a polygon with 12 sides have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '54' }
+  solution: |
+    Every pair of corners gives a line, so there are $\dbinom{12}{2} = 66$ lines. Of these, 12 are the sides, which join neighbors. That leaves $66 - 12 = 54$ diagonals.
+  verify: |
+    def answers():
+        return {"a": sum(1 for i in range(12) for j in range(i) if (i - j) % 12 not in (1, 11))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.sq.second-chocolate-known
+  title: "Working Back to the First Chocolate"
+  pool: section-quiz
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  stem: |
+    A box holds 6 dark and 4 white chocolates. One is taken at random and eaten, then another is taken at random. The second one is dark. Find the exact probability that the first one was dark too.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{9}', form: [exact] }
+  solution: |
+    There are two ways for the second one to be dark:
+
+    - dark, then dark: $\dfrac{6}{10} \times \dfrac{5}{9} = \dfrac{30}{90}$
+    - white, then dark: $\dfrac{4}{10} \times \dfrac{6}{9} = \dfrac{24}{90}$.
+
+    So the probability that the first was dark, given that the second was dark, is
+    $$\frac{30}{30 + 24} = \frac{5}{9}.$$
+  verify: |
+    from itertools import permutations
+    def answers():
+        p = [(a < 6, b < 6) for a, b in permutations(range(10), 2)]
+        s = [q for q in p if q[1]]
+        return {"a": Rational(sum(1 for q in s if q[0]), len(s))}
+
+- id: meth.probability.sq.how-reliable-each-part
+  title: "How Reliable Must Each Part Be?"
+  pool: section-quiz
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  stem: |
+    A machine works only if all three of its parts work. The parts work independently, each with the same probability $p$. What value of $p$ gives the machine a probability of 0.95 of working? Answer correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '0.9830475724', rounding: probability }
+  solution: |
+    All three parts must work, and they are independent. So
+    $$p \times p \times p = p^3 = 0.95, \qquad p = \sqrt[3]{0.95} \approx 0.9830.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": nsolve(x**3 - Rational(95, 100), x, 1, prec=20)}
+
+- id: meth.probability.sq.two-or-three-not-five
+  title: "Multiples of 2 or 3 but Not 5"
+  pool: section-quiz
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Venn diagrams with three events"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  stem: |
+    A number is chosen from 1 to 60. $A$ is the event "a multiple of 2", $B$ is "a multiple of 3" and $C$ is "a multiple of 5". Find $n\left((A \cup B) \cap \overline{C}\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '32' }
+  solution: |
+    First count $A \cup B$. The multiples of both 2 and 3 are the multiples of 6, so
+    $$n(A \cup B) = 30 + 20 - 10 = 40.$$
+
+    Now take away the ones that are multiples of 5. Those in $A$ are multiples of 10 (6 of them), those in $B$ are multiples of 15 (4 of them), and those in both are multiples of 30 (2 of them). That is $6 + 4 - 2 = 8$.
+
+    So the answer is $40 - 8 = 32$.
+  verify: |
+    def answers():
+        return {"a": sum(1 for n in range(1, 61) if (n % 2 == 0 or n % 3 == 0) and n % 5)}
+
+- id: meth.probability.sq.more-red-than-blue
+  title: "More Red Balloons Than Blue"
+  pool: section-quiz
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  stem: |
+    Four balloons are chosen at random from 5 red ones and 4 blue ones. Find the exact probability that more red than blue ones are chosen.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{14}', form: [exact] }
+  solution: |
+    There are $\dbinom{9}{4} = 126$ equally likely groups of 4. More red than blue means 3 red and 1 blue, or 4 red:
+    $$\binom{5}{3}\binom{4}{1} + \binom{5}{4} = 40 + 5 = 45.$$
+
+    The probability is $\dfrac{45}{126} = \dfrac{5}{14}$.
+  verify: |
+    from itertools import combinations
+    def answers():
+        g = list(combinations(range(9), 4))
+        return {"a": Rational(sum(1 for c in g if sum(1 for i in c if i < 5) > 2), len(g))}
+
+- id: meth.probability.sq.two-brackets-multiplied
+  title: "An Extra Bracket in Front"
+  pool: section-quiz
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  stem: |
+    Find the coefficient of $x^3$ in the expansion of $(1 + x)(1 - 2x)^5$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-40' }
+  solution: |
+    An $x^3$ term comes from $1 \times$ the $x^3$ term of $(1 - 2x)^5$, or from $x \times$ its $x^2$ term.
+
+    - The $x^3$ term is $\dbinom{5}{3}(-2x)^3 = -80x^3$.
+    - The $x^2$ term is $\dbinom{5}{2}(-2x)^2 = 40x^2$.
+
+    The coefficient is $-80 + 40 = -40$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": expand((1 + x) * (1 - 2 * x)**5).coeff(x, 3)}
+
+- id: meth.probability.sq.half-as-likely-without
+  title: "Twice as Likely When It Rains"
+  pool: section-quiz
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1430 }
+  stem: |
+    It rains on 40% of days. A train is twice as likely to be late on a day with rain as on a day without rain. Altogether, it is late on 42% of days. The train is late today. Find the exact probability that it is raining.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4}{7}', form: [exact] }
+  solution: |
+    Let $q$ be the probability of being late on a day without rain, so it is $2q$ on a day with rain. Add the two "late" branches:
+    $$0.4 \times 2q + 0.6 \times q = 1.4q = 0.42, \qquad q = 0.3.$$
+
+    The branch with rain has a probability of $0.4 \times 0.6 = 0.24$. So
+    $$P(\text{rain} \mid \text{late}) = \frac{0.24}{0.42} = \frac{4}{7}.$$
+  verify: |
+    def answers():
+        q = symbols("q")
+        s = solve(Rational(2, 5) * 2 * q + Rational(3, 5) * q - Rational(42, 100), q)[0]
+        return {"a": Rational(2, 5) * 2 * s / Rational(42, 100)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.sq.no-couple-together
+  title: "A Committee With No Couple"
+  pool: section-quiz
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  stem: |
+    A committee of 3 is chosen at random from 5 married couples. You hear that no married couple is on the committee together. Given this, find the probability that one particular person, Alex, is on the committee.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.3', rounding: probability }
+  solution: |
+    Count the committees with no couple. Choose 3 of the 5 couples, then one person from each: $\dbinom{5}{3} \times 2^3 = 80$.
+
+    Count those with Alex. Choose 2 of the other 4 couples, then one person from each: $\dbinom{4}{2} \times 2^2 = 24$.
+
+    The probability is $\dfrac{24}{80} = 0.3$.
+
+    There is a shorter way. The news treats all 10 people in the same way, so each is equally likely to be on the committee. There are 3 places for 10 people, so the probability is $\dfrac{3}{10}$.
+  verify: |
+    from itertools import combinations
+    def answers():
+        g = [c for c in combinations(range(10), 3) if len({i // 2 for i in c}) == 3]
+        return {"a": Rational(sum(1 for c in g if 0 in c), len(g))}
+
+- id: meth.probability.sq.empty-seats-between
+  title: "Three People, No Two Side by Side"
+  pool: section-quiz
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  stem: |
+    A row has 8 seats. Three of the seats are chosen at random and three strangers sit in them. Find the exact probability that no two of them sit side by side.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{14}', form: [exact] }
+  solution: |
+    There are $\dbinom{8}{3} = 56$ equally likely groups of 3 seats.
+
+    To count the groups with no two together, start with the 5 empty seats in a row. The occupied seats go into the gaps between them, or at the two ends. There are 6 places, and each can take at most one occupied seat. So there are $\dbinom{6}{3} = 20$ groups.
+
+    The probability is $\dfrac{20}{56} = \dfrac{5}{14}$.
+  verify: |
+    from itertools import combinations
+    def answers():
+        g = list(combinations(range(8), 3))
+        return {"a": Rational(sum(1 for a, b, c in g if b - a > 1 and c - b > 1), len(g))}

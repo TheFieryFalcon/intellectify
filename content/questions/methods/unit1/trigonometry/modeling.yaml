@@ -193,7 +193,7 @@
     def answers(D, A, V, **z):
         f = lambda t: N(D + A * cos(pi * t / 6) - Rational(V), 30)
         m = [Rational(2 * i + 1, 20) for i in range(240)]
-        ok = [f(t) > 0 for t in m]
+        ok = [bool(f(t) > 0) for t in m]
         first = next(i for i, g in enumerate(ok) if not g)
         return {"a": Rational(first, 10), "b": Rational(sum(ok), 10)}
 
@@ -702,13 +702,15 @@
     So $a = \sqrt{\dfrac{19}{75}} = \dfrac{\sqrt{57}}{15} \approx 0.50$ m. (It is just over 0.5, so the second reading was almost at the top of a wave.)
   verify: |
     def answers():
-        p, q = symbols("p q", real=True)
-        # y = p sin(bt) + q cos(bt); scan for the longest period that fits, then find the amplitude
-        y = lambda b, t: p * sin(b * t) + q * cos(b * t)
-        for n in range(1, 240):
-            b = n * pi / 240 * 2
-            if sin(b) == 0:
+        import math
+        # y = p sin(bt) + q cos(bt) with q = y(0); scan for the longest period that fits, then find the amplitude
+        q = Rational(3, 10)
+        for n in range(1, 480):
+            if n % 120 == 0:
                 continue
-            s = solve([y(b, 0) - Rational(3, 10), y(b, 1) - Rational(1, 2)], [p, q])
-            if abs(N(y(b, 2).subs(s) - Rational(1, 5), 25)) < 1e-18:
-                return {"b": 2 * pi / b, "c": sqrt(simplify(s[p]**2 + s[q]**2))}
+            f = n * math.pi / 120
+            pf = (0.5 - 0.3 * math.cos(f)) / math.sin(f)
+            if abs(pf * math.sin(2 * f) + 0.3 * math.cos(2 * f) - 0.2) < 1e-12:
+                b = n * pi / 120
+                p = (Rational(1, 2) - q * cos(b)) / sin(b)
+                return {"b": 2 * pi / b, "c": sqrt(simplify(p**2 + q**2))}
