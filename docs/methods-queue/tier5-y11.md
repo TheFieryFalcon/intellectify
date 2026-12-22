@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 14:54 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -41,10 +41,10 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit2/differentiation/polynomial-derivatives` | 3 | 0 | done |
 | `unit2/differentiation/rates-of-change` | 3 | 0 | done |
 | `unit2/differentiation/tangents` | 3 | 0 | done |
-| `unit2/exponentials/exponential-equations` | 3 |  | todo |
+| `unit2/exponentials/exponential-equations` | 3 | 1 | done |
 | `unit2/exponentials/exponential-graphs` | 4 | 0 | done |
 | `unit2/exponentials/exponential-models` | 3 | 0 | done |
-| `unit2/exponentials/index-laws` | 4 |  | todo |
+| `unit2/exponentials/index-laws` | 4 | 1 | done |
 | `unit2/reviews/differentiation-challenge` | 10 |  | todo |
 | `unit2/reviews/exponentials-challenge` | 7 |  | todo |
 | `unit2/reviews/sequences-challenge` | 7 |  | todo |
