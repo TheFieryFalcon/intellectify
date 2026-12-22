@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 20:48 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -13,10 +13,10 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.gases.intermolecular-forces` | 40 | written |
 | `chem.gases.chromatography` | 15 | written |
 | `chem.gases.kinetic-theory` | 10 | written |
-| `chem.gases.gas-volumes` | 15 | todo |
-| `chem.solutions.water` | 10 | todo |
-| `chem.solutions.concentration` | 15 | todo |
-| `chem.solutions.solubility` | 15 | todo |
+| `chem.gases.gas-volumes` | 15 | written |
+| `chem.solutions.water` | 10 | written |
+| `chem.solutions.concentration` | 15 | written |
+| `chem.solutions.solubility` | 15 | written |
 | `chem.solutions.identifying-ions` | 15 | todo |
 | `chem.solutions.arrhenius` | 15 | todo |
 | `chem.solutions.ph-scale` | 10 | todo |
@@ -41,4 +41,12 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `chem.gases.shapes`: students can't draw in the app, so "Drawing a shape" asks them to correct or describe a drawing, and Lewis structures are picked, counted or described. Confirm that this is enough.
+- `chem.gases.shapes`: shapes stop at four electron groups, with the names linear, bent, trigonal planar, pyramidal and tetrahedral. Bond angles smaller than 109.5° are explained by lone pairs, and 107° and 104.5° are given in the tutorial. Confirm the names and the angles.
+- `chem.gases.shapes` (`one-electron-between`, `rings-under-strain`, `evidence-from-counting-compounds`) and `chem.gases.polarity` (`polar-element`, `three-pull-as-hard-as-one`): Tier 5 questions on an unpaired electron, strain in rings, van 't Hoff's argument, ozone and adding dipoles. The syllabus names none of them. Decide whether to keep them.
+- `chem.gases.intermolecular-forces` (`two-liquids-that-warm-up`, `a-bond-with-itself`, `molecules-that-travel-in-pairs`): an attraction like a hydrogen bond to a hydrogen atom on carbon, a hydrogen bond inside a molecule, and pairs of acid molecules, with the data given. Decide whether to keep them.
+- `chem.gases.intermolecular-forces`: names such as propan-1-ol and methoxymethane come before organic naming (Unit 4), so the condensed formula is given with nearly all of them. Confirm.
+- `chem.gases.kinetic-theory`: explanations and ratios only. No gas law formulas, since the summary asks only for links between pressure, volume and temperature. Confirm.
+- `chem.gases.gas-volumes`: uses 0°C, 100 kPa and 22.71 L mol⁻¹ for STP, from memory of the SCSA data booklet. Check against the current booklet.
+- `chem.solutions.concentration` (`strength-without-a-scale`, `rinse-three-times`): standard addition and repeated rinsing, each explained in the question. Decide whether to keep them.
+- `chem.solutions.solubility` (`curve-with-a-corner`, `small-ion-slow-ion`): sodium sulfate changing its solid at 32°C, and the speeds of ions in water, with the data given. Decide whether to keep them.
