@@ -1,0 +1,550 @@
+# Geometric series (2.2.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.sequences.geometric-series.straight-into-the-formula
+  title: "Straight Into the Geometric Sum Formula"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1090
+  responseSkills: { calculation: 1040 }
+  variants:
+    - { a: 4, r: 3, n: 6, w: '\frac{4(3^6 - 1)}{3 - 1}', v: 1456 }
+    - { a: 7, r: 2, n: 9, w: '\frac{7(2^9 - 1)}{2 - 1}', v: 3577 }
+    - { a: 3, r: 5, n: 5, w: '\frac{3(5^5 - 1)}{5 - 1}', v: 2343 }
+    - { a: 6, r: 4, n: 5, w: '\frac{6(4^5 - 1)}{4 - 1}', v: 2046 }
+  stem: |
+    A geometric sequence has first term {{a}} and common ratio {{r}}. Find the sum of its first {{n}} terms.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $$S_{ {{n}} } = \frac{t_1(r^n - 1)}{r - 1} = {{w}} = {{v}}.$$
+  verify: |
+    def answers(a, r, n, **rest):
+        return {"a": sum(a*r**k for k in range(n))}
+
+- id: meth.sequences.geometric-series.negative-or-small-ratio
+  title: "A Sum With a Negative or Small Ratio"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  variants:
+    - { L: '5 - 10 + 20', a: 5, r: '-2', n: 8, R: '-2', w: '\frac{5(1 - (-2)^8)}{1 - (-2)}', v: '-425' }
+    - { L: '64 + 32 + 16', a: 64, r: '1/2', n: 9, R: '\frac{1}{2}', w: '\frac{64\left(1 - \left(\frac{1}{2}\right)^9\right)}{1 - \frac{1}{2}}', v: '\frac{511}{4}' }
+    - { L: '2 - 6 + 18', a: 2, r: '-3', n: 7, R: '-3', w: '\frac{2(1 - (-3)^7)}{1 - (-3)}', v: '1094' }
+  stem: |
+    Find the exact sum of the first {{n}} terms of the geometric series ${{L}} + \cdots$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The ratio is $r = {{R}}$. It is less than 1, so use $S_n = \dfrac{t_1(1 - r^n)}{1 - r}$:
+    $$S_{ {{n}} } = {{w}} = {{v}}.$$
+  verify: |
+    def answers(a, r, n, **rest):
+        return {"a": sum(a*Rational(r)**k for k in range(n))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.sequences.geometric-series.up-to-a-last-term
+  title: "Adding Up to a Given Last Term"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { L: '3 + 6 + 12', a: 3, r: 2, l: 6144, q: 2048, e: 11, n: 12, v: 12285 }
+    - { L: '2 + 10 + 50', a: 2, r: 5, l: 156250, q: 78125, e: 7, n: 8, v: 195312 }
+    - { L: '7 + 21 + 63', a: 7, r: 3, l: 15309, q: 2187, e: 7, n: 8, v: 22960 }
+  stem: |
+    Find the geometric series ${{L}} + \cdots + {{l}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    First find the number of terms. The ratio is {{r}}, and ${{a}} \times {{r}}^{n-1} = {{l}}$ gives ${{r}}^{n-1} = {{q}} = {{r}}^{ {{e}} }$. So $n = {{n}}$.
+
+    Then
+    $$S_{ {{n}} } = \frac{ {{a}}({{r}}^{ {{n}} } - 1)}{ {{r}} - 1} = {{v}}.$$
+  verify: |
+    def answers(a, r, l, **rest):
+        total, t = 0, a
+        while t <= l:
+            total, last, t = total + t, t, t*r
+        assert last == l
+        return {"a": total}
+
+- id: meth.sequences.geometric-series.knockout-tournament
+  title: "Matches in a Knockout Tournament"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1280
+  responseSkills: { calculation: 1230, reading: 1240 }
+  variants:
+    - { m: 64, T: 127, n: 7, p: 128 }
+    - { m: 256, T: 511, n: 9, p: 512 }
+    - { m: 32, T: 63, n: 6, p: 64 }
+  stem: |
+    In a tennis tournament, the losers of each round go home and the winners play in the next round. The first round has {{m}} matches, and each later round has half as many matches as the one before. The last round is a single match.
+  parts:
+    - id: a
+      prompt: The number of rounds
+      rating: 1230
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: The total number of matches
+      rating: 1280
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    Read the rounds backward, from the last to the first: $1, 2, 4, \ldots, {{m}}$. This is geometric with $t_1 = 1$ and $r = 2$.
+
+    **(a)** Solving $2^{n-1} = {{m}}$ gives $n = {{n}}$ rounds.
+
+    **(b)** The total is $\dfrac{1 \times (2^{ {{n}} } - 1)}{2 - 1} = {{p}} - 1 = {{T}}$ matches.
+
+    As a check, every match sends one player home. There are {{p}} players and only one is never beaten, so there must be {{T}} matches.
+  verify: |
+    def answers(m, **rest):
+        rounds, total = 0, 0
+        while m >= 1:
+            rounds, total, m = rounds + 1, total + m, m//2
+        return {"a": rounds, "b": total}
+
+- id: meth.sequences.geometric-series.derive-the-formula
+  title: "Deriving the Geometric Sum Formula"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1330
+  bookwork: true
+  responseSkills: { reasoning: 1320, proof: 1320, clarity: 1280 }
+  stem: |
+    A geometric sequence has first term $t_1$ and common ratio $r \ne 1$. Prove that the sum of its first $n$ terms is $S_n = \dfrac{t_1(r^n - 1)}{r - 1}$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: write, description: "Writes S_n as a sum of terms in t₁ and r, ending with t₁rⁿ⁻¹", points: 1, dimension: proof }
+          - { id: cancel, description: "Forms a second expression in which the middle terms cancel (e.g. rS_n − S_n = t₁rⁿ − t₁)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Factorizes and divides by r − 1, noting that r ≠ 1 allows it", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Write the sum, then multiply every term by $r$:
+    $$\begin{aligned} S_n &= t_1 + t_1r + t_1r^2 + \cdots + t_1r^{n-1} \\ rS_n &= \phantom{t_1 + {}} t_1r + t_1r^2 + \cdots + t_1r^{n-1} + t_1r^n \end{aligned}$$
+
+    Subtract the first line from the second. Every term from $t_1r$ to $t_1r^{n-1}$ is in both lines and cancels:
+    $$rS_n - S_n = t_1r^n - t_1, \qquad \text{so} \qquad S_n(r - 1) = t_1(r^n - 1).$$
+
+    Since $r \ne 1$, $r - 1$ isn't 0, and we can divide by it:
+    $$S_n = \frac{t_1(r^n - 1)}{r - 1}.$$
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.sequences.geometric-series.first-total-past-a-target
+  title: "When the Total Passes a Target"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { a: 6, r: '1.4', L: 5000, d: '0.4', p: '334.33', e: '17.27', k: 18 }
+    - { a: 20, r: '1.25', L: 10000, d: '0.25', p: '126', e: '21.67', k: 22 }
+    - { a: 3, r: '2.5', L: 100000, d: '1.5', p: '50\,001', e: '11.81', k: 12 }
+  stem: |
+    A geometric sequence has $t_1 = {{a}}$ and $r = {{r}}$. What is the smallest $n$ for which the sum of the first $n$ terms is more than ${{L}}$?
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The sum is $S_n = \dfrac{ {{a}}({{r}}^n - 1)}{ {{d}} }$. Setting it equal to ${{L}}$ and leaving the power on its own gives ${{r}}^n = {{p}}$ (to 2 decimal places if it isn't exact).
+
+    A calculator gives $n \approx {{e}}$. All the terms are positive, so the sum keeps growing, and it first passes ${{L}}$ at $n = {{k}}$.
+  verify: |
+    def answers(a, r, L, **rest):
+        total, t, n = 0, Rational(a), 0
+        while total <= L:
+            total, t, n = total + t, t*Rational(r), n + 1
+        return {"a": n}
+
+- id: meth.sequences.geometric-series.part-of-a-series
+  title: "Adding From the Middle of a Sequence"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { a: 3, r: '2', R: '2', p: 5, q: 12, m: 8, x: 48, w: '\frac{48(2^8 - 1)}{2 - 1}', v: 12240 }
+    - { a: 2, r: '3', R: '3', p: 4, q: 9, m: 6, x: 54, w: '\frac{54(3^6 - 1)}{3 - 1}', v: 19656 }
+    - { a: 1024, r: '1/2', R: '\frac{1}{2}', p: 4, q: 10, m: 7, x: 128, w: '\frac{128\left(1 - \left(\frac{1}{2}\right)^7\right)}{1 - \frac{1}{2}}', v: 254 }
+  stem: |
+    A geometric sequence has $t_1 = {{a}}$ and $r = {{R}}$. Find $t_{ {{p}} } + \cdots + t_{ {{q}} }$, the sum of all the terms from the {{p}}th to the {{q}}th.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Treat $t_{ {{p}} }$ as a new first term. It is ${{a}} \times \left({{R}}\right)^{ {{p}} - 1} = {{x}}$.
+
+    From position {{p}} to position {{q}} there are ${{q}} - {{p}} + 1 = {{m}}$ terms, with the same ratio. The sum is
+    $${{w}} = {{v}}.$$
+  verify: |
+    def answers(a, r, p, q, **rest):
+        return {"a": sum(a*Rational(r)**(k - 1) for k in range(p, q + 1))}
+
+- id: meth.sequences.geometric-series.terms-from-a-sum-rule
+  title: "The Sequence Behind a Sum Rule"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { s: '4(3^n - 1)', c: 4, r: 3, f: '4(3^{n-1} - 1)', g: '4 \times 3^n - 4 \times 3^{n-1}', h: '4 \times 3^{n-1}(3 - 1)', k: '8 \times 3^{n-1}' }
+    - { s: '2(5^n - 1)', c: 2, r: 5, f: '2(5^{n-1} - 1)', g: '2 \times 5^n - 2 \times 5^{n-1}', h: '2 \times 5^{n-1}(5 - 1)', k: '8 \times 5^{n-1}' }
+    - { s: '7(2^n - 1)', c: 7, r: 2, f: '7(2^{n-1} - 1)', g: '7 \times 2^n - 7 \times 2^{n-1}', h: '7 \times 2^{n-1}(2 - 1)', k: '7 \times 2^{n-1}' }
+  stem: |
+    The sum of the first $n$ terms of a sequence is $S_n = {{s}}$ for every $n \ge 1$. Find a formula for the $n$th term.
+  parts:
+    - id: a
+      prompt: $t_n =$
+      answer: { type: expression, key: '{{k}}', vars: { n: { domain: [1, 6] } } }
+  solution: |
+    The $n$th term is what is added to go from $S_{n-1}$ to $S_n$:
+    $$t_n = S_n - S_{n-1} = {{s}} - {{f}} = {{g}}.$$
+
+    Since ${{r}}^n = {{r}} \times {{r}}^{n-1}$, take out the common factor:
+    $$t_n = {{h}} = {{k}}.$$
+
+    At $n = 1$ this equals $S_1$, so the formula works for the first term too. The sequence is geometric with ratio {{r}}.
+  verify: |
+    def answers(c, r, **rest):
+        n = symbols("n", positive=True)
+        # Fit t1*q^(n-1) to the first two terms and test it against the sums.
+        S = lambda m: c*(r**m - 1)
+        t = [S(m) - S(m - 1) for m in range(1, 9)]
+        q = Rational(t[1], t[0])
+        f = t[0]*q**(n - 1)
+        assert all(f.subs(n, i + 1) == t[i] for i in range(8))
+        return {"a": f}
+
+- id: meth.sequences.geometric-series.ratio-from-two-sums
+  title: "The Ratio From Two Sums"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { m: 3, x: 26, y: 728, q: 28, c: 27, r: 3, a: 2, b: 13, B: '1 + 3 + 9' }
+    - { m: 3, x: 105, y: 6825, q: 65, c: 64, r: 4, a: 5, b: 21, B: '1 + 4 + 16' }
+    - { m: 5, x: 93, y: 3069, q: 33, c: 32, r: 2, a: 3, b: 31, B: '1 + 2 + 4 + 8 + 16' }
+  stem: |
+    The first {{m}} terms of a geometric sequence add to {{x}}. The first $2 \times {{m}}$ terms add to {{y}}.
+  parts:
+    - id: a
+      prompt: The common ratio
+      rating: 1480
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: The first term
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The second group of {{m}} terms is the first group with every term multiplied by $r^{ {{m}} }$. So its sum is ${{x}}r^{ {{m}} }$, and
+    $${{x}} + {{x}}r^{ {{m}} } = {{y}}, \qquad \text{so} \qquad 1 + r^{ {{m}} } = {{q}} \quad \text{and} \quad r^{ {{m}} } = {{c}}.$$
+    The only real solution is $r = {{r}}$.
+
+    **(b)** The first {{m}} terms add to $t_1({{B}}) = {{b}}t_1 = {{x}}$, so $t_1 = {{a}}$.
+  verify: |
+    def answers(m, x, y, **rest):
+        found = []
+        for num in range(-60, 61):
+            r = Rational(num, 6)
+            unit = sum(r**k for k in range(m))
+            if unit and Rational(x)/unit*sum(r**k for k in range(2*m)) == y:
+                found.append((r, Rational(x)/unit))
+        # r^m is fixed by the two sums and m is odd, so there is only one real ratio.
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+- id: meth.sequences.geometric-series.bouncing-ball-distance
+  title: "The Total Distance a Ball Travels"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1420 }
+  variants:
+    - { h: 10, r: '0.8', p: 80, n: 6, m: 5, x: '8', s: '26.8928', v: '63.7856', a: '63.79' }
+    - { h: 6, r: '0.75', p: 75, n: 5, m: 4, x: '4.5', s: '12.3047', v: '30.609375', a: '30.61' }
+    - { h: 12, r: '0.6', p: 60, n: 7, m: 6, x: '7.2', s: '17.1602', v: '46.320384', a: '46.32' }
+  stem: |
+    A ball is dropped from a height of {{h}} m. After each bounce it rises to {{p}}% of the height it fell from. How far has it traveled in total when it hits the ground for the {{n}}th time? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    The ball falls {{h}} m to hit the ground the first time. Between hits it goes up and then down the same distance.
+
+    Before the {{n}}th hit there are {{m}} of these bounces. Their heights are geometric, with first term ${{h}} \times {{r}} = {{x}}$ and ratio ${{r}}$, so they add to
+    $$\frac{ {{x}}(1 - {{r}}^{ {{m}} })}{1 - {{r}}} \approx {{s}}.$$
+
+    Each height is traveled twice, so the total is ${{h}} + 2 \times {{s}} \approx {{a}}$ m.
+  verify: |
+    def answers(h, r, n, **rest):
+        height, total = Rational(h), Rational(h)
+        for _ in range(n - 1):
+            height *= Rational(r)
+            total += 2*height
+        return {"a": total}
+
+- id: meth.sequences.geometric-series.two-pay-offers
+  title: "Choosing Between Two Pay Offers"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Comparing arithmetic and geometric sums"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  variants:
+    - { a: 500, d: 50, g: 1, q: 2, more: 'twice as much as', A: '\frac{n}{2}\left(1000 + 50(n - 1)\right)', B: '2^n - 1', k: 14, j: 13, A1: '10\,400', B1: '8191', A2: '11\,550', B2: '16\,383' }
+    - { a: 200, d: 20, g: 4, q: 1.5, more: '1.5 times as much as', A: '\frac{n}{2}\left(400 + 20(n - 1)\right)', B: '8(1.5^n - 1)', k: 17, j: 16, A1: '5600', B1: '5246.73', A2: '6120', B2: '7874.09' }
+  stem: |
+    There are two offers for a holiday job.
+
+    - **Offer A:** \${{a}} on the first day, and each day \${{d}} more than the day before.
+    - **Offer B:** \${{g}} on the first day, and each day {{more}} the day before.
+
+    What is the smallest number of days for which Offer B pays more in total?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Offer A is an arithmetic series and Offer B is geometric. The totals for $n$ days are
+    $$A = {{A}}, \qquad B = {{B}}.$$
+
+    Compare them on a calculator, with a table or by solving $A = B$.
+
+    | Days | Offer A (\$) | Offer B (\$) |
+    |---|---|---|
+    | {{j}} | ${{A1}}$ | ${{B1}}$ |
+    | {{k}} | ${{A2}}$ | ${{B2}}$ |
+
+    Offer B first pays more in total for {{k}} days.
+  verify: |
+    def answers(a, d, g, q, **rest):
+        x, y, A, B, n = a, Rational(g), 0, 0, 0
+        while B <= A:
+            A, B, n = A + x, B + y, n + 1
+            x, y = x + d, y*Rational(str(q))
+        return {"a": n}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.sequences.geometric-series.nines-in-a-row
+  title: "Adding 9, 99, 999 and So On"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Find a formula for the sum of the first $n$ terms of $9 + 99 + 999 + 9999 + \cdots$
+  parts:
+    - id: a
+      prompt: $S_n =$
+      answer: { type: expression, key: '\frac{10(10^n - 1)}{9} - n', vars: { n: { domain: [1, 6] } } }
+  solution: |
+    The series isn't geometric, but each term is 1 less than a power of 10:
+    $$9 = 10 - 1, \qquad 99 = 10^2 - 1, \qquad 999 = 10^3 - 1, \ldots$$
+
+    Collect the powers of 10 together, and the $n$ ones together:
+    $$S_n = (10 + 10^2 + \cdots + 10^n) - n.$$
+
+    The bracket is a geometric series with first term 10, ratio 10 and $n$ terms, so
+    $$S_n = \frac{10(10^n - 1)}{9} - n.$$
+
+    As a check, $n = 2$ gives $\dfrac{10 \times 99}{9} - 2 = 108 = 9 + 99$.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        a, b, c = symbols("a b c")
+        S = lambda m: sum(int("9"*k) for k in range(1, m + 1))
+        # The sum has the form a*10^n + b*n + c: fit three values, then test more.
+        s = solve([a*10**m + b*m + c - S(m) for m in (1, 2, 3)], [a, b, c])
+        f = s[a]*10**n + s[b]*n + s[c]
+        assert all(f.subs(n, m) == S(m) for m in range(1, 12))
+        return {"a": f}
+
+- id: meth.sequences.geometric-series.third-block-of-terms
+  title: "From Two Totals to a Third"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { x: 5, y: 20, u: 15, q: 3, w: 45, v: 65 }
+    - { x: 8, y: 20, u: 12, q: '1.5', w: 18, v: 38 }
+    - { x: 40, y: 50, u: 10, q: '0.25', w: '2.5', v: '52.5' }
+  stem: |
+    For a geometric sequence, the first $m$ terms add to {{x}} and the first $2m$ terms add to {{y}}. The number $m$ isn't given. Find the sum of the first $3m$ terms.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Split the first $3m$ terms into three blocks of $m$ terms.
+
+    Every term in the second block is $m$ places after the matching term in the first block, so it is $r^m$ times as large. The whole second block is therefore $r^m$ times the first block. In the same way, the third is $r^m$ times the second.
+
+    - First block: {{x}}.
+    - Second block: ${{y}} - {{x}} = {{u}}$. So $r^m = {{u}} \div {{x}} = {{q}}$.
+    - Third block: ${{u}} \times {{q}} = {{w}}$.
+
+    The total is ${{y}} + {{w}} = {{v}}$. Neither $r$ nor $m$ is needed on its own.
+  verify: |
+    def answers(x, y, **rest):
+        # S_n = c(r^n - 1); let R = r^m.
+        c, R = symbols("c R")
+        s = [t for t in solve([c*(R - 1) - x, c*(R**2 - 1) - y], [c, R], dict=True)]
+        assert len(s) == 1
+        return {"a": simplify((c*(R**3 - 1)).subs(s[0]))}
+
+- id: meth.sequences.geometric-series.all-the-divisors
+  title: "Adding Every Number That Divides 6000"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Note that $6000 = 2^4 \times 3 \times 5^3$. Find the sum of all the positive whole numbers that divide 6000 exactly, including 1 and 6000.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '19344' }
+  solution: |
+    Every number that divides 6000 has the form $2^a \times 3^b \times 5^c$, where $a$ is 0 to 4, $b$ is 0 or 1, and $c$ is 0 to 3.
+
+    Now think about expanding
+    $$(1 + 2 + 2^2 + 2^3 + 2^4)(1 + 3)(1 + 5 + 5^2 + 5^3).$$
+    Each term of the expansion takes one number from each bracket. So every number $2^a \times 3^b \times 5^c$ appears exactly once, and this product is the sum we want.
+
+    The brackets are geometric series:
+    $$\frac{2^5 - 1}{2 - 1} = 31, \qquad 1 + 3 = 4, \qquad \frac{5^4 - 1}{5 - 1} = 156.$$
+
+    The sum is $31 \times 4 \times 156 = 19\,344$.
+  verify: |
+    def answers():
+        return {"a": sum(d for d in range(1, 6001) if 6000 % d == 0)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.sequences.geometric-series.growing-multiples-of-powers
+  title: "Counting Numbers Times Powers of 2"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690 }
+  stem: |
+    Find a formula, without a sum of $n$ terms in it, for
+    $$S_n = 1 \times 1 + 2 \times 2 + 3 \times 4 + 4 \times 8 + \cdots + n \times 2^{n-1}.$$
+  parts:
+    - id: a
+      prompt: $S_n =$
+      answer: { type: expression, key: '(n - 1)2^n + 1', vars: { n: { domain: [1, 8] } } }
+  solution: |
+    The powers of 2 suggest the idea behind the geometric sum formula: multiply by 2 and subtract.
+    $$\begin{aligned} S_n &= 1 + 2 \times 2 + 3 \times 2^2 + \cdots + n \times 2^{n-1} \\ 2S_n &= \phantom{1 + {}} 1 \times 2 + 2 \times 2^2 + \cdots + (n - 1) \times 2^{n-1} + n \times 2^n \end{aligned}$$
+
+    The terms don't cancel this time, but matching powers of 2 differ by exactly one lot. Subtract the first line from the second:
+    $$2S_n - S_n = n \times 2^n - (1 + 2 + 2^2 + \cdots + 2^{n-1}).$$
+
+    The bracket is a geometric series with sum $2^n - 1$. So
+    $$S_n = n \times 2^n - 2^n + 1 = (n - 1)2^n + 1.$$
+
+    As a check, $n = 3$ gives $2 \times 8 + 1 = 17 = 1 + 4 + 12$.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        a, b, c = symbols("a b c")
+        S = lambda m: sum(k*2**(k - 1) for k in range(1, m + 1))
+        # Fit (a*n + b)*2^n + c to three values, then test it on many more.
+        s = solve([(a*m + b)*2**m + c - S(m) for m in (1, 2, 3)], [a, b, c])
+        f = (s[a]*n + s[b])*2**n + s[c]
+        assert all(f.subs(n, m) == S(m) for m in range(1, 20))
+        return {"a": f}
+
+- id: meth.sequences.geometric-series.same-start-different-growth
+  title: "Same Two Terms, Different Totals"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Comparing arithmetic and geometric sums"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    An arithmetic sequence and a geometric sequence have the same first term $a$ and the same second term $ar$, where $a > 0$, $r > 0$ and $r \ne 1$.
+  parts:
+    - id: a
+      prompt: Prove that the third term of the geometric sequence is greater than the third term of the arithmetic sequence.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: terms, description: "Writes both third terms in a and r (e.g. ar² and 2ar − a)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Shows the difference is positive (e.g. a(r − 1)²)", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that for every $n \ge 3$, the first $n$ terms of the geometric sequence have a greater sum than the first $n$ terms of the arithmetic sequence.
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: reduce, description: "Reduces the claim about sums to one about each term (e.g. every term from the third on is greater)", points: 1, dimension: proof }
+          - { id: difference, description: "Writes the difference of the general terms in a and r (e.g. a(rⁿ⁻¹ − 1) − (n − 1)a(r − 1))", points: 1, dimension: reasoning }
+          - { id: factor, description: "Brings out a factor of r − 1 using a geometric series (e.g. rⁿ⁻¹ − 1 = (r − 1)(1 + r + … + rⁿ⁻²))", points: 1, dimension: reasoning }
+          - { id: cases, description: "Shows the difference is positive both when r > 1 and when 0 < r < 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for the sums, for every n ≥ 3", points: 1, dimension: proof }
+  solution: |
+    The arithmetic sequence has common difference $d = ar - a = a(r - 1)$.
+
+    **(a)** The third terms are $ar^2$ (geometric) and $a + 2a(r - 1) = 2ar - a$ (arithmetic). Their difference is
+    $$ar^2 - 2ar + a = a(r - 1)^2,$$
+    which is positive because $a > 0$ and $r \ne 1$.
+
+    **(b)** The first two terms of the sequences are equal. So it is enough to show that for every $k \ge 3$, the $k$th geometric term is greater than the $k$th arithmetic term. The difference is
+    $$ar^{k-1} - \left(a + (k - 1)a(r - 1)\right) = a\left((r^{k-1} - 1) - (k - 1)(r - 1)\right).$$
+
+    The geometric sum formula says $1 + r + r^2 + \cdots + r^{k-2} = \dfrac{r^{k-1} - 1}{r - 1}$. So $r^{k-1} - 1 = (r - 1)(1 + r + \cdots + r^{k-2})$, and the difference is
+    $$a(r - 1)\left((1 + r + r^2 + \cdots + r^{k-2}) - (k - 1)\right).$$
+
+    The inner sum has $k - 1$ terms, and $k - 1 \ge 2$. Compare each of its terms with 1.
+
+    - **If $r > 1$,** the first term is 1 and all the others are greater than 1. So the sum is greater than $k - 1$. Both brackets are positive, and so is the difference.
+    - **If $0 < r < 1$,** the first term is 1 and all the others are less than 1. So the sum is less than $k - 1$. Both brackets are negative, and their product is positive.
+
+    In both cases every geometric term from the third on is greater than the matching arithmetic term, and the first two are equal. Adding $n \ge 3$ terms, the geometric sum is greater.
+
+- id: meth.sequences.geometric-series.one-less-than-a-power-of-two
+  title: "When 1 Less Than a Power of 2 Is Prime"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1770
+  responseSkills: { reasoning: 1760, proof: 1760 }
+  stem: |
+    Some numbers of the form $2^n - 1$ are prime, such as $2^3 - 1 = 7$ and $2^5 - 1 = 31$. Others are not, such as $2^4 - 1 = 15$.
+
+    Let $n$ be a whole number greater than 1 that is not prime. Prove that $2^n - 1$ is not prime.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: split, description: "Writes n = ab with a and b whole numbers greater than 1", points: 1, dimension: proof }
+          - { id: series, description: "Finds a factorization of 2^(ab) − 1 in general (e.g. from the geometric series with ratio 2^a and b terms)", points: 2, dimension: reasoning }
+          - { id: factors, description: "Shows that both factors are whole numbers greater than 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that 2ⁿ − 1 is not prime", points: 1, dimension: proof }
+  solution: |
+    Since $n > 1$ isn't prime, $n = ab$ for some whole numbers $a$ and $b$, both greater than 1.
+
+    Consider the geometric series with first term 1, ratio $2^a$ and $b$ terms. Its ratio isn't 1, so
+    $$1 + 2^a + (2^a)^2 + \cdots + (2^a)^{b-1} = \frac{(2^a)^b - 1}{2^a - 1} = \frac{2^n - 1}{2^a - 1}.$$
+
+    Multiply both sides by $2^a - 1$:
+    $$2^n - 1 = (2^a - 1)\left(1 + 2^a + (2^a)^2 + \cdots + (2^a)^{b-1}\right).$$
+
+    Both factors are whole numbers.
+
+    - Since $a \ge 2$, the first factor is at least $2^2 - 1 = 3$.
+    - Since $b \ge 2$, the second factor has at least two terms, so it is at least $1 + 2^a \ge 5$.
+
+    So $2^n - 1$ is a product of two whole numbers greater than 1, and it is not prime.
