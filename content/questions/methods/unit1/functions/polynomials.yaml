@@ -1,0 +1,980 @@
+# Polynomials and cubics: expanding, graphs, factorizing and solving (1.2.12 to 1.2.16).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.functions.polynomials.degree-without-expanding
+  title: "Degree and Leading Coefficient of a Product"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1140
+  responseSkills: { calculation: 1130, reasoning: 1140 }
+  variants:
+    - { p: 2, q: -1, n: 3, r: 3, s: 5, e: '(2x - 1)^3(3x^2 + 5)', d: 5, l: 24, c: -5, h: '(2x)^3 \times 3x^2 = 24x^5', z: '(-1)^3 \times 5' }
+    - { p: 3, q: 2, n: 2, r: -1, s: 4, e: '(3x + 2)^2(-x^2 + 4)', d: 4, l: -9, c: 16, h: '(3x)^2 \times (-x^2) = -9x^4', z: '2^2 \times 4' }
+    - { p: 2, q: 1, n: 4, r: 1, s: -3, e: '(2x + 1)^4(x^2 - 3)', d: 6, l: 16, c: -3, h: '(2x)^4 \times x^2 = 16x^6', z: '1^4 \times (-3)' }
+    - { p: -1, q: 2, n: 3, r: 2, s: 7, e: '(-x + 2)^3(2x^2 + 7)', d: 5, l: -2, c: 56, h: '(-x)^3 \times 2x^2 = -2x^5', z: '2^3 \times 7' }
+  stem: |
+    Consider the polynomial ${{e}}$. Answer without expanding it completely.
+  parts:
+    - id: a
+      prompt: |
+        What is its degree?
+      rating: 1110
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: |
+        What is its leading coefficient?
+      rating: 1140
+      answer: { type: numeric, key: '{{l}}' }
+    - id: c
+      prompt: |
+        What is its constant term?
+      rating: 1130
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The highest power comes from multiplying the highest powers in each factor: ${{h}}$. The degree is {{d}}.
+
+    **(b)** The leading coefficient is the number in front of that power, ${{l}}$.
+
+    **(c)** The constant term is the value at $x = 0$: ${{z}} = {{c}}$.
+  verify: |
+    def answers(p, q, n, r, s, **k):
+        x = symbols("x")
+        g = Poly(expand((p * x + q)**n * (r * x**2 + s)), x)
+        return {"a": g.degree(), "b": g.LC(), "c": g.eval(0)}
+
+- id: meth.functions.polynomials.linear-times-quadratic
+  title: "Expanding to a Cubic"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1190
+  responseSkills: { calculation: 1190 }
+  variants:
+    - { a: 2, b: -3, c: 3, d: 4, e2: -5, e: '(2x - 3)(3x^2 + 4x - 5)', v: '6x^3 - x^2 - 22x + 15', s: '6x^3 + 8x^2 - 10x - 9x^2 - 12x + 15' }
+    - { a: 3, b: 2, c: 2, d: -5, e2: 4, e: '(3x + 2)(2x^2 - 5x + 4)', v: '6x^3 - 11x^2 + 2x + 8', s: '6x^3 - 15x^2 + 12x + 4x^2 - 10x + 8' }
+    - { a: 2, b: 5, c: 4, d: 3, e2: -2, e: '(2x + 5)(4x^2 + 3x - 2)', v: '8x^3 + 26x^2 + 11x - 10', s: '8x^3 + 6x^2 - 4x + 20x^2 + 15x - 10' }
+    - { a: 4, b: -3, c: 2, d: 3, e2: 6, e: '(4x - 3)(2x^2 + 3x + 6)', v: '8x^3 + 6x^2 + 15x - 18', s: '8x^3 + 12x^2 + 24x - 6x^2 - 9x - 18' }
+  stem: |
+    Expand and simplify ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{v}}', vars: { x: {  } }, form: [expanded] }
+  solution: |
+    Multiply each term of the first bracket by each term of the second.
+    $${{s}}$$
+
+    Collect like terms: ${{v}}$.
+  verify: |
+    def answers(a, b, c, d, e2, **k):
+        x = symbols("x")
+        return {"a": expand((a * x + b) * (c * x**2 + d * x + e2))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.functions.polynomials.three-brackets
+  title: "Expanding Three Brackets"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { p: 2, q: -3, r: 5, e: '(x - 2)(x + 3)(x - 5)', m: 'x^2 + x - 6', C: '(x - 5)', v: 'x^3 - 4x^2 - 11x + 30', k: 30, z: '(-2) \times 3 \times (-5)' }
+    - { p: -1, q: -4, r: 6, e: '(x + 1)(x + 4)(x - 6)', m: 'x^2 + 5x + 4', C: '(x - 6)', v: 'x^3 - x^2 - 26x - 24', k: -24, z: '1 \times 4 \times (-6)' }
+    - { p: 3, q: 4, r: -2, e: '(x - 3)(x - 4)(x + 2)', m: 'x^2 - 7x + 12', C: '(x + 2)', v: 'x^3 - 5x^2 - 2x + 24', k: 24, z: '(-3) \times (-4) \times 2' }
+    - { p: -5, q: 1, r: 7, e: '(x + 5)(x - 1)(x - 7)', m: 'x^2 + 4x - 5', C: '(x - 7)', v: 'x^3 - 3x^2 - 33x + 35', k: 35, z: '5 \times (-1) \times (-7)' }
+  stem: |
+    Expand and simplify ${{e}}$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{v}}', vars: { x: {  } }, form: [expanded] }
+  solution: |
+    Multiply the first two brackets, then multiply the result by the third.
+    $$\begin{aligned} {{e}} &= ({{m}}){{C}} \\ &= {{v}} \end{aligned}$$
+
+    Check: the constant term is ${{z}} = {{k}}$.
+  verify: |
+    def answers(p, q, r, **k):
+        x = symbols("x")
+        s1, s2, s3 = p + q + r, p * q + q * r + r * p, p * q * r
+        return {"a": x**3 - s1 * x**2 + s2 * x - s3}
+
+- id: meth.functions.polynomials.common-factor-first
+  title: "A Cubic with a Common Factor"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1270
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { k0: 2, p: 4, q0: -3, g: 2, e: '2x^3 - 2x^2 - 24x', q: 'x^2 - x - 12', s: -1, t: -12, m: -4, n: 3, v: '2x(x - 4)(x + 3)' }
+    - { k0: 3, p: -2, q0: -5, g: 3, e: '3x^3 + 21x^2 + 30x', q: 'x^2 + 7x + 10', s: 7, t: 10, m: 2, n: 5, v: '3x(x + 2)(x + 5)' }
+    - { k0: 1, p: 6, q0: -4, g: '', e: 'x^3 - 2x^2 - 24x', q: 'x^2 - 2x - 24', s: -2, t: -24, m: -6, n: 4, v: 'x(x - 6)(x + 4)' }
+    - { k0: 5, p: 1, q0: 3, g: 5, e: '5x^3 - 20x^2 + 15x', q: 'x^2 - 4x + 3', s: -4, t: 3, m: -1, n: -3, v: '5x(x - 1)(x - 3)' }
+  stem: |
+    Factorize ${{e}}$ completely.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{v}}', vars: { x: {  } }, form: [factored] }
+  solution: |
+    Every term has a factor of ${{g}}x$. Take it out first:
+    $${{e}} = {{g}}x({{q}}).$$
+
+    Now factorize the quadratic: two numbers that add to ${{s}}$ and multiply to ${{t}}$ are ${{m}}$ and ${{n}}$. So the answer is
+    $${{v}}.$$
+  verify: |
+    def answers(k0, p, q0, **k):
+        x = symbols("x")
+        return {"a": factor(k0 * x**3 - k0 * (p + q0) * x**2 + k0 * p * q0 * x)}
+
+- id: meth.functions.polynomials.crosses-or-touches
+  title: "Crossing and Touching the x-Axis"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1290
+  responseSkills: { calculation: 1270, reasoning: 1290 }
+  variants:
+    - { a: 2, s: -3, d: 1, e: '2(x + 3)(x - 1)^2', S: '(x + 3)', D: '(x - 1)', c: 6, z: '2 \times 3 \times (-1)^2' }
+    - { a: -3, s: 2, d: -1, e: '-3(x - 2)(x + 1)^2', S: '(x - 2)', D: '(x + 1)', c: 6, z: '-3 \times (-2) \times (1)^2' }
+    - { a: 4, s: 1, d: -2, e: '4(x - 1)(x + 2)^2', S: '(x - 1)', D: '(x + 2)', c: -16, z: '4 \times (-1) \times (2)^2' }
+    - { a: -2, s: -1, d: 3, e: '-2(x + 1)(x - 3)^2', S: '(x + 1)', D: '(x - 3)', c: -18, z: '-2 \times 1 \times (-3)^2' }
+  stem: |
+    Consider the graph of $y = {{e}}$.
+  parts:
+    - id: a
+      prompt: |
+        At which value of $x$ does the graph cross the $x$-axis?
+      rating: 1250
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        At which value of $x$ does it touch the $x$-axis without crossing?
+      rating: 1290
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: |
+        Where does it cross the $y$-axis? Give the $y$-value.
+      rating: 1200
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The factor ${{S}}$ appears once, so it changes sign at $x = {{s}}$. The graph crosses there.
+
+    **(b)** The factor ${{D}}$ is squared, so ${{D}}^2$ is never negative and doesn't change sign. The graph touches the axis at $x = {{d}}$ and turns back.
+
+    **(c)** At $x = 0$, $y = {{z}} = {{c}}$.
+  verify: |
+    def answers(a, s, d, **k):
+        x = symbols("x")
+        y = a * (x - s) * (x - d)**2
+        e = Rational(1, 100)
+        cross = [r for r in roots(Poly(expand(y), x)) if y.subs(x, r - e) * y.subs(x, r + e) < 0]
+        touch = [r for r in roots(Poly(expand(y), x)) if y.subs(x, r - e) * y.subs(x, r + e) > 0]
+        return {"a": cross[0], "b": touch[0], "c": y.subs(x, 0)}
+
+- id: meth.functions.polynomials.one-coefficient-only
+  title: "Finding One Coefficient"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1330
+  responseSkills: { calculation: 1310, reasoning: 1330 }
+  variants:
+    - { a: 2, A: '2x^3 - 5x^2 + 3x + 1', B: '4x^2 + 3x - 2', p: -4, q: -15, r: 12, Q: '- 15', R: '+ 12', v: -7, b: '(-5)', c: 3, d: 1, f: 4, g: 3, h: '(-2)' }
+    - { a: 3, A: '3x^3 + x^2 - 4x + 6', B: '2x^2 - 5x + 4', p: 12, q: -5, r: -8, Q: '- 5', R: '- 8', v: -1, b: 1, c: '(-4)', d: 6, f: 2, g: '(-5)', h: 4 }
+    - { a: 1, A: 'x^3 - 3x^2 + 6x - 2', B: '5x^2 + 2x + 7', p: 7, q: -6, r: 30, Q: '- 6', R: '+ 30', v: 31, b: '(-3)', c: 6, d: '(-2)', f: 5, g: 2, h: 7 }
+  stem: |
+    Find the coefficient of $x^3$ in the expansion of $({{A}})({{B}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    You don't need the whole expansion. An $x^3$ term comes from multiplying powers of $x$ that add to 3.
+
+    - $x^3$ from the first, constant from the second: ${{a}} \times {{h}} = {{p}}$
+    - $x^2$ from the first, $x$ from the second: ${{b}} \times {{g}} = {{q}}$
+    - $x$ from the first, $x^2$ from the second: ${{c}} \times {{f}} = {{r}}$
+
+    The total is ${{p}} {{Q}} {{R}} = {{v}}$.
+  verify: |
+    def answers(a, b, c, d, f, g, h, **k):
+        x = symbols("x")
+        n = lambda t: int(str(t).strip("()"))
+        a, b, c, d, f, g, h = map(n, (a, b, c, d, f, g, h))
+        return {"a": Poly((a * x**3 + b * x**2 + c * x + d) * (f * x**2 + g * x + h), x).coeff_monomial(x**3)}
+
+- id: meth.functions.polynomials.solve-with-one-factor-known
+  title: "Solving a Cubic from One Factor"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1370
+  responseSkills: { calculation: 1370 }
+  variants:
+    - { k: 2, p: -3, q: -5, e: 'x^3 + 6x^2 - x - 30', K: '(x - 2)', Q: 'x^2 + 8x + 15', m: '8', c0: '15', A: '(x + 3)', B: '(x + 5)', b: '6', kk: '(-2)', x2: 'm - 2', d: '-30', cp: '15', C: '+ 15' }
+    - { k: -1, p: 4, q: 6, e: 'x^3 - 9x^2 + 14x + 24', K: '(x + 1)', Q: 'x^2 - 10x + 24', m: '-10', c0: '24', A: '(x - 4)', B: '(x - 6)', b: '-9', kk: '1', x2: 'm + 1', d: '24', cp: '24', C: '+ 24' }
+    - { k: 3, p: 1, q: -4, e: 'x^3 - 13x + 12', K: '(x - 3)', Q: 'x^2 + 3x - 4', m: '3', c0: '-4', A: '(x - 1)', B: '(x + 4)', b: '0', kk: '(-3)', x2: 'm - 3', d: '12', cp: '(-4)', C: '- 4' }
+    - { k: -2, p: 5, q: -6, e: 'x^3 + 3x^2 - 28x - 60', K: '(x + 2)', Q: 'x^2 + x - 30', m: '1', c0: '-30', A: '(x - 5)', B: '(x + 6)', b: '3', kk: '2', x2: 'm + 2', d: '-60', cp: '(-30)', C: '- 30' }
+  stem: |
+    ${{K}}$ is a factor of ${{e}}$. Solve ${{e}} = 0$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k}}', '{{p}}', '{{q}}'] }
+  solution: |
+    The other factor is a quadratic that starts with $x^2$. Its constant term is ${{c0}}$, because ${{kk}} \times {{cp}} = {{d}}$. So
+    $${{e}} = {{K}}(x^2 + mx {{C}}).$$
+
+    Compare the $x^2$ terms: ${{x2}} = {{b}}$, so $m = {{m}}$. Then
+    $${{K}}({{Q}}) = {{K}}{{A}}{{B}} = 0.$$
+
+    The solutions are $x = {{k}}$, $x = {{p}}$ and $x = {{q}}$.
+  verify: |
+    def answers(k, p, q, **z):
+        x = symbols("x")
+        a, b, c = k + p + q, k * p + p * q + q * k, k * p * q
+        return {"a": list(roots(Poly(x**3 - a * x**2 + b * x - c, x)))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.functions.polynomials.center-of-a-cubic
+  title: "A Cubic from Its Center"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1400
+  responseSkills: { calculation: 1390, reasoning: 1390 }
+  variants:
+    - { b: 1, c: 16, p: 3, q: 32, B: '(x - 1)', C: '+ 16', d: 2, dd: 8, r: 16, a: 2, s: '-8', t: -2, B2: '- 1', v: -1 }
+    - { b: 2, c: 24, p: 0, q: 48, B: '(x - 2)', C: '+ 24', d: -2, dd: -8, r: 24, a: -3, s: '8', t: 2, B2: '- 2', v: 4 }
+    - { b: -4, c: -54, p: -2, q: -38, B: '(x + 4)', C: '- 54', d: 2, dd: 8, r: 16, a: 2, s: '27', t: 3, B2: '+ 4', v: -1 }
+    - { b: 3, c: 5, p: 5, q: 45, B: '(x - 3)', C: '+ 5', d: 2, dd: 8, r: 40, a: 5, s: '-1', t: -1, B2: '- 3', v: 2 }
+  stem: |
+    The graph of $y = a(x - b)^3 + c$ flattens out at the point $({{b}}, {{c}})$ and passes through $({{p}}, {{q}})$. Find where it crosses the $x$-axis.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The center is $({{b}}, {{c}})$, so $y = a{{B}}^3 {{C}}$. Substitute $({{p}}, {{q}})$:
+    $${{q}} = a \times ({{d}})^3 {{C}}, \qquad {{dd}}a = {{r}}, \qquad a = {{a}}.$$
+
+    On the $x$-axis, $y = 0$:
+    $${{a}}{{B}}^3 {{C}} = 0, \qquad {{B}}^3 = {{s}}, \qquad x {{B2}} = {{t}}.$$
+
+    Every number has exactly one cube root, so there is one crossing, at $x = {{v}}$.
+  verify: |
+    def answers(b, c, p, q, **k):
+        x = symbols("x", real=True)
+        a = Rational(q - c, (p - b)**3)
+        r = [t for t in roots(Poly(a * (x - b)**3 + c, x)) if t.is_real]
+        return {"a": r[0]}
+
+- id: meth.functions.polynomials.read-a-cubic-graph
+  title: "The Equation of a Cubic from Its Graph"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1410
+  responseSkills: { calculation: 1390, reading: 1410, reasoning: 1400 }
+  stem: |
+    The graph of a cubic function $y = f(x)$ is shown. It touches the $x$-axis at $(-2, 0)$, crosses it at $(3, 0)$, and crosses the $y$-axis at $(0, 6)$.
+
+    ```diagram
+    view: [-4.2, 4.2, -3.4, 9.6]
+    width: 280
+    axes: { x: x, y: y }
+    alt: "A cubic that comes down from the upper left, touches the x-axis at -2, rises through (0, 6), turns and crosses the x-axis at 3 going down"
+    points: { A: [-2, 0], B: [3, 0], C: [0, 6] }
+    draw:
+      - { type: function, fn: '-0.5(x + 2)^2(x - 3)', color: accent }
+      - { type: point, at: A, label: '-2', pos: s }
+      - { type: point, at: B, label: '3', pos: sw }
+      - { type: point, at: C, label: '6', pos: w }
+    ```
+
+    Find $f(x)$ in factored form.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{1}{2}(x + 2)^2(x - 3)', vars: { x: {  } }, form: [factored] }
+  solution: |
+    The graph touches the axis at $x = -2$, so $(x + 2)$ is squared. It crosses at $x = 3$, so $(x - 3)$ appears once:
+    $$f(x) = a(x + 2)^2(x - 3).$$
+
+    Use the $y$-intercept: $6 = a \times 2^2 \times (-3) = -12a$, so $a = -\dfrac{1}{2}$.
+
+    $$f(x) = -\frac{1}{2}(x + 2)^2(x - 3)$$
+
+    The negative $a$ fits the graph, which goes down on the right.
+  verify: |
+    def answers():
+        x, a, p, q, r = symbols("x a p q r")
+        g = a * x**3 + p * x**2 + q * x + r
+        s = solve([g.subs(x, -2), diff(g, x).subs(x, -2), g.subs(x, 3), g.subs(x, 0) - 6], [a, p, q, r])
+        return {"a": factor(g.subs(s))}
+
+- id: meth.functions.polynomials.match-the-coefficients
+  title: "An Identity with Unknown Numbers"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1410 }
+  variants:
+    - { r: 3, a: 2, b: -4, c: 5, p: -1, q: -10, s: 17, e: 'x^3 - x^2 - 10x + 17', R: '- 3', Ra: '- 3a', Rb: '-3b' }
+    - { r: -2, a: 5, b: 1, c: -7, p: 7, q: 11, s: -5, e: 'x^3 + 7x^2 + 11x - 5', R: '+ 2', Ra: '+ 2a', Rb: '2b' }
+    - { r: 4, a: -1, b: 3, c: 2, p: -5, q: 7, s: -10, e: 'x^3 - 5x^2 + 7x - 10', R: '- 4', Ra: '- 4a', Rb: '-4b' }
+    - { r: -3, a: -2, b: 6, c: -10, p: 1, q: 0, s: 8, e: 'x^3 + x^2 + 8', R: '+ 3', Ra: '+ 3a', Rb: '3b' }
+  stem: |
+    For every value of $x$,
+    $${{e}} = (x {{R}})(x^2 + ax + b) + c.$$
+    Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $b =$
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        $c =$
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Expand the right side and collect the terms:
+    $$x^3 + (a {{R}})x^2 + (b {{Ra}})x + ({{Rb}} + c).$$
+
+    The two sides are equal for every $x$, so the coefficients match, one power at a time.
+
+    - $x^2$: $a {{R}} = {{p}}$, so $a = {{a}}$.
+    - $x$: $b {{Ra}} = {{q}}$, so $b = {{b}}$.
+    - Constant: ${{Rb}} + c = {{s}}$, so $c = {{c}}$.
+
+    Another way to find $c$: put $x = {{r}}$, which makes the first bracket 0.
+  verify: |
+    def answers(r, p, q, s, **k):
+        x = symbols("x")
+        quo, rem = div(Poly(x**3 + p * x**2 + q * x + s, x), Poly(x - r, x))
+        return {"a": quo.all_coeffs()[1], "b": quo.all_coeffs()[2], "c": rem.eval(0)}
+
+- id: meth.functions.polynomials.make-it-a-factor
+  title: "Choosing k to Make a Factor"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1410 }
+  variants:
+    - { r: 2, b: -7, c: -10, B: '- 7', C: '- 10', K: '(x - 2)', r3: 8, r2: 4, s1: '- 14', t: '16', k: '4', e: 'x^3 + 4x^2 - 7x - 10', c0: 5, Q: 'x^2 + 6x + 5', v: '(x - 2)(x + 1)(x + 5)' }
+    - { r: -3, b: -11, c: 12, B: '- 11', C: '+ 12', K: '(x + 3)', r3: -27, r2: 9, s1: '+ 33', t: '-18', k: '-2', e: 'x^3 - 2x^2 - 11x + 12', c0: 4, Q: 'x^2 - 5x + 4', v: '(x + 3)(x - 1)(x - 4)' }
+    - { r: 3, b: -10, c: -24, B: '- 10', C: '- 24', K: '(x - 3)', r3: 27, r2: 9, s1: '- 30', t: '27', k: '3', e: 'x^3 + 3x^2 - 10x - 24', c0: 8, Q: 'x^2 + 6x + 8', v: '(x - 3)(x + 2)(x + 4)' }
+    - { r: -2, b: -16, c: -12, B: '- 16', C: '- 12', K: '(x + 2)', r3: -8, r2: 4, s1: '+ 32', t: '-12', k: '-3', e: 'x^3 - 3x^2 - 16x - 12', c0: -6, Q: 'x^2 - 5x - 6', v: '(x + 2)(x - 6)(x + 1)' }
+  stem: |
+    ${{K}}$ is a factor of $x^3 + kx^2 {{B}}x {{C}}$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find $k$.
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        With this value of $k$, factorize the cubic completely.
+      rating: 1430
+      answer: { type: expression, key: '{{v}}', vars: { x: {  } }, form: [factored] }
+  solution: |
+    **(a)** If ${{K}}$ is a factor, the cubic is 0 when $x = {{r}}$:
+    $${{r3}} + {{r2}}k {{s1}} {{C}} = 0, \qquad {{r2}}k = {{t}}, \qquad k = {{k}}.$$
+
+    **(b)** The cubic is ${{e}}$. The other factor starts with $x^2$ and ends with ${{c0}}$. Comparing the $x^2$ terms gives the middle term:
+    $${{K}}({{Q}}) = {{v}}.$$
+  verify: |
+    def answers(r, b, c, **z):
+        x, k = symbols("x k")
+        kk = solve(r**3 + k * r**2 + b * r + c, k)[0]
+        return {"a": kk, "b": factor(x**3 + kk * x**2 + b * x + c)}
+
+- id: meth.functions.polynomials.leading-coefficient-in-a-cubic
+  title: "Factorizing When x³ Has a Coefficient"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1430
+  responseSkills: { calculation: 1430 }
+  variants:
+    - { r: 2, c3: 2, c2: 1, c1: -13, c0: 6, e: '2x^3 + x^2 - 13x + 6', K: '(x - 2)', Q: '2x^2 + 5x - 3', v: '(x - 2)(2x - 1)(x + 3)', l: '2', z: '-3', d: 6 }
+    - { r: -1, c3: 3, c2: -11, c1: -6, c0: 8, e: '3x^3 - 11x^2 - 6x + 8', K: '(x + 1)', Q: '3x^2 - 14x + 8', v: '(x + 1)(3x - 2)(x - 4)', l: '3', z: '8', d: 8 }
+    - { r: 3, c3: 4, c2: -12, c1: -1, c0: 3, e: '4x^3 - 12x^2 - x + 3', K: '(x - 3)', Q: '4x^2 - 1', v: '(x - 3)(2x + 1)(2x - 1)', l: '4', z: '-1', d: 3 }
+    - { r: -2, c3: 3, c2: -8, c1: -33, c0: -10, e: '3x^3 - 8x^2 - 33x - 10', K: '(x + 2)', Q: '3x^2 - 14x - 5', v: '(x + 2)(3x + 1)(x - 5)', l: '3', z: '-5', d: 10 }
+  stem: |
+    Factorize ${{e}}$ completely.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{v}}', vars: { x: {  } }, form: [factored] }
+  solution: |
+    Look for an integer zero among the numbers that divide {{d}}. Trying them in turn, $x = {{r}}$ gives 0, so ${{K}}$ is a factor.
+
+    The other factor is a quadratic. It starts with ${{l}}x^2$, to give the $x^3$ term, and ends with ${{z}}$, to give the constant term. Comparing the $x^2$ terms gives the middle term:
+    $${{e}} = {{K}}({{Q}}).$$
+
+    Factorize the quadratic: ${{v}}$.
+  verify: |
+    def answers(c3, c2, c1, c0, **k):
+        x = symbols("x")
+        return {"a": factor(c3 * x**3 + c2 * x**2 + c1 * x + c0)}
+
+- id: meth.functions.polynomials.three-in-a-row
+  title: "Three Integers in a Row"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1430
+  responseSkills: { proof: 1430, reasoning: 1420, clarity: 1380 }
+  stem: |
+    $n$ is an integer.
+  parts:
+    - id: a
+      prompt: |
+        Factorize $n^3 - n$ completely, and use this to prove that it is always a multiple of 6.
+      marks: 4
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: factor, description: "Factorizes to (n − 1)n(n + 1)", points: 1, dimension: reasoning }
+          - { id: two, description: "Explains why one of three consecutive integers is even", points: 1, dimension: reasoning }
+          - { id: three, description: "Explains why one of them is a multiple of 3", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof that the product is a multiple of 6", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Hence prove that $n^3 + 5n$ is always a multiple of 6.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: link, description: "Writes n³ + 5n as (n³ − n) + 6n", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains clearly why the sum of two multiples of 6 is a multiple of 6", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Take out $n$, then use the difference of two squares:
+    $$n^3 - n = n(n^2 - 1) = (n - 1)n(n + 1).$$
+
+    These are three consecutive integers.
+
+    - Every second integer is even, so at least one of the three is even.
+    - Every third integer is a multiple of 3, so exactly one of the three is a multiple of 3.
+
+    So the product is a multiple of both 2 and 3, and therefore of 6.
+
+    **(b)** Write $n^3 + 5n = (n^3 - n) + 6n$. The first part is a multiple of 6, by (a), and so is $6n$. So their sum is a multiple of 6.
+
+- id: meth.functions.polynomials.line-meets-cubic
+  title: "Where a Line Meets a Cubic"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1440
+  responseSkills: { calculation: 1430, reasoning: 1420 }
+  variants:
+    - { r: 3, h: 1, n: 2, b: '- 5', e: 'x^3 - 5x^2 = -5x - 3', z: 'x^3 - 5x^2 + 5x + 3', K: '(x - 3)', Q: 'x^2 - 2x - 1', D: 8, p: '1 + \sqrt{2}', q: '1 - \sqrt{2}', w: '1 \pm \sqrt{2}', c1: -5, c2: 5, c3: 3, d: 3 }
+    - { r: -2, h: 2, n: 3, b: '- 2', e: 'x^3 - 2x^2 = 7x - 2', z: 'x^3 - 2x^2 - 7x + 2', K: '(x + 2)', Q: 'x^2 - 4x + 1', D: 12, p: '2 + \sqrt{3}', q: '2 - \sqrt{3}', w: '2 \pm \sqrt{3}', c1: -2, c2: -7, c3: 2, d: 2 }
+    - { r: 2, h: -3, n: 2, b: '+ 4', e: 'x^3 + 4x^2 = 5x + 14', z: 'x^3 + 4x^2 - 5x - 14', K: '(x - 2)', Q: 'x^2 + 6x + 7', D: 8, p: '-3 + \sqrt{2}', q: '-3 - \sqrt{2}', w: '-3 \pm \sqrt{2}', c1: 4, c2: -5, c3: -14, d: 14 }
+    - { r: -1, h: 3, n: 5, b: '- 5', e: 'x^3 - 5x^2 = 2x - 4', z: 'x^3 - 5x^2 - 2x + 4', K: '(x + 1)', Q: 'x^2 - 6x + 4', D: 20, p: '3 + \sqrt{5}', q: '3 - \sqrt{5}', w: '3 \pm \sqrt{5}', c1: -5, c2: -2, c3: 4, d: 4 }
+  stem: |
+    Solve ${{e}}$, giving exact answers.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{r}}', '{{p}}', '{{q}}'], form: [exact] }
+  solution: |
+    Move everything to one side: ${{z}} = 0$.
+
+    Try the integers that divide {{d}}. $x = {{r}}$ gives 0, so ${{K}}$ is a factor. Comparing coefficients,
+    $${{z}} = {{K}}({{Q}}).$$
+
+    The quadratic has discriminant ${{D}}$, which isn't a square number, so use the formula: $x = {{w}}$.
+
+    The solutions are $x = {{r}}$ and $x = {{w}}$.
+  verify: |
+    def answers(c1, c2, c3, **k):
+        x = symbols("x")
+        return {"a": list(roots(Poly(x**3 + c1 * x**2 + c2 * x + c3, x)))}
+
+- id: meth.functions.polynomials.how-many-solutions-k
+  title: "Sliding a Horizontal Line up a Cubic"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1440
+  responseSkills: { reasoning: 1440, reading: 1420, calculation: 1380 }
+  stem: |
+    The graph of $y = x^3 - 6x^2 + 9x + 1$ is shown, with its two turning points $(1, 5)$ and $(3, 1)$.
+
+    ```diagram
+    view: [-1.2, 5.2, -2.4, 7.4]
+    width: 280
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A cubic that rises to a turning point at (1, 5), falls to a turning point at (3, 1), then rises again"
+    points: { A: [1, 5], B: [3, 1] }
+    draw:
+      - { type: function, fn: 'x^3 - 6x^2 + 9x + 1', color: accent }
+      - { type: point, at: A, label: '(1, 5)', pos: n }
+      - { type: point, at: B, label: '(3, 1)', pos: s }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does $x^3 - 6x^2 + 9x + 1 = k$ have three different real solutions?
+      rating: 1410
+      answer: { type: interval, variable: k, key: '(1, 5)' }
+    - id: b
+      prompt: |
+        Solve $x^3 - 6x^2 + 9x + 1 = 5$.
+      rating: 1440
+      answer: { type: set, key: ['1', '4'] }
+  solution: |
+    **(a)** The solutions are the $x$-values where the horizontal line $y = k$ meets the graph. The line crosses three times when it is between the two turning points, so $1 < k < 5$. (At $k = 1$ and $k = 5$ it touches at a turning point, so there are only two different solutions.)
+
+    **(b)** The line $y = 5$ touches the graph at the turning point $(1, 5)$, so $x - 1$ is a squared factor of $x^3 - 6x^2 + 9x - 4$. The constant term is $-4$, so the other factor is $x - 4$:
+    $$(x - 1)^2(x - 4) = 0, \qquad x = 1 \text{ or } x = 4.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        g = x**3 - 6 * x**2 + 9 * x + 1
+        v = sorted(g.subs(x, r) for r in solve(diff(g, x), x))
+        return {"a": Interval.open(v[0], v[1]), "b": list(roots(Poly(g - 5, x)))}
+
+- id: meth.functions.polynomials.box-from-a-sheet
+  title: "A Box Cut from a Sheet of Card"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1500
+  responseSkills: { calculation: 1480, reading: 1490, reasoning: 1490 }
+  requiresCalculator: true
+  variants:
+    - { l: 20, w: 14, V: 320, r: 2, e: 'x^3 - 17x^2 + 70x - 80', K: '(x - 2)', Q: 'x^2 - 15x + 40', h: 7, a: '3.47', b: '11.53', v: '\frac{15}{2} - \frac{\sqrt{65}}{2}' }
+    - { l: 24, w: 16, V: 480, r: 2, e: 'x^3 - 20x^2 + 96x - 120', K: '(x - 2)', Q: 'x^2 - 18x + 60', h: 8, a: '4.42', b: '13.58', v: '9 - \sqrt{21}' }
+    - { l: 30, w: 20, V: 1008, r: 3, e: 'x^3 - 25x^2 + 150x - 252', K: '(x - 3)', Q: 'x^2 - 22x + 84', h: 10, a: '4.92', b: '17.08', v: '11 - \sqrt{37}' }
+  stem: |
+    Squares of side $x$ cm are cut from the corners of a sheet of card {{l}} cm by {{w}} cm. The sides are folded up to make an open box with a volume of {{V}} cm³. One possible value of $x$ is {{r}}. Find the other possible value, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: cm }
+  solution: |
+    The base of the box is ${{l}} - 2x$ by ${{w}} - 2x$ and its height is $x$, so
+    $$x({{l}} - 2x)({{w}} - 2x) = {{V}}.$$
+
+    Expand, move everything to one side and divide by 4:
+    $${{e}} = 0.$$
+
+    $x = {{r}}$ is a solution, so ${{K}}$ is a factor:
+    $${{K}}({{Q}}) = 0.$$
+
+    The quadratic formula gives $x \approx {{a}}$ or $x \approx {{b}}$. The width ${{w}} - 2x$ must be positive, so $x$ must be less than {{h}}. The other possible value is about {{a}} cm.
+  verify: |
+    def answers(l, w, V, r, **k):
+        x = symbols("x")
+        s = [t for t in Poly(x * (l - 2 * x) * (w - 2 * x) - V, x).real_roots() if t != r and 0 < t < Rational(w, 2)]
+        assert len(s) == 1
+        return {"a": simplify(s[0])}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.functions.polynomials.number-and-its-reciprocal
+  title: "A Number Plus Its Reciprocal"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { s: 3, c: 27, t: 9, v: 18 }
+    - { s: 4, c: 64, t: 12, v: 52 }
+    - { s: 5, c: 125, t: 15, v: 110 }
+    - { s: 6, c: 216, t: 18, v: 198 }
+  stem: |
+    $x$ is a number with $x + \dfrac{1}{x} = {{s}}$. Find $x^3 + \dfrac{1}{x^3}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    You don't need $x$ itself. Cube the sum, using $(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ with $a = x$ and $b = \dfrac{1}{x}$:
+    $$\left(x + \frac{1}{x}\right)^3 = x^3 + 3x + \frac{3}{x} + \frac{1}{x^3}.$$
+
+    The two middle terms are $3\left(x + \dfrac{1}{x}\right)$. So
+    $$x^3 + \frac{1}{x^3} = {{s}}^3 - 3 \times {{s}} = {{c}} - {{t}} = {{v}}.$$
+  verify: |
+    def answers(s, **k):
+        x = symbols("x")
+        r = solve(x**2 - s * x + 1, x)[0]
+        return {"a": radsimp(expand(r**3) + radsimp(1 / expand(r**3)))}
+
+- id: meth.functions.polynomials.a-squared-factor
+  title: "A Cubic with a Squared Factor"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { k: 2, K: 'x - 2', Q: 'x^2 - 4x + 4', m: '- 4', c: -4, C: 'x + 4', e: 'x^3 - 12x + 16', a: -12, b: 16 }
+    - { k: -1, K: 'x + 1', Q: 'x^2 + 2x + 1', m: '+ 2', c: 2, C: 'x - 2', e: 'x^3 - 3x - 2', a: -3, b: -2 }
+    - { k: 3, K: 'x - 3', Q: 'x^2 - 6x + 9', m: '- 6', c: -6, C: 'x + 6', e: 'x^3 - 27x + 54', a: -27, b: 54 }
+    - { k: -4, K: 'x + 4', Q: 'x^2 + 8x + 16', m: '+ 8', c: 8, C: 'x - 8', e: 'x^3 - 48x - 128', a: -48, b: -128 }
+  stem: |
+    $x^3 + ax + b$ has the factor $({{K}})^2$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $b =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    The other factor is linear and starts with $x$, so call it $x - c$:
+    $$x^3 + ax + b = ({{K}})^2(x - c) = ({{Q}})(x - c).$$
+
+    There is no $x^2$ term on the left. On the right, the $x^2$ terms are $-cx^2 {{m}}x^2$. So $-c {{m}} = 0$ and $c = {{c}}$.
+
+    Now expand:
+    $$({{Q}})({{C}}) = {{e}}.$$
+
+    So $a = {{a}}$ and $b = {{b}}$.
+  verify: |
+    def answers(k, **z):
+        x, a, b = symbols("x a b")
+        g = x**3 + a * x + b
+        s = solve([g.subs(x, k), diff(g, x).subs(x, k)], [a, b])
+        return {"a": s[a], "b": s[b]}
+
+- id: meth.functions.polynomials.three-equal-values
+  title: "Three Equal Values of a Cubic"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { p: 1, q: 2, r: 4, k: 5, k2: '5', s: 0, u: 6, a: 2, a2: '2', t: -11, m: '(-8)', n: '40', v: 85, e: '(x - 1)(x - 2)(x - 4)' }
+    - { p: -1, q: 3, r: 5, k: -4, k2: '(-4)', s: 1, u: 7, a: 3, a2: '3', t: 44, m: '16', n: '64', v: 188, e: '(x + 1)(x - 3)(x - 5)' }
+    - { p: -2, q: 1, r: 2, k: 10, k2: '10', s: 3, u: -3, a: -1, a2: '(-1)', t: 0, m: '10', n: '(-20)', v: 30, e: '(x + 2)(x - 1)(x - 2)' }
+  stem: |
+    $f$ is a cubic function with $f({{p}}) = f({{q}}) = f({{r}}) = {{k}}$ and $f({{s}}) = {{t}}$. Find $f({{u}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    You could set up four equations for four coefficients, but there is a quicker way. Look at $g(x) = f(x) - {{k}}$. It is also a cubic, and it is 0 at $x = {{p}}$, ${{q}}$ and ${{r}}$. So
+    $$f(x) - {{k}} = a{{e}}.$$
+
+    Substitute $x = {{s}}$: ${{t}} - {{k2}} = a \times {{m}}$, so $a = {{a}}$.
+
+    At $x = {{u}}$: $f({{u}}) = {{k}} + {{a2}} \times {{n}} = {{v}}$.
+  verify: |
+    def answers(p, q, r, k, s, t, u, **z):
+        x = symbols("x")
+        g = interpolate([(p, k), (q, k), (r, k), (s, t)], x)
+        return {"a": g.subs(x, u)}
+
+- id: meth.functions.polynomials.equally-spaced-solutions
+  title: "Three Equally Spaced Solutions"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590 }
+  variants:
+    - { m: 4, p: 1, q: 7, b: -12, c: 39, k: -28, e: 'x^3 - 12x^2 + 39x', M: '(x - 4)', A: '(x - 1)', B: '(x - 7)', Q: 'x^2 - 8x + 7', sub: '64 - 192 + 156' }
+    - { m: -2, p: -7, q: 3, b: 6, c: -13, k: -42, e: 'x^3 + 6x^2 - 13x', M: '(x + 2)', A: '(x + 7)', B: '(x - 3)', Q: 'x^2 + 4x - 21', sub: '-8 + 24 + 26' }
+    - { m: 3, p: -1, q: 7, b: -9, c: 11, k: 21, e: 'x^3 - 9x^2 + 11x', M: '(x - 3)', A: '(x + 1)', B: '(x - 7)', Q: 'x^2 - 6x - 7', sub: '27 - 81 + 33' }
+  stem: |
+    The three solutions of ${{e}} + k = 0$ are equally spaced on the number line. Find $k$ and the solutions.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        The three solutions
+      marks: 2
+      rating: 1590
+      answer: { type: set, key: ['{{p}}', '{{m}}', '{{q}}'] }
+  solution: |
+    Let the middle solution be $m$ and the gap be $d$. The solutions are $m - d$, $m$ and $m + d$, so the left side is
+    $$(x - m + d)(x - m)(x - m - d) = (x - m)\big((x - m)^2 - d^2\big).$$
+
+    Expanding, the $x^2$ term is $-3mx^2$. So $-3m = {{b}}$ and $m = {{m}}$.
+
+    Since $x = {{m}}$ is a solution, substitute it to find $k$:
+    $${{sub}} + k = 0, \qquad k = {{k}}.$$
+
+    Now divide out the factor ${{M}}$:
+    $${{M}}({{Q}}) = {{M}}{{A}}{{B}} = 0.$$
+
+    The solutions are ${{p}}$, ${{m}}$ and ${{q}}$.
+  verify: |
+    def answers(b, c, **z):
+        x, k = symbols("x k")
+        m = Rational(-b, 3)
+        kk = -(m**3 + b * m**2 + c * m)
+        s = sorted(roots(Poly(x**3 + b * x**2 + c * x + kk, x)))
+        assert len(s) == 3 and s[1] - s[0] == s[2] - s[1]
+        return {"a": kk, "b": s}
+
+- id: meth.functions.polynomials.adding-the-coefficients
+  title: "The Sum of the Coefficients"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1590
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { a: 1, b: -3, c: 3, n: 4, e: 'x^2 - 3x + 3', f1: 1, f2: 7, s: 1, t: 2401, v: 1201 }
+    - { a: 2, b: -1, c: 1, n: 5, e: '2x^2 - x + 1', f1: 2, f2: 4, s: 32, t: 1024, v: 528 }
+    - { a: 1, b: 2, c: -1, n: 4, e: 'x^2 + 2x - 1', f1: 2, f2: -2, s: 16, t: 16, v: 16 }
+    - { a: 1, b: -2, c: 2, n: 5, e: 'x^2 - 2x + 2', f1: 1, f2: 5, s: 1, t: 3125, v: 1563 }
+  stem: |
+    $({{e}})^{{n}}$ is expanded and like terms are collected, to give a polynomial $P(x)$.
+  parts:
+    - id: a
+      prompt: |
+        Find the sum of all the coefficients of $P(x)$, including the constant term.
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Find the sum of the coefficients of the even powers of $x$ only, including the constant term.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write $P(x) = p_0 + p_1x + p_2x^2 + \cdots$ You don't need to expand anything.
+
+    **(a)** At $x = 1$ every power of $x$ is 1, so $P(1)$ is the sum of all the coefficients:
+    $$P(1) = ({{f1}})^{{n}} = {{s}}.$$
+
+    **(b)** At $x = -1$ the even powers are 1 and the odd powers are $-1$:
+    $$P(-1) = p_0 - p_1 + p_2 - p_3 + \cdots = ({{f2}})^{{n}} = {{t}}.$$
+
+    Add this to $P(1)$. The odd coefficients cancel and the even ones appear twice:
+    $$\frac{P(1) + P(-1)}{2} = \frac{ {{s}} + {{t}} }{2} = {{v}}.$$
+  verify: |
+    def answers(a, b, c, n, **k):
+        x = symbols("x")
+        p = Poly((a * x**2 + b * x + c)**n, x)
+        return {"a": sum(p.all_coeffs()), "b": sum(v for (d,), v in p.terms() if d % 2 == 0)}
+
+- id: meth.functions.polynomials.third-point-on-a-line
+  title: "The Third Point on the Line"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1600, synthesis: 1580 }
+  variants:
+    - { b: -4, c: 3, d: 7, p: 1, q: 5, q2: '5', e: 'x^3 - 4x^2 + 3x + 7', B: '- 4', P: '- 1', Q: '- 5', r: -2 }
+    - { b: 2, c: -5, d: 1, p: 1, q: -5, q2: '(-5)', e: 'x^3 + 2x^2 - 5x + 1', B: '+ 2', P: '- 1', Q: '+ 5', r: 2 }
+    - { b: -9, c: 2, d: -6, p: 2, q: 3, q2: '3', e: 'x^3 - 9x^2 + 2x - 6', B: '- 9', P: '- 2', Q: '- 3', r: 4 }
+  stem: |
+    A line meets the graph of $y = {{e}}$ at the points where $x = {{p}}$ and $x = {{q}}$, and at one more point. Without finding the equation of the line, find the $x$-coordinate of the third point.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Let the line be $y = mx + c$. Where it meets the curve,
+    $${{e}} = mx + c, \qquad \text{so} \qquad x^3 {{B}}x^2 + (\ldots)x + (\ldots) = 0.$$
+
+    The line changes only the $x$ term and the constant. The coefficient of $x^2$ is still ${{b}}$.
+
+    If the third solution is $r$, the left side is $(x {{P}})(x {{Q}})(x - r)$. Its $x^2$ coefficient is minus the sum of the solutions:
+    $$-({{p}} + {{q2}} + r) = {{b}}, \qquad \text{so} \qquad r = {{r}}.$$
+  verify: |
+    def answers(b, c, d, p, q, **k):
+        x = symbols("x")
+        g = x**3 + b * x**2 + c * x + d
+        line = interpolate([(p, g.subs(x, p)), (q, g.subs(x, q))], x)
+        s = roots(Poly(g - line, x))
+        return {"a": [t for t in s if t not in (p, q)][0]}
+
+- id: meth.functions.polynomials.squares-of-three-zeros
+  title: "The Squares of Three Zeros"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1610
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1590 }
+  variants:
+    - { s: 4, t: -3, t2: '(-3)', c: 7, e: 'x^3 - 4x^2 - 3x + 7', v: 22 }
+    - { s: 2, t: -9, t2: '(-9)', c: 5, e: 'x^3 - 2x^2 - 9x + 5', v: 22 }
+    - { s: -3, t: -6, t2: '(-6)', c: 1, e: 'x^3 + 3x^2 - 6x + 1', v: 21 }
+  stem: |
+    The equation ${{e}} = 0$ has three real solutions $p$, $q$ and $r$. Without solving it, find $p^2 + q^2 + r^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The solutions give the factors, so
+    $${{e}} = (x - p)(x - q)(x - r).$$
+
+    Expand the right side:
+    $$x^3 - (p + q + r)x^2 + (pq + qr + rp)x - pqr.$$
+
+    Compare coefficients: $p + q + r = {{s}}$ and $pq + qr + rp = {{t}}$.
+
+    Now square the sum:
+    $$(p + q + r)^2 = p^2 + q^2 + r^2 + 2(pq + qr + rp).$$
+
+    So $p^2 + q^2 + r^2 = ({{s}})^2 - 2 \times {{t2}} = {{v}}$.
+  verify: |
+    def answers(s, t, c, **k):
+        x = symbols("x")
+        r = Poly(x**3 - s * x**2 + t * x + c, x).nroots(n=30)
+        assert all(abs(im(z)) < 1e-20 for z in r)
+        return {"a": nsimplify(sum(re(z)**2 for z in r), rational=True, tolerance=1e-15)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.functions.polynomials.cube-of-a-sum
+  title: "When Two Cubes Add to a Cube"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1710, synthesis: 1690 }
+  variants:
+    - { a1: 1, a0: -3, b1: 1, b0: -7, A: 'x - 3', B: 'x - 7', C: '2x - 10', p: '3', q: '7', r: '5' }
+    - { a1: 2, a0: -5, b1: 1, b0: 2, A: '2x - 5', B: 'x + 2', C: '3x - 3', p: '\frac{5}{2}', q: '-2', r: '1' }
+    - { a1: 1, a0: 4, b1: 3, b0: -6, A: 'x + 4', B: '3x - 6', C: '4x - 2', p: '-4', q: '2', r: '\frac{1}{2}' }
+  stem: |
+    Solve $({{A}})^3 + ({{B}})^3 = ({{C}})^3$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}', '{{r}}'] }
+  solution: |
+    Look at the brackets before expanding: $({{A}}) + ({{B}}) = {{C}}$. So with $a = {{A}}$ and $b = {{B}}$, the equation is
+    $$a^3 + b^3 = (a + b)^3.$$
+
+    Expand the right side:
+    $$a^3 + b^3 = a^3 + 3a^2b + 3ab^2 + b^3, \qquad \text{so} \qquad 3ab(a + b) = 0.$$
+
+    One of the three factors must be 0.
+
+    - ${{A}} = 0$ gives $x = {{p}}$.
+    - ${{B}} = 0$ gives $x = {{q}}$.
+    - ${{C}} = 0$ gives $x = {{r}}$.
+  verify: |
+    def answers(a1, a0, b1, b0, **k):
+        x = symbols("x")
+        g = expand((a1 * x + a0)**3 + (b1 * x + b0)**3 - ((a1 + b1) * x + a0 + b0)**3)
+        return {"a": list(roots(Poly(g, x)))}
+
+- id: meth.functions.polynomials.impossible-integer-values
+  title: "Values an Integer Polynomial Cannot Take"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1720, clarity: 1680 }
+  stem: |
+    $P(x) = ax^3 + bx^2 + cx + d$, where $a$, $b$, $c$ and $d$ are integers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that for any two different integers $m$ and $n$, $m - n$ divides $P(m) - P(n)$.
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: subtract, description: "Subtracts and groups the terms by power (e.g. a(m³ − n³) + b(m² − n²) + c(m − n))", points: 1, dimension: reasoning }
+          - { id: factor, description: "Shows that each group has the factor m − n, including m³ − n³ = (m − n)(m² + mn + n²)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof, saying why the other factor is an integer", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Can $P(2) = 5$ and $P(9) = 20$? Can $P(k)$, $P(k + 2)$ and $P(k + 4)$ be 1, 2 and 3 in some order? Explain.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: first, description: "Shows that the first is impossible, because 7 doesn't divide 15", points: 1, dimension: reasoning }
+          - { id: second, description: "Shows that the second is impossible, because two values with inputs 2 or 4 apart would differ by 1, which 2 doesn't divide", points: 1, dimension: clarity }
+    - id: c
+      prompt: |
+        $P(x) = 1$ for three different integers $x$. Prove that there is no integer $n$ with $P(n) = 2$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: form, description: "Writes P(x) − 1 = a(x − p)(x − q)(x − r), or uses (a) to show that n − p, n − q and n − r all divide 1", points: 1, dimension: reasoning }
+          - { id: one, description: "Deduces that each of the three differences is 1 or −1", points: 1, dimension: reasoning }
+          - { id: clash, description: "Completes the contradiction: three different numbers can't all be 1 or −1", points: 1, dimension: proof }
+  solution: |
+    **(a)** The constant $d$ cancels, so
+    $$P(m) - P(n) = a(m^3 - n^3) + b(m^2 - n^2) + c(m - n).$$
+
+    Every bracket has the factor $m - n$: $m^2 - n^2 = (m - n)(m + n)$ and $m^3 - n^3 = (m - n)(m^2 + mn + n^2)$. So
+    $$P(m) - P(n) = (m - n)\big(a(m^2 + mn + n^2) + b(m + n) + c\big).$$
+
+    The last bracket is built from integers by adding and multiplying, so it is an integer. Therefore $m - n$ divides $P(m) - P(n)$.
+
+    **(b)** Neither is possible.
+
+    - $9 - 2 = 7$ would have to divide $20 - 5 = 15$, and it doesn't.
+    - Two of the three values, 1 and 2, differ by 1. Their inputs differ by 2 or 4, and neither of these divides 1.
+
+    **(c)** Let $P(p) = P(q) = P(r) = 1$, where $p$, $q$ and $r$ are different integers, and suppose $P(n) = 2$ for some integer $n$. By (a), $n - p$ divides $P(n) - P(p) = 1$. So $n - p$ is 1 or $-1$. The same is true of $n - q$ and $n - r$.
+
+    But $p$, $q$ and $r$ are different, so $n - p$, $n - q$ and $n - r$ are three different numbers. They can't all be chosen from just 1 and $-1$. This is a contradiction, so there is no such $n$.
+
+- id: meth.functions.polynomials.every-cubic-has-a-center
+  title: "Every Cubic Has a Center"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1730, clarity: 1690 }
+  stem: |
+    $f(x) = ax^3 + bx^2 + cx + d$ with $a \ne 0$. Prove that there is a number $h$ so that turning the graph of $y = f(x)$ through $180°$ about the point $(h, f(h))$ leaves it unchanged, and find $h$ in terms of $a$ and $b$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: translate, description: "Turns the symmetry into algebra (e.g. f(h + t) + f(h − t) = 2f(h) for every t)", points: 1, dimension: proof }
+          - { id: expand, description: "Expands f(h + t) + f(h − t), with the odd powers of t cancelling", points: 1, dimension: reasoning }
+          - { id: condition, description: "Finds the condition for the t² terms to disappear, 3ah + b = 0", points: 1, dimension: reasoning }
+          - { id: value, description: "Gives h = −b/(3a), using a ≠ 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains clearly why the condition for every t proves the symmetry", points: 1, dimension: clarity }
+  solution: |
+    Turning a point through $180°$ about $(h, f(h))$ sends it the same distance to the other side. A point $t$ units right of the center and $u$ units above it goes to $t$ units left and $u$ units below. So the graph is unchanged exactly when, for every $t$,
+    $$f(h + t) - f(h) = f(h) - f(h - t), \qquad \text{that is,} \qquad f(h + t) + f(h - t) = 2f(h).$$
+
+    Work out the left side one power at a time.
+
+    - $(h + t)^3 + (h - t)^3 = 2h^3 + 6ht^2$
+    - $(h + t)^2 + (h - t)^2 = 2h^2 + 2t^2$
+    - $(h + t) + (h - t) = 2h$
+
+    So
+    $$\begin{aligned} f(h + t) + f(h - t) &= a(2h^3 + 6ht^2) + b(2h^2 + 2t^2) + 2ch + 2d \\ &= 2f(h) + 2t^2(3ah + b). \end{aligned}$$
+
+    This equals $2f(h)$ for every $t$ exactly when $3ah + b = 0$. Since $a \ne 0$, we can choose
+    $$h = -\frac{b}{3a}.$$
+
+    With this $h$, the condition holds for every $t$, so turning the graph through $180°$ about $(h, f(h))$ leaves it unchanged.
+
+- id: meth.functions.polynomials.two-cube-roots
+  title: "Two Ugly Cube Roots with a Simple Sum"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1760
+  responseSkills: { calculation: 1700, reasoning: 1760, synthesis: 1740 }
+  variants:
+    - { m: 5, h: 2, hh: 4, H: 4, c: 1, p: 1, q: 3, v: 1, Q: 's^2 + s + 4', D: -15 }
+    - { m: 50, h: 7, hh: 49, H: 14, c: 1, p: 1, q: 3, v: 2, Q: 's^2 + 2s + 7', D: -24 }
+    - { m: 108, h: 10, hh: 100, H: 20, c: 8, p: 2, q: 6, v: 2, Q: 's^2 + 2s + 10', D: -36 }
+  stem: |
+    Find the exact value of $\sqrt[3]{\sqrt{ {{m}} } + {{h}}} - \sqrt[3]{\sqrt{ {{m}} } - {{h}}}$, given that it is a rational number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Let $a = \sqrt[3]{\sqrt{ {{m}} } + {{h}}}$ and $b = \sqrt[3]{\sqrt{ {{m}} } - {{h}}}$, and let $s = a - b$ be the value we want. Two combinations of $a$ and $b$ are simple.
+
+    - $a^3 - b^3 = (\sqrt{ {{m}} } + {{h}}) - (\sqrt{ {{m}} } - {{h}}) = {{H}}$
+    - $a^3b^3 = (\sqrt{ {{m}} } + {{h}})(\sqrt{ {{m}} } - {{h}}) = {{m}} - {{hh}} = {{c}}$, so $ab = {{p}}$
+
+    Now cube $s$:
+    $$(a - b)^3 = a^3 - 3a^2b + 3ab^2 - b^3 = (a^3 - b^3) - 3ab(a - b).$$
+
+    So
+    $$s^3 = {{H}} - {{q}}s, \qquad s^3 + {{q}}s - {{H}} = 0.$$
+
+    Try the integers that divide {{H}}. $s = {{v}}$ works, so $s - {{v}}$ is a factor:
+    $$(s - {{v}})({{Q}}) = 0.$$
+
+    The quadratic has discriminant ${{D}}$, which is negative, so it gives no real solutions. The value is exactly {{v}}.
+  verify: |
+    def answers(m, h, **k):
+        s = symbols("s", real=True)
+        val = cbrt(sqrt(m) + h) - cbrt(sqrt(m) - h)
+        r = nsimplify(N(val, 40), rational=True, tolerance=Rational(1, 10**20))
+        p = integer_nthroot(m - h * h, 3)[0]
+        assert r**3 + 3 * p * r - 2 * h == 0
+        return {"a": r}
