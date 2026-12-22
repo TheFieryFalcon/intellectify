@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 14:22 UTC
+Claim: 2026-12-22 14:24 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
