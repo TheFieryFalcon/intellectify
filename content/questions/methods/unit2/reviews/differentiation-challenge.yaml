@@ -48,71 +48,50 @@
         gap = max(car(Rational(k, 10)) - truck(Rational(k, 10)) for k in range(0, 121))
         return {"a": [truck(10), car(7)], "b": gap}
 
-- id: meth.differentiation.ch.gradients-at-three-zeros
-  title: "The Gradients at the Three Zeros of a Cubic"
+- id: meth.differentiation.ch.too-close-to-change
+  title: "Too Close to Change"
   pool: challenge
-  skills: { primary: meth.differentiation.first-principles, secondary: [meth.functions.polynomials] }
+  skills: { primary: meth.differentiation.first-principles, secondary: [meth.differentiation.rates-of-change] }
   subsection: "Limits of difference quotients"
   rating: 1620
-  responseSkills: { calculation: 1450, reasoning: 1610, proof: 1610, synthesis: 1610 }
+  responseSkills: { calculation: 1530, reasoning: 1610, proof: 1610, synthesis: 1600 }
   stem: |
-    Let $f(x) = k(x - a)(x - b)(x - c)$, where $k \ne 0$ and $a$, $b$ and $c$ are three different numbers.
+    A function $f$ is defined for every real number. For all real numbers $a$ and $b$, the distance between $f(a)$ and $f(b)$ is at most $(a - b)^2$.
+
+    You may use this fact: if the derivative of a function is 0 at every point, then the function is a constant.
   parts:
     - id: a
-      prompt: Use the definition of the derivative to prove that $f'(a) = k(a - b)(a - c)$.
-      marks: 2
-      rating: 1530
-      rubric:
-        criteria:
-          - { id: quotient, description: "Uses f(a) = 0 to simplify the difference quotient at x = a (e.g. to k(a + h − b)(a + h − c))", points: 1, dimension: reasoning }
-          - { id: limit, description: "Takes the limit to reach the result", points: 1, dimension: proof }
-    - id: b
-      prompt: |
-        Prove that $\dfrac{1}{f'(a)} + \dfrac{1}{f'(b)} + \dfrac{1}{f'(c)} = 0$.
-      marks: 3
+      prompt: Prove that $f$ is a constant.
+      marks: 4
       rating: 1620
       rubric:
         criteria:
-          - { id: others, description: "Finds f′(b) and f′(c) in the same way", points: 1, dimension: reasoning }
-          - { id: combine, description: "Writes the three fractions with a common denominator, with correct signs", points: 1, dimension: reasoning }
-          - { id: zero, description: "Shows that the numerator is 0 and concludes", points: 1, dimension: proof }
-    - id: c
-      prompt: The graph of a cubic has gradients of 3 and 6 at two of its three zeros. What is its gradient at the other zero?
-      rating: 1450
-      answer: { type: numeric, key: '-2' }
+          - { id: quotient, description: "Applies the condition to the difference quotient of f (e.g. with a = x + h and b = x)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Shows that the size of the difference quotient is at most the size of h", points: 1, dimension: reasoning }
+          - { id: limit, description: "Takes the limit to show that f′(x) = 0 for every x", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the fact to conclude that f is a constant", points: 1, dimension: proof }
+    - id: b
+      prompt: Given also that $f(0) = 7$, find $f(100)$.
+      rating: 1540
+      answer: { type: numeric, key: '7' }
   solution: |
-    **(a)** Since $f(a) = 0$, for $h \ne 0$
-    $$\frac{f(a + h) - f(a)}{h} = \frac{k \times h \times (a + h - b)(a + h - c)}{h} = k(a + h - b)(a + h - c).$$
+    **(a)** The condition alone lets $f(100)$ be very far from $f(0)$, up to $100^2$ away. It only says something strong about numbers that are close together, so look at a small step $h \ne 0$ from any point $x$.
 
-    As $h \to 0$, this approaches $k(a - b)(a - c)$. So $f'(a) = k(a - b)(a - c)$.
+    With $a = x + h$ and $b = x$, the distance between $f(x + h)$ and $f(x)$ is at most $h^2$. So
+    $$-h^2 \le f(x + h) - f(x) \le h^2.$$
 
-    **(b)** The three zeros play the same part in $f$, so in the same way
-    $$f'(b) = k(b - a)(b - c), \qquad f'(c) = k(c - a)(c - b).$$
+    Divide by $h$. If $h$ is negative the inequalities turn around, but in both cases the difference quotient
+    $$\frac{f(x + h) - f(x)}{h}$$
+    is between $-h$ and $h$. As $h \to 0$, both of these approach 0. The quotient is trapped between them, so it approaches 0 as well. So $f'(x) = 0$.
 
-    None of these is 0, because the zeros are all different. Use $k(a - b)(b - c)(a - c)$ as a common denominator. Changing the order in a bracket changes its sign, so
+    This is true for every $x$, so by the fact, $f$ is a constant.
 
-    - $\dfrac{1}{f'(a)} = \dfrac{b - c}{k(a - b)(b - c)(a - c)}$;
-    - $\dfrac{1}{f'(b)} = \dfrac{-(a - c)}{k(a - b)(b - c)(a - c)}$;
-    - $\dfrac{1}{f'(c)} = \dfrac{a - b}{k(a - b)(b - c)(a - c)}$, because $(c - a)(c - b) = (a - c)(b - c)$.
-
-    The numerators add to $(b - c) - (a - c) + (a - b) = 0$. So the three fractions add to 0.
-
-    **(c)** If the third gradient is $g$, then $\dfrac{1}{3} + \dfrac{1}{6} + \dfrac{1}{g} = 0$. So $\dfrac{1}{g} = -\dfrac{1}{2}$ and $g = -2$.
+    **(b)** $f$ is a constant and $f(0) = 7$, so $f(100) = 7$.
   verify: |
     def answers():
-        x, k, u, v = symbols("x k u v")
-        # zeros 0, u, u + v: differentiate the expanded cubic and match two of its gradients
-        f = expand(k*x*(x - u)*(x - u - v))
-        g = [factor(diff(f, x).subs(x, r)) for r in (0, u, u + v)]
-        assert simplify(1/g[0] + 1/g[1] + 1/g[2]) == 0
-        found = set()
-        for i, j, m in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
-            for s in solve([(g[i] - 3).subs(u, 1), (g[j] - 6).subs(u, 1)], [k, v], dict=True):
-                w = s[v]
-                if w.is_real and w != 0 and w != -1:
-                    found.add(simplify(g[m].subs(u, 1).subs(s)))
-        assert len(found) == 1
-        return {"c": found.pop()}
+        # split 0 to 100 into n equal steps: f changes by at most n*(100/n)^2, which approaches 0
+        n = symbols("n", positive=True)
+        return {"b": 7 + limit(n*(100/n)**2, n, oo)}
 
 - id: meth.differentiation.ch.where-to-put-the-bus-stop
   title: "Where to Put the Bus Stop"
@@ -167,67 +146,49 @@
         X = [Rational(k, 20) for k in range(0, 261)]
         return {"a": min(X, key=lambda x: sum((x - p)**2 for p in H)), "b": min(X, key=lambda x: sum(abs(x - p) for p in H))}
 
-- id: meth.differentiation.ch.square-roots-by-tangents
-  title: "Finding Square Roots With Tangents"
+- id: meth.differentiation.ch.greatest-product-of-parts
+  title: "Splitting 50 to Get the Greatest Product"
   pool: challenge
-  skills: { primary: meth.differentiation.tangents, secondary: [meth.exponentials.index-laws] }
-  subsection: "Where a tangent meets the axes"
+  skills: { primary: meth.differentiation.optimization, secondary: [meth.exponentials.index-laws] }
+  subsection: "Finding the optimum"
   rating: 1670
-  responseSkills: { calculation: 1420, reasoning: 1660, proof: 1660, synthesis: 1650 }
+  responseSkills: { calculation: 1590, reasoning: 1660, proof: 1660, synthesis: 1650 }
   stem: |
-    Let $N$ be a positive number. The curve $y = x^2 - N$ crosses the positive $x$-axis at $\sqrt{N}$. Suppose that $a > 0$ is an estimate of $\sqrt{N}$. The tangent to the curve at $x = a$ meets the $x$-axis at $x = b$, and $b$ is used as the next estimate.
+    Write 50 as a sum of positive whole numbers, using as many numbers as you like and repeating them if you like. Then multiply the numbers together. For example, $50 = 20 + 20 + 10$ gives $4000$.
   parts:
     - id: a
-      prompt: |
-        Prove that $b = \dfrac{1}{2}\left(a + \dfrac{N}{a}\right)$.
-      marks: 2
-      rating: 1420
-      rubric:
-        criteria:
-          - { id: tangent, description: "Finds the tangent at x = a, with gradient 2a (or uses this gradient between the two points)", points: 1, dimension: reasoning }
-          - { id: solve, description: "Sets y = 0 and rearranges to reach the result", points: 1, dimension: proof }
+      prompt: The greatest possible product can be written as $2^a \times 3^b$. Find $a$ and $b$, in that order.
+      rating: 1620
+      answer: { type: list, key: ['1', '16'] }
     - id: b
-      prompt: Start with 3 as an estimate of $\sqrt{10}$, and do this twice. Give the second new estimate as an exact fraction.
-      rating: 1410
-      answer: { type: numeric, key: '\frac{721}{228}', form: [exact] }
-    - id: c
-      prompt: |
-        Now let $N \ge 1$, and let $k$ be a positive whole number. Prove that if $a$ is within $10^{-k}$ of $\sqrt{N}$, then $b$ is within $10^{-2k}$ of $\sqrt{N}$.
-      marks: 4
+      prompt: Prove that no other sum gives a greater product.
+      marks: 5
       rating: 1670
       rubric:
         criteria:
-          - { id: error, description: "Finds the new error in terms of the old one (e.g. b − √N = (a − √N)²/(2a))", points: 2, dimension: reasoning }
-          - { id: below, description: "Shows that the number divided by is at least 1 (e.g. a ≥ 0.9, so 2a > 1)", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Squares the bound on the old error and concludes", points: 1, dimension: proof }
+          - { id: large, description: "Shows that a part of 5 or more can be split to give a greater product", points: 1, dimension: reasoning }
+          - { id: small, description: "Shows that a part of 1 can be joined to another part to give a greater product", points: 1, dimension: reasoning }
+          - { id: threes, description: "Shows that a 4 can be replaced with two 2s, and that three 2s should be replaced with two 3s", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Shows that only one sum of 2s and 3s is left (apart from using 4), and that a greatest product exists", points: 1, dimension: proof }
   solution: |
-    **(a)** The gradient at $x = a$ is $2a$, and the height is $a^2 - N$. The tangent is $y = (a^2 - N) + 2a(x - a)$. At $(b, 0)$,
-    $$2a(b - a) = N - a^2, \qquad b = a + \frac{N - a^2}{2a} = a + \frac{N}{2a} - \frac{a}{2} = \frac{1}{2}\left(a + \frac{N}{a}\right).$$
+    There are only finitely many ways to write 50 as a sum like this, so one of the products is the greatest. Look at which parts a best sum can have.
 
-    **(b)** The first new estimate is $\dfrac{1}{2}\left(3 + \dfrac{10}{3}\right) = \dfrac{19}{6}$. The second is
-    $$\frac{1}{2}\left(\frac{19}{6} + \frac{60}{19}\right) = \frac{1}{2} \times \frac{361 + 360}{114} = \frac{721}{228}.$$
+    - **No part is 5 or more.** If a part is $n \ge 5$, split it into $3$ and $n - 3$. The sum stays the same, but the product changes from $n$ to $3(n - 3) = 3n - 9$. This is greater than $n$, because $2n > 9$.
+    - **No part is 1.** Join a 1 to any other part $m$. The product changes from $1 \times m$ to $m + 1$, which is greater.
+    - **A 4 can be replaced with $2 + 2$,** because $2 \times 2 = 4$. The product doesn't change. So there is a best sum that uses only 2s and 3s.
+    - **At most two 2s.** Three 2s add to 6, and so do two 3s. But $2^3 = 8 < 9 = 3^2$. So if there were three 2s, replacing them would give a greater product.
 
-    This is $3.162280\ldots$, while $\sqrt{10} = 3.162277\ldots$
+    So there is a best sum with zero, one or two 2s, and the rest 3s. The 3s must add to 50, 48 or 46. Only 48 is a multiple of 3. So the best sum has one 2 and sixteen 3s, and the greatest product is $2^1 \times 3^{16}$.
 
-    **(c)** Compare $b$ with $\sqrt{N}$:
-    $$b - \sqrt{N} = \frac{a^2 + N}{2a} - \sqrt{N} = \frac{a^2 - 2a\sqrt{N} + N}{2a} = \frac{\left(a - \sqrt{N}\right)^2}{2a}.$$
-
-    So the new error is the *square* of the old error, divided by $2a$.
-
-    We are told that $a$ is within $10^{-k}$ of $\sqrt{N}$. So $\left(a - \sqrt{N}\right)^2 \le \left(10^{-k}\right)^2 = 10^{-2k}$.
-
-    Also, $\sqrt{N} \ge 1$ and $10^{-k} \le 0.1$, so $a \ge 0.9$ and $2a \ge 1.8 > 1$. Dividing by $2a$ makes the error smaller still. So
-    $$0 \le b - \sqrt{N} \le 10^{-2k}.$$
-
-    Each step roughly doubles the number of correct decimal places.
+    So $a = 1$ and $b = 16$, and no other sum gives a greater product.
   verify: |
     def answers():
-        x = symbols("x")
-        f = x**2 - 10
-        e = Integer(3)
-        for _ in range(2):
-            e = solve(f.subs(x, e) + diff(f, x).subs(x, e)*(x - e), x)[0]
-        return {"b": e}
+        best = [1] + [0]*50
+        for n in range(1, 51):
+            best[n] = max(k*best[n - k] for k in range(1, n + 1))
+        f = factorint(best[50])
+        assert set(f) == {2, 3}
+        return {"a": [f[2], f[3]]}
 
 - id: meth.differentiation.ch.tangent-aimed-at-a-zero
   title: "A Tangent Aimed at the Third Zero"
@@ -620,62 +581,53 @@
         assert len(s) == 2 and d.subs(k, (s[0] + s[1])/2) > 0 and d.subs(k, s[1] + 1) < 0 and d.subs(k, s[0] - 1) < 0
         return {"a": Interval.open(s[0], s[1])}
 
-- id: meth.differentiation.ch.smooth-lift
-  title: "The Fastest Smooth Ride in a Lift"
+- id: meth.differentiation.ch.mixing-with-the-derivative
+  title: "Mixing a Polynomial With Its Derivative"
   pool: challenge
-  skills: { primary: meth.differentiation.motion, secondary: [meth.differentiation.antiderivatives, meth.differentiation.derivative-meaning] }
-  subsection: "Velocity as a derivative"
+  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.functions.polynomials, meth.differentiation.polynomial-derivatives] }
+  subsection: "Sketching polynomials"
   rating: 1840
-  responseSkills: { calculation: 1600, reasoning: 1830, proof: 1830, synthesis: 1830 }
+  responseSkills: { reasoning: 1830, proof: 1830, synthesis: 1830 }
   stem: |
-    A lift starts from rest at one floor and stops at another floor, $d$ meters higher, after $T$ seconds. After $t$ seconds it is $s(t)$ meters above the first floor, and its velocity is $s'(t) = v(t)$.
+    $p(x)$ is a polynomial of degree $n \ge 2$ with $n$ different real zeros. So its graph crosses the $x$-axis $n$ times, and you may use that $p'(x)$ isn't 0 at any of these points. The coefficient of $x^n$ is positive.
 
-    To keep the ride smooth, the velocity can't change too fast: over any $h$ seconds, it changes by at most $kh$ m/s, where $k$ is a positive constant.
-
-    You may use this fact: if $f'(t) \ge 0$ at every moment of a time interval, then $f$ is at least as large at the end of the interval as at the start.
+    Let $q(x) = p(x) + kp'(x)$, where $k$ is a constant and $k \ne 0$.
   parts:
     - id: a
-      prompt: |
-        Prove that $d \le \dfrac{kT^2}{4}$.
-      marks: 6
+      prompt: Prove that $q(x)$ has a zero between every two neighboring zeros of $p(x)$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: values, description: "Finds that q equals kp′ at each zero of p", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows that p′ has opposite signs at neighboring zeros of p", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the graph of q crosses the axis between them", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $q(x)$ also has $n$ different real zeros, whatever $k$ is.
+      marks: 4
       rating: 1840
       rubric:
         criteria:
-          - { id: start, description: "Deduces v(t) ≤ kt from the lift starting at rest", points: 1, dimension: reasoning }
-          - { id: end, description: "Deduces v(t) ≤ k(T − t) from the lift stopping at time T", points: 1, dimension: reasoning }
-          - { id: antiderivative, description: "Builds a function whose derivative is kt − v(t) (e.g. kt²/2 − s(t)), and applies the fact to it", points: 2, dimension: reasoning }
-          - { id: halves, description: "Uses each bound for the half of the trip where it is the smaller one", points: 1, dimension: proof }
-          - { id: conclude, description: "Adds the two halves to reach the result", points: 1, dimension: proof }
-    - id: b
-      prompt: For $k = 1.2$, the shortest possible time to go up 30 meters
-      rating: 1600
-      answer: { type: numeric, key: '10', unit: s }
+          - { id: count, description: "Counts n − 1 zeros from part (a), so one more is needed", points: 1, dimension: reasoning }
+          - { id: ends, description: "Uses that q and p have the same leading term, so the same end behavior", points: 1, dimension: reasoning }
+          - { id: outside, description: "Finds another zero outside the zeros of p, to the right for k < 0 and to the left for k > 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deals with both signs of k and concludes", points: 1, dimension: proof }
   solution: |
-    **(a)** The velocity is 0 at $t = 0$ and at $t = T$. It can change by at most $kt$ in the first $t$ seconds, and by at most $k(T - t)$ in the last $T - t$ seconds. So at every moment
-    $$v(t) \le kt \qquad \text{and} \qquad v(t) \le k(T - t).$$
+    **(a)** Let $a < b$ be neighboring zeros of $p$. Since $p(a) = p(b) = 0$,
+    $$q(a) = kp'(a) \qquad \text{and} \qquad q(b) = kp'(b).$$
 
-    The first is the smaller limit in the first half of the trip, and the second is the smaller one in the second half.
+    Between $a$ and $b$ the graph of $p$ stays on one side of the axis. If it is above the axis there, it goes up through $a$ and down through $b$, so $p'(a) > 0$ and $p'(b) < 0$. If it is below the axis, the signs are the other way around. In both cases $p'(a)$ and $p'(b)$ have opposite signs, and so do $q(a)$ and $q(b)$.
 
-    **The first half.** Let $f(t) = \dfrac{kt^2}{2} - s(t)$. Its derivative is $kt - v(t) \ge 0$. By the fact, $f\left(\dfrac{T}{2}\right) \ge f(0) = 0$. So
-    $$s\left(\frac{T}{2}\right) \le \frac{k}{2} \times \frac{T^2}{4} = \frac{kT^2}{8}.$$
+    The graph of $q$ has no jumps. It is on opposite sides of the axis at $a$ and at $b$, so it crosses the axis between them.
 
-    **The second half.** An antiderivative of $k(T - t)$ is $kTt - \dfrac{kt^2}{2}$. Let $g(t) = kTt - \dfrac{kt^2}{2} - s(t)$. Its derivative is $k(T - t) - v(t) \ge 0$. So $g(T) \ge g\left(\dfrac{T}{2}\right)$:
-    $$\frac{kT^2}{2} - s(T) \ge \frac{kT^2}{2} - \frac{kT^2}{8} - s\left(\frac{T}{2}\right).$$
-    So $s(T) - s\left(\dfrac{T}{2}\right) \le \dfrac{kT^2}{8}$.
+    **(b)** Let the zeros of $p$ be $x_1 < x_2 < \cdots < x_n$. They have $n - 1$ gaps between them, so (a) gives $n - 1$ different zeros of $q$. We need one more, outside these gaps.
 
-    **Together,**
-    $$d = s(T) \le \frac{kT^2}{8} + \frac{kT^2}{8} = \frac{kT^2}{4}.$$
+    $p'$ has a lower degree than $p$, so $q$ has the same leading term as $p$. So far to the left, and far to the right, $q$ has the same sign as $p$.
 
-    **(b)** By (a), $30 \le \dfrac{1.2T^2}{4} = 0.3T^2$, so $T^2 \ge 100$ and $T \ge 10$.
+    - **If $k < 0$,** look to the right of $x_n$. The leading coefficient is positive, so $p$ is positive there. So its graph goes up through $x_n$, and $p'(x_n) > 0$. Then $q(x_n) = kp'(x_n) < 0$. But $q$ is positive far to the right. So $q$ has a zero greater than $x_n$.
+    - **If $k > 0$,** look to the left of $x_1$. If $p$ is positive there, its graph goes down through $x_1$, so $p'(x_1) < 0$ and $q(x_1) < 0$. But $q$ is positive far to the left. If $p$ is negative there, all these signs are reversed. In both cases $q$ has opposite signs at $x_1$ and far to the left, so it has a zero less than $x_1$.
 
-    A time of 10 s is possible. The velocity can go up steadily by 1.2 m/s each second for 5 s, to 6 m/s, and then come down in the same way. By symmetry, the average velocity is 3 m/s, so the lift goes up $3 \times 10 = 30$ m. The shortest time is 10 s.
-  verify: |
-    def answers():
-        t, T = symbols("t T", positive=True)
-        k = Rational(6, 5)
-        # fastest ride: speed up for half the time, slow down for the other half
-        d = integrate(k*t, (t, 0, T/2)) + integrate(k*(T - t), (t, T/2, T))
-        return {"b": solve(d - 30, T)[0]}
+    So $q$ has $n$ different real zeros. It has degree $n$, so it can't have any more.
 
 - id: meth.differentiation.ch.integers-in-a-circle
   title: "Three Integers That Can't Go Around"

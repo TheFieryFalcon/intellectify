@@ -1,0 +1,1171 @@
+# Calculus with ln x (4.1.11 to 4.1.13): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.ln-calculus.differentiate-with-a-power
+  title: "Differentiating ln x and a Power Together"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { y: '5\ln x + x^2', d: '\frac{5}{x} + 2x', A: 5, B: 1, n: 2 }
+    - { y: 'x^3 - 2\ln x', d: '3x^2 - \frac{2}{x}', A: -2, B: 1, n: 3 }
+    - { y: '7\ln x - 4x', d: '\frac{7}{x} - 4', A: 7, B: -4, n: 1 }
+  stem: |
+    Differentiate $y = {{y}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{d}}', vars: { x: { domain: [0.5, 5] } } }
+  solution: |
+    The derivative of $\ln x$ is $\dfrac{1}{x}$. Differentiate term by term: $\dfrac{dy}{dx} = {{d}}$.
+  verify: |
+    def answers(A, B, n, **rest):
+        x = symbols("x", positive=True)
+        return {"a": diff(A*log(x) + B*x**n, x)}
+
+- id: meth.logarithms.ln-calculus.number-over-x
+  title: "Integrating a Number Over x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { f: '\frac{6}{x}', a: '6', k: '6\ln x' }
+    - { f: '\frac{1}{4x}', a: '1/4', k: '\frac{1}{4}\ln x' }
+    - { f: '-\frac{3}{x}', a: '-3', k: '-3\ln x' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$, where $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.5, 6] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    An antiderivative of $\dfrac{1}{x}$ is $\ln x$, and a constant multiple stays in front:
+    $$\int {{f}}\,dx = {{k}} + c.$$
+  verify: |
+    def answers(a, **rest):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        return {"a": integrate(Rational(a)/x, x).replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.ln-of-a-linear
+  title: "The Derivative of ln of a Linear Expression"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { u: '3x + 2', a: 3, b: 2 }
+    - { u: '5x - 1', a: 5, b: -1 }
+    - { u: '9 - 2x', a: -2, b: 9 }
+  stem: |
+    Differentiate $y = \ln({{u}})$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '\frac{ {{a}} }{ {{u}} }', vars: { x: { domain: [0.5, 4] } } }
+  solution: |
+    The derivative of $\ln f(x)$ is $\dfrac{f'(x)}{f(x)}$. Here the inside is ${{u}}$, with derivative ${{a}}$. So $\dfrac{dy}{dx} = \dfrac{ {{a}} }{ {{u}} }$.
+  verify: |
+    def answers(u, a, b):
+        x = symbols("x", real=True)
+        return {"a": diff(log(a*x + b), x)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.ln-calculus.product-at-e
+  title: "The Gradient of a Product at x = e"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { n: 2, m: 1, d: '2x\ln x + x', s: '2e + e', k: '3e' }
+    - { n: 3, m: 2, d: '3x^2\ln x + x^2', s: '3e^2 + e^2', k: '4e^2' }
+    - { n: 5, m: 4, d: '5x^4\ln x + x^4', s: '5e^4 + e^4', k: '6e^4' }
+  stem: |
+    Find the exact gradient of $y = x^{{n}}\ln x$ at $x = e$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    By the product rule, with $u = x^{{n}}$ and $v = \ln x$,
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    At $x = e$, $\ln x = 1$, so the gradient is ${{s}} = {{k}}$.
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x", positive=True)
+        return {"a": simplify(diff(x**n*log(x), x).subs(x, E))}
+
+- id: meth.logarithms.ln-calculus.ln-of-a-quadratic
+  title: "The Gradient of ln of a Quadratic"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { f: 'x^2 + 1', b: 0, c: 1, p: 2, d: '2x', k: '\frac{4}{5}' }
+    - { f: 'x^2 + 3x + 5', b: 3, c: 5, p: 1, d: '2x + 3', k: '\frac{5}{9}' }
+    - { f: 'x^2 - 4x + 7', b: -4, c: 7, p: 4, d: '2x - 4', k: '\frac{4}{7}' }
+  stem: |
+    Find the gradient of $y = \ln({{f}})$ at $x = {{p}}$, as an exact value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The derivative of the inside goes over the inside: $\dfrac{dy}{dx} = \dfrac{ {{d}} }{ {{f}} }$. At $x = {{p}}$ this is ${{k}}$.
+  verify: |
+    def answers(b, c, p, **rest):
+        x = symbols("x", real=True)
+        return {"a": diff(log(x**2 + b*x + c), x).subs(x, p)}
+
+- id: meth.logarithms.ln-calculus.laws-make-it-short
+  title: "Laws First, Then Differentiate"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { y: '\ln(5x^3)', s: '\ln 5 + 3\ln x', k: '\frac{3}{x}', f: '5*x**3' }
+    - { y: '\ln \frac{7}{x^2}', s: '\ln 7 - 2\ln x', k: '-\frac{2}{x}', f: '7/x**2' }
+    - { y: '\ln(2\sqrt{x})', s: '\ln 2 + \frac{1}{2}\ln x', k: '\frac{1}{2x}', f: '2*sqrt(x)' }
+  stem: |
+    Differentiate $y = {{y}}$ for $x > 0$, and simplify your answer.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0.5, 5] } } }
+  solution: |
+    By the laws of logarithms, $y = {{s}}$. The first term is a constant, so $\dfrac{dy}{dx} = {{k}}$.
+  verify: |
+    def answers(y, s, k, f):
+        x = symbols("x", positive=True)
+        return {"a": simplify(diff(log(sympify(f, locals={"x": x}), evaluate=False), x))}
+
+- id: meth.logarithms.ln-calculus.definite-one-over-x
+  title: "A Definite Integral That Tidies Up"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { A: 3, a: 2, b: 10, r: 5 }
+    - { A: 4, a: 5, b: 15, r: 3 }
+    - { A: 2, a: 3, b: 21, r: 7 }
+  stem: |
+    $\displaystyle\int_{ {{a}} }^{ {{b}} } \frac{ {{A}} }{x}\,dx = {{A}}\ln k$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    $$\int_{ {{a}} }^{ {{b}} } \frac{ {{A}} }{x}\,dx = \Big[{{A}}\ln x\Big]_{ {{a}} }^{ {{b}} } = {{A}}\ln {{b}} - {{A}}\ln {{a}} = {{A}}\ln \frac{ {{b}} }{ {{a}} } = {{A}}\ln {{r}}.$$
+    So $k = {{r}}$.
+  verify: |
+    def answers(A, a, b, r):
+        x = symbols("x", positive=True)
+        return {"a": simplify(exp(integrate(A/x, (x, a, b))/A))}
+
+- id: meth.logarithms.ln-calculus.top-is-the-derivative
+  title: "When the Top Is the Derivative of the Bottom"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { t: '2x', b: 'x^2 + 5', T: '2*x', B: 'x**2 + 5' }
+    - { t: 'e^x', b: 'e^x + 4', T: 'exp(x)', B: 'exp(x) + 4' }
+    - { t: '3x^2 + 1', b: 'x^3 + x + 2', T: '3*x**2 + 1', B: 'x**3 + x + 2' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{t}} }{ {{b}} }\,dx$, where $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\ln\left({{b}}\right) + C', vars: { x: { domain: [0.2, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The derivative of the bottom, ${{b}}$, is exactly the top, ${{t}}$. The bottom is positive for $x > 0$. So the integral is $\ln\left({{b}}\right) + c$.
+  verify: |
+    def answers(t, b, T, B):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        f = sympify(T, locals={"x": x})/sympify(B, locals={"x": x})
+        F = integrate(f, x)
+        assert simplify(diff(F, x) - f) == 0
+        return {"a": F.replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.prove-the-derivative
+  title: "Why the Derivative of ln x Is 1/x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1340
+  bookwork: true
+  responseSkills: { reasoning: 1330, proof: 1330 }
+  stem: |
+    Use the fact that the derivative of $e^x$ is $e^x$ to prove that the derivative of $\ln x$ is $\dfrac{1}{x}$ for $x > 0$. (You may assume that $\ln x$ can be differentiated.)
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: index, description: "Writes the relationship with a power of e (e.g. e^y = x, or e^(ln x) = x)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates both sides, using the chain rule on the power of e", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Rearranges and replaces the power of e with x", points: 1, dimension: proof }
+  solution: |
+    For $x > 0$, $e^{\ln x} = x$. Differentiate both sides. On the left, use the chain rule with $\ln x$ as the inside function:
+    $$e^{\ln x} \times \frac{d}{dx}(\ln x) = 1.$$
+
+    But $e^{\ln x} = x$. So $x \times \dfrac{d}{dx}(\ln x) = 1$, which gives $\dfrac{d}{dx}(\ln x) = \dfrac{1}{x}$.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.ln-calculus.adjust-by-a-number
+  title: "Almost the Derivative of the Bottom"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { t: 'x', b: 'x^2 + 4', d: '2x', m: '\frac{1}{2}', T: 'x', B: 'x**2 + 4' }
+    - { t: 'e^{3x}', b: 'e^{3x} + 2', d: '3e^{3x}', m: '\frac{1}{3}', T: 'exp(3*x)', B: 'exp(3*x) + 2' }
+    - { t: 'x^2 + 1', b: 'x^3 + 3x + 1', d: '3x^2 + 3', m: '\frac{1}{3}', T: 'x**2 + 1', B: 'x**3 + 3*x + 1' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{t}} }{ {{b}} }\,dx$, where $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{m}}\ln\left({{b}}\right) + C', vars: { x: { domain: [0.2, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The derivative of the bottom is ${{d}}$. The top is ${{m}}$ of this, so take that number outside:
+    $$\int \frac{ {{t}} }{ {{b}} }\,dx = {{m}}\int \frac{ {{d}} }{ {{b}} }\,dx = {{m}}\ln\left({{b}}\right) + c.$$
+  verify: |
+    def answers(t, b, d, m, T, B):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        f = sympify(T, locals={"x": x})/sympify(B, locals={"x": x})
+        F = integrate(f, x)
+        assert simplify(diff(F, x) - f) == 0
+        return {"a": F.replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.quotient-inside
+  title: "A Messy Quotient Inside a Logarithm"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { y: '\ln \frac{(2x + 1)^3}{x - 4}', s: '3\ln(2x + 1) - \ln(x - 4)', d: '\frac{6}{2x + 1} - \frac{1}{x - 4}', p: 5, k: '-\frac{5}{11}', f: '(2*x+1)**3/(x-4)' }
+    - { y: '\ln\left(x^4\sqrt{3x + 1}\right)', s: '4\ln x + \frac{1}{2}\ln(3x + 1)', d: '\frac{4}{x} + \frac{3}{2(3x + 1)}', p: 1, k: '\frac{35}{8}', f: 'x**4*sqrt(3*x+1)' }
+    - { y: '\ln \frac{(x + 3)^2}{(x^2 + 1)^5}', s: '2\ln(x + 3) - 5\ln(x^2 + 1)', d: '\frac{2}{x + 3} - \frac{10x}{x^2 + 1}', p: 1, k: '-\frac{9}{2}', f: '(x+3)**2/(x**2+1)**5' }
+  stem: |
+    Find the exact gradient of $y = {{y}}$ at $x = {{p}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Split up the logarithm first: $y = {{s}}$. Then
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    At $x = {{p}}$ the gradient is ${{k}}$.
+  verify: |
+    def answers(f, p, **rest):
+        x = symbols("x", real=True)
+        g = sympify(f, locals={"x": x})
+        return {"a": simplify((diff(g, x)/g).subs(x, p))}
+
+- id: meth.logarithms.ln-calculus.peak-of-ln-over-a-power
+  title: "The Peak of ln x Over a Power of x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  variants:
+    - { b: 'x', n: 1, t: 'x \times \frac{1}{x} - \ln x', q: 'x^2', s: '1 - \ln x', r: 'x^2', l: '1', x0: 'e', y0: '\frac{1}{e}' }
+    - { b: 'x^2', n: 2, t: 'x^2 \times \frac{1}{x} - 2x\ln x', q: 'x^4', s: '1 - 2\ln x', r: 'x^3', l: '\frac{1}{2}', x0: '\sqrt{e}', y0: '\frac{1}{2e}' }
+    - { b: 'x^3', n: 3, t: 'x^3 \times \frac{1}{x} - 3x^2\ln x', q: 'x^6', s: '1 - 3\ln x', r: 'x^4', l: '\frac{1}{3}', x0: 'e^{\frac{1}{3}}', y0: '\frac{1}{3e}' }
+  stem: |
+    The graph of $y = \dfrac{\ln x}{ {{b}} }$ has one stationary point. Find its exact coordinates.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x0}}', form: [exact] }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '{{y0}}', form: [exact] }
+  solution: |
+    By the quotient rule,
+    $$\frac{dy}{dx} = \frac{ {{t}} }{ {{q}} } = \frac{ {{s}} }{ {{r}} }.$$
+
+    This is 0 when ${{s}} = 0$, so $\ln x = {{l}}$ and $x = {{x0}}$. There, ${{b}} = e$, so $y = \dfrac{ {{l}} }{e} = {{y0}}$.
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x", positive=True)
+        y = log(x)/x**n
+        s = solve(diff(y, x), x)
+        assert len(s) == 1
+        return {"a": s[0], "b": simplify(y.subs(x, s[0]))}
+
+- id: meth.logarithms.ln-calculus.integrate-tangent
+  title: "Integrating a Tangent Function"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Let $0 \le x < \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      prompt: Differentiate $\ln(\cos x)$, and simplify your answer.
+      rating: 1310
+      answer: { type: expression, key: '-\tan x', vars: { x: { domain: [0.1, 1.4] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $\displaystyle\int_0^{\frac{\pi}{3}} \tan x\,dx$.
+      rating: 1460
+      answer: { type: numeric, key: '\ln 2', form: [exact] }
+  solution: |
+    **(a)** The derivative of the inside is $-\sin x$. So the derivative is $\dfrac{-\sin x}{\cos x} = -\tan x$.
+
+    **(b)** By (a), an antiderivative of $\tan x$ is $-\ln(\cos x)$. So
+    $$\int_0^{\frac{\pi}{3}} \tan x\,dx = \Big[-\ln(\cos x)\Big]_0^{\frac{\pi}{3}} = -\ln \frac{1}{2} + \ln 1 = \ln 2.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": simplify(diff(log(cos(x)), x)), "b": Integral(tan(x), (x, 0, pi/3)).evalf(25)}
+
+- id: meth.logarithms.ln-calculus.divide-every-term
+  title: "Dividing Each Term by x First"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { f: '\frac{x^2 + 3x + 2}{x}', s: 'x + 3 + \frac{2}{x}', k: '\frac{x^2}{2} + 3x + 2\ln x', F: '(x**2 + 3*x + 2)/x' }
+    - { f: '\frac{(x - 4)^2}{x}', s: 'x - 8 + \frac{16}{x}', k: '\frac{x^2}{2} - 8x + 16\ln x', F: '(x - 4)**2/x' }
+    - { f: '\frac{6x^3 - 5x + 1}{x^2}', s: '6x - \frac{5}{x} + x^{-2}', k: '3x^2 - 5\ln x - \frac{1}{x}', F: '(6*x**3 - 5*x + 1)/x**2' }
+  stem: |
+    Find $\displaystyle\int {{f}}\,dx$, where $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.5, 5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The bottom is a single power of $x$, so divide each term by it:
+    $$\int \left({{s}}\right)dx = {{k}} + c.$$
+  verify: |
+    def answers(F, **rest):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        return {"a": integrate(expand(sympify(F, locals={"x": x})), x).replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.unknown-upper-limit
+  title: "How Far Until the Integral Reaches This Value?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { a: 2, A: 6, v: 12, q: 2, k: '2e^2' }
+    - { a: 5, A: 4, v: 12, q: 3, k: '5e^3' }
+    - { a: 3, A: 8, v: 4, q: '\frac{1}{2}', k: '3\sqrt{e}' }
+  stem: |
+    Find the exact value of $k$ for which $\displaystyle\int_{ {{a}} }^k \frac{ {{A}} }{x}\,dx = {{v}}$, where $k > {{a}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The integral is ${{A}}\ln k - {{A}}\ln {{a}} = {{A}}\ln \dfrac{k}{ {{a}} }$. Set this equal to {{v}}:
+    $$\ln \frac{k}{ {{a}} } = {{q}}, \qquad \frac{k}{ {{a}} } = e^{ {{q}} }, \qquad k = {{k}}.$$
+  verify: |
+    def answers(a, A, v, **rest):
+        x, K = symbols("x K", positive=True)
+        s = solve(integrate(A/x, (x, a, K)) - v, K)
+        assert len(s) == 1
+        return {"a": simplify(s[0])}
+
+- id: meth.logarithms.ln-calculus.definite-with-a-quadratic-below
+  title: "A Definite Integral With a Quadratic Below"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  variants:
+    - { t: '3x', b: 'x^2 + 1', d: '2x', m: '\frac{3}{2}', a: 0, u: 2, hi: 5, lo: 1, k: '\frac{3}{2}\ln 5', T: '3*x', B: 'x**2 + 1' }
+    - { t: 'x + 1', b: 'x^2 + 2x + 4', d: '2x + 2', m: '\frac{1}{2}', a: 0, u: 2, hi: 12, lo: 4, k: '\frac{1}{2}\ln 3', T: 'x + 1', B: 'x**2 + 2*x + 4' }
+    - { t: '10x', b: 'x^2 + 5', d: '2x', m: '5', a: 1, u: 5, hi: 30, lo: 6, k: '5\ln 5', T: '10*x', B: 'x**2 + 5' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{u}} } \frac{ {{t}} }{ {{b}} }\,dx$, as a single logarithm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The derivative of the bottom is ${{d}}$, and the top is ${{m}}$ times this. So the integral is
+    $$\Big[{{m}}\ln({{b}})\Big]_{ {{a}} }^{ {{u}} } = {{m}}\left(\ln {{hi}} - \ln {{lo}}\right) = {{k}}.$$
+  verify: |
+    def answers(a, u, T, B, **rest):
+        x = symbols("x", real=True)
+        return {"a": Integral(sympify(T, locals={"x": x})/sympify(B, locals={"x": x}), (x, a, u)).evalf(25)}
+
+- id: meth.logarithms.ln-calculus.ln-of-ln
+  title: "Differentiating ln of ln"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    Let $y = \ln(\ln x)$ for $x > 1$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      rating: 1410
+      answer: { type: expression, key: '\frac{1}{x\ln x}', vars: { x: { domain: [1.5, 6] } } }
+    - id: b
+      prompt: |
+        Hence find the exact value of $\displaystyle\int_e^{e^3} \frac{1}{x\ln x}\,dx$.
+      rating: 1440
+      answer: { type: numeric, key: '\ln 3', form: [exact] }
+  solution: |
+    **(a)** The inside function is $\ln x$, with derivative $\dfrac{1}{x}$. Put this over the inside:
+    $$\frac{dy}{dx} = \frac{1}{x} \div \ln x = \frac{1}{x\ln x}.$$
+
+    **(b)** So an antiderivative is $\ln(\ln x)$:
+    $$\Big[\ln(\ln x)\Big]_e^{e^3} = \ln\left(\ln e^3\right) - \ln(\ln e) = \ln 3 - \ln 1 = \ln 3.$$
+  verify: |
+    def answers():
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        return {"a": diff(log(log(x)), x).replace(log, ln), "b": Integral(1/(x*log(x)), (x, E, E**3)).evalf(20)}
+
+- id: meth.logarithms.ln-calculus.another-base
+  title: "The Gradient of a Logarithm With Another Base"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { a: 2, p: 4, k: '\frac{1}{4\ln 2}' }
+    - { a: 3, p: 6, k: '\frac{1}{6\ln 3}' }
+    - { a: 10, p: 5, k: '\frac{1}{5\ln 10}' }
+  stem: |
+    Find the exact gradient of $y = \log_{ {{a}} } x$ at $x = {{p}}$. Start by writing the equation in index form.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    In index form, ${{a}}^y = x$. Take $\ln$ of both sides: $y\ln {{a}} = \ln x$. So
+    $$y = \frac{\ln x}{\ln {{a}} }, \qquad \frac{dy}{dx} = \frac{1}{x\ln {{a}} },$$
+    because $\ln {{a}}$ is just a number. At $x = {{p}}$ the gradient is ${{k}}$.
+  verify: |
+    def answers(a, p, k):
+        h = Rational(1, 10**12)
+        L = lambda v: N(log(v)/log(a), 60)
+        g = (L(p + h) - L(p - h))/(2*h)
+        return {"a": N(g, 20)}
+
+- id: meth.logarithms.ln-calculus.where-the-gradient-is
+  title: "Finding a Point From the Gradient of x ln x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { m: 3, l: 2, x0: 'e^2', y0: '2e^2' }
+    - { m: 5, l: 4, x0: 'e^4', y0: '4e^4' }
+    - { m: -1, l: -2, x0: 'e^{-2}', y0: '-2e^{-2}' }
+  stem: |
+    Find the exact coordinates of the point on $y = x\ln x$ where the gradient is ${{m}}$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['\left({{x0}}, {{y0}}\right)'] }] }
+  solution: |
+    By the product rule, $\dfrac{dy}{dx} = \ln x + x \times \dfrac{1}{x} = \ln x + 1$.
+
+    So $\ln x + 1 = {{m}}$, which gives $\ln x = {{l}}$ and $x = {{x0}}$. The height is $x\ln x = {{y0}}$.
+  verify: |
+    def answers(m, **rest):
+        x = symbols("x", positive=True)
+        s = solve(diff(x*log(x), x) - m, x)
+        assert len(s) == 1
+        return {"a": [Tuple(s[0], simplify((x*log(x)).subs(x, s[0])))]}
+
+- id: meth.logarithms.ln-calculus.unknown-function-inside
+  title: "The Logarithm of an Unknown Function"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    The tangent to $y = f(x)$ at $x = 2$ is $y = 11 - 3x$, and $f(x) > 0$ for every $x$. Let $g(x) = \ln f(x)$.
+  parts:
+    - id: a
+      prompt: The exact value of $g'(2)$
+      rating: 1410
+      answer: { type: numeric, key: '-\frac{3}{5}' }
+    - id: b
+      prompt: The gradient of $y = x^2g(x)$ at $x = 2$, exactly
+      rating: 1430
+      answer: { type: numeric, key: '4\ln 5 - \frac{12}{5}', form: [exact] }
+  solution: |
+    The tangent touches the curve at $x = 2$, so $f(2) = 11 - 6 = 5$ and $f'(2) = -3$.
+
+    **(a)** $g'(2) = \dfrac{f'(2)}{f(2)} = -\dfrac{3}{5}$.
+
+    **(b)** By the product rule, the gradient is $2xg(x) + x^2g'(x)$. At $x = 2$, $g(2) = \ln 5$, so it is
+    $$4\ln 5 + 4 \times \left(-\frac{3}{5}\right) = 4\ln 5 - \frac{12}{5}.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = 11 - 3*x + 7*(x - 2)**2   # any curve with this tangent gives the same answers
+        g = log(f)
+        return {"a": diff(g, x).subs(x, 2), "b": N(diff(x**2*g, x).subs(x, 2), 30)}
+
+- id: meth.logarithms.ln-calculus.linear-over-linear
+  title: "A Fraction With Equal Degrees Above and Below"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { t: 'x', b: 'x + 1', w: '(x + 1) - 1', s: '1 - \frac{1}{x + 1}', k: 'x - \ln(x + 1)', F: 'x/(x + 1)' }
+    - { t: '2x + 5', b: 'x + 1', w: '2(x + 1) + 3', s: '2 + \frac{3}{x + 1}', k: '2x + 3\ln(x + 1)', F: '(2*x + 5)/(x + 1)' }
+    - { t: '6x - 1', b: '2x + 3', w: '3(2x + 3) - 10', s: '3 - \frac{10}{2x + 3}', k: '3x - 5\ln(2x + 3)', F: '(6*x - 1)/(2*x + 3)' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{t}} }{ {{b}} }\,dx$, where $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.2, 5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Write the top in terms of the bottom: ${{t}} = {{w}}$. Now each part can be divided by the bottom:
+    $$\int \left({{s}}\right)dx = {{k}} + c.$$
+  verify: |
+    def answers(F, **rest):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        f = sympify(F, locals={"x": x})
+        G = integrate(f, x)
+        assert simplify(diff(G, x) - f) == 0
+        return {"a": G.replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.which-give-a-logarithm
+  title: "Which Integrals Give a Logarithm of the Bottom?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1430
+  responseSkills: { reasoning: 1420 }
+  stem: |
+    Let $x > 0$. Which of these integrals are equal to $k\ln(\text{bottom of the fraction}) + c$ for some constant $k$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\displaystyle\int \frac{5x}{x^2 + 1}\,dx$' }
+        - { id: b, text: '$\displaystyle\int \frac{1}{x^2 + 1}\,dx$' }
+        - { id: c, text: '$\displaystyle\int \frac{\cos x}{2 + \sin x}\,dx$' }
+        - { id: d, text: '$\displaystyle\int \frac{x}{x^3 + 1}\,dx$' }
+        - { id: e, text: '$\displaystyle\int \frac{x^2}{x^3 + 1}\,dx$' }
+        - { id: f, text: '$\displaystyle\int \frac{1}{(x + 1)^2}\,dx$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    The derivative of $k\ln f(x)$ is $\dfrac{kf'(x)}{f(x)}$. So the top must be a constant times the derivative of the bottom.
+
+    | Bottom | Its derivative | Top | A constant multiple? |
+    |---|---|---|---|
+    | $x^2 + 1$ | $2x$ | $5x$ | Yes, $\frac{5}{2}$ |
+    | $x^2 + 1$ | $2x$ | $1$ | No |
+    | $2 + \sin x$ | $\cos x$ | $\cos x$ | Yes, $1$ |
+    | $x^3 + 1$ | $3x^2$ | $x$ | No |
+    | $x^3 + 1$ | $3x^2$ | $x^2$ | Yes, $\frac{1}{3}$ |
+    | $(x + 1)^2$ | $2(x + 1)$ | $1$ | No |
+
+    The last one can still be found with the power rule: it is $-\dfrac{1}{x + 1} + c$.
+
+- id: meth.logarithms.ln-calculus.integral-of-ln
+  title: "Finding the Integral of ln x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  stem: |
+    Let $x > 0$.
+  parts:
+    - id: a
+      prompt: Differentiate $x\ln x - x$, and simplify your answer.
+      rating: 1310
+      answer: { type: expression, key: '\ln x', vars: { x: { domain: [0.5, 6] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $\displaystyle\int_1^{e^2} \ln x\,dx$.
+      rating: 1440
+      answer: { type: numeric, key: 'e^2 + 1', form: [exact] }
+  solution: |
+    **(a)** The derivative of $x\ln x$ is $\ln x + 1$, by the product rule. So the derivative of $x\ln x - x$ is $\ln x + 1 - 1 = \ln x$.
+
+    **(b)** So $x\ln x - x$ is an antiderivative of $\ln x$:
+    $$\Big[x\ln x - x\Big]_1^{e^2} = \left(2e^2 - e^2\right) - (0 - 1) = e^2 + 1.$$
+  verify: |
+    def answers():
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        return {"a": simplify(diff(x*log(x) - x, x)).replace(log, ln), "b": Integral(log(x), (x, 1, E**2)).evalf(25)}
+
+- id: meth.logarithms.ln-calculus.function-from-its-derivative
+  title: "A Function From a Fraction and One Point"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { d: '\frac{4}{2x + 1}', A: 4, a: 2, b: 1, p: 0, q: 3, i: '2\ln(2x + 1)', k: '2\ln(2x + 1) + 3' }
+    - { d: '\frac{9}{3x - 2}', A: 9, a: 3, b: -2, p: 1, q: 5, i: '3\ln(3x - 2)', k: '3\ln(3x - 2) + 5' }
+    - { d: '\frac{5}{x + 4}', A: 5, a: 1, b: 4, p: -3, q: 2, i: '5\ln(x + 4)', k: '5\ln(x + 4) + 2' }
+  stem: |
+    $f'(x) = {{d}}$, where the bottom is positive, and $f({{p}}) = {{q}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [1, 6] } } }
+  solution: |
+    The derivative of the bottom is ${{a}}$, so $f(x) = {{i}} + c$.
+
+    At $x = {{p}}$ the number inside the logarithm is 1, so the logarithm is 0 and $c = {{q}}$. So $f(x) = {{k}}$.
+  verify: |
+    def answers(A, a, b, p, q, **rest):
+        class ln(Function):
+            def _latex(self, r, exp=None):
+                return r"\ln\left(%s\right)" % r._print(self.args[0])
+        x = symbols("x", real=True)
+        F = integrate(Rational(A)/(a*x + b), x)
+        return {"a": (F - F.subs(x, p) + q).replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.bends-of-a-logarithm
+  title: "Where a Logarithmic Curve Changes Its Bend"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { c: 1, r: '1', n: 2 }
+    - { c: 9, r: '3', n: 18 }
+    - { c: 5, r: '\sqrt{5}', n: 10 }
+  stem: |
+    Find the exact coordinates of the points of inflection of $y = \ln(x^2 + {{c}})$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: i, label: Points of inflection, element: point, key: ['\left({{r}}, \ln {{n}}\right)', '\left(-{{r}}, \ln {{n}}\right)'] }] }
+  solution: |
+    $\dfrac{dy}{dx} = \dfrac{2x}{x^2 + {{c}}}$. By the quotient rule,
+    $$\frac{d^2y}{dx^2} = \frac{2(x^2 + {{c}}) - 2x \times 2x}{(x^2 + {{c}})^2} = \frac{2({{c}} - x^2)}{(x^2 + {{c}})^2}.$$
+
+    The bottom is always positive, so the sign depends on ${{c}} - x^2$. This is 0 at $x = \pm{{r}}$, and it changes sign at both. So both are points of inflection.
+
+    At each one, $x^2 = {{c}}$ and $y = \ln {{n}}$.
+  verify: |
+    def answers(c, **rest):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", real=True)
+        y = log(x**2 + c)
+        s = solve(together(diff(y, x, 2)), x)
+        assert len(s) == 2
+        return {"a": [Tuple(r, y.subs(x, r).replace(log, ln)) for r in s]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.ln-calculus.variable-base-and-index
+  title: "A Variable in the Base and the Index"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    Let $y = x^x$ for $x > 0$. Neither the power rule nor the rule for $e^{kx}$ works here, because $x$ is in the base and in the index.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      rating: 1570
+      answer: { type: expression, key: 'x^x(\ln x + 1)', vars: { x: { domain: [0.5, 3] } } }
+    - id: b
+      prompt: The exact value of $x$ at which $y$ is least
+      rating: 1590
+      answer: { type: numeric, key: '\frac{1}{e}', form: [exact] }
+  solution: |
+    **(a)** Write the base as a power of $e$: $x = e^{\ln x}$. So $y = \left(e^{\ln x}\right)^x = e^{x\ln x}$.
+
+    Now use the chain rule. The derivative of $x\ln x$ is $\ln x + 1$, so
+    $$\frac{dy}{dx} = e^{x\ln x}(\ln x + 1) = x^x(\ln x + 1).$$
+
+    **(b)** $x^x$ is always positive, so the sign of the derivative is the sign of $\ln x + 1$. This is negative when $\ln x < -1$ and positive when $\ln x > -1$. So $y$ decreases until $x = e^{-1}$ and increases after it. The least value is at $x = \dfrac{1}{e}$.
+  verify: |
+    def answers():
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", positive=True)
+        d = diff(x**x, x)
+        s = solve(log(x) + 1, x)
+        assert simplify(d.subs(x, s[0])) == 0
+        return {"a": d.replace(log, ln), "b": s[0]}
+
+- id: meth.logarithms.ln-calculus.three-brackets-with-powers
+  title: "Three Brackets With Powers"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Let $y = \dfrac{(x + 1)^4(x + 2)^3}{(x + 3)^2}$, where $x > -1$. Find the exact gradient of the curve at $x = 0$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{116}{27}', form: [exact] }
+  solution: |
+    The product and quotient rules would work, but it is easier to differentiate $\ln y$. By the laws,
+    $$\ln y = 4\ln(x + 1) + 3\ln(x + 2) - 2\ln(x + 3).$$
+
+    The derivative of $\ln y$ is $\dfrac{1}{y} \times \dfrac{dy}{dx}$. So
+    $$\frac{1}{y} \times \frac{dy}{dx} = \frac{4}{x + 1} + \frac{3}{x + 2} - \frac{2}{x + 3}.$$
+
+    At $x = 0$, the right side is $4 + \dfrac{3}{2} - \dfrac{2}{3} = \dfrac{29}{6}$, and $y = \dfrac{1 \times 8}{9} = \dfrac{8}{9}$. So
+    $$\frac{dy}{dx} = \frac{8}{9} \times \frac{29}{6} = \frac{116}{27}.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": diff((x + 1)**4*(x + 2)**3/(x + 3)**2, x).subs(x, 0)}
+
+- id: meth.logarithms.ln-calculus.one-over-one-plus-exponential
+  title: "One Over One Plus an Exponential"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{1 + e^x}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: 'x - \ln(1 + e^x) + C', vars: { x: { domain: [-2, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The derivative of the bottom is $e^x$, which isn't on the top. So put it there: write $1 = (1 + e^x) - e^x$. Then
+    $$\frac{1}{1 + e^x} = \frac{1 + e^x}{1 + e^x} - \frac{e^x}{1 + e^x} = 1 - \frac{e^x}{1 + e^x}.$$
+
+    In the second fraction, the top is the derivative of the bottom. So
+    $$\int \frac{1}{1 + e^x}\,dx = x - \ln(1 + e^x) + c.$$
+
+    Another way is to multiply the top and bottom by $e^{-x}$, which gives $-\ln(1 + e^{-x}) + c$. This is the same function.
+  verify: |
+    def answers():
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x = symbols("x", real=True)
+        F = -log(1 + exp(-x))
+        assert simplify(diff(F, x) - 1/(1 + exp(x))) == 0
+        return {"a": F.replace(log, ln)}
+
+- id: meth.logarithms.ln-calculus.derivative-proportional-to-both
+  title: "A Function Hidden in Its Own Derivative"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { g: '2x', G: 'x^2', A: 3, f: '2*x' }
+    - { g: '\cos x', G: '\sin x', A: 5, f: 'cos(x)' }
+    - { g: '(1 - 4x)', G: 'x - 2x^2', A: 2, f: '1 - 4*x' }
+  stem: |
+    A function $f$ is always positive. It satisfies $f'(x) = {{g}}f(x)$ for every $x$, and $f(0) = {{A}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{A}}e^{ {{G}} }', vars: { x: { domain: [-1.5, 1.5] } } }
+  solution: |
+    Divide both sides by $f(x)$, which is never 0. The left side is then a derivative that we know:
+    $$\frac{f'(x)}{f(x)} = {{g}}, \qquad \ln f(x) = \int {{g}}\,dx = {{G}} + c.$$
+
+    At $x = 0$, ${{G}} = 0$, so $c = \ln f(0) = \ln {{A}}$. In index form,
+    $$f(x) = e^{ {{G}} + \ln {{A}} } = e^{\ln {{A}} } \times e^{ {{G}} } = {{A}}e^{ {{G}} }.$$
+  verify: |
+    def answers(A, f, **rest):
+        x, t = symbols("x t", real=True)
+        g = sympify(f, locals={"x": t})
+        F = A*exp(integrate(g, (t, 0, x)))
+        assert simplify(diff(F, x) - g.subs(t, x)*F) == 0 and F.subs(x, 0) == A
+        return {"a": F}
+
+- id: meth.logarithms.ln-calculus.same-area-further-along
+  title: "The Same Area, Further Along"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1550
+  responseSkills: { calculation: 1490, reasoning: 1540, proof: 1540 }
+  stem: |
+    Let $a > 0$ and $k > 1$.
+  parts:
+    - id: a
+      prompt: Prove that the area under $y = \dfrac{1}{x}$ from $x = a$ to $x = ka$ is the same for every $a$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: integral, description: "Writes the area as a definite integral and evaluates it with ln", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies to ln k, which has no a in it, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Now let $y = \dfrac{1}{x^n}$, where $n$ is a constant. Prove that if the area under this curve from $x = a$ to $x = ka$ is the same for every $a > 0$ and every $k > 1$, then $n = 1$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: evaluate, description: "Evaluates the integral for n ≠ 1", points: 1, dimension: reasoning }
+          - { id: factor, description: "Shows that it is a power of a, with index 1 − n, times a number that isn't 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why this changes with a unless n = 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** The curve is above the axis, so the area is
+    $$\int_a^{ka} \frac{1}{x}\,dx = \ln(ka) - \ln a = \ln \frac{ka}{a} = \ln k.$$
+    There is no $a$ in this, so the area is the same for every $a$.
+
+    **(b)** Suppose that $n \ne 1$. Then the power rule can be used:
+    $$\int_a^{ka} x^{-n}\,dx = \left[\frac{x^{1-n}}{1 - n}\right]_a^{ka} = \frac{(ka)^{1-n} - a^{1-n}}{1 - n} = a^{1-n} \times \frac{k^{1-n} - 1}{1 - n}.$$
+
+    Since $k > 1$ and $1 - n \ne 0$, $k^{1-n} \ne 1$. So the fraction at the end is a number that isn't 0. But $a^{1-n}$ changes when $a$ changes. For example, replacing $a$ with $2a$ multiplies it by $2^{1-n}$, which isn't 1. So the area is not the same for every $a$.
+
+    So if the area is always the same, $n$ must be 1.
+
+- id: meth.logarithms.ln-calculus.tangent-meets-the-axis
+  title: "A Fixed Drop to the y-Axis"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1550 }
+  stem: |
+    $P$ is any point on the graph of $y = \ln x$. The tangent at $P$ meets the $y$-axis at $T$.
+  parts:
+    - id: a
+      prompt: Prove that $T$ is always exactly 1 unit lower than $P$.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the equation of the tangent at x = a (or uses its gradient 1/a over a horizontal distance a)", points: 1, dimension: reasoning }
+          - { id: intercept, description: "Finds the height of T", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares it with the height of P for every a", points: 1, dimension: proof }
+    - id: b
+      prompt: The tangent at $P$ passes through $(0, 4)$. Find the exact $x$-coordinate of $P$.
+      rating: 1560
+      answer: { type: numeric, key: 'e^5', form: [exact] }
+  solution: |
+    **(a)** Let $P$ be $(a, \ln a)$, where $a > 0$. The gradient of the tangent there is $\dfrac{1}{a}$. To go from $P$ to the $y$-axis along the tangent, move $a$ units to the left. The height changes by
+    $$\frac{1}{a} \times (-a) = -1.$$
+    So $T$ is 1 unit lower than $P$, whatever $a$ is.
+
+    **(b)** Here $T$ is $(0, 4)$. By (a), $P$ has height 5. So $\ln x = 5$ and $x = e^5$.
+  verify: |
+    def answers():
+        a = symbols("a", positive=True)
+        x = symbols("x", real=True)
+        t = log(a) + (x - a)/a
+        s = solve(t.subs(x, 0) - 4, a)
+        assert len(s) == 1
+        return {"b": s[0]}
+
+- id: meth.logarithms.ln-calculus.limit-that-is-ln-two
+  title: "Choosing the Limit to Get ln 2"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { c: 9, m: 4, s: 27, k: '3\sqrt{3}' }
+    - { c: 4, m: 4, s: 12, k: '2\sqrt{3}' }
+    - { c: 5, m: 4, s: 15, k: '\sqrt{15}' }
+  stem: |
+    Find the exact positive value of $k$ for which $\displaystyle\int_0^k \frac{x}{x^2 + {{c}}}\,dx = \ln 2$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    An antiderivative is $\dfrac{1}{2}\ln(x^2 + {{c}})$. So
+    $$\frac{1}{2}\left(\ln(k^2 + {{c}}) - \ln {{c}}\right) = \ln 2, \qquad \ln \frac{k^2 + {{c}}}{ {{c}} } = 2\ln 2 = \ln {{m}}.$$
+
+    So $k^2 + {{c}} = {{m}} \times {{c}}$, which gives $k^2 = {{s}}$ and $k = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        x, K = symbols("x K", positive=True)
+        r = nsolve(log((K**2 + c)/c)/2 - log(2), K, 3, prec=30)
+        assert abs(Integral(x/(x**2 + c), (x, 0, r)).evalf(20) - N(log(2), 20)) < 1e-12
+        return {"a": r}
+
+- id: meth.logarithms.ln-calculus.e-as-a-limit
+  title: "Where the Limit (1 + 1/n)ⁿ Comes From"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, proof: 1630 }
+  stem: |
+    Let $f(x) = \ln x$.
+  parts:
+    - id: a
+      prompt: By writing $f'(1)$ as a limit, find $\displaystyle\lim_{h \to 0} \frac{\ln(1 + h)}{h}$.
+      rating: 1500
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: Deduce that $\left(1 + \dfrac{1}{n}\right)^n$ approaches $e$ as the whole number $n$ increases without limit. (You may use that if $u$ approaches a number $L$, then $e^u$ approaches $e^L$.)
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: log, description: "Takes the logarithm of the expression (or writes it as a power of e) to get n ln(1 + 1/n)", points: 1, dimension: reasoning }
+          - { id: match, description: "Matches this with the limit in (a) by putting h = 1/n", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Uses the given fact to conclude that the limit is e", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the definition of the derivative, and since $\ln 1 = 0$,
+    $$f'(1) = \lim_{h \to 0} \frac{\ln(1 + h) - \ln 1}{h} = \lim_{h \to 0} \frac{\ln(1 + h)}{h}.$$
+    But $f'(x) = \dfrac{1}{x}$, so $f'(1) = 1$. The limit is 1.
+
+    **(b)** Take the logarithm of the expression:
+    $$\ln\left(1 + \frac{1}{n}\right)^n = n\ln\left(1 + \frac{1}{n}\right).$$
+
+    Let $h = \dfrac{1}{n}$. Then $n = \dfrac{1}{h}$, and the right side is $\dfrac{\ln(1 + h)}{h}$. As $n$ increases without limit, $h \to 0$. So by (a), the logarithm approaches 1.
+
+    The expression is $e$ raised to its own logarithm. The logarithm approaches 1, so the expression approaches $e^1 = e$.
+  verify: |
+    def answers():
+        h = symbols("h", positive=True)
+        return {"a": limit(log(1 + h)/h, h, 0)}
+
+- id: meth.logarithms.ln-calculus.cubic-over-quadratic
+  title: "Taking the Polynomial Out First"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { c: 3, u: 3, a: '\frac{9}{2}', h: '\frac{3}{2}', r: 4, k: '\frac{9}{2} - \frac{3}{2}\ln 4' }
+    - { c: 2, u: 2, a: '2', h: '', r: 3, k: '2 - \ln 3' }
+    - { c: 4, u: 4, a: '8', h: '2', r: 5, k: '8 - 2\ln 5' }
+  stem: |
+    Find the exact value of $\displaystyle\int_0^{ {{u}} } \frac{x^3}{x^2 + {{c}}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The top isn't a multiple of $2x$, but it can be written in terms of the bottom:
+    $$x^3 = x(x^2 + {{c}}) - {{c}}x, \qquad \frac{x^3}{x^2 + {{c}}} = x - \frac{ {{c}}x}{x^2 + {{c}}}.$$
+
+    In the last fraction, the top is a multiple of the derivative of the bottom. So the integral is
+    $$\left[\frac{x^2}{2} - \frac{ {{c}} }{2}\ln(x^2 + {{c}})\right]_0^{ {{u}} } = {{a}} - {{h}}\ln {{r}}.$$
+  verify: |
+    def answers(c, u, **rest):
+        x = symbols("x", real=True)
+        return {"a": Integral(x**3/(x**2 + c), (x, 0, u)).evalf(25)}
+
+- id: meth.logarithms.ln-calculus.powers-of-ln-over-x
+  title: "Powers of ln x Over x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Let $n$ be a positive whole number. Find $\displaystyle\int_1^e \frac{(\ln x)^n}{x}\,dx$ in terms of $n$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{1}{n + 1}', vars: { n: { domain: [1, 9] } } }
+  solution: |
+    The factor $\dfrac{1}{x}$ is the derivative of $\ln x$. This is what the chain rule leaves behind when a power of $\ln x$ is differentiated:
+    $$\frac{d}{dx}(\ln x)^{n+1} = (n + 1)(\ln x)^n \times \frac{1}{x}.$$
+
+    So an antiderivative is $\dfrac{(\ln x)^{n+1}}{n + 1}$, and
+    $$\int_1^e \frac{(\ln x)^n}{x}\,dx = \left[\frac{(\ln x)^{n+1}}{n + 1}\right]_1^e = \frac{1^{n+1} - 0}{n + 1} = \frac{1}{n + 1}.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        n = symbols("n", positive=True)
+        v = [Integral(log(x)**k/x, (x, 1, E)).evalf(20) for k in (1, 2, 5)]
+        assert all(abs(a - N(Rational(1, k + 1), 20)) < 1e-15 for a, k in zip(v, (1, 2, 5)))
+        F = log(x)**(n + 1)/(n + 1)
+        assert simplify(diff(F, x) - log(x)**n/x) == 0
+        return {"a": F.subs(x, E)}
+
+- id: meth.logarithms.ln-calculus.root-inside-the-bottom
+  title: "Two Roots in the Bottom"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Find the exact value of $\displaystyle\int_1^9 \frac{1}{x + \sqrt{x}}\,dx$, as a single logarithm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\ln 4', form: [exact] }
+  solution: |
+    The derivative of $x + \sqrt{x}$ isn't on the top, so factorize the bottom:
+    $$\frac{1}{x + \sqrt{x}} = \frac{1}{\sqrt{x}(\sqrt{x} + 1)}.$$
+
+    The derivative of $\sqrt{x} + 1$ is $\dfrac{1}{2\sqrt{x}}$. So the integrand is $2 \times \dfrac{\frac{1}{2\sqrt{x}}}{\sqrt{x} + 1}$, which is twice $\dfrac{f'(x)}{f(x)}$ for $f(x) = \sqrt{x} + 1$:
+    $$\int_1^9 \frac{1}{x + \sqrt{x}}\,dx = \Big[2\ln(\sqrt{x} + 1)\Big]_1^9 = 2\ln 4 - 2\ln 2 = 2\ln 2 = \ln 4.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        return {"a": Integral(1/(x + sqrt(x)), (x, 1, 9)).evalf(25)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.ln-calculus.two-integrals-as-a-pair
+  title: "Two Integrals That Need Each Other"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710 }
+  stem: |
+    Let $0 \le x \le \dfrac{\pi}{4}$. Find the exact value of
+    $$I = \int_0^{\frac{\pi}{4}} \frac{\cos x}{\sin x + \cos x}\,dx.$$
+  parts:
+    - id: a
+      prompt: $I =$
+      answer: { type: numeric, key: '\frac{\pi}{8} + \frac{1}{4}\ln 2', form: [exact] }
+  solution: |
+    The derivative of the bottom is $\cos x - \sin x$, which isn't a multiple of the top. So bring in a partner:
+    $$J = \int_0^{\frac{\pi}{4}} \frac{\sin x}{\sin x + \cos x}\,dx.$$
+
+    **Add them.** The top becomes equal to the bottom:
+    $$I + J = \int_0^{\frac{\pi}{4}} 1\,dx = \frac{\pi}{4}.$$
+
+    **Subtract them.** The top becomes the derivative of the bottom:
+    $$I - J = \int_0^{\frac{\pi}{4}} \frac{\cos x - \sin x}{\sin x + \cos x}\,dx = \Big[\ln(\sin x + \cos x)\Big]_0^{\frac{\pi}{4}} = \ln \sqrt{2} - \ln 1 = \frac{1}{2}\ln 2.$$
+
+    Add these two results: $2I = \dfrac{\pi}{4} + \dfrac{1}{2}\ln 2$. So $I = \dfrac{\pi}{8} + \dfrac{1}{4}\ln 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"a": Integral(cos(x)/(sin(x) + cos(x)), (x, 0, pi/4)).evalf(25)}
+
+- id: meth.logarithms.ln-calculus.fractions-that-approach-ln-two
+  title: "A Sum of Fractions That Approaches ln 2"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1780
+  responseSkills: { calculation: 1600, reasoning: 1770, proof: 1770 }
+  stem: |
+    For a positive whole number $n$, let
+    $$S_n = \frac{1}{n + 1} + \frac{1}{n + 2} + \frac{1}{n + 3} + \cdots + \frac{1}{2n}.$$
+  parts:
+    - id: a
+      prompt: For a positive whole number $k$, use the graph of $y = \dfrac{1}{x}$ to prove that $\dfrac{1}{k + 1} < \displaystyle\int_k^{k+1} \frac{1}{x}\,dx < \dfrac{1}{k}$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: rectangles, description: "Compares the area with rectangles of width 1 and heights 1/k and 1/(k + 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses that the graph is decreasing to reach both inequalities", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\ln 2 - \dfrac{1}{2n} < S_n < \ln 2$.
+      marks: 5
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: upper, description: "Adds the left inequality of (a) for k = n to 2n − 1, and recognizes Sₙ", points: 1, dimension: reasoning }
+          - { id: integral, description: "Joins the integrals into one from n to 2n, and evaluates it as ln 2", points: 1, dimension: reasoning }
+          - { id: lower, description: "Adds the right inequality of (a) for the same values of k", points: 1, dimension: reasoning }
+          - { id: adjust, description: "Links this sum to Sₙ (it is Sₙ + 1/n − 1/(2n))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches both inequalities for every n", points: 1, dimension: proof }
+    - id: c
+      prompt: The number that $S_n$ approaches as $n$ increases
+      rating: 1610
+      answer: { type: numeric, key: '\ln 2', form: [exact] }
+  solution: |
+    **(a)** From $x = k$ to $x = k + 1$, the graph falls from height $\dfrac{1}{k}$ to height $\dfrac{1}{k + 1}$. So the region under it contains a rectangle of width 1 and height $\dfrac{1}{k + 1}$, and it is inside a rectangle of width 1 and height $\dfrac{1}{k}$. Neither fits exactly, because the graph is decreasing. So the area is strictly between $\dfrac{1}{k + 1}$ and $\dfrac{1}{k}$.
+
+    **(b)** Add the inequalities in (a) for $k = n, n + 1, \ldots, 2n - 1$. The integrals join up into one:
+    $$\int_n^{2n} \frac{1}{x}\,dx = \ln 2n - \ln n = \ln 2.$$
+
+    **Left side.** The fractions $\dfrac{1}{k + 1}$ are $\dfrac{1}{n + 1}, \ldots, \dfrac{1}{2n}$, which add to $S_n$. So $S_n < \ln 2$.
+
+    **Right side.** The fractions $\dfrac{1}{k}$ are $\dfrac{1}{n}, \dfrac{1}{n + 1}, \ldots, \dfrac{1}{2n - 1}$. This is $S_n$ with $\dfrac{1}{n}$ put in and $\dfrac{1}{2n}$ taken out. So
+    $$\ln 2 < S_n + \frac{1}{n} - \frac{1}{2n} = S_n + \frac{1}{2n},$$
+    which gives $S_n > \ln 2 - \dfrac{1}{2n}$.
+
+    **(c)** As $n$ increases, $\dfrac{1}{2n} \to 0$. So $S_n$ is trapped between $\ln 2$ and numbers that approach $\ln 2$. It approaches $\ln 2$.
+  verify: |
+    def answers():
+        S = lambda n: sum(Rational(1, n + j) for j in range(1, n + 1))
+        L = N(log(2), 30)
+        assert all(L - Rational(1, 2*n) < S(n) < L for n in (1, 2, 7, 50))
+        x = symbols("x", positive=True)
+        # the sum is a right-hand sum for the area under 1/x from 1 to 2
+        return {"c": Integral(1/x, (x, 1, 2)).evalf(25)}
+
+- id: meth.logarithms.ln-calculus.product-into-sum
+  title: "The Only Function That Turns Products Into Sums"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1770
+  responseSkills: { reasoning: 1760, proof: 1760 }
+  stem: |
+    A function $f$ can be differentiated for every $x > 0$, and
+    $$f(xy) = f(x) + f(y) \quad \text{for all } x > 0 \text{ and } y > 0.$$
+    Prove that $f(x) = k\ln x$ for some constant $k$.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: one, description: "Finds f(1) = 0", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates the equation with one of the two letters kept constant (or uses the definition of the derivative)", points: 2, dimension: reasoning }
+          - { id: derivative, description: "Chooses a value that gives f′(x) = k/x, where k = f′(1)", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates to get f(x) = k ln x + c", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses f(1) = 0 to show that c = 0, and concludes", points: 1, dimension: proof }
+  solution: |
+    **The value at 1.** Put $x = y = 1$: $f(1) = f(1) + f(1)$, so $f(1) = 0$.
+
+    **The derivative.** Keep $x$ constant for now, and differentiate both sides with respect to $y$. On the left, use the chain rule with $xy$ as the inside function. Its derivative with respect to $y$ is $x$. On the right, $f(x)$ is a constant:
+    $$x f'(xy) = f'(y).$$
+
+    This is true for every $y > 0$. Put $y = 1$, and let $k = f'(1)$, which is just a number:
+    $$x f'(x) = k, \qquad f'(x) = \frac{k}{x}.$$
+
+    $x$ could have been any positive number, so this is true for every $x > 0$.
+
+    **Integrate.** For $x > 0$, $f(x) = \displaystyle\int \frac{k}{x}\,dx = k\ln x + c$.
+
+    Since $f(1) = 0$ and $\ln 1 = 0$, $c = 0$. So $f(x) = k\ln x$.
+
+- id: meth.logarithms.ln-calculus.real-zeros-inequality
+  title: "An Inequality for Polynomials With Real Zeros"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    Let $p(x) = (x - a_1)(x - a_2) \cdots (x - a_n)$, where $a_1, a_2, \ldots, a_n$ are real numbers and $n \ge 1$. Let $x$ be greater than all of them, so that every factor is positive.
+
+    By differentiating $\ln p(x)$ twice, prove that $\left(p'(x)\right)^2 > p(x)\,p''(x)$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: laws, description: "Splits ln p(x) into a sum of logarithms", points: 1, dimension: reasoning }
+          - { id: twice, description: "Differentiates the sum twice and shows that the result is negative", points: 2, dimension: reasoning }
+          - { id: quotient, description: "Differentiates p′(x)/p(x) with the quotient rule to get the same second derivative another way", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the two and rearranges, using that p(x)² is positive", points: 1, dimension: proof }
+  solution: |
+    Find the second derivative of $\ln p(x)$ in two ways.
+
+    **From the factors.** Every factor is positive, so by the product law
+    $$\ln p(x) = \ln(x - a_1) + \ln(x - a_2) + \cdots + \ln(x - a_n).$$
+    The first derivative is $\dfrac{1}{x - a_1} + \dfrac{1}{x - a_2} + \cdots + \dfrac{1}{x - a_n}$, and the second derivative is
+    $$-\frac{1}{(x - a_1)^2} - \frac{1}{(x - a_2)^2} - \cdots - \frac{1}{(x - a_n)^2}.$$
+    Every term is negative, so the second derivative is negative.
+
+    **From $p$ itself.** The first derivative of $\ln p(x)$ is $\dfrac{p'(x)}{p(x)}$. By the quotient rule, the second derivative is
+    $$\frac{p''(x)p(x) - \left(p'(x)\right)^2}{\left(p(x)\right)^2}.$$
+
+    These are the same function, so this fraction is negative. Its bottom is positive, so its top is negative:
+    $$p''(x)p(x) - \left(p'(x)\right)^2 < 0, \qquad \left(p'(x)\right)^2 > p(x)p''(x).$$
