@@ -1,0 +1,1475 @@
+# Conditional probability: P(A|B), the multiplication rule, tables and trees (1.1.11, 1.1.12).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.conditional.percent-of-which-group
+  title: "Trained Dogs at a Shelter"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1070
+  responseSkills: { reading: 1070 }
+  stem: |
+    At an animal shelter, 30% of the dogs are trained. An animal at the shelter is chosen at random. Let $D$ be "it is a dog" and $T$ be "it is trained". Which statement does the 30% tell you?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$P(D \cap T) = 0.3$' }
+        - { id: b, text: '$P(T \mid D) = 0.3$' }
+        - { id: c, text: '$P(D \mid T) = 0.3$' }
+        - { id: d, text: '$P(T) = 0.3$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The 30% is taken of the dogs, so being a dog is the condition. Among the dogs, the proportion that are trained is $0.3$. That is $P(T \mid D) = 0.3$.
+
+    $P(D \cap T)$ would be the proportion of all the animals that are trained dogs, and $P(D \mid T)$ would be the proportion of the trained animals that are dogs.
+
+- id: meth.probability.conditional.read-a-column
+  title: "Reading a Condition from a Table"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1130
+  responseSkills: { calculation: 1110, reading: 1130 }
+  variants:
+    - { a: 18, b: 30, c: 24, d: 48, r: 48, s: 72, m: 42, n: 78, t: 120, v: '\frac{3}{7}' }
+    - { a: 15, b: 45, c: 35, d: 25, r: 60, s: 60, m: 50, n: 70, t: 120, v: '\frac{3}{10}' }
+    - { a: 28, b: 20, c: 14, d: 38, r: 48, s: 52, m: 42, n: 58, t: 100, v: '\frac{2}{3}' }
+    - { a: 9, b: 31, c: 36, d: 24, r: 40, s: 60, m: 45, n: 55, t: 100, v: '\frac{1}{5}' }
+  stem: |
+    The table shows whether {{t}} people at a gym attend classes and whether they use the pool.
+
+    | | Pool | No pool | Total |
+    |---|---|---|---|
+    | Classes | {{a}} | {{b}} | {{r}} |
+    | No classes | {{c}} | {{d}} | {{s}} |
+    | Total | {{m}} | {{n}} | {{t}} |
+
+    A person who uses the pool is chosen at random. Find the probability that this person attends classes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    The person is known to use the pool, so only the "Pool" column counts. It has {{m}} people, and {{a}} of them attend classes. The probability is $\dfrac{ {{a}} }{ {{m}} } = {{v}}$.
+  verify: |
+    def answers(a, b, c, d, **k):
+        people = [("c", "p")] * a + [("c", "n")] * b + [("x", "p")] * c + [("x", "n")] * d
+        pool = [z for z in people if z[1] == "p"]
+        return {"a": Rational(sum(z[0] == "c" for z in pool), len(pool))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.conditional.union-from-a-condition
+  title: "At Least One Event from a Condition"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { a: 0.5, b: 0.4, c: 0.3, i: 0.12, v: 0.78 }
+    - { a: 0.6, b: 0.5, c: 0.7, i: 0.35, v: 0.75 }
+    - { a: 0.35, b: 0.6, c: 0.25, i: 0.15, v: 0.8 }
+    - { a: 0.45, b: 0.2, c: 0.85, i: 0.17, v: 0.48 }
+  stem: |
+    $P(A) = {{a}}$, $P(B) = {{b}}$ and $P(A \mid B) = {{c}}$. Find $P(A \cup B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    By the multiplication rule, $P(A \cap B) = P(A \mid B) \times P(B) = {{c}} \times {{b}} = {{i}}$.
+
+    By the addition rule, $P(A \cup B) = {{a}} + {{b}} - {{i}} = {{v}}$.
+  verify: |
+    def answers(a, b, c, i, v):
+        a, b, c = (Rational(str(t)) for t in (a, b, c))
+        x, y, w = symbols("x y w")  # A only, B only, both
+        s = solve([x + w - a, y + w - b, w / b - c], [x, y, w])
+        return {"a": s[x] + s[y] + s[w]}
+
+- id: meth.probability.conditional.swap-the-condition
+  title: "Swapping the Condition"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { a: 0.5, b: 0.3, c: 0.4, i: 0.12, v: '\frac{6}{25}' }
+    - { a: 0.4, b: 0.25, c: 0.8, i: 0.2, v: '\frac{1}{2}' }
+    - { a: 0.6, b: 0.7, c: 0.3, i: 0.21, v: '\frac{7}{20}' }
+    - { a: 0.45, b: 0.5, c: 0.6, i: 0.3, v: '\frac{2}{3}' }
+  stem: |
+    $P(A) = {{a}}$, $P(B) = {{b}}$ and $P(A \mid B) = {{c}}$. Find $P(B \mid A)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Both conditional probabilities need $P(A \cap B)$. The multiplication rule gives
+    $$P(A \cap B) = P(A \mid B) \times P(B) = {{c}} \times {{b}} = {{i}}.$$
+
+    Now the condition is $A$, so divide by $P(A)$:
+    $$P(B \mid A) = \frac{ {{i}} }{ {{a}} } = {{v}}.$$
+  verify: |
+    def answers(a, b, c, i, v):
+        a, b, c = (Rational(str(t)) for t in (a, b, c))
+        x = symbols("x")
+        both = solve(Eq(x / b, c), x)[0]
+        return {"a": both / a}
+
+- id: meth.probability.conditional.left-or-right-penalties
+  title: "Penalties to the Left and Right"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1310
+  responseSkills: { calculation: 1300, reading: 1300 }
+  variants:
+    - { p: 0.6, q: 0.4, g: 0.8, h: 0.7, x: 0.48, y: 0.28, v: 0.76 }
+    - { p: 0.3, q: 0.7, g: 0.9, h: 0.6, x: 0.27, y: 0.42, v: 0.69 }
+    - { p: 0.7, q: 0.3, g: 0.75, h: 0.85, x: 0.525, y: 0.255, v: 0.78 }
+    - { p: 0.45, q: 0.55, g: 0.8, h: 0.6, x: 0.36, y: 0.33, v: 0.69 }
+  stem: |
+    A soccer player aims a penalty to the left with probability ${{p}}$, and otherwise aims it to the right. The player scores with probability ${{g}}$ when aiming left and ${{h}}$ when aiming right. Find the probability that the player scores.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Draw a tree with left (${{p}}$) and right ($1 - {{p}} = {{q}}$) first, and then whether the player scores. Two paths end in a goal.
+
+    - Left, then score: ${{p}} \times {{g}} = {{x}}$
+    - Right, then score: ${{q}} \times {{h}} = {{y}}$
+
+    The paths can't both happen, so add them: ${{x}} + {{y}} = {{v}}$.
+  verify: |
+    def answers(p, q, g, h, x, y, v):
+        p, g, h = (Rational(str(t)) for t in (p, g, h))
+        # 1000 penalties to the left and right in the right proportions
+        left = 1000 * p; right = 1000 - left
+        return {"a": (left * g + right * h) / 1000}
+
+- id: meth.probability.conditional.two-same-lollies
+  title: "Two Lollies of the Same Flavor"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1330
+  responseSkills: { calculation: 1330, reading: 1290 }
+  variants:
+    - { g: 6, r: 4, n: 10, m: 9, g1: 5, r1: 3, x: 30, y: 12, d: 90, s: 42, v: '\frac{7}{15}' }
+    - { g: 5, r: 3, n: 8, m: 7, g1: 4, r1: 2, x: 20, y: 6, d: 56, s: 26, v: '\frac{13}{28}' }
+    - { g: 7, r: 5, n: 12, m: 11, g1: 6, r1: 4, x: 42, y: 20, d: 132, s: 62, v: '\frac{31}{66}' }
+    - { g: 8, r: 4, n: 12, m: 11, g1: 7, r1: 3, x: 56, y: 12, d: 132, s: 68, v: '\frac{17}{33}' }
+  stem: |
+    A jar holds {{g}} grape lollies and {{r}} raspberry lollies. A child takes one at random and eats it, then takes another at random. Find the probability that both lollies are the same flavor.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    After the first lolly is eaten, {{m}} are left, with one fewer of that flavor.
+
+    - Grape, then grape: $\dfrac{ {{g}} }{ {{n}} } \times \dfrac{ {{g1}} }{ {{m}} } = \dfrac{ {{x}} }{ {{d}} }$
+    - Raspberry, then raspberry: $\dfrac{ {{r}} }{ {{n}} } \times \dfrac{ {{r1}} }{ {{m}} } = \dfrac{ {{y}} }{ {{d}} }$
+
+    Adding the two paths gives $\dfrac{ {{s}} }{ {{d}} } = {{v}}$.
+  verify: |
+    from itertools import permutations
+    def answers(g, r, **k):
+        jar = ["g"] * g + ["r"] * r
+        pairs = list(permutations(range(len(jar)), 2))
+        return {"a": Rational(sum(jar[i] == jar[j] for i, j in pairs), len(pairs))}
+
+- id: meth.probability.conditional.tram-and-bus-table
+  title: "Children on the Tram and the Bus"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1340
+  responseSkills: { calculation: 1310, reading: 1340 }
+  variants:
+    - { n: 150, t: 90, a: 65, c: 45, d: 105, k: 25, u: 60, w: 40, x: 20, p: '\frac{5}{9}', q: '\frac{1}{3}' }
+    - { n: 200, t: 120, a: 80, c: 70, d: 130, k: 40, u: 80, w: 50, x: 30, p: '\frac{4}{7}', q: '\frac{3}{8}' }
+    - { n: 180, t: 75, a: 55, c: 60, d: 120, k: 20, u: 105, w: 65, x: 40, p: '\frac{1}{3}', q: '\frac{8}{21}' }
+  stem: |
+    A survey of {{n}} passengers found that {{t}} came by tram and the rest came by bus. There were {{c}} children in the survey, and {{a}} of the tram passengers were adults.
+  parts:
+    - id: a
+      prompt: |
+        A child from the survey is chosen at random. Find the probability that this child came by tram.
+      marks: 2
+      rating: 1330
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        A bus passenger from the survey is chosen at random. Find the probability that this passenger is a child.
+      marks: 2
+      rating: 1340
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+  solution: |
+    Fill in a two-way table by subtracting.
+
+    | | Tram | Bus | Total |
+    |---|---|---|---|
+    | Adults | {{a}} | {{w}} | {{d}} |
+    | Children | {{k}} | {{x}} | {{c}} |
+    | Total | {{t}} | {{u}} | {{n}} |
+
+    **(a)** The condition is "child", so use the row of {{c}} children: $\dfrac{ {{k}} }{ {{c}} } = {{p}}$.
+
+    **(b)** The condition is "bus", so use the column of {{u}} bus passengers: $\dfrac{ {{x}} }{ {{u}} } = {{q}}$.
+  verify: |
+    def answers(n, t, a, c, **k):
+        x, y, z = symbols("x y z")  # child on tram, child on bus, adult on bus
+        s = solve([a + x - t, x + y - c, a + x + y + z - n], [x, y, z])
+        return {"a": s[x] / c, "b": s[y] / (s[y] + s[z])}
+
+- id: meth.probability.conditional.spam-filter
+  title: "A Message in the Junk Folder"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1380
+  responseSkills: { calculation: 1370, reading: 1380 }
+  variants:
+    - { p: 40, a: 90, b: 5, pp: 0.4, qq: 0.6, aa: 0.9, bb: 0.05, x: 0.36, y: 0.03, s: 0.39, v: '\frac{12}{13}' }
+    - { p: 30, a: 80, b: 10, pp: 0.3, qq: 0.7, aa: 0.8, bb: 0.1, x: 0.24, y: 0.07, s: 0.31, v: '\frac{24}{31}' }
+    - { p: 25, a: 96, b: 4, pp: 0.25, qq: 0.75, aa: 0.96, bb: 0.04, x: 0.24, y: 0.03, s: 0.27, v: '\frac{8}{9}' }
+    - { p: 60, a: 85, b: 2, pp: 0.6, qq: 0.4, aa: 0.85, bb: 0.02, x: 0.51, y: 0.008, s: 0.518, v: '\frac{255}{259}' }
+  stem: |
+    Of the emails sent to an office, {{p}}% are spam. A filter moves {{a}}% of the spam emails to the junk folder, but also moves {{b}}% of the genuine emails there. An email is chosen at random from the junk folder. Find the probability that it is spam.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Let $S$ be "spam" and $J$ be "goes to the junk folder". Multiply along the two paths that end in $J$.
+
+    - Spam: ${{pp}} \times {{aa}} = {{x}}$
+    - Genuine: ${{qq}} \times {{bb}} = {{y}}$
+
+    So $P(J) = {{x}} + {{y}} = {{s}}$. The email is known to be in the junk folder, so
+    $$P(S \mid J) = \frac{P(S \cap J)}{P(J)} = \frac{ {{x}} }{ {{s}} } = {{v}}.$$
+  verify: |
+    def answers(p, a, b, **k):
+        N = 1000000
+        spam = Rational(p, 100) * N
+        junk_spam = spam * Rational(a, 100)
+        junk_ok = (N - spam) * Rational(b, 100)
+        return {"a": junk_spam / (junk_spam + junk_ok)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.conditional.both-given-at-least-one
+  title: "Both, Given at Least One"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1410
+  responseSkills: { calculation: 1380, reading: 1410, reasoning: 1390 }
+  variants:
+    - { p: 45, q: 30, z: 40, u: 60, i: 15, s: 75, v: '\frac{1}{4}' }
+    - { p: 50, q: 35, z: 25, u: 75, i: 10, s: 85, v: '\frac{2}{15}' }
+    - { p: 40, q: 28, z: 44, u: 56, i: 12, s: 68, v: '\frac{3}{14}' }
+  stem: |
+    In a town, {{p}}% of households have a dog, {{q}}% have a cat, and {{z}}% have neither. A household that has at least one of these pets is chosen at random. Find the probability that it has both.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Work with percentages of all the households. "At least one" is the complement of "neither": $100 - {{z}} = {{u}}$.
+
+    By the addition rule, the percentage with both is ${{s}} - {{u}} = {{i}}$.
+
+    The condition is "at least one", and every household with both also has at least one. So the probability is $\dfrac{ {{i}} }{ {{u}} } = {{v}}$.
+  verify: |
+    def answers(p, q, z, **k):
+        x, y, w = symbols("x y w")
+        s = solve([x + w - p, y + w - q, x + y + w + z - 100], [x, y, w])
+        return {"a": s[w] / (s[x] + s[y] + s[w])}
+
+- id: meth.probability.conditional.late-when-walking
+  title: "How Often Is Walking Late?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1410
+  responseSkills: { calculation: 1400, reading: 1390 }
+  variants:
+    - { w: 0.4, c: 0.6, b: 0.2, t: 0.18, y: 0.12, d: 0.06, v: 0.15 }
+    - { w: 0.7, c: 0.3, b: 0.3, t: 0.16, y: 0.09, d: 0.07, v: 0.1 }
+    - { w: 0.6, c: 0.4, b: 0.25, t: 0.13, y: 0.1, d: 0.03, v: 0.05 }
+  stem: |
+    A student walks to school with probability ${{w}}$ and otherwise takes the bus. When the student takes the bus, the probability of being late is ${{b}}$. Overall, the student is late with probability ${{t}}$. Find the probability that the student is late, given that the student walks.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Let $x$ be the probability that the student is late, given walking. On a tree, two paths end in "late".
+
+    - Walk, then late: ${{w}}x$
+    - Bus, then late: ${{c}} \times {{b}} = {{y}}$
+
+    Together they make ${{t}}$:
+    $${{w}}x + {{y}} = {{t}}, \qquad {{w}}x = {{d}}, \qquad x = {{v}}.$$
+  verify: |
+    def answers(w, b, t, **k):
+        w, b, t = (Rational(str(z)) for z in (w, b, t))
+        x = symbols("x")
+        return {"a": solve(Eq(w * x + (1 - w) * b, t), x)[0]}
+
+- id: meth.probability.conditional.at-least-one-five
+  title: "A Total When One Die Is Known"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1420
+  responseSkills: { calculation: 1390, reading: 1410, reasoning: 1420 }
+  variants:
+    - { d: 5, s: 9, k: 5, l: '(4, 5), (5, 4), (5, 5), (5, 6), (6, 5)', v: '\frac{5}{11}' }
+    - { d: 4, s: 8, k: 5, l: '(4, 4), (4, 5), (4, 6), (5, 4), (6, 4)', v: '\frac{5}{11}' }
+    - { d: 6, s: 10, k: 5, l: '(4, 6), (5, 6), (6, 4), (6, 5), (6, 6)', v: '\frac{5}{11}' }
+    - { d: 3, s: 7, k: 6, l: '(3, 4), (3, 5), (3, 6), (4, 3), (5, 3), (6, 3)', v: '\frac{6}{11}' }
+  stem: |
+    Two fair dice are rolled. Given that at least one of them shows {{d}}, find the probability that the total is {{s}} or more.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Write each outcome as (first die, second die). All 36 are equally likely.
+
+    At least one die shows {{d}} in 11 outcomes: 6 with {{d}} on the first die and 6 with {{d}} on the second, less the outcome $({{d}}, {{d}})$, which was counted twice.
+
+    Of these 11, the ones with a total of {{s}} or more are ${{l}}$. There are {{k}}, so the probability is ${{v}}$.
+  verify: |
+    from itertools import product
+    def answers(d, s, **k):
+        known = [t for t in product(range(1, 7), repeat=2) if d in t]
+        return {"a": Rational(sum(sum(t) >= s for t in known), len(known))}
+
+- id: meth.probability.conditional.complement-same-condition
+  title: "The Complement Under a Condition"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1420
+  responseSkills: { proof: 1420, reasoning: 1410, precision: 1370 }
+  stem: |
+    Use $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$, where $P(B) \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $P(\overline{A} \mid B) = 1 - P(A \mid B)$.
+      marks: 3
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: split, description: "Splits B into two parts that can't both happen, those with A and those without (e.g. P(B) = P(A ∩ B) + P(Ā ∩ B), from a Venn diagram or two-way table)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Turns this into a statement about conditional probabilities (e.g. divides every term by P(B))", points: 1, dimension: reasoning }
+          - { id: finish, description: "Completes the argument to reach the required statement, using the definition for both conditional probabilities", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Give an example to show that $P(A \mid \overline{B}) = 1 - P(A \mid B)$ is not always true.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a specific experiment with events A and B (e.g. one roll of a die, A = \"even\", B = \"more than 2\")", points: 1, dimension: precision }
+          - { id: values, description: "Works out both conditional probabilities correctly and shows that they don't add to 1", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Every outcome in $B$ is either in $A$ or not in $A$, and never both. So
+    $$P(B) = P(A \cap B) + P(\overline{A} \cap B).$$
+
+    Divide every term by $P(B)$, which isn't 0:
+    $$1 = \frac{P(A \cap B)}{P(B)} + \frac{P(\overline{A} \cap B)}{P(B)} = P(A \mid B) + P(\overline{A} \mid B).$$
+
+    Therefore $P(\overline{A} \mid B) = 1 - P(A \mid B)$.
+
+    **(b)** Roll a fair die. Let $A$ be "more than 1" and $B$ be "even".
+
+    - Given $B$, the roll is 2, 4 or 6. All of these are more than 1, so $P(A \mid B) = 1$.
+    - Given $\overline{B}$, the roll is 1, 3 or 5. Two of these are more than 1, so $P(A \mid \overline{B}) = \dfrac{2}{3}$.
+
+    But $1 - P(A \mid B) = 0$, which isn't $\dfrac{2}{3}$. So the statement isn't always true.
+
+- id: meth.probability.conditional.older-child-or-either
+  title: "Two Children, Two Facts"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1430
+  responseSkills: { calculation: 1390, reading: 1420, reasoning: 1430 }
+  stem: |
+    A family has two children. Each child is equally likely to be a boy or a girl, so the four orders (older, younger) are equally likely.
+  parts:
+    - id: a
+      prompt: |
+        The older child is a girl. Find the exact probability that both children are girls.
+      marks: 1
+      rating: 1200
+      answer: { type: numeric, key: '\frac{1}{2}', form: [exact] }
+    - id: b
+      prompt: |
+        Instead, all you know is that at least one of the children is a girl. Find the exact probability that both children are girls.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+  solution: |
+    Write the older child first. The sample space is $\{GG, GB, BG, BB\}$.
+
+    **(a)** "The older child is a girl" leaves $\{GG, GB\}$. One of these two is $GG$, so the probability is $\dfrac{1}{2}$.
+
+    **(b)** "At least one is a girl" leaves $\{GG, GB, BG\}$. One of these three is $GG$, so the probability is $\dfrac{1}{3}$.
+
+    The answers differ because the second fact rules out fewer orders.
+  verify: |
+    from itertools import product
+    def answers():
+        s = list(product("GB", repeat=2))
+        a = [t for t in s if t[0] == "G"]
+        b = [t for t in s if "G" in t]
+        return {"a": Rational(a.count(("G", "G")), len(a)), "b": Rational(b.count(("G", "G")), len(b))}
+
+- id: meth.probability.conditional.key-on-the-third-try
+  title: "Opening the Door on the Third Try"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { n: 6, a: 5, b: 4, v: '\frac{1}{6}', w: '\frac{1}{2}' }
+    - { n: 7, a: 6, b: 5, v: '\frac{1}{7}', w: '\frac{2}{5}' }
+    - { n: 8, a: 7, b: 6, v: '\frac{1}{8}', w: '\frac{1}{3}' }
+    - { n: 10, a: 9, b: 8, v: '\frac{1}{10}', w: '\frac{1}{4}' }
+  stem: |
+    A bunch has {{n}} keys, and only one of them opens a door. The keys are tried one at a time in a random order, and no key is tried twice.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the door opens on the third try.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        The first two keys fail. Find the probability that the door opens on the third or fourth try.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** The first two keys must fail and the third must work. After each failure there is one key fewer.
+    $$\frac{ {{a}} }{ {{n}} } \times \frac{ {{b}} }{ {{a}} } \times \frac{1}{ {{b}} } = \frac{1}{ {{n}} }$$
+
+    **(b)** Once two keys have failed, {{b}} keys are left and each is equally likely to be the right one. Two of them are tried next, so the probability is $\dfrac{2}{ {{b}} } = {{w}}$.
+  verify: |
+    from itertools import permutations
+    def answers(n, **k):
+        # position of the right key in a random order
+        where = [t for t in range(1, n + 1)]
+        later = [t for t in where if t > 2]
+        return {"a": Rational(where.count(3), n), "b": Rational(sum(t in (3, 4) for t in later), len(later))}
+
+- id: meth.probability.conditional.missing-table-entry
+  title: "Finding a Table Entry from a Condition"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  variants:
+    - { n: 100, a: 24, b: 20, p: '\frac{3}{5}', t: 40, y: 16, x: 40, c: 64, v: '\frac{3}{8}' }
+    - { n: 120, a: 18, b: 30, p: '\frac{3}{8}', t: 48, y: 30, x: 42, c: 60, v: '\frac{3}{10}' }
+    - { n: 150, a: 36, b: 25, p: '\frac{3}{5}', t: 60, y: 24, x: 65, c: 101, v: '\frac{36}{101}' }
+  stem: |
+    A group of {{n}} people were asked whether they drink coffee and whether they drink tea. Some of the results are shown.
+
+    | | Tea | No tea |
+    |---|---|---|
+    | Coffee | {{a}} | $x$ |
+    | No coffee | $y$ | {{b}} |
+
+    One person is chosen at random. The probability that a tea drinker also drinks coffee is ${{p}}$. Find the probability that a coffee drinker also drinks tea.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    There are ${{a}} + y$ tea drinkers, and {{a}} of them drink coffee:
+    $$\frac{ {{a}} }{ {{a}} + y} = {{p}}, \qquad \text{so} \qquad {{a}} + y = {{t}} \quad \text{and} \quad y = {{y}}.$$
+
+    The four entries add to {{n}}, so $x = {{n}} - {{t}} - {{b}} = {{x}}$.
+
+    There are ${{a}} + {{x}} = {{c}}$ coffee drinkers, and {{a}} of them drink tea. The probability is $\dfrac{ {{a}} }{ {{c}} } = {{v}}$.
+  verify: |
+    def answers(n, a, b, p, **k):
+        x, y = symbols("x y")
+        num, den = [int(t) for t in p.replace("\\frac{", "").replace("}{", " ").replace("}", "").split()]
+        s = solve([a * den - num * (a + y), a + x + y + b - n], [x, y])
+        return {"a": Rational(a) / (a + s[x])}
+
+- id: meth.probability.conditional.crashes-near-home
+  title: "Are Long Trips Safer?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1440
+  responseSkills: { reasoning: 1440, reading: 1420, clarity: 1390 }
+  words: { who: person }
+  stem: |
+    A newspaper reports that 70% of car crashes happen within 10 km of the driver's home. {{who}} says, "So I am safer when I drive more than 10 km from home."
+
+    Let $C$ be "a trip ends in a crash" and $N$ be "a trip stays within 10 km of home", for a randomly chosen car trip.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: given, description: "Writes the newspaper's figure as a conditional probability with the crash as the condition, P(N | C) = 0.7", points: 1, dimension: reading }
+          - { id: needed, description: "Identifies that the claim is about the risk of a crash given the kind of trip, comparing P(C | N) with P(C | N̄)", points: 1, dimension: reasoning }
+          - { id: missing, description: "Explains what is missing (e.g. if well over 70% of all trips stay near home, the crash rate near home is lower, not higher), with a sensible reason or numbers", points: 1, dimension: reasoning }
+          - { id: conclude, description: "States clearly that the claim doesn't follow from the report", points: 1, dimension: clarity }
+  solution: |
+    The claim doesn't follow.
+
+    The 70% is taken of the crashes, so it says $P(N \mid C) = 0.7$. {{who}}'s claim is about the chance of a crash on each kind of trip. It says that $P(C \mid N)$ is greater than $P(C \mid \overline{N})$. The condition has been swapped.
+
+    To compare the risks, we also need to know how many trips stay near home. Suppose 90% of all trips do. Take 100 000 trips with 100 crashes.
+
+    - Near home: 90 000 trips and 70 crashes, so $P(C \mid N) = \dfrac{70}{90\,000} \approx 0.0008$.
+    - Farther away: 10 000 trips and 30 crashes, so $P(C \mid \overline{N}) = \dfrac{30}{10\,000} = 0.003$.
+
+    With these numbers, trips far from home are more dangerous. Most crashes happen near home simply because most driving does.
+
+- id: meth.probability.conditional.add-more-of-the-same
+  title: "Putting Back More Than You Took"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1450
+  responseSkills: { calculation: 1430, reading: 1450 }
+  variants:
+    - { r: 4, b: 6, k: 2, n: 10, m: 12, r2: 6, x: 24, y: 24, d: 120, s: 48, v: '\frac{2}{5}' }
+    - { r: 3, b: 5, k: 4, n: 8, m: 12, r2: 7, x: 21, y: 15, d: 96, s: 36, v: '\frac{3}{8}' }
+    - { r: 5, b: 7, k: 3, n: 12, m: 15, r2: 8, x: 40, y: 35, d: 180, s: 75, v: '\frac{5}{12}' }
+  stem: |
+    A bag holds {{r}} red counters and {{b}} blue counters. A counter is drawn at random, then put back together with {{k}} more counters of the same color. A second counter is then drawn at random. Find the probability that the second counter is red.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    At the second draw the bag holds ${{n}} + {{k}} = {{m}}$ counters.
+
+    - If the first was red (probability $\frac{ {{r}} }{ {{n}} }$), there are now {{r2}} reds.
+    - If the first was blue (probability $\frac{ {{b}} }{ {{n}} }$), there are still {{r}} reds.
+
+    $$P(\text{second red}) = \frac{ {{r}} }{ {{n}} } \times \frac{ {{r2}} }{ {{m}} } + \frac{ {{b}} }{ {{n}} } \times \frac{ {{r}} }{ {{m}} } = \frac{ {{x}} + {{y}} }{ {{d}} } = \frac{ {{s}} }{ {{d}} } = {{v}}.$$
+
+    This is the same as the probability that the first counter is red.
+  verify: |
+    def answers(r, b, k, **z):
+        bag = ["r"] * r + ["b"] * b
+        total = 0
+        for c in bag:
+            second = bag + [c] * k
+            total += Rational(second.count("r"), len(second))
+        return {"a": total / len(bag)}
+
+- id: meth.probability.conditional.moved-between-bags
+  title: "A Counter Moved Between Bags"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1470
+  responseSkills: { calculation: 1450, reading: 1470 }
+  variants:
+    - { r: 3, b: 2, s: 4, c: 3, n: 5, m: 8, s1: 5, x: 15, y: 8, d: 40, t: 23, v: '\frac{15}{23}' }
+    - { r: 2, b: 4, s: 3, c: 5, n: 6, m: 9, s1: 4, x: 8, y: 12, d: 54, t: 20, v: '\frac{2}{5}' }
+    - { r: 4, b: 3, s: 2, c: 6, n: 7, m: 9, s1: 3, x: 12, y: 6, d: 63, t: 18, v: '\frac{2}{3}' }
+  stem: |
+    Bag 1 holds {{r}} red and {{b}} blue counters. Bag 2 holds {{s}} red and {{c}} blue counters. A counter is moved at random from Bag 1 to Bag 2 without anyone seeing its color. Then a counter is drawn at random from Bag 2, and it is red. Find the probability that the counter moved was red.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    After the move, Bag 2 holds {{m}} counters. Two paths end in a red counter from Bag 2.
+
+    - Red moved, so Bag 2 has {{s1}} reds: $\dfrac{ {{r}} }{ {{n}} } \times \dfrac{ {{s1}} }{ {{m}} } = \dfrac{ {{x}} }{ {{d}} }$
+    - Blue moved, so Bag 2 still has {{s}} reds: $\dfrac{ {{b}} }{ {{n}} } \times \dfrac{ {{s}} }{ {{m}} } = \dfrac{ {{y}} }{ {{d}} }$
+
+    Given that a red was drawn, the probability that a red was moved is
+    $$\frac{ {{x}} }{ {{x}} + {{y}} } = \frac{ {{x}} }{ {{t}} } = {{v}}.$$
+  verify: |
+    def answers(r, b, s, c, **k):
+        good = tot = 0
+        for moved in ["r"] * r + ["b"] * b:
+            for drawn in ["r"] * s + ["b"] * c + [moved]:
+                if drawn == "r":
+                    tot += 1; good += moved == "r"
+        return {"a": Rational(good, tot)}
+
+- id: meth.probability.conditional.knew-or-guessed
+  title: "Knew It or Guessed It?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1490
+  responseSkills: { calculation: 1470, reading: 1450, reasoning: 1470 }
+  variants:
+    - { o: 4, m: 3 }
+    - { o: 5, m: 4 }
+    - { o: 3, m: 2 }
+  stem: |
+    A multiple choice question has {{o}} options. A student knows the answer with probability $p$, where $0 < p < 1$, and is then certain to be right. Otherwise the student picks an option at random. The student's answer is right. Find, in terms of $p$, the probability that the student knew it.
+  parts:
+    - id: a
+      answer: { type: expression, key: '\frac{ {{o}}p }{ {{m}}p + 1 }', vars: { p: { domain: [0.05, 0.95] } } }
+  solution: |
+    Two paths end in a right answer.
+
+    - Knew it, then right: $p \times 1 = p$
+    - Guessed, then right: $(1 - p) \times \dfrac{1}{ {{o}} }$
+
+    The answer is known to be right, so
+    $$P(\text{knew} \mid \text{right}) = \frac{p}{p + \dfrac{1 - p}{ {{o}} }}.$$
+
+    Multiply the top and bottom by {{o}}:
+    $$\frac{ {{o}}p}{ {{o}}p + 1 - p} = \frac{ {{o}}p}{ {{m}}p + 1}.$$
+  verify: |
+    def answers(o, m):
+        p = symbols("p", positive=True)
+        right = p + (1 - p) * Rational(1, o)
+        return {"a": simplify(p / right)}
+
+- id: meth.probability.conditional.match-in-three-sets
+  title: "Did the Match Go to Three Sets?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1510
+  responseSkills: { calculation: 1490, reading: 1500, reasoning: 1490 }
+  words: { who: person }
+  variants:
+    - { a: 0.6, b: 0.4, c: 0.4, x: 0.3, y: 0.08, z: 0.12, s: 0.2, t: 0.5, v: '\frac{2}{5}' }
+    - { a: 0.7, b: 0.4, c: 0.3, x: 0.35, y: 0.06, z: 0.14, s: 0.2, t: 0.55, v: '\frac{4}{11}' }
+    - { a: 0.8, b: 0.5, c: 0.2, x: 0.4, y: 0.05, z: 0.2, s: 0.25, t: 0.65, v: '\frac{5}{13}' }
+  stem: |
+    In a tennis match, the first player to win two sets wins, so a match lasts two or three sets. {{who}} wins the first set with probability $0.5$. In each later set, {{who}} wins with probability ${{a}}$ after winning the set before, and ${{b}}$ after losing it. {{who}} won the match. Find the probability that it lasted three sets.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Write W for a set that {{who}} wins and L for one that {{who}} loses. The match is won on three paths.
+
+    - WW: $0.5 \times {{a}} = {{x}}$
+    - WLW: $0.5 \times {{c}} \times {{b}} = {{y}}$, because the third set comes after a loss
+    - LWW: $0.5 \times {{b}} \times {{a}} = {{z}}$
+
+    The last two last three sets. So
+    $$P(\text{three sets} \mid \text{won}) = \frac{ {{y}} + {{z}} }{ {{x}} + {{y}} + {{z}} } = \frac{ {{s}} }{ {{t}} } = {{v}}.$$
+  verify: |
+    def answers(a, b, **k):
+        a, b = Rational(str(a)), Rational(str(b))
+        two = three = 0
+        def play(hist, p):
+            nonlocal two, three
+            if hist.count("W") == 2:
+                if len(hist) == 2: two += p
+                else: three += p
+                return
+            if hist.count("L") == 2: return
+            w = Rational(1, 2) if not hist else (a if hist[-1] == "W" else b)
+            play(hist + "W", p * w); play(hist + "L", p * (1 - w))
+        play("", Rational(1))
+        return {"a": three / (two + three)}
+
+- id: meth.probability.conditional.two-hospitals
+  title: "Which Hospital Is Better?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1540
+  responseSkills: { reasoning: 1540, reading: 1520, clarity: 1490 }
+  words: { who: person }
+  stem: |
+    Two hospitals did the same operation last year. The table shows how many operations succeeded, for patients in good health and in poor health.
+
+    | | Hospital A | Hospital B |
+    |---|---|---|
+    | Good health | 95 of 100 | 270 of 300 |
+    | Poor health | 210 of 300 | 60 of 100 |
+
+    {{who}} says, "Hospital B is better, because a greater proportion of all its operations succeeded."
+  parts:
+    - id: a
+      prompt: |
+        Show that {{who}} is right about the proportions of all operations, but that Hospital A did better with each group of patients.
+      marks: 3
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: overall, description: "Finds the overall success rates, 305/400 = 0.7625 for A and 330/400 = 0.825 for B", points: 1, dimension: reading }
+          - { id: groups, description: "Finds the success rate in each health group for both hospitals (0.95 and 0.9; 0.7 and 0.6)", points: 1, dimension: reading }
+          - { id: compare, description: "Compares them correctly: B is higher overall, A is higher in both groups", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Explain how both can be true, and say which hospital you would recommend to a patient.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: mix, description: "Notices that the hospitals treated different mixes of patients (three quarters of A's were in poor health, one quarter of B's)", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that poor health lowers the success rate at both hospitals, so A's overall rate is pulled down by its harder cases", points: 1, dimension: reasoning }
+          - { id: recommend, description: "Recommends A clearly, because a patient knows which group applies and A does better in both", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Of all operations, A succeeded in $\dfrac{95 + 210}{400} = \dfrac{305}{400} = 0.7625$ and B in $\dfrac{270 + 60}{400} = \dfrac{330}{400} = 0.825$. So B has the higher proportion overall.
+
+    Within each group:
+
+    | | Hospital A | Hospital B |
+    |---|---|---|
+    | $P(\text{success} \mid \text{good health})$ | $0.95$ | $0.9$ |
+    | $P(\text{success} \mid \text{poor health})$ | $0.7$ | $0.6$ |
+
+    A is higher in both groups.
+
+    **(b)** The hospitals treated different patients. At A, 300 of the 400 patients were in poor health. At B, only 100 of the 400 were. Operations on patients in poor health succeed less often at both hospitals. So A's overall rate is pulled down because it took most of the hard cases, not because it treats patients less well.
+
+    A patient is in either good or poor health, and A has the higher success rate in both cases. I would recommend Hospital A.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.conditional.share-of-the-market
+  title: "How Many Came from the Second Supplier?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1550
+  responseSkills: { calculation: 1540, reading: 1530, reasoning: 1540 }
+  variants:
+    - { a: 3, b: 4, c: 'two thirds', C: 'Two thirds', m: 2, aa: 0.03, bb: 0.04, ma: 0.06, s: 0.1, v: '\frac{3}{5}' }
+    - { a: 2, b: 9, c: 'three quarters', C: 'Three quarters', m: 3, aa: 0.02, bb: 0.09, ma: 0.06, s: 0.15, v: '\frac{2}{5}' }
+    - { a: 1, b: 6, c: 'four fifths', C: 'Four fifths', m: 4, aa: 0.01, bb: 0.06, ma: 0.04, s: 0.1, v: '\frac{2}{5}' }
+  stem: |
+    A café buys eggs from two farms. At the first farm, {{a}}% of eggs are cracked. At the second farm, {{b}}% are cracked. Of the cracked eggs at the café, {{c}} come from the second farm. What fraction of all the café's eggs come from the second farm?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Let $p$ be the fraction of eggs that come from the second farm. The cracked eggs come from two paths.
+
+    - First farm: ${{aa}}(1 - p)$
+    - Second farm: ${{bb}}p$
+
+    {{C}} of the cracked eggs are from the second farm and the rest are from the first. So the second path has {{m}} times the probability of the first:
+    $${{bb}}p = {{m}} \times {{aa}}(1 - p).$$
+
+    This gives ${{bb}}p = {{ma}} - {{ma}}p$, so ${{s}}p = {{ma}}$ and $p = {{v}}$.
+  verify: |
+    def answers(a, b, c, m, **k):
+        p = symbols("p")
+        x, y = Rational(a, 100) * (1 - p), Rational(b, 100) * p
+        share = {"two thirds": Rational(2, 3), "three quarters": Rational(3, 4), "four fifths": Rational(4, 5)}[c]
+        return {"a": solve(Eq(y, share * (x + y)), p)[0]}
+
+- id: meth.probability.conditional.both-friends-chosen
+  title: "Two Friends and One Piece of News"
+  skills: { primary: meth.probability.conditional, secondary: [meth.probability.combinations] }
+  subsection: "The language of conditionality"
+  rating: 1550
+  responseSkills: { calculation: 1520, reading: 1520, reasoning: 1540, synthesis: 1540 }
+  words: { p1: person, p2: person }
+  variants:
+    - { n: 10, k: 4, j: 2, m: 8, g: 28, l: 210, z: 70, d: 140, v: '\frac{1}{5}' }
+    - { n: 9, k: 3, j: 1, m: 7, g: 7, l: 84, z: 35, d: 49, v: '\frac{1}{7}' }
+    - { n: 8, k: 4, j: 2, m: 6, g: 15, l: 70, z: 15, d: 55, v: '\frac{3}{11}' }
+  stem: |
+    {{k}} of {{n}} applicants are chosen at random for a trip. {{p1}} and {{p2}} both applied. News leaks out that at least one of them has been chosen. Find the probability that both have been chosen.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    All $\binom{ {{n}} }{ {{k}} } = {{l}}$ groups are equally likely.
+
+    **The condition.** Groups with neither friend are chosen from the other {{m}} applicants: $\binom{ {{m}} }{ {{k}} } = {{z}}$. So ${{l}} - {{z}} = {{d}}$ groups include at least one of them.
+
+    **Both chosen.** Include both friends, then choose the other {{j}} from {{m}}: $\binom{ {{m}} }{ {{j}} } = {{g}}$ groups. All of these meet the condition.
+
+    The probability is $\dfrac{ {{g}} }{ {{d}} } = {{v}}$.
+  verify: |
+    from itertools import combinations
+    def answers(n, k, **z):
+        known = [c for c in combinations(range(n), k) if 0 in c or 1 in c]
+        return {"a": Rational(sum(0 in c and 1 in c for c in known), len(known))}
+
+- id: meth.probability.conditional.inside-the-union
+  title: "Conditions Inside a Union"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: 0.7, b: 0.6, u: 0.8, v: 0.3, c: 0.4, x: 0.32 }
+    - { a: 0.85, b: 0.4, u: 0.5, v: 0.25, c: 0.6, x: 0.3 }
+    - { a: 0.75, b: 0.65, u: 0.6, v: 0.4, c: 0.35, x: 0.21 }
+  stem: |
+    Let $U = A \cup B$. For two events $A$ and $B$, $P(A \mid U) = {{a}}$ and $P(B \mid U) = {{b}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(A \cap B \mid U)$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        $P(U) = {{u}}$ as well. Find $P(A \cap \overline{B})$.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{x}}', rounding: probability }
+  solution: |
+    **(a)** Everything in $A$ is in $U$, so $P(A \cap U) = P(A)$. The same is true of $B$ and of $A \cap B$. So
+    $$P(A \mid U) = \frac{P(A)}{P(U)}, \qquad P(B \mid U) = \frac{P(B)}{P(U)}, \qquad P(A \cap B \mid U) = \frac{P(A \cap B)}{P(U)}.$$
+
+    Divide every term of the addition rule $P(U) = P(A) + P(B) - P(A \cap B)$ by $P(U)$:
+    $$1 = {{a}} + {{b}} - P(A \cap B \mid U), \qquad \text{so} \qquad P(A \cap B \mid U) = {{v}}.$$
+
+    **(b)** The part of $U$ outside $B$ is exactly $A \cap \overline{B}$. Given $U$, its probability is $1 - {{b}} = {{c}}$. By the multiplication rule,
+    $$P(A \cap \overline{B}) = {{c}} \times {{u}} = {{x}}.$$
+  verify: |
+    def answers(a, b, u, **k):
+        a, b, u = (Rational(str(t)) for t in (a, b, u))
+        x, y, w = symbols("x y w")  # A only, B only, both
+        s = solve([x + y + w - u, x + w - a * u, y + w - b * u], [x, y, w])
+        return {"a": s[w] / u, "b": s[x]}
+
+- id: meth.probability.conditional.three-clues
+  title: "Three Clues About Two Events"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1550
+  responseSkills: { calculation: 1540, reasoning: 1550 }
+  variants:
+    - { a: '\frac{2}{3}', b: '\frac{1}{2}', z: '\frac{1}{4}', u: '\frac{3}{4}', pb: '\frac{3}{2}x', pa: '2x', k: '\frac{5}{2}x', x: '\frac{3}{10}', v: '\frac{3}{5}' }
+    - { a: '\frac{1}{2}', b: '\frac{1}{4}', z: '\frac{1}{6}', u: '\frac{5}{6}', pb: '2x', pa: '4x', k: '5x', x: '\frac{1}{6}', v: '\frac{2}{3}' }
+    - { a: '\frac{3}{4}', b: '\frac{1}{3}', z: '\frac{1}{5}', u: '\frac{4}{5}', pb: '\frac{4}{3}x', pa: '3x', k: '\frac{10}{3}x', x: '\frac{6}{25}', v: '\frac{18}{25}' }
+  stem: |
+    $P(A \mid B) = {{a}}$, $P(B \mid A) = {{b}}$ and $P(\overline{A} \cap \overline{B}) = {{z}}$. Find $P(A)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Everything here is linked to $P(A \cap B)$, so call it $x$.
+
+    - $\dfrac{x}{P(B)} = {{a}}$, so $P(B) = {{pb}}$.
+    - $\dfrac{x}{P(A)} = {{b}}$, so $P(A) = {{pa}}$.
+
+    "Neither" is the complement of the union, so $P(A \cup B) = 1 - {{z}} = {{u}}$. By the addition rule,
+    $${{pa}} + {{pb}} - x = {{u}}, \qquad \text{so} \qquad {{k}} = {{u}} \quad \text{and} \quad x = {{x}}.$$
+
+    Therefore $P(A) = {{pa}} = {{v}}$.
+  verify: |
+    def answers(a, b, z, **k):
+        def num(t):
+            p = t.replace("\\frac{", "").replace("}{", " ").replace("}", "").split()
+            return Rational(int(p[0]), int(p[1]))
+        a, b, z = num(a), num(b), num(z)
+        x, y, w = symbols("x y w")  # A only, B only, both
+        s = solve([w - a * (y + w), w - b * (x + w), x + y + w + z - 1], [x, y, w])
+        return {"a": s[x] + s[w]}
+
+- id: meth.probability.conditional.two-positive-tests
+  title: "Testing Positive Twice"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1560
+  responseSkills: { calculation: 1530, reading: 1550, reasoning: 1540, synthesis: 1550 }
+  requiresCalculator: true
+  variants:
+    - { a: 90, b: 5, aa: 0.9, bb: 0.05, x: 0.009, y: 0.0495, x2: 0.0081, y2: 0.002475, v: '\frac{2}{13}', w: '\frac{36}{47}', va: '0.1538', wa: '0.7660' }
+    - { a: 95, b: 4, aa: 0.95, bb: 0.04, x: 0.0095, y: 0.0396, x2: 0.009025, y2: 0.001584, v: '\frac{95}{491}', w: '\frac{9025}{10609}', va: '0.1935', wa: '0.8507' }
+    - { a: 80, b: 10, aa: 0.8, bb: 0.1, x: 0.008, y: 0.099, x2: 0.0064, y2: 0.0099, v: '\frac{8}{107}', w: '\frac{64}{163}', va: '0.0748', wa: '0.3926' }
+  stem: |
+    A disease affects 1% of a population. A test gives a positive result for {{a}}% of people with the disease and for {{b}}% of people without it. Whichever group a person is in, the result of a second test doesn't depend on the result of the first.
+
+    A person chosen at random tests positive.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that this person has the disease. Give your answer to 4 decimal places.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        The person is tested again and is positive again. Find the probability that this person has the disease. Give your answer to 4 decimal places.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** The paths that end in a positive test are
+
+    - disease: $0.01 \times {{aa}} = {{x}}$
+    - no disease: $0.99 \times {{bb}} = {{y}}$
+
+    so the probability is $\dfrac{ {{x}} }{ {{x}} + {{y}} } \approx {{va}}$.
+
+    **(b)** Now the condition is "two positives". Add another branch to each path.
+
+    - disease: $0.01 \times {{aa}}^2 = {{x2}}$
+    - no disease: $0.99 \times {{bb}}^2 = {{y2}}$
+
+    The probability is $\dfrac{ {{x2}} }{ {{x2}} + {{y2}} } \approx {{wa}}$.
+
+    One positive test still leaves the disease unlikely, because so many more people don't have it. A second positive changes that.
+  verify: |
+    def answers(a, b, **k):
+        N = 10**6
+        ill, well = N // 100, N - N // 100
+        i1, w1 = ill * Rational(a, 100), well * Rational(b, 100)
+        i2, w2 = i1 * Rational(a, 100), w1 * Rational(b, 100)
+        return {"a": i1 / (i1 + w1), "b": i2 / (i2 + w2)}
+
+- id: meth.probability.conditional.more-likely-both-ways
+  title: "Each Makes the Other More Likely"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1560
+  responseSkills: { proof: 1560, reasoning: 1550, clarity: 1510 }
+  stem: |
+    $A$ and $B$ are events, and neither has probability 0 or 1. Knowing that $B$ has happened makes $A$ more likely, that is, $P(A \mid B) > P(A)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that knowing $A$ has happened makes $B$ more likely.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: product, description: "Turns the given fact into one about P(A ∩ B) (e.g. P(A ∩ B) > P(A)P(B))", points: 1, dimension: reasoning }
+          - { id: swap, description: "Uses this to complete the proof that P(B | A) > P(B)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that knowing $B$ has *not* happened makes $A$ less likely.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: target, description: "States what must be proved, P(A | B̄) < P(A)", points: 1, dimension: clarity }
+          - { id: part, description: "Writes P(A ∩ B̄) in terms of P(A) and P(A ∩ B), and compares it with P(A)P(B̄)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Completes the proof with a correct chain of inequalities", points: 1, dimension: proof }
+  solution: |
+    **(a)** Since $P(A \mid B) > P(A)$, multiplying both sides by $P(B)$, which is positive, gives
+    $$P(A \cap B) > P(A) \times P(B).$$
+
+    Now divide both sides by $P(A)$, which is also positive:
+    $$P(B \mid A) = \frac{P(A \cap B)}{P(A)} > P(B).$$
+
+    So knowing $A$ makes $B$ more likely.
+
+    **(b)** We must prove that $P(A \mid \overline{B}) < P(A)$. The outcomes in $A$ split into those in $B$ and those not in $B$, so
+    $$P(A \cap \overline{B}) = P(A) - P(A \cap B).$$
+
+    From (a), $P(A \cap B) > P(A)P(B)$. Taking away something larger leaves something smaller:
+    $$P(A \cap \overline{B}) < P(A) - P(A)P(B) = P(A)\big(1 - P(B)\big) = P(A)P(\overline{B}).$$
+
+    Divide by $P(\overline{B})$, which is positive because $P(B) \ne 1$:
+    $$P(A \mid \overline{B}) < P(A).$$
+
+- id: meth.probability.conditional.private-coin-survey
+  title: "A Survey with a Secret Coin"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1560
+  responseSkills: { calculation: 1530, reading: 1560, reasoning: 1540, synthesis: 1540 }
+  variants:
+    - { n: 400, y: 140, r: 0.35, v: 0.2, w: '\frac{3}{7}' }
+    - { n: 500, y: 150, r: 0.3, v: 0.1, w: '\frac{1}{4}' }
+    - { n: 800, y: 300, r: 0.375, v: 0.25, w: '\frac{1}{2}' }
+  stem: |
+    A school wants to know what proportion of students have cheated on a test, without anyone having to admit it. Each student tosses a fair coin in private. A student who gets heads answers the question "Have you cheated?" truthfully. A student who gets tails tosses the coin again and says "yes" for a second head and "no" for a second tail, whatever the truth is.
+
+    Of {{n}} students, {{y}} say "yes".
+  parts:
+    - id: a
+      prompt: |
+        Estimate the proportion of students who have cheated.
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        Use your estimate to find the probability that a student who says "yes" has cheated.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** Let $p$ be the proportion who have cheated. Two paths end in "yes".
+
+    - Heads, then a truthful "yes": $\frac{1}{2}p$
+    - Tails, then a second head: $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$
+
+    The relative frequency of "yes" is $\dfrac{ {{y}} }{ {{n}} } = {{r}}$. So
+    $$\tfrac{1}{2}p + 0.25 = {{r}}, \qquad p = {{v}}.$$
+
+    **(b)** A student who has cheated says "yes" with probability $\frac{1}{2} + \frac{1}{4} = 0.75$: a head on the first toss, or a tail and then a head. So
+    $$P(\text{cheated} \mid \text{yes}) = \frac{ {{v}} \times 0.75}{ {{r}} } = {{w}}.$$
+  verify: |
+    def answers(n, y, r, v, w):
+        p = symbols("p")
+        sol = solve(Eq(p / 2 + Rational(1, 4), Rational(y, n)), p)[0]
+        # list the four coin results for a cheat and for an honest student
+        yes_cheat = Rational(sum((c[0] == "H") or c == "TH" for c in ("HH", "HT", "TH", "TT")), 4)
+        yes_honest = Rational(sum(c == "TH" for c in ("HH", "HT", "TH", "TT")), 4)
+        return {"a": sol, "b": sol * yes_cheat / (sol * yes_cheat + (1 - sol) * yes_honest)}
+
+- id: meth.probability.conditional.last-faulty-battery
+  title: "Finding the Last Faulty Battery"
+  skills: { primary: meth.probability.conditional, secondary: [meth.probability.combinations] }
+  subsection: "The multiplication rule"
+  rating: 1570
+  responseSkills: { calculation: 1540, reading: 1560, reasoning: 1560, synthesis: 1560 }
+  variants:
+    - { n: 10, k: 3, t: 5, j: 2, s: 4, a: 6, b: 45, g: 7, m: 6, p: '\frac{3}{10}', q: '\frac{1}{6}', x: 63, y: 210, h: 2, v: '\frac{1}{20}' }
+    - { n: 8, k: 3, t: 6, j: 2, s: 5, a: 10, b: 28, g: 5, m: 3, p: '\frac{15}{28}', q: '\frac{1}{3}', x: 30, y: 56, h: 3, v: '\frac{5}{28}' }
+    - { n: 9, k: 2, t: 4, j: 1, s: 3, a: 3, b: 9, g: 7, m: 6, p: '\frac{1}{2}', q: '\frac{1}{6}', x: 42, y: 84, h: 2, v: '\frac{1}{12}' }
+  stem: |
+    A box of {{n}} batteries contains exactly {{k}} faulty ones. The batteries are tested one at a time, in a random order, until all {{k}} faulty ones have been found. Find the probability that the last faulty battery is found on test number {{t}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Two things must happen: the first {{s}} tests find exactly {{j}} faulty batteries, and then test {{t}} finds the last one. Multiply the first probability by the second, given the first.
+
+    **First {{s}} tests.** Every group of {{s}} batteries is equally likely to be tested first. There are $\binom{ {{n}} }{ {{s}} } = {{y}}$ groups. Those with {{j}} of the {{k}} faulty and {{h}} of the {{g}} good ones number $\binom{ {{k}} }{ {{j}} } \times \binom{ {{g}} }{ {{h}} } = {{x}}$. The probability is ${{p}}$.
+
+    **Test {{t}}.** Now {{m}} batteries are left and one is faulty, so the probability of finding it next is ${{q}}$.
+
+    $${{p}} \times {{q}} = {{v}}$$
+  verify: |
+    from itertools import combinations
+    def answers(n, k, t, **z):
+        spots = list(combinations(range(1, n + 1), k))   # positions of the faulty ones in the order
+        return {"a": Rational(sum(max(c) == t for c in spots), len(spots))}
+
+- id: meth.probability.conditional.one-trick-coin
+  title: "How Many Heads Before You Are Suspicious?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1570
+  responseSkills: { calculation: 1540, reading: 1550, reasoning: 1570 }
+  variants:
+    - { n: 100, m: 99, v: 7, w: 6, a: 64, b: 128 }
+    - { n: 50, m: 49, v: 6, w: 5, a: 32, b: 64 }
+    - { n: 1000, m: 999, v: 10, w: 9, a: 512, b: 1024 }
+  stem: |
+    A box holds {{n}} coins. One has heads on both sides, and the other {{m}} are fair. A coin is taken out at random and tossed $k$ times, and every toss gives heads. What is the smallest value of $k$ for which the coin is more likely to be the two-headed one than a fair one?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Compare the two kinds of path that end in $k$ heads.
+
+    - Two-headed: $\dfrac{1}{ {{n}} } \times 1$
+    - Fair: $\dfrac{ {{m}} }{ {{n}} } \times \left(\dfrac{1}{2}\right)^k$
+
+    Given $k$ heads, both conditional probabilities have the same bottom, so the two-headed coin is more likely exactly when its path is larger:
+    $$1 > \frac{ {{m}} }{2^k}, \qquad \text{that is,} \qquad 2^k > {{m}}.$$
+
+    Since $2^{ {{w}} } = {{a}}$ and $2^{ {{v}} } = {{b}}$, the smallest value is $k = {{v}}$.
+  verify: |
+    def answers(n, m, **z):
+        k = 0
+        while True:
+            two = Rational(1, n); fair = Rational(m, n) * Rational(1, 2)**k
+            if two / (two + fair) > Rational(1, 2):
+                return {"a": k}
+            k += 1
+
+- id: meth.probability.conditional.three-cards
+  title: "The Other Side of the Card"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1590
+  responseSkills: { calculation: 1540, reading: 1570, reasoning: 1590, synthesis: 1570 }
+  stem: |
+    A box holds three cards. One is red on both sides, one is black on both sides, and one is red on one side and black on the other. A card is taken out at random and placed on a table so that a random side faces up. The side facing up is red. Find the exact probability that the side facing down is also red.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    It is tempting to say $\frac{1}{2}$: the card isn't the black one, so it is one of two. But those two cards aren't equally likely once a red side is seen.
+
+    Each of the three cards has two sides, so there are 6 equally likely choices for the side facing up. Three of them are red: both sides of the all-red card, and one side of the mixed card.
+
+    The side facing up is one of these three, each equally likely. For two of them (the sides of the all-red card), the side facing down is also red. The probability is $\dfrac{2}{3}$.
+
+    A tree gives the same: $\dfrac{\frac{1}{3} \times 1}{\frac{1}{3} \times 1 + \frac{1}{3} \times \frac{1}{2}} = \dfrac{2}{3}$.
+  verify: |
+    def answers():
+        cards = [("r", "r"), ("b", "b"), ("r", "b")]
+        seen = [(up, down) for c in cards for up, down in (c, c[::-1])]
+        red = [s for s in seen if s[0] == "r"]
+        return {"a": Rational(sum(d == "r" for _, d in red), len(red))}
+
+- id: meth.probability.conditional.between-two-conditions
+  title: "Always Between the Two"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1600
+  responseSkills: { proof: 1600, reasoning: 1590, clarity: 1550 }
+  stem: |
+    For events $A$ and $B$, let $P(B) = b$, where $0 < b < 1$. Suppose that $P(A \mid B) = x$ and $P(A \mid \overline{B}) = y$, with $x > y$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $y < P(A) < x$.
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: total, description: "Writes P(A) in terms of b, x and y by adding two paths (e.g. P(A) = bx + (1 − b)y)", points: 1, dimension: reasoning }
+          - { id: upper, description: "Shows that P(A) < x (e.g. x − P(A) = (1 − b)(x − y))", points: 1, dimension: reasoning }
+          - { id: lower, description: "Shows that P(A) > y (e.g. P(A) − y = b(x − y))", points: 1, dimension: reasoning }
+          - { id: sign, description: "Completes the proof by saying why each quantity is positive, using 0 < b < 1 and x > y", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        What must $P(B)$ be if $P(A)$ is exactly halfway between $x$ and $y$? Explain.
+      marks: 1
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: half, description: "Finds P(B) = 1/2 with a reason (e.g. P(A) − y = b(x − y) equals half of x − y)", points: 1, dimension: clarity }
+  solution: |
+    **(a)** On a tree with $B$ and $\overline{B}$ first, two paths end in $A$:
+    $$P(A) = bx + (1 - b)y.$$
+
+    Compare this with $x$:
+    $$x - P(A) = x - bx - (1 - b)y = (1 - b)x - (1 - b)y = (1 - b)(x - y).$$
+
+    Both brackets are positive, because $b < 1$ and $x > y$. So $P(A) < x$.
+
+    Compare it with $y$:
+    $$P(A) - y = bx + y - by - y = b(x - y).$$
+
+    This is also positive, because $b > 0$ and $x > y$. So $P(A) > y$, and therefore $y < P(A) < x$.
+
+    **(b)** The distance from $y$ up to $P(A)$ is $b(x - y)$. For $P(A)$ to be halfway, this must be $\frac{1}{2}(x - y)$, so $b = P(B) = \dfrac{1}{2}$.
+
+- id: meth.probability.conditional.unknown-bag
+  title: "A Bag You Know Nothing About"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1640
+  responseSkills: { calculation: 1610, reading: 1610, reasoning: 1640, synthesis: 1620 }
+  variants:
+    - { n: 4, c: 5, s: 10, l: '\frac{1}{4}, \frac{2}{4}, \frac{3}{4}', t: '1 + 2 + 3 + 4', v: '\frac{2}{5}', q: 20, m: 3, w: '\frac{2}{3}', u: '2 \times 1 + 3 \times 2 + 4 \times 3', d: 30 }
+    - { n: 5, c: 6, s: 15, l: '\frac{1}{5}, \frac{2}{5}, \frac{3}{5}, \frac{4}{5}', t: '1 + 2 + 3 + 4 + 5', v: '\frac{1}{3}', q: 40, m: 4, w: '\frac{2}{3}', u: '2 \times 1 + 3 \times 2 + 4 \times 3 + 5 \times 4', d: 60 }
+    - { n: 6, c: 7, s: 21, l: '\frac{1}{6}, \frac{2}{6}, \frac{3}{6}, \frac{4}{6}, \frac{5}{6}', t: '1 + 2 + 3 + 4 + 5 + 6', v: '\frac{2}{7}', q: 70, m: 5, w: '\frac{2}{3}', u: '2 \times 1 + 3 \times 2 + 4 \times 3 + 5 \times 4 + 6 \times 5', d: 105 }
+  stem: |
+    A bag holds {{n}} counters. The number of white ones is equally likely to be any whole number from 0 to {{n}}, and the rest are black. One counter is drawn at random, and it is white.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that every counter in the bag was white.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        A second counter is now drawn at random, without putting the first one back. Find the probability that it is white too.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** Let $W$ be "the first counter is white". There are {{c}} possible bags, each with probability $\frac{1}{ {{c}} }$. A bag with $k$ white counters gives $W$ with probability $\frac{k}{ {{n}} }$. So each path to $W$ has probability $\frac{1}{ {{c}} } \times \frac{k}{ {{n}} }$, which is proportional to $k$.
+
+    Given $W$, the bag with $k$ white counters therefore has probability
+    $$\frac{k}{ {{t}} } = \frac{k}{ {{s}} }.$$
+
+    All white means $k = {{n}}$: $\dfrac{ {{n}} }{ {{s}} } = {{v}}$.
+
+    **(b)** If the bag had $k$ white counters, $k - 1$ of the {{m}} left are white. Multiply along the paths, starting from the probabilities in (a), and add over $k$:
+    $$\frac{ {{u}} }{ {{s}} \times {{m}} } = \frac{ {{q}} }{ {{d}} } = {{w}}.$$
+  verify: |
+    def answers(n, **z):
+        one = two = allw = 0
+        for k in range(n + 1):
+            bag = [1] * k + [0] * (n - k)
+            for i in range(n):
+                if bag[i]:
+                    one += 1
+                    allw += k == n
+                    two += Rational(sum(bag) - 1, n - 1)
+        return {"a": Rational(allw, one), "b": two / one}
+
+- id: meth.probability.conditional.win-two-in-a-row
+  title: "Which Order of Opponents?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1650
+  responseSkills: { reasoning: 1650, proof: 1640, reading: 1600, clarity: 1600 }
+  words: { who: person }
+  stem: |
+    {{who}} will play three games of chess, one after another, and wins a prize for winning **two games in a row**. The opponents take turns: either Strong, Weak, Strong or Weak, Strong, Weak, and {{who}} chooses which. {{who}} beats Strong with probability $s$ and Weak with probability $w$, where $0 < s < w < 1$, and these don't change whatever happened in earlier games.
+
+    Which order gives the better chance of the prize? Prove your answer, and explain in words why it makes sense.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: paths, description: "Identifies the ways to win the prize (e.g. win games 1 and 2, or lose game 1 and win games 2 and 3)", points: 1, dimension: reading }
+          - { id: first, description: "Finds a correct expression for the chance with Strong, Weak, Strong (e.g. sw(2 − s))", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds a correct expression for the chance with Weak, Strong, Weak (e.g. sw(2 − w))", points: 1, dimension: reasoning }
+          - { id: compare, description: "Completes the proof by comparing the two, using s < w and that sw is positive", points: 1, dimension: proof }
+          - { id: words, description: "Explains why the result makes sense (e.g. the middle game must be won, so it should be against the weaker opponent)", points: 1, dimension: clarity }
+  solution: |
+    {{who}} wins the prize by winning games 1 and 2, or by losing game 1 and then winning games 2 and 3. (Winning all three is included in the first case.) These can't both happen.
+
+    **Strong, Weak, Strong.**
+    $$sw + (1 - s)ws = sw\big(1 + (1 - s)\big) = sw(2 - s)$$
+
+    **Weak, Strong, Weak.**
+    $$ws + (1 - w)sw = sw\big(1 + (1 - w)\big) = sw(2 - w)$$
+
+    Since $s < w$, we have $2 - s > 2 - w$. Also $sw > 0$, so
+    $$sw(2 - s) > sw(2 - w).$$
+
+    {{who}} should choose **Strong, Weak, Strong**, even though it means playing the stronger opponent twice.
+
+    **Why it makes sense.** The prize needs two wins in a row, so the middle game must be won. It is best to play that one against the weaker opponent. The other two games give two chances to beat Strong, and only one of them has to work.
+
+- id: meth.probability.conditional.at-least-one-double-digit
+  title: "The Detail That Changes the Answer"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1650
+  responseSkills: { calculation: 1610, reading: 1640, reasoning: 1650, synthesis: 1630 }
+  variants:
+    - { m: 5, k: 3, t: 10, d: 19, g: 9, v: '\frac{9}{19}' }
+    - { m: 6, k: 2, t: 12, d: 23, g: 11, v: '\frac{11}{23}' }
+    - { m: 8, k: 5, t: 16, d: 31, g: 15, v: '\frac{15}{31}' }
+  stem: |
+    A spinner has {{m}} equal sectors, numbered 1 to {{m}}. A coin is tossed and the spinner is spun, and this is done **twice**, so there are two coin results and two spinner results. You are told that at least one of the two turns gave a head together with a {{k}}. Find the probability that both coin results were heads.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Each turn has $2 \times {{m}} = {{t}}$ equally likely results. Call "a head with a {{k}}" a hit.
+
+    **The condition.** At least one turn is a hit. The first turn is a hit in {{t}} outcomes (anything on the second turn), and so is the second. Both are hits in 1 outcome, counted twice. That leaves ${{t}} + {{t}} - 1 = {{d}}$ outcomes.
+
+    **Two heads as well.** Now the other turn must also be a head, with any of {{m}} numbers. This gives ${{m}} + {{m}} - 1 = {{g}}$ outcomes, again counting the double hit once.
+
+    The probability is ${{v}}$.
+
+    If you were told only that at least one coin was a head, the probability would be $\frac{1}{3}$. The extra detail makes it much closer to $\frac{1}{2}$, because it nearly tells you *which* turn is being talked about.
+  verify: |
+    from itertools import product
+    def answers(m, k, **z):
+        turn = list(product("HT", range(1, m + 1)))
+        known = [s for s in product(turn, repeat=2) if ("H", k) in s]
+        return {"a": Rational(sum(a[0] == b[0] == "H" for a, b in known), len(known))}
+
+- id: meth.probability.conditional.two-points-ahead
+  title: "Winning by Two Clear Points"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1660
+  responseSkills: { calculation: 1610, reading: 1620, reasoning: 1660, synthesis: 1640 }
+  variants:
+    - { p: 0.6, q: 0.4, a: 0.36, b: 0.48, c: 0.16, d: 0.52, v: '\frac{9}{13}' }
+    - { p: 0.7, q: 0.3, a: 0.49, b: 0.42, c: 0.09, d: 0.58, v: '\frac{49}{58}' }
+    - { p: 0.55, q: 0.45, a: 0.3025, b: 0.495, c: 0.2025, d: 0.505, v: '\frac{121}{202}' }
+  stem: |
+    In a volleyball match the scores are level. From now on, the first team to be two points ahead wins, however long that takes. The home team wins each point with probability ${{p}}$, whatever has happened before. Find the probability that the home team wins the match. (You may assume that the match ends at some stage.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    Let $x$ be the probability that the home team wins from level scores. Look at the next two points.
+
+    - Home wins both: ${{p}}^2 = {{a}}$. The home team has won the match.
+    - Away wins both: ${{q}}^2 = {{c}}$. The home team has lost.
+    - One each: $2 \times {{p}} \times {{q}} = {{b}}$. The scores are level again, so the probability of winning from here is $x$ again.
+
+    Adding the paths that lead to a home win,
+    $$x = {{a}} + {{b}}x, \qquad \text{so} \qquad {{d}}x = {{a}} \quad \text{and} \quad x = \frac{ {{a}} }{ {{d}} } = {{v}}.$$
+  verify: |
+    def answers(p, **k):
+        p = Rational(str(p))
+        # chances from one behind, level, one ahead
+        d, x, u = symbols("d x u")
+        s = solve([Eq(x, p * u + (1 - p) * d), Eq(u, p + (1 - p) * x), Eq(d, p * x)], [d, x, u])
+        return {"a": s[x]}
+
+- id: meth.probability.conditional.host-opens-a-box
+  title: "The Host Opens a Box"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1670
+  responseSkills: { calculation: 1600, reading: 1650, reasoning: 1670, synthesis: 1650 }
+  stem: |
+    On a game show, a prize is in one of three closed boxes, each equally likely. You pick a box. Before it is opened, the host opens one of the other two boxes and it is empty. You may then keep your box or switch to the other closed box.
+  parts:
+    - id: a
+      prompt: |
+        The host knows where the prize is and always opens an empty box that you didn't pick. Find the exact probability that you win if you switch.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+    - id: b
+      prompt: |
+        Suppose instead that the host doesn't know where the prize is, and opens one of the other two boxes at random. It happens to be empty. Find the exact probability that you win if you switch.
+      marks: 3
+      rating: 1670
+      answer: { type: numeric, key: '\frac{1}{2}', form: [exact] }
+  solution: |
+    **(a)** The host can always open an empty box, so seeing one tells you nothing new about your own box. It still has probability $\frac{1}{3}$ of holding the prize. The only other place for the prize is the other closed box, so switching wins with probability $1 - \frac{1}{3} = \dfrac{2}{3}$.
+
+    **(b)** Now the empty box is news, because the host might have shown the prize. Draw a tree.
+
+    - Your box has the prize ($\frac{1}{3}$): the host is certain to open an empty box. Path: $\frac{1}{3} \times 1 = \frac{1}{3}$.
+    - Your box doesn't have the prize ($\frac{2}{3}$): one of the other two boxes has it, so the host opens an empty one with probability $\frac{1}{2}$. Path: $\frac{2}{3} \times \frac{1}{2} = \frac{1}{3}$.
+
+    Switching wins on the second path. Given that the opened box is empty,
+    $$P(\text{switching wins} \mid \text{empty}) = \frac{\frac{1}{3}}{\frac{1}{3} + \frac{1}{3}} = \frac{1}{2}.$$
+
+    The boxes look the same in both parts. What the host knew changes the condition, and so changes the answer.
+  verify: |
+    def answers():
+        out = {}
+        for part, knows in (("a", True), ("b", False)):
+            win = tot = 0
+            for prize in range(3):          # you pick box 0
+                choices = [1, 2]
+                if knows: choices = [c for c in choices if c != prize]
+                for c in choices:
+                    p = Rational(1, 3 * len(choices))
+                    if c == prize: continue
+                    tot += p
+                    if prize == 3 - c: win += p
+            out[part] = win / tot
+        return out
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.probability.conditional.race-of-two-patterns
+  title: "Which Pattern Comes First?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1710
+  responseSkills: { calculation: 1630, reading: 1650, reasoning: 1710, synthesis: 1690 }
+  stem: |
+    A fair coin is tossed again and again until either HHT or THH appears as three tosses in a row. Find the exact probability that THH appears first. (You may assume that one of them appears at some stage.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{3}{4}', form: [exact] }
+  solution: |
+    Look at the first two tosses.
+
+    **HH** (probability $\frac{1}{4}$). As long as heads continue, neither pattern appears. The first tail completes HHT. THH needs a tail before two heads, and there hasn't been one. So HHT comes first.
+
+    **Anything else** (probability $\frac{3}{4}$). There is a tail in the first two tosses. For HHT to appear, there must be two heads in a row at some stage. Look at the first time that two heads in a row appear. They aren't the first two tosses, so there was a toss just before them. It must have been a tail, or two heads in a row would have come sooner. So those three tosses are THH, which has appeared before HHT could be completed.
+
+    So THH comes first exactly when the first two tosses aren't both heads, with probability $\dfrac{3}{4}$.
+  verify: |
+    def answers():
+        # first-step equations on the last two tosses
+        hh, ht, th, tt = symbols("hh ht th tt")
+        s = solve([Eq(hh, hh / 2 + 0), Eq(ht, th / 2 + tt / 2), Eq(th, Rational(1, 2) + ht / 2), Eq(tt, th / 2 + tt / 2)], [hh, ht, th, tt])
+        return {"a": (s[hh] + s[ht] + s[th] + s[tt]) / 4}
+
+- id: meth.probability.conditional.choose-the-best-offer
+  title: "Skip the First Offer"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1720
+  responseSkills: { calculation: 1680, reading: 1690, reasoning: 1720, synthesis: 1700 }
+  stem: |
+    Four different offers for a car will arrive one at a time, in a random order. The seller must accept or refuse each one as it comes, and a refused offer is gone. The seller can compare offers only with those already seen.
+
+    The seller decides to refuse the first offer, whatever it is, and then accept the first offer that is higher than every one before it. (If none is, the seller has to take the last offer.)
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the seller accepts the highest of the four offers.
+      marks: 4
+      rating: 1720
+      answer: { type: numeric, key: '\frac{11}{24}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability if the seller refuses the first **two** offers instead, and then uses the same rule.
+      marks: 2
+      rating: 1700
+      answer: { type: numeric, key: '\frac{5}{12}', rounding: probability }
+  solution: |
+    The highest offer is equally likely to be in each position, with probability $\frac{1}{4}$. Take each position in turn, and find the probability that the seller accepts it given that it is there.
+
+    **(a)**
+
+    - Highest is first: it is refused, so 0.
+    - Highest is second: it beats the first, so it is accepted. The probability is 1.
+    - Highest is third: the seller must not have stopped at the second. That happens when the second is lower than the first, that is, when the best of the first two came first. The probability is $\frac{1}{2}$.
+    - Highest is fourth: the seller must not have stopped at the second or third. That happens when the best of the first three came first. The probability is $\frac{1}{3}$.
+
+    $$\frac{1}{4}\left(0 + 1 + \frac{1}{2} + \frac{1}{3}\right) = \frac{1}{4} \times \frac{11}{6} = \frac{11}{24}$$
+
+    **(b)** If the highest is first or second, it is refused. If it is third, it is accepted. If it is fourth, the seller must not have stopped at the third, so the best of the first three must be among the first two. The probability of that is $\frac{2}{3}$.
+
+    $$\frac{1}{4}\left(0 + 0 + 1 + \frac{2}{3}\right) = \frac{5}{12}$$
+
+    Refusing one offer is slightly better, and both are much better than picking a position in advance, which gives only $\frac{1}{4}$.
+  verify: |
+    from itertools import permutations
+    def answers():
+        def rate(skip):
+            good = 0
+            for o in permutations(range(1, 5)):
+                pick = next((o[i] for i in range(skip, 4) if o[i] > max(o[:i])), o[-1])
+                good += pick == 4
+            return Rational(good, 24)
+        return {"a": rate(1), "b": rate(2)}
+
+- id: meth.probability.conditional.growing-bag
+  title: "A Bag That Grows with Every Draw"
+  skills: { primary: meth.probability.conditional, secondary: [meth.probability.combinations] }
+  subsection: "The multiplication rule"
+  rating: 1760
+  responseSkills: { calculation: 1700, reading: 1700, reasoning: 1760, synthesis: 1750 }
+  variants:
+    - { n: 10, k: 4, j: 6, m: 11, v: '\frac{1}{11}' }
+    - { n: 12, k: 5, j: 7, m: 13, v: '\frac{1}{13}' }
+    - { n: 9, k: 3, j: 6, m: 10, v: '\frac{1}{10}' }
+  stem: |
+    A bag starts with 1 red counter and 1 blue counter. Again and again, a counter is drawn at random and put back together with one more counter of the same color. This is done {{n}} times. Find the exact probability that exactly {{k}} of the {{n}} draws are red.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Take one order of draws, such as {{k}} reds followed by {{j}} blues, and multiply along its path. The bag has 2 counters at the first draw, then 3, then 4, up to {{m}}. The reds in the bag go up 1, 2, 3, … each time a red is drawn, and the same happens with the blues. So
+    $$P(\text{this order}) = \frac{(1 \times 2 \times \cdots \times {{k}}) \times (1 \times 2 \times \cdots \times {{j}})}{2 \times 3 \times \cdots \times {{m}} } = \frac{ {{k}}! \times {{j}}!}{ {{m}}!}.$$
+
+    In any other order with {{k}} reds, the bottoms are the same. The tops for the red draws are still $1, 2, \ldots, {{k}}$, and for the blue draws $1, 2, \ldots, {{j}}$. They only come at different times. So every order has the same probability.
+
+    There are $\binom{ {{n}} }{ {{k}} } = \dfrac{ {{n}}!}{ {{k}}! \times {{j}}!}$ orders, one for each choice of which draws are red. The total is
+    $$\frac{ {{n}}!}{ {{k}}! \times {{j}}!} \times \frac{ {{k}}! \times {{j}}!}{ {{m}}!} = \frac{ {{n}}!}{ {{m}}!} = \frac{1}{ {{m}} }.$$
+
+    The answer doesn't depend on {{k}}: every number of reds from 0 to {{n}} is equally likely.
+  verify: |
+    def answers(n, k, **z):
+        dist = {1: Rational(1)}            # reds in the bag -> probability
+        for t in range(n):
+            nxt = {}
+            for r, p in dist.items():
+                nxt[r + 1] = nxt.get(r + 1, 0) + p * Rational(r, t + 2)
+                nxt[r] = nxt.get(r, 0) + p * Rational(t + 2 - r, t + 2)
+            dist = nxt
+        return {"a": dist[k + 1]}
+
+- id: meth.probability.conditional.last-passenger
+  title: "The Last Passenger's Seat"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1840
+  responseSkills: { calculation: 1720, reading: 1780, reasoning: 1840, synthesis: 1820 }
+  variants:
+    - { n: 100 }
+    - { n: 60 }
+    - { n: 180 }
+  stem: |
+    A plane has {{n}} seats, and {{n}} passengers board one at a time. Each has a ticket for a different seat. The first passenger has lost the ticket and sits in a seat chosen at random. Every later passenger sits in the seat on their ticket if it is free, and otherwise chooses a free seat at random. Find the exact probability that the last passenger gets the seat on their own ticket.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{2}', form: [exact] }
+  solution: |
+    Call the first passenger's seat $F$ and the last passenger's seat $L$.
+
+    **What can be left at the end?** Suppose passenger $k$ boards, with $1 < k < {{n}}$. Afterward the seat on their ticket is taken, either by them or by someone earlier. So when the last passenger boards, every seat except $F$ and $L$ is certainly taken. The one free seat is $F$ or $L$.
+
+    **Which one?** Think about the first moment when someone sits in $F$ or $L$.
+
+    - None of the passengers before the last has a ticket for $L$, and only the first had one for $F$. So it is someone choosing at random while $F$ and $L$ are both free. That person is exactly as likely to choose $F$ as $L$.
+    - If $F$ was chosen, then $L$ is the seat left at the end, and the last passenger gets it.
+    - If $L$ was chosen, the last passenger doesn't get it.
+
+    If nobody before the last passenger sat in $F$ or $L$, two seats would be left for one passenger, which is impossible. So this moment always comes, and the probability is $\dfrac{1}{2}$.
+  verify: |
+    def answers(n):
+        # P(last passenger is fine) when the passenger choosing at random sees s free seats:
+        # own-group seat F ends the trouble, seat L ruins it, any other passes the choice on.
+        q = {2: Rational(1, 2)}
+        for s in range(3, n + 1):
+            q[s] = (1 + sum(q[j] for j in range(2, s))) / s
+        return {"a": q[n]}
