@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 15:22 UTC
+Claim: 2026-12-22 15:25 UTC
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -76,6 +76,12 @@ One row per question changed. No row, no change.
 | `meth.trigonometry.unit-circle.cos-of-sin-against-sin-of-cos` | Stacked: write both sides with sine, then see that the given fact fails when sin θ < 0 and use −θ | `spec.vectors-2d.scalar-product.cauchy-schwarz` |
 | `meth.exponentials.exponential-equations.powers-that-differ-by-one` | Stacked, and beyond the course: remainders on dividing by 4 for odd n, then a difference of squares for even n | `spec.u2.quiz.powers-of-two-and-three-not-square` |
 | `meth.exponentials.index-laws.largest-nth-root-of-n` | Stacked: turn every comparison of roots into one of powers, then prove an inequality for every n | `spec.real-complex.induction.reciprocal-squares-bound` |
+| `meth.sequences.ch.passes-every-number` | Trick: group the terms in blocks that double | `spec.real-complex.induction.harmonic-half-sums` |
+| `meth.sequences.ch.never-a-whole-number` | Trick and stacked: pick out the largest power of 2, then multiply by a number that clears every other term | `spec.u2.quiz.powers-of-two-and-three-not-square` |
+| `meth.exponentials.ch.never-reaches-three` | Stacked: bound every term of the expansion, then compare the bounds with a series of halves, which comes later in the course | `spec.real-complex.induction.reciprocal-squares-bound` |
+| `meth.exponentials.ch.swap-in-whole-numbers` | Stacked: write y = x + d, then find an inequality that links 1 + d/x to the given fact | `spec.u2.quiz.powers-of-two-and-three-not-square` |
+| `meth.exponentials.ch.beats-every-power` | Stacked: bound (1 + c)ⁿ below, then use the bound on a root of a so that a factor of n is left over | `spec.real-complex.induction.reciprocal-squares-bound` |
+| `meth.differentiation.ch.adding-every-derivative` | Stacked: link S to its derivative, then look at the lowest point of S | `spec.complex.polar-form.triangle-inequality` |
 
 ## Needs the Owner
 
