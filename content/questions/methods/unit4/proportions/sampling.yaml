@@ -1,0 +1,643 @@
+# Random samples, bias and variability (4.3.1 to 4.3.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.proportions.sampling.name-the-population
+  title: "What Is the Population?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1060
+  responseSkills: { reading: 1060 }
+  stem: |
+    A bus company wants to know how satisfied its passengers are. It emails 400 passengers, chosen at random from the 90 000 who have a travel card, and 130 of them reply. What is the population that the company wants to know about?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The 130 passengers who replied' }
+        - { id: b, text: 'The 400 passengers who were emailed' }
+        - { id: c, text: 'The 90 000 passengers with a travel card' }
+        - { id: d, text: 'All of the company’s passengers' }
+      answer: { type: mcq, key: d }
+  solution: |
+    The population is the whole group that the question is about: all of the company's passengers.
+
+    Some passengers don't have a travel card, so they can't be chosen. The sample is taken from only part of the population.
+
+- id: meth.proportions.sampling.which-is-random
+  title: "Which Method Is Random?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1110
+  responseSkills: { reading: 1110 }
+  stem: |
+    A school with 900 students wants a simple random sample of 50 of them. Which method gives one?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Ask the first 50 students to arrive in the morning' }
+        - { id: b, text: 'Number the students from 1 to 900 and use a calculator to pick 50 different random numbers' }
+        - { id: c, text: 'Put a poster up and take the first 50 volunteers' }
+        - { id: d, text: 'Choose two classes of 25 that are easy to visit' }
+      answer: { type: mcq, key: b }
+  solution: |
+    In a simple random sample, every group of 50 students is equally likely. Random numbers do this. In each of the other methods, some students are more likely to be chosen than others: those who arrive early, those who like to volunteer, or those in the two classes.
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.proportions.sampling.stratified-numbers
+  title: "How Many From Each Year Group?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { a: 240, b: 200, c: 160, n: 75, t: 600, f: '\frac{1}{8}', x: 30, y: 25, z: 20 }
+    - { a: 150, b: 210, c: 90, n: 60, t: 450, f: '\frac{2}{15}', x: 20, y: 28, z: 12 }
+    - { a: 320, b: 280, c: 200, n: 100, t: 800, f: '\frac{1}{8}', x: 40, y: 35, z: 25 }
+  stem: |
+    A school has {{a}} students in Year 10, {{b}} in Year 11 and {{c}} in Year 12. A stratified sample of {{n}} students is taken, with each year group represented in proportion to its size. How many are taken from Years 10, 11 and 12, in that order?
+  parts:
+    - id: a
+      answer: { type: list, key: ['{{x}}', '{{y}}', '{{z}}'] }
+  solution: |
+    There are ${{a}} + {{b}} + {{c}} = {{t}}$ students, so the sample is $\dfrac{ {{n}} }{ {{t}} } = {{f}}$ of them. Take the same fraction of each year group: {{x}}, {{y}} and {{z}}.
+  verify: |
+    def answers(a, b, c, n, **rest):
+        t = a + b + c
+        return {"a": [Rational(n*g, t) for g in (a, b, c)]}
+
+- id: meth.proportions.sampling.every-kth-name
+  title: "Every kth Name on the List"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { N: 960, n: 40, k: 24, s: 7, j: 5, v: 103, l: 943 }
+    - { N: 1500, n: 60, k: 25, s: 18, j: 4, v: 93, l: 1493 }
+    - { N: 720, n: 45, k: 16, s: 11, j: 6, v: 91, l: 715 }
+  stem: |
+    A list has {{N}} names, numbered from 1. A systematic sample of {{n}} names is taken: a random start, then every $k$th name after it.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1170
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The start is number {{s}}. What is the number of the last name in the sample?
+      rating: 1280
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    **(a)** $k = \dfrac{ {{N}} }{ {{n}} } = {{k}}$. The start is a random number from 1 to {{k}}.
+
+    **(b)** After the first name there are ${{n}} - 1$ more steps of {{k}}. So the last number is ${{s}} + ({{n}} - 1) \times {{k}} = {{l}}$.
+  verify: |
+    def answers(N, n, s, **rest):
+        k = N//n
+        chosen = list(range(s, N + 1, k))
+        assert len(chosen) == n and N % n == 0
+        return {"a": k, "b": chosen[-1]}
+
+- id: meth.proportions.sampling.too-high-or-too-low
+  title: "Which Way Does the Bias Go?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1300
+  responseSkills: { reasoning: 1290 }
+  stem: |
+    Which of these methods are likely to give an estimate that is too *high*? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'To estimate the proportion of adults who can swim, ask people at a beach' }
+        - { id: b, text: 'To estimate the proportion of people with a home phone number, ring random home phone numbers' }
+        - { id: c, text: 'To estimate the proportion of students who are ever late, ask those in the room when the bell rings' }
+        - { id: d, text: 'To estimate the proportion of a town’s residents born in WA, choose from the full list of residents with random numbers' }
+        - { id: e, text: 'To estimate the mean length of the fish in a lake, use a net that small fish can swim through' }
+      answer: { type: multi-select, key: [a, b, e] }
+  solution: |
+    - People at a beach are more likely to be able to swim, so this is too high.
+    - Everyone who answers has a home phone, so the estimate is 100%. This is too high.
+    - Students who are often late are less likely to be in the room. This is too *low*.
+    - Random numbers from the full list have no bias. The estimate may be a little high or a little low by chance.
+    - The small fish escape, so the mean length of the fish that are caught is too high.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.proportions.sampling.who-replies
+  title: "When Supporters Are More Likely to Reply"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  variants:
+    - { p: 40, u: 30, v: 10, q: 60, a: '0.12', b: '0.06', t: '0.18', k: '\frac{2}{3}', d: high }
+    - { p: 20, u: 50, v: 20, q: 80, a: '0.10', b: '0.16', t: '0.26', k: '\frac{5}{13}', d: high }
+    - { p: 70, u: 10, v: 40, q: 30, a: '0.07', b: '0.12', t: '0.19', k: '\frac{7}{19}', d: low }
+  stem: |
+    In a large city, {{p}}% of adults support a new road. A survey is sent to a random sample of adults. Of those who support the road, {{u}}% reply. Of those who don't, {{v}}% reply.
+  parts:
+    - id: a
+      prompt: What proportion of the *replies* would you expect to support the road?
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The survey is sent to 10 times as many adults, with the same rates of reply. What happens to the bias?
+      rating: 1430
+      options:
+        - { id: a, text: 'It gets smaller, because the sample is larger' }
+        - { id: b, text: 'It stays about the same' }
+        - { id: c, text: 'It gets larger, because more people don’t reply' }
+        - { id: d, text: 'It disappears, because the sample was random' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** Use a tree diagram. The proportion of all the adults asked who support the road and reply is ${{a}}$. The proportion who don't support it and reply is ${{b}}$. So of the replies, the proportion in support is
+    $$\frac{ {{a}} }{ {{a}} + {{b}} } = \frac{ {{a}} }{ {{t}} } = {{k}}.$$
+    This is much too {{d}}, although the people asked were chosen at random.
+
+    **(b)** The same calculation applies whatever the size of the sample, so the bias stays about the same.
+  verify: |
+    def answers(p, u, v, **rest):
+        yes, no = Rational(p*u, 10000), Rational((100 - p)*v, 10000)
+        assert abs(yes/(yes + no) - Rational(p, 100)) > Rational(1, 10)
+        return {"a": yes/(yes + no), "b": "b"}
+
+- id: meth.proportions.sampling.two-poor-surveys
+  title: "What Is Wrong With These Surveys?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1410
+  responseSkills: { reasoning: 1400, clarity: 1360 }
+  stem: |
+    Two students each want to estimate the proportion of students at their school who have a part-time job.
+  parts:
+    - id: a
+      prompt: The first student asks everyone who is at a homework club after school. Explain whether the estimate is likely to be too high or too low.
+      marks: 2
+      rating: 1370
+      rubric:
+        criteria:
+          - { id: cause, description: "Identifies that students who work after school are less likely to be at the club", points: 1, dimension: reasoning }
+          - { id: direction, description: "Concludes clearly that the estimate is likely to be too low", points: 1, dimension: clarity }
+    - id: b
+      prompt: The second student posts an online poll, "Do you have a part-time job?", and 85 students choose to answer. Give one reason why the result may be biased, and describe a better method.
+      marks: 3
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: volunteer, description: "Gives a valid reason (e.g. the students chose themselves, those with a job may be more interested, or not everyone sees the poll)", points: 1, dimension: reasoning }
+          - { id: random, description: "Describes choosing at random from a list of all the students (e.g. with random numbers)", points: 1, dimension: reasoning }
+          - { id: ask, description: "Says that the students chosen are asked directly or followed up, so that they don't choose whether to take part", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Many part-time jobs are after school. Students who are working then can't be at the homework club, so they are less likely to be asked. So the proportion with a job in the sample is likely to be too low.
+
+    **(b)** The students chose for themselves whether to answer. A poll about jobs may interest students who have one more than those who don't, so the result is likely to be too high. Students who never saw the poll had no chance of being included.
+
+    A better method is to number the school's full list of students, use a calculator to pick random numbers without repeats, and ask each of the students chosen in person. Those who are away should be asked later, not replaced.
+
+- id: meth.proportions.sampling.chance-of-two-friends
+  title: "Will Both Friends Be Chosen?"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.probability.combinations] }
+  subsection: "Random samples"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1430, synthesis: 1450 }
+  variants:
+    - { N: 30, n: 6, u: 29, v: 5, k: '\frac{1}{5}', j: '\frac{1}{29}' }
+    - { N: 40, n: 10, u: 39, v: 9, k: '\frac{1}{4}', j: '\frac{3}{52}' }
+    - { N: 25, n: 10, u: 24, v: 9, k: '\frac{2}{5}', j: '\frac{3}{20}' }
+  stem: |
+    A simple random sample of {{n}} students is taken from a class of {{N}}. {{who}} and {{other}} are in the class.
+  words: { who: person, other: person }
+  parts:
+    - id: a
+      prompt: The probability that {{who}} is in the sample
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The probability that both {{who}} and {{other}} are in the sample
+      rating: 1450
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** Every student is equally likely to be in the sample, so the probability is $\dfrac{ {{n}} }{ {{N}} } = {{k}}$.
+
+    **(b)** Suppose that {{who}} is in the sample. The other {{v}} places are filled at random from the other {{u}} students, so {{other}} gets one with probability $\dfrac{ {{v}} }{ {{u}} }$. So the probability of both is
+    $$\frac{ {{n}} }{ {{N}} } \times \frac{ {{v}} }{ {{u}} } = {{j}}.$$
+  verify: |
+    def answers(N, n, **rest):
+        total = binomial(N, n)
+        return {"a": Rational(binomial(N - 1, n - 1), total), "b": Rational(binomial(N - 2, n - 2), total)}
+
+- id: meth.proportions.sampling.a-list-with-a-pattern
+  title: "A List With a Pattern"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420 }
+  stem: |
+    A café's records list its takings for 364 days in order, starting on a Monday. The takings on Saturdays are much higher than on other days. The owner wants to estimate the mean takings per day from a sample of 26 days, and takes a systematic sample.
+  parts:
+    - id: a
+      prompt: The owner takes every $k$th day after a random start. Find $k$.
+      rating: 1180
+      answer: { type: numeric, key: '14' }
+    - id: b
+      prompt: Explain why this sample is a poor choice, and suggest a change that keeps 26 days.
+      marks: 3
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: same, description: "Says that 14 is a multiple of 7, so every day in the sample is the same day of the week", points: 1, dimension: reasoning }
+          - { id: effect, description: "Says that the estimate is much too high if the day is Saturday, and too low otherwise", points: 1, dimension: reasoning }
+          - { id: change, description: "Suggests a method without this problem (e.g. a simple random sample of 26 days, or a sample stratified by the day of the week)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $k = \dfrac{364}{26} = 14$
+
+    **(b)** 14 days is exactly two weeks. So whatever the start is, every day in the sample is the same day of the week. If it is Saturday, the estimate is much too high. If it is any other day, there are no Saturdays in the sample and the estimate is too low.
+
+    The owner could number the days from 1 to 364 and pick 26 different random numbers. (Another good choice is a stratified sample, with 3 or 4 weeks chosen at random for each day of the week.)
+  verify: |
+    def answers():
+        k = Rational(364, 26)
+        assert k % 7 == 0
+        return {"a": k}
+
+- id: meth.proportions.sampling.simulate-from-random-numbers
+  title: "Turning Random Numbers Into a Sample"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Variability between samples"
+  rating: 1400
+  responseSkills: { calculation: 1350, reading: 1380 }
+  variants:
+    - { p: '0.35', w: 7, k: '0.35', c: 9, q: '0.45' }
+    - { p: '0.2', w: 3, k: '0.15', c: 8, q: '0.4' }
+    - { p: '0.6', w: 12, k: '0.6', c: 14, q: '0.7' }
+  stem: |
+    A calculator gives 20 random numbers, each equally likely to be anywhere from 0 to 1:
+
+    $0.62$, $0.17$, $0.94$, $0.31$, $0.08$, $0.55$, $0.73$, $0.29$, $0.41$, $0.86$, $0.22$, $0.67$, $0.03$, $0.98$, $0.37$, $0.58$, $0.33$, $0.79$, $0.46$, $0.71$
+
+    To simulate a sample from a Bernoulli distribution with probability of success $p$, each number less than $p$ is counted as a success.
+  parts:
+    - id: a
+      prompt: Find the proportion of successes in this sample for $p = {{p}}$.
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}' , rounding: probability }
+    - id: b
+      prompt: The same numbers are used to simulate a different value of $p$, and there are {{c}} successes. Which of these could be the value of $p$?
+      rating: 1400
+      options:
+        - { id: a, text: '$0.1$' }
+        - { id: b, text: '$0.27$' }
+        - { id: c, text: '${{q}}$' }
+        - { id: d, text: '$0.9$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    Put the numbers in order: $0.03$, $0.08$, $0.17$, $0.22$, $0.29$, $0.31$, $0.33$, $0.37$, $0.41$, $0.46$, $0.55$, $0.58$, $0.62$, $0.67$, $0.71$, $0.73$, $0.79$, $0.86$, $0.94$, $0.98$.
+
+    **(a)** {{w}} of the numbers are less than ${{p}}$, so the proportion is $\dfrac{ {{w}} }{20} = {{k}}$.
+
+    **(b)** There must be exactly {{c}} numbers less than $p$. Of the four values, only ${{q}}$ does this.
+  verify: |
+    def answers(p, c, q, **rest):
+        u = [62, 17, 94, 31, 8, 55, 73, 29, 41, 86, 22, 67, 3, 98, 37, 58, 33, 79, 46, 71]
+        less = lambda v: sum(1 for t in u if Rational(t, 100) < Rational(str(v)))
+        opts = {"a": "0.1", "b": "0.27", "c": q, "d": "0.9"}
+        right = [i for i, v in opts.items() if less(v) == c]
+        assert len(right) == 1
+        return {"a": Rational(less(p), 20), "b": right[0]}
+
+- id: meth.proportions.sampling.match-the-sample-size
+  title: "Which Row Came From the Larger Samples?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Variability between samples"
+  rating: 1420
+  responseSkills: { calculation: 1300, reasoning: 1420, clarity: 1370 }
+  stem: |
+    A computer simulates random samples of values from a normal distribution, and records the mean of each sample. It does this eight times with samples of size 5, and eight times with samples of size 80.
+
+    | Row | Means of the eight samples |
+    |---|---|
+    | 1 | $50.3$, $49.6$, $51.1$, $50.8$, $48.9$, $50.1$, $49.4$, $50.6$ |
+    | 2 | $47.2$, $54.9$, $50.5$, $44.8$, $53.1$, $49.0$, $56.3$, $46.2$ |
+  parts:
+    - id: a
+      prompt: For row 2, find the largest mean minus the smallest.
+      rating: 1050
+      answer: { type: numeric, key: '11.5' }
+    - id: b
+      prompt: Which row came from the samples of size 80? Explain how you know.
+      marks: 2
+      rating: 1380
+      rubric:
+        criteria:
+          - { id: row, description: "Chooses row 1 and says that its means are much less spread out", points: 1, dimension: reasoning }
+          - { id: why, description: "States clearly that larger random samples vary less", points: 1, dimension: clarity }
+    - id: c
+      prompt: "A student says, \"The samples in row 2 must be biased, because their means are so different from 50.\" Is the student right? Explain."
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: both, description: "Says no, because the means are on both sides of 50 (or centered near 50)", points: 1, dimension: reasoning }
+          - { id: chance, description: "Explains that this is chance variation, while bias pushes results in one direction", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $56.3 - 44.8 = 11.5$
+
+    **(b)** Row 1. Its means go only from $48.9$ to $51.1$, a difference of $2.2$, so they are much closer together than those in row 2. Larger random samples vary less, because unusually high and low values balance out better.
+
+    **(c)** No. Four of the means in row 2 are below 50 and four are above, so they are centered near 50. Differences in both directions are what chance produces in small random samples. Bias would push the results in one direction, and it comes from a faulty method of sampling, not from the size of the sample.
+  verify: |
+    def answers():
+        r = [472, 549, 505, 448, 531, 490, 563, 462]
+        assert sum(1 for v in r if v < 500) == 4
+        return {"a": Rational(max(r) - min(r), 10)}
+
+- id: meth.proportions.sampling.fix-the-question
+  title: "Fixing a Leading Question"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1400
+  responseSkills: { reasoning: 1390, precision: 1380 }
+  stem: |
+    A random sample of residents is asked: "Do you agree that the council should stop wasting money on fireworks and spend it on sick children instead?"
+  parts:
+    - id: a
+      prompt: Give two different reasons why the wording could produce a biased result.
+      marks: 2
+      rating: 1370
+      rubric:
+        criteria:
+          - { id: loaded, description: "Identifies loaded wording (e.g. \"wasting\", \"sick children\", or \"do you agree\")", points: 1, dimension: reasoning }
+          - { id: second, description: "Gives a second, different reason (e.g. it assumes that the money would go to children, or it joins two questions in one)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Write a neutral question about whether the council should pay for fireworks, with the possible answers.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: neutral, description: "Writes a question with no wording that favors either side", points: 1, dimension: precision }
+          - { id: answers, description: "Gives balanced answers that cover every view (e.g. yes, no, not sure)", points: 1, dimension: precision }
+  solution: |
+    **(a)** The word "wasting" says that fireworks are bad before the person has answered. The question also makes it a choice between fireworks and sick children, so anyone who likes fireworks would seem uncaring. In fact there are many other ways to use the money. It also asks about two things at once: stopping the fireworks, and where the money should go. "Do you agree" pushes people toward saying yes.
+
+    **(b)** For example: "Should the council pay for a fireworks display next year? Yes, No, Not sure."
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.proportions.sampling.equal-chance-not-random
+  title: "Equal Chances, but Not a Simple Random Sample"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  stem: |
+    A year group has 4 classes of 25 students. A teacher picks one of the classes at random, and then picks 10 students at random from that class.
+  parts:
+    - id: a
+      prompt: The probability that a particular student is chosen
+      rating: 1390
+      answer: { type: numeric, key: '\frac{1}{10}', rounding: probability }
+    - id: b
+      prompt: The probability that two particular students from the *same* class are both chosen
+      rating: 1530
+      answer: { type: numeric, key: '\frac{3}{80}', rounding: probability }
+    - id: c
+      prompt: Explain why this isn't a simple random sample of 10 of the 100 students, even though every student is equally likely to be chosen. How could it affect a survey about homework?
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: groups, description: "Says that not every group of 10 is equally likely (e.g. groups with students from two classes are impossible)", points: 1, dimension: reasoning }
+          - { id: effect, description: "Says that students in one class are alike in this respect (same teacher or tasks), so the result depends heavily on which class is picked", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The student's class must be picked, and then the student: $\dfrac{1}{4} \times \dfrac{10}{25} = \dfrac{1}{10}$. This is the same as for a simple random sample of 10 from 100.
+
+    **(b)** Their class must be picked, and then both students:
+    $$\frac{1}{4} \times \frac{10}{25} \times \frac{9}{24} = \frac{3}{80} = 0.0375.$$
+    In a simple random sample it would be $\dfrac{10}{100} \times \dfrac{9}{99} = \dfrac{1}{110} \approx 0.0091$.
+
+    **(c)** In a simple random sample, every group of 10 students is equally likely. Here, a group with students from two different classes can never be chosen.
+
+    Students in the same class have the same teacher and the same homework, so their answers are likely to be similar. The result would depend mostly on which class was picked, and it would vary much more than the result from a simple random sample.
+  verify: |
+    def answers():
+        one = Rational(1, 4)*Rational(binomial(24, 9), binomial(25, 10))
+        two = Rational(1, 4)*Rational(binomial(23, 8), binomial(25, 10))
+        return {"a": one, "b": two}
+
+- id: meth.proportions.sampling.repairing-an-estimate
+  title: "Repairing an Unbalanced Sample"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { a: 80, b: 20, n: 200, x: 60, y: 140, pa: '0.3', pb: '0.7', w: '0.5', k: '0.38' }
+    - { a: 70, b: 30, n: 100, x: 45, y: 25, pa: '0.45', pb: '0.25', w: '0.35', k: '0.39' }
+    - { a: 90, b: 10, n: 50, x: 12, y: 32, pa: '0.24', pb: '0.64', w: '0.44', k: '0.28' }
+  stem: |
+    In a state, {{a}}% of the adults live in cities and the others live in the country. A survey asks a random sample of {{n}} adults from the cities and a random sample of {{n}} adults from the country whether they own a ute. {{x}} of those from the cities say yes, and {{y}} of those from the country say yes.
+  parts:
+    - id: a
+      prompt: The proportion of all the people in the survey who own a ute
+      rating: 1200
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+    - id: b
+      prompt: The best estimate, from this survey, of the proportion of all adults in the state who own a ute
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $\dfrac{ {{x}} + {{y}} }{ 2 \times {{n}} } = {{w}}$
+
+    **(b)** Half of the people in the survey are from the country, but only {{b}}% of the state's adults are. So the answer to (a) gives them too much weight. Estimate each group separately, and then combine them in the right proportions.
+
+    In the cities the estimate is $\dfrac{ {{x}} }{ {{n}} } = {{pa}}$, and in the country it is $\dfrac{ {{y}} }{ {{n}} } = {{pb}}$. For the whole state,
+    $$\frac{ {{a}} }{100} \times {{pa}} + \frac{ {{b}} }{100} \times {{pb}} = {{k}}.$$
+  verify: |
+    def answers(a, b, n, x, y, **rest):
+        assert a + b == 100
+        return {"a": Rational(x + y, 2*n), "b": Rational(a*x + b*y, 100*n)}
+
+- id: meth.proportions.sampling.unusual-samples-happen
+  title: "Unusual Samples Do Happen"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.discrete.binomial] }
+  subsection: "Variability between samples"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  stem: |
+    Half of a very large population are women. Each of 200 students takes a random sample of 10 people from it.
+  parts:
+    - id: a
+      prompt: The probability that a particular student's sample has at most 2 women
+      rating: 1380
+      answer: { type: numeric, key: '\frac{7}{128}', rounding: probability }
+    - id: b
+      prompt: How many of the 200 samples would you expect to have at most 2 women or at least 8 women? Answer to the nearest whole number.
+      rating: 1480
+      answer: { type: numeric, key: '21.875', places: 0 }
+    - id: c
+      prompt: The probability that at least one of the 200 samples has all 10 people of the same sex
+      rating: 1560
+      answer: { type: numeric, key: '0.323624556393516', rounding: probability }
+  solution: |
+    The number of women in one sample is binomial, with $n = 10$ and $p = 0.5$.
+
+    **(a)** $P(X \le 2) = \dfrac{1 + 10 + 45}{1024} = \dfrac{7}{128} \approx 0.0547$
+
+    **(b)** By symmetry, $P(X \ge 8)$ is the same. So the probability of either is $\dfrac{7}{64}$, and the expected number of samples is $200 \times \dfrac{7}{64} \approx 22$.
+
+    **(c)** One sample is all women or all men with probability $\dfrac{2}{1024} = \dfrac{1}{512}$. The probability that none of the 200 samples is like this is $\left(\dfrac{511}{512}\right)^{200}$. So the probability of at least one is about $0.3236$.
+
+    None of these samples was taken badly. When many random samples are taken, a few of them are very unlike the population.
+  verify: |
+    def answers():
+        f = lambda j: Rational(binomial(10, j), 2**10)
+        low = f(0) + f(1) + f(2)
+        return {"a": low, "b": 200*(low + f(8) + f(9) + f(10)), "c": N(1 - (1 - f(0) - f(10))**200, 30)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.proportions.sampling.secret-coin
+  title: "A Survey That Keeps Your Secret"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.probability.conditional] }
+  subsection: "Sources of bias"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, synthesis: 1710 }
+  variants:
+    - { n: 500, y: 290, r: '0.58', p: '0.16', q: '\frac{8}{29}', h: '0.08' }
+    - { n: 400, y: 240, r: '0.6', p: '0.2', q: '\frac{1}{3}', h: '0.1' }
+    - { n: 800, y: 500, r: '0.625', p: '0.25', q: '\frac{2}{5}', h: '0.125' }
+  stem: |
+    People may not tell the truth when they are asked, "Have you ever stolen from a shop?" So a survey uses a trick. Each person in a random sample of {{n}} people tosses a fair coin and doesn't show it to anyone. If it is a head, the person answers the question truthfully. If it is a tail, the person says "yes", whatever the truth is.
+
+    {{y}} of the {{n}} people say "yes".
+  parts:
+    - id: a
+      prompt: Estimate the proportion of people who have stolen from a shop.
+      rating: 1690
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Use your estimate to find the probability that a person who says "yes" has stolen from a shop.
+      rating: 1710
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+    - id: c
+      prompt: Explain why people are more likely to follow the rules of this survey than to answer a direct question truthfully.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: hidden, description: "Says that a \"yes\" doesn't reveal the truth, because it may be due to the coin", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $p$ be the proportion who have stolen. A person says "yes" after a tail, with probability $\dfrac{1}{2}$, or after a head if the person has stolen, with probability $\dfrac{1}{2}p$. So
+    $$\frac{1}{2} + \frac{1}{2}p = \frac{ {{y}} }{ {{n}} } = {{r}}, \qquad p = 2 \times {{r}} - 1 = {{p}}.$$
+
+    **(b)** Someone who has stolen says "yes" whatever the coin shows. So $P(\text{stolen and yes}) = {{p}}$, and
+    $$P(\text{stolen} \mid \text{yes}) = \frac{ {{p}} }{ {{r}} } = {{q}}.$$
+
+    **(c)** Nobody else knows what the coin showed. A "yes" may only mean that it was a tail, so it doesn't reveal that the person has stolen. There is much less reason to lie. The survey still gives an estimate for the whole population, although it learns almost nothing about any one person.
+  verify: |
+    def answers(n, y, **rest):
+        p = symbols("p")
+        P = solve(Rational(1, 2) + p/2 - Rational(y, n), p)[0]
+        head_yes, tail_yes = P/2, P/2
+        return {"a": P, "b": (head_yes + tail_yes)/Rational(y, n)}
+
+- id: meth.proportions.sampling.class-size-paradox
+  title: "Why Your Class Seems Larger Than Average"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.discrete.expectation] }
+  subsection: "Sources of bias"
+  rating: 1760
+  responseSkills: { calculation: 1700, reasoning: 1750, proof: 1750, synthesis: 1760 }
+  stem: |
+    A school wants the mean size of its classes. Every student is in exactly one class.
+  parts:
+    - id: a
+      prompt: A small school has 4 classes, with 10, 20, 30 and 40 students. The principal asks every *student* for the size of their class, and finds the mean of all the answers. What is it?
+      rating: 1580
+      answer: { type: numeric, key: '30' }
+    - id: b
+      prompt: Another school has $m$ classes. One class is chosen at random, and $X$ is its size, with mean $\mu$ and variance $\sigma^2$. Show that the mean of the answers from all the students is $\dfrac{E(X^2)}{\mu}$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: total, description: "Notes that a class with x students gives x answers of x, so it adds x² to the total", points: 1, dimension: reasoning }
+          - { id: count, description: "Finds the number of answers, the sum of the sizes", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides, and links both sums to E(X²) and μ (each is m times the mean)", points: 1, dimension: proof }
+    - id: c
+      prompt: Hence prove that the students' mean is $\mu + \dfrac{\sigma^2}{\mu}$, and say when it is equal to the true mean $\mu$.
+      marks: 2
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: variance, description: "Uses E(X²) = σ² + μ² to reach the result", points: 1, dimension: proof }
+          - { id: equal, description: "Says that they are equal only when σ = 0, so all the classes are the same size", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Ten students say 10, twenty say 20, thirty say 30 and forty say 40:
+    $$\frac{10 \times 10 + 20 \times 20 + 30 \times 30 + 40 \times 40}{100} = \frac{3000}{100} = 30.$$
+    The true mean size is $\dfrac{100}{4} = 25$.
+
+    **(b)** A class with $x$ students gives $x$ answers, and each of them is $x$. So it adds $x \times x = x^2$ to the total of the answers. The total is the sum of $x^2$ over all the classes.
+
+    The number of answers is the number of students, which is the sum of $x$ over all the classes.
+
+    Each class is chosen with probability $\dfrac{1}{m}$. So $E(X^2)$ is the sum of $x^2$ divided by $m$, and $\mu$ is the sum of $x$ divided by $m$. The students' mean is
+    $$\frac{\text{sum of } x^2}{\text{sum of } x} = \frac{mE(X^2)}{m\mu} = \frac{E(X^2)}{\mu}.$$
+
+    **(c)** Since $\sigma^2 = E(X^2) - \mu^2$, $E(X^2) = \mu^2 + \sigma^2$. So the students' mean is $\dfrac{\mu^2 + \sigma^2}{\mu} = \mu + \dfrac{\sigma^2}{\mu}$.
+
+    This is more than $\mu$ unless $\sigma = 0$, which means that all the classes are the same size. The method is biased, because a large class has more students to report it.
+  verify: |
+    def answers():
+        s = [10, 20, 30, 40]
+        replies = [x for x in s for _ in range(x)]
+        m = Rational(sum(s), 4)
+        v = Rational(sum(x*x for x in s), 4) - m**2
+        r = Rational(sum(replies), len(replies))
+        assert r == m + v/m
+        return {"a": r}
+
+- id: meth.proportions.sampling.how-many-taxis
+  title: "How Many Taxis Are in the City?"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.discrete.linear-changes] }
+  subsection: "Variability between samples"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, proof: 1710, synthesis: 1720 }
+  stem: |
+    The taxis in a city are numbered $1, 2, 3, \dots, N$, but you don't know $N$. Let $X$ be the number on a taxi that you see at random, so every number is equally likely.
+
+    You may use that $1 + 2 + 3 + \dots + N = \dfrac{N(N + 1)}{2}$.
+  parts:
+    - id: a
+      prompt: Find $E(X)$ in terms of $N$.
+      rating: 1500
+      answer: { type: expression, key: '\frac{N + 1}{2}', vars: { N: { domain: [1, 60] } } }
+    - id: b
+      prompt: You estimate $N$ from the number on the taxi. Find a rule of the form $aX + b$ whose mean is exactly $N$, whatever $N$ is.
+      rating: 1720
+      answer: { type: expression, key: '2X - 1', vars: { X: { domain: [1, 60] } } }
+    - id: c
+      prompt: You see three taxis, with numbers 8, 20 and 95. Use the *mean* of these numbers in your rule from (b), and explain what is wrong with the estimate. What does this show about a rule that is right on average?
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: estimate, description: "Finds the estimate 81", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Says that it is impossible, because a taxi numbered 95 was seen, so N ≥ 95", points: 1, dimension: reasoning }
+          - { id: lesson, description: "Concludes that a rule with no bias can still be far out for one sample, because samples vary", points: 1, dimension: proof }
+  solution: |
+    **(a)** Each number has probability $\dfrac{1}{N}$, so
+    $$E(X) = \frac{1 + 2 + \dots + N}{N} = \frac{N(N + 1)}{2N} = \frac{N + 1}{2}.$$
+
+    **(b)** We want $E(aX + b) = N$. By the rule for a linear change,
+    $$aE(X) + b = \frac{a(N + 1)}{2} + b = \frac{a}{2}N + \frac{a}{2} + b.$$
+    For this to be $N$ for every $N$, we need $\dfrac{a}{2} = 1$ and $\dfrac{a}{2} + b = 0$. So $a = 2$ and $b = -1$, and the rule is $2X - 1$.
+
+    **(c)** The mean of the three numbers is $\dfrac{123}{3} = 41$, and the estimate is $2 \times 41 - 1 = 81$. This can't be right, because taxi number 95 exists, so $N$ is at least 95.
+
+    The rule isn't biased: over many samples its estimates average to $N$. But any one small sample can give an estimate that is far too low or far too high.
+  verify: |
+    def answers():
+        n, k, a, b = symbols("N k a b", positive=True)
+        m = simplify(summation(k, (k, 1, n))/n)
+        a, b = symbols("a b")
+        s = solve(Poly(expand(a*m + b - n), n).coeffs(), [a, b])
+        X = symbols("X")
+        assert 2*Rational(8 + 20 + 95, 3) - 1 == 81
+        return {"a": m, "b": s[a]*X + s[b]}
