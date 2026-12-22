@@ -324,6 +324,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 | Tier 5 | 1700–1999 | Beyond the exam: creative, unfamiliar, synthesis. **Never above first-year undergraduate level.** |
 | Tier 6 | 2000+ | Reserved for the **monthly problems** (§8.6). Exceptionally difficult, **up to second-year undergraduate level** in difficulty, but never needing unlearned knowledge (§8.6). |
 
+- **Methods Tier 5 is as hard as Specialist Tier 4.** A Methods question rated 1700–1999 is about as hard as a Specialist question rated 1550–1699: one idea the student has to see, not several stacked together. Tiers 1–4 are read against the Methods exam, and every Tier 4 is easier than the Tier 5s in its skill. In a Methods Section Challenge (§8.4), yellow, red and black problems all stay within Specialist Tier 4, in rising order. So a rating of 1700 or more means different things in the two courses.
 - Tiers are displayed as plain numbers ("Tier 1" … "Tier 6").
 - **Usual solve time** for a strong student, from reading sample questions and the owner's own times (estimates, not measured; the app records no solve times). Used to size game timers and payouts (§15):
 
@@ -344,7 +345,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 ## 5. Rating and mastery engine (Alcumus-style)
 
 ### 5.1 Student ability θ
-- Each student has an ability **θ per skill**, on the same 1000–2000 scale as questions. θ may go outside the scale; clamp it to [800, 2300].
+- Each student has an ability **θ per skill**, on the same 1000–2000 scale as that course's questions. θ may go outside the scale; clamp it to [800, 2300].
 - Probability of a correct answer: `P(correct) = 1 / (1 + exp(-(θ − d) / S))`, with `S = 100` (tunable).
 - Update after a question resolves: `θ ← θ + K · w · (outcome − P)`
   - `outcome ∈ [0, 1]` (§6.2 credit rules)
@@ -628,7 +629,7 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Never requires unlearned knowledge.** Difficulty comes from insight, not from material the year group hasn't been taught. Every problem lists the dot points it relies on, and the build checks they all come from the allowed scope.
 - **Difficulty differs by course:**
   - **Specialist:** rated 2000+, up to second-year undergraduate level in difficulty.
-  - **Methods:** **substantially easier**: about 1800–2000 on the shared scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
+  - **Methods:** **substantially easier**: about 1800–2000 on the Specialist scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
 - **Time standard (Year 11 Specialist):** a gifted Year 11 student scoring 85–90% in Specialist should be able to fully solve the problem in **about 5–10 hours** of work over the month, write-up included. Before a problem is sealed, its author checks this:
   1. Rate it against [`docs/rating-criteria.md`](rating-criteria.md) and the hardest Tier 5 questions in the sections it draws on.
   2. Estimate hours for each step of the intended solution, as a low–high range for that student, counting exploration and dead ends for steps that need an idea, then add the write-up.

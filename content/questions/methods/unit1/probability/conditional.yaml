@@ -1356,79 +1356,83 @@
   skills: { primary: meth.probability.conditional }
   subsection: "Tree diagrams"
   rating: 1720
-  responseSkills: { calculation: 1680, reading: 1690, reasoning: 1720, synthesis: 1700 }
+  responseSkills: { calculation: 1660, reading: 1690, reasoning: 1720, synthesis: 1700 }
   stem: |
-    Four different offers for a car will arrive one at a time, in a random order. The seller must accept or refuse each one as it comes, and a refused offer is gone. The seller can compare offers only with those already seen.
+    Four different offers for a car will arrive one at a time, in a random order. The seller must accept or refuse each one as it comes, and a refused offer is gone.
 
     The seller decides to refuse the first offer, whatever it is, and then accept the first offer that is higher than every one before it. (If none is, the seller has to take the last offer.)
   parts:
     - id: a
       prompt: |
-        Find the probability that the seller accepts the highest of the four offers.
-      marks: 4
-      rating: 1720
-      answer: { type: numeric, key: '\frac{11}{24}', rounding: probability }
+        Given that the highest offer arrives third, find the probability that the seller accepts it.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
     - id: b
       prompt: |
-        Find the probability if the seller refuses the first **two** offers instead, and then uses the same rule.
-      marks: 2
-      rating: 1700
-      answer: { type: numeric, key: '\frac{5}{12}', rounding: probability }
+        Find the probability that the seller accepts the highest of the four offers.
+      marks: 3
+      rating: 1720
+      answer: { type: numeric, key: '\frac{11}{24}', rounding: probability }
   solution: |
-    The highest offer is equally likely to be in each position, with probability $\frac{1}{4}$. Take each position in turn, and find the probability that the seller accepts it given that it is there.
+    **(a)** The seller refuses the first offer. If the second offer is higher than the first, the seller stops there and misses the highest. So the seller reaches the third offer only when the second is lower than the first. Each of the first two is equally likely to be the higher one, so the probability is $\frac{1}{2}$.
 
-    **(a)**
+    **(b)** The highest offer is equally likely to be in each position, with probability $\frac{1}{4}$. Find the probability that it is accepted, given each position.
 
     - Highest is first: it is refused, so 0.
     - Highest is second: it beats the first, so it is accepted. The probability is 1.
-    - Highest is third: the seller must not have stopped at the second. That happens when the second is lower than the first, that is, when the best of the first two came first. The probability is $\frac{1}{2}$.
+    - Highest is third: $\frac{1}{2}$, from part (a).
     - Highest is fourth: the seller must not have stopped at the second or third. That happens when the best of the first three came first. The probability is $\frac{1}{3}$.
 
     $$\frac{1}{4}\left(0 + 1 + \frac{1}{2} + \frac{1}{3}\right) = \frac{1}{4} \times \frac{11}{6} = \frac{11}{24}$$
-
-    **(b)** If the highest is first or second, it is refused. If it is third, it is accepted. If it is fourth, the seller must not have stopped at the third, so the best of the first three must be among the first two. The probability of that is $\frac{2}{3}$.
-
-    $$\frac{1}{4}\left(0 + 0 + 1 + \frac{2}{3}\right) = \frac{5}{12}$$
-
-    Refusing one offer is slightly better, and both are much better than picking a position in advance, which gives only $\frac{1}{4}$.
   verify: |
     from itertools import permutations
     def answers():
-        def rate(skip):
-            good = 0
-            for o in permutations(range(1, 5)):
-                pick = next((o[i] for i in range(skip, 4) if o[i] > max(o[:i])), o[-1])
-                good += pick == 4
-            return Rational(good, 24)
-        return {"a": rate(1), "b": rate(2)}
+        def accepts(o):
+            return next((o[i] for i in range(1, 4) if o[i] > max(o[:i])), o[-1]) == 4
+        orders = list(permutations(range(1, 5)))
+        third = [o for o in orders if o[2] == 4]
+        return {"a": Rational(sum(map(accepts, third)), len(third)), "b": Rational(sum(map(accepts, orders)), len(orders))}
 
 - id: meth.probability.conditional.growing-bag
   title: "A Bag That Grows with Every Draw"
   skills: { primary: meth.probability.conditional, secondary: [meth.probability.combinations] }
   subsection: "The multiplication rule"
-  rating: 1760
-  responseSkills: { calculation: 1700, reading: 1700, reasoning: 1760, synthesis: 1750 }
+  rating: 1740
+  responseSkills: { calculation: 1690, reading: 1690, reasoning: 1740, synthesis: 1730 }
   variants:
-    - { n: 10, k: 4, j: 6, m: 11, v: '\frac{1}{11}' }
-    - { n: 12, k: 5, j: 7, m: 13, v: '\frac{1}{13}' }
-    - { n: 9, k: 3, j: 6, m: 10, v: '\frac{1}{10}' }
+    - { n: 5, k: 3, j: 2, m: 6, w: 10, tops: '1 \times 2 \times 3 \times 1 \times 2', bots: '2 \times 3 \times 4 \times 5 \times 6', u: '\frac{1}{60}', v: '\frac{1}{6}' }
+    - { n: 6, k: 4, j: 2, m: 7, w: 15, tops: '1 \times 2 \times 3 \times 4 \times 1 \times 2', bots: '2 \times 3 \times 4 \times 5 \times 6 \times 7', u: '\frac{1}{105}', v: '\frac{1}{7}' }
+    - { n: 6, k: 3, j: 3, m: 7, w: 20, tops: '1 \times 2 \times 3 \times 1 \times 2 \times 3', bots: '2 \times 3 \times 4 \times 5 \times 6 \times 7', u: '\frac{1}{140}', v: '\frac{1}{7}' }
   stem: |
-    A bag starts with 1 red counter and 1 blue counter. Again and again, a counter is drawn at random and put back together with one more counter of the same color. This is done {{n}} times. Find the exact probability that exactly {{k}} of the {{n}} draws are red.
+    A bag starts with 1 red counter and 1 blue counter. Again and again, a counter is drawn at random and put back together with one more counter of the same color. This is done {{n}} times.
   parts:
     - id: a
+      prompt: |
+        Find the exact probability that the first {{k}} draws are red and the last {{j}} are blue.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{u}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact probability that exactly {{k}} of the {{n}} draws are red, in any order.
+      marks: 3
+      rating: 1740
       answer: { type: numeric, key: '{{v}}', form: [exact] }
   solution: |
-    Take one order of draws, such as {{k}} reds followed by {{j}} blues, and multiply along its path. The bag has 2 counters at the first draw, then 3, then 4, up to {{m}}. The reds in the bag go up 1, 2, 3, … each time a red is drawn, and the same happens with the blues. So
-    $$P(\text{this order}) = \frac{(1 \times 2 \times \cdots \times {{k}}) \times (1 \times 2 \times \cdots \times {{j}})}{2 \times 3 \times \cdots \times {{m}} } = \frac{ {{k}}! \times {{j}}!}{ {{m}}!}.$$
+    **(a)** The bag has 2 counters at the first draw, then 3, then 4, up to {{m}}. The number of reds goes up 1, 2, 3, … each time a red is drawn, and the blues do the same. Multiply along the path:
+    $$\frac{ {{tops}} }{ {{bots}} } = {{u}}.$$
 
-    In any other order with {{k}} reds, the bottoms are the same. The tops for the red draws are still $1, 2, \ldots, {{k}}$, and for the blue draws $1, 2, \ldots, {{j}}$. They only come at different times. So every order has the same probability.
+    **(b)** Take any other order with {{k}} reds and {{j}} blues. The bottoms are the same as in part (a). The tops for the red draws are still 1, 2, 3, … and so are the tops for the blue draws. They only come at different times. So every such order has the same probability, ${{u}}$.
 
-    There are $\binom{ {{n}} }{ {{k}} } = \dfrac{ {{n}}!}{ {{k}}! \times {{j}}!}$ orders, one for each choice of which draws are red. The total is
-    $$\frac{ {{n}}!}{ {{k}}! \times {{j}}!} \times \frac{ {{k}}! \times {{j}}!}{ {{m}}!} = \frac{ {{n}}!}{ {{m}}!} = \frac{1}{ {{m}} }.$$
-
-    The answer doesn't depend on {{k}}: every number of reds from 0 to {{n}} is equally likely.
+    The reds can be in any {{k}} of the {{n}} draws, so there are $\binom{ {{n}} }{ {{k}} } = {{w}}$ orders. The probability is
+    $${{w}} \times {{u}} = {{v}}.$$
   verify: |
-    def answers(n, k, **z):
+    def answers(n, k, j, **z):
+        path, r, b = Rational(1), 1, 1
+        for c in "R" * k + "B" * j:
+            path *= Rational(r if c == "R" else b, r + b)
+            r, b = (r + 1, b) if c == "R" else (r, b + 1)
         dist = {1: Rational(1)}            # reds in the bag -> probability
         for t in range(n):
             nxt = {}
@@ -1436,40 +1440,36 @@
                 nxt[r + 1] = nxt.get(r + 1, 0) + p * Rational(r, t + 2)
                 nxt[r] = nxt.get(r, 0) + p * Rational(t + 2 - r, t + 2)
             dist = nxt
-        return {"a": dist[k + 1]}
+        return {"a": path, "b": dist[k + 1]}
 
 - id: meth.probability.conditional.last-passenger
   title: "The Last Passenger's Seat"
   skills: { primary: meth.probability.conditional }
   subsection: "Tree diagrams"
-  rating: 1840
-  responseSkills: { calculation: 1720, reading: 1780, reasoning: 1840, synthesis: 1820 }
-  variants:
-    - { n: 100 }
-    - { n: 60 }
-    - { n: 180 }
+  rating: 1750
+  responseSkills: { calculation: 1700, reading: 1730, reasoning: 1750, synthesis: 1730 }
   stem: |
-    A plane has {{n}} seats, and {{n}} passengers board one at a time. Each has a ticket for a different seat. The first passenger has lost the ticket and sits in a seat chosen at random. Every later passenger sits in the seat on their ticket if it is free, and otherwise chooses a free seat at random. Find the exact probability that the last passenger gets the seat on their own ticket.
+    A small plane has 4 seats, and 4 passengers board one at a time. Each has a ticket for a different seat. The first passenger has lost the ticket and sits in a seat chosen at random. Every later passenger sits in the seat on their ticket if it is free, and otherwise chooses a free seat at random. Find the exact probability that the last passenger gets the seat on their own ticket.
   parts:
     - id: a
       answer: { type: numeric, key: '\frac{1}{2}', form: [exact] }
   solution: |
-    Call the first passenger's seat $F$ and the last passenger's seat $L$.
+    Call the seats 1, 2, 3 and 4, after the passengers whose tickets are for them. The first passenger is equally likely to take each one.
 
-    **What can be left at the end?** Suppose passenger $k$ boards, with $1 < k < {{n}}$. Afterward the seat on their ticket is taken, either by them or by someone earlier. So when the last passenger boards, every seat except $F$ and $L$ is certainly taken. The one free seat is $F$ or $L$.
+    - **Seat 1:** everyone else gets their own seat. The last passenger is fine, with probability 1.
+    - **Seat 4:** the last passenger's seat is gone, so 0.
+    - **Seat 3:** passenger 2 sits in seat 2. Passenger 3 chooses between seats 1 and 4, and the last passenger is fine if it is seat 1. The probability is $\frac{1}{2}$.
+    - **Seat 2:** passenger 2 chooses from seats 1, 3 and 4. Seat 1 is fine and seat 4 isn't. After seat 3, passenger 3 chooses between seats 1 and 4, so it is fine half the time. The probability is $\frac{1}{3} + \frac{1}{3} \times \frac{1}{2} = \frac{1}{2}$.
 
-    **Which one?** Think about the first moment when someone sits in $F$ or $L$.
+    Multiply along the paths and add:
+    $$\frac{1}{4}\left(1 + 0 + \frac{1}{2} + \frac{1}{2}\right) = \frac{1}{2}.$$
 
-    - None of the passengers before the last has a ticket for $L$, and only the first had one for $F$. So it is someone choosing at random while $F$ and $L$ are both free. That person is exactly as likely to choose $F$ as $L$.
-    - If $F$ was chosen, then $L$ is the seat left at the end, and the last passenger gets it.
-    - If $L$ was chosen, the last passenger doesn't get it.
-
-    If nobody before the last passenger sat in $F$ or $L$, two seats would be left for one passenger, which is impossible. So this moment always comes, and the probability is $\dfrac{1}{2}$.
+    The answer is $\frac{1}{2}$ for any number of passengers. Whoever has to choose at random is always as likely to take seat 1 as the last seat.
   verify: |
-    def answers(n):
-        # P(last passenger is fine) when the passenger choosing at random sees s free seats:
-        # own-group seat F ends the trouble, seat L ruins it, any other passes the choice on.
-        q = {2: Rational(1, 2)}
-        for s in range(3, n + 1):
-            q[s] = (1 + sum(q[j] for j in range(2, s))) / s
-        return {"a": q[n]}
+    def answers():
+        def ok(i, free):                   # P(passenger 4 gets seat 4), passenger i about to sit
+            if i == 4: return Rational(int(4 in free))
+            if i > 1 and i in free: return ok(i + 1, free - {i})
+            return sum(ok(i + 1, free - {s}) for s in free) / Rational(len(free))
+        return {"a": ok(1, frozenset({1, 2, 3, 4}))}
+

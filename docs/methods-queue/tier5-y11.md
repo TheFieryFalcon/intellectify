@@ -1,0 +1,59 @@
+# Methods Year 11: Easier Tier 5 Questions
+
+Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
+
+Claim: free
+
+Paths are under `content/questions/methods/`. Status is `todo` or `done`.
+
+| File | Tier 5 questions | Eased | Status |
+|---|---|---|---|
+| `unit1/functions/circles` | 3 |  | todo |
+| `unit1/functions/functions` | 4 |  | todo |
+| `unit1/functions/hyperbolas-powers` | 3 |  | todo |
+| `unit1/functions/linear` | 3 |  | todo |
+| `unit1/functions/polynomials` | 4 |  | todo |
+| `unit1/functions/quadratic-equations` | 4 |  | todo |
+| `unit1/functions/quadratic-graphs` | 4 |  | todo |
+| `unit1/functions/transformations` | 3 |  | todo |
+| `unit1/probability/binomial-expansion` | 3 |  | todo |
+| `unit1/probability/combinations` | 3 |  | todo |
+| `unit1/probability/conditional` | 4 | 3 | done |
+| `unit1/probability/events-sets` | 3 |  | todo |
+| `unit1/probability/independence` | 3 |  | todo |
+| `unit1/probability/probability-rules` | 3 |  | todo |
+| `unit1/reviews/functions-challenge` | 9 |  | todo |
+| `unit1/reviews/probability-challenge` | 9 |  | todo |
+| `unit1/reviews/trigonometry-challenge` | 10 |  | todo |
+| `unit1/trigonometry/angle-sums` | 3 |  | todo |
+| `unit1/trigonometry/equations` | 3 |  | todo |
+| `unit1/trigonometry/graphs` | 3 |  | todo |
+| `unit1/trigonometry/modeling` | 3 |  | todo |
+| `unit1/trigonometry/radians` | 3 |  | todo |
+| `unit1/trigonometry/triangles` | 3 |  | todo |
+| `unit1/trigonometry/unit-circle` | 4 |  | todo |
+| `unit2/differentiation/antiderivatives` | 3 |  | todo |
+| `unit2/differentiation/curve-sketching` | 3 |  | todo |
+| `unit2/differentiation/derivative-meaning` | 3 |  | todo |
+| `unit2/differentiation/first-principles` | 3 |  | todo |
+| `unit2/differentiation/motion` | 3 |  | todo |
+| `unit2/differentiation/optimization` | 3 |  | todo |
+| `unit2/differentiation/polynomial-derivatives` | 3 |  | todo |
+| `unit2/differentiation/rates-of-change` | 3 |  | todo |
+| `unit2/differentiation/tangents` | 3 |  | todo |
+| `unit2/exponentials/exponential-equations` | 3 |  | todo |
+| `unit2/exponentials/exponential-graphs` | 4 |  | todo |
+| `unit2/exponentials/exponential-models` | 3 |  | todo |
+| `unit2/exponentials/index-laws` | 4 |  | todo |
+| `unit2/reviews/differentiation-challenge` | 10 |  | todo |
+| `unit2/reviews/exponentials-challenge` | 7 |  | todo |
+| `unit2/reviews/sequences-challenge` | 7 |  | todo |
+| `unit2/sequences/arithmetic-series` | 3 |  | todo |
+| `unit2/sequences/arithmetic` | 3 |  | todo |
+| `unit2/sequences/geometric-series` | 3 |  | todo |
+| `unit2/sequences/geometric` | 3 |  | todo |
+| `unit2/sequences/growth` | 3 |  | todo |
+
+## Needs the Owner
+
+None yet.

@@ -1,6 +1,6 @@
 ---
 skill: meth.probability.conditional
-status: draft
+status: reviewed
 terms:
   - term: conditional probability
     definition: The probability of one event when you know that another has happened. P(A | B) is read "the probability of A given B".

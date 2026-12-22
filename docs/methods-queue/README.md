@@ -5,7 +5,8 @@ Scheduled runs write and review the Methods tutorials and questions, then play 2
 | Lane file | Work | Opens |
 |---|---|---|
 | `unit1.md` to `unit4.md` | Writing: the file's items, top to bottom | now |
-| `games.md` | Writing: 22 Frontline Campaign test games, 10 with 3 players and 3 each with 4, 5, 6 and 7 | when every item in all four unit files is `written` or `skipped` |
+| `tier5-y11.md`, `tier5-y12.md` | Writing: make the Tier 5 questions written so far easier, file by file | now |
+| `games.md` | Writing: 22 Frontline Campaign test games, 10 with 3 players and 3 each with 4, 5, 6 and 7 | when every item in all four unit files is `written` or `skipped`, and every row in the two `tier5` files is `done` |
 | `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when every game in `games.md` is finished or blocked and its Findings are written |
 | `review-y11.md` | Review: what `unit1.md` and `unit2.md` mark `written`, oldest first | now |
 | `review-y12.md` | Review: the same for `unit3.md` and `unit4.md` | now |
@@ -20,7 +21,7 @@ A writing run takes the first writing lane that is open, free and has work left;
 3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
 4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 45 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.
 5. Refresh the claim time with every push.
-6. Do up to 10 writing items (skills, quizzes, Challenges or extra batches), 4 reviews or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
+6. Do up to 10 writing items (skills, quizzes, Challenges, `tier5` files or extra batches), 4 reviews or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
 7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
 
 Push as few times as you can: every push starts a hosting build with a monthly limit. Send a finished skill's tutorial, questions and claim time together, not one by one.
@@ -47,11 +48,22 @@ Leave out any other borderline topic and list it under Needs the Owner.
 ## Writing a skill
 
 1. Read the skill's entry in the curriculum file, the tutorials of its prerequisites, SPEC §3.1, §3.2, §4, §5.6, §7.1, §9, §11.1 and §11.2, `docs/rating-criteria.md`, `packages/content/src/schema.ts` and the rules in `packages/content/src/generate/prompt.ts`. Read one finished Specialist tutorial and question file of a similar kind for the house style.
-2. Write the tutorial (`content/tutorials/methods/<skill>.md`, `status: draft`). Push it with the questions. If the run has to stop before they are done, push the tutorial alone and set the status to `tutorial`.
-3. Write the questions (`content/questions/methods/unit<n>/<section>/<skill name>.yaml`) up to the size minimum: at least 3 at Tier 5, a couple each at Tiers 1 and 2, the rest split between Tiers 3 and 4. Cover every subsection. No monthly problems.
-4. **Rate honestly.** The scale is shared with Specialist, and the calibration anchors are Specialist ones. Never round a rating up to fill a tier: write a harder question.
+2. Write the tutorial, using `meth.probability.conditional` as the model, which the owner approved (`content/tutorials/methods/<skill>.md`, `status: draft`). Push it with the questions. If the run has to stop before they are done, push the tutorial alone and set the status to `tutorial`.
+3. Write the questions (`content/questions/methods/unit<n>/<section>/<skill name>.yaml`) up to the size minimum: at least 3 at Tier 5 (as hard as a Specialist Tier 4, no harder: `docs/rating-criteria.md` §7), a couple each at Tiers 1 and 2, the rest split between Tiers 3 and 4. Cover every subsection. No monthly problems.
+4. **Rate honestly.** The calibration anchors are Specialist ones, and `docs/rating-criteria.md` §7 says how Methods differs at Tier 5. Never round a rating up to fill a tier: write a harder question.
 5. **Self-check before pushing.** For each question, cover the solution, solve it from the stem alone, then compare it with the key and the solution. Check that `verify` recomputes the answer rather than returning the key, that the wording has one reading, and that no question repeats another.
 6. Push, wait for green CI, then set the status to `written`.
+
+## Easing Tier 5 questions
+
+The owner's ruling (2026-12-22): a Methods Tier 5 is as hard as a Specialist Tier 4, no harder. This applies to every new question too. The rule is in SPEC §4, and how to rate by it is in `docs/rating-criteria.md` §7. One item is one file.
+
+1. Read the two files already done first: the Tier 5s in `unit1/probability/conditional.yaml` and `unit3/further-differentiation/chain-rule.yaml`, and what `git log -p` shows was changed in them. Read a few Specialist questions rated 1600 to 1699 for the level.
+2. Solve each question rated 1700 or more from its stem. If it is harder than a Specialist Tier 4, make it easier and keep its idea and its ID: give a middle result its own part, state the key fact, use small numbers, or drop a case or a part. If the idea itself is too hard, replace the question with a new one and a new ID. If it is already at the right level, leave it alone.
+3. Keep it at Tier 5, with ratings in order of difficulty, and update its parts, response skills, rubric, solution and `verify` to match. A skill keeps at least 3 at Tier 5. If a Tier 4 in the file is now harder than one of its Tier 5s, fix that too, by easing it or re-rating both.
+4. In a Section Challenge, keep the length, the rising order and the single black finale.
+5. Self-check, push, wait for green CI, then mark the row `done` with the number of questions eased.
+6. When every row is `done`, look for Unit files with Tier 5 questions and no row, and add them.
 
 ## Writing a quiz or Challenge
 
@@ -87,7 +99,7 @@ Come to it as a marker who has never seen it.
 
 1. Solve every question from its stem alone, before opening its solution or key. Take one skill at a time: print only the stems, prompts and one variant's values to a scratch file, write your own working and final answer there for every part (for a proof, the full argument), and only then open the solutions and compare the answer, the solution and the rubric. Reading a solution and agreeing with it doesn't count. If you didn't solve a question this way, don't count it as checked.
 2. Read the tutorial as a student meeting the topic for the first time: every claim true, no gap in the reasoning, every term defined, every worked example correct.
-3. Check scope (above), WA terminology, ratings against `docs/rating-criteria.md`, subsection coverage and repeated questions.
+3. Check scope (above), WA terminology, ratings against `docs/rating-criteria.md` (for a Tier 5, §7: ease one that is harder than a Specialist Tier 4), subsection coverage and repeated questions.
 4. Fix clear errors directly. Replace a question that can't be repaired. List judgment calls under Needs the Owner.
 5. Push, wait for green CI, then add the skill to the table with counts of what was checked and fixed. Report what you found: a skill with no fixes says 0.
 6. When nothing is waiting for review, free the claim and end.
