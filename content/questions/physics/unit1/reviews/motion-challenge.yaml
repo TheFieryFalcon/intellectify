@@ -1,0 +1,907 @@
+# Section Challenge: Motion and forces (1.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: phys.motion.ch.catching-a-ruler
+  title: "Measuring a Reaction With a Ruler"
+  pool: challenge
+  skills: { primary: phys.motion.uncertainty, secondary: [phys.motion.vertical-motion] }
+  subsection: "Combining uncertainties"
+  rating: 1570
+  responseSkills: { calculation: 1540, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  stem: |
+    One student holds a ruler so that it hangs vertically, with its zero mark level with another student's open fingers. The ruler is dropped without warning, and the second student catches it as quickly as possible. The fingers close at the $(19.6 \pm 1.0)$ cm mark. Ignore air resistance.
+  parts:
+    - id: a
+      prompt: Calculate the reaction time of the second student.
+      rating: 1400
+      answer: { type: numeric, key: '0.2', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.002 }
+    - id: b
+      prompt: Calculate the percentage uncertainty in this time.
+      rating: 1550
+      answer: { type: numeric, key: '2.55102', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.003 }
+    - id: c
+      marks: 2
+      prompt: A tired student catches the ruler lower down, and the distance has the same absolute uncertainty. Explain whether the percentage uncertainty in this student's reaction time is larger or smaller.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: distance, description: "Says that the same ±1.0 cm is a smaller percentage of a larger distance", points: 1, dimension: reasoning }
+          - { id: time, description: "Concludes that the percentage uncertainty in the time is smaller too, because it is always half of the percentage uncertainty in the distance", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The ruler falls from rest, so $s = \frac{1}{2}gt^2$:
+
+    $$t = \sqrt{\frac{2s}{g} } = \sqrt{\frac{2 \times 0.196}{9.80} } = 0.200\ \text{s}$$
+
+    **(b)** The distance has a percentage uncertainty of
+
+    $$\frac{1.0}{19.6} \times 100\% = 5.10\%.$$
+
+    The time isn't squared to get the time. It is squared to get the *distance*, since $s = \frac{1}{2}gt^2$. So the percentage uncertainty in $s$ is twice the percentage uncertainty in $t$, and the percentage uncertainty in $t$ is half of it:
+
+    $$\frac{5.10\%}{2} = 2.55\%$$
+
+    **(c)** The tired student's ruler falls further, so $\pm 1.0$ cm is a smaller percentage of the distance. The percentage uncertainty in the time is half of this, so it is **smaller** too.
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        T = solve(Rational("4.9") * t**2 - Rational("0.196"), t)[0]
+        # For small changes, the fraction ds/s = (ds/dt) dt / s.
+        s = Rational("4.9") * t**2
+        ds = symbols("ds")
+        dt = ds / diff(s, t)
+        return {"a": T, "b": (100 * dt / t).subs(ds, Rational("0.01")).subs(t, T)}
+
+- id: phys.motion.ch.runaway-truck
+  title: "A Ramp for Trucks With No Brakes"
+  pool: challenge
+  skills: { primary: phys.motion.inclined-planes, secondary: [phys.motion.uniform-acceleration] }
+  subsection: "Slopes with friction"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590, synthesis: 1580 }
+  requiresCalculator: true
+  stem: |
+    Beside some steep highways there is a ramp of deep gravel that leads uphill, for trucks whose brakes have failed. The gravel resists a truck's motion with a force of up to 0.250 times the normal force on the truck. A truck enters a ramp at $30.0\ \text{m s}^{-1}$ with its engine off. The ramp is straight, at 8.00° to the horizontal.
+  parts:
+    - id: a
+      prompt: Calculate the distance that the truck travels along the ramp before it stops.
+      rating: 1530
+      answer: { type: numeric, key: '118.732', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the distance that the truck would travel in the same gravel on level ground.
+      rating: 1450
+      answer: { type: numeric, key: '183.673', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 2
+      prompt: A steeper ramp would stop the truck in an even shorter distance. Explain why the ramp must not be too steep, and find the steepest safe angle.
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: back, description: "Says that after stopping, the truck would roll back down if the component of its weight along the ramp were greater than the maximum resistance of the gravel", points: 1, dimension: reasoning }
+          - { id: angle, description: "Finds the angle from tan θ = 0.250, giving 14.0°", points: 1, dimension: calculation }
+  solution: |
+    **(a)** As the truck moves up, the component of its weight along the ramp and the resistance of the gravel both act down the ramp:
+
+    $$ma = mg\sin\theta + 0.250\,mg\cos\theta$$
+
+    $$a = 9.80(\sin 8.00° + 0.250\cos 8.00°) = 3.790\ \text{m s}^{-2}$$
+
+    This slows the truck, so
+
+    $$s = \frac{u^2}{2a} = \frac{30.0^2}{2 \times 3.790} = 119\ \text{m}.$$
+
+    **(b)** On level ground, only the gravel slows the truck: $a = 0.250 \times 9.80 = 2.45\ \text{m s}^{-2}$.
+
+    $$s = \frac{30.0^2}{2 \times 2.45} = 184\ \text{m}$$
+
+    **(c)** Once the truck has stopped, its weight pulls it back down the ramp. The gravel can hold it only if
+
+    $$mg\sin\theta \leq 0.250\,mg\cos\theta, \qquad \text{so} \qquad \tan\theta \leq 0.250.$$
+
+    The steepest safe angle is $\tan^{-1}(0.250) = 14.0°$. On a steeper ramp, the truck would stop and then roll back toward the highway, with no brakes.
+  verify: |
+    def answers(**k):
+        A, g, c = 8 * pi / 180, Rational("9.8"), Rational(1, 4)
+        s = symbols("s")
+        up = solve(900 - 2 * g * (sin(A) + c * cos(A)) * s, s)[0]
+        flat = solve(900 - 2 * g * c * s, s)[0]
+        return {"a": N(up, 12), "b": flat}
+
+- id: phys.motion.ch.necklace-at-takeoff
+  title: "The Necklace That Measured a Takeoff"
+  pool: challenge
+  skills: { primary: phys.motion.newtons-laws, secondary: [phys.motion.free-body-diagrams, phys.motion.uniform-acceleration] }
+  subsection: "The second law"
+  rating: 1610
+  responseSkills: { calculation: 1580, reasoning: 1610, synthesis: 1600 }
+  requiresCalculator: true
+  stem: |
+    A passenger in a plane lets a necklace hang from one hand. While the plane accelerates uniformly from rest along a level runway, the necklace hangs in a straight line at 15.0° to the vertical. The plane leaves the ground after 28.0 s.
+  parts:
+    - id: a
+      prompt: Calculate the acceleration of the plane.
+      rating: 1590
+      answer: { type: numeric, key: '2.6259', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the length of runway that the plane uses.
+      rating: 1450
+      answer: { type: numeric, key: '1029.35', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      marks: 2
+      prompt: Later, the plane flies level in a straight line at a constant $250\ \text{m s}^{-1}$. State how the necklace hangs, and explain what it can and can't tell the passenger.
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: vertical, description: "Says that the necklace hangs vertically, because its acceleration and so the net force on it are zero", points: 1, dimension: reasoning }
+          - { id: speed, description: "Concludes that it shows the acceleration but not the velocity: it hangs the same way at rest and at any constant velocity", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Two forces act on the necklace: its weight $mg$ down and the tension $T$ along its line, at 15.0° to the vertical. It has the same acceleration as the plane.
+
+    - Vertically, there is no acceleration: $T\cos 15.0° = mg$
+    - Horizontally: $T\sin 15.0° = ma$
+
+    Divide the second by the first. Both $T$ and $m$ cancel:
+
+    $$a = g\tan 15.0° = 9.80 \times 0.26795 = 2.63\ \text{m s}^{-2}$$
+
+    **(b)**
+
+    $$s = \frac{1}{2}at^2 = \frac{1}{2} \times 2.626 \times 28.0^2 = 1.03 \times 10^3\ \text{m}$$
+
+    **(c)** At a constant velocity, the acceleration is zero. The net force on the necklace is zero, so the tension only balances the weight and the necklace hangs **vertically**.
+
+    The angle shows the acceleration and nothing else. The necklace hangs in the same way at $250\ \text{m s}^{-1}$ as at rest, so it can't show how fast the plane is moving.
+  verify: |
+    def answers(**k):
+        T, a = symbols("T a")
+        A = 15 * pi / 180
+        r = solve([T * cos(A) - Rational("9.8"), T * sin(A) - a], [T, a])
+        return {"a": N(r[a], 12), "b": N(r[a] * 28**2 / 2, 12)}
+
+- id: phys.motion.ch.standing-on-water
+  title: "Standing on a Jet of Water"
+  pool: challenge
+  skills: { primary: phys.motion.impulse, secondary: [phys.motion.newtons-laws] }
+  subsection: "Force and time"
+  rating: 1650
+  responseSkills: { calculation: 1620, reasoning: 1650, synthesis: 1640 }
+  requiresCalculator: true
+  stem: |
+    A rider stands on a board above a lake. A hose from a pump brings water straight up to the board at $8.00\ \text{m s}^{-1}$. Pipes in the board turn the water around, and it leaves straight down at $14.0\ \text{m s}^{-1}$. The rider and the board have a total mass of 120 kg. Ignore the weight of the hose and of the water inside the board.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain, in terms of momentum, why the water holds the rider up.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: change, description: "Says that the momentum of the water changes from up to down, so its change in momentum is downward", points: 1, dimension: reasoning }
+          - { id: force, description: "Says that the board must exert a downward force on the water to cause this change", points: 1, dimension: reasoning }
+          - { id: third, description: "Uses Newton's third law: the water exerts an equal force upward on the board, which balances the weight", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the mass of water that must flow each second to hold the rider and the board at rest.
+      rating: 1620
+      answer: { type: numeric, key: '53.4545', sigFigs: 3, unit: kg s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: c
+      prompt: The pump is turned up to 60.0 kg of water each second. Suppose that the two speeds of the water stay the same. Calculate the acceleration of the rider at this moment.
+      rating: 1650
+      answer: { type: numeric, key: '1.20', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The water arrives with upward momentum and leaves with downward momentum. So its change in momentum is downward, and the board must push it **down** to cause this. By Newton's third law, the water pushes the board **up** with a force of the same size. This force balances the weight of the rider and the board.
+
+    **(b)** Take down as positive for the water. Its velocity changes from $-8.00$ to $+14.0\ \text{m s}^{-1}$, a change of $22.0\ \text{m s}^{-1}$. If a mass $q$ flows each second, the change in momentum each second is $22.0q$, and this is the force:
+
+    $$22.0q = 120 \times 9.80 = 1176\ \text{N}$$
+
+    $$q = 53.5\ \text{kg s}^{-1}$$
+
+    **(c)** The water now pushes up with $22.0 \times 60.0 = 1320$ N. The net force is $1320 - 1176 = 144$ N up:
+
+    $$a = \frac{144}{120} = 1.20\ \text{m s}^{-2}\ \text{up}$$
+  verify: |
+    def answers(**k):
+        q, a = symbols("q a")
+        W = 120 * Rational("9.8")
+        push = lambda r: r * (14 - (-8))
+        return {"b": solve(push(q) - W, q)[0], "c": solve(push(60) - W - 120 * a, a)[0]}
+
+- id: phys.motion.ch.leaflet-with-stopping-distances
+  title: "What a Road Safety Leaflet Assumes"
+  pool: challenge
+  skills: { primary: phys.motion.uniform-acceleration, secondary: [phys.motion.motion-graphs] }
+  subsection: "Motion in stages"
+  rating: 1680
+  responseSkills: { calculation: 1650, reasoning: 1680, reading: 1640, synthesis: 1670 }
+  requiresCalculator: true
+  stem: |
+    A leaflet gives the total distance that a car needs to stop, from the moment that the driver sees a danger. It assumes the same reaction time and the same uniform deceleration at every speed, but it doesn't say what they are.
+
+    | Speed $u$ (m s⁻¹) | 10.0 | 20.0 | 30.0 |
+    |---|---|---|---|
+    | Total distance $d$ (m) | 15.0 | 46.0 | 93.0 |
+  parts:
+    - id: a
+      marks: 3
+      prompt: A graph of $d$ against $u$ is a curve. Let the reaction time be $t_r$ and the deceleration have magnitude $a$. Explain why a graph of $\dfrac{d}{u}$ against $u$ is a straight line, and state what its gradient and vertical intercept represent.
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: model, description: "Writes the total distance as d = u·t_r + u²/(2a)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by u to get d/u = t_r + u/(2a), which has the form of a straight line", points: 1, dimension: reasoning }
+          - { id: meaning, description: "States that the intercept is the reaction time and the gradient is 1/(2a)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Find the reaction time that the leaflet assumes.
+      rating: 1620
+      answer: { type: numeric, key: '0.700', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+    - id: c
+      prompt: Find the magnitude of the deceleration that the leaflet assumes.
+      rating: 1640
+      answer: { type: numeric, key: '6.25', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.003 }
+    - id: d
+      prompt: Calculate the distance that the leaflet would give for $40.0\ \text{m s}^{-1}$.
+      rating: 1500
+      answer: { type: numeric, key: '156', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** During the reaction time, the car travels $ut_r$ at a constant velocity. While it brakes to rest, it travels $\dfrac{u^2}{2a}$, from $v^2 = u^2 + 2as$. In total,
+
+    $$d = ut_r + \frac{u^2}{2a}.$$
+
+    Divide by $u$:
+
+    $$\frac{d}{u} = t_r + \frac{1}{2a}u$$
+
+    This has the form $y = c + mx$ with $x = u$, so the graph is a straight line. Its vertical intercept is the reaction time $t_r$, and its gradient is $\dfrac{1}{2a}$.
+
+    **(b)** The values of $\dfrac{d}{u}$ are 1.50, 2.30 and 3.10 s. They go up by 0.80 s for each $10.0\ \text{m s}^{-1}$, so the points do lie on a straight line. Going back from $u = 10.0$ to $u = 0$ gives the intercept:
+
+    $$t_r = 1.50 - 0.80 = 0.700\ \text{s}$$
+
+    **(c)** The gradient is $\dfrac{0.80}{10.0} = 0.0800\ \text{s}^2\ \text{m}^{-1}$:
+
+    $$\frac{1}{2a} = 0.0800, \qquad a = 6.25\ \text{m s}^{-2}$$
+
+    **(d)**
+
+    $$d = 40.0 \times 0.700 + \frac{40.0^2}{2 \times 6.25} = 28.0 + 128 = 156\ \text{m}$$
+  verify: |
+    def answers(**k):
+        r, p = symbols("r p")
+        s = solve([10 * r + 100 * p - 15, 20 * r + 400 * p - 46], [r, p])
+        assert 30 * s[r] + 900 * s[p] == 93
+        return {"b": s[r], "c": 1 / (2 * s[p]), "d": 40 * s[r] + 1600 * s[p]}
+
+- id: phys.motion.ch.weighing-two-moving-masses
+  title: "Do Moving Masses Weigh Less?"
+  pool: challenge
+  skills: { primary: phys.motion.newtons-laws }
+  subsection: "Connected objects"
+  rating: 1690
+  responseSkills: { calculation: 1640, reasoning: 1680, proof: 1690 }
+  requiresCalculator: true
+  stem: |
+    A light, smooth pulley hangs from a spring balance. A light string over the pulley joins two masses. At first, the larger mass is held at rest. Then it is released.
+  parts:
+    - id: a
+      prompt: The masses are 3.00 kg and 1.00 kg. Calculate the force that the balance shows while they move.
+      rating: 1600
+      answer: { type: numeric, key: '29.4', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      marks: 5
+      prompt: The masses are $M$ and $m$, with $M > m$. Prove that the balance always shows less than their total weight while they move.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: second, description: "Applies the second law to each mass, for example Mg − T = Ma and T − mg = ma", points: 1, dimension: reasoning }
+          - { id: tension, description: "Finds the tension T = 2Mmg/(M + m), or compares the forces on the whole system: the net force (M + m)g − 2T on the two masses is (M − m)a downward", points: 1, dimension: reasoning }
+          - { id: reading, description: "States that the balance shows 2T, because the light pulley is pulled down by the string on both sides", points: 1, dimension: reasoning }
+          - { id: compare, description: "Reduces the claim to something clearly true, such as (M − m)² > 0 or (M − m)a > 0", points: 1, dimension: proof }
+          - { id: strict, description: "Uses M ≠ m to conclude that the reading is strictly less than the total weight", points: 1, dimension: proof }
+  solution: |
+    **(a)** Both masses have an acceleration of magnitude $a$, the larger one down and the smaller one up:
+
+    $$3.00g - T = 3.00a \qquad\qquad T - 1.00g = 1.00a$$
+
+    Adding gives $2.00g = 4.00a$, so $a = 4.90\ \text{m s}^{-2}$ and $T = 1.00 \times (9.80 + 4.90) = 14.7$ N.
+
+    The string pulls down on the pulley on both sides, and the pulley is light and at rest. So the balance shows $2T = 29.4$ N. The total weight is 39.2 N.
+
+    **(b)** In the same way,
+
+    $$Mg - T = Ma \qquad\qquad T - mg = ma.$$
+
+    Subtract the second equation from the first:
+
+    $$(M + m)g - 2T = (M - m)a$$
+
+    The balance shows $2T$, so the left side is the total weight minus the reading.
+
+    Adding the two equations instead gives $(M - m)g = (M + m)a$, so $a = \dfrac{M - m}{M + m}g$. Since $M > m$, both $M - m$ and $a$ are positive, and so is the right side. Therefore
+
+    $$2T < (M + m)g. \qquad \blacksquare$$
+
+    There is a reason for this. The larger mass accelerates down and the smaller one accelerates up, so taken together the masses accelerate downward. The forces on them can't balance.
+  verify: |
+    def answers(**k):
+        a, T = symbols("a T")
+        g = Rational("9.8")
+        r = solve([3 * g - T - 3 * a, T - g - a], [a, T])
+        return {"a": 2 * r[T]}
+
+- id: phys.motion.ch.sailing-toward-the-wind
+  title: "How a Boat Sails Toward the Wind"
+  pool: challenge
+  skills: { primary: phys.motion.vectors, secondary: [phys.motion.free-body-diagrams] }
+  subsection: "Components"
+  rating: 1720
+  responseSkills: { calculation: 1690, reasoning: 1720, reading: 1690, synthesis: 1710 }
+  requiresCalculator: true
+  stem: |
+    The wind blows directly from the north. It would push a flat sail at right angles to it south, with a force of 800 N. When the sail is at another angle, the force on it is only the component of this 800 N at right angles to the sail.
+
+    A boat points 50.0° east of north. Its sail lies along a line 30.0° east of north. The diagram shows it from above.
+
+    ```diagram
+    view: [-3.4, 3.8, -2.6, 3.4]
+    width: 320
+    alt: The boat seen from above. The boat's line is 50 degrees east of north. The sail's line is 30 degrees east of north. An arrow shows the wind blowing south.
+    points:
+      O: [0, 0]
+      B: [2.3, 1.93]
+      C: [-1.53, -1.29]
+      S: [0.95, 1.65]
+      R: [-0.6, -1.04]
+    draw:
+      - { type: segment, from: C, to: B, color: muted }
+      - { type: text, at: [2.85, 2.2], text: '\text{boat}' }
+      - { type: segment, from: R, to: S, color: accent }
+      - { type: text, at: [1.1, 2.0], text: '\text{sail}' }
+      - { type: vector, from: [-2.4, 2.8], to: [-2.4, 0.8], label: '\text{wind}' }
+      - { type: north, at: [3, -1.8] }
+    ```
+
+    The shape of the hull stops the boat from moving sideways. Only the component of the force along the boat makes it move.
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of the force on the sail.
+      rating: 1600
+      answer: { type: numeric, key: '400', sigFigs: 3, unit: N, anyUnit: true }
+    - id: b
+      prompt: Calculate the component of this force that pushes the boat forward.
+      rating: 1720
+      answer: { type: numeric, key: '136.808', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.003 }
+    - id: c
+      marks: 2
+      prompt: Explain why the boat gets no forward force if the sail lies along the direction of the wind, and none if the sail lies along the boat.
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: wind, description: "Along the wind: the wind's force has no component at right angles to the sail, so there is no force on the sail", points: 1, dimension: reasoning }
+          - { id: boat, description: "Along the boat: the force on the sail is at right angles to the boat, so it has no component along the boat", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The angle between the wind's force (south) and the line of the sail is 30.0°. The component at right angles to the sail is
+
+    $$F = 800\sin 30.0° = 400\ \text{N}.$$
+
+    **(b)** This force is at right angles to the sail, on the side away from the wind. The sail is along 30.0° east of north, so the force is directed 90.0° further around, at 120.0° clockwise from north.
+
+    The boat points at 50.0° clockwise from north, so the angle between the force and the boat is $120.0° - 50.0° = 70.0°$. The forward component is
+
+    $$400\cos 70.0° = 137\ \text{N}.$$
+
+    It is positive, so the boat moves forward and partly toward the wind, although the wind pushes south.
+
+    **(c)** If the sail lies along the wind, the 800 N has no component at right angles to the sail, so there is no force at all.
+
+    If the sail lies along the boat, there is a force on it, but this is at right angles to the boat. The hull stops sideways motion, and the forward component is zero.
+
+    So the sail has to be between the two directions.
+  verify: |
+    def answers(**k):
+        d = pi / 180
+        unit = lambda b: Matrix([sin(b * d), cos(b * d)])
+        wind = Matrix([0, -800])
+        sail = unit(30)
+        across = wind - wind.dot(sail) * sail
+        return {"a": simplify(across.norm()), "b": N(across.dot(unit(50)), 12)}
+
+- id: phys.motion.ch.queue-at-the-lights
+  title: "The Queue That Starts Slowly"
+  pool: challenge
+  skills: { primary: phys.motion.motion-graphs, secondary: [phys.motion.uniform-acceleration] }
+  subsection: "Displacement-time graphs"
+  rating: 1740
+  responseSkills: { calculation: 1710, reasoning: 1740, reading: 1710, synthesis: 1730 }
+  requiresCalculator: true
+  stem: |
+    A long queue of cars waits at a red light. The front of each car is 7.00 m behind the front of the car ahead, and the front of the first car is at the line. When the light turns green, the first car starts at once. Each other driver starts 1.40 s after the car ahead. Every car accelerates at $2.00\ \text{m s}^{-2}$ until it reaches $14.0\ \text{m s}^{-1}$, then keeps this speed.
+
+    The graph shows the displacement from the line of the fronts of the first two cars.
+
+    ```diagram
+    view: [-1.2, 11.4, -1.6, 10.8]
+    width: 340
+    grid: true
+    axes: { x: 't\ (\text{s})', y: 's\ (10\ \text{m})', ticks: 1 }
+    alt: Two curves of the same shape. The first starts at 0 meters at 0 seconds. The second starts at minus 7 meters and leaves the horizontal 1.4 seconds later.
+    draw:
+      - { type: function, fn: 'x^2/10', domain: [0, 7], color: accent }
+      - { type: function, fn: '4.9 + 1.4(x - 7)', domain: [7, 10.6], color: accent }
+      - { type: segment, from: [0, -0.7], to: [1.4, -0.7], color: good }
+      - { type: function, fn: '(x - 1.4)^2/10 - 0.7', domain: [1.4, 8.4], color: good }
+      - { type: function, fn: '4.2 + 1.4(x - 8.4)', domain: [8.4, 10.6], color: good }
+    ```
+  parts:
+    - id: a
+      marks: 2
+      prompt: Describe how the curve for each car can be made from the curve for the car ahead, and say what each step represents.
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: right, description: "Moves the curve 1.40 s to the right, which is the delay of the driver", points: 1, dimension: reasoning }
+          - { id: down, description: "Moves the curve 7.00 m down, because the car starts 7.00 m further back", points: 1, dimension: reasoning }
+    - id: b
+      prompt: The light stays green for 30.0 s. Find how many cars have their fronts across the line by then, counting the first car.
+      rating: 1740
+      answer: { type: numeric, key: '14' }
+    - id: c
+      prompt: Calculate the distance between the fronts of two neighboring cars once both are moving at $14.0\ \text{m s}^{-1}$.
+      rating: 1640
+      answer: { type: numeric, key: '26.6', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    **(a)** Move the curve 1.40 s to the **right**, because each driver starts 1.40 s later. Then move it 7.00 m **down**, because each car starts 7.00 m further back. The shape stays the same, because every car speeds up in the same way.
+
+    **(b)** A car takes $\dfrac{14.0}{2.00} = 7.00$ s to reach its final speed, and travels $\frac{1}{2} \times 2.00 \times 7.00^2 = 49.0$ m in this time.
+
+    Let $n$ be the number of cars ahead of a car. It starts $1.40n$ seconds after the light turns green, and its front has to travel $7.00n$ meters to the line. If this is more than 49.0 m, the trip takes
+
+    $$7.00 + \frac{7.00n - 49.0}{14.0} = 3.50 + 0.500n\ \text{seconds}.$$
+
+    So the car crosses the line at
+
+    $$t = 1.40n + 3.50 + 0.500n = 3.50 + 1.90n.$$
+
+    For $t \leq 30.0$, we need $n \leq \dfrac{26.5}{1.90} = 13.9$. The last car to cross has 13 cars ahead of it (these travel more than 49.0 m, as assumed), so **14** cars cross.
+
+    **(c)** On the straight parts of the graph, each curve is 1.40 s to the right of the one ahead and 7.00 m below it. In 1.40 s, a car at $14.0\ \text{m s}^{-1}$ moves $19.6$ m. The vertical gap between the lines is
+
+    $$7.00 + 14.0 \times 1.40 = 26.6\ \text{m}.$$
+  verify: |
+    def answers(**k):
+        def pos(n, t):
+            t = max(Rational(0), t - Rational("1.4") * n)
+            return -7 * n + (t**2 if t <= 7 else 49 + 14 * (t - 7))
+        return {"b": sum(1 for n in range(100) if pos(n, Rational(30)) >= 0), "c": pos(0, Rational(50)) - pos(1, Rational(50))}
+
+- id: phys.motion.ch.walk-or-run-in-the-rain
+  title: "Is It Better to Run in the Rain?"
+  pool: challenge
+  skills: { primary: phys.motion.displacement-velocity }
+  subsection: "Speed and velocity"
+  rating: 1760
+  responseSkills: { calculation: 1720, reasoning: 1760, reading: 1720 }
+  requiresCalculator: true
+  stem: |
+    A person has to cross an open square in the rain. The rain falls straight down at $8.00\ \text{m s}^{-1}$, and each cubic meter of air contains 0.500 g of falling water. The square is 100 m across.
+
+    Treat the person as an upright box. The top has an area of 0.150 m², and the front has an area of 0.800 m².
+  parts:
+    - id: a
+      prompt: Calculate the mass of water that lands on the **top** when the person walks at $1.50\ \text{m s}^{-1}$.
+      rating: 1640
+      answer: { type: numeric, key: '40.0', sigFigs: 3, unit: g, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      marks: 3
+      prompt: Explain why the mass of water that hits the **front** doesn't depend on the person's speed, and calculate it.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: sweep, description: "Says that the front sweeps through a space of volume 0.800 × 100 = 80.0 m³, whatever the speed (or shows that the water hitting it each second is proportional to the speed, while the time is inversely proportional to it)", points: 1, dimension: reasoning }
+          - { id: same, description: "Explains that this space holds the same mass of water at every moment, because as many drops fall into any part of it as fall out", points: 1, dimension: reasoning }
+          - { id: mass, description: "Finds 0.500 × 80.0 = 40.0 g", points: 1, dimension: calculation }
+    - id: c
+      prompt: Calculate the total mass of water that hits the person when running at $6.00\ \text{m s}^{-1}$.
+      rating: 1700
+      answer: { type: numeric, key: '50.0', sigFigs: 3, unit: g, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** The crossing takes $\dfrac{100}{1.50} = 66.67$ s. In this time, the rain falls $8.00 \times 66.67 = 533.3$ m. So all of the water in a column of air 533.3 m tall above the top lands on it:
+
+    $$0.150 \times 533.3 \times 0.500 = 40.0\ \text{g}$$
+
+    **(b)** As the person moves, the front passes through every part of a space 100 m long with an area of 0.800 m². Its volume is $100 \times 0.800 = 80.0$ m³ at any speed.
+
+    The rain is steady. Drops fall out of the bottom of each part of this space as fast as new ones fall in from above, so each cubic meter always contains 0.500 g. When the front arrives, it hits whatever water is there at that moment. So the total is the same at every speed:
+
+    $$80.0 \times 0.500 = 40.0\ \text{g}$$
+
+    A faster person hits more drops each second, but for a shorter time.
+
+    **(c)** The water on the top is proportional to the time. At $6.00\ \text{m s}^{-1}$, the time is a quarter as long, so $\dfrac{40.0}{4} = 10.0$ g lands on the top. The front still gets 40.0 g:
+
+    $$10.0 + 40.0 = 50.0\ \text{g}$$
+
+    Running is better than walking, which gives 80.0 g. But however fast the person runs, at least 40.0 g hits the front.
+  verify: |
+    def answers(**k):
+        r = Rational("0.5")
+        top = lambda u: r * Rational("0.15") * 8 * (Rational(100) / u)
+        # Water through the front each second, by its speed through the rain, times the time.
+        front = lambda u: r * Rational("0.8") * u * (Rational(100) / u)
+        return {"a": top(Rational("1.5")), "c": top(Rational(6)) + front(Rational(6))}
+
+- id: phys.motion.ch.letting-go-of-a-spring
+  title: "The Ball That Waits Before It Falls"
+  pool: challenge
+  skills: { primary: phys.motion.free-body-diagrams, secondary: [phys.motion.newtons-laws] }
+  subsection: "Net force from a diagram"
+  rating: 1780
+  responseSkills: { calculation: 1720, reasoning: 1770, proof: 1780, synthesis: 1770 }
+  stem: |
+    Two balls, each of mass 0.200 kg, are joined by a light spring. A hand holds the top ball, and the other ball hangs at rest below it, so the spring is stretched. The force of a spring depends only on how far it is stretched. The hand lets go.
+  parts:
+    - id: a
+      prompt: Which is the acceleration of the *bottom* ball just after the hand lets go?
+      rating: 1690
+      options:
+        - { id: zero, text: 'Zero' }
+        - { id: less, text: 'Down, between zero and $g$' }
+        - { id: g, text: 'Down, equal to $g$' }
+        - { id: more, text: 'Down, greater than $g$' }
+      answer: { type: mcq, key: zero }
+    - id: b
+      prompt: Calculate the magnitude of the acceleration of the *top* ball at the same moment.
+      rating: 1720
+      answer: { type: numeric, key: '19.6', sigFigs: 3, unit: m s^-2, anyUnit: true }
+    - id: c
+      marks: 4
+      prompt: Now $n$ identical balls hang at rest in a vertical line, each joined to the next by a light spring, and the hand holds the top one. Prove that just after the hand lets go, the top ball has an acceleration of $ng$ and all of the others have an acceleration of zero.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: instant, description: "Says that the springs have no time to change length, so just after the release each spring still pulls with the same force as before", points: 1, dimension: reasoning }
+          - { id: others, description: "Concludes that the forces on every ball but the top one are the same as when it was at rest, so the net force and the acceleration are zero", points: 1, dimension: reasoning }
+          - { id: spring, description: "Finds that the top spring pulls down on the top ball with (n − 1)mg, the weight of the balls below it", points: 1, dimension: reasoning }
+          - { id: top, description: "Completes the proof: the net force on the top ball is mg + (n − 1)mg = nmg down, so a = ng", points: 1, dimension: proof }
+  solution: |
+    The balls need time to move. Just after the release, the spring hasn't changed length yet, so it pulls with the same force as just before.
+
+    **(a)** Before the release, the bottom ball was at rest under its weight and the pull of the spring. Both forces are still the same, so the net force is zero, and so is the acceleration.
+
+    **(b)** The spring holds up the weight of the bottom ball, so its force is $mg$. It pulls the top ball *down* with this force. The hand no longer pushes up, so the net force on the top ball is $mg + mg = 2mg$ down:
+
+    $$a = \frac{2mg}{m} = 2g = 19.6\ \text{m s}^{-2}$$
+
+    **(c)** Let each ball have mass $m$. Just after the release, no spring has changed length, so every spring pulls as it did before.
+
+    *Every ball except the top one* has the same forces on it as when it was at rest: its weight and the pulls of the springs. The net force is zero, so its acceleration is zero.
+
+    *The top ball.* Before the release, the top spring held up the $n - 1$ balls below it. They were at rest, so it pulled up on them with $(n - 1)mg$. It pulls down on the top ball with the same force. The hand is gone, so the net force on the top ball is
+
+    $$mg + (n - 1)mg = nmg\ \text{down},$$
+
+    and its acceleration is $\dfrac{nmg}{m} = ng$. $\blacksquare$
+
+    The total agrees with Newton's second law. The weight of all the balls, $nmg$, is the only force from outside, and for this moment only one ball of mass $m$ accelerates.
+  verify: |
+    def answers(**k):
+        m, g = Rational("0.2"), Rational("9.8")
+        spring = m * g
+        return {"a": "zero" if m * g - spring == 0 else "less", "b": (m * g + spring) / m}
+
+- id: phys.motion.ch.tablecloth-trick
+  title: "Pulling a Cloth From Under a Plate"
+  pool: challenge
+  skills: { primary: phys.motion.weight-friction, secondary: [phys.motion.uniform-acceleration, phys.motion.newtons-laws] }
+  subsection: "Static and kinetic friction"
+  rating: 1800
+  responseSkills: { calculation: 1770, reasoning: 1800, reading: 1770, synthesis: 1790 }
+  requiresCalculator: true
+  stem: |
+    A plate stands on a cloth on a level table. The front of the plate is 8.00 cm from the edge of the table. The back edge of the cloth is 40.0 cm behind the front of the plate.
+
+    The cloth is pulled from rest toward the edge of the table, so quickly that it slides under the plate. The plate slides on the cloth until the back edge of the cloth passes the front of the plate, and after that it slides on the table. The coefficient of kinetic friction is 0.150 between the plate and the cloth, and 0.250 between the plate and the table.
+  parts:
+    - id: a
+      marks: 1
+      prompt: Calculate the longest time that the plate can spend on the moving cloth if its front must not pass the edge of the table.
+      rating: 1770
+      answer: { type: numeric, key: '0.26082', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the smallest uniform acceleration of the cloth for which the trick works.
+      rating: 1800
+      answer: { type: numeric, key: '13.23', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.012 }
+  solution: |
+    **(a)** Kinetic friction $\mu_k mg$ is the only horizontal force on the plate, so its acceleration has magnitude $\mu_k g$, whatever its mass.
+
+    - On the cloth, friction drags the plate **forward** at $0.150 \times 9.80 = 1.47\ \text{m s}^{-2}$.
+    - On the table, friction slows it at $0.250 \times 9.80 = 2.45\ \text{m s}^{-2}$.
+
+    Let the plate spend a time $t$ on the cloth. It moves $\frac{1}{2} \times 1.47t^2 = 0.735t^2$ and reaches a speed of $1.47t$. On the table it then slides
+
+    $$\frac{(1.47t)^2}{2 \times 2.45} = 0.441t^2.$$
+
+    The total must be at most 0.0800 m:
+
+    $$0.735t^2 + 0.441t^2 = 1.176t^2 \leq 0.0800$$
+
+    $$t \leq 0.261\ \text{s}$$
+
+    **(b)** In this time, the back edge of the cloth has to catch up with the front of the plate. It starts 0.400 m behind, and the plate moves forward by $0.735t^2 = 0.735 \times 0.06803 = 0.0500$ m. So the cloth must move 0.450 m:
+
+    $$\frac{1}{2}at^2 = 0.450$$
+
+    $$a = \frac{2 \times 0.450}{0.06803} = 13.2\ \text{m s}^{-2}$$
+
+    With a smaller acceleration, the plate spends longer on the cloth and slides off the table.
+  verify: |
+    def answers(**k):
+        t, a = symbols("t a", positive=True)
+        g = Rational("9.8")
+        p, q = Rational("0.15") * g, Rational("0.25") * g
+        T = solve(p * t**2 / 2 + (p * t)**2 / (2 * q) - Rational("0.08"), t)[0]
+        A = solve(a * T**2 / 2 - Rational("0.4") - p * T**2 / 2, a)[0]
+        return {"a": T, "b": A}
+
+- id: phys.motion.ch.film-run-backward
+  title: "Does Going Up Take Longer Than Coming Down?"
+  pool: challenge
+  skills: { primary: phys.motion.vertical-motion, secondary: [phys.motion.newtons-laws, phys.motion.motion-graphs] }
+  subsection: "Time in the air"
+  rating: 1820
+  responseSkills: { reasoning: 1800, proof: 1820, synthesis: 1810 }
+  stem: |
+    A ball is thrown straight up and lands at the same height. Air resistance is **not** ignored. It always acts in the direction opposite to the velocity.
+
+    When a film of a moving object is run backward, each velocity is reversed, but the acceleration at each point is the same as in the real motion.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Explain whether the magnitude of the ball's acceleration is greater or less than $g$ on the way up, and on the way down.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: up, description: "Way up: air resistance acts down, with the weight, so the acceleration is greater than g", points: 1, dimension: reasoning }
+          - { id: down, description: "Way down: air resistance acts up, against the weight, so the acceleration is less than g", points: 1, dimension: reasoning }
+    - id: b
+      marks: 4
+      prompt: Prove that the ball takes longer to come down than to go up.
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: reverse, description: "Turns the way up into a motion that starts from rest at the top and ends at the start, such as the film run backward (or compares the two halves of a velocity-time graph from the top)", points: 1, dimension: proof }
+          - { id: same, description: "Notes that both motions start from rest at the greatest height and cover the same distance", points: 1, dimension: reasoning }
+          - { id: ahead, description: "Compares the accelerations: the one from the way up is always greater than g and the real fall's is always less, so at each moment the first has a greater speed", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the first covers the distance in less time, so going up takes less time than coming down", points: 1, dimension: proof }
+  solution: |
+    **(a)** On the way **up**, the velocity is up, so air resistance acts down, in the same direction as the weight. The net force is greater than $mg$, so the acceleration is greater than $g$.
+
+    On the way **down**, air resistance acts up, against the weight. The net force is less than $mg$, so the acceleration is less than $g$.
+
+    **(b)** Film the way up, and run the film backward. It shows a ball that starts from rest at the greatest height and moves down to the starting point, in the same time as the real ball took to go up. Its acceleration is the same as on the real way up: down, and always greater than $g$ (after the first moment).
+
+    Compare this with the real fall. Both balls start from rest at the same height and cover the same distance. The ball in the film always has an acceleration greater than $g$, and the real falling ball always has one less than $g$. So at every time after the start, the ball in the film is moving faster and has gone further.
+
+    So the ball in the film reaches the starting height first. Its time is the time for the way up, so going up takes less time than coming down. $\blacksquare$
+
+    On a velocity-time graph, the way up is steeper than the way down, and both triangles must have the same area. The steeper one is taller and narrower.
+
+- id: phys.motion.ch.twisting-out-a-cork
+  title: "Why Twisting a Cork Helps"
+  pool: challenge
+  skills: { primary: phys.motion.weight-friction, secondary: [phys.motion.vectors] }
+  subsection: "Static and kinetic friction"
+  rating: 1860
+  responseSkills: { calculation: 1820, reasoning: 1860, synthesis: 1850 }
+  requiresCalculator: true
+  stem: |
+    A cork fits tightly in a bottle. When the cork slides, the total kinetic friction on it is 90.0 N, whatever its speed. At each point of its surface, the friction acts in the direction opposite to the velocity of that point.
+
+    A person turns the cork steadily, so that its surface slides around the glass at $24.0\ \text{mm s}^{-1}$, and at the same time pulls it straight out at a constant velocity. Ignore the weight of the cork.
+  parts:
+    - id: a
+      prompt: The cork moves out at $7.00\ \text{mm s}^{-1}$. Calculate the force with which the person pulls along the bottle's neck.
+      rating: 1820
+      answer: { type: numeric, key: '25.2', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: The person now pulls with only 9.00 N, and turns the cork as before. Calculate the speed at which it moves out.
+      rating: 1840
+      answer: { type: numeric, key: '2.41209', sigFigs: 3, unit: mm s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 2
+      prompt: A cork that isn't turning doesn't move at all when it is pulled with 9.00 N. Explain why the same pull moves a turning cork.
+      rating: 1860
+      rubric:
+        criteria:
+          - { id: still, description: "Not turning: static friction acts directly against the pull and can be at least 90.0 N, so it balances 9.00 N", points: 1, dimension: reasoning }
+          - { id: turning, description: "Turning: the cork is already sliding, so the friction is almost all directed around the cork, and only a small component of it acts against the pull", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each point of the surface has two velocity components at right angles: $24.0\ \text{mm s}^{-1}$ around the glass and $7.00\ \text{mm s}^{-1}$ outward. Its speed over the glass is
+
+    $$\sqrt{24.0^2 + 7.00^2} = 25.0\ \text{mm s}^{-1}.$$
+
+    Friction acts opposite to this velocity, so it splits into components in the same ratio. The component along the neck, against the pull, is
+
+    $$90.0 \times \frac{7.00}{25.0} = 25.2\ \text{N}.$$
+
+    The cork moves out at a constant velocity, so the pull is also 25.2 N. Without turning, the pull would have to be the whole 90.0 N.
+
+    **(b)** Let the cork move out at $v$. The component of friction along the neck must be 9.00 N:
+
+    $$90.0 \times \frac{v}{\sqrt{24.0^2 + v^2} } = 9.00$$
+
+    $$\sqrt{24.0^2 + v^2} = 10v$$
+
+    $$24.0^2 = 99v^2$$
+
+    $$v = 2.41\ \text{mm s}^{-1}$$
+
+    **(c)** When the cork isn't turning, static friction can act directly against the pull. Its maximum is at least as large as the kinetic friction of 90.0 N, so it easily balances 9.00 N.
+
+    A turning cork is already sliding, and friction acts against its velocity. Nearly all of this is around the cork, so almost none of the friction acts along the neck. Even a small pull is larger than this component until the cork starts to move out.
+  verify: |
+    def answers(**k):
+        v = symbols("v", positive=True)
+        f = lambda s: 90 * s / sqrt(Integer(24)**2 + s**2)
+        return {"a": f(Integer(7)), "b": solve(f(v)**2 - 81, v)[0]}
+
+- id: phys.motion.ch.sweeping-snow-off-a-wagon
+  title: "Should You Sweep the Snow Off?"
+  pool: challenge
+  skills: { primary: phys.motion.momentum }
+  subsection: "Objects that stick together"
+  rating: 1880
+  responseSkills: { calculation: 1820, reasoning: 1870, proof: 1880 }
+  requiresCalculator: true
+  stem: |
+    Two open wagons, each of mass $M$, roll side by side along smooth, level tracks at the same speed $u$. Snow falls straight down, and the same mass $m$ lands in each wagon. In wagon A, the snow stays where it lands. In wagon B, a worker sweeps it out sideways, at right angles to the track as seen from the wagon. The mass of the worker is included in $M$, and wagon A carries a person of the same mass.
+  parts:
+    - id: a
+      prompt: For wagon A, $M = 1000$ kg, $u = 5.00\ \text{m s}^{-1}$ and $m = 200$ kg. Calculate its speed after the snow has landed.
+      rating: 1450
+      answer: { type: numeric, key: '4.16667', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.002 }
+    - id: b
+      marks: 2
+      prompt: Explain why sweeping the snow out sideways doesn't change the speed of wagon B.
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: carries, description: "Says that the snow has the same velocity along the track as the wagon when it leaves, so it takes its own momentum with it", points: 1, dimension: reasoning }
+          - { id: noforce, description: "Concludes that there is no force along the track between the snow and the wagon, so the wagon's own velocity along the track doesn't change", points: 1, dimension: reasoning }
+    - id: c
+      marks: 4
+      prompt: Suppose that the snow lands in wagon B in two equal lots, and the first is swept out before the second lands. Prove that wagon B ends up slower than wagon A.
+      rating: 1860
+      rubric:
+        criteria:
+          - { id: one, description: "Finds wagon B's speed after one lot has landed: Mu/(M + m/2)", points: 1, dimension: reasoning }
+          - { id: two, description: "Finds its speed after both lots: u(M/(M + m/2))²", points: 1, dimension: reasoning }
+          - { id: expand, description: "Compares with uM/(M + m), for example by showing (M + m/2)² = M² + Mm + m²/4 > M(M + m)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof: dividing correctly shows that wagon B's speed is smaller for every positive M and m", points: 1, dimension: proof }
+    - id: d
+      marks: 2
+      prompt: In fact, the worker sweeps all the time. Use part (c) to explain why this makes wagon B even slower than two lots would.
+      rating: 1880
+      rubric:
+        criteria:
+          - { id: split, description: "Says that part (c) applies to any lot: splitting it into two halves, with sweeping in between, makes the final speed smaller", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Concludes that splitting again and again (4 lots, 8 lots, …) makes the speed smaller each time, and sweeping all the time is like a very large number of lots", points: 1, dimension: proof }
+  solution: |
+    **(a)** The snow has no momentum along the track before it lands, so
+
+    $$Mu = (M + m)v, \qquad v = \frac{1000 \times 5.00}{1200} = 4.17\ \text{m s}^{-1}.$$
+
+    **(b)** The snow in the wagon moves along the track at the wagon's speed. The worker pushes it sideways only, so it keeps this velocity along the track and takes its own share of the momentum with it. The snow and the wagon exert no force on each other along the track, so the wagon's velocity doesn't change.
+
+    So snow slows a wagon when it *lands*, but sweeping it out doesn't speed the wagon up again.
+
+    **(c)** The first lot has a mass of $\dfrac{m}{2}$. After it lands, the speed is
+
+    $$u_1 = \frac{Mu}{M + \frac{m}{2} }.$$
+
+    Sweeping leaves the speed at $u_1$ and brings the mass back to $M$. The second lot slows the wagon by the same factor again:
+
+    $$v_B = \frac{Mu_1}{M + \frac{m}{2} } = \frac{M^2u}{\left(M + \frac{m}{2}\right)^2}$$
+
+    Wagon A ends up with $v_A = \dfrac{Mu}{M + m} = \dfrac{M^2u}{M(M + m)}$. The numerators are now the same, so compare the denominators:
+
+    $$\left(M + \frac{m}{2}\right)^2 = M^2 + Mm + \frac{m^2}{4} > M^2 + Mm = M(M + m)$$
+
+    Wagon B has the larger denominator, so $v_B < v_A$. $\blacksquare$
+
+    **(d)** Part (c) is true for any mass $m$. So take either of the two lots, split it into halves and sweep between them: the wagon ends up slower than before. This can be repeated, with 4 lots, then 8, and so on, and the final speed gets smaller every time. Sweeping all the time is like using a very large number of very small lots, so wagon B ends up slower than with two lots.
+
+    Wagon A keeps the snow, and the moving snow helps it to keep going when more lands.
+  verify: |
+    def answers(**k):
+        v = symbols("v")
+        return {"a": solve(1000 * 5 - 1200 * v, v)[0]}
+
+- id: phys.motion.ch.four-against-four
+  title: "Four Kilograms Against Four Kilograms"
+  pool: challenge
+  skills: { primary: phys.motion.newtons-laws, secondary: [phys.motion.uniform-acceleration, phys.motion.free-body-diagrams] }
+  subsection: "Connected objects"
+  rating: 1930
+  responseSkills: { calculation: 1900, reasoning: 1930, reading: 1890, synthesis: 1920 }
+  requiresCalculator: true
+  stem: |
+    A light string passes over a fixed pulley. A mass of 4.00 kg hangs from one end. A second pulley hangs from the other end, and another light string passes over it, with masses of 3.00 kg and 1.00 kg on its ends. Both pulleys are light and smooth.
+
+    ```diagram
+    view: [-3.6, 4.4, -6.2, 1.6]
+    width: 300
+    alt: A fixed pulley at the top. A 4 kilogram mass hangs from its left side. From its right side hangs a second, smaller pulley, with a 3 kilogram mass on its left side and a 1 kilogram mass on its right side.
+    draw:
+      - { type: segment, from: [-1.5, 1.2], to: [1.5, 1.2] }
+      - { type: segment, from: [0, 1.2], to: [0, 0] }
+      - { type: circle, center: [0, 0], radius: 0.8 }
+      - { type: segment, from: [-0.8, 0], to: [-0.8, -2.4], color: accent }
+      - { type: polygon, points: [[-1.4, -2.4], [-0.2, -2.4], [-0.2, -3.4], [-1.4, -3.4]] }
+      - { type: text, at: [-2.2, -2.9], text: '4.00\ \text{kg}' }
+      - { type: segment, from: [0.8, 0], to: [0.8, -2.4], color: accent }
+      - { type: circle, center: [0.8, -2.4], radius: 0.55 }
+      - { type: segment, from: [0.25, -2.4], to: [0.25, -4.3], color: good }
+      - { type: polygon, points: [[-0.2, -4.3], [0.7, -4.3], [0.7, -5.2], [-0.2, -5.2]] }
+      - { type: text, at: [-1, -4.75], text: '3.00\ \text{kg}' }
+      - { type: segment, from: [1.35, -2.4], to: [1.35, -3.6], color: good }
+      - { type: polygon, points: [[1.05, -3.6], [1.65, -3.6], [1.65, -4.2], [1.05, -4.2]] }
+      - { type: text, at: [2.6, -3.9], text: '1.00\ \text{kg}' }
+    ```
+
+    Everything is held at rest, and then released.
+  parts:
+    - id: a
+      marks: 2
+      prompt: There are 4.00 kg on each side of the fixed pulley. Explain why the 4.00 kg mass doesn't stay at rest.
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: moving, description: "Says that the 3.00 kg and 1.00 kg masses accelerate over their own pulley, so the force that they exert on it isn't simply their weight", points: 1, dimension: reasoning }
+          - { id: less, description: "Shows that this force would be less than 4.00g (for example, 3.00g if the second pulley stayed at rest), so the 4.00 kg mass moves down", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the magnitude of the acceleration of the 4.00 kg mass.
+      rating: 1930
+      answer: { type: numeric, key: '1.40', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: Calculate the magnitude of the acceleration of the 1.00 kg mass.
+      rating: 1920
+      answer: { type: numeric, key: '7.00', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+    - id: d
+      prompt: The 4.00 kg mass is replaced with another mass, which stays at rest when everything is released. Calculate this mass.
+      rating: 1880
+      answer: { type: numeric, key: '3.00', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** Suppose that the 4.00 kg mass did stay at rest. Then the second pulley would stay at rest too, and the 3.00 kg mass would fall while the 1.00 kg mass rose. For these,
+
+    $$3.00g - T = 3.00a, \qquad T - 1.00g = 1.00a,$$
+
+    which gives $a = \dfrac{g}{2}$ and $T = 1.50g$. The string pulls the second pulley down on both sides, with $2T = 3.00g$ in total. This is less than $4.00g$, so it can't hold the 4.00 kg mass up. The 4.00 kg mass must move **down**.
+
+    **(b)** Let the 4.00 kg mass accelerate down at $a$, so the second pulley accelerates up at $a$. Let $b$ be the acceleration of the 3.00 kg and 1.00 kg masses *relative to the second pulley*. Then the 3.00 kg mass accelerates down at $b - a$, and the 1.00 kg mass accelerates up at $b + a$.
+
+    Let $T$ be the tension in the lower string. The second pulley is light, so the forces on it balance, and the tension in the upper string is $2T$.
+
+    $$4.00g - 2T = 4.00a \qquad (1)$$
+
+    $$3.00g - T = 3.00(b - a) \qquad (2)$$
+
+    $$T - 1.00g = 1.00(b + a) \qquad (3)$$
+
+    Add (2) and (3): $2.00g = 4.00b - 2.00a$, so $b = \dfrac{g + a}{2}$.
+
+    Then (3) gives $T = g + a + \dfrac{g + a}{2} = 1.50(g + a)$. Put this in (1):
+
+    $$4.00g - 3.00(g + a) = 4.00a$$
+
+    $$a = \frac{g}{7} = 1.40\ \text{m s}^{-2}$$
+
+    **(c)** $b = \dfrac{9.80 + 1.40}{2} = 5.60\ \text{m s}^{-2}$, so the 1.00 kg mass accelerates up at
+
+    $$b + a = 5.60 + 1.40 = 7.00\ \text{m s}^{-2}.$$
+
+    **(d)** If the new mass stays at rest, so does the second pulley. By part (a), the upper string then has a tension of $3.00g$. This balances the weight of the new mass, so it is **3.00 kg**.
+  verify: |
+    def answers(**k):
+        a, b, T, M = symbols("a b T M")
+        g = Rational("9.8")
+        r = solve([4*g - 2*T - 4*a, 3*g - T - 3*(b - a), T - g - (b + a)], [a, b, T])
+        s = solve([M*g - 2*T, 3*g - T - 3*b, T - g - b], [M, b, T], dict=True)[0]
+        return {"b": r[a], "c": r[b] + r[a], "d": s[M]}
