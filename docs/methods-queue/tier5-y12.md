@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`, "Easing Tier 5 questions".
 
-Claim: 2026-12-22 16:52 UTC
+Claim: free
 
 Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 
@@ -30,16 +30,16 @@ Paths are under `content/questions/methods/`. Status is `todo` or `done`.
 | `unit4/logarithms/log-models` | 3 | 1 | done |
 | `unit4/logarithms/log-scales` | 3 | 1 | done |
 | `unit4/logarithms/natural-log` | 3 | 0 | done |
-| `unit3/integrals/areas` | 3 |  | todo |
-| `unit3/integrals/kinematics` | 3 |  | todo |
-| `unit3/discrete/bernoulli` | 3 |  | todo |
-| `unit3/discrete/binomial` | 3 |  | todo |
-| `unit3/discrete/binomial-problems` | 3 |  | todo |
-| `unit3/discrete/expectation` | 3 |  | todo |
-| `unit3/discrete/linear-changes` | 3 |  | todo |
-| `unit3/discrete/random-variables` | 3 |  | todo |
-| `unit3/reviews/further-differentiation-challenge` | 9 |  | todo |
-| `unit3/reviews/integrals-challenge` | 9 |  | todo |
+| `unit3/integrals/areas` | 3 | 0 | done |
+| `unit3/integrals/kinematics` | 3 | 0 | done |
+| `unit3/discrete/bernoulli` | 3 | 0 | done |
+| `unit3/discrete/binomial` | 3 | 0 | done |
+| `unit3/discrete/binomial-problems` | 3 | 0 | done |
+| `unit3/discrete/expectation` | 3 | 0 | done |
+| `unit3/discrete/linear-changes` | 3 | 0 | done |
+| `unit3/discrete/random-variables` | 3 | 0 | done |
+| `unit3/reviews/further-differentiation-challenge` | 9 | 0 | done |
+| `unit3/reviews/integrals-challenge` | 9 | 0 | done |
 | `unit3/reviews/discrete-challenge` | 9 |  | todo |
 | `unit4/logarithms/ln-calculus` | 4 | 1 | done |
 | `unit4/logarithms/ln-problems` | 3 |  | todo |
@@ -74,4 +74,4 @@ One row per question changed. No row, no change.
 
 ## Needs the Owner
 
-None yet.
+- `meth.discrete.expectation` (`roll-again-or-stop`): in the variant with 12 sides, a first roll of 8 is worth exactly the $8 expected from rolling again, so in part (c) both 8 and 9 are right, but the key accepts only 9. It isn't a matter of ease, so it was left alone. Suggested fix: replace that variant with a die of 14 or 16 sides, where part (b) isn't a whole number, or drop it.
