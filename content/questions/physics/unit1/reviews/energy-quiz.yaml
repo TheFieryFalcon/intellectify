@@ -1,0 +1,468 @@
+# Section quiz pool: Mechanical and thermal energy (1.2). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.energy.sq.colder-than-possible
+  title: "A Temperature That Can't Be Right"
+  pool: section-quiz
+  skills: { primary: phys.energy.kinetic-theory }
+  subsection: "Absolute zero"
+  rating: 1120
+  responseSkills: { reasoning: 1110 }
+  stem: |
+    A website says that scientists have cooled a gas to $-300$°C. What is wrong with this?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Nothing: temperatures have no lower limit' }
+        - { id: b, text: 'No substance can be colder than about $-273$°C' }
+        - { id: c, text: 'A gas can never be colder than 0°C' }
+        - { id: d, text: 'Temperatures below 0°C can be measured only in kelvin' }
+      answer: { type: mcq, key: b }
+  solution: |
+    At absolute zero, about $-273$°C, the particles have the least possible kinetic energy. Nothing can be colder, so $-300$°C is **impossible**.
+
+- id: phys.energy.sq.steam-on-a-cold-window
+  title: "Heat Released by Condensing Steam"
+  pool: section-quiz
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Latent heat calculations"
+  rating: 1130
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { m: '0.0500', key: '113' }
+    - { m: '0.0200', key: '45.2' }
+    - { m: '0.350', key: '791' }
+  stem: |
+    Calculate the energy released when {{m}} kg of steam at 100°C condenses to water at 100°C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kJ, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    $$Q = mL_v = {{m}} \times 2.26 \times 10^6\ \text{J} = {{key}}\ \text{kJ}$$
+  verify: |
+    def answers(m, **k):
+        return {"a": Rational(m) * 2260000 / 1000}
+
+- id: phys.energy.sq.how-long-for-the-job
+  title: "Time a Motor Needs"
+  pool: section-quiz
+  skills: { primary: phys.energy.power }
+  subsection: "Power from work"
+  rating: 1120
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { P: '250', W: '4500', key: '18.0' }
+    - { P: '120', W: '5400', key: '45.0' }
+    - { P: '750', W: '9000', key: '12.0' }
+  stem: |
+    A motor has a power of {{P}} W. Calculate the time that it takes to do {{W}} J of work.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true }
+  solution: |
+    $$P = \frac{W}{t}, \qquad \text{so} \qquad t = \frac{W}{P} = \frac{ {{W}} }{ {{P}} } = {{key}}\ \text{s}$$
+  verify: |
+    def answers(P, W, **k):
+        t = symbols("t")
+        return {"a": solve(Rational(P) * t - Rational(W), t)[0]}
+
+- id: phys.energy.sq.heat-from-a-sliding-book
+  title: "Energy Turned Into Heat by Friction"
+  pool: section-quiz
+  skills: { primary: phys.energy.work }
+  subsection: "Work against friction"
+  rating: 1110
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { x: 'book slides across a table', f: '2.40', s: '0.850', key: '2.04' }
+    - { x: 'crate slides across a floor', f: '65.0', s: '4.20', key: '273' }
+    - { x: 'sled slides over level snow', f: '18.0', s: '35.0', key: '630' }
+  stem: |
+    A {{x}} against a friction force of {{f}} N. Calculate the energy transferred to heat by friction over a distance of {{s}} m.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true }
+  solution: |
+    The energy transferred is the work done against friction:
+
+    $$W = fs = {{f}} \times {{s}} = {{key}}\ \text{J}$$
+  verify: |
+    def answers(f, s, **k):
+        return {"a": Rational(f) * Rational(s)}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.energy.sq.rolling-up-a-ramp
+  title: "How High Will the Skateboard Roll?"
+  pool: section-quiz
+  skills: { primary: phys.energy.conservation-energy }
+  subsection: "Conservation of energy"
+  rating: 1290
+  responseSkills: { calculation: 1280, reading: 1260 }
+  requiresCalculator: true
+  variants:
+    - { v: '6.50', key: '2.15561' }
+    - { v: '4.20', key: '0.900' }
+    - { v: '8.00', key: '3.26531' }
+  stem: |
+    A skateboarder moving at ${{v}}\ \text{m s}^{-1}$ on level ground stops pushing and rolls up a curved ramp. Friction is negligible. Calculate the greatest height that the skateboarder reaches on the ramp.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    All of the kinetic energy becomes gravitational potential energy:
+
+    $$\frac{1}{2}mv^2 = mgh$$
+
+    The mass cancels:
+
+    $$h = \frac{v^2}{2g} = \frac{ {{v}}^2}{2 \times 9.80} = {{key}}\ \text{m}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(v, **k):
+        h, m = symbols("h m", positive=True)
+        return {"a": solve(m * Rational(v)**2 / 2 - m * Rational("9.8") * h, h)[0]}
+
+- id: phys.energy.sq.carts-that-stop-each-other
+  title: "Two Carts Stop Each Other"
+  pool: section-quiz
+  skills: { primary: phys.energy.collisions }
+  subsection: "Kinetic energy lost"
+  rating: 1330
+  responseSkills: { calculation: 1310, reasoning: 1320 }
+  variants:
+    - { m: '0.400', v: '3.00', key: '3.60' }
+    - { m: '1.50', v: '2.00', key: '6.00' }
+    - { m: '0.800', v: '1.50', key: '1.80' }
+  stem: |
+    Two carts, each of mass {{m}} kg, roll toward each other on a smooth, level track, each at ${{v}}\ \text{m s}^{-1}$. They collide and stick together. Calculate the kinetic energy lost in the collision.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true }
+  solution: |
+    The two momenta are equal in magnitude and opposite in direction, so the total momentum is zero. It is conserved, so the joined carts are **at rest** after the collision, and all of the kinetic energy is lost.
+
+    $$2 \times \frac{1}{2}mv^2 = 2 \times \frac{1}{2} \times {{m}} \times {{v}}^2 = {{key}}\ \text{J}$$
+
+    Energy is a scalar, so the kinetic energies of the two carts add, although their directions are opposite.
+  verify: |
+    def answers(m, v, **k):
+        M, V = Rational(m), Rational(v)
+        w = (M * V + M * (-V)) / (2 * M)
+        return {"a": M * V**2 / 2 + M * V**2 / 2 - 2 * M * w**2 / 2}
+
+- id: phys.energy.sq.cooling-a-tool
+  title: "Temperature Lost by a Hot Tool"
+  pool: section-quiz
+  skills: { primary: phys.energy.heat-capacity }
+  subsection: "Specific heat capacity"
+  rating: 1280
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.650', T: 240, Q: '35.0', q: '35 000', c: '449', key: '120.075', d: '119.925' }
+    - { m: '1.20', T: 310, Q: '90.0', q: '90 000', c: '449', key: '142.962', d: '167.038' }
+    - { m: '0.800', T: 180, Q: '42.0', q: '42 000', c: '449', key: '63.0735', d: '116.927' }
+  stem: |
+    A steel tool of mass {{m}} kg is at {{T}}.0°C. It loses {{Q}} kJ of energy to the air. The specific heat capacity of steel is ${{c}}\ \text{J kg}^{-1}\ \text{K}^{-1}$. Calculate its final temperature.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °C, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    $$\Delta T = \frac{Q}{mc} = \frac{ {{q}} }{ {{m}} \times {{c}} } = {{d}}\ \text{K}$$
+
+    The tool loses energy, so its temperature falls by this much:
+
+    $${{T}}.0 - {{d}} = {{key}}°\text{C}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, T, Q, c, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(m) * Rational(c) * (T - x) - 1000 * Rational(Q), x)[0]}
+
+- id: phys.energy.sq.from-the-block-to-the-water
+  title: "What the Water Gains"
+  pool: section-quiz
+  skills: { primary: phys.energy.thermal-equilibrium }
+  subsection: "Two objects reaching one temperature"
+  rating: 1300
+  responseSkills: { calculation: 1290, reasoning: 1270 }
+  requiresCalculator: true
+  variants:
+    - { c: '385', x: copper, m: '0.300', a: '95.0', b: '25.0', d: '70.0', w: '0.250', Q: '8085', key: '7.73684' }
+    - { c: '897', x: aluminum, m: '0.200', a: '85.0', b: '30.0', d: '55.0', w: '0.400', Q: '9867', key: '5.90132' }
+    - { c: '449', x: iron, m: '0.500', a: '90.0', b: '28.0', d: '62.0', w: '0.600', Q: '13919', key: '5.54984' }
+  stem: |
+    A {{m}} kg block of {{x}} at {{a}}°C is put into {{w}} kg of water in an insulated container. Both reach a final temperature of {{b}}°C. The specific heat capacity of {{x}} is ${{c}}\ \text{J kg}^{-1}\ \text{K}^{-1}$. Calculate the increase in the temperature of the water.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: K, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The block loses
+
+    $$Q = mc\Delta T = {{m}} \times {{c}} \times {{d}} = {{Q}}\ \text{J}.$$
+
+    No energy leaves the container, so the water gains the same amount:
+
+    $$\Delta T = \frac{Q}{mc} = \frac{ {{Q}} }{ {{w}} \times 4180} = {{key}}\ \text{K}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(c, m, a, b, w, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(w) * 4180 * x - Rational(m) * Rational(c) * (Rational(a) - Rational(b)), x)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.energy.sq.cyclist-against-the-wind
+  title: "Speeding Up Against Resistance"
+  pool: section-quiz
+  skills: { primary: phys.energy.work }
+  subsection: "Work and energy change"
+  rating: 1440
+  responseSkills: { calculation: 1430, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { m: '80.0', u: '5.00', v: '9.00', s: '60.0', r: '25.0', E: '2240', net: '37.33', key: '62.3333' }
+    - { m: '75.0', u: '4.00', v: '10.0', s: '90.0', r: '30.0', E: '3150', net: '35.00', key: '65.0' }
+    - { m: '92.0', u: '6.00', v: '11.0', s: '75.0', r: '32.0', E: '3910', net: '52.13', key: '84.1333' }
+  stem: |
+    A cyclist and bicycle have a total mass of {{m}} kg. On a level road, they speed up from ${{u}}\ \text{m s}^{-1}$ to ${{v}}\ \text{m s}^{-1}$ over a distance of {{s}} m. The average resistance force on them is {{r}} N. Use energy to calculate the average driving force.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The work done by the net force equals the change in kinetic energy:
+
+    $$\frac{1}{2}m(v^2 - u^2) = \frac{1}{2} \times {{m}} \times ({{v}}^2 - {{u}}^2) = {{E}}\ \text{J}$$
+
+    $$F_\text{net} = \frac{ {{E}} }{ {{s}} } = {{net}}\ \text{N}$$
+
+    The driving force also has to balance the resistance:
+
+    $$F = {{net}} + {{r}} = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, u, v, s, r, **k):
+        a = (Rational(v)**2 - Rational(u)**2) / (2 * Rational(s))
+        return {"a": Rational(m) * a + Rational(r)}
+
+- id: phys.energy.sq.mountain-roads
+  title: "Why Mountain Roads Zigzag"
+  pool: section-quiz
+  skills: { primary: phys.energy.power, secondary: [phys.energy.work] }
+  subsection: "Power at constant speed"
+  rating: 1460
+  responseSkills: { reasoning: 1460, precision: 1440, synthesis: 1450 }
+  stem: |
+    A road up a steep mountain zigzags, instead of going straight up. This makes it much longer, but the slope is gentler. A loaded truck climbs the mountain at a constant speed. Resistance forces are negligible.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Compare the zigzag road with a straight road up the same mountain, driven at the same speed. Explain how the work done by the engine and the power of the engine differ.
+      rubric:
+        criteria:
+          - { id: work, description: "States that the work done is the same on both roads, because the gain in gravitational potential energy, mgh, is the same", points: 1, dimension: precision }
+          - { id: time, description: "Says that the zigzag road is longer, so at the same speed the climb takes more time", points: 1, dimension: reasoning }
+          - { id: power, description: "Concludes that the power is smaller on the zigzag road, from P = W/t (or P = Fv, with a smaller force)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Explains why this helps: an engine has a maximum power, so on the steep road the truck would have to go more slowly (or couldn't climb at all)", points: 1, dimension: reasoning }
+  solution: |
+    **Work.** The truck's speed is constant, so its kinetic energy doesn't change. All of the work becomes gravitational potential energy, $mgh$. The height is the same for both roads, so the work is the **same**.
+
+    **Power.** The zigzag road is longer. At the same speed, the climb takes more time, and $P = \dfrac{W}{t}$ gives a **smaller power**. Seen another way, the slope is gentler, so the driving force $F$ is smaller, and $P = Fv$.
+
+    An engine has a maximum power. On a straight, steep road, a loaded truck would need more than this, so it would have to climb very slowly. The zigzag road lets it keep a reasonable speed.
+
+- id: phys.energy.sq.casting-a-lead-weight
+  title: "Molten Lead in a Mold"
+  pool: section-quiz
+  skills: { primary: phys.energy.latent-heat }
+  subsection: "Heating through a change of state"
+  rating: 1450
+  responseSkills: { calculation: 1440, reading: 1420 }
+  requiresCalculator: true
+  variants:
+    - { m: '1.50', b: '27.0', d: '300', q1: '34 500', q2: '58 500', key: '93000' }
+    - { m: '0.800', b: '47.0', d: '280', q1: '18 400', q2: '29 120', key: '47520' }
+    - { m: '2.40', b: '77.0', d: '250', q1: '55 200', q2: '78 000', key: '133200' }
+  stem: |
+    Liquid lead is poured into a mold at its melting point, 327.0°C. The mass of the lead is {{m}} kg. The latent heat of fusion of lead is $2.30 \times 10^4\ \text{J kg}^{-1}$, and the specific heat capacity of solid lead is $130\ \text{J kg}^{-1}\ \text{K}^{-1}$. Calculate the energy that the lead loses by the time it is at {{b}}°C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    There are two stages.
+
+    **Turning solid**, at 327.0°C:
+
+    $$Q_1 = mL_f = {{m}} \times 2.30 \times 10^4 = {{q1}}\ \text{J}$$
+
+    **Cooling** from 327.0°C to {{b}}°C:
+
+    $$Q_2 = mc\Delta T = {{m}} \times 130 \times {{d}} = {{q2}}\ \text{J}$$
+
+    The total is ${{key}}$ J. Give this to 3 significant figures.
+  verify: |
+    def answers(m, b, **k):
+        M = Rational(m)
+        return {"a": M * 23000 + integrate(M * 130, (symbols("T"), Rational(b), 327))}
+
+- id: phys.energy.sq.topping-up-a-foot-bath
+  title: "How Much Hot Water to Add?"
+  pool: section-quiz
+  skills: { primary: phys.energy.thermal-equilibrium }
+  subsection: "Finding an unknown"
+  rating: 1440
+  responseSkills: { calculation: 1430, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { w: '6.00', a: '22.0', T: '38.0', b: '85.0', up: '16.0', down: '47.0', key: '2.04255' }
+    - { w: '8.00', a: '19.0', T: '37.0', b: '92.0', up: '18.0', down: '55.0', key: '2.61818' }
+    - { w: '5.00', a: '24.0', T: '40.0', b: '79.0', up: '16.0', down: '39.0', key: '2.05128' }
+  stem: |
+    A plastic tub holds {{w}} kg of water at {{a}}°C. Calculate the mass of water at {{b}}°C that must be added to bring it to {{T}}°C. Ignore the energy gained by the tub and the surroundings.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Let the mass of hot water be $m$. The energy that it loses equals the energy that the cool water gains:
+
+    $$mc({{b}} - {{T}}) = {{w}} \times c \times ({{T}} - {{a}})$$
+
+    Both are water, so $c$ cancels:
+
+    $$m \times {{down}} = {{w}} \times {{up}}$$
+
+    $$m = {{key}}\ \text{kg}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(w, a, T, b, **k):
+        m = symbols("m")
+        return {"a": solve((Rational(w) * Rational(a) + m * Rational(b)) - (Rational(w) + m) * Rational(T), m)[0]}
+
+- id: phys.energy.sq.average-friction-on-a-slide
+  title: "Friction Along a Water Slide"
+  pool: section-quiz
+  skills: { primary: phys.energy.conservation-energy, secondary: [phys.energy.work] }
+  subsection: "Energy lost to friction"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1460, synthesis: 1460 }
+  requiresCalculator: true
+  variants:
+    - { m: '40.0', h: '12.0', L: '60.0', v: '11.0', p: '4704', q: '2420', d: '2284', key: '38.0667' }
+    - { m: '55.0', h: '9.00', L: '48.0', v: '10.0', p: '4851', q: '2750', d: '2101', key: '43.7708' }
+    - { m: '32.0', h: '15.0', L: '85.0', v: '12.5', p: '4704', q: '2500', d: '2204', key: '25.9294' }
+  stem: |
+    A child of mass {{m}} kg starts from rest at the top of a curved water slide and reaches the bottom at ${{v}}\ \text{m s}^{-1}$. The slide is {{L}} m long, and the top is {{h}} m higher than the bottom. Calculate the average friction force on the child.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    Gravitational potential energy lost: $mgh = {{m}} \times 9.80 \times {{h}} = {{p}}$ J
+
+    Kinetic energy gained: $\frac{1}{2}mv^2 = \frac{1}{2} \times {{m}} \times {{v}}^2 = {{q}}$ J
+
+    The difference is the work done against friction, ${{p}} - {{q}} = {{d}}$ J. Friction acts along the whole length of the slide:
+
+    $$f = \frac{ {{d}} }{ {{L}} } = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, h, L, v, **k):
+        f = symbols("f")
+        M = Rational(m)
+        return {"a": solve(M * Rational("9.8") * Rational(h) - f * Rational(L) - M * Rational(v)**2 / 2, f)[0]}
+
+- id: phys.energy.sq.ice-and-water-at-zero
+  title: "Ice and Water at the Same Temperature"
+  pool: section-quiz
+  skills: { primary: phys.energy.kinetic-theory, secondary: [phys.energy.latent-heat] }
+  subsection: "Internal energy"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1440, synthesis: 1440 }
+  stem: |
+    One beaker holds 1 kg of ice at 0°C. Another holds 1 kg of water at 0°C.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Compare the average translational kinetic energy of the particles in the two beakers, and the internal energy of the two samples. Give a reason for each.
+      rubric:
+        criteria:
+          - { id: kinetic, description: "States that the average translational kinetic energy is the same", points: 1, dimension: precision }
+          - { id: temperature, description: "Gives the reason: temperature measures this average, and the temperatures are equal", points: 1, dimension: reasoning }
+          - { id: internal, description: "States that the water has more internal energy", points: 1, dimension: precision }
+          - { id: potential, description: "Gives the reason: energy must be added to melt ice, and it increases the potential energy of the particles as they separate from their fixed places", points: 1, dimension: reasoning }
+  solution: |
+    **Average translational kinetic energy: the same.** Temperature measures the average translational kinetic energy of the particles, and both samples are at 0°C.
+
+    **Internal energy: more in the water.** To turn 1 kg of ice at 0°C into water at 0°C, its latent heat of fusion must be added. This energy doesn't raise the temperature. It pulls the particles out of their fixed places against the forces between them, so their potential energy increases. Internal energy is the total kinetic and potential energy of the particles, so it is larger for the water.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.energy.sq.head-on-or-into-a-wall
+  title: "Is a Head-On Crash Twice as Bad?"
+  pool: section-quiz
+  skills: { primary: phys.energy.collisions, secondary: [phys.energy.work] }
+  subsection: "Using momentum and energy together"
+  rating: 1580
+  responseSkills: { reasoning: 1580, clarity: 1540, synthesis: 1570 }
+  stem: |
+    Two identical cars, each moving at $15\ \text{m s}^{-1}$, crash head-on and stop. A reporter writes, "For each driver, this was like hitting a solid wall at $30\ \text{m s}^{-1}$."
+  parts:
+    - id: a
+      marks: 5
+      prompt: Use momentum and energy to decide what speed into a solid wall would be the same as this crash for each car.
+      rubric:
+        criteria:
+          - { id: rest, description: "Uses momentum to explain why both cars come to rest: the total momentum is zero before and after", points: 1, dimension: reasoning }
+          - { id: total, description: "Finds that the kinetic energy of both cars, 2 × ½mv², is lost", points: 1, dimension: reasoning }
+          - { id: shared, description: "Says that this energy crushes two cars, so by symmetry each one takes ½mv²", points: 1, dimension: reasoning }
+          - { id: wall, description: "Says that a car that hits a solid wall at 15 m/s also stops and takes ½mv² itself, because the wall takes none", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly that each car is damaged as in a crash into a wall at 15 m/s, and that at 30 m/s there would be 4 times as much energy", points: 1, dimension: clarity }
+  solution: |
+    **Momentum.** The cars have equal masses and opposite velocities, so the total momentum is zero. It is conserved, and the cars lock together, so both come to rest.
+
+    **Energy.** The kinetic energy lost is $2 \times \frac{1}{2}mv^2$, with $v = 15\ \text{m s}^{-1}$. It is used to crush *two* cars. They are identical, so each takes half of it, $\frac{1}{2}mv^2$.
+
+    **The wall.** A car that hits a solid wall at $15\ \text{m s}^{-1}$ also comes to rest. The wall doesn't bend, so the car takes all of its own kinetic energy, $\frac{1}{2}mv^2$. This is the same as in the head-on crash.
+
+    So for each driver, the crash is like hitting a wall at **$15\ \text{m s}^{-1}$**, not $30\ \text{m s}^{-1}$. A car that hits a wall at $30\ \text{m s}^{-1}$ has 4 times as much energy to lose, which is far worse.
+
+- id: phys.energy.sq.brakes-on-a-long-hill
+  title: "Brakes That Overheat on a Long Hill"
+  pool: section-quiz
+  skills: { primary: phys.energy.heat-capacity, secondary: [phys.energy.power, phys.energy.conservation-energy] }
+  subsection: "Heating with a known power"
+  rating: 1600
+  responseSkills: { calculation: 1580, reasoning: 1600, synthesis: 1590 }
+  requiresCalculator: true
+  variants:
+    - { m: '12 000', M: '12000', th: '5.00', v: '20.0', b: '240', l: 30, f: '0.700', a: '40.0', T: '400.0', d: '360', Pn: '205', Q: '3.879', key: '270.351' }
+    - { m: '18 000', M: '18000', th: '4.00', v: '15.0', b: '320', l: 40, f: '0.600', a: '30.0', T: '380.0', d: '350', Pn: '184.6', Q: '5.029', key: '454.087' }
+    - { m: '9000', M: '9000', th: '6.00', v: '18.0', b: '200', l: 25, f: '0.750', a: '50.0', T: '410.0', d: '360', Pn: '165.9', Q: '3.233', key: '259.742' }
+  stem: |
+    A truck of mass {{m}} kg goes down a long road at {{th}}° to the horizontal at a constant ${{v}}\ \text{m s}^{-1}$, held back only by its brakes. The steel parts of the brakes have a total mass of {{b}} kg and are at {{a}}°C at the top of the hill. The specific heat capacity of steel is $449\ \text{J kg}^{-1}\ \text{K}^{-1}$. The brakes lose {{l}}% of their heat to the air, and stop working properly above {{T}}°C. Calculate the time that the truck can go down the hill before this happens.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The speed is constant, so the kinetic energy doesn't change. All of the gravitational potential energy that the truck loses becomes heat in the brakes.
+
+    Each second, the truck moves {{v}} m along the road and goes down by ${{v}}\sin {{th}}°$. So the rate at which heat is produced is
+
+    $$P = mgv\sin\theta = {{Pn}}\ \text{kW}.$$
+
+    Only {{f}} of this stays in the brakes. To reach {{T}}°C, they need
+
+    $$Q = mc\Delta T = {{b}} \times 449 \times {{d}} = {{Q}} \times 10^7\ \text{J}.$$
+
+    $$t = \frac{ {{Q}} \times 10^7}{ {{f}} \times {{Pn}} \times 10^3} = {{key}}\ \text{s}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(M, th, v, b, l, a, T, **k):
+        t = symbols("t")
+        drop = Rational(v) * t * sin(Rational(th) * pi / 180)
+        heat = Rational(M) * Rational("9.8") * drop * (1 - Rational(l, 100))
+        return {"a": N(solve(heat - Rational(b) * 449 * (Rational(T) - Rational(a)), t)[0], 12)}

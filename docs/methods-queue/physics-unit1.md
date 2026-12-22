@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 21:01 UTC
+Claim: 2026-12-22 21:11 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -33,8 +33,8 @@ Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| Motion and forces: section quiz | todo |
-| Motion and forces: Section Challenge | todo |
+| Motion and forces: section quiz | written |
+| Motion and forces: Section Challenge | written |
 | Mechanical and thermal energy: section quiz | todo |
 | Mechanical and thermal energy: Section Challenge | todo |
 | Unit 1 quiz | todo |
@@ -55,3 +55,4 @@ Then, once every skill above is written or skipped:
 - `phys.energy.power`: the percentage of energy that is useful is taught without the word "efficiency", which the curriculum doesn't list. Decide whether to define the term.
 - CI: SymPy checks only the question files changed in the latest push. If a push fails in the content build and the fix touches other files, the first files are never verified, although CI turns green. It happened to `impulse`, `power` and `heat-capacity`, which were pushed again so that they were checked. Decide whether `scripts/checks-plan.mjs` should compare with the last green commit.
 - Motion and forces Section Challenge (`letting-go-of-a-spring`, `twisting-out-a-cork`, `sailing-toward-the-wind`, `four-against-four`): the force of a spring, friction as a vector, the force on a sail and a pulley that hangs from a pulley. Each idea is explained in the question. The syllabus names none of them. Decide whether to keep them.
+- Mechanical and thermal energy Section Challenge (`gases-that-escape`, `milk-now-or-later`, `throwing-a-ball-on-a-train`, `ball-in-the-middle`): the speed of gas particles, cooling at a rate proportional to a temperature difference, work seen from the ground and from a train, and an elastic collision formula given in the question. The syllabus names none of them. Decide whether to keep them.

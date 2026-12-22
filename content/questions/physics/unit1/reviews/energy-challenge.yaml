@@ -1,0 +1,619 @@
+# Section Challenge: Mechanical and thermal energy (1.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: phys.energy.ch.hailstone-that-warms-itself
+  title: "Can a Hailstone Melt Itself?"
+  pool: challenge
+  skills: { primary: phys.energy.latent-heat, secondary: [phys.energy.conservation-energy] }
+  subsection: "Latent heat calculations"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590, synthesis: 1580 }
+  requiresCalculator: true
+  stem: |
+    A hailstone at 0°C falls the last 1500 m to the ground at a constant speed. Half of the energy transferred by air resistance goes into the hailstone, and the other half goes into the air.
+  parts:
+    - id: a
+      prompt: Calculate the percentage of the hailstone's mass that this melts.
+      rating: 1570
+      answer: { type: numeric, key: '2.2006', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.004 }
+    - id: b
+      marks: 2
+      prompt: Measurements show that hailstones of this kind really lose about 30% of their mass over this distance. Explain what this shows about where most of the energy for melting comes from.
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: small, description: "Compares the values: air resistance accounts for only about 2% of the mass, a small part of 30%", points: 1, dimension: reasoning }
+          - { id: warm, description: "Concludes that most of the energy is heat from the air, which is warmer than 0°C near the ground", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The speed is constant, so the kinetic energy doesn't change. All of the gravitational potential energy lost, $mgh$, is transferred by air resistance, and half of it goes into the hailstone. If a mass $m_\text{w}$ melts,
+
+    $$m_\text{w}L_f = \frac{1}{2}mgh$$
+
+    $$\frac{m_\text{w} }{m} = \frac{gh}{2L_f} = \frac{9.80 \times 1500}{2 \times 3.34 \times 10^5} = 0.0220$$
+
+    This is 2.20%. The mass of the hailstone cancels, so it is the same for a small hailstone and a large one.
+
+    **(b)** Air resistance melts only about 2% of the mass, but 30% really melts. The other 28% needs energy from somewhere else. The air near the ground is warmer than 0°C, so **heat flows from the warm air into the hailstone**, and this supplies most of the energy.
+  verify: |
+    def answers(**k):
+        x, m = symbols("x m", positive=True)
+        # x is the fraction of the mass m that melts.
+        return {"a": 100 * solve(x * m * 334000 - m * Rational("9.8") * 1500 / 2, x)[0]}
+
+- id: phys.energy.ch.cup-nobody-weighed
+  title: "The Cup That Nobody Weighed"
+  pool: challenge
+  skills: { primary: phys.energy.thermal-equilibrium, secondary: [phys.energy.heat-capacity] }
+  subsection: "Finding an unknown"
+  rating: 1630
+  responseSkills: { calculation: 1600, reasoning: 1630, synthesis: 1620 }
+  requiresCalculator: true
+  stem: |
+    Students want the specific heat capacity of a metal, but they know neither the mass nor the material of their insulated cup. They do two experiments with the same cup.
+
+    1. The cup holds 0.100 kg of water, and both are at 20.0°C. They add 0.100 kg of water at 60.0°C. The final temperature is 38.0°C.
+    2. The cup holds 0.200 kg of water, and both are at 20.0°C. They add a 0.150 kg block of the metal at 95.0°C. The final temperature is 25.0°C.
+  parts:
+    - id: a
+      prompt: Calculate the energy needed to warm the empty cup by 1.00 K.
+      rating: 1580
+      answer: { type: numeric, key: '92.8889', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the specific heat capacity of the metal.
+      rating: 1610
+      answer: { type: numeric, key: '442.328', sigFigs: 3, unit: J kg^-1 K^-1, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      marks: 2
+      prompt: Another group ignores the cup. Explain whether their value for the metal is too large or too small.
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: missing, description: "Says that they leave out the energy that the cup gains, so they think that the metal lost less energy than it did", points: 1, dimension: reasoning }
+          - { id: small, description: "Concludes that their value is too small, because the mass and temperature change of the metal are the same", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** In the first experiment, the hot water loses
+
+    $$0.100 \times 4180 \times (60.0 - 38.0) = 9196\ \text{J}.$$
+
+    The cool water gains only
+
+    $$0.100 \times 4180 \times (38.0 - 20.0) = 7524\ \text{J}.$$
+
+    The cup gains the rest, $9196 - 7524 = 1672$ J, and warms by 18.0 K. For each kelvin, it needs
+
+    $$\frac{1672}{18.0} = 92.9\ \text{J}.$$
+
+    **(b)** In the second experiment, the water and the cup both warm by 5.0 K:
+
+    $$(0.200 \times 4180 + 92.9) \times 5.0 = 4644\ \text{J}$$
+
+    The metal loses this energy as it cools by $95.0 - 25.0 = 70.0$ K:
+
+    $$c = \frac{4644}{0.150 \times 70.0} = 442\ \text{J kg}^{-1}\ \text{K}^{-1}$$
+
+    **(c)** Without the cup, the energy gained is only $0.200 \times 4180 \times 5.0 = 4180$ J. This is less than the metal really lost. The mass and the temperature change of the metal are the same, so their value of $c$ is **too small**.
+  verify: |
+    def answers(**k):
+        C, c = symbols("C c")
+        w = 4180
+        r = solve([Rational("0.1")*w*(60 - 38) - (Rational("0.1")*w + C)*(38 - 20),
+                   Rational("0.15")*c*(95 - 25) - (Rational("0.2")*w + C)*(25 - 20)], [C, c])
+        return {"a": r[C], "b": r[c]}
+
+- id: phys.energy.ch.counterweight-of-a-lift
+  title: "Why a Lift Carries Extra Weight"
+  pool: challenge
+  skills: { primary: phys.energy.power, secondary: [phys.motion.newtons-laws] }
+  subsection: "Power at constant speed"
+  rating: 1670
+  responseSkills: { calculation: 1630, reasoning: 1660, proof: 1670, synthesis: 1660 }
+  requiresCalculator: true
+  stem: |
+    A lift of mass 800 kg can carry a load of up to 1000 kg. It moves at a constant $2.00\ \text{m s}^{-1}$. Friction is negligible.
+
+    In most lifts, the cable goes from the lift over a wheel at the top and down to a heavy block, the counterweight, which goes down when the lift goes up. A motor turns the wheel.
+  parts:
+    - id: a
+      prompt: Calculate the power needed to raise the fully loaded lift **without** a counterweight.
+      rating: 1420
+      answer: { type: numeric, key: '35.28', sigFigs: 3, unit: kW, anyUnit: true }
+    - id: b
+      prompt: Calculate the power needed to raise the fully loaded lift with a counterweight of mass 1300 kg.
+      rating: 1580
+      answer: { type: numeric, key: '9.80', sigFigs: 3, unit: kW, anyUnit: true }
+    - id: c
+      marks: 4
+      prompt: The motor must be able to move the lift up or down with any load from 0 to 1000 kg. Prove that a counterweight of 1300 kg needs the motor with the smallest maximum power.
+      rating: 1670
+      rubric:
+        criteria:
+          - { id: power, description: "Finds that the power needed is proportional to the difference between the mass of the loaded lift and the counterweight C", points: 1, dimension: reasoning }
+          - { id: extremes, description: "Identifies the worst cases as the empty lift, C − 800, and the full lift, 1800 − C", points: 1, dimension: reasoning }
+          - { id: balance, description: "Shows that these are both 500 kg when C = 1300 kg", points: 1, dimension: reasoning }
+          - { id: other, description: "Shows that any other C makes one of them larger than 500 kg: a heavier one makes the empty lift worse, and a lighter one makes the full lift worse", points: 1, dimension: proof }
+  solution: |
+    **(a)** At a constant speed, the upward force equals the weight, $1800 \times 9.80 = 17\,640$ N:
+
+    $$P = Fv = 17\,640 \times 2.00 = 3.53 \times 10^4\ \text{W} = 35.3\ \text{kW}$$
+
+    **(b)** The counterweight pulls on the other side of the wheel with $1300 \times 9.80$ N. The motor has to supply only the difference:
+
+    $$F = (1800 - 1300) \times 9.80 = 4900\ \text{N}$$
+
+    $$P = 4900 \times 2.00 = 9.80\ \text{kW}$$
+
+    In terms of energy, the counterweight loses gravitational potential energy while the lift gains it.
+
+    **(c)** Let the counterweight have mass $C$, and let the lift and its load have mass $M$, between 800 and 1800 kg. The motor has to supply a force equal to the difference between the two weights, up or down. So the power needed is proportional to the difference between $M$ and $C$.
+
+    For a fixed $C$, this difference is largest at one end of the range: it is $C - 800$ for the empty lift or $1800 - C$ for the full lift.
+
+    - If $C = 1300$, both are 500 kg.
+    - If $C > 1300$, then $C - 800 > 500$, so the empty lift needs more power.
+    - If $C < 1300$, then $1800 - C > 500$, so the full lift needs more power.
+
+    So the largest difference is never less than 500 kg, and it is 500 kg only for a counterweight of 1300 kg. $\blacksquare$
+  verify: |
+    def answers(**k):
+        g = Rational("9.8")
+        best = min(range(700, 2000, 10), key=lambda C: max(abs(800 - C), abs(1800 - C)))
+        assert best == 1300
+        return {"a": 1800 * g * 2 / 1000, "b": (1800 - 1300) * g * 2 / 1000}
+
+- id: phys.energy.ch.gases-that-escape
+  title: "Why the Moon Has No Air"
+  pool: challenge
+  skills: { primary: phys.energy.kinetic-theory, secondary: [phys.energy.conservation-energy] }
+  subsection: "Temperature"
+  rating: 1690
+  responseSkills: { calculation: 1660, reasoning: 1690, synthesis: 1680 }
+  requiresCalculator: true
+  stem: |
+    Anything that moves up fast enough leaves a planet and never comes back. The speed needed is $11.2\ \text{km s}^{-1}$ for the Earth and $2.38\ \text{km s}^{-1}$ for the Moon.
+
+    Let the *typical speed* of the particles of a gas be the speed at which a particle has the average translational kinetic energy. Some particles are much faster than this. Over billions of years, a planet loses nearly all of a gas whose typical speed is more than **one sixth** of the speed needed to leave.
+
+    At 293 K, nitrogen molecules have a typical speed of $511\ \text{m s}^{-1}$. The mass of a nitrogen molecule is 14.0 times the mass of a hydrogen molecule.
+  parts:
+    - id: a
+      prompt: Near the top of the Earth's atmosphere, the temperature is about 1000 K. Calculate the typical speed of nitrogen molecules there.
+      rating: 1620
+      answer: { type: numeric, key: '944.033', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the typical speed of hydrogen molecules at the same place.
+      rating: 1650
+      answer: { type: numeric, key: '3532.25', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      marks: 3
+      prompt: The surface of the Moon reaches 390 K. Use calculations to explain why the Earth has kept its nitrogen but not its hydrogen gas, and why the Moon has kept neither.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: earth, description: "Compares the Earth's limit, 11 200/6 = 1870 m/s, with both typical speeds: nitrogen is below it and hydrogen above it", points: 1, dimension: reasoning }
+          - { id: moon, description: "Finds the typical speed of nitrogen at 390 K, about 590 m/s, and compares it with the Moon's limit, 2380/6 = 397 m/s", points: 1, dimension: calculation }
+          - { id: both, description: "Concludes that the Moon loses nitrogen, and hydrogen even more easily because its lighter molecules are faster at the same temperature", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The average translational kinetic energy $\frac{1}{2}mv^2$ is proportional to the temperature in kelvin. For one gas, $m$ doesn't change, so $v$ is proportional to $\sqrt{T}$:
+
+    $$v = 511 \times \sqrt{\frac{1000}{293} } = 944\ \text{m s}^{-1}$$
+
+    **(b)** At the same temperature, both gases have the same average translational kinetic energy:
+
+    $$\frac{1}{2}m_\text{H}v_\text{H}^2 = \frac{1}{2}m_\text{N}v_\text{N}^2, \qquad \text{so} \qquad v_\text{H} = v_\text{N}\sqrt{\frac{m_\text{N} }{m_\text{H} } } = 944 \times \sqrt{14.0} = 3.53 \times 10^3\ \text{m s}^{-1}$$
+
+    **(c)** *The Earth.* One sixth of the speed needed is $\dfrac{11\,200}{6} = 1870\ \text{m s}^{-1}$. Nitrogen's typical speed, $944\ \text{m s}^{-1}$, is well below this, so the Earth keeps it. Hydrogen's, $3530\ \text{m s}^{-1}$, is above it, so the hydrogen has escaped.
+
+    *The Moon.* One sixth of the speed needed is only $\dfrac{2380}{6} = 397\ \text{m s}^{-1}$. At 390 K, nitrogen has a typical speed of
+
+    $$511 \times \sqrt{\frac{390}{293} } = 590\ \text{m s}^{-1}.$$
+
+    This is above the limit, so the Moon loses nitrogen. Hydrogen molecules are $\sqrt{14.0}$ times as fast, so they escape even more easily.
+  verify: |
+    def answers(**k):
+        # Energy per kelvin of one nitrogen molecule, with the mass of a hydrogen molecule as the unit.
+        e = Rational(14) * 511**2 / 2 / 293
+        v = lambda m, T: sqrt(2 * e * T / m)
+        return {"a": N(v(14, 1000), 12), "b": N(v(1, 1000), 12)}
+
+- id: phys.energy.ch.two-balls-dropped-together
+  title: "A Small Ball on Top of a Large One"
+  pool: challenge
+  skills: { primary: phys.energy.collisions, secondary: [phys.energy.conservation-energy] }
+  subsection: "Using momentum and energy together"
+  rating: 1740
+  responseSkills: { calculation: 1700, reasoning: 1740, synthesis: 1730 }
+  requiresCalculator: true
+  stem: |
+    A tennis ball is held just above the top of a basketball, and both are dropped together. The bottom of the basketball falls 1.00 m to the floor. All of the collisions are elastic, and air resistance is negligible. Suppose that the basketball is so much heavier than the tennis ball that the tennis ball hardly changes the basketball's velocity. The basketball hits the floor first, bounces, and then meets the tennis ball, which is still falling.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the balls just before the basketball hits the floor.
+      rating: 1290
+      answer: { type: numeric, key: '4.42719', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      marks: 3
+      prompt: Show that the tennis ball leaves the basketball at 3 times this speed.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: meet, description: "Says that when they meet, the basketball moves up at v and the tennis ball moves down at v, so their relative speed is 2v", points: 1, dimension: reasoning }
+          - { id: bounce, description: "Says that as seen from the basketball, the tennis ball bounces off at the same speed 2v, because the collision is elastic and the basketball is much heavier", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the velocity of the basketball: 2v + v = 3v relative to the floor", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Calculate the height that the tennis ball rises above the point where it leaves the basketball.
+      rating: 1600
+      answer: { type: numeric, key: '9.00', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.012 }
+    - id: d
+      marks: 2
+      prompt: The tennis ball rises much higher than the point where it started. Explain where the extra energy comes from.
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: source, description: "Says that it comes from the kinetic energy of the basketball, which bounces a little less high", points: 1, dimension: reasoning }
+          - { id: mass, description: "Explains that the basketball's mass is so large that losing this energy changes its speed only slightly, and the total energy is conserved", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Kinetic energy gained equals gravitational potential energy lost:
+
+    $$v = \sqrt{2gh} = \sqrt{2 \times 9.80 \times 1.00} = 4.43\ \text{m s}^{-1}$$
+
+    **(b)** The basketball bounces off the floor at the same speed, so it moves **up** at $v$. The tennis ball is still moving **down** at $v$.
+
+    Look at the collision from the basketball. The tennis ball comes toward it at $v + v = 2v$. The basketball is much heavier, so the tennis ball bounces off it as it would off a wall, and moves away at $2v$, as seen from the basketball.
+
+    The basketball itself moves up at $v$. So relative to the floor, the tennis ball moves up at $2v + v = 3v$.
+
+    **(c)** The height is $\dfrac{(3v)^2}{2g} = 9 \times \dfrac{v^2}{2g}$, which is 9 times the height of the drop: $9 \times 1.00 = 9.00$ m.
+
+    **(d)** The tennis ball ends up with 9 times the kinetic energy that it had, and this extra energy comes from the **basketball**. The basketball's kinetic energy is much larger, because its mass is much larger. It gives up only a small part of it, so its speed hardly changes, and it bounces slightly less high. The total energy of the balls stays the same.
+  verify: |
+    def answers(**k):
+        g = Rational("9.8")
+        v = sqrt(2 * g)
+        M, m, x, y = symbols("M m x y", positive=True)
+        w, z = symbols("w z", real=True)
+        # Basketball up at 1, tennis ball down at 1, masses M and m; then let M grow.
+        sols = solve([M - m - M*w - m*z, 1 - (-1) - (z - w)], [w, z], dict=True)[0]
+        r = limit(sols[z], M, oo)
+        return {"a": v, "c": (r * v)**2 / (2 * g)}
+
+- id: phys.energy.ch.iron-that-clicks
+  title: "An Iron That Clicks On and Off"
+  pool: challenge
+  skills: { primary: phys.energy.heat-capacity, secondary: [phys.energy.power] }
+  subsection: "Heating with a known power"
+  rating: 1760
+  responseSkills: { calculation: 1730, reasoning: 1760, reading: 1720, synthesis: 1750 }
+  requiresCalculator: true
+  stem: |
+    A clothes iron has a heater with a power of 1200 W. A switch turns the heater on when the metal plate of the iron cools to 180.0°C, and off when it reaches 186.0°C. When the iron stands unused, the heater is on for 10.0 s, then off for 30.0 s, and so on. The plate changes temperature so little that the rate at which it loses energy is always the same.
+  parts:
+    - id: a
+      prompt: Calculate the rate at which the unused iron loses energy to the room.
+      rating: 1690
+      answer: { type: numeric, key: '300', sigFigs: 3, unit: W, anyUnit: true }
+    - id: b
+      prompt: The plate is made of aluminum, with a specific heat capacity of $900\ \text{J kg}^{-1}\ \text{K}^{-1}$. Calculate its mass.
+      rating: 1720
+      answer: { type: numeric, key: '1.66667', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.003 }
+    - id: c
+      prompt: While a damp shirt is ironed, the plate loses energy at 700 W instead. Calculate the time for which the heater stays on each time.
+      rating: 1760
+      answer: { type: numeric, key: '18.0', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The plate returns to the same temperature every 40.0 s, so in this time it loses exactly as much energy as the heater supplies:
+
+    $$1200 \times 10.0 = 12\,000\ \text{J}$$
+
+    $$\frac{12\,000}{40.0} = 300\ \text{W}$$
+
+    **(b)** While the heater is off, the plate only loses energy: $300 \times 30.0 = 9000$ J. It cools by 6.0 K, so
+
+    $$m = \frac{Q}{c\Delta T} = \frac{9000}{900 \times 6.0} = 1.67\ \text{kg}.$$
+
+    As a check, while the heater is on, the plate gains $(1200 - 300) \times 10.0 = 9000$ J.
+
+    **(c)** The plate still needs 9000 J to warm from 180.0°C to 186.0°C. Now it gains energy at $1200 - 700 = 500$ W:
+
+    $$t = \frac{9000}{500} = 18.0\ \text{s}$$
+  verify: |
+    def answers(**k):
+        p, C, t = symbols("p C t")
+        r = solve([(1200 - p) * 10 - 6 * C, p * 30 - 6 * C], [p, C])
+        return {"a": r[p], "b": r[C] / 900, "c": solve((1200 - 700) * t - 6 * r[C], t)[0]}
+
+- id: phys.energy.ch.milk-now-or-later
+  title: "Milk Now or Milk Later?"
+  pool: challenge
+  skills: { primary: phys.energy.thermal-equilibrium, secondary: [phys.energy.heat-capacity] }
+  subsection: "Heat lost to the surroundings"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1780, synthesis: 1770 }
+  stem: |
+    Two identical cups hold the same mass of black coffee at 90°C. Each cup is to get the same mass of cold milk from the same refrigerator. {{who}} adds the milk at once. {{friend}} leaves the milk in the refrigerator and adds it after 10 minutes. Both then taste the coffee at the same moment.
+
+    Each cup loses energy to the room at a rate proportional to the difference between its temperature and the temperature of the room. The black coffee stays hotter than the coffee with milk during the whole 10 minutes. Ignore the energy gained by the cups.
+  words: { who: person, friend: person }
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that one of the two coffees is hotter when they taste it, and say which.
+      rubric:
+        criteria:
+          - { id: rate, description: "Says that the coffee with milk is cooler during the 10 minutes, so it loses energy to the room at a smaller rate than the black coffee", points: 1, dimension: reasoning }
+          - { id: total, description: "Concludes that the coffee with milk loses less energy to the room over the 10 minutes", points: 1, dimension: reasoning }
+          - { id: same, description: "Says that both start with the same things: the same coffee and the same milk at the same temperatures, and the milk in the refrigerator doesn't change", points: 1, dimension: reasoning }
+          - { id: compare, description: "Uses conservation of energy: at the end both cups hold the same mixture, and the one that lost less energy has more left", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the coffee with the milk added at once is hotter, because equal masses of the same mixture with more energy are at a higher temperature", points: 1, dimension: proof }
+  solution: |
+    The coffee with the milk added **at once** is hotter.
+
+    **During the 10 minutes.** Cold milk lowers the temperature of the first cup at once. So the first cup is cooler than the black coffee for the whole time. The rate of losing energy is proportional to the difference from the room's temperature, so the first cup loses energy more slowly. Over 10 minutes, it loses less energy to the room.
+
+    **Comparing the energy.** For each cup, take the coffee *and* its milk together. At the start, the two pairs are identical: the same masses at the same temperatures. The milk in the refrigerator stays at the same temperature, so waiting doesn't change its energy.
+
+    When the milk is mixed in, energy moves from the coffee to the milk, but none is lost. So the only change in the total energy of each pair is the energy lost to the room, and the first cup lost less.
+
+    **At the end**, both cups hold the same mass of the same mixture. The first has more energy left, so it is at a higher temperature. $\blacksquare$
+
+- id: phys.energy.ch.race-over-a-dip
+  title: "Does the Dip Slow the Ball Down?"
+  pool: challenge
+  skills: { primary: phys.energy.conservation-energy, secondary: [phys.motion.newtons-laws] }
+  subsection: "Conservation of energy"
+  rating: 1800
+  responseSkills: { calculation: 1740, reasoning: 1800, reading: 1740, synthesis: 1790 }
+  requiresCalculator: true
+  stem: |
+    Two identical blocks slide without friction along two tracks at $2.00\ \text{m s}^{-1}$. Track 1 is level all the way. Track 2 has a shallow dip: it slopes gently down, runs level 0.300 m lower for 3.00 m, and slopes gently back up to its first height. Both tracks cover the same horizontal distance, and the block never leaves the track.
+
+    ```diagram
+    view: [-0.6, 10.6, -0.4, 3.4]
+    width: 400
+    alt: Two tracks, one above the other. Track 1 is a level line. Track 2 is level, slopes down, is level again lower down, slopes up and is level at the first height.
+    draw:
+      - { type: segment, from: [0, 2.6], to: [10, 2.6], color: accent }
+      - { type: text, at: [5, 3.05], text: '\text{track 1}' }
+      - { type: segment, from: [0, 1.4], to: [2, 1.4], color: accent }
+      - { type: segment, from: [2, 1.4], to: [3.5, 0.4], color: accent }
+      - { type: segment, from: [3.5, 0.4], to: [6.5, 0.4], color: accent }
+      - { type: segment, from: [6.5, 0.4], to: [8, 1.4], color: accent }
+      - { type: segment, from: [8, 1.4], to: [10, 1.4], color: accent }
+      - { type: text, at: [5, 0.9], text: '\text{track 2}' }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the speed of the block on track 2 along the lowest part.
+      rating: 1410
+      answer: { type: numeric, key: '3.14325', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the time that the block on track 2 gains on the other block along the lowest part.
+      rating: 1500
+      answer: { type: numeric, key: '0.545573', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.012 }
+    - id: c
+      marks: 4
+      prompt: A student says, "It gains time at the bottom, but it has to climb out again, so the two blocks finish together." Consider the horizontal component of the velocity to explain why the student is wrong.
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: down, description: "Says that on the way down, the normal force has a forward horizontal component, so the horizontal component of the velocity increases above 2.00 m/s", points: 1, dimension: reasoning }
+          - { id: up, description: "Says that on the way up, the normal force has a backward horizontal component, so the horizontal component decreases again", points: 1, dimension: reasoning }
+          - { id: never, description: "Uses conservation of energy to say that the block has 2.00 m/s again only when it is back at its first height, so in the dip the horizontal component is never below 2.00 m/s", points: 1, dimension: reasoning }
+          - { id: first, description: "Concludes that the block on track 2 is ahead the whole way after the dip begins, so it finishes first, although both blocks finish at the same speed", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** By conservation of energy,
+
+    $$\frac{1}{2}mv^2 = \frac{1}{2}mu^2 + mgh$$
+
+    $$v = \sqrt{2.00^2 + 2 \times 9.80 \times 0.300} = \sqrt{9.88} = 3.14\ \text{m s}^{-1}.$$
+
+    **(b)** The block on track 2 takes $\dfrac{3.00}{3.143} = 0.954$ s, and the other takes $\dfrac{3.00}{2.00} = 1.500$ s. The gain is 0.546 s.
+
+    **(c)** Climbing out of the dip does slow the block, but only from a higher speed back to its first speed.
+
+    - *Going down*, the normal force is at right angles to the slope, so it points partly forward. The horizontal component of the velocity increases above $2.00\ \text{m s}^{-1}$.
+    - *Along the bottom*, the velocity is horizontal, at $3.14\ \text{m s}^{-1}$.
+    - *Going up*, the normal force points partly backward, and the horizontal component decreases.
+
+    By conservation of energy, the block has the speed $2.00\ \text{m s}^{-1}$ again when it is back at its first height, and it is then moving horizontally. The horizontal component fell to this value only at the very end of the climb. So it was more than $2.00\ \text{m s}^{-1}$ everywhere in the dip.
+
+    Both blocks have the same horizontal distance to cover, and the one on track 2 is never slower horizontally. It gains time in the dip and never loses it, so **the block on track 2 finishes first**. Both finish at the same speed.
+  verify: |
+    def answers(**k):
+        v = sqrt(4 + 2 * Rational("9.8") * Rational("0.3"))
+        return {"a": v, "b": Rational(3) / 2 - 3 / v}
+
+- id: phys.energy.ch.why-a-flea-needs-a-spring
+  title: "Why a Flea Can't Jump With Muscles Alone"
+  pool: challenge
+  skills: { primary: phys.energy.power, secondary: [phys.energy.conservation-energy, phys.motion.uniform-acceleration] }
+  subsection: "Power from energy"
+  rating: 1830
+  responseSkills: { calculation: 1790, reasoning: 1830, synthesis: 1820 }
+  requiresCalculator: true
+  stem: |
+    When an animal jumps straight up from rest, its legs push it through a distance $d$ before its feet leave the ground. Assume that the acceleration is uniform during the push, and that air resistance is negligible.
+
+    | Animal | $d$ | Height of the jump after leaving the ground |
+    |---|---|---|
+    | Person | 0.400 m | 0.400 m |
+    | Flea | 0.500 mm | 0.200 m |
+
+    The best muscles of any animal have a power of about 300 W for each kilogram of the animal's whole mass.
+  parts:
+    - id: a
+      prompt: Calculate the time for which a flea pushes on the ground.
+      rating: 1700
+      answer: { type: numeric, key: '0.505076', sigFigs: 3, unit: ms, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the average power of the flea's jump for each kilogram of its mass. Count only its kinetic energy as it leaves the ground.
+      rating: 1790
+      answer: { type: numeric, key: '3.8806', sigFigs: 3, unit: kW kg^-1, anyUnit: true, tolerance: 0.008 }
+    - id: c
+      marks: 3
+      prompt: A flea has a tiny springy pad in its body. Before a jump, its muscles squash the pad slowly. Explain why a flea needs this, but a person doesn't.
+      rating: 1830
+      rubric:
+        criteria:
+          - { id: flea, description: "Compares the flea's 3.88 kW/kg with 300 W/kg: its muscles can't supply energy fast enough during such a short push", points: 1, dimension: reasoning }
+          - { id: store, description: "Says that the muscles store the same energy in the pad over a longer time, at a low power, and the pad releases it very quickly", points: 1, dimension: reasoning }
+          - { id: person, description: "Shows that a person pushes for much longer (about 0.29 s), so the power needed is only about 14 W/kg, which muscles can supply directly", points: 1, dimension: calculation }
+  solution: |
+    **(a)** The speed on leaving the ground comes from the height of the jump:
+
+    $$v = \sqrt{2gh} = \sqrt{2 \times 9.80 \times 0.200} = 1.980\ \text{m s}^{-1}$$
+
+    The acceleration is uniform from rest, so the average speed during the push is $\dfrac{v}{2}$:
+
+    $$t = \frac{d}{v/2} = \frac{2 \times 0.500 \times 10^{-3} }{1.980} = 5.05 \times 10^{-4}\ \text{s} = 0.505\ \text{ms}$$
+
+    **(b)** Each kilogram gains $\frac{1}{2}v^2 = gh = 9.80 \times 0.200 = 1.96$ J:
+
+    $$\frac{1.96}{5.05 \times 10^{-4} } = 3.88 \times 10^3\ \text{W kg}^{-1} = 3.88\ \text{kW kg}^{-1}$$
+
+    **(c)** The flea would need 3.88 kW for each kilogram, about 13 times as much as the best muscles can give. The energy isn't the problem, but the *time* is: the flea is so small that its feet leave the ground after half a millisecond.
+
+    So the flea uses its muscles slowly, at a low power, to store the energy in the springy pad. The pad then releases the same energy in half a millisecond, at a very high power.
+
+    A person leaves the ground at $\sqrt{2 \times 9.80 \times 0.400} = 2.80\ \text{m s}^{-1}$ and pushes for $\dfrac{2 \times 0.400}{2.80} = 0.286$ s. Each kilogram gains 3.92 J, so the power is only $\dfrac{3.92}{0.286} = 13.7$ W for each kilogram. Muscles can supply this directly.
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        v = sqrt(2 * Rational("9.8") * Rational("0.2"))
+        d = Rational("0.0005")
+        a = v**2 / (2 * d)
+        T = solve(a * t**2 / 2 - d, t)[0]
+        return {"a": 1000 * T, "b": v**2 / 2 / T / 1000}
+
+- id: phys.energy.ch.throwing-a-ball-on-a-train
+  title: "Who Pays for a Throw on a Train?"
+  pool: challenge
+  skills: { primary: phys.energy.work, secondary: [phys.energy.conservation-energy, phys.motion.impulse] }
+  subsection: "Work and energy change"
+  rating: 1880
+  responseSkills: { calculation: 1820, reasoning: 1880, synthesis: 1870 }
+  requiresCalculator: true
+  stem: |
+    A passenger stands in a train that moves at a constant $30.0\ \text{m s}^{-1}$. The passenger throws a 0.500 kg ball forward. As seen from the train, the ball starts at rest and leaves the hand at $8.00\ \text{m s}^{-1}$, and the rest of the passenger's body stays still.
+  parts:
+    - id: a
+      prompt: Calculate the kinetic energy that the ball gains, as seen from the **train**.
+      rating: 1200
+      answer: { type: numeric, key: '16.0', sigFigs: 3, unit: J, anyUnit: true }
+    - id: b
+      prompt: Calculate the kinetic energy that the ball gains, as seen from the **ground**.
+      rating: 1560
+      answer: { type: numeric, key: '136', sigFigs: 3, unit: J, anyUnit: true }
+    - id: c
+      marks: 4
+      prompt: The passenger's muscles supply only 16.0 J. Show where the other 120 J comes from.
+      rating: 1880
+      rubric:
+        criteria:
+          - { id: push, description: "Says that while the hand pushes the ball forward, the ball pushes the passenger backward with an equal force, by Newton's third law", points: 1, dimension: reasoning }
+          - { id: floor, description: "Says that the floor of the train must push the passenger's feet forward with the same average force, because the passenger's velocity doesn't change", points: 1, dimension: reasoning }
+          - { id: impulse, description: "Finds the impulse of this force from the ball's change in momentum: Ft = 0.500 × 8.00 = 4.00 N s", points: 1, dimension: calculation }
+          - { id: work, description: "Finds the work done by the train seen from the ground: the force moves 30.0t meters, so W = F × 30.0t = 4.00 × 30.0 = 120 J, supplied by the train's engine", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** From the train, the ball goes from rest to $8.00\ \text{m s}^{-1}$:
+
+    $$\frac{1}{2} \times 0.500 \times 8.00^2 = 16.0\ \text{J}$$
+
+    **(b)** From the ground, it goes from $30.0$ to $38.0\ \text{m s}^{-1}$:
+
+    $$\frac{1}{2} \times 0.500 \times (38.0^2 - 30.0^2) = 136\ \text{J}$$
+
+    **(c)** Let the throw take a time $t$, with an average force $F$ on the ball. By Newton's third law, the ball pushes the passenger backward with $F$. The passenger's velocity doesn't change, so the net force on the passenger is zero. The floor must push the passenger's feet **forward** with the same average force $F$.
+
+    The impulse of this force is the change in the ball's momentum:
+
+    $$Ft = 0.500 \times (38.0 - 30.0) = 4.00\ \text{N s}$$
+
+    As seen from the ground, the floor moves forward by $30.0t$ meters while it pushes. So the train does work on the passenger:
+
+    $$W = F \times 30.0t = 30.0 \times Ft = 30.0 \times 4.00 = 120\ \text{J}$$
+
+    The passenger's body passes this energy on to the ball, together with the 16.0 J from the muscles, which makes 136 J. The 120 J comes from the **engine of the train**, which has to push a little harder during the throw to keep its speed constant.
+
+    From the train, the floor doesn't move, so it does no work, and the 16.0 J from the muscles is all of the energy.
+  verify: |
+    def answers(**k):
+        m = Rational("0.5")
+        T = symbols("T", positive=True)
+        F = m * 8 / T
+        muscles = F * (Rational(8) * T / 2)
+        train = F * 30 * T
+        return {"a": simplify(muscles), "b": simplify(muscles + train)}
+
+- id: phys.energy.ch.ball-in-the-middle
+  title: "The Best Ball to Put in the Middle"
+  pool: challenge
+  skills: { primary: phys.energy.collisions, secondary: [phys.motion.momentum] }
+  subsection: "Using momentum and energy together"
+  rating: 1930
+  responseSkills: { calculation: 1880, reasoning: 1920, proof: 1930, synthesis: 1920 }
+  requiresCalculator: true
+  stem: |
+    A ball of mass $m$ moving at speed $u$ hits a ball of mass $M$ at rest, head-on, in an elastic collision. From conservation of momentum and kinetic energy, the second ball moves off at
+
+    $$w = \frac{2mu}{m + M}.$$
+
+    Suppose that a 1.00 kg ball moves at $6.00\ \text{m s}^{-1}$ on a smooth, level floor toward a 9.00 kg ball at rest.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the 9.00 kg ball after the 1.00 kg ball hits it.
+      rating: 1290
+      answer: { type: numeric, key: '1.20', sigFigs: 3, unit: m s^-1, anyUnit: true }
+    - id: b
+      prompt: Now a 4.00 kg ball is put at rest between them. The 1.00 kg ball hits it, and it then hits the 9.00 kg ball. Calculate the speed of the 9.00 kg ball after this collision.
+      rating: 1620
+      answer: { type: numeric, key: '1.47692', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 5
+      prompt: Find the mass $x$ of the middle ball that gives the 9.00 kg ball the greatest speed, and prove that it is the best.
+      rating: 1930
+      rubric:
+        criteria:
+          - { id: chain, description: "Uses the formula twice to find the final speed in terms of x: 24x/((1 + x)(x + 9))", points: 1, dimension: reasoning }
+          - { id: rewrite, description: "Rewrites it so that x appears in only one simple expression, for example 24/(10 + x + 9/x)", points: 1, dimension: reasoning }
+          - { id: aim, description: "Says that the speed is greatest when x + 9/x is least", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that x + 9/x is at least 6 for every positive x, for example because x + 9/x − 6 = (x − 3)²/x ≥ 0", points: 1, dimension: proof }
+          - { id: answer, description: "Concludes that the best mass is x = 3.00 kg, where equality holds (final speed 1.50 m/s)", points: 1, dimension: proof }
+  solution: |
+    **(a)**
+
+    $$w = \frac{2 \times 1.00 \times 6.00}{1.00 + 9.00} = 1.20\ \text{m s}^{-1}$$
+
+    **(b)** Use the formula twice. The 4.00 kg ball moves off at
+
+    $$\frac{2 \times 1.00 \times 6.00}{1.00 + 4.00} = 2.40\ \text{m s}^{-1},$$
+
+    and it gives the 9.00 kg ball
+
+    $$\frac{2 \times 4.00 \times 2.40}{4.00 + 9.00} = 1.48\ \text{m s}^{-1}.$$
+
+    The 9.00 kg ball is faster than in part (a).
+
+    **(c)** With a middle ball of mass $x$ kg, its speed after the first collision is $\dfrac{12}{1 + x}$. The 9.00 kg ball then moves off at
+
+    $$w = \frac{2x}{x + 9} \times \frac{12}{1 + x} = \frac{24x}{(1 + x)(x + 9)} = \frac{24x}{x^2 + 10x + 9}.$$
+
+    Divide the top and bottom by $x$:
+
+    $$w = \frac{24}{10 + x + \frac{9}{x} }$$
+
+    The speed is greatest when $x + \dfrac{9}{x}$ is least. For every positive $x$,
+
+    $$x + \frac{9}{x} - 6 = \frac{x^2 - 6x + 9}{x} = \frac{(x - 3)^2}{x} \geq 0.$$
+
+    So $x + \dfrac{9}{x}$ is never less than 6, and it equals 6 only when $x = 3$. The best middle ball has a mass of **3.00 kg**, and gives a speed of $\dfrac{24}{16} = 1.50\ \text{m s}^{-1}$. $\blacksquare$
+
+    The best mass is 3 times the first and a third of the last. The mass goes up in two equal steps, so more of the energy is passed on in each collision.
+  verify: |
+    def answers(**k):
+        def hit(m, M, u):
+            a, b = symbols("a b")
+            for s in solve([m*u - m*a - M*b, u - (b - a)], [a, b], dict=True):
+                return s[b]
+        x = symbols("x", positive=True)
+        best = solve(diff(hit(x, 9, hit(1, x, 6)), x), x)
+        assert best == [3]
+        return {"a": hit(1, 9, 6), "b": hit(4, 9, hit(1, 4, 6))}

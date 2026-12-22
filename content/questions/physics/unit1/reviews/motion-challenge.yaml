@@ -403,6 +403,58 @@
         across = wind - wind.dot(sail) * sail
         return {"a": simplify(across.norm()), "b": N(across.dot(unit(50)), 12)}
 
+- id: phys.motion.ch.how-high-to-juggle
+  title: "How High Must a Juggler Throw?"
+  pool: challenge
+  skills: { primary: phys.motion.vertical-motion }
+  subsection: "Time in the air"
+  rating: 1730
+  responseSkills: { calculation: 1690, reasoning: 1730, reading: 1700 }
+  requiresCalculator: true
+  stem: |
+    A juggler uses only one hand. The hand throws a ball straight up every 0.400 s, and holds each ball for 0.250 s between catching it and throwing it again. The balls are thrown and caught at the same height, and all of them take turns in the same order. Ignore air resistance.
+  parts:
+    - id: a
+      prompt: Calculate the height to which the balls must be thrown when there are 3 balls.
+      rating: 1690
+      answer: { type: numeric, key: '1.10556', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: The ceiling is 3.00 m above the juggler's hand. Find the greatest number of balls that the juggler can keep going.
+      rating: 1720
+      answer: { type: numeric, key: '4' }
+    - id: c
+      marks: 3
+      prompt: Explain why juggling twice as many balls at the same rhythm needs throws that are *more* than 4 times as high.
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: time, description: "Says that the time in the air is 0.400n − 0.250 seconds for n balls", points: 1, dimension: reasoning }
+          - { id: double, description: "Shows that doubling n more than doubles this time, because the holding time isn't doubled: 0.800n − 0.250 > 2(0.400n − 0.250)", points: 1, dimension: reasoning }
+          - { id: square, description: "Links this to the height, which is proportional to the square of the time in the air", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** With 3 balls, the hand throws the other two before it throws the same ball again. So each ball is thrown every $3 \times 0.400 = 1.20$ s. It is in the hand for 0.250 s of this, and in the air for the other 0.950 s.
+
+    It rises for half of this time and falls for the other half, so it falls for 0.475 s from rest:
+
+    $$h = \frac{1}{2} \times 9.80 \times 0.475^2 = 1.11\ \text{m}$$
+
+    **(b)** To fall 3.00 m, a ball needs $\sqrt{\dfrac{2 \times 3.00}{9.80} } = 0.7825$ s. So it can be in the air for at most $2 \times 0.7825 = 1.565$ s, and it can be thrown again after at most $1.565 + 0.250 = 1.815$ s.
+
+    In this time, the hand makes $\dfrac{1.815}{0.400} = 4.54$ throws. The number of balls is whole, so the greatest is **4**.
+
+    **(c)** With $n$ balls, each is in the air for $0.400n - 0.250$ seconds. With $2n$ balls, this becomes
+
+    $$0.800n - 0.250 = 2(0.400n - 0.250) + 0.250,$$
+
+    which is more than twice as long. The height is $h = \frac{1}{2}g\left(\dfrac{t}{2}\right)^2$, so it is proportional to the square of the time in the air. More than twice the time means more than 4 times the height.
+  verify: |
+    def answers(**k):
+        h = lambda n: Rational("9.8") * ((Rational("0.4") * n - Rational("0.25")) / 2)**2 / 2
+        n = 1
+        while h(n + 1) <= 3:
+            n += 1
+        return {"a": h(3), "b": n}
+
 - id: phys.motion.ch.queue-at-the-lights
   title: "The Queue That Starts Slowly"
   pool: challenge
@@ -639,49 +691,6 @@
         T = solve(p * t**2 / 2 + (p * t)**2 / (2 * q) - Rational("0.08"), t)[0]
         A = solve(a * T**2 / 2 - Rational("0.4") - p * T**2 / 2, a)[0]
         return {"a": T, "b": A}
-
-- id: phys.motion.ch.film-run-backward
-  title: "Does Going Up Take Longer Than Coming Down?"
-  pool: challenge
-  skills: { primary: phys.motion.vertical-motion, secondary: [phys.motion.newtons-laws, phys.motion.motion-graphs] }
-  subsection: "Time in the air"
-  rating: 1820
-  responseSkills: { reasoning: 1800, proof: 1820, synthesis: 1810 }
-  stem: |
-    A ball is thrown straight up and lands at the same height. Air resistance is **not** ignored. It always acts in the direction opposite to the velocity.
-
-    When a film of a moving object is run backward, each velocity is reversed, but the acceleration at each point is the same as in the real motion.
-  parts:
-    - id: a
-      marks: 2
-      prompt: Explain whether the magnitude of the ball's acceleration is greater or less than $g$ on the way up, and on the way down.
-      rating: 1600
-      rubric:
-        criteria:
-          - { id: up, description: "Way up: air resistance acts down, with the weight, so the acceleration is greater than g", points: 1, dimension: reasoning }
-          - { id: down, description: "Way down: air resistance acts up, against the weight, so the acceleration is less than g", points: 1, dimension: reasoning }
-    - id: b
-      marks: 4
-      prompt: Prove that the ball takes longer to come down than to go up.
-      rating: 1820
-      rubric:
-        criteria:
-          - { id: reverse, description: "Turns the way up into a motion that starts from rest at the top and ends at the start, such as the film run backward (or compares the two halves of a velocity-time graph from the top)", points: 1, dimension: proof }
-          - { id: same, description: "Notes that both motions start from rest at the greatest height and cover the same distance", points: 1, dimension: reasoning }
-          - { id: ahead, description: "Compares the accelerations: the one from the way up is always greater than g and the real fall's is always less, so at each moment the first has a greater speed", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Concludes that the first covers the distance in less time, so going up takes less time than coming down", points: 1, dimension: proof }
-  solution: |
-    **(a)** On the way **up**, the velocity is up, so air resistance acts down, in the same direction as the weight. The net force is greater than $mg$, so the acceleration is greater than $g$.
-
-    On the way **down**, air resistance acts up, against the weight. The net force is less than $mg$, so the acceleration is less than $g$.
-
-    **(b)** Film the way up, and run the film backward. It shows a ball that starts from rest at the greatest height and moves down to the starting point, in the same time as the real ball took to go up. Its acceleration is the same as on the real way up: down, and always greater than $g$ (after the first moment).
-
-    Compare this with the real fall. Both balls start from rest at the same height and cover the same distance. The ball in the film always has an acceleration greater than $g$, and the real falling ball always has one less than $g$. So at every time after the start, the ball in the film is moving faster and has gone further.
-
-    So the ball in the film reaches the starting height first. Its time is the time for the way up, so going up takes less time than coming down. $\blacksquare$
-
-    On a velocity-time graph, the way up is steeper than the way down, and both triangles must have the same area. The steeper one is taller and narrower.
 
 - id: phys.motion.ch.twisting-out-a-cork
   title: "Why Twisting a Cork Helps"
