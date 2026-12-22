@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 19:37 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -54,6 +54,10 @@ Claim: 2026-12-22 19:37 UTC
 | Functions and graphs: section quiz | 2026-12-22 18:41 | 16 | 0 |
 | Functions and graphs: Section Challenge | 2026-12-22 18:41 | 15 | 1: `three-times-one-never-zero` was the same proof as part (c) of the practice question `impossible-integer-values`, so `tied-to-its-own-shift` replaces it at the same rating (written in this review, so not counted as checked) |
 | Trigonometric functions: section quiz | 2026-12-22 18:41 | 16 | 0 |
+| Trigonometric functions: Section Challenge | 2026-12-22 19:43 | 15 | 0 |
+| Unit 1 quiz | 2026-12-22 19:43 | 30 | 0 |
+| Introduction to differential calculus: section quiz | 2026-12-22 19:43 | 16 | 0 |
+| Introduction to differential calculus: Section Challenge | 2026-12-22 19:43 | 15 | 1: `ball-in-a-bowl` was the practice question `closest-to-the-curve` in `meth.functions.circles` turned on its side, with the same answer of 1/2 (its answers weren't wrong), so `zeros-and-turning-points` replaces it (written in this review, so not counted as checked) |
 
 ## Review Again
 
@@ -83,3 +87,7 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - Functions Section Challenge (`tied-to-its-own-shift`, 1850): written during a review, so nobody else has solved it. It uses that a polynomial of any degree has at most as many zeros as its degree, which the solution explains in a line. Check the question and its rating.
 - Functions Section Challenge (`a-rule-that-goes-around`): putting the same input through the rule until it comes back is a well-known competition idea. It was left alone because the given value, 2, leads the student there. Decide whether to keep it.
 - The 4 items logged on 2026-12-22 at 18:41 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, by hand and with the proofs in outline, before the solutions were opened. The scratch file kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
+- Differential calculus Section Challenge (`zeros-and-turning-points`, 1740): written during a review, so nobody else has solved it. Check the question and its rating.
+- Differential calculus Section Challenge (`integers-in-a-circle`): part (a) is the same proof as part (a) of the practice question `impossible-integer-values` in `meth.functions.polynomials`, and part (b) is a well-known competition problem. It was left alone because part (a) leads into (b), which is new here. Decide whether to keep it.
+- Unit 1 quiz (`two-sines-equal`): uses the same method as the practice question `two-cosines-agree` in `meth.trigonometry.equations`, with sine in place of cosine. Decide whether that is different enough for a quiz.
+- The 4 items logged on 2026-12-22 at 19:43 took about 6 minutes by the clock, CI included. Answers were worked out from the stems by hand, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.

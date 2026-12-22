@@ -285,50 +285,67 @@
         t = solve(s, [A, B])
         return {"b": r, "c": [t[A], t[B]]}
 
-- id: meth.differentiation.ch.ball-in-a-bowl
-  title: "A Ball That Can't Reach the Bottom"
+- id: meth.differentiation.ch.zeros-and-turning-points
+  title: "How Far Apart Are the Turning Points?"
   pool: challenge
-  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.functions.circles, meth.functions.quadratic-graphs] }
-  subsection: "Global maxima and minima"
-  rating: 1750
-  responseSkills: { calculation: 1700, reasoning: 1740, synthesis: 1740 }
+  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.functions.polynomials, meth.functions.quadratic-equations] }
+  subsection: "Finding stationary points"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1730, synthesis: 1730 }
   stem: |
-    Seen from the side, a bowl has the shape of the parabola $y = x^2$. A ball, seen as a circle of radius $r$, is lowered straight down the middle of the bowl until it touches the bowl. A small ball touches the bottom of the bowl, at $(0, 0)$. A large ball gets stuck higher up.
+    The curve $y = (x - p)(x - q)(x - r)$, where $p < q < r$, crosses the $x$-axis at three points. Let $D = r - p$ be the distance between the first and the last of them. Let $w$ be the horizontal distance between the local maximum point and the local minimum point.
   parts:
     - id: a
-      prompt: The greatest $r$ for which the ball touches the bottom of the bowl
-      rating: 1690
-      answer: { type: numeric, key: '\frac{1}{2}' }
+      prompt: Find $w$ exactly when $p = 0$, $q = 3$ and $r = 8$.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{14}{3}', form: [exact] }
     - id: b
-      prompt: For a larger $r$, the height of the lowest point of the ball above the bottom of the bowl, in terms of $r$
-      rating: 1750
-      answer: { type: expression, key: '\left(r - \frac{1}{2}\right)^2', vars: { r: { domain: [0.6, 8] } } }
+      prompt: |
+        Prove that for every curve like this,
+        $$\frac{D}{\sqrt{3}} \le w < \frac{2D}{3}.$$
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: setup, description: "Finds the quadratic equation for the stationary points, in general (e.g. after moving the curve so that p = 0)", points: 1, dimension: reasoning }
+          - { id: distance, description: "Writes w as the difference between its two solutions, in terms of the zeros", points: 1, dimension: reasoning }
+          - { id: lower, description: "Proves the lower bound (e.g. by completing the square in q)", points: 1, dimension: proof }
+          - { id: upper, description: "Proves the upper bound, using that q is strictly between p and r", points: 1, dimension: proof }
+          - { id: general, description: "Covers every such curve (e.g. says why the curve can be moved so that p = 0)", points: 1, dimension: proof }
   solution: |
-    Let the center of the ball be $(0, c)$. The ball rests when the *shortest* distance from its center to the bowl equals $r$. So first find this shortest distance.
+    **(a)** Expand: $y = x(x - 3)(x - 8) = x^3 - 11x^2 + 24x$. Then
+    $$\frac{dy}{dx} = 3x^2 - 22x + 24 = (3x - 4)(x - 6),$$
 
-    The square of the distance from $(0, c)$ to the point $(x, x^2)$ is
-    $$D = x^2 + (x^2 - c)^2 = x^4 + (1 - 2c)x^2 + c^2.$$
+    which is 0 at $x = \dfrac{4}{3}$ and $x = 6$. So $w = 6 - \dfrac{4}{3} = \dfrac{14}{3}$.
 
-    $D$ is least where $D$ has a stationary point. Its derivative is
-    $$\frac{dD}{dx} = 4x^3 + 2(1 - 2c)x = 4x\left(x^2 - \left(c - \tfrac{1}{2}\right)\right).$$
+    **(b)** Moving the curve left or right changes neither $D$ nor $w$. So move it until the first zero is at $x = 0$. Then the last zero is at $x = D$. Let the middle one be at $x = m$, where $0 < m < D$. The curve is now
+    $$y = x(x - m)(x - D) = x^3 - (m + D)x^2 + mDx, \qquad \frac{dy}{dx} = 3x^2 - 2(m + D)x + mD.$$
 
-    - **If $c \le \dfrac{1}{2}$,** the bracket is never negative, so $D$ decreases until $x = 0$ and then increases. The nearest point is the bottom, at distance $c$.
-    - **If $c > \dfrac{1}{2}$,** the derivative is 0 at $x = 0$ and where $x^2 = c - \dfrac{1}{2}$. The bottom is now a local *maximum* of $D$. The nearest points are the two with $x^2 = c - \dfrac{1}{2}$, where
-    $$D = \left(c - \tfrac{1}{2}\right) + \left(-\tfrac{1}{2}\right)^2 = c - \tfrac{1}{4}.$$
+    **The distance $w$.** By the quadratic formula, the stationary points are at
+    $$x = \frac{2(m + D) \pm \sqrt{4(m + D)^2 - 12mD}}{6}.$$
 
-    **(a)** The ball touches the bottom when the bottom is the nearest point, so $r = c$ with $c \le \dfrac{1}{2}$. The greatest radius is $\dfrac{1}{2}$.
+    The distance between them is twice the part after the $\pm$ sign:
+    $$w = \frac{\sqrt{4(m + D)^2 - 12mD}}{3} = \frac{2}{3}\sqrt{m^2 - mD + D^2}.$$
 
-    **(b)** For $r > \dfrac{1}{2}$, the ball touches the bowl at two points, and $r^2 = c - \dfrac{1}{4}$. So the center is at height $c = r^2 + \dfrac{1}{4}$. The lowest point of the ball is $r$ below this:
-    $$r^2 + \frac{1}{4} - r = \left(r - \frac{1}{2}\right)^2.$$
+    So we need to know how small and how large $m^2 - mD + D^2$ can be when $m$ is between $0$ and $D$.
+
+    **The lower bound.** Complete the square:
+    $$m^2 - mD + D^2 = \left(m - \frac{D}{2}\right)^2 + \frac{3D^2}{4} \ge \frac{3D^2}{4}.$$
+
+    So $w \ge \dfrac{2}{3} \times \dfrac{\sqrt{3}}{2}D = \dfrac{D}{\sqrt{3}}$.
+
+    **The upper bound.** Since $0 < m < D$, $m^2 - mD = m(m - D)$ is negative. So $m^2 - mD + D^2 < D^2$, and $w < \dfrac{2D}{3}$.
+
+    (The two sides of the lower bound are equal when the middle zero is halfway between the others.)
   verify: |
     def answers():
-        u, c, r = symbols("u c r", positive=True)
-        # the circle x^2 + (y - c)^2 = r^2 meets y = x^2 where y + (y - c)^2 = r^2; it touches when this has a repeated root
-        cc = solve(discriminant(u + (u - c)**2 - r**2, u), c)
-        assert len(cc) == 1
-        # the touching points are at the repeated root u = c - 1/2, which is 0 at the largest ball that reaches the bottom
-        h = cc[0] - Rational(1, 2)
-        return {"a": solve(h, r)[0], "b": factor(cc[0] - r)}
+        x = symbols("x", real=True)
+        def width(p, q, r):
+            s = solve(diff((x - p)*(x - q)*(x - r), x), x)
+            return simplify(abs(s[0] - s[1]))
+        for p, q, r in [(0, 1, 2), (-3, -2, 5), (1, 6, 7), (-4, 1, 9), (0, 1, 50)]:
+            assert Rational((r - p)**2, 3) <= width(p, q, r)**2 < Rational(4*(r - p)**2, 9)
+        return {"a": width(0, 3, 8)}
 
 - id: meth.differentiation.ch.box-with-two-totals
   title: "A Box With Two Totals Fixed"
