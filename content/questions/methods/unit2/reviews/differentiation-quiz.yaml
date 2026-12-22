@@ -1,0 +1,423 @@
+# Section quiz pool: Introduction to differential calculus (2.3). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+
+- id: meth.differentiation.sq.small-step-from-three
+  title: "A Small Step From x = 3"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.rates-of-change }
+  subsection: "Increments δx and δy"
+  rating: 1130
+  responseSkills: { calculation: 1090 }
+  stem: |
+    For $y = x^2$, $x$ increases from 3 to 3.1. Find $\delta y$.
+  parts:
+    - id: a
+      prompt: |
+        $\delta y =$
+      answer: { type: numeric, key: '0.61' }
+  solution: |
+    $\delta y$ is the change in $y$: $3.1^2 - 3^2 = 9.61 - 9 = 0.61$.
+  verify: |
+    def answers():
+        return {"a": Rational(31, 10)**2 - 9}
+
+- id: meth.differentiation.sq.three-terms-to-differentiate
+  title: "A Polynomial With a Constant at the End"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1070
+  responseSkills: { calculation: 1030 }
+  stem: |
+    Differentiate $f(x) = 4x^3 - x^2 + 9$.
+  parts:
+    - id: a
+      prompt: |
+        $f'(x) =$
+      answer: { type: expression, key: '12x^2 - 2x', vars: { x: {} } }
+  solution: |
+    Differentiate each term: $4 \times 3x^2 - 2x + 0 = 12x^2 - 2x$.
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        f = lambda t: 4 * t**3 - t**2 + 9
+        return {"a": expand((f(x + h) - f(x)) / h).subs(h, 0)}
+
+- id: meth.differentiation.sq.gradient-from-two-tangent-points
+  title: "A Tangent Through Two Known Points"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1120
+  responseSkills: { calculation: 1080 }
+  stem: |
+    The tangent to $y = f(x)$ at the point $(4, 10)$ also passes through $(6, 4)$. Find $f'(4)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '-3' }
+  solution: |
+    $f'(4)$ is the gradient of the tangent at $x = 4$: $\dfrac{4 - 10}{6 - 4} = -3$.
+  verify: |
+    def answers():
+        m = symbols("m")
+        return {"a": solve(10 + m * (6 - 4) - 4, m)[0]}
+
+- id: meth.differentiation.sq.backward-with-a-start
+  title: "Going Backward to a Known Start"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1200
+  responseSkills: { calculation: 1160 }
+  stem: |
+    $f'(x) = 6x^2 - 4$ and $f(0) = 5$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: |
+        $f(x) =$
+      answer: { type: expression, key: '2x^3 - 4x + 5', vars: { x: {} } }
+  solution: |
+    The antiderivative is $f(x) = 2x^3 - 4x + c$. Since $f(0) = c = 5$, $f(x) = 2x^3 - 4x + 5$.
+  verify: |
+    def answers():
+        x, t = symbols("x t")
+        return {"a": 5 + integrate(6 * t**2 - 4, (t, 0, x))}
+
+# ─────────────── Tier 2 ───────────────
+
+- id: meth.differentiation.sq.quotient-then-limit
+  title: "The Quotient First, Then the Limit"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1290
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Let $f(x) = x^2 + 6x$.
+  parts:
+    - id: a
+      prompt: |
+        Simplify $\dfrac{f(1 + h) - f(1)}{h}$, where $h \ne 0$.
+      rating: 1290
+      answer: { type: expression, key: 'h + 8', vars: { h: { domain: [0.1, 5] } }, form: [expanded] }
+    - id: b
+      prompt: |
+        Hence find $f'(1)$.
+      rating: 1150
+      answer: { type: numeric, key: '8' }
+  solution: |
+    **(a)** $f(1 + h) = (1 + h)^2 + 6(1 + h) = 7 + 8h + h^2$ and $f(1) = 7$. So
+    $$\frac{f(1 + h) - f(1)}{h} = \frac{8h + h^2}{h} = 8 + h.$$
+
+    **(b)** As $h \to 0$, this approaches 8. So $f'(1) = 8$.
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        f = lambda t: t**2 + 6 * t
+        q = cancel((f(1 + h) - f(1)) / h)
+        return {"a": q, "b": diff(f(x), x).subs(x, 1)}
+
+- id: meth.differentiation.sq.tangent-below-the-axis
+  title: "A Tangent to a Parabola Below the Axis"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Equation of a tangent"
+  rating: 1290
+  responseSkills: { calculation: 1250 }
+  stem: |
+    Find the equation of the tangent to $y = x^2 - 4x + 1$ at the point where $x = 3$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 2x - 8', vars: { x: {}, y: {} } }
+  solution: |
+    At $x = 3$, $y = 9 - 12 + 1 = -2$. The gradient is $\dfrac{dy}{dx} = 2x - 4 = 2$. So
+    $$y - (-2) = 2(x - 3), \qquad y = 2x - 8.$$
+  verify: |
+    def answers():
+        x, y, c = symbols("x y c")
+        # the line with gradient 2 that meets the parabola once
+        s = solve(discriminant(x**2 - 4 * x + 1 - (2 * x + c), x), c)[0]
+        assert solve(x**2 - 4 * x + 1 - (2 * x + s), x) == [3]
+        return {"a": Eq(y, 2 * x + s)}
+
+- id: meth.differentiation.sq.where-it-stops
+  title: "Where Does the Particle Stop?"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1290
+  responseSkills: { calculation: 1250 }
+  stem: |
+    A particle has displacement $x = t^2 - 8t + 3$ meters from $O$ after $t$ seconds.
+  parts:
+    - id: a
+      prompt: |
+        When is it at rest?
+      rating: 1250
+      answer: { type: numeric, key: '4', unit: s }
+    - id: b
+      prompt: |
+        What is its displacement then?
+      rating: 1290
+      answer: { type: numeric, key: '-13', unit: m }
+  solution: |
+    **(a)** $v = \dfrac{dx}{dt} = 2t - 8$. This is 0 when $t = 4$ s.
+
+    **(b)** $x = 16 - 32 + 3 = -13$ m. The particle is 13 m from $O$ on the negative side.
+  verify: |
+    def answers():
+        t = symbols("t")
+        # x = (t - 4)^2 - 13 is lowest where the particle turns
+        e = t**2 - 8 * t + 3
+        s = solve(diff(e, t), t)[0]
+        return {"a": s, "b": e.subs(t, s)}
+
+- id: meth.differentiation.sq.local-maximum-of-a-cubic
+  title: "The Local Maximum of a Simple Cubic"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1340
+  responseSkills: { calculation: 1300 }
+  stem: |
+    Find the coordinates of the local maximum point of $y = x^3 - 27x$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: m, label: Local maximum, element: point, key: ['(-3, 54)'] }] }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 - 27 = 3(x - 3)(x + 3)$, so the stationary points are at $x = 3$ and $x = -3$.
+
+    The gradient is positive for $x < -3$ and negative for $-3 < x < 3$. So the local maximum is at $x = -3$, where $y = -27 + 81 = 54$. The point is $(-3, 54)$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        y = x**3 - 27 * x
+        s = [r for r in solve(diff(y, x), x) if diff(y, x, 2).subs(x, r) < 0]
+        return {"a": [Tuple(s[0], y.subs(x, s[0]))]}
+
+# ─────────────── Tier 3 ───────────────
+
+- id: meth.differentiation.sq.gradient-five-on-a-product
+  title: "Where a Product Has a Gradient of 5"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1410
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Find the values of $x$ at which the curve $y = (x^2 + 1)(x - 2)$ has a gradient of 5.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['2', '-\frac{2}{3}'] }
+  solution: |
+    Expand first: $y = x^3 - 2x^2 + x - 2$. Then
+    $$\frac{dy}{dx} = 3x^2 - 4x + 1 = 5, \qquad 3x^2 - 4x - 4 = 0, \qquad (3x + 2)(x - 2) = 0.$$
+
+    So $x = 2$ or $x = -\dfrac{2}{3}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": solve(diff((x**2 + 1) * (x - 2), x) - 5, x)}
+
+- id: meth.differentiation.sq.tangent-through-another-point
+  title: "The Tangent Must Pass Through a Point"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Equation of a tangent"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  stem: |
+    The tangent to the curve $y = x^3 + kx$ at the point where $x = 1$ passes through $(3, 10)$. Find $k$.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      answer: { type: numeric, key: '1' }
+  solution: |
+    At $x = 1$, $y = 1 + k$ and the gradient is $3x^2 + k = 3 + k$. The tangent is
+    $$y = (1 + k) + (3 + k)(x - 1).$$
+
+    At $(3, 10)$: $10 = 1 + k + 2(3 + k) = 7 + 3k$, so $k = 1$.
+  verify: |
+    def answers():
+        k, x = symbols("k x")
+        f = x**3 + k * x
+        # the gradient from the point of contact to (3, 10) equals the gradient of the curve
+        return {"a": solve((10 - f.subs(x, 1)) / 2 - diff(f, x).subs(x, 1), k)[0]}
+
+- id: meth.differentiation.sq.distance-while-going-back
+  title: "The Distance Covered While Going Back"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  stem: |
+    A particle has displacement $x = 2t^3 - 15t^2 + 24t$ meters after $t$ seconds, for $t \ge 0$. How far does it travel while it is moving in the negative direction?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '27', unit: m }
+  solution: |
+    $v = 6t^2 - 30t + 24 = 6(t - 1)(t - 4)$, which is negative for $1 < t < 4$. During this time the particle doesn't turn, so the distance is the change in displacement.
+
+    - $x(1) = 2 - 15 + 24 = 11$
+    - $x(4) = 128 - 240 + 96 = -16$
+
+    It travels $11 - (-16) = 27$ m.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        v = 6 * t**2 - 30 * t + 24
+        a, b = sorted(solve(v, t))
+        return {"a": integrate(-v, (t, a, b))}
+
+- id: meth.differentiation.sq.greatest-and-least-on-an-interval
+  title: "A Quartic Between Two Ends"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  stem: |
+    Let $f(x) = x^4 - 8x^2 + 3$ for $-1 \le x \le 3$.
+  parts:
+    - id: a
+      prompt: |
+        Find the global maximum.
+      rating: 1430
+      answer: { type: numeric, key: '12' }
+    - id: b
+      prompt: |
+        Find the global minimum.
+      rating: 1410
+      answer: { type: numeric, key: '-13' }
+  solution: |
+    $f'(x) = 4x^3 - 16x = 4x(x - 2)(x + 2)$. The stationary points in the domain are at $x = 0$ and $x = 2$. ($x = -2$ is outside it.) Compare the heights there and at the two ends:
+
+    | $x$ | $-1$ | $0$ | $2$ | $3$ |
+    |---|---|---|---|---|
+    | $f(x)$ | $-4$ | $3$ | $-13$ | $12$ |
+
+    **(a)** The global maximum is 12, at the end $x = 3$.
+
+    **(b)** The global minimum is $-13$, at $x = 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**4 - 8 * x**2 + 3
+        # u = x^2 takes every value from 0 to 9
+        u = symbols("u", real=True)
+        g = (u - 4)**2 - 13
+        assert expand(g.subs(u, x**2) - f) == 0
+        return {"a": max(g.subs(u, 0), g.subs(u, 9)), "b": g.subs(u, 4)}
+
+- id: meth.differentiation.sq.square-times-the-rest
+  title: "A Square Times What Is Left"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  stem: |
+    Two numbers $x$ and $y$ aren't negative, and they add to 12. Find the greatest possible value of $x^2y$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '256' }
+  solution: |
+    $y = 12 - x$, so let $P = x^2(12 - x) = 12x^2 - x^3$ for $0 \le x \le 12$. Then
+    $$\frac{dP}{dx} = 24x - 3x^2 = 3x(8 - x),$$
+
+    which is 0 at $x = 0$ and $x = 8$. At both ends of the domain $P = 0$. At $x = 8$, $P = 64 \times 4 = 256$, so this is the greatest value.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        P = x**2 * (12 - x)
+        best = max(P.subs(x, Rational(n, 100)) for n in range(1201))
+        assert best == P.subs(x, 8)
+        return {"a": best}
+
+- id: meth.differentiation.sq.parabola-from-its-least-value
+  title: "A Parabola From Its Gradient and Least Value"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  stem: |
+    $f'(x) = 2x - 6$, and the least value of $f(x)$ is $-4$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: |
+        $f(x) =$
+      answer: { type: expression, key: 'x^2 - 6x + 5', vars: { x: {} } }
+  solution: |
+    The antiderivative is $f(x) = x^2 - 6x + c$. The least value is at the stationary point, where $2x - 6 = 0$, so $x = 3$. There
+    $$f(3) = 9 - 18 + c = -4, \qquad c = 5.$$
+
+    So $f(x) = x^2 - 6x + 5$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": expand((x - 3)**2 - 4)}
+
+# ─────────────── Tier 4 ───────────────
+
+- id: meth.differentiation.sq.tangent-from-the-y-axis
+  title: "A Tangent That Starts on the y-Axis"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Where a tangent meets the axes"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  stem: |
+    Only one tangent to the curve $y = x^3 - 3x$ passes through the point $(0, 16)$, which isn't on the curve. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 9x + 16', vars: { x: {}, y: {} } }
+  solution: |
+    We don't know where the tangent touches the curve, so call it $x = a$. The gradient there is $3a^2 - 3$, and the tangent is
+    $$y = (a^3 - 3a) + (3a^2 - 3)(x - a).$$
+
+    It passes through $(0, 16)$:
+    $$16 = a^3 - 3a - 3a^3 + 3a = -2a^3, \qquad a^3 = -8, \qquad a = -2.$$
+
+    The gradient is $3 \times 4 - 3 = 9$, so the tangent is $y = 9x + 16$.
+  verify: |
+    def answers():
+        x, y, m = symbols("x y m", real=True)
+        # lines through (0, 16) that touch the cubic
+        s = [r for r in solve(discriminant(x**3 - 3 * x - m * x - 16, x), m) if r.is_real]
+        assert len(s) == 1
+        return {"a": Eq(y, s[0] * x + 16)}
+
+- id: meth.differentiation.sq.minimum-resting-on-the-axis
+  title: "A Local Minimum Resting on the Axis"
+  pool: section-quiz
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  stem: |
+    The curve $y = x^3 - 3kx + 16$, where $k > 0$, has its local minimum exactly on the $x$-axis. Find $k$.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      answer: { type: numeric, key: '4' }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 - 3k$, which is 0 when $x^2 = k$. So the stationary points are at $x = \sqrt{k}$ and $x = -\sqrt{k}$. The gradient changes from negative to positive at $x = \sqrt{k}$, so that is the local minimum.
+
+    There, $x^3 = x \times x^2 = k\sqrt{k}$, so
+    $$y = k\sqrt{k} - 3k\sqrt{k} + 16 = 16 - 2k\sqrt{k} = 0, \qquad k\sqrt{k} = 8.$$
+
+    Let $u = \sqrt{k}$. Then $u^3 = 8$, so $u = 2$ and $k = 4$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        k = symbols("k", positive=True)
+        s = solve(discriminant(x**3 - 3 * k * x + 16, x), k)
+        assert len(s) == 1
+        return {"a": s[0]}
