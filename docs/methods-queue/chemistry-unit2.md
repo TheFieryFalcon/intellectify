@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 21:26 UTC
+Claim: 2026-12-22 21:33 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -19,8 +19,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.solutions.solubility` | 15 | written |
 | `chem.solutions.identifying-ions` | 15 | written |
 | `chem.solutions.arrhenius` | 15 | written |
-| `chem.solutions.ph-scale` | 10 | todo |
-| `chem.solutions.acid-reactions` | 25 | todo |
+| `chem.solutions.ph-scale` | 10 | written |
+| `chem.solutions.acid-reactions` | 25 | written |
 | `chem.solutions.solution-stoichiometry` | 40 | todo |
 | `chem.rates.measuring-rates` | 10 | todo |
 | `chem.rates.collision-theory` | 25 | todo |
@@ -56,3 +56,4 @@ Then, once every skill above is written or skipped:
 - `chem.solutions.ph-scale`: pH is taught as a power of 10 for whole numbers, with no logarithms, since pH calculations are in Unit 3. Confirm.
 - `chem.solutions.ph-scale` (`acid-with-a-basic-ph`, `hot-water-below-seven`): water's own ions at very low concentrations, and the pH of neutral water at other temperatures, with the data given. Both come close to Unit 3. Decide whether to keep them.
 - `chem.solutions.acid-reactions`: metals with nitric acid are left out, with one line that says it gives oxides of nitrogen. Confirm.
+- `chem.solutions.solution-stoichiometry` (`percentage-of-the-shell`, `what-is-left-after-mixing`, `formula-from-a-peak`, `gas-that-stops-increasing`): use a reactant in excess and what is left over, which come close to titrations (Unit 3) and limiting reagents (Unit 4). Decide whether to keep them here.
