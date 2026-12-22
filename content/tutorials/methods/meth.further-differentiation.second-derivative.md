@@ -48,27 +48,27 @@ The rule is to compare the two signs.
 - Same signs: the acceleration is in the direction of motion, so the particle speeds up.
 - Opposite signs: the acceleration is against the motion, so the particle slows down.
 
-The graph shows this for $v = 3t^2 - 12t + 9$. The particle speeds up wherever the graph is moving away from the $t$-axis.
+The graph shows this for $v = t^2 - 4t + 3$. The particle speeds up wherever the graph is moving away from the $t$-axis.
 
 ```diagram
-view: [-0.5, 4.6, -4.5, 10.5]
+view: [-0.5, 4.6, -1.8, 3.8]
 width: 320
 axes: { x: t, y: v }
-alt: "The velocity-time graph v = 3t squared − 12t + 9. It falls from 9 to 0 at t = 1, reaches its lowest point −3 at t = 2, rises to 0 at t = 3 and goes on rising"
-points: { A: [1, 0], B: [2, -3], C: [3, 0] }
+alt: "The velocity-time graph v = t squared − 4t + 3. It falls from 3 to 0 at t = 1, reaches its lowest point −1 at t = 2, rises to 0 at t = 3 and goes on rising"
+points: { A: [1, 0], B: [2, -1], C: [3, 0] }
 draw:
-  - { type: function, fn: '3x^2 - 12x + 9', domain: [0, 1], color: bad }
-  - { type: function, fn: '3x^2 - 12x + 9', domain: [1, 2], color: good }
-  - { type: function, fn: '3x^2 - 12x + 9', domain: [2, 3], color: bad }
-  - { type: function, fn: '3x^2 - 12x + 9', domain: [3, 4.1], color: good }
+  - { type: function, fn: 'x^2 - 4x + 3', domain: [0, 1], color: bad }
+  - { type: function, fn: 'x^2 - 4x + 3', domain: [1, 2], color: good }
+  - { type: function, fn: 'x^2 - 4x + 3', domain: [2, 3], color: bad }
+  - { type: function, fn: 'x^2 - 4x + 3', domain: [3, 4.15], color: good }
   - { type: point, at: A, label: '1', pos: ne }
-  - { type: point, at: B, label: '(2, -3)', pos: s }
+  - { type: point, at: B, label: '(2, -1)', pos: s }
   - { type: point, at: C, label: '3', pos: nw }
 ```
 
 It slows down for $0 < t < 1$, speeds up for $1 < t < 2$, slows down for $2 < t < 3$ and speeds up after $t = 3$.
 
-**Zero acceleration.** When $a = 0$, the velocity isn't changing at that moment. The particle doesn't have to be at rest. In the graph above, $a = 0$ at $t = 2$, where the velocity has its least value, $-3$ m/s.
+**Zero acceleration.** When $a = 0$, the velocity isn't changing at that moment. The particle doesn't have to be at rest. In the graph above, $a = 0$ at $t = 2$, where the velocity has its least value, $-1$ m/s.
 
 ## Method
 
