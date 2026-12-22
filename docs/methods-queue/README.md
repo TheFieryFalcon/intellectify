@@ -1,15 +1,17 @@
 # Methods Queue
 
-Scheduled runs write and review the Methods tutorials and questions, then play 22 Frontline test games, then keep adding questions to Methods and Specialist.
+Scheduled runs write and review the Methods tutorials and questions, then the Chemistry and Physics ones, then play 22 Frontline test games, then keep adding questions to Methods and Specialist. The folder keeps its first name.
 
 | Lane file | Work | Opens |
 |---|---|---|
 | `unit1.md` to `unit4.md` | Writing: the file's items, top to bottom | now |
 | `tier5-y11.md`, `tier5-y12.md` | Writing: make the Tier 5 questions written so far easier, file by file | now |
-| `games.md` | Writing: 22 Frontline Campaign test games, 10 with 3 players and 3 each with 4, 5, 6 and 7 | when every item in all four unit files is `written` or `skipped`, and every row in the two `tier5` files is `done` |
+| `chemistry-unit1.md`, `physics-unit1.md`, then units 2, 3 and 4 in the same order | Writing: Chemistry and Physics, the file's items, top to bottom | now, but take a Methods lane first if one is free and has work |
+| `games.md` | Writing: 22 Frontline Campaign test games, 10 with 3 players and 3 each with 4, 5, 6 and 7 | when every item in all twelve unit files is `written` or `skipped`, and every row in the two `tier5` files is `done` |
 | `extra-methods.md`, `extra-specialist.md` | Writing: more questions, with no end | when every game in `games.md` is finished or blocked and its Findings are written |
 | `review-y11.md` | Review: what `unit1.md` and `unit2.md` mark `written`, oldest first | now |
 | `review-y12.md` | Review: the same for `unit3.md` and `unit4.md` | now |
+| `review-chemistry.md`, `review-physics.md` | Review: what the Chemistry and Physics unit files mark `written`, oldest first | now |
 | `review-extra.md` | Review: the batches in the two extra files, oldest first | now |
 
 A writing run takes the first writing lane that is open, free and has work left; a review run does the same with the review lanes. So several runs can work at once, each in its own lane. A lane edits only its lane file and the content of the item it is working on.
@@ -44,6 +46,18 @@ Methods content stays at Methods level (SPEC §3). Harder questions get harder t
 Related rates (dA/dt = dA/dr × dr/dt) has its own Specialist skill, so leave it out until the owner decides.
 
 Leave out any other borderline topic and list it under Needs the Owner.
+
+## Chemistry and Physics
+
+`docs/science-questions.md` has the owner's rules for wording, organic salts, significant figures, units, written answers and tiers. Read it before every science item; where it differs from this file, it wins. For a science item:
+
+- Read the first questions of the skills marked `tutorial` in the unit 1 files, and their tutorials, as the house style. Keep those questions and add to them.
+- "Methods" in the steps below means the lane's course: files go in `content/questions/<course>/unit<n>/` and `content/tutorials/<course>/`.
+- A skill's Tier 5s follow the tiers in `docs/science-questions.md`, not `docs/rating-criteria.md` §7.
+- A prerequisite's tutorial may not be written yet. Don't link to it: the build rejects a dead link. Explain the idea in a line instead.
+- Define a glossary term in the first skill of the course that needs it, unless an earlier-listed skill should own it.
+- The curriculum is a draft. If a skill's dot points, subsections or name look wrong, write what you can and say so under Needs the Owner.
+- Reviewing: also check each stem for anything a student should already know, for loose terms, for organic salts with the metal first, and that the written share is met. Check every chemical fact, value and formula, not only the arithmetic: SymPy can't see those.
 
 ## Writing a skill
 

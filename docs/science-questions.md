@@ -1,0 +1,55 @@
+# Writing Chemistry and Physics
+
+The owner's rules for the two science courses, on top of the ones for every course (SPEC §3.1, §4, §7.1, §9, §11). They apply to questions, solutions, rubrics and tutorials. Model content: `content/questions/chemistry/unit1/reactions/`, `content/questions/physics/unit1/motion/` and the tutorials of the same skills.
+
+## Wording
+
+- **Use the technical term.** Empirical formula, effervescence, precipitate, decomposes, aqueous, diatomic, reduces, heated to constant mass, produced. Not "full formula", "bubbles", "breaks down", "made". Use the terms of the SCSA syllabus. American spelling (aluminum, sulfur, vapor).
+- **Never state what the student is expected to know.** The question gives the situation and the data, as an exam would, and nothing else. Leave out:
+  - reminders of what a term rules out ("not ionic", "full formulas only", "state symbols are not needed"). "Balanced equation" means a molecular equation, so ions are wrong; a question that wants ions says "ionic equation"
+  - formulas the student should know or work out from a name
+  - equations the student should be able to write. Give one only when the reaction isn't in the course
+  - molar masses, atomic masses and constants that are in the SCSA data booklet, and formulas from it. The solution shows the values it uses
+  - "show your working", "to 3 significant figures", "include units", and the name of the method
+- Ask for state symbols only when they are the point ("including state symbols"), and set `states: true` only then.
+
+## Organic salts
+
+Write an organic salt like the organic substance it came from, **with the metal last**: `CH3COONa`, `(CH3COO)2Ca`, `C17H35COOK`. Never `NaCH3COO` or `Ca(CH3COO)2`. The checker and the build enforce it. Many students lose points here, so every skill where these salts appear has questions that need one written, at more than one tier, and the tutorial says why.
+
+## Significant figures and units
+
+- Every calculated answer is to 3 significant figures: `sigFigs: 3`. The question doesn't say so.
+- **Appropriate figures.** Some Chemistry questions (about 1 in 10 of the calculated ones, never in Physics) say "Give the answer to the appropriate number of significant figures". Add `workOutSigFigs: true` and set `sigFigs` to what the data give. Vary the data: leading zeros, trailing zeros, one value less precise than the rest, exact coefficients. All variants of a question need the same number. A pH has as many decimal places as the concentration has significant figures, so count its figures that way.
+- `unit` and `anyUnit: true` on every quantity: any equivalent unit counts (0.500 kJ for 500 J). Leave `anyUnit` off only when the question asks for a particular unit.
+- Give the key to at least one more figure than the answer needs, from exact values. `verify` checks this.
+- `tolerance` allows for rounding part of the way and for booklets that differ in the last figure: 0.005 for a calculation of several steps. None for one step.
+
+## Equations and formulas
+
+- `type: formula` and `type: chemical-equation`, typed as `Fe^3+`, `(NH4)2SO4`, `CuSO4·5H2O`, `2H2 + O2 -> 2H2O`, `N2 + 3H2 <=> 2NH3`, `e^-`. The build checks that a key balances, so they need no `verify`.
+- `accept` lists other correct ways to write a formula (`CH3CH2OH`, `C2H5OH`), when the question allows them.
+- `arrow: true` only when the question turns on whether the reaction is reversible.
+- In Markdown, write chemistry as `$\ce{…}$`.
+
+## Written answers
+
+- **Chemistry: at least 45% of a skill's questions are written** (rubric-marked), and at least 60% in skills that are mostly explanation (bonding, trends, equilibrium shifts, collision theory, acid strength, properties of materials). The exam is mostly explanation, so this is well above the maths courses.
+- **Physics: about the same share as Methods and Specialist outside Geometry**, 15 to 25%.
+- **Stoichiometry.** At least a third of the questions in a stoichiometry skill are full written calculations. Their rubric has one criterion for clear subjects (Clarity): every line names the quantity and the substance, n(NaOH) = cV = …. It has one for the mole ratio (Reasoning), one for the final value with its unit and figures (Precision), and the rest for the steps (Calculation).
+- **Explanations.** The rubric has at least one Precision criterion that names the exact terms needed (for example "electrostatic attraction between cations and delocalized electrons"), and separate Reasoning criteria for the cause and for the link to the effect. An answer in vague words must lose points.
+- Every solution is set out as a full-score answer: subjects on every line in Chemistry; the relationship first, then values, and a direction for a vector, in Physics.
+
+## Tiers
+
+The scale is the exam's, as in every course (SPEC §4). Tier 3 is a typical ATAR exam question in that subject, Tier 4 the hardest part of one, and Tier 5 beyond it: an unfamiliar setting or two ideas that have to be joined. Tier 5 never needs content outside the course.
+
+| Tier | Chemistry | Physics |
+|---|---|---|
+| 1 | One fact, definition or formula; one-step n = m/M | One relationship, one step |
+| 2 | A routine equation; two-step calculation; state and link one cause | Two or three steps, no choice of method |
+| 3 | Mass to mass through an equation; explain a trend with cause and effect | Choose the relationship; resolve a vector, then use it |
+| 4 | Limiting reagent with purity or a gas; back titration; explain a result that looks wrong | Stages or connected objects; a graph that has to be made linear first |
+| 5 | Unknowns found from two pieces of data; compare competing explanations of new data | An unfamiliar system that needs two sections joined |
+
+Section Challenges in science take the same shape as the others. Practical and data questions (uncertainty, controlled variables, graphs, validity) belong in the skill they are about: about 1 question in 8.

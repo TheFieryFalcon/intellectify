@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { checkAnswer, evaluate, parseLatex } from "@intellectify/checker";
+import { atSigFigs, checkAnswer, evaluate, imbalance, organicSaltMetalFirst, parseChemEquation, parseChemFormula, parseLatex, readUnit } from "@intellectify/checker";
 import { dateOfDay, parseTermWeek, SKILL_SIZE, terms as ruleTerms, tierOf, type SchoolYear, type SkillSize } from "@intellectify/engine";
 import { z } from "zod";
 import { fillTemplate, wordParams, type WordLists, type WordPicks } from "./template.js";
@@ -290,7 +290,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           else if (!(c.dimension in q.responseSkills)) errors.push(`${where}: rubric dimension ${c.dimension} isn't in responseSkills`);
         }
         if (q.skills.secondary.length && !("synthesis" in q.responseSkills)) errors.push(`${where}: cross-skill questions exercise synthesis`);
-        if (q.parts.some((p) => p.answer && p.answer.type !== "mcq" && p.answer.type !== "multi-select") && !("calculation" in q.responseSkills))
+        if (q.parts.some((p) => p.answer && !["mcq", "multi-select", "formula", "chemical-equation"].includes(p.answer.type)) && !("calculation" in q.responseSkills))
           errors.push(`${where}: a computed answer exercises calculation`);
         // Every question has a readable title, in title case, that says what it's about (SPEC §16.3a).
         if (!q.title) errors.push(`${where}: needs a title`);
@@ -330,6 +330,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
               errors.push(`${where} part ${p.id}: rounding ${p.answer.rounding} is for decimals, so it can't go with sigFigs or the exact form`);
             if (p.answer.type === "numeric" && p.answer.places !== undefined && (p.answer.rounding === "money" || p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
               errors.push(`${where} part ${p.id}: places can't go with money, sigFigs or the exact form`);
+            errors.push(...scienceErrors(p.answer, `${filled.stem} ${p.prompt ?? ""}`).map((e) => `${where} part ${p.id}: ${e}`));
             const keyLatex = keyAsLatex(p.answer);
             try {
               const v = checkAnswer(p.answer, keyLatex);
@@ -487,6 +488,9 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
     if (!dots) errors.push(`${e.skill}: ${e.course} has no current version ${e.version}`);
     else for (const d of e.dotPoints) if (!dots.has(d)) errors.push(`${e.skill}: ${e.course} ${e.version} has no dot point ${d}`);
   }
+  // A link to a tutorial that doesn't exist breaks the web build (SPEC §3.1).
+  const tutorialSkills = new Set(bundles.flatMap((b) => b.tutorials.map((t) => `${b.course.id}/${t.skill}`)));
+  for (const b of bundles) for (const t of b.tutorials) for (const e of deadTutorialLinks(t.markdown, tutorialSkills)) errors.push(`${t.skill}: ${e}`);
   // Course lists follow each course's `order` (SPEC §2.2), not folder names.
   bundles.sort((a, b) => a.course.order - b.course.order || a.course.id.localeCompare(b.course.id));
   const achievements = loadAchievements(contentDir, errors);
@@ -495,11 +499,53 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
   return { bundles, achievements, economy, words, errors, warnings };
 }
 
+/** Links like (/methods/learn/<skill>) whose tutorial isn't written. `known`: "course/skill" for every tutorial. */
+export function deadTutorialLinks(markdown: string, known: Set<string>): string[] {
+  return [...markdown.matchAll(/\]\(\/([a-z]+)\/learn\/([a-z0-9.-]+)/g)].filter((m) => !known.has(`${m[1]}/${m[2]}`)).map((m) => `links to a tutorial that isn't written: ${m[2]}`);
+}
+
+/** What a science answer spec needs beyond the schema (SPEC §9.2). */
+function scienceErrors(spec: Exclude<QuestionT["parts"][number]["answer"], undefined>, asked: string): string[] {
+  const out: string[] = [];
+  if (spec.type === "numeric") {
+    const says = /appropriate number of significant figures/i.test(asked);
+    if (spec.workOutSigFigs && spec.sigFigs === undefined) out.push("workOutSigFigs needs sigFigs");
+    if (spec.workOutSigFigs && !says) out.push('workOutSigFigs needs "to the appropriate number of significant figures" in the question');
+    if (spec.anyUnit && (!spec.unit || !readUnit(spec.unit).length)) out.push(`anyUnit needs a unit the checker can convert${spec.unit ? `, not ${spec.unit}` : ""}`);
+    if (spec.sigFigs === undefined && Math.abs(evaluate(parseLatex(String(spec.key))).re) < 1e-6 && evaluate(parseLatex(String(spec.key))).re !== 0) out.push("a key this small needs sigFigs");
+    if (spec.anyUnit && spec.sigFigs === undefined && spec.tolerance === undefined) out.push("anyUnit needs sigFigs or a tolerance");
+  }
+  const metalLast = "an organic salt is written with its metal last, such as CH3COONa";
+  if (spec.type === "formula") {
+    try {
+      if ([spec.key, ...(spec.accept ?? [])].some((f) => organicSaltMetalFirst(parseChemFormula(f)))) out.push(metalLast);
+    } catch (err) {
+      out.push(`can't read the key: ${(err as Error).message}`);
+    }
+  }
+  if (spec.type === "chemical-equation") {
+    try {
+      const eq = parseChemEquation(spec.key);
+      const off = imbalance(eq);
+      if (off.length) out.push(`the key isn't balanced: ${off.join(", ")}`);
+      if (spec.states && [...eq.left, ...eq.right].some((s) => !s.electron && !s.state)) out.push("states: the key needs a state symbol on every species");
+      if ([...eq.left, ...eq.right].some(organicSaltMetalFirst)) out.push(metalLast);
+      const all = [...eq.left, ...eq.right].map((s) => s.n);
+      if (all.every((n) => n[1] === 1) && all.reduce((g, n) => gcd(g, n[0]), 0) !== 1) out.push("the key isn't in the lowest whole numbers");
+    } catch (err) {
+      out.push(`can't read the key: ${(err as Error).message}`);
+    }
+  }
+  return out;
+}
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
 /** LaTeX that should satisfy a spec: its own key, rendered as a student would type it. */
 function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefined>): string {
   switch (spec.type) {
     case "numeric":
     {
+      if (spec.sigFigs !== undefined) return `${atSigFigs(evaluate(parseLatex(String(spec.key))).re, spec.sigFigs)}${spec.unit ? `\\,\\mathrm{${spec.unit}}` : ""}`;
       const value = spec.rounding === "money" ? evaluate(parseLatex(String(spec.key))).re.toFixed(2) : String(spec.key);
       return spec.unit ? `${value}\\,\\mathrm{${spec.unit}}` : value;
     }
@@ -515,6 +561,8 @@ function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefine
       return spec.key.join(",");
     case "interval":
     case "complex":
+    case "formula":
+    case "chemical-equation":
       return spec.key;
     case "features":
       return spec.features.map((f) => (f.key.length ? f.key.join(",") : "none")).join("\n");

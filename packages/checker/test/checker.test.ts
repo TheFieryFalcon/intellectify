@@ -100,6 +100,8 @@ describe("numeric", () => {
     expect(ok({ type: "numeric", key: "2\\pi", unit: "m" }, "2\\pi m")).toBe(true);
     expect(ok({ type: "numeric", key: "\\frac{\\pi}{6}", unit: "rad" }, "\\frac{\\pi}{6}\\text{rad}")).toBe(true);
     expect(ok({ type: "numeric", key: 60, unit: "km/h" }, "60\\frac{km}{h}")).toBe(true);
+    // The number e to a power isn't a unit.
+    expect(ok({ type: "numeric", key: "40+60e^{-2}", unit: "L", form: ["exact"] }, "40+60e^{-2}L")).toBe(true);
     expect(ok({ type: "numeric", key: 60, unit: "km/h" }, "60\\,\\mathrm{km\\,h^{-1}}")).toBe(true);
     expect(ok({ type: "numeric", key: 30, unit: "°" }, "30^{\\circ}")).toBe(true);
     expect(ok({ type: "numeric", key: 12, unit: "h" }, "12\\text{ hours}")).toBe(true);

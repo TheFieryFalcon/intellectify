@@ -87,6 +87,10 @@ export const AnswerSpec = z.discriminatedUnion("type", [
     rounding: z.enum(["probability", "regression", "money"]).optional(),
     places: z.number().int().min(0).max(10).optional(),
     unit: z.string().min(1).optional(),
+    /** Science: any equivalent unit counts, and scientific notation is read. */
+    anyUnit: z.boolean().optional(),
+    /** The student works out how many significant figures from the data ("to the appropriate number of significant figures"). */
+    workOutSigFigs: z.boolean().optional(),
     ...common,
   }),
   z.object({ type: z.literal("expression"), key: z.string(), vars, samples: z.number().int().positive().optional(), upToConstant: z.boolean().optional(), ...common }),
@@ -106,6 +110,9 @@ export const AnswerSpec = z.discriminatedUnion("type", [
       .array(z.object({ id: z.string(), label: z.string(), element, key: z.array(z.string()), vars, tolerance: z.number().positive().optional() }))
       .min(1),
   }),
+  /** Chemistry, typed as text (SPEC §7.1): a formula (Fe^3+, CuSO4·5H2O) or a balanced equation. */
+  z.object({ type: z.literal("formula"), key: z.string(), accept: z.array(z.string()).optional() }),
+  z.object({ type: z.literal("chemical-equation"), key: z.string(), states: z.boolean().optional(), arrow: z.boolean().optional() }),
   z.object({ type: z.literal("mcq"), key: z.string() }),
   z.object({ type: z.literal("multi-select"), key: z.array(z.string()).min(1) }),
 ]);

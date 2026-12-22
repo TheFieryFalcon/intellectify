@@ -7,12 +7,18 @@
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkAnswer, type AnswerSpec } from "@intellectify/checker";
+import { checkAnswer, evaluate, parseLatex, type AnswerSpec } from "@intellectify/checker";
 import type { BuildResult } from "./build.js";
 import type { QuestionT } from "./schema.js";
 import { fillTemplate } from "./template.js";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+/** A key with `sigFigs` is written to at least one more figure than asked: within a twentieth of the last figure asked for. */
+function keySlack(key: string, sigFigs: number): number {
+  const k = Math.abs(evaluate(parseLatex(key)).re) || 1;
+  return (0.05 * 10 ** (Math.floor(Math.log10(k) + 1e-12) - sigFigs + 1)) / k;
+}
 
 /** Every question in the built bundles, practice and review pools alike, by ID. */
 export function questionsById(bundles: BuildResult["bundles"]): Map<string, QuestionT> {
@@ -74,6 +80,13 @@ export function verifyQuestions(
     else if (line.kind === "list") given = spec.type === "vector" ? `\\left(${(line.value as string[]).join(",")}\\right)` : (line.value as string[]).join(spec.type === "features" ? "\n" : ",");
     else given = String(line.value);
     try {
+      // Measured quantities are compared by size: two tiny numbers aren't equal just because both are near 0.
+      if (part.answer.type === "numeric" && part.answer.sigFigs !== undefined) {
+        const key = String(part.answer.key);
+        const [k, s] = [evaluate(parseLatex(key)).re, evaluate(parseLatex(String(line.value))).re];
+        if (Math.abs(s - k) > keySlack(key, part.answer.sigFigs) * Math.abs(k)) errors.push(`${where} part ${part.id}: SymPy says ${s}, but the key is ${key}. Give the key to at least one more figure than the answer needs`);
+        continue;
+      }
       const verdict = checkAnswer(spec, given);
       if (!verdict.correct) errors.push(`${where} part ${part.id}: SymPy says ${JSON.stringify(given)}, which doesn't match the key ${JSON.stringify("key" in part.answer ? part.answer.key : part.answer.features.map((f) => f.key))} (${verdict.message})`);
     } catch (err) {
@@ -84,10 +97,12 @@ export function verifyQuestions(
   // Every auto-marked part of every question with verify code must be covered, for every variant.
   for (const q of byId.values()) {
     if (only && !only.has(q.id)) continue;
-    const autoParts = q.parts.filter((p) => p.answer).map((p) => p.id);
+    // Formulas and equations are checked by the build itself (balance, charge, states).
+    const byBuild = (p: { answer?: { type: string } }) => p.answer?.type === "formula" || p.answer?.type === "chemical-equation";
+    const autoParts = q.parts.filter((p) => p.answer && !byBuild(p)).map((p) => p.id);
     if (!q.verify) {
       // Every computed answer must be machine-checked (SPEC §11.2).
-      if (autoParts.length && q.parts.some((p) => p.answer && p.answer.type !== "mcq" && p.answer.type !== "multi-select")) errors.push(`${q.id}: computed answers need verify code`);
+      if (autoParts.length && q.parts.some((p) => p.answer && !byBuild(p) && p.answer.type !== "mcq" && p.answer.type !== "multi-select")) errors.push(`${q.id}: computed answers need verify code`);
       continue;
     }
     const variants = q.variants?.length ? q.variants.map((_, i) => `${q.id} variant ${i}`) : [q.id];
