@@ -83,7 +83,7 @@ $$\frac{d}{dx}(\sin x) = \cos x \qquad \text{and} \qquad \frac{d}{dx}(\cos x) = 
 
 The minus sign makes sense: just after $x = 0$, $\cos x$ is falling while $\sin x$ is positive.
 
-**Changing the period.** The graph of $y = \sin 3x$ is the graph of $y = \sin x$ squashed to a third of its width. Heights stay the same but horizontal distances are divided by 3, so every gradient is multiplied by 3. The same happens with any constant $k$:
+**Changing the period.** The graph of $y = \sin 3x$ is the graph of $y = \sin x$ dilated horizontally by a factor of $\dfrac{1}{3}$. Heights stay the same but horizontal distances are divided by 3, so every gradient is multiplied by 3. The same happens with any constant $k$:
 $$\frac{d}{dx}(\sin kx) = k\cos kx \qquad \text{and} \qquad \frac{d}{dx}(\cos kx) = -k\sin kx.$$
 
 **Why radians.** An angle of $x$ degrees is $\dfrac{\pi x}{180}$ radians. So in degrees the sine graph is $y = \sin\left(\dfrac{\pi}{180}x\right)$, and its derivative has an extra factor of $\dfrac{\pi}{180}$. Radians are the measure for which that factor is 1.
