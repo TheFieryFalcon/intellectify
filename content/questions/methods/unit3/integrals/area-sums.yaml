@@ -1,0 +1,568 @@
+# Area as a limit of sums (3.2.10–3.2.11): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.area-sums.four-rectangles
+  title: "Adding Up Four Rectangles"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Rectangles under a curve"
+  rating: 1190
+  responseSkills: { calculation: 1140 }
+  variants:
+    - { F: 'x**2 + 3', f: 'x^2 + 3', a: 1, b: 5, w: 1, e: left, p: '1, 2, 3 and 4', h: '4 + 7 + 12 + 19', s: 42, k: 42 }
+    - { F: '20 - x**2', f: '20 - x^2', a: 0, b: 4, w: 1, e: right, p: '1, 2, 3 and 4', h: '19 + 16 + 11 + 4', s: 50, k: 50 }
+    - { F: 'x**2 + x', f: 'x^2 + x', a: 0, b: 8, w: 2, e: right, p: '2, 4, 6 and 8', h: '6 + 20 + 42 + 72', s: 140, k: 280 }
+    - { F: '2**x', f: '2^x', a: 0, b: 2, w: '1/2', W: '0.5', e: left, p: '0, 0.5, 1 and 1.5', h: '1 + \sqrt{2} + 2 + 2\sqrt{2}', s: '3 + 3\sqrt{2}', k: '\frac{3 + 3\sqrt{2}}{2}' }
+  stem: |
+    Estimate the area under $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$ with 4 rectangles of equal width. Take each height at the {{e}} end of its strip.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Each strip is $\dfrac{ {{b}} - {{a}} }{4}$ wide, and the {{e}} ends have $x$-values {{p}}.
+
+    The heights add to ${{h}} = {{s}}$. Multiply by the width to get ${{k}}$.
+  verify: |
+    def answers(F, a, b, e, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        w = Rational(b - a, 4)
+        o = 0 if e == "left" else 1
+        return {"a": simplify(sum(f.subs(x, a + (i + o)*w) for i in range(4))*w)}
+
+- id: meth.integrals.area-sums.under-or-over
+  title: "Too Low or Too High?"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1130
+  responseSkills: { reasoning: 1120 }
+  variants:
+    - { F: 'exp(x)', f: 'e^x', d: rising, e: left, k: u, w: lowest }
+    - { F: 'exp(-x)', f: 'e^{-x}', d: falling, e: left, k: o, w: highest }
+    - { F: 'x**3', f: 'x^3', d: rising, e: right, k: o, w: highest }
+    - { F: '9 - x**2', f: '9 - x^2', d: falling, e: right, k: u, w: lowest }
+  stem: |
+    The area under $y = {{f}}$ from $x = 0$ to $x = 3$ is estimated with 6 rectangles of equal width. Each height is taken at the {{e}} end of its strip. Which is true?
+  parts:
+    - id: a
+      options:
+        - { id: u, text: "The estimate is less than the area" }
+        - { id: o, text: "The estimate is greater than the area" }
+        - { id: s, text: "The estimate is equal to the area" }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    The curve is {{d}} from $x = 0$ to $x = 3$. So the {{e}} end of each strip is where the curve is {{w}}. That decides whether each rectangle is completely under the curve or sticks out above it.
+  verify: |
+    def answers(F, e, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        o = 0 if e == "left" else 1
+        s = sum(f.subs(x, Rational(i + o, 2)) for i in range(6))/2
+        return {"a": "u" if N(s) < N(integrate(f, (x, 0, 3))) else "o"}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.area-sums.braking-car
+  title: "Bounds on a Braking Distance"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1330
+  responseSkills: { calculation: 1280, reading: 1320 }
+  variants:
+    - { v0: 28, v1: 21, v2: 13, v3: 6, v4: 0, w: '0.5', a: 20, b: 34, L: 40, U: 68 }
+    - { v0: 30, v1: 24, v2: 17, v3: 9, v4: 0, w: '0.6', a: 30, b: 48, L: 50, U: 80 }
+    - { v0: 24, v1: 19, v2: 14, v3: 7, v4: 0, w: '0.4', a: 16, b: '25.6', L: 40, U: 64 }
+  stem: |
+    A car's speed goes down all the time while it brakes. It is recorded every {{w}} seconds.
+
+    | Reading | 1st | 2nd | 3rd | 4th | 5th |
+    |---|---|---|---|---|---|
+    | Speed (m/s) | {{v0}} | {{v1}} | {{v2}} | {{v3}} | {{v4}} |
+
+    Between what two distances must the car have traveled from the 1st reading to the 5th? Use all of the readings to make the two distances as close as you can.
+  parts:
+    - id: a
+      prompt: Least possible distance, in meters
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Greatest possible distance, in meters
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    There are 4 intervals of {{w}} seconds. The speed is going down, so in each interval the lowest speed is at the end and the highest is at the start.
+
+    **(a)** With the speeds at the ends: $({{v1}} + {{v2}} + {{v3}} + {{v4}}) \times {{w}} = {{L}} \times {{w}} = {{a}}$ m.
+
+    **(b)** With the speeds at the starts: $({{v0}} + {{v1}} + {{v2}} + {{v3}}) \times {{w}} = {{U}} \times {{w}} = {{b}}$ m.
+  verify: |
+    def answers(v0, v1, v2, v3, v4, w, **rest):
+        w = Rational(w)
+        v = [v0, v1, v2, v3, v4]
+        return {"a": sum(min(p, q) for p, q in zip(v, v[1:]))*w, "b": sum(max(p, q) for p, q in zip(v, v[1:]))*w}
+
+- id: meth.integrals.area-sums.average-of-two-estimates
+  title: "Averaging Two Estimates of an Area"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Improving the estimate"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { F: 'x**2', f: 'x^2', a: 0, b: 3, w: '0.5', l: '0 + 0.25 + 1 + 2.25 + 4 + 6.25', L: '6.875', r: '0.25 + 1 + 2.25 + 4 + 6.25 + 9', R: '11.375', k: '9.125' }
+    - { F: '6*x - x**2', f: '6x - x^2', a: 0, b: 3, w: '0.5', l: '0 + 2.75 + 5 + 6.75 + 8 + 8.75', L: '15.625', r: '2.75 + 5 + 6.75 + 8 + 8.75 + 9', R: '20.125', k: '17.875' }
+    - { F: 'x**2 + 2*x', f: 'x^2 + 2x', a: 0, b: 6, w: '1', l: '0 + 3 + 8 + 15 + 24 + 35', L: '85', r: '3 + 8 + 15 + 24 + 35 + 48', R: '133', k: '109' }
+  stem: |
+    The area under $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$ is estimated with 6 strips of equal width. Find the underestimate and the overestimate that rectangles give, and take their average.
+  parts:
+    - id: a
+      prompt: Average
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The strips are ${{w}}$ wide, and the curve is rising on this interval.
+
+    Left ends give the underestimate: $({{l}}) \times {{w}} = {{L}}$.
+
+    Right ends give the overestimate: $({{r}}) \times {{w}} = {{R}}$.
+
+    The average is $\dfrac{ {{L}} + {{R}} }{2} = {{k}}$.
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        w = Rational(b - a, 6)
+        v = [f.subs(x, a + i*w) for i in range(7)]
+        lo = sum(min(p, q) for p, q in zip(v, v[1:]))*w
+        hi = sum(max(p, q) for p, q in zip(v, v[1:]))*w
+        return {"a": (lo + hi)/2}
+
+- id: meth.integrals.area-sums.limit-to-integral
+  title: "Writing a Limit of Sums as an Integral"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1340
+  responseSkills: { reading: 1330 }
+  variants:
+    - { s: '\sum_i \left(3x_i + e^{x_i}\right)\delta x', a: 2, b: 7, i: '3x + e^x' }
+    - { s: '\sum_i \sqrt{x_i^3 + 1}\,\delta x', a: 0, b: 4, i: '\sqrt{x^3 + 1}' }
+    - { s: '\sum_i x_i\sin(x_i)\,\delta x', a: 1, b: 3, i: 'x\sin x' }
+  stem: |
+    The interval ${{a}} \le x \le {{b}}$ is split into strips of width $\delta x$, and $x_i$ is a point in strip number $i$. Which is equal to $\displaystyle\lim_{\delta x \to 0}{{s}}$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$\\displaystyle\\int_{ {{a}} }^{ {{b}} } {{i}}\\,dx$" }
+        - { id: b, text: "$\\displaystyle\\int {{i}}\\,dx$" }
+        - { id: c, text: "$\\displaystyle\\int_0^i {{i}}\\,dx$" }
+        - { id: d, text: "$\\displaystyle\\int_{ {{b}} }^{ {{a}} } {{i}}\\,dx$" }
+      answer: { type: mcq, key: a }
+  solution: |
+    A limit of sums of rectangles like this is a definite integral. The heights come from the function ${{i}}$, and the strips go from $x = {{a}}$ to $x = {{b}}$, so these are the limits of integration:
+    $$\int_{ {{a}} }^{ {{b}} } {{i}}\,dx.$$
+
+    The letter $i$ only counts the strips, so it doesn't appear in the integral. The indefinite integral is a set of functions, not a number.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.area-sums.formula-for-n-strips
+  title: "An Area From n Strips"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { b: 3, w: '\frac{3}{n}', c: 27, h: '\frac{9i^2}{n^2}', h1: '\left(\frac{3i}{n}\right)^2', r: '\frac{9(n + 1)(2n + 1)}{2n^2}', e: '9 + \frac{27}{2n} + \frac{9}{2n^2}', k: 9 }
+    - { b: 6, w: '\frac{6}{n}', c: 216, h: '\frac{36i^2}{n^2}', h1: '\left(\frac{6i}{n}\right)^2', r: '\frac{36(n + 1)(2n + 1)}{n^2}', e: '72 + \frac{108}{n} + \frac{36}{n^2}', k: 72 }
+    - { b: 1, w: '\frac{1}{n}', c: 1, h: '\frac{i^2}{n^2}', h1: '\left(\frac{i}{n}\right)^2', r: '\frac{(n + 1)(2n + 1)}{6n^2}', e: '\frac{1}{3} + \frac{1}{2n} + \frac{1}{6n^2}', k: '\frac{1}{3}' }
+  stem: |
+    The area under $y = x^2$ from $x = 0$ to $x = {{b}}$ is estimated with $n$ rectangles of equal width, with each height taken at the right end of its strip. You may use
+    $$1^2 + 2^2 + \cdots + n^2 = \frac{n(n + 1)(2n + 1)}{6}.$$
+  parts:
+    - id: a
+      prompt: Find the total area of the rectangles, $R_n$, in terms of $n$.
+      rating: 1470
+      answer: { type: expression, key: '{{r}}', vars: { n: { domain: [1, 9] } } }
+    - id: b
+      prompt: Find the exact area under the curve.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Each strip is ${{w}}$ wide. The right end of strip number $i$ is at $i$ times this, so the height there is ${{h1}} = {{h}}$. Adding all $n$ rectangles,
+    $$R_n = \frac{ {{c}} }{n^3}\left(1^2 + 2^2 + \cdots + n^2\right) = \frac{ {{c}} }{n^3} \times \frac{n(n + 1)(2n + 1)}{6} = {{r}}.$$
+
+    **(b)** Expand the top and divide each term by the bottom: $R_n = {{e}}$.
+
+    As $n$ grows, the terms with $n$ on the bottom approach 0. So the area is ${{k}}$.
+  verify: |
+    def answers(b, **rest):
+        n, i = symbols("n i", positive=True, integer=True)
+        w = Rational(b)/n
+        R = factor(summation((i*w)**2*w, (i, 1, n)))
+        return {"a": R, "b": limit(R, n, oo)}
+
+- id: meth.integrals.area-sums.how-many-strips
+  title: "How Many Strips Are Enough?"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Improving the estimate"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { F: 'x**3 + x', f: 'x^3 + x', a: 0, b: 2, l: 2, fa: 0, fb: 10, D: 20, E: '0.1', q: 200, k: 201 }
+    - { F: 'sqrt(x)', f: '\sqrt{x}', a: 4, b: 9, l: 5, fa: 2, fb: 3, D: 5, E: '0.02', q: 250, k: 251 }
+    - { F: 'x**2 + 5', f: 'x^2 + 5', a: 1, b: 4, l: 3, fa: 6, fb: 21, D: 45, E: '0.5', q: 90, k: 91 }
+  stem: |
+    The area under $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$ is estimated with $n$ rectangles of equal width, first with left ends and then with right ends. What is the smallest $n$ for which the two estimates differ by less than ${{E}}$?
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let the width be $w = \dfrac{ {{l}} }{n}$. The two estimates use almost the same heights. The left one uses the curve's heights at every dividing point except the last, and the right one uses them at every point except the first. When we subtract, all the shared heights cancel:
+    $$\text{right} - \text{left} = \left(f({{b}}) - f({{a}})\right) \times w = ({{fb}} - {{fa}}) \times \frac{ {{l}} }{n} = \frac{ {{D}} }{n}.$$
+
+    We need $\dfrac{ {{D}} }{n} < {{E}}$, so $n > \dfrac{ {{D}} }{ {{E}} } = {{q}}$. The smallest whole number is ${{k}}$.
+  verify: |
+    def answers(F, a, b, E, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        d = (f.subs(x, b) - f.subs(x, a))*(b - a)
+        n = 1
+        while not d/n < Rational(E):
+            n += 1
+        return {"a": n}
+
+- id: meth.integrals.area-sums.concave-average
+  title: "Is the Average Still Too High?"
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Improving the estimate"
+  rating: 1470
+  responseSkills: { reasoning: 1460, synthesis: 1470 }
+  variants:
+    - { F: 'exp(x)', f: 'e^x', a: 0, b: 2, d: 'e^x', c: 'concave up', p: above, k: o, r: greater }
+    - { F: 'sqrt(x)', f: '\sqrt{x}', a: 1, b: 5, d: '-\frac{1}{4}x^{-\frac{3}{2}}', c: 'concave down', p: below, k: u, r: less }
+    - { F: '8/x', f: '\frac{8}{x}', a: 1, b: 3, d: '\frac{16}{x^3}', c: 'concave up', p: above, k: o, r: greater }
+  stem: |
+    The area under $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$ is estimated with some rectangles of equal width, once with left ends and once with right ends. The two estimates are then averaged. How does the average compare with the true area?
+  parts:
+    - id: a
+      options:
+        - { id: o, text: "It is greater than the area, however many strips are used" }
+        - { id: u, text: "It is less than the area, however many strips are used" }
+        - { id: e, text: "It is exactly equal to the area" }
+        - { id: d, text: "It depends on the number of strips" }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    Look at one strip. If the heights at its ends are $p$ and $q$ and its width is $w$, the average of the two rectangles is $\dfrac{p + q}{2}w$. That is the area of a trapezium, whose sloping top joins the two points on the curve.
+
+    The second derivative is ${{d}}$, so the curve is {{c}} on this interval. So the straight line joining two points of the curve is {{p}} the curve between them.
+
+    So in every strip the trapezium is {{r}} than the area under the curve, and so is the total, however many strips there are.
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        A = N(integrate(f, (x, a, b)))
+        s = set()
+        for n in (1, 2, 5, 20):
+            w = Rational(b - a, n)
+            v = [N(f.subs(x, a + i*w)) for i in range(n + 1)]
+            s.add("o" if sum((p + q)/2 for p, q in zip(v, v[1:]))*w > A else "u")
+        assert len(s) == 1
+        return {"a": s.pop()}
+
+- id: meth.integrals.area-sums.read-the-error
+  title: "How Fast an Estimate Closes In"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { a: 12, p: 8, q: 0, t: '\frac{12n + 8}{n}', e: '12 + \frac{8}{n}', E: '\frac{8}{n}', d: '0.05', k: 160 }
+    - { a: 5, p: 3, q: 0, t: '\frac{5n - 3}{n}', e: '5 - \frac{3}{n}', E: '\frac{3}{n}', d: '0.02', k: 150 }
+    - { a: 7, p: 9, q: 0, t: '\frac{14n + 9}{2n}', e: '7 + \frac{9}{2n}', E: '\frac{9}{2n}', d: '0.01', k: 450 }
+  stem: |
+    With $n$ rectangles, an estimate of the area under a curve is
+    $$A_n = {{t}}.$$
+  parts:
+    - id: a
+      prompt: Find the exact area under the curve.
+      rating: 1380
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: For what value of $n$ is the error in the estimate exactly ${{d}}$?
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Divide each term on top by the bottom: $A_n = {{e}}$. As $n$ grows, the second term approaches 0, so the area is ${{a}}$.
+
+    **(b)** The size of the error is the second term: ${{E}} = {{d}}$. So $n = {{k}}$.
+  verify: |
+    def answers(t, d, **rest):
+        n = symbols("n", positive=True)
+        A = {r"\frac{12n + 8}{n}": (12*n + 8)/n, r"\frac{5n - 3}{n}": (5*n - 3)/n, r"\frac{14n + 9}{2n}": (14*n + 9)/(2*n)}[t]
+        L = limit(A, n, oo)
+        s = [r for r in solve(A - L - Rational(d), n) + solve(L - A - Rational(d), n) if r > 0]
+        return {"a": L, "b": s[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.area-sums.rise-and-fall-bounds
+  title: "The Best Bounds for a Curve That Turns"
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.differentiation.curve-sketching] }
+  subsection: "Overestimates and underestimates"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { F: '9 + 5*x - x**2', f: '9 + 5x - x^2', a: 0, b: 4, m: '2.5', M: '15.25', h: '9, 13, 15, 15 and 13', lo: '9 + 13 + 15 + 13', L: 50, hi: '13 + 15 + 15.25 + 15', U: '58.25', s: third }
+    - { F: '4 + 3*x - x**2', f: '4 + 3x - x^2', a: 0, b: 4, m: '1.5', M: '6.25', h: '4, 6, 6, 4 and 0', lo: '4 + 6 + 4 + 0', L: 14, hi: '6 + 6.25 + 6 + 4', U: '22.25', s: second }
+    - { F: '10 + 7*x - x**2', f: '10 + 7x - x^2', a: 1, b: 5, m: '3.5', M: '22.25', h: '16, 20, 22, 22 and 20', lo: '16 + 20 + 22 + 20', L: 78, hi: '20 + 22 + 22.25 + 22', U: '86.25', s: third }
+  stem: |
+    The region under $y = {{f}}$ from $x = {{a}}$ to $x = {{b}}$ is split into 4 strips of equal width. Rectangles are drawn on the strips to give the greatest possible underestimate and the least possible overestimate of the area.
+  parts:
+    - id: a
+      prompt: Find the underestimate.
+      rating: 1500
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: Find the overestimate.
+      rating: 1560
+      answer: { type: numeric, key: '{{U}}' }
+  solution: |
+    The strips are 1 wide. At the dividing points, the heights are {{h}}.
+
+    The derivative is 0 at $x = {{m}}$, so the curve has its highest point there, with height ${{M}}$. It rises before this and falls after it. This point is *inside* the {{s}} strip.
+
+    **(a)** For the greatest rectangle that fits under the curve in each strip, use the lowest height in the strip. On this curve that is always at one end of the strip:
+    $${{lo}} = {{L}}.$$
+
+    **(b)** For the smallest rectangle that covers the curve, use the highest height in each strip. In the {{s}} strip that isn't at either end. It is the highest point of the curve, ${{M}}$:
+    $${{hi}} = {{U}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        t = solve(diff(f, x), x)
+        lo = hi = 0
+        for p in range(a, b):
+            v = [f.subs(x, p), f.subs(x, p + 1)] + [f.subs(x, r) for r in t if p < r < p + 1]
+            lo, hi = lo + min(v), hi + max(v)
+        return {"a": lo, "b": hi}
+
+- id: meth.integrals.area-sums.limit-that-is-a-circle
+  title: "A Limit of Sums That Hides a Circle"
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.functions.circles] }
+  subsection: "The definite integral as a limit"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1620 }
+  variants:
+    - { r: 1, r2: 1, c: '\frac{1}{n}', t: '\sqrt{1 - \left(\frac{1}{n}\right)^2} + \sqrt{1 - \left(\frac{2}{n}\right)^2} + \cdots + \sqrt{1 - \left(\frac{n}{n}\right)^2}', f: '\sqrt{1 - x^2}', C: 'x^2 + y^2 = 1', k: '\frac{\pi}{4}' }
+    - { r: 2, r2: 4, c: '\frac{2}{n}', t: '\sqrt{4 - \left(\frac{2}{n}\right)^2} + \sqrt{4 - \left(\frac{4}{n}\right)^2} + \cdots + \sqrt{4 - \left(\frac{2n}{n}\right)^2}', f: '\sqrt{4 - x^2}', C: 'x^2 + y^2 = 4', k: '\pi' }
+    - { r: 6, r2: 36, c: '\frac{6}{n}', t: '\sqrt{36 - \left(\frac{6}{n}\right)^2} + \sqrt{36 - \left(\frac{12}{n}\right)^2} + \cdots + \sqrt{36 - \left(\frac{6n}{n}\right)^2}', f: '\sqrt{36 - x^2}', C: 'x^2 + y^2 = 36', k: '9\pi' }
+  stem: |
+    Find the exact value that this approaches as $n \to \infty$:
+    $${{c}}\left({{t}}\right).$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The $n$ terms in the bracket are values of the function ${{f}}$, at the points ${{c}}$, $2 \times {{c}}$ and so on up to $x = {{r}}$. Each is multiplied by ${{c}}$, which is the distance between these points.
+
+    So this is a sum of $n$ rectangles of equal width under $y = {{f}}$ from $x = 0$ to $x = {{r}}$, with heights at the right ends. As $n \to \infty$ it approaches the area under the curve.
+
+    Squaring $y = {{f}}$ gives ${{C}}$. So the curve is part of a circle of radius ${{r}}$, and for $0 \le x \le {{r}}$ and $y \ge 0$ the region is a quarter of the circle. Its area is
+    $$\frac{1}{4} \times \pi \times {{r}}^2 = {{k}}.$$
+  verify: |
+    def answers(r, **rest):
+        import math
+        n = 200000
+        s = r/n*sum(math.sqrt(max(r*r - (r*i/n)**2, 0)) for i in range(1, n + 1))
+        k = pi*Rational(r)**2/4
+        assert abs(s - float(k)) < 1e-3
+        return {"a": k}
+
+- id: meth.integrals.area-sums.sum-of-cubes-limit
+  title: "Finding a Limit From an Area"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { p: 3, A: '\frac{1}{4}', t: '\frac{1^3 + 2^3 + \cdots + n^3}{n^4}', w: '\frac{1}{n}\left(\left(\frac{1}{n}\right)^3 + \left(\frac{2}{n}\right)^3 + \cdots + \left(\frac{n}{n}\right)^3\right)', c: 'x^3', m: '1', k: '\frac{1}{4}' }
+    - { p: 4, A: '\frac{1}{5}', t: '\frac{2^4 + 4^4 + 6^4 + \cdots + (2n)^4}{n^5}', w: '\frac{2^4}{n}\left(\left(\frac{1}{n}\right)^4 + \left(\frac{2}{n}\right)^4 + \cdots + \left(\frac{n}{n}\right)^4\right)', c: 'x^4', m: '16', k: '\frac{16}{5}' }
+    - { p: '1/2', A: '\frac{2}{3}', t: '\frac{\sqrt{1} + \sqrt{2} + \cdots + \sqrt{n}}{n\sqrt{n}}', w: '\frac{1}{n}\left(\sqrt{\frac{1}{n}} + \sqrt{\frac{2}{n}} + \cdots + \sqrt{\frac{n}{n}}\right)', c: '\sqrt{x}', m: '1', k: '\frac{2}{3}' }
+  stem: |
+    The area under $y = {{c}}$ from $x = 0$ to $x = 1$ is ${{A}}$. Use this to find the exact value that
+    $${{t}}$$
+    approaches as $n \to \infty$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Try to see the expression as a sum of rectangles under $y = {{c}}$. With $n$ strips between 0 and 1, each has width $\dfrac{1}{n}$, and the right ends are at $\dfrac{1}{n}, \dfrac{2}{n}, \ldots, \dfrac{n}{n}$. So take out a factor of $\dfrac{1}{n}$ and share the other powers of $n$ among the terms:
+    $${{t}} = {{w}}.$$
+
+    Apart from any constant in front, this is the total area of the rectangles with heights at the right ends. As $n \to \infty$ that approaches ${{A}}$. Multiplying by the constant ${{m}}$ gives a limit of ${{k}}$.
+  verify: |
+    def answers(p, m, **rest):
+        p = Rational(p)
+        k = Rational(m)/(p + 1)
+        n = 100000
+        s = sum((i/n)**float(p) for i in range(1, n + 1))/n*float(Rational(m))
+        assert abs(s - float(k)) < 1e-3
+        return {"a": k}
+
+- id: meth.integrals.area-sums.sum-of-square-roots
+  title: "Trapping a Sum of Square Roots"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Rectangles under a curve"
+  rating: 1650
+  responseSkills: { reasoning: 1640, proof: 1640, clarity: 1600 }
+  stem: |
+    The area under $y = \sqrt{x}$ from $x = 0$ to $x = n$ is $\dfrac{2}{3}n\sqrt{n}$. Let $S = \sqrt{1} + \sqrt{2} + \sqrt{3} + \cdots + \sqrt{n}$, where $n$ is a positive integer.
+  parts:
+    - id: a
+      prompt: By drawing rectangles of width 1, prove that $\dfrac{2}{3}n\sqrt{n} < S < \dfrac{2}{3}n\sqrt{n} + \sqrt{n}$.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: right, description: "Identifies S as the total area of n rectangles of width 1 from x = 0 to x = n, with heights at the right ends", points: 1, dimension: reasoning }
+          - { id: lower, description: "Uses the fact that √x is increasing to show that S is greater than the area under the curve", points: 1, dimension: proof }
+          - { id: left, description: "Identifies the total of the rectangles with heights at the left ends as S − √n", points: 1, dimension: reasoning }
+          - { id: upper, description: "Shows that this is less than the area, and rearranges to the upper bound", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a diagram or a description of where the rectangles are", points: 1, dimension: clarity }
+  solution: |
+    Split the interval from $x = 0$ to $x = n$ into $n$ strips of width 1. The dividing points are $0, 1, 2, \ldots, n$. The curve $y = \sqrt{x}$ is rising all the way.
+
+    **Heights at the right ends.** The heights are $\sqrt{1}, \sqrt{2}, \ldots, \sqrt{n}$ and each width is 1, so the total area is $S$. The curve is rising, so the right end is the highest point of each strip. So the rectangles cover the region under the curve and more, and
+    $$S > \frac{2}{3}n\sqrt{n}.$$
+
+    **Heights at the left ends.** The heights are $\sqrt{0}, \sqrt{1}, \ldots, \sqrt{n - 1}$. This is the same list with $\sqrt{n}$ left out and a 0 put in, so the total area is $S - \sqrt{n}$. The left end is the lowest point of each strip, so these rectangles are inside the region, and
+    $$S - \sqrt{n} < \frac{2}{3}n\sqrt{n}, \qquad \text{so} \qquad S < \frac{2}{3}n\sqrt{n} + \sqrt{n}.$$
+
+    Together, $\dfrac{2}{3}n\sqrt{n} < S < \dfrac{2}{3}n\sqrt{n} + \sqrt{n}$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.area-sums.area-under-the-exponential
+  title: "The Area Under eˣ From a Geometric Series"
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.sequences.geometric-series, meth.further-differentiation.exponential-derivatives] }
+  subsection: "The definite integral as a limit"
+  rating: 1730
+  responseSkills: { calculation: 1680, reasoning: 1720, synthesis: 1740 }
+  variants:
+    - { b: 1, w: '\frac{1}{n}', e: 'e^{\frac{1}{n}}', l: 'e^{\frac{n - 1}{n}}', T: 'e', k: 'e - 1' }
+    - { b: 2, w: '\frac{2}{n}', e: 'e^{\frac{2}{n}}', l: 'e^{\frac{2(n - 1)}{n}}', T: 'e^2', k: 'e^2 - 1' }
+    - { b: 3, w: '\frac{3}{n}', e: 'e^{\frac{3}{n}}', l: 'e^{\frac{3(n - 1)}{n}}', T: 'e^3', k: 'e^3 - 1' }
+  stem: |
+    Find the exact area under $y = e^x$ from $x = 0$ to $x = {{b}}$, using only sums of rectangles and the limit
+    $$\lim_{h \to 0}\frac{e^h - 1}{h} = 1.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Use $n$ strips of width $h = {{w}}$ and heights at the left ends. The left ends are $0, h, 2h, \ldots, (n - 1)h$, so the total area is
+    $$L = h\left(1 + e^h + e^{2h} + \cdots + e^{(n - 1)h}\right).$$
+
+    Each term in the bracket is $e^h$ times the one before. So this is a geometric series with $n$ terms, first term 1 and common ratio $e^h$:
+    $$L = h \times \frac{\left(e^h\right)^n - 1}{e^h - 1} = h \times \frac{e^{nh} - 1}{e^h - 1}.$$
+
+    Now $nh = {{b}}$, so the top is ${{T}} - 1$, whatever $n$ is. Put the $h$ with the other factor:
+    $$L = \left({{T}} - 1\right) \times \frac{h}{e^h - 1}.$$
+
+    As $n \to \infty$, $h \to 0$. The fraction $\dfrac{h}{e^h - 1}$ is the reciprocal of the one in the given limit, so it approaches 1. So the area is ${{k}}$.
+  verify: |
+    def answers(b, **rest):
+        h = symbols("h", positive=True)
+        L = h*(exp(b) - 1)/(exp(h) - 1)
+        k = limit(L, h, 0)
+        import math
+        n = 100000
+        assert abs(sum(math.exp(b*i/n) for i in range(n))*b/n - float(k)) < 1e-2
+        return {"a": k}
+
+- id: meth.integrals.area-sums.middle-height-rectangles
+  title: "Why Rectangles With Middle Heights Come Out Low"
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Improving the estimate"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, synthesis: 1720 }
+  stem: |
+    A function $f$ is positive, and $f''(x) > 0$ for every $x$. You may use the fact that the graph of $f$ is above every one of its tangents, except at the point of contact. The area under the graph from $x = a$ to $x = b$ is estimated with rectangles of equal width.
+  parts:
+    - id: a
+      prompt: In one strip, of width $w$, the height of the rectangle is taken at the *middle* of the strip. Prove that the rectangle has the same area as the region under the tangent to the curve at the middle of the strip. (Assume that this tangent is above the $x$-axis across the strip.)
+      marks: 2
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: trapezium, description: "Recognizes the region under the tangent as a trapezium (or splits it into equal triangles above and below the top of the rectangle)", points: 1, dimension: reasoning }
+          - { id: equal, description: "Shows that its area is w times the height at the middle, because the average of the two end heights of a straight line is its height at the middle", points: 1, dimension: proof }
+    - id: b
+      prompt: The area is estimated with these middle rectangles, and also by averaging the left-end and right-end estimates. Prove that the true area is between the two estimates, however many strips are used.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: middle, description: "Uses part (a) and the tangent fact to show that the middle estimate is less than the area", points: 1, dimension: proof }
+          - { id: average, description: "Shows that the averaged estimate is made of trapeziums whose tops join points on the curve", points: 1, dimension: reasoning }
+          - { id: above, description: "Explains why each chord is above the curve between its ends, so that the averaged estimate is greater than the area", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the middle of the strip be at $x = m$ and the gradient of the tangent there be $g$. At the ends of the strip, $x = m - \dfrac{w}{2}$ and $x = m + \dfrac{w}{2}$, the tangent has heights
+    $$f(m) - \frac{gw}{2} \qquad \text{and} \qquad f(m) + \frac{gw}{2}.$$
+
+    The region under the tangent is a trapezium of width $w$. The average of its two parallel sides is $f(m)$, so its area is $f(m) \times w$. That is the area of the rectangle.
+
+    **(b) The middle estimate is too low.** In each strip the curve is above the tangent, except at one point. So the area under the curve is greater than the area under the tangent, which by part (a) is the area of the middle rectangle. Adding all the strips, the middle estimate is less than the true area.
+
+    **The averaged estimate is too high.** In one strip with end heights $p$ and $q$, the left and right rectangles have areas $pw$ and $qw$. Their average is $\dfrac{p + q}{2}w$, the area of a trapezium whose top is the chord joining the two points on the curve.
+
+    The chord is above the curve between those points. To see this, take any point $C$ on the curve between them. The tangent at $C$ is below the curve at both ends of the strip, so it is below both ends of the chord. So the whole chord is above this tangent, and at $C$ the chord is above the curve.
+
+    So each trapezium is greater than the area under the curve in its strip. Adding all the strips, the averaged estimate is greater than the true area.
+
+    This is true for any number of strips, so the area is always between the two estimates.
+
+- id: meth.integrals.area-sums.area-under-cosine
+  title: "The Area Under a Cosine Curve From First Ideas"
+  skills: { primary: meth.integrals.area-sums, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "The definite integral as a limit"
+  rating: 1810
+  responseSkills: { reasoning: 1800, proof: 1800, synthesis: 1820 }
+  stem: |
+    Let $0 < a \le \dfrac{\pi}{2}$. The region under $y = \cos x$ from $x = 0$ to $x = a$ is split into $n$ strips of equal width $h$. The height of each rectangle is taken at the *middle* of its strip, so the total area is
+    $$M = h\left(\cos\frac{h}{2} + \cos\frac{3h}{2} + \cos\frac{5h}{2} + \cdots + \cos\frac{(2n - 1)h}{2}\right).$$
+  parts:
+    - id: a
+      prompt: Prove that $2\sin\dfrac{h}{2}\cos x = \sin\left(x + \dfrac{h}{2}\right) - \sin\left(x - \dfrac{h}{2}\right)$.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands both sines on the right with the angle sum and difference identities and subtracts", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $M = \dfrac{h\sin a}{2\sin\frac{h}{2}}$.
+      marks: 3
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the sum by 2 sin(h/2) and uses part (a) on each term", points: 1, dimension: proof }
+          - { id: cancel, description: "Shows that all the terms cancel except sin(nh) − sin 0", points: 1, dimension: reasoning }
+          - { id: finish, description: "Uses nh = a and divides to reach the result", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Use $\displaystyle\lim_{\theta \to 0}\frac{\sin\theta}{\theta} = 1$ to prove that the area under the curve is $\sin a$.
+      marks: 2
+      rating: 1810
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes h/(2 sin(h/2)) as θ/sin θ with θ = h/2", points: 1, dimension: reasoning }
+          - { id: limit, description: "Says that θ → 0 as n → ∞, so this approaches 1 and the area is sin a", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the right side:
+    $$\left(\sin x\cos\frac{h}{2} + \cos x\sin\frac{h}{2}\right) - \left(\sin x\cos\frac{h}{2} - \cos x\sin\frac{h}{2}\right) = 2\cos x\sin\frac{h}{2}.$$
+
+    **(b)** Multiply the bracket in $M$ by $2\sin\dfrac{h}{2}$, and use part (a) on each term, with $x = \dfrac{h}{2}, \dfrac{3h}{2}, \dfrac{5h}{2}$ and so on. For these values, $x - \dfrac{h}{2}$ and $x + \dfrac{h}{2}$ are neighboring multiples of $h$. The result is
+    $$\left(\sin h - \sin 0\right) + \left(\sin 2h - \sin h\right) + \left(\sin 3h - \sin 2h\right) + \cdots + \left(\sin nh - \sin(n - 1)h\right).$$
+
+    Everything cancels except $\sin nh - \sin 0 = \sin nh$. The $n$ strips have total width $nh = a$, so this is $\sin a$.
+
+    So $2\sin\dfrac{h}{2}$ times the bracket is $\sin a$. Since $0 < h < \pi$, $\sin\dfrac{h}{2}$ isn't 0, and we can divide by it:
+    $$M = h \times \frac{\sin a}{2\sin\frac{h}{2}} = \frac{h\sin a}{2\sin\frac{h}{2}}.$$
+
+    **(c)** Let $\theta = \dfrac{h}{2}$. Then $h = 2\theta$, and
+    $$M = \sin a \times \frac{2\theta}{2\sin\theta} = \sin a \times \frac{\theta}{\sin\theta}.$$
+
+    As the number of strips grows, $h \to 0$, so $\theta \to 0$. Then $\dfrac{\sin\theta}{\theta} \to 1$, and so does its reciprocal. So $M \to \sin a$.
+
+    The total area of the rectangles approaches the area under the curve, so the area is $\sin a$.
