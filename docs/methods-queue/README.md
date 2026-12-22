@@ -20,7 +20,7 @@ A writing run takes the first writing lane that is open, free and has work left;
 3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
 4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 90 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.
 5. Refresh the claim time with every push.
-6. Do up to 4 items (skills, quizzes, Challenges, test games or extra batches), one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
+6. Do up to 10 items (skills, quizzes, Challenges or extra batches) or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
 7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
 
 Before every push, fetch and merge the branch. Never force-push or rebase. Other lanes and the owner's own sessions share it, so leave files outside your lane alone.
