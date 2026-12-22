@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 09:56 UTC
+Claim: 2026-12-22 10:02 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -27,10 +27,10 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.integrals.areas` | 40 | written |
 | `meth.integrals.kinematics` | 25 | written |
 | `meth.discrete.random-variables` | 15 | written |
-| `meth.discrete.expectation` | 25 | todo |
+| `meth.discrete.expectation` | 25 | written |
 | `meth.discrete.linear-changes` | 15 | written |
 | `meth.discrete.bernoulli` | 10 | written |
-| `meth.discrete.binomial` | 40 | todo |
+| `meth.discrete.binomial` | 40 | written |
 | `meth.discrete.binomial-problems` | 25 | todo |
 
 Then, once every skill above is written or skipped:
