@@ -2,13 +2,13 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:22
+Claim: 2026-12-22 03:27
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `meth.further-differentiation.exponential-derivatives` | 15 | todo |
+| `meth.further-differentiation.exponential-derivatives` | 15 | tutorial |
 | `meth.further-differentiation.trig-derivatives` | 15 | todo |
 | `meth.further-differentiation.product-quotient` | 25 | todo |
 | `meth.further-differentiation.chain-rule` | 25 | todo |
