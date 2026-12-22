@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 17:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -46,6 +46,10 @@ Claim: 2026-12-22 17:40 UTC
 | Exponential functions: section quiz | 2026-12-22 16:42 | 16 | 0 |
 | Exponential functions: Section Challenge | 2026-12-22 16:42 | 10 | 0 |
 | Arithmetic and geometric sequences and series: section quiz | 2026-12-22 16:42 | 16 | 0 |
+| Arithmetic and geometric sequences and series: Section Challenge | 2026-12-22 17:42 | 10 | 0 |
+| `meth.trigonometry.equations` | 2026-12-22 17:42 | 42 and the tutorial | 3: the solution of `two-waves-fit` didn't rule out k = 1 and k = −1 (its answers weren't wrong); `count-without-solving` listed "0, 1, 2, …, 3 turns"; the tutorial said symmetry gives the other solution in the same turn, which is false for a sine solution such as 7π/6 |
+| `meth.trigonometry.modeling` | 2026-12-22 17:42 | 19 and the tutorial | 0 |
+| Counting and probability: Section Challenge | 2026-12-22 17:42 | 15 | 0 |
 
 ## Review Again
 
@@ -69,3 +73,6 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - The 4 skills logged on 2026-12-22 at 15:42 (`meth.differentiation.tangents`, `motion`, `curve-sketching` and `optimization`) took about 4 minutes by the clock. Answers were worked out from the stems by hand for every variant, with the proofs in outline, and written down before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
 - Exponential functions Section Challenge (`only-one-rule`): the first steps of its proof (f is never 0 and always positive, then its value at a fraction) are also asked in the practice question `product-rule-function` in `meth.exponentials.exponential-graphs`. The step to irrational numbers is new. Decide whether the overlap is fine for the finale.
 - The 4 items logged on 2026-12-22 at 16:42 took under 5 minutes by the clock. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
+- Sequences Section Challenge (`two-ratios-in-one-rule`): a rule that uses the two terms before, tₙ₊₂ = 7tₙ₊₁ − 12tₙ, isn't in the syllabus, though part (a) leads into it. Decide whether it is in scope, with `multiply-then-add` above.
+- `meth.trigonometry.equations` (`goat-on-the-fence`): a goat tied to a round fence is a well-known puzzle. It was left alone because the diagram marks the angle to use, and the rest is segment areas and a calculator. Decide whether to keep it.
+- The 4 items logged on 2026-12-22 at 17:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, some with short scripts and the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too.
