@@ -311,79 +311,85 @@
         return {"a": Interval.open(lo, oo), "b": Interval.open(lo, hi)}
 
 # ─────────────── Tier 5 ───────────────
-- id: meth.logarithms.natural-log.e-to-pi-or-pi-to-e
-  title: "Comparing a Power of e With a Power to the e"
+- id: meth.logarithms.natural-log.product-that-never-escapes
+  title: "A Growing Product That Never Escapes"
   skills: { primary: meth.logarithms.natural-log }
   subsection: "eˣ and ln x as inverses"
   rating: 1750
   responseSkills: { reasoning: 1740, proof: 1740 }
   stem: |
-    You may use this fact: $e^x > 1 + x$ for every real number $x$ except 0.
+    For a positive whole number $n$, let
+    $$P_n = \left(1 + \frac{1}{1^2}\right)\left(1 + \frac{1}{2^2}\right)\left(1 + \frac{1}{3^2}\right) \cdots \left(1 + \frac{1}{n^2}\right).$$
+    Every extra factor is greater than 1, so $P_n$ always increases. Prove that $P_n$ is less than $e^2$ for every $n$.
+
+    You may use these two facts: $\ln(1 + x) < x$ for every $x > 0$, and $\dfrac{1}{k^2} < \dfrac{1}{k - 1} - \dfrac{1}{k}$ for every whole number $k \ge 2$.
   parts:
     - id: a
-      prompt: Prove that $\ln t < t - 1$ for every positive number $t$ except 1.
-      marks: 2
-      rating: 1590
+      marks: 5
       rubric:
         criteria:
-          - { id: choose, description: "Applies the fact to a suitable number (e.g. x = ln t)", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Simplifies and rearranges, noting that ln t ≠ 0", points: 1, dimension: proof }
-    - id: b
-      prompt: Prove that $e^p > p^e$ for every positive number $p$ except $e$. (So $e^{\pi} > \pi^e$.)
-      marks: 4
-      rating: 1750
-      rubric:
-        criteria:
-          - { id: logs, description: "Compares the natural logarithms, p and e ln p", points: 1, dimension: reasoning }
-          - { id: choose, description: "Chooses a value of t that links ln p and p (e.g. t = p/e)", points: 2, dimension: reasoning }
-          - { id: conclude, description: "Reaches e ln p < p and concludes", points: 1, dimension: proof }
+          - { id: logs, description: "Takes ln of the product to turn it into a sum", points: 1, dimension: reasoning }
+          - { id: first, description: "Uses the first fact to bound the sum by 1/1² + 1/2² + … + 1/n²", points: 1, dimension: reasoning }
+          - { id: second, description: "Uses the second fact, and cancels, to show that this sum is less than 2", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Returns from ln Pₙ < 2 to Pₙ < e², including n = 1", points: 1, dimension: proof }
   solution: |
-    **(a)** Put $x = \ln t$ in the fact. Since $t \ne 1$, $\ln t \ne 0$, so this is allowed:
-    $$e^{\ln t} > 1 + \ln t, \qquad t > 1 + \ln t, \qquad \ln t < t - 1.$$
+    A product is hard to bound directly, so take $\ln$, which turns it into a sum:
+    $$\ln P_n = \ln\left(1 + \frac{1}{1^2}\right) + \ln\left(1 + \frac{1}{2^2}\right) + \cdots + \ln\left(1 + \frac{1}{n^2}\right).$$
 
-    **(b)** Put $t = \dfrac{p}{e}$ in (a). This is positive, and it isn't 1 because $p \ne e$:
-    $$\ln \frac{p}{e} < \frac{p}{e} - 1.$$
+    **The first fact,** with $x = \dfrac{1}{k^2}$, bounds each term:
+    $$\ln P_n < 1 + \frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{n^2}.$$
 
-    By the quotient law, the left side is $\ln p - \ln e = \ln p - 1$. So
-    $$\ln p - 1 < \frac{p}{e} - 1, \qquad \ln p < \frac{p}{e}, \qquad e\ln p < p.$$
+    **The second fact** bounds every term after the first. When $n \ge 2$,
+    $$\frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{n^2} < \left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \cdots + \left(\frac{1}{n - 1} - \frac{1}{n}\right) = 1 - \frac{1}{n} < 1,$$
+    because everything in the middle cancels.
 
-    The left side is $\ln p^e$ and the right side is $\ln e^p$. A larger number has a larger logarithm, so $p^e < e^p$. With $p = \pi$, this says that $e^{\pi} > \pi^e$.
+    So $\ln P_n < 1 + 1 = 2$. (For $n = 1$, $\ln P_1 < 1$, so this is true as well.)
 
-- id: meth.logarithms.natural-log.averages-of-many-numbers
-  title: "Two Kinds of Average for Many Numbers"
+    Since $e^x$ increases, $P_n = e^{\ln P_n} < e^2$ for every $n$.
+
+- id: meth.logarithms.natural-log.quick-doubling-rule
+  title: "How Good Is the Quick Doubling Rule?"
   skills: { primary: meth.logarithms.natural-log }
-  subsection: "eˣ and ln x as inverses"
-  rating: 1820
-  responseSkills: { reasoning: 1810, proof: 1810 }
+  subsection: "Solving with ln"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1710 }
   stem: |
-    Let $a_1, a_2, \ldots, a_n$ be positive numbers, and let $A = \dfrac{a_1 + a_2 + \cdots + a_n}{n}$ be their average. Prove that
-    $$\sqrt[n]{a_1a_2 \cdots a_n} \le A,$$
-    and find when the two sides are equal.
+    Money is invested at a yearly rate of $r > 0$, written as a decimal, compounded yearly. Let $T$ be the number of years it takes to double in the model $A = P(1 + r)^t$, where $t$ can be any positive number. A quick rule says that $T \approx \dfrac{\ln 2}{r}$.
 
-    You may use this fact: $\ln t \le t - 1$ for every $t > 0$, and the two sides are equal only when $t = 1$.
+    You may use this fact: $\dfrac{x}{1 + x} < \ln(1 + x) < x$ for every $x > 0$.
   parts:
     - id: a
-      marks: 6
+      prompt: Find $T$ for a rate of 6% per year, correct to 2 decimal places.
+      rating: 1340
+      answer: { type: numeric, key: '\frac{\ln 2}{\ln 1.06}' }
+    - id: b
+      prompt: Prove that the quick rule always gives a time that is too short, but by less than $\ln 2$ years, whatever the rate is.
+      marks: 5
+      rating: 1720
       rubric:
         criteria:
-          - { id: choose, description: "Applies the fact to each number divided by the average, t = aₖ/A", points: 2, dimension: reasoning }
-          - { id: add, description: "Adds the n inequalities and shows that the right side adds to 0", points: 2, dimension: reasoning }
-          - { id: conclude, description: "Turns the sum of logarithms back into a product to reach the inequality", points: 1, dimension: proof }
-          - { id: equal, description: "Shows that the sides are equal only when all the numbers are equal", points: 1, dimension: proof }
+          - { id: exact, description: "Finds T = ln 2 / ln(1 + r)", points: 1, dimension: reasoning }
+          - { id: short, description: "Uses ln(1 + r) < r to show that T > ln 2 / r", points: 1, dimension: reasoning }
+          - { id: upper, description: "Uses the other half of the fact to bound T above (T < (1 + r) ln 2 / r)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Splits up the upper bound to show that the error is less than ln 2", points: 1, dimension: proof }
   solution: |
-    Use the fact with $t = \dfrac{a_k}{A}$, for each of the $n$ numbers. This is positive because all the numbers are:
-    $$\ln \frac{a_k}{A} \le \frac{a_k}{A} - 1.$$
+    The money has doubled when $(1 + r)^T = 2$. Take $\ln$ of both sides: $T\ln(1 + r) = \ln 2$, so
+    $$T = \frac{\ln 2}{\ln(1 + r)}.$$
 
-    **Add the $n$ inequalities.** The right sides add to
-    $$\frac{a_1 + a_2 + \cdots + a_n}{A} - n = \frac{nA}{A} - n = 0.$$
+    **(a)** $T = \dfrac{\ln 2}{\ln 1.06} \approx 11.90$ years.
 
-    By the laws of logarithms, the left sides add to $\ln \dfrac{a_1a_2 \cdots a_n}{A^n}$. So
-    $$\ln \frac{a_1a_2 \cdots a_n}{A^n} \le 0.$$
+    **(b)** All the numbers here are positive, so dividing $\ln 2$ by a *larger* number gives a *smaller* answer.
 
-    A number whose logarithm is at most 0 is at most 1. So $a_1a_2 \cdots a_n \le A^n$. Both sides are positive, so take the $n$th root:
-    $$\sqrt[n]{a_1a_2 \cdots a_n} \le A.$$
+    - **Too short.** By the fact, $\ln(1 + r) < r$. So $T = \dfrac{\ln 2}{\ln(1 + r)} > \dfrac{\ln 2}{r}$.
+    - **By less than $\ln 2$ years.** By the fact, $\ln(1 + r) > \dfrac{r}{1 + r}$. So
+    $$T < \frac{(1 + r)\ln 2}{r} = \frac{\ln 2}{r} + \ln 2.$$
 
-    **When are they equal?** Only if the two sides of every one of the $n$ inequalities are equal. If even one left side were smaller, the sum would be less than 0. By the fact, this means that $\dfrac{a_k}{A} = 1$ for every $k$. So all the numbers are equal to $A$, and so to each other. If they are all equal, both sides are clearly the same.
+    So $\dfrac{\ln 2}{r} < T < \dfrac{\ln 2}{r} + \ln 2$. The quick rule is too short by less than $\ln 2 \approx 0.69$ years.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        return {"a": nsolve(Rational(106, 100)**t - 2, t, (1, 40), solver="bisect", prec=30)}
 
 - id: meth.logarithms.natural-log.ln-of-a-fraction
   title: "Natural Logarithms Are Rarely Neat"

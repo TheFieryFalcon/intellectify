@@ -1,0 +1,612 @@
+# Problems with ln x and its derivative (4.1.14): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.ln-problems.rate-at-a-moment
+  title: "How Fast Is the Plant Growing?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1140
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { a: 20, b: 8, t: 3, u: 4, v: '2' }
+    - { a: 5, b: 12, t: 5, u: 6, v: '2' }
+    - { a: 14, b: 6, t: 3, u: 4, v: '1.5' }
+  stem: |
+    The height of a plant after $t$ weeks is $H = {{a}} + {{b}}\ln(t + 1)$ centimeters. How fast is it growing when $t = {{t}}$, in centimeters per week?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $\dfrac{dH}{dt} = \dfrac{ {{b}} }{t + 1}$. At $t = {{t}}$ this is $\dfrac{ {{b}} }{ {{u}} } = {{v}}$ cm per week.
+  verify: |
+    def answers(a, b, t, **rest):
+        s = symbols("s", positive=True)
+        return {"a": diff(a + b*log(s + 1), s).subs(s, t)}
+
+- id: meth.logarithms.ln-problems.area-under-a-hyperbola
+  title: "The Area Under a Hyperbola"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { A: 4, a: 3, b: 6, r: 2 }
+    - { A: 5, a: 2, b: 14, r: 7 }
+    - { A: 9, a: 4, b: 20, r: 5 }
+  stem: |
+    Find the exact area under the curve $y = \dfrac{ {{A}} }{x}$ from $x = {{a}}$ to $x = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{A}}\ln {{r}}', form: [exact] }
+  solution: |
+    The curve is above the $x$-axis, so the area is
+    $$\int_{ {{a}} }^{ {{b}} } \frac{ {{A}} }{x}\,dx = {{A}}\ln {{b}} - {{A}}\ln {{a}} = {{A}}\ln {{r}}.$$
+  verify: |
+    def answers(A, a, b, r):
+        x = symbols("x", positive=True)
+        return {"a": Integral(A/x, (x, a, b)).evalf(25)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.ln-problems.lowest-point-with-ln
+  title: "The Lowest Point of a Parabola Minus a Logarithm"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { A: 8, x: 2, s: 4, y: '4 - 8\ln 2' }
+    - { A: 18, x: 3, s: 9, y: '9 - 18\ln 3' }
+    - { A: 50, x: 5, s: 25, y: '25 - 50\ln 5' }
+  stem: |
+    Find the exact coordinates of the stationary point of $y = x^2 - {{A}}\ln x$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Stationary point, element: point, key: ['({{x}}, {{y}})'] }] }
+  solution: |
+    $\dfrac{dy}{dx} = 2x - \dfrac{ {{A}} }{x}$. This is 0 when $2x^2 = {{A}}$, so $x^2 = {{s}}$. The function exists only for $x > 0$, so $x = {{x}}$.
+
+    There, $y = {{y}}$.
+  verify: |
+    def answers(A, **rest):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        t = symbols("t", positive=True)
+        y = t**2 - A*log(t)
+        s = solve(diff(y, t), t)
+        assert len(s) == 1
+        return {"a": [Tuple(s[0], y.subs(t, s[0]).replace(log, ln))]}
+
+- id: meth.logarithms.ln-problems.total-from-a-falling-rate
+  title: "How Much Water Runs Out?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1330
+  responseSkills: { calculation: 1280, reading: 1290 }
+  variants:
+    - { A: 30, c: 2, T: 8, e: 10, r: 5 }
+    - { A: 45, c: 3, T: 9, e: 12, r: 4 }
+    - { A: 20, c: 4, T: 24, e: 28, r: 7 }
+  stem: |
+    Water runs out of a tank at a rate of $\dfrac{ {{A}} }{t + {{c}}}$ liters per hour, where $t$ is the time in hours. Find exactly how many liters run out from $t = 0$ to $t = {{T}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{A}}\ln {{r}}', form: [exact] }
+  solution: |
+    Integrate the rate to get the total:
+    $$\int_0^{ {{T}} } \frac{ {{A}} }{t + {{c}}}\,dt = \Big[{{A}}\ln(t + {{c}})\Big]_0^{ {{T}} } = {{A}}\ln {{e}} - {{A}}\ln {{c}} = {{A}}\ln {{r}}.$$
+  verify: |
+    def answers(A, c, T, **rest):
+        t = symbols("t", positive=True)
+        return {"a": Integral(A/(t + c), (t, 0, T)).evalf(25)}
+
+- id: meth.logarithms.ln-problems.when-growth-slows
+  title: "When the Growth Has Slowed Down"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { a: 100, b: 60, r: 4, u: 15, t: 14, k: '100 + 60\ln 15' }
+    - { a: 250, b: 90, r: 5, u: 18, t: 17, k: '250 + 90\ln 18' }
+    - { a: 40, b: 24, r: 3, u: 8, t: 7, k: '40 + 24\ln 8' }
+  stem: |
+    The number of members of a club $t$ months after it opens is modeled by $N = {{a}} + {{b}}\ln(t + 1)$.
+  parts:
+    - id: a
+      prompt: The value of $t$ when the club is growing by {{r}} members per month
+      rating: 1290
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: The exact value of $N$ then
+      rating: 1310
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** $\dfrac{dN}{dt} = \dfrac{ {{b}} }{t + 1} = {{r}}$. So $t + 1 = {{u}}$ and $t = {{t}}$.
+
+    **(b)** $N = {{k}}$.
+  verify: |
+    def answers(a, b, r, **rest):
+        t = symbols("t", positive=True)
+        f = a + b*log(t + 1)
+        s = solve(diff(f, t) - r, t)
+        return {"a": s[0], "b": N(f.subs(t, s[0]), 30)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.ln-problems.never-below-one
+  title: "A Logarithm That Never Catches Up"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1430
+  responseSkills: { reasoning: 1420, proof: 1420 }
+  stem: |
+    By finding the least value of $f(x) = x - \ln x$, prove that $\ln x \le x - 1$ for every $x > 0$, and find when the two sides are equal.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: stationary, description: "Differentiates f and finds the stationary point at x = 1", points: 1, dimension: reasoning }
+          - { id: least, description: "Justifies that this is the least value on the whole domain (e.g. from the sign of f′ on each side)", points: 1, dimension: reasoning }
+          - { id: deduce, description: "Deduces the inequality from f(x) ≥ 1", points: 1, dimension: proof }
+          - { id: equal, description: "States that the sides are equal only at x = 1", points: 1, dimension: reasoning }
+  solution: |
+    $f'(x) = 1 - \dfrac{1}{x} = \dfrac{x - 1}{x}$ for $x > 0$. This is 0 only at $x = 1$.
+
+    For $0 < x < 1$, $f'(x) < 0$, so $f$ decreases. For $x > 1$, $f'(x) > 0$, so $f$ increases. So the least value of $f$ on the whole domain is $f(1) = 1 - \ln 1 = 1$.
+
+    So $x - \ln x \ge 1$ for every $x > 0$. Rearranging gives $\ln x \le x - 1$.
+
+    $f$ takes its least value only at $x = 1$, so this is the only place where the two sides are equal.
+
+- id: meth.logarithms.ln-problems.between-a-line-and-a-hyperbola
+  title: "The Area Between a Line and a Hyperbola"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1440
+  responseSkills: { calculation: 1390 }
+  variants:
+    - { A: 4, s: 5, p: 1, q: 4, m: '\frac{15}{2}', k: '\frac{15}{2} - 4\ln 4' }
+    - { A: 6, s: 7, p: 1, q: 6, m: '\frac{35}{2}', k: '\frac{35}{2} - 6\ln 6' }
+    - { A: 8, s: 6, p: 2, q: 4, m: '6', k: '6 - 8\ln 2' }
+  stem: |
+    Find the exact area enclosed by the line $x + y = {{s}}$ and the curve $y = \dfrac{ {{A}} }{x}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **Where they meet.** ${{s}} - x = \dfrac{ {{A}} }{x}$ gives $x^2 - {{s}}x + {{A}} = 0$, so $x = {{p}}$ or $x = {{q}}$. Between these values the line is above the curve.
+
+    **The area.**
+    $$\int_{ {{p}} }^{ {{q}} } \left({{s}} - x - \frac{ {{A}} }{x}\right)dx = \left[{{s}}x - \frac{x^2}{2} - {{A}}\ln x\right]_{ {{p}} }^{ {{q}} } = {{k}}.$$
+
+    The first two terms give ${{m}}$, and the last gives the logarithm.
+  verify: |
+    def answers(A, s, **rest):
+        x = symbols("x", positive=True)
+        lo, hi = sorted(solve(x**2 - s*x + A, x))
+        return {"a": Integral(s - x - A/x, (x, lo, hi)).evalf(25)}
+
+- id: meth.logarithms.ln-problems.best-advertising-budget
+  title: "When Is More Advertising Not Worth It?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reading: 1380 }
+  stem: |
+    A business spends $x$ thousand dollars on advertising. This brings in $30\ln(x + 1)$ thousand dollars of extra income.
+  parts:
+    - id: a
+      prompt: The value of $x$ that makes the extra income, less the cost of the advertising, as large as possible
+      rating: 1400
+      answer: { type: numeric, key: '29' }
+    - id: b
+      prompt: This greatest value, in thousands of dollars, correct to 2 decimal places
+      rating: 1420
+      answer: { type: numeric, key: '30\ln 30 - 29' }
+  solution: |
+    Let $P = 30\ln(x + 1) - x$ for $x \ge 0$.
+
+    **(a)** $\dfrac{dP}{dx} = \dfrac{30}{x + 1} - 1$, which is 0 when $x + 1 = 30$, so $x = 29$. The derivative is positive before this and negative after it, so $P$ is greatest there.
+
+    **(b)** $P = 30\ln 30 - 29 \approx 73.04$ thousand dollars.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        P = 30*log(x + 1) - x
+        s = solve(diff(P, x), x)
+        assert len(s) == 1 and diff(P, x, 2).subs(x, s[0]) < 0
+        return {"a": s[0], "b": N(P.subs(x, s[0]), 30)}
+
+- id: meth.logarithms.ln-problems.slowing-particle
+  title: "A Particle That Slows but Never Stops"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { A: 10, a: 2, T: 12, u: 25, h: 5, r: 5, x: '10\ln 5', D: 30, q: '6', n: '\frac{e^6 - 1}{2}' }
+    - { A: 12, a: 3, T: 5, u: 16, h: 4, r: 2, x: '16\ln 2', D: 20, q: '5', n: '\frac{e^5 - 1}{3}' }
+  stem: |
+    A particle moves in a straight line. After $t$ seconds its velocity is $v = \dfrac{ {{A}} }{ {{a}}t + 1}$ m/s.
+  parts:
+    - id: a
+      prompt: The exact distance that it travels in the first {{T}} seconds, in meters
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: b
+      prompt: The exact time, in seconds, that it takes to travel {{D}} m
+      rating: 1440
+      answer: { type: numeric, key: '{{n}}', form: [exact] }
+  solution: |
+    The velocity is always positive, so the distance is the change in displacement:
+    $$\int_0^T \frac{ {{A}} }{ {{a}}t + 1}\,dt = \Big[{{h}}\ln({{a}}t + 1)\Big]_0^T = {{h}}\ln({{a}}T + 1).$$
+
+    **(a)** At $T = {{T}}$, this is ${{h}}\ln {{u}} = {{x}}$ m.
+
+    **(b)** ${{h}}\ln({{a}}T + 1) = {{D}}$ gives $\ln({{a}}T + 1) = {{q}}$. So ${{a}}T + 1 = e^{ {{q}} }$ and $T = {{n}}$ seconds.
+  verify: |
+    def answers(A, a, T, D, **rest):
+        t, s = symbols("t s", positive=True)
+        F = integrate(Rational(A)/(a*t + 1), t)
+        F = F - F.subs(t, 0)
+        r = solve(F - D, t)
+        return {"a": N(F.subs(t, T), 30), "b": N(r[0], 30)}
+
+- id: meth.logarithms.ln-problems.leak-until-a-total
+  title: "How Long Until 100 Liters Have Leaked?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    Oil leaks from a tank. The rate is $\dfrac{60}{t + 3}$ liters per hour, where $t$ is the time in hours since the leak began.
+  parts:
+    - id: a
+      prompt: How many hours does it take for 100 liters to leak out? Give your answer correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '3e^{\frac{5}{3}} - 3' }
+    - id: b
+      prompt: How many *more* hours does it take for the next 100 liters? Give your answer correct to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '3e^{\frac{10}{3}} - 3e^{\frac{5}{3}}' }
+  solution: |
+    The amount that has leaked after $T$ hours is
+    $$\int_0^T \frac{60}{t + 3}\,dt = 60\ln(T + 3) - 60\ln 3 = 60\ln \frac{T + 3}{3}.$$
+
+    **(a)** Set this equal to 100: $\ln \dfrac{T + 3}{3} = \dfrac{5}{3}$, so $T = 3e^{\frac{5}{3}} - 3 \approx 12.88$ hours.
+
+    **(b)** For 200 liters, $T = 3e^{\frac{10}{3}} - 3 \approx 81.10$ hours. The extra time is $3e^{\frac{10}{3}} - 3e^{\frac{5}{3}} \approx 68.21$ hours.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        F = lambda L: nsolve(60*log((t + 3)/3) - L, t, (0.1, 200), solver="bisect", prec=30)
+        return {"a": F(100), "b": F(200) - F(100)}
+
+- id: meth.logarithms.ln-problems.price-with-logarithmic-demand
+  title: "The Best Price When Sales Fall With ln p"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { a: 50, b: 10, r: 40, l: 4, v: '54.60' }
+    - { a: 48, b: 12, r: 36, l: 3, v: '20.09' }
+    - { a: 24, b: 8, r: 16, l: 2, v: '7.39' }
+  stem: |
+    At a price of $p$ dollars, a shop sells ${{a}} - {{b}}\ln p$ mugs a week. Find the price that gives the greatest weekly income from mugs, in dollars to the nearest cent.
+  parts:
+    - id: a
+      answer: { type: numeric, key: 'e^{{l}}', rounding: money }
+  solution: |
+    The income is $R = p({{a}} - {{b}}\ln p)$. By the product rule,
+    $$\frac{dR}{dp} = ({{a}} - {{b}}\ln p) + p \times \left(-\frac{ {{b}} }{p}\right) = {{r}} - {{b}}\ln p.$$
+
+    This is 0 when $\ln p = {{l}}$, so $p = e^{{l}} \approx {{v}}$. The derivative is positive for smaller $p$ and negative for larger $p$, so this is the maximum.
+  verify: |
+    def answers(a, b, **rest):
+        p = symbols("p", positive=True)
+        R = p*(a - b*log(p))
+        s = solve(diff(R, p), p)
+        assert len(s) == 1 and diff(R, p, 2).subs(p, s[0]) < 0
+        return {"a": s[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.ln-problems.rectangle-under-a-logarithm
+  title: "The Largest Rectangle Between a Logarithm and the Axes"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    For $0 < x < 1$, the graph of $y = -\ln x$ is above the $x$-axis. A rectangle has one corner at the origin, two sides along the axes, and the opposite corner at a point $P$ on this graph.
+  parts:
+    - id: a
+      prompt: The greatest possible area of the rectangle, exactly
+      rating: 1530
+      answer: { type: numeric, key: '\frac{1}{e}', form: [exact] }
+    - id: b
+      prompt: For this rectangle, find the exact area of the region under the graph and to the right of the rectangle, from $P$ to the $x$-intercept. You may use that the derivative of $x\ln x - x$ is $\ln x$.
+      rating: 1550
+      answer: { type: numeric, key: '1 - \frac{2}{e}', form: [exact] }
+  solution: |
+    **(a)** If $P$ is $(x, -\ln x)$, the area is $A = -x\ln x$. Then
+    $$\frac{dA}{dx} = -\ln x - 1,$$
+    which is 0 at $x = \dfrac{1}{e}$. It is positive for smaller $x$ and negative for larger $x$, so this is the maximum. The area is $-\dfrac{1}{e}\ln \dfrac{1}{e} = \dfrac{1}{e}$.
+
+    **(b)** The region is from $x = \dfrac{1}{e}$ to $x = 1$. An antiderivative of $-\ln x$ is $x - x\ln x$, so the area is
+    $$\Big[x - x\ln x\Big]_{\frac{1}{e}}^1 = 1 - \left(\frac{1}{e} + \frac{1}{e}\right) = 1 - \frac{2}{e}.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        A = -x*log(x)
+        s = solve(diff(A, x), x)
+        return {"a": A.subs(x, s[0]), "b": Integral(-log(x), (x, exp(-1), 1)).evalf(25)}
+
+- id: meth.logarithms.ln-problems.cut-the-area-into-thirds
+  title: "Cutting the Area Under a Hyperbola Into Thirds"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    Let $0 < a < b$. The region under $y = \dfrac{1}{x}$ from $x = a$ to $x = b$ is cut by two vertical lines into three regions with equal areas. Find the $x$-coordinates of the two lines in terms of $a$ and $b$.
+  parts:
+    - id: a
+      prompt: The line nearer to $x = a$
+      answer: { type: expression, key: 'a^{\frac{2}{3}}b^{\frac{1}{3}}', vars: { a: { domain: [0.5, 3] }, b: { domain: [4, 9] } } }
+    - id: b
+      prompt: The line nearer to $x = b$
+      answer: { type: expression, key: 'a^{\frac{1}{3}}b^{\frac{2}{3}}', vars: { a: { domain: [0.5, 3] }, b: { domain: [4, 9] } } }
+  solution: |
+    The area from $a$ to $b$ is $\ln b - \ln a$. The area from $a$ to the first line, $x = p$, is $\ln p - \ln a$. So
+    $$\ln p - \ln a = \frac{1}{3}(\ln b - \ln a), \qquad \ln p = \frac{2}{3}\ln a + \frac{1}{3}\ln b = \ln\left(a^{\frac{2}{3}}b^{\frac{1}{3}}\right).$$
+    So $p = a^{\frac{2}{3}}b^{\frac{1}{3}}$.
+
+    For the second line, $x = q$, the area from $a$ is two thirds of the total. In the same way, $q = a^{\frac{1}{3}}b^{\frac{2}{3}}$.
+
+    The areas are equal when the ratios are equal: $a$, $p$, $q$ and $b$ form a geometric sequence.
+  verify: |
+    def answers():
+        a, b, r = symbols("a b r", positive=True)
+        ratio = (b/a)**Rational(1, 3)
+        x = symbols("x", positive=True)
+        A = lambda u, v: Integral(1/x, (x, u, v)).evalf(20)
+        p, q = a*ratio, a*ratio**2
+        n = {a: 2, b: 7}
+        assert abs(A(2, N(p.subs(n), 30)) - A(N(p.subs(n), 30), N(q.subs(n), 30))) < 1e-12 and abs(A(2, N(p.subs(n), 30)) - A(N(q.subs(n), 30), 7)) < 1e-12
+        return {"a": p, "b": q}
+
+- id: meth.logarithms.ln-problems.how-many-times-a-line-meets-ln
+  title: "How Often Does a Line Meet y = ln x?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    The line $y = kx$ passes through the origin.
+  parts:
+    - id: a
+      prompt: Find all values of $k$ for which the line meets the graph of $y = \ln x$ exactly twice.
+      rating: 1620
+      answer: { type: interval, variable: k, key: '\left(0, \frac{1}{e}\right)' }
+  solution: |
+    They meet where $\ln x = kx$. Since $x > 0$, this is the same as $k = \dfrac{\ln x}{x}$. So look at how many times the function $g(x) = \dfrac{\ln x}{x}$ takes the value $k$.
+    $$g'(x) = \frac{1 - \ln x}{x^2},$$
+    which is positive for $x < e$ and negative for $x > e$. So $g$ increases until $x = e$, where $g(e) = \dfrac{1}{e}$, and then decreases.
+
+    - **Up to $x = e$.** Near $x = 0$, $\ln x$ goes down without limit and is divided by a small number, so $g(x)$ goes down without limit. So $g$ takes every value up to $\dfrac{1}{e}$ once.
+    - **After $x = e$.** $g(x)$ is always positive, because $\ln x > 0$. It approaches 0, because $\ln x$ grows much more slowly than $x$. So $g$ takes every value between 0 and $\dfrac{1}{e}$ once.
+
+    So $g(x) = k$ has exactly two solutions when $0 < k < \dfrac{1}{e}$. (For $k = \dfrac{1}{e}$ the line is a tangent, and for $k \le 0$ there is one solution.)
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        g = log(x)/x
+        top = g.subs(x, solve(diff(g, x), x)[0])
+        assert limit(g, x, oo) == 0 and limit(g, x, 0, "+") == -oo
+        return {"a": Interval.open(0, top)}
+
+- id: meth.logarithms.ln-problems.shortest-gap-between-the-curves
+  title: "The Shortest Gap Between eˣ and ln x"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1660
+  responseSkills: { calculation: 1600, reasoning: 1650, proof: 1650 }
+  stem: |
+    $P$ is a point on the graph of $y = e^x$ and $Q$ is a point on the graph of $y = \ln x$.
+  parts:
+    - id: a
+      prompt: The exact shortest possible distance from $P$ to $Q$
+      rating: 1640
+      answer: { type: numeric, key: '\sqrt{2}', form: [exact] }
+    - id: b
+      prompt: Prove your answer to (a).
+      marks: 5
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: mirror, description: "Uses the reflection in y = x to deal with one curve at a time", points: 1, dimension: reasoning }
+          - { id: distance, description: "Finds the least distance from y = ln x to the line y = x (or to the parallel tangent), with the point where it happens", points: 2, dimension: reasoning }
+          - { id: sides, description: "Explains that the curves are on opposite sides of the line, so the distance is at least the sum of the two", points: 1, dimension: proof }
+          - { id: reached, description: "Shows that this distance is reached, at (0, 1) and (1, 0)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The shortest distance is $\sqrt{2}$, from $(0, 1)$ to $(1, 0)$.
+
+    **(b)** The two graphs are reflections of each other in the line $y = x$.
+
+    **From $y = \ln x$ to the line.** The vertical distance from the line down to the graph is $d(x) = x - \ln x$. Its derivative is $1 - \dfrac{1}{x}$, which is negative for $x < 1$ and positive for $x > 1$. So the least value is $d(1) = 1$. So the whole graph of $y = \ln x$ is on or below the line $y = x - 1$, and it touches this line at $(1, 0)$.
+
+    **By reflection,** the whole graph of $y = e^x$ is on or above the line $y = x + 1$, and it touches this line at $(0, 1)$.
+
+    **Between the two lines.** The lines $y = x + 1$ and $y = x - 1$ are parallel, with gradient 1. The line segment from $(0, 1)$ to $(1, 0)$ has gradient $-1$, so it is perpendicular to both. Its length, $\sqrt{1^2 + 1^2} = \sqrt{2}$, is the distance between the lines.
+
+    $P$ is on or above the upper line and $Q$ is on or below the lower line. So $PQ$ must cross the whole strip between them, and its length is at least $\sqrt{2}$. The points $(0, 1)$ and $(1, 0)$ are on the two graphs, so the distance $\sqrt{2}$ is reached.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        d = x - log(x)
+        s = solve(diff(d, x), x)
+        # twice the distance from the curve to y = x, which is the vertical gap divided by sqrt(2)
+        return {"a": 2*d.subs(x, s[0])/sqrt(2)}
+
+- id: meth.logarithms.ln-problems.triangle-under-the-tangent
+  title: "The Region Between ln x and a Tangent"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    One tangent to the graph of $y = \ln x$ passes through the origin. Find the exact area of the region enclosed by this tangent, the graph and the $x$-axis. You may use that the derivative of $x\ln x - x$ is $\ln x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{e}{2} - 1', form: [exact] }
+  solution: |
+    **The tangent.** At $x = a$, the tangent has gradient $\dfrac{1}{a}$. The line from the origin to $(a, \ln a)$ has gradient $\dfrac{\ln a}{a}$. These are equal when $\ln a = 1$, so $a = e$. The tangent touches the graph at $(e, 1)$.
+
+    **The region.** It is the triangle under the tangent from $x = 0$ to $x = e$, without the part under the graph from $x = 1$ to $x = e$.
+
+    - The triangle has base $e$ and height 1, so its area is $\dfrac{e}{2}$.
+    - The area under the graph is $\displaystyle\int_1^e \ln x\,dx = \Big[x\ln x - x\Big]_1^e = 0 - (-1) = 1$.
+
+    So the area of the region is $\dfrac{e}{2} - 1$.
+  verify: |
+    def answers():
+        y = symbols("y", real=True)
+        # integrate across instead: from the tangent x = e*y to the curve x = e^y, for y from 0 to 1
+        return {"a": integrate(exp(y) - E*y, (y, 0, 1))}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.ln-problems.powers-that-beat-the-logarithm
+  title: "Which Powers of x Always Beat ln x?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1730 }
+  stem: |
+    For large $k$, the graph of $y = x^k$ is above the graph of $y = \ln x$ for every $x > 0$. For small positive $k$ it isn't. For example, $x^{0.1}$ is less than $\ln x$ at $x = 100$.
+  parts:
+    - id: a
+      prompt: Find all values of $k > 0$ for which $x^k > \ln x$ for every $x > 0$.
+      rating: 1740
+      answer: { type: interval, variable: k, key: '\left(\frac{1}{e}, \infty\right)' }
+    - id: b
+      prompt: For the greatest value of $k$ that fails, the graphs touch. Find the exact $x$-coordinate of the point where they touch.
+      rating: 1720
+      answer: { type: numeric, key: 'e^e', form: [exact] }
+  solution: |
+    For $0 < x \le 1$, $\ln x \le 0$ and $x^k > 0$, so the inequality is always true. So let $x > 1$, and let $u = \ln x$, which is positive. Then $x = e^u$ and $x^k = e^{ku}$. The inequality becomes
+    $$e^{ku} > u.$$
+
+    Both sides are positive, so take $\ln$: $ku > \ln u$, which is $k > \dfrac{\ln u}{u}$. This must be true for every $u > 0$, because $u = \ln x$ takes every positive value.
+
+    Let $g(u) = \dfrac{\ln u}{u}$. Then $g'(u) = \dfrac{1 - \ln u}{u^2}$, which is positive for $u < e$ and negative for $u > e$. So the greatest value of $g$ is $g(e) = \dfrac{1}{e}$.
+
+    **(a)** $k$ must be greater than every value of $g$, so $k > \dfrac{1}{e}$.
+
+    **(b)** For $k = \dfrac{1}{e}$ the two sides are equal only when $u = e$. Then $\ln x = e$, so $x = e^e \approx 15.15$.
+  verify: |
+    def answers():
+        u = symbols("u", positive=True)
+        g = log(u)/u
+        s = solve(diff(g, u), u)
+        assert len(s) == 1
+        top = g.subs(u, s[0])
+        f = lambda k, x: N(x**k - log(x), 20)
+        assert all(f(N(top, 30) + 0.001, Rational(x)) > 0 for x in (2, 10, 15, 16, 100, 10**6)) and f(N(top, 30) - 0.001, 15) < 0
+        return {"a": Interval.open(top, oo), "b": exp(s[0])}
+
+- id: meth.logarithms.ln-problems.sector-of-a-hyperbola
+  title: "A Slice of a Hyperbola From the Origin"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, proof: 1690 }
+  stem: |
+    $P$ and $Q$ are points on the curve $y = \dfrac{1}{x}$, with $x = a$ at $P$ and $x = b$ at $Q$, where $0 < a < b$. A region is enclosed by the line segments $OP$ and $OQ$ and the part of the curve from $P$ to $Q$, where $O$ is the origin.
+  parts:
+    - id: a
+      prompt: Prove that the area of this region is $\ln \dfrac{b}{a}$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: split, description: "Builds the region from the area under the curve and right-angled triangles", points: 2, dimension: reasoning }
+          - { id: triangles, description: "Shows that both triangles have area 1/2, so they cancel", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Evaluates the integral and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: The region has area 2 when $P$ is $(3, \frac{1}{3})$. Find the exact $x$-coordinate of $Q$.
+      rating: 1430
+      answer: { type: numeric, key: '3e^2', form: [exact] }
+  solution: |
+    **(a)** Let $A$ be the point $(a, 0)$, directly below $P$, and let $B$ be $(b, 0)$, directly below $Q$. Look at the whole shape bounded by $OP$, the curve from $P$ to $Q$, the vertical segment $QB$ and the $x$-axis. Find its area in two ways.
+
+    - It is the triangle $OAP$ together with the region under the curve from $x = a$ to $x = b$.
+    - It is the region we want together with the triangle $OBQ$, because $OQ$ is below $OP$ and below the curve.
+
+    The triangle $OAP$ has base $a$ and height $\dfrac{1}{a}$, so its area is $\dfrac{1}{2}$. The triangle $OBQ$ has base $b$ and height $\dfrac{1}{b}$, so its area is also $\dfrac{1}{2}$. So
+    $$\frac{1}{2} + \int_a^b \frac{1}{x}\,dx = (\text{area of the region}) + \frac{1}{2}.$$
+
+    So the area of the region is $\displaystyle\int_a^b \frac{1}{x}\,dx = \ln b - \ln a = \ln \frac{b}{a}$.
+
+    **(b)** $\ln \dfrac{b}{3} = 2$, so $b = 3e^2$.
+  verify: |
+    def answers():
+        b, x = symbols("b x", positive=True)
+        # area to the right of 3 under the curve and above OQ, plus the triangle-shaped part from 0 to 3
+        area = integrate(x/9 - x/b**2, (x, 0, 3)) + integrate(1/x - x/b**2, (x, 3, b))
+        s = solve(simplify(area) - 2, b)
+        assert len(s) == 1
+        return {"b": simplify(s[0])}
+
+- id: meth.logarithms.ln-problems.three-kinds-of-average
+  title: "An Average Between Two Averages"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1840
+  responseSkills: { reasoning: 1830, proof: 1830 }
+  stem: |
+    Let $0 < a < b$. The *logarithmic mean* of $a$ and $b$ is $L = \dfrac{b - a}{\ln b - \ln a}$.
+  parts:
+    - id: a
+      prompt: Let $m = \dfrac{a + b}{2}$. By comparing the graph of $y = \dfrac{1}{x}$ with its tangent at $x = m$, prove that $L < \dfrac{a + b}{2}$.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: above, description: "Shows that the curve is above its tangent except at the point where they touch", points: 1, dimension: reasoning }
+          - { id: trapezium, description: "Finds that the area under the tangent from a to b is (b − a)/m", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares it with ln b − ln a", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Rearranges to reach L < (a + b)/2", points: 1, dimension: proof }
+    - id: b
+      prompt: By studying $f(t) = t - \dfrac{1}{t} - 2\ln t$ for $t \ge 1$, prove that $L > \sqrt{ab}$.
+      marks: 5
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds f′(t) and writes it as a square, (1 − 1/t)²", points: 1, dimension: reasoning }
+          - { id: positive, description: "Deduces that f(t) > 0 for t > 1, using f(1) = 0", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses t = √(b/a)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Rearranges to reach L > √(ab)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The tangent to $y = \dfrac{1}{x}$ at $x = m$ has gradient $-\dfrac{1}{m^2}$. The curve is above it, because for $x > 0$
+    $$\frac{1}{x} - \left(\frac{1}{m} - \frac{x - m}{m^2}\right) = \frac{m^2 - 2mx + x^2}{m^2x} = \frac{(x - m)^2}{m^2x} \ge 0,$$
+    and this is 0 only at $x = m$.
+
+    Compare the areas under the two graphs from $a$ to $b$. Under the curve it is $\ln b - \ln a$. Under the tangent, the region is a trapezium. Since $m$ is halfway between $a$ and $b$, the average height is the height at $m$, which is $\dfrac{1}{m}$. (If the tangent goes below the axis, this gives the signed area, and the comparison still holds.) So
+    $$\ln b - \ln a > \frac{b - a}{m}.$$
+
+    Both sides are positive. Multiply by $m$ and divide by $\ln b - \ln a$: $m > \dfrac{b - a}{\ln b - \ln a} = L$.
+
+    **(b)** For $t \ge 1$,
+    $$f'(t) = 1 + \frac{1}{t^2} - \frac{2}{t} = \left(1 - \frac{1}{t}\right)^2,$$
+    which is positive for $t > 1$. So $f$ increases from $f(1) = 1 - 1 - 0 = 0$, and $f(t) > 0$ for every $t > 1$. That is,
+    $$t - \frac{1}{t} > 2\ln t.$$
+
+    Put $t = \sqrt{\dfrac{b}{a}}$, which is greater than 1. Then $2\ln t = \ln \dfrac{b}{a} = \ln b - \ln a$, and
+    $$t - \frac{1}{t} = \frac{\sqrt{b}}{\sqrt{a}} - \frac{\sqrt{a}}{\sqrt{b}} = \frac{b - a}{\sqrt{ab}}.$$
+
+    So $\dfrac{b - a}{\sqrt{ab}} > \ln b - \ln a$. Both sides are positive, so $\dfrac{b - a}{\ln b - \ln a} > \sqrt{ab}$, which says that $L > \sqrt{ab}$.
