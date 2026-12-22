@@ -11,7 +11,7 @@ terms:
 ---
 ## Key ideas
 
-**Why a new kind of scale?** Some quantities cover a huge range. The intensity of a rock concert is about $10^{10}$ times the intensity of a whisper. On an ordinary number line, almost everything would be squashed into one end.
+**Why a new kind of scale?** Some quantities cover a huge range. The intensity of a rock concert is about $10^9$ times the intensity of a whisper. On an ordinary number line, almost everything would be squashed into one end.
 
 A **logarithmic scale** shows the *logarithm* of the quantity instead. The numbers $10$, $100$ and $1000$ have logarithms 1, 2 and 3, so they are equally spaced.
 
