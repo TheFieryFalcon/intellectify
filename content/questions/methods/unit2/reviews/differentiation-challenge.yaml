@@ -1,0 +1,842 @@
+# Section Challenge: Introduction to differential calculus (2.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: meth.differentiation.ch.room-to-brake
+  title: "How Much Room Does the Car Need?"
+  pool: challenge
+  skills: { primary: meth.differentiation.antiderivatives, secondary: [meth.differentiation.motion, meth.differentiation.optimization] }
+  subsection: "Finding the constant"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1550, synthesis: 1580 }
+  stem: |
+    A truck and a car are traveling the same way along a straight road, with the truck in front. At $t = 0$ (in seconds) the truck starts to brake. Its velocity is $20 - 2t$ m/s until it stops.
+
+    The car is traveling at 30 m/s. Its driver takes 1 second to react, and then brakes, so the car's velocity is $35 - 5t$ m/s from $t = 1$ until it stops.
+  parts:
+    - id: a
+      prompt: The distances traveled by the truck and by the car from $t = 0$ until each one stops, in meters, in that order
+      rating: 1450
+      answer: { type: list, key: ['100', '120'] }
+    - id: b
+      prompt: At $t = 0$ there is a gap of $d$ meters between the car and the truck. What must $d$ be greater than, so that the car never touches the truck?
+      rating: 1590
+      answer: { type: numeric, key: '35', unit: m }
+  solution: |
+    **(a)** An antiderivative of the velocity gives the displacement. Measure each one from where that vehicle is at $t = 0$.
+
+    - **Truck:** $x = 20t - t^2$, since $x = 0$ at $t = 0$. It stops when $20 - 2t = 0$, at $t = 10$. By then it has gone $200 - 100 = 100$ m.
+    - **Car:** it goes 30 m in the first second. After that, $x = 35t - \dfrac{5t^2}{2} + c$, and $x = 30$ at $t = 1$ gives $c = -\dfrac{5}{2}$. It stops at $t = 7$. By then it has gone $245 - 122.5 - 2.5 = 120$ m.
+
+    **(b)** It looks as if a gap of $120 - 100 = 20$ m is enough. But the car might touch the truck *before* they stop. We need the greatest amount, $G$, by which the car's distance is ahead of the truck's.
+
+    $G$ increases while the car is faster than the truck, and decreases while it is slower. The car is faster at first. The velocities are equal when
+    $$35 - 5t = 20 - 2t, \qquad t = 5.$$
+
+    After that the car is slower, until both have stopped. So $G$ is greatest at $t = 5$:
+
+    - the car has gone $175 - 62.5 - 2.5 = 110$ m;
+    - the truck has gone $100 - 25 = 75$ m.
+
+    So $G = 110 - 75 = 35$, and $d$ must be greater than 35 m.
+  verify: |
+    def answers():
+        t = symbols("t", nonnegative=True)
+        def truck(T):
+            return integrate(20 - 2*t, (t, 0, min(T, 10)))
+        def car(T):
+            T = min(T, 7)
+            return 30*T if T <= 1 else 30 + integrate(35 - 5*t, (t, 1, T))
+        gap = max(car(Rational(k, 10)) - truck(Rational(k, 10)) for k in range(0, 121))
+        return {"a": [truck(10), car(7)], "b": gap}
+
+- id: meth.differentiation.ch.gradients-at-three-zeros
+  title: "The Gradients at the Three Zeros of a Cubic"
+  pool: challenge
+  skills: { primary: meth.differentiation.first-principles, secondary: [meth.functions.polynomials] }
+  subsection: "Limits of difference quotients"
+  rating: 1620
+  responseSkills: { calculation: 1450, reasoning: 1610, proof: 1610, synthesis: 1610 }
+  stem: |
+    Let $f(x) = k(x - a)(x - b)(x - c)$, where $k \ne 0$ and $a$, $b$ and $c$ are three different numbers.
+  parts:
+    - id: a
+      prompt: Use the definition of the derivative to prove that $f'(a) = k(a - b)(a - c)$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: quotient, description: "Uses f(a) = 0 to simplify the difference quotient at x = a (e.g. to k(a + h − b)(a + h − c))", points: 1, dimension: reasoning }
+          - { id: limit, description: "Takes the limit to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\dfrac{1}{f'(a)} + \dfrac{1}{f'(b)} + \dfrac{1}{f'(c)} = 0$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: others, description: "Finds f′(b) and f′(c) in the same way", points: 1, dimension: reasoning }
+          - { id: combine, description: "Writes the three fractions with a common denominator, with correct signs", points: 1, dimension: reasoning }
+          - { id: zero, description: "Shows that the numerator is 0 and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: The graph of a cubic has gradients of 3 and 6 at two of its three zeros. What is its gradient at the other zero?
+      rating: 1450
+      answer: { type: numeric, key: '-2' }
+  solution: |
+    **(a)** Since $f(a) = 0$, for $h \ne 0$
+    $$\frac{f(a + h) - f(a)}{h} = \frac{k \times h \times (a + h - b)(a + h - c)}{h} = k(a + h - b)(a + h - c).$$
+
+    As $h \to 0$, this approaches $k(a - b)(a - c)$. So $f'(a) = k(a - b)(a - c)$.
+
+    **(b)** The three zeros play the same part in $f$, so in the same way
+    $$f'(b) = k(b - a)(b - c), \qquad f'(c) = k(c - a)(c - b).$$
+
+    None of these is 0, because the zeros are all different. Use $k(a - b)(b - c)(a - c)$ as a common denominator. Changing the order in a bracket changes its sign, so
+
+    - $\dfrac{1}{f'(a)} = \dfrac{b - c}{k(a - b)(b - c)(a - c)}$;
+    - $\dfrac{1}{f'(b)} = \dfrac{-(a - c)}{k(a - b)(b - c)(a - c)}$;
+    - $\dfrac{1}{f'(c)} = \dfrac{a - b}{k(a - b)(b - c)(a - c)}$, because $(c - a)(c - b) = (a - c)(b - c)$.
+
+    The numerators add to $(b - c) - (a - c) + (a - b) = 0$. So the three fractions add to 0.
+
+    **(c)** If the third gradient is $g$, then $\dfrac{1}{3} + \dfrac{1}{6} + \dfrac{1}{g} = 0$. So $\dfrac{1}{g} = -\dfrac{1}{2}$ and $g = -2$.
+  verify: |
+    def answers():
+        x, k, u, v = symbols("x k u v")
+        # zeros 0, u, u + v: differentiate the expanded cubic and match two of its gradients
+        f = expand(k*x*(x - u)*(x - u - v))
+        g = [factor(diff(f, x).subs(x, r)) for r in (0, u, u + v)]
+        assert simplify(1/g[0] + 1/g[1] + 1/g[2]) == 0
+        found = set()
+        for i, j, m in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
+            for s in solve([(g[i] - 3).subs(u, 1), (g[j] - 6).subs(u, 1)], [k, v], dict=True):
+                w = s[v]
+                if w.is_real and w != 0 and w != -1:
+                    found.add(simplify(g[m].subs(u, 1).subs(s)))
+        assert len(found) == 1
+        return {"c": found.pop()}
+
+- id: meth.differentiation.ch.where-to-put-the-bus-stop
+  title: "Where to Put the Bus Stop"
+  pool: challenge
+  skills: { primary: meth.differentiation.optimization, secondary: [meth.differentiation.derivative-meaning] }
+  subsection: "Finding the optimum"
+  rating: 1640
+  responseSkills: { calculation: 1480, reasoning: 1630, proof: 1630, synthesis: 1620 }
+  stem: |
+    Seven houses stand along a straight road, at $0$, $1$, $3$, $4$, $9$, $12$ and $13$ kilometers from its start. A bus stop is to be built $x$ kilometers from the start, for $0 \le x \le 13$.
+  parts:
+    - id: a
+      prompt: The value of $x$ for which the *squares* of the distances from the houses to the stop have the least possible sum
+      rating: 1420
+      answer: { type: numeric, key: '6' }
+    - id: b
+      prompt: The value of $x$ for which the distances themselves have the least possible sum
+      rating: 1570
+      answer: { type: numeric, key: '4' }
+    - id: c
+      prompt: Now suppose that there is any odd number of houses, all at different places on the road. Prove that the sum of the distances is least when the stop is at the middle house, which has equal numbers of houses on its two sides.
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: rate, description: "Finds how the sum changes as the stop moves, by comparing the numbers of houses on its two sides (or pairs the houses from the outside in)", points: 2, dimension: reasoning }
+          - { id: sides, description: "Shows that the sum decreases before the middle house and increases after it (or that each pair's total is least between the two houses)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the sum is least at the middle house", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the sum of the squares:
+    $$S = x^2 + (x - 1)^2 + (x - 3)^2 + \cdots + (x - 13)^2 = 7x^2 - 2(0 + 1 + 3 + 4 + 9 + 12 + 13)x + c = 7x^2 - 84x + c,$$
+    where $c$ is a constant. Then $\dfrac{dS}{dx} = 14x - 84$, which is negative before $x = 6$ and positive after it. So the sum is least at $x = 6$, the average of the seven positions.
+
+    **(b)** Part (c) shows that the best place is the middle house. The fourth of the seven houses is at $x = 4$.
+
+    **(c)** Let the stop be between two neighboring houses, with $L$ houses on its left and $R$ on its right. If the stop moves right by a small distance $h$, then
+
+    - it is $h$ farther from each of the $L$ houses on the left;
+    - it is $h$ nearer to each of the $R$ houses on the right.
+
+    So the sum changes by $Lh - Rh$. Its rate of change between those two houses is $L - R$, and its graph there is a straight section with gradient $L - R$.
+
+    - **Before the middle house,** there are fewer houses on the left than on the right. So $L - R < 0$ and the sum is decreasing.
+    - **After the middle house,** there are more on the left. So $L - R > 0$ and the sum is increasing.
+
+    The sum doesn't jump when the stop passes a house, because each distance changes without jumps. So it decreases all the way to the middle house, and increases from there on. It is least at the middle house.
+
+    The two answers are different because squaring makes long distances count for more. The far houses at 9, 12 and 13 pull the stop toward them in (a), but not in (b).
+  verify: |
+    def answers():
+        H = [0, 1, 3, 4, 9, 12, 13]
+        X = [Rational(k, 20) for k in range(0, 261)]
+        return {"a": min(X, key=lambda x: sum((x - p)**2 for p in H)), "b": min(X, key=lambda x: sum(abs(x - p) for p in H))}
+
+- id: meth.differentiation.ch.square-roots-by-tangents
+  title: "Finding Square Roots With Tangents"
+  pool: challenge
+  skills: { primary: meth.differentiation.tangents, secondary: [meth.exponentials.index-laws] }
+  subsection: "Where a tangent meets the axes"
+  rating: 1670
+  responseSkills: { calculation: 1420, reasoning: 1660, proof: 1660, synthesis: 1650 }
+  stem: |
+    Let $N$ be a positive number. The curve $y = x^2 - N$ crosses the positive $x$-axis at $\sqrt{N}$. Suppose that $a > 0$ is an estimate of $\sqrt{N}$. The tangent to the curve at $x = a$ meets the $x$-axis at $x = b$, and $b$ is used as the next estimate.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $b = \dfrac{1}{2}\left(a + \dfrac{N}{a}\right)$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the tangent at x = a, with gradient 2a (or uses this gradient between the two points)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Sets y = 0 and rearranges to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Start with 3 as an estimate of $\sqrt{10}$, and do this twice. Give the second new estimate as an exact fraction.
+      rating: 1410
+      answer: { type: numeric, key: '\frac{721}{228}', form: [exact] }
+    - id: c
+      prompt: |
+        Now let $N \ge 1$, and let $k$ be a positive whole number. Prove that if $a$ is within $10^{-k}$ of $\sqrt{N}$, then $b$ is within $10^{-2k}$ of $\sqrt{N}$.
+      marks: 4
+      rating: 1670
+      rubric:
+        criteria:
+          - { id: error, description: "Finds the new error in terms of the old one (e.g. b − √N = (a − √N)²/(2a))", points: 2, dimension: reasoning }
+          - { id: below, description: "Shows that the number divided by is at least 1 (e.g. a ≥ 0.9, so 2a > 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Squares the bound on the old error and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradient at $x = a$ is $2a$, and the height is $a^2 - N$. The tangent is $y = (a^2 - N) + 2a(x - a)$. At $(b, 0)$,
+    $$2a(b - a) = N - a^2, \qquad b = a + \frac{N - a^2}{2a} = a + \frac{N}{2a} - \frac{a}{2} = \frac{1}{2}\left(a + \frac{N}{a}\right).$$
+
+    **(b)** The first new estimate is $\dfrac{1}{2}\left(3 + \dfrac{10}{3}\right) = \dfrac{19}{6}$. The second is
+    $$\frac{1}{2}\left(\frac{19}{6} + \frac{60}{19}\right) = \frac{1}{2} \times \frac{361 + 360}{114} = \frac{721}{228}.$$
+
+    This is $3.162280\ldots$, while $\sqrt{10} = 3.162277\ldots$
+
+    **(c)** Compare $b$ with $\sqrt{N}$:
+    $$b - \sqrt{N} = \frac{a^2 + N}{2a} - \sqrt{N} = \frac{a^2 - 2a\sqrt{N} + N}{2a} = \frac{\left(a - \sqrt{N}\right)^2}{2a}.$$
+
+    So the new error is the *square* of the old error, divided by $2a$.
+
+    We are told that $a$ is within $10^{-k}$ of $\sqrt{N}$. So $\left(a - \sqrt{N}\right)^2 \le \left(10^{-k}\right)^2 = 10^{-2k}$.
+
+    Also, $\sqrt{N} \ge 1$ and $10^{-k} \le 0.1$, so $a \ge 0.9$ and $2a \ge 1.8 > 1$. Dividing by $2a$ makes the error smaller still. So
+    $$0 \le b - \sqrt{N} \le 10^{-2k}.$$
+
+    Each step roughly doubles the number of correct decimal places.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = x**2 - 10
+        e = Integer(3)
+        for _ in range(2):
+            e = solve(f.subs(x, e) + diff(f, x).subs(x, e)*(x - e), x)[0]
+        return {"b": e}
+
+- id: meth.differentiation.ch.tangent-aimed-at-a-zero
+  title: "A Tangent Aimed at the Third Zero"
+  pool: challenge
+  skills: { primary: meth.differentiation.tangents, secondary: [meth.functions.polynomials, meth.functions.transformations] }
+  subsection: "Equation of a tangent"
+  rating: 1690
+  responseSkills: { calculation: 1500, reasoning: 1680, proof: 1680, synthesis: 1680 }
+  stem: |
+    The curve $y = k(x - p)(x - q)(x - r)$, where $k \ne 0$ and $p \ne q$, crosses or touches the $x$-axis at $p$, $q$ and $r$.
+  parts:
+    - id: a
+      prompt: Prove that the tangent to the curve at the point halfway between $p$ and $q$, where $x = \dfrac{p + q}{2}$, passes through $(r, 0)$.
+      marks: 4
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: simplify, description: "Chooses a setup that makes the algebra manageable (e.g. moves the curve so that p = −h and q = h), or expands fully", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Finds the gradient at the halfway point", points: 1, dimension: reasoning }
+          - { id: line, description: "Finds the height there and the equation of the tangent", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that (r, 0) is on the tangent, for every such curve", points: 1, dimension: proof }
+    - id: b
+      prompt: The tangent to $y = (x - 1)(x - 7)(x - r)$ at $x = 4$ meets the $y$-axis at $y = 18$. Find $r$.
+      rating: 1500
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** Moving a curve left or right moves its tangents and its zeros with it. So move this one until the point halfway between $p$ and $q$ is at $x = 0$. Then the first two zeros are at $-h$ and $h$ for some $h \ne 0$. Let the third be at $s$. The curve is now
+    $$y = k(x + h)(x - h)(x - s) = k(x^2 - h^2)(x - s) = k(x^3 - sx^2 - h^2x + h^2s).$$
+
+    Its gradient is $\dfrac{dy}{dx} = k(3x^2 - 2sx - h^2)$. At $x = 0$,
+
+    - the gradient is $-kh^2$;
+    - the height is $kh^2s$.
+
+    The tangent there is $y = -kh^2x + kh^2s = -kh^2(x - s)$. This is 0 at $x = s$, so the tangent passes through the third zero. Moving everything back, the tangent to the original curve passes through $(r, 0)$.
+
+    **(b)** The halfway point between 1 and 7 is 4, so by (a) the tangent passes through $(r, 0)$. Here $k = 1$ and $h = 3$, so its gradient is $-9$. The tangent is $y = -9(x - r)$, which meets the $y$-axis at $9r$. So $9r = 18$ and $r = 2$.
+  verify: |
+    def answers():
+        x, r = symbols("x r")
+        f = expand((x - 1)*(x - 7)*(x - r))
+        return {"b": solve(f.subs(x, 4) - 4*diff(f, x).subs(x, 4) - 18, r)[0]}
+
+- id: meth.differentiation.ch.remainder-is-a-tangent
+  title: "The Remainder Is a Tangent"
+  pool: challenge
+  skills: { primary: meth.differentiation.first-principles, secondary: [meth.differentiation.tangents, meth.functions.polynomials] }
+  subsection: "Limits of difference quotients"
+  rating: 1730
+  responseSkills: { calculation: 1680, reasoning: 1720, proof: 1650, synthesis: 1720 }
+  stem: |
+    Any polynomial $p(x)$ can be divided by $(x - a)^2$. The remainder has the form $mx + c$, so
+    $$p(x) = (x - a)^2q(x) + mx + c$$
+    for every $x$, where $q(x)$ is a polynomial.
+  parts:
+    - id: a
+      prompt: Prove from the definition of the derivative that $y = mx + c$ is the tangent to $y = p(x)$ at $x = a$.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: point, description: "Shows that the line and the curve have the same height at x = a", points: 1, dimension: reasoning }
+          - { id: quotient, description: "Simplifies the difference quotient at x = a (e.g. to m + h × q(a + h))", points: 1, dimension: reasoning }
+          - { id: limit, description: "Takes the limit to show that p′(a) = m, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: The remainder when $x^{100}$ is divided by $(x - 1)^2$
+      rating: 1580
+      answer: { type: expression, key: '100x - 99', vars: { x: {} } }
+    - id: c
+      prompt: The two numbers $A$ and $B$ for which $Ax^{21} + Bx^{20} + 1$ is a multiple of $(x - 1)^2$, in that order
+      rating: 1730
+      answer: { type: list, key: ['20', '-21'] }
+  solution: |
+    **(a)** At $x = a$ the first part is 0, so $p(a) = ma + c$. The line and the curve meet there.
+
+    For $h \ne 0$, $p(a + h) = h^2q(a + h) + m(a + h) + c$. So
+    $$\frac{p(a + h) - p(a)}{h} = \frac{h^2q(a + h) + mh}{h} = h \times q(a + h) + m.$$
+
+    As $h \to 0$, $q(a + h)$ approaches the number $q(a)$, so $h \times q(a + h) \to 0$. So $p'(a) = m$. The line $y = mx + c$ passes through the point of the curve at $x = a$ and has the same gradient as the curve there. So it is the tangent.
+
+    **(b)** By (a), the remainder is the tangent to $y = x^{100}$ at $x = 1$. The height there is 1 and the gradient is $100 \times 1^{99} = 100$. The tangent is $y = 1 + 100(x - 1) = 100x - 99$.
+
+    **(c)** "A multiple of $(x - 1)^2$" means that the remainder is 0. So the tangent at $x = 1$ must be the line $y = 0$. Both the height and the gradient are 0 there:
+
+    - height: $A + B + 1 = 0$;
+    - gradient: $21A + 20B = 0$.
+
+    From the first, $B = -A - 1$. Then $21A - 20A - 20 = 0$, so $A = 20$ and $B = -21$.
+  verify: |
+    def answers():
+        x, A, B = symbols("x A B")
+        r = rem(x**100, (x - 1)**2, x)
+        s = Poly(rem(A*x**21 + B*x**20 + 1, (x - 1)**2, x), x).all_coeffs()
+        t = solve(s, [A, B])
+        return {"b": r, "c": [t[A], t[B]]}
+
+- id: meth.differentiation.ch.ball-in-a-bowl
+  title: "A Ball That Can't Reach the Bottom"
+  pool: challenge
+  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.functions.circles, meth.functions.quadratic-graphs] }
+  subsection: "Global maxima and minima"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1740, synthesis: 1740 }
+  stem: |
+    Seen from the side, a bowl has the shape of the parabola $y = x^2$. A ball, seen as a circle of radius $r$, is lowered straight down the middle of the bowl until it touches the bowl. A small ball touches the bottom of the bowl, at $(0, 0)$. A large ball gets stuck higher up.
+  parts:
+    - id: a
+      prompt: The greatest $r$ for which the ball touches the bottom of the bowl
+      rating: 1690
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: For a larger $r$, the height of the lowest point of the ball above the bottom of the bowl, in terms of $r$
+      rating: 1750
+      answer: { type: expression, key: '\left(r - \frac{1}{2}\right)^2', vars: { r: { domain: [0.6, 8] } } }
+  solution: |
+    Let the center of the ball be $(0, c)$. The ball rests when the *shortest* distance from its center to the bowl equals $r$. So first find this shortest distance.
+
+    The square of the distance from $(0, c)$ to the point $(x, x^2)$ is
+    $$D = x^2 + (x^2 - c)^2 = x^4 + (1 - 2c)x^2 + c^2.$$
+
+    $D$ is least where $D$ has a stationary point. Its derivative is
+    $$\frac{dD}{dx} = 4x^3 + 2(1 - 2c)x = 4x\left(x^2 - \left(c - \tfrac{1}{2}\right)\right).$$
+
+    - **If $c \le \dfrac{1}{2}$,** the bracket is never negative, so $D$ decreases until $x = 0$ and then increases. The nearest point is the bottom, at distance $c$.
+    - **If $c > \dfrac{1}{2}$,** the derivative is 0 at $x = 0$ and where $x^2 = c - \dfrac{1}{2}$. The bottom is now a local *maximum* of $D$. The nearest points are the two with $x^2 = c - \dfrac{1}{2}$, where
+    $$D = \left(c - \tfrac{1}{2}\right) + \left(-\tfrac{1}{2}\right)^2 = c - \tfrac{1}{4}.$$
+
+    **(a)** The ball touches the bottom when the bottom is the nearest point, so $r = c$ with $c \le \dfrac{1}{2}$. The greatest radius is $\dfrac{1}{2}$.
+
+    **(b)** For $r > \dfrac{1}{2}$, the ball touches the bowl at two points, and $r^2 = c - \dfrac{1}{4}$. So the center is at height $c = r^2 + \dfrac{1}{4}$. The lowest point of the ball is $r$ below this:
+    $$r^2 + \frac{1}{4} - r = \left(r - \frac{1}{2}\right)^2.$$
+  verify: |
+    def answers():
+        u, c, r = symbols("u c r", positive=True)
+        # the circle x^2 + (y - c)^2 = r^2 meets y = x^2 where y + (y - c)^2 = r^2; it touches when this has a repeated root
+        cc = solve(discriminant(u + (u - c)**2 - r**2, u), c)
+        assert len(cc) == 1
+        # the touching points are at the repeated root u = c - 1/2, which is 0 at the largest ball that reaches the bottom
+        h = cc[0] - Rational(1, 2)
+        return {"a": solve(h, r)[0], "b": factor(cc[0] - r)}
+
+- id: meth.differentiation.ch.box-with-two-totals
+  title: "A Box With Two Totals Fixed"
+  pool: challenge
+  skills: { primary: meth.differentiation.optimization, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Checking the endpoints"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1760, synthesis: 1760 }
+  stem: |
+    A closed box has six rectangular faces. The lengths of its 12 edges add to 36 cm, and the areas of its 6 faces add to 48 cm².
+  parts:
+    - id: a
+      prompt: The greatest possible volume of the box
+      rating: 1770
+      answer: { type: numeric, key: '20', unit: 'cm^3' }
+    - id: b
+      prompt: The least possible volume of the box
+      rating: 1770
+      answer: { type: numeric, key: '16', unit: 'cm^3' }
+  solution: |
+    Let the sides be $a$, $b$ and $c$ cm. There are 4 edges of each length and 2 faces of each kind, so
+    $$a + b + c = 9, \qquad ab + bc + ca = 24.$$
+
+    **The volume in terms of $c$.** Since $a + b = 9 - c$,
+    $$ab = 24 - c(a + b) = 24 - 9c + c^2, \qquad V = abc = c^3 - 9c^2 + 24c.$$
+
+    **Which values of $c$ are possible?** Two numbers with sum $9 - c$ and product $24 - 9c + c^2$ are the solutions of the quadratic equation
+    $$z^2 - (9 - c)z + (24 - 9c + c^2) = 0.$$
+    These are real only if the discriminant isn't negative:
+    $$(9 - c)^2 - 4(24 - 9c + c^2) = -3c^2 + 18c - 15 = -3(c - 1)(c - 5) \ge 0.$$
+    So $1 \le c \le 5$. For these values, the sum $9 - c$ is positive. The product is also positive, because $c^2 - 9c + 24$ has discriminant $81 - 96 < 0$. So $a$ and $b$ are positive and the box exists.
+
+    **The optimum on $1 \le c \le 5$.**
+    $$\frac{dV}{dc} = 3c^2 - 18c + 24 = 3(c - 2)(c - 4).$$
+
+    | $c$ | $1$ | $2$ | $4$ | $5$ |
+    |---|---|---|---|---|
+    | $V$ | $16$ | $20$ | $16$ | $20$ |
+
+    **(a)** The greatest volume is 20 cm³. The box is 2 cm by 2 cm by 5 cm.
+
+    **(b)** The least volume is 16 cm³. The box is 1 cm by 4 cm by 4 cm.
+
+    Each box appears twice in the table, because $c$ can be either of its two different lengths.
+  verify: |
+    def answers():
+        z, V = symbols("z V", real=True)
+        # the sides are the zeros of z^3 - 9z^2 + 24z - V, which are all real when its discriminant isn't negative
+        s = sorted(solve(discriminant(z**3 - 9*z**2 + 24*z - V, z), V))
+        assert len(s) == 2
+        for v in s:
+            assert all(r.is_positive for r in roots(z**3 - 9*z**2 + 24*z - v, z))
+        return {"a": s[1], "b": s[0]}
+
+- id: meth.differentiation.ch.adding-fourth-powers
+  title: "Trapping a Sum of Fourth Powers"
+  pool: challenge
+  skills: { primary: meth.differentiation.antiderivatives, secondary: [meth.differentiation.rates-of-change, meth.probability.binomial-expansion] }
+  subsection: "Reversing differentiation"
+  rating: 1790
+  responseSkills: { calculation: 1600, reasoning: 1780, proof: 1780, synthesis: 1780 }
+  stem: |
+    Let $S_n = 1^4 + 2^4 + 3^4 + \cdots + n^4$, where $n$ is a positive whole number.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{n^5}{5} < S_n < \dfrac{(n + 1)^5}{5}$ for every $n$.
+      marks: 5
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: idea, description: "Compares each k⁴ with a change in x⁵/5 over a step of 1 (or an equivalent comparison)", points: 2, dimension: reasoning }
+          - { id: bounds, description: "Proves that k⁴ is between the change just before k and the change just after k", points: 2, dimension: reasoning }
+          - { id: add, description: "Adds these for k = 1 to n, so that the steps join up, and reaches both inequalities", points: 1, dimension: proof }
+    - id: b
+      prompt: The number that $\dfrac{S_n}{n^5}$ approaches as $n$ increases
+      rating: 1600
+      answer: { type: numeric, key: '\frac{1}{5}' }
+  solution: |
+    **(a)** An antiderivative of $x^4$ is $\dfrac{x^5}{5}$. This suggests comparing $k^4$ with the change in $\dfrac{x^5}{5}$ when $x$ goes up by 1 near $k$.
+
+    **The step after $k$.** By the binomial expansion, for $k \ge 1$,
+    $$\frac{(k + 1)^5 - k^5}{5} = \frac{5k^4 + 10k^3 + 10k^2 + 5k + 1}{5} > k^4.$$
+
+    **The step before $k$.** In the same way,
+    $$\frac{k^5 - (k - 1)^5}{5} = \frac{5k^4 - 10k^3 + 10k^2 - 5k + 1}{5} = k^4 - \frac{10k^2(k - 1) + 5k - 1}{5} < k^4,$$
+    because $10k^2(k - 1) \ge 0$ and $5k - 1 > 0$ when $k \ge 1$.
+
+    **Adding.** For each $k$ from 1 to $n$,
+    $$\frac{k^5 - (k - 1)^5}{5} < k^4 < \frac{(k + 1)^5 - k^5}{5}.$$
+
+    When these are added, the steps join up. On the left, they go from 0 to $n$, so they add to $\dfrac{n^5 - 0}{5}$. On the right, they go from 1 to $n + 1$, so they add to $\dfrac{(n + 1)^5 - 1}{5}$. So
+    $$\frac{n^5}{5} < S_n < \frac{(n + 1)^5 - 1}{5} < \frac{(n + 1)^5}{5}.$$
+
+    **(b)** Divide by $n^5$:
+    $$\frac{1}{5} < \frac{S_n}{n^5} < \frac{1}{5}\left(1 + \frac{1}{n}\right)^5.$$
+
+    As $n$ increases, $1 + \dfrac{1}{n}$ approaches 1, so the right side approaches $\dfrac{1}{5}$. The fraction is trapped between them, so it approaches $\dfrac{1}{5}$ too.
+  verify: |
+    def answers():
+        n, k = symbols("n k", integer=True, positive=True)
+        S = summation(k**4, (k, 1, n))
+        assert all(m**5 < 5*S.subs(n, m) < (m + 1)**5 for m in range(1, 60))
+        return {"b": limit(S/n**5, n, oo)}
+
+- id: meth.differentiation.ch.triangles-fill-a-parabola
+  title: "Filling a Parabola With Triangles"
+  pool: challenge
+  skills: { primary: meth.differentiation.optimization, secondary: [meth.sequences.geometric-series, meth.differentiation.tangents] }
+  subsection: "Areas and volumes"
+  rating: 1800
+  responseSkills: { calculation: 1700, reasoning: 1790, proof: 1790, synthesis: 1790 }
+  stem: |
+    $P$ and $Q$ are points on the parabola $y = x^2$, with $x = p$ at $P$ and $x = q$ at $Q$, where $p < q$. Let $w = q - p$. A region is enclosed by the parabola and the line segment $PQ$.
+
+    In round 1, the point $R$ on the parabola between $P$ and $Q$ is chosen so that triangle $PQR$ has the greatest possible area, and the triangle is shaded. This leaves two smaller regions, next to $PR$ and next to $RQ$. In round 2, the greatest possible triangle is shaded in each of these in the same way, and so on. In each round, one triangle is shaded in every region that is left.
+
+    ```diagram
+    view: [-1.6, 2.6, -0.5, 4.5]
+    width: 240
+    alt: "A parabola with a chord PQ. The triangle PQR is shaded, with R on the parabola below the chord. Two thin regions are left between the parabola and the sides PR and RQ"
+    points: { P: [-1, 1], Q: [2, 4], R: [0.5, 0.25] }
+    draw:
+      - { type: polygon, points: [P, Q, R], fill: true, color: accent }
+      - { type: function, fn: 'x^2', color: ink }
+      - { type: point, at: P, label: P, pos: w }
+      - { type: point, at: Q, label: Q, pos: e }
+      - { type: point, at: R, label: R, pos: s }
+    ```
+  parts:
+    - id: a
+      prompt: The area of the triangle in round 1, in terms of $w$
+      rating: 1600
+      answer: { type: expression, key: '\frac{w^3}{8}', vars: { w: { domain: [0.5, 5] } } }
+    - id: b
+      prompt: The total area shaded after $n$ rounds, in terms of $w$ and $n$
+      rating: 1720
+      answer: { type: expression, key: '\frac{w^3}{6}\left(1 - \left(\frac{1}{4}\right)^n\right)', vars: { w: { domain: [0.5, 5] }, n: { domain: [1, 5] } } }
+    - id: c
+      prompt: Prove that each round shades more than half of the area that was left, and deduce the exact area of the region enclosed by the parabola and $PQ$.
+      marks: 4
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: enclose, description: "Fits the region inside a shape of known area (e.g. the parallelogram made by PQ, the tangent at R and the vertical lines through P and Q)", points: 2, dimension: reasoning }
+          - { id: half, description: "Shows that the triangle is half of that shape, so it is more than half of the region", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deduces that the area left approaches 0, so the region has area w³/6", points: 1, dimension: proof }
+  solution: |
+    **(a)** The chord $PQ$ has gradient $\dfrac{q^2 - p^2}{q - p} = p + q$, so its equation is $y = (p + q)x - pq$. At any $x$ between $p$ and $q$, the vertical gap between the chord and the parabola is
+    $$g = (p + q)x - pq - x^2.$$
+
+    The vertical line through $R$ cuts the triangle into two triangles that share a side of length $g$. Their heights, measured across, add to $w$. So the area of the triangle is $\dfrac{1}{2}wg$, and it is greatest when $g$ is greatest:
+    $$\frac{dg}{dx} = p + q - 2x = 0, \qquad x = \frac{p + q}{2}.$$
+
+    The graph of $g$ is a parabola that opens downward, so this is a maximum. $R$ is halfway across. There, $g = (x - p)(q - x) = \dfrac{w}{2} \times \dfrac{w}{2} = \dfrac{w^2}{4}$. The area is $\dfrac{1}{2}w \times \dfrac{w^2}{4} = \dfrac{w^3}{8}$.
+
+    **(b)** The result in (a) depends only on the width $w$, not on where the chord is. After round 1, each of the two regions left has width $\dfrac{w}{2}$. So the two new triangles have total area
+    $$2 \times \frac{1}{8}\left(\frac{w}{2}\right)^3 = \frac{1}{4} \times \frac{w^3}{8}.$$
+
+    The same thing happens in every round: twice as many triangles, each with $\dfrac{1}{8}$ of the area. So the areas added form a geometric sequence with first term $\dfrac{w^3}{8}$ and ratio $\dfrac{1}{4}$. After $n$ rounds the total is
+    $$\frac{\frac{w^3}{8}\left(1 - \left(\frac{1}{4}\right)^n\right)}{1 - \frac{1}{4}} = \frac{w^3}{6}\left(1 - \left(\frac{1}{4}\right)^n\right).$$
+
+    **(c)** Take one region, with chord $PQ$ and best point $R$. Let $m = \dfrac{p + q}{2}$. The tangent at $R$ has gradient $2m = p + q$, which is the gradient of $PQ$. So the tangent is parallel to $PQ$.
+
+    The tangent is $y = 2mx - m^2$, and $x^2 - (2mx - m^2) = (x - m)^2 \ge 0$. So the parabola is never below it. The region is therefore inside the parallelogram made by $PQ$, the tangent at $R$, and the vertical lines through $P$ and $Q$.
+
+    The vertical sides of the parallelogram have length $g$ and are $w$ apart, so its area is $wg$. This is exactly twice the area of the triangle, $\dfrac{1}{2}wg$. The region doesn't fill the parallelogram, so the triangle is more than half of the region.
+
+    This is true for every region in every round. So each round leaves less than half of the area that was left before, and the area left approaches 0. This means that the total shaded area approaches the area of the whole region. As $n$ increases, $\left(\dfrac{1}{4}\right)^n \to 0$. So by (b), the region has area exactly $\dfrac{w^3}{6}$.
+  verify: |
+    def answers():
+        w, n = symbols("w n", positive=True)
+        x, p = symbols("x p", real=True)
+        def best(a, b):
+            # area from coordinates, at the point where it is greatest
+            A = expand((b - a)*(x**2 - a**2) - (x - a)*(b**2 - a**2))/2
+            s = solve(diff(A, x), x)[0]
+            return s, simplify(-A.subs(x, s))
+        regions, total, T = [(p, p + w)], Integer(0), []
+        for _ in range(3):
+            new = []
+            for a, b in regions:
+                s, A = best(a, b)
+                total += A
+                new += [(a, s), (s, b)]
+            regions = new
+            T.append(simplify(total))
+        f = w**3/6*(1 - Rational(1, 4)**n)
+        assert all(simplify(f.subs(n, k + 1) - T[k]) == 0 for k in range(3))
+        return {"a": T[0], "b": f}
+
+- id: meth.differentiation.ch.how-many-tangents
+  title: "How Many Tangents Pass Through a Point?"
+  pool: challenge
+  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.differentiation.tangents] }
+  subsection: "The nature of stationary points"
+  rating: 1810
+  responseSkills: { calculation: 1700, reasoning: 1800, proof: 1800, synthesis: 1800 }
+  stem: |
+    From some points in the plane, three different tangents can be drawn to the curve $y = x^3$. From others, there are fewer.
+  parts:
+    - id: a
+      prompt: The values of $k$ for which exactly three tangents to the curve pass through $(2, k)$
+      rating: 1740
+      answer: { type: interval, variable: k, key: '(0, 8)' }
+    - id: b
+      prompt: Prove that exactly three tangents to the curve pass through the point $(h, k)$ when $k(k - h^3) < 0$, and fewer than three pass through it otherwise.
+      marks: 5
+      rating: 1810
+      rubric:
+        criteria:
+          - { id: equation, description: "Finds the equation that a must satisfy for the tangent at x = a to pass through (h, k), 2a³ − 3ha² + k = 0", points: 1, dimension: reasoning }
+          - { id: different, description: "Explains that different solutions give different tangents", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Finds the stationary values k and k − h³ of this cubic in a", points: 1, dimension: reasoning }
+          - { id: three, description: "Shows that there are three solutions exactly when these have opposite signs", points: 1, dimension: proof }
+          - { id: special, description: "Deals with h = 0, where there is only one stationary point", points: 1, dimension: proof }
+  solution: |
+    Do the general case first. The tangent to $y = x^3$ at $x = a$ is
+    $$y = a^3 + 3a^2(x - a) = 3a^2x - 2a^3.$$
+
+    It passes through $(h, k)$ when $k = 3a^2h - 2a^3$, so when
+    $$g(a) = 2a^3 - 3ha^2 + k = 0.$$
+
+    **Different solutions give different tangents.** Two tangents with different values of $a$ have different $y$-intercepts, $-2a^3$. So the number of tangents through $(h, k)$ is the number of solutions of $g(a) = 0$.
+
+    **(b)** Look at the graph of $g$, with $a$ on the horizontal axis.
+    $$g'(a) = 6a^2 - 6ha = 6a(a - h).$$
+
+    **If $h \ne 0$,** there are two stationary points, at $a = 0$ and $a = h$. Their heights are
+    $$g(0) = k, \qquad g(h) = 2h^3 - 3h^3 + k = k - h^3.$$
+
+    The sign of $g'$ changes at both, so one is a local maximum and the other, which is lower, is a local minimum. The graph rises to the maximum, falls to the minimum, and then rises forever.
+
+    - If the two heights have opposite signs, the maximum is above the axis and the minimum is below it. So the graph crosses the axis once in each of its three sections, and there are three solutions.
+    - If they are both positive or both negative, two of the three sections don't reach the axis, so there is only one solution.
+    - If one of them is 0, the graph touches the axis there and crosses it once more, so there are two solutions.
+
+    So there are exactly three solutions when $k(k - h^3) < 0$, and fewer otherwise.
+
+    **If $h = 0$,** $g(a) = 2a^3 + k$, which has exactly one zero. In this case $k(k - h^3) = k^2$ is never negative, so the statement is still true.
+
+    **(a)** With $h = 2$, the condition is $k(k - 8) < 0$, so $0 < k < 8$. In words, the point must be between the $x$-axis and the curve.
+  verify: |
+    def answers():
+        a = symbols("a", real=True)
+        k = symbols("k", real=True)
+        # 2a^3 - 6a^2 + k has three real zeros when its discriminant is positive
+        d = discriminant(2*a**3 - 6*a**2 + k, a)
+        s = sorted(solve(d, k))
+        assert len(s) == 2 and d.subs(k, (s[0] + s[1])/2) > 0 and d.subs(k, s[1] + 1) < 0 and d.subs(k, s[0] - 1) < 0
+        return {"a": Interval.open(s[0], s[1])}
+
+- id: meth.differentiation.ch.smooth-lift
+  title: "The Fastest Smooth Ride in a Lift"
+  pool: challenge
+  skills: { primary: meth.differentiation.motion, secondary: [meth.differentiation.antiderivatives, meth.differentiation.derivative-meaning] }
+  subsection: "Velocity as a derivative"
+  rating: 1840
+  responseSkills: { calculation: 1600, reasoning: 1830, proof: 1830, synthesis: 1830 }
+  stem: |
+    A lift starts from rest at one floor and stops at another floor, $d$ meters higher, after $T$ seconds. After $t$ seconds it is $s(t)$ meters above the first floor, and its velocity is $s'(t) = v(t)$.
+
+    To keep the ride smooth, the velocity can't change too fast: over any $h$ seconds, it changes by at most $kh$ m/s, where $k$ is a positive constant.
+
+    You may use this fact: if $f'(t) \ge 0$ at every moment of a time interval, then $f$ is at least as large at the end of the interval as at the start.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $d \le \dfrac{kT^2}{4}$.
+      marks: 6
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: start, description: "Deduces v(t) ≤ kt from the lift starting at rest", points: 1, dimension: reasoning }
+          - { id: end, description: "Deduces v(t) ≤ k(T − t) from the lift stopping at time T", points: 1, dimension: reasoning }
+          - { id: antiderivative, description: "Builds a function whose derivative is kt − v(t) (e.g. kt²/2 − s(t)), and applies the fact to it", points: 2, dimension: reasoning }
+          - { id: halves, description: "Uses each bound for the half of the trip where it is the smaller one", points: 1, dimension: proof }
+          - { id: conclude, description: "Adds the two halves to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: For $k = 1.2$, the shortest possible time to go up 30 meters
+      rating: 1600
+      answer: { type: numeric, key: '10', unit: s }
+  solution: |
+    **(a)** The velocity is 0 at $t = 0$ and at $t = T$. It can change by at most $kt$ in the first $t$ seconds, and by at most $k(T - t)$ in the last $T - t$ seconds. So at every moment
+    $$v(t) \le kt \qquad \text{and} \qquad v(t) \le k(T - t).$$
+
+    The first is the smaller limit in the first half of the trip, and the second is the smaller one in the second half.
+
+    **The first half.** Let $f(t) = \dfrac{kt^2}{2} - s(t)$. Its derivative is $kt - v(t) \ge 0$. By the fact, $f\left(\dfrac{T}{2}\right) \ge f(0) = 0$. So
+    $$s\left(\frac{T}{2}\right) \le \frac{k}{2} \times \frac{T^2}{4} = \frac{kT^2}{8}.$$
+
+    **The second half.** An antiderivative of $k(T - t)$ is $kTt - \dfrac{kt^2}{2}$. Let $g(t) = kTt - \dfrac{kt^2}{2} - s(t)$. Its derivative is $k(T - t) - v(t) \ge 0$. So $g(T) \ge g\left(\dfrac{T}{2}\right)$:
+    $$\frac{kT^2}{2} - s(T) \ge \frac{kT^2}{2} - \frac{kT^2}{8} - s\left(\frac{T}{2}\right).$$
+    So $s(T) - s\left(\dfrac{T}{2}\right) \le \dfrac{kT^2}{8}$.
+
+    **Together,**
+    $$d = s(T) \le \frac{kT^2}{8} + \frac{kT^2}{8} = \frac{kT^2}{4}.$$
+
+    **(b)** By (a), $30 \le \dfrac{1.2T^2}{4} = 0.3T^2$, so $T^2 \ge 100$ and $T \ge 10$.
+
+    A time of 10 s is possible. The velocity can go up steadily by 1.2 m/s each second for 5 s, to 6 m/s, and then come down in the same way. By symmetry, the average velocity is 3 m/s, so the lift goes up $3 \times 10 = 30$ m. The shortest time is 10 s.
+  verify: |
+    def answers():
+        t, T = symbols("t T", positive=True)
+        k = Rational(6, 5)
+        # fastest ride: speed up for half the time, slow down for the other half
+        d = integrate(k*t, (t, 0, T/2)) + integrate(k*(T - t), (t, T/2, T))
+        return {"b": solve(d - 30, T)[0]}
+
+- id: meth.differentiation.ch.integers-in-a-circle
+  title: "Three Integers That Can't Go Around"
+  pool: challenge
+  skills: { primary: meth.differentiation.rates-of-change, secondary: [meth.functions.polynomials] }
+  subsection: "Gradient of a chord"
+  rating: 1860
+  responseSkills: { reasoning: 1850, proof: 1850, synthesis: 1850 }
+  stem: |
+    $P(x)$ is a polynomial, and all its coefficients are integers.
+  parts:
+    - id: a
+      prompt: Let $a$ and $b$ be two different integers. Prove that the chord joining the points of $y = P(x)$ where $x = a$ and $x = b$ has a gradient that is an integer.
+      marks: 3
+      rating: 1670
+      rubric:
+        criteria:
+          - { id: terms, description: "Looks at the terms one power at a time, so that only aⁿ − bⁿ matters", points: 1, dimension: reasoning }
+          - { id: factor, description: "Shows that a − b divides aⁿ − bⁿ (e.g. by factorizing, or with a = b + h and the binomial expansion)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for the whole polynomial, using the integer coefficients", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that there are no three different integers $a$, $b$ and $c$ with $P(a) = b$, $P(b) = c$ and $P(c) = a$.
+      marks: 5
+      rating: 1860
+      rubric:
+        criteria:
+          - { id: chords, description: "Writes the gradients of the three chords in terms of a, b and c", points: 1, dimension: reasoning }
+          - { id: unit, description: "Shows that each gradient is 1 or −1 (e.g. their product is 1, or each difference divides the next)", points: 2, dimension: reasoning }
+          - { id: equal, description: "Deduces that the three integers are equal distances apart", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why three different integers can't be, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $a = b + h$, where $h$ is an integer that isn't 0. For a single power, the binomial expansion gives
+    $$a^n - b^n = (b + h)^n - b^n = \binom{n}{1}b^{n-1}h + \binom{n}{2}b^{n-2}h^2 + \cdots + h^n.$$
+
+    Every term has a factor of $h$, and everything else is an integer. So $\dfrac{a^n - b^n}{a - b}$ is an integer.
+
+    $P(a) - P(b)$ is made by multiplying differences like this by integer coefficients and adding them. (The constant terms cancel.) So the gradient $\dfrac{P(a) - P(b)}{a - b}$ is also an integer.
+
+    **(b)** Suppose that there are three such integers. The gradients of the three chords are
+    $$\frac{P(a) - P(b)}{a - b} = \frac{b - c}{a - b}, \qquad \frac{P(b) - P(c)}{b - c} = \frac{c - a}{b - c}, \qquad \frac{P(c) - P(a)}{c - a} = \frac{a - b}{c - a}.$$
+
+    By (a), all three are integers. Multiply them together, and everything cancels:
+    $$\frac{b - c}{a - b} \times \frac{c - a}{b - c} \times \frac{a - b}{c - a} = 1.$$
+
+    Three integers with a product of 1 must each be 1 or $-1$. So $a - b$, $b - c$ and $c - a$ all have the same size. This means that every two of the three integers are the same distance $D$ apart, and $D > 0$ because they are different.
+
+    But put the three integers in order. The distance from the smallest to the largest is the sum of the other two distances, so $D = D + D$. This gives $D = 0$, which is a contradiction. So there are no such integers.
+
+- id: meth.differentiation.ch.adding-every-derivative
+  title: "Adding Every Derivative"
+  pool: challenge
+  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.differentiation.polynomial-derivatives] }
+  subsection: "Global maxima and minima"
+  rating: 1880
+  responseSkills: { reasoning: 1870, proof: 1870, clarity: 1830, synthesis: 1870 }
+  stem: |
+    $P(x)$ is a polynomial with $P(x) \ge 0$ for every real number $x$. Differentiate it to get $P_1(x)$, differentiate $P_1(x)$ to get $P_2(x)$, and so on. After enough steps the result is 0, and stays 0. Let
+    $$S(x) = P(x) + P_1(x) + P_2(x) + P_3(x) + \cdots$$
+    be the sum of $P(x)$ and everything that comes after it.
+
+    For example, if $P(x) = x^2$, then $S(x) = x^2 + 2x + 2$.
+  parts:
+    - id: a
+      prompt: Prove that $S(x) \ge 0$ for every real number $x$.
+      marks: 6
+      rubric:
+        criteria:
+          - { id: derivative, description: "Links S, its derivative and P (S′(x) = S(x) − P(x))", points: 2, dimension: reasoning }
+          - { id: ends, description: "Shows that both ends of the graph of S go up, from the leading term of P", points: 1, dimension: reasoning }
+          - { id: minimum, description: "Deduces that S has a global minimum, at a stationary point", points: 1, dimension: proof }
+          - { id: conclude, description: "Finds that S equals P at that point, so its least value is at least 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clear and complete, including the case where P is a constant", points: 1, dimension: clarity }
+  solution: |
+    **If $P$ is a constant,** then every derivative is 0, so $S(x) = P(x) \ge 0$. From now on, let $P$ have degree $n \ge 1$.
+
+    **The derivative of $S$.** Differentiating the sum term by term turns $P$ into $P_1$, $P_1$ into $P_2$, and so on. So
+    $$S'(x) = P_1(x) + P_2(x) + P_3(x) + \cdots = S(x) - P(x).$$
+
+    **The ends of the graph of $S$.** $P(x)$ is never negative, so neither end of its graph goes down. So $n$ is even and the leading coefficient of $P$ is positive. All the derivatives have a lower degree than $P$, so $S$ has the same leading term as $P$. So both ends of the graph of $S$ go up.
+
+    **The lowest point.** $S$ is a polynomial, and both ends of its graph go up. So its graph has a lowest point, at some $x = m$. This point isn't at an end of the domain, so it is a stationary point: $S'(m) = 0$.
+
+    But $S'(m) = S(m) - P(m)$. So
+    $$S(m) = P(m) \ge 0.$$
+
+    The least value of $S$ is not negative, so $S(x) \ge 0$ for every $x$.
+
+- id: meth.differentiation.ch.few-terms-few-zeros
+  title: "Few Terms, Few Zeros"
+  pool: challenge
+  skills: { primary: meth.differentiation.polynomial-derivatives, secondary: [meth.differentiation.curve-sketching, meth.functions.polynomials] }
+  subsection: "Derivatives of polynomials"
+  rating: 1920
+  responseSkills: { calculation: 1770, reasoning: 1910, proof: 1910, synthesis: 1910 }
+  stem: |
+    A polynomial of degree 100 can have as many as 100 zeros. But if it has only a few terms, such as $x^{100} - 7x^{38} + 2x$, it can't have many.
+
+    Count the terms of a polynomial after it is expanded and like terms are collected, so every term has a different power of $x$ and a coefficient that isn't 0. In this problem, "zeros" means different real zeros.
+
+    You may use this fact: on any interval $a \le x \le b$, a polynomial has a greatest value and a least value.
+  parts:
+    - id: a
+      prompt: Prove that between any two zeros of a polynomial $f$ there is a number $x$ with $f'(x) = 0$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: extreme, description: "Looks at the greatest and least values between the two zeros", points: 1, dimension: reasoning }
+          - { id: inside, description: "Shows that one of them is reached strictly between the zeros, unless f is 0 throughout", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the gradient is 0 there", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that a polynomial with $n$ terms has at most $n - 1$ positive zeros.
+      marks: 6
+      rating: 1920
+      rubric:
+        criteria:
+          - { id: divide, description: "Divides by the lowest power of x to get a constant term, and notes that the positive zeros stay the same", points: 2, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates, so that there is one term fewer", points: 1, dimension: reasoning }
+          - { id: lose, description: "Uses (a) to show that the number of positive zeros goes down by at most 1", points: 1, dimension: reasoning }
+          - { id: end, description: "Repeats this until there is one term, which has no positive zeros", points: 1, dimension: proof }
+          - { id: conclude, description: "Reaches the bound for every n", points: 1, dimension: proof }
+    - id: c
+      prompt: The greatest possible number of zeros (positive, negative or 0) of a polynomial with 5 terms
+      rating: 1780
+      answer: { type: numeric, key: '9' }
+  solution: |
+    **(a)** Let $f(a) = f(b) = 0$ with $a < b$. On $a \le x \le b$, $f$ has a greatest value and a least value.
+
+    - If the greatest value is positive, it isn't at either end, because $f$ is 0 there. So it is reached at a point strictly between $a$ and $b$. This is a local maximum, so $f'(x) = 0$ there.
+    - If the least value is negative, then in the same way it is reached at a local minimum strictly between $a$ and $b$, and $f'(x) = 0$ there.
+    - Otherwise $f$ is never positive and never negative between $a$ and $b$, so it is 0 all the way across. Then $f'(x) = 0$ at every point between them.
+
+    **(b)** The idea is to remove one term at a time, and see how many positive zeros can be lost each time.
+
+    **One step.** Let $f$ have $n \ge 2$ terms and $z$ positive zeros, and let $x^k$ be its lowest power of $x$. Do two things.
+
+    1. **Divide by $x^k$.** For $x > 0$, $x^k$ isn't 0, so the new polynomial has the same positive zeros as $f$. It still has $n$ terms, and the lowest one is now a constant.
+    2. **Differentiate.** The constant disappears. Each other term $cx^m$ becomes $mcx^{m-1}$, which isn't 0, and their powers are still all different. So exactly $n - 1$ terms are left.
+
+    Put the $z$ positive zeros in order. By (a), there is a zero of the derivative in each of the $z - 1$ gaps between neighbors. These are all positive and all different. So the new polynomial has at least $z - 1$ positive zeros.
+
+    So one step removes one term, and the number of positive zeros goes down by at most 1.
+
+    **All the steps.** After $n - 1$ steps, one term is left, and there are at least $z - (n - 1)$ positive zeros. But a single term $cx^m$ with $c \ne 0$ has no positive zeros. So
+    $$z - (n - 1) \le 0, \qquad z \le n - 1.$$
+
+    If $n = 1$, no steps are needed: there are no positive zeros.
+
+    **(c)** By (b), there are at most 4 positive zeros.
+
+    The negative zeros of $f(x)$ match the positive zeros of $f(-x)$. This has the same terms as $f(x)$, except that some signs change. So there are at most 4 negative zeros as well. Together with 0 itself, there are at most $4 + 4 + 1 = 9$ zeros.
+
+    A polynomial with 9 zeros is
+    $$x(x^2 - 1)(x^2 - 4)(x^2 - 9)(x^2 - 16).$$
+    The four brackets multiply to a polynomial in $x^2$ of degree 4, which has 5 terms, and their signs alternate, so none of the coefficients is 0. Multiplying by $x$ keeps 5 terms. So the greatest possible number is 9.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = Poly(expand(x*(x**2 - 1)*(x**2 - 4)*(x**2 - 9)*(x**2 - 16)), x)
+        n = len(f.terms())
+        assert n == 5
+        # at most n - 1 positive, n - 1 negative, and 0; the example reaches this
+        assert len(real_roots(f)) == 2*(n - 1) + 1
+        return {"c": len(set(real_roots(f)))}
