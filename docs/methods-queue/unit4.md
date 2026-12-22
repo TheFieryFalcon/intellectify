@@ -2,15 +2,15 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 06:43 UTC
+Claim: 2026-12-22 06:49 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `meth.logarithms.log-laws` | 25 | todo |
+| `meth.logarithms.log-laws` | 25 | written |
 | `meth.logarithms.log-scales` | 10 | written |
-| `meth.logarithms.log-equations` | 25 | todo |
+| `meth.logarithms.log-equations` | 25 | written |
 | `meth.logarithms.log-graphs` | 15 | todo |
 | `meth.logarithms.log-models` | 15 | todo |
 | `meth.logarithms.natural-log` | 10 | todo |

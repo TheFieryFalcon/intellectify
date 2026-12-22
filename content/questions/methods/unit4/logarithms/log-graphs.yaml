@@ -1,0 +1,573 @@
+# Graphs of logarithmic functions (4.1.6): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.log-graphs.height-at-a-power
+  title: "A Height on a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1070
+  responseSkills: { calculation: 1020 }
+  variants:
+    - { a: 5, x: '25', y: 2 }
+    - { a: 3, x: '\frac{1}{27}', y: -3 }
+    - { a: 2, x: '16', y: 4 }
+    - { a: 4, x: '\frac{1}{4}', y: -1 }
+  stem: |
+    The graph of $y = \log_{ {{a}} } x$ passes through $\left({{x}}, q\right)$. Find $q$.
+  parts:
+    - id: a
+      prompt: $q =$
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    $q = \log_{ {{a}} } {{x}} = {{y}}$, because ${{a}}^{ {{y}} } = {{x}}$.
+  verify: |
+    def answers(a, x, y):
+        v = Rational(x.replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        return {"a": [q for q in range(-6, 7) if Integer(a)**q == v][0]}
+
+- id: meth.logarithms.log-graphs.read-the-asymptote
+  title: "The Asymptote and Domain of a Moved Logarithm"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { f: '\log_2(x + 5)', b: -5 }
+    - { f: '\log_3(x - 4) + 1', b: 4 }
+    - { f: '\log_{10}(x + 2) - 6', b: -2 }
+  stem: |
+    Consider the graph of $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: The equation of its asymptote
+      answer: { type: equation, key: 'x = {{b}}', vars: { x: {} } }
+    - id: b
+      prompt: Its domain
+      answer: { type: interval, variable: x, key: '({{b}}, \infty)' }
+  solution: |
+    **(a)** The asymptote is where the number inside the logarithm is 0, so it is $x = {{b}}$.
+
+    **(b)** The number inside must be positive, so $x > {{b}}$.
+  verify: |
+    def answers(f, b):
+        x = symbols("x", real=True)
+        inside = sympify(f[f.index("(") + 1:f.index(")")], locals={"x": x})
+        r = solve(inside, x)[0]
+        return {"a": Eq(x, r), "b": Interval.open(r, oo)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.log-graphs.reflected-point
+  title: "The Matching Point on the Other Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1250
+  responseSkills: { calculation: 1200, reasoning: 1240 }
+  variants:
+    - { p: 4, q: 7 }
+    - { p: -2, q: '0.3' }
+    - { p: 5, q: 11 }
+  stem: |
+    The graph of $y = a^x$ passes through $({{p}}, {{q}})$. Write down the coordinates of a point that must be on the graph of $y = \log_a x$, other than $(1, 0)$ and $(a, 1)$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{q}}, {{p}})'] }] }
+  solution: |
+    $a^{ {{p}} } = {{q}}$ says the same as $\log_a {{q}} = {{p}}$. So $({{q}}, {{p}})$ is on $y = \log_a x$. It is the reflection of the first point in the line $y = x$.
+  verify: |
+    def answers(p, q):
+        a = Rational(str(q))**Rational(1, p)
+        y = N(log(Rational(str(q)))/log(a), 25)
+        return {"a": [Tuple(Rational(str(q)), round(y))]}
+
+- id: meth.logarithms.log-graphs.base-from-a-point
+  title: "The Base From One Point"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { x: 8, y: '\frac{3}{2}', n: '3/2', a: 4 }
+    - { x: 9, y: '\frac{2}{3}', n: '2/3', a: 27 }
+    - { x: 5, y: '\frac{1}{2}', n: '1/2', a: 25 }
+  stem: |
+    The graph of $y = \log_a x$ passes through $\left({{x}}, {{y}}\right)$. Find $a$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    $\log_a {{x}} = {{y}}$, so in index form $a^{ {{y}} } = {{x}}$. Raise both sides to the power that undoes this index: $a = {{a}}$.
+  verify: |
+    def answers(x, y, n, a):
+        r = Rational(n)
+        s = [b for b in range(2, 200) if Integer(b)**r.p == Integer(x)**r.q]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.logarithms.log-graphs.features-after-moving
+  title: "Features of a Translated Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { a: 2, b: 4, s: '-', c: 1, A: -4, X: -2, Y: 1, L: 2, i: 1 }
+    - { a: 3, b: 9, s: '-', c: 3, A: -9, X: 18, Y: -1, L: 2, i: 3 }
+    - { a: 2, b: 8, s: '-', c: 2, A: -8, X: -4, Y: 1, L: 3, i: 2 }
+  stem: |
+    Find the features you would mark on a sketch of $y = \log_{ {{a}} }(x + {{b}}) {{s}} {{c}}$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: v, label: Vertical asymptote, element: equation, key: ['x = {{A}}'] }, { id: x, label: x-intercept, element: point, key: ['({{X}}, 0)'] }, { id: y, label: y-intercept, element: point, key: ['(0, {{Y}})'] }] }
+  solution: |
+    **Asymptote:** the number inside is 0 at $x = {{A}}$, so the asymptote is $x = {{A}}$.
+
+    **$x$-intercept:** $\log_{ {{a}} }(x + {{b}}) = {{c}}$ gives $x + {{b}} = {{a}}^{ {{i}} }$, so $x = {{X}}$.
+
+    **$y$-intercept:** at $x = 0$, $y = \log_{ {{a}} } {{b}} - {{c}} = {{L}} - {{c}} = {{Y}}$.
+  verify: |
+    def answers(a, b, s, c, **rest):
+        x = symbols("x", real=True)
+        yint = round(N(log(b)/log(a), 25)) - c
+        return {"a": [Eq(x, solve(x + b, x)[0]), Tuple(solve(x + b - a**c, x)[0], 0), Tuple(0, yint)]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.log-graphs.equation-from-a-graph
+  title: "Reading an Equation From a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  stem: |
+    The graph shows $y = \log_a(x - b) + c$ and its asymptote.
+
+    ```diagram
+    view: [-2.8, 9.4, -2.6, 5.4]
+    width: 320
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A logarithmic graph with vertical asymptote x = −1, passing through (0, 1), (2, 2) and (8, 3)"
+    points: { P: [0, 1], Q: [2, 2], R: [8, 3] }
+    draw:
+      - { type: line, x: -1, dashed: true, color: muted }
+      - { type: function, fn: 'ln(x + 1)/ln(3) + 1', domain: [-0.98, 9.4], color: accent }
+      - { type: point, at: P, label: '(0, 1)', pos: nw }
+      - { type: point, at: Q, label: '(2, 2)', pos: nw }
+      - { type: point, at: R, label: '(8, 3)', pos: n }
+    ```
+  parts:
+    - id: a
+      prompt: $a$, $b$ and $c$, in that order
+      answer: { type: list, key: ['3', '-1', '1'] }
+  solution: |
+    The asymptote is $x = -1$, so $b = -1$ and the equation is $y = \log_a(x + 1) + c$.
+
+    At $(0, 1)$: $1 = \log_a 1 + c = 0 + c$, so $c = 1$.
+
+    At $(2, 2)$: $2 = \log_a 3 + 1$, so $\log_a 3 = 1$ and $a = 3$.
+
+    Check with the third point: $\log_3 9 + 1 = 3$.
+  verify: |
+    def answers():
+        a, c = symbols("a c", positive=True)
+        b = -1
+        # differences between the points: a^(2 - 1) = (2 - b)/(0 - b)
+        A = solve(a**(2 - 1) - Rational(2 - b, 0 - b), a)[0]
+        C = 1 - 0
+        assert A**(3 - C) == 8 - b and A**(2 - C) == 2 - b
+        return {"a": [A, b, C]}
+
+- id: meth.logarithms.log-graphs.domain-of-a-sum
+  title: "Where Do Both Logarithms Exist?"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { f: '\log_3(x + 2) + \log_3(10 - 2x)', p: 'x + 2', q: '10 - 2x', lo: -2, hi: 5 }
+    - { f: '\log_2(3x - 6) - \log_2(7 - x)', p: '3x - 6', q: '7 - x', lo: 2, hi: 7 }
+    - { f: '\log_{10}(12 - 4x) + \log_{10}(x + 6)', p: '12 - 4x', q: 'x + 6', lo: -6, hi: 3 }
+  stem: |
+    Find the largest possible domain of $f(x) = {{f}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '({{lo}}, {{hi}})' }
+  solution: |
+    Both logarithms must exist, so both numbers inside must be positive: ${{p}} > 0$ and ${{q}} > 0$.
+
+    One of these gives $x > {{lo}}$ and the other gives $x < {{hi}}$. (When you divide by a negative number, the inequality sign turns around.) Together, ${{lo}} < x < {{hi}}$.
+  verify: |
+    def answers(f, p, q, lo, hi):
+        import re
+        x = symbols("x", real=True)
+        g = lambda s: sympify(re.sub(r"(\d)x", r"\1*x", s), locals={"x": x})
+        A = solve_univariate_inequality(g(p) > 0, x, relational=False)
+        B = solve_univariate_inequality(g(q) > 0, x, relational=False)
+        return {"a": A.intersect(B)}
+
+- id: meth.logarithms.log-graphs.dilation-that-looks-like-a-shift
+  title: "A Dilation That Looks Like a Translation"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { a: 3, u: 4, k: '\frac{1}{81}', m: 81 }
+    - { a: 2, u: 5, k: '\frac{1}{32}', m: 32 }
+    - { a: 10, u: 3, k: '\frac{1}{1000}', m: 1000 }
+  stem: |
+    Moving the graph of $y = \log_{ {{a}} } x$ up by {{u}} units gives exactly the same curve as dilating it horizontally by a factor of $k$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Moving up gives $y = \log_{ {{a}} } x + {{u}}$. Write {{u}} as a logarithm: ${{u}} = \log_{ {{a}} } {{m}}$. So
+    $$y = \log_{ {{a}} } x + \log_{ {{a}} } {{m}} = \log_{ {{a}} }({{m}}x).$$
+
+    Replacing $x$ with ${{m}}x$ divides every $x$-coordinate by {{m}}. This is a horizontal dilation by a factor of $k = {{k}}$.
+  verify: |
+    def answers(a, u, k, m):
+        # the x-intercept of the moved graph is the image of (1, 0) under the dilation
+        return {"a": Integer(a)**(-u)}
+
+- id: meth.logarithms.log-graphs.which-base-is-which
+  title: "Matching Three Logarithmic Graphs to Their Bases"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1410
+  responseSkills: { reasoning: 1400, reading: 1370 }
+  stem: |
+    The curves $P$, $Q$ and $R$ are the graphs of $y = \log_p x$, $y = \log_q x$ and $y = \log_r x$.
+
+    ```diagram
+    view: [-0.7, 6.4, -2.6, 3.4]
+    width: 320
+    axes: { x: x, y: y }
+    alt: "Three curves through the same point on the x-axis. To the right of it, P rises most steeply, Q rises slowly, and R falls"
+    draw:
+      - { type: function, fn: 'ln(x)/ln(2)', domain: [0.17, 6.4], color: accent, label: P, labelAt: 5.4 }
+      - { type: function, fn: 'ln(x)/ln(6)', domain: [0.02, 6.4], color: ink, label: Q, labelAt: 5.8 }
+      - { type: function, fn: '-ln(x)/ln(3)', domain: [0.03, 6.4], color: muted, label: R, labelAt: 5.4 }
+    ```
+
+    Which order is correct?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$r < p < q$' }
+        - { id: b, text: '$r < q < p$' }
+        - { id: c, text: '$p < q < r$' }
+        - { id: d, text: '$q < p < r$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    Each graph reaches the height 1 where $x$ equals its base. $P$ does this before $Q$ does, so $1 < p < q$.
+
+    $R$ falls from left to right, so its base is between 0 and 1. (It has height 1 to the left of $x = 1$.) So $r < p < q$.
+
+- id: meth.logarithms.log-graphs.where-two-logarithms-cross
+  title: "Where a Logarithmic Graph Meets Its Copy"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  variants:
+    - { a: 2, b: 3, c: 2, m: 4, x: 4, y: 2 }
+    - { a: 3, b: 8, c: 2, m: 9, x: 9, y: 2 }
+    - { a: 2, b: 4, c: 1, m: 2, x: 8, y: 3 }
+  stem: |
+    The graph of $y = \log_{ {{a}} } x$ is moved {{b}} units right and {{c}} units up. Find the coordinates of the point where the new graph crosses the original.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{x}}, {{y}})'] }] }
+  solution: |
+    The new graph is $y = \log_{ {{a}} }(x - {{b}}) + {{c}}$. Where they cross,
+    $$\log_{ {{a}} } x - \log_{ {{a}} }(x - {{b}}) = {{c}}, \qquad \frac{x}{x - {{b}}} = {{a}}^{ {{c}} } = {{m}}.$$
+
+    So $x = {{m}}(x - {{b}})$, which gives $x = {{x}}$. The height is $\log_{ {{a}} } {{x}} = {{y}}$. The point is $({{x}}, {{y}})$.
+  verify: |
+    def answers(a, b, c, **rest):
+        t = symbols("t", real=True)
+        # x = a^t on the original and x = b + a^(t - c) on the copy
+        r = nsolve(a**t - b - a**(t - c), t, 2, prec=25)
+        assert abs(r - round(r)) < 1e-15
+        return {"a": [Tuple(a**round(r), round(r))]}
+
+- id: meth.logarithms.log-graphs.slanted-line-between-reflections
+  title: "A Line Across Two Reflected Graphs"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 2, k: 11, p: 3, q: 8, d: 5 }
+    - { a: 3, k: 11, p: 2, q: 9, d: 7 }
+    - { a: 2, k: 20, p: 4, q: 16, d: 12 }
+  stem: |
+    The line $x + y = {{k}}$ meets the graph of $y = {{a}}^x$ at $P$ and the graph of $y = \log_{ {{a}} } x$ at $Q$. Find the exact length of $PQ$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{d}}\sqrt{2}', form: [exact] }
+  solution: |
+    At $P$, ${{a}}^x + x = {{k}}$. Try whole numbers: ${{a}}^{ {{p}} } + {{p}} = {{q}} + {{p}} = {{k}}$. The left side always increases, so this is the only solution, and $P$ is $({{p}}, {{q}})$.
+
+    The two graphs are reflections in $y = x$. The line $x + y = {{k}}$ is its own reflection, because swapping $x$ and $y$ doesn't change its equation. So $Q$ is the reflection of $P$, which is $({{q}}, {{p}})$.
+
+    The horizontal and vertical distances between them are both {{d}}. So $PQ = \sqrt{ {{d}}^2 + {{d}}^2} = {{d}}\sqrt{2}$.
+  verify: |
+    def answers(a, k, p, q, d):
+        x = symbols("x", positive=True)
+        u = round(nsolve(a**x + x - k, x, p, prec=20))
+        v = round(nsolve(log(x)/log(a) + x - k, x, q, prec=20))
+        assert a**u + u == k and a**(k - v) == v
+        return {"a": sqrt((u - v)**2 + ((k - u) - (k - v))**2)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.log-graphs.halfway-up
+  title: "Halfway Up a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1550 }
+  stem: |
+    $A$ and $B$ are points on the graph of $y = \log_a x$, where $a > 1$. Their $x$-coordinates are $p$ and $q$, where $0 < p < q$. $M$ is the midpoint of $AB$. The horizontal line through $M$ meets the graph at $C$.
+  parts:
+    - id: a
+      prompt: The $x$-coordinate of $C$, in terms of $p$ and $q$
+      rating: 1550
+      answer: { type: expression, key: '\sqrt{pq}', vars: { p: { domain: [0.5, 4] }, q: { domain: [4.5, 9] } } }
+    - id: b
+      prompt: Prove that $C$ is to the left of $M$, whichever points are chosen.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: compare, description: "States what must be compared (the x-coordinate of C with (p + q)/2)", points: 1, dimension: reasoning }
+          - { id: square, description: "Proves that (p + q)/2 > √(pq) (e.g. from (√p − √q)² > 0)", points: 1, dimension: proof }
+          - { id: strict, description: "Uses p ≠ q to show that they aren't equal, and concludes", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The height of $M$ is the average of the heights of $A$ and $B$:
+    $$\frac{\log_a p + \log_a q}{2} = \frac{1}{2}\log_a(pq) = \log_a \sqrt{pq}.$$
+    $C$ is on the graph at this height, so its $x$-coordinate is $\sqrt{pq}$.
+
+    **(b)** $M$ has $x$-coordinate $\dfrac{p + q}{2}$. Compare it with $\sqrt{pq}$:
+    $$\frac{p + q}{2} - \sqrt{pq} = \frac{p - 2\sqrt{p}\sqrt{q} + q}{2} = \frac{\left(\sqrt{p} - \sqrt{q}\right)^2}{2}.$$
+    A square is never negative, and this one isn't 0 because $p \ne q$. So $\sqrt{pq} < \dfrac{p + q}{2}$, and $C$ is to the left of $M$.
+  verify: |
+    def answers():
+        p, q, a = symbols("p q a", positive=True)
+        h = (log(p)/log(a) + log(q)/log(a))/2
+        return {"a": simplify(powdenest(exp(expand(h*log(a))), force=True))}
+
+- id: meth.logarithms.log-graphs.triangle-on-the-curve
+  title: "A Triangle With Its Corners on y = log₂ x"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Three points on the graph of $y = \log_2 x$ have $x$-coordinates $p$, $4p$ and $16p$, where $p > 0$. The triangle that they form has area 45. Find $p$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '5' }
+  solution: |
+    Let $h = \log_2 p$. By the product law, the heights are $h$, $h + 2$ and $h + 4$. So the points are
+    $$A(p, h), \qquad B(4p, h + 2), \qquad C(16p, h + 4).$$
+
+    The heights go up by equal steps, so the horizontal line through $B$ is halfway up between $A$ and $C$. It meets $AC$ at its midpoint $M$, whose $x$-coordinate is $\dfrac{p + 16p}{2} = \dfrac{17p}{2}$.
+
+    $BM$ cuts the triangle into two triangles, which share this side. Its length is $\dfrac{17p}{2} - 4p = \dfrac{9p}{2}$, and the height of each triangle, measured vertically, is 2. So the total area is
+    $$2 \times \frac{1}{2} \times \frac{9p}{2} \times 2 = 9p.$$
+
+    So $9p = 45$ and $p = 5$.
+  verify: |
+    def answers():
+        p = symbols("p", positive=True)
+        h = symbols("h", real=True)
+        M = Matrix([[p, h, 1], [4*p, h + 2, 1], [16*p, h + 4, 1]])
+        A = simplify(M.det()/2)
+        s = [v for e in (A, -A) for v in solve(e - 45, p)]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.logarithms.log-graphs.two-equations-one-sum
+  title: "Two Hard Equations With an Easy Sum"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1640, proof: 1640 }
+  stem: |
+    $u$ is the solution of $2^x + x = 5$, and $v$ is the solution of $\log_2 x + x = 5$. Neither has a simple exact value.
+  parts:
+    - id: a
+      prompt: The exact value of $u + v$
+      rating: 1630
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Prove your answer to (a), and explain why each equation has only one solution.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: one, description: "Explains that both left sides always increase, so each equation has only one solution", points: 1, dimension: reasoning }
+          - { id: link, description: "Links the two equations (e.g. by reflecting in y = x, or by showing that 2ᵘ solves the second)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that v = 5 − u", points: 1, dimension: proof }
+  solution: |
+    **(a)** $u + v = 5$.
+
+    **(b)** As $x$ increases, $2^x$, $\log_2 x$ and $x$ all increase. So the left side of each equation always increases, and it can equal 5 only once.
+
+    Write the equations as $2^x = 5 - x$ and $\log_2 x = 5 - x$. So $u$ and $v$ are the $x$-coordinates of the points where the line $x + y = 5$ meets the graphs of $y = 2^x$ and $y = \log_2 x$.
+
+    These graphs are reflections of each other in the line $y = x$. The line $x + y = 5$ is its own reflection, because swapping $x$ and $y$ doesn't change its equation. So the two points are reflections of each other.
+
+    The first point is $(u, 5 - u)$. Its reflection is $(5 - u, u)$, and this must be the second point. So $v = 5 - u$, and $u + v = 5$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        u = nsolve(2**x + x - 5, x, 1.7, prec=30)
+        v = nsolve(log(x)/log(2) + x - 5, x, 3.3, prec=30)
+        assert abs(u + v - 5) < 1e-25
+        return {"a": round(u + v)}
+
+- id: meth.logarithms.log-graphs.reflection-in-another-line
+  title: "Reflecting in a Line That Misses the Origin"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { a: 2, k: 3 }
+    - { a: 3, k: 1 }
+    - { a: 5, k: 2 }
+  stem: |
+    The graph of $y = \log_{ {{a}} } x$ is reflected in the line $y = x + {{k}}$. Find the equation of the image.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{a}}^{x + {{k}}} + {{k}}', vars: { x: { domain: [-3, 1] } } }
+  solution: |
+    Turn this into a reflection in $y = x$, which we understand. Move everything {{k}} units down, so that the mirror line becomes $y = x$. Then reflect, and then move back up.
+
+    1. Move the graph down: $y = \log_{ {{a}} } x - {{k}}$, so $x = {{a}}^{y + {{k}}}$.
+    2. Reflect in $y = x$ by swapping $x$ and $y$: $y = {{a}}^{x + {{k}}}$.
+    3. Move back up: $y = {{a}}^{x + {{k}}} + {{k}}$.
+
+    Check: $(1, 0)$ is on the original graph. The line through $(1, 0)$ perpendicular to the mirror takes it to $(-{{k}}, 1 + {{k}})$. The image equation gives $y = {{a}}^0 + {{k}} = 1 + {{k}}$ at $x = -{{k}}$.
+  verify: |
+    def answers(a, k):
+        x, X, Y = symbols("x X Y", real=True)
+        # the image of (X, Y) in y = x + k: the midpoint is on the line, and the join has gradient -1
+        u, v = symbols("u v", real=True)
+        s = solve([(Y + v)/2 - (X + u)/2 - k, (v - Y) + (u - X)], [X, Y])   # the original point, from its image (u, v)
+        # the original point satisfies X = a^Y
+        assert simplify(s[X] - (v - k)) == 0 and simplify(s[Y] - (u + k)) == 0
+        return {"a": solve(s[X] - Integer(a)**s[Y], v)[0].subs(u, x)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.log-graphs.no-line-meets-it-three-times
+  title: "No Line Meets the Curve Three Times"
+  skills: { primary: meth.logarithms.log-graphs, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, synthesis: 1700 }
+  stem: |
+    Prove that no straight line meets the graph of $y = \log_a x$, where $a > 1$, at more than two points.
+
+    You may use this fact: the derivative of $a^x$ is $ka^x$, where $k$ is a positive constant that depends on $a$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: reflect, description: "Changes the problem into one about y = aˣ (by reflection in y = x, or by writing x = aʸ)", points: 1, dimension: reasoning }
+          - { id: special, description: "Deals with vertical and horizontal lines", points: 1, dimension: proof }
+          - { id: function, description: "Studies the difference between aˣ and a line, and finds its derivative", points: 1, dimension: reasoning }
+          - { id: shape, description: "Shows that the derivative is 0 at most once and changes from negative to positive, so the difference has at most two zeros", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for the original graph", points: 1, dimension: proof }
+  solution: |
+    Reflect everything in the line $y = x$. The graph becomes $y = a^x$, and a straight line becomes another straight line. The number of meeting points doesn't change. So it is enough to prove that no line meets $y = a^x$ more than twice.
+
+    **Vertical lines** meet $y = a^x$ exactly once.
+
+    **Any other line** has an equation $y = mx + c$. It meets the curve where
+    $$g(x) = a^x - mx - c = 0.$$
+    By the fact, $g'(x) = ka^x - m$, where $k > 0$. Since $a > 1$, $ka^x$ always increases, so $g'(x)$ always increases too.
+
+    - **If $g'(x)$ is never 0,** it is always positive or always negative. So $g$ always increases or always decreases, and it has at most one zero.
+    - **If $g'(x) = 0$ at some $x = p$,** then $g'(x) < 0$ for $x < p$ and $g'(x) > 0$ for $x > p$. So $g$ decreases until $x = p$ and increases after it. It has at most one zero on each side, so at most two altogether. (If $g(p) = 0$, that is the only one.)
+
+    So no line meets $y = a^x$ more than twice, and no line meets $y = \log_a x$ more than twice. (A horizontal line was covered with $m = 0$ or as the reflection of a vertical one.)
+
+- id: meth.logarithms.log-graphs.meeting-only-on-the-mirror
+  title: "They Can Only Meet on the Mirror Line"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    Let $a > 1$. Depending on $a$, the graphs of $y = a^x$ and $y = \log_a x$ may meet or may not. Prove that if they meet at $(p, q)$, then $p = q$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: equations, description: "Writes both graphs' conditions in index form: q = aᵖ and p = a^q", points: 2, dimension: reasoning }
+          - { id: assume, description: "Assumes that p and q are different, and takes one of them to be larger", points: 1, dimension: proof }
+          - { id: increase, description: "Uses that aˣ increases to compare aᵖ and a^q", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds a contradiction in both cases and concludes", points: 1, dimension: proof }
+  solution: |
+    $(p, q)$ is on $y = a^x$, so $q = a^p$. It is also on $y = \log_a x$, so $q = \log_a p$, which in index form is $p = a^q$.
+
+    Since $a > 1$, the function $a^x$ increases: a larger index gives a larger power.
+
+    - **Suppose that $p > q$.** Then $a^p > a^q$. But $a^p = q$ and $a^q = p$, so $q > p$. This is a contradiction.
+    - **Suppose that $p < q$.** Then $a^p < a^q$, so $q < p$. This is a contradiction too.
+
+    So $p = q$, and the graphs can only meet on the line $y = x$.
+
+- id: meth.logarithms.log-graphs.meeting-away-from-the-mirror
+  title: "Meeting Away From the Mirror Line"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1730 }
+  stem: |
+    Let $a = \dfrac{1}{16}$. The graphs of $y = a^x$ and $y = \log_a x$ are reflections of each other in the line $y = x$, but they don't only meet on this line.
+  parts:
+    - id: a
+      prompt: The graphs meet at a point whose coordinates are both powers of 2, with $x > y$. Find it.
+      rating: 1680
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['\left(\frac{1}{2}, \frac{1}{4}\right)'] }] }
+    - id: b
+      prompt: Prove that the graphs meet at least three times.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: two, description: "Uses the reflection to get a second point from the one in (a)", points: 1, dimension: reasoning }
+          - { id: line, description: "Shows that y = aˣ crosses the line y = x (e.g. compares the heights at x = 0 and x = 1)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Explains that this point is on both graphs and is different from the other two", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the point be $(p, q)$. Both conditions can be written with powers: $q = \left(\dfrac{1}{16}\right)^p$ and $p = \left(\dfrac{1}{16}\right)^q$.
+
+    Let $p = 2^{-m}$ and $q = 2^{-n}$. Since $\dfrac{1}{16} = 2^{-4}$, the first condition is $2^{-n} = 2^{-4p}$, so $n = 4p$. In the same way, $m = 4q$. Both $p$ and $q$ are less than 1, because a positive power of $\dfrac{1}{16}$ is less than 1. So try $p = \dfrac{1}{2}$, where $m = 1$: $n = 2$, so $q = \dfrac{1}{4}$. Then $4q = 1 = m$, as needed.
+
+    The point is $\left(\dfrac{1}{2}, \dfrac{1}{4}\right)$. Check: $\left(\dfrac{1}{16}\right)^{\frac{1}{2}} = \dfrac{1}{4}$ and $\left(\dfrac{1}{16}\right)^{\frac{1}{4}} = \dfrac{1}{2}$.
+
+    **(b)** The graphs are reflections in $y = x$. So the reflection of a meeting point is also a meeting point. This gives a second one, $\left(\dfrac{1}{4}, \dfrac{1}{2}\right)$.
+
+    Now look for a point on the line $y = x$. At $x = 0$, the curve $y = a^x$ has height 1, which is above the line. At $x = 1$ it has height $\dfrac{1}{16}$, which is below the line. The curve has no jumps, so it crosses the line at some point $(s, s)$ with $0 < s < 1$. This point is its own reflection, so it is on both graphs.
+
+    The first two points aren't on the line $y = x$, so the third is different from both. The graphs meet at least three times.
+  verify: |
+    def answers():
+        a = Rational(1, 16)
+        s = []
+        for m in range(-6, 7):
+            for n in range(-6, 7):
+                p, q = Rational(2)**m, Rational(2)**n
+                if p > q and simplify(a**p - q) == 0 and simplify(a**q - p) == 0:
+                    s.append(Tuple(p, q))
+        assert len(s) == 1
+        return {"a": s}

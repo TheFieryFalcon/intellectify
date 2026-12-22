@@ -1,0 +1,418 @@
+# The natural logarithm (4.1.9, 4.1.10): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.natural-log.ln-of-a-power-of-e
+  title: "The Natural Logarithm of a Power of e"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Defining ln x"
+  rating: 1070
+  responseSkills: { calculation: 1020 }
+  variants:
+    - { e: 'e^5', v: '5', s: '5' }
+    - { e: '\frac{1}{e^2}', v: '-2', s: '-2' }
+    - { e: '\sqrt{e}', v: '\frac{1}{2}', s: '1/2' }
+    - { e: '\sqrt[3]{e^2}', v: '\frac{2}{3}', s: '2/3' }
+  stem: |
+    Find the exact value of $\ln {{e}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    $\ln$ gives the index of $e$. Since ${{e}} = e^{ {{v}} }$, the value is ${{v}}$.
+  verify: |
+    def answers(e, v, s):
+        n = {"e^5": E**5, "\\frac{1}{e^2}": 1/E**2, "\\sqrt{e}": sqrt(E), "\\sqrt[3]{e^2}": cbrt(E**2)}[e]
+        return {"a": log(n)}
+
+- id: meth.logarithms.natural-log.one-step-with-ln
+  title: "Undoing a Power of e"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Solving with ln"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { k: 2, y: 7 }
+    - { k: 5, y: 3 }
+    - { k: 4, y: 11 }
+  stem: |
+    Find the exact solution of $e^{ {{k}}x} = {{y}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '\frac{\ln {{y}} }{ {{k}} }', form: [exact] }
+  solution: |
+    Take $\ln$ of both sides: ${{k}}x = \ln {{y}}$. So $x = \dfrac{\ln {{y}} }{ {{k}} }$.
+  verify: |
+    def answers(k, y):
+        x = symbols("x", real=True)
+        return {"a": nsolve(exp(k*x) - y, x, 0.5, prec=30)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.natural-log.equation-with-ln
+  title: "An Equation Containing ln x"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Solving with ln"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { A: 3, c: 1, y: 5, r: 6, u: '2', x: 'e^2' }
+    - { A: 2, c: 7, y: 1, r: 8, u: '4', x: 'e^4' }
+    - { A: 4, c: 3, y: -1, r: 2, u: '\frac{1}{2}', x: '\sqrt{e}' }
+  stem: |
+    Find the exact solution of ${{A}}\ln x - {{c}} = {{y}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+  solution: |
+    Leave $\ln x$ on its own: ${{A}}\ln x = {{r}}$, so $\ln x = {{u}}$.
+
+    In index form with base $e$, $x = {{x}}$.
+  verify: |
+    def answers(A, c, y, **rest):
+        return {"a": exp(Rational(y + c, A))}
+
+- id: meth.logarithms.natural-log.change-to-base-e
+  title: "Writing a Growth Model With Base e"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Defining ln x"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { A: 400, b: '1.3', w: grows by 30% }
+    - { A: 250, b: '1.08', w: grows by 8% }
+    - { A: 900, b: '0.75', w: falls by 25% }
+  stem: |
+    A quantity starts at {{A}} and {{w}} each year. After $t$ years it is $N = {{A}}e^{kt}$. Find $k$ exactly.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '\ln {{b}}' }
+  solution: |
+    Each year the quantity is multiplied by {{b}}. When $t$ goes up by 1, ${{A}}e^{kt}$ is multiplied by $e^k$. So $e^k = {{b}}$ and $k = \ln {{b}}$.
+  verify: |
+    def answers(A, b, w):
+        k = symbols("k", real=True)
+        return {"a": nsolve(A*exp(3*k) - A*Rational(b)**3, k, 0.1, prec=30)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.natural-log.inverse-of-an-exponential
+  title: "Finding an Inverse With ln"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  stem: |
+    Let $f(x) = 2e^{x - 1} + 3$. The inverse function of $f$ is $g$.
+  parts:
+    - id: a
+      prompt: $g(x) =$
+      rating: 1420
+      answer: { type: expression, key: '1 + \ln\left(\frac{x - 3}{2}\right)', vars: { x: { domain: [3.5, 12] } } }
+    - id: b
+      prompt: The domain of $g$
+      rating: 1430
+      answer: { type: interval, variable: x, key: '(3, \infty)' }
+  solution: |
+    **(a)** Swap $x$ and $y$ in $y = 2e^{x - 1} + 3$, then make $y$ the subject:
+    $$x = 2e^{y - 1} + 3, \qquad e^{y - 1} = \frac{x - 3}{2}, \qquad y = 1 + \ln \frac{x - 3}{2}.$$
+
+    **(b)** The number inside the logarithm must be positive, so $x > 3$. This is also the range of $f$, because $2e^{x - 1}$ takes every positive value.
+  verify: |
+    def answers():
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x, y = symbols("x y", real=True)
+        g = 1 + log((x - 3)/2)
+        assert simplify((2*exp(y - 1) + 3).subs(y, g) - x) == 0
+        lo = limit(2*exp(y - 1) + 3, y, -oo)
+        return {"a": g.replace(log, ln), "b": Interval.open(lo, oo)}
+
+- id: meth.logarithms.natural-log.logarithms-in-the-index
+  title: "Logarithms in the Index of e"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { i: '2\ln 3 - \ln 2', o: '\ln \frac{3^2}{2}', v: '\frac{9}{2}', n: '9/2' }
+    - { i: '3\ln 2 + \ln 5', o: '\ln\left(2^3 \times 5\right)', v: '40', n: '40' }
+    - { i: '\ln 12 - \frac{1}{2}\ln 16', o: '\ln \frac{12}{\sqrt{16}}', v: '3', n: '3' }
+  stem: |
+    Find the exact value of $e^{ {{i}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Combine the index into a single logarithm first: ${{i}} = {{o}}$.
+
+    Then $e$ and $\ln$ undo each other, so the value is ${{v}}$.
+  verify: |
+    def answers(i, o, v, n):
+        k = {"9/2": 2*log(3) - log(2), "40": 3*log(2) + log(5), "3": log(12) - log(16)/2}[n]
+        return {"a": nsimplify(N(exp(k), 30), rational=True, tolerance=1e-20)}
+
+- id: meth.logarithms.natural-log.two-powers-of-e
+  title: "Powers of e on Both Sides"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Solving with ln"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { l: '3x - 1', m: 3, c: 1, A: 4, r: 'x', n: 1, d: 2, s: '2x - 1', k: '\frac{1 + \ln 4}{2}' }
+    - { l: '5x - 2', m: 5, c: 2, A: 7, r: '2x', n: 2, d: 3, s: '3x - 2', k: '\frac{2 + \ln 7}{3}' }
+    - { l: '2x - 3', m: 2, c: 3, A: 10, r: '-2x', n: -2, d: 4, s: '4x - 3', k: '\frac{3 + \ln 10}{4}' }
+  stem: |
+    Find the exact solution of $e^{ {{l}} } = {{A}}e^{ {{r}} }$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Divide both sides by $e^{ {{r}} }$, which subtracts the indices: $e^{ {{s}} } = {{A}}$.
+
+    Take $\ln$ of both sides: ${{s}} = \ln {{A}}$. So $x = {{k}}$.
+  verify: |
+    def answers(m, c, A, n, **rest):
+        x = symbols("x", real=True)
+        return {"a": nsolve(m*x - c - n*x - log(A), x, 1, prec=30)}
+
+- id: meth.logarithms.natural-log.constants-then-time
+  title: "From One Count to the Doubling Time"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Solving with ln"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380 }
+  variants:
+    - { A: 200, y: 300, t: 4, q: '1.5', v: '6.84' }
+    - { A: 500, y: 600, t: 3, q: '1.2', v: '11.41' }
+    - { A: 80, y: 200, t: 10, q: '2.5', v: '7.56' }
+  stem: |
+    The number of bacteria in a dish after $t$ hours is $N = {{A}}e^{kt}$. There are {{y}} bacteria after {{t}} hours.
+  parts:
+    - id: a
+      prompt: The exact value of $k$
+      rating: 1390
+      answer: { type: numeric, key: '\frac{\ln {{q}} }{ {{t}} }' }
+    - id: b
+      prompt: The time taken for the number to double, in hours, correct to 2 decimal places
+      rating: 1430
+      answer: { type: numeric, key: '\frac{ {{t}}\ln 2}{\ln {{q}} }' }
+  solution: |
+    **(a)** ${{A}}e^{ {{t}}k} = {{y}}$, so $e^{ {{t}}k} = {{q}}$ and $k = \dfrac{\ln {{q}} }{ {{t}} }$.
+
+    **(b)** It doubles when $e^{kt} = 2$, so $t = \dfrac{\ln 2}{k}$. With the exact value of $k$, this is $\dfrac{ {{t}}\ln 2}{\ln {{q}} } \approx {{v}}$ hours.
+  verify: |
+    def answers(A, y, t, q, v):
+        r = N(Rational(y, A), 40)
+        s = symbols("s", positive=True)
+        d = nsolve(r**(s/t) - 2, s, (0.5, 60), solver="bisect", prec=30)
+        assert abs(d - Rational(v)) < Rational(1, 200)
+        return {"a": N(log(r)/t, 30), "b": d}
+
+- id: meth.logarithms.natural-log.tangent-by-reflection
+  title: "A Tangent Found by Reflection"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    The line $y = ex$ is the tangent to $y = e^x$ at $(1, e)$. Use the reflection that links the graphs of $y = e^x$ and $y = \ln x$ to answer these.
+  parts:
+    - id: a
+      prompt: The equation of a tangent to $y = \ln x$ that passes through the origin
+      rating: 1450
+      answer: { type: equation, key: 'y = \frac{x}{e}', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: The point where it touches the graph
+      rating: 1460
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['(e, 1)'] }] }
+  solution: |
+    The graphs are reflections in the line $y = x$, and a reflection takes a tangent to a tangent. To reflect, swap $x$ and $y$.
+
+    **(a)** $y = ex$ becomes $x = ey$, so the tangent is $y = \dfrac{x}{e}$. It still passes through the origin.
+
+    **(b)** The point $(1, e)$ becomes $(e, 1)$. Check: $\ln e = 1$.
+  verify: |
+    def answers():
+        x, y, a = symbols("x y a", positive=True)
+        f = log(x)
+        s = solve(f.subs(x, a) - a*diff(f, x).subs(x, a), a)
+        assert len(s) == 1
+        return {"a": Eq(y, x/s[0]), "b": [Tuple(s[0], 1)]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.natural-log.always-the-same-number
+  title: "A Power That Never Changes"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1550 }
+  stem: |
+    A student types $x^{\frac{1}{\ln x}}$ into a calculator for several values of $x$, and always gets the same number.
+  parts:
+    - id: a
+      prompt: Prove that $x^{\frac{1}{\ln x}}$ has the same value for every positive $x$ except 1.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: write, description: "Writes x as a power of e (x = e^(ln x)), or takes ln of the expression", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies to a value with no x in it", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes, saying why x = 1 is left out", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the exact value of $x^{\frac{3}{\ln x}} \times x^{-\frac{1}{\ln x}}$ for $x > 1$.
+      rating: 1490
+      answer: { type: numeric, key: 'e^2', form: [exact] }
+  solution: |
+    **(a)** For $x > 0$, $x = e^{\ln x}$. So
+    $$x^{\frac{1}{\ln x}} = \left(e^{\ln x}\right)^{\frac{1}{\ln x}} = e^{\ln x \times \frac{1}{\ln x}} = e^1 = e.$$
+
+    The value is always $e$. The only positive number left out is $x = 1$, because $\ln 1 = 0$ and we can't divide by 0.
+
+    **(b)** Add the indices: $x^{\frac{2}{\ln x}} = \left(x^{\frac{1}{\ln x}}\right)^2 = e^2$.
+  verify: |
+    def answers():
+        v = [N(Rational(k)**(3/log(k))*Rational(k)**(-1/log(k)), 30) for k in (2, 5, 11)]
+        assert max(v) - min(v) < 1e-25
+        return {"b": v[0]}
+
+- id: meth.logarithms.natural-log.sign-of-ln-ln
+  title: "When Is ln(ln x) Negative?"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Defining ln x"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    Let $f(x) = \ln(\ln x)$.
+  parts:
+    - id: a
+      prompt: The largest possible domain of $f$
+      rating: 1490
+      answer: { type: interval, variable: x, key: '(1, \infty)' }
+    - id: b
+      prompt: The values of $x$ for which $f(x) < 0$
+      rating: 1550
+      answer: { type: interval, variable: x, key: '(1, e)' }
+  solution: |
+    **(a)** The outside logarithm needs a positive number, so $\ln x > 0$. This means that $x > e^0 = 1$. The inside logarithm needs $x > 0$, which is then true as well.
+
+    **(b)** $\ln u$ is negative when $0 < u < 1$. Here $u = \ln x$, so we need $0 < \ln x < 1$. Since $e^x$ increases, this means $e^0 < x < e^1$, so $1 < x < e$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        lo = solve(log(x), x)[0]
+        hi = solve(log(x) - 1, x)[0]
+        g = lambda v: N(log(log(v)), 20)
+        assert g(Rational(11, 10)) < 0 and g(Rational(27, 10)) < 0 and g(3) > 0
+        return {"a": Interval.open(lo, oo), "b": Interval.open(lo, hi)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.natural-log.e-to-pi-or-pi-to-e
+  title: "Comparing a Power of e With a Power to the e"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    You may use this fact: $e^x > 1 + x$ for every real number $x$ except 0.
+  parts:
+    - id: a
+      prompt: Prove that $\ln t < t - 1$ for every positive number $t$ except 1.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: choose, description: "Applies the fact to a suitable number (e.g. x = ln t)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies and rearranges, noting that ln t ≠ 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $e^p > p^e$ for every positive number $p$ except $e$. (So $e^{\pi} > \pi^e$.)
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: logs, description: "Compares the natural logarithms, p and e ln p", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses a value of t that links ln p and p (e.g. t = p/e)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Reaches e ln p < p and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Put $x = \ln t$ in the fact. Since $t \ne 1$, $\ln t \ne 0$, so this is allowed:
+    $$e^{\ln t} > 1 + \ln t, \qquad t > 1 + \ln t, \qquad \ln t < t - 1.$$
+
+    **(b)** Put $t = \dfrac{p}{e}$ in (a). This is positive, and it isn't 1 because $p \ne e$:
+    $$\ln \frac{p}{e} < \frac{p}{e} - 1.$$
+
+    By the quotient law, the left side is $\ln p - \ln e = \ln p - 1$. So
+    $$\ln p - 1 < \frac{p}{e} - 1, \qquad \ln p < \frac{p}{e}, \qquad e\ln p < p.$$
+
+    The left side is $\ln p^e$ and the right side is $\ln e^p$. A larger number has a larger logarithm, so $p^e < e^p$. With $p = \pi$, this says that $e^{\pi} > \pi^e$.
+
+- id: meth.logarithms.natural-log.averages-of-many-numbers
+  title: "Two Kinds of Average for Many Numbers"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1820
+  responseSkills: { reasoning: 1810, proof: 1810 }
+  stem: |
+    Let $a_1, a_2, \ldots, a_n$ be positive numbers, and let $A = \dfrac{a_1 + a_2 + \cdots + a_n}{n}$ be their average. Prove that
+    $$\sqrt[n]{a_1a_2 \cdots a_n} \le A,$$
+    and find when the two sides are equal.
+
+    You may use this fact: $\ln t \le t - 1$ for every $t > 0$, and the two sides are equal only when $t = 1$.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: choose, description: "Applies the fact to each number divided by the average, t = aₖ/A", points: 2, dimension: reasoning }
+          - { id: add, description: "Adds the n inequalities and shows that the right side adds to 0", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Turns the sum of logarithms back into a product to reach the inequality", points: 1, dimension: proof }
+          - { id: equal, description: "Shows that the sides are equal only when all the numbers are equal", points: 1, dimension: proof }
+  solution: |
+    Use the fact with $t = \dfrac{a_k}{A}$, for each of the $n$ numbers. This is positive because all the numbers are:
+    $$\ln \frac{a_k}{A} \le \frac{a_k}{A} - 1.$$
+
+    **Add the $n$ inequalities.** The right sides add to
+    $$\frac{a_1 + a_2 + \cdots + a_n}{A} - n = \frac{nA}{A} - n = 0.$$
+
+    By the laws of logarithms, the left sides add to $\ln \dfrac{a_1a_2 \cdots a_n}{A^n}$. So
+    $$\ln \frac{a_1a_2 \cdots a_n}{A^n} \le 0.$$
+
+    A number whose logarithm is at most 0 is at most 1. So $a_1a_2 \cdots a_n \le A^n$. Both sides are positive, so take the $n$th root:
+    $$\sqrt[n]{a_1a_2 \cdots a_n} \le A.$$
+
+    **When are they equal?** Only if the two sides of every one of the $n$ inequalities are equal. If even one left side were smaller, the sum would be less than 0. By the fact, this means that $\dfrac{a_k}{A} = 1$ for every $k$. So all the numbers are equal to $A$, and so to each other. If they are all equal, both sides are clearly the same.
+
+- id: meth.logarithms.natural-log.ln-of-a-fraction
+  title: "Natural Logarithms Are Rarely Neat"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Defining ln x"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690 }
+  stem: |
+    A number is rational if it can be written as a fraction of two integers. You may use this fact: $e^n$ is irrational for every positive whole number $n$.
+
+    Prove that if $r$ is a positive rational number and $r \ne 1$, then $\ln r$ is irrational.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes that ln r = p/q with integers p and q, where q > 0", points: 1, dimension: proof }
+          - { id: power, description: "Turns this into eᵖ = r^q", points: 1, dimension: reasoning }
+          - { id: rational, description: "Shows that r^q is rational", points: 1, dimension: reasoning }
+          - { id: signs, description: "Deals with p < 0 and rules out p = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches a contradiction with the fact", points: 1, dimension: proof }
+  solution: |
+    Suppose that $\ln r = \dfrac{p}{q}$, where $p$ and $q$ are integers and $q > 0$. In index form, $r = e^{\frac{p}{q}}$. Raise both sides to the power $q$:
+    $$r^q = e^p.$$
+
+    $r$ is rational, so $r^q$ is a product of rational numbers, which is rational. So $e^p$ is rational.
+
+    - **If $p > 0$,** this contradicts the fact.
+    - **If $p < 0$,** then $e^{-p} = \dfrac{1}{e^p}$ is one over a rational number that isn't 0, so it is rational. But $-p$ is a positive whole number, so this contradicts the fact too.
+    - **If $p = 0$,** then $\ln r = 0$ and $r = 1$, which was left out.
+
+    Every case is impossible, so $\ln r$ is irrational.
