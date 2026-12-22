@@ -1,0 +1,495 @@
+# Section quiz pool: Continuous random variables and the normal distribution (4.2). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.continuous.sq.part-of-a-flat-density
+  title: "A Probability From a Flat Density"
+  pool: section-quiz
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { a: 2, b: 10, c: 5, w: 8, u: 3, k: '\frac{3}{8}' }
+    - { a: 5, b: 25, c: 12, w: 20, u: 7, k: '\frac{7}{20}' }
+    - { a: 1, b: 7, c: 6, w: 6, u: 5, k: '\frac{5}{6}' }
+    - { a: 10, b: 60, c: 20, w: 50, u: 10, k: '\frac{1}{5}' }
+  stem: |
+    $X$ is equally likely to take any value from {{a}} to {{b}}. Find $P(X < {{c}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The density is constant on an interval of width {{w}}, and the total area is 1. So the height is $\dfrac{1}{ {{w}} }$.
+
+    The part from {{a}} to {{c}} has a width of {{u}}. Its area is ${{u}} \times \dfrac{1}{ {{w}} } = {{k}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x")
+        return {"a": integrate(Rational(1, b - a), (x, a, c))}
+
+- id: meth.continuous.sq.linear-change-of-a-variance
+  title: "The Variance After a Linear Change"
+  pool: section-quiz
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { m: 6, v: 4, a: 3, b: 5, f: '3X + 5', M: 23, V: 36, q: 9 }
+    - { m: 10, v: 9, a: -2, b: 7, f: '7 - 2X', M: -13, V: 36, q: 4 }
+    - { m: 4, v: 5, a: 4, b: -1, f: '4X - 1', M: 15, V: 80, q: 16 }
+    - { m: 8, v: 3, a: -5, b: 50, f: '50 - 5X', M: 10, V: 75, q: 25 }
+  stem: |
+    A continuous random variable $X$ has mean {{m}} and variance {{v}}. Let $Y = {{f}}$.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$.
+      rating: 1110
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Find $\text{Var}(Y)$.
+      rating: 1170
+      answer: { type: numeric, key: '{{V}}' }
+  solution: |
+    **(a)** Put the mean into the formula: $E(Y) = {{M}}$.
+
+    **(b)** Adding a constant doesn't change the variance, and multiplying by ${{a}}$ multiplies it by $({{a}})^2 = {{q}}$. So $\text{Var}(Y) = {{q}} \times {{v}} = {{V}}$.
+  verify: |
+    def answers(m, v, a, b, **rest):
+        s = sqrt(Integer(v))
+        y = [a*(m - s) + b, a*(m + s) + b]
+        M = simplify(sum(y)/2)
+        return {"a": M, "b": simplify(sum((u - M)**2 for u in y)/2)}
+
+- id: meth.continuous.sq.middle-ninety-five-percent
+  title: "Where the Middle 95% Are"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1140
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { m: 170, s: 8, k: 154, l: 186 }
+    - { m: 500, s: 15, k: 470, l: 530 }
+    - { m: 62, s: 6, k: 50, l: 74 }
+    - { m: 24, s: 3, k: 18, l: 30 }
+  stem: |
+    The values of $X$ are normally distributed with mean {{m}} and standard deviation {{s}}. By the 68–95–99.7 rule, about 95% of the values are between $a$ and $b$, which are the same distance from the mean. Find $a$ and $b$, in that order.
+  parts:
+    - id: a
+      answer: { type: list, key: ['{{k}}', '{{l}}'] }
+  solution: |
+    About 95% of the values are within 2 standard deviations of the mean. So the ends are ${{m}} - 2 \times {{s}} = {{k}}$ and ${{m}} + 2 \times {{s}} = {{l}}$.
+  verify: |
+    def answers(m, s, **rest):
+        area = float(N(erf(2/sqrt(2))))
+        assert abs(area - 0.95) < 0.005
+        return {"a": [m - 2*s, m + 2*s]}
+
+- id: meth.continuous.sq.normal-between-two-values
+  title: "How Likely Is a Trip of This Length?"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  requiresCalculator: true
+  variants:
+    - { m: 68, s: 5, a: 70, b: 76, k: '0.28977896669012', K: '0.2898' }
+    - { m: 120, s: 15, a: 105, b: 130, k: '0.58885220852162', K: '0.5889' }
+    - { m: 25, s: 3, a: 21, b: 24, k: '0.2782301204559', K: '0.2782' }
+    - { m: 90, s: 12, a: 95, b: 110, k: '0.29067076723787', K: '0.2907' }
+  stem: |
+    The number of minutes that a train trip takes is normally distributed with mean {{m}} and standard deviation {{s}}. Find the probability that a trip takes between {{a}} and {{b}} minutes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Use the normal cumulative distribution function on a calculator, with lower end {{a}}, upper end {{b}}, $\mu = {{m}}$ and $\sigma = {{s}}$. The probability is about {{K}}.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        F = lambda v: (1 + erf(Rational(v - m, s)/sqrt(2)))/2
+        return {"a": N(F(b) - F(a), 20)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.continuous.sq.root-shaped-density
+  title: "A Density With a Square Root"
+  pool: section-quiz
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { b: 4, r: 8, I: '\frac{16}{3}', k: '\frac{3}{16}', c: 1, l: '\frac{1}{8}', w: '\frac{3}{16} \times \frac{2}{3} \times 1' }
+    - { b: 9, r: 27, I: 18, k: '\frac{1}{18}', c: 1, l: '\frac{1}{27}', w: '\frac{1}{18} \times \frac{2}{3} \times 1' }
+    - { b: 16, r: 64, I: '\frac{128}{3}', k: '\frac{3}{128}', c: 4, l: '\frac{1}{8}', w: '\frac{3}{128} \times \frac{2}{3} \times 8' }
+    - { b: 9, r: 27, I: 18, k: '\frac{1}{18}', c: 4, l: '\frac{8}{27}', w: '\frac{1}{18} \times \frac{2}{3} \times 8' }
+  stem: |
+    $X$ has the probability density function $f(x) = k\sqrt{x}$ for $0 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: Find the exact value of $k$.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: Find $P(X < {{c}})$, as a fraction.
+      rating: 1330
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+  solution: |
+    **(a)** The total area must be 1:
+    $$\int_0^{ {{b}} } kx^{\frac{1}{2} }\,dx = k\left[\frac{2}{3}x^{\frac{3}{2} }\right]_0^{ {{b}} } = k \times \frac{2}{3} \times {{r}} = {{I}}k = 1.$$
+    So $k = {{k}}$.
+
+    **(b)** $P(X < {{c}}) = \displaystyle\int_0^{ {{c}} } {{k}}x^{\frac{1}{2} }\,dx = {{w}} = {{l}}$.
+  verify: |
+    def answers(b, c, **rest):
+        x = symbols("x", positive=True)
+        k = 1/integrate(sqrt(x), (x, 0, b))
+        return {"a": k, "b": integrate(k*sqrt(x), (x, 0, c))}
+
+- id: meth.continuous.sq.mean-of-a-rising-curve
+  title: "The Mean of a Rising Density"
+  pool: section-quiz
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { b: 2, n: 3, f: '\dfrac{x^3}{4}', i: '\frac{x^4}{4}', F: '\frac{x^5}{20}', k: '\frac{8}{5}' }
+    - { b: 1, n: 4, f: '5x^4', i: '5x^5', F: '\frac{5x^6}{6}', k: '\frac{5}{6}' }
+    - { b: 3, n: 2, f: '\dfrac{x^2}{9}', i: '\frac{x^3}{9}', F: '\frac{x^4}{36}', k: '\frac{9}{4}' }
+    - { b: 2, n: 4, f: '\dfrac{5x^4}{32}', i: '\frac{5x^5}{32}', F: '\frac{5x^6}{192}', k: '\frac{5}{3}' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $0 \le x \le {{b}}$, and 0 elsewhere. Find the exact value of $E(X)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Multiply the density by $x$ and integrate:
+    $$E(X) = \int_0^{ {{b}} } {{i}}\,dx = \left[{{F}}\right]_0^{ {{b}} } = {{k}}.$$
+  verify: |
+    def answers(b, n, **rest):
+        x = symbols("x", positive=True)
+        c = integrate(x**n, (x, 0, b))
+        return {"a": integrate(x**(n + 1), (x, 0, b))/c}
+
+- id: meth.continuous.sq.slowest-few-percent
+  title: "Only the Slowest Few"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1310
+  responseSkills: { calculation: 1260, reading: 1290 }
+  requiresCalculator: true
+  variants:
+    - { m: 40, s: 6, p: 10, q: '0.1', k: '47.689309393268', K: '47.69' }
+    - { m: 85, s: 9, p: 5, q: '0.05', k: '99.803682642563', K: '99.80' }
+    - { m: 150, s: 12, p: 20, q: '0.2', k: '160.099454802875', K: '160.10' }
+    - { m: 30, s: 4, p: 25, q: '0.25', k: '32.697959000784', K: '32.70' }
+  stem: |
+    The times that students take to finish an online test are normally distributed with mean {{m}} minutes and standard deviation {{s}} minutes. The slowest {{p}}% of students are offered extra help. What is the shortest time that gets this offer? Answer in minutes, to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', places: 2 }
+  solution: |
+    The slowest students have the *longest* times. So we need the time with an area of ${{q}}$ to its right, and $1 - {{q}}$ to its left. The inverse normal function with this left area, $\mu = {{m}}$ and $\sigma = {{s}}$ gives about {{K}} minutes.
+  verify: |
+    def answers(m, s, p, **rest):
+        return {"a": N(m + s*sqrt(2)*erfinv(1 - 2*Rational(p, 100)), 20)}
+
+- id: meth.continuous.sq.same-score-on-another-test
+  title: "An Equal Score on Another Test"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { x: 78, m: 70, s: 5, n: 60, t: 10, z: '1.6', k: 76 }
+    - { x: 54, m: 60, s: 8, n: 72, t: 12, z: '-0.75', k: 63 }
+    - { x: 91, m: 82, s: 6, n: 65, t: 14, z: '1.5', k: 86 }
+    - { x: 40, m: 55, s: 12, n: 68, t: 8, z: '-1.25', k: 58 }
+  stem: |
+    Scores in English have mean {{m}} and standard deviation {{s}}. Scores in Biology have mean {{n}} and standard deviation {{t}}. What score in Biology has the same standard score as {{x}} in English?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The standard score of {{x}} in English is $\dfrac{ {{x}} - {{m}} }{ {{s}} } = {{z}}$.
+
+    In Biology, the same standard score is ${{n}} + ({{z}}) \times {{t}} = {{k}}$.
+  verify: |
+    def answers(x, m, s, n, t, **rest):
+        y = symbols("y")
+        return {"a": solve(Rational(x - m, s) - (y - n)/t, y)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.continuous.sq.median-of-a-reciprocal-density
+  title: "The Median of a Reciprocal Density"
+  pool: section-quiz
+  skills: { primary: meth.continuous.expectation, secondary: [meth.logarithms.ln-calculus] }
+  subsection: "Medians and percentiles"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1440 }
+  variants:
+    - { n: 1, f: '\dfrac{1}{x}', b: e, F: '\ln m', h: '\frac{1}{2}', k: '\sqrt{e}', M: 'e - 1', g: 1 }
+    - { n: 2, f: '\dfrac{1}{2x}', b: 'e^2', F: '\frac{\ln m}{2}', h: 1, k: 'e', M: '\frac{e^2 - 1}{2}', g: '\frac{1}{2}' }
+    - { n: 4, f: '\dfrac{1}{4x}', b: 'e^4', F: '\frac{\ln m}{4}', h: 2, k: 'e^2', M: '\frac{e^4 - 1}{4}', g: '\frac{1}{4}' }
+    - { n: 6, f: '\dfrac{1}{6x}', b: 'e^6', F: '\frac{\ln m}{6}', h: 3, k: 'e^3', M: '\frac{e^6 - 1}{6}', g: '\frac{1}{6}' }
+  stem: |
+    $X$ has the probability density function $f(x) = {{f}}$ for $1 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: Find the exact median of $X$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: Find the exact mean of $X$.
+      rating: 1420
+      answer: { type: numeric, key: '{{M}}', form: [exact] }
+  solution: |
+    **(a)** Half of the area is to the left of the median $m$:
+    $$\int_1^m {{f}}\,dx = {{F}} = \frac{1}{2}, \qquad \text{so} \qquad \ln m = {{h}} \quad \text{and} \quad m = {{k}}.$$
+
+    **(b)** In $xf(x)$ the $x$ cancels, which leaves the constant ${{g}}$:
+    $$E(X) = \int_1^{ {{b}} } {{g}}\,dx = {{M}}.$$
+  verify: |
+    def answers(n, **rest):
+        x, m = symbols("x m", positive=True)
+        f = 1/(n*x)
+        b = exp(Integer(n))
+        assert simplify(integrate(f, (x, 1, b))) == 1
+        return {"a": solve(integrate(f, (x, 1, m)) - Rational(1, 2), m)[0], "b": simplify(integrate(x*f, (x, 1, b)))}
+
+- id: meth.continuous.sq.tall-seedlings
+  title: "Several Tall Seedlings"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.binomial] }
+  subsection: "Normal within a larger problem"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1450 }
+  requiresCalculator: true
+  variants:
+    - { m: 30, s: 5, c: 36, n: 6, x: 2, k: '0.11506967022171', K: '0.1151', l: '0.12180056890129', L: '0.1218' }
+    - { m: 12, s: 2, c: 15, n: 8, x: 1, k: '0.06680720126886', K: '0.0668', l: '0.32939190107882', L: '0.3294' }
+    - { m: 200, s: 20, c: 220, n: 5, x: 1, k: '0.15865525393146', K: '0.1587', l: '0.39748469504162', L: '0.3975' }
+    - { m: 75, s: 8, c: 85, n: 10, x: 2, k: '0.10564977366686', K: '0.1056', l: '0.20559408969341', L: '0.2056' }
+  stem: |
+    The heights of the seedlings in a greenhouse are normally distributed with mean {{m}} mm and standard deviation {{s}} mm. A seedling is *tall* if its height is more than {{c}} mm. The heights of different seedlings are independent.
+  parts:
+    - id: a
+      prompt: Find the probability that a seedling is tall.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: A gardener picks {{n}} seedlings at random. Find the probability that the number of tall ones is exactly {{x}}.
+      rating: 1460
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    **(a)** With $\mu = {{m}}$ and $\sigma = {{s}}$, the area to the right of {{c}} is about {{K}}.
+
+    **(b)** Each seedling is tall or not, independently, with this probability of being tall. So the number of tall ones is binomial with {{n}} trials. Use the full value of the probability from part (a), not the rounded one. The probability of exactly {{x}} is about {{L}}.
+  verify: |
+    def answers(m, s, c, n, x, **rest):
+        p = N((1 - erf(Rational(c - m, s)/sqrt(2)))/2, 30)
+        return {"a": N(p, 20), "b": N(binomial(n, x)*p**x*(1 - p)**(n - x), 20)}
+
+- id: meth.continuous.sq.leaves-for-a-display
+  title: "Long, Given That It Is Quite Long"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.probability.conditional] }
+  subsection: "Conditional normal probabilities"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420, synthesis: 1420 }
+  requiresCalculator: true
+  variants:
+    - { m: 10, s: '2', a: 11, b: 13, A: '0.3085', B: '0.0668', k: '0.21652859987384', K: '0.2165' }
+    - { m: 50, s: '8', a: 55, b: 62, A: '0.2660', B: '0.0668', k: '0.2511685560782', K: '0.2512' }
+    - { m: 20, s: '3', a: 22, b: 25, A: '0.2525', B: '0.0478', k: '0.18927431573669', K: '0.1893' }
+    - { m: 6, s: '1.5', a: 7, b: 8, A: '0.2525', B: '0.0912', k: '0.36124322964958', K: '0.3612' }
+  stem: |
+    The lengths of the leaves on a tree are normally distributed with mean {{m}} cm and standard deviation {{s}} cm. Only leaves longer than {{a}} cm are kept for a display. One of the leaves in the display is chosen at random. Find the probability that it is longer than {{b}} cm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    We know that $X > {{a}}$. Any leaf longer than {{b}} cm is also longer than {{a}} cm, so
+    $$P(X > {{b}} \mid X > {{a}}) = \frac{P(X > {{b}})}{P(X > {{a}})} \approx \frac{ {{B}} }{ {{A}} } \approx {{K}},$$
+    using the full values from the calculator.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        s = Rational(str(s))
+        R = lambda v: (1 - erf((v - m)/(s*sqrt(2))))/2
+        return {"a": N(R(b)/R(a), 20)}
+
+- id: meth.continuous.sq.two-areas-two-unknowns
+  title: "The Mean and Spread Behind Two Areas"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { a: 20, p: '0.1', b: 35, q: '0.8', y: '-1.2816', z: '0.8416', k: '29.054031537687', l: '7.064898347527', K: '29.05', L: '7.06' }
+    - { a: 48, p: '0.05', b: 60, q: '0.7', y: '-1.6449', z: '0.5244', k: '57.099092246755', l: '5.53185529561', K: '57.10', L: '5.53' }
+    - { a: 100, p: '0.2', b: 130, q: '0.9', y: '-0.8416', z: '1.2816', k: '111.891936924626', l: '14.129796695054', K: '111.89', L: '14.13' }
+    - { a: 12, p: '0.15', b: 20, q: '0.75', y: '-1.0364', z: '0.6745', k: '16.846194971361', l: '4.675838332194', K: '16.85', L: '4.68' }
+  stem: |
+    $X$ is normally distributed, with $P(X < {{a}}) = {{p}}$ and $P(X < {{b}}) = {{q}}$. Find the mean and the standard deviation of $X$, each to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Mean
+      answer: { type: numeric, key: '{{k}}', places: 2 }
+    - id: b
+      prompt: Standard deviation
+      answer: { type: numeric, key: '{{l}}', places: 2 }
+  solution: |
+    Use the inverse of the *standard* normal distribution. The areas ${{p}}$ and ${{q}}$ have standard scores of about ${{y}}$ and ${{z}}$. So
+    $${{a}} = \mu + ({{y}})\sigma, \qquad {{b}} = \mu + {{z}}\sigma.$$
+
+    Subtract to remove $\mu$: ${{b}} - {{a}} = \left({{z}} - ({{y}})\right)\sigma$. With full accuracy, $\sigma \approx {{L}}$ and then $\mu \approx {{K}}$.
+  verify: |
+    def answers(a, p, b, q, **rest):
+        z = lambda u: sqrt(2)*erfinv(2*Rational(str(u)) - 1)
+        s = (b - a)/(z(q) - z(p))
+        return {"a": N(a - z(p)*s, 20), "b": N(s, 20)}
+
+- id: meth.continuous.sq.cosine-density
+  title: "A Cosine Density and a Condition"
+  pool: section-quiz
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.probability.conditional] }
+  subsection: "Cumulative distribution functions"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1440 }
+  variants:
+    - { a: 6, b: 3, A: '\frac{\pi}{6}', B: '\frac{\pi}{3}', u: '\frac{1}{2}', v: '\frac{\sqrt{3}}{2}', k: '\frac{1}{\sqrt{3}}' }
+    - { a: 6, b: 4, A: '\frac{\pi}{6}', B: '\frac{\pi}{4}', u: '\frac{1}{2}', v: '\frac{\sqrt{2}}{2}', k: '\frac{1}{\sqrt{2}}' }
+    - { a: 4, b: 3, A: '\frac{\pi}{4}', B: '\frac{\pi}{3}', u: '\frac{\sqrt{2}}{2}', v: '\frac{\sqrt{3}}{2}', k: '\frac{\sqrt{2}}{\sqrt{3}}' }
+  stem: |
+    $X$ has the probability density function $f(x) = \cos x$ for $0 \le x \le \dfrac{\pi}{2}$, and 0 elsewhere. Let $F(x) = P(X \le x)$.
+  parts:
+    - id: a
+      prompt: Find $F(x)$ for $0 \le x \le \dfrac{\pi}{2}$.
+      rating: 1360
+      answer: { type: expression, key: '\sin x', vars: { x: { domain: [0, 1.5] } } }
+    - id: b
+      prompt: Find the exact value of $P\left(X \le {{A}} \mid X \le {{B}}\right)$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** $F(x) = \displaystyle\int_0^x \cos t\,dt = \left[\sin t\right]_0^x = \sin x$.
+
+    **(b)** If $X \le {{A}}$ then $X \le {{B}}$ too. So the probability is
+    $$\frac{F\left({{A}}\right)}{F\left({{B}}\right)} = {{u}} \div {{v}} = {{k}}.$$
+  verify: |
+    def answers(a, b, **rest):
+        x, t = symbols("x t", positive=True)
+        F = integrate(cos(t), (t, 0, x))
+        return {"a": F, "b": simplify(F.subs(x, pi/a)/F.subs(x, pi/b))}
+
+- id: meth.continuous.sq.variance-of-a-linear-change
+  title: "Proving the Rule for the Variance"
+  pool: section-quiz
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1450
+  responseSkills: { proof: 1450, reasoning: 1440 }
+  stem: |
+    A continuous random variable $X$ takes values from $p$ to $q$. It has probability density function $f$, mean $\mu$ and variance $\sigma^2$. Let $Y = aX + b$, where $a$ and $b$ are constants. You may use the fact that $E(Y) = a\mu + b$.
+  parts:
+    - id: a
+      prompt: Use the definition of variance as an integral to prove that $\text{Var}(Y) = a^2\sigma^2$. Then explain in words why $b$ doesn't appear in the result.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes Var(Y) as the integral of (ax + b − (aμ + b))² f(x) from p to q", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the bracket to a(x − μ), so its square is a²(x − μ)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Takes a² outside the integral and recognizes what is left as σ²", points: 1, dimension: proof }
+          - { id: words, description: "Explains that adding b moves every value and the mean by the same amount, so distances from the mean don't change", points: 1, dimension: reasoning }
+  solution: |
+    The variance is the expected value of the squared distance from the mean. When $X = x$, $Y = ax + b$, and the mean of $Y$ is $a\mu + b$. So
+    $$\text{Var}(Y) = \int_p^q \left((ax + b) - (a\mu + b)\right)^2f(x)\,dx.$$
+
+    In the bracket the $b$ cancels, which leaves $ax - a\mu = a(x - \mu)$. Therefore
+    $$\text{Var}(Y) = \int_p^q a^2(x - \mu)^2f(x)\,dx = a^2\int_p^q (x - \mu)^2f(x)\,dx = a^2\sigma^2.$$
+
+    Adding $b$ moves every value by the same amount, and it moves the mean by this amount too. So every value is still the same distance from the mean, and the spread doesn't change.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.continuous.sq.longer-piece-of-a-stick
+  title: "The Longer Piece of a Broken Stick"
+  pool: section-quiz
+  skills: { primary: meth.continuous.expectation, secondary: [meth.continuous.pdfs] }
+  subsection: "Expected value"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590, synthesis: 1580 }
+  variants:
+    - { L: 12, h: 6, k: 9 }
+    - { L: 20, h: 10, k: 15 }
+    - { L: 40, h: 20, k: 30 }
+    - { L: 60, h: 30, k: 45 }
+  stem: |
+    A stick {{L}} cm long is broken at a random point, equally likely to be anywhere along it. Let $Y$ cm be the length of the *longer* piece.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$.
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the probability that the longer piece is more than twice as long as the shorter one.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{2}{3}', rounding: probability }
+  solution: |
+    Let $X$ cm be the distance from the left end to the break. It is equally likely to be anywhere from 0 to {{L}}.
+
+    **(a)** By symmetry, only look at breaks in the left half. The break is then equally likely to be anywhere from 0 to {{h}}, and the longer piece is ${{L}} - X$. As $X$ goes evenly from 0 to {{h}}, the longer piece goes evenly from {{L}} down to {{h}}. Breaks in the right half give the same lengths. So $Y$ is equally likely to be anywhere from {{h}} to {{L}}, and its mean is in the middle:
+    $$E(Y) = \frac{ {{h}} + {{L}} }{2} = {{k}}.$$
+
+    **(b)** The pieces are in the ratio $2 : 1$ when the break is one third of the way from either end. The longer piece is more than twice the shorter one when the break is closer to an end than this. That is the first third or the last third of the stick, so the probability is $\dfrac{2}{3}$.
+  verify: |
+    def answers(L, **rest):
+        x = symbols("x", positive=True)
+        h = Rational(L, 2)
+        E_ = (integrate(L - x, (x, 0, h)) + integrate(x, (x, h, L)))/L
+        n = 3000
+        c = sum(1 for i in range(n) if max(i + 0.5, n - i - 0.5) > 2*min(i + 0.5, n - i - 0.5))
+        assert c == 2000
+        return {"a": E_, "b": Rational(c, n)}
+
+- id: meth.continuous.sq.best-window
+  title: "The Best Window of Time"
+  pool: section-quiz
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.continuous.normal] }
+  subsection: "Normal within a larger problem"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  variants:
+    - { m: 50, s: 8, w: 10, h: 5, t: 45, e: 55, z: '0.625', k: '0.4680289419026', K: '0.4680' }
+    - { m: 100, s: 12, w: 18, h: 9, t: 91, e: 109, z: '0.75', k: '0.54674529524626', K: '0.5467' }
+    - { m: 30, s: 5, w: 4, h: 2, t: 28, e: 32, z: '0.4', k: '0.31084348322065', K: '0.3108' }
+    - { m: 64, s: 10, w: 14, h: 7, t: 57, e: 71, z: '0.7', k: '0.51607269555385', K: '0.5161' }
+  stem: |
+    A whale comes to the surface $X$ minutes after its last breath, where $X$ is normally distributed with mean {{m}} and standard deviation {{s}}. A photographer can keep a camera ready for only {{w}} minutes without a break, starting at time $t$. So the photographer gets a picture if $t < X < t + {{w}}$.
+  parts:
+    - id: a
+      prompt: Find the value of $t$ that gives the greatest probability of a picture.
+      rating: 1570
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: Find this greatest probability.
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The probability is the area under the normal curve from $t$ to $t + {{w}}$. Imagine sliding this window a little to the right. It gains a thin strip at the right end and loses one at the left end. If the curve is higher at the right end, the area goes up, and if it is lower, the area goes down. So the area is greatest when the curve has the *same* height at both ends.
+
+    The curve is symmetrical about the mean, so this happens when the mean is in the middle of the window: $t = {{m}} - {{h}} = {{t}}$.
+
+    **(b)** $P({{t}} < X < {{e}}) \approx {{K}}$, with $\mu = {{m}}$ and $\sigma = {{s}}$. (The ends are ${{z}}$ standard deviations from the mean.)
+  verify: |
+    def answers(m, s, w, **rest):
+        F = lambda v: (1 + erf(Rational(v - m, s)/sqrt(2)))/2
+        P = lambda t: float(N(F(t + w) - F(t)))
+        t = max(range(m - 3*s, m + 2*s), key=P)
+        return {"a": t, "b": N(F(t + w) - F(t), 20)}
