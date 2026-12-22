@@ -7,7 +7,7 @@ terms:
 ---
 ## Key ideas
 
-**Differentiating $a^x$ from first principles.** The power rule doesn't work on $y = 2^x$, because the variable is in the index. So go back to the [definition of the derivative](/methods/learn/meth.differentiation.first-principles). For $f(x) = a^x$:
+**Differentiating $a^x$ from first principles.** The power rule doesn't work on $y = 2^x$, because the variable is in the index. So go back to the definition of the derivative. For $f(x) = a^x$:
 $$\begin{aligned} f'(x) &= \lim_{h \to 0} \frac{a^{x+h} - a^x}{h} \\ &= \lim_{h \to 0} \frac{a^x \times a^h - a^x}{h} \\ &= a^x \times \lim_{h \to 0} \frac{a^h - 1}{h}. \end{aligned}$$
 
 The factor $a^x$ comes outside the limit because it doesn't contain $h$. What is left is a limit with no $x$ in it, so it is just a number that depends on the base $a$.
