@@ -7,7 +7,7 @@ terms:
 ---
 ## Key ideas
 
-Every angle here is in [radians](/methods/learn/meth.trigonometry.radians). The results are not true in degrees, and the reason appears below.
+Every angle here is in radians. The results are not true in degrees, and the reason appears below.
 
 **What the graph suggests.** Follow the gradient of $y = \sin x$ from left to right.
 
@@ -73,7 +73,7 @@ $$\cos h < \frac{\sin h}{h} < 1.$$
 
 As $h \to 0$, $\cos h \to 1$. The fraction is trapped between $\cos h$ and 1, so it approaches 1 too. For negative $h$ the fraction has the same value, since both $\sin h$ and $h$ change sign.
 
-**The derivative of $\sin x$.** Use first principles and the [angle sum identity](/methods/learn/meth.trigonometry.angle-sums) $\sin(x + h) = \sin x\cos h + \cos x\sin h$:
+**The derivative of $\sin x$.** Use first principles and the angle sum identity $\sin(x + h) = \sin x\cos h + \cos x\sin h$:
 $$\begin{aligned} \frac{\sin(x + h) - \sin x}{h} &= \frac{\sin x\cos h + \cos x\sin h - \sin x}{h} \\ &= \cos x \times \frac{\sin h}{h} - \sin x \times \frac{1 - \cos h}{h}. \end{aligned}$$
 
 As $h \to 0$, the first fraction approaches 1 and the second approaches 0. What is left is $\cos x$.
