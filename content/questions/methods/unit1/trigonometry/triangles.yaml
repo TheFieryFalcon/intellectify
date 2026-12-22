@@ -1,0 +1,1051 @@
+# Right-angled trigonometry, angle of inclination, the sine and cosine rules, the ambiguous case and area (1.3.1, 1.3.3, 1.3.4).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.trigonometry.triangles.side-from-an-angle
+  title: "One Side of a Right-Angled Triangle"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1090
+  requiresCalculator: true
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { A: 35, h: 12, v: '6.8829172362126', r: '6.88' }
+    - { A: 52, h: 9, v: '7.0920967824605', r: '7.09' }
+    - { A: 28, h: 15, v: '7.0420734417884', r: '7.04' }
+    - { A: 67, h: 8, v: '7.3640388276195', r: '7.36' }
+  stem: |
+    A right-angled triangle has a hypotenuse of {{h}} cm and an angle of ${{A}}°$. Find the length of the side opposite this angle, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: cm }
+  solution: |
+    The sine of an angle is the opposite side divided by the hypotenuse:
+    $$\sin {{A}}° = \frac{x}{ {{h}} }, \qquad x = {{h}}\sin {{A}}° \approx {{r}}.$$
+
+    The side is about {{r}} cm.
+  verify: |
+    def answers(A, h, **k):
+        # the other angle and the cosine rule in the triangle doubled across one side
+        t = pi * A / 180
+        return {"a": N(sqrt(2 * h**2 - 2 * h**2 * cos(2 * t)) / 2, 20)}
+
+- id: meth.trigonometry.triangles.area-from-two-sides
+  title: "Area from Two Sides and the Angle Between"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1140
+  requiresCalculator: true
+  responseSkills: { calculation: 1140 }
+  variants:
+    - { a: 7, b: 10, C: 48, v: '26.010068891709', r: '26.01' }
+    - { a: 12, b: 9, C: 115, v: '48.940620499979', r: '48.94' }
+    - { a: 6, b: 11, C: 73, v: '31.558056946780', r: '31.56' }
+    - { a: 8, b: 5, C: 132, v: '14.862896509548', r: '14.86' }
+  stem: |
+    Two sides of a triangle are {{a}} cm and {{b}} cm long. The angle between them is ${{C}}°$. Find the area of the triangle, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: 'cm^2' }
+  solution: |
+    The angle is between the two known sides, so use the area formula directly:
+    $$\text{Area} = \frac{1}{2} \times {{a}} \times {{b}} \times \sin {{C}}° \approx {{r}}.$$
+
+    The area is about {{r}} cm².
+  verify: |
+    def answers(a, b, C, **k):
+        t = pi * C / 180
+        P, Q = Matrix([a, 0]), Matrix([b * cos(t), b * sin(t)])
+        return {"a": N(abs(P[0] * Q[1] - P[1] * Q[0]) / 2, 20)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.trigonometry.triangles.angle-of-a-line
+  title: "The Angle a Line Makes with the x-Axis"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Angle of inclination"
+  rating: 1280
+  requiresCalculator: true
+  responseSkills: { calculation: 1270, reasoning: 1270 }
+  variants:
+    - { m: 3, n: -2, e: '3x - 2', f: '-2x + 5', u: '71.565051177078', w: '116.56505117708', ur: '71.6', wr: '116.6', z: '63.4', an: 2 }
+    - { m: 4, n: -3, e: '4x + 1', f: '-3x - 1', u: '75.963756532073', w: '108.43494882292', ur: '76.0', wr: '108.4', z: '71.6', an: 3 }
+    - { m: '\frac{1}{2}', n: -5, e: '\frac{1}{2}x + 3', f: '-5x + 2', u: '26.565051177078', w: '101.30993247402', ur: '26.6', wr: '101.3', z: '78.7', an: 5 }
+    - { m: 5, n: '-\frac{1}{3}', e: '5x - 4', f: '-\frac{1}{3}x + 6', u: '78.690067525980', w: '161.56505117708', ur: '78.7', wr: '161.6', z: '18.4', an: '\frac{1}{3}' }
+  stem: |
+    The angle of inclination of a line is measured counterclockwise from the positive direction of the $x$-axis, and is between $0°$ and $180°$. Find it for each line, correct to 1 decimal place.
+  parts:
+    - id: a
+      prompt: |
+        $y = {{e}}$
+      rating: 1190
+      answer: { type: numeric, key: '{{u}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        $y = {{f}}$
+      rating: 1280
+      answer: { type: numeric, key: '{{w}}', places: 1, unit: '°' }
+  solution: |
+    The gradient equals the tangent of the angle of inclination, $m = \tan\theta$.
+
+    **(a)** $\tan\theta = {{m}}$, so $\theta \approx {{ur}}°$.
+
+    **(b)** The gradient is negative, so the line falls from left to right and the angle is obtuse. First find the acute angle with the $x$-axis: $\tan\alpha = {{an}}$ gives $\alpha \approx {{z}}°$. The angle of inclination is on the other side of the line:
+    $$\theta \approx 180° - {{z}}° = {{wr}}°.$$
+  verify: |
+    def answers(m, n, **k):
+        q = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        ang = lambda g: N(atan2(q(g), 1) * 180 / pi, 20) % 180
+        return {"a": ang(m), "b": ang(n)}
+
+- id: meth.trigonometry.triangles.sine-rule-side
+  title: "A Side from Two Angles"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1270
+  requiresCalculator: true
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { A: 47, B: 68, C: 65, c: 14, v: '11.297433354453', r: '11.30' }
+    - { A: 35, B: 102, C: 43, c: 20, v: '16.820463799898', r: '16.82' }
+    - { A: 71, B: 54, C: 55, c: 11, v: '12.696915553229', r: '12.70' }
+    - { A: 28, B: 39, C: 113, c: 25, v: '12.750382603228', r: '12.75' }
+  stem: |
+    In triangle $ABC$, $\angle A = {{A}}°$, $\angle B = {{B}}°$ and $AB = {{c}}$ cm. Find $BC$, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: cm }
+  solution: |
+    The sine rule needs a side and the angle opposite it. $AB$ is opposite $C$, and
+    $$\angle C = 180° - {{A}}° - {{B}}° = {{C}}°.$$
+
+    $BC$ is opposite $A$, so
+    $$\frac{BC}{\sin {{A}}°} = \frac{ {{c}} }{\sin {{C}}°}, \qquad BC = \frac{ {{c}}\sin {{A}}°}{\sin {{C}}°} \approx {{r}}.$$
+
+    $BC$ is about {{r}} cm.
+  verify: |
+    def answers(A, B, c, **k):
+        s, t = pi * A / 180, pi * B / 180
+        # C is where the rays from A(0, 0) and B(c, 0) meet
+        x = c * tan(t) / (tan(s) + tan(t))
+        return {"a": N(sqrt((c - x)**2 + (x * tan(s))**2), 20)}
+
+- id: meth.trigonometry.triangles.largest-angle
+  title: "The Largest Angle from Three Sides"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1330
+  requiresCalculator: true
+  responseSkills: { calculation: 1320, reasoning: 1320 }
+  variants:
+    - { a: 6, b: 9, c: 13, v: '118.78220468058', r: '118.8', t: -52, f: 108 }
+    - { a: 7, b: 8, c: 12, v: '106.06845938299', r: '106.1', t: -31, f: 112 }
+    - { a: 10, b: 11, c: 18, v: '117.91633900544', r: '117.9', t: -103, f: 220 }
+    - { a: 5, b: 12, c: 14, v: '103.00287816291', r: '103.0', t: -27, f: 120 }
+  stem: |
+    A triangle has sides of {{b}} cm, {{c}} cm and {{a}} cm. Find its largest angle, correct to 1 decimal place.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', places: 1, unit: '°' }
+  solution: |
+    The largest angle is opposite the longest side, {{c}} cm. Call it $\theta$. By the cosine rule,
+    $$\cos\theta = \frac{ {{a}}^2 + {{b}}^2 - {{c}}^2}{2 \times {{a}} \times {{b}} } = \frac{ {{t}} }{ {{f}} }.$$
+
+    The cosine is negative, so the angle is obtuse: $\theta \approx {{r}}°$.
+  verify: |
+    def answers(a, b, c, **k):
+        # put the longest side on the x-axis and measure the angle at the third corner
+        x = Rational(a**2 - b**2 + c**2, 2 * c)
+        h = sqrt(a**2 - x**2)
+        return {"a": N((atan(x / h) + atan((c - x) / h)) * 180 / pi, 20)}
+
+- id: meth.trigonometry.triangles.flagpole-on-a-roof
+  title: "A Flagpole on a Building"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1340
+  requiresCalculator: true
+  responseSkills: { calculation: 1330, reading: 1340 }
+  variants:
+    - { d: 40, a: 31, b: 38, v: '7.2170002991663', r: '7.22', p: '31.251', q: '24.034' }
+    - { d: 55, a: 24, b: 30, v: '7.2666871134599', r: '7.27', p: '31.754', q: '24.488' }
+    - { d: 28, a: 42, b: 49, v: '6.9990021618488', r: '7.00', p: '32.210', q: '25.211' }
+    - { d: 60, a: 36, b: 41, v: '8.5646525886520', r: '8.56', p: '52.157', q: '43.593' }
+  stem: |
+    A flagpole stands at the front edge of the roof of a building. From a point on level ground {{d}} m from the foot of the building, the angle of elevation of the bottom of the pole is ${{a}}°$ and the angle of elevation of the top is ${{b}}°$. How tall is the pole? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    The angle of elevation is measured up from the horizontal. There are two right-angled triangles with the same base, {{d}} m.
+
+    - To the top of the pole: the height is ${{d}}\tan {{b}}° \approx {{p}}$ m.
+    - To the bottom of the pole: the height is ${{d}}\tan {{a}}° \approx {{q}}$ m.
+
+    The pole is the difference, ${{d}}\tan {{b}}° - {{d}}\tan {{a}}° \approx {{r}}$ m.
+  verify: |
+    def answers(d, a, b, **k):
+        s, t = pi * a / 180, pi * b / 180
+        # sine rule in the thin triangle: pole / sin(b − a) = line of sight to the bottom / sin(90° − b)
+        return {"a": N(d / cos(s) * sin(t - s) / sin(pi / 2 - t), 20)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.trigonometry.triangles.angle-between-lines
+  title: "The Angle Between Two Lines"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Angle of inclination"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { m: 3, n: -4, e: '3x + 1', f: '-4x + 2', u: '71.57', w: '104.04', t: '32.47', st: 'This is already acute, so the angle is', v: '32.471192290848', r: '32.5' }
+    - { m: 4, n: -1, e: '4x - 3', f: '-x + 2', u: '75.96', w: '135.00', t: '59.04', st: 'This is already acute, so the angle is', v: '59.036243467926', r: '59.0' }
+    - { m: 2, n: -5, e: '2x + 5', f: '-5x - 1', u: '63.43', w: '101.31', t: '37.87', st: 'This is already acute, so the angle is', v: '37.874983651098', r: '37.9' }
+    - { m: 5, n: -4, e: '5x', f: '-4x + 3', u: '78.69', w: '104.04', t: '25.35', st: 'This is already acute, so the angle is', v: '25.346175941947', r: '25.3' }
+  stem: |
+    Find the acute angle between the lines $y = {{e}}$ and $y = {{f}}$, correct to 1 decimal place.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', places: 1, unit: '°' }
+  solution: |
+    Find the angle of inclination of each line, using $m = \tan\theta$.
+
+    - $\tan\theta = {{m}}$ gives $\theta \approx {{u}}°$.
+    - $\tan\theta = {{n}}$ is negative, so the angle is obtuse: $\theta \approx {{w}}°$.
+
+    The two lines and the $x$-axis make a triangle, and the difference between the angles of inclination is the angle at which the lines cross:
+    $${{w}}° - {{u}}° = {{t}}°.$$
+
+    {{st}} about ${{r}}°$.
+  verify: |
+    def answers(m, n, **k):
+        # the cosine rule with points one step along each line from the crossing point
+        a, b, c = sqrt(1 + m**2), sqrt(1 + n**2), abs(m - n)
+        t = N(acos((a**2 + b**2 - Integer(c)**2) / (2 * a * b)) * 180 / pi, 20)
+        return {"a": min(t, 180 - t)}
+
+- id: meth.trigonometry.triangles.two-possible-angles
+  title: "Two Triangles from One Description"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The ambiguous case"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { A: 38, a: 9, b: 13, s: '0.8893', u: '62.784013141774', w: '117.21598685823', ur: '62.8', wr: '117.2', c1: '79.2', c2: '24.8' }
+    - { A: 25, a: 7, b: 12, s: '0.7245', u: '46.426309418037', w: '133.57369058196', ur: '46.4', wr: '133.6', c1: '108.6', c2: '21.4' }
+    - { A: 43, a: 11, b: 15, s: '0.9300', u: '68.434466392701', w: '111.56553360730', ur: '68.4', wr: '111.6', c1: '68.6', c2: '25.4' }
+    - { A: 51, a: 14, b: 17, s: '0.9437', u: '70.678565441617', w: '109.32143455838', ur: '70.7', wr: '109.3', c1: '58.3', c2: '19.7' }
+  stem: |
+    In triangle $ABC$, $\angle A = {{A}}°$, $BC = {{a}}$ cm and $AC = {{b}}$ cm. There are two possible triangles. Find the two possible sizes of $\angle B$, correct to 1 decimal place.
+  parts:
+    - id: a
+      prompt: |
+        The smaller size
+      rating: 1330
+      answer: { type: numeric, key: '{{u}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        The larger size
+      rating: 1420
+      answer: { type: numeric, key: '{{w}}', places: 1, unit: '°' }
+  solution: |
+    $AC$ is opposite $B$ and $BC$ is opposite $A$. By the sine rule,
+    $$\frac{\sin B}{ {{b}} } = \frac{\sin {{A}}°}{ {{a}} }, \qquad \sin B = \frac{ {{b}}\sin {{A}}°}{ {{a}} } \approx {{s}}.$$
+
+    Two angles between $0°$ and $180°$ have this sine: an acute one, about ${{ur}}°$, and the obtuse one that adds to $180°$ with it, about ${{wr}}°$.
+
+    Check that each leaves room for a third angle. The acute one leaves $\angle C \approx {{c1}}°$, and the obtuse one leaves $\angle C \approx {{c2}}°$. Both are positive, so both triangles exist.
+  verify: |
+    def answers(A, a, b, **k):
+        # AB = c satisfies a² = b² + c² − 2bc cos A
+        t = N(pi * A / 180, 30)
+        c = symbols("c")
+        out = []
+        for r in Poly(c**2 - 2 * b * cos(t) * c + b**2 - a**2, c).nroots(n=25):
+            assert r > 0
+            out.append(N(acos((a**2 + r**2 - b**2) / (2 * a * r)) * 180 / pi, 20))
+        return {"a": min(out), "b": max(out)}
+
+- id: meth.trigonometry.triangles.hill-from-two-places
+  title: "The Height of a Hill from Two Places"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1430, reading: 1430 }
+  variants:
+    - { d: 120, a: 28, b: 41, g: 13, o: 139, bt: '250.439', v: '164.30297258308', r: '164.30', _A: '0, 0', _B: '2.330, 0', _T: '6.000, 3.190', _F: '6.000, 0', _view: '-0.7, 6.8, -0.8, 3.89' }
+    - { d: 200, a: 19, b: 33, g: 14, o: 147, bt: '269.151', v: '146.59039028744', r: '146.59', _A: '0, 0', _B: '2.819, 0', _T: '6.000, 2.066', _F: '6.000, 0', _view: '-0.7, 6.8, -0.8, 2.77' }
+    - { d: 90, a: 35, b: 52, g: 17, o: 128, bt: '176.563', v: '139.13314910545', r: '139.13', _A: '0, 0', _B: '2.718, 0', _T: '6.000, 4.201', _F: '6.000, 0', _view: '-0.7, 6.8, -0.8, 4.90' }
+    - { d: 150, a: 24, b: 45, g: 21, o: 135, bt: '170.245', v: '120.38167985204', r: '120.38', _A: '0, 0', _B: '3.329, 0', _T: '6.000, 2.671', _F: '6.000, 0', _view: '-0.7, 6.8, -0.8, 3.37' }
+  stem: |
+    From a point $A$ on level ground, the angle of elevation of the top $T$ of a hill is ${{a}}°$. After a walk of {{d}} m straight toward the hill, to $B$, the angle of elevation is ${{b}}°$. Find the height of the hill, correct to 2 decimal places.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 360
+    alt: "Points A and B on level ground in line with the foot F of the hill, with T vertically above F and lines of sight from A and B to T"
+    points: { A: [{{_A}}], B: [{{_B}}], T: [{{_T}}], F: [{{_F}}] }
+    draw:
+      - { type: segment, from: A, to: F }
+      - { type: segment, from: A, to: T }
+      - { type: segment, from: B, to: T }
+      - { type: segment, from: F, to: T, dashed: true }
+      - { type: angle, at: F, from: A, to: T, right: true }
+      - { type: angle, at: A, from: F, to: T, label: '{{a}}°', radius: 26 }
+      - { type: angle, at: B, from: F, to: T, label: '{{b}}°', radius: 18 }
+      - { type: point, at: A, label: A, pos: sw }
+      - { type: point, at: B, label: B, pos: s }
+      - { type: point, at: T, label: T, pos: n }
+      - { type: point, at: F, label: F, pos: se }
+    ```
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    In triangle $ABT$ we know one side, $AB = {{d}}$. The angle at $B$ inside this triangle is $180° - {{b}}° = {{o}}°$, so
+    $$\angle ATB = 180° - {{a}}° - {{o}}° = {{g}}°.$$
+
+    By the sine rule,
+    $$\frac{BT}{\sin {{a}}°} = \frac{ {{d}} }{\sin {{g}}°}, \qquad BT = \frac{ {{d}}\sin {{a}}°}{\sin {{g}}°} \approx {{bt}}.$$
+
+    In the right-angled triangle $BFT$, the height is
+    $$FT = BT\sin {{b}}° \approx {{r}}.$$
+
+    The hill is about {{r}} m high.
+  verify: |
+    def answers(d, a, b, **k):
+        s, t = pi * a / 180, pi * b / 180
+        # d = h/tan a − h/tan b
+        return {"a": N(d / (1 / tan(s) - 1 / tan(t)), 20)}
+
+- id: meth.trigonometry.triangles.ship-with-two-legs
+  title: "Two Legs of a Voyage"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1460, reading: 1460 }
+  words: { ship: vessel }
+  variants:
+    - { p: 18, s: 40, q: 25, t: 110, T: '110', S: '040', ang: 110, g: 70, v: '35.451630836861', r: '35.45', A: '41.50', w: '81.502922255156', wr: '081.5' }
+    - { p: 30, s: 65, q: 22, t: 150, T: '150', S: '065', ang: 95, g: 85, v: '38.717509997763', r: '38.72', A: '34.48', w: '99.475662121032', wr: '099.5' }
+    - { p: 14, s: 25, q: 20, t: 95, T: '095', S: '025', ang: 110, g: 70, v: '28.062987728722', r: '28.06', A: '42.04', w: '67.044106047851', wr: '067.0' }
+    - { p: 26, s: 50, q: 15, t: 135, T: '135', S: '050', ang: 95, g: 85, v: '31.128467346517', r: '31.13', A: '28.69', w: '78.688037602722', wr: '078.7' }
+  stem: |
+    The {{ship}} sails {{p}} km from port $P$ to a point $Q$ on a bearing of ${{S}}°$. Then it sails {{q}} km from $Q$ to a point $R$ on a bearing of ${{T}}°$. (A bearing is measured clockwise from north.)
+  parts:
+    - id: a
+      prompt: |
+        How far is $R$ from $P$? Give your answer correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '{{v}}', unit: km }
+    - id: b
+      prompt: |
+        What is the bearing of $R$ from $P$, correct to 1 decimal place?
+      rating: 1470
+      answer: { type: numeric, key: '{{w}}', places: 1, unit: '°' }
+  solution: |
+    Draw a north line at $P$ and at $Q$.
+
+    **(a)** The bearing changes by ${{T}}° - {{S}}° = {{g}}°$ at $Q$. If it hadn't changed, the path would be straight, with an angle of $180°$ at $Q$. So
+    $$\angle PQR = 180° - {{g}}° = {{ang}}°.$$
+
+    By the cosine rule,
+    $$PR^2 = {{p}}^2 + {{q}}^2 - 2 \times {{p}} \times {{q}} \times \cos {{ang}}°, \qquad PR \approx {{r}}.$$
+
+    The distance is about {{r}} km.
+
+    **(b)** Find the angle at $P$ with the sine rule. It is opposite $QR$:
+    $$\frac{\sin P}{ {{q}} } = \frac{\sin {{ang}}°}{PR}, \qquad \angle P \approx {{A}}°.$$
+
+    (It isn't obtuse, because $PQ^2 + PR^2 > QR^2$.) The {{ship}} turned clockwise, so the bearing of $R$ is greater than that of $Q$: ${{s}}° + {{A}}° \approx {{wr}}°$.
+  verify: |
+    def answers(p, s, q, t, **k):
+        a, b = pi * s / 180, pi * t / 180
+        E, F = p * sin(a) + q * sin(b), p * cos(a) + q * cos(b)
+        return {"a": N(sqrt(E**2 + F**2), 20), "b": N(atan2(E, F) * 180 / pi, 20) % 360}
+
+- id: meth.trigonometry.triangles.ratio-of-sines
+  title: "An Angle from the Ratio of the Sines"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { a: 3, b: 5, c: 7, X: 'C', k: '7^2 = 3^2 + 5^2 - 2 \times 3 \times 5 \times \cos C', n: '\frac{-15}{30}', h: '-\frac{1}{2}', v: 120 }
+    - { a: 5, b: 7, c: 8, X: 'B', k: '7^2 = 5^2 + 8^2 - 2 \times 5 \times 8 \times \cos B', n: '\frac{40}{80}', h: '\frac{1}{2}', v: 60 }
+    - { a: 7, b: 8, c: 13, X: 'C', k: '13^2 = 7^2 + 8^2 - 2 \times 7 \times 8 \times \cos C', n: '\frac{-56}{112}', h: '-\frac{1}{2}', v: 120 }
+    - { a: 7, b: 13, c: 15, X: 'B', k: '13^2 = 7^2 + 15^2 - 2 \times 7 \times 15 \times \cos B', n: '\frac{105}{210}', h: '\frac{1}{2}', v: 60 }
+  stem: |
+    In triangle $ABC$, $\sin A : \sin B : \sin C = {{a}} : {{b}} : {{c}}$. Find $\angle {{X}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: '°' }
+  solution: |
+    By the sine rule, each side is the same multiple of the sine of the opposite angle. So the sides are in the same ratio as the sines, ${{a}} : {{b}} : {{c}}$.
+
+    The size of the triangle doesn't change its angles, so take the sides $BC$, $CA$ and $AB$ to be {{a}}, {{b}} and {{c}}. By the cosine rule,
+    $${{k}}, \qquad \cos {{X}} = {{n}} = {{h}}.$$
+
+    So $\angle {{X}} = {{v}}°$.
+  verify: |
+    def answers(a, b, c, X, **k):
+        A, B, C = Point(0, 0), Point(c, 0), None
+        x = Rational(b**2 - a**2 + c**2, 2 * c)
+        C = Point(x, sqrt(b**2 - x**2))
+        P = {"B": (B, A, C), "C": (C, A, B)}[X]
+        u, w = P[1] - P[0], P[2] - P[0]
+        return {"a": simplify(acos(simplify((u.x * w.x + u.y * w.y) / sqrt((u.x**2 + u.y**2) * (w.x**2 + w.y**2))))) * 180 / pi}
+
+- id: meth.trigonometry.triangles.how-many-triangles
+  title: "When Are There Two Triangles?"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The ambiguous case"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { b: 10, h: 5 }
+    - { b: 16, h: 8 }
+    - { b: 24, h: 12 }
+    - { b: 7, h: '\frac{7}{2}' }
+  stem: |
+    In triangle $ABC$, $\angle A = 30°$ and $AC = {{b}}$ cm. The length of $BC$ is $a$ cm. (You may use $\sin 30° = \dfrac{1}{2}$.)
+  parts:
+    - id: a
+      prompt: |
+        For which values of $a$ are there two different triangles?
+      rating: 1470
+      answer: { type: interval, variable: a, key: '({{h}}, {{b}})' }
+    - id: b
+      prompt: |
+        For which values of $a$ is there no triangle?
+      rating: 1440
+      answer: { type: interval, variable: a, key: '(0, {{h}})' }
+  solution: |
+    Draw $AC$, and draw a ray from $A$ at $30°$ to it. $B$ is somewhere on this ray. The point $B$ is also $a$ cm from $C$, so it is where the ray meets a circle with center $C$ and radius $a$.
+
+    The shortest distance from $C$ to the ray is ${{b}}\sin 30° = {{h}}$.
+
+    - If $a < {{h}}$, the circle doesn't reach the ray, so there is no triangle.
+    - If $a = {{h}}$, the circle touches the ray once, and $\angle B = 90°$.
+    - If ${{h}} < a < {{b}}$, the circle cuts the ray at two points, one on each side of the closest point. This gives two triangles.
+    - If $a \ge {{b}}$, one of the two points is at $A$ or behind it. Only one triangle is left.
+
+    So **(a)** is ${{h}} < a < {{b}}$, and **(b)** is $0 < a < {{h}}$.
+  verify: |
+    def answers(b, **k):
+        a = symbols("a", positive=True)
+        # AB = c: c² − 2bc cos 30° + b² − a² = 0; two positive roots need a positive discriminant and product
+        c = symbols("c")
+        d = discriminant(c**2 - 2 * b * cos(pi / 6) * c + b**2 - a**2, c)
+        lo = solve(d, a)[0]
+        hi = solve(b**2 - a**2, a)[0]
+        return {"a": Interval.open(lo, hi), "b": Interval.open(0, lo)}
+
+- id: meth.trigonometry.triangles.side-that-solves-a-quadratic
+  title: "A Side That Has Two Answers"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The ambiguous case"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  variants:
+    - { a: 7, b: 8, aa: 49, bb: 64, z: 'x^2 - 8x + 15 = 0', f: '(x - 3)(x - 5) = 0', u: 3, v: 5 }
+    - { a: 13, b: 15, aa: 169, bb: 225, z: 'x^2 - 15x + 56 = 0', f: '(x - 7)(x - 8) = 0', u: 7, v: 8 }
+    - { a: 19, b: 21, aa: 361, bb: 441, z: 'x^2 - 21x + 80 = 0', f: '(x - 5)(x - 16) = 0', u: 5, v: 16 }
+    - { a: 21, b: 24, aa: 441, bb: 576, z: 'x^2 - 24x + 135 = 0', f: '(x - 9)(x - 15) = 0', u: 9, v: 15 }
+  stem: |
+    In triangle $ABC$, $\angle A = 60°$, $AC = {{b}}$ cm and $BC = {{a}}$ cm. Find both possible lengths of $AB$, in centimeters. (You may use $\cos 60° = \dfrac{1}{2}$.)
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    Let $AB = x$. The known angle is at $A$, so use the cosine rule with $BC$ as the side opposite it:
+    $${{a}}^2 = {{b}}^2 + x^2 - 2 \times {{b}} \times x \times \cos 60°.$$
+
+    Since $\cos 60° = \dfrac{1}{2}$, this is ${{aa}} = {{bb}} + x^2 - {{b}}x$. So
+    $${{z}}, \qquad {{f}}.$$
+
+    Both solutions are positive, so both triangles exist. $AB$ is {{u}} cm or {{v}} cm.
+  verify: |
+    def answers(a, b, **k):
+        x = symbols("x", positive=True)
+        A, C = Matrix([0, 0]), Matrix([b * cos(pi / 3), b * sin(pi / 3)])
+        B = Matrix([x, 0])
+        return {"a": solve(expand((B - C).dot(B - C) - a**2), x)}
+
+- id: meth.trigonometry.triangles.area-gives-two-triangles
+  title: "Same Area, Different Third Side"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  variants:
+    - { a: 8, b: 10, A: 24, s: '\frac{3}{5}', t: '36.87', T: '143.13', u: 6, w: '17.088007490635', ur: '6', wr: '17.09' }
+    - { a: 5, b: 13, A: 30, s: '\frac{12}{13}', t: '67.38', T: '112.62', u: 12, w: '15.620499351813', ur: '12', wr: '15.62' }
+    - { a: 10, b: 15, A: 60, s: '\frac{4}{5}', t: '53.13', T: '126.87', u: '12.041594578792', w: '22.472205054244', ur: '12.04', wr: '22.47' }
+    - { a: 17, b: 20, A: 80, s: '\frac{8}{17}', t: '28.07', T: '151.93', u: '9.4339811320566', w: '35.902646142032', ur: '9.43', wr: '35.90' }
+  stem: |
+    Two sides of a triangle are {{a}} cm and {{b}} cm, and its area is {{A}} cm². Find the two possible lengths of the third side. Round to 2 decimal places if the length isn't exact.
+  parts:
+    - id: a
+      prompt: |
+        The shorter length
+      rating: 1450
+      answer: { type: numeric, key: '{{u}}', unit: cm }
+    - id: b
+      prompt: |
+        The longer length
+      rating: 1480
+      answer: { type: numeric, key: '{{w}}', unit: cm }
+  solution: |
+    Let $\theta$ be the angle between the two known sides. Use the area to find it:
+    $$\frac{1}{2} \times {{a}} \times {{b}} \times \sin\theta = {{A}}, \qquad \sin\theta = {{s}}.$$
+
+    Two angles in a triangle can have this sine: $\theta \approx {{t}}°$ or $\theta \approx 180° - {{t}}° = {{T}}°$.
+
+    Now use the cosine rule for the third side, $c^2 = {{a}}^2 + {{b}}^2 - 2 \times {{a}} \times {{b}} \times \cos\theta$, keeping the full value of $\theta$ in the calculator.
+
+    - The acute angle gives $c = {{ur}}$ cm.
+    - The obtuse angle gives $c = {{wr}}$ cm.
+  verify: |
+    def answers(a, b, A, **k):
+        # base b along the x-axis, height h = 2A/b, foot of the height x = ±√(a² − h²)
+        h = Rational(2 * A, b)
+        x = sqrt(a**2 - h**2)
+        out = [N(sqrt((b - e * x)**2 + h**2), 20) for e in (1, -1)]
+        return {"a": min(out), "b": max(out)}
+
+- id: meth.trigonometry.triangles.four-sided-paddock
+  title: "The Area of a Four-Sided Paddock"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1460, reading: 1450 }
+  variants:
+    - { p: 60, q: 80, B: 75, r: 50, s: 70, d: '86.691', D: '90.94', v: '4067.9844194316', R: '4067.98', t1: '2318.22', t2: '1749.76', _A: '3.882, 0.000', _B: '0, 0', _C: '1.340, 5.000', _D: '4.533, 4.482', _view: '-0.80, 5.33, -0.8, 5.70' }
+    - { p: 45, q: 70, B: 100, r: 65, s: 60, d: '89.549', D: '91.43', v: '3500.4690791665', R: '3500.47', t1: '1551.07', t2: '1949.40', _A: '3.264, 0.000', _B: '0, 0', _C: '-0.882, 5.000', _D: '3.784, 4.321', _view: '-1.68, 4.58, -0.8, 5.70' }
+    - { p: 90, q: 55, B: 82, r: 70, s: 75, d: '98.728', D: '85.75', v: '5068.7012509828', R: '5068.70', t1: '2450.91', t2: '2617.79', _A: '5.000, 0.000', _B: '0, 0', _C: '0.425, 3.026', _D: '4.168, 4.083', _view: '-0.80, 5.80, -0.8, 4.78' }
+    - { p: 50, q: 50, B: 110, r: 40, s: 65, d: '81.915', D: '99.80', v: '2455.6455551402', R: '2455.65', t1: '1174.62', t2: '1281.03', _A: '4.288, 0.000', _B: '0, 0', _C: '-1.467, 4.029', _D: '1.824, 5.000', _view: '-2.27, 5.09, -0.8, 5.70' }
+  stem: |
+    A paddock $ABCD$ has straight sides with $AB = {{p}}$ m, $BC = {{q}}$ m, $CD = {{r}}$ m and $DA = {{s}}$ m. The angle at $B$ is ${{B}}°$. Find the area of the paddock, correct to 2 decimal places.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 300
+    alt: "A four-sided paddock ABCD with the four side lengths and the angle at B marked"
+    points: { A: [{{_A}}], B: [{{_B}}], C: [{{_C}}], D: [{{_D}}] }
+    draw:
+      - { type: segment, from: B, to: A, label: '{{p}}', side: right }
+      - { type: segment, from: B, to: C, label: '{{q}}' }
+      - { type: segment, from: C, to: D, label: '{{r}}' }
+      - { type: segment, from: D, to: A, label: '{{s}}' }
+      - { type: angle, at: B, from: A, to: C, label: '{{B}}°', radius: 20 }
+      - { type: point, at: A, label: A, pos: se }
+      - { type: point, at: B, label: B, pos: sw }
+      - { type: point, at: C, label: C, pos: nw }
+      - { type: point, at: D, label: D, pos: ne }
+    ```
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: 'm^2' }
+  solution: |
+    The diagonal $AC$ cuts the paddock into two triangles.
+
+    **Triangle ABC.** The area is $\dfrac{1}{2} \times {{p}} \times {{q}} \times \sin {{B}}° \approx {{t1}}$. The cosine rule gives the diagonal:
+    $$AC^2 = {{p}}^2 + {{q}}^2 - 2 \times {{p}} \times {{q}} \times \cos {{B}}°, \qquad AC \approx {{d}}.$$
+
+    **Triangle ACD.** Now all three sides are known. Find the angle at $D$:
+    $$\cos D = \frac{ {{r}}^2 + {{s}}^2 - AC^2}{2 \times {{r}} \times {{s}} }, \qquad \angle D \approx {{D}}°.$$
+
+    The area is $\dfrac{1}{2} \times {{r}} \times {{s}} \times \sin D \approx {{t2}}$.
+
+    The total area is about {{R}} m².
+  verify: |
+    def answers(p, q, B, r, s, **k):
+        t = pi * B / 180
+        d = N(sqrt(p**2 + q**2 - 2 * p * q * cos(t)), 30)
+        heron = lambda x, y, z: sqrt((x + y + z) * (-x + y + z) * (x - y + z) * (x + y - z)) / 4
+        return {"a": N(heron(p, q, d) + heron(r, s, d), 18)}
+
+- id: meth.trigonometry.triangles.double-the-angle
+  title: "A Lighthouse at Twice the Angle"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  words: { ship: vessel }
+  variants:
+    - { d: 6, a: 25, b: 50, c: 130, w: '3.8567256581192', wr: '3.86' }
+    - { d: 10, a: 32, b: 64, c: 116, w: '4.3837114678908', wr: '4.38' }
+    - { d: 8, a: 20, b: 40, c: 140, w: '6.1283555449518', wr: '6.13' }
+    - { d: 5, a: 36, b: 72, c: 108, w: '1.5450849718747', wr: '1.55' }
+  stem: |
+    The {{ship}} sails in a straight line. At $A$, the direction of a lighthouse $L$ makes an angle of ${{a}}°$ with the direction in which it is moving. After another {{d}} km, at $B$, this angle is ${{b}}°$.
+  parts:
+    - id: a
+      prompt: |
+        How far is the {{ship}} from the lighthouse at $B$?
+      rating: 1420
+      answer: { type: numeric, key: '{{d}}', unit: km }
+    - id: b
+      prompt: |
+        How far must it sail beyond $B$ to be as close as possible to the lighthouse? Give your answer correct to 2 decimal places.
+      rating: 1480
+      answer: { type: numeric, key: '{{w}}', unit: km }
+  solution: |
+    **(a)** In triangle $ABL$, the angle at $A$ is ${{a}}°$ and the angle at $B$ is $180° - {{b}}° = {{c}}°$. So
+    $$\angle ALB = 180° - {{a}}° - {{c}}° = {{a}}°.$$
+
+    The angles at $A$ and $L$ are equal, so the triangle is isosceles and $BL = AB = {{d}}$ km.
+
+    **(b)** The {{ship}} is closest at the point $C$ on its path where $LC$ is perpendicular to the path. In the right-angled triangle $BCL$, the hypotenuse is $BL = {{d}}$ and the angle at $B$ is ${{b}}°$:
+    $$BC = {{d}}\cos {{b}}° \approx {{wr}}.$$
+
+    It must sail about {{wr}} km further.
+  verify: |
+    def answers(d, a, **k):
+        s, t = pi * a / 180, pi * a / 90
+        # L at (x, h) with A at (0, 0) and B at (d, 0)
+        x = d * tan(t) / (tan(t) - tan(s))
+        h = x * tan(s)
+        r = N(sqrt((x - d)**2 + h**2), 20)
+        assert abs(r - d) < 1e-15
+        return {"a": d, "b": N(x - d, 20)}
+
+- id: meth.trigonometry.triangles.line-to-a-point-on-a-side
+  title: "From a Corner to a Point on the Far Side"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1500 }
+  variants:
+    - { c: 7, b: 8, m: 3, n: 6, a: 9, cb: '\frac{11}{21}', d2: 36, d: 6, num: 66, den: 126, cc: 58, k: 42 }
+    - { c: 9, b: 7, m: 2, n: 6, a: 8, cb: '\frac{2}{3}', d2: 61, d: '\sqrt{61}', num: 96, den: 144, cc: 85, k: 36 }
+    - { c: 8, b: 10, m: 5, n: 7, a: 12, cb: '\frac{9}{16}', d2: 44, d: '2 \sqrt{11}', num: 108, den: 192, cc: 89, k: 80 }
+    - { c: 6, b: 9, m: 4, n: 5, a: 9, cb: '\frac{1}{3}', d2: 36, d: 6, num: 36, den: 108, cc: 52, k: 48 }
+  stem: |
+    In triangle $ABC$, $AB = {{c}}$ and $AC = {{b}}$. $D$ is the point on side $BC$ with $BD = {{m}}$ and $DC = {{n}}$. Find the exact length of $AD$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+  solution: |
+    The triangles $ABC$ and $ABD$ share the angle at $B$. Find its cosine in the large triangle, where all three sides are known: $BC = {{m}} + {{n}} = {{a}}$, so
+    $$\cos B = \frac{ {{c}}^2 + {{a}}^2 - {{b}}^2}{2 \times {{c}} \times {{a}} } = \frac{ {{num}} }{ {{den}} } = {{cb}}.$$
+
+    Use it in triangle $ABD$. There is no need to find the angle itself:
+    $$AD^2 = {{c}}^2 + {{m}}^2 - 2 \times {{c}} \times {{m}} \times \cos B = {{cc}} - {{k}} \times {{cb}} = {{d2}}.$$
+
+    So $AD = {{d}}$.
+  verify: |
+    def answers(c, b, m, n, **k):
+        x = Rational(c**2 - b**2 + (m + n)**2, 2 * (m + n))
+        A = Point(x, sqrt(c**2 - x**2))
+        return {"a": A.distance(Point(m, 0))}
+
+- id: meth.trigonometry.triangles.tower-from-two-directions
+  title: "A Tower Seen from the South and the East"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1530, reading: 1510 }
+  variants:
+    - { a: 32, b: 25, d: 150, v: '56.057708147350', r: '56.06', p: '1.6003', q: '2.1445' }
+    - { a: 40, b: 28, d: 200, v: '89.826118771770', r: '89.83', p: '1.1918', q: '1.8807' }
+    - { a: 21, b: 35, d: 120, v: '40.392146086621', r: '40.39', p: '2.6051', q: '1.4281' }
+    - { a: 47, b: 38, d: 90, v: '56.832012152667', r: '56.83', p: '0.9325', q: '1.2799' }
+  stem: |
+    A vertical tower stands on level ground. From a point $S$ due south of the tower, the angle of elevation of the top is ${{a}}°$. From a point $E$ due east of the tower, it is ${{b}}°$. The distance from $S$ to $E$ is {{d}} m. Find the height of the tower, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    Let the height be $h$ and the foot of the tower be $F$. Each angle of elevation gives a distance along the ground in terms of $h$:
+    $$FS = \frac{h}{\tan {{a}}°} \approx {{p}}h, \qquad FE = \frac{h}{\tan {{b}}°} \approx {{q}}h.$$
+
+    South and east are perpendicular, so triangle $SFE$, which lies flat on the ground, has a right angle at $F$. By Pythagoras,
+    $$\left(\frac{h}{\tan {{a}}°}\right)^2 + \left(\frac{h}{\tan {{b}}°}\right)^2 = {{d}}^2.$$
+
+    So
+    $$h = \frac{ {{d}} }{\sqrt{\frac{1}{\tan^2 {{a}}°} + \frac{1}{\tan^2 {{b}}°} } } \approx {{r}}.$$
+
+    The tower is about {{r}} m high.
+  verify: |
+    def answers(a, b, d, **k):
+        s, t = N(pi * a / 180, 30), N(pi * b / 180, 30)
+        h = symbols("h")
+        r = nsolve((h * tan(pi / 2 - s))**2 + (h * tan(pi / 2 - t))**2 - d**2, h, d / 2, prec=25)
+        return {"a": r}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.trigonometry.triangles.sides-in-steps
+  title: "Sides Going Up in Equal Steps"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1550
+  responseSkills: { calculation: 1540, reasoning: 1540 }
+  variants:
+    - { k: 2, K: 4, x: 3, l: 'x^2 + 8x + 16', r: '3x^2 + 6x + 4', z: '2x^2 - 2x - 12 = 0', f: '(2x - 6)(x + 2) = 0' }
+    - { k: 4, K: 8, x: 6, l: 'x^2 + 16x + 64', r: '3x^2 + 12x + 16', z: '2x^2 - 4x - 48 = 0', f: '(2x - 12)(x + 4) = 0' }
+    - { k: 6, K: 12, x: 9, l: 'x^2 + 24x + 144', r: '3x^2 + 18x + 36', z: '2x^2 - 6x - 108 = 0', f: '(2x - 18)(x + 6) = 0' }
+    - { k: 10, K: 20, x: 15, l: 'x^2 + 40x + 400', r: '3x^2 + 30x + 100', z: '2x^2 - 10x - 300 = 0', f: '(2x - 30)(x + 10) = 0' }
+  stem: |
+    The sides of a triangle are $x$ cm, $(x + {{k}})$ cm and $(x + {{K}})$ cm. Its largest angle is $120°$. Find $x$. (You may use $\cos 120° = -\dfrac{1}{2}$.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    The largest angle is opposite the longest side, $x + {{K}}$. By the cosine rule,
+    $$(x + {{K}})^2 = x^2 + (x + {{k}})^2 - 2x(x + {{k}})\cos 120°.$$
+
+    Since $\cos 120° = -\dfrac{1}{2}$, the last term becomes $+x(x + {{k}})$. Expand both sides:
+    $${{l}} = {{r}}, \qquad {{z}}, \qquad {{f}}.$$
+
+    A length can't be negative, so $x = {{x}}$.
+  verify: |
+    def answers(k, **z):
+        x = symbols("x", positive=True)
+        c = (x**2 + (x + k)**2 - (x + 2 * k)**2) / (2 * x * (x + k))
+        return {"a": solve(c - cos(2 * pi / 3), x)[0]}
+
+- id: meth.trigonometry.triangles.diagonals-and-area
+  title: "An Area Formula from the Diagonals"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1570
+  responseSkills: { proof: 1570, reasoning: 1560, clarity: 1520 }
+  stem: |
+    The diagonals of a quadrilateral $ABCD$ cross at $X$, inside the quadrilateral. Their lengths are $AC = p$ and $BD = q$, and the angle $AXB$ is $\theta$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the area of the quadrilateral is $\dfrac{1}{2}pq\sin\theta$.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the quadrilateral into triangles made by the diagonals", points: 1, dimension: proof }
+          - { id: areas, description: "Writes the area of each triangle with ½ab sin C, using the parts of the diagonals", points: 1, dimension: reasoning }
+          - { id: supplementary, description: "Uses sin(180° − θ) = sin θ for the triangles whose angle at X is 180° − θ", points: 1, dimension: reasoning }
+          - { id: factor, description: "Adds the areas and factorizes to reach ½pq sin θ", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The diagonals of a quadrilateral are 8 cm and 11 cm long. What is its greatest possible area, and when does this happen?
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: greatest, description: "Uses the fact that sin θ is at most 1 to get 44 cm²", points: 1, dimension: reasoning }
+          - { id: when, description: "States clearly that this happens when the diagonals are perpendicular", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Let $AX = a$, $XC = c$, $BX = b$ and $XD = d$, so $a + c = p$ and $b + d = q$. The diagonals cut the quadrilateral into four triangles that meet at $X$.
+
+    The angles $AXB$ and $CXD$ are both $\theta$ (vertically opposite). The angles $BXC$ and $DXA$ are both $180° - \theta$ (angles on a straight line), and $\sin(180° - \theta) = \sin\theta$. So the total area is
+    $$\frac{1}{2}ab\sin\theta + \frac{1}{2}bc\sin\theta + \frac{1}{2}cd\sin\theta + \frac{1}{2}da\sin\theta = \frac{1}{2}(ab + bc + cd + da)\sin\theta.$$
+
+    Factorize the bracket: $ab + bc + cd + da = (a + c)(b + d) = pq$. So the area is $\dfrac{1}{2}pq\sin\theta$.
+
+    **(b)** The area is $\dfrac{1}{2} \times 8 \times 11 \times \sin\theta = 44\sin\theta$. The greatest value of $\sin\theta$ is 1, at $\theta = 90°$. So the greatest area is 44 cm², and it happens when the diagonals are perpendicular.
+
+- id: meth.trigonometry.triangles.cutting-an-angle-in-half
+  title: "Cutting a 120° Angle in Half"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  variants:
+    - { a: 6, b: 3, s: 9, p: 18, x: 2, _C: '0, 0', _A: '-4.330, -2.500', _B: '2.165, -1.250', _D: '0, -1.667', _view: '-5.13, 2.97, -3.20, 0.8' }
+    - { a: 12, b: 4, s: 16, p: 48, x: 3, _C: '0, 0', _A: '-4.330, -2.500', _B: '1.443, -0.833', _D: '0, -1.250', _view: '-5.13, 2.24, -3.20, 0.8' }
+    - { a: 20, b: 5, s: 25, p: 100, x: 4, _C: '0, 0', _A: '-4.330, -2.500', _B: '1.083, -0.625', _D: '0, -1.000', _view: '-5.13, 1.88, -3.20, 0.8' }
+    - { a: 10, b: 15, s: 25, p: 150, x: 6, _C: '0, 0', _A: '-2.887, -1.667', _B: '4.330, -2.500', _D: '0, -2.000', _view: '-3.69, 5.13, -3.20, 0.8' }
+  stem: |
+    In triangle $ABC$, $CA = {{a}}$, $CB = {{b}}$ and $\angle ACB = 120°$. The point $D$ is on $AB$, and $CD$ cuts the angle $ACB$ into two equal angles. Find the length of $CD$.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 340
+    alt: "Triangle ABC with an angle of 120 degrees at C, and the line CD from C to AB cutting that angle in half"
+    points: { A: [{{_A}}], B: [{{_B}}], C: [{{_C}}], D: [{{_D}}] }
+    draw:
+      - { type: polygon, points: [A, B, C] }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: angle, at: C, from: A, to: D, radius: 16 }
+      - { type: angle, at: C, from: D, to: B, radius: 20 }
+      - { type: point, at: A, label: A, pos: w }
+      - { type: point, at: B, label: B, pos: e }
+      - { type: point, at: C, label: C, pos: n }
+      - { type: point, at: D, label: D, pos: s }
+    ```
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Finding $AB$ and more angles is a long way around. Compare areas instead. Let $CD = x$. The two small triangles together make the large one:
+    $$\frac{1}{2} \times {{a}} \times x \times \sin 60° + \frac{1}{2} \times {{b}} \times x \times \sin 60° = \frac{1}{2} \times {{a}} \times {{b}} \times \sin 120°.$$
+
+    Since $120° = 180° - 60°$, $\sin 120° = \sin 60°$. Divide everything by $\dfrac{1}{2}\sin 60°$:
+    $${{a}}x + {{b}}x = {{a}} \times {{b}}, \qquad {{s}}x = {{p}}, \qquad x = {{x}}.$$
+  verify: |
+    def answers(a, b, **k):
+        A = Point(-a * cos(pi / 6), -a * sin(pi / 6))
+        B = Point(b * cos(pi / 6), -b * sin(pi / 6))
+        D = Line(A, B).intersection(Line(Point(0, 0), Point(0, -1)))[0]
+        return {"a": simplify(D.distance(Point(0, 0)))}
+
+- id: meth.trigonometry.triangles.parallelogram-diagonals
+  title: "The Diagonals of a Parallelogram"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1600
+  responseSkills: { proof: 1600, reasoning: 1590, clarity: 1550 }
+  stem: |
+    $ABCD$ is a parallelogram with $AB = a$ and $BC = b$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $AC^2 + BD^2 = 2a^2 + 2b^2$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: first, description: "Applies the cosine rule to one diagonal", points: 1, dimension: reasoning }
+          - { id: second, description: "Applies it to the other diagonal, using the fact that neighboring angles add to 180°, so their cosines are opposite in sign", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Adds the two equations so that the cosine terms cancel, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A triangle has sides of 7 cm, 9 cm and 8 cm. Use part (a) to find the length of the line from the corner between the 7 cm and 9 cm sides to the midpoint of the 8 cm side. Explain your method.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: complete, description: "Completes a parallelogram with sides 7 and 9 in which the 8 cm side is a diagonal", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains clearly that the diagonals bisect each other, so the required length is half of the other diagonal", points: 1, dimension: clarity }
+          - { id: value, description: "Finds the other diagonal, 14 cm, and the length, 7 cm", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $\angle ABC = \theta$. In triangle $ABC$,
+    $$AC^2 = a^2 + b^2 - 2ab\cos\theta.$$
+
+    $AD$ is parallel to $BC$, so $\angle BAD = 180° - \theta$. Also $AD = b$. In triangle $BAD$,
+    $$BD^2 = a^2 + b^2 - 2ab\cos(180° - \theta) = a^2 + b^2 + 2ab\cos\theta,$$
+
+    because $\cos(180° - \theta) = -\cos\theta$. Add the two equations. The cosine terms cancel:
+    $$AC^2 + BD^2 = 2a^2 + 2b^2.$$
+
+    **(b)** Take two copies of the triangle and join them along the 8 cm side, with one turned through $180°$. They make a parallelogram with sides 7 and 9, and the 8 cm side is one diagonal. Let the other diagonal be $d$. By (a),
+    $$8^2 + d^2 = 2 \times 7^2 + 2 \times 9^2 = 260, \qquad d^2 = 196, \qquad d = 14.$$
+
+    The diagonals of a parallelogram cut each other in half. So the line from the corner to the midpoint of the 8 cm side is half of the other diagonal, which is 7 cm.
+
+- id: meth.trigonometry.triangles.sides-cut-by-a-bisector
+  title: "How a Halved Angle Cuts the Opposite Side"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1620
+  responseSkills: { proof: 1620, reasoning: 1610, clarity: 1570 }
+  stem: |
+    In triangle $ABC$, $D$ is the point on $BC$ for which $AD$ cuts the angle $BAC$ into two equal angles.
+
+    Prove that $\dfrac{BD}{DC} = \dfrac{AB}{AC}$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: first, description: "Writes a relation in triangle ABD that involves BD and AB (e.g. the sine rule)", points: 1, dimension: reasoning }
+          - { id: second, description: "Writes the matching relation in triangle ACD", points: 1, dimension: reasoning }
+          - { id: angles, description: "Links the angles at D, which add to 180°, by explaining that their sines are equal", points: 1, dimension: clarity }
+          - { id: conclude, description: "Combines the relations to reach the required ratio", points: 1, dimension: proof }
+  solution: |
+    Let $\angle BAD = \angle DAC = \alpha$ and $\angle ADB = \delta$. Then $\angle ADC = 180° - \delta$, because $BDC$ is a straight line.
+
+    In triangle $ABD$, $BD$ is opposite $\alpha$ and $AB$ is opposite $\delta$. By the sine rule,
+    $$\frac{BD}{\sin\alpha} = \frac{AB}{\sin\delta}, \qquad \text{so} \qquad \frac{BD}{AB} = \frac{\sin\alpha}{\sin\delta}.$$
+
+    In triangle $ACD$, $DC$ is opposite $\alpha$ and $AC$ is opposite $180° - \delta$. So
+    $$\frac{DC}{AC} = \frac{\sin\alpha}{\sin(180° - \delta)}.$$
+
+    Two angles that add to $180°$ have the same sine, so $\sin(180° - \delta) = \sin\delta$. The two right sides are equal, and
+    $$\frac{BD}{AB} = \frac{DC}{AC}.$$
+
+    Multiply both sides by $AB$ and divide by $DC$: $\dfrac{BD}{DC} = \dfrac{AB}{AC}$.
+
+- id: meth.trigonometry.triangles.halfway-between-two-lines
+  title: "The Line Halfway Between Two Lines"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Angle of inclination"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1650 }
+  variants:
+    - { a: 4, b: 3, c: 5, d: 5, e: 12, f: 13, l: 65, p: 52, q: 39, r: 25, s: 60, x: 77, y: 99, v: '\frac{9}{7}' }
+    - { a: 12, b: 5, c: 13, d: 3, e: 4, f: 5, l: 65, p: 60, q: 25, r: 39, s: 52, x: 99, y: 77, v: '\frac{7}{9}' }
+    - { a: 4, b: 3, c: 5, d: 8, e: 15, f: 17, l: 85, p: 68, q: 51, r: 40, s: 75, x: 108, y: 126, v: '\frac{7}{6}' }
+    - { a: 15, b: 8, c: 17, d: 3, e: 4, f: 5, l: 85, p: 75, q: 40, r: 51, s: 68, x: 126, y: 108, v: '\frac{6}{7}' }
+  stem: |
+    The line $y = mx$ goes exactly halfway between the lines $y = \dfrac{ {{b}} }{ {{a}} }x$ and $y = \dfrac{ {{e}} }{ {{d}} }x$: its angle of inclination is the average of their angles of inclination. Find the exact value of $m$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The average of the two gradients is not the answer, because gradients don't grow evenly with the angle. Use lengths instead.
+
+    Choose a point on each line at the same distance from the origin. The point $({{a}}, {{b}})$ is on the first line, {{c}} from the origin. The point $({{d}}, {{e}})$ is on the second, {{f}} from the origin. Enlarge both to a distance of {{l}}:
+    $$P({{p}}, {{q}}) \quad \text{and} \quad Q({{r}}, {{s}}).$$
+
+    Now $OP = OQ = {{l}}$, so triangle $OPQ$ is isosceles. The line from $O$ to the midpoint of $PQ$ splits it into two triangles with equal sides, so it cuts the angle $POQ$ in half. That is the line we want.
+
+    The midpoint is $\left(\dfrac{ {{x}} }{2}, \dfrac{ {{y}} }{2}\right)$, so
+    $$m = \frac{ {{y}} }{ {{x}} } = {{v}}.$$
+  verify: |
+    def answers(a, b, d, e, **k):
+        t = (atan(Rational(b, a)) + atan(Rational(e, d))) / 2
+        v = nsimplify(N(tan(t), 40), rational=True, tolerance=Rational(1, 10**20))
+        return {"a": v}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.trigonometry.triangles.the-two-third-sides
+  title: "The Two Third Sides Are Linked"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The ambiguous case"
+  rating: 1700
+  responseSkills: { proof: 1700, reasoning: 1690, clarity: 1650 }
+  stem: |
+    An acute angle $A$ and the lengths $BC = a$ and $AC = b$ are given, and there are two different triangles $ABC$ with these measurements. In one of them $AB = c_1$ and in the other $AB = c_2$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $c_1 + c_2 = 2b\cos A$ and $c_1c_2 = b^2 - a^2$.
+      marks: 4
+      rating: 1670
+      rubric:
+        criteria:
+          - { id: rule, description: "Applies the cosine rule with the angle A to get an equation in c", points: 1, dimension: reasoning }
+          - { id: quadratic, description: "Writes it as a quadratic in c and says why c₁ and c₂ are its two solutions", points: 1, dimension: proof }
+          - { id: sum, description: "Finds the sum of the solutions (e.g. by comparing with (c − c₁)(c − c₂))", points: 1, dimension: reasoning }
+          - { id: product, description: "Finds the product of the solutions", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Hence explain why two triangles are possible only when $a < b$.
+      marks: 1
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: sign, description: "Explains that both lengths are positive, so their product b² − a² must be positive", points: 1, dimension: clarity }
+    - id: c
+      prompt: |
+        The areas of the two triangles are $S_1$ and $S_2$. Prove that $S_1 + S_2 = b^2\sin A\cos A$.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: areas, description: "Writes both areas as ½bc sin A with the same b and A", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds them and uses the sum of c₁ and c₂ to finish", points: 1, dimension: proof }
+  solution: |
+    **(a)** In either triangle, let $AB = c$. By the cosine rule with the angle $A$,
+    $$a^2 = b^2 + c^2 - 2bc\cos A, \qquad \text{so} \qquad c^2 - (2b\cos A)c + (b^2 - a^2) = 0.$$
+
+    This is the same quadratic equation in $c$ for both triangles. So $c_1$ and $c_2$ are both solutions. They are different, because two triangles with all three sides equal would be the same triangle. A quadratic has at most two solutions, so these are the two solutions, and the left side is
+    $$(c - c_1)(c - c_2) = c^2 - (c_1 + c_2)c + c_1c_2.$$
+
+    Compare coefficients: $c_1 + c_2 = 2b\cos A$ and $c_1c_2 = b^2 - a^2$.
+
+    **(b)** $c_1$ and $c_2$ are lengths, so they are positive and their product is positive. So $b^2 - a^2 > 0$, which means $a < b$.
+
+    **(c)** The angle $A$ is between $AC = b$ and $AB$, so the areas are $S_1 = \dfrac{1}{2}bc_1\sin A$ and $S_2 = \dfrac{1}{2}bc_2\sin A$. Add them:
+    $$S_1 + S_2 = \frac{1}{2}b(c_1 + c_2)\sin A = \frac{1}{2}b \times 2b\cos A \times \sin A = b^2\sin A\cos A.$$
+
+- id: meth.trigonometry.triangles.one-side-twice-another
+  title: "The Largest Triangle with One Side Twice Another"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1740
+  responseSkills: { calculation: 1700, reasoning: 1740, synthesis: 1720 }
+  variants:
+    - { s: 12, ss: 144, v: 48, f: 1440, g: 20736, h: 80, k: 36864 }
+    - { s: 6, ss: 36, v: 12, f: 360, g: 1296, h: 20, k: 2304 }
+    - { s: 9, ss: 81, v: 27, f: 810, g: 6561, h: 45, k: 11664 }
+    - { s: 15, ss: 225, v: 75, f: 2250, g: 50625, h: 125, k: 90000 }
+  stem: |
+    One side of a triangle is {{s}} cm long. One of the other two sides is twice as long as the other. Find the greatest possible area of the triangle.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: 'cm^2' }
+  solution: |
+    Let the other sides be $x$ and $2x$, with an angle $\theta$ between them. The area is
+    $$S = \frac{1}{2} \times x \times 2x \times \sin\theta = x^2\sin\theta.$$
+
+    The cosine rule links $\theta$ to $x$:
+    $${{s}}^2 = x^2 + 4x^2 - 4x^2\cos\theta, \qquad \cos\theta = \frac{5x^2 - {{ss}} }{4x^2}.$$
+
+    To bring these together, use $\sin^2\theta = 1 - \cos^2\theta$, which is Pythagoras in a right-angled triangle with hypotenuse 1. So
+    $$S^2 = x^4 - x^4\cos^2\theta = x^4 - \frac{(5x^2 - {{ss}})^2}{16}.$$
+
+    Multiply by 16 and expand:
+    $$16S^2 = 16x^4 - 25x^4 + {{f}}x^2 - {{g}} = -9x^4 + {{f}}x^2 - {{g}}.$$
+
+    This is a quadratic in $x^2$. Complete the square:
+    $$16S^2 = -9\left(x^2 - {{h}}\right)^2 + {{k}}.$$
+
+    So $16S^2$ is at most ${{k}}$, when $x^2 = {{h}}$. At this value $\cos\theta = \dfrac{4}{5}$, so the triangle exists. Then $S^2 = \dfrac{1}{16} \times {{k}}$, and $S = {{v}}$.
+
+    The greatest area is ${{v}}$ cm².
+  verify: |
+    def answers(s, **k):
+        u = symbols("u", positive=True)
+        # u = x²; Heron's formula for sides √u, 2√u and s
+        x = sqrt(u)
+        H = expand((x + 2 * x + s) * (3 * x - s) * (s + x) * (s - x)) / 16
+        c = solve(diff(H, u), u)
+        assert len(c) == 1 and s / S(3) < sqrt(c[0]) < s
+        return {"a": sqrt(H.subs(u, c[0]))}
+
+- id: meth.trigonometry.triangles.point-inside-equilateral
+  title: "Three Distances Inside an Equilateral Triangle"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1860
+  requiresCalculator: true
+  responseSkills: { calculation: 1790, reasoning: 1860, synthesis: 1840 }
+  variants:
+    - { a: 3, b: 4, c: 5, LL: '45.78', v: '6.7664325675223', r: '6.77' }
+    - { a: 5, b: 12, c: 13, LL: '272.92', v: '16.520382818026', r: '16.52' }
+    - { a: 8, b: 15, c: 17, LL: '496.85', v: '22.290044793770', r: '22.29' }
+  stem: |
+    $P$ is a point inside an equilateral triangle $ABC$. The distances from $P$ are $PA = {{a}}$, $PB = {{b}}$ and $PC = {{c}}$. Find the side length of the triangle, correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The three lengths meet at $P$, and no triangle in the figure has enough known sides. Turning part of the figure brings them together.
+
+    **Turn the triangle through 60°.** Turn triangle $APC$ by $60°$ about $A$, so that $C$ lands on $B$. This works because $AC = AB$ and $\angle CAB = 60°$. Let $P$ land on $Q$. Lengths don't change, so $AQ = AP = {{a}}$ and $BQ = CP = {{c}}$.
+
+    **Triangle APQ is equilateral.** $AP = AQ$ and $\angle PAQ = 60°$, so its other angles are $60°$ too, and $PQ = {{a}}$.
+
+    **Triangle PQB has a right angle.** Its sides are $PQ = {{a}}$, $PB = {{b}}$ and $BQ = {{c}}$, and ${{a}}^2 + {{b}}^2 = {{c}}^2$. So $\angle QPB = 90°$.
+
+    **Put the angles together.** $Q$ is on the other side of $AB$ from $C$, so
+    $$\angle APB = \angle APQ + \angle QPB = 60° + 90° = 150°.$$
+
+    **Cosine rule in triangle APB.**
+    $$AB^2 = {{a}}^2 + {{b}}^2 - 2 \times {{a}} \times {{b}} \times \cos 150° \approx {{LL}}, \qquad AB \approx {{r}}.$$
+  verify: |
+    def answers(a, b, c, **k):
+        s, x, y = symbols("s x y", positive=True)
+        # A(0, 0), B(s, 0), C(s/2, s√3/2)
+        X = (a**2 - b**2 + s**2) / (2 * s)
+        Y = (a**2 - c**2 + s**2 - s * X) / (sqrt(3) * s)
+        eq = lambda v: N((X**2 + Y**2 - a**2).subs(s, v), 25)
+        u = symbols("u")
+        q = Poly(numer(together(expand((X**2 + Y**2 - a**2).subs(s, sqrt(u))))), u)
+        ok = []
+        for r in q.nroots(n=25):
+            if abs(im(r)) < 1e-15 and re(r) > 0:
+                v = sqrt(re(r))
+                px, py = N(X.subs(s, v), 20), N(Y.subs(s, v), 20)
+                if py > 0 and py < sqrt(3) * px and py < sqrt(3) * (v - px):
+                    ok.append(v)
+        assert len(ok) == 1
+        return {"a": ok[0]}
