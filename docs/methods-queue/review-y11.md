@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 14:41 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -34,6 +34,10 @@ Claim: 2026-12-22 14:41 UTC
 | `meth.functions.transformations` | 2026-12-22 10:42 | 27 and the tutorial | 1: `bigger-copies-of-itself` was too hard for a Methods Tier 5, so the greatest height of a piece is now its own part (1780 to 1750). Restored the same day: it was at the right level |
 | `meth.trigonometry.triangles` | 2026-12-22 10:42 | 27 and the tutorial | 3: `point-inside-equilateral` depended on a famous trick, so the turn is now given and the middle results are parts (1860 to 1760); `angle-between-lines` showed 25.35° rounded to 25.3° in one variant's solution, now 25.346°; the tutorial proved the cosine rule only for acute angles and now covers obtuse ones |
 | `meth.trigonometry.radians` | 2026-12-22 10:42 | 18 and the tutorial | 2: `coin-around-a-disc` depended on a famous trick, so the distance moved by the center is now its own part (1720 to 1710); `four-quarter-circles` was too hard for a Methods Tier 5, so the angle is now its own part (1810 to 1770) |
+| `meth.trigonometry.unit-circle` | 2026-12-22 14:43 | 25 and the tutorial | 2: the solution of `more-than-one-turn` said to remove full turns from a negative angle, where they are added; the tutorial showed the reflection and complementary rules only for acute angles, but questions and the angle sums tutorial use them for every angle |
+| `meth.trigonometry.graphs` | 2026-12-22 14:43 | 25 of 26 and the tutorial | 1: `wave-and-a-line` said "There are one more arch" in one variant's solution. `same-graph-different-name` isn't counted: its options were first seen with the key, though no error was found in it |
+| `meth.trigonometry.angle-sums` | 2026-12-22 14:43 | 18 and the tutorial | 1: the tutorial's proof of cos(A − B) left out the case where O, P and Q are in a line |
+| `meth.differentiation.polynomial-derivatives` | 2026-12-22 14:43 | 26 of 27 and the tutorial | 3: `smooth-ramp` showed raw LaTeX for 3/2 in one variant's solution; `least-gradient` and `two-points-on-a-cubic` had hyphens for minus signs; the tutorial said a gradient is "5 times as steep". `which-rules-hold` isn't counted: its options were first seen with the key, though no error was found in it |
 
 ## Review Again
 
@@ -52,3 +56,5 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - The 4 skills logged on 2026-12-22 at 09:42 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, some with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
 - The 4 skills logged on 2026-12-22 at 10:42 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, many with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
 - `meth.trigonometry.radians` (`coin-around-a-disc`): a coin rolling around a circle is a well-known puzzle, and its link between rolling and turning isn't in the syllabus. It is easier now. Decide whether to keep it.
+- `meth.differentiation.polynomial-derivatives` (`smooth-ramp`) and `meth.differentiation.curve-sketching` (`cubic-from-both-turning-points`): both find a cubic from two points where the gradient is 0. The ramp also asks for its greatest gradient, and the solutions use different methods. Decide whether to keep both.
+- The 4 skills logged last on 2026-12-22, from `meth.trigonometry.unit-circle` on, were solved from the stems by hand for nearly every variant, with the proofs in outline, before the solutions were opened. In `one-gradient-four-times-another`, `high-power-by-sliding` and the third variant of `how-many-peaks`, the variants after the first were worked out only after their keys were seen. The decision above on how much is enough covers them too.
