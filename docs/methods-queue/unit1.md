@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 04:52 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -24,9 +24,9 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.functions.transformations` | 25 | written |
 | `meth.trigonometry.triangles` | 25 | written |
 | `meth.trigonometry.radians` | 15 | written |
-| `meth.trigonometry.unit-circle` | 25 | tutorial |
-| `meth.trigonometry.graphs` | 25 | tutorial |
-| `meth.trigonometry.angle-sums` | 15 | todo |
+| `meth.trigonometry.unit-circle` | 25 | written |
+| `meth.trigonometry.graphs` | 25 | written |
+| `meth.trigonometry.angle-sums` | 15 | written |
 | `meth.trigonometry.equations` | 40 | todo |
 | `meth.trigonometry.modeling` | 15 | todo |
 
@@ -45,3 +45,5 @@ Then, once every skill above is written or skipped:
 ## Needs the Owner
 
 - `meth.probability.combinations` (`same-color-counters`) and `meth.probability.probability-rules` (`intersection-is-a-square`): both solve a simple quadratic, which Unit 1 only revisits in section 1.2. Decide whether Year 10 factorizing can be assumed in section 1.1.
+- `meth.functions.functions` (`twice-applied-line`, `zeros-of-f-of-f`, `around-in-threes`, `folded-graph`, `undoing-itself`): these put a function into itself, f(f(x)), using function notation only. Composite functions are named in Unit 3. Decide whether f(f(x)) is in scope in Year 11.
+- `meth.trigonometry.angle-sums` (`sin-ten-is-irrational`): finds sin 2x and cos 2x from the angle sums on the way to sin 3x. Double-angle identities are a Specialist topic. Decide whether to keep it.
