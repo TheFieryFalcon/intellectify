@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 10:41 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -30,6 +30,10 @@ Claim: 2026-12-22 10:41 UTC
 | `meth.functions.polynomials` | 2026-12-22 09:42 | 27 and the tutorial | 4: `two-cube-roots` was too hard for a Methods Tier 5, so the value of ab is now its own part (1760 to 1750), and its title said sum for a difference; a British spelling in a rubric of `every-cubic-has-a-center`; the tutorial now shows why an integer zero divides the constant term |
 | `meth.functions.circles` | 2026-12-22 09:42 | 15 and the tutorial | 1: `at-most-one-integer-point` was too hard for a Methods Tier 5, so the main equation is now given as a "show that" part (1800 to 1750) |
 | `meth.functions.functions` | 2026-12-22 09:42 | 27 and the tutorial | 1: the tutorial said only two things can limit a domain "in this course", which logarithms make false, now "so far" |
+| `meth.differentiation.derivative-meaning` | 2026-12-22 10:42 | 17 and the tutorial | 1: `same-speed-at-some-moment` was too hard for a Methods Tier 5, so the rate of change of 0 at a greatest value is now its own part (1720 to 1710) |
+| `meth.functions.transformations` | 2026-12-22 10:42 | 27 and the tutorial | 1: `bigger-copies-of-itself` was too hard for a Methods Tier 5, so the greatest height of a piece is now its own part (1780 to 1750) |
+| `meth.trigonometry.triangles` | 2026-12-22 10:42 | 27 and the tutorial | 3: `point-inside-equilateral` depended on a famous trick, so the turn is now given and the middle results are parts (1860 to 1760); `angle-between-lines` showed 25.35° rounded to 25.3° in one variant's solution, now 25.346°; the tutorial proved the cosine rule only for acute angles and now covers obtuse ones |
+| `meth.trigonometry.radians` | 2026-12-22 10:42 | 18 and the tutorial | 2: `coin-around-a-disc` depended on a famous trick, so the distance moved by the center is now its own part (1720 to 1710); `four-quarter-circles` was too hard for a Methods Tier 5, so the angle is now its own part (1810 to 1770) |
 
 ## Review Again
 
@@ -46,3 +50,5 @@ The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too
 - The 4 skills logged on 2026-12-22 at 05:41 took about 4 minutes by the clock. Working was done from the stems, by hand for one variant only; the other variants were read against their solutions and rest on SymPy. The decision above covers them too.
 - The 4 skills logged on 2026-12-22 at 06:41 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, most numeric ones with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
 - The 4 skills logged on 2026-12-22 at 09:42 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, some with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
+- The 4 skills logged on 2026-12-22 at 10:42 took about 4 minutes by the clock. Answers were worked out from the stems for every variant, many with short scripts and the proofs in outline, before the solutions were opened. The decision above covers them too.
+- `meth.trigonometry.radians` (`coin-around-a-disc`): a coin rolling around a circle is a well-known puzzle, and its link between rolling and turning isn't in the syllabus. It is easier now. Decide whether to keep it.
