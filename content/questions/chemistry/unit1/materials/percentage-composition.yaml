@@ -1,0 +1,485 @@
+# Percentage composition (1.2.17): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: chem.materials.percentage-composition.formula-mass-with-brackets
+  title: "Relative Formula Mass With Brackets"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Relative formula mass"
+  rating: 1120
+  responseSkills: { calculation: 1120 }
+  requiresCalculator: true
+  variants:
+    - { x: 'calcium nitrate, $\ce{Ca(NO3)2}$', sum: '40.08 + 2 \times 14.01 + 6 \times 16.00', c: '1:40.08,2:14.01,6:16.00', key: '164.10' }
+    - { x: 'aluminum sulfate, $\ce{Al2(SO4)3}$', sum: '2 \times 26.98 + 3 \times 32.06 + 12 \times 16.00', c: '2:26.98,3:32.06,12:16.00', key: '342.14' }
+    - { x: 'ammonium phosphate, $\ce{(NH4)3PO4}$', sum: '3 \times 14.01 + 12 \times 1.008 + 30.97 + 4 \times 16.00', c: '3:14.01,12:1.008,1:30.97,4:16.00', key: '149.096' }
+    - { x: 'calcium ethanoate, $\ce{(CH3COO)2Ca}$', sum: '4 \times 12.01 + 6 \times 1.008 + 4 \times 16.00 + 40.08', c: '4:12.01,6:1.008,4:16.00,1:40.08', key: '158.168' }
+  stem: |
+    Calculate the relative formula mass of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.001 }
+  solution: |
+    The number after the brackets multiplies everything inside them.
+
+    $$M_r = {{sum}} = {{key}}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(c, **rest):
+        return {"a": sum(Rational(p.split(":")[0])*Rational(p.split(":")[1]) for p in c.split(","))}
+
+# ─────────────── Tier 2 ───────────────
+- id: chem.materials.percentage-composition.percentage-of-one-element
+  title: "Percentage by Mass of One Element"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Percentage by mass"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  requiresCalculator: true
+  variants:
+    - { x: 'nitrogen in urea, $\ce{CO(NH2)2}$', e: 'N', top: '2 \times 14.01', n: 2, ar: '14.01', m: '60.062', key: '46.652' }
+    - { x: 'copper in chalcopyrite, $\ce{CuFeS2}$', e: 'Cu', top: '63.55', n: 1, ar: '63.55', m: '183.52', key: '34.628' }
+    - { x: 'aluminum in aluminum oxide', e: 'Al', top: '2 \times 26.98', n: 2, ar: '26.98', m: '101.96', key: '52.923' }
+    - { x: 'sodium in sodium ethanoate', e: 'Na', top: '22.99', n: 1, ar: '22.99', m: '82.034', key: '28.025' }
+  stem: |
+    Calculate the percentage by mass of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.002, unit: '%', anyUnit: true }
+  solution: |
+    The relative formula mass of the compound is {{m}}.
+
+    $$\%\ \ce{ {{e}} } = \frac{ {{top}} }{ {{m}} } \times 100 = {{key}}\%$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(e, n, ar, **rest):
+        A = {"H": "1.008", "C": "12.01", "N": "14.01", "O": "16.00", "Na": "22.99", "Al": "26.98", "S": "32.06", "Fe": "55.85", "Cu": "63.55"}
+        F = {"N": {"C": 1, "O": 1, "N": 2, "H": 4}, "Cu": {"Cu": 1, "Fe": 1, "S": 2}, "Al": {"Al": 2, "O": 3}, "Na": {"C": 2, "H": 3, "O": 2, "Na": 1}}[e]
+        total = sum(k*Rational(A[x]) for x, k in F.items())
+        return {"a": 100*F[e]*Rational(A[e])/total}
+
+- id: chem.materials.percentage-composition.mass-in-a-sample
+  title: "Mass of a Metal in Its Oxide"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Mass of an element in a sample"
+  rating: 1320
+  responseSkills: { calculation: 1320 }
+  requiresCalculator: true
+  variants:
+    - { x: 'iron', c: 'iron(III) oxide', f: 'Fe2O3', n: 2, ar: '55.85', o: 3, m: '12.5', mr: '159.70', key: '8.7430' }
+    - { x: 'titanium', c: 'titanium(IV) oxide', f: 'TiO2', n: 1, ar: '47.87', o: 2, m: '34.0', mr: '79.87', key: '20.378' }
+    - { x: 'chromium', c: 'chromium(III) oxide', f: 'Cr2O3', n: 2, ar: '52.00', o: 3, m: '7.60', mr: '152.00', key: '5.2000' }
+    - { x: 'copper', c: 'copper(I) oxide', f: 'Cu2O', n: 2, ar: '63.55', o: 1, m: '21.4', mr: '143.10', key: '19.007' }
+  stem: |
+    Calculate the mass of {{x}} in {{m}} g of {{c}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.004, unit: g, anyUnit: true }
+  solution: |
+    The formula is $\ce{ {{f}} }$, and its relative formula mass is {{mr}}. The mass of {{x}} in one formula is ${{n}} \times {{ar}}$.
+
+    $$m(\text{ {{x}} }) = \frac{ {{n}} \times {{ar}} }{ {{mr}} } \times {{m}} = {{key}}\ \text{g}$$
+
+    Round this to 3 significant figures.
+  verify: |
+    def answers(n, ar, o, m, **rest):
+        metal = n*Rational(ar)
+        return {"a": Rational(m)*metal/(metal + o*Rational("16.00"))}
+
+- id: chem.materials.percentage-composition.richer-ore
+  title: "Which Iron Ore Is Richer?"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Percentage by mass"
+  rating: 1370
+  responseSkills: { calculation: 1370, clarity: 1350, precision: 1360 }
+  requiresCalculator: true
+  stem: |
+    Hematite, $\ce{Fe2O3}$, and magnetite, $\ce{Fe3O4}$, are both mined for iron. Calculate which pure mineral contains the greater percentage by mass of iron.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: first, description: "Finds the percentage of iron in Fe₂O₃ (111.70 ÷ 159.70, about 69.9%)", points: 1, dimension: calculation }
+          - { id: second, description: "Finds the percentage of iron in Fe₃O₄ (167.55 ÷ 231.55, about 72.4%)", points: 1, dimension: calculation }
+          - { id: clear, description: "Labels each value with the substance and quantity it refers to, such as Mᵣ(Fe₂O₃)", points: 1, dimension: clarity }
+          - { id: conclude, description: "Gives both percentages to 3 significant figures with the % sign, and states that magnetite has the greater percentage", points: 1, dimension: precision }
+  solution: |
+    **Hematite:**
+
+    $$M_r(\ce{Fe2O3}) = 2 \times 55.85 + 3 \times 16.00 = 159.70$$
+
+    $$\%\ \text{Fe in } \ce{Fe2O3} = \frac{2 \times 55.85}{159.70} \times 100 = 69.9\%$$
+
+    **Magnetite:**
+
+    $$M_r(\ce{Fe3O4}) = 3 \times 55.85 + 4 \times 16.00 = 231.55$$
+
+    $$\%\ \text{Fe in } \ce{Fe3O4} = \frac{3 \times 55.85}{231.55} \times 100 = 72.4\%$$
+
+    Magnetite contains the greater percentage by mass of iron.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.materials.percentage-composition.twice-as-much-compound
+  title: "Does a Larger Sample Change the Percentage?"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Percentage by mass"
+  rating: 1400
+  responseSkills: { precision: 1390, reasoning: 1400 }
+  stem: |
+    A student calculates that carbon dioxide contains 27.3% carbon by mass. The student then writes two statements.
+
+    1. "A sample with twice the mass contains 54.6% carbon."
+    2. "One third of the atoms are carbon, so it should contain 33.3% carbon."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain what is wrong with each statement.
+      rubric:
+        criteria:
+          - { id: fixed, description: "Says that carbon dioxide has a fixed composition, one carbon atom for every two oxygen atoms in any sample", points: 1, dimension: precision }
+          - { id: same, description: "Concludes that doubling the sample doubles the mass of carbon and the total mass, so the percentage is still 27.3%", points: 1, dimension: reasoning }
+          - { id: atoms, description: "Says that 33.3% is the percentage of the number of atoms, not of the mass", points: 1, dimension: precision }
+          - { id: heavier, description: "Says that an oxygen atom is heavier than a carbon atom, so carbon makes up less than one third of the mass", points: 1, dimension: reasoning }
+  solution: |
+    **Statement 1:** Carbon dioxide is a compound with a fixed composition. Every sample has one carbon atom for every two oxygen atoms. A sample with twice the mass has twice the mass of carbon, but its total mass is also doubled. The percentage is still 27.3%.
+
+    **Statement 2:** One third of the *atoms* are carbon, but atoms of different elements have different masses. An oxygen atom (16.00) is heavier than a carbon atom (12.01). So the two oxygen atoms make up more than two thirds of the mass, and carbon makes up less than one third.
+
+- id: chem.materials.percentage-composition.nitrogen-for-the-money
+  title: "Nitrogen for the Money"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Mass of an element in a sample"
+  rating: 1450
+  responseSkills: { calculation: 1440, clarity: 1430, precision: 1430, reasoning: 1450 }
+  requiresCalculator: true
+  stem: |
+    A farmer can buy two fertilizers. Both supply nitrogen to plants.
+
+    | Fertilizer | Cost of 1000 kg |
+    |---|---|
+    | ammonium nitrate, $\ce{NH4NO3}$ | \$620 |
+    | ammonium sulfate, $\ce{(NH4)2SO4}$ | \$430 |
+
+    Calculate which fertilizer supplies nitrogen at the lower cost per kilogram of nitrogen.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: nitrate, description: "Finds the fraction or mass of nitrogen in ammonium nitrate (35.0%, or 350 kg in 1000 kg)", points: 1, dimension: calculation }
+          - { id: sulfate, description: "Finds the fraction or mass of nitrogen in ammonium sulfate (21.2%, or 212 kg in 1000 kg)", points: 1, dimension: calculation }
+          - { id: cost, description: "Compares the two on the same basis, e.g. divides each cost by the mass of nitrogen", points: 1, dimension: reasoning }
+          - { id: labels, description: "Labels each line with the substance and the quantity", points: 1, dimension: clarity }
+          - { id: conclude, description: "Gives the costs with units (about $1.77 and $2.03 per kg of nitrogen) and concludes that ammonium nitrate is cheaper", points: 1, dimension: precision }
+  solution: |
+    **Ammonium nitrate:**
+
+    $$M_r(\ce{NH4NO3}) = 2 \times 14.01 + 4 \times 1.008 + 3 \times 16.00 = 80.052$$
+
+    $$m(\text{N}) \text{ in } 1000\ \text{kg} = \frac{2 \times 14.01}{80.052} \times 1000 = 350.0\ \text{kg}$$
+
+    Cost of nitrogen $= \dfrac{620}{350.0} = 1.77$ dollars per kilogram.
+
+    **Ammonium sulfate:**
+
+    $$M_r(\ce{(NH4)2SO4}) = 2 \times 14.01 + 8 \times 1.008 + 32.06 + 4 \times 16.00 = 132.144$$
+
+    $$m(\text{N}) \text{ in } 1000\ \text{kg} = \frac{2 \times 14.01}{132.144} \times 1000 = 212.0\ \text{kg}$$
+
+    Cost of nitrogen $= \dfrac{430}{212.0} = 2.03$ dollars per kilogram.
+
+    Ammonium nitrate supplies nitrogen at the lower cost, although it costs more per 1000 kg.
+
+- id: chem.materials.percentage-composition.ore-for-a-target
+  title: "How Much Ore Must Be Mined?"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Mass of an element in a sample"
+  rating: 1470
+  responseSkills: { calculation: 1470, reading: 1450 }
+  requiresCalculator: true
+  variants:
+    - { x: 'zinc', c: 'zinc sulfide', f: 'ZnS', p: '12.5', t: '250', a: '65.38', b: '32.06', mr: '97.44', key: '2980.7' }
+    - { x: 'lead', c: 'lead(II) sulfide', f: 'PbS', p: '8.40', t: '115', a: '207.2', b: '32.06', mr: '239.26', key: '1580.9' }
+    - { x: 'zinc', c: 'zinc sulfide', f: 'ZnS', p: '9.60', t: '375', a: '65.38', b: '32.06', mr: '97.44', key: '5821.7' }
+    - { x: 'nickel', c: 'nickel(II) sulfide', f: 'NiS', p: '3.15', t: '148', a: '58.69', b: '32.06', mr: '90.75', key: '7265.0' }
+  stem: |
+    An ore contains {{p}}% by mass of {{c}}, and no other compound of {{x}}. Calculate the mass of ore that contains {{t}} kg of {{x}}. Give the answer to the appropriate number of significant figures.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, workOutSigFigs: true, tolerance: 0.005, unit: kg, anyUnit: true }
+  solution: |
+    The fraction of {{x}} in $\ce{ {{f}} }$ is $\dfrac{ {{a}} }{ {{mr}} }$. So the mass of $\ce{ {{f}} }$ needed is
+
+    $$m(\ce{ {{f}} }) = {{t}} \times \frac{ {{mr}} }{ {{a}} }\ \text{kg}.$$
+
+    This is {{p}}% of the mass of the ore, so
+
+    $$m(\text{ore}) = {{t}} \times \frac{ {{mr}} }{ {{a}} } \times \frac{100}{ {{p}} } = {{key}}\ \text{kg}.$$
+
+    The data are given to 3 significant figures, so the answer is rounded to 3 significant figures.
+  verify: |
+    def answers(p, t, a, b, **rest):
+        fraction = Rational(a)/(Rational(a) + Rational(b))
+        return {"a": Rational(t)/(fraction*Rational(p)/100)}
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.materials.percentage-composition.calcium-tablet
+  title: "Can the Label Be True?"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Mass of an element in a sample"
+  rating: 1550
+  responseSkills: { calculation: 1520, clarity: 1530, reasoning: 1550 }
+  requiresCalculator: true
+  stem: |
+    The label on a jar of tablets says, "Each tablet contains 600 mg of calcium, as calcium carbonate." Each tablet has a mass of 1.25 g.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Show by calculation that the label can't be true.
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: fraction, description: "Finds the fraction of calcium in CaCO₃ (40.08 ÷ 100.09, about 0.400)", points: 1, dimension: calculation }
+          - { id: most, description: "Considers the largest possible amount, e.g. a tablet of pure CaCO₃ (or finds the mass of CaCO₃ that contains 600 mg of calcium)", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds that 1.25 g contains at most about 0.501 g of calcium (or that 600 mg needs about 1.50 g of CaCO₃)", points: 1, dimension: calculation }
+          - { id: conclude, description: "Compares the values in the same unit and concludes clearly that the label is false", points: 1, dimension: clarity }
+    - id: b
+      marks: 1
+      prompt: Suggest a mistake in the wording that could explain the label.
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: mistake, description: "Suggests that 600 mg is the mass of calcium carbonate in each tablet and not of calcium (or another mistake that fits the numbers, such as the mass for more than one tablet)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The fraction of calcium in calcium carbonate is
+
+    $$\frac{A_r(\ce{Ca})}{M_r(\ce{CaCO3})} = \frac{40.08}{40.08 + 12.01 + 3 \times 16.00} = \frac{40.08}{100.09} = 0.4004.$$
+
+    The tablet contains the most calcium if it is pure calcium carbonate. Then
+
+    $$m(\ce{Ca}) = 0.4004 \times 1.25 = 0.501\ \text{g} = 501\ \text{mg}.$$
+
+    So no tablet of 1.25 g can contain 600 mg of calcium in this form. The label is false.
+
+    **(b)** The 600 mg could be the mass of calcium *carbonate* in each tablet. This is less than 1.25 g, so it is possible. The rest of the tablet would be other substances. Each tablet would then contain only $0.4004 \times 600 = 240$ mg of calcium.
+
+- id: chem.materials.percentage-composition.water-in-the-crystals
+  title: "Counting the Water in a Crystal"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Percentage by mass"
+  rating: 1580
+  responseSkills: { calculation: 1580, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { x: 'copper(II) sulfate', f: 'CuSO4', p: '36.1', mr: '159.61', key: 5, r: '63.9', w: '90.17' }
+    - { x: 'magnesium sulfate', f: 'MgSO4', p: '51.2', mr: '120.37', key: 7, r: '48.8', w: '126.29' }
+    - { x: 'sodium carbonate', f: 'Na2CO3', p: '63.0', mr: '105.99', key: 10, r: '37.0', w: '180.47' }
+    - { x: 'calcium chloride', f: 'CaCl2', p: '24.5', mr: '110.98', key: 2, r: '75.5', w: '36.01' }
+  stem: |
+    Crystals of {{x}} have the formula $\ce{ {{f}} } \cdot x\,\ce{H2O}$, and water makes up {{p}}% of their mass. Find the whole number $x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}' }
+  solution: |
+    The rest of the mass, {{r}}%, is $\ce{ {{f}} }$, which has a relative formula mass of {{mr}}. The ratio of the masses is the same in one formula as in the whole crystal, so
+
+    $$\frac{x \times 18.016}{ {{mr}} } = \frac{ {{p}} }{ {{r}} }$$
+
+    $$x \times 18.016 = {{w}}$$
+
+    This gives $x = {{key}}$, to the nearest whole number.
+  verify: |
+    def answers(p, mr, **rest):
+        x = symbols("x")
+        s = solve(100*x*Rational("18.016") - Rational(p)*(Rational(mr) + x*Rational("18.016")), x)[0]
+        k = Integer(round(s))
+        assert abs(s - k) < Rational(1, 20)
+        return {"a": k}
+
+- id: chem.materials.percentage-composition.no-calculator-ranking
+  title: "Ranking Without a Calculator"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Percentage by mass"
+  rating: 1570
+  responseSkills: { clarity: 1540, reasoning: 1570 }
+  stem: |
+    The compounds $\ce{NO}$, $\ce{N2O}$, $\ce{NO2}$ and $\ce{N2O5}$ contain only nitrogen and oxygen.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Put them in order of increasing percentage by mass of oxygen, without calculating any percentages. Explain your method.
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: ratio, description: "Compares the number of oxygen atoms for each nitrogen atom: N₂O 0.5, NO 1, NO₂ 2, N₂O₅ 2.5", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why this works: for the same mass of nitrogen, more oxygen atoms mean that oxygen is a larger fraction of the total", points: 1, dimension: reasoning }
+          - { id: order, description: "States the order clearly: N₂O, NO, NO₂, N₂O₅", points: 1, dimension: clarity }
+    - id: b
+      marks: 2
+      prompt: A student uses the same method to say that $\ce{CO2}$ and $\ce{SiO2}$ contain equal percentages of oxygen. Explain why this is wrong, and state which contains more.
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: different, description: "Says that the method works only when the other element is the same, and silicon atoms are heavier than carbon atoms", points: 1, dimension: reasoning }
+          - { id: more, description: "Says that CO₂ has the greater percentage of oxygen, because the same two oxygen atoms are part of a smaller total", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Compare the number of oxygen atoms for each nitrogen atom.
+
+    | Compound | $\ce{N2O}$ | $\ce{NO}$ | $\ce{NO2}$ | $\ce{N2O5}$ |
+    |---|---|---|---|---|
+    | O atoms for each N atom | 0.5 | 1 | 2 | 2.5 |
+
+    For one nitrogen atom, the mass of nitrogen is the same in every case. The more oxygen atoms there are with it, the larger the fraction of the total mass that is oxygen. So the order is $\ce{N2O}$, $\ce{NO}$, $\ce{NO2}$, $\ce{N2O5}$.
+
+    **(b)** The method compares compounds of the same two elements. Here the other element is different. One silicon atom (28.09) is more than twice as heavy as one carbon atom (12.01). Both compounds have two oxygen atoms in the formula, with the same mass, but the total for $\ce{CO2}$ is smaller. So $\ce{CO2}$ contains the greater percentage of oxygen.
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.materials.percentage-composition.two-chlorides-mixed
+  title: "How Much of the Mixture Is Salt?"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Mass of an element in a sample"
+  rating: 1720
+  responseSkills: { calculation: 1720, reasoning: 1700 }
+  requiresCalculator: true
+  stem: |
+    A low-sodium table salt is a mixture of sodium chloride and potassium chloride only. Analysis shows that 52.0% of its mass is chlorine.
+  parts:
+    - id: a
+      prompt: Calculate the percentage by mass of sodium chloride in the mixture.
+      rating: 1720
+      answer: { type: numeric, key: '33.932', sigFigs: 3, tolerance: 0.01, unit: '%', anyUnit: true }
+    - id: b
+      marks: 2
+      prompt: Another sample is said to be a mixture of the same two compounds, with 62.5% chlorine. Explain why this is impossible.
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: limits, description: "Says that the percentage of chlorine in any mixture of the two must be between those of the pure compounds, 47.6% (KCl) and 60.7% (NaCl)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that 62.5% is above the largest possible value, so another substance must be present or the analysis is wrong", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Find the percentage of chlorine in each compound.
+
+    $$\ce{NaCl}: \frac{35.45}{58.44} \times 100 = 60.66\% \qquad \ce{KCl}: \frac{35.45}{74.55} \times 100 = 47.55\%$$
+
+    Take 100 g of the mixture, with $x$ g of $\ce{NaCl}$ and $(100 - x)$ g of $\ce{KCl}$. The total mass of chlorine is 52.0 g:
+
+    $$0.6066x + 0.4755(100 - x) = 52.0$$
+
+    $$0.1311x = 4.45$$
+
+    $$x = 33.9$$
+
+    So 33.9% of the mixture is sodium chloride. (Keep the full values in your calculator, because the subtraction loses figures.)
+
+    **(b)** A mixture with more sodium chloride has a percentage of chlorine closer to 60.7%, and one with more potassium chloride has a percentage closer to 47.6%. Any mixture is between these values. 62.5% is higher than for pure sodium chloride, so no mixture of these two compounds can have it. Either the sample contains something else with more chlorine, or the analysis is wrong.
+  verify: |
+    def answers(**rest):
+        x = symbols("x")
+        a, b = Rational("35.45")/Rational("58.44"), Rational("35.45")/Rational("74.55")
+        return {"a": N(solve(a*x + b*(100 - x) - 52, x)[0], 12)}
+
+- id: chem.materials.percentage-composition.metal-from-its-oxide
+  title: "Naming a Metal From One Percentage"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Relative formula mass"
+  rating: 1740
+  responseSkills: { calculation: 1710, clarity: 1700, reasoning: 1740 }
+  requiresCalculator: true
+  stem: |
+    An oxide of a metal contains 30.1% oxygen by mass. The metal and the formula of the oxide aren't known. The charge on the metal ion is $1+$, $2+$, $3+$ or $4+$.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Identify the metal. Show why each other charge can be ruled out.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: per, description: "Finds the mass of metal for each oxygen atom (16.00 × 69.9 ÷ 30.1, about 37.2)", points: 1, dimension: calculation }
+          - { id: formulas, description: "Lists the possible formulas M₂O, MO, M₂O₃ and MO₂, one for each charge", points: 1, dimension: reasoning }
+          - { id: masses, description: "Finds the relative atomic mass of the metal for each: about 18.6, 37.2, 55.7 and 74.3", points: 1, dimension: calculation }
+          - { id: match, description: "Identifies iron, in Fe₂O₃, because 55.7 is close to 55.85", points: 1, dimension: reasoning }
+          - { id: exclude, description: "Shows clearly that no metal has a relative atomic mass near the other three values (the nearest elements, fluorine, chlorine and arsenic, aren't metals that form such ions)", points: 1, dimension: clarity }
+    - id: b
+      marks: 1
+      prompt: Explain why the percentage of oxygen alone can't give the formula of a compound of an unknown element.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: both, description: "Says that the percentage depends on both the ratio of the atoms and the mass of the unknown atom, so different pairs of these give the same percentage", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** In the oxide, 30.1% is oxygen and $100 - 30.1 = 69.9\%$ is metal. So the mass of metal for each oxygen atom is
+
+    $$16.00 \times \frac{69.9}{30.1} = 37.2.$$
+
+    Each charge gives a different formula, and a different relative atomic mass.
+
+    | Charge | Formula | Metal atoms for each O atom | Relative atomic mass of M |
+    |---|---|---|---|
+    | $1+$ | $\ce{M2O}$ | 2 | $37.2 \div 2 = 18.6$ |
+    | $2+$ | $\ce{MO}$ | 1 | 37.2 |
+    | $3+$ | $\ce{M2O3}$ | $\frac{2}{3}$ | $37.2 \times 1.5 = 55.7$ |
+    | $4+$ | $\ce{MO2}$ | $\frac{1}{2}$ | $37.2 \times 2 = 74.3$ |
+
+    - 18.6 is between oxygen (16.00) and fluorine (19.00) in mass, and close to no metal.
+    - 37.2 is between chlorine (35.45) and potassium (39.10), and too far from potassium.
+    - 74.3 is close to arsenic (74.92) and germanium (72.63), which aren't metals and don't match as well.
+    - 55.7 is very close to iron (55.85), a metal that does form ions with a charge of $3+$.
+
+    So the metal is iron, and the oxide is $\ce{Fe2O3}$.
+
+    **(b)** The percentage depends on two unknowns: how many atoms of the element there are for each oxygen atom, and how heavy each one is. A few heavy atoms and many light ones can give the same percentage. That is why there were four possible answers in part (a) before the periodic table was used.
+
+- id: chem.materials.percentage-composition.daltons-water
+  title: "Dalton's Formula for Water"
+  skills: { primary: chem.materials.percentage-composition }
+  subsection: "Percentage by mass"
+  rating: 1770
+  responseSkills: { calculation: 1720, clarity: 1730, reasoning: 1770, reading: 1740 }
+  requiresCalculator: true
+  stem: |
+    In the early 1800s, chemists could measure the percentage by mass of each element in a compound, but they didn't know any formulas. John Dalton assumed that the simplest formula was right, so he took water to be $\ce{HO}$ and ammonia to be $\ce{NH}$. He gave hydrogen a relative atomic mass of 1.
+
+    Modern values are 88.8% oxygen in water, and 82.2% nitrogen in ammonia.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Use Dalton's formulas and the modern percentages to find the relative atomic masses that he should have obtained for oxygen and nitrogen.
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: oxygen, description: "Finds 88.8 ÷ 11.2, about 7.93, for oxygen", points: 1, dimension: calculation }
+          - { id: nitrogen, description: "Finds 82.2 ÷ 17.8, about 4.62, for nitrogen", points: 1, dimension: calculation }
+    - id: b
+      marks: 2
+      prompt: Compare these with the correct values, and explain how the comparison reveals the right formulas.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: factors, description: "Says that the correct values are about 2 times (oxygen) and 3 times (nitrogen) as large", points: 1, dimension: reading }
+          - { id: atoms, description: "Explains that the mass of hydrogen in one formula must therefore be 2 or 3 times as large, so there are 2 hydrogen atoms for each oxygen atom and 3 for each nitrogen atom", points: 1, dimension: reasoning }
+    - id: c
+      marks: 3
+      prompt: Dalton knew of a compound of nitrogen and oxygen only, with 46.7% nitrogen. Show that this fits neither the formula $\ce{NO}$ nor $\ce{NO2}$ with his own values. Explain why this alone didn't tell him which of his ideas was wrong.
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: test, description: "Uses 4.62 and 7.93 to predict the percentage of nitrogen in NO (about 36.8%) and in NO₂ (about 22.6%)", points: 1, dimension: calculation }
+          - { id: mismatch, description: "Says that neither matches 46.7%", points: 1, dimension: clarity }
+          - { id: many, description: "Explains that the mistake could be in the formula of the new compound, of water or of ammonia, since each relative atomic mass depends on an assumed formula (e.g. N₃O₂ would fit his values)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** With one atom of each element in the formula, the ratio of the masses is the ratio of the relative atomic masses.
+
+    - Water: $100 - 88.8 = 11.2\%$ is hydrogen, so oxygen would be $\dfrac{88.8}{11.2} = 7.93$.
+    - Ammonia: $100 - 82.2 = 17.8\%$ is hydrogen, so nitrogen would be $\dfrac{82.2}{17.8} = 4.62$.
+
+    **(b)** The correct values are 16.00 for oxygen and 14.01 for nitrogen. These are about 2 and 3 times as large.
+
+    The percentages are fixed by experiment. If an oxygen atom is twice as heavy as he thought, there must be twice as much hydrogen with it to give the same percentages. So water has 2 hydrogen atoms for each oxygen atom, $\ce{H2O}$. In the same way, ammonia has 3 for each nitrogen atom, $\ce{NH3}$.
+
+    **(c)** With his values, the percentage of nitrogen would be
+
+    $$\ce{NO}: \frac{4.62}{4.62 + 7.93} \times 100 = 36.8\% \qquad \ce{NO2}: \frac{4.62}{4.62 + 2 \times 7.93} \times 100 = 22.6\%.$$
+
+    Neither is 46.7%, so something is wrong. But the test uses three assumptions together: the formulas of water, ammonia and the new compound. Any of them could be the mistake. He could have kept his relative atomic masses and chosen a more complicated formula, such as $\ce{N3O2}$, for which the percentage is $\dfrac{3 \times 4.62}{3 \times 4.62 + 2 \times 7.93} \times 100 = 46.6\%$. Percentages by mass can't separate the formula from the relative atomic masses. Another kind of evidence is needed, such as the mass of a whole molecule.
