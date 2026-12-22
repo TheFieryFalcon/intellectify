@@ -1,0 +1,947 @@
+# Independent events: P(A|B) = P(A), the product rule for independent events, and data (1.1.13 to 1.1.15).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.independence.what-the-condition-changes
+  title: "What Knowing B Changes"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1060
+  responseSkills: { calculation: 1050, reasoning: 1060 }
+  variants:
+    - { a: 0.35, b: 0.6 }
+    - { a: 0.8, b: 0.45 }
+    - { a: 0.12, b: 0.7 }
+    - { a: 0.65, b: 0.2 }
+  stem: |
+    $A$ and $B$ are independent events with $P(A) = {{a}}$ and $P(B) = {{b}}$. What is $P(A \mid B)$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+  solution: |
+    For independent events, knowing that $B$ has happened doesn't change the probability of $A$. So $P(A \mid B) = P(A) = {{a}}$.
+  verify: |
+    def answers(a, b):
+        a, b = Rational(str(a)), Rational(str(b))
+        return {"a": (a * b) / b}
+
+- id: meth.probability.independence.two-alarm-clocks
+  title: "Two Alarm Clocks"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1100
+  responseSkills: { calculation: 1100, reading: 1090 }
+  words: { who: person }
+  variants:
+    - { a: 0.9, b: 0.8, v: 0.72 }
+    - { a: 0.95, b: 0.6, v: 0.57 }
+    - { a: 0.85, b: 0.9, v: 0.765 }
+    - { a: 0.7, b: 0.98, v: 0.686 }
+  stem: |
+    {{who}} sets two alarm clocks. They work independently, with probabilities ${{a}}$ and ${{b}}$ of going off on time. Find the probability that both go off on time.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    The clocks work independently, so multiply: ${{a}} \times {{b}} = {{v}}$.
+  verify: |
+    def answers(a, b, v):
+        return {"a": Rational(str(a)) * Rational(str(b))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.independence.independent-from-a-union
+  title: "Testing Independence from a Union"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1290
+  responseSkills: { calculation: 1280, reasoning: 1280 }
+  variants:
+    - { a: 0.4, b: 0.5, u: 0.7, s: 0.9, v: 0.2, w: 0.2, k: a, t: equals, c: are }
+    - { a: 0.6, b: 0.3, u: 0.75, s: 0.9, v: 0.15, w: 0.18, k: b, t: 'isn''t equal to', c: 'aren''t' }
+    - { a: 0.2, b: 0.7, u: 0.76, s: 0.9, v: 0.14, w: 0.14, k: a, t: equals, c: are }
+    - { a: 0.5, b: 0.45, u: 0.7, s: 0.95, v: 0.25, w: 0.225, k: b, t: 'isn''t equal to', c: 'aren''t' }
+  stem: |
+    For two events, $P(A) = {{a}}$, $P(B) = {{b}}$ and $P(A \cup B) = {{u}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(A \cap B)$.
+      rating: 1250
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        Are $A$ and $B$ independent?
+      rating: 1290
+      options:
+        - { id: a, text: 'Yes' }
+        - { id: b, text: 'No' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    **(a)** By the addition rule, $P(A \cap B) = {{s}} - {{u}} = {{v}}$.
+
+    **(b)** $P(A) \times P(B) = {{a}} \times {{b}} = {{w}}$. This {{t}} $P(A \cap B)$, so $A$ and $B$ {{c}} independent.
+  verify: |
+    def answers(a, b, u, **k):
+        a, b, u = (Rational(str(t)) for t in (a, b, u))
+        x, y, w = symbols("x y w")
+        s = solve([x + w - a, y + w - b, x + y + w - u], [x, y, w])
+        return {"a": s[w], "b": "a" if s[w] / b == a else "b"}
+
+- id: meth.probability.independence.one-of-three-sprinklers
+  title: "At Least One of Three Sprinklers"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1300
+  responseSkills: { calculation: 1290, reasoning: 1290, reading: 1270 }
+  variants:
+    - { a: 0.9, b: 0.8, c: 0.7, x: 0.1, y: 0.2, z: 0.3, n: 0.006, v: 0.994 }
+    - { a: 0.8, b: 0.75, c: 0.6, x: 0.2, y: 0.25, z: 0.4, n: 0.02, v: 0.98 }
+    - { a: 0.95, b: 0.6, c: 0.5, x: 0.05, y: 0.4, z: 0.5, n: 0.01, v: 0.99 }
+    - { a: 0.7, b: 0.7, c: 0.9, x: 0.3, y: 0.3, z: 0.1, n: 0.009, v: 0.991 }
+  stem: |
+    Three sprinklers in a storeroom turn on independently in a fire, with probabilities ${{a}}$, ${{b}}$ and ${{c}}$. Find the probability that at least one of them turns on.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    "At least one" is the complement of "none". The probabilities of not turning on are ${{x}}$, ${{y}}$ and ${{z}}$. If the events are independent, so are their complements, so
+    $$P(\text{none}) = {{x}} \times {{y}} \times {{z}} = {{n}}.$$
+
+    The probability of at least one is $1 - {{n}} = {{v}}$.
+  verify: |
+    from itertools import product
+    def answers(a, b, c, **k):
+        p = [Rational(str(t)) for t in (a, b, c)]
+        total = 0
+        for on in product([0, 1], repeat=3):
+            if any(on):
+                t = 1
+                for o, q in zip(on, p): t *= q if o else 1 - q
+                total += t
+        return {"a": total}
+
+- id: meth.probability.independence.sort-the-die-events
+  title: "Sorting Pairs of Events on a Die"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1340
+  responseSkills: { reasoning: 1340, calculation: 1290 }
+  stem: |
+    A fair die is rolled once. Which of these pairs of events are independent? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '"An even number" and "an odd number"' }
+        - { id: b, text: '"An even number" and "less than 3"' }
+        - { id: c, text: '"An even number" and "less than 4"' }
+        - { id: d, text: '"A multiple of 3" and "an even number"' }
+        - { id: e, text: '"A 1" and "a 6"' }
+      answer: { type: multi-select, key: [b, d] }
+  solution: |
+    For each pair, compare $P(A \cap B)$ with $P(A) \times P(B)$.
+
+    - Even and odd can't both happen, so $P(A \cap B) = 0$, but $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. Mutually exclusive, not independent.
+    - Even and less than 3: only 2 is in both, so $P(A \cap B) = \frac{1}{6}$, and $\frac{1}{2} \times \frac{1}{3} = \frac{1}{6}$. **Independent.**
+    - Even and less than 4: only 2 is in both, so $P(A \cap B) = \frac{1}{6}$, but $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$. Not independent.
+    - A multiple of 3 and even: only 6 is in both, so $P(A \cap B) = \frac{1}{6}$, and $\frac{1}{3} \times \frac{1}{2} = \frac{1}{6}$. **Independent.**
+    - 1 and 6 can't both happen. Mutually exclusive, not independent.
+  verify: |
+    def answers():
+        ev, od = {2, 4, 6}, {1, 3, 5}
+        pairs = {"a": (ev, od), "b": (ev, {1, 2}), "c": (ev, {1, 2, 3}), "d": ({3, 6}, ev), "e": ({1}, {6})}
+        return {"a": [k for k, (x, y) in pairs.items() if Rational(len(x & y), 6) == Rational(len(x) * len(y), 36)]}
+
+- id: meth.probability.independence.expected-if-independent
+  title: "What Independence Would Predict"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1340
+  responseSkills: { calculation: 1320, reading: 1330, reasoning: 1330 }
+  variants:
+    - { n: 200, g: 80, h: 25, p: '\frac{2}{5}', q: '\frac{1}{8}', v: '10' }
+    - { n: 240, g: 90, h: 32, p: '\frac{3}{8}', q: '\frac{2}{15}', v: '12' }
+    - { n: 300, g: 120, h: 35, p: '\frac{2}{5}', q: '\frac{7}{60}', v: '14' }
+    - { n: 150, g: 60, h: 20, p: '\frac{2}{5}', q: '\frac{2}{15}', v: '8' }
+  stem: |
+    In a survey of {{n}} people, {{g}} wear glasses and {{h}} are left-handed. If wearing glasses and being left-handed were exactly independent in this group, how many of the {{n}} people would be left-handed and wear glasses?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The proportion who wear glasses is $\dfrac{ {{g}} }{ {{n}} } = {{p}}$. With exact independence, the same proportion of the {{h}} left-handed people would wear glasses:
+    $${{p}} \times {{h}} = {{v}}.$$
+  verify: |
+    def answers(n, g, h, **k):
+        x = symbols("x")
+        return {"a": solve(Eq(x / n, Rational(g, n) * Rational(h, n)), x)[0]}
+
+- id: meth.probability.independence.only-one-parcel
+  title: "Only One Parcel Arrives"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1340
+  responseSkills: { calculation: 1330, reading: 1320 }
+  variants:
+    - { a: 0.9, b: 0.7, c: 0.1, d: 0.3, x: 0.27, y: 0.07, v: 0.34 }
+    - { a: 0.8, b: 0.6, c: 0.2, d: 0.4, x: 0.32, y: 0.12, v: 0.44 }
+    - { a: 0.75, b: 0.4, c: 0.25, d: 0.6, x: 0.45, y: 0.1, v: 0.55 }
+    - { a: 0.95, b: 0.8, c: 0.05, d: 0.2, x: 0.19, y: 0.04, v: 0.23 }
+  stem: |
+    Two parcels are sent by different couriers. They arrive on time independently, with probabilities ${{a}}$ and ${{b}}$. Find the probability that exactly one of them arrives on time.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    There are two ways this can happen, and they can't both happen.
+
+    - First on time, second late: ${{a}} \times {{d}} = {{x}}$
+    - First late, second on time: ${{c}} \times {{b}} = {{y}}$
+
+    Add them: ${{x}} + {{y}} = {{v}}$.
+  verify: |
+    def answers(a, b, **k):
+        a, b = Rational(str(a)), Rational(str(b))
+        return {"a": (a + b - a * b) - a * b}
+
+- id: meth.probability.independence.two-versions-of-b
+  title: "Mutually Exclusive, Then Independent"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1370
+  responseSkills: { calculation: 1360, reasoning: 1360 }
+  variants:
+    - { a: 0.2, u: 0.6, d: 0.4, e: 0.8, x: 0.4, y: 0.5 }
+    - { a: 0.5, u: 0.8, d: 0.3, e: 0.5, x: 0.3, y: 0.6 }
+    - { a: 0.36, u: 0.84, d: 0.48, e: 0.64, x: 0.48, y: 0.75 }
+    - { a: 0.25, u: 0.7, d: 0.45, e: 0.75, x: 0.45, y: 0.6 }
+  stem: |
+    For two events, $P(A) = {{a}}$ and $P(A \cup B) = {{u}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(B)$ if $A$ and $B$ are mutually exclusive.
+      marks: 1
+      rating: 1250
+      answer: { type: numeric, key: '{{x}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(B)$ if $A$ and $B$ are independent.
+      marks: 2
+      rating: 1370
+      answer: { type: numeric, key: '{{y}}', rounding: probability }
+  solution: |
+    **(a)** With no overlap, $P(A \cup B) = P(A) + P(B)$, so $P(B) = {{u}} - {{a}} = {{x}}$.
+
+    **(b)** Let $P(B) = b$. By independence, $P(A \cap B) = {{a}}b$. By the addition rule,
+    $${{u}} = {{a}} + b - {{a}}b, \qquad \text{so} \qquad {{e}}b = {{d}} \quad \text{and} \quad b = {{y}}.$$
+  verify: |
+    def answers(a, u, **k):
+        a, u = Rational(str(a)), Rational(str(u))
+        b = symbols("b")
+        return {"a": solve(Eq(a + b, u), b)[0], "b": 1 - (1 - u) / (1 - a)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.independence.from-neither
+  title: "Working Back from Neither"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1400
+  responseSkills: { calculation: 1390, reasoning: 1390 }
+  variants:
+    - { a: 0.6, c: 0.4, z: 0.28, nb: 0.7, v: 0.3 }
+    - { a: 0.25, c: 0.75, z: 0.45, nb: 0.6, v: 0.4 }
+    - { a: 0.8, c: 0.2, z: 0.07, nb: 0.35, v: 0.65 }
+    - { a: 0.35, c: 0.65, z: 0.26, nb: 0.4, v: 0.6 }
+  stem: |
+    $A$ and $B$ are independent events with $P(A) = {{a}}$ and $P(\overline{A} \cap \overline{B}) = {{z}}$. Find $P(B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    If $A$ and $B$ are independent, so are their complements. So
+    $$P(\overline{A}) \times P(\overline{B}) = {{z}}, \qquad {{c}} \times P(\overline{B}) = {{z}}, \qquad P(\overline{B}) = {{nb}}.$$
+
+    Therefore $P(B) = 1 - {{nb}} = {{v}}$.
+  verify: |
+    def answers(a, z, **k):
+        a, z = Rational(str(a)), Rational(str(z))
+        b = symbols("b")
+        return {"a": solve(Eq(a + b - a * b, 1 - z), b)[0]}
+
+- id: meth.probability.independence.due-for-a-win
+  title: "Due for a Win?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1400
+  responseSkills: { reasoning: 1400, clarity: 1360, reading: 1370 }
+  words: { who: person }
+  stem: |
+    A scratch ticket wins a prize with probability $0.2$, independently of every other ticket. {{who}} buys five tickets and scratches them one at a time. The first four all lose. {{who}} says, "Losing five in a row is very unlikely, so this last one will probably win."
+
+    Explain what is wrong with this, using probabilities.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: unlikely, description: "Recognizes that the small probability of five losses (0.8⁵ ≈ 0.33) only applies before any ticket is scratched", points: 1, dimension: reading }
+          - { id: condition, description: "Explains that the question is now conditional on four losses, and that by independence the last ticket still wins with probability 0.2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly that the last ticket will probably lose, with probability 0.8", points: 1, dimension: clarity }
+  solution: |
+    Before any ticket was scratched, the probability of five losses was $0.8^5 \approx 0.33$. So it isn't even very unlikely, but it is true that five losses are less likely than one.
+
+    That isn't the question any more. Four tickets have already lost. What matters is the probability that the fifth wins **given** four losses. The tickets are independent, so the earlier results don't change it:
+    $$P(\text{fifth wins} \mid \text{first four lose}) = P(\text{fifth wins}) = 0.2.$$
+
+    The last ticket will probably lose, with probability $0.8$, just like any other ticket.
+
+- id: meth.probability.independence.pumps-and-a-valve
+  title: "Two Pumps and One Valve"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1410
+  responseSkills: { calculation: 1390, reading: 1410, reasoning: 1390 }
+  variants:
+    - { a: 0.9, b: 0.8, c: 0.95, x: 0.1, y: 0.2, n: 0.02, u: 0.98, v: 0.931, w: '\frac{36}{49}' }
+    - { a: 0.8, b: 0.75, c: 0.9, x: 0.2, y: 0.25, n: 0.05, u: 0.95, v: 0.855, w: '\frac{12}{19}' }
+    - { a: 0.7, b: 0.6, c: 0.95, x: 0.3, y: 0.4, n: 0.12, u: 0.88, v: 0.836, w: '\frac{21}{44}' }
+  stem: |
+    Water reaches a tank if a valve works and at least one of two pumps works. On any day the pumps work with probabilities ${{a}}$ and ${{b}}$, and the valve works with probability ${{c}}$. All three work or fail independently.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that water reaches the tank.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        Water reaches the tank today. Find the probability that both pumps are working.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** Both pumps fail with probability ${{x}} \times {{y}} = {{n}}$, so at least one works with probability $1 - {{n}} = {{u}}$. The valve must work as well: ${{u}} \times {{c}} = {{v}}$.
+
+    **(b)** The pumps are independent of the valve, so only the pumps matter. Given that at least one works,
+    $$P(\text{both} \mid \text{at least one}) = \frac{ {{a}} \times {{b}} }{ {{u}} } = {{w}}.$$
+  verify: |
+    from itertools import product
+    def answers(a, b, c, **k):
+        p = [Rational(str(t)) for t in (a, b, c)]
+        water = both = 0
+        for s in product([0, 1], repeat=3):
+            t = 1
+            for o, q in zip(s, p): t *= q if o else 1 - q
+            if s[2] and (s[0] or s[1]):
+                water += t
+                if s[0] and s[1]: both += t
+        return {"a": water, "b": both / water}
+
+- id: meth.probability.independence.fill-the-other-row
+  title: "Half a Table and Independence"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1410 }
+  variants:
+    - { x: 0.12, y: 0.48, a: 0.6, b: 0.2, v: 0.08, c: 0.4 }
+    - { x: 0.2, y: 0.05, a: 0.25, b: 0.8, v: 0.6, c: 0.75 }
+    - { x: 0.15, y: 0.35, a: 0.5, b: 0.3, v: 0.15, c: 0.5 }
+    - { x: 0.28, y: 0.12, a: 0.4, b: 0.7, v: 0.42, c: 0.6 }
+  stem: |
+    $A$ and $B$ are independent events with $P(A \cap B) = {{x}}$ and $P(A \cap \overline{B}) = {{y}}$. Find $P(\overline{A} \cap B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    $A$ splits into the part in $B$ and the part outside $B$, so $P(A) = {{x}} + {{y}} = {{a}}$.
+
+    By independence, $P(A) \times P(B) = {{x}}$, so $P(B) = \dfrac{ {{x}} }{ {{a}} } = {{b}}$.
+
+    Then $P(\overline{A} \cap B) = P(B) - P(A \cap B) = {{b}} - {{x}} = {{v}}$.
+  verify: |
+    def answers(x, y, **k):
+        x, y = Rational(str(x)), Rational(str(y))
+        w = symbols("w")   # not A, and B
+        return {"a": solve(Eq((x + y) * (x + w), x), w)[0]}
+
+- id: meth.probability.independence.exclusive-then-ruled-out
+  title: "Ruling Out the Other Event"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { a: 0.3, b: 0.4, c: 0.6, v: '\frac{1}{2}' }
+    - { a: 0.25, b: 0.5, c: 0.5, v: '\frac{1}{2}' }
+    - { a: 0.45, b: 0.1, c: 0.9, v: '\frac{1}{2}' }
+    - { a: 0.2, b: 0.7, c: 0.3, v: '\frac{2}{3}' }
+  stem: |
+    $A$ and $B$ are mutually exclusive events with $P(A) = {{a}}$ and $P(B) = {{b}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(A \mid \overline{B})$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        Are $A$ and $\overline{B}$ independent?
+      marks: 1
+      rating: 1350
+      options:
+        - { id: a, text: 'Yes' }
+        - { id: b, text: 'No' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** $A$ and $B$ can't both happen, so whenever $A$ happens, $B$ doesn't. This means that $A \cap \overline{B}$ is just $A$. So
+    $$P(A \mid \overline{B}) = \frac{P(A \cap \overline{B})}{P(\overline{B})} = \frac{ {{a}} }{ {{c}} } = {{v}}.$$
+
+    **(b)** This isn't equal to $P(A) = {{a}}$, so $A$ and $\overline{B}$ are not independent. Ruling out $B$ makes $A$ more likely.
+  verify: |
+    def answers(a, b, **k):
+        a, b = Rational(str(a)), Rational(str(b))
+        both = a - 0                    # P(A and not B) = P(A) - P(A and B), with P(A and B) = 0
+        given = both / (1 - b)
+        return {"a": given, "b": "a" if given == a else "b"}
+
+- id: meth.probability.independence.music-and-maths
+  title: "Music and Maths Results"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1430
+  responseSkills: { reasoning: 1430, calculation: 1390, clarity: 1390 }
+  words: { who: person }
+  stem: |
+    A school recorded whether each of 240 students plays an instrument and whether each scored above 70% in maths.
+
+    | | Above 70% | 70% or below | Total |
+    |---|---|---|---|
+    | Plays an instrument | 39 | 41 | 80 |
+    | Doesn't play | 75 | 85 | 160 |
+    | Total | 114 | 126 | 240 |
+  parts:
+    - id: a
+      prompt: |
+        Do the data suggest that playing an instrument and scoring above 70% are independent? Justify your answer.
+      marks: 3
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses two relative frequencies whose comparison tests independence (e.g. P(above 70% | plays) and P(above 70%))", points: 1, dimension: reasoning }
+          - { id: values, description: "Finds them correctly (e.g. 39/80 ≈ 0.488 and 114/240 = 0.475)", points: 1, dimension: calculation }
+          - { id: conclude, description: "Says that they are close, so the data suggest the events are independent, naming the events", points: 1, dimension: clarity }
+    - id: b
+      prompt: |
+        {{who}} says, "The two numbers aren't equal, so this proves that the events are not independent." Is {{who}} right? Explain.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: vary, description: "Explains that relative frequencies from a sample vary by chance, so they needn't be exactly equal even for independent events", points: 1, dimension: reasoning }
+          - { id: no, description: "States clearly that the claim is wrong and that a small difference doesn't show dependence", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Compare the relative frequency of scoring above 70% among those who play with the relative frequency among all the students.
+    $$P(\text{above 70\%} \mid \text{plays}) \approx \frac{39}{80} \approx 0.488, \qquad P(\text{above 70\%}) \approx \frac{114}{240} = 0.475$$
+
+    These are close. The data suggest that playing an instrument and scoring above 70% are independent.
+
+    **(b)** {{who}} isn't right. These are relative frequencies from one group of students, and such values vary by chance. Even if the events are independent, the two values will rarely be exactly equal. If 38 students who play had scored above 70% instead of 39, the values would have matched exactly, and one student is well within what chance could do.
+
+- id: meth.probability.independence.missing-king-of-spades
+  title: "A Pack with a Card Missing"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1450
+  responseSkills: { reasoning: 1450, calculation: 1420, clarity: 1400 }
+  stem: |
+    A full pack has 52 cards: 4 suits, each with 13 cards, one of which is an ace. One card is drawn at random. Let $S$ be "it is a spade" and $A$ be "it is an ace".
+  parts:
+    - id: a
+      prompt: |
+        Show that $S$ and $A$ are independent for a full pack.
+      marks: 2
+      rating: 1290
+      rubric:
+        criteria:
+          - { id: values, description: "Finds the probabilities needed (e.g. P(S) = 1/4, P(A) = 1/13 and P(S ∩ A) = 1/52)", points: 1, dimension: calculation }
+          - { id: test, description: "Uses a correct test for independence and states the conclusion", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The king of spades is lost, leaving 51 cards. Are $S$ and $A$ still independent? Justify your answer, and explain in words why the result makes sense.
+      marks: 3
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: values, description: "Finds new probabilities for 51 cards (e.g. P(A | S) = 1/12 and P(A) = 4/51)", points: 1, dimension: calculation }
+          - { id: test, description: "Compares them correctly and concludes that the events are not independent", points: 1, dimension: reasoning }
+          - { id: words, description: "Explains why in words (e.g. the only missing spade isn't an ace, so aces are now a slightly larger share of the spades than of the pack)", points: 1, dimension: clarity }
+  solution: |
+    **(a)** $P(A) = \dfrac{4}{52} = \dfrac{1}{13}$. There are 13 spades and one is an ace, so $P(A \mid S) = \dfrac{1}{13}$. These are equal, so $S$ and $A$ are independent.
+
+    **(b)** There are now 12 spades, and one of them is an ace, so $P(A \mid S) = \dfrac{1}{12} \approx 0.083$. There are still 4 aces in the 51 cards, so $P(A) = \dfrac{4}{51} \approx 0.078$.
+
+    These aren't equal, so $S$ and $A$ are not independent.
+
+    In a full pack, aces are the same share of the spades as of the whole pack: 1 in 13. The lost card is a spade that isn't an ace. Removing it makes aces a larger share of the spades, 1 in 12, but hardly changes their share of the pack. So knowing that the card is a spade now makes an ace slightly more likely.
+
+- id: meth.probability.independence.how-many-seeds
+  title: "How Many Seeds to Plant"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1450
+  responseSkills: { calculation: 1430, reading: 1430, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { p: 0.3, q: 0.7, g: 0.95, h: 0.05, v: 9, m: 8, x: '0.0576', y: '0.0404' }
+    - { p: 0.2, q: 0.8, g: 0.9, h: 0.1, v: 11, m: 10, x: '0.1074', y: '0.0859' }
+    - { p: 0.4, q: 0.6, g: 0.99, h: 0.01, v: 10, m: 9, x: '0.0101', y: '0.0060' }
+    - { p: 0.15, q: 0.85, g: 0.8, h: 0.2, v: 10, m: 9, x: '0.2316', y: '0.1969' }
+  stem: |
+    A seed grows with probability ${{p}}$, independently of the others. What is the smallest number of seeds to plant so that the probability of at least one growing is more than ${{g}}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    With $n$ seeds, the probability that none grows is ${{q}}^n$. We need
+    $$1 - {{q}}^n > {{g}}, \qquad \text{that is,} \qquad {{q}}^n < {{h}}.$$
+
+    Try values of $n$. The powers get smaller as $n$ grows.
+
+    - ${{q}}^{ {{m}} } \approx {{x}}$, which is not less than ${{h}}$.
+    - ${{q}}^{ {{v}} } \approx {{y}}$, which is less than ${{h}}$.
+
+    The smallest number is {{v}}.
+  verify: |
+    def answers(p, g, **k):
+        q, g = 1 - Rational(str(p)), Rational(str(g))
+        n = 1
+        while not 1 - q**n > g: n += 1
+        return {"a": n}
+
+- id: meth.probability.independence.two-proofreaders
+  title: "Mistakes That Nobody Found"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1530
+  responseSkills: { calculation: 1500, reading: 1520, reasoning: 1530 }
+  variants:
+    - { a: 40, b: 30, c: 24, x: 16, y: 6, f: 46, n: 50, v: 4, r: '\frac{4}{5}' }
+    - { a: 45, b: 60, c: 36, x: 9, y: 24, f: 69, n: 75, v: 6, r: '\frac{3}{5}' }
+    - { a: 50, b: 42, c: 35, x: 15, y: 7, f: 57, n: 60, v: 3, r: '\frac{5}{6}' }
+  stem: |
+    Two proofreaders check the same book, working independently. The first finds {{a}} mistakes and the second finds {{b}}. Of these, {{c}} were found by both. Estimate how many mistakes in the book were missed by both.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Let the book have $N$ mistakes. For a mistake chosen at random, the relative frequencies are
+
+    - found by the first: $\dfrac{ {{a}} }{N}$
+    - found by the second: $\dfrac{ {{b}} }{N}$
+    - found by both: $\dfrac{ {{c}} }{N}$.
+
+    They work independently, so the third should be about the product of the first two:
+    $$\frac{ {{c}} }{N} = \frac{ {{a}} }{N} \times \frac{ {{b}} }{N}, \qquad \text{so} \qquad N = \frac{ {{a}} \times {{b}} }{ {{c}} } = {{n}}.$$
+
+    Together they found ${{a}} + {{b}} - {{c}} = {{f}}$ different mistakes. About ${{n}} - {{f}} = {{v}}$ were missed by both.
+  verify: |
+    def answers(a, b, c, **k):
+        m = symbols("m")   # missed by both; independent rows of the table are in proportion
+        return {"a": solve(Eq(Rational(c, a - c), Rational(b - c) / m), m)[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.independence.one-inside-the-other
+  title: "When One Event Contains the Other"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1550
+  responseSkills: { proof: 1550, reasoning: 1540, precision: 1500 }
+  stem: |
+    Suppose that whenever $A$ happens, $B$ also happens.
+  parts:
+    - id: a
+      prompt: |
+        Prove that if $A$ and $B$ are independent, then $P(A) = 0$ or $P(B) = 1$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: inside, description: "Uses the given fact to find P(A ∩ B) = P(A)", points: 1, dimension: reasoning }
+          - { id: equation, description: "Combines this with independence to get P(A) = P(A)P(B)", points: 1, dimension: reasoning }
+          - { id: cases, description: "Completes the proof without losing a case (e.g. P(A)(1 − P(B)) = 0, so one factor is 0; not just dividing by P(A))", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use this to find every event that is independent of itself.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: apply, description: "Applies part (a) with B the same event as A, or solves P(A) = P(A)²", points: 1, dimension: reasoning }
+          - { id: state, description: "States precisely that these are the events with probability 0 or probability 1, and checks that both work", points: 1, dimension: precision }
+  solution: |
+    **(a)** Whenever $A$ happens, both events happen. So $A \cap B$ is the same as $A$, and $P(A \cap B) = P(A)$.
+
+    If they are independent, $P(A \cap B) = P(A)P(B)$. So
+    $$P(A) = P(A)P(B), \qquad P(A)\big(1 - P(B)\big) = 0.$$
+
+    A product is 0 only if one of its factors is 0. So $P(A) = 0$ or $P(B) = 1$.
+
+    **(b)** Let $B$ be the same event as $A$. Certainly, whenever $A$ happens, $A$ happens. By (a), an event that is independent of itself has $P(A) = 0$ or $P(A) = 1$.
+
+    Both work. $P(A \cap A) = P(A)$, and $P(A) \times P(A) = P(A)$ when $P(A)$ is 0 or 1. So the events independent of themselves are exactly those with probability 0 or probability 1. For any other event, knowing that it happened changes its probability to 1.
+
+- id: meth.probability.independence.which-total-is-independent
+  title: "Which Totals Tell You Nothing?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { r: 3, o: 4 }
+    - { r: 5, o: 2 }
+    - { r: 2, o: 5 }
+  stem: |
+    Two fair dice are rolled, one red and one blue. Let $R$ be "the red die shows {{r}}" and $T_s$ be "the total is $s$", where $s$ is a whole number from 2 to 12. Find every value of $s$ for which $R$ and $T_s$ are independent.
+  parts:
+    - id: a
+      answer: { type: set, key: ['7'] }
+  solution: |
+    $P(R) = \dfrac{1}{6}$. For independence we need $P(R \mid T_s) = \dfrac{1}{6}$ too.
+
+    If the total $s$ is possible with a red {{r}}, there is exactly one outcome with both, because the blue die must show $s - {{r}}$. So $P(R \cap T_s) = \dfrac{1}{36}$, and independence needs
+    $$\frac{1}{36} = \frac{1}{6} \times P(T_s), \qquad \text{that is,} \qquad P(T_s) = \frac{1}{6} = \frac{6}{36}.$$
+
+    The only total with 6 outcomes is 7, and a red {{r}} with a blue {{o}} makes 7.
+
+    If the total isn't possible with a red {{r}}, then $P(R \cap T_s) = 0$, but $P(R) \times P(T_s)$ isn't 0. These events are mutually exclusive, not independent.
+
+    So the only value is $s = 7$.
+  verify: |
+    def answers(r, o):
+        out = []
+        for s in range(2, 13):
+            t = [(i, j) for i in range(1, 7) for j in range(1, 7) if i + j == s]
+            if Rational(sum(i == r for i, j in t), 36) == Rational(1, 6) * Rational(len(t), 36): out.append(s)
+        return {"a": out}
+
+- id: meth.probability.independence.pairs-but-not-all-three
+  title: "Independent in Pairs"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1560
+  responseSkills: { proof: 1560, reasoning: 1550, clarity: 1510 }
+  stem: |
+    A fair coin is tossed twice. Let $A$ be "the first toss is a head", $B$ be "the second toss is a head" and $C$ be "the two tosses are the same".
+  parts:
+    - id: a
+      prompt: |
+        Prove that each pair of these events is independent.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: events, description: "Lists the events and finds that each has probability 1/2", points: 1, dimension: reasoning }
+          - { id: pairs, description: "Finds the probability of both events for every pair, or explains why the cases A, C and B, C are alike", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof by comparing with 1/2 × 1/2 in each case", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find $P(C \mid A \cap B)$, and explain what it shows about using $P(A) \times P(B) \times P(C)$ to find the probability that all three happen.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: value, description: "Finds P(C | A ∩ B) = 1", points: 1, dimension: reasoning }
+          - { id: clash, description: "Compares the true probability of all three, 1/4, with the product 1/8", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains that independence of each pair isn't enough: knowing two of the events together can still change the probability of the third", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The sample space is $\{HH, HT, TH, TT\}$, all equally likely.
+
+    - $A = \{HH, HT\}$, $B = \{HH, TH\}$ and $C = \{HH, TT\}$, so each has probability $\frac{1}{2}$.
+    - $A \cap B$, $A \cap C$ and $B \cap C$ are all $\{HH\}$, so each has probability $\frac{1}{4}$.
+
+    For every pair, the product of the two probabilities is $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$, which equals the probability of both. So every pair is independent.
+
+    **(b)** If $A$ and $B$ both happen, the outcome is $HH$, so $C$ is certain: $P(C \mid A \cap B) = 1$.
+
+    All three happen exactly when the outcome is $HH$, with probability $\frac{1}{4}$. Multiplying gives $\frac{1}{2} \times \frac{1}{2} \times \frac{1}{2} = \frac{1}{8}$, which is wrong.
+
+    So checking the pairs isn't enough to multiply three probabilities. $A$ alone tells you nothing about $C$, and neither does $B$, but $A$ and $B$ together tell you everything about $C$.
+
+- id: meth.probability.independence.feet-and-reading
+  title: "Do Bigger Feet Mean Better Reading?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1570
+  responseSkills: { reasoning: 1570, calculation: 1510, reading: 1540, clarity: 1520 }
+  stem: |
+    The tables show 100 Year 1 students and 100 Year 7 students. Each student's feet were measured (large means over 22 cm) and each took the same reading test.
+
+    | Year 1 | Passes | Doesn't pass |
+    |---|---|---|
+    | Large feet | 2 | 8 |
+    | Small feet | 18 | 72 |
+
+    | Year 7 | Passes | Doesn't pass |
+    |---|---|---|
+    | Large feet | 72 | 8 |
+    | Small feet | 18 | 2 |
+  parts:
+    - id: a
+      prompt: |
+        Show that having large feet and passing are independent within each year group.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: one, description: "Tests independence correctly for Year 1 (e.g. P(pass | large) = 2/10 and P(pass) = 20/100)", points: 1, dimension: calculation }
+          - { id: seven, description: "Tests independence correctly for Year 7 (e.g. P(pass | large) = 72/80 and P(pass) = 90/100)", points: 1, dimension: calculation }
+    - id: b
+      prompt: |
+        Show that they are not independent for all 200 students together, and explain why combining the groups makes a connection appear.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: combine, description: "Combines the tables correctly (e.g. 90 with large feet, 74 of whom pass, and 110 passes in all)", points: 1, dimension: calculation }
+          - { id: test, description: "Compares P(pass | large) = 74/90 with P(pass) = 110/200 and concludes that the events are not independent", points: 1, dimension: reasoning }
+          - { id: age, description: "Identifies the year group as the reason: large feet make it likely that a student is in Year 7", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains clearly that Year 7 students are also much more likely to pass, so large feet are a sign of age, not a cause of better reading", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Year 1: $P(\text{pass} \mid \text{large}) = \dfrac{2}{10} = 0.2$ and $P(\text{pass}) = \dfrac{20}{100} = 0.2$. These are equal, so the events are independent.
+
+    Year 7: $P(\text{pass} \mid \text{large}) = \dfrac{72}{80} = 0.9$ and $P(\text{pass}) = \dfrac{90}{100} = 0.9$. These are equal, so the events are independent.
+
+    **(b)** Add the tables. There are $10 + 80 = 90$ students with large feet, and $2 + 72 = 74$ of them pass. In all, $20 + 90 = 110$ of the 200 students pass.
+    $$P(\text{pass} \mid \text{large}) = \frac{74}{90} \approx 0.82, \qquad P(\text{pass}) = \frac{110}{200} = 0.55$$
+
+    These are very different, so the events are not independent for all 200 students.
+
+    The connection comes from age. If you know that a student has large feet, the student is probably in Year 7 (80 of the 90 are). Year 7 students are much more likely to pass. So large feet make a pass more likely, but only because they are a sign of being older. Once you know the year group, foot size tells you nothing more.
+
+- id: meth.probability.independence.one-careless-judge
+  title: "Is Three Judges Better Than One?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1600
+  responseSkills: { calculation: 1550, reading: 1580, reasoning: 1600, synthesis: 1570 }
+  stem: |
+    Three judges decide each case by majority vote. Two are careful, and each makes the right decision with probability $p$, where $0 < p < 1$. The third just tosses a fair coin. All three decide independently.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the majority is right, in terms of $p$, as simply as possible.
+      marks: 3
+      rating: 1580
+      answer: { type: expression, key: p, vars: { p: { domain: [0.05, 0.95] } } }
+    - id: b
+      prompt: |
+        Instead of tossing a coin, the third judge is now right with probability $r$. For which values of $r$ is the panel better than one careful judge?
+      marks: 2
+      rating: 1600
+      answer: { type: interval, variable: r, key: '\left(\frac{1}{2}, 1\right]' }
+  solution: |
+    **(a)** The majority is right in two separate cases.
+
+    - Both careful judges are right: $p^2$. The third doesn't matter.
+    - Exactly one careful judge is right: $2p(1 - p)$. Then the third must also be right, with probability $\frac{1}{2}$.
+
+    $$p^2 + 2p(1 - p) \times \tfrac{1}{2} = p^2 + p - p^2 = p$$
+
+    The panel is exactly as good as one careful judge.
+
+    **(b)** Now the probability is $p^2 + 2p(1 - p)r$. Compare it with $p$:
+    $$p^2 + 2p(1 - p)r > p, \qquad \text{so} \qquad 2p(1 - p)r > p - p^2 = p(1 - p).$$
+
+    Since $0 < p < 1$, $p(1 - p)$ is positive. Dividing by it gives $2r > 1$, so $r > \frac{1}{2}$. A probability is at most 1, so $\frac{1}{2} < r \le 1$.
+  verify: |
+    from itertools import product
+    def answers():
+        p, r = symbols("p r")
+        def panel(third):
+            t = 0
+            for v in product([0, 1], repeat=3):
+                if sum(v) >= 2:
+                    w = 1
+                    for o, q in zip(v, (p, p, third)): w *= q if o else 1 - q
+                    t += w
+            return expand(t)
+        a = panel(Rational(1, 2))
+        edge = solve(factor(panel(r) - p) / (p * (1 - p)), r)[0]
+        assert simplify(panel(1) - p - p * (1 - p)) == 0     # better at r = 1
+        return {"a": a, "b": Interval.Lopen(edge, 1)}
+
+- id: meth.probability.independence.second-of-three-players
+  title: "Taking Turns to Roll a Six"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1610
+  responseSkills: { calculation: 1570, reading: 1590, reasoning: 1610, synthesis: 1590 }
+  variants:
+    - { w: second, v: '\frac{30}{91}' }
+    - { w: third, v: '\frac{25}{91}' }
+  stem: |
+    Three players take turns to roll a fair die, always in the same order. The first to roll a 6 wins. Find the exact probability that the player who rolls {{w}} wins. (You may assume that someone wins at some stage.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Let $x$ be the probability that the player who rolls first wins.
+
+    **First player.** Either the first roll is a 6 ($\frac{1}{6}$), or all three players miss ($\left(\frac{5}{6}\right)^3 = \frac{125}{216}$) and the game starts again. So
+    $$x = \frac{1}{6} + \frac{125}{216}x, \qquad \frac{91}{216}x = \frac{36}{216}, \qquad x = \frac{36}{91}.$$
+
+    **Later players.** Once the first player misses, the second player is in the position of someone rolling first. The rolls are independent, so the second player wins with probability $\frac{5}{6} \times \frac{36}{91} = \frac{30}{91}$. In the same way, the third wins with probability $\frac{5}{6} \times \frac{30}{91} = \frac{25}{91}$.
+
+    These add to 1, as they should. The player who rolls {{w}} wins with probability ${{v}}$.
+  verify: |
+    def answers(w, v):
+        a, b, c = symbols("a b c")   # wins when it is my turn, one before me, two before me
+        s = solve([Eq(a, Rational(1, 6) + Rational(5, 6) * c), Eq(b, Rational(5, 6) * a), Eq(c, Rational(5, 6) * b)], [a, b, c])
+        return {"a": s[b] if w == "second" else s[c]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.probability.independence.one-fair-coin-is-enough
+  title: "One Fair Coin Is Enough"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1710, clarity: 1670, synthesis: 1700 }
+  stem: |
+    Ten coins are tossed. Some may be biased, each in its own way, but all the tosses are independent. Let $E$ be the event "the number of heads is even". (Zero is even.)
+  parts:
+    - id: a
+      prompt: |
+        Prove that if at least one of the coins is fair, then $P(E) = \frac{1}{2}$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: separate, description: "Separates one fair coin from the other nine", points: 1, dimension: reasoning }
+          - { id: cases, description: "Lets the probability that the other nine give an even number of heads be a letter (e.g. q), and splits E into two cases", points: 1, dimension: reasoning }
+          - { id: use, description: "Uses independence and the fair coin to get q × 1/2 + (1 − q) × 1/2", points: 1, dimension: reasoning }
+          - { id: finish, description: "Completes the proof that the total is 1/2 whatever q is", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove the converse: if $P(E) = \frac{1}{2}$, then at least one of the coins is fair.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: step, description: "Finds how adding one coin changes the probability (e.g. from q to q(1 − h) + (1 − q)h, where h is that coin's probability of a head)", points: 1, dimension: reasoning }
+          - { id: gap, description: "Rewrites this in terms of the distance from 1/2 (e.g. new − 1/2 = (q − 1/2)(1 − 2h))", points: 1, dimension: reasoning }
+          - { id: nonzero, description: "Shows that with no fair coin the distance is never 0 (it starts at 1/2 with no coins, and is multiplied by a nonzero number each time)", points: 1, dimension: proof }
+          - { id: conclude, description: "States clearly why this proves the converse", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Pick a fair coin and toss it last. Let $q$ be the probability that the other nine coins give an even number of heads. The total is even in two cases:
+
+    - the nine give an even number and the fair coin is a tail: $q \times \frac{1}{2}$
+    - the nine give an odd number and the fair coin is a head: $(1 - q) \times \frac{1}{2}$.
+
+    We can multiply because the tosses are independent. Adding,
+    $$P(E) = \tfrac{1}{2}q + \tfrac{1}{2}(1 - q) = \tfrac{1}{2},$$
+    whatever $q$ is.
+
+    **(b)** We show that if no coin is fair, then $P(E) \ne \frac{1}{2}$.
+
+    Add the coins one at a time. Suppose that the coins so far give an even number of heads with probability $q$, and that the next coin gives a head with probability $h$. As in (a), the new probability of an even number is
+    $$q(1 - h) + (1 - q)h = q + h - 2qh.$$
+
+    Look at its distance from $\frac{1}{2}$:
+    $$q + h - 2qh - \tfrac{1}{2} = \left(q - \tfrac{1}{2}\right)(1 - 2h).$$
+
+    (Expand the right side to check.) So each coin multiplies the distance from $\frac{1}{2}$ by $1 - 2h$.
+
+    With no coins, the number of heads is 0, which is even. So $q = 1$ and the distance starts at $\frac{1}{2}$. If no coin is fair, then $h \ne \frac{1}{2}$ for every coin, so every $1 - 2h$ is nonzero. A product of nonzero numbers is nonzero, so the distance after ten coins isn't 0, and $P(E) \ne \frac{1}{2}$.
+
+    So if $P(E) = \frac{1}{2}$, at least one coin must be fair.
+
+- id: meth.probability.independence.prime-number-of-outcomes
+  title: "A Prime Number of Outcomes"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1750
+  responseSkills: { proof: 1750, reasoning: 1740, clarity: 1690 }
+  stem: |
+    An experiment has $n$ equally likely outcomes. Call an event *ordinary* if it contains at least one outcome but not all of them.
+  parts:
+    - id: a
+      prompt: |
+        Prove that if $n$ is a prime number, then no two ordinary events are independent.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: count, description: "Turns independence into an equation in whole numbers (e.g. ab = nc, where the events have a and b outcomes and c in common)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Uses that n is prime to deduce that n divides a or b", points: 1, dimension: reasoning }
+          - { id: range, description: "Uses that both events are ordinary, so a and b are from 1 to n − 1 and can't be multiples of n", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the contradiction clearly", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that if $n$ is greater than 1 and not prime, then there are always two ordinary events that are independent.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: factor, description: "Starts from a factorization n = ab with a and b both greater than 1", points: 1, dimension: reasoning }
+          - { id: build, description: "Describes two ordinary events that work (e.g. outcomes in a grid with a rows and b columns, with one row and one column as the events)", points: 1, dimension: clarity }
+          - { id: check, description: "Verifies that the events are independent and ordinary", points: 1, dimension: proof }
+  solution: |
+    **(a)** Suppose $A$ and $B$ are ordinary and independent. Let $A$ have $a$ outcomes, $B$ have $b$ outcomes, and let $c$ outcomes be in both. Independence means
+    $$\frac{c}{n} = \frac{a}{n} \times \frac{b}{n}, \qquad \text{so} \qquad ab = nc.$$
+
+    So $n$ divides $ab$. Since $n$ is prime, it must divide $a$ or $b$. But both events are ordinary, so $a$ and $b$ are whole numbers from 1 to $n - 1$, and none of these is a multiple of $n$. This is a contradiction. So no two ordinary events are independent.
+
+    **(b)** If $n$ isn't prime, write $n = ab$, where $a$ and $b$ are whole numbers greater than 1. Arrange the outcomes in a grid with $a$ rows and $b$ columns. Let $A$ be "the outcome is in the first row" and $B$ be "the outcome is in the first column".
+
+    - $A$ has $b$ outcomes, so $P(A) = \dfrac{b}{ab} = \dfrac{1}{a}$.
+    - $B$ has $a$ outcomes, so $P(B) = \dfrac{a}{ab} = \dfrac{1}{b}$.
+    - Exactly one outcome is in both, so $P(A \cap B) = \dfrac{1}{ab}$.
+
+    So $P(A \cap B) = P(A) \times P(B)$, and the events are independent. Since $a$ and $b$ are greater than 1, neither probability is 0 or 1, so both events are ordinary.
+
+- id: meth.probability.independence.multiples-of-two-and-three
+  title: "Multiples of 2 and Multiples of 3"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1790
+  responseSkills: { calculation: 1730, reasoning: 1790, synthesis: 1770 }
+  variants:
+    - { n: 100, a: 16, b: 16, x: 96, y: 98, v: 32 }
+    - { n: 50, a: 8, b: 8, x: 48, y: 50, v: 16 }
+    - { n: 75, a: 12, b: 12, x: 72, y: 74, v: 24 }
+  stem: |
+    A whole number is chosen at random from 1 to $n$. Let $A$ be "it is a multiple of 2" and $B$ be "it is a multiple of 3". For how many values of $n$ from 6 to {{n}} are $A$ and $B$ independent?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Being in both $A$ and $B$ means being a multiple of 6. Let there be $a$ multiples of 2, $b$ multiples of 3 and $c$ multiples of 6 from 1 to $n$. The events are independent when
+    $$\frac{c}{n} = \frac{a}{n} \times \frac{b}{n}, \qquad \text{that is,} \qquad nc = ab.$$
+
+    The counts depend on the remainder when $n$ is divided by 6. Write $n = 6k + r$, where $r$ is from 0 to 5 and $k \ge 1$. Then $c = k$, $a = 3k$ plus the multiples of 2 from 1 to $r$, and $b = 2k$ plus the multiples of 3 from 1 to $r$.
+
+    | $r$ | $a$ | $b$ | $ab$ | $nc$ | Equal? |
+    |---|---|---|---|---|---|
+    | 0 | $3k$ | $2k$ | $6k^2$ | $6k^2$ | Yes |
+    | 1 | $3k$ | $2k$ | $6k^2$ | $6k^2 + k$ | No |
+    | 2 | $3k + 1$ | $2k$ | $6k^2 + 2k$ | $6k^2 + 2k$ | Yes |
+    | 3 | $3k + 1$ | $2k + 1$ | $6k^2 + 5k + 1$ | $6k^2 + 3k$ | No |
+    | 4 | $3k + 2$ | $2k + 1$ | $6k^2 + 7k + 2$ | $6k^2 + 4k$ | No |
+    | 5 | $3k + 2$ | $2k + 1$ | $6k^2 + 7k + 2$ | $6k^2 + 5k$ | No |
+
+    In the last three rows, $ab$ is always larger than $nc$. So the events are independent exactly when the remainder is 0 or 2.
+
+    - Remainder 0: 6, 12, …, {{x}}, which is {{a}} values.
+    - Remainder 2: 8, 14, …, {{y}}, which is {{b}} values.
+
+    The total is {{v}}.
+  verify: |
+    def answers(n, **k):
+        good = 0
+        for m in range(6, n + 1):
+            s = range(1, m + 1)
+            A = [t for t in s if t % 2 == 0]; B = [t for t in s if t % 3 == 0]; C = [t for t in A if t % 3 == 0]
+            good += Rational(len(C), m) == Rational(len(A), m) * Rational(len(B), m)
+        return {"a": good}
