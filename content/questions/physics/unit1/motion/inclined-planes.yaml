@@ -1,0 +1,885 @@
+# Inclined planes (1.1.17).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.motion.inclined-planes.weight-along-a-ramp
+  title: "The Pull Along a Ramp"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Components of weight"
+  rating: 1210
+  responseSkills: { calculation: 1190 }
+  requiresCalculator: true
+  variants:
+    - { m: '12.0', t: '25.0', key: '49.69991' }
+    - { m: '5.50', t: '40.0', key: '34.64625' }
+    - { m: '68.0', t: '15.0', key: '172.4770' }
+  stem: |
+    An object of mass {{m}} kg is on a ramp at {{t}}° to the horizontal. Calculate the component of its weight along the ramp.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    $$mg\sin\theta = {{m}} \times 9.80 \times \sin {{t}}^\circ = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures. It acts down the ramp.
+  verify: |
+    def answers(m, t, **k):
+        th = Rational(t) * pi / 180
+        W = Matrix([0, -Rational(m) * Rational("9.8")])
+        down = Matrix([-cos(th), -sin(th)])
+        return {"a": N(W.dot(down), 15)}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.motion.inclined-planes.press-on-the-slope
+  title: "How Hard Does the Slope Push?"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Components of weight"
+  rating: 1260
+  responseSkills: { calculation: 1240 }
+  requiresCalculator: true
+  variants:
+    - { m: '12.0', t: '25.0', key: '106.5818' }
+    - { m: '5.50', t: '40.0', key: '41.28980' }
+    - { m: '68.0', t: '15.0', key: '643.6930' }
+  stem: |
+    A box of mass {{m}} kg rests on a slope at {{t}}° to the horizontal. Calculate the normal force on the box.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    The box doesn't move at right angles to the slope, so the normal force balances the component of the weight into the slope:
+
+    $$N = mg\cos\theta = {{m}} \times 9.80 \times \cos {{t}}^\circ = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, t, **k):
+        th = Rational(t) * pi / 180
+        W = Matrix([0, -Rational(m) * Rational("9.8")])
+        into = Matrix([sin(th), -cos(th)])
+        return {"a": N(W.dot(into), 15)}
+
+- id: phys.motion.inclined-planes.smooth-slide-acceleration
+  title: "Down a Smooth Slide"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1280
+  responseSkills: { calculation: 1260 }
+  requiresCalculator: true
+  variants:
+    - { t: '20.0', key: '3.351797' }
+    - { t: '35.0', key: '5.621049' }
+    - { t: '12.0', key: '2.037535' }
+  stem: |
+    A child slides down a smooth slide at {{t}}° to the horizontal. Calculate the acceleration of the child.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true }
+  solution: |
+    The only force along the slide is the component of the weight:
+
+    $$ma = mg\sin\theta, \qquad a = g\sin\theta = 9.80\sin {{t}}^\circ = {{key}}\ \text{m s}^{-2}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(t, **k):
+        m, a = symbols("m a", positive=True)
+        g = Rational("9.8")
+        return {"a": N(solve(m * a - m * g * sin(Rational(t) * pi / 180), a)[0], 15)}
+
+- id: phys.motion.inclined-planes.heavier-toboggan
+  title: "Does a Heavier Toboggan Win?"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1320
+  responseSkills: { reasoning: 1320 }
+  stem: |
+    Two toboggans are released from rest at the same height on a smooth, straight slope. One has twice the mass of the other. Ignore air resistance. Which reaches the bottom first?
+  parts:
+    - id: a
+      options:
+        - { id: heavy, text: 'The heavier one, because the force on it down the slope is twice as large' }
+        - { id: light, text: 'The lighter one, because it has less inertia' }
+        - { id: same, text: 'Neither, because the larger force has to accelerate a larger mass' }
+        - { id: depends, text: 'It depends on the angle of the slope' }
+      answer: { type: mcq, key: same }
+  solution: |
+    The force down the slope is $mg\sin\theta$, which is twice as large for the heavier toboggan. But its mass is also twice as large, so the acceleration is the same:
+
+    $$a = \frac{mg\sin\theta}{m} = g\sin\theta$$
+
+    They reach the bottom **together**, whatever the angle.
+
+- id: phys.motion.inclined-planes.trolley-on-a-string
+  title: "Holding a Trolley on a Ramp"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Objects pulled up a slope"
+  rating: 1330
+  responseSkills: { calculation: 1310, reasoning: 1300 }
+  requiresCalculator: true
+  variants:
+    - { m: '35.0', t: '14.0', key: '82.97921' }
+    - { m: '120', t: '8.50', key: '173.8239' }
+    - { m: '6.40', t: '33.0', key: '34.15976' }
+  stem: |
+    A trolley of mass {{m}} kg, with wheels that turn freely, is held at rest on a ramp at {{t}}° to the horizontal by a rope parallel to the ramp. Calculate the tension in the rope.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    The trolley is at rest, so the forces along the ramp balance. The wheels turn freely, so there is no friction to help.
+
+    $$T = mg\sin\theta = {{m}} \times 9.80 \times \sin {{t}}^\circ = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, t, **k):
+        T = symbols("T")
+        return {"a": N(solve(T - Rational(m) * Rational("9.8") * sin(Rational(t) * pi / 180), T)[0], 15)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.motion.inclined-planes.angle-from-acceleration
+  title: "Finding the Angle of a Track"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1400
+  responseSkills: { calculation: 1390, reasoning: 1370 }
+  requiresCalculator: true
+  variants:
+    - { u: '1.20', v: '6.00', t: '2.00', a: '2.40', key: '14.17580' }
+    - { u: '0.800', v: '9.00', t: '2.00', a: '4.10', key: '24.73155' }
+    - { u: '1.50', v: '6.50', t: '4.00', a: '1.25', key: '7.328098' }
+  stem: |
+    A cart rolls down a smooth, straight track. Its speed increases uniformly from ${{u}}\ \text{m s}^{-1}$ to ${{v}}\ \text{m s}^{-1}$ in {{t}} s. Calculate the angle of the track to the horizontal.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '°', anyUnit: true, tolerance: 0.003 }
+  solution: |
+    $$a = \frac{v - u}{t} = \frac{ {{v}} - {{u}} }{ {{t}} } = {{a}}\ \text{m s}^{-2}$$
+
+    The track is smooth, so $a = g\sin\theta$:
+
+    $$\theta = \sin^{-1}\!\left(\frac{ {{a}} }{9.80}\right) = {{key}}^\circ$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(u, v, t, **k):
+        a = (Rational(v) - Rational(u)) / Rational(t)
+        return {"a": N(asin(a / Rational("9.8")) * 180 / pi, 15)}
+
+- id: phys.motion.inclined-planes.steeper-and-lighter
+  title: "Steeper Slope, Smaller Push"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Components of weight"
+  rating: 1420
+  responseSkills: { reasoning: 1420, precision: 1400 }
+  stem: |
+    A box slides down a smooth ramp. The ramp is then made steeper.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain, in terms of the components of the weight, how the acceleration of the box and the normal force on it change.
+      rubric:
+        criteria:
+          - { id: components, description: "States that the weight has components mg sin θ down the ramp and mg cos θ into the ramp", points: 1, dimension: precision }
+          - { id: along, description: "Says that sin θ increases as the ramp gets steeper, so the net force down the ramp and the acceleration increase", points: 1, dimension: reasoning }
+          - { id: normal, description: "Says that the normal force balances the component into the ramp", points: 1, dimension: reasoning }
+          - { id: smaller, description: "Says that cos θ decreases as the ramp gets steeper, so the normal force decreases", points: 1, dimension: reasoning }
+  solution: |
+    Let the ramp be at an angle $\theta$ to the horizontal. The weight $mg$ has two components: $mg\sin\theta$ down the ramp and $mg\cos\theta$ into it.
+
+    **Acceleration.** The ramp is smooth, so $mg\sin\theta$ is the net force. As $\theta$ increases, $\sin\theta$ increases, so the net force and the acceleration, $g\sin\theta$, both **increase**.
+
+    **Normal force.** The box doesn't move at right angles to the ramp, so the normal force balances the component into the ramp: $N = mg\cos\theta$. As $\theta$ increases, $\cos\theta$ decreases, so the normal force **decreases**.
+
+- id: phys.motion.inclined-planes.ramp-speed-and-time
+  title: "To the Bottom of a Smooth Ramp"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { t: '30.0', L: '4.00', a: '4.900', v: '6.260990', key: '1.277753' }
+    - { t: '22.0', L: '6.50', a: '3.671', v: '6.908320', key: '1.881789' }
+    - { t: '38.0', L: '2.80', a: '6.033', v: '5.812702', key: '0.9634074' }
+  stem: |
+    A block of ice is released from rest at the top of a smooth ramp {{L}} m long, at {{t}}° to the horizontal.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the block at the bottom.
+      answer: { type: numeric, key: '{{v}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the time that it takes to reach the bottom.
+      rating: 1410
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The acceleration is $a = g\sin\theta = 9.80\sin {{t}}^\circ = {{a}}\ \text{m s}^{-2}$ down the ramp.
+
+    **(a)** $v = \sqrt{u^2 + 2as} = \sqrt{2 \times {{a}} \times {{L}} } = {{v}}\ \text{m s}^{-1}$
+
+    **(b)** $t = \dfrac{v - u}{a} = \dfrac{ {{v}} }{ {{a}} } = {{key}}$ s
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(t, L, **k):
+        a = Rational("9.8") * sin(Rational(t) * pi / 180)
+        T = sqrt(2 * Rational(L) / a)
+        return {"a": N(a * T, 15), "b": N(T, 15)}
+
+- id: phys.motion.inclined-planes.which-way-does-friction-act
+  title: "Friction on the Way Up and the Way Down"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1430
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A block is given a push up a rough slope. It slides up, stops for an instant and slides back down. Which describes its acceleration?
+  parts:
+    - id: a
+      options:
+        - { id: same, text: 'Down the slope both ways, with the same size' }
+        - { id: up, text: 'Down the slope both ways, and larger on the way up' }
+        - { id: down, text: 'Down the slope both ways, and larger on the way down' }
+        - { id: flip, text: 'Up the slope on the way up, and down the slope on the way down' }
+      answer: { type: mcq, key: up }
+  solution: |
+    The component of the weight, $mg\sin\theta$, acts down the slope both ways. Friction acts opposite to the sliding.
+
+    - **Way up:** friction acts down the slope, *with* the component of the weight. The net force is $mg\sin\theta + F_f$.
+    - **Way down:** friction acts up the slope, *against* it. The net force is $mg\sin\theta - F_f$.
+
+    The acceleration is down the slope both times, and it is **larger on the way up**.
+
+- id: phys.motion.inclined-planes.launched-up-a-smooth-slope
+  title: "Launched Up a Smooth Slope"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { u: '6.00', t: '18.0', a: '3.028', s: '5.943798', key: '3.962532' }
+    - { u: '4.50', t: '25.0', a: '4.142', s: '2.444673', key: '2.173042' }
+    - { u: '8.00', t: '32.0', a: '5.193', s: '6.161894', key: '3.080947' }
+  stem: |
+    A puck is launched straight up a smooth slope at {{t}}° to the horizontal, with an initial speed of ${{u}}\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the greatest distance that the puck travels up the slope.
+      rating: 1420
+      answer: { type: numeric, key: '{{s}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the time for the puck to return to its starting point.
+      rating: 1440
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Take up the slope as positive. The only force along the slope is $mg\sin\theta$ down it, on the way up and on the way back:
+
+    $$a = -9.80\sin {{t}}^\circ = -{{a}}\ \text{m s}^{-2}$$
+
+    **(a)** At the highest point $v = 0$, so $s = \dfrac{ {{u}}^2}{2 \times {{a}} } = {{s}}$ m.
+
+    **(b)** The displacement is zero when the puck returns: $0 = {{u}}t - \frac{1}{2} \times {{a}}t^2$, so
+
+    $$t = \frac{2 \times {{u}} }{ {{a}} } = {{key}}\ \text{s}.$$
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(u, t, **k):
+        a, U = Rational("9.8") * sin(Rational(t) * pi / 180), Rational(u)
+        x = symbols("x", positive=True)
+        T = solve(U * x - a * x**2 / 2, x)[0]
+        return {"a": N(U * T / 2 - a * (T / 2)**2 / 2, 15), "b": N(T, 15)}
+
+- id: phys.motion.inclined-planes.tilting-board
+  title: "Tilting a Board Until It Slides"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  requiresCalculator: true
+  stem: |
+    To find the coefficient of static friction between rubber and wood, a student puts a rubber block on a wooden board and raises one end of the board slowly. The block begins to slide when the board is at 31.0° to the horizontal.
+  parts:
+    - id: a
+      prompt: Calculate the coefficient of static friction.
+      rating: 1430
+      answer: { type: numeric, key: '0.6008606', sigFigs: 3 }
+    - id: b
+      marks: 2
+      prompt: The student repeats the experiment with a second rubber block fixed on top of the first. Explain what happens to the angle at which they begin to slide.
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: both, description: "Says that the component of the weight down the board and the maximum static friction are both proportional to the mass (or both double)", points: 1, dimension: reasoning }
+          - { id: same, description: "Concludes that the mass cancels, so the angle stays the same, about 31.0°", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** When the block is about to slide, static friction is at its maximum and still balances the component of the weight down the board:
+
+    $$\mu_s mg\cos\theta = mg\sin\theta, \qquad \mu_s = \frac{\sin\theta}{\cos\theta} = \tan 31.0^\circ = 0.601$$
+
+    **(b)** The second block doubles the mass. This doubles the component of the weight down the board. It also doubles the normal force, and so the maximum static friction. The two still balance at the same angle, since the mass cancels in the equation above. The blocks begin to slide at the **same angle**, about $31.0^\circ$.
+  verify: |
+    def answers(**k):
+        mu = symbols("mu")
+        th = 31 * pi / 180
+        return {"a": N(solve(mu * cos(th) - sin(th), mu)[0], 15)}
+
+- id: phys.motion.inclined-planes.crate-up-at-steady-speed
+  title: "Dragged Up at a Steady Speed"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Objects pulled up a slope"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { m: '25.0', t: '20.0', mu: '0.300', W: '245', s: '83.79', f: '69.07', key: '152.8623' }
+    - { m: '40.0', t: '15.0', mu: '0.250', W: '392', s: '101.46', f: '94.66', key: '196.1178' }
+    - { m: '12.0', t: '32.0', mu: '0.200', W: '117.6', s: '62.32', f: '19.95', key: '82.26460' }
+  stem: |
+    A crate of mass {{m}} kg is dragged at a constant velocity up a ramp at {{t}}° to the horizontal, by a rope parallel to the ramp. The coefficient of kinetic friction is {{mu}}. Calculate the tension in the rope.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The weight is ${{m}} \times 9.80 = {{W}}$ N. Two forces act down the ramp:
+
+    - the component of the weight, ${{W}}\sin {{t}}^\circ = {{s}}$ N
+    - friction, ${{mu}} \times {{W}}\cos {{t}}^\circ = {{f}}$ N.
+
+    The velocity is constant, so the tension balances both:
+
+    $$T = {{s}} + {{f}} = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, t, mu, **k):
+        T, n = symbols("T n")
+        W, th = Rational(m) * Rational("9.8"), Rational(t) * pi / 180
+        s = solve([n - W * cos(th), T - W * sin(th) - Rational(mu) * n], [T, n])
+        return {"a": s[T].evalf(15)}
+
+- id: phys.motion.inclined-planes.sliding-with-friction
+  title: "Sliding Down a Rough Slope"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { t: '35.0', mu: '0.250', s: '5.621', c: '2.007', key: '3.614127' }
+    - { t: '28.0', mu: '0.150', s: '4.601', c: '1.298', key: '3.302888' }
+    - { t: '42.0', mu: '0.400', s: '6.557', c: '2.913', key: '3.644352' }
+  stem: |
+    A suitcase slides down a chute at {{t}}° to the horizontal. The coefficient of kinetic friction is {{mu}}. Calculate the acceleration of the suitcase.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Let the mass be $m$. The normal force is $mg\cos\theta$, so friction is $\mu_k mg\cos\theta$, up the chute.
+
+    Along the chute, with down as positive:
+
+    $$ma = mg\sin\theta - \mu_k mg\cos\theta$$
+
+    The mass cancels:
+
+    $$a = 9.80\sin {{t}}^\circ - {{mu}} \times 9.80\cos {{t}}^\circ = {{s}} - {{c}} = {{key}}\ \text{m s}^{-2}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(t, mu, **k):
+        a, m = symbols("a m", positive=True)
+        g, th = Rational("9.8"), Rational(t) * pi / 180
+        return {"a": N(solve(m * g * sin(th) - Rational(mu) * m * g * cos(th) - m * a, a)[0], 15)}
+
+- id: phys.motion.inclined-planes.parked-on-a-hill
+  title: "Parked on a Hill"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1470
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { m: '15.0', t: '20.0', mu: '0.600', M: '82.9', key: '50.27696' }
+    - { m: '8.50', t: '28.0', mu: '0.700', M: '51.5', key: '39.10698' }
+    - { m: '40.0', t: '12.0', mu: '0.500', M: '192', key: '81.50138' }
+  stem: |
+    A box of mass {{m}} kg rests on a slope at {{t}}° to the horizontal. The coefficient of static friction is {{mu}}. Calculate the friction on the box.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    The box is at rest, so friction balances the component of the weight down the slope:
+
+    $$F = mg\sin\theta = {{m}} \times 9.80 \times \sin {{t}}^\circ = {{key}}\ \text{N}$$
+
+    Give this to 3 significant figures.
+
+    The coefficient gives only the *maximum* static friction, $\mu_s mg\cos\theta = {{M}}$ N. The friction needed is less than this, so the box does stay at rest.
+  verify: |
+    def answers(m, t, mu, **k):
+        W, th = Rational(m) * Rational("9.8"), Rational(t) * pi / 180
+        need = N(W * sin(th), 15)
+        assert need < N(Rational(mu) * W * cos(th), 15)
+        return {"a": need}
+
+- id: phys.motion.inclined-planes.winch-and-boat
+  title: "A Winch Speeds Up a Load"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Objects pulled up a slope"
+  rating: 1490
+  responseSkills: { calculation: 1480, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { m: '15.0', t: '25.0', mu: '0.200', F: '120', W: '147', s: '62.12', f: '26.65', key: '2.081978' }
+    - { m: '22.0', t: '18.0', mu: '0.300', F: '160', W: '215.6', s: '66.62', f: '61.51', key: '1.448255' }
+    - { m: '8.00', t: '35.0', mu: '0.150', F: '75.0', W: '78.4', s: '44.97', f: '9.633', key: '2.549797' }
+  stem: |
+    A cable parallel to a slope pulls a load of mass {{m}} kg up the slope, which is at {{t}}° to the horizontal. The tension in the cable is {{F}} N, and the coefficient of kinetic friction is {{mu}}. Calculate the acceleration of the load.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The weight is ${{m}} \times 9.80 = {{W}}$ N. The load moves up, so friction acts down the slope.
+
+    - Component of the weight down the slope: ${{W}}\sin {{t}}^\circ = {{s}}$ N
+    - Friction: ${{mu}} \times {{W}}\cos {{t}}^\circ = {{f}}$ N
+
+    $$a = \frac{ {{F}} - {{s}} - {{f}} }{ {{m}} } = {{key}}\ \text{m s}^{-2}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, t, mu, F, **k):
+        a = symbols("a")
+        M, th, g = Rational(m), Rational(t) * pi / 180, Rational("9.8")
+        eq = Rational(F) - M * g * sin(th) - Rational(mu) * M * g * cos(th) - M * a
+        return {"a": N(solve(eq, a)[0], 15)}
+
+- id: phys.motion.inclined-planes.steady-then-steeper
+  title: "Steady on One Slope, Faster on the Next"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1520
+  responseSkills: { calculation: 1490, reasoning: 1520 }
+  requiresCalculator: true
+  variants:
+    - { p: '16.0', q: '30.0', mu: '0.28675', key: '2.466378' }
+    - { p: '22.0', q: '35.0', mu: '0.40403', key: '2.377652' }
+    - { p: '12.0', q: '25.0', mu: '0.21256', key: '2.253771' }
+  stem: |
+    A sled slides at a constant velocity down a snow slope at {{p}}° to the horizontal. It then reaches a steeper slope at {{q}}°, with the same kind of snow. Calculate its acceleration on the steeper slope.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **First slope.** The velocity is constant, so the forces along the slope balance:
+
+    $$mg\sin {{p}}^\circ = \mu_k mg\cos {{p}}^\circ, \qquad \mu_k = \tan {{p}}^\circ = {{mu}}$$
+
+    **Second slope.** The coefficient is the same, but the angle isn't:
+
+    $$a = 9.80(\sin {{q}}^\circ - {{mu}}\cos {{q}}^\circ) = {{key}}\ \text{m s}^{-2}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(p, q, **k):
+        P, Q = Rational(p) * pi / 180, Rational(q) * pi / 180
+        mu = sin(P) / cos(P)
+        return {"a": N(Rational("9.8") * (sin(Q) - mu * cos(Q)), 15)}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.motion.inclined-planes.over-the-top-pulley
+  title: "One on the Slope, One Hanging"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1570 }
+  requiresCalculator: true
+  variants:
+    - { M: '5.00', t: '30.0', m: '3.00', s: '24.5', w: '29.4', T: '8.00', a: '0.6125', a4: '0.6125', key: '27.5625' }
+    - { M: '4.00', t: '25.0', m: '2.50', s: '16.57', w: '24.5', T: '6.50', a: '1.220518', a4: '1.221', key: '21.44871' }
+    - { M: '8.00', t: '20.0', m: '4.00', s: '26.81', w: '39.2', T: '12.0', a: '1.032135', a4: '1.032', key: '35.07146' }
+  stem: |
+    A cart of mass {{M}} kg is on a smooth ramp at {{t}}° to the horizontal. A light string parallel to the ramp runs from the cart over a light, smooth pulley at the top to a hanging mass of {{m}} kg. The system is released from rest, and the cart moves up the ramp.
+  parts:
+    - id: a
+      prompt: Calculate the acceleration of the cart.
+      rating: 1550
+      answer: { type: numeric, key: '{{a}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the tension in the string.
+      rating: 1570
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Two forces act along the line of motion of the whole system:
+
+    - the weight of the hanging mass, ${{m}} \times 9.80 = {{w}}$ N, forward
+    - the component of the cart's weight, ${{M}} \times 9.80 \times \sin {{t}}^\circ = {{s}}$ N, backward.
+
+    **(a)** Together they accelerate a total mass of {{T}} kg:
+
+    $$a = \frac{ {{w}} - {{s}} }{ {{T}} } = {{a}}\ \text{m s}^{-2}$$
+
+    **(b)** Take the hanging mass alone, with down as positive: ${{w}} - T = {{m}} \times {{a4}}$, so $T = {{key}}$ N.
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(M, t, m, **k):
+        a, S = symbols("a S")
+        M, m, g, th = Rational(M), Rational(m), Rational("9.8"), Rational(t) * pi / 180
+        s = solve([S - M * g * sin(th) - M * a, m * g - S - m * a], [a, S])
+        return {"a": s[a].evalf(15), "b": s[S].evalf(15)}
+
+- id: phys.motion.inclined-planes.two-sleds-one-hill
+  title: "Two Sleds on Real Snow"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1560
+  responseSkills: { reasoning: 1560, proof: 1550, clarity: 1520 }
+  stem: |
+    Two sleds have the same coefficient of kinetic friction $\mu$ with the snow, but different masses. They are released from rest side by side on a slope at an angle $\theta$, steep enough for both to slide. Ignore air resistance.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that they reach the bottom together.
+      rubric:
+        criteria:
+          - { id: normal, description: "Finds the normal force on a sled of mass m: N = mg cos θ", points: 1, dimension: reasoning }
+          - { id: net, description: "Writes the second law along the slope with friction: mg sin θ − μmg cos θ = ma", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that the mass cancels, so the acceleration depends only on g, θ and μ", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes clearly that equal accelerations from rest over the same distance take the same time", points: 1, dimension: clarity }
+  solution: |
+    Consider a sled of any mass $m$. The forces on it are its weight, the normal force and kinetic friction up the slope.
+
+    At right angles to the slope, the forces balance: $N = mg\cos\theta$. So friction is $\mu mg\cos\theta$.
+
+    Along the slope, with down as positive,
+
+    $$mg\sin\theta - \mu mg\cos\theta = ma.$$
+
+    Every term contains $m$, so divide by it:
+
+    $$a = g(\sin\theta - \mu\cos\theta)$$
+
+    The acceleration doesn't depend on the mass, and $g$, $\theta$ and $\mu$ are the same for both sleds. So they have the same acceleration. Both start from rest and travel the same distance $s$, and $s = \frac{1}{2}at^2$ gives the same time for both. They reach the bottom together.
+
+- id: phys.motion.inclined-planes.ramp-then-floor
+  title: "Off the Ramp and Across the Floor"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580 }
+  requiresCalculator: true
+  variants:
+    - { L: '3.00', t: '35.0', mu: '0.250', a: '5.621', w: '33.73', b: '2.450', key: '6.882917' }
+    - { L: '4.50', t: '28.0', mu: '0.300', a: '4.601', w: '41.41', b: '2.940', key: '7.042073' }
+    - { L: '2.40', t: '40.0', mu: '0.400', a: '6.299', w: '30.24', b: '3.920', key: '3.856726' }
+  stem: |
+    A parcel is released from rest at the top of a smooth ramp {{L}} m long, at {{t}}° to the horizontal. At the bottom it slides without a bump onto a level floor, where the coefficient of kinetic friction is {{mu}}. Calculate the distance that it slides across the floor before it stops.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **On the ramp:** $a = 9.80\sin {{t}}^\circ = {{a}}\ \text{m s}^{-2}$, so at the bottom
+
+    $$v^2 = 2 \times {{a}} \times {{L}} = {{w}}.$$
+
+    **On the floor:** friction is the net force and $N = mg$, so the parcel slows at $\mu_k g = {{mu}} \times 9.80 = {{b}}\ \text{m s}^{-2}$. It stops after
+
+    $$s = \frac{v^2}{2 \times {{b}} } = \frac{ {{w}} }{2 \times {{b}} } = {{key}}\ \text{m}.$$
+
+    Give this to 3 significant figures. There is no need to find $v$ itself.
+  verify: |
+    def answers(L, t, mu, **k):
+        g = Rational("9.8")
+        a, b = g * sin(Rational(t) * pi / 180), Rational(mu) * g
+        T = sqrt(2 * Rational(L) / a)
+        v = a * T
+        return {"a": N(v * (v / b) / 2, 15)}
+
+- id: phys.motion.inclined-planes.up-and-back-with-friction
+  title: "Slower on the Way Back"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1620
+  responseSkills: { calculation: 1600, reasoning: 1620 }
+  requiresCalculator: true
+  variants:
+    - { u: '8.00', t: '30.0', mu: '0.200', U: '6.597', D: '3.203', s: '4.850388', key: '5.573833' }
+    - { u: '6.00', t: '25.0', mu: '0.150', U: '5.474', D: '2.809', s: '3.288313', key: '4.298405' }
+    - { u: '10.0', t: '35.0', mu: '0.300', U: '8.029', D: '3.213', s: '6.227149', key: '6.325539' }
+  stem: |
+    A block is pushed up a rough slope at {{t}}° to the horizontal and leaves the hand at ${{u}}\ \text{m s}^{-1}$. The coefficient of kinetic friction is {{mu}}. The block slides up, stops and slides back.
+  parts:
+    - id: a
+      prompt: Calculate the distance that the block travels up the slope after it leaves the hand.
+      rating: 1550
+      answer: { type: numeric, key: '{{s}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the speed of the block as it returns to the point where it left the hand.
+      rating: 1620
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Friction reverses when the block does, so treat the two directions separately.
+
+    **(a)** On the way up, the component of the weight and friction both act down the slope. The block slows at
+
+    $$9.80(\sin {{t}}^\circ + {{mu}}\cos {{t}}^\circ) = {{U}}\ \text{m s}^{-2}, \qquad s = \frac{ {{u}}^2}{2 \times {{U}} } = {{s}}\ \text{m}.$$
+
+    **(b)** On the way down, friction acts up the slope. The block speeds up at
+
+    $$9.80(\sin {{t}}^\circ - {{mu}}\cos {{t}}^\circ) = {{D}}\ \text{m s}^{-2}, \qquad v = \sqrt{2 \times {{D}} \times {{s}} } = {{key}}\ \text{m s}^{-1}.$$
+
+    Give each to 3 significant figures. The block returns more slowly than it left.
+  verify: |
+    def answers(u, t, mu, **k):
+        g, th, m = Rational("9.8"), Rational(t) * pi / 180, Rational(mu)
+        up, down = g * (sin(th) + m * cos(th)), g * (sin(th) - m * cos(th))
+        s = Rational(u)**2 / (2 * up)
+        return {"a": N(s, 15), "b": N(sqrt(2 * down * s), 15)}
+
+- id: phys.motion.inclined-planes.two-accelerations-two-unknowns
+  title: "What Two Accelerations Reveal"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1650
+  responseSkills: { calculation: 1620, reasoning: 1650 }
+  requiresCalculator: true
+  variants:
+    - { p: '6.20', q: '3.40', s: '4.80', d: '1.40', ang: '29.32717', a4: '29.33', key: '0.1638576' }
+    - { p: '7.10', q: '4.50', s: '5.80', d: '1.30', ang: '36.28746', a4: '36.29', key: '0.1645703' }
+    - { p: '5.40', q: '2.20', s: '3.80', d: '1.60', ang: '22.81489', a4: '22.81', key: '0.1771232' }
+  stem: |
+    A motion sensor records a block that slides up a rough, straight slope, stops and slides back. The magnitude of its acceleration is ${{p}}\ \text{m s}^{-2}$ on the way up and ${{q}}\ \text{m s}^{-2}$ on the way down.
+  parts:
+    - id: a
+      prompt: Calculate the angle of the slope to the horizontal.
+      rating: 1640
+      answer: { type: numeric, key: '{{ang}}', sigFigs: 3, unit: '°', anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the coefficient of kinetic friction.
+      rating: 1650
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.005 }
+  solution: |
+    Friction acts with the component of the weight on the way up, and against it on the way down:
+
+    $$g\sin\theta + \mu_k g\cos\theta = {{p}}, \qquad g\sin\theta - \mu_k g\cos\theta = {{q}}$$
+
+    **(a)** Add the equations: $2g\sin\theta = {{p}} + {{q}}$, so $g\sin\theta = {{s}}$.
+
+    $$\theta = \sin^{-1}\!\left(\frac{ {{s}} }{9.80}\right) = {{ang}}^\circ$$
+
+    **(b)** Subtract the equations: $\mu_k g\cos\theta = \dfrac{ {{p}} - {{q}} }{2} = {{d}}$.
+
+    $$\mu_k = \frac{ {{d}} }{9.80\cos {{a4}}^\circ} = {{key}}$$
+
+    Give each to 3 significant figures.
+  verify: |
+    def answers(p, q, **k):
+        g, P, Q = Rational("9.8"), Rational(p), Rational(q)
+        th = asin((P + Q) / (2 * g))
+        return {"a": N(th * 180 / pi, 15), "b": N((P - Q) / (2 * g * cos(th)), 15)}
+
+- id: phys.motion.inclined-planes.range-of-hanging-masses
+  title: "Which Hanging Masses Keep It Still?"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1670
+  responseSkills: { calculation: 1630, reasoning: 1670 }
+  requiresCalculator: true
+  stem: |
+    A block of mass 10.0 kg rests on a slope at 25.0° to the horizontal. A light string parallel to the slope runs from the block over a light, smooth pulley at the top to a hanging mass $m$. The coefficient of static friction between the block and the slope is 0.300.
+  parts:
+    - id: a
+      prompt: Calculate the smallest value of $m$ for which the block stays at rest.
+      rating: 1650
+      answer: { type: numeric, key: '1.507259', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the largest value of $m$ for which the block stays at rest.
+      rating: 1660
+      answer: { type: numeric, key: '6.945106', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: Calculate the value of $m$ for which there is no friction on the block.
+      rating: 1670
+      answer: { type: numeric, key: '4.226183', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    While everything is at rest, the tension is $mg$. The component of the block's weight down the slope is $10.0g\sin 25.0^\circ = 4.226g$. The maximum static friction is $0.300 \times 10.0g\cos 25.0^\circ = 2.719g$. Keep $g$ as a factor, since it cancels.
+
+    **(a)** With a small mass, the block tends to slide **down**, so friction acts up the slope and helps the string. At the limit,
+
+    $$mg + 2.719g = 4.226g, \qquad m = 1.51\ \text{kg}.$$
+
+    **(b)** With a large mass, the block tends to slide **up**, so friction acts down the slope. At the limit,
+
+    $$mg = 4.226g + 2.719g, \qquad m = 6.95\ \text{kg}.$$
+
+    **(c)** There is no friction when the string alone balances the component of the weight: $m = 4.23$ kg. This is halfway between the two limits.
+  verify: |
+    def answers(**k):
+        th = 25 * pi / 180
+        s, f = 10 * sin(th), 3 * cos(th)
+        return {"a": N(s - f, 15), "b": N(s + f, 15), "c": N(s, 15)}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.motion.inclined-planes.quickest-roof
+  title: "The Roof That Sheds Rain Fastest"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1720
+  responseSkills: { calculation: 1690, reasoning: 1720 }
+  requiresCalculator: true
+  stem: |
+    A roof slopes down in a straight line from its ridge to a gutter, a horizontal distance of 4.00 m away. The angle $\theta$ of the roof to the horizontal can be chosen. A raindrop starts from rest at the ridge and slides down without friction.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Show that the time for the drop to reach the gutter is $t = \sqrt{\dfrac{8.00}{9.80\sin\theta\cos\theta} }$ seconds.
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: length, description: "Finds the length of the roof from the horizontal distance: 4.00/cos θ", points: 1, dimension: reasoning }
+          - { id: acceleration, description: "Uses the acceleration g sin θ along the roof", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines them in s = ½at² to reach the given result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the shortest possible time.
+      rating: 1720
+      answer: { type: numeric, key: '1.277753', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.003 }
+    - id: c
+      prompt: Calculate the angle that gives this time.
+      rating: 1710
+      answer: { type: numeric, key: '45', sigFigs: 3, unit: '°', anyUnit: true, tolerance: 0.01 }
+  solution: |
+    **(a)** The roof is the hypotenuse of a right-angled triangle with a base of 4.00 m, so its length is $s = \dfrac{4.00}{\cos\theta}$. It is smooth, so the drop has an acceleration of $g\sin\theta$ along it. From rest, $s = \frac{1}{2}at^2$:
+
+    $$\frac{4.00}{\cos\theta} = \tfrac{1}{2} \times 9.80\sin\theta \times t^2$$
+
+    $$t^2 = \frac{8.00}{9.80\sin\theta\cos\theta}, \qquad t = \sqrt{\frac{8.00}{9.80\sin\theta\cos\theta} }$$
+
+    **(b)** Graph $t$ against $\theta$ for angles between $0^\circ$ and $90^\circ$ on a calculator. The lowest point gives $t = 1.28$ s.
+
+    **(c)** It is at $\theta = 45.0^\circ$.
+
+    A flatter roof is shorter, but the drop hardly accelerates. A steeper roof gives a larger acceleration, but it is longer.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        f = sin(x) * cos(x)
+        best = pi / 4
+        assert simplify(diff(f, x).subs(x, best)) == 0 and simplify(diff(f, x, 2).subs(x, best)) < 0
+        return {"b": N(sqrt(8 / (Rational("9.8") * f.subs(x, best))), 15), "c": 45}
+
+- id: phys.motion.inclined-planes.wedge-that-accelerates
+  title: "A Block That Won't Slide Down"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1750
+  responseSkills: { calculation: 1720, reasoning: 1750 }
+  requiresCalculator: true
+  stem: |
+    A block of mass 2.00 kg is on the smooth sloping face of a wedge, which is at 25.0° to the horizontal. When the wedge is pushed along a level floor with just the right acceleration, the block stays at the same place on the wedge.
+  parts:
+    - id: a
+      prompt: Calculate this acceleration.
+      answer: { type: numeric, key: '4.569815', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the normal force of the wedge on the block.
+      rating: 1730
+      answer: { type: numeric, key: '21.62621', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The block moves with the wedge, so its acceleration is **horizontal**. Here it is best to use horizontal and vertical directions, not directions along the slope.
+
+    Only two forces act on the block: its weight, and the normal force $N$ at right angles to the slope. The normal force is $25.0^\circ$ from the vertical, so its components are $N\cos 25.0^\circ$ up and $N\sin 25.0^\circ$ horizontally.
+
+    **(b)** The block has no vertical acceleration, so the vertical forces balance:
+
+    $$N\cos 25.0^\circ = 2.00 \times 9.80, \qquad N = \frac{19.6}{\cos 25.0^\circ} = 21.6\ \text{N}$$
+
+    This is *more* than the weight. The usual $N = mg\cos\theta$ is true only when there is no acceleration at right angles to the slope.
+
+    **(a)** The horizontal component of the normal force gives the block its acceleration:
+
+    $$2.00a = 21.63\sin 25.0^\circ, \qquad a = 4.57\ \text{m s}^{-2}$$
+
+    In symbols, $a = g\tan\theta$, which doesn't depend on the mass.
+  verify: |
+    def answers(**k):
+        n, a = symbols("n a")
+        th = 25 * pi / 180
+        s = solve([n * cos(th) - 2 * Rational("9.8"), n * sin(th) - 2 * a], [n, a])
+        return {"a": s[a].evalf(15), "b": s[n].evalf(15)}
+
+- id: phys.motion.inclined-planes.wires-in-a-circle
+  title: "Every Wire Takes the Same Time"
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Smooth slopes"
+  rating: 1780
+  responseSkills: { calculation: 1700, proof: 1780, reasoning: 1770 }
+  requiresCalculator: true
+  stem: |
+    Smooth, straight wires run from the highest point $T$ of a vertical circle of radius $R$ to different points on the circle. A bead is released from rest at $T$ on each wire. You may use the fact that the angle in a semicircle is a right angle.
+
+    ```diagram
+    view: [-1.5, 1.5, -1.4, 1.45]
+    width: 280
+    points: { T: [0, 1], B: [0, -1], P: [0.94, -0.34], Q: [-0.87, 0.5] }
+    alt: A circle with its highest point T and lowest point B. Wires run from T to B, from T to P on the right and from T to Q on the left.
+    draw:
+      - { type: circle, center: [0, 0], radius: 1 }
+      - { type: segment, from: T, to: B, dashed: true }
+      - { type: segment, from: T, to: P, color: accent }
+      - { type: segment, from: T, to: Q, color: accent }
+      - { type: point, at: T, label: 'T', pos: n }
+      - { type: point, at: B, label: 'B', pos: s }
+      - { type: point, at: P, label: 'P', pos: e }
+      - { type: point, at: Q, label: 'Q', pos: w }
+    ```
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that all of the beads reach the circle at the same time.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: angle, description: "Introduces an angle for a general wire, e.g. φ between the wire and the vertical diameter", points: 1, dimension: proof }
+          - { id: length, description: "Uses the right angle at the end of the wire to find its length, e.g. 2R cos φ", points: 1, dimension: reasoning }
+          - { id: acceleration, description: "Finds the acceleration along the wire, e.g. g cos φ", points: 1, dimension: reasoning }
+          - { id: time, description: "Uses s = ½at² to relate the length, the acceleration and the time", points: 1, dimension: reasoning }
+          - { id: complete, description: "Shows that the angle cancels, so the time is the same for every wire", points: 1, dimension: proof }
+    - id: b
+      prompt: Calculate this time for a circle of radius 1.50 m.
+      rating: 1640
+      answer: { type: numeric, key: '0.7824608', sigFigs: 3, unit: s, anyUnit: true }
+  solution: |
+    **(a)** Let $B$ be the lowest point of the circle, so $TB$ is a vertical diameter of length $2R$. Take any wire $TP$, and let it be at an angle $\varphi$ to the vertical $TB$.
+
+    **Length.** $TB$ is a diameter and $P$ is on the circle, so the angle $TPB$ is a right angle. In the triangle $TPB$, the hypotenuse is $TB = 2R$, so
+
+    $$TP = 2R\cos\varphi.$$
+
+    **Acceleration.** The weight of the bead is vertical, at an angle $\varphi$ to the wire. The wire is smooth, so the only force along it is the component of the weight, $mg\cos\varphi$. The acceleration is $g\cos\varphi$.
+
+    **Time.** From rest, $s = \frac{1}{2}at^2$:
+
+    $$2R\cos\varphi = \tfrac{1}{2}g\cos\varphi \times t^2$$
+
+    The factor $\cos\varphi$ cancels:
+
+    $$t = \sqrt{\frac{4R}{g} }$$
+
+    This doesn't depend on $\varphi$, so it is the same for every wire. All of the beads reach the circle at the same time. A steeper wire gives a larger acceleration, but it is longer by exactly the same factor.
+
+    **(b)** $t = \sqrt{\dfrac{4 \times 1.50}{9.80} } = 0.782$ s
+  verify: |
+    def answers(**k):
+        # Two different wires, measured from coordinates on the circle.
+        R, g = Rational(3, 2), Rational("9.8")
+        times = []
+        for phi in (pi / 7, pi / 3):
+            P = Matrix([R * sin(2 * phi), -R * cos(2 * phi)])
+            wire = P - Matrix([0, R])
+            L = N(wire.norm(), 20)
+            a = N(-g * wire[1] / wire.norm(), 20)
+            times.append(sqrt(2 * L / a))
+        assert abs(times[0] - times[1]) < 1e-12
+        return {"b": times[0]}
