@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 03:24
+Claim: 2026-12-22 03:26
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -11,7 +11,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `meth.exponentials.index-laws` | 15 | written |
 | `meth.exponentials.exponential-graphs` | 15 | written |
 | `meth.exponentials.exponential-equations` | 15 | tutorial |
-| `meth.exponentials.exponential-models` | 15 | todo |
+| `meth.exponentials.exponential-models` | 15 | tutorial |
 | `meth.sequences.arithmetic` | 15 | todo |
 | `meth.sequences.arithmetic-series` | 15 | todo |
 | `meth.sequences.geometric` | 15 | todo |
