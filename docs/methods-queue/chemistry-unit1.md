@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 19:54 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -38,8 +38,8 @@ Then, once every skill above is written or skipped:
 | Properties and structure of atoms: Section Challenge | written |
 | Properties and structure of materials: section quiz | written |
 | Properties and structure of materials: Section Challenge | written |
-| Chemical reactions: reactants, products and energy change: section quiz | todo |
-| Chemical reactions: reactants, products and energy change: Section Challenge | todo |
+| Chemical reactions: reactants, products and energy change: section quiz | written |
+| Chemical reactions: reactants, products and energy change: Section Challenge | written |
 | Unit 1 quiz | todo |
 
 ## Needs the Owner
@@ -58,3 +58,10 @@ Then, once every skill above is written or skipped:
 - `chem.materials.naming-hydrocarbons`: *cis* and *trans* forms are left out, so but-2-ene counts as one compound. Structures are typed as condensed formulas, because the app has no way to draw one. Confirm both.
 - `chem.materials.hydrocarbon-reactions` (`cutting-the-double-bond`, `one-flash-of-light`): ozone cutting a double bond, and the steps of a substitution reaction. Each is explained in the question. Decide whether to keep them.
 - `chem.materials.hydrocarbon-reactions`: it needs balanced equations, but `chem.reactions.equations` comes later in the map. Its tutorial links there. Decide whether to make equations a suggested prerequisite.
+- `chem.reactions.enthalpy`: the checker marks a value typed with a plus sign ("+181 kJ") wrong, with the message "Give the answer to 3 significant figures". Chemists write the sign of a positive ΔH, so no question here has a positive ΔH as an auto-marked answer. Decide whether to accept the sign: Units 2 to 4 need positive values too.
+- `chem.reactions.enthalpy`: ΔH is in kJ for the moles in the equation as written, not kJ mol⁻¹. Heat and amount comes before the mole (`chem.reactions.mole`) in the map, so the tutorial explains a mole in one line. Confirm both, or make the mole a prerequisite.
+- `chem.reactions.enthalpy` (`broken-minus-formed`, `strongest-bond-best-fuel`, `reaction-nobody-can-measure`): ΔH from bond energies, and one ΔH from two others by conservation of energy, with the data given. The syllabus asks only for the explanation. Decide whether to keep them.
+- `chem.reactions.fuels`: calls the fuel petrol, as WA does, not gasoline. Confirm.
+- `chem.reactions.fuels` (`how-long-to-repay`, `wood-instead-of-coal`): the emission figures are rounded typical values, not from one source. Confirm that this is enough.
+- `chem.reactions.mass-stoichiometry` (`best-antacid-tablet`): needs equations for acids with bases and carbonates, which are taught in 2.2. Decide whether to give them.
+- `chem.atoms.ch.helium-that-thinks-it-is-hydrogen`, `chem.atoms.ch.x-rays-put-the-table-in-order` and `chem.materials.ch.why-magnesium-gives-two`: muons, X-rays from inner electrons, and adding up the energies of forming an ionic solid. Each is explained in the question, but none is in the syllabus. Decide whether to keep them.
