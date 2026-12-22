@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-22 11:09 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -29,9 +29,9 @@ Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| The logarithmic function: section quiz | todo |
-| The logarithmic function: Section Challenge | todo |
-| Continuous random variables and the normal distribution: section quiz | todo |
+| The logarithmic function: section quiz | written |
+| The logarithmic function: Section Challenge | written |
+| Continuous random variables and the normal distribution: section quiz | written |
 | Continuous random variables and the normal distribution: Section Challenge | todo |
 | Interval estimates for proportions: section quiz | todo |
 | Interval estimates for proportions: Section Challenge | todo |
