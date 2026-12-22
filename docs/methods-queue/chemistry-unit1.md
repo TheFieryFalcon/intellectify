@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-22 18:51 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -24,7 +24,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.materials.percentage-composition` | 10 | written |
 | `chem.materials.naming-hydrocarbons` | 15 | written |
 | `chem.materials.hydrocarbon-reactions` | 15 | written |
-| `chem.reactions.equations` | 15 | tutorial |
+| `chem.reactions.equations` | 15 | written |
 | `chem.reactions.enthalpy` | 15 | todo |
 | `chem.reactions.fuels` | 10 | todo |
 | `chem.reactions.mole` | 15 | todo |
@@ -50,3 +50,11 @@ Then, once every skill above is written or skipped:
 - `chem.atoms.isotopes` (`how-identical-are-they`): shows that isotopes can react at different speeds, with the data given, although the syllabus says that their chemical properties are the same. Decide whether to keep it.
 - `chem.atoms.relative-atomic-mass`: the tutorial describes a mass spectrometer that separates ions with a magnetic field. The rubrics accept other ways of separating by mass-to-charge ratio. Confirm that this is the kind to teach.
 - `chem.materials.mixtures` (`boils-like-a-pure-liquid`, `two-stage-column`): a mixture that boils at one temperature, and repeated distillation as a ratio. Each idea is explained in the question. Decide whether to keep them.
+- `chem.materials.ionic-formulas`: students are expected to know 13 polyatomic ions by heart (the table in the tutorial). Confirm the list against what the exam expects.
+- `chem.materials.ionic-bonding` (`a-solid-that-conducts`): silver iodide conducts as a solid, with the experiment given. It is an exception to the rule in the syllabus. Decide whether to keep it.
+- `chem.materials.metallic-bonding`: the tutorial and rubrics describe cations and delocalized electrons, as `docs/science-questions.md` does, but the curriculum summary says "metal atoms and delocalized electrons". Confirm that cations is the wording to require.
+- `chem.materials.metallic-bonding` (`atoms-that-get-in-the-way`) and `chem.materials.bonding-properties` (`teeth-of-a-drill`): mixtures of metals and composites, with the data given. The syllabus names neither. Decide whether to keep them.
+- `chem.materials.covalent-networks` (`diamonds-with-other-atoms`) and `chem.materials.bonding-properties` (`silicon-when-hot`): how semiconductors conduct, without the term. Decide whether to keep them.
+- `chem.materials.naming-hydrocarbons`: *cis* and *trans* forms are left out, so but-2-ene counts as one compound. Structures are typed as condensed formulas, because the app has no way to draw one. Confirm both.
+- `chem.materials.hydrocarbon-reactions` (`cutting-the-double-bond`, `one-flash-of-light`): ozone cutting a double bond, and the steps of a substitution reaction. Each is explained in the question. Decide whether to keep them.
+- `chem.materials.hydrocarbon-reactions`: it needs balanced equations, but `chem.reactions.equations` comes later in the map. Its tutorial links there. Decide whether to make equations a suggested prerequisite.
