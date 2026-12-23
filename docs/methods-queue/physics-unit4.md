@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 11:46
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -36,9 +36,9 @@ Then, once every skill above is written or skipped:
 | Electromagnetism: Section Challenge | written |
 | Particle accelerators and mass-energy: section quiz | written |
 | Particle accelerators and mass-energy: Section Challenge | written |
-| Quantum theory and cosmology: section quiz | todo |
+| Quantum theory and cosmology: section quiz | written |
 | Quantum theory and cosmology: Section Challenge | written |
-| Unit 4 quiz | todo |
+| Unit 4 quiz | written |
 
 ## Needs the Owner
 
