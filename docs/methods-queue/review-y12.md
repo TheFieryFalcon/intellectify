@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 07:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -23,6 +23,10 @@ Claim: 2026-12-23 07:40 UTC
 | `meth.logarithms.log-laws` | 2026-12-23 06:41 | 27 and the tutorial | 0 |
 | `meth.integrals.fundamental-theorem` | 2026-12-23 06:41 | 40 and the tutorial | 3: the solution of `function-in-two-pieces` had integrands without brackets in two variants; the solution of `formula-for-an-area-function` repeated the same expression in one variant; the tutorial's proof didn't say that it needs a graph with no breaks, or that a strip to the left of x works too |
 | `meth.logarithms.log-scales` | 2026-12-23 06:41 | 12 and the tutorial | 0 |
+| `meth.logarithms.log-equations` | 2026-12-23 07:41 | 26 and the tutorial | 0 |
+| `meth.logarithms.natural-log` | 2026-12-23 07:41 | 13 of 14 and the tutorial | 0. `ln-of-a-power-of-e` isn't counted: its key was seen before it was solved, though no error was found in it |
+| `meth.logarithms.log-models` | 2026-12-23 07:41 | 17 and the tutorial | 1: `two-doses` asked when the amount falls to 30 mg "for the last time", but it does so only once (its answer wasn't wrong) |
+| `meth.logarithms.log-graphs` | 2026-12-23 07:41 | 18 and the tutorial | 2: `reflected-point` asked for any point that must be on the graph, so right answers such as (49, 8) were marked wrong, and it now asks for the image of the given point; `where-two-logarithms-cross` said "1 units up" in one variant |
 
 ## Needs the Owner
 
@@ -38,3 +42,6 @@ Claim: 2026-12-23 07:40 UTC
 - The 4 skills logged on 2026-12-23 at 05:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch file kept final answers and key steps, not full working. The decision above covers them too.
 - `meth.integrals.definite-integrals` (`function-over-itself-and-its-reflection`, 1770): adding an integral to its reflection is a well-known competition trick. It was left alone because the integrand shows both x and its reflection. Decide whether to keep it.
 - The 4 skills logged on 2026-12-23 at 06:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- `meth.logarithms.log-models` (`one-heavy-coin`, 1740): finding a heavy coin with a balance is a well-known puzzle. It was left alone because part (b) points to counting the results. Decide whether to keep it.
+- `meth.logarithms.log-models` (`small-town-overtakes`, 1420) and `meth.exponentials.exponential-models` (`two-species-cross`, 1410): both ask when two populations are equal. The Year 12 one is meant to be solved with logarithms, but a calculator does both the same way. Decide whether to keep both.
+- The 4 skills logged on 2026-12-23 at 07:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
