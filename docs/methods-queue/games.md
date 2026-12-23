@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-23 20:45
+Claim: 2026-12-23 21:52
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
