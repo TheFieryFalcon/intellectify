@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:53 UTC
+Claim: 2026-12-23 01:57 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,8 +15,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.acids.bronsted-lowry` | 15 | written |
 | `chem.acids.acid-strength` | 15 | written |
 | `chem.acids.hydrolysis` | 25 | written |
-| `chem.acids.buffers` | 25 | tutorial |
-| `chem.acids.ph-calculations` | 25 | todo |
+| `chem.acids.buffers` | 25 | written |
+| `chem.acids.ph-calculations` | 25 | tutorial |
 | `chem.acids.indicators` | 15 | todo |
 | `chem.acids.titrations` | 40 | todo |
 | `chem.redox.oxidation-numbers` | 15 | todo |
@@ -54,3 +54,5 @@ Then, once every skill above is written or skipped:
 - `chem.acids.hydrolysis`: acidic solutions of aluminum and iron(III) salts are taught, with the ion written as [Al(H₂O)₆]³⁺, and used in `fire-foam`. Confirm that the exam expects them.
 - `chem.acids.hydrolysis` (`how-many-ions-react`, `both-ions-react`, `an-unknown-soap`, `counting-charges`): a constant for hydrolysis, salts in which both ions react, and equations for charge and atoms in a solution, each explained in the question. Decide whether to keep them.
 - `chem.acids.buffers`: [H₃O⁺] in a buffer is calculated from *Ka* and the ratio of the two parts (`how-slight-is-slight`, `ten-times-the-buffer`, `equal-is-best`, `lungs-help-the-blood`), with *Ka* given and no logarithms. The summary asks for explanations. Decide whether these calculations belong in the course.
+- `chem.acids.ph-calculations`: a pH is given to 3 significant figures like every other answer, except in `how-many-decimals`, where it has as many decimal places as the concentration has significant figures. Confirm the two rules together.
+- `chem.acids.ph-calculations` (`warm-pure-water`, `same-base-warmer`, `almost-no-base`, `heavy-water`, `second-proton-of-sulfuric`): *Kw* at other temperatures, very dilute base, heavy water and the second step of sulfuric acid, with the data given. `almost-no-base` and `second-proton-of-sulfuric` need a quadratic. Decide whether to keep them.
