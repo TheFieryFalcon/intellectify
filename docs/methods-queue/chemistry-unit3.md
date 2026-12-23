@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:05 UTC
+Claim: 2026-12-23 06:12 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -33,8 +33,8 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Chemical equilibrium systems: section quiz | written |
 | Chemical equilibrium systems: Section Challenge | written |
-| Acids and bases: section quiz | todo |
-| Acids and bases: Section Challenge | todo |
+| Acids and bases: section quiz | written |
+| Acids and bases: Section Challenge | written |
 | Oxidation and reduction: section quiz | todo |
 | Oxidation and reduction: Section Challenge | todo |
 | Unit 3 quiz | todo |
