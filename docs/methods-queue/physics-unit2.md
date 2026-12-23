@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:13 UTC
+Claim: 2026-12-23 01:19 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -32,8 +32,8 @@ Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| Waves: section quiz | todo |
-| Waves: Section Challenge | todo |
+| Waves: section quiz | written |
+| Waves: Section Challenge | written |
 | Ionizing radiation and nuclear reactions: section quiz | todo |
 | Ionizing radiation and nuclear reactions: Section Challenge | todo |
 | Electrical forces and energy: section quiz | todo |

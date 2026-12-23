@@ -1,0 +1,471 @@
+# Section quiz pool: Ionizing radiation and nuclear reactions (2.2). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.nuclear.sq.who-feels-the-strong-force
+  title: "Who Feels the Strong Nuclear Force?"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.nucleus }
+  subsection: "The strong nuclear force"
+  rating: 1120
+  responseSkills: { precision: 1120 }
+  stem: |
+    Between which particles in a nucleus does the strong nuclear force act?
+  parts:
+    - id: a
+      options:
+        - { id: all, text: 'Between any two nucleons that are close together' }
+        - { id: pn, text: 'Only between a proton and a neutron' }
+        - { id: pp, text: 'Only between two protons' }
+        - { id: far, text: 'Between any two nucleons, however far apart they are' }
+      answer: { type: mcq, key: all }
+  solution: |
+    The strong nuclear force doesn't depend on charge. It attracts protons to protons, neutrons to neutrons, and protons to neutrons. But it has a very short range, so it acts only between **nucleons that are close together**.
+
+- id: phys.nuclear.sq.percentage-after-n-half-lives
+  title: "What Percentage Is Left?"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1130
+  responseSkills: { calculation: 1130 }
+  requiresCalculator: true
+  variants:
+    - { n: five, N: 5, key: '3.125', r: '3.13' }
+    - { n: four, N: 4, key: '6.25', r: '6.25' }
+    - { n: three, N: 3, key: '12.5', r: '12.5' }
+  stem: |
+    A sample contains a radionuclide. Calculate the percentage of its nuclei that are left after {{n}} half-lives.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true }
+  solution: |
+    The number of nuclei is halved {{n}} times:
+
+    $$\left(\tfrac{1}{2}\right)^{ {{N}} } \times 100\% = {{r}}\%$$
+  verify: |
+    def answers(N, **k):
+        left = Integer(100)
+        for _ in range(N):
+            left = left/2
+        return {"a": left}
+
+- id: phys.nuclear.sq.energy-from-the-dose
+  title: "From Dose Back to Energy"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Absorbed dose"
+  rating: 1150
+  responseSkills: { calculation: 1140 }
+  requiresCalculator: true
+  variants:
+    - { d: '2.50', m: '4.00', x: 'leg', key: '0.0100' }
+    - { d: '0.800', m: '70.0', x: 'body', key: '0.0560' }
+    - { d: '3.20', m: '1.50', x: 'liver', key: '0.00480' }
+  stem: |
+    A patient's {{x}} has a mass of {{m}} kg and receives an absorbed dose of {{d}} mGy. Calculate the energy that it absorbs.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true }
+  solution: |
+    The absorbed dose is the energy for each kilogram, so
+
+    $$E = \text{absorbed dose} \times m = {{d}} \times 10^{-3} \times {{m}} = {{key}}\ \text{J}.$$
+  verify: |
+    def answers(d, m, **k):
+        E = symbols("E")
+        return {"a": solve(E/Rational(m) - Rational(d)/1000, E)[0]}
+
+- id: phys.nuclear.sq.mass-after-a-release
+  title: "What Happens to the Mass?"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.binding-energy }
+  subsection: "Energy released in a reaction"
+  rating: 1140
+  responseSkills: { reasoning: 1140 }
+  stem: |
+    A nuclear reaction releases energy. How does the total mass of the products compare with the total mass of the starting particles?
+  parts:
+    - id: a
+      options:
+        - { id: less, text: 'It is slightly less' }
+        - { id: same, text: 'It is exactly the same' }
+        - { id: more, text: 'It is slightly more' }
+        - { id: fewer, text: 'It is less, because some nucleons have disappeared' }
+      answer: { type: mcq, key: less }
+  solution: |
+    Energy has mass, $E = mc^2$. When energy leaves, the mass falls, so the products have **slightly less** mass. The number of nucleons is the same as before. They are only bound more tightly.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.nuclear.sq.after-several-decays
+  title: "After Several Decays in a Row"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.decay }
+  subsection: "Completing decay equations"
+  rating: 1290
+  responseSkills: { calculation: 1280, reasoning: 1290 }
+  variants:
+    - { x: 'Th', a: 232, z: 90, n: 'one alpha particle and then two beta minus particles', p: 1, q: 2, s: '2', key: 228, w: 90 }
+    - { x: 'U', a: 238, z: 92, n: 'one alpha particle, then two beta minus particles, and then another alpha particle', p: 2, q: 2, s: '2 \times 2', key: 230, w: 90 }
+    - { x: 'Np', a: 237, z: 93, n: 'one alpha particle and then one beta minus particle', p: 1, q: 1, s: '2', key: 233, w: 92 }
+  stem: |
+    A nucleus of $\ce{^{ {{a}} }_{ {{z}} }{{x}}}$ gives out {{n}}. For the nucleus that is left, find:
+  parts:
+    - id: a
+      prompt: its mass number
+      rating: 1270
+      answer: { type: numeric, key: '{{key}}' }
+    - id: b
+      prompt: its atomic number
+      rating: 1290
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    Each alpha particle takes away 4 nucleons, 2 of them protons. Each beta minus particle takes away no nucleons, but a neutron has turned into a proton, so the atomic number goes *up* by 1.
+
+    **(a)** The number of alpha particles is {{p}}, so $A = {{a}} - {{p}} \times 4 = {{key}}$.
+
+    **(b)** $Z = {{z}} - {{p}} \times 2 + {{q}} \times 1 = {{w}}$
+  verify: |
+    def answers(a, z, p, q, **k):
+        A, Z = a, z
+        for _ in range(p):
+            A, Z = A - 4, Z - 2
+        for _ in range(q):
+            A, Z = A, Z + 1
+        return {"a": A, "b": Z}
+
+- id: phys.nuclear.sq.identify-from-two-tests
+  title: "Identified by Two Tests"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.radiation-properties }
+  subsection: "Penetration"
+  rating: 1270
+  responseSkills: { reasoning: 1270 }
+  stem: |
+    The radiation from a source passes easily through a sheet of paper, but 5 mm of aluminum stops all of it. Between two charged plates, it bends toward the positive plate. What does the source give out?
+  parts:
+    - id: a
+      options:
+        - { id: bm, text: 'Beta minus particles' }
+        - { id: bp, text: 'Positrons' }
+        - { id: al, text: 'Alpha particles' }
+        - { id: ga, text: 'Gamma rays' }
+      answer: { type: mcq, key: bm }
+  solution: |
+    - Paper doesn't stop it, so it isn't alpha radiation.
+    - Aluminum stops it, so it isn't gamma radiation, which would pass through.
+    - It is attracted to the positive plate, so its charge is negative. Positrons would bend the other way.
+
+    The source gives out **beta minus particles**.
+
+- id: phys.nuclear.sq.alpha-dose-to-the-lungs
+  title: "Dose Equivalent From Alpha Particles"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Dose equivalent"
+  rating: 1300
+  responseSkills: { calculation: 1300 }
+  requiresCalculator: true
+  variants:
+    - { E: '3.60', m: '1.20', d: '3.00', key: '0.0600' }
+    - { E: '0.840', m: '0.350', d: '2.40', key: '0.0480' }
+    - { E: '5.10', m: '2.50', d: '2.04', key: '0.0408' }
+  stem: |
+    A person breathes in dust that gives out alpha particles. Lung tissue with a mass of {{m}} kg absorbs {{E}} mJ from them. Alpha particles have a quality factor of 20. Calculate the dose equivalent for this tissue.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Sv, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    $$\text{absorbed dose} = \frac{E}{m} = \frac{ {{E}} \times 10^{-3} }{ {{m}} } = {{d}} \times 10^{-3}\ \text{Gy}$$
+
+    $$\text{dose equivalent} = {{d}} \times 10^{-3} \times 20 = {{key}}\ \text{Sv}$$
+  verify: |
+    def answers(E, m, **k):
+        # Gamma rays would need 20 times the energy to do the same harm.
+        return {"a": 20*Rational(E)/1000/Rational(m)}
+
+- id: phys.nuclear.sq.kilograms-to-mev
+  title: "From a Loss of Mass to MeV"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.binding-energy }
+  subsection: "Energy released in a reaction"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  requiresCalculator: true
+  variants:
+    - { m: '3.10', e: '2.790', key: '17.4375', r: '17.4' }
+    - { m: '5.40', e: '4.860', key: '30.375', r: '30.4' }
+    - { m: '2.05', e: '1.845', key: '11.53125', r: '11.5' }
+  stem: |
+    In a nuclear reaction, the total mass of the particles falls by ${{m}} \times 10^{-29}$ kg. Calculate the energy released, in MeV.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    $$E = mc^2 = {{m}} \times 10^{-29} \times (3.00 \times 10^8)^2 = {{e}} \times 10^{-12}\ \text{J}$$
+
+    One MeV is $1.60 \times 10^{-13}$ J:
+
+    $$\frac{ {{e}} \times 10^{-12} }{1.60 \times 10^{-13}} = {{r}}\ \text{MeV}$$
+  verify: |
+    def answers(m, **k):
+        ten = Rational(10)
+        joules = Rational(m)*ten**-29*(3*ten**8)**2
+        return {"a": joules/(Rational("1.6")*ten**-19)/ten**6}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.nuclear.sq.predict-the-activity
+  title: "Two Readings, Then a Prediction"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1440
+  responseSkills: { calculation: 1440 }
+  requiresCalculator: true
+  variants:
+    - { a: '4800', b: '1200', t: '10.0', q: 'a quarter', n: two, h: '5.00', u: '17.0', x: '3.40', key: '454.7150', r: '455' }
+    - { a: '6400', b: '800', t: '12.0', q: 'an eighth', n: three, h: '4.00', u: '18.0', x: '4.50', key: '282.8427', r: '283' }
+    - { a: '900', b: '225', t: '7.00', q: 'a quarter', n: two, h: '3.50', u: '12.0', x: '3.429', key: '83.58718', r: '83.6' }
+  stem: |
+    The activity of a sample is {{a}} Bq at the start of an experiment and {{b}} Bq after {{t}} hours. Calculate its activity {{u}} hours after the start.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Bq, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The activity has fallen to {{q}} of its starting value, which takes {{n}} half-lives. So the half-life is {{h}} h.
+
+    After {{u}} h, the number of half-lives is $n = \dfrac{ {{u}} }{ {{h}} } = {{x}}$:
+
+    $$A = A_0\left(\tfrac{1}{2}\right)^n = {{a}} \times \left(\tfrac{1}{2}\right)^{ {{x}} } = {{r}}\ \text{Bq}$$
+  verify: |
+    def answers(a, b, t, u, **k):
+        # The same fraction is lost in equal times.
+        return {"a": N(Rational(a)*(Rational(b)/Rational(a))**(Rational(u)/Rational(t)), 15)}
+
+- id: phys.nuclear.sq.used-fuel
+  title: "More Dangerous After Use Than Before"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.fission, secondary: [phys.nuclear.half-life] }
+  subsection: "Fission equations"
+  rating: 1470
+  responseSkills: { reasoning: 1470, precision: 1450, synthesis: 1460 }
+  stem: |
+    A new fuel rod for a reactor contains uranium and can be held safely in gloved hands. After a few years in the reactor, the same rod would give a person a deadly dose within minutes, and it has to be stored under water.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain this difference.
+      rubric:
+        criteria:
+          - { id: new, description: "Explains that uranium has a very long half-life, so few of its nuclei decay in each second (and its alpha particles are stopped by gloves or skin)", points: 1, dimension: reasoning }
+          - { id: parts, description: "Says that fission in the reactor has turned some of the uranium into smaller nuclei", points: 1, dimension: precision }
+          - { id: neutrons, description: "Explains why these are radioactive: they keep the high ratio of neutrons to protons of uranium, which is too high for their size, so they decay by beta minus decay", points: 1, dimension: reasoning }
+          - { id: short, description: "Concludes that many of them have short half-lives, so the activity is enormous, and they also give out penetrating gamma rays", points: 1, dimension: synthesis }
+  solution: |
+    **New fuel.** Uranium has a half-life of hundreds of millions of years or more. So only a tiny fraction of its nuclei decay in each second, and its activity is low. It gives out mainly alpha particles, which gloves or skin can stop.
+
+    **Used fuel.** In the reactor, many uranium-235 nuclei have split into **smaller nuclei**. A heavy nucleus has many more neutrons than protons, and its two parts keep this high ratio. For nuclei of their size, it is far too high, so they are **unstable** and decay by beta minus decay, often several times in a row.
+
+    Many of these nuclei have **short half-lives**, from seconds to years, so a large fraction of them decay in each second. The activity is millions of times that of the new fuel. They also give out gamma rays, which pass through gloves and skin. A few meters of water absorb this radiation and carry away the heat.
+
+- id: phys.nuclear.sq.fusion-for-one-household
+  title: "Fusion Fuel for One Household"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.fusion }
+  subsection: "Energy from fusion"
+  rating: 1480
+  responseSkills: { calculation: 1480 }
+  requiresCalculator: true
+  variants:
+    - { E: '2.10', f: '40.0', T: '5.250', n: '1.864', key: '0.1556729', r: '0.156' }
+    - { E: '2.80', f: '35.0', T: '8.000', n: '2.841', key: '0.2372159', r: '0.237' }
+    - { E: '1.60', f: '45.0', T: '3.556', n: '1.263', key: '0.1054293', r: '0.105' }
+  stem: |
+    A household uses ${{E}} \times 10^{10}$ J of electrical energy in a year. In a fusion power station, {{f}}% of the energy released would become electrical energy. Each fusion of a hydrogen-2 nucleus with a hydrogen-3 nucleus releases 17.6 MeV, and the two nuclei have a total mass of $8.35 \times 10^{-27}$ kg. Calculate the mass of fuel needed for this household for one year, in grams.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: g, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The fusion has to release
+
+    $$\frac{ {{E}} \times 10^{10} }{ {{f}} \div 100 } = {{T}} \times 10^{10}\ \text{J}.$$
+
+    One fusion releases $17.6 \times 1.60 \times 10^{-13} = 2.816 \times 10^{-12}$ J, so the number of fusions is
+
+    $$\frac{ {{T}} \times 10^{10} }{2.816 \times 10^{-12}} = {{n}} \times 10^{22}.$$
+
+    The mass of the fuel is
+
+    $${{n}} \times 10^{22} \times 8.35 \times 10^{-27} = \frac{ {{r}} }{1000}\ \text{kg} = {{r}}\ \text{g}.$$
+  verify: |
+    def answers(E, f, **k):
+        ten = Rational(10)
+        per_kg = Rational("17.6")*ten**6*Rational("1.6")*ten**-19/(Rational("8.35")*ten**-27)
+        return {"a": Rational(E)*ten**10*100/Rational(f)/per_kg*1000}
+
+- id: phys.nuclear.sq.up-quarks-before-and-after
+  title: "Up Quarks Before and After"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.quarks }
+  subsection: "Beta plus decay"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { x: 'carbon-11', s: '^{11}_{6}C', z: 6, n: 5, key: 17, w: 16 }
+    - { x: 'fluorine-18', s: '^{18}_{9}F', z: 9, n: 9, key: 27, w: 26 }
+    - { x: 'sodium-22', s: '^{22}_{11}Na', z: 11, n: 11, key: 33, w: 32 }
+  stem: |
+    A nucleus of {{x}}, $\ce{ {{s}} }$, decays by beta plus decay.
+  parts:
+    - id: a
+      prompt: Find the number of up quarks in the nucleus before the decay.
+      rating: 1400
+      answer: { type: numeric, key: '{{key}}' }
+    - id: b
+      prompt: Find the number of up quarks in the nucleus after the decay.
+      rating: 1420
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    A proton is uud, with 2 up quarks. A neutron is udd, with 1.
+
+    **(a)** The nucleus has {{z}} protons and {{n}} neutrons:
+
+    $$2 \times {{z}} + {{n}} = {{key}}$$
+
+    **(b)** In beta plus decay, one proton (uud) becomes a neutron (udd). One up quark changes into a down quark, so **{{w}}** up quarks are left.
+  verify: |
+    def answers(z, n, **k):
+        ups = lambda p, m: 2*p + m
+        return {"a": ups(z, n), "b": ups(z - 1, n + 1)}
+
+- id: phys.nuclear.sq.no-helium-two
+  title: "Why Is There No Helium-2?"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.nucleus }
+  subsection: "Nuclear stability"
+  rating: 1460
+  responseSkills: { reasoning: 1460, precision: 1440 }
+  stem: |
+    Helium-3 and helium-4 are stable. But two protons without any neutrons never stay together: there is no helium-2 in nature.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain the role of the neutrons in helium-3 and helium-4, using the forces between the nucleons.
+      rubric:
+        criteria:
+          - { id: repel, description: "Says that the two protons repel each other with the electrostatic force", points: 1, dimension: precision }
+          - { id: attract, description: "Says that the strong nuclear force attracts nucleons at short distances, whatever their charge", points: 1, dimension: precision }
+          - { id: neutron, description: "Explains that a neutron adds attraction (to both protons) without adding any repulsion, because it has no charge", points: 1, dimension: reasoning }
+          - { id: balance, description: "Concludes that with two protons alone the attraction is not enough, but with one or two neutrons it is", points: 1, dimension: reasoning }
+  solution: |
+    Two forces act in the nucleus.
+
+    - The protons are both positive, so they **repel** each other with the electrostatic force.
+    - The **strong nuclear force** attracts any two nucleons that are close together, whether they are protons or neutrons.
+
+    Two protons alone have only one pair that attracts, and the same pair repels. This single attraction isn't quite strong enough to hold them together.
+
+    A **neutron** has no charge, so it adds no repulsion. But it attracts both protons with the strong nuclear force. In helium-3, there are three pairs that attract and still only one that repels. In helium-4 there are six. The attraction is now larger than the repulsion, and the nucleus is stable.
+
+- id: phys.nuclear.sq.gamma-ray-takes-mass
+  title: "The Mass That a Gamma Ray Carries Off"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.decay, secondary: [phys.nuclear.binding-energy] }
+  subsection: "Gamma decay"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1420, synthesis: 1410 }
+  requiresCalculator: true
+  variants:
+    - { x: 'barium-137', E: '0.662', key: '7.110634\times 10^{-4}', r: '7.11 \times 10^{-4}' }
+    - { x: 'nickel-60', E: '1.33', key: '1.428571\times 10^{-3}', r: '1.43 \times 10^{-3}' }
+    - { x: 'technetium-99', E: '0.140', key: '1.503759\times 10^{-4}', r: '1.50 \times 10^{-4}' }
+  stem: |
+    An excited nucleus of {{x}} gives out a gamma ray with an energy of {{E}} MeV. The kinetic energy of the nucleus afterwards can be ignored.
+  parts:
+    - id: a
+      prompt: Calculate the change in the mass of the nucleus, in u.
+      rating: 1420
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.004 }
+    - id: b
+      prompt: What happens to the number of nucleons?
+      rating: 1380
+      options:
+        - { id: same, text: 'It stays the same' }
+        - { id: one, text: 'It falls by one' }
+        - { id: little, text: 'It falls by much less than one' }
+      answer: { type: mcq, key: same }
+  solution: |
+    **(a)** The nucleus loses the energy of the gamma ray, and energy has mass. One u is equivalent to 931 MeV:
+
+    $$\Delta m = \frac{ {{E}} }{931} = {{r}}\ \text{u}$$
+
+    The mass of the nucleus falls by this amount.
+
+    **(b)** A gamma ray contains no nucleons, so their number **stays the same**. The same nucleons just have less energy.
+  verify: |
+    def answers(E, **k):
+        m = symbols("m")
+        return {"a": solve(m*931 - Rational(E), m)[0], "b": "same"}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.nuclear.sq.age-from-a-detector
+  title: "From Counts to an Age"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.half-life, secondary: [phys.nuclear.radiation-properties] }
+  subsection: "Dating a sample"
+  rating: 1580
+  responseSkills: { calculation: 1570, reasoning: 1580, synthesis: 1570 }
+  requiresCalculator: true
+  variants:
+    - { m: '2.50', c: '14.2', b: '3.40', e: '45.0', d: '10.8', D: '24.0', g: '9.60', q: '0.7059', n: '0.5025', key: '2879.327', r: '2.88 \times 10^3' }
+    - { m: '3.20', c: '17.6', b: '2.80', e: '50.0', d: '14.8', D: '29.6', g: '9.25', q: '0.6801', n: '0.5561', key: '3186.346', r: '3.19 \times 10^3' }
+    - { m: '1.80', c: '8.90', b: '2.50', e: '60.0', d: '6.40', D: '10.67', g: '5.926', q: '0.4357', n: '1.198', key: '6867.372', r: '6.87 \times 10^3' }
+  stem: |
+    In living wood, the carbon-14 in each gram of carbon gives 13.6 decays per minute. A detector records {{e}}% of the decays in a sample placed inside it. With {{m}} g of carbon from an old spear, it gives {{c}} counts per minute. With no sample, it gives {{b}}. The half-life of carbon-14 is 5730 years. Calculate the age of the spear, in years.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.008 }
+  solution: |
+    **Counts from the sample.** Subtract the background: ${{c}} - {{b}} = {{d}}$ counts per minute.
+
+    **Decays in the sample.** Only {{e}}% are recorded, so there are $\dfrac{ {{d}} }{ {{e}} \div 100 } = {{D}}$ decays per minute, or
+
+    $$\frac{ {{D}} }{ {{m}} } = {{g}}\ \text{for each gram}.$$
+
+    **Age.** The fraction of the carbon-14 that is left is $\dfrac{ {{g}} }{13.6} = {{q}}$. Solve
+
+    $$\left(\tfrac{1}{2}\right)^n = {{q}}, \qquad n = {{n}}$$
+
+    on a calculator. The age is ${{n}} \times 5730 = {{r}}$ years.
+  verify: |
+    def answers(m, c, b, e, **k):
+        per_gram = (Rational(c) - Rational(b))*100/Rational(e)/Rational(m)
+        return {"a": N(5730*log(Rational("13.6")/per_gram)/log(2), 15)}
+
+- id: phys.nuclear.sq.one-in-the-hand
+  title: "One in the Hand, One in the Pocket, One in a Box"
+  pool: section-quiz
+  skills: { primary: phys.nuclear.radiation-properties, secondary: [phys.nuclear.dose] }
+  subsection: "Choosing a source"
+  rating: 1570
+  responseSkills: { reasoning: 1570, precision: 1550, synthesis: 1560 }
+  stem: |
+    Three solid sources have the same activity, and their radiations have about the same energy. One gives out only alpha particles, one only beta particles and one only gamma rays. For one hour, a person has to hold one of them in a hand with a thick leather glove, keep one in a coat pocket inside a closed aluminum tin with walls 5 mm thick, and leave one in a thick lead box on the other side of the room.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Where should each source go for the lowest dose? Justify each choice. Then say which source would do the most harm if a grain of it were swallowed, and why.
+      rubric:
+        criteria:
+          - { id: alpha, description: "Puts the alpha source in the hand: alpha particles are stopped by the glove (or the dead outer layer of skin)", points: 1, dimension: reasoning }
+          - { id: beta, description: "Puts the beta source in the tin: beta particles could pass through the glove, but a few millimeters of aluminum stop them", points: 1, dimension: reasoning }
+          - { id: gamma, description: "Puts the gamma source in the lead box: gamma rays pass through a glove or a tin, but thick lead absorbs most of them, and distance spreads them out", points: 1, dimension: reasoning }
+          - { id: inside, description: "Chooses the alpha source as the most harmful if swallowed, because no layer protects the cells and all of its energy is absorbed in a tiny amount of tissue nearby", points: 1, dimension: synthesis }
+          - { id: factor, description: "Supports this with the strong ionizing ability or the quality factor of 20", points: 1, dimension: precision }
+  solution: |
+    **Alpha source: in the hand.** Alpha particles are stopped by a few centimeters of air or by a sheet of paper. The leather glove stops all of them.
+
+    **Beta source: in the tin.** Beta particles pass through thin layers, and some could get through a glove and irradiate the skin. But 5 mm of aluminum stops them, so none leave the tin.
+
+    **Gamma source: in the lead box.** Gamma rays would pass through both the glove and the tin. Thick lead absorbs most of them. The distance helps too, because the rays spread out.
+
+    **If swallowed.** Now the **alpha source** is the most dangerous. Nothing stands between it and living cells. The alpha particles ionize so strongly that they lose all of their energy within a few hundredths of a millimeter, so a small number of cells receive a very large dose. This is why their **quality factor is 20**, compared with 1 for beta particles and gamma rays. Many of the gamma rays would leave the body without being absorbed at all.
