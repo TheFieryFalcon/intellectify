@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:58 UTC
+Claim: 2026-12-23 11:00 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -75,3 +75,4 @@ Then, once every skill above is written or skipped:
 - `phys.quantum.duality` (`layers-in-a-crystal`, `electron-between-two-walls`, `bohr-levels-from-waves`, `fast-electrons-need-relativity`): reflection from two layers of atoms, standing waves of an electron and the proof of Bohr's levels. The syllabus names none of them. Decide whether to keep them.
 - `phys.quantum.cosmology` uses 1 ly = 9.46 × 10¹⁵ m, 1 pc = 3.09 × 10¹⁶ m = 3.26 ly and 1 AU = 1.50 × 10¹¹ m, and gives the Hubble constant in each question. Check them against the current SCSA data booklet.
 - `phys.quantum.cosmology` (`parsec-from-its-definition`, `every-galaxy-sees-the-same`, `could-stars-have-made-it`): the parsec from an angle, a proof that no galaxy is at the center, and an estimate of the helium made by stars. The syllabus names none of them. Decide whether to keep them.
+- Unit 4 skills written on 2026-12-23: `phys.particles.charged-particles` has only 3 questions about speeding up between plates, because `phys.electromagnetism.electric-work` already covers it. Add more if wanted.
