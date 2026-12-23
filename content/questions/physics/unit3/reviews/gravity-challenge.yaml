@@ -1,0 +1,724 @@
+# Section Challenge: Gravity and motion (3.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: phys.gravity.ch.apple-and-moon
+  title: "The Apple and the Moon"
+  pool: challenge
+  skills: { primary: phys.gravity.gravitation, secondary: [phys.equilibrium-circular.circular-motion] }
+  subsection: "Changing mass or distance"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1600, synthesis: 1590 }
+  requiresCalculator: true
+  stem: |
+    When Isaac Newton first tested his law of gravitation, nobody knew the mass of the Earth or the value of $G$. But he knew these facts:
+
+    - An apple near the ground falls with an acceleration of $9.80\ \text{m s}^{-2}$.
+    - The radius of the Earth is $6.38 \times 10^6$ m.
+    - The Moon moves around the Earth in a circle with a radius of $3.84 \times 10^8$ m, once every 27.3 days.
+  parts:
+    - id: a
+      prompt: Calculate the acceleration of the Moon toward the Earth.
+      rating: 1480
+      answer: { type: numeric, key: '2.724822\times 10^{-3}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      marks: 3
+      prompt: Use the three facts to show that the Earth's gravity follows an inverse square law from the ground as far as the Moon.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: distance, description: "Finds that the Moon is about 60.2 times as far from the center of the Earth as the apple is", points: 1, dimension: calculation }
+          - { id: predict, description: "Says that by an inverse square law the acceleration should then be 60.2², about 3620, times smaller at the Moon", points: 1, dimension: reasoning }
+          - { id: agree, description: "Compares with the measured ratio, 9.80 ÷ (2.72 × 10⁻³) ≈ 3600, and concludes that they agree within about 1%", points: 1, dimension: reasoning }
+    - id: c
+      marks: 2
+      prompt: The apple gets faster as it falls. The Moon also accelerates toward the Earth all the time. Explain why the Moon doesn't get faster.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: right-angle, description: "Says that the acceleration (or the force) of the Moon is always at right angles to its velocity", points: 1, dimension: reasoning }
+          - { id: direction, description: "Concludes that it changes only the direction of the velocity, not the speed (or that the force does no work)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The Moon is in uniform circular motion, with $T = 27.3 \times 86\,400 = 2.359 \times 10^6$ s:
+
+    $$a = \frac{v^2}{r} = \frac{4\pi^2r}{T^2} = \frac{4\pi^2 \times 3.84 \times 10^8}{(2.359 \times 10^6)^2} = 2.72 \times 10^{-3}\ \text{m s}^{-2}$$
+
+    **(b)** The apple is one Earth radius from the center of the Earth. The Moon is further away by a factor of
+
+    $$\frac{3.84 \times 10^8}{6.38 \times 10^6} = 60.2.$$
+
+    If gravity follows an inverse square law, the acceleration at the Moon should be smaller by a factor of $60.2^2 = 3.62 \times 10^3$. The measured accelerations give
+
+    $$\frac{9.80}{2.72 \times 10^{-3} } = 3.60 \times 10^3.$$
+
+    The two agree within 1%. So the force that pulls down an apple also holds the Moon, and it gets weaker with the square of the distance. The comparison needs neither $G$ nor the mass of the Earth, because both cancel in the ratio.
+
+    **(c)** The apple moves in the direction of its acceleration, so its speed increases. The acceleration of the Moon points to the center of its circle, always **at right angles to its velocity**. It bends the path, but it has no component along the motion. So the direction of the velocity changes, and the speed stays the same.
+  verify: |
+    def answers(**k):
+        T = Rational("27.3")*86400
+        r, R = 384*10**6, Rational("6.38")*10**6
+        v = 2*pi*r/T
+        a = v**2/r
+        assert abs(N(Rational("9.8")/a/(r/R)**2) - 1) < 0.01
+        return {"a": N(a, 12)}
+
+- id: phys.gravity.ch.cannon-on-a-mountain
+  title: "A Shot That Never Lands"
+  pool: challenge
+  skills: { primary: phys.gravity.projectiles, secondary: [phys.gravity.orbits] }
+  subsection: "Horizontal launch"
+  rating: 1640
+  responseSkills: { calculation: 1630, reasoning: 1640, synthesis: 1630 }
+  requiresCalculator: true
+  stem: |
+    Imagine a cannon that fires a ball horizontally, just above the surface of an Earth without air or hills. The Earth is a ball with a radius of $6.38 \times 10^6$ m, so the ground curves away below the horizontal line along which the cannon points.
+  parts:
+    - id: a
+      prompt: Calculate the distance that the ball falls below this line in the first second.
+      rating: 1300
+      answer: { type: numeric, key: '4.90', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: Calculate how far along the line you have to go until the ground is as far below it as your answer to part (a).
+      rating: 1620
+      answer: { type: numeric, key: '7907.213', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 3
+      prompt: Use your answers to find the launch speed for which the ball never lands. Explain why it doesn't land after the first second either.
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: speed, description: "States about 7.91 × 10³ m/s: the ball travels the distance in part (b) in one second", points: 1, dimension: calculation }
+          - { id: same-height, description: "Says that after one second the ball has fallen exactly as far as the ground has curved away, so it is still at the same height above the ground", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Says that the situation is then the same as at the start: the ball again moves parallel to the ground below it, at the same speed, and gravity again points to the center of the Earth, so every second repeats the first", points: 1, dimension: reasoning }
+    - id: d
+      prompt: Calculate the time until the ball is back at the cannon, in minutes.
+      rating: 1500
+      answer: { type: numeric, key: '84.49399', sigFigs: 3, unit: min, tolerance: 0.004 }
+  solution: |
+    **(a)** The vertical motion starts from rest:
+
+    $$s = \frac{1}{2}gt^2 = \frac{1}{2} \times 9.80 \times 1.00^2 = 4.90\ \text{m}$$
+
+    **(b)** Let $x$ be the distance along the horizontal line. The line touches the Earth at the cannon, so it is at right angles to the radius there. The point at the distance $x$ is $R + 4.90$ m from the center of the Earth. By Pythagoras,
+
+    $$x^2 = (R + 4.90)^2 - R^2 = 2 \times 6.38 \times 10^6 \times 4.90 + 4.90^2$$
+
+    $$x = 7.91 \times 10^3\ \text{m}.$$
+
+    **(c)** At **$7.91 \times 10^3\ \text{m s}^{-1}$**, the ball covers this distance in the first second. It falls 4.90 m in this time, and the ground has curved away by the same 4.90 m. So the ball is exactly as high above the ground as before.
+
+    Now everything is as it was at the start. The ball moves parallel to the ground below it at the same speed, and gravity still pulls it toward the center of the Earth. The next second is like the first, and so is every second after it. The ball falls all the time and never lands. It is in orbit.
+
+    **(d)** The ball goes once around the Earth:
+
+    $$t = \frac{2\pi R}{v} = \frac{2\pi \times 6.38 \times 10^6}{7907} = 5.07 \times 10^3\ \text{s} = 84.5\ \text{min}$$
+  verify: |
+    def answers(**k):
+        R = Rational("6.38")*10**6
+        s = Rational("9.8")/2
+        x = symbols("x", positive=True)
+        d = solve(x**2 + R**2 - (R + s)**2, x)[0]
+        assert abs(N(d/sqrt(Rational("9.8")*R)) - 1) < 1e-5
+        return {"a": s, "b": N(d, 12), "d": N(2*pi*R/d/60, 12)}
+
+- id: phys.gravity.ch.moon-on-film
+  title: "Faking the Moon on Film"
+  pool: challenge
+  skills: { primary: phys.gravity.projectiles, secondary: [phys.gravity.gravitational-field] }
+  subsection: "Launch at an angle"
+  rating: 1680
+  responseSkills: { calculation: 1620, proof: 1680, reasoning: 1650, synthesis: 1670 }
+  requiresCalculator: true
+  stem: |
+    A film company wants to show astronauts on the Moon, where $g = 1.62\ \text{N kg}^{-1}$. It films actors in a studio on the Earth and then plays the film more slowly, so that every movement takes $k$ times as long as it really did. Distances in the picture don't change. Ignore air resistance in parts (a) to (c).
+  parts:
+    - id: a
+      prompt: Calculate the value of $k$ for which a dropped hammer seems to fall exactly as on the Moon.
+      rating: 1600
+      answer: { type: numeric, key: '2.459549', sigFigs: 3, tolerance: 0.004 }
+    - id: b
+      marks: 4
+      prompt: Prove that with this value of $k$, a ball that is thrown at any speed and at any angle also moves in the film exactly as a ball could move on the Moon.
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: real, description: "Writes the real motion in components: x = u_x t and y = u_y t − ½gt², with g for the Earth", points: 1, dimension: proof }
+          - { id: slow, description: "Replaces the real time by t/k, where t is the time in the film", points: 1, dimension: proof }
+          - { id: accel, description: "Obtains a constant horizontal velocity u_x/k and a vertical acceleration g/k², which is 1.62 m/s² for this k", points: 1, dimension: proof }
+          - { id: possible, description: "Concludes that this is a projectile on the Moon launched with the components u_x/k and u_y/k", points: 1, dimension: proof }
+    - id: c
+      prompt: An actor jumps and leaves the floor at $3.00\ \text{m s}^{-1}$. Calculate the speed at which the actor seems to leave the floor in the film.
+      rating: 1550
+      answer: { type: numeric, key: '1.219736', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: d
+      marks: 2
+      prompt: In real films from the Moon, the wheels of a car throw up fine dust. Explain how the dust gives away a film that was made in a studio full of air.
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: moon, description: "Says that on the Moon there is no air, so even fine dust moves along the path of a projectile and falls back as quickly as a stone does", points: 1, dimension: reasoning }
+          - { id: air, description: "Says that in air, air resistance is large compared with the weight of fine dust, so it stops quickly and hangs as a cloud, at any playing speed", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The time of a fall from rest through a height $h$ is $t = \sqrt{\dfrac{2h}{g} }$. The film must make the time on the Earth as long as on the Moon:
+
+    $$k = \frac{t_\text{Moon} }{t_\text{Earth} } = \sqrt{\frac{9.80}{1.62} } = 2.46$$
+
+    This is the same for every height.
+
+    **(b)** Let the ball really leave with the components $u_x$ and $u_y$. After a real time $t'$, with $g = 9.80\ \text{m s}^{-2}$,
+
+    $$x = u_xt', \qquad y = u_yt' - \frac{1}{2}gt'^2.$$
+
+    In the film, this position is seen at the time $t = kt'$, so $t' = \dfrac{t}{k}$:
+
+    $$x = \frac{u_x}{k}\,t, \qquad y = \frac{u_y}{k}\,t - \frac{1}{2} \times \frac{g}{k^2}\,t^2$$
+
+    The horizontal velocity is constant, and the vertical acceleration is
+
+    $$\frac{g}{k^2} = 9.80 \times \frac{1.62}{9.80} = 1.62\ \text{m s}^{-2}.$$
+
+    This is exactly the motion of a ball on the Moon that is thrown with the components $\dfrac{u_x}{k}$ and $\dfrac{u_y}{k}$. $\blacksquare$
+
+    **(c)** Every velocity is divided by $k$:
+
+    $$\frac{3.00}{2.46} = 1.22\ \text{m s}^{-1}$$
+
+    **(d)** There is no air on the Moon. Even the finest dust feels only gravity, so it rises and falls along the smooth path of a projectile, just like a stone.
+
+    In a studio, air resistance on a tiny grain is large compared with its weight. The dust stops almost at once and then hangs in the air as a cloud. Playing the film slowly makes the cloud hang there even longer.
+  verify: |
+    def answers(**k):
+        t, c, ux, uy = symbols("t c ux uy", positive=True)
+        g, gm = Rational("9.8"), Rational("1.62")
+        y = (uy*t - g*t**2/2).subs(t, t/c)
+        c0 = solve(diff(y, t, 2) + gm, c)[0]
+        return {"a": N(c0, 12), "c": N(diff((ux*t/c), t).subs({ux: 3, c: c0}), 12)}
+
+- id: phys.gravity.ch.two-stopwatch-times
+  title: "Measuring a Field With a Stopwatch"
+  pool: challenge
+  skills: { primary: phys.gravity.projectiles }
+  subsection: "Launch at an angle"
+  rating: 1735
+  responseSkills: { calculation: 1730, proof: 1720, reasoning: 1710 }
+  requiresCalculator: true
+  stem: |
+    A machine fires balls from level ground, always at the same speed $u$. For almost every target on the ground that it can reach, there are two launch angles, $\alpha$ and $90° - \alpha$ above the horizontal. The first ball takes a time $t_1$ to reach the target, and the second takes $t_2$. Ignore air resistance.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that the distance to the target is $R = \dfrac{1}{2}gt_1t_2$.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: first, description: "Finds t₁ = 2u sin α/g", points: 1, dimension: proof }
+          - { id: second, description: "Finds t₂ = 2u cos α/g, using sin(90° − α) = cos α", points: 1, dimension: proof }
+          - { id: range, description: "Writes R = u cos α × t₁ (or the same for the second ball)", points: 1, dimension: proof }
+          - { id: combine, description: "Replaces u cos α by ½gt₂ to obtain R = ½gt₁t₂", points: 1, dimension: proof }
+    - id: b
+      prompt: Two balls reach the same target after 2.10 s and 4.80 s. Nobody has measured the speed or the angles. Calculate the distance to the target.
+      rating: 1500
+      answer: { type: numeric, key: '49.392', sigFigs: 3, unit: m, anyUnit: true }
+    - id: c
+      prompt: Calculate the launch speed.
+      rating: 1735
+      answer: { type: numeric, key: '25.67245', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+    - id: d
+      marks: 2
+      prompt: The machine is now aimed at the furthest point that it can reach. Explain what happens to the two angles and to the two times.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: angle, description: "Says that the two angles become the same, 45°", points: 1, dimension: reasoning }
+          - { id: time, description: "Says that the two times become equal too, so there is only one way to reach this point", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** A ball that leaves with the vertical component $u_y$ is back on the ground after $\dfrac{2u_y}{g}$. So
+
+    $$t_1 = \frac{2u\sin\alpha}{g}, \qquad t_2 = \frac{2u\sin(90° - \alpha)}{g} = \frac{2u\cos\alpha}{g}.$$
+
+    The first ball travels horizontally at $u\cos\alpha$ for the time $t_1$. From the second equation, $u\cos\alpha = \frac{1}{2}gt_2$. So
+
+    $$R = u\cos\alpha \times t_1 = \frac{1}{2}gt_1t_2. \qquad \blacksquare$$
+
+    **(b)** $R = \frac{1}{2} \times 9.80 \times 2.10 \times 4.80 = 49.4$ m
+
+    **(c)** The two components of the first ball's velocity can both be found from the times:
+
+    $$u\sin\alpha = \frac{1}{2}gt_1 = 10.29\ \text{m s}^{-1}, \qquad u\cos\alpha = \frac{1}{2}gt_2 = 23.52\ \text{m s}^{-1}$$
+
+    $$u = \sqrt{10.29^2 + 23.52^2} = 25.7\ \text{m s}^{-1}$$
+
+    **(d)** The range is greatest at 45°. As the target moves toward this furthest point, the two angles get closer together, and there both are 45°, since $90° - 45° = 45°$. The two balls then fly along the same path, so $t_1 = t_2$. There is only one way to reach this point.
+  verify: |
+    def answers(**k):
+        u, a = symbols("u a", positive=True)
+        g, t1, t2 = Rational("9.8"), Rational("2.1"), Rational("4.8")
+        A = atan(t1/t2)
+        U = solve(2*u*sin(A)/g - t1, u)[0]
+        assert abs(N(2*U*cos(A)/g - t2)) < 1e-12
+        return {"b": N(U*cos(A)*t1, 12), "c": N(U, 12)}
+
+- id: phys.gravity.ch.ball-and-rolling-cart
+  title: "The Ball That Finds Its Cart"
+  pool: challenge
+  skills: { primary: phys.gravity.projectiles, secondary: [phys.motion.inclined-planes] }
+  subsection: "Landing at a different height"
+  rating: 1770
+  responseSkills: { calculation: 1740, proof: 1770, reasoning: 1760, synthesis: 1760 }
+  requiresCalculator: true
+  stem: |
+    A cart rolls freely down a long, straight slope at an angle $\theta$ to the horizontal. While it is moving, a spring on the cart fires a ball at right angles to the slope, with a speed $u$ relative to the cart. The cart is much heavier than the ball, so its motion doesn't change. Ignore friction and air resistance.
+
+    ```diagram
+    view: [-0.6, 9, -0.6, 5.6]
+    width: 340
+    alt: A slope goes down from the left to the right at an angle theta to the horizontal. A small cart is on the slope. An arrow labeled u points away from the cart at right angles to the slope.
+    draw:
+      - { type: segment, from: [0, 4.2], to: [8.4, 0], color: ink }
+      - { type: segment, from: [0, 0], to: [8.4, 0], color: muted }
+      - { type: angle, at: [8.4, 0], from: [0, 0], to: [0, 4.2], label: '\theta', radius: 34 }
+      - { type: polygon, points: [[2.2, 3.1], [3.4, 2.5], [3.6, 2.9], [2.4, 3.5]], fill: true }
+      - { type: vector, from: [3, 3.2], to: [3.7, 4.6], label: 'u' }
+    ```
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that the ball falls back into the cart.
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: axes, description: "Splits the motion of the ball into components along the slope and at right angles to it", points: 1, dimension: proof }
+          - { id: along, description: "Finds that both the ball and the cart accelerate at g sin θ along the slope", points: 1, dimension: proof }
+          - { id: start, description: "Says that at the launch the ball has the same velocity along the slope as the cart, because it is fired at right angles to the slope from the moving cart", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the ball is always directly out from the cart, and that the component g cos θ brings it back to the slope, where the cart is", points: 1, dimension: proof }
+    - id: b
+      prompt: Calculate the time that the ball spends in the air when $\theta = 20.0°$ and $u = 6.00\ \text{m s}^{-1}$.
+      rating: 1720
+      answer: { type: numeric, key: '1.303075', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 2
+      prompt: On a real cart, there is some friction in the wheels. Air resistance is still negligible. Explain where the ball lands now, compared with the cart.
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: slower, description: "Says that friction makes the acceleration of the cart smaller than g sin θ, but doesn't change that of the ball", points: 1, dimension: reasoning }
+          - { id: ahead, description: "Concludes that the ball moves further down the slope than the cart and lands in front of it", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Use components along the slope and at right angles to it, instead of horizontal and vertical ones.
+
+    *Along the slope.* The only force on the ball in the air is its weight. Its component along the slope gives the ball an acceleration of $g\sin\theta$. The cart rolls without friction, so its acceleration is also $g\sin\theta$. At the moment of the launch, the ball has the velocity of the cart, and the spring adds nothing along the slope. So the two start with the same velocity along the slope and have the same acceleration. They always travel the same distance down the slope, and the ball is always directly out from the cart.
+
+    *At right angles to the slope.* The ball starts at $u$ away from the slope and accelerates at $g\cos\theta$ toward it. So it comes back to the slope, and the cart is exactly there. $\blacksquare$
+
+    **(b)** At right angles to the slope, the ball is back when
+
+    $$ut - \frac{1}{2}g\cos\theta\,t^2 = 0, \qquad t = \frac{2u}{g\cos\theta} = \frac{2 \times 6.00}{9.80 \times \cos 20.0°} = 1.30\ \text{s}.$$
+
+    **(c)** Friction acts on the cart, up the slope, so the cart accelerates at less than $g\sin\theta$. Nothing changes for the ball in the air. It travels further down the slope than the cart in the same time, so it lands **in front of** the cart, on the downhill side.
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        g, th, u, v0 = Rational("9.8"), 20*pi/180, 6, symbols("v0", positive=True)
+        # Horizontal and vertical components, independent of the argument in the solution.
+        vx = v0*cos(th) + u*sin(th)
+        vy = -v0*sin(th) + u*cos(th)
+        x, y = vx*t, vy*t - g*t**2/2
+        T = simplify(solve(expand((y + x*tan(th))/t), t)[0])
+        cart = v0*T + g*sin(th)*T**2/2
+        assert abs(N((x.subs(t, T)/cos(th) - cart).subs(v0, 2))) < 1e-9
+        return {"b": N(T, 12)}
+
+- id: phys.gravity.ch.how-fast-a-star-can-spin
+  title: "The Star That Flashes Thirty Times a Second"
+  pool: challenge
+  skills: { primary: phys.gravity.gravitational-field, secondary: [phys.equilibrium-circular.circular-motion] }
+  subsection: "Comparing planets"
+  rating: 1800
+  responseSkills: { calculation: 1770, proof: 1800, reasoning: 1790, synthesis: 1790 }
+  requiresCalculator: true
+  stem: |
+    Some stars send out a narrow beam that sweeps past the Earth once in each turn of the star, like the beam of a lighthouse. In one star, the flashes come every 0.0331 s.
+
+    Treat a star as a ball that keeps its shape while it spins and is held together only by its own gravity. Its average density $\rho$ is its mass divided by its volume.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that a star that turns once in a time $T$ can only hold together if $\rho \ge \dfrac{3\pi}{GT^2}$.
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: equator, description: "Considers a piece of the surface at the equator, which moves in a circle with the radius R of the star in the time T", points: 1, dimension: proof }
+          - { id: condition, description: "Says that gravity must supply at least the centripetal force: GMm/R² ≥ 4π²mR/T²", points: 1, dimension: proof }
+          - { id: mass, description: "Writes the mass as M = (4/3)πR³ρ", points: 1, dimension: proof }
+          - { id: result, description: "Shows that R cancels and obtains ρ ≥ 3π/(GT²)", points: 1, dimension: proof }
+    - id: b
+      prompt: Calculate the smallest possible average density of the star that flashes.
+      rating: 1600
+      answer: { type: numeric, key: '1.289702\times 10^{14}', sigFigs: 3, unit: kg m^-3, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 3
+      prompt: |
+        The table shows typical average densities.
+
+        | Kind of star | Average density (kg m⁻³) |
+        |---|---|
+        | Star like the Sun | $1.4 \times 10^3$ |
+        | White dwarf | $1 \times 10^9$ |
+        | Neutron star | $4 \times 10^{17}$ |
+
+        Explain what kind of star flashes, and why astronomers didn't need to know its size or its distance to decide.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: exclude, description: "Says that a star like the Sun and a white dwarf are far less dense than the smallest possible density, so they would break apart at this rate of turning", points: 1, dimension: reasoning }
+          - { id: neutron, description: "Concludes that it is a neutron star, whose density is above the limit", points: 1, dimension: reasoning }
+          - { id: size, description: "Says that the radius cancels, so the limit depends only on the time between flashes, which can be measured from the Earth", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Think of a small piece of the star, of mass $m$, on the surface at the equator. As the star spins, the piece moves in a circle with the radius $R$ of the star, once in the time $T$. It needs a centripetal force of
+
+    $$\frac{mv^2}{R} = \frac{4\pi^2mR}{T^2}.$$
+
+    Only gravity can hold it. If the gravitational force is smaller than this, the piece leaves the surface. So
+
+    $$\frac{GMm}{R^2} \ge \frac{4\pi^2mR}{T^2} \qquad\text{and}\qquad GM \ge \frac{4\pi^2R^3}{T^2}.$$
+
+    The mass of the star is $M = \frac{4}{3}\pi R^3\rho$. Substitute this and divide by $R^3$:
+
+    $$\frac{4}{3}\pi G\rho \ge \frac{4\pi^2}{T^2} \qquad\text{so}\qquad \rho \ge \frac{3\pi}{GT^2}. \qquad \blacksquare$$
+
+    **(b)**
+
+    $$\rho = \frac{3\pi}{6.67 \times 10^{-11} \times 0.0331^2} = 1.29 \times 10^{14}\ \text{kg m}^{-3}$$
+
+    **(c)** A star like the Sun is far less dense than this, and so is a white dwarf, by a factor of about $10^5$. If one of them turned this fast, the matter at its equator would fly off. Only a **neutron star**, with about $4 \times 10^{17}\ \text{kg m}^{-3}$, is dense enough.
+
+    The radius cancels in part (a). A larger star needs more centripetal force at its equator, but it also has more gravity. So the limit depends only on $T$, and the time between two flashes can be measured from the Earth without knowing how large or how far away the star is.
+  verify: |
+    def answers(**k):
+        rho, R, m = symbols("rho R m", positive=True)
+        G, T = Rational("6.67")*Rational(10)**-11, Rational("0.0331")
+        M = Rational(4, 3)*pi*R**3*rho
+        s = solve(G*M*m/R**2 - m*(2*pi*R/T)**2/R, rho)[0]
+        return {"b": N(s, 12)}
+
+- id: phys.gravity.ch.up-is-easy
+  title: "Up Is Easy, Sideways Is Hard"
+  pool: challenge
+  skills: { primary: phys.gravity.gravitational-work, secondary: [phys.gravity.orbits] }
+  subsection: "Changes in speed"
+  rating: 1835
+  responseSkills: { calculation: 1830, proof: 1740, reasoning: 1800, synthesis: 1825 }
+  requiresCalculator: true
+  stem: |
+    A rocket has to do two things to put a satellite into orbit: lift it, and make it move sideways. The work done against the Earth's gravity to move a mass $m$ from a distance $r_1$ to a distance $r_2$ from the center of the Earth is
+
+    $$W = GMm\left(\frac{1}{r_1} - \frac{1}{r_2}\right),$$
+
+    where $M$ is the mass of the Earth. A satellite with a mass of $1.00 \times 10^3$ kg starts from rest on the ground and is put into a circular orbit. Ignore the turning of the Earth and air resistance.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Show that a satellite in a circular orbit of radius $r$ has a kinetic energy of $\dfrac{GMm}{2r}$.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: force, description: "Uses gravity as the centripetal force: GMm/r² = mv²/r", points: 1, dimension: proof }
+          - { id: energy, description: "Obtains mv² = GMm/r and so ½mv² = GMm/(2r)", points: 1, dimension: proof }
+    - id: b
+      prompt: The orbit is 400 km above the ground. Calculate the work done against gravity to lift the satellite to this height.
+      rating: 1620
+      answer: { type: numeric, key: '3.682220\times 10^{9}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.008 }
+    - id: c
+      prompt: Calculate how many times as much energy the satellite needs as kinetic energy in this orbit.
+      rating: 1700
+      answer: { type: numeric, key: '7.975', sigFigs: 3, tolerance: 0.008 }
+    - id: d
+      prompt: For higher orbits, the lift takes more energy and the kinetic energy is smaller. Calculate the height of the orbit for which the two are equal.
+      rating: 1835
+      answer: { type: numeric, key: '3.19\times 10^{6}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: e
+      marks: 2
+      prompt: A tourist rocket goes straight up to 400 km and comes back within minutes. Explain why it needs far less fuel than a rocket that puts the same mass into orbit at this height, and why its passengers can't just stay there.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: energy, description: "Says that the tourist rocket supplies only the energy for the lift, about one ninth of the total for an orbit, because it needs no sideways speed", points: 1, dimension: reasoning }
+          - { id: falls, description: "Says that gravity is almost as strong there as on the ground, and without the sideways speed the passengers fall straight back instead of around the Earth", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Gravity supplies the centripetal force:
+
+    $$\frac{GMm}{r^2} = \frac{mv^2}{r} \qquad\text{so}\qquad mv^2 = \frac{GMm}{r} \qquad\text{and}\qquad \frac{1}{2}mv^2 = \frac{GMm}{2r}.$$
+
+    **(b)** The orbit has a radius of $6.38 \times 10^6 + 0.400 \times 10^6 = 6.78 \times 10^6$ m, and
+
+    $$GMm = 6.67 \times 10^{-11} \times 5.97 \times 10^{24} \times 1.00 \times 10^3 = 3.982 \times 10^{17}\ \text{J m}.$$
+
+    $$W = 3.982 \times 10^{17} \times \left(\frac{1}{6.38 \times 10^6} - \frac{1}{6.78 \times 10^6}\right) = 3.68 \times 10^9\ \text{J}$$
+
+    **(c)**
+
+    $$\frac{GMm}{2r} = \frac{3.982 \times 10^{17} }{2 \times 6.78 \times 10^6} = 2.937 \times 10^{10}\ \text{J}$$
+
+    $$\frac{2.937 \times 10^{10} }{3.682 \times 10^9} = 7.98$$
+
+    The sideways motion takes about 8 times as much energy as the lift.
+
+    **(d)** Let $R$ be the radius of the Earth and $r$ the radius of the orbit:
+
+    $$GMm\left(\frac{1}{R} - \frac{1}{r}\right) = \frac{GMm}{2r} \qquad\text{so}\qquad \frac{1}{R} = \frac{3}{2r} \qquad\text{and}\qquad r = \frac{3}{2}R$$
+
+    The height is $\frac{1}{2}R = 3.19 \times 10^6$ m.
+
+    **(e)** Without sideways motion, only the energy for the lift is needed. For an orbit at 400 km, the total is $1 + 7.98 \approx 9$ times as large.
+
+    At 400 km, gravity is only a little weaker than on the ground. A satellite also falls all the time, but it moves sideways so fast that it falls *around* the Earth. The passengers don't have this speed, so they fall straight back.
+  verify: |
+    def answers(**k):
+        G, M, R, m = Rational("6.67")*Rational(10)**-11, Rational("5.97")*10**24, Rational("6.38")*10**6, 1000
+        r, x = symbols("r x", positive=True)
+        lift = integrate(G*M*m/x**2, (x, R, r))
+        v2 = G*M/r
+        kin = m*v2/2
+        o = R + 400000
+        same = solve(1/R - 1/r - 1/(2*r), r)[0]
+        assert simplify((lift - kin).subs(r, same)) == 0
+        return {"b": N(lift.subs(r, o), 12), "c": N((kin/lift).subs(r, o), 12), "d": same - R}
+
+- id: phys.gravity.ch.slow-road-to-mars
+  title: "The Slow Road to Mars"
+  pool: challenge
+  skills: { primary: phys.gravity.orbits, secondary: [phys.gravity.gravitational-work] }
+  subsection: "Using Kepler's third law"
+  rating: 1865
+  responseSkills: { calculation: 1865, reasoning: 1830, synthesis: 1855 }
+  requiresCalculator: true
+  stem: |
+    The Earth and Mars move around the Sun in the same direction, in circles with radii of $1.50 \times 10^{11}$ m and $2.28 \times 10^{11}$ m. The Earth takes 365 days to go around once.
+
+    A spacecraft leaves the Earth and switches off its engine. It then follows half of an oval path around the Sun. This path starts at the Earth's orbit at A and just touches the orbit of Mars at B, on the opposite side of the Sun. Kepler's third law also holds for an oval path, if $r$ is replaced by **half of the longest distance across it**. Ignore the gravity of the two planets during the journey.
+
+    ```diagram
+    view: [-2.9, 2.9, -2.7, 2.7]
+    width: 320
+    alt: The Sun S is in the center of two circles. The smaller circle is the orbit of the Earth and the larger one is the orbit of Mars. Half of an oval leads from a point A on the smaller circle, to the right of the Sun, counterclockwise to a point B on the larger circle, to the left of the Sun.
+    draw:
+      - { type: circle, center: [0, 0], radius: 1.5, color: muted }
+      - { type: circle, center: [0, 0], radius: 2.28, color: muted }
+      - { type: point, at: [0, 0], label: 'S', pos: s }
+      - { type: parametric, x: '1.89*cos(t)-0.39', y: '1.8493*sin(t)', t: [0, 3.1416] }
+      - { type: point, at: [1.5, 0], label: 'A', pos: e }
+      - { type: point, at: [-2.28, 0], label: 'B', pos: w }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the time that Mars takes to go around the Sun once, in days.
+      rating: 1450
+      answer: { type: numeric, key: '684.0034', sigFigs: 3, unit: days, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate how many days the journey from A to B takes.
+      rating: 1780
+      answer: { type: numeric, key: '258.1182', sigFigs: 3, unit: days, tolerance: 0.005 }
+    - id: c
+      prompt: The spacecraft must arrive at B at the same moment as Mars. Calculate the angle at the Sun by which Mars must be ahead of the Earth when the spacecraft leaves.
+      rating: 1865
+      answer: { type: numeric, key: '44.14897', sigFigs: 3, unit: '°', anyUnit: true, tolerance: 0.02 }
+    - id: d
+      marks: 3
+      prompt: Mars is further from the Sun than the Earth is. Explain why the spacecraft is still sent off in the direction in which the Earth is moving, and not straight away from the Sun. Then explain how its speed changes on the way to B.
+      rating: 1830
+      rubric:
+        criteria:
+          - { id: already, description: "Says that the spacecraft already moves around the Sun at the Earth's speed (about 30 km/s), so an engine that pushes in this direction only has to add a little to it", points: 1, dimension: reasoning }
+          - { id: outward, description: "Says that at a speed above that of a circular orbit, the Sun's gravity is too weak to keep the spacecraft on the Earth's circle, so its path leads further out", points: 1, dimension: reasoning }
+          - { id: slower, description: "Says that the spacecraft gets slower on the way, because it moves away from the Sun and the gravitational field does negative work on it", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Both planets orbit the Sun:
+
+    $$T = 365 \times \left(\frac{2.28}{1.50}\right)^{3/2} = 684\ \text{days}$$
+
+    **(b)** The longest distance across the oval is AB, which passes through the Sun: $1.50 \times 10^{11} + 2.28 \times 10^{11} = 3.78 \times 10^{11}$ m. Half of it is $1.89 \times 10^{11}$ m. Once around the whole oval would take
+
+    $$365 \times \left(\frac{1.89}{1.50}\right)^{3/2} = 516.2\ \text{days}.$$
+
+    The journey is half of this: **258 days**.
+
+    **(c)** In 258.1 days, Mars moves through an angle of
+
+    $$\frac{258.1}{684.0} \times 360° = 135.9°.$$
+
+    It has to end at B, which is 180° from A. So when the spacecraft leaves A, Mars must be
+
+    $$180° - 135.9° = 44.1°$$
+
+    ahead of the Earth.
+
+    **(d)** Before the launch, the spacecraft already moves around the Sun with the Earth, at $\dfrac{2\pi \times 1.50 \times 10^{11} }{365 \times 86\,400} = 3.0 \times 10^4\ \text{m s}^{-1}$. A push in this direction uses the speed that it already has, and only a little more is needed.
+
+    With this extra speed, the spacecraft is too fast for the Earth's circle. The Sun's gravity can't bend its path enough, so the path leads further and further out, until it reaches the orbit of Mars. A push straight away from the Sun would not add to the speed around the Sun, and it would take much more fuel to get as far.
+
+    On the way out, the spacecraft moves away from the Sun. The gravitational field does negative work on it, so it gets **slower** and is slowest at B.
+  verify: |
+    def answers(**k):
+        a, b = Rational("1.5"), Rational("2.28")
+        T = lambda r: 365*sqrt((r/a)**3)
+        trip = T((a + b)/2)/2
+        return {"a": N(T(b), 12), "b": N(trip, 12), "c": N(180 - 360*trip/T(b), 12)}
+
+- id: phys.gravity.ch.satellites-on-a-rope
+  title: "Two Satellites on One Cable"
+  pool: challenge
+  skills: { primary: phys.gravity.orbits, secondary: [phys.motion.newtons-laws] }
+  subsection: "Orbital period"
+  rating: 1885
+  responseSkills: { calculation: 1885, reasoning: 1850, synthesis: 1875 }
+  requiresCalculator: true
+  stem: |
+    Two satellites, each with a mass of 500 kg, are joined by a light, strong cable. They move around the Earth in circles, $7.00 \times 10^6$ m and $8.00 \times 10^6$ m from its center. The outer satellite is always directly above the inner one, and the cable between them is tight. Ignore the gravitational force between the satellites.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why the satellites couldn't stay above each other without the cable, and state the direction of the force of the cable on each satellite.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: free, description: "Says that without the cable the inner satellite would have a shorter period than the outer one, so it would get ahead", points: 1, dimension: reasoning }
+          - { id: inner, description: "Says that the cable pulls the inner satellite away from the Earth, which reduces the net force toward the center so that it goes around more slowly", points: 1, dimension: reasoning }
+          - { id: outer, description: "Says that the cable pulls the outer satellite toward the Earth, which adds to gravity so that it goes around more quickly", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the period of the two satellites.
+      rating: 1870
+      answer: { type: numeric, key: '6424.276', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      prompt: Calculate the tension in the cable.
+      rating: 1885
+      answer: { type: numeric, key: '715.3022', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.03 }
+  solution: |
+    **(a)** By Kepler's third law, a free satellite in the smaller orbit has a shorter period. Without the cable, the inner satellite would get ahead of the outer one.
+
+    The cable gives both the same period. It pulls the **inner** satellite **away from the Earth**. The net force toward the center becomes smaller, so this satellite goes around more slowly than it would alone. It pulls the **outer** satellite **toward the Earth**. The net force on it becomes larger, so it goes around more quickly than it would alone.
+
+    **(b)** Let $F$ be the tension and $T$ the period. For each satellite, the net force toward the center is $\dfrac{4\pi^2mr}{T^2}$:
+
+    $$\frac{GMm}{r_1^2} - F = \frac{4\pi^2mr_1}{T^2}, \qquad \frac{GMm}{r_2^2} + F = \frac{4\pi^2mr_2}{T^2}$$
+
+    Add the two equations. The tension cancels:
+
+    $$GMm\left(\frac{1}{r_1^2} + \frac{1}{r_2^2}\right) = \frac{4\pi^2m(r_1 + r_2)}{T^2}$$
+
+    The gravitational forces are
+
+    $$\frac{GMm}{r_1^2} = 4063.3\ \text{N} \qquad\text{and}\qquad \frac{GMm}{r_2^2} = 3110.9\ \text{N}.$$
+
+    $$T^2 = \frac{4\pi^2 \times 500 \times 15.0 \times 10^6}{4063.3 + 3110.9} = 4.127 \times 10^7\ \text{s}^2, \qquad T = 6.42 \times 10^3\ \text{s}$$
+
+    This is between the periods of the two free satellites, 5830 s and 7120 s.
+
+    **(c)** From the equation for the inner satellite,
+
+    $$F = 4063.3 - \frac{4\pi^2 \times 500 \times 7.00 \times 10^6}{4.127 \times 10^7} = 4063.3 - 3348.0 = 715\ \text{N}.$$
+  verify: |
+    def answers(**k):
+        GM, m = Rational("6.67")*Rational("5.97")*10**13, 500
+        a, b = 7*10**6, 8*10**6
+        F, w = symbols("F w")
+        s = solve([GM*m/a**2 - F - m*w*a, GM*m/b**2 + F - m*w*b], [F, w])
+        return {"b": N(2*pi/sqrt(s[w]), 12), "c": N(s[F], 12)}
+
+- id: phys.gravity.ch.tunnel-through-the-earth
+  title: "Straight Through the Earth"
+  pool: challenge
+  skills: { primary: phys.gravity.gravitational-field, secondary: [phys.gravity.orbits, phys.motion.vectors] }
+  subsection: "Field strength"
+  rating: 1945
+  responseSkills: { calculation: 1880, proof: 1945, reasoning: 1935, synthesis: 1935 }
+  requiresCalculator: true
+  stem: |
+    Imagine a straight, smooth tunnel without air, from one side of the Earth through its center C to the other side. A capsule is dropped into it from rest at the surface. Treat the Earth as a ball of radius $R$ with the same density everywhere, and ignore its turning.
+
+    For a capsule at a distance $r$ from C, the parts of the Earth that are further from C than $r$ have no net pull. The rest pulls as if all of its mass were at C. The field strength at the surface is $g$.
+
+    ```diagram
+    view: [-3.6, 3.6, -3.4, 3.4]
+    width: 280
+    alt: A circle with center C and radius R stands for the Earth. A vertical tunnel passes through C. A second straight tunnel, from A to B, passes to the right of C. Its midpoint is M, and the line from C to M is at right angles to it.
+    draw:
+      - { type: circle, center: [0, 0], radius: 3 }
+      - { type: segment, from: [0, -3], to: [0, 3], color: accent }
+      - { type: segment, from: [1.5, -2.598], to: [1.5, 2.598], color: accent }
+      - { type: segment, from: [0, 0], to: [1.5, 0], color: muted, dashed: true }
+      - { type: point, at: [0, 0], label: 'C', pos: w }
+      - { type: point, at: [1.5, 0], label: 'M', pos: e }
+      - { type: point, at: [1.5, 2.598], label: 'A', pos: ne }
+      - { type: point, at: [1.5, -2.598], label: 'B', pos: se }
+    ```
+  parts:
+    - id: a
+      marks: 3
+      prompt: Prove that at a distance $r$ from C, the acceleration of the capsule is $\dfrac{gr}{R}$ toward C.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: mass, description: "Says that the mass within r is M r³/R³, because the density is the same everywhere", points: 1, dimension: proof }
+          - { id: field, description: "Writes the field strength at r as G(M r³/R³)/r² = GMr/R³", points: 1, dimension: proof }
+          - { id: surface, description: "Uses g = GM/R² to obtain gr/R", points: 1, dimension: proof }
+    - id: b
+      marks: 4
+      prompt: A satellite just skims the surface in a circular orbit that passes over both ends of the tunnel. It is above the end of the tunnel at the moment when the capsule is dropped. Prove that the capsule is always at the same level as the satellite, measured along the direction of the tunnel.
+      rating: 1910
+      rubric:
+        criteria:
+          - { id: accel, description: "Says that the acceleration of the satellite is g toward C", points: 1, dimension: proof }
+          - { id: component, description: "Finds that when the satellite is at a level y above C, the component of its acceleration along the tunnel is g × y/R toward the level of C", points: 1, dimension: proof }
+          - { id: same-law, description: "Notes that this is the acceleration of the capsule at the same level, from part (a)", points: 1, dimension: proof }
+          - { id: start, description: "Says that at the start both are at the same level, and both have zero velocity along the tunnel (the satellite moves at right angles to it), so the motions along the tunnel are the same at all times", points: 1, dimension: proof }
+    - id: c
+      prompt: Calculate how long the capsule takes to reach the other side of the Earth, in minutes.
+      rating: 1800
+      answer: { type: numeric, key: '42.24700', sigFigs: 3, unit: min, tolerance: 0.006 }
+    - id: d
+      marks: 4
+      prompt: Another straight, smooth tunnel joins two cities, A and B, and doesn't pass through C. Prove that a capsule released from rest at A takes the same time to reach B.
+      rating: 1945
+      rubric:
+        criteria:
+          - { id: component, description: "Takes the component along the tunnel of the acceleration gr/R toward C, at a distance x from the midpoint M", points: 1, dimension: proof }
+          - { id: law, description: "Uses the right angle at M (x/r is the ratio of sides) to show that this component is gx/R toward M", points: 1, dimension: proof }
+          - { id: scale, description: "Compares with the first tunnel: the starting distance from the middle, and the acceleration at every matching point, are smaller by the same factor", points: 1, dimension: reasoning }
+          - { id: time, description: "Concludes that all distances and velocities are smaller by this factor at every moment, so the capsule reaches the other end after the same time", points: 1, dimension: proof }
+  solution: |
+    **(a)** Only the ball of radius $r$ pulls. The density is the same everywhere, so its mass is proportional to its volume:
+
+    $$M_r = M\frac{r^3}{R^3}$$
+
+    The field strength at the distance $r$ is
+
+    $$\frac{GM_r}{r^2} = \frac{GMr}{R^3} = \frac{GM}{R^2} \times \frac{r}{R} = \frac{gr}{R}.$$
+
+    The tunnel is smooth, so this is the acceleration of the capsule, toward C. $\blacksquare$
+
+    **(b)** The satellite is just above the surface, so its acceleration is $g$ toward C. Let its level along the tunnel be $y$ above C. The line from the satellite to C has the length $R$, and its component along the tunnel is $y$. So the component of the acceleration along the tunnel is
+
+    $$g \times \frac{y}{R}, \quad\text{toward the level of C.}$$
+
+    By part (a), a capsule at the level $y$ has exactly this acceleration.
+
+    At the start, both are at the level $R$. The satellite moves at right angles to the tunnel there, so its velocity *along* the tunnel is zero, like that of the capsule. Along the tunnel, the two have the same start, the same velocity and at each level the same acceleration. So they stay level with each other all the time. $\blacksquare$
+
+    **(c)** The capsule arrives when the satellite has gone halfway around. For the satellite,
+
+    $$g = \frac{4\pi^2R}{T^2} \qquad\text{so}\qquad \frac{T}{2} = \pi\sqrt{\frac{R}{g} } = \pi\sqrt{\frac{6.38 \times 10^6}{9.80} } = 2535\ \text{s} = 42.2\ \text{min}.$$
+
+    **(d)** Let the capsule be at a distance $x$ from the midpoint M of the tunnel, and $r$ from C. Its acceleration due to gravity is $\dfrac{gr}{R}$ toward C, but the wall of the tunnel lets it move only along the tunnel. CM is at right angles to the tunnel, so the component along it is
+
+    $$\frac{gr}{R} \times \frac{x}{r} = \frac{gx}{R}, \quad\text{toward M.}$$
+
+    This is the same rule as in the first tunnel: the acceleration is $\dfrac{g}{R}$ times the distance from the middle.
+
+    Now compare the two journeys. In the first tunnel, the capsule starts at the distance $R$ from the middle. Here it starts at a smaller distance, $fR$, where $f$ is less than 1. Its acceleration at the start is also $f$ times as large. So in the first short moment, it gains $f$ times the velocity and moves $f$ times as far. Its distance from the middle is then still $f$ times that of the first capsule, so its acceleration is as well, and the same is true in every moment that follows. The whole journey is a copy of the first one, with every distance multiplied by $f$ and every time the same. The capsule reaches B after 42.2 minutes, like the first one. $\blacksquare$
+  verify: |
+    def answers(**k):
+        t, g, R, f = symbols("t g R f", positive=True)
+        w = sqrt(g/R)
+        x = f*R*cos(w*t)
+        assert simplify(diff(x, t, 2) + g*x/R) == 0
+        half = [s for s in solve(cos(w*t) + 1, t)][0]
+        return {"c": N(half.subs({g: Rational("9.8"), R: Rational("6.38")*10**6})/60, 12)}
