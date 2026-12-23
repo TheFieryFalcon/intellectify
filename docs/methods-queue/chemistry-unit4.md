@@ -33,8 +33,8 @@ Then, once every skill above is written or skipped:
 | Properties and structure of organic materials: section quiz | written |
 | Properties and structure of organic materials: Section Challenge | written |
 | Chemical synthesis: section quiz | todo |
-| Chemical synthesis: Section Challenge | todo |
-| Unit 4 quiz | todo |
+| Chemical synthesis: Section Challenge | written |
+| Unit 4 quiz | written |
 
 ## Needs the Owner
 
