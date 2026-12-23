@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:31 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -16,7 +16,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.gravity.gravitation` | 19 | written |
 | `phys.gravity.gravitational-field` | 19 | written |
 | `phys.gravity.gravitational-work` | 18 | written |
-| `phys.gravity.projectiles` | 41 | tutorial |
+| `phys.gravity.projectiles` | 41 | written |
 | `phys.gravity.orbits` | 40 | todo |
 | `phys.relativity.postulates` | 10 | todo |
 | `phys.relativity.simultaneity` | 10 | todo |
