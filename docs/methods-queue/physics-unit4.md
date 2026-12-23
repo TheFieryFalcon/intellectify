@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 07:11 UTC
+Claim: 2026-12-23 07:17 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -44,3 +44,4 @@ Then, once every skill above is written or skipped:
 
 - `phys.electromagnetism.coulombs-law` and later skills use ε₀ = 8.85 × 10⁻¹² F m⁻¹, so 1/(4πε₀) = 8.99 × 10⁹, from memory of the SCSA data booklet. Answers allow for 9.00 × 10⁹. Check the value against the current booklet.
 - `phys.electromagnetism.coulombs-law` (`ruler-picks-up-paper`, `charge-from-a-gradient` part b): charge that moves inside a neutral or charged metal object. The syllabus doesn't name it. Decide whether to keep them.
+- `phys.electromagnetism.electric-fields` (`molecule-with-two-ends`, `twice-the-angle`): a polar molecule in a field, and a ball that swings when a field is switched on, with the identities given. The syllabus names neither. Decide whether to keep them.

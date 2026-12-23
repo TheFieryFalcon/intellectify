@@ -2,8 +2,6 @@
 skill: phys.electromagnetism.coulombs-law
 status: draft
 terms:
-  - term: electrostatic force
-    definition: The force that electric charges at rest exert on each other. Like charges repel, and opposite charges attract.
   - term: point charge
     definition: A charged object that is so small that all of its charge can be treated as being at one point.
   - term: Coulomb's law
@@ -13,7 +11,7 @@ terms:
 ---
 ## Key ideas
 
-**Charges push and pull.** Two objects with [electric charge](/physics/learn/phys.electricity.charge-current) exert an **electrostatic force** on each other, even if they don't touch.
+**Charges push and pull.** Two objects with [electric charge](/physics/learn/phys.electricity.charge-current) exert an [electrostatic force](/physics/learn/phys.nuclear.nucleus) on each other, even if they don't touch.
 
 - Like charges (both positive or both negative) repel.
 - Opposite charges attract.
