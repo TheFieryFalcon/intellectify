@@ -2,13 +2,13 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:22 UTC
+Claim: 2026-12-23 01:26 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `chem.equilibrium.dynamic-equilibrium` | 15 | todo |
+| `chem.equilibrium.dynamic-equilibrium` | 15 | tutorial |
 | `chem.equilibrium.equilibrium-constant` | 25 | todo |
 | `chem.equilibrium.rates-at-equilibrium` | 25 | todo |
 | `chem.equilibrium.le-chatelier` | 40 | todo |
