@@ -1,0 +1,636 @@
+# Resistance as V/I, ohmic and non-ohmic conductors, and current-voltage graphs (2.3.8, 2.3.9).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.electricity.resistance.ratio-of-v-and-i
+  title: "Resistance of a Component"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Resistance from V and I"
+  rating: 1110
+  responseSkills: { calculation: 1100 }
+  requiresCalculator: true
+  variants:
+    - { x: 'heater', v: '240', i: '7.50', u: 'A', f: 1, a: '7.50', key: '32.0' }
+    - { x: 'buzzer', v: '9.00', i: '25.0', u: 'mA', f: 1000, a: '0.0250', key: '360' }
+    - { x: 'motor', v: '12.0', i: '800', u: 'mA', f: 1000, a: '0.800', key: '15.0' }
+  stem: |
+    The potential difference across a {{x}} is {{v}} V, and the current in it is {{i}} {{u}}. Calculate its resistance.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true }
+  solution: |
+    $$R = \frac{V}{I} = \frac{ {{v}} }{ {{a}} } = {{key}}\ \Omega$$
+  verify: |
+    def answers(v, i, f, **k):
+        r = symbols("r")
+        return {"a": solve(r*Rational(i)/f - Rational(v), r)[0]}
+
+- id: phys.electricity.resistance.spot-the-ohmic-conductor
+  title: "Spot the Ohmic Conductor"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Ohmic conductors"
+  rating: 1140
+  responseSkills: { reading: 1140 }
+  stem: |
+    The graph shows the current in four components at different potential differences.
+
+    ```diagram
+    view: [-0.6, 7, -0.6, 5.4]
+    width: 380
+    axes: { x: 'V', y: 'I' }
+    alt: Four graphs of current against potential difference. P is a straight line through the origin. Q is a curve from the origin that gets less steep. R is a curve from the origin that gets steeper. S is a straight line that starts on the current axis above the origin.
+    draw:
+      - { type: function, fn: '0.38x', domain: [0, 6], color: ink }
+      - { type: function, fn: '1.2sqrt(x)', domain: [0, 6], color: ink }
+      - { type: function, fn: '0.035x^3', domain: [0, 5], color: ink }
+      - { type: function, fn: '3 + 0.3x', domain: [0, 6], color: ink }
+      - { type: text, at: [6.35, 3.0], text: '\text{Q}' }
+      - { type: text, at: [6.35, 2.25], text: '\text{P}' }
+      - { type: text, at: [5.35, 4.1], text: '\text{R}' }
+      - { type: text, at: [6.35, 4.85], text: '\text{S}' }
+    ```
+
+    Which component is an ohmic conductor?
+  parts:
+    - id: a
+      options:
+        - { id: P, text: 'P' }
+        - { id: Q, text: 'Q' }
+        - { id: R, text: 'R' }
+        - { id: S, text: 'S' }
+      answer: { type: mcq, key: P }
+  solution: |
+    In an ohmic conductor, the current is proportional to the potential difference. So its graph is a straight line *through the origin*, which is **P**.
+
+    S is straight, but it doesn't go through the origin. The ratio $\dfrac{V}{I}$ is different at every point of it, as it is on the curves Q and R.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.electricity.resistance.wire-at-another-voltage
+  title: "The Same Wire at Another Voltage"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Ohmic conductors"
+  rating: 1270
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { v: '1.50', i: '240', R: '6.25', w: '4.00', key: '0.640' }
+    - { v: '2.40', i: '320', R: '7.50', w: '9.00', key: '1.20' }
+    - { v: '3.60', i: '450', R: '8.00', w: '5.40', key: '0.675' }
+  stem: |
+    A wire is an ohmic conductor. The current in it is {{i}} mA when the potential difference across it is {{v}} V. Calculate the current when the potential difference is {{w}} V.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    $$R = \frac{V}{I} = \frac{ {{v}} }{ {{i}} \times 10^{-3} } = {{R}}\ \Omega$$
+
+    The wire is ohmic, so its resistance doesn't change:
+
+    $$I = \frac{V}{R} = \frac{ {{w}} }{ {{R}} } = {{key}}\ \text{A}$$
+  verify: |
+    def answers(v, i, w, **k):
+        # The current is proportional to the potential difference.
+        return {"a": Rational(i)/1000 * Rational(w)/Rational(v)}
+
+- id: phys.electricity.resistance.lamp-graph
+  title: "Resistance of a Lamp From Its Graph"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Current-voltage graphs"
+  rating: 1310
+  responseSkills: { calculation: 1300, reading: 1310 }
+  requiresCalculator: true
+  variants:
+    - { v: '4.0', i: '0.40', key: '10.0' }
+    - { v: '9.0', i: '0.60', key: '15.0' }
+    - { v: '1.0', i: '0.20', key: '5.00' }
+  stem: |
+    The graph shows the current in a small lamp at different potential differences.
+
+    ```diagram
+    view: [-1, 11, -0.9, 7.6]
+    width: 420
+    grid: true
+    axes: { x: 'V\ (\text{V})', y: 'I\ (\times 0.1\ \text{A})', ticks: 1 }
+    alt: A curve of current against potential difference that starts at the origin and gets less steep. It passes through 0.2 A at 1 V, 0.4 A at 4 V and 0.6 A at 9 V.
+    draw:
+      - { type: function, fn: '2sqrt(x)', domain: [0, 10] }
+    ```
+
+    Calculate the resistance of the lamp when the potential difference across it is {{v}} V.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.02 }
+  solution: |
+    At {{v}} V, the current is {{i}} A.
+
+    $$R = \frac{V}{I} = \frac{ {{v}} }{ {{i}} } = {{key}}\ \Omega$$
+
+    The lamp is not ohmic, so this value holds only at this point of the graph.
+  verify: |
+    def answers(v, **k):
+        volts = Rational(v)
+        amps = 2*sqrt(volts)/10
+        return {"a": simplify(volts/amps)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.electricity.resistance.hot-filament
+  title: "Why a Lamp Isn't Ohmic"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Non-ohmic conductors"
+  rating: 1430
+  responseSkills: { reasoning: 1430, precision: 1410 }
+  stem: |
+    When the potential difference across a filament lamp is doubled, the current rises, but it doesn't double.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain this in terms of the particles in the filament.
+      rubric:
+        criteria:
+          - { id: energy, description: "Explains that a larger current transfers more energy each second to the metal ions, by collisions with electrons, so the filament gets hotter", points: 1, dimension: reasoning }
+          - { id: vibrate, description: "Says that the ions vibrate more (with a larger amplitude or more kinetic energy) at a higher temperature", points: 1, dimension: precision }
+          - { id: collide, description: "Concludes that the free electrons collide with the ions more often, so the resistance increases", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Links the resistance to the current: I = V/R, so when V doubles and R also increases, I less than doubles", points: 1, dimension: reasoning }
+  solution: |
+    A higher potential difference drives a larger current. The free electrons collide with the metal ions of the filament and pass energy to them, so more energy is transferred each second, and the filament becomes **hotter**.
+
+    At a higher temperature, the **ions vibrate more**. The free electrons then **collide with them more often**, so the **resistance** of the filament is larger.
+
+    The current is $I = \dfrac{V}{R}$. When $V$ doubles, $R$ increases as well, so the current becomes less than twice as large.
+
+- id: phys.electricity.resistance.one-reading
+  title: "One Reading Isn't Enough"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Ohmic conductors"
+  rating: 1450
+  responseSkills: { reasoning: 1450, clarity: 1430 }
+  stem: |
+    A student connects a component to a 3.0 V battery and measures a current of 0.15 A. "The resistance is 20 Ω," the student writes, "so this is an ohmic conductor."
+  parts:
+    - id: a
+      marks: 5
+      prompt: Which part of the conclusion is supported by the measurement, and which part is not? Describe an experiment that would show whether the component is an ohmic conductor. Include what has to be kept constant and how to decide.
+      rubric:
+        criteria:
+          - { id: right, description: "Says that the resistance is 20 Ω at this potential difference, because R = V/I holds for any component", points: 1, dimension: reasoning }
+          - { id: wrong, description: "Says that ohmic means that the resistance stays the same at different potential differences, which one reading can't show", points: 1, dimension: reasoning }
+          - { id: vary, description: "Describes changing the potential difference over several values and measuring it and the current each time, with a voltmeter across the component and an ammeter in the loop", points: 1, dimension: clarity }
+          - { id: control, description: "Keeps the temperature constant (for example, small currents or switching off between readings)", points: 1, dimension: reasoning }
+          - { id: decide, description: "Decides from the results: ohmic if a graph of I against V is a straight line through the origin (or V/I is constant within the uncertainty)", points: 1, dimension: reasoning }
+  solution: |
+    **The value is supported.** Resistance is the ratio $\dfrac{V}{I}$ for every component, so at 3.0 V it is $\dfrac{3.0}{0.15} = 20\ \Omega$.
+
+    **"Ohmic" is not.** A conductor is ohmic if its resistance *stays the same* when the potential difference changes. One reading can't show this. A lamp could also have a resistance of 20 Ω at 3.0 V.
+
+    **An experiment.**
+
+    1. Connect the component to a supply that can be changed. Put an ammeter in the loop and a voltmeter across the component.
+    2. Set about eight different potential differences, and record the current each time.
+    3. Keep the **temperature constant**: use small currents, and switch off between readings so that the component doesn't warm up.
+    4. Draw a graph of current against potential difference. If the points lie on a **straight line through the origin**, within their uncertainties, the component is an ohmic conductor.
+
+- id: phys.electricity.resistance.not-the-gradient
+  title: "A Gradient That Isn't the Resistance"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Current-voltage graphs"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  requiresCalculator: true
+  stem: |
+    The graph shows the potential difference across a component at different currents. The dashed line touches the curve at P.
+
+    ```diagram
+    view: [-0.8, 8.8, -1, 9]
+    width: 380
+    grid: true
+    axes: { x: 'I\ (\times 0.1\ \text{A})', y: 'V\ (\text{V})', ticks: 1 }
+    points: { P: [4, 4] }
+    alt: A curve of potential difference against current that starts at the origin and gets steeper. It passes through P at 0.4 A and 4 V. The dashed tangent at P crosses the current axis at 0.2 A and passes through 0.6 A and 8 V.
+    draw:
+      - { type: function, fn: '0.25x^2', domain: [0, 5.8] }
+      - { type: segment, from: [2, 0], to: [6, 8], dashed: true }
+      - { type: point, at: P, label: 'P', pos: nw }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the resistance of the component at P.
+      rating: 1450
+      answer: { type: numeric, key: '10.0', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.02 }
+    - id: b
+      prompt: What happens to the resistance as the current increases from 0.1 A to 0.5 A?
+      rating: 1420
+      options:
+        - { id: up, text: 'It increases' }
+        - { id: same, text: 'It stays the same' }
+        - { id: down, text: 'It decreases' }
+      answer: { type: mcq, key: up }
+  solution: |
+    **(a)** Resistance is the ratio of the potential difference to the current at that point:
+
+    $$R = \frac{V}{I} = \frac{4.0}{0.40} = 10.0\ \Omega$$
+
+    The gradient of the dashed line is $\dfrac{8.0}{0.60 - 0.20} = 20\ \text{V A}^{-1}$, which is not the resistance. The gradient gives the resistance only when the graph is a straight line through the origin.
+
+    **(b)** The ratio $\dfrac{V}{I}$ is the gradient of a line from the *origin* to the point on the curve. This line gets steeper as the current increases, so the resistance **increases**. For example, it is $\dfrac{1.0}{0.20} = 5\ \Omega$ at 0.20 A.
+  verify: |
+    def answers(**k):
+        volts = lambda i: Rational(1, 4)*(10*i)**2
+        r = lambda i: volts(i)/i
+        a, b = r(Rational(1, 10)), r(Rational(1, 2))
+        return {"a": r(Rational(2, 5)), "b": "up" if b > a else "down" if b < a else "same"}
+
+- id: phys.electricity.resistance.lead-to-the-shed
+  title: "A Long Lead to the Shed"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Resistance from V and I"
+  rating: 1450
+  responseSkills: { calculation: 1440, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { v: '240', r: '0.310', i: '9.50', l: '5.890', key: '234.11', o: '234' }
+    - { v: '230', r: '0.425', i: '8.20', l: '6.970', key: '223.03', o: '223' }
+    - { v: '240', r: '0.240', i: '14.5', l: '6.960', key: '233.04', o: '233' }
+  stem: |
+    A heater in a shed is connected to a {{v}} V supply in the house by a long cable. The cable contains two wires, one to the heater and one back, and each has a resistance of {{r}} Ω. The current is {{i}} A. Calculate the potential difference across the heater.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The wires and the heater form a single loop, so the current is {{i}} A in all of them. Across the two wires together, the potential difference is
+
+    $$V = 2 \times IR = 2 \times {{i}} \times {{r}} = {{l}}\ \text{V}.$$
+
+    Each coulomb gives up this many joules in the wires, and the rest in the heater:
+
+    $${{v}} - {{l}} = {{o}}\ \text{V}$$
+  verify: |
+    def answers(v, r, i, **k):
+        h = symbols("h")
+        out = back = Rational(i)*Rational(r)
+        return {"a": solve(out + h + back - Rational(v), h)[0]}
+
+- id: phys.electricity.resistance.protecting-an-led
+  title: "Protecting an LED"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Non-ohmic conductors"
+  rating: 1480
+  responseSkills: { calculation: 1470, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { b: '9.00', v: '2.10', i: '20.0', l: '6.90', key: '345', r: '345' }
+    - { b: '12.0', v: '3.20', i: '25.0', l: '8.80', key: '352', r: '352' }
+    - { b: '5.00', v: '1.90', i: '15.0', l: '3.10', key: '206.6667', r: '207' }
+  stem: |
+    A light-emitting diode (LED) works at a potential difference of {{v}} V and a current of {{i}} mA. A slightly higher potential difference would drive a very large current and destroy it. The LED is to run from a {{b}} V battery, with a resistor in the same loop. Calculate the resistance that the resistor needs.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Each coulomb gains {{b}} J in the battery and gives up {{v}} J in the LED. The potential difference across the resistor is the rest:
+
+    $${{b}} - {{v}} = {{l}}\ \text{V}$$
+
+    In a single loop, the current is the same everywhere, so it is {{i}} mA in the resistor too:
+
+    $$R = \frac{V}{I} = \frac{ {{l}} }{ {{i}} \times 10^{-3} } = {{r}}\ \Omega$$
+  verify: |
+    def answers(b, v, i, **k):
+        r = symbols("r")
+        amps = Rational(i)/1000
+        return {"a": solve(amps*r + Rational(v) - Rational(b), r)[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.electricity.resistance.temperature-of-a-filament
+  title: "How Hot Is the Filament?"
+  skills: { primary: phys.electricity.resistance, secondary: [phys.energy.kinetic-theory] }
+  subsection: "Non-ohmic conductors"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  variants:
+    - { c: '1.30', v: '12.0', i: '1.05', h: '11.43', k: '2.576 \times 10^3', key: '2302.824', r: '2.30 \times 10^3' }
+    - { c: '2.10', v: '6.00', i: '0.360', h: '16.67', k: '2.325 \times 10^3', key: '2052.397', r: '2.05 \times 10^3' }
+    - { c: '3.40', v: '24.0', i: '0.850', h: '28.24', k: '2.433 \times 10^3', key: '2160.235', r: '2.16 \times 10^3' }
+  stem: |
+    The resistance of a tungsten wire is roughly proportional to its temperature in kelvin. A lamp with a tungsten filament has a resistance of {{c}} Ω at 20 °C, measured with a tiny current. When it shines at {{v}} V, the current is {{i}} A. Estimate the temperature of the filament, in °C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °C, tolerance: 0.006 }
+  solution: |
+    When the lamp shines, its resistance is
+
+    $$R = \frac{V}{I} = \frac{ {{v}} }{ {{i}} } = {{h}}\ \Omega.$$
+
+    At first the temperature was $20 + 273 = 293$ K. The resistance and the kelvin temperature increase by the same factor:
+
+    $$T = 293 \times \frac{ {{h}} }{ {{c}} } = {{k}}\ \text{K}$$
+
+    Subtract 273 to get ${{r}}$ °C.
+
+    The first measurement needs a tiny current, because a larger one would already heat the filament.
+  verify: |
+    def answers(c, v, i, **k):
+        T = symbols("T")
+        hot = Rational(v)/Rational(i)
+        return {"a": solve((T + 273)/293 - hot/Rational(c), T)[0]}
+
+- id: phys.electricity.resistance.electric-thermometer
+  title: "Reading a Temperature From a Voltmeter"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Non-ohmic conductors"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580 }
+  requiresCalculator: true
+  stem: |
+    A 9.00 V battery, a resistor of 1.50 kΩ and a thermistor are connected in a single loop. A voltmeter is connected across the resistor. The table shows the resistance of the thermistor at different temperatures.
+
+    | Temperature (°C) | 10 | 20 | 30 | 40 | 50 |
+    |---|---|---|---|---|---|
+    | Resistance (Ω) | 2200 | 1600 | 1200 | 900 | 690 |
+  parts:
+    - id: a
+      prompt: The voltmeter reads 5.00 V. Find the temperature of the thermistor.
+      rating: 1580
+      answer: { type: numeric, key: '30', unit: °C }
+    - id: b
+      prompt: What happens to the reading of the voltmeter when the thermistor gets hotter?
+      rating: 1570
+      options:
+        - { id: up, text: 'It rises' }
+        - { id: same, text: 'It stays the same' }
+        - { id: down, text: 'It falls' }
+      answer: { type: mcq, key: up }
+  solution: |
+    **(a)** The resistor shows how large the current in the loop is:
+
+    $$I = \frac{V}{R} = \frac{5.00}{1500} = 3.333 \times 10^{-3}\ \text{A}$$
+
+    The thermistor is in the same loop, so it has the same current. The potential difference across it is $9.00 - 5.00 = 4.00$ V:
+
+    $$R = \frac{4.00}{3.333 \times 10^{-3}} = 1.20 \times 10^3\ \Omega$$
+
+    The table gives **30 °C**.
+
+    **(b)** A hotter thermistor has a lower resistance, so the current in the loop is larger. The resistance of the resistor is fixed, so $V = IR$ across it **rises**. Marked in degrees, the voltmeter is a thermometer.
+  verify: |
+    def answers(**k):
+        table = {10: 2200, 20: 1600, 30: 1200, 40: 900, 50: 690}
+        reading = lambda r: Rational(9)*1500/(1500 + r)
+        rising = all(reading(table[t + 10]) > reading(table[t]) for t in (10, 20, 30, 40))
+        return {"a": next(t for t, r in table.items() if reading(r) == 5), "b": "up" if rising else "down"}
+
+- id: phys.electricity.resistance.lamps-fail-at-switch-on
+  title: "Why Lamps Fail at the Moment They Are Switched On"
+  skills: { primary: phys.electricity.resistance, secondary: [phys.electricity.potential-difference] }
+  subsection: "Non-ohmic conductors"
+  rating: 1590
+  responseSkills: { reasoning: 1590, precision: 1570, synthesis: 1580 }
+  stem: |
+    A 12 V lamp has a resistance of 1.5 Ω when it is cold and 15 Ω when it shines. It is much more likely to burn out in the first hundredth of a second after it is switched on than at any other time. Its filament has become slightly thinner in one place.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain why the lamp usually fails just after it is switched on, and why it breaks at the thin place.
+      rubric:
+        criteria:
+          - { id: ratio, description: "Shows that the current is about ten times as large at the start (12/1.5 = 8 A, compared with 12/15 = 0.8 A)", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why the resistance is low at first: the filament is cold, its ions vibrate less, and electrons collide with them less often", points: 1, dimension: precision }
+          - { id: thin, description: "Says that the thin place has a larger resistance than the same length of filament elsewhere", points: 1, dimension: precision }
+          - { id: share, description: "Explains that the current is the same all along the filament, so more energy is given up for each coulomb at the thin place (V = IR), and it heats up fastest", points: 1, dimension: synthesis }
+          - { id: melt, description: "Concludes that with the large starting current, the thin place gets so hot, before the rest has warmed up and reduced the current, that it melts", points: 1, dimension: reasoning }
+  solution: |
+    **The large current at the start.** When the filament is cold, its ions vibrate only a little, so the electrons collide with them less often and the resistance is low. The current is then
+
+    $$I = \frac{V}{R} = \frac{12}{1.5} = 8\ \text{A}, \quad \text{compared with} \quad \frac{12}{15} = 0.8\ \text{A}$$
+
+    when the lamp shines. After about a hundredth of a second, the filament is hot, its resistance has gone up, and the current has fallen.
+
+    **The thin place.** A thinner piece of wire has a **larger resistance** than an equally long piece elsewhere. The filament is a single path, so the **current is the same** all along it. By $V = IR$, the potential difference is larger across the thin piece, so each coulomb gives up more energy there. The thin piece also has less metal to heat, so its temperature rises fastest.
+
+    **Together.** With ten times the normal current, the thin place heats up extremely quickly. It can **melt** before the rest of the filament is warm enough to bring the current down. Once the lamp shines, the current is small, and this danger is over.
+
+- id: phys.electricity.resistance.lamp-and-resistor
+  title: "A Lamp and a Resistor Share a Battery"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Current-voltage graphs"
+  rating: 1640
+  responseSkills: { calculation: 1600, reasoning: 1640, reading: 1600 }
+  requiresCalculator: true
+  stem: |
+    The graph shows the current in a lamp at different potential differences.
+
+    ```diagram
+    view: [-1, 11, -0.9, 7.6]
+    width: 420
+    grid: true
+    axes: { x: 'V\ (\text{V})', y: 'I\ (\times 0.1\ \text{A})', ticks: 1 }
+    alt: A curve of current against potential difference that starts at the origin and gets less steep. It passes through 0.2 A at 1 V, 0.4 A at 4 V and 0.6 A at 9 V.
+    draw:
+      - { type: function, fn: '2sqrt(x)', domain: [0, 10] }
+    ```
+
+    The lamp and a 10.0 Ω resistor are connected in a single loop with an 8.00 V battery. Find the current.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.400', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.03 }
+  solution: |
+    The resistance of the lamp depends on the current, so it can't be used before the current is known. But two things must be true at the same time:
+
+    - The current $I$ and the potential difference $V$ of the lamp are a point on the curve.
+    - The resistor takes the rest of the 8.00 V, so $8.00 - V = 10.0\,I$, or $I = \dfrac{8.00 - V}{10.0}$.
+
+    The second condition is a straight line on the same axes, through 0.8 A at $V = 0$ and 0 A at $V = 8$ V. It crosses the curve where both conditions hold:
+
+    ```diagram
+    view: [-1, 11, -0.9, 9]
+    width: 420
+    grid: true
+    axes: { x: 'V\ (\text{V})', y: 'I\ (\times 0.1\ \text{A})', ticks: 1 }
+    points: { S: [4, 4] }
+    alt: The curve for the lamp and a straight line from 0.8 A on the current axis to 8 V on the other axis. They cross at 4 V and 0.4 A.
+    draw:
+      - { type: function, fn: '2sqrt(x)', domain: [0, 10] }
+      - { type: segment, from: [0, 8], to: [8, 0], color: ink }
+      - { type: point, at: S }
+    ```
+
+    They cross at $V = 4.0$ V and $I = 0.400$ A.
+
+    Trying points of the curve works too. At 4.0 V, the lamp has 0.40 A. The resistor then has $0.40 \times 10.0 = 4.0$ V across it, and $4.0 + 4.0 = 8.0$ V, as needed.
+  verify: |
+    def answers(**k):
+        i = symbols("i", positive=True)
+        lamp = (10*i/2)**2
+        return {"a": solve(lamp + 10*i - 8, i)[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.electricity.resistance.strain-gauge
+  title: "Feeling a Bridge Stretch"
+  skills: { primary: phys.electricity.resistance }
+  subsection: "Resistance from V and I"
+  rating: 1710
+  responseSkills: { calculation: 1690, reasoning: 1710 }
+  requiresCalculator: true
+  stem: |
+    A thin metal wire is glued along a steel beam of a bridge, so that it stretches with the beam. The volume of the wire doesn't change when it stretches. For wires of the same metal at the same temperature, the resistance is proportional to the length and inversely proportional to the area of the cross-section.
+
+    With no traffic, the wire is 5.00 cm long, and a potential difference of 3.000 V drives a current of 25.00 mA through it. A heavy truck crosses the bridge, and the current falls to 24.80 mA at the same potential difference. Calculate the increase in the length of the wire.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.2012081', sigFigs: 3, unit: mm, anyUnit: true, tolerance: 0.012 }
+  solution: |
+    The resistance increases from
+
+    $$\frac{3.000}{0.02500} = 120.0\ \Omega \quad \text{to} \quad \frac{3.000}{0.02480} = 120.97\ \Omega,$$
+
+    which is by a factor of $\dfrac{25.00}{24.80} = 1.00806$.
+
+    When the wire becomes $k$ times as long, its volume stays the same, so the area of its cross-section becomes $\dfrac{1}{k}$ of what it was. Both changes make the resistance larger, each by a factor of $k$:
+
+    $$k^2 = 1.00806, \qquad k = 1.004024$$
+
+    The increase in length is
+
+    $$0.004024 \times 5.00\ \text{cm} = 0.0201\ \text{cm} = 0.201\ \text{mm}.$$
+
+    If the change in thickness is forgotten, the answer is twice as large.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        vol = symbols("vol", positive=True)
+        r = lambda length: length/(vol/length)
+        ratio = (Rational(3)/Rational("0.0248"))/(Rational(3)/Rational("0.025"))
+        new = [s for s in solve(simplify(r(x)/r(50)) - ratio, x)][0]
+        return {"a": N(new - 50, 15)}
+
+- id: phys.electricity.resistance.voltmeter-takes-current
+  title: "A Voltmeter That Takes Some of the Current"
+  skills: { primary: phys.electricity.resistance, secondary: [phys.electricity.charge-current] }
+  subsection: "Resistance from V and I"
+  rating: 1740
+  responseSkills: { calculation: 1710, reasoning: 1740, synthesis: 1730 }
+  requiresCalculator: true
+  stem: |
+    To measure an unknown resistance R, a student connects an old voltmeter across it. An ammeter measures the total current that flows to the resistor and the voltmeter together. The voltmeter itself has a resistance of 10.0 kΩ.
+
+    ```diagram
+    view: [-2.2, 8.2, -1, 5]
+    width: 380
+    alt: A battery and an ammeter are in the main loop with the resistor R. The voltmeter is connected on its own branch across R, after the ammeter.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.87] }
+      - { type: segment, from: [-0.5, 2.13], to: [0.5, 2.13] }
+      - { type: segment, from: [-0.26, 1.87], to: [0.26, 1.87] }
+      - { type: text, at: [-0.42, 2.42], text: '+' }
+      - { type: segment, from: [0, 2.13], to: [0, 4] }
+      - { type: segment, from: [0, 4], to: [1.38, 4] }
+      - { type: circle, center: [1.8, 4], radius: 0.42 }
+      - { type: text, at: [1.8, 4], text: '\text{A}' }
+      - { type: point, at: [4.4, 4] }
+      - { type: segment, from: [2.22, 4], to: [6.6, 4] }
+      - { type: segment, from: [6.6, 4], to: [6.6, 2.42] }
+      - { type: circle, center: [6.6, 2], radius: 0.42 }
+      - { type: text, at: [6.6, 2], text: '\text{V}' }
+      - { type: segment, from: [6.6, 1.58], to: [6.6, 0] }
+      - { type: point, at: [4.4, 0] }
+      - { type: segment, from: [6.6, 0], to: [0, 0] }
+      - { type: segment, from: [4.4, 4], to: [4.4, 2.6] }
+      - { type: polygon, points: [[4.64, 2.6], [4.64, 1.4], [4.16, 1.4], [4.16, 2.6]] }
+      - { type: text, at: [3.98, 2], text: 'R', pos: w }
+      - { type: segment, from: [4.4, 1.4], to: [4.4, 0] }
+    ```
+  parts:
+    - id: a
+      prompt: The voltmeter reads 6.00 V and the ammeter reads 2.20 mA. Calculate the resistance R.
+      rating: 1700
+      answer: { type: numeric, key: '3750', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: The student uses this circuit for other resistors, but simply divides the voltmeter reading by the ammeter reading. Calculate the largest resistance for which the result is less than the true value by no more than 1.00%.
+      rating: 1740
+      answer: { type: numeric, key: '101.0101', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The 6.00 V is across the voltmeter as well as the resistor, so the current in the voltmeter is
+
+    $$\frac{6.00}{10.0 \times 10^3} = 0.600\ \text{mA}.$$
+
+    Charge is conserved where the wires divide, so the rest flows through the resistor: $2.20 - 0.600 = 1.60$ mA.
+
+    $$R = \frac{6.00}{1.60 \times 10^{-3}} = 3.75 \times 10^3\ \Omega$$
+
+    **(b)** The student divides by the total current, $\dfrac{V}{R} + \dfrac{V}{10\,000}$, instead of $\dfrac{V}{R}$. The result is
+
+    $$\frac{V}{\frac{V}{R} + \frac{V}{10\,000}} = \frac{10\,000\,R}{10\,000 + R},$$
+
+    which is a fraction $\dfrac{10\,000}{10\,000 + R}$ of the true value. This has to be at least 0.9900:
+
+    $$\frac{10\,000}{10\,000 + R} = 0.9900, \qquad R = 101\ \Omega$$
+
+    The method works well only if the resistance is much smaller than that of the voltmeter. This is why modern voltmeters have a resistance of 10 MΩ or more.
+  verify: |
+    def answers(**k):
+        r, V = symbols("r V", positive=True)
+        meter = 10000
+        total = lambda x, v: v/x + v/meter
+        a = solve(total(r, 6) - Rational("0.0022"), r)[0]
+        b = solve(simplify(V/total(r, V)/r) - Rational(99, 100), r)[0]
+        return {"a": a, "b": b}
+
+- id: phys.electricity.resistance.every-square-the-same
+  title: "Every Square Has the Same Resistance"
+  skills: { primary: phys.electricity.resistance, secondary: [phys.electricity.charge-current] }
+  subsection: "Ohmic conductors"
+  rating: 1760
+  responseSkills: { calculation: 1720, reasoning: 1760, synthesis: 1750 }
+  requiresCalculator: true
+  stem: |
+    The metal in a computer chip is a very thin film with the same thickness everywhere. A square with sides of 1 mm is cut from the film. When a current flows from one edge of it to the opposite edge, evenly across the whole width, its resistance is 0.0800 Ω. The metal is ohmic.
+
+    ```diagram
+    view: [-1.6, 5.6, -0.8, 4.8]
+    width: 300
+    alt: A large square made of four small squares, two rows of two. Arrows on the left show current entering evenly along the whole left edge, and arrows on the right show it leaving along the whole right edge.
+    draw:
+      - { type: polygon, points: [[0, 0], [4, 0], [4, 4], [0, 4]], fill: true }
+      - { type: segment, from: [2, 0], to: [2, 4], dashed: true }
+      - { type: segment, from: [0, 2], to: [4, 2], dashed: true }
+      - { type: vector, from: [-1.2, 1], to: [-0.2, 1] }
+      - { type: vector, from: [-1.2, 3], to: [-0.2, 3] }
+      - { type: vector, from: [4.2, 1], to: [5.2, 1] }
+      - { type: vector, from: [4.2, 3], to: [5.2, 3] }
+    ```
+  parts:
+    - id: a
+      marks: 4
+      prompt: A square with sides of 2 mm is cut from the same film. Think of it as four of the small squares. Show that its resistance is also 0.0800 Ω.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: row, description: "Uses that the same current passes through both squares of a row", points: 1, dimension: reasoning }
+          - { id: volts, description: "Finds that the potential difference across a row is twice that across one small square with the same current, 2V", points: 1, dimension: reasoning }
+          - { id: total, description: "Uses conservation of charge: the two rows carry equal currents, so the total current is 2I", points: 1, dimension: synthesis }
+          - { id: ratio, description: "Divides: R = 2V/2I = V/I = 0.0800 Ω", points: 1, dimension: reasoning }
+    - id: b
+      prompt: A connection on a chip is a strip of this film, 1.80 mm long and 0.450 µm wide. Calculate its resistance.
+      rating: 1740
+      answer: { type: numeric, key: '320', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** Suppose that a potential difference $V$ drives a current $I$ through one small square, so $\dfrac{V}{I} = 0.0800\ \Omega$. Let each row of the large square carry the current $I$.
+
+    - The charge goes through the two squares of a row one after the other. Each coulomb gives up $V$ joules in each, so the potential difference across the row is $2V$.
+    - There are two equal rows side by side. Charge is conserved, so the total current is $2I$.
+
+    $$R = \frac{2V}{2I} = \frac{V}{I} = 0.0800\ \Omega$$
+
+    The larger square is longer, but also wider, and the two effects cancel. The same argument with $n$ rows of $n$ squares gives $\dfrac{nV}{nI}$, so a square of *any* size has this resistance.
+
+    **(b)** Divide the strip into squares with sides of 0.450 µm. There is one row of them:
+
+    $$\frac{1.80 \times 10^{-3}}{0.450 \times 10^{-6}} = 4000\ \text{squares}$$
+
+    By part (a), each of these tiny squares also has a resistance of 0.0800 Ω. The same current $I$ passes through them all, so the potential differences add up to $4000 \times 0.0800\,I$:
+
+    $$R = 4000 \times 0.0800 = 320\ \Omega$$
+  verify: |
+    def answers(**k):
+        # Resistance is proportional to length/width; the constant comes from the 1 mm square.
+        length, width = Rational("1.8")/10**3, Rational("0.45")/10**6
+        return {"b": Rational("0.08")*length/width}
