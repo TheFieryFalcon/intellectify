@@ -1,0 +1,784 @@
+# Section Challenge: Acids and bases (3.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: chem.acids.ch.clean-rain
+  title: "Clean Rain Isn't Neutral"
+  pool: challenge
+  skills: { primary: chem.acids.acid-strength, secondary: [chem.acids.ph-calculations, chem.equilibrium.le-chatelier] }
+  subsection: "Writing Ka"
+  rating: 1600
+  responseSkills: { calculation: 1590, reasoning: 1600, synthesis: 1590 }
+  requiresCalculator: true
+  stem: |
+    Even in the cleanest air, rain dissolves some carbon dioxide, which acts as a weak acid:
+
+    $$\ce{CO2(aq) + 2H2O(l) <=> HCO3-(aq) + H3O+(aq)} \qquad K = \frac{[\ce{HCO3-}][\ce{H3O+}]}{[\ce{CO2}]} = 4.30 \times 10^{-7}\ \text{at 25°C}$$
+
+    In a raindrop, $[\ce{CO2(aq)}]$ is $1.36 \times 10^{-5}$ mol L⁻¹. It stays at this value, because the drop takes up more carbon dioxide from the air when some of it reacts.
+  parts:
+    - id: a
+      prompt: Calculate the pH of this rain.
+      rating: 1580
+      answer: { type: numeric, key: '5.61649', sigFigs: 3, tolerance: 0.002 }
+    - id: b
+      prompt: Calculate the pH of rain if the amount of carbon dioxide in the air, and so $[\ce{CO2(aq)}]$, were twice as high.
+      rating: 1590
+      answer: { type: numeric, key: '5.46598', sigFigs: 3, tolerance: 0.002 }
+    - id: c
+      marks: 3
+      prompt: Newspapers call any rain with a pH below 7 "acid rain". Explain why scientists use the name only below about pH 5.6. Explain also why doubling the carbon dioxide doesn't double $[\ce{H3O+}]$.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: natural, description: "Says that clean rain has a pH of about 5.6 because of CO₂ alone, so only a lower pH is evidence of other acids, such as those from sulfur dioxide", points: 1, dimension: reasoning }
+          - { id: together, description: "Says that [HCO₃⁻] rises together with [H₃O⁺]", points: 1, dimension: reasoning }
+          - { id: root, description: "Concludes that the product, [H₃O⁺]², doubles, so [H₃O⁺] is only √2 times as high", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each molecule that reacts forms one $\ce{HCO3-}$ and one $\ce{H3O+}$, so their concentrations are equal.
+
+    $$[\ce{H3O+}]^2 = K[\ce{CO2}] = 4.30 \times 10^{-7} \times 1.36 \times 10^{-5} = 5.848 \times 10^{-12}$$
+
+    $$[\ce{H3O+}] = 2.418 \times 10^{-6}\ \text{mol L}^{-1}$$
+
+    $$\text{pH} = -\log_{10}(2.418 \times 10^{-6}) = 5.62$$
+
+    **(b)** Now $[\ce{H3O+}]^2 = 2 \times 5.848 \times 10^{-12}$, so $[\ce{H3O+}] = 3.420 \times 10^{-6}$ mol L⁻¹ and the pH is 5.47.
+
+    **(c)** Rain that contains nothing but water and carbon dioxide from clean air has a pH of about 5.6. So a pH of 6 doesn't show any pollution. Only a pH below about 5.6 is evidence that other acids are present, for example from sulfur dioxide or oxides of nitrogen.
+
+    When $[\ce{CO2}]$ doubles, the product $[\ce{HCO3-}][\ce{H3O+}]$ must double to keep $K$ constant. Both concentrations rise together, so each needs to rise by a factor of only $\sqrt{2} = 1.41$.
+  verify: |
+    def answers(**rest):
+        K, c = Rational("4.3")/10**7, Rational("1.36")/10**5
+        ph = lambda x: N(-log(sqrt(K*x), 10), 12)
+        return {"a": ph(c), "b": ph(2*c)}
+
+- id: chem.acids.ch.titration-with-a-thermometer
+  title: "A Titration With a Thermometer"
+  pool: challenge
+  skills: { primary: chem.acids.titrations, secondary: [chem.reactions.enthalpy, chem.acids.indicators] }
+  subsection: "Concentration from a titration"
+  rating: 1640
+  responseSkills: { calculation: 1600, reading: 1620, reasoning: 1640, synthesis: 1630 }
+  requiresCalculator: true
+  stem: |
+    A dark brown liquid contains sulfuric acid. No indicator can be seen in it. A student puts a 20.00 mL sample in a foam cup and adds 1.00 mol L⁻¹ sodium hydroxide solution from a burette. Both liquids are at 20.0°C at the start. The student stirs and records the temperature:
+
+    | Volume added (mL) | 0 | 5.0 | 10.0 | 15.0 | 20.0 | 25.0 | 30.0 | 35.0 |
+    |---|---|---|---|---|---|---|---|---|
+    | Temperature (°C) | 20.0 | 22.7 | 24.5 | 25.8 | 26.8 | 26.8 | 26.1 | 25.5 |
+
+    A smooth graph through the points has its highest point at 22.40 mL.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain why the temperature first rises and then falls, and why the highest point shows the equivalence point.
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: rise, description: "Says that neutralization is exothermic, so the mixture gets warmer as long as there is acid left to react", points: 1, dimension: reasoning }
+          - { id: fall, description: "Says that after the acid has run out, no more heat is released, and the added base, at 20°C, cools the warm mixture", points: 1, dimension: reasoning }
+          - { id: turn, description: "Concludes that the change from rising to falling happens when neither acid nor base is in excess", points: 1, dimension: reading }
+    - id: b
+      prompt: Calculate the concentration of the sulfuric acid.
+      rating: 1580
+      answer: { type: numeric, key: '0.560', sigFigs: 3, tolerance: 0.003, unit: mol L^-1, anyUnit: true }
+    - id: c
+      marks: 2
+      prompt: In an ordinary titration, 0.1 mol L⁻¹ solutions are often used. Explain why the student needs a more concentrated base here, and why the acid is in a foam cup and not in a glass flask.
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: concentrated, description: "Says that with a dilute base, the same heat would be spread over a much larger mass of water, so the rise would be too small to locate the highest point", points: 1, dimension: reasoning }
+          - { id: foam, description: "Says that foam is a poor conductor and takes up little heat, so less is lost to the air and the glass, which would make the peak lower and less clear", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Neutralization is exothermic. As long as there is acid in the cup, each portion of base reacts and releases heat, so the temperature rises.
+
+    When all of the acid has reacted, more base releases no more heat. It is colder than the mixture, so it cools it down. The temperature turns from rising to falling at the moment when the acid has just run out. This is the equivalence point.
+
+    **(b)**
+
+    $$\ce{H2SO4(aq) + 2NaOH(aq) -> Na2SO4(aq) + 2H2O(l)}$$
+
+    $$n(\ce{NaOH}) = cV = 1.00 \times 0.02240 = 0.0224\ \text{mol}$$
+
+    $$n(\ce{H2SO4}) = \frac{1}{2} \times n(\ce{NaOH}) = 0.0112\ \text{mol}$$
+
+    $$c(\ce{H2SO4}) = \frac{n}{V} = \frac{0.0112}{0.02000} = 0.560\ \text{mol L}^{-1}$$
+
+    **(c)** *The base:* a base of 0.1 mol L⁻¹ would need ten times the volume. The same amount of heat would warm more than 200 mL of liquid instead of about 40 mL. The temperature would rise by only about 1°C, and the highest point would be hard to find.
+
+    *The cup:* foam conducts heat poorly, and it has a small mass, so it takes up little heat itself. In a glass flask, more heat would escape. The peak would be lower and flatter.
+  verify: |
+    def answers(**rest):
+        return {"b": Rational("22.4")/2/20}
+
+- id: chem.acids.ch.dial-a-ph
+  title: "Dial Any pH You Like"
+  pool: challenge
+  skills: { primary: chem.acids.buffers, secondary: [chem.acids.acid-strength, chem.acids.titrations] }
+  subsection: "Choosing a buffer"
+  rating: 1680
+  responseSkills: { calculation: 1670, precision: 1640, reasoning: 1680, synthesis: 1670 }
+  requiresCalculator: true
+  stem: |
+    A technician makes buffers by adding 0.100 mol L⁻¹ potassium hydroxide solution to 100.0 mL of 0.100 mol L⁻¹ methanoic acid, $\ce{HCOOH}$, and stopping early.
+
+    $$\ce{HCOOH(aq) + H2O(l) <=> HCOO-(aq) + H3O+(aq)} \qquad K_a = 1.80 \times 10^{-4}\ \text{at 25°C}$$
+  parts:
+    - id: a
+      prompt: Write the formula of the salt that forms.
+      rating: 1300
+      answer: { type: formula, key: 'HCOOK' }
+    - id: b
+      prompt: Calculate the volume of potassium hydroxide solution that gives a buffer with a pH of 4.00.
+      rating: 1680
+      answer: { type: numeric, key: '64.2857', sigFigs: 3, tolerance: 0.005, unit: mL, anyUnit: true }
+    - id: c
+      marks: 3
+      prompt: The technician wants to use the same two solutions for a buffer with a pH of 7.00. Explain why the result would have a pH of 7.00 but would be almost useless as a buffer.
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: ratio, description: "Finds that [HCOO⁻]/[HCOOH] would have to be 1.80 × 10⁻⁴/10⁻⁷ = 1800", points: 1, dimension: calculation }
+          - { id: no, description: "Says that almost no weak acid is left, so there is nothing to react with added base", points: 1, dimension: reasoning }
+          - { id: other, description: "Says that a weak acid whose Kₐ is close to 10⁻⁷ is needed, so that both parts have similar amounts (large buffering capacity in both directions)", points: 1, dimension: precision }
+  solution: |
+    **(a)** The potassium ion takes the place of the hydrogen that is lost, so the metal is last: $\ce{HCOOK}$.
+
+    **(b)** At pH 4.00, $[\ce{H3O+}] = 1.00 \times 10^{-4}$ mol L⁻¹.
+
+    $$\frac{[\ce{HCOO-}]}{[\ce{HCOOH}]} = \frac{K_a}{[\ce{H3O+}]} = \frac{1.80 \times 10^{-4}}{1.00 \times 10^{-4}} = 1.80$$
+
+    Both are in the same solution, so the ratio of the moles is also 1.80. Of every 2.80 mol, 1.80 mol must be turned into the ion. At the start there is $0.100 \times 0.1000 = 0.0100$ mol of the acid.
+
+    $$n(\ce{KOH}) = n(\ce{HCOO-}) = \frac{1.80}{2.80} \times 0.0100 = 0.006429\ \text{mol}$$
+
+    $$V(\ce{KOH}) = \frac{n}{c} = \frac{0.006429}{0.100} = 0.0643\ \text{L} = 64.3\ \text{mL}$$
+
+    **(c)** At pH 7.00, the ratio would have to be
+
+    $$\frac{[\ce{HCOO-}]}{[\ce{HCOOH}]} = \frac{1.80 \times 10^{-4}}{1.00 \times 10^{-7}} = 1800.$$
+
+    Only about 1 molecule in 1800 would still be the weak acid. There would be almost nothing to use up added base, so a tiny amount of it would raise the pH sharply.
+
+    A good buffer needs similar amounts of both parts. For pH 7.00, the technician needs another weak acid, one whose $K_a$ is close to $10^{-7}$, such as $\ce{H2PO4-}$.
+  verify: |
+    def answers(**rest):
+        r = Rational("1.8")
+        return {"b": 100*r/(1 + r)}
+
+- id: chem.acids.ch.two-acids-in-one-bottle
+  title: "A Strong and a Weak Acid in One Bottle"
+  pool: challenge
+  skills: { primary: chem.acids.titrations, secondary: [chem.acids.acid-strength, chem.acids.ph-calculations] }
+  subsection: "Concentration from a titration"
+  rating: 1730
+  responseSkills: { calculation: 1710, reasoning: 1730, synthesis: 1720 }
+  requiresCalculator: true
+  stem: |
+    A bottle contains hydrochloric acid and ethanoic acid mixed together. A chemist makes two measurements at 25°C.
+
+    1. The pH is 2.00.
+    2. A 20.00 mL aliquot needs 22.00 mL of 0.100 mol L⁻¹ sodium hydroxide solution, with phenolphthalein as the indicator.
+
+    For ethanoic acid, $K_a = 1.80 \times 10^{-5}$.
+  parts:
+    - id: a
+      prompt: The chemist first assumes that all of the $\ce{H3O+}$ comes from the hydrochloric acid. Use this to calculate the concentration of ethanoic acid in the bottle.
+      rating: 1700
+      answer: { type: numeric, key: '0.100', sigFigs: 3, tolerance: 0.003, unit: mol L^-1, anyUnit: true }
+    - id: b
+      prompt: Use $K_a$ and the values so far to calculate the concentration of ethanoate ions in the bottle.
+      rating: 1720
+      answer: { type: numeric, key: '0.000180', sigFigs: 3, tolerance: 0.004, unit: mol L^-1, anyUnit: true }
+    - id: c
+      marks: 2
+      prompt: Use your answer to part (b) to decide whether the chemist's assumption was reasonable.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: equal, description: "Says that each ethanoate ion was formed together with one H₃O⁺ ion, so ethanoic acid supplies only 0.00018 mol L⁻¹ of it", points: 1, dimension: reasoning }
+          - { id: small, description: "Compares this with 0.0100 mol L⁻¹ (less than 2%) and concludes that the assumption was reasonable", points: 1, dimension: reasoning }
+    - id: d
+      marks: 3
+      prompt: In pure 0.100 mol L⁻¹ ethanoic acid, 1.33% of the molecules are ionized. Explain why the percentage is so much smaller here, but the titration still counts every molecule.
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: left, description: "Says that the H₃O⁺ from the hydrochloric acid shifts the equilibrium of ethanoic acid to the left (to about 0.18% ionized)", points: 1, dimension: reasoning }
+          - { id: right, description: "Says that in the titration, OH⁻ removes H₃O⁺ and shifts it to the right", points: 1, dimension: reasoning }
+          - { id: until, description: "Says that this goes on until all the ethanoic acid has reacted, so the titer gives the total of both acids", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The titration gives the total amount of both acids. Each is monoprotic.
+
+    $$n(\ce{NaOH}) = cV = 0.100 \times 0.02200 = 0.00220\ \text{mol}$$
+
+    $$c(\text{both acids}) = \frac{n}{V} = \frac{0.00220}{0.02000} = 0.110\ \text{mol L}^{-1}$$
+
+    The pH gives the hydrochloric acid: $c(\ce{HCl}) = 10^{-2.00} = 0.0100$ mol L⁻¹.
+
+    $$c(\ce{CH3COOH}) = 0.110 - 0.0100 = 0.100\ \text{mol L}^{-1}$$
+
+    **(b)** Almost all of the ethanoic acid is still in the form of molecules.
+
+    $$[\ce{CH3COO-}] = \frac{K_a[\ce{CH3COOH}]}{[\ce{H3O+}]} = \frac{1.80 \times 10^{-5} \times 0.100}{0.0100} = 1.80 \times 10^{-4}\ \text{mol L}^{-1}$$
+
+    **(c)** Each molecule of ethanoic acid that ionizes forms one $\ce{CH3COO-}$ and one $\ce{H3O+}$. So it supplies only 0.00018 mol L⁻¹ of $\ce{H3O+}$. This is less than 2% of 0.0100 mol L⁻¹. The assumption was reasonable.
+
+    **(d)** The hydrochloric acid makes $[\ce{H3O+}]$ much higher than it would be in ethanoic acid alone. The system
+
+    $$\ce{CH3COOH(aq) + H2O(l) <=> CH3COO-(aq) + H3O+(aq)}$$
+
+    shifts to the left, and only about 0.18% of the molecules are ionized.
+
+    In the titration, hydroxide ions remove $\ce{H3O+}$. The system shifts to the right, and more molecules ionize to replace it. This goes on until no ethanoic acid is left. So the titer counts all of the hydrochloric acid and all of the ethanoic acid.
+  verify: |
+    def answers(**rest):
+        total = Rational("0.1")*22/20
+        hcl = Rational(1, 100)
+        weak = total - hcl
+        return {"a": weak, "b": Rational("1.8")/10**5*weak/hcl}
+
+- id: chem.acids.ch.five-bottles-one-indicator
+  title: "Five Bottles and One Indicator"
+  pool: challenge
+  skills: { primary: chem.acids.hydrolysis, secondary: [chem.acids.indicators, chem.acids.bronsted-lowry] }
+  subsection: "Hydrolysis equations"
+  rating: 1770
+  responseSkills: { clarity: 1730, precision: 1730, reasoning: 1770, synthesis: 1760 }
+  stem: |
+    The labels have come off five bottles. They contain 0.1 mol L⁻¹ solutions of $\ce{HCl}$, $\ce{NH4Cl}$, $\ce{NaCl}$, $\ce{CH3COONa}$ and $\ce{NaOH}$. You have clean test tubes and only one indicator: bromothymol blue, which is yellow below pH 6.0, green near pH 7 and blue above pH 7.6.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Bromothymol blue is added to a sample from each bottle. State the color of each, and explain the colors of the two salts that aren't neutral with equations.
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: colors, description: "States yellow for HCl and NH₄Cl, green for NaCl, and blue for CH₃COONa and NaOH", points: 1, dimension: precision }
+          - { id: ammonium, description: "Writes NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺", points: 1, dimension: precision }
+          - { id: ethanoate, description: "Writes CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻", points: 1, dimension: precision }
+    - id: b
+      marks: 4
+      prompt: One bottle is now known. Equal volumes of a "yellow" solution and a "blue" solution are mixed. For each of the four possible pairs, state which reaction happens, if any, and predict the color of the mixture.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: strong, description: "HCl + NaOH: complete neutralization to NaCl and water, green", points: 1, dimension: reasoning }
+          - { id: ethanoic, description: "HCl + CH₃COONa: the ethanoate ions take the protons and form ethanoic acid, a weak acid, yellow", points: 1, dimension: reasoning }
+          - { id: ammonia, description: "NH₄Cl + NaOH: the ammonium ions give their protons to OH⁻ and form ammonia, a weak base, blue", points: 1, dimension: reasoning }
+          - { id: both, description: "NH₄Cl + CH₃COONa: hardly any reaction; one ion is a weak acid and the other an equally weak base, so the mixture is close to neutral, green", points: 1, dimension: reasoning }
+    - id: c
+      marks: 3
+      prompt: Show how to name all five bottles by mixing only solutions from the bottles, with as few mixtures as possible.
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: one, description: "Mixes one yellow solution X with one blue solution U, and says that yellow or blue settles everything: yellow means X = HCl and U = CH₃COONa, blue means X = NH₄Cl and U = NaOH", points: 1, dimension: reasoning }
+          - { id: green, description: "Says that green leaves two possibilities, and that a second mixture of X with the other blue solution decides: yellow means X = HCl, blue means X = NH₄Cl", points: 1, dimension: reasoning }
+          - { id: clear, description: "Presents the plan as clear steps, so that every result leads to a name for each bottle", points: 1, dimension: clarity }
+  solution: |
+    **(a)**
+
+    | Solution | $\ce{HCl}$ | $\ce{NH4Cl}$ | $\ce{NaCl}$ | $\ce{CH3COONa}$ | $\ce{NaOH}$ |
+    |---|---|---|---|---|---|
+    | Color | yellow | yellow | green | blue | blue |
+
+    Ammonium ions donate protons to water, so the solution is acidic:
+
+    $$\ce{NH4+(aq) + H2O(l) <=> NH3(aq) + H3O+(aq)}$$
+
+    Ethanoate ions accept protons from water, so the solution is basic:
+
+    $$\ce{CH3COO-(aq) + H2O(l) <=> CH3COOH(aq) + OH-(aq)}$$
+
+    **(b)** The green solution is sodium chloride. The volumes and the concentrations are equal, so neither substance is in excess.
+
+    - $\ce{HCl}$ and $\ce{NaOH}$: $\ce{H3O+ + OH- -> 2H2O}$. Only sodium chloride solution is left. *Green.*
+    - $\ce{HCl}$ and $\ce{CH3COONa}$: $\ce{H3O+ + CH3COO- -> CH3COOH + H2O}$. The mixture contains ethanoic acid. *Yellow.*
+    - $\ce{NH4Cl}$ and $\ce{NaOH}$: $\ce{NH4+ + OH- -> NH3 + H2O}$. The mixture contains ammonia. *Blue.*
+    - $\ce{NH4Cl}$ and $\ce{CH3COONa}$: a very weak acid meets a very weak base, and they hardly react. One makes the solution slightly acidic and the other slightly basic, by about the same amount. *Green.*
+
+    **(c)** Call the yellow solutions X and Y, and the blue ones U and V.
+
+    1. Mix equal volumes of X and U, and add the indicator.
+       - *Yellow:* X is $\ce{HCl}$ and U is $\ce{CH3COONa}$. So Y is $\ce{NH4Cl}$ and V is $\ce{NaOH}$.
+       - *Blue:* X is $\ce{NH4Cl}$ and U is $\ce{NaOH}$. So Y is $\ce{HCl}$ and V is $\ce{CH3COONa}$.
+       - *Green:* there are two possibilities, so go to step 2.
+    2. Mix equal volumes of X and V.
+       - *Yellow:* X is $\ce{HCl}$ and V is $\ce{CH3COONa}$. So U is $\ce{NaOH}$ and Y is $\ce{NH4Cl}$.
+       - *Blue:* X is $\ce{NH4Cl}$ and V is $\ce{NaOH}$. So U is $\ce{CH3COONa}$ and Y is $\ce{HCl}$.
+
+    One mixture may be enough, and two always are.
+
+- id: chem.acids.ch.three-and-eleven
+  title: "Do pH 3 and pH 11 Make 7?"
+  pool: challenge
+  skills: { primary: chem.acids.ph-calculations, secondary: [chem.acids.acid-strength, chem.acids.hydrolysis] }
+  subsection: "pH after mixing"
+  rating: 1790
+  responseSkills: { calculation: 1770, reasoning: 1790, synthesis: 1780 }
+  requiresCalculator: true
+  stem: |
+    Three solutions at 25°C have these pH values.
+
+    | Solution | pH |
+    |---|---|
+    | P: hydrochloric acid | 3.00 |
+    | Q: ethanoic acid, $K_a = 1.80 \times 10^{-5}$ | 3.00 |
+    | R: sodium hydroxide | 11.00 |
+
+    A student says, "3 and 11 are equally far from 7. So equal volumes of any acid at pH 3 and any base at pH 11 give a neutral mixture."
+  parts:
+    - id: a
+      prompt: Calculate the total concentration of ethanoic acid that was dissolved to make solution Q.
+      rating: 1740
+      answer: { type: numeric, key: '0.0565556', sigFigs: 3, tolerance: 0.004, unit: mol L^-1, anyUnit: true }
+    - id: b
+      marks: 4
+      prompt: Decide whether the student is right for P with R and for Q with R. Explain your answers.
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: strong, description: "P with R: 0.00100 mol L⁻¹ of H₃O⁺ meets 0.00100 mol L⁻¹ of OH⁻, both are used up, and the mixture is neutral", points: 1, dimension: reasoning }
+          - { id: hidden, description: "Q with R: says that Q contains over 50 times as much acid as its H₃O⁺ shows, almost all as molecules", points: 1, dimension: reasoning }
+          - { id: excess, description: "Says that the base turns only about 2% of it into ethanoate ions, and the rest is left", points: 1, dimension: calculation }
+          - { id: acidic, description: "Concludes that the mixture of Q and R is acidic (its pH is still between 3 and 4)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Calculate the volume of solution R that reacts exactly with 10.0 mL of solution Q.
+      rating: 1760
+      answer: { type: numeric, key: '565.556', sigFigs: 3, tolerance: 0.004, unit: mL, anyUnit: true }
+    - id: d
+      marks: 2
+      prompt: State whether the mixture in part (c) is acidic, neutral or basic, and explain why.
+      rating: 1790
+      rubric:
+        criteria:
+          - { id: salt, description: "Says that it contains only sodium ethanoate, CH₃COONa, in water", points: 1, dimension: reasoning }
+          - { id: basic, description: "Says that ethanoate ions accept protons from water and form OH⁻, so it is (slightly) basic", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** At pH 3.00, $[\ce{H3O+}] = [\ce{CH3COO-}] = 1.00 \times 10^{-3}$ mol L⁻¹.
+
+    $$[\ce{CH3COOH}] = \frac{[\ce{H3O+}][\ce{CH3COO-}]}{K_a} = \frac{(1.00 \times 10^{-3})^2}{1.80 \times 10^{-5}} = 0.05556\ \text{mol L}^{-1}$$
+
+    The total also includes the molecules that have ionized: $0.05556 + 0.00100 = 0.0566$ mol L⁻¹.
+
+    **(b)** *P with R:* the student is right. Hydrochloric acid is strong, so its concentration is $1.00 \times 10^{-3}$ mol L⁻¹. In R, $[\ce{OH-}] = 1.00 \times 10^{-3}$ mol L⁻¹ too. In equal volumes, the amounts are equal, and only sodium chloride and water are left. The mixture is neutral.
+
+    *Q with R:* the student is wrong. The pH of Q shows only the ions. The solution contains 0.0566 mol L⁻¹ of acid, more than 50 times as much as the base in R. The base reacts with only about $\dfrac{0.00100}{0.0566} = 1.8\%$ of the acid. The rest is left, so the mixture is clearly acidic. (It is a buffer with very little conjugate base, and its pH is about 3.3.)
+
+    **(c)**
+
+    $$n(\ce{CH3COOH}) = cV = 0.05656 \times 0.0100 = 5.656 \times 10^{-4}\ \text{mol}$$
+
+    $$V(\ce{NaOH}) = \frac{n}{c} = \frac{5.656 \times 10^{-4}}{1.00 \times 10^{-3}} = 0.566\ \text{L} = 566\ \text{mL}$$
+
+    **(d)** The mixture contains sodium ethanoate, $\ce{CH3COONa}$, and nothing in excess. Ethanoate ions are the conjugate base of a weak acid:
+
+    $$\ce{CH3COO-(aq) + H2O(l) <=> CH3COOH(aq) + OH-(aq)}$$
+
+    So it is slightly basic.
+  verify: |
+    def answers(**rest):
+        h = Rational(1, 1000)
+        c = h + h**2/(Rational("1.8")/10**5)
+        x = symbols("x", positive=True)
+        # equal volumes of Q and R: total acid c/2, sodium h/2
+        s = [r for r in solve(x*(h/2 + x) - Rational("1.8")/10**5*(c/2 - h/2 - x), x) if r > 0]
+        assert 3.2 < N(-log(s[0], 10)) < 3.4
+        return {"a": c, "c": 10*c/h}
+
+- id: chem.acids.ch.titrating-a-salt
+  title: "Can You Titrate a Salt?"
+  pool: challenge
+  skills: { primary: chem.acids.indicators, secondary: [chem.acids.hydrolysis, chem.acids.acid-strength] }
+  subsection: "Titration curves"
+  rating: 1815
+  responseSkills: { calculation: 1790, reading: 1790, reasoning: 1815, synthesis: 1805 }
+  requiresCalculator: true
+  stem: |
+    A solution of a basic salt can react with hydrochloric acid. A chemist adds 0.100 mol L⁻¹ hydrochloric acid to 20.0 mL of a 0.100 mol L⁻¹ solution of each of two salts.
+
+    | Salt | Conjugate acid | $K_a$ of the acid at 25°C |
+    |---|---|---|
+    | sodium hypochlorite, $\ce{NaOCl}$ | $\ce{HOCl}$ | $3.00 \times 10^{-8}$ |
+    | sodium ethanoate, $\ce{CH3COONa}$ | $\ce{CH3COOH}$ | $1.80 \times 10^{-5}$ |
+
+    In both titrations, the equivalence point is at 20.0 mL. At 22.0 mL, the pH is 2.32 in both, because of the excess hydrochloric acid.
+  parts:
+    - id: a
+      prompt: After 18.0 mL, 90.0% of the negative ions have become the weak acid. Calculate the pH of the sodium hypochlorite mixture at this point.
+      rating: 1760
+      answer: { type: numeric, key: '6.56864', sigFigs: 3, tolerance: 0.002 }
+    - id: b
+      prompt: Calculate the pH of the sodium ethanoate mixture after 18.0 mL.
+      rating: 1760
+      answer: { type: numeric, key: '3.79048', sigFigs: 3, tolerance: 0.002 }
+    - id: c
+      prompt: At the equivalence point of the sodium hypochlorite titration, the flask contains 0.0500 mol L⁻¹ $\ce{HOCl}$. Calculate the pH. Assume that $[\ce{HOCl}]$ is still 0.0500 mol L⁻¹ at equilibrium.
+      rating: 1780
+      answer: { type: numeric, key: '4.41195', sigFigs: 3, tolerance: 0.002 }
+    - id: d
+      marks: 4
+      prompt: Decide which of the salts can be titrated in this way. Choose an indicator from methyl orange (3.1 to 4.4) and phenolphthalein (8.3 to 10.0). Then state how the strength of the conjugate acid decides whether a salt can be titrated.
+      rating: 1815
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the changes from 18.0 mL to 22.0 mL: from 6.57 to 2.32 for the hypochlorite, but only from 3.79 to 2.32 for the ethanoate", points: 1, dimension: reading }
+          - { id: which, description: "Concludes that sodium hypochlorite can be titrated, because its curve has a steep part, and sodium ethanoate can't, because no indicator would change sharply", points: 1, dimension: reasoning }
+          - { id: indicator, description: "Chooses methyl orange, whose range is close to the pH at the equivalence point, 4.41, and in the steep part", points: 1, dimension: reasoning }
+          - { id: rule, description: "Says that the weaker the conjugate acid (the smaller its Kₐ), the stronger the base in the salt, the higher the curve starts, and the steeper the change", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** After 18.0 mL, for every 9 molecules of $\ce{HOCl}$ there is 1 ion of $\ce{OCl-}$.
+
+    $$[\ce{H3O+}] = K_a \times \frac{[\ce{HOCl}]}{[\ce{OCl-}]} = 3.00 \times 10^{-8} \times 9 = 2.70 \times 10^{-7}\ \text{mol L}^{-1}$$
+
+    $$\text{pH} = 6.57$$
+
+    **(b)** In the same way, $[\ce{H3O+}] = 1.80 \times 10^{-5} \times 9 = 1.62 \times 10^{-4}$ mol L⁻¹, and the pH is 3.79.
+
+    **(c)** Each molecule of $\ce{HOCl}$ that ionizes forms one $\ce{H3O+}$ and one $\ce{OCl-}$, so
+
+    $$[\ce{H3O+}]^2 = K_a[\ce{HOCl}] = 3.00 \times 10^{-8} \times 0.0500 = 1.50 \times 10^{-9}$$
+
+    $$[\ce{H3O+}] = 3.87 \times 10^{-5}\ \text{mol L}^{-1} \qquad\Rightarrow\qquad \text{pH} = 4.41$$
+
+    **(d)** From 18.0 mL to 22.0 mL, the pH falls
+
+    - from 6.57 to 2.32 for sodium hypochlorite, more than 4 units
+    - from 3.79 to 2.32 for sodium ethanoate, only about 1.5 units.
+
+    *Sodium hypochlorite can be titrated.* Its curve has a steep part around pH 4.4. Methyl orange is suitable, because it changes in this steep part. Phenolphthalein would change much too early.
+
+    *Sodium ethanoate can't be titrated.* Its pH is already below 4 long before the equivalence point, and it changes slowly all the way. Methyl orange would change color little by little over several milliliters.
+
+    *The rule:* the weaker the conjugate acid, the stronger the base in the salt. A stronger base holds the pH higher until it is used up, so the fall at the equivalence point is larger. The salt of a fairly strong weak acid has almost no steep part.
+  verify: |
+    def answers(**rest):
+        ph = lambda h: N(-log(h, 10), 12)
+        a, b = Rational(3, 10**8), Rational(18, 10**6)
+        excess = Rational("0.1")*2/42
+        assert abs(ph(excess) - 2.32) < 0.01
+        return {"a": ph(9*a), "b": ph(9*b), "c": ph(sqrt(a/20))}
+
+- id: chem.acids.ch.ion-that-sets-its-ph
+  title: "The Ion That Sets Its Own pH"
+  pool: challenge
+  skills: { primary: chem.acids.hydrolysis, secondary: [chem.acids.bronsted-lowry, chem.acids.acid-strength] }
+  subsection: "Salts of polyprotic acids"
+  rating: 1840
+  responseSkills: { calculation: 1810, proof: 1840, reasoning: 1830, synthesis: 1830 }
+  requiresCalculator: true
+  stem: |
+    When a salt of a polyprotic acid contains an ion such as $\ce{H2PO4-}$, some of these ions donate a proton to others of the same kind:
+
+    $$\ce{2H2PO4-(aq) <=> H3PO4(aq) + HPO4^2-(aq)}$$
+
+    In a solution that isn't very dilute, nearly all of the $\ce{H3PO4}$ and $\ce{HPO4^2-}$ comes from this reaction. The acidity constants of phosphoric acid at 25°C are $K_{a1} = 7.50 \times 10^{-3}$, $K_{a2} = 6.20 \times 10^{-8}$ and $K_{a3} = 4.80 \times 10^{-13}$.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that $[\ce{H3O+}]^2 = K_{a1}K_{a2}$ in a solution of sodium dihydrogenphosphate, $\ce{NaH2PO4}$.
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: equal, description: "Says that the reaction forms H₃PO₄ and HPO₄²⁻ in equal amounts, so [H₃PO₄] = [HPO₄²⁻]", points: 1, dimension: proof }
+          - { id: first, description: "Writes Ka1 = [H₂PO₄⁻][H₃O⁺]/[H₃PO₄]", points: 1, dimension: proof }
+          - { id: second, description: "Writes Ka2 = [HPO₄²⁻][H₃O⁺]/[H₂PO₄⁻]", points: 1, dimension: proof }
+          - { id: multiply, description: "Multiplies them: [H₂PO₄⁻] cancels, and so do the two equal concentrations, which leaves [H₃O⁺]²", points: 1, dimension: proof }
+    - id: b
+      prompt: Calculate the pH of this solution.
+      rating: 1760
+      answer: { type: numeric, key: '4.66627', sigFigs: 3, tolerance: 0.002 }
+    - id: c
+      prompt: Calculate the pH of a solution of disodium hydrogenphosphate, $\ce{Na2HPO4}$.
+      rating: 1810
+      answer: { type: numeric, key: '9.76318', sigFigs: 3, tolerance: 0.002 }
+    - id: d
+      marks: 2
+      prompt: A student dilutes the $\ce{NaH2PO4}$ solution to twice its volume and expects a pH that is closer to 7. Explain why the pH hardly changes, unlike that of hydrochloric acid.
+      rating: 1830
+      rubric:
+        criteria:
+          - { id: formula, description: "Says that the concentration of the salt isn't in the formula: [H₃O⁺] depends only on the two constants", points: 1, dimension: reasoning }
+          - { id: source, description: "Says that all the concentrations of the phosphate particles fall by the same factor, so their ratios stay the same and more ions donate protons to make up for the dilution, while in hydrochloric acid nothing replaces the H₃O⁺", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The reaction forms one $\ce{H3PO4}$ for each $\ce{HPO4^2-}$, so $[\ce{H3PO4}] = [\ce{HPO4^2-}]$. The two constants are
+
+    $$K_{a1} = \frac{[\ce{H2PO4-}][\ce{H3O+}]}{[\ce{H3PO4}]} \qquad\text{and}\qquad K_{a2} = \frac{[\ce{HPO4^2-}][\ce{H3O+}]}{[\ce{H2PO4-}]}.$$
+
+    Multiply them. $[\ce{H2PO4-}]$ cancels:
+
+    $$\begin{aligned} K_{a1}K_{a2} &= \frac{[\ce{HPO4^2-}]}{[\ce{H3PO4}]} \times [\ce{H3O+}]^2 \\ &= [\ce{H3O+}]^2 \end{aligned}$$
+
+    **(b)**
+
+    $$[\ce{H3O+}] = \sqrt{7.50 \times 10^{-3} \times 6.20 \times 10^{-8}} = 2.16 \times 10^{-5}\ \text{mol L}^{-1} \qquad\Rightarrow\qquad \text{pH} = 4.67$$
+
+    **(c)** $\ce{HPO4^2-}$ is also an ion in the middle, between $\ce{H2PO4-}$ and $\ce{PO4^3-}$. The same argument works with the next two constants.
+
+    $$[\ce{H3O+}] = \sqrt{K_{a2}K_{a3}} = \sqrt{6.20 \times 10^{-8} \times 4.80 \times 10^{-13}} = 1.73 \times 10^{-10}\ \text{mol L}^{-1} \qquad\Rightarrow\qquad \text{pH} = 9.76$$
+
+    **(d)** The result in part (a) doesn't contain the concentration of the salt. When water is added, the concentrations of all the phosphate particles fall by the same factor, and their ratios stay the same. The ratios and the constants decide $[\ce{H3O+}]$, so it doesn't change. A few more $\ce{H2PO4-}$ ions donate protons to make up for the dilution.
+
+    In hydrochloric acid, all of the molecules are already ionized. Nothing can replace the $\ce{H3O+}$ ions, so their concentration halves.
+
+    (In a very dilute solution, the assumption in the question fails, and the pH does move toward 7.)
+  verify: |
+    def answers(**rest):
+        k1, k2, k3 = Rational("7.5")/10**3, Rational("6.2")/10**8, Rational("4.8")/10**13
+        ph = lambda a, b: N(-log(a*b, 10)/2, 12)
+        return {"b": ph(k1, k2), "c": ph(k2, k3)}
+
+- id: chem.acids.ch.two-carbonates-one-titer
+  title: "Two Carbonates From One Titer"
+  pool: challenge
+  skills: { primary: chem.acids.titrations, secondary: [chem.reactions.mass-stoichiometry] }
+  subsection: "Back titration"
+  rating: 1860
+  responseSkills: { calculation: 1830, clarity: 1810, reasoning: 1860, synthesis: 1850 }
+  requiresCalculator: true
+  stem: |
+    A rock contains only calcium carbonate and magnesium carbonate. A 1.000 g sample is dissolved in 50.00 mL of 0.5000 mol L⁻¹ hydrochloric acid, an excess. The acid that is left needs 34.00 mL of 0.1000 mol L⁻¹ sodium hydroxide solution. Use $M(\ce{CaCO3}) = 100.09$ g mol⁻¹ and $M(\ce{MgCO3}) = 84.32$ g mol⁻¹.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Determine the percentage by mass of calcium carbonate in the rock.
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: acid, description: "Finds n(HCl reacted) = 0.02500 − 0.003400 = 0.02160 mol", points: 1, dimension: calculation }
+          - { id: carbonate, description: "Finds n(CO₃²⁻) = 0.01080 mol in total", points: 1, dimension: calculation }
+          - { id: equation, description: "Sets up an equation for the mass x of CaCO₃: x/100.09 + (1.000 − x)/84.32 = 0.01080", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves it: x = 0.567 g, so 56.7%", points: 1, dimension: calculation }
+          - { id: subjects, description: "Every line names the quantity and the substance", points: 1, dimension: clarity }
+    - id: b
+      prompt: Later, the chemist finds that the concentration of the hydrochloric acid was really 0.5050 mol L⁻¹, only 1% higher than its label said. Calculate the correct percentage of calcium carbonate.
+      rating: 1820
+      answer: { type: numeric, key: '50.0158', sigFigs: 3, tolerance: 0.01, unit: '%', anyUnit: true }
+    - id: c
+      marks: 3
+      prompt: Explain why an error of 1% in one concentration had such a large effect. Then say whether this method would work better for a mixture of magnesium carbonate and barium carbonate ($M = 197.3$ g mol⁻¹).
+      rating: 1860
+      rubric:
+        criteria:
+          - { id: narrow, description: "Says that 1.000 g of pure CaCO₃ is 0.00999 mol and 1.000 g of pure MgCO₃ is 0.01186 mol, so every possible mixture lies in this narrow range", points: 1, dimension: reasoning }
+          - { id: large, description: "Says that a small change in the number of moles is therefore a large part of the whole range, from 0% to 100%", points: 1, dimension: reasoning }
+          - { id: barium, description: "Says that BaCO₃ would work better: 1.000 g is only 0.00507 mol, so the range is much wider and the same error matters less", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Both carbonates react with hydrochloric acid in the ratio 1 : 2.
+
+    $$n(\ce{HCl}\text{ added}) = cV = 0.5000 \times 0.05000 = 0.02500\ \text{mol}$$
+
+    $$n(\ce{HCl}\text{ left}) = n(\ce{NaOH}) = 0.1000 \times 0.03400 = 0.003400\ \text{mol}$$
+
+    $$n(\ce{HCl}\text{ reacted}) = 0.02500 - 0.003400 = 0.02160\ \text{mol}$$
+
+    $$n(\ce{CaCO3}) + n(\ce{MgCO3}) = \frac{1}{2} \times 0.02160 = 0.01080\ \text{mol}$$
+
+    Let the mass of $\ce{CaCO3}$ be $x$ g. Then the mass of $\ce{MgCO3}$ is $(1.000 - x)$ g.
+
+    $$\frac{x}{100.09} + \frac{1.000 - x}{84.32} = 0.01080$$
+
+    $$0.0099910x + 0.0118596 - 0.0118596x = 0.01080$$
+
+    $$x = \frac{0.0010596}{0.0018686} = 0.567$$
+
+    The rock is 56.7% calcium carbonate.
+
+    **(b)** With the correct concentration, $n(\ce{HCl}\text{ added}) = 0.5050 \times 0.05000 = 0.02525$ mol. Then 0.02185 mol reacted with 0.010925 mol of carbonates.
+
+    $$x = \frac{0.0118596 - 0.010925}{0.0018686} = 0.500$$
+
+    The rock is only 50.0% calcium carbonate.
+
+    **(c)** If the sample were pure $\ce{CaCO3}$, it would contain $\dfrac{1.000}{100.09} = 0.00999$ mol. If it were pure $\ce{MgCO3}$, it would contain $\dfrac{1.000}{84.32} = 0.01186$ mol. Every mixture lies between these two values, which differ by only 0.00187 mol.
+
+    The error changed the amount of carbonates by 0.000125 mol. This is only about 1% of the amount, but nearly 7% of the range from 0% to 100% calcium carbonate. So the result changed by nearly 7 percentage points.
+
+    For barium carbonate, 1.000 g is only $\dfrac{1.000}{197.3} = 0.00507$ mol. The range would be from 0.00507 to 0.01186 mol, more than 3 times as wide. The same error would matter much less, so the method would work better.
+  verify: |
+    def answers(**rest):
+        ca, mg = 1/Rational("100.09"), 1/Rational("84.32")
+        x = lambda c: 100*(mg - (Rational(c)*50 - Rational("3.4"))/2000)/(mg - ca)
+        assert abs(x("0.5") - 56.7) < 0.05
+        return {"b": x("0.505")}
+
+- id: chem.acids.ch.how-sugar-dissolves-a-tooth
+  title: "How Sugar Dissolves a Tooth"
+  pool: challenge
+  skills: { primary: chem.acids.bronsted-lowry, secondary: [chem.acids.acid-strength, chem.equilibrium.le-chatelier, chem.equilibrium.equilibrium-constant] }
+  subsection: "Monoprotic and polyprotic acids"
+  rating: 1890
+  responseSkills: { calculation: 1880, reasoning: 1890, synthesis: 1880 }
+  requiresCalculator: true
+  stem: |
+    The hard surface of a tooth is at equilibrium with the ions in saliva:
+
+    $$\ce{Ca5(PO4)3OH(s) <=> 5Ca^2+(aq) + 3PO4^3-(aq) + OH-(aq)}$$
+
+    Bacteria turn sugar into acid, and the pH at the tooth falls from 7.00 to 5.00. The total concentration of all phosphate particles stays the same. At these pH values, almost all of it is $\ce{H2PO4-}$ and $\ce{HPO4^2-}$. For phosphoric acid, $K_{a2} = 6.20 \times 10^{-8}$ and $K_{a3} = 4.80 \times 10^{-13}$.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain two ways in which acid makes the tooth dissolve.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: hydroxide, description: "Says that H₃O⁺ reacts with OH⁻ and lowers its concentration", points: 1, dimension: reasoning }
+          - { id: phosphate, description: "Says that H₃O⁺ gives protons to PO₄³⁻ and forms HPO₄²⁻ and H₂PO₄⁻", points: 1, dimension: reasoning }
+          - { id: shift, description: "Says that the system shifts to the right to replace these ions, so solid dissolves", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Calculate the fraction of all the phosphate particles that are $\ce{PO4^3-}$ at pH 7.00.
+      rating: 1840
+      answer: { type: numeric, key: '0.00000183704', sigFigs: 3, tolerance: 0.005 }
+    - id: c
+      prompt: By what factor does $[\ce{PO4^3-}]$ fall when the pH falls from 7.00 to 5.00?
+      rating: 1870
+      answer: { type: numeric, key: '6211.11', sigFigs: 3, tolerance: 0.01 }
+    - id: d
+      prompt: Use the equilibrium law expression to calculate the factor by which $[\ce{Ca^2+}]$ must rise before the tooth is at equilibrium with saliva at pH 5.00.
+      rating: 1890
+      answer: { type: numeric, key: '474.135', sigFigs: 3, tolerance: 0.012 }
+    - id: e
+      marks: 2
+      prompt: Toothpaste contains fluoride ions. They take the place of $\ce{OH-}$ in the solid and form $\ce{Ca5(PO4)3F}$. Give a reason, in terms of proton transfer, why acid has a smaller effect on this solid.
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: weaker, description: "Says that F⁻ is a much weaker base than OH⁻, because its conjugate acid HF is much stronger than water", points: 1, dimension: reasoning }
+          - { id: stays, description: "Concludes that at pH 5 nearly all F⁻ ions stay as they are, so [F⁻] doesn't fall as [OH⁻] does, and only the phosphate ions are affected", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** 1. $\ce{H3O+}$ ions react with $\ce{OH-}$ ions, so $[\ce{OH-}]$ falls.
+    2. $\ce{H3O+}$ ions donate protons to $\ce{PO4^3-}$ ions, which become $\ce{HPO4^2-}$ and $\ce{H2PO4-}$. So $[\ce{PO4^3-}]$ falls.
+
+    Both ions are on the right side of the equation. The system shifts to the right to replace some of them, and the solid dissolves.
+
+    **(b)** At pH 7.00, $[\ce{H3O+}] = 1.00 \times 10^{-7}$ mol L⁻¹. The constants give the ratios.
+
+    $$\frac{[\ce{HPO4^2-}]}{[\ce{H2PO4-}]} = \frac{K_{a2}}{[\ce{H3O+}]} = 0.620 \qquad\qquad \frac{[\ce{PO4^3-}]}{[\ce{HPO4^2-}]} = \frac{K_{a3}}{[\ce{H3O+}]} = 4.80 \times 10^{-6}$$
+
+    For every 1 $\ce{H2PO4-}$ there are 0.620 $\ce{HPO4^2-}$ and $0.620 \times 4.80 \times 10^{-6} = 2.976 \times 10^{-6}$ $\ce{PO4^3-}$.
+
+    $$\text{fraction} = \frac{2.976 \times 10^{-6}}{1 + 0.620} = 1.84 \times 10^{-6}$$
+
+    **(c)** At pH 5.00, $[\ce{H3O+}]$ is 100 times as high, so both ratios are 100 times as small: 0.00620 and $4.80 \times 10^{-8}$.
+
+    $$\text{fraction} = \frac{0.00620 \times 4.80 \times 10^{-8}}{1 + 0.00620} = 2.958 \times 10^{-10}$$
+
+    The total is the same, so $[\ce{PO4^3-}]$ falls by a factor of
+
+    $$\frac{1.837 \times 10^{-6}}{2.958 \times 10^{-10}} = 6.21 \times 10^3.$$
+
+    **(d)** $K = [\ce{Ca^2+}]^5[\ce{PO4^3-}]^3[\ce{OH-}]$ is constant. $[\ce{OH-}]$ falls by a factor of 100. So $[\ce{Ca^2+}]^5$ must rise by a factor of
+
+    $$(6.21 \times 10^3)^3 \times 100 = 2.40 \times 10^{13}.$$
+
+    $[\ce{Ca^2+}]$ must rise by the fifth root of this, $\sqrt[5]{2.40 \times 10^{13}} = 474$. Until it does, the tooth goes on dissolving.
+
+    **(e)** Hydroxide ions are a very strong base, so acid removes them easily. Fluoride ions are the conjugate base of $\ce{HF}$, which is a far stronger acid than water. So $\ce{F-}$ is a much weaker base than $\ce{OH-}$. At pH 5.00, almost no $\ce{F-}$ ions accept a proton.
+
+    Acid still removes phosphate ions from the equilibrium, but not the fluoride ions. So one of its two effects is missing.
+  verify: |
+    def answers(**rest):
+        k2, k3 = Rational("6.2")/10**8, Rational("4.8")/10**13
+        frac = lambda h: (k2/h)*(k3/h)/(1 + k2/h)
+        f7, f5 = frac(Rational(1, 10**7)), frac(Rational(1, 10**5))
+        r = f7/f5
+        return {"b": f7, "c": r, "d": N((r**3*100)**Rational(1, 5), 12)}
+
+- id: chem.acids.ch.how-complete-is-a-titration
+  title: "How Complete Is a Titration?"
+  pool: challenge
+  skills: { primary: chem.acids.indicators, secondary: [chem.acids.acid-strength, chem.acids.titrations, chem.equilibrium.equilibrium-constant] }
+  subsection: "Equivalence point and end point"
+  rating: 1935
+  responseSkills: { calculation: 1900, proof: 1935, reasoning: 1920, synthesis: 1925 }
+  requiresCalculator: true
+  stem: |
+    We treat the reaction in a titration as complete. For a weak acid HA it isn't quite:
+
+    $$\ce{HA(aq) + OH-(aq) <=> A-(aq) + H2O(l)} \qquad K = \frac{[\ce{A-}]}{[\ce{HA}][\ce{OH-}]}$$
+
+    At the equivalence point, equal amounts of HA and $\ce{OH-}$ have been mixed. If they reacted completely, the concentration of $\ce{A-}$ would be $c$. In fact, a small fraction $y$ of HA hasn't reacted. All solutions are at 25°C, where $K_w = 1.00 \times 10^{-14}$.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Prove that $K = \dfrac{K_a}{K_w}$.
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the top and the bottom of the expression by [H₃O⁺], or divides the expression for Kₐ by that for K_w", points: 1, dimension: proof }
+          - { id: identify, description: "Identifies [A⁻][H₃O⁺]/[HA] as Kₐ and [H₃O⁺][OH⁻] as K_w", points: 1, dimension: proof }
+    - id: b
+      marks: 3
+      prompt: Show that when $y$ is small, $y \approx \sqrt{\dfrac{K_w}{K_a c}}$.
+      rating: 1910
+      rubric:
+        criteria:
+          - { id: concentrations, description: "Says that [HA] = [OH⁻] = yc and [A⁻] = (1 − y)c, since equal amounts were mixed", points: 1, dimension: proof }
+          - { id: substitute, description: "Substitutes: K = (1 − y)/(y²c)", points: 1, dimension: proof }
+          - { id: approximate, description: "Uses 1 − y ≈ 1 and K = Kₐ/K_w to obtain the result", points: 1, dimension: proof }
+    - id: c
+      prompt: A chemist wants no more than 0.100% of the acid to be left at the equivalence point, with $c = 0.0500$ mol L⁻¹. Calculate the smallest value of $K_a$ that allows this. Give the value without a unit.
+      rating: 1900
+      answer: { type: numeric, key: '0.000000200', sigFigs: 3, tolerance: 0.005 }
+    - id: d
+      marks: 4
+      prompt: |
+        Ethanoic acid ($K_a = 1.80 \times 10^{-5}$) is titrated with ammonia instead of sodium hydroxide:
+
+        $$\ce{CH3COOH(aq) + NH3(aq) <=> CH3COO-(aq) + NH4+(aq)}$$
+
+        For $\ce{NH4+}$, $K_a = 5.60 \times 10^{-10}$. Find the percentage of the ethanoic acid that is left at the equivalence point. Then explain why using more concentrated solutions wouldn't help here, although it would help in a titration with sodium hydroxide.
+      rating: 1935
+      rubric:
+        criteria:
+          - { id: constant, description: "Finds K = Kₐ(CH₃COOH)/Kₐ(NH₄⁺) = 3.21 × 10⁴", points: 1, dimension: calculation }
+          - { id: square, description: "Writes K = (1 − y)²/y² and finds y = 0.0055, about 0.55%", points: 1, dimension: calculation }
+          - { id: cancels, description: "Says that c cancels here, because there are two dissolved particles on each side, so y doesn't depend on the concentration", points: 1, dimension: reasoning }
+          - { id: hydroxide, description: "Says that with NaOH there are two dissolved particles on the left and one on the right (water isn't counted), so a larger c gives a smaller y", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Multiply the top and the bottom by $[\ce{H3O+}]$.
+
+    $$K = \frac{[\ce{A-}]}{[\ce{HA}][\ce{OH-}]} = \frac{[\ce{A-}][\ce{H3O+}]}{[\ce{HA}]} \times \frac{1}{[\ce{H3O+}][\ce{OH-}]} = \frac{K_a}{K_w}$$
+
+    **(b)** Equal amounts were mixed, and they react in the ratio 1 : 1. So the same amount of each is left:
+
+    $$[\ce{HA}] = [\ce{OH-}] = yc \qquad\text{and}\qquad [\ce{A-}] = (1 - y)c.$$
+
+    Substitute these into the expression.
+
+    $$\frac{K_a}{K_w} = \frac{(1 - y)c}{(yc)^2} = \frac{1 - y}{y^2c}$$
+
+    When $y$ is small, $1 - y \approx 1$. Then $y^2 \approx \dfrac{K_w}{K_ac}$, and
+
+    $$y \approx \sqrt{\frac{K_w}{K_ac}}.$$
+
+    **(c)** Set $y = 0.00100$.
+
+    $$K_a = \frac{K_w}{y^2c} = \frac{1.00 \times 10^{-14}}{(0.00100)^2 \times 0.0500} = 2.00 \times 10^{-7}$$
+
+    An acid that is weaker than this leaves more than 0.100% unreacted.
+
+    **(d)** Divide the $K_a$ expression of ethanoic acid by that of $\ce{NH4+}$. $[\ce{H3O+}]$ cancels:
+
+    $$K = \frac{[\ce{CH3COO-}][\ce{NH4+}]}{[\ce{CH3COOH}][\ce{NH3}]} = \frac{1.80 \times 10^{-5}}{5.60 \times 10^{-10}} = 3.21 \times 10^4$$
+
+    At the equivalence point, the two reactants are at $yc$ and the two products at $(1 - y)c$.
+
+    $$\frac{(1 - y)^2c^2}{y^2c^2} = 3.21 \times 10^4 \qquad\Rightarrow\qquad \frac{1 - y}{y} = 179 \qquad\Rightarrow\qquad y = 0.0055$$
+
+    About 0.55% of the ethanoic acid is left.
+
+    Here $c$ cancels, because there are two dissolved particles on each side. So the fraction is the same at every concentration.
+
+    With sodium hydroxide, there are two dissolved particles on the left but only one on the right, because water isn't counted. The $c$ doesn't cancel. In the formula from part (b), a larger $c$ gives a smaller $y$. This agrees with Le Châtelier's principle: higher concentrations favor the side with fewer dissolved particles.
+  verify: |
+    def answers(**rest):
+        Kw, c, y = Rational(1, 10**14), Rational(5, 100), Rational(1, 1000)
+        K = Rational("1.8")/10**5/(Rational("5.6")/10**10)
+        assert abs(N(1/(1 + sqrt(K))) - 0.00555) < 0.00005
+        exact = Kw*(1 - y)/(y**2*c)
+        assert abs(exact/Rational(2, 10**7) - 1) < Rational(2, 1000)
+        return {"c": Kw/(y**2*c)}
