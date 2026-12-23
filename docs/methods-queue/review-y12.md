@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 15:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -39,6 +39,10 @@ Claim: 2026-12-23 15:40
 | `meth.logarithms.ln-calculus` | 2026-12-23 12:41 | 40 and the tutorial | 0 |
 | `meth.logarithms.ln-problems` | 2026-12-23 12:41 | 19 and the tutorial | 1: the solution of `three-kinds-of-average` allowed for the tangent going below the axis between a and b, which can't happen (its proof wasn't wrong) |
 | `meth.continuous.pdfs` | 2026-12-23 12:41 | 27 and the tutorial | 0 |
+| `meth.continuous.expectation` | 2026-12-23 15:42 | 25 and the tutorial | 2: the title of `where-to-put-the-pump` was about a fuel stop, but the question is about a tow truck; part (c) of `greatest-possible-spread` uses a result for continuous variables, but didn't say that the test scores are continuous |
+| `meth.continuous.normal` | 2026-12-23 15:42 | 20 and the tutorial | 0 |
+| `meth.continuous.normal-probabilities` | 2026-12-23 15:42 | 40 and the tutorial | 0 |
+| `meth.proportions.sampling` | 2026-12-23 15:42 | 18 and the tutorial | 0 |
 
 ## Needs the Owner
 
@@ -64,3 +68,6 @@ Claim: 2026-12-23 15:40
 - For the review of the continuous random variables section quiz: part (b) of `longer-piece-of-a-stick` asks the same thing as part (a) of the practice question `ratio-of-two-pieces` in `meth.continuous.pdfs`, with the same answer of 2/3. A quiz can't copy a practice question, so replace that part then. No decision is needed.
 - `meth.discrete.binomial-problems` (`sharing-the-prize`, 1710, and `testing-in-groups`, 1610): both are well-known problems. They were left alone because each can be done with a tree or an expected value, without knowing a trick. Decide whether to keep them.
 - The 4 skills logged on 2026-12-23 at 12:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the binomial ones with a script and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- `meth.continuous.normal-probabilities` (`every-link-must-hold`, 1590, and `largest-of-five`, 1600): both take the nth root of a probability and then use the inverse normal, once for the weakest link and once for the heaviest pumpkin. Decide whether to keep both.
+- The Cloudflare "Workers Builds: intellectify" check passed on 9f2346e, so the item above about it may be out of date.
+- The 4 skills logged on 2026-12-23 at 15:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the normal probabilities with a script and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
