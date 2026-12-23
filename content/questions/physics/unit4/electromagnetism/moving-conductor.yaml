@@ -1,0 +1,556 @@
+# Emf induced in a straight conductor that cuts flux lines (4.1.12). Flux and changing fields come in the next skill.
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.electromagnetism.moving-conductor.rod-through-a-field
+  title: "Emf Between the Ends of a Rod"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Emf from cutting flux lines"
+  rating: 1110
+  responseSkills: { calculation: 1110 }
+  requiresCalculator: true
+  variants:
+    - { l: '0.350', v: '4.20', B: '0.180', key: '0.2646000', ans: '0.265' }
+    - { l: '0.620', v: '2.50', B: '0.0850', key: '0.1317500', ans: '0.132' }
+    - { l: '0.140', v: '7.40', B: '0.460', key: '0.4765600', ans: '0.477' }
+  stem: |
+    A metal rod with a length of {{l}} m moves at {{v}} m s⁻¹ through a uniform magnetic field of {{B}} T. The rod, its velocity and the field are at right angles to each other. Calculate the emf between the ends of the rod.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true }
+  solution: |
+    $$\varepsilon = \ell vB = {{l}} \times {{v}} \times {{B}} = {{ans}}\ \text{V}$$
+  verify: |
+    def answers(l, v, B, **k):
+        q = symbols("q", positive=True)
+        work = q*Rational(v)*Rational(B)*Rational(l)
+        return {"a": work/q}
+
+- id: phys.electromagnetism.moving-conductor.motion-without-an-emf
+  title: "A Moving Rod With No Emf"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Conductors at an angle"
+  rating: 1160
+  responseSkills: { reasoning: 1160 }
+  stem: |
+    A metal rod moves through a uniform magnetic field. For which motion is there *no* emf between its ends?
+  parts:
+    - id: a
+      options:
+        - { id: along, text: 'The rod is at right angles to the field and moves along the field lines' }
+        - { id: cross, text: 'The rod is at right angles to the field and moves at right angles to both the field and itself' }
+        - { id: slow, text: 'The rod moves slowly across the field lines' }
+        - { id: slant, text: 'The rod is at right angles to the field and moves at 45° to the field lines' }
+      answer: { type: mcq, key: along }
+  solution: |
+    An emf is induced only when the rod cuts across field lines. If it moves **along the field lines**, the angle between the velocity and the field is zero, and there is no magnetic force on the charges in the rod.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.electromagnetism.moving-conductor.how-fast-was-the-rod
+  title: "Speed From a Small Voltage"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Emf from cutting flux lines"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  requiresCalculator: true
+  variants:
+    - { E: '0.0640', l: '0.250', B: '0.120', key: '2.133333', ans: '2.13' }
+    - { E: '0.215', l: '0.480', B: '0.350', key: '1.279762', ans: '1.28' }
+    - { E: '0.0175', l: '0.160', B: '0.0720', key: '1.519097', ans: '1.52' }
+  stem: |
+    A rod with a length of {{l}} m moves at right angles to itself and to a uniform magnetic field of {{B}} T, which is at right angles to the rod. The emf between its ends is {{E}} V. Calculate its speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    $$\varepsilon = \ell vB \qquad\text{so}\qquad v = \frac{\varepsilon}{\ell B} = \frac{ {{E}} }{ {{l}} \times {{B}} } = {{ans}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(E, l, B, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(l)*x*Rational(B) - Rational(E), x)[0]}
+
+- id: phys.electromagnetism.moving-conductor.positive-end
+  title: "Which End Becomes Positive?"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Direction of the emf"
+  rating: 1330
+  responseSkills: { reasoning: 1330 }
+  variants:
+    - { v: 'to the right', i: '1', B: 'into the page', j: '-1', k: 't', x: 'up', w: 'top' }
+    - { v: 'to the left', i: '-1', B: 'into the page', j: '-1', k: 'b', x: 'down', w: 'bottom' }
+    - { v: 'to the right', i: '1', B: 'out of the page', j: '1', k: 'b', x: 'down', w: 'bottom' }
+  stem: |
+    A metal rod lies on this page and points from the bottom of the page to the top. It moves {{v}} through a magnetic field that points {{B}}. Which end of the rod becomes positive?
+  parts:
+    - id: a
+      options:
+        - { id: t, text: 'The top end' }
+        - { id: b, text: 'The bottom end' }
+        - { id: n, text: 'Neither, because the rod is neutral' }
+        - { id: w, text: 'Neither, but the side in front becomes positive' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    Use the right-hand palm rule for a positive charge that moves with the rod. The fingers point {{B}} and the thumb points {{v}}. The palm faces {{x}} the page, so the **{{w}} end** becomes positive.
+
+    In fact, electrons move to the other end, which becomes negative.
+  verify: |
+    def answers(i, j, **k):
+        push = Matrix([int(i), 0, 0]).cross(Matrix([0, 0, int(j)]))
+        return {"a": "t" if push[1] > 0 else "b"}
+
+- id: phys.electromagnetism.moving-conductor.not-straight-across
+  title: "Crossing the Field at a Slant"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Conductors at an angle"
+  rating: 1330
+  responseSkills: { calculation: 1330 }
+  requiresCalculator: true
+  variants:
+    - { l: '0.450', v: '6.20', B: '0.0840', t: '35.0', key: '0.1344234', ans: '0.134' }
+    - { l: '0.280', v: '11.5', B: '0.150', t: '62.0', key: '0.4264637', ans: '0.426' }
+    - { l: '0.750', v: '3.40', B: '0.0560', t: '48.0', key: '0.1061211', ans: '0.106' }
+  stem: |
+    A metal rod with a length of {{l}} m is at right angles to a uniform magnetic field of {{B}} T. It moves at {{v}} m s⁻¹, at right angles to its length and at {{t}}° to the field. Calculate the emf between its ends.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true }
+  solution: |
+    Only the component of the velocity at right angles to the field counts:
+
+    $$\varepsilon = \ell vB\sin\theta = {{l}} \times {{v}} \times {{B}} \times \sin {{t}}° = {{ans}}\ \text{V}$$
+  verify: |
+    def answers(l, v, B, t, **k):
+        a = Rational(t)*pi/180
+        rod = Matrix([0, 0, Rational(l)])
+        vel, field = Rational(v)*Matrix([cos(a), sin(a), 0]), Matrix([Rational(B), 0, 0])
+        return {"a": N(abs(vel.cross(field).dot(rod)), 12)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.electromagnetism.moving-conductor.voltage-across-the-wings
+  title: "Voltage Between the Wing Tips"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Direction of the emf"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { s: '64.0', v: '900', B: '5.30', u: '250.0', key: '0.8480000', ans: '0.848' }
+    - { s: '35.8', v: '830', B: '5.30', u: '230.6', key: '0.4374561', ans: '0.437' }
+    - { s: '79.8', v: '940', B: '5.10', u: '261.1', key: '1.062670', ans: '1.06' }
+  stem: |
+    An airplane flies horizontally near Perth at {{v}} km h⁻¹. The tips of its metal wings are {{s}} m apart. The vertical component of the Earth's magnetic field is ${{B}} \times 10^{-5}$ T, upward.
+  parts:
+    - id: a
+      prompt: Calculate the emf between the wing tips.
+      rating: 1410
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Which wing tip is positive, as seen by the pilot?
+      rating: 1450
+      options:
+        - { id: r, text: 'Always the right one' }
+        - { id: l, text: 'Always the left one' }
+        - { id: d, text: 'It depends on whether the airplane flies north or south' }
+        - { id: n, text: 'Neither' }
+      answer: { type: mcq, key: r }
+  solution: |
+    **(a)** The speed is $\dfrac{ {{v}} }{3.6} = {{u}}\ \text{m s}^{-1}$. The wings and the velocity are horizontal, so the vertical component of the field is at right angles to both:
+
+    $$\varepsilon = \ell vB = {{s}} \times {{u}} \times {{B}} \times 10^{-5} = {{ans}}\ \text{V}$$
+
+    **(b)** Point the fingers up, along the vertical component, and the thumb forward. The palm faces to the **right**. This is so for every direction of flight, because the vertical component always points up here.
+
+    The horizontal component of the field can't make an emf between the wing tips, because it gives a vertical force.
+  verify: |
+    def answers(s, v, B, **k):
+        up, span, speed = Matrix([0, 0, Rational(B)/10**5]), Rational(s), Rational(v)*1000/3600
+        for h in range(4):
+            fwd = Matrix([cos(h*pi/2), sin(h*pi/2), 0])
+            right = fwd.cross(Matrix([0, 0, 1]))
+            e = span*speed*fwd.cross(up).dot(right)
+            assert e > 0
+        return {"a": e, "b": "r"}
+
+- id: phys.electromagnetism.moving-conductor.which-way-to-move-the-rod
+  title: "Moving a Rod in the Earth's Field"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Conductors at an angle"
+  rating: 1430
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    In Perth, the Earth's magnetic field points north and steeply upward. A metal rod is held horizontally, so that it points from west to east. For which motions is there an emf between its ends?
+  parts:
+    - id: a
+      options:
+        - { id: north, text: 'The rod moves north' }
+        - { id: fall, text: 'The rod falls straight down' }
+        - { id: east, text: 'The rod moves east' }
+        - { id: along, text: 'The rod moves in the direction of the field' }
+        - { id: up, text: 'The rod moves straight up' }
+      answer: { type: multi-select, key: [north, fall, up] }
+  solution: |
+    The rod must cut across field lines, and the force on its charges must point along the rod.
+
+    - **North.** The vertical component of the field is at right angles to the motion and the rod, so there is an emf.
+    - **Straight down or up.** The horizontal component of the field, which points north, is at right angles to the motion and the rod. So there is an emf here too, with opposite directions for down and up.
+    - **East.** The rod moves along its own length. The force on the charges is at right angles to the rod, so there is no emf between its ends.
+    - **Along the field.** There is no magnetic force on the charges at all.
+
+- id: phys.electromagnetism.moving-conductor.rod-as-a-battery
+  title: "A Sliding Rod Drives a Current"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.electricity.resistance] }
+  subsection: "Emf from cutting flux lines"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1430, synthesis: 1420 }
+  requiresCalculator: true
+  variants:
+    - { l: '0.300', v: '5.00', B: '0.420', R: '1.80', E: '0.6300', key: '0.3500000', ans: '0.350' }
+    - { l: '0.250', v: '8.40', B: '0.160', R: '0.650', E: '0.3360', key: '0.5169231', ans: '0.517' }
+    - { l: '0.450', v: '3.20', B: '0.550', R: '2.40', E: '0.7920', key: '0.3300000', ans: '0.330' }
+  stem: |
+    A metal rod slides to the right at {{v}} m s⁻¹ on two parallel rails that are {{l}} m apart. The rails are connected by a resistor of {{R}} Ω at their left end. A uniform field of {{B}} T points into the page. The resistance of the rod and the rails can be ignored.
+
+    ```diagram
+    view: [-3.6, 4, -1.9, 1.9]
+    width: 340
+    alt: Two horizontal rails, connected at the left by a resistor. A vertical rod lies across them and moves to the right. The field points into the page.
+    draw:
+      - { type: segment, from: [-3, 1.2], to: [3.8, 1.2] }
+      - { type: segment, from: [-3, -1.2], to: [3.8, -1.2] }
+      - { type: segment, from: [-3, 1.2], to: [-3, 0.6] }
+      - { type: segment, from: [-3, -0.6], to: [-3, -1.2] }
+      - { type: polygon, points: [[-3.2, -0.6], [-2.8, -0.6], [-2.8, 0.6], [-3.2, 0.6]] }
+      - { type: text, at: [-2.4, 0], text: 'R' }
+      - { type: segment, from: [1, -1.5], to: [1, 1.5], color: accent }
+      - { type: vector, from: [1, 0], to: [2.6, 0], label: 'v' }
+      - { type: text, at: [-1.4, 0.6], text: '\times' }
+      - { type: text, at: [0, 0.6], text: '\times' }
+      - { type: text, at: [3.3, 0.6], text: '\times' }
+      - { type: text, at: [-1.4, -0.6], text: '\times' }
+      - { type: text, at: [0, -0.6], text: '\times' }
+      - { type: text, at: [3.3, -0.6], text: '\times' }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the current.
+      rating: 1390
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: What is the direction of the conventional current in the resistor?
+      rating: 1430
+      options:
+        - { id: d, text: 'Down the page' }
+        - { id: u, text: 'Up the page' }
+        - { id: a, text: 'It changes direction again and again' }
+      answer: { type: mcq, key: d }
+  solution: |
+    **(a)**
+
+    $$\varepsilon = \ell vB = {{l}} \times {{v}} \times {{B}} = {{E}}\ \text{V}$$
+
+    $$I = \frac{\varepsilon}{R} = \frac{ {{E}} }{ {{R}} } = {{ans}}\ \text{A}$$
+
+    **(b)** Point the fingers into the page and the thumb to the right. The palm faces up the page, so the current flows up in the *rod*. It goes around the circuit counterclockwise, so it flows **down the page** in the resistor.
+  verify: |
+    def answers(l, v, B, R, **k):
+        push = Matrix([Rational(v), 0, 0]).cross(Matrix([0, 0, -Rational(B)]))
+        return {"a": push[1]*Rational(l)/Rational(R), "b": "d" if push[1] > 0 else "u"}
+
+- id: phys.electromagnetism.moving-conductor.line-of-emf-against-speed
+  title: "Emf Against Speed on a Graph"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Emf from cutting flux lines"
+  rating: 1440
+  responseSkills: { calculation: 1430, reading: 1440 }
+  requiresCalculator: true
+  stem: |
+    A motor pulls a straight wire through a uniform magnetic field at different constant speeds. The wire, its velocity and the field are at right angles to each other. A length of 15.0 cm of the wire is in the field. The graph shows the line of best fit for the emf in the wire.
+
+    ```diagram
+    view: [-0.8, 6.4, -0.7, 5]
+    width: 380
+    grid: true
+    axes: { x: 'v\ (\text{m s}^{-1})', y: '\varepsilon\ (10^{-2}\ \text{V})', ticks: 1 }
+    alt: A straight line through the origin that passes through 4 meters per second and 3 times ten to the minus 2 volts.
+    draw:
+      - { type: segment, from: [0, 0], to: [6, 4.5], color: accent }
+      - { type: point, at: [4, 3] }
+    ```
+
+    Calculate the magnetic flux density.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.0500', sigFigs: 3, unit: T, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    $\varepsilon = \ell B \times v$, so the gradient of the line is $\ell B$:
+
+    $$\ell B = \frac{3.0 \times 10^{-2} }{4.0} = 7.5 \times 10^{-3}\ \text{V s m}^{-1}$$
+
+    $$B = \frac{7.5 \times 10^{-3} }{0.150} = 0.0500\ \text{T}$$
+  verify: |
+    def answers(**k):
+        B = symbols("B")
+        return {"a": solve(Rational("0.15")*4*B - Rational(3, 100), B)[0]}
+
+- id: phys.electromagnetism.moving-conductor.where-the-charge-goes
+  title: "What Happens Inside the Rod"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.electromagnetism.electric-fields] }
+  subsection: "Direction of the emf"
+  rating: 1500
+  responseSkills: { precision: 1480, reasoning: 1500, synthesis: 1490 }
+  stem: |
+    A metal rod starts to move at a constant speed across a uniform magnetic field. For a very short time, electrons flow along the rod. Then the flow stops, although the rod keeps moving.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the electrons flow, and why the flow stops.
+      rubric:
+        criteria:
+          - { id: force, description: "Says that the electrons move with the rod through the field, so there is a magnetic force on them", points: 1, dimension: precision }
+          - { id: along, description: "Says that this force points along the rod and pushes them to one end, which becomes negative, while the other end becomes positive", points: 1, dimension: reasoning }
+          - { id: field, description: "Says that the separated charges make an electric field in the rod, with a force on the electrons that is opposite to the magnetic force", points: 1, dimension: reasoning }
+          - { id: balance, description: "Says that this force grows until it is as large as the magnetic force, so the net force along the rod is zero and the flow stops", points: 1, dimension: reasoning }
+  solution: |
+    **The flow.** The free electrons are carried along with the rod. They are charges that move across a magnetic field, so there is a **magnetic force** on them. It is at right angles to the velocity and to the field, so it points along the rod. It pushes electrons to one end. This end becomes negative. The other end has lost electrons and becomes positive.
+
+    **The end of the flow.** The separated charges make an **electric field** inside the rod, from the positive end to the negative end. It pushes electrons *back* toward the positive end. The more charge is separated, the stronger it is. Soon the electrostatic force is as large as the magnetic force and opposite to it. Then there is no net force along the rod, and the flow stops. The potential difference between the ends stays constant as long as the speed does.
+
+- id: phys.electromagnetism.moving-conductor.free-energy-on-board
+  title: "Can the Wings Light a Bulb?"
+  skills: { primary: phys.electromagnetism.moving-conductor }
+  subsection: "Emf from cutting flux lines"
+  rating: 1530
+  responseSkills: { reasoning: 1530 }
+  stem: |
+    There is an emf of about 1 V between the wing tips of a large airplane in flight. A passenger suggests connecting a small bulb to the two wing tips with long wires inside the cabin, to get light for free.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the bulb stays dark. Then explain why the passenger would be wrong about "for free", even if a current could flow in the wings.
+      rubric:
+        criteria:
+          - { id: wires, description: "Says that the wires move with the airplane through the same field, so the same emf is induced in them", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Says that around the circuit the two emfs are opposite and cancel, so there is no current", points: 1, dimension: reasoning }
+          - { id: force, description: "Says that a current in the wings would be in the magnetic field, with a magnetic force against the motion", points: 1, dimension: reasoning }
+          - { id: fuel, description: "Concludes that the engines would have to do more work, so the energy comes from the fuel", points: 1, dimension: reasoning }
+  solution: |
+    **No current.** The wires in the cabin move through the Earth's field at the same speed as the wings, and they also reach from one side of the airplane to the other. So the **same emf** is induced in them. In both the wings and the wires, positive charge is pushed toward the right-hand side. Around the circuit, one emf acts clockwise and the other counterclockwise. They **cancel**, so no current flows, and the bulb stays dark.
+
+    **Not for free.** Suppose that a current did flow in the wings. Then there would be a magnetic force on them. By the right-hand palm rule, it points **against the motion** of the airplane. To keep the speed constant, the engines would have to push harder and do more work. The energy for the bulb would come from the fuel.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.electromagnetism.moving-conductor.sliding-down-in-a-field
+  title: "A Rod Slides Down Two Rails"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.motion.inclined-planes] }
+  subsection: "Conductors at an angle"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580, synthesis: 1570 }
+  requiresCalculator: true
+  variants:
+    - { t: '20.0', l: '0.300', B: '0.450', d: '0.600', v: '2.006', key: '0.2544187', ans: '0.254' }
+    - { t: '32.0', l: '0.250', B: '0.620', d: '0.850', v: '2.971', key: '0.3905661', ans: '0.391' }
+    - { t: '14.0', l: '0.400', B: '0.280', d: '1.20', v: '2.385', key: '0.2592259', ans: '0.259' }
+  stem: |
+    Two smooth, parallel rails are {{l}} m apart and slope down at {{t}}° to the horizontal. They are made of plastic. A metal rod lies across them, horizontal and at right angles to the rails, in a uniform *vertical* magnetic field of {{B}} T. It is released from rest. Calculate the emf between the points where it touches the rails, after it has slid {{d}} m.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    The rails don't conduct, so there is no current and no magnetic force on the rod. Its acceleration is $g\sin {{t}}°$:
+
+    $$v = \sqrt{2 \times 9.80 \times \sin {{t}}° \times {{d}} } = {{v}}\ \text{m s}^{-1}$$
+
+    The velocity points along the slope, and the field is vertical. Only the *horizontal* component of the velocity cuts across the field lines:
+
+    $$\varepsilon = \ell B \times v\cos {{t}}° = {{l}} \times {{B}} \times {{v}} \times \cos {{t}}° = {{ans}}\ \text{V}$$
+  verify: |
+    def answers(t, l, B, d, **k):
+        a = Rational(t)*pi/180
+        # Speed from the height lost.
+        v = sqrt(2*Rational("9.8")*Rational(d)*sin(a))
+        vel, field = v*Matrix([cos(a), 0, -sin(a)]), Matrix([0, 0, Rational(B)])
+        return {"a": N(vel.cross(field).norm()*Rational(l), 12)}
+
+- id: phys.electromagnetism.moving-conductor.push-to-keep-it-going
+  title: "The Push That Becomes Heat"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.electromagnetism.magnetic-force, phys.energy.power] }
+  subsection: "Emf from cutting flux lines"
+  rating: 1590
+  responseSkills: { calculation: 1570, reasoning: 1590, synthesis: 1580 }
+  requiresCalculator: true
+  variants:
+    - { l: '0.400', v: '6.50', B: '0.350', R: '0.800', E: '0.9100', I: '1.137', F: '0.1592', ka: '0.1592500', aa: '0.159', kb: '1.035125', ab: '1.04' }
+    - { l: '0.250', v: '9.00', B: '0.520', R: '1.30', E: '1.170', I: '0.9000', F: '0.1170', ka: '0.1170000', aa: '0.117', kb: '1.053000', ab: '1.05' }
+    - { l: '0.600', v: '4.20', B: '0.280', R: '0.450', E: '0.7056', I: '1.568', F: '0.2634', ka: '0.2634240', aa: '0.263', kb: '1.106381', ab: '1.11' }
+  stem: |
+    A metal rod slides on two smooth, horizontal rails that are {{l}} m apart, in a vertical magnetic field of {{B}} T. The rails are connected by a resistor. The total resistance of the circuit is {{R}} Ω. A student pulls the rod along the rails at a constant {{v}} m s⁻¹. Calculate:
+  parts:
+    - id: a
+      prompt: the force of the student on the rod
+      rating: 1590
+      answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.008 }
+    - id: b
+      prompt: the electrical power that is converted into heat in the circuit
+      rating: 1530
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.01 }
+  solution: |
+    $$\varepsilon = \ell vB = {{l}} \times {{v}} \times {{B}} = {{E}}\ \text{V}, \qquad I = \frac{\varepsilon}{R} = \frac{ {{E}} }{ {{R}} } = {{I}}\ \text{A}$$
+
+    **(a)** The current makes a magnetic force on the rod, against its motion:
+
+    $$F = BI\ell = {{B}} \times {{I}} \times {{l}} = {{F}}\ \text{N}$$
+
+    The speed is constant, so the student pulls with a force of the same size, {{aa}} N.
+
+    **(b)**
+
+    $$P = \varepsilon I = {{E}} \times {{I}} = {{ab}}\ \text{W}$$
+
+    The student does work at the rate $Fv = {{F}} \times {{v}} = {{ab}}$ W. All of it becomes heat, as conservation of energy requires.
+  verify: |
+    def answers(l, v, B, R, **k):
+        l, v, B, R = map(Rational, (l, v, B, R))
+        heat = (l*v*B)**2/R
+        return {"a": heat/v, "b": heat}
+
+- id: phys.electromagnetism.moving-conductor.rod-that-stops-speeding-up
+  title: "A Falling Rod Reaches a Steady Speed"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.electromagnetism.magnetic-force, phys.motion.newtons-laws] }
+  subsection: "Emf from cutting flux lines"
+  rating: 1650
+  responseSkills: { calculation: 1620, reasoning: 1650, synthesis: 1640 }
+  requiresCalculator: true
+  variants:
+    - { m: '12.0', l: '0.350', B: '0.480', R: '0.650', M: '0.0120', W: '0.1176', I: '0.7000', key: '2.708333', ans: '2.71' }
+    - { m: '25.0', l: '0.500', B: '0.360', R: '0.420', M: '0.0250', W: '0.2450', I: '1.361', key: '3.175926', ans: '3.18' }
+    - { m: '8.00', l: '0.220', B: '0.550', R: '1.10', M: '0.00800', W: '0.07840', I: '0.6479', key: '5.890308', ans: '5.89' }
+  stem: |
+    Two vertical metal rails are {{l}} m apart and connected at the top. A horizontal metal rod with a mass of {{m}} g slides down along them without friction and stays in contact with both. There is a horizontal field of {{B}} T, at right angles to the plane of the rails. The rod has a resistance of {{R}} Ω, and that of the rails can be ignored. After a short time, the rod falls at a constant speed. Calculate this speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.01 }
+  solution: |
+    The falling rod cuts field lines, so there is an emf and a current. The magnetic force on the rod points against its motion, so it points up. As the rod gets faster, the emf, the current and this force grow, until the force is as large as the weight:
+
+    $$BI\ell = mg \qquad\text{so}\qquad I = \frac{mg}{B\ell} = \frac{ {{M}} \times 9.80}{ {{B}} \times {{l}} } = {{I}}\ \text{A}$$
+
+    The emf that drives this current is $\varepsilon = IR = \ell vB$, so
+
+    $$v = \frac{IR}{\ell B} = \frac{ {{I}} \times {{R}} }{ {{l}} \times {{B}} } = {{ans}}\ \text{m s}^{-1}.$$
+  verify: |
+    def answers(m, l, B, R, **k):
+        v = symbols("v", positive=True)
+        # Lost potential energy per second equals the heat per second.
+        W = Rational(m)/1000*Rational("9.8")
+        s = solve(W*v - (Rational(l)*v*Rational(B))**2/Rational(R), v)
+        return {"a": s[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.electromagnetism.moving-conductor.motor-with-a-top-speed
+  title: "Why the Rod Has a Top Speed"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.electromagnetism.magnetic-force] }
+  subsection: "Emf from cutting flux lines"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, synthesis: 1700 }
+  requiresCalculator: true
+  variants:
+    - { V: '1.50', l: '0.200', B: '0.850', key: '8.823529', ans: '8.82' }
+    - { V: '4.50', l: '0.350', B: '0.640', key: '20.08929', ans: '20.1' }
+    - { V: '3.00', l: '0.250', B: '1.10', key: '10.90909', ans: '10.9' }
+  stem: |
+    Two long, smooth, horizontal rails are {{l}} m apart in a uniform vertical magnetic field of {{B}} T. A battery with a constant voltage of {{V}} V is connected to the rails, and a metal rod is placed across them at rest. The rod starts to move, but its speed doesn't grow without limit. Calculate the speed that it gets closer and closer to.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true }
+  solution: |
+    At first, the battery drives a current through the rod, and the magnetic force $BI\ell$ speeds it up.
+
+    But the moving rod also cuts field lines, so there is an **induced emf** $\ell vB$ in it. It must be opposite to the battery's voltage. Otherwise, the current and the force would grow with the speed, and the rod would gain energy without limit.
+
+    So the current is driven only by the difference, $V - \ell vB$. As the speed grows, this difference shrinks, and so do the current and the force. The rod stops speeding up when there is no current left, so when the induced emf is equal to the voltage of the battery:
+
+    $$\ell vB = V \qquad\text{so}\qquad v = \frac{V}{\ell B} = \frac{ {{V}} }{ {{l}} \times {{B}} } = {{ans}}\ \text{m s}^{-1}$$
+
+    The resistance and the mass aren't needed. They only decide how quickly the rod gets close to this speed.
+  verify: |
+    def answers(V, l, B, **k):
+        t, m, R = symbols("t m R", positive=True)
+        V, b = Rational(V), Rational(l)*Rational(B)
+        v = V/b*(1 - exp(-b**2*t/(m*R)))
+        # This speed starts at rest and satisfies m dv/dt = b (V - b v)/R.
+        assert v.subs(t, 0) == 0 and simplify(m*diff(v, t) - b*(V - b*v)/R) == 0
+        return {"a": limit(v, t, oo)}
+
+- id: phys.electromagnetism.moving-conductor.rod-that-turns
+  title: "A Rod That Turns About One End"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.equilibrium-circular.circular-motion] }
+  subsection: "Emf from cutting flux lines"
+  rating: 1730
+  responseSkills: { calculation: 1700, reasoning: 1730, synthesis: 1720 }
+  requiresCalculator: true
+  variants:
+    - { l: '0.600', n: '5.00', B: '0.120', t: '18.85', h: '9.425', key: '0.6785840', ans: '0.679', B0: '0.120' }
+    - { l: '4.50', n: '6.20', B: '0.0000530', t: '175.3', h: '87.65', key: '0.02090463', ans: '0.0209', B0: '5.30 \times 10^{-5}' }
+    - { l: '0.250', n: '20.0', B: '0.350', t: '31.42', h: '15.71', key: '1.374447', ans: '1.37', B0: '0.350' }
+  stem: |
+    A straight metal rod with a length of {{l}} m turns about one of its ends, {{n}} times each second. It moves in a plane at right angles to a uniform magnetic field of ${{B0}}$ T. Calculate the emf between its two ends.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The points of the rod don't all have the same speed. In one turn, a point at the distance $r$ from the fixed end moves along a circle with the length $2\pi r$. So its speed is proportional to $r$. It is zero at the fixed end, and at the other end it is
+
+    $$v = 2\pi \times {{l}} \times {{n}} = {{t}}\ \text{m s}^{-1}.$$
+
+    Imagine that the rod consists of many short pieces of equal length. Each has the emf (length) × (its speed) × $B$, and these emfs add up. So the total is the length of the rod times the **average speed** times $B$. The speed grows evenly from zero, so its average is half of the largest speed, ${{h}}\ \text{m s}^{-1}$:
+
+    $$\varepsilon = \ell v_\text{average}B = {{l}} \times {{h}} \times {{B0}} = {{ans}}\ \text{V}$$
+  verify: |
+    def answers(l, n, B, **k):
+        r = symbols("r")
+        return {"a": N(integrate(2*pi*r*Rational(n)*Rational(B), (r, 0, Rational(l))), 12)}
+
+- id: phys.electromagnetism.moving-conductor.how-far-does-it-coast
+  title: "How Far the Rod Coasts"
+  skills: { primary: phys.electromagnetism.moving-conductor, secondary: [phys.electromagnetism.magnetic-force, phys.motion.impulse] }
+  subsection: "Emf from cutting flux lines"
+  rating: 1770
+  responseSkills: { calculation: 1720, proof: 1750, reasoning: 1770, synthesis: 1760 }
+  requiresCalculator: true
+  stem: |
+    A metal rod slides on two long, smooth, horizontal rails that are a distance $\ell$ apart and connected at one end. There is a uniform vertical field $B$. The rod has the resistance $R$, and that of the rails can be ignored. The rod gets a push and then moves freely, slower and slower.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Prove that while the rod moves a distance $x$, the charge $\dfrac{B\ell x}{R}$ passes through it, however its speed changes. (Look at a very short time first.)
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: current, description: "Writes the current at any moment as I = ℓvB/R", points: 1, dimension: proof }
+          - { id: short, description: "For a very short time Δt, writes the charge as I Δt = (Bℓ/R) v Δt, where v Δt is the short distance moved in this time", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds up all the short times: the factor Bℓ/R is constant, and the short distances add to x", points: 1, dimension: proof }
+    - id: b
+      prompt: The rod has a mass of 40.0 g and a resistance of 0.250 Ω. The rails are 0.200 m apart and the field is 0.500 T. The rod starts at 3.00 m s⁻¹. Calculate the distance that it moves until it stops.
+      rating: 1770
+      answer: { type: numeric, key: '3.00', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** When the rod has the speed $v$, the emf is $\ell vB$ and the current is $I = \dfrac{\ell vB}{R}$. In a very short time $\Delta t$, the speed hardly changes. The charge that passes is
+
+    $$I\,\Delta t = \frac{B\ell}{R} \times v\,\Delta t,$$
+
+    and $v\,\Delta t$ is the short distance that the rod moves in this time. Now add up all the short times. The factor $\dfrac{B\ell}{R}$ is always the same, and the short distances add up to $x$. So the total charge is
+
+    $$Q = \frac{B\ell x}{R}. \qquad \blacksquare$$
+
+    **(b)** The only horizontal force on the rod is the magnetic force $BI\ell$, against its motion. Its impulse in a short time is $B\ell \times I\,\Delta t$. Added up over the whole motion, it is $B\ell Q$. This impulse takes away all of the momentum:
+
+    $$B\ell Q = mv \qquad\text{so}\qquad \frac{B^2\ell^2x}{R} = mv$$
+
+    $$x = \frac{mvR}{B^2\ell^2} = \frac{0.0400 \times 3.00 \times 0.250}{0.500^2 \times 0.200^2} = 3.00\ \text{m}$$
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        m, R, l, B = Rational("0.04"), Rational("0.25"), Rational("0.2"), Rational("0.5")
+        c = (B*l)**2/(m*R)
+        v = 3*exp(-c*t)  # solves m dv/dt = -(B l)^2 v/R
+        assert simplify(m*diff(v, t) + (B*l)**2*v/R) == 0
+        return {"b": integrate(v, (t, 0, oo))}

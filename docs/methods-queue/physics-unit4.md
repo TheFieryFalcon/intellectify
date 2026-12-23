@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:06 UTC
+Claim: 2026-12-23 10:09 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -12,8 +12,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.electric-fields` | 25 | written |
 | `phys.electromagnetism.electric-work` | 15 | written |
 | `phys.electromagnetism.magnetic-fields` | 15 | written |
-| `phys.electromagnetism.magnetic-force` | 40 | todo |
-| `phys.electromagnetism.motors` | 25 | todo |
+| `phys.electromagnetism.magnetic-force` | 40 | written |
+| `phys.electromagnetism.motors` | 25 | written |
 | `phys.electromagnetism.moving-conductor` | 15 | todo |
 | `phys.electromagnetism.induction` | 40 | todo |
 | `phys.electromagnetism.lenzs-law` | 25 | todo |
@@ -53,3 +53,5 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.magnetic-force` (`ions-in-an-artery`, `wire-that-leaps`, `shape-does-not-matter`): a voltage from separated ions, a charge found from an impulse, and a proof about bent wires, each worked out from the course. Decide whether to keep them.
 - `phys.electromagnetism.motors`: the torque on a coil is taught as τ = 2rF and as τ = NBIA cos θ, with θ from the field to the plane of the coil. The booklet may give only τ = 2rF. Confirm that both are fine.
 - `phys.electromagnetism.motors` (`motor-on-the-mains`, `coil-that-moves-a-needle`, `two-coils-crossed`, `work-in-one-turn`, `round-coil`): a motor on alternating current, an old ammeter, two coils, the work in one turn and a coil of any shape, each explained in the question. The syllabus names none of them. Decide whether to keep them.
+- `phys.electromagnetism.moving-conductor`: the tutorial completes the circuit, so it uses I = ε/R and the magnetic force on the rod against its motion, before Lenz's law is named. Confirm the overlap.
+- `phys.electromagnetism.moving-conductor` (`motor-with-a-top-speed`, `rod-that-turns`, `how-far-does-it-coast`): a top speed set by the induced emf, a rod that turns about one end, and a stopping distance from the charge that passes. The syllabus names none of them. Decide whether to keep them.
