@@ -17,7 +17,7 @@ terms:
 ---
 ## Key ideas
 
-**Two rules for every circuit.** Everything in this tutorial follows from two conservation laws.
+**Two rules for every circuit.** Two conservation laws are enough to work out any circuit.
 
 - *Charge is conserved.* The total [current](/physics/learn/phys.electricity.charge-current) into a point equals the total current out of it.
 - *Energy is conserved.* Along every path from one terminal of the battery to the other, the [potential differences](/physics/learn/phys.electricity.potential-difference) add up to that of the battery.
