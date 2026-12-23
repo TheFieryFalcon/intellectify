@@ -1,0 +1,583 @@
+# Power as the rate at which a component transforms energy (2.3.7).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.electricity.electrical-power.volts-times-amps
+  title: "Power of an Appliance"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Power from V and I"
+  rating: 1080
+  responseSkills: { calculation: 1070 }
+  requiresCalculator: true
+  variants:
+    - { x: 'toaster', v: '240', i: '3.50', key: '840', r: '840' }
+    - { x: 'laptop charger', v: '20.0', i: '3.25', key: '65', r: '65.0' }
+    - { x: 'car headlight', v: '12.0', i: '4.60', key: '55.2', r: '55.2' }
+  stem: |
+    The potential difference across a {{x}} is {{v}} V, and the current in it is {{i}} A. Calculate its power.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true }
+  solution: |
+    $$P = VI = {{v}} \times {{i}} = {{r}}\ \text{W}$$
+  verify: |
+    def answers(v, i, **k):
+        # Energy transformed in 10 s, divided by the time.
+        charge = Rational(i)*10
+        return {"a": charge*Rational(v)/10}
+
+- id: phys.electricity.electrical-power.energy-in-kilowatt-hours
+  title: "Energy Used by an Air Conditioner"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Energy used over time"
+  rating: 1140
+  responseSkills: { calculation: 1130 }
+  requiresCalculator: true
+  variants:
+    - { p: '2.40', t: '3.50', key: '8.40' }
+    - { p: '1.80', t: '6.50', key: '11.7' }
+    - { p: '3.20', t: '4.50', key: '14.4' }
+  stem: |
+    An air conditioner has a power of {{p}} kW. Calculate the energy it uses in {{t}} hours, in kW h.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kW h, anyUnit: true }
+  solution: |
+    $$E = Pt = {{p}} \times {{t}} = {{key}}\ \text{kW h}$$
+  verify: |
+    def answers(p, t, **k):
+        joules = Rational(p)*1000 * Rational(t)*3600
+        return {"a": joules/3600000}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.electricity.electrical-power.kettle-label
+  title: "What the Label on a Kettle Tells You"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Ratings of appliances"
+  rating: 1280
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { x: 'kettle', p: '2200', a: '9.166667', A: '9.17', b: '26.18182', B: '26.2' }
+    - { x: 'hair dryer', p: '1500', a: '6.25', A: '6.25', b: '38.4', B: '38.4' }
+    - { x: 'rice cooker', p: '640', a: '2.666667', A: '2.67', b: '90', B: '90.0' }
+  stem: |
+    The label on a {{x}} says "240 V, {{p}} W". The {{x}} is connected to a 240 V supply.
+  parts:
+    - id: a
+      prompt: Calculate the current in the {{x}}.
+      rating: 1240
+      answer: { type: numeric, key: '{{a}}', sigFigs: 3, unit: A, anyUnit: true }
+    - id: b
+      prompt: Calculate its resistance.
+      rating: 1280
+      answer: { type: numeric, key: '{{b}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** From $P = VI$,
+
+    $$I = \frac{P}{V} = \frac{ {{p}} }{240} = {{A}}\ \text{A}.$$
+
+    **(b)** From $P = \dfrac{V^2}{R}$,
+
+    $$R = \frac{V^2}{P} = \frac{240^2}{ {{p}} } = {{B}}\ \Omega.$$
+
+    Or use $R = \dfrac{V}{I}$ with the current from part (a).
+  verify: |
+    def answers(p, **k):
+        i = symbols("i")
+        amps = solve(240*i - Rational(p), i)[0]
+        return {"a": amps, "b": 240/amps}
+
+- id: phys.electricity.electrical-power.cost-of-heating
+  title: "A Month of Heating"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Energy used over time"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  requiresCalculator: true
+  variants:
+    - { p: '2400', P: '2.40', h: '3.50', d: 30, c: '32.0', D: '0.320', e: '252', key: '80.64' }
+    - { p: '1800', P: '1.80', h: '5.00', d: 28, c: '29.0', D: '0.290', e: '252', key: '73.08' }
+    - { p: '750', P: '0.750', h: '8.00', d: 31, c: '34.0', D: '0.340', e: '186', key: '63.24' }
+  stem: |
+    A {{p}} W heater runs for {{h}} hours every day. Electrical energy costs {{c}} cents for each kilowatt hour. Calculate the cost of running the heater for {{d}} days, in dollars.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', rounding: money }
+  solution: |
+    The energy used is
+
+    $$E = Pt = {{P}}\ \text{kW} \times ({{h}} \times {{d}})\ \text{h} = {{e}}\ \text{kW h}.$$
+
+    The cost is ${{e}} \times {{D}} = {{key}}$ dollars.
+  verify: |
+    def answers(p, h, d, c, **k):
+        kwh = Rational(p)*Rational(h)*3600*d/3600000
+        return {"a": kwh*Rational(c)/100}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.electricity.electrical-power.half-the-voltage
+  title: "An Australian Appliance in Another Country"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Ratings of appliances"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { x: 'travel kettle', c: 'Japan', p: '1000', w: '100', R: '57.60', i: '1.736', key: '173.6111', r: '174' }
+    - { x: 'clothes iron', c: 'Canada', p: '2000', w: '120', R: '28.80', i: '4.167', key: '500', r: '500' }
+    - { x: 'hair dryer', c: 'Mexico', p: '1500', w: '127', R: '38.40', i: '3.307', key: '420.0260', r: '420' }
+  stem: |
+    A {{x}} bought in Australia is labeled "240 V, {{p}} W". A traveler uses it in {{c}}, where the supply is {{w}} V. Its resistance is constant. Calculate its power there.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The label gives the resistance:
+
+    $$R = \frac{V^2}{P} = \frac{240^2}{ {{p}} } = {{R}}\ \Omega$$
+
+    This stays the same, so at {{w}} V
+
+    $$P = \frac{V^2}{R} = \frac{ {{w}}^2 }{ {{R}} } = {{r}}\ \text{W}.$$
+
+    The current is smaller as well as the potential difference, so the power falls by more than the potential difference does.
+  verify: |
+    def answers(p, w, **k):
+        amps_home = Rational(p)/240
+        r = 240/amps_home
+        return {"a": Rational(w)*(Rational(w)/r)}
+
+- id: phys.electricity.electrical-power.coiled-lead
+  title: "Unroll the Extension Lead"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Power from V and I"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    The two wires of a long extension lead have a total resistance of 0.60 Ω. The label says: "Greatest load 2400 W when fully unrolled, 1000 W when rolled up." The supply is 240 V.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the lead may carry less power when it is rolled up. Support your explanation by calculating the power transformed in the lead itself with a load of 2400 W.
+      rubric:
+        criteria:
+          - { id: current, description: "Finds the current with the 2400 W load, I = P/V = 10 A", points: 1, dimension: reasoning }
+          - { id: heat, description: "Finds the power transformed in the lead, I²R = 10² × 0.60 = 60 W (using the resistance of the lead, not 240 V)", points: 1, dimension: reasoning }
+          - { id: escape, description: "Explains that an unrolled lead passes this heat to the air along its whole length, but in a rolled-up lead the heat can't escape, so the temperature rises until the insulation melts or burns", points: 1, dimension: precision }
+          - { id: less, description: "Explains that a smaller load means a smaller current, and the heat is proportional to the current squared (1000 W gives about 10 W in the lead)", points: 1, dimension: reasoning }
+  solution: |
+    **Heat in the lead.** With a load of 2400 W, the current is
+
+    $$I = \frac{P}{V} = \frac{2400}{240} = 10\ \text{A}.$$
+
+    The same current flows in the wires of the lead, so the power transformed into heat there is
+
+    $$P = I^2R = 10^2 \times 0.60 = 60\ \text{W}.$$
+
+    **Where the heat goes.** When the lead is unrolled, the 60 W is spread over its whole length, and it passes to the air easily. The lead only gets slightly warm. When it is rolled up, the inner turns are surrounded by other warm turns, and the heat **can't escape**. The temperature rises until the insulation melts or catches fire.
+
+    **A smaller load.** With 1000 W, the current is 4.2 A. The heat depends on the *square* of the current: $4.2^2 \times 0.60 \approx 10$ W. This is about a sixth as much, so even the rolled-up lead stays cool enough.
+
+- id: phys.electricity.electrical-power.year-on-standby
+  title: "A Television That Is Never Switched Off"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Energy used over time"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  requiresCalculator: true
+  variants:
+    - { p: '4.50', h: '21.0', H: '2.40', e: '34.4925', E: '34.5', key: '14.37188', r: '14.4' }
+    - { p: '6.20', h: '20.0', H: '1.80', e: '45.26', E: '45.3', key: '25.14444', r: '25.1' }
+    - { p: '3.80', h: '22.0', H: '2.00', e: '30.514', E: '30.5', key: '15.257', r: '15.3' }
+  stem: |
+    A television on standby has a power of {{p}} W. It is on standby for {{h}} hours every day.
+  parts:
+    - id: a
+      prompt: Calculate the energy that it uses on standby in 365 days, in kW h.
+      rating: 1380
+      answer: { type: numeric, key: '{{e}}', sigFigs: 3, unit: kW h, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the time for which a {{H}} kW heater could run on this energy.
+      rating: 1410
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** The power is $\dfrac{ {{p}} }{1000}$ kW, and the time is ${{h}} \times 365$ hours:
+
+    $$E = Pt = \frac{ {{p}} }{1000} \times {{h}} \times 365 = {{E}}\ \text{kW h}$$
+
+    **(b)**
+
+    $$t = \frac{E}{P} = \frac{ {{e}} }{ {{H}} } = {{r}}\ \text{h}$$
+
+    A tiny power for a whole year uses as much energy as a large heater in less than two days.
+  verify: |
+    def answers(p, h, H, **k):
+        joules = Rational(p)*Rational(h)*365*3600
+        return {"a": joules/3600000, "b": joules/(Rational(H)*1000)/3600}
+
+- id: phys.electricity.electrical-power.power-board
+  title: "Which Appliances Can Share a Power Board?"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Ratings of appliances"
+  rating: 1440
+  responseSkills: { reasoning: 1440 }
+  requiresCalculator: true
+  stem: |
+    A power board is connected to a 240 V supply and switches off when the total current in it is more than 10.0 A. Every appliance plugged into it has 240 V across it. The appliances are a kettle (2000 W), a toaster (850 W), a sandwich press (700 W), a coffee machine (1450 W) and a blender (350 W). Select every group that can work at the same time.
+  parts:
+    - id: a
+      options:
+        - { id: kb, text: 'Kettle and blender' }
+        - { id: ks, text: 'Kettle and sandwich press' }
+        - { id: tc, text: 'Toaster and coffee machine' }
+        - { id: csb, text: 'Coffee machine, sandwich press and blender' }
+        - { id: tsb, text: 'Toaster, sandwich press and blender' }
+      answer: { type: multi-select, key: [kb, tc, tsb] }
+  solution: |
+    Charge is conserved, so the current in the board is the sum of the currents in the appliances. All of them have 240 V across them, so it is enough to compare the total power with
+
+    $$P = VI = 240 \times 10.0 = 2400\ \text{W}.$$
+
+    | Group | Total power (W) | Current (A) |
+    |---|---|---|
+    | Kettle, blender | 2350 | 9.79 |
+    | Kettle, sandwich press | 2700 | 11.3 |
+    | Toaster, coffee machine | 2300 | 9.58 |
+    | Coffee machine, sandwich press, blender | 2500 | 10.4 |
+    | Toaster, sandwich press, blender | 1900 | 7.92 |
+
+    The first, third and fifth groups are below the limit.
+
+- id: phys.electricity.electrical-power.immersion-heater
+  title: "Hot Water From a Car Socket"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.energy.heat-capacity] }
+  subsection: "Energy used over time"
+  rating: 1470
+  responseSkills: { calculation: 1470, synthesis: 1460 }
+  requiresCalculator: true
+  variants:
+    - { v: '12.0', i: '7.60', m: '0.250', a: '20.0', b: '95.0', f: '80.0', E: '7.838 \times 10^4', u: '72.96', s: '1074', key: '17.90365', r: '17.9' }
+    - { v: '24.0', i: '4.50', m: '0.400', a: '18.0', b: '90.0', f: '75.0', E: '1.204 \times 10^5', u: '81.00', s: '1486', key: '24.77037', r: '24.8' }
+    - { v: '12.0', i: '8.50', m: '0.300', a: '22.0', b: '98.0', f: '85.0', E: '9.530 \times 10^4', u: '86.70', s: '1099', key: '18.32065', r: '18.3' }
+  stem: |
+    A small heater is plugged into a socket in a vehicle. It works at {{v}} V with a current of {{i}} A, and {{f}}% of the energy it transforms goes to the water in a cup. Calculate the time, in minutes, that it takes to heat {{m}} kg of water from {{a}} °C to {{b}} °C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: min, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The water needs
+
+    $$Q = mc\Delta T = {{m}} \times 4180 \times ({{b}} - {{a}}) = {{E}}\ \text{J}.$$
+
+    The power that reaches the water is
+
+    $$\frac{ {{f}} }{100} \times VI = \frac{ {{f}} }{100} \times {{v}} \times {{i}} = {{u}}\ \text{W}.$$
+
+    $$t = \frac{ {{E}} }{ {{u}} } = {{s}}\ \text{s} = {{r}}\ \text{min}$$
+  verify: |
+    def answers(v, i, m, a, b, f, **k):
+        t = symbols("t")
+        need = Rational(m)*4180*(Rational(b) - Rational(a))
+        return {"a": solve(Rational(v)*Rational(i)*Rational(f)/100*60*t - need, t)[0]}
+
+- id: phys.electricity.electrical-power.two-lamps-two-filaments
+  title: "Which Lamp Has the Thicker Filament?"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.electricity.resistance] }
+  subsection: "Ratings of appliances"
+  rating: 1460
+  responseSkills: { reasoning: 1460, precision: 1440, synthesis: 1450 }
+  stem: |
+    Two old filament lamps are labeled "240 V, 40 W" and "240 V, 100 W". Their filaments are made of the same metal and have the same length, and they shine at about the same temperature.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Which lamp has the thicker filament? Explain your answer.
+      rubric:
+        criteria:
+          - { id: same, description: "Uses that both lamps have the same potential difference, so the 100 W lamp has the larger current (or P = V²/R)", points: 1, dimension: reasoning }
+          - { id: less, description: "Concludes that the 100 W lamp has the smaller resistance (about 580 Ω, compared with 1440 Ω)", points: 1, dimension: precision }
+          - { id: thick, description: "Concludes that its filament is thicker, because for the same metal, length and temperature, a thicker wire has a smaller resistance", points: 1, dimension: synthesis }
+  solution: |
+    Both lamps work at 240 V. From $P = \dfrac{V^2}{R}$, the lamp with the higher power has the **smaller resistance**:
+
+    $$R = \frac{240^2}{100} = 576\ \Omega \quad \text{compared with} \quad \frac{240^2}{40} = 1440\ \Omega$$
+
+    The metal, the length and the temperature are the same. So the difference comes from the thickness. A thicker wire has more free electrons side by side to carry the current, so its resistance is smaller. **The 100 W lamp has the thicker filament.**
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.electricity.electrical-power.slow-kettle
+  title: "Why the Kettle Is Slower at Dinner Time"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Ratings of appliances"
+  rating: 1560
+  responseSkills: { calculation: 1550, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { t: '180', v: '240', w: '225', q: '1.138', key: '204.8', r: '205' }
+    - { t: '252', v: '240', w: '228', q: '1.108', key: '279.2244', r: '279' }
+    - { t: '150', v: '230', w: '212', q: '1.177', key: '176.5531', r: '177' }
+  stem: |
+    When many people cook at the same time, the potential difference of the supply to a house falls from {{v}} V to {{w}} V. At {{v}} V, a kettle boils a cup of water in {{t}} s. The resistance of its heating wire is constant, and heat lost to the room can be ignored. Calculate the time it takes to boil the same water at {{w}} V.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The water needs the same energy both times. With $E = Pt$ and $P = \dfrac{V^2}{R}$,
+
+    $$\frac{ {{v}}^2 }{R} \times {{t}} = \frac{ {{w}}^2 }{R} \times t.$$
+
+    The resistance isn't known, but it cancels:
+
+    $$t = {{t}} \times \left(\frac{ {{v}} }{ {{w}} }\right)^2 = {{t}} \times {{q}} = {{r}}\ \text{s}$$
+  verify: |
+    def answers(t, v, w, **k):
+        R, x = symbols("R x", positive=True)
+        energy = Rational(v)**2/R*Rational(t)
+        return {"a": solve(Rational(w)**2/R*x - energy, x)[0]}
+
+- id: phys.electricity.electrical-power.electric-car-on-a-hill
+  title: "Battery Current of a Car on a Hill"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.energy.power] }
+  subsection: "Power from V and I"
+  rating: 1590
+  responseSkills: { calculation: 1580, reasoning: 1580, synthesis: 1590 }
+  requiresCalculator: true
+  variants:
+    - { m: '1800', v: '15.0', n: '20.0', D: '420', f: '88.0', V: '380', w: '882', F: '1302', P: '1.953 \times 10^4', E: '2.219 \times 10^4', key: '58.40311', r: '58.4' }
+    - { m: '2100', v: '20.0', n: '25.0', D: '610', f: '90.0', V: '400', w: '823', F: '1433', P: '2.866 \times 10^4', E: '3.185 \times 10^4', key: '79.62222', r: '79.6' }
+    - { m: '1600', v: '12.0', n: '15.0', D: '380', f: '85.0', V: '360', w: '1045', F: '1425', P: '1.710 \times 10^4', E: '2.012 \times 10^4', key: '55.89542', r: '55.9' }
+  stem: |
+    An electric car with a mass of {{m}} kg climbs a hill at a constant ${{v}}\ \text{m s}^{-1}$. The road rises 1 m for every {{n}} m traveled along it. The friction and air resistance on the car come to {{D}} N. Its motor turns {{f}}% of the electrical energy into work that moves the car. Calculate the current that its {{V}} V battery supplies.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    At a constant velocity the net force is zero. So the driving force balances the resistance and the component of the weight along the road, for which $\sin\theta = \dfrac{1}{ {{n}} }$:
+
+    $$F = mg\sin\theta + {{D}} = \frac{ {{m}} \times 9.80 }{ {{n}} } + {{D}} = {{w}} + {{D}} = {{F}}\ \text{N}$$
+
+    The useful power is $P = Fv = {{P}}$ W.
+
+    This is only {{f}}% of the electrical power, which is therefore ${{P}} \div \dfrac{ {{f}} }{100} = {{E}}$ W.
+
+    $$I = \frac{P}{V} = \frac{ {{E}} }{ {{V}} } = {{r}}\ \text{A}$$
+  verify: |
+    def answers(m, v, n, D, f, V, **k):
+        # Work done in one second against gravity and resistance.
+        rise = Rational(v)/Rational(n)
+        work = Rational(m)*Rational("9.8")*rise + Rational(D)*Rational(v)
+        i = symbols("i")
+        return {"a": solve(Rational(V)*i*Rational(f)/100 - work, i)[0]}
+
+- id: phys.electricity.electrical-power.straight-line-for-power
+  title: "A Straight Line for Power"
+  skills: { primary: phys.electricity.electrical-power }
+  subsection: "Power from V and I"
+  rating: 1570
+  responseSkills: { calculation: 1560, reasoning: 1570 }
+  requiresCalculator: true
+  stem: |
+    A group of students measures the power of an ohmic heater at different potential differences.
+
+    | Potential difference (V) | 2.00 | 4.00 | 6.00 | 8.00 |
+    |---|---|---|---|---|
+    | Power (W) | 0.320 | 1.28 | 2.88 | 5.12 |
+  parts:
+    - id: a
+      prompt: Which graph gives a straight line through the origin?
+      rating: 1550
+      options:
+        - { id: pv2, text: 'Power against the square of the potential difference' }
+        - { id: pv, text: 'Power against the potential difference' }
+        - { id: p2v, text: 'The square of the power against the potential difference' }
+        - { id: pinv, text: 'Power against 1 ÷ the potential difference' }
+      answer: { type: mcq, key: pv2 }
+    - id: b
+      prompt: Use the gradient of this straight line to calculate the resistance of the heater.
+      rating: 1570
+      answer: { type: numeric, key: '12.5', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** The resistance $R$ is constant, so $P = \dfrac{1}{R} \times V^2$. This has the form $y = mx$ if $V^2$ is on the horizontal axis. So the graph of **power against the square of the potential difference** is a straight line through the origin.
+
+    **(b)** The gradient is $\dfrac{1}{R}$. With the values of $V^2$, which are 4.00, 16.0, 36.0 and 64.0 V²:
+
+    $$\text{gradient} = \frac{5.12 - 0.320}{64.0 - 4.00} = 0.0800\ \text{W V}^{-2}$$
+
+    $$R = \frac{1}{0.0800} = 12.5\ \Omega$$
+  verify: |
+    def answers(**k):
+        data = [(2, "0.32"), (4, "1.28"), (6, "2.88"), (8, "5.12")]
+        ratios = {Rational(p)/v**2 for v, p in data}
+        assert len(ratios) == 1
+        return {"a": "pv2", "b": 1/ratios.pop()}
+
+- id: phys.electricity.electrical-power.two-formulas-disagree
+  title: "Two Formulas That Seem to Disagree"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.electricity.resistance] }
+  subsection: "Power from V and I"
+  rating: 1600
+  responseSkills: { reasoning: 1600, clarity: 1570, synthesis: 1590 }
+  stem: |
+    Two students want to make a heater more powerful. One says, "Use a wire with more resistance, because $P = I^2R$." The other says, "Use a wire with less resistance, because $P = \dfrac{V^2}{R}$."
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain why the two formulas don't contradict each other. Decide which student is right for a heater plugged into a 240 V supply. Describe a situation in which more resistance does mean more heat.
+      rubric:
+        criteria:
+          - { id: same, description: "Shows or states that both formulas come from P = VI with V = IR, so they always give the same power for the same component", points: 1, dimension: reasoning }
+          - { id: fixed, description: "Explains that each student treats a different quantity as constant: the current in one case, the potential difference in the other", points: 1, dimension: reasoning }
+          - { id: mains, description: "Decides that the second student is right, because the supply keeps the potential difference at 240 V, so less resistance gives a larger current and more power", points: 1, dimension: reasoning }
+          - { id: first, description: "Explains the first student's mistake: with more resistance the current falls, and I² falls by more than R rises", points: 1, dimension: clarity }
+          - { id: example, description: "Gives a situation with the same current, such as two wires in a single loop: the one with more resistance transforms more power", points: 1, dimension: synthesis }
+  solution: |
+    **The formulas agree.** Both come from $P = VI$. Replacing $V$ by $IR$ gives $I^2R$, and replacing $I$ by $\dfrac{V}{R}$ gives $\dfrac{V^2}{R}$. For any one component, they give the same number.
+
+    **What stays constant.** The first student thinks of the *current* as fixed. The second thinks of the *potential difference* as fixed. A change of $R$ can't leave both the same.
+
+    **The heater.** The supply keeps the potential difference at 240 V, whatever is plugged in. So $V$ is fixed, and $P = \dfrac{V^2}{R}$ shows that a **smaller** resistance gives more power. **The second student is right.** With more resistance, the current would fall. If $R$ is doubled, $I$ is halved, $I^2$ becomes a quarter, and $I^2R$ is only half as large.
+
+    **When more resistance means more heat.** In a single loop, all parts have the same current. There, $P = I^2R$ shows that the part with the larger resistance gets hotter. This is why the thin filament of a lamp glows while the thick wires that lead to it stay cool.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.electricity.electrical-power.most-power-for-a-motor
+  title: "The Most Power a Motor Can Get"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.electricity.resistance] }
+  subsection: "Power from V and I"
+  rating: 1740
+  responseSkills: { calculation: 1720, reasoning: 1740, synthesis: 1730 }
+  requiresCalculator: true
+  stem: |
+    A 12.0 V battery drives a motor through a long, thin cable. The battery, the cable and the motor form a single loop, and the cable has a total resistance of 4.00 Ω. The current depends on how hard the motor has to work.
+  parts:
+    - id: a
+      prompt: The motor transforms 8.00 W. Find the smaller of the two possible currents.
+      rating: 1720
+      answer: { type: numeric, key: '1.00', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the greatest power that the motor can get through this cable.
+      rating: 1740
+      answer: { type: numeric, key: '9.00', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    With a current $I$, the potential difference across the cable is $4.00I$. This leaves $12.0 - 4.00I$ for the motor, so its power is
+
+    $$P = VI = (12.0 - 4.00I)I = 12.0I - 4.00I^2.$$
+
+    **(a)**
+
+    $$12.0I - 4.00I^2 = 8.00$$
+
+    $$I^2 - 3.00I + 2.00 = 0, \qquad (I - 1.00)(I - 2.00) = 0$$
+
+    The current is 1.00 A or 2.00 A, and the smaller is **1.00 A**. The motor gets the same power both times. With 2.00 A, there are only 4.00 V across the motor, and the cable gets four times as hot.
+
+    **(b)** The power is zero at $I = 0$ and at $I = 3.00$ A, where the cable takes all of the 12.0 V. The graph of $P$ against $I$ is a parabola that opens downward, so it is highest halfway between, at $I = 1.50$ A:
+
+    $$P = 12.0 \times 1.50 - 4.00 \times 1.50^2 = 9.00\ \text{W}$$
+
+    A motor that needs more than this can't work on this cable. A larger current would only heat the cable more.
+  verify: |
+    def answers(**k):
+        i = symbols("i", positive=True)
+        cable = 4*i**2
+        motor = 12*i - cable
+        best = solve(diff(motor, i), i)[0]
+        return {"a": min(solve(motor - 8, i)), "b": motor.subs(i, best)}
+
+- id: phys.electricity.electrical-power.heater-that-controls-itself
+  title: "A Heater That Controls Itself"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.electricity.resistance] }
+  subsection: "Power from V and I"
+  rating: 1750
+  responseSkills: { calculation: 1730, reasoning: 1750, synthesis: 1740 }
+  requiresCalculator: true
+  stem: |
+    The heater inside a fish tank in a room at 20 °C is made of a special material. Its resistance is 100 Ω at 20 °C and increases by 1.00 Ω for every degree above that. The hotter the heater is, the faster it loses energy: it passes 0.720 W to its surroundings for every degree above 20 °C. A potential difference of 120 V is switched on, and after a while the temperature of the heater is steady.
+  parts:
+    - id: a
+      prompt: Find the steady temperature of the heater.
+      rating: 1740
+      answer: { type: numeric, key: '120', sigFigs: 3, unit: °C, tolerance: 0.005 }
+    - id: b
+      prompt: The potential difference is doubled to 240 V. Calculate the new steady power of the heater.
+      rating: 1750
+      answer: { type: numeric, key: '170.8043', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** Let the heater be $x$ degrees above 20 °C. Its resistance is $100 + x$ ohms. The temperature is steady when the electrical power equals the rate at which energy is lost:
+
+    $$\frac{120^2}{100 + x} = 0.720x$$
+
+    $$x(100 + x) = \frac{14\,400}{0.720} = 20\,000$$
+
+    $$x^2 + 100x - 20\,000 = 0, \qquad (x - 100)(x + 200) = 0$$
+
+    The heater is warmer than the room, so $x = 100$ and the temperature is **120 °C**.
+
+    **(b)** In the same way,
+
+    $$x(100 + x) = \frac{240^2}{0.720} = 80\,000$$
+
+    A calculator gives $x = 237.2$. The power is
+
+    $$P = 0.720 \times 237.2 = 171\ \text{W}.$$
+
+    Before, the power was $0.720 \times 100 = 72.0$ W. With a constant resistance it would now be four times as large, 288 W. But the hotter heater has a larger resistance, which holds the current back. A heater like this can't overheat easily, so it needs no thermostat.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        steady = lambda V: solve(V**2 - Rational("0.72")*x*(100 + x), x)[0]
+        hot = steady(240)
+        return {"a": 20 + steady(120), "b": N(Integer(240)**2/(100 + hot), 15)}
+
+- id: phys.electricity.electrical-power.wire-that-melts
+  title: "Choosing a Wire That Melts in Time"
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.electricity.resistance] }
+  subsection: "Ratings of appliances"
+  rating: 1770
+  responseSkills: { calculation: 1740, reasoning: 1770, synthesis: 1760 }
+  requiresCalculator: true
+  stem: |
+    A fuse is a thin wire that melts and breaks the circuit when the current is too large. The heat in the wire can escape only through its surface.
+
+    For wires of one metal:
+
+    - the resistance is proportional to the length and inversely proportional to the area of the cross-section
+    - at the melting point, the energy lost in each second is proportional to the area of the curved surface.
+
+    A round wire with a diameter of 0.200 mm melts at a steady current of 5.00 A.
+  parts:
+    - id: a
+      prompt: A second wire of the same metal is twice as long and has the same diameter. At what current does it melt?
+      rating: 1720
+      options:
+        - { id: less, text: 'At 2.50 A' }
+        - { id: root, text: 'At 3.54 A' }
+        - { id: same, text: 'At 5.00 A' }
+        - { id: more, text: 'At 10.0 A' }
+      answer: { type: mcq, key: same }
+    - id: b
+      prompt: Calculate the diameter of a wire of the same metal that melts at 15.0 A.
+      rating: 1770
+      answer: { type: numeric, key: '0.4160168', sigFigs: 3, unit: mm, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The wire just melts when the electrical power equals the energy lost each second at the melting point:
+
+    $$I^2R = \text{loss}$$
+
+    **(a)** A wire twice as long has twice the resistance, so twice the power is transformed in it. But it also has twice the surface, so it loses twice as much. The balance is at the same current, **5.00 A**.
+
+    **(b)** The length doesn't matter, so compare wires of the same length with diameter $d$. The area of the cross-section is proportional to $d^2$, so $R$ is proportional to $\dfrac{1}{d^2}$. The curved surface is proportional to $d$. The balance becomes
+
+    $$\frac{I^2}{d^2} \propto d, \qquad \text{so} \qquad I^2 \propto d^3.$$
+
+    The current has to be 3 times as large, so $d^3$ has to be 9 times as large:
+
+    $$d = 0.200 \times \sqrt[3]{9} = 0.416\ \text{mm}$$
+  verify: |
+    def answers(**k):
+        d, L = symbols("d L", positive=True)
+        # Melting current squared, up to a constant: loss / resistance.
+        square = lambda dia, length: (pi*dia*length)/(length/(pi*dia**2/4))
+        same = simplify(square(d, 2*L)/square(d, L)) == 1
+        ratio = simplify(square(d, L)/square(Rational(1, 5), L))
+        return {"a": "same" if same else "less", "b": N(solve(ratio - 9, d)[0], 15)}

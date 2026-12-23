@@ -44,11 +44,11 @@ width: 380
 axes: { x: 'V', y: 'I' }
 alt: Three graphs of current against potential difference. The wire gives a straight line through the origin. The lamp gives a curve that gets less steep. The diode gives almost no current at first and then rises steeply.
 draw:
-  - { type: function, fn: '0.62x', domain: [0, 6.4], color: accent }
+  - { type: function, fn: '0.48x', domain: [0, 6.4], color: accent }
   - { type: function, fn: '1.55sqrt(x)', domain: [0, 6.4], color: ink }
   - { type: function, fn: '0.02(e^(3.2(x - 0.4)) - e^(-1.28))', domain: [0, 2.08], color: bad }
-  - { type: text, at: [6.1, 3.2], text: '\text{wire}' }
-  - { type: text, at: [5.2, 3.95], text: '\text{lamp}' }
+  - { type: text, at: [6.0, 2.35], text: '\text{wire}' }
+  - { type: text, at: [5.2, 4.0], text: '\text{lamp}' }
   - { type: text, at: [1.1, 4.4], text: '\text{diode}' }
 ```
 
