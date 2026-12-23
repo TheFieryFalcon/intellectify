@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 17:42
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -47,6 +47,10 @@ Claim: 2026-12-23 17:42
 | Further differentiation and applications: Section Challenge | 2026-12-23 16:42 | 15 | 0 |
 | `meth.proportions.sample-proportions` | 2026-12-23 16:42 | 25 and the tutorial | 0 |
 | Integrals: section quiz | 2026-12-23 16:42 | 16 | 2: `fading-push` was parts (a) and (b) of the practice question `sinking-in-oil` in `meth.integrals.kinematics`, now replaced by `acceleration-that-grows` (1350); one variant of `out-and-back` had the same motion as the practice question `distance-with-turns`, now changed |
+| Integrals: Section Challenge | 2026-12-23 17:43 | 13 of 15 | 0. `star-with-four-points` and `fastest-trip-between-stops` aren't counted: their keys were seen before they were solved, though no error was found in them |
+| Discrete random variables: Section Challenge | 2026-12-23 17:43 | 15 | 1: `let-the-first-one-go` was the practice question `choose-the-best-offer` in `meth.probability.conditional` (same plan, same 4 offers, same answer of 11/24), now replaced by `only-one-kind-left` |
+| Unit 3 quiz | 2026-12-23 17:43 | 31 | 1: `price-of-an-app` was the practice question `price-with-fading-demand` in `meth.further-differentiation.optimization` with new numbers, now replaced by `bee-between-flowers` |
+| `meth.proportions.confidence-intervals` | 2026-12-23 17:43 | 40 and the tutorial | 0 |
 
 ## Needs the Owner
 
@@ -79,3 +83,9 @@ Claim: 2026-12-23 17:42
 - Integrals section quiz (`acceleration-that-grows`, 1350): written during a review, so nobody else has solved it. Check the question and its rating.
 - For the review of the interval estimates section quiz: `how-many-possible-values` asks the same thing as part (a) of the practice question `small-sample-exactly` in `meth.proportions.sample-proportions`, with a different sample size. Replace it then. No decision is needed.
 - The 4 items logged on 2026-12-23 at 16:42 were solved from the stems for every variant, the sample proportions with a script and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- Discrete random variables Section Challenge (`only-one-kind-left`, 1720) and Unit 3 quiz (`bee-between-flowers`, 1470): written during a review, so nobody else has solved them. Check both questions and their ratings.
+- Discrete random variables Section Challenge (`spread-without-a-mean`): part (b) is the same proof as part (b) of the practice question `best-single-guess` in `meth.discrete.expectation`. It was left alone because it leads into part (c), which is new here. Decide whether the overlap is fine for a Challenge.
+- Discrete random variables Section Challenge (`fair-tosses-from-a-bent-coin`, 1590, and `every-total-equally-likely`, 1930): both are well-known problems. They were left alone because the stem gives the rule in the first, and the parts lead to the proof in the second. Decide whether to keep them.
+- Unit 3 quiz (`last-side-of-a-die`, 1420): finds a missing value from the mean and then the variance, like the practice question `an-unknown-value` in `meth.discrete.expectation`, with a die in place of a table. Decide whether that is different enough for a quiz.
+- The discrete random variables section quiz was skipped, and is still waiting. This run saw its keys before solving it, so it needs a fresh reviewer. No decision is needed.
+- The 4 items logged on 2026-12-23 at 17:43 took about 6 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the confidence intervals with a script and the rest by hand with the proofs in outline, before the solutions were opened, except in the two questions named in the table. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
