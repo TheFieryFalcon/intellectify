@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:21 UTC
+Claim: 2026-12-23 06:23 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -26,8 +26,8 @@ Then, once every skill above is written or skipped:
 
 | Quiz or Challenge | Status |
 |---|---|
-| Static equilibrium and circular motion: section quiz | todo |
-| Static equilibrium and circular motion: Section Challenge | todo |
+| Static equilibrium and circular motion: section quiz | written |
+| Static equilibrium and circular motion: Section Challenge | written |
 | Gravity and motion: section quiz | todo |
 | Gravity and motion: Section Challenge | todo |
 | Special relativity: section quiz | todo |
@@ -53,3 +53,5 @@ Then, once every skill above is written or skipped:
 - `phys.relativity.time-length-velocity` (`long-train-short-tunnel`): a known puzzle about a contracted train, but the question names the two lengths and the order of the strikes as the steps. Decide whether to keep it.
 - `phys.relativity.time-length-velocity` (`one-message-a-year`, `slanted-rod`, `clock-on-an-airplane`): radio messages from a moving spacecraft, contraction of a slanted rod, and an approximation that is given. The syllabus names none of them. Decide whether to keep them.
 - `phys.relativity.postulates` and `phys.relativity.simultaneity` have a few calculations (an echo from a spacecraft, the time between two arrivals of light). The syllabus asks only for explanations. Decide whether to keep them.
+- Static equilibrium and circular motion Section Challenge (`bricks-beyond-the-edge`, `bead-on-a-turning-hoop`, `hoop-that-jumps`): known problems, but the parts name every step. Decide whether to keep them.
+- Static equilibrium and circular motion Section Challenge (`from-pedal-to-road`, `running-around-a-space-station`): gears and a spinning space station, worked out from torque and the centripetal force. The syllabus names neither. Decide whether to keep them.
