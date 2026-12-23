@@ -288,56 +288,60 @@
         return {"a": one, "b": best(one), "c": best(two)}
 
 # ─────────────── Yellow ───────────────
-- id: meth.discrete.ch.let-the-first-one-go
-  title: "Let the First Offer Go"
+- id: meth.discrete.ch.only-one-kind-left
+  title: "When Only One Kind Is Left"
   pool: challenge
-  skills: { primary: meth.discrete.random-variables, secondary: [meth.probability.conditional, meth.probability.combinations] }
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.discrete.expectation, meth.probability.combinations] }
   subsection: "Probability functions"
   rating: 1720
   responseSkills: { calculation: 1660, reasoning: 1720, reading: 1680, synthesis: 1710 }
   stem: |
-    You are selling a bike. You know that a certain number of buyers will come, one at a time, in a random order, and that their offers are all different. You must accept or refuse each offer at once, before the next buyer comes, and you can't go back. You want the *highest* offer, and nothing else counts as a success.
-
-    **The plan:** refuse the first offer, whatever it is. Then accept the first offer that is higher than it. (If no later offer is higher, the plan fails.)
+    A box holds 5 mint tea bags and 2 lemon ones. You take them out one at a time at random, and you don't put them back. You stop as soon as all the tea bags still in the box are the same kind. Let $X$ be the number still in the box when you stop.
   parts:
     - id: a
-      prompt: There are 3 buyers. Find the probability that the plan gets the highest offer.
-      rating: 1600
-      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
+      prompt: Find the probability that the tea bags still in the box are mint, as a fraction.
+      rating: 1690
+      answer: { type: numeric, key: '\frac{5}{7}', form: [exact] }
     - id: b
-      prompt: There are 4 buyers. Find the probability that the plan gets the highest offer, as a fraction.
+      prompt: Find $P(X = 1)$, as a fraction.
+      rating: 1700
+      answer: { type: numeric, key: '\frac{10}{21}', form: [exact] }
+    - id: c
+      prompt: Find $E(X)$.
       rating: 1720
-      answer: { type: numeric, key: '\frac{11}{24}', form: [exact] }
+      answer: { type: numeric, key: '2' }
   solution: |
-    Number the offers from 1 (the highest) downward.
+    Imagine that you don't stop, but go on until the box is empty. Then all 7 tea bags come out in a random order. The 2 lemon ones are equally likely to be in any 2 of the 7 places, so there are $\binom{7}{2} = 21$ equally likely orders.
 
-    **(a)** There are 6 equally likely orders of 1, 2 and 3. The plan fails if 1 comes first, because it is refused. So look at the other four orders.
+    The tea bags still in the box when you stop are the ones at the end of this order, back to the last change of kind. So $X$ is the number of tea bags of the same kind in a row at the end.
 
-    - 2, 1, 3 and 2, 3, 1: the only offer higher than 2 is 1, so the plan gets 1.
-    - 3, 1, 2: the first offer higher than 3 is 1. The plan gets 1.
-    - 3, 2, 1: the first offer higher than 3 is 2. The plan fails.
+    **(a)** The kind still in the box is the kind of the very last tea bag. Each of the 7 is equally likely to be last, and 5 are mint. So the probability is $\dfrac{5}{7}$.
 
-    It works for 3 of the 6 orders, so the probability is $\dfrac{1}{2}$. Taking an offer without any plan would work with probability only $\dfrac{1}{3}$.
+    **(b)** $X = 1$ when the last two are different kinds. One lemon is in place 6 or place 7, which is 2 choices, and the other lemon is in one of the first 5 places. That is $2 \times 5 = 10$ orders, so $P(X = 1) = \dfrac{10}{21}$.
 
-    **(b)** There are $4 \times 3 \times 2 \times 1 = 24$ orders, and each offer comes first in 6 of them. Which offer comes first decides everything.
+    **(c)** Count the orders for each value of $X$.
 
-    - 1 first: the plan fails.
-    - 2 first: the only higher offer is 1, so the plan always works. That is 6 orders.
-    - 3 first: the plan takes whichever of 1 and 2 comes earlier. This is 1 in half of the orders. That is 3 orders.
-    - 4 first: the plan takes the very next offer. This is 1 in a third of the orders. That is 2 orders.
+    - If the last $x$ are mint, there is a lemon just before them, in place $7 - x$. The other lemon is in one of the $6 - x$ places before that. This gives 5, 4, 3, 2 and 1 orders for $x = 1, 2, 3, 4$ and 5.
+    - If the last one is lemon and the one before it is mint, then $X = 1$. The other lemon is in one of the first 5 places, which gives 5 orders.
+    - If the last two are both lemon, then $X = 2$. This is 1 order.
 
-    The total is $6 + 3 + 2 = 11$ orders, so the probability is $\dfrac{11}{24}$.
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | Orders | 10 | 5 | 3 | 2 | 1 |
+
+    These add to 21, as they should. So
+    $$E(X) = \frac{1 \times 10 + 2 \times 5 + 3 \times 3 + 4 \times 2 + 5 \times 1}{21} = \frac{42}{21} = 2.$$
   verify: |
     def answers(**rest):
-        from itertools import permutations
-        def P(n):
-            wins = total = 0
-            for o in permutations(range(1, n + 1)):
-                total += 1
-                later = [z for z in o[1:] if z < o[0]]
-                wins += bool(later) and later[0] == 1
-            return Rational(wins, total)
-        return {"a": P(3), "b": P(4)}
+        # follow the box itself, one tea bag at a time
+        def left(m, l):
+            if m == 0 or l == 0: return {("m" if m else "l", m + l): Integer(1)}
+            d = {}
+            for w, nxt in ((Rational(m, m + l), left(m - 1, l)), (Rational(l, m + l), left(m, l - 1))):
+                for k, v in nxt.items(): d[k] = d.get(k, 0) + w*v
+            return d
+        d = left(5, 2)
+        return {"a": sum(v for (k, x), v in d.items() if k == "m"), "b": sum(v for (k, x), v in d.items() if x == 1), "c": sum(x*v for (k, x), v in d.items())}
 
 - id: meth.discrete.ch.good-bet-for-nobody
   title: "A Good Bet That Most People Lose"
