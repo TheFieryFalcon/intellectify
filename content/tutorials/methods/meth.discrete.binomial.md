@@ -67,7 +67,7 @@ draw:
   - { type: text, at: [10, -0.4], text: '10' }
 ```
 
-If $p = 0.5$ the graph is symmetrical. If $p < 0.5$ the peak is to the left of the middle, and if $p > 0.5$ it is to the right.
+If $p = 0.5$ the graph is symmetrical. If $p < 0.5$ the columns on the left are taller than the matching ones on the right, and if $p > 0.5$ the columns on the right are taller.
 
 **At least and at most.** To find the probability of a range of values, add the probabilities of all the values in it. Often the complement is quicker:
 $$P(X \ge 1) = 1 - P(X = 0) = 1 - (1 - p)^n.$$
