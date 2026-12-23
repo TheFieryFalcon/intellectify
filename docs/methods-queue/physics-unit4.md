@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 07:22 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -11,7 +11,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.coulombs-law` | 15 | written |
 | `phys.electromagnetism.electric-fields` | 25 | written |
 | `phys.electromagnetism.electric-work` | 15 | written |
-| `phys.electromagnetism.magnetic-fields` | 15 | todo |
+| `phys.electromagnetism.magnetic-fields` | 15 | written |
 | `phys.electromagnetism.magnetic-force` | 40 | todo |
 | `phys.electromagnetism.motors` | 25 | todo |
 | `phys.electromagnetism.moving-conductor` | 15 | todo |
