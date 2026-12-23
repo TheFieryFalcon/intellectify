@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:28 UTC
+Claim: 2026-12-23 00:33 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,10 +10,10 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `phys.waves.wave-types` | 10 | written |
 | `phys.waves.wave-properties` | 15 | written |
-| `phys.waves.reflection-refraction` | 15 | todo |
+| `phys.waves.reflection-refraction` | 15 | written |
 | `phys.waves.standing-waves` | 40 | written |
-| `phys.waves.resonance` | 10 | todo |
-| `phys.nuclear.nucleus` | 10 | todo |
+| `phys.waves.resonance` | 10 | written |
+| `phys.nuclear.nucleus` | 10 | written |
 | `phys.nuclear.decay` | 15 | todo |
 | `phys.nuclear.quarks` | 10 | todo |
 | `phys.nuclear.radiation-properties` | 10 | todo |

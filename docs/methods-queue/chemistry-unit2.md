@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:28 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -37,7 +37,7 @@ Then, once every skill above is written or skipped:
 | Aqueous solutions and acidity: Section Challenge | written |
 | Rates of chemical reactions: section quiz | written |
 | Rates of chemical reactions: Section Challenge | written |
-| Unit 2 quiz | todo |
+| Unit 2 quiz | written |
 
 ## Needs the Owner
 
