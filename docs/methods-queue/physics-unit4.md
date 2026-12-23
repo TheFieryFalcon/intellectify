@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:42 UTC
+Claim: 2026-12-23 10:52 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -21,8 +21,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.particles.charged-particles` | 40 | written |
 | `phys.particles.relativistic-momentum` | 15 | written |
 | `phys.particles.relativistic-energy` | 25 | written |
-| `phys.quantum.light-waves` | 15 | todo |
-| `phys.quantum.photons` | 25 | todo |
+| `phys.quantum.light-waves` | 15 | written |
+| `phys.quantum.photons` | 25 | written |
 | `phys.quantum.photoelectric` | 40 | todo |
 | `phys.quantum.spectra` | 40 | todo |
 | `phys.quantum.duality` | 15 | todo |
@@ -68,3 +68,6 @@ Then, once every skill above is written or skipped:
 - `phys.quantum.light-waves` (`film-over-one-slit`, `third-filter-lets-light-through`, `two-lamps-no-pattern`): a film over a slit, the component rule for filters, given in the question, and why two lamps make no bands. The syllabus names none of them. Decide whether to keep them.
 - `phys.quantum.photons`: black body curves are taught in words, without a formula for the peak or the power. Confirm.
 - `phys.quantum.photons` (`push-of-a-laser-beam`, `sail-driven-by-sunlight`, `stopping-an-atom-with-light`, `dust-that-the-sun-pushes-away`, `photon-with-a-little-less-energy`, `molecules-that-stop-vibrating`): the force of light, recoil and quantized vibrations, worked out from the course. The syllabus names none of them. Decide whether to keep them.
+- `phys.quantum.photoelectric` (`sphere-that-charges-itself`, `spot-on-the-collector`, `free-electron-says-no`): a ball that charges itself, the spread of the electrons on the collector, and a proof that a free electron can't absorb a photon. The syllabus names none of them. Decide whether to keep them.
+- `phys.quantum.spectra`: the tutorial says that electrons that hit an atom can give part of their energy, and explains the sharp X-ray peaks by a gap in a low level. Confirm that both belong in the course.
+- `phys.quantum.spectra` (`steps-in-mercury-vapor`, `ion-with-one-electron`, `red-line-of-a-hot-star`, `atom-hits-atom`, `lines-and-atoms`, `radio-waves-from-huge-atoms`): the electron collision experiment, levels with 1/n², given in the question, lines in stars, and a counting proof. The syllabus names none of them. Decide whether to keep them.
