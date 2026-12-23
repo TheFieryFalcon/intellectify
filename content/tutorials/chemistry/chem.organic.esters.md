@@ -51,9 +51,9 @@ Add $\ce{-OH}$ to the piece with the $\ce{C=O}$, which gives the acid, $\ce{CH3C
 
 To write the equation for an esterification:
 
-1. Write the acid with its $\ce{-COOH}$ on the right, and the alcohol with its $\ce{HO-}$ on the left.
+1. Write the acid with its $\ce{-COOH}$ on the right, and the alcohol with its $\ce{HO}\text{–}$ on the left.
 2. Take OH from the acid and H from the alcohol.
-3. Join the rest: $\ce{-CO-O-}$.
+3. Join the rest: $\ce{-CO-O}\text{–}$.
 4. Add $\ce{H2O}$ to the products.
 
 ## Worked examples
