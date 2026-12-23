@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 09:55 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -32,7 +32,7 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Properties and structure of organic materials: section quiz | written |
 | Properties and structure of organic materials: Section Challenge | written |
-| Chemical synthesis: section quiz | todo |
+| Chemical synthesis: section quiz | written |
 | Chemical synthesis: Section Challenge | written |
 | Unit 4 quiz | written |
 

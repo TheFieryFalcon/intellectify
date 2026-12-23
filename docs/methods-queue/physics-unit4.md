@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 09:55 UTC
+Claim: 2026-12-23 10:01 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -48,3 +48,6 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.electric-work` (`ball-that-never-rests`): a ball that takes on charge from each plate that it touches, explained in the question. Decide whether to keep it.
 - `phys.electromagnetism.magnetic-fields` uses μ₀ = 4π × 10⁻⁷ T m A⁻¹, so μ₀/2π = 2.00 × 10⁻⁷. Answers allow for 1.26 × 10⁻⁶. Check the value against the current SCSA data booklet.
 - `phys.electromagnetism.magnetic-fields` (`needle-under-a-wire`, `two-fields-at-right-angles`, `three-wires-in-a-triangle`): fields that add as vectors in two dimensions. The syllabus gives only the field of one wire. Decide whether to keep them.
+- `phys.electromagnetism.magnetic-force`: the direction is taught with a right-hand palm rule (fingers along the field, thumb along the current, palm pushes). Confirm that this is the rule used in class.
+- `phys.electromagnetism.magnetic-force` (`force-between-two-cables`, `why-parallel-currents-attract`, `loop-beside-a-cable`, `spring-that-dances`): the force between two currents, found in two steps from the field of a wire. The syllabus doesn't name it. Decide whether to keep them.
+- `phys.electromagnetism.magnetic-force` (`ions-in-an-artery`, `wire-that-leaps`, `shape-does-not-matter`): a voltage from separated ions, a charge found from an impulse, and a proof about bent wires, each worked out from the course. Decide whether to keep them.
