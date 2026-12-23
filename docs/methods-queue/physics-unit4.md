@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 11:34
+Claim: 2026-12-23 11:37
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -33,7 +33,7 @@ Then, once every skill above is written or skipped:
 | Quiz or Challenge | Status |
 |---|---|
 | Electromagnetism: section quiz | written |
-| Electromagnetism: Section Challenge | todo |
+| Electromagnetism: Section Challenge | written |
 | Particle accelerators and mass-energy: section quiz | todo |
 | Particle accelerators and mass-energy: Section Challenge | todo |
 | Quantum theory and cosmology: section quiz | todo |
