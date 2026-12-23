@@ -1,0 +1,1712 @@
+# Series, parallel and compound circuits: current, potential difference, resistance and power (2.3.10).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.electricity.circuits.three-in-series
+  title: "Three Resistors in Series"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1050
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { a: '12.0', b: '35.0', c: '8.00', key: '55.0' }
+    - { a: '4.70', b: '15.0', c: '2.20', key: '21.9' }
+    - { a: '150', b: '220', c: '68.0', key: '438' }
+  stem: |
+    Resistors of {{a}} Ω, {{b}} Ω and {{c}} Ω are connected in series. Find their equivalent resistance.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true }
+  solution: |
+    In series, the resistances add up:
+
+    $$R = {{a}} + {{b}} + {{c}} = {{key}}\ \Omega$$
+  verify: |
+    def answers(a, b, c, **k):
+        # The potential differences for a current of 1 A add up.
+        return {"a": sum(1*Rational(x) for x in (a, b, c))}
+
+- id: phys.electricity.circuits.same-for-every-branch
+  title: "What Every Branch Has in Common"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1080
+  responseSkills: { precision: 1080 }
+  stem: |
+    Three different lamps are connected in parallel to a battery. Which quantity must be the same for all three lamps?
+  parts:
+    - id: a
+      options:
+        - { id: pd, text: 'The potential difference across the lamp' }
+        - { id: current, text: 'The current in the lamp' }
+        - { id: res, text: 'The resistance of the lamp' }
+        - { id: power, text: 'The power of the lamp' }
+      answer: { type: mcq, key: pd }
+  solution: |
+    All three lamps are connected between the same two points. A potential difference belongs to a pair of points, so it is the **same across every lamp**.
+
+    The lamps are different, so their resistances, and with them their currents and powers, can all be different.
+
+- id: phys.electricity.circuits.two-in-parallel
+  title: "Two Resistors in Parallel"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1180
+  responseSkills: { calculation: 1170 }
+  requiresCalculator: true
+  variants:
+    - { a: '12.0', b: '6.00', key: '4.00' }
+    - { a: '40.0', b: '120', key: '30.0' }
+    - { a: '45.0', b: '30.0', key: '18.0' }
+  stem: |
+    Resistors of {{a}} Ω and {{b}} Ω are connected in parallel. Calculate their equivalent resistance.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true }
+  solution: |
+    $$\frac{1}{R} = \frac{1}{ {{a}} } + \frac{1}{ {{b}} }$$
+
+    $$R = {{key}}\ \Omega$$
+
+    This is less than either of the two resistances, as it should be.
+  verify: |
+    def answers(a, b, **k):
+        # Total current for a potential difference of 1 V.
+        amps = 1/Rational(a) + 1/Rational(b)
+        return {"a": 1/amps}
+
+- id: phys.electricity.circuits.equal-lamps-in-parallel
+  title: "Equal Lamps Side by Side"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1190
+  responseSkills: { calculation: 1190 }
+  variants:
+    - { n: five, N: 5, r: '120', key: '24.0' }
+    - { n: eight, N: 8, r: '260', key: '32.5' }
+    - { n: four, N: 4, r: '18.0', key: '4.50' }
+  stem: |
+    A lamp has a resistance of {{r}} Ω. Find the equivalent resistance of {{n}} of these lamps connected in parallel.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true }
+  solution: |
+    The {{n}} branches are equal, so together they draw {{N}} times the current of one lamp from the same battery. The equivalent resistance is {{N}} times smaller:
+
+    $$R = \frac{ {{r}} }{ {{N}} } = {{key}}\ \Omega$$
+  verify: |
+    def answers(N, r, **k):
+        return {"a": 1/sum(1/Rational(r) for _ in range(N))}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.electricity.circuits.sharing-in-series
+  title: "Two Resistors Share the Potential Difference"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1270
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { V: '12.0', a: '15.0', b: '25.0', R: '40.0', i: '0.300', key: '7.50' }
+    - { V: '9.00', a: '20.0', b: '40.0', R: '60.0', i: '0.150', key: '6.00' }
+    - { V: '24.0', a: '35.0', b: '45.0', R: '80.0', i: '0.300', key: '13.5' }
+  stem: |
+    ```diagram
+    view: [-2.2, 8.2, -0.8, 4.8]
+    width: 360
+    alt: A {{V}} volt battery with two resistors in series, {{a}} ohms and {{b}} ohms.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.37] }
+      - { type: segment, from: [-0.5, 1.63], to: [0.5, 1.63] }
+      - { type: segment, from: [-0.26, 1.37], to: [0.26, 1.37] }
+      - { type: text, at: [-0.42, 1.92], text: '+' }
+      - { type: text, at: [-0.6, 1.5], text: '{{V}}\ \text{V}', pos: w }
+      - { type: segment, from: [0, 1.63], to: [0, 3] }
+      - { type: segment, from: [0, 3], to: [1.4, 3] }
+      - { type: polygon, points: [[1.4, 3.24], [2.6, 3.24], [2.6, 2.76], [1.4, 2.76]] }
+      - { type: text, at: [2, 3.42], text: '{{a}}\ \Omega', pos: n }
+      - { type: segment, from: [2.6, 3], to: [4.4, 3] }
+      - { type: polygon, points: [[4.4, 3.24], [5.6, 3.24], [5.6, 2.76], [4.4, 2.76]] }
+      - { type: text, at: [5, 3.42], text: '{{b}}\ \Omega', pos: n }
+      - { type: segment, from: [5.6, 3], to: [7, 3] }
+      - { type: segment, from: [7, 3], to: [7, 0] }
+      - { type: segment, from: [7, 0], to: [0, 0] }
+    ```
+
+    Calculate the potential difference across the {{b}} Ω resistor.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The equivalent resistance is ${{a}} + {{b}} = {{R}}\ \Omega$, so the current is
+
+    $$I = \frac{V}{R} = \frac{ {{V}} }{ {{R}} } = {{i}}\ \text{A}.$$
+
+    It is the same in both resistors:
+
+    $$V = IR = {{i}} \times {{b}} = {{key}}\ \text{V}$$
+  verify: |
+    def answers(V, a, b, **k):
+        i = symbols("i")
+        amps = solve(i*Rational(a) + i*Rational(b) - Rational(V), i)[0]
+        return {"a": amps*Rational(b)}
+
+- id: phys.electricity.circuits.current-from-the-battery
+  title: "Current Drawn by Two Branches"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1280
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { V: '12.0', a: '20.0', b: '30.0', i: '0.600', j: '0.400', key: '1.00' }
+    - { V: '9.00', a: '18.0', b: '45.0', i: '0.500', j: '0.200', key: '0.700' }
+    - { V: '24.0', a: '32.0', b: '48.0', i: '0.750', j: '0.500', key: '1.25' }
+  stem: |
+    ```diagram
+    view: [-2.2, 7.8, -0.8, 4]
+    width: 360
+    alt: A {{V}} volt battery with two resistors in parallel, {{a}} ohms and {{b}} ohms.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.37] }
+      - { type: segment, from: [-0.5, 1.63], to: [0.5, 1.63] }
+      - { type: segment, from: [-0.26, 1.37], to: [0.26, 1.37] }
+      - { type: text, at: [-0.42, 1.92], text: '+' }
+      - { type: text, at: [-0.6, 1.5], text: '{{V}}\ \text{V}', pos: w }
+      - { type: segment, from: [0, 1.63], to: [0, 3] }
+      - { type: point, at: [3, 3] }
+      - { type: segment, from: [0, 3], to: [6, 3] }
+      - { type: segment, from: [6, 3], to: [6, 2.1] }
+      - { type: polygon, points: [[6.24, 2.1], [6.24, 0.9], [5.76, 0.9], [5.76, 2.1]] }
+      - { type: text, at: [6.42, 1.5], text: '{{b}}\ \Omega', pos: e }
+      - { type: segment, from: [6, 0.9], to: [6, 0] }
+      - { type: point, at: [3, 0] }
+      - { type: segment, from: [6, 0], to: [0, 0] }
+      - { type: segment, from: [3, 3], to: [3, 2.1] }
+      - { type: polygon, points: [[3.24, 2.1], [3.24, 0.9], [2.76, 0.9], [2.76, 2.1]] }
+      - { type: text, at: [3.42, 1.5], text: '{{a}}\ \Omega', pos: e }
+      - { type: segment, from: [3, 0.9], to: [3, 0] }
+    ```
+
+    Calculate the current that the battery supplies.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Each resistor has the full {{V}} V across it:
+
+    $$I_1 = \frac{ {{V}} }{ {{a}} } = {{i}}\ \text{A}, \qquad I_2 = \frac{ {{V}} }{ {{b}} } = {{j}}\ \text{A}$$
+
+    The battery supplies both currents: ${{i}} + {{j}} = {{key}}$ A.
+  verify: |
+    def answers(V, a, b, **k):
+        r = 1/(1/Rational(a) + 1/Rational(b))
+        return {"a": Rational(V)/r}
+
+- id: phys.electricity.circuits.one-then-two
+  title: "One Resistor, Then Two Side by Side"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1330
+  responseSkills: { calculation: 1320 }
+  requiresCalculator: true
+  variants:
+    - { a: '10.0', b: '30.0', c: '60.0', p: '20.0', key: '30.0' }
+    - { a: '14.0', b: '40.0', c: '60.0', p: '24.0', key: '38.0' }
+    - { a: '25.0', b: '20.0', c: '30.0', p: '12.0', key: '37.0' }
+  stem: |
+    ```diagram
+    view: [-0.8, 11, -0.8, 4.6]
+    width: 420
+    alt: From P, a {{a}} ohm resistor leads to a point where the wire splits into two branches, {{b}} ohms and {{c}} ohms. The branches join again and lead to Q.
+    draw:
+      - { type: point, at: [0, 1.6] }
+      - { type: text, at: [0, 1.75], text: '\text{P}', pos: n }
+      - { type: segment, from: [0, 1.6], to: [1.8, 1.6] }
+      - { type: polygon, points: [[1.8, 1.84], [3, 1.84], [3, 1.36], [1.8, 1.36]] }
+      - { type: text, at: [2.4, 2.02], text: '{{a}}\ \Omega', pos: n }
+      - { type: point, at: [5, 1.6] }
+      - { type: segment, from: [3, 1.6], to: [5, 1.6] }
+      - { type: segment, from: [5, 1.6], to: [5, 3] }
+      - { type: segment, from: [5, 1.6], to: [5, 0.2] }
+      - { type: segment, from: [5, 3], to: [6.4, 3] }
+      - { type: polygon, points: [[6.4, 3.24], [7.6, 3.24], [7.6, 2.76], [6.4, 2.76]] }
+      - { type: text, at: [7, 3.42], text: '{{b}}\ \Omega', pos: n }
+      - { type: segment, from: [7.6, 3], to: [9, 3] }
+      - { type: segment, from: [5, 0.2], to: [6.4, 0.2] }
+      - { type: polygon, points: [[6.4, 0.44], [7.6, 0.44], [7.6, -0.04], [6.4, -0.04]] }
+      - { type: text, at: [7, 0.62], text: '{{c}}\ \Omega', pos: n }
+      - { type: segment, from: [7.6, 0.2], to: [9, 0.2] }
+      - { type: segment, from: [9, 3], to: [9, 1.6] }
+      - { type: segment, from: [9, 0.2], to: [9, 1.6] }
+      - { type: point, at: [9, 1.6] }
+      - { type: point, at: [10, 1.6] }
+      - { type: text, at: [10, 1.75], text: '\text{Q}', pos: n }
+      - { type: segment, from: [9, 1.6], to: [10, 1.6] }
+    ```
+
+    Calculate the equivalent resistance between P and Q.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The two resistors side by side are in parallel:
+
+    $$\frac{1}{R} = \frac{1}{ {{b}} } + \frac{1}{ {{c}} }, \qquad R = {{p}}\ \Omega$$
+
+    This pair is in series with the {{a}} Ω resistor:
+
+    $${{a}} + {{p}} = {{key}}\ \Omega$$
+  verify: |
+    def answers(a, b, c, **k):
+        v = symbols("v")
+        # Send 1 A from P to Q: v is the potential difference across the pair.
+        pair = solve(v/Rational(b) + v/Rational(c) - 1, v)[0]
+        return {"a": Rational(a) + pair}
+
+- id: phys.electricity.circuits.power-of-the-second
+  title: "Power of One Resistor in a Series Circuit"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Power in a component"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  requiresCalculator: true
+  variants:
+    - { V: '12.0', a: '10.0', b: '20.0', i: '0.400', key: '3.20' }
+    - { V: '24.0', a: '18.0', b: '30.0', i: '0.500', key: '7.50' }
+    - { V: '9.00', a: '14.0', b: '16.0', i: '0.300', key: '1.44' }
+  stem: |
+    Resistors of {{a}} Ω and {{b}} Ω are connected in series to a {{V}} V battery. Calculate the power of the {{b}} Ω resistor.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The current is the same in both:
+
+    $$I = \frac{V}{R} = \frac{ {{V}} }{ {{a}} + {{b}} } = {{i}}\ \text{A}$$
+
+    $$P = I^2R = {{i}}^2 \times {{b}} = {{key}}\ \text{W}$$
+
+    The formula $\dfrac{V^2}{R}$ with {{V}} V would be wrong, because only part of the {{V}} V is across this resistor.
+  verify: |
+    def answers(V, a, b, **k):
+        share = Rational(V)*Rational(b)/(Rational(a) + Rational(b))
+        return {"a": share**2/Rational(b)}
+
+- id: phys.electricity.circuits.one-lamp-breaks
+  title: "One Lamp Breaks, the Others Shine"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1260
+  responseSkills: { reasoning: 1260 }
+  stem: |
+    Four identical lamps are connected to a battery. The filament of one of them breaks. The other three go on shining, as brightly as before. How are the lamps connected?
+  parts:
+    - id: a
+      options:
+        - { id: par, text: 'All four in parallel' }
+        - { id: ser, text: 'All four in series' }
+        - { id: mix, text: 'Two in parallel, in series with the other two' }
+        - { id: pairs, text: 'Two branches with two lamps in series on each' }
+      answer: { type: mcq, key: par }
+  solution: |
+    A broken filament stops the current on its own path.
+
+    - **In parallel**, each of the other lamps still has the full potential difference of the battery across it. So its current and brightness don't change. This fits.
+    - In series, there is only one path, so all of the lamps would go out.
+    - In the other two circuits, at least one lamp would go out or change its brightness.
+
+- id: phys.electricity.circuits.unknown-branch
+  title: "Resistance of the Second Branch"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1350
+  responseSkills: { calculation: 1340, reasoning: 1350 }
+  requiresCalculator: true
+  variants:
+    - { V: '12.0', a: '40.0', t: '0.800', i: '0.300', j: '0.500', key: '24.0' }
+    - { V: '9.00', a: '30.0', t: '0.480', i: '0.300', j: '0.180', key: '50.0' }
+    - { V: '24.0', a: '60.0', t: '1.15', i: '0.400', j: '0.750', key: '32.0' }
+  stem: |
+    A {{a}} Ω resistor and a resistor X are connected in parallel to a {{V}} V battery. The battery supplies a current of {{t}} A. Calculate the resistance of X.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The {{a}} Ω resistor has {{V}} V across it, so its current is $\dfrac{ {{V}} }{ {{a}} } = {{i}}$ A.
+
+    The rest of the current flows through X: ${{t}} - {{i}} = {{j}}$ A. It also has {{V}} V across it:
+
+    $$R = \frac{V}{I} = \frac{ {{V}} }{ {{j}} } = {{key}}\ \Omega$$
+  verify: |
+    def answers(V, a, t, **k):
+        x = symbols("x", positive=True)
+        return {"a": solve(Rational(V)/Rational(a) + Rational(V)/x - Rational(t), x)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.electricity.circuits.current-in-one-branch
+  title: "Finding the Current in One Branch"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1440
+  responseSkills: { calculation: 1440, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { V: '12.0', a: '4.00', b: '12.0', c: '24.0', p: '8.00', R: '12.0', i: '1.00', v: '8.00', key: '0.3333333', r: '0.333' }
+    - { V: '9.00', a: '10.0', b: '30.0', c: '60.0', p: '20.0', R: '30.0', i: '0.300', v: '6.00', key: '0.1', r: '0.100' }
+    - { V: '24.0', a: '8.00', b: '20.0', c: '30.0', p: '12.0', R: '20.0', i: '1.20', v: '14.4', key: '0.48', r: '0.480' }
+  stem: |
+    ```diagram
+    view: [-2.2, 9.6, -0.8, 4.8]
+    width: 400
+    alt: A {{V}} volt battery is in series with a {{a}} ohm resistor. After it, the current divides between a {{b}} ohm resistor and a {{c}} ohm resistor in parallel.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.37] }
+      - { type: segment, from: [-0.5, 1.63], to: [0.5, 1.63] }
+      - { type: segment, from: [-0.26, 1.37], to: [0.26, 1.37] }
+      - { type: text, at: [-0.42, 1.92], text: '+' }
+      - { type: text, at: [-0.6, 1.5], text: '{{V}}\ \text{V}', pos: w }
+      - { type: segment, from: [0, 1.63], to: [0, 3] }
+      - { type: segment, from: [0, 3], to: [1.4, 3] }
+      - { type: polygon, points: [[1.4, 3.24], [2.6, 3.24], [2.6, 2.76], [1.4, 2.76]] }
+      - { type: text, at: [2, 3.42], text: '{{a}}\ \Omega', pos: n }
+      - { type: point, at: [4.6, 3] }
+      - { type: segment, from: [2.6, 3], to: [7.6, 3] }
+      - { type: segment, from: [7.6, 3], to: [7.6, 2.1] }
+      - { type: polygon, points: [[7.84, 2.1], [7.84, 0.9], [7.36, 0.9], [7.36, 2.1]] }
+      - { type: text, at: [8.02, 1.5], text: '{{c}}\ \Omega', pos: e }
+      - { type: segment, from: [7.6, 0.9], to: [7.6, 0] }
+      - { type: point, at: [4.6, 0] }
+      - { type: segment, from: [7.6, 0], to: [0, 0] }
+      - { type: segment, from: [4.6, 3], to: [4.6, 2.1] }
+      - { type: polygon, points: [[4.84, 2.1], [4.84, 0.9], [4.36, 0.9], [4.36, 2.1]] }
+      - { type: text, at: [5.02, 1.5], text: '{{b}}\ \Omega', pos: e }
+      - { type: segment, from: [4.6, 0.9], to: [4.6, 0] }
+    ```
+
+    Calculate the current in the {{c}} Ω resistor.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **Simplify.** The parallel pair: $\dfrac{1}{ {{b}} } + \dfrac{1}{ {{c}} } = \dfrac{1}{ {{p}} }$, so its resistance is {{p}} Ω. With the {{a}} Ω in series, the total is {{R}} Ω.
+
+    The current from the battery is $\dfrac{ {{V}} }{ {{R}} } = {{i}}$ A.
+
+    **Go back.** All of this current passes through the pair, so the potential difference across it is
+
+    $$V = IR = {{i}} \times {{p}} = {{v}}\ \text{V}.$$
+
+    Both resistors of the pair have this potential difference:
+
+    $$I = \frac{ {{v}} }{ {{c}} } = {{r}}\ \text{A}$$
+  verify: |
+    def answers(V, a, b, c, **k):
+        v = symbols("v")
+        # Current into the junction equals current out of it.
+        pair = solve((Rational(V) - v)/Rational(a) - v/Rational(b) - v/Rational(c), v)[0]
+        return {"a": pair/Rational(c)}
+
+- id: phys.electricity.circuits.two-strings
+  title: "Two Pairs on Two Branches"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  requiresCalculator: true
+  variants:
+    - { V: '12.0', a: '10.0', b: '20.0', c: '15.0', d: '45.0', s: '30.0', t: '60.0', i: '0.400', j: '0.200', key: '0.600' }
+    - { V: '9.00', a: '8.00', b: '22.0', c: '20.0', d: '25.0', s: '30.0', t: '45.0', i: '0.300', j: '0.200', key: '0.500' }
+    - { V: '24.0', a: '18.0', b: '30.0', c: '12.0', d: '68.0', s: '48.0', t: '80.0', i: '0.500', j: '0.300', key: '0.800' }
+  stem: |
+    ```diagram
+    view: [-2.2, 8.4, -0.8, 5.2]
+    width: 380
+    alt: A {{V}} volt battery with two parallel branches. One branch has {{a}} ohms and {{b}} ohms in series, and the other has {{c}} ohms and {{d}} ohms in series.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 2.07] }
+      - { type: segment, from: [-0.5, 2.33], to: [0.5, 2.33] }
+      - { type: segment, from: [-0.26, 2.07], to: [0.26, 2.07] }
+      - { type: text, at: [-0.42, 2.62], text: '+' }
+      - { type: text, at: [-0.6, 2.2], text: '{{V}}\ \text{V}', pos: w }
+      - { type: segment, from: [0, 2.33], to: [0, 4.4] }
+      - { type: point, at: [3.2, 4.4] }
+      - { type: segment, from: [0, 4.4], to: [6.4, 4.4] }
+      - { type: segment, from: [6.4, 4.4], to: [6.4, 3.8] }
+      - { type: polygon, points: [[6.64, 3.8], [6.64, 2.6], [6.16, 2.6], [6.16, 3.8]] }
+      - { type: text, at: [6.82, 3.2], text: '{{c}}\ \Omega', pos: e }
+      - { type: segment, from: [6.4, 2.6], to: [6.4, 1.8] }
+      - { type: polygon, points: [[6.64, 1.8], [6.64, 0.6], [6.16, 0.6], [6.16, 1.8]] }
+      - { type: text, at: [6.82, 1.2], text: '{{d}}\ \Omega', pos: e }
+      - { type: segment, from: [6.4, 0.6], to: [6.4, 0] }
+      - { type: point, at: [3.2, 0] }
+      - { type: segment, from: [6.4, 0], to: [0, 0] }
+      - { type: segment, from: [3.2, 4.4], to: [3.2, 3.8] }
+      - { type: polygon, points: [[3.44, 3.8], [3.44, 2.6], [2.96, 2.6], [2.96, 3.8]] }
+      - { type: text, at: [3.62, 3.2], text: '{{a}}\ \Omega', pos: e }
+      - { type: segment, from: [3.2, 2.6], to: [3.2, 1.8] }
+      - { type: polygon, points: [[3.44, 1.8], [3.44, 0.6], [2.96, 0.6], [2.96, 1.8]] }
+      - { type: text, at: [3.62, 1.2], text: '{{b}}\ \Omega', pos: e }
+      - { type: segment, from: [3.2, 0.6], to: [3.2, 0] }
+    ```
+
+    Calculate the current that the battery supplies.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Each branch has two resistors in series, and {{V}} V across the whole branch.
+
+    $$I_1 = \frac{ {{V}} }{ {{a}} + {{b}} } = \frac{ {{V}} }{ {{s}} } = {{i}}\ \text{A}$$
+
+    $$I_2 = \frac{ {{V}} }{ {{c}} + {{d}} } = \frac{ {{V}} }{ {{t}} } = {{j}}\ \text{A}$$
+
+    The battery supplies ${{i}} + {{j}} = {{key}}$ A.
+  verify: |
+    def answers(V, a, b, c, d, **k):
+        A, B, C, E = (Rational(x) for x in (a, b, c, d))
+        r = (A + B)*(C + E)/(A + B + C + E)
+        return {"a": Rational(V)/r}
+
+- id: phys.electricity.circuits.three-identical-lamps
+  title: "Which of the Three Lamps Is Brightest?"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Power in a component"
+  rating: 1470
+  responseSkills: { reasoning: 1470, precision: 1450 }
+  stem: |
+    Three identical lamps are connected to a battery as shown.
+
+    ```diagram
+    view: [-1.8, 8.8, -0.8, 4.8]
+    width: 380
+    alt: A battery is in series with lamp A. After it, the current divides between lamp B and lamp C, which are in parallel.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.37] }
+      - { type: segment, from: [-0.5, 1.63], to: [0.5, 1.63] }
+      - { type: segment, from: [-0.26, 1.37], to: [0.26, 1.37] }
+      - { type: text, at: [-0.42, 1.92], text: '+' }
+      - { type: segment, from: [0, 1.63], to: [0, 3] }
+      - { type: segment, from: [0, 3], to: [1.58, 3] }
+      - { type: circle, center: [2, 3], radius: 0.42 }
+      - { type: segment, from: [1.703, 3.297], to: [2.297, 2.703] }
+      - { type: segment, from: [1.703, 2.703], to: [2.297, 3.297] }
+      - { type: text, at: [2, 3.42], text: '\text{A}', pos: n }
+      - { type: point, at: [4.4, 3] }
+      - { type: segment, from: [2.42, 3], to: [7.4, 3] }
+      - { type: segment, from: [7.4, 3], to: [7.4, 1.92] }
+      - { type: circle, center: [7.4, 1.5], radius: 0.42 }
+      - { type: segment, from: [7.697, 1.797], to: [7.103, 1.203] }
+      - { type: segment, from: [7.103, 1.797], to: [7.697, 1.203] }
+      - { type: text, at: [7.82, 1.5], text: '\text{C}', pos: e }
+      - { type: segment, from: [7.4, 1.08], to: [7.4, 0] }
+      - { type: point, at: [4.4, 0] }
+      - { type: segment, from: [7.4, 0], to: [0, 0] }
+      - { type: segment, from: [4.4, 3], to: [4.4, 1.92] }
+      - { type: circle, center: [4.4, 1.5], radius: 0.42 }
+      - { type: segment, from: [4.697, 1.797], to: [4.103, 1.203] }
+      - { type: segment, from: [4.103, 1.797], to: [4.697, 1.203] }
+      - { type: text, at: [4.82, 1.5], text: '\text{B}', pos: e }
+      - { type: segment, from: [4.4, 1.08], to: [4.4, 0] }
+    ```
+  parts:
+    - id: a
+      marks: 4
+      prompt: Put the lamps in order of brightness, and explain your answer. Assume that all three have the same resistance.
+      rubric:
+        criteria:
+          - { id: total, description: "Says that all of the current from the battery passes through A", points: 1, dimension: reasoning }
+          - { id: split, description: "Explains that the current divides equally between B and C, because their resistances are equal and they have the same potential difference across them", points: 1, dimension: reasoning }
+          - { id: power, description: "Links the brightness to the power, with P = I²R (or P = VI or V²/R)", points: 1, dimension: precision }
+          - { id: order, description: "Concludes that A is the brightest, and that B and C are equally bright (with a quarter of the power of A)", points: 1, dimension: reasoning }
+  solution: |
+    The brightness of a lamp depends on its power. All of the lamps have the same resistance $R$, so by $P = I^2R$, the lamp with the largest current is the brightest.
+
+    - **Lamp A** is in the only path from the battery, so the whole current $I$ passes through it. Its power is $I^2R$.
+    - **Lamps B and C** are in parallel, so they have the same potential difference across them. Their resistances are equal too, so the current divides equally, and each has $\frac{1}{2}I$. Their power is $\left(\frac{1}{2}I\right)^2R = \frac{1}{4}I^2R$.
+
+    So **A is the brightest**, and **B and C are equally bright**. Each of them has a quarter of the power of A.
+
+- id: phys.electricity.circuits.take-out-a-lamp
+  title: "Taking One Lamp Out"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1530
+  responseSkills: { reasoning: 1530, clarity: 1500 }
+  stem: |
+    Lamp A is in series with a parallel pair, lamps B and C. The three lamps are identical, and the battery keeps a constant potential difference. Lamp C is taken out, which leaves a gap in its branch.
+  parts:
+    - id: a
+      marks: 5
+      prompt: What happens to the brightness of lamp A and of lamp B? Explain your answer. Assume that the resistance of the lamps doesn't change.
+      rubric:
+        criteria:
+          - { id: resistance, description: "Explains that the equivalent resistance of the circuit increases, because one of the parallel paths is gone (from 1.5R to 2R)", points: 1, dimension: reasoning }
+          - { id: a, description: "Concludes that the current from the battery falls, so lamp A becomes dimmer", points: 1, dimension: reasoning }
+          - { id: shares, description: "Finds how the potential difference of B changes: A now takes less, so B gets more (from a third to half of the battery's)", points: 1, dimension: reasoning }
+          - { id: b, description: "Concludes that lamp B becomes brighter", points: 1, dimension: reasoning }
+          - { id: linked, description: "Presents the changes as a linked chain: resistance, then current, then potential difference, then power", points: 1, dimension: clarity }
+  solution: |
+    Let each lamp have a resistance $R$, and let the battery have a potential difference $V$.
+
+    **Resistance.** Before, B and C in parallel had a resistance of $\frac{1}{2}R$, so the circuit had $1.5R$. Without C, lamps A and B are simply in series, with $2R$. The equivalent resistance has **increased**.
+
+    **Lamp A.** The current from the battery passes through A. It **falls** from $\dfrac{V}{1.5R}$ to $\dfrac{V}{2R}$. By $P = I^2R$, lamp A becomes **dimmer**.
+
+    **Lamp B.** With a smaller current in A, the potential difference across A is smaller too. It falls from $\frac{2}{3}V$ to $\frac{1}{2}V$. The rest of $V$ is across B, so its potential difference **rises** from $\frac{1}{3}V$ to $\frac{1}{2}V$. By $P = \dfrac{V^2}{R}$, lamp B becomes **brighter**.
+
+    The two lamps are now equally bright.
+
+- id: phys.electricity.circuits.sliding-the-contact
+  title: "Two Meters and a Variable Resistor"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1430
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A variable resistor is a resistor whose resistance can be changed by hand. It is in series with a fixed resistor, a battery and an ammeter. A voltmeter is connected across the variable resistor.
+
+    ```diagram
+    view: [-1.8, 9, -0.8, 5.4]
+    width: 380
+    alt: A battery, an ammeter, a fixed resistor and a variable resistor in series. A voltmeter is connected in parallel with the variable resistor.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.37] }
+      - { type: segment, from: [-0.5, 1.63], to: [0.5, 1.63] }
+      - { type: segment, from: [-0.26, 1.37], to: [0.26, 1.37] }
+      - { type: text, at: [-0.42, 1.92], text: '+' }
+      - { type: segment, from: [0, 1.63], to: [0, 3] }
+      - { type: segment, from: [0, 3], to: [0.68, 3] }
+      - { type: circle, center: [1.1, 3], radius: 0.42 }
+      - { type: text, at: [1.1, 3], text: '\text{A}' }
+      - { type: segment, from: [1.52, 3], to: [2.4, 3] }
+      - { type: polygon, points: [[2.4, 3.24], [3.6, 3.24], [3.6, 2.76], [2.4, 2.76]] }
+      - { type: point, at: [4.6, 3] }
+      - { type: segment, from: [3.6, 3], to: [5.4, 3] }
+      - { type: polygon, points: [[5.4, 3.24], [6.6, 3.24], [6.6, 2.76], [5.4, 2.76]] }
+      - { type: vector, from: [5.45, 2.45], to: [6.55, 3.55], color: ink }
+      - { type: point, at: [7.4, 3] }
+      - { type: segment, from: [6.6, 3], to: [8.4, 3] }
+      - { type: segment, from: [8.4, 3], to: [8.4, 0] }
+      - { type: segment, from: [8.4, 0], to: [0, 0] }
+      - { type: segment, from: [4.6, 3], to: [4.6, 4.6] }
+      - { type: segment, from: [4.6, 4.6], to: [5.58, 4.6] }
+      - { type: circle, center: [6, 4.6], radius: 0.42 }
+      - { type: text, at: [6, 4.6], text: '\text{V}' }
+      - { type: segment, from: [6.42, 4.6], to: [7.4, 4.6] }
+      - { type: segment, from: [7.4, 4.6], to: [7.4, 3] }
+    ```
+
+    The resistance of the variable resistor is increased. How do the readings change?
+  parts:
+    - id: a
+      options:
+        - { id: down-up, text: 'The ammeter reading falls and the voltmeter reading rises' }
+        - { id: down-down, text: 'Both readings fall' }
+        - { id: up-down, text: 'The ammeter reading rises and the voltmeter reading falls' }
+        - { id: down-same, text: 'The ammeter reading falls and the voltmeter reading stays the same' }
+      answer: { type: mcq, key: down-up }
+  solution: |
+    The equivalent resistance of the series circuit increases, so the current **falls**.
+
+    With a smaller current, the potential difference $V = IR$ across the *fixed* resistor is smaller. The two potential differences add up to that of the battery, which doesn't change. So the potential difference across the variable resistor **rises**.
+
+    Using $V = IR$ for the variable resistor alone doesn't settle the question, because its $I$ falls while its $R$ rises.
+
+- id: phys.electricity.circuits.resistance-behind-a-voltmeter
+  title: "Finding a Resistance With Only a Voltmeter"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  requiresCalculator: true
+  variants:
+    - { V: '9.00', a: '1.20', v: '5.40', w: '3.60', i: '3.00', key: '1800', r: '1.80 \times 10^3' }
+    - { V: '12.0', a: '0.800', v: '7.20', w: '4.80', i: '6.00', key: '1200', r: '1.20 \times 10^3' }
+    - { V: '6.00', a: '2.50', v: '1.50', w: '4.50', i: '1.80', key: '833.3333', r: '833' }
+  stem: |
+    A {{a}} kΩ resistor and a resistor X are connected in series to a {{V}} V battery. A voltmeter across X reads {{v}} V. Calculate the resistance of X.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The {{a}} kΩ resistor has the rest of the potential difference, ${{V}} - {{v}} = {{w}}$ V. This gives the current:
+
+    $$I = \frac{V}{R} = \frac{ {{w}} }{ {{a}} \times 10^3 } = {{i}} \times 10^{-3}\ \text{A}$$
+
+    The same current flows through X:
+
+    $$R = \frac{V}{I} = \frac{ {{v}} }{ {{i}} \times 10^{-3} } = {{r}}\ \Omega$$
+  verify: |
+    def answers(V, a, v, **k):
+        x = symbols("x", positive=True)
+        return {"a": solve(Rational(V)*x/(x + Rational(a)*1000) - Rational(v), x)[0]}
+
+- id: phys.electricity.circuits.why-smaller-than-both
+  title: "Smaller Than the Smallest"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    A student connects a 1000 Ω resistor in parallel with a 10 Ω resistor and says, "I have added resistance, so the total must be a little more than 1000 Ω."
+  parts:
+    - id: a
+      marks: 3
+      prompt: Without using the formula for parallel resistors, explain why the equivalent resistance must be less than 10 Ω. Then say whether it is close to 10 Ω, and why.
+      rubric:
+        criteria:
+          - { id: path, description: "Explains that the 10 Ω resistor still has the same potential difference and current as before, and the second branch carries an extra current", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Concludes that the total current is larger at the same potential difference, so the equivalent resistance V/I is less than 10 Ω", points: 1, dimension: precision }
+          - { id: close, description: "Says that it is close to 10 Ω (about 9.9 Ω), because the 1000 Ω branch adds only 1% to the current", points: 1, dimension: reasoning }
+  solution: |
+    Connect a battery to the 10 Ω resistor alone. Then add the 1000 Ω resistor as a second branch.
+
+    The 10 Ω resistor still has the full potential difference across it, so its current doesn't change. The new branch gives the charge **another path**, which carries some current as well. So the total current is **larger** than with the 10 Ω resistor alone, at the same potential difference.
+
+    The equivalent resistance is $R = \dfrac{V}{I}$ with the total current. This current is larger, so $R$ is **less than 10 Ω**.
+
+    It is still **close to 10 Ω**. The 1000 Ω branch has 100 times the resistance, so it carries only a hundredth of the current of the other branch. The total current is about 1% larger, and the resistance is about 1% smaller, 9.9 Ω.
+
+- id: phys.electricity.circuits.series-to-parallel
+  title: "The Same Two Heaters, Connected Differently"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Power in a component"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { p: '5.00', key: '20.0' }
+    - { p: '3.60', key: '14.4' }
+    - { p: '12.5', key: '50.0' }
+  stem: |
+    Two identical resistors are connected in series to a battery, and the battery supplies a total power of {{p}} W. The same two resistors are then connected in parallel to the same battery. Calculate the total power that the battery supplies now.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Let each resistance be $R$. In series, the equivalent resistance is $2R$. In parallel, it is $\frac{1}{2}R$, which is four times smaller.
+
+    The battery has the same potential difference both times. By $P = \dfrac{V^2}{R}$, a resistance four times smaller means four times the power:
+
+    $$P = 4 \times {{p}} = {{key}}\ \text{W}$$
+  verify: |
+    def answers(p, **k):
+        V, R = symbols("V R", positive=True)
+        series, parallel = V**2/(2*R), 2*V**2/R
+        return {"a": Rational(p)*simplify(parallel/series)}
+
+- id: phys.electricity.circuits.two-meter-readings
+  title: "Working Back From Two Meters"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1480
+  responseSkills: { calculation: 1470, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { i: '0.900', v: '6.00', a: '5.00', b: '10.0', j: '0.600', l: '0.300', x: '20.0', w: '4.50', key: '10.5' }
+    - { i: '1.25', v: '9.00', a: '4.00', b: '12.0', j: '0.750', l: '0.500', x: '18.0', w: '5.00', key: '14.0' }
+    - { i: '0.640', v: '4.80', a: '6.50', b: '12.0', j: '0.400', l: '0.240', x: '20.0', w: '4.16', key: '8.96' }
+  stem: |
+    ```diagram
+    view: [-1.8, 11.4, -0.8, 5]
+    width: 440
+    alt: A battery, an ammeter and a {{a}} ohm resistor are in series. After them, a {{b}} ohm resistor, a resistor X and a voltmeter are connected in parallel.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 1.37] }
+      - { type: segment, from: [-0.5, 1.63], to: [0.5, 1.63] }
+      - { type: segment, from: [-0.26, 1.37], to: [0.26, 1.37] }
+      - { type: text, at: [-0.42, 1.92], text: '+' }
+      - { type: segment, from: [0, 1.63], to: [0, 3] }
+      - { type: segment, from: [0, 3], to: [0.78, 3] }
+      - { type: circle, center: [1.2, 3], radius: 0.42 }
+      - { type: text, at: [1.2, 3], text: '\text{A}' }
+      - { type: segment, from: [1.62, 3], to: [2.6, 3] }
+      - { type: polygon, points: [[2.6, 3.24], [3.8, 3.24], [3.8, 2.76], [2.6, 2.76]] }
+      - { type: text, at: [3.2, 3.42], text: '{{a}}\ \Omega', pos: n }
+      - { type: point, at: [5, 3] }
+      - { type: point, at: [7.8, 3] }
+      - { type: segment, from: [3.8, 3], to: [10, 3] }
+      - { type: segment, from: [10, 3], to: [10, 1.92] }
+      - { type: circle, center: [10, 1.5], radius: 0.42 }
+      - { type: text, at: [10, 1.5], text: '\text{V}' }
+      - { type: segment, from: [10, 1.08], to: [10, 0] }
+      - { type: point, at: [7.8, 0] }
+      - { type: point, at: [5, 0] }
+      - { type: segment, from: [10, 0], to: [0, 0] }
+      - { type: segment, from: [5, 3], to: [5, 2.1] }
+      - { type: polygon, points: [[5.24, 2.1], [5.24, 0.9], [4.76, 0.9], [4.76, 2.1]] }
+      - { type: text, at: [5.42, 1.5], text: '{{b}}\ \Omega', pos: e }
+      - { type: segment, from: [5, 0.9], to: [5, 0] }
+      - { type: segment, from: [7.8, 3], to: [7.8, 2.1] }
+      - { type: polygon, points: [[8.04, 2.1], [8.04, 0.9], [7.56, 0.9], [7.56, 2.1]] }
+      - { type: text, at: [8.22, 1.5], text: '\text{X}', pos: e }
+      - { type: segment, from: [7.8, 0.9], to: [7.8, 0] }
+    ```
+
+    The ammeter reads {{i}} A and the voltmeter reads {{v}} V.
+  parts:
+    - id: a
+      prompt: Calculate the resistance of X.
+      rating: 1470
+      answer: { type: numeric, key: '{{x}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the potential difference of the battery.
+      rating: 1480
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The {{b}} Ω resistor has {{v}} V across it, so its current is $\dfrac{ {{v}} }{ {{b}} } = {{j}}$ A. The ammeter shows the total current, so X carries ${{i}} - {{j}} = {{l}}$ A.
+
+    $$R = \frac{V}{I} = \frac{ {{v}} }{ {{l}} } = {{x}}\ \Omega$$
+
+    **(b)** All of the {{i}} A passes through the {{a}} Ω resistor, so the potential difference across it is ${{i}} \times {{a}} = {{w}}$ V.
+
+    The potential differences along a path from one terminal of the battery to the other add up:
+
+    $${{w}} + {{v}} = {{key}}\ \text{V}$$
+  verify: |
+    def answers(i, v, a, b, **k):
+        x, E = symbols("x E", positive=True)
+        return {"a": solve(Rational(v)/Rational(b) + Rational(v)/x - Rational(i), x)[0],
+                "b": solve((E - Rational(v))/Rational(a) - Rational(i), E)[0]}
+
+- id: phys.electricity.circuits.one-cell-backward
+  title: "One Cell the Wrong Way Around"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { n: Four, m: three, N: 4, r: '25.0', V: '3.00', key: '0.120', u: '4.50' }
+    - { n: Five, m: four, N: 5, r: '30.0', V: '4.50', key: '0.150', u: '6.00' }
+    - { n: Six, m: five, N: 6, r: '80.0', V: '6.00', key: '0.0750', u: '7.50' }
+  stem: |
+    {{n}} 1.50 V cells and a {{r}} Ω resistor are connected in series. By mistake, one of the cells is the wrong way around. Calculate the current.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Follow one coulomb around the loop. It gains 1.50 J in each of the {{m}} cells that are the right way around, which is {{u}} J. In the last cell it is pushed backward, against the action of the cell, so it *loses* 1.50 J there. The potential difference left for the resistor is
+
+    $${{u}} - 1.50 = {{V}}\ \text{V}.$$
+
+    $$I = \frac{V}{R} = \frac{ {{V}} }{ {{r}} } = {{key}}\ \text{A}$$
+
+    One wrong cell doesn't just add nothing. It also cancels one of the others.
+  verify: |
+    def answers(N, r, **k):
+        cells = [Rational(3, 2)]*(N - 1) + [-Rational(3, 2)]
+        return {"a": sum(cells)/Rational(r)}
+
+- id: phys.electricity.circuits.other-branch-current
+  title: "From One Branch to the Whole Current"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1400
+  responseSkills: { calculation: 1400 }
+  requiresCalculator: true
+  variants:
+    - { a: '12.0', b: '18.0', i: '0.450', v: '5.40', j: '0.300', key: '0.750' }
+    - { a: '20.0', b: '50.0', i: '0.600', v: '12.0', j: '0.240', key: '0.840' }
+    - { a: '36.0', b: '24.0', i: '0.250', v: '9.00', j: '0.375', key: '0.625' }
+  stem: |
+    Resistors of {{a}} Ω and {{b}} Ω are connected in parallel. The current in the {{a}} Ω resistor is {{i}} A. Calculate the total current that flows into the pair.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The potential difference across the {{a}} Ω resistor is
+
+    $$V = IR = {{i}} \times {{a}} = {{v}}\ \text{V}.$$
+
+    The {{b}} Ω resistor is in parallel, so it has the same potential difference:
+
+    $$I = \frac{ {{v}} }{ {{b}} } = {{j}}\ \text{A}$$
+
+    The total is ${{i}} + {{j}} = {{key}}$ A.
+  verify: |
+    def answers(a, b, i, **k):
+        # The currents are in the inverse ratio of the resistances.
+        return {"a": Rational(i)*(1 + Rational(a)/Rational(b))}
+
+- id: phys.electricity.circuits.wire-across-a-resistor
+  title: "A Loose Wire Touches a Circuit"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1480
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  requiresCalculator: true
+  stem: |
+    Resistors of 10.0 Ω, 20.0 Ω and 30.0 Ω are connected in series to a 12.0 V battery. A loose piece of thick wire falls across the 20.0 Ω resistor and touches both of its ends.
+  parts:
+    - id: a
+      prompt: Calculate the current from the battery after this.
+      rating: 1450
+      answer: { type: numeric, key: '0.300', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Calculate the increase in the power of the 30.0 Ω resistor.
+      rating: 1480
+      answer: { type: numeric, key: '1.50', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The wire has almost no resistance, so it is a short circuit across the 20.0 Ω resistor. All of the current takes the wire. Only the other two resistors count:
+
+    $$I = \frac{V}{R} = \frac{12.0}{10.0 + 30.0} = 0.300\ \text{A}$$
+
+    **(b)** Before, the current was $\dfrac{12.0}{60.0} = 0.200$ A.
+
+    $$\text{Before:} \quad P = I^2R = 0.200^2 \times 30.0 = 1.20\ \text{W}$$
+
+    $$\text{After:} \quad P = 0.300^2 \times 30.0 = 2.70\ \text{W}$$
+
+    The power increases by **1.50 W**. The 20.0 Ω resistor now has no current and stays cold, but the other two get hotter than before.
+  verify: |
+    def answers(**k):
+        w = symbols("w", positive=True)
+        # A wire of resistance w across the 20 ohm resistor, as w goes to zero.
+        amps = limit(12/(10 + 20*w/(20 + w) + 30), w, 0)
+        before = Rational(12, 60)
+        return {"a": amps, "b": 30*(amps**2 - before**2)}
+
+- id: phys.electricity.circuits.string-of-party-lights
+  title: "A String of Party Lights"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Power in a component"
+  rating: 1450
+  responseSkills: { calculation: 1440, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, p: '4.00', v: '12.0', key: '36.0' }
+    - { n: 40, p: '1.50', v: '6.00', key: '24.0' }
+    - { n: 16, p: '5.00', v: '15.0', key: '45.0' }
+  stem: |
+    A string of {{n}} identical lamps in series is connected to a 240 V supply. Each lamp has a power of {{p}} W. Calculate the resistance of one lamp.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The lamps are identical and in series, so they share the 240 V equally:
+
+    $$V = \frac{240}{ {{n}} } = {{v}}\ \text{V}$$
+
+    For one lamp, $P = \dfrac{V^2}{R}$, so
+
+    $$R = \frac{V^2}{P} = \frac{ {{v}}^2 }{ {{p}} } = {{key}}\ \Omega.$$
+  verify: |
+    def answers(n, p, **k):
+        amps = Rational(p)*n/240
+        return {"a": 240/amps/n}
+
+- id: phys.electricity.circuits.wiring-a-house
+  title: "Why a House Isn't Wired in Series"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1400
+  responseSkills: { reasoning: 1400, precision: 1380 }
+  stem: |
+    The lamps and appliances in a house are all connected in parallel to a 240 V supply.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Give three things that would go wrong if they were all connected in series instead. Explain each one.
+      rubric:
+        criteria:
+          - { id: volts, description: "Explains that the 240 V would be shared between the appliances, so none would get the potential difference it is made for (or the power would be too low)", points: 1, dimension: precision }
+          - { id: switch, description: "Explains that there would be only one path, so switching off one appliance, or a break in it, would stop all of them", points: 1, dimension: reasoning }
+          - { id: current, description: "Gives a third correct effect with a reason: for example, all appliances would have the same current although they need different ones, or each extra appliance would increase the resistance and make all the others weaker", points: 1, dimension: reasoning }
+  solution: |
+    1. **The potential difference would be shared.** In series, the potential differences add up to 240 V, so every appliance would get only a part of it. Appliances made for 240 V would work badly or not at all.
+    2. **One switch would control everything.** There would be only one path for the current. If one lamp is switched off or breaks, the path is broken and everything stops.
+    3. **Every new appliance would weaken the others.** It adds resistance to the single path, so the current falls everywhere. In parallel, a new appliance only adds a branch, and the others still have 240 V across them.
+
+    Also, in series the current would be the same in a kettle and in a phone charger, although a kettle needs far more.
+
+- id: phys.electricity.circuits.testing-the-parallel-rule
+  title: "Does the Parallel Rule Pass the Test?"
+  skills: { primary: phys.electricity.circuits, secondary: [phys.motion.uncertainty] }
+  subsection: "Parallel circuits"
+  rating: 1490
+  responseSkills: { reasoning: 1490, clarity: 1460, synthesis: 1480 }
+  requiresCalculator: true
+  stem: |
+    A group of students tests the rule for resistors in parallel. They use resistors labeled 40 Ω and 60 Ω, and both labels have an uncertainty of 5%. With the two in parallel, they measure 4.60 V and 0.200 A for the pair. They write, "We measured 23.0 Ω, but the rule gives 24.0 Ω, so the rule is wrong."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Evaluate this conclusion, using the smallest and the largest resistance that the rule allows. Suggest one improvement that would test the rule better.
+      rubric:
+        criteria:
+          - { id: low, description: "Finds the smallest value the rule allows by using 38 Ω and 57 Ω, which gives 22.8 Ω", points: 1, dimension: synthesis }
+          - { id: high, description: "Finds the largest value by using 42 Ω and 63 Ω, which gives 25.2 Ω", points: 1, dimension: reasoning }
+          - { id: judge, description: "Concludes that 23.0 Ω is inside this range, so the measurement doesn't contradict the rule", points: 1, dimension: clarity }
+          - { id: improve, description: "Suggests a suitable improvement, such as first measuring each resistor alone with the same meters, or using resistors with a smaller uncertainty", points: 1, dimension: reasoning }
+  solution: |
+    The rule gives 24.0 Ω only if the resistances are exactly 40 Ω and 60 Ω. But the labels are uncertain by 5%, so the first resistor is between 38 Ω and 42 Ω, and the second between 57 Ω and 63 Ω.
+
+    A smaller resistance in either branch makes the equivalent resistance smaller. So the limits are
+
+    $$\frac{1}{R} = \frac{1}{38} + \frac{1}{57}, \quad R = 22.8\ \Omega \qquad \text{and} \qquad \frac{1}{R} = \frac{1}{42} + \frac{1}{63}, \quad R = 25.2\ \Omega.$$
+
+    The measured value, $\dfrac{4.60}{0.200} = 23.0\ \Omega$, is **between these limits**. So the measurement agrees with the rule, and the conclusion is wrong.
+
+    **An improvement.** Measure the resistance of each resistor alone, with the same meters, before connecting them in parallel. Then the 5% on the labels no longer matters, and the prediction is much more precise.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.electricity.circuits.between-two-midpoints
+  title: "A Voltmeter Between Two Branches"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1640
+  responseSkills: { calculation: 1610, reasoning: 1640 }
+  requiresCalculator: true
+  stem: |
+    The voltmeter in this circuit has such a large resistance that no current flows through it.
+
+    ```diagram
+    view: [-2.4, 9, -0.8, 5.6]
+    width: 400
+    alt: A 12.0 volt battery with two parallel branches. The left branch has 10.0 ohms at the top and 30.0 ohms at the bottom. The right branch has 20.0 ohms at the top and a resistor R at the bottom. A voltmeter joins the midpoints of the two branches.
+    draw:
+      - { type: segment, from: [0, 0], to: [0, 2.27] }
+      - { type: segment, from: [-0.5, 2.53], to: [0.5, 2.53] }
+      - { type: segment, from: [-0.26, 2.27], to: [0.26, 2.27] }
+      - { type: text, at: [-0.42, 2.82], text: '+' }
+      - { type: text, at: [-0.6, 2.4], text: '12.0\ \text{V}', pos: w }
+      - { type: segment, from: [0, 2.53], to: [0, 4.8] }
+      - { type: point, at: [3, 4.8] }
+      - { type: segment, from: [0, 4.8], to: [7, 4.8] }
+      - { type: segment, from: [7, 4.8], to: [7, 4.2] }
+      - { type: polygon, points: [[7.24, 4.2], [7.24, 3], [6.76, 3], [6.76, 4.2]] }
+      - { type: text, at: [7.42, 3.6], text: '20.0\ \Omega', pos: e }
+      - { type: point, at: [7, 2.4] }
+      - { type: segment, from: [7, 3], to: [7, 1.8] }
+      - { type: polygon, points: [[7.24, 1.8], [7.24, 0.6], [6.76, 0.6], [6.76, 1.8]] }
+      - { type: text, at: [7.42, 1.2], text: 'R', pos: e }
+      - { type: segment, from: [7, 0.6], to: [7, 0] }
+      - { type: point, at: [3, 0] }
+      - { type: segment, from: [7, 0], to: [0, 0] }
+      - { type: segment, from: [3, 4.8], to: [3, 4.2] }
+      - { type: polygon, points: [[3.24, 4.2], [3.24, 3], [2.76, 3], [2.76, 4.2]] }
+      - { type: text, at: [2.58, 3.6], text: '10.0\ \Omega', pos: w }
+      - { type: point, at: [3, 2.4] }
+      - { type: segment, from: [3, 3], to: [3, 1.8] }
+      - { type: polygon, points: [[3.24, 1.8], [3.24, 0.6], [2.76, 0.6], [2.76, 1.8]] }
+      - { type: text, at: [2.58, 1.2], text: '30.0\ \Omega', pos: w }
+      - { type: segment, from: [3, 0.6], to: [3, 0] }
+      - { type: segment, from: [3, 2.4], to: [4.58, 2.4] }
+      - { type: circle, center: [5, 2.4], radius: 0.42 }
+      - { type: text, at: [5, 2.4], text: '\text{V}' }
+      - { type: segment, from: [5.42, 2.4], to: [7, 2.4] }
+    ```
+  parts:
+    - id: a
+      prompt: The resistance R is 20.0 Ω. Calculate the size of the voltmeter reading.
+      rating: 1610
+      answer: { type: numeric, key: '3.00', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the value of R for which the voltmeter reads zero.
+      rating: 1640
+      answer: { type: numeric, key: '60.0', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    No current flows through the voltmeter, so each branch is a simple series circuit with 12.0 V across it.
+
+    **(a)** Compare both midpoints with the negative terminal of the battery.
+
+    - Left branch: $I = \dfrac{12.0}{10.0 + 30.0} = 0.300$ A, so there are $0.300 \times 30.0 = 9.00$ V across the 30.0 Ω resistor.
+    - Right branch: the two resistances are equal, so there are 6.00 V across R.
+
+    A coulomb at the left midpoint has 9.00 J left to give up, and one at the right midpoint has 6.00 J. The potential difference between the midpoints is $9.00 - 6.00 = 3.00$ V.
+
+    **(b)** The reading is zero if there are also 9.00 V across R. This leaves 3.00 V for the 20.0 Ω resistor above it, so the current in the right branch is $\dfrac{3.00}{20.0} = 0.150$ A.
+
+    $$R = \frac{9.00}{0.150} = 60.0\ \Omega$$
+
+    The two branches then divide the 12.0 V in the same ratio, $\dfrac{10.0}{30.0} = \dfrac{20.0}{60.0}$.
+  verify: |
+    def answers(**k):
+        r = symbols("r", positive=True)
+        left = Rational(12)*30/40
+        right = 12*r/(20 + r)
+        return {"a": abs(left - right.subs(r, 20)), "b": solve(right - left, r)[0]}
+
+- id: phys.electricity.circuits.resistance-inside-a-battery
+  title: "The Resistor Hidden in a Battery"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1620
+  responseSkills: { calculation: 1600, reasoning: 1620 }
+  requiresCalculator: true
+  variants:
+    - { i: '2.00', v: '11.80', j: '8.00', w: '9.40', dv: '2.40', di: '6.00', r: '0.400', key: '12.6', l: '0.800' }
+    - { i: '0.500', v: '5.70', j: '2.00', w: '4.80', dv: '0.90', di: '1.50', r: '0.600', key: '6.00', l: '0.300' }
+    - { i: '1.50', v: '8.55', j: '4.00', w: '7.80', dv: '0.75', di: '2.50', r: '0.300', key: '9.00', l: '0.450' }
+  stem: |
+    A real battery behaves like a perfect battery with a small, constant resistance in series, inside the same case. The potential difference between its terminals is {{v}} V when it supplies {{i}} A, and {{w}} V when it supplies {{j}} A.
+  parts:
+    - id: a
+      prompt: Calculate the resistance inside the battery.
+      rating: 1610
+      answer: { type: numeric, key: '{{r}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the potential difference between the terminals when nothing is connected to the battery.
+      rating: 1620
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Let $V_0$ be the potential difference of the perfect battery and $r$ the resistance inside. The part $Ir$ is used up inside the case, so between the terminals there is
+
+    $$V = V_0 - Ir.$$
+
+    The two measurements give
+
+    $${{v}} = V_0 - {{i}}\,r \qquad \text{and} \qquad {{w}} = V_0 - {{j}}\,r.$$
+
+    **(a)** Subtract the second equation from the first:
+
+    $${{dv}} = {{di}}\,r, \qquad r = {{r}}\ \Omega$$
+
+    **(b)** With nothing connected, there is no current, so nothing is lost inside:
+
+    $$V_0 = {{v}} + {{i}} \times {{r}} = {{v}} + {{l}} = {{key}}\ \text{V}$$
+  verify: |
+    def answers(i, v, j, w, **k):
+        E, s = symbols("E s")
+        sol = solve([E - Rational(i)*s - Rational(v), E - Rational(j)*s - Rational(w)], [E, s])
+        return {"a": sol[s], "b": sol[E]}
+
+- id: phys.electricity.circuits.headlights-dim
+  title: "Headlights Dim When the Engine Starts"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1590
+  responseSkills: { reasoning: 1590, clarity: 1560 }
+  stem: |
+    The headlights and the starter motor of a car are connected in parallel to its 12 V battery. The battery has a small resistance of its own, inside its case, which acts as if it were in series with everything connected to it. When the driver starts the engine, the starter motor draws about 200 A for a second, and the headlights become dim.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the headlights become dim. Explain also why switching on the radio, which draws 1 A, has no visible effect on them.
+      rubric:
+        criteria:
+          - { id: through, description: "Says that the whole current supplied, including the 200 A, passes through the resistance inside the battery", points: 1, dimension: reasoning }
+          - { id: drop, description: "Explains that the potential difference across this resistance (V = IR) becomes large, so less is left between the terminals", points: 1, dimension: reasoning }
+          - { id: lamps, description: "Links this to the headlights: they are in parallel, so they get this smaller potential difference, and by P = V²/R their power falls", points: 1, dimension: clarity }
+          - { id: radio, description: "Explains that 1 A more causes a drop about 200 times smaller, which is too small to see", points: 1, dimension: reasoning }
+  solution: |
+    **What the battery's resistance does.** It is in series with everything connected to the battery. So the *total* current passes through it. The potential difference across it is $V = IR$, and only the rest of the battery's 12 V is left between the terminals.
+
+    **Starting the engine.** The starter motor adds about 200 A to the current. Even with a resistance of only 0.02 Ω, the potential difference inside the battery is then $200 \times 0.02 = 4$ V. Only about 8 V is left between the terminals. The headlights are in parallel with the motor, so they also get only 8 V. Their power, $P = \dfrac{V^2}{R}$, falls sharply, and they become **dim**.
+
+    **Switching on the radio.** One more ampere raises the potential difference inside the battery by only 0.02 V. The headlights still have almost the same potential difference, and nobody can see the change.
+
+- id: phys.electricity.circuits.voltmeter-changes-the-circuit
+  title: "The Voltmeter That Read Too Little"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580 }
+  requiresCalculator: true
+  variants:
+    - { V: '9.00', a: '20.0', m: '20.0', h: '4.50', p: '10.0', s: '30.0', key: '3', r: '3.00' }
+    - { V: '12.0', a: '30.0', m: '60.0', h: '6.00', p: '20.0', s: '50.0', key: '4.8', r: '4.80' }
+    - { V: '6.00', a: '15.0', m: '10.0', h: '3.00', p: '6.00', s: '21.0', key: '1.714286', r: '1.71' }
+  stem: |
+    Two {{a}} kΩ resistors are connected in series to a {{V}} V battery. A student expects a potential difference of {{h}} V across each one. But the student's old voltmeter has a resistance of only {{m}} kΩ. Calculate its reading when it is connected across one of the resistors.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The voltmeter is in parallel with one of the resistors, so it is part of the circuit. Together they have a resistance of
+
+    $$\frac{1}{R} = \frac{1}{ {{a}} } + \frac{1}{ {{m}} }, \qquad R = {{p}}\ \text{k}\Omega.$$
+
+    This is in series with the other resistor, so the whole circuit has ${{p}} + {{a}} = {{s}}$ kΩ. The potential difference is shared in proportion to the resistances:
+
+    $$V = \frac{ {{p}} }{ {{s}} } \times {{V}} = {{r}}\ \text{V}$$
+
+    The reading is correct for the circuit *with* the voltmeter. But without it, there would be {{h}} V. A good voltmeter has a much larger resistance than the component it is connected across.
+  verify: |
+    def answers(V, a, m, **k):
+        v = symbols("v")
+        A, M = Rational(a), Rational(m)
+        return {"a": solve((Rational(V) - v)/A - v/A - v/M, v)[0]}
+
+- id: phys.electricity.circuits.blanket-with-four-settings
+  title: "An Electric Blanket With Four Settings"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Power in a component"
+  rating: 1600
+  responseSkills: { calculation: 1570, reasoning: 1600 }
+  requiresCalculator: true
+  variants:
+    - { a: '60.0', b: '120', h: '180', key: '40.0' }
+    - { a: '80.0', b: '240', h: '320', key: '60.0' }
+    - { a: '45.0', b: '90.0', h: '135', key: '30.0' }
+  stem: |
+    An electric blanket contains two heating wires with constant resistances. Its switch can connect the first wire alone to the supply, the second wire alone, both in parallel, or both in series. With the first wire alone, the power is {{a}} W. With the second alone, it is {{b}} W.
+  parts:
+    - id: a
+      prompt: Calculate the power on the highest setting.
+      rating: 1560
+      answer: { type: numeric, key: '{{h}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the power on the lowest setting.
+      rating: 1600
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    Let the supply have a potential difference $V$. From $P = \dfrac{V^2}{R}$, the resistances are $R_1 = \dfrac{V^2}{ {{a}} }$ and $R_2 = \dfrac{V^2}{ {{b}} }$.
+
+    **(a)** The highest setting has both wires in parallel. Each has the full potential difference $V$, just as when it is used alone, so the powers add up:
+
+    $${{a}} + {{b}} = {{h}}\ \text{W}$$
+
+    **(b)** The lowest setting has the largest resistance, which is both wires in series:
+
+    $$P = \frac{V^2}{R_1 + R_2} = \frac{V^2}{\frac{V^2}{ {{a}} } + \frac{V^2}{ {{b}} }} = \frac{1}{\frac{1}{ {{a}} } + \frac{1}{ {{b}} }} = {{key}}\ \text{W}$$
+
+    The potential difference cancels, so it doesn't have to be known. This setting gives even less power than the weaker wire alone.
+  verify: |
+    def answers(a, b, **k):
+        r1, r2 = Rational(240)**2/Rational(a), Rational(240)**2/Rational(b)
+        settings = [240**2/r1, 240**2/r2, 240**2/(r1*r2/(r1 + r2)), 240**2/(r1 + r2)]
+        return {"a": max(settings), "b": min(settings)}
+
+- id: phys.electricity.circuits.find-the-broken-lamp
+  title: "Which Lamp Is Broken?"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1570
+  responseSkills: { reasoning: 1570, precision: 1550 }
+  stem: |
+    Three lamps, P, Q and R, are connected in series to a 12 V battery. None of them shines. One filament is broken. A student connects a voltmeter across each lamp in turn. The voltmeter has a very large resistance. It reads 0 V across P, 12 V across Q and 0 V across R.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Which lamp is broken? Explain all three readings. Say what the student would see if two of the lamps were broken.
+      rubric:
+        criteria:
+          - { id: zero, description: "Explains the readings of 0 V: there is no current in P and R, so by V = IR there is no potential difference across them", points: 1, dimension: reasoning }
+          - { id: broken, description: "Identifies Q as the broken lamp", points: 1, dimension: precision }
+          - { id: twelve, description: "Explains the reading of 12 V: the unbroken lamps act as plain wires here, so the voltmeter across the gap is in effect connected to the two terminals of the battery (or the potential differences must add up to 12 V)", points: 1, dimension: reasoning }
+          - { id: two, description: "Explains that with two broken lamps all three readings are 0 V, because the other gap always disconnects the voltmeter from the battery", points: 1, dimension: reasoning }
+  solution: |
+    **Lamp Q is broken.** A gap in a series circuit stops the current everywhere, so all three lamps are dark.
+
+    **P and R.** Their filaments are whole, but there is almost no current in them. By $V = IR$, there is no potential difference across them, and the voltmeter reads 0 V.
+
+    **Q.** The potential differences along the path must add up to 12 V. P and R take none of it, so all of it is **across the gap** in Q. Seen another way, P and R connect the voltmeter to the two terminals of the battery like plain wires.
+
+    **Two broken lamps.** Suppose that P is broken too. A voltmeter across Q would then be cut off from the battery by the gap in P, and a voltmeter across P would be cut off by the gap in Q. So **every reading would be 0 V**, and this method couldn't find the fault.
+
+- id: phys.electricity.circuits.larger-range-for-an-ammeter
+  title: "Measuring a Current That Is Too Large"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Parallel circuits"
+  rating: 1610
+  responseSkills: { calculation: 1590, reasoning: 1610 }
+  requiresCalculator: true
+  variants:
+    - { r: '50.0', i: '1.00', t: '1.00', v: '50.0', s: '0.999', key: '0.05005005', o: '0.0501' }
+    - { r: '60.0', i: '2.00', t: '0.500', v: '120', s: '0.498', key: '0.2409639', o: '0.241' }
+    - { r: '75.0', i: '0.500', t: '0.200', v: '37.5', s: '0.1995', key: '0.1879699', o: '0.188' }
+  stem: |
+    A sensitive meter has a resistance of {{r}} Ω. Its needle is at the end of the scale when the current in it is {{i}} mA, and a larger current damages it. With one extra resistor, it can be used in a circuit so that the needle is at the end of the scale when the current in the circuit is {{t}} A. Calculate the resistance of this resistor.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Only {{i}} mA may pass through the meter. The rest of the current needs another path, so the resistor has to be **in parallel** with the meter.
+
+    At the end of the scale, the potential difference across the meter is
+
+    $$V = IR = {{i}} \times 10^{-3} \times {{r}} = {{v}} \times 10^{-3}\ \text{V}.$$
+
+    The resistor has the same potential difference, and the rest of the current, ${{t}} - \dfrac{ {{i}} }{1000} = {{s}}$ A:
+
+    $$R = \frac{V}{I} = \frac{ {{v}} \times 10^{-3} }{ {{s}} } = {{o}}\ \Omega$$
+
+    Almost all of the current takes the easy path beside the meter.
+  verify: |
+    def answers(r, i, t, **k):
+        x = symbols("x", positive=True)
+        meter = Rational(i)/1000
+        return {"a": solve(meter*(1 + Rational(r)/x) - Rational(t), x)[0]}
+
+- id: phys.electricity.circuits.six-from-tens
+  title: "Making 6 Ω Out of 10 Ω Resistors"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1660
+  responseSkills: { calculation: 1620, reasoning: 1660 }
+  stem: |
+    A box contains only 10.0 Ω resistors. Find the smallest number of them that can be connected, in series and in parallel, to make an equivalent resistance of 6.00 Ω.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4' }
+  solution: |
+    The result is less than 10 Ω, so there has to be a parallel connection. Try one 10.0 Ω resistor as the first branch, and find the resistance $X$ that the rest needs:
+
+    $$\frac{1}{6.00} = \frac{1}{10.0} + \frac{1}{X}, \qquad \frac{1}{X} = \frac{1}{6.00} - \frac{1}{10.0} = \frac{1}{15.0}$$
+
+    So $X = 15.0\ \Omega$. This is $10.0 + 5.00$, and 5.00 Ω is two of the resistors in parallel. That takes $1 + 1 + 2 = 4$ resistors.
+
+    **Fewer don't work.** With two resistors, the possible values are 20 Ω and 5 Ω. With three, the third resistor is in series or in parallel with one of these, or all three are connected in the same way. This gives only 30 Ω, 15 Ω, $\frac{20}{3}$ Ω (10 Ω beside 20 Ω) and $\frac{10}{3}$ Ω. None of them is 6 Ω, so the smallest number is **4**.
+  verify: |
+    def answers(**k):
+        made = {1: {Rational(10)}}
+        for n in range(2, 8):
+            made[n] = set()
+            for m in range(1, n//2 + 1):
+                for x in made[m]:
+                    for y in made[n - m]:
+                        made[n] |= {x + y, x*y/(x + y)}
+        return {"a": min(n for n in made if 6 in made[n])}
+
+- id: phys.electricity.circuits.three-wires-from-a-box
+  title: "Three Wires Come Out of a Box"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580 }
+  requiresCalculator: true
+  variants:
+    - { x: '25.0', y: '45.0', z: '40.0', s: '55.0', key: '10.0' }
+    - { x: '32.0', y: '58.0', z: '50.0', s: '70.0', key: '12.0' }
+    - { x: '21.0', y: '34.0', z: '29.0', s: '42.0', key: '8.00' }
+  stem: |
+    Three resistors inside a sealed box are joined at one point. The other end of each resistor is connected to a wire that comes out of the box. The wires are A, B and C.
+
+    ```diagram
+    view: [-1.4, 9.4, -1.4, 4.2]
+    width: 360
+    alt: Inside a box, three resistors meet at one point. One leads to wire A on the left, one to wire B on the right and one to wire C below.
+    draw:
+      - { type: polygon, points: [[0.6, -0.4], [7.4, -0.4], [7.4, 3.6], [0.6, 3.6]], dashed: true, color: muted }
+      - { type: point, at: [0, 2.8] }
+      - { type: text, at: [0, 2.65], text: '\text{A}', pos: s }
+      - { type: segment, from: [0, 2.8], to: [1.6, 2.8] }
+      - { type: polygon, points: [[1.6, 3.04], [2.8, 3.04], [2.8, 2.56], [1.6, 2.56]] }
+      - { type: point, at: [4, 2.8] }
+      - { type: segment, from: [2.8, 2.8], to: [4, 2.8] }
+      - { type: point, at: [8, 2.8] }
+      - { type: text, at: [8, 2.65], text: '\text{B}', pos: s }
+      - { type: segment, from: [8, 2.8], to: [6.4, 2.8] }
+      - { type: polygon, points: [[6.4, 2.56], [5.2, 2.56], [5.2, 3.04], [6.4, 3.04]] }
+      - { type: segment, from: [5.2, 2.8], to: [4, 2.8] }
+      - { type: segment, from: [4, 2.8], to: [4, 1.8] }
+      - { type: polygon, points: [[4.24, 1.8], [4.24, 0.6], [3.76, 0.6], [3.76, 1.8]] }
+      - { type: point, at: [4, -1] }
+      - { type: text, at: [4.15, -1], text: '\text{C}', pos: e }
+      - { type: segment, from: [4, 0.6], to: [4, -1] }
+    ```
+
+    The resistance measured between A and B is {{x}} Ω, between B and C it is {{y}} Ω, and between C and A it is {{z}} Ω. Calculate the resistance of the resistor connected to A.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Between two of the wires, the current passes through two of the resistors in series. The third one carries no current, because its wire isn't connected to anything. Call the resistances $a$, $b$ and $c$:
+
+    $$a + b = {{x}}, \qquad b + c = {{y}}, \qquad c + a = {{z}}$$
+
+    Each of them appears twice, so the sum of the three equations is $2(a + b + c)$. This gives
+
+    $$a + b + c = \frac{ {{x}} + {{y}} + {{z}} }{2} = {{s}}\ \Omega.$$
+
+    Subtract the second equation:
+
+    $$a = {{s}} - {{y}} = {{key}}\ \Omega$$
+  verify: |
+    def answers(x, y, z, **k):
+        a, b, c = symbols("a b c")
+        sol = solve([a + b - Rational(x), b + c - Rational(y), c + a - Rational(z)], [a, b, c])
+        return {"a": sol[a]}
+
+- id: phys.electricity.circuits.how-many-heaters
+  title: "How Many Heaters Can One Cable Feed?"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1650
+  responseSkills: { calculation: 1630, reasoning: 1650 }
+  requiresCalculator: true
+  stem: |
+    A workshop is connected to a 240 V supply by a long cable with a total resistance of 1.50 Ω. In the workshop, identical heaters are plugged in, in parallel with each other. Each heater has a constant resistance of 96.0 Ω, and it works properly only if the potential difference across it is at least 220 V. Find the largest number of heaters that can work properly at the same time.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '5' }
+  solution: |
+    Every additional heater increases the current in the cable, so more of the 240 V is lost there.
+
+    With $n$ heaters, each one has a current of at least $\dfrac{220}{96.0} = 2.292$ A when it works properly. At the limit, the cable has $240 - 220 = 20$ V across it, so its current is
+
+    $$I = \frac{20}{1.50} = 13.33\ \text{A}.$$
+
+    This is enough for $\dfrac{13.33}{2.292} = 5.8$ heaters. So **5** can work, and a sixth would bring the potential difference below 220 V.
+
+    As a check, five heaters in parallel have $\dfrac{96.0}{5} = 19.2\ \Omega$. The potential difference across them is $\dfrac{19.2}{19.2 + 1.50} \times 240 = 223$ V. With six, it is 219 V.
+  verify: |
+    def answers(**k):
+        def volts(n):
+            r = Rational(96)/n
+            return 240*r/(r + Rational(3, 2))
+        n = 1
+        while volts(n + 1) >= 220:
+            n += 1
+        return {"a": n}
+
+- id: phys.electricity.circuits.crossed-wires
+  title: "Two Crossed Wires"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1650
+  responseSkills: { calculation: 1610, reasoning: 1650, reading: 1640 }
+  requiresCalculator: true
+  stem: |
+    Three resistors are joined end to end between P and Q. Two thick wires are added: one from P to the point between the second and the third resistor, and one from Q to the point between the first and the second.
+
+    ```diagram
+    view: [-1, 11, -1.8, 3.8]
+    width: 440
+    alt: Along a line from P to Q are resistors of 12.0 ohms, 6.00 ohms and 4.00 ohms. A wire above the line joins P to the point between the 6.00 ohm and the 4.00 ohm resistors. A wire below the line joins Q to the point between the 12.0 ohm and the 6.00 ohm resistors.
+    draw:
+      - { type: point, at: [0, 1] }
+      - { type: text, at: [0, 0.85], text: '\text{P}', pos: s }
+      - { type: segment, from: [0, 1], to: [1.2, 1] }
+      - { type: polygon, points: [[1.2, 1.24], [2.4, 1.24], [2.4, 0.76], [1.2, 0.76]] }
+      - { type: text, at: [1.8, 0.58], text: '12.0\ \Omega', pos: s }
+      - { type: point, at: [3.6, 1] }
+      - { type: segment, from: [2.4, 1], to: [4.4, 1] }
+      - { type: polygon, points: [[4.4, 1.24], [5.6, 1.24], [5.6, 0.76], [4.4, 0.76]] }
+      - { type: text, at: [5, 0.58], text: '6.00\ \Omega', pos: s }
+      - { type: point, at: [6.4, 1] }
+      - { type: segment, from: [5.6, 1], to: [7.6, 1] }
+      - { type: polygon, points: [[7.6, 1.24], [8.8, 1.24], [8.8, 0.76], [7.6, 0.76]] }
+      - { type: text, at: [8.2, 0.58], text: '4.00\ \Omega', pos: s }
+      - { type: point, at: [10, 1] }
+      - { type: text, at: [10, 1.15], text: '\text{Q}', pos: n }
+      - { type: segment, from: [8.8, 1], to: [10, 1] }
+      - { type: segment, from: [0, 1], to: [0, 2.8] }
+      - { type: segment, from: [0, 2.8], to: [6.4, 2.8] }
+      - { type: segment, from: [6.4, 2.8], to: [6.4, 1] }
+      - { type: segment, from: [10, 1], to: [10, -1] }
+      - { type: segment, from: [10, -1], to: [3.6, -1] }
+      - { type: segment, from: [3.6, -1], to: [3.6, 1] }
+    ```
+
+    Calculate the equivalent resistance between P and Q.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2.00', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    There is no potential difference along a thick wire. So every point joined to P by a wire is, for the circuit, the same point as P, and the same is true for Q. Name the points between the resistors:
+
+    - the point between the 12.0 Ω and the 6.00 Ω resistors is joined to Q
+    - the point between the 6.00 Ω and the 4.00 Ω resistors is joined to P.
+
+    Now look at the two ends of each resistor:
+
+    | Resistor | One end | Other end |
+    |---|---|---|
+    | 12.0 Ω | P | Q |
+    | 6.00 Ω | Q | P |
+    | 4.00 Ω | P | Q |
+
+    Each one is connected directly between P and Q. The three resistors look as if they were in series, but they are **in parallel**:
+
+    $$\frac{1}{R} = \frac{1}{12.0} + \frac{1}{6.00} + \frac{1}{4.00} = \frac{1 + 2 + 3}{12.0} = \frac{6}{12.0}, \qquad R = 2.00\ \Omega$$
+
+    The current in the middle resistor flows from right to left.
+  verify: |
+    def answers(**k):
+        w, x, y = symbols("w x y", positive=True)
+        # P at 1 V, Q at 0 V. The points x and y are joined to Q and P by wires of resistance w, as w goes to zero.
+        sol = solve([(1 - x)/12 + (y - x)/6 - x/w, (x - y)/6 + (1 - y)/w - y/4], [x, y])
+        total = (1 - sol[x])/12 + (1 - sol[y])/w
+        return {"a": limit(simplify(1/total), w, 0)}
+
+- id: phys.electricity.circuits.none-may-overheat
+  title: "As Much Power as Three Resistors Can Take"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Power in a component"
+  rating: 1590
+  responseSkills: { calculation: 1570, reasoning: 1590 }
+  requiresCalculator: true
+  variants:
+    - { r: '8.00', p: '2.00', i: '0.500', h: '0.250', q: '0.500', key: '3.00' }
+    - { r: '20.0', p: '5.00', i: '0.500', h: '0.250', q: '1.25', key: '7.50' }
+    - { r: '6.00', p: '1.50', i: '0.500', h: '0.250', q: '0.375', key: '2.25' }
+  stem: |
+    Each of three identical {{r}} Ω resistors burns out if its power is more than {{p}} W. One of them is connected in series with the other two, which are in parallel with each other. Calculate the largest total power that this combination can take.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The whole current passes through the single resistor, and only half of it through each of the other two. So the single resistor gets the most power and reaches its limit first:
+
+    $$P = I^2R, \qquad I = \sqrt{\frac{ {{p}} }{ {{r}} }} = {{i}}\ \text{A}$$
+
+    Each of the other two then has {{h}} A, and a power of ${{h}}^2 \times {{r}} = {{q}}$ W. The total is
+
+    $${{p}} + 2 \times {{q}} = {{key}}\ \text{W}.$$
+
+    It isn't three times {{p}} W, because two of the resistors are far below their limit.
+  verify: |
+    def answers(r, p, **k):
+        R = Rational(r)
+        square = Rational(p)/R
+        return {"a": square*(R + R/2)}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.electricity.circuits.ring-around-a-kitchen
+  title: "A Cable That Goes Around in a Ring"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1730
+  responseSkills: { calculation: 1710, reasoning: 1730 }
+  requiresCalculator: true
+  stem: |
+    In some houses, the sockets of a room are connected to a cable that leaves the supply, goes around the room and comes back to the same supply. Current can reach a socket from both sides. One such cable is 40.0 m long, and its resistance is 0.0150 Ω for each meter of its length, counting both of the wires in it. An oven that draws 20.0 A is plugged into one of the sockets. Nothing else is switched on.
+  parts:
+    - id: a
+      prompt: The oven is 10.0 m along the cable from the supply. Calculate the potential difference lost in the cable.
+      rating: 1700
+      answer: { type: numeric, key: '2.25', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the largest potential difference that can be lost in this cable, wherever the oven is plugged in.
+      rating: 1730
+      answer: { type: numeric, key: '3.00', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The two parts of the cable, on either side of the oven, both lead from the supply to the oven. So they are **in parallel**.
+
+    **(a)** The parts are 10.0 m and 30.0 m long. Their resistances are $10.0 \times 0.0150 = 0.150\ \Omega$ and $30.0 \times 0.0150 = 0.450\ \Omega$:
+
+    $$\frac{1}{R} = \frac{1}{0.150} + \frac{1}{0.450}, \qquad R = 0.1125\ \Omega$$
+
+    $$V = IR = 20.0 \times 0.1125 = 2.25\ \text{V}$$
+
+    **(b)** If the oven is at a distance $x$ along the cable, the parts have lengths $x$ and $40.0 - x$. The equivalent resistance is
+
+    $$R = \frac{0.0150x \times 0.0150(40.0 - x)}{0.0150 \times 40.0} = \frac{0.0150}{40.0}\,x(40.0 - x).$$
+
+    The graph of $x(40.0 - x)$ is a parabola with zeros at 0 and 40.0. So it is largest halfway, at $x = 20.0$ m. The two parts then have 0.300 Ω each, and in parallel 0.150 Ω:
+
+    $$V = 20.0 \times 0.150 = 3.00\ \text{V}$$
+
+    A single cable that simply ended at the far side of the room would lose 6.00 V there. The ring halves this loss.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        ohms = Rational("0.015")
+        loss = lambda d: 20/(1/(ohms*d) + 1/(ohms*(40 - d)))
+        worst = solve(diff(simplify(loss(x)), x), x)[0]
+        return {"a": loss(Integer(10)), "b": loss(worst)}
+
+- id: phys.electricity.circuits.fault-under-the-field
+  title: "A Damaged Cable Under a Field"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1740
+  responseSkills: { calculation: 1710, reasoning: 1740 }
+  requiresCalculator: true
+  stem: |
+    Two long wires run side by side in an underground cable, 2.00 km long, between houses A and B. The two wires together have a resistance of 0.0100 Ω for each meter of the cable. At one place the insulation is damaged, and a current can leak from one wire to the other through a leak of unknown resistance. Nothing is connected to the wires at either house.
+
+    An engineer at A measures a resistance of 26.0 Ω between the two wires. Then the engineer drives to B and measures 34.0 Ω there. Calculate the distance from A to the damaged place.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '600', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The current from the engineer's meter flows along one wire to the damaged place, through the leak, and back along the other wire. Beyond the leak, nothing is connected, so no current flows there. So the meter measures the two pieces of wire *in series* with the leak.
+
+    Let the damaged place be $x$ meters from A, and let the leak have a resistance $L$.
+
+    $$\text{From A:} \quad 0.0100x + L = 26.0$$
+
+    $$\text{From B:} \quad 0.0100(2000 - x) + L = 34.0$$
+
+    Subtract the first equation from the second. The unknown leak disappears:
+
+    $$20.0 - 0.0200x = 8.0, \qquad x = 600\ \text{m}$$
+
+    The leak has a resistance of $26.0 - 6.00 = 20.0\ \Omega$. One measurement alone couldn't have found the place, because a near leak with a large resistance gives the same reading as a far leak with a small one.
+  verify: |
+    def answers(**k):
+        x, L = symbols("x L")
+        sol = solve([x/100 + L - 26, (2000 - x)/100 + L - 34], [x, L])
+        assert sol[L] > 0
+        return {"a": sol[x]}
+
+- id: phys.electricity.circuits.two-boxes-alike
+  title: "Two Boxes That Nobody Can Tell Apart"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1750
+  responseSkills: { reasoning: 1750, proof: 1740, clarity: 1710 }
+  stem: |
+    Two sealed boxes each contain three equal resistors and have three wires, A, B and C, coming out. In the first box, 10 Ω resistors join each wire to a point in the middle. In the second box, 30 Ω resistors join A to B, B to C and C to A.
+
+    ```diagram
+    view: [-0.8, 14.4, -1, 5]
+    width: 460
+    alt: On the left, three resistors lead from A, B and C to a common point in the middle. On the right, three resistors form the sides of a triangle with corners A, B and C.
+    points: { A: [0, 0], B: [5, 0], C: [2.5, 4], M: [2.5, 1.4], P: [8, 0], Q: [13, 0], R: [10.5, 4] }
+    draw:
+      - { type: segment, from: A, to: M, label: '10\ \Omega' }
+      - { type: segment, from: M, to: B, label: '10\ \Omega' }
+      - { type: segment, from: M, to: C, label: '10\ \Omega', side: right }
+      - { type: segment, from: P, to: Q, label: '30\ \Omega', side: right }
+      - { type: segment, from: Q, to: R, label: '30\ \Omega', side: right }
+      - { type: segment, from: R, to: P, label: '30\ \Omega', side: right }
+      - { type: point, at: A, label: 'A', pos: w }
+      - { type: point, at: B, label: 'B', pos: e }
+      - { type: point, at: C, label: 'C', pos: n }
+      - { type: point, at: M }
+      - { type: point, at: P, label: 'A', pos: w }
+      - { type: point, at: Q, label: 'B', pos: e }
+      - { type: point, at: R, label: 'C', pos: n }
+    ```
+
+    An electrician has a meter that measures resistance. The electrician can connect it between any two wires, and can also join two of the wires together and measure between them and the third.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Show that none of these measurements can tell the two boxes apart.
+      rubric:
+        criteria:
+          - { id: star-pair, description: "Finds the resistance between two wires of the first box: two resistors in series, 20 Ω, because no current flows to the third wire", points: 1, dimension: reasoning }
+          - { id: ring-pair, description: "Finds the resistance between two wires of the second box: 30 Ω in parallel with 60 Ω, which is 20 Ω", points: 1, dimension: reasoning }
+          - { id: star-joined, description: "Finds the resistance of the first box with two wires joined: 10 Ω and 10 Ω in parallel, in series with 10 Ω, which is 15 Ω", points: 1, dimension: reasoning }
+          - { id: ring-joined, description: "Finds the resistance of the second box with two wires joined: the resistor between the joined wires carries no current, and the other two are in parallel, which is 15 Ω", points: 1, dimension: clarity }
+          - { id: all, description: "Completes the argument: all resistors in a box are equal, so every choice of wires gives the same two results, and both boxes agree in every measurement", points: 1, dimension: proof }
+  solution: |
+    The three wires of each box are alike, because its resistors are equal. So it is enough to check one measurement of each kind.
+
+    **Between two wires, A and B.**
+
+    - *First box.* The current goes from A through the middle to B. No current flows to C, because C isn't connected to anything. Two resistors are in series: $10 + 10 = 20\ \Omega$.
+    - *Second box.* There are two paths from A to B: directly through 30 Ω, or through C with $30 + 30 = 60\ \Omega$. In parallel,
+
+    $$\frac{1}{R} = \frac{1}{30} + \frac{1}{60} = \frac{3}{60}, \qquad R = 20\ \Omega.$$
+
+    **Between A, and B and C joined together.**
+
+    - *First box.* The resistors to B and C now lead to the same point, so they are in parallel: 5 Ω. They are in series with the resistor to A: $10 + 5 = 15\ \Omega$.
+    - *Second box.* The resistor between B and C has both ends at the same point, so there is no potential difference across it and no current in it. The other two lead from A to this point, so they are in parallel: $\frac{30}{2} = 15\ \Omega$.
+
+    Both measurements give the same result for the two boxes. By the symmetry, this holds for every other choice of wires too. So **no such measurement can tell the boxes apart**.
+
+- id: phys.electricity.circuits.best-partner-for-a-sensor
+  title: "The Best Partner for a Temperature Sensor"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1770
+  responseSkills: { calculation: 1750, reasoning: 1770 }
+  requiresCalculator: true
+  stem: |
+    The resistance of a thermistor falls from 1000 Ω at 10 °C to 250 Ω at 50 °C. It is connected in series with a fixed resistor R to a 12.0 V battery. A computer measures the potential difference across R. For the most precise thermometer, this potential difference should change as much as possible between 10 °C and 50 °C.
+  parts:
+    - id: a
+      prompt: Calculate the change in the potential difference across R between 10 °C and 50 °C if R is 200 Ω.
+      rating: 1700
+      answer: { type: numeric, key: '3.333333', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Find the resistance R that gives the largest change.
+      rating: 1770
+      answer: { type: numeric, key: '500', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.01 }
+  solution: |
+    R and the thermistor, with resistance $T$, share the 12.0 V in proportion to their resistances, so the potential difference across R is $\dfrac{12.0R}{R + T}$.
+
+    **(a)** With $R = 200\ \Omega$:
+
+    $$\text{at 10 °C:} \quad \frac{12.0 \times 200}{1200} = 2.00\ \text{V}, \qquad \text{at 50 °C:} \quad \frac{12.0 \times 200}{450} = 5.33\ \text{V}$$
+
+    The change is **3.33 V**.
+
+    **(b)** For any R, the change is
+
+    $$\Delta V = 12.0\left(\frac{R}{R + 250} - \frac{R}{R + 1000}\right).$$
+
+    A very small R has almost no potential difference across it at either temperature. A very large R has almost all of the 12.0 V at both. So the best value is somewhere between. Graph $\Delta V$ against $R$ on a calculator. The highest point is at $R = 500\ \Omega$, where the change is $8.00 - 4.00 = 4.00$ V.
+
+    Without a graph: write the bracket as a single fraction and divide the top and the bottom by $R$:
+
+    $$\frac{750R}{(R + 250)(R + 1000)} = \frac{750}{R + 1250 + \frac{250\,000}{R}}$$
+
+    This is largest when $R + \dfrac{250\,000}{R}$ is smallest, which happens at $R = \sqrt{250\,000} = 500$.
+  verify: |
+    def answers(**k):
+        r = symbols("r", positive=True)
+        change = 12*(r/(r + 250) - r/(r + 1000))
+        best = solve(diff(change, r), r)[0]
+        assert change.subs(r, best) > change.subs(r, best*Rational(9, 10)) and change.subs(r, best) > change.subs(r, best*Rational(11, 10))
+        return {"a": change.subs(r, 200), "b": best}
+
+- id: phys.electricity.circuits.across-a-cube
+  title: "From Corner to Corner Through a Cube"
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1790
+  responseSkills: { calculation: 1740, reasoning: 1790 }
+  requiresCalculator: true
+  stem: |
+    Twelve resistors of 12.0 Ω are the edges of a cube. A battery is connected to two opposite corners, P and Q, and supplies a current of 0.600 A.
+
+    ```diagram
+    view: [-1.2, 7, -0.9, 6.6]
+    width: 320
+    alt: A cube with a resistor along each of its twelve edges. P is the front bottom left corner and Q is the back top right corner, diagonally opposite.
+    points: { A: [0, 0], B: [4, 0], C: [4, 4], D: [0, 4], E: [1.8, 1.6], F: [5.8, 1.6], G: [5.8, 5.6], H: [1.8, 5.6] }
+    draw:
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: B, to: C }
+      - { type: segment, from: C, to: D }
+      - { type: segment, from: D, to: A }
+      - { type: segment, from: E, to: F, dashed: true }
+      - { type: segment, from: F, to: G }
+      - { type: segment, from: G, to: H }
+      - { type: segment, from: H, to: E, dashed: true }
+      - { type: segment, from: A, to: E, dashed: true }
+      - { type: segment, from: B, to: F }
+      - { type: segment, from: C, to: G }
+      - { type: segment, from: D, to: H }
+      - { type: point, at: A, label: 'P', pos: sw }
+      - { type: point, at: G, label: 'Q', pos: ne }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the current in one of the resistors that touch neither P nor Q.
+      rating: 1740
+      answer: { type: numeric, key: '0.100', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the equivalent resistance between P and Q.
+      rating: 1790
+      answer: { type: numeric, key: '10.0', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    No two of the resistors that can be seen here are simply in series or in parallel. But the cube looks the same from P along each of the three edges, so the current has no reason to prefer one of them.
+
+    **(a)** Follow the current from P to Q.
+
+    1. At P it divides equally among three edges: $\dfrac{0.600}{3} = 0.200$ A each.
+    2. At the end of each of these edges, two new edges begin, and they are alike too. So the current halves: $\dfrac{0.200}{2} = 0.100$ A. These are the six edges that touch neither P nor Q.
+    3. Two of these currents meet at each of the three corners next to Q, and 0.200 A flows along each of the last three edges.
+
+    The current in a middle edge is **0.100 A**.
+
+    **(b)** Every path from P to Q goes along one edge of each kind. Add up the potential differences:
+
+    $$V = 0.200 \times 12.0 + 0.100 \times 12.0 + 0.200 \times 12.0 = 6.00\ \text{V}$$
+
+    $$R = \frac{V}{I} = \frac{6.00}{0.600} = 10.0\ \Omega$$
+  verify: |
+    def answers(**k):
+        # Solve the whole cube without using its symmetry: charge is conserved at every corner.
+        from itertools import product
+        corners = list(product((0, 1), repeat=3))
+        v = {c: Symbol("v%d%d%d" % c) for c in corners}
+        near = lambda c: [d for d in corners if sum(abs(x - y) for x, y in zip(c, d)) == 1]
+        P, Q = (0, 0, 0), (1, 1, 1)
+        eqs = [v[Q]]
+        for c in corners:
+            if c != Q:
+                eqs.append(sum((v[c] - v[d])/12 for d in near(c)) - (Rational(3, 5) if c == P else 0))
+        sol = solve(eqs, list(v.values()))
+        middle = abs(sol[v[(1, 0, 0)]] - sol[v[(1, 1, 0)]])/12
+        return {"a": middle, "b": sol[v[P]]/Rational(3, 5)}
