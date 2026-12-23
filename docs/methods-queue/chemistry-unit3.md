@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 05:07 UTC
+Claim: 2026-12-23 05:12 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -24,8 +24,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.redox.redox-reactions` | 15 | tutorial |
 | `chem.redox.electrode-potentials` | 25 | tutorial |
 | `chem.redox.galvanic-cells` | 40 | tutorial |
-| `chem.redox.electrolytic-cells` | 25 | todo |
-| `chem.redox.corrosion` | 15 | todo |
+| `chem.redox.electrolytic-cells` | 25 | tutorial |
+| `chem.redox.corrosion` | 15 | tutorial |
 
 Then, once every skill above is written or skipped:
 
@@ -72,3 +72,6 @@ Then, once every skill above is written or skipped:
 - `chem.redox.galvanic-cells`: students can't draw in the app, so "Drawing a cell" asks them to describe a cell in enough detail to draw it. Line notation (Zn | Zn²⁺ || Cu²⁺ | Cu) isn't used. Confirm both.
 - `chem.redox.galvanic-cells`: the dry cell, the lead-acid battery and the hydrogen-oxygen fuel cell are taught under "Comparing cells". The summary doesn't name the cells. Confirm that these are the ones the syllabus wants.
 - `chem.redox.galvanic-cells` (`alkaline-fuel-cell`, `methanol-in-a-laptop`, `copper-against-copper`, `counting-silver-ions`, `hearing-aid-battery`): other fuel cells, a cell with two copper electrodes, a concentration found from a voltage (with the rule given) and a zinc-air battery, each explained in the question. Decide whether to keep them.
+- `chem.redox.electrolytic-cells`: the electrolysis of water, molten salts and solutions is used as well as copper refining and silver plating, which are all that the summary names (`melted-salt`, `battery-too-weak`, `blue-fades-bubbles-form`, `no-aluminum-from-water`, `chlorine-or-oxygen`). Decide whether to keep them.
+- `chem.redox.electrolytic-cells` (`silver-on-a-tray`, `two-baths-in-a-row`, `energy-in-and-out`): the thickness of a layer, two baths with the same electrons, and the energy recovered from a battery. Charge is never calculated from current and time. Confirm that the course doesn't need it.
+- `chem.redox.corrosion` (`nails-in-gel`, `rivets-and-plates`, `current-on-a-steel-jetty`, `oxygen-that-protects`): bent nails, the areas of the two metals, a voltage that is too high, and two half-cells with different amounts of oxygen, each explained by the course's ideas. Decide whether to keep them.
