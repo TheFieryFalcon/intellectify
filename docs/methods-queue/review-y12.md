@@ -27,6 +27,10 @@ Claim: free
 | `meth.logarithms.natural-log` | 2026-12-23 07:41 | 13 of 14 and the tutorial | 0. `ln-of-a-power-of-e` isn't counted: its key was seen before it was solved, though no error was found in it |
 | `meth.logarithms.log-models` | 2026-12-23 07:41 | 17 and the tutorial | 1: `two-doses` asked when the amount falls to 30 mg "for the last time", but it does so only once (its answer wasn't wrong) |
 | `meth.logarithms.log-graphs` | 2026-12-23 07:41 | 18 and the tutorial | 2: `reflected-point` asked for any point that must be on the graph, so right answers such as (49, 8) were marked wrong, and it now asks for the image of the given point; `where-two-logarithms-cross` said "1 units up" in one variant |
+| `meth.integrals.total-change` | 2026-12-23 10:42 | 14 of 17 and the tutorial | 0. The first 3 questions in the file aren't counted: their solutions were seen before they were solved, though no error was found in them |
+| `meth.integrals.areas` | 2026-12-23 10:42 | 40 and the tutorial | 1: the solution of `circle-over-a-parabola` said we can't integrate a root of this kind "yet", but Methods never teaches it (its answer wasn't wrong) |
+| `meth.integrals.kinematics` | 2026-12-23 10:42 | 25 and the tutorial | 0 |
+| `meth.discrete.random-variables` | 2026-12-23 10:42 | 16 and the tutorial | 1: part (b) of `toss-until-two-match` could be read as a new experiment with 5 tosses, and now says "Given that X = 5" (its answer is the same either way) |
 
 ## Needs the Owner
 
@@ -45,3 +49,5 @@ Claim: free
 - `meth.logarithms.log-models` (`one-heavy-coin`, 1740): finding a heavy coin with a balance is a well-known puzzle. It was left alone because part (b) points to counting the results. Decide whether to keep it.
 - `meth.logarithms.log-models` (`small-town-overtakes`, 1420) and `meth.exponentials.exponential-models` (`two-species-cross`, 1410): both ask when two populations are equal. The Year 12 one is meant to be solved with logarithms, but a calculator does both the same way. Decide whether to keep both.
 - The 4 skills logged on 2026-12-23 at 07:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- `meth.discrete.random-variables` (`two-most-likely-values`, 1710): setting two probabilities in a row equal gives the answer in one line, and a table on a calculator shows it too, so this may be Tier 4 (about 1620). Lowering it would leave 2 questions at Tier 5, and 3 is the minimum. Decide whether the rating stands.
+- The 4 skills logged on 2026-12-23 at 10:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
