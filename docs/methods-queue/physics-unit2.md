@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:52 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -38,7 +38,7 @@ Then, once every skill above is written or skipped:
 | Ionizing radiation and nuclear reactions: Section Challenge | written |
 | Electrical forces and energy: section quiz | written |
 | Electrical forces and energy: Section Challenge | written |
-| Unit 2 quiz | todo |
+| Unit 2 quiz | written |
 
 ## Needs the Owner
 

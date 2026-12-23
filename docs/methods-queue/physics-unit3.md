@@ -2,15 +2,15 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:03 UTC
+Claim: 2026-12-23 02:10 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `phys.equilibrium-circular.center-of-mass` | 12 | tutorial |
-| `phys.equilibrium-circular.torque` | 17 | tutorial |
-| `phys.equilibrium-circular.static-equilibrium` | 40 | todo |
+| `phys.equilibrium-circular.center-of-mass` | 12 | written |
+| `phys.equilibrium-circular.torque` | 17 | written |
+| `phys.equilibrium-circular.static-equilibrium` | 41 | tutorial |
 | `phys.equilibrium-circular.circular-motion` | 40 | todo |
 | `phys.equilibrium-circular.circular-energy` | 15 | todo |
 | `phys.gravity.gravitation` | 15 | todo |
@@ -36,4 +36,7 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-None yet.
+- `phys.equilibrium-circular.center-of-mass` (`sign-with-one-arm`, `steadiest-can`): the center of mass of two parts, with the formula given in the question. The syllabus asks only how its location decides stability. Decide whether to keep them.
+- `phys.equilibrium-circular.torque` (`runaway-spool`): a known puzzle, but every step follows from torque about the point of contact, which the question names. Decide whether to keep it.
+- `phys.equilibrium-circular.static-equilibrium` (`three-lines-one-point`, `rough-wall-and-rough-floor`, `two-fingers-under-a-ruler`): a proof that three forces meet at a point, friction at both ends of a ladder, and a known demonstration. The syllabus names none of them. Decide whether to keep them.
+- The answer checker has no unit for tonnes, so those answers are asked for "in tonnes" and typed as numbers. Decide whether to add it.
