@@ -12,7 +12,7 @@ const question = (id: string, answer: string, stem = "A question.") => `
   skills: { primary: chem.reactions.equations }
   subsection: Balancing
   rating: 1300
-  responseSkills: { precision: 1250, calculation: 1250 }
+  responseSkills: { clarity: 1250, calculation: 1250 }
   stem: ${stem}
   parts:
     - id: a

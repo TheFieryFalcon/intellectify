@@ -348,7 +348,7 @@ Every skill has a **size**, set in the curriculum file. Bigger skills are founda
 - Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction. Methods' Cornerstones: conditional probability, solving quadratics and the discriminant, trigonometric equations, stationary points and curve sketching (Year 11), combining the differentiation rules, optimization (Year 12), the fundamental theorem, areas under and between curves, the binomial distribution, calculus with ln, normal probabilities and quantiles, and confidence intervals. Chemistry's: stoichiometry with masses and with solutions, intermolecular forces, Le Châtelier's principle, titrations, galvanic cells, organic reactions, empirical formulas and structures, and limiting reagents. Physics': uniform acceleration, Newton's laws, standing waves, circuits, static equilibrium, circular motion, projectiles, satellites, magnetic force, induction, charges in fields, the photoelectric effect and atomic spectra.
 - **First-order foundations that exams rarely test on their own** (counting principles, vectors as directed line segments, component form, logic, matrix arithmetic, 3D vector algebra, …) are **Small**, even though everything builds on them. Their questions stay; only the rank requirements drop.
 - The content build warns when a skill with questions is below its size's minimums.
-- **Geometry is mostly written proofs.** In every Geometry skill (logic, proof methods and the circle theorems), at least 55% of practice questions are written (rubric-marked, §10). The auto-marked questions stay for quick checks. Written questions name their rubric dimensions as response skills (§5.6): Proof for structure, Reasoning for deductive steps, Clarity and Precision for the write-up.
+- **Geometry is mostly written proofs.** In every Geometry skill (logic, proof methods and the circle theorems), at least 55% of practice questions are written (rubric-marked, §10). The auto-marked questions stay for quick checks. Written questions name their rubric dimensions as response skills (§5.6): Proof for structure, Reasoning for deductive steps, Clarity and Clarity for the write-up.
 
 ## 4. Difficulty: tiers and question ratings
 
@@ -472,7 +472,7 @@ Ranks per skill: **Unranked → Bronze → Silver → Gold → Platinum → Diam
 ### 5.6 Response skills
 Alongside content skills, every student has **response skills**, each with its own θ and Bronze→Diamond rank (same rules as §5.4):
 
-`Calculation`, `Reasoning`, `Reading & interpretation`, `Proof`, `Clarity of expression`, `Precision of language`, `Synthesis` (list is configurable)
+`Calculation`, `Reasoning`, `Reading & interpretation`, `Proof`, `Clarity of expression`, `Synthesis` (list is configurable)
 
 **Tagging rules** (the content build enforces the first four):
 
@@ -485,7 +485,7 @@ Alongside content skills, every student has **response skills**, each with its o
 | Reasoning | needs a chain of deductions: choosing which result applies and justifying each step (angle chasing with reasons, case analysis, complements, logical deduction) |
 | Proof | asks for a written proof; rubric criteria on proof *structure* (the setup, the assumption, the contradiction or contrapositive, a case split that covers every case, the conclusion) |
 | Reading | turns words, a diagram or notation into mathematics |
-| Clarity, Precision | grades how the answer is written (rubric only) |
+| Clarity | grades how the answer is written: exact terms and notation, clear subjects, units and figures (rubric only) |
 
 In a rubric, a deductive step ("so ∠XAC = ∠XDB") is a Reasoning criterion, and the structure of the proof is a Proof criterion. A "prove that" question always keeps at least one Proof criterion: the step that completes the argument.
 
@@ -1050,7 +1050,7 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 | P13 | Tier 4 Ten | 10 Tier 4 questions first-try correct |
 | P14 | Unit Scholar | ≥ 13/15 on a Unit Quiz |
 | P15 | All-Rounder | Every response skill at Silver+ |
-| P16 | Wordsmith | Gold in both Clarity of expression and Precision of language |
+| P16 | Wordsmith | Gold in both Clarity of expression and Reading and interpretation |
 | P17 | First Milestone | Score at least one milestone on a monthly Tier 6 problem |
 | P18 | Spot the Flaw | Report an error that gets confirmed |
 | P19 | Comeback | Regain a rank previously lost under the buffer rule |

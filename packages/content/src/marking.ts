@@ -118,7 +118,7 @@ Feedback: one or two short sentences per criterion, written to the student ("You
 
 Reply with JSON only, matching the schema: first the "errors" list, then one "complete" entry per part, using the part ids given in the rubric (e.g. "a"), then one entry per rubric criterion, using the criterion ids exactly as given.`;
 
-const TERMS = `- Terminology is marked. Where a criterion is about precision or an explanation, the exact scientific term is needed: a vague or everyday word ("the ions move better", "it breaks", "force" for "energy") doesn't earn it. A wrong term is an error in "errors", even if the idea can be guessed.
+const TERMS = `- Terminology is marked. Where a criterion is about terminology or an explanation, the exact scientific term is needed: a vague or everyday word ("the ions move better", "it breaks", "force" for "energy") doesn't earn it. A wrong term is an error in "errors", even if the idea can be guessed.
 - An explanation must give the cause and link it to the effect. Restating the observation or the question earns nothing.
 - Units and significant figures are marked where the rubric mentions them, and a final value with no unit is not complete. Final answers have 3 significant figures unless the question says otherwise. Zeros at the end of a whole number may count, so 660 is fine as 3 significant figures.
 - "Judge only the mathematics" and "routine algebra" above mean: judge the science and its working, and only arithmetic may be skipped.`;

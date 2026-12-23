@@ -36,8 +36,8 @@ Write an organic salt like the organic substance it came from, **with the metal 
 
 - **Chemistry: at least 45% of a skill's questions are written** (rubric-marked), and at least 60% in skills that are mostly explanation (bonding, trends, equilibrium shifts, collision theory, acid strength, properties of materials). The exam is mostly explanation, so this is well above the maths courses.
 - **Physics: about the same share as Methods and Specialist outside Geometry**, 15 to 25%.
-- **Stoichiometry.** At least a third of the questions in a stoichiometry skill are full written calculations. Their rubric has one criterion for clear subjects (Clarity): every line names the quantity and the substance, n(NaOH) = cV = …. It has one for the mole ratio (Reasoning), one for the final value with its unit and figures (Precision), and the rest for the steps (Calculation).
-- **Explanations.** The rubric has at least one Precision criterion that names the exact terms needed (for example "electrostatic attraction between cations and delocalized electrons"), and separate Reasoning criteria for the cause and for the link to the effect. An answer in vague words must lose points.
+- **Stoichiometry.** At least a third of the questions in a stoichiometry skill are full written calculations. Their rubric has one criterion for clear subjects (Clarity): every line names the quantity and the substance, n(NaOH) = cV = …. It has one for the mole ratio (Reasoning), one for the final value with its unit and figures (Clarity), and the rest for the steps (Calculation).
+- **Explanations.** The rubric has at least one Clarity criterion that names the exact terms needed (for example "electrostatic attraction between cations and delocalized electrons"), and separate Reasoning criteria for the cause and for the link to the effect. An answer in vague words must lose points.
 - Every solution is set out as a full-score answer: subjects on every line in Chemistry; the relationship first, then values, and a direction for a vector, in Physics.
 
 ## Tiers
