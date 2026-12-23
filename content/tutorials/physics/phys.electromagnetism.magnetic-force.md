@@ -72,11 +72,12 @@ For a charge that moves at the angle $\theta$ to the field, $F = qvB\sin\theta$.
 ## Worked examples
 
 ### Example 1
-A wire has a current of 5.00 A to the north. The magnetic field is 0.200 T to the east, and 0.300 m of the wire is in it. Find the force on the wire.
+A wire has a current of 5.00 A to the north. The magnetic field is 0.200 T to the east, and 0.300 m of the wire is in it. Find the force on the wire. Then find its size after the wire is turned until it makes an angle of 30.0° with the field.
 
 1. The wire is at right angles to the field: $F = BI\ell = 0.200 \times 5.00 \times 0.300 = 0.300$ N.
 2. Point the fingers to the east and the thumb to the north. The palm faces down.
 3. So the force is 0.300 N **downward**.
+4. After the turn, $F = BI\ell\sin\theta = 0.300 \times \sin 30.0° = 0.150$ N.
 
 ### Example 2
 An electron moves to the right at $4.00 \times 10^6\ \text{m s}^{-1}$ in a field of 0.0500 T into the page. Find the force on it.
@@ -90,11 +91,6 @@ A horizontal wire with a mass of 12.0 g and a length of 0.250 m is at right angl
 
 1. The magnetic force must be upward and equal to the weight: $BI\ell = mg$.
 2. $I = \dfrac{mg}{B\ell} = \dfrac{0.0120 \times 9.80}{0.400 \times 0.250} = 1.18$ A
-
-### Example 4
-A wire with a current of 8.00 A makes an angle of 30.0° with a field of 0.0600 T. Find the force on 0.500 m of the wire.
-
-1. $F = BI\ell\sin\theta = 0.0600 \times 8.00 \times 0.500 \times \sin 30.0° = 0.120$ N
 
 ## Watch out
 - Use the *right* hand and the conventional current. For an electron, the thumb points opposite to the motion.
