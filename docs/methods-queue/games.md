@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-23 16:22
+Claim: 2026-12-23 16:29
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@ Claim: 2026-12-23 16:22
 | 6 | 3 | 2026-12-23 15:08 | Cal (schemer), outright | 26 | Cal 39, Bo 19, Ada 0 (out turn 23) | 415k | Bo and Cal kept trading messages about stopping Ada's science, but only Bo spent an army on it: they put 269 into Ada's home on turn 23, when she had 226 of 260 Insight, and came out with 66. Cal, still telling Bo not to worry about c2, took it on turn 22 and Bo's empty home on turn 24, then Ada's old home on turn 26. Ada had one or two cities all game and never took one after turn 3. |
 | 7 | 3 | 2026-12-23 15:25 | Bo (warmonger), outright | 28 | Bo 34, Cal 19, Ada 0 (out turn 28) | 422k | Bo led from turn 3 and took Cal's home on turn 18. Their pact with Ada had a stake of 1 and Infamy 0, so breaking it on turn 23 cost almost nothing, and they attacked the turn after with 173. Ada reached 237 of 260 Insight and the 90% alert one turn before losing their home to Bo. On the last turn Cal sent 70 at their old home, which would have stopped the outright win, but Bo held it with 8 left. |
 | 8 | 3 | 2026-12-23 15:34 | Bo (warmonger), outright | 16 | Bo 26, Ada 13, Cal 10 | 263k | The shortest game so far. Bo researched Navigation and crossed the sea into Ada's empty home on the same turn, turn 10, halving their Insight. Bo then swept Cal's thinly held cities in the west with 5 or 6 troops each and took Cal's home with 146 on turn 16. Ada's old pact offer to Bo was accepted on turn 12, and Ada broke it on turn 13 to try to retake the home with 68, but Bo held on with 1 left. |
-| 9 | 3 | todo | | | | | |
+| 9 | 3 | 2026-12-23 16:28 | Cal (schemer), outright | 12 | Cal 30, Bo 19, Ada 0 cities, 1 point | 215k | New shortest game. Cal and Bo allied on turn 8 to stop Ada's science, and Bo's army of 44 went east for Ada's cities and left Bo's home empty. On turn 12 Cal broke the pact, took Bo's home with 1 troop and Ada's with 73 on the same turn, and had 8 of 15 cities. Ada never had more than 3 cities or 72 Insight, and warned Bo about the empty home several times. |
 | 10 | 3 | todo | | | | | |
 | 11 | 4 | todo | | | | | |
 | 12 | 4 | todo | | | | | |
