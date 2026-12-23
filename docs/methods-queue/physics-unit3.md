@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 05:45 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,10 +17,10 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.gravity.gravitational-field` | 19 | written |
 | `phys.gravity.gravitational-work` | 18 | written |
 | `phys.gravity.projectiles` | 41 | written |
-| `phys.gravity.orbits` | 40 | tutorial |
-| `phys.relativity.postulates` | 14 | tutorial |
-| `phys.relativity.simultaneity` | 13 | tutorial |
-| `phys.relativity.time-length-velocity` | 26 | tutorial |
+| `phys.gravity.orbits` | 40 | written |
+| `phys.relativity.postulates` | 14 | written |
+| `phys.relativity.simultaneity` | 13 | written |
+| `phys.relativity.time-length-velocity` | 26 | written |
 
 Then, once every skill above is written or skipped:
 
@@ -47,8 +47,6 @@ Then, once every skill above is written or skipped:
 - `phys.gravity.gravitational-field` (`deep-mine-high-balloon`, `ore-under-the-desert`, `close-to-a-neutron-star`): the field inside a planet, the extra field of an ore body, and the stretching of an object near a star, each explained in the question. Decide whether to keep them.
 - `phys.gravity.gravitational-work`: far above a planet, the work is taught as the area under a force-distance graph, or the average force times the distance when the graph is nearly straight. The formula with 1/r appears only in `never-coming-back`, where it is given. Confirm this, and that the syllabus needs no more.
 - `phys.gravity.projectiles` (`two-ways-to-the-target`, `ball-down-a-shaft`, `weightless-on-purpose`): a quadratic in tan θ with the identity given, a ball that bounces between walls, and the circle that fits the top of a path. Decide whether to keep them.
-- CI can't check new content while `content/questions/methods/unit3/integrals/exp-trig-integrals.yaml` isn't valid YAML (Year 12 review, commit 5a0ffe2, also noted in `chemistry-unit3.md`). `exponential-times-x-backward` was moved, but its parts and solution stayed behind. Moving them back under the question fixes it. The file is outside this lane, so it was left alone.
-- Skills marked `tutorial` from `phys.gravity.orbits` on have their tutorial and all of their questions pushed. Only green CI is missing, because of the line above. Once CI can run, fix what it reports and mark them `written`.
 - `phys.gravity.orbits` (`twin-stars`, `two-unequal-stars`, `missing-mass`, `always-between-earth-and-sun`): two stars around a common point, the mass inside a galaxy, and a spacecraft held in line by the Earth and the Sun, each worked out from the forces. The syllabus names only satellites and planets. Decide whether to keep them.
 - `phys.gravity.orbits`: a geostationary period of 24 hours is used, not 23 h 56 min. Confirm.
 - `phys.relativity.time-length-velocity`: speeds as multiples of *c* are typed as numbers alone, and years as numbers, because the checker has no unit for either. Decide whether to add them.

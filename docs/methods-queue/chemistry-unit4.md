@@ -2,15 +2,15 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 05:45 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `chem.organic.functional-groups` | 17 | tutorial |
-| `chem.organic.naming-organic` | 25 | tutorial |
-| `chem.organic.isomers` | 15 | tutorial |
+| `chem.organic.functional-groups` | 17 | written |
+| `chem.organic.naming-organic` | 25 | written |
+| `chem.organic.isomers` | 15 | written |
 | `chem.organic.organic-reactions` | 40 | todo |
 | `chem.organic.esters` | 10 | todo |
 | `chem.organic.organic-properties` | 15 | todo |

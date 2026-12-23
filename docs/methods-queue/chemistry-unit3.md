@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 05:45 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -21,11 +21,11 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.acids.titrations` | 40 | written |
 | `chem.redox.oxidation-numbers` | 15 | written |
 | `chem.redox.half-equations` | 25 | written |
-| `chem.redox.redox-reactions` | 15 | tutorial |
-| `chem.redox.electrode-potentials` | 25 | tutorial |
-| `chem.redox.galvanic-cells` | 40 | tutorial |
-| `chem.redox.electrolytic-cells` | 25 | tutorial |
-| `chem.redox.corrosion` | 15 | tutorial |
+| `chem.redox.redox-reactions` | 15 | written |
+| `chem.redox.electrode-potentials` | 25 | written |
+| `chem.redox.galvanic-cells` | 40 | written |
+| `chem.redox.electrolytic-cells` | 25 | written |
+| `chem.redox.corrosion` | 15 | written |
 
 Then, once every skill above is written or skipped:
 
@@ -62,10 +62,8 @@ Then, once every skill above is written or skipped:
 - `chem.acids.titrations` (`stale-base`, `old-pellets`, `titer-reads-percent`, `line-that-misses-zero`): a base that has absorbed carbon dioxide, two titrations of one mixture, a formula for the titer, and a constant error found from several titers, with the data given. Decide whether to keep them.
 - `chem.redox.oxidation-numbers` (`hydrogen-with-a-metal`, `a-fraction-of-a-charge`, `following-one-sulfur-atom`): metal hydrides, peroxides, fractional averages and a radioactive tracer, each explained in the tutorial or the question. Decide whether to keep them.
 - `chem.redox.half-equations`: redox titrations with permanganate, dichromate and iodine are in "Redox stoichiometry". The equations of iodine with thiosulfate are given. Confirm that the exam expects redox titrations here.
-- CI is red for every lane from commit 5a0ffe2 (Year 12 review, 2026-12-23 02:39): `content/questions/methods/unit3/integrals/exp-trig-integrals.yaml` isn't valid YAML. `exponential-times-x-backward` was moved and cut in two, with its parts and solution left behind. The content build stops there, so it can't check new Chemistry content either. That file is outside this lane, so it was left alone.
 - `chem.redox.redox-reactions`: the order of reactivity of the metals and the colors of ions and halogens are given in the tutorial, from memory of the SCSA data booklet. Check them against the current booklet.
 - `chem.redox.redox-reactions` (`bromine-from-the-sea`, `brown-then-colorless`): the extraction of bromine, and iodine oxidized to iodate ions, with the facts given in the question. Decide whether to keep them.
-- Skills marked `tutorial` from `chem.redox.redox-reactions` on have their tutorial and all of their questions pushed. Only green CI is missing, because of the line above. Once CI can run, fix what it reports and mark them `written`.
 - `chem.redox.electrode-potentials` and later skills use standard electrode potentials from memory of the SCSA data booklet, such as +0.34 V for copper, −0.76 V for zinc, −0.24 V for nickel, −1.68 V for aluminum and +1.76 V for hydrogen peroxide. Check them against the current booklet: a different value changes the keys.
 - `chem.redox.electrode-potentials`: potentials are keyed without a set number of significant figures (0.46 V or 0.460 V), because the booklet gives 2 decimal places. Confirm.
 - `chem.redox.electrode-potentials` (`chlorine-against-the-table`, `another-zero`, `four-colors-of-vanadium`, `dissolving-gold`): the effect of concentration on each half-cell, a different reference, vanadium ions and gold in mixed acids, with any potential not in the booklet given. Decide whether to keep them.
