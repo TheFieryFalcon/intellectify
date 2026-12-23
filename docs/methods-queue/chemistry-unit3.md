@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:12 UTC
+Claim: 2026-12-23 06:16 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -73,3 +73,10 @@ Then, once every skill above is written or skipped:
 - `chem.redox.electrolytic-cells`: the electrolysis of water, molten salts and solutions is used as well as copper refining and silver plating, which are all that the summary names (`melted-salt`, `battery-too-weak`, `blue-fades-bubbles-form`, `no-aluminum-from-water`, `chlorine-or-oxygen`). Decide whether to keep them.
 - `chem.redox.electrolytic-cells` (`silver-on-a-tray`, `two-baths-in-a-row`, `energy-in-and-out`): the thickness of a layer, two baths with the same electrons, and the energy recovered from a battery. Charge is never calculated from current and time. Confirm that the course doesn't need it.
 - `chem.redox.corrosion` (`nails-in-gel`, `rivets-and-plates`, `current-on-a-steel-jetty`, `oxygen-that-protects`): bent nails, the areas of the two metals, a voltage that is too high, and two half-cells with different amounts of oxygen, each explained by the course's ideas. Decide whether to keep them.
+- Section Challenges and the Unit 3 quiz calculate with *K*, *Ka* and buffers, and take constants and ideas as given, like the practice questions above. The same decisions cover them.
+- Equilibrium Section Challenge (`best-recipe-for-ammonia`): finds a maximum with calculus or a graph on a calculator. Decide whether Chemistry may use either.
+- Equilibrium Section Challenge (`how-many-join-up`, `fast-product-final-product`, `why-hemoglobin-carries-four`): rings of hydrogen fluoride, a fast and a slow product, and two models of hemoglobin, each explained in the question. Decide whether to keep them.
+- `chem.equilibrium.uq.extra-mole-of-ethanol` and `chem.equilibrium.ch.squeezed-and-settled` need a quadratic equation. Decide whether Chemistry may ask for one.
+- Acids Section Challenge (`titration-with-a-thermometer`, `titrating-a-salt`, `ion-that-sets-its-ph`, `how-sugar-dissolves-a-tooth`, `how-complete-is-a-titration`): a titration followed by temperature, a salt titrated as a base, the pH of an ion in the middle, tooth enamel, and how much acid is left at the equivalence point, with the data given. Decide whether to keep them.
+- Redox Section Challenge (`lithium-in-a-phone`, `battery-in-two-tanks`, `electricity-in-a-ton-of-aluminum`): energy from voltage and the charge of a mole of electrons (96 500 C), which is given. Practice never calculates charge. Decide whether to keep them.
+- Redox Section Challenge (`voltmeter-that-reads-ph`, `ion-in-the-middle-survives`): the potential of a hydrogen electrode at other pH values (the rule is given), and a potential found from two others by conservation of energy. Decide whether to keep them.
