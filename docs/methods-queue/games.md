@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-23 15:09
+Claim: 2026-12-23 15:25
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Claim: 2026-12-23 15:09
 | 4 | 3 | 2026-12-23 13:00 | Cal (schemer), points | 35 | Cal 32, Bo 27, Ada 0 (out turn 35) | 508k | The lead changed hands: Bo's early rush on Ada was stopped by Cal's support, Cal took Bo's home on turn 20, and Bo won it back on turn 27. Ada held one fortified home against 149 and then 121, but Bo and Cal both broke their pacts with her on the turn after the 90% alert. She researched the Scientific Revolution on turn 33 and her home fell that same turn. It fell too late for anyone to win by holding it for 2 Falls. |
 | 5 | 3 | 2026-12-23 13:22 | Cal (schemer), outright | 34 | Cal 35, Bo 20, Ada 0 (out turn 33) | 529k | Bo took Ada's home by sea with Navigation on turn 10, when she thought no rival was near. Her home was sacked three times, halving her Insight each time, so she reached the 90% alert but never 260. Cal had 10 cities by turn 16, but Bo and Ada kept winning back one home or the other, which held off the outright win for 18 turns. Bo's raids on Cal's empty cities swung up to 4 cities in a turn. |
 | 6 | 3 | 2026-12-23 15:08 | Cal (schemer), outright | 26 | Cal 39, Bo 19, Ada 0 (out turn 23) | 415k | Bo and Cal kept trading messages about stopping Ada's science, but only Bo spent an army on it: they put 269 into Ada's home on turn 23, when she had 226 of 260 Insight, and came out with 66. Cal, still telling Bo not to worry about c2, took it on turn 22 and Bo's empty home on turn 24, then Ada's old home on turn 26. Ada had one or two cities all game and never took one after turn 3. |
-| 7 | 3 | todo | | | | | |
+| 7 | 3 | 2026-12-23 15:25 | Bo (warmonger), outright | 28 | Bo 34, Cal 19, Ada 0 (out turn 28) | 422k | Bo led from turn 3 and took Cal's home on turn 18. Their pact with Ada had a stake of 1 and Infamy 0, so breaking it on turn 23 cost almost nothing, and they attacked the turn after with 173. Ada reached 237 of 260 Insight and the 90% alert one turn before losing their home to Bo. On the last turn Cal sent 70 at their old home, which would have stopped the outright win, but Bo held it with 8 left. |
 | 8 | 3 | todo | | | | | |
 | 9 | 3 | todo | | | | | |
 | 10 | 3 | todo | | | | | |
