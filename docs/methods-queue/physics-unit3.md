@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:16 UTC
+Claim: 2026-12-23 02:18 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,9 +10,9 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `phys.equilibrium-circular.center-of-mass` | 12 | written |
 | `phys.equilibrium-circular.torque` | 17 | written |
-| `phys.equilibrium-circular.static-equilibrium` | 41 | tutorial |
-| `phys.equilibrium-circular.circular-motion` | 40 | tutorial |
-| `phys.equilibrium-circular.circular-energy` | 15 | todo |
+| `phys.equilibrium-circular.static-equilibrium` | 41 | written |
+| `phys.equilibrium-circular.circular-motion` | 40 | written |
+| `phys.equilibrium-circular.circular-energy` | 17 | tutorial |
 | `phys.gravity.gravitation` | 15 | todo |
 | `phys.gravity.gravitational-field` | 15 | todo |
 | `phys.gravity.gravitational-work` | 15 | todo |
@@ -41,3 +41,4 @@ Then, once every skill above is written or skipped:
 - `phys.equilibrium-circular.static-equilibrium` (`three-lines-one-point`, `rough-wall-and-rough-floor`, `two-fingers-under-a-ruler`): a proof that three forces meet at a point, friction at both ends of a ladder, and a known demonstration. The syllabus names none of them. Decide whether to keep them.
 - The answer checker has no unit for tonnes, so those answers are asked for "in tonnes" and typed as numbers. Decide whether to add it.
 - `phys.equilibrium-circular.circular-motion` (`banked-and-rough`, `ball-in-a-funnel`, `whirling-rope`): friction on a banked curve, a ball inside a cone, and the tension inside a heavy rope, each worked out from the forces. The syllabus names none of them. Decide whether to keep them.
+- `phys.equilibrium-circular.circular-energy` (`sliding-off-a-dome`, `string-goes-slack`): the net force toward the center at a point that is neither the top, the bottom nor level with the center, which needs a component of the weight. Decide whether to keep them.
