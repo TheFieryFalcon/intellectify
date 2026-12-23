@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 07:07 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -32,7 +32,7 @@ Then, once every skill above is written or skipped:
 | Gravity and motion: Section Challenge | written |
 | Special relativity: section quiz | written |
 | Special relativity: Section Challenge | written |
-| Unit 3 quiz | todo |
+| Unit 3 quiz | written |
 
 ## Needs the Owner
 
