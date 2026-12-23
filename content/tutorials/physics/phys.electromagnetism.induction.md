@@ -76,7 +76,7 @@ Power formulas such as $P = V_\text{rms}I_\text{rms}$ give the average power. Th
 
 ## Method
 
-1. For an average emf, find the flux at the start and at the end, then $\Delta\Phi$. If a coil is turned over, the flux goes from $BA$ to $-BA$, so the change is $2BA$.
+1. For an average emf, find the flux at the start and at the end, with the area in m² (1 cm² = $10^{-4}$ m²), then $\Delta\Phi$. If a coil is turned over, the flux goes from $BA$ to $-BA$, so the change is $2BA$.
 2. Use $\varepsilon = N\dfrac{\Delta\Phi}{\Delta t}$ for its size.
 3. For a generator, use $\varepsilon_\text{max} = 2\pi NBAf$, with $f$ in turns per second.
 4. Divide a peak value by $\sqrt{2}$ to get the rms value. Use rms values for power.
@@ -105,5 +105,4 @@ Find the average emf of the same generator while the coil turns from the positio
 ## Watch out
 - A large flux doesn't mean a large emf. Only the *rate of change* counts.
 - When a coil is turned over, the change of flux is $2BA$, not zero.
-- Areas in cm² have to be multiplied by $10^{-4}$ to get m².
 - Use rms values, not peak values, for the power.
