@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:37 UTC
+Claim: 2026-12-23 10:42 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -19,8 +19,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.lenzs-law` | 25 | written |
 | `phys.electromagnetism.transformers` | 25 | written |
 | `phys.particles.charged-particles` | 40 | written |
-| `phys.particles.relativistic-momentum` | 15 | todo |
-| `phys.particles.relativistic-energy` | 25 | todo |
+| `phys.particles.relativistic-momentum` | 15 | written |
+| `phys.particles.relativistic-energy` | 25 | written |
 | `phys.quantum.light-waves` | 15 | todo |
 | `phys.quantum.photons` | 25 | todo |
 | `phys.quantum.photoelectric` | 40 | todo |
@@ -64,3 +64,7 @@ Then, once every skill above is written or skipped:
 - `phys.particles.charged-particles`: the tutorial covers the linear accelerator, the cyclotron and the synchrotron. Confirm that all three belong in the course.
 - `phys.particles.relativistic-momentum` (`push-until-it-is-fast`, `when-the-cyclotron-falls-behind`, `deflecting-a-very-fast-electron`): a constant force at high speed, the time for one turn at high speed, and the deflection found from the two components of the momentum. The syllabus names none of them. Decide whether to keep them.
 - `phys.particles.relativistic-energy` (`hot-gas-in-a-box`, `mass-of-two-flashes`, `why-accelerators-collide-two-beams`, `pion-at-rest-decays`, `two-flashes-from-a-moving-particle`): the mass of a system, and energy and momentum together in collisions and decays. The syllabus gives the formulas but not these uses. Decide whether to keep them.
+- `phys.quantum.light-waves`: the tutorial covers two slits with the path difference only, and says in words how the distance between bands changes. The formula λL/d is left for a proof (`formula-for-the-bands`). Decide whether to teach it.
+- `phys.quantum.light-waves` (`film-over-one-slit`, `third-filter-lets-light-through`, `two-lamps-no-pattern`): a film over a slit, the component rule for filters, given in the question, and why two lamps make no bands. The syllabus names none of them. Decide whether to keep them.
+- `phys.quantum.photons`: black body curves are taught in words, without a formula for the peak or the power. Confirm.
+- `phys.quantum.photons` (`push-of-a-laser-beam`, `sail-driven-by-sunlight`, `stopping-an-atom-with-light`, `dust-that-the-sun-pushes-away`, `photon-with-a-little-less-energy`, `molecules-that-stop-vibrating`): the force of light, recoil and quantized vibrations, worked out from the course. The syllabus names none of them. Decide whether to keep them.
