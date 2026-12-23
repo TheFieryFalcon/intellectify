@@ -1,0 +1,498 @@
+# Section Challenge: Electrical forces and energy (2.3). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: phys.electricity.ch.shower-without-a-tank
+  title: "Hot Water Without a Tank"
+  pool: challenge
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.energy.heat-capacity] }
+  subsection: "Energy used over time"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580, synthesis: 1570 }
+  requiresCalculator: true
+  stem: |
+    An electric shower heats the water while it flows past a wire. The wire is connected to a 240 V supply and carries a current of 40.0 A. All of the energy goes to the water, which enters at 18.0 °C.
+  parts:
+    - id: a
+      prompt: The water leaves at 40.0 °C. Calculate the mass of water that flows through the shower in each minute.
+      rating: 1570
+      answer: { type: numeric, key: '6.263593', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: At a time of heavy use, the supply falls to 216 V. The resistance of the wire and the flow of water don't change. Calculate the temperature at which the water leaves now.
+      rating: 1580
+      answer: { type: numeric, key: '35.82', sigFigs: 3, unit: °C, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** The power is $P = VI = 240 \times 40.0 = 9600$ W, so in one minute the water receives $9600 \times 60 = 5.76 \times 10^5$ J:
+
+    $$m = \frac{Q}{c\Delta T} = \frac{5.76 \times 10^5}{4180 \times 22.0} = 6.26\ \text{kg}$$
+
+    **(b)** The resistance is constant, so by $P = \dfrac{V^2}{R}$ the power falls by a factor of $\left(\dfrac{216}{240}\right)^2 = 0.810$.
+
+    The same mass of water flows in each minute, so its rise in temperature falls by the same factor:
+
+    $$\Delta T = 0.810 \times 22.0 = 17.8\ \text{°C}, \qquad T = 18.0 + 17.8 = 35.8\ \text{°C}$$
+
+    A supply that is only 10% lower makes the shower uncomfortably cool.
+  verify: |
+    def answers(**k):
+        R = Rational(240)/40
+        flow = Rational(240)**2/R*60/(4180*22)
+        return {"a": flow, "b": 18 + Rational(216)**2/R*60/(4180*flow)}
+
+- id: phys.electricity.ch.shock-from-an-eel
+  title: "How an Electric Eel Protects Itself"
+  pool: challenge
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Compound circuits"
+  rating: 1630
+  responseSkills: { calculation: 1610, reasoning: 1630 }
+  requiresCalculator: true
+  stem: |
+    An electric eel has thousands of special cells. Each acts like a tiny battery of 0.150 V with a resistance of 0.250 Ω in series with it. They are arranged in 140 rows. Each row has 5000 cells in series, and the rows are in parallel with each other. When the eel attacks, the current flows from its head through the water to its tail. The water has a resistance of 800 Ω.
+  parts:
+    - id: a
+      prompt: Calculate the current in the water.
+      rating: 1620
+      answer: { type: numeric, key: '0.9271523', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the current in each row of cells.
+      rating: 1630
+      answer: { type: numeric, key: '6.622517\times 10^{-3}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** In one row, the 5000 cells are in series, so both their potential differences and their resistances add up:
+
+    $$V = 5000 \times 0.150 = 750\ \text{V}, \qquad R = 5000 \times 0.250 = 1250\ \Omega$$
+
+    The 140 equal rows are in parallel. The potential difference is still 750 V, and the resistance of all the rows together is
+
+    $$\frac{1250}{140} = 8.93\ \Omega.$$
+
+    The water is in series with this:
+
+    $$I = \frac{750}{8.93 + 800} = 0.927\ \text{A}$$
+
+    **(b)** This current is shared equally by the 140 rows:
+
+    $$\frac{0.927}{140} = 6.62 \times 10^{-3}\ \text{A}$$
+
+    A current of almost 1 A stuns a fish in the water. But through each part of the eel's own body, only a few milliamperes flow, and this doesn't harm it.
+  verify: |
+    def answers(**k):
+        i = symbols("i")
+        # One row carries i, the water carries 140 i.
+        row = solve(5000*Rational("0.15") - 5000*Rational("0.25")*i - 800*140*i, i)[0]
+        return {"a": 140*row, "b": row}
+
+- id: phys.electricity.ch.resistor-that-ignores-heat
+  title: "A Resistor That Ignores the Temperature"
+  pool: challenge
+  skills: { primary: phys.electricity.resistance, secondary: [phys.electricity.circuits] }
+  subsection: "Non-ohmic conductors"
+  rating: 1670
+  responseSkills: { calculation: 1650, reasoning: 1670, synthesis: 1660 }
+  requiresCalculator: true
+  stem: |
+    For each degree above 20 °C, the resistance of a metal wire increases by 0.390% of its value at 20 °C, and the resistance of a piece of carbon decreases by 0.0500% of its value at 20 °C. An engineer connects a metal wire and a piece of carbon in series. The pair should have a resistance of 1000 Ω at every temperature. Calculate the resistance that the metal wire needs at 20 °C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '113.6364', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    Let the resistances at 20 °C be $M$ for the metal and $C$ for the carbon. In series they add up:
+
+    $$M + C = 1000$$
+
+    When the temperature rises by one degree, the metal gains $0.00390M$ and the carbon loses $0.000500C$. The total stays the same if these are equal:
+
+    $$0.00390M = 0.000500C, \qquad C = 7.80M$$
+
+    Together:
+
+    $$M + 7.80M = 1000, \qquad M = \frac{1000}{8.80} = 114\ \Omega$$
+
+    The carbon has the other 886 Ω. Both changes are proportional to the rise in temperature, so they cancel at every temperature, not only for the first degree.
+  verify: |
+    def answers(**k):
+        M, C, T = symbols("M C T")
+        total = M*(1 + Rational("0.0039")*T) + C*(1 - Rational("0.0005")*T)
+        sol = solve([expand(total).coeff(T, 1), total.subs(T, 0) - 1000], [M, C])
+        return {"a": sol[M]}
+
+- id: phys.electricity.ch.carrying-charge-away
+  title: "Carrying Charge Away With a Small Ball"
+  pool: challenge
+  skills: { primary: phys.electricity.charge-current, secondary: [phys.nuclear.half-life] }
+  subsection: "Conservation of charge"
+  rating: 1730
+  responseSkills: { calculation: 1710, reasoning: 1730, synthesis: 1720 }
+  requiresCalculator: true
+  stem: |
+    A large metal ball on an insulating stand has a charge of +50.0 nC. A small, neutral metal ball on an insulating handle touches it. After this, the small ball has 20.0% of the total charge of the two. It is taken away, connected to the ground so that it loses all of its charge, and then touches the large ball again. This is repeated many times, and the small ball always takes the same percentage.
+  parts:
+    - id: a
+      prompt: Calculate the charge of the large ball after the small ball has touched it 10 times.
+      rating: 1680
+      answer: { type: numeric, key: '5.368709\times 10^{-9}', sigFigs: 3, unit: C, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Find the number of touches after which the large ball first has less than 1.00% of its charge.
+      rating: 1690
+      answer: { type: numeric, key: '21' }
+    - id: c
+      prompt: Now the large ball starts neutral, and before every touch a machine gives the *small* ball a charge of +10.0 nC. The two share their total charge in the same way as before. Toward which value does the charge of the large ball rise after very many touches?
+      rating: 1730
+      answer: { type: numeric, key: '40', sigFigs: 3, unit: nC, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** Charge is conserved, so after each touch the large ball keeps 80.0% of the charge it had:
+
+    $$50.0 \times 0.800^{10} = 5.37\ \text{nC}$$
+
+    **(b)** Find where $0.800^n$ falls below 0.0100. A calculator gives $0.800^{20} = 0.0115$ and $0.800^{21} = 0.0092$, so **21** touches are needed. This is like radioactive decay: every step removes the same fraction of what is left, so the charge never quite reaches zero.
+
+    **(c)** Now the small ball brings 10.0 nC each time. If the large ball has a charge $Q$ before a touch, it has $0.800(Q + 10.0)$ after it, in nC. The charge rises as long as this is more than $Q$. It stops rising when the two are equal:
+
+    $$Q = 0.800(Q + 10.0), \qquad 0.200Q = 8.00, \qquad Q = 40.0\ \text{nC}$$
+
+    At this value, the small ball leaves with 20.0% of 50.0 nC, which is 10.0 nC. It takes away exactly what it brought.
+  verify: |
+    def answers(**k):
+        keep = Rational(4, 5)
+        n = 1
+        while keep**n >= Rational(1, 100):
+            n += 1
+        Q = symbols("Q")
+        return {"a": 50*keep**10*Rational(1, 10**9), "b": n, "c": solve(Q - keep*(Q + 10), Q)[0]}
+
+- id: phys.electricity.ch.three-buttons-one-wire
+  title: "Three Buttons on One Wire"
+  pool: challenge
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Changing a circuit"
+  rating: 1750
+  responseSkills: { calculation: 1730, reasoning: 1750 }
+  requiresCalculator: true
+  stem: |
+    A car radio reads three buttons on the steering wheel through a single wire. A 1.00 kΩ resistor connects the wire to the positive terminal of a 5.00 V supply. Button P connects the wire to the negative terminal through a 1.00 kΩ resistor, button Q through 2.00 kΩ, and button R through 4.00 kΩ. The buttons can be pressed in any combination. The radio measures the potential difference between the wire and the negative terminal.
+  parts:
+    - id: a
+      prompt: Calculate the reading when only Q is pressed.
+      rating: 1600
+      answer: { type: numeric, key: '3.333333', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: The reading is 2.22 V. Which buttons are pressed?
+      rating: 1720
+      options:
+        - { id: p, text: 'P only' }
+        - { id: pq, text: 'P and Q' }
+        - { id: pr, text: 'P and R' }
+        - { id: qr, text: 'Q and R' }
+        - { id: pqr, text: 'P, Q and R' }
+      answer: { type: mcq, key: pr }
+    - id: c
+      prompt: A cheaper radio has resistors of 1.00 kΩ, 2.00 kΩ and 2.00 kΩ for P, Q and R. Which problem does it have?
+      rating: 1750
+      options:
+        - { id: same, text: 'It can''t tell P alone from Q and R together' }
+        - { id: none, text: 'It can''t tell whether any button is pressed' }
+        - { id: all, text: 'It can''t tell P and Q together from all three' }
+        - { id: ok, text: 'It has no problem' }
+      answer: { type: mcq, key: same }
+  solution: |
+    Pressed buttons put their resistors in parallel between the wire and the negative terminal. This group is in series with the 1.00 kΩ resistor at the top.
+
+    **(a)** With Q only, the 5.00 V is shared between 1.00 kΩ and 2.00 kΩ:
+
+    $$V = \frac{2.00}{3.00} \times 5.00 = 3.33\ \text{V}$$
+
+    **(b)** The top resistor has $5.00 - 2.22 = 2.78$ V across it, so the current is $\dfrac{2.78}{1000} = 2.78$ mA. The resistance of the group is
+
+    $$R = \frac{2.22}{2.78 \times 10^{-3}} = 800\ \Omega, \qquad \frac{1}{R} = \frac{1.25}{1.00\ \text{k}\Omega}.$$
+
+    The buttons add $\dfrac{1}{R}$ values of 1, $\frac{1}{2}$ and $\frac{1}{4}$, for each kΩ. The sum 1.25 is $1 + \frac{1}{4}$, so **P and R** are pressed.
+
+    **(c)** Now Q and R add $\frac{1}{2} + \frac{1}{2} = 1$, which is the same as **P alone**. The radio gets the same reading for both.
+
+    With 1, $\frac{1}{2}$ and $\frac{1}{4}$, this can't happen: the eight combinations give the eight different sums 0, $\frac{1}{4}$, $\frac{1}{2}$, …, $1\frac{3}{4}$.
+  verify: |
+    def answers(**k):
+        from itertools import combinations
+        def reading(rs):
+            g = sum(1/Rational(r) for r in rs)
+            return 5/(1 + g)
+        ohms = {"p": 1, "q": 2, "r": 4}
+        combos = ["".join(c) for n in (1, 2, 3) for c in combinations("pqr", n)]
+        near = min(combos, key=lambda c: abs(reading([ohms[x] for x in c]) - Rational("2.22")))
+        cheap = "same" if reading([1]) == reading([2, 2]) else "ok"
+        return {"a": reading([2]), "b": near, "c": cheap}
+
+- id: phys.electricity.ch.engine-of-ions
+  title: "An Engine That Throws Out Ions"
+  pool: challenge
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.electricity.charge-current, phys.motion.impulse] }
+  subsection: "Energy per unit charge"
+  rating: 1770
+  responseSkills: { calculation: 1750, reasoning: 1770, synthesis: 1770 }
+  requiresCalculator: true
+  stem: |
+    The engine of a spacecraft takes one electron from each atom of a gas and lets the ions cross a potential difference of 1.20 kV in a vacuum. They start almost from rest and leave the engine as a beam with a current of 1.76 A. Each ion has a mass of $2.18 \times 10^{-25}$ kg.
+  parts:
+    - id: a
+      prompt: Calculate the speed at which the ions leave the engine.
+      rating: 1700
+      answer: { type: numeric, key: '4.196985\times 10^{4}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the force that the ions exert on the spacecraft.
+      rating: 1770
+      answer: { type: numeric, key: '0.1006437', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** Each ion has a charge of $+e$, and its electrical potential energy becomes kinetic energy:
+
+    $$Vq = 1200 \times 1.60 \times 10^{-19} = 1.92 \times 10^{-16}\ \text{J} = \tfrac{1}{2}mv^2$$
+
+    $$v = \sqrt{\frac{2 \times 1.92 \times 10^{-16}}{2.18 \times 10^{-25}}} = 4.20 \times 10^4\ \text{m s}^{-1}$$
+
+    **(b)** The number of ions that leave in every second is
+
+    $$\frac{I}{e} = \frac{1.76}{1.60 \times 10^{-19}} = 1.10 \times 10^{19}.$$
+
+    The force is the momentum given to them in each second:
+
+    $$F = \frac{\Delta p}{t} = 1.10 \times 10^{19} \times 2.18 \times 10^{-25} \times 4.197 \times 10^4 = 0.101\ \text{N}$$
+
+    By Newton's third law, the ions push the spacecraft with an equal force in the opposite direction. This is only about the weight of a sheet of cardboard. But the engine uses very little gas, so it can run for months and reach a very high speed.
+  verify: |
+    def answers(**k):
+        ten = Rational(10)
+        e, m = Rational("1.6")*ten**-19, Rational("2.18")*ten**-25
+        v = symbols("v", positive=True)
+        u = solve(m*v**2/2 - 1200*e, v)[0]
+        return {"a": N(u, 15), "b": N(Rational("1.76")/e*m*u, 15)}
+
+- id: phys.electricity.ch.cutting-a-heating-wire
+  title: "Cutting a Wire to Get More Heat"
+  pool: challenge
+  skills: { primary: phys.electricity.electrical-power, secondary: [phys.electricity.circuits, phys.electricity.resistance] }
+  subsection: "Power from V and I"
+  rating: 1790
+  responseSkills: { calculation: 1760, reasoning: 1790, synthesis: 1780 }
+  requiresCalculator: true
+  stem: |
+    A heating wire 1.00 m long has a power of 1.00 kW when it is connected to a certain supply. The wire is cut into two pieces, and both are connected in parallel to the same supply. The resistance of a piece is proportional to its length and doesn't depend on the temperature.
+  parts:
+    - id: a
+      prompt: Calculate the length of the shorter piece if the total power is now 6.25 kW.
+      rating: 1780
+      answer: { type: numeric, key: '0.2', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the smallest total power that can be reached by cutting the wire in this way.
+      rating: 1790
+      answer: { type: numeric, key: '4', sigFigs: 3, unit: kW, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Let the wire have a resistance $R$, so $\dfrac{V^2}{R} = 1.00$ kW. A piece of length $x$, in meters, has a resistance $xR$. Its power is
+
+    $$\frac{V^2}{xR} = \frac{1.00}{x}\ \text{kW}.$$
+
+    The other piece has a power of $\dfrac{1.00}{1 - x}$ kW. The total, in kW, is
+
+    $$P = \frac{1}{x} + \frac{1}{1 - x} = \frac{1}{x(1 - x)}.$$
+
+    **(a)**
+
+    $$x(1 - x) = \frac{1}{6.25} = 0.160$$
+
+    $$x^2 - x + 0.160 = 0, \qquad x = 0.200 \ \text{or} \ 0.800$$
+
+    These are the two pieces. The shorter one is **0.200 m** long, and it gives 5.00 kW of the total.
+
+    **(b)** The power is smallest when $x(1 - x)$ is largest. This is a parabola with zeros at 0 and 1, so its highest point is at $x = 0.500$, where it is 0.250:
+
+    $$P = \frac{1}{0.250} = 4.00\ \text{kW}$$
+
+    So any cut gives at least four times the power. A very short piece would have a huge power and melt.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        P = 1/x + 1/(1 - x)
+        mid = solve(diff(P, x), x)[0]
+        return {"a": min(solve(P - Rational("6.25"), x)), "b": P.subs(x, mid)}
+
+- id: phys.electricity.ch.two-real-batteries
+  title: "Two Batteries: One After the Other, or Side by Side?"
+  pool: challenge
+  skills: { primary: phys.electricity.circuits }
+  subsection: "Series circuits"
+  rating: 1820
+  responseSkills: { reasoning: 1820, proof: 1810, precision: 1780 }
+  stem: |
+    A battery behaves like a perfect battery of potential difference $V$ with a resistance $r$ in series. Two identical batteries like this are available for driving a current through a lamp of resistance $R$. They can be connected in series with each other, or in parallel with each other. In parallel, both positive terminals are joined, and both negative terminals are joined.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that the series connection gives the larger current in the lamp if $R > r$, and the parallel connection if $R < r$.
+      rubric:
+        criteria:
+          - { id: series, description: "Finds the current for the series connection: 2V/(R + 2r)", points: 1, dimension: reasoning }
+          - { id: share, description: "For the parallel connection, uses that each battery supplies half of the current, by symmetry (or that the resistances r are in parallel)", points: 1, dimension: reasoning }
+          - { id: parallel, description: "Finds the current for the parallel connection: V/(R + r/2) = 2V/(2R + r)", points: 1, dimension: precision }
+          - { id: compare, description: "Compares the two by comparing the denominators, since both have the same numerator", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that R + 2r < 2R + r exactly when r < R, and concludes for both cases", points: 1, dimension: proof }
+  solution: |
+    **Series.** Each coulomb gains $V$ joules in each battery, so $2V$ in total. The resistances $r$, $r$ and $R$ are all in series:
+
+    $$I_\text{s} = \frac{2V}{R + 2r}$$
+
+    **Parallel.** Let the current in the lamp be $I_\text{p}$. The batteries are identical, so each supplies half of it. Follow one coulomb through *one* of the batteries and the lamp. It gains $V$ joules, gives up $\frac{1}{2}I_\text{p}r$ in the battery and $I_\text{p}R$ in the lamp:
+
+    $$V = \tfrac{1}{2}I_\text{p}r + I_\text{p}R, \qquad I_\text{p} = \frac{V}{R + \frac{1}{2}r} = \frac{2V}{2R + r}$$
+
+    **Comparison.** Both fractions have the same numerator, so the larger current is the one with the smaller denominator. The difference of the denominators is
+
+    $$(2R + r) - (R + 2r) = R - r.$$
+
+    - If $R > r$, this is positive. The series connection has the smaller denominator, so it gives the **larger current**.
+    - If $R < r$, this is negative, so the **parallel connection** gives the larger current.
+
+    If $R = r$, both give the same current. For most lamps, $R$ is much larger than $r$, so a flashlight has its batteries in series.
+
+- id: phys.electricity.ch.ladder-that-ends-itself
+  title: "A Ladder That Doesn't Notice Its Length"
+  pool: challenge
+  skills: { primary: phys.electricity.circuits, secondary: [phys.electricity.potential-difference] }
+  subsection: "Compound circuits"
+  rating: 1870
+  responseSkills: { calculation: 1840, reasoning: 1870, synthesis: 1860 }
+  requiresCalculator: true
+  stem: |
+    One section of a ladder consists of a 10.0 Ω resistor along the top and a 60.0 Ω resistor that connects its far end to the bottom wire. Several sections are joined one after another, and the last one ends in a resistor X between the top and the bottom wire. The diagram shows two sections.
+
+    ```diagram
+    view: [-1.4, 12.4, -0.9, 4.6]
+    width: 480
+    alt: From terminal P, a 10.0 ohm resistor leads along the top. A 60.0 ohm resistor connects its far end to the bottom wire. A second 10.0 ohm resistor continues along the top, followed by a second 60.0 ohm resistor down to the bottom wire. A resistor X between the top and the bottom wire ends the ladder. The bottom wire leads back to terminal Q.
+    draw:
+      - { type: point, at: [0, 3] }
+      - { type: text, at: [0, 3.15], text: '\text{P}', pos: n }
+      - { type: segment, from: [0, 3], to: [1.4, 3] }
+      - { type: polygon, points: [[1.4, 3.24], [2.6, 3.24], [2.6, 2.76], [1.4, 2.76]] }
+      - { type: text, at: [2, 3.42], text: '10.0\ \Omega', pos: n }
+      - { type: point, at: [4, 3] }
+      - { type: segment, from: [2.6, 3], to: [5.4, 3] }
+      - { type: polygon, points: [[5.4, 3.24], [6.6, 3.24], [6.6, 2.76], [5.4, 2.76]] }
+      - { type: text, at: [6, 3.42], text: '10.0\ \Omega', pos: n }
+      - { type: point, at: [8, 3] }
+      - { type: segment, from: [6.6, 3], to: [11, 3] }
+      - { type: point, at: [0, 0] }
+      - { type: text, at: [0, 0.15], text: '\text{Q}', pos: n }
+      - { type: point, at: [4, 0] }
+      - { type: point, at: [8, 0] }
+      - { type: segment, from: [0, 0], to: [11, 0] }
+      - { type: segment, from: [4, 3], to: [4, 2.1] }
+      - { type: polygon, points: [[4.24, 2.1], [4.24, 0.9], [3.76, 0.9], [3.76, 2.1]] }
+      - { type: text, at: [4.42, 1.5], text: '60.0\ \Omega', pos: e }
+      - { type: segment, from: [4, 0.9], to: [4, 0] }
+      - { type: segment, from: [8, 3], to: [8, 2.1] }
+      - { type: polygon, points: [[8.24, 2.1], [8.24, 0.9], [7.76, 0.9], [7.76, 2.1]] }
+      - { type: text, at: [8.42, 1.5], text: '60.0\ \Omega', pos: e }
+      - { type: segment, from: [8, 0.9], to: [8, 0] }
+      - { type: segment, from: [11, 3], to: [11, 2.1] }
+      - { type: polygon, points: [[11.24, 2.1], [11.24, 0.9], [10.76, 0.9], [10.76, 2.1]] }
+      - { type: text, at: [11.42, 1.5], text: '\text{X}', pos: e }
+      - { type: segment, from: [11, 0.9], to: [11, 0] }
+    ```
+  parts:
+    - id: a
+      prompt: Find the resistance of X for which the resistance between P and Q is the same for any number of sections.
+      rating: 1850
+      answer: { type: numeric, key: '30', sigFigs: 3, unit: Ω, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: A ladder with this X has four sections, and there are 120 V between P and Q. Calculate the potential difference across X.
+      rating: 1870
+      answer: { type: numeric, key: '23.70370', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** The resistance must not change when a section is added. So one section that ends in X must have the same resistance as X alone. In one section, X is in parallel with 60.0 Ω, and this pair is in series with 10.0 Ω:
+
+    $$10.0 + \frac{60.0X}{60.0 + X} = X$$
+
+    Multiply by $60.0 + X$:
+
+    $$10.0(60.0 + X) + 60.0X = X(60.0 + X)$$
+
+    $$X^2 - 10.0X - 600 = 0, \qquad (X - 30.0)(X + 20.0) = 0$$
+
+    A resistance is positive, so $X = 30.0\ \Omega$.
+
+    Then the last section together with X acts like a single 30.0 Ω resistor. This ends the section before it in exactly the same way, and so on, back to P and Q. So any number of sections gives 30.0 Ω.
+
+    **(b)** At every section, what follows after the 10.0 Ω resistor is 60.0 Ω in parallel with 30.0 Ω, which is 20.0 Ω. So the potential difference is shared in the ratio 10.0 to 20.0, and $\frac{2}{3}$ of it is passed on to the next section:
+
+    $$120 \times \left(\tfrac{2}{3}\right)^4 = 23.7\ \text{V}$$
+
+    Engineers use ladders like this to make a signal weaker in equal steps: every section multiplies it by the same number.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        add = lambda r: 10 + 60*r/(60 + r)
+        X = solve(add(x) - x, x)[0]
+        assert add(add(add(X))) == X
+        # Work through the four sections from the battery's side.
+        v = Rational(120)
+        for left in (3, 2, 1, 0):
+            r = X
+            for _ in range(left):
+                r = add(r)
+            pair = 60*r/(60 + r)
+            v = v*pair/(10 + pair)
+        return {"a": X, "b": v}
+
+- id: phys.electricity.ch.current-that-wastes-least
+  title: "The Current Finds the Way With the Least Heat"
+  pool: challenge
+  skills: { primary: phys.electricity.circuits, secondary: [phys.electricity.electrical-power, phys.electricity.charge-current] }
+  subsection: "Power in a component"
+  rating: 1920
+  responseSkills: { reasoning: 1920, calculation: 1860, proof: 1910, synthesis: 1910 }
+  requiresCalculator: true
+  stem: |
+    A current $I$ divides between two resistors in parallel, $R_1$ and $R_2$, and joins again after them. Imagine that the current could divide in any way at all, as long as charge is conserved. For every division, the two resistors would produce a certain total amount of heat in each second, given by $I^2R$ for each one.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that the real division, in which both resistors have the same potential difference across them, produces less heat than every other division.
+      rating: 1920
+      rubric:
+        criteria:
+          - { id: general, description: "Describes any other division with a single quantity, using conservation of charge: I₁ + d in one resistor and I₂ − d in the other, where I₁ and I₂ are the real currents", points: 1, dimension: reasoning }
+          - { id: power, description: "Writes the total power for this division and expands it", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Uses the equal potential differences, I₁R₁ = I₂R₂, to remove the terms with d to the first power", points: 1, dimension: synthesis }
+          - { id: rest, description: "Reaches real power plus d²(R₁ + R₂) (or completes the square in another way)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes: this extra term is positive for every d except 0, so the real division gives the least heat", points: 1, dimension: proof }
+    - id: b
+      prompt: A current of 3.00 A enters a 10.0 Ω and a 20.0 Ω resistor in parallel. A machine forces the current to divide in another way, so that 6.75 W more than the least possible power becomes heat. Calculate the larger of the two possible currents in the 10.0 Ω resistor.
+      rating: 1880
+      answer: { type: numeric, key: '2.474342', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** Let the real currents be $I_1$ and $I_2$, with $I_1 + I_2 = I$. Both resistors have the same potential difference, so
+
+    $$I_1R_1 = I_2R_2.$$
+
+    Take any other division. Charge is conserved, so whatever is added to one branch is missing from the other. The currents are $I_1 + d$ and $I_2 - d$, where $d$ is not zero. The power is
+
+    $$P = (I_1 + d)^2R_1 + (I_2 - d)^2R_2$$
+
+    $$= I_1^2R_1 + I_2^2R_2 + 2d(I_1R_1 - I_2R_2) + d^2(R_1 + R_2).$$
+
+    The bracket with $2d$ is zero, because the real potential differences are equal. What remains is
+
+    $$P = P_\text{real} + d^2(R_1 + R_2).$$
+
+    The last term is **positive** for every $d$ other than zero. So every other division produces more heat than the real one.
+
+    **(b)** The real currents are in the inverse ratio of the resistances: 2.00 A in the 10.0 Ω resistor and 1.00 A in the 20.0 Ω resistor. From part (a), the extra power is
+
+    $$d^2(10.0 + 20.0) = 6.75, \qquad d^2 = 0.225, \qquad d = \pm 0.474\ \text{A}$$
+
+    The larger current is $2.00 + 0.474 = 2.47$ A.
+
+    For a small $d$, the extra heat is tiny, since it depends on $d^2$. The real division is at the lowest point of a parabola.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        heat = 10*x**2 + 20*(3 - x)**2
+        least = heat.subs(x, solve(diff(heat, x), x)[0])
+        return {"b": N(max(solve(heat - least - Rational("6.75"), x)), 15)}
