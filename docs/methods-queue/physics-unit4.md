@@ -2,15 +2,15 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 07:19 UTC
+Claim: 2026-12-23 07:22 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `phys.electromagnetism.coulombs-law` | 15 | todo |
-| `phys.electromagnetism.electric-fields` | 25 | todo |
-| `phys.electromagnetism.electric-work` | 15 | todo |
+| `phys.electromagnetism.coulombs-law` | 15 | written |
+| `phys.electromagnetism.electric-fields` | 25 | written |
+| `phys.electromagnetism.electric-work` | 15 | written |
 | `phys.electromagnetism.magnetic-fields` | 15 | todo |
 | `phys.electromagnetism.magnetic-force` | 40 | todo |
 | `phys.electromagnetism.motors` | 25 | todo |
@@ -45,3 +45,6 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.coulombs-law` and later skills use ε₀ = 8.85 × 10⁻¹² F m⁻¹, so 1/(4πε₀) = 8.99 × 10⁹, from memory of the SCSA data booklet. Answers allow for 9.00 × 10⁹. Check the value against the current booklet.
 - `phys.electromagnetism.coulombs-law` (`ruler-picks-up-paper`, `charge-from-a-gradient` part b): charge that moves inside a neutral or charged metal object. The syllabus doesn't name it. Decide whether to keep them.
 - `phys.electromagnetism.electric-fields` (`molecule-with-two-ends`, `twice-the-angle`): a polar molecule in a field, and a ball that swings when a field is switched on, with the identities given. The syllabus names neither. Decide whether to keep them.
+- `phys.electromagnetism.electric-work` (`ball-that-never-rests`): a ball that takes on charge from each plate that it touches, explained in the question. Decide whether to keep it.
+- `phys.electromagnetism.magnetic-fields` uses μ₀ = 4π × 10⁻⁷ T m A⁻¹, so μ₀/2π = 2.00 × 10⁻⁷. Answers allow for 1.26 × 10⁻⁶. Check the value against the current SCSA data booklet.
+- `phys.electromagnetism.magnetic-fields` (`needle-under-a-wire`, `two-fields-at-right-angles`, `three-wires-in-a-triangle`): fields that add as vectors in two dimensions. The syllabus gives only the field of one wire. Decide whether to keep them.
