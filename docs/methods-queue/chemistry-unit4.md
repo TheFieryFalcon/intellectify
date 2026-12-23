@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:56 UTC
+Claim: 2026-12-23 07:00 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -18,7 +18,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.organic.addition-polymers` | 13 | written |
 | `chem.organic.condensation-polymers` | 16 | written |
 | `chem.organic.amino-acids` | 17 | written |
-| `chem.organic.proteins` | 15 | todo |
+| `chem.organic.proteins` | 16 | written |
 | `chem.synthesis.reaction-sequences` | 15 | todo |
 | `chem.synthesis.yield` | 40 | todo |
 | `chem.synthesis.industrial-processes` | 25 | todo |
