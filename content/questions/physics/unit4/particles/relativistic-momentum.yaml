@@ -1,0 +1,511 @@
+# Relativistic momentum and the speed limit (4.2.2). Energy comes in relativistic-energy (4.2.3 to 4.2.5).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.particles.relativistic-momentum.momentum-of-a-fast-proton
+  title: "Momentum of a Fast Particle"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Momentum at high speed"
+  rating: 1190
+  responseSkills: { calculation: 1190 }
+  requiresCalculator: true
+  variants:
+    - { x: 'A proton', b: '0.700', s: '0.7141', m: '1.67 \times 10^{-27}', key: '4.910782 \times 10^{-19}', ans: '4.91 \times 10^{-19}' }
+    - { x: 'An electron', b: '0.920', s: '0.3919', m: '9.11 \times 10^{-31}', key: '6.415520 \times 10^{-22}', ans: '6.42 \times 10^{-22}' }
+    - { x: 'A proton', b: '0.550', s: '0.8352', m: '1.67 \times 10^{-27}', key: '3.299349 \times 10^{-19}', ans: '3.30 \times 10^{-19}' }
+  stem: |
+    {{x}} moves at ${{b}}c$. Calculate its momentum.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    $$\sqrt{1 - \frac{v^2}{c^2} } = \sqrt{1 - {{b}}^2} = {{s}}$$
+
+    $$p = \frac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } } = \frac{ {{m}} \times {{b}} \times 3.00 \times 10^8}{ {{s}} } = {{ans}}\ \text{kg m s}^{-1}$$
+  verify: |
+    def answers(x, b, **k):
+        m = Rational("1.67e-27") if "proton" in x else Rational("9.11e-31")
+        v = Rational(b)*3*10**8
+        # distance per unit of the particle's own time
+        own = N(sqrt(1 - Rational(b)**2), 25)
+        return {"a": m*v/own}
+
+- id: phys.particles.relativistic-momentum.momentum-close-to-light
+  title: "Momentum Close to the Speed of Light"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "The speed limit"
+  rating: 1130
+  responseSkills: { reasoning: 1130 }
+  stem: |
+    The speed of an electron gets closer and closer to the speed of light $c$. What happens to its momentum?
+  parts:
+    - id: a
+      options:
+        - { id: inf, text: 'It grows without limit' }
+        - { id: mc, text: 'It gets closer and closer to $mc$' }
+        - { id: const, text: 'It stays the same' }
+        - { id: zero, text: 'It gets closer and closer to zero' }
+      answer: { type: mcq, key: 'inf' }
+  solution: |
+    $$p = \frac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } }$$
+
+    As $v$ approaches $c$, the square root approaches 0, while $mv$ approaches $mc$. A fixed amount divided by something that approaches 0 **grows without limit**.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.particles.relativistic-momentum.how-wrong-is-mv
+  title: "How Wrong Is the Simple Formula?"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Momentum at high speed"
+  rating: 1300
+  responseSkills: { calculation: 1300 }
+  requiresCalculator: true
+  variants:
+    - { b: '0.400', s: '0.9165', key: '8.348486', ans: '8.35' }
+    - { b: '0.750', s: '0.6614', key: '33.85622', ans: '33.9' }
+    - { b: '0.300', s: '0.9539', key: '4.606080', ans: '4.61' }
+  stem: |
+    A particle moves at ${{b}}c$. A student calculates its momentum with $p = mv$. Calculate by what percentage the student's result is smaller than the true momentum.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The true momentum is $\dfrac{mv}{\sqrt{1 - v^2/c^2} }$. So the student's result, as a fraction of the true one, is
+
+    $$\frac{mv}{p} = \sqrt{1 - \frac{v^2}{c^2} } = \sqrt{1 - {{b}}^2} = {{s}}.$$
+
+    It is smaller by $(1 - {{s}}) \times 100\% = {{ans}}\%$.
+  verify: |
+    def answers(b, **k):
+        true = Rational(b)/sqrt(1 - Rational(b)**2)
+        return {"a": N((true - Rational(b))/true*100, 12)}
+
+- id: phys.particles.relativistic-momentum.momentum-of-an-unknown-ion
+  title: "A Heavy Ion at High Speed"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Momentum at high speed"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  requiresCalculator: true
+  variants:
+    - { x: 'gold', m: '3.27', v: '2.70', b: '0.9000', s: '0.4359', key: '2.025512 \times 10^{-16}', ans: '2.03 \times 10^{-16}' }
+    - { x: 'lead', m: '3.44', v: '2.40', b: '0.8000', s: '0.6000', key: '1.376000 \times 10^{-16}', ans: '1.38 \times 10^{-16}' }
+    - { x: 'xenon', m: '2.18', v: '2.85', b: '0.9500', s: '0.3122', key: '1.989752 \times 10^{-16}', ans: '1.99 \times 10^{-16}' }
+  stem: |
+    In a synchrotron, ions of {{x}} move at ${{v}} \times 10^{8}\ \text{m s}^{-1}$. Each has a mass of ${{m}} \times 10^{-25}$ kg. Calculate the momentum of one ion.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg m s^-1, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    $$\frac{v}{c} = \frac{ {{v}} }{3.00} = {{b}} \qquad\text{so}\qquad \sqrt{1 - \frac{v^2}{c^2} } = {{s}}$$
+
+    $$p = \frac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } } = \frac{ {{m}} \times 10^{-25} \times {{v}} \times 10^{8} }{ {{s}} } = {{ans}}\ \text{kg m s}^{-1}$$
+  verify: |
+    def answers(m, v, **k):
+        m, v = Rational(m)/10**25, Rational(v)*10**8
+        # p^2 (1/m^2v^2) = 1/(1 - v^2/c^2)
+        return {"a": N(sqrt((m*v)**2/(1 - v**2/(9*10**16))), 12)}
+
+- id: phys.particles.relativistic-momentum.which-graph-of-momentum
+  title: "Reading a Graph of Momentum"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "The speed limit"
+  rating: 1360
+  responseSkills: { reading: 1350, reasoning: 1360 }
+  stem: |
+    Momentum $p$ is plotted against speed $v$ for a proton, from $v = 0$ to speeds close to $c$. Which describes the graph?
+  parts:
+    - id: a
+      options:
+        - { id: up, text: 'Almost straight at first, then steeper and steeper, closer and closer to the vertical line $v = c$' }
+        - { id: flat, text: 'Almost straight at first, then flatter and flatter, closer and closer to a horizontal line' }
+        - { id: line, text: 'A straight line through the origin that ends at $v = c$' }
+        - { id: cross, text: 'Almost straight at first, then steeper and steeper, crossing the line $v = c$ at a large momentum' }
+      answer: { type: mcq, key: 'up' }
+  solution: |
+    At low speeds, $p \approx mv$, a straight line through the origin with the gradient $m$. As $v$ approaches $c$, the square root in $p = \dfrac{mv}{\sqrt{1 - v^2/c^2} }$ approaches 0, so $p$ grows without limit. The graph becomes **steeper and steeper**. It gets closer to the line $v = c$ but never reaches it.
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.particles.relativistic-momentum.twice-the-newtonian-value
+  title: "When Is the Momentum Twice as Large?"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Speed from momentum"
+  rating: 1420
+  responseSkills: { calculation: 1420 }
+  requiresCalculator: true
+  variants:
+    - { n: '2.00', q: '0.2500', b: '0.8660', key: '2.598076 \times 10^{8}', ans: '2.60 \times 10^{8}' }
+    - { n: '1.25', q: '0.6400', b: '0.6000', key: '1.800000 \times 10^{8}', ans: '1.80 \times 10^{8}' }
+    - { n: '1.60', q: '0.3906', b: '0.7806', key: '2.341874 \times 10^{8}', ans: '2.34 \times 10^{8}' }
+  stem: |
+    At what speed is the momentum of a particle {{n}} times as large as $mv$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    $$\frac{p}{mv} = \frac{1}{\sqrt{1 - \dfrac{v^2}{c^2} } } = {{n}} \qquad\text{so}\qquad 1 - \frac{v^2}{c^2} = \frac{1}{ {{n}}^2} = {{q}}$$
+
+    $$v = c\sqrt{1 - {{q}} } = {{b}}c = {{ans}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(n, **k):
+        x = symbols("x", positive=True)
+        r = [s for s in solve(Rational(n)**2*(1 - x**2) - 1, x) if s > 0]
+        return {"a": N(3*10**8*r[0], 12)}
+
+- id: phys.particles.relativistic-momentum.speed-of-a-beam-electron
+  title: "From Momentum Back to Speed"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Speed from momentum"
+  rating: 1460
+  responseSkills: { calculation: 1460 }
+  requiresCalculator: true
+  variants:
+    - { x: 'An electron', p: '3.10 \times 10^{-22}', m: '9.11 \times 10^{-31}', pc: '1.033 \times 10^{-30}', key: '2.250340 \times 10^{8}', ans: '2.25 \times 10^{8}' }
+    - { x: 'A proton', p: '8.20 \times 10^{-19}', m: '1.67 \times 10^{-27}', pc: '2.733 \times 10^{-27}', key: '2.560000 \times 10^{8}', ans: '2.56 \times 10^{8}' }
+    - { x: 'An electron', p: '1.90 \times 10^{-22}', m: '9.11 \times 10^{-31}', pc: '6.333 \times 10^{-31}', key: '1.712454 \times 10^{8}', ans: '1.71 \times 10^{8}' }
+  stem: |
+    {{x}} in an accelerator has a momentum of ${{p}}\ \text{kg m s}^{-1}$. Calculate its speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Square $p = \dfrac{mv}{\sqrt{1 - v^2/c^2} }$ and solve for $v$:
+
+    $$p^2\left(1 - \frac{v^2}{c^2}\right) = m^2v^2 \qquad\text{so}\qquad v = \frac{p}{\sqrt{m^2 + \dfrac{p^2}{c^2} } }$$
+
+    $$\frac{p}{c} = \frac{ {{p}} }{3.00 \times 10^8} = {{pc}}\ \text{kg}$$
+
+    $$v = \frac{ {{p}} }{\sqrt{({{m}})^2 + ({{pc}})^2} } = {{ans}}\ \text{m s}^{-1}$$
+  verify: |
+    def answers(x, p, **k):
+        m = Rational("1.67e-27") if "proton" in x else Rational("9.11e-31")
+        a, b = p.split(r" \times 10^{")
+        p = Rational(a)*Rational(10)**int(b[:-1])
+        # tan(w) = p/(mc) gives v = c sin(w)
+        return {"a": N(3*10**8*sin(atan(p/(m*3*10**8))), 12)}
+
+- id: phys.particles.relativistic-momentum.field-for-a-ring
+  title: "Holding Fast Protons on a Ring"
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.particles.charged-particles] }
+  subsection: "Momentum at high speed"
+  rating: 1490
+  responseSkills: { calculation: 1480, reasoning: 1470, synthesis: 1480 }
+  requiresCalculator: true
+  variants:
+    - { b: '0.960', r: '18.0', s: '0.2800', p: '1.718 \times 10^{-18}', key: '0.5964286', ans: '0.596' }
+    - { b: '0.900', r: '7.50', s: '0.4359', p: '1.034 \times 10^{-18}', key: '0.8620296', ans: '0.862' }
+    - { b: '0.985', r: '32.0', s: '0.1726', p: '2.860 \times 10^{-18}', key: '0.5585706', ans: '0.559' }
+  stem: |
+    In a synchrotron, protons move at ${{b}}c$ in a circle with a radius of {{r}} m. Calculate the magnetic flux density that is needed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: T, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    For a particle in a magnetic field, $r = \dfrac{p}{qB}$. At this speed, $p$ must be the relativistic momentum:
+
+    $$p = \frac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } } = \frac{1.67 \times 10^{-27} \times {{b}} \times 3.00 \times 10^8}{ {{s}} } = {{p}}\ \text{kg m s}^{-1}$$
+
+    $$B = \frac{p}{qr} = \frac{ {{p}} }{1.60 \times 10^{-19} \times {{r}} } = {{ans}}\ \text{T}$$
+  verify: |
+    def answers(b, r, **k):
+        b = Rational(b)
+        p = Rational("1.67e-27")*3*10**8*tan(asin(b))
+        return {"a": N(p/(Rational("1.6e-19")*Rational(r)), 12)}
+
+- id: phys.particles.relativistic-momentum.no-mass-at-light-speed
+  title: "Why Nothing With Mass Reaches Light Speed"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "The speed limit"
+  rating: 1460
+  responseSkills: { precision: 1430, reasoning: 1460 }
+  stem: |
+    The relativistic momentum of an object is $p = \dfrac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } }$.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Use this formula, and the link between force and momentum, to explain why no object with mass can be accelerated to the speed of light.
+      rubric:
+        criteria:
+          - { id: root, description: "Says that as v approaches c, the square root (the denominator) approaches zero", points: 1, dimension: reasoning }
+          - { id: limit, description: "Says that the momentum therefore grows without limit (approaches infinity)", points: 1, dimension: precision }
+          - { id: force, description: "Says that a net force changes the momentum by F Δt (impulse)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that reaching c would need an infinite impulse, so an infinite force or an infinite time, which isn't possible", points: 1, dimension: reasoning }
+  solution: |
+    As $v$ approaches $c$, the fraction $\dfrac{v^2}{c^2}$ approaches 1. So the square root in the denominator approaches **zero**, while $mv$ in the numerator approaches $mc$. The momentum therefore **grows without limit**.
+
+    To speed the object up, a net force must act on it. The change in momentum is the impulse, $F\,\Delta t = \Delta p$. At the speed of light, the momentum would be infinite. So the impulse would have to be infinite too, which needs an infinite force or a force that acts for an infinite time. Neither is possible, so an object with mass gets closer to $c$ but never reaches it.
+
+- id: phys.particles.relativistic-momentum.ten-percent-faster
+  title: "A Little Faster, Much More Momentum"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Momentum at high speed"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { a: '0.950', b: '0.998', pa: '3.042', pb: '15.79', key: '5.189153', ans: '5.19' }
+    - { a: '0.800', b: '0.980', pa: '1.333', pb: '4.925', key: '3.693514', ans: '3.69' }
+    - { a: '0.900', b: '0.995', pa: '2.065', pb: '9.962', key: '4.825040', ans: '4.83' }
+  stem: |
+    An accelerator increases the speed of electrons from ${{a}}c$ to ${{b}}c$. By what factor does their momentum increase?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.006 }
+  solution: |
+    The mass is the same, so compare $\dfrac{v}{\sqrt{1 - v^2/c^2} }$ at the two speeds, with $v$ as a fraction of $c$:
+
+    $$\text{before:}\quad \frac{ {{a}} }{\sqrt{1 - {{a}}^2} } = {{pa}} \qquad\qquad \text{after:}\quad \frac{ {{b}} }{\sqrt{1 - {{b}}^2} } = {{pb}}$$
+
+    $$\frac{p_2}{p_1} = \frac{ {{pb}} }{ {{pa}} } = {{ans}}$$
+  verify: |
+    def answers(a, b, **k):
+        a, b = Rational(a)**2, Rational(b)**2
+        return {"a": N(sqrt(b*(1 - a)/(a*(1 - b))), 12)}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.particles.relativistic-momentum.push-until-it-is-fast
+  title: "How Long Must the Field Push?"
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.electromagnetism.electric-fields, phys.motion.impulse] }
+  subsection: "The speed limit"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  variants:
+    - { E: '2.50', b: '0.800', F: '4.000 \times 10^{-13}', p: '6.680 \times 10^{-19}', key: '1.670000 \times 10^{-6}', ans: '1.67 \times 10^{-6}', p2: '1.336 \times 10^{-18}', q2: '4.453 \times 10^{-27}', kb: '2.808988 \times 10^{8}', ansb: '2.81 \times 10^{8}' }
+    - { E: '4.00', b: '0.650', F: '6.400 \times 10^{-13}', p: '4.285 \times 10^{-19}', key: '6.695687 \times 10^{-7}', ans: '6.70 \times 10^{-7}', p2: '8.570 \times 10^{-19}', q2: '2.857 \times 10^{-27}', kb: '2.589947 \times 10^{8}', ansb: '2.59 \times 10^{8}' }
+    - { E: '1.80', b: '0.500', F: '2.880 \times 10^{-13}', p: '2.893 \times 10^{-19}', key: '1.004349 \times 10^{-6}', ans: '1.00 \times 10^{-6}', p2: '5.785 \times 10^{-19}', q2: '1.928 \times 10^{-27}', kb: '2.267787 \times 10^{8}', ansb: '2.27 \times 10^{8}' }
+  stem: |
+    A proton starts from rest in a very long, uniform electric field of ${{E}} \times 10^{6}\ \text{V m}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the time that it needs to reach ${{b}}c$.
+      rating: 1560
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.008 }
+    - id: b
+      prompt: Calculate the speed that it has after twice this time.
+      rating: 1570
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    The electrostatic force is constant, $F = qE = 1.60 \times 10^{-19} \times {{E}} \times 10^{6} = {{F}}$ N. The acceleration *isn't* constant at such speeds, so use the impulse.
+
+    **(a)** The momentum at ${{b}}c$ is
+
+    $$p = \frac{1.67 \times 10^{-27} \times {{b}} \times 3.00 \times 10^8}{\sqrt{1 - {{b}}^2} } = {{p}}\ \text{kg m s}^{-1}.$$
+
+    It starts from zero, so $F\,\Delta t = p$:
+
+    $$\Delta t = \frac{ {{p}} }{ {{F}} } = {{ans}}\ \text{s}$$
+
+    **(b)** After twice the time, the *momentum* is twice as large, $p = {{p2}}\ \text{kg m s}^{-1}$. The speed is
+
+    $$v = \frac{p}{\sqrt{m^2 + \dfrac{p^2}{c^2} } } = \frac{ {{p2}} }{\sqrt{(1.67 \times 10^{-27})^2 + ({{q2}})^2} } = {{ansb}}\ \text{m s}^{-1}.$$
+  verify: |
+    def answers(E, b, **k):
+        mc = Rational("1.67e-27")*3*10**8
+        x = tan(asin(Rational(b)))
+        t = mc*x/(Rational("1.6e-19")*Rational(E)*10**6)
+        return {"a": N(t, 12), "b": N(3*10**8*sin(atan(2*x)), 12)}
+
+- id: phys.particles.relativistic-momentum.constant-force-less-acceleration
+  title: "The Same Force, Less and Less Acceleration"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "The speed limit"
+  rating: 1570
+  responseSkills: { clarity: 1530, precision: 1540, reasoning: 1570 }
+  stem: |
+    An electron is accelerated from rest by a constant force. A student draws a graph of its speed against time: a straight line that rises to $c$, and is horizontal from there on, "because nothing is faster than light".
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain what is wrong with this graph, and describe the correct one. Then explain which quantity does give a straight line when it is plotted against time.
+      rubric:
+        criteria:
+          - { id: never, description: "Says that the speed never reaches c, so the graph can't touch the line v = c", points: 1, dimension: reasoning }
+          - { id: early, description: "Says that at low speeds the graph is almost straight, because p ≈ mv there and the acceleration is almost constant", points: 1, dimension: reasoning }
+          - { id: curve, description: "Says that it then becomes flatter and flatter, approaching c, because the same gain in momentum gives a smaller and smaller gain in speed", points: 1, dimension: reasoning }
+          - { id: momentum, description: "Names the relativistic momentum as the quantity with a straight line through the origin, because the change in momentum is F Δt with a constant F", points: 1, dimension: precision }
+          - { id: clear, description: "Keeps speed and momentum apart, and describes the shape of the graph so that it could be drawn", points: 1, dimension: clarity }
+  solution: |
+    **What is wrong.** The student's electron reaches $c$ after a limited time and then stops accelerating, although the force still acts. In fact an electron never reaches $c$, because its momentum would have to be infinite there.
+
+    **The correct graph.** At low speeds, $p \approx mv$. The constant force gives an almost constant acceleration, so the graph starts as an almost **straight line** through the origin. Closer to $c$, the momentum still grows at the same rate, but each increase in momentum needs a smaller and smaller increase in speed. So the graph becomes **flatter and flatter**. It gets closer and closer to the horizontal line $v = c$ but never touches it. There is no corner.
+
+    **The straight line.** The impulse $F\,\Delta t$ is the change in momentum. With a constant force and a start from rest, $p = Ft$. So the **relativistic momentum** plotted against time is a straight line through the origin with the gradient $F$. It goes on without any limit.
+
+- id: phys.particles.relativistic-momentum.arriving-one-after-the-other
+  title: "Same Momentum, Different Arrival"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Speed from momentum"
+  rating: 1640
+  responseSkills: { calculation: 1610, reasoning: 1640 }
+  requiresCalculator: true
+  variants:
+    - { p: '5.30', L: '12.0', pc: '1.767 \times 10^{-27}', v1: '2.180 \times 10^{8}', v2: '2.971 \times 10^{8}', t1: '5.504 \times 10^{-8}', t2: '4.040 \times 10^{-8}', key: '1.464733 \times 10^{-8}', ans: '1.46 \times 10^{-8}' }
+    - { p: '8.00', L: '25.0', pc: '2.667 \times 10^{-27}', v1: '2.543 \times 10^{8}', v2: '2.987 \times 10^{8}', t1: '9.833 \times 10^{-8}', t2: '8.370 \times 10^{-8}', key: '1.463005 \times 10^{-8}', ans: '1.46 \times 10^{-8}' }
+    - { p: '4.00', L: '6.50', pc: '1.333 \times 10^{-27}', v1: '1.872 \times 10^{8}', v2: '2.949 \times 10^{8}', t1: '3.473 \times 10^{-8}', t2: '2.204 \times 10^{-8}', key: '1.268466 \times 10^{-8}', ans: '1.27 \times 10^{-8}' }
+  stem: |
+    A magnet picks out all particles in a beam with the momentum ${{p}} \times 10^{-19}\ \text{kg m s}^{-1}$. Some of them are protons, and some are pions, which have a mass of $2.49 \times 10^{-28}$ kg. They all pass a first detector, and then a second one that is {{L}} m further along the beam. Calculate how much later a proton arrives at the second detector than a pion that passed the first one at the same time.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.015 }
+  solution: |
+    The particles have the same momentum, but different masses and so different speeds:
+
+    $$v = \frac{p}{\sqrt{m^2 + \dfrac{p^2}{c^2} } }, \qquad\text{with}\qquad \frac{p}{c} = {{pc}}\ \text{kg}$$
+
+    $$v_\text{proton} = \frac{ {{p}} \times 10^{-19} }{\sqrt{(1.67 \times 10^{-27})^2 + ({{pc}})^2} } = {{v1}}\ \text{m s}^{-1}$$
+
+    $$v_\text{pion} = \frac{ {{p}} \times 10^{-19} }{\sqrt{(2.49 \times 10^{-28})^2 + ({{pc}})^2} } = {{v2}}\ \text{m s}^{-1}$$
+
+    The times for {{L}} m are ${{t1}}$ s and ${{t2}}$ s, so the proton arrives
+
+    $${{t1}} - {{t2}} = {{ans}}\ \text{s}$$
+
+    later. This is how detectors tell apart particles that a magnet bends in the same way.
+  verify: |
+    def answers(p, L, **k):
+        p, L = Rational(p)/10**19, Rational(L)
+        # t = L/v = (L/c) sqrt(1 + (mc/p)^2)
+        t = lambda m: L/(3*10**8)*sqrt(1 + (m*3*10**8/p)**2)
+        return {"a": N(t(Rational("1.67e-27")) - t(Rational("2.49e-28")), 12)}
+
+- id: phys.particles.relativistic-momentum.when-the-cyclotron-falls-behind
+  title: "Falling Out of Step in a Cyclotron"
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.particles.charged-particles] }
+  subsection: "Momentum at high speed"
+  rating: 1620
+  responseSkills: { calculation: 1590, reasoning: 1620, synthesis: 1610 }
+  requiresCalculator: true
+  variants:
+    - { x: '2.00', f: '1.0200', s: '0.98039', b: '0.1971', key: '5.911692 \times 10^{7}', ans: '5.91 \times 10^{7}' }
+    - { x: '1.00', f: '1.0100', s: '0.99010', b: '0.1404', key: '4.211123 \times 10^{7}', ans: '4.21 \times 10^{7}' }
+    - { x: '3.00', f: '1.0300', s: '0.97087', b: '0.2396', key: '7.187745 \times 10^{7}', ans: '7.19 \times 10^{7}' }
+  stem: |
+    The voltage in a cyclotron has the frequency that is right for slow protons, for which one turn takes $T = \dfrac{2\pi m}{qB}$. Calculate the speed at which one turn of a proton takes {{x}}% longer than this.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    At any speed, the magnetic force makes the radius $r = \dfrac{p}{qB}$, with the relativistic momentum. So one turn takes
+
+    $$T' = \frac{2\pi r}{v} = \frac{2\pi}{qB} \times \frac{p}{v} = \frac{2\pi m}{qB} \times \frac{1}{\sqrt{1 - \dfrac{v^2}{c^2} } }.$$
+
+    The time is longer by the same factor as the momentum is larger than $mv$. This factor must be {{f}}:
+
+    $$\sqrt{1 - \frac{v^2}{c^2} } = \frac{1}{ {{f}} } = {{s}} \qquad\text{so}\qquad v = \sqrt{1 - {{s}}^2}\,c = {{b}}c = {{ans}}\ \text{m s}^{-1}$$
+
+    Beyond such speeds, the protons cross the gap too late, and the voltage no longer speeds them up. This is why a cyclotron can't reach speeds close to $c$.
+  verify: |
+    def answers(x, **k):
+        b = symbols("b", positive=True)
+        f = 1 + Rational(x)/100
+        return {"a": N(3*10**8*[s for s in solve(f**2*(1 - b**2) - 1, b) if s > 0][0], 12)}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.particles.relativistic-momentum.two-fragments-of-a-particle
+  title: "Two Fragments That Fly Apart"
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.motion.momentum] }
+  subsection: "Speed from momentum"
+  rating: 1710
+  responseSkills: { calculation: 1680, reasoning: 1710, synthesis: 1700 }
+  requiresCalculator: true
+  variants:
+    - { n: '3.00', b: '0.400', lhs: '1.309', w: '0.7947', key: '2.384158 \times 10^{8}', ans: '2.38 \times 10^{8}', nw: '1.20' }
+    - { n: '5.00', b: '0.250', lhs: '1.291', w: '0.7906', key: '2.371708 \times 10^{8}', ans: '2.37 \times 10^{8}', nw: '1.25' }
+    - { n: '1.80', b: '0.600', lhs: '1.350', w: '0.8036', key: '2.410672 \times 10^{8}', ans: '2.41 \times 10^{8}', nw: '1.08' }
+  stem: |
+    A particle at rest decays into two particles, X and Y, and nothing else. X has {{n}} times the mass of Y, and moves away at ${{b}}c$. Calculate the speed of Y.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The momentum before the decay is zero. So the two products have opposite momenta of the same size. At these speeds, both must be relativistic. Let Y have the mass $m$ and the speed $wc$:
+
+    $$\frac{ {{n}}m \times {{b}}c}{\sqrt{1 - {{b}}^2} } = \frac{m \times wc}{\sqrt{1 - w^2} }$$
+
+    $m$ and $c$ cancel. The left side is {{lhs}}, so
+
+    $$\frac{w}{\sqrt{1 - w^2} } = {{lhs}} \qquad\text{so}\qquad w^2 = {{lhs}}^2(1 - w^2) \qquad\text{so}\qquad w = \frac{ {{lhs}} }{\sqrt{1 + {{lhs}}^2} } = {{w}}$$
+
+    The speed is ${{w}}c = {{ans}}\ \text{m s}^{-1}$. With $mv$ in place of the relativistic momentum, it would be ${{nw}}c$, faster than light.
+  verify: |
+    def answers(n, b, **k):
+        w = symbols("w", positive=True)
+        left = Rational(n)*Rational(b)
+        r = [s for s in solve(left**2*(1 - w**2) - w**2*(1 - Rational(b)**2), w) if s > 0]
+        return {"a": N(3*10**8*r[0], 12)}
+
+- id: phys.particles.relativistic-momentum.deflecting-a-very-fast-electron
+  title: "Deflecting a Very Fast Electron"
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.particles.charged-particles] }
+  subsection: "Momentum at high speed"
+  rating: 1720
+  responseSkills: { calculation: 1690, reasoning: 1720, synthesis: 1710 }
+  requiresCalculator: true
+  variants:
+    - { b: '0.950', L: '6.00', E: '1.20', px: '8.315 \times 10^{-22}', Lm: '0.0600', t: '2.105 \times 10^{-10}', py: '4.042 \times 10^{-23}', key: '2.783092', ans: '2.78' }
+    - { b: '0.900', L: '4.00', E: '1.50', px: '5.643 \times 10^{-22}', Lm: '0.0400', t: '1.481 \times 10^{-10}', py: '3.556 \times 10^{-23}', key: '3.605380', ans: '3.61' }
+    - { b: '0.980', L: '10.0', E: '1.10', px: '1.346 \times 10^{-21}', Lm: '0.100', t: '3.401 \times 10^{-10}', py: '5.986 \times 10^{-23}', key: '2.546735', ans: '2.55' }
+  stem: |
+    An electron moving at ${{b}}c$ enters the uniform electric field between two parallel plates, at right angles to the field lines. The plates are {{L}} cm long, and the field is ${{E}} \times 10^{6}\ \text{V m}^{-1}$. The deflection is small, so the component of its velocity along the plates hardly changes. Calculate the angle through which the electron has been turned when it leaves the plates.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: '°', tolerance: 0.012 }
+  solution: |
+    $F = ma$ can't be used at this speed. Use momentum: the velocity always points in the direction of the momentum.
+
+    **Along the plates** there is no force, so this component of the momentum stays the same:
+
+    $$p_x = \frac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } } = \frac{9.11 \times 10^{-31} \times {{b}} \times 3.00 \times 10^8}{\sqrt{1 - {{b}}^2} } = {{px}}\ \text{kg m s}^{-1}$$
+
+    **Across the plates,** the electron starts with no momentum. The force $qE$ acts for the time $t = \dfrac{L}{v} = \dfrac{ {{Lm}} }{ {{b}} \times 3.00 \times 10^8} = {{t}}$ s, so
+
+    $$p_y = qEt = 1.60 \times 10^{-19} \times {{E}} \times 10^{6} \times {{t}} = {{py}}\ \text{kg m s}^{-1}.$$
+
+    **The angle:**
+
+    $$\tan\theta = \frac{p_y}{p_x} = \frac{ {{py}} }{ {{px}} } \qquad\text{so}\qquad \theta = {{ans}}°$$
+  verify: |
+    def answers(b, L, E, **k):
+        b, L, E = Rational(b), Rational(L)/100, Rational(E)*10**6
+        # tan = q E L sqrt(1 - b^2)/(m v^2)
+        r = Rational("1.6e-19")*E*L*sqrt(1 - b**2)/(Rational("9.11e-31")*(b*3*10**8)**2)
+        return {"a": N(atan(r)*180/pi, 12)}
+
+- id: phys.particles.relativistic-momentum.faster-with-less-mass
+  title: "The Lighter Particle Wins, but Not by Much"
+  skills: { primary: phys.particles.relativistic-momentum }
+  subsection: "Speed from momentum"
+  rating: 1740
+  responseSkills: { clarity: 1690, proof: 1740, reasoning: 1720 }
+  stem: |
+    Two particles have the same momentum $p$. Their masses are $m_1$ and $m_2$, with $m_1 < m_2$. The relativistic momentum of a particle is $p = \dfrac{mv}{\sqrt{1 - \dfrac{v^2}{c^2} } }$.
+  parts:
+    - id: a
+      marks: 6
+      prompt: Prove that the lighter particle is always faster, and that neither can be as fast as light, however large $p$ is. Then show that the ratio of the two speeds gets closer and closer to 1 as $p$ grows.
+      rubric:
+        criteria:
+          - { id: solve, description: "Solves the formula for the speed in terms of p and m, with correct algebra, such as v = p/√(m² + p²/c²) (1 point for squaring and collecting v², 1 point for the result)", points: 2, dimension: proof }
+          - { id: lighter, description: "Concludes that a smaller mass makes the denominator smaller, so with the same p the speed is larger", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows that v < c for every p, for example because √(m² + p²/c²) > p/c when m > 0", points: 1, dimension: proof }
+          - { id: ratio, description: "Shows that the ratio of the speeds approaches 1, for example because m² becomes negligible compared with p²/c² in both", points: 1, dimension: proof }
+          - { id: clear, description: "Separates the three claims and says where m₁ < m₂ and m > 0 are used", points: 1, dimension: clarity }
+  solution: |
+    **The speed for a given momentum.** Square the formula and collect the terms with $v^2$:
+
+    $$p^2\left(1 - \frac{v^2}{c^2}\right) = m^2v^2 \qquad\text{so}\qquad p^2 = v^2\left(m^2 + \frac{p^2}{c^2}\right)$$
+
+    $$v = \frac{p}{\sqrt{m^2 + \dfrac{p^2}{c^2} } }$$
+
+    **The lighter particle is faster.** Both particles have the same $p$. Since $m_1 < m_2$, the denominator is smaller for the first particle. So its speed is larger.
+
+    **Neither reaches $c$.** For any mass $m > 0$,
+
+    $$\sqrt{m^2 + \frac{p^2}{c^2} } > \sqrt{\frac{p^2}{c^2} } = \frac{p}{c} \qquad\text{so}\qquad v < \frac{p}{p/c} = c.$$
+
+    This is true for every $p$, however large.
+
+    **The ratio of the speeds** is
+
+    $$\frac{v_1}{v_2} = \sqrt{\frac{m_2^2 + \dfrac{p^2}{c^2} }{m_1^2 + \dfrac{p^2}{c^2} } }.$$
+
+    As $p$ grows, $\dfrac{p^2}{c^2}$ grows without limit, while $m_1^2$ and $m_2^2$ stay the same. They matter less and less, and the fraction gets closer and closer to 1. At very large momenta, both particles move at almost the speed of light. $\blacksquare$

@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:30 UTC
+Claim: 2026-12-23 10:37 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -18,7 +18,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.induction` | 40 | written |
 | `phys.electromagnetism.lenzs-law` | 25 | written |
 | `phys.electromagnetism.transformers` | 25 | written |
-| `phys.particles.charged-particles` | 40 | todo |
+| `phys.particles.charged-particles` | 40 | written |
 | `phys.particles.relativistic-momentum` | 15 | todo |
 | `phys.particles.relativistic-energy` | 25 | todo |
 | `phys.quantum.light-waves` | 15 | todo |
@@ -62,3 +62,5 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.transformers` (`two-possible-currents`, `resistance-seen-through-a-transformer`, `metal-saved-by-voltage`, `more-load-more-current`): a quadratic equation for the current in a line, solved on a calculator, a resistor behind a transformer, the metal in the cables, and why the primary current follows the load. The syllabus names none of them. Decide whether to keep them.
 - `phys.particles.charged-particles` (`path-like-a-spring`, `focus-after-half-a-circle`, `drifting-along-a-border`, `field-that-switches-off-a-current`, `two-steps-to-the-electron`): a spiral path, circles that meet again, two fields side by side, an electron that turns back between plates, and the experiment that found the charge of the electron divided by its mass. The syllabus names none of them. Decide whether to keep them.
 - `phys.particles.charged-particles`: the tutorial covers the linear accelerator, the cyclotron and the synchrotron. Confirm that all three belong in the course.
+- `phys.particles.relativistic-momentum` (`push-until-it-is-fast`, `when-the-cyclotron-falls-behind`, `deflecting-a-very-fast-electron`): a constant force at high speed, the time for one turn at high speed, and the deflection found from the two components of the momentum. The syllabus names none of them. Decide whether to keep them.
+- `phys.particles.relativistic-energy` (`hot-gas-in-a-box`, `mass-of-two-flashes`, `why-accelerators-collide-two-beams`, `pion-at-rest-decays`, `two-flashes-from-a-moving-particle`): the mass of a system, and energy and momentum together in collisions and decays. The syllabus gives the formulas but not these uses. Decide whether to keep them.
