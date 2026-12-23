@@ -1,0 +1,724 @@
+# Section Challenge: Particle accelerators and mass-energy (4.2). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: phys.particles.ch.track-through-a-lead-plate
+  title: "A Track Through a Lead Plate"
+  pool: challenge
+  skills: { primary: phys.particles.charged-particles, secondary: [phys.particles.relativistic-energy] }
+  subsection: "Circular paths"
+  rating: 1610
+  responseSkills: { calculation: 1590, reasoning: 1610, synthesis: 1600 }
+  requiresCalculator: true
+  stem: |
+    In 1932, Carl Anderson photographed the tracks of particles from space. In a chamber filled with gas, a charged particle leaves a thin track of droplets. A horizontal lead plate divided the chamber into an upper and a lower half, and there was a uniform magnetic field of 1.50 T into the page.
+
+    One photograph shows a single track that passes through the plate. Below the plate, the track is part of a circle with a radius of 14.0 cm. Above the plate, the radius is only 5.10 cm. If you follow the track upward, it bends to the *left*.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Decide in which direction the particle passed through the plate, and find the sign of its charge. Give reasons.
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: loses, description: "Says that the particle loses energy, and so momentum, in the lead", points: 1, dimension: reasoning }
+          - { id: up, description: "Uses r = p/(qB): the smaller radius belongs to the smaller momentum, so the particle was above the plate afterward and moved upward", points: 1, dimension: reasoning }
+          - { id: rule, description: "Applies the right-hand palm rule to a positive charge that moves up in a field into the page, and finds a force to the left", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that the charge is positive", points: 1, dimension: reasoning }
+    - id: b
+      prompt: The particle has a charge of size $e$. Calculate its momentum before it reached the plate.
+      rating: 1450
+      answer: { type: numeric, key: '3.36\times 10^{-20}', sigFigs: 3, unit: kg m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 3
+      prompt: The only known particle with the charge $+e$ was the proton. A proton with a kinetic energy of 0.3 MeV is stopped by a few millimeters of the gas. The track above the plate is longer than 5 cm. Show by a calculation that the particle can't have been a proton.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: momentum, description: "Finds the momentum above the plate, p = qBr = 1.22 × 10⁻²⁰ kg m/s", points: 1, dimension: calculation }
+          - { id: energy, description: "Finds the kinetic energy that a proton with this momentum would have, about 4.5 × 10⁻¹⁴ J or 0.28 MeV", points: 1, dimension: calculation }
+          - { id: conclude, description: "Concludes that a proton would have been stopped within a few millimeters, so the longer track belongs to a much lighter particle", points: 1, dimension: reasoning }
+    - id: d
+      prompt: The particle had the mass of an electron. Calculate its kinetic energy before it reached the plate, in MeV.
+      rating: 1590
+      answer: { type: numeric, key: '62.48962', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** The particle loses energy in the lead, so its momentum is smaller afterward. From $qvB = \dfrac{mv^2}{r}$, the radius $r = \dfrac{p}{qB}$ is proportional to the momentum. The radius is smaller *above* the plate, so the particle was there last. It moved **upward**.
+
+    For a positive charge that moves up, with the field into the page, point the thumb of the right hand up and the fingers into the page. The palm faces left. The track does bend to the left, so the charge is **positive**.
+
+    **(b)**
+
+    $$p = qBr = 1.60 \times 10^{-19} \times 1.50 \times 0.140 = 3.36 \times 10^{-20}\ \text{kg m s}^{-1}$$
+
+    **(c)** Above the plate, $p = 1.60 \times 10^{-19} \times 1.50 \times 0.0510 = 1.22 \times 10^{-20}\ \text{kg m s}^{-1}$. A proton with this momentum would be slow, with $v = \dfrac{p}{m} = 7.3 \times 10^6\ \text{m s}^{-1}$, so
+
+    $$E_k = \frac{p^2}{2m} = \frac{(1.224 \times 10^{-20})^2}{2 \times 1.67 \times 10^{-27} } = 4.49 \times 10^{-14}\ \text{J} = 0.280\ \text{MeV}.$$
+
+    Such a proton would be stopped after a few millimeters. The real track is more than ten times as long, so the particle wasn't a proton. It must have been much lighter, so that it had far more energy with the same momentum.
+
+    **(d)** With the mass of an electron, the particle is relativistic. In MeV,
+
+    $$pc = \frac{3.36 \times 10^{-20} \times 3.00 \times 10^8}{1.60 \times 10^{-13} } = 63.0\ \text{MeV}, \qquad mc^2 = 0.512\ \text{MeV}.$$
+
+    $$E_k = \sqrt{p^2c^2 + (mc^2)^2} - mc^2 = \sqrt{63.0^2 + 0.512^2} - 0.512 = 62.5\ \text{MeV}$$
+
+    This was the first positron, the antiparticle of the electron.
+  verify: |
+    def answers(**k):
+        e, c, m = Rational("1.6e-19"), 3*10**8, Rational("9.11e-31")
+        p = e*Rational("1.5")*Rational("0.14")
+        K = symbols("K", positive=True)
+        # (K + mc^2)^2 = (pc)^2 + (mc^2)^2, so K^2 + 2 K mc^2 = (pc)^2
+        s = solve(K**2 + 2*K*m*c**2 - (p*c)**2, K)[0]
+        return {"b": p, "d": N(s/Rational("1.6e-13"), 12)}
+
+- id: phys.particles.ch.engine-that-throws-ions
+  title: "An Engine That Throws Ions"
+  pool: challenge
+  skills: { primary: phys.particles.charged-particles, secondary: [phys.motion.momentum, phys.electricity.charge-current] }
+  subsection: "Speeding up between plates"
+  rating: 1650
+  responseSkills: { calculation: 1620, proof: 1650, reasoning: 1630, synthesis: 1645 }
+  requiresCalculator: true
+  stem: |
+    A spacecraft has an ion engine. Inside it, xenon atoms lose one electron each. The ions, with the charge $q$ and the mass $m$, start almost from rest, are accelerated by a potential difference $V$ and leave the engine as a beam with the current $I$.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that the beam pushes the spacecraft with the force $F = I\sqrt{\dfrac{2mV}{q} }$.
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: speed, description: "Finds the speed of the ions from qV = ½mv²", points: 1, dimension: proof }
+          - { id: rate, description: "Finds that I/q ions leave the engine each second", points: 1, dimension: proof }
+          - { id: momentum, description: "Says that the force equals the momentum given to the ions each second, and that by Newton's third law the ions push the spacecraft with a force of the same size", points: 1, dimension: proof }
+          - { id: result, description: "Multiplies (I/q) by mv and simplifies to the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: A xenon ion has a mass of $2.18 \times 10^{-25}$ kg and a charge of $+e$. The potential difference is 1.20 kV and the current is 1.76 A. The spacecraft has a mass of $1.20 \times 10^3$ kg. Calculate how many days the engine must run to change its speed by $500\ \text{m s}^{-1}$.
+      rating: 1600
+      answer: { type: numeric, key: '68.99996', sigFigs: 3, unit: days, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      marks: 3
+      prompt: The engine also shoots out electrons, in the same direction as the ions and just as many each second. Explain why it would soon stop working without them, and why they add almost nothing to the force.
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: charged, description: "Says that without them the spacecraft would become more and more negative", points: 1, dimension: reasoning }
+          - { id: back, description: "Says that the negative spacecraft would attract the positive ions and pull them back, so that they carry away no more momentum", points: 1, dimension: reasoning }
+          - { id: light, description: "Says that the mass of an electron is so small that its momentum is tiny, even for the same energy", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each ion gains the kinetic energy $qV = \frac{1}{2}mv^2$, so
+
+    $$v = \sqrt{\frac{2qV}{m} }.$$
+
+    In one second, the charge $I$ leaves the engine, which is $\dfrac{I}{q}$ ions. Each takes the momentum $mv$ with it. The force on the ions is the momentum that they gain each second, and by Newton's third law, the ions push the spacecraft with a force of the same size:
+
+    $$F = \frac{I}{q} \times m\sqrt{\frac{2qV}{m} } = I\sqrt{\frac{m^2}{q^2} \times \frac{2qV}{m} } = I\sqrt{\frac{2mV}{q} } \qquad \blacksquare$$
+
+    **(b)**
+
+    $$F = 1.76 \times \sqrt{\frac{2 \times 2.18 \times 10^{-25} \times 1200}{1.60 \times 10^{-19} } } = 0.1006\ \text{N}$$
+
+    This is about the weight of 10 g on the Earth. But the engine can run for months:
+
+    $$t = \frac{m\Delta v}{F} = \frac{1.20 \times 10^3 \times 500}{0.1006} = 5.96 \times 10^6\ \text{s} = 69.0\ \text{days}$$
+
+    **(c)** Each ion leaves one electron behind. Without a beam of electrons, the spacecraft would become more and more **negative**. It would attract the positive ions behind it and finally pull them back. Then they would take no momentum away, and the force on the spacecraft would vanish.
+
+    For the same kinetic energy, the momentum $\sqrt{2mE_k}$ is proportional to $\sqrt{m}$. The mass of an electron is about 240 000 times smaller than that of a xenon ion, so its momentum is hundreds of times smaller.
+  verify: |
+    def answers(**k):
+        m, q, V, I0 = Rational("2.18e-25"), Rational("1.6e-19"), 1200, Rational("1.76")
+        v = sqrt(2*q*V/m)
+        F = I0/q*m*v
+        return {"b": N(1200*500/F/86400, 12)}
+
+- id: phys.particles.ch.how-big-must-a-ring-be
+  title: "A Ring for the Fastest Particle"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.particles.relativistic-energy, phys.particles.charged-particles] }
+  subsection: "Momentum at high speed"
+  rating: 1690
+  responseSkills: { calculation: 1680, proof: 1670, reasoning: 1690, synthesis: 1685 }
+  requiresCalculator: true
+  stem: |
+    For an object that moves in a circle of radius $r$ at a constant speed $v$, the net force is $\dfrac{pv}{r}$, where $p$ is its momentum. This holds at every speed, also close to the speed of light.
+
+    In the largest synchrotron on the Earth, protons move in a magnetic field of 8.33 T, along bends with a radius of 2.80 km.
+  parts:
+    - id: a
+      marks: 2
+      prompt: Show that a particle with the charge $q$ needs the momentum $p = qBr$ to follow such a bend, at any speed.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: equal, description: "Sets the magnetic force equal to the net force: qvB = pv/r", points: 1, dimension: proof }
+          - { id: cancel, description: "Cancels v to obtain p = qBr", points: 1, dimension: proof }
+    - id: b
+      prompt: Calculate the total energy of the protons in MeV.
+      rating: 1640
+      answer: { type: numeric, key: '6.997200\times 10^{6}', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      prompt: In 1991, a single particle from space, probably a proton, hit the air with an energy of about $3.0 \times 10^{14}$ MeV. Calculate the radius of a ring with the same magnets that could hold it.
+      rating: 1680
+      answer: { type: numeric, key: '1.200480\times 10^{11}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: d
+      marks: 3
+      prompt: A student says, "Both particles move at almost exactly the speed of light. So a ring that holds one of them must also hold the other." Explain what is wrong with this argument.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: right, description: "Agrees that the two speeds are almost the same", points: 1, dimension: reasoning }
+          - { id: momentum, description: "Says that the radius depends on the momentum, not on the speed alone, and that the momentum grows without limit as the speed approaches c", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Concludes that the particle from space has about 40 million times the momentum, so the same field bends its path that much less", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The magnetic force is the net force:
+
+    $$qvB = \frac{pv}{r} \qquad\text{so}\qquad p = qBr$$
+
+    The speed cancels. $\blacksquare$
+
+    **(b)**
+
+    $$p = 1.60 \times 10^{-19} \times 8.33 \times 2.80 \times 10^3 = 3.73 \times 10^{-15}\ \text{kg m s}^{-1}$$
+
+    $$pc = \frac{3.73 \times 10^{-15} \times 3.00 \times 10^8}{1.60 \times 10^{-13} } = 7.00 \times 10^6\ \text{MeV}$$
+
+    The rest energy of a proton, 939 MeV, is tiny compared with this. So $E = \sqrt{p^2c^2 + (mc^2)^2}$ is also $7.00 \times 10^6$ MeV to three figures.
+
+    **(c)** Here $E = pc$ is an even better approximation:
+
+    $$p = \frac{E}{c} = \frac{3.0 \times 10^{14} \times 1.60 \times 10^{-13} }{3.00 \times 10^8} = 1.60 \times 10^{-7}\ \text{kg m s}^{-1}$$
+
+    $$r = \frac{p}{qB} = \frac{1.60 \times 10^{-7} }{1.60 \times 10^{-19} \times 8.33} = 1.20 \times 10^{11}\ \text{m}$$
+
+    This is 80% of the distance from the Earth to the Sun.
+
+    **(d)** The first sentence is right: the two speeds differ by far less than one millionth of $c$. But the radius of the path is $r = \dfrac{p}{qB}$, so it depends on the **momentum**. Close to the speed of light, a tiny increase in speed means a huge increase in momentum, without any limit.
+
+    The particle from space has $\dfrac{3.0 \times 10^{14} }{7.00 \times 10^6} = 4.3 \times 10^7$ times the momentum of the protons in the ring. The magnets push it with the same force, and bend its path about 40 million times less.
+  verify: |
+    def answers(**k):
+        q, B, c, MeV = Rational("1.6e-19"), Rational("8.33"), 3*10**8, Rational("1.6e-13")
+        m0 = Rational("1.67e-27")*c**2
+        E = sqrt((q*B*2800*c)**2 + m0**2)/MeV
+        r = sqrt((3*10**14*MeV)**2 - m0**2)/(c*q*B)
+        return {"b": N(E, 12), "c": N(r, 12)}
+
+- id: phys.particles.ch.matter-from-radiation
+  title: "Matter From Radiation"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-energy }
+  subsection: "Energy and momentum"
+  rating: 1735
+  responseSkills: { calculation: 1600, proof: 1735, reasoning: 1720 }
+  requiresCalculator: true
+  stem: |
+    A flash of gamma radiation can disappear and leave behind an electron and a positron. These two particles have the same mass. The radiation has no mass. This happens in matter, close to an atomic nucleus, but never in empty space.
+  parts:
+    - id: a
+      prompt: Calculate the smallest energy of the radiation, in MeV, that could supply the rest energy of both particles.
+      rating: 1450
+      answer: { type: numeric, key: '1.024875', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      marks: 4
+      prompt: Prove that in empty space, one flash can't change into an electron and a positron and nothing else, however large its energy is.
+      rating: 1735
+      rubric:
+        criteria:
+          - { id: flash, description: "Says that for the flash E = pc", points: 1, dimension: proof }
+          - { id: particles, description: "Says that each of the two particles has mass, so its total energy is larger than its momentum times c", points: 1, dimension: proof }
+          - { id: sum, description: "Says that the size of the total momentum of the two particles is at most p₁ + p₂, so their total energy is larger than their total momentum times c", points: 1, dimension: proof }
+          - { id: contradiction, description: "Concludes that energy and momentum can't both be conserved", points: 1, dimension: proof }
+    - id: c
+      marks: 3
+      prompt: Explain how a heavy nucleus close by makes the change possible, and why the smallest energy is then hardly more than your answer to part (a).
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: takes, description: "Says that the nucleus can take the part of the momentum that the two particles can't have", points: 1, dimension: reasoning }
+          - { id: slow, description: "Says that the nucleus has a very large mass, so with this momentum it moves only slowly", points: 1, dimension: reasoning }
+          - { id: little, description: "Concludes that its kinetic energy is very small, so almost all of the energy is left for the two particles", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The flash must supply at least the rest energy of two particles with the mass of an electron:
+
+    $$2mc^2 = 2 \times 9.11 \times 10^{-31} \times (3.00 \times 10^8)^2 = 1.64 \times 10^{-13}\ \text{J} = 1.02\ \text{MeV}$$
+
+    **(b)** The flash has no mass, so its energy $E$ and its momentum $p$ satisfy $E = pc$.
+
+    Let the two particles have the energies $E_1$, $E_2$ and the momenta $p_1$, $p_2$. Each has a mass, so
+
+    $$E_1 = \sqrt{p_1^2c^2 + (mc^2)^2} > p_1c, \qquad\text{and in the same way}\qquad E_2 > p_2c.$$
+
+    Momentum is a vector. The size of the total momentum of the two particles is largest when both move in the same direction, and then it is $p_1 + p_2$. So
+
+    $$\text{total momentum} \times c \le (p_1 + p_2)c < E_1 + E_2.$$
+
+    If energy is conserved, $E_1 + E_2 = E = pc$. Then the total momentum of the particles is *smaller* than $p$, so momentum isn't conserved. Both laws can't hold together, so this change never happens in empty space. $\blacksquare$
+
+    **(c)** The two particles always have too little momentum. A nucleus close by is pushed by them, and it can take the momentum that is missing. Then both laws can hold.
+
+    The nucleus is many thousands of times heavier than an electron. With a momentum $p$, it moves only slowly, and its kinetic energy $\dfrac{p^2}{2M}$ is very small. So the flash loses almost no energy to the nucleus, and an energy only slightly above 1.02 MeV is enough.
+  verify: |
+    def answers(**k):
+        m, c = Rational("9.11e-31"), 3*10**8
+        return {"a": 2*m*c**2/Rational("1.6e-13")}
+
+- id: phys.particles.ch.how-a-bunch-stays-together
+  title: "How a Bunch Stays Together"
+  pool: challenge
+  skills: { primary: phys.particles.charged-particles, secondary: [phys.particles.relativistic-momentum] }
+  subsection: "Accelerators"
+  rating: 1760
+  responseSkills: { calculation: 1600, reasoning: 1760, synthesis: 1750 }
+  requiresCalculator: true
+  stem: |
+    A linear accelerator has many gaps in a row. Across each gap, there is an alternating voltage with a peak value of 500 kV. Protons fly through in bunches. The protons of a bunch are never exactly equally fast, so the bunch should slowly spread out. In fact it doesn't.
+
+    The accelerator is built so that a proton in the middle of the bunch crosses every gap at the moment when the voltage is at 60.0% of its peak value and still **rising**.
+  parts:
+    - id: a
+      prompt: The protons enter with a kinetic energy of 0.750 MeV. Find how many gaps the proton in the middle must cross to reach at least 30.0 MeV.
+      rating: 1500
+      answer: { type: numeric, key: '98' }
+    - id: b
+      marks: 4
+      prompt: Explain why a proton that is a little too slow, or a little too fast, doesn't get further and further away from the middle of the bunch.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: late, description: "Says that a proton that is too slow arrives at the next gap later, when the voltage is higher", points: 1, dimension: reasoning }
+          - { id: more, description: "Says that it therefore gains more energy than the others and becomes faster, so it catches up", points: 1, dimension: reasoning }
+          - { id: early, description: "Says that a proton that is too fast arrives early, when the voltage is lower, gains less energy and falls back", points: 1, dimension: reasoning }
+          - { id: around, description: "Concludes that the protons only swing back and forth around the middle of the bunch", points: 1, dimension: reasoning }
+    - id: c
+      marks: 2
+      prompt: With the middle of the bunch at the peak of the voltage, fewer gaps would be enough. Explain why the engineers don't do this.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: both, description: "Says that at the peak, late protons and early protons both get less energy than the one in the middle", points: 1, dimension: reasoning }
+          - { id: lost, description: "Concludes that the late ones fall further and further behind, so the bunch breaks up", points: 1, dimension: reasoning }
+    - id: d
+      marks: 3
+      prompt: Electrons with an energy of hundreds of MeV aren't held together in this way, but their bunches hardly spread out either. Explain both facts.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: speed, description: "Says that these electrons move at almost exactly c, and more energy increases their momentum but hardly their speed", points: 1, dimension: reasoning }
+          - { id: no-catch, description: "Concludes that a late electron with more energy doesn't become noticeably faster, so it can't catch up", points: 1, dimension: reasoning }
+          - { id: no-spread, description: "Concludes that electrons with different energies still have almost the same speed, so they don't drift apart", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The proton in the middle crosses each gap at $0.600 \times 500 = 300$ kV and gains 0.300 MeV. It must gain $30.0 - 0.750 = 29.25$ MeV:
+
+    $$\frac{29.25}{0.300} = 97.5$$
+
+    So it must cross **98** gaps.
+
+    **(b)** *Too slow:* this proton arrives at the next gap a little *later* than the middle of the bunch. The voltage is rising, so it is already higher than 60.0% of the peak. The proton gains more energy than the others, becomes faster and catches up.
+
+    *Too fast:* this proton arrives *early*, when the voltage is still lower. It gains less energy than the others, and falls back toward the middle.
+
+    A proton that catches up can overshoot and arrive early, but then it gains less. So the protons swing back and forth around the middle of the bunch, and the bunch stays together.
+
+    **(c)** At the peak, the voltage is lower both before and after. A late proton would now get *less* energy than the middle of the bunch. It would fall even further behind, arrive later still at the next gap, and be lost. The bunch would break up. So the engineers accept a longer accelerator.
+
+    **(d)** An electron has a rest energy of only 0.511 MeV. At hundreds of MeV, its speed is already almost exactly $c$. More energy gives it more momentum, but its speed can hardly grow. So a late electron that gains more energy doesn't catch up: the method from part (b) doesn't work.
+
+    But it isn't needed either. For the same reason, electrons with *different* energies all move at almost the same speed. They keep their distances, and the bunch hardly spreads out.
+  verify: |
+    def answers(**k):
+        E, n = Rational("0.75"), 0
+        while E < 30:
+            E, n = E + Rational("0.6")*Rational("0.5"), n + 1
+        return {"a": n}
+
+- id: phys.particles.ch.turns-before-half-are-gone
+  title: "How Many Turns Before Half Are Gone?"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.relativity.time-length-velocity, phys.particles.charged-particles] }
+  subsection: "Momentum at high speed"
+  rating: 1805
+  responseSkills: { calculation: 1700, proof: 1805, reasoning: 1770, synthesis: 1795 }
+  requiresCalculator: true
+  stem: |
+    Muons are particles with a charge of size $e$ and a mass of $1.88 \times 10^{-28}$ kg. They are unstable: half of all muons at rest decay within $1.52 \times 10^{-6}$ s. In an experiment, fast muons move in circles in a ring of magnets with a uniform field of 1.45 T.
+
+    For an object with the momentum $p$ that moves in a circle of radius $r$ at a constant speed $v$, the net force is $\dfrac{pv}{r}$. This holds at every speed.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Prove that a particle with the charge $q$ and the mass $m$ needs the time $T = \dfrac{2\pi m}{qB\sqrt{1 - v^2/c^2} }$ for one turn.
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: radius, description: "Sets qvB = pv/r and finds r = p/(qB)", points: 1, dimension: proof }
+          - { id: period, description: "Uses T = 2πr/v", points: 1, dimension: proof }
+          - { id: momentum, description: "Substitutes the relativistic momentum and cancels v", points: 1, dimension: proof }
+    - id: b
+      marks: 3
+      prompt: Prove that the number of turns that the muons make before half of them have decayed doesn't depend on their speed.
+      rating: 1805
+      rubric:
+        criteria:
+          - { id: dilation, description: "Says that the half-life at rest, t₀, is a proper time, so in the laboratory the moving muons have the half-life t₀/√(1 − v²/c²)", points: 1, dimension: proof }
+          - { id: divide, description: "Divides this by the time for one turn", points: 1, dimension: proof }
+          - { id: cancel, description: "Shows that the root cancels, so the number is qBt₀/(2πm)", points: 1, dimension: proof }
+    - id: c
+      prompt: Calculate this number.
+      rating: 1500
+      answer: { type: numeric, key: '298.5337', sigFigs: 3, tolerance: 0.006 }
+    - id: d
+      marks: 2
+      prompt: The physicists still chose muons at $0.99942c$, although these need a ring with a radius of 7 m. Slower muons would fit into a much smaller and cheaper ring. Explain what the high speed is good for.
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: longer, description: "Says that time dilation makes the fast muons live about 29 times as long in the laboratory", points: 1, dimension: reasoning }
+          - { id: measure, description: "Concludes that each turn takes longer too, so there is much more time to observe the muons before they decay", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The magnetic force is the net force, $qvB = \dfrac{pv}{r}$, so $r = \dfrac{p}{qB}$. The time for one turn is
+
+    $$T = \frac{2\pi r}{v} = \frac{2\pi p}{qBv}.$$
+
+    With $p = \dfrac{mv}{\sqrt{1 - v^2/c^2} }$, the speed $v$ on top and bottom cancels:
+
+    $$T = \frac{2\pi m}{qB\sqrt{1 - v^2/c^2} } \qquad \blacksquare$$
+
+    **(b)** Let $t_0$ be the half-life of muons at rest. This is a proper time. In the laboratory, the clocks of the moving muons run slow, so the half-life there is
+
+    $$t = \frac{t_0}{\sqrt{1 - v^2/c^2} }.$$
+
+    The number of turns in this time is
+
+    $$n = \frac{t}{T} = \frac{t_0}{\sqrt{1 - v^2/c^2} } \times \frac{qB\sqrt{1 - v^2/c^2} }{2\pi m} = \frac{qBt_0}{2\pi m}.$$
+
+    The speed has disappeared. Faster muons live longer in the laboratory, but each turn takes longer by exactly the same factor. $\blacksquare$
+
+    **(c)**
+
+    $$n = \frac{1.60 \times 10^{-19} \times 1.45 \times 1.52 \times 10^{-6} }{2\pi \times 1.88 \times 10^{-28} } = 299$$
+
+    **(d)** At $0.99942c$, the factor $\dfrac{1}{\sqrt{1 - v^2/c^2} }$ is about 29. So the muons live 29 times as long in the laboratory, 45 µs in place of 1.52 µs. The number of turns is the same as for slow muons, but each turn takes 29 times as long. The detectors have **much more time to observe** each muon, so the measurement is far more precise.
+  verify: |
+    def answers(**k):
+        q, B, t0, m = Rational("1.6e-19"), Rational("1.45"), Rational("1.52e-6"), Rational("1.88e-28")
+        def turns(b):
+            g = 1/sqrt(1 - b**2)
+            return simplify(g*t0/(2*pi*g*m/(q*B)))
+        assert simplify(turns(Rational(1, 10)) - turns(Rational("0.99942"))) == 0
+        return {"c": N(turns(Rational("0.99942")), 12)}
+
+- id: phys.particles.ch.rocket-made-of-light
+  title: "A Rocket Driven by Light"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-energy, secondary: [phys.particles.relativistic-momentum] }
+  subsection: "Energy and momentum"
+  rating: 1840
+  responseSkills: { calculation: 1800, proof: 1840, reasoning: 1800, synthesis: 1830 }
+  requiresCalculator: true
+  stem: |
+    Imagine the best rocket that the laws of physics allow. It turns part of its own mass completely into light, and sends all of this light straight backward. Light with the energy $E$ has the momentum $\dfrac{E}{c}$.
+
+    The rocket is at rest in space, with the mass $M$. After its engine has run, it moves at the speed $v$, and its mass is only $m$.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Use the conservation of energy and of momentum to prove that $\dfrac{m}{M} = \sqrt{\dfrac{c - v}{c + v} }$.
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: energy, description: "Writes the conservation of energy: Mc² = mc²/√(1 − v²/c²) + E, where E is the energy of all the light", points: 1, dimension: proof }
+          - { id: momentum, description: "Writes the conservation of momentum: E/c = mv/√(1 − v²/c²)", points: 1, dimension: proof }
+          - { id: eliminate, description: "Eliminates E to obtain M = m(1 + v/c)/√(1 − v²/c²)", points: 1, dimension: proof }
+          - { id: factor, description: "Factors 1 − v²/c² as (1 − v/c)(1 + v/c)", points: 1, dimension: proof }
+          - { id: result, description: "Simplifies to the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: Calculate the percentage of its mass that the rocket must turn into light to reach $0.600c$.
+      rating: 1550
+      answer: { type: numeric, key: '50.0', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: A crew wants to fly to another star at $0.600c$, stop there, and later come home in the same way, without finding any new fuel. Calculate the percentage of the rocket's first mass that is left when it stands on the Earth again.
+      rating: 1790
+      answer: { type: numeric, key: '6.25', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.004 }
+    - id: d
+      marks: 2
+      prompt: After the first start, the light has less energy than $\frac{1}{2}Mc^2$, although half of the mass has gone. Explain where the rest of this energy is.
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: kinetic, description: "Says that the rest is the kinetic energy of the rocket", points: 1, dimension: reasoning }
+          - { id: numbers, description: "Supports this with values: the total energy of the rocket is 0.625Mc², of which 0.125Mc² is kinetic, and the light has 0.375Mc²", points: 1, dimension: calculation }
+  solution: |
+    **(a)** Let $E$ be the energy of all the light. Energy and momentum are conserved, and the total momentum is zero:
+
+    $$Mc^2 = \frac{mc^2}{\sqrt{1 - v^2/c^2} } + E \qquad\text{and}\qquad \frac{E}{c} = \frac{mv}{\sqrt{1 - v^2/c^2} }$$
+
+    From the second equation, $E = \dfrac{mvc}{\sqrt{1 - v^2/c^2} }$. Substitute this into the first one and divide by $c^2$:
+
+    $$M = \frac{m\left(1 + \frac{v}{c}\right)}{\sqrt{1 - v^2/c^2} }$$
+
+    Since $1 - \dfrac{v^2}{c^2} = \left(1 - \dfrac{v}{c}\right)\left(1 + \dfrac{v}{c}\right)$,
+
+    $$\frac{m}{M} = \frac{\sqrt{\left(1 - \frac{v}{c}\right)\left(1 + \frac{v}{c}\right)} }{1 + \frac{v}{c} } = \sqrt{\frac{1 - \frac{v}{c} }{1 + \frac{v}{c} } } = \sqrt{\frac{c - v}{c + v} }. \qquad \blacksquare$$
+
+    **(b)**
+
+    $$\frac{m}{M} = \sqrt{\frac{0.400}{1.600} } = 0.500$$
+
+    So **50.0%** of the mass must become light.
+
+    **(c)** To stop, the rocket must change its velocity by the same amount again. In the frame in which the flying rocket is at rest, this is just like the first start, so half of the mass that is left becomes light. The flight has four such steps: start, stop, start and stop. What is left is
+
+    $$0.500^4 = 0.0625 = 6.25\%.$$
+
+    **(d)** With $m = 0.500M$ and $\dfrac{1}{\sqrt{1 - 0.600^2} } = 1.25$, the total energy of the moving rocket is $1.25 \times 0.500Mc^2 = 0.625Mc^2$. The light has the other $0.375Mc^2$.
+
+    The rest energy of the rocket has fallen by $0.500Mc^2$. Of this, $0.375Mc^2$ is in the light, and $0.625Mc^2 - 0.500Mc^2 = 0.125Mc^2$ is the **kinetic energy** of the rocket.
+  verify: |
+    def answers(**k):
+        b, x, E = Rational("0.6"), symbols("x", positive=True), symbols("E", positive=True)
+        g = 1/sqrt(1 - b**2)
+        s = solve([1 - x*g - E, E - x*g*b], [x, E], dict=True)[0]
+        return {"b": 100*(1 - s[x]), "c": 100*s[x]**4}
+
+- id: phys.particles.ch.why-momentum-needs-a-root
+  title: "Why Momentum Needs a Square Root"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-momentum, secondary: [phys.relativity.time-length-velocity, phys.motion.momentum] }
+  subsection: "Momentum at high speed"
+  rating: 1870
+  responseSkills: { calculation: 1800, proof: 1870, reasoning: 1850, synthesis: 1860 }
+  requiresCalculator: true
+  stem: |
+    A train passes a platform at a very high constant speed $V$. A passenger throws a ball out of the train, exactly sideways, at a small speed $u$ in the frame of the train. A person on the platform throws an identical ball of mass $m$ sideways toward the train, at the same small speed $u$ in the frame of the platform. The balls hit each other between the train and the platform. Each one bounces straight back to the person who threw it, just as fast as it came, in that person's own frame. Ignore gravity.
+
+    You may use that sideways distances are the same in both frames.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Prove that in the frame of the platform, the passenger's ball has a sideways speed of only $u\sqrt{1 - \dfrac{V^2}{c^2} }$.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: proper, description: "Considers the time that the ball needs for a sideways distance d: d/u in the frame of the train", points: 1, dimension: proof }
+          - { id: dilation, description: "Says that in the frame of the train the ball moves only sideways, so in the frame of the platform this time is dilated to (d/u)/√(1 − V²/c²)", points: 1, dimension: proof }
+          - { id: speed, description: "Divides the same distance d by the longer time to obtain the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose that momentum were $mv$ at every speed. Each ball has a mass of 0.100 kg, $u = 2.00\ \text{m s}^{-1}$ and $V = 0.800c$. In the frame of the platform, calculate the size of the total sideways momentum of the two balls before the collision.
+      rating: 1800
+      answer: { type: numeric, key: '0.0800', sigFigs: 3, unit: kg m s^-1, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      marks: 2
+      prompt: Explain why this momentum wouldn't be conserved in the collision.
+      rating: 1820
+      rubric:
+        criteria:
+          - { id: reverse, description: "Says that the collision reverses the sideways velocity of both balls, so the total sideways momentum has the same size afterward but the opposite direction", points: 1, dimension: reasoning }
+          - { id: not-zero, description: "Concludes that it would be conserved only if it were zero, and it isn't", points: 1, dimension: reasoning }
+    - id: d
+      marks: 4
+      prompt: Prove that the total sideways momentum *is* conserved if the momentum of an object with the velocity $\mathbf{v}$ is $\dfrac{m\mathbf{v} }{\sqrt{1 - v^2/c^2} }$. (The speed $u$ is so small that $\dfrac{u^2}{c^2}$ can be ignored.)
+      rating: 1870
+      rubric:
+        criteria:
+          - { id: total-speed, description: "Says that the root contains the total speed of the ball, which is V to a very good approximation for the passenger's ball", points: 1, dimension: proof }
+          - { id: passenger, description: "Finds its sideways momentum: m × u√(1 − V²/c²) ÷ √(1 − V²/c²) = mu", points: 1, dimension: proof }
+          - { id: platform, description: "Finds the sideways momentum of the other ball, mu in the opposite direction, because its root is 1", points: 1, dimension: proof }
+          - { id: zero, description: "Concludes that the total is zero before the collision and also afterward, so it is conserved", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the passenger's ball move a distance $d$ sideways. In the frame of the train, this takes the time $\dfrac{d}{u}$. In this frame, the ball doesn't move along the train at all, so this is a proper time for the motion along the track.
+
+    In the frame of the platform, the ball rushes along the track at $V$. By time dilation, the same motion takes the longer time
+
+    $$t = \frac{d}{u} \times \frac{1}{\sqrt{1 - V^2/c^2} }.$$
+
+    The sideways distance $d$ is the same in both frames. So the sideways speed is
+
+    $$\frac{d}{t} = u\sqrt{1 - \frac{V^2}{c^2} }. \qquad \blacksquare$$
+
+    **(b)** The sideways speed of the passenger's ball is $2.00 \times \sqrt{1 - 0.800^2} = 1.20\ \text{m s}^{-1}$, against $2.00\ \text{m s}^{-1}$ for the other ball, in the opposite direction. The total would be
+
+    $$0.100 \times 2.00 - 0.100 \times 1.20 = 0.0800\ \text{kg m s}^{-1}.$$
+
+    **(c)** Each ball goes back just as fast as it came. So the collision reverses both sideways velocities. The total sideways momentum would then be $0.0800\ \text{kg m s}^{-1}$ in the *opposite* direction. A quantity that changes its sign can be conserved only if it is zero, and this one isn't. So with $mv$, momentum isn't conserved in the frame of the platform.
+
+    **(d)** The root contains the total speed of the ball, not only the sideways part. In the frame of the platform, the passenger's ball flies along the track at $V$, and its sideways speed is tiny compared with that. So its total speed is $V$, and its sideways momentum is
+
+    $$\frac{m \times u\sqrt{1 - V^2/c^2} }{\sqrt{1 - V^2/c^2} } = mu.$$
+
+    The other ball moves only at $u$, so its root is 1, and its sideways momentum is $mu$ in the opposite direction.
+
+    The two cancel. The total sideways momentum is **zero** before the collision. Afterward, both sideways velocities are reversed, and the total is again zero. So it is conserved. $\blacksquare$
+
+    The slower sideways motion and the root in the formula for momentum both come from time dilation, and they balance exactly.
+  verify: |
+    def answers(**k):
+        m, u, b = Rational("0.1"), 2, Rational("0.8")
+        d = symbols("d", positive=True)
+        t = d/u/sqrt(1 - b**2)
+        side = d/t
+        assert simplify(m*side/sqrt(1 - b**2) - m*u) == 0
+        return {"b": m*u - m*side}
+
+- id: phys.particles.ch.flash-that-comes-back
+  title: "The Flash That Comes Straight Back"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-energy, secondary: [phys.motion.momentum] }
+  subsection: "Energy and momentum"
+  rating: 1892
+  responseSkills: { calculation: 1700, proof: 1892, reasoning: 1840, synthesis: 1880 }
+  requiresCalculator: true
+  stem: |
+    A flash of gamma radiation with the energy $E$ hits an electron at rest and bounces straight back. The electron flies off forward, so the flash comes back with a smaller energy $E'$. Radiation with the energy $E$ has the momentum $\dfrac{E}{c}$. The rest energy of the electron is $mc^2 = 0.511$ MeV.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that $E' = \dfrac{E}{1 + \dfrac{2E}{mc^2} }$.
+      rating: 1892
+      rubric:
+        criteria:
+          - { id: energy, description: "Writes the conservation of energy: the total energy of the electron afterward is E + mc² − E'", points: 1, dimension: proof }
+          - { id: momentum, description: "Writes the conservation of momentum, with the returning flash counted as negative: the electron has pc = E + E'", points: 1, dimension: proof }
+          - { id: triangle, description: "Substitutes both into (total energy)² = p²c² + (mc²)²", points: 1, dimension: proof }
+          - { id: expand, description: "Expands and simplifies to 2(E − E')mc² = 4EE'", points: 1, dimension: proof }
+          - { id: solve, description: "Solves for E' to obtain the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: A radioactive source gives out gamma radiation of 1.25 MeV. Calculate the energy of the radiation that comes straight back from the electrons in a wall, in MeV.
+      rating: 1500
+      answer: { type: numeric, key: '0.2121388', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.006 }
+    - id: c
+      marks: 3
+      prompt: Prove that the energy of the radiation that comes back is always less than 0.256 MeV, however large $E$ is. Then explain why a source of 5 MeV and a source of 10 MeV look almost the same to a detector that only receives radiation coming straight back from a wall.
+      rating: 1840
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Rewrites the result, for example as E' = 1/(1/E + 2/(mc²)), or compares 1 + 2E/(mc²) with 2E/(mc²)", points: 1, dimension: proof }
+          - { id: limit, description: "Concludes that E' < mc²/2 = 0.2555 MeV for every E", points: 1, dimension: proof }
+          - { id: same, description: "Says that for energies far above 0.511 MeV E' is already very close to this limit, 0.243 MeV and 0.249 MeV for the two sources, so the detector can hardly tell them apart", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** *Energy.* Before, there are the flash and the rest energy of the electron. So afterward, the total energy of the electron is
+
+    $$E_e = E + mc^2 - E'.$$
+
+    *Momentum.* Take forward as positive. The returning flash has the momentum $-\dfrac{E'}{c}$, so the electron has
+
+    $$p = \frac{E}{c} + \frac{E'}{c} \qquad\text{and}\qquad pc = E + E'.$$
+
+    For the electron, $E_e^2 = p^2c^2 + (mc^2)^2$. Write $E_e = (E - E') + mc^2$:
+
+    $$(E - E')^2 + 2(E - E')mc^2 + (mc^2)^2 = (E + E')^2 + (mc^2)^2$$
+
+    Since $(E + E')^2 - (E - E')^2 = 4EE'$, this becomes
+
+    $$2(E - E')mc^2 = 4EE' \qquad\text{so}\qquad E\,mc^2 = E'\left(mc^2 + 2E\right).$$
+
+    Divide by $mc^2$ and by the bracket:
+
+    $$E' = \frac{E}{1 + \dfrac{2E}{mc^2} } \qquad \blacksquare$$
+
+    **(b)**
+
+    $$E' = \frac{1.25}{1 + \dfrac{2 \times 1.25}{0.511} } = 0.212\ \text{MeV}$$
+
+    **(c)** The denominator is larger than $\dfrac{2E}{mc^2}$, so
+
+    $$E' < \frac{E}{\dfrac{2E}{mc^2} } = \frac{mc^2}{2} = 0.2555\ \text{MeV}$$
+
+    for every $E$. This is less than 0.256 MeV. $\blacksquare$
+
+    If $E$ is much larger than $mc^2$, the 1 in the denominator hardly matters, and $E'$ is already close to this limit. For 5 MeV, $E' = 0.243$ MeV, and for 10 MeV, $E' = 0.249$ MeV. The two sources differ by a factor of 2, but the radiation that comes straight back differs by less than 3%. The electrons have taken almost all of the rest.
+  verify: |
+    def answers(**k):
+        x, E, M = symbols("x", positive=True), Rational("1.25"), Rational("0.511")
+        s = [r for r in solve((E + M - x)**2 - (E + x)**2 - M**2, x)]
+        return {"b": s[0]}
+
+- id: phys.particles.ch.box-that-moves-itself
+  title: "Can a Box Move Itself?"
+  pool: challenge
+  skills: { primary: phys.particles.relativistic-energy, secondary: [phys.equilibrium-circular.center-of-mass, phys.motion.momentum] }
+  subsection: "Rest energy"
+  rating: 1935
+  responseSkills: { calculation: 1700, proof: 1935, reasoning: 1910, synthesis: 1925 }
+  requiresCalculator: true
+  stem: |
+    In 1906, Albert Einstein found the link between mass and energy once more, with an experiment in his mind. Follow his steps, and suppose that you *don't* know yet that $E = mc^2$.
+
+    A long, closed box of length $L$ and mass $M$ floats at rest, far from everything else. A lamp on its left wall gives out a short flash of light with the energy $E$ toward the right. The flash crosses the box and is absorbed by the right wall. Light with the energy $E$ has the momentum $\dfrac{E}{c}$. The box is so heavy that it moves extremely slowly, and the flash travels almost exactly the distance $L$.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Prove that while the flash crosses it, the box moves a distance of $\dfrac{EL}{Mc^2}$ to the left, and that it is then at rest again.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: recoil, description: "Uses the conservation of momentum: the box gets the speed E/(Mc) to the left when the flash leaves", points: 1, dimension: proof }
+          - { id: time, description: "Multiplies by the time L/c that the flash needs, to obtain EL/(Mc²)", points: 1, dimension: proof }
+          - { id: stop, description: "Says that the flash gives its momentum to the right wall, and the total momentum is zero, so the box stops", points: 1, dimension: proof }
+    - id: b
+      marks: 2
+      prompt: Explain why this seems to break a law about the center of mass.
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: law, description: "Says that no force acts on the box from outside, so its center of mass, which was at rest, must stay where it is", points: 1, dimension: reasoning }
+          - { id: moved, description: "Says that the box has moved to the left, and it seems that nothing with mass has moved to the right", points: 1, dimension: reasoning }
+    - id: c
+      marks: 3
+      prompt: Prove that the law holds only if the flash carries the mass $\dfrac{E}{c^2}$ from the left wall to the right wall.
+      rating: 1900
+      rubric:
+        criteria:
+          - { id: transfer, description: "Assumes that a mass m passes from the left wall to the right wall, over the distance L", points: 1, dimension: proof }
+          - { id: balance, description: "Says that the center of mass stays in place if mL = M × EL/(Mc²)", points: 1, dimension: proof }
+          - { id: result, description: "Solves for m = E/c²", points: 1, dimension: proof }
+    - id: d
+      marks: 4
+      prompt: Someone objects, "Such a tiny shift of the box doesn't matter." Suppose that energy had no mass. Describe how the crew inside the box could then move it as far as they like, without any force from outside and without losing anything. Explain why this can't work if energy has the mass $\dfrac{E}{c^2}$.
+      rating: 1935
+      rubric:
+        criteria:
+          - { id: store, description: "Lets the right wall store the energy of the flash, for example in a battery", points: 1, dimension: reasoning }
+          - { id: carry, description: "Lets the crew carry the stored energy back to the lamp at the left wall, for example by swapping the charged battery with an empty one", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Says that if a charged battery had the same mass as an empty one, the swap wouldn't move the box, everything would be as at the start except that the box is further to the left, and this could be repeated without end", points: 1, dimension: reasoning }
+          - { id: no-gain, description: "Says that the charged battery is in fact heavier by E/c², so carrying it to the left moves the box back to the right by exactly the same distance", points: 1, dimension: reasoning }
+    - id: e
+      prompt: The battery of a laptop stores $2.16 \times 10^5$ J when it is charged. Calculate how much heavier it is than when it is empty, in kilograms.
+      rating: 1400
+      answer: { type: numeric, key: '2.40\times 10^{-12}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** At first, the total momentum is zero. When the flash leaves with the momentum $\dfrac{E}{c}$ to the right, the box must get the same momentum to the left:
+
+    $$Mv = \frac{E}{c} \qquad\text{so}\qquad v = \frac{E}{Mc}$$
+
+    The flash needs the time $\dfrac{L}{c}$ to cross the box. In this time, the box moves
+
+    $$\Delta x = \frac{E}{Mc} \times \frac{L}{c} = \frac{EL}{Mc^2}.$$
+
+    Then the right wall absorbs the flash and its momentum. The total momentum is still zero, so the box is at rest again. $\blacksquare$
+
+    **(b)** Nothing outside pushes or pulls the box. So the center of mass of the box and everything in it can't start to move: it was at rest, and it must stay where it is. But the box has moved to the left. Only light went to the right, and light has no mass. So the center of mass seems to have moved.
+
+    **(c)** The center of mass stays in place only if some mass $m$ has moved to the right, from the left wall to the right wall. It moved through the distance $L$, while the box of mass $M$ moved through $\Delta x$ to the left. The two effects cancel if
+
+    $$mL = M\Delta x = M \times \frac{EL}{Mc^2} \qquad\text{so}\qquad m = \frac{E}{c^2}.$$
+
+    The left wall has lost this mass together with the energy $E$, and the right wall has gained it. $\blacksquare$
+
+    **(d)** Suppose that energy had no mass. The right wall could absorb the flash with a solar cell and charge a battery. The crew swaps this charged battery with an empty one at the left wall, and uses it for the next flash. If both batteries had the same mass, the swap wouldn't move the box: one battery goes left and an equal one goes right. Now everything inside is as it was at the start, but the box is further to the left. Do this a billion times, and the box has traveled as far as you like, with no force from outside and no fuel used. So even a tiny shift would matter.
+
+    If energy has the mass $\dfrac{E}{c^2}$, the charged battery is heavier than the empty one. When it is carried a distance $L$ to the left, the box moves to the *right* by
+
+    $$\frac{E}{c^2} \times \frac{L}{M} = \frac{EL}{Mc^2}.$$
+
+    This is exactly the distance that it had moved to the left. After each round, the box is back where it was.
+
+    **(e)**
+
+    $$m = \frac{E}{c^2} = \frac{2.16 \times 10^5}{(3.00 \times 10^8)^2} = 2.40 \times 10^{-12}\ \text{kg}$$
+  verify: |
+    def answers(**k):
+        E, L, M, c, m = symbols("E L M c m", positive=True)
+        shift = E/(M*c)*(L/c)
+        mass = solve(m*L - M*shift, m)[0]
+        return {"e": mass.subs({E: 216000, c: 3*10**8})}
