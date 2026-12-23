@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:21 UTC
+Claim: 2026-12-23 02:23 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -13,8 +13,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.equilibrium-circular.static-equilibrium` | 41 | written |
 | `phys.equilibrium-circular.circular-motion` | 40 | written |
 | `phys.equilibrium-circular.circular-energy` | 17 | written |
-| `phys.gravity.gravitation` | 19 | tutorial |
-| `phys.gravity.gravitational-field` | 15 | todo |
+| `phys.gravity.gravitation` | 19 | written |
+| `phys.gravity.gravitational-field` | 19 | tutorial |
 | `phys.gravity.gravitational-work` | 15 | todo |
 | `phys.gravity.projectiles` | 40 | todo |
 | `phys.gravity.orbits` | 40 | todo |
@@ -44,3 +44,4 @@ Then, once every skill above is written or skipped:
 - `phys.equilibrium-circular.circular-energy` (`sliding-off-a-dome`, `string-goes-slack`): the net force toward the center at a point that is neither the top, the bottom nor level with the center, which needs a component of the weight. Decide whether to keep them.
 - `phys.gravity.gravitation` and later skills use G = 6.67 × 10⁻¹¹, and 5.97 × 10²⁴ kg and 6.38 × 10⁶ m for the Earth, 7.35 × 10²² kg for the Moon and 1.99 × 10³⁰ kg for the Sun, from memory of the SCSA data booklet. Answers allow for 6.37 × 10⁶ m. Check the values against the current booklet.
 - `phys.gravity.gravitation` (`pull-of-the-tides`, `ball-with-a-hole`): tides, and the pull of a ball with a hollow, both explained in the question. Decide whether to keep them.
+- `phys.gravity.gravitational-field` (`deep-mine-high-balloon`, `ore-under-the-desert`, `close-to-a-neutron-star`): the field inside a planet, the extra field of an ore body, and the stretching of an object near a star, each explained in the question. Decide whether to keep them.

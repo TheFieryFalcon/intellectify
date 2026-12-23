@@ -1,0 +1,633 @@
+# Gravitational fields (3.2.2, 3.2.3, 3.2.5).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.gravity.gravitational-field.arrows-around-a-planet
+  title: "Arrows Around a Planet"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field lines"
+  rating: 1080
+  responseSkills: { reasoning: 1080 }
+  stem: |
+    Which describes the gravitational field lines around a planet that is a perfect ball?
+  parts:
+    - id: a
+      options:
+        - { id: in, text: 'Straight lines that point toward the center of the planet from every side' }
+        - { id: out, text: 'Straight lines that point away from the center of the planet on every side' }
+        - { id: circ, text: 'Circles around the planet' }
+        - { id: par, text: 'Parallel lines that all point down the page' }
+      answer: { type: mcq, key: in }
+  solution: |
+    A field line points in the direction of the force on a mass. Gravity always attracts, so a mass anywhere around the planet is pulled **toward its center**.
+
+- id: phys.gravity.gravitational-field.weighing-a-rock
+  title: "Field Strength From a Rock's Weight"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field strength"
+  rating: 1110
+  responseSkills: { calculation: 1100 }
+  requiresCalculator: true
+  variants:
+    - { m: '2.40', F: '3.90', key: '1.625', k3: '1.63' }
+    - { m: '3.50', F: '12.9', key: '3.685714', k3: '3.69' }
+    - { m: '1.60', F: '14.4', key: '9.00', k3: '9.00' }
+  stem: |
+    On the surface of a distant moon, the gravitational force on a rock with a mass of {{m}} kg is {{F}} N. Calculate the gravitational field strength there.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N kg^-1, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    $$g = \frac{F}{m} = \frac{ {{F}} }{ {{m}} } = {{k3}}\ \text{N kg}^{-1}\ \text{down}$$
+  verify: |
+    def answers(m, F, **k):
+        g = symbols("g")
+        return {"a": solve(Rational(m) * g - Rational(F), g)[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.gravity.gravitational-field.surface-of-a-planet
+  title: "Field Strength on Another World"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field strength"
+  rating: 1280
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { x: 'Venus', M: '4.87', e: '24', R: '6.05', f: '6', key: '8.874503', k3: '8.87' }
+    - { x: 'Ganymede', M: '1.48', e: '23', R: '2.63', f: '6', key: '1.427171', k3: '1.43' }
+    - { x: 'Mercury', M: '3.30', e: '23', R: '2.44', f: '6', key: '3.697091', k3: '3.70' }
+  stem: |
+    {{x}} has a mass of ${{M}} \times 10^{ {{e}} }$ kg and a radius of ${{R}} \times 10^{ {{f}} }$ m. Calculate the gravitational field strength at its surface.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N kg^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    $$g = \frac{GM}{r^2} = \frac{6.67 \times 10^{-11} \times {{M}} \times 10^{ {{e}} } }{({{R}} \times 10^{ {{f}} })^2} = {{k3}}\ \text{N kg}^{-1}$$
+  verify: |
+    def answers(M, e, R, f, **k):
+        m = symbols("m")
+        r = Rational(R) * Integer(10) ** Integer(f)
+        force = Rational("6.67e-11") * Rational(M) * Integer(10) ** Integer(e) * m / r**2
+        return {"a": simplify(force / m)}
+
+- id: phys.gravity.gravitational-field.lines-that-spread
+  title: "What Spreading Lines Show"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field lines"
+  rating: 1260
+  responseSkills: { reasoning: 1260, reading: 1250 }
+  stem: |
+    The diagram shows some field lines near a planet, and two points A and B.
+
+    ```diagram
+    view: [-4.4, 4.4, -1.4, 6.2]
+    width: 320
+    alt: Part of a planet at the bottom, with field lines pointing down to it. The lines are close together near the surface and spread out higher up. The point B is close to the surface, and the point A is higher up.
+    draw:
+      - { type: circle, center: [0, 0], radius: 1.2, fill: true }
+      - { type: vector, from: [0, 5.8], to: [0, 1.3], color: accent }
+      - { type: vector, from: [1.98, 5.45], to: [0.45, 1.22], color: accent }
+      - { type: vector, from: [-1.98, 5.45], to: [-0.45, 1.22], color: accent }
+      - { type: vector, from: [3.73, 4.44], to: [0.84, 1], color: accent }
+      - { type: vector, from: [-3.73, 4.44], to: [-0.84, 1], color: accent }
+      - { type: point, at: [0.85, 4.9], label: '\text{A}' }
+      - { type: point, at: [0.36, 2.05], label: '\text{B}' }
+    ```
+
+    A small rock is placed at A, and then at B. How does the gravitational force on it compare?
+  parts:
+    - id: a
+      options:
+        - { id: b, text: 'It is larger at B, because the lines are closer together there' }
+        - { id: a, text: 'It is larger at A, because the lines are longer there' }
+        - { id: eq, text: 'It is the same, because the mass of the rock is the same' }
+        - { id: zero, text: 'It is zero at both, because neither point is on a line' }
+      answer: { type: mcq, key: b }
+  solution: |
+    Field lines are closer together where the field is stronger. They are closer at **B**, nearer to the planet, so the force on each kilogram is larger there.
+
+    The lines are only a selection. The field fills the space between them too, so the force isn't zero between two lines.
+
+- id: phys.gravity.gravitational-field.astronaut-on-another-planet
+  title: "Your Weight on Another Planet"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Comparing planets"
+  rating: 1340
+  responseSkills: { calculation: 1330, reasoning: 1320 }
+  requiresCalculator: true
+  variants:
+    - { W: '720', p: '0.500', q: '0.800', w: '0.7813', key: '562.5', k3: '563' }
+    - { W: '840', p: '2.50', q: '1.40', w: '1.276', key: '1071.429', k3: '1070' }
+    - { W: '650', p: '6.00', q: '2.00', w: '1.500', key: '975', k3: '975' }
+  stem: |
+    A planet has {{p}} times the mass of the Earth and {{q}} times its radius. An astronaut weighs {{W}} N on the Earth. Calculate the astronaut's weight on the surface of this planet.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    From $g = \dfrac{GM}{r^2}$, the field strength is multiplied by
+
+    $$\frac{ {{p}} }{ {{q}}^2} = {{w}}.$$
+
+    The mass of the astronaut doesn't change, so the weight is multiplied by the same factor:
+
+    $${{w}} \times {{W}} = {{k3}}\ \text{N}$$
+  verify: |
+    def answers(W, p, q, **k):
+        G, M, R = symbols("G M R", positive=True)
+        g1, g2 = G * M / R**2, G * Rational(p) * M / (Rational(q) * R)**2
+        m = Rational(W) / g1
+        return {"a": simplify(m * g2)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.gravity.gravitational-field.height-of-a-station
+  title: "Field Strength at a Space Station"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Strength above a surface"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { h: '420', H: '420', r: '6.80\times 10^{6}', key: '8.61157', k3: '8.61' }
+    - { h: '1200', H: '1200', r: '7.58\times 10^{6}', key: '6.930455', k3: '6.93' }
+    - { h: '35 800', H: '35800', r: '4.22\times 10^{7}', key: '0.2238139', k3: '0.224' }
+  stem: |
+    A space station is {{h}} km above the surface of the Earth. Calculate the gravitational field strength at the station.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N kg^-1, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    Add the radius of the Earth to the height:
+
+    $$r = 6.38 \times 10^6 + {{h}} \times 10^3 = {{r}}\ \text{m}$$
+
+    $$g = \frac{GM}{r^2} = \frac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} }{({{r}})^2} = {{k3}}\ \text{N kg}^{-1}$$
+  verify: |
+    def answers(H, **k):
+        R = 6380
+        g0 = Rational("6.67e-11") * Rational("5.97e24") / (R * 1000)**2
+        return {"a": g0 * Rational(R, R + int(H))**2}
+
+- id: phys.gravity.gravitational-field.no-gravity-in-space
+  title: "Is There Gravity on the Space Station?"
+  skills: { primary: phys.gravity.gravitational-field, secondary: [phys.equilibrium-circular.circular-motion] }
+  subsection: "Strength above a surface"
+  rating: 1480
+  responseSkills: { reasoning: 1480, precision: 1460, synthesis: 1470 }
+  stem: |
+    Astronauts on the International Space Station float around inside it. A newspaper explains: "At a height of 400 km, there is no gravity." The radius of the Earth is about 6400 km.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the newspaper is wrong, and why the astronauts float.
+      rubric:
+        criteria:
+          - { id: value, description: "Shows that the field strength is only a little smaller than on the ground: r increases from 6400 to 6800 km, so g is about (6400/6800)² ≈ 0.89 of its value at the surface", points: 1, dimension: reasoning }
+          - { id: orbit, description: "Says that this gravitational force is what keeps the station and the astronauts moving in a circle around the Earth (the centripetal force)", points: 1, dimension: precision }
+          - { id: same, description: "Says that the station and the astronauts have the same acceleration (they fall around the Earth together)", points: 1, dimension: reasoning }
+          - { id: apparent, description: "Concludes that the station doesn't push on the astronauts: the normal force, or apparent weight, is zero, although their weight isn't", points: 1, dimension: precision }
+  solution: |
+    **Gravity there.** The field strength depends on the distance from the *center* of the Earth. This increases from about 6400 km on the ground to 6800 km at the station. So
+
+    $$\frac{g_2}{g_1} = \left(\frac{6400}{6800}\right)^2 = 0.89.$$
+
+    The gravitational field is still almost 90% as strong as on the ground, so gravity is far from zero. If it were zero, the station would leave the Earth in a straight line. Gravity is the centripetal force that keeps the station and the astronauts in their circle.
+
+    **Why they float.** Gravity gives the astronauts and the station the **same acceleration** toward the Earth. They are falling around the Earth together, so the floor doesn't push on the astronauts' feet. The normal force on them, which is their **apparent weight**, is zero. This is what people call weightlessness. But their real weight, the force of gravity on them, isn't zero.
+
+- id: phys.gravity.gravitational-field.uniform-or-not
+  title: "Uniform on the Ground, but Not in Space"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field lines"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    Two textbooks show the gravitational field of the Earth. One draws parallel lines at equal distances, all pointing down. The other draws lines that point to the center of the Earth from all sides. Both are correct.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain how both diagrams can be correct, and what each one shows about the strength of the field.
+      rubric:
+        criteria:
+          - { id: scale, description: "Says that the first diagram shows a small region close to the ground, and the second the space around the whole Earth", points: 1, dimension: reasoning }
+          - { id: uniform, description: "Says that parallel lines at equal distances mean a uniform field: the same strength and direction everywhere", points: 1, dimension: precision }
+          - { id: spread, description: "Says that the lines in the second diagram spread out with distance, which shows that the field gets weaker", points: 1, dimension: precision }
+          - { id: why, description: "Explains why the small region looks uniform: it is tiny compared with the radius of the Earth, so the direction to the center and the distance from it hardly change", points: 1, dimension: reasoning }
+  solution: |
+    The two diagrams show the same field at different scales.
+
+    **Parallel lines** show a small region close to the ground, such as a room or a city. Parallel lines at equal distances mean a **uniform field**: $g$ has the same size and the same direction everywhere, about 9.80 N kg⁻¹ down.
+
+    **Lines toward the center** show the space around the whole Earth. The lines spread out as they get further away, so the field becomes **weaker** with distance. Its direction is different on each side of the Earth.
+
+    The first diagram is a very small part of the second. Two places in the same city are a few kilometers apart, and the Earth's radius is about 6400 km. So the lines from them to the center are almost parallel. Going up by the height of a building or a mountain changes the distance from the center by a tiny percentage, so the strength hardly changes either.
+
+- id: phys.gravity.gravitational-field.more-mass-weaker-pull
+  title: "More Mass, but a Weaker Pull"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Comparing planets"
+  rating: 1440
+  responseSkills: { reasoning: 1440, calculation: 1400 }
+  requiresCalculator: true
+  stem: |
+    Uranus has 14.5 times the mass of the Earth and 4.01 times its radius. A student says that a person would weigh 14.5 times as much there as on the Earth.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain the student's mistake, and work out how the person's weight at the surface of Uranus compares with that on the Earth.
+      rubric:
+        criteria:
+          - { id: mistake, description: "Says that the student left out the distance from the center, which also affects the gravitational field strength", points: 1, dimension: reasoning }
+          - { id: law, description: "Uses g = GM/r² to explain that a larger radius makes the field at the surface weaker, by the square of the factor", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Calculates the ratio 14.5/4.01² = 0.902", points: 1, dimension: calculation }
+          - { id: conclude, description: "Concludes that the person would weigh about 10% less on Uranus than on the Earth, although its mass is larger", points: 1, dimension: reasoning }
+  solution: |
+    **The mistake.** The student looked only at the mass. The weight of a person is $mg$, and the field strength at the surface is
+
+    $$g = \frac{GM}{r^2}.$$
+
+    It is proportional to the mass of the planet, but it also depends on the distance from its center. The surface of Uranus is 4.01 times as far from the center as the surface of the Earth is, and this divides $g$ by $4.01^2$.
+
+    **The comparison:**
+
+    $$\frac{g_\text{Uranus} }{g_\text{Earth} } = \frac{14.5}{4.01^2} = 0.902$$
+
+    The person's mass is the same, so the person would weigh 0.902 times as much: almost **10% less** than on the Earth.
+
+- id: phys.gravity.gravitational-field.stone-dropped-on-a-planet
+  title: "The Mass of a Planet From a Dropped Stone"
+  skills: { primary: phys.gravity.gravitational-field, secondary: [phys.motion.vertical-motion] }
+  subsection: "Field strength"
+  rating: 1490
+  responseSkills: { calculation: 1480, reasoning: 1470, synthesis: 1480 }
+  requiresCalculator: true
+  variants:
+    - { s: '12.0', t: '2.40', R: '2.80', g: '4.167', key: '4.89755\times 10^{23}', k3: '4.90\times 10^{23}' }
+    - { s: '8.50', t: '1.35', R: '5.60', g: '9.328', key: '4.38563\times 10^{24}', k3: '4.39\times 10^{24}' }
+    - { s: '20.0', t: '3.10', R: '3.40', g: '4.162', key: '7.21387\times 10^{23}', k3: '7.21\times 10^{23}' }
+  stem: |
+    A robot on a planet without an atmosphere drops a stone from rest. It falls {{s}} m in {{t}} s. The radius of the planet is ${{R}} \times 10^6$ m. Calculate the mass of the planet.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    *Field strength.* The stone falls from rest with an acceleration of $g$:
+
+    $$s = \frac{1}{2}gt^2, \qquad g = \frac{2s}{t^2} = \frac{2 \times {{s}} }{ {{t}}^2} = {{g}}\ \text{m s}^{-2}$$
+
+    *Mass:*
+
+    $$g = \frac{GM}{r^2}, \qquad M = \frac{gr^2}{G} = \frac{ {{g}} \times ({{R}} \times 10^6)^2}{6.67 \times 10^{-11} } = {{k3}}\ \text{kg}$$
+  verify: |
+    def answers(s, t, R, **k):
+        M = symbols("M")
+        a = Rational("6.67e-11") * M / (Rational(R) * 10**6)**2
+        return {"a": solve(a * Rational(t)**2 / 2 - Rational(s), M)[0]}
+
+- id: phys.gravity.gravitational-field.one-percent-weaker
+  title: "Where g Is Weaker by a Small Percentage"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Strength above a surface"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { p: '2.00', q: '0.980', f: '1.01015', key: '64.77323', k3: '64.8' }
+    - { p: '3.00', q: '0.970', f: '1.01535', key: '97.90853', k3: '97.9' }
+    - { p: '5.00', q: '0.950', f: '1.02598', key: '165.7419', k3: '166' }
+  stem: |
+    Calculate the height above the ground, in kilometers, at which the Earth's gravitational field strength is {{p}}% smaller than on the ground.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.012 }
+  solution: |
+    At this height, the field strength is $1 - \dfrac{ {{p}} }{100} = {{q}}$ of its value on the ground. The field strength is proportional to $\dfrac{1}{r^2}$:
+
+    $$\left(\frac{R}{R + h}\right)^2 = {{q}}, \qquad \frac{R + h}{R} = \frac{1}{\sqrt{ {{q}} } } = {{f}}$$
+
+    $$h = ({{f}} - 1) \times 6380 = {{k3}}\ \text{km}$$
+
+    This is higher than any airplane flies, so a uniform field is a very good model near the ground.
+  verify: |
+    def answers(p, **k):
+        r = symbols("r", positive=True)
+        r0 = solve(r**2 * (100 - Rational(p)) - 100 * 6380**2, r)[0]
+        return {"a": N(r0 - 6380, 12)}
+
+- id: phys.gravity.gravitational-field.probe-moves-away
+  title: "A Graph From a Departing Probe"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field strength"
+  rating: 1520
+  responseSkills: { calculation: 1500, reasoning: 1510, reading: 1500 }
+  requiresCalculator: true
+  stem: |
+    A probe measures the gravitational field strength $g$ of a planet as it moves away from it. The graph shows $g$ against $\dfrac{1}{r^2}$, where $r$ is the distance from the center of the planet.
+
+    ```diagram
+    view: [-0.8, 6.2, -0.7, 5]
+    width: 380
+    grid: true
+    axes: { x: '\frac{1}{r^2}\ (10^{-14}\ \text{m}^{-2})', y: 'g\ (\text{N kg}^{-1})', ticks: 1 }
+    alt: A straight line through the origin that passes through 5 times ten to the minus 14 per square meter and 4 newtons per kilogram.
+    draw:
+      - { type: segment, from: [0, 0], to: [5.6, 4.48], color: accent }
+      - { type: point, at: [5, 4] }
+    ```
+  parts:
+    - id: a
+      prompt: Use the graph to calculate the mass of the planet.
+      rating: 1500
+      answer: { type: numeric, key: '1.199400\times 10^{24}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.02 }
+    - id: b
+      prompt: At the surface of the planet, $g$ is $9.00\ \text{N kg}^{-1}$. Calculate its radius.
+      rating: 1520
+      answer: { type: numeric, key: '2.981424\times 10^{6}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.02 }
+  solution: |
+    From $g = GM \times \dfrac{1}{r^2}$, the graph is a straight line through the origin with a gradient of $GM$. The line passes through $(5.00 \times 10^{-14}\ \text{m}^{-2},\ 4.00\ \text{N kg}^{-1})$:
+
+    $$GM = \frac{4.00}{5.00 \times 10^{-14} } = 8.00 \times 10^{13}\ \text{N m}^2\ \text{kg}^{-1}$$
+
+    **(a)** $M = \dfrac{8.00 \times 10^{13} }{6.67 \times 10^{-11} } = 1.20 \times 10^{24}$ kg
+
+    **(b)** At the surface, $9.00 = \dfrac{8.00 \times 10^{13} }{R^2}$, so
+
+    $$R = \sqrt{\frac{8.00 \times 10^{13} }{9.00} } = 2.98 \times 10^6\ \text{m}.$$
+  verify: |
+    def answers(**k):
+        M, R = symbols("M R", positive=True)
+        G = Rational("6.67e-11")
+        M0 = solve(G * M * Rational("5e-14") - 4, M)[0]
+        return {"a": M0, "b": N(solve(G * M0 - 9 * R**2, R)[0], 12)}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.gravity.gravitational-field.same-as-on-mars
+  title: "As Weak as on Mars"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Strength above a surface"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  requiresCalculator: true
+  variants:
+    - { x: 'Mars', M: '6.42', e: '23', R: '3.39', g: '3.726', r: '1.034\times 10^{7}', key: '3.95759\times 10^{6}', k3: '3.96\times 10^{6}' }
+    - { x: 'the Moon', M: '7.35', e: '22', R: '1.74', g: '1.619', r: '1.568\times 10^{7}', key: '9.30169\times 10^{6}', k3: '9.30\times 10^{6}' }
+    - { x: 'Mercury', M: '3.30', e: '23', R: '2.44', g: '3.697', r: '1.038\times 10^{7}', key: '3.99815\times 10^{6}', k3: '4.00\times 10^{6}' }
+  stem: |
+    The radius of {{x}} is ${{R}} \times 10^6$ m, and its mass is ${{M}} \times 10^{ {{e}} }$ kg. Calculate the height above the Earth's surface at which the Earth's gravitational field is as strong as the field at the surface of {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    Let $r$ be the distance from the center of the Earth. The two field strengths are equal, and $G$ cancels:
+
+    $$\frac{5.97 \times 10^{24} }{r^2} = \frac{ {{M}} \times 10^{ {{e}} } }{({{R}} \times 10^6)^2}$$
+
+    $$r = {{R}} \times 10^6 \times \sqrt{\frac{5.97 \times 10^{24} }{ {{M}} \times 10^{ {{e}} } } } = {{r}}\ \text{m}$$
+
+    The height above the surface is
+
+    $${{r}} - 6.38 \times 10^6 = {{k3}}\ \text{m}.$$
+
+    Both field strengths are {{g}} N kg⁻¹.
+  verify: |
+    def answers(M, e, R, **k):
+        h = symbols("h")
+        G = Rational("6.67e-11")
+        g = G * Rational(M) * Integer(10) ** Integer(e) / (Rational(R) * 10**6)**2
+        r = sqrt(G * Rational("5.97e24") / g)
+        return {"a": N(r - 6380000, 12)}
+
+- id: phys.gravity.gravitational-field.same-rock-larger-planet
+  title: "The Same Rock, a Larger Planet"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Comparing planets"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590 }
+  requiresCalculator: true
+  variants:
+    - { a: '1.60', b: '1.00', w: 'the same average density as', c: '4.096', key: '15.68', k3: '15.7' }
+    - { a: '2.20', b: '0.700', w: '0.700 times the average density of', c: '7.454', key: '15.092', k3: '15.1' }
+    - { a: '0.500', b: '1.30', w: '1.30 times the average density of', c: '0.1625', key: '6.37', k3: '6.37' }
+  stem: |
+    A planet has {{w}} the Earth, and {{a}} times its radius. Both planets are balls. Calculate the gravitational field strength at the surface of the planet, using $9.80\ \text{N kg}^{-1}$ for the Earth.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N kg^-1, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The mass isn't given, so find it from the density $\rho$. The volume of a ball is $\frac{4}{3}\pi R^3$:
+
+    $$M = \rho \times \frac{4}{3}\pi R^3$$
+
+    $$g = \frac{GM}{R^2} = \frac{4}{3}\pi G\rho R$$
+
+    So the field strength at the surface is proportional to the **density times the radius**. Compared with the Earth, the density is {{b}} times and the radius {{a}} times as large:
+
+    $$g = {{b}} \times {{a}} \times 9.80 = {{k3}}\ \text{N kg}^{-1}$$
+
+    The mass is ${{a}}^3 \times {{b}} = {{c}}$ times as large, but the surface is also {{a}} times as far from the center.
+  verify: |
+    def answers(a, b, **k):
+        a, b = Rational(a), Rational(b)
+        mass = b * a**3
+        return {"a": Rational("9.8") * mass / a**2}
+
+- id: phys.gravity.gravitational-field.lines-between-two-stars
+  title: "The Field Between Two Equal Stars"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field lines"
+  rating: 1610
+  responseSkills: { reasoning: 1610, precision: 1580 }
+  stem: |
+    Two stars with equal masses are at rest at A and B. The point M is exactly halfway between them, and the line $\ell$ passes through M at right angles to AB. A student sketches the field lines of both stars together. In the sketch, one field line goes straight from A to B, and two field lines cross each other at a point on $\ell$.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain why each of these two features is wrong. Then describe the direction and the strength of the field at M, and along $\ell$ from M to points very far away.
+      rubric:
+        criteria:
+          - { id: ab, description: "Explains that a line from A to B would point away from star A, but gravity always attracts, so field lines point toward both stars", points: 1, dimension: reasoning }
+          - { id: cross, description: "Explains that lines can't cross, because the field (the net force on a mass) has only one direction at a point", points: 1, dimension: reasoning }
+          - { id: middle, description: "Says that the field at M is zero, because the two fields are equal and opposite", points: 1, dimension: precision }
+          - { id: direction, description: "Says that at every other point of ℓ the field points along ℓ toward M, because the components parallel to AB cancel", points: 1, dimension: reasoning }
+          - { id: strength, description: "Says that along ℓ the strength increases from zero at first, and then decreases toward zero far away", points: 1, dimension: reasoning }
+  solution: |
+    **The line from A to B.** A field line points in the direction of the force on a mass. A line that starts at A would point *away* from the star at A. But gravity only attracts, so close to A every field line points **toward A**, and close to B toward B. No line can lead from one star to the other.
+
+    **The crossing.** At any point, the two fields add up to one vector. A mass there feels one net force, in one direction. If two field lines crossed, the field would have two directions at once. So lines **never cross**.
+
+    **At M**, the two stars pull equally hard in opposite directions, so the field is **zero**.
+
+    **Along $\ell$.** At any other point of $\ell$, the distances to the two stars are equal, so the two fields have equal strengths. Their components parallel to AB cancel, and their components along $\ell$ add. So the field points **along $\ell$, toward M**, from both sides.
+
+    Its strength is zero at M. It increases at first, because the two pulls become less opposite to each other. Very far away, both pulls become weak, so the strength decreases toward zero again. In between, it has a maximum.
+
+- id: phys.gravity.gravitational-field.close-to-a-neutron-star
+  title: "Feet First Toward a Neutron Star"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Strength above a surface"
+  rating: 1620
+  responseSkills: { calculation: 1590, reasoning: 1620 }
+  requiresCalculator: true
+  variants:
+    - { M: '2.80', r: '2000', key: '93.37986', k3: '93.4' }
+    - { M: '3.20', r: '2500', key: '54.64057', k3: '54.6' }
+    - { M: '3.60', r: '1800', key: '164.6911', k3: '165' }
+  stem: |
+    A neutron star has a mass of ${{M}} \times 10^{30}$ kg but a radius of only 12 km. A probe 2.00 m long falls straight toward it. At one moment, the lower end of the probe is {{r}} km from the center of the star. Calculate how much stronger the gravitational field is at the lower end of the probe than at its upper end.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N kg^-1, anyUnit: true, tolerance: 0.012 }
+  solution: |
+    The upper end is 2.00 m further from the center. The two values are almost equal, so a calculator should do the whole subtraction at once:
+
+    $$\Delta g = GM\left(\frac{1}{r^2} - \frac{1}{(r + 2.00)^2}\right), \qquad r = {{r}} \times 10^3\ \text{m}$$
+
+    $$\Delta g = 6.67 \times 10^{-11} \times {{M}} \times 10^{30} \times \left(\frac{1}{r^2} - \frac{1}{(r + 2.00)^2}\right) = {{k3}}\ \text{N kg}^{-1}$$
+
+    Each kilogram at the lower end is pulled this much harder than a kilogram at the upper end, so the probe is stretched. Near the Earth's surface, the same difference is only about $6 \times 10^{-6}$ N kg⁻¹.
+  verify: |
+    def answers(M, r, **k):
+        GM = Rational("6.67e-11") * Rational(M) * 10**30
+        r = Integer(r) * 1000
+        return {"a": GM * Rational((r + 2)**2 - r**2, (r * (r + 2))**2)}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.gravity.gravitational-field.radius-from-two-readings
+  title: "The Size of a Planet From Two Readings"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Strength above a surface"
+  rating: 1700
+  responseSkills: { calculation: 1670, reasoning: 1700, synthesis: 1690 }
+  requiresCalculator: true
+  variants:
+    - { a: '6.40', b: '4.90', h: '500', q: '1.143', q1: '0.1429', R: '3.50000\times 10^{6}', R3: '3.50\times 10^{6}', R4: '3.5000\times 10^{6}', key: '1.17541\times 10^{24}', k3: '1.18\times 10^{24}' }
+    - { a: '8.10', b: '5.76', h: '800', q: '1.186', q1: '0.1859', R: '4.30445\times 10^{6}', R3: '4.30\times 10^{6}', R4: '4.3045\times 10^{6}', key: '2.25006\times 10^{24}', k3: '2.25\times 10^{24}' }
+    - { a: '3.60', b: '2.89', h: '300', q: '1.116', q1: '0.1161', R: '2.58402\times 10^{6}', R3: '2.58\times 10^{6}', R4: '2.5840\times 10^{6}', key: '3.60387\times 10^{23}', k3: '3.60\times 10^{23}' }
+  stem: |
+    A spacecraft lands on a planet that no one has visited before. On the ground, an instrument measures a gravitational field strength of {{a}} N kg⁻¹. During the landing, it measured {{b}} N kg⁻¹ at a height of {{h}} km above the ground.
+  parts:
+    - id: a
+      prompt: Calculate the radius of the planet.
+      rating: 1700
+      answer: { type: numeric, key: '{{R}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.02 }
+    - id: b
+      prompt: Calculate the mass of the planet.
+      rating: 1680
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.035 }
+  solution: |
+    There are two unknowns, the radius $R$ and the mass $M$, and two readings:
+
+    $${{a}} = \frac{GM}{R^2}, \qquad {{b}} = \frac{GM}{(R + h)^2}$$
+
+    **(a)** Divide the first by the second. The mass and $G$ cancel:
+
+    $$\left(\frac{R + h}{R}\right)^2 = \frac{ {{a}} }{ {{b}} }, \qquad 1 + \frac{h}{R} = \sqrt{\frac{ {{a}} }{ {{b}} } } = {{q}}$$
+
+    $$R = \frac{h}{ {{q1}} } = \frac{ {{h}} \times 10^3}{ {{q1}} } = {{R3}}\ \text{m}$$
+
+    **(b)** $M = \dfrac{gR^2}{G} = \dfrac{ {{a}} \times ({{R4}})^2}{6.67 \times 10^{-11} } = {{k3}}$ kg
+  verify: |
+    def answers(a, b, h, **k):
+        R = symbols("R", positive=True)
+        a, b, h = Rational(a), Rational(b), Integer(h) * 1000
+        r = [s for s in solve(a * R**2 - b * (R + h)**2, R)]
+        assert len(r) == 1
+        return {"a": N(r[0], 12), "b": N(a * r[0]**2 / Rational("6.67e-11"), 12)}
+
+- id: phys.gravity.gravitational-field.deep-mine-high-balloon
+  title: "Down a Shaft or Up in a Balloon?"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Strength above a surface"
+  rating: 1750
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1730 }
+  requiresCalculator: true
+  variants:
+    - { h: '30.0', q: '0.99066', key: '59.57944', k3: '59.6', r: '6320.4' }
+    - { h: '45.0', q: '0.98604', key: '89.05668', k3: '89.1', r: '6290.9' }
+    - { h: '60.0', q: '0.98145', key: '118.3282', k3: '118', r: '6261.7' }
+  stem: |
+    Treat the Earth as a ball with the same density everywhere and a radius of 6380 km. For a person deep in a shaft, at a distance $r$ from the center, the layers of the Earth that are further out than $r$ have no net pull: their forces from all sides cancel. Only the ball of radius $r$ below the person pulls, as if all of its mass were at the center.
+  parts:
+    - id: a
+      rating: 1690
+      prompt: How does the gravitational field strength depend on $r$ inside the Earth?
+      options:
+        - { id: prop, text: 'It is proportional to r' }
+        - { id: inv, text: 'It is proportional to 1/r²' }
+        - { id: sq, text: 'It is proportional to r²' }
+        - { id: cons, text: 'It is the same everywhere' }
+      answer: { type: mcq, key: prop }
+    - id: b
+      prompt: Calculate the depth of a shaft at whose bottom the field is exactly as strong as it is at a height of {{h}} km above the ground. Give it in kilometers.
+      rating: 1750
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.012 }
+  solution: |
+    **(a)** The ball of radius $r$ has a mass proportional to its volume, so to $r^3$. The field strength at its surface is $\dfrac{GM_r}{r^2}$, which is proportional to
+
+    $$\frac{r^3}{r^2} = r.$$
+
+    It falls steadily from the ground to zero at the center.
+
+    **(b)** Let $R$ be the radius of the Earth and $g_0$ the field strength on the ground.
+
+    *Above the ground:* $\dfrac{g}{g_0} = \left(\dfrac{R}{R + h}\right)^2 = \left(\dfrac{6380}{6380 + {{h}} }\right)^2 = {{q}}$
+
+    *In the shaft:* $\dfrac{g}{g_0} = \dfrac{r}{R}$
+
+    The two are equal, so $r = {{q}} \times 6380 = {{r}}$ km. The depth is
+
+    $$6380 - {{r}} = {{k3}}\ \text{km}.$$
+
+    This is almost $2h$: going down, the field weakens only about half as fast as going up.
+  verify: |
+    def answers(h, **k):
+        d = symbols("d")
+        R, h = 6380, Rational(h)
+        density = 1
+        inside = density * (R - d)
+        above = density * R**3 / (R + h)**2
+        return {"a": "prop", "b": solve(inside - above, d)[0]}
+
+- id: phys.gravity.gravitational-field.ore-under-the-desert
+  title: "Finding Ore With a Sensitive Scale"
+  skills: { primary: phys.gravity.gravitational-field }
+  subsection: "Field strength"
+  rating: 1780
+  responseSkills: { calculation: 1740, reasoning: 1780, synthesis: 1760 }
+  requiresCalculator: true
+  variants:
+    - { g: '4.20', d: '250', o: '4.90', M: '3.93553\times 10^{10}', M3: '3.94\times 10^{10}', M4: '3.936\times 10^{10}', D: '2200', vol: '1.789\times 10^{7}', key: '162.2423', k3: '162' }
+    - { g: '3.10', d: '180', o: '4.50', M: '1.50585\times 10^{10}', M3: '1.51\times 10^{10}', M4: '1.506\times 10^{10}', D: '1800', vol: '8.366\times 10^{6}', key: '125.9331', k3: '126' }
+    - { g: '6.50', d: '320', o: '5.10', M: '9.97901\times 10^{10}', M3: '9.98\times 10^{10}', M4: '9.979\times 10^{10}', D: '2400', vol: '4.158\times 10^{7}', key: '214.9129', k3: '215' }
+  stem: |
+    Geologists carry a very sensitive instrument across a flat desert, where the rock has a density of $2.70 \times 10^3\ \text{kg m}^{-3}$. At one place, the gravitational field strength is ${{g}} \times 10^{-5}\ \text{N kg}^{-1}$ larger than everywhere around it. Drilling shows that there is a ball of iron ore directly below, with a density of ${{o}} \times 10^3\ \text{kg m}^{-3}$ and with its center {{d}} m below the ground.
+  parts:
+    - id: a
+      prompt: Calculate how much more mass there is in the ball than there would be if it were ordinary rock.
+      rating: 1720
+      answer: { type: numeric, key: '{{M}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the radius of the ball of ore.
+      rating: 1780
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** The ore takes the place of ordinary rock, which would also have had a field. So the *extra* field comes only from the **extra** mass $\Delta M$, and this acts as if it were at the center of the ball:
+
+    $$\Delta g = \frac{G\Delta M}{d^2}$$
+
+    $$\Delta M = \frac{ {{g}} \times 10^{-5} \times {{d}}^2}{6.67 \times 10^{-11} } = {{M3}}\ \text{kg}$$
+
+    **(b)** Each cubic meter of ore has $({{o}} - 2.70) \times 10^3 = {{D}}$ kg more than a cubic meter of rock. So the volume of the ball is
+
+    $$V = \frac{ {{M4}} }{ {{D}} } = {{vol}}\ \text{m}^3.$$
+
+    From $V = \frac{4}{3}\pi a^3$,
+
+    $$a = \sqrt[3]{\frac{3V}{4\pi} } = {{k3}}\ \text{m}.$$
+  verify: |
+    def answers(g, d, o, **k):
+        a = symbols("a", positive=True)
+        G = Rational("6.67e-11")
+        g, d, o = Rational(g) / 10**5, Rational(d), Rational(o) * 1000
+        extra = Rational(4, 3) * pi * a**3 * (o - 2700)
+        a0 = solve(G * extra / d**2 - g, a)[0]
+        return {"a": g * d**2 / G, "b": N(a0, 12)}
