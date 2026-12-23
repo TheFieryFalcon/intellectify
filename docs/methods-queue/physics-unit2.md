@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:40 UTC
+Claim: 2026-12-23 00:43 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -16,9 +16,9 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.nuclear.nucleus` | 10 | written |
 | `phys.nuclear.decay` | 15 | written |
 | `phys.nuclear.quarks` | 10 | written |
-| `phys.nuclear.radiation-properties` | 10 | todo |
-| `phys.nuclear.half-life` | 25 | todo |
-| `phys.nuclear.dose` | 15 | todo |
+| `phys.nuclear.radiation-properties` | 10 | written |
+| `phys.nuclear.half-life` | 25 | written |
+| `phys.nuclear.dose` | 15 | written |
 | `phys.nuclear.binding-energy` | 25 | todo |
 | `phys.nuclear.fission` | 15 | todo |
 | `phys.nuclear.fusion` | 15 | todo |
