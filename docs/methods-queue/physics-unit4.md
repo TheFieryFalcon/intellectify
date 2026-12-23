@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:56 UTC
+Claim: 2026-12-23 10:58 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -25,8 +25,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.quantum.photons` | 25 | written |
 | `phys.quantum.photoelectric` | 40 | written |
 | `phys.quantum.spectra` | 40 | written |
-| `phys.quantum.duality` | 15 | todo |
-| `phys.quantum.cosmology` | 15 | todo |
+| `phys.quantum.duality` | 15 | written |
+| `phys.quantum.cosmology` | 15 | written |
 
 Then, once every skill above is written or skipped:
 
