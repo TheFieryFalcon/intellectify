@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:05 UTC
+Claim: 2026-12-23 00:11 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -24,8 +24,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.solutions.solution-stoichiometry` | 40 | written |
 | `chem.rates.measuring-rates` | 10 | written |
 | `chem.rates.collision-theory` | 25 | written |
-| `chem.rates.activation-energy` | 15 | todo |
-| `chem.rates.catalysts` | 10 | todo |
+| `chem.rates.activation-energy` | 15 | written |
+| `chem.rates.catalysts` | 10 | written |
 
 Then, once every skill above is written or skipped:
 
