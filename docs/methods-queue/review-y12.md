@@ -19,6 +19,10 @@ Claim: free
 | `meth.integrals.exp-trig-integrals` | 2026-12-23 05:41 | 25 and the tutorial | 3: the 02:39 run cut `exponential-times-x-backward` in two, so the file wasn't valid YAML, now repaired; that run also lowered the question from 1440 to 1390, because the tutorial teaches the pattern; `antiderivative-that-repeats` had a title about something else |
 | `meth.integrals.initial-conditions` | 2026-12-23 05:41 | 18 and the tutorial | 0 |
 | `meth.integrals.area-sums` | 2026-12-23 05:41 | 16 and the tutorial | 2: `limit-to-integral` had an integrand without brackets (fixed by the 02:39 run); the solution of `under-or-over` never said which option is right |
+| `meth.integrals.definite-integrals` | 2026-12-23 06:41 | 18 and the tutorial | 1: the tutorial said the interval is cut at c, but its formula cuts it at b |
+| `meth.logarithms.log-laws` | 2026-12-23 06:41 | 27 and the tutorial | 0 |
+| `meth.integrals.fundamental-theorem` | 2026-12-23 06:41 | 40 and the tutorial | 3: the solution of `function-in-two-pieces` had integrands without brackets in two variants; the solution of `formula-for-an-area-function` repeated the same expression in one variant; the tutorial's proof didn't say that it needs a graph with no breaks, or that a strip to the left of x works too |
+| `meth.logarithms.log-scales` | 2026-12-23 06:41 | 12 and the tutorial | 0 |
 
 ## Needs the Owner
 
@@ -32,3 +36,5 @@ Claim: free
 - The 4 skills logged on 2026-12-23 at 01:43 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. In `cube-root-by-hand`, one variant was first misread and was worked out again only after its key was seen. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
 - `meth.integrals.exp-trig-integrals`: a commit from this lane (5a0ffe2, 2026-12-23 02:39) broke the file, and with it CI for every lane until d482cac at 05:39. That run pushed without waiting for CI and never freed the lane. Content that other lanes pushed in between hasn't passed CI, and those lanes still have to check it.
 - The 4 skills logged on 2026-12-23 at 05:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch file kept final answers and key steps, not full working. The decision above covers them too.
+- `meth.integrals.definite-integrals` (`function-over-itself-and-its-reflection`, 1770): adding an integral to its reflection is a well-known competition trick. It was left alone because the integrand shows both x and its reflection. Decide whether to keep it.
+- The 4 skills logged on 2026-12-23 at 06:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
