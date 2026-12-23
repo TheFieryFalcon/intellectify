@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:20 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -17,7 +17,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.moving-conductor` | 15 | written |
 | `phys.electromagnetism.induction` | 40 | written |
 | `phys.electromagnetism.lenzs-law` | 25 | written |
-| `phys.electromagnetism.transformers` | 25 | todo |
+| `phys.electromagnetism.transformers` | 25 | written |
 | `phys.particles.charged-particles` | 40 | todo |
 | `phys.particles.relativistic-momentum` | 15 | todo |
 | `phys.particles.relativistic-energy` | 25 | todo |
