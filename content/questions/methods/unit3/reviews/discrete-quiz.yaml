@@ -2,7 +2,7 @@
 
 # ─────────────── Tier 1 ───────────────
 - id: meth.discrete.sq.multiples-in-a-draw
-  title: "Drawing a Multiple From a Drum"
+  title: "The Probability of a Multiple"
   pool: section-quiz
   skills: { primary: meth.discrete.random-variables }
   subsection: "Uniform distributions"
@@ -155,7 +155,7 @@
         return {"a": mean, "b": sqrt(sum((z - mean)**2 for z in F)/2)}
 
 - id: meth.discrete.sq.typing-mistakes
-  title: "At Most Two Typing Mistakes"
+  title: "Typing Mistakes in a Message"
   pool: section-quiz
   skills: { primary: meth.discrete.binomial }
   subsection: "At least and at most"
@@ -416,47 +416,66 @@
         assert len(s) == 1
         return {"a": s[0], "b": sum(x*binomial(n, x)*s[0]**x*(1 - s[0])**(n - x) for x in range(n + 1))}
 
-- id: meth.discrete.sq.umbrella-stall
-  title: "An Umbrella Seller's Week"
+- id: meth.discrete.sq.second-box-of-peaches
+  title: "When One Bad Peach Means Another Look"
   pool: section-quiz
-  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.linear-changes] }
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.expectation] }
   subsection: "Binomial within a larger problem"
   rating: 1470
-  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430, synthesis: 1470 }
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430, synthesis: 1460 }
   requiresCalculator: true
   variants:
-    - { p: '0.3', a: 200, b: 500, d: 300, D: 1400, T: 2500, x: 4, m: 2030, s: '300\sqrt{7 \times 0.3 \times 0.7}', S: '363.73', P: '0.126036', Q: '0.1260' }
-    - { p: '0.4', a: 150, b: 400, d: 250, D: 1050, T: 2000, x: 4, m: 1750, s: '250\sqrt{7 \times 0.4 \times 0.6}', S: '324.04', P: '0.289792', Q: '0.2898' }
-    - { p: '0.2', a: 100, b: 600, d: 500, D: 700, T: 2000, x: 3, m: 1400, s: '500\sqrt{7 \times 0.2 \times 0.8}', S: '529.15', P: '0.148032', Q: '0.1480' }
+    - { p: '0.05', q: '0.95', n: 8, m: 7, k: '0.2793349184375', K: '0.2793', z: '0.6634', l: '0.84873692335296', L: '0.8487', e: '10.2346793475', E: '10.23' }
+    - { p: '0.1', q: '0.9', n: 6, m: 5, k: '0.354294', K: '0.3543', z: '0.5314', l: '0.719727357654', L: '0.7197', e: '8.125764', E: '8.13' }
+    - { p: '0.04', q: '0.96', n: 10, m: 9, k: '0.27701359832979', K: '0.2770', z: '0.6648', l: '0.84900031677459', L: '0.8490', e: '12.770135983298', E: '12.77' }
+    - { p: '0.02', q: '0.98', n: 12, m: 11, k: '0.19217552417995', K: '0.1922', z: '0.7847', l: '0.93552007145131', L: '0.9355', e: '14.306106290159', E: '14.31' }
   stem: |
-    A street seller earns \${{b}} on a rainy day and \${{a}} on a dry day. Each day of a certain week is rainy with probability {{p}}, independently of the others. Let $X$ be the number of rainy days in the 7 days, and let $T$ dollars be the total earned in the week.
+    A supermarket checks a large delivery of peaches by cutting open {{n}} of them.
+
+    - If none is bad, it accepts the delivery.
+    - If 2 or more are bad, it rejects the delivery.
+    - If exactly 1 is bad, it cuts open another {{n}}, and accepts the delivery only if none of these is bad.
+
+    Each peach is bad with probability {{p}}, independently of the others.
   parts:
     - id: a
-      prompt: Find $E(T)$.
-      rating: 1400
-      answer: { type: numeric, key: '{{m}}' }
+      prompt: Find the probability that a second group of peaches is cut open.
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
     - id: b
-      prompt: Find the standard deviation of $T$, to 2 decimal places.
-      rating: 1450
-      answer: { type: numeric, key: '{{s}}', places: 2 }
-    - id: c
-      prompt: Find the probability that the seller earns more than \${{T}} in the week.
+      prompt: Find the probability that the delivery is accepted.
       rating: 1470
-      answer: { type: numeric, key: '{{P}}', rounding: probability }
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: Find the expected number of peaches that are cut open, to 2 decimal places.
+      rating: 1460
+      answer: { type: numeric, key: '{{e}}', places: 2 }
   solution: |
-    $X \sim \text{Bin}(7, {{p}})$. If every day were dry, the seller would earn $7 \times {{a}} = {{D}}$ dollars. Each rainy day adds another ${{b}} - {{a}} = {{d}}$ dollars. So $T = {{D}} + {{d}}X$.
+    The number of bad peaches in a group of {{n}} is $X \sim \text{Bin}({{n}}, {{p}})$.
 
-    **(a)** $E(X) = 7 \times {{p}}$, so $E(T) = {{D}} + {{d}} \times 7 \times {{p}} = {{m}}$.
+    **(a)** A second group is needed when exactly 1 peach in the first group is bad:
+    $$P(X = 1) = {{n}} \times {{p}} \times {{q}}^{ {{m}} } \approx {{K}}.$$
 
-    **(b)** The standard deviation of $X$ is $\sqrt{7 \times {{p}} \times (1 - {{p}})}$. Multiply it by {{d}} to get about ${{S}}$. Adding {{D}} doesn't change it.
+    **(b)** The probability that a group has no bad peaches is $P(X = 0) = {{q}}^{ {{n}} } \approx {{z}}$. The delivery is accepted in two cases: the first group has no bad peaches, or the first has exactly 1 and the second has none. The two groups are independent, so the probability is
+    $$P(X = 0) + P(X = 1) \times P(X = 0) \approx {{z}} + {{K}} \times {{z}} \approx {{L}}.$$
 
-    **(c)** ${{D}} + {{d}}X > {{T}}$ when $X \ge {{x}}$, because $X$ is a whole number. A calculator gives $P(X \ge {{x}}) \approx {{Q}}$.
+    **(c)** The first {{n}} peaches are always cut open. Another {{n}} are cut open with probability $P(X = 1)$. So the expected number is
+    $${{n}} + {{n}} \times P(X = 1) \approx {{E}}.$$
   verify: |
-    def answers(p, a, b, T, **rest):
+    def answers(p, n, **rest):
         p = Rational(str(p))
-        d = {b*x + a*(7 - x): binomial(7, x)*p**x*(1 - p)**(7 - x) for x in range(8)}
-        m = sum(t*q for t, q in d.items())
-        return {"a": m, "b": sqrt(sum((t - m)**2*q for t, q in d.items())), "c": sum(q for t, q in d.items() if t > T)}
+        f = lambda x: binomial(n, x)*p**x*(1 - p)**(n - x)
+        accept, mean = 0, 0
+        # every pair of counts in the first group and (if needed) the second
+        for x in range(n + 1):
+            if x != 1:
+                accept += f(x) if x == 0 else 0
+                mean += n*f(x)
+            else:
+                for y in range(n + 1):
+                    accept += f(x)*f(y) if y == 0 else 0
+                    mean += 2*n*f(x)*f(y)
+        return {"a": N(f(1), 20), "b": N(accept, 20), "c": N(mean, 20)}
 
 - id: meth.discrete.sq.why-square-the-distances
   title: "Why Does the Variance Use Squares?"
