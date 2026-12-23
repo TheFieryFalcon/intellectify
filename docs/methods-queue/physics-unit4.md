@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:09 UTC
+Claim: 2026-12-23 10:14 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -14,7 +14,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.magnetic-fields` | 15 | written |
 | `phys.electromagnetism.magnetic-force` | 40 | written |
 | `phys.electromagnetism.motors` | 25 | written |
-| `phys.electromagnetism.moving-conductor` | 15 | todo |
+| `phys.electromagnetism.moving-conductor` | 15 | written |
 | `phys.electromagnetism.induction` | 40 | todo |
 | `phys.electromagnetism.lenzs-law` | 25 | todo |
 | `phys.electromagnetism.transformers` | 25 | todo |
@@ -55,3 +55,5 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.motors` (`motor-on-the-mains`, `coil-that-moves-a-needle`, `two-coils-crossed`, `work-in-one-turn`, `round-coil`): a motor on alternating current, an old ammeter, two coils, the work in one turn and a coil of any shape, each explained in the question. The syllabus names none of them. Decide whether to keep them.
 - `phys.electromagnetism.moving-conductor`: the tutorial completes the circuit, so it uses I = ε/R and the magnetic force on the rod against its motion, before Lenz's law is named. Confirm the overlap.
 - `phys.electromagnetism.moving-conductor` (`motor-with-a-top-speed`, `rod-that-turns`, `how-far-does-it-coast`): a top speed set by the induced emf, a rod that turns about one end, and a stopping distance from the charge that passes. The syllabus names none of them. Decide whether to keep them.
+- `phys.electromagnetism.induction`: the tilted coil is taught as Φ = BA sin θ with θ from the field to the *plane* of the coil, to match the motors tutorial. Some textbooks measure from the line at right angles to the plane and write cos θ. Confirm.
+- `phys.electromagnetism.induction` (`current-in-two-steps`, `charge-that-was-pushed`, `rod-on-v-shaped-rails`, `field-of-the-earth-by-turning`, `a-sine-curve-from-circles`, `two-heaters-out-of-step`): the rms value of a current that isn't a sine curve, a charge from a change of flux, rails in a V, and proofs of the sine curve and of the factor √2. The syllabus names none of them. Decide whether to keep them.
