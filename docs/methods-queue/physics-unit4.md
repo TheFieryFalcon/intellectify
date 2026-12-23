@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:22
+Claim: 2026-12-23 10:30 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -60,3 +60,5 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.lenzs-law`: the tutorial defines eddy currents, which the syllabus doesn't name, because braking and hotplates need them. Confirm.
 - `phys.electromagnetism.lenzs-law` (`resistance-from-two-speeds`, `equal-areas`, `most-powerful-speed`, `plate-that-swings`, `ring-that-jumps`): two unknowns of a motor, areas under a graph of the emf, the largest power of a motor, and two known demonstrations. The syllabus names none of them. Decide whether to keep them.
 - `phys.electromagnetism.transformers` (`two-possible-currents`, `resistance-seen-through-a-transformer`, `metal-saved-by-voltage`, `more-load-more-current`): a quadratic equation for the current in a line, solved on a calculator, a resistor behind a transformer, the metal in the cables, and why the primary current follows the load. The syllabus names none of them. Decide whether to keep them.
+- `phys.particles.charged-particles` (`path-like-a-spring`, `focus-after-half-a-circle`, `drifting-along-a-border`, `field-that-switches-off-a-current`, `two-steps-to-the-electron`): a spiral path, circles that meet again, two fields side by side, an electron that turns back between plates, and the experiment that found the charge of the electron divided by its mass. The syllabus names none of them. Decide whether to keep them.
+- `phys.particles.charged-particles`: the tutorial covers the linear accelerator, the cyclotron and the synchrotron. Confirm that all three belong in the course.
