@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 20:45
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -51,6 +51,10 @@ Claim: 2026-12-23 20:45
 | Discrete random variables: Section Challenge | 2026-12-23 17:43 | 15 | 1: `let-the-first-one-go` was the practice question `choose-the-best-offer` in `meth.probability.conditional` (same plan, same 4 offers, same answer of 11/24), now replaced by `only-one-kind-left` |
 | Unit 3 quiz | 2026-12-23 17:43 | 31 | 1: `price-of-an-app` was the practice question `price-with-fading-demand` in `meth.further-differentiation.optimization` with new numbers, now replaced by `bee-between-flowers` |
 | `meth.proportions.confidence-intervals` | 2026-12-23 17:43 | 40 and the tutorial | 0 |
+| Discrete random variables: section quiz | 2026-12-23 20:47 | 14 of 16 | 3: `umbrella-stall` was the practice question `guessing-on-a-test` in `meth.discrete.binomial` with a new story (its answers weren't wrong), so `second-box-of-peaches` replaces it (written in this review, so nobody has checked it); the title of `multiples-in-a-draw` mentioned a drum that isn't in the question; the title of `typing-mistakes` said two mistakes, but two variants ask about 3 and 4. `one-against-none` and `forward-and-back` aren't counted: some of their answers were seen before they were solved, though no error was found in them |
+| `meth.proportions.margin-of-error` | 2026-12-23 20:47 | 23 of 27 and the tutorial | 0. `level-of-a-published-poll`, `how-many-more`, `highest-safe-level` and `when-is-more-worth-it` aren't counted: answers or middle results were seen before they were solved, though no error was found in them |
+| The logarithmic function: Section Challenge | 2026-12-23 20:47 | 14 | 0 |
+| The logarithmic function: section quiz | 2026-12-23 20:47 | 15 of 16 | 1: `power-over-a-linear` was the practice question `quotient-inside` in `meth.logarithms.ln-calculus` with new numbers (its answers weren't wrong), so `multiplier-that-hides` replaces it (written in this review, so nobody has checked it). `asymptote-and-two-points` isn't counted: its answers were seen before it was solved, though no error was found in it |
 
 ## Needs the Owner
 
@@ -87,5 +91,9 @@ Claim: 2026-12-23 20:45
 - Discrete random variables Section Challenge (`spread-without-a-mean`): part (b) is the same proof as part (b) of the practice question `best-single-guess` in `meth.discrete.expectation`. It was left alone because it leads into part (c), which is new here. Decide whether the overlap is fine for a Challenge.
 - Discrete random variables Section Challenge (`fair-tosses-from-a-bent-coin`, 1590, and `every-total-equally-likely`, 1930): both are well-known problems. They were left alone because the stem gives the rule in the first, and the parts lead to the proof in the second. Decide whether to keep them.
 - Unit 3 quiz (`last-side-of-a-die`, 1420): finds a missing value from the mean and then the variance, like the practice question `an-unknown-value` in `meth.discrete.expectation`, with a die in place of a table. Decide whether that is different enough for a quiz.
-- The discrete random variables section quiz was skipped, and is still waiting. This run saw its keys before solving it, so it needs a fresh reviewer. No decision is needed.
 - The 4 items logged on 2026-12-23 at 17:43 took about 6 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the confidence intervals with a script and the rest by hand with the proofs in outline, before the solutions were opened, except in the two questions named in the table. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- Discrete random variables section quiz (`second-box-of-peaches`, 1470) and logarithms section quiz (`multiplier-that-hides`, 1420): written during a review, so nobody else has solved them. Check both questions and their ratings.
+- `meth.proportions.margin-of-error` (`two-margins-into-one`, 1710, and `when-is-more-worth-it`, 1730): the first is a few lines once each margin is squared, and the second is a standard minimum after a substitution, so both may be Tier 4 (about 1640). The skill has exactly 3 questions at Tier 5, the minimum. Decide whether the ratings stand.
+- Logarithms Section Challenge (`the-thirty-seven-percent-rule`): parts (b) and (c) find the greatest value of −x ln x, as part (a) of the practice question `rectangle-under-a-logarithm` in `meth.logarithms.ln-problems` does. They were left alone because part (a) is new and leads into them. Decide whether the overlap is fine for a Challenge.
+- Logarithms Section Challenge (`which-power-is-larger` and `tower-of-powers`): both differentiate (ln x)/x and use its greatest value, which is also the practice question `peak-of-ln-over-a-power`. Each uses it for a different result. Decide whether to keep both.
+- The 4 items logged on 2026-12-23 at 20:47 took about 10 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the calculator ones with a script and the rest by hand with the proofs in outline, before the solutions were opened, except in the questions named in the table. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
