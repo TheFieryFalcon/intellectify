@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:21 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -35,8 +35,8 @@ Then, once every skill above is written or skipped:
 | Intermolecular forces and gases: Section Challenge | written |
 | Aqueous solutions and acidity: section quiz | written |
 | Aqueous solutions and acidity: Section Challenge | written |
-| Rates of chemical reactions: section quiz | todo |
-| Rates of chemical reactions: Section Challenge | todo |
+| Rates of chemical reactions: section quiz | written |
+| Rates of chemical reactions: Section Challenge | written |
 | Unit 2 quiz | todo |
 
 ## Needs the Owner
@@ -57,3 +57,11 @@ Then, once every skill above is written or skipped:
 - `chem.solutions.ph-scale` (`acid-with-a-basic-ph`, `hot-water-below-seven`): water's own ions at very low concentrations, and the pH of neutral water at other temperatures, with the data given. Both come close to Unit 3. Decide whether to keep them.
 - `chem.solutions.acid-reactions`: metals with nitric acid are left out, with one line that says it gives oxides of nitrogen. Confirm.
 - `chem.solutions.solution-stoichiometry` (`percentage-of-the-shell`, `what-is-left-after-mixing`, `formula-from-a-peak`, `gas-that-stops-increasing`): use a reactant in excess and what is left over, which come close to titrations (Unit 3) and limiting reagents (Unit 4). Decide whether to keep them here.
+- `chem.rates.collision-theory`: it comes before activation energy, so its tutorial says "enough energy to react", and the term *activation energy* is defined in the next skill. Confirm.
+- `chem.rates.collision-theory` (`best-mixture`, `reactant-that-doesnt-matter`): the rate as a product of concentrations, and a reaction whose slow step doesn't involve one reactant, with the data given. The syllabus names neither. Decide whether to keep them.
+- `chem.rates.activation-energy` (`two-humps`, `ten-times-for-each-step`, `early-or-late`, `two-products-compete`): a profile with two peaks, a formula for the fraction of collisions, transition states compared by bond length, and two products that compete, with the data given. Decide whether to keep them.
+- `chem.rates.activation-energy`: students can't draw in the app, so "Drawing an energy profile" asks them to place levels, correct a sketch or describe a profile. Confirm that this is enough.
+- `chem.rates.catalysts` (`more-substrate-no-faster`, `starts-slowly-then-races`, `not-too-strong-not-too-weak`): enzymes whose active sites are all occupied, a product that is a catalyst, and how strongly a metal should hold a reactant, with the data given. Decide whether to keep them.
+- Intermolecular forces and gases Section Challenge (`proof-by-turning`, `angle-from-a-dipole`, `atmosphere-that-sorts-itself`): use symmetry, cosines and repeated halving. All of it is explained or within Year 11 maths, but Chemistry has no maths prerequisite. Decide whether to keep them.
+- Aqueous solutions and acidity Section Challenge (`last-milliliter`, `how-old-is-the-stalactite`): the pH near the end of a neutralization, and a reaction that goes both ways, which come close to Unit 3. Decide whether to keep them.
+- Rates Section Challenge (`one-way-catalyst`, `slower-when-heated`, `every-half-takes-longer`): use a box in which both directions have the same rate, a first step that goes both ways, and half-times. Each idea is explained in the question. Decide whether to keep them.
