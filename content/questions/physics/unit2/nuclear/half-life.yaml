@@ -1,0 +1,800 @@
+# Half-life, activity, decay curves and dating (2.2.7).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.nuclear.half-life.halve-and-halve-again
+  title: "Halve It and Halve It Again"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1100
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { m: 80, n: 3, w: 'three', key: 10, s: '80 \rightarrow 40 \rightarrow 20 \rightarrow 10' }
+    - { m: 96, n: 4, w: 'four', key: 6, s: '96 \rightarrow 48 \rightarrow 24 \rightarrow 12 \rightarrow 6' }
+    - { m: 60, n: 2, w: 'two', key: 15, s: '60 \rightarrow 30 \rightarrow 15' }
+  stem: |
+    A sample contains {{m}} million nuclei of a radionuclide. Find the number of these nuclei, in millions, that are left after {{w}} half-lives.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}' }
+  solution: |
+    Half of the nuclei decay in each half-life:
+
+    $${{s}}$$
+
+    There are {{key}} million left.
+  verify: |
+    def answers(m, n, **k):
+        return {"a": m * Rational(1, 2)**n}
+
+- id: phys.nuclear.half-life.what-it-means
+  title: "The Meaning of a Half-Life of 5 Days"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1090
+  responseSkills: { precision: 1090 }
+  stem: |
+    A radionuclide has a half-life of 5 days. What does this mean for a large sample?
+  parts:
+    - id: a
+      options:
+        - { id: half, text: 'In any 5 days, half of the nuclei present at the start of them decay' }
+        - { id: all, text: 'After 10 days, all of the nuclei have decayed' }
+        - { id: each, text: 'Each nucleus decays after 5 days' }
+        - { id: begin, text: 'The first nucleus decays after 5 days' }
+      answer: { type: mcq, key: half }
+  solution: |
+    The half-life is the time in which half of the nuclei decay, from any starting time. After 10 days, a quarter are left, not none. A single nucleus can decay at any moment.
+
+- id: phys.nuclear.half-life.how-many-half-lives
+  title: "How Many Half-Lives Have Passed?"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1170
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { q: 16, n: 4 }
+    - { q: 32, n: 5 }
+    - { q: 64, n: 6 }
+  stem: |
+    Only $\dfrac{1}{ {{q}} }$ of the original nuclei of a radionuclide are left in a sample. Find the number of half-lives that have passed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Each half-life multiplies the number by $\frac{1}{2}$. Since $\left(\frac{1}{2}\right)^{ {{n}} } = \dfrac{1}{ {{q}} }$, there have been {{n}} half-lives.
+  verify: |
+    def answers(q, **k):
+        n, left = 0, Integer(1)
+        while left > Rational(1, q):
+            left, n = left / 2, n + 1
+        return {"a": n}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.nuclear.half-life.stored-in-a-hospital
+  title: "A Bottle at the Back of the Cupboard"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1260
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { x: 'iodine-131', h: '8.00', u: days, t: '24.0', n: 3, m: '36.0', key: '4.50' }
+    - { x: 'phosphorus-32', h: '14.0', u: days, t: '56.0', n: 4, m: '20.0', key: '1.25' }
+    - { x: 'cobalt-60', h: '5.30', u: years, t: '10.6', n: 2, m: '13.0', key: '3.25' }
+  stem: |
+    A hospital stores {{m}} mg of {{x}}, which has a half-life of {{h}} {{u}}. Calculate the mass of {{x}} left after {{t}} {{u}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mg, anyUnit: true }
+  solution: |
+    The number of half-lives is $n = \dfrac{ {{t}} }{ {{h}} } = {{n}}$.
+
+    $$m = {{m}} \times \left(\tfrac{1}{2}\right)^{ {{n}} } = {{key}}\ \text{mg}$$
+  verify: |
+    def answers(m, h, t, **k):
+        return {"a": Rational(m) * Rational(1, 2)**(Rational(t)/Rational(h))}
+
+- id: phys.nuclear.half-life.activity-falls
+  title: "Half-Life From Two Activities"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1310
+  responseSkills: { calculation: 1300, reasoning: 1310 }
+  variants:
+    - { a: 800, b: 100, t: '45.0', n: 3, key: '15.0', s: '800 \rightarrow 400 \rightarrow 200 \rightarrow 100' }
+    - { a: 960, b: 60, t: '50.8', n: 4, key: '12.7', s: '960 \rightarrow 480 \rightarrow 240 \rightarrow 120 \rightarrow 60' }
+    - { a: 640, b: 160, t: '3.66', n: 2, key: '1.83', s: '640 \rightarrow 320 \rightarrow 160' }
+  stem: |
+    The activity of a sample falls from {{a}} Bq to {{b}} Bq in {{t}} h. Calculate the half-life of the radionuclide.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: h, anyUnit: true }
+  solution: |
+    Count how many times the activity has halved:
+
+    $${{s}}$$
+
+    This is {{n}} half-lives, so
+
+    $$t_{1/2} = \frac{ {{t}} }{ {{n}} } = {{key}}\ \text{h}.$$
+  verify: |
+    def answers(a, b, t, **k):
+        return {"a": Rational(t) / log(Rational(a, b), 2)}
+
+- id: phys.nuclear.half-life.read-the-curve
+  title: "Reading a Decay Curve"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Half-life from a graph"
+  rating: 1290
+  responseSkills: { reading: 1290, calculation: 1270 }
+  stem: |
+    The graph shows the mass of a radionuclide in a sample.
+
+    ```diagram
+    view: [-1.8, 20.5, -11, 92]
+    width: 360
+    grid: true
+    axes: { x: '\text{time (days)}', y: '\text{mass (mg)}', ticks: [2, 10] }
+    alt: A decay curve that starts at 80 mg and passes through 40 mg at 6 days, 20 mg at 12 days and 10 mg at 18 days.
+    draw:
+      - { type: function, fn: '80*e^(-0.693147*x/6)', domain: [0, 20] }
+    ```
+  parts:
+    - id: a
+      prompt: Estimate the half-life in days.
+      rating: 1270
+      answer: { type: numeric, key: '6', tolerance: 0.05 }
+    - id: b
+      prompt: Find the mass of the radionuclide after 24 days.
+      rating: 1290
+      answer: { type: numeric, key: '5', tolerance: 0.1, unit: mg, anyUnit: true }
+  solution: |
+    **(a)** The mass starts at 80 mg and reaches half of this, 40 mg, after 6 days. As a check, it reaches 20 mg after 12 days, which is another 6 days. The half-life is **6 days**.
+
+    **(b)** The graph ends before 24 days, but this is $\frac{24}{6} = 4$ half-lives: $80 \rightarrow 40 \rightarrow 20 \rightarrow 10 \rightarrow 5$ mg.
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        h = [d for d in range(1, 20) if 80 * Rational(1, 2)**Rational(d, 6) == 40][0]
+        return {"a": h, "b": 80 * Rational(1, 2)**Rational(24, h)}
+
+- id: phys.nuclear.half-life.charcoal-from-a-fire
+  title: "Charcoal From an Ancient Fire"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1320
+  responseSkills: { calculation: 1310 }
+  requiresCalculator: true
+  variants:
+    - { p: '12.5', n: 3, key: '17190', r: '1.72 \times 10^4' }
+    - { p: '25.0', n: 2, key: '11460', r: '1.15 \times 10^4' }
+    - { p: '6.25', n: 4, key: '22920', r: '2.29 \times 10^4' }
+  stem: |
+    Charcoal from an ancient fireplace has {{p}}% as much carbon-14 as wood from a living tree. The half-life of carbon-14 is 5730 years. Calculate the age of the charcoal in years.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3 }
+  solution: |
+    When the tree was cut, it stopped taking in carbon-14. Since then, the amount has been halved {{n}} times to reach {{p}}%.
+
+    $$t = {{n}} \times 5730 = {{r}}\ \text{years}$$
+  verify: |
+    def answers(p, **k):
+        return {"a": 5730 * log(100/Rational(p), 2)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.nuclear.half-life.between-two-half-lives
+  title: "Not a Whole Number of Half-Lives"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  requiresCalculator: true
+  variants:
+    - { x: 'iodine-131', h: '8.02', u: days, m: '5.40', t: '20.0', n: '2.494', key: '0.9587282', r: '0.959' }
+    - { x: 'phosphorus-32', h: '14.3', u: days, m: '7.40', t: '45.0', n: '3.147', key: '0.8354771', r: '0.835' }
+    - { x: 'fluorine-18', h: '1.83', u: hours, m: '3.60', t: '2.50', n: '1.366', key: '1.396559', r: '1.40' }
+  stem: |
+    A sample contains {{m}} µg of {{x}}, which has a half-life of {{h}} {{u}}. Calculate the mass of {{x}} left after {{t}} {{u}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: µg, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The number of half-lives is
+
+    $$n = \frac{ {{t}} }{ {{h}} } = {{n}}.$$
+
+    $$m = m_0\left(\tfrac{1}{2}\right)^n = {{m}} \times \left(\tfrac{1}{2}\right)^{ {{n}} } = {{r}}\ \text{µg}$$
+  verify: |
+    def answers(m, h, t, **k):
+        return {"a": N(Rational(m) * exp(-log(2) * Rational(t)/Rational(h)), 15)}
+
+- id: phys.nuclear.half-life.when-to-replace-it
+  title: "When Is the Source Too Weak?"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { x: 'cobalt-60', h: '5.27', u: years, p: 15, f: '0.15', n: '2.737', key: '14.42381', r: '14.4' }
+    - { x: 'strontium-90', h: '28.8', u: years, p: 5, f: '0.05', n: '4.322', key: '124.4715', r: '124' }
+    - { x: 'technetium-99m', h: '6.01', u: hours, p: 12, f: '0.12', n: '3.059', key: '18.38395', r: '18.4' }
+  stem: |
+    A source of {{x}} is no longer useful when its activity has fallen to {{p}}% of the original value. The half-life of {{x}} is {{h}} {{u}}. Calculate the time, in {{u}}, for which the source is useful.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.005 }
+  solution: |
+    The activity is ${{f}}$ of the original value when
+
+    $$\left(\tfrac{1}{2}\right)^n = {{f}}.$$
+
+    Solving this on a calculator gives $n = {{n}}$ half-lives.
+
+    $$t = n\,t_{1/2} = {{n}} \times {{h}} = {{r}}\ \text{ {{u}} }$$
+  verify: |
+    def answers(h, p, **k):
+        return {"a": N(Rational(h) * log(Rational(100, p)) / log(2), 15)}
+
+- id: phys.nuclear.half-life.unknown-nuclide
+  title: "Identify a Radionuclide by Its Half-Life"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1480
+  responseSkills: { calculation: 1470, reasoning: 1460 }
+  requiresCalculator: true
+  stem: |
+    The activity of a sample is 920 Bq. Exactly two days later, it is 215 Bq.
+
+    | Radionuclide | copper-64 | sodium-24 | potassium-43 | bromine-82 |
+    |---|---|---|---|---|
+    | Half-life (h) | 12.7 | 15.0 | 22.3 | 35.3 |
+  parts:
+    - id: a
+      prompt: Calculate the half-life of the radionuclide in the sample.
+      rating: 1480
+      answer: { type: numeric, key: '22.8866', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Which radionuclide is it most likely to be?
+      rating: 1400
+      options:
+        - { id: na, text: 'Sodium-24' }
+        - { id: k, text: 'Potassium-43' }
+        - { id: br, text: 'Bromine-82' }
+        - { id: cu, text: 'Copper-64' }
+      answer: { type: mcq, key: k }
+  solution: |
+    **(a)** The fraction left is $\dfrac{215}{920} = 0.2337$.
+
+    $$\left(\tfrac{1}{2}\right)^n = 0.2337 \quad\Rightarrow\quad n = 2.097$$
+
+    Two days are 48 h, so
+
+    $$t_{1/2} = \frac{t}{n} = \frac{48}{2.097} = 22.9\ \text{h}.$$
+
+    **(b)** The closest half-life is that of **potassium-43**, 22.3 h. The small difference is reasonable, since decay is random and the counts vary a little.
+  verify: |
+    def answers(**k):
+        h = 48 * log(2) / log(Rational(920, 215))
+        table = {"na": 15.0, "k": 22.3, "br": 35.3, "cu": 12.7}
+        return {"a": N(h, 15), "b": min(table, key=lambda x: abs(table[x] - float(h)))}
+
+- id: phys.nuclear.half-life.background-first
+  title: "Subtract Before You Halve"
+  skills: { primary: phys.nuclear.half-life, secondary: [phys.nuclear.radiation-properties] }
+  subsection: "Half-life from a graph"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1460, reading: 1420, synthesis: 1440 }
+  stem: |
+    A detector next to a sample gives 218 counts per minute. After 20 minutes it gives 74. Without the sample, it gives 26.
+  parts:
+    - id: a
+      prompt: Calculate the half-life of the sample.
+      rating: 1440
+      answer: { type: numeric, key: '10', tolerance: 0.004, unit: min, anyUnit: true }
+    - id: b
+      prompt: Find the reading of the detector 40 minutes after the first one.
+      rating: 1460
+      answer: { type: numeric, key: '38' }
+  solution: |
+    **(a)** The background, 26 counts per minute, doesn't decay. Subtract it first.
+
+    - At the start, the count from the sample is $218 - 26 = 192$.
+    - After 20 minutes, it is $74 - 26 = 48$.
+
+    The count has halved twice, $192 \rightarrow 96 \rightarrow 48$, in 20 minutes. So the half-life is **10 minutes**.
+
+    **(b)** After 40 minutes there have been 4 half-lives, so the count from the sample is $\dfrac{192}{16} = 12$. The detector also counts the background: $12 + 26 = 38$ counts per minute.
+  verify: |
+    def answers(**k):
+        a, b = 218 - 26, 74 - 26
+        h = 20 / log(Rational(a, b), 2)
+        return {"a": h, "b": a * Rational(1, 2)**(40/h) + 26}
+
+- id: phys.nuclear.half-life.daughters-and-parents
+  title: "Counting Daughters for Every Parent"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { d: 7, n: 3, h: '7.04 \times 10^8', H: '7.04e8', key: '2.112\times 10^{9}', r: '2.11 \times 10^9', x: 'uranium-235', y: 'lead-207', q: 8 }
+    - { d: 3, n: 2, h: '7.04 \times 10^8', H: '7.04e8', key: '1.408\times 10^{9}', r: '1.41 \times 10^9', x: 'uranium-235', y: 'lead-207', q: 4 }
+  stem: |
+    A crystal contained atoms of {{x}} but no {{y}} when it formed. The {{x}} decays to {{y}}, which is stable and stays in the crystal. Now there are {{d}} atoms of {{y}} for every atom of {{x}}. The half-life of {{x}} is ${{h}}$ years. Calculate the age of the crystal in years.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3 }
+  solution: |
+    Every atom of {{y}} was once an atom of {{x}}. So for every {{x}} atom that is left, there were $1 + {{d}} = {{q}}$ at the start. The fraction left is
+
+    $$\frac{1}{ {{q}} } = \left(\tfrac{1}{2}\right)^{ {{n}} },$$
+
+    which takes {{n}} half-lives:
+
+    $$t = {{n}} \times {{h}} = {{r}}\ \text{years}$$
+  verify: |
+    def answers(d, H, **k):
+        m, e = H.split("e")
+        return {"a": Rational(m) * 10**int(e) * log(1 + d, 2)}
+
+- id: phys.nuclear.half-life.age-of-a-boat
+  title: "How Old Is the Wooden Boat?"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1440
+  responseSkills: { calculation: 1440 }
+  requiresCalculator: true
+  variants:
+    - { p: '68.3', f: '0.683', n: '0.5500', key: '3151.744', r: '3.15 \times 10^3' }
+    - { p: '41.5', f: '0.415', n: '1.269', key: '7270.320', r: '7.27 \times 10^3' }
+    - { p: '22.4', f: '0.224', n: '2.158', key: '12367.80', r: '1.24 \times 10^4' }
+  stem: |
+    Wood from a boat found in a swamp has {{p}}% as much carbon-14 as wood from a living tree. The half-life of carbon-14 is 5730 years. Calculate the time, in years, since the tree was cut down.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.005 }
+  solution: |
+    The fraction left is {{f}}:
+
+    $$\left(\tfrac{1}{2}\right)^n = {{f}} \quad\Rightarrow\quad n = {{n}}$$
+
+    $$t = n\,t_{1/2} = {{n}} \times 5730 = {{r}}\ \text{years}$$
+  verify: |
+    def answers(p, **k):
+        return {"a": N(5730 * log(100/Rational(p)) / log(2), 15)}
+
+- id: phys.nuclear.half-life.gone-in-two-half-lives
+  title: "Is It All Gone After Two Half-Lives?"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1410
+  responseSkills: { reasoning: 1410, clarity: 1390, calculation: 1380 }
+  stem: |
+    A patient is given iodine-131, which has a half-life of 8 days. The patient says, "Half of it decays in 8 days, so the other half decays in the next 8 days. After 16 days it is all gone."
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain what is wrong with this reasoning, and find the percentage that is left after 24 days. Ignore any iodine that leaves the body.
+      rubric:
+        criteria:
+          - { id: fraction, description: "Explains that in every half-life, half of the nuclei that are still there decay, not half of the original number", points: 1, dimension: reasoning }
+          - { id: clear, description: "States clearly that a quarter (25%) is left after 16 days, because the nuclei that are left have the same chance of decaying as before", points: 1, dimension: clarity }
+          - { id: value, description: "Finds 12.5% after 24 days (3 half-lives)", points: 1, dimension: calculation }
+  solution: |
+    A nucleus doesn't "remember" how long it has existed. The nuclei that are left after 8 days have the same chance of decaying as before. So in the next 8 days, half of **those that are left** decay, not all of them.
+
+    - After 8 days, 50% is left.
+    - After 16 days, half of this, 25%, is left.
+    - After 24 days, half of 25%, which is **12.5%**, is left.
+
+- id: phys.nuclear.half-life.choose-a-tracer
+  title: "Choosing What to Inject"
+  skills: { primary: phys.nuclear.half-life, secondary: [phys.nuclear.radiation-properties] }
+  subsection: "Any length of time"
+  rating: 1470
+  responseSkills: { reasoning: 1470, reading: 1450, synthesis: 1460 }
+  stem: |
+    A doctor wants to follow the flow of blood through a patient's kidneys. A radionuclide is injected, and a camera outside the body takes pictures for about an hour. All five can be attached to a substance that the kidneys take up.
+
+    | Radionuclide | P | Q | R | S | T |
+    |---|---|---|---|---|---|
+    | Radiation | gamma | alpha | gamma | beta | gamma |
+    | Half-life | 6 hours | 7 hours | 5 years | 4 hours | 20 seconds |
+  parts:
+    - id: a
+      marks: 4
+      prompt: Choose the best radionuclide, and explain why each of the others is less suitable.
+      rubric:
+        criteria:
+          - { id: p, description: "Chooses P, and says that its half-life is long enough for the pictures but short enough that little is left after a few days", points: 1, dimension: reasoning }
+          - { id: alphabeta, description: "Rules out Q and S, because alpha and beta particles are stopped in the body and don't reach the camera (and they harm the cells there)", points: 1, dimension: synthesis }
+          - { id: r, description: "Rules out R, because it would go on giving radiation to the patient for years", points: 1, dimension: reading }
+          - { id: t, description: "Rules out T, because nearly all of it would decay before it reached the kidneys or the pictures were taken", points: 1, dimension: reading }
+  solution: |
+    **P** is the best choice. Its gamma rays pass through the body and reach the camera. With a half-life of 6 hours, about 90% is still there after an hour of pictures. After two days (8 half-lives), less than half of one percent is left, so the patient receives little more radiation.
+
+    - **Q** (alpha) and **S** (beta): these particles are stopped inside the body, so the camera would see nothing. They would also ionize the cells of the kidneys.
+    - **R:** a half-life of 5 years means that the patient would go on receiving radiation long after the scan.
+    - **T:** with a half-life of 20 seconds, only $\frac{1}{8}$ is left after a minute. It would be almost gone before the pictures were taken.
+
+- id: phys.nuclear.half-life.dice-for-nuclei
+  title: "A Box of Dice as a Radioactive Sample"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1500
+  responseSkills: { calculation: 1490, reasoning: 1500 }
+  requiresCalculator: true
+  stem: |
+    A class uses 1200 dice as a model of radioactive decay. In every round, all of the dice are thrown, and those that show a six are taken away.
+  parts:
+    - id: a
+      prompt: Find the number of dice that you expect to be left after three rounds, to the nearest whole number.
+      rating: 1440
+      answer: { type: numeric, key: '694' }
+    - id: b
+      prompt: Calculate the half-life of the dice, as a number of rounds.
+      rating: 1500
+      answer: { type: numeric, key: '3.801784', sigFigs: 3, tolerance: 0.005 }
+  solution: |
+    **(a)** Each die has a chance of $\frac{1}{6}$ of being taken away, so $\frac{5}{6}$ of the dice are left after each round:
+
+    $$1200 \times \left(\tfrac{5}{6}\right)^3 = 694.4,$$
+
+    which is about 694 dice.
+
+    **(b)** The half-life is the number of rounds after which half are left:
+
+    $$\left(\tfrac{5}{6}\right)^x = \tfrac{1}{2} \quad\Rightarrow\quad x = 3.80\ \text{rounds}$$
+
+    Like nuclei, the dice have a fixed chance of "decaying" in every round, so the same half-life applies at any time. When only a few dice are left, the real numbers can differ a lot from this.
+  verify: |
+    def answers(**k):
+        return {"a": floor(1200 * Rational(5, 6)**3 + Rational(1, 2)), "b": N(log(Rational(1, 2))/log(Rational(5, 6)), 15)}
+
+- id: phys.nuclear.half-life.curve-that-levels-off
+  title: "The Curve That Never Reaches Zero"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Half-life from a graph"
+  rating: 1490
+  responseSkills: { reading: 1480, reasoning: 1490 }
+  stem: |
+    The graph shows the counts per minute that a detector gives near a radioactive sample. A student writes, "The count halves from 120 to 60 in 5 hours, so the half-life is 5 hours."
+
+    ```diagram
+    view: [-1.6, 21, -16, 136]
+    width: 370
+    grid: true
+    axes: { x: '\text{time (h)}', y: '\text{counts per minute}', ticks: [2, 20] }
+    alt: The curve starts at 120, passes through 70 at 4 hours, 45 at 8 hours and 32.5 at 12 hours, and levels off close to 20.
+    draw:
+      - { type: function, fn: '20 + 100*e^(-0.693147*x/4)', domain: [0, 20.5] }
+    ```
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain the student's mistake, and find the correct half-life. Show how a second pair of points on the graph supports your answer.
+      rubric:
+        criteria:
+          - { id: background, description: "Reads that the curve levels off at about 20 counts per minute, which is the background radiation", points: 1, dimension: reading }
+          - { id: subtract, description: "Explains that only the count from the sample halves, so the background must be subtracted first", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds a half-life of about 4 hours: 120 − 20 = 100 falls to 50, a reading of 70, at 4 h", points: 1, dimension: reading }
+          - { id: check, description: "Checks with a second pair, e.g. from a reading of 70 to one of 45 (50 to 25 from the sample) takes another 4 h", points: 1, dimension: reasoning }
+  solution: |
+    The curve doesn't fall to zero. It levels off at about 20 counts per minute, which is the **background**. It comes from the surroundings and doesn't decay with the sample. The student halved the whole reading, background included.
+
+    Subtract 20 from each reading to find the count from the sample.
+
+    - At the start: $120 - 20 = 100$.
+    - Half of this is 50, which is a reading of $50 + 20 = 70$. The graph shows 70 at **4 hours**.
+
+    **Check.** The next half-life should take the count from the sample to 25, a reading of 45. The graph shows 45 at 8 hours, which is another 4 hours. So the half-life is 4 hours.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.nuclear.half-life.two-samples-meet
+  title: "When Do Two Samples Match?"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1590
+  responseSkills: { calculation: 1570, reasoning: 1590 }
+  variants:
+    - { q: 8, h: '2.00', k: '5.00', key: '10', r: '10.0', e: 3, m: 5, n: 2 }
+    - { q: 16, h: '3.00', k: '12.0', key: '16', r: '16.0', e: 4, m: '5.333', n: '1.333' }
+    - { q: 4, h: '1.50', k: '4.50', key: '4.5', r: '4.50', e: 2, m: 3, n: 1 }
+  stem: |
+    Sample X has {{q}} times the activity of sample Y at noon. The half-life of X is {{h}} h, and that of Y is {{k}} h. Calculate the time after noon at which the two activities are equal.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Since ${{q}} = 2^{ {{e}} }$, X must halve {{e}} more times than Y before the activities are equal. After a time $t$ in hours, X has halved $\dfrac{t}{ {{h}} }$ times and Y $\dfrac{t}{ {{k}} }$ times:
+
+    $$\frac{t}{ {{h}} } - \frac{t}{ {{k}} } = {{e}}$$
+
+    $$t = {{r}}\ \text{h}$$
+
+    **Check.** In this time, X halves {{m}} times and Y halves {{n}} times. The difference is {{e}}.
+  verify: |
+    def answers(q, h, k, **rest):
+        t = symbols("t")
+        return {"a": solve(t/Rational(h) - t/Rational(k) - log(q, 2), t)[0]}
+
+- id: phys.nuclear.half-life.order-for-the-hospital
+  title: "Ordering a Dose That Won't Wait"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1560
+  responseSkills: { calculation: 1550, reasoning: 1560 }
+  requiresCalculator: true
+  stem: |
+    A hospital scans one patient at 1:00 pm and another at 3:30 pm. Each needs fluorine-18 with an activity of 370 MBq at the time of the scan. Its half-life is 1.83 h. Both doses come from one bottle, which leaves the factory at 9:00 am. The first dose is taken out at 1:00 pm.
+  parts:
+    - id: a
+      prompt: Calculate the activity that the bottle must have at 1:00 pm, before the first dose is taken out.
+      rating: 1550
+      answer: { type: numeric, key: '1323.773', sigFigs: 3, unit: MBq, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the activity that the bottle must have when it leaves the factory.
+      rating: 1560
+      answer: { type: numeric, key: '6022.856', sigFigs: 3, unit: MBq, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** The second dose needs 370 MBq at 3:30 pm, which is 2.50 h after 1:00 pm. Going back in time, the activity doubles for each half-life:
+
+    $$A = 370 \times 2^{\frac{2.50}{1.83}} = 370 \times 2.578 = 953.7\ \text{MBq at 1:00 pm}$$
+
+    With the first dose, the bottle needs $953.7 + 370 = 1.32 \times 10^3$ MBq.
+
+    **(b)** From 9:00 am to 1:00 pm is 4.00 h:
+
+    $$A_0 = 1323.8 \times 2^{\frac{4.00}{1.83}} = 1323.8 \times 4.550 = 6.02 \times 10^3\ \text{MBq}$$
+  verify: |
+    def answers(**k):
+        h = Rational("1.83")
+        a = 370 * 2**(Rational(5, 2)/h) + 370
+        return {"a": N(a, 15), "b": N(a * 2**(4/h), 15)}
+
+- id: phys.nuclear.half-life.two-in-one-sample
+  title: "Two Radionuclides in One Sample"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Half-life from a graph"
+  rating: 1660
+  responseSkills: { calculation: 1630, reasoning: 1660, reading: 1620 }
+  requiresCalculator: true
+  stem: |
+    A sample contains two radionuclides, X and Y. X has a much shorter half-life than Y. The table shows the total activity of the sample.
+
+    | Time (h) | 0 | 4 | 40 | 60 | 80 |
+    |---|---|---|---|---|---|
+    | Activity (Bq) | 1000 | 349 | 40 | 20 | 10 |
+  parts:
+    - id: a
+      prompt: Find the half-life of Y.
+      rating: 1550
+      answer: { type: numeric, key: '20', tolerance: 0.004, unit: h, anyUnit: true }
+    - id: b
+      prompt: Find the activity of Y at the start.
+      rating: 1610
+      answer: { type: numeric, key: '160', tolerance: 0.004, unit: Bq, anyUnit: true }
+    - id: c
+      prompt: Calculate the half-life of X.
+      rating: 1660
+      answer: { type: numeric, key: '1.998021', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** After a long time, X has almost completely decayed, and only Y is left. From 40 h to 60 h the activity halves, and from 60 h to 80 h it halves again. So the half-life of Y is **20 h**.
+
+    **(b)** Go back from 40 h, which is 2 half-lives of Y. The activity of Y at the start was $40 \times 2^2 = 160$ Bq.
+
+    **(c)** Subtract the activity of Y from the total.
+
+    - At the start: $1000 - 160 = 840$ Bq from X.
+    - After 4 h, Y has $160 \times \left(\frac{1}{2}\right)^{\frac{4}{20}} = 139.3$ Bq, so X has $349 - 139.3 = 209.7$ Bq.
+
+    The activity of X has fallen to $\dfrac{209.7}{840} = 0.2497$ of its first value. This is $n = 2.002$ half-lives, so
+
+    $$t_{1/2} = \frac{4}{2.002} = 2.00\ \text{h}.$$
+
+    So after 40 h, X has gone through 20 half-lives, and it was right to ignore it.
+  verify: |
+    def answers(**k):
+        hy = 20 / log(Rational(40, 20), 2)
+        y0 = 40 * 2**(40/hy)
+        x0 = 1000 - y0
+        x4 = 349 - y0 * Rational(1, 2)**(4/hy)
+        return {"a": hy, "b": y0, "c": N(4*log(2)/log(x0/x4), 15)}
+
+- id: phys.nuclear.half-life.bone-of-a-dinosaur
+  title: "Can Carbon-14 Date a Dinosaur?"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1580
+  responseSkills: { reasoning: 1580, calculation: 1550, precision: 1550 }
+  requiresCalculator: true
+  stem: |
+    A dinosaur bone is 66 million years old. A laboratory measures carbon-14 in it, and finds 1.0% of the amount in a living bone. A newspaper reports, "Dinosaur died only 38 000 years ago." The half-life of carbon-14 is 5730 years.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Show how the newspaper's number was calculated. Explain why carbon-14 can't be used for this bone, and suggest where the carbon-14 that was measured came from.
+      rubric:
+        criteria:
+          - { id: solve, description: "Solves (1/2)ⁿ = 0.010 to find n ≈ 6.64 half-lives", points: 1, dimension: calculation }
+          - { id: age, description: "Finds 6.64 × 5730 ≈ 3.8 × 10⁴ years", points: 1, dimension: calculation }
+          - { id: many, description: "Finds that 66 million years is more than 11 000 half-lives", points: 1, dimension: precision }
+          - { id: none, description: "Concludes that no original carbon-14 at all can be left, so the measurement says nothing about the age of the bone", points: 1, dimension: reasoning }
+          - { id: source, description: "Suggests newer carbon that has entered the bone, e.g. from bacteria, soil water, or handling in the laboratory", points: 1, dimension: reasoning }
+  solution: |
+    **The newspaper's number.** If 1.0% is left, then
+
+    $$\left(\tfrac{1}{2}\right)^n = 0.010 \quad\Rightarrow\quad n = 6.64,$$
+
+    $$t = 6.64 \times 5730 = 3.8 \times 10^4\ \text{years}.$$
+
+    **Why it can't be used.** In 66 million years, there have been
+
+    $$\frac{66 \times 10^6}{5730} \approx 11\,500\ \text{half-lives}.$$
+
+    Halving any real number of atoms this many times leaves none at all. In fact, almost nothing is left after about ten half-lives. So none of the carbon-14 that was measured was in the dinosaur when it lived, and the measurement says nothing about its age.
+
+    **Where it came from.** The calculation assumes that no new carbon has entered since death. Bacteria, water in the soil, glue or the people who handled the bone can all have brought in newer carbon. If only 1% of the carbon is modern, the bone looks 38 000 years old, whatever its real age.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.nuclear.half-life.argon-in-lava
+  title: "Two Ways to Decay, One Way to Date"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1710
+  responseSkills: { calculation: 1690, reasoning: 1710 }
+  requiresCalculator: true
+  stem: |
+    Of the potassium-40 nuclei that decay, 10.7% become argon-40, and the rest become calcium-40. Argon escapes from liquid lava, but it is trapped once the lava has become solid. The half-life of potassium-40 is $1.25 \times 10^9$ years. A volcanic rock now contains 0.120 atoms of argon-40 for every atom of potassium-40.
+  parts:
+    - id: a
+      prompt: Calculate the fraction of the original potassium-40 that is left.
+      rating: 1690
+      answer: { type: numeric, key: '0.4713656', sigFigs: 3, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the time, in years, since the lava became solid.
+      rating: 1710
+      answer: { type: numeric, key: '1.356352\times 10^{9}', sigFigs: 3, tolerance: 0.006 }
+  solution: |
+    **(a)** Take 1 atom of potassium-40 that is left. The 0.120 atoms of argon are only 10.7% of the nuclei that have decayed, so the number that have decayed is
+
+    $$\frac{0.120}{0.107} = 1.1215.$$
+
+    There were $1 + 1.1215 = 2.1215$ atoms at the start, so the fraction left is $\dfrac{1}{2.1215} = 0.471$.
+
+    **(b)**
+
+    $$\left(\tfrac{1}{2}\right)^n = 0.4714 \quad\Rightarrow\quad n = 1.085$$
+
+    $$t = 1.085 \times 1.25 \times 10^9 = 1.36 \times 10^9\ \text{years}$$
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        start = solve(Rational("0.107")*(x - 1) - Rational("0.12"), x)[0]
+        return {"a": 1/start, "b": N(Rational(125, 100)*10**9*log(start)/log(2), 15)}
+
+- id: phys.nuclear.half-life.natural-reactor
+  title: "A Nuclear Reactor Before There Were People"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1740
+  responseSkills: { calculation: 1720, reasoning: 1740 }
+  requiresCalculator: true
+  stem: |
+    Natural uranium consists almost only of uranium-238 and uranium-235. Today there are 7.25 atoms of uranium-235 for every 1000 atoms of uranium-238. The half-lives are $7.04 \times 10^8$ years for uranium-235 and $4.47 \times 10^9$ years for uranium-238.
+
+    In a mine in Africa, the uranium shows that a nuclear reactor once ran there by itself. This needs at least 30.0 atoms of uranium-235 for every 1000 atoms of uranium-238.
+  parts:
+    - id: a
+      prompt: Calculate the smallest number of years ago that the reactor can have stopped running.
+      answer: { type: numeric, key: '1.712075\times 10^{9}', sigFigs: 3, tolerance: 0.008 }
+  solution: |
+    Go back a time $t$ in years. Both kinds were more common then, but uranium-235 has a shorter half-life, so its number was larger by a bigger factor.
+
+    - Uranium-235: $7.25 \times 2^{\frac{t}{7.04 \times 10^8}}$
+    - Uranium-238: $1000 \times 2^{\frac{t}{4.47 \times 10^9}}$
+
+    The ratio must be $\dfrac{30.0}{1000}$:
+
+    $$\frac{7.25}{1000} \times 2^{\,t\left(\frac{1}{7.04 \times 10^8} - \frac{1}{4.47 \times 10^9}\right)} = \frac{30.0}{1000}$$
+
+    $$2^{\,1.1967 \times 10^{-9}\,t} = \frac{30.0}{7.25} = 4.138$$
+
+    The calculator gives $1.1967 \times 10^{-9}\,t = 2.049$, so
+
+    $$t = 1.71 \times 10^9\ \text{years}.$$
+
+    Since then, the ratio has been too small, so the reactor stopped at least 1.71 billion years ago.
+  verify: |
+    def answers(**k):
+        a, b = 704*10**6, 447*10**7
+        t = log(Rational("30")/Rational("7.25"))/log(2) / (Rational(1, a) - Rational(1, b))
+        return {"a": N(t, 15)}
+
+- id: phys.nuclear.half-life.a-dose-every-eight-days
+  title: "A New Dose at Every Half-Life"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Whole half-lives"
+  rating: 1720
+  responseSkills: { reasoning: 1720, calculation: 1680, clarity: 1680 }
+  stem: |
+    A patient receives 80 MBq of a radionuclide at the start of the treatment, and another 80 MBq after every half-life. None of it leaves the body except by decay.
+  parts:
+    - id: a
+      prompt: Find the activity in the patient just after the fourth dose.
+      rating: 1500
+      answer: { type: numeric, key: '150', unit: MBq, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      marks: 4
+      prompt: The treatment continues in the same way. Prove that the activity never reaches 160 MBq, and explain what happens to it after many doses.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: gap, description: "Compares the activity with 160 MBq, e.g. writes it as 160 − x just after a dose", points: 1, dimension: reasoning }
+          - { id: halves, description: "Shows that just after the next dose it is (160 − x)/2 + 80 = 160 − x/2, so the gap halves each time", points: 1, dimension: reasoning }
+          - { id: never, description: "Concludes that the gap starts at 80 and is halved again and again, so it is never zero and the activity stays below 160 MBq (also between doses, when it only falls)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Says clearly that the activity just after a dose gets closer and closer to 160 MBq, since almost as much decays in each half-life as is added", points: 1, dimension: clarity }
+  solution: |
+    **(a)** In every half-life the activity halves, and then 80 MBq is added:
+
+    $$80 \rightarrow 40 + 80 = 120 \rightarrow 60 + 80 = 140 \rightarrow 70 + 80 = 150\ \text{MBq}$$
+
+    **(b)** Look at how far the activity is below 160 MBq. Suppose that just after a dose it is $160 - x$. One half-life later it is half of this, and 80 is added:
+
+    $$\frac{160 - x}{2} + 80 = 160 - \frac{x}{2}$$
+
+    So the gap is **halved** from one dose to the next. It starts at $160 - 80 = 80$ and becomes 40, 20, 10, 5 and so on. Halving a positive number again and again never gives zero. So just after each dose, the activity is below 160 MBq. Between doses it only falls, so it never reaches 160 MBq.
+
+    After many doses, the gap is tiny. The activity just after a dose is almost 160 MBq, and just before the next one it is almost 80 MBq. In each half-life, almost exactly as much decays as is added.
+  verify: |
+    def answers(**k):
+        a = Integer(80)
+        for _ in range(3):
+            a = a/2 + 80
+        return {"a": a}
+
+- id: phys.nuclear.half-life.strontium-from-the-start
+  title: "Dating a Rock That Didn't Start Clean"
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Dating a sample"
+  rating: 1780
+  responseSkills: { calculation: 1750, reasoning: 1780 }
+  requiresCalculator: true
+  stem: |
+    Rubidium-87 decays to strontium-87 with a half-life of $4.97 \times 10^{10}$ years. When a rock formed, it already contained some strontium-87. The amount is unknown, but for each atom of strontium-86, which is stable, there was the same number of strontium-87 atoms in every crystal of the rock. Two of its crystals contain these numbers of atoms today.
+
+    | For each atom of strontium-86 | Crystal 1 | Crystal 2 |
+    |---|---|---|
+    | rubidium-87 | 0.200 | 1.400 |
+    | strontium-87 | 0.7096 | 0.7612 |
+  parts:
+    - id: a
+      prompt: Calculate the number of rubidium-87 atoms that have decayed for each one that is left.
+      rating: 1760
+      answer: { type: numeric, key: '0.043', sigFigs: 3, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the age of the rock in years.
+      rating: 1780
+      answer: { type: numeric, key: '3.018736\times 10^{9}', sigFigs: 3, tolerance: 0.008 }
+  solution: |
+    **(a)** Let $s$ be the unknown number of strontium-87 atoms at the start, for each strontium-86 atom. Let $k$ be the number of rubidium atoms that have decayed for each one left. It is the same in both crystals, because they have the same age. Every rubidium atom that decayed has become strontium-87:
+
+    $$s + 0.200k = 0.7096, \qquad s + 1.400k = 0.7612$$
+
+    Subtracting removes the unknown $s$:
+
+    $$1.200k = 0.0516, \qquad k = 0.0430$$
+
+    **(b)** For each rubidium atom that is left, there were 1.0430 at the start:
+
+    $$\left(\tfrac{1}{2}\right)^n = \frac{1}{1.0430} \quad\Rightarrow\quad n = 0.06074$$
+
+    $$t = 0.06074 \times 4.97 \times 10^{10} = 3.02 \times 10^9\ \text{years}$$
+
+    One crystal alone wouldn't be enough, since the strontium-87 from the start can't be told apart from the rest.
+  verify: |
+    def answers(**k):
+        s, d = symbols("s d")
+        r = solve([s + d/5 - Rational("0.7096"), s + Rational(14, 10)*d - Rational("0.7612")], [s, d])
+        return {"a": r[d], "b": N(497*10**8*log(1 + r[d])/log(2), 15)}

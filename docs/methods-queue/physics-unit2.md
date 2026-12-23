@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:33 UTC
+Claim: 2026-12-23 00:37 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -14,8 +14,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.waves.standing-waves` | 40 | written |
 | `phys.waves.resonance` | 10 | written |
 | `phys.nuclear.nucleus` | 10 | written |
-| `phys.nuclear.decay` | 15 | todo |
-| `phys.nuclear.quarks` | 10 | todo |
+| `phys.nuclear.decay` | 15 | written |
+| `phys.nuclear.quarks` | 10 | written |
 | `phys.nuclear.radiation-properties` | 10 | todo |
 | `phys.nuclear.half-life` | 25 | todo |
 | `phys.nuclear.dose` | 15 | todo |
