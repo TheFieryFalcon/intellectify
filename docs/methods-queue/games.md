@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-23 21:52
+Claim: 2026-12-23 22:09
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Claim: 2026-12-23 21:52
 | 13 | 4 | 2026-12-23 20:04 | Bo (warmonger), outright | 20 | Bo 34, Cal 17, Dev 7, Ada 0 (out turn 16) | 414k | Bo moved one stack of about 90 through Ada's cities, then Dev's, then Cal's, and nobody ever fought it with an army of the same size. Cal and Dev were allies to the end but never supported each other, and Cal told Bo to attack Dev and said they wouldn't stand in the way. Bo reached Cal's home on turn 20 and won with 2 troops left there, while Cal sent 35 at the 106 Bo had in f3. Dev was at 241 of 260 Insight. |
 | 14 | 5 | 2026-12-23 20:24 | Cal (schemer), outright | 30 | Cal 39, Bo 17, Eve 16, Dev 10, Ada 0 (out turn 30) | 795k | Eve took Bo's home by sea on turn 12 and led for most of the turns up to 27, with 9 cities at the most, but failed twice to take Cal's home with small attacks. Ada banked 320 of 360 Insight in one home city. Bo had 113 troops beside it, was asked to support it, and moved them away the turn before Cal broke in with 228. Cal broke the pact with Ada after the 60% alert, told them twice that no attack was coming, and took three cities on the last turn. Bo came back from no cities to 3. |
 | 15 | 5 | 2026-12-23 20:44 | Cal (schemer), outright | 32 | Cal 46, Bo 20, Eve 16, Dev 0 (out turn 32), Ada 0 (out turn 29) | 772k | Two scientists were in the race at once. Cal broke the pact with Ada and took all their cities by turn 29, with 225 troops for the home. Dev held one home behind a fort and cannon and researched the Scientific Revolution on turn 31. On turn 32, the turn Dev would have won, Eve stormed that home with 204 troops and 112 in support from Bo, and had 1 left. Eve's whole army was there, so on the same turn Cal took Eve's home and five more regions and went from 8 to 12 cities. Cal had gifted Eve troops and urged them to attack Dev. |
-| 16 | 5 | todo | | | | | |
+| 16 | 5 | 2026-12-23 22:08 | Bo (warmonger), outright | 26 | Bo 43, Eve 20, Ada 10, Cal 8, Dev 0 (out turn 16) | 629k | Cal led with 41 points and 10 cities on turn 21, with their armies in the northeast against Eve. Bo broke the pact with Cal on turn 20 and swept Cal's thinly held cities from behind, taking the home, which had 1 troop, on turn 25. Cal fell from 10 cities to 3 in four turns. Ada, Cal and Eve all saw the win coming on turn 25, but Eve broke a one-turn-old pact with Cal to take two of their cities, not Bo's, and on the last turn Ada took Bo's home and Eve one more city, which wasn't enough. Neither scientist reached the 60% alert: Dev went out early and Ada lost their home on turn 16. |
 | 17 | 6 | todo | | | | | |
 | 18 | 6 | todo | | | | | |
 | 19 | 6 | todo | | | | | |
