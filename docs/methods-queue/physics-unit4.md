@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:52 UTC
+Claim: 2026-12-23 10:56 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -23,8 +23,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.particles.relativistic-energy` | 25 | written |
 | `phys.quantum.light-waves` | 15 | written |
 | `phys.quantum.photons` | 25 | written |
-| `phys.quantum.photoelectric` | 40 | todo |
-| `phys.quantum.spectra` | 40 | todo |
+| `phys.quantum.photoelectric` | 40 | written |
+| `phys.quantum.spectra` | 40 | written |
 | `phys.quantum.duality` | 15 | todo |
 | `phys.quantum.cosmology` | 15 | todo |
 
@@ -71,3 +71,7 @@ Then, once every skill above is written or skipped:
 - `phys.quantum.photoelectric` (`sphere-that-charges-itself`, `spot-on-the-collector`, `free-electron-says-no`): a ball that charges itself, the spread of the electrons on the collector, and a proof that a free electron can't absorb a photon. The syllabus names none of them. Decide whether to keep them.
 - `phys.quantum.spectra`: the tutorial says that electrons that hit an atom can give part of their energy, and explains the sharp X-ray peaks by a gap in a low level. Confirm that both belong in the course.
 - `phys.quantum.spectra` (`steps-in-mercury-vapor`, `ion-with-one-electron`, `red-line-of-a-hot-star`, `atom-hits-atom`, `lines-and-atoms`, `radio-waves-from-huge-atoms`): the electron collision experiment, levels with 1/n², given in the question, lines in stars, and a counting proof. The syllabus names none of them. Decide whether to keep them.
+- `phys.quantum.duality`: the tutorial says that a detector at the slits makes the bands disappear. The syllabus names only the experiment with one photon or electron at a time. Confirm.
+- `phys.quantum.duality` (`layers-in-a-crystal`, `electron-between-two-walls`, `bohr-levels-from-waves`, `fast-electrons-need-relativity`): reflection from two layers of atoms, standing waves of an electron and the proof of Bohr's levels. The syllabus names none of them. Decide whether to keep them.
+- `phys.quantum.cosmology` uses 1 ly = 9.46 × 10¹⁵ m, 1 pc = 3.09 × 10¹⁶ m = 3.26 ly and 1 AU = 1.50 × 10¹¹ m, and gives the Hubble constant in each question. Check them against the current SCSA data booklet.
+- `phys.quantum.cosmology` (`parsec-from-its-definition`, `every-galaxy-sees-the-same`, `could-stars-have-made-it`): the parsec from an angle, a proof that no galaxy is at the center, and an estimate of the helium made by stars. The syllabus names none of them. Decide whether to keep them.
