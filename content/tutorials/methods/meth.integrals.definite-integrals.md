@@ -37,7 +37,7 @@ The *total area* of the two triangles is a different question. It is $4.5 + 2 = 
 
 An integral can be 0 although the regions aren't empty. For $\int_0^{2\pi} \sin x\,dx$, the arch above the axis and the arch below it have equal areas, so they cancel.
 
-**Additivity.** We can cut the interval in two at any point $c$ and add the parts:
+**Additivity.** We can cut the interval from $a$ to $c$ in two at any point $b$ and add the parts:
 $$\int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx.$$
 
 If $\int_1^4 f(x)\,dx = 10$ and $\int_1^3 f(x)\,dx = 7$, then the part from 3 to 4 must be $10 - 7 = 3$.

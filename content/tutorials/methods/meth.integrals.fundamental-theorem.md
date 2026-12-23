@@ -44,10 +44,10 @@ $$f(x) \times h \le F(x + h) - F(x) \le f(x + h) \times h.$$
 Divide by $h$:
 $$f(x) \le \frac{F(x + h) - F(x)}{h} \le f(x + h).$$
 
-Now let $h \to 0$. The right side approaches $f(x)$, so the fraction in the middle is trapped, and it approaches $f(x)$ too. But the limit of that fraction is the derivative of $F$. So $F'(x) = f(x)$:
+Now let $h \to 0$. The graph has no breaks, so the right side approaches $f(x)$. The fraction in the middle is trapped, and it approaches $f(x)$ too. But the limit of that fraction is the derivative of $F$. So $F'(x) = f(x)$:
 $$\frac{d}{dx}\int_a^x f(t)\,dt = f(x).$$
 
-The same argument works for a falling curve, with the inequalities the other way round. This is the first part of the **fundamental theorem of calculus**. The area under the graph grows at a rate equal to the height of the graph.
+The same argument works for a falling curve, with the inequalities the other way round, and for a strip to the left of $x$. This is the first part of the **fundamental theorem of calculus**. The area under the graph grows at a rate equal to the height of the graph.
 
 For example, $\dfrac{d}{dx}\displaystyle\int_3^x \sqrt{t^2 + 1}\,dt = \sqrt{x^2 + 1}$. The starting point 3 makes no difference to the derivative.
 
