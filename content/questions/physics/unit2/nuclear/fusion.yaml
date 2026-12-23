@@ -123,14 +123,14 @@
       rating: 1440
       answer: { type: numeric, key: '4.490378', sigFigs: 3, tolerance: 0.006 }
     - id: b
-      prompt: Select every correct conclusion.
+      prompt: Which conclusion is correct?
       rating: 1430
       options:
-        - { id: kg, text: 'One kilogram of the fusion fuel releases more energy than one kilogram of uranium-235' }
-        - { id: one, text: 'A single fission releases more energy than a single fusion' }
-        - { id: all, text: 'A single fusion releases more energy than a single fission' }
-        - { id: mass, text: 'Fusion turns a larger share of the mass of the fuel into energy' }
-      answer: { type: multi-select, key: [kg, one, mass] }
+        - { id: kg, text: 'One kilogram of the fusion fuel releases more energy, although a single fusion releases less than a single fission' }
+        - { id: both, text: 'The fusion fuel releases more energy, both for each kilogram and for each reaction' }
+        - { id: fission, text: 'One kilogram of uranium-235 releases more energy, because each fission releases more' }
+        - { id: same, text: 'Both fuels turn the same share of their mass into energy' }
+      answer: { type: mcq, key: kg }
   solution: |
     **(a)**
 
@@ -142,7 +142,10 @@
     **(b)** A kilogram of any nuclei contains about the same number of nucleons. So more energy per nucleon means more energy **per kilogram**, and a larger share of the mass is turned into energy. But a **single** fission involves 236 nucleons and releases 185 MeV, over ten times as much as a single fusion.
   verify: |
     def answers(**k):
-        return {"a": Rational("17.6")/5 / (Rational(185, 236))}
+        fusion, fission = Rational("17.6"), Integer(185)
+        ratio = (fusion/5) / (fission/236)
+        assert fusion < fission
+        return {"a": ratio, "b": "kg" if ratio > 1 else "fission"}
 
 - id: phys.nuclear.fusion.steep-side-of-the-graph
   title: "The Steep Side of the Graph"
@@ -347,14 +350,14 @@
       rating: 1600
       answer: { type: numeric, key: '1.851852\times 10^{9}', sigFigs: 3, unit: K, tolerance: 0.006 }
     - id: b
-      prompt: The core of the Sun has a temperature of only $1.5 \times 10^7$ K, but protons do fuse there. Select every statement that helps to explain this.
+      prompt: The core of the Sun has a temperature of only $1.5 \times 10^7$ K, but protons do fuse there. Which statement helps to explain this?
       rating: 1620
       options:
-        - { id: spread, text: 'At any temperature, a few protons move much faster than the average' }
-        - { id: many, text: 'The core contains an enormous number of protons, so even a very rare event happens often' }
+        - { id: spread, text: 'A few protons move much faster than the average, and there are so many protons that even rare events happen often' }
+        - { id: equal, text: 'At a given temperature, all of the protons have the same kinetic energy' }
         - { id: less, text: 'Protons repel each other less in the Sun, because they are in a plasma' }
         - { id: gravity, text: 'Gravity between two protons cancels their electrostatic repulsion' }
-      answer: { type: multi-select, key: [spread, many] }
+      answer: { type: mcq, key: spread }
   solution: |
     **(a)** At the closest distance, all of the kinetic energy of the *two* protons has become electrical potential energy:
 
@@ -364,17 +367,17 @@
 
     **(b)** The core of the Sun is over 100 times cooler than this. But the calculation uses the *average* kinetic energy.
 
-    - Some protons are **much faster** than the average, and only these need to come close enough. **Helps.**
-    - A single proton in the core waits billions of years, on average, before it fuses. There are about $10^{56}$ of them, so there are still a huge number of fusions every second. **Helps.**
-    - The repulsion between two protons that are very close doesn't change in a plasma. Wrong.
-    - Gravity between two protons is far too weak to matter. (The gravity of the whole Sun matters, since it keeps the core dense and hot.) Wrong.
+    - Some protons are **much faster** than the average, and only these need to come close enough.
+    - A single proton in the core waits billions of years, on average, before it fuses. But there are about $10^{56}$ of them, so there are still a huge number of fusions every second.
+
+    The repulsion between two protons that are very close doesn't change in a plasma. Gravity between two protons is far too weak to matter, although the gravity of the whole Sun keeps the core dense and hot.
 
     There is also another effect, beyond this course: very small particles can sometimes get through a barrier that they don't have the energy to cross.
   verify: |
     def answers(**k):
         T = symbols("T", positive=True)
         ten = Rational(10)
-        return {"a": solve(2*Rational("2.07")*ten**-23*T - Rational("2.30")*ten**-28/(3*ten**-15), T)[0]}
+        return {"a": solve(2*Rational("2.07")*ten**-23*T - Rational("2.30")*ten**-28/(3*ten**-15), T)[0], "b": "spread"}
 
 - id: phys.nuclear.fusion.gold-in-a-ring
   title: "The History of a Gold Ring"
