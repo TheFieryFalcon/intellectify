@@ -213,7 +213,11 @@
     **(c)** $E^\circ_\text{cell} = -0.24 - (-0.74) = 0.50$ V
   verify: |
     def answers(**rest):
-        return {"c": Rational("-0.24") - Rational("-0.74")}
+        # Nickel is on the left and chromium on the right.
+        E = {"a": Rational("-0.24"), "b": Rational("-0.74")}
+        anode = min(E, key=E.get)
+        toward = {"a": "a", "b": "b"}[anode]  # anions move toward the anode: left for nickel, right for chromium
+        return {"a": anode, "b": toward, "c": max(E.values()) - min(E.values())}
 
 - id: chem.redox.galvanic-cells.not-through-the-solution
   title: "Electrons Can't Swim"
@@ -601,7 +605,9 @@
     **(c)** $E^\circ_\text{cell} = 1.23 - 0.00 = 1.23$ V
   verify: |
     def answers(**rest):
-        return {"c": Rational("1.23") - 0}
+        hydrogen, oxygen = Integer(0), Rational("1.23")
+        # Cations move toward the cathode, the half-cell with the higher potential.
+        return {"b": "a" if oxygen > hydrogen else "b", "c": oxygen - hydrogen}
 
 - id: chem.redox.galvanic-cells.fuel-cell-or-battery
   title: "Fuel Cell or Battery?"
@@ -738,7 +744,8 @@
     **(c)** Reduction happens at the graphite, so it is the cathode, which is positive in a galvanic cell.
   verify: |
     def answers(r, o, **rest):
-        return {"b": Rational(r) - Rational(o)}
+        # The graphite is positive if its half-cell has the higher potential.
+        return {"b": Rational(r) - Rational(o), "c": "a" if Rational(r) > Rational(o) else "b"}
 
 - id: chem.redox.galvanic-cells.after-an-hour
   title: "Four Concentrations After an Hour"
