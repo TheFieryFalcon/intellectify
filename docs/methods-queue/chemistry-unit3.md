@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:57 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -16,8 +16,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.acids.acid-strength` | 15 | written |
 | `chem.acids.hydrolysis` | 25 | written |
 | `chem.acids.buffers` | 25 | written |
-| `chem.acids.ph-calculations` | 25 | tutorial |
-| `chem.acids.indicators` | 15 | todo |
+| `chem.acids.ph-calculations` | 25 | written |
+| `chem.acids.indicators` | 15 | written |
 | `chem.acids.titrations` | 40 | todo |
 | `chem.redox.oxidation-numbers` | 15 | todo |
 | `chem.redox.half-equations` | 25 | todo |
@@ -56,3 +56,5 @@ Then, once every skill above is written or skipped:
 - `chem.acids.buffers`: [H₃O⁺] in a buffer is calculated from *Ka* and the ratio of the two parts (`how-slight-is-slight`, `ten-times-the-buffer`, `equal-is-best`, `lungs-help-the-blood`), with *Ka* given and no logarithms. The summary asks for explanations. Decide whether these calculations belong in the course.
 - `chem.acids.ph-calculations`: a pH is given to 3 significant figures like every other answer, except in `how-many-decimals`, where it has as many decimal places as the concentration has significant figures. Confirm the two rules together.
 - `chem.acids.ph-calculations` (`warm-pure-water`, `same-base-warmer`, `almost-no-base`, `heavy-water`, `second-proton-of-sulfuric`): *Kw* at other temperatures, very dilute base, heavy water and the second step of sulfuric acid, with the data given. `almost-no-base` and `second-proton-of-sulfuric` need a quadratic. Decide whether to keep them.
+- `chem.acids.indicators`: the ranges of indicators are given in the questions and the tutorial, from memory of the SCSA data booklet. Check them against the current booklet.
+- `chem.acids.indicators` (`when-the-eye-sees-one-color`, `halfway-point`, `the-shrinking-cliff`, `two-end-points`, `too-weak-to-titrate`): the range from *Ka*, *Ka* from half of the equivalence volume, dilute titrations, two end points for a mixture of carbonates, and an acid too weak to titrate, each explained in the question. Decide whether to keep them.
