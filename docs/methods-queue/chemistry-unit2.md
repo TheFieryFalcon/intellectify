@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 00:16 UTC
+Claim: 2026-12-23 00:21 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -33,8 +33,8 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Intermolecular forces and gases: section quiz | written |
 | Intermolecular forces and gases: Section Challenge | written |
-| Aqueous solutions and acidity: section quiz | todo |
-| Aqueous solutions and acidity: Section Challenge | todo |
+| Aqueous solutions and acidity: section quiz | written |
+| Aqueous solutions and acidity: Section Challenge | written |
 | Rates of chemical reactions: section quiz | todo |
 | Rates of chemical reactions: Section Challenge | todo |
 | Unit 2 quiz | todo |
