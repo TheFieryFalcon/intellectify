@@ -2,12 +2,12 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-23 11:49
+Claim: free
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
 | 1 | 3 | 2026-12-22 03:26 | Ada (scientist), science | 24 | Cal 24, Bo 21, Ada 11 | 497k | Ada banked science behind 3 cities from turn 5 while Bo and Cal fought each other; neither attacked her after the 60%, 75% or 90% alert. On the last turn Bo and Cal each ordered support for the other's attack on her home, so nobody attacked. Cal thought the deadline was turn 26, not 24. |
-| 2 | 3 | todo | | | | | |
+| 2 | 3 | 2026-12-23 12:02 | Cal (schemer), outright | 22 | Cal 35, Bo 24, Ada 0 (out turn 17) | 343k | Bo took 3 of Ada's cities the turn after their pact ran out, and Ada, who had banked 121 Insight, never recovered. Cal broke the pact with Bo two turns before it ended, then took Bo's empty cities one by one with single troops while Bo's army was away at Ada's home. Bo put 115 into g2 on the last turn, but Cal held it with 48 in support from g1. |
 | 3 | 3 | todo | | | | | |
 | 4 | 3 | todo | | | | | |
 | 5 | 3 | todo | | | | | |
@@ -36,3 +36,4 @@ Written after the last game.
 ## Needs the Owner
 
 - Game 1: should the Scientific Revolution announcement give the exact turn it wins? "At the end of the next Fall" was misread by the player trying to stop it.
+- Game 2: Cal took many empty cities with 1 troop each, and half a rival's cities changed hands in a turn or two. Is an undefended city meant to be that cheap to take?
