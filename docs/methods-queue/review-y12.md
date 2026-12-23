@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 12:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -35,6 +35,10 @@ Claim: 2026-12-23 12:40
 | `meth.discrete.linear-changes` | 2026-12-23 11:43 | 16 and the tutorial | 0 |
 | `meth.discrete.expectation` | 2026-12-23 11:43 | 25 and the tutorial | 1: in one variant of `roll-again-or-stop` (12 sides), keeping an 8 and rolling again are worth exactly the same, so 8 was a fair answer to part (c) but was marked wrong. That variant now has 16 sides, which has no tie |
 | `meth.discrete.binomial` | 2026-12-23 11:43 | 40 and the tutorial | 5: the tutorial said the peak is left of the middle whenever p < 0.5, which is false for n = 10 and p = 0.49; the titles of `third-success-on-a-given-trial`, `spread-of-a-proportion`, `no-two-in-a-row` and `scaling-up-at-least-one` gave a number that was wrong for some variants |
+| `meth.discrete.binomial-problems` | 2026-12-23 12:41 | 25 and the tutorial | 2: the title of `length-of-a-series` said game six, but two variants have 5 or 7 games; the title of `boxes-of-tiles` said bad boxes, but the question is about perfect cartons of eggs |
+| `meth.logarithms.ln-calculus` | 2026-12-23 12:41 | 40 and the tutorial | 0 |
+| `meth.logarithms.ln-problems` | 2026-12-23 12:41 | 19 and the tutorial | 1: the solution of `three-kinds-of-average` allowed for the tangent going below the axis between a and b, which can't happen (its proof wasn't wrong) |
+| `meth.continuous.pdfs` | 2026-12-23 12:41 | 27 and the tutorial | 0 |
 
 ## Needs the Owner
 
@@ -57,3 +61,6 @@ Claim: 2026-12-23 12:40
 - The 4 skills logged on 2026-12-23 at 10:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
 - `meth.discrete.bernoulli` (`always-guess-the-likely-one`, 1700): its proof comes down to the sign of (1 − p)(2p − 1), like `do-three-heads-beat-one` in `meth.discrete.binomial`, which is no easier and is rated 1590. So it may be Tier 4 (about 1600). Lowering it would leave 2 questions at Tier 5, and 3 is the minimum. Decide whether the rating stands.
 - The 4 skills logged on 2026-12-23 at 11:43 took about 6 minutes by the clock, CI included. Answers were worked out from the stems for every variant, most numeric ones with short scripts and the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- For the review of the continuous random variables section quiz: part (b) of `longer-piece-of-a-stick` asks the same thing as part (a) of the practice question `ratio-of-two-pieces` in `meth.continuous.pdfs`, with the same answer of 2/3. A quiz can't copy a practice question, so replace that part then. No decision is needed.
+- `meth.discrete.binomial-problems` (`sharing-the-prize`, 1710, and `testing-in-groups`, 1610): both are well-known problems. They were left alone because each can be done with a tree or an expected value, without knowing a trick. Decide whether to keep them.
+- The 4 skills logged on 2026-12-23 at 12:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the binomial ones with a script and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
