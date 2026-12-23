@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 05:01 UTC
+Claim: 2026-12-23 05:07 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -23,7 +23,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.redox.half-equations` | 25 | written |
 | `chem.redox.redox-reactions` | 15 | tutorial |
 | `chem.redox.electrode-potentials` | 25 | tutorial |
-| `chem.redox.galvanic-cells` | 40 | todo |
+| `chem.redox.galvanic-cells` | 40 | tutorial |
 | `chem.redox.electrolytic-cells` | 25 | todo |
 | `chem.redox.corrosion` | 15 | todo |
 
@@ -69,3 +69,6 @@ Then, once every skill above is written or skipped:
 - `chem.redox.electrode-potentials` and later skills use standard electrode potentials from memory of the SCSA data booklet, such as +0.34 V for copper, −0.76 V for zinc, −0.24 V for nickel, −1.68 V for aluminum and +1.76 V for hydrogen peroxide. Check them against the current booklet: a different value changes the keys.
 - `chem.redox.electrode-potentials`: potentials are keyed without a set number of significant figures (0.46 V or 0.460 V), because the booklet gives 2 decimal places. Confirm.
 - `chem.redox.electrode-potentials` (`chlorine-against-the-table`, `another-zero`, `four-colors-of-vanadium`, `dissolving-gold`): the effect of concentration on each half-cell, a different reference, vanadium ions and gold in mixed acids, with any potential not in the booklet given. Decide whether to keep them.
+- `chem.redox.galvanic-cells`: students can't draw in the app, so "Drawing a cell" asks them to describe a cell in enough detail to draw it. Line notation (Zn | Zn²⁺ || Cu²⁺ | Cu) isn't used. Confirm both.
+- `chem.redox.galvanic-cells`: the dry cell, the lead-acid battery and the hydrogen-oxygen fuel cell are taught under "Comparing cells". The summary doesn't name the cells. Confirm that these are the ones the syllabus wants.
+- `chem.redox.galvanic-cells` (`alkaline-fuel-cell`, `methanol-in-a-laptop`, `copper-against-copper`, `counting-silver-ions`, `hearing-aid-battery`): other fuel cells, a cell with two copper electrodes, a concentration found from a voltage (with the rule given) and a zinc-air battery, each explained in the question. Decide whether to keep them.
