@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 04:52 UTC
+Claim: 2026-12-23 04:57 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -20,7 +20,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.acids.indicators` | 15 | written |
 | `chem.acids.titrations` | 40 | written |
 | `chem.redox.oxidation-numbers` | 15 | written |
-| `chem.redox.half-equations` | 25 | todo |
+| `chem.redox.half-equations` | 25 | written |
 | `chem.redox.redox-reactions` | 15 | todo |
 | `chem.redox.electrode-potentials` | 25 | todo |
 | `chem.redox.galvanic-cells` | 40 | todo |
@@ -62,3 +62,6 @@ Then, once every skill above is written or skipped:
 - `chem.acids.titrations` (`stale-base`, `old-pellets`, `titer-reads-percent`, `line-that-misses-zero`): a base that has absorbed carbon dioxide, two titrations of one mixture, a formula for the titer, and a constant error found from several titers, with the data given. Decide whether to keep them.
 - `chem.redox.oxidation-numbers` (`hydrogen-with-a-metal`, `a-fraction-of-a-charge`, `following-one-sulfur-atom`): metal hydrides, peroxides, fractional averages and a radioactive tracer, each explained in the tutorial or the question. Decide whether to keep them.
 - `chem.redox.half-equations`: redox titrations with permanganate, dichromate and iodine are in "Redox stoichiometry". The equations of iodine with thiosulfate are given. Confirm that the exam expects redox titrations here.
+- CI is red for every lane from commit 5a0ffe2 (Year 12 review, 2026-12-23 02:39): `content/questions/methods/unit3/integrals/exp-trig-integrals.yaml` isn't valid YAML. `exponential-times-x-backward` was moved and cut in two, with its parts and solution left behind. The content build stops there, so it can't check new Chemistry content either. That file is outside this lane, so it was left alone.
+- `chem.redox.redox-reactions`: the order of reactivity of the metals and the colors of ions and halogens are given in the tutorial, from memory of the SCSA data booklet. Check them against the current booklet.
+- `chem.redox.redox-reactions` (`bromine-from-the-sea`, `brown-then-colorless`): the extraction of bromine, and iodine oxidized to iodate ions, with the facts given in the question. Decide whether to keep them.
