@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:33 UTC
+Claim: 2026-12-23 02:37 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -18,8 +18,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.acids.buffers` | 25 | written |
 | `chem.acids.ph-calculations` | 25 | written |
 | `chem.acids.indicators` | 15 | written |
-| `chem.acids.titrations` | 40 | todo |
-| `chem.redox.oxidation-numbers` | 15 | todo |
+| `chem.acids.titrations` | 40 | written |
+| `chem.redox.oxidation-numbers` | 15 | written |
 | `chem.redox.half-equations` | 25 | todo |
 | `chem.redox.redox-reactions` | 15 | todo |
 | `chem.redox.electrode-potentials` | 25 | todo |
@@ -58,3 +58,7 @@ Then, once every skill above is written or skipped:
 - `chem.acids.ph-calculations` (`warm-pure-water`, `same-base-warmer`, `almost-no-base`, `heavy-water`, `second-proton-of-sulfuric`): *Kw* at other temperatures, very dilute base, heavy water and the second step of sulfuric acid, with the data given. `almost-no-base` and `second-proton-of-sulfuric` need a quadratic. Decide whether to keep them.
 - `chem.acids.indicators`: the ranges of indicators are given in the questions and the tutorial, from memory of the SCSA data booklet. Check them against the current booklet.
 - `chem.acids.indicators` (`when-the-eye-sees-one-color`, `halfway-point`, `the-shrinking-cliff`, `two-end-points`, `too-weak-to-titrate`): the range from *Ka*, *Ka* from half of the equivalence volume, dilute titrations, two end points for a mixture of carbonates, and an acid too weak to titrate, each explained in the question. Decide whether to keep them.
+- `chem.acids.titrations`: the volume from the burette is called a "titer" (American spelling), and the tutorial gives the WA spelling, titre, once. Confirm.
+- `chem.acids.titrations` (`stale-base`, `old-pellets`, `titer-reads-percent`, `line-that-misses-zero`): a base that has absorbed carbon dioxide, two titrations of one mixture, a formula for the titer, and a constant error found from several titers, with the data given. Decide whether to keep them.
+- `chem.redox.oxidation-numbers` (`hydrogen-with-a-metal`, `a-fraction-of-a-charge`, `following-one-sulfur-atom`): metal hydrides, peroxides, fractional averages and a radioactive tracer, each explained in the tutorial or the question. Decide whether to keep them.
+- `chem.redox.half-equations`: redox titrations with permanganate, dichromate and iodine are in "Redox stoichiometry". The equations of iodine with thiosulfate are given. Confirm that the exam expects redox titrations here.
