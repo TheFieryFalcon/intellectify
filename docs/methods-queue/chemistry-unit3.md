@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:00 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -16,8 +16,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.acids.acid-strength` | 15 | written |
 | `chem.acids.hydrolysis` | 25 | written |
 | `chem.acids.buffers` | 25 | written |
-| `chem.acids.ph-calculations` | 25 | tutorial |
-| `chem.acids.indicators` | 15 | tutorial |
+| `chem.acids.ph-calculations` | 25 | written |
+| `chem.acids.indicators` | 15 | written |
 | `chem.acids.titrations` | 40 | todo |
 | `chem.redox.oxidation-numbers` | 15 | todo |
 | `chem.redox.half-equations` | 25 | todo |
