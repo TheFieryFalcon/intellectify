@@ -50,7 +50,7 @@ To find points of inflection, solve $f''(x) = 0$ and then check that $f''$ **cha
 
 The gradient at a point of inflection can be anything. If it is 0, the point is a [horizontal point of inflection](/methods/learn/meth.differentiation.curve-sketching), such as $(0, 0)$ on $y = x^3$. In the picture above, the gradient at $(1, 1)$ is $-3$.
 
-**The gradient is greatest or least there.** At a point of inflection $f'$ changes from decreasing to increasing, or the other way round. So $f'$ has a turning point, and the curve is steeper there than at the points close to it, unless the gradient is 0. In the picture, $-3$ is the least gradient anywhere on the curve.
+**The gradient is greatest or least there.** At a point of inflection $f'$ changes from decreasing to increasing, or the other way round. So $f'$ has a turning point: the gradient there is greater, or less, than at all the points close to it. In the picture, $-3$ is the least gradient anywhere on the curve, so the curve falls most steeply at $(1, 1)$. But a curve can also be least steep at a point of inflection. On $y = x^3 + x$ the gradient is $3x^2 + 1$, and its least value, 1, is at the point of inflection $(0, 0)$.
 
 **The second derivative test.** This is a quick way to find out what kind of stationary point you have. Suppose $f'(a) = 0$.
 
