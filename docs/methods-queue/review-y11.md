@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 00:38
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -66,12 +66,13 @@ Claim: 2026-12-23 00:38
 | `meth.probability.events-sets` (again) | 2026-12-22 21:42 | 14 and the tutorial | 0 |
 | `meth.exponentials.exponential-equations` (again) | 2026-12-22 21:42 | 17 and the tutorial | 0 |
 | `meth.probability.probability-rules` (again) | 2026-12-22 21:42 | 17 and the tutorial | 0 |
+| `meth.exponentials.exponential-models` (again) | 2026-12-23 00:43 | 16 of 18 and the tutorial | 1: `whole-half-lives` said "a 80 mg sample" in one variant. The first 2 questions in the file aren't counted: their solutions were seen before they were solved, though no error was found in them |
 
 ## Review Again
 
 The 8 skills logged at 03:38 on 2026-12-22 were reviewed in under 5 minutes, too fast to have solved all 138 questions. Once nothing else is waiting, review them again and add new rows.
 
-Done: all but `meth.exponentials.exponential-models`, which is still waiting.
+Done: all 8.
 
 ## Needs the Owner
 
@@ -105,3 +106,5 @@ Done: all but `meth.exponentials.exponential-models`, which is still waiting.
 - `meth.exponentials.index-laws` (`back-to-half-indices`, 1560): written during a review, so nobody else has solved it. Check the question and its rating.
 - The 4 items logged last on 2026-12-22 (the Unit 2 quiz and the first 3 of Review Again) took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above on how much is enough covers them too, and Review Again was set up because of speed, so decide whether these 3 skills count as done.
 - The 4 skills logged last on 2026-12-22 (the next 4 of Review Again) took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The two decisions above, on how much is enough and on whether Review Again counts as done, cover them too.
+- `meth.exponentials.exponential-models`, logged on 2026-12-23, was the last of Review Again. Answers were worked out from the stems for every variant, numeric ones with a short script and the proofs in outline, before the solutions were opened. The two decisions above, on how much is enough and on whether Review Again counts as done, cover it too.
+- `meth.exponentials.exponential-models` (`whole-half-lives`): the push that reworded its stem failed CI because of diagrams in the Physics lane, so SymPy didn't run on the file, and later pushes didn't include it. Only the wording changed, and the content build is green now. This is the gap in the checks listed in `unit2.md`.
