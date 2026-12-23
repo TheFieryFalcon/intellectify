@@ -1,0 +1,688 @@
+# Torque (3.1.2). Balancing torques on a body in equilibrium belongs to the next skill.
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.equilibrium-circular.torque.loosening-a-nut
+  title: "Loosening a Wheel Nut"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Torque of a force"
+  rating: 1080
+  responseSkills: { calculation: 1070 }
+  requiresCalculator: true
+  variants:
+    - { r: '0.450', F: '160', key: '72.0', k3: '72.0' }
+    - { r: '0.320', F: '250', key: '80.0', k3: '80.0' }
+    - { r: '0.600', F: '135', key: '81.0', k3: '81.0' }
+  stem: |
+    A driver pushes on the end of a wrench {{r}} m long with a force of {{F}} N, at right angles to the wrench. Calculate the torque on the wheel nut at its other end.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N m, anyUnit: true }
+  solution: |
+    $$\tau = rF = {{r}} \times {{F}} = {{k3}}\ \text{N m}$$
+  verify: |
+    def answers(r, F, **k):
+        t = symbols("t")
+        return {"a": solve(t / Rational(r) - Integer(F), t)[0]}
+
+- id: phys.equilibrium-circular.torque.push-that-does-nothing
+  title: "A Push That Doesn't Open the Door"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Forces at an angle"
+  rating: 1150
+  responseSkills: { reasoning: 1150 }
+  stem: |
+    A door is slightly open. Which push has no torque about its hinges?
+  parts:
+    - id: a
+      options:
+        - { id: along, text: 'A hard push on the edge of the door, straight toward the hinges' }
+        - { id: mid, text: 'A gentle push at right angles to the door, at its middle' }
+        - { id: slant, text: 'A push on the handle, at 30° to the surface of the door' }
+        - { id: close, text: 'A gentle push at right angles to the door, close to the hinges' }
+      answer: { type: mcq, key: along }
+  solution: |
+    The line of action of a push **straight toward the hinges** passes through them. Its perpendicular distance from the hinges is zero, so its torque is zero, however hard the push is.
+
+    Each of the others has a component at right angles to the door, at some distance from the hinges, so it has a torque, even if this is small.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.equilibrium-circular.torque.rope-on-a-lever
+  title: "Pulling a Lever at an Angle"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Forces at an angle"
+  rating: 1270
+  responseSkills: { calculation: 1260 }
+  requiresCalculator: true
+  variants:
+    - { r: '1.40', F: '85.0', t: '55.0', key: '97.47909', k3: '97.5' }
+    - { r: '0.950', F: '120', t: '40.0', key: '73.27779', k3: '73.3' }
+    - { r: '1.80', F: '64.0', t: '72.0', key: '109.5617', k3: '110' }
+  stem: |
+    A railroad worker moves a lever that turns about its lower end. The worker pulls on it {{r}} m from this end with a force of {{F}} N, at {{t}}° to the lever. Calculate the torque about the lower end.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N m, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Only the component of the force at right angles to the lever turns it:
+
+    $$\tau = rF\sin\theta = {{r}} \times {{F}} \times \sin {{t}}° = {{k3}}\ \text{N m}$$
+  verify: |
+    def answers(r, F, t, **k):
+        a = Rational(t) * pi / 180
+        # Cross product of the position and the force, with the lever along x.
+        p = Matrix([Rational(r), 0, 0])
+        f = Rational(F) * Matrix([cos(a), sin(a), 0])
+        return {"a": N(p.cross(f)[2], 12)}
+
+- id: phys.equilibrium-circular.torque.smallest-force-on-a-valve
+  title: "The Smallest Force on a Valve"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Torque of a force"
+  rating: 1280
+  responseSkills: { calculation: 1270 }
+  requiresCalculator: true
+  variants:
+    - { T: '75.0', L: '42.0', m: '0.420', key: '178.5714', k3: '179' }
+    - { T: '90.0', L: '48.0', m: '0.480', key: '187.5', k3: '188' }
+    - { T: '60.0', L: '35.0', m: '0.350', key: '171.4286', k3: '171' }
+  stem: |
+    A valve on a water pipe needs a torque of {{T}} N m to turn. It has a straight handle {{L}} cm long, fixed to the valve at one end. Calculate the smallest force that turns the valve.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true }
+  solution: |
+    The smallest force acts as far from the valve as possible, at the end of the handle, and at right angles to it. Then $r = {{m}}$ m and
+
+    $$F = \frac{\tau}{r} = \frac{ {{T}} }{ {{m}} } = {{k3}}\ \text{N}.$$
+  verify: |
+    def answers(T, L, **k):
+        F = symbols("F")
+        return {"a": solve(F * Rational(L) / 100 - Rational(T), F)[0]}
+
+- id: phys.equilibrium-circular.torque.two-on-a-seesaw
+  title: "Which Way Does the Seesaw Turn?"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Clockwise and anticlockwise torques"
+  rating: 1330
+  responseSkills: { calculation: 1320, reasoning: 1300 }
+  requiresCalculator: true
+  words: { p: person, q: person }
+  variants:
+    - { m: '28.0', a: '1.60', n: '35.0', b: '1.40', L: '439.0', R: '480.2', dir: 'cw', word: 'clockwise', key: '41.16', k3: '41.2', big: '480.2', small: '439.0' }
+    - { m: '42.0', a: '1.30', n: '31.0', b: '1.70', L: '535.1', R: '516.5', dir: 'acw', word: 'anticlockwise', key: '18.62', k3: '18.6', big: '535.1', small: '516.5' }
+    - { m: '25.0', a: '1.80', n: '30.0', b: '1.65', L: '441.0', R: '485.1', dir: 'cw', word: 'clockwise', key: '44.1', k3: '44.1', big: '485.1', small: '441.0' }
+  stem: |
+    A uniform seesaw is pivoted at its middle and held level. {{p}}, with a mass of {{m}} kg, sits {{a}} m to the left of the pivot. {{q}}, with a mass of {{n}} kg, sits {{b}} m to the right of it. Then the seesaw is released.
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of the net torque about the pivot.
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N m, anyUnit: true, tolerance: 0.01 }
+    - id: b
+      rating: 1290
+      prompt: In which direction does the seesaw start to turn?
+      options:
+        - { id: cw, text: 'Clockwise' }
+        - { id: acw, text: 'Anticlockwise' }
+      answer: { type: mcq, key: '{{dir}}' }
+  solution: |
+    The weight of the seesaw acts at the pivot, so it has no torque about it.
+
+    - {{p}}, on the left: $\tau = {{a}} \times {{m}} \times 9.80 = {{L}}$ N m, anticlockwise
+    - {{q}}, on the right: $\tau = {{b}} \times {{n}} \times 9.80 = {{R}}$ N m, clockwise
+
+    **(a)** The net torque is ${{big}} - {{small}} = {{k3}}$ N m.
+
+    **(b)** The larger torque decides the direction, so the seesaw starts to turn **{{word}}**.
+  verify: |
+    def answers(m, a, n, b, **k):
+        g = Rational("9.8")
+        net = Rational(m) * g * Rational(a) - Rational(n) * g * Rational(b)
+        return {"a": Abs(net), "b": "acw" if net > 0 else "cw"}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.equilibrium-circular.torque.pipe-over-the-handle
+  title: "A Pipe Over the Handle"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Torque of a force"
+  rating: 1410
+  responseSkills: { reasoning: 1410, precision: 1390 }
+  stem: |
+    A mechanic pushes as hard as possible on the end of a wrench, at right angles to it, but the rusty bolt doesn't turn. The mechanic slides a long steel pipe over the handle of the wrench, pushes on the far end of the pipe, and the bolt turns easily. The instructions for the wrench say never to do this with a small bolt.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the pipe helps, and why the instructions give this warning.
+      rubric:
+        criteria:
+          - { id: need, description: "Says that the bolt turns only when the torque on it is large enough (larger than the opposing torque of friction)", points: 1, dimension: reasoning }
+          - { id: formula, description: "Uses torque = force × distance from the pivot (τ = rF) correctly, with the bolt as the pivot", points: 1, dimension: precision }
+          - { id: longer, description: "Explains that the same force acts further from the bolt, so the torque is larger", points: 1, dimension: reasoning }
+          - { id: warning, description: "Explains that a person can now easily exert a torque that is larger than a small bolt (or the wrench) can withstand, so it may break", points: 1, dimension: reasoning }
+  solution: |
+    The bolt is the pivot. Rust and friction oppose the turning, so the bolt turns only if the torque of the push is larger than the greatest torque that they can supply.
+
+    The torque of a force at right angles to the handle is $\tau = rF$. The mechanic can't push any harder, so $F$ is the same. The pipe makes the distance $r$ from the bolt larger. With a pipe that makes the handle three times as long, the same push has three times the torque.
+
+    **The warning.** The length of a wrench is chosen so that a normal push can't harm the bolts that it fits. With the pipe, a normal push has a much larger torque. A small bolt can't withstand it, and it may twist and break before the person notices.
+
+- id: phys.equilibrium-circular.torque.fishing-rod
+  title: "Holding a Rod With a Fish on the Line"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Forces at an angle"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420, reading: 1410 }
+  requiresCalculator: true
+  variants:
+    - { L: '2.40', t: '35.0', m: '3.20', W: '31.36', d: '1.966', c: '55.0', key: '61.65266', k3: '61.7' }
+    - { L: '3.10', t: '50.0', m: '1.80', W: '17.64', d: '1.993', c: '40.0', key: '35.1502', k3: '35.2' }
+    - { L: '1.90', t: '25.0', m: '4.50', W: '44.10', d: '1.722', c: '65.0', key: '75.93953', k3: '75.9' }
+  stem: |
+    A straight fishing rod {{L}} m long is held at rest at {{t}}° above the horizontal. A fish with a mass of {{m}} kg hangs at rest on a short line from its upper end. Calculate the torque of the force of the line on the rod, about the lower end of the rod.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The fish is at rest, so the line pulls down on the rod with the weight of the fish:
+
+    $$F = {{m}} \times 9.80 = {{W}}\ \text{N}$$
+
+    This force is vertical. Its perpendicular distance from the lower end is the *horizontal* distance to the upper end:
+
+    $$d = {{L}}\cos {{t}}° = {{d}}\ \text{m}$$
+
+    $$\tau = {{W}} \times {{d}} = {{k3}}\ \text{N m}$$
+
+    With $\tau = rF\sin\theta$ instead, the angle between the force and the rod is $90° - {{t}}° = {{c}}°$, not {{t}}°.
+  verify: |
+    def answers(L, t, m, **k):
+        between = pi / 2 - Rational(t) * pi / 180
+        return {"a": N(Rational(L) * Rational(m) * Rational("9.8") * sin(between), 12)}
+
+- id: phys.equilibrium-circular.torque.push-on-a-pedal
+  title: "Where Is the Push on a Pedal Best Used?"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Forces at an angle"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { r: '17.0', F: '420', p: '45.0', q: '0.450', M: '71.4', M3: '71.4', key: '26.74368', k3: '26.7' }
+    - { r: '16.5', F: '380', p: '60.0', q: '0.600', M: '62.7', M3: '62.7', key: '36.8699', k3: '36.9' }
+    - { r: '17.5', F: '510', p: '30.0', q: '0.300', M: '89.25', M3: '89.3', key: '17.4576', k3: '17.5' }
+  stem: |
+    A cyclist pushes one pedal **vertically down** with a constant force of {{F}} N. The pedal is at the end of a crank, a bar {{r}} cm long that turns about the axle of the bicycle.
+  parts:
+    - id: a
+      prompt: Calculate the largest torque of this force about the axle during one turn.
+      rating: 1350
+      answer: { type: numeric, key: '{{M}}', sigFigs: 3, unit: N m, anyUnit: true }
+    - id: b
+      prompt: The pedal starts at its highest point, with the crank vertical. Calculate the angle through which the crank has turned when the torque first reaches {{p}}% of its largest value.
+      rating: 1450
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The torque is largest when the force is at right angles to the crank. The force is vertical, so this is when the crank is horizontal:
+
+    $$\tau = rF = \frac{ {{r}} }{100} \times {{F}} = {{M3}}\ \text{N m}$$
+
+    **(b)** When the crank has turned through an angle $\theta$ from the vertical, the vertical force is at an angle $\theta$ to the line of the crank. So the torque is $rF\sin\theta$, and
+
+    $$\sin\theta = {{q}}, \qquad \theta = {{k3}}°.$$
+
+    At the top itself, the push has no torque at all: its line of action passes through the axle.
+  verify: |
+    def answers(r, F, p, **k):
+        R, f = Rational(r) / 100, Integer(F)
+        # Perpendicular distance to the vertical line of action is the horizontal position of the pedal.
+        x = R * Rational(p) / 100
+        return {"a": R * f, "b": N(atan(x / sqrt(R**2 - x**2)) * 180 / pi, 12)}
+
+- id: phys.equilibrium-circular.torque.three-forces-on-a-bar
+  title: "Three Forces on One Bar"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Clockwise and anticlockwise torques"
+  rating: 1480
+  responseSkills: { calculation: 1460, reasoning: 1460, reading: 1450 }
+  requiresCalculator: true
+  variants:
+    - { P: '50.0', Q: '35.0', R: '60.0', t: '40.0', a: '40.0', b: '14.0', c: '46.28', key: '72.28071', n: '72.3', dir: 'acw', word: 'anticlockwise' }
+    - { P: '25.0', Q: '160', R: '30.0', t: '55.0', a: '20.0', b: '64.0', c: '29.49', key: '14.51053', n: '-14.5', dir: 'cw', word: 'clockwise' }
+    - { P: '80.0', Q: '20.0', R: '75.0', t: '35.0', a: '64.0', b: '8.00', c: '51.62', key: '107.6219', n: '108', dir: 'acw', word: 'anticlockwise' }
+  stem: |
+    A light bar 2.00 m long can turn about the pivot O, which is 0.800 m from its left-hand end. The diagram shows the three forces on it. The {{Q}} N force acts 0.400 m from O.
+
+    ```diagram
+    view: [-5.4, 8.2, -3.2, 3.6]
+    width: 420
+    alt: A horizontal bar with the pivot O 0.800 meters from its left end. A force of {{P}} N acts down at the left end. A force of {{Q}} N acts down, 0.400 meters to the right of O. A force of {{R}} N acts at the right end, up and to the right, at {{t}} degrees to the bar.
+    draw:
+      - { type: segment, from: [-3.2, 0], to: [4.8, 0] }
+      - { type: point, at: [0, 0] }
+      - { type: text, at: [0, 0.55], text: '\text{O}' }
+      - { type: vector, from: [-3.2, 0], to: [-3.2, -2.2], color: accent, label: '{{P}}\ \text{N}' }
+      - { type: vector, from: [1.6, 0], to: [1.6, -2], color: accent, label: '{{Q}}\ \text{N}' }
+      - { type: vector, from: [4.8, 0], to: [6.7, 1.9], color: accent, label: '{{R}}\ \text{N}' }
+      - { type: segment, from: [4.8, 0], to: [7, 0], dashed: true }
+      - { type: text, at: [6.4, 0.6], text: '{{t}}°' }
+      - { type: text, at: [-1.6, 0.55], text: '0.800\ \text{m}' }
+      - { type: text, at: [3.2, 0.55], text: '1.20\ \text{m}' }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of the net torque on the bar about O.
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N m, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: State its direction.
+      rating: 1420
+      options:
+        - { id: cw, text: 'Clockwise' }
+        - { id: acw, text: 'Anticlockwise' }
+      answer: { type: mcq, key: '{{dir}}' }
+  solution: |
+    Take anticlockwise as positive.
+
+    - {{P}} N, down on the left: $+0.800 \times {{P}} = +{{a}}$ N m
+    - {{Q}} N, down on the right: $-0.400 \times {{Q}} = -{{b}}$ N m
+    - {{R}} N, up on the right: $+1.20 \times {{R}} \times \sin {{t}}° = +{{c}}$ N m
+
+    The net torque is ${{a}} - {{b}} + {{c}} = {{n}}$ N m, which is **{{word}}**.
+
+    A force down on the left and a force up on the right both turn the bar the same way.
+  verify: |
+    def answers(P, Q, R, t, **k):
+        a = Rational(t) * pi / 180
+        forces = [(Rational("-0.8"), (0, -Rational(P))), (Rational("0.4"), (0, -Rational(Q))),
+                  (Rational("1.2"), (Rational(R) * cos(a), Rational(R) * sin(a)))]
+        net = N(sum(x * f[1] for x, f in forces), 15)
+        return {"a": abs(net), "b": "acw" if net > 0 else "cw"}
+
+- id: phys.equilibrium-circular.torque.tipping-a-refrigerator
+  title: "Tipping a Refrigerator Onto Its Edge"
+  skills: { primary: phys.equilibrium-circular.torque, secondary: [phys.equilibrium-circular.center-of-mass] }
+  subsection: "Clockwise and anticlockwise torques"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1470, synthesis: 1460 }
+  requiresCalculator: true
+  variants:
+    - { m: '85.0', w: '0.700', h: '1.40', W: '833.0', d: '0.350', T: '291.6', key: '208.25', k3: '208' }
+    - { m: '62.0', w: '0.600', h: '1.25', W: '607.6', d: '0.300', T: '182.3', key: '145.824', k3: '146' }
+    - { m: '110', w: '0.800', h: '1.50', W: '1078', d: '0.400', T: '431.2', key: '287.4667', k3: '287' }
+  stem: |
+    A refrigerator with a mass of {{m}} kg stands on a rough, level floor. It is {{w}} m deep from front to back, and its center of mass is above the middle of its base. A person pushes it horizontally from the front, {{h}} m above the floor. It doesn't slide, but starts to tip about the back edge of its base. Calculate the force of the push at this moment.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The back edge of the base is the pivot. When the refrigerator starts to tip, the floor pushes up only at this edge, so the normal force and friction have no torque about it.
+
+    *Weight:* ${{m}} \times 9.80 = {{W}}$ N, at a horizontal distance of $\dfrac{ {{w}} }{2} = {{d}}$ m from the edge. Its torque is
+
+    $${{W}} \times {{d}} = {{T}}\ \text{N m},$$
+
+    and it holds the refrigerator down.
+
+    *Push:* it is horizontal, so its perpendicular distance from the edge is the height, {{h}} m. The refrigerator starts to tip when the torque of the push reaches the torque of the weight:
+
+    $$F \times {{h}} = {{T}}, \qquad F = {{k3}}\ \text{N}$$
+  verify: |
+    def answers(m, w, h, **k):
+        F = symbols("F")
+        # Torques about the back edge at the origin: the push acts at (w, h) toward -x, the weight at (w/2, y) downward.
+        W, H = Rational(w), Rational(h)
+        weight = Rational(m) * Rational("9.8")
+        t = (0 * W - H * (-F)) + (W / 2 * (-weight))
+        return {"a": solve(t, F)[0]}
+
+- id: phys.equilibrium-circular.torque.bag-at-arms-length
+  title: "Why a Bag Feels Heavier at Arm's Length"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Torque of a force"
+  rating: 1440
+  responseSkills: { reasoning: 1440, precision: 1420 }
+  stem: |
+    A person holds a shopping bag at arm's length, with the arm horizontal, and the shoulder soon gets tired. With the arm hanging straight down, the person can hold the same bag for a long time. The mass of the bag hasn't changed.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Compare the torque of the bag's weight about the shoulder in the two positions, and explain why only one of them tires the muscles that raise the arm. Say what happens if the person raises the arm above the horizontal.
+      rubric:
+        criteria:
+          - { id: horizontal, description: "With the arm horizontal, the weight is at right angles to the arm (its line of action is a whole arm's length from the shoulder), so the torque is the largest possible", points: 1, dimension: precision }
+          - { id: down, description: "With the arm hanging down, the line of action passes through the shoulder, so the torque is zero", points: 1, dimension: precision }
+          - { id: muscle, description: "Explains that the muscles have to exert an equal torque in the opposite direction to hold the arm level, but not when it hangs down", points: 1, dimension: reasoning }
+          - { id: above, description: "Says that above the horizontal, the torque becomes smaller, because the horizontal distance from the shoulder to the bag decreases", points: 1, dimension: reasoning }
+  solution: |
+    The shoulder is the pivot, and the weight of the bag pulls vertically down on the hand.
+
+    - **Arm horizontal:** the weight is at right angles to the arm. Its perpendicular distance from the shoulder is the whole length of the arm, so its torque is as large as it can be.
+    - **Arm hanging down:** the line of action of the weight passes through the shoulder. The perpendicular distance is zero, so the torque is **zero**.
+
+    To hold the arm level, the muscles at the shoulder must exert an equal torque in the opposite direction. They act very close to the pivot, so this takes a large force, and they tire. When the arm hangs down, there is no torque for them to oppose. The arm only has to withstand the pull of the bag along its length.
+
+    **Above the horizontal,** the bag is horizontally closer to the shoulder, so the torque is smaller again.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.equilibrium-circular.torque.raising-a-drawbridge
+  title: "Raising a Drawbridge"
+  skills: { primary: phys.equilibrium-circular.torque, secondary: [phys.equilibrium-circular.center-of-mass] }
+  subsection: "Forces at an angle"
+  rating: 1570
+  responseSkills: { calculation: 1540, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  variants:
+    - { m: '640', L: '4.50', p: '40.0', q: '0.400', F: '3136', F3: '3140', key: '66.42182', k3: '66.4' }
+    - { m: '850', L: '5.20', p: '65.0', q: '0.650', F: '4165', F3: '4170', key: '49.4584', k3: '49.5' }
+    - { m: '480', L: '3.80', p: '30.0', q: '0.300', F: '2352', F3: '2350', key: '72.5424', k3: '72.5' }
+  stem: |
+    A uniform drawbridge with a mass of {{m}} kg is {{L}} m long and turns about a hinge at one end. A cable at the other end raises it slowly. A system of pulleys keeps the cable at right angles to the bridge the whole time. At every moment, the torque of the cable about the hinge equals the torque of the weight.
+  parts:
+    - id: a
+      prompt: Calculate the tension in the cable when the bridge is horizontal.
+      rating: 1450
+      answer: { type: numeric, key: '{{F}}', sigFigs: 3, unit: N, anyUnit: true }
+    - id: b
+      prompt: Calculate the angle of the bridge to the horizontal when the tension has fallen to {{p}}% of this value.
+      rating: 1570
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Let the length be $L$. The weight acts at the middle of the bridge.
+
+    **(a)** With the bridge horizontal, the two torques about the hinge are
+
+    $$T \times L = mg \times \frac{L}{2},$$
+
+    so the length cancels:
+
+    $$T = \frac{mg}{2} = \frac{ {{m}} \times 9.80}{2} = {{F3}}\ \text{N}$$
+
+    **(b)** At an angle $\theta$ to the horizontal, the cable is still at right angles to the bridge, so its torque is still $TL$. But the horizontal distance from the hinge to the center of mass is now $\dfrac{L}{2}\cos\theta$:
+
+    $$T = \frac{mg}{2}\cos\theta$$
+
+    The tension is proportional to $\cos\theta$, so
+
+    $$\cos\theta = {{q}}, \qquad \theta = {{k3}}°.$$
+  verify: |
+    def answers(m, L, p, **k):
+        W, L = Integer(m) * Rational("9.8"), Rational(L)
+        T0 = W * L / 2 / L
+        x = symbols("x", positive=True)  # horizontal distance to the center of mass
+        x1 = solve(W * x - Rational(p) / 100 * T0 * L, x)[0]
+        return {"a": T0, "b": N(acos(x1 / (L / 2)) * 180 / pi, 12)}
+
+- id: phys.equilibrium-circular.torque.least-force-at-a-corner
+  title: "The Easiest Way to Tip a Crate"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Forces at an angle"
+  rating: 1620
+  responseSkills: { calculation: 1580, reasoning: 1620 }
+  requiresCalculator: true
+  variants:
+    - { w: '0.600', h: '1.10', m: '45.0', W: '441.0', T: '132.3', d: '1.253', key: '105.5869', k3: '106', ang: '28.61046', a3: '28.6' }
+    - { w: '0.800', h: '1.40', m: '72.0', W: '705.6', T: '282.2', d: '1.612', key: '175.0378', k3: '175', ang: '29.74488', a3: '29.7' }
+    - { w: '0.500', h: '0.950', m: '38.0', W: '372.4', T: '93.10', d: '1.074', key: '86.72199', k3: '86.7', ang: '27.75854', a3: '27.8' }
+  stem: |
+    A uniform crate with a mass of {{m}} kg is {{w}} m wide and {{h}} m tall. A worker wants to start tipping it about the lower edge O by pulling with a rope tied to the top edge A. The crate doesn't slide.
+
+    ```diagram
+    view: [-1.4, 4.6, -0.7, 4.6]
+    width: 280
+    alt: A crate stands on the ground. The lower right corner is O and the upper left corner is A. The crate is taller than it is wide.
+    draw:
+      - { type: segment, from: [-1.3, 0], to: [4.5, 0], color: muted }
+      - { type: polygon, points: [[0, 0], [2.2, 0], [2.2, 4], [0, 4]], fill: true }
+      - { type: text, at: [2.55, 0.3], text: '\text{O}' }
+      - { type: text, at: [-0.3, 4.2], text: '\text{A}' }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the smallest force that is enough, if the worker can choose the direction of the rope.
+      rating: 1620
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the angle of this force to the horizontal.
+      rating: 1610
+      answer: { type: numeric, key: '{{ang}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The torque of the pull about O must equal the torque of the weight, which is
+
+    $$mg \times \frac{w}{2} = {{W}} \times \frac{ {{w}} }{2} = {{T}}\ \text{N m}.$$
+
+    The torque of a force $F$ at A is $rF\sin\theta$, where $r$ is the distance OA. The smallest force needs $\sin\theta = 1$: it is at **right angles to the diagonal** OA.
+
+    $$r = \sqrt{ {{w}}^2 + {{h}}^2} = {{d}}\ \text{m}$$
+
+    $$F = \frac{ {{T}} }{ {{d}} } = {{k3}}\ \text{N}$$
+
+    **(b)** The diagonal OA is at an angle to the vertical whose tangent is $\dfrac{ {{w}} }{ {{h}} }$. The force is at right angles to the diagonal, so it is at the same angle to the horizontal:
+
+    $$\tan^{-1}\frac{ {{w}} }{ {{h}} } = {{a3}}°$$
+
+    The force acts to the right and slightly up. A horizontal pull has a smaller perpendicular distance, so it would have to be larger.
+  verify: |
+    def answers(w, h, m, **k):
+        w, h, m = float(Rational(w)), float(Rational(h)), float(Rational(m))
+        import math
+        # Torque about O of a unit force at A = (-w, h), at angle a above the horizontal, to the right. Clockwise is positive.
+        turn = lambda a: h * math.cos(a) + w * math.sin(a)
+        lo, hi = 0.0, math.pi / 2
+        for _ in range(200):
+            p, q = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+            lo, hi = (p, hi) if turn(p) < turn(q) else (lo, q)
+        a = math.atan2(w, h)
+        assert abs(lo - a) < 1e-6
+        return {"a": Float(m * 9.8 * w / 2 / turn(a), 12), "b": Float(math.degrees(a), 12)}
+
+- id: phys.equilibrium-circular.torque.two-hands-on-a-wheel
+  title: "Two Hands on a Steering Wheel"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Clockwise and anticlockwise torques"
+  rating: 1640
+  responseSkills: { proof: 1640, reasoning: 1620, clarity: 1590 }
+  stem: |
+    A driver turns a steering wheel with two hands. The left hand pushes up and the right hand pulls down. The two forces are equal, with magnitude $F$, and their lines of action are parallel, a distance $d$ apart.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that the net torque of the two forces is the same about **every** point in the plane of the wheel, and find it in terms of $F$ and $d$.
+      rubric:
+        criteria:
+          - { id: general, description: "Chooses a general point, at a distance x from one of the lines of action (or names coordinates), not only the center of the wheel", points: 1, dimension: proof }
+          - { id: between, description: "For a point between the lines, shows that both torques are clockwise, and that they add to Fx + F(d − x) = Fd", points: 1, dimension: reasoning }
+          - { id: outside, description: "For a point outside the lines, shows that the torques are in opposite directions, and that their difference is F(d + x) − Fx = Fd (or covers both cases with signs)", points: 1, dimension: proof }
+          - { id: conclude, description: "States clearly that the net torque is Fd clockwise in every case", points: 1, dimension: clarity }
+  solution: |
+    Let P be any point in the plane of the wheel. The left-hand force acts up along the line $\ell_1$, and the right-hand force acts down along the line $\ell_2$, a distance $d$ to the right of $\ell_1$.
+
+    **Case 1: P is between the lines** (or on one of them), at a distance $x$ from $\ell_1$. It is then $d - x$ from $\ell_2$. A force up on the left of P turns the wheel clockwise, and so does a force down on the right of P. The torques add:
+
+    $$Fx + F(d - x) = Fd\ \text{clockwise}$$
+
+    **Case 2: P is to the left of both lines**, at a distance $x$ from $\ell_1$. It is $d + x$ from $\ell_2$. Now the force along $\ell_1$ acts up on the right of P, so it turns the wheel anticlockwise. The force along $\ell_2$ still turns it clockwise:
+
+    $$F(d + x) - Fx = Fd\ \text{clockwise}$$
+
+    **Case 3: P is to the right of both lines**, at a distance $x$ from $\ell_2$. It is $d + x$ from $\ell_1$. The force along $\ell_1$ turns the wheel clockwise, and the force along $\ell_2$ anticlockwise:
+
+    $$F(d + x) - Fx = Fd\ \text{clockwise}$$
+
+    In every case, the net torque is $Fd$ clockwise, and $x$ has canceled. So it doesn't depend on the point.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.equilibrium-circular.torque.one-force-for-two
+  title: "One Force That Replaces Two"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Torque of a force"
+  rating: 1710
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1700 }
+  requiresCalculator: true
+  variants:
+    - { P: '30.0', Q: '50.0', L: '1.60', sm: '80.0', df: '20.0', T: '80.0', a: '1.00', a3: '1.00', key: '4.00', k3: '4.00' }
+    - { P: '20.0', Q: '45.0', L: '1.50', sm: '65.0', df: '25.0', T: '67.5', a: '1.038462', a3: '1.04', key: '2.70', k3: '2.70' }
+    - { P: '36.0', Q: '60.0', L: '1.20', sm: '96.0', df: '24.0', T: '72.0', a: '0.750', a3: '0.750', key: '3.00', k3: '3.00' }
+  stem: |
+    A light, straight bar lies on a smooth table. Two forces act on it, both at right angles to it: {{P}} N at the end A and {{Q}} N at the end B, which is {{L}} m from A. A single force is to replace them. It must have the same net force, and the same net torque about every point, as the two forces together.
+  parts:
+    - id: a
+      prompt: Both forces are in the same direction. Calculate how far from A the single force must act.
+      rating: 1580
+      answer: { type: numeric, key: '{{a}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: The {{P}} N force is now reversed, so that the forces are in opposite directions. Calculate how far from A the line of action of the single force must be.
+      rating: 1710
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    Use torques about A. The force at A has none, so the torque of the two forces is ${{Q}} \times {{L}} = {{T}}$ N m in both parts.
+
+    **(a)** The single force is ${{P}} + {{Q}} = {{sm}}$ N. At a distance $x$ from A, it must have the same torque:
+
+    $${{sm}}x = {{T}}, \qquad x = {{a3}}\ \text{m}$$
+
+    This point is between A and B, closer to the larger force.
+
+    **(b)** The single force is now ${{Q}} - {{P}} = {{df}}$ N, in the direction of the larger force:
+
+    $${{df}}x = {{T}}, \qquad x = {{k3}}\ \text{m}$$
+
+    This is **beyond B, off the end of the bar**. No single force on the bar itself has the same effect as these two.
+
+    Checking one point is enough. If a point moves by $s$ along the bar, both torques change by $s$ times the net force, and the net forces are equal. So the torques then agree about every other point too.
+  verify: |
+    def answers(P, Q, L, **k):
+        x, c = symbols("x c")
+        P, Q, L = map(Rational, (P, Q, L))
+        def place(p):
+            # Equal torque about a point c, for every c.
+            e = expand(p * (0 - c) + Q * (L - c) - (p + Q) * (x - c))
+            assert e.coeff(c) == 0
+            return solve(e, x)[0]
+        return {"a": place(P), "b": place(-P)}
+
+- id: phys.equilibrium-circular.torque.wheel-up-a-curb
+  title: "Pulling a Wheel Over a Curb"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Forces at an angle"
+  rating: 1730
+  responseSkills: { calculation: 1690, reasoning: 1730, synthesis: 1710 }
+  requiresCalculator: true
+  variants:
+    - { R: '30.0', h: '12.0', m: '24.0', W: '235.2', c: '18.0', x: '24.00', H: '313.6', H3: '314', key: '188.16', k3: '188' }
+    - { R: '25.0', h: '5.00', m: '40.0', W: '392.0', c: '20.0', x: '15.00', H: '294', H3: '294', key: '235.2', k3: '235' }
+    - { R: '35.0', h: '10.0', m: '28.0', W: '274.4', c: '25.0', x: '24.49', H: '268.856', H3: '269', key: '192.04', k3: '192' }
+  stem: |
+    A wheel with a radius of {{R}} cm and a mass of {{m}} kg stands against a curb {{h}} cm high. Its center of mass is at its axle. A person pulls on the axle to lift the wheel over the curb. The wheel doesn't slip on the edge of the curb.
+
+    ```diagram
+    view: [-3.4, 4.6, -0.6, 5.4]
+    width: 320
+    alt: A wheel stands on the ground and touches the upper edge of a curb to its right. The curb is lower than the axle of the wheel.
+    draw:
+      - { type: polygon, points: [[2, 0], [4.5, 0], [4.5, 1], [2, 1]], fill: true }
+      - { type: segment, from: [-3.3, 0], to: [2, 0], color: muted }
+      - { type: circle, center: [0, 2.5], radius: 2.5 }
+      - { type: point, at: [0, 2.5] }
+      - { type: text, at: [-0.7, 2.9], text: '\text{axle}' }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the horizontal force at the axle that is just enough to lift the wheel off the ground.
+      rating: 1660
+      answer: { type: numeric, key: '{{H}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the smallest force at the axle, in any direction, that is just enough.
+      rating: 1730
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    As the wheel starts to rise, it turns about the edge E of the curb, and the ground no longer pushes on it. The force of the curb acts at E, so it has no torque about E. Only the pull and the weight, {{W}} N, have one.
+
+    The axle is ${{R}} - {{h}} = {{c}}$ cm above E, and the distance from E to the axle is the radius, {{R}} cm. So the horizontal distance from E to the axle is
+
+    $$\sqrt{ {{R}}^2 - {{c}}^2} = {{x}}\ \text{cm}.$$
+
+    The torque of the weight about E is ${{W}} \times {{x}}$ N cm. Centimeters can stay on both sides, because they cancel.
+
+    **(a)** The perpendicular distance from E to a horizontal line through the axle is {{c}} cm:
+
+    $$F \times {{c}} = {{W}} \times {{x}}, \qquad F = {{H3}}\ \text{N}$$
+
+    **(b)** The distance from E to the axle is fixed. The torque of a force there is the largest when the force is at right angles to the line from E to the axle. Then the perpendicular distance is the whole radius:
+
+    $$F \times {{R}} = {{W}} \times {{x}}, \qquad F = {{k3}}\ \text{N}$$
+  verify: |
+    def answers(R, h, m, **k):
+        R, h, m = map(Rational, (R, h, m))
+        W = m * Rational("9.8")
+        # Angle of the radius to the curb's edge, from the vertical.
+        a = acos((R - h) / R)
+        return {"a": N(W * tan(a), 12), "b": N(W * sin(a), 12)}
+
+- id: phys.equilibrium-circular.torque.runaway-spool
+  title: "The Spool That Rolls Toward You"
+  skills: { primary: phys.equilibrium-circular.torque }
+  subsection: "Clockwise and anticlockwise torques"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750, reading: 1700, synthesis: 1730 }
+  requiresCalculator: true
+  variants:
+    - { r: '1.50', R: '2.50', key: '53.1301', k3: '53.1' }
+    - { r: '1.20', R: '3.00', key: '66.42182', k3: '66.4' }
+    - { r: '2.00', R: '3.50', key: '55.1501', k3: '55.2' }
+  stem: |
+    A spool of thread stands on a rough table. The thread is wound around its thin middle part, which has a radius of {{r}} cm. The two round ends, which touch the table, have a radius of {{R}} cm. The thread comes off the **bottom** of the middle part, and a person pulls it gently to the right. The spool rolls without slipping.
+
+    ```diagram
+    view: [-3.4, 6, -0.6, 5.4]
+    width: 340
+    alt: Two circles with the same center. The larger one stands on the table at the point P. A thread leaves the bottom of the smaller one and is pulled horizontally to the right.
+    draw:
+      - { type: segment, from: [-3.3, 0], to: [5.9, 0], color: muted }
+      - { type: circle, center: [0, 2.5], radius: 2.5 }
+      - { type: circle, center: [0, 2.5], radius: 1.3 }
+      - { type: point, at: [0, 0] }
+      - { type: text, at: [0.4, -0.35], text: '\text{P}' }
+      - { type: vector, from: [0, 1.2], to: [4.8, 1.2], color: accent, label: 'F' }
+    ```
+
+    While the spool rolls, the point P where it touches the table is the pivot at each moment.
+  parts:
+    - id: a
+      prompt: The thread is pulled horizontally, as in the diagram. Which way does the spool roll?
+      rating: 1600
+      options:
+        - { id: right, text: 'To the right, so that it winds up the thread' }
+        - { id: left, text: 'To the left, so that it unwinds the thread' }
+        - { id: spin, text: 'It turns without moving to either side' }
+      answer: { type: mcq, key: right }
+    - id: b
+      prompt: The person now pulls the thread upward at an angle to the horizontal. At one angle, the spool doesn't roll either way. Calculate this angle.
+      rating: 1750
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The weight, the normal force and friction all act along lines through P, so none of them has a torque about P. Only the thread can turn the spool.
+
+    **(a)** The thread pulls to the right along a line **above** P. Its torque about P is clockwise, so the spool rolls **to the right**, toward the person, and winds the thread up. It is tempting to think that the pull unwinds the thread, but that uses the center of the spool as the pivot and leaves out friction.
+
+    **(b)** The spool doesn't roll if the torque of the thread about P is zero. Then the line of the thread must pass **through P**.
+
+    The thread leaves the middle part along a tangent, at right angles to the radius there. Let C be the center and Q the point where the thread leaves. The triangle CQP has a right angle at Q, with $CQ = {{r}}$ cm and $CP = {{R}}$ cm:
+
+    $$\cos\angle PCQ = \frac{ {{r}} }{ {{R}} }$$
+
+    CP is vertical and CQ is at right angles to the thread, so the angle between CP and CQ is the angle between the horizontal and the thread:
+
+    $$\theta = \cos^{-1}\frac{ {{r}} }{ {{R}} } = {{k3}}°$$
+
+    At a smaller angle, the spool rolls to the right. At a larger angle, the line of the thread passes on the other side of P, and the spool rolls to the left.
+  verify: |
+    def answers(r, R, **k):
+        import math
+        r, R = float(Rational(r)), float(Rational(R))
+        def torque(a):
+            # Thread leaves at Q = C + r(sin a, -cos a), pulled along (cos a, sin a). Clockwise torque about P = (0, 0).
+            x, y = r * math.sin(a), R - r * math.cos(a)
+            return y * math.cos(a) - x * math.sin(a)
+        lo, hi = 0.0, math.pi / 2
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if torque(mid) > 0 else (lo, mid)
+        return {"a": "right" if torque(0) > 0 else "left", "b": Float(math.degrees(lo), 12)}
