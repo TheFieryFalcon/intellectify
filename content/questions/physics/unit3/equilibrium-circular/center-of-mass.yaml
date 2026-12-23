@@ -1,0 +1,452 @@
+# Center of mass and stability (3.1.1). Torque comes in the next skill, so nothing here needs it.
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.equilibrium-circular.center-of-mass.middle-of-a-ring
+  title: "The Middle of a Ring"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Center of mass"
+  rating: 1080
+  responseSkills: { reasoning: 1080 }
+  stem: |
+    Where is the center of mass of a uniform metal ring?
+  parts:
+    - id: a
+      options:
+        - { id: hole, text: 'At the center of the hole' }
+        - { id: metal, text: 'In the metal, at its lowest point' }
+        - { id: all, text: 'All the way around the metal' }
+        - { id: none, text: 'Nowhere, because there is no metal in the middle' }
+      answer: { type: mcq, key: hole }
+  solution: |
+    The ring is uniform and symmetrical, so its center of mass is at its center. This is in the middle of the **hole**. The center of mass is the point where the whole weight seems to act, and there doesn't have to be any material there.
+
+- id: phys.equilibrium-circular.center-of-mass.when-a-cabinet-topples
+  title: "When Does the Cabinet Topple?"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Toppling"
+  rating: 1130
+  responseSkills: { reasoning: 1130 }
+  stem: |
+    A cabinet is slowly tilted about one of its lower edges and then released. When does it topple instead of falling back?
+  parts:
+    - id: a
+      options:
+        - { id: line, text: 'When its center of mass has passed the position directly above that edge' }
+        - { id: deg, text: 'When it has been tilted by more than 45°' }
+        - { id: height, text: 'When its center of mass is higher than when it stood upright' }
+        - { id: heavy, text: 'When its weight is larger than the normal force' }
+      answer: { type: mcq, key: line }
+  solution: |
+    The weight acts vertically down from the center of mass. If the center of mass has **passed the position directly above the edge**, the weight turns the cabinet further over, and it topples.
+
+    The angle isn't always 45°: it depends on the shape. The center of mass is raised as soon as the cabinet is tilted, even when it falls back.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.equilibrium-circular.center-of-mass.tilting-a-block
+  title: "How Far Can the Block Be Tilted?"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Toppling"
+  rating: 1290
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { w: '0.240', h: '0.650', d: '0.120', c: '0.325', key: '20.2657', k3: '20.3' }
+    - { w: '0.350', h: '0.900', d: '0.175', c: '0.450', key: '21.25051', k3: '21.3' }
+    - { w: '0.180', h: '0.420', d: '0.0900', c: '0.210', key: '23.19859', k3: '23.2' }
+  stem: |
+    A uniform concrete block is {{w}} m wide and {{h}} m tall. Calculate the largest angle through which it can be tilted about a lower edge without toppling.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The center of mass is at the center of the block, {{c}} m above the base and {{d}} m from the edge.
+
+    The block is about to topple when its center of mass is directly above the edge:
+
+    $$\tan\theta = \frac{ {{d}} }{ {{c}} }, \qquad \theta = {{k3}}°$$
+  verify: |
+    def answers(w, h, **k):
+        t = symbols("t")
+        W, H = Rational(w) / 2, Rational(h) / 2
+        # Horizontal position of the center of mass, relative to the edge, after a turn of t.
+        x = lambda t: float(W * cos(t) - H * sin(t))
+        lo, hi = 0.0, 1.5
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if x(mid) > 0 else (lo, mid)
+        return {"a": N(lo * 180 / pi, 12)}
+
+- id: phys.equilibrium-circular.center-of-mass.most-stable-lamp
+  title: "Which Lamp Is the Most Stable?"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Stability"
+  rating: 1300
+  responseSkills: { reasoning: 1300, reading: 1280 }
+  stem: |
+    Four floor lamps have round bases. The table gives the radius of each base, the height of the center of mass above the floor, and the mass. The center of mass of each lamp is above the center of its base. Which lamp can be tilted through the largest angle without toppling?
+
+    | Lamp | Radius of the base (m) | Height of the center of mass (m) | Mass (kg) |
+    |---|---|---|---|
+    | P | 0.15 | 0.30 | 4.0 |
+    | Q | 0.20 | 0.50 | 9.0 |
+    | R | 0.12 | 0.20 | 3.0 |
+    | S | 0.18 | 0.40 | 12.0 |
+  parts:
+    - id: a
+      options:
+        - { id: p, text: 'P' }
+        - { id: q, text: 'Q' }
+        - { id: r, text: 'R' }
+        - { id: s, text: 'S' }
+      answer: { type: mcq, key: r }
+  solution: |
+    A lamp is about to topple when $\tan\theta = \dfrac{d}{h}$, where $d$ is the radius of the base. Compare this ratio:
+
+    - P: $\dfrac{0.15}{0.30} = 0.50$
+    - Q: $\dfrac{0.20}{0.50} = 0.40$
+    - R: $\dfrac{0.12}{0.20} = 0.60$
+    - S: $\dfrac{0.18}{0.40} = 0.45$
+
+    **R** has the largest ratio, so it can be tilted the furthest. It has the narrowest base, but its center of mass is very low. The mass doesn't matter.
+  verify: |
+    def answers(**k):
+        d = {"p": (15, 30), "q": (20, 50), "r": (12, 20), "s": (18, 40)}
+        return {"a": max(d, key=lambda x: Rational(*d[x]))}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.equilibrium-circular.center-of-mass.balance-point-of-a-map
+  title: "The Balance Point of a Cardboard Map"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Center of mass"
+  rating: 1430
+  responseSkills: { reasoning: 1430, precision: 1410 }
+  stem: |
+    A student has cut the shape of Western Australia out of thick cardboard and wants to balance it on the point of a pencil. A pin, some string and a small weight are available.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Describe how the student can find the center of mass of the cardboard by experiment. Explain why the method works, and suggest a way to check or improve the result.
+      rubric:
+        criteria:
+          - { id: hang, description: "Hangs the cardboard from a pin close to its edge so that it swings freely, and waits until it is at rest", points: 1, dimension: precision }
+          - { id: line, description: "Marks the vertical line down from the pin, using the string with the weight on it", points: 1, dimension: precision }
+          - { id: why, description: "Explains that at rest the center of mass is directly below the pin, because otherwise the weight would turn the cardboard", points: 1, dimension: reasoning }
+          - { id: second, description: "Repeats from a second point and says that the center of mass is where the two lines cross, because it lies on both", points: 1, dimension: reasoning }
+          - { id: check, description: "Suggests a check or improvement, such as a third line that should pass through the same point, points of suspension far apart, or balancing the cardboard there", points: 1, dimension: reasoning }
+  solution: |
+    1. Push the pin through the cardboard close to its edge, and make sure that the cardboard can swing freely. Hang the string, with the weight tied to its end, from the same pin.
+    2. Wait until everything is at rest. Draw the line of the string on the cardboard.
+    3. Hang the cardboard from a different point and draw a second line.
+    4. The center of mass is where the two lines cross.
+
+    **Why it works.** If the center of mass were to one side of the pin, the weight would turn the cardboard around the pin. So the cardboard is at rest only when its center of mass is directly below the pin, on the line of the string. This is true for both positions, so the center of mass lies on both lines, and they cross at only one point.
+
+    **Check.** A third line, from another point, should pass through the same place. If the three lines make a small triangle, its size shows the uncertainty of the result.
+
+- id: phys.equilibrium-circular.center-of-mass.loading-a-truck
+  title: "A Loaded Truck on a Sideways Slope"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Stability"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1400 }
+  requiresCalculator: true
+  variants:
+    - { w: '1.90', a: '0.850', b: '1.60', d: '0.950', A: '48.18', B: '30.70', key: '17.48011', k3: '17.5' }
+    - { w: '2.10', a: '0.950', b: '1.85', d: '1.05', A: '47.86', B: '29.58', key: '18.28457', k3: '18.3' }
+    - { w: '1.75', a: '0.800', b: '1.45', d: '0.8750', A: '47.56', B: '31.11', key: '16.45496', k3: '16.5' }
+  stem: |
+    The wheels of a truck are {{w}} m apart, measured across the truck. When the truck is empty, its center of mass is {{a}} m above the road. When it is loaded, this height is {{b}} m. In both cases, the center of mass is midway between the wheels. Calculate how much smaller the loaded truck's toppling angle on a sideways slope is.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The center of mass is $\dfrac{ {{w}} }{2} = {{d}}$ m from the line of the lower wheels. The truck is about to topple when its center of mass is directly above this line.
+
+    - Empty: $\tan\theta_1 = \dfrac{ {{d}} }{ {{a}} }$, so $\theta_1 = {{A}}°$
+    - Loaded: $\tan\theta_2 = \dfrac{ {{d}} }{ {{b}} }$, so $\theta_2 = {{B}}°$
+
+    The angle is ${{A}}° - {{B}}° = {{k3}}°$ smaller.
+  verify: |
+    def answers(w, a, b, **k):
+        half = Rational(w) / 2
+        # Angle between the vertical and the line from the wheels to the center of mass, from the cosine.
+        angle = lambda h: acos(h / sqrt(h**2 + half**2))
+        return {"a": N((angle(Rational(a)) - angle(Rational(b))) * 180 / pi, 12)}
+
+- id: phys.equilibrium-circular.center-of-mass.rising-from-a-chair
+  title: "Try to Stand Up Without Leaning"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Stability"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    A person sits upright on a chair with both feet flat on the floor in front of the chair. The person can't stand up slowly without either leaning forward or moving the feet back.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why, using the center of mass and the base.
+      rubric:
+        criteria:
+          - { id: sitting, description: "Says that while sitting, the base includes the legs of the chair, and the center of mass is above it", points: 1, dimension: reasoning }
+          - { id: standing, description: "Says that as soon as the person leaves the seat, the base is only the area of (and between) the feet", points: 1, dimension: precision }
+          - { id: outside, description: "Explains that the center of mass, in the body above the seat, is behind the feet, so the vertical line through it passes outside this base and the person falls back", points: 1, dimension: reasoning }
+          - { id: fix, description: "Explains both remedies: leaning moves the center of mass forward over the feet, and moving the feet back moves the base under the center of mass", points: 1, dimension: reasoning }
+  solution: |
+    While the person sits, the chair and the feet hold them up. The **base** stretches from the back legs of the chair to the feet, and the center of mass, which is in the lower body above the seat, is above it.
+
+    When the person starts to leave the seat, only the feet touch the floor. The base is now just the area of the feet and between them. The center of mass is still above the seat, behind the feet. The vertical line through it passes **outside the base**, so the weight turns the person back onto the chair.
+
+    Leaning forward moves the center of mass forward until it is above the feet. Moving the feet back moves the base until it is under the center of mass. In both cases, the vertical line now passes inside the base.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.equilibrium-circular.center-of-mass.slide-or-topple
+  title: "Will It Slide or Topple First?"
+  skills: { primary: phys.equilibrium-circular.center-of-mass, secondary: [phys.motion.inclined-planes] }
+  subsection: "Toppling"
+  rating: 1600
+  responseSkills: { calculation: 1570, reasoning: 1600, synthesis: 1590 }
+  requiresCalculator: true
+  variants:
+    - { w: '0.300', h: '0.800', m: '0.450', A: '20.56', B: '24.23', first: 'top', word: 'topples', other: 'sliding', key: '20.55605', k3: '20.6' }
+    - { w: '0.500', h: '0.900', m: '0.420', A: '29.05', B: '22.78', first: 'sl', word: 'slides', other: 'toppling', key: '22.78241', k3: '22.8' }
+    - { w: '0.250', h: '0.700', m: '0.500', A: '19.65', B: '26.57', first: 'top', word: 'topples', other: 'sliding', key: '19.65382', k3: '19.7' }
+  stem: |
+    A uniform wooden crate is {{h}} m tall, and its base is a square with sides of {{w}} m. It stands on a rough ramp, with one lower edge at right angles to the direction of the slope. The coefficient of static friction is {{m}}. The ramp is slowly made steeper.
+  parts:
+    - id: a
+      prompt: What happens first?
+      rating: 1590
+      options:
+        - { id: sl, text: 'The crate slides' }
+        - { id: top, text: 'The crate topples' }
+      answer: { type: mcq, key: '{{first}}' }
+    - id: b
+      prompt: Calculate the angle of the ramp when this happens.
+      rating: 1600
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    Find the angle at which each would happen, if the other didn't happen first.
+
+    **Toppling.** The center of mass must be directly above the lower edge. It is $\dfrac{ {{w}} }{2}$ m from this edge and $\dfrac{ {{h}} }{2}$ m above the base, so
+
+    $$\tan\theta = \frac{ {{w}} }{ {{h}} }, \qquad \theta = {{A}}°.$$
+
+    **Sliding.** Down the ramp, the component of the weight must equal the maximum static friction:
+
+    $$mg\sin\theta = \mu_s mg\cos\theta$$
+
+    $$\tan\theta = \mu_s = {{m}}, \qquad \theta = {{B}}°$$
+
+    The smaller angle is reached first. So the crate **{{word}}**, at {{k3}}°, before the angle for {{other}} is reached.
+  verify: |
+    def answers(w, h, m, **k):
+        a, b = Rational(w) / Rational(h), Rational(m)
+        return {"a": "top" if a < b else "sl", "b": N(atan(Min(a, b)) * 180 / pi, 12)}
+
+- id: phys.equilibrium-circular.center-of-mass.two-planks-over-an-edge
+  title: "Two Bricks Over the Edge of a Table"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Toppling"
+  rating: 1640
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  requiresCalculator: true
+  variants:
+    - { L: '23.0', a: '11.5', a3: '11.5', q: '5.75', key: '17.25', k3: '17.3' }
+    - { L: '24.0', a: '12.0', a3: '12.0', q: '6.00', key: '18.0', k3: '18.0' }
+    - { L: '19.0', a: '9.50', a3: '9.50', q: '4.75', key: '14.25', k3: '14.3' }
+  stem: |
+    Two identical uniform bricks, each {{L}} cm long, are stacked on a table without glue. The top brick is placed so that it sticks out as far as possible past the end of the lower brick. Then both are moved together, without changing how they are stacked, until they stick out as far as possible past the edge of the table.
+
+    ```diagram
+    view: [-6.2, 4.2, -1.9, 2.6]
+    width: 360
+    alt: A lower brick lies on a table and sticks out a little past the table's edge. An upper brick lies on the lower one and sticks out further in the same direction.
+    draw:
+      - { type: polygon, points: [[-6, -1.6], [0, -1.6], [0, 0], [-6, 0]], fill: true }
+      - { type: text, at: [-3, -0.8], text: '\text{table}' }
+      - { type: polygon, points: [[-3, 0], [1, 0], [1, 1], [-3, 1]], fill: true, color: accent }
+      - { type: polygon, points: [[-1, 1], [3, 1], [3, 2], [-1, 2]], fill: true, color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate how far the top brick sticks out past the end of the lower brick.
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}', sigFigs: 3, unit: cm, anyUnit: true }
+    - id: b
+      prompt: Calculate how far the end of the top brick is from the edge of the table, measured horizontally.
+      rating: 1640
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: cm, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    **(a)** The top brick is about to topple when its center of mass, at its middle, is directly above the end of the lower brick. So it sticks out by half of its length:
+
+    $$\frac{ {{L}} }{2} = {{a3}}\ \text{cm}$$
+
+    **(b)** Now treat the two bricks as **one object**. They have equal masses, so the center of mass of the pair is halfway between their two centers.
+
+    The center of the top brick is above the end of the lower brick. The center of the lower brick is {{a3}} cm back from that end. Halfway between them is $\dfrac{ {{a3}} }{2} = {{q}}$ cm back from the end of the lower brick.
+
+    This point must be directly above the edge of the table, so the lower brick sticks out by {{q}} cm. The end of the top brick is
+
+    $${{q}} + {{a3}} = {{k3}}\ \text{cm}$$
+
+    from the edge.
+  verify: |
+    def answers(L, **k):
+        L = Rational(L)
+        # Edge of the table at 0. The lower brick ends at e, the top brick ends at e + s.
+        e, s = symbols("e s")
+        s0 = solve(s - L / 2, s)[0]
+        centers = (e - L / 2) + (e + s0 - L / 2)
+        e0 = solve(centers, e)[0]
+        return {"a": s0, "b": e0 + s0}
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.equilibrium-circular.center-of-mass.sign-with-one-arm
+  title: "How Long Can the Arm Be?"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Center of mass"
+  rating: 1710
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1690 }
+  requiresCalculator: true
+  variants:
+    - { w: '0.400', h: '2.00', b: '0.250', W: '0.200', A: '0.8000', B: '0.1600', hb: '0.125', key: '1.131371', k3: '1.13' }
+    - { w: '0.300', h: '1.80', b: '0.200', W: '0.150', A: '0.5400', B: '0.08100', hb: '0.100', key: '0.900', k3: '0.900' }
+    - { w: '0.500', h: '2.40', b: '0.300', W: '0.250', A: '1.200', B: '0.3000', hb: '0.150', key: '1.414214', k3: '1.41' }
+  stem: |
+    A sign is cut from one uniform sheet of thick steel. It is an upright rectangle {{w}} m wide and {{h}} m tall, with a horizontal arm {{b}} m thick that sticks out from its right-hand side at the top. The sign stands freely on the lower end of the upright rectangle, on level ground.
+
+    ```diagram
+    view: [-1.6, 4.4, -0.7, 4.9]
+    width: 300
+    alt: An upright rectangle stands on the ground. A horizontal arm of length x sticks out to the right from the top of it.
+    draw:
+      - { type: segment, from: [-1.5, 0], to: [4.3, 0], color: muted }
+      - { type: polygon, points: [[0, 0], [1, 0], [1, 3.4], [3.6, 3.4], [3.6, 4.1], [0, 4.1]], fill: true }
+      - { type: segment, from: [1, 3.4], to: [1, 4.1], dashed: true }
+      - { type: segment, from: [1, 2.9], to: [3.6, 2.9], color: accent }
+      - { type: text, at: [2.3, 2.5], text: 'x' }
+    ```
+
+    When an object is made of two parts with masses $m_1$ and $m_2$, and their centers of mass are at horizontal positions $x_1$ and $x_2$, the center of mass of the whole object is at
+
+    $$\frac{m_1x_1 + m_2x_2}{m_1 + m_2}.$$
+  parts:
+    - id: a
+      prompt: Calculate the greatest length $x$ of the arm for which the sign doesn't topple.
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    With the longest arm, the center of mass of the whole sign is directly above the lower right-hand corner, which is where the sign would turn over. So measure positions from this corner, with right as positive. Then the center of mass is at 0:
+
+    $$m_1x_1 + m_2x_2 = 0$$
+
+    The steel is uniform, so each mass is proportional to its area.
+
+    - *Upright:* area ${{w}} \times {{h}} = {{A}}$ m², with its center at $x_1 = -{{W}}$ m
+    - *Arm:* area ${{b}}x$, with its center at $x_2 = \dfrac{x}{2}$
+
+    $${{A}} \times (-{{W}}) + {{b}}x \times \frac{x}{2} = 0$$
+
+    $$x^2 = \frac{2 \times {{B}} }{ {{b}} }, \qquad x = {{k3}}\ \text{m}$$
+
+    A longer arm moves the center of mass to the right of the corner, outside the base, and the sign topples.
+  verify: |
+    def answers(w, h, b, **k):
+        x = symbols("x", positive=True)
+        w, h, b = map(Rational, (w, h, b))
+        # Positions from the left-hand side this time.
+        com = (w * h * w / 2 + b * x * (w + x / 2)) / (w * h + b * x)
+        return {"a": solve(numer(together(com - w)), x)[0]}
+
+- id: phys.equilibrium-circular.center-of-mass.toy-that-gets-up-again
+  title: "A Toy That Always Gets Up Again"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Stability"
+  rating: 1730
+  responseSkills: { reasoning: 1730, precision: 1700, clarity: 1680 }
+  stem: |
+    The bottom of a toy is half of a ball with a smooth, round surface. The point C is the center of that ball. When the toy is pushed over to one side and released, it rolls back and stands upright again. A second toy looks exactly the same, but it falls over and stays down.
+
+    ```diagram
+    view: [-3, 3, -0.7, 4.7]
+    width: 260
+    alt: The toy stands upright on a round bottom that is half of a ball. The point C is at the center of the ball, level with the top of the round part. The upper part of the toy narrows toward its top.
+    draw:
+      - { type: segment, from: [-2.8, 0], to: [2.8, 0], color: muted }
+      - { type: circle, center: [0, 2], radius: 2 }
+      - { type: polygon, points: [[-2, 2], [2, 2], [0.6, 4.5], [-0.6, 4.5]], fill: true }
+      - { type: point, at: [0, 2], label: 'C' }
+    ```
+  parts:
+    - id: a
+      marks: 5
+      prompt: Work out what must be different about the two toys, and prove it. Consider the point where a tilted toy touches the floor, and where its weight acts.
+      rubric:
+        criteria:
+          - { id: contact, description: "Establishes that the point of contact is always directly below C, because the floor touches the ball and the radius to that point is at right angles to it", points: 1, dimension: reasoning }
+          - { id: below, description: "Shows that if the center of mass is on the toy's axis below C, then when the toy leans to one side, the center of mass is on the other side of the vertical line through the contact point", points: 1, dimension: reasoning }
+          - { id: back, description: "Concludes that the weight then turns the toy back upright", points: 1, dimension: reasoning }
+          - { id: above, description: "Shows that if the center of mass is above C, it moves to the side to which the toy leans, so the weight turns it further over", points: 1, dimension: reasoning }
+          - { id: state, description: "States the difference clearly: the center of mass of the first toy is below C (for example, a heavy weight in its bottom) and that of the second is above C", points: 1, dimension: clarity }
+  solution: |
+    **Where the toy touches the floor.** While the toy leans, it still rests on the round surface. The floor touches the ball there, so the radius from C to the point of contact is at right angles to the floor. So the point of contact P is always **directly below C**, however far the toy leans.
+
+    **Where the weight acts.** The center of mass G is on the axis of the toy, the line through C and the top. Let the toy lean to the right, so the part of the axis above C moves to the right, and the part below C moves to the left.
+
+    - *G below C.* Now G is to the left of the vertical line CP. The weight acts to the left of the point of contact, so it turns the toy back to the left, and the toy **gets up again**.
+    - *G above C.* Now G is to the right of the vertical line CP. The weight acts to the right of the point of contact, so it turns the toy further to the right, and the toy **falls over**.
+
+    So the center of mass of the first toy is **below C**, for example because there is a lump of metal in its bottom. The center of mass of the second toy is above C.
+
+- id: phys.equilibrium-circular.center-of-mass.steadiest-can
+  title: "How Full Is the Steadiest Can?"
+  skills: { primary: phys.equilibrium-circular.center-of-mass }
+  subsection: "Center of mass"
+  rating: 1770
+  responseSkills: { calculation: 1720, reasoning: 1770, synthesis: 1750 }
+  requiresCalculator: true
+  variants:
+    - { M: '48.0', H: '12.0', w: '32.0', c: '6.00', W: '16.0', P: '288', key: '3.00', k3: '3.00' }
+    - { M: '60.0', H: '15.0', w: '25.0', c: '7.50', W: '12.5', P: '450', key: '4.062198', k3: '4.06' }
+    - { M: '90.0', H: '18.0', w: '40.0', c: '9.00', W: '20.0', P: '810', key: '4.50', k3: '4.50' }
+  stem: |
+    An open can has a mass of {{M}} g and is {{H}} cm tall. Its own center of mass is {{c}} cm above the bottom. Each centimeter of water in it has a mass of {{w}} g, so water with a depth of $h$ cm has a mass of ${{w}}h$ grams. The thickness of the bottom can be ignored.
+
+    When an object is made of two parts with masses $m_1$ and $m_2$, and their centers of mass are at heights $y_1$ and $y_2$, the center of mass of the whole object is at a height of
+
+    $$\frac{m_1y_1 + m_2y_2}{m_1 + m_2}.$$
+  parts:
+    - id: a
+      rating: 1690
+      prompt: A little more water is poured into the can. How does this change the height of the center of mass of the can and the water?
+      options:
+        - { id: level, text: 'It falls if the surface of the water is below the center of mass, and rises if the surface is above it' }
+        - { id: up, text: 'It always rises, because the added water is on top of the rest' }
+        - { id: down, text: 'It always falls, because water is heavier than the can' }
+        - { id: half, text: 'It falls until the can is half full, then rises' }
+      answer: { type: mcq, key: level }
+    - id: b
+      prompt: Calculate the depth of water for which the can is the most stable.
+      rating: 1770
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: cm, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** The added water goes on at the surface. Mass that is added below the center of mass pulls it down, and mass that is added above it pulls it up. So the center of mass **falls while the surface is below it, and rises once the surface is above it**.
+
+    **(b)** The base of the can doesn't change, so the can is the most stable when its center of mass is as low as possible. By part (a), this is when the surface of the water is exactly **at** the center of mass. So the height of the center of mass is $h$, the depth of the water.
+
+    The center of mass of the water itself is at a height of $\dfrac{h}{2}$:
+
+    $$\frac{ {{M}} \times {{c}} + {{w}}h \times \frac{h}{2} }{ {{M}} + {{w}}h} = h$$
+
+    $${{P}} + {{W}}h^2 = {{M}}h + {{w}}h^2$$
+
+    $${{W}}h^2 + {{M}}h - {{P}} = 0$$
+
+    The positive solution is $h = {{k3}}$ cm. The same depth comes from finding the minimum of the height of the center of mass with a graph or a derivative.
+  verify: |
+    def answers(M, H, w, **k):
+        h = symbols("h", positive=True)
+        M, H, w = map(Rational, (M, H, w))
+        y = (M * H / 2 + w * h**2 / 2) / (M + w * h)
+        r = [s for s in solve(numer(together(diff(y, h))), h) if s > 0]
+        assert len(r) == 1 and r[0] < H and diff(y, h, 2).subs(h, r[0]) > 0
+        return {"a": "level", "b": N(r[0], 15)}
