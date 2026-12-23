@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:33 UTC
+Claim: 2026-12-23 06:36 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -12,7 +12,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.organic.naming-organic` | 25 | written |
 | `chem.organic.isomers` | 15 | written |
 | `chem.organic.organic-reactions` | 40 | written |
-| `chem.organic.esters` | 10 | todo |
+| `chem.organic.esters` | 13 | written |
 | `chem.organic.organic-properties` | 15 | todo |
 | `chem.organic.empirical-formulas` | 40 | todo |
 | `chem.organic.addition-polymers` | 10 | todo |
