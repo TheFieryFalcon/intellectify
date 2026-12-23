@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 11:42
+Claim: 2026-12-23 11:46
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -34,10 +34,10 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Electromagnetism: section quiz | written |
 | Electromagnetism: Section Challenge | written |
-| Particle accelerators and mass-energy: section quiz | todo |
-| Particle accelerators and mass-energy: Section Challenge | todo |
+| Particle accelerators and mass-energy: section quiz | written |
+| Particle accelerators and mass-energy: Section Challenge | written |
 | Quantum theory and cosmology: section quiz | todo |
-| Quantum theory and cosmology: Section Challenge | todo |
+| Quantum theory and cosmology: Section Challenge | written |
 | Unit 4 quiz | todo |
 
 ## Needs the Owner
@@ -76,3 +76,7 @@ Then, once every skill above is written or skipped:
 - `phys.quantum.cosmology` uses 1 ly = 9.46 × 10¹⁵ m, 1 pc = 3.09 × 10¹⁶ m = 3.26 ly and 1 AU = 1.50 × 10¹¹ m, and gives the Hubble constant in each question. Check them against the current SCSA data booklet.
 - `phys.quantum.cosmology` (`parsec-from-its-definition`, `every-galaxy-sees-the-same`, `could-stars-have-made-it`): the parsec from an angle, a proof that no galaxy is at the center, and an estimate of the helium made by stars. The syllabus names none of them. Decide whether to keep them.
 - Unit 4 skills written on 2026-12-23: `phys.particles.charged-particles` has only 3 questions about speeding up between plates, because `phys.electromagnetism.electric-work` already covers it. Add more if wanted.
+- Electromagnetism Section Challenge (`cheapest-cable`, `three-coils-three-cables`, `speed-in-two-constants`, `no-field-inside-a-pipe`, `ring-that-remembers`, `one-force-two-names`): the least total cost, three-phase power, the field of a charged line, a metal without resistance, and magnetism from relativity, each explained in the question. The syllabus names none of them. Decide whether to keep them.
+- Section Challenges in Unit 4 (`cheapest-cable`, `smallest-spot`, `why-atoms-do-not-collapse`): each finds a smallest value, by a derivative or by algebra. Physics students may not all take Methods. Decide whether this is fair.
+- Particle accelerators Section Challenge (`why-momentum-needs-a-root`, `flash-that-comes-back`, `box-that-moves-itself`): where the momentum formula comes from, radiation that bounces off an electron, and Einstein's box. The syllabus names none of them. Decide whether to keep them.
+- Quantum Section Challenge (`coating-that-hides-a-reflection`, `temperature-of-a-planet`, `missing-element`, `when-photons-work-together`, `why-is-the-night-sky-dark`, `atom-with-a-heavy-electron`, `climbing-photon`): thin films, the T⁴ law, X-ray peaks against Z, two photons for one electron, the dark night sky, a muon in an atom and gravity's effect on light, each explained in the question. The syllabus names none of them. Decide whether to keep them.
