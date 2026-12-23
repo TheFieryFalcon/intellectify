@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:09 UTC
+Claim: 2026-12-23 01:13 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -26,7 +26,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electricity.potential-difference` | 15 | written |
 | `phys.electricity.resistance` | 15 | written |
 | `phys.electricity.electrical-power` | 15 | written |
-| `phys.electricity.circuits` | 40 | todo |
+| `phys.electricity.circuits` | 40 | written |
 
 Then, once every skill above is written or skipped:
 

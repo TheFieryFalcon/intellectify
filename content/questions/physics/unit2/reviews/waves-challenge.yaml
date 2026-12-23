@@ -1,0 +1,535 @@
+# Section Challenge: Waves (2.1). A fixed sequence, green → yellow → red → black (SPEC §8.4).
+
+- id: phys.waves.ch.wave-around-a-stadium
+  title: "A Wave Around a Stadium"
+  pool: challenge
+  skills: { primary: phys.waves.wave-types, secondary: [phys.waves.wave-properties] }
+  subsection: "Transverse waves"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  stem: |
+    The people in a stadium make a wave: each person stands up and sits down again when the wave arrives. In each row, the seats are 0.600 m apart. Each person starts to stand 0.0500 s after the neighbor on the left starts, and takes 1.50 s to stand up and sit down.
+  parts:
+    - id: a
+      prompt: Calculate the speed of the wave.
+      rating: 1550
+      answer: { type: numeric, key: '12.0', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
+    - id: b
+      prompt: Find the number of people in one row who are out of their seats at any moment.
+      rating: 1570
+      answer: { type: numeric, key: '30' }
+    - id: c
+      prompt: The crowd wants a faster wave. Which change makes it faster?
+      rating: 1560
+      options:
+        - { id: two, text: 'Each person watches the person two seats to the left, and reacts to that person just as quickly as before' }
+        - { id: high, text: 'Everyone jumps up instead of only standing' }
+        - { id: quick, text: 'Everyone stands up and sits down in 1.00 s instead of 1.50 s' }
+        - { id: more, text: 'More people take part, in more rows' }
+      answer: { type: mcq, key: two }
+  solution: |
+    **(a)** The wave moves one seat, 0.600 m, in every 0.0500 s:
+
+    $$v = \frac{0.600}{0.0500} = 12.0\ \text{m s}^{-1}$$
+
+    No person moves at this speed, or even in this direction. It is a transverse wave.
+
+    **(b)** The front of the wave passes over $\dfrac{1.50}{0.0500} = 30$ seats before the first of these people sits down again. So **30** people are out of their seats, along $30 \times 0.600 = 18.0$ m.
+
+    **(c)** The speed depends only on the distance between the seats and on the delay from one person to the next. If each person reacts to someone **two seats away** with the same delay, the wave moves 1.20 m in 0.0500 s, which is twice as fast.
+
+    Jumping makes the amplitude larger. A shorter time out of the seat makes the moving part of the wave shorter. Neither changes how soon the next person starts.
+  verify: |
+    def answers(**k):
+        delay, gap = Rational("0.05"), Rational("0.6")
+        start = lambda n: n*delay
+        now = Integer(10)
+        up = [n for n in range(1000) if start(n) < now <= start(n) + Rational(3, 2)]
+        return {"a": gap/delay, "b": len(up), "c": "two"}
+
+- id: phys.waves.ch.bars-on-a-guitar
+  title: "Where Do the Bars on a Guitar Go?"
+  pool: challenge
+  skills: { primary: phys.waves.standing-waves }
+  subsection: "Strings"
+  rating: 1620
+  responseSkills: { calculation: 1600, reasoning: 1620 }
+  requiresCalculator: true
+  stem: |
+    The strings of a guitar are 65.0 cm long. Metal bars cross the neck under them. When a player presses a string down behind a bar, only the part of the string from this bar to the bridge at the far end vibrates. The first bar is the furthest from the bridge. Moving from each bar to the next one multiplies the fundamental frequency by the same number, and so does moving from the whole string to the first bar. The 12th bar doubles the frequency of the whole string. The tension doesn't change.
+  parts:
+    - id: a
+      prompt: Calculate the number by which the frequency is multiplied from one bar to the next.
+      rating: 1590
+      answer: { type: numeric, key: '1.059463', sigFigs: 3 }
+    - id: b
+      prompt: Calculate the distance between the 5th bar and the end of the string at the head of the guitar.
+      rating: 1620
+      answer: { type: numeric, key: '16.30502', sigFigs: 3, unit: cm, anyUnit: true, tolerance: 0.01 }
+    - id: c
+      prompt: How does the distance between neighboring bars change toward the bridge?
+      rating: 1610
+      options:
+        - { id: smaller, text: 'It gets smaller' }
+        - { id: same, text: 'It stays the same' }
+        - { id: larger, text: 'It gets larger' }
+      answer: { type: mcq, key: smaller }
+  solution: |
+    **(a)** Call the number $r$. Twelve equal steps double the frequency, so
+
+    $$r^{12} = 2, \qquad r = 2^{1/12} = 1.0595,$$
+
+    which is 1.06 to 3 significant figures.
+
+    **(b)** The fundamental frequency is $f = \dfrac{v}{2l}$, and the speed $v$ of the waves is fixed by the tension. So the frequency is inversely proportional to the length. At the 5th bar, the frequency is $r^5 = 1.335$ times as high, and the vibrating length is
+
+    $$\frac{65.0}{1.335} = 48.7\ \text{cm}.$$
+
+    The bar is $65.0 - 48.7 = 16.3$ cm from the end at the head.
+
+    **(c)** Each step divides the vibrating length by the same number, so it takes away the same *percentage* of the length, about 5.6%. The length left gets shorter, so the steps **get smaller** toward the bridge.
+  verify: |
+    def answers(**k):
+        r = Integer(2)**Rational(1, 12)
+        bar = [65 - 65/r**n for n in range(13)]
+        gaps = [N(y - x) for x, y in zip(bar, bar[1:])]
+        trend = "smaller" if all(y < x for x, y in zip(gaps, gaps[1:])) else "larger"
+        return {"a": N(r, 15), "b": N(bar[5], 15), "c": trend}
+
+- id: phys.waves.ch.echo-from-a-layer-of-rock
+  title: "A Layer of Rock Nobody Has Seen"
+  pool: challenge
+  skills: { primary: phys.waves.reflection-refraction, secondary: [phys.motion.displacement-velocity] }
+  subsection: "Seismic waves"
+  rating: 1660
+  responseSkills: { calculation: 1640, reasoning: 1660, synthesis: 1650 }
+  requiresCalculator: true
+  stem: |
+    To find oil, engineers set off a small explosion at the surface of flat ground. A sensor on the ground, 800 m away, records two pulses. The first is a P-wave that traveled straight along the surface at $2.00\ \text{km s}^{-1}$. The second arrives 0.200 s later. It traveled at the same speed, but was reflected once by the horizontal top of a layer of hard rock.
+  parts:
+    - id: a
+      prompt: Calculate the depth of the hard rock.
+      rating: 1640
+      answer: { type: numeric, key: '447.2136', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: A second sensor is 1600 m from the explosion. Calculate the time between the two pulses there.
+      rating: 1660
+      answer: { type: numeric, key: '0.1165151', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.015 }
+  solution: |
+    **(a)** The direct pulse takes $\dfrac{800}{2000} = 0.400$ s, so the reflected one takes 0.600 s. Its path is $2000 \times 0.600 = 1200$ m long.
+
+    The angle of reflection equals the angle of incidence, so the path is symmetrical. The wave is reflected below the point halfway between the explosion and the sensor. Each half of the path is 600 m long and covers 400 m along the ground:
+
+    ```diagram
+    view: [-1, 9, -5.4, 1.2]
+    width: 380
+    alt: The path of the reflected wave. It goes down at an angle from the explosion to the top of the hard rock, 400 meters along the ground, and back up to the sensor. Each half is 600 meters long.
+    draw:
+      - { type: segment, from: [-0.8, 0], to: [8.8, 0], color: muted }
+      - { type: segment, from: [-0.8, -4.47], to: [8.8, -4.47], color: muted }
+      - { type: vector, from: [0, 0], to: [4, -4.47] }
+      - { type: vector, from: [4, -4.47], to: [8, 0] }
+      - { type: segment, from: [4, 0], to: [4, -4.47], dashed: true }
+      - { type: text, at: [4.3, -1.6], text: 'h' }
+      - { type: text, at: [2, 0.5], text: '400\ \text{m}' }
+      - { type: text, at: [1, -2.6], text: '600\ \text{m}' }
+      - { type: text, at: [6, 0.5], text: '400\ \text{m}' }
+      - { type: text, at: [7, -2.6], text: '600\ \text{m}' }
+    ```
+
+    $$h = \sqrt{600^2 - 400^2} = 447\ \text{m}$$
+
+    **(b)** Now each half covers 800 m along the ground:
+
+    $$2\sqrt{800^2 + 447.2^2} = 2 \times 916.5 = 1833\ \text{m}$$
+
+    The path is $1833 - 1600 = 233$ m longer than the direct one:
+
+    $$t = \frac{233}{2000} = 0.117\ \text{s}$$
+
+    The further away the sensor is, the closer together the pulses arrive.
+  verify: |
+    def answers(**k):
+        h = symbols("h", positive=True)
+        late = lambda d: (2*sqrt(Rational(d, 2)**2 + h**2) - d)/2000
+        depth = solve(late(800) - Rational(1, 5), h)[0]
+        return {"a": N(depth, 15), "b": N(late(1600).subs(h, depth), 15)}
+
+- id: phys.waves.ch.voice-and-floor
+  title: "When the Floor Takes Part of the Note Away"
+  pool: challenge
+  skills: { primary: phys.waves.standing-waves, secondary: [phys.waves.reflection-refraction] }
+  subsection: "Interference from two speakers"
+  rating: 1720
+  responseSkills: { calculation: 1700, reasoning: 1720, synthesis: 1710 }
+  requiresCalculator: true
+  stem: |
+    A small speaker and a microphone are both 1.50 m above a hard, flat floor, and 4.00 m apart. Sound reaches the microphone directly and also after one reflection from the floor. The reflection doesn't change the phase of the sound. The speed of sound is $340\ \text{m s}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the lowest frequency for which the two sounds arrive completely out of phase.
+      rating: 1700
+      answer: { type: numeric, key: '170', sigFigs: 3, unit: Hz, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: The speaker plays all frequencies from 100 Hz to 2000 Hz, one after the other. Find how many of them arrive completely out of phase.
+      rating: 1720
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **The path difference.** The angles of incidence and reflection are equal, and both devices are at the same height. So the sound is reflected halfway, 2.00 m from each. Each half of the reflected path is
+
+    $$\sqrt{2.00^2 + 1.50^2} = 2.50\ \text{m},$$
+
+    and the whole path is 5.00 m. The direct path is 4.00 m, so the path difference is 1.00 m.
+
+    **(a)** The sounds arrive completely out of phase when the path difference is $\frac{1}{2}\lambda, \frac{3}{2}\lambda, \frac{5}{2}\lambda$ and so on. The lowest frequency has the longest wavelength, so $\frac{1}{2}\lambda = 1.00$ m:
+
+    $$f = \frac{v}{\lambda} = \frac{340}{2.00} = 170\ \text{Hz}$$
+
+    **(b)** The next ones have $\lambda = \frac{2.00}{3}$ m, $\frac{2.00}{5}$ m and so on, so the frequencies are the *odd* multiples of 170 Hz:
+
+    $$170, \quad 510, \quad 850, \quad 1190, \quad 1530, \quad 1870\ \text{Hz}$$
+
+    The next would be 2210 Hz, which is too high. So there are **6** of them. This is why a voice recorded over a bare floor can sound hollow, and why studios have carpets.
+  verify: |
+    def answers(**k):
+        extra = 2*sqrt(Integer(4) + Rational(3, 2)**2) - 4
+        f = symbols("f", positive=True)
+        first = solve(extra*f/340 - Rational(1, 2), f)[0]
+        n = sum(1 for m in range(100) if 100 <= first*(2*m + 1) <= 2000)
+        return {"a": first, "b": n}
+
+- id: phys.waves.ch.low-note-from-short-pipes
+  title: "A Low Note From Two Short Pipes"
+  pool: challenge
+  skills: { primary: phys.waves.standing-waves }
+  subsection: "Superposition"
+  rating: 1740
+  responseSkills: { calculation: 1720, reasoning: 1740 }
+  requiresCalculator: true
+  stem: |
+    The ear hears a sound as a note if the pattern of the sound wave repeats regularly. The number of repeats per second decides how high the note seems. Some small organs use this. In place of one very long pipe for a low note, they play two shorter pipes together, at 64.0 Hz and 96.0 Hz.
+  parts:
+    - id: a
+      prompt: Calculate the number of times per second that the pattern of the two sounds together repeats.
+      rating: 1720
+      answer: { type: numeric, key: '32' }
+    - id: b
+      prompt: Calculate the length of the shortest pipe that could play a note of this frequency by itself. The speed of sound is $340\ \text{m s}^{-1}$.
+      rating: 1710
+      answer: { type: numeric, key: '2.65625', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: Which two pipes together sound like a note of 40 Hz?
+      rating: 1740
+      options:
+        - { id: p1, text: '80 Hz and 120 Hz' }
+        - { id: p2, text: '80 Hz and 160 Hz' }
+        - { id: p3, text: '100 Hz and 140 Hz' }
+        - { id: p4, text: '60 Hz and 90 Hz' }
+      answer: { type: mcq, key: p1 }
+  solution: |
+    **(a)** The pattern repeats after the shortest time in which *both* sounds complete a whole number of oscillations. In a time $t$, they complete $64t$ and $96t$.
+
+    Divide 1 s into 32 equal parts. In $\frac{1}{32}$ s, the first sound completes 2 oscillations and the second completes 3. No shorter time works, because the numbers of oscillations are always in the ratio $2 : 3$, and 2 and 3 have no common factor. So the pattern repeats **32** times per second. This is the largest number that divides both frequencies.
+
+    **(b)** A pipe closed at one end is the shortest for a given note, with a quarter of a wavelength:
+
+    $$l = \frac{\lambda}{4} = \frac{v}{4f} = \frac{340}{4 \times 32.0} = 2.66\ \text{m}$$
+
+    **(c)** Find the largest number that divides both frequencies: 40 for **80 Hz and 120 Hz**, 80 for 80 and 160, 20 for 100 and 140, and 30 for 60 and 90.
+
+    The difference of 100 and 140 is also 40. So the beat frequency would be right there, but the whole pattern repeats only 20 times per second.
+  verify: |
+    def answers(**k):
+        pairs = {"p1": (80, 120), "p2": (80, 160), "p3": (100, 140), "p4": (60, 90)}
+        f = igcd(64, 96)
+        return {"a": f, "b": Rational(340)/(4*f), "c": next(k for k, p in pairs.items() if igcd(*p) == 40)}
+
+- id: phys.waves.ch.direction-of-an-earthquake
+  title: "Which Way Did the Wave Come From?"
+  pool: challenge
+  skills: { primary: phys.waves.reflection-refraction, secondary: [phys.motion.vectors] }
+  subsection: "Seismic waves"
+  rating: 1770
+  responseSkills: { calculation: 1750, reasoning: 1770, synthesis: 1760 }
+  requiresCalculator: true
+  stem: |
+    A seismic wave from a distant earthquake crosses a flat desert at $3.50\ \text{km s}^{-1}$. Its wavefronts there are straight lines. Three stations record it. Station B is 12.0 km due east of station A, and station C is 12.0 km due north of A. The wave reaches B 2.40 s after it reaches A. It reaches C after A too.
+  parts:
+    - id: a
+      prompt: Calculate the angle between the direction in which the wave travels and due east.
+      rating: 1750
+      answer: { type: numeric, key: '45.57300', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the time between the arrival of the wave at A and at C.
+      rating: 1770
+      answer: { type: numeric, key: '2.448490', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** Look at the moment when a wavefront passes through A. It is at right angles to the direction of travel. From this moment to its arrival at B, it moves
+
+    $$3.50 \times 2.40 = 8.40\ \text{km}.$$
+
+    ```diagram
+    view: [-2.5, 8, -2.6, 7]
+    width: 340
+    alt: Station A is at the corner, B is to the east and C is to the north. A dashed wavefront passes through A. The direction of travel points north-east. A line from B meets the wavefront through B at a right angle to the direction of travel, 8.40 kilometers from A along this direction.
+    points: { A: [0, 0], B: [6, 0], C: [0, 6], F: [2.94, 3] }
+    draw:
+      - { type: segment, from: A, to: B, label: '12.0\ \text{km}', side: right }
+      - { type: segment, from: A, to: C }
+      - { type: vector, from: A, to: F }
+      - { type: text, at: [1.15, 2.55], text: '8.40\ \text{km}' }
+      - { type: segment, from: [1.785, -1.75], to: [-1.785, 1.75], dashed: true, color: muted }
+      - { type: segment, from: B, to: F, dashed: true, color: muted }
+      - { type: angle, at: F, from: A, to: B, right: true }
+      - { type: angle, at: A, from: B, to: F, label: '\theta' }
+      - { type: point, at: A, label: '\text{A}', pos: sw }
+      - { type: point, at: B, label: '\text{B}', pos: e }
+      - { type: point, at: C, label: '\text{C}', pos: n }
+    ```
+
+    This distance is one side of a right-angled triangle, and AB is its hypotenuse:
+
+    $$\cos\theta = \frac{8.40}{12.0} = 0.700, \qquad \theta = 45.6^\circ$$
+
+    **(b)** The wave reaches C after A, so it travels toward the north-east, not the south-east. In the same way, the wavefront has to move a distance of $12.0\sin\theta$ from A to C:
+
+    $$12.0 \times \sin 45.57^\circ = 8.57\ \text{km}, \qquad t = \frac{8.57}{3.50} = 2.45\ \text{s}$$
+
+    Two stations alone leave two possible directions. The third one decides between them.
+  verify: |
+    def answers(**k):
+        east = Rational("3.5")*Rational("2.4")/12
+        north = sqrt(1 - east**2)
+        return {"a": N(acos(east)*180/pi, 15), "b": N(12*north/Rational("3.5"), 15)}
+
+- id: phys.waves.ch.up-a-hanging-rope
+  title: "Racing a Hump up a Rope"
+  pool: challenge
+  skills: { primary: phys.waves.wave-types, secondary: [phys.motion.uniform-acceleration] }
+  subsection: "Transverse waves"
+  rating: 1790
+  responseSkills: { calculation: 1740, reasoning: 1790, synthesis: 1780 }
+  requiresCalculator: true
+  stem: |
+    A heavy rope 4.90 m long hangs from a beam, and its lower end is free. The speed of a hump on it depends on the tension, which is larger higher up. At a height $y$ above the lower end, the speed is
+
+    $$v = \sqrt{gy}.$$
+
+    The lower end is flicked sideways, and a hump travels up the rope.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Show that the hump moves up with a constant acceleration, and find it.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: square, description: "Squares the given formula to get v² = gy", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares it with v² = u² + 2as for motion from rest at the lower end, with s = y", points: 1, dimension: synthesis }
+          - { id: value, description: "Concludes that the relationship fits a constant acceleration at every height, with 2a = g, so a = 4.90 m/s² upward", points: 1, dimension: reasoning }
+    - id: b
+      prompt: At the moment when the hump starts, a ball is dropped from the beam. Calculate the height above the lower end of the rope at which they pass each other.
+      rating: 1790
+      answer: { type: numeric, key: '1.633333', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** Square both sides:
+
+    $$v^2 = gy$$
+
+    An object that starts from rest and moves a distance $s = y$ with a constant acceleration $a$ has
+
+    $$v^2 = u^2 + 2as = 2ay.$$
+
+    The hump has $v = 0$ at $y = 0$. The two equations agree at *every* height if $2a = g$. So the hump moves like an object with the constant acceleration
+
+    $$a = \tfrac{1}{2}g = 4.90\ \text{m s}^{-2}, \text{ upward}.$$
+
+    **(b)** After a time $t$, the hump is at a height of $\frac{1}{2} \times 4.90\,t^2 = 2.45t^2$. The ball has fallen $\frac{1}{2} \times 9.80\,t^2 = 4.90t^2$. They pass when these distances add up to the length of the rope:
+
+    $$2.45t^2 + 4.90t^2 = 4.90, \qquad t^2 = 0.6667\ \text{s}^2$$
+
+    $$y = 2.45 \times 0.6667 = 1.63\ \text{m}$$
+
+    The ball always covers twice the distance of the hump, so they pass at a third of the length of the rope.
+  verify: |
+    def answers(**k):
+        t, s = symbols("t s", positive=True)
+        g, L = Rational("9.8"), Rational("4.9")
+        # Time for the hump to reach a height y, from dy/dt = sqrt(g y).
+        y = symbols("y", positive=True)
+        climb = 2*sqrt(y/g)
+        fall = sqrt(2*(L - y)/g)
+        return {"b": solve(climb**2 - fall**2, y)[0]}
+
+- id: phys.waves.ch.carrying-a-bowl-of-soup
+  title: "Why Soup Spills and Coffee Doesn't"
+  pool: challenge
+  skills: { primary: phys.waves.resonance, secondary: [phys.waves.standing-waves] }
+  subsection: "Natural frequency"
+  rating: 1810
+  responseSkills: { calculation: 1780, reasoning: 1810, synthesis: 1800 }
+  requiresCalculator: true
+  stem: |
+    When a cup or a bowl is moved, the liquid can swing from side to side in a standing wave: it rises at one side while it sinks at the other, and the liquid at the walls moves up and down the most. The speed of waves on the surface of a deep liquid depends on their wavelength:
+
+    $$v = \sqrt{\frac{g\lambda}{2\pi}}$$
+
+    Treat the cup and the bowl as if their width were the same everywhere.
+  parts:
+    - id: a
+      prompt: Calculate the lowest natural frequency of coffee in a cup 8.00 cm wide.
+      rating: 1780
+      answer: { type: numeric, key: '3.122217', sigFigs: 3, unit: Hz, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: A waiter takes 1.80 steps every second, and each step gives the liquid one push. Calculate the width of the bowl of soup that is most likely to spill.
+      rating: 1810
+      answer: { type: numeric, key: '24.06973', sigFigs: 3, unit: cm, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **The standing wave.** The liquid moves most at the two walls, so there is an antinode at each wall. One wall is up while the other is down, so there is one node between them, in the middle. From antinode to antinode is half a wavelength, so $\lambda = 2w$ for a width $w$.
+
+    **(a)** Here $\lambda = 0.160$ m:
+
+    $$v = \sqrt{\frac{9.80 \times 0.160}{2\pi}} = 0.4996\ \text{m s}^{-1}, \qquad f = \frac{v}{\lambda} = \frac{0.4996}{0.160} = 3.12\ \text{Hz}$$
+
+    **(b)** The soup spills most easily at resonance, when its natural frequency is 1.80 Hz. Write the frequency in terms of the wavelength:
+
+    $$f = \frac{v}{\lambda} = \sqrt{\frac{g}{2\pi\lambda}}, \qquad \lambda = \frac{g}{2\pi f^2} = \frac{9.80}{2\pi \times 1.80^2} = 0.4814\ \text{m}$$
+
+    The width is half of this, $0.2407$ m, or **24.1 cm**.
+
+    This is about the size of a soup bowl. The coffee in a narrow cup has a much higher natural frequency than the steps, so it swings less.
+  verify: |
+    def answers(**k):
+        w = symbols("w", positive=True)
+        g = Rational("9.8")
+        f = lambda width: sqrt(g*2*width/(2*pi))/(2*width)
+        return {"a": N(f(Rational("0.08")), 15), "b": N(100*solve(f(w)**2 - Rational("1.8")**2, w)[0], 15)}
+
+- id: phys.waves.ch.when-did-it-start
+  title: "The Moment an Earthquake Began"
+  pool: challenge
+  skills: { primary: phys.waves.reflection-refraction, secondary: [phys.motion.motion-graphs] }
+  subsection: "Seismic waves"
+  rating: 1870
+  responseSkills: { calculation: 1830, reasoning: 1870, clarity: 1820, synthesis: 1860 }
+  requiresCalculator: true
+  stem: |
+    Three seismic stations record the same earthquake. Nobody knows where it happened, how far away the stations were or how fast the waves traveled. The rock is the same everywhere, so the P-waves have one constant speed $v_P$ and the S-waves another, $v_S$. All times are in seconds after 14:00:00.
+
+    | Station | P-wave arrives, $t_P$ | S-wave arrives, $t_S$ |
+    |---|---|---|
+    | 1 | 146.0 | 158.0 |
+    | 2 | 158.0 | 179.0 |
+    | 3 | 174.0 | 207.0 |
+  parts:
+    - id: a
+      marks: 4
+      prompt: The earthquake began at the time $t_0$. Prove that a graph of $t_S - t_P$ against $t_P$ is a straight line for all stations, and explain how to read $t_0$ from it.
+      rating: 1870
+      rubric:
+        criteria:
+          - { id: times, description: "Writes the two travel times for a station at a distance d: t_P − t₀ = d/v_P and t_S − t₀ = d/v_S", points: 1, dimension: reasoning }
+          - { id: remove, description: "Eliminates the unknown distance, for example d = v_P(t_P − t₀)", points: 1, dimension: synthesis }
+          - { id: line, description: "Reaches t_S − t_P = (v_P/v_S − 1)(t_P − t₀) and says that this is a straight line in t_P, because the bracket with the speeds is constant", points: 1, dimension: reasoning }
+          - { id: zero, description: "Explains that t_S − t_P = 0 at t_P = t₀, so t₀ is where the line meets the horizontal axis", points: 1, dimension: clarity }
+    - id: b
+      prompt: Find $t_0$, in seconds after 14:00:00.
+      rating: 1840
+      answer: { type: numeric, key: '130', sigFigs: 3, tolerance: 0.004 }
+    - id: c
+      prompt: Find the ratio $\dfrac{v_P}{v_S}$.
+      rating: 1850
+      answer: { type: numeric, key: '1.75', sigFigs: 3, tolerance: 0.006 }
+  solution: |
+    **(a)** Let a station be at a distance $d$ from the earthquake. The travel times are
+
+    $$t_P - t_0 = \frac{d}{v_P} \qquad \text{and} \qquad t_S - t_0 = \frac{d}{v_S}.$$
+
+    The distance is unknown, so remove it. The first equation gives $d = v_P(t_P - t_0)$, and the second becomes
+
+    $$t_S - t_0 = \frac{v_P}{v_S}(t_P - t_0).$$
+
+    Subtract $t_P - t_0$ from both sides:
+
+    $$t_S - t_P = \left(\frac{v_P}{v_S} - 1\right)(t_P - t_0)$$
+
+    The first bracket is the same number for every station. So the graph of $t_S - t_P$ against $t_P$ is a **straight line** with this number as its gradient.
+
+    On this line, $t_S - t_P = 0$ when $t_P = t_0$. So $t_0$ is the time at which the line **meets the horizontal axis**. This makes sense: at the place of the earthquake itself, both waves arrive at once, at the moment when it begins.
+
+    **(b)** The differences are 12.0, 21.0 and 33.0 s. The gradient is
+
+    $$\frac{21.0 - 12.0}{158.0 - 146.0} = 0.750, \qquad \frac{33.0 - 21.0}{174.0 - 158.0} = 0.750,$$
+
+    so the three points are on one line, as expected. From the first station back to the axis:
+
+    $$12.0 = 0.750(146.0 - t_0), \qquad t_0 = 146.0 - 16.0 = 130.0\ \text{s}$$
+
+    The earthquake began at 14:02:10.
+
+    **(c)** The gradient is $\dfrac{v_P}{v_S} - 1$, so $\dfrac{v_P}{v_S} = 1.75$.
+  verify: |
+    def answers(**k):
+        t0, r = symbols("t0 r")
+        data = [(146, 158), (158, 179), (174, 207)]
+        sol = [s for s in solve([(s - t0) - r*(p - t0) for p, s in data[:2]], [t0, r], dict=True)]
+        good = [s for s in sol if simplify((207 - s[t0]) - s[r]*(174 - s[t0])) == 0]
+        return {"b": good[0][t0], "c": good[0][r]}
+
+- id: phys.waves.ch.faster-than-its-own-sound
+  title: "Faster Than Its Own Sound"
+  pool: challenge
+  skills: { primary: phys.waves.wave-properties, secondary: [phys.motion.displacement-velocity, phys.motion.vectors] }
+  subsection: "The wave equation"
+  rating: 1920
+  responseSkills: { calculation: 1870, reasoning: 1920, synthesis: 1910 }
+  requiresCalculator: true
+  stem: |
+    A jet flies in a straight line at a constant height of 5.00 km and a constant speed of $510\ \text{m s}^{-1}$. It passes directly over an observer on the ground. Sound travels at $340\ \text{m s}^{-1}$ at every height. The jet makes sound all the time, but the observer hears nothing until some time after it has passed overhead.
+  parts:
+    - id: a
+      prompt: Calculate the horizontal distance from the observer to the jet at the moment when it made the sound that the observer hears first.
+      rating: 1900
+      answer: { type: numeric, key: '4472.136', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.015 }
+    - id: b
+      prompt: Calculate the time between the moment when the jet is directly overhead and the moment when the observer first hears it.
+      rating: 1890
+      answer: { type: numeric, key: '10.96112', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.008 }
+    - id: c
+      prompt: Just after this first moment, what does the observer hear?
+      rating: 1920
+      options:
+        - { id: both, text: 'Sound from two places on the path at once, one further away than the place in part (a) and one closer to overhead' }
+        - { id: later, text: 'Only sound that the jet made after it passed the place in part (a)' }
+        - { id: earlier, text: 'Only sound that the jet made before it reached the place in part (a)' }
+        - { id: silence, text: 'Nothing, because the jet has already gone' }
+      answer: { type: mcq, key: both }
+  solution: |
+    **When does each sound arrive?** Let $t = 0$ be the moment when the jet is overhead. When it is still a horizontal distance $x$ away from this point, the time is $-\dfrac{x}{510}$. The sound it makes there travels $\sqrt{x^2 + 5000^2}$ meters to the observer and arrives at
+
+    $$t = \frac{\sqrt{x^2 + 5000^2}}{340} - \frac{x}{510}.$$
+
+    A sound made far away starts early but has a long way to go. A sound made overhead has the shortest way but starts late. The first sound to arrive is the one for which $t$ is least.
+
+    **(a)** Graph $t$ against $x$ on a calculator. The lowest point is at $x = 4.47 \times 10^3$ m, before the jet is overhead.
+
+    Without a calculator: suppose that the jet moves on by a very short distance $s$ from the place where it makes the first sound. The time it needs is $\dfrac{s}{510}$. If the angle between its path and the line to the observer is $\alpha$, the sound's path becomes shorter by $s\cos\alpha$, which saves $\dfrac{s\cos\alpha}{340}$. At the place where $t$ is least, these two are equal:
+
+    $$\cos\alpha = \frac{340}{510} = \frac{2}{3}, \qquad \alpha = 48.2^\circ, \qquad x = \frac{5000}{\tan 48.2^\circ} = 4.47 \times 10^3\ \text{m}$$
+
+    **(b)**
+
+    $$t = \frac{\sqrt{4472^2 + 5000^2}}{340} - \frac{4472}{510} = 19.73 - 8.77 = 11.0\ \text{s}$$
+
+    By then the jet is already $510 \times 10.96 = 5.59 \times 10^3$ m past the observer.
+
+    **(c)** The graph of $t$ against $x$ goes down to its lowest point and up again. So every later arrival time belongs to **two** values of $x$, one on each side of the place in part (a). The observer hears sound from both at once. The sound from the further place was made *earlier*, so while the jet flies on, this sound plays backward.
+
+    Around the lowest point, the graph is almost flat. Sound from a long piece of the path arrives at nearly the same time, and this makes the loud bang.
+  verify: |
+    def answers(**k):
+        x = symbols("x", positive=True)
+        t = sqrt(x**2 + 5000**2)/340 - x/510
+        first = solve(diff(t, x), x)[0]
+        later = [s for s in solve(t - (t.subs(x, first) + Rational(1, 10)), x)]
+        return {"a": N(first, 15), "b": N(t.subs(x, first), 15), "c": "both" if len([s for s in later if N(s) > 0]) == 2 else "later"}
