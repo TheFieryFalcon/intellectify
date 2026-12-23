@@ -28,15 +28,15 @@ terms:
 After one half-life, half of the nuclei are left. In the next half-life, half of *those* decay, so a quarter are left. Then an eighth, and so on.
 
 ```diagram
-view: [-0.5, 5.6, -13, 112]
-width: 340
-axes: { x: '\text{number of half-lives}', y: '\text{nuclei left (\%)}', ticks: [1, 25] }
+view: [-1.1, 5.6, -1, 11.2]
+width: 250
+axes: { x: '\text{number of half-lives}', y: '\text{nuclei left}\ (\times 10\%)', ticks: [1, 1] }
 alt: A decay curve that starts at 100 percent and passes through 50 percent after one half-life, 25 after two and 12.5 after three.
 draw:
-  - { type: function, fn: '100*e^(-0.693147*x)', domain: [0, 5.3] }
-  - { type: point, at: [1, 50] }
-  - { type: point, at: [2, 25] }
-  - { type: point, at: [3, 12.5] }
+  - { type: function, fn: '10*e^(-0.693147*x)', domain: [0, 5.3] }
+  - { type: point, at: [1, 5] }
+  - { type: point, at: [2, 2.5] }
+  - { type: point, at: [3, 1.25] }
 ```
 
 **The formula.** Start with $N_0$ nuclei. After $n$ half-lives, the number has been halved $n$ times:

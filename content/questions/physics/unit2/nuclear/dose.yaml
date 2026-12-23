@@ -1,0 +1,515 @@
+# Absorbed dose, quality factor, dose equivalent and risk (2.2.9).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.nuclear.dose.energy-per-kilogram
+  title: "Energy Delivered to Each Kilogram"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Absorbed dose"
+  rating: 1110
+  responseSkills: { calculation: 1100 }
+  requiresCalculator: true
+  variants:
+    - { o: 'liver', m: '1.60', e: '0.0480', key: '0.0300' }
+    - { o: 'leg', m: '9.50', e: '0.114', key: '0.0120' }
+    - { o: 'brain', m: '1.40', e: '0.0315', key: '0.0225' }
+  stem: |
+    During an X-ray treatment, a {{o}} of mass {{m}} kg absorbs {{e}} J of energy. Calculate the absorbed dose.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Gy, anyUnit: true }
+  solution: |
+    $$\text{absorbed dose} = \frac{E}{m} = \frac{ {{e}} }{ {{m}} } = {{key}}\ \text{Gy}$$
+  verify: |
+    def answers(e, m, **k):
+        d = symbols("d")
+        return {"a": solve(d * Rational(m) - Rational(e), d)[0]}
+
+- id: phys.nuclear.dose.allow-for-the-kind
+  title: "Allowing for the Kind of Radiation"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Dose equivalent"
+  rating: 1140
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { x: 'alpha particles', d: '0.350', q: 20, key: '7.00' }
+    - { x: 'beta particles', d: '4.20', q: 1, key: '4.20' }
+    - { x: 'fast neutrons, with a quality factor of 10', y: 'fast neutrons', d: '0.260', q: 10, key: '2.60' }
+  stem: |
+    A tissue receives an absorbed dose of {{d}} mGy from {{x}}. Calculate the dose equivalent.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mSv, anyUnit: true }
+  solution: |
+    The quality factor is {{q}}.
+
+    $$\text{dose equivalent} = {{d}} \times {{q}} = {{key}}\ \text{mSv}$$
+  verify: |
+    def answers(d, q, **k):
+        return {"a": Rational(d) * q}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.nuclear.dose.speck-in-the-lung
+  title: "A Speck of Dust in the Lungs"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Dose equivalent"
+  rating: 1280
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { m: 950, e: '3.80 \times 10^{-5}', E: '3.80e-5', d: '4.00 \times 10^{-5}', key: '8\times 10^{-4}', r: '8.00 \times 10^{-4}' }
+    - { m: 1100, e: '6.05 \times 10^{-5}', E: '6.05e-5', d: '5.50 \times 10^{-5}', key: '1.1\times 10^{-3}', r: '1.10 \times 10^{-3}' }
+    - { m: 800, e: '1.96 \times 10^{-5}', E: '1.96e-5', d: '2.45 \times 10^{-5}', key: '4.9\times 10^{-4}', r: '4.90 \times 10^{-4}' }
+  stem: |
+    Dust that gives out alpha particles is breathed in. Over a year, it delivers ${{e}}$ J to the lungs, which have a mass of {{m}} g. Calculate the dose equivalent for the lungs.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Sv, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The mass is $\dfrac{ {{m}} }{1000}$ kg.
+
+    $$\text{absorbed dose} = \frac{E}{m} = \frac{ {{e}} }{ {{m}} \times 10^{-3} } = {{d}}\ \text{Gy}$$
+
+    The quality factor of alpha particles is 20:
+
+    $$\text{dose equivalent} = {{d}} \times 20 = {{r}}\ \text{Sv}$$
+  verify: |
+    def answers(m, E, **k):
+        a, b = E.split("e")
+        return {"a": Rational(a) * Rational(10)**int(b) / Rational(m, 1000) * 20}
+
+- id: phys.nuclear.dose.most-harmful-of-four
+  title: "Which Exposure Does the Most Harm?"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Dose equivalent"
+  rating: 1270
+  responseSkills: { calculation: 1260, reasoning: 1270 }
+  stem: |
+    Four identical samples of tissue receive these absorbed doses. Which sample is harmed the most?
+  parts:
+    - id: a
+      options:
+        - { id: gamma, text: '30 mGy of gamma rays' }
+        - { id: alpha, text: '2 mGy of alpha particles' }
+        - { id: beta, text: '25 mGy of beta particles' }
+        - { id: slow, text: '9 mGy of slow neutrons, with a quality factor of 3' }
+      answer: { type: mcq, key: alpha }
+  solution: |
+    Compare the dose equivalents.
+
+    - Gamma rays: $30 \times 1 = 30$ mSv
+    - Alpha particles: $2 \times 20 = 40$ mSv
+    - Beta particles: $25 \times 1 = 25$ mSv
+    - Slow neutrons: $9 \times 3 = 27$ mSv
+
+    The **alpha particles** do the most harm, although they deliver the least energy.
+  verify: |
+    def answers(**k):
+        h = {"gamma": 30*1, "alpha": 2*20, "beta": 25*1, "slow": 9*3}
+        return {"a": max(h, key=h.get)}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.nuclear.dose.hours-in-the-air
+  title: "How Many Hours Can a Pilot Fly?"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Comparing risks"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  requiresCalculator: true
+  variants:
+    - { r: '5.20', l: '6.00', b: '1.70', key: '826.9231', d: '4.30', s: '827' }
+    - { r: '4.40', l: '5.00', b: '1.50', key: '795.4545', d: '3.50', s: '795' }
+    - { r: '6.50', l: '7.50', b: '1.90', key: '861.5385', d: '5.60', s: '862' }
+  stem: |
+    High above the ground, radiation from space gives a dose equivalent of {{r}} µSv per hour. An airline wants the total for each pilot, including {{b}} mSv from the background on the ground, to stay within {{l}} mSv in a year. Calculate the largest number of hours that a pilot can fly in a year.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.003 }
+  solution: |
+    The dose equivalent allowed from flying is ${{l}} - {{b}} = {{d}}$ mSv, which is ${{d}} \times 10^3$ µSv.
+
+    $$\frac{ {{d}} \times 10^3 }{ {{r}} } = {{s}}\ \text{hours}$$
+  verify: |
+    def answers(r, l, b, **k):
+        h = symbols("h")
+        return {"a": solve(h*Rational(r)*Rational(10)**-6 - (Rational(l) - Rational(b))*Rational(10)**-3, h)[0]}
+
+- id: phys.nuclear.dose.two-kinds-at-once
+  title: "Neutrons and Gamma Rays Together"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Dose equivalent"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1420 }
+  requiresCalculator: true
+  variants:
+    - { e: '0.228', m: '76.0', t: '3.00', n: '0.120', g: '2.88', h: '1.20', key: '4.08' }
+    - { e: '0.0744', m: '62.0', t: '1.20', n: '0.260', g: '0.940', h: '2.60', key: '3.54' }
+    - { e: '0.213', m: '85.2', t: '2.50', n: '0.350', g: '2.15', h: '3.50', key: '5.65' }
+  stem: |
+    Next to a nuclear reactor, the body of a worker of mass {{m}} kg absorbs {{e}} J in total from gamma rays and fast neutrons. The absorbed dose from the neutrons alone is {{n}} mGy. Fast neutrons have a quality factor of 10. Calculate the total dose equivalent.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mSv, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The total absorbed dose is
+
+    $$\frac{ {{e}} }{ {{m}} } = {{t}} \times 10^{-3}\ \text{Gy} = {{t}}\ \text{mGy},$$
+
+    so the gamma rays give ${{t}} - {{n}} = {{g}}$ mGy. Multiply each part by its quality factor, and add:
+
+    $${{g}} \times 1 + {{n}} \times 10 = {{g}} + {{h}} = {{key}}\ \text{mSv}$$
+  verify: |
+    def answers(e, m, n, **k):
+        total = Rational(e) / Rational(m) * 1000
+        return {"a": (total - Rational(n)) * 1 + Rational(n) * 10}
+
+- id: phys.nuclear.dose.radon-for-a-day
+  title: "A Day in a House With Radon"
+  skills: { primary: phys.nuclear.dose, secondary: [phys.nuclear.half-life] }
+  subsection: "Absorbed dose"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1460, synthesis: 1450 }
+  requiresCalculator: true
+  variants:
+    - { a: '45.0', m: '1.10', t: '24.0', n: '3.888 \times 10^6', e: '3.415 \times 10^{-6}', d: '3.105 \times 10^{-6}', key: '6.209494\times 10^{-5}', r: '6.21 \times 10^{-5}' }
+    - { a: '120', m: '0.950', t: '8.00', n: '3.456 \times 10^6', e: '3.036 \times 10^{-6}', d: '3.196 \times 10^{-6}', key: '6.391053\times 10^{-5}', r: '6.39 \times 10^{-5}' }
+    - { a: '75.0', m: '1.25', t: '16.0', n: '4.320 \times 10^6', e: '3.795 \times 10^{-6}', d: '3.036 \times 10^{-6}', key: '6.071501\times 10^{-5}', r: '6.07 \times 10^{-5}' }
+  stem: |
+    The radon in a person's lungs has a constant activity of {{a}} Bq for {{t}} h. Each decay gives out an alpha particle with an energy of 5.49 MeV, which is absorbed in the lungs. Their mass is {{m}} kg. Calculate the dose equivalent for the lungs.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: Sv, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The number of decays is ${{a}} \times {{t}} \times 3600 = {{n}}$.
+
+    Each gives $5.49 \times 10^6 \times 1.60 \times 10^{-19} = 8.784 \times 10^{-13}$ J, so the energy absorbed is ${{e}}$ J.
+
+    $$\text{absorbed dose} = \frac{ {{e}} }{ {{m}} } = {{d}}\ \text{Gy}$$
+
+    $$\text{dose equivalent} = {{d}} \times 20 = {{r}}\ \text{Sv}$$
+  verify: |
+    def answers(a, m, t, **k):
+        one = Rational("5.49") * 10**6 * Rational(16, 10) * Rational(10)**-19
+        return {"a": Rational(a) * Rational(t) * 3600 * one / Rational(m) * 20}
+
+- id: phys.nuclear.dose.gray-against-gray
+  title: "One Gray Isn't Always One Gray"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Dose equivalent"
+  rating: 1460
+  responseSkills: { reasoning: 1460, precision: 1450 }
+  stem: |
+    Two people each receive an absorbed dose of 5 mGy in the lungs. For one, it comes from gamma rays, and for the other, from alpha particles of dust that was breathed in.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Compare the risks for the two people, with values. Explain in terms of ionization why they differ, although the lungs absorb the same energy in each kilogram.
+      rubric:
+        criteria:
+          - { id: values, description: "Finds dose equivalents of 5 mSv (gamma) and 100 mSv (alpha, quality factor 20)", points: 1, dimension: precision }
+          - { id: compare, description: "Concludes that the risk from the alpha particles is about 20 times as high", points: 1, dimension: reasoning }
+          - { id: dense, description: "Says that an alpha particle produces its ionizations very close together, in only a few cells, but gamma rays spread theirs over many cells", points: 1, dimension: reasoning }
+          - { id: repair, description: "Links this to damage: several breaks close together in a DNA molecule are hard for the cell to repair", points: 1, dimension: reasoning }
+  solution: |
+    **Values.** The dose equivalents are
+
+    - gamma rays: $5 \times 1 = 5$ mSv
+    - alpha particles: $5 \times 20 = 100$ mSv.
+
+    So the risk is about 20 times as high for the person who breathed in the dust.
+
+    **Reason.** The absorbed dose shows only how much energy each kilogram receives, so the number of ionizations is about the same. What differs is where they are. An alpha particle stops within a very short distance and ionizes atoms **very close together**. It often breaks a DNA molecule in several places at once, which a cell can hardly repair. Gamma rays spread their ionizations over **many cells**. Most of these have only a single break, which can usually be repaired.
+
+- id: phys.nuclear.dose.is-the-scan-worth-it
+  title: "Is the Scan Worth the Risk?"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Comparing risks"
+  rating: 1450
+  responseSkills: { reasoning: 1450, reading: 1430, clarity: 1430 }
+  stem: |
+    A patient with strong pains in the abdomen is advised to have a CT scan, with a dose equivalent of 8.0 mSv. The patient refuses, because "radiation causes cancer". The table gives some data.
+
+    | Fact | Value |
+    |---|---|
+    | Background radiation in one year | 1.7 mSv |
+    | Extra chance of a fatal cancer for each sievert | 5% |
+    | Chance of a fatal cancer without any scan | about 25% |
+  parts:
+    - id: a
+      marks: 4
+      prompt: Use the data to help the patient decide.
+      rubric:
+        criteria:
+          - { id: background, description: "Compares the dose with the background: about 4.7 years' worth", points: 1, dimension: reading }
+          - { id: chance, description: "Finds the extra chance: 0.0080 × 5% = 0.04%, or about 1 in 2500", points: 1, dimension: reading }
+          - { id: relative, description: "Compares this with the 25% that applies anyway, so the change is very small, though not zero", points: 1, dimension: reasoning }
+          - { id: benefit, description: "Weighs it clearly against the benefit: the scan may find an illness that is much more dangerous now", points: 1, dimension: clarity }
+  solution: |
+    The patient is right that the scan carries a risk, but the numbers show how small it is.
+
+    - **Compared with the background.** The scan gives as much as $\dfrac{8.0}{1.7} \approx 4.7$ years of background radiation.
+    - **Extra chance of cancer.** At 5% for each sievert, 0.0080 Sv adds $0.0080 \times 5\% = 0.04\%$, which is about 1 in 2500.
+    - **Compared with the usual chance.** It is about 25% without the scan and 25.04% with it.
+
+    Strong pains can be a sign of a serious illness, such as a burst appendix, which can kill within days if it isn't treated. The benefit of finding the cause is much larger than this very small extra risk. So there is a good reason to have the scan. It would be different for a scan without any medical reason, because then there would be a risk but no benefit.
+
+- id: phys.nuclear.dose.deadly-but-cool
+  title: "Too Little Heat to Explain the Harm"
+  skills: { primary: phys.nuclear.dose, secondary: [phys.energy.heat-capacity] }
+  subsection: "Absorbed dose"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1480, synthesis: 1470 }
+  requiresCalculator: true
+  stem: |
+    An absorbed dose of 5.00 Gy of gamma rays, received by the whole body in a short time, is usually deadly without treatment. The body has a specific heat capacity of $3.50 \times 10^3\ \text{J kg}^{-1}\,\text{K}^{-1}$.
+  parts:
+    - id: a
+      prompt: Calculate the rise in the temperature of the body, if all of this energy becomes heat.
+      rating: 1450
+      answer: { type: numeric, key: '1.428571\times 10^{-3}', sigFigs: 3, unit: K, tolerance: 0.004 }
+    - id: b
+      prompt: What does this result show?
+      rating: 1480
+      options:
+        - { id: ionize, text: 'The harm comes from ionization, which breaks important molecules, and not from heating' }
+        - { id: hot, text: 'The harm comes from heating, because living cells cannot survive any rise in temperature' }
+        - { id: mass, text: 'A person with a larger mass would be heated more by the same absorbed dose' }
+        - { id: wrong, text: 'Gamma rays pass through the body without delivering any energy' }
+      answer: { type: mcq, key: ionize }
+  solution: |
+    **(a)** Each kilogram absorbs 5.00 J. From $Q = mc\Delta T$, for 1 kg:
+
+    $$\Delta T = \frac{5.00}{3.50 \times 10^3} = 1.43 \times 10^{-3}\ \text{K}$$
+
+    **(b)** This is far less than the change when a person drinks a cup of tea, so heating can't be the cause. The gamma rays **ionize** atoms. The energy needed for this is small, but a few broken bonds in the DNA of a cell can stop it from dividing. The rise in temperature depends only on the energy for each kilogram, so the mass of the person doesn't matter.
+  verify: |
+    def answers(**k):
+        T = symbols("T")
+        return {"a": solve(3500*T - 5, T)[0], "b": "ionize"}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.nuclear.dose.lead-for-the-shift
+  title: "How Thick Should the Lead Be?"
+  skills: { primary: phys.nuclear.dose, secondary: [phys.nuclear.radiation-properties] }
+  subsection: "Comparing risks"
+  rating: 1570
+  responseSkills: { calculation: 1560, reasoning: 1570, synthesis: 1560 }
+  requiresCalculator: true
+  stem: |
+    At a technician's desk, a gamma source gives a dose equivalent of 2.40 mSv per hour. The technician sits there for 6.00 hours a day on 230 days a year, and must receive no more than 5.00 mSv a year from the source. Every 1.20 cm of lead halves the dose.
+  parts:
+    - id: a
+      prompt: Calculate the smallest thickness of lead that is needed between the source and the desk.
+      answer: { type: numeric, key: '11.24587', sigFigs: 3, unit: cm, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Without lead, the dose equivalent in a year would be
+
+    $$2.40 \times 6.00 \times 230 = 3312\ \text{mSv}.$$
+
+    The fraction that may get through is $\dfrac{5.00}{3312} = 1.510 \times 10^{-3}$. With $n$ halving layers:
+
+    $$\left(\tfrac{1}{2}\right)^n = 1.510 \times 10^{-3} \quad\Rightarrow\quad n = 9.372$$
+
+    The lead has to be $9.372 \times 1.20 = 11.2$ cm thick.
+  verify: |
+    def answers(**k):
+        year = Rational(24, 10) * 6 * 230
+        return {"a": N(Rational(12, 10) * log(year/5)/log(2), 15)}
+
+- id: phys.nuclear.dose.beam-against-a-tumor
+  title: "Thirty Days of Treatment"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Absorbed dose"
+  rating: 1580
+  responseSkills: { calculation: 1570, reasoning: 1570 }
+  requiresCalculator: true
+  stem: |
+    A tumor of mass 0.120 kg must receive a total absorbed dose of 60.0 Gy in 30 equal treatments, one on each day. A machine sends $1.60 \times 10^{10}$ gamma rays into the tumor every second, each with an energy of 1.25 MeV. The tumor absorbs 25.0% of their energy.
+  parts:
+    - id: a
+      prompt: Calculate the energy that the tumor has to absorb in one treatment.
+      rating: 1480
+      answer: { type: numeric, key: '0.24', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the time for one treatment.
+      rating: 1580
+      answer: { type: numeric, key: '300', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** Each treatment gives $\dfrac{60.0}{30} = 2.00$ Gy.
+
+    $$E = \text{absorbed dose} \times m = 2.00 \times 0.120 = 0.240\ \text{J}$$
+
+    **(b)** One gamma ray has an energy of $1.25 \times 10^6 \times 1.60 \times 10^{-19} = 2.00 \times 10^{-13}$ J. In each second, the tumor absorbs
+
+    $$0.250 \times 1.60 \times 10^{10} \times 2.00 \times 10^{-13} = 8.00 \times 10^{-4}\ \text{J}.$$
+
+    $$t = \frac{0.240}{8.00 \times 10^{-4}} = 300\ \text{s} = 5.00\ \text{min}$$
+
+    The dose is spread over 30 days so that healthy cells around the tumor have time to repair the damage.
+  verify: |
+    def answers(**k):
+        e = Rational(60, 30) * Rational(12, 100)
+        power = Rational(1, 4) * Rational(16, 10) * 10**10 * Rational(125, 100) * 10**6 * Rational(16, 10) * Rational(10)**-19
+        return {"a": e, "b": e / power}
+
+- id: phys.nuclear.dose.child-in-the-scanner
+  title: "The Same Machine for a Child"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Comparing risks"
+  rating: 1570
+  responseSkills: { reasoning: 1570, calculation: 1530, clarity: 1540 }
+  stem: |
+    An X-ray scanner is set for adults. In a scan of the chest, an adult's chest of mass 20 kg absorbs 0.16 J. With the same setting, a child's chest of mass 5 kg absorbs 0.075 J. A nurse says, "The child absorbs less than half of the energy, so the scan is safer for the child."
+  parts:
+    - id: a
+      marks: 5
+      prompt: Evaluate the nurse's statement, with values. Give one more reason why the risk is greater for a child, and suggest what the hospital should do.
+      rubric:
+        criteria:
+          - { id: adult, description: "Finds an absorbed dose of 0.16/20 = 8.0 mGy for the adult", points: 1, dimension: calculation }
+          - { id: child, description: "Finds 0.075/5 = 15 mGy for the child", points: 1, dimension: calculation }
+          - { id: conclusion, description: "Concludes clearly that the statement is wrong, because harm depends on the energy for each kilogram, and this is nearly twice as high for the child", points: 1, dimension: clarity }
+          - { id: reason, description: "Gives another reason, e.g. a child has more years ahead in which a cancer can develop, or a child's cells divide more often", points: 1, dimension: reasoning }
+          - { id: action, description: "Suggests a sensible step, e.g. lower the energy or the time of the scan for children, or use a method without ionizing radiation when possible", points: 1, dimension: reasoning }
+  solution: |
+    The harm depends on the energy absorbed by **each kilogram**, not on the total energy.
+
+    - Adult: $\dfrac{0.16}{20} = 8.0 \times 10^{-3}$ Gy = 8.0 mGy
+    - Child: $\dfrac{0.075}{5} = 15 \times 10^{-3}$ Gy = 15 mGy
+
+    The quality factor of X-rays is 1, so the dose equivalents are 8.0 mSv and 15 mSv. The nurse is **wrong**: the dose for the child is nearly twice as high.
+
+    **Another reason.** A cancer often takes many years to develop, and a child has more years ahead. A child's cells also divide more often, and cells are damaged most easily while they divide.
+
+    **What to do.** The scanner should have a setting for children, with a weaker beam or a shorter scan. If an ultrasound scan can answer the question, it is better, because it doesn't use ionizing radiation.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.nuclear.dose.when-is-it-safe-to-enter
+  title: "When Is It Safe to Go In?"
+  skills: { primary: phys.nuclear.dose, secondary: [phys.nuclear.half-life] }
+  subsection: "Comparing risks"
+  rating: 1730
+  responseSkills: { calculation: 1700, reasoning: 1730, synthesis: 1720 }
+  stem: |
+    A room has been contaminated with a radionuclide that has a half-life of 6.00 hours and stays in the room. A person who stands in the room for the first 6.00 hours receives a dose equivalent of 12.0 mSv.
+  parts:
+    - id: a
+      prompt: Find the dose equivalent that the person would receive in the *next* 6.00 hours.
+      rating: 1600
+      answer: { type: numeric, key: '6', sigFigs: 3, unit: mSv, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Find the total dose equivalent that the person would receive by staying in the room for a very long time.
+      rating: 1710
+      answer: { type: numeric, key: '24', sigFigs: 3, unit: mSv, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: A second person wants to go in and never receive more than 1.50 mSv in total from the room, however long the stay. Find the time after the contamination at which this person may enter.
+      rating: 1730
+      answer: { type: numeric, key: '24', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** At every moment of the second 6 hours, the activity is half of what it was 6 hours earlier. So the dose equivalent is also half: $\dfrac{12.0}{2} = 6.00$ mSv.
+
+    **(b)** The same argument holds for each further half-life, so the total is
+
+    $$12.0 + 6.00 + 3.00 + 1.50 + \ldots\ \text{mSv}.$$
+
+    Call it $T$. Everything after the first term is half of the whole sum, because each term is half of the one before:
+
+    $$T = 12.0 + \tfrac{1}{2}T, \qquad T = 24.0\ \text{mSv}$$
+
+    **(c)** Every half-life of waiting halves the activity at the start of the stay, and so the total of all that follows. It has to fall from 24.0 mSv to 1.50 mSv:
+
+    $$24.0 \rightarrow 12.0 \rightarrow 6.00 \rightarrow 3.00 \rightarrow 1.50$$
+
+    This takes 4 half-lives, which is $4 \times 6.00 = 24.0$ h.
+  verify: |
+    def answers(**k):
+        t = symbols("t", positive=True)
+        r = symbols("r", positive=True)
+        rate = r * exp(-log(2)*t/6)
+        r0 = solve(integrate(rate, (t, 0, 6)) - 12, r)[0]
+        b = simplify(integrate(rate.subs(r, r0), (t, 6, 12)))
+        total = simplify(integrate(rate.subs(r, r0), (t, 0, oo)))
+        return {"a": b, "b": total, "c": simplify(6*log(total/Rational(3, 2))/log(2))}
+
+- id: phys.nuclear.dose.iodine-in-the-thyroid
+  title: "A Trillionth of a Gram of Iodine"
+  skills: { primary: phys.nuclear.dose, secondary: [phys.nuclear.half-life] }
+  subsection: "Absorbed dose"
+  rating: 1710
+  responseSkills: { calculation: 1700, reasoning: 1710, synthesis: 1700 }
+  requiresCalculator: true
+  stem: |
+    After a reactor accident, a person drinks milk that contains $1.00 \times 10^{-12}$ kg of iodine-131. The thyroid, a gland with a mass of 20.0 g, takes up 30.0% of the iodine and keeps it. Each decay gives the thyroid an average energy of $3.07 \times 10^{-14}$ J, from a beta particle. Take the mass of an iodine-131 atom as $131 \times 1.66 \times 10^{-27}$ kg.
+
+    Calculate the total dose equivalent that the thyroid receives over the next few months. The half-life of iodine-131 is 8.0 days.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2.117631', sigFigs: 3, unit: Sv, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    A few months are more than ten half-lives, so practically **every** iodine nucleus in the thyroid decays. The half-life isn't needed for anything else.
+
+    The number of iodine-131 atoms in the milk is
+
+    $$\frac{1.00 \times 10^{-12}}{131 \times 1.66 \times 10^{-27}} = 4.599 \times 10^{12},$$
+
+    and the thyroid takes up $0.300 \times 4.599 \times 10^{12} = 1.380 \times 10^{12}$ of them. The energy absorbed is
+
+    $$E = 1.380 \times 10^{12} \times 3.07 \times 10^{-14} = 0.04235\ \text{J}.$$
+
+    $$\text{absorbed dose} = \frac{0.04235}{0.0200} = 2.12\ \text{Gy}$$
+
+    The quality factor of beta particles is 1, so the dose equivalent is 2.12 Sv. This is very large. People near an accident are given tablets of ordinary iodine, so that the thyroid is already full and takes up less.
+  verify: |
+    def answers(**k):
+        atoms = Rational(10)**-12 / (131 * Rational("1.66") * Rational(10)**-27)
+        return {"a": atoms * Rational(3, 10) * Rational("3.07") * Rational(10)**-14 / Rational(2, 100)}
+
+- id: phys.nuclear.dose.proving-a-tiny-risk
+  title: "Why Small Risks Are Hard to Prove"
+  skills: { primary: phys.nuclear.dose }
+  subsection: "Comparing risks"
+  rating: 1760
+  responseSkills: { calculation: 1730, reasoning: 1760, clarity: 1720 }
+  requiresCalculator: true
+  stem: |
+    About 40% of people get cancer at some time in their lives. Suppose that a dose equivalent of 10.0 mSv adds 0.0500% to this chance.
+
+    When about $x$ people in a group get cancer, the real number usually differs from the expected one by up to about $2\sqrt{x}$, by chance alone. An effect can be noticed only if it is larger than this.
+  parts:
+    - id: a
+      prompt: A group of 10 000 people each received 10.0 mSv. Find the number of extra cancers that are expected in the group.
+      rating: 1500
+      answer: { type: numeric, key: '5' }
+    - id: b
+      marks: 3
+      prompt: Explain why a study of this group can't show whether 10.0 mSv is harmful, and why this doesn't prove that it is safe.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: chance, description: "Finds about 4000 cancers expected without the dose, with differences by chance of up to about 2√4000 ≈ 126", points: 1, dimension: reasoning }
+          - { id: hidden, description: "Concludes that 5 extra cases would be hidden by these differences", points: 1, dimension: reasoning }
+          - { id: safe, description: "Says clearly that not noticing an effect isn't the same as there being none: a small risk could still be there", points: 1, dimension: clarity }
+    - id: c
+      prompt: Calculate the smallest number of people that a group would need for the extra cancers to be larger than the differences by chance.
+      rating: 1760
+      answer: { type: numeric, key: '6.4\times 10^{6}', sigFigs: 3, tolerance: 0.006 }
+  solution: |
+    **(a)** $10\,000 \times 0.000500 = 5$ extra cancers
+
+    **(b)** Without the dose, about $0.40 \times 10\,000 = 4000$ people would get cancer. By chance alone, this number can differ by up to about $2\sqrt{4000} \approx 126$. An extra 5 can't be seen among differences of this size. The result would look the same whether the dose is harmful or not.
+
+    So the study can't prove that the dose is safe either. It shows only that the effect, if there is one, is **too small to notice** in a group of this size.
+
+    **(c)** In a group of $N$ people, there are $0.000500N$ extra cancers, and the difference by chance is up to $2\sqrt{0.40N}$. The two are equal when
+
+    $$0.000500N = 2\sqrt{0.40N}.$$
+
+    Square both sides and divide by $N$:
+
+    $$2.50 \times 10^{-7}N = 1.60, \qquad N = 6.40 \times 10^6$$
+
+    The group would need more than 6 million people, all with the same dose. This is why the risk from small doses is worked out from the effects of large ones.
+  verify: |
+    def answers(**k):
+        n = symbols("n", positive=True)
+        p = Rational(5, 10000)
+        return {"a": 10000*p, "c": solve(p*n - 2*sqrt(Rational(2, 5)*n), n)[0]}
