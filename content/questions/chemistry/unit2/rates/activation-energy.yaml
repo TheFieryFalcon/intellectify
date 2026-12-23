@@ -1,0 +1,676 @@
+# Activation energy and energy profiles (2.3.4, 2.3.5): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: chem.rates.activation-energy.height-of-the-barrier
+  title: "Height of the Energy Barrier"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Reading an energy profile"
+  rating: 1120
+  responseSkills: { calculation: 1120, reading: 1120 }
+  variants:
+    - { r: 125, t: 340, p: 210, key: '215' }
+    - { r: 260, t: 415, p: 105, key: '155' }
+    - { r: 180, t: 306, p: 242, key: '126' }
+  stem: |
+    On an energy profile, the reactants are at {{r}} kJ, the transition state is at {{t}} kJ and the products are at {{p}} kJ. State the activation energy.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kJ, anyUnit: true }
+  solution: |
+    The activation energy goes from the reactants to the transition state:
+
+    $$E_a = {{t}} - {{r}} = {{key}}\ \text{kJ}$$
+  verify: |
+    def answers(r, t, **rest):
+        return {"a": Integer(t - r)}
+
+- id: chem.rates.activation-energy.top-of-the-curve
+  title: "What Is at the Top of the Curve?"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "The transition state"
+  rating: 1130
+  responseSkills: { precision: 1130 }
+  stem: |
+    Which statement describes the transition state of a reaction?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'All the bonds in the reactants have broken, and separate atoms are left.' }
+        - { id: b, text: 'Old bonds are partly broken and new bonds are partly formed.' }
+        - { id: c, text: 'The reactants and the products are present in equal amounts.' }
+        - { id: d, text: 'The products have formed but are still hot.' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The transition state is the arrangement of atoms with the highest energy on the way from reactants to products. Bonds break and form at the same time, so at this point the old bonds are partly broken and the new ones are partly formed.
+
+# ─────────────── Tier 2 ───────────────
+- id: chem.rates.activation-energy.two-values-from-a-profile
+  title: "Two Values From One Profile"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Reading an energy profile"
+  rating: 1280
+  responseSkills: { calculation: 1270, reading: 1280 }
+  variants:
+    - { r: 158, t: 292, p: 114, ea: '134', dh: '-44', _r: '3.95', _t: '7.3', _p: '2.85' }
+    - { r: 104, t: 316, p: 187, ea: '212', dh: '83', _r: '2.6', _t: '7.9', _p: '4.675' }
+    - { r: 236, t: 311, p: 112, ea: '75', dh: '-124', _r: '5.9', _t: '7.775', _p: '2.8' }
+  stem: |
+    ```diagram
+    view: [-1, 10.4, -1.1, 9]
+    width: 380
+    alt: 'An energy profile. The reactants are at {{r}} kJ, the peak is at {{t}} kJ and the products are at {{p}} kJ.'
+    axes: { x: '\text{progress of reaction}', y: '\text{enthalpy}' }
+    draw:
+      - { type: segment, from: [0.4, '{{_r}}'], to: [2.4, '{{_r}}'], color: accent }
+      - { type: function, fn: '{{_r}} + 0.5({{_t}} - {{_r}})(1 - cos(1.2083(x - 2.4)))', domain: [2.4, 5] }
+      - { type: function, fn: '{{_p}} + 0.5({{_t}} - {{_p}})(1 + cos(1.2083(x - 5)))', domain: [5, 7.6] }
+      - { type: segment, from: [7.6, '{{_p}}'], to: [9.6, '{{_p}}'], color: accent }
+      - { type: text, at: [1.4, '{{_r}} - 0.6'], text: '{{r}}\ \text{kJ}' }
+      - { type: text, at: [5, '{{_t}} + 0.6'], text: '{{t}}\ \text{kJ}' }
+      - { type: text, at: [8.6, '{{_p}} - 0.6'], text: '{{p}}\ \text{kJ}' }
+    ```
+  parts:
+    - id: a
+      prompt: Find the activation energy.
+      rating: 1250
+      answer: { type: numeric, key: '{{ea}}', unit: kJ, anyUnit: true, tolerance: 0.0001 }
+    - id: b
+      prompt: Find $\Delta H$.
+      rating: 1280
+      answer: { type: numeric, key: '{{dh}}', unit: kJ, anyUnit: true, tolerance: 0.0001 }
+  solution: |
+    **(a)** The activation energy goes from the reactants up to the peak:
+
+    $$E_a = {{t}} - {{r}} = {{ea}}\ \text{kJ}$$
+
+    **(b)** The enthalpy change goes from the reactants to the products:
+
+    $$\Delta H = {{p}} - {{r}} = {{dh}}\ \text{kJ}$$
+  verify: |
+    def answers(r, t, p, **rest):
+        return {"a": Integer(t - r), "b": Integer(p - r)}
+
+- id: chem.rates.activation-energy.what-a-catalyst-changes
+  title: "What Moves When a Catalyst Is Added?"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Catalyzed pathways"
+  rating: 1260
+  responseSkills: { reasoning: 1260 }
+  stem: |
+    Which quantities have a different value when a catalyst is added to a reaction?
+  parts:
+    - id: a
+      options:
+        - { id: ea, text: 'The activation energy of the forward reaction' }
+        - { id: rev, text: 'The activation energy of the reverse reaction' }
+        - { id: dh, text: 'The enthalpy change' }
+        - { id: r, text: 'The enthalpy of the reactants' }
+        - { id: ts, text: 'The energy at the highest point of the energy profile' }
+      answer: { type: multi-select, key: [ea, rev, ts] }
+  solution: |
+    A catalyst gives the reaction a different pathway with a lower peak. The peak is the highest point for the forward and the reverse reaction, so both activation energies become smaller.
+
+    The reactants and the products are the same substances as before, so their enthalpies don't change, and neither does the difference between them, $\Delta H$.
+
+- id: chem.rates.activation-energy.gas-leak-waiting
+  title: "A Gas Leak Waiting for a Spark"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Activation energy"
+  rating: 1360
+  responseSkills: { precision: 1350, reasoning: 1360 }
+  stem: |
+    Methane that leaks into a kitchen can stay mixed with air for hours without reacting. One spark from a switch can make the mixture explode.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Explain these observations in terms of activation energy.
+      rubric:
+        criteria:
+          - { id: cold, description: "Says that at room temperature almost no collisions between methane and oxygen molecules have energy equal to or greater than the activation energy", points: 1, dimension: precision }
+          - { id: spark, description: "Says that the spark gives some molecules enough energy to react", points: 1, dimension: reasoning }
+          - { id: spread, description: "Says that the reaction is exothermic, and the heat released gives the molecules nearby at least the activation energy, so the reaction spreads quickly", points: 1, dimension: reasoning }
+  solution: |
+    The combustion of methane has a high activation energy. At room temperature, almost no collisions between methane and oxygen molecules have this much energy, so the mixture doesn't react.
+
+    A spark heats a small amount of the gas. The molecules there collide with at least the activation energy, and they react. The reaction is exothermic, so it heats the gas around it, which then reacts too. The reaction spreads through the whole mixture in a very short time, and this is an explosion.
+
+# ─────────────── Tier 3 ───────────────
+- id: chem.rates.activation-energy.going-backward
+  title: "Over the Same Peak From the Other Side"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Reading an energy profile"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  variants:
+    - { eq: 'N2O(g) + NO(g) -> N2(g) + NO2(g)', e: 209, h: '-139', d: 'below', key: '348', s: '209 + 139' }
+    - { eq: '2HI(g) -> H2(g) + I2(g)', e: 184, h: '+10.4', d: 'above', key: '173.6', s: '184 - 10.4' }
+    - { eq: 'NO(g) + O3(g) -> NO2(g) + O2(g)', e: 10.5, h: '-200', d: 'below', key: '210.5', s: '10.5 + 200' }
+  stem: |
+    The reaction
+
+    $$\ce{ {{eq}} }$$
+
+    has an activation energy of {{e}} kJ and $\Delta H = {{h}}$ kJ. Calculate the activation energy of the reverse reaction.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.003, unit: kJ, anyUnit: true }
+  solution: |
+    The reverse reaction starts at the products and passes over the same peak. The products are {{d}} the reactants, so
+
+    $$E_a(\text{reverse}) = E_a(\text{forward}) - \Delta H = {{s}} = {{key}}\ \text{kJ}.$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(e, h, **rest):
+        return {"a": Rational(str(e)) - Rational(h.replace("+", ""))}
+
+- id: chem.rates.activation-energy.placing-the-levels
+  title: "Placing the Levels on a Profile"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Drawing an energy profile"
+  rating: 1420
+  responseSkills: { calculation: 1410, reading: 1420 }
+  variants:
+    - { r: 150, ea: 124, h: '-215', c: 58, ts: 274, p: -65, ct: 208 }
+    - { r: 110, ea: 236, h: '+145', c: 179, ts: 346, p: 255, ct: 289 }
+    - { r: 205, ea: 98, h: '-92', c: 61, ts: 303, p: 113, ct: 266 }
+  stem: |
+    A reaction has an activation energy of {{ea}} kJ and $\Delta H = {{h}}$ kJ. With a catalyst, its activation energy is {{c}} kJ. A student draws an energy profile with the reactants at {{r}} kJ. At what energy should the student draw
+  parts:
+    - id: a
+      prompt: the transition state without the catalyst?
+      rating: 1380
+      answer: { type: numeric, key: '{{ts}}', unit: kJ, anyUnit: true, tolerance: 0.0001 }
+    - id: b
+      prompt: the products?
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}', unit: kJ, anyUnit: true, tolerance: 0.0001 }
+    - id: c
+      prompt: the products and the highest point of the pathway with the catalyst, in that order? Give the two values without units, in kJ.
+      rating: 1420
+      answer: { type: list, key: ['{{p}}', '{{ct}}'] }
+  solution: |
+    **(a)** The transition state is {{ea}} kJ above the reactants: ${{r}} + {{ea}} = {{ts}}$ kJ.
+
+    **(b)** The products differ from the reactants by $\Delta H = {{h}}$ kJ, which puts them at {{p}} kJ.
+
+    **(c)** The catalyst doesn't change the products, so they are still at {{p}} kJ. The highest point is {{c}} kJ above the reactants: ${{r}} + {{c}} = {{ct}}$ kJ.
+  verify: |
+    def answers(r, ea, h, c, **rest):
+        p = r + Integer(h.replace("+", ""))
+        return {"a": Integer(r + ea), "b": p, "c": [p, r + c]}
+
+- id: chem.rates.activation-energy.two-reactions-one-temperature
+  title: "Two Reactions at One Temperature"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Activation energy"
+  rating: 1430
+  responseSkills: { precision: 1410, reasoning: 1430 }
+  stem: |
+    Two reactions between gases have activation energies of 45 kJ and 130 kJ. They are carried out at the same temperature, with the same concentrations.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain which reaction is faster, and why heating both mixtures makes both reactions faster.
+      rubric:
+        criteria:
+          - { id: lower, description: "Says that the reaction with the activation energy of 45 kJ is faster", points: 1, dimension: reasoning }
+          - { id: fraction, description: "Explains that at the same temperature, a larger fraction of its collisions have energy equal to or greater than the activation energy", points: 1, dimension: precision }
+          - { id: heat, description: "Says that heating raises the average kinetic energy of the particles, so a larger fraction of collisions reach the activation energy in both mixtures (and collisions are slightly more frequent)", points: 1, dimension: reasoning }
+          - { id: same, description: "Makes clear that heating doesn't lower the activation energy", points: 1, dimension: precision }
+  solution: |
+    The reaction with the activation energy of 45 kJ is faster. The temperature is the same, so the particles in the two mixtures have the same average kinetic energy. A larger fraction of collisions have at least 45 kJ than have at least 130 kJ, so this reaction has more successful collisions in each second.
+
+    Heating raises the average kinetic energy of the particles. The activation energies stay the same, but in both mixtures a larger fraction of the collisions now have enough energy. The particles also move faster and collide slightly more often. So there are more successful collisions in each second, and both reactions are faster.
+
+- id: chem.rates.activation-energy.sketch-with-wrong-arrows
+  title: "A Sketch With the Wrong Arrows"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Drawing an energy profile"
+  rating: 1460
+  responseSkills: { precision: 1450, reading: 1460 }
+  stem: |
+    A student draws this energy profile for an endothermic reaction with a catalyst (dashed) and without one.
+
+    ```diagram
+    view: [-1, 10.6, -1.1, 9.4]
+    width: 400
+    alt: 'A student''s energy profile. The reactants are at 3 and the products are at 5, which is higher. The solid curve has a peak at 8. The dashed curve starts at the reactants, has a lower peak at 6.6 and ends at 3.6, below the products of the solid curve. An arrow labeled E a goes from the horizontal axis up to the solid peak. An arrow labeled Delta H goes from the solid peak down to the level of the products.'
+    axes: { x: '\text{progress of reaction}', y: '\text{enthalpy}' }
+    draw:
+      - { type: segment, from: [0.4, 3], to: [2.4, 3], color: accent }
+      - { type: function, fn: '3 + 2.5(1 - cos(1.2083(x - 2.4)))', domain: [2.4, 5], color: accent }
+      - { type: function, fn: '5 + 1.5(1 + cos(1.2083(x - 5)))', domain: [5, 7.6], color: accent }
+      - { type: segment, from: [7.6, 5], to: [9.6, 5], color: accent }
+      - { type: segment, from: [0.4, 3], to: [2.4, 3], color: good, dashed: true }
+      - { type: function, fn: '3 + 1.8(1 - cos(1.2083(x - 2.4)))', domain: [2.4, 5], color: good, dashed: true }
+      - { type: function, fn: '3.6 + 1.5(1 + cos(1.2083(x - 5)))', domain: [5, 7.6], color: good, dashed: true }
+      - { type: segment, from: [7.6, 3.6], to: [9.6, 3.6], color: good, dashed: true }
+      - { type: text, at: [1.4, 3.5], text: '\text{reactants}' }
+      - { type: text, at: [8.6, 5.5], text: '\text{products}' }
+      - { type: vector, from: [5, 0], to: [5, 7.9], color: ink }
+      - { type: text, at: [4.4, 1.8], text: 'E_a' }
+      - { type: vector, from: [6.9, 8], to: [6.9, 5.1], color: ink }
+      - { type: segment, from: [5, 8], to: [7.2, 8], dashed: true, color: muted }
+      - { type: text, at: [7.6, 6.8], text: '\Delta H' }
+    ```
+  parts:
+    - id: a
+      marks: 4
+      prompt: Identify three mistakes in the drawing, and say how to correct each one. State one feature that shows correctly that the reaction is endothermic.
+      rubric:
+        criteria:
+          - { id: ea, description: "Says that the Eₐ arrow should start at the level of the reactants, not at the axis", points: 1, dimension: precision }
+          - { id: dh, description: "Says that the ΔH arrow should go from the level of the reactants to the level of the products (pointing up), not from the peak", points: 1, dimension: precision }
+          - { id: catalyst, description: "Says that the curve with the catalyst should end at the same level of products as the other curve", points: 1, dimension: precision }
+          - { id: endothermic, description: "Says that the products of the solid curve are correctly drawn higher than the reactants", points: 1, dimension: reading }
+  solution: |
+    1. The arrow for $E_a$ starts at the horizontal axis. It should start at the level of the *reactants* and end at the peak.
+    2. The arrow for $\Delta H$ goes from the peak to the products. It should go from the level of the reactants *up* to the level of the products, since $\Delta H$ is positive.
+    3. The dashed curve ends below the other one. A catalyst doesn't change the products or their enthalpy, so both curves should end at the same level.
+
+    The solid curve correctly shows the products higher than the reactants, so the reaction absorbs heat.
+
+- id: chem.rates.activation-energy.catch-it-in-a-bottle
+  title: "Can You Bottle a Transition State?"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "The transition state"
+  rating: 1480
+  responseSkills: { precision: 1460, reasoning: 1480 }
+  stem: |
+    A hydroxide ion reacts with a bromomethane molecule in one step:
+
+    $$\ce{OH- + CH3Br -> CH3OH + Br-}$$
+
+    The transition state can be written as $\ce{HO}\cdots\ce{CH3}\cdots\ce{Br}$, with a charge of 1− in total. The dots are partial bonds.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Describe what happens to the bonds as the transition state forms, and explain why a sample of it can't be collected.
+      rubric:
+        criteria:
+          - { id: break, description: "Says that the C–Br bond is partly broken (stretched and weakened)", points: 1, dimension: precision }
+          - { id: form, description: "Says that a new C–O bond is partly formed at the same time", points: 1, dimension: precision }
+          - { id: energy, description: "Says that the transition state has the highest energy of any arrangement along the pathway", points: 1, dimension: reasoning }
+          - { id: instant, description: "Concludes that any change lowers its energy, so it breaks up at once, into the products or back into the reactants", points: 1, dimension: reasoning }
+  solution: |
+    As the hydroxide ion approaches the carbon atom, a new bond starts to form between carbon and oxygen. At the same time, the bond between carbon and bromine stretches and gets weaker. In the transition state, the $\ce{C-O}$ bond is partly formed and the $\ce{C-Br}$ bond is partly broken.
+
+    The transition state is at the peak of the energy profile, so it has more energy than any other arrangement along the way. Moving in either direction lowers its energy. It therefore exists only for an instant, and then becomes the products or goes back to the reactants. There is never a sample of it to collect.
+
+- id: chem.rates.activation-energy.catalyst-both-ways
+  title: "One Catalyst, Two Directions"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Catalyzed pathways"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1500 }
+  variants:
+    - { e: 184, h: '-126', c: 97.5, rev: 310, d: '86.5', key: '223.5', kr: '224' }
+    - { e: 245, h: '+103', c: 138, rev: 142, d: '107', key: '35', kr: '35.0' }
+    - { e: 152, h: '-61.0', c: 110, rev: 213, d: '42', key: '171', kr: '171' }
+  stem: |
+    A reaction has an activation energy of {{e}} kJ and $\Delta H = {{h}}$ kJ. A catalyst lowers the activation energy to {{c}} kJ. Calculate the activation energy of the reverse reaction with the catalyst.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.003, unit: kJ, anyUnit: true }
+  solution: |
+    The catalyst doesn't change $\Delta H$, so the products stay at the same level compared with the reactants. With the catalyst, the highest point is {{c}} kJ above the reactants, and
+
+    $$E_a(\text{reverse}) = {{c}} - ({{h}}) = {{kr}}\ \text{kJ}.$$
+
+    *Check:* without the catalyst, the reverse reaction has $E_a = {{e}} - ({{h}}) = {{rev}}$ kJ. The catalyst lowers the peak by {{d}} kJ, so it lowers both activation energies by {{d}} kJ.
+  verify: |
+    def answers(e, h, c, **rest):
+        rev = Rational(str(e)) - Rational(h.replace("+", ""))
+        return {"a": rev - (Rational(str(e)) - Rational(str(c)))}
+
+# ─────────────── Tier 4 ───────────────
+- id: chem.rates.activation-energy.stops-without-the-flame
+  title: "One Burns On, One Stops"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Activation energy"
+  rating: 1570
+  responseSkills: { clarity: 1530, precision: 1540, reasoning: 1570 }
+  stem: |
+    Magnesium ribbon has to be lit with a flame, and then burns by itself until it is all gone. Copper(II) carbonate has to be heated to decompose, and the decomposition stops soon after the flame is taken away.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why both need a flame at the start, but only one needs it all the time.
+      rubric:
+        criteria:
+          - { id: barrier, description: "Says that at room temperature too few particles have the activation energy in either reaction, and the flame provides it", points: 1, dimension: precision }
+          - { id: exothermic, description: "Says that the combustion of magnesium is exothermic, and the heat released gives the next particles the activation energy", points: 1, dimension: reasoning }
+          - { id: endothermic, description: "Says that the decomposition is endothermic, so it absorbs heat and the solid cools", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly that without the flame, the particles of copper(II) carbonate soon no longer have enough energy, so the reaction stops, but the magnesium supplies its own", points: 1, dimension: clarity }
+  solution: |
+    Both reactions have an activation energy that is too high for almost all of the particles at room temperature. The flame gives the particles enough energy, so both reactions start.
+
+    *Magnesium:* the combustion is exothermic. The energy released is much more than the activation energy. It heats the metal next to the flame, so particles there have enough energy too. The reaction supplies its own activation energy and continues until the magnesium has been used up.
+
+    *Copper(II) carbonate:* the decomposition is endothermic. It takes in heat all the time. Without the flame, the solid cools quickly, and soon almost no particles have the activation energy. The reaction stops.
+
+- id: chem.rates.activation-energy.which-says-how-fast
+  title: "Heat Released Isn't Speed"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Activation energy"
+  rating: 1560
+  responseSkills: { reasoning: 1560, reading: 1540 }
+  stem: |
+    The table gives data for three reactions carried out at 25°C with equal concentrations.
+
+    | Reaction | $E_a$ (kJ) | $\Delta H$ (kJ) |
+    |---|---|---|
+    | P | 102 | −285 |
+    | Q | 48 | +31 |
+    | R | 76 | −12 |
+
+    A student ranks the reactions from fastest to slowest as P, R, Q, "because the more heat a reaction releases, the faster it goes".
+  parts:
+    - id: a
+      marks: 4
+      prompt: Give the correct ranking and explain it. Suggest one way in which the heat released by P could still make it faster after it has started.
+      rubric:
+        criteria:
+          - { id: rank, description: "Ranks them Q, R, P from fastest to slowest", points: 1, dimension: reading }
+          - { id: ea, description: "Explains that at the same temperature, a lower activation energy means that a larger fraction of collisions are successful", points: 1, dimension: reasoning }
+          - { id: dh, description: "Says that ΔH compares only the products with the reactants, and says nothing about the energy barrier between them", points: 1, dimension: reasoning }
+          - { id: warm, description: "Says that the heat released by P can raise the temperature of the mixture, so that a larger fraction of collisions reach the activation energy", points: 1, dimension: reasoning }
+  solution: |
+    From fastest to slowest, the reactions are Q, R, P.
+
+    The temperature and the concentrations are the same, so the rate depends mainly on the activation energy. The lower it is, the larger the fraction of collisions that have enough energy to be successful. Q has the lowest activation energy and P has the highest.
+
+    $\Delta H$ is the difference between the products and the reactants. It says how much heat is released or absorbed in total, not how high the barrier between them is. So P is the slowest at 25°C, although it releases the most heat.
+
+    If P is carried out in a container that keeps heat in, the heat it releases raises the temperature of the mixture. A larger fraction of the collisions then have at least 102 kJ, and P becomes faster.
+
+- id: chem.rates.activation-energy.lowest-possible-barrier
+  title: "How Low Can the Barrier Be?"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Drawing an energy profile"
+  rating: 1600
+  responseSkills: { clarity: 1560, reasoning: 1600 }
+  stem: |
+    A company claims that it has a catalyst for a reaction with $\Delta H = +180$ kJ, and that the activation energy with this catalyst is 150 kJ.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Use an energy profile, described in words, to explain why the claim can't be true.
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: products, description: "Says that the products are 180 kJ above the reactants, with or without a catalyst", points: 1, dimension: reasoning }
+          - { id: peak, description: "Says that the highest point of the profile can't be below the products, so the activation energy must be at least 180 kJ", points: 1, dimension: reasoning }
+          - { id: clear, description: "Concludes clearly that with 150 kJ, the particles wouldn't have enough energy even to become the products", points: 1, dimension: clarity }
+    - id: b
+      marks: 1
+      prompt: State whether $\Delta H$ gives a similar limit on the activation energy of the reverse reaction, and give a reason.
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: reverse, description: "Says no: the reverse reaction is exothermic and ends below its start, so its peak only has to be no lower than its own reactants, and its activation energy can be close to 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\Delta H = +180$ kJ, so on an energy profile the products are 180 kJ above the reactants. A catalyst doesn't change this.
+
+    The curve goes from the reactants up to its highest point, and then to the products. The highest point can't be below the end of the curve. So it is at least 180 kJ above the reactants, and the activation energy is at least 180 kJ.
+
+    With only 150 kJ, the particles couldn't even reach the energy of the products. The claim is false.
+
+    **(b)** No. The reverse reaction has $\Delta H = -180$ kJ, so it starts at the high level and ends at the low one. Its curve only has to start at the reactants' level and may rise by very little, so the activation energy can be close to 0.
+
+- id: chem.rates.activation-energy.less-than-the-bond
+  title: "Cheaper Than Breaking the Bond"
+  skills: { primary: chem.rates.activation-energy, secondary: [chem.reactions.enthalpy] }
+  subsection: "The transition state"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1630, synthesis: 1620 }
+  stem: |
+    When a chlorine atom collides with a methane molecule, this reaction can happen in one step:
+
+    $$\ce{Cl + CH4 -> HCl + CH3}$$
+
+    Breaking 1 mol of $\ce{C-H}$ bonds in methane takes 439 kJ. Forming 1 mol of $\ce{H-Cl}$ bonds releases 432 kJ. The activation energy is only 16 kJ.
+  parts:
+    - id: a
+      prompt: Calculate $\Delta H$.
+      rating: 1350
+      answer: { type: numeric, key: '7', unit: kJ, anyUnit: true, tolerance: 0.0001 }
+    - id: b
+      marks: 3
+      prompt: Explain how the activation energy can be so much smaller than 439 kJ, although a $\ce{C-H}$ bond breaks.
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: same, description: "Says that the C–H bond breaks while the H–Cl bond forms, in the same step, not one after the other", points: 1, dimension: reasoning }
+          - { id: supply, description: "Says that the energy released as the H–Cl bond starts to form supplies most of the energy needed to stretch the C–H bond", points: 1, dimension: reasoning }
+          - { id: state, description: "Says that in the transition state both bonds are partial, and the C–H bond never has to be broken completely before the new bond forms", points: 1, dimension: reasoning }
+    - id: c
+      marks: 1
+      prompt: Suggest why only some of the collisions with at least 16 kJ lead to a reaction.
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: orientation, description: "Says that the orientation must be suitable: the chlorine atom has to hit a hydrogen atom, more or less in line with its bond to carbon", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\Delta H = 439 - 432 = +7$ kJ
+
+    **(b)** If the $\ce{C-H}$ bond had to break completely before anything else happened, the activation energy would be 439 kJ. But the two changes happen together. As the chlorine atom comes close to the hydrogen atom, the $\ce{H-Cl}$ bond starts to form, and this releases energy. Most of the energy needed to stretch the $\ce{C-H}$ bond comes from this.
+
+    In the transition state, the hydrogen atom is partly bonded to both the carbon and the chlorine atom. Neither bond is completely broken. The energy of this arrangement is only 16 kJ above the reactants.
+
+    **(c)** The particles also need a suitable orientation. The chlorine atom has to hit one of the hydrogen atoms, roughly in line with its bond to carbon, so that the new bond can form while the old one breaks.
+  verify: |
+    def answers(**rest):
+        return {"a": Integer(439 - 432)}
+
+- id: chem.rates.activation-energy.two-humps
+  title: "A Profile With Two Humps"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Reading an energy profile"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1650, reading: 1620 }
+  stem: |
+    A reaction happens in two steps: $\ce{X -> Y}$ and then $\ce{Y -> Z}$.
+
+    ```diagram
+    view: [-1, 12.4, -1.1, 9.6]
+    width: 440
+    alt: 'An energy profile with two peaks. X is at 160 kJ. The first peak is at 330 kJ. Y is in a dip between the peaks at 210 kJ. The second peak is at 265 kJ. Z is at 75 kJ.'
+    axes: { x: '\text{progress of reaction}', y: '\text{enthalpy}' }
+    draw:
+      - { type: segment, from: [0.4, 4], to: [2, 4], color: accent }
+      - { type: function, fn: '4 + 2.125(1 - cos(1.5708(x - 2)))', domain: [2, 4] }
+      - { type: function, fn: '5.25 + 1.5(1 + cos(1.5708(x - 4)))', domain: [4, 6] }
+      - { type: function, fn: '5.25 + 0.6875(1 - cos(1.5708(x - 6)))', domain: [6, 8] }
+      - { type: function, fn: '1.875 + 2.375(1 + cos(1.5708(x - 8)))', domain: [8, 10] }
+      - { type: segment, from: [10, 1.875], to: [11.6, 1.875], color: accent }
+      - { type: text, at: [1.1, 3.4], text: '\text{X: 160 kJ}' }
+      - { type: text, at: [4, 8.8], text: '\text{330 kJ}' }
+      - { type: text, at: [6, 4.6], text: '\text{Y: 210 kJ}' }
+      - { type: text, at: [8.3, 7.2], text: '\text{265 kJ}' }
+      - { type: text, at: [10.9, 1.3], text: '\text{Z: 75 kJ}' }
+    ```
+  parts:
+    - id: a
+      prompt: Find the activation energies of the first step, the second step, and the reverse of the first step ($\ce{Y -> X}$), in that order. Give the values in kJ, without units.
+      rating: 1560
+      answer: { type: list, key: ['170', '55', '120'] }
+    - id: b
+      marks: 4
+      prompt: A chemist following the reaction can hardly detect any Y in the mixture at any time. Explain why, and state which step a catalyst must speed up to increase the rate at which Z forms.
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: slow, description: "Says that the first step has a high activation energy, so Y forms slowly", points: 1, dimension: reasoning }
+          - { id: fast, description: "Says that the second step has a much lower activation energy, so Y is used up quickly, almost as soon as it forms", points: 1, dimension: reasoning }
+          - { id: which, description: "Uses 55 < 120 to say that Y mostly goes on to Z and not back to X", points: 1, dimension: reading }
+          - { id: catalyst, description: "Says that the catalyst must lower the activation energy of the first step, because that step limits how fast Z can form", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each activation energy goes from the start of a step up to its peak.
+
+    - First step: $330 - 160 = 170$ kJ
+    - Second step: $265 - 210 = 55$ kJ
+    - Reverse of the first step: $330 - 210 = 120$ kJ
+
+    **(b)** The first step has a high activation energy, 170 kJ, so only a tiny fraction of the particles have enough energy, and Y forms slowly. From Y, the barrier to Z is only 55 kJ, so Y turns into Z very quickly. (It is much lower than the 120 kJ needed to go back to X.) Y is used up almost as soon as it forms, so there is never much of it in the mixture.
+
+    Z can't form faster than Y is made, so the first step controls the rate. A catalyst must lower the activation energy of the first step. Speeding up only the second step would make almost no difference.
+  verify: |
+    def answers(**rest):
+        X, T1, Y, T2 = 160, 330, 210, 265
+        return {"a": [T1 - X, T2 - Y, T1 - Y]}
+
+# ─────────────── Tier 5 ───────────────
+- id: chem.rates.activation-energy.ten-times-for-each-step
+  title: "What a Few Kilojoules Are Worth"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Catalyzed pathways"
+  rating: 1750
+  responseSkills: { calculation: 1720, reasoning: 1750 }
+  requiresCalculator: true
+  stem: |
+    At 25°C, the fraction of collisions with energy of at least $E_a$ is
+
+    $$10^{-E_a/5.70}$$
+
+    where $E_a$ is in kJ for each mole.
+  parts:
+    - id: a
+      prompt: A catalyst lowers the activation energy from 81.4 kJ to 58.6 kJ. By what factor does the rate increase at 25°C? Assume that the frequency of collisions doesn't change.
+      rating: 1690
+      answer: { type: numeric, key: '10000', sigFigs: 3, tolerance: 0.01 }
+    - id: b
+      marks: 3
+      prompt: A student writes, "The activation energy fell by less than a third, so the reaction is less than a third faster." Explain the mistake. Use the formula to show that lowering $E_a$ by a certain amount multiplies the rate by the same factor, whatever $E_a$ was at the start.
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: mistake, description: "Says that the rate isn't proportional to Eₐ; the fraction of collisions with enough energy changes by powers of 10", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides the two fractions for Eₐ and Eₐ − d, e.g. 10^(−(Eₐ − d)/5.70) ÷ 10^(−Eₐ/5.70)", points: 1, dimension: reasoning }
+          - { id: result, description: "Obtains 10^(d/5.70), and points out that it doesn't contain Eₐ", points: 1, dimension: reasoning }
+    - id: c
+      prompt: A reaction takes 1.00 hour at 25°C. How long would it take if its activation energy were 11.4 kJ higher?
+      rating: 1720
+      answer: { type: numeric, key: '100', sigFigs: 3, tolerance: 0.01, unit: h, anyUnit: true }
+  solution: |
+    **(a)** The rate is proportional to the fraction of collisions with enough energy.
+
+    $$\frac{10^{-58.6/5.70}}{10^{-81.4/5.70}} = 10^{(81.4 - 58.6)/5.70} = 10^{22.8/5.70} = 10^{4.00} = 1.00 \times 10^4$$
+
+    The reaction is 10 000 times as fast.
+
+    **(b)** The rate isn't proportional to $E_a$. The activation energy is in the index of a power of 10, so a small change in $E_a$ makes a very large change in the fraction of collisions with enough energy.
+
+    Suppose that $E_a$ falls by $d$. The rate is multiplied by
+
+    $$\frac{10^{-(E_a - d)/5.70}}{10^{-E_a/5.70}} = 10^{d/5.70}.$$
+
+    $E_a$ cancels. The factor depends only on $d$: every 5.70 kJ makes the reaction 10 times as fast at 25°C, whatever the activation energy was at the start.
+
+    **(c)** Raising $E_a$ by 11.4 kJ divides the rate by $10^{11.4/5.70} = 10^2 = 100$. The reaction takes 100 times as long, which is 100 h.
+  verify: |
+    def answers(**rest):
+        f = lambda e: Rational(10)**(-e/Rational("5.7"))
+        return {"a": simplify(f(Rational("58.6"))/f(Rational("81.4"))), "c": simplify(f(Integer(50))/f(50 + Rational("11.4")))}
+
+- id: chem.rates.activation-energy.early-or-late
+  title: "What Does the Transition State Look Like?"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "The transition state"
+  rating: 1780
+  responseSkills: { precision: 1720, reasoning: 1780, reading: 1750 }
+  stem: |
+    In each reaction, an atom takes a hydrogen atom from a hydrogen molecule in one step. The table gives the lengths of the bonds that break and form, in picometers.
+
+    | Reaction | $\Delta H$ (kJ) | Bond that breaks: in the reactant, in the transition state | Bond that forms: in the transition state, in the product |
+    |---|---|---|---|
+    | 1: $\ce{H + H2 -> H2 + H}$ | 0 | 74, 93 | 93, 74 |
+    | 2: $\ce{F + H2 -> HF + H}$ | −134 | 74, 77 | 155, 92 |
+  parts:
+    - id: a
+      marks: 2
+      prompt: Explain why the two bonds in the transition state of reaction 1 must have equal lengths.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: symmetry, description: "Says that the reaction is the same forward and backward (reactants and products are the same substances)", points: 1, dimension: reasoning }
+          - { id: same, description: "Says that both directions pass through the same transition state, so neither bond can be longer than the other", points: 1, dimension: reasoning }
+    - id: b
+      marks: 3
+      prompt: Use the data to decide whether the transition state of reaction 2 is more like the reactants or more like the products. Describe how far each bond has changed.
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: hh, description: "Says that the H–H bond has hardly stretched (from 74 to 77 pm)", points: 1, dimension: reading }
+          - { id: hf, description: "Says that the H–F bond is still very long (155 pm compared with 92 pm), so it has only begun to form", points: 1, dimension: reading }
+          - { id: like, description: "Concludes that the transition state is more like the reactants", points: 1, dimension: precision }
+    - id: c
+      marks: 3
+      prompt: Predict the lengths of the two bonds in the transition state of $\ce{H + HF -> H2 + F}$, and state whether this transition state is more like its reactants or its products. Then suggest a general rule that links $\Delta H$ to what the transition state is like.
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: same, description: "Says that this is the reverse of reaction 2, so it has the same transition state: H–F 155 pm and H–H 77 pm", points: 1, dimension: reasoning }
+          - { id: products, description: "Says that it is more like the products of this reaction (H₂ + F)", points: 1, dimension: reasoning }
+          - { id: rule, description: "Suggests that the transition state of a very exothermic reaction is like the reactants, and that of a very endothermic one is like the products (it is like whichever side is closer in energy)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** In reaction 1, the reactants and the products are the same: a hydrogen atom and a hydrogen molecule. Read backward, the reaction looks exactly like it does forward. Both directions pass through the same transition state. If the breaking bond were longer than the forming bond, then in the reverse reaction the forming bond would be the longer one. But the reactions are identical, so the two lengths must be equal. (Both are 93 pm.)
+
+    **(b)** The $\ce{H-H}$ bond has stretched by only 3 pm, from 74 to 77 pm, so it is almost as in $\ce{H2}$. The $\ce{H-F}$ bond is 155 pm long, compared with 92 pm in $\ce{HF}$, so it has only started to form. The transition state is more like the reactants, $\ce{F + H2}$.
+
+    **(c)** This is the reverse of reaction 2, so it passes through the same transition state. The $\ce{H-F}$ bond, which is breaking, is 155 pm long. The $\ce{H-H}$ bond, which is forming, is 77 pm long. The old bond is almost broken and the new one is almost complete, so the transition state is more like the *products*, $\ce{H2 + F}$.
+
+    Reaction 2 is very exothermic, and its transition state is like the reactants. The reverse is very endothermic, and its transition state is like the products. Reaction 1 has $\Delta H = 0$, and is exactly halfway. This suggests a rule: *the transition state is most like the side that is closer to it in energy*, which is the reactants in a very exothermic reaction and the products in a very endothermic one.
+
+- id: chem.rates.activation-energy.two-products-compete
+  title: "Two Products From One Reactant"
+  skills: { primary: chem.rates.activation-energy }
+  subsection: "Drawing an energy profile"
+  rating: 1800
+  responseSkills: { calculation: 1700, clarity: 1750, reasoning: 1800, reading: 1750 }
+  stem: |
+    Substance A can turn into B or into C. Both reactions can also go backward, to A again.
+
+    | Reaction | $E_a$ (kJ) | $\Delta H$ (kJ) |
+    |---|---|---|
+    | $\ce{A -> B}$ | 62 | −34 |
+    | $\ce{A -> C}$ | 81 | −67 |
+
+    After 1 hour at 0°C, a sample of A has become 94% B and 6% C. After 1 hour at 90°C, another sample has become 8% B and 92% C.
+  parts:
+    - id: a
+      prompt: Find the activation energies of $\ce{B -> A}$ and $\ce{C -> A}$, in that order. Give the values in kJ, without units.
+      rating: 1550
+      answer: { type: list, key: ['96', '148'] }
+    - id: b
+      marks: 2
+      prompt: Explain the result at 0°C.
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: lower, description: "Says that A → B has the lower activation energy, so B forms much faster than C", points: 1, dimension: reasoning }
+          - { id: stuck, description: "Says that at 0°C almost no particles have the 96 kJ needed to go back from B to A, so B stays", points: 1, dimension: reasoning }
+    - id: c
+      marks: 3
+      prompt: Explain the result at 90°C, and predict what happens to the sample from 0°C if it is warmed to 90°C for an hour.
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: back, description: "Says that at 90°C enough particles have at least 96 kJ, so B turns back into A, which can react again", points: 1, dimension: reasoning }
+          - { id: trap, description: "Says that whenever A becomes C, it rarely goes back, because this needs 148 kJ, so C builds up over time", points: 1, dimension: reasoning }
+          - { id: predict, description: "Predicts clearly that most of the B in the cold sample turns into C (about 92% C), through A", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Each reverse reaction starts at the product, which is lower than A, and passes over the same peak.
+
+    - $\ce{B -> A}$: $62 + 34 = 96$ kJ
+    - $\ce{C -> A}$: $81 + 67 = 148$ kJ
+
+    **(b)** At 0°C, the reaction with the lower activation energy is much faster. More collisions have at least 62 kJ than 81 kJ, so most of A becomes B. To go back, B needs 96 kJ, which almost no particles have at 0°C. So the B that has formed stays, and the result shows which product forms *faster*.
+
+    **(c)** At 90°C, B still forms faster than C at first. But now many particles have at least 96 kJ, so B keeps turning back into A. The A can then become B again, or C. Whenever it becomes C, it is almost trapped, because going back needs 148 kJ. Over time, more and more ends up as C, the product with the lowest enthalpy.
+
+    If the cold sample is warmed to 90°C, the same happens to its B. It turns back into A and gradually into C, so after about an hour the sample is mostly C, about 92%.
+  verify: |
+    def answers(**rest):
+        return {"a": [62 + 34, 81 + 67]}
