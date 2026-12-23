@@ -1,0 +1,571 @@
+# Potential difference as energy per unit charge, separating charge, and energy in a circuit (2.3.2, 2.3.3, 2.3.5, 2.3.6).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.electricity.potential-difference.joules-per-coulomb
+  title: "Potential Difference Across a Component"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy per unit charge"
+  rating: 1090
+  responseSkills: { calculation: 1080 }
+  requiresCalculator: true
+  variants:
+    - { x: 'heater', q: '45.0', w: '540', key: '12.0' }
+    - { x: 'lamp', q: '8.50', w: '51.0', key: '6.00' }
+    - { x: 'motor', q: '32.0', w: '768', key: '24.0' }
+  stem: |
+    A {{x}} transforms {{w}} J of electrical potential energy when a charge of {{q}} C passes through it. Calculate the potential difference across the {{x}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true }
+  solution: |
+    $$V = \frac{W}{q} = \frac{ {{w}} }{ {{q}} } = {{key}}\ \text{V}$$
+  verify: |
+    def answers(q, w, **k):
+        v = symbols("v")
+        return {"a": solve(v*Rational(q) - Rational(w), v)[0]}
+
+- id: phys.electricity.potential-difference.what-nine-volts-means
+  title: "What Does 9 V Mean?"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy per unit charge"
+  rating: 1120
+  responseSkills: { precision: 1120 }
+  stem: |
+    What does it mean that the potential difference between the terminals of a battery is 9 V?
+  parts:
+    - id: a
+      options:
+        - { id: gain, text: 'Each coulomb of charge that passes through the battery gains 9 J of energy' }
+        - { id: second, text: 'The battery supplies 9 J of energy every second' }
+        - { id: charge, text: 'The battery supplies 9 C of charge every second' }
+        - { id: total, text: 'The battery stores 9 J of energy' }
+      answer: { type: mcq, key: gain }
+  solution: |
+    Potential difference is energy for each unit of charge, $V = \dfrac{W}{q}$. So 9 V means 9 joules per coulomb: **each coulomb gains 9 J**.
+
+    How many joules the battery supplies in one second also depends on the current. How many joules it can supply in total depends on its size.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.electricity.potential-difference.heat-from-a-lamp
+  title: "Energy Transformed by a Lamp"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy in a circuit"
+  rating: 1280
+  responseSkills: { calculation: 1280 }
+  requiresCalculator: true
+  variants:
+    - { i: '350', v: '12.0', t: '2.00', q: '42.0', key: '504', r: '504' }
+    - { i: '250', v: '6.00', t: '5.00', q: '75.0', key: '450', r: '450' }
+    - { i: '480', v: '9.00', t: '3.00', q: '86.4', key: '777.6', r: '778' }
+  stem: |
+    There is a current of {{i}} mA in a lamp, and the potential difference across it is {{v}} V. Calculate the energy that the lamp transforms in {{t}} minutes.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The charge that passes through the lamp is
+
+    $$q = It = \frac{ {{i}} }{1000} \times {{t}} \times 60 = {{q}}\ \text{C}.$$
+
+    Each coulomb gives up {{v}} J:
+
+    $$W = Vq = {{v}} \times {{q}} = {{r}}\ \text{J}$$
+  verify: |
+    def answers(i, v, t, **k):
+        coulombs = Rational(i)/1000 * Rational(t)*60
+        return {"a": coulombs*Rational(v)}
+
+- id: phys.electricity.potential-difference.three-lamps-share
+  title: "The Third Lamp in the Loop"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy in a circuit"
+  rating: 1260
+  responseSkills: { calculation: 1250, reasoning: 1260 }
+  variants:
+    - { v: '9.00', a: '3.20', b: '2.45', key: '3.35' }
+    - { v: '12.0', a: '4.10', b: '5.25', key: '2.65' }
+    - { v: '6.00', a: '1.85', b: '1.20', key: '2.95' }
+  stem: |
+    A {{v}} V battery and three lamps are connected in a single loop. The potential difference is {{a}} V across the first lamp and {{b}} V across the second. Find the potential difference across the third lamp.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true }
+  solution: |
+    Energy is conserved. Each coulomb gains {{v}} J in the battery and gives up the same amount in the three lamps together:
+
+    $${{v}} = {{a}} + {{b}} + V_3$$
+
+    $$V_3 = {{key}}\ \text{V}$$
+  verify: |
+    def answers(v, a, b, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(a) + Rational(b) + x - Rational(v), x)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.electricity.potential-difference.electron-gun
+  title: "Electrons Leaving an Electron Gun"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.energy.conservation-energy] }
+  subsection: "Energy per unit charge"
+  rating: 1440
+  responseSkills: { calculation: 1440, synthesis: 1430 }
+  requiresCalculator: true
+  variants:
+    - { v: '1.20', w: '1.92', key: '2.053083\times 10^{7}', r: '2.05' }
+    - { v: '1.80', w: '2.88', key: '2.514502\times 10^{7}', r: '2.51' }
+    - { v: '2.50', w: '4.00', key: '2.963369\times 10^{7}', r: '2.96' }
+  stem: |
+    In an electron microscope, electrons leave a hot wire almost at rest and cross a potential difference of {{v}} kV in a vacuum. Calculate their final speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Each electron loses electrical potential energy
+
+    $$W = Vq = {{v}} \times 10^3 \times 1.60 \times 10^{-19} = {{w}} \times 10^{-16}\ \text{J}.$$
+
+    In a vacuum there is nothing to take this energy away, so all of it becomes kinetic energy:
+
+    $$\tfrac{1}{2}mv^2 = {{w}} \times 10^{-16}$$
+
+    $$v = \sqrt{\frac{2 \times {{w}} \times 10^{-16}}{9.11 \times 10^{-31}}} = {{r}} \times 10^7\ \text{m s}^{-1}$$
+  verify: |
+    def answers(v, **k):
+        ten = Rational(10)
+        u = symbols("u", positive=True)
+        lost = Rational(v)*1000 * Rational("1.6")*ten**-19
+        return {"a": N(solve(Rational("9.11")*ten**-31*u**2/2 - lost, u)[0], 15)}
+
+- id: phys.electricity.potential-difference.joulemeter-readings
+  title: "A Joulemeter That Didn't Start at Zero"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy per unit charge"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { a: '14', b: '104', c: '194', d: '284', e: '374', z: '14', g: '360', key: '4.50' }
+    - { a: '25', b: '151', c: '277', d: '403', e: '529', z: '25', g: '504', key: '6.30' }
+    - { a: '38', b: '102', c: '166', d: '230', e: '294', z: '38', g: '256', key: '3.20' }
+  stem: |
+    A joulemeter measures the energy that a lamp transforms. A group of students forgot to reset it before the experiment. They read it after different amounts of charge had passed through the lamp, while the current was constant.
+
+    | Charge (C) | 0 | 20.0 | 40.0 | 60.0 | 80.0 |
+    |---|---|---|---|---|---|
+    | Reading (J) | {{a}} | {{b}} | {{c}} | {{d}} | {{e}} |
+
+    Calculate the potential difference across the lamp.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.003 }
+  solution: |
+    The potential difference is the energy transformed *for each coulomb*. On a graph of the reading against the charge, this is the gradient. The {{z}} J on the meter at the start only moves the line up, so it doesn't matter:
+
+    $$V = \frac{\Delta W}{\Delta q} = \frac{ {{e}} - {{a}} }{80.0 - 0} = \frac{ {{g}} }{80.0} = {{key}}\ \text{V}$$
+
+    Dividing a single reading by its charge gives a wrong value, because it counts the {{z}} J too.
+  verify: |
+    def answers(a, b, c, d, e, **k):
+        ys = [Rational(x) for x in (a, b, c, d, e)]
+        steps = {(y2 - y1)/20 for y1, y2 in zip(ys, ys[1:])}
+        assert len(steps) == 1
+        return {"a": steps.pop()}
+
+- id: phys.electricity.potential-difference.lightning-strikes-a-tree
+  title: "Lightning Strikes a Tree"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.energy.latent-heat] }
+  subsection: "Separating charge"
+  rating: 1480
+  responseSkills: { calculation: 1480, synthesis: 1470 }
+  requiresCalculator: true
+  variants:
+    - { q: '20.0', v: '1.20 \times 10^8', V: '120', p: '1.00', T: '25.0', W: '2.40 \times 10^7', d: '75.0', key: '9.325821', r: '9.33' }
+    - { q: '15.0', v: '9.00 \times 10^7', V: '90', p: '2.00', T: '20.0', W: '2.70 \times 10^7', d: '80.0', key: '10.40703', r: '10.4' }
+    - { q: '25.0', v: '8.00 \times 10^7', V: '80', p: '1.50', T: '30.0', W: '3.00 \times 10^7', d: '70.0', key: '11.75272', r: '11.8' }
+  stem: |
+    The potential difference between a thundercloud and the ground is ${{v}}$ V. A flash of lightning moves a charge of {{q}} C from the cloud to the ground through a tree. The water in the tree takes up {{p}}% of the energy. Calculate the mass of water, at first at {{T}} °C, that this energy can turn into steam at 100 °C.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The energy transformed by the flash is $W = Vq$, and {{p}}% of it goes to the water:
+
+    $$\frac{ {{p}} }{100} \times {{v}} \times {{q}} = {{W}}\ \text{J}$$
+
+    This energy heats the water by {{d}} °C and then boils it:
+
+    $$m \times 4180 \times {{d}} + m \times 2.26 \times 10^6 = {{W}}$$
+
+    $$m = {{r}}\ \text{kg}$$
+
+    The steam forms in an instant and takes up far more space than the water, so it can blow the bark off the tree.
+  verify: |
+    def answers(q, V, p, T, **k):
+        m = symbols("m")
+        heat = Rational(q)*Rational(V)*10**6*Rational(p)/100
+        return {"a": solve(m*4180*(100 - Rational(T)) + m*2260000 - heat, m)[0]}
+
+- id: phys.electricity.potential-difference.cell-on-a-shelf
+  title: "A Cell That Isn't Connected to Anything"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Separating charge"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    A new 1.5 V cell lies on a shelf. A voltmeter shows that there is a potential difference between its terminals, although no current flows. The cell is then connected to a small lamp, which shines for several hours.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why there is a potential difference before the lamp is connected, and why the lamp shines for hours and not only for an instant. Include the energy transformations.
+      rubric:
+        criteria:
+          - { id: separate, description: "Says that chemical reactions in the cell separate charge, so electrons collect at the negative terminal and the positive terminal is short of them", points: 1, dimension: precision }
+          - { id: energy, description: "Explains that work is needed to separate opposite charges, because they attract, so the separated charge has potential energy, which means a potential difference", points: 1, dimension: reasoning }
+          - { id: keep, description: "Explains that with the lamp connected, the reactions go on separating charge as it flows, so the potential difference and the current are kept up", points: 1, dimension: reasoning }
+          - { id: chain, description: "Gives the transformations in order: chemical energy to electrical potential energy to light and heat", points: 1, dimension: precision }
+  solution: |
+    **Before the lamp is connected.** Chemical reactions in the cell move electrons to the negative terminal and leave the positive terminal short of them. Opposite charges attract, so work has to be done to pull them apart. The separated charge therefore has **electrical potential energy**. Potential difference is this energy for each coulomb, so there is a potential difference, even without a current.
+
+    **With the lamp connected.** Electrons now flow through the lamp from the negative terminal to the positive one, and give up their energy there. If nothing else happened, the terminals would lose their charge in an instant, and the lamp would only flash. But the reactions **keep separating charge**, as fast as it flows. This keeps the potential difference close to 1.5 V, and the current goes on until the chemicals are used up.
+
+    **Energy.** Chemical energy is transformed into electrical potential energy, and then into light and heat in the lamp.
+
+- id: phys.electricity.potential-difference.missing-fraction-of-a-volt
+  title: "Where Is the Missing Tenth of a Volt?"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy in a circuit"
+  rating: 1460
+  responseSkills: { reasoning: 1460, clarity: 1430 }
+  stem: |
+    A student connects a battery, two lamps and long, thin wires in a single loop. A voltmeter reads 2.98 V across the battery and 1.44 V across each lamp. "The potential differences don't add up," says the student, "so some of the energy has been destroyed."
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain what the readings show about the energy of each coulomb, and why the student is wrong. Describe a measurement that would test your explanation.
+      rubric:
+        criteria:
+          - { id: gain, description: "Interprets the readings as energy per coulomb: each coulomb gains 2.98 J in the battery and gives up 1.44 J in each lamp", points: 1, dimension: reasoning }
+          - { id: gap, description: "Finds that 0.10 J for each coulomb is not transformed in the lamps", points: 1, dimension: reasoning }
+          - { id: wires, description: "Uses conservation of energy to conclude that the 0.10 J is transformed somewhere else in the loop, such as into heat in the thin wires or the connections", points: 1, dimension: reasoning }
+          - { id: test, description: "Describes a test: measure the potential difference across each wire (or connection) and check that these add up to about 0.10 V", points: 1, dimension: clarity }
+  solution: |
+    **The readings.** A potential difference is energy for each coulomb. So every coulomb gains 2.98 J in the battery and gives up 1.44 J in each lamp, or 2.88 J in both.
+
+    **The difference.** This leaves $2.98 - 2.88 = 0.10$ J for each coulomb. Energy is conserved, so it hasn't been destroyed. It is transformed in another part of the loop. The wires are long and thin, so the charge also gives up a little energy **in the wires**, as heat.
+
+    **A test.** Put the voltmeter across each wire in turn, with one lead at either end. If the explanation is right, the readings are small, but not zero, and together they come to about 0.10 V. Replacing the wires by short, thick ones should also make the gap smaller.
+
+- id: phys.electricity.potential-difference.battery-lifts-a-load
+  title: "How Much of the Battery's Energy Lifts the Load?"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.energy.work] }
+  subsection: "Energy in a circuit"
+  rating: 1470
+  responseSkills: { calculation: 1460, synthesis: 1460 }
+  requiresCalculator: true
+  variants:
+    - { v: '12.0', i: '2.40', t: '8.00', m: '5.50', h: '3.00', W: '230.4', E: '161.7', key: '68.7', p: '68.7' }
+    - { v: '9.00', i: '1.60', t: '12.0', m: '3.50', h: '3.40', W: '172.8', E: '116.6', key: '56.18', p: '56.2' }
+    - { v: '24.0', i: '3.50', t: '15.0', m: '18.0', h: '5.00', W: '1260', E: '882.0', key: '378', p: '378' }
+  stem: |
+    A {{v}} V battery runs a small electric winch with a current of {{i}} A. The winch lifts a load of {{m}} kg through {{h}} m at a constant speed in {{t}} s. Calculate the energy that is not passed on to the load.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The energy supplied by the battery is
+
+    $$W = Vq = VIt = {{v}} \times {{i}} \times {{t}} = {{W}}\ \text{J}.$$
+
+    The load gains potential energy, and its speed doesn't change:
+
+    $$E_p = mgh = {{m}} \times 9.80 \times {{h}} = {{E}}\ \text{J}$$
+
+    Energy is conserved, so the rest becomes heat and sound in the winch:
+
+    $${{W}} - {{E}} = {{p}}\ \text{J}$$
+  verify: |
+    def answers(v, i, t, m, h, **k):
+        supplied = Rational(v)*Rational(i)*Rational(t)
+        return {"a": supplied - Rational(m)*Rational("9.8")*Rational(h)}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.electricity.potential-difference.charging-a-battery
+  title: "Charging a Car Battery"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy in a circuit"
+  rating: 1560
+  responseSkills: { calculation: 1550, reasoning: 1560 }
+  requiresCalculator: true
+  stem: |
+    A charger pushes charge backward through a car battery. While the current is 3.20 A, the potential difference across the battery is 14.4 V. Of the energy that each coulomb gives up in the battery, 12.6 J is stored as chemical energy.
+  parts:
+    - id: a
+      prompt: Calculate the chemical energy stored in 1.50 hours.
+      rating: 1540
+      answer: { type: numeric, key: '217728', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Calculate the percentage of the energy supplied to the battery that becomes heat.
+      rating: 1560
+      answer: { type: numeric, key: '12.5', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The charge that passes through the battery is
+
+    $$q = It = 3.20 \times 1.50 \times 3600 = 1.728 \times 10^4\ \text{C}.$$
+
+    Each coulomb stores 12.6 J:
+
+    $$1.728 \times 10^4 \times 12.6 = 2.18 \times 10^5\ \text{J}$$
+
+    **(b)** Each coulomb gives up 14.4 J, because the potential difference is 14.4 V. Of this, $14.4 - 12.6 = 1.8$ J becomes heat:
+
+    $$\frac{1.8}{14.4} = 12.5\%$$
+
+    The current and the time aren't needed here.
+  verify: |
+    def answers(**k):
+        q = Rational("3.2")*Rational("1.5")*3600
+        stored = q*Rational("12.6")
+        supplied = q*Rational("14.4")
+        return {"a": stored, "b": (supplied - stored)/supplied*100}
+
+- id: phys.electricity.potential-difference.power-bank-label
+  title: "The Power Bank That Gives Less Than Its Label"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy in a circuit"
+  rating: 1590
+  responseSkills: { calculation: 1570, reasoning: 1590 }
+  requiresCalculator: true
+  variants:
+    - { c: '10000', C: '10.0', p: '88.0', E: '1.332 \times 10^5', U: '1.172 \times 10^5', q: '2.344 \times 10^4', key: '6512', r: '6.51 \times 10^3' }
+    - { c: '20000', C: '20.0', p: '85.0', E: '2.664 \times 10^5', U: '2.264 \times 10^5', q: '4.529 \times 10^4', key: '12580', r: '1.26 \times 10^4' }
+    - { c: '5000', C: '5.00', p: '90.0', E: '6.660 \times 10^4', U: '5.994 \times 10^4', q: '1.199 \times 10^4', key: '3330', r: '3.33 \times 10^3' }
+  stem: |
+    A power bank is labeled "{{c}} mA h". This is the charge that its cell can supply, at a potential difference of 3.70 V. A circuit inside the power bank changes this to 5.00 V for charging a phone, and passes on {{p}}% of the energy. Calculate the charge, in mA h, that a full power bank can send through the phone.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.005 }
+  solution: |
+    It is the *energy* that is passed on, not the charge. The charge from the cell is $q = It = {{C}} \times 3600$ C, so the energy from the cell is
+
+    $$W = Vq = 3.70 \times {{C}} \times 3600 = {{E}}\ \text{J}.$$
+
+    Of this, {{p}}% is left for the phone: ${{U}}$ J. Each coulomb now carries 5.00 J:
+
+    $$q = \frac{W}{V} = \frac{ {{U}} }{5.00} = {{q}}\ \text{C}$$
+
+    One mA h is $0.001 \times 3600 = 3.6$ C, so this is ${{r}}$ mA h.
+
+    Less charge flows than the label suggests, because each coulomb gets more energy than the cell gave it, and because some energy becomes heat.
+  verify: |
+    def answers(c, p, **k):
+        joules = Rational(c)/1000*3600*Rational("3.7")*Rational(p)/100
+        return {"a": joules/5/3600*1000}
+
+- id: phys.electricity.potential-difference.electron-slowed-down
+  title: "An Electron Slowed by a Negative Plate"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.energy.conservation-energy] }
+  subsection: "Energy per unit charge"
+  rating: 1600
+  responseSkills: { calculation: 1580, reasoning: 1600, synthesis: 1590 }
+  requiresCalculator: true
+  stem: |
+    An electron passes through a small hole in metal plate P at $5.00 \times 10^6\ \text{m s}^{-1}$ and moves straight toward a second plate, Q. There is a vacuum between the plates. Q is negative compared with P.
+  parts:
+    - id: a
+      prompt: The potential difference between the plates is 40.0 V. Calculate the speed at which the electron hits Q.
+      rating: 1580
+      answer: { type: numeric, key: '3.309004\times 10^{6}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the smallest potential difference that stops the electron from reaching Q.
+      rating: 1600
+      answer: { type: numeric, key: '71.17188', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    The negative plate repels the electron, so the electron does work against this force. Its kinetic energy is transformed into electrical potential energy.
+
+    The kinetic energy at P is
+
+    $$\tfrac{1}{2}mv^2 = \tfrac{1}{2} \times 9.11 \times 10^{-31} \times (5.00 \times 10^6)^2 = 1.139 \times 10^{-17}\ \text{J}.$$
+
+    **(a)** On the way to Q the electron loses
+
+    $$Vq = 40.0 \times 1.60 \times 10^{-19} = 6.40 \times 10^{-18}\ \text{J},$$
+
+    which leaves $1.139 \times 10^{-17} - 6.40 \times 10^{-18} = 4.988 \times 10^{-18}$ J:
+
+    $$v = \sqrt{\frac{2 \times 4.988 \times 10^{-18}}{9.11 \times 10^{-31}}} = 3.31 \times 10^6\ \text{m s}^{-1}$$
+
+    **(b)** The electron just fails to arrive if it loses all of its kinetic energy on the way:
+
+    $$V = \frac{W}{q} = \frac{1.139 \times 10^{-17}}{1.60 \times 10^{-19}} = 71.2\ \text{V}$$
+  verify: |
+    def answers(**k):
+        ten = Rational(10)
+        m, e = Rational("9.11")*ten**-31, Rational("1.6")*ten**-19
+        k0 = m*(5*ten**6)**2/2
+        v = symbols("v", positive=True)
+        return {"a": N(solve(m*v**2/2 + 40*e - k0, v)[0], 15), "b": k0/e}
+
+- id: phys.electricity.potential-difference.bird-on-a-power-line
+  title: "Why Can a Bird Sit on a Power Line?"
+  skills: { primary: phys.electricity.potential-difference }
+  subsection: "Energy per unit charge"
+  rating: 1570
+  responseSkills: { reasoning: 1570, precision: 1550 }
+  stem: |
+    A power line without insulation is at 22 000 V compared with the ground. Small birds sit on it with both feet and aren't harmed. But a large bird that touches the line with one wing and a metal pole standing in the ground with the other is killed.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain both observations.
+      rubric:
+        criteria:
+          - { id: between, description: "Says that a current through the bird needs a potential difference between two points of its body", points: 1, dimension: precision }
+          - { id: small, description: "Explains that both feet are on the same wire, a few centimeters apart, where the potential difference is almost zero, because charge gives up very little energy in such a short piece of wire", points: 1, dimension: reasoning }
+          - { id: large, description: "Explains that there is no potential difference between the pole and the ground, so there are 22 000 V between the wings of the large bird", points: 1, dimension: reasoning }
+          - { id: energy, description: "Links this to the harm: a large current flows through the bird, and every coulomb gives up 22 000 J in its body", points: 1, dimension: reasoning }
+  solution: |
+    A charge moves through the bird only if there is a **potential difference between two points of its body**. The 22 000 V is between the line and the *ground*, not between two points of the line.
+
+    **The small bird.** Its feet are a few centimeters apart on the same wire. Charge gives up hardly any energy in such a short, thick piece of metal, so the potential difference between the feet is **almost zero**. Almost no current flows through the bird.
+
+    **The large bird.** The pole is metal and stands in the ground, so there is no potential difference between it and the ground. One wing is on the line, so there are **22 000 V between the wings**. This drives a large current through the body. Each coulomb gives up 22 000 J there, which burns the bird and stops its heart.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.electricity.potential-difference.drops-that-charge-a-can
+  title: "Falling Drops That Charge a Can"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.energy.conservation-energy] }
+  subsection: "Separating charge"
+  rating: 1740
+  responseSkills: { calculation: 1720, reasoning: 1740, synthesis: 1730 }
+  requiresCalculator: true
+  stem: |
+    Drops of water fall from a tap into a metal can that stands on an insulator, 0.400 m below. Each drop has a mass of 0.0500 g and carries a charge of +2.00 nC, which it leaves on the can. The tap is connected to the ground, so a potential difference builds up between the tap and the can. Ignore air resistance.
+  parts:
+    - id: a
+      prompt: Calculate the speed at which a drop reaches the can when the potential difference is 14.7 kV.
+      rating: 1700
+      answer: { type: numeric, key: '2.581472', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the largest potential difference that the drops can build up.
+      rating: 1740
+      answer: { type: numeric, key: '98000', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: Where does the electrical potential energy of the charged can come from?
+      rating: 1700
+      options:
+        - { id: gravity, text: 'From the gravitational potential energy of the drops' }
+        - { id: water, text: 'From chemical energy stored in the water' }
+        - { id: charge, text: 'From the charge of the drops, which turns into energy' }
+        - { id: can, text: 'From the metal of the can, which cools down' }
+      answer: { type: mcq, key: gravity }
+  solution: |
+    The can is positive and repels the positive drops. So a falling drop loses gravitational potential energy but *gains* electrical potential energy, and only the rest becomes kinetic energy.
+
+    **(a)** The two energies are
+
+    $$mgh = 5.00 \times 10^{-5} \times 9.80 \times 0.400 = 1.96 \times 10^{-4}\ \text{J}$$
+
+    $$Vq = 14.7 \times 10^3 \times 2.00 \times 10^{-9} = 2.94 \times 10^{-5}\ \text{J}$$
+
+    $$\tfrac{1}{2}mv^2 = 1.96 \times 10^{-4} - 2.94 \times 10^{-5} = 1.666 \times 10^{-4}\ \text{J}$$
+
+    $$v = \sqrt{\frac{2 \times 1.666 \times 10^{-4}}{5.00 \times 10^{-5}}} = 2.58\ \text{m s}^{-1}$$
+
+    **(b)** The drops arrive more and more slowly as the can charges up. The last one only just gets there, with all of its gravitational potential energy transformed into electrical potential energy:
+
+    $$Vq = mgh, \qquad V = \frac{1.96 \times 10^{-4}}{2.00 \times 10^{-9}} = 9.80 \times 10^4\ \text{V}$$
+
+    After this, the drops are turned back or pushed aside before they reach the can.
+
+    **(c)** Work has to be done to bring positive charge to a positive can. The weight of the drops does it, so the energy comes from their **gravitational potential energy**. A thundercloud works in a similar way: falling hail and rising ice crystals carry opposite charges apart.
+  verify: |
+    def answers(**k):
+        m, q = Rational("0.05")/1000, Rational(2, 10**9)
+        g, h = Rational("9.8"), Rational("0.4")
+        v, V = symbols("v V", positive=True)
+        speed = solve(m*v**2/2 + 14700*q - m*g*h, v)[0]
+        return {"a": N(speed, 15), "b": solve(V*q - m*g*h, V)[0], "c": "gravity"}
+
+- id: phys.electricity.potential-difference.pulling-charged-plates-apart
+  title: "Pulling Two Charged Plates Apart"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.energy.work] }
+  subsection: "Separating charge"
+  rating: 1780
+  responseSkills: { calculation: 1750, reasoning: 1780, synthesis: 1770 }
+  requiresCalculator: true
+  stem: |
+    Two large metal plates stand close together, both neutral. A machine moves electrons from one plate to the other, a few at a time, until the plates have charges of +4.00 µC and −4.00 µC. While it does this, the potential difference between the plates rises in proportion to the charge moved, from 0 to 1.20 kV.
+  parts:
+    - id: a
+      prompt: Calculate the work done by the machine.
+      rating: 1740
+      answer: { type: numeric, key: '0.0024', sigFigs: 3, unit: J, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: The machine is disconnected, so that no charge can leave the plates. The plates attract each other with a constant force of 0.150 N. They are pulled 3.20 cm further apart. Calculate the new potential difference between them.
+      rating: 1780
+      answer: { type: numeric, key: '3600', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    **(a)** The first electrons are moved across almost no potential difference, and the last ones across 1.20 kV. The potential difference rises steadily with the charge, so its average is half of the final value, 600 V:
+
+    $$W = V_\text{average}\,q = 600 \times 4.00 \times 10^{-6} = 2.40 \times 10^{-3}\ \text{J}$$
+
+    This is also the area under a graph of $V$ against $q$, which is a triangle.
+
+    **(b)** Pulling the plates apart does work against their attraction:
+
+    $$W = Fs = 0.150 \times 0.0320 = 4.80 \times 10^{-3}\ \text{J}$$
+
+    No energy is lost, so the plates now store $2.40 \times 10^{-3} + 4.80 \times 10^{-3} = 7.20 \times 10^{-3}$ J.
+
+    The charge is still 4.00 µC. As in part (a), the energy stored is half of the potential difference times the charge:
+
+    $$7.20 \times 10^{-3} = \tfrac{1}{2} V \times 4.00 \times 10^{-6}, \qquad V = 3.60 \times 10^3\ \text{V}$$
+
+    The same charge now has three times the energy, so the potential difference is three times as large. No charge was added. The energy came from the work of pulling.
+  verify: |
+    def answers(**k):
+        x, V = symbols("x V", positive=True)
+        Q = Rational(4, 10**6)
+        stored = lambda top: integrate(top*x/Q, (x, 0, Q))
+        first = stored(1200)
+        return {"a": first, "b": solve(stored(V) - first - Rational("0.15")*Rational("0.032"), V)[0]}
+
+- id: phys.electricity.potential-difference.tubes-of-an-accelerator
+  title: "Why the Tubes of an Accelerator Get Longer"
+  skills: { primary: phys.electricity.potential-difference, secondary: [phys.motion.displacement-velocity, phys.energy.conservation-energy] }
+  subsection: "Energy per unit charge"
+  rating: 1770
+  responseSkills: { calculation: 1750, reasoning: 1770, synthesis: 1760 }
+  requiresCalculator: true
+  stem: |
+    A particle accelerator is a row of metal tubes in a vacuum, with a small gap before each one. Protons start from rest and pass through the middle of the tubes. In every gap, a proton crosses a potential difference of 250 kV, which speeds it up. Inside a tube there is no force on it.
+
+    The potential difference changes direction $4.00 \times 10^7$ times a second. So that every gap speeds the proton up, it has to spend exactly the time between two changes inside each tube. The time spent in the gaps can be ignored.
+  parts:
+    - id: a
+      prompt: Calculate the length of the fourth tube.
+      rating: 1750
+      answer: { type: numeric, key: '0.3460643', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Which tube is twice as long as the fourth?
+      rating: 1770
+      answer: { type: numeric, key: '16' }
+  solution: |
+    **(a)** There is a gap before each tube, so a proton in the fourth tube has crossed four gaps. It has gained
+
+    $$4Vq = 4 \times 250 \times 10^3 \times 1.60 \times 10^{-19} = 1.60 \times 10^{-13}\ \text{J}.$$
+
+    $$v = \sqrt{\frac{2 \times 1.60 \times 10^{-13}}{1.67 \times 10^{-27}}} = 1.384 \times 10^7\ \text{m s}^{-1}$$
+
+    It moves through the tube at this constant speed for $t = \dfrac{1}{4.00 \times 10^7} = 2.50 \times 10^{-8}$ s:
+
+    $$s = vt = 1.384 \times 10^7 \times 2.50 \times 10^{-8} = 0.346\ \text{m}$$
+
+    **(b)** The time in every tube is the same, so a tube twice as long needs twice the speed. Kinetic energy is proportional to $v^2$, so this takes four times the energy. Each gap gives the same energy, so the proton must have crossed $4 \times 4 = 16$ gaps: it is the **16th** tube.
+  verify: |
+    def answers(**k):
+        ten = Rational(10)
+        def tube(n):
+            energy = n*250000*Rational("1.6")*ten**-19
+            return sqrt(2*energy/(Rational("1.67")*ten**-27))/(4*ten**7)
+        n = next(i for i in range(5, 100) if simplify(tube(i) - 2*tube(4)) == 0)
+        return {"a": N(tube(4), 15), "b": n}
