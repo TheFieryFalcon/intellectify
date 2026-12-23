@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:23 UTC
+Claim: free
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -28,7 +28,7 @@ Then, once every skill above is written or skipped:
 |---|---|
 | Static equilibrium and circular motion: section quiz | written |
 | Static equilibrium and circular motion: Section Challenge | written |
-| Gravity and motion: section quiz | todo |
+| Gravity and motion: section quiz | written |
 | Gravity and motion: Section Challenge | todo |
 | Special relativity: section quiz | todo |
 | Special relativity: Section Challenge | todo |
