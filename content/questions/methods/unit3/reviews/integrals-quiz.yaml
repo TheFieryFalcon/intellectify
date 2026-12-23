@@ -171,38 +171,40 @@
         assert len(r) == 1
         return {"a": integrate(s/x**2 - 1, (x, 1, r[0]))}
 
-- id: meth.integrals.sq.fading-push
-  title: "A Push That Fades Away"
+- id: meth.integrals.sq.acceleration-that-grows
+  title: "An Acceleration That Grows Steadily"
   pool: section-quiz
   skills: { primary: meth.integrals.kinematics }
   subsection: "Velocity from acceleration"
-  rating: 1370
-  responseSkills: { calculation: 1320, reasoning: 1350 }
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1340 }
   variants:
-    - { A: 6, n: 2, u: 1, B: 3, c: 4 }
-    - { A: 12, n: 3, u: 2, B: 4, c: 6 }
-    - { A: 10, n: 2, u: 3, B: 5, c: 8 }
-    - { A: 8, n: 4, u: 5, B: 2, c: 7 }
+    - { u: 3, T: 4, w: 11, p: '1', h: '0.5', S: 6, k: 21 }
+    - { u: 2, T: 3, w: 11, p: '2', h: '', S: 4, k: 18 }
+    - { u: 1, T: 2, w: 7, p: '3', h: '1.5', S: 4, k: 25 }
+    - { u: 4, T: 5, w: 9, p: '0.4', h: '0.2', S: 10, k: 24 }
   stem: |
-    A cart on a straight track has a velocity of {{u}} m/s when $t = 0$. After $t$ seconds its acceleration is ${{A}}e^{-{{n}}t}$ m/s².
+    A car is on a straight road. After $t$ seconds its acceleration is $pt$ m/s², where $p$ is a constant. Its velocity increases from {{u}} m/s to {{w}} m/s in the first {{T}} seconds.
   parts:
     - id: a
-      prompt: Find its velocity $v$, in m/s, in terms of $t$.
-      rating: 1340
-      answer: { type: expression, key: '{{c}} - {{B}}e^{-{{n}}t}', vars: { t: { domain: [0, 2] } } }
+      prompt: Find $p$.
+      rating: 1330
+      answer: { type: numeric, key: '{{p}}' }
     - id: b
-      prompt: As $t$ increases, the velocity gets closer and closer to a fixed number of m/s. What is it?
-      rating: 1370
-      answer: { type: numeric, key: '{{c}}' }
+      prompt: Find the car's velocity when $t = {{S}}$, in m/s.
+      rating: 1350
+      answer: { type: numeric, key: '{{k}}' }
   solution: |
-    **(a)** Integrate the acceleration: $v = -{{B}}e^{-{{n}}t} + c$. At $t = 0$, $e^0 = 1$, so ${{u}} = -{{B}} + c$ and $c = {{c}}$. Therefore $v = {{c}} - {{B}}e^{-{{n}}t}$.
+    **(a)** Integrate the acceleration: $v = \dfrac{pt^2}{2} + c$. At $t = 0$ the velocity is {{u}}, so $c = {{u}}$. At $t = {{T}}$ it is {{w}}:
+    $$\frac{p \times {{T}}^2}{2} + {{u}} = {{w}}, \qquad \text{so} \qquad p = \frac{2({{w}} - {{u}})}{ {{T}}^2} = {{p}}.$$
 
-    **(b)** As $t$ increases, $e^{-{{n}}t}$ gets closer and closer to 0. So the velocity gets closer and closer to {{c}} m/s.
+    **(b)** Put in this value of $p$: $v = {{h}}t^2 + {{u}}$. At $t = {{S}}$, $v = {{k}}$ m/s.
   verify: |
-    def answers(A, n, u, **rest):
-        t, s = symbols("t s", positive=True)
-        v = u + integrate(A*exp(-n*s), (s, 0, t))
-        return {"a": v, "b": limit(v, t, oo)}
+    def answers(u, T, w, S, **rest):
+        t, p = symbols("t p", positive=True)
+        r = solve(integrate(p*t, (t, 0, T)) - (w - u), p)
+        assert len(r) == 1
+        return {"a": r[0], "b": u + integrate(r[0]*t, (t, 0, S))}
 
 - id: meth.integrals.sq.revenue-per-ticket
   title: "Revenue From Cheaper and Cheaper Tickets"
@@ -345,7 +347,7 @@
   rating: 1440
   responseSkills: { calculation: 1390, reasoning: 1430 }
   variants:
-    - { m: 6, b: 12, u: 9, v: '3t^2 - 12t + 9', X: 't^3 - 6t^2 + 9t', f: '3(t - 1)(t - 3)', a: 1, c: 3, g: 't(t - 3)^2', k: 4, D: 8 }
+    - { m: 18, b: 36, u: 27, v: '9t^2 - 36t + 27', X: '3t^3 - 18t^2 + 27t', f: '9(t - 1)(t - 3)', a: 1, c: 3, g: '3t(t - 3)^2', k: 12, D: 24 }
     - { m: 6, b: 24, u: 36, v: '3t^2 - 24t + 36', X: 't^3 - 12t^2 + 36t', f: '3(t - 2)(t - 6)', a: 2, c: 6, g: 't(t - 6)^2', k: 32, D: 64 }
     - { m: 12, b: 24, u: 18, v: '6t^2 - 24t + 18', X: '2t^3 - 12t^2 + 18t', f: '6(t - 1)(t - 3)', a: 1, c: 3, g: '2t(t - 3)^2', k: 8, D: 16 }
     - { m: 3, b: 12, u: 18, v: '1.5t^2 - 12t + 18', X: '0.5t^3 - 6t^2 + 18t', f: '1.5(t - 2)(t - 6)', a: 2, c: 6, g: '0.5t(t - 6)^2', k: 16, D: 32 }

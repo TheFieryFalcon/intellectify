@@ -43,6 +43,10 @@ Claim: free
 | `meth.continuous.normal` | 2026-12-23 15:42 | 20 and the tutorial | 0 |
 | `meth.continuous.normal-probabilities` | 2026-12-23 15:42 | 40 and the tutorial | 0 |
 | `meth.proportions.sampling` | 2026-12-23 15:42 | 18 and the tutorial | 0 |
+| Further differentiation and applications: section quiz | 2026-12-23 16:42 | 16 | 1: the solution of `exponential-of-a-cosine` showed "− × 1 × e⁰" in one variant |
+| Further differentiation and applications: Section Challenge | 2026-12-23 16:42 | 15 | 0 |
+| `meth.proportions.sample-proportions` | 2026-12-23 16:42 | 25 and the tutorial | 0 |
+| Integrals: section quiz | 2026-12-23 16:42 | 16 | 2: `fading-push` was parts (a) and (b) of the practice question `sinking-in-oil` in `meth.integrals.kinematics`, now replaced by `acceleration-that-grows` (1350); one variant of `out-and-back` had the same motion as the practice question `distance-with-turns`, now changed |
 
 ## Needs the Owner
 
@@ -71,3 +75,7 @@ Claim: free
 - `meth.continuous.normal-probabilities` (`every-link-must-hold`, 1590, and `largest-of-five`, 1600): both take the nth root of a probability and then use the inverse normal, once for the weakest link and once for the heaviest pumpkin. Decide whether to keep both.
 - The Cloudflare "Workers Builds: intellectify" check passed on 9f2346e, so the item above about it may be out of date.
 - The 4 skills logged on 2026-12-23 at 15:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the normal probabilities with a script and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- Further differentiation Section Challenge (`product-that-never-reaches-e`): part (a) is half of part (a) of the practice question `trapping-e` in `meth.further-differentiation.exponential-derivatives` (eˣ > 1 + x). It was left alone because it leads into part (b), which is new here. Decide whether the overlap is fine for a Challenge.
+- Integrals section quiz (`acceleration-that-grows`, 1350): written during a review, so nobody else has solved it. Check the question and its rating.
+- For the review of the interval estimates section quiz: `how-many-possible-values` asks the same thing as part (a) of the practice question `small-sample-exactly` in `meth.proportions.sample-proportions`, with a different sample size. Replace it then. No decision is needed.
+- The 4 items logged on 2026-12-23 at 16:42 were solved from the stems for every variant, the sample proportions with a script and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
