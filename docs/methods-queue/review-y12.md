@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-23 11:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -31,6 +31,10 @@ Claim: 2026-12-23 11:40
 | `meth.integrals.areas` | 2026-12-23 10:42 | 40 and the tutorial | 1: the solution of `circle-over-a-parabola` said we can't integrate a root of this kind "yet", but Methods never teaches it (its answer wasn't wrong) |
 | `meth.integrals.kinematics` | 2026-12-23 10:42 | 25 and the tutorial | 0 |
 | `meth.discrete.random-variables` | 2026-12-23 10:42 | 16 and the tutorial | 1: part (b) of `toss-until-two-match` could be read as a new experiment with 5 tosses, and now says "Given that X = 5" (its answer is the same either way) |
+| `meth.discrete.bernoulli` | 2026-12-23 11:43 | 12 and the tutorial | 1: the title of `probability-from-the-spread` said standard deviation, but the question gives the variance |
+| `meth.discrete.linear-changes` | 2026-12-23 11:43 | 16 and the tutorial | 0 |
+| `meth.discrete.expectation` | 2026-12-23 11:43 | 25 and the tutorial | 1: in one variant of `roll-again-or-stop` (12 sides), keeping an 8 and rolling again are worth exactly the same, so 8 was a fair answer to part (c) but was marked wrong. That variant now has 16 sides, which has no tie |
+| `meth.discrete.binomial` | 2026-12-23 11:43 | 40 and the tutorial | 5: the tutorial said the peak is left of the middle whenever p < 0.5, which is false for n = 10 and p = 0.49; the titles of `third-success-on-a-given-trial`, `spread-of-a-proportion`, `no-two-in-a-row` and `scaling-up-at-least-one` gave a number that was wrong for some variants |
 
 ## Needs the Owner
 
@@ -51,3 +55,5 @@ Claim: 2026-12-23 11:40
 - The 4 skills logged on 2026-12-23 at 07:41 took about 4 minutes by the clock, CI included. Answers were worked out from the stems for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
 - `meth.discrete.random-variables` (`two-most-likely-values`, 1710): setting two probabilities in a row equal gives the answer in one line, and a table on a calculator shows it too, so this may be Tier 4 (about 1620). Lowering it would leave 2 questions at Tier 5, and 3 is the minimum. Decide whether the rating stands.
 - The 4 skills logged on 2026-12-23 at 10:42 took about 5 minutes by the clock, CI included. Answers were worked out from the stems by hand for every variant, with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- `meth.discrete.bernoulli` (`always-guess-the-likely-one`, 1700): its proof comes down to the sign of (1 − p)(2p − 1), like `do-three-heads-beat-one` in `meth.discrete.binomial`, which is no easier and is rated 1590. So it may be Tier 4 (about 1600). Lowering it would leave 2 questions at Tier 5, and 3 is the minimum. Decide whether the rating stands.
+- The 4 skills logged on 2026-12-23 at 11:43 took about 6 minutes by the clock, CI included. Answers were worked out from the stems for every variant, most numeric ones with short scripts and the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
