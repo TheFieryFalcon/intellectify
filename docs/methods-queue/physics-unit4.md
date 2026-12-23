@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:18 UTC
+Claim: 2026-12-23 10:20 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,8 +15,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.electromagnetism.magnetic-force` | 40 | written |
 | `phys.electromagnetism.motors` | 25 | written |
 | `phys.electromagnetism.moving-conductor` | 15 | written |
-| `phys.electromagnetism.induction` | 40 | todo |
-| `phys.electromagnetism.lenzs-law` | 25 | todo |
+| `phys.electromagnetism.induction` | 40 | written |
+| `phys.electromagnetism.lenzs-law` | 25 | written |
 | `phys.electromagnetism.transformers` | 25 | todo |
 | `phys.particles.charged-particles` | 40 | todo |
 | `phys.particles.relativistic-momentum` | 15 | todo |
@@ -59,3 +59,4 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.induction` (`current-in-two-steps`, `charge-that-was-pushed`, `rod-on-v-shaped-rails`, `field-of-the-earth-by-turning`, `a-sine-curve-from-circles`, `two-heaters-out-of-step`): the rms value of a current that isn't a sine curve, a charge from a change of flux, rails in a V, and proofs of the sine curve and of the factor √2. The syllabus names none of them. Decide whether to keep them.
 - `phys.electromagnetism.lenzs-law`: the tutorial defines eddy currents, which the syllabus doesn't name, because braking and hotplates need them. Confirm.
 - `phys.electromagnetism.lenzs-law` (`resistance-from-two-speeds`, `equal-areas`, `most-powerful-speed`, `plate-that-swings`, `ring-that-jumps`): two unknowns of a motor, areas under a graph of the emf, the largest power of a motor, and two known demonstrations. The syllabus names none of them. Decide whether to keep them.
+- `phys.electromagnetism.transformers` (`two-possible-currents`, `resistance-seen-through-a-transformer`, `metal-saved-by-voltage`, `more-load-more-current`): a quadratic equation for the current in a line, solved on a calculator, a resistor behind a transformer, the metal in the cables, and why the primary current follows the load. The syllabus names none of them. Decide whether to keep them.

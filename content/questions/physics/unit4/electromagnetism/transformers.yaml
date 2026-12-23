@@ -1,0 +1,763 @@
+# Transformers and power transmission (4.1.15).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.electromagnetism.transformers.more-turns-more-volts
+  title: "A Transformer That Raises the Voltage"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "The turns ratio"
+  rating: 1080
+  responseSkills: { precision: 1080 }
+  stem: |
+    A step-up transformer has
+  parts:
+    - id: a
+      options:
+        - { id: s, text: 'more turns on its secondary coil than on its primary coil' }
+        - { id: p, text: 'more turns on its primary coil than on its secondary coil' }
+        - { id: e, text: 'equal numbers of turns, but a thicker wire in its secondary coil' }
+        - { id: o, text: 'only one coil' }
+      answer: { type: mcq, key: s }
+  solution: |
+    The voltages are in the ratio of the turns, $\dfrac{V_p}{V_s} = \dfrac{N_p}{N_s}$. For $V_s$ to be larger than $V_p$, the **secondary coil needs more turns**.
+
+- id: phys.electromagnetism.transformers.output-from-the-turns
+  title: "Output Voltage From the Turns"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "The turns ratio"
+  rating: 1130
+  responseSkills: { calculation: 1130 }
+  requiresCalculator: true
+  variants:
+    - { P: '230', n: '1150', m: '60', key: '12.00000', ans: '12.0' }
+    - { P: '240', n: '800', m: '45', key: '13.50000', ans: '13.5' }
+    - { P: '110', n: '550', m: '1800', key: '360.0000', ans: '360' }
+  stem: |
+    A transformer has {{n}} turns on its primary coil and {{m}} turns on its secondary coil. The primary coil is connected to a {{P}} V AC supply. Calculate the output voltage.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true }
+  solution: |
+    $$V_s = V_p \times \frac{N_s}{N_p} = {{P}} \times \frac{ {{m}} }{ {{n}} } = {{ans}}\ \text{V}$$
+  verify: |
+    def answers(P, n, m, **k):
+        per_turn = Rational(P)/int(n)
+        return {"a": per_turn*int(m)}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.electromagnetism.transformers.turns-for-a-charger
+  title: "Winding a Transformer for a Laptop"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "The turns ratio"
+  rating: 1250
+  responseSkills: { calculation: 1250 }
+  requiresCalculator: true
+  variants:
+    - { P: '230', S: '19.0', n: '1150', key: '95', ans: '95' }
+    - { P: '240', S: '5.00', n: '960', key: '20', ans: '20' }
+    - { P: '230', S: '12.0', n: '1610', key: '84', ans: '84' }
+  stem: |
+    A transformer has to change {{P}} V AC to {{S}} V AC. Its primary coil has {{n}} turns. Calculate the number of turns of the secondary coil.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}' }
+  solution: |
+    $$N_s = N_p \times \frac{V_s}{V_p} = {{n}} \times \frac{ {{S}} }{ {{P}} } = {{ans}}$$
+  verify: |
+    def answers(P, S, n, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(P)*x - Rational(S)*int(n), x)[0]}
+
+- id: phys.electromagnetism.transformers.battery-on-a-transformer
+  title: "Connecting a Transformer to a Battery"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "The turns ratio"
+  rating: 1260
+  responseSkills: { reasoning: 1260 }
+  stem: |
+    A step-up transformer with a turns ratio of 1 : 20 is connected to a 12 V battery. What is its output voltage while the battery stays connected?
+  parts:
+    - id: a
+      options:
+        - { id: z, text: 'Zero, because the flux in the core is constant' }
+        - { id: h, text: '240 V DC' }
+        - { id: a, text: '240 V AC' }
+        - { id: t, text: '12 V DC, because a transformer changes only AC' }
+      answer: { type: mcq, key: z }
+  solution: |
+    A battery gives a constant direct current. The flux in the core is then **constant**, and an emf is induced in the secondary coil only when the flux changes. So the output is **zero**. (There is a short pulse when the battery is connected or disconnected.)
+
+- id: phys.electromagnetism.transformers.heat-in-a-cable
+  title: "Heat in a Power Line"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1250
+  responseSkills: { calculation: 1250 }
+  requiresCalculator: true
+  variants:
+    - { I: '85.0', R: '3.20', key: '23120.00', ans: '2.31 \times 10^{4}' }
+    - { I: '140', R: '1.75', key: '34300.00', ans: '3.43 \times 10^{4}' }
+    - { I: '36.0', R: '8.40', key: '10886.40', ans: '1.09 \times 10^{4}' }
+  stem: |
+    A power line with a total resistance of {{R}} Ω has an rms current of {{I}} A. Calculate the power that is lost as heat in the line.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: W, anyUnit: true }
+  solution: |
+    $$P_\text{loss} = I^2R = {{I}}^2 \times {{R}} = {{ans}}\ \text{W}$$
+  verify: |
+    def answers(I, R, **k):
+        drop = Rational(I)*Rational(R)
+        return {"a": drop*Rational(I)}
+
+- id: phys.electromagnetism.transformers.small-current-from-the-wall
+  title: "Current on the Other Side"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Ideal transformers"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  requiresCalculator: true
+  variants:
+    - { P: '230', S: '12.0', I: '4.50', w: '54.00', key: '0.2347826', ans: '0.235' }
+    - { P: '240', S: '19.5', I: '3.20', w: '62.40', key: '0.2600000', ans: '0.260' }
+    - { P: '230', S: '5.00', I: '2.40', w: '12.00', key: '0.05217391', ans: '0.0522' }
+  stem: |
+    An ideal transformer is connected to {{P}} V AC. Its output is {{S}} V, and it supplies a current of {{I}} A. Calculate the current in the primary coil.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true }
+  solution: |
+    No power is lost in an ideal transformer:
+
+    $$V_pI_p = V_sI_s \qquad\text{so}\qquad I_p = \frac{ {{S}} \times {{I}} }{ {{P}} } = {{ans}}\ \text{A}$$
+  verify: |
+    def answers(P, S, I, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(P)*x - Rational(S)*Rational(I), x)[0]}
+
+- id: phys.electromagnetism.transformers.power-of-a-real-transformer
+  title: "A Transformer That Gets Warm"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Ideal transformers"
+  rating: 1360
+  responseSkills: { calculation: 1360 }
+  requiresCalculator: true
+  variants:
+    - { P: '230', I: '1.60', p: '94.0', V: '12.0', a: '368.0', b: '345.9', key: '28.82667', ans: '28.8' }
+    - { P: '240', I: '0.860', p: '91.0', V: '24.0', a: '206.4', b: '187.8', key: '7.826000', ans: '7.83' }
+    - { P: '230', I: '2.30', p: '96.0', V: '48.0', a: '529.0', b: '507.8', key: '10.58000', ans: '10.6' }
+  stem: |
+    The primary coil of a transformer has a voltage of {{P}} V and a current of {{I}} A. Because of losses, only {{p}}% of the input power reaches the output, which has a voltage of {{V}} V. Calculate the output current.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The input power is $V_pI_p = {{P}} \times {{I}} = {{a}}$ W. The output power is {{p}}% of this, {{b}} W:
+
+    $$I_s = \frac{P_s}{V_s} = \frac{ {{b}} }{ {{V}} } = {{ans}}\ \text{A}$$
+  verify: |
+    def answers(P, I, p, V, **k):
+        x = symbols("x")
+        lost = Rational(P)*Rational(I)*(100 - Rational(p))/100
+        return {"a": solve(Rational(P)*Rational(I) - lost - x*Rational(V), x)[0]}
+
+- id: phys.electromagnetism.transformers.sheets-in-the-core
+  title: "A Core Made of Thin Sheets"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Ideal transformers"
+  rating: 1370
+  responseSkills: { reasoning: 1370 }
+  stem: |
+    The iron core of a transformer isn't one solid block. It consists of many thin sheets with insulation between them. What is the reason?
+  parts:
+    - id: a
+      options:
+        - { id: eddy, text: 'It keeps the eddy currents in the iron small, so less energy is lost as heat' }
+        - { id: flux, text: 'It keeps the magnetic flux out of the iron' }
+        - { id: volt, text: 'It makes the output voltage larger than the ratio of the turns allows' }
+        - { id: coil, text: 'It stops the current in the primary coil from flowing into the secondary coil' }
+      answer: { type: mcq, key: eddy }
+  solution: |
+    The flux in the core changes all the time, so currents are induced in the iron itself. In a solid block, these **eddy currents** would be large and heat the core. The insulation between the sheets breaks up their paths. Only small currents are left, so **less energy is lost as heat**.
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.electromagnetism.transformers.ten-times-the-voltage
+  title: "The Same Power at Ten Times the Voltage"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Why power is sent at high voltage"
+  rating: 1400
+  responseSkills: { reasoning: 1400 }
+  stem: |
+    The same power is sent through the same line at 10 times the voltage. The power lost in the line is now
+  parts:
+    - id: a
+      options:
+        - { id: h, text: '$\frac{1}{100}$ of what it was' }
+        - { id: t, text: '$\frac{1}{10}$ of what it was' }
+        - { id: s, text: 'the same' }
+        - { id: m, text: '100 times what it was' }
+      answer: { type: mcq, key: h }
+  solution: |
+    The power sent is $P = VI$. At 10 times the voltage, the current is $\frac{1}{10}$ as large. The loss is $I^2R$, and the line is the same, so it is $\left(\frac{1}{10}\right)^2 = \frac{1}{100}$ **of what it was**.
+
+    The formula $\dfrac{V^2}{R}$ seems to say the opposite. But there, $V$ would have to be the voltage *drop* along the line, which is ten times smaller.
+  verify: |
+    def answers(**k):
+        P, V, R = symbols("P V R", positive=True)
+        loss = lambda v: (P/v)**2*R
+        assert simplify(loss(10*V)/loss(V)) == Rational(1, 100)
+        return {"a": "h"}
+
+- id: phys.electromagnetism.transformers.output-against-input
+  title: "Turns From a Straight Line"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "The turns ratio"
+  rating: 1410
+  responseSkills: { calculation: 1400, reading: 1410 }
+  requiresCalculator: true
+  stem: |
+    Students measure the output voltage of a transformer for different input voltages. The primary coil has 600 turns. The graph shows their line of best fit.
+
+    ```diagram
+    view: [-0.8, 7.4, -0.7, 4.6]
+    width: 400
+    grid: true
+    axes: { x: 'V_p\ (\text{V})', y: 'V_s\ (\text{V})', ticks: 1 }
+    alt: A straight line through the origin that passes through an input of 5 volts and an output of 3 volts.
+    draw:
+      - { type: segment, from: [0, 0], to: [6.5, 3.9], color: accent }
+      - { type: point, at: [5, 3] }
+    ```
+
+    Calculate the number of turns of the secondary coil.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '360' }
+  solution: |
+    $V_s = \dfrac{N_s}{N_p} \times V_p$, so the gradient of the line is the ratio of the turns:
+
+    $$\frac{N_s}{N_p} = \frac{3.0}{5.0} = 0.60$$
+
+    $$N_s = 0.60 \times 600 = 360$$
+  verify: |
+    def answers(**k):
+        x = symbols("x")
+        return {"a": solve(x/600 - Rational(3, 5), x)[0]}
+
+- id: phys.electromagnetism.transformers.lamps-on-one-transformer
+  title: "How Many Garden Lamps?"
+  skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electricity.electrical-power] }
+  subsection: "Ideal transformers"
+  rating: 1440
+  responseSkills: { calculation: 1430, reading: 1440, synthesis: 1430 }
+  requiresCalculator: true
+  variants:
+    - { p: '35.0', v: '12.0', F: '2.00', T: '460.0', q: '13.14', n: '13' }
+    - { p: '20.0', v: '12.0', F: '0.800', T: '184.0', q: '9.200', n: '9' }
+    - { p: '50.0', v: '24.0', F: '3.15', T: '724.5', q: '14.49', n: '14' }
+  stem: |
+    An ideal transformer is connected to 230 V AC. A fuse breaks the circuit of the primary coil if its current is larger than {{F}} A. Lamps for a garden, each with a power of {{p}} W at {{v}} V, are connected in parallel to the secondary coil. What is the largest number of lamps that can be used at their normal voltage?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The largest input power is $230 \times {{F}} = {{T}}$ W. An ideal transformer loses none of it, so this is also the largest output power:
+
+    $$\frac{ {{T}} }{ {{p}} } = {{q}}$$
+
+    The number of lamps is a whole number, so at most **{{n}}** lamps can be used.
+  verify: |
+    def answers(p, v, F, **k):
+        n = 0
+        # Add lamps while the primary current allows it.
+        while (n + 1)*Rational(p)/230 <= Rational(F):
+            n += 1
+        return {"a": Integer(n)}
+
+- id: phys.electromagnetism.transformers.loss-as-a-percentage
+  title: "What Share of the Power Is Lost?"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1440
+  responseSkills: { calculation: 1440 }
+  requiresCalculator: true
+  variants:
+    - { P: '2.40', U: '22.0', R: '6.50', I: '109.1', W: '2.400 \times 10^{6}', ka: '77355.37', aa: '7.74 \times 10^{4}', L: '7.736 \times 10^{4}', kb: '3.223140', ab: '3.22' }
+    - { P: '0.850', U: '11.0', R: '9.20', I: '77.27', W: '8.500 \times 10^{5}', ka: '54933.88', aa: '5.49 \times 10^{4}', L: '5.493 \times 10^{4}', kb: '6.462810', ab: '6.46' }
+    - { P: '18.0', U: '66.0', R: '4.10', I: '272.7', W: '1.800 \times 10^{7}', ka: '304958.7', aa: '3.05 \times 10^{5}', L: '3.050 \times 10^{5}', kb: '1.694215', ab: '1.69' }
+  stem: |
+    A power station sends {{P}} MW into a line at {{U}} kV. The line has a total resistance of {{R}} Ω. Calculate:
+  parts:
+    - id: a
+      prompt: the power lost in the line
+      rating: 1420
+      answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: the percentage of the power that is lost
+      rating: 1440
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** First find the current:
+
+    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^6}{ {{U}} \times 10^3} = {{I}}\ \text{A}$$
+
+    $$P_\text{loss} = I^2R = {{I}}^2 \times {{R}} = {{aa}}\ \text{W}$$
+
+    **(b)**
+
+    $$\frac{ {{L}} }{ {{P}} \times 10^6} \times 100\% = {{ab}}\%$$
+  verify: |
+    def answers(P, U, R, **k):
+        P, U = Rational(P)*10**6, Rational(U)*1000
+        far = U - P/U*Rational(R)  # voltage at the far end
+        lost = P - far*P/U
+        return {"a": lost, "b": 100*lost/P}
+
+- id: phys.electromagnetism.transformers.how-a-transformer-works
+  title: "Voltage Without a Connection"
+  skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electromagnetism.induction] }
+  subsection: "The turns ratio"
+  rating: 1460
+  responseSkills: { precision: 1450, reasoning: 1460, synthesis: 1450 }
+  stem: |
+    The two coils of a step-down transformer aren't connected to each other, but a lamp on the secondary coil shines when the primary coil is connected to an AC supply.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain how the lamp gets its voltage, what the iron core is for, and why this voltage is smaller than that of the supply.
+      rubric:
+        criteria:
+          - { id: flux, description: "Says that the alternating current in the primary coil makes a magnetic flux that changes all the time", points: 1, dimension: precision }
+          - { id: core, description: "Says that the iron core makes this flux stronger and leads it through the secondary coil", points: 1, dimension: reasoning }
+          - { id: induce, description: "Says that the changing flux induces an emf in the secondary coil (Faraday's law)", points: 1, dimension: precision }
+          - { id: turns, description: "Says that the emf per turn is the same in both coils, so the secondary coil, with fewer turns, has a smaller voltage", points: 1, dimension: reasoning }
+  solution: |
+    **The voltage.** The alternating current in the primary coil makes a **magnetic flux** that changes all the time. This changing flux passes through the secondary coil as well. By **Faraday's law**, it induces an emf there, and this emf drives the current in the lamp.
+
+    **The core.** Iron makes the flux much stronger and leads it from one coil to the other. So almost all of the flux of the primary coil passes through the secondary coil too.
+
+    **Why it is smaller.** Each turn of both coils has the same changing flux, so the emf *per turn* is the same. A step-down transformer has fewer turns on its secondary coil, so its total emf is smaller.
+
+- id: phys.electromagnetism.transformers.two-outputs
+  title: "One Transformer, Two Outputs"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Ideal transformers"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { P: '230', a: '12.0', i: '5.00', b: '5.00', j: '2.60', x: '60.00', y: '13.00', t: '73.00', key: '0.3173913', ans: '0.317' }
+    - { P: '240', a: '24.0', i: '1.80', b: '3.30', j: '6.50', x: '43.20', y: '21.45', t: '64.65', key: '0.2693750', ans: '0.269' }
+    - { P: '230', a: '48.0', i: '0.750', b: '9.00', j: '4.20', x: '36.00', y: '37.80', t: '73.80', key: '0.3208696', ans: '0.321' }
+  stem: |
+    An ideal transformer has one primary coil, connected to {{P}} V AC, and two separate secondary coils. The first supplies {{i}} A at {{a}} V, and the second supplies {{j}} A at {{b}} V. Both are connected to resistors. Calculate the current in the primary coil.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    Add the power of the two outputs:
+
+    $$P = {{a}} \times {{i}} + {{b}} \times {{j}} = {{x}} + {{y}} = {{t}}\ \text{W}$$
+
+    All of it comes from the primary coil:
+
+    $$I_p = \frac{P}{V_p} = \frac{ {{t}} }{ {{P}} } = {{ans}}\ \text{A}$$
+  verify: |
+    def answers(P, a, i, b, j, **k):
+        x = symbols("x")
+        return {"a": solve(Rational(P)*x - Rational(a)*Rational(i) - Rational(b)*Rational(j), x)[0]}
+
+- id: phys.electromagnetism.transformers.voltage-at-the-far-end
+  title: "The Voltage at the Farm"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { P: '480', U: '6.60', R: '5.20', I: '72.73', d: '378.2', key: '6221.818', ans: '6.22 \times 10^{3}' }
+    - { P: '1200', U: '11.0', R: '3.80', I: '109.1', d: '414.5', key: '10585.45', ans: '1.06 \times 10^{4}' }
+    - { P: '95.0', U: '2.20', R: '7.50', I: '43.18', d: '323.9', key: '1876.136', ans: '1.88 \times 10^{3}' }
+  stem: |
+    A substation sends {{P}} kW into a line at {{U}} kV. The total resistance of the line is {{R}} Ω. Calculate the voltage at the far end of the line.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The power and the voltage are both given at the *start* of the line, so they give its current:
+
+    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^3}{ {{U}} \times 10^3} = {{I}}\ \text{A}$$
+
+    The voltage drop along the line is
+
+    $$\Delta V = IR = {{I}} \times {{R}} = {{d}}\ \text{V}.$$
+
+    So the voltage at the far end is ${{U}} \times 10^3 - {{d}} = {{ans}}$ V.
+  verify: |
+    def answers(P, U, R, **k):
+        P, U = Rational(P)*1000, Rational(U)*1000
+        I = P/U
+        # Power that arrives, divided by the current.
+        return {"a": (P - I**2*Rational(R))/I}
+
+- id: phys.electromagnetism.transformers.why-the-lines-are-high-voltage
+  title: "Why Pylons Carry 330 000 Volts"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Why power is sent at high voltage"
+  rating: 1480
+  responseSkills: { clarity: 1450, precision: 1450, reasoning: 1480 }
+  stem: |
+    A power station produces electricity at 22 kV. It is sent to a city over a distance of 200 km at 330 kV, and used in homes at 230 V.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain why the voltage is raised and lowered again, and why the supply is AC and not DC. Refer to the current in the line.
+      rubric:
+        criteria:
+          - { id: current, description: "Says that for the same power P = VI, a higher voltage means a smaller current", points: 1, dimension: reasoning }
+          - { id: loss, description: "Says that the power lost as heat in the line is I²R, so it falls with the square of the current", points: 1, dimension: precision }
+          - { id: safe, description: "Says that the voltage is lowered near the city because high voltage is dangerous and appliances are made for a low one", points: 1, dimension: reasoning }
+          - { id: ac, description: "Says that transformers change the voltage easily, but need a changing flux, so they need AC", points: 1, dimension: reasoning }
+          - { id: clear, description: "Gives the steps in the order in which the power travels, or as a clear chain of causes", points: 1, dimension: clarity }
+  solution: |
+    **Raising the voltage.** The power that the station sends is $P = VI$. At 330 kV in place of 22 kV, the voltage is 15 times as large, so the **current is 15 times smaller** for the same power.
+
+    The cables have a resistance $R$, and the power lost as heat is $P_\text{loss} = I^2R$. It depends on the *square* of the current, so it is $15^2 = 225$ times smaller. Over 200 km, this makes a great difference.
+
+    **Lowering it again.** A voltage of 330 kV would be far too dangerous in a home, and appliances couldn't be insulated against it. So the voltage is lowered in several steps near the city, to 230 V.
+
+    **Why AC.** The voltage is changed with **transformers**. These work only if the flux in their cores changes all the time, which needs an alternating current. A direct current would give no output at all.
+
+- id: phys.electromagnetism.transformers.longest-line
+  title: "How Long Can the Line Be?"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1510
+  responseSkills: { calculation: 1500, reasoning: 1510 }
+  requiresCalculator: true
+  variants:
+    - { P: '12.0', U: '66.0', r: '0.120', x: '3.20', I: '181.8', L: '3.840 \times 10^{5}', R: '11.62', key: '96.80000', ans: '96.8' }
+    - { P: '4.50', U: '33.0', r: '0.250', x: '4.00', I: '136.4', L: '1.800 \times 10^{5}', R: '9.680', key: '38.72000', ans: '38.7' }
+    - { P: '30.0', U: '132', r: '0.0850', x: '2.50', I: '227.3', L: '7.500 \times 10^{5}', R: '14.52', key: '170.8235', ans: '171' }
+  stem: |
+    A wind farm sends {{P}} MW into a power line at {{U}} kV. The total resistance of the line is {{r}} Ω for each kilometer of its length. At most {{x}}% of the power may be lost in the line. Calculate the greatest possible length of the line.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    The greatest loss allowed is {{x}}% of {{P}} MW, which is {{L}} W. The current is
+
+    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^6}{ {{U}} \times 10^3} = {{I}}\ \text{A}.$$
+
+    The largest resistance follows from $P_\text{loss} = I^2R$:
+
+    $$R = \frac{ {{L}} }{ {{I}}^2} = {{R}}\ \Omega$$
+
+    Each kilometer has {{r}} Ω, so the length is at most $\dfrac{ {{R}} }{ {{r}} } = {{ans}}$ km.
+  verify: |
+    def answers(P, U, r, x, **k):
+        d = symbols("d")
+        P, U = Rational(P)*10**6, Rational(U)*1000
+        return {"a": solve((P/U)**2*Rational(r)*d - P*Rational(x)/100, d)[0]*1}
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.electromagnetism.transformers.transformer-turned-around
+  title: "A Transformer Connected Backward"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Ideal transformers"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { a: '230', b: '12.0', i: '0.250', o: '4408', key: '4408.333', ans: '4.41 \times 10^{3}', kb: '4.791667', ab: '4.79' }
+    - { a: '240', b: '19.0', i: '0.180', o: '3032', key: '3031.579', ans: '3.03 \times 10^{3}', kb: '2.273684', ab: '2.27' }
+    - { a: '230', b: '24.0', i: '0.400', o: '2204', key: '2204.167', ans: '2.20 \times 10^{3}', kb: '3.833333', ab: '3.83' }
+  stem: |
+    A transformer is made to change {{a}} V to {{b}} V. By mistake, someone connects the {{a}} V supply to its low-voltage side. Assume that the transformer still works as an ideal one.
+  parts:
+    - id: a
+      prompt: Calculate the voltage at the other side.
+      rating: 1550
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: Something connected to the other side takes a current of {{i}} A. Calculate the current from the supply.
+      rating: 1560
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The numbers of turns are in the ratio {{a}} : {{b}}. The low-voltage side has fewer turns, and it is now the primary coil. So the transformer steps the voltage *up*.
+
+    **(a)**
+
+    $$V_s = {{a}} \times \frac{ {{a}} }{ {{b}} } = {{ans}}\ \text{V}$$
+
+    This is very dangerous.
+
+    **(b)** The input power is equal to the output power:
+
+    $$I_p = \frac{V_sI_s}{V_p} = \frac{ {{o}} \times {{i}} }{ {{a}} } = {{ab}}\ \text{A}$$
+  verify: |
+    def answers(a, b, i, **k):
+        a, b, i = Rational(a), Rational(b), Rational(i)
+        few, many = b, a  # turns, up to a common factor
+        out = a/few*many
+        return {"a": out, "b": out*i/a}
+
+- id: phys.electromagnetism.transformers.burnt-by-a-battery
+  title: "The Transformer That Burned on DC"
+  skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electromagnetism.lenzs-law] }
+  subsection: "The turns ratio"
+  rating: 1580
+  responseSkills: { precision: 1550, reasoning: 1580, synthesis: 1570 }
+  stem: |
+    The primary coil of a transformer has a resistance of only 4 Ω. On a 230 V AC supply, and with nothing connected to its secondary coil, its current is about 0.1 A, and it stays cool. On a 230 V *DC* supply, it soon starts to smoke.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain both observations. Support your answer with a calculation.
+      rubric:
+        criteria:
+          - { id: induced, description: "AC: says that the changing flux also induces an emf in the primary coil itself", points: 1, dimension: reasoning }
+          - { id: opposes, description: "Says that by Lenz's law this emf opposes the supply voltage and almost cancels it, so only a small current flows", points: 1, dimension: reasoning }
+          - { id: dc, description: "DC: says that the flux is constant, so there is no such emf, and only the resistance limits the current", points: 1, dimension: precision }
+          - { id: number, description: "Calculates the current (about 58 A) or the power (about 13 kW) for DC, and concludes that the coil overheats", points: 1, dimension: reasoning }
+  solution: |
+    **AC.** The alternating current makes a flux in the core that changes all the time. This flux passes through the secondary coil, but also through the **primary coil itself**, and induces an emf there. By **Lenz's law**, this emf opposes the change of the current, so it is opposite to the voltage of the supply. It is almost as large as that voltage, like the back emf of a motor that runs without a load. So only a small current flows, and the coil stays cool.
+
+    **DC.** A constant current makes a constant flux, so there is **no induced emf**. Only the small resistance of the coil limits the current:
+
+    $$I = \frac{V}{R} = \frac{230}{4} = 58\ \text{A}$$
+
+    The heating power is $VI = 230 \times 58 \approx 1.3 \times 10^4$ W. This is as much as several electric ovens, in one small coil. Its insulation burns within seconds.
+
+- id: phys.electromagnetism.transformers.from-station-to-home
+  title: "From a Small Dam to a Village"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Why power is sent at high voltage"
+  rating: 1600
+  responseSkills: { calculation: 1590, reasoning: 1600 }
+  requiresCalculator: true
+  variants:
+    - { P: '60.0', V: '400', a: '100', b: '1500', R: '9.50', c: '2400', d: '96', U: '6000', I: '10.00', dr: '95.00', E: '5905', ka: '950.0000', aa: '950', kb: '236.2000', ab: '236' }
+    - { P: '25.0', V: '230', a: '50', b: '900', R: '14.0', c: '1800', d: '105', U: '4140', I: '6.039', dr: '84.54', E: '4055', ka: '510.5137', aa: '511', kb: '236.5684', ab: '237' }
+    - { P: '90.0', V: '415', a: '80', b: '1600', R: '6.20', c: '3500', d: '104', U: '8300', I: '10.84', dr: '67.23', E: '8233', ka: '728.9882', aa: '729', kb: '244.6309', ab: '245' }
+  stem: |
+    A generator at a small dam supplies {{P}} kW at {{V}} V. A step-up transformer with {{a}} turns on its primary coil and {{b}} turns on its secondary coil feeds a line with a total resistance of {{R}} Ω. At the end of the line, a step-down transformer has {{c}} turns on its primary coil and {{d}} turns on its secondary coil. Both transformers are ideal. Calculate:
+  parts:
+    - id: a
+      prompt: the power lost in the line
+      rating: 1560
+      answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.008 }
+    - id: b
+      prompt: the output voltage of the second transformer
+      rating: 1600
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** The voltage at the start of the line is
+
+    $$V = {{V}} \times \frac{ {{b}} }{ {{a}} } = {{U}}\ \text{V},$$
+
+    so the current in the line is
+
+    $$I = \frac{ {{P}} \times 10^3}{ {{U}} } = {{I}}\ \text{A}.$$
+
+    $$P_\text{loss} = I^2R = {{I}}^2 \times {{R}} = {{aa}}\ \text{W}$$
+
+    **(b)** The voltage drop along the line is $IR = {{dr}}$ V, so the second transformer gets ${{U}} - {{dr}} = {{E}}$ V:
+
+    $$V_s = {{E}} \times \frac{ {{d}} }{ {{c}} } = {{ab}}\ \text{V}$$
+  verify: |
+    def answers(P, V, a, b, R, c, d, **k):
+        U = Rational(V)*int(b)/int(a)
+        W = Rational(P)*1000
+        I = W/U
+        lost = I**2*Rational(R)
+        return {"a": lost, "b": (W - lost)/I*int(d)/int(c)}
+
+- id: phys.electromagnetism.transformers.lowest-voltage-allowed
+  title: "The Lowest Voltage for the Line"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Why power is sent at high voltage"
+  rating: 1610
+  responseSkills: { calculation: 1590, reasoning: 1610 }
+  requiresCalculator: true
+  variants:
+    - { P: '5.00', R: '7.20', x: '2.00', L: '1.000 \times 10^{5}', I: '117.9', key: '42426.41', ans: '4.24 \times 10^{4}' }
+    - { P: '1.50', R: '12.0', x: '3.00', L: '4.500 \times 10^{4}', I: '61.24', key: '24494.90', ans: '2.45 \times 10^{4}' }
+    - { P: '24.0', R: '3.60', x: '1.50', L: '3.600 \times 10^{5}', I: '316.2', key: '75894.66', ans: '7.59 \times 10^{4}' }
+  stem: |
+    A solar farm will send {{P}} MW through a line with a total resistance of {{R}} Ω. No more than {{x}}% of this power may be lost. Calculate the lowest voltage at which the power can be sent.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    The voltage isn't known, but the loss gives the largest current. The loss may be {{x}}% of {{P}} MW, which is {{L}} W:
+
+    $$I^2R = {{L}} \qquad\text{so}\qquad I = \sqrt{\frac{ {{L}} }{ {{R}} } } = {{I}}\ \text{A}$$
+
+    A lower voltage would need a larger current for the same power. So the lowest voltage is
+
+    $$V = \frac{P}{I} = \frac{ {{P}} \times 10^6}{ {{I}} } = {{ans}}\ \text{V}.$$
+  verify: |
+    def answers(P, R, x, **k):
+        V = symbols("V", positive=True)
+        P = Rational(P)*10**6
+        return {"a": solve((P/V)**2*Rational(R) - P*Rational(x)/100, V)[0].evalf(12)}
+
+- id: phys.electromagnetism.transformers.more-load-more-current
+  title: "How Does the Primary Coil Know?"
+  skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electromagnetism.lenzs-law] }
+  subsection: "Ideal transformers"
+  rating: 1650
+  responseSkills: { clarity: 1610, reasoning: 1650, synthesis: 1640 }
+  stem: |
+    A transformer is connected to an AC supply. When a lamp is connected to its secondary coil, the current in its *primary* coil grows at once, although the two coils aren't connected to each other.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain why this must happen, first with the conservation of energy, and then with the magnetic flux in the core.
+      rubric:
+        criteria:
+          - { id: energy, description: "Says that the lamp takes energy, which can come only from the supply through the primary coil, so its power and current must grow", points: 1, dimension: reasoning }
+          - { id: secondary, description: "Says that the current in the secondary coil makes a flux of its own, which by Lenz's law opposes the change of the flux in the core", points: 1, dimension: reasoning }
+          - { id: weaker, description: "Says that the changes of the flux would become smaller, and with them the emf induced in the primary coil, which opposes the supply", points: 1, dimension: reasoning }
+          - { id: grows, description: "Concludes that this emf no longer cancels as much of the supply voltage, so the primary current grows, until the flux changes as strongly as before", points: 1, dimension: reasoning }
+          - { id: clear, description: "Keeps apart the two coils and the flux that each of them makes, in a clear chain of causes", points: 1, dimension: clarity }
+  solution: |
+    **Energy.** The lamp turns electrical energy into light and heat. This energy has to come from somewhere. The only source is the supply, and it is connected only to the primary coil. Its voltage is fixed, so the **current** in the primary coil must grow for its power to grow.
+
+    **Flux.** With nothing connected, the secondary coil has an emf but no current. The changing flux in the core also induces an emf in the primary coil. It opposes the supply and almost cancels it, so the primary current is small.
+
+    When the lamp is connected, there is a current in the secondary coil, and it makes a flux of its own. By **Lenz's law**, this flux opposes the change of the flux in the core. So the flux in the core would change *less* than before. Then the emf that opposes the supply in the primary coil would become smaller too. It would cancel less of the supply voltage, so the **primary current grows**.
+
+    It grows until the flux in the core changes as strongly as before. So the voltage of the secondary coil hardly changes, but the primary coil now takes more power from the supply.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.electromagnetism.transformers.two-possible-currents
+  title: "Two Currents That Deliver the Same Power"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1710
+  responseSkills: { calculation: 1700, reasoning: 1710 }
+  requiresCalculator: true
+  variants:
+    - { U: '6.60', R: '12.0', P: '500', I4: '90.72', J: '459', ka: '90.72213', aa: '90.7', kb: '98766.06', ab: '9.88 \times 10^{4}', U0: '6600' }
+    - { U: '3.30', R: '8.00', P: '280', I4: '119.4', J: '293', ka: '119.4222', aa: '119', kb: '114093.3', ab: '1.14 \times 10^{5}', U0: '3300' }
+    - { U: '11.0', R: '25.0', P: '950', I4: '118.0', J: '322', ka: '118.0196', aa: '118', kb: '348215.7', ab: '3.48 \times 10^{5}', U0: '11000' }
+  stem: |
+    Power enters a line with a total resistance of {{R}} Ω at {{U}} kV. A town at the far end needs {{P}} kW, *after* the loss in the line. The company chooses the smallest current that can deliver this power. Calculate:
+  parts:
+    - id: a
+      prompt: the current in the line
+      rating: 1710
+      answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: the power lost in the line
+      rating: 1560
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.012 }
+  solution: |
+    **(a)** The voltage is known at the start of the line, but the power is known at its end. So $I = \dfrac{P}{V}$ can't be used with these two values. Write down what happens to the power: what enters the line is what is lost plus what arrives.
+
+    $${{U0}}I = {{R}}I^2 + {{P}} \times 10^3$$
+
+    This is a quadratic equation for $I$. A calculator gives two solutions, $I = {{aa}}$ A and $I = {{J}}$ A. With the larger current, most of the power would be lost in the line. The company chooses the smaller one, **{{aa}} A**.
+
+    **(b)**
+
+    $$P_\text{loss} = I^2R = {{I4}}^2 \times {{R}} = {{ab}}\ \text{W}$$
+  verify: |
+    def answers(U, R, P, **k):
+        x = symbols("x")
+        U, R, P = Rational(U)*1000, Rational(R), Rational(P)*1000
+        s = min(solve(U*x - R*x**2 - P, x), key=lambda v: v.evalf())
+        return {"a": s.evalf(12), "b": (U*s - P).evalf(12)}
+
+- id: phys.electromagnetism.transformers.resistance-seen-through-a-transformer
+  title: "A Resistor in Disguise"
+  skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electricity.resistance] }
+  subsection: "Ideal transformers"
+  rating: 1720
+  responseSkills: { calculation: 1670, proof: 1720, reasoning: 1700, synthesis: 1710 }
+  requiresCalculator: true
+  stem: |
+    A resistor $R$ is connected to the secondary coil of an ideal transformer with $N_p$ and $N_s$ turns. Someone who measures only the voltage and the current of the primary coil could think that a single resistor $R'$ is connected directly to the supply.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Prove that $R' = \left(\dfrac{N_p}{N_s}\right)^2R$.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: define, description: "Writes R′ = V_p/I_p and R = V_s/I_s", points: 1, dimension: proof }
+          - { id: ratios, description: "Finds V_p and I_p from V_s and I_s: the voltage ratio is N_p/N_s, and the current ratio is N_s/N_p, because the powers are equal", points: 1, dimension: reasoning }
+          - { id: combine, description: "Substitutes both to obtain the square of the turns ratio times R", points: 1, dimension: proof }
+    - id: b
+      prompt: A loudspeaker has a resistance of 8.00 Ω, but an amplifier works best when it is connected to 1250 Ω. An ideal transformer is placed between them. Calculate the ratio $\dfrac{N_p}{N_s}$ that is needed.
+      rating: 1630
+      answer: { type: numeric, key: '12.5', sigFigs: 3, tolerance: 0.004 }
+  solution: |
+    **(a)** The two resistances are
+
+    $$R' = \frac{V_p}{I_p} \qquad\text{and}\qquad R = \frac{V_s}{I_s}.$$
+
+    The voltages are in the ratio of the turns, so $V_p = \dfrac{N_p}{N_s}V_s$.
+
+    The transformer is ideal, so $V_pI_p = V_sI_s$. This gives $I_p = \dfrac{V_s}{V_p}I_s = \dfrac{N_s}{N_p}I_s$.
+
+    Substitute both:
+
+    $$R' = \frac{N_p}{N_s}V_s \div \left(\frac{N_s}{N_p}I_s\right) = \left(\frac{N_p}{N_s}\right)^2\frac{V_s}{I_s} = \left(\frac{N_p}{N_s}\right)^2R. \qquad \blacksquare$$
+
+    **(b)**
+
+    $$\frac{N_p}{N_s} = \sqrt{\frac{R'}{R} } = \sqrt{\frac{1250}{8.00} } = 12.5$$
+  verify: |
+    def answers(**k):
+        n = symbols("n", positive=True)
+        Vs = 1
+        Is = Rational(1, 8)
+        Vp, Ip = n*Vs, Vs*Is/(n*Vs)
+        return {"b": solve(Vp/Ip - 1250, n)[0]}
+
+- id: phys.electromagnetism.transformers.metal-saved-by-voltage
+  title: "Thinner Cables at a Higher Voltage"
+  skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electricity.resistance] }
+  subsection: "Why power is sent at high voltage"
+  rating: 1740
+  responseSkills: { calculation: 1700, proof: 1740, reasoning: 1730, synthesis: 1730 }
+  requiresCalculator: true
+  stem: |
+    The resistance of a cable of a given metal and length is inversely proportional to the area of its cross-section. A company plans to replace an old line with a new one of the same metal and length. The new line will work at $n$ times the voltage, and will send the same power with the same loss.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Prove that the new cables need only $\dfrac{1}{n^2}$ of the metal of the old ones.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: current, description: "Says that for the same power, the current is 1/n of the old one", points: 1, dimension: proof }
+          - { id: resistance, description: "Uses the equal loss I²R to show that the resistance may be n² times as large", points: 1, dimension: reasoning }
+          - { id: area, description: "Uses the inverse proportion to show that the area of the cross-section is then 1/n² of the old one", points: 1, dimension: proof }
+          - { id: metal, description: "Concludes the same for the amount of metal, because the length is the same (volume = area × length)", points: 1, dimension: proof }
+    - id: b
+      prompt: The old line works at 66.0 kV, and its cables contain 850 t of aluminum. The new line will work at 220 kV. Calculate the mass of aluminum that the new cables need, in tonnes.
+      rating: 1600
+      answer: { type: numeric, key: '76.50000', sigFigs: 3, tolerance: 0.004 }
+  solution: |
+    **(a)** Let the old line have the voltage $V$, the current $I$ and the resistance $R$.
+
+    **Current.** The power is the same, $P = VI$. At the voltage $nV$, the current is $\dfrac{I}{n}$.
+
+    **Resistance.** The loss is the same. If the new resistance is $R'$,
+
+    $$\left(\frac{I}{n}\right)^2R' = I^2R \qquad\text{so}\qquad R' = n^2R.$$
+
+    **Metal.** The resistance is inversely proportional to the area of the cross-section, so a resistance that is $n^2$ times as large means an area of $\dfrac{1}{n^2}$ of the old one. The length is the same, and the volume is area × length. So the volume of the metal, and with it the mass, is also $\dfrac{1}{n^2}$ of the old one. $\blacksquare$
+
+    **(b)** $n = \dfrac{220}{66.0} = 3.333$, so the mass is
+
+    $$m = \frac{850}{3.333^2} = 76.5\ \text{t}.$$
+  verify: |
+    def answers(**k):
+        A = symbols("A", positive=True)
+        # Loss (P/V)^2 * c/A is the same; old area 850 in units of mass.
+        s = solve(1/(220**2*A) - 1/(Integer(66)**2*850), A)
+        return {"b": s[0]}
