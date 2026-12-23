@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:43 UTC
+Claim: 2026-12-23 01:45 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -12,8 +12,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.equilibrium.equilibrium-constant` | 25 | written |
 | `chem.equilibrium.rates-at-equilibrium` | 25 | written |
 | `chem.equilibrium.le-chatelier` | 40 | written |
-| `chem.acids.bronsted-lowry` | 15 | tutorial |
-| `chem.acids.acid-strength` | 15 | todo |
+| `chem.acids.bronsted-lowry` | 15 | written |
+| `chem.acids.acid-strength` | 15 | tutorial |
 | `chem.acids.hydrolysis` | 25 | todo |
 | `chem.acids.buffers` | 25 | todo |
 | `chem.acids.ph-calculations` | 25 | todo |
@@ -49,3 +49,5 @@ Then, once every skill above is written or skipped:
 - `chem.equilibrium.le-chatelier`: students can't draw in the app, so "Concentration-time graphs" asks them to read or describe a graph. Confirm that this is enough.
 - `chem.equilibrium.le-chatelier` (`iodine-that-wont-dissolve`, `warmed-by-its-own-reaction`, `how-far-to-push`, `crystals-that-set-the-humidity`, `adding-a-reactant-backfires`): two linked systems, a reaction that heats itself, volumes found from *K*, and nitrogen added at constant pressure, with the data given. Decide whether to keep them.
 - `chem.acids.bronsted-lowry` (`acids-in-liquid-ammonia`, `who-wins-the-proton`, `an-acid-forced-to-be-a-base`, `glycine-in-three-forms`): acids and bases in other solvents, which acid gives up its proton more easily, and glycine, with the data given. Glycine comes close to Unit 4. Decide whether to keep them.
+- `chem.acids.acid-strength`: percentage ionization and *Ka* from one measurement are calculated (`finding-ka`, `name-that-acid`), and values of *Ka* are given in the questions. The summary asks for equations and constants. Decide whether these calculations belong in the course.
+- `chem.acids.acid-strength` (`four-times-the-water`, `ka-without-the-concentration`, `the-seesaw`, `chlorine-pulls-the-proton-off`): dilution of a weak acid, *Ka* from a partly neutralized acid, *Kb* for a conjugate base, and acids with chlorine atoms, with the data or formula given. Decide whether to keep them.
