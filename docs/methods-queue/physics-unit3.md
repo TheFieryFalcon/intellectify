@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 06:57 UTC
+Claim: 2026-12-23 07:07 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -29,9 +29,9 @@ Then, once every skill above is written or skipped:
 | Static equilibrium and circular motion: section quiz | written |
 | Static equilibrium and circular motion: Section Challenge | written |
 | Gravity and motion: section quiz | written |
-| Gravity and motion: Section Challenge | todo |
-| Special relativity: section quiz | todo |
-| Special relativity: Section Challenge | todo |
+| Gravity and motion: Section Challenge | written |
+| Special relativity: section quiz | written |
+| Special relativity: Section Challenge | written |
 | Unit 3 quiz | todo |
 
 ## Needs the Owner
@@ -55,3 +55,5 @@ Then, once every skill above is written or skipped:
 - `phys.relativity.postulates` and `phys.relativity.simultaneity` have a few calculations (an echo from a spacecraft, the time between two arrivals of light). The syllabus asks only for explanations. Decide whether to keep them.
 - Static equilibrium and circular motion Section Challenge (`bricks-beyond-the-edge`, `bead-on-a-turning-hoop`, `hoop-that-jumps`): known problems, but the parts name every step. Decide whether to keep them.
 - Static equilibrium and circular motion Section Challenge (`from-pedal-to-road`, `running-around-a-space-station`): gears and a spinning space station, worked out from torque and the centripetal force. The syllabus names neither. Decide whether to keep them.
+- Gravity and motion Section Challenge (`slow-road-to-mars`, `tunnel-through-the-earth`, `up-is-easy`): Kepler's third law for an oval path, the field inside the Earth, and the work formula with 1/r, each given in the question. The tunnel is a known problem, but the parts name the steps. The syllabus names none of them. Decide whether to keep them.
+- Special relativity Section Challenge (`traveler-who-came-back`, `clocks-out-of-step`, `each-sees-the-other-slow`, `thread-between-two-spacecraft`): known problems about twins, clocks out of step and a thread that breaks, but the parts name the steps. The time by which two clocks are out of step (L₀v/c²) isn't in the syllabus: one problem derives it and the next gives it. Decide whether to keep them.
