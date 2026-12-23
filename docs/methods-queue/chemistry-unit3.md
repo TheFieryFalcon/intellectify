@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:35 UTC
+Claim: 2026-12-23 01:40 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -10,8 +10,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 |---|---|---|
 | `chem.equilibrium.dynamic-equilibrium` | 15 | written |
 | `chem.equilibrium.equilibrium-constant` | 25 | written |
-| `chem.equilibrium.rates-at-equilibrium` | 25 | tutorial |
-| `chem.equilibrium.le-chatelier` | 40 | todo |
+| `chem.equilibrium.rates-at-equilibrium` | 25 | written |
+| `chem.equilibrium.le-chatelier` | 40 | tutorial |
 | `chem.acids.bronsted-lowry` | 15 | todo |
 | `chem.acids.acid-strength` | 15 | todo |
 | `chem.acids.hydrolysis` | 25 | todo |
@@ -46,3 +46,5 @@ Then, once every skill above is written or skipped:
 - `chem.equilibrium.equilibrium-constant` (`turned-around-and-halved`, `silver-chloride-disappears`, `three-forms-of-one-molecule`, `two-small-washes`): constants of reversed, halved and combined equations, and a solute shared by two liquids, each worked out from the expressions. Decide whether to keep them.
 - `chem.equilibrium.rates-at-equilibrium`: partial pressure is taught here, as each gas's share of the total. Rates are said to depend on how many gas molecules the equation starts from, as the exam explains it. Confirm both.
 - `chem.equilibrium.rates-at-equilibrium` (`rates-as-numbers`, `half-the-volume-in-numbers`, `heating-with-numbers`, `press-and-inject`, `ten-degrees-two-factors`): rates calculated from concentrations, with every formula given. The syllabus asks only for explanations. Decide whether to keep them.
+- `chem.equilibrium.le-chatelier`: students can't draw in the app, so "Concentration-time graphs" asks them to read or describe a graph. Confirm that this is enough.
+- `chem.equilibrium.le-chatelier` (`iodine-that-wont-dissolve`, `warmed-by-its-own-reaction`, `how-far-to-push`, `crystals-that-set-the-humidity`, `adding-a-reactant-backfires`): two linked systems, a reaction that heats itself, volumes found from *K*, and nitrogen added at constant pressure, with the data given. Decide whether to keep them.
