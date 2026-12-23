@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 02:26 UTC
+Claim: 2026-12-23 02:31 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -15,8 +15,8 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `phys.equilibrium-circular.circular-energy` | 17 | written |
 | `phys.gravity.gravitation` | 19 | written |
 | `phys.gravity.gravitational-field` | 19 | written |
-| `phys.gravity.gravitational-work` | 18 | tutorial |
-| `phys.gravity.projectiles` | 40 | todo |
+| `phys.gravity.gravitational-work` | 18 | written |
+| `phys.gravity.projectiles` | 41 | tutorial |
 | `phys.gravity.orbits` | 40 | todo |
 | `phys.relativity.postulates` | 10 | todo |
 | `phys.relativity.simultaneity` | 10 | todo |
@@ -46,3 +46,4 @@ Then, once every skill above is written or skipped:
 - `phys.gravity.gravitation` (`pull-of-the-tides`, `ball-with-a-hole`): tides, and the pull of a ball with a hollow, both explained in the question. Decide whether to keep them.
 - `phys.gravity.gravitational-field` (`deep-mine-high-balloon`, `ore-under-the-desert`, `close-to-a-neutron-star`): the field inside a planet, the extra field of an ore body, and the stretching of an object near a star, each explained in the question. Decide whether to keep them.
 - `phys.gravity.gravitational-work`: far above a planet, the work is taught as the area under a force-distance graph, or the average force times the distance when the graph is nearly straight. The formula with 1/r appears only in `never-coming-back`, where it is given. Confirm this, and that the syllabus needs no more.
+- `phys.gravity.projectiles` (`two-ways-to-the-target`, `ball-down-a-shaft`, `weightless-on-purpose`): a quadratic in tan θ with the identity given, a ball that bounces between walls, and the circle that fits the top of a path. Decide whether to keep them.
