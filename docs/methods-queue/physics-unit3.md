@@ -2,13 +2,13 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 01:57 UTC
+Claim: 2026-12-23 02:00 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
 | Skill | Questions (min) | Status |
 |---|---|---|
-| `phys.equilibrium-circular.center-of-mass` | 10 | todo |
+| `phys.equilibrium-circular.center-of-mass` | 12 | tutorial |
 | `phys.equilibrium-circular.torque` | 15 | todo |
 | `phys.equilibrium-circular.static-equilibrium` | 40 | todo |
 | `phys.equilibrium-circular.circular-motion` | 40 | todo |
