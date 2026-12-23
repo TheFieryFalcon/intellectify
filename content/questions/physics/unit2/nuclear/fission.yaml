@@ -1,0 +1,589 @@
+# Neutron-induced fission, and controlled and uncontrolled chain reactions (2.2.13, 2.2.14).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.nuclear.fission.neutrons-set-free
+  title: "How Many Neutrons Are Set Free?"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Fission equations"
+  rating: 1170
+  responseSkills: { calculation: 1170 }
+  variants:
+    - { p: '^{140}_{54}Xe', q: '^{94}_{38}Sr', a: 140, b: 94, key: 2 }
+    - { p: '^{137}_{55}Cs', q: '^{96}_{37}Rb', a: 137, b: 96, key: 3 }
+    - { p: '^{144}_{57}La', q: '^{88}_{35}Br', a: 144, b: 88, key: 4 }
+  stem: |
+    A nucleus of uranium-235 absorbs a neutron and splits:
+
+    $$\ce{^{235}_{92}U + ^{1}_{0}n -> {{p}} + {{q}} } + x\,\ce{^{1}_{0}n}$$
+
+    Find $x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}' }
+  solution: |
+    There are $235 + 1 = 236$ nucleons before the fission, so there must be 236 after it:
+
+    $$x = 236 - {{a}} - {{b}} = {{key}}$$
+  verify: |
+    def answers(a, b, **k):
+        x = symbols("x")
+        return {"a": solve(235 + 1 - a - b - x, x)[0]}
+
+- id: phys.nuclear.fission.job-of-each-part
+  title: "Which Part of the Reactor Does This?"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Controlling a reactor"
+  rating: 1110
+  responseSkills: { precision: 1110 }
+  variants:
+    - { x: 'slows down fast neutrons', key: moderator, w: 'The **moderator** slows neutrons down, because uranium-235 absorbs slow neutrons much more easily.' }
+    - { x: 'absorbs neutrons, to lower the number of fissions', key: rods, w: 'The **control rods** contain a material that absorbs neutrons. Pushing them in lowers the number of fissions.' }
+    - { x: 'carries heat out of the core', key: coolant, w: 'The **coolant** flows through the core and carries the heat away, for example to make steam.' }
+  stem: |
+    Which part of a nuclear reactor {{x}}?
+  parts:
+    - id: a
+      options:
+        - { id: moderator, text: 'The moderator' }
+        - { id: rods, text: 'The control rods' }
+        - { id: coolant, text: 'The coolant' }
+        - { id: shield, text: 'The shielding' }
+      answer: { type: mcq, key: '{{key}}' }
+  solution: |
+    {{w}}
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.nuclear.fission.fissions-per-second
+  title: "Fissions in Every Second"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Energy from fission"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  requiresCalculator: true
+  variants:
+    - { x: 'A submarine', p: '1.65 \times 10^8', P: '1.65e8', e: 198, j: '3.168 \times 10^{-11}', key: '5.208333\times 10^{18}', r: '5.21 \times 10^{18}' }
+    - { x: 'A power station', p: '2.90 \times 10^9', P: '2.90e9', e: 202, j: '3.232 \times 10^{-11}', key: '8.972772\times 10^{19}', r: '8.97 \times 10^{19}' }
+    - { x: 'A research center', p: '2.00 \times 10^7', P: '2.00e7', e: 195, j: '3.120 \times 10^{-11}', key: '6.410256\times 10^{17}', r: '6.41 \times 10^{17}' }
+  stem: |
+    {{x}} has a reactor that releases energy at a rate of ${{p}}$ W. Each fission releases {{e}} MeV. Calculate the number of fissions per second.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.004 }
+  solution: |
+    One fission releases ${{e}} \times 10^6 \times 1.60 \times 10^{-19} = {{j}}$ J.
+
+    $$\frac{ {{p}} }{ {{j}} } = {{r}}\ \text{fissions per second}$$
+  verify: |
+    def answers(P, e, **k):
+        a, b = P.split("e")
+        return {"a": Rational(a) * 10**int(b) / (Rational(e) * 10**6 * Rational(16, 10) * Rational(10)**-19)}
+
+- id: phys.nuclear.fission.grow-or-die-out
+  title: "Will the Reaction Grow or Die Out?"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Chain reactions"
+  rating: 1280
+  responseSkills: { reasoning: 1280 }
+  variants:
+    - { n: 250, l: 90, s: 70, f: 90, key: die, w: 'fewer than 1 neutron from each fission causes another, so the reaction **dies out**' }
+    - { n: 240, l: 85, s: 55, f: 100, key: steady, w: 'exactly 1 neutron from each fission causes another, so the power **stays constant**' }
+    - { n: 250, l: 60, s: 70, f: 120, key: grow, w: 'more than 1 neutron from each fission causes another, so the reaction **grows**' }
+  stem: |
+    In a block of uranium, 100 fissions set free {{n}} neutrons. Of these, {{l}} escape from the surface and {{s}} are absorbed without causing a fission. All of the others cause fissions. What happens to the number of fissions per second?
+  parts:
+    - id: a
+      options:
+        - { id: grow, text: 'It grows' }
+        - { id: steady, text: 'It stays constant' }
+        - { id: die, text: 'It falls toward zero' }
+      answer: { type: mcq, key: '{{key}}' }
+  solution: |
+    The number of neutrons that cause new fissions is ${{n}} - {{l}} - {{s}} = {{f}}$. They came from 100 fissions. So {{w}}.
+  verify: |
+    def answers(n, l, s, **k):
+        f = int(n) - int(l) - int(s)
+        return {"a": "grow" if f > 100 else "steady" if f == 100 else "die"}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.nuclear.fission.the-other-part
+  title: "Finding the Other Part"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Fission equations"
+  rating: 1410
+  responseSkills: { calculation: 1410, reasoning: 1390 }
+  variants:
+    - { u: '^{235}_{92}U', o: 235, z: 92, p: '^{135}_{52}Te', a: 135, b: 52, n: 3, A: 98, Z: 40, w: 'zirconium-98' }
+    - { u: '^{239}_{94}Pu', o: 239, z: 94, p: '^{134}_{54}Xe', a: 134, b: 54, n: 3, A: 103, Z: 40, w: 'zirconium-103' }
+    - { u: '^{233}_{92}U', o: 233, z: 92, p: '^{137}_{54}Xe', a: 137, b: 54, n: 3, A: 94, Z: 38, w: 'strontium-94' }
+  stem: |
+    A nucleus of $\ce{ {{u}} }$ absorbs a neutron and splits into $\ce{ {{p}} }$, another nucleus X and {{n}} neutrons.
+  parts:
+    - id: a
+      prompt: Find the mass number of X.
+      rating: 1410
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: Find the atomic number of X.
+      rating: 1390
+      answer: { type: numeric, key: '{{Z}}' }
+  solution: |
+    **(a)** There are ${{o}} + 1$ nucleons before the fission. After it, {{a}} are in $\ce{ {{p}} }$ and {{n}} are single neutrons:
+
+    $$A = {{o}} + 1 - {{a}} - {{n}} = {{A}}$$
+
+    **(b)** Neutrons have no charge, so the {{z}} protons are shared between the two nuclei:
+
+    $$Z = {{z}} - {{b}} = {{Z}}$$
+
+    X is {{w}}.
+  verify: |
+    def answers(o, z, a, b, n, **k):
+        x, y = symbols("x y")
+        s = solve([o + 1 - a - x - n, z - b - y], [x, y])
+        return {"a": s[x], "b": s[y]}
+
+- id: phys.nuclear.fission.energy-from-the-masses
+  title: "How Much Energy Does One Fission Release?"
+  skills: { primary: phys.nuclear.fission, secondary: [phys.nuclear.binding-energy] }
+  subsection: "Energy from fission"
+  rating: 1450
+  responseSkills: { calculation: 1450, synthesis: 1420 }
+  requiresCalculator: true
+  variants:
+    - { p: 'xenon-140', q: 'strontium-94', a: '139.89202', b: '93.89451', n: 2, f: '^{140}_{54}Xe + ^{94}_{38}Sr', s: '235.80387', d: '0.19826', key: '184.58006', r: '185' }
+    - { p: 'tellurium-135', q: 'zirconium-98', a: '134.88792', b: '97.89079', n: 3, f: '^{135}_{52}Te + ^{98}_{40}Zr', s: '235.80472', d: '0.19741', key: '183.78871', r: '184' }
+    - { p: 'barium-141', q: 'krypton-92', a: '140.88369', b: '91.90641', n: 3, f: '^{141}_{56}Ba + ^{92}_{36}Kr', s: '235.81611', d: '0.18602', key: '173.18462', r: '173' }
+  stem: |
+    $$\ce{^{235}_{92}U + ^{1}_{0}n -> {{f}} + {{n}} ^{1}_{0}n}$$
+
+    | Particle | uranium-235 | {{p}} | {{q}} | neutron |
+    |---|---|---|---|---|
+    | Mass (u) | 234.99346 | {{a}} | {{b}} | 1.00867 |
+
+    Calculate the energy released.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Before: $234.99346 + 1.00867 = 236.00213$ u
+
+    After: ${{a}} + {{b}} + {{n}} \times 1.00867 = {{s}}$ u
+
+    $$\Delta m = 236.00213 - {{s}} = {{d}}\ \text{u}$$
+
+    $$E = {{d}} \times 931 = {{r}}\ \text{MeV}$$
+  verify: |
+    def answers(a, b, n, **k):
+        one = Rational("1.00867")
+        return {"a": (Rational("234.99346") + one - Rational(a) - Rational(b) - n*one) * 931}
+
+- id: phys.nuclear.fission.day-of-fuel
+  title: "Fuel for One Day"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Energy from fission"
+  rating: 1490
+  responseSkills: { calculation: 1490 }
+  requiresCalculator: true
+  stem: |
+    A power station supplies electrical energy at a rate of $9.90 \times 10^8$ W. This is 33.0% of the energy released in its reactor. Each fission of a uranium-235 nucleus releases $3.20 \times 10^{-11}$ J. The mass of the nucleus is $3.90 \times 10^{-25}$ kg. Calculate the mass of uranium-235 that is used in one day.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '3.159', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The reactor releases energy at a rate of $\dfrac{9.90 \times 10^8}{0.330} = 3.00 \times 10^9$ W.
+
+    In one day this is $3.00 \times 10^9 \times 24 \times 3600 = 2.592 \times 10^{14}$ J.
+
+    The number of fissions is
+
+    $$\frac{2.592 \times 10^{14}}{3.20 \times 10^{-11}} = 8.10 \times 10^{24}.$$
+
+    $$m = 8.10 \times 10^{24} \times 3.90 \times 10^{-25} = 3.16\ \text{kg}$$
+
+    A coal power station of the same size burns thousands of tonnes a day.
+  verify: |
+    def answers(**k):
+        P = Rational(99, 10) * 10**8 / Rational(33, 100)
+        n = P * 86400 / (Rational(32, 10) * Rational(10)**-11)
+        return {"a": n * Rational(39, 10) * Rational(10)**-25}
+
+- id: phys.nuclear.fission.slow-is-better
+  title: "Why Slow the Neutrons Down?"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Controlling a reactor"
+  rating: 1450
+  responseSkills: { reasoning: 1450, precision: 1430 }
+  stem: |
+    A visitor to a reactor asks, "You want lots of fissions, so why do you slow the neutrons down with water? Isn't that the job of the control rods? And what happens if all of the water leaks out?"
+  parts:
+    - id: a
+      marks: 4
+      prompt: Answer the visitor's three questions for a reactor in which water is both the moderator and the coolant.
+      rubric:
+        criteria:
+          - { id: slow, description: "Explains that uranium-235 absorbs slow neutrons much more easily than fast ones, so slowing them makes more fissions, not fewer", points: 1, dimension: reasoning }
+          - { id: rods, description: "Distinguishes the control rods: they absorb neutrons, which removes them and lowers the number of fissions", points: 1, dimension: precision }
+          - { id: leak, description: "Without water the neutrons stay fast, so there are fewer fissions and the chain reaction stops", points: 1, dimension: reasoning }
+          - { id: heat, description: "But the coolant is gone as well, so the hot fuel, whose radioactive parts still release heat, can become so hot that it melts", points: 1, dimension: reasoning }
+  solution: |
+    **Why slow them down?** Neutrons from a fission are very fast, and most of them would pass uranium-235 nuclei without being absorbed. Slow neutrons are absorbed much more easily. So the moderator makes **more** fissions possible, not fewer.
+
+    **Isn't that the job of the control rods?** No. The control rods **absorb** neutrons, so these neutrons can't cause any fissions. Pushing the rods in lowers the power.
+
+    **What if the water leaks out?** Without the moderator, the neutrons stay fast. Too few cause another fission, and the chain reaction stops. But the water is also the coolant. The nuclei produced by earlier fissions go on decaying and releasing heat. If nothing carries it away, the fuel can become so hot that it melts. So reactors have extra systems for cooling.
+
+- id: phys.nuclear.fission.steady-power
+  title: "A Reactor Running at Constant Power"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Chain reactions"
+  rating: 1430
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A reactor has been running at the same power for a week. Select every correct statement.
+  parts:
+    - id: a
+      options:
+        - { id: one, text: 'On average, exactly one neutron from each fission causes another fission' }
+        - { id: none, text: 'No neutrons are absorbed without causing a fission' }
+        - { id: fuel, text: 'The amount of uranium-235 in the fuel is falling' }
+        - { id: rods, text: 'As the fuel is used up, the control rods have to be pulled out slowly to keep the power constant' }
+        - { id: stop, text: 'The chain reaction has stopped' }
+      answer: { type: multi-select, key: [one, fuel, rods] }
+  solution: |
+    - Constant power means a constant number of fissions per second, so each fission causes exactly one more on average. **Correct.**
+    - Each fission sets free 2 or 3 neutrons. All but one of them escape or are absorbed. Wrong.
+    - Every fission uses up a uranium-235 nucleus. **Correct.**
+    - With less uranium-235 left, and with new nuclei that absorb neutrons, fewer neutrons would cause fissions. The rods are pulled out so that they absorb fewer. **Correct.**
+    - The chain reaction is still going, under control. Wrong.
+
+- id: phys.nuclear.fission.reactor-is-not-a-bomb
+  title: "Can a Power Station Explode Like a Bomb?"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Chain reactions"
+  rating: 1470
+  responseSkills: { reasoning: 1470, precision: 1450 }
+  stem: |
+    The fuel of a power station contains 4% uranium-235, and the rest is uranium-238, which absorbs many neutrons without fission. A nuclear bomb contains about 90% uranium-235 and no moderator.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Compare the chain reactions in a power station and in a bomb. Explain why the fuel of a power station can't explode like a nuclear bomb.
+      rubric:
+        criteria:
+          - { id: controlled, description: "Power station: a controlled chain reaction, in which exactly one neutron from each fission causes another, so the power is constant", points: 1, dimension: precision }
+          - { id: uncontrolled, description: "Bomb: an uncontrolled chain reaction, in which more than one neutron from each fission causes another, so the number of fissions grows extremely fast", points: 1, dimension: precision }
+          - { id: dilute, description: "Explains that in the power station's fuel, most nuclei are uranium-238, which absorb neutrons, so a chain reaction with fast neutrons can't grow", points: 1, dimension: reasoning }
+          - { id: moderator, description: "Explains that the chain reaction there needs a moderator (takes more time for each step), so if the water boils away or the fuel breaks up, the reaction stops", points: 1, dimension: reasoning }
+  solution: |
+    **Power station.** The chain reaction is **controlled**. On average, exactly one neutron from each fission causes another. The control rods keep it that way, so the power is constant.
+
+    **Bomb.** The chain reaction is **uncontrolled**. In almost pure uranium-235 above the critical mass, about two neutrons from each fission cause others. The number of fissions doubles again and again, each time within about a hundred-millionth of a second. A huge amount of energy is released before the material has time to fly apart.
+
+    **Why the fuel can't explode in this way.**
+
+    - Only 4 nuclei in 100 are uranium-235. Most neutrons meet uranium-238 first, which absorbs many of them without fission. So a fast, growing chain reaction isn't possible.
+    - The reaction works only because a moderator slows the neutrons down. If the reactor overheats and the water boils away, or if the fuel breaks up, there is nothing to slow them, and the reaction stops.
+
+    A reactor can still overheat and melt, and steam or hydrogen can explode. But this isn't a nuclear explosion.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.nuclear.fission.best-moderator
+  title: "What Makes a Good Moderator?"
+  skills: { primary: phys.nuclear.fission, secondary: [phys.energy.collisions] }
+  subsection: "Controlling a reactor"
+  rating: 1620
+  responseSkills: { calculation: 1600, reasoning: 1610, synthesis: 1610 }
+  requiresCalculator: true
+  stem: |
+    A fast neutron hits a carbon-12 nucleus at rest, head-on, in an elastic collision. The carbon nucleus has 12 times the mass of the neutron.
+  parts:
+    - id: a
+      prompt: Calculate the percentage of its kinetic energy that the neutron loses.
+      rating: 1600
+      answer: { type: numeric, key: '28.40237', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: A neutron has a kinetic energy of 2.00 MeV. Find the smallest number of such collisions after which its kinetic energy is less than 1.00 eV.
+      rating: 1620
+      answer: { type: numeric, key: '44' }
+    - id: c
+      prompt: Why isn't lead used as a moderator?
+      rating: 1580
+      options:
+        - { id: heavy, text: 'A lead nucleus is so heavy that a neutron bounces off with almost all of its kinetic energy' }
+        - { id: charge, text: 'A lead nucleus has a large charge, so it repels neutrons' }
+        - { id: light, text: 'A lead nucleus is so light that it is thrown out of the reactor' }
+        - { id: fission, text: 'Lead nuclei would split and set free more neutrons' }
+      answer: { type: mcq, key: heavy }
+  solution: |
+    **(a)** Let the neutron have the mass $m$ and the speed $u$ before the collision, and velocity $v$ after it. The carbon nucleus then moves at $w$.
+
+    - Momentum: $mu = mv + 12mw$, so $u - v = 12w$.
+    - Kinetic energy: $u^2 = v^2 + 12w^2$, so $(u - v)(u + v) = 12w^2$. Dividing by the first line gives $u + v = w$.
+
+    So $u - v = 12(u + v)$, which gives $v = -\dfrac{11}{13}u$. The neutron bounces back. Its kinetic energy is now
+
+    $$\left(\tfrac{11}{13}\right)^2 = 0.7160$$
+
+    of the original value, so it has lost $28.4\%$.
+
+    **(b)** The kinetic energy is multiplied by 0.7160 each time. It has to fall by a factor of $2.00 \times 10^6$:
+
+    $$0.7160^n = \frac{1.00}{2.00 \times 10^6} \quad\Rightarrow\quad n = 43.4$$
+
+    So 44 collisions are needed. In reality, most collisions aren't head-on, so more are needed.
+
+    **(c)** With a target of mass $M$ (in units of the neutron's mass), $v = -\dfrac{M - 1}{M + 1}u$. For lead, $M \approx 207$ and the neutron keeps 98% of its kinetic energy, like a ball that bounces off a wall. A good moderator has **light** nuclei. (A neutron has no charge, so it isn't repelled.)
+  verify: |
+    def answers(**k):
+        v, w = symbols("v w")
+        sols = solve([1 - v - 12*w, 1 - v**2 - 12*w**2], [v, w], dict=True)
+        keep = [s[v]**2 for s in sols if s[w] != 0][0]
+        n, E = 0, Rational(2*10**6)
+        while E >= 1:
+            E, n = E*keep, n + 1
+        return {"a": 100*(1 - keep), "b": n, "c": "heavy"}
+
+- id: phys.nuclear.fission.where-the-push-comes-from
+  title: "What Throws the Two Parts Away?"
+  skills: { primary: phys.nuclear.fission, secondary: [phys.nuclear.nucleus] }
+  subsection: "Energy from fission"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1580, synthesis: 1570 }
+  requiresCalculator: true
+  stem: |
+    A uranium nucleus splits into barium, with 56 protons, and krypton, with 36 protons. At the moment when the two parts separate, their centers are $1.60 \times 10^{-14}$ m apart. The electrical potential energy of two nuclei with $Z_1$ and $Z_2$ protons at a distance $d$ in meters is $2.30 \times 10^{-28} \times \dfrac{Z_1Z_2}{d}$ in joules.
+  parts:
+    - id: a
+      prompt: Calculate this energy at the moment of separation, in MeV.
+      rating: 1560
+      answer: { type: numeric, key: '181.125', sigFigs: 3, unit: MeV, tolerance: 0.005 }
+    - id: b
+      prompt: Measurements show that the two parts fly apart with a total kinetic energy of about 170 MeV. What do the two values suggest?
+      rating: 1580
+      options:
+        - { id: electric, text: 'The kinetic energy of the parts comes from the electrostatic repulsion between their protons' }
+        - { id: strong, text: 'The strong nuclear force pushes the two parts away from each other' }
+        - { id: neutron, text: 'The kinetic energy of the parts was brought in by the neutron that was absorbed' }
+        - { id: chemical, text: 'The kinetic energy of the parts comes from the electrons of the uranium atom' }
+      answer: { type: mcq, key: electric }
+  solution: |
+    **(a)**
+
+    $$E = 2.30 \times 10^{-28} \times \frac{56 \times 36}{1.60 \times 10^{-14}} = 2.898 \times 10^{-11}\ \text{J}$$
+
+    $$\frac{2.898 \times 10^{-11}}{1.60 \times 10^{-13}} = 181\ \text{MeV}$$
+
+    **(b)** The two values are close. As the parts move away from each other, the potential energy becomes kinetic energy. So the energy comes from the **electrostatic repulsion**. The strong nuclear force *attracts*, and its range is so short that it hardly acts once the parts have separated. A slow neutron brings almost no kinetic energy.
+  verify: |
+    def answers(**k):
+        E = Rational(23, 10) * Rational(10)**-28 * 56 * 36 / (Rational(16, 10) * Rational(10)**-14)
+        return {"a": E / (Rational(16, 10) * Rational(10)**-13), "b": "electric"}
+
+- id: phys.nuclear.fission.one-percent-too-many
+  title: "One Neutron in a Hundred Too Many"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Chain reactions"
+  rating: 1590
+  responseSkills: { calculation: 1570, reasoning: 1590 }
+  requiresCalculator: true
+  stem: |
+    The control rods of a reactor are pulled out a little too far. Now 100 fissions cause 101 fissions in the next step of the chain, and so on.
+  parts:
+    - id: a
+      prompt: If each step takes $1.00 \times 10^{-4}$ s, calculate the time in which the power doubles.
+      rating: 1570
+      answer: { type: numeric, key: '6.966072\times 10^{-3}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: A small share of the neutrons is set free only seconds after the fission, by the decay of the parts. These make each step take 0.100 s on average. Calculate how many times as high the power is after 10.0 s.
+      rating: 1590
+      answer: { type: numeric, key: '2.704814', sigFigs: 3, tolerance: 0.006 }
+  solution: |
+    The number of fissions in each step is multiplied by 1.01, so after $n$ steps the power is $1.01^n$ times as high.
+
+    **(a)** The power doubles when
+
+    $$1.01^n = 2 \quad\Rightarrow\quad n = 69.66.$$
+
+    This takes $69.66 \times 1.00 \times 10^{-4} = 6.97 \times 10^{-3}$ s. No control rod could be moved in so short a time.
+
+    **(b)** In 10.0 s there are $\dfrac{10.0}{0.100} = 100$ steps:
+
+    $$1.01^{100} = 2.70$$
+
+    The power rises slowly enough for the control rods to be moved. The few late neutrons are what makes a reactor controllable.
+  verify: |
+    def answers(**k):
+        g = Rational(101, 100)
+        return {"a": N(log(2)/log(g) * Rational(1, 10**4), 15), "b": N(g**(10*10), 15)}
+
+- id: phys.nuclear.fission.hot-after-shutdown
+  title: "Switched Off, but Still Hot"
+  skills: { primary: phys.nuclear.fission, secondary: [phys.nuclear.half-life] }
+  subsection: "Controlling a reactor"
+  rating: 1570
+  responseSkills: { reasoning: 1570, reading: 1540, synthesis: 1560 }
+  stem: |
+    A reactor releases energy at a rate of 3000 MW. At a certain moment, all of the control rods are pushed in, and the chain reaction stops within seconds. The table shows the rate at which the fuel still releases energy.
+
+    | Time after shutdown | 10 s | 1 hour | 1 day | 1 month | 1 year |
+    |---|---|---|---|---|---|
+    | Rate (MW) | 150 | 40 | 15 | 4 | 0.6 |
+  parts:
+    - id: a
+      marks: 5
+      prompt: Explain where this energy comes from, why it can't be switched off, and why the rate falls quickly at first and then more and more slowly. State what this means for the safety of the reactor.
+      rubric:
+        criteria:
+          - { id: source, description: "Says that the nuclei produced by fission have too many neutrons and are radioactive, and their decays (beta and gamma) release the energy", points: 1, dimension: reasoning }
+          - { id: control, description: "Says that control rods absorb neutrons, which stops fission, but radioactive decay happens by itself and isn't affected", points: 1, dimension: reasoning }
+          - { id: mixture, description: "Explains that the fuel contains many radionuclides with different half-lives", points: 1, dimension: synthesis }
+          - { id: shape, description: "Explains the shape: those with short half-lives decay at a high rate and are soon gone, and those with long half-lives are left", points: 1, dimension: reading }
+          - { id: safety, description: "Concludes that the fuel must be cooled for a long time after shutdown (months or years), or it can overheat and melt", points: 1, dimension: reasoning }
+  solution: |
+    **Source.** The two parts of a split uranium nucleus have too many neutrons for their size, so they are radioactive. Their beta and gamma decays release energy, which heats the fuel. During operation, a large number of these nuclei has built up.
+
+    **Why it can't be switched off.** Control rods absorb neutrons, and this stops the *fission*. Radioactive decay doesn't need neutrons. It happens by itself, and nothing can speed it up or slow it down.
+
+    **Why the rate falls quickly, then slowly.** The fuel contains hundreds of different radionuclides. Those with short half-lives, of seconds or minutes, have a high activity at first, and after a few hours they are almost gone. Then only those with longer half-lives are left. They release energy at a lower rate, but for much longer.
+
+    **Safety.** Even after an hour, 40 MW is enough to boil away several tonnes of water every few minutes. The fuel has to be **cooled for months and years** after shutdown. If the cooling fails, the fuel can melt, as in Fukushima in 2011, although the chain reaction had stopped.
+
+# ─────────────── Tier 5 ───────────────
+- id: phys.nuclear.fission.kilogram-in-a-microsecond
+  title: "A Kilogram in Under a Microsecond"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Chain reactions"
+  rating: 1730
+  responseSkills: { calculation: 1700, reasoning: 1730 }
+  requiresCalculator: true
+  stem: |
+    In a bomb, a chain reaction starts with a single fission. Every fission causes two more, $1.00 \times 10^{-8}$ s later. The mass of a uranium-235 nucleus is $3.90 \times 10^{-25}$ kg.
+  parts:
+    - id: a
+      prompt: The first step has 1 fission, the second has 2, the third has 4, and so on. Find the number of steps after which at least 1.00 kg of uranium-235 has split in total.
+      rating: 1710
+      answer: { type: numeric, key: '82' }
+    - id: b
+      prompt: Calculate the percentage of all the energy that is released in the last 5 of these steps.
+      rating: 1730
+      answer: { type: numeric, key: '96.875', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: What does this mean for the design of a bomb?
+      rating: 1700
+      options:
+        - { id: together, text: 'The uranium must be held together until the last few steps, or most of it will not split' }
+        - { id: start, text: 'Most of the energy is released in the first few steps, so the start matters most' }
+        - { id: slow, text: 'The neutrons must be slowed down by a moderator' }
+        - { id: small, text: 'The uranium should be kept in small pieces far apart' }
+      answer: { type: mcq, key: together }
+  solution: |
+    **(a)** The number of nuclei in 1.00 kg is
+
+    $$\frac{1.00}{3.90 \times 10^{-25}} = 2.564 \times 10^{24}.$$
+
+    After $n$ steps, the total number of fissions is
+
+    $$1 + 2 + 4 + \ldots + 2^{n-1} = 2^n - 1.$$
+
+    (Each new step has one more fission than all of the earlier steps together.) So $2^n$ must be at least $2.564 \times 10^{24}$. The calculator gives $n = 81.1$, so 82 steps are needed. They take less than a microsecond.
+
+    **(b)** The first $82 - 5 = 77$ steps have $2^{77} - 1$ fissions in total, out of $2^{82} - 1$. This is practically $\dfrac{1}{2^5} = \dfrac{1}{32}$ of them. So the last 5 steps have
+
+    $$\left(1 - \tfrac{1}{32}\right) \times 100 = 96.9\%.$$
+
+    **(c)** Almost all of the energy is released in the last few hundred-millionths of a second. If the hot uranium flies apart only a few steps too early, most of it never splits. So it must be **held together** until the end.
+  verify: |
+    def answers(**k):
+        need = 1 / (Rational(39, 10) * Rational(10)**-25)
+        total, step, n = Integer(0), Integer(1), 0
+        sizes = []
+        while total < need:
+            total += step; sizes.append(step); step *= 2; n += 1
+        return {"a": n, "b": N(100 * sum(sizes[-5:]) / total, 15), "c": "together"}
+
+- id: phys.nuclear.fission.size-of-the-critical-ball
+  title: "Why a Small Ball of Uranium Is Harmless"
+  skills: { primary: phys.nuclear.fission }
+  subsection: "Chain reactions"
+  rating: 1750
+  responseSkills: { reasoning: 1750, calculation: 1710, clarity: 1710 }
+  requiresCalculator: true
+  stem: |
+    In a ball of uranium-235, neutrons are produced everywhere inside, and they escape through the surface. In a simple model, the number produced per second is proportional to the volume, and the number that escape per second is proportional to the surface area.
+  parts:
+    - id: a
+      marks: 3
+      prompt: Use this model to explain why there is a critical mass.
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: powers, description: "Says that the volume is proportional to r³ and the surface area to r² (or that surface area/volume = 3/r)", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Concludes that in a small ball a larger share of the neutrons escape, so too few are left to cause fissions, and the chain reaction dies out", points: 1, dimension: reasoning }
+          - { id: critical, description: "Says clearly that as the ball gets larger, this share falls, until at one size just enough neutrons stay; the mass of this ball is the critical mass", points: 1, dimension: clarity }
+    - id: b
+      prompt: In a ball with a radius of 5.10 cm, neutrons escape 5/3 times as fast as would be allowed for a steady chain reaction. Calculate the critical radius.
+      rating: 1730
+      answer: { type: numeric, key: '8.5', sigFigs: 3, unit: cm, anyUnit: true, tolerance: 0.004 }
+    - id: c
+      prompt: Uranium has a density of $1.90 \times 10^4\ \text{kg m}^{-3}$. Calculate the critical mass.
+      rating: 1750
+      answer: { type: numeric, key: '48.87637', sigFigs: 3, unit: kg, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** For a ball of radius $r$, the volume is $\frac{4}{3}\pi r^3$ and the surface area is $4\pi r^2$. The ratio of the number that escape to the number produced is proportional to
+
+    $$\frac{4\pi r^2}{\frac{4}{3}\pi r^3} = \frac{3}{r}.$$
+
+    In a **small** ball this ratio is large. So many neutrons escape that fewer than one from each fission causes another, and the chain reaction dies out. As the ball gets **larger**, a smaller share escapes. At one certain radius, just enough neutrons stay to keep the reaction going. The mass of a ball of this size is the critical mass.
+
+    **(b)** The number produced is what sets how many may escape. The ratio of escaping to produced neutrons is proportional to $\frac{1}{r}$, and it has to become $\frac{3}{5}$ of what it is at 5.10 cm. So the radius must be $\frac{5}{3}$ times as large:
+
+    $$r = \tfrac{5}{3} \times 5.10 = 8.50\ \text{cm}$$
+
+    **(c)**
+
+    $$V = \tfrac{4}{3}\pi \times 0.0850^3 = 2.572 \times 10^{-3}\ \text{m}^3$$
+
+    $$m = \rho V = 1.90 \times 10^4 \times 2.572 \times 10^{-3} = 48.9\ \text{kg}$$
+  verify: |
+    def answers(**k):
+        r = symbols("r", positive=True)
+        ratio = lambda x: 4*pi*x**2 / (Rational(4, 3)*pi*x**3)
+        rc = solve(ratio(r) - ratio(Rational("5.1"))/Rational(5, 3), r)[0]
+        return {"b": rc, "c": N(Rational(4, 3)*pi*(rc/100)**3*19000, 15)}
+
+- id: phys.nuclear.fission.lighter-part-wins
+  title: "Which Part Gets More of the Energy?"
+  skills: { primary: phys.nuclear.fission, secondary: [phys.motion.momentum] }
+  subsection: "Energy from fission"
+  rating: 1710
+  responseSkills: { calculation: 1690, reasoning: 1710, synthesis: 1700 }
+  requiresCalculator: true
+  stem: |
+    A uranium nucleus that is practically at rest splits into two parts with 140 and 94 nucleons. Together, they have a kinetic energy of 168 MeV. The two neutrons that are set free can be ignored, and the masses of the parts are proportional to their numbers of nucleons.
+  parts:
+    - id: a
+      prompt: Calculate the kinetic energy of the lighter part.
+      rating: 1690
+      answer: { type: numeric, key: '100.5128', sigFigs: 3, unit: MeV, anyUnit: true, tolerance: 0.004 }
+    - id: b
+      prompt: In a detector, the kinetic energies of a very large number of single parts are measured. There are many near 100 MeV and many near 67 MeV, but few near 84 MeV. What does this show?
+      rating: 1710
+      options:
+        - { id: unequal, text: 'Uranium nuclei usually split into two unequal parts' }
+        - { id: equal, text: 'Uranium nuclei usually split into two equal parts' }
+        - { id: two, text: 'There are two kinds of uranium nuclei, and each releases a different total energy' }
+        - { id: lost, text: 'About a third of the energy is always lost' }
+      answer: { type: mcq, key: unequal }
+  solution: |
+    **(a)** The total momentum is zero, so the two parts have momenta of equal size $p$. Use $E_k = \dfrac{p^2}{2m}$, which follows from $E_k = \frac{1}{2}mv^2$ and $p = mv$. With the same $p$, the kinetic energy is proportional to $\dfrac{1}{m}$.
+
+    So the energies are in the ratio $\dfrac{1}{94} : \dfrac{1}{140}$, which is $140 : 94$. The lighter part gets
+
+    $$\frac{140}{140 + 94} \times 168 = 100.5 \approx 101\ \text{MeV}.$$
+
+    **(b)** The heavier part gets $168 - 101 = 67$ MeV. These are the two values found often. If the parts were equal, each would get half, 84 MeV, but this is rare. So uranium nuclei usually split into two **unequal** parts.
+  verify: |
+    def answers(**k):
+        p, a, b = symbols("p a b", positive=True)
+        s = solve([140*a**2/2 + 94*b**2/2 - 168, 140*a - 94*b], [a, b], dict=True)[0]
+        return {"a": simplify(94*s[b]**2/2), "b": "unequal"}
