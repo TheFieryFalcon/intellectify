@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-23 10:01 UTC
+Claim: 2026-12-23 10:06 UTC
 
 Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI green) or `skipped` (see Needs the Owner).
 
@@ -51,3 +51,5 @@ Then, once every skill above is written or skipped:
 - `phys.electromagnetism.magnetic-force`: the direction is taught with a right-hand palm rule (fingers along the field, thumb along the current, palm pushes). Confirm that this is the rule used in class.
 - `phys.electromagnetism.magnetic-force` (`force-between-two-cables`, `why-parallel-currents-attract`, `loop-beside-a-cable`, `spring-that-dances`): the force between two currents, found in two steps from the field of a wire. The syllabus doesn't name it. Decide whether to keep them.
 - `phys.electromagnetism.magnetic-force` (`ions-in-an-artery`, `wire-that-leaps`, `shape-does-not-matter`): a voltage from separated ions, a charge found from an impulse, and a proof about bent wires, each worked out from the course. Decide whether to keep them.
+- `phys.electromagnetism.motors`: the torque on a coil is taught as τ = 2rF and as τ = NBIA cos θ, with θ from the field to the plane of the coil. The booklet may give only τ = 2rF. Confirm that both are fine.
+- `phys.electromagnetism.motors` (`motor-on-the-mains`, `coil-that-moves-a-needle`, `two-coils-crossed`, `work-in-one-turn`, `round-coil`): a motor on alternating current, an old ammeter, two coils, the work in one turn and a coil of any shape, each explained in the question. The syllabus names none of them. Decide whether to keep them.
