@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 14:18 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -122,6 +122,16 @@ Claim: 2026-12-24 14:18 UTC
 | `meth.differentiation.polynomial-derivatives` | 2026-12-24 13:40 | `finding-the-mix`, `power-from-two-gradients`, `height-equals-gradient`, `only-one-coefficient-matters`, `gradients-at-three-zeros` |
 | `meth.functions.transformations` | 2026-12-24 13:40 | `one-day-in-other-units`, `as-close-to-the-axis-as-possible`, `where-they-must-meet`, `point-that-does-not-move`, `three-kinds-of-cubic` |
 | `meth.further-differentiation.concavity` | 2026-12-24 13:40 | `when-the-test-gives-no-answer`, `falling-but-bending-upward`, `what-two-equal-heights-tell-you`, `which-curve-is-above`, `greatest-sum-of-three-sines` |
+| `meth.logarithms.log-laws` | 2026-12-24 14:21 | `yes-or-no-questions`, `roots-inside-roots`, `how-an-enormous-number-starts`, `opposite-inputs-opposite-logarithms`, `a-logarithm-for-every-factor` |
+| `meth.proportions.margin-of-error` | 2026-12-24 14:21 | `small-group-in-a-large-survey`, `certainty-is-cheap`, `what-the-rounding-hides`, `price-of-privacy`, `where-to-ask` |
+| `meth.trigonometry.triangles` | 2026-12-24 14:21 | `distance-to-the-horizon`, `shadow-down-a-slope`, `when-the-known-angle-is-obtuse`, `triangle-inside-a-triangle`, `squares-on-every-side` |
+| `meth.further-differentiation.increments` | 2026-12-24 14:21 | `wider-but-no-fuller`, `solution-that-moves`, `mistake-that-hardly-matters`, `one-percent-in-different-places`, `many-small-steps-to-e` |
+| `meth.trigonometry.equations` | 2026-12-24 14:21 | `planet-on-an-oval-path`, `rebuilt-from-its-solutions`, `one-solution-times-the-other`, `window-that-slides`, `solutions-that-draw-a-picture` |
+| `meth.continuous.normal` | 2026-12-24 14:21 | `two-ways-to-rank`, `five-percentiles`, `square-and-cube-of-z`, `why-standard-scores-work`, `how-unusual-can-one-be` |
+| `meth.discrete.binomial` | 2026-12-24 14:21 | `every-part-must-work`, `level-after-three-shots`, `fewest-trials-for-the-spread`, `average-without-the-zeros`, `mean-limits-the-chance` |
+| `meth.continuous.normal-probabilities` | 2026-12-24 14:21 | `tallest-in-town`, `second-try-after-training`, `equal-steps-unknown-values`, `two-places-for-an-interval`, `every-percentile-is-equally-likely` |
+| `meth.further-differentiation.optimization` | 2026-12-24 14:21 | `how-close-does-the-line-get`, `screen-across-a-corner`, `is-the-discount-worth-it`, `peak-after-the-second-dose`, `exponentials-beat-every-power` |
+| `meth.integrals.fundamental-theorem` | 2026-12-24 14:21 | `when-half-is-gone`, `next-piece-many-times-larger`, `when-an-area-function-turns`, `function-that-climbs-in-steps`, `integral-that-forces-a-meeting` |
 
 ## Full
 
@@ -166,3 +176,10 @@ None yet.
 - `meth.functions.polynomials.primes-between-two-cubes`: it factorizes a difference of two cubes, then uses primes and even numbers. The syllabus doesn't list these whole-number facts, but Years 7 to 10 cover them. Decide whether to keep it.
 - `meth.continuous.pdfs.spinning-lamp`: it finds the density 1/(π(1 + x²)) by differentiating F(tan a) with respect to a, so inverse tangent isn't needed. This distribution has no mean, which the question doesn't mention. Decide whether to keep it.
 - `meth.further-differentiation.concavity.greatest-sum-of-three-sines`: it uses the fact that a concave down graph is below its tangents, given in the stem. The Trigonometry Challenge problem `sum-of-three-cosines` proves a similar result by another method. Decide whether to keep both.
+- `meth.trigonometry.triangles.squares-on-every-side`: it proves a result about squares on the sides of any triangle, using the sine and cosine of 180° − A. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.further-differentiation.increments.many-small-steps-to-e`: it repeats the increments formula to follow y = eˣ (Euler's method, not named), and reaches (1 + 1/n)ⁿ. The syllabus names only a single use of the formula. Decide whether to keep it.
+- `meth.proportions.margin-of-error.where-to-ask`: the margin of error of the average of two sample proportions is given in the stem, and the student minimizes it. The syllabus covers one proportion only. Decide whether to keep it.
+- `meth.continuous.normal.how-unusual-can-one-be`: it uses a fact about sums of squares, given in the stem, to limit the standard scores in a small group. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.discrete.binomial.mean-limits-the-chance`: it proves that P(X ≥ k) is less than np ÷ k (Markov's inequality, not named). The syllabus doesn't list it. Decide whether to keep it.
+- `meth.integrals.fundamental-theorem.integral-that-forces-a-meeting`: it uses the fact that a differentiable function with equal values at both ends has a stationary point between them (Rolle's theorem, not named), given in the stem. Decide whether to keep it.
+- Few new ideas left: many ideas for these ten skills turned out to be in another skill already. The next runs may have to write fewer than 5 for a skill, or mark it Full.
