@@ -850,16 +850,15 @@
   parts:
     - id: a
       prompt: |
-        Which of these can you find from the two values with the laws of logarithms? Select all that apply.
-      marks: 2
-      rating: 1450
+        Three of these can be found from the two values with the laws of logarithms. Which one can't?
+      marks: 1
+      rating: 1420
       options:
         - { id: a, text: "$\\log_{10} 5$" }
         - { id: b, text: "$\\log_{10} 14$" }
         - { id: c, text: "$\\log_{10} 72$" }
         - { id: d, text: "$\\log_{10} 0.6$" }
-        - { id: e, text: "$\\log_{10} 11$" }
-      answer: { type: multi-select, key: [a, c, d] }
+      answer: { type: mcq, key: b }
     - id: b
       prompt: |
         $7^2 = 49$ is very close to 50. Treat them as equal, and use the value of $\log_{10} 2$ above to estimate $\log_{10} 7$. Give your answer to 4 decimal places.
@@ -869,11 +868,11 @@
   solution: |
     **(a)** The laws let you multiply, divide and take powers. We also know that $\log_{10} 10 = 1$. So you can find the logarithm of any number that is built from 2, 3 and 10 in these ways.
 
-    - $5 = \dfrac{10}{2}$, so $\log_{10} 5 = 1 - \log_{10} 2$. Yes.
-    - $14 = 2 \times 7$ needs $\log_{10} 7$. No.
-    - $72 = 2^3 \times 3^2$, so $\log_{10} 72 = 3\log_{10} 2 + 2\log_{10} 3$. Yes.
-    - $0.6 = \dfrac{2 \times 3}{10}$, so $\log_{10} 0.6 = \log_{10} 2 + \log_{10} 3 - 1$. Yes.
-    - 11 can't be built from 2, 3 and 10 with multiplying and dividing. No. (It is $10 + 1$, but there is no law for the logarithm of a sum.)
+    - $5 = \dfrac{10}{2}$, so $\log_{10} 5 = 1 - \log_{10} 2$.
+    - $72 = 2^3 \times 3^2$, so $\log_{10} 72 = 3\log_{10} 2 + 2\log_{10} 3$.
+    - $0.6 = \dfrac{2 \times 3}{10}$, so $\log_{10} 0.6 = \log_{10} 2 + \log_{10} 3 - 1$.
+
+    But $14 = 2 \times 7$, and 7 can't be built from 2, 3 and 10 by multiplying and dividing. So the answer is $\log_{10} 14$.
 
     **(b)** Take logarithms of $7^2 \approx 50 = \dfrac{100}{2}$:
     $$2\log_{10} 7 \approx \log_{10} 100 - \log_{10} 2 \approx 2 - 0.3010 = 1.6990.$$
@@ -882,10 +881,11 @@
   verify: |
     def answers():
         two = Rational("0.3010")
-        options = {"a": Rational(5), "b": Rational(14), "c": Rational(72), "d": Rational(6, 10), "e": Rational(11)}
+        options = {"a": Rational(5), "b": Rational(14), "c": Rational(72), "d": Rational(6, 10)}
         # A product of powers of 2, 3 and 10 has no prime factors except 2, 3 and 5.
-        free = [k for k, v in options.items() if set(factorint(v.p)) | set(factorint(v.q)) <= {2, 3, 5}]
-        return {"a": free, "b": (2 - two)/2}
+        stuck = [k for k, v in options.items() if not set(factorint(v.p)) | set(factorint(v.q)) <= {2, 3, 5}]
+        assert len(stuck) == 1
+        return {"a": stuck[0], "b": (2 - two)/2}
 
 # Rating: takes logarithms once and bounds the rest with powers of 2; nearest anchor: Specialist questions near 1620.
 - id: meth.logarithms.log-laws.two-enormous-numbers
