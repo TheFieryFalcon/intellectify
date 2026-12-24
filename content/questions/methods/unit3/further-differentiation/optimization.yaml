@@ -3087,3 +3087,287 @@
         x, S = best([a, b, c, d, e])
         assert best([a, b, c, d, g])[0] == x
         return {"a": x, "b": S}
+
+# Rating: builds a cost from hours and people, then sees that one term is constant; nearest anchor: a projection used to find a distance (1500).
+- id: meth.further-differentiation.optimization.how-many-painters
+  title: "How Many Painters to Hire"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470, reading: 1450 }
+  variants:
+    - { A: 120, w: 45, F: 30, s: 25, W: 5400, G: 3600, r: 144, n: 12, c: 6000 }
+    - { A: 180, w: 50, F: 20, s: 16, W: 9000, G: 3600, r: 225, n: 15, c: 9480 }
+    - { A: 240, w: 40, F: 15, s: 25, W: 9600, G: 3600, r: 144, n: 12, c: 10200 }
+    - { A: 90, w: 55, F: 40, s: 16, W: 4950, G: 3600, r: 225, n: 15, c: 5430 }
+  stem: |
+    Painting a large hall takes {{A}} hours of work. If $n$ painters share the work equally, they finish in $\dfrac{ {{A}} }{n}$ hours.
+    - Each painter is paid \${{w}} an hour.
+    - The scaffolding costs \${{F}} an hour for as long as the job lasts.
+    - Each painter is also paid \${{s}} once, for traveling to the hall.
+  parts:
+    - id: a
+      prompt: |
+        How many painters make the total cost least?
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Find the least total cost, in dollars.
+      rating: 1440
+      answer: { type: numeric, key: '{{c}}' }
+    - id: c
+      prompt: |
+        The painters' hourly pay goes up, and nothing else changes. What happens to the best number of painters?
+      rating: 1470
+      options:
+        - { id: more, text: 'It goes up' }
+        - { id: same, text: 'It stays the same' }
+        - { id: fewer, text: 'It goes down' }
+      answer: { type: mcq, key: same }
+  solution: |
+    **(a)** Write each cost for $n$ painters, in dollars.
+    - Hourly pay: $n \times \dfrac{ {{A}} }{n} \times {{w}} = {{W}}$. The $n$ cancels.
+    - Scaffolding: $\dfrac{ {{A}} }{n} \times {{F}} = \dfrac{ {{G}} }{n}$.
+    - Travel: ${{s}}n$.
+
+    So $C = {{W}} + \dfrac{ {{G}} }{n} + {{s}}n$. First let $n$ be any positive number:
+    $$\frac{dC}{dn} = -\frac{ {{G}} }{n^2} + {{s}} = 0 \quad\Rightarrow\quad n^2 = {{r}}, \quad n = {{n}}.$$
+    Since $\dfrac{d^2C}{dn^2} = \dfrac{2 \times {{G}} }{n^3}$ is positive for every $n > 0$, this is the least cost. It is a whole number, so {{n}} painters is the best choice.
+
+    **(b)** $C = {{W}} + \dfrac{ {{G}} }{ {{n}} } + {{s}} \times {{n}} = {{c}}$.
+
+    **(c)** The hourly pay is only in the constant term. The same {{A}} hours of work are paid for, however many people share them. A constant disappears when we differentiate, so the best number stays the same.
+  verify: |
+    def answers(A, w, F, s, **rest):
+        cost = lambda n, w: n*Rational(A, n)*w + Rational(A, n)*F + s*n
+        best = lambda w: min(range(1, 200), key=lambda n: cost(n, w))
+        n = best(w)
+        m = best(w + 7)
+        return {"a": n, "b": cost(n, w), "c": "same" if m == n else "more" if m > n else "fewer"}
+
+# Rating: finds a greatest value from the value of the exponential, without the time; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.further-differentiation.optimization.peak-without-its-time
+  title: "Finding the Peak Without Finding the Time"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { K: 20, f: 'e^{-t} - e^{-2t}', d: '-e^{-t} + 2e^{-2t}', u: 'e^{-t}', v: 'e^{-2t}', g: 'e^{-t}\left(2e^{-t} - 1\right)', a: 1, b: 5 }
+    - { K: 36, f: 'e^{-3t} - e^{-6t}', d: '-3e^{-3t} + 6e^{-6t}', u: 'e^{-3t}', v: 'e^{-6t}', g: '3e^{-3t}\left(2e^{-3t} - 1\right)', a: 3, b: 9 }
+    - { K: 48, f: 'e^{-2t} - e^{-4t}', d: '-2e^{-2t} + 4e^{-4t}', u: 'e^{-2t}', v: 'e^{-4t}', g: '2e^{-2t}\left(2e^{-2t} - 1\right)', a: 2, b: 12 }
+    - { K: 28, f: 'e^{-4t} - e^{-8t}', d: '-4e^{-4t} + 8e^{-8t}', u: 'e^{-4t}', v: 'e^{-8t}', g: '4e^{-4t}\left(2e^{-4t} - 1\right)', a: 4, b: 7 }
+  stem: |
+    After a tablet is swallowed, the medicine moves into the blood and then slowly leaves it. The amount in the blood after $t$ hours is
+    $$M = {{K}}\left({{f}}\right) \text{ mg}, \qquad t \ge 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of ${{u}}$ at the moment when $M$ is greatest.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: |
+        Find the greatest amount of medicine in the blood, in mg.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Differentiate:
+    $$\frac{dM}{dt} = {{K}}\left({{d}}\right) = {{K}} \times {{g}}.$$
+    An exponential is never 0, so $\dfrac{dM}{dt} = 0$ only when $2{{u}} - 1 = 0$, which is ${{u}} = \dfrac{1}{2}$.
+
+    As $t$ increases, ${{u}}$ falls from 1 toward 0. Before it reaches $\dfrac{1}{2}$, $\dfrac{dM}{dt}$ is positive, and afterward it is negative. So $M$ is greatest at this moment.
+
+    **(b)** There is no need to find $t$. By the index laws, ${{v}}$ is the square of ${{u}}$, so it is $\dfrac{1}{4}$ at this moment. The greatest amount is
+    $${{K}}\left(\frac{1}{2} - \frac{1}{4}\right) = {{b}} \text{ mg}.$$
+  verify: |
+    def answers(K, a, **rest):
+        t = symbols("t", positive=True)
+        M = K*(exp(-a*t) - exp(-2*a*t))
+        s = solve(diff(M, t), t)
+        assert len(s) == 1 and diff(M, t, 2).subs(t, s[0]).evalf() < 0
+        return {"a": simplify(exp(-a*s[0])), "b": simplify(M.subs(t, s[0]))}
+
+# Rating: finds the width and height of a tilted rectangle from two small triangles; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.optimization.picture-hanging-crooked
+  title: "A Picture That Hangs Crooked"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1540 }
+  variants:
+    - { a: 40, b: 30, s: 1200, q: 2500, m: 2450 }
+    - { a: 50, b: 20, s: 1000, q: 2900, m: 2450 }
+    - { a: 80, b: 60, s: 4800, q: 10000, m: 9800 }
+    - { a: 50, b: 30, s: 1500, q: 3400, m: 3200 }
+  stem: |
+    A picture is a rectangle {{a}} cm long and {{b}} cm high. It has been turned through an angle $\theta$, where $0 \le \theta \le \dfrac{\pi}{2}$. A box is drawn around it with sides that are horizontal and vertical, so that each side of the box touches one corner of the picture.
+
+    ```diagram
+    view: [-2.4, 4.6, -0.8, 5]
+    width: 280
+    alt: "A tilted rectangle inside an upright box. Each corner of the tilted rectangle is on one side of the box. The angle between the long side of the rectangle and the bottom of the box is marked θ"
+    points:
+      A: [0, 0]
+      B: [3.4641, 2]
+      C: [1.9641, 4.5981]
+      D: [-1.5, 2.5981]
+      P: [-1.5, 0]
+      Q: [3.4641, 0]
+      R: [3.4641, 4.5981]
+      S: [-1.5, 4.5981]
+    draw:
+      - { type: polygon, points: [P, Q, R, S], color: muted }
+      - { type: polygon, points: [A, B, C, D], color: accent }
+      - { type: angle, at: A, from: Q, to: B, label: '\theta' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the area of the box, $A$ cm², in terms of $\theta$. $A =$
+      marks: 3
+      rating: 1580
+      answer: { type: expression, key: '{{s}} + {{q}}\sin(\theta)\cos(\theta)', vars: { theta: { domain: [0.1, 1.4] } } }
+    - id: b
+      prompt: |
+        Find the greatest possible area of the box, in cm².
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The gaps between the picture and the box are right-angled triangles, with a side of the picture as the longest side. Each has an angle of $\theta$.
+
+    Along the bottom of the box there is a piece from the long side and a piece from the short side, so the width is ${{a}}\cos\theta + {{b}}\sin\theta$. In the same way, the height is ${{a}}\sin\theta + {{b}}\cos\theta$. Multiply:
+    $$\begin{aligned} A &= ({{a}}\cos\theta + {{b}}\sin\theta)({{a}}\sin\theta + {{b}}\cos\theta) \\ &= {{s}}\left(\cos^2\theta + \sin^2\theta\right) + \left({{a}}^2 + {{b}}^2\right)\sin\theta\cos\theta \\ &= {{s}} + {{q}}\sin\theta\cos\theta. \end{aligned}$$
+
+    **(b)** By the product rule,
+    $$\frac{dA}{d\theta} = {{q}}\left(\cos^2\theta - \sin^2\theta\right).$$
+    This is 0 when $\cos\theta = \sin\theta$ (neither is negative here), so $\theta = \dfrac{\pi}{4}$. There $\sin\theta\cos\theta = \dfrac{1}{2}$, and $A = {{s}} + \dfrac{ {{q}} }{2} = {{m}}$.
+
+    At the ends, $\theta = 0$ and $\theta = \dfrac{\pi}{2}$, the box fits the picture exactly and $A = {{s}}$, which is less. So the greatest area is {{m}} cm².
+  verify: |
+    def answers(a, b, **rest):
+        th = symbols("theta", real=True)
+        turn = lambda p: (p[0]*cos(th) - p[1]*sin(th), p[0]*sin(th) + p[1]*cos(th))
+        A, B, C, D = [turn(p) for p in [(0, 0), (a, 0), (a, b), (0, b)]]
+        area = expand((B[0] - D[0])*(C[1] - A[1]))
+        s = [r for r in solve(cos(th) - sin(th), th) if 0 < r < pi/2]
+        assert len(s) == 1 and simplify(diff(area, th).subs(th, s[0])) == 0
+        best = simplify(area.subs(th, s[0]))
+        assert all(best >= N(area.subs(th, k*pi/40)) - 1e-9 for k in range(21))
+        return {"a": area, "b": best}
+
+# Rating: sets up energy per meter and finds a ratio that no constant can change; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.further-differentiation.optimization.two-best-speeds-for-a-bird
+  title: "The Two Best Speeds for a Bird"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1610
+  responseSkills: { calculation: 1550, reasoning: 1610, proof: 1600, reading: 1560 }
+  requiresCalculator: true
+  variants:
+    - { k: 100, v: 10, q: 10000, u: '7.5983568565159', U: '7.60' }
+    - { k: 144, v: 12, q: 20736, u: '9.1180282278191', U: '9.12' }
+    - { k: 64, v: 8, q: 4096, u: '6.0786854852127', U: '6.08' }
+    - { k: 225, v: 15, q: 50625, u: '11.3975352847739', U: '11.40' }
+  stem: |
+    When a bird flies at $v$ m/s, it uses energy at a rate of
+    $$P = \frac{v^3}{ {{k}} } + \frac{ {{k}} }{v} \text{ joules per second}, \qquad v > 0.$$
+    A bird that wants to stay in the air for as long as possible should use the least energy per *second*. A bird that wants to fly as far as possible should use the least energy per *meter*.
+  parts:
+    - id: a
+      prompt: |
+        Find the best speed for staying in the air, in m/s.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        Find the best speed for flying as far as possible, in m/s.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        For another kind of bird, $P = av^3 + \dfrac{b}{v}$, where $a$ and $b$ are positive constants. Prove that the best speed for distance is always the same number times the best speed for staying in the air, and find this number exactly.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: time, description: "Finds the speed that makes P least (v⁴ = b/(3a))", points: 1, dimension: reasoning }
+          - { id: distance, description: "Finds the speed that makes P/v least (v⁴ = b/a)", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Divides, so that a and b cancel, and reaches the fourth root of 3", points: 1, dimension: proof }
+  solution: |
+    **(a)** Differentiate $P$ and set the result to 0:
+    $$\frac{dP}{dv} = \frac{3v^2}{ {{k}} } - \frac{ {{k}} }{v^2} = 0 \quad\Rightarrow\quad v^4 = \frac{ {{q}} }{3} \quad\Rightarrow\quad v \approx {{U}}.$$
+    The second derivative, $\dfrac{6v}{ {{k}} } + \dfrac{2 \times {{k}} }{v^3}$, is positive for every $v > 0$, so $P$ is least there.
+
+    **(b)** In one second the bird uses $P$ joules and flies $v$ meters. So it uses $\dfrac{P}{v}$ joules per meter:
+    $$E = \frac{P}{v} = \frac{v^2}{ {{k}} } + \frac{ {{k}} }{v^2}, \qquad \frac{dE}{dv} = \frac{2v}{ {{k}} } - \frac{2 \times {{k}} }{v^3} = 0 \quad\Rightarrow\quad v^4 = {{q}}.$$
+    So $v = {{v}}$. The second derivative is positive here too, so this is the least.
+
+    **(c)** The steps are the same with $a$ and $b$. For staying in the air, $3av^2 - \dfrac{b}{v^2} = 0$, so $v^4 = \dfrac{b}{3a}$. For distance, $E = av^2 + \dfrac{b}{v^2}$ and $2av - \dfrac{2b}{v^3} = 0$, so $v^4 = \dfrac{b}{a}$. Both second derivatives are positive, so both speeds give the least value.
+
+    The fourth power of the second speed is 3 times the fourth power of the first, whatever $a$ and $b$ are. So the best speed for distance is always $\sqrt[4]{3} \approx 1.32$ times the best speed for staying in the air.
+  verify: |
+    def answers(k, **rest):
+        v = symbols("v", positive=True)
+        P = v**3/k + k/v
+        s = solve(diff(P, v), v)
+        r = solve(numer(together(diff(P/v, v))), v)
+        assert len(s) == 1 and len(r) == 1
+        assert abs(N((r[0]/s[0])**4 - 3)) < 1e-12
+        return {"a": N(s[0], 20), "b": r[0]}
+
+# Rating: one idea, testing the old best time in the new problem and using a sign; nearest: Specialist questions near 1660.
+- id: meth.further-differentiation.optimization.how-long-should-a-bee-stay
+  title: "How Long Should a Bee Stay on One Plant?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, reading: 1690 }
+  stem: |
+    A bee flies from plant to plant. Every flight takes $T$ seconds, and the bee then spends $t$ seconds on the plant, where it collects $g(t)$ units of nectar. Then it flies to the next plant, and so on. So over a long time, it collects nectar at an average rate of
+    $$A(t) = \frac{g(t)}{t + T} \text{ units per second}.$$
+    As a plant runs out, nectar comes more and more slowly: $g'(t) > 0$ but $g''(t) < 0$ for every $t > 0$. Suppose that $A(t)$ has its greatest value at $t = m$, where $m > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $g'(m)(m + T) = g(m)$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: quotient, description: "Differentiates A(t) correctly with the quotient rule", points: 1, dimension: reasoning }
+          - { id: zero, description: "Says that A′(m) = 0 at the greatest value, and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        In another garden, the plants are the same but farther apart, so each flight takes $S$ seconds, where $S > T$. The best time on each plant is now $n$ seconds. Prove that $n > m$: when the plants are farther apart, the bee should stay longer on each one.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: sign, description: "Finds an expression whose sign decides whether the new average rate is rising or falling (e.g. h(t) = g′(t)(t + S) − g(t))", points: 1, dimension: reasoning }
+          - { id: decreasing, description: "Shows that this expression is always decreasing, using g″(t) < 0", points: 1, dimension: reasoning }
+          - { id: test, description: "Finds its sign at t = m, using part (a) and S > T (e.g. h(m) = g′(m)(S − T) > 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the expression reaches 0 later than m, so n > m", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the quotient rule,
+    $$A'(t) = \frac{g'(t)(t + T) - g(t)}{(t + T)^2}.$$
+    $A$ has its greatest value at $t = m$, which isn't an endpoint, so $A'(m) = 0$. The top of the fraction must be 0, so $g'(m)(m + T) = g(m)$.
+
+    **(b)** With flights of $S$ seconds, the derivative of the average rate has the same sign as
+    $$h(t) = g'(t)(t + S) - g(t),$$
+    because the bottom of the fraction is positive. By the product rule,
+    $$h'(t) = g''(t)(t + S) + g'(t) - g'(t) = g''(t)(t + S) < 0.$$
+    So $h$ is always decreasing. By part (a), used in the new garden, $h(n) = 0$.
+
+    Now find $h$ at the *old* best time. Since $g(m) = g'(m)(m + T)$,
+    $$h(m) = g'(m)(m + S) - g'(m)(m + T) = g'(m)(S - T).$$
+    This is positive, because $g'(m) > 0$ and $S > T$.
+
+    So $h(m) > 0 = h(n)$. A decreasing function has its larger value at the smaller input, so $m < n$. After $m$ seconds in the new garden, the average rate is still rising, and the bee should stay longer.

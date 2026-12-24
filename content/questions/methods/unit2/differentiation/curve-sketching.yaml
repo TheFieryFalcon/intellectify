@@ -2996,3 +2996,247 @@
     Take away one from the other:
     $$\begin{aligned} f(-p) - f(q) &= q^4 + 2pq^3 - p^4 - 2p^3q \\ &= (q^4 - p^4) + 2pq(q^2 - p^2). \end{aligned}$$
     Since $0 < p < q$, we have $q^4 > p^4$ and $q^2 > p^2$. So both parts are positive, and $f(-p) > f(q)$. The local minimum at $x = q$ is lower, and it is the farther one.
+
+# Rating: standard steps, then a reading of a screen's scale; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.curve-sketching.too-small-to-see
+  title: "Turning Points Too Small to See"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  variants:
+    - { c: '0.03', d: '0.01', s: '0.1', M: '0.002', g: '0.004' }
+    - { c: '0.12', d: '0.04', s: '0.2', M: '0.016', g: '0.032' }
+    - { c: '0.0675', d: '0.0225', s: '0.15', M: '0.00675', g: '0.0135' }
+    - { c: '0.0012', d: '0.0004', s: '0.02', M: '0.000016', g: '0.000032' }
+  stem: |
+    {{who}} draws $y = x^3 - {{c}}x$ on a calculator, with $x$ and $y$ both from $-10$ to 10. The graph seems to be flat near the origin, with no turning points at all.
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of the local maximum.
+      marks: 3
+      rating: 1420
+      answer: { type: set, element: point, key: ['(-{{s}}, {{M}})'] }
+    - id: b
+      prompt: |
+        How much higher is the local maximum than the local minimum? Give the exact value.
+      rating: 1420
+      answer: { type: numeric, key: '{{g}}', places: 6 }
+    - id: c
+      prompt: |
+        The screen is made of 200 rows of dots. Explain why {{who}} can't see the turning points, and say what to change.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: rows, description: "Compares the height difference with the height of one row, 20 ÷ 200 = 0.1", points: 1, dimension: reasoning }
+          - { id: window, description: "Says to use a much smaller range for x and y near the origin", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = 3x^2 - {{c}}$. This is 0 when $x^2 = {{d}}$, so $x = \pm{{s}}$. The derivative is positive for $x < -{{s}}$, negative between the two values, and positive for $x > {{s}}$. So the local maximum is at $x = -{{s}}$. Its height is
+    $$(-{{s}})^3 - {{c}} \times (-{{s}}) = {{M}}.$$
+
+    **(b)** Changing the sign of $x$ changes the sign of $y$. So the local minimum is at $({{s}}, -{{M}})$, and the difference is $2 \times {{M}} = {{g}}$.
+
+    **(c)** The screen shows heights from $-10$ to 10, which is 20 units, in 200 rows. So each row is $0.1$ units high. The two turning points differ by only ${{g}}$, so both are drawn in the same row or in rows next to each other, and the curve looks flat. {{who}} should zoom in, with $x$ and $y$ only a little beyond the values in part (a).
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        f = x**3 - Rational(c)*x
+        s = sorted(solve(diff(f, x), x))
+        assert diff(f, x, 2).subs(x, s[0]) < 0 < diff(f, x, 2).subs(x, s[1])
+        return {"a": [Tuple(s[0], f.subs(x, s[0]))], "b": f.subs(x, s[0]) - f.subs(x, s[1])}
+
+# Rating: uses both heights in one condition for the constant; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.differentiation.curve-sketching.equally-far-from-the-axis
+  title: "Turning Points Equally Far From the Axis"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { f: 'x^3 - 3x^2', F: 'x**3 - 3*x**2', d: '3x^2 - 6x', e: '3x(x - 2)', p: 0, q: 2, P: 0, Q: '-4', k: '2', h: '2' }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', d: '3x^2 - 12x + 9', e: '3(x - 1)(x - 3)', p: 1, q: 3, P: 4, Q: '0', k: '-2', h: '2' }
+    - { f: '2x^3 - 9x^2 + 12x', F: '2*x**3 - 9*x**2 + 12*x', d: '6x^2 - 18x + 12', e: '6(x - 1)(x - 2)', p: 1, q: 2, P: 5, Q: '4', k: '-4.5', h: '0.5' }
+    - { f: 'x^3 - 3x^2 - 9x', F: 'x**3 - 3*x**2 - 9*x', d: '3x^2 - 6x - 9', e: '3(x + 1)(x - 3)', p: '-1', q: 3, P: 5, Q: '-27', k: '11', h: '16' }
+  stem: |
+    The curve $y = {{f}} + c$, where $c$ is a constant, has a local maximum above the $x$-axis and a local minimum below it. The two points are the same distance from the axis.
+  parts:
+    - id: a
+      prompt: "Find $c$. $c =$"
+      marks: 3
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How high above the axis is the local maximum?
+      rating: 1400
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** The constant moves the curve up or down, but it doesn't change where the stationary points are:
+    $$\frac{dy}{dx} = {{d}} = {{e}},$$
+    which is 0 at $x = {{p}}$ and $x = {{q}}$. The curve rises, then falls, then rises, so the local maximum is at $x = {{p}}$ and the local minimum is at $x = {{q}}$. Their heights are ${{P}} + c$ and ${{Q}} + c$.
+
+    One is as far above the axis as the other is below it, so the heights add to 0:
+    $$({{P}} + c) + ({{Q}} + c) = 0 \quad\Rightarrow\quad c = {{k}}.$$
+
+    **(b)** The height of the local maximum is ${{P}} + ({{k}}) = {{h}}$.
+  verify: |
+    def answers(F, **rest):
+        x, c = symbols("x c", real=True)
+        f = sympify(F, locals={"x": x})
+        s = sorted(solve(diff(f, x), x))
+        k = solve(f.subs(x, s[0]) + f.subs(x, s[1]) + 2*c, c)[0]
+        return {"a": k, "b": f.subs(x, s[0]) + k}
+
+# Rating: one stationary point decides how many solutions there can be, then a general proof; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.differentiation.curve-sketching.fourth-power-plus-a-line
+  title: "A Fourth Power Plus a Straight Line"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1560 }
+  variants:
+    - { l: '- 4x', a: '-4', d: '- 4', s: 1, m: 3 }
+    - { l: '- 32x', a: '-32', d: '- 32', s: 2, m: 48 }
+    - { l: '- 108x', a: '-108', d: '- 108', s: 3, m: 243 }
+    - { l: '+ 32x', a: '32', d: '+ 32', s: '-2', m: 48 }
+  stem: |
+    This question is about curves with an $x^4$ term but no $x^3$ or $x^2$ term.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the equation $x^4 {{l}} + k = 0$ have no real solutions?
+      marks: 3
+      rating: 1540
+      answer: { type: interval, variable: k, key: '({{m}}, \infty)' }
+    - id: b
+      prompt: |
+        Prove that for all real numbers $a$ and $b$, the curve $y = x^4 + ax + b$ meets the $x$-axis at most twice.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: one, description: "Shows that there is exactly one stationary point, because 4x³ = −a has exactly one real solution", points: 1, dimension: reasoning }
+          - { id: sides, description: "Shows that the curve falls all the way to this point and rises all the way after it", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that the curve can meet the axis at most once on each side, so at most twice in all", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $y = x^4 {{l}} + k$. Then $\dfrac{dy}{dx} = 4x^3 {{d}}$, which is 0 only at $x = {{s}}$. The derivative is negative to the left of this and positive to the right, so the curve is lowest there. The lowest height is $k - {{m}}$.
+
+    The curve goes up without limit on both sides. So it misses the $x$-axis exactly when its lowest point is above the axis: $k - {{m}} > 0$, so $k > {{m}}$.
+
+    **(b)** $\dfrac{dy}{dx} = 4x^3 + a$. This is 0 when $x^3 = -\dfrac{a}{4}$. Every real number has exactly one real cube root, so there is exactly one stationary point, at $x = s$ say.
+
+    Since $x^3$ always increases with $x$, $\dfrac{dy}{dx} < 0$ for $x < s$ and $\dfrac{dy}{dx} > 0$ for $x > s$. So the curve falls all the way to $x = s$, and then rises all the way. A curve that only falls can meet the $x$-axis at most once, and so can a curve that only rises. So the whole curve meets the axis at most twice.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", real=True)
+        f = x**4 + Integer(a)*x
+        s = [r for r in solve(diff(f, x), x) if r.is_real]
+        assert len(s) == 1
+        return {"a": Interval.open(-f.subs(x, s[0]), oo)}
+
+# Rating: a case split on whether the power is even, using signs near a stationary point; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.curve-sketching.the-power-decides
+  title: "The Power Decides What Happens at the Origin"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1600
+  responseSkills: { calculation: 1520, reasoning: 1590, proof: 1580 }
+  stem: |
+    For each whole number $n \ge 2$, there is a curve
+    $$y = x^n(x - 2) = x^{n+1} - 2x^n.$$
+  parts:
+    - id: a
+      prompt: |
+        Every one of these curves has a stationary point at the origin and one more. Find the $x$-coordinate of the other one, in terms of $n$. $x =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '\frac{2n}{n + 1}', vars: { n: { domain: [2, 12] } } }
+    - id: b
+      prompt: |
+        What kind of stationary point is at the origin? Prove your answer. (It depends on $n$.)
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: factor, description: "Uses the fact that one factor keeps the same sign near 0 (e.g. x − 2 is negative there, or the bracket in the derivative is)", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits into the cases n even and n odd", points: 1, dimension: proof }
+          - { id: even, description: "Shows that for even n the origin is a local maximum", points: 1, dimension: reasoning }
+          - { id: odd, description: "Shows that for odd n the origin is a horizontal point of inflection", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Differentiate and factorize:
+    $$\frac{dy}{dx} = (n + 1)x^n - 2nx^{n-1} = x^{n-1}\left((n + 1)x - 2n\right).$$
+    Since $n - 1 \ge 1$, this is 0 at $x = 0$. The other solution is $x = \dfrac{2n}{n + 1}$.
+
+    **(b)** The height at the origin is 0. When $x$ is close to 0, $x - 2$ is negative. So $y = x^n(x - 2)$ has the opposite sign to $x^n$.
+
+    *If $n$ is even,* $x^n$ is positive on both sides of 0. So $y$ is negative on both sides, and the curve is lower there than at the origin. The origin is a **local maximum**.
+
+    *If $n$ is odd,* $x^n$ is negative to the left of 0 and positive to the right. So $y$ is positive to the left and negative to the right. The curve passes down through the origin, where its gradient is 0, so it isn't a turning point. The origin is a **horizontal point of inflection**.
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        s = solve(expand((n + 1)*x - 2*n), x)
+        for m in range(2, 7):
+            f = x**(m + 1) - 2*x**m
+            assert simplify(diff(f, x).subs(x, s[0].subs(n, m))) == 0
+        return {"a": s[0]}
+
+# Rating: one idea, comparing the coefficients of x² for two forms of the same cubic; nearest: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.where-level-lines-cross-a-cubic
+  title: "Where Level Lines Cross a Cubic"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1710
+  responseSkills: { calculation: 1580, reasoning: 1700, proof: 1700 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has a local maximum and a local minimum. A horizontal line $y = k$, at a height between them, meets the curve at three points, with $x$-coordinates $p$, $q$ and $r$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $p + q + r$ is the same for every one of these lines.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: equation, description: "Says that p, q and r are the solutions of x³ + ax² + bx + c − k = 0", points: 1, dimension: reasoning }
+          - { id: compare, description: "Writes the cubic as (x − p)(x − q)(x − r) and compares the coefficients of x²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets p + q + r = −a, and says that this doesn't depend on k", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the mean of $p$, $q$ and $r$ is exactly halfway between the $x$-coordinates of the two turning points.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: middle, description: "Finds the halfway point of the solutions of 3x² + 2ax + b = 0, which is −a/3", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that this equals (p + q + r)/3", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A curve like this has turning points at $x = 1$ and $x = 7$. A horizontal line meets it at three points, and two of their $x$-coordinates add to 10. Find the $x$-coordinate of the third point.
+      rating: 1560
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** The line meets the curve where $x^3 + ax^2 + bx + c = k$. So $p$, $q$ and $r$ are the three solutions of $x^3 + ax^2 + bx + (c - k) = 0$. By the factor theorem, for every $x$,
+    $$x^3 + ax^2 + bx + (c - k) = (x - p)(x - q)(x - r).$$
+    When the right side is expanded, the terms with $x^2$ are $-px^2 - qx^2 - rx^2$. Compare the coefficients of $x^2$:
+    $$a = -(p + q + r) \quad\Rightarrow\quad p + q + r = -a.$$
+    This doesn't contain $k$, so it is the same for every line.
+
+    **(b)** The mean is $\dfrac{p + q + r}{3} = -\dfrac{a}{3}$. The turning points are where $\dfrac{dy}{dx} = 3x^2 + 2ax + b = 0$. By the quadratic formula, the two solutions are the same distance on either side of
+    $$x = -\frac{2a}{2 \times 3} = -\frac{a}{3}.$$
+    So this is halfway between them, and it equals the mean.
+
+    **(c)** Halfway between the turning points is $\dfrac{1 + 7}{2} = 4$. So the mean of the three $x$-coordinates is 4, and they add to 12. The third one is $12 - 10 = 2$.
+  verify: |
+    def answers():
+        x, k, t = symbols("x k t", real=True)
+        f = integrate(3*(x - 1)*(x - 7), x)
+        # level line through the curve at x = t: the other two solutions must add to 10
+        rest = Poly(cancel((f - f.subs(x, t))/(x - t)), x)
+        total = -rest.all_coeffs()[1]/rest.all_coeffs()[0]
+        s = solve(total - 10, t)
+        assert len(s) == 1 and discriminant(rest.as_expr().subs(t, s[0]), x) > 0
+        return {"c": s[0]}

@@ -2685,3 +2685,251 @@
         g = 20*x**2
         assert integrate(x*g, (x, 0, 1)) == 5 and integrate(g**2, (x, 0, 1)) > lower.subs(k, best)
         return {"c": lower.subs(k, best)}
+
+# Rating: sees that the odd powers cancel, so two unknown constants don't matter; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.integrals.fundamental-theorem.two-constants-you-never-need
+  title: "Two Constants You Never Need"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { b: 3, d: 1, V: 20, B: 'x^3', D: 'x', S: '2k^3 + 2k', s: 'k^3 + k = 10', k: 2 }
+    - { b: 3, d: 5, V: 84, B: 'x^3', D: '5x', S: '2k^3 + 10k', s: 'k^3 + 5k = 42', k: 3 }
+    - { b: 9, d: 2, V: 56, B: '3x^3', D: '2x', S: '6k^3 + 4k', s: '3k^3 + 2k = 28', k: 2 }
+    - { b: 6, d: 1, V: 114, B: '2x^3', D: 'x', S: '4k^3 + 2k', s: '2k^3 + k = 57', k: 3 }
+  stem: |
+    Nobody knows the values of the constants $p$ and $q$. Even so, find the value of $k > 0$ for which
+    $$\int_{-k}^k \left(px^3 + {{b}}x^2 + qx + {{d}}\right)dx = {{V}}.$$
+  parts:
+    - id: a
+      prompt: "$k =$"
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    An antiderivative is
+    $$F(x) = \frac{px^4}{4} + {{B}} + \frac{qx^2}{2} + {{D}}.$$
+    The terms with $p$ and $q$ have even powers of $x$, so they are the same at $x = k$ and at $x = -k$. They disappear when we subtract:
+    $$F(k) - F(-k) = {{S}}.$$
+
+    So ${{S}} = {{V}}$, which is ${{s}}$. Try small whole numbers, or use a calculator: $k = {{k}}$ works. The left side always increases when $k$ does, so there is no other solution.
+  verify: |
+    def answers(b, d, V, **rest):
+        x, p, q = symbols("x p q")
+        k = symbols("k", positive=True)
+        total = expand(integrate(p*x**3 + b*x**2 + q*x + d, (x, -k, k)))
+        assert not total.has(p) and not total.has(q)
+        s = [r for r in solve(total - V, k) if r.is_real]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: reads increase, concavity and size from a falling graph; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.integrals.fundamental-theorem.area-under-a-falling-graph
+  title: "Five Claims About a Falling Graph"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1500
+  responseSkills: { reasoning: 1490, reading: 1460 }
+  stem: |
+    For every $t \ge 0$, $f(t) > 0$ and $f'(t) < 0$. Nothing else is known about $f$. For $x \ge 0$, let
+    $$F(x) = \int_0^x f(t)\,dt.$$
+    Which of these must be true? Select all that apply.
+  parts:
+    - id: a
+      marks: 2
+      options:
+        - { id: a, text: '$F$ is an increasing function.' }
+        - { id: b, text: '$F(6) > 2F(3)$' }
+        - { id: c, text: 'The graph of $y = F(x)$ is concave down for $x > 0$.' }
+        - { id: d, text: '$F(5) > 5f(5)$' }
+        - { id: e, text: 'There is a number that $F(x)$ is never greater than.' }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    By the fundamental theorem, $F'(x) = f(x)$, and so $F''(x) = f'(x)$.
+
+    - **(a)** is true. $F'(x) = f(x) > 0$, so $F$ is increasing.
+    - **(b)** is false. The graph of $f$ is falling, so there is less area from 3 to 6 than from 0 to 3. So $F(6) < 2F(3)$.
+    - **(c)** is true. $F''(x) = f'(x) < 0$, so the graph of $F$ is concave down.
+    - **(d)** is true. From $t = 0$ to $t = 5$, the graph of $f$ is above the height $f(5)$, except at the end. So the area $F(5)$ is greater than the area of a rectangle that is 5 wide and $f(5)$ high.
+    - **(e)** doesn't have to be true. For example, let $f(t) = 1 + e^{-t}$, which is positive and falling. The graph is always above 1, so $F(x) > x$, and this grows without limit.
+  verify: |
+    def answers():
+        t, x = symbols("t x", nonnegative=True)
+        ok = {k: True for k in "abcde"}
+        for f in [exp(-t), 1 + exp(-t), 1/(t + 1)**2, 3 + 1/(t + 1)**3]:
+            F = integrate(f, (t, 0, x))
+            at = lambda v: N(F.subs(x, v))
+            ok["a"] = ok["a"] and all(at(v + 1) > at(v) for v in range(8))
+            ok["b"] = ok["b"] and bool(at(6) > 2*at(3))
+            ok["c"] = ok["c"] and all(at(v + 1) - at(v) < at(v) - at(v - 1) for v in range(1, 8))
+            ok["d"] = ok["d"] and bool(at(5) > 5*N(f.subs(t, 5)))
+            ok["e"] = ok["e"] and limit(F, x, oo) != oo
+        return {"a": [Symbol(k) for k in "abcde" if ok[k]]}
+
+# Rating: proves a symmetry by differentiating a sum and finding its constant; nearest: Specialist questions near 1580.
+- id: meth.integrals.fundamental-theorem.symmetry-passed-on
+  title: "What Symmetry Does to an Area Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1590
+  responseSkills: { calculation: 1450, reasoning: 1580, proof: 1580 }
+  variants:
+    - { p: 4, q: 9, s: 13, k: '-13' }
+    - { p: 7, q: '-2', s: 5, k: '-5' }
+    - { p: '-3', q: 11, s: 8, k: '-8' }
+    - { p: 6, q: 5, s: 11, k: '-11' }
+  stem: |
+    The graph of $y = f(t)$ has no breaks, and it is symmetrical in the $y$-axis: $f(-t) = f(t)$ for every real $t$. For every real $x$, let
+    $$F(x) = \int_0^x f(t)\,dt.$$
+    You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $F(x) + F(-x)$, prove that $F(-x) = -F(x)$ for every real $x$.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates F(−x) with the chain rule to get −f(−x)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the symmetry of f to show that the derivative of the sum is 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Says that the sum is constant, and finds the constant from x = 0, where F(0) = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that F(−x) = −F(x)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $\displaystyle\int_0^3 f(t)\,dt = {{p}}$ and $\displaystyle\int_3^8 f(t)\,dt = {{q}}$. Find $F(-8)$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $H(x) = F(x) + F(-x)$. By the fundamental theorem, $F'(x) = f(x)$. By the chain rule, the derivative of $F(-x)$ is $f(-x) \times (-1)$. So
+    $$H'(x) = f(x) - f(-x) = 0,$$
+    because $f(-x) = f(x)$. So $H$ is constant. When $x = 0$, $H(0) = F(0) + F(0) = 0$, because an integral from 0 to 0 is 0. So $H(x) = 0$ for every $x$, and $F(-x) = -F(x)$.
+
+    **(b)** $F(8) = {{p}} + ({{q}}) = {{s}}$. By part (a), $F(-8) = -F(8) = {{k}}$.
+
+    (The answer has the opposite sign even though the two areas match, because the integral from 0 to $-8$ goes from right to left.)
+  verify: |
+    def answers(p, q, **rest):
+        t, a, b = symbols("t a b")
+        f = a + b*t**2
+        s = solve([integrate(f, (t, 0, 3)) - Integer(p), integrate(f, (t, 3, 8)) - Integer(q)], [a, b])
+        return {"b": integrate(f.subs(s), (t, 0, -8))}
+
+# Rating: finds an integral with no usable antiderivative from the derivative in x; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.integrals.fundamental-theorem.growing-in-both-directions
+  title: "An Interval That Grows in Both Directions"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1620, proof: 1600 }
+  variants:
+    - { C: 6, a: 1, e: 'e^t', E: 'e^x', M: 'e^{-x}', b: 4, k: 24 }
+    - { C: 10, a: 2, e: 'e^{2t}', E: 'e^{2x}', M: 'e^{-2x}', b: 3, k: 30 }
+    - { C: 8, a: 3, e: 'e^{3t}', E: 'e^{3x}', M: 'e^{-3x}', b: 5, k: 40 }
+    - { C: 14, a: 4, e: 'e^{4t}', E: 'e^{4x}', M: 'e^{-4x}', b: 2, k: 28 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks. For $x \ge 0$, let
+    $$W(x) = \int_{-x}^x f(t)\,dt.$$
+    Both limits move as $x$ increases.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $W'(x) = f(x) + f(-x)$.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: split, description: "Writes W(x) so that the fundamental theorem can be used (e.g. splits it at 0, or as F(x) − F(−x) with F′ = f)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates the part with −x correctly, including the factor −1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Puts the signs together to reach f(x) + f(−x)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $f(t) = \dfrac{ {{C}} }{1 + {{e}} }$. Find $W'(x)$, as simply as possible. $W'(x) =$
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '{{C}}' }
+    - id: c
+      prompt: |
+        Find $\displaystyle\int_{-{{b}} }^{ {{b}} } \frac{ {{C}} }{1 + {{e}} }\,dt$.
+      marks: 2
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $F$ be an antiderivative of $f$. Then $W(x) = F(x) - F(-x)$. By the chain rule, the derivative of $F(-x)$ is $-f(-x)$. So
+    $$W'(x) = f(x) - \left(-f(-x)\right) = f(x) + f(-x).$$
+
+    **(b)** By part (a),
+    $$W'(x) = \frac{ {{C}} }{1 + {{E}} } + \frac{ {{C}} }{1 + {{M}} }.$$
+    Multiply the top and the bottom of the second fraction by ${{E}}$. Since ${{E}} \times {{M}} = 1$, it becomes $\dfrac{ {{C}}{{E}} }{ {{E}} + 1}$. Now the bottoms are the same:
+    $$W'(x) = \frac{ {{C}} + {{C}}{{E}} }{1 + {{E}} } = {{C}}.$$
+
+    **(c)** The derivative of $W$ is always {{C}}, so $W(x) = {{C}}x + c$. An integral from 0 to 0 is 0, so $W(0) = 0$ and $c = 0$. So $W(x) = {{C}}x$, and the integral is $W({{b}}) = {{C}} \times {{b}} = {{k}}$.
+  verify: |
+    def answers(C, a, b, **rest):
+        t, x = symbols("t x", real=True)
+        f = C/(1 + exp(a*t))
+        slope = simplify(f.subs(t, x) + f.subs(t, -x))
+        area = Integral(f, (t, -b, b)).evalf(15)
+        assert abs(area - slope*b) < 1e-9
+        return {"b": slope, "c": nsimplify(round(area, 8))}
+
+# Rating: one idea, differentiating a condition on a moving interval; nearest: Specialist questions near 1660.
+- id: meth.integrals.fundamental-theorem.does-the-window-decide
+  title: "Do the Areas of Every Window Decide the Function?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1730
+  responseSkills: { calculation: 1550, reasoning: 1720, proof: 1720 }
+  stem: |
+    The graph of a function $f$ has no breaks, and for every real $x$,
+    $$\int_x^{x+1} f(t)\,dt = 2x + 3.$$
+    So we know the signed area over *every* interval of length 1. This question asks if that is enough to know $f$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f$ is linear: $f(t) = mt + c$. Find $f(t)$. $f(t) =$
+      marks: 3
+      rating: 1500
+      answer: { type: expression, key: '2t + 2', vars: { t: { domain: [-5, 5] } } }
+    - id: b
+      prompt: |
+        Find another function that has the same signed areas but isn't linear, and show that it works.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: add, description: "Adds to 2t + 2 a function that isn't constant and has signed area 0 over every interval of length 1 (e.g. sin 2πt)", points: 2, dimension: reasoning }
+          - { id: works, description: "Shows that this extra function has integral 0 from x to x + 1 for every x", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Let $f$ and $g$ be any two functions, with no breaks in their graphs, that have these signed areas. Prove that the difference $d(t) = f(t) - g(t)$ repeats every 1 unit: $d(x + 1) = d(x)$ for every real $x$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: zero, description: "Shows that the integral of d from x to x + 1 is 0 for every x", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates this in x with the fundamental theorem to get d(x + 1) − d(x)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that d(x + 1) = d(x), because the derivative of a constant is 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Integrate:
+    $$\int_x^{x+1} (mt + c)\,dt = \left[\frac{mt^2}{2} + ct\right]_x^{x+1} = \frac{m\left((x + 1)^2 - x^2\right)}{2} + c = mx + \frac{m}{2} + c.$$
+    This must be $2x + 3$ for every $x$. So $m = 2$ and $1 + c = 3$, which gives $c = 2$. So $f(t) = 2t + 2$.
+
+    **(b)** Add a wave that repeats every 1 unit and has equal areas above and below the axis. For example, let
+    $$g(t) = 2t + 2 + \sin 2\pi t.$$
+    The first two terms give $2x + 3$, as in part (a). The extra term gives
+    $$\int_x^{x+1} \sin 2\pi t\,dt = \left[-\frac{\cos 2\pi t}{2\pi}\right]_x^{x+1} = \frac{\cos 2\pi x - \cos(2\pi x + 2\pi)}{2\pi} = 0,$$
+    because cosine repeats every $2\pi$. So $g$ has the same signed areas as $f$, but it isn't linear.
+
+    **(c)** Subtract the two integrals. For every $x$,
+    $$\int_x^{x+1} d(t)\,dt = (2x + 3) - (2x + 3) = 0.$$
+    Let $D$ be an antiderivative of $d$. Then $D(x + 1) - D(x) = 0$ for every $x$. Differentiate both sides with respect to $x$:
+    $$d(x + 1) - d(x) = 0.$$
+    So $d(x + 1) = d(x)$ for every $x$. The areas decide the function, except for an added function that repeats every 1 unit.
+  verify: |
+    def answers():
+        t, x, m, c = symbols("t x m c")
+        d = Poly(expand(integrate(m*t + c, (t, x, x + 1)) - (2*x + 3)), x)
+        s = solve(d.coeffs(), [m, c])
+        assert simplify(integrate(sin(2*pi*t), (t, x, x + 1))) == 0
+        return {"a": s[m]*t + s[c]}

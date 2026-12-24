@@ -3005,3 +3005,261 @@
     **(c)** The graph falls from 3 to 5 and then rises again. By part (b), a binomial graph can never rise after it has fallen, whatever $p$ is. So no binomial model fits.
 
     Perhaps the group is a mixture of two kinds of student. For example, some have studied, and get each question right with a probability of about $0.8$, and others haven't, with a probability of about $0.3$. A binomial model needs the same probability for everyone.
+
+# Rating: splits the trials into two independent runs, then uses only the trials still to come; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.binomial.score-at-half-time
+  title: "The Score at Half-Time and at the End"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { h: 4, x: 2, n: 10, y: 5, p: '0.3', m: 6, r: 3, u: '0.2646', v: '0.1852', a: '0.049009212', A: '0.0490', b: '0.25569', B: '0.2557' }
+    - { h: 5, x: 1, n: 12, y: 4, p: '0.4', m: 7, r: 3, u: '0.2592', v: '0.2903', a: '0.0752467968', A: '0.0752', b: '0.580096', B: '0.5801' }
+    - { h: 6, x: 4, n: 10, y: 6, p: '0.7', m: 4, r: 2, u: '0.3241', v: '0.2646', a: '0.085766121', A: '0.0858', b: '0.9163', B: '0.9163' }
+    - { h: 3, x: 1, n: 8, y: 3, p: '0.2', m: 5, r: 2, u: '0.3840', v: '0.2048', a: '0.0786432', A: '0.0786', b: '0.26272', B: '0.2627' }
+  stem: |
+    {{who}} takes {{n}} shots at a basket: {{h}} before half-time and the rest after it. Each shot goes in with probability ${{p}}$, independently of the others.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that exactly {{x}} shots have gone in by half-time and exactly {{y}} by the end.
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Exactly {{x}} shots have gone in by half-time. Find the probability that *at least* {{y}} have gone in by the end.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  words: { who: person }
+  solution: |
+    The shots before half-time and the {{m}} shots after it are separate sets of trials, so what happens in one doesn't affect the other.
+
+    **(a)** To go from {{x}} to {{y}}, exactly {{r}} of the last {{m}} shots must go in. From a calculator, exactly {{x}} of the first {{h}} go in with probability ${{u}}$, and exactly {{r}} of the last {{m}} with probability ${{v}}$. These are independent, so multiply (keeping all the decimal places):
+    $${{u}} \times {{v}} \approx {{A}}.$$
+    (Multiplying $P(X = {{x}})$ by $P(X = {{y}})$ for all {{n}} shots would be wrong. The final score includes the shots before half-time, so the two scores aren't independent.)
+
+    **(b)** The first half is over, so only the last {{m}} shots matter. At least {{r}} of them must go in. If $Y \sim \text{Bin}({{m}}, {{p}})$, then
+    $$P(Y \ge {{r}}) \approx {{B}}.$$
+  verify: |
+    def answers(h, x, n, y, p, **rest):
+        from itertools import product
+        p = Rational(p)
+        both = later = first = 0
+        for s in product([0, 1], repeat=n):
+            if sum(s[:h]) != x:
+                continue
+            w = p**sum(s)*(1 - p)**(n - sum(s))
+            first += w
+            both += w if sum(s) == y else 0
+            later += w if sum(s) >= y else 0
+        return {"a": both, "b": later/first}
+
+# Rating: counts the pairs as x(n − x), then needs the mean of the square; nearest: Specialist questions near 1580.
+- id: meth.discrete.binomial.pairs-who-voted-differently
+  title: "How Many Pairs Voted Differently?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { n: 10, p: '0.4', m: '4', v: '2.4', s: '18.4', t: '40', a: '21.6' }
+    - { n: 8, p: '0.25', m: '2', v: '1.5', s: '5.5', t: '16', a: '10.5' }
+    - { n: 12, p: '0.3', m: '3.6', v: '2.52', s: '15.48', t: '43.2', a: '27.72' }
+    - { n: 20, p: '0.6', m: '12', v: '4.8', s: '148.8', t: '240', a: '91.2' }
+  stem: |
+    Each of the {{n}} members of a club votes yes or no. Each member votes yes with probability ${{p}}$, independently of the others. $X$ is the number who vote yes.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $X^2$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        A *split pair* is two members who voted differently. Find the mean number of split pairs in the club.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** $E(X) = {{n}} \times {{p}} = {{m}}$ and $\text{Var}(X) = {{m}} \times (1 - {{p}}) = {{v}}$. Since $\text{Var}(X) = E(X^2) - \left(E(X)\right)^2$,
+    $$E(X^2) = {{v}} + {{m}}^2 = {{s}}.$$
+
+    **(b)** To make a split pair, choose one of the $X$ members who voted yes and one of the ${{n}} - X$ who voted no. So the number of split pairs is
+    $$X({{n}} - X) = {{n}}X - X^2.$$
+    Its mean is ${{n}}E(X) - E(X^2) = {{t}} - {{s}} = {{a}}$.
+
+    (Putting the mean of $X$ into $X({{n}} - X)$ gives a number that is too large, because the mean of $X^2$ isn't the square of the mean.)
+
+    Another way is to look at the pairs one by one. There are $\dbinom{ {{n}} }{2}$ pairs, and each one is split with probability $2 \times {{p}} \times (1 - {{p}})$. This gives the same answer.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(p)
+        pr = lambda x: binomial(n, x)*p**x*(1 - p)**(n - x)
+        square = sum(x**2*pr(x) for x in range(n + 1))
+        split = sum(x*(n - x)*pr(x) for x in range(n + 1))
+        assert split == binomial(n, 2)*2*p*(1 - p)
+        return {"a": square, "b": split}
+
+# Rating: the converse needs the total written as a perfect square; nearest: Specialist questions near 1620.
+- id: meth.discrete.binomial.is-this-table-binomial
+  title: "A Test for a Table With Three Values"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1640
+  responseSkills: { calculation: 1450, reasoning: 1630, proof: 1630 }
+  variants:
+    - { a: '0.16', q: '0.4', p: '0.6', b: '0.48' }
+    - { a: '0.49', q: '0.7', p: '0.3', b: '0.42' }
+    - { a: '0.04', q: '0.2', p: '0.8', b: '0.32' }
+    - { a: '0.81', q: '0.9', p: '0.1', b: '0.18' }
+  stem: |
+    A random variable $W$ has the values 0, 1 and 2. Its distribution is in the table, where $a$, $b$ and $c$ are positive.
+
+    | $w$ | 0 | 1 | 2 |
+    |---|---|---|---|
+    | $P(W = w)$ | $a$ | $b$ | $c$ |
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $W \sim \text{Bin}(2, p)$ for some $p$. Prove that $b^2 = 4ac$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: values, description: "Writes a, b and c in terms of p (e.g. (1 − p)², 2p(1 − p) and p²)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that b² and 4ac are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now suppose only that $b^2 = 4ac$. Prove that $W \sim \text{Bin}(2, p)$ for some $p$.
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: total, description: "Uses the fact that a + b + c = 1", points: 1, dimension: reasoning }
+          - { id: square, description: "Writes the total as a perfect square, or solves for the square roots of a and c another way (e.g. (√a + √c)² = 1)", points: 1, dimension: reasoning }
+          - { id: choose, description: "Names a value of p between 0 and 1 (e.g. p = √c, with 1 − p = √a)", points: 1, dimension: reasoning }
+          - { id: match, description: "Checks that all three probabilities agree with Bin(2, p)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        $W \sim \text{Bin}(2, p)$ and $a = {{a}}$. Find $b$.
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** If $W \sim \text{Bin}(2, p)$, then $a = (1 - p)^2$, $b = 2p(1 - p)$ and $c = p^2$. So
+    $$b^2 = 4p^2(1 - p)^2 = 4ac.$$
+
+    **(b)** All three probabilities are positive, so $b^2 = 4ac$ gives $b = 2\sqrt{a}\sqrt{c}$. The probabilities add to 1:
+    $$1 = a + b + c = \left(\sqrt{a}\right)^2 + 2\sqrt{a}\sqrt{c} + \left(\sqrt{c}\right)^2 = \left(\sqrt{a} + \sqrt{c}\right)^2.$$
+    So $\sqrt{a} + \sqrt{c} = 1$. Let $p = \sqrt{c}$. Then $1 - p = \sqrt{a}$, and both are positive, so $0 < p < 1$. Now
+    $$a = (1 - p)^2, \qquad b = 2\sqrt{a}\sqrt{c} = 2p(1 - p), \qquad c = p^2.$$
+    These are the probabilities for $\text{Bin}(2, p)$.
+
+    **(c)** $(1 - p)^2 = {{a}}$, so $1 - p = {{q}}$ and $p = {{p}}$. Then $b = 2 \times {{p}} \times {{q}} = {{b}}$.
+  verify: |
+    def answers(a, **rest):
+        p = symbols("p", positive=True)
+        s = [v for v in solve((1 - p)**2 - Rational(a), p) if 0 < v < 1]
+        assert len(s) == 1
+        return {"c": 1 - Rational(a) - s[0]**2}
+
+# Rating: splits "at least k" by what the extra trial does; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.discrete.binomial.what-one-extra-shot-is-worth
+  title: "What Is One Extra Shot Worth?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1620
+  responseSkills: { calculation: 1500, reasoning: 1610, proof: 1610 }
+  requiresCalculator: true
+  variants:
+    - { n: 10, n1: 11, k: 4, j: 3, p: '0.3', u: '0.2668', b: '0.0800483796', B: '0.0800' }
+    - { n: 8, n1: 9, k: 5, j: 4, p: '0.6', u: '0.2322', b: '0.13934592', B: '0.1393' }
+    - { n: 12, n1: 13, k: 3, j: 2, p: '0.2', u: '0.2835', b: '0.0566935683072', B: '0.0567' }
+    - { n: 15, n1: 16, k: 9, j: 8, p: '0.5', u: '0.1964', b: '0.0981903076172', B: '0.0982' }
+  stem: |
+    A player wins a prize by scoring at least $k$ goals from $n$ shots. Each shot is a goal with probability $p$, independently of the others. $X$ is the number of goals from the $n$ shots.
+
+    As a special offer, the player is given one extra shot. $Y$ is the number of goals from all $n + 1$ shots, and the player still needs at least $k$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that for $1 \le k \le n$,
+        $$P(Y \ge k) = P(X \ge k) + p \times P(X = k - 1).$$
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: when, description: "Says when the extra shot matters: only when the player has exactly k − 1 goals from the first n shots", points: 1, dimension: reasoning }
+          - { id: independent, description: "Uses independence to get p × P(X = k − 1) for this case", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds two cases that can't both happen and together cover Y ≥ k", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $n = {{n}}$, $k = {{k}}$ and $p = {{p}}$. By how much does the extra shot increase the player's probability of winning the prize?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** Look at the number of goals from the first $n$ shots.
+    - If $X \ge k$, the player has already done enough, and $Y \ge k$ whatever happens to the extra shot.
+    - If $X = k - 1$, then $Y \ge k$ exactly when the extra shot is a goal.
+    - If $X \le k - 2$, then $Y \le k - 1$ even if the extra shot is a goal.
+
+    So $Y \ge k$ happens in two ways that can't both happen: $X \ge k$, or $X = k - 1$ and the extra shot is a goal. The extra shot is independent of the others, so the second way has probability $P(X = k - 1) \times p$. Adding,
+    $$P(Y \ge k) = P(X \ge k) + p \times P(X = k - 1).$$
+
+    **(b)** By part (a), the increase is $p \times P(X = {{j}})$, where $X \sim \text{Bin}({{n}}, {{p}})$. From a calculator, $P(X = {{j}}) \approx {{u}}$, so the increase is
+    $${{p}} \times {{u}} \approx {{B}}.$$
+  verify: |
+    def answers(n, k, p, **rest):
+        p = Rational(p)
+        up = lambda N: sum(binomial(N, x)*p**x*(1 - p)**(N - x) for x in range(k, N + 1))
+        return {"b": up(n + 1) - up(n)}
+
+# Rating: one idea, expanding both powers about 1/2 so that the odd powers cancel; nearest: Specialist questions near 1650.
+- id: meth.discrete.binomial.when-everyone-agrees
+  title: "When Is It Hardest for Everyone to Agree?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    Each of $n$ judges says yes with probability $p$ and otherwise says no, independently of the others. Here $n \ge 2$ and $0 < p < 1$. Let $A$ be the probability that all $n$ judges give the same answer.
+  parts:
+    - id: a
+      prompt: |
+        Write $A$ in terms of $n$ and $p$, and find its value when $p = \dfrac{1}{2}$.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: both, description: "Adds the probabilities of all yes and all no: pⁿ + (1 − p)ⁿ", points: 1, dimension: reasoning }
+          - { id: half, description: "Finds 2 × (1/2)ⁿ, or an equal expression, when p = 1/2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $A$ is least when $p = \dfrac{1}{2}$, and for no other value of $p$. It may help to write $p = \dfrac{1}{2} + d$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: write, description: "Writes A as a function that can be compared with its value at 1/2 (e.g. (1/2 + d)ⁿ + (1/2 − d)ⁿ, or a derivative in p)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Works out how A changes away from 1/2 (e.g. the odd powers of d cancel and the even ones double, or the sign of the derivative on each side)", points: 1, dimension: reasoning }
+          - { id: least, description: "Deduces that A is never less than 2 × (1/2)ⁿ (e.g. every remaining term is at least 0)", points: 1, dimension: proof }
+          - { id: only, description: "Shows that A is strictly larger when p is not 1/2 (e.g. the d² term is there because n ≥ 2, and it is positive)", points: 1, dimension: proof }
+  solution: |
+    **(a)** All the judges agree if they all say yes or all say no. These can't both happen, so
+    $$A = p^n + (1 - p)^n.$$
+    When $p = \dfrac{1}{2}$, this is $2\left(\dfrac{1}{2}\right)^n$.
+
+    **(b)** Let $p = \dfrac{1}{2} + d$. Then $1 - p = \dfrac{1}{2} - d$, and
+    $$A = \left(\frac{1}{2} + d\right)^n + \left(\frac{1}{2} - d\right)^n.$$
+    Expand both with the binomial theorem. The two expansions have the same terms, except that the terms with an odd power of $d$ have opposite signs. So the odd powers cancel, and the even powers are doubled:
+    $$A = 2\left(\frac{1}{2}\right)^n + 2\binom{n}{2}\left(\frac{1}{2}\right)^{n-2}d^2 + 2\binom{n}{4}\left(\frac{1}{2}\right)^{n-4}d^4 + \cdots$$
+    The first term is the value of $A$ when $p = \dfrac{1}{2}$. Every other term is a positive number times an even power of $d$, so it is never negative. So $A \ge 2\left(\dfrac{1}{2}\right)^n$ for every $p$.
+
+    Since $n \ge 2$, the term with $d^2$ is always there. If $p \ne \dfrac{1}{2}$, then $d^2 > 0$ and this term is positive, so $A$ is greater than its value at $\dfrac{1}{2}$. So $A$ is least when $p = \dfrac{1}{2}$, and for no other value of $p$.
+
+    (A derivative works too: $\dfrac{dA}{dp} = n\left(p^{n-1} - (1 - p)^{n-1}\right)$ is negative for $p < \dfrac{1}{2}$ and positive for $p > \dfrac{1}{2}$.)
