@@ -1655,7 +1655,7 @@
         x = symbols("x", positive=True)
         up = simplify(expand_log(log(k*x)) - log(x))
         assert diff(log(k*x) - log(x), x) == 0
-        return {"b": up}
+        return {"b": N(up, 20)}
 
 # Rating: links an error in a logarithm to a percentage error with the increments formula, in base 10; nearest anchor: ln-type separable equation (1480).
 - id: meth.logarithms.ln-calculus.small-error-in-a-logarithm
@@ -1704,7 +1704,10 @@
         x = symbols("x", positive=True)
         d = diff(log(x, 10), x)
         # δx = δy ÷ (dy/dx), as a percentage of x
-        return {"a": d, "b": N(simplify(100*Rational(str(e))/d/x), 20)}
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        return {"a": d.replace(log, ln), "b": N(simplify(100*Rational(str(e))/d/x), 20)}
 
 # Rating: compares a function with its logarithm, including the second derivatives; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
 - id: meth.logarithms.ln-calculus.same-peaks-as-its-logarithm
