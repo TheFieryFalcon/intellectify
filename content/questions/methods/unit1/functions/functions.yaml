@@ -1263,3 +1263,300 @@
     $$g(x) + h(x) = \frac{f(x) + f(-x) + f(x) - f(-x)}{2} = f(x).$$
 
     So there is exactly one way.
+
+# Rating: reads the number of solutions at every height, with care at the corners and ends; nearest anchor: a typical exam question (1420).
+- id: meth.functions.functions.how-many-solutions-at-each-height
+  title: "How Many Solutions at Each Height?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1450, reasoning: 1450 }
+  stem: |
+    The whole graph of $y = f(x)$ is shown. It is made of three straight pieces, with ends at $(-4, 1)$, $(-1, 5)$, $(2, -1)$ and $(5, 3)$.
+
+    ```diagram
+    view: [-5, 6, -2, 6]
+    width: 340
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "Three joined line segments from (-4, 1) up to (-1, 5), down to (2, -1) and up to (5, 3)"
+    points: { A: [-4, 1], B: [-1, 5], C: [2, -1], D: [5, 3] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: D }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the equation $f(x) = k$ have exactly three solutions?
+      marks: 2
+      rating: 1430
+      answer: { type: interval, variable: k, key: '[1, 3]' }
+    - id: b
+      prompt: |
+        For which values of $k$ does it have exactly one solution?
+      rating: 1420
+      answer: { type: set, key: ['-1', '5'] }
+    - id: c
+      prompt: |
+        For which values of $k$ does it have exactly two solutions?
+      marks: 2
+      rating: 1460
+      answer: { type: interval, variable: k, key: '(-1, 1) \cup (3, 5)' }
+  solution: |
+    The solutions of $f(x) = k$ are where the graph meets the horizontal line $y = k$. Slide this line up the page, and see which pieces it meets.
+
+    - The first piece has every height from 1 to 5.
+    - The second piece has every height from $-1$ to 5.
+    - The third piece has every height from $-1$ to 3.
+
+    **(a)** The line meets all three pieces when $1 \le k \le 3$. Both ends are included, because the points $(-4, 1)$ and $(5, 3)$ are on the graph. None of these heights is at a corner, so the three solutions are different.
+
+    **(b)** At $k = 5$ the line meets the first two pieces, but at the same point, the corner $(-1, 5)$. At $k = -1$ it meets the last two pieces, at the corner $(2, -1)$. So there is only one solution at $k = -1$ and at $k = 5$.
+
+    **(c)** The other heights on the graph are $-1 < k < 1$, where the line meets the last two pieces, and $3 < k < 5$, where it meets the first two. So there are exactly two solutions when $-1 < k < 1$ or $3 < k < 5$.
+  verify: |
+    def answers():
+        P = [(-4, 1), (-1, 5), (2, -1), (5, 3)]
+        def count(k):
+            s = set()
+            for (a, b), (c, d) in zip(P, P[1:]):
+                t = a + Rational((k - b)*(c - a))/(d - b)
+                if a <= t <= c:
+                    s.add(t)
+            return len(s)
+        n = {Rational(j, 4): count(Rational(j, 4)) for j in range(-12, 29)}
+        three = [k for k in n if n[k] == 3]
+        A = Interval(min(three), max(three))
+        one = [k for k in n if n[k] == 1]
+        C = Union(Interval.open(min(one), A.start), Interval.open(A.end, max(one)))
+        assert all((n[k] == 3) == (k in A) and (n[k] == 2) == (k in C) for k in n)
+        return {"a": A, "b": one, "c": C}
+
+# Rating: builds a rule for one side, then uses the symmetry of the walk for a second solution; nearest anchor: a typical exam question near 1500.
+- id: meth.functions.functions.walking-around-a-square
+  title: "Walking Around a Square Field"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1510
+  responseSkills: { calculation: 1470, reasoning: 1500, reading: 1490 }
+  words: { who: person }
+  variants:
+    - { s: 40, h: 80, t: 120, f: 160, d: 50, S: 1600, D: 2500, Q: 900, q: 30, u: 70, v: 90 }
+    - { s: 24, h: 48, t: 72, f: 96, d: 25, S: 576, D: 625, Q: 49, q: 7, u: 31, v: 65 }
+    - { s: 15, h: 30, t: 45, f: 60, d: 17, S: 225, D: 289, Q: 64, q: 8, u: 23, v: 37 }
+    - { s: 80, h: 160, t: 240, f: 320, d: 100, S: 6400, D: 10000, Q: 3600, q: 60, u: 140, v: 180 }
+  stem: |
+    {{who}} walks once around the edge of a square field with sides of {{s}} m, starting and finishing at the corner $A$. When {{who}} has walked $x$ meters, let $d(x)$ be the straight-line distance from {{who}} to $A$, in meters. The domain of $d$ is $0 \le x \le {{f}}$.
+  parts:
+    - id: a
+      prompt: |
+        On the second side of the field, ${{s}} \le x \le {{h}}$. Find $d(x)$ in terms of $x$ for these values. $d(x) =$
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '\sqrt{ {{S}} + (x - {{s}})^2}', vars: { x: { domain: [0, 200] } } }
+    - id: b
+      prompt: |
+        Find the exact range of $d$.
+      marks: 2
+      rating: 1470
+      answer: { type: interval, variable: y, key: '[0, {{s}}\sqrt{2}]' }
+    - id: c
+      prompt: |
+        Find every value of $x$ for which $d(x) = {{d}}$.
+      marks: 2
+      rating: 1510
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    **(a)** The first side is {{s}} m long, so {{who}} has walked $x - {{s}}$ meters along the second side. The two sides meet at a right angle. By Pythagoras,
+    $$d(x) = \sqrt{ {{s}}^2 + (x - {{s}})^2} = \sqrt{ {{S}} + (x - {{s}})^2}.$$
+
+    **(b)** On the first side the distance increases from 0 to {{s}}. On the second side it keeps increasing, up to the opposite corner. There $x = {{h}}$ and $d = \sqrt{ {{S}} + {{S}} } = {{s}}\sqrt{2}$.
+
+    On the last two sides the same distances come back in the opposite order, down to 0. So the range is $0 \le y \le {{s}}\sqrt{2}$.
+
+    **(c)** The distance is more than {{s}} m only on the second and third sides. On the second side,
+    $${{S}} + (x - {{s}})^2 = {{D}}, \qquad (x - {{s}})^2 = {{Q}}, \qquad x - {{s}} = {{q}}, \qquad x = {{u}}.$$
+
+    The walk looks the same from its end as from its start, so $d({{f}} - x) = d(x)$. The other solution is ${{f}} - {{u}} = {{v}}$, on the third side.
+  verify: |
+    def answers(s, d, **rest):
+        x = symbols("x", real=True)
+        A = Point(0, 0)
+        # Position on each side after walking x meters
+        sides = [Point(x, 0), Point(s, x - s), Point(3*s - x, s), Point(0, 4*s - x)]
+        dist = [sqrt(p.x**2 + p.y**2) for p in sides]
+        sol = set()
+        for i, e in enumerate(dist):
+            for r in solve(e**2 - d**2, x):
+                if i*s <= r <= (i + 1)*s:
+                    sol.add(r)
+        top = max([e.subs(x, s*(i + Rational(j, 8))) for i, e in enumerate(dist) for j in range(9)], key=lambda v: N(v))
+        return {"a": dist[1], "b": Interval(0, simplify(top)), "c": sorted(sol)}
+
+# Rating: tests every multiplier for repeated outputs and undoes the rule; nearest anchor: a typical exam question near 1530.
+- id: meth.functions.functions.a-code-for-digits
+  title: "A Code for the Ten Digits"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1540 }
+  stem: |
+    A code changes each digit from 0 to 9 into a digit. Choose a whole number $k$ from 1 to 9. The digit $d$ is changed into the last digit of $k \times d$. For example, if $k = 3$, then 7 is changed into 1, because $3 \times 7 = 21$.
+  parts:
+    - id: a
+      prompt: |
+        With $k = 7$, which digit is changed into 4?
+      rating: 1300
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: |
+        A coded message can always be read only if no two digits are changed into the same digit. Which values of $k$ from 1 to 9 work?
+      marks: 3
+      rating: 1540
+      answer: { type: set, key: ['1', '3', '7', '9'] }
+    - id: c
+      prompt: |
+        A message is coded with $k = 3$. To get the first message back, the same kind of code is used on the coded message, with a different value of $k$. Which value?
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '7' }
+  solution: |
+    **(a)** We need $7d$ to end in 4. Since $7 \times 2 = 14$, the digit is 2. (No other digit works: the last digits of $7d$ for $d = 0, 1, \ldots, 9$ are $0, 7, 4, 1, 8, 5, 2, 9, 6, 3$.)
+
+    **(b)** The digit 0 is always changed into 0.
+
+    - If $k$ is even, then $5k$ ends in 0, so 5 is changed into 0 as well. This rules out 2, 4, 6 and 8.
+    - If $k = 5$, then $2k = 10$ ends in 0, so 2 is changed into 0 as well.
+
+    That leaves 1, 3, 7 and 9. List the outputs for $d = 0, 1, \ldots, 9$:
+
+    | $k$ | Outputs |
+    |---|---|
+    | 1 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 |
+    | 3 | 0, 3, 6, 9, 2, 5, 8, 1, 4, 7 |
+    | 7 | 0, 7, 4, 1, 8, 5, 2, 9, 6, 3 |
+    | 9 | 0, 9, 8, 7, 6, 5, 4, 3, 2, 1 |
+
+    No output is repeated in any row, so all four values work.
+
+    **(c)** Coding with 3 and then with $k$ multiplies the digit by $3k$, as far as the last digit is concerned. We want 1 to come back as 1, so $3k$ must end in 1. The only choice is $k = 7$, because $3 \times 7 = 21$.
+
+    It works for every digit: $21d = 20d + d$, and $20d$ ends in 0, so $21d$ has the same last digit as $d$.
+  verify: |
+    def answers():
+        code = lambda k, d: (k*d) % 10
+        back = [k for k in range(1, 10) if all(code(k, code(3, d)) == d for d in range(10))]
+        first = [d for d in range(10) if code(7, d) == 4]
+        assert len(back) == len(first) == 1
+        return {"a": first[0], "b": [k for k in range(1, 10) if len({code(k, d) for d in range(10)}) == 10], "c": back[0]}
+
+# Rating: breaks inputs into factors and solves for two unknown outputs, with a special input to find; nearest anchor: a setup that has to be seen (1550).
+- id: meth.functions.functions.multiply-inputs-add-outputs
+  title: "Multiply the Inputs, Add the Outputs"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { A: 11, B: 13, a: 3, b: 5, S: 24, k: 19 }
+    - { A: 11, B: 16, a: 2, b: 7, S: 27, k: 20 }
+    - { A: 9, B: 6, a: 4, b: 1, S: 15, k: 14 }
+    - { A: 6, B: 9, a: 1, b: 4, S: 15, k: 11 }
+  stem: |
+    The domain of $f$ is the positive whole numbers. For all $m$ and $n$ in the domain,
+    $$f(mn) = f(m) + f(n).$$
+    Also, $f(12) = {{A}}$ and $f(18) = {{B}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(1)$.
+      rating: 1480
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        Find $f(2)$ and $f(3)$, in that order.
+      marks: 3
+      rating: 1560
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: c
+      prompt: |
+        Find $f(72)$.
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put $m = n = 1$: $f(1) = f(1) + f(1)$. Take $f(1)$ from both sides, and $f(1) = 0$.
+
+    **(b)** Break 12 and 18 into prime factors. Since $12 = 2 \times 2 \times 3$ and $18 = 2 \times 3 \times 3$, using the rule twice gives
+    $$f(12) = 2f(2) + f(3) = {{A}}, \qquad f(18) = f(2) + 2f(3) = {{B}}.$$
+
+    Add the equations: $3f(2) + 3f(3) = {{S}}$. So $f(2) + f(3) = {{S}} \div 3$. Subtract this from each equation:
+    $$f(2) = {{A}} - {{S}} \div 3 = {{a}}, \qquad f(3) = {{B}} - {{S}} \div 3 = {{b}}.$$
+
+    **(c)** $72 = 2 \times 2 \times 2 \times 3 \times 3$, so
+    $$f(72) = 3f(2) + 2f(3) = 3 \times {{a}} + 2 \times {{b}} = {{k}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        one, two, three = symbols("one two three")
+        s = solve([one - 2*one, 2*two + three - A, two + 2*three - B], [one, two, three], dict=True)[0]
+        f = lambda n: sum(s[{2: two, 3: three}[p]]*e for p, e in factorint(n).items())
+        assert f(12) == A and f(18) == B
+        return {"a": s[one], "b": [s[two], s[three]], "c": f(72)}
+
+# Rating: applies a turn more than once and uses that a function has one output for each input; nearest anchor: Specialist questions near 1640.
+- id: meth.functions.functions.unchanged-by-a-quarter-turn
+  title: "A Graph That a Quarter Turn Doesn't Change"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Turning the point $(a, b)$ by $90°$ counterclockwise about the origin moves it to $(-b, a)$. The whole graph of a function $f$ is turned like this, and the result is exactly the same graph. So if $(a, b)$ is on the graph, then $(-b, a)$ is on it too.
+  parts:
+    - id: a
+      prompt: |
+        Prove that if $a$ is in the domain of $f$, then $-a$ is too, and $f(-a) = -f(a)$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: twice, description: "Turns the point (a, f(a)) twice to show that (−a, −f(a)) is on the graph", points: 1, dimension: reasoning }
+          - { id: read, description: "Reads this as f(−a) = −f(a), so −a is in the domain", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the graph can't meet the $x$-axis at any point except the origin.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: suppose, description: "Starts with a point (c, 0) on the graph and finds other points that must be on it (e.g. (0, c) and (0, −c))", points: 1, dimension: reasoning }
+          - { id: one-output, description: "Uses the fact that a function has only one output for the input 0", points: 1, dimension: reasoning }
+          - { id: zero, description: "Deduces that c = −c, so c = 0", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The domain of $f$ is $\{-2, -1, 1, 2\}$. Give an example of a function like this, by listing its four ordered pairs.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: function, description: "Lists four ordered pairs with the inputs −2, −1, 1 and 2, one pair for each input", points: 1, dimension: reasoning }
+          - { id: turn, description: "Its pairs are unchanged by the turn (e.g. (1, 2), (−2, 1), (−1, −2), (2, −1); the other possible answer is (1, −2), (2, 1), (−1, 2), (−2, −1))", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The point $(a, f(a))$ is on the graph. Turn it once, and $(-f(a), a)$ is on the graph. Turn that point, and $(-a, -f(a))$ is on the graph.
+
+    So $-a$ is an input, and its output is $-f(a)$. That is, $f(-a) = -f(a)$.
+
+    **(b)** Suppose that the graph meets the $x$-axis at $(c, 0)$. Turn this point three times:
+    $$(c, 0) \to (0, c) \to (-c, 0) \to (0, -c).$$
+
+    All of these points are on the graph. In particular, $(0, c)$ and $(0, -c)$ are both on it. But $f$ is a function, so the input 0 has only one output. So $c = -c$, which gives $c = 0$. The only point of the $x$-axis that can be on the graph is the origin.
+
+    **(c)** Choose an output for 1, and the turns give all the others. Take $f(1) = 2$:
+    $$(1, 2) \to (-2, 1) \to (-1, -2) \to (2, -1) \to (1, 2).$$
+
+    So $f(1) = 2$, $f(-2) = 1$, $f(-1) = -2$ and $f(2) = -1$. Each input has one output, and turning the four points gives the same four points.
+
+    The other function that works comes from $f(1) = -2$: its pairs are $(1, -2)$, $(2, 1)$, $(-1, 2)$ and $(-2, -1)$.

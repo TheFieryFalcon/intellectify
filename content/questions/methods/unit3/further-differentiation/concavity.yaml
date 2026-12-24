@@ -1255,3 +1255,252 @@
     **(b)** Let the stationary points be at $x = p$, $x = q$ and $x = r$, where $p < q < r$. By part (a), $f''$ has a zero between $p$ and $q$, and another between $q$ and $r$. These are two different zeros.
 
     The second derivative of a quartic is a quadratic, so it has at most two zeros. These two are all of them. A quadratic with two different zeros crosses the $x$-axis at each one, so $f''$ changes sign at both. So the graph has exactly two points of inflection.
+
+# Rating: uses the second derivative test, and a sign table where the test gives no answer; nearest anchor: a typical exam question (1420).
+- id: meth.further-differentiation.concavity.when-the-test-gives-no-answer
+  title: "When the Second Derivative Test Gives No Answer"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "The second derivative test"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: 2, y: '3x^5 - 20x^3', c: 20, d: '15x^4 - 60x^2', e: '15x^2(x^2 - 4)', h: '60x^3 - 120x', M: 240, q: '4', s: '-45' }
+    - { m: 1, y: '3x^5 - 5x^3', c: 5, d: '15x^4 - 15x^2', e: '15x^2(x^2 - 1)', h: '60x^3 - 30x', M: 30, q: '1', s: '-\frac{45}{16}' }
+    - { m: 3, y: '3x^5 - 45x^3', c: 45, d: '15x^4 - 135x^2', e: '15x^2(x^2 - 9)', h: '60x^3 - 270x', M: 810, q: '9', s: '-120' }
+  stem: |
+    The curve $y = {{y}}$ has three stationary points.
+  parts:
+    - id: a
+      prompt: |
+        At which value of $x$ does it have a local minimum?
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        At one of the stationary points, the second derivative test gives no answer. At which value of $x$?
+      rating: 1390
+      answer: { type: numeric, key: '0' }
+    - id: c
+      prompt: |
+        What kind of stationary point is it?
+      marks: 2
+      rating: 1440
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: flat }
+  solution: |
+    $$\frac{dy}{dx} = {{d}} = {{e}}, \qquad \frac{d^2y}{dx^2} = {{h}}.$$
+    The stationary points are at $x = -{{m}}$, $x = 0$ and $x = {{m}}$.
+
+    **(a)** At $x = {{m}}$ the second derivative is {{M}}, which is positive, so there is a local minimum. At $x = -{{m}}$ it is $-{{M}}$, so there is a local maximum.
+
+    **(b)** At $x = 0$ the second derivative is 0. The test says nothing in this case.
+
+    **(c)** Go back to the sign of the gradient, ${{e}}$. The factor $15x^2$ is positive on both sides of 0. The bracket is close to $-{{q}}$ near $x = 0$, so it is negative on both sides. The curve is falling before $x = 0$ and falling after it, so this is a horizontal point of inflection.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        y = 3*x**5 - c*x**3
+        d, h = diff(y, x), diff(y, x, 2)
+        z = sorted(solve(d, x))
+        assert len(z) == 3
+        low = [r for r in z if h.subs(x, r) > 0]
+        none = [r for r in z if h.subs(x, r) == 0]
+        assert len(low) == len(none) == 1
+        e = Rational(1, 100)
+        L, R = d.subs(x, none[0] - e), d.subs(x, none[0] + e)
+        return {"a": low[0], "b": none[0], "c": "flat" if L*R > 0 else "max" if L > 0 else "min"}
+
+# Rating: reads two conditions from the graph of the derivative, its sign and its own direction; nearest anchor: a typical exam question near 1450.
+- id: meth.further-differentiation.concavity.falling-but-bending-upward
+  title: "Falling, but Bending Upward"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Reading f, f′ and f″ from graphs"
+  rating: 1460
+  responseSkills: { calculation: 1400, reading: 1460, reasoning: 1450 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. It is a parabola that crosses the $x$-axis at 1 and 5, with its turning point at $x = 3$.
+
+    ```diagram
+    view: [-1, 7, -2.8, 3.4]
+    width: 340
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "The graph of the derivative, a parabola that opens upward, crossing the x-axis at 1 and 5, with its lowest point at x = 3"
+    points: { V: [3, -2] }
+    draw:
+      - { type: function, fn: '0.5(x - 1)(x - 5)', color: accent }
+      - { type: point, at: V }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        For which values of $x$ is the gradient of the graph of $f$ negative while the graph is concave up?
+      marks: 2
+      rating: 1460
+      answer: { type: interval, variable: x, key: '(3, 5)' }
+    - id: b
+      prompt: |
+        For which values of $x$ is the gradient of the graph of $f$ positive while the graph is concave down?
+      marks: 2
+      rating: 1460
+      answer: { type: interval, variable: x, key: '(-\infty, 1)' }
+  solution: |
+    Read two things from the graph of $f'$. Its height gives the gradient of $f$. Whether it is going up or down gives the concavity of $f$, because $f''$ is the gradient of $f'$.
+
+    | Values of $x$ | $x < 1$ | $1 < x < 3$ | $3 < x < 5$ | $x > 5$ |
+    |---|---|---|---|---|
+    | $f'(x)$ | positive | negative | negative | positive |
+    | $f'$ is | going down | going down | going up | going up |
+    | Graph of $f$ | rising, concave down | falling, concave down | falling, concave up | rising, concave up |
+
+    **(a)** The gradient is negative and the graph is concave up for $3 < x < 5$. Here $f$ is still falling, but less and less steeply.
+
+    **(b)** The gradient is positive and the graph is concave down for $x < 1$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = (x - 1)*(x - 5)/2
+        h = diff(d, x)
+        where = lambda e: solveset(e, x, Reals)
+        return {"a": where(d < 0).intersect(where(h > 0)), "b": where(d > 0).intersect(where(h < 0))}
+
+# Rating: decides which statements follow from a sign and two equal heights, with pictures; nearest anchor: Specialist questions near 1550.
+- id: meth.further-differentiation.concavity.what-two-equal-heights-tell-you
+  title: "What Two Equal Heights Tell You About a Cup"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Sketching from derivatives"
+  rating: 1550
+  responseSkills: { reasoning: 1550 }
+  stem: |
+    A function $f$ has $f''(x) > 0$ for every real $x$. Also, $f(0) = 5$ and $f(4) = 5$. Nothing else is known about $f$. Sketch some graphs that $f$ could have.
+  parts:
+    - id: a
+      prompt: |
+        Which statements *must* be true? Select all that apply.
+      marks: 3
+      options:
+        - { id: a, text: '$f(2) < 5$' }
+        - { id: b, text: '$f(2)$ is the least value of $f$' }
+        - { id: c, text: '$f(6) > 5$' }
+        - { id: d, text: '$f(x)$ is positive for every $x$' }
+        - { id: e, text: 'The graph of $f$ has a stationary point between $x = 0$ and $x = 4$' }
+        - { id: f, text: '$f(x) = 5$ has no solutions except 0 and 4' }
+      answer: { type: multi-select, key: [a, c, e, f] }
+  solution: |
+    The graph is concave up everywhere, so its gradient increases all the way from left to right.
+
+    - $f(2) < 5$ is **true**. If the graph starts and ends at the same height, and its gradient is always increasing, then it must go down first and up later. So it is below the level line $y = 5$ for $0 < x < 4$.
+    - "$f(2)$ is the least value" is **not always true**. The lowest point is somewhere between 0 and 4, but the graph doesn't have to be symmetrical. For example, $f$ may fall steeply at first and then rise slowly from $x = 1$ to $x = 4$.
+    - $f(6) > 5$ is **true**. The graph rises to $(4, 5)$ from below, so its gradient is positive there. The gradient keeps increasing, so the graph keeps rising.
+    - "$f(x)$ is positive for every $x$" is **not always true**. For example, $f(x) = 2x(x - 4) + 5$ has $f''(x) = 4$ and passes through both points, but $f(2) = -3$.
+    - "There is a stationary point between 0 and 4" is **true**. The gradient is negative at first and positive later, so it is 0 somewhere in between.
+    - "$f(x) = 5$ has no other solutions" is **true**. The graph is below 5 between 0 and 4. It rises for all $x > 4$, and in the same way it falls for all $x < 0$, so it is above 5 outside this interval.
+
+# Rating: applies the second derivative test to the difference of two functions; nearest anchor: Specialist questions near 1610.
+- id: meth.further-differentiation.concavity.which-curve-is-above
+  title: "Which Curve Is Above Where They Touch?"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "The second derivative test"
+  rating: 1630
+  responseSkills: { calculation: 1570, reasoning: 1620, proof: 1630 }
+  stem: |
+    The functions $f$ and $g$ can both be differentiated twice. Their graphs touch at $x = a$: they have the same height there and the same gradient there. Also, $f''(a) > g''(a)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $f$ is above the graph of $g$ at every point close enough to $x = a$, on both sides, except at $x = a$ itself.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference of the two functions (e.g. h(x) = f(x) − g(x)), or uses another valid way to compare them", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Shows that h(a) = 0 and h′(a) = 0", points: 1, dimension: reasoning }
+          - { id: test, description: "Shows that h″(a) > 0 and uses the second derivative test to say that h has a local minimum at x = a", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that h(x) > 0, so f(x) > g(x), for x close to a on both sides", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The graphs of $y = \cos x$ and $y = 1 - kx^2$ touch at $(0, 1)$ for every value of the constant $k$. For which values of $k$ does part (a) show that $y = \cos x$ is above $y = 1 - kx^2$ near this point?
+      marks: 2
+      rating: 1570
+      answer: { type: interval, variable: k, key: '(\frac{1}{2}, \infty)' }
+  solution: |
+    **(a)** Let $h(x) = f(x) - g(x)$. This is the height of the graph of $f$ above the graph of $g$.
+
+    The graphs have the same height at $x = a$, so $h(a) = 0$. They have the same gradient, so $h'(a) = f'(a) - g'(a) = 0$. So $h$ has a stationary point at $x = a$, at height 0.
+
+    Also, $h''(a) = f''(a) - g''(a) > 0$. By the second derivative test, $h$ has a local minimum at $x = a$. So for every $x$ close enough to $a$, on either side,
+    $$h(x) > h(a) = 0.$$
+
+    This says that $f(x) > g(x)$. So the graph of $f$ is above the graph of $g$ there.
+
+    **(b)** Let $f(x) = \cos x$ and $g(x) = 1 - kx^2$. Then $f''(x) = -\cos x$, so $f''(0) = -1$, and $g''(0) = -2k$.
+
+    Part (a) needs $f''(0) > g''(0)$:
+    $$-1 > -2k, \qquad k > \frac{1}{2}.$$
+
+    When $k < \dfrac{1}{2}$, the parabola is above the cosine curve instead. When $k = \dfrac{1}{2}$, part (a) doesn't tell us which is above.
+  verify: |
+    def answers():
+        x, k = symbols("x k", real=True)
+        h = cos(x) - (1 - k*x**2)
+        assert h.subs(x, 0) == 0 and diff(h, x).subs(x, 0) == 0
+        edge = solve(diff(h, x, 2).subs(x, 0), k)[0]
+        e = Rational(1, 100)
+        assert all((N(h.subs({k: edge + s*Rational(1, 50), x: t*e})) > 0) == (s > 0) for s in (-1, 1) for t in (-1, 1))
+        return {"b": Interval.open(edge, oo)}
+
+# Rating: chooses the one tangent for which three inequalities add to something constant; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.concavity.greatest-sum-of-three-sines
+  title: "The Greatest Sum of Three Sines in a Triangle"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1750
+  responseSkills: { calculation: 1640, reasoning: 1740, proof: 1750 }
+  stem: |
+    You may use this fact: if a graph is concave down on an interval, then in that interval it is below each of its tangents, except at the point where the tangent touches it.
+
+    $A$, $B$ and $C$ are the angles of a triangle, in radians.
+  parts:
+    - id: a
+      prompt: |
+        Show that the graph of $y = \sin x$ is concave down for $0 < x < \pi$.
+      rating: 1300
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second derivative, −sin x, and says that it is negative for 0 < x < π", points: 1, dimension: calculation }
+    - id: b
+      prompt: |
+        Prove that
+        $$\sin A + \sin B + \sin C \le \frac{3\sqrt{3} }{2},$$
+        and find the only triangles for which the two sides are equal. (Hint: use the tangent to $y = \sin x$ at one well-chosen point.)
+      marks: 5
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses the tangent at x = π/3 (or another valid approach that treats the three angles equally)", points: 1, dimension: reasoning }
+          - { id: tangent, description: "Finds its equation, y = √3/2 + (1/2)(x − π/3)", points: 1, dimension: calculation }
+          - { id: three, description: "Uses the fact for each of A, B and C, which are all between 0 and π", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the three inequalities and uses A + B + C = π to reach 3√3/2", points: 1, dimension: proof }
+          - { id: equal, description: "Shows that equality needs all three angles to be π/3, so the triangle is equilateral", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If $y = \sin x$, then $\dfrac{d^2y}{dx^2} = -\sin x$. For $0 < x < \pi$, $\sin x$ is positive, so the second derivative is negative and the graph is concave down.
+
+    **(b)** The three angles play equal parts, and they add to $\pi$. So a good guess for the best triangle is the one with all its angles equal to $\dfrac{\pi}{3}$. Use the tangent at that point.
+
+    At $x = \dfrac{\pi}{3}$ the height is $\dfrac{\sqrt{3} }{2}$ and the gradient is $\cos\dfrac{\pi}{3} = \dfrac{1}{2}$. The tangent is
+    $$y = \frac{\sqrt{3} }{2} + \frac{1}{2}\left(x - \frac{\pi}{3}\right).$$
+
+    By part (a) and the given fact, for every $x$ with $0 < x < \pi$,
+    $$\sin x \le \frac{\sqrt{3} }{2} + \frac{1}{2}\left(x - \frac{\pi}{3}\right),$$
+    and the two sides are equal only at $x = \dfrac{\pi}{3}$.
+
+    Each angle of a triangle is between 0 and $\pi$. So this is true for $x = A$, $x = B$ and $x = C$. Add the three inequalities:
+    $$\sin A + \sin B + \sin C \le \frac{3\sqrt{3} }{2} + \frac{1}{2}\left(A + B + C - \pi\right).$$
+
+    Since $A + B + C = \pi$, the last bracket is 0. So
+    $$\sin A + \sin B + \sin C \le \frac{3\sqrt{3} }{2}.$$
+
+    The two sides are equal only if they are equal in all three inequalities. That needs $A = B = C = \dfrac{\pi}{3}$. So equality happens only for equilateral triangles.

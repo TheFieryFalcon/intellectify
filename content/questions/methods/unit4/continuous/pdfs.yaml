@@ -1158,3 +1158,260 @@
         f = 6*x*(1 - x)
         F = expand(integrate(f, (x, 0, m)))
         return {"a": F, "b": diff(F, m), "c": F.subs(m, Rational(3, 4)) - F.subs(m, Rational(1, 4))}
+
+# Rating: uses the total area of a histogram to find a missing width; nearest anchor: a typical exam question (1420).
+- id: meth.continuous.pdfs.where-the-last-column-ends
+  title: "Where Does the Last Column End?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1420
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1400 }
+  variants:
+    - { p: 10, q: 30, a: '0.03', b: '0.02', c: '0.01', w: 20, A: '0.3', B: '0.4', R: '0.3', W: 30, e: 60, t: 40, d: 20, k: '0.2' }
+    - { p: 5, q: 20, a: '0.06', b: '0.03', c: '0.01', w: 15, A: '0.3', B: '0.45', R: '0.25', W: 25, e: 45, t: 40, d: 5, k: '0.05' }
+    - { p: 10, q: 20, a: '0.04', b: '0.03', c: '0.01', w: 10, A: '0.4', B: '0.3', R: '0.3', W: 30, e: 50, t: 40, d: 10, k: '0.1' }
+    - { p: 10, q: 25, a: '0.05', b: '0.02', c: '0.01', w: 15, A: '0.5', B: '0.3', R: '0.2', W: 20, e: 45, t: 30, d: 15, k: '0.15' }
+  stem: |
+    A histogram shows how far the workers at a company live from their office, in kilometers. The area of each column is its relative frequency. The end of the last column has been cut off the page.
+
+    | Distance (km) | 0 to {{p}} | {{p}} to {{q}} | {{q}} to ? |
+    |---|---|---|---|
+    | Height | {{a}} | {{b}} | {{c}} |
+  parts:
+    - id: a
+      prompt: |
+        At what distance does the last column end, in kilometers?
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: |
+        Use the histogram to estimate the probability that a worker lives more than {{t}} km from the office.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Every worker is in one of the columns, so the areas add to 1. The first two areas are ${{p}} \times {{a}} = {{A}}$ and ${{w}} \times {{b}} = {{B}}$. The area left for the last column is
+    $$1 - {{A}} - {{B}} = {{R}}.$$
+
+    Its height is {{c}}, so its width is ${{R}} \div {{c}} = {{W}}$ km. The column ends at ${{q}} + {{W}} = {{e}}$ km.
+
+    **(b)** The part of the last column beyond {{t}} km is ${{e}} - {{t}} = {{d}}$ km wide. Its area is ${{d}} \times {{c}} = {{k}}$.
+  verify: |
+    def answers(p, q, a, b, c, t, **rest):
+        a, b, c = (Rational(str(v)) for v in (a, b, c))
+        e = symbols("e")
+        end = solve(p*a + (q - p)*b + (e - q)*c - 1, e)[0]
+        return {"a": end, "b": (end - t)*c}
+
+# Rating: two integrals for two unknown constants; nearest anchor: a typical exam question near 1430.
+- id: meth.continuous.pdfs.two-constants-one-probability
+  title: "Two Constants From One Probability"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1430
+  responseSkills: { calculation: 1420 }
+  variants:
+    - { p: '\frac{3}{8}', a: '\frac{1}{8}', b: '\frac{1}{3}', t: '\frac{3}{4}', s: '\frac{1}{4}', P: 3, Q: 8 }
+    - { p: '\frac{1}{4}', a: '\frac{1}{4}', b: '\frac{1}{6}', t: '\frac{1}{2}', s: '\frac{1}{2}', P: 1, Q: 4 }
+    - { p: '\frac{5}{8}', a: '-\frac{1}{8}', b: '\frac{2}{3}', t: '\frac{5}{4}', s: '-\frac{1}{4}', P: 5, Q: 8 }
+    - { p: '\frac{5}{16}', a: '\frac{3}{16}', b: '\frac{1}{4}', t: '\frac{5}{8}', s: '\frac{3}{8}', P: 5, Q: 16 }
+  stem: |
+    $X$ has the probability density function $f(x) = ax^2 + b$ for $0 \le x \le 2$, and 0 elsewhere, where $a$ and $b$ are constants. Also, $P(X \le 1) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 4
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    The total area is 1:
+    $$\int_0^2 (ax^2 + b)\,dx = \left[\frac{ax^3}{3} + bx\right]_0^2 = \frac{8a}{3} + 2b = 1.$$
+
+    The area from 0 to 1 is ${{p}}$:
+    $$\int_0^1 (ax^2 + b)\,dx = \frac{a}{3} + b = {{p}}.$$
+
+    Double the second equation, which gives $\dfrac{2a}{3} + 2b = {{t}}$, and take it from the first:
+    $$2a = 1 - {{t}} = {{s}}, \qquad a = {{a}}.$$
+    Then $b = {{p}} - \dfrac{a}{3} = {{b}}$.
+
+    A density can't be negative, so check the two ends of the interval. Both $f(0)$ and $f(2)$ are positive, and $ax^2 + b$ is always between them, so $f$ is a probability density function.
+  verify: |
+    def answers(P, Q, **rest):
+        x, a, b = symbols("x a b", real=True)
+        f = a*x**2 + b
+        s = solve([integrate(f, (x, 0, 2)) - 1, integrate(f, (x, 0, 1)) - Rational(P, Q)], [a, b], dict=True)[0]
+        g = f.subs(s)
+        assert g.subs(x, 0) > 0 and g.subs(x, 2) > 0
+        return {"a": [s[a], s[b]]}
+
+# Rating: turns a limit on the height of a density into limits on probability and width; nearest anchor: a typical exam question near 1530.
+- id: meth.continuous.pdfs.how-tightly-can-values-be-packed
+  title: "How Tightly Can the Values Be Packed?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1540
+  responseSkills: { calculation: 1470, reasoning: 1540 }
+  variants:
+    - { M: 4, k: '0.4', w: '\frac{1}{4}', l: '0.15', s: '0.4', g: '0.6', h: '0.15', c: '0.3' }
+    - { M: 5, k: '0.5', w: '\frac{1}{5}', l: '0.12', s: '0.5', g: '0.5', h: '0.1', c: '0.22' }
+    - { M: 2, k: '0.2', w: '\frac{1}{2}', l: '0.35', s: '0.4', g: '0.6', h: '0.3', c: '0.65' }
+    - { M: 8, k: '0.8', w: '\frac{1}{8}', l: '0.1', s: '0.6', g: '0.4', h: '0.05', c: '0.15' }
+  stem: |
+    $X$ is a continuous random variable that is never negative. You don't know its probability density function $f$. You know only that $f(x) \le {{M}}$ for every $x$.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest possible value of $P(3 \le X \le 3.1)$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        $X$ is never more than $m$. Find the least possible value of $m$.
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{w}}' }
+    - id: c
+      prompt: |
+        You also find out that $P(X \le {{l}}) = {{s}}$. Now find the least possible value of $m$.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    A probability is an area under $f$. The graph is never higher than {{M}}, so the area over an interval is never more than the width of the interval times {{M}}.
+
+    **(a)** The interval is $0.1$ wide, so the probability is at most $0.1 \times {{M}} = {{k}}$. It is exactly this if $f(x) = {{M}}$ on the whole interval.
+
+    **(b)** All the area is from 0 to $m$, so it is at most ${{M}}m$. The total area is 1, so ${{M}}m \ge 1$ and $m \ge {{w}}$. The least value is ${{w}}$, when $f(x) = {{M}}$ all the way across.
+
+    **(c)** The area from 0 to {{l}} is {{s}}, so an area of $1 - {{s}} = {{g}}$ is beyond {{l}}. This needs a width of at least ${{g}} \div {{M}} = {{h}}$. So
+    $$m \ge {{l}} + {{h}} = {{c}}.$$
+
+    This value is reached if $f(x) = {{M}}$ from {{l}} to {{c}}.
+  verify: |
+    def answers(M, l, s, **rest):
+        l, s = Rational(str(l)), Rational(str(s))
+        assert s <= M*l
+        m = symbols("m")
+        # The density that packs the most area next to 0, or next to l, is constant at M
+        return {"a": M*(Rational(31, 10) - 3), "b": solve(M*m - 1, m)[0], "c": solve(s + M*(m - l) - 1, m)[0]}
+
+# Rating: goes through the cumulative probability to change the unit of a density; nearest anchor: Specialist questions near 1580.
+- id: meth.continuous.pdfs.hours-to-minutes
+  title: "Changing Hours to Minutes Changes the Density"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1590
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The time that a repair takes is $X$ hours. The probability density function of $X$ is
+    $$f(x) = \frac{3}{4}x(2 - x) \quad \text{for } 0 \le x \le 2,$$
+    and 0 elsewhere. The same time in minutes is $Y = 60X$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(Y \le 30)$.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '\frac{5}{32}', rounding: probability }
+    - id: b
+      prompt: |
+        For $0 \le y \le 120$, find the probability density function of $Y$ in terms of $y$. $g(y) =$
+      marks: 3
+      rating: 1590
+      answer: { type: expression, key: '\frac{y(120 - y)}{288000}', vars: { y: { domain: [1, 119] } } }
+    - id: c
+      prompt: |
+        The greatest value of $f$ is how many times the greatest value of $g$?
+      rating: 1510
+      answer: { type: numeric, key: '60' }
+  solution: |
+    **(a)** 30 minutes is half an hour, so
+    $$P(Y \le 30) = P\left(X \le \frac{1}{2}\right) = \int_0^{\frac{1}{2} } \frac{3}{4}(2x - x^2)\,dx = \frac{3}{4}\left[x^2 - \frac{x^3}{3}\right]_0^{\frac{1}{2} } = \frac{3}{4}\left(\frac{1}{4} - \frac{1}{24}\right) = \frac{5}{32}.$$
+
+    **(b)** A density gives areas, not probabilities, so start with a probability. For $0 \le y \le 120$,
+    $$P(Y \le y) = P\left(X \le \frac{y}{60}\right) = F\left(\frac{y}{60}\right),$$
+    where $F$ is the cumulative distribution function of $X$. The density is the derivative. By the chain rule,
+    $$g(y) = \frac{1}{60}f\left(\frac{y}{60}\right) = \frac{1}{60} \times \frac{3}{4} \times \frac{y}{60}\left(2 - \frac{y}{60}\right) = \frac{1}{80} \times \frac{y(120 - y)}{3600} = \frac{y(120 - y)}{288000}.$$
+
+    **(c)** Since $g(y) = \dfrac{1}{60}f\left(\dfrac{y}{60}\right)$, every height of $g$ is a height of $f$ divided by 60. So the greatest value of $f$ is 60 times the greatest value of $g$.
+
+    This makes sense. The numbers for the time are spread over an interval 60 times as wide, so the graph must be 60 times lower to keep a total area of 1.
+  verify: |
+    def answers():
+        x, y = symbols("x y", positive=True)
+        f = Rational(3, 4)*x*(2 - x)
+        F = integrate(f, x)
+        G = F.subs(x, y/60)
+        g = diff(G, y)
+        assert integrate(g, (y, 0, 120)) == 1
+        return {"a": G.subs(y, 30), "b": factor(g), "c": f.subs(x, solve(diff(f, x), x)[0])/g.subs(y, solve(diff(g, y), y)[0])}
+
+# Rating: finds a density by differentiating a cumulative probability with respect to an angle; nearest anchor: Specialist questions near 1670.
+- id: meth.continuous.pdfs.spinning-lamp
+  title: "Where a Spinning Lamp Points on a Wall"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1750
+  responseSkills: { calculation: 1680, reasoning: 1750 }
+  stem: |
+    A lamp is 1 m in front of a very long, straight wall. The lamp is turned to point at a random place on the wall. The angle $\theta$ between its beam and the shortest line to the wall is equally likely to be anywhere from $-\dfrac{\pi}{2}$ to $\dfrac{\pi}{2}$. The beam hits the wall $X$ meters from the nearest point $N$, where $X = \tan\theta$. (Negative values are to the left of $N$.)
+
+    ```diagram
+    view: [-2.6, 2.6, -0.4, 1.5]
+    width: 340
+    alt: "A lamp below a horizontal wall. A dashed line goes straight up to the point N on the wall, and the beam goes at an angle theta to a point X meters to the right of N"
+    points: { L: [0, 0], N: [0, 1], X: [1.5, 1] }
+    draw:
+      - { type: line, y: 1 }
+      - { type: segment, from: L, to: N, dashed: true, label: '1' }
+      - { type: segment, from: L, to: X, color: accent }
+      - { type: angle, at: L, from: X, to: N, label: '\theta', radius: 30 }
+      - { type: point, at: L, label: '\text{Lamp}', pos: s }
+      - { type: point, at: N, label: 'N', pos: n }
+      - { type: point, at: X }
+      - { type: text, at: [0.8, 1.22], text: 'X' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find $P(-1 \le X \le 1)$.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
+    - id: b
+      prompt: |
+        Let $F$ be the cumulative distribution function of $X$. For an angle $a$ with $-\dfrac{\pi}{2} < a < \dfrac{\pi}{2}$, find $F(\tan a)$ in terms of $a$.
+      marks: 2
+      rating: 1580
+      answer: { type: expression, key: '\frac{1}{2} + \frac{a}{\pi}', vars: { a: { domain: [-1.5, 1.5] } } }
+    - id: c
+      prompt: |
+        Find the probability density function of $X$. (You may use $1 + \tan^2 a = \dfrac{1}{\cos^2 a}$.) $f(x) =$
+      marks: 4
+      rating: 1750
+      answer: { type: expression, key: '\frac{1}{\pi(1 + x^2)}', vars: { x: { domain: [-6, 6] } } }
+  solution: |
+    **(a)** $\tan\theta$ is between $-1$ and 1 when $\theta$ is between $-\dfrac{\pi}{4}$ and $\dfrac{\pi}{4}$. That is half of the possible angles, so the probability is $\dfrac{1}{2}$.
+
+    **(b)** $\tan\theta$ increases as $\theta$ increases, so $X \le \tan a$ exactly when $\theta \le a$. The angles from $-\dfrac{\pi}{2}$ to $a$ are a fraction
+    $$\frac{a + \frac{\pi}{2} }{\pi} = \frac{1}{2} + \frac{a}{\pi}$$
+    of all the angles. So $F(\tan a) = \dfrac{1}{2} + \dfrac{a}{\pi}$.
+
+    **(c)** The density is $f(x) = F'(x)$. We don't have $F(x)$ in terms of $x$, but we can differentiate both sides of the equation in (b) with respect to $a$. Use the chain rule on the left:
+    $$F'(\tan a) \times \frac{1}{\cos^2 a} = \frac{1}{\pi}.$$
+
+    Since $\dfrac{1}{\cos^2 a} = 1 + \tan^2 a$,
+    $$f(\tan a) \times (1 + \tan^2 a) = \frac{1}{\pi}.$$
+
+    Every real number $x$ is $\tan a$ for one angle $a$ in the interval. So replace $\tan a$ by $x$:
+    $$f(x) = \frac{1}{\pi(1 + x^2)}.$$
+
+    The lamp points at places near $N$ most often, but the graph goes down so slowly that places very far away aren't rare.
+  verify: |
+    def answers():
+        x, a = symbols("x a", real=True)
+        F = Rational(1, 2) + atan(x)/pi
+        f = diff(F, x)
+        assert integrate(f, (x, -oo, oo)) == 1
+        inside = Rational(1, 1)*(atan(1) - atan(-1))/pi
+        assert all(abs(N(F.subs(x, tan(v)) - (v + pi/2)/pi)) < 1e-12 for v in (Rational(-7, 5), Rational(1, 3), Rational(7, 5)))
+        return {"a": inside, "b": (a + pi/2)/pi, "c": simplify(f)}
