@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 07:42
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -22,6 +22,16 @@ Claim: 2026-12-24 07:42
 | `meth.logarithms.ln-calculus` | 2026-12-24 07:10 | `gradient-of-a-log-graph`, `areas-that-add`, `product-rule-from-logarithms`, `many-factors-at-zero`, `how-slowly-ln-grows` |
 | `meth.proportions.confidence-intervals` | 2026-12-24 07:10 | `everybody-was-asked`, `smaller-lead-stronger-evidence`, `smallest-sample-for-a-percentage`, `test-that-makes-mistakes`, `where-the-next-sample-lands` |
 | `meth.proportions.sample-proportions` | 2026-12-24 07:10 | `when-the-rule-allows-it`, `exactly-right-or-close`, `halfway-through-the-survey`, `better-odds-with-more-people`, `averaging-two-percentages` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 07:44 | `half-of-a-symmetrical-graph`, `constant-from-a-global-minimum`, `a-factor-that-moves`, `when-the-origin-is-lowest`, `two-matching-cubics` |
+| `meth.differentiation.optimization` | 2026-12-24 07:44 | `fence-with-a-budget`, `potatoes-and-a-falling-price`, `two-crews-one-job`, `a-wall-that-is-too-short`, `two-juice-bars` |
+| `meth.functions.quadratic-equations` | 2026-12-24 07:44 | `outer-coefficients-swapped`, `root-that-always-exists`, `square-from-the-ends`, `two-copying-mistakes`, `quadratic-from-a-triangle` |
+| `meth.further-differentiation.chain-rule` | 2026-12-24 07:44 | `stationary-points-of-f-of-x-squared`, `wave-in-the-index`, `different-powers-same-derivative`, `counting-from-a-graph`, `when-the-derivative-repeats` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 07:44 | `quotient-under-a-root`, `unknown-inside-or-outside-tan`, `between-two-lamps`, `flat-points-hidden-in-a-cosine`, `tan-plus-sine` |
+| `meth.logarithms.log-equations` | 2026-12-24 07:44 | `which-line-to-draw`, `curve-above-a-line`, `unknown-base`, `how-large-is-the-solution`, `same-whole-part` |
+| `meth.probability.conditional` | 2026-12-24 07:44 | `row-percentages`, `out-in-the-first-round`, `letter-in-the-last-drawers`, `two-reports-of-a-six`, `two-clues-that-cancel` |
+| `meth.probability.independence` | 2026-12-24 07:44 | `new-members-for-independence`, `small-survey-large-survey`, `independent-of-a-union`, `exactly-one-more-likely-than-not`, `only-with-three-children` |
+| `meth.trigonometry.graphs` | 2026-12-24 07:44 | `gap-between-two-waves`, `crossings-of-the-mean-line`, `two-buoys-out-of-step`, `line-through-every-branch`, `two-repeats-force-a-shorter-one` |
+| `meth.trigonometry.unit-circle` | 2026-12-24 07:44 | `equal-jumps-around-the-circle`, `tip-of-a-minute-hand`, `tan-greater-than-sin`, `never-the-same-point-twice`, `fractions-for-both` |
 
 ## Full
 
@@ -31,3 +41,4 @@ None yet.
 
 - `meth.differentiation.first-principles.growing-region`: it finds the rate of growth of the area under y = t² in Year 11, before the fundamental theorem in Year 12. Keep it as a preview, or move it to `meth.integrals.fundamental-theorem`?
 - `meth.integrals.exp-trig-integrals.product-of-two-waves`: it turns sin A cos B into a sum by adding the angle sum and difference identities, which the stem tells the student to do. Products to sums is a named Specialist identity. Decide whether to keep it.
+- `meth.differentiation.optimization.two-juice-bars`: it differentiates an income that also depends on another shop's price, and treats that price as a constant, which the solution explains. The syllabus names only functions of one variable. Decide whether to keep it.
