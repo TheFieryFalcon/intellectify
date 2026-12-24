@@ -874,3 +874,250 @@
         s = solve(Poly(f - diff(f, x, 2) - x**4, x).all_coeffs(), c, dict=True)
         assert len(s) == 1
         return {"a": f.subs(s[0])}
+
+# Rating: chain rule then product rule, then matches the coefficients; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.further-differentiation.second-derivative.matching-a-bell-shaped-power
+  title: "Two Exponentials That Meet One Condition"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { A: 16, r: 2, u: 4 }
+    - { A: 36, r: 3, u: 6 }
+    - { A: 4, r: 1, u: 2 }
+    - { A: 100, r: 5, u: 10 }
+  stem: |
+    For some values of the constants $k$ and $b$, the function $y = e^{kx^2}$ satisfies
+    $$\frac{d^2y}{dx^2} = \left({{A}}x^2 + b\right)y$$
+    for every $x$. Find every possible value of $b$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: set, key: ['{{u}}', '-{{u}}'] }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = 2kx\,e^{kx^2}$.
+
+    This is a product, so use the product rule to differentiate again:
+    $$\frac{d^2y}{dx^2} = 2k\,e^{kx^2} + 2kx \times 2kx\,e^{kx^2} = \left(4k^2x^2 + 2k\right)e^{kx^2} = \left(4k^2x^2 + 2k\right)y.$$
+
+    This must be $\left({{A}}x^2 + b\right)y$ for every $x$. So
+    $$4k^2 = {{A}} \qquad \text{and} \qquad b = 2k.$$
+
+    The first equation gives $k = {{r}}$ or $k = -{{r}}$. So $b = {{u}}$ or $b = -{{u}}$.
+  verify: |
+    def answers(A, **rest):
+        x = symbols("x")
+        k, b = symbols("k b", real=True)
+        y = exp(k*x**2)
+        e = Poly(simplify(diff(y, x, 2)/y) - (A*x**2 + b), x)
+        s = solve(e.all_coeffs(), [k, b], dict=True)
+        assert len(s) == 2
+        return {"a": [t[b] for t in s]}
+
+# Rating: keeps track of the signs of x, v and a at once; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.second-derivative.toward-the-origin-and-faster
+  title: "Toward the Origin, and Getting Faster"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { p: 1, q: 4, X: 't^3 - 9t^2 + 24t - 16', V: '3t^2 - 18t + 24 = 3(t - 2)(t - 4)', A: '6t - 18 = 6(t - 3)', m: 2, n: 3 }
+    - { p: 2, q: 5, X: 't^3 - 12t^2 + 45t - 50', V: '3t^2 - 24t + 45 = 3(t - 3)(t - 5)', A: '6t - 24 = 6(t - 4)', m: 3, n: 4 }
+    - { p: 1, q: 7, X: 't^3 - 15t^2 + 63t - 49', V: '3t^2 - 30t + 63 = 3(t - 3)(t - 7)', A: '6t - 30 = 6(t - 5)', m: 3, n: 5 }
+    - { p: 3, q: 6, X: 't^3 - 15t^2 + 72t - 108', V: '3t^2 - 30t + 72 = 3(t - 4)(t - 6)', A: '6t - 30 = 6(t - 5)', m: 4, n: 5 }
+  stem: |
+    A particle has displacement $x = (t - {{p}})(t - {{q}})^2$ meters from the origin after $t$ seconds, for $t > 0$.
+  parts:
+    - id: a
+      prompt: Find every value of $t$ for which the particle is moving toward the origin.
+      rating: 1480
+      answer: { type: interval, variable: t, key: '(0, {{p}}) \cup ({{m}}, {{q}})' }
+    - id: b
+      prompt: Find every value of $t$ for which it is moving toward the origin *and* speeding up.
+      rating: 1500
+      answer: { type: interval, variable: t, key: '({{m}}, {{n}})' }
+  solution: |
+    Expand: $x = {{X}}$. Then
+    $$v = {{V}}, \qquad a = {{A}}.$$
+
+    **(a)** The particle moves toward the origin when $x$ and $v$ have opposite signs.
+
+    - The factor $(t - {{q}})^2$ is never negative. So $x$ is negative for $t < {{p}}$, and positive after that, except that $x = 0$ at $t = {{q}}$.
+    - The velocity is negative for ${{m}} < t < {{q}}$, and positive for $t < {{m}}$ and for $t > {{q}}$.
+
+    The signs are opposite for $0 < t < {{p}}$, when $x < 0$ and $v > 0$, and for ${{m}} < t < {{q}}$, when $x > 0$ and $v < 0$.
+
+    **(b)** The particle speeds up when $v$ and $a$ have the same sign. The acceleration is negative for $t < {{n}}$ and positive for $t > {{n}}$.
+
+    - For $0 < t < {{p}}$, $v > 0$ and $a < 0$, so the particle is slowing down.
+    - For ${{m}} < t < {{q}}$, $v < 0$. So it speeds up only while $a < 0$, which is until $t = {{n}}$.
+
+    So it is moving toward the origin and speeding up for ${{m}} < t < {{n}}$.
+  verify: |
+    def answers(p, q, **rest):
+        t = symbols("t", positive=True)
+        x = expand((t - p)*(t - q)**2)
+        v, a = diff(x, t), diff(x, t, 2)
+        cuts = [Integer(0)] + sorted(set(solve(x, t) + solve(v, t) + solve(a, t)))
+        def where(ok):
+            out = []
+            for i, c in enumerate(cuts):
+                hi = cuts[i + 1] if i + 1 < len(cuts) else None
+                if ok((c + hi)/2 if hi is not None else c + 1):
+                    if out and out[-1][1] == c and not any(e.subs(t, c) == 0 for e in (x, v)):
+                        out[-1][1] = hi
+                    else:
+                        out.append([c, hi])
+            return r" \cup ".join("(%s, %s)" % (latex(c), latex(h) if h is not None else r"\infty") for c, h in out)
+        toward = lambda s: (x*v).subs(t, s) < 0
+        return {"a": where(toward), "b": where(lambda s: toward(s) and (v*a).subs(t, s) > 0)}
+
+# Rating: turns "no jolt" into a condition on the acceleration, then solves for two constants; nearest anchor: ∫ (1 + tan x)² (1450) and a found projection (1500).
+- id: meth.further-differentiation.second-derivative.a-lift-without-a-jolt
+  title: "A Lift That Starts Without a Jolt"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1450 }
+  variants:
+    - { T: 4, V: 4, T2: 16, T3: 64, T22: 8, T23: 48, r: 6, h: 2, p: '0.75', q: '0.125', A: '1.5t - 0.375t^2', J: '1.5 - 0.75t', M: '1.5' }
+    - { T: 5, V: 5, T2: 25, T3: 125, T22: 10, T23: 75, r: '7.5', h: '2.5', p: '0.6', q: '0.08', A: '1.2t - 0.24t^2', J: '1.2 - 0.48t', M: '1.5' }
+    - { T: 2, V: 2, T2: 4, T3: 8, T22: 4, T23: 12, r: 3, h: 1, p: '1.5', q: '0.5', A: '3t - 1.5t^2', J: '3 - 3t', M: '1.5' }
+    - { T: 5, V: 4, T2: 25, T3: 125, T22: 10, T23: 75, r: '7.5', h: '2.5', p: '0.48', q: '0.064', A: '0.96t - 0.192t^2', J: '0.96 - 0.384t', M: '1.2' }
+  stem: |
+    A lift starts from rest. Its velocity after $t$ seconds is $v = pt^2 - qt^3$ m/s for $0 \le t \le {{T}}$, where $p$ and $q$ are constants. From $t = {{T}}$ it moves at a constant {{V}} m/s.
+
+    People in the lift feel a jolt if its acceleration changes suddenly. The lift is designed so that nobody feels a jolt at $t = {{T}}$.
+  parts:
+    - id: a
+      prompt: $p =$
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: $q =$
+      rating: 1480
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: Find the greatest acceleration of the lift, in m/s².
+      rating: 1490
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    The acceleration is $a = \dfrac{dv}{dt} = 2pt - 3qt^2$ for $0 \le t \le {{T}}$. After that the velocity is constant, so the acceleration is 0.
+
+    **(a) and (b)** At $t = {{T}}$ the velocity must be {{V}}. The acceleration mustn't change suddenly, so it must have come down to 0:
+    $${{T2}}p - {{T3}}q = {{V}}, \qquad {{T22}}p - {{T23}}q = 0.$$
+
+    The second equation gives $p = {{r}}q$. Put this in the first, and solve: $q = {{q}}$, and then $p = {{p}}$.
+
+    **(c)** Now $a = {{A}}$. This is a parabola that opens downward, so it is greatest where its own derivative is 0:
+    $${{J}} = 0, \qquad t = {{h}}.$$
+
+    The greatest acceleration is {{M}} m/s². It is 0 at both ends and greatest halfway through.
+  verify: |
+    def answers(T, V, **rest):
+        t, p, q = symbols("t p q")
+        v = p*t**2 - q*t**3
+        s = solve([v.subs(t, T) - V, diff(v, t).subs(t, T)], [p, q], dict=True)[0]
+        a = diff(v, t).subs(s)
+        c = solve(diff(a, t), t) + [0, T]
+        return {"a": s[p], "b": s[q], "c": max(a.subs(t, r) for r in c)}
+
+# Rating: a contradiction set up by the student from a quantity that stays constant; nearest anchor: a lemma proved along the way (1600 to 1650).
+- id: meth.further-differentiation.second-derivative.a-quantity-that-stays-at-one
+  title: "Two Unknown Functions and a Quantity That Stays at 1"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1630
+  responseSkills: { reasoning: 1620, proof: 1620 }
+  stem: |
+    Two functions $f$ and $g$ satisfy
+    $$f''(x) = x f(x) \qquad \text{and} \qquad g''(x) = x g(x)$$
+    for every real $x$. Neither of them can be written with the functions you know. All we are told is that $f(0) = 1$, $f'(0) = 0$, $g(0) = 0$ and $g'(0) = 1$.
+
+    You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Prove that $f(x)g'(x) - f'(x)g(x) = 1$ for every $x$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates the expression with the product rule and simplifies to f(x)g″(x) − f″(x)g(x)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the two given equations to show that this is 0", points: 1, dimension: reasoning }
+          - { id: value, description: "Concludes that the expression is constant and finds its value at x = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that the graphs of $y = f(x)$ and $y = g(x)$ never meet the $x$-axis at the same point, and that neither graph is ever a tangent to the $x$-axis.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: common, description: "Shows that f(c) = g(c) = 0 contradicts part (a)", points: 1, dimension: proof }
+          - { id: translate, description: "Says that being a tangent to the x-axis at x = c means that the function and its derivative are both 0 there", points: 1, dimension: reasoning }
+          - { id: tangent, description: "Shows that this contradicts part (a) for f and for g", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $w(x) = f(x)g'(x) - f'(x)g(x)$. By the product rule,
+    $$w'(x) = f'(x)g'(x) + f(x)g''(x) - f''(x)g(x) - f'(x)g'(x) = f(x)g''(x) - f''(x)g(x).$$
+
+    We don't know a formula for $f$ or $g$, but we do know their second derivatives:
+    $$w'(x) = f(x) \times xg(x) - xf(x) \times g(x) = 0.$$
+
+    So $w$ is constant. At $x = 0$ it is $f(0)g'(0) - f'(0)g(0) = 1 \times 1 - 0 \times 0 = 1$. So it is 1 for every $x$.
+
+    **(b)** *The same point.* Suppose that both graphs meet the $x$-axis at $x = c$. Then $f(c) = 0$ and $g(c) = 0$, so
+    $$f(c)g'(c) - f'(c)g(c) = 0.$$
+
+    By (a), this is 1. That is a contradiction, so it never happens.
+
+    *Tangents.* If the graph of $f$ is a tangent to the $x$-axis at $x = c$, then its height and its gradient are both 0 there: $f(c) = 0$ and $f'(c) = 0$. Again the expression in (a) is 0 at $x = c$, which is a contradiction.
+
+    In the same way, $g(c) = 0$ and $g'(c) = 0$ would make it 0. So neither graph is ever a tangent to the $x$-axis.
+
+# Rating: sees that the condition is the top of the quotient rule for f′/f; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.second-derivative.a-square-between-two-derivatives
+  title: "When f Times f″ Is the Square of f′"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    A function $f$ satisfies $f(x) > 0$ and
+    $$f(x)f''(x) = \left(f'(x)\right)^2$$
+    for every real $x$.
+
+    You may use these facts. A function whose derivative is always 0 is constant. If $f'(x) = kf(x)$ for every $x$, where $k$ is a constant, then $f(x) = Ae^{kx}$ for some constant $A$.
+  parts:
+    - id: a
+      prompt: Show that every function $f(x) = Ae^{kx}$ with $A > 0$ satisfies both conditions.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: derivatives, description: "Finds f′(x) and f″(x)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that both sides are A²k²e^(2kx), and that f(x) is positive", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose also that $f(0) = 3$ and $f'(0) = 6$. Prove that $f(x) = 3e^{2x}$, and that no other function is possible.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: quotient, description: "Differentiates f′(x)/f(x) with the quotient rule", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the condition to show that this derivative is 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Deduces that f′(x)/f(x) is constant, and finds its value 2 at x = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the second fact and f(0) = 3 to conclude that f(x) = 3e^(2x)", points: 1, dimension: proof }
+  solution: |
+    **(a)** $f'(x) = Ake^{kx}$ and $f''(x) = Ak^2e^{kx}$. So
+    $$f(x)f''(x) = Ae^{kx} \times Ak^2e^{kx} = A^2k^2e^{2kx}, \qquad \left(f'(x)\right)^2 = \left(Ake^{kx}\right)^2 = A^2k^2e^{2kx}.$$
+
+    These are equal. Also, $e^{kx}$ is always positive and $A > 0$, so $f(x) > 0$.
+
+    **(b)** The right side minus the left side is, except for its sign, the top of the quotient rule for $\dfrac{f'(x)}{f(x)}$. So look at this quotient. Since $f(x)$ is never 0, the quotient $\dfrac{f'(x)}{f(x)}$ exists for every $x$. By the quotient rule, its derivative is
+    $$\frac{f''(x)f(x) - f'(x)f'(x)}{\left(f(x)\right)^2} = \frac{f(x)f''(x) - \left(f'(x)\right)^2}{\left(f(x)\right)^2}.$$
+
+    The condition says that the top is 0 for every $x$. So the quotient is constant. At $x = 0$ it is $\dfrac{6}{3} = 2$, so for every $x$
+    $$\frac{f'(x)}{f(x)} = 2, \qquad f'(x) = 2f(x).$$
+
+    By the second fact, $f(x) = Ae^{2x}$. Then $f(0) = A = 3$, so $f(x) = 3e^{2x}$.
+
+    We started from any function that meets the conditions, so no other function is possible. By (a), this one does satisfy the condition.

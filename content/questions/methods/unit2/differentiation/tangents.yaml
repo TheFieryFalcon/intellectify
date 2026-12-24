@@ -790,3 +790,224 @@
     $$0 < b - \sqrt{N} < \frac{0.0001}{2} = 0.00005.$$
 
     One step takes an error in the second decimal place to an error in the fifth. This is why a few tangents are enough to find a square root very accurately.
+
+# Rating: reads the height and the gradient of two unknown functions from their tangents; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.tangents.tangent-of-a-combination
+  title: "The Tangent to a Mixture of Two Functions"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Equation of a tangent"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { a: '2', xa: 'x - 2', tf: '3x - 1', tg: '-x + 7', f: '5', fd: '3', g: '5', gd: '-1', h: '2(5) - (5) + (2)^2 = 9', hd: '2(3) - (-1) + 2(2) = 11', H: '9', M: '11', k: '11x - 13' }
+    - { a: '1', xa: 'x - 1', tf: '4x + 1', tg: '2x - 3', f: '5', fd: '4', g: '-1', gd: '2', h: '2(5) - (-1) + (1)^2 = 12', hd: '2(4) - (2) + 2(1) = 8', H: '12', M: '8', k: '8x + 4' }
+    - { a: '3', xa: 'x - 3', tf: '-x + 6', tg: '2x - 1', f: '3', fd: '-1', g: '5', gd: '2', h: '2(3) - (5) + (3)^2 = 10', hd: '2(-1) - (2) + 2(3) = 2', H: '10', M: '2', k: '2x + 4' }
+    - { a: '-1', xa: 'x + 1', tf: '5x + 7', tg: 'x - 2', f: '2', fd: '5', g: '-3', gd: '1', h: '2(2) - (-3) + (-1)^2 = 8', hd: '2(5) - (1) + 2(-1) = 7', H: '8', M: '7', k: '7x + 15' }
+  stem: |
+    The tangent to $y = f(x)$ at $x = {{a}}$ is $y = {{tf}}$. The tangent to $y = g(x)$ at $x = {{a}}$ is $y = {{tg}}$.
+
+    Let $h(x) = 2f(x) - g(x) + x^2$. Find the equation of the tangent to $y = h(x)$ at $x = {{a}}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = {{k}}' }
+  solution: |
+    A tangent has the same height and the same gradient as the curve at the point of contact. So the two lines tell us everything we need at $x = {{a}}$:
+    $$f({{a}}) = {{f}}, \quad f'({{a}}) = {{fd}}, \quad g({{a}}) = {{g}}, \quad g'({{a}}) = {{gd}}.$$
+
+    The height of the new curve there is
+    $$h({{a}}) = {{h}}.$$
+
+    Its derivative is $h'(x) = 2f'(x) - g'(x) + 2x$, so its gradient there is
+    $$h'({{a}}) = {{hd}}.$$
+
+    The tangent is $y - {{H}} = {{M}}({{xa}})$, which is $y = {{k}}$.
+  verify: |
+    def answers(a, tf, tg, **rest):
+        from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication
+        x, y, u, v = symbols("x y u v")
+        p = lambda s: parse_expr(s, transformations=standard_transformations + (implicit_multiplication,))
+        c = Integer(a)
+        # any curves with these tangents give the same answer, so use curved ones with unknown bends
+        f = p(tf) + u*(x - c)**2
+        g = p(tg) + v*(x - c)**2
+        h = 2*f - g + x**2
+        return {"a": Eq(y, expand(h.subs(x, c) + diff(h, x).subs(x, c)*(x - c)))}
+
+# Rating: turns "at right angles" into a condition on x, then uses it to find k; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.tangents.parabolas-that-cross-at-right-angles
+  title: "Two Parabolas That Cross at Right Angles"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Gradient at a point"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { p: 1, q: 1, f: 'x^2', g: 'x^2', d: '2x', e: '-2x', c: 4, x2: '\frac{1}{4}', s: 2, k: '\frac{1}{2}' }
+    - { p: 1, q: 3, f: 'x^2', g: '3x^2', d: '2x', e: '-6x', c: 12, x2: '\frac{1}{12}', s: 4, k: '\frac{1}{3}' }
+    - { p: 2, q: 1, f: '2x^2', g: 'x^2', d: '4x', e: '-2x', c: 8, x2: '\frac{1}{8}', s: 3, k: '\frac{3}{8}' }
+    - { p: 1, q: 4, f: 'x^2', g: '4x^2', d: '2x', e: '-8x', c: 16, x2: '\frac{1}{16}', s: 5, k: '\frac{5}{16}' }
+  stem: |
+    The curves $y = {{f}}$ and $y = k - {{g}}$, where $k > 0$, cross at two points. At each of these points, the tangents to the two curves are perpendicular. Find the exact value of $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The gradients of the curves are ${{d}}$ and ${{e}}$. Where the curves cross, the tangents are perpendicular, so the product of the gradients is $-1$:
+    $${{d}} \times ({{e}}) = -1, \qquad {{c}}x^2 = 1, \qquad x^2 = {{x2}}.$$
+
+    The curves must also have the same height there:
+    $${{f}} = k - {{g}}, \qquad k = {{s}}x^2 = {{s}} \times {{x2}} = {{k}}.$$
+
+    Both crossing points have the same $x^2$, so the tangents are perpendicular at both of them.
+  verify: |
+    def answers(p, q, **rest):
+        x, k = symbols("x k", positive=True)
+        f, g = p*x**2, k - q*x**2
+        s = solve([f - g, diff(f, x)*diff(g, x) + 1], [x, k], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][k]}
+
+# Rating: sees that the line of sight that just clears the hill is a tangent from a point off the curve; nearest anchor: the vector projection of a found from the projection and the length (1600).
+- id: meth.differentiation.tangents.hidden-behind-the-hill
+  title: "The Ground Hidden Behind a Hill"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Where a tangent meets the axes"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { H: 9, t: 1, w: 3, tm: 10, a: 1, T: 10, m: '-2', X: '5', k: '20', K: '90' }
+    - { H: 16, t: 4, w: 4, tm: 40, a: 2, T: 20, m: '-4', X: '5', k: '10', K: '160' }
+    - { H: 9, t: 4, w: 3, tm: 40, a: 2, T: 13, m: '-4', X: '3.25', k: '2.5', K: '90' }
+    - { H: 16, t: 1, w: 4, tm: 10, a: 1, T: 17, m: '-2', X: '8.5', k: '45', K: '160' }
+  stem: |
+    Seen from the side, a rocky hill has the shape of the curve $y = {{H}} - x^2$ for $-{{w}} \le x \le {{w}}$. The ground on both sides of it is flat and lies along the $x$-axis. Each unit on the axes is 10 m.
+
+    A tower stands on the highest point of the hill. From the top of the tower, some of the ground next to the hill can't be seen, because the hill is in the way.
+  parts:
+    - id: a
+      prompt: The tower is {{tm}} m tall. How far from the bottom of the hill, in meters, does the ground that can be seen begin?
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: How tall, in meters, must a tower be for all of the ground next to the hill to be seen from its top?
+      rating: 1560
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    The line of sight that only just clears the hill touches it without cutting through it. So it is a tangent to the curve. By symmetry, look at the right side only.
+
+    The gradient at $x = a$ is $-2a$, so the tangent there is
+    $$y - ({{H}} - a^2) = -2a(x - a), \qquad \text{which is} \qquad y = -2ax + {{H}} + a^2.$$
+
+    At $x = 0$ this line is at a height of ${{H}} + a^2$, which is $a^2$ units above the top of the hill. So the tangent at $x = a$ is the line of sight from a tower that is $a^2$ units tall.
+
+    **(a)** The tower is {{t}} units tall, so $a^2 = {{t}}$ and $a = {{a}}$. The line of sight is $y = {{m}}x + {{T}}$. It reaches the ground when $x = {{X}}$. The hill ends at $x = {{w}}$, so the distance is ${{X}} - {{w}}$ units, which is {{k}} m.
+
+    **(b)** All of the ground can be seen when the line of sight touches the hill at its very bottom, where $a = {{w}}$. Then the tower is $a^2 = {{H}}$ units tall, which is {{K}} m.
+  verify: |
+    def answers(H, t, **rest):
+        a, x, s = symbols("a x s", positive=True)
+        tan = (H - a**2) - 2*a*(x - a)
+        A = solve(tan.subs(x, 0) - (H + t), a)
+        assert len(A) == 1
+        X = solve(tan.subs(a, A[0]), x)[0]
+        foot = sqrt(Integer(H))
+        # the tower whose line of sight touches the hill at its foot
+        S = tan.subs(a, foot).subs(x, 0) - H
+        return {"a": 10*(X - foot), "b": 10*S}
+
+# Rating: finds where two general tangents meet, uses it three times and compares lengths on two lines; nearest anchor: Specialist proofs with an untaught lemma near 1580.
+- id: meth.differentiation.tangents.pattern-made-with-straight-threads
+  title: "A Curve Made With Straight Threads"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Equation of a tangent"
+  rating: 1660
+  responseSkills: { reasoning: 1650, proof: 1650 }
+  stem: |
+    $P$ and $Q$ are the points on the parabola $y = x^2$ where $x = p$ and $x = q$, with $p < q$. The tangents at $P$ and $Q$ meet at $T$.
+
+    $R$ is any other point on the parabola between $P$ and $Q$, with $x = r$. The tangent at $R$ meets $PT$ at $A$ and $TQ$ at $B$.
+
+    ```diagram
+    view: [-1.7, 2.7, -2.6, 4.6]
+    width: 260
+    alt: "A parabola with points P and Q on it. The tangents at P and Q meet at T below the curve. The tangent at a point R between them meets PT at A and TQ at B"
+    points: { P: [-1, 1], Q: [2, 4], R: [0.8, 0.64], T: [0.5, -2], A: [-0.1, -0.8], B: [1.4, 1.6] }
+    draw:
+      - { type: function, fn: 'x^2', color: muted }
+      - { type: segment, from: P, to: T, color: accent }
+      - { type: segment, from: T, to: Q, color: accent }
+      - { type: segment, from: A, to: B, color: good }
+      - { type: point, at: P, label: P, pos: w }
+      - { type: point, at: Q, label: Q, pos: e }
+      - { type: point, at: R, label: R, pos: nw }
+      - { type: point, at: T, label: T, pos: s }
+      - { type: point, at: A, label: A, pos: w }
+      - { type: point, at: B, label: B, pos: e }
+    ```
+
+    Prove that $A$ and $B$ divide the two segments in the same ratio:
+    $$\frac{PA}{PT} = \frac{TB}{TQ}.$$
+
+    You may use the fact that lengths along one straight line are in the same ratio as the horizontal distances between their ends.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the equation of the tangent at a general point (e.g. y = 2px − p²)", points: 1, dimension: reasoning }
+          - { id: meet, description: "Shows where two tangents meet (e.g. the tangents at P and Q meet at x = (p + q)/2)", points: 1, dimension: reasoning }
+          - { id: three, description: "Finds the x-coordinates of T, A and B", points: 1, dimension: reasoning }
+          - { id: ratios, description: "Writes both ratios with horizontal distances", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies both to the same expression (e.g. (r − p)/(q − p)) and concludes", points: 1, dimension: proof }
+  solution: |
+    The gradient at $x = p$ is $2p$. So the tangent at $P$ is $y - p^2 = 2p(x - p)$, which is
+    $$y = 2px - p^2.$$
+
+    In the same way, the tangent at $Q$ is $y = 2qx - q^2$. They meet where
+    $$2px - p^2 = 2qx - q^2, \qquad 2(q - p)x = q^2 - p^2 = (q - p)(q + p).$$
+
+    Since $q \ne p$, we can divide by $q - p$, and $x = \dfrac{p + q}{2}$. So any two tangents to this parabola meet halfway across between their points of contact. This gives
+    $$x = \frac{p + q}{2} \text{ at } T, \qquad x = \frac{p + r}{2} \text{ at } A, \qquad x = \frac{q + r}{2} \text{ at } B.$$
+
+    $P$, $A$ and $T$ are on one line, so we can compare horizontal distances:
+    $$\frac{PA}{PT} = \frac{\frac{p + r}{2} - p}{\frac{p + q}{2} - p} = \frac{r - p}{q - p}.$$
+
+    $T$, $B$ and $Q$ are on another line, so
+    $$\frac{TB}{TQ} = \frac{\frac{q + r}{2} - \frac{p + q}{2}}{q - \frac{p + q}{2}} = \frac{r - p}{q - p}.$$
+
+    The two ratios are equal.
+
+    This is how a curve can be made with straight threads. Mark equally spaced points along $PT$ and along $TQ$, and join the first to the first, the second to the second, and so on. Every thread is a tangent to the parabola.
+
+# Rating: writes the moving edge as a line and recognizes it as a tangent; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.tangents.sliding-a-set-square
+  title: "Sliding a Set Square Along a Line"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Tangents with a given gradient"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    $F$ is the point $\left(0, \dfrac{1}{4}\right)$. The corner $C$ of a set square, where its two edges meet at a right angle, slides along the $x$-axis. One edge always passes through $F$. A line $L$ is drawn along the other edge.
+
+    Prove that for every position of $C$ on the $x$-axis, except $(0, 0)$, the line $L$ is a tangent to the parabola $y = x^2$. Find the point of contact when $C$ is at $(c, 0)$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: gradient, description: "Finds the gradient of L from the gradient of CF (e.g. −1/(4c), so L has gradient 4c)", points: 1, dimension: reasoning }
+          - { id: line, description: "Finds the equation of L (e.g. y = 4cx − 4c²)", points: 1, dimension: reasoning }
+          - { id: contact, description: "Finds the point of the parabola that has the same gradient (e.g. x = 2c), or the only point where L meets the parabola", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that L passes through (2c, 4c²) with the gradient of the curve there, so it is the tangent", points: 1, dimension: proof }
+  solution: |
+    Let $C$ be $(c, 0)$, with $c \ne 0$. The edge through $F$ has gradient
+    $$\frac{\frac{1}{4} - 0}{0 - c} = -\frac{1}{4c}.$$
+
+    $L$ is perpendicular to it, so $L$ has gradient $4c$. It passes through $(c, 0)$, so its equation is
+    $$y = 4c(x - c) = 4cx - 4c^2.$$
+
+    If $L$ is a tangent to $y = x^2$, its gradient must match the curve's at the point of contact. The curve's gradient is $2x$, and $2x = 4c$ only at $x = 2c$. The curve is at $(2c, 4c^2)$ there.
+
+    Does $L$ pass through this point? At $x = 2c$, the height of $L$ is $4c(2c) - 4c^2 = 4c^2$. It does.
+
+    So $L$ passes through the point $(2c, 4c^2)$ of the parabola with the same gradient as the parabola has there. This makes $L$ the tangent at $(2c, 4c^2)$, wherever $C$ is.

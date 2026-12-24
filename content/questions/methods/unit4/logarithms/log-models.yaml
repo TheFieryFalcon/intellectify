@@ -720,3 +720,246 @@
             total = [N(g(Rational(T*k, 20)) + g(T - Rational(T*k, 20))) for k in range(21)]
             assert max(total) == total[10] and total.count(total[10]) == 1
         return {"a": N(2*g(4) - g(8) - g(0), 30)}
+
+# Rating: replaces x by a multiple of X and splits the logarithm; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-models.changing-the-units-of-area
+  title: "The Same Model With a Larger Unit"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { a: 4, b: 6, U: hectares, one: hectare, n: 4, z: '10\,000', Z: 10000, A: 28 }
+    - { a: 3, b: 5, U: square kilometers, one: square kilometer, n: 6, z: '1\,000\,000', Z: 1000000, A: 33 }
+    - { a: 2, b: 7, U: hectares, one: hectare, n: 4, z: '10\,000', Z: 10000, A: 30 }
+    - { a: 1, b: 8, U: square kilometers, one: square kilometer, n: 6, z: '1\,000\,000', Z: 1000000, A: 49 }
+  stem: |
+    The number of kinds of plant found in an area of $x$ square meters is modeled by
+    $$S = {{a}} + {{b}}\log_{10} x.$$
+
+    One {{one}} is ${{z}}$ square meters. Write the model for an area of $X$ {{U}}, in the form $S = A + B\log_{10} X$.
+  parts:
+    - id: a
+      prompt: $S =$
+      answer: { type: expression, key: '{{A}} + {{b}}\log_{10} X', vars: { X: { domain: [1, 60] } } }
+  solution: |
+    An area of $X$ {{U}} is ${{z}}X$ square meters. So put $x = 10^{ {{n}} }X$ in the model:
+    $$S = {{a}} + {{b}}\log_{10}\left(10^{ {{n}} }X\right) = {{a}} + {{b}}\left({{n}} + \log_{10} X\right) = {{A}} + {{b}}\log_{10} X.$$
+
+    Changing the unit only changes the number that is added. The number in front of the logarithm stays the same, because it says how much $S$ goes up when the area is multiplied by 10, and that doesn't depend on the unit.
+  verify: |
+    def answers(a, b, Z, **rest):
+        X = symbols("X", positive=True)
+        A, B = symbols("A B")
+        old = lambda v: a + b*log(Z*v, 10)
+        s = solve([A - old(1), A + B - old(10)], [A, B], dict=True)[0]
+        assert abs(N(s[A] + s[B]*log(7, 10) - old(7))) < 1e-12
+        return {"a": simplify(s[A]) + simplify(s[B])*log(X)/log(10)}
+
+# Rating: finds the constants, then turns "between two magnitudes" and "once in how many years" into the model; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.logarithms.log-models.years-between-large-earthquakes
+  title: "How Often Does a Large Earthquake Come?"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Finding a model's constants"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { m: 4, N: '10\,000', n: 10000, u: 4, p: 6, Q: 100, w: 2, a: 8, c: 5, d: 6, Nc: 1000, Nd: 100, k: 900, M: '8.5', i: '0.5', v: '3.16' }
+    - { m: 4, N: '1000', n: 1000, u: 3, p: 6, Q: 10, w: 1, a: 7, c: 5, d: 6, Nc: 100, Nd: 10, k: 90, M: '7.6', i: '0.6', v: '3.98' }
+    - { m: 3, N: '100\,000', n: 100000, u: 5, p: 5, Q: 1000, w: 3, a: 8, c: 6, d: 7, Nc: 100, Nd: 10, k: 90, M: '8.7', i: '0.7', v: '5.01' }
+  stem: |
+    In one part of the world, there are $N$ earthquakes a year with a magnitude of $M$ or more. The numbers fit the model
+    $$\log_{10} N = a - bM,$$
+    where $a$ and $b$ are constants. Each year there are ${{N}}$ earthquakes with a magnitude of {{m}} or more, and {{Q}} with a magnitude of {{p}} or more.
+  parts:
+    - id: a
+      prompt: How many earthquakes a year have a magnitude of at least {{c}} but less than {{d}}?
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: On average, one earthquake with a magnitude of {{M}} or more comes every $T$ years. Find $T$, correct to 2 decimal places.
+      rating: 1470
+      answer: { type: numeric, key: '10^{ {{i}} }' }
+  solution: |
+    Put the two facts in the model:
+    $$\log_{10} {{N}} = {{u}} = a - {{m}}b, \qquad \log_{10} {{Q}} = {{w}} = a - {{p}}b.$$
+
+    Subtract: ${{p}}b - {{m}}b = {{u}} - {{w}} = 2$, so $b = 1$ and $a = {{a}}$. The model is $\log_{10} N = {{a}} - M$, which is $N = 10^{ {{a}} - M}$.
+
+    **(a)** There are $10^{ {{a}} - {{c}} } = {{Nc}}$ earthquakes a year of magnitude {{c}} or more, and $10^{ {{a}} - {{d}} } = {{Nd}}$ of magnitude {{d}} or more. The second group is part of the first. So ${{Nc}} - {{Nd}} = {{k}}$ are between the two.
+
+    **(b)** For $M = {{M}}$, $N = 10^{ {{a}} - {{M}} } = 10^{-{{i}} }$ earthquakes a year. So the average time for one earthquake is
+    $$T = \frac{1}{10^{-{{i}} }} = 10^{ {{i}} } \approx {{v}} \text{ years}.$$
+  verify: |
+    def answers(m, n, p, Q, c, d, M, **rest):
+        a, b = symbols("a b")
+        lg = lambda v: Integer(len(str(v)) - 1)
+        assert 10**lg(n) == n and 10**lg(Q) == Q
+        s = solve([a - b*m - lg(n), a - b*p - lg(Q)], [a, b], dict=True)[0]
+        count = lambda z: 10**(s[a] - s[b]*nsimplify(z))
+        return {"a": count(c) - count(d), "b": N(1/count(M), 30)}
+
+# Rating: compares a product with one of its parts after combining two logarithms; nearest anchor: a lemma proved along the way (1580).
+- id: meth.logarithms.log-models.one-long-menu-or-two-short-ones
+  title: "One Long Menu or Two Short Ones"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1580
+  responseSkills: { calculation: 1360, reasoning: 1570, proof: 1570 }
+  variants:
+    - { p: 3, tp: '0.8', q: 15, tq: '1.2', P: 2, Q: 4, a: '0.4', b: '0.2', n: 63, N: 6, k: '1.6' }
+    - { p: 3, tp: '0.9', q: 7, tq: '1.2', P: 2, Q: 3, a: '0.3', b: '0.3', n: 31, N: 5, k: '1.8' }
+    - { p: 7, tp: '1.1', q: 15, tq: '1.2', P: 3, Q: 4, a: '0.8', b: '0.1', n: 127, N: 7, k: '1.5' }
+  stem: |
+    The time that people take to choose one item from a menu of $n$ items is modeled by
+    $$T = a + b\log_2(n + 1) \text{ seconds},$$
+    where $a$ and $b$ are positive constants.
+  parts:
+    - id: a
+      prompt: People take {{tp}} s with a menu of {{p}} items, and {{tq}} s with a menu of {{q}} items. How many seconds do they take with a menu of {{n}} items?
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: A website has $mk$ pages, where $m$ and $k$ are whole numbers greater than 1. One design lists all of them in one menu. The other design has a menu of $m$ topics, and choosing a topic opens a menu of the $k$ pages in it. Prove that, in this model, choosing a page always takes longer with the second design.
+      marks: 4
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: both, description: "Writes the time for each design", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines the two logarithms of the second design into one, log₂((m + 1)(k + 1))", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that (m + 1)(k + 1) is greater than mk + 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes, using that a larger number has a larger logarithm and that a and b are positive", points: 1, dimension: proof }
+  solution: |
+    **(a)** For {{p}} items, $\log_2({{p}} + 1) = {{P}}$. For {{q}} items, $\log_2({{q}} + 1) = {{Q}}$. So
+    $$a + {{P}}b = {{tp}}, \qquad a + {{Q}}b = {{tq}}.$$
+
+    These give $b = {{b}}$ and $a = {{a}}$. For {{n}} items, $\log_2({{n}} + 1) = {{N}}$, so $T = {{a}} + {{b}} \times {{N}} = {{k}}$ seconds.
+
+    **(b)** With one menu of $mk$ items, the time is
+    $$T_1 = a + b\log_2(mk + 1).$$
+
+    With two menus, one after the other, it is
+    $$T_2 = a + b\log_2(m + 1) + a + b\log_2(k + 1) = 2a + b\log_2\Big((m + 1)(k + 1)\Big).$$
+
+    Expand: $(m + 1)(k + 1) = mk + m + k + 1$, which is greater than $mk + 1$. A larger number has a larger logarithm, and $b > 0$, so
+    $$b\log_2\Big((m + 1)(k + 1)\Big) > b\log_2(mk + 1).$$
+
+    Also, $2a > a$ because $a > 0$. So $T_2 > T_1$, and the second design always takes longer.
+  verify: |
+    def answers(p, tp, q, tq, n, **rest):
+        a, b = symbols("a b")
+        L = lambda v: Integer((v + 1).bit_length() - 1)
+        assert all(2**L(v) == v + 1 for v in (p, q, n))
+        s = solve([a + b*L(p) - nsimplify(tp), a + b*L(q) - nsimplify(tq)], [a, b], dict=True)[0]
+        return {"a": s[a] + s[b]*L(n)}
+
+# Rating: multiplies two mass ratios through the logarithms, then proves an inequality between two fractions; nearest anchor: the vector projection of a found from the projection and the length (1600).
+- id: meth.logarithms.log-models.dropping-an-empty-tank
+  title: "Why a Rocket Drops Its Empty Tanks"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1610, proof: 1610, reading: 1570 }
+  stem: |
+    When a rocket burns fuel, its total mass falls from $M$ tonnes to $m$ tonnes, and its speed goes up by
+    $$7\log_{10} \frac{M}{m} \text{ km/s}.$$
+
+    A rocket has a mass of 1 tonne without its tanks. It carries two tanks. Each tank has a mass of 1 tonne when empty, and holds 6 tonnes of fuel.
+  parts:
+    - id: a
+      prompt: In plan A, the rocket burns all the fuel and keeps both tanks. In plan B, it burns the fuel in the first tank, drops that empty tank without changing its speed, and then burns the fuel in the second tank. How much more speed does it gain in plan B, in km/s? Give your answer correct to 2 decimal places.
+      rating: 1570
+      answer: { type: numeric, key: '7\log_{10} \frac{4}{3}' }
+    - id: b
+      prompt: Another rocket has a total mass of $m$ tonnes, which includes an empty tank of $s$ tonnes and $f$ tonnes of fuel in a different tank. Here $s > 0$, $f > 0$ and $s + f < m$. Prove that burning the fuel gives it more speed if it drops the empty tank first.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: gains, description: "Writes both gains in speed, with ratios m/(m − f) and (m − s)/(m − s − f)", points: 1, dimension: reasoning }
+          - { id: reduce, description: "Reduces the claim to a comparison of the two ratios, because a larger number has a larger logarithm", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that the second ratio is larger (e.g. by writing them as 1 + f/(m − f) and 1 + f/(m − s − f))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes, noting where the bottoms of the fractions are positive", points: 1, dimension: proof }
+  solution: |
+    **(a)** At the start the total mass is $1 + 2 \times 1 + 2 \times 6 = 15$ tonnes.
+
+    *Plan A.* The rocket burns 12 tonnes, so its mass falls to 3 tonnes. The gain is $7\log_{10} \dfrac{15}{3} = 7\log_{10} 5$.
+
+    *Plan B.* First it burns 6 tonnes, so its mass falls from 15 to 9. Then it drops the 1-tonne tank, which leaves 8. Then it burns 6 more, so its mass falls from 8 to 2. The gain is
+    $$7\log_{10} \frac{15}{9} + 7\log_{10} \frac{8}{2} = 7\log_{10}\left(\frac{5}{3} \times 4\right) = 7\log_{10} \frac{20}{3}.$$
+
+    The difference is
+    $$7\log_{10} \frac{20}{3} - 7\log_{10} 5 = 7\log_{10} \frac{4}{3} \approx 0.87 \text{ km/s}.$$
+
+    **(b)** If it keeps the empty tank, its mass falls from $m$ to $m - f$. If it drops the tank first, its mass falls from $m - s$ to $m - s - f$. A larger number has a larger logarithm, so we need to show that
+    $$\frac{m - s}{m - s - f} > \frac{m}{m - f}.$$
+
+    Write each fraction as 1 plus something:
+    $$\frac{m}{m - f} = 1 + \frac{f}{m - f}, \qquad \frac{m - s}{m - s - f} = 1 + \frac{f}{m - s - f}.$$
+
+    Since $s + f < m$, both bottoms are positive. The bottom $m - s - f$ is smaller than $m - f$, because $s > 0$. The tops are the same positive number $f$, so the fraction with the smaller bottom is larger. So the second ratio is larger, and dropping the empty tank first gives more speed.
+  verify: |
+    def answers():
+        gain = lambda a, b: 7*log(Rational(a, b))/log(10)
+        body, tank, fuel = 1, 1, 6
+        full = body + 2*tank + 2*fuel
+        A = gain(full, full - 2*fuel)
+        after = full - fuel
+        B = gain(full, after) + gain(after - tank, after - tank - fuel)
+        return {"a": N(B - A, 30)}
+
+# Rating: finds two powers that are close together and compares them; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-models.doubling-against-tripling
+  title: "Doubling and Tripling Must Agree"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1740
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1730, proof: 1730 }
+  stem: |
+    A researcher measures a quantity $f(x)$ for many values of $x > 0$ and reports three things:
+
+    - when $x$ is doubled, $f(x)$ goes up by 6, whatever $x$ was;
+    - when $x$ is tripled, $f(x)$ goes up by 10, whatever $x$ was;
+    - $f$ is an increasing function.
+  parts:
+    - id: a
+      prompt: Suppose that $f(x) = a + b\log_{10} x$, and that the first statement is true. By how much does $f(x)$ really go up when $x$ is tripled? Give your answer correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{6\log_{10} 3}{\log_{10} 2}' }
+    - id: b
+      prompt: Prove that the three statements can't all be true, whatever kind of function $f$ is. You may find it useful to double $x$ several times, and to triple it several times.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: repeat, description: "Finds the change after doubling m times and after tripling n times (6m and 10n)", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses powers for which the larger multiplier gives the smaller rise (e.g. 2⁸ = 256 > 3⁵ = 243, but 48 < 50)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Shows that this contradicts the fact that f is increasing", points: 1, dimension: proof }
+  solution: |
+    **(a)** Doubling $x$ adds $b\log_{10} 2$ to $f(x)$, because $\log_{10} 2x = \log_{10} x + \log_{10} 2$. So $b\log_{10} 2 = 6$ and $b = \dfrac{6}{\log_{10} 2}$. Tripling $x$ adds
+    $$b\log_{10} 3 = \frac{6\log_{10} 3}{\log_{10} 2} \approx 9.51.$$
+
+    So in a logarithmic model the rise would be 9.51, not 10.
+
+    **(b)** Suppose that all three statements are true. Start at $x = 1$.
+
+    Double $m$ times. Then $f$ goes up by 6 each time, so $f(2^m) = f(1) + 6m$. In the same way, tripling $n$ times gives $f(3^n) = f(1) + 10n$.
+
+    We look for a power of 2 that is larger than a power of 3, but has a smaller rise. The powers of 2 are 2, 4, 8, 16, 32, 64, 128, 256, … and the powers of 3 are 3, 9, 27, 81, 243, … One pair works:
+    $$2^8 = 256 > 243 = 3^5.$$
+
+    The rises are
+    $$f(256) = f(1) + 6 \times 8 = f(1) + 48, \qquad f(243) = f(1) + 10 \times 5 = f(1) + 50.$$
+
+    So $f(256) < f(243)$, although $256 > 243$. But $f$ is an increasing function, so $f(256)$ must be greater than $f(243)$. This is a contradiction. So the three statements can't all be true.
+
+    How do we find the pair? From (a), a tripling is worth about 1.58 doublings, but the report says $\dfrac{10}{6} \approx 1.67$. The pair needs $\dfrac{m}{n}$ between these two numbers, and $\dfrac{8}{5} = 1.6$ is.
+  verify: |
+    def answers():
+        assert 2**8 > 3**5 and 6*8 < 10*5
+        b = 6/log(2, 10)
+        f = lambda v: b*log(v, 10)
+        return {"a": N(f(21) - f(7), 30)}

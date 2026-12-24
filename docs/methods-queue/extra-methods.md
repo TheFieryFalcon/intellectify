@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 16:52
+Claim: 2026-12-24 17:01
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|

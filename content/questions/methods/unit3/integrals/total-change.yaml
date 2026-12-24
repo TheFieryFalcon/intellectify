@@ -806,3 +806,239 @@
     $$(1 - k)A < k(W - A), \qquad A - kA < kW - kA, \qquad A < kW.$$
 
     So less than $kW$ liters go in during the first $kT$ hours. Part (a) is the case $k = \dfrac{1}{2}$.
+
+# Rating: finds the price from the total revenue, not from the marginal revenue; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.integrals.total-change.price-behind-the-marginal-revenue
+  title: "The Price Behind a Marginal Revenue"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  variants:
+    - { A: 120, r: '0.6', h: '0.3', n: 100, R: 9000, P: 90, X: 200, G: 12000, Q: 60 }
+    - { A: 80, r: '0.4', h: '0.2', n: 50, R: 3500, P: 70, X: 200, G: 8000, Q: 40 }
+    - { A: 150, r: '0.5', h: '0.25', n: 120, R: 14400, P: 120, X: 300, G: 22500, Q: 75 }
+    - { A: 90, r: '0.2', h: '0.1', n: 100, R: 8000, P: 80, X: 450, G: 20250, Q: 45 }
+  stem: |
+    A shop sells all its jackets at one price, and it can change that price each week. When it sells $x$ jackets in a week, its marginal revenue is $R'(x) = {{A}} - {{r}}x$ dollars per jacket. If it sells none, its revenue is 0.
+  parts:
+    - id: a
+      prompt: At what price, in dollars, does the shop sell {{n}} jackets in a week?
+      rating: 1440
+      answer: { type: numeric, key: '{{P}}' }
+    - id: b
+      prompt: What price, in dollars, gives the greatest weekly revenue?
+      rating: 1450
+      answer: { type: numeric, key: '{{Q}}' }
+  solution: |
+    The marginal revenue isn't the price. The price is the total revenue divided by the number of jackets, so find the revenue first. Since $R(0) = 0$,
+    $$R(x) = \int_0^x ({{A}} - {{r}}s)\,ds = {{A}}x - {{h}}x^2.$$
+
+    The price at which $x$ jackets are sold is
+    $$\frac{R(x)}{x} = {{A}} - {{h}}x.$$
+
+    **(a)** For $x = {{n}}$, the price is ${{A}} - {{h}} \times {{n}} = {{P}}$ dollars.
+
+    **(b)** The revenue goes up while $R'(x) > 0$ and goes down after that. So it is greatest when ${{A}} - {{r}}x = 0$, which gives $x = {{X}}$. The price is then ${{A}} - {{h}} \times {{X}} = {{Q}}$ dollars.
+  verify: |
+    def answers(A, r, n, **rest):
+        x, s = symbols("x s", positive=True)
+        R = integrate(A - nsimplify(r)*s, (s, 0, x))
+        best = max(range(1, 1000), key=lambda m: R.subs(x, m))
+        return {"a": R.subs(x, n)/n, "b": R.subs(x, best)/best}
+
+# Rating: sets up an integral whose two ends are both unknown; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.integrals.total-change.when-did-the-leak-begin
+  title: "When Did the Leak Begin?"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  variants:
+    - { m: 6, h: 3, L: 27, T: 4, W: 48 }
+    - { m: 4, h: 2, L: 14, T: 3, W: 18 }
+    - { m: 10, h: 5, L: 25, T: 2, W: 20 }
+    - { m: 8, h: 4, L: 44, T: 5, W: 100 }
+  stem: |
+    A water tank has a crack that is getting wider. When the crack has been leaking for $t$ hours, water is escaping at a rate of ${{m}}t$ liters per hour. Nobody saw the leak begin, but {{L}} liters escaped between noon and 1 pm.
+  parts:
+    - id: a
+      prompt: How many hours before noon did the leak begin?
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: How many liters had already escaped by noon?
+      rating: 1420
+      answer: { type: numeric, key: '{{W}}' }
+  solution: |
+    **(a)** Suppose that the leak began $T$ hours before noon. Then noon is $t = T$ and 1 pm is $t = T + 1$. So
+    $$\int_T^{T+1} {{m}}t\,dt = \Big[{{h}}t^2\Big]_T^{T+1} = {{h}}(T + 1)^2 - {{h}}T^2 = {{h}}(2T + 1).$$
+
+    This is {{L}}, so $2T + 1 = \dfrac{ {{L}} }{ {{h}} }$ and $T = {{T}}$.
+
+    **(b)** By noon, the amount that had escaped was
+    $$\int_0^{ {{T}} } {{m}}t\,dt = {{h}} \times {{T}}^2 = {{W}} \text{ liters}.$$
+  verify: |
+    def answers(m, L, **rest):
+        t, T = symbols("t T", positive=True)
+        s = solve(integrate(m*t, (t, T, T + 1)) - L, T)
+        assert len(s) == 1
+        return {"a": s[0], "b": integrate(m*t, (t, 0, s[0]))}
+
+# Rating: sees the area as growing by thin rings, so the rate is a circumference times a density; nearest anchor: ∫ 1/(1 + cos x) dx and other setups to be seen (1560 to 1580).
+- id: meth.integrals.total-change.people-around-a-town-center
+  title: "How Many People Live Near the Town Center?"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1590
+  responseSkills: { calculation: 1520, reasoning: 1580, clarity: 1540 }
+  variants:
+    - { A: 6000, B: 800, R: 3, C: 3000, D: '\frac{800}{3}', u: 27000, w: 7200, d: 19800, k: 39600 }
+    - { A: 5000, B: 600, R: 5, C: 2500, D: '200', u: 62500, w: 25000, d: 37500, k: 75000 }
+    - { A: 4000, B: 600, R: 4, C: 2000, D: '200', u: 32000, w: 12800, d: 19200, k: 38400 }
+    - { A: 4500, B: 300, R: 6, C: 2250, D: '100', u: 81000, w: 21600, d: 59400, k: 118800 }
+  stem: |
+    A town spreads out evenly in every direction from its center. At a distance of $r$ km from the center, there are $D(r) = {{A}} - {{B}}r$ people per square kilometer, for $0 \le r \le {{R}}$.
+
+    Let $N(r)$ be the number of people who live within $r$ km of the center.
+  parts:
+    - id: a
+      prompt: Explain why $N'(r) = 2\pi r\,D(r)$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: ring, description: "Says that when r goes up by a small amount h, the people added live in a thin ring", points: 1, dimension: reasoning }
+          - { id: area, description: "Finds the area of the ring, exactly or approximately (e.g. about 2πrh, its length times its width)", points: 1, dimension: reasoning }
+          - { id: rate, description: "Multiplies by D(r), divides by h, and lets h get closer to 0", points: 1, dimension: clarity }
+    - id: b
+      prompt: How many people live within {{R}} km of the center? Give an exact answer in terms of $\pi$.
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}\pi', form: [exact] }
+  solution: |
+    **(a)** When the distance grows from $r$ to $r + h$, where $h$ is small, the extra people live in a thin ring around the circle of radius $r$. The area of the ring is
+    $$\pi(r + h)^2 - \pi r^2 = 2\pi rh + \pi h^2.$$
+
+    Everyone in the ring is about $r$ km from the center, so there are about $D(r)$ people per square kilometer in it. So
+    $$N(r + h) - N(r) \approx (2\pi rh + \pi h^2)D(r), \qquad \frac{N(r + h) - N(r)}{h} \approx (2\pi r + \pi h)D(r).$$
+
+    As $h \to 0$, the approximation gets better and better, the left side approaches $N'(r)$, and the right side approaches $2\pi r\,D(r)$. So $N'(r) = 2\pi r\,D(r)$.
+
+    The factor $2\pi r$ is the circumference: a ring that is farther out is longer, so it holds more people.
+
+    **(b)** No one lives within 0 km of the center, so $N(0) = 0$. The number of people is the total change in $N$:
+    $$\int_0^{ {{R}} } 2\pi r({{A}} - {{B}}r)\,dr = 2\pi\int_0^{ {{R}} } \left({{A}}r - {{B}}r^2\right)dr = 2\pi\left[{{C}}r^2 - {{D}}r^3\right]_0^{ {{R}} }.$$
+
+    This is $2\pi({{u}} - {{w}}) = 2\pi \times {{d}} = {{k}}\pi$ people.
+  verify: |
+    def answers(A, B, R, **rest):
+        # add up n rings exactly, each with the density at its outer edge, and let n grow
+        n, i = symbols("n i", positive=True, integer=True)
+        ring = pi*((i*R/n)**2 - ((i - 1)*R/n)**2)*(A - B*i*R/n)
+        return {"b": limit(expand(summation(expand(ring), (i, 1, n))), n, oo)}
+
+# Rating: sees that at the cheapest split the next item costs the same at both factories; nearest anchor: derangements of 5 and other setups to be seen (1580 to 1600).
+- id: meth.integrals.total-change.one-order-two-factories
+  title: "One Order Shared by Two Factories"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { a: 10, p: '0.2', b: 16, q: '0.1', N: 150, c: 31, s: '0.3', x: 70, h: '0.15', z: 80, S: 960 }
+    - { a: 20, p: '0.3', b: 30, q: '0.2', N: 100, c: 50, s: '0.5', x: 60, h: '0.25', z: 40, S: 400 }
+    - { a: 8, p: '0.1', b: 14, q: '0.1', N: 100, c: 24, s: '0.2', x: 80, h: '0.1', z: 20, S: 40 }
+    - { a: 12, p: '0.4', b: 18, q: '0.2', N: 120, c: 42, s: '0.6', x: 50, h: '0.3', z: 70, S: 1470 }
+  stem: |
+    A company has two factories. When factory A has made $x$ chairs in a day, its marginal cost is ${{a}} + {{p}}x$ dollars per chair. When factory B has made $y$ chairs in a day, its marginal cost is ${{b}} + {{q}}y$ dollars per chair. Their fixed costs are the same however many chairs they make.
+
+    The company needs {{N}} chairs in one day, and wants the total cost to be as low as possible.
+  parts:
+    - id: a
+      prompt: How many of the chairs should factory A make?
+      rating: 1570
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: How much less does this cost than making all {{N}} chairs at factory A, in dollars?
+      rating: 1580
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    **(a)** Suppose that factory A makes $x$ chairs, so factory B makes ${{N}} - x$. If the marginal cost is higher at one factory than at the other, moving a chair from the first to the second saves money. So at the cheapest split the marginal costs are equal:
+    $${{a}} + {{p}}x = {{b}} + {{q}}({{N}} - x) = {{c}} - {{q}}x, \qquad {{s}}x = {{c}} - {{a}}, \qquad x = {{x}}.$$
+
+    If A makes fewer than {{x}}, its marginal cost is lower than B's, so A should make more. If A makes more than {{x}}, its marginal cost is higher, so A should make fewer. So {{x}} is the best number.
+
+    **(b)** Start with all the chairs at A, and move them to B until A makes {{x}}. When A makes $x$ chairs, the saving from moving one more is the difference between the marginal costs, which is
+    $$({{a}} + {{p}}x) - ({{c}} - {{q}}x) = {{s}}x - ({{c}} - {{a}}) = {{s}}(x - {{x}}).$$
+
+    The total saving adds this from $x = {{x}}$ to $x = {{N}}$:
+    $$\int_{ {{x}} }^{ {{N}} } {{s}}(x - {{x}})\,dx = \Big[{{h}}(x - {{x}})^2\Big]_{ {{x}} }^{ {{N}} } = {{h}} \times {{z}}^2 = {{S}} \text{ dollars}.$$
+  verify: |
+    def answers(a, p, b, q, N, **rest):
+        s = symbols("s")
+        x = symbols("x")
+        p, q = nsimplify(p), nsimplify(q)
+        cost = expand(integrate(a + p*s, (s, 0, x)) + integrate(b + q*s, (s, 0, N - x)))
+        best = min(range(N + 1), key=lambda m: cost.subs(x, m))
+        return {"a": best, "b": cost.subs(x, N) - cost.subs(x, best)}
+
+# Rating: sees that the leftover half hour is part of a whole hour, which limits it from both sides; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.total-change.ten-liters-in-every-hour
+  title: "Exactly 10 Liters in Every Hour"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1710
+  responseSkills: { calculation: 1450, reasoning: 1700, proof: 1700 }
+  stem: |
+    Water drips into a bucket at a rate of $r(t)$ liters per hour, where $r(t) \ge 0$ and $t$ is the time in hours. The rate may change all the time. But in *every* period of exactly 1 hour, whenever it starts, exactly 10 liters go in.
+  parts:
+    - id: a
+      prompt: How many liters go in during a period of exactly 3 hours?
+      rating: 1200
+      answer: { type: numeric, key: '30' }
+    - id: b
+      prompt: A student says that exactly 25 liters must go in during any period of $2\frac{1}{2}$ hours. Prove that the amount is always from 20 to 30 liters.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the period into two whole hours, with 20 liters, and a half hour", points: 1, dimension: reasoning }
+          - { id: lower, description: "Shows that the half hour adds at least 0, because r(t) ≥ 0", points: 1, dimension: reasoning }
+          - { id: upper, description: "Shows that the half hour adds at most 10, because it is part of a whole hour (or because 2½ hours is part of 3 hours)", points: 1, dimension: proof }
+    - id: c
+      prompt: Show that $r(t) = 10 + 10\sin(2\pi t)$ meets the conditions, and that with this rate the student is wrong about the period from $t = 0$ to $t = 2\frac{1}{2}$.
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: positive, description: "Shows that r(t) is never negative", points: 1, dimension: reasoning }
+          - { id: hour, description: "Shows that the integral of r(t) from any time a to a + 1 is 10", points: 2, dimension: proof }
+          - { id: value, description: "Finds the amount for the 2½ hours, 25 + 10/π liters, and says that it isn't 25", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Three hours are three periods of 1 hour, one after another. So $3 \times 10 = 30$ liters go in.
+
+    **(b)** Split the period into two whole hours and then a half hour. The two whole hours give exactly 20 liters. Let $H$ liters go in during the half hour, so the total is $20 + H$.
+
+    The rate is never negative, so $H \ge 0$.
+
+    The half hour is the first half of a whole hour. In that whole hour exactly 10 liters go in. The second half of it adds at least 0, so the first half can't have more than 10. So $H \le 10$.
+
+    So the total is from 20 to 30 liters. Nothing makes the two halves of an hour equal, so it doesn't have to be 25.
+
+    **(c)** Since $\sin(2\pi t) \ge -1$, the rate is at least $10 - 10 = 0$.
+
+    For a period of 1 hour that starts at any time $a$,
+    $$\int_a^{a+1} \left(10 + 10\sin(2\pi t)\right)dt = \left[10t - \frac{5}{\pi}\cos(2\pi t)\right]_a^{a+1} = 10 - \frac{5}{\pi}\left(\cos(2\pi a + 2\pi) - \cos(2\pi a)\right).$$
+
+    The cosine repeats every $2\pi$, so the last bracket is 0, and exactly 10 liters go in. The conditions are met.
+
+    From $t = 0$ to $t = \dfrac{5}{2}$, the amount is
+    $$\left[10t - \frac{5}{\pi}\cos(2\pi t)\right]_0^{\frac{5}{2}} = 25 - \frac{5}{\pi}\left(\cos 5\pi - \cos 0\right) = 25 - \frac{5}{\pi}(-1 - 1) = 25 + \frac{10}{\pi} \approx 28.2.$$
+
+    This isn't 25 liters, so the student is wrong.
+  verify: |
+    def answers():
+        t, a = symbols("t a", real=True)
+        r = 10 + 10*sin(2*pi*t)
+        assert simplify(integrate(r, (t, a, a + 1)) - 10) == 0
+        assert simplify(integrate(r, (t, 0, Rational(5, 2))) - 25 - 10/pi) == 0
+        return {"a": integrate(r, (t, 0, 3))}
