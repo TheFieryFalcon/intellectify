@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 08:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -17,6 +17,9 @@ Claim: 2026-12-24 08:40
 | `chem.materials.ionic-bonding` | 2026-12-24 07:43 | 17 and the tutorial | 2: the right option was always B in `what-the-bond-is`, so its variants now have different orders (its distractor also said "oxide atoms", now "oxygen atoms"); `four-sodium-halides` rated 1460 for the argument of the tutorial's Example 3, now 1390 (Tier 2) |
 | `chem.materials.metallic-bonding` | 2026-12-24 07:43 | 16 and the tutorial | 1: `sodium-and-aluminum` rated 1470 for the tutorial's Example 3 with one more step, now 1390 (Tier 2) |
 | `chem.materials.covalent-molecular` | 2026-12-24 07:43 | 16 and the tutorial | 0 |
+| `chem.materials.covalent-networks` | 2026-12-24 08:42 | 16 and the tutorial | 0 |
+| `chem.materials.bonding-properties` | 2026-12-24 08:42 | 25 and the tutorial | 1: `two-chlorides` rated 1430 for the tutorial's Example 2 with other substances, now 1390 (Tier 2) |
+| `chem.materials.percentage-composition` | 2026-12-24 08:42 | 13 and the tutorial | 1: `ore-for-a-target` asks for the appropriate number of significant figures, but one variant gave a mass of 250 kg, which could have 2 or 3, now 245 kg |
 
 ## Needs the Owner
 
@@ -25,3 +28,6 @@ Claim: 2026-12-24 08:40
 - The 4 skills logged later on 2026-12-24 (isotopes to nanomaterials) were checked in the same way: answers from the stems for every variant, with written ones in outline, noted before the solutions were opened, and facts checked from memory. The same decision covers them.
 - `chem.atoms.relative-atomic-mass`: none of its calculated questions asks for the appropriate number of significant figures (`workOutSigFigs`), although `docs/science-questions.md` wants about 1 in 10 across Chemistry. Decide whether each skill needs one.
 - The 4 skills logged after those (ionic formulas to covalent molecular substances) were checked in the same way: short answers and key points noted from the stems before the solutions were opened, not full working, and facts checked from memory. The same decision covers them.
+- `chem.materials.percentage-composition` (`water-in-the-crystals`, 1580): it finds x from a percentage of water in a few routine steps, but `crucible-data` in `chem.reactions.mass-stoichiometry`, which finds x from measured masses, is rated 1520. So it may be Tier 3 (about 1500). Decide the rating.
+- `chem.materials.percentage-composition` (`nitrogen-for-the-money`, 1450) and `chem.reactions.mole` (`cheapest-magnesium`, 1480): both compare two solids by the cost of one element in them. Decide whether to keep both.
+- The 3 skills logged last on 2026-12-24 (covalent networks to percentage composition) were checked in the same way: calculated answers from the stems for every variant, with a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision covers them.
