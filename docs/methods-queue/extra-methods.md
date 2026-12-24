@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 11:11
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -62,6 +62,16 @@ Claim: 2026-12-24 11:11
 | `meth.sequences.geometric` | 2026-12-24 09:14 | `new-sequences-from-old`, `first-term-far-below-zero`, `notes-on-a-piano`, `paper-cut-in-half`, `faster-kind-takes-over` |
 | `meth.sequences.geometric-series` | 2026-12-24 09:14 | `ahead-today-ahead-in-total`, `tree-of-pipes`, `odd-places-and-even-places`, `larger-than-all-before`, `product-that-becomes-a-sum` |
 | `meth.sequences.growth` | 2026-12-24 09:14 | `count-in-the-missing-year`, `two-ways-to-lose-value`, `when-prices-rise-too`, `buying-a-car-that-is-not-new`, `money-that-lasts-forever` |
+| `meth.logarithms.log-models` | 2026-12-24 11:13 | `each-loss-takes-longer`, `room-temperature-not-given`, `two-clocks-in-one-rock`, `slow-but-never-finished`, `sharing-the-hours` |
+| `meth.further-differentiation.second-derivative` | 2026-12-24 11:13 | `square-inside-a-function`, `closing-in-fastest`, `same-time-slowing-down`, `three-photographs`, `only-one-polynomial` |
+| `meth.integrals.total-change` | 2026-12-24 11:13 | `two-equal-masses`, `income-covers-the-cost`, `level-with-each-other-again`, `enough-to-start-with`, `less-than-its-share` |
+| `meth.differentiation.tangents` | 2026-12-24 11:13 | `one-point-on-every-tangent`, `straight-on-to-the-ground`, `gap-from-a-tangent`, `closest-point-to-a-line`, `square-roots-from-tangents` |
+| `meth.probability.conditional` | 2026-12-24 11:13 | `lamps-still-working`, `choosing-a-child-not-a-family`, `a-card-is-missing`, `one-goal-suggests-another`, `better-to-go-first` |
+| `meth.functions.quadratic-equations` | 2026-12-24 11:13 | `how-many-corners`, `sums-for-a-given-product`, `tiny-change-in-the-constant`, `signs-of-both-solutions`, `four-numbers-in-a-row` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 11:13 | `one-more-degree`, `image-in-a-lens`, `crank-and-piston`, `a-pattern-after-four`, `cap-on-growth` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 11:13 | `exactly-two-intercepts`, `only-one-flat-point`, `greatest-fall-in-two-hours`, `what-a-squared-factor-tells-you`, `level-line-through-the-maximum` |
+| `meth.trigonometry.equations` | 2026-12-24 11:13 | `two-shifted-waves-added`, `when-two-tangents-agree`, `calculator-in-the-wrong-mode`, `evenly-spread-solutions`, `solutions-that-close-up` |
+| `meth.logarithms.log-scales` | 2026-12-24 11:13 | `bars-on-a-logarithmic-axis`, `watering-down`, `rounded-magnitudes`, `quiet-most-of-the-time`, `one-outweighs-all-the-others` |
 
 ## Full
 
@@ -79,3 +89,7 @@ None yet.
 - `meth.logarithms.ln-calculus.area-that-stops-at-ln-two`: it integrates 1/(x(x + 1)) with the split into two fractions given in the stem. Partial fractions is a Specialist technique. Decide whether to keep it.
 - `meth.logarithms.ln-calculus.antiderivative-of-one-over-cosine`: it finds the integral of 1/cos x by differentiating a given logarithm. The syllabus doesn't name this integral. Decide whether to keep it.
 - CI gap: if the content build fails, SymPy doesn't run, and the next push checks only the files that push changes. So a green run can leave question files from the failed push unchecked. This run changed those files again to get them checked. Decide whether the check should start from the last green commit.
+- `meth.differentiation.tangents.square-roots-from-tangents`: it finds square roots by following a tangent to the x-axis (Newton's method, not named). The syllabus doesn't list this use of tangents. Decide whether to keep it.
+- `meth.further-differentiation.combined-rules.cap-on-growth`: it turns the inequality P′(t) ≤ 0.05P(t) into a limit on P(t), with the function to differentiate given in the stem. Decide whether to keep it.
+- `meth.trigonometry.equations.two-angles-one-target`: the CI gap above had hidden a key that was wrong in its 8th digit. The answer to 1 decimal place was right, and the key is now fixed.
+- Lane order: this lane comes before `extra-specialist.md` and has no end, so a run reaches Specialist only while another run holds this lane. Specialist has no extra questions yet, and the queue ends on 2026-12-28. Decide whether Specialist should go first.
