@@ -2538,3 +2538,267 @@
     Now choose any positive number $M$. Whenever $x > \dfrac{M}{c}$, we have $f(x) \ge cx > M$. So $f(x)$ becomes greater than any number you choose.
 
     This works for every $n$. Even $x^{1000}$ is tiny compared with $e^x$ once $x$ is large enough.
+
+# Rating: compares the two ends of an interval as a constant changes; nearest anchor: a typical exam question near 1480.
+- id: meth.further-differentiation.optimization.when-both-ends-tie
+  title: "When Both Ends Tie"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { a: 1, b: 4, k: 4, r: 2, m: 4, e: 5, d: 1, K: 9, g: '10', h: '6.25', q: '=', ka: 4, kb: 1 }
+    - { a: 1, b: 9, k: 9, r: 3, m: 6, e: 10, d: 4, K: 16, g: '17', h: '10.78', q: '\approx', ka: 9, kb: 1 }
+    - { a: 2, b: 8, k: 16, r: 4, m: 8, e: 10, d: 2, K: 20, g: '12', h: '10.5', q: '=', ka: 8, kb: 2 }
+    - { a: 4, b: 9, k: 36, r: 6, m: 12, e: 13, d: 1, K: 64, g: '20', h: '16.11', q: '\approx', ka: 9, kb: 4 }
+  stem: |
+    Let $f(x) = x + \dfrac{k}{x}$ for ${{a}} \le x \le {{b}}$, where $k$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $k$ does $f(x)$ have the same value at both ends of the interval?
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        For this value of $k$, how much larger is the greatest value of $f(x)$ than the least value?
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: |
+        Now let $k = {{K}}$. Find the greatest value of $f(x)$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** Set $f({{a}}) = f({{b}})$:
+    $${{a}} + \frac{k}{ {{a}} } = {{b}} + \frac{k}{ {{b}} }.$$
+    Multiply by ${{a}} \times {{b}} = {{k}}$ and collect the terms in $k$: ${{ka}}k - {{kb}}k = {{k}} \times {{b}} - {{k}} \times {{a}}$. Both sides have the factor ${{b}} - {{a}}$, so $k = {{k}}$.
+
+    **(b)** $f'(x) = 1 - \dfrac{ {{k}} }{x^2}$ is 0 at $x = {{r}}$, and $f''(x) = \dfrac{2 \times {{k}} }{x^3} > 0$. So the graph is concave up on the whole interval, and the least value is
+    $$f({{r}}) = {{r}} + \frac{ {{k}} }{ {{r}} } = {{m}}.$$
+    The greatest value is at an endpoint. Both ends give ${{a}} + {{b}} = {{e}}$. The difference is ${{e}} - {{m}} = {{d}}$.
+
+    **(c)** The graph is still concave up, because $f''(x) = \dfrac{2k}{x^3} > 0$. So the greatest value is at one of the ends:
+    $$f({{a}}) = {{a}} + \frac{ {{K}} }{ {{a}} } = {{g}}, \qquad f({{b}}) = {{b}} + \frac{ {{K}} }{ {{b}} } {{q}} {{h}}.$$
+    The greatest value is {{g}}.
+  verify: |
+    def answers(a, b, K, **rest):
+        x, c = symbols("x c", positive=True)
+        f = x + c/x
+        tie = solve(f.subs(x, a) - f.subs(x, b), c)[0]
+        g = f.subs(c, tie)
+        vals = [g.subs(x, v) for v in [a, b] + [s for s in solve(diff(g, x), x) if a < s < b]]
+        h = f.subs(c, K)
+        ends = [h.subs(x, v) for v in [a, b] + [s for s in solve(diff(h, x), x) if a < s < b]]
+        return {"a": tie, "b": max(vals) - min(vals), "c": max(ends)}
+
+# Rating: one use of the quotient rule and one check of a maximum; nearest anchor: a typical exam question near 1420.
+- id: meth.further-differentiation.optimization.brightest-lamp-for-a-battery
+  title: "The Brightest Lamp for a Battery"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1430
+  responseSkills: { calculation: 1420, reasoning: 1390 }
+  variants:
+    - { V: 12, r: '3', V2: 144, m: '12', s: '6', s2: '36' }
+    - { V: 6, r: '0.5', V2: 36, m: '18', s: '1', s2: '1' }
+    - { V: 9, r: '1.5', V2: 81, m: '13.5', s: '3', s2: '9' }
+    - { V: 24, r: '8', V2: 576, m: '18', s: '16', s2: '256' }
+  stem: |
+    A battery is connected to a lamp. A lamp with a resistance of $R$ ohms uses a power of
+    $$P = \frac{ {{V2}}R}{(R + {{r}})^2} \text{ watts}, \qquad R > 0.$$
+    Lamps with any resistance are available. More power makes a brighter lamp.
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $R$ that gives the greatest power.
+      marks: 3
+      rating: 1430
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        Find the greatest power, in watts.
+      rating: 1390
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Use the quotient rule, then take out the factor $R + {{r}}$:
+    $$\frac{dP}{dR} = \frac{ {{V2}}(R + {{r}})^2 - {{V2}}R \times 2(R + {{r}})}{(R + {{r}})^4} = \frac{ {{V2}}(R + {{r}} - 2R)}{(R + {{r}})^3} = \frac{ {{V2}}({{r}} - R)}{(R + {{r}})^3}.$$
+
+    For $R > 0$ the bottom is positive. So the derivative is 0 only at $R = {{r}}$. It is positive for smaller $R$ and negative for larger $R$, so this gives the greatest power.
+
+    **(b)** At $R = {{r}}$,
+    $$P = \frac{ {{V2}} \times {{r}} }{({{r}} + {{r}})^2} = \frac{ {{V2}} \times {{r}} }{ {{s2}} } = {{m}} \text{ watts}.$$
+  verify: |
+    def answers(V, r, **rest):
+        R = symbols("R", positive=True)
+        r = Rational(str(r))
+        P = V**2*R/(R + r)**2
+        c = solve(diff(P, R), R)
+        assert len(c) == 1 and simplify(diff(P, R, 2).subs(R, c[0])) < 0
+        return {"a": c[0], "b": P.subs(R, c[0])}
+
+# Rating: links the product rule at a maximum with percentage changes; nearest anchor: Specialist questions near 1590.
+- id: meth.further-differentiation.optimization.one-percent-at-the-best-price
+  title: "One Percent at the Best Price"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.further-differentiation.increments] }
+  subsection: "Costs, profits and rates"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1600, synthesis: 1580 }
+  stem: |
+    At a price of $p$ dollars, a theater sells $q(p)$ tickets. The function $q$ is positive and can be differentiated, with $q'(p) < 0$. The income from the tickets is $R(p) = p\,q(p)$ dollars. Suppose that $R$ has its greatest value at the price $p = m$, where $m > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{m\,q'(m)}{q(m)} = -1$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates the income with the product rule and sets the derivative equal to 0 at p = m", points: 1, dimension: reasoning }
+          - { id: rearrange, description: "Rearranges to the result, dividing by q(m), which isn't 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        At the best price, the theater raises the price by 1%. Use the increments formula to prove that the number of tickets sold falls by about 1%, whatever the function $q$ is.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: increments, description: "Uses δq ≈ q′(m) δp with δp = 0.01m", points: 1, dimension: reasoning }
+          - { id: percent, description: "Divides by q(m) and uses part (a) to get about −0.01, a fall of 1%", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Another theater finds that raising its present price by 1% would make ticket sales fall by about 3%. Should it raise or lower its price to increase its income? Use $R'(p)$ to explain.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: sign, description: "Shows that R′(p) is negative at the present price (e.g. p q′(p)/q(p) is about −3, so R′(p) = q(p)(1 + p q′(p)/q(p)) is about −2q(p))", points: 1, dimension: reasoning }
+          - { id: advice, description: "Concludes that the income goes up when the price goes down, so the theater should lower its price", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** By the product rule, $R'(p) = q(p) + p\,q'(p)$. $R$ is greatest at $p = m$, so $R'(m) = 0$:
+    $$q(m) + m\,q'(m) = 0, \qquad m\,q'(m) = -q(m).$$
+    $q(m)$ is positive, so we can divide by it: $\dfrac{m\,q'(m)}{q(m)} = -1$.
+
+    **(b)** The change in price is $\delta p = 0.01m$. By the increments formula, the change in the number of tickets is
+    $$\delta q \approx q'(m)\,\delta p = 0.01m\,q'(m).$$
+    As a fraction of the number sold, this is
+    $$\frac{\delta q}{q(m)} \approx 0.01 \times \frac{m\,q'(m)}{q(m)} = 0.01 \times (-1) = -0.01.$$
+    So the number of tickets falls by about 1%.
+
+    **(c)** At the present price $p$, the same steps give
+    $$\frac{\delta q}{q(p)} \approx 0.01 \times \frac{p\,q'(p)}{q(p)} = -0.03, \qquad \text{so} \qquad \frac{p\,q'(p)}{q(p)} \approx -3.$$
+    Then
+    $$R'(p) = q(p)\left(1 + \frac{p\,q'(p)}{q(p)}\right) \approx -2q(p) < 0.$$
+    The income is decreasing as the price goes up, so the theater should *lower* its price.
+
+# Rating: sets up an area in terms of one angle, then solves a trigonometric condition by graph; nearest anchor: Specialist questions near 1600.
+- id: meth.further-differentiation.optimization.bending-a-strip-into-a-gutter
+  title: "Bending a Strip Into a Gutter"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.trigonometry.radians] }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1610
+  requiresCalculator: true
+  responseSkills: { calculation: 1580, reasoning: 1600, synthesis: 1590 }
+  variants:
+    - { w: 20, h: 200, k: '\frac{200}{\pi}', kr: '63.66' }
+    - { w: 30, h: 450, k: '\frac{450}{\pi}', kr: '143.24' }
+    - { w: 12, h: 72, k: '\frac{72}{\pi}', kr: '22.92' }
+    - { w: 40, h: 800, k: '\frac{800}{\pi}', kr: '254.65' }
+  stem: |
+    A long strip of metal is {{w}} cm wide. It is bent to make a gutter for rainwater. The cross-section of the gutter is an arc of a circle, {{w}} cm long, that makes an angle of $\theta$ radians at the center of the circle, where $0 < \theta < 2\pi$. The area of the cross-section, $A$ cm², is the area between the arc and the straight line that joins its ends.
+  parts:
+    - id: a
+      prompt: |
+        Find $A$ in terms of $\theta$. $A =$
+      marks: 2
+      rating: 1540
+      answer: { type: expression, key: '\frac{ {{h}}(\theta - \sin\theta)}{\theta^2}', vars: { theta: { domain: [0.5, 6] } } }
+    - id: b
+      prompt: |
+        The value of $\theta$ that makes $A$ greatest is a simple multiple of $\pi$. Find it exactly.
+      marks: 3
+      rating: 1610
+      answer: { type: numeric, key: '\pi', form: [exact] }
+    - id: c
+      prompt: |
+        Find the exact greatest area, in cm².
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Let the radius be $r$ cm. The arc has length $r\theta = {{w}}$, so $r = \dfrac{ {{w}} }{\theta}$. The cross-section is a segment of the circle, with area
+    $$A = \frac{1}{2}r^2(\theta - \sin\theta) = \frac{ {{h}}(\theta - \sin\theta)}{\theta^2}.$$
+
+    (If $\theta > \pi$, then $\sin\theta$ is negative, and the same formula adds the triangle to the sector.)
+
+    **(b)** Use the quotient rule, and divide the top and bottom by $\theta$:
+    $$\frac{dA}{d\theta} = {{h}} \times \frac{(1 - \cos\theta)\theta^2 - (\theta - \sin\theta) \times 2\theta}{\theta^4} = {{h}} \times \frac{2\sin\theta - \theta(1 + \cos\theta)}{\theta^3}.$$
+
+    So we need $2\sin\theta = \theta(1 + \cos\theta)$. At $\theta = \pi$ both sides are 0, because $\sin\pi = 0$ and $1 + \cos\pi = 0$. A graph of $y = 2\sin\theta - \theta(1 + \cos\theta)$ shows that this is the only solution with $0 < \theta < 2\pi$. The graph is above the axis before $\pi$ and below it after $\pi$, so $A$ is greatest at $\theta = \pi$. The best gutter is exactly half of a circle.
+
+    **(c)** At $\theta = \pi$,
+    $$A = \frac{ {{h}}(\pi - 0)}{\pi^2} = {{k}} \approx {{kr}} \text{ cm}^2.$$
+  verify: |
+    def answers(w, **rest):
+        t = symbols("theta", positive=True)
+        r = w/t
+        A = r**2*t/2 - r**2*sin(t)/2
+        assert simplify(diff(A, t).subs(t, pi)) == 0
+        f = lambdify(t, A)
+        best = float(A.subs(t, pi))
+        assert all(f(2*3.14159265358979*i/2000) <= best + 1e-9 for i in range(1, 2000))
+        return {"a": A, "b": pi, "c": simplify(A.subs(t, pi))}
+
+# Rating: links two lengths by Pythagoras before a standard maximum; nearest anchor: a typical exam question near 1490.
+- id: meth.further-differentiation.optimization.drum-cut-from-a-ball
+  title: "A Drum Cut From a Ball"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Shapes, areas and volumes"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1490 }
+  variants:
+    - { R: 3, R2: 9, h: '2\sqrt{3}', x: '\sqrt{3}', x2: 3, v: '12\sqrt{3}\pi', B: 36, t: 6 }
+    - { R: 6, R2: 36, h: '4\sqrt{3}', x: '2\sqrt{3}', x2: 12, v: '96\sqrt{3}\pi', B: 288, t: 24 }
+    - { R: 9, R2: 81, h: '6\sqrt{3}', x: '3\sqrt{3}', x2: 27, v: '324\sqrt{3}\pi', B: 972, t: 54 }
+    - { R: 12, R2: 144, h: '8\sqrt{3}', x: '4\sqrt{3}', x2: 48, v: '768\sqrt{3}\pi', B: 2304, t: 96 }
+  stem: |
+    A solid cylinder is cut from a wooden ball of radius {{R}} cm. The edges of both circular ends of the cylinder are on the surface of the ball. (The volume of a ball of radius $R$ is $\frac{4}{3}\pi R^3$.)
+  parts:
+    - id: a
+      prompt: |
+        Find the exact height of the cylinder with the greatest volume, in centimeters.
+      marks: 4
+      rating: 1500
+      answer: { type: numeric, key: '{{h}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the greatest volume, exactly, in cm³.
+      rating: 1460
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        What fraction of the ball does this cylinder use? Give the exact value.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{\sqrt{3} }{3}', form: [exact] }
+  solution: |
+    **(a)** Let the ends of the cylinder be $x$ cm above and below the center of the ball, and let its radius be $r$ cm. A line from the center of the ball to the edge of an end is {{R}} cm long, so by Pythagoras $r^2 = {{R2}} - x^2$. The height is $2x$, so
+    $$V = \pi r^2 \times 2x = 2\pi({{R2}}x - x^3), \qquad 0 < x < {{R}}.$$
+
+    Then $\dfrac{dV}{dx} = 2\pi({{R2}} - 3x^2)$, which is 0 when $x^2 = {{x2}}$, so $x = {{x}}$. Also $\dfrac{d^2V}{dx^2} = -12\pi x < 0$, so this gives the greatest volume. The height is $2x = {{h}}$ cm.
+
+    **(b)** $r^2 = {{R2}} - {{x2}} = {{t}}$, so $V = \pi \times {{t}} \times {{h}} = {{v}}$ cm³.
+
+    **(c)** The volume of the ball is $\dfrac{4}{3}\pi \times {{R}}^3 = {{B}}\pi$ cm³. The fraction is
+    $$\frac{ {{v}} }{ {{B}}\pi} = \frac{\sqrt{3} }{3},$$
+    about 58%.
+  verify: |
+    def answers(R, **rest):
+        # C is the cosine of the angle at the center between the axis and the edge of one end
+        V = lambda C: 2*pi*R**3*C*(1 - C**2)
+        x = symbols("x", positive=True)
+        best = [s for s in solve(diff(V(x), x), x) if 0 < s < 1]
+        assert best == [simplify(sqrt(3)/3)]
+        v = V(best[0])
+        return {"a": 2*R*best[0], "b": simplify(v), "c": simplify(v/(4*pi*R**3/3))}

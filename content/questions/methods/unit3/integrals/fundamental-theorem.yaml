@@ -2173,3 +2173,271 @@
     Again $H(0) = 0$, and $H(1) = \dfrac{1}{2} - \dfrac{k}{3}$. For the same proof to work, $H(1)$ must be 0, so $k = \dfrac{3}{2}$. Then $f(c) = \dfrac{3}{2}c^2$ for some $c$ between 0 and 1.
 
     In general, two graphs with no breaks must meet between 0 and 1 if their integrals from 0 to 1 are equal.
+
+# Rating: reverses the chain rule twice with an unknown function; nearest anchor: a typical exam question near 1460.
+- id: meth.integrals.fundamental-theorem.the-table-knows-the-answer
+  title: "The Table Knows the Answer"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1470
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { p: 5, q: 11, r: 8, k: 2, m: 3, a: '3', b: '\frac{3}{2}', d: 6, e: 3 }
+    - { p: 4, q: -5, r: 10, k: 3, m: 2, a: '-3', b: '3', d: -9, e: 6 }
+    - { p: -3, q: 9, r: 2, k: 6, m: 1, a: '2', b: '\frac{5}{2}', d: 12, e: 5 }
+    - { p: 7, q: 1, r: -4, k: 2, m: 3, a: '-3', b: '-\frac{11}{2}', d: -6, e: -11 }
+  stem: |
+    The table gives all that is known about a function $f$. Its derivative $f'$ exists for every $x$, and the graph of $f'$ has no breaks.
+
+    | $x$ | 1 | 7 | 9 |
+    |---|---|---|---|
+    | $f(x)$ | ${{p}}$ | ${{q}}$ | ${{r}}$ |
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_0^{ {{m}} } f'({{k}}x + 1)\,dx$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_1^3 xf'(x^2)\,dx$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** By the chain rule, the derivative of $f({{k}}x + 1)$ is ${{k}}f'({{k}}x + 1)$. So an antiderivative of $f'({{k}}x + 1)$ is $\dfrac{1}{ {{k}} }f({{k}}x + 1)$:
+    $$\int_0^{ {{m}} } f'({{k}}x + 1)\,dx = \frac{1}{ {{k}} }\Big[f({{k}}x + 1)\Big]_0^{ {{m}} } = \frac{f(7) - f(1)}{ {{k}} } = \frac{ {{d}} }{ {{k}} } = {{a}}.$$
+
+    **(b)** The derivative of $f(x^2)$ is $2xf'(x^2)$. So
+    $$\int_1^3 xf'(x^2)\,dx = \frac{1}{2}\Big[f(x^2)\Big]_1^3 = \frac{f(9) - f(1)}{2} = \frac{ {{e}} }{2} = {{b}}.$$
+  verify: |
+    def answers(p, q, r, k, m, **rest):
+        x = symbols("x")
+        # Two different functions that fit the table must give the same integrals
+        base = interpolate([(1, p), (7, q), (9, r)], x)
+        out = []
+        for f in (base, base + (x - 1)*(x - 7)*(x - 9)):
+            d = diff(f, x)
+            out.append((integrate(expand(d.subs(x, k*x + 1)), (x, 0, m)), integrate(expand(x*d.subs(x, x**2)), (x, 1, 3))))
+        assert out[0] == out[1]
+        return {"a": out[0][0], "b": out[0][1]}
+
+# Rating: tests the sign of the integrand on both sides of each stationary point; nearest anchor: a typical exam question near 1450.
+- id: meth.integrals.fundamental-theorem.stationary-but-not-turning
+  title: "Stationary but Not Turning"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { b: 3, k: '-\frac{27}{4}', u: '\frac{81}{4}', v: '27' }
+    - { b: 2, k: '-\frac{4}{3}', u: '4', v: '\frac{16}{3}' }
+    - { b: 4, k: '-\frac{64}{3}', u: '64', v: '\frac{256}{3}' }
+    - { b: 6, k: '-108', u: '324', v: '432' }
+  stem: |
+    Let $F(x) = \displaystyle\int_0^x t^2(t - {{b}})\,dt$ for every real $x$.
+  parts:
+    - id: a
+      prompt: |
+        Find both values of $x$ at which the graph of $y = F(x)$ has a stationary point.
+      rating: 1370
+      answer: { type: set, key: ['0', '{{b}}'] }
+    - id: b
+      prompt: |
+        What kind of stationary point is at the *smaller* of these values?
+      rating: 1440
+      options:
+        - { id: a, text: 'A local maximum' }
+        - { id: b, text: 'A local minimum' }
+        - { id: c, text: 'A horizontal point of inflection' }
+      answer: { type: mcq, key: c }
+    - id: c
+      prompt: |
+        Find the least value of $F(x)$ for all real $x$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** By the fundamental theorem, $F'(x) = x^2(x - {{b}})$. This is 0 at $x = 0$ and at $x = {{b}}$.
+
+    **(b)** Look at the sign of $F'(x)$. The factor $x^2$ is never negative, so the sign comes from $x - {{b}}$. Just before 0 and just after 0, $x - {{b}}$ is negative, so $F$ is decreasing on *both* sides. It has a horizontal point of inflection at $x = 0$, not a turning point.
+
+    **(c)** $F'(x) \le 0$ for $x < {{b}}$ and $F'(x) > 0$ for $x > {{b}}$. So $F$ decreases all the way to $x = {{b}}$ and then increases. The least value is
+    $$F({{b}}) = \int_0^{ {{b}} } (t^3 - {{b}}t^2)\,dt = \left[\frac{t^4}{4} - \frac{ {{b}}t^3}{3}\right]_0^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(b, **rest):
+        t, x = symbols("t x", real=True)
+        F = integrate(expand(t**2*(t - b)), (t, 0, x))
+        s = sorted(solve(diff(F, x), x))
+        e = Rational(1, 100)
+        left, right = F.subs(x, s[0] - e) - F.subs(x, s[0]), F.subs(x, s[0] + e) - F.subs(x, s[0])
+        kind = "a" if left < 0 and right < 0 else "b" if left > 0 and right > 0 else "c"
+        return {"a": s, "b": kind, "c": min(F.subs(x, v) for v in s)}
+
+# Rating: integrates a general polynomial and matches it with three of its values; nearest anchor: Specialist questions near 1580.
+- id: meth.integrals.fundamental-theorem.three-heights-are-enough
+  title: "Three Heights Are Enough"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1570, proof: 1590 }
+  stem: |
+    Let $f(x) = ax^2 + bx + c$ be any quadratic function, and let $h > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$\int_{-h}^h f(x)\,dx = \frac{h}{3}\big(f(-h) + 4f(0) + f(h)\big).$$
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: integral, description: "Evaluates the integral in terms of a, c and h (e.g. 2ah³/3 + 2ch)", points: 1, dimension: calculation }
+          - { id: values, description: "Finds f(−h) + 4f(0) + f(h) in terms of a, c and h (e.g. 2ah² + 6c)", points: 1, dimension: calculation }
+          - { id: match, description: "Shows that the two sides are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the same rule is exact for every cubic function $g(x) = sx^3 + ax^2 + bx + c$ as well.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: left, description: "Shows that the integral of sx³ from −h to h is 0", points: 1, dimension: reasoning }
+          - { id: right, description: "Shows that the term sx³ adds 0 to the right side too, so both sides stay equal", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A cubic function has $g(-2) = 5$, $g(0) = 4$ and $g(2) = 9$. Find $\displaystyle\int_{-2}^2 g(x)\,dx$.
+      rating: 1480
+      answer: { type: numeric, key: '20' }
+  solution: |
+    **(a)** The left side is
+    $$\int_{-h}^h (ax^2 + bx + c)\,dx = \left[\frac{ax^3}{3} + \frac{bx^2}{2} + cx\right]_{-h}^h = \frac{2ah^3}{3} + 2ch.$$
+    The terms with $b$ cancel, because $h^2 = (-h)^2$.
+
+    For the right side,
+    $$f(-h) + 4f(0) + f(h) = (ah^2 - bh + c) + 4c + (ah^2 + bh + c) = 2ah^2 + 6c.$$
+    Multiply by $\dfrac{h}{3}$: this gives $\dfrac{2ah^3}{3} + 2ch$, the same as the left side.
+
+    **(b)** The new term is $sx^3$. On the left, it adds
+    $$\int_{-h}^h sx^3\,dx = \left[\frac{sx^4}{4}\right]_{-h}^h = 0.$$
+    On the right, it adds $\dfrac{h}{3}\left(s(-h)^3 + 4 \times 0 + sh^3\right) = 0$. Both sides stay the same as for the quadratic, so they are still equal.
+
+    **(c)** Use the rule with $h = 2$:
+    $$\int_{-2}^2 g(x)\,dx = \frac{2}{3}(5 + 4 \times 4 + 9) = \frac{2}{3} \times 30 = 20.$$
+
+    Three heights don't fix the cubic, but they fix this integral.
+  verify: |
+    def answers():
+        x, d = symbols("x d")
+        # Every cubic through the three points, one for each d
+        g = interpolate([(-2, 5), (0, 4), (2, 9)], x) + d*x*(x - 2)*(x + 2)
+        I = simplify(integrate(expand(g), (x, -2, 2)))
+        assert I.free_symbols == set()
+        return {"c": I}
+
+# Rating: differentiates an integral with a variable in both limits and reads what a constant means; nearest anchor: Specialist questions near 1600.
+- id: meth.integrals.fundamental-theorem.window-whose-area-never-changes
+  title: "A Window Whose Area Never Changes"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1610
+  responseSkills: { calculation: 1530, reasoning: 1600, proof: 1610 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks for $t > 0$. For $x > 0$, let
+    $$A(x) = \int_x^{2x} f(t)\,dt.$$
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $A(x)$ has the same value for every $x > 0$. Prove that $f(2x) = \dfrac{1}{2}f(x)$ for every $x > 0$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: split, description: "Writes A(x) as a difference of two integrals that start at the same fixed number, or uses an antiderivative of f (e.g. A(x) = G(2x) − G(x))", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates with the chain rule to get A′(x) = 2f(2x) − f(x)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that the derivative of a constant is 0 and deduces the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose also that $f(3) = 20$. Find $f(24)$.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{5}{2}' }
+    - id: c
+      prompt: |
+        Prove that $f(t) = \dfrac{1}{t}$ is a function for which $A(x)$ has the same value for every $x > 0$. (You don't need to find the value.)
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: zero, description: "Shows that 2f(2x) − f(x) = 0 for this function", points: 1, dimension: reasoning }
+          - { id: constant, description: "Concludes that A′(x) = 0 for every x > 0, so A is constant", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $G(x) = \displaystyle\int_1^x f(t)\,dt$. By the fundamental theorem, $G'(x) = f(x)$. Then
+    $$A(x) = G(2x) - G(x).$$
+    By the chain rule,
+    $$A'(x) = 2G'(2x) - G'(x) = 2f(2x) - f(x).$$
+    $A$ is constant, so $A'(x) = 0$ for every $x > 0$. This gives $f(2x) = \dfrac{1}{2}f(x)$.
+
+    **(b)** Double the input three times: $3 \to 6 \to 12 \to 24$. Each time, the value of $f$ is halved:
+    $$f(24) = 20 \times \left(\frac{1}{2}\right)^3 = \frac{5}{2}.$$
+
+    **(c)** For any $f$, $A'(x) = 2f(2x) - f(x)$, from part (a). With $f(t) = \dfrac{1}{t}$,
+    $$A'(x) = 2 \times \frac{1}{2x} - \frac{1}{x} = \frac{1}{x} - \frac{1}{x} = 0.$$
+    A function whose derivative is 0 for every $x > 0$ is constant there, so $A(x)$ has the same value for every $x > 0$.
+  verify: |
+    def answers():
+        v, x = Integer(20), 3
+        while x < 24:
+            x, v = 2*x, v/2
+        assert x == 24
+        return {"b": v}
+
+# Rating: integrates a derivative that is given, then bounds the integral on both sides; nearest anchor: Specialist questions near 1640.
+- id: meth.integrals.fundamental-theorem.how-far-a-curve-leaves-its-tangent
+  title: "How Far Can a Curve Leave Its Tangent?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1740
+  responseSkills: { calculation: 1650, reasoning: 1720, proof: 1740 }
+  stem: |
+    The function $f$ can be differentiated twice, and the graph of $f''$ has no breaks. Let $a < b$. The tangent to $y = f(x)$ at $x = a$ has height
+    $$L = f(a) + (b - a)f'(a)$$
+    at $x = b$.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $f(t) + (b - t)f'(t)$ with respect to $t$, prove that
+        $$f(b) - L = \int_a^b (b - t)f''(t)\,dt.$$
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates with the product rule and simplifies to (b − t)f″(t)", points: 1, dimension: calculation }
+          - { id: integrate, description: "Integrates this derivative from a to b with the fundamental theorem", points: 1, dimension: reasoning }
+          - { id: identify, description: "Evaluates at both ends and recognizes f(b) − L", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $-M \le f''(t) \le M$ for $a \le t \le b$, where $M$ is a constant. Prove that at $x = b$, the vertical distance between the curve and the tangent is at most $\dfrac{M(b - a)^2}{2}$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the inequality by b − t, and says that this is never negative for a ≤ t ≤ b", points: 1, dimension: reasoning }
+          - { id: bound, description: "Integrates from a to b to get upper and lower bounds", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Evaluates the integral of (b − t) as (b − a)²/2 and concludes that f(b) − L is between −M(b − a)²/2 and M(b − a)²/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** Here $b$ is a constant. Use the product rule on the second term:
+    $$\frac{d}{dt}\Big(f(t) + (b - t)f'(t)\Big) = f'(t) - f'(t) + (b - t)f''(t) = (b - t)f''(t).$$
+
+    Integrate both sides from $t = a$ to $t = b$. The integral of a derivative is the change in the function:
+    $$\int_a^b (b - t)f''(t)\,dt = \Big[f(t) + (b - t)f'(t)\Big]_a^b = f(b) - \big(f(a) + (b - a)f'(a)\big) = f(b) - L.$$
+
+    **(b)** For $a \le t \le b$, $b - t$ is never negative. So multiplying by it keeps the inequalities the same way around:
+    $$-M(b - t) \le (b - t)f''(t) \le M(b - t).$$
+
+    So the integral in part (a) is between the integrals of the two outside functions. These are $-MI$ and $MI$, where
+    $$I = \int_a^b (b - t)\,dt = \left[bt - \frac{t^2}{2}\right]_a^b = b^2 - \frac{b^2}{2} - ab + \frac{a^2}{2} = \frac{(b - a)^2}{2}.$$
+
+    So
+    $$-\frac{M(b - a)^2}{2} \le f(b) - L \le \frac{M(b - a)^2}{2}.$$
+    The curve is at height $f(b)$ and the tangent is at height $L$, so the vertical distance between them is at most $\dfrac{M(b - a)^2}{2}$.

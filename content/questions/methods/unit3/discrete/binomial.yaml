@@ -2435,3 +2435,285 @@
     **(c)** Here $np = 500 \times 0.002 = 1$. With $k = 10$, $P(X \ge 10) < \dfrac{1}{10} = 0.1$.
 
     The binomial CDF gives $P(X \ge 10) \approx 0.0000001$. So the limit is true, but it is far from the real probability. This is because it uses only the mean.
+
+# Rating: writes a position as a linear function of a binomial count; nearest anchor: a typical exam question near 1470.
+- id: meth.discrete.binomial.crab-that-walks-sideways
+  title: "The Crab That Walks Sideways"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.discrete.linear-changes] }
+  subsection: "Mean and variance"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1470, synthesis: 1460 }
+  variants:
+    - { n: 10, p: '0.6', q: '0.4', d: 4, x: 7, y: 3, mx: '6', v: '2.4', m: '2', s: '3.09838667697', sr: '3.10', k: '0.214990848', kr: '0.2150', l: '2X - 10' }
+    - { n: 12, p: '0.7', q: '0.3', d: 6, x: 9, y: 3, mx: '8.4', v: '2.52', m: '4.8', s: '3.17490157328', sr: '3.17', k: '0.23970042558', kr: '0.2397', l: '2X - 12' }
+    - { n: 20, p: '0.55', q: '0.45', d: 2, x: 11, y: 9, mx: '11', v: '4.95', m: '2', s: '4.44971909226', sr: '4.45', k: '0.177054950556', kr: '0.1771', l: '2X - 20' }
+    - { n: 16, p: '0.25', q: '0.75', d: -8, x: 4, y: 12, mx: '4', v: '3', m: '-8', s: '3.46410161514', sr: '3.46', k: '0.225199065171', kr: '0.2252', l: '2X - 16' }
+  stem: |
+    A crab starts at 0 on a number line and takes {{n}} steps. Each step is 1 unit to the right with probability ${{p}}$, and otherwise 1 unit to the left, independently of the other steps. $X$ is the number of steps to the right, and $D$ is the crab's position after all {{n}} steps.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $D$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the standard deviation of $D$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: |
+        Find $P(D = {{d}})$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The {{n}} steps are independent trials, so $X \sim \text{Bin}({{n}}, {{p}})$. The crab takes $X$ steps to the right and ${{n}} - X$ to the left, so
+    $$D = X - ({{n}} - X) = {{l}}.$$
+
+    **(a)** $E(X) = {{n}} \times {{p}} = {{mx}}$, so $E(D) = 2 \times {{mx}} - {{n}} = {{m}}$.
+
+    **(b)** $\text{Var}(X) = {{n}} \times {{p}} \times {{q}} = {{v}}$. Subtracting {{n}} doesn't change the spread, and doubling $X$ doubles its standard deviation. So the standard deviation of $D$ is $2\sqrt{ {{v}} } \approx {{sr}}$.
+
+    **(c)** $D = {{d}}$ means ${{l}} = {{d}}$, so $X = {{x}}$. Then
+    $$P(X = {{x}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } \approx {{kr}}.$$
+  verify: |
+    def answers(n, p, d, **rest):
+        p = Rational(str(p))
+        # Build the distribution of the position one step at a time
+        dist = {0: Integer(1)}
+        for _ in range(n):
+            new = {}
+            for pos, pr in dist.items():
+                new[pos + 1] = new.get(pos + 1, 0) + pr*p
+                new[pos - 1] = new.get(pos - 1, 0) + pr*(1 - p)
+            dist = new
+        m = sum(a*b for a, b in dist.items())
+        v = sum(a*a*b for a, b in dist.items()) - m**2
+        return {"a": m, "b": N(sqrt(v), 20), "c": N(dist[d], 20)}
+
+# Rating: finds the probability of a match by cases and checks the binomial conditions; nearest anchor: Specialist questions near 1550.
+- id: meth.discrete.binomial.how-many-answers-match
+  title: "How Many Answers Match?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  stem: |
+    Two students, $A$ and $B$, take a test with 20 multiple-choice questions. Each question has 4 options, and only one is right. $X$ is the number of questions for which the two students choose the same option.
+  parts:
+    - id: a
+      prompt: |
+        $A$ chooses the second option for every question. $B$ guesses every answer at random, independently. Explain why $X \sim \text{Bin}\left(20, \frac{1}{4}\right)$.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: trials, description: "Says that the 20 questions are a fixed number of independent trials with two results, match or no match", points: 1, dimension: reasoning }
+          - { id: probability, description: "Explains that the probability of a match is 1/4 for every question, because exactly one of B's four equally likely options is A's", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Now $A$ also guesses every answer at random, independently of $B$. {{who}} says, "Now two things are random, so a match must be less likely." Explain why $X$ still has the same distribution.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: match, description: "Shows that the probability of a match is still 1/4 (e.g. whatever A chooses, B chooses it with probability 1/4, or 4 × 1/4 × 1/4)", points: 1, dimension: reasoning }
+          - { id: same, description: "Says that the questions are still 20 independent trials with this probability, so the distribution is the same", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        For the next test of 20 questions, both students have studied. Each of them gets each question right with probability $0.8$, independently of everything else. A student who gets it wrong is equally likely to choose any of the 3 wrong options. Find the mean number of matching answers.
+      marks: 3
+      rating: 1550
+      answer: { type: numeric, key: '\frac{196}{15}' }
+  words: { who: person }
+  solution: |
+    **(a)** Each question is a trial with two results: the options match or they don't. There are 20 trials, fixed in advance. $B$'s guesses are independent, so the trials are too. For each question, $B$ chooses one of 4 equally likely options, and exactly one of them is $A$'s option. So the probability of a match is $\dfrac{1}{4}$ every time, and $X \sim \text{Bin}\left(20, \frac{1}{4}\right)$.
+
+    **(b)** Whatever option $A$ happens to choose, $B$ chooses the same one with probability $\dfrac{1}{4}$. So the probability of a match is still $\dfrac{1}{4}$ for every question. The questions are still 20 independent trials, so the distribution hasn't changed.
+
+    **(c)** The options match in two cases:
+
+    - both are right, with probability $0.8 \times 0.8 = 0.64$
+    - both are wrong and choose the same wrong option, with probability $0.2 \times 0.2 \times \dfrac{1}{3} = \dfrac{1}{75}$.
+
+    So the probability of a match is $\dfrac{16}{25} + \dfrac{1}{75} = \dfrac{49}{75}$. The number of matches is binomial with 20 trials, so its mean is
+    $$20 \times \frac{49}{75} = \frac{196}{15} \approx 13.07.$$
+
+    Two students who know the work have many matching answers without copying.
+  verify: |
+    def answers():
+        right, wrong = Rational(4, 5), Rational(1, 5)/3
+        # Each option has a probability for one student: the right one, then three wrong ones
+        options = [right, wrong, wrong, wrong]
+        assert sum(options) == 1
+        return {"c": 20*sum(o*o for o in options)}
+
+# Rating: uses ratios of neighboring probabilities to find both constants; nearest anchor: Specialist questions near 1590.
+- id: meth.discrete.binomial.three-columns-without-a-scale
+  title: "Three Columns Without a Scale"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590 }
+  variants:
+    - { h0: 16, h1: 32, h2: 28, n: 8, p: '\frac{1}{5}', u: '2', w: '\frac{7}{8}', w2: '\frac{7}{4}', r: '\frac{1}{4}' }
+    - { h0: 16, h1: 48, h2: 60, n: 6, p: '\frac{1}{3}', u: '3', w: '\frac{5}{4}', w2: '\frac{5}{2}', r: '\frac{1}{2}' }
+    - { h0: 15, h1: 50, h2: 75, n: 10, p: '\frac{1}{4}', u: '\frac{10}{3}', w: '\frac{3}{2}', w2: '3', r: '\frac{1}{3}' }
+    - { h0: 9, h1: 30, h2: 40, n: 5, p: '\frac{2}{5}', u: '\frac{10}{3}', w: '\frac{4}{3}', w2: '\frac{8}{3}', r: '\frac{2}{3}' }
+  stem: |
+    A graph shows the distribution of a binomial random variable $X \sim \text{Bin}(n, p)$. The height of each column stands for a probability, but the graph has no scale, and only the first three columns can be read. With a ruler, their heights are:
+
+    | $x$ | 0 | 1 | 2 |
+    |---|---|---|---|
+    | Height (mm) | {{h0}} | {{h1}} | {{h2}} |
+  parts:
+    - id: a
+      prompt: |
+        Find $n$.
+      marks: 4
+      rating: 1590
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Find $p$.
+      rating: 1550
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    The scale isn't known, but it cancels when one height is divided by another. Let $q = 1 - p$ and $r = \dfrac{p}{q}$. Then
+    $$\frac{P(X = 1)}{P(X = 0)} = \frac{npq^{n-1} }{q^n} = nr, \qquad \frac{P(X = 2)}{P(X = 1)} = \frac{\frac{n(n-1)}{2}p^2q^{n-2} }{npq^{n-1} } = \frac{(n - 1)r}{2}.$$
+
+    **(a)** From the heights,
+    $$nr = \frac{ {{h1}} }{ {{h0}} } = {{u}} \qquad \text{and} \qquad \frac{(n-1)r}{2} = \frac{ {{h2}} }{ {{h1}} } = {{w}}, \quad \text{so} \quad (n - 1)r = {{w2}}.$$
+
+    Take the second from the first: $nr - (n - 1)r = r = {{u}} - {{w2}} = {{r}}$. Then $n = {{u}} \div {{r}} = {{n}}$.
+
+    **(b)** $\dfrac{p}{1 - p} = {{r}}$, so $p = {{r}}(1 - p)$. Solving this gives $p = {{p}}$.
+  verify: |
+    def answers(h0, h1, h2, **rest):
+        found = []
+        p = symbols("p")
+        for n in range(2, 60):
+            pr = [binomial(n, x)*p**x*(1 - p)**(n - x) for x in range(3)]
+            # P(1)/P(0) fixes p for this n; keep the n that also fits P(2)/P(1)
+            s = Rational(h1, h0)/(n + Rational(h1, h0))
+            v = [e.subs(p, s) for e in pr]
+            assert v[1]*h0 == v[0]*h1
+            if v[2]*h1 == v[1]*h2:
+                found.append((n, s))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: sees that the changes between tosses are themselves binomial trials; nearest anchor: Specialist questions near 1600.
+- id: meth.discrete.binomial.blocks-of-heads-and-tails
+  title: "Blocks of Heads and Tails"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { n: 10, b: 4, ex: 'HHTHHHTTTT', m: 9, c: 3, C: 84, T: 512, k: '\frac{21}{128}', r: '0.1641', h: '4.5', e: '5.5' }
+    - { n: 12, b: 5, ex: 'HHTTTTHTTTHH', m: 11, c: 4, C: 330, T: 2048, k: '\frac{165}{1024}', r: '0.1611', h: '5.5', e: '6.5' }
+    - { n: 8, b: 3, ex: 'HHHTTHHH', m: 7, c: 2, C: 21, T: 128, k: '\frac{21}{128}', r: '0.1641', h: '3.5', e: '4.5' }
+    - { n: 15, b: 6, ex: 'HTTTHHTTTTHHTTT', m: 14, c: 5, C: 2002, T: 16384, k: '\frac{1001}{8192}', r: '0.1222', h: '7', e: '8' }
+  stem: |
+    A fair coin is tossed {{n}} times, and the results are written in a row. A *block* is a group of equal results next to each other that is as long as possible. For example, {{ex}} has {{b}} blocks.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that there are exactly {{b}} blocks.
+      marks: 3
+      rating: 1610
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the expected number of blocks.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{e}}' }
+  solution: |
+    **(a)** A new block starts whenever a toss is *different* from the one before it. The first toss starts the first block, so the number of blocks is 1 more than the number of changes.
+
+    There are {{m}} places where a change can happen, one between each toss and the next. Whatever the tosses so far are, the next toss is different from the last one with probability $\dfrac{1}{2}$, because the coin is fair. So the {{m}} places are independent trials, and the number of changes is $C \sim \text{Bin}\left({{m}}, \frac{1}{2}\right)$.
+
+    For {{b}} blocks we need {{c}} changes:
+    $$P(C = {{c}}) = \binom{ {{m}} }{ {{c}} } \times \left(\frac{1}{2}\right)^{ {{m}} } = \frac{ {{C}} }{ {{T}} } \approx {{r}}.$$
+
+    **(b)** $E(C) = {{m}} \times \dfrac{1}{2} = {{h}}$, so the expected number of blocks is $1 + {{h}} = {{e}}$.
+  verify: |
+    def answers(n, b, **rest):
+        # Count every row of n results by its number of blocks, one toss at a time
+        rows = {("H", 1): 1, ("T", 1): 1}
+        for _ in range(n - 1):
+            new = {}
+            for (last, k), c in rows.items():
+                for t in "HT":
+                    key = (t, k + (t != last))
+                    new[key] = new.get(key, 0) + c
+            rows = new
+        total = sum(rows.values())
+        assert total == 2**n
+        exact = sum(c for (t, k), c in rows.items() if k == b)
+        mean = sum(k*c for (t, k), c in rows.items())
+        return {"a": Rational(exact, total), "b": Rational(mean, total)}
+
+# Rating: pairs an event with its mirror image in place of adding up a double sum; nearest anchor: Specialist questions near 1640.
+- id: meth.discrete.binomial.one-more-toss-than-the-other
+  title: "One More Toss Than the Other Player"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1710
+  responseSkills: { calculation: 1500, reasoning: 1700, proof: 1710 }
+  stem: |
+    Player $B$ tosses a coin $n$ times, and player $A$ tosses it $n + 1$ times, where $n$ is a positive whole number. All the tosses are independent.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $A$ always gets either more heads than $B$ or more tails than $B$, but never both.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: one, description: "Shows that A can't have at most as many heads and at most as many tails as B, because A has more tosses in total", points: 1, dimension: proof }
+          - { id: not_both, description: "Shows that A can't have more of both, because that would need at least two more tosses", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The coin is fair. Prove that $A$ gets more heads than $B$ with probability exactly $\dfrac{1}{2}$, whatever $n$ is.
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: symmetry, description: "Explains that for a fair coin, more heads and more tails are equally likely (e.g. swapping the names of heads and tails changes nothing)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses part (a) to say that the two probabilities add to 1, so each is 1/2", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now the coin lands heads with probability $0.6$, and $n = 1$. Find the probability that $A$ gets more heads than $B$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '0.552', rounding: probability }
+  solution: |
+    **(a)** Let $A$ get $h$ more heads than $B$, and $t$ more tails than $B$. (These can be 0 or negative.) Every toss is a head or a tail, and $A$ has one toss more than $B$. So $h + t = 1$, where $h$ and $t$ are whole numbers.
+
+    If neither were positive, $h + t$ would be 0 or less. If both were positive, $h + t$ would be at least 2. Both are impossible, so exactly one of them is positive.
+
+    **(b)** The coin is fair, so heads and tails are equally likely in every toss. If we swap the names "heads" and "tails", nothing about the probabilities changes. So
+    $$P(A \text{ gets more heads}) = P(A \text{ gets more tails}).$$
+
+    By part (a), exactly one of these two events happens, so their probabilities add to 1. Each one is $\dfrac{1}{2}$.
+
+    **(c)** $A$ tosses twice and $B$ once. $A$ gets more heads in two cases.
+
+    - $B$ gets 0 heads and $A$ gets at least 1: $0.4 \times (1 - 0.4^2) = 0.336$.
+    - $B$ gets 1 head and $A$ gets 2: $0.6 \times 0.6^2 = 0.216$.
+
+    The probability is $0.336 + 0.216 = 0.552$. It isn't $\dfrac{1}{2}$, because part (b) needs heads and tails to be equally likely.
+  verify: |
+    def answers():
+        def more(n, p):
+            f = lambda m, x: binomial(m, x)*p**x*(1 - p)**(m - x)
+            return sum(f(n + 1, a)*f(n, b) for a in range(n + 2) for b in range(n + 1) if a > b)
+        assert all(more(n, Rational(1, 2)) == Rational(1, 2) for n in range(1, 8))
+        return {"c": more(1, Rational(3, 5))}
