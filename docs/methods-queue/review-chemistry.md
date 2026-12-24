@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 16:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -36,6 +36,10 @@ Claim: 2026-12-24 16:40
 | Unit 1 quiz | 2026-12-24 14:41 | 30 | 0 |
 | `chem.gases.shapes` | 2026-12-24 14:41 | 25 and the tutorial | 1: `explain-a-bent-chloride` rated 1430 for the tutorial's Example 3 with another molecule, now 1390 (Tier 2) |
 | `chem.gases.polarity` | 2026-12-24 14:41 | 15 and the tutorial | 1: `two-polar-bonds-each` rated 1440 for the tutorial's Example 3 with other molecules, now 1390 (Tier 2) |
+| `chem.gases.intermolecular-forces` | 2026-12-24 16:43 | 40 and the tutorial | 2: the stem of `spray-can` said that the pressure in an empty can falls to zero, but it falls to the pressure of the air outside; `one-point-out-of-four` rated 1470 for the tutorial's Example 3 with methanamine for methanol, now 1390 (Tier 2) |
+| `chem.gases.chromatography` | 2026-12-24 16:43 | 12 of 16 and the tutorial | 0. The keys of the first 4 questions were seen before they were solved, so they aren't counted; the keys agree with a later calculation |
+| `chem.gases.kinetic-theory` | 2026-12-24 16:43 | 11 and the tutorial | 1: the tutorial said that a hot-air balloon swells as it is heated, but it is open at the bottom, so air leaves it; now a sealed bag of air |
+| `chem.gases.gas-volumes` | 2026-12-24 16:43 | 15 and the tutorial | 2: part (c) of `twice-as-light` asked for the greatest lift with any gas, which reads as hydrogen, but the rubric wants the limit for a gas with no mass, so the prompt now asks for that limit; `metal-with-unknown-valency` gave molybdenum as the nearest metal to 97.9 and left out technetium, now ruled out in the solution and the rubric |
 
 ## Needs the Owner
 
@@ -63,3 +67,6 @@ Claim: 2026-12-24 16:40
 - Unit 1 quiz (`mineral-in-a-tablet`): the same task as the practice question `mass-in-a-sample` in `chem.materials.percentage-composition`, with other compounds. Decide whether that is different enough for a quiz.
 - Unit 1 quiz (`can-that-heats-coffee`): the rubric of part (b) gives points only for water that isn't available to react. A student could also say that extra water carries heat to the coffee better. Decide whether to accept that.
 - The 4 items from the reactions Section Challenge to polarity, logged on 2026-12-24, were checked in the same way: calculated answers from the stems for every variant, and key points for the written ones, with proofs in outline, noted before the solutions were opened. For the Unit 1 quiz and some skill questions, the printed variant values included the key or a line of its solution, so those weren't solved blind; the calculated ones were recomputed with a script afterward. Facts were checked from memory. The same decision as above covers them.
+- `chem.gases.kinetic-theory` (`tires-after-a-drive`, 1430): the tutorial's Example 2 with a tire for a cylinder, plus a link to the advice, so it may be Tier 2. It was left alone because the link is a real extra step, and only `two-balloons-compared` would be left at Tier 3. Decide the rating.
+- `chem.gases.gas-volumes`: none of its calculated questions asks for the appropriate number of significant figures. The decision above for `chem.atoms.relative-atomic-mass` covers it.
+- The 4 skills from intermolecular forces to gas volumes, logged on 2026-12-24, took about 5 minutes by the clock, CI included. They were checked in the same way: calculated answers from the stems for every variant, by hand and without a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
