@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 12:14
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -82,6 +82,16 @@ Claim: 2026-12-24 12:14
 | `meth.exponentials.index-laws` | 2026-12-24 11:44 | `two-taps`, `everyone-in-one-city`, `rounding-twice`, `square-and-cube-shares`, `nine-more-than-a-power-of-two` |
 | `meth.integrals.definite-integrals` | 2026-12-24 11:44 | `overlapping-intervals`, `missing-height`, `repeating-graph`, `moving-the-corner`, `one-crossing-is-not-enough` |
 | `meth.integrals.initial-conditions` | 2026-12-24 11:44 | `several-times-as-high`, `members-that-miss-the-axis`, `tangent-through-the-origin`, `enough-to-fix-the-curve`, `closest-member-to-the-axis` |
+| `meth.discrete.bernoulli` | 2026-12-24 12:15 | `still-zero-or-one`, `better-but-no-steadier`, `average-distance-from-the-mean`, `same-chance-every-day`, `how-many-records` |
+| `meth.logarithms.log-graphs` | 2026-12-24 12:15 | `how-wide-is-the-paper`, `translation-from-two-points`, `a-logarithmic-hump`, `a-quarter-turn`, `no-parallelogram-on-the-curve` |
+| `meth.proportions.sampling` | 2026-12-24 12:15 | `two-dice-choose-a-member`, `when-k-does-not-divide-the-list`, `smallest-schools-first-and-last`, `stopping-when-you-like-the-answer`, `one-name-from-a-moving-line` |
+| `meth.continuous.expectation` | 2026-12-24 12:15 | `error-left-by-rounding`, `an-average-in-an-empty-gap`, `width-of-the-middle-half`, `what-the-median-says-about-the-mean`, `never-above-one` |
+| `meth.differentiation.first-principles` | 2026-12-24 12:15 | `a-step-either-way`, `rectangles-with-one-area`, `square-inside-the-limit`, `starts-straight-up`, `no-room-for-a-jump` |
+| `meth.discrete.binomial-problems` | 2026-12-24 12:15 | `how-many-answers-to-know`, `when-people-come-in-pairs`, `two-late-days-together`, `when-the-third-one-comes`, `same-average-more-spread` |
+| `meth.discrete.expectation` | 2026-12-24 12:15 | `fair-shares-of-the-pot`, `one-large-bet-or-two-small`, `finding-the-faulty-fuse`, `probabilities-in-equal-steps`, `moving-two-values-together` |
+| `meth.further-differentiation.product-quotient` | 2026-12-24 12:15 | `two-quotients-one-derivative`, `a-melting-block`, `only-a-few-terms-matter`, `touching-its-own-factor`, `tangent-to-a-product` |
+| `meth.integrals.antidifferentiation` | 2026-12-24 12:15 | `a-root-under-another-root`, `integrate-the-answer-again`, `a-constant-for-each-side`, `a-sum-easier-to-integrate`, `fraction-to-a-power` |
+| `meth.integrals.exp-trig-integrals` | 2026-12-24 12:15 | `integral-that-is-a-multiple`, `integrating-in-degrees`, `square-on-the-bottom`, `replacing-the-top`, `out-of-reach` |
 
 ## Full
 
@@ -107,3 +117,8 @@ None yet.
 - `meth.trigonometry.angle-sums.no-equilateral-triangle-on-a-grid`: it uses the irrationality of the square root of 3, given in the stem. Decide whether to keep it.
 - `meth.differentiation.motion.farthest-from-the-origin`: `meth.integrals.kinematics.farthest-from-the-origin` asks the same thing in Year 12, starting from the velocity. Decide whether to keep both.
 - Repeats across skills: the build rejects a repeated title, but nothing checks for a repeated idea. This run wrote four questions that another skill already had, and replaced them. A run reads only its own skill, so search all of Methods for the idea before writing.
+- `meth.discrete.bernoulli.how-many-records`: it adds the means of 0-or-1 variables, with the rule for the mean of a sum given in the stem. The syllabus doesn't name this rule. Decide whether to keep it.
+- `meth.discrete.binomial-problems.when-the-third-one-comes`: it finds the probability that the third success comes on a given trial, using a binomial count for the trials before it. The syllabus names only the binomial distribution. Decide whether to keep it.
+- `meth.continuous.expectation.width-of-the-middle-half`: it uses the distance between the 25th and 75th percentiles as a measure of spread, called the "middle width" and defined in the stem. Decide whether to call it the interquartile range, which students know from earlier years.
+- `meth.integrals.exp-trig-integrals.replacing-the-top`: it finds an antiderivative of 1/sin² x by differentiating cos x ÷ sin x. The syllabus doesn't name this integral. Decide whether to keep it.
+- `meth.discrete.binomial-problems.a-class-of-coin-tossers`: the CI gap above had hidden a failure in its check. The key was right, but the exact fraction was too long for the checker to read, so the check now gives a decimal. Students see no change.
