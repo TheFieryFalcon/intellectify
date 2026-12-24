@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 21:14 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -232,6 +232,16 @@ Claim: 2026-12-24 21:14 UTC
 | `meth.integrals.fundamental-theorem` | 2026-12-24 19:54 | `left-of-the-start`, `the-area-and-the-last-height`, `a-price-that-jumps`, `a-factor-that-makes-it-fit`, `the-integral-of-a-square` |
 | `meth.logarithms.ln-calculus` | 2026-12-24 19:54 | `parallel-to-a-chord`, `three-answers-to-one-integral`, `a-table-is-enough`, `a-function-times-its-reflection`, `a-gap-that-settles-down` |
 | `meth.proportions.confidence-intervals` | 2026-12-24 19:54 | `answers-recorded-wrongly`, `clear-but-too-small-to-matter`, `only-a-rounded-percentage`, `more-people-but-a-wider-interval`, `an-interval-for-the-spread` |
+| `meth.probability.independence` | 2026-12-24 21:16 | `rebuild-a-smudged-table`, `between-the-least-and-greatest-overlap`, `an-ace-then-a-spade`, `same-gap-in-every-cell`, `eight-outcomes-for-three-events` |
+| `meth.trigonometry.graphs` | 2026-12-24 21:16 | `wave-between-two-lines`, `peaks-on-a-moving-screen`, `whole-waves-and-a-quarter`, `camera-that-slows-a-wheel`, `two-mirrors-make-a-repeat` |
+| `meth.differentiation.optimization` | 2026-12-24 21:16 | `only-one-sensor-at-a-time`, `cylinder-in-a-sphere`, `inside-a-running-track`, `water-on-a-wall`, `cutting-off-a-corner` |
+| `meth.further-differentiation.chain-rule` | 2026-12-24 21:16 | `missing-entries-in-a-table`, `power-hidden-in-a-gradient`, `tangents-that-share-an-intercept`, `same-value-at-two-partners`, `using-f-twice-gives-a-line` |
+| `meth.logarithms.log-equations` | 2026-12-24 21:16 | `divided-by-a-logarithm`, `three-products-three-unknowns`, `sign-of-a-product`, `three-bases-that-factorize`, `inequality-with-an-unknown-base` |
+| `meth.probability.conditional` | 2026-12-24 21:16 | `the-forecast-that-never-changes`, `put-away-without-looking`, `one-card-is-shown`, `around-three-events`, `most-of-most` |
+| `meth.functions.quadratic-equations` | 2026-12-24 21:16 | `solutions-moved-along`, `solution-that-never-moves`, `a-test-for-triangular-totals`, `works-with-either-sign`, `two-coefficients-that-swap` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 21:16 | `quartic-from-three-stationary-points`, `lower-of-two-graphs`, `line-turning-about-a-point`, `a-valley-between-two-hilltops`, `the-farther-valley-is-deeper` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 21:16 | `crossings-that-get-steeper`, `behaves-like-tan`, `same-percentage-growth`, `an-extra-exponential`, `product-and-average-from-an-exponential` |
+| `meth.continuous.normal` | 2026-12-24 21:16 | `too-many-extreme-days`, `a-quadratic-in-z`, `width-at-half-the-height`, `two-missing-standard-scores`, `best-place-for-an-interval` |
 
 ## Full
 
@@ -355,3 +365,7 @@ None yet.
 - `meth.logarithms.ln-calculus.a-gap-that-settles-down`: it compares 1 + 1/2 + … + 1/n with ln n by areas, like `fractions-that-approach-ln-two`. The syllabus doesn't list it. Decide whether to keep it.
 - `meth.integrals.fundamental-theorem.the-integral-of-a-square`: it finds a least value of an integral from the fact that a square is never negative. The syllabus doesn't list it. Decide whether to keep it.
 - `meth.further-differentiation.optimization.one-well-for-five-houses` and `running-through-the-rain`: the least value is where the function has no derivative, not at a stationary point. The syllabus names only stationary points and endpoints. Decide whether to keep them.
+- `meth.further-differentiation.combined-rules.product-and-average-from-an-exponential`: it proves that a product of positive numbers is never greater than their mean to the same power, from e^(x − 1) ≥ x (the AM–GM inequality, not named). `meth.differentiation.optimization.three-numbers-fixed-sum` proves the case of three numbers in Year 11 by another method. Decide whether to keep both.
+- `meth.trigonometry.graphs.camera-that-slows-a-wheel`: it finds a slower wave that agrees with a faster one at every whole number. The syllabus doesn't list this, and the question doesn't name it. Decide whether to keep it.
+- `meth.functions.quadratic-equations.a-test-for-triangular-totals`: one step uses odd and even whole numbers, which Year 10 covers. Decide whether to keep it.
+- `meth.logarithms.log-equations.three-bases-that-factorize`: an equation with powers of 2, 3 and 6 that factorizes by grouping, never into a quadratic. Decide whether it is still too close to the exponential equations that are out of scope.
