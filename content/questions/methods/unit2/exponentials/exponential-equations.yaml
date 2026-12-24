@@ -725,3 +725,235 @@
         x = nsolve(Rational(102, 100)**t - 2, t, 35, prec=25)
         y = nsolve(Rational(101, 100)**t - 2, t, 70, prec=25)
         return {"a": y - 2*x}
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: a graph that dips below 1 gives two solutions, which a solve command can miss; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.exponential-equations.number-to-its-own-power
+  title: "A Number to Its Own Power"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1410 }
+  stem: |
+    Look at the graph of $y = x^x$ for $x > 0$ on a calculator, where the unknown is in the base *and* in the index.
+  parts:
+    - id: a
+      prompt: |
+        Solve $x^x = 100$, correct to 2 decimal places. $x =$
+      rating: 1390
+      answer: { type: numeric, key: '3.5972850235' }
+    - id: b
+      prompt: |
+        The equation $x^x = 0.8$ has two solutions. Find the smaller one, correct to 2 decimal places. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '0.0946497109' }
+    - id: c
+      prompt: |
+        Find the larger one, correct to 2 decimal places. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '0.73953365' }
+  solution: |
+    There is no common base to use, so work from the graph.
+
+    **(a)** Trap the solution first: $3^3 = 27$ and $4^4 = 256$, so it is between 3 and 4. The graph of $y = x^x$ crosses $y = 100$ once, at $x \approx 3.60$.
+
+    **(b)** and **(c)** For $x$ between 0 and 1, the graph starts near a height of 1, falls to a lowest point of about 0.69, and climbs back to 1 at $x = 1$. So the line $y = 0.8$ crosses it twice, at $x \approx 0.09$ and at $x \approx 0.74$.
+
+    A solve command often gives only one of these. The graph shows that there are two.
+  verify: |
+    def answers(**rest):
+        import mpmath as mp
+        mp.mp.dps = 30
+        f = lambda c: (lambda t: t*mp.log(t) - mp.log(c))
+        low = mp.exp(-1)
+        return {"a": Float(mp.findroot(f(100), (3, 4), solver="anderson"), 20),
+                "b": Float(mp.findroot(f(mp.mpf(4)/5), (mp.mpf("0.001"), low), solver="anderson"), 20),
+                "c": Float(mp.findroot(f(mp.mpf(4)/5), (low, 1), solver="anderson"), 20)}
+
+# Rating: thinks about signs before undoing a fractional index; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.exponentials.exponential-equations.roots-of-negative-numbers
+  title: "Fractional Indices With Negative Numbers"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { A: 4, a: 2, x: 8, B: 8, b: 2, y: 32 }
+    - { A: 9, a: 3, x: 27, B: 27, b: 3, y: 243 }
+    - { A: 16, a: 4, x: 64, B: 8, b: 2, y: 32 }
+    - { A: 25, a: 5, x: 125, B: 27, b: 3, y: 243 }
+  stem: |
+    Every real number has exactly one real cube root and one real fifth root, even if the number is negative. For example, $\sqrt[3]{-8} = -2$. So for any real $x$ we can write
+    $$x^{\frac{2}{3}} = \left(\sqrt[3]{x}\right)^2 \qquad \text{and} \qquad x^{\frac{3}{5}} = \left(\sqrt[5]{x}\right)^3.$$
+  parts:
+    - id: a
+      prompt: |
+        Find all the real solutions of $x^{\frac{2}{3}} = {{A}}$. $x =$
+      marks: 2
+      rating: 1450
+      answer: { type: set, key: ['{{x}}', '-{{x}}'] }
+    - id: b
+      prompt: |
+        Find all the real solutions of $x^{\frac{3}{5}} = -{{B}}$. $x =$
+      marks: 2
+      rating: 1420
+      answer: { type: set, key: ['-{{y}}'] }
+    - id: c
+      prompt: |
+        For which value of $k$ does $x^{\frac{2}{3}} = k$ have exactly one real solution? $k =$
+      rating: 1440
+      answer: { type: numeric, key: '0' }
+  solution: |
+    **(a)** The equation says that $\left(\sqrt[3]{x}\right)^2 = {{A}}$. Two numbers have this square, so
+    $$\sqrt[3]{x} = {{a}} \quad \text{or} \quad \sqrt[3]{x} = -{{a}}.$$
+    Cube both: $x = {{x}}$ or $x = -{{x}}$.
+
+    **(b)** The equation says that $\left(\sqrt[5]{x}\right)^3 = -{{B}}$. Only one real number has this cube, so $\sqrt[5]{x} = -{{b}}$. Then $x = (-{{b}})^5 = -{{y}}$.
+
+    **(c)** As in part (a), a positive $k$ gives two solutions. A square is never negative, so a negative $k$ gives none. When $k = 0$, the cube root of $x$ must be 0, so $x = 0$ is the only solution. So $k = 0$.
+  verify: |
+    def answers(A, B, **rest):
+        u = symbols("u", real=True)
+        a = [r**3 for r in solve(u**2 - A, u)]
+        b = [r**5 for r in solve(u**3 + B, u)]
+        k = [c for c in range(-5, 6) if len({r**3 for r in solve(u**2 - c, u)}) == 1]
+        assert len(k) == 1
+        return {"a": a, "b": b, "c": k[0]}
+
+# Rating: takes out the smallest power, then uses odd and even to find each index in turn; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.exponentials.exponential-equations.three-powers-of-two
+  title: "Three Powers of Two"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1520
+  responseSkills: { calculation: 1480, reasoning: 1510 }
+  variants:
+    - { N: 148, a: 2, b: 4, c: 7, A: 4, M: 37, L: 36, d: 2, D: 4, K: 9, J: 8, e: 3 }
+    - { N: 328, a: 3, b: 6, c: 8, A: 8, M: 41, L: 40, d: 3, D: 8, K: 5, J: 4, e: 2 }
+    - { N: 276, a: 2, b: 4, c: 8, A: 4, M: 69, L: 68, d: 2, D: 4, K: 17, J: 16, e: 4 }
+    - { N: 208, a: 4, b: 6, c: 7, A: 16, M: 13, L: 12, d: 2, D: 4, K: 3, J: 2, e: 1 }
+  stem: |
+    $a$, $b$ and $c$ are whole numbers with $a < b < c$, and
+    $$2^a + 2^b + 2^c = {{N}}.$$
+    Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: |
+        $a, b, c$, in that order
+      marks: 3
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+  solution: |
+    Take out the smallest power as a factor:
+    $$2^a\left(1 + 2^{b - a} + 2^{c - a}\right) = {{N}}.$$
+
+    Since $b$ and $c$ are greater than $a$, the two powers in the bracket are even, so the bracket is odd. So $2^a$ holds *all* the factors of 2 in {{N}}. Since ${{N}} = {{A}} \times {{M}}$ and {{M}} is odd, $2^a = {{A}}$ and $a = {{a}}$.
+
+    That leaves $2^{b - a} + 2^{c - a} = {{M}} - 1 = {{L}}$. Do the same again:
+    $$2^{b - a}\left(1 + 2^{c - b}\right) = {{L}} = {{D}} \times {{K}}.$$
+
+    The bracket is odd, so $2^{b - a} = {{D}}$ and $b = {{a}} + {{d}} = {{b}}$. Then $2^{c - b} = {{K}} - 1 = {{J}}$, so $c = {{b}} + {{e}} = {{c}}$.
+
+    As a check, $2^{ {{a}} } + 2^{ {{b}} } + 2^{ {{c}} } = {{N}}$. Each step had only one choice, so there is no other answer.
+  verify: |
+    def answers(N, **rest):
+        s = [(a, b, c) for a in range(12) for b in range(a + 1, 12) for c in range(b + 1, 12) if 2**a + 2**b + 2**c == N]
+        assert len(s) == 1
+        return {"a": list(s[0])}
+
+# Rating: three separate reasons for a power to equal 1, listed in the stem, with one case to reject; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.exponentials.exponential-equations.when-is-a-power-equal-to-one
+  title: "When Is a Power Equal to 1?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { m: 2, s: '+', z: '-2', B: 19, keep: 2, drop: 3, ek: 4, ed: 5 }
+    - { m: 5, s: '-', z: 5, B: 5, keep: 3, drop: 2, ek: '-2', ed: '-3' }
+    - { m: 6, s: '+', z: '-6', B: 71, keep: 2, drop: 3, ek: 8, ed: 9 }
+    - { m: 7, s: '-', z: 7, B: 19, keep: 3, drop: 2, ek: '-4', ed: '-5' }
+  stem: |
+    A power with a whole-number index, positive or negative, is equal to 1 in only three cases:
+
+    - the base is 1
+    - the index is 0, and the base isn't 0
+    - the base is $-1$, and the index is even.
+
+    Find every integer $x$ for which
+    $$\left(x^2 - 5x + 5\right)^{x {{s}} {{m}} } = 1.$$
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      marks: 4
+      answer: { type: set, key: ['1', '4', '{{keep}}', '{{z}}'] }
+  solution: |
+    Take the three cases one at a time.
+
+    **The base is 1.** Then $x^2 - 5x + 5 = 1$, so $x^2 - 5x + 4 = 0$ and $(x - 1)(x - 4) = 0$. Both $x = 1$ and $x = 4$ work, whatever the index is.
+
+    **The index is 0.** Then $x = {{z}}$. The base is then {{B}}, which isn't 0, so $x = {{z}}$ works.
+
+    **The base is $-1$.** Then $x^2 - 5x + 5 = -1$, so $x^2 - 5x + 6 = 0$ and $(x - 2)(x - 3) = 0$. Check whether the index is even.
+
+    - At $x = {{keep}}$ the index is ${{ek}}$, which is even. This works.
+    - At $x = {{drop}}$ the index is ${{ed}}$, which is odd. The power is $-1$, so this doesn't work.
+
+    So the solutions are $1$, $4$, ${{keep}}$ and ${{z}}$.
+  verify: |
+    def answers(m, s, **rest):
+        k = m if s == "+" else -m
+        out = []
+        for x in range(-60, 61):
+            b, e = x**2 - 5*x + 5, x + k
+            if b != 0 and Rational(b)**e == 1:
+                out.append(x)
+        return {"a": out}
+
+# Rating: one idea, turning a fraction in the index into an equation between whole numbers; nearest anchor: Specialist questions near 1640.
+- id: meth.exponentials.exponential-equations.solution-that-is-not-a-fraction
+  title: "A Solution That Is Never a Fraction"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1700 }
+  stem: |
+    The equation $10^x = 2$ has exactly one real solution. Don't use a calculator in this question.
+  parts:
+    - id: a
+      prompt: |
+        Use $2^{10} = 1024$ and $2^3 = 8$ to prove that the solution is between $\dfrac{3}{10}$ and $\dfrac{1}{3}$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: lower, description: "Compares 2¹⁰ = 1024 with 10³ = 1000 and takes a tenth root (or raises both sides of the equation to the power 10)", points: 1, dimension: reasoning }
+          - { id: upper, description: "Compares 2³ = 8 with 10 and takes a cube root (or raises both sides to the power 3)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the fact that 10ˣ increases to conclude that x is between the two fractions", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the solution can't be written as a fraction $\dfrac{m}{n}$, where $m$ and $n$ are positive whole numbers.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that x = m/n and puts it into the equation", points: 1, dimension: proof }
+          - { id: whole, description: "Turns this into an equation between whole numbers: 10ᵐ = 2ⁿ", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Explains why this is impossible (e.g. 5 divides the left side but not the right side) and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** *The solution is more than $\frac{3}{10}$.* We know that $10^3 = 1000 < 1024 = 2^{10}$. Take the tenth root of both sides:
+    $$10^{\frac{3}{10}} < 2.$$
+
+    *The solution is less than $\frac{1}{3}$.* We know that $2^3 = 8 < 10$. Take the cube root of both sides:
+    $$2 < 10^{\frac{1}{3}}.$$
+
+    So $10^{\frac{3}{10}} < 10^x < 10^{\frac{1}{3}}$. The graph of $y = 10^x$ always rises, so $\dfrac{3}{10} < x < \dfrac{1}{3}$.
+
+    **(b)** Suppose that $x = \dfrac{m}{n}$, where $m$ and $n$ are positive whole numbers. Then $10^{\frac{m}{n}} = 2$. Raise both sides to the power $n$:
+    $$10^m = 2^n.$$
+
+    Now both sides are whole numbers. Since $m$ is at least 1, the left side is a multiple of 10, so 5 divides it exactly. The right side is $2 \times 2 \times \cdots \times 2$, and its only prime factor is 2, so 5 doesn't divide it. The two sides can't be equal.
+
+    So there are no such whole numbers, and the solution can't be written as a fraction.

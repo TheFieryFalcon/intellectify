@@ -835,3 +835,262 @@
     So the first half covers less distance than the second. Together they make the whole course, so the first covers less than half of it.
 
     **(b)** The runner is faster when half of the distance has been covered. By (a), at time $\dfrac{T}{2}$ the runner hasn't reached the halfway point of the course yet, so it is reached at some later time. The speed is always increasing, so the speed is greater then.
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: turns an angle into a gradient, then solves for x; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.derivative-meaning.angle-of-a-tangent
+  title: "The Angle That a Tangent Makes"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { k: 5, u: 3, v: 2 }
+    - { k: 7, u: 4, v: 3 }
+    - { k: 9, u: 5, v: 4 }
+    - { k: 3, u: 2, v: 1 }
+  stem: |
+    A curve $y = f(x)$ has gradient function $f'(x) = 2x - {{k}}$. The angle that a tangent makes is measured counterclockwise from the positive direction of the $x$-axis, so it is between $0°$ and $180°$.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $x$ does the tangent make an angle of $45°$? $x =$
+      rating: 1390
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        For which value of $x$ does the tangent make an angle of $135°$? $x =$
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        For which value of $x$ does the tangent make an angle of $60°$? Give the exact value. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '\frac{ {{k}} + \sqrt{3} }{2}', form: [exact] }
+  solution: |
+    A line that makes an angle $\theta$ with the positive direction of the $x$-axis has gradient $\tan\theta$. The gradient of the tangent is $f'(x)$, so in each part solve $2x - {{k}} = \tan\theta$.
+
+    **(a)** $\tan 45° = 1$, so $2x - {{k}} = 1$ and $x = {{u}}$.
+
+    **(b)** $\tan 135° = -1$, so $2x - {{k}} = -1$ and $x = {{v}}$. The curve is falling there.
+
+    **(c)** $\tan 60° = \sqrt{3}$, so $2x - {{k}} = \sqrt{3}$ and $x = \dfrac{ {{k}} + \sqrt{3} }{2}$.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", real=True)
+        at = lambda d: solve(2*x - k - tan(d*pi/180), x)[0]
+        return {"a": at(45), "b": at(135), "c": at(60)}
+
+# Rating: links the gradient of a depth graph with the area of the base, both ways; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.derivative-meaning.tank-with-a-step
+  title: "The Shape of a Tank From a Graph"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Reading rates from graphs"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1450 }
+  stem: |
+    Water is poured into an empty tank at a constant 600 cm³ per minute. The tank has a narrow lower part and a wide upper part, and all of its sides are vertical. The graph shows the depth of the water, $d$ cm, after $t$ minutes.
+
+    ```diagram
+    view: [-0.9, 9.4, -1.6, 13.6]
+    width: 300
+    grid: true
+    axes: { x: 't', y: 'd', ticks: [1, 2] }
+    alt: "Two straight sections: from (0, 0) up to (2, 6), and then less steeply up to (8, 12)"
+    points: { O: [0, 0], A: [2, 6], B: [8, 12] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the area of the base of the lower part, in cm².
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '200' }
+    - id: b
+      prompt: |
+        Seen from above, how large is the area of the upper part, in cm²?
+      rating: 1440
+      answer: { type: numeric, key: '600' }
+    - id: c
+      prompt: |
+        How much water does it take to raise the depth from 4 cm to 9 cm, in cm³?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '2200' }
+  solution: |
+    While the water is in one part, the depth rises at a constant rate, which is the gradient of that section of the graph. In one minute, the 600 cm³ that is added fills a layer whose height is this rate. So
+    $$\text{area} \times \text{rate of change of the depth} = 600.$$
+
+    **(a)** In the lower part the gradient is $\dfrac{6}{2} = 3$ cm per minute. So the area is $600 \div 3 = 200$ cm².
+
+    **(b)** In the upper part the gradient is $\dfrac{12 - 6}{8 - 2} = 1$ cm per minute. So the area is $600 \div 1 = 600$ cm².
+
+    **(c)** The tank gets wider at a depth of 6 cm. From 4 cm to 6 cm the water fills 2 cm of the lower part, and from 6 cm to 9 cm it fills 3 cm of the upper part:
+    $$2 \times 200 + 3 \times 600 = 2200 \text{ cm}^3.$$
+
+    As a check, the graph reaches 4 cm at $t = \dfrac{4}{3}$ and 9 cm at $t = 5$. That is $\dfrac{11}{3}$ minutes, and $\dfrac{11}{3} \times 600 = 2200$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        low, high = 3*t, 6 + Rational(12 - 6, 8 - 2)*(t - 2)
+        assert low.subs(t, 2) == 6 == high.subs(t, 2) and high.subs(t, 8) == 12
+        when = lambda d: solve(low - d, t)[0] if d <= 6 else solve(high - d, t)[0]
+        return {"a": 600/diff(low, t), "b": 600/diff(high, t), "c": 600*(when(9) - when(4))}
+
+# Rating: reads increasing, decreasing and steepness from the sign and height of a gradient graph; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.derivative-meaning.comparing-heights-from-the-gradient
+  title: "Comparing Heights When You See Only the Gradient"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1480
+  responseSkills: { reasoning: 1480, reading: 1460 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. You aren't shown the graph of $f$. The graph of $f'$ meets the $x$-axis only at $x = -1$ and $x = 2$, and it keeps going down to the right.
+
+    ```diagram
+    view: [-3.1, 3.7, -4.6, 4.9]
+    width: 300
+    grid: true
+    axes: { x: x, y: "f'(x)", ticks: 1 }
+    alt: "A curve that comes down from the upper left, touches the x-axis at x = −1, rises to a height of 2 at x = 1, crosses the x-axis at x = 2 and goes down to the lower right"
+    draw:
+      - { type: function, fn: '(x + 1)^2(2 - x)/2', color: accent }
+    ```
+
+    Which of these must be true? Select all that apply.
+  parts:
+    - id: a
+      marks: 3
+      options:
+        - { id: a, text: '$f(0) > f(-2)$' }
+        - { id: b, text: 'The graph of $f$ has a turning point at $x = -1$' }
+        - { id: c, text: '$f(2)$ is the greatest value of $f$' }
+        - { id: d, text: '$f(1) > 0$' }
+        - { id: e, text: '$f(3) < f(2.5)$' }
+        - { id: f, text: 'The graph of $f$ is less steep at $x = 0$ than at $x = 1$' }
+      answer: { type: multi-select, key: [a, c, e, f] }
+  solution: |
+    The *sign* of $f'(x)$ says whether $f$ is going up or down, and its *size* says how steep the graph of $f$ is. Here $f'(x) > 0$ for $x < 2$, except that it is 0 at $x = -1$. For $x > 2$ it is negative.
+
+    - **$f(0) > f(-2)$ is true.** The graph of $f$ goes up all the way from $x = -2$ to $x = 0$. It is flat only for a moment, at $x = -1$.
+    - **A turning point at $x = -1$ is false.** The gradient is 0 there, but it is positive on both sides. So $f$ goes up, flattens for a moment and goes up again.
+    - **$f(2)$ is the greatest value: true.** The graph of $f$ goes up until $x = 2$ and goes down after that.
+    - **$f(1) > 0$ doesn't have to be true.** Moving the graph of $f$ up or down changes its heights but not its gradients. So $f'$ can't tell us the sign of $f(1)$.
+    - **$f(3) < f(2.5)$ is true.** The graph of $f$ goes down from $x = 2$ onward.
+    - **Less steep at $x = 0$ than at $x = 1$ is true.** From the graph, $f'(0) = 1$ and $f'(1) = 2$.
+
+# Rating: two conditions at a join, one for the height and one for the gradient; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.derivative-meaning.leaving-the-curve-smoothly
+  title: "Leaving a Curve Along a Straight Line"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1460 }
+  variants:
+    - { m: 6, a: 3, s: 9, c: 9, d: 7, h: 33 }
+    - { m: 8, a: 4, s: 16, c: 16, d: 9, h: 56 }
+    - { m: 4, a: 2, s: 4, c: 4, d: 6, h: 20 }
+    - { m: 10, a: 5, s: 25, c: 25, d: 8, h: 55 }
+  stem: |
+    The side view of a ski jump is the curve $y = x^2$ up to the point where $x = a$. From there it is a straight line with gradient {{m}}:
+    $$f(x) = x^2 \ \text{ for } x \le a, \qquad f(x) = {{m}}x + c \ \text{ for } x > a.$$
+
+    There is no gap and no corner where the two pieces join. (The derivative of $x^2$ is $2x$.)
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $c$. $c =$
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '-{{c}}' }
+    - id: c
+      prompt: |
+        Find $f({{d}})$.
+      rating: 1410
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** With no corner, the gradient is the same on both sides of the join. The curve has gradient $2a$ there, and the line has gradient {{m}}. So $2a = {{m}}$ and $a = {{a}}$.
+
+    **(b)** With no gap, the two pieces also have the same height there. The curve has height ${{a}}^2 = {{s}}$, so
+    $${{m}} \times {{a}} + c = {{s}}, \qquad c = -{{c}}.$$
+
+    In other words, the straight piece is part of the tangent to $y = x^2$ at $x = {{a}}$.
+
+    **(c)** ${{d}}$ is greater than {{a}}, so use the straight piece: $f({{d}}) = {{m}} \times {{d}} - {{c}} = {{h}}$.
+  verify: |
+    def answers(m, d, **rest):
+        a, c, h = symbols("a c h", real=True)
+        left = limit(((a + h)**2 - a**2)/h, h, 0)
+        s = solve([left - m, a**2 - (m*a + c)], [a, c], dict=True)
+        assert len(s) == 1 and d > s[0][a]
+        return {"a": s[0][a], "b": s[0][c], "c": m*d + s[0][c]}
+
+# Rating: writes one car's distance from another's with a shift in time, then uses the sign of a difference of rates; nearest anchor: derangements of 5 (1600).
+- id: meth.differentiation.derivative-meaning.two-seconds-behind
+  title: "Always Two Seconds Behind"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1610
+  responseSkills: { calculation: 1450, reasoning: 1600, proof: 1600 }
+  variants:
+    - { v: 25, g: 50 }
+    - { v: 30, g: 60 }
+    - { v: 20, g: 40 }
+    - { v: 15, g: 30 }
+  stem: |
+    Two cars drive along the same straight road. The second car passes every point of the road exactly 2 seconds after the first car. After $t$ seconds, the first car is $s(t)$ meters from the start of the road, so the second car is $s(t - 2)$ meters from the start.
+  parts:
+    - id: a
+      prompt: |
+        For a while, both cars drive at a constant {{v}} m/s. How many meters apart are they?
+      rating: 1400
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: |
+        Explain why, at any time $t$, the second car's speed is $s'(t - 2)$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: shift, description: "Says that the second car's distance-time graph is the first car's graph moved 2 units to the right (or that the second car repeats the first car's motion 2 seconds later)", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Explains that the shift doesn't change the shape, so the gradient at t is the gradient of the first graph at t − 2 (or uses the definition of the derivative as a limit)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Then the first car slows down, so $s'(t)$ gets smaller and smaller. Prove that the distance between the cars gets smaller during this time, once the first car has been slowing down for at least 2 seconds.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: gap, description: "Writes the distance between the cars as s(t) − s(t − 2)", points: 1, dimension: reasoning }
+          - { id: rate, description: "Finds its rate of change: s′(t) − s′(t − 2), or compares the two speeds at the same moment", points: 1, dimension: reasoning }
+          - { id: sign, description: "Explains that s′(t) < s′(t − 2) because the speed has been falling for those 2 seconds, so the rate is negative and the distance falls", points: 1, dimension: proof }
+  solution: |
+    **(a)** The second car reaches the first car's position 2 seconds later. At {{v}} m/s it travels $2 \times {{v}} = {{g}}$ meters in this time, so the cars are {{g}} m apart.
+
+    **(b)** The second car does exactly what the first car did 2 seconds earlier. So its distance-time graph, $y = s(t - 2)$, is the graph of $y = s(t)$ moved 2 units to the right. Moving a graph doesn't change its shape. So the gradient of the second graph at $t$ is the same as the gradient of the first graph at $t - 2$, which is $s'(t - 2)$. This gradient is the second car's speed.
+
+    **(c)** The distance between the cars is
+    $$D(t) = s(t) - s(t - 2).$$
+
+    Its rate of change is the first car's speed minus the second car's speed:
+    $$D'(t) = s'(t) - s'(t - 2).$$
+
+    The first car has been slowing down since time $t - 2$ or earlier, so its speed now is less than its speed 2 seconds ago: $s'(t) < s'(t - 2)$. So $D'(t) < 0$, and the distance between the cars is getting smaller.
+
+    This is why cars get closer together when traffic slows down, even if every driver keeps the same gap in *time*.
+  verify: |
+    def answers(v, **rest):
+        t = symbols("t", real=True)
+        s = lambda u: v*u + 7
+        return {"a": simplify(s(t) - s(t - 2))}

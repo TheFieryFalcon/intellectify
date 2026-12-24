@@ -747,3 +747,284 @@
         while b/(a + b) <= Rational(9, 10):
             a, b, n = a*(1 + Rational(p, 100)), b*(1 + Rational(q, 100)), n + 1
         return {"a": n}
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: four terms and a known total, then a ratio found by testing small values; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.geometric.angles-of-a-quadrilateral
+  title: "Four Angles in a Geometric Sequence"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1390 }
+  stem: |
+    The four angles of a quadrilateral, in increasing order, form a geometric sequence. The angles inside a quadrilateral add to $360°$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that the common ratio is 2. Find the *largest* angle.
+      marks: 2
+      rating: 1380
+      answer: { type: numeric, key: '192', unit: '°' }
+    - id: b
+      prompt: |
+        Suppose instead that the smallest angle is $9°$. The common ratio is a whole number. Find it. $r =$
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '3' }
+  solution: |
+    **(a)** Let the smallest angle be $a°$. The angles are $a$, $2a$, $4a$ and $8a$ degrees, so
+    $$a + 2a + 4a + 8a = 15a = 360, \qquad a = 24.$$
+
+    The largest angle is $8 \times 24° = 192°$. This is more than $180°$, so the quadrilateral has one corner that points inward.
+
+    **(b)** The angles are $9$, $9r$, $9r^2$ and $9r^3$ degrees. Their sum is 360, so dividing by 9 gives
+    $$1 + r + r^2 + r^3 = 40.$$
+
+    Try whole numbers: $r = 2$ gives 15, and $r = 3$ gives $1 + 3 + 9 + 27 = 40$. So $r = 3$. The left side keeps growing after that, so no larger number works. The angles are $9°$, $27°$, $81°$ and $243°$.
+  verify: |
+    def answers():
+        a, r = symbols("a r", positive=True)
+        s = solve(sum(a*2**k for k in range(4)) - 360, a)[0]
+        R = [v for v in range(1, 50) if sum(9*v**k for k in range(4)) == 360]
+        assert len(R) == 1
+        return {"a": 8*s, "b": R[0]}
+
+# Rating: sets two general terms equal and then sees that the ratios cancel in a product; nearest anchor: solve XA = X + B (1480).
+- id: meth.sequences.geometric.one-climbs-as-the-other-falls
+  title: "One Climbs as the Other Falls"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1460, proof: 1430 }
+  variants:
+    - { a: 5, b: 32805, sb: '32\,805', r: 3, p: 6561, k: 8, n: 5, v: 405, c: '164\,025' }
+    - { a: 3, b: 12288, sb: '12\,288', r: 2, p: 4096, k: 12, n: 7, v: 192, c: '36\,864' }
+    - { a: 2, b: 31250, sb: '31\,250', r: 5, p: 15625, k: 6, n: 4, v: 250, c: '62\,500' }
+    - { a: 7, b: 28672, sb: '28\,672', r: 4, p: 4096, k: 6, n: 4, v: 448, c: '200\,704' }
+  stem: |
+    One geometric sequence starts at {{a}}, and each term is {{r}} times the one before. Another starts at ${{sb}}$, and each term is $\dfrac{1}{ {{r}} }$ of the one before.
+  parts:
+    - id: a
+      prompt: |
+        For one value of $n$, the two sequences have the same $n$th term. Find $n$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Multiply the $n$th term of one sequence by the $n$th term of the other. Prove that the result is the same for every $n$.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: terms, description: "Writes the general terms of both sequences", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that the powers of the two ratios multiply to 1, so the product doesn't depend on n", points: 1, dimension: proof }
+  solution: |
+    **(a)** The general terms are ${{a}} \times {{r}}^{n - 1}$ and ${{sb}} \times \left(\dfrac{1}{ {{r}} }\right)^{n - 1}$. Set them equal, and multiply both sides by ${{r}}^{n - 1}$:
+    $${{a}} \times {{r}}^{2(n - 1)} = {{sb}}, \qquad {{r}}^{2(n - 1)} = {{p}} = {{r}}^{ {{k}} }.$$
+
+    So $2(n - 1) = {{k}}$ and $n = {{n}}$. Both sequences have {{v}} there.
+
+    **(b)** The product of the $n$th terms is
+    $${{a}} \times {{r}}^{n - 1} \times {{sb}} \times \left(\frac{1}{ {{r}} }\right)^{n - 1} = {{a}} \times {{sb}} \times \left({{r}} \times \frac{1}{ {{r}} }\right)^{n - 1} = {{a}} \times {{sb}} \times 1^{n - 1} = {{c}}.$$
+
+    There is no $n$ left, so it is the same for every $n$. Each step multiplies one term by {{r}} and divides the other by {{r}}.
+  verify: |
+    def answers(a, b, r, **rest):
+        s, u, v = [], Rational(a), Rational(b)
+        for n in range(1, 60):
+            if u == v: s.append(n)
+            u, v = u*r, v/r
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: splits one sequence into two geometric ones and handles them separately; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.geometric.up-then-down-again
+  title: "Up, Then Down, Again and Again"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Long-run behavior"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { s: 10, u: 2, d: '0.4', p: '0.8', w: 20, t: '4.096', c: '13.43', k: 13, n: 28, oc: '10.32', od: 21 }
+    - { s: 10, u: 3, d: '0.3', p: '0.9', w: 30, t: '6.561', c: '32.28', k: 32, n: 66, oc: '21.85', od: 43 }
+    - { s: 100, u: '1.5', d: '0.6', p: '0.9', w: 150, t: '65.61', c: '47.56', k: 47, n: 96, oc: '43.71', od: 87 }
+  stem: |
+    A sequence starts with $t_1 = {{s}}$. To get the next term, multiply by {{u}}. To get the one after that, multiply by {{d}}. Then multiply by {{u}} again, then by {{d}}, and so on, taking turns forever.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $t_9$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{t}}', places: 4 }
+    - id: b
+      prompt: |
+        Half of all the steps make the terms larger. Explain why the terms still approach 0.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: pair, description: "Finds that two steps together multiply by the product of the two numbers, which is less than 1", points: 1, dimension: reasoning }
+          - { id: both, description: "Explains that the odd terms and the even terms are both geometric with this ratio, so both approach 0", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Which is the last term that is at least 1? $n =$
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Two steps together multiply by ${{u}} \times {{d}} = {{p}}$. From $t_1$ to $t_9$ there are 8 steps, which is 4 pairs. So $t_9 = {{s}} \times {{p}}^4 = {{t}}$.
+
+    **(b)** The odd terms $t_1, t_3, t_5, \ldots$ are geometric with ratio {{p}}. So are the even terms $t_2, t_4, t_6, \ldots$, which start at $t_2 = {{w}}$. Since {{p}} is between 0 and 1, both lists approach 0. Together they make the whole sequence, so all the terms approach 0.
+
+    **(c)** Look at the two lists separately.
+
+    - *Even terms:* after $k$ pairs of steps from $t_2$, the term is $t_{2 + 2k} = {{w}} \times {{p}}^k$. This is at least 1 when $k \le {{c}}$, so the last one has $k = {{k}}$ and $n = 2 + 2 \times {{k}} = {{n}}$.
+    - *Odd terms:* $t_{1 + 2k} = {{s}} \times {{p}}^k$ is at least 1 when $k \le {{oc}}$. The last of these is $t_{ {{od}} }$, which comes earlier.
+
+    So the last term that is at least 1 has $n = {{n}}$.
+  verify: |
+    def answers(s, u, d, **rest):
+        t, u, d = [Rational(s)], Rational(u), Rational(d)
+        for i in range(400):
+            t.append(t[-1]*(u if i % 2 == 0 else d))
+        last = max(i for i, v in enumerate(t) if v >= 1) + 1
+        return {"a": t[8], "c": last}
+
+# Rating: writes a ratio as 3 minus a shrinking fraction, a form the student has to choose; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.sequences.geometric.almost-geometric
+  title: "Almost a Geometric Sequence"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Long-run behavior"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580, proof: 1590 }
+  stem: |
+    A sequence has the general term $t_n = 3^n + 2^n$, so it starts $5, 13, 35, 97, \ldots$ Let $r_n = \dfrac{t_{n + 1} }{t_n}$ be the number that $t_n$ is multiplied by to get the next term.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$r_n = 3 - \frac{2^n}{3^n + 2^n}.$$
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: ratio, description: "Writes the ratio with powers of 3 and 2: (3 × 3ⁿ + 2 × 2ⁿ)/(3ⁿ + 2ⁿ)", points: 1, dimension: reasoning }
+          - { id: split, description: "Rewrites the top as 3(3ⁿ + 2ⁿ) − 2ⁿ, or works back from the result, correctly", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $r_n$ is always less than 3, but approaches 3 as $n$ increases.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: less, description: "Explains that the fraction taken away is always positive", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows that the fraction approaches 0 (e.g. it is less than (2/3)ⁿ, or equals 1/(1.5ⁿ + 1))", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Find the smallest $n$ for which $r_n > 2.999$. $n =$
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '18' }
+  solution: |
+    **(a)** Since $3^{n + 1} = 3 \times 3^n$ and $2^{n + 1} = 2 \times 2^n$, the top of the ratio is
+    $$3 \times 3^n + 2 \times 2^n = 3(3^n + 2^n) - 2^n.$$
+
+    Divide by $t_n = 3^n + 2^n$:
+    $$r_n = \frac{3(3^n + 2^n) - 2^n}{3^n + 2^n} = 3 - \frac{2^n}{3^n + 2^n}.$$
+
+    **(b)** The fraction that is taken away has a positive top and bottom, so it is positive. So $r_n < 3$ for every $n$.
+
+    Making the bottom smaller makes the fraction larger, so
+    $$0 < \frac{2^n}{3^n + 2^n} < \frac{2^n}{3^n} = \left(\frac{2}{3}\right)^n.$$
+
+    Since $\dfrac{2}{3}$ is between 0 and 1, $\left(\dfrac{2}{3}\right)^n$ approaches 0. The fraction is trapped between it and 0, so it approaches 0 too, and $r_n$ approaches 3.
+
+    **(c)** We need the fraction to be less than 0.001. Divide its top and bottom by $2^n$:
+    $$\frac{1}{1.5^n + 1} < 0.001, \qquad 1.5^n + 1 > 1000, \qquad 1.5^n > 999.$$
+
+    A calculator gives $n > 17.03$, so the smallest is $n = 18$.
+
+    In the long run, the $2^n$ hardly matters, and the sequence behaves almost like one with a common ratio of 3.
+  verify: |
+    def answers():
+        t = lambda n: 3**n + 2**n
+        n = 1
+        while Rational(t(n + 1), t(n)) <= Rational(2999, 1000):
+            assert Rational(t(n + 1), t(n)) == 3 - Rational(2**n, t(n))
+            n += 1
+        return {"c": n}
+
+# Rating: finds a distance from a right triangle with a 30° angle, then uses touching circles; nearest anchor: Specialist questions near 1650.
+- id: meth.sequences.geometric.circles-in-a-corner
+  title: "Circles Packed Into a Corner"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Recursive rules"
+  rating: 1670
+  requiresCalculator: true
+  responseSkills: { calculation: 1590, reasoning: 1660, reading: 1590 }
+  stem: |
+    Two straight lines meet at $O$ at an angle of $60°$. Circles are drawn between them, so that each circle touches both lines and also touches the next circle. They get smaller and smaller toward $O$, and never end. The centers are all on the line that cuts the angle in half.
+
+    ```diagram
+    view: [-0.8, 9.6, -5.2, 5.2]
+    width: 330
+    alt: "Two lines from the point O open at 60 degrees. A large circle touches both lines. A circle one third as wide fits between it and O, and a smaller one fits after that. A dashed line through the centers cuts the angle in half"
+    points: { O: [0, 0], A: [8.8, 5.0807], B: [8.8, -5.0807], C: [6, 0], D: [2, 0], E: [0.66667, 0], F: [9.4, 0] }
+    draw:
+      - { type: segment, from: O, to: A }
+      - { type: segment, from: O, to: B }
+      - { type: segment, from: O, to: F, dashed: true, color: muted }
+      - { type: circle, center: C, radius: 3, color: accent }
+      - { type: circle, center: D, radius: 1, color: accent }
+      - { type: circle, center: E, radius: 0.33333, color: accent }
+      - { type: point, at: C }
+      - { type: point, at: D }
+      - { type: text, at: [-0.4, 0.3], text: 'O' }
+    ```
+
+    A line that touches a circle is perpendicular to the radius at that point.
+  parts:
+    - id: a
+      prompt: |
+        A circle has radius $R$. Find the distance from its center to $O$ in terms of $R$.
+      rating: 1500
+      answer: { type: expression, key: '2R', vars: { R: { domain: [0.5, 5] } } }
+    - id: b
+      prompt: |
+        The radii form a geometric sequence. Find the common ratio, from each circle to the next smaller one. $r =$
+      marks: 3
+      rating: 1670
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+    - id: c
+      prompt: |
+        The largest circle has a radius of 81 cm. How many of the circles have a radius of more than 0.01 cm?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '9' }
+  solution: |
+    **(a)** Draw the radius to the point where the circle touches one of the lines. It makes a right angle there. So the center, this point and $O$ form a right triangle. Its angle at $O$ is half of $60°$, which is $30°$. The radius is opposite this angle, and the distance $d$ to the center is the hypotenuse:
+    $$\sin 30° = \frac{R}{d}, \qquad \frac{1}{2} = \frac{R}{d}, \qquad d = 2R.$$
+
+    **(b)** Let the next smaller circle have radius $s$. By part (a), the centers are $2R$ and $2s$ from $O$, on the same line. So the distance between them is $2R - 2s$. The circles touch, so this distance is also the sum of the radii:
+    $$2R - 2s = R + s, \qquad R = 3s, \qquad \frac{s}{R} = \frac{1}{3}.$$
+
+    This works for every pair of neighbors, so the common ratio is $\dfrac{1}{3}$.
+
+    **(c)** The radius of circle $n$ is $81 \times \left(\dfrac{1}{3}\right)^{n - 1}$ cm. We need
+    $$81 \times \left(\frac{1}{3}\right)^{n - 1} > 0.01, \qquad 3^{n - 1} < 8100.$$
+
+    Since $3^8 = 6561$ and $3^9 = 19\,683$, the largest possible $n - 1$ is 8. So 9 circles have a radius of more than 0.01 cm.
+  verify: |
+    def answers():
+        R, s, d = symbols("R s d", positive=True)
+        D = solve(sin(pi/6)*d - R, d)[0]
+        q = solve(D - D.subs(R, s) - (R + s), s)[0]/R
+        n, rad = 0, Rational(81)
+        while rad > Rational(1, 100):
+            n, rad = n + 1, rad*q
+        return {"a": D, "b": simplify(q), "c": n}

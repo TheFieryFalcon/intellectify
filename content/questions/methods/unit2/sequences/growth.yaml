@@ -812,3 +812,269 @@
         while b*(1 + g) >= W:
             b, n = b*(1 + g) - W, n + 1
         return {"a": F, "b": n}
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: finds a yearly ratio from a half-life, then a whole number of years; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.sequences.growth.half-gone-then-nine-tenths
+  title: "Half the Value, Then a Tenth"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Depreciation"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { h: 4, r: '0.8409', p: '15.91', c: '13.29', n: 14 }
+    - { h: 3, r: '0.7937', p: '20.63', c: '9.97', n: 10 }
+    - { h: 5, r: '0.8706', p: '12.94', c: '16.61', n: 17 }
+    - { h: 6, r: '0.8909', p: '10.91', c: '19.93', n: 20 }
+  stem: |
+    A tractor loses the same percentage of its value every year. After {{h}} years it is worth exactly half of its price when new.
+  parts:
+    - id: a
+      prompt: |
+        What percentage of its value does it lose each year? Give your answer correct to 2 decimal places, without the % sign.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '100\left(1 - \sqrt[{{h}}]{0.5}\right)' }
+    - id: b
+      prompt: |
+        At the end of which year is it first worth less than a tenth of its price when new?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Let the value be multiplied by $r$ each year.
+
+    **(a)** After {{h}} years, $r^{ {{h}} } = 0.5$, so $r = \sqrt[{{h}}]{0.5} \approx {{r}}$. The value falls by $1 - r$, which is about {{p}}% each year.
+
+    **(b)** We need $r^n < 0.1$. Since $r^{ {{h}} } = 0.5$, this is $0.5^{\frac{n}{ {{h}} }} < 0.1$. A calculator gives $n > {{c}}$, so it first happens at the end of year {{n}}.
+  verify: |
+    def answers(h, **rest):
+        n = 0
+        # r^n < 1/10 exactly when (r^h)^n < (1/10)^h, which uses whole numbers only
+        while Rational(1, 2)**n >= Rational(1, 10)**h:
+            n += 1
+        return {"a": N(100*(1 - Rational(1, 2)**Rational(1, h)), 25), "b": n}
+
+# Rating: counts doublings against a fraction left, then explains a surprising comparison; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.sequences.growth.nearly-all-gone
+  title: "When Nearly All the Bacteria Are Gone"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Populations"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1410 }
+  variants:
+    - { m: 20, a: 140, b: 200, d: 60 }
+    - { m: 30, a: 210, b: 300, d: 90 }
+    - { m: 15, a: 105, b: 150, d: 45 }
+    - { m: 25, a: 175, b: 250, d: 75 }
+  stem: |
+    Bacteria on a kitchen bench double in number every {{m}} minutes. A cleaner kills most of them at once, and then the rest start to double again.
+
+    The bacteria are counted {{m}} minutes after cleaning, and every {{m}} minutes after that.
+  parts:
+    - id: a
+      prompt: |
+        Cleaner $A$ kills 99% of the bacteria. How many minutes after cleaning does a count first show at least as many bacteria as before?
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Cleaner $B$ kills 99.9% of them. How many minutes does it take now?
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Cleaner $B$ leaves only a tenth as many bacteria as cleaner $A$. Explain why this doesn't make the bench stay clean for ten times as long.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: factor, description: "Says that the bacteria left by cleaner B have to grow by an extra factor of 10", points: 1, dimension: reasoning }
+          - { id: few, description: "Explains that growing by a factor of 10 takes only 3 or 4 more doublings, because doubling multiplies the number", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** 1% of the bacteria are left, so they have to grow to 100 times as many. After $n$ doublings there are $2^n$ times as many. Since $2^6 = 64$ and $2^7 = 128$, this takes 7 doublings, or $7 \times {{m}} = {{a}}$ minutes.
+
+    **(b)** Now 0.1% are left, so they have to grow to 1000 times as many. Since $2^9 = 512$ and $2^{10} = 1024$, this takes 10 doublings, or $10 \times {{m}} = {{b}}$ minutes.
+
+    **(c)** The bacteria that cleaner $B$ leaves have to become 10 times as many to reach the number that cleaner $A$ leaves. After that, the two cases grow in the same way. Doubling *multiplies* the number, so a factor of 10 needs only between 3 and 4 doublings ($2^3 = 8$ and $2^4 = 16$). So cleaner $B$ gives a short *extra* time, about {{d}} minutes here, and not ten times the time.
+  verify: |
+    def answers(m, **rest):
+        def wait(left):
+            t, q = 0, left
+            while q < 1:
+                t, q = t + m, 2*q
+            return t
+        return {"a": wait(Rational(1, 100)), "b": wait(Rational(1, 1000))}
+
+# Rating: sees that the growth rate cancels when two balances are compared; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.growth.small-yearly-fee
+  title: "What a Small Yearly Fee Takes Away"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1540
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1540 }
+  variants:
+    - { i: 7, u: '1.07', f: '1.5', v: '0.985', n: 40, k: '0.5463', p: '45.37' }
+    - { i: 6, u: '1.06', f: 1, v: '0.99', n: 30, k: '0.7397', p: '26.03' }
+    - { i: 8, u: '1.08', f: 2, v: '0.98', n: 35, k: '0.4931', p: '50.69' }
+  stem: |
+    Two funds each grow by {{i}}% every year, and the same amount is invested in each. Fund $A$ charges no fee. At the end of every year, just after the growth is added, fund $B$ takes a fee of {{f}}% of the balance.
+  parts:
+    - id: a
+      prompt: |
+        After {{n}} years, by what percentage is the balance in fund $B$ less than the balance in fund $A$? Give your answer correct to 2 decimal places, without the % sign.
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '100\left(1 - {{v}}^{ {{n}} }\right)' }
+    - id: b
+      prompt: |
+        Suppose that both funds had grown by a different percentage every year. Explain what would happen to the answer to part (a).
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: same, description: "Says that the answer would stay the same", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that both balances contain the same growth factor and the same starting amount, which cancel when the balances are divided", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $P$ be the amount invested in each fund. After {{n}} years, fund $A$ holds $P \times {{u}}^{ {{n}} }$.
+
+    In fund $B$, each year multiplies the balance by {{u}} for the growth, and then by {{v}} for the fee. So it holds $P \times ({{u}} \times {{v}})^{ {{n}} }$. Compare the two:
+    $$\frac{\text{fund } B}{\text{fund } A} = \frac{P \times {{u}}^{ {{n}} } \times {{v}}^{ {{n}} }}{P \times {{u}}^{ {{n}} }} = {{v}}^{ {{n}} } \approx {{k}}.$$
+
+    So fund $B$ holds about {{p}}% less.
+
+    **(b)** The answer would be the same. The growth multiplies both balances by the same number, so it cancels when we divide, and so does $P$. Only the fee and the number of years matter.
+  verify: |
+    def answers(i, f, n, **rest):
+        A = B = Rational(1000)
+        for _ in range(n):
+            A = A*(1 + Rational(i, 100))
+            B = B*(1 + Rational(i, 100))*(1 - Rational(f)/100)
+        return {"a": N(100*(A - B)/A, 25)}
+
+# Rating: models two orders of growing and taxing, then proves a comparison in two letters; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.sequences.growth.taxed-now-or-later
+  title: "Taxed Every Year or Only at the End?"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1630
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1620, proof: 1630 }
+  variants:
+    - { P: 10000, sP: '10\,000', i: 6, u: '1.06', s: 30, v: '0.7', w: '4.2', x: '1.042', n: 20, a: '22769.54641569', A: '22\,769.55', b: '25449.94830549', B: '25\,449.95', T: '32\,071.35', U: '22\,071.35' }
+    - { P: 20000, sP: '20\,000', i: 5, u: '1.05', s: 20, v: '0.8', w: 4, x: '1.04', n: 25, a: '53316.72662975', A: '53\,316.73', b: '58181.67905439', B: '58\,181.68', T: '67\,727.10', U: '47\,727.10' }
+    - { P: 50000, sP: '50\,000', i: 8, u: '1.08', s: 25, v: '0.75', w: 6, x: '1.06', n: 15, a: '119827.90965498', A: '119\,827.91', b: '131456.34178244', B: '131\,456.34', T: '158\,608.46', U: '108\,608.46' }
+  stem: |
+    \${{P}} is invested for {{n}} years at {{i}}% per year, compounded yearly. The investor pays {{s}}% of the interest as tax. There are two kinds of account.
+
+    - **Account 1:** at the end of every year, the tax on that year's interest is taken out of the account.
+    - **Account 2:** nothing is taken out until the end of the {{n}} years. Then {{s}}% of *all* the interest is taken as tax.
+  parts:
+    - id: a
+      prompt: |
+        How much is left in account 1 after {{n}} years, in dollars, to the nearest cent?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}', rounding: money }
+    - id: b
+      prompt: |
+        How much is left from account 2 after the tax is paid, in dollars, to the nearest cent?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: money }
+    - id: c
+      prompt: |
+        Let the interest rate be $R$, written as a decimal, and let the investor keep a fraction $k$ of the interest after tax, where $R > 0$ and $0 < k < 1$. Prove that after **2 years**, account 2 always leaves more money than account 1.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: one, description: "Finds the amount in account 1 after 2 years: P(1 + kR)²", points: 1, dimension: reasoning }
+          - { id: two, description: "Finds the amount from account 2: P + kP((1 + R)² − 1), or an equal form", points: 1, dimension: reasoning }
+          - { id: difference, description: "Simplifies the difference to PkR²(1 − k), or compares the two expansions term by term", points: 1, dimension: reasoning }
+          - { id: positive, description: "Uses 0 < k < 1 and R > 0 to show that the difference is positive, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** The investor keeps ${{v}}$ of each year's interest, so account 1 really grows by ${{v}} \times {{i}} = {{w}}$% a year. After {{n}} years it holds
+    $${{sP}} \times {{x}}^{ {{n}} } \approx {{A}}.$$
+
+    **(b)** Account 2 grows to ${{sP}} \times {{u}}^{ {{n}} } \approx {{T}}$. Of this, ${{U}}$ is interest, and the investor keeps ${{v}}$ of it. So what is left is
+    $${{sP}} + {{v}} \times {{U}} \approx {{B}}.$$
+
+    **(c)** Let $P$ be the amount invested. Account 1 is multiplied by $1 + kR$ each year, so after 2 years it holds
+    $$P(1 + kR)^2 = P(1 + 2kR + k^2R^2).$$
+
+    Account 2 grows to $P(1 + R)^2$, so its interest is $P(1 + R)^2 - P = P(2R + R^2)$. The investor keeps a fraction $k$ of this, so account 2 leaves
+    $$P + kP(2R + R^2) = P(1 + 2kR + kR^2).$$
+
+    Subtract the first from the second:
+    $$P(kR^2 - k^2R^2) = PkR^2(1 - k).$$
+
+    Every factor is positive, because $k$ is between 0 and 1. So account 2 always leaves more. In account 1, the tax taken in the first year can't earn any interest in the second.
+  verify: |
+    def answers(P, i, s, n, **rest):
+        g, t = Rational(i, 100), Rational(s, 100)
+        one = two = Rational(P)
+        for _ in range(n):
+            one = one + one*g - t*one*g
+            two = two + two*g
+        return {"a": N(one, 25), "b": N(two - t*(two - P), 25)}
+
+# Rating: one idea, using the two-year result again on the squares; nearest anchor: Specialist questions near 1650.
+- id: meth.sequences.growth.two-rates-or-their-average
+  title: "Two Rates or Their Average?"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1700 }
+  stem: |
+    Two people each invest $2P$ dollars, compounded yearly.
+
+    - The first puts $P$ dollars in an account that multiplies the money by $a$ every year, and $P$ dollars in an account that multiplies it by $b$ every year, where $a$ and $b$ are positive and $a \ne b$.
+    - The second puts all $2P$ dollars in an account that multiplies the money by $m = \dfrac{a + b}{2}$ every year.
+
+    For example, the first could earn 3% on one half and 7% on the other, while the second earns 5% on everything.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the first person has more money after 2 years.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: amounts, description: "Writes both amounts after 2 years: P(a² + b²) and 2Pm²", points: 1, dimension: reasoning }
+          - { id: square, description: "Writes the difference as a square, such as P(a − b)²/2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses a ≠ b to show that the difference is positive, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the first person also has more money after 4 years. (It may help to use part (a) more than once.)
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: again, description: "Applies the inequality of part (a) to a² and b² in place of a and b", points: 1, dimension: reasoning }
+          - { id: link, description: "Uses part (a) to compare the average of a² and b² with m², and squares both sides correctly (both are positive)", points: 1, dimension: proof }
+          - { id: conclude, description: "Combines the two inequalities and turns the result back into amounts of money", points: 1, dimension: proof }
+  solution: |
+    **(a)** After 2 years the first person has $Pa^2 + Pb^2$ and the second has $2Pm^2$. The difference is
+    $$\begin{aligned}
+    P(a^2 + b^2) - 2P\left(\frac{a + b}{2}\right)^2 &= P\left(a^2 + b^2 - \frac{a^2 + 2ab + b^2}{2}\right) \\
+    &= \frac{P(a^2 - 2ab + b^2)}{2} \\
+    &= \frac{P(a - b)^2}{2}.
+    \end{aligned}$$
+
+    Since $a \ne b$, the square is positive. So the first person has more.
+
+    **(b)** Divide the result of part (a) by $2P$. It says that for any two different positive numbers, the average of their squares is more than the square of their average:
+    $$\frac{a^2 + b^2}{2} > m^2. \qquad (1)$$
+
+    The numbers $a^2$ and $b^2$ are also positive and different, so the same is true for them:
+    $$\frac{a^4 + b^4}{2} > \left(\frac{a^2 + b^2}{2}\right)^2. \qquad (2)$$
+
+    Both sides of (1) are positive, so squaring keeps the order:
+    $$\left(\frac{a^2 + b^2}{2}\right)^2 > m^4.$$
+
+    Together with (2), this gives $\dfrac{a^4 + b^4}{2} > m^4$. Multiply by $2P$: $P(a^4 + b^4) > 2Pm^4$. The left side is what the first person has after 4 years, and the right side is what the second person has.

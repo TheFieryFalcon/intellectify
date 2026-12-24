@@ -786,3 +786,252 @@
             assert v % 2 == 0
             v, k = v//2, k + 1
         return {"b": k}
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: the ends give the ratio and the total gives the first term; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.geometric-series.rope-in-pieces
+  title: "A Rope Cut Into Longer and Longer Pieces"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1390 }
+  variants:
+    - { L: 93, n: 5, m: 4, k: 16, r: 2, a: 3, S: 31, w: five }
+    - { L: 80, n: 4, m: 3, k: 27, r: 3, a: 2, S: 40, w: four }
+    - { L: 90, n: 4, m: 3, k: 8, r: 2, a: 6, S: 15, w: four }
+    - { L: 242, n: 5, m: 4, k: 81, r: 3, a: 2, S: 121, w: five }
+  stem: |
+    A rope {{L}} m long is cut into {{w}} pieces. From shortest to longest, the lengths form a geometric sequence. The longest piece is {{k}} times as long as the shortest.
+  parts:
+    - id: a
+      prompt: |
+        Find the common ratio. $r =$
+      rating: 1330
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        Find the length of the shortest piece.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}', unit: m }
+  solution: |
+    **(a)** Going from the first piece to the last takes {{m}} multiplications, so $r^{ {{m}} } = {{k}}$. The pieces get longer, so $r$ is positive and $r = {{r}}$.
+
+    **(b)** Let the shortest piece be $a$ m. The total is
+    $$\frac{a({{r}}^{ {{n}} } - 1)}{ {{r}} - 1} = {{S}}a = {{L}}.$$
+    So $a = {{a}}$, and the shortest piece is {{a}} m long.
+  verify: |
+    def answers(L, n, k, **rest):
+        a, r = symbols("a r", positive=True)
+        R = [v for v in solve(r**(n - 1) - k, r) if v.is_real and v > 0]
+        assert len(R) == 1
+        return {"a": R[0], "b": solve(sum(a*R[0]**i for i in range(n)) - L, a)[0]}
+
+# Rating: two unknowns are removed by using the last term in place of a power; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.sequences.geometric-series.first-last-and-total
+  title: "First Term, Last Term and Total"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1520
+  responseSkills: { calculation: 1490, reasoning: 1510 }
+  variants:
+    - { a: 5, l: 1280, S: 2555, r: 2, n: 9, u: 2550, v: 1275, p: 256, m: 8 }
+    - { a: 2, l: 1458, S: 2186, r: 3, n: 7, u: 2184, v: 728, p: 729, m: 6 }
+    - { a: 3, l: 3072, S: 4095, r: 4, n: 6, u: 4092, v: 1023, p: 1024, m: 5 }
+    - { a: 4, l: 2500, S: 3124, r: 5, n: 5, u: 3120, v: 624, p: 625, m: 4 }
+  stem: |
+    A geometric series starts with {{a}} and ends with {{l}}. The total is {{S}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the common ratio. $r =$
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        How many terms are there?
+      rating: 1400
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Multiply the whole series by $r$. Every term moves along one place, so $rS$ has the same terms as $S$, except that it loses the first term, {{a}}, and gains one more after the last, ${{l}}r$. So
+    $$rS - S = {{l}}r - {{a}}.$$
+
+    Put in $S = {{S}}$ and collect the terms with $r$:
+    $${{S}}r - {{l}}r = {{S}} - {{a}}, \qquad {{v}}r = {{u}}, \qquad r = {{r}}.$$
+
+    **(b)** The last term is ${{a}} \times {{r}}^{n - 1} = {{l}}$, so ${{r}}^{n - 1} = {{p}} = {{r}}^{ {{m}} }$. So $n = {{n}}$.
+  verify: |
+    def answers(a, l, S, **rest):
+        s = []
+        for n in range(2, 14):
+            for r in range(2, 60):
+                if a*r**(n - 1) == l and sum(a*r**i for i in range(n)) == S: s.append((r, n))
+        r = symbols("r")
+        R = solve(S*(r - 1) - (l*r - a), r)
+        assert len(s) == 1 and R == [s[0][0]]
+        return {"a": R[0], "b": s[0][1]}
+
+# Rating: finds a ceiling that the total never reaches, then uses it twice; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.geometric-series.trail-that-may-never-end
+  title: "Will the Hiker Ever Finish?"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1540, proof: 1490 }
+  variants:
+    - { L: 600, d: 70, M: 700, f: '\frac{1}{7}', c: '18.47', n: 19, e: 60 }
+    - { L: 450, d: 50, M: 500, f: '\frac{1}{10}', c: '21.85', n: 22, e: 45 }
+    - { L: 700, d: 80, M: 800, f: '\frac{1}{8}', c: '19.74', n: 20, e: 70 }
+  stem: |
+    A hiker sets out on a trail that is {{L}} km long. Because the hiker gets more and more tired, the distance walked each day is 10% less than on the day before.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that the hiker would walk {{d}} km on the first day. Prove that the total distance is always less than {{M}} km, however many days the hiker walks.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: total, description: "Finds the total after n days in a simplified form (e.g. 10 × the first day × (1 − 0.9ⁿ))", points: 1, dimension: reasoning }
+          - { id: less, description: "Explains that 0.9ⁿ is positive, so the total is always less than the given number", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        On which day does this hiker reach the end of the trail?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{n}}' }
+    - id: c
+      prompt: |
+        Another hiker slows down in the same way, but starts with $x$ km on the first day. For which values of $x$ does this hiker reach the end of the trail one day?
+      marks: 2
+      rating: 1550
+      answer: { type: interval, variable: x, key: '({{e}}, \infty)' }
+  solution: |
+    **(a)** The daily distances are geometric with first term {{d}} and ratio 0.9. After $n$ days the total is
+    $$S_n = \frac{ {{d}}(1 - 0.9^n)}{1 - 0.9} = {{M}}(1 - 0.9^n).$$
+
+    Since $0.9^n$ is positive, $1 - 0.9^n < 1$. So $S_n < {{M}}$ for every $n$.
+
+    **(b)** We need ${{M}}(1 - 0.9^n) \ge {{L}}$. So
+    $$1 - 0.9^n \ge \frac{ {{L}} }{ {{M}} }, \qquad 0.9^n \le {{f}}.$$
+
+    A calculator gives $n \ge {{c}}$, so the hiker finishes on day {{n}}.
+
+    **(c)** With $x$ km on the first day, the total after $n$ days is $10x(1 - 0.9^n)$. As $n$ increases, $0.9^n$ approaches 0. So the total gets as close to $10x$ as you like, but never reaches it.
+
+    - If $10x > {{L}}$, the total passes {{L}} after enough days.
+    - If $10x \le {{L}}$, the total is always less than {{L}}. Even when $10x$ is exactly {{L}}, the hiker never gets to the end.
+
+    So the hiker finishes when $x > {{e}}$.
+  verify: |
+    def answers(L, d, **rest):
+        q = Rational(9, 10)
+        n, S, step = 0, Rational(0), Rational(d)
+        while S < L:
+            S, step, n = S + step, step*q, n + 1
+        x, k = symbols("x k", positive=True)
+        ceiling = summation(x*q**k, (k, 0, oo))
+        e = solve(ceiling - L, x)[0]
+        return {"b": n, "c": Interval.open(e, oo)}
+
+# Rating: adds a formula that already came from a sum, splitting it into two known sums; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.sequences.geometric-series.total-of-the-totals
+  title: "Adding Up the Totals"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1570 }
+  stem: |
+    A game gives you coins every day. On day 1 you get 1 coin. On day 2 you get $1 + 2$ coins, on day 3 you get $1 + 2 + 4$ coins, on day 4 you get $1 + 2 + 4 + 8$ coins, and so on.
+  parts:
+    - id: a
+      prompt: |
+        Write the number of coins that you get *on* day $n$ in terms of $n$, without a sum of $n$ terms.
+      rating: 1350
+      answer: { type: expression, key: '2^n - 1', vars: { n: { domain: [1, 8] } } }
+    - id: b
+      prompt: |
+        Write the *total* number of coins that you have after day $n$ in terms of $n$, without a sum of $n$ terms.
+      marks: 3
+      rating: 1580
+      answer: { type: expression, key: '2^{n + 1} - n - 2', vars: { n: { domain: [1, 8] } } }
+    - id: c
+      prompt: |
+        After which day do you first have more than 10 000 coins in total?
+      rating: 1420
+      answer: { type: numeric, key: '13' }
+  solution: |
+    **(a)** On day $n$ you get the sum of $n$ terms of the geometric series $1 + 2 + 4 + \cdots$:
+    $$\frac{1(2^n - 1)}{2 - 1} = 2^n - 1.$$
+
+    **(b)** The total is
+    $$(2^1 - 1) + (2^2 - 1) + (2^3 - 1) + \cdots + (2^n - 1).$$
+
+    Add the powers of 2 first, and then take away the $n$ ones:
+    $$\left(2 + 4 + 8 + \cdots + 2^n\right) - n = \frac{2(2^n - 1)}{2 - 1} - n = 2^{n + 1} - 2 - n.$$
+
+    As a check, after day 3 this gives $16 - 2 - 3 = 11$, and $1 + 3 + 7 = 11$.
+
+    **(c)** After day 12 the total is $2^{13} - 14 = 8178$. After day 13 it is $2^{14} - 15 = 16\,369$. So it first passes 10 000 after day 13.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        day = lambda m: sum(2**i for i in range(m))
+        tot = lambda m: sum(day(j) for j in range(1, m + 1))
+        A, B, C = symbols("A B C")
+        s = solve([A*2**m + B*m + C - tot(m) for m in (1, 2, 3)], [A, B, C])
+        T = s[A]*2**n + s[B]*n + s[C]
+        assert all(T.subs(n, m) == tot(m) for m in range(1, 25))
+        d = solve([A*2**m + B - day(m) for m in (1, 2)], [A, B])
+        assert all(d[A]*2**m + d[B] == day(m) for m in range(1, 25))
+        k = 1
+        while tot(k) <= 10000: k += 1
+        return {"a": d[A]*2**n + d[B], "b": T, "c": k}
+
+# Rating: one idea, pairing terms the same distance from the middle; nearest anchor: Specialist questions near 1660.
+- id: meth.sequences.geometric-series.both-ends-against-the-middle
+  title: "Both Ends Against the Middle"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    A geometric sequence has a positive first term $a$ and a positive common ratio $r$. It has an odd number of terms, so there is one term in the middle.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that there are 3 terms. Prove that their sum is at least 3 times the middle term.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: difference, description: "Compares the sum with 3 times the middle term (e.g. a + ar + ar² − 3ar)", points: 1, dimension: reasoning }
+          - { id: square, description: "Writes the difference as a(r − 1)² or an equal form, and explains why it isn't negative", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now suppose that there are $2n + 1$ terms, where $n$ is any positive whole number. Prove that their sum is at least $2n + 1$ times the middle term.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: middle, description: "Finds the middle term, arⁿ, or names it", points: 1, dimension: reasoning }
+          - { id: pair, description: "Pairs the terms that are the same distance from the middle", points: 1, dimension: reasoning }
+          - { id: bound, description: "Proves that each pair adds to at least twice the middle term (e.g. with a square)", points: 1, dimension: proof }
+          - { id: total, description: "Adds the n pairs and the middle term to reach the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** The terms are $a$, $ar$ and $ar^2$. Take 3 times the middle term from the sum:
+    $$a + ar + ar^2 - 3ar = a(1 - 2r + r^2) = a(1 - r)^2.$$
+    This isn't negative, because $a > 0$ and a square is at least 0. So the sum is at least $3ar$.
+
+    **(b)** There are $n$ terms on each side of the middle one. Call the middle term $m$. Going $k$ places to the right multiplies by $r^k$, and going $k$ places to the left divides by $r^k$. So the terms $k$ places from the middle are $mr^k$ and $\dfrac{m}{r^k}$.
+
+    Show that this pair adds to at least $2m$. Let $q = r^k$, which is positive. Then
+    $$mq + \frac{m}{q} - 2m = \frac{m(q^2 - 2q + 1)}{q} = \frac{m(q - 1)^2}{q} \ge 0.$$
+
+    So each pair adds to at least $2m$. There is one pair for each $k$ from 1 to $n$, so the $n$ pairs add to at least $2nm$. Add the middle term:
+    $$\text{sum} \ge 2nm + m = (2n + 1)m.$$
+
+    The two sides are equal only when $r = 1$, and then all the terms are the same.
