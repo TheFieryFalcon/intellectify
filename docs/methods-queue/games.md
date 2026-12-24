@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-24 01:13
+Claim: 2026-12-24 01:33
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Claim: 2026-12-24 01:13
 | 15 | 5 | 2026-12-23 20:44 | Cal (schemer), outright | 32 | Cal 46, Bo 20, Eve 16, Dev 0 (out turn 32), Ada 0 (out turn 29) | 772k | Two scientists were in the race at once. Cal broke the pact with Ada and took all their cities by turn 29, with 225 troops for the home. Dev held one home behind a fort and cannon and researched the Scientific Revolution on turn 31. On turn 32, the turn Dev would have won, Eve stormed that home with 204 troops and 112 in support from Bo, and had 1 left. Eve's whole army was there, so on the same turn Cal took Eve's home and five more regions and went from 8 to 12 cities. Cal had gifted Eve troops and urged them to attack Dev. |
 | 16 | 5 | 2026-12-23 22:08 | Bo (warmonger), outright | 26 | Bo 43, Eve 20, Ada 10, Cal 8, Dev 0 (out turn 16) | 629k | Cal led with 41 points and 10 cities on turn 21, with their armies in the northeast against Eve. Bo broke the pact with Cal on turn 20 and swept Cal's thinly held cities from behind, taking the home, which had 1 troop, on turn 25. Cal fell from 10 cities to 3 in four turns. Ada, Cal and Eve all saw the win coming on turn 25, but Eve broke a one-turn-old pact with Cal to take two of their cities, not Bo's, and on the last turn Ada took Bo's home and Eve one more city, which wasn't enough. Neither scientist reached the 60% alert: Dev went out early and Ada lost their home on turn 16. |
 | 17 | 6 | 2026-12-24 01:12 | Fin (schemer), science | 30 | Bo 35, Eve 35, Fin 15, Cal 13, Ada 4, Dev 4 | 960k | The first science win by a player who isn't a scientist. The alerts only cover players with the Printing Press, so Fin banked 395 Insight without it and nobody was warned, while the 60% and 75% alerts sent Bo and Cal at Ada and Eve at Dev. Fin helped urge the others on, then bought the Printing Press and the Scientific Revolution together on turn 28. Only Eve could reach Fin's home, and on turn 30 they sent 63 across the sea and Fin held with 1 left, while 103 more of Eve's troops were supporting another city. Fin had 4 cities from turn 13 and never lost one. |
-| 18 | 6 | todo | | | | | |
+| 18 | 6 | 2026-12-24 01:33 | Ada (scientist), science | 32 | Bo 63, Cal 23, Ada 8, Dev 5, Fin 3, Eve 0 (out turn 24) | 964k | Bo met the outright win on the same Fall, with 16 of 27 cities and two rival homes, but science is checked first, as in game 12. Bo was one city short of it on the Fall before, with 13. Ada sat in a corner with 3 cities, never fought for them until the last turn and told every rival who else to attack. Fin and Bo pointed out at the 75% alert that Ada's home was nearly empty, but Cal spent turns 25 to 30 on Dev, the other scientist, and Fin's army was cut off by Bo. Cal broke the pact with Ada only on the last turn and took one of the 3 cities, which left the two Ada needed. Fin had 12 of 27 cities on turn 24 and one on turn 32. |
 | 19 | 6 | todo | | | | | |
 | 20 | 7 | todo | | | | | |
 | 21 | 7 | todo | | | | | |
@@ -37,5 +37,5 @@ Written after the last game.
 
 - Game 1: should the Scientific Revolution announcement give the exact turn it wins? "At the end of the next Fall" was misread by the player trying to stop it.
 - Game 2: Cal took many empty cities with 1 troop each, and half a rival's cities changed hands in a turn or two. Is an undefended city meant to be that cheap to take?
-- Game 12: Cal reached the outright win on the same Fall that Ada won by science. The rules say "first one wins" but not which counts first on the same Fall, and the script checks science first. Decide the order and say it in the rules.
+- Games 12 and 18: a player reached the outright win on the same Fall that Ada won by science. The rules say "first one wins" but not which counts first on the same Fall, and the script checks science first. Decide the order and say it in the rules.
 - Game 17: the science alerts skip a player who hasn't researched the Printing Press, so Fin saved for both techs in secret and won. Should the alerts count Insight whether or not they have it?
