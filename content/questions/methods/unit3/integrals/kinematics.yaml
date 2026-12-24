@@ -1346,3 +1346,253 @@
     So car B is faster at every moment between the start and $t = 10$.
 
     The cars start side by side. The distance that B is ahead when $t = 10$ is $\displaystyle\int_0^{10} d(t)\,dt$, which is positive because $d(t) > 0$ for $0 < t < 10$. So car B is ahead.
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: two integrals and an antiderivative of a squared bracket, put together on one track; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.kinematics.two-trains-one-track
+  title: "Two Trains Braking on One Track"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1430, reading: 1430 }
+  variants:
+    - { D: 600, k: '0.03', T: 30, m: '1', M: '', S: 20, c: '0.01', A: 260, B: 200, x: 140, F: 270, y: 130 }
+    - { D: 300, k: '0.06', T: 20, m: '1.2', M: '1.2', S: 10, c: '0.02', A: 140, B: 60, x: 100, F: 160, y: 80 }
+    - { D: 650, k: '0.03', T: 30, m: '1.5', M: '1.5', S: 20, c: '0.01', A: 260, B: 300, x: 90, F: 270, y: 80 }
+    - { D: 750, k: '0.015', T: 40, m: '0.8', M: '0.8', S: 30, c: '0.005', A: 315, B: 360, x: 75, F: 320, y: 70 }
+  stem: |
+    Two trains are moving toward each other on the same straight track. When they are {{D}} m apart, both drivers brake. After $t$ seconds, train $A$ is moving at ${{k}}({{T}} - t)^2$ m/s until it stops when $t = {{T}}$. Train $B$ is moving at ${{M}}({{S}} - t)$ m/s until it stops when $t = {{S}}$.
+  parts:
+    - id: a
+      prompt: |
+        How many meters apart are the trains when train $B$ stops?
+      rating: 1450
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        How many meters apart are they when both have stopped?
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    Neither train changes direction, so the distance each one travels is the integral of its velocity. The gap between them gets smaller by the sum of the two distances.
+
+    **(a)** From $t = 0$ to $t = {{S}}$, train $B$ travels
+    $$\int_0^{ {{S}} } {{M}}({{S}} - t)\,dt = \frac{ {{m}} \times {{S}}^2}{2} = {{B}} \text{ m}.$$
+    Train $A$ travels
+    $$\int_0^{ {{S}} } {{k}}({{T}} - t)^2\,dt = \Big[-{{c}}({{T}} - t)^3\Big]_0^{ {{S}} } = {{A}} \text{ m}.$$
+    The gap is ${{D}} - {{B}} - {{A}} = {{x}}$ m.
+
+    **(b)** Train $B$ has already stopped. By $t = {{T}}$, train $A$ has traveled
+    $$\Big[-{{c}}({{T}} - t)^3\Big]_0^{ {{T}} } = {{F}} \text{ m}.$$
+    The gap is ${{D}} - {{B}} - {{F}} = {{y}}$ m.
+  verify: |
+    def answers(D, k, T, m, S, **rest):
+        t = symbols("t")
+        k, m = Rational(str(k)), Rational(str(m))
+        a = integrate(k*(T - t)**2, (t, 0, S))
+        b = integrate(m*(S - t), (t, 0, S))
+        return {"a": D - a - b, "b": D - b - integrate(k*(T - t)**2, (t, 0, T))}
+
+# Rating: follows the position through three signed areas; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.kinematics.position-from-three-areas
+  title: "Following a Particle Through Three Areas"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1440
+  responseSkills: { calculation: 1380, reasoning: 1430, reading: 1430 }
+  variants:
+    - { x: 2, s: '2', a: 6, b: 9, c: 5, p: 8, q: '-1', r: '4', d: 20, n: 2, w: 'It goes through 0 once on the way from 8 to $-1$, and once on the way from $-1$ to 4.' }
+    - { x: -3, s: '-3', a: 5, b: 8, c: 4, p: 2, q: '-6', r: '-2', d: 17, n: 2, w: 'It goes through 0 once on the way from $-3$ to 2, and once on the way from 2 to $-6$.' }
+    - { x: -4, s: '-4', a: 10, b: 9, c: 6, p: 6, q: '-3', r: '3', d: 25, n: 3, w: 'It goes through 0 once on each of the three stretches.' }
+    - { x: 1, s: '1', a: 7, b: 5, c: 2, p: 8, q: '3', r: '5', d: 14, n: 0, w: 'All of these are positive, and between them the particle moves only one way, so it is never at 0.' }
+  stem: |
+    A particle moves along a straight line for 10 seconds. Its velocity after $t$ seconds is $v$ m/s. The graph of $v$ against $t$ is above the $t$-axis for $0 < t < 3$, below it for $3 < t < 7$, and above it for $7 < t < 10$. The areas of the three regions between the graph and the $t$-axis are {{a}}, {{b}} and {{c}}, in that order. When $t = 0$, the displacement of the particle from the origin is ${{s}}$ m.
+  parts:
+    - id: a
+      prompt: |
+        Find its displacement from the origin, in meters, when $t = 10$.
+      rating: 1390
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        How many meters does it travel altogether?
+      rating: 1390
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: |
+        How many times is the particle at the origin during the 10 seconds?
+      rating: 1440
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    An area above the $t$-axis is a movement in the positive direction. An area below it is a movement in the negative direction.
+
+    **(a)** Follow the displacement from one change of direction to the next.
+
+    - At $t = 3$ it is ${{s}} + {{a}} = {{p}}$.
+    - At $t = 7$ it is ${{p}} - {{b}} = {{q}}$.
+    - At $t = 10$ it is ${{q}} + {{c}} = {{r}}$.
+
+    So the displacement at the end is ${{r}}$ m.
+
+    **(b)** For the distance, every area counts as positive: ${{a}} + {{b}} + {{c}} = {{d}}$ m.
+
+    **(c)** The displacement goes from ${{s}}$ to {{p}}, then to ${{q}}$, then to ${{r}}$. {{w}} So the particle is at the origin {{n}} times.
+  verify: |
+    def answers(x, a, b, c, **rest):
+        stops = [x]
+        for move in (a, -b, c):
+            stops.append(stops[-1] + move)
+        n = sum(1 for u, v in zip(stops, stops[1:]) if u*v < 0)
+        assert 0 not in stops
+        return {"a": stops[-1], "b": sum(abs(v - u) for u, v in zip(stops, stops[1:])), "c": n}
+
+# Rating: a repeated motion turned into an endless geometric series of times; nearest anchor: derangements of 5 (1600).
+- id: meth.integrals.kinematics.bounces-without-end
+  title: "Endless Bounces in a Limited Time"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, reading: 1560 }
+  variants:
+    - { h: 5, r: '0.8', T: 1, V: 10, u: '8', g: '1.6', E: 9 }
+    - { h: 20, r: '0.6', T: 2, V: 20, u: '12', g: '2.4', E: 8 }
+    - { h: 45, r: '0.5', T: 3, V: 30, u: '15', g: '3', E: 9 }
+    - { h: 20, r: '0.75', T: 2, V: 20, u: '15', g: '3', E: 14 }
+  stem: |
+    A ball is dropped from rest, {{h}} m above the ground. While it is in the air, its acceleration is $10$ m/s² downward. Each time it hits the ground, it leaves again at once with {{r}} times the speed it had just before. In this model the ball bounces infinitely many times.
+  parts:
+    - id: a
+      prompt: |
+        How many seconds are there between the first bounce and the second?
+      rating: 1500
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: |
+        Even so, the ball bounces only for a limited time. How many seconds after it is dropped does the bouncing end?
+      rating: 1600
+      answer: { type: numeric, key: '{{E}}' }
+  solution: |
+    **(a)** Take down as positive for the first fall. The velocity after $t$ seconds is $\int 10\,dt = 10t$, because it starts at 0. The distance fallen is $\int 10t\,dt = 5t^2$. The ball hits the ground when $5t^2 = {{h}}$, so $t = {{T}}$. Its speed is then $10 \times {{T}} = {{V}}$ m/s.
+
+    It leaves the ground at ${{r}} \times {{V}} = {{u}}$ m/s. Now take up as positive, and start the time again from the bounce. The velocity is ${{u}} - 10t$ and the height is ${{u}}t - 5t^2 = t({{u}} - 5t)$. This is 0 again when $t = \dfrac{ {{u}} }{5} = {{g}}$.
+
+    So there are {{g}} seconds between the first two bounces.
+
+    **(b)** If the ball leaves the ground at $u$ m/s, the same working shows that it lands $\dfrac{u}{5}$ seconds later. Its velocity is then $u - 10 \times \dfrac{u}{5} = -u$, so it lands with the speed it left with. After the bounce it has {{r}} times that speed, so its next time in the air is {{r}} times as long.
+
+    So the times between bounces are a geometric sequence with first term {{g}} and common ratio {{r}}. Add the first fall and the sum to infinity:
+    $${{T}} + \frac{ {{g}} }{1 - {{r}} } = {{E}} \text{ seconds}.$$
+  verify: |
+    def answers(h, r, **rest):
+        r = Rational(str(r))
+        t = symbols("t", positive=True)
+        x = symbols("x", positive=True)
+        fall = solve(integrate(10*x, (x, 0, t)) - h, t)[0]
+        speed = 10*fall
+        gap = solve(r*speed*t - 5*t**2, t)[0]
+        k = symbols("k", integer=True, nonnegative=True)
+        total = fall + summation(gap*r**k, (k, 0, oo))
+        return {"a": gap, "b": simplify(total)}
+
+# Rating: distance with a moving turn, then a stationary point in the constant; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.integrals.kinematics.least-distance-traveled
+  title: "The Constant That Gives the Shortest Trip"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1650
+  responseSkills: { calculation: 1610, reasoning: 1640 }
+  variants:
+    - { T: 2, T2: 4, C: '\frac{8}{3}', k: '1', D: '2', L: '\frac{8}{3} - 2 + \frac{4}{3}' }
+    - { T: 3, T2: 9, C: '9', k: '\frac{9}{4}', D: '\frac{27}{4}', L: '9 - \frac{27}{4} + \frac{9}{2}' }
+    - { T: 4, T2: 16, C: '\frac{64}{3}', k: '4', D: '16', L: '\frac{64}{3} - 16 + \frac{32}{3}' }
+    - { T: 6, T2: 36, C: '72', k: '9', D: '54', L: '72 - 54 + 36' }
+  stem: |
+    A particle moves in a straight line for {{T}} seconds. Its velocity after $t$ seconds is $v = t^2 - k$ m/s, where $k$ is a constant with $0 < k < {{T2}}$. The total distance it travels is $D$ meters.
+  parts:
+    - id: a
+      prompt: |
+        Find $D$ in terms of $k$. $D =$
+      rating: 1600
+      answer: { type: expression, key: '{{C}} - {{T}}k + \frac{4}{3}k\sqrt{k}', vars: { k: { domain: [0.2, 3.8] } } }
+    - id: b
+      prompt: |
+        Find the value of $k$ for which $D$ is least. $k =$
+      rating: 1650
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        Find the least value of $D$.
+      rating: 1610
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    **(a)** The velocity is negative until $t = \sqrt{k}$, and positive after that. So the distance is
+    $$D = -\int_0^{\sqrt{k} } (t^2 - k)\,dt + \int_{\sqrt{k} }^{ {{T}} } (t^2 - k)\,dt.$$
+    An antiderivative is $\dfrac{t^3}{3} - kt$. At $t = \sqrt{k}$ it is $\dfrac{k\sqrt{k} }{3} - k\sqrt{k} = -\dfrac{2}{3}k\sqrt{k}$, and at $t = {{T}}$ it is ${{C}} - {{T}}k$. So
+    $$D = \frac{2}{3}k\sqrt{k} + {{C}} - {{T}}k + \frac{2}{3}k\sqrt{k} = {{C}} - {{T}}k + \frac{4}{3}k\sqrt{k}.$$
+
+    **(b)** Write $k\sqrt{k}$ as $k^{\frac{3}{2} }$ and differentiate with respect to $k$:
+    $$\frac{dD}{dk} = -{{T}} + 2\sqrt{k}.$$
+    This is 0 when $\sqrt{k} = \dfrac{ {{T}} }{2}$, so $k = {{k}}$. For smaller $k$ the derivative is negative, and for larger $k$ it is positive. So this is where $D$ is least.
+
+    (The particle then turns around when $t = \sqrt{k}$, exactly halfway through its trip.)
+
+    **(c)** Put this value into the formula:
+    $$D = {{L}} = {{D}}.$$
+  verify: |
+    def answers(T, **rest):
+        t, s = symbols("t s", positive=True)
+        # s is the time of the turn, so k = s^2
+        D = expand(integrate(s**2 - t**2, (t, 0, s)) + integrate(t**2 - s**2, (t, s, T)))
+        best = [r for r in solve(diff(D, s), s) if 0 < r < T]
+        assert len(best) == 1
+        k = symbols("k", positive=True)
+        return {"a": D.subs(s, sqrt(k)), "b": best[0]**2, "c": D.subs(s, best[0])}
+
+# Rating: one idea, comparing the motion with its own reflection in time; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.kinematics.trip-with-mirror-symmetry
+  title: "Speeding Up and Slowing Down in Mirror Image"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    A lift starts from rest and moves for $T$ seconds. After $t$ seconds its acceleration is $a(t)$, its velocity is $v(t)$ and its displacement from the start is $x(t)$. The second half of the trip is the first half in reverse: whatever the acceleration is $t$ seconds after the start, it is the opposite $t$ seconds before the end. That is,
+    $$a(T - t) = -a(t) \qquad \text{for } 0 \le t \le T.$$
+    You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: |
+        Let $w(t) = v(T - t)$. Prove that $w(t) = v(t)$ for $0 \le t \le T$. Deduce that the lift is at rest at the end of the trip.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates w(t) with the chain rule to get −a(T − t)", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses the condition on a to show that w − v has derivative 0, so it is constant", points: 1, dimension: reasoning }
+          - { id: middle, description: "Finds that the constant is 0 (e.g. by looking at t = T/2)", points: 1, dimension: proof }
+          - { id: rest, description: "Deduces that v(T) = v(0) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the lift has covered exactly half of its displacement after half of the time. That is, $x\left(\dfrac{T}{2}\right) = \dfrac{1}{2}x(T)$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: setup, description: "Compares the first and second halves of the trip (e.g. considers x(t) + x(T − t), or two integrals of v)", points: 1, dimension: reasoning }
+          - { id: use, description: "Uses v(T − t) = v(t) correctly", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the argument to show that half the displacement is covered at t = T/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the chain rule, $w'(t) = v'(T - t) \times (-1) = -a(T - t)$. We are told that $-a(T - t) = a(t)$, and $a(t) = v'(t)$. So $w'(t) = v'(t)$.
+
+    So the derivative of $w(t) - v(t)$ is always 0, and $w(t) - v(t)$ is constant. When $t = \dfrac{T}{2}$,
+    $$w\left(\frac{T}{2}\right) - v\left(\frac{T}{2}\right) = v\left(T - \frac{T}{2}\right) - v\left(\frac{T}{2}\right) = 0.$$
+    So the constant is 0, and $v(T - t) = v(t)$ for $0 \le t \le T$.
+
+    Put $t = 0$: $v(T) = v(0) = 0$. The lift is at rest at the end.
+
+    **(b)** Let $s(t) = x(t) + x(T - t)$. By the chain rule and part (a),
+    $$s'(t) = v(t) - v(T - t) = 0.$$
+    So $s(t)$ is constant. It has the same value at $t = 0$ and at $t = \dfrac{T}{2}$:
+    $$x(0) + x(T) = x\left(\frac{T}{2}\right) + x\left(\frac{T}{2}\right).$$
+    Since $x(0) = 0$, this gives $x\left(\dfrac{T}{2}\right) = \dfrac{1}{2}x(T)$.

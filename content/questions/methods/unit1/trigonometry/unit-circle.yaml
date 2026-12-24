@@ -1380,3 +1380,249 @@
         k = nsimplify(g, [sqrt(3)])
         assert abs(N(k, 30) - g) < 1e-25
         return {"a": k}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: exact values in two formulas, then a complementary angle; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.unit-circle.rectangle-in-a-circle
+  title: "A Rectangle With Its Corners on a Circle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { R: 2, w: '2\sqrt{3}', h: 2, A: '4\sqrt{3}', P: '4\sqrt{3} + 4' }
+    - { R: 4, w: '4\sqrt{3}', h: 4, A: '16\sqrt{3}', P: '8\sqrt{3} + 8' }
+    - { R: 6, w: '6\sqrt{3}', h: 6, A: '36\sqrt{3}', P: '12\sqrt{3} + 12' }
+    - { R: 10, w: '10\sqrt{3}', h: 10, A: '100\sqrt{3}', P: '20\sqrt{3} + 20' }
+  stem: |
+    A circle has its center at $(0, 0)$ and a radius of {{R}}. A rectangle has all four corners on the circle, and its sides are parallel to the axes. The corner in the first quadrant is at the angle $\theta$, measured counterclockwise from the positive $x$-axis.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact area of the rectangle when $\theta = 30°$.
+      rating: 1410
+      answer: { type: numeric, key: '{{A}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find its exact perimeter when $\theta = 30°$.
+      rating: 1410
+      answer: { type: numeric, key: '{{P}}', form: [exact] }
+    - id: c
+      prompt: |
+        Which other angle $\theta$, in degrees, gives a rectangle with the same area?
+      rating: 1430
+      answer: { type: numeric, key: '60' }
+  solution: |
+    The corner in the first quadrant is $({{R}}\cos\theta, {{R}}\sin\theta)$. The other corners are its reflections in the axes. So the rectangle is $2 \times {{R}}\cos\theta$ wide and $2 \times {{R}}\sin\theta$ high.
+
+    **(a)** When $\theta = 30°$, $\cos\theta = \dfrac{\sqrt{3}}{2}$ and $\sin\theta = \dfrac{1}{2}$. The width is ${{w}}$ and the height is ${{h}}$, so the area is
+    $${{w}} \times {{h}} = {{A}}.$$
+
+    **(b)** The perimeter is $2({{w}} + {{h}}) = {{P}}$.
+
+    **(c)** Since $\cos 60° = \sin 30°$ and $\sin 60° = \cos 30°$, the angle $60°$ swaps the width and the height. The area stays the same, so $\theta = 60°$.
+
+    No other angle works. The same area means the same value of $\sin\theta\cos\theta$, and so of $\sin^2\theta\cos^2\theta = \dfrac{1}{4} \times \dfrac{3}{4} = \dfrac{3}{16}$. Let $u = \cos^2\theta$. Then $u(1 - u) = \dfrac{3}{16}$, so $u = \dfrac{3}{4}$ or $u = \dfrac{1}{4}$. These give only $30°$ and $60°$.
+  verify: |
+    def answers(R, **rest):
+        t = pi/6
+        x, y = R*cos(t), R*sin(t)
+        A = 4*x*y
+        s = [d for d in range(1, 90) if d != 30 and abs(N(4*R**2*cos(pi*d/180)*sin(pi*d/180) - A)) < 1e-9]
+        assert len(s) == 1
+        return {"a": A, "b": 4*x + 4*y, "c": s[0]}
+
+# Rating: sees that the two angles add to π, then gets the radius from arc length; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.unit-circle.twice-at-one-height
+  title: "Twice at the Same Height on a Hoop"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { s: 10, t: 50, S: 60, r: '\frac{60}{\pi}', q: '\frac{\pi}{6}', v: '\frac{1}{2}', h: '\frac{30}{\pi}' }
+    - { s: 15, t: 45, S: 60, r: '\frac{60}{\pi}', q: '\frac{\pi}{4}', v: '\frac{\sqrt{2}}{2}', h: '\frac{30\sqrt{2}}{\pi}' }
+    - { s: 8, t: 16, S: 24, r: '\frac{24}{\pi}', q: '\frac{\pi}{3}', v: '\frac{\sqrt{3}}{2}', h: '\frac{12\sqrt{3}}{\pi}' }
+    - { s: 6, t: 30, S: 36, r: '\frac{36}{\pi}', q: '\frac{\pi}{6}', v: '\frac{1}{2}', h: '\frac{18}{\pi}' }
+  stem: |
+    A circular hoop stands upright. An ant starts at the point of the hoop that is level with its center, on the right, and walks counterclockwise along the hoop. After walking {{s}} cm it is $h$ cm above the level of the center. It is next at this height after walking {{t}} cm altogether, measured from the start.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact radius of the hoop, in centimeters.
+      rating: 1550
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact value of $h$.
+      rating: 1560
+      answer: { type: numeric, key: '{{h}}', form: [exact] }
+  solution: |
+    Let the radius be $r$ cm. After walking $s$ cm, the ant has turned through $\dfrac{s}{r}$ radians, so its height above the center is $r\sin\dfrac{s}{r}$.
+
+    **(a)** On the first turn, the angles $\theta$ and $\pi - \theta$ give the same height. So the two angles add to $\pi$:
+    $$\frac{ {{s}} }{r} + \frac{ {{t}} }{r} = \pi, \qquad \text{so} \qquad r = {{r}}.$$
+
+    **(b)** The first angle is $\dfrac{ {{s}} }{r} = \dfrac{ {{s}}\pi}{ {{S}} } = {{q}}$. So
+    $$h = r\sin{{q}} = {{r}} \times {{v}} = {{h}}.$$
+  verify: |
+    def answers(s, t, **rest):
+        # The top of the hoop is halfway between the two places, a quarter turn from the start.
+        quarter = Rational(s + t, 2)
+        r = quarter/(pi/2)
+        assert simplify(r*sin(s/r) - r*sin(t/r)) == 0
+        return {"a": r, "b": r*sin(s/r)}
+
+# Rating: two angles with the same sine, split into two cases; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.unit-circle.must-it-be-right-angled
+  title: "Must This Triangle Have a Right Angle?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1570
+  responseSkills: { calculation: 1490, reasoning: 1560, proof: 1560 }
+  variants:
+    - { A: 20, p: 70, q: 110 }
+    - { A: 25, p: 65, q: 115 }
+    - { A: 35, p: 55, q: 125 }
+    - { A: 40, p: 50, q: 130 }
+  stem: |
+    In a triangle $ABC$, $\sin B = \cos A$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $A = {{A}}°$. Find all the possible sizes of angle $B$, in degrees.
+      rating: 1500
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        Now $A$ can be any size. Prove that either the triangle has a right angle at $C$, or $B$ is exactly $90°$ larger than $A$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes the condition as two sines being equal, or two cosines (e.g. sin B = sin(90° − A))", points: 1, dimension: reasoning }
+          - { id: cases, description: "Says that two angles between 0° and 180° with the same sine are equal or add to 180°, or splits into cases that cover everything in another way", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows that one case gives C = 90° and the other gives B = 90° + A", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\cos {{A}}° = \sin(90° - {{A}}°) = \sin {{p}}°$. So $\sin B = \sin {{p}}°$, and $B$ is ${{p}}°$ or $180° - {{p}}° = {{q}}°$. Both are possible, because ${{A}}° + {{q}}°$ is still less than $180°$.
+
+    **(b)** $B$ is between $0°$ and $180°$, so $\sin B > 0$. So $\cos A > 0$, which means that $A$ is acute, and $90° - A$ is acute too.
+
+    Since $\cos A = \sin(90° - A)$, we have
+    $$\sin B = \sin(90° - A).$$
+    Two angles between $0°$ and $180°$ have the same sine only if they are equal or add to $180°$.
+
+    - If $B = 90° - A$, then $A + B = 90°$, so $C = 90°$.
+    - If $B + (90° - A) = 180°$, then $B = 90° + A$.
+
+    So the triangle has a right angle at $C$, or $B$ is exactly $90°$ larger than $A$.
+  verify: |
+    def answers(A, **rest):
+        return {"a": [b for b in range(1, 180 - A) if abs(N(sin(pi*b/180) - cos(pi*A/180))) < 1e-9]}
+
+# Rating: compares each power with the square, then follows when the two are equal; nearest anchor: derangements of 5 (1600).
+- id: meth.trigonometry.unit-circle.higher-powers-of-both
+  title: "Higher Powers of Sine and Cosine"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1610
+  responseSkills: { calculation: 1550, reasoning: 1600, proof: 1600 }
+  stem: |
+    We know that $\sin^2\theta + \cos^2\theta = 1$ for every angle $\theta$. This question is about higher powers.
+  parts:
+    - id: a
+      prompt: |
+        Let $n$ be a whole number with $n \ge 3$. Prove that $\sin^n\theta + \cos^n\theta \le 1$ for every $\theta$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: size, description: "Uses the fact that sin θ and cos θ are between −1 and 1", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that each higher power is at most the square, including when the sine or cosine is negative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Adds the two inequalities and uses sin²θ + cos²θ = 1 to finish", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Solve $\sin^3\theta + \cos^3\theta = 1$ for $0 \le \theta < 2\pi$. $\theta =$
+      rating: 1590
+      answer: { type: set, key: ['0', '\frac{\pi}{2}'] }
+    - id: c
+      prompt: |
+        Solve $\sin^4\theta + \cos^4\theta = 1$ for $0 \le \theta < 2\pi$. $\theta =$
+      rating: 1610
+      answer: { type: set, key: ['0', '\frac{\pi}{2}', '\pi', '\frac{3\pi}{2}'] }
+  solution: |
+    **(a)** Let $s = \sin\theta$. Then $-1 \le s \le 1$.
+
+    - If $0 \le s \le 1$, then $s^{n-2} \le 1$. Multiply both sides by $s^2$, which isn't negative: $s^n \le s^2$.
+    - If $-1 \le s < 0$, then $s^{n-2}$ is still at most 1 (it is negative when $n$ is odd). So again $s^n = s^2 \times s^{n-2} \le s^2$.
+
+    So $\sin^n\theta \le \sin^2\theta$ for every $\theta$. In the same way, $\cos^n\theta \le \cos^2\theta$. Add these:
+    $$\sin^n\theta + \cos^n\theta \le \sin^2\theta + \cos^2\theta = 1.$$
+
+    **(b)** The total can be 1 only if both powers are exactly equal to the squares. For $s = \sin\theta$ this means $s^3 = s^2$, so $s$ is 0 or 1. In the same way, $\cos\theta$ is 0 or 1. The points of the unit circle whose coordinates are both 0 or 1 are $(1, 0)$ and $(0, 1)$. So $\theta = 0$ or $\theta = \dfrac{\pi}{2}$.
+
+    **(c)** Now $s^4 = s^2$, so $s$ is 0, 1 or $-1$, and the same is true for $\cos\theta$. This gives all four points where the circle meets the axes: $\theta = 0$, $\dfrac{\pi}{2}$, $\pi$ and $\dfrac{3\pi}{2}$.
+  verify: |
+    def answers():
+        def solutions(n):
+            f = lambda t: sin(t)**n + cos(t)**n - 1
+            exact = [k*pi/12 for k in range(24) if simplify(f(k*pi/12)) == 0]
+            # No other solutions: away from these, the function stays below 0.
+            for i in range(6284):
+                t = i/1000
+                if all(abs(t - float(e)) > 0.01 for e in exact) and t < 6.27:
+                    assert float(f(t)) < 0
+            return exact
+        return {"b": solutions(3), "c": solutions(4)}
+
+# Rating: one idea, moving one term across and squaring both equations; nearest anchor: Specialist questions near 1640.
+- id: meth.trigonometry.unit-circle.three-points-that-balance
+  title: "Three Points on the Circle That Balance"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    $P$, $Q$ and $R$ are the points on the unit circle at the angles $\alpha$, $\beta$ and $\gamma$. Their $x$-coordinates add to 0, and so do their $y$-coordinates:
+    $$\cos\alpha + \cos\beta + \cos\gamma = 0 \qquad \text{and} \qquad \sin\alpha + \sin\beta + \sin\gamma = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\cos\alpha\cos\beta + \sin\alpha\sin\beta = -\dfrac{1}{2}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: separate, description: "Separates the terms in γ from the others in both equations, or finds another way to remove γ", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares and adds the two equations", points: 1, dimension: reasoning }
+          - { id: identity, description: "Uses sin² + cos² = 1 for all three angles to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $PQR$ is an equilateral triangle.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: distance, description: "Writes the distance PQ in terms of the coordinates of P and Q", points: 1, dimension: reasoning }
+          - { id: value, description: "Uses part (a) to find it (√3)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why the other two sides have the same length, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Move the terms in $\gamma$ to the other side:
+    $$\cos\alpha + \cos\beta = -\cos\gamma \qquad \text{and} \qquad \sin\alpha + \sin\beta = -\sin\gamma.$$
+    Square both equations and add them. On the right, $\cos^2\gamma + \sin^2\gamma = 1$, so $\gamma$ disappears. On the left,
+    $$\begin{aligned}
+    &\cos^2\alpha + 2\cos\alpha\cos\beta + \cos^2\beta + \sin^2\alpha + 2\sin\alpha\sin\beta + \sin^2\beta \\
+    &= 2 + 2(\cos\alpha\cos\beta + \sin\alpha\sin\beta).
+    \end{aligned}$$
+    So $2 + 2(\cos\alpha\cos\beta + \sin\alpha\sin\beta) = 1$, which gives $\cos\alpha\cos\beta + \sin\alpha\sin\beta = -\dfrac{1}{2}$.
+
+    **(b)** $P$ is $(\cos\alpha, \sin\alpha)$ and $Q$ is $(\cos\beta, \sin\beta)$, so
+    $$\begin{aligned}
+    PQ^2 &= (\cos\alpha - \cos\beta)^2 + (\sin\alpha - \sin\beta)^2 \\
+    &= 2 - 2(\cos\alpha\cos\beta + \sin\alpha\sin\beta) \\
+    &= 2 - 2 \times \left(-\frac{1}{2}\right) = 3.
+    \end{aligned}$$
+    So $PQ = \sqrt{3}$.
+
+    The two equations treat $\alpha$, $\beta$ and $\gamma$ in the same way. So the same argument, with a different angle moved across, gives $QR = \sqrt{3}$ and $PR = \sqrt{3}$. All three sides are equal, so $PQR$ is equilateral.

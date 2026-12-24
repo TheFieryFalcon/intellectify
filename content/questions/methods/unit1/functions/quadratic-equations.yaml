@@ -2010,3 +2010,199 @@
         g = p**2 + q**2
         s = solve(diff(g, p), p)
         return {"b": simplify(g.subs(p, s[0]))}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: names the solutions p and p², then uses the product; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.quadratic-equations.one-solution-squared
+  title: "One Solution Is the Square of the Other"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { c: 27, p: 3, q: 9, k: 12 }
+    - { c: 8, p: 2, q: 4, k: 6 }
+    - { c: 64, p: 4, q: 16, k: 20 }
+    - { c: 125, p: 5, q: 25, k: 30 }
+  stem: |
+    One solution of $x^2 - kx + {{c}} = 0$ is the square of the other, and $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find both solutions. $x =$
+      rating: 1450
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        Find $k$. $k =$
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let the solutions be $p$ and $p^2$. Then
+    $$x^2 - kx + {{c}} = (x - p)(x - p^2) = x^2 - (p + p^2)x + p^3.$$
+    Compare the constants: $p^3 = {{c}}$, so $p = {{p}}$. The solutions are ${{p}}$ and ${{p}}^2 = {{q}}$.
+
+    **(b)** Compare the coefficients of $x$: $k = p + p^2 = {{p}} + {{q}} = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        p, k = symbols("p k", real=True)
+        s = solve([p**2 - k*p + c, p**4 - k*p**2 + c], [p, k], dict=True)
+        # p = 1 makes the two "solutions" the same number, so check it against the equation itself
+        good = [r for r in s if set(solve(symbols("x")**2 - r[k]*symbols("x") + c)) == {r[p], r[p]**2}]
+        assert len(good) == 1
+        r = good[0]
+        return {"a": [r[p], r[p]**2], "b": r[k]}
+
+# Rating: clears a fraction inside a fraction and simplifies to a short quadratic; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.functions.quadratic-equations.fraction-inside-a-fraction
+  title: "An Unknown at the Bottom of a Fraction Inside a Fraction"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1490
+  responseSkills: { calculation: 1490, reasoning: 1450 }
+  variants:
+    - { a: 2, b: 4, d: 8, s: '1 + \sqrt{2}', t: '1 - \sqrt{2}', w: '\frac{2 \pm \sqrt{8} }{2} = 1 \pm \sqrt{2}' }
+    - { a: 4, b: 16, d: 20, s: '2 + \sqrt{5}', t: '2 - \sqrt{5}', w: '\frac{4 \pm \sqrt{20} }{2} = 2 \pm \sqrt{5}' }
+    - { a: 6, b: 36, d: 40, s: '3 + \sqrt{10}', t: '3 - \sqrt{10}', w: '\frac{6 \pm \sqrt{40} }{2} = 3 \pm \sqrt{10}' }
+    - { a: 3, b: 9, d: 13, s: '\frac{3 + \sqrt{13} }{2}', t: '\frac{3 - \sqrt{13} }{2}', w: '\frac{3 \pm \sqrt{13} }{2}' }
+  stem: |
+    Solve this equation, giving exact answers.
+    $$x = {{a}} + \frac{1}{ {{a}} + \dfrac{1}{x} }$$
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['{{s}}', '{{t}}'], form: [exact] }
+  solution: |
+    Start with the bottom of the large fraction: ${{a}} + \dfrac{1}{x} = \dfrac{ {{a}}x + 1}{x}$. Dividing by this turns it upside down, so the equation is
+    $$x = {{a}} + \frac{x}{ {{a}}x + 1}.$$
+    Multiply both sides by ${{a}}x + 1$:
+    $$\begin{aligned}
+    x({{a}}x + 1) &= {{a}}({{a}}x + 1) + x \\
+    {{a}}x^2 + x &= {{b}}x + {{a}} + x \\
+    {{a}}x^2 - {{b}}x - {{a}} &= 0.
+    \end{aligned}$$
+    Divide by {{a}}: $x^2 - {{a}}x - 1 = 0$. The discriminant is ${{b}} + 4 = {{d}}$, so
+    $$x = {{w}}.$$
+    Neither of these makes $x$ or ${{a}}x + 1$ equal to 0, so both are solutions.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x")
+        s = solve(Eq(x, a + 1/(a + 1/x)), x)
+        assert len(s) == 2 and all(simplify(a + 1/(a + 1/r) - r) == 0 for r in s)
+        return {"a": s}
+
+# Rating: rewrites the formula with the root on the bottom, then reads off what happens; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.quadratic-equations.fading-squared-term
+  title: "When the x² Term Fades Away"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1590, proof: 1590 }
+  variants:
+    - { b: 5, c: 10, s: 25, f: 40, t: 20, v: 2 }
+    - { b: 4, c: 12, s: 16, f: 48, t: 24, v: 3 }
+    - { b: 3, c: 15, s: 9, f: 60, t: 30, v: 5 }
+    - { b: 6, c: 24, s: 36, f: 96, t: 48, v: 4 }
+  stem: |
+    The equation $kx^2 + {{b}}x - {{c}} = 0$, where $k$ is a positive constant, has one positive solution. The quadratic formula gives it as
+    $$x = \frac{-{{b}} + \sqrt{ {{s}} + {{f}}k} }{2k}.$$
+    When $k$ is very close to 0, the top and the bottom of this fraction are both close to 0, so it is hard to see how large $x$ is.
+  parts:
+    - id: a
+      prompt: |
+        Prove that this solution can also be written as $x = \dfrac{ {{t}} }{ {{b}} + \sqrt{ {{s}} + {{f}}k} }$.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: multiply, description: "Chooses a valid step, such as multiplying the top and bottom by b + the square root, or cross-multiplying", points: 1, dimension: reasoning }
+          - { id: finish, description: "Simplifies correctly, dividing by 2k, to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        As $k$ gets closer and closer to 0, this solution gets closer and closer to a certain number. What is the number?
+      rating: 1600
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** Multiply the top and the bottom by ${{b}} + \sqrt{ {{s}} + {{f}}k}$. This isn't 0, because it is a positive number plus a square root. The top becomes a difference of two squares:
+    $$\left(\sqrt{ {{s}} + {{f}}k} - {{b}}\right)\left(\sqrt{ {{s}} + {{f}}k} + {{b}}\right) = ({{s}} + {{f}}k) - {{s}} = {{f}}k.$$
+    So
+    $$x = \frac{ {{f}}k}{2k\left({{b}} + \sqrt{ {{s}} + {{f}}k}\right)} = \frac{ {{t}} }{ {{b}} + \sqrt{ {{s}} + {{f}}k} }.$$
+
+    **(b)** In the new form, nothing goes wrong when $k$ is close to 0. The square root gets closer to $\sqrt{ {{s}} } = {{b}}$, so $x$ gets closer to
+    $$\frac{ {{t}} }{ {{b}} + {{b}} } = {{v}}.$$
+
+    This makes sense. When the $x^2$ term is tiny, the equation is almost ${{b}}x - {{c}} = 0$, and its solution is $x = {{v}}$.
+  verify: |
+    def answers(b, c, **rest):
+        k, x = symbols("k x", positive=True)
+        roots = [r for r in solve(k*x**2 + b*x - c, x) if N(r.subs(k, 1)) > 0]
+        assert len(roots) == 1
+        return {"b": limit(roots[0], k, 0, "+")}
+
+# Rating: completes the square, then factorizes a difference of two squares over the integers; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.functions.quadratic-equations.landing-on-a-square-number
+  title: "When Does a Quadratic Land on a Square Number?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1640 }
+  variants:
+    - { b: 6, c: 20, h: 3, P: 11, z: 5, y: 6, p: 2, q: '-8' }
+    - { b: 4, c: 17, h: 2, P: 13, z: 6, y: 7, p: 4, q: '-8' }
+    - { b: 8, c: 23, h: 4, P: 7, z: 3, y: 4, p: '-1', q: '-7' }
+    - { b: 10, c: 42, h: 5, P: 17, z: 8, y: 9, p: 3, q: '-13' }
+  stem: |
+    $x$ is an integer, which can be negative, and $x^2 + {{b}}x + {{c}}$ is the square of an integer. Find every possible value of $x$.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    Let $x^2 + {{b}}x + {{c}} = y^2$, where $y$ is an integer. We can take $y \ge 0$. Complete the square on the left:
+    $$(x + {{h}})^2 + {{P}} = y^2.$$
+    Move the square across and factorize the difference of two squares, with $z = x + {{h}}$:
+    $$y^2 - z^2 = {{P}}, \qquad \text{so} \qquad (y - z)(y + z) = {{P}}.$$
+
+    Both brackets are integers, and {{P}} is prime. The brackets add to $2y \ge 0$, so they aren't both negative. So one of them is 1 and the other is {{P}}. Adding them gives $2y = {{P}} + 1$, so $y = {{y}}$. Subtracting them gives $z = {{z}}$ or $z = -{{z}}$.
+
+    Since $x = z - {{h}}$, the possible values are $x = {{z}} - {{h}} = {{p}}$ and $x = -{{z}} - {{h}} = {{q}}$. In both cases $x^2 + {{b}}x + {{c}} = {{y}}^2$.
+  verify: |
+    def answers(b, c, **rest):
+        # Two squares differ by at least 2|z| + 1, so |z| can't be large; a wide search is complete.
+        return {"a": [x for x in range(-500, 501) if sqrt(x**2 + b*x + c).is_integer]}
+
+# Rating: one idea, writing the discriminant as a sum of squares (or comparing two values of f); nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.rule-that-forces-two-solutions
+  title: "A Rule That Forces Two Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    $a$, $b$ and $c$ are real numbers with $a \ne 0$ and
+    $$5a + 3b + 2c = 0.$$
+    Prove that the equation $ax^2 + bx + c = 0$ always has two different real solutions.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: use, description: "Uses the condition to remove one letter, or to link two values of the quadratic", points: 1, dimension: reasoning }
+          - { id: form, description: "Reaches an expression whose sign can be judged (e.g. the discriminant b² + 6ab + 10a²)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Shows that the discriminant is always positive (e.g. (b + 3a)² + a²), or that the graph must cross the x-axis", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses a ≠ 0 to rule out equal solutions, and concludes", points: 1, dimension: proof }
+  solution: |
+    From the condition, $2c = -5a - 3b$. Put this into the discriminant:
+    $$\begin{aligned}
+    b^2 - 4ac &= b^2 - 2a(2c) \\
+    &= b^2 + 2a(5a + 3b) \\
+    &= b^2 + 6ab + 10a^2.
+    \end{aligned}$$
+    Treat this as a quadratic in $b$ and complete the square:
+    $$b^2 + 6ab + 10a^2 = (b + 3a)^2 + a^2.$$
+    The first square is at least 0, and $a^2 > 0$ because $a \ne 0$. So the discriminant is always positive, and the equation has two different real solutions.
+
+    **Another way.** Let $f(x) = ax^2 + bx + c$. Then $f(1) = a + b + c$ and $f(2) = 4a + 2b + c$, so $f(1) + f(2) = 5a + 3b + 2c = 0$. So $f(1)$ and $f(2)$ are either both 0 or have opposite signs. If both are 0, the solutions are 1 and 2. If they have opposite signs, part of the parabola is above the $x$-axis and part is below it. A parabola like this always crosses the axis twice.
