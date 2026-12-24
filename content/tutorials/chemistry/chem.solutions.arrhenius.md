@@ -53,7 +53,7 @@ $$\ce{CH3COOH(aq) <=> CH3COO-(aq) + H+(aq)}$$
 
 The double arrow shows a change that goes both ways. Molecules keep splitting into ions, and ions keep joining into molecules again. In a 0.1 mol L⁻¹ solution, only about 1 in every 75 molecules of ethanoic acid is ionized at any moment.
 
-**Strong and weak bases.** A **strong base** gives all of its hydroxide ions when it dissolves. The hydroxides of group 1, and of barium, are strong and soluble. Calcium hydroxide is strong too, because all of it that dissolves is present as ions, but not much of it dissolves. Ammonia is a **weak base**: only a small fraction of its molecules have reacted with water at any moment.
+**Strong and weak bases.** A **strong base** gives all of its hydroxide ions when it dissolves. The hydroxides of group 1, and of strontium and barium, are strong and soluble. Calcium hydroxide is strong too, because all of it that dissolves is present as ions, but not much of it dissolves. Ammonia is a **weak base**: only a small fraction of its molecules have reacted with water at any moment.
 
 **Conductivity shows the ions.** A solution conducts electricity because its ions are free to move and carry charge. More ions in each liter carry more current. Compare solutions of *the same concentration*:
 

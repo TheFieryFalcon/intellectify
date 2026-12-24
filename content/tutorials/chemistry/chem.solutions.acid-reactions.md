@@ -52,14 +52,14 @@ Copper, silver and gold don't react with dilute acids in the first way. Nitric a
 |---|---|
 | strong acids: $\ce{H+(aq)}$ and the anion | weak acids: $\ce{CH3COOH(aq)}$ |
 | soluble ionic compounds | solids: $\ce{CuO(s)}$, $\ce{CaCO3(s)}$ |
-| alkalis: the cation and $\ce{OH-(aq)}$ | water and gases |
+| strong alkalis: the cation and $\ce{OH-(aq)}$ | water and gases |
 | | metals: $\ce{Zn(s)}$ |
 
 Then leave out the spectator ions. For copper(II) oxide and sulfuric acid, the sulfate ions don't change:
 
 $$\ce{CuO(s) + 2H+(aq) -> Cu^2+(aq) + H2O(l)}$$
 
-For any strong acid with any alkali, all that is left is
+When a strong acid reacts with a strong alkali and the salt is soluble, all that is left is
 
 $$\ce{H+(aq) + OH-(aq) -> H2O(l)}.$$
 
@@ -84,7 +84,7 @@ To write an equation and observations for an acid or a base:
 1. Decide which of the five patterns fits.
 2. Work out the formula of the salt from the charges of its ions.
 3. Write the other products, and balance the equation.
-4. For an ionic equation, split up strong acids, alkalis and soluble salts into ions. Leave weak acids, solids, gases and water whole.
+4. For an ionic equation, split up strong acids, strong alkalis and soluble salts into ions. Leave weak acids, solids, gases and water whole.
 5. Remove the spectator ions. Check that atoms and charge balance.
 6. For observations, go through each reactant and product: what does it look like, and when does it appear or disappear?
 
