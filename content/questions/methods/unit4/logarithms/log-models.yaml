@@ -1002,11 +1002,13 @@
   verify: |
     def answers(b, W, d, c, **rest):
         b, c = Rational(str(b)), Rational(str(c))
-        n = symbols("n", positive=True)
         T = lambda D, w: b*log(2*D/w)/log(2)
-        s = solve(T(7, 3) - T(7, 3*n) - c, n)
-        assert len(s) == 1
-        return {"a": N(T(7*d, Rational(3, W)) - T(7, 3), 30), "b": N(s[0], 30)}
+        # Making the button 2^s times as wide takes s from log2 of the ratio, so the time falls by bs
+        s = symbols("s")
+        r = solve(b*s - c, s)
+        n = N(2**r[0], 40)
+        assert abs(N(T(7, 3) - T(7, 3*n) - c, 30)) < 1e-20
+        return {"a": N(T(7*d, Rational(3, W)) - T(7, 3), 30), "b": n}
 
 # Rating: turns the inputs into equal steps and tests which three points agree; nearest anchor: tape vowels together (1450) and harder.
 - id: meth.logarithms.log-models.one-reading-is-wrong
