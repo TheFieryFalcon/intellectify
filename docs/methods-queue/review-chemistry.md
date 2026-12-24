@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 07:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -13,6 +13,10 @@ Claim: 2026-12-24 07:40
 | `chem.atoms.relative-atomic-mass` | 2026-12-24 06:42 | 16 and the tutorial | 1: `abundance-of-the-lighter` rated 1430 for the tutorial's Example 3 with new numbers, now 1390 (Tier 2) |
 | `chem.materials.mixtures` | 2026-12-24 06:42 | 12 and the tutorial | 1: `three-solids` rated 1440 for the tutorial's Example 3 with one more step, now 1390 (Tier 2) |
 | `chem.materials.nanomaterials` | 2026-12-24 06:42 | 12 and the tutorial | 0 |
+| `chem.materials.ionic-formulas` | 2026-12-24 07:43 | 17 and the tutorial | 1: part (b) of `fluoride-in-teeth` gave a point for why fluoride can replace hydroxide, but asked only about oxide, so it now asks for both |
+| `chem.materials.ionic-bonding` | 2026-12-24 07:43 | 17 and the tutorial | 2: the right option was always B in `what-the-bond-is`, so its variants now have different orders (its distractor also said "oxide atoms", now "oxygen atoms"); `four-sodium-halides` rated 1460 for the argument of the tutorial's Example 3, now 1390 (Tier 2) |
+| `chem.materials.metallic-bonding` | 2026-12-24 07:43 | 16 and the tutorial | 1: `sodium-and-aluminum` rated 1470 for the tutorial's Example 3 with one more step, now 1390 (Tier 2) |
+| `chem.materials.covalent-molecular` | 2026-12-24 07:43 | 16 and the tutorial | 0 |
 
 ## Needs the Owner
 
@@ -20,3 +24,4 @@ Claim: 2026-12-24 07:40
 - The 3 skills logged on 2026-12-24 took about 5 minutes by the clock. Answers were worked out from the stems for every variant, with the written ones in outline, and written down before the solutions were opened. The scratch file kept final answers and key points, not full working. Values such as radii, ionization energies and wavelengths were checked from memory, not against a data book. Decide whether that is enough, as for the same question in `review-y11.md`.
 - The 4 skills logged later on 2026-12-24 (isotopes to nanomaterials) were checked in the same way: answers from the stems for every variant, with written ones in outline, noted before the solutions were opened, and facts checked from memory. The same decision covers them.
 - `chem.atoms.relative-atomic-mass`: none of its calculated questions asks for the appropriate number of significant figures (`workOutSigFigs`), although `docs/science-questions.md` wants about 1 in 10 across Chemistry. Decide whether each skill needs one.
+- The 4 skills logged after those (ionic formulas to covalent molecular substances) were checked in the same way: short answers and key points noted from the stems before the solutions were opened, not full working, and facts checked from memory. The same decision covers them.
