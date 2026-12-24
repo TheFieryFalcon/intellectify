@@ -69,7 +69,7 @@ Every element has its own line spectrum. Atoms of different elements have differ
 
 Flame tests are quick, but limited. Only some metals give a color, and some colors are similar. In a mixture, a strong color can hide a weak one: the yellow of sodium hides the lilac of potassium. A flame test also doesn't show how much of the metal there is.
 
-**Atoms absorb the same wavelengths that they emit.** Moving up from level 1 to level 3 takes exactly the energy that is given out by falling from level 3 to level 1. So an atom in the ground state can absorb light of these wavelengths, and no others.
+**Atoms absorb the same wavelengths that they emit.** Moving up from level 1 to level 3 takes exactly the energy that is given out by falling from level 3 to level 1. So every wavelength that an atom absorbs is also one that it can emit. An atom in the ground state absorbs only the wavelengths of the jumps that start there, not those of jumps between two higher levels.
 
 **How AAS works.** **Atomic absorption spectroscopy** (AAS) uses this to measure the concentration of a metal, even when it is very low.
 
