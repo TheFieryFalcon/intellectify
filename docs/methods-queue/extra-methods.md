@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 22:09 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -252,6 +252,16 @@ Claim: 2026-12-24 22:09 UTC
 | `meth.continuous.pdfs` | 2026-12-24 21:43 | `two-histograms-put-together`, `density-that-is-its-own-mirror-image`, `two-levels-with-equal-chances`, `waiting-for-the-next-ferry`, `first-digits-in-another-currency` |
 | `meth.trigonometry.triangles` | 2026-12-24 21:43 | `socket-for-a-nut`, `shade-in-summer-sun-in-winter`, `zigzag-up-a-hill`, `gap-between-three-coins`, `one-angle-double-another` |
 | `meth.logarithms.log-laws` | 2026-12-24 21:43 | `pressing-log-again-and-again`, `multiplying-with-a-table-of-powers`, `bases-that-give-whole-numbers`, `square-roots-in-the-index`, `nothing-but-the-product-law` |
+| `meth.proportions.margin-of-error` | 2026-12-24 22:12 | `margin-too-large-to-be-true`, `gap-between-two-levels`, `where-extra-people-help-most`, `asking-most-of-a-small-town`, `two-samples-that-disagree` |
+| `meth.logarithms.log-scales` | 2026-12-24 22:12 | `marks-that-crowd-together`, `scale-from-two-readings`, `how-long-is-it-safe-to-listen`, `straight-with-two-logarithmic-axes`, `steady-growth-bends-down` |
+| `meth.discrete.bernoulli` | 2026-12-24 22:12 | `coded-as-one-and-two`, `a-circuit-in-zeros-and-ones`, `spread-larger-than-the-mean`, `spread-of-a-fair-bet`, `one-in-three-from-a-fair-coin` |
+| `meth.differentiation.rates-of-change` | 2026-12-24 22:12 | `a-step-with-no-change`, `steepest-line-from-the-start`, `same-middle-same-rate`, `every-chord-goes-up`, `one-part-at-least-as-fast` |
+| `meth.discrete.linear-changes` | 2026-12-24 22:12 | `a-scale-that-reads-wrong`, `matching-two-tables`, `faces-that-you-can-see`, `how-many-rules-fit`, `two-classes-on-one-scale` |
+| `meth.discrete.random-variables` | 2026-12-24 22:12 | `from-running-totals`, `strange-dice-usual-totals`, `how-many-different-digits`, `each-from-the-one-before`, `ahead-most-of-the-time` |
+| `meth.further-differentiation.exponential-derivatives` | 2026-12-24 22:12 | `base-behind-a-limit`, `where-two-tangents-meet`, `just-after-the-second-dose`, `tangent-and-a-line-at-right-angles`, `only-one-base-stays-above` |
+| `meth.further-differentiation.trig-derivatives` | 2026-12-24 22:12 | `where-two-waves-are-parallel`, `a-moved-wave-by-expanding`, `a-triangle-over-one-arch`, `greatest-value-of-two-waves`, `tangents-from-the-origin-to-a-wave` |
+| `meth.integrals.area-sums` | 2026-12-24 22:12 | `counting-squares-on-a-map`, `constant-from-an-estimate`, `two-estimates-that-agree`, `a-height-from-anywhere`, `a-circle-cut-into-rings` |
+| `meth.continuous.normal-probabilities` | 2026-12-24 22:12 | `a-band-that-is-off-center`, `one-reject-in-ten-thousand`, `how-much-of-each-kind`, `both-measurements-must-fit`, `median-of-two-groups-together` |
 
 ## Full
 
@@ -382,3 +392,11 @@ None yet.
 - `meth.trigonometry.equations.cubic-solved-with-cosines`: it proves the identity for cos 3x from the angle sum identities, then uses it to solve a cubic equation, with the substitution given. The syllabus doesn't list this use. Decide whether to keep it.
 - `meth.functions.transformations.same-height-an-hour-apart`: it uses the fact that a graph with no breaks can't get past the axis without meeting it, which the question states. The syllabus doesn't name this fact. Decide whether to keep it.
 - `meth.continuous.pdfs.first-digits-in-another-currency`: it finds the distribution of a changed variable in two cases. The syllabus only covers changes of the form aX + b. Decide whether to keep it.
+- `meth.proportions.margin-of-error.asking-most-of-a-small-town`: it uses the margin of error for a small population, given in the stem. The syllabus names only the usual formula. Decide whether to keep it.
+- `meth.logarithms.log-scales.straight-with-two-logarithmic-axes`: both axes are logarithmic, so a power of x becomes a straight line. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.discrete.linear-changes.two-classes-on-one-scale`: it proves that two groups with the same mean and standard deviation keep them when they are put together. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.further-differentiation.trig-derivatives.greatest-value-of-two-waves`: it finds the greatest value of a sin x + b cos x with a derivative. The auxiliary angle method, which gives the same result, is a Specialist topic. Decide whether to keep it.
+- `meth.differentiation.rates-of-change.one-part-at-least-as-fast`: it halves an interval again and again, in Unit 2. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.integrals.area-sums.a-circle-cut-into-rings`: it proves the area of a circle from its circumference, with rings in place of strips. Decide whether to keep it.
+- `meth.continuous.normal-probabilities.median-of-two-groups-together`: it finds the median of two normal groups put together. The syllabus covers one normal distribution at a time. Decide whether to keep it.
+- `extra-specialist.md` has a stopped run: its claim is from 20:10 UTC on 2026-12-24. Its push `f34909ed` added 50 questions that aren't in its table, and CI failed on that push. Three checks in `differential-equations/modeling.yaml` (`price-that-settles`, `enzyme-breaking-down-a-drug`, `share-of-a-new-strain`) return a natural logarithm that the checker reads as base 10. The three keys are right. The checks need to return decimals. Later pushes are green only because they didn't check that file. This run left them alone, because they are in another lane.
