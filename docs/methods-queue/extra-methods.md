@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 16:37
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -162,6 +162,16 @@ Claim: 2026-12-24 16:37
 | `meth.trigonometry.equations` | 2026-12-24 16:14 | `two-equations-one-angle`, `short-shadows`, `wave-against-one-over-x`, `count-for-odd-and-even`, `shift-that-leaves-no-solution` |
 | `meth.probability.independence` | 2026-12-24 16:14 | `what-did-not-happen`, `same-with-or-without`, `three-overlaps`, `adding-to-one-is-not-certain`, `cross-multiplying-a-table` |
 | `meth.trigonometry.graphs` | 2026-12-24 16:14 | `where-sin-and-tan-meet`, `counting-humps`, `triangle-of-turning-points`, `shifted-until-symmetrical`, `points-that-stay-still` |
+| `meth.differentiation.optimization` | 2026-12-24 16:39 | `card-thrown-away`, `how-far-before-the-end-wins`, `shape-inside-a-rectangle`, `passing-on-a-cost`, `one-number-to-a-power` |
+| `meth.further-differentiation.chain-rule` | 2026-12-24 16:39 | `cube-from-its-start`, `two-falls-make-a-rise`, `derivative-of-a-hidden-function`, `when-a-root-flattens-a-graph`, `one-tangent-inside-another` |
+| `meth.logarithms.log-equations` | 2026-12-24 16:39 | `sign-that-should-have-turned`, `two-bases-two-unknowns`, `three-logarithms-deep`, `when-the-wrong-law-works`, `two-solutions-that-add-to-seven` |
+| `meth.functions.hyperbolas-powers` | 2026-12-24 16:39 | `root-meets-a-line`, `which-car-to-replace`, `two-offers-of-help`, `closest-to-the-center`, `triangle-and-trapezium` |
+| `meth.probability.probability-rules` | 2026-12-24 16:39 | `how-many-wins-in-a-row`, `codes-with-a-seven`, `tables-that-fit-the-totals`, `many-small-risks`, `nearly-the-same-event` |
+| `meth.exponentials.exponential-equations` | 2026-12-24 16:39 | `number-to-its-own-power`, `roots-of-negative-numbers`, `three-powers-of-two`, `when-is-a-power-equal-to-one`, `solution-that-is-not-a-fraction` |
+| `meth.sequences.geometric` | 2026-12-24 16:39 | `angles-of-a-quadrilateral`, `one-climbs-as-the-other-falls`, `up-then-down-again`, `almost-geometric`, `circles-in-a-corner` |
+| `meth.sequences.geometric-series` | 2026-12-24 16:39 | `rope-in-pieces`, `first-last-and-total`, `trail-that-may-never-end`, `total-of-the-totals`, `both-ends-against-the-middle` |
+| `meth.sequences.growth` | 2026-12-24 16:39 | `half-gone-then-nine-tenths`, `nearly-all-gone`, `small-yearly-fee`, `taxed-now-or-later`, `two-rates-or-their-average` |
+| `meth.differentiation.derivative-meaning` | 2026-12-24 16:39 | `angle-of-a-tangent`, `tank-with-a-step`, `comparing-heights-from-the-gradient`, `leaving-the-curve-smoothly`, `two-seconds-behind` |
 
 ## Full
 
@@ -234,3 +244,8 @@ None yet.
 - `meth.functions.quadratic-equations.landing-on-a-square-number`: it finds integer solutions from the factors of a prime. The syllabus doesn't list this, but Years 7 to 10 cover primes. Decide whether to keep it.
 - `meth.integrals.kinematics.bounces-without-end`: it adds an endless geometric series of times, from Year 11. `meth.sequences.geometric-series.bouncing-ball-distance` adds the distances for a similar ball. Decide whether to keep both.
 - `meth.proportions.sample-proportions.which-box-is-it-from`: it chooses a cut-off that makes two kinds of wrong decision equally likely. The syllabus doesn't list decision rules. Decide whether to keep it.
+- `meth.probability.probability-rules.many-small-risks`: it proves that the probability of a union is at most the sum of the probabilities, for three events and then for many. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.exponentials.exponential-equations.solution-that-is-not-a-fraction`: it proves that the solution of 10ˣ = 2 is irrational, using the prime factors of whole numbers, in Unit 2, before logarithms in Unit 4. Decide whether to keep it.
+- `meth.sequences.geometric-series.trail-that-may-never-end`: it finds the number that a geometric total approaches but never reaches. The syllabus covers only sums of n terms. Decide whether to keep it.
+- `meth.sequences.geometric.circles-in-a-corner`: it finds the common ratio from touching circles and a 30° angle, with the tangent and radius fact given in the stem. Decide whether to keep it.
+- `meth.differentiation.derivative-meaning.leaving-the-curve-smoothly`: it joins a curve to its tangent, with the derivative of x² given in the stem. Keep it, or move it to `meth.differentiation.tangents`?
