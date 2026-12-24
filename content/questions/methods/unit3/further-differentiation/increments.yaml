@@ -683,3 +683,234 @@
     $$\left(1 + \frac{1}{2n}\right)^{2n} > \left(1 + \frac{1}{n}\right)^n.$$
 
     By part (b), both estimates are less than $e$. So the larger one, with $2n$ steps, is closer to $e$.
+
+# Rating: uses the formula backward to find a gradient, then forward for a new value; nearest anchor: at least one of a group by the complement (1380).
+- id: meth.further-differentiation.increments.two-nearby-values
+  title: "One Small Step Predicts Another"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Estimating a change"
+  rating: 1390
+  responseSkills: { calculation: 1350, reasoning: 1370 }
+  variants:
+    - { a: 2, A: 7, b: '2.01', B: '7.06', c: '1.97', h: '0.01', k: '0.06', m: 6, s: '-0.03', d: '-0.18', v: '6.82' }
+    - { a: 5, A: 12, b: '5.02', B: '11.94', c: '5.05', h: '0.02', k: '-0.06', m: -3, s: '0.05', d: '-0.15', v: '11.85' }
+    - { a: 4, A: 9, b: '4.01', B: '9.05', c: '3.96', h: '0.01', k: '0.05', m: 5, s: '-0.04', d: '-0.2', v: '8.8' }
+    - { a: 1, A: 3, b: '1.02', B: '3.16', c: '0.95', h: '0.02', k: '0.16', m: 8, s: '-0.05', d: '-0.4', v: '2.6' }
+  stem: |
+    A differentiable function has $f({{a}}) = {{A}}$ and $f({{b}}) = {{B}}$. Nothing else is known about it. Use the increments formula for both parts.
+  parts:
+    - id: a
+      prompt: |
+        Estimate $f'({{a}})$.
+      rating: 1340
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Estimate $f({{c}})$.
+      rating: 1390
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** Going from $x = {{a}}$ to $x = {{b}}$, $\delta x = {{h}}$ and $\delta y = {{B}} - {{A}} = {{k}}$. The formula $\delta y \approx f'({{a}}) \times \delta x$ gives
+    $$f'({{a}}) \approx \frac{ {{k}} }{ {{h}} } = {{m}}.$$
+
+    **(b)** Start at $x = {{a}}$ again. This time $\delta x = {{c}} - {{a}} = {{s}}$, so
+    $$\delta y \approx {{m}} \times ({{s}}) = {{d}}, \qquad f({{c}}) \approx {{A}} + ({{d}}) = {{v}}.$$
+  verify: |
+    def answers(a, A, b, B, c, **rest):
+        m = (Rational(B) - A)/(Rational(b) - a)
+        return {"a": m, "b": A + m*(Rational(c) - a)}
+
+# Rating: rewrites an error in terms of the speed, so that the unknown time disappears; nearest anchor: solve XA = X + B (1480).
+- id: meth.further-differentiation.increments.two-sensors-on-a-road
+  title: "Two Sensors on a Road"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Estimating a change"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1450 }
+  variants:
+    - { v: 20, e: '0.002', d: 10, E: '0.08', T: '0.05', D: 16, p: '0.8' }
+    - { v: 25, e: '0.001', d: 5, E: '0.125', T: '0.05', D: '12.5', p: '0.625' }
+    - { v: 30, e: '0.002', d: 12, E: '0.15', T: '0.1', D: 18, p: '1.8' }
+    - { v: 40, e: '0.001', d: 8, E: '0.2', T: '0.08', D: 20, p: '1.6' }
+  stem: |
+    Two sensors in a road are $d$ m apart. A timer measures the time $t$ seconds that a car takes to go from one to the other, and the speed is worked out as $v = \dfrac{d}{t}$ m/s. The distance $d$ is exact, but the time could be wrong by up to {{e}} s.
+
+    A car travels at {{v}} m/s. Use the increments formula for both parts.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the greatest error in the calculated speed, in m/s, when the sensors are {{d}} m apart.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{E}}' }
+    - id: b
+      prompt: |
+        At least how far apart, in meters, must the sensors be for the error in this car's speed to be at most {{T}} m/s?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    The distance is a constant, so $\dfrac{dv}{dt} = -\dfrac{d}{t^2}$. The time depends on the distance too, so write $t = \dfrac{d}{v}$:
+    $$\frac{dv}{dt} = -d \times \frac{v^2}{d^2} = -\frac{v^2}{d}.$$
+
+    So an error of {{e}} s in the time gives an error in the speed of size about $\dfrac{v^2}{d} \times {{e}}$.
+
+    **(a)** With $v = {{v}}$ and $d = {{d}}$, this is $\dfrac{ {{v}}^2}{ {{d}} } \times {{e}} = {{E}}$ m/s.
+
+    **(b)** We need
+    $$\frac{ {{v}}^2 \times {{e}} }{d} \le {{T}}, \qquad \text{so} \qquad d \ge \frac{ {{p}} }{ {{T}} } = {{D}}.$$
+
+    The sensors must be at least {{D}} m apart. A longer distance takes more time, so the same error in the time matters less.
+  verify: |
+    def answers(v, e, d, T, **rest):
+        t, D = symbols("t D", positive=True)
+        err = lambda L: Abs(diff(L/t, t).subs(t, L/Integer(v)))*Rational(e)
+        return {"a": err(Integer(d)), "b": solve(simplify(err(D)) - Rational(T), D)[0]}
+
+# Rating: weights the percentage change of each part of a total by its share, which the student has to see; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.increments.cost-of-a-faster-ship
+  title: "What a Faster Ship Costs"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Percentage changes"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1530 }
+  variants:
+    - { p: 60, w: 40, s: 2, k: '1.6', f: 4, g: '2.4', h: '0.8' }
+    - { p: 50, w: 50, s: 3, k: '1.5', f: 6, g: 3, h: '1.5' }
+    - { p: 40, w: 60, s: 2, k: '0.4', f: 4, g: '1.6', h: '1.2' }
+    - { p: 70, w: 30, s: 1, k: '1.1', f: 2, g: '1.4', h: '0.3' }
+  stem: |
+    The cost of a voyage has two parts when a ship travels at $v$ km/h: the fuel costs $av^2$ dollars, and the wages cost $\dfrac{b}{v}$ dollars, where $a$ and $b$ are positive constants.
+  parts:
+    - id: a
+      prompt: |
+        At the ship's present speed, fuel is {{p}}% of the total cost. Use the increments formula to estimate the percentage by which the *total* cost rises if the ship goes {{s}}% faster.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        At one speed, the formula says that a small change in speed makes no difference to the total cost. What percentage of the total cost is fuel at that speed?
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '\frac{100}{3}' }
+  solution: |
+    Each part is a power of $v$, so use the shortcut for powers on each one. If $v$ rises by $s$%, the fuel cost changes by about $2s$%, and the wages, a multiple of $v^{-1}$, change by about $-s$%.
+
+    **(a)** Here $s = {{s}}$. Let the total cost now be $C$.
+
+    - Fuel costs {{p}}% of $C$, and rises by about {{f}}% of itself. That is {{g}}% of $C$.
+    - Wages cost {{w}}% of $C$, and fall by about {{s}}% of themselves. That is {{h}}% of $C$.
+
+    So the total rises by about ${{g}} - {{h}} = {{k}}$%.
+
+    **(b)** Let fuel be $p$% of the total, so wages are $(100 - p)$%. The two changes cancel when
+    $$2p = 100 - p, \qquad \text{so} \qquad p = \frac{100}{3}.$$
+
+    Fuel is one third of the cost, about 33.33%.
+  verify: |
+    def answers(p, s, **rest):
+        a, b, v, q = symbols("a b v q", positive=True)
+        C = a*v**2 + b/v
+        rate = lambda share: simplify((diff(C, v)*v/C).subs(b, a*v**3*(100 - share)/share))
+        return {"a": rate(Integer(p))*s, "b": solve(numer(together(rate(q))), q)[0]}
+
+# Rating: writes a step out and a step back with letters, then compares two gradients in both directions; nearest anchor: Specialist proofs near 1600 (derangements of 5).
+- id: meth.further-differentiation.increments.there-and-back-again
+  title: "There and Back by Increments"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1620
+  responseSkills: { reasoning: 1600, proof: 1610 }
+  stem: |
+    Start at a point on the curve $y = f(x)$, with $x = a$ and $y = f(a)$. Let $h \ne 0$.
+
+    - **There:** use the increments formula at $x = a$ to estimate $y$ at $x = a + h$.
+    - **Back:** starting from this *estimate*, use the increments formula again, now with the gradient of the curve at $x = a + h$, to estimate $y$ at $x = a$.
+
+    The final estimate should be $f(a)$, but it usually isn't.
+  parts:
+    - id: a
+      prompt: |
+        For $f(x) = x^2$, show that the final estimate is too low by exactly $2h^2$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: there, description: "Finds the estimate after the step there, a² + 2ah", points: 1, dimension: reasoning }
+          - { id: back, description: "Subtracts the step back, 2(a + h)h, and reaches a² − 2h²", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Now let $f$ be any differentiable function whose gradient $f'(x)$ increases as $x$ increases. Prove that the final estimate is always less than $f(a)$, whether $h$ is positive or negative.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: write, description: "Writes the final estimate in terms of f(a), h and the two gradients (e.g. f(a) + h(f′(a) − f′(a + h)))", points: 2, dimension: reasoning }
+          - { id: positive, description: "Shows it is less than f(a) when h > 0, using that f′ increases", points: 1, dimension: proof }
+          - { id: negative, description: "Shows it is less than f(a) when h < 0, where both factors change sign", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradient at $x = a$ is $2a$, so the first estimate is $a^2 + 2ah$.
+
+    On the way back, the gradient is $2(a + h)$ and the change in $x$ is $-h$. So the final estimate is
+    $$a^2 + 2ah - 2(a + h)h = a^2 - 2h^2,$$
+    which is $2h^2$ less than $a^2$.
+
+    **(b)** In the same way, the first estimate is $f(a) + hf'(a)$, and the final one is
+    $$f(a) + hf'(a) - hf'(a + h) = f(a) + h\left(f'(a) - f'(a + h)\right).$$
+
+    So we need to show that $h\left(f'(a) - f'(a + h)\right)$ is negative.
+
+    - If $h > 0$, then $a + h > a$. Since $f'$ increases, $f'(a + h) > f'(a)$, so the bracket is negative. A positive number times a negative number is negative.
+    - If $h < 0$, then $a + h < a$, so $f'(a + h) < f'(a)$ and the bracket is positive. A negative number times a positive number is negative.
+
+    In both cases the final estimate is less than $f(a)$.
+
+# Rating: compares two errors that are both squares, and finds that the middle terms cancel; nearest anchor: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.further-differentiation.increments.start-below-or-above
+  title: "Start From Below or From Above?"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Let $n$ be a positive integer, and let $N$ be a number between $n^2$ and $(n + 1)^2$. To estimate $\sqrt{N}$ with the increments formula and $y = \sqrt{x}$, you could start at $x = n^2$ or at $x = (n + 1)^2$. For example, $\sqrt{7}$ can be estimated from $\sqrt{4}$ or from $\sqrt{9}$.
+  parts:
+    - id: a
+      prompt: |
+        Let $a > 0$. Prove that the estimate that starts at $x = a^2$ is greater than $\sqrt{N}$ by exactly $\dfrac{\left(\sqrt{N} - a\right)^2}{2a}$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: estimate, description: "Finds the estimate, a + (N − a²)/(2a)", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts √N and writes the difference over 2a", points: 1, dimension: reasoning }
+          - { id: square, description: "Recognizes the top as a perfect square and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that starting at $n^2$ gives the better estimate exactly when $N < n(n + 1)$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: compare, description: "Writes the condition that the error from n² is less than the error from (n + 1)², using part (a) with a = n and a = n + 1", points: 1, dimension: reasoning }
+          - { id: clear, description: "Clears the denominators, noting or using that they are positive", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Expands and shows that the terms in √N cancel, leaving N < n(n + 1)", points: 1, dimension: reasoning }
+          - { id: iff, description: "Makes clear that every step works in both directions, so the condition is exact", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradient of $y = \sqrt{x}$ is $\dfrac{1}{2\sqrt{x}}$, which is $\dfrac{1}{2a}$ at $x = a^2$. The change in $x$ is $N - a^2$. So the estimate is $a + \dfrac{N - a^2}{2a}$, and
+    $$a + \frac{N - a^2}{2a} - \sqrt{N} = \frac{2a^2 + N - a^2 - 2a\sqrt{N}}{2a} = \frac{N - 2a\sqrt{N} + a^2}{2a} = \frac{\left(\sqrt{N} - a\right)^2}{2a}.$$
+
+    **(b)** Write $s = \sqrt{N}$. By part (a), both estimates are too high, by $\dfrac{(s - n)^2}{2n}$ and $\dfrac{(s - n - 1)^2}{2(n + 1)}$. Starting at $n^2$ is better exactly when
+    $$\frac{(s - n)^2}{2n} < \frac{(s - (n + 1))^2}{2(n + 1)}.$$
+
+    Multiply both sides by $2n(n + 1)$, which is positive:
+    $$(n + 1)(s - n)^2 < n\left(s - (n + 1)\right)^2.$$
+
+    Expand each side:
+    $$(n + 1)s^2 - 2n(n + 1)s + n^2(n + 1) < ns^2 - 2n(n + 1)s + n(n + 1)^2.$$
+
+    The terms in $s$ are the same on both sides. Take them away, and take $ns^2$ and $n^2(n + 1)$ from both sides:
+    $$s^2 < n(n + 1)^2 - n^2(n + 1) = n(n + 1)(n + 1 - n) = n(n + 1).$$
+
+    Since $s^2 = N$, this says $N < n(n + 1)$. Every step can be reversed, so the estimate from $n^2$ is better exactly when $N < n(n + 1)$.

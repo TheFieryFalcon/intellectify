@@ -1035,3 +1035,224 @@
     $$\text{sum} \ge 2nm + m = (2n + 1)m.$$
 
     The two sides are equal only when $r = 1$, and then all the terms are the same.
+
+# Rating: sets an arithmetic total equal to a geometric one and solves for the common difference; nearest anchor: solve XA = X + B (1480).
+- id: meth.sequences.geometric-series.fixed-raise-or-percentage
+  title: "The Fixed Raise That Pays the Same"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Comparing arithmetic and geometric sums"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1470, reading: 1450 }
+  variants:
+    - { P: 50000, i: 4, r: '1.04', n: 10, n1: 9, g: 45, s: '600\,305.36', t: '500\,000', d: '2229.0079143984', D: '2229.01', e: '0.04' }
+    - { P: 60000, i: 3, r: '1.03', n: 12, n1: 11, g: 66, s: '851\,521.77', t: '720\,000', d: '1992.7541468539', D: '1992.75', e: '0.03' }
+    - { P: 45000, i: 5, r: '1.05', n: 8, n1: 7, g: 28, s: '429\,709.90', t: '360\,000', d: '2489.6392646484', D: '2489.64', e: '0.05' }
+    - { P: 70000, i: '2.5', r: '1.025', n: 20, n1: 19, g: 190, s: '1\,788\,126.03', t: '1\,400\,000', d: '2042.7685937532', D: '2042.77', e: '0.025' }
+  stem: |
+    A job pays \${{P}} in the first year. A worker can choose one of these:
+
+    - a raise of {{i}}% every year
+    - a raise of the same number of dollars every year.
+
+    Over the first {{n}} years, both choices pay the same total. How large is the raise in the second choice, in dollars per year, to the nearest cent?
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{d}}', rounding: money }
+  solution: |
+    **First choice.** The yearly pay is geometric with ratio {{r}}, so the total in dollars is
+    $$\frac{ {{P}}\left({{r}}^{ {{n}} } - 1\right)}{ {{e}} } \approx {{s}}.$$
+
+    **Second choice.** The yearly pay is arithmetic with first term {{P}} and common difference $d$. The total in dollars is
+    $$\frac{ {{n}} }{2}\left(2 \times {{P}} + {{n1}}d\right) = {{t}} + {{g}}d.$$
+
+    Set the totals equal, and keep the full value in your calculator:
+    $${{t}} + {{g}}d = {{s}}, \qquad \text{so} \qquad d \approx {{D}}.$$
+
+    The raise is \${{D}} per year.
+  verify: |
+    def answers(P, i, n, **rest):
+        d = symbols("d")
+        geo = sum(P*(1 + Rational(str(i))/100)**k for k in range(n))
+        ari = sum(P + k*d for k in range(n))
+        return {"a": N(solve(ari - geo, d)[0], 20)}
+
+# Rating: writes an equation for an unknown ratio and solves it with a calculator, then finds the last term; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.sequences.geometric-series.training-for-a-long-walk
+  title: "Training for a Long Walk"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reading: 1430, reasoning: 1430 }
+  words: { who: person }
+  variants:
+    - { a: 10, n: 8, m: 7, S: 100, r: '1.06287', p: '6.2869840418', P: '6.29', l: '15.3235922428', L: '15.32' }
+    - { a: 5, n: 10, m: 9, S: 80, r: '1.10082', p: '10.0817076585', P: '10.08', l: '11.8687894699', L: '11.87' }
+    - { a: 12, n: 6, m: 5, S: 100, r: '1.13051', p: '13.0505398605', P: '13.05', l: '22.1587087434', L: '22.16' }
+    - { a: 8, n: 12, m: 11, S: 150, r: '1.07797', p: '7.7967988679', P: '7.80', l: '18.2706708448', L: '18.27' }
+  stem: |
+    To get ready for a long walk, {{who}} walks {{a}} km on the first day. After that, the distance goes up by the same percentage every day. After {{n}} days, {{who}} has walked exactly {{S}} km in total.
+  parts:
+    - id: a
+      prompt: |
+        By what percentage does the distance go up each day? Give your answer correct to 2 decimal places, without the % sign.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        How far does {{who}} walk on the last day, in kilometers, correct to 2 decimal places?
+      rating: 1410
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    **(a)** Let the distance be multiplied by $r$ each day. The total is
+    $$\frac{ {{a}}(r^{ {{n}} } - 1)}{r - 1} = {{S}}.$$
+
+    Solve this with a calculator for $r > 1$, since the distance goes up: $r \approx {{r}}$. So the distance goes up by about {{P}}% each day.
+
+    **(b)** The last day is day {{n}}, so the distance is ${{a}}r^{ {{m}} }$. With the full value of $r$, this is about {{L}} km.
+  verify: |
+    def answers(a, n, S, **rest):
+        lo, hi = Float(1, 30), Float(2, 30)
+        total = lambda r: sum(a*r**k for k in range(n))
+        for _ in range(80):
+            mid = (lo + hi)/2
+            lo, hi = (mid, hi) if total(mid) < S else (lo, mid)
+        return {"a": N(100*(lo - 1), 16), "b": N(a*lo**(n - 1), 16)}
+
+# Rating: reads a decimal as a geometric series and measures how far it is from a fraction; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.geometric-series.decimals-that-close-in
+  title: "Decimals That Close In on a Fraction"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1530 }
+  stem: |
+    Write the pair of digits 27 over and over after the decimal point:
+    $$0.27, \qquad 0.2727, \qquad 0.272727, \qquad \ldots$$
+    Let $x_n$ be the decimal with $n$ of these pairs.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $x_n = \dfrac{3}{11}\left(1 - \dfrac{1}{100^n}\right)$.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: series, description: "Writes xₙ as a geometric series with first term 27/100 and ratio 1/100", points: 1, dimension: reasoning }
+          - { id: sum, description: "Uses the sum formula, or subtracts a multiple of the series from itself", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies 27/99 to 3/11 and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        What is the smallest $n$ for which $x_n$ is less than $10^{-12}$ away from $\dfrac{3}{11}$?
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '6' }
+    - id: c
+      prompt: |
+        The decimals $0.135$, $0.135135$, $0.135135135$, … get closer and closer to one fraction. Find it in simplest form.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '\frac{5}{37}', form: [simplified-fraction] }
+  solution: |
+    **(a)** Each pair of digits is worth $\dfrac{1}{100}$ of the pair before it, so
+    $$x_n = \frac{27}{100} + \frac{27}{100^2} + \cdots + \frac{27}{100^n}.$$
+
+    This is a geometric series with first term $\dfrac{27}{100}$, ratio $\dfrac{1}{100}$ and $n$ terms:
+    $$x_n = \frac{\frac{27}{100}\left(1 - \frac{1}{100^n}\right)}{1 - \frac{1}{100} } = \frac{27}{99}\left(1 - \frac{1}{100^n}\right) = \frac{3}{11}\left(1 - \frac{1}{100^n}\right).$$
+
+    **(b)** The distance from $\dfrac{3}{11}$ is $\dfrac{3}{11} \times \dfrac{1}{100^n} = \dfrac{3}{11} \times 10^{-2n}$.
+
+    - For $n = 5$ this is about $0.27 \times 10^{-10}$, which is more than $10^{-12}$.
+    - For $n = 6$ it is about $0.27 \times 10^{-12}$, which is less.
+
+    So the smallest $n$ is 6.
+
+    **(c)** Now there are three digits in each block, so the first term is $\dfrac{135}{1000}$ and the ratio is $\dfrac{1}{1000}$. The sum of $n$ blocks is
+    $$\frac{135}{999}\left(1 - \frac{1}{1000^n}\right).$$
+
+    The bracket gets closer and closer to 1. So the decimals get closer and closer to $\dfrac{135}{999}$. Divide the top and bottom by 27: this is $\dfrac{5}{37}$.
+  verify: |
+    def answers():
+        x = lambda block, digits, n: sum(Rational(block, 10**(digits*k)) for k in range(1, n + 1))
+        n = 1
+        while abs(x(27, 2, n) - Rational(3, 11)) >= Rational(1, 10**12):
+            n += 1
+        # The only fraction with a small denominator that stays this close to a long block of 135s.
+        long = x(135, 3, 12)
+        near = [Rational(p, q) for q in range(1, 200) for p in [round(long*q)] if abs(Rational(p, q) - long) < Rational(1, 10**30)]
+        assert len(set(near)) == 1
+        return {"b": n, "c": near[0]}
+
+# Rating: multiplies by r − 1 to reach rⁿ = 1 and handles each case, including the ratio 1; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.sequences.geometric-series.series-that-adds-to-zero
+  title: "Can a Geometric Series Add to 0?"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1640
+  responseSkills: { reasoning: 1620, proof: 1630 }
+  stem: |
+    The sum of a geometric series can be 0. For example, $5 - 5 + 5 - 5 = 0$.
+
+    A geometric sequence has first term $a \ne 0$ and common ratio $r \ne 0$, where $a$ and $r$ are real numbers. Prove that the sum of its first $n$ terms is 0 only when $r = -1$ and $n$ is even.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: one, description: "Deals with r = 1 on its own, where the sum is na, which isn't 0", points: 1, dimension: proof }
+          - { id: power, description: "For r ≠ 1, uses the sum formula to show that rⁿ = 1", points: 1, dimension: reasoning }
+          - { id: size, description: "Shows that r must be 1 or −1 (e.g. powers of a number between −1 and 1 stay between them, and powers of a larger number get further from 0)", points: 2, dimension: reasoning }
+          - { id: even, description: "Rules out r = 1 and shows that (−1)ⁿ = 1 only when n is even, and concludes", points: 1, dimension: proof }
+  solution: |
+    **If $r = 1$**, every term is $a$, so the sum is $na$. This isn't 0, because $a \ne 0$ and $n \ge 1$.
+
+    **If $r \ne 1$**, the sum is $\dfrac{a(r^n - 1)}{r - 1}$. A fraction is 0 only when its top is 0. Since $a \ne 0$, this means that $r^n = 1$.
+
+    Look at the size of $r$, ignoring its sign.
+
+    - If $r$ is between $-1$ and $1$, then each multiplication by $r$ makes the size smaller. So $r^n$ is between $-1$ and $1$ too, and it isn't 1.
+    - If $r > 1$ or $r < -1$, then each multiplication makes the size larger. So the size of $r^n$ is more than 1, and it isn't 1.
+
+    That leaves only $r = -1$, because $r \ne 1$. Now $(-1)^n = 1$ when $n$ is even, and $(-1)^n = -1$ when $n$ is odd. So $n$ is even.
+
+    So the sum can be 0 only when $r = -1$ and $n$ is even.
+
+# Rating: compares each term with a term of a geometric series, a step that isn't pointed to; nearest anchor: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.sequences.geometric-series.total-that-never-reaches-three
+  title: "A Total That Never Reaches 3"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Remember that $k! = 1 \times 2 \times 3 \times \cdots \times k$. Let
+    $$T_n = 1 + \frac{1}{1!} + \frac{1}{2!} + \frac{1}{3!} + \cdots + \frac{1}{n!},$$
+    where $n$ is a positive integer. Every new term makes the total larger. Prove that $T_n < 3$, however large $n$ is.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares each 1/k! with a term of a geometric sequence (e.g. k! ≥ 2^(k − 1), so 1/k! ≤ 1/2^(k − 1))", points: 2, dimension: reasoning }
+          - { id: why, description: "Explains why the comparison is true for every k", points: 1, dimension: proof }
+          - { id: sum, description: "Finds the sum of the geometric series and shows that it is less than 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Adds the 1 at the start and concludes that Tₙ < 3 for every n", points: 1, dimension: proof }
+  solution: |
+    The terms get small very quickly, so compare them with a geometric sequence that also gets small, but whose sum we know.
+
+    **Compare the terms.** For $k \ge 2$,
+    $$k! = 1 \times 2 \times 3 \times \cdots \times k.$$
+
+    After the 1 there are $k - 1$ factors, and each is at least 2. So $k! \ge 2^{k-1}$. This is also true for $k = 1$, since $1! = 1 = 2^0$. Turning the numbers upside down, for every $k \ge 1$,
+    $$\frac{1}{k!} \le \frac{1}{2^{k-1} }.$$
+
+    **Add them up.** So
+    $$T_n \le 1 + \left(1 + \frac{1}{2} + \frac{1}{4} + \cdots + \frac{1}{2^{n-1} }\right).$$
+
+    The bracket is a geometric series with first term 1, ratio $\dfrac{1}{2}$ and $n$ terms. Its sum is
+    $$\frac{1 - \frac{1}{2^n} }{1 - \frac{1}{2} } = 2 - \frac{1}{2^{n-1} } < 2.$$
+
+    So $T_n < 1 + 2 = 3$ for every positive integer $n$.

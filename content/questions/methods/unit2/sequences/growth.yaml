@@ -1078,3 +1078,264 @@
     $$\left(\frac{a^2 + b^2}{2}\right)^2 > m^4.$$
 
     Together with (2), this gives $\dfrac{a^4 + b^4}{2} > m^4$. Multiply by $2P$: $P(a^4 + b^4) > 2Pm^4$. The left side is what the first person has after 4 years, and the right side is what the second person has.
+
+# Rating: takes a twelfth root instead of dividing by 12, then goes the other way; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.growth.monthly-and-yearly-rates
+  title: "Matching a Monthly Rate to a Yearly One"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1380 }
+  variants:
+    - { y: 12, R: '1.12', m: 1, M: '1.01', a: '0.9488792934583', A: '0.95', b: '12.682503013197', B: '12.68' }
+    - { y: 9, R: '1.09', m: '0.75', M: '1.0075', a: '0.7207323316137', A: '0.72', b: '9.380689767098', B: '9.38' }
+    - { y: 6, R: '1.06', m: '0.5', M: '1.005', a: '0.4867550565343', A: '0.49', b: '6.16778118645', B: '6.17' }
+    - { y: 18, R: '1.18', m: '1.5', M: '1.015', a: '1.388843034841', A: '1.39', b: '19.561817146154', B: '19.56' }
+  stem: |
+    Give each answer correct to 2 decimal places, without the % sign.
+  parts:
+    - id: a
+      prompt: |
+        Account $A$ adds the same percentage of the balance at the end of every month. In one year, the balance grows by exactly {{y}}%. What percentage is added each month?
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Account $B$ adds {{m}}% of the balance at the end of every month. By what percentage does the balance grow in one year?
+      rating: 1340
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Let the balance be multiplied by $r$ each month. There are 12 months in a year, so $r^{12} = {{R}}$. This gives
+    $$r = {{R}}^{\frac{1}{12} }, \qquad 100(r - 1) \approx {{A}}.$$
+
+    So about {{A}}% is added each month. This is less than ${{y}} \div 12 = {{m}}$, because later months also earn interest on earlier interest.
+
+    **(b)** In one year, the balance is multiplied by ${{M}}^{12}$, and
+    $$100\left({{M}}^{12} - 1\right) \approx {{B}}.$$
+
+    So it grows by about {{B}}%, which is more than $12 \times {{m}} = {{y}}$.
+  verify: |
+    def answers(y, m, **rest):
+        r = symbols("r", positive=True)
+        step = (1 + Rational(y, 100))**Rational(1, 12)
+        balance = Integer(1)
+        for _ in range(12):
+            balance *= 1 + Rational(str(m))/100
+        return {"a": N(100*(step - 1), 20), "b": N(100*(balance - 1), 20)}
+
+# Rating: builds a total cost from a geometric loss and an arithmetic series, then compares averages in a table; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.growth.when-to-sell-the-car
+  title: "The Best Time to Sell the Car"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.arithmetic-series] }
+  subsection: "Depreciation"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1560, reading: 1540, synthesis: 1550 }
+  words: { who: person }
+  variants:
+    - { P: 30000, q: 20, k: '0.8', s: 600, i: 400, h: 200, f: 400, V: 15360, x: 14640, y: 3000, a: 5880, A: '5880.00', n: 10, p: '5085.94', c: '5077.88', d: '5093.00', n0: 9, n2: 11 }
+    - { P: 24000, q: 20, k: '0.8', s: 500, i: 300, h: 150, f: 350, V: 12288, x: 11712, y: 2400, a: 4704, A: '4704.00', n: 10, p: '4008.75', c: '3992.30', d: '3994.40', n0: 9, n2: 11 }
+    - { P: 40000, q: 25, k: '0.75', s: 500, i: 900, h: 450, f: 50, V: 16875, x: 23125, y: 4200, a: '\frac{27325}{3}', A: '9108.33', n: 8, p: '8151.52', c: '8149.44', d: '8210.73', n0: 7, n2: 9 }
+  stem: |
+    {{who}} buys a new car for \${{P}}. It loses {{q}}% of its value every year. Repairs cost \${{s}} in the first year, and each year they cost \${{i}} more than in the year before.
+
+    {{who}} will sell the car, at its exact value, after a whole number of years. The *cost per year* is the total of the value lost and the repairs, divided by the number of years.
+  parts:
+    - id: a
+      prompt: |
+        Find the cost per year if {{who}} sells the car after 3 years, in dollars, to the nearest cent.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}', rounding: money }
+    - id: b
+      prompt: |
+        After how many years should {{who}} sell the car to make the cost per year as low as possible?
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** After 3 years the car is worth ${{P}} \times {{k}}^3 = {{V}}$ dollars, so it has lost {{x}} dollars of its value. The repairs cost ${{s}} + ({{s}} + {{i}}) + ({{s}} + 2 \times {{i}}) = {{y}}$ dollars. The cost per year is
+    $$\frac{ {{x}} + {{y}} }{3} \approx {{A}} \text{ dollars}.$$
+
+    **(b)** After $n$ years, the value lost is ${{P}}(1 - {{k}}^n)$. The repairs are an arithmetic series with first term {{s}} and common difference {{i}}, so they add to
+    $$\frac{n}{2}\left(2 \times {{s}} + (n - 1) \times {{i}}\right) = n({{h}}n + {{f}}).$$
+
+    So the cost per year is
+    $$\frac{ {{P}}\left(1 - {{k}}^n\right)}{n} + {{h}}n + {{f}}.$$
+
+    Make a table of this on a calculator. It falls at first, because most of the value is lost early, and then rises, because the repairs cost more and more.
+
+    | Years | {{n0}} | {{n}} | {{n2}} |
+    |---|---|---|---|
+    | Cost per year (\$) | {{p}} | {{c}} | {{d}} |
+
+    The lowest cost per year is after {{n}} years.
+  verify: |
+    def answers(P, q, s, i, **rest):
+        value, repairs, cost = Rational(P), Integer(0), {}
+        for n in range(1, 41):
+            value *= 1 - Rational(q, 100)
+            repairs += s + (n - 1)*i
+            cost[n] = (P - value + repairs)/n
+        return {"a": cost[3], "b": min(cost, key=lambda n: cost[n])}
+
+# Rating: sees that the total stays fixed while the difference is geometric; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.sequences.growth.towns-that-swap-people
+  title: "Two Towns That Swap People"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Populations"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1530 }
+  variants:
+    - { A: 90000, B: 30000, m: 10, k: '0.9', l: '0.1', r: '0.8', T: 120000, D: 60000, h: 60000, d: 30720, a: 75360, n: 19, u: 865, w: 1081, n0: 18 }
+    - { A: 70000, B: 50000, m: 5, k: '0.95', l: '0.05', r: '0.9', T: 120000, D: 20000, h: 60000, d: 14580, a: 67290, n: 29, u: 942, w: 1047, n0: 28 }
+    - { A: 100000, B: 20000, m: 20, k: '0.8', l: '0.2', r: '0.6', T: 120000, D: 80000, h: 60000, d: 17280, a: 68640, n: 9, u: 806, w: 1344, n0: 8 }
+    - { A: 60000, B: 20000, m: 15, k: '0.85', l: '0.15', r: '0.7', T: 80000, D: 40000, h: 40000, d: 13720, a: 46860, n: 11, u: 791, w: 1130, n0: 10 }
+  stem: |
+    Town $A$ has {{A}} people and town $B$ has {{B}}. Every year, {{m}}% of the people in each town move to the other town. Nothing else changes the populations.
+  parts:
+    - id: a
+      prompt: |
+        Find the population of town $A$ after 3 years.
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        After how many whole years is the difference between the two populations less than 1000 for the first time?
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Suppose that the towns have $a$ and $b$ people one year. The next year they have
+    $${{k}}a + {{l}}b \qquad \text{and} \qquad {{k}}b + {{l}}a.$$
+
+    The total is still $a + b$, so it is always {{T}}. The difference is
+    $$({{k}}a + {{l}}b) - ({{k}}b + {{l}}a) = {{r}}a - {{r}}b = {{r}}(a - b).$$
+
+    So the difference is geometric, with ratio {{r}}. It starts at ${{A}} - {{B}} = {{D}}$, and after $n$ years it is ${{D}} \times {{r}}^n$.
+
+    **(a)** After 3 years the difference is ${{D}} \times {{r}}^3 = {{d}}$, and the total is {{T}}. Town $A$ has half of the total plus half of the difference:
+    $${{h}} + \frac{ {{d}} }{2} = {{a}}.$$
+
+    **(b)** We need ${{D}} \times {{r}}^n < 1000$. After {{n0}} years the difference is about {{w}}, and after {{n}} years it is about {{u}}. So the answer is {{n}} years.
+
+    In the long run, both towns get closer and closer to {{h}} people.
+  verify: |
+    def answers(A, B, m, **rest):
+        a, b, p, year = Rational(A), Rational(B), Rational(m, 100), 0
+        third = first = None
+        while first is None or third is None:
+            a, b, year = a - p*a + p*b, b - p*b + p*a, year + 1
+            if year == 3:
+                third = a
+            if first is None and a - b < 1000:
+                first = year
+        return {"a": third, "b": first}
+
+# Rating: compares two growth patterns over a whole cycle and finds the worst moment in each cycle; nearest anchor: derangements of 5 (1600).
+- id: meth.sequences.growth.bonus-every-few-years
+  title: "A Higher Rate or a Regular Bonus?"
+  skills: { primary: meth.sequences.growth }
+  subsection: "When a value is reached"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1610, reading: 1570 }
+  variants:
+    - { p: 4, b: 3, c: '4.5', m: 5, P: '1.04', Q: '1.03', C: '1.045', g: '1.0056', j: 4, w: '0.9810', l: 19, y: '0.9976', L: 24, Y: '1.0031', n: 20 }
+    - { p: 5, b: 2, c: '5.4', m: 4, P: '1.05', Q: '1.02', C: '1.054', g: '1.0046', j: 3, w: '0.9887', l: 11, y: '0.9978', L: 15, Y: '1.0024', n: 12 }
+    - { p: 3, b: 3, c: '3.5', m: 5, P: '1.03', Q: '1.03', C: '1.035', g: '1.0054', j: 4, w: '0.9808', l: 19, y: '0.9967', L: 24, Y: '1.0020', n: 20 }
+    - { p: 3, b: 2, c: '3.4', m: 4, P: '1.03', Q: '1.02', C: '1.034', g: '1.0043', j: 3, w: '0.9884', l: 11, y: '0.9970', L: 15, Y: '1.0013', n: 12 }
+  stem: |
+    Two accounts start with the same balance. Interest is added at the end of each year.
+
+    - **Account $A$** pays {{p}}% per year. At the end of every {{m}}th year (years {{m}}, $2 \times {{m}}$, $3 \times {{m}}$ and so on), after the interest, it also adds a bonus of {{b}}% of the balance.
+    - **Account $B$** pays {{c}}% per year.
+  parts:
+    - id: a
+      prompt: |
+        After how many whole years does account $A$ first have the larger balance?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        The lead changes several times. What is the smallest number $n$ for which account $A$ has the larger balance after $n$ years and after every later year?
+      marks: 3
+      rating: 1620
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Divide the balance in $A$ by the balance in $B$. Account $A$ is ahead when this number is more than 1.
+
+    **(a)** In a year with no bonus, the number is multiplied by $\dfrac{ {{P}} }{ {{C}} }$, which is less than 1. So $A$ falls behind until the first bonus. After {{m}} years, the number is
+    $$\frac{ {{P}}^{ {{m}} } \times {{Q}} }{ {{C}}^{ {{m}} } } \approx {{g}} > 1.$$
+
+    So $A$ is first ahead after {{m}} years.
+
+    **(b)** Every {{m}} years, the number is multiplied by the same {{g}}. Between bonuses it falls. So in each stretch of {{m}} years, the worst moment for $A$ is the year just before the bonus: years {{j}}, ${{j}} + {{m}}$, ${{j}} + 2 \times {{m}}$ and so on.
+
+    After {{j}} years the number is about {{w}}. Multiply by {{g}} again and again, with the full values in your calculator, until it passes 1:
+
+    - after {{l}} years it is about {{y}}, so $A$ is still behind
+    - after {{L}} years it is about {{Y}}, so $A$ is ahead.
+
+    So the last time that $A$ is behind is after {{l}} years. From $n = {{n}}$ on, $A$ is always ahead.
+  verify: |
+    def answers(p, b, c, m, **rest):
+        A, B, ahead = Integer(1), Integer(1), {}
+        for n in range(1, 81):
+            A *= 1 + Rational(p, 100)
+            if n % m == 0:
+                A *= 1 + Rational(b, 100)
+            B *= 1 + Rational(c)/100
+            ahead[n] = A > B
+        # A gains on B over every full cycle, so m years ahead in a row mean ahead forever.
+        assert all(ahead[n] for n in range(60, 81))
+        return {"a": min(n for n in ahead if ahead[n]), "b": max(n for n in ahead if not ahead[n]) + 1}
+
+# Rating: links a rate to a number of years and compares with simple interest or a binomial expansion; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.sequences.growth.doubled-by-then
+  title: "Always Doubled by Then"
+  skills: { primary: meth.sequences.growth }
+  subsection: "When a value is reached"
+  rating: 1640
+  responseSkills: { reasoning: 1620, proof: 1630 }
+  stem: |
+    A rule for savers says: "Divide 100 by the yearly interest rate, as a percentage. After that many years, your money has at least doubled." For example, at 4% per year this is 25 years.
+
+    Suppose that the interest is compounded yearly at a rate of $\dfrac{100}{n}$% per year, where $n$ is a positive integer.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the balance after $n$ years is at least twice the amount first invested.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: model, description: "Writes the balance after n years as a multiple of the amount invested, (1 + 1/n)ⁿ", points: 1, dimension: reasoning }
+          - { id: compare, description: "Finds a way to bound this from below (e.g. the first two terms of the binomial expansion, or interest of at least 1/n of the starting amount every year)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Shows that the bound is 2 and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that after $2n$ years the balance is at least 4 times the amount first invested, although simple interest at the same rate would give only 3 times as much.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: simple, description: "Shows that simple interest for 2n years adds twice the amount invested, which makes 3 times as much", points: 1, dimension: reasoning }
+          - { id: reuse, description: "Uses part (a) for each period of n years, since the balance is multiplied by the same number in both", points: 1, dimension: reasoning }
+          - { id: finish, description: "Concludes that the balance is multiplied by at least 2 × 2 = 4", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the amount invested be $P$. The rate as a decimal is $\dfrac{1}{n}$, so after $n$ years the balance is
+    $$P\left(1 + \frac{1}{n}\right)^n.$$
+
+    The binomial expansion starts with $1 + n \times \dfrac{1}{n} = 2$, and any other terms are positive. So $\left(1 + \dfrac{1}{n}\right)^n \ge 2$, and the balance is at least $2P$.
+
+    Another way is to look at the interest. The balance never falls below $P$, so the interest each year is at least $\dfrac{1}{n}$ of $P$. In $n$ years this adds at least $n \times \dfrac{P}{n} = P$, so the balance is at least $2P$.
+
+    **(b)** Simple interest adds $\dfrac{P}{n}$ every year. In $2n$ years it adds $2P$, which makes $3P$ in total.
+
+    With compound interest, every period of $n$ years multiplies the balance by the same number, $\left(1 + \dfrac{1}{n}\right)^n$. By part (a), this number is at least 2. In $2n$ years there are two of these periods, so the balance is multiplied by at least $2 \times 2 = 4$. It is at least $4P$.

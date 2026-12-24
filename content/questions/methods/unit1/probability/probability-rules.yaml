@@ -996,3 +996,230 @@
             assert min(x, y, z, w) >= 0
             vals.append(y + z)
         return {"b": Interval(min(vals), max(vals))}
+
+# Rating: makes the probabilities add to 1 with a sum that cancels, using a given identity; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.probability.probability-rules.probabilities-that-shrink
+  title: "Probabilities That Shrink"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The probability scale"
+  rating: 1510
+  responseSkills: { calculation: 1470, reasoning: 1500 }
+  variants:
+    - { m: 9, m1: 10, j: 5, k: '\frac{10}{9}', v: '\frac{1}{9}', g: '\frac{1}{10}' }
+    - { m: 11, m1: 12, j: 3, k: '\frac{12}{11}', v: '\frac{3}{11}', g: '\frac{1}{4}' }
+    - { m: 7, m1: 8, j: 4, k: '\frac{8}{7}', v: '\frac{1}{7}', g: '\frac{1}{8}' }
+    - { m: 14, m1: 15, j: 6, k: '\frac{15}{14}', v: '\frac{3}{28}', g: '\frac{1}{10}' }
+  stem: |
+    A computer game picks a whole number from 1 to {{m}}. Small numbers are more likely than large ones: the probability of picking $n$ is
+    $$\frac{k}{n(n + 1)},$$
+    where $k$ is a constant. You may use the fact that $\dfrac{1}{n(n + 1)} = \dfrac{1}{n} - \dfrac{1}{n + 1}$. Give exact answers.
+  parts:
+    - id: a
+      prompt: Find $k$. $k =$
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that the number picked is at least {{j}}.
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** The probabilities add to 1. Write each fraction as a difference:
+    $$k\left(\left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \left(\frac{1}{3} - \frac{1}{4}\right) + \cdots + \left(\frac{1}{ {{m}} } - \frac{1}{ {{m1}} }\right)\right) = 1.$$
+
+    Everything in the middle cancels, which leaves
+    $$k\left(1 - \frac{1}{ {{m1}} }\right) = 1, \qquad \text{so} \qquad k = {{k}}.$$
+
+    **(b)** Add the probabilities from $n = {{j}}$ to $n = {{m}}$. The same thing happens, but now the first fraction is $\dfrac{1}{ {{j}} }$:
+    $${{k}}\left(\frac{1}{ {{j}} } - \frac{1}{ {{m1}} }\right) = {{k}} \times {{g}} = {{v}}.$$
+  verify: |
+    def answers(m, j, **rest):
+        w = {n: Rational(1, n*(n + 1)) for n in range(1, m + 1)}
+        k = 1/sum(w.values())
+        return {"a": k, "b": sum(k*w[n] for n in w if n >= j)}
+
+# Rating: fills in a two-way table with three columns, using one ratio between totals; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.probability-rules.three-ways-to-school
+  title: "Three Ways to Get to School"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Two-way tables"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1410 }
+  variants:
+    - { T: 150, E: 70, b: 28, w: 45, c: 24, L: 80, r: 105, B: 70, C: 35, u: 11, x: 31, t: 108, p: '\frac{31}{150}', q: '\frac{18}{25}' }
+    - { T: 180, E: 100, b: 45, w: 60, c: 25, L: 80, r: 120, B: 80, C: 40, u: 15, x: 40, t: 125, p: '\frac{2}{9}', q: '\frac{25}{36}' }
+    - { T: 120, E: 55, b: 26, w: 30, c: 18, L: 65, r: 90, B: 60, C: 30, u: 12, x: 17, t: 91, p: '\frac{17}{120}', q: '\frac{91}{120}' }
+    - { T: 200, E: 90, b: 40, w: 50, c: 32, L: 110, r: 150, B: 100, C: 50, u: 18, x: 32, t: 150, p: '\frac{4}{25}', q: '\frac{3}{4}' }
+  stem: |
+    Each of {{T}} students in Years 11 and 12 comes to school in one of three ways. Some of the numbers are missing from the table. Altogether, **twice as many students come by bus as by car**.
+
+    | | Bus | Car | Walk | Total |
+    |---|---|---|---|---|
+    | Year 11 | {{b}} | | | {{E}} |
+    | Year 12 | | {{c}} | | |
+    | Total | | | {{w}} | {{T}} |
+
+    One of the {{T}} students is chosen at random. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the student is in Year 11 and walks.
+      marks: 3
+      rating: 1430
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that the student is in Year 12 or comes by bus.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{q}}', form: [exact] }
+  solution: |
+    **(a)** Students who don't walk: ${{T}} - {{w}} = {{r}}$. Twice as many of them come by bus as by car, so one third come by car: {{C}} by car and {{B}} by bus.
+
+    - Year 11 by car: ${{C}} - {{c}} = {{u}}$.
+    - Year 11 who walk: ${{E}} - {{b}} - {{u}} = {{x}}$.
+
+    So the probability is $\dfrac{ {{x}} }{ {{T}} }$, which in simplest form is ${{p}}$.
+
+    **(b)** There are ${{T}} - {{E}} = {{L}}$ students in Year 12. The only other students who come by bus are the {{b}} in Year 11. So the number of students is ${{L}} + {{b}} = {{t}}$, and the probability is $\dfrac{ {{t}} }{ {{T}} }$, which in simplest form is ${{q}}$.
+  verify: |
+    def answers(T, E, b, w, c, **rest):
+        b2, c1, w1, w2 = symbols("b2 c1 w1 w2")
+        s = solve([b + b2 - 2*(c1 + c), w1 + w2 - w, b + c1 + w1 - E, b2 + c + w2 - (T - E)], [b2, c1, w1, w2])
+        assert all(v.is_integer and v >= 0 for v in s.values())
+        return {"a": s[w1]/T, "b": (b2 + c + w2 + b).subs(s)/T}
+
+# Rating: finds one entry from the number of agreements, then sees that each change moves two entries together; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.probability.probability-rules.two-teachers-mark-essays
+  title: "Two Teachers Who Mostly Agree"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Two-way tables"
+  rating: 1570
+  responseSkills: { calculation: 1500, reasoning: 1560, reading: 1500 }
+  variants:
+    - { N: 60, a: 40, b: 36, g: 48, x: 32, o: 16, s: 76, M: 56, t: 47 }
+    - { N: 80, a: 52, b: 45, g: 63, x: 40, o: 17, s: 97, M: 73, t: 62 }
+    - { N: 50, a: 34, b: 29, g: 37, x: 25, o: 13, s: 63, M: 45, t: 38 }
+    - { N: 100, a: 71, b: 58, g: 75, x: 52, o: 29, s: 129, M: 87, t: 74 }
+  stem: |
+    Two teachers each read the same {{N}} essays. For each essay, each teacher decides "pass" or "fail". The first teacher passes {{a}} essays, and the second passes {{b}}. They *agree* on an essay if both pass it or both fail it.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that they agree on {{g}} essays. How many essays do both of them pass?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        If you know only the numbers {{N}}, {{a}} and {{b}}, what is the greatest number of essays on which they could agree?
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{M}}' }
+    - id: c
+      prompt: |
+        Prove that they can't agree on exactly {{t}} essays.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: count, description: "Writes the number of agreements in terms of the number that both pass (e.g. 2x plus a fixed number)", points: 1, dimension: reasoning }
+          - { id: whole, description: "Says that the number that both pass is a whole number, and what this means for the number of agreements (e.g. it is always even, or always odd)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the given number is impossible", points: 1, dimension: reasoning }
+  solution: |
+    Let $x$ be the number of essays that both pass. Fill in the other entries from the totals.
+
+    | | Second passes | Second fails | Total |
+    |---|---|---|---|
+    | **First passes** | $x$ | ${{a}} - x$ | {{a}} |
+    | **First fails** | ${{b}} - x$ | ${{N}} - {{a}} - {{b}} + x$ | ${{N}} - {{a}}$ |
+
+    They agree on $x + ({{N}} - {{s}} + x) = 2x - {{o}}$ essays.
+
+    **(a)** $2x - {{o}} = {{g}}$, so $x = {{x}}$.
+
+    **(b)** The number of agreements is largest when $x$ is largest. The second teacher passes only {{b}} essays, so $x \le {{b}}$. The greatest number is $2 \times {{b}} - {{o}} = {{M}}$, which happens when the first teacher passes every essay that the second does.
+
+    **(c)** If they agreed on {{t}} essays, then $2x = {{t}} + {{o}}$, which is an odd number. But $x$ is a whole number, so $2x$ is even. So it can't happen.
+  verify: |
+    def answers(N, a, b, g, t, **rest):
+        agree = {x: x + N - a - b + x for x in range(max(0, a + b - N), min(a, b) + 1)}
+        both = [x for x in agree if agree[x] == g]
+        assert len(both) == 1 and t not in agree.values()
+        return {"a": both[0], "b": max(agree.values())}
+
+# Rating: counts each outcome by how many events it belongs to, a step the student has to see; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.probability.probability-rules.how-many-of-three-happen
+  title: "How Many of the Three Happen?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { A: '0.7', B: '0.6', C: '0.5', t: '0.15', s: '1.8', d: '0.8', u: '0.85', y: '0.5', x: '0.35' }
+    - { A: '0.8', B: '0.5', C: '0.4', t: '0.1', s: '1.7', d: '0.7', u: '0.9', y: '0.5', x: '0.4' }
+    - { A: '0.6', B: '0.6', C: '0.45', t: '0.05', s: '1.65', d: '0.65', u: '0.95', y: '0.55', x: '0.4' }
+    - { A: '0.75', B: '0.65', C: '0.4', t: '0.2', s: '1.8', d: '0.8', u: '0.8', y: '0.4', x: '0.4' }
+  stem: |
+    On any morning, a radio station plays news with probability {{A}}, sport with probability {{B}} and weather with probability {{C}}. It always plays at least one of the three, and it plays all three with probability {{t}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that it plays exactly two of the three.
+      marks: 3
+      answer: { type: numeric, key: '{{y}}', rounding: probability }
+  solution: |
+    Let $x$ be the probability that exactly one of the three is played, and $y$ the probability that exactly two are. At least one is always played, so
+    $$x + y + {{t}} = 1.$$
+
+    Now add the three given probabilities: ${{A}} + {{B}} + {{C}} = {{s}}$. This counts a morning with exactly one of the three once, a morning with exactly two twice, and a morning with all three three times. So
+    $$x + 2y + 3 \times {{t}} = {{s}}.$$
+
+    Take the first equation from the second:
+    $$y + 2 \times {{t}} = {{d}}, \qquad \text{so} \qquad y = {{y}}.$$
+
+    As a check, $x = {{u}} - {{y}} = {{x}}$, which is a possible probability.
+  verify: |
+    def answers(A, B, C, t, **rest):
+        a, b, c, ab, ac, bc = symbols("a b c ab ac bc")
+        A, B, C, t = map(Rational, (A, B, C, t))
+        s = solve([a + ab + ac + t - A, b + ab + bc + t - B, c + ac + bc + t - C, a + b + c + ab + ac + bc + t - 1], [a, b, c, ab], dict=True)[0]
+        two = simplify((ab + ac + bc).subs(s))
+        assert two.is_number
+        return {"a": two}
+
+# Rating: counts overlaps in two ways and then uses that three numbers can't all be below their average; nearest anchor: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.probability.probability-rules.habits-that-must-overlap
+  title: "Three Habits That Must Overlap"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    In a town, 70% of the people exercise every week, 65% read every week and 65% cook every week. Nothing is known about how these three groups overlap.
+
+    Prove that, for at least one pair of these habits, at least one third of the people in the town have both habits of the pair.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: count, description: "Adds the three probabilities (or percentages) and counts each person by the number of habits (e.g. exactly one, two or three)", points: 1, dimension: reasoning }
+          - { id: total, description: "Uses that the whole town is at most 1, or 100%", points: 1, dimension: reasoning }
+          - { id: pairs, description: "Shows that the probabilities of the three pairs add to at least 1", points: 2, dimension: reasoning }
+          - { id: average, description: "Concludes that the three can't all be less than one third", points: 1, dimension: proof }
+  solution: |
+    Choose a person at random. Let $x$, $y$ and $z$ be the probabilities that the person has exactly one, exactly two and all three of the habits.
+
+    **The three habits.** Adding $0.7 + 0.65 + 0.65 = 2$ counts a person with two habits twice, and a person with three habits three times. So
+    $$x + 2y + 3z = 2.$$
+
+    Also, $x + y + z \le 1$. Taking this away from the equation gives
+    $$y + 2z \ge 1.$$
+
+    **The three pairs.** Now add the probabilities of having both habits of a pair, for the three pairs. A person with exactly two habits is counted once. A person with all three habits is counted in every pair, so 3 times. So the sum of the three probabilities is
+    $$y + 3z \ge y + 2z \ge 1.$$
+
+    If all three of these probabilities were less than $\dfrac{1}{3}$, their sum would be less than 1. So at least one of them is at least $\dfrac{1}{3}$. That is, at least one third of the people have both habits of that pair.

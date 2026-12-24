@@ -1028,3 +1028,235 @@
         while rad > Rational(1, 100):
             n, rad = n + 1, rad*q
         return {"a": D, "b": simplify(q), "c": n}
+
+# Rating: finds the fraction left after each swap, then works back from a target to the size of each swap; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.sequences.geometric.replaced-with-water
+  title: "A Little Less Juice Each Time"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Recursive rules"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1430 }
+  variants:
+    - { V: 5, w: 1, r: '0.8', a: '2.56', n: 11, b: '0.6472471835194', B: '0.65' }
+    - { V: 4, w: 1, r: '0.75', a: '1.6875', n: 9, b: '0.5177977468155', B: '0.52' }
+    - { V: 10, w: 1, r: '0.9', a: '7.29', n: 22, b: '1.2944943670388', B: '1.29' }
+    - { V: 8, w: 2, r: '0.75', a: '3.375', n: 9, b: '1.035595493631', B: '1.04' }
+  stem: |
+    A full jug holds {{V}} L of orange juice. In each step, {{w}} L of the mixture is poured out, the jug is filled up again with water, and everything is stirred.
+  parts:
+    - id: a
+      prompt: |
+        How many liters of juice are in the jug after 3 steps? Give an exact answer.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        After how many steps is less than 10% of the mixture juice for the first time?
+      rating: 1420
+      answer: { type: numeric, key: '{{n}}' }
+    - id: c
+      prompt: |
+        Suppose that a different amount is replaced, the same in every step. After 5 steps, exactly half of the mixture is juice. How many liters are replaced in each step?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Pouring out {{w}} L of a stirred mixture of {{V}} L takes away $\dfrac{ {{w}} }{ {{V}} }$ of the juice in it. So each step multiplies the amount of juice by $1 - \dfrac{ {{w}} }{ {{V}} } = {{r}}$. After $n$ steps there are ${{V}} \times {{r}}^n$ liters of juice.
+
+    **(a)** ${{V}} \times {{r}}^3 = {{a}}$ L.
+
+    **(b)** The fraction that is juice is ${{r}}^n$. We need ${{r}}^n < 0.1$. Test values, or solve with a calculator: the first whole number that works is $n = {{n}}$.
+
+    **(c)** Let each step multiply the juice by $r$. Then $r^5 = 0.5$, so $r = 0.5^{\frac{1}{5} } \approx 0.8706$. The fraction replaced is $1 - r$, so the amount is
+    $${{V}}\left(1 - 0.5^{\frac{1}{5} }\right) \approx {{B}} \text{ L}.$$
+  verify: |
+    def answers(V, w, **rest):
+        juice, n, first = Rational(V), 0, None
+        third = None
+        while first is None:
+            juice, n = juice - juice*Rational(w, V), n + 1
+            if n == 3:
+                third = juice
+            if juice < Rational(V, 10):
+                first = n
+        return {"a": third, "b": first, "c": N(V*(1 - Rational(1, 2)**Rational(1, 5)), 20)}
+
+# Rating: finds the middle term from a sum and a sum of squares, by a link that has to be seen; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.sequences.geometric.sum-and-sum-of-squares
+  title: "A Sum and a Sum of Squares"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "Finding the first term and ratio"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { S: 14, Q: 84, W: 196, m: 4, D: 28, u: 10, v: 16, a: 2, c: 8, f: 112 }
+    - { S: 13, Q: 91, W: 169, m: 3, D: 26, u: 10, v: 9, a: 1, c: 9, f: 78 }
+    - { S: 19, Q: 133, W: 361, m: 6, D: 38, u: 13, v: 36, a: 4, c: 9, f: 228 }
+    - { S: 21, Q: 189, W: 441, m: 6, D: 42, u: 15, v: 36, a: 3, c: 12, f: 252 }
+  stem: |
+    Three positive numbers form an increasing geometric sequence. They add to {{S}}, and their squares add to {{Q}}. Find the three numbers.
+  parts:
+    - id: a
+      prompt: The three numbers, in increasing order
+      marks: 4
+      answer: { type: list, key: ['{{a}}', '{{m}}', '{{c}}'] }
+  solution: |
+    Let the numbers be $x$, $m$ and $y$. The two ratios are equal, so $\dfrac{m}{x} = \dfrac{y}{m}$, which gives $xy = m^2$.
+
+    From the sum, $x + y = {{S}} - m$. Square both sides:
+    $$x^2 + 2xy + y^2 = ({{S}} - m)^2.$$
+
+    Replace $2xy$ by $2m^2$, and $x^2 + y^2$ by ${{Q}} - m^2$:
+    $${{Q}} - m^2 + 2m^2 = {{W}} - {{D}}m + m^2.$$
+
+    The squares cancel, so ${{D}}m = {{f}}$ and $m = {{m}}$.
+
+    Then $x + y = {{u}}$ and $xy = {{v}}$, so $x$ and $y$ are {{a}} and {{c}}. The numbers are {{a}}, {{m}} and {{c}}.
+  verify: |
+    def answers(S, Q, **rest):
+        a, r = symbols("a r", positive=True)
+        # S²·(sum of squares over a²) = Q·(sum over a)² removes a.
+        eq = Poly(expand(S**2*(1 + r**2 + r**4) - Q*(1 + r + r**2)**2), r)
+        out = []
+        for q in set(real_roots(eq)):
+            if q > 1:
+                t = Rational(S)/(1 + q + q**2)
+                out.append([t, t*q, t*q**2])
+        assert len(out) == 1 and sum(v**2 for v in out[0]) == Q
+        return {"a": out[0]}
+
+# Rating: traps the first term of each length between two bounds, then multiplies up; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.sequences.geometric.three-or-four-of-each-length
+  title: "Three or Four of Every Length"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1630
+  responseSkills: { reasoning: 1610, proof: 1620 }
+  stem: |
+    A geometric sequence starts with a whole number from 1 to 9, and its common ratio is 2. For example,
+    $$3,\; 6,\; 12,\; 24,\; 48,\; 96,\; 192,\; \ldots$$
+    has four terms with two digits. Let $d$ be a whole number with $d \ge 2$.
+
+    A whole number has exactly $d$ digits when it is at least $10^{d-1}$ and less than $10^d$.
+  parts:
+    - id: a
+      prompt: |
+        Let $T$ be the first term that is at least $10^{d-1}$. Prove that $10^{d-1} \le T < 2 \times 10^{d-1}$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: before, description: "Looks at the term before T, which exists because the first term has one digit, and says that it is less than 10^(d − 1)", points: 1, dimension: reasoning }
+          - { id: double, description: "Doubles it to get T < 2 × 10^(d − 1)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the sequence always has either 3 or 4 terms with exactly $d$ digits.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: least, description: "Shows that T, 2T and 4T all have d digits", points: 1, dimension: proof }
+          - { id: most, description: "Shows that 16T has more than d digits", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that there are at least 3 and at most 4, since no term before T has d digits", points: 1, dimension: proof }
+  solution: |
+    **(a)** The terms keep doubling, so they pass $10^{d-1}$ at some point, and $T$ exists. The first term of the sequence is at most 9, which is less than $10^{d-1}$ because $d \ge 2$. So $T$ isn't the first term, and there is a term before it.
+
+    That term is less than $10^{d-1}$, because $T$ is the first one that isn't. $T$ is twice as large, so $T < 2 \times 10^{d-1}$. Also, $T \ge 10^{d-1}$ by the choice of $T$.
+
+    **(b)** Every term before $T$ is less than $10^{d-1}$, so it has fewer than $d$ digits. From $T$ on, the terms are $T$, $2T$, $4T$, $8T$, $16T$ and so on.
+
+    **At least 3.** By part (a), $4T < 8 \times 10^{d-1} < 10^d$. So $T$, $2T$ and $4T$ are all at least $10^{d-1}$ and less than $10^d$. All three have $d$ digits.
+
+    **At most 4.** Since $T \ge 10^{d-1}$, $16T \ge 16 \times 10^{d-1} > 10^d$. So $16T$ has more than $d$ digits, and so do all the terms after it.
+
+    The only one left is $8T$, which may or may not have $d$ digits. So there are either 3 or 4 terms with exactly $d$ digits.
+
+# Rating: bounds a power by a straight line, then turns a ratio below 1 upside down; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.sequences.geometric.ratio-barely-above-one
+  title: "A Ratio Barely Above 1"
+  skills: { primary: meth.sequences.geometric, secondary: [meth.probability.binomial-expansion] }
+  subsection: "Long-run behavior"
+  rating: 1640
+  responseSkills: { reasoning: 1620, proof: 1630, synthesis: 1630 }
+  stem: |
+    The terms $1.0001,\; 1.0001^2,\; 1.0001^3,\; \ldots$ grow so slowly that it isn't clear whether they ever become large. Let $h$ be any positive number, and let $n$ be a positive integer.
+  parts:
+    - id: a
+      prompt: |
+        Use the binomial expansion to prove that $(1 + h)^n \ge 1 + nh$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes the first terms of the expansion of (1 + h)ⁿ, including 1 + nh", points: 1, dimension: reasoning }
+          - { id: drop, description: "Says that all the other terms are positive (or that there are none when n = 1), so the inequality is true", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use part (a) to find a value of $n$ for which $1.0001^n$ is certainly greater than 1000, without a calculator.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: use, description: "Uses part (a) with h = 0.0001", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds a value of n with 1 + 0.0001n > 1000 (any n of at least 9 990 001)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        A geometric sequence has $t_1 = 1$ and a common ratio $r$ with $0 < r < 1$. Prove that, however small a positive number $p$ is, the terms are less than $p$ from some point on.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: flip, description: "Writes r as 1/(1 + h) with h > 0", points: 1, dimension: synthesis }
+          - { id: bound, description: "Uses part (a) to show that a power of r is at most 1 ÷ (1 + nh)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds how large n must be for this to be less than p, and says that it stays true for every larger n", points: 1, dimension: proof }
+  solution: |
+    **(a)** The binomial expansion is
+    $$(1 + h)^n = 1 + nh + \binom{n}{2}h^2 + \cdots + h^n.$$
+
+    Since $h > 0$, every term after $nh$ is positive. (For $n = 1$ there are no more terms, and the two sides are equal.) So $(1 + h)^n \ge 1 + nh$.
+
+    **(b)** With $h = 0.0001$, $1.0001^n \ge 1 + 0.0001n$. This is greater than 1000 when $0.0001n > 999$, or $n > 9\,990\,000$. For example, $n = 10\,000\,000$ works: $1.0001^n \ge 1 + 1000 = 1001$.
+
+    (Smaller values of $n$ work too, but part (a) can't show it.)
+
+    **(c)** Since $0 < r < 1$, $\dfrac{1}{r} > 1$. Write $\dfrac{1}{r} = 1 + h$, where $h > 0$. The term after $n$ steps is
+    $$r^n = \frac{1}{(1 + h)^n} \le \frac{1}{1 + nh} < \frac{1}{nh}.$$
+
+    This is less than $p$ whenever $nh > \dfrac{1}{p}$, that is, when $n > \dfrac{1}{ph}$. So once $n$ has passed $\dfrac{1}{ph}$, every term is less than $p$.
+
+# Rating: chooses a ratio that keeps every term in the arithmetic sequence and proves it with an expansion; nearest anchor: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.sequences.geometric.hidden-in-an-arithmetic-sequence
+  title: "A Geometric Sequence Hidden in an Arithmetic One"
+  skills: { primary: meth.sequences.geometric }
+  subsection: "The general term"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    The arithmetic sequence $5,\; 8,\; 11,\; 14,\; 17,\; 20,\; \ldots$ contains the terms $5$, $20$ and $80$, which are the start of a geometric sequence.
+
+    Let $a$ and $d$ be positive integers. Prove that the arithmetic sequence
+    $$a,\; a + d,\; a + 2d,\; a + 3d,\; \ldots$$
+    always contains every term of some geometric sequence that is increasing and never ends.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses a first term and a ratio that work for every a and d (e.g. first term a and ratio 1 + d)", points: 2, dimension: reasoning }
+          - { id: need, description: "Says what has to be shown: that each term is a plus a whole number of d's", points: 1, dimension: proof }
+          - { id: show, description: "Shows it for every term (e.g. by expanding (1 + d)ᵏ, or because multiplying a term of the arithmetic sequence by 1 + d gives another term)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Notes that the geometric sequence is increasing and never ends, and concludes", points: 1, dimension: proof }
+  solution: |
+    In the example, $d = 3$ and the geometric sequence has the ratio 4, which is $1 + d$. So try the first term $a$ and the ratio $1 + d$:
+    $$a,\; a(1 + d),\; a(1 + d)^2,\; a(1 + d)^3,\; \ldots$$
+
+    Since $a > 0$ and $1 + d > 1$, this sequence is increasing, and it never ends. We have to show that each term is $a$ plus a whole number of $d$'s.
+
+    Suppose that some number in the arithmetic sequence is $a + md$, where $m$ is a whole number, 0 or more. Multiply it by $1 + d$:
+    $$(a + md)(1 + d) = a + md + ad + md^2 = a + (m + a + md)d.$$
+
+    Since $m$, $a$ and $d$ are whole numbers, so is $m + a + md$. So the result is also in the arithmetic sequence.
+
+    The first term, $a$, is in the arithmetic sequence. Multiplying by $1 + d$ gives another number in it, multiplying that by $1 + d$ gives another, and so on. So every term of the geometric sequence is in the arithmetic sequence.

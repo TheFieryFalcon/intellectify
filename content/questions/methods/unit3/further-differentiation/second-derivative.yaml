@@ -1121,3 +1121,234 @@
     By the second fact, $f(x) = Ae^{2x}$. Then $f(0) = A = 3$, so $f(x) = 3e^{2x}$.
 
     We started from any function that meets the conditions, so no other function is possible. By (a), this one does satisfy the condition.
+
+# Rating: compares the signs of a sine and a cosine over one cycle; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.further-differentiation.second-derivative.speeding-up-on-a-swing
+  title: "When a Swinging Toy Speeds Up"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { A: 4, h: 6, H: 12, q: 3, s: 9, n: '\frac{\pi}{6}', w: 'pi/6', a: '\frac{2\pi}{3}', c: '\frac{\pi^2}{9}' }
+    - { A: 6, h: 4, H: 8, q: 2, s: 6, n: '\frac{\pi}{4}', w: 'pi/4', a: '\frac{3\pi}{2}', c: '\frac{3\pi^2}{8}' }
+    - { A: 5, h: 2, H: 4, q: 1, s: 3, n: '\frac{\pi}{2}', w: 'pi/2', a: '\frac{5\pi}{2}', c: '\frac{5\pi^2}{4}' }
+    - { A: 8, h: 8, H: 16, q: 4, s: 12, n: '\frac{\pi}{8}', w: 'pi/8', a: '\pi', c: '\frac{\pi^2}{8}' }
+  stem: |
+    A toy hangs from the ceiling and swings from side to side. After $t$ seconds it is $x = {{A}}\cos\left({{n}}t\right)$ cm from the middle of its path, for $0 \le t \le {{H}}$. Positive values are on the right.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $t$ is the toy speeding up?
+      marks: 4
+      answer: { type: interval, variable: t, key: '(0, {{q}}) \cup ({{h}}, {{s}})' }
+  solution: |
+    Differentiate twice:
+    $$v = -{{a}}\sin\left({{n}}t\right), \qquad a = -{{c}}\cos\left({{n}}t\right).$$
+
+    The toy speeds up when $v$ and $a$ have the same sign, which is when $\sin\left({{n}}t\right)$ and $\cos\left({{n}}t\right)$ have the same sign.
+
+    One full cycle takes {{H}} s. In the first quarter, $0 < t < {{q}}$, both are positive. In the third quarter, ${{h}} < t < {{s}}$, both are negative. In the other two quarters, the signs are opposite.
+
+    So it is speeding up for $0 < t < {{q}}$ and for ${{h}} < t < {{s}}$. These are the times when it is moving toward the middle of its path.
+  verify: |
+    def answers(A, h, w, **rest):
+        t = symbols("t", real=True)
+        x = A*cos(sympify(w)*t)
+        product_va = lambda s: (diff(x, t)*diff(x, t, 2)).subs(t, s)
+        cuts = [Rational(h*i, 2) for i in range(5)]
+        assert all(simplify(product_va(c)) == 0 for c in cuts)
+        up = [(l, r) for l, r in zip(cuts, cuts[1:]) if product_va((l + r)/2).evalf() > 0]
+        assert all((product_va(l + (r - l)*Rational(i, 7)).evalf() > 0) == ((l, r) in up) for l, r in zip(cuts, cuts[1:]) for i in range(1, 7))
+        return {"a": r" \cup ".join("(%s, %s)" % (latex(l), latex(r)) for l, r in up)}
+
+# Rating: finds the acceleration and the distance from the velocity rather than from the time; nearest anchor: solve XA = X + B (1480).
+- id: meth.further-differentiation.second-derivative.boat-with-its-engine-off
+  title: "A Boat With Its Engine Off"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { D: 20, n: 2, k: '\frac{1}{2}', V: 10, v: 3, a: '-1.5', h: 10, q: 5 }
+    - { D: 30, n: 5, k: '\frac{1}{5}', V: 6, v: 2, a: '-0.4', h: 15, q: 3 }
+    - { D: 12, n: 4, k: '\frac{1}{4}', V: 3, v: 1, a: '-0.25', h: 6, q: '1.5' }
+    - { D: 40, n: 10, k: '\frac{1}{10}', V: 4, v: 3, a: '-0.3', h: 20, q: 2 }
+  stem: |
+    The engine of a boat is switched off. After $t$ seconds, the boat has gone a further $x = {{D}}\left(1 - e^{-\frac{t}{ {{n}} } }\right)$ meters in a straight line.
+  parts:
+    - id: a
+      prompt: |
+        Find the boat's acceleration at the moment when its speed is {{v}} m/s, in m/s².
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How far has the boat gone, in meters, when its speed is half of what it was at $t = 0$?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    Differentiate twice:
+    $$v = {{V}}e^{-\frac{t}{ {{n}} } }, \qquad a = -{{k}} \times {{V}}e^{-\frac{t}{ {{n}} } }.$$
+
+    **(a)** The acceleration is $-{{k}}$ times the velocity at every moment, so the time isn't needed. When $v = {{v}}$,
+    $$a = -{{k}} \times {{v}} = {{a}} \text{ m/s}^2.$$
+
+    **(b)** At $t = 0$ the speed is {{V}} m/s. It is {{q}} m/s, half as much, when $e^{-\frac{t}{ {{n}} } } = \dfrac{1}{2}$. At that moment,
+    $$x = {{D}}\left(1 - \frac{1}{2}\right) = {{h}} \text{ m}.$$
+  verify: |
+    def answers(D, n, v, **rest):
+        t, E = symbols("t E")
+        x = D*(1 - exp(-t/n))
+        inE = lambda f: expand(f).subs(exp(-t/n), E)
+        vel, acc = inE(diff(x, t)), inE(diff(x, t, 2))
+        at = lambda speed: solve(vel - speed, E)[0]
+        return {"a": acc.subs(E, at(v)), "b": inE(x).subs(E, at(vel.subs(E, 1)/2))}
+
+# Rating: looks at the difference of two motions, whose acceleration cancels; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.second-derivative.one-ball-seen-from-another
+  title: "One Ball Seen From Another"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1550 }
+  variants:
+    - { u: 20, w: 26, s: 1, z: 10, k: 16, c: 36 }
+    - { u: 25, w: 30, s: 2, z: 20, k: 25, c: 50 }
+    - { u: 15, w: 18, s: 1, z: 10, k: 13, c: 28 }
+    - { u: 30, w: 34, s: '0.5', z: 5, k: 9, c: 39 }
+  stem: |
+    Two balls are thrown straight up. After $t$ seconds, their heights above the ground are $x_1(t)$ and $x_2(t)$ meters. While both are in the air, both have the acceleration $-10$ m/s². You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: |
+        Prove that while both balls are in the air, $x_2 - x_1$ changes at a constant rate, whenever and however hard the balls were thrown.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: gap, description: "Looks at the difference of the two heights, or of the two velocities, as a function of t", points: 1, dimension: reasoning }
+          - { id: zero, description: "Shows that the second derivative of the difference of heights is −10 − (−10) = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that its first derivative is constant", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The first ball is thrown at {{u}} m/s when $t = 0$. The second is thrown at {{w}} m/s when $t = {{s}}$. Find the constant rate at which $x_2 - x_1$ changes, in m/s.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $g(t) = x_2(t) - x_1(t)$. Differentiate twice:
+    $$g''(t) = x_2''(t) - x_1''(t) = -10 - (-10) = 0.$$
+
+    So the derivative of $g'(t)$ is always 0, which means that $g'(t)$ is constant. This is the rate at which $x_2 - x_1$ changes. Seen from one ball, the other moves at a constant speed.
+
+    **(b)** The rate is the difference of the velocities, and it is the same at every moment. So choose an easy one: the moment when the second ball is thrown.
+
+    When $t = {{s}}$, the first ball has lost $10 \times {{s}} = {{z}}$ m/s of its velocity, so its velocity is ${{u}} - {{z}}$ m/s. The rate is
+    $${{w}} - ({{u}} - {{z}}) = {{k}} \text{ m/s}.$$
+
+    As a check, the velocities at time $t$ are ${{u}} - 10t$ and ${{w}} - 10(t - {{s}}) = {{c}} - 10t$. Their difference is always {{k}}.
+  verify: |
+    def answers(u, w, s, **rest):
+        t = symbols("t")
+        s = Rational(str(s))
+        x1, x2 = u*t - 5*t**2, w*(t - s) - 5*(t - s)**2
+        rate = expand(diff(x2 - x1, t))
+        assert rate.is_number
+        return {"b": rate}
+
+# Rating: differentiates an equation about an unknown polynomial and divides by its derivative; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.further-differentiation.second-derivative.polynomial-from-its-gradient-squared
+  title: "A Polynomial From the Square of Its Gradient"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1630
+  responseSkills: { calculation: 1570, reasoning: 1620 }
+  variants:
+    - { k: 3, c: 9, b: 6, B: 36 }
+    - { k: 2, c: 4, b: 4, B: 16 }
+    - { k: 4, c: 16, b: 8, B: 64 }
+    - { k: 5, c: 25, b: 10, B: 100 }
+  stem: |
+    A polynomial $f$, which isn't constant, satisfies
+    $$\left(f'(x)\right)^2 = 4f(x)$$
+    for every real $x$, and $f(0) = {{c}}$. There are two polynomials like this. Find both of them.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      marks: 4
+      answer: { type: set, element: expression, key: ['(x + {{k}})^2', '(x - {{k}})^2'], vars: { x: {} } }
+  solution: |
+    Differentiate both sides. The left side is $f'(x) \times f'(x)$, so use the product rule:
+    $$2f'(x)f''(x) = 4f'(x).$$
+
+    Since $f$ isn't constant, $f'(x)$ is a polynomial that is 0 for at most a few values of $x$. For every other $x$ we can divide by $2f'(x)$, which gives $f''(x) = 2$. The polynomial $f''$ is equal to 2 for all but a few values of $x$, so it is 2 for every $x$.
+
+    So $f'(x) = 2x + b$ for some constant $b$, and since $f(0) = {{c}}$,
+    $$f(x) = x^2 + bx + {{c}}.$$
+
+    Put $x = 0$ in the original equation: $b^2 = 4 \times {{c}} = {{B}}$, so $b = {{b}}$ or $b = -{{b}}$. The two polynomials are
+    $$x^2 + {{b}}x + {{c}} = (x + {{k}})^2 \qquad \text{and} \qquad x^2 - {{b}}x + {{c}} = (x - {{k}})^2.$$
+
+    Both work. For example, the derivative of $(x + {{k}})^2$ is $2(x + {{k}})$, and its square is $4(x + {{k}})^2$.
+  verify: |
+    def answers(c, **rest):
+        x, p, q, r = symbols("x p q r")
+        # The degree n satisfies 2(n - 1) = n, so n = 2; a cubic is tried as well, with its coefficient left free.
+        f = p*x**3 + q*x**2 + r*x + c
+        s = solve(Poly(expand(diff(f, x)**2 - 4*f), x).all_coeffs(), [p, q, r], dict=True)
+        found = {expand(f.subs(v)) for v in s}
+        assert len(found) == 2
+        return {"a": sorted(found, key=str)}
+
+# Rating: shows that a product has a derivative that is never negative, then squeezes it between two zeros; nearest anchor: Specialist proofs near 1660. Methods Tier 5 (§7).
+- id: meth.further-differentiation.second-derivative.pinned-at-both-ends
+  title: "Pinned to 0 at Both Ends"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    A function $f$ satisfies $f''(x) = f(x)$ for every real $x$, and $f(0) = f(1) = 0$. Let
+    $$p(x) = f(x)f'(x).$$
+
+    You may use this fact: if the derivative of a function is never negative on an interval, then the function never decreases on that interval.
+  parts:
+    - id: a
+      prompt: |
+        Show that $p'(x) = \left(f'(x)\right)^2 + \left(f(x)\right)^2$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: product, description: "Uses the product rule on f(x)f′(x)", points: 1, dimension: reasoning }
+          - { id: replace, description: "Replaces f″(x) with f(x) to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $f(x) = 0$ for every $x$ from 0 to 1.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: ends, description: "Notes that p(0) = p(1) = 0", points: 1, dimension: reasoning }
+          - { id: monotonic, description: "Uses part (a) to say that p never decreases", points: 1, dimension: reasoning }
+          - { id: zero, description: "Concludes that p is 0 all the way from 0 to 1, so its derivative is 0 there", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows that a sum of two squares can be 0 only if both are 0, so f(x) = 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule,
+    $$p'(x) = f'(x) \times f'(x) + f(x) \times f''(x).$$
+
+    Since $f''(x) = f(x)$, this is $\left(f'(x)\right)^2 + \left(f(x)\right)^2$.
+
+    **(b)** At the ends, $p(0) = 0 \times f'(0) = 0$ and $p(1) = 0 \times f'(1) = 0$.
+
+    By part (a), $p'(x)$ is a sum of two squares, so it is never negative. So $p$ never decreases. For any $x$ from 0 to 1,
+    $$0 = p(0) \le p(x) \le p(1) = 0,$$
+    which means that $p(x) = 0$.
+
+    So $p$ is constant between 0 and 1, and $p'(x) = 0$ for $0 < x < 1$. By part (a),
+    $$\left(f'(x)\right)^2 + \left(f(x)\right)^2 = 0.$$
+
+    Neither square can be negative, so both must be 0. So $f(x) = 0$ for every $x$ between 0 and 1, and we know that $f(0) = f(1) = 0$ too.

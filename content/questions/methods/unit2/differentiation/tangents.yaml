@@ -1011,3 +1011,248 @@
     Does $L$ pass through this point? At $x = 2c$, the height of $L$ is $4c(2c) - 4c^2 = 4c^2$. It does.
 
     So $L$ passes through the point $(2c, 4c^2)$ of the parabola with the same gradient as the parabola has there. This makes $L$ the tangent at $(2c, 4c^2)$, wherever $C$ is.
+
+# Rating: turns two gradients into angles and subtracts them; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.tangents.angle-between-two-curves
+  title: "The Angle Between Two Curves"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Gradient at a point"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { m: 2, n: 3, M: 'x', N: 'x^2', u: '63.4349', v: '71.5651', k: '8.13010235416', K: '8.13' }
+    - { m: 3, n: 4, M: 'x^2', N: 'x^3', u: '71.5651', v: '75.9638', k: '4.398705355', K: '4.40' }
+    - { m: 2, n: 5, M: 'x', N: 'x^4', u: '63.4349', v: '78.6901', k: '15.2551187031', K: '15.26' }
+    - { m: 2, n: 4, M: 'x', N: 'x^3', u: '63.4349', v: '75.9638', k: '12.5288077092', K: '12.53' }
+  stem: |
+    The angle between two curves at a point where they cross is the acute angle between their tangents there. Find the angle between $y = x^{{m}}$ and $y = x^{{n}}$ at $(1, 1)$, in degrees, correct to 2 decimal places.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}', unit: '°' }
+  solution: |
+    The derivatives are ${{m}}{{M}}$ and ${{n}}{{N}}$. At $x = 1$ the gradients are {{m}} and {{n}}.
+
+    A line with gradient $m > 0$ makes the angle $\tan^{-1} m$ with the $x$-axis. So the two tangents make the angles
+    $$\tan^{-1} {{m}} \approx {{u}}° \qquad \text{and} \qquad \tan^{-1} {{n}} \approx {{v}}°.$$
+
+    The angle between them is the difference, about ${{K}}°$.
+  verify: |
+    def answers(m, n, **rest):
+        x = symbols("x")
+        u, v = (Matrix([1, diff(x**p, x).subs(x, 1)]) for p in (m, n))
+        return {"a": N(acos(u.dot(v)/(u.norm()*v.norm()))*180/pi, 20)}
+
+# Rating: uses the least value of a quadratic gradient and its symmetry; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.tangents.how-many-tangents-with-this-gradient
+  title: "How Many Tangents Have This Gradient?"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Tangents with a given gradient"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 5x', F: 'x**3 - 6*x**2 + 5*x', g: '3x^2 - 12x + 5', G: '3(x - 2)^2 - 7', c: 2, m: -7, s: 5, o: -1, d: 3 }
+    - { f: 'x^3 - 3x^2 + 4x', F: 'x**3 - 3*x**2 + 4*x', g: '3x^2 - 6x + 4', G: '3(x - 1)^2 + 1', c: 1, m: 1, s: 5, o: -3, d: 4 }
+    - { f: 'x^3 - 9x^2 + 20x', F: 'x**3 - 9*x**2 + 20*x', g: '3x^2 - 18x + 20', G: '3(x - 3)^2 - 7', c: 3, m: -7, s: 8, o: -2, d: 5 }
+    - { f: 'x^3 + 3x^2 + x', F: 'x**3 + 3*x**2 + x', g: '3x^2 + 6x + 1', G: '3(x + 1)^2 - 2', c: -1, m: -2, s: 3, o: -5, d: 4 }
+  stem: |
+    Tangents are drawn to the curve $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $m$ does the curve have exactly *two* tangents with gradient $m$?
+      marks: 3
+      rating: 1490
+      answer: { type: interval, variable: m, key: '({{m}}, \infty)' }
+    - id: b
+      prompt: |
+        One tangent touches the curve at $x = {{s}}$. Another tangent is parallel to it. At which value of $x$ does this one touch the curve? $x =$
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{o}}' }
+  solution: |
+    The gradient at $x$ is
+    $$\frac{dy}{dx} = {{g}} = {{G}}.$$
+
+    **(a)** This is a parabola that opens upward, with least value {{m}} at $x = {{c}}$. So the gradient takes every value greater than {{m}} exactly twice, once on each side of $x = {{c}}$. It takes the value {{m}} once, and never takes a smaller one.
+
+    So there are exactly two tangents with gradient $m$ when $m > {{m}}$.
+
+    **(b)** The two places with the same gradient are the same distance from $x = {{c}}$, on opposite sides. $x = {{s}}$ is {{d}} units to the right, so the other is {{d}} units to the left, at $x = {{o}}$.
+  verify: |
+    def answers(F, s, **rest):
+        x, m = symbols("x m", real=True)
+        g = diff(sympify(F, locals={"x": x}), x)
+        disc = discriminant(g - m, x)
+        edge = solve(disc, m)
+        assert len(edge) == 1 and disc.subs(m, edge[0] + 1) > 0 > disc.subs(m, edge[0] - 1)
+        other = [r for r in solve(g - g.subs(x, s), x) if r != s]
+        assert len(other) == 1
+        return {"a": r"(%s, \infty)" % latex(edge[0]), "b": other[0]}
+
+# Rating: finds where a tangent meets the cubic again with letters, then follows the pattern as a geometric sequence; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.differentiation.tangents.tangent-after-tangent
+  title: "Tangent After Tangent on a Cubic"
+  skills: { primary: meth.differentiation.tangents, secondary: [meth.sequences.geometric] }
+  subsection: "Equation of a tangent"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { k: '1\,000\,000', K: 1000000, n: 9, e: 8, d: 6, L: '262\,144', U: '16\,777\,216', j: 7 }
+    - { k: '50\,000', K: 50000, n: 7, e: 6, d: 4, L: '4096', U: '262\,144', j: 5 }
+    - { k: '1000', K: 1000, n: 5, e: 4, d: 2, L: '64', U: '4096', j: 3 }
+  stem: |
+    $P_1$ is the point $(1, 1)$ on the curve $y = x^3$. The tangent at $P_1$ meets the curve again at $P_2$. The tangent at $P_2$ meets the curve again at $P_3$, and so on.
+  parts:
+    - id: a
+      prompt: |
+        Let $a \ne 0$. Prove that the tangent to $y = x^3$ at $x = a$ meets the curve again at $x = -2a$, and nowhere else.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the tangent, y = 3a²x − 2a³", points: 1, dimension: reasoning }
+          - { id: factor, description: "Sets it equal to x³ and factorizes, using that x = a is a double solution (e.g. (x − a)²(x + 2a) = 0)", points: 1, dimension: reasoning }
+          - { id: only, description: "Concludes that x = −2a is the only other solution, and that it is a different point because a ≠ 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Which is the first of the points $P_1, P_2, P_3, \ldots$ with a $y$-coordinate of more than {{k}}? Give its number. $n =$
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** The gradient at $x = a$ is $3a^2$, so the tangent is
+    $$y = 3a^2(x - a) + a^3 = 3a^2x - 2a^3.$$
+
+    It meets the curve where $x^3 - 3a^2x + 2a^3 = 0$. The line touches the curve at $x = a$, so $(x - a)^2$ is a factor. The constant term $2a^3$ then gives the other factor:
+    $$(x - a)^2(x + 2a) = 0.$$
+
+    (Expand to check: $(x^2 - 2ax + a^2)(x + 2a) = x^3 - 3a^2x + 2a^3$.)
+
+    So the only other solution is $x = -2a$. Since $a \ne 0$, this is a different point.
+
+    **(b)** By part (a), each $x$-coordinate is $-2$ times the one before. They form a geometric sequence that starts at 1, so $P_n$ has $x = (-2)^{n-1}$, and
+    $$y = x^3 = (-8)^{n-1}.$$
+
+    This is positive only when $n - 1$ is even. For $n = {{j}}$, $y = 8^{ {{d}} } = {{L}}$, which is too small. For $n = {{n}}$, $y = 8^{ {{e}} } = {{U}}$, which is more than {{k}}. So the first point is $P_{ {{n}} }$.
+  verify: |
+    def answers(K, **rest):
+        x = symbols("x")
+        a, n = Integer(1), 1
+        while a**3 <= K:
+            line = diff(x**3, x).subs(x, a)*(x - a) + a**3
+            other = [r for r in solve(x**3 - line, x) if r != a]
+            assert len(other) == 1
+            a, n = other[0], n + 1
+        return {"b": n}
+
+# Rating: links the radius of a circle to the gradient of a curve, through a perpendicular line that the student has to use; nearest anchor: Specialist questions near 1650. Methods Tier 5 (§7).
+- id: meth.differentiation.tangents.ball-stuck-in-a-bowl
+  title: "A Ball That Can't Reach the Bottom"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Gradient at a point"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, reading: 1660 }
+  variants:
+    - { r: '1', p: '\frac{3}{4}', c: '\frac{5}{4}', k: '\frac{1}{4}', q: '1' }
+    - { r: '\frac{3}{2}', p: '2', c: '\frac{5}{2}', k: '1', q: '\frac{9}{4}' }
+    - { r: '2', p: '\frac{15}{4}', c: '\frac{17}{4}', k: '\frac{9}{4}', q: '4' }
+    - { r: '\frac{5}{2}', p: '6', c: '\frac{13}{2}', k: '4', q: '\frac{25}{4}' }
+  stem: |
+    Seen from the side, a deep bowl has the shape of the curve $y = x^2$, with distances in centimeters. A ball of radius ${{r}}$ cm is dropped into it. The ball is too wide to reach the bottom of the bowl. It comes to rest with its center on the $y$-axis, touching the bowl on both sides.
+
+    Where the ball touches the bowl, the ball's radius is perpendicular to the tangent to the curve. How far is the lowest point of the ball above the bottom of the bowl? Give the exact value in centimeters.
+  parts:
+    - id: a
+      marks: 5
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let the ball touch the curve at $P(p, p^2)$, with $p > 0$, and let its center be $C(0, c)$.
+
+    **The direction of the radius.** The tangent at $P$ has gradient $2p$. The radius $CP$ is perpendicular to it, so
+    $$\frac{p^2 - c}{p - 0} = -\frac{1}{2p}, \qquad \text{which gives} \qquad c = p^2 + \frac{1}{2}.$$
+
+    So the center is always $\dfrac{1}{2}$ cm higher than the points where the ball touches.
+
+    **The length of the radius.** From $C$ to $P$ is $p$ across and $\dfrac{1}{2}$ down. So
+    $$p^2 + \frac{1}{4} = \left({{r}}\right)^2 = {{q}}, \qquad p^2 = {{p}}.$$
+
+    So $c = {{p}} + \dfrac{1}{2} = {{c}}$. The lowest point of the ball is one radius below the center, at the height
+    $${{c}} - {{r}} = {{k}} \text{ cm}.$$
+  verify: |
+    def answers(r, **rest):
+        r = sympify(r.replace("\\frac{", "(").replace("}{", ")/(").replace("}", ")"))
+        # The ball rests at the lowest center height at which no point of the curve is nearer than r.
+        c, s = symbols("c s", positive=True)
+        nearest = expand(s + (s - c)**2)
+        low = solve(diff(nearest, s), s)[0]
+        heights = solve(nearest.subs(s, low) - r**2, c)
+        assert len(heights) == 1 and low.subs(c, heights[0]) > 0
+        return {"a": heights[0] - r}
+
+# Rating: finds the gradient at a zero in factorized form and combines three fractions whose tops cancel; nearest anchor: Specialist questions near 1660. Methods Tier 5 (§7).
+- id: meth.differentiation.tangents.gradients-at-three-zeros
+  title: "The Gradients at the Three Zeros"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Gradient at a point"
+  rating: 1730
+  responseSkills: { calculation: 1600, reasoning: 1720, proof: 1720 }
+  variants:
+    - { u: 12, v: -4, w: 6, s: '\frac{1}{12} - \frac{1}{4}' }
+    - { u: 6, v: -2, w: 3, s: '\frac{1}{6} - \frac{1}{2}' }
+    - { u: 15, v: -6, w: 10, s: '\frac{1}{15} - \frac{1}{6}' }
+    - { u: 20, v: -4, w: 5, s: '\frac{1}{20} - \frac{1}{4}' }
+  stem: |
+    The curve $y = (x - p)(x - q)(x - r)$, where $p$, $q$ and $r$ are three different numbers, crosses the $x$-axis at $x = p$, $x = q$ and $x = r$. Let $m_p$, $m_q$ and $m_r$ be its gradients at these three points.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $m_p = (p - q)(p - r)$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands the product, or uses first principles at x = p", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Finds the gradient at x = p in terms of p, q and r", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes it to reach (p − q)(p − r)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $\dfrac{1}{m_p} + \dfrac{1}{m_q} + \dfrac{1}{m_r} = 0$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: others, description: "Writes the other two gradients in the same way, (q − p)(q − r) and (r − p)(r − q)", points: 1, dimension: reasoning }
+          - { id: common, description: "Puts the three fractions over a common denominator, with the right signs", points: 2, dimension: reasoning }
+          - { id: cancel, description: "Shows that the top is 0, and that the bottom isn't because the zeros are different", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For one of these curves, the gradients at the first two zeros are {{u}} and ${{v}}$. Find the gradient at the third.
+      rating: 1560
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    **(a)** Expand the product:
+    $$y = x^3 - (p + q + r)x^2 + (pq + pr + qr)x - pqr.$$
+
+    So $\dfrac{dy}{dx} = 3x^2 - 2(p + q + r)x + (pq + pr + qr)$. At $x = p$ this is
+    $$3p^2 - 2p^2 - 2pq - 2pr + pq + pr + qr = p^2 - pq - pr + qr = (p - q)(p - r).$$
+
+    **(b)** The three zeros play the same part in the equation of the curve, so $m_q = (q - p)(q - r)$ and $m_r = (r - p)(r - q)$.
+
+    Write everything over the denominator $(p - q)(p - r)(q - r)$. Since $q - p = -(p - q)$, and $(r - p)(r - q) = (p - r)(q - r)$,
+    $$\frac{1}{m_p} + \frac{1}{m_q} + \frac{1}{m_r} = \frac{(q - r) - (p - r) + (p - q)}{(p - q)(p - r)(q - r)}.$$
+
+    The top is $q - r - p + r + p - q = 0$. The bottom isn't 0, because $p$, $q$ and $r$ are all different. So the sum is 0.
+
+    **(c)** Let the third gradient be $m$. By part (b), ${{s}} + \dfrac{1}{m} = 0$. So $\dfrac{1}{m} = \dfrac{1}{ {{w}} }$ and $m = {{w}}$.
+  verify: |
+    def answers(u, v, **rest):
+        # Put the middle zero at 0 and build the curve from its first two gradients.
+        x, g, h = symbols("x g h", positive=True)
+        s = solve([g*(g + h) - u, g*h + v], [g, h], dict=True)
+        assert len(s) == 1
+        f = (x + s[0][g])*x*(x - s[0][h])
+        grad = lambda z: simplify(diff(expand(f), x).subs(x, z))
+        assert grad(-s[0][g]) == u and grad(0) == v
+        return {"c": grad(s[0][h])}

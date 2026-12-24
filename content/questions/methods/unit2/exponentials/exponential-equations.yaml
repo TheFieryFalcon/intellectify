@@ -957,3 +957,193 @@
     Now both sides are whole numbers. Since $m$ is at least 1, the left side is a multiple of 10, so 5 divides it exactly. The right side is $2 \times 2 \times \cdots \times 2$, and its only prime factor is 2, so 5 doesn't divide it. The two sides can't be equal.
 
     So there are no such whole numbers, and the solution can't be written as a fraction.
+
+# Rating: models two changing amounts and solves an equation that can't be written with one base, leaving out the solution at the start; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.exponentials.exponential-equations.back-to-the-same-total
+  title: "Back to the Same Total"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1430, reading: 1430 }
+  variants:
+    - { A: 200, B: 300, g: '1.05', d: '0.9', i: 5, j: 10, S: 500, t: '16.4942178921', T: '16.49' }
+    - { A: 100, B: 400, g: '1.1', d: '0.8', i: 10, j: 20, S: 500, t: '16.6813939637', T: '16.68' }
+    - { A: 150, B: 250, g: '1.08', d: '0.85', i: 8, j: 15, S: 400, t: '11.4054828828', T: '11.41' }
+    - { A: 300, B: 200, g: '1.04', d: '0.8', i: 4, j: 20, S: 500, t: '12.3709014805', T: '12.37' }
+  stem: |
+    A nature reserve has {{A}} red kangaroos and {{B}} gray kangaroos. The number of red kangaroos grows by {{i}}% each year, and the number of gray kangaroos falls by {{j}}% each year. So the total falls at first, but later it rises.
+
+    After how many years is the total back to exactly what it was at the start? Treat the numbers as changing smoothly, and give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    After $t$ years the total is ${{A}} \times {{g}}^t + {{B}} \times {{d}}^t$. At the start it is {{S}}. So solve
+    $${{A}} \times {{g}}^t + {{B}} \times {{d}}^t = {{S}}.$$
+
+    The two terms can't be written as one power, so use a graph or the solve command on a calculator. The graph of the left side falls and then rises, so it meets the line $y = {{S}}$ twice. One of the solutions is $t = 0$, the start itself. The other is $t \approx {{T}}$.
+
+    The total is back to {{S}} after about {{T}} years.
+  verify: |
+    def answers(A, B, g, d, **rest):
+        f = lambda t: A*Rational(g)**t + B*Rational(d)**t - (A + B)
+        lo, hi = Float(3, 30), Float(60, 30)
+        assert f(lo) < 0 < f(hi)
+        for _ in range(60):
+            mid = (lo + hi)/2
+            lo, hi = (mid, hi) if f(mid) < 0 else (lo, mid)
+        return {"a": N(hi, 16)}
+
+# Rating: turns a question about powers into one about divisors of the index, then of two indices at once; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.exponentials.exponential-equations.ways-to-write-a-power
+  title: "How Many Ways to Write One Power?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { p: 2, e: 60, n: 12, l: '1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60', u: 12, v: 18, m: 4, L: '1, 2, 3 and 6' }
+    - { p: 3, e: 48, n: 10, l: '1, 2, 3, 4, 6, 8, 12, 16, 24, 48', u: 20, v: 30, m: 4, L: '1, 2, 5 and 10' }
+    - { p: 5, e: 36, n: 9, l: '1, 2, 3, 4, 6, 9, 12, 18, 36', u: 24, v: 36, m: 6, L: '1, 2, 3, 4, 6 and 12' }
+    - { p: 7, e: 72, n: 12, l: '1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72', u: 16, v: 40, m: 4, L: '1, 2, 4 and 8' }
+  stem: |
+    The number 64 can be written as $a^b$, where $a$ and $b$ are positive integers, in four ways: $64^1$, $8^2$, $4^3$ and $2^6$.
+  parts:
+    - id: a
+      prompt: |
+        In how many ways can ${{p}}^{ {{e}} }$ be written as $a^b$, where $a$ and $b$ are positive integers?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        In how many ways can $2^{ {{u}} } \times 3^{ {{v}} }$ be written as $a^b$, where $a$ and $b$ are positive integers?
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** If $a^b = {{p}}^{ {{e}} }$, then {{p}} is the only prime number that divides $a$. So $a = {{p}}^c$ for a positive integer $c$, and
+    $${{p}}^{bc} = {{p}}^{ {{e}} }, \qquad \text{so} \qquad bc = {{e}}.$$
+
+    There is one way for each positive integer $b$ that divides {{e}}: ${{l}}$. That is {{n}} ways.
+
+    **(b)** Now $a = 2^c \times 3^d$, and $a^b = 2^{bc} \times 3^{bd}$. So $bc = {{u}}$ and $bd = {{v}}$, which means that $b$ must divide both {{u}} and {{v}}. The numbers that do are {{L}}. For each of these, $c$ and $d$ are fixed. So there are {{m}} ways.
+  verify: |
+    def answers(p, e, u, v, **rest):
+        def ways(powers):
+            return sum(1 for b in range(1, max(powers) + 1) if all(q % b == 0 for q in powers))
+        small = [(a, b) for a in range(2, 65) for b in range(1, 7) if a**b == 64]
+        assert len(small) == ways([6]) == 4
+        return {"a": ways([e]), "b": ways([u, v])}
+
+# Rating: sees that a sixth root turns both roots into whole powers, then solves a cubic by testing values; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.exponentials.exponential-equations.square-root-minus-cube-root
+  title: "The Gap Between Two Roots"
+  skills: { primary: meth.exponentials.exponential-equations, secondary: [meth.functions.polynomials] }
+  subsection: "Equations with fractional indices"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1570 }
+  variants:
+    - { c: 4, t: 2, q: 8, r: 4, N: 64 }
+    - { c: 18, t: 3, q: 27, r: 9, N: 729 }
+    - { c: 48, t: 4, q: 64, r: 16, N: 4096 }
+    - { c: 100, t: 5, q: 125, r: 25, N: 15625 }
+  stem: |
+    The square root of a positive number $x$ is {{c}} more than its cube root:
+    $$\sqrt{x} - \sqrt[3]{x} = {{c}}.$$
+    Find $x$ without a calculator.
+  parts:
+    - id: a
+      prompt: $x =$
+      marks: 3
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    The roots are $x^{\frac{1}{2} }$ and $x^{\frac{1}{3} }$, or $x^{\frac{3}{6} }$ and $x^{\frac{2}{6} }$. Both are whole powers of $t = x^{\frac{1}{6} }$, so the equation becomes
+    $$t^3 - t^2 = {{c}}, \qquad \text{or} \qquad t^2(t - 1) = {{c}}.$$
+
+    Test small whole numbers: $t = {{t}}$ gives ${{q}} - {{r}} = {{c}}$.
+
+    There is no other solution. Since $t > 0$ and the right side is positive, $t > 1$. There, $t^2$ and $t - 1$ are both positive and increasing, so $t^2(t - 1)$ takes the value {{c}} only once.
+
+    So $x = {{t}}^6 = {{N}}$. As a check, $\sqrt{ {{N}} } = {{q}}$ and $\sqrt[3]{ {{N}} } = {{r}}$.
+  verify: |
+    def answers(c, **rest):
+        t = symbols("t", real=True)
+        s = [r for r in solve(t**3 - t**2 - c, t) if r.is_real and r > 0]
+        assert len(s) == 1 and sqrt(s[0]**6) - real_root(s[0]**6, 3) == c
+        return {"a": s[0]**6}
+
+# Rating: writes a power as a product and factorizes by grouping, with nothing in the stem to point to it; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.exponentials.exponential-equations.equation-that-factorizes
+  title: "Three Bases, One Factorization"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { p: 2, q: 3, w: 6, u: 9, v: 8, k: 72, a: 3, b: 2 }
+    - { p: 2, q: 5, w: 10, u: 5, v: 16, k: 80, a: 4, b: 1 }
+    - { p: 3, q: 5, w: 15, u: 25, v: 3, k: 75, a: 1, b: 2 }
+    - { p: 2, q: 7, w: 14, u: 7, v: 8, k: 56, a: 3, b: 1 }
+  stem: |
+    Find every real solution of
+    $${{w}}^x + {{k}} = {{u}} \times {{p}}^x + {{v}} \times {{q}}^x.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      marks: 4
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Since ${{w}} = {{p}} \times {{q}}$, ${{w}}^x = {{p}}^x \times {{q}}^x$. Take everything to one side:
+    $${{p}}^x \times {{q}}^x - {{u}} \times {{p}}^x - {{v}} \times {{q}}^x + {{k}} = 0.$$
+
+    Group the terms in pairs. The first two share the factor ${{p}}^x$, and the last two share $-{{v}}$, because ${{u}} \times {{v}} = {{k}}$:
+    $${{p}}^x\left({{q}}^x - {{u}}\right) - {{v}}\left({{q}}^x - {{u}}\right) = 0,$$
+    $$\left({{p}}^x - {{v}}\right)\left({{q}}^x - {{u}}\right) = 0.$$
+
+    So ${{p}}^x = {{v}} = {{p}}^{ {{a}} }$, which gives $x = {{a}}$, or ${{q}}^x = {{u}} = {{q}}^{ {{b}} }$, which gives $x = {{b}}$.
+  verify: |
+    def answers(p, q, w, u, v, k, **rest):
+        f = lambda x: Integer(w)**x + k - u*Integer(p)**x - v*Integer(q)**x
+        roots = [n for n in range(-10, 11) if f(n) == 0]
+        # The sign changes at each root and nowhere else on a fine grid, so no root is missing.
+        signs = [sign(N(f(Rational(2*i + 1, 40)))) for i in range(-200, 200)]
+        assert sum(1 for i in range(len(signs) - 1) if signs[i] != signs[i + 1]) == len(roots)
+        return {"a": roots}
+
+# Rating: turns a fraction into whole-number powers and uses lowest terms to leave one case; nearest anchor: Specialist proofs near 1660. Methods Tier 5 (§7).
+- id: meth.exponentials.exponential-equations.third-solution-is-not-a-fraction
+  title: "The Third Solution Isn't a Fraction"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    The equation $2^x = x^2$ has the solutions 2 and 4, and also one negative solution, close to $-0.77$.
+
+    Prove that the negative solution can't be written as a fraction $-\dfrac{m}{n}$, where $m$ and $n$ are positive integers.
+
+    You may use this fact: if $m$ and $n$ have no common factor greater than 1, then no power of $m$ has a common factor greater than 1 with any power of $n$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes that the solution is −m/n, with the fraction in lowest terms", points: 1, dimension: proof }
+          - { id: integers, description: "Rewrites the equation with whole-number powers only (e.g. n^(2n) = 2^m × m^(2n))", points: 2, dimension: reasoning }
+          - { id: one, description: "Uses the fact to show that m = 1", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that m = 1 leaves an equation for n with no solution, and concludes", points: 1, dimension: proof }
+  solution: |
+    Suppose that $x = -\dfrac{m}{n}$ is a solution, where $m$ and $n$ are positive integers. Write the fraction in lowest terms, so that $m$ and $n$ have no common factor greater than 1. Then
+    $$2^{-\frac{m}{n} } = \frac{m^2}{n^2}.$$
+
+    Raise both sides to the power $n$, to get rid of the fractional index:
+    $$2^{-m} = \frac{m^{2n} }{n^{2n} }, \qquad \text{so} \qquad n^{2n} = 2^m \times m^{2n}.$$
+
+    Every number here is a positive integer. The right side is a multiple of $m^{2n}$, so $m^{2n}$ divides $n^{2n}$. But by the fact, these two powers have no common factor greater than 1. So $m^{2n} = 1$, which means that $m = 1$.
+
+    The equation is now $n^{2n} = 2$. If $n = 1$, the left side is 1. If $n \ge 2$, it is at least $2^4 = 16$. So it is never 2, which is a contradiction.
+
+    So the negative solution can't be written as a fraction.

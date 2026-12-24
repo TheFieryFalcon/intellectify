@@ -948,3 +948,216 @@
 
     Since $OMP$ and $ONQ$ have the same area, take them away from both sides. What is left is
     $$\text{area } PMNQ = \text{area } OPQ.$$
+
+# Rating: sets up a hyperbola from a dilution, then compares how far apart its small values are; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.hyperbolas-powers.watering-down-a-drink
+  title: "Watering Down a Drink"
+  skills: { primary: meth.functions.hyperbolas-powers }
+  subsection: "Behavior as x grows"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  variants:
+    - { V: 5, P: 12, s: 60, a: 55, t: 600, u: 595, b: 540 }
+    - { V: 4, P: 20, s: 80, a: 76, t: 800, u: 796, b: 720 }
+    - { V: 2, P: 15, s: 30, a: 28, t: 300, u: 298, b: 270 }
+    - { V: 3, P: 10, s: 30, a: 27, t: 300, u: 297, b: 270 }
+  stem: |
+    A jug holds {{V}} L of a drink, and {{P}}% of it is fruit juice. When $x$ liters of water are added, the percentage that is fruit juice becomes
+    $$y = \frac{ {{s}} }{x + {{V}} }.$$
+  parts:
+    - id: a
+      prompt: |
+        How many liters of water bring the percentage down to 1%?
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How many *more* liters of water bring it down from 1% to 0.1%?
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Use the formula to explain why no amount of water makes the percentage 0, but enough water makes it smaller than any positive number you choose.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: never, description: "Explains why the percentage is never 0 (e.g. the top of the fraction is a fixed positive number)", points: 1, dimension: reasoning }
+          - { id: small, description: "Explains why it gets as small as you like (e.g. the bottom grows without limit, or finds an x that makes y less than a chosen number)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Set $y = 1$: $x + {{V}} = {{s}}$, so $x = {{a}}$ L.
+
+    **(b)** Set $y = 0.1$: $x + {{V}} = \dfrac{ {{s}} }{0.1} = {{t}}$, so $x = {{u}}$ L. That is ${{u}} - {{a}} = {{b}}$ L more.
+
+    **(c)** The top of the fraction is always {{s}}, which isn't 0, so $y$ is never 0. In other words, the juice is still in the jug.
+
+    But the bottom, $x + {{V}}$, grows without limit as water is added. For any positive number $p$, $y < p$ as soon as $x + {{V}} > \dfrac{ {{s}} }{p}$. So the $x$-axis is an asymptote.
+  verify: |
+    def answers(V, P, **rest):
+        x = symbols("x")
+        need = lambda pc: solve(Rational(P, 100)*V/(V + x) - pc/100, x)[0]
+        return {"a": need(Rational(1)), "b": need(Rational(1, 10)) - need(Rational(1))}
+
+# Rating: combines a square and a cube in one ratio, then works back from a weight to a length; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.hyperbolas-powers.why-giants-cannot-stand
+  title: "Why There Are No Giants"
+  skills: { primary: meth.functions.hyperbolas-powers }
+  subsection: "Graphs of y = xⁿ"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1410 }
+  variants:
+    - { k: 3, K: 27, S: 9, W: 64, c: 4, C: 16 }
+    - { k: 2, K: 8, S: 4, W: 125, c: 5, C: 25 }
+    - { k: 4, K: 64, S: 16, W: 27, c: 3, C: 9 }
+    - { k: 5, K: 125, S: 25, W: 216, c: 6, C: 36 }
+  stem: |
+    In a story, a giant has exactly the shape of an ordinary person, but every length is $x$ times as long. So the giant's weight is $x^3$ times an ordinary person's weight. The area of a cut across a leg bone is $x^2$ times as large.
+
+    The *load* on a leg bone is the weight divided by this area.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that the giant is {{k}} times as tall as an ordinary person. How many times as heavy is the giant?
+      rating: 1300
+      answer: { type: numeric, key: '{{K}}' }
+    - id: b
+      prompt: |
+        How many times as large is the load on this giant's leg bones?
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        Another giant is {{W}} times as heavy as an ordinary person. How many times as large is the load on this giant's leg bones?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The weight is ${{k}}^3 = {{K}}$ times as large.
+
+    **(b)** The area is only ${{k}}^2 = {{S}}$ times as large. So the load is $\dfrac{ {{K}} }{ {{S}} } = {{k}}$ times as large. In general, the load is multiplied by $\dfrac{x^3}{x^2} = x$. The taller the giant, the more easily the bones break.
+
+    **(c)** First find the height: $x^3 = {{W}}$, so $x = {{c}}$. The area is ${{c}}^2 = {{C}}$ times as large, and the load is $\dfrac{ {{W}} }{ {{C}} } = {{c}}$ times as large.
+  verify: |
+    def answers(k, W, **rest):
+        weight, area = lambda x: x**3, lambda x: x**2
+        x = real_root(Integer(W), 3)
+        return {"a": weight(Integer(k)), "b": Rational(weight(k), area(k)), "c": Rational(W)/area(x)}
+
+# Rating: uses the symmetry of a hyperbola, or a quadratic with an unknown, to work back from a distance; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.functions.hyperbolas-powers.crossings-a-known-distance-apart
+  title: "Two Crossings a Known Distance Apart"
+  skills: { primary: meth.functions.hyperbolas-powers }
+  subsection: "Hyperbolas and their asymptotes"
+  rating: 1530
+  responseSkills: { calculation: 1490, reasoning: 1520 }
+  variants:
+    - { s: 10, d: 4, p: 7, q: 3, k: 21 }
+    - { s: 8, d: 6, p: 7, q: 1, k: 7 }
+    - { s: 9, d: 5, p: 7, q: 2, k: 14 }
+    - { s: 12, d: 2, p: 7, q: 5, k: 35 }
+  stem: |
+    The line $x + y = {{s}}$ meets the hyperbola $y = \dfrac{k}{x}$, where $k > 0$, at two points. The distance between the two points is ${{d}}\sqrt{2}$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let one of the points be $(p, q)$ with $p > q$. It is on the line and on the hyperbola, so
+    $$p + q = {{s}} \qquad \text{and} \qquad pq = k.$$
+
+    Neither equation changes if $p$ and $q$ swap places. So the other point is $(q, p)$.
+
+    The two points are $p - q$ apart horizontally, and $p - q$ apart vertically. So the distance between them is $\sqrt{2(p - q)^2} = (p - q)\sqrt{2}$, which gives $p - q = {{d}}$.
+
+    With $p + q = {{s}}$, this gives $p = {{p}}$ and $q = {{q}}$. So $k = {{p}} \times {{q}} = {{k}}$.
+  verify: |
+    def answers(s, d, **rest):
+        x, k = symbols("x k")
+        r = solve(x*(s - x) - k, x)
+        gap = expand((r[0] - r[1])**2 + ((s - r[0]) - (s - r[1]))**2)
+        out = solve(gap - 2*d**2, k)
+        assert len(out) == 1
+        return {"a": out[0]}
+
+# Rating: compares two graphs at both ends of each branch and uses rising against falling; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.functions.hyperbolas-powers.always-two-crossings
+  title: "Slide the Cubic: Always Two Crossings"
+  skills: { primary: meth.functions.hyperbolas-powers }
+  subsection: "Behavior as x grows"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    Let $c$ be any real number, positive, negative or 0. Prove that the graphs of
+    $$y = x^3 + c \qquad \text{and} \qquad y = \frac{1}{x}$$
+    always meet at exactly two points. You may use these facts:
+
+    - neither graph has any breaks, except that the hyperbola has one at $x = 0$;
+    - if one graph without breaks starts below another and ends above it, then the two graphs meet somewhere in between.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: ends, description: "For x > 0, compares the graphs near x = 0 and for large x (the hyperbola is above near 0, and the cubic is above in the end)", points: 1, dimension: reasoning }
+          - { id: exists, description: "Concludes that they meet at least once for x > 0", points: 1, dimension: proof }
+          - { id: once, description: "Explains why they can't meet twice for x > 0 (e.g. the cubic rises while the hyperbola falls)", points: 1, dimension: proof }
+          - { id: negative, description: "Gives the matching argument for x < 0", points: 1, dimension: proof }
+          - { id: clear, description: "States clearly that there is one point on each side of x = 0, so two in total", points: 1, dimension: clarity }
+  solution: |
+    Neither side of the $y$-axis has anything to do with the other, so take them one at a time.
+
+    **For $x > 0$.**
+
+    - When $x$ is close to 0, $\dfrac{1}{x}$ is larger than any number you choose, and $x^3 + c$ is close to $c$. So the cubic is below the hyperbola.
+    - When $x$ is large, $x^3 + c$ is as large as you like, and $\dfrac{1}{x}$ is close to 0. So the cubic is above the hyperbola.
+
+    Neither graph has a break for $x > 0$, so they meet at least once.
+
+    As $x$ increases, $x^3 + c$ always increases and $\dfrac{1}{x}$ always decreases. So once the cubic has reached the hyperbola, it is above it from then on. They meet exactly once.
+
+    **For $x < 0$.**
+
+    - When $x$ is a negative number far from 0, $x^3 + c$ is far below 0, and $\dfrac{1}{x}$ is close to 0. So the cubic is below the hyperbola.
+    - When $x$ is negative and close to 0, $\dfrac{1}{x}$ is far below 0, and $x^3 + c$ is close to $c$. So the cubic is above the hyperbola.
+
+    So they meet at least once. Here too, as $x$ increases, the cubic increases and the hyperbola decreases, so they meet exactly once.
+
+    At $x = 0$ the hyperbola has no point. So the graphs meet at exactly two points, one on each side of the $y$-axis, whatever $c$ is.
+
+# Rating: groups points by the symmetries of a hyperbola and finds the one case where the groups shrink; nearest anchor: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.functions.hyperbolas-powers.points-in-groups-of-four
+  title: "Whole-Number Points in Groups of Four"
+  skills: { primary: meth.functions.hyperbolas-powers }
+  subsection: "Hyperbolas and their asymptotes"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    Let $k$ be a positive integer. Look at the points on the hyperbola $y = \dfrac{k}{x}$ whose coordinates are both integers, positive or negative. For $k = 6$ there are 8 of them, such as $(2, 3)$ and $(-6, -1)$. For $k = 4$ there are 6.
+
+    Prove that the number of these points is a multiple of 4 if $k$ isn't a square number, and is 2 more than a multiple of 4 if $k$ is a square number.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: group, description: "Finds a way to group the points, such as (p, q) with (q, p), (−p, −q) and (−q, −p), and shows that they are all on the hyperbola", points: 2, dimension: reasoning }
+          - { id: distinct, description: "Shows that the four points are different when p ≠ q, including that p and q have the same sign", points: 1, dimension: proof }
+          - { id: equal, description: "Shows that p = q happens only when k is a square, and then gives exactly 2 points", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for both cases, with every point in exactly one group", points: 1, dimension: proof }
+  solution: |
+    A point $(p, q)$ is on the hyperbola exactly when $pq = k$. If it is, then so are
+    $$(q, p), \qquad (-p, -q), \qquad (-q, -p),$$
+    because $qp = k$, $(-p)(-q) = k$ and $(-q)(-p) = k$. All of these have integer coordinates if $p$ and $q$ are integers. So put these points together in a group. Swapping the coordinates or changing both signs again only leads to points already in the group, so every point is in exactly one group.
+
+    **If $p \ne q$**, the four points are different:
+
+    - $(p, q)$ and $(q, p)$ are different because $p \ne q$, and so are $(-p, -q)$ and $(-q, -p)$.
+    - Since $pq = k > 0$, $p$ and $q$ have the same sign. So the first two points are on one branch, and the two with changed signs are on the other.
+
+    **If $p = q$**, then $k = p^2$, so $k$ is a square number. The group has only two points, $(p, p)$ and $(-p, -p)$.
+
+    So if $k$ isn't a square number, every group has 4 points, and the total is a multiple of 4.
+
+    If $k$ is a square number, $k = m^2$ with $m > 0$, the only points with equal coordinates are $(m, m)$ and $(-m, -m)$. They make one group of 2, and every other group has 4 points. So the total is 2 more than a multiple of 4.
