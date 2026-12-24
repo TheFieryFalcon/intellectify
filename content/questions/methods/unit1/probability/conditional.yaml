@@ -1702,3 +1702,241 @@
 
     The right side is at least 0, so $P(A \cap B \cap C)$ is positive. That means that $P(A \cap B)$ is positive too, and we can divide by it:
     $$P(C \mid A \cap B) = \frac{P(A \cap B \cap C)}{P(A \cap B)} > c = P(C).$$
+
+# Rating: reads two conditions from a table of running totals, one of them from differences; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.conditional.lamps-still-working
+  title: "How Many Lamps Are Still Working?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1420 }
+  variants:
+    - { b: 900, c: 700, d: 420, e: 250, u: '0.6', f: 300, g: 750, v: '0.4' }
+    - { b: 950, c: 760, d: 570, e: 200, u: '0.75', f: 240, g: 800, v: '0.3' }
+    - { b: 880, c: 640, d: 320, e: 100, u: '0.5', f: 360, g: 900, v: '0.4' }
+  stem: |
+    A factory switches on 1000 new lamps at the same moment and leaves them on. The table shows how many are still working after different times.
+
+    | Hours | 0 | 500 | 1000 | 1500 | 2000 |
+    |---|---|---|---|---|---|
+    | Lamps still working | 1000 | {{b}} | {{c}} | {{d}} | {{e}} |
+
+    Use the table to estimate these probabilities for another lamp of the same kind.
+  parts:
+    - id: a
+      prompt: The lamp is still working after 1000 hours. Find the probability that it is still working after 1500 hours.
+      rating: 1380
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+    - id: b
+      prompt: The lamp stopped working at some time in its first 2000 hours. Find the probability that it stopped in its first 1000 hours.
+      rating: 1430
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    **(a)** The condition is that the lamp is still working after 1000 hours. There are {{c}} lamps like this in the table. Of these, {{d}} are still working after 1500 hours. So the probability is $\dfrac{ {{d}} }{ {{c}} } = {{u}}$.
+
+    **(b)** Now the condition is about lamps that *stopped*, so subtract from 1000. By 2000 hours, $1000 - {{e}} = {{g}}$ lamps had stopped. By 1000 hours, $1000 - {{c}} = {{f}}$ had stopped, and these are all among the {{g}}. So the probability is $\dfrac{ {{f}} }{ {{g}} } = {{v}}$.
+  verify: |
+    def answers(b, c, d, e, **rest):
+        # the time slot in which each of the 1000 lamps stops
+        slots = [1]*(1000 - b) + [2]*(b - c) + [3]*(c - d) + [4]*(d - e) + [5]*e
+        P = lambda A, B: Rational(sum(1 for s in slots if A(s) and B(s)), sum(1 for s in slots if B(s)))
+        return {"a": P(lambda s: s > 3, lambda s: s > 2), "b": P(lambda s: s <= 2, lambda s: s <= 4)}
+
+# Rating: sees that choosing a child is not choosing a family, and counts children; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.probability.conditional.choosing-a-child-not-a-family
+  title: "Choosing a Child Isn't Choosing a Family"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1450
+  responseSkills: { calculation: 1400, reading: 1430 }
+  variants:
+    - { p: 50, q: 30, r: 20, q2: 60, r3: 60, n: 170, a: '\frac{1}{5}', b: '\frac{6}{17}', c: '\frac{10}{17}' }
+    - { p: 40, q: 40, r: 20, q2: 80, r3: 60, n: 180, a: '\frac{1}{5}', b: '\frac{1}{3}', c: '\frac{5}{9}' }
+    - { p: 30, q: 45, r: 25, q2: 90, r3: 75, n: 195, a: '\frac{1}{4}', b: '\frac{5}{13}', c: '\frac{20}{39}' }
+  stem: |
+    A street has 100 families with children. {{p}} of them have one child, {{q}} have two and {{r}} have three. No two children in a family are the same age. Give exact answers.
+  parts:
+    - id: a
+      prompt: A *family* is chosen at random. Find the probability that it has three children.
+      rating: 1150
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: A *child* is chosen at random from all the children in these families. Find the probability that this child's family has three children.
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: Find the probability that a child chosen at random is the oldest child in the family (an only child counts as the oldest).
+      rating: 1450
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** {{r}} of the 100 families have three children, so the probability is $\dfrac{ {{r}} }{100} = {{a}}$.
+
+    **(b)** Now each *child* is equally likely, so count children. There are
+    $${{p}} + 2 \times {{q}} + 3 \times {{r}} = {{p}} + {{q2}} + {{r3}} = {{n}}$$
+    children, and {{r3}} of them are in families with three. The probability is $\dfrac{ {{r3}} }{ {{n}} } = {{b}}$.
+
+    This is more than in (a), because a family with three children has three chances to have a child chosen.
+
+    **(c)** Each family has exactly one oldest child, so there are 100 of them among the {{n}} children. The probability is $\dfrac{100}{ {{n}} } = {{c}}$.
+  verify: |
+    def answers(p, q, r, **rest):
+        fam = [1]*p + [2]*q + [3]*r
+        kids = [(size, k) for size in fam for k in range(size)]
+        return {
+            "a": Rational(fam.count(3), len(fam)),
+            "b": Rational(sum(1 for s, _ in kids if s == 3), len(kids)),
+            "c": Rational(sum(1 for _, k in kids if k == 0), len(kids)),
+        }
+
+# Rating: works back from a later draw, or sees that the order of the cards doesn't matter; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.probability.conditional.a-card-is-missing
+  title: "What Color Was the Missing Card?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { s: 4, c: 13, n: 52, m: 51, l: 50, d: 12, e: 11, o: 39, a: '\frac{4}{17}', b: '\frac{11}{50}' }
+    - { s: 4, c: 10, n: 40, m: 39, l: 38, d: 9, e: 8, o: 30, a: '\frac{3}{13}', b: '\frac{4}{19}' }
+    - { s: 5, c: 6, n: 30, m: 29, l: 28, d: 5, e: 4, o: 24, a: '\frac{5}{29}', b: '\frac{1}{7}' }
+    - { s: 3, c: 8, n: 24, m: 23, l: 22, d: 7, e: 6, o: 16, a: '\frac{7}{23}', b: '\frac{3}{11}' }
+  stem: |
+    A pack has cards in {{s}} colors, with {{c}} cards of each color. One of the colors is red. One card has been lost, and it is equally likely to be any card in the pack. The other {{m}} cards are shuffled. Give exact answers.
+  parts:
+    - id: a
+      prompt: A card is drawn at random from the {{m}} cards, and it is red. Find the probability that the lost card is red.
+      rating: 1560
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: A second card is drawn without putting the first one back, and it is red too. Now find the probability that the lost card is red.
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Draw a tree, with the lost card first and the drawn card second.
+
+    - Lost card red, then drawn card red: $\dfrac{ {{c}} }{ {{n}} } \times \dfrac{ {{d}} }{ {{m}} }$.
+    - Lost card not red, then drawn card red: $\dfrac{ {{o}} }{ {{n}} } \times \dfrac{ {{c}} }{ {{m}} }$.
+
+    Given that the drawn card is red, the probability that the lost card is red is
+    $$\frac{ {{c}} \times {{d}} }{ {{c}} \times {{d}} + {{o}} \times {{c}} } = \frac{ {{d}} }{ {{d}} + {{o}} } = \frac{ {{d}} }{ {{m}} } = {{a}}.$$
+
+    There is a quicker way to see this. We have seen one card, and it is red. The lost card is equally likely to be any of the other {{m}} cards of the full pack, and {{d}} of those are red.
+
+    **(b)** Use the quicker way. We have now seen two red cards. The lost card is equally likely to be any of the other {{l}} cards, and {{e}} of those are red. So the probability is $\dfrac{ {{e}} }{ {{l}} } = {{b}}$. The tree with three stages gives the same answer.
+  verify: |
+    def answers(s, c, **rest):
+        n = s*c
+        red, other = Rational(c, n), Rational(n - c, n)
+        a1, a2 = red*Rational(c - 1, n - 1), other*Rational(c, n - 1)
+        b1, b2 = a1*Rational(c - 2, n - 2), a2*Rational(c - 1, n - 2)
+        return {"a": a1/(a1 + a2), "b": b1/(b1 + b2)}
+
+# Rating: a general proof after a two-stage condition, ending in a perfect square; nearest anchor: Tier 4 proofs near 1650.
+- id: meth.probability.conditional.one-goal-suggests-another
+  title: "One Goal Makes Another More Likely"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1650
+  responseSkills: { calculation: 1500, reasoning: 1640, proof: 1640 }
+  variants:
+    - { p: '0.9', q: '0.6', f: '0.75', s: '0.585', v: '0.78' }
+    - { p: '0.9', q: '0.3', f: '0.6', s: '0.45', v: '0.75' }
+    - { p: '0.7', q: '0.3', f: '0.5', s: '0.29', v: '0.58' }
+  stem: |
+    A team has two penalty takers. One scores with probability $p$ on every penalty and the other with probability $q$, whatever happened on earlier penalties. One of them is chosen by tossing a fair coin, and takes every penalty in the match. You don't know which one it is.
+  parts:
+    - id: a
+      prompt: Suppose that $p = {{p}}$ and $q = {{q}}$. The first penalty is scored. Find the probability that the second one is scored too.
+      rating: 1550
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: Now let $p$ and $q$ be any two *different* probabilities, where neither is 0. Prove that scoring the first penalty always makes it more likely that the second one is scored.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: before, description: "Finds the probability that the second penalty is scored when nothing is known, (p + q)/2", points: 1, dimension: reasoning }
+          - { id: after, description: "Finds the probability given that the first is scored, (p² + q²)/(p + q)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the two (e.g. shows that their difference is (p − q)²/(2(p + q)))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the difference is positive because p ≠ q and p + q > 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $S_1$ and $S_2$ be "the first penalty is scored" and "the second penalty is scored". From the tree,
+    $$P(S_1) = 0.5 \times {{p}} + 0.5 \times {{q}} = {{f}}, \qquad P(S_1 \cap S_2) = 0.5 \times {{p}}^2 + 0.5 \times {{q}}^2 = {{s}}.$$
+
+    So $P(S_2 \mid S_1) = \dfrac{ {{s}} }{ {{f}} } = {{v}}$.
+
+    **(b)** Before anything happens, $P(S_2) = \dfrac{p + q}{2}$, because each player is equally likely to have been chosen. As in (a),
+    $$P(S_2 \mid S_1) = \frac{\frac{1}{2}(p^2 + q^2)}{\frac{1}{2}(p + q)} = \frac{p^2 + q^2}{p + q}.$$
+
+    Subtract:
+    $$\frac{p^2 + q^2}{p + q} - \frac{p + q}{2} = \frac{2p^2 + 2q^2 - (p + q)^2}{2(p + q)} = \frac{p^2 - 2pq + q^2}{2(p + q)} = \frac{(p - q)^2}{2(p + q)}.$$
+
+    The square is positive because $p \ne q$, and the bottom is positive because the probabilities aren't 0. So $P(S_2 \mid S_1) > P(S_2)$.
+
+    The first goal doesn't change how well anybody shoots. It is a clue that the better player was chosen.
+  verify: |
+    def answers(p, q, **rest):
+        P, Q = Rational(p), Rational(q)
+        first = (P + Q)/2
+        both = (P*P + Q*Q)/2
+        return {"a": both/first}
+
+# Rating: compares neighboring probabilities and then pairs them; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.conditional.better-to-go-first
+  title: "Is It Better to Draw First?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1730
+  responseSkills: { calculation: 1470, reasoning: 1720, proof: 1720 }
+  variants:
+    - { r: 2, b: 3, v: '\frac{3}{5}', w: '\frac{2}{5} + \frac{3}{5} \times \frac{2}{4} \times \frac{2}{3}' }
+    - { r: 3, b: 3, v: '\frac{13}{20}', w: '\frac{3}{6} + \frac{3}{6} \times \frac{2}{5} \times \frac{3}{4}' }
+    - { r: 3, b: 4, v: '\frac{22}{35}', w: '\frac{3}{7} + \frac{4}{7} \times \frac{3}{6} \times \frac{3}{5} + \frac{4}{7} \times \frac{3}{6} \times \frac{2}{5} \times \frac{1}{4} \times 1' }
+  stem: |
+    A bag holds red and black counters. Two players take turns to draw a counter at random, without putting any back. The first player to draw a red counter wins.
+  parts:
+    - id: a
+      prompt: There are {{r}} red and {{b}} black counters. Find the exact probability that the player who draws first wins.
+      rating: 1480
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: Now there are $r$ red and $b$ black counters, where $r \ge 1$ and $b \ge 1$. Prove that the player who draws first wins with a probability of at least $\frac{1}{2}$. You may find it useful to compare the probability that the first red counter appears on draw $k$ with the probability that it appears on draw $k + 1$.
+      marks: 5
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: chain, description: "Writes the probability that the first red is on draw k in terms of the probability that the first k − 1 draws are black", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Compares neighboring probabilities correctly (e.g. their ratio is (b − k + 1)/(r + b − k))", points: 1, dimension: reasoning }
+          - { id: falling, description: "Uses r ≥ 1 to show that each probability is no more than the one before", points: 1, dimension: reasoning }
+          - { id: pairs, description: "Pairs draws 1 and 2, draws 3 and 4 and so on, to compare the two players", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses that the two players' probabilities add to 1 to conclude that the first player's is at least 1/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** The first player draws on turns 1, 3, 5 and so on. For the first red counter to appear on one of these, every draw before it must be black. Multiply along the branches and add:
+    $${{w}} = {{v}}.$$
+
+    **(b)** Let $n = r + b$, and let $p_k$ be the probability that the first red counter appears on draw $k$. The first player wins with probability $p_1 + p_3 + p_5 + \cdots$, and the second with probability $p_2 + p_4 + p_6 + \cdots$.
+
+    Let $B$ be the probability that the first $k - 1$ draws are all black. After them, $n - k + 1$ counters are left, and $b - k + 1$ of them are black.
+
+    - The first red is on draw $k$ if the next counter is red: $p_k = B \times \dfrac{r}{n - k + 1}$.
+    - It is on draw $k + 1$ if the next is black and the one after is red: $p_{k+1} = B \times \dfrac{b - k + 1}{n - k + 1} \times \dfrac{r}{n - k}$.
+
+    So $p_{k+1}$ is $p_k$ multiplied by
+    $$\frac{b - k + 1}{n - k} = \frac{b - k + 1}{b - k + r}.$$
+
+    Since $r \ge 1$, the top is no more than the bottom, so this multiplier is at most 1. (Once the black counters have run out, $p_{k+1} = 0$.) So $p_{k+1} \le p_k$: each probability is no more than the one before.
+
+    Now pair the draws: $p_1 \ge p_2$, $p_3 \ge p_4$, $p_5 \ge p_6$, and so on. Add these up. The first player's probability is at least as great as the second player's.
+
+    A red counter must appear at some stage, so the two probabilities add to 1. So the first player's is at least $\dfrac{1}{2}$.
+  verify: |
+    def answers(r, b, **rest):
+        from functools import lru_cache
+        @lru_cache(None)
+        def win(R, B):
+            # probability that the player about to draw wins
+            if B == 0:
+                return Integer(1)
+            return Rational(R, R + B) + Rational(B, R + B)*(1 - win(R, B - 1))
+        assert all(win(R, B) >= Rational(1, 2) for R in range(1, 8) for B in range(1, 8))
+        return {"a": win(r, b)}

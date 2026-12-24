@@ -1540,3 +1540,228 @@
     - $a + c > b$ gives $b - c < a$, and $a + b > c$ gives $b - c > -a$. So $b - c$ is between $-a$ and $a$, which means that $(b - c)^2 < a^2$. The second bracket is negative.
 
     A positive number times a negative number is negative, so $\Delta < 0$. The equation has no real solutions.
+
+# Rating: a quadratic from a given formula, then the discriminant shows that a value is impossible; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.how-many-corners
+  title: "How Many Corners Give This Many Diagonals?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1430
+  responseSkills: { calculation: 1360, reasoning: 1420 }
+  variants:
+    - { D: 54, e: 'n^2 - 3n - 108', g: '(n - 12)(n + 9)', n: 12, m: -9, N: 100, c: 200, d: 809, l: 28, L: 784, u: 29, U: 841 }
+    - { D: 90, e: 'n^2 - 3n - 180', g: '(n - 15)(n + 12)', n: 15, m: -12, N: 60, c: 120, d: 489, l: 22, L: 484, u: 23, U: 529 }
+    - { D: 35, e: 'n^2 - 3n - 70', g: '(n - 10)(n + 7)', n: 10, m: -7, N: 50, c: 100, d: 409, l: 20, L: 400, u: 21, U: 441 }
+    - { D: 119, e: 'n^2 - 3n - 238', g: '(n - 17)(n + 14)', n: 17, m: -14, N: 80, c: 160, d: 649, l: 25, L: 625, u: 26, U: 676 }
+  stem: |
+    A polygon with $n$ sides has $\dfrac{n(n - 3)}{2}$ diagonals. (A diagonal joins two corners that aren't next to each other.)
+  parts:
+    - id: a
+      prompt: How many sides does a polygon with {{D}} diagonals have?
+      rating: 1350
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: Prove that no polygon has exactly {{N}} diagonals.
+      marks: 3
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: equation, description: "Sets up the quadratic equation for n", points: 1, dimension: reasoning }
+          - { id: test, description: "Shows that its solutions aren't whole numbers (e.g. the discriminant isn't a perfect square, or two neighboring values of n give too few and too many diagonals)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that no polygon fits, because n must be a whole number", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{n(n - 3)}{2} = {{D}}$. Multiply by 2 and move everything to one side:
+    $${{e}} = 0, \qquad {{g}} = 0.$$
+
+    So $n = {{n}}$ or $n = {{m}}$. A number of sides is positive, so $n = {{n}}$.
+
+    **(b)** For {{N}} diagonals we would need $n^2 - 3n - {{c}} = 0$. The discriminant is
+    $$(-3)^2 - 4 \times 1 \times (-{{c}}) = {{d}}.$$
+
+    This is between ${{l}}^2 = {{L}}$ and ${{u}}^2 = {{U}}$, so it isn't a perfect square. The solutions $n = \dfrac{3 \pm \sqrt{ {{d}} }}{2}$ aren't whole numbers. But $n$ is a number of sides, so it must be a whole number. No polygon has exactly {{N}} diagonals.
+  verify: |
+    def answers(D, N, **rest):
+        count = lambda k: k*(k - 3)//2
+        s = [k for k in range(3, 200) if count(k) == D]
+        assert len(s) == 1 and all(count(k) != N for k in range(3, 200))
+        return {"a": s[0]}
+
+# Rating: builds a quadratic from a sum and a product, and reads the discriminant as a condition; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.functions.quadratic-equations.sums-for-a-given-product
+  title: "Which Sums Can Go With This Product?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { P: 36, m: 12, q: 144, r: 6 }
+    - { P: 25, m: 10, q: 100, r: 5 }
+    - { P: 49, m: 14, q: 196, r: 7 }
+    - { P: 9, m: 6, q: 36, r: 3 }
+  stem: |
+    Two real numbers, which may be equal, have a product of {{P}}. Their sum is $s$. Find all the possible values of $s$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: s, key: '(-\infty, -{{m}}] \cup [{{m}}, \infty)' }
+  solution: |
+    Let one number be $x$. The other is $s - x$, and their product is {{P}}:
+    $$x(s - x) = {{P}}, \qquad \text{so} \qquad x^2 - sx + {{P}} = 0.$$
+
+    The two numbers exist exactly when this equation has a real solution. That needs a discriminant of 0 or more:
+    $$s^2 - 4 \times {{P}} \ge 0, \qquad s^2 \ge {{q}}.$$
+
+    So $s \ge {{m}}$ or $s \le -{{m}}$. The two ends happen when the numbers are equal: {{r}} and {{r}}, or $-{{r}}$ and $-{{r}}$. A sum between $-{{m}}$ and ${{m}}$ is impossible.
+  verify: |
+    def answers(P, **rest):
+        x = symbols("x", real=True, nonzero=True)
+        t = symbols("t", positive=True)
+        # for positive numbers the least sum is at the stationary point of t + P/t; negative numbers mirror it
+        c = solve(diff(t + P/t, t), t)
+        assert len(c) == 1
+        low = (t + P/t).subs(t, c[0])
+        assert all(N(k + Rational(P)/k) >= low for k in [Rational(j, 7) for j in range(1, 700)])
+        return {"a": Union(Interval(-oo, -low), Interval(low, oo))}
+
+# Rating: a perfect square with a slightly smaller constant, then a comparison of two sizes; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.tiny-change-in-the-constant
+  title: "A Tiny Change in the Constant"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  variants:
+    - { b: 10, p: 5, c: 25, C: '24.99', e: '0.01', d: '0.1', k: 10 }
+    - { b: 8, p: 4, c: 16, C: '15.9996', e: '0.0004', d: '0.02', k: 50 }
+    - { b: 12, p: 6, c: 36, C: '35.9975', e: '0.0025', d: '0.05', k: 20 }
+    - { b: 6, p: 3, c: 9, C: '8.9984', e: '0.0016', d: '0.04', k: 25 }
+  stem: |
+    The equation $x^2 - {{b}}x + {{c}} = 0$ has only one solution, $x = {{p}}$. Because of a rounding error, a computer solves $x^2 - {{b}}x + {{C}} = 0$ instead, which has two solutions.
+  parts:
+    - id: a
+      prompt: How far is each of the two solutions from {{p}}?
+      rating: 1390
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: This distance is how many times as large as the error in the constant?
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Complete the square. $x^2 - {{b}}x + {{c}} = (x - {{p}})^2$, and the computer's constant is ${{e}}$ smaller, so its equation is
+    $$(x - {{p}})^2 - {{e}} = 0, \qquad (x - {{p}})^2 = {{e}}.$$
+
+    So $x - {{p}} = \pm\sqrt{ {{e}} } = \pm{{d}}$. Each solution is ${{d}}$ away from {{p}}.
+
+    **(b)** The error in the constant is ${{e}}$, and $\dfrac{ {{d}} }{ {{e}} } = {{k}}$. The distance is {{k}} times as large.
+
+    The square root of a number between 0 and 1 is larger than the number. So near a double solution, a tiny error in the equation makes a much larger error in the answers.
+  verify: |
+    def answers(b, p, c, C, **rest):
+        x = symbols("x")
+        K = Rational(C)
+        s = solve(x**2 - b*x + K, x)
+        d = {abs(v - p) for v in s}
+        assert len(s) == 2 and len(d) == 1
+        d = d.pop()
+        return {"a": d, "b": d/(c - K)}
+
+# Rating: combines the signs of a sum and a product with the discriminant; nearest anchor: an extraneous case to reject (1600).
+- id: meth.functions.quadratic-equations.signs-of-both-solutions
+  title: "The Signs of Both Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  variants:
+    - { m: 6, p: 3, q: 2, D: '(k - 3)(k + 2)' }
+    - { m: 12, p: 4, q: 3, D: '(k - 4)(k + 3)' }
+    - { m: 20, p: 5, q: 4, D: '(k - 5)(k + 4)' }
+    - { m: 2, p: 2, q: 1, D: '(k - 2)(k + 1)' }
+  stem: |
+    Consider the equation $x^2 - 2kx + (k + {{m}}) = 0$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: For which values of $k$ does it have one positive solution and one negative solution?
+      rating: 1570
+      answer: { type: interval, variable: k, key: '(-\infty, -{{m}})' }
+    - id: b
+      prompt: For which values of $k$ does it have real solutions that are all positive? (There may be only one.)
+      rating: 1610
+      answer: { type: interval, variable: k, key: '[{{p}}, \infty)' }
+  solution: |
+    If the solutions are $u$ and $v$, the equation is $(x - u)(x - v) = x^2 - (u + v)x + uv = 0$. So
+    $$u + v = 2k, \qquad uv = k + {{m}}.$$
+
+    The signs of the solutions can be read from these, without solving. (If there is only one solution, $u = v$.)
+
+    **(a)** The solutions have opposite signs exactly when their product is negative: $k + {{m}} < 0$, so $k < -{{m}}$.
+
+    We should check that the solutions are real. The discriminant is $4k^2 - 4(k + {{m}})$. When $k + {{m}}$ is negative this is positive, so they are.
+
+    **(b)** Three things are needed.
+
+    - The solutions are real: $4k^2 - 4(k + {{m}}) \ge 0$. Divide by 4 and factorize: ${{D}} \ge 0$, so $k \le -{{q}}$ or $k \ge {{p}}$.
+    - They have the same sign: $k + {{m}} > 0$, so $k > -{{m}}$.
+    - Their sum is positive: $2k > 0$, so $k > 0$.
+
+    The last condition rules out $k \le -{{q}}$, where the solutions are never both positive. So $k \ge {{p}}$, and then the second condition is true as well.
+  verify: |
+    def answers(m, **rest):
+        k = symbols("k", real=True)
+        def kind(c):
+            d = c*c - c - m
+            if d < 0:
+                return "none"
+            u, v = c - sqrt(d), c + sqrt(d)
+            return "mixed" if u < 0 < v else "positive" if u > 0 else "other"
+        ks = [Rational(j, 4) for j in range(-120, 121)]
+        mixed = [c for c in ks if kind(c) == "mixed"]
+        pos = [c for c in ks if kind(c) == "positive"]
+        lo = max(solve(k**2 - k - m, k))
+        assert pos == [c for c in ks if c >= lo]
+        edge = solve(k + m, k)[0]
+        assert mixed == [c for c in ks if c < edge]
+        return {"a": Interval.open(-oo, edge), "b": Interval(lo, oo)}
+
+# Rating: pairs the outer and inner factors to find a hidden square, then shows two squares can't be neighbors; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.four-numbers-in-a-row
+  title: "Multiplying Four Whole Numbers in a Row"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Multiply four whole numbers in a row and add 1. For example, $1 \times 2 \times 3 \times 4 + 1 = 25 = 5^2$ and $2 \times 3 \times 4 \times 5 + 1 = 121 = 11^2$.
+  parts:
+    - id: a
+      prompt: 'Prove that $n(n + 1)(n + 2)(n + 3) + 1$ is a perfect square for every positive whole number $n$. (Hint: multiply $n$ by $n + 3$, and $n + 1$ by $n + 2$.)'
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: pair, description: "Rewrites the product so that a repeated expression appears (e.g. (n² + 3n)(n² + 3n + 2))", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that adding 1 gives a perfect square, (n² + 3n + 1)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that n² + 3n + 1 is a whole number, so this is a perfect square for every n", points: 1, dimension: proof }
+    - id: b
+      prompt: Hence prove that the product of four positive whole numbers in a row is never a perfect square.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: next, description: "Uses (a) to say that the product is 1 less than a perfect square", points: 1, dimension: reasoning }
+          - { id: gap, description: "Shows that two squares of positive whole numbers can't differ by 1 (e.g. by comparing with the square just below, or by factorizing)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the product isn't a perfect square, noting that the product is positive", points: 1, dimension: proof }
+  solution: |
+    **(a)** Multiply the outer pair and the inner pair:
+    $$n(n + 3) = n^2 + 3n, \qquad (n + 1)(n + 2) = n^2 + 3n + 2.$$
+
+    These are the same apart from the 2. Let $m = n^2 + 3n$. Then
+    $$n(n + 1)(n + 2)(n + 3) + 1 = m(m + 2) + 1 = m^2 + 2m + 1 = (m + 1)^2.$$
+
+    Since $n$ is a whole number, so is $m + 1 = n^2 + 3n + 1$. So the result is a perfect square for every $n$.
+
+    **(b)** Let $N = m + 1$. By (a), the product is $N^2 - 1$. Here $N = n^2 + 3n + 1$ is at least 5.
+
+    The perfect square just before $N^2$ is
+    $$(N - 1)^2 = N^2 - 2N + 1 = (N^2 - 1) - (2N - 2).$$
+
+    Since $N > 1$, $2N - 2$ is positive. So $(N - 1)^2 < N^2 - 1 < N^2$. The product is strictly between two perfect squares in a row, so it isn't a perfect square.

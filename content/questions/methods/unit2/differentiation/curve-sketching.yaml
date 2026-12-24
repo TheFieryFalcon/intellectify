@@ -1696,3 +1696,247 @@
     $$x^3 + x = 2x, \qquad x^3 - x = 0, \qquad x(x - 1)(x + 1) = 0.$$
 
     So $x$ is 0, 1 or $-1$, and $y$ is the same number. When $y = x$, the second equation is the same as the first, so all three pairs satisfy both. Every solution must have $y = x$, so there are no others. The pairs are $(0, 0)$, $(1, 1)$ and $(-1, -1)$.
+
+# Rating: sees that one stationary point must be on the axis, then factorizes with a double zero; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.curve-sketching.exactly-two-intercepts
+  title: "A Cubic With Exactly Two x-Intercepts"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 9x', F: 'x**3 - 3*x**2 - 9*x', p: -1, q: 3, A: 'k + 5', B: 'k - 27', u: -5, w: 27, g: '(x - 3)^2(x + 3)', r: 3, s: -3 }
+    - { f: 'x^3 - 12x', F: 'x**3 - 12*x', p: -2, q: 2, A: 'k + 16', B: 'k - 16', u: -16, w: 16, g: '(x - 2)^2(x + 4)', r: 2, s: -4 }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', p: 1, q: 3, A: 'k + 4', B: 'k', u: -4, w: 0, g: 'x(x - 3)^2', r: 3, s: 0 }
+    - { f: '2x^3 - 3x^2 - 12x', F: '2*x**3 - 3*x**2 - 12*x', p: -1, q: 2, A: 'k + 7', B: 'k - 20', u: -7, w: 20, g: '(x - 2)^2(2x + 5)', r: 2, s: '-\frac{5}{2}' }
+  stem: |
+    The graph of $y = {{f}} + k$ meets the $x$-axis at exactly two points, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: Find both possible values of $k$.
+      rating: 1480
+      answer: { type: set, key: ['{{u}}', '{{w}}'] }
+    - id: b
+      prompt: For the larger value of $k$, find the two $x$-intercepts.
+      rating: 1490
+      answer: { type: set, key: ['{{r}}', '{{s}}'] }
+  solution: |
+    The derivative is 0 at $x = {{p}}$ and $x = {{q}}$. So the graph has a local maximum at a height of ${{A}}$ when $x = {{p}}$, and a local minimum at a height of ${{B}}$ when $x = {{q}}$.
+
+    **(a)** The graph comes up from far below, turns twice, and goes up without limit.
+
+    - If the axis is strictly between the two turning points, the graph crosses it three times.
+    - If both turning points are on the same side of the axis, the graph crosses it once.
+    - If a turning point is *on* the axis, the graph touches there and crosses once somewhere else.
+
+    So exactly two points means that ${{A}} = 0$ or ${{B}} = 0$. This gives $k = {{u}}$ or $k = {{w}}$.
+
+    **(b)** When $k = {{w}}$ the local minimum is on the axis, so the graph touches the axis at $x = {{q}}$ and the factor $x - {{q}}$ is squared. The first and last terms of the cubic then give the other factor:
+    $${{f}} + {{w}} = {{g}}.$$
+
+    So the $x$-intercepts are ${{r}}$ and ${{s}}$.
+  verify: |
+    def answers(F, **rest):
+        x, k = symbols("x k", real=True)
+        f = sympify(F, locals={"x": x})
+        ks = [c for c in {-f.subs(x, v) for v in solve(diff(f, x), x)} if len(set(solve(f + c, x))) == 2]
+        assert len(ks) == 2
+        return {"a": ks, "b": list(set(solve(f + max(ks), x)))}
+
+# Rating: sees that the derivative must be 3 times a perfect square; nearest anchor: the radius from a tangent and a secant (1420).
+- id: meth.differentiation.curve-sketching.only-one-flat-point
+  title: "A Cubic With Only One Flat Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { p: 2, q: 5, s: '(x - 2)^2', e: '3x^2 - 12x + 12', a: -6, b: 12, v: '8 - 24 + 24 + c', h: 8, c: -3 }
+    - { p: -1, q: 4, s: '(x + 1)^2', e: '3x^2 + 6x + 3', a: 3, b: 3, v: '-1 + 3 - 3 + c', h: -1, c: 5 }
+    - { p: 3, q: -7, s: '(x - 3)^2', e: '3x^2 - 18x + 27', a: -9, b: 27, v: '27 - 81 + 81 + c', h: 27, c: -34 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has only one stationary point, at $({{p}}, {{q}})$.
+  parts:
+    - id: a
+      prompt: Find $a$, $b$ and $c$, in that order.
+      rating: 1460
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+    - id: b
+      prompt: What kind of stationary point is it?
+      rating: 1380
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: flat }
+  solution: |
+    **(a)** The derivative $3x^2 + 2ax + b$ is a quadratic with only one zero, at $x = {{p}}$. So it must be 3 times a perfect square:
+    $$3x^2 + 2ax + b = 3{{s}} = {{e}}.$$
+
+    Match the coefficients: $a = {{a}}$ and $b = {{b}}$.
+
+    The point $({{p}}, {{q}})$ is on the curve. Substituting $x = {{p}}$ gives ${{v}} = {{q}}$. So ${{h}} + c = {{q}}$ and $c = {{c}}$.
+
+    **(b)** The gradient $3{{s}}$ is positive on both sides of $x = {{p}}$. The curve rises, is flat for an instant, and rises again, so this is a horizontal point of inflection.
+  verify: |
+    def answers(p, q, **rest):
+        x, a, b, c = symbols("x a b c", real=True)
+        y = x**3 + a*x**2 + b*x + c
+        d = diff(y, x)
+        s = solve([discriminant(d, x), d.subs(x, p), y.subs(x, p) - q], [a, b, c], dict=True)
+        assert len(s) == 1
+        s = s[0]
+        D = d.subs(s)
+        kind = "flat" if D.subs(x, p - 1) > 0 and D.subs(x, p + 1) > 0 else "other"
+        return {"a": [s[a], s[b], s[c]], "b": kind}
+
+# Rating: builds a new function for the change over two hours and minimizes that; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.curve-sketching.greatest-fall-in-two-hours
+  title: "The Greatest Fall in Any Two Hours"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1540 }
+  variants:
+    - { h: 't^3 - 12t^2 + 36t + 5', H: 't**3 - 12*t**2 + 36*t + 5', E: 8, L: 6, C: 12, B: 36, g: '6t^2 - 36t + 32', d: '12t - 36', T: 3, U: 5, m: -22, k: 22 }
+    - { h: 't^3 - 15t^2 + 48t + 80', H: 't**3 - 15*t**2 + 48*t + 80', E: 10, L: 8, C: 15, B: 48, g: '6t^2 - 48t + 44', d: '12t - 48', T: 4, U: 6, m: -52, k: 52 }
+    - { h: 't^3 - 18t^2 + 60t + 220', H: 't**3 - 18*t**2 + 60*t + 220', E: 12, L: 10, C: 18, B: 60, g: '6t^2 - 60t + 56', d: '12t - 60', T: 5, U: 7, m: -94, k: 94 }
+  stem: |
+    The depth of water at a gate is $h(t) = {{h}}$ centimeters, where $t$ is in hours and $0 \le t \le {{E}}$. Look at every period of exactly 2 hours in this time. In one of them the depth falls by more than in any other.
+  parts:
+    - id: a
+      prompt: At what value of $t$ does this period start?
+      rating: 1590
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: By how many centimeters does the depth fall in this period?
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    A period that starts at $t$ ends at $t + 2$. The change in depth over it is a function of the starting time:
+    $$g(t) = h(t + 2) - h(t), \qquad 0 \le t \le {{L}}.$$
+
+    The greatest fall is where $g(t)$ is least. Work out the change in each term.
+
+    - $(t + 2)^3 - t^3 = 6t^2 + 12t + 8$
+    - $-{{C}}\left((t + 2)^2 - t^2\right) = -{{C}}(4t + 4)$
+    - ${{B}}(t + 2) - {{B}}t = {{B}} \times 2$
+
+    The constant cancels. Adding these gives $g(t) = {{g}}$.
+
+    **(a)** $g'(t) = {{d}}$, which is 0 at $t = {{T}}$, negative before it and positive after it. So $g$ has its global minimum at $t = {{T}}$. The period starts at $t = {{T}}$.
+
+    **(b)** $g({{T}}) = {{m}}$, so the depth falls by {{k}} cm between $t = {{T}}$ and $t = {{U}}$.
+  verify: |
+    def answers(H, E, **rest):
+        t = symbols("t", real=True)
+        h = sympify(H, locals={"t": t})
+        g = expand(h.subs(t, t + 2) - h)
+        c = [0, E - 2] + [v for v in solve(diff(g, t), t) if 0 < v < E - 2]
+        best = min(c, key=lambda v: g.subs(t, v))
+        assert min(h.subs(t, Rational(k, 20)) for k in range(20*E + 1)) > 0
+        return {"a": best, "b": -g.subs(t, best)}
+
+# Rating: a sign argument near a double zero, with no differentiation, then used twice; nearest anchor: Tier 4 proofs near 1600.
+- id: meth.differentiation.curve-sketching.what-a-squared-factor-tells-you
+  title: "What a Squared Factor Tells You"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590 }
+  variants:
+    - { f: '(x + 2)^2(x - 1)(x - 4)^2', p: -2, q: 4, u: '(x - 1)(x - 4)^2', U: '(-3) \times 36 = -108', w: '(x + 2)^2(x - 1)', W: '36 \times 3 = 108', k: max, l: min, S: 'negative', R: 'positive', K: 'maximum', J: 'minimum' }
+    - { f: '(x + 1)^2(x - 3)^2(x - 5)', p: -1, q: 3, u: '(x - 3)^2(x - 5)', U: '16 \times (-6) = -96', w: '(x + 1)^2(x - 5)', W: '16 \times (-2) = -32', k: max, l: max, S: 'negative', R: 'negative', K: 'maximum', J: 'maximum' }
+    - { f: '(x - 1)^2(x + 3)(x - 6)^2', p: 1, q: 6, u: '(x + 3)(x - 6)^2', U: '4 \times 25 = 100', w: '(x - 1)^2(x + 3)', W: '25 \times 9 = 225', k: min, l: min, S: 'positive', R: 'positive', K: 'minimum', J: 'minimum' }
+  stem: |
+    A polynomial $f$ can be written as $f(x) = (x - a)^2g(x)$, where $g$ is also a polynomial. You may use this fact: if $g(a)$ is positive, then $g(x)$ is positive for every $x$ close enough to $a$, and the same is true for negative.
+  parts:
+    - id: a
+      prompt: Suppose that $g(a) > 0$. Without differentiating, prove that $f$ has a local minimum at $x = a$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: value, description: "States that f(a) = 0", points: 1, dimension: reasoning }
+          - { id: near, description: "Shows that f(x) > 0 for every x close to a, other than a, because both factors are positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that f(a) is less than every value nearby, which is what a local minimum means", points: 1, dimension: proof }
+    - id: b
+      prompt: What kind of stationary point does $y = {{f}}$ have at $x = {{p}}$?
+      rating: 1540
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: '{{k}}' }
+    - id: c
+      prompt: What kind does the same curve have at $x = {{q}}$?
+      rating: 1540
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: '{{l}}' }
+  solution: |
+    **(a)** At $x = a$ the squared factor is 0, so $f(a) = 0$.
+
+    Now take any other $x$ that is close enough to $a$ for $g(x)$ to be positive. Then $(x - a)^2$ is positive too, because it is the square of a number that isn't 0. So $f(x) = (x - a)^2g(x) > 0$.
+
+    So close to $a$, on both sides, the value of $f$ is greater than $f(a) = 0$. This is what a local minimum at $x = a$ means.
+
+    In the same way, if $g(a) < 0$ then $f$ is negative on both sides of $a$, and there is a local maximum.
+
+    **(b)** At $x = {{p}}$, the rest of the product is $g(x) = {{u}}$. Its value there is ${{U}}$, which is {{S}}. So this is a local {{K}}.
+
+    **(c)** At $x = {{q}}$, the rest of the product is $g(x) = {{w}}$. Its value there is ${{W}}$, which is {{R}}. So this is a local {{J}}.
+  verify: |
+    def answers(f, p, q, **rest):
+        import re
+        x = symbols("x", real=True)
+        y = sympify(re.sub(r"\)(\^2)?\(", lambda m: ")" + ("**2" if m.group(1) else "") + "*(", f).replace("^", "**"), locals={"x": x})
+        d = diff(y, x)
+        e = Rational(1, 1000)
+        def kind(v):
+            assert d.subs(x, v) == 0
+            l, r = d.subs(x, v - e), d.subs(x, v + e)
+            return "max" if l > 0 > r else "min" if l < 0 < r else "flat"
+        return {"b": kind(p), "c": kind(q)}
+
+# Rating: writes the cubic from its double zero with a horizontal line, then compares derivatives; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.level-line-through-the-maximum
+  title: "A Level Line Through the Local Maximum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    The cubic curve $y = x^3 + ax^2 + bx + c$ has a local maximum at $x = p$ and a local minimum at $x = q$. The horizontal line through the local maximum meets the curve again at $x = r$.
+
+    Prove that $q$ is exactly two thirds of the way from $p$ to $r$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference between the curve and the horizontal line, f(x) − f(p)", points: 1, dimension: proof }
+          - { id: factor, description: "Factorizes it as (x − p)²(x − r), with a reason for the squared factor", points: 2, dimension: reasoning }
+          - { id: derivative, description: "Links p, q and r through the derivative (e.g. p + q = 2(2p + r)/3, from the coefficients)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches q = (p + 2r)/3 or q − p = (2/3)(r − p), and says that this is two thirds of the way", points: 1, dimension: proof }
+  solution: |
+    Let $f(x) = x^3 + ax^2 + bx + c$. The horizontal line is $y = f(p)$. The curve meets it where
+    $$f(x) - f(p) = 0.$$
+
+    The left side is a cubic with leading coefficient 1, and its zeros are the $x$-values where the curve and the line meet. At $x = p$ the line is the tangent to the curve, because the gradient there is 0. The curve touches the line at $x = p$ without crossing it, so $x - p$ is a squared factor. The other zero is $r$. So
+    $$f(x) - f(p) = (x - p)^2(x - r).$$
+
+    Expand the right side: $(x^2 - 2px + p^2)(x - r) = x^3 - (2p + r)x^2 + (p^2 + 2pr)x - p^2r$.
+
+    $f(p)$ is only a number, so $f(x)$ and $f(x) - f(p)$ have the same derivative:
+    $$f'(x) = 3x^2 - 2(2p + r)x + (p^2 + 2pr).$$
+
+    The zeros of $f'$ are $p$ and $q$, so also
+    $$f'(x) = 3(x - p)(x - q) = 3x^2 - 3(p + q)x + 3pq.$$
+
+    Compare the coefficients of $x$: $3(p + q) = 2(2p + r)$, so $3q = p + 2r$. Subtract $3p$ from both sides:
+    $$3(q - p) = 2r - 2p, \qquad q - p = \frac{2}{3}(r - p).$$
+
+    So the distance from $p$ to $q$ is two thirds of the distance from $p$ to $r$, in the same direction. The local minimum is exactly two thirds of the way from $p$ to $r$.

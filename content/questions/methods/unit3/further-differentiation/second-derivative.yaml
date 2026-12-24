@@ -638,3 +638,239 @@
     $$D < \frac{kT^2}{8} + \frac{kT^2}{8} = \frac{kT^2}{4} = \frac{4D}{T^2} \times \frac{T^2}{4} = D.$$
 
     So $D < D$, which is impossible. So at some moment the size of the acceleration is at least $\dfrac{4D}{T^2}$.
+
+# ─────────────── Extra questions ───────────────
+# Rating: needs the product rule on the result of a chain rule, with two unknown values; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.further-differentiation.second-derivative.square-inside-a-function
+  title: "Differentiating f(x²) Twice"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Finding second derivatives"
+  rating: 1560
+  responseSkills: { calculation: 1510, synthesis: 1550 }
+  variants:
+    - { a: 2, s: 4, p: 3, q: -1, A: 6, B: -16, k: -10 }
+    - { a: 3, s: 9, p: 4, q: '0.5', A: 8, B: 18, k: 26 }
+    - { a: 4, s: 16, p: -3, q: '0.25', A: -6, B: 16, k: 10 }
+    - { a: -2, s: 4, p: 5, q: 2, A: 10, B: 32, k: 42 }
+  stem: |
+    A function $f$ can be differentiated twice for every real $x$, with $f'({{s}}) = {{p}}$ and $f''({{s}}) = {{q}}$. Let $h(x) = f(x^2)$. Find $h''({{a}})$.
+  parts:
+    - id: a
+      prompt: $h''({{a}}) =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    By the chain rule, with $x^2$ inside $f$,
+    $$h'(x) = 2x\,f'(x^2).$$
+
+    This is a *product* of $2x$ and $f'(x^2)$, so the next step needs the product rule. The derivative of $f'(x^2)$ is $2x\,f''(x^2)$, by the chain rule again. So
+    $$h''(x) = 2f'(x^2) + 2x \times 2x\,f''(x^2) = 2f'(x^2) + 4x^2f''(x^2).$$
+
+    At $x = {{a}}$, $x^2 = {{s}}$:
+    $$h''({{a}}) = 2 \times ({{p}}) + 4 \times {{s}} \times ({{q}}) = {{A}} + ({{B}}) = {{k}}.$$
+  verify: |
+    def answers(a, s, p, q, **rest):
+        x = symbols("x")
+        Q = Rational(str(q))
+        # one function with the given values, then the derivative directly; the cubic term must not matter
+        for c in (0, 7):
+            f = 5 + p*(x - s) + Q*(x - s)**2/2 + c*(x - s)**3
+            v = diff(f.subs(x, x**2), x, 2).subs(x, a)
+            assert v == diff((5 + p*(x - s) + Q*(x - s)**2/2).subs(x, x**2), x, 2).subs(x, a)
+        return {"a": v}
+
+# Rating: sets up the gap and sees that its rate of change is what must be least; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.second-derivative.closing-in-fastest
+  title: "When Is the Gap Closing Fastest?"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1450 }
+  variants:
+    - { H: 40, p: 2, m: 3, q: 14, c: 12, m2: 6, T: 1, w: 15, e: '3t^2 - 6t - 12' }
+    - { H: 60, p: 4, m: 6, q: 5, c: 1, m2: 12, T: 2, w: 13, e: '3t^2 - 12t - 1' }
+    - { H: 150, p: 2, m: 9, q: 5, c: 3, m2: 18, T: 3, w: 30, e: '3t^2 - 18t - 3' }
+  stem: |
+    Two toy cars move in the same direction along a straight track. After $t$ seconds, the leading car is $(t^3 + {{p}}t + {{H}})$ cm from the start of the track, and the car behind it is $({{m}}t^2 + {{q}}t)$ cm from the start. The car behind never catches up.
+  parts:
+    - id: a
+      prompt: After how many seconds is the gap between the cars closing fastest?
+      rating: 1490
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: How fast is the gap closing then, in cm/s?
+      rating: 1450
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    The gap is $g = t^3 + {{p}}t + {{H}} - ({{m}}t^2 + {{q}}t)$ cm. Its rate of change is
+    $$\frac{dg}{dt} = {{e}}.$$
+
+    The gap is closing when this is negative, and closing fastest when it is *least*. So we need the lowest point of $\dfrac{dg}{dt}$, not of $g$.
+
+    **(a)** Differentiate again: $\dfrac{d^2g}{dt^2} = 6t - {{m2}}$. This is negative before $t = {{T}}$, 0 at $t = {{T}}$ and positive after it. So $\dfrac{dg}{dt}$ falls and then rises, and it is least at $t = {{T}}$.
+
+    **(b)** At $t = {{T}}$, $\dfrac{dg}{dt} = -{{w}}$. The gap is closing at {{w}} cm/s.
+
+    At this moment the two cars have the same acceleration. Before it the car behind has the greater acceleration, and after it the leading car does.
+  verify: |
+    def answers(H, p, m, q, **rest):
+        t = symbols("t", nonnegative=True)
+        g = t**3 + p*t + H - m*t**2 - q*t
+        r = diff(g, t)
+        s = solve(diff(r, t), t)
+        assert len(s) == 1
+        assert min(N(g.subs(t, Rational(k, 50))) for k in range(1000)) > 0
+        assert all(r.subs(t, Rational(k, 10)) >= r.subs(t, s[0]) for k in range(200))
+        return {"a": s[0], "b": -r.subs(t, s[0])}
+
+# Rating: a proof with two cases and a sign comparison in each interval; nearest anchor: Tier 4 proofs with a case split (1550 to 1680).
+- id: meth.further-differentiation.second-derivative.same-time-slowing-down
+  title: "Always the Same Time Slowing Down"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630 }
+  stem: |
+    A particle moves along a straight line, and after $t$ seconds its velocity is
+    $$v = t^2 - 2pt + c, \qquad t \ge 0,$$
+    where $p > 0$ and $c \ge 0$ are constants. Prove that the total time for which the particle is slowing down is exactly $p$ seconds, whatever the value of $c$ is.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: acceleration, description: "Finds the acceleration and its sign before and after t = p", points: 1, dimension: reasoning }
+          - { id: cases, description: "Splits into cases that cover every c ≥ 0, by whether v is ever negative", points: 1, dimension: proof }
+          - { id: never-negative, description: "Shows that if v is never negative, the particle slows down for 0 < t < p only", points: 1, dimension: reasoning }
+          - { id: negative, description: "When v has two zeros, finds both intervals of slowing down by comparing signs", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds the lengths of the intervals to get p, and concludes for every c", points: 1, dimension: proof }
+  solution: |
+    The particle slows down when $v$ and $a$ have opposite signs. The acceleration is
+    $$a = 2t - 2p = 2(t - p),$$
+    which is negative for $t < p$ and positive for $t > p$.
+
+    Complete the square on the velocity: $v = (t - p)^2 + c - p^2$. Whether $v$ is ever negative depends on $c$, so there are two cases.
+
+    **Case 1: $c \ge p^2$.** Then $v \ge 0$ for every $t$, and $v = 0$ is possible only at the one moment $t = p$. So $v$ is positive everywhere else. The particle slows down exactly when $a < 0$, which is for $0 \le t < p$. That lasts $p$ seconds.
+
+    **Case 2: $0 \le c < p^2$.** Let $d = \sqrt{p^2 - c}$. Since $c \ge 0$, we have $0 < d \le p$. The velocity is $v = (t - p)^2 - d^2$, which is 0 at $t = p - d$ and $t = p + d$. Neither of these is negative. Compare the signs in each interval.
+
+    | | $0 < t < p - d$ | $p - d < t < p$ | $p < t < p + d$ | $t > p + d$ |
+    |---|---|---|---|---|
+    | $v$ | $+$ | $-$ | $-$ | $+$ |
+    | $a$ | $-$ | $-$ | $+$ | $+$ |
+    | | slowing down | speeding up | slowing down | speeding up |
+
+    (If $c = 0$, then $d = p$ and the first interval has length 0.) The particle slows down for $p - d$ seconds and then for another $d$ seconds. The total is $(p - d) + d = p$ seconds.
+
+    So in every case the particle slows down for exactly $p$ seconds.
+
+# Rating: a proof that a combination of three values leaves only the acceleration; nearest anchor: an untaught lemma proved on the way (1550 to 1600).
+- id: meth.further-differentiation.second-derivative.three-photographs
+  title: "Acceleration From Three Photographs"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1570
+  responseSkills: { calculation: 1450, reasoning: 1560, proof: 1560 }
+  variants:
+    - { h: '0.5', x1: 12, x2: '15.5', x3: 20, a: 4, d1: '3.5', d2: '4.5', D: 1, s: '0.25' }
+    - { h: '0.2', x1: 3, x2: '4.1', x3: '5.6', a: 10, d1: '1.1', d2: '1.5', D: '0.4', s: '0.04' }
+    - { h: '0.1', x1: 2, x2: '2.45', x3: '2.96', a: 6, d1: '0.45', d2: '0.51', D: '0.06', s: '0.01' }
+  stem: |
+    A camera takes three photographs of an object moving along a straight line, with $h$ seconds between one photograph and the next. The displacements shown in them are $x_1$, $x_2$ and $x_3$ meters, in that order. The acceleration can be estimated by
+    $$\frac{x_3 - 2x_2 + x_1}{h^2}.$$
+  parts:
+    - id: a
+      prompt: An object has *constant* acceleration. With $h = {{h}}$, its displacements are {{x1}} m, {{x2}} m and {{x3}} m. For constant acceleration the estimate is exact. Find the acceleration, in m/s².
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Another object has displacement $x = pt^3 + qt^2 + rt + s$ meters after $t$ seconds, where $p$, $q$, $r$ and $s$ are constants, so its acceleration keeps changing. Prove that the estimate gives exactly its acceleration at the moment of the middle photograph, however long $h$ is.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: acceleration, description: "Finds the acceleration at the middle time (6pT + 2q, if the middle photograph is at t = T)", points: 1, dimension: reasoning }
+          - { id: setup, description: "Writes the three displacements in terms of the middle time and h", points: 1, dimension: proof }
+          - { id: simplify, description: "Expands and collects terms correctly, so that the r and s terms and the odd powers of h cancel", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by h² and states that the result equals the acceleration for every h", points: 1, dimension: proof }
+  solution: |
+    **(a)** $x_3 - 2x_2 + x_1 = {{x3}} - 2 \times {{x2}} + {{x1}} = {{D}}$. Divide by $h^2 = {{s}}$: the acceleration is {{a}} m/s².
+
+    To see where this comes from, look at the distances moved. They are {{d1}} m and then {{d2}} m, and the difference between them is {{D}} m.
+
+    **(b)** Let the middle photograph be at $t = T$. The others are at $T - h$ and $T + h$. The velocity is $3pt^2 + 2qt + r$ and the acceleration is $6pt + 2q$, so at the middle photograph the acceleration is $6pT + 2q$.
+
+    Work out $x_3 + x_1 - 2x_2$ one term at a time.
+
+    - $s$: $\; s + s - 2s = 0$.
+    - $rt$: $\; r(T + h) + r(T - h) - 2rT = 0$.
+    - $qt^2$: $\; q\left((T + h)^2 + (T - h)^2 - 2T^2\right) = 2qh^2$, because the terms $2Th$ and $-2Th$ cancel.
+    - $pt^3$: $\; (T + h)^3 = T^3 + 3T^2h + 3Th^2 + h^3$ and $(T - h)^3 = T^3 - 3T^2h + 3Th^2 - h^3$. Their sum is $2T^3 + 6Th^2$, so this term gives $6pTh^2$.
+
+    Add them up and divide by $h^2$:
+    $$\frac{x_3 - 2x_2 + x_1}{h^2} = \frac{6pTh^2 + 2qh^2}{h^2} = 6pT + 2q.$$
+
+    This is exactly the acceleration at $t = T$, for every $h$.
+  verify: |
+    def answers(h, x1, x2, x3, **rest):
+        t, p, q, r, s, T, k = symbols("t p q r s T k")
+        x = p*t**3 + q*t**2 + r*t + s
+        assert simplify((x.subs(t, T + k) - 2*x.subs(t, T) + x.subs(t, T - k))/k**2 - diff(x, t, 2).subs(t, T)) == 0
+        A, u, c = symbols("A u c")
+        H = Rational(str(h))
+        pos = lambda w: A*w**2/2 + u*w + c
+        sol = solve([pos(0) - x1, pos(H) - Rational(str(x2)), pos(2*H) - Rational(str(x3))], [A, u, c])
+        return {"a": sol[A]}
+
+# Rating: finds a polynomial from its leading term down, then compares degrees to show it is the only one; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.second-derivative.only-one-polynomial
+  title: "The Only Polynomial That Fits"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1720
+  responseSkills: { calculation: 1550, reasoning: 1700, proof: 1710 }
+  stem: |
+    A polynomial $f$ satisfies
+    $$f(x) - f''(x) = x^4$$
+    for every real $x$.
+  parts:
+    - id: a
+      prompt: Find a polynomial that works. $f(x) =$
+      rating: 1580
+      answer: { type: expression, key: 'x^4 + 12x^2 + 24', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Prove that no other polynomial works.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: difference, description: "Supposes that two polynomials work and studies their difference d (or compares coefficients in general)", points: 1, dimension: proof }
+          - { id: equation, description: "Shows that d(x) = d″(x) for every x", points: 1, dimension: reasoning }
+          - { id: degree, description: "Uses the degrees to show that this is impossible unless d is 0 (differentiating a nonzero polynomial twice lowers its degree or gives 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the two polynomials are the same", points: 1, dimension: proof }
+  solution: |
+    **(a)** Differentiating lowers the degree, so the term $x^4$ on the right must come from $f(x)$ itself. Start with $x^4$. Its second derivative is $12x^2$, so $x^4$ alone gives $x^4 - 12x^2$.
+
+    To cancel $-12x^2$, add $12x^2$. Its second derivative is 24, so now we have $x^4 + 12x^2 - (12x^2 + 24) = x^4 - 24$.
+
+    To cancel $-24$, add 24, whose second derivative is 0. So
+    $$f(x) = x^4 + 12x^2 + 24.$$
+
+    Check: $f''(x) = 12x^2 + 24$, and $f(x) - f''(x) = x^4$.
+
+    **(b)** Suppose that $f$ and $g$ are both polynomials that work. Let $d(x) = f(x) - g(x)$, which is also a polynomial. Then
+    $$d(x) - d''(x) = \left(f(x) - f''(x)\right) - \left(g(x) - g''(x)\right) = x^4 - x^4 = 0.$$
+
+    So $d(x) = d''(x)$ for every $x$.
+
+    Suppose that $d$ isn't the zero polynomial, and let its degree be $n$. Each time a polynomial is differentiated, its degree goes down by 1, or it becomes 0. So $d''(x)$ is either 0 or a polynomial of degree $n - 2$. Either way it can't be equal to $d(x)$, which has degree $n$. This is a contradiction.
+
+    So $d(x) = 0$ for every $x$, which means that $g$ is the same polynomial as $f$. No other polynomial works.
+  verify: |
+    def answers():
+        x = symbols("x")
+        c = symbols("c0:7")
+        f = sum(c[k]*x**k for k in range(7))
+        s = solve(Poly(f - diff(f, x, 2) - x**4, x).all_coeffs(), c, dict=True)
+        assert len(s) == 1
+        return {"a": f.subs(s[0])}

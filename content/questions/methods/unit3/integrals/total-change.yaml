@@ -605,3 +605,204 @@
     If none of them is equal to 80, then at least one is above 80 and at least one is below 80. The graph of $f$ has no breaks, so between those two values of $t$ it must cross the height 80. So $f(t) = 80$ for some $t$ between 0 and 2.
 
     In both cases there is a time $t$ with $0 \le t \le 2$ and $f(t) = 80$. In the hour starting at that time, exactly 80 megaliters flow in.
+
+# ─────────────── Extra questions ───────────────
+# Rating: a rate per centimeter, and an unknown limit from half of a total; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.integrals.total-change.two-equal-masses
+  title: "Cutting a Rod Into Two Equal Masses"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1450, reading: 1440 }
+  variants:
+    - { r: '1 + 2x', F: 'x + x^2', L: 3, M: 12, H: 6, e: 'x^2 + x - 6', g: '(x - 2)(x + 3)', k: 2, n: -3 }
+    - { r: '3 + 2x', F: '3x + x^2', L: 9, M: 108, H: 54, e: 'x^2 + 3x - 54', g: '(x - 6)(x + 9)', k: 6, n: -9 }
+    - { r: '2 + 2x', F: '2x + x^2', L: 6, M: 48, H: 24, e: 'x^2 + 2x - 24', g: '(x - 4)(x + 6)', k: 4, n: -6 }
+    - { r: '2 + x', F: '2x + \frac{x^2}{2}', L: 12, M: 96, H: 48, e: 'x^2 + 4x - 96', g: '(x - 8)(x + 12)', k: 8, n: -12 }
+  stem: |
+    A metal rod is {{L}} cm long and gets thicker from left to right. At $x$ cm from its left end, its mass is $({{r}})$ grams per centimeter of length. The rod is cut into two pieces with equal masses. How far from the left end is the cut, in centimeters?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Grams per centimeter is a rate of change of mass with respect to length. Integrating it over a length gives a mass. The whole rod has a mass of
+    $$\int_0^{ {{L}} } ({{r}})\,dx = \Big[{{F}}\Big]_0^{ {{L}} } = {{M}} \text{ grams}.$$
+
+    So the left piece must have a mass of {{H}} grams. If the cut is $x$ cm from the left end, the mass to the left of it is ${{F}}$, so
+    $${{F}} = {{H}}, \qquad \text{which gives} \qquad {{e}} = 0.$$
+
+    This is ${{g}} = 0$, so $x = {{k}}$ or $x = {{n}}$. The cut is on the rod, so it is {{k}} cm from the left end.
+
+    This is past the middle of the rod, because the left side is lighter.
+  verify: |
+    def answers(r, L, **rest):
+        x, c = symbols("x c", positive=True)
+        rate = sympify(r.replace("2x", "2*x"), locals={"x": x})
+        total = integrate(rate, (x, 0, L))
+        s = [v for v in solve(integrate(rate, (x, 0, c)) - total/2, c) if 0 < v < L]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: builds two totals from a marginal cost and fixed costs, then solves a quadratic; nearest anchor: the radius from a tangent and a secant (1420).
+- id: meth.integrals.total-change.income-covers-the-cost
+  title: "When the Income Exactly Covers the Cost"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1400 }
+  variants:
+    - { c: 12, p: 22, F: 160, d: 10, e: 'x^2 - 100x + 1600', g: '(x - 20)(x - 80)', u: 20, v: 80 }
+    - { c: 15, p: 23, F: 150, d: 8, e: 'x^2 - 80x + 1500', g: '(x - 30)(x - 50)', u: 30, v: 50 }
+    - { c: 10, p: 23, F: 400, d: 13, e: 'x^2 - 130x + 4000', g: '(x - 50)(x - 80)', u: 50, v: 80 }
+  stem: |
+    A workshop's fixed costs are \${{F}} a day. When it has made $x$ bowls in a day, its marginal cost is $C'(x) = {{c}} + 0.2x$ dollars per bowl. It sells every bowl for \${{p}}. For which two numbers of bowls a day is the income exactly equal to the total cost?
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    The total cost of $x$ bowls is the fixed costs plus the change from making them:
+    $$C(x) = {{F}} + \int_0^x ({{c}} + 0.2t)\,dt = {{F}} + {{c}}x + 0.1x^2.$$
+
+    The income from $x$ bowls is ${{p}}x$ dollars. They are equal when
+    $${{F}} + {{c}}x + 0.1x^2 = {{p}}x, \qquad \text{so} \qquad 0.1x^2 - {{d}}x + {{F}} = 0.$$
+
+    Multiply by 10: ${{e}} = 0$, which is ${{g}} = 0$. So $x = {{u}}$ or $x = {{v}}$.
+
+    Between these two numbers the workshop makes a profit. Below {{u}}, the income doesn't cover the fixed costs. Above {{v}}, each extra bowl costs too much to make.
+  verify: |
+    def answers(c, p, F, **rest):
+        x, t = symbols("x t", positive=True)
+        C = F + integrate(c + t/5, (t, 0, x))
+        return {"a": solve(C - p*x, x)}
+
+# Rating: compares two running totals rather than two rates; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.integrals.total-change.level-with-each-other-again
+  title: "Two Tanks That Are Level Again"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { q: 20, c: 8, m: 3, n: '1.5', d: 12, T: 8, h: 4, G: 24 }
+    - { q: 15, c: 5, m: 2, n: '1', d: 10, T: 10, h: 5, G: 25 }
+    - { q: 30, c: 12, m: 4, n: '2', d: 18, T: 9, h: '4.5', G: '40.5' }
+    - { q: 18, c: 6, m: 2, n: '1', d: 12, T: 12, h: 6, G: 36 }
+  stem: |
+    Two tanks contain the same amount of water. From $t = 0$, water flows into tank $A$ at a steady {{q}} liters per minute, and into tank $B$ at $({{m}}t + {{c}})$ liters per minute, where $t$ is in minutes.
+  parts:
+    - id: a
+      prompt: At what value of $t$ do the tanks contain the same amount again?
+      rating: 1450
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: Before then, what is the greatest difference between the amounts in the tanks, in liters?
+      rating: 1450
+      answer: { type: numeric, key: '{{G}}' }
+  solution: |
+    Let $D$ be the amount in $A$ minus the amount in $B$. At first $D = 0$. Its rate of change is the difference of the two rates:
+    $$D'(t) = {{q}} - ({{m}}t + {{c}}) = {{d}} - {{m}}t.$$
+
+    So after $t$ minutes, $D(t) = \displaystyle\int_0^t ({{d}} - {{m}}x)\,dx = {{d}}t - {{n}}t^2$.
+
+    **(a)** The amounts are equal when ${{d}}t - {{n}}t^2 = 0$, so $t({{d}} - {{n}}t) = 0$. Apart from $t = 0$, this gives $t = {{T}}$.
+
+    Equal *rates* don't mean equal amounts. The rates are equal at $t = {{h}}$, but by then $A$ is ahead.
+
+    **(b)** The difference grows while $D'(t) > 0$, which is until $t = {{h}}$, and then shrinks. So it is greatest at $t = {{h}}$, where it is ${{d}} \times {{h}} - {{n}} \times {{h}}^2 = {{G}}$ liters.
+  verify: |
+    def answers(q, c, m, **rest):
+        t, x = symbols("t x", positive=True)
+        A = integrate(Integer(q), (x, 0, t))
+        B = integrate(m*x + c, (x, 0, t))
+        T = solve(A - B, t)
+        assert len(T) == 1
+        s = [v for v in solve(diff(A - B, t), t) if v < T[0]]
+        return {"a": T[0], "b": max((A - B).subs(t, v) for v in s)}
+
+# Rating: sees that the least starting amount is the lowest point of the running total; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.integrals.total-change.enough-to-start-with
+  title: "The Least Water a Tank Can Start With"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { c: 15, m: 18, E: 8, F: 't^3 - 9t^2 + 15t', g: '3(t - 1)(t - 5)', p: 1, q: 5, k: 25, j: 7, z: 56 }
+    - { c: 21, m: 24, E: 9, F: 't^3 - 12t^2 + 21t', g: '3(t - 1)(t - 7)', p: 1, q: 7, k: 98, j: 10, z: -54 }
+    - { c: 48, m: 30, E: 10, F: 't^3 - 15t^2 + 48t', g: '3(t - 2)(t - 8)', p: 2, q: 8, k: 64, j: 44, z: -20 }
+  stem: |
+    Water flows into a tank at $(3t^2 + {{c}})$ liters per hour and is pumped out at ${{m}}t$ liters per hour, for $0 \le t \le {{E}}$, where $t$ is in hours. What is the least amount of water, in liters, that the tank can hold at $t = 0$ if it must never run out before $t = {{E}}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let the tank hold $S$ liters at the start. The volume changes at a rate of
+    $$V'(t) = 3t^2 + {{c}} - {{m}}t = {{g}},$$
+    so after $t$ hours the tank holds
+    $$V(t) = S + \int_0^t (3x^2 - {{m}}x + {{c}})\,dx = S + {{F}}.$$
+
+    The tank never runs out if this is never negative. So look for the time when it is *lowest*. The rate is positive before $t = {{p}}$, negative for ${{p}} < t < {{q}}$ and positive after $t = {{q}}$. The volume rises, falls and rises again. So its lowest value is either at the start or at $t = {{q}}$.
+
+    - At $t = 0$ the volume is $S$.
+    - At $t = {{q}}$ it is $S - {{k}}$.
+
+    The lowest value is $S - {{k}}$, and it must be at least 0. So $S \ge {{k}}$. The least amount is {{k}} liters, and then the tank is empty for just an instant, at $t = {{q}}$.
+  verify: |
+    def answers(c, m, E, **rest):
+        t, x = symbols("t x", nonnegative=True)
+        change = integrate(3*x**2 + c - m*x, (x, 0, t))
+        pts = [0, E] + [v for v in solve(diff(change, t), t) if 0 < v < E]
+        return {"a": -min(change.subs(t, v) for v in pts)}
+
+# Rating: compares every rate with the rate at one moment, then does it for a general fraction; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.total-change.less-than-its-share
+  title: "A Rising Rate Leaves Most Until Late"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Water flows into a dam for $T$ hours, and $W$ liters go in altogether. The rate $r(t)$ liters per hour is positive, and it increases throughout the $T$ hours.
+  parts:
+    - id: a
+      prompt: Prove that less than half of the water goes in during the first half of the time.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the rates in each half with the rate at the middle moment, r(T/2)", points: 1, dimension: reasoning }
+          - { id: totals, description: "Deduces that the first half gives less than (T/2)r(T/2) liters and the second half gives more", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the first half gives less than W/2", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $k$ be any number with $0 < k < 1$. Prove that less than $kW$ liters go in during the first $kT$ hours.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: before, description: "Shows that the amount A in the first kT hours is less than kT × r(kT)", points: 1, dimension: reasoning }
+          - { id: after, description: "Shows that the amount in the rest of the time is more than (1 − k)T × r(kT)", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines the two inequalities to remove r(kT), using that the two amounts add to W", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches A < kW with every step justified (including dividing by positive numbers)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $R = r\left(\dfrac{T}{2}\right)$ be the rate at the middle moment. The rate is increasing, so it is less than $R$ before this moment and more than $R$ after it.
+
+    In the first half of the time, water always flows in more slowly than $R$ liters per hour. So
+    $$\int_0^{\frac{T}{2}} r(t)\,dt < \frac{T}{2} \times R.$$
+
+    In the second half it always flows in faster than $R$, so
+    $$\int_{\frac{T}{2}}^{T} r(t)\,dt > \frac{T}{2} \times R.$$
+
+    So the first amount is less than the second. They add to $W$, so the first amount is less than half of $W$.
+
+    **(b)** Use the same idea at the moment $t = kT$. Let $R = r(kT)$, and let $A$ be the number of liters that go in during the first $kT$ hours. The other $W - A$ liters go in during the last $T - kT = (1 - k)T$ hours.
+
+    Before $t = kT$ the rate is less than $R$, and after it the rate is more than $R$. So
+    $$A < kTR \qquad \text{and} \qquad W - A > (1 - k)TR.$$
+
+    Both $k$ and $1 - k$ are positive, so we can divide by them:
+    $$\frac{A}{k} < TR < \frac{W - A}{1 - k}.$$
+
+    Now $R$ has done its job. Multiply $\dfrac{A}{k} < \dfrac{W - A}{1 - k}$ by $k(1 - k)$, which is positive:
+    $$(1 - k)A < k(W - A), \qquad A - kA < kW - kA, \qquad A < kW.$$
+
+    So less than $kW$ liters go in during the first $kT$ hours. Part (a) is the case $k = \dfrac{1}{2}$.

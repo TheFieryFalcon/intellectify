@@ -500,3 +500,223 @@
     A larger number has a larger logarithm. So the bottom is greatest when $b^{\frac{1}{b}}$ is greatest. By the fact, this is when $b = 3$.
 
     So three symbols on each wheel is the cheapest choice, whatever $M$ is.
+
+# ─────────────── Extra questions ───────────────
+# Rating: sees that an equal loss multiplies t + 1, not t, by a fixed number; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.logarithms.log-models.each-loss-takes-longer
+  title: "Each Loss Takes Longer Than the Last"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  words: { who: person }
+  variants:
+    - { T: 3, L: 12, M: 24, k: 4, k2: 16, k3: 64, u: 15, w: 63, v: 48 }
+    - { T: 4, L: 9, M: 18, k: 5, k2: 25, k3: 125, u: 24, w: 124, v: 100 }
+    - { T: 2, L: 10, M: 20, k: 3, k2: 9, k3: 27, u: 8, w: 26, v: 18 }
+    - { T: 5, L: 14, M: 28, k: 6, k2: 36, k3: 216, u: 35, w: 215, v: 180 }
+  stem: |
+    {{who}} learns a long list of words. After $t$ days, the percentage of them still remembered is modeled by $P = a - b\log_{10}(t + 1)$, where $a$ and $b$ are positive constants. In the first {{T}} days, $P$ falls by {{L}}.
+  parts:
+    - id: a
+      prompt: How many days after the start has $P$ fallen by {{M}} altogether?
+      rating: 1430
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: How many *more* days after that does it take for $P$ to fall by another {{L}}?
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    At $t = 0$, $\log_{10} 1 = 0$, so $P$ starts at $a$. After $t$ days it has fallen by $b\log_{10}(t + 1)$. The first fact says that
+    $$b\log_{10} {{k}} = {{L}}.$$
+
+    **(a)** To fall by {{M}}, which is twice as much, we need
+    $$b\log_{10}(t + 1) = 2b\log_{10} {{k}} = b\log_{10} {{k}}^2 = b\log_{10} {{k2}}.$$
+    So $t + 1 = {{k2}}$ and $t = {{u}}$.
+
+    **(b)** To fall by {{L}} three times, $b\log_{10}(t + 1) = 3b\log_{10} {{k}} = b\log_{10} {{k3}}$. So $t = {{w}}$. This is ${{w}} - {{u}} = {{v}}$ more days.
+
+    Each fall of {{L}} multiplies $t + 1$ by {{k}}, so each one takes much longer than the last.
+  verify: |
+    def answers(T, L, **rest):
+        b = N(L*log(10)/log(T + 1), 40)
+        day = lambda drop: [t for t in range(1000) if abs(b*N(log(t + 1)/log(10), 40) - drop) < 1e-20]
+        u, w = day(2*L), day(3*L)
+        assert len(u) == len(w) == 1
+        return {"a": u[0], "b": w[0] - u[0]}
+
+# Rating: sees that the difference of two readings removes the unknown room temperature; nearest anchor: slowest interception and other setups to be seen (1550 to 1650).
+- id: meth.logarithms.log-models.room-temperature-not-given
+  title: "The Room Temperature Nobody Wrote Down"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Finding a model's constants"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { h: 10, g: 20, y0: 80, y1: 50, y2: 35, d1: 30, d2: 15, r: '0.5', D: 60, R: 20, E: 25, e: 5, q: 12, s: '2', v: '35.85' }
+    - { h: 5, g: 10, y0: 80, y1: 56, y2: 41, d1: 24, d2: 15, r: '0.625', D: 64, R: 16, E: 20, e: 4, q: 16, s: '1.6', v: '29.50' }
+    - { h: 10, g: 20, y0: 95, y1: 65, y2: 47, d1: 30, d2: 18, r: '0.6', D: 75, R: 20, E: 23, e: 3, q: 25, s: '\frac{5}{3}', v: '63.01' }
+  stem: |
+    A hot drink cools in a room that stays at a constant temperature of $R$ °C. The difference between the temperature of the drink and $R$ decays exponentially. The drink is at {{y0}}°C at the start, {{y1}}°C after {{h}} minutes and {{y2}}°C after {{g}} minutes.
+  parts:
+    - id: a
+      prompt: $R =$
+      rating: 1580
+      answer: { type: numeric, key: '{{R}}' }
+    - id: b
+      prompt: How many minutes after the start is the drink at {{E}}°C? Give your answer correct to 2 decimal places.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{ {{h}}\log_{10} {{q}} }{\log_{10} {{s}} }' }
+  solution: |
+    Let $D$ be the difference between the drink and the room at the start. In every {{h}} minutes the difference is multiplied by the same number, $r$. So the three temperatures are
+    $$R + D = {{y0}}, \qquad R + Dr = {{y1}}, \qquad R + Dr^2 = {{y2}}.$$
+
+    **(a)** Subtract each from the one before, which removes $R$:
+    $$D(1 - r) = {{d1}}, \qquad Dr(1 - r) = {{d2}}.$$
+
+    Divide the second by the first: $r = \dfrac{ {{d2}} }{ {{d1}} } = {{r}}$. Then $D = \dfrac{ {{d1}} }{1 - {{r}} } = {{D}}$, and $R = {{y0}} - {{D}} = {{R}}$.
+
+    **(b)** After $t$ minutes the difference is ${{D}} \times {{r}}^{\frac{t}{ {{h}} }}$. At {{E}}°C the difference is {{e}}, so
+    $${{r}}^{\frac{t}{ {{h}} }} = \frac{ {{e}} }{ {{D}} } = \frac{1}{ {{q}} }.$$
+
+    Take logarithms: $\dfrac{t}{ {{h}} }\log_{10} {{r}} = -\log_{10} {{q}}$. So $t = \dfrac{-{{h}}\log_{10} {{q}} }{\log_{10} {{r}} } \approx {{v}}$ minutes.
+  verify: |
+    def answers(h, y0, y1, y2, E, **rest):
+        R = symbols("R")
+        # differences from R at equally spaced times are in geometric sequence
+        sol = solve((y1 - R)**2 - (y0 - R)*(y2 - R), R)
+        assert len(sol) == 1
+        room = sol[0]
+        r = (y1 - room)/(y0 - room)
+        t = symbols("t", positive=True)
+        return {"a": room, "b": nsolve(room + (y0 - room)*N(r, 40)**(t/h) - E, t, (1, 300), solver="bisect", prec=30)}
+
+# Rating: sees that the ratio of two decaying amounts is itself exponential; nearest anchor: the vector projection of a found from the projection and the length (1600).
+- id: meth.logarithms.log-models.two-clocks-in-one-rock
+  title: "Two Substances Decaying in One Rock"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Solving for time in growth and decay"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1530 }
+  variants:
+    - { p: 4, q: 12, H: 6, m: 9, v: '19.02' }
+    - { p: 3, q: 6, H: 6, m: 5, v: '13.93' }
+    - { p: 10, q: 15, H: 30, m: 7, v: '84.22' }
+    - { p: 6, q: 8, H: 24, m: 20, v: '103.73' }
+  stem: |
+    When a rock formed, it held equal numbers of atoms of two radioactive substances, $A$ and $B$. The half-life of $A$ is {{p}} million years, and the half-life of $B$ is {{q}} million years. The rock now holds {{m}} times as many atoms of $B$ as of $A$. How old is the rock, in millions of years? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{H}}\log_2 {{m}}' }
+  solution: |
+    Let each substance start with $N$ atoms. After $t$ million years,
+    $$A = N \times 2^{-\frac{t}{ {{p}} }}, \qquad B = N \times 2^{-\frac{t}{ {{q}} }}.$$
+
+    We know only the ratio, so divide. The starting number cancels:
+    $$\frac{B}{A} = 2^{\frac{t}{ {{p}} } - \frac{t}{ {{q}} }} = 2^{\frac{t}{ {{H}} }}, \qquad \text{because} \qquad \frac{1}{ {{p}} } - \frac{1}{ {{q}} } = \frac{1}{ {{H}} }.$$
+
+    So $2^{\frac{t}{ {{H}} }} = {{m}}$. In logarithm form, $\dfrac{t}{ {{H}} } = \log_2 {{m}}$, and $t = {{H}}\log_2 {{m}} \approx {{v}}$.
+  verify: |
+    def answers(p, q, m, **rest):
+        t = symbols("t", positive=True)
+        A = N(Rational(1, 2), 40)**(t/p)
+        B = N(Rational(1, 2), 40)**(t/q)
+        return {"a": nsolve(B - m*A, t, (0.1, 400), solver="bisect", prec=30)}
+
+# Rating: finds a time for any value and compares two kinds of slowing down; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.logarithms.log-models.slow-but-never-finished
+  title: "Slowing Down Without Ever Leveling Off"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1510
+  responseSkills: { calculation: 1370, reasoning: 1500, proof: 1500 }
+  stem: |
+    Two models are suggested for the men's long jump record, in meters, $t$ years from now.
+
+    - Model A: $L = 8 + 0.3\log_{10}(t + 1)$
+    - Model B: $L = 9 - 0.9^t$
+
+    In both models the record starts at 8 m, and it goes up more and more slowly.
+  parts:
+    - id: a
+      prompt: In Model A, after how many years does the record reach 8.9 m?
+      rating: 1380
+      answer: { type: numeric, key: '999' }
+    - id: b
+      prompt: A student says, "Both models slow down, so both records level off below some height." Prove that this is true for Model B, but that in Model A the record passes every height $M$ meters, however large $M$ is.
+      marks: 4
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: bounded, description: "Shows that Model B always gives less than 9 (e.g. because 0.9ᵗ is always positive)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Finds, for a general M, a time at which Model A reaches M (e.g. t = 10^((M − 8)/0.3) − 1)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the record passes M, because Model A is always increasing (or gives a later time at which it is above M)", points: 1, dimension: proof }
+  solution: |
+    **(a)** $0.3\log_{10}(t + 1) = 0.9$, so $\log_{10}(t + 1) = 3$. Then $t + 1 = 1000$ and $t = 999$ years.
+
+    **(b)** *Model B.* The power $0.9^t$ is positive for every $t$. So $L = 9 - 0.9^t$ is always less than 9. The record never reaches 9 m.
+
+    *Model A.* Take any height $M$ above 8. The record is exactly $M$ when
+    $$0.3\log_{10}(t + 1) = M - 8, \qquad \text{so} \qquad t = 10^{\frac{M - 8}{0.3}} - 1.$$
+
+    A power of 10 exists for every index, however large. So this time always exists, even though it may be very long. The logarithm is increasing, so after this time the record is above $M$. A height $M$ of 8 or less is passed straight after the start.
+
+    So the record in Model A passes every height. Slowing down isn't enough to make a quantity level off.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        s = [k for k in range(2000) if abs(N(8 + Rational(3, 10)*log(k + 1)/log(10) - Rational(89, 10), 30)) < 1e-20]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: turns a sum of two logarithms into a product whose sum of factors is fixed; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-models.sharing-the-hours
+  title: "Sharing Study Time Between Two Subjects"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1700, proof: 1700 }
+  words: { who: person }
+  stem: |
+    {{who}} has a fixed number of hours to share between two subjects. Spending $x$ hours on a subject raises its test score by $10\log_{10}(x + 1)$ points. {{who}} wants the greatest total gain from the two subjects.
+  parts:
+    - id: a
+      prompt: There are 8 hours altogether. How many more points are gained in total by spending 4 hours on each subject than by spending all 8 on one of them? Give your answer correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '10\log_{10} \frac{25}{9}' }
+    - id: b
+      prompt: Now there are $T$ hours altogether, where $T > 0$. Prove that the total gain is greatest when the time is shared equally, and never otherwise.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: total, description: "Writes the total gain in one variable (e.g. x hours on one subject and T − x on the other)", points: 1, dimension: reasoning }
+          - { id: product, description: "Turns the question into making one expression as large as possible (e.g. the product (x + 1)(T − x + 1), by combining the logarithms)", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Shows that this expression is greatest at x = T/2 and only there (e.g. by completing the square, symmetry of the parabola or calculus)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Links back to the total gain, using that a larger number has a larger logarithm", points: 1, dimension: proof }
+  solution: |
+    **(a)** With 4 hours each, the gain is $10\log_{10} 5 + 10\log_{10} 5 = 10\log_{10} 25$. With all 8 hours on one subject, it is $10\log_{10} 9 + 10\log_{10} 1 = 10\log_{10} 9$. The difference is
+    $$10\log_{10} 25 - 10\log_{10} 9 = 10\log_{10} \frac{25}{9} \approx 4.44 \text{ points}.$$
+
+    **(b)** Let $x$ hours go to the first subject, with $0 \le x \le T$. The second gets $T - x$ hours. The total gain is
+    $$G = 10\log_{10}(x + 1) + 10\log_{10}(T - x + 1) = 10\log_{10}\Big((x + 1)(T - x + 1)\Big).$$
+
+    A larger number has a larger logarithm. So $G$ is greatest exactly when the product $(x + 1)(T - x + 1)$ is greatest.
+
+    The two brackets always add to $T + 2$. Write each one as half of this, plus or minus something: with $d = x - \dfrac{T}{2}$,
+    $$x + 1 = \frac{T}{2} + 1 + d, \qquad T - x + 1 = \frac{T}{2} + 1 - d.$$
+
+    So the product is
+    $$\left(\frac{T}{2} + 1\right)^2 - d^2.$$
+
+    This is greatest when $d = 0$, and smaller for every other $d$. So the total gain is greatest when $x = \dfrac{T}{2}$, which shares the time equally, and never otherwise.
+  verify: |
+    def answers():
+        g = lambda x: 10*log(x + 1)/log(10)
+        for T in (1, 5, 8):
+            total = [N(g(Rational(T*k, 20)) + g(T - Rational(T*k, 20))) for k in range(21)]
+            assert max(total) == total[10] and total.count(total[10]) == 1
+        return {"a": N(2*g(4) - g(8) - g(0), 30)}

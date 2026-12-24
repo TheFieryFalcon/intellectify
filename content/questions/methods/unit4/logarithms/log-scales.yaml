@@ -394,3 +394,203 @@
     so $f\left(10^{-q}\right) = -q$.
 
     So $f\left(10^q\right) = q$ for every fraction $q$. The reading has to be $\log_{10} x$ for all these quantities.
+
+# ─────────────── Extra questions ───────────────
+# Rating: turns lengths on a logarithmic axis into powers of 10 and explains what the lengths depend on; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.logarithms.log-scales.bars-on-a-logarithmic-axis
+  title: "A Bar Chart That Misleads"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1460, reading: 1420 }
+  words: { who: person }
+  stem: |
+    A bar chart shows how many visitors two websites had. The vertical axis is logarithmic. It starts at 1, and each 2 cm up the axis multiplies the number of visitors by 10. The bar for website $A$ is 3 cm tall and the bar for website $B$ is 6 cm tall.
+  parts:
+    - id: a
+      prompt: How many times as many visitors as $A$ did $B$ have? Give your answer correct to 2 decimal places.
+      rating: 1430
+      answer: { type: numeric, key: '10^{1.5}' }
+    - id: b
+      prompt: '{{who}} says, "The bar for $B$ is twice as tall, so $B$ had twice as many visitors." The chart is drawn again, with the same scale but with an axis that starts at 0.1 instead of 1. Find the new heights of the bars, and use them to explain why comparing the heights of bars on a logarithmic axis makes no sense.'
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: heights, description: "Finds the new heights, 5 cm and 8 cm", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Says that the visitors are the same but one bar is no longer twice as tall as the other, so the comparison depends on where the axis starts", points: 1, dimension: reasoning }
+          - { id: difference, description: "Explains what can be compared: the difference in height, which gives the ratio of the numbers", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $B$'s bar is 3 cm taller. That is $\dfrac{3}{2} = 1.5$ steps of 2 cm, and each step multiplies by 10. So $B$ had $10^{1.5} \approx 31.62$ times as many visitors.
+
+    **(b)** Starting at 0.1 adds one more step of 2 cm below 1, because $0.1 \times 10 = 1$. So each bar gets 2 cm taller. The bars are now 5 cm and 8 cm tall.
+
+    The numbers of visitors haven't changed, but the bar for $B$ isn't twice as tall any more. It is only 1.6 times as tall. So the ratio of the heights depends on where the axis starts, which is the choice of whoever draws the chart. It says nothing about the visitors.
+
+    What doesn't change is the *difference* between the heights, 3 cm. On a logarithmic axis a difference in height gives a ratio of the numbers, as in (a).
+  verify: |
+    def answers():
+        value = lambda height, start: start*10**(Rational(height)/2)
+        assert simplify(value(8, Rational(1, 10)) - value(6, 1)) == 0
+        assert simplify(value(5, Rational(1, 10)) - value(3, 1)) == 0
+        return {"a": N(value(6, 1)/value(3, 1), 30)}
+
+# Rating: sees that the ratio of the concentrations gives the ratio of the volumes; nearest anchor: solve XA = X + B (1480).
+- id: meth.logarithms.log-scales.watering-down
+  title: "Adding Water to Raise the pH"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1440 }
+  variants:
+    - { V: 2, p: 3, q: '3.5', d: '0.5', W: '6.32', v: '4.32' }
+    - { V: 5, p: '2.4', q: '2.7', d: '0.3', W: '9.98', v: '4.98' }
+    - { V: '1.5', p: '3.1', q: '3.9', d: '0.8', W: '9.46', v: '7.96' }
+  stem: |
+    The pH of a liquid is $-\log_{10} H$, where $H$ is its concentration of hydrogen ions in moles per liter. A container holds {{V}} L of a liquid with a pH of {{p}}. Water is added until the pH is {{q}}. Assume that the number of moles of hydrogen ions in the container stays the same, and that the volumes add. How many liters of water are added? Give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{V}}\left(10^{ {{d}} } - 1\right)' }
+  solution: |
+    The concentration changes from $10^{-{{p}}}$ to $10^{-{{q}}}$ moles per liter. So it is divided by
+    $$\frac{10^{-{{p}}}}{10^{-{{q}}}} = 10^{ {{q}} - {{p}} } = 10^{ {{d}} }.$$
+
+    The number of moles is the concentration times the volume, and it doesn't change. So the volume must be *multiplied* by $10^{ {{d}} }$. The new volume is ${{V}} \times 10^{ {{d}} } \approx {{W}}$ L.
+
+    The water added is ${{V}} \times 10^{ {{d}} } - {{V}} \approx {{v}}$ L.
+  verify: |
+    def answers(V, p, q, **rest):
+        w = symbols("w", positive=True)
+        vol = Rational(str(V))
+        moles = vol*N(10, 40)**(-Rational(str(p)))
+        target = N(10, 40)**(-Rational(str(q)))
+        return {"a": nsolve(moles/(vol + w) - target, w, (0.01, 60), solver="bisect", prec=30, verify=False)}
+
+# Rating: turns rounding into an interval for each reading and then for their difference; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.log-scales.rounded-magnitudes
+  title: "Comparing Two Rounded Magnitudes"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Comparing values on a scale"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { p: '6.4', q: '5.2', a: '6.35', b: '6.45', c: '5.15', d: '5.25', l: '1.1', u: '1.3', m: '1.2', L: '12.59', U: '19.95', M: '15.85' }
+    - { p: '7.1', q: '5.6', a: '7.05', b: '7.15', c: '5.55', d: '5.65', l: '1.4', u: '1.6', m: '1.5', L: '25.12', U: '39.81', M: '31.62' }
+    - { p: '5.8', q: '5.1', a: '5.75', b: '5.85', c: '5.05', d: '5.15', l: '0.6', u: '0.8', m: '0.7', L: '3.98', U: '6.31', M: '5.01' }
+  stem: |
+    The magnitude of an earthquake is $M = \log_{10} \dfrac{A}{A_0}$, where $A$ is its amplitude and $A_0$ is a constant. Two earthquakes have magnitudes of {{p}} and {{q}}, but both numbers have been rounded to 1 decimal place. The amplitude of the first earthquake is $r$ times that of the second. Give your answers correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: What number must $r$ be greater than?
+      rating: 1550
+      answer: { type: numeric, key: '10^{ {{l}} }' }
+    - id: b
+      prompt: What number must $r$ be less than?
+      rating: 1560
+      answer: { type: numeric, key: '10^{ {{u}} }' }
+  solution: |
+    Before rounding, the first magnitude was between {{a}} and {{b}}, and the second was between {{c}} and {{d}}.
+
+    The ratio of the amplitudes depends only on the difference between the magnitudes: $r = 10^{M_1 - M_2}$.
+
+    **(a)** The difference is smallest when the first magnitude is as small as possible and the second is as large as possible: ${{a}} - {{d}} = {{l}}$. So $r > 10^{ {{l}} } \approx {{L}}$.
+
+    **(b)** The difference is largest the other way around: ${{b}} - {{c}} = {{u}}$. So $r < 10^{ {{u}} } \approx {{U}}$.
+
+    The rounded magnitudes alone would give $10^{ {{m}} } \approx {{M}}$. Rounding by at most 0.05 leaves a lot of doubt about the ratio.
+  verify: |
+    def answers(p, q, **rest):
+        h = Rational(1, 20)
+        P, Q = Rational(p), Rational(q)
+        d = [x - y for x in (P - h, P + h) for y in (Q - h, Q + h)]
+        return {"a": N(10**min(d), 30), "b": N(10**max(d), 30)}
+
+# Rating: averages intensities, not levels, with unequal shares of the time; nearest anchor: groups without labels and other setups to be seen (1550 to 1600).
+- id: meth.logarithms.log-scales.quiet-most-of-the-time
+  title: "The Average Level of a Noisy Day"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { q: 70, l: 100, s: 'one tenth', f: '0.1', g: '0.9', a: '7', b: '10', N: 97, v: '90.04', w: '90.00' }
+    - { q: 60, l: 90, s: 'one quarter', f: '0.25', g: '0.75', a: '6', b: '9', N: 91, v: '83.99', w: '83.98' }
+    - { q: 65, l: 95, s: 'one fifth', f: '0.2', g: '0.8', a: '6.5', b: '9.5', N: 88, v: '88.03', w: '88.01' }
+  stem: |
+    The level of a sound with intensity $I$ is $L = 10\log_{10} \dfrac{I}{I_0}$ decibels, where $I_0$ is a constant. A machine is switched on for {{s}} of the working day. While it is on, the level in the workshop is {{l}} dB. For the rest of the day the level is {{q}} dB. The *average level* of the day is the level of a steady sound whose intensity is the average intensity over the day. Find it, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: Average level, in decibels
+      answer: { type: numeric, key: '10\log_{10}\left({{f}} \times 10^{ {{b}} } + {{g}} \times 10^{ {{a}} }\right)' }
+  solution: |
+    Levels can't be averaged directly. Change them to intensities first. A level of $L$ dB is an intensity of $10^{\frac{L}{10}}I_0$. So the intensity is $10^{ {{b}} }I_0$ while the machine is on and $10^{ {{a}} }I_0$ the rest of the time.
+
+    The machine is on for ${{f}}$ of the day and off for ${{g}}$ of it, so the average intensity is
+    $$\left({{f}} \times 10^{ {{b}} } + {{g}} \times 10^{ {{a}} }\right)I_0.$$
+
+    Now go back to decibels:
+    $$L = 10\log_{10}\left({{f}} \times 10^{ {{b}} } + {{g}} \times 10^{ {{a}} }\right) \approx {{v}} \text{ dB}.$$
+
+    The quiet part of the day hardly matters. Even with complete silence instead, the average level would be $10\log_{10}\left({{f}} \times 10^{ {{b}} }\right) \approx {{w}}$ dB.
+  verify: |
+    def answers(q, l, f, **rest):
+        on = Rational(f)
+        I = lambda L: N(10, 40)**(Rational(L)/10)
+        # average over 100 equal parts of the day
+        k = int(100*on)
+        mean = sum([I(l)]*k + [I(q)]*(100 - k))/100
+        return {"a": 10*log(mean)/log(10)}
+
+# Rating: finds the ratio from one magnitude to the next, then bounds a geometric series; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-scales.one-outweighs-all-the-others
+  title: "One Earthquake Outweighs All the Others"
+  skills: { primary: meth.logarithms.log-scales, secondary: [meth.sequences.geometric-series] }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1730
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1720, proof: 1720, synthesis: 1720 }
+  stem: |
+    The energy $E$ joules released by an earthquake of magnitude $M$ satisfies $\log_{10} E = 4.8 + 1.5M$. In a simple model of one year, every earthquake has a magnitude $M$ that is a whole number from 1 to 8, and there are $10^{8 - M}$ earthquakes of each magnitude $M$. So there is one earthquake of magnitude 8, ten of magnitude 7, and so on.
+  parts:
+    - id: a
+      prompt: How many times as much energy does one earthquake of magnitude 8 release as one of magnitude 7? Give your answer correct to 2 decimal places.
+      rating: 1390
+      answer: { type: numeric, key: '10^{1.5}' }
+    - id: b
+      prompt: Prove that the single earthquake of magnitude 8 releases more energy than all the other earthquakes of the year put together.
+      marks: 5
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: total, description: "Writes the total energy of all the earthquakes of one magnitude M (number times energy of each)", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Shows that this total is multiplied by the same number, 1/√10, for each step down in magnitude", points: 1, dimension: reasoning }
+          - { id: series, description: "Writes the energy of all the smaller earthquakes as a geometric series", points: 1, dimension: synthesis }
+          - { id: bound, description: "Finds or bounds the sum of the series, and shows that it is less than the energy of the largest earthquake", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the single earthquake releases more", points: 1, dimension: proof }
+  solution: |
+    **(a)** In index form, $E = 10^{4.8 + 1.5M}$. When $M$ goes up by 1, the index goes up by 1.5. So the energy is multiplied by $10^{1.5} \approx 31.62$.
+
+    **(b)** Let $T_M$ be the total energy of all the earthquakes of magnitude $M$. There are $10^{8 - M}$ of them, so
+    $$T_M = 10^{8 - M} \times 10^{4.8 + 1.5M} = 10^{12.8 + 0.5M}.$$
+
+    One step down in magnitude takes 0.5 from the index. So each total is the one above it multiplied by
+    $$r = 10^{-0.5} = \frac{1}{\sqrt{10}}.$$
+
+    There are 10 times as many earthquakes at each step down, but each one releases about 32 times less energy.
+
+    So the totals for magnitudes $7, 6, 5, \ldots, 1$ are $T_8r, \; T_8r^2, \; T_8r^3, \; \ldots, \; T_8r^7$. This is a geometric series, and its sum is less than the sum to infinity:
+    $$T_8(r + r^2 + \cdots + r^7) < T_8 \times \frac{r}{1 - r}.$$
+
+    Since $\sqrt{10} > 3$, we have $r < \dfrac{1}{3}$. Then the top of $\dfrac{r}{1 - r}$ is less than $\dfrac{1}{3}$ and the bottom is more than $\dfrac{2}{3}$, so
+    $$\frac{r}{1 - r} < \frac{1}{2}.$$
+
+    So all the smaller earthquakes together release less than half of $T_8$. There is only one earthquake of magnitude 8, so $T_8$ is its energy. It releases more than all the others put together.
+  verify: |
+    def answers():
+        E = lambda M: N(10, 40)**(Rational(48, 10) + Rational(3, 2)*M)
+        assert sum(10**(8 - M)*E(M) for M in range(1, 8)) < E(8)/2
+        return {"a": E(8)/E(7)}

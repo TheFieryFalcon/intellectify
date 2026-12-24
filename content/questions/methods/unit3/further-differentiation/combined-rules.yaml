@@ -1699,3 +1699,231 @@
     $$\frac{1}{\cos^2 x} - 2 + \cos^2 x = \left(\frac{1}{\cos x} - \cos x\right)^2 \ge 0.$$
 
     So $f'(x) > 0$ for $0 < x < \dfrac{\pi}{2}$. The function $f$ increases from $f(0) = 0$, so $f(x) > 0$. This gives $\tan x + \sin x > 2x$.
+
+# Rating: turns degrees into radians before differentiating tan, then solves for an angle; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.further-differentiation.combined-rules.one-more-degree
+  title: "How Much Does One More Degree Matter?"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "The derivative of tan x"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1430, reading: 1420 }
+  variants:
+    - { d: 90, c: '\frac{\pi}{2}', k: '\pi' }
+    - { d: 180, c: '\pi', k: '2\pi' }
+    - { d: 45, c: '\frac{\pi}{4}', k: '\frac{\pi}{2}' }
+    - { d: 60, c: '\frac{\pi}{3}', k: '\frac{2\pi}{3}' }
+  stem: |
+    From a point on level ground, {{d}} m from the foot of a tower, the top of the tower is at an angle of $\theta$ degrees above the horizontal. So the height of the tower is
+    $$h = {{d}}\tan\left(\frac{\pi\theta}{180}\right) \text{ meters}, \qquad 0 < \theta < 90,$$
+    where the angle inside the tangent is in radians.
+  parts:
+    - id: a
+      prompt: Find the exact value of $\dfrac{dh}{d\theta}$ when $\theta = 45$, in meters per degree.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: At which value of $\theta$ does the height change twice as fast with the angle as it does at $\theta = 45$?
+      rating: 1460
+      answer: { type: numeric, key: '60' }
+  solution: |
+    **(a)** By the chain rule, with $\dfrac{\pi\theta}{180}$ inside the tangent,
+    $$\frac{dh}{d\theta} = {{d}} \times \frac{\pi}{180} \times \frac{1}{\cos^2\left(\frac{\pi\theta}{180}\right)} = {{c}} \times \frac{1}{\cos^2\left(\frac{\pi\theta}{180}\right)}.$$
+
+    At $\theta = 45$ the angle is $\dfrac{\pi}{4}$, and $\cos^2\dfrac{\pi}{4} = \dfrac{1}{2}$. So the derivative is ${{c}} \times 2 = {{k}}$ meters per degree.
+
+    **(b)** The rate depends on $\theta$ only through $\dfrac{1}{\cos^2\left(\frac{\pi\theta}{180}\right)}$, which is 2 at $\theta = 45$. For twice the rate it must be 4, so
+    $$\cos^2\left(\frac{\pi\theta}{180}\right) = \frac{1}{4}, \qquad \cos\left(\frac{\pi\theta}{180}\right) = \frac{1}{2}.$$
+
+    (The cosine is positive, because the angle is acute.) So $\dfrac{\pi\theta}{180} = \dfrac{\pi}{3}$ and $\theta = 60$.
+
+    A small error in the angle matters more when the angle is steep.
+  verify: |
+    def answers(d, **rest):
+        t = symbols("t", real=True)
+        r = diff(d*tan(pi*t/180), t)
+        s = [a for a in range(1, 90) if abs(N(r.subs(t, a)/r.subs(t, 45) - 2, 30)) < 1e-20]
+        assert len(s) == 1
+        return {"a": simplify(r.subs(t, 45)), "b": s[0]}
+
+# Rating: a quotient with a constant letter, then recognizing the square of v/u; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.combined-rules.image-in-a-lens
+  title: "How Fast the Image in a Lens Moves"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Negative powers"
+  rating: 1530
+  responseSkills: { calculation: 1450, reasoning: 1520, proof: 1520 }
+  variants:
+    - { f: 10, u: 20 }
+    - { f: 15, u: 30 }
+    - { f: 12, u: 24 }
+  stem: |
+    A lens makes an image of an object. If the object is $u$ cm from the lens, the image is $v$ cm from the lens on the other side, where
+    $$v = \frac{fu}{u - f}, \qquad u > f,$$
+    and $f$ is a positive constant that depends on the lens.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{dv}{du} = -\left(\dfrac{v}{u}\right)^2$.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates v with respect to u correctly, treating f as a constant", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies to −f²/(u − f)² or an equivalent form", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that this equals −(v/u)²", points: 1, dimension: proof }
+    - id: b
+      prompt: For a lens with $f = {{f}}$, find the value of $u$ at which $\dfrac{dv}{du} = -1$, so that a small movement of the object moves the image by about the same distance.
+      rating: 1450
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    **(a)** Use the quotient rule. The derivative of $fu$ is $f$, and the derivative of $u - f$ is 1:
+    $$\frac{dv}{du} = \frac{f(u - f) - fu \times 1}{(u - f)^2} = \frac{-f^2}{(u - f)^2}.$$
+
+    From the formula for $v$, $\dfrac{v}{u} = \dfrac{f}{u - f}$. Its square is $\dfrac{f^2}{(u - f)^2}$. So
+    $$\frac{dv}{du} = -\left(\frac{v}{u}\right)^2.$$
+
+    **(b)** We need $\left(\dfrac{v}{u}\right)^2 = 1$. Both distances are positive, so $v = u$. Then
+    $$\frac{f}{u - f} = 1, \qquad u = 2f = {{u}}.$$
+
+    When the image is farther from the lens than the object, $\dfrac{v}{u}$ is more than 1, so the image moves faster than the object does.
+  verify: |
+    def answers(f, **rest):
+        u, F = symbols("u F", positive=True)
+        v = F*u/(u - F)
+        assert simplify(diff(v, u) + (v/u)**2) == 0
+        s = [k for k in solve(diff(v, u).subs(F, f) + 1, u) if k > f]
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: three rules in one derivative, then exact values from a right-angled triangle; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.further-differentiation.combined-rules.crank-and-piston
+  title: "A Wheel That Pushes a Piston"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1580 }
+  variants:
+    - { r: 3, l: 4, h: 5, r2: 9, l2: 16, R: '\frac{16}{5}', A: '\frac{12}{5}', T: '\frac{27}{20}', k: '\frac{15}{4}' }
+    - { r: 5, l: 12, h: 13, r2: 25, l2: 144, R: '\frac{144}{13}', A: '\frac{60}{13}', T: '\frac{125}{156}', k: '\frac{65}{12}' }
+    - { r: 8, l: 15, h: 17, r2: 64, l2: 225, R: '\frac{225}{17}', A: '\frac{120}{17}', T: '\frac{512}{255}', k: '\frac{136}{15}' }
+  stem: |
+    A wheel of radius {{r}} cm turns and pushes a piston with a rod {{l}} cm long. When the wheel has turned through an angle of $\theta$ radians, the piston is
+    $$x = {{r}}\cos\theta + \sqrt{ {{l2}} - {{r2}}\sin^2\theta}$$
+    centimeters from the center of the wheel.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{dx}{d\theta}$ when $\theta = \dfrac{\pi}{2}$.
+      rating: 1530
+      answer: { type: numeric, key: '-{{r}}' }
+    - id: b
+      prompt: When the rod is at right angles to the radius of the wheel that it is joined to, $\theta$ is acute and $\tan\theta = \dfrac{ {{l}} }{ {{r}} }$. Find the exact value of $\dfrac{dx}{d\theta}$ then.
+      rating: 1600
+      answer: { type: numeric, key: '-{{k}}', form: [exact] }
+  solution: |
+    The derivative of $\sin^2\theta$ is $2\sin\theta\cos\theta$, so by the chain rule
+    $$\frac{dx}{d\theta} = -{{r}}\sin\theta - \frac{ {{r2}} \times 2\sin\theta\cos\theta}{2\sqrt{ {{l2}} - {{r2}}\sin^2\theta}} = -{{r}}\sin\theta - \frac{ {{r2}}\sin\theta\cos\theta}{\sqrt{ {{l2}} - {{r2}}\sin^2\theta}}.$$
+
+    **(a)** At $\theta = \dfrac{\pi}{2}$, $\sin\theta = 1$ and $\cos\theta = 0$. The second term is 0, and $\dfrac{dx}{d\theta} = -{{r}}$.
+
+    **(b)** Draw a right-angled triangle with $\theta$ opposite a side of {{l}} and next to a side of {{r}}. Its longest side is {{h}}, so $\sin\theta = \dfrac{ {{l}} }{ {{h}} }$ and $\cos\theta = \dfrac{ {{r}} }{ {{h}} }$.
+
+    The root is
+    $$\sqrt{ {{l2}} - {{r2}} \times \frac{ {{l2}} }{ {{h}}^2}} = \sqrt{\frac{ {{l2}}({{h}}^2 - {{r2}})}{ {{h}}^2}} = \sqrt{\frac{ {{l2}} \times {{l2}} }{ {{h}}^2}} = {{R}}.$$
+
+    The first term is $-{{r}} \times \dfrac{ {{l}} }{ {{h}} } = -{{A}}$. The second is $-{{r2}} \times \dfrac{ {{l}} }{ {{h}} } \times \dfrac{ {{r}} }{ {{h}} } \div {{R}} = -{{T}}$. So
+    $$\frac{dx}{d\theta} = -{{A}} - {{T}} = -{{k}}.$$
+
+    The size of this is more than in (a). The piston isn't moving fastest at a quarter turn.
+  verify: |
+    def answers(r, l, **rest):
+        t = symbols("t", real=True)
+        d = diff(r*cos(t) + sqrt(l**2 - r**2*sin(t)**2), t)
+        return {"a": simplify(d.subs(t, pi/2)), "b": nsimplify(simplify(d.subs(t, atan(Rational(l, r)))))}
+
+# Rating: finds that four derivatives multiply the function by −4, then uses the pattern; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.combined-rules.a-pattern-after-four
+  title: "A Pattern After Four Derivatives"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Trigonometric functions with the rules"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { g: '\sin x', G: 'sin', n: 12, P: '\frac{\pi}{2}', Q: 'pi/2', d1: 'e^x(\sin x + \cos x)', d2: '2e^x\cos x', d3: '2e^x(\cos x - \sin x)', d4: '-4e^x\sin x', q: 3, c: '-64', C: '(-4)^3', z: '1', v: '-64e^{\frac{\pi}{2}}' }
+    - { g: '\sin x', G: 'sin', n: 8, P: '\frac{\pi}{6}', Q: 'pi/6', d1: 'e^x(\sin x + \cos x)', d2: '2e^x\cos x', d3: '2e^x(\cos x - \sin x)', d4: '-4e^x\sin x', q: 2, c: '16', C: '(-4)^2', z: '\frac{1}{2}', v: '8e^{\frac{\pi}{6}}' }
+    - { g: '\cos x', G: 'cos', n: 16, P: '\pi', Q: 'pi', d1: 'e^x(\cos x - \sin x)', d2: '-2e^x\sin x', d3: '-2e^x(\sin x + \cos x)', d4: '-4e^x\cos x', q: 4, c: '256', C: '(-4)^4', z: '-1', v: '-256e^{\pi}' }
+    - { g: '\cos x', G: 'cos', n: 12, P: '\frac{\pi}{3}', Q: 'pi/3', d1: 'e^x(\cos x - \sin x)', d2: '-2e^x\sin x', d3: '-2e^x(\sin x + \cos x)', d4: '-4e^x\cos x', q: 3, c: '-64', C: '(-4)^3', z: '\frac{1}{2}', v: '-32e^{\frac{\pi}{3}}' }
+  stem: |
+    The function $y = e^x{{g}}$ is differentiated, the result is differentiated again, and so on, {{n}} times altogether. Find the exact value of the final result at $x = {{P}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Differentiate a few times with the product rule, simplify each time and look for a pattern.
+
+    1. ${{d1}}$
+    2. ${{d2}}$
+    3. ${{d3}}$
+    4. ${{d4}}$
+
+    After four derivatives, we are back to the function we started with, multiplied by $-4$. Multiplying by a constant doesn't change how a function is differentiated. So every four derivatives multiply the function by $-4$ again.
+
+    {{n}} derivatives are {{q}} groups of four, so the final result is
+    $${{C}}e^x{{g}} = {{c}}e^x{{g}}.$$
+
+    At $x = {{P}}$, ${{g}} = {{z}}$, so the value is ${{v}}$.
+  verify: |
+    def answers(G, n, Q, **rest):
+        x = symbols("x", real=True)
+        y = exp(x)*{"sin": sin, "cos": cos}[G](x)
+        for _ in range(n):
+            y = expand(diff(y, x))
+        return {"a": simplify(y.subs(x, sympify(Q)))}
+
+# Rating: multiplies by a decaying exponential to turn a bound on the rate into a falling function; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.combined-rules.cap-on-growth
+  title: "A Limit on the Rate Limits the Size"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    A population $P(t)$ is differentiable, where $t \ge 0$ is in years. It never grows faster than 5% per year. That is,
+    $$P'(t) \le 0.05P(t) \qquad \text{for every } t \ge 0.$$
+
+    You may use this fact: if $g'(t) \le 0$ for every $t \ge 0$, then $g$ never increases.
+  parts:
+    - id: a
+      prompt: By differentiating $P(t)e^{-0.05t}$, prove that $P(t) \le P(0)e^{0.05t}$ for every $t \ge 0$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates the product correctly", points: 1, dimension: reasoning }
+          - { id: sign, description: "Uses the condition, and that an exponential is positive, to show that the derivative is never positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the value at t with the value at 0 and rearranges to the required inequality", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose that $P(10) = P(0)e^{0.5}$. Prove that $P(t) = P(0)e^{0.05t}$ at every moment of the first 10 years.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: ends, description: "Shows that g(t) = P(t)e^(−0.05t) has the same value at t = 0 and t = 10", points: 1, dimension: reasoning }
+          - { id: trapped, description: "Uses that g never increases to show that g(t) is trapped between two equal values for 0 ≤ t ≤ 10", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that g is constant there and rearranges for P(t)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $g(t) = P(t)e^{-0.05t}$. By the product rule,
+    $$g'(t) = P'(t)e^{-0.05t} - 0.05P(t)e^{-0.05t} = \left(P'(t) - 0.05P(t)\right)e^{-0.05t}.$$
+
+    The bracket is never positive, by the condition on $P$. The exponential is always positive. So $g'(t) \le 0$ for every $t \ge 0$, and $g$ never increases.
+
+    So $g(t) \le g(0)$ for every $t \ge 0$. Since $g(0) = P(0)$, this says that $P(t)e^{-0.05t} \le P(0)$. Multiply both sides by $e^{0.05t}$, which is positive:
+    $$P(t) \le P(0)e^{0.05t}.$$
+
+    **(b)** Use the same function $g$. At $t = 10$,
+    $$g(10) = P(10)e^{-0.5} = P(0)e^{0.5} \times e^{-0.5} = P(0) = g(0).$$
+
+    So $g$ starts and ends the 10 years at the same value. In between it never increases. So for $0 \le t \le 10$,
+    $$g(0) \ge g(t) \ge g(10) = g(0).$$
+
+    Both ends are equal, so $g(t) = g(0) = P(0)$ throughout. This means that $P(t)e^{-0.05t} = P(0)$, and $P(t) = P(0)e^{0.05t}$ at every moment of the first 10 years.
+
+    A population can reach the limit only by growing at the greatest rate all the time.

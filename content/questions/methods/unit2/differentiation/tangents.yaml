@@ -569,3 +569,224 @@
     So $A'$, $B'$ and $C'$ have $x$-coordinates $-2a$, $-2b$ and $-2c$. These are different, because $a$, $b$ and $c$ are. Since $A$, $B$ and $C$ are in line, part (a) gives $a + b + c = 0$. So
     $$-2a - 2b - 2c = -2(a + b + c) = 0,$$
     and by part (a) again, $A'$, $B'$ and $C'$ are on a straight line.
+
+# ─────────────── Extra questions ───────────────
+# Rating: collects the terms in k to find a point that doesn't depend on it; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.tangents.one-point-on-every-tangent
+  title: "One Point on Every Tangent"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Equation of a tangent"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { f: 'x^2 + kx - 2k + 1', F: 'x**2 + k*x - 2*k + 1', a: 3, m: '6 + k', h: 'k + 10', e: '6x - 8', b: 'x - 2', X: 2, Y: 4 }
+    - { f: 'x^2 + kx - k', F: 'x**2 + k*x - k', a: 3, m: '6 + k', h: '2k + 9', e: '6x - 9', b: 'x - 1', X: 1, Y: -3 }
+    - { f: 'x^2 + kx + k + 2', F: 'x**2 + k*x + k + 2', a: 2, m: '4 + k', h: '3k + 6', e: '4x - 2', b: 'x + 1', X: -1, Y: -6 }
+    - { f: 'x^2 + kx - 3k - 5', F: 'x**2 + k*x - 3*k - 5', a: 1, m: '2 + k', h: '-2k - 4', e: '2x - 6', b: 'x - 3', X: 3, Y: 0 }
+  stem: |
+    For each value of the constant $k$, the tangent to the curve $y = {{f}}$ is drawn at the point where $x = {{a}}$. All of these tangents pass through one point. Find its coordinates.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{X}}, {{Y}})'] }] }
+  solution: |
+    $\dfrac{dy}{dx} = 2x + k$, so at $x = {{a}}$ the gradient is ${{m}}$. The height of the curve there is ${{h}}$. The tangent is
+    $$y = ({{m}})(x - {{a}}) + ({{h}}).$$
+
+    Expand, and keep the terms with $k$ together:
+    $$y = {{e}} + k({{b}}).$$
+
+    Changing $k$ makes no difference to the height exactly where the bracket is 0, at $x = {{X}}$. There, ${{e}} = {{Y}}$. So every tangent passes through $({{X}}, {{Y}})$.
+
+    Another way is to find the tangents for two values of $k$, such as 0 and 1, and see where they meet.
+  verify: |
+    def answers(F, a, **rest):
+        x, y, k = symbols("x y k")
+        f = sympify(F, locals={"x": x, "k": k})
+        tan = f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+        s = solve(Poly(expand(tan - y), k).all_coeffs(), [x, y], dict=True)
+        assert len(s) == 1
+        return {"a": [Tuple(s[0][x], s[0][y])]}
+
+# Rating: writes the end of the slide as a tangent through a known point, with an unknown constant; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.tangents.straight-on-to-the-ground
+  title: "A Slide That Ends in a Straight Line"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Where a tangent meets the axes"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1490, reading: 1470 }
+  variants:
+    - { H: 6, d: 4, E: 5, w: 1, K: '\frac{1}{4}', s: 16, t: 8, n: 24, h: 2 }
+    - { H: 3, d: 2, E: 4, w: 2, K: '\frac{1}{4}', s: 4, t: 4, n: 12, h: 2 }
+    - { H: 6, d: 6, E: 8, w: 2, K: '\frac{1}{10}', s: 36, t: 12, n: 60, h: '2.4' }
+    - { H: 3, d: 6, E: 8, w: 2, K: '\frac{1}{20}', s: 36, t: 12, n: 60, h: '1.2' }
+  stem: |
+    A slide starts {{H}} m above level ground. Seen from the side, with distances in meters and the ground along the $x$-axis, it follows the curve $y = {{H}} - kx^2$ from $x = 0$ to $x = {{d}}$, where $k$ is a constant. From there it carries on in a straight line, along the tangent to the curve at $x = {{d}}$, and reaches the ground at $x = {{E}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1510
+      answer: { type: numeric, key: '{{K}}' }
+    - id: b
+      prompt: How high above the ground is the point where the curve ends, in meters?
+      rating: 1420
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** At $x = {{d}}$ the height is ${{H}} - {{s}}k$. Since $\dfrac{dy}{dx} = -2kx$, the gradient there is $-{{t}}k$. So the straight part is
+    $$y = ({{H}} - {{s}}k) - {{t}}k(x - {{d}}).$$
+
+    It reaches the ground at $x = {{E}}$, so put $x = {{E}}$ and $y = 0$:
+    $${{H}} - {{s}}k - {{t}}k \times {{w}} = 0, \qquad {{n}}k = {{H}}, \qquad k = {{K}}.$$
+
+    **(b)** The height at $x = {{d}}$ is ${{H}} - {{s}} \times {{K}} = {{h}}$ m.
+  verify: |
+    def answers(H, d, E, **rest):
+        x, k = symbols("x k")
+        y = H - k*x**2
+        line = y.subs(x, d) + diff(y, x).subs(x, d)*(x - d)
+        s = solve(line.subs(x, E), k)
+        return {"a": s[0], "b": y.subs({x: d, k: s[0]})}
+
+# Rating: a general proof with a chosen variable for the distance; nearest anchor: Tier 4 proofs near 1550 to 1600.
+- id: meth.differentiation.tangents.gap-from-a-tangent
+  title: "The Gap Between a Parabola and Its Tangent"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Equation of a tangent"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1560 }
+  stem: |
+    A parabola has equation $y = px^2 + qx + r$, where $p > 0$. The tangent is drawn at the point where $x = a$.
+  parts:
+    - id: a
+      prompt: Move $h$ units horizontally away from the point of contact, to the left or to the right. Prove that the parabola is exactly $ph^2$ units above the tangent there, whichever point of the parabola was chosen.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the height of the tangent at the new position, using the gradient 2pa + q and the point of contact", points: 1, dimension: reasoning }
+          - { id: curve, description: "Finds the height of the parabola at the new position (e.g. at x = a + h, with h positive or negative)", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts and simplifies to ph²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Covers both directions, and notes that the result doesn't depend on a", points: 1, dimension: proof }
+    - id: b
+      prompt: Explain why this shows that a tangent to the parabola never meets the parabola again.
+      marks: 1
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: again, description: "Says that the gap ph² is 0 only when h = 0, which is the point of contact", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Look at the position $x = a + h$, where $h$ is positive to the right of the point of contact and negative to the left. This covers both directions, and $h^2$ is the same for both.
+
+    At $x = a$ the parabola has height $pa^2 + qa + r$ and gradient $2pa + q$. The tangent goes up by the gradient times the horizontal distance, so at $x = a + h$ its height is
+    $$pa^2 + qa + r + (2pa + q)h.$$
+
+    The height of the parabola there is
+    $$p(a + h)^2 + q(a + h) + r = pa^2 + 2pah + ph^2 + qa + qh + r.$$
+
+    Subtract the height of the tangent. The terms $pa^2$, $qa$, $r$, $2pah$ and $qh$ all cancel, which leaves $ph^2$. This is positive, so the parabola is $ph^2$ units above the tangent. The number $a$ doesn't appear, so the gap is the same whichever point was chosen.
+
+    **(b)** The parabola and the tangent meet only where the gap is 0. Since $p > 0$, $ph^2 = 0$ only when $h = 0$, and that is the point of contact.
+
+# Rating: sees that the closest point is where the tangent is parallel to the line; nearest anchor: closest approach and other setups to be seen (1600).
+- id: meth.differentiation.tangents.closest-point-to-a-line
+  title: "The Closest a Parabola Gets to a Line"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Tangents with a given gradient"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { f: 'x^2', F: 'x**2', l: '2x - 6', L: '2*x - 6', m: 2, X: 1, Y: 1, n: '-\frac{1}{2}', U: 3, V: 0, dx: 2, dy: -1, z: '\sqrt{5}', k: '\sqrt{5}' }
+    - { f: 'x^2', F: 'x**2', l: '4x - 21', L: '4*x - 21', m: 4, X: 2, Y: 4, n: '-\frac{1}{4}', U: 6, V: 3, dx: 4, dy: -1, z: '\sqrt{17}', k: '\sqrt{17}' }
+    - { f: 'x^2 + 1', F: 'x**2 + 1', l: '2x - 10', L: '2*x - 10', m: 2, X: 1, Y: 2, n: '-\frac{1}{2}', U: 5, V: 0, dx: 4, dy: -2, z: '\sqrt{20} = 2\sqrt{5}', k: '2\sqrt{5}' }
+    - { f: 'x^2', F: 'x**2', l: '-2x - 6', L: '-2*x - 6', m: -2, X: -1, Y: 1, n: '\frac{1}{2}', U: -3, V: 0, dx: -2, dy: -1, z: '\sqrt{5}', k: '\sqrt{5}' }
+  stem: |
+    The line $y = {{l}}$ doesn't meet the curve $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: Which point of the curve is closest to the line?
+      rating: 1600
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{X}}, {{Y}})'] }] }
+    - id: b
+      prompt: Find the exact shortest distance between the curve and the line.
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Imagine sliding the line toward the curve, keeping its gradient the same. The first point of the curve that it reaches is the closest one. At that moment the line just touches the curve, so it is the tangent there. So the tangent at the closest point has the same gradient as the line, ${{m}}$.
+
+    $\dfrac{dy}{dx} = 2x = {{m}}$ gives $x = {{X}}$, and the point is $P({{X}}, {{Y}})$.
+
+    **(b)** The shortest distance from $P$ to the line is along a perpendicular. Perpendicular gradients multiply to $-1$, so its gradient is ${{n}}$, and its equation is
+    $$y = {{n}}(x - ({{X}})) + {{Y}}.$$
+
+    Put this equal to ${{l}}$ and solve. The two lines meet at $({{U}}, {{V}})$.
+
+    From $P$ to this point is ${{dx}}$ across and ${{dy}}$ up, so by Pythagoras the distance is
+    $$\sqrt{({{dx}})^2 + ({{dy}})^2} = {{z}}.$$
+  verify: |
+    def answers(F, L, **rest):
+        x, u = symbols("x u", real=True)
+        f, l = sympify(F, locals={"x": x}), sympify(L, locals={"x": x})
+        # squared distance from a point of the curve to a point of the line, least over both
+        d = (x - u)**2 + (f - l.subs(x, u))**2
+        s = [v for v in solve([diff(d, x), diff(d, u)], [x, u], dict=True) if v[x].is_real]
+        best = min(s, key=lambda v: N(d.subs(v)))
+        return {"a": [Tuple(best[x], f.subs(x, best[x]))], "b": sqrt(d.subs(best))}
+
+# Rating: finds a perfect square in the error, then bounds it; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.tangents.square-roots-from-tangents
+  title: "Square Roots From Tangents"
+  skills: { primary: meth.differentiation.tangents }
+  subsection: "Where a tangent meets the axes"
+  rating: 1740
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    The curve $y = x^2 - N$, where $N \ge 1$, crosses the $x$-axis at $x = \sqrt{N}$. Start with a guess $x = a$ for $\sqrt{N}$, where $a > 0$. The tangent to the curve at $x = a$ meets the $x$-axis at $x = b$, and $b$ is used as the next guess.
+  parts:
+    - id: a
+      prompt: Prove that $b = \dfrac{a^2 + N}{2a}$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: tangent, description: "Writes the tangent at x = a, with gradient 2a", points: 1, dimension: reasoning }
+          - { id: intercept, description: "Puts y = 0 and solves for x correctly", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that if $a \ne \sqrt{N}$, then $b$ is greater than $\sqrt{N}$, even when $a$ is too small.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: error, description: "Studies the difference b − √N (or an equivalent comparison)", points: 1, dimension: proof }
+          - { id: square, description: "Writes it with a perfect square (e.g. (a − √N)² / (2a))", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that it is positive, using a > 0 and a ≠ √N", points: 1, dimension: proof }
+    - id: c
+      prompt: Suppose that $a$ is greater than $\sqrt{N}$ by less than $0.01$. Prove that $b$ is greater than $\sqrt{N}$ by less than $0.00005$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: top, description: "Bounds the square of the first error by 0.0001", points: 1, dimension: reasoning }
+          - { id: bottom, description: "Shows that 2a is more than 2, using a > √N ≥ 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Combines the two bounds to get less than 0.00005", points: 1, dimension: proof }
+  solution: |
+    **(a)** The point of contact is $(a, a^2 - N)$ and the gradient there is $2a$. The tangent is
+    $$y - (a^2 - N) = 2a(x - a).$$
+
+    Put $y = 0$ and $x = b$: $-(a^2 - N) = 2ab - 2a^2$, so $2ab = a^2 + N$. Since $a > 0$, we can divide by $2a$, and $b = \dfrac{a^2 + N}{2a}$.
+
+    **(b)** Look at how far $b$ is above $\sqrt{N}$:
+    $$b - \sqrt{N} = \frac{a^2 + N}{2a} - \sqrt{N} = \frac{a^2 - 2a\sqrt{N} + N}{2a}.$$
+
+    The top is a perfect square, because $\left(\sqrt{N}\right)^2 = N$:
+    $$b - \sqrt{N} = \frac{\left(a - \sqrt{N}\right)^2}{2a}.$$
+
+    If $a \ne \sqrt{N}$ the square is positive, whether $a$ is too large or too small. The bottom is positive too. So $b > \sqrt{N}$.
+
+    **(c)** Use the result of (b), with $0 < a - \sqrt{N} < 0.01$.
+
+    - The top is less than $0.01^2 = 0.0001$.
+    - $a > \sqrt{N}$ and $N \ge 1$, so $a > 1$. The bottom, $2a$, is more than 2.
+
+    So
+    $$0 < b - \sqrt{N} < \frac{0.0001}{2} = 0.00005.$$
+
+    One step takes an error in the second decimal place to an error in the fifth. This is why a few tangents are enough to find a square root very accurately.
