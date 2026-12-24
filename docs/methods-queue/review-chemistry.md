@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 12:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -24,6 +24,10 @@ Claim: 2026-12-24 12:40
 | `chem.materials.hydrocarbon-reactions` | 2026-12-24 11:43 | 16 and the tutorial | 0 |
 | `chem.reactions.equations` | 2026-12-24 11:43 | 19 and the tutorial | 1: `a-precipitate-forms` rated 1440 for the tutorial's Example 3 with other substances, now 1390 (Tier 2) |
 | `chem.reactions.enthalpy` | 2026-12-24 11:43 | 16 and the tutorial | 1: `heat-for-a-given-amount` rated 1400 for the tutorial's Example 3 with other values, now 1390 (Tier 2) |
+| `chem.reactions.fuels` | 2026-12-24 12:42 | 13 and the tutorial | 2: the rubric of `spirit-burner` gave no point for ethanol that evaporates without burning, a valid second reason; the tutorial said the nitrogen in oxides of nitrogen never comes from the fuel, but it also says that coal contains some |
+| `chem.reactions.mole` | 2026-12-24 12:42 | 17 and the tutorial | 4: `atoms-in-a-mass` (1410, now 1380) and `ethanoate-ions` (1450, now 1390) are the tutorial's Example 3 with other salts, and `atoms-in-a-tiny-piece` (1410, now 1370) is two routine steps, so all three are now Tier 2; the tutorial didn't say that the metal is last in an organic salt, though two questions need one |
+| `chem.reactions.mass-stoichiometry` | 2026-12-24 12:42 | 40 and the tutorial | 5: `three-used-twice` said that 28.0 + 6.0 = 34.1; the rubric of `best-antacid-tablet` gave 9.62 × 10⁻³ mol for 9.61 × 10⁻³; the key of `magnesium-and-the-other-gas` was wrong in its 5th figure (28.9207, now 28.9157), which changed no marking; the title of `product-of-a-decomposition` said four compounds, but a student sees one; the tutorial didn't say that the metal is last in an organic salt, though three questions need one |
+| Properties and structure of atoms: section quiz | 2026-12-24 12:42 | 16 | 0 |
 
 ## Needs the Owner
 
@@ -39,3 +43,6 @@ Claim: 2026-12-24 12:40
 - `chem.materials.hydrocarbon-reactions` (`four-bottles-of-c4h8`): the rubric also accepts a ring of 3 carbon atoms with a methyl group for S, which stays orange with bromine water. Such small rings do react slowly with bromine. Decide whether to accept only the ring of 4.
 - `chem.materials.naming-hydrocarbons`: the tutorial's definition of an alkene still covers rings such as cyclohexene, which don't fit CₙH₂ₙ. Decide whether to limit it to chains, as for alkanes.
 - The 4 skills from naming hydrocarbons to energy changes, logged on 2026-12-24, were checked in under 10 minutes by the clock, CI included. Short answers for the questions, with written ones in outline and some equations balanced by hand without notes, were written down before the solutions were opened, and facts were checked from memory. The same decision as above covers them.
+- `chem.reactions.mole`: with three questions now at Tier 2, only `a-mole-of-oxygen` and `cheapest-magnesium` are left at Tier 3. Decide whether to add more there.
+- Properties and structure of atoms section quiz (`never-na-two-plus`, 1460): rests on the same idea as the practice question `highest-second-ionization` in `chem.atoms.periodic-trends`, that the second electron of sodium comes from an inner shell. Decide whether that is different enough for a quiz.
+- The 4 items from fuels to the atoms section quiz, logged on 2026-12-24, were checked in the same way: calculated answers from the stems for every variant, most with a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
