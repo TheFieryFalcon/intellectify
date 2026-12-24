@@ -2477,3 +2477,225 @@
         while left > above(L):
             left, n = left/2, n + 1
         return {"a": cut, "b": n}
+
+# Rating: finds one area, adds the given one, then an inverse normal; nearest anchor: Specialist questions near 1390.
+- id: meth.continuous.normal-probabilities.area-that-starts-at-a-value
+  title: "An Area That Starts Partway Along"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1390
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1380 }
+  variants:
+    - { m: 50, s: 8, a: 46, p: '0.4', q: '0.3085', t: '0.7085', k: '54.392938762', r: '54.39' }
+    - { m: 120, s: 15, a: 130, p: '0.2', q: '0.7475', t: '0.9475', k: '144.317277834', r: '144.32' }
+    - { m: '6.5', s: '1.2', a: 5, p: '0.6', q: '0.1056', t: '0.7056', k: '7.148864241', r: '7.15' }
+    - { m: 300, s: 25, a: 280, p: '0.35', q: '0.2119', t: '0.5619', k: '303.891875037', r: '303.89' }
+  stem: |
+    $X$ is normally distributed with mean ${{m}}$ and standard deviation ${{s}}$. Find the value of $k$ for which
+    $$P({{a}} < X < k) = {{p}}.$$
+  parts:
+    - id: a
+      prompt: "$k =$"
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The inverse normal command needs the *whole* area to the left of $k$. This is the area to the left of {{a}} and the area from {{a}} to $k$ together.
+
+    First, $P(X < {{a}}) \approx {{q}}$. So
+    $$P(X < k) \approx {{q}} + {{p}} = {{t}}.$$
+
+    The inverse normal command, with an unrounded area, gives $k \approx {{r}}$.
+  verify: |
+    def answers(m, s, a, p, **rest):
+        m, s, a, p = (Rational(str(z)) for z in (m, s, a, p))
+        left = (1 + erf((a - m)/(s*sqrt(2))))/2
+        return {"a": N(m + s*sqrt(2)*erfinv(N(2*(left + p) - 1, 30)), 15)}
+
+# Rating: one conditional probability run backward to the condition itself; nearest anchor: Specialist questions near 1470.
+- id: meth.continuous.normal-probabilities.where-was-the-cut-off
+  title: "Finding the Score Needed for an Interview"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1470, reading: 1460 }
+  variants:
+    - { m: 60, s: 12, b: 80, R: 25, r: '0.25', q: '0.0478', t: '0.1912', t4: '0.191161409091', l: '0.8088', k: '70.483493144', kr: '70.48' }
+    - { m: 500, s: 100, b: 700, R: 20, r: '0.2', q: '0.0228', t: '0.1138', t4: '0.113750659741', l: '0.8862', k: '620.682040001', kr: '620.68' }
+    - { m: 25, s: 4, b: 30, R: 40, r: '0.4', q: '0.1056', t: '0.2641', t4: '0.264124434167', l: '0.7359', k: '27.522725568', kr: '27.52' }
+    - { m: 170, s: 8, b: 185, R: 10, r: '0.1', q: '0.0304', t: '0.3040', t4: '0.303963617653', l: '0.6960', k: '174.104275457', kr: '174.10' }
+  stem: |
+    A very large number of people take a test for a job. The scores are normally distributed with mean {{m}} and standard deviation {{s}}. Everyone with a score above a certain number $c$ gets an interview. The company doesn't say what $c$ is. But it does say that {{R}}% of the people *who got an interview* had a score above {{b}}.
+  parts:
+    - id: a
+      prompt: |
+        What proportion of all the people got an interview?
+      rating: 1460
+      answer: { type: numeric, key: '{{t4}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $c$, correct to 2 decimal places. $c =$
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $X$ be the score of a person chosen at random. We are told that $P(X > {{b}} \mid X > c) = {{r}}$. Some of the people interviewed scored {{b}} or less, so $c$ is less than {{b}}. A score above {{b}} is then automatically above $c$, and
+    $$\frac{P(X > {{b}})}{P(X > c)} = {{r}}, \qquad P(X > c) = \frac{P(X > {{b}})}{ {{r}} } \approx \frac{ {{q}} }{ {{r}} }.$$
+    With the unrounded value of $P(X > {{b}})$, this is about ${{t}}$.
+
+    **(b)** The area to the left of $c$ is about $1 - {{t}} = {{l}}$. The inverse normal command gives $c \approx {{kr}}$.
+  verify: |
+    def answers(m, s, b, r, **rest):
+        r = Rational(str(r))
+        above = N(erfc((b - m)/(s*sqrt(Integer(2))))/2/r, 30)
+        return {"a": N(above, 15), "b": N(m + s*sqrt(2)*erfinv(1 - 2*above), 15)}
+
+# Rating: a weighted total of two normal areas, then solved backward with no inverse command that does it in one step; nearest anchor: Specialist questions near 1550.
+- id: meth.continuous.normal-probabilities.door-for-a-mixed-crowd
+  title: "How High Should the Doorway Be?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1550, reading: 1530 }
+  variants:
+    - { w: 50, u: '0.5', v: '0.5', m: 165, s: '6.5', M: 178, S: 7, c: 190, P: 1, p: '0.01', k: '0.021649063', r: '0.0216', h: '192.378072500', hr: '192.38', x: '0.0001', y: '0.0432' }
+    - { w: 40, u: '0.4', v: '0.6', m: 164, s: '6', M: 177, S: '7.5', c: 185, P: 2, p: '0.02', k: '0.085929767', r: '0.0859', h: '190.754636957', hr: '190.75', x: '0.0002', y: '0.1431' }
+    - { w: 60, u: '0.6', v: '0.4', m: 166, s: '6.5', M: 179, S: '6.5', c: 188, P: 1, p: '0.01', k: '0.033447855', r: '0.0334', h: '191.745999320', hr: '191.75', x: '0.0004', y: '0.0831' }
+    - { w: 30, u: '0.3', v: '0.7', m: 163, s: '6', M: 176, S: 7, c: 186, P: 5, p: '0.05', k: '0.053613571', r: '0.0536', h: '186.257803272', hr: '186.26', x: '0.0001', y: '0.0766' }
+  stem: |
+    Of the adults who visit a castle, {{w}}% are women. The women's heights are normally distributed with mean {{m}} cm and standard deviation ${{s}}$ cm. The men's heights are normally distributed with mean {{M}} cm and standard deviation ${{S}}$ cm. A visitor who is taller than a doorway has to bend down to go through it.
+  parts:
+    - id: a
+      prompt: |
+        One doorway is {{c}} cm high. Find the probability that an adult visitor chosen at random has to bend down.
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        The owners want a new doorway for which only {{P}}% of all the adult visitors have to bend down. How high should it be, in centimeters, correct to 2 decimal places?
+      rating: 1560
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** Let $W$ be a woman's height and $M$ a man's height. Then $P(W > {{c}}) \approx {{x}}$ and $P(M > {{c}}) \approx {{y}}$. Weight each by the proportion of visitors:
+    $${{u}} \times {{x}} + {{v}} \times {{y}} \approx {{r}}.$$
+
+    **(b)** The heights of *all* the visitors together aren't normally distributed, so one inverse normal command isn't enough. Write the condition for a height of $h$ cm instead:
+    $${{u}} \times P(W > h) + {{v}} \times P(M > h) = {{p}}.$$
+
+    The left side falls as $h$ increases, so there is only one solution. Solve it on a calculator with `solve`, or draw the graph of the left side and see where it reaches the height ${{p}}$. The doorway should be about ${{hr}}$ cm high.
+  verify: |
+    def answers(u, v, m, s, M, S, c, p, **rest):
+        u, v, s, S, p = (Rational(str(z)) for z in (u, v, s, S, p))
+        def above(h):
+            return N(u*erfc((h - m)/(s*sqrt(Integer(2))))/2 + v*erfc((h - M)/(S*sqrt(Integer(2))))/2, 30)
+        lo, hi = Float(150, 30), Float(230, 30)
+        for _ in range(90):
+            mid = (lo + hi)/2
+            if above(mid) > p:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": N(above(Integer(c)), 15), "b": N(lo, 15)}
+
+# Rating: a chance for one item feeds an "at least" count that has to be run up to a target; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.normal-probabilities.enough-parts-that-fit
+  title: "Making Enough Parts That Fit"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.binomial-problems] }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1550, reading: 1520, synthesis: 1550 }
+  variants:
+    - { m: 300, s: '1.5', lo: '298', hi: '302', g: 20, c: '0.95', p: '0.817577561', r: '0.8176', e: '24.46', b: 28, n: 29, x: '0.9446', y: '0.9722' }
+    - { m: 150, s: '0.8', lo: '149', hi: '151', g: 12, c: '0.95', p: '0.788700453', r: '0.7887', e: '15.21', b: 18, n: 19, x: '0.9336', y: '0.9683' }
+    - { m: 80, s: '0.6', lo: '79.2', hi: '80.8', g: 30, c: '0.99', p: '0.817577561', r: '0.8176', e: '36.69', b: 43, n: 44, x: '0.9826', y: '0.9911' }
+    - { m: 200, s: '1.2', lo: '198.5', hi: '201.5', g: 15, c: '0.9', p: '0.788700453', r: '0.7887', e: '19.02', b: 21, n: 22, x: '0.8638', y: '0.9259' }
+  stem: |
+    A workshop makes rods for a machine. The lengths of the rods are normally distributed with mean {{m}} mm and standard deviation ${{s}}$ mm, and they are independent. A rod fits if its length is between ${{lo}}$ mm and ${{hi}}$ mm. The machine needs {{g}} rods that fit.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a rod fits.
+      rating: 1300
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        All the rods have to be made in one batch, before any of them is measured. What is the least number that the workshop should make, for a probability of at least ${{c}}$ that {{g}} or more of them fit?
+      rating: 1560
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Let $L$ be the length of a rod in millimeters. Then $P({{lo}} < L < {{hi}}) \approx {{r}}$.
+
+    **(b)** Suppose that $n$ rods are made, and let $Y$ be the number that fit. Then $Y \sim \text{Bin}(n, p)$, with $p$ from part (a), kept unrounded. We need the smallest $n$ with $P(Y \ge {{g}}) \ge {{c}}$.
+
+    Making ${{g}} \div {{r}} \approx {{e}}$ rods would give {{g}} that fit *on average*, but then there would often be too few. So try larger numbers with the binomial CDF:
+
+    - for $n = {{b}}$, $P(Y \ge {{g}}) \approx {{x}}$;
+    - for $n = {{n}}$, $P(Y \ge {{g}}) \approx {{y}}$.
+
+    Making more rods always increases this probability. So the workshop should make at least {{n}} rods.
+  verify: |
+    def answers(m, s, lo, hi, g, c, **rest):
+        s, lo, hi, c = (Rational(str(z)) for z in (s, lo, hi, c))
+        cdf = lambda x: (1 + erf((x - m)/(s*sqrt(Integer(2)))))/2
+        p = N(cdf(hi) - cdf(lo), 30)
+        n = g
+        while sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(g)) > 1 - c:
+            n += 1
+        return {"a": N(p, 15), "b": n}
+
+# Rating: an equation between two areas with the unknown mean in both, which has to be set up and solved by technology; nearest anchor: Specialist questions near 1570.
+- id: meth.continuous.normal-probabilities.twice-as-many-over-one-line
+  title: "The Mean From a Ratio of Two Counts"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  variants:
+    - { s: '4', a: 20, b: 25, R: '3 times', r: 3, k: '22.082693523', kr: '22.08', j: '0.698702840', jr: '0.6987' }
+    - { s: '10', a: 60, b: 70, R: 'twice', r: 2, k: '66.862755247', kr: '66.86', j: '0.753730310', jr: '0.7537' }
+    - { s: '6', a: 40, b: 50, R: '5 times', r: 5, k: '43.677800644', kr: '43.68', j: '0.730050845', jr: '0.7301' }
+    - { s: '1.5', a: 8, b: 9, R: 'twice', r: 2, k: '7.968240971', kr: '7.97', j: '0.491553951', jr: '0.4916' }
+  stem: |
+    The lengths of the fish in a lake are normally distributed with a standard deviation of ${{s}}$ cm. The mean isn't known. A large random sample shows that there are {{R}} as many fish longer than {{a}} cm as there are fish longer than {{b}} cm.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the mean length in centimeters, correct to 2 decimal places.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Estimate the proportion of the fish that are longer than {{a}} cm.
+      rating: 1500
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the length of a fish and $\mu$ the mean, in centimeters. The information says that
+    $$P(X > {{a}}) = {{r}} \times P(X > {{b}}).$$
+
+    Neither probability is known, so the inverse normal command can't be used. But both depend only on $\mu$. In terms of the standard normal variable $Z$,
+    $$P\left(Z > \frac{ {{a}} - \mu}{ {{s}} }\right) = {{r}} \times P\left(Z > \frac{ {{b}} - \mu}{ {{s}} }\right).$$
+
+    Solve this for $\mu$ on a calculator, for example by drawing both sides as graphs and finding where they meet. The only solution is $\mu \approx {{kr}}$.
+
+    It makes sense that there is only one. If the mean were far above both lengths, nearly all the fish would be longer than both, and the counts would be almost equal. As the mean falls, the greater length gets rare much faster than the other, so the ratio keeps growing. It passes {{r}} once.
+
+    **(b)** With this mean, $P(X > {{a}}) \approx {{jr}}$.
+  verify: |
+    def answers(s, a, b, r, **rest):
+        s = Rational(str(s))
+        above = lambda x, m: N(erfc((x - m)/(s*sqrt(Integer(2))))/2, 30)
+        lo, hi = N(a - 4*s, 30), N(b + 4*s, 30)
+        grid = [lo + (hi - lo)*i/60 for i in range(61)]
+        signs = [above(a, m) > r*above(b, m) for m in grid]
+        change = [i for i in range(60) if signs[i] != signs[i + 1]]
+        assert len(change) == 1
+        lo, hi = grid[change[0]], grid[change[0] + 1]
+        for _ in range(80):
+            mid = (lo + hi)/2
+            if (above(a, mid) > r*above(b, mid)) == signs[change[0]]:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": N(lo, 15), "b": N(above(a, lo), 15)}

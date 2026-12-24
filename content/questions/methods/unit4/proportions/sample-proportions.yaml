@@ -1523,3 +1523,279 @@
             return Phi((Rational(55, 100) - p)/s) - Phi((Rational(45, 100) - p)/s)
         north, south = between(Rational(2, 5)), between(Rational(3, 5))
         return {"a": N(between(Rational(1, 2)), 15), "b": N((north + south)/2, 15)}
+
+# Rating: compares two results with standard scores, because the sample sizes differ; nearest anchor: Specialist questions near 1440.
+- id: meth.proportions.sample-proportions.which-result-is-stranger
+  title: "Which Hospital Has the Stranger Result?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440, reading: 1410 }
+  variants:
+    - { P: 20, p: '0.2', q: '0.8', m: 64, x: 28, n: 1600, y: '22.5', s: '0.05', t: '0.01', d: '0.08', e: '0.025', a: '1.6', b: '2.5' }
+    - { P: 50, p: '0.5', q: '0.5', m: 100, x: 58, n: 2500, y: '52.4', s: '0.05', t: '0.01', d: '0.08', e: '0.024', a: '1.6', b: '2.4' }
+    - { P: 10, p: '0.1', q: '0.9', m: 100, x: 15, n: 900, y: '12.4', s: '0.03', t: '0.01', d: '0.05', e: '0.024', a: '\frac{5}{3}', b: '2.4' }
+    - { P: 36, p: '0.36', q: '0.64', m: 144, x: 43, n: 576, y: '40.5', s: '0.04', t: '0.02', d: '0.07', e: '0.045', a: '1.75', b: '2.25' }
+  stem: |
+    In a whole country, {{P}}% of patients wait more than a month for a certain operation. Two hospitals look at their own records.
+
+    | Hospital | Patients | Waited more than a month |
+    |---|---|---|
+    | A | {{m}} | about {{x}}% |
+    | B | {{n}} | about ${{y}}$% |
+
+    Suppose that each hospital's patients are like a random sample from the whole country, so that $\hat{p}$ is approximately normal. Use the percentages exactly as they are in the table.
+  parts:
+    - id: a
+      prompt: |
+        How many standard deviations above the mean is Hospital A's sample proportion?
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How many standard deviations above the mean is Hospital B's sample proportion?
+      rating: 1390
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        {{who}} says, "Hospital A is further from {{P}}%, so its result is harder to explain by chance." Is this right? Explain.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: no, description: "Says that it is wrong, because Hospital B's result is more standard deviations from the mean, so it is less likely to happen by chance", points: 1, dimension: reasoning }
+          - { id: size, description: "Explains that the larger sample has a smaller standard deviation, so the same or a smaller difference in percentage means more", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    The mean of $\hat{p}$ is ${{p}}$ for both hospitals.
+
+    **(a)** For Hospital A, the standard deviation is $\sqrt{\dfrac{ {{p}} \times {{q}} }{ {{m}} }} = {{s}}$. Its sample proportion is ${{d}}$ above the mean, which is ${{d}} \div {{s}} = {{a}}$ standard deviations.
+
+    **(b)** For Hospital B, the standard deviation is $\sqrt{\dfrac{ {{p}} \times {{q}} }{ {{n}} }} = {{t}}$. Its sample proportion is only ${{e}}$ above the mean, but this is ${{e}} \div {{t}} = {{b}}$ standard deviations.
+
+    **(c)** No. A result has to be judged against the spread for its own sample size. Hospital A has few patients, so its proportion can easily be this far from {{P}}% by chance. Hospital B has many, so its proportion should be very close to {{P}}%, and even a small difference is unusual. Hospital B's result is harder to explain by chance.
+  verify: |
+    def answers(p, m, x, n, y, **rest):
+        p = Rational(str(p))
+        score = lambda size, pc: (Rational(str(pc))/100 - p)/sqrt(p*(1 - p)/size)
+        return {"a": score(m, x), "b": score(n, y)}
+
+# Rating: writes one variable as a linear change of another and carries the mean, spread and a probability across; nearest anchor: Specialist questions near 1480.
+- id: meth.proportions.sample-proportions.a-lead-moves-twice-as-much
+  title: "Why a Lead Jumps Around So Much"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.linear-changes] }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1470, synthesis: 1470 }
+  variants:
+    - { P: 52, Q: 48, p: '0.52', q: '0.48', n: 1000, m: '0.04', s: '0.0315974683', sr: '0.0316', t: '0.0158', g: '0.08', G: '0.54', k: '0.1027701091', r: '0.1028' }
+    - { P: 54, Q: 46, p: '0.54', q: '0.46', n: 800, m: '0.08', s: '0.0352420204', sr: '0.0352', t: '0.0176', g: '0.16', G: '0.58', k: '0.0116032632', r: '0.0116' }
+    - { P: 55, Q: 45, p: '0.55', q: '0.45', n: 600, m: '0.1', s: '0.0406201920', sr: '0.0406', t: '0.0203', g: '0.2', G: '0.6', k: '0.0069115119', r: '0.0069' }
+    - { P: 53, Q: 47, p: '0.53', q: '0.47', n: 900, m: '0.06', s: '0.0332732792', sr: '0.0333', t: '0.0166', g: '0.12', G: '0.56', k: '0.0356745768', r: '0.0357' }
+  stem: |
+    There are only two candidates in an election. {{P}}% of all the voters support $A$, and the other {{Q}}% support $B$. A newspaper asks a random sample of {{n}} voters. Let $\hat{p}$ be the proportion of the sample who support $A$.
+
+    The newspaper reports the *lead*, $L$. This is the proportion of the sample who support $A$ minus the proportion who support $B$.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $L$.
+      rating: 1420
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the standard deviation of $L$, correct to 4 decimal places.
+      rating: 1470
+      answer: { type: numeric, key: '{{s}}', places: 4 }
+    - id: c
+      prompt: |
+        Use a normal approximation to find the probability that the reported lead is more than *twice* the true lead.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The proportion of the sample who support $B$ is $1 - \hat{p}$. So
+    $$L = \hat{p} - (1 - \hat{p}) = 2\hat{p} - 1,$$
+    which is a linear change of $\hat{p}$.
+
+    **(a)** The mean of $\hat{p}$ is ${{p}}$, so the mean of $L$ is $2 \times {{p}} - 1 = {{m}}$. This is the true lead.
+
+    **(b)** The standard deviation of $\hat{p}$ is $\sqrt{\dfrac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{t}}$. Multiplying by 2 doubles the spread, and taking away 1 doesn't change it. So the standard deviation of $L$ is about ${{sr}}$.
+
+    **(c)** Twice the true lead is ${{g}}$. $L > {{g}}$ means that $2\hat{p} - 1 > {{g}}$, so $\hat{p} > {{G}}$. With mean ${{p}}$ and the standard deviation of $\hat{p}$ from part (b), kept unrounded, the probability is about ${{r}}$.
+
+    Every voter who moves from $B$ to $A$ changes the lead twice: once for $A$ and once for $B$. So a lead always jumps around twice as much as the percentage for one candidate.
+  verify: |
+    def answers(p, n, **rest):
+        p = Rational(str(p))
+        mean = p - (1 - p)
+        sd = sqrt(4*p*(1 - p)/n)
+        z = (2*mean - mean)/sd
+        return {"a": mean, "b": N(sd, 15), "c": N(erfc(z/sqrt(2))/2, 15)}
+
+# Rating: two tail areas give two equations in the mean and spread, then the spread gives the sample size; nearest anchor: an angle found from an auxiliary fact (1550).
+- id: meth.proportions.sample-proportions.two-tails-give-both
+  title: "The Population and the Sample Size From Two Tails"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Probabilities for p̂"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1540, synthesis: 1540 }
+  variants:
+    - { a: '0.36', A: 10, b: '0.44', B: 20, z: '-1.2816', w: '0.8416', B1: '0.8', g: '0.08', W: '2.1232', sr: '0.03768', m: '0.4082881682', mr: '0.4083', n: '170.164028', nr: 170 }
+    - { a: '0.55', A: 5, b: '0.65', B: 25, z: '-1.6449', w: '0.6745', B1: '0.75', g: '0.1', W: '2.3193', sr: '0.04312', m: '0.6209189352', mr: '0.6209', n: '126.618480', nr: 127 }
+    - { a: '0.22', A: 15, b: '0.28', B: 10, z: '-1.0364', w: '1.2816', B1: '0.9', g: '0.06', W: '2.3180', sr: '0.02588', m: '0.2468276130', mr: '0.2468', n: '277.464137', nr: 277 }
+    - { a: '0.68', A: 20, b: '0.76', B: 5, z: '-0.8416', w: '1.6449', B1: '0.95', g: '0.08', W: '2.4865', sr: '0.03217', m: '0.7070783750', mr: '0.7071', n: '200.081604', nr: 200 }
+  stem: |
+    A computer takes many thousands of random samples, all of the same size, from one large population. It finds the sample proportion $\hat{p}$ for each one. {{A}}% of the values of $\hat{p}$ are less than ${{a}}$, and {{B}}% are more than ${{b}}$. Use a normal approximation.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the population proportion $p$, correct to 4 decimal places.
+      rating: 1500
+      answer: { type: numeric, key: '{{m}}', places: 4 }
+    - id: b
+      prompt: |
+        Estimate the size of each sample, to the nearest whole number.
+      rating: 1550
+      answer: { type: numeric, key: '{{n}}', places: 0 }
+  solution: |
+    **(a)** The mean of $\hat{p}$ is $p$. Let its standard deviation be $\sigma$. The inverse normal command gives the standard scores of the two values: ${{z}}$ for ${{a}}$, and ${{w}}$ for ${{b}}$ (which has an area of ${{B1}}$ to its left). So
+    $$p {{z}}\sigma = {{a}} \qquad \text{and} \qquad p + {{w}}\sigma = {{b}}.$$
+
+    Subtract the first from the second: ${{W}}\sigma = {{g}}$, so $\sigma \approx {{sr}}$. Then $p = {{b}} - {{w}}\sigma \approx {{mr}}$.
+
+    **(b)** The standard deviation also depends on the sample size:
+    $$\sigma^2 = \frac{p(1 - p)}{n}, \qquad n = \frac{p(1 - p)}{\sigma^2} \approx {{nr}}.$$
+
+    Use the unrounded values of $p$ and $\sigma$ here.
+  verify: |
+    def answers(a, A, b, B, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        z = lambda area: sqrt(2)*erfinv(2*area - 1)
+        p, s = symbols("p s")
+        lo, hi = N(z(Rational(A, 100)), 30), N(z(1 - Rational(B, 100)), 30)
+        r = solve([p + lo*s - a, p + hi*s - b], [p, s])
+        return {"a": N(r[p], 15), "b": N(r[p]*(1 - r[p])/r[s]**2, 15)}
+
+# Rating: a two-stage probability, run backward from a sample, then the spread of a changed variable compared with the usual one; nearest anchor: Specialist questions near 1640.
+- id: meth.proportions.sample-proportions.a-coin-that-keeps-secrets
+  title: "A Coin That Keeps Everyone's Secret"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.linear-changes] }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, reading: 1600, synthesis: 1630 }
+  variants:
+    - { n: 400, x: 248, h: '0.62', e: '0.24', p: '0.2', r: '6', k: '\sqrt{6}' }
+    - { n: 500, x: 320, h: '0.64', e: '0.28', p: '0.25', r: '5', k: '\sqrt{5}' }
+    - { n: 300, x: 171, h: '0.57', e: '0.14', p: '0.1', r: '11', k: '\sqrt{11}' }
+    - { n: 600, x: 438, h: '0.73', e: '0.46', p: '0.5', r: '3', k: '\sqrt{3}' }
+  stem: |
+    A researcher wants to know what proportion $p$ of a large population has ever stolen something from a store. People may not want to admit it. So each person in a random sample of $n$ people tosses a fair coin in secret.
+
+    - If it lands heads, the person says "yes", whatever the truth is.
+    - If it lands tails, the person answers truthfully.
+
+    Nobody can tell why a person said "yes", so suppose that everyone follows the rules. Let $\hat{y}$ be the proportion of the sample who say "yes".
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a person in the sample says "yes", in terms of $p$.
+      rating: 1500
+      answer: { type: expression, key: '\frac{1 + p}{2}', vars: { p: { domain: [0.05, 0.95] } } }
+    - id: b
+      prompt: |
+        In a sample of {{n}} people, {{x}} say "yes". Estimate $p$.
+      rating: 1530
+      answer: { type: numeric, key: '{{e}}' }
+    - id: c
+      prompt: |
+        The researcher's estimate of $p$ is a linear change of $\hat{y}$. Suppose that really $p = {{p}}$. The standard deviation of this estimate is $k$ times the standard deviation of an ordinary sample proportion, from $n$ people who all answer truthfully without a coin. Find the exact value of $k$.
+      rating: 1640
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** A person says "yes" after heads, with probability $\dfrac{1}{2}$. After tails, also with probability $\dfrac{1}{2}$, a person says "yes" if it is true, with probability $p$. So
+    $$P(\text{yes}) = \frac{1}{2} + \frac{1}{2}p = \frac{1 + p}{2}.$$
+
+    **(b)** The sample gives $\hat{y} = \dfrac{ {{x}} }{ {{n}} } = {{h}}$ as an estimate of $\dfrac{1 + p}{2}$. So $1 + p \approx 2 \times {{h}}$, and the estimate of $p$ is $2 \times {{h}} - 1 = {{e}}$.
+
+    **(c)** The estimate is $2\hat{y} - 1$, so its standard deviation is twice that of $\hat{y}$. The probability of a "yes" is $\dfrac{1 + p}{2}$, and of a "no" it is $\dfrac{1 - p}{2}$. So the variance of the estimate is
+    $$4 \times \frac{\frac{1 + p}{2} \times \frac{1 - p}{2} }{n} = \frac{(1 + p)(1 - p)}{n}.$$
+
+    For an ordinary sample proportion the variance is $\dfrac{p(1 - p)}{n}$. Divide the first by the second. Both $n$ and $1 - p$ cancel:
+    $$k^2 = \frac{1 + p}{p} = \frac{1 + {{p}} }{ {{p}} } = {{r}}, \qquad k = {{k}}.$$
+
+    Keeping the secret has a price: the estimate is less precise, so more people must be asked.
+  verify: |
+    def answers(n, x, p, **rest):
+        t, m = symbols("p m", positive=True)
+        yes = Rational(1, 2)*1 + Rational(1, 2)*t
+        guess = solve(yes - Rational(x, n), t)[0]
+        # the estimate a*y + b that undoes "yes" as a function of p
+        a = 1/diff(yes, t)
+        ratio = (a**2*yes*(1 - yes)/m)/(t*(1 - t)/m)
+        return {"a": yes, "b": guess, "c": sqrt(simplify(ratio.subs(t, Rational(str(p)))))}
+
+# Rating: one idea, splitting an average by the first answer, for a rule that isn't an ordinary sample; nearest anchor: Specialist questions near 1620.
+- id: meth.proportions.sample-proportions.stopping-at-a-good-answer
+  title: "Stopping as Soon as the Answer Is Yes"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1690 }
+  stem: |
+    A company says that it will ask $n$ people, chosen at random one after another from a large population, whether they like its new soap, where $n \ge 2$. A proportion $p$ of the population likes it, with $0 < p < 1$. But the company cheats.
+
+    - If the *first* person says yes, the company stops, and reports that 100% of the people it asked like the soap.
+    - If the first person says no, the company asks all $n$ people, and reports the proportion of the $n$ who said yes.
+
+    Let $R$ be the proportion that the company reports.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $n = 5$ and $p = 0.5$. Find the mean of $R$.
+      rating: 1600
+      answer: { type: numeric, key: '0.7' }
+    - id: b
+      prompt: |
+        An honest sample proportion has mean $p$. Prove that the mean of $R$ is always more than $p$, whatever $n$ and $p$ are.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: split, description: "Splits into the two cases for the first person, with probabilities p and 1 − p", points: 1, dimension: proof }
+          - { id: second, description: "Finds the mean of the reported proportion when the first person says no: (n − 1)p/n, because only the other n − 1 people can say yes", points: 1, dimension: reasoning }
+          - { id: total, description: "Combines the cases into a correct expression for the mean of R", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that this is more than p, because the extra part is positive for 0 < p < 1 and n ≥ 2", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Asking more people doesn't fix this. As $n$ increases without limit, what does the mean of $R$ approach? Give your answer in terms of $p$.
+      rating: 1660
+      answer: { type: expression, key: '2p - p^2', vars: { p: { domain: [0.05, 0.95] } } }
+  solution: |
+    **(a)** With probability $0.5$ the first person says yes, and $R = 1$.
+
+    With probability $0.5$ the first person says no. Then the other 4 people are asked. On average $4 \times 0.5 = 2$ of them say yes, so the mean of the reported proportion is $\dfrac{2}{5} = 0.4$. Together,
+    $$E(R) = 0.5 \times 1 + 0.5 \times 0.4 = 0.7.$$
+
+    **(b)** In general, the first person says yes with probability $p$, and then $R = 1$. The first person says no with probability $1 - p$. Then the number of yeses among the other $n - 1$ people is binomial with mean $(n - 1)p$. So the mean of the reported proportion in this case is $\dfrac{(n - 1)p}{n}$. Together,
+    $$E(R) = p \times 1 + (1 - p) \times \frac{(n - 1)p}{n} = p + \frac{(n - 1)p(1 - p)}{n}.$$
+
+    Since $n \ge 2$ and $0 < p < 1$, all of $n - 1$, $p$ and $1 - p$ are positive. So the second part is positive, and $E(R) > p$.
+
+    **(c)** As $n$ increases, $\dfrac{n - 1}{n} = 1 - \dfrac{1}{n}$ approaches 1. So the mean of $R$ approaches
+    $$p + p(1 - p) = 2p - p^2.$$
+
+    For $p = 0.5$ this is $0.75$. A large sample doesn't help if the company chooses when to stop by looking at the answers.
+  verify: |
+    def answers():
+        p = symbols("p", positive=True)
+        n, k = symbols("n k", positive=True)
+        def mean(size):
+            total = p
+            for x in range(size):
+                total += (1 - p)*binomial(size - 1, x)*p**x*(1 - p)**(size - 1 - x)*Rational(x, size)
+            return expand(simplify(total))
+        for size in (2, 3, 6):
+            assert expand(mean(size) - (p + (size - 1)*p*(1 - p)/Integer(size))) == 0
+        return {"a": mean(5).subs(p, Rational(1, 2)), "c": limit(p + (n - 1)*p*(1 - p)/n, n, oo)}

@@ -2623,3 +2623,282 @@
             else:
                 hi = mid
         return {"a": N(L.subs(x, Rational(1, n)), 20), "b": N(lo, 25)}
+
+# Rating: corrects the count and recalculates, then sees that the width changes too; nearest anchor: Specialist questions near 1410.
+- id: meth.proportions.confidence-intervals.answers-recorded-wrongly
+  title: "Correcting Some Answers That Were Recorded Wrongly"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { n: 400, x: 192, m: 12, y: 180, h: '0.45', g: '0.55', H: '0.48', s: '0.03', k: '0.401246511455', K: '0.498753488545', L: '0.4012', U: '0.4988', L0: '0.4310', U0: '0.5290', cmp: 'a little narrower', w0: '0.0979', w1: '0.0975' }
+    - { n: 600, x: 270, m: 30, y: 240, h: '0.4', g: '0.6', H: '0.45', s: '0.05', k: '0.360800720309', K: '0.439199279691', L: '0.3608', U: '0.4392', L0: '0.4102', U0: '0.4898', cmp: 'a little narrower', w0: '0.0796', w1: '0.0784' }
+    - { n: 250, x: 140, m: 15, y: 125, h: '0.5', g: '0.5', H: '0.56', s: '0.06', k: '0.438020496770', K: '0.561979503230', L: '0.4380', U: '0.5620', L0: '0.4985', U0: '0.6215', cmp: 'a little wider', w0: '0.1231', w1: '0.1240' }
+    - { n: 800, x: 360, m: 20, y: 340, h: '0.425', g: '0.575', H: '0.45', s: '0.025', k: '0.390744407404', K: '0.459255592596', L: '0.3907', U: '0.4593', L0: '0.4155', U0: '0.4845', cmp: 'a little narrower', w0: '0.0689', w1: '0.0685' }
+  stem: |
+    In a random sample of {{n}} adults from a large city, {{x}} were recorded as saying "yes" to a question. From this, the 95% confidence interval for the proportion of all the city's adults who would say yes is ${{L0}} \le p \le {{U0}}$.
+
+    Then somebody finds a mistake. Of the {{x}} people recorded as "yes", {{m}} had really said "no".
+  parts:
+    - id: a
+      prompt: |
+        Find the lower end of the corrected 95% confidence interval.
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the upper end.
+      rating: 1370
+      answer: { type: numeric, key: '{{K}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{who}} says, "The mistake was {{m}} people out of {{n}}, which is ${{s}}$. So just take ${{s}}$ away from both ends of the first interval." Explain why this gives almost the right answer, but not exactly.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: center, description: "Says that the center of the interval, p̂, does move by exactly this amount", points: 1, dimension: reasoning }
+          - { id: width, description: "Says that the width also depends on p̂, through p̂(1 − p̂), so it changes slightly", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a), (b)** Really ${{x}} - {{m}} = {{y}}$ people said yes, so $\hat{p} = \dfrac{ {{y}} }{ {{n}} } = {{h}}$. The corrected interval is
+    $${{h}} \pm 1.96\sqrt{\frac{ {{h}} \times {{g}} }{ {{n}} }}, \qquad \text{which is} \qquad {{L}} \le p \le {{U}}.$$
+
+    **(c)** The center of the interval is $\hat{p}$. It moves from ${{H}}$ to ${{h}}$, which is exactly ${{s}}$. But the width depends on $\hat{p}(1 - \hat{p})$, and this changes when $\hat{p}$ does. The width was about ${{w0}}$ and is now about ${{w1}}$, so the corrected interval is {{cmp}}. For a small correction, the change in width is so small that {{who}}'s method is nearly right.
+  verify: |
+    def answers(n, x, m, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        p = Rational(x - m, n)
+        e = z*sqrt(p*(1 - p)/n)
+        return {"a": N(p - e, 15), "b": N(p + e, 15)}
+
+# Rating: a result that is clearly not chance but too small to matter; nearest anchor: Specialist questions near 1460.
+- id: meth.proportions.confidence-intervals.clear-but-too-small-to-matter
+  title: "A Clear Difference That Doesn't Matter"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1460, reading: 1430 }
+  variants:
+    - { P: 5, p: '0.05', n: '4\,000\,000', N: 4000000, x: '201\,600', X: 201600, h: '0.0504', H: '5.04', k: '0.050185610399', K: '0.050614389601', L: '0.05019', U: '0.05061', d: '0.06' }
+    - { P: 20, p: '0.2', n: '2\,500\,000', N: 2500000, x: '502\,000', X: 502000, h: '0.2008', H: '20.08', k: '0.200303421767', K: '0.201296578233', L: '0.20030', U: '0.20130', d: '0.13' }
+    - { P: 50, p: '0.5', n: '1\,000\,000', N: 1000000, x: '501\,600', X: 501600, h: '0.5016', H: '50.16', k: '0.500620023003', K: '0.502579976997', L: '0.50062', U: '0.50258', d: '0.26' }
+    - { P: 10, p: '0.1', n: '4\,000\,000', N: 4000000, x: '402\,000', X: 402000, h: '0.1005', H: '10.05', k: '0.100205353213', K: '0.100794646787', L: '0.10021', U: '0.10079', d: '0.08' }
+  stem: |
+    For years, {{P}}% of the visitors to a large website have clicked on a certain button. The owners change the button's color. They show the new color to a random sample of ${{n}}$ visitors, and ${{x}}$ of them click on it.
+  parts:
+    - id: a
+      prompt: |
+        Find the lower end of an approximate 95% confidence interval for the proportion of all visitors who would click on the new button. Give it correct to 5 decimal places.
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}', places: 5 }
+    - id: b
+      prompt: |
+        Find the upper end, correct to 5 decimal places.
+      rating: 1370
+      answer: { type: numeric, key: '{{K}}', places: 5 }
+    - id: c
+      prompt: |
+        One owner says, "The change made a real difference." Another says, "The change isn't worth the trouble." Use the interval to explain why both of them could be right.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: evidence, description: "Says that there is good evidence of a real increase, because the whole interval is above the old proportion", points: 1, dimension: reasoning }
+          - { id: size, description: "Says that the interval also shows that the increase is tiny, by giving its size (at most a small fraction of a percentage point)", points: 1, dimension: reasoning }
+  solution: |
+    **(a), (b)** The sample proportion is $\hat{p} = {{h}}$. The interval is
+    $${{h}} \pm 1.96\sqrt{\frac{ {{h}}(1 - {{h}})}{ {{n}} }}, \qquad \text{which is} \qquad {{L}} \le p \le {{U}}.$$
+
+    **(c)** The old proportion was ${{p}}$, and the whole interval is above it. So there is good evidence that the new color really does get more clicks. The first owner is right.
+
+    But the interval also says how *large* the change is. Even its upper end is only about {{d}} percentage points above {{P}}%. That may be too little to be worth any trouble, so the second owner could be right too.
+
+    With a very large sample, even a tiny difference shows up clearly. A clear difference isn't the same as an important one.
+  verify: |
+    def answers(X, **rest):
+        n = rest["N"]
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        p = Rational(X, n)
+        e = z*sqrt(p*(1 - p)/n)
+        return {"a": (p - e).evalf(15), "b": (p + e).evalf(15)}
+
+# Rating: works back from a rounded percentage to the possible counts, then the ends at each extreme; nearest anchor: Specialist questions near 1490.
+- id: meth.proportions.confidence-intervals.only-a-rounded-percentage
+  title: "An Interval From a Rounded Percentage"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Working back from an interval"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1480, reading: 1460 }
+  variants:
+    - { n: 1200, P: 37, lo: '36.5', hi: '37.5', a: 438, b: 450, x: 438, y: 449, k: '0.337761024888', K: '0.401545778831', L: '0.3378', U: '0.4015', M: '0.3427', V: '0.3973', w: '0.37' }
+    - { n: 1000, P: 24, lo: '23.5', hi: '24.5', a: 235, b: 245, x: 235, y: 244, k: '0.208720763719', K: '0.270619745677', L: '0.2087', U: '0.2706', M: '0.2135', V: '0.2665', w: '0.24' }
+    - { n: 800, P: 42, lo: '41.5', hi: '42.5', a: 332, b: 340, x: 332, y: 339, k: '0.380856732633', K: '0.457992338988', L: '0.3809', U: '0.4580', M: '0.3858', V: '0.4542', w: '0.42' }
+    - { n: 1500, P: 28, lo: '27.5', hi: '28.5', a: '412.5', b: '427.5', x: 413, y: 427, k: '0.252728516083', K: '0.307502927821', L: '0.2527', U: '0.3075', M: '0.2573', V: '0.3027', w: '0.28' }
+  stem: |
+    A newspaper asks a random sample of {{n}} voters whether they support a new law. It reports, "{{P}}% of the voters we asked support the law." The percentage has been rounded to the nearest whole number, and exact halves are rounded up.
+
+    You want a 95% confidence interval for the proportion of all voters who support the law, but you don't know exactly how many people in the sample said yes.
+  parts:
+    - id: a
+      prompt: |
+        What is the smallest number of people in the sample who could have said yes?
+      rating: 1390
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        What is the largest number who could have said yes?
+      rating: 1420
+      answer: { type: numeric, key: '{{y}}' }
+    - id: c
+      prompt: |
+        Find the smallest value that the lower end of the 95% confidence interval could have.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: d
+      prompt: |
+        Find the largest value that the upper end could have.
+      rating: 1490
+      answer: { type: numeric, key: '{{K}}', rounding: probability }
+  solution: |
+    **(a), (b)** The real percentage was at least ${{lo}}$% and less than ${{hi}}$%. These percentages of {{n}} are {{a}} and {{b}}. The number of people is whole, so it was from {{x}} to {{y}}.
+
+    **(c)** The lower end is lowest when the fewest people said yes, so $\hat{p} = \dfrac{ {{x}} }{ {{n}} }$. Then
+    $$\hat{p} - 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{ {{n}} }} \approx {{L}}.$$
+
+    **(d)** The upper end is highest when the most people said yes, so $\hat{p} = \dfrac{ {{y}} }{ {{n}} }$. Then
+    $$\hat{p} + 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{ {{n}} }} \approx {{U}}.$$
+
+    Using $\hat{p} = {{w}}$ itself would give from ${{M}}$ to ${{V}}$. The rounding hides a little more uncertainty than that.
+  verify: |
+    def answers(n, P, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        fits = [x for x in range(n + 1) if floor(Rational(100*x, n) + Rational(1, 2)) == P]
+        def ends(x):
+            p = Rational(x, n)
+            e = z*sqrt(p*(1 - p)/n)
+            return N(p - e, 15), N(p + e, 15)
+        both = [ends(x) for x in fits]
+        return {"a": fits[0], "b": fits[-1], "c": min(b[0] for b in both), "d": max(b[1] for b in both)}
+
+# Rating: finds a case against a belief that seems safe, and reads what it says about the samples; nearest anchor: Specialist questions near 1610.
+- id: meth.proportions.confidence-intervals.more-people-but-a-wider-interval
+  title: "More People but a Wider Interval"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interval estimates"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1620, reading: 1580 }
+  variants:
+    - { m: 500, x: 10, n: 100, y: 50, N: 600, t: 60, a: '0.02', A: '0.98', b: '0.1', B: '0.9', c: '0.5', k: '0.012271315568', kr: '0.0123', K: '0.024004558382', Kr: '0.0240', va: '0.0196', vb: '0.09', l1: '0.0077', u1: '0.0323', l2: '0.4020', u2: '0.5980' }
+    - { m: 400, x: 12, n: 100, y: 48, N: 500, t: 60, a: '0.03', A: '0.97', b: '0.12', B: '0.88', c: '0.48', k: '0.016717240478', kr: '0.0167', K: '0.028483611129', Kr: '0.0285', va: '0.0291', vb: '0.1056', l1: '0.0133', u1: '0.0467', l2: '0.3821', u2: '0.5779' }
+    - { m: 800, x: 16, n: 200, y: 104, N: 1000, t: 120, a: '0.02', A: '0.98', b: '0.12', B: '0.88', c: '0.52', k: '0.009701326770', kr: '0.0097', K: '0.020140954582', Kr: '0.0201', va: '0.0196', vb: '0.1056', l1: '0.0103', u1: '0.0297', l2: '0.4508', u2: '0.5892' }
+    - { m: 600, x: 15, n: 150, y: 75, N: 750, t: 90, a: '0.025', A: '0.975', b: '0.12', B: '0.88', c: '0.5', k: '0.012492368254', kr: '0.0125', K: '0.023256771099', Kr: '0.0233', va: '0.024375', vb: '0.1056', l1: '0.0125', u1: '0.0375', l2: '0.4200', u2: '0.5800' }
+  stem: |
+    Two teams each say that they took a random sample from the same large population, to estimate the proportion $p$ of people who speak a certain language.
+
+    | Team | People asked | People who speak it |
+    |---|---|---|
+    | 1 | {{m}} | {{x}} |
+    | 2 | {{n}} | {{y}} |
+
+    The *margin* of a confidence interval is the distance from $\hat{p}$ to either end.
+  parts:
+    - id: a
+      prompt: |
+        Find the margin of the 95% confidence interval from Team 1's sample alone.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Put the two samples together as one sample. Find the margin of the 95% confidence interval now.
+      rating: 1460
+      answer: { type: numeric, key: '{{K}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{who}} says, "This can't be right. More data must always give a narrower interval." Explain how the margin could become larger, and what the two samples suggest about the teams' claim.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: two, description: "Says that the margin depends on p̂(1 − p̂) as well as on n", points: 1, dimension: reasoning }
+          - { id: grows, description: "Explains that p̂ moved closer to 0.5, so p̂(1 − p̂) grew by a larger factor than n did", points: 1, dimension: reasoning }
+          - { id: doubt, description: "Says that the two sample proportions are much too far apart for random samples from one population, so the samples shouldn't be put together", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** For Team 1, $\hat{p} = \dfrac{ {{x}} }{ {{m}} } = {{a}}$, and the margin is
+    $$1.96\sqrt{\frac{ {{a}} \times {{A}} }{ {{m}} }} \approx {{kr}}.$$
+
+    **(b)** Together, {{t}} of {{N}} people speak the language, so $\hat{p} = {{b}}$. The margin is
+    $$1.96\sqrt{\frac{ {{b}} \times {{B}} }{ {{N}} }} \approx {{Kr}}.$$
+
+    **(c)** The margin depends on two things: the number of people, $n$, and $\hat{p}(1 - \hat{p})$. More people make it smaller. But here $\hat{p}$ also moved closer to $0.5$. So $\hat{p}(1 - \hat{p})$ grew from ${{va}}$ to ${{vb}}$, which is several times as large, while $n$ grew only from {{m}} to {{N}}. The first change wins.
+
+    This happened only because the two samples are so different: ${{a}}$ against ${{c}}$. The 95% intervals from the two teams, ${{l1}} \le p \le {{u1}}$ and ${{l2}} \le p \le {{u2}}$, aren't even close to each other. Random samples from the same population would almost never be this far apart. So at least one of the samples probably isn't what its team says, and they shouldn't be put together at all.
+  verify: |
+    def answers(m, x, n, y, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        margin = lambda s, size: N(z*sqrt(Rational(s, size)*(1 - Rational(s, size))/size), 15)
+        return {"a": margin(x, m), "b": margin(x + y, m + n)}
+
+# Rating: one idea, carrying an interval through a function that isn't one-to-one, and what that does to the confidence; nearest anchor: Specialist questions near 1640.
+- id: meth.proportions.confidence-intervals.an-interval-for-the-spread
+  title: "From an Interval for p to One for p(1 − p)"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interval estimates"
+  rating: 1720
+  responseSkills: { calculation: 1650, reasoning: 1710, proof: 1700 }
+  stem: |
+    A researcher wants an interval estimate for $s = p(1 - p)$, where $p$ is a population proportion. The researcher takes a large random sample and finds the 95% confidence interval $0.35 \le p \le 0.6$.
+
+    The new interval for $s$ goes from the least value of $p(1 - p)$ to the greatest value of $p(1 - p)$, for all the numbers $p$ in the first interval.
+  parts:
+    - id: a
+      prompt: |
+        Find the least and the greatest values, in that order.
+      rating: 1570
+      answer: { type: list, key: ['0.2275', '0.25'] }
+    - id: b
+      prompt: |
+        The researcher uses the same method with a new sample every week. Suppose that exactly 95% of the intervals for $p$ contain the true value of $p$. Prove that *at least* 95% of the intervals for $s$ contain the true value of $s$.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: carry, description: "Shows that whenever the interval for p contains the true p, the interval for s contains the true s, because it covers p(1 − p) for every p in the first interval", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the second kind of interval is right at least as often as the first", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Give a possible true value of $p$ for which the interval $0.35 \le p \le 0.6$ is wrong but the interval in part (a) is right. What does this say about the words "at least" in part (b)?
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a value of p outside the first interval with p(1 − p) from 0.2275 to 0.25 (any p with 0.6 < p ≤ 0.65)", points: 1, dimension: reasoning }
+          - { id: more, description: "Explains that the interval for s can be right when the interval for p is wrong, so it may be right for more than 95% of samples", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The graph of $s = p(1 - p)$ is a parabola that opens downward, with its highest point at $p = 0.5$. This is inside the interval, so the greatest value is $0.5 \times 0.5 = 0.25$.
+
+    The least value is at one of the ends: $0.35 \times 0.65 = 0.2275$ or $0.6 \times 0.4 = 0.24$. So it is $0.2275$. The new interval is $0.2275 \le s \le 0.25$.
+
+    Using only the two ends would give $0.2275 \le s \le 0.24$, which leaves out some of the possible values.
+
+    **(b)** Take any sample whose interval for $p$ contains the true value of $p$. The interval for $s$ covers $p(1 - p)$ for *every* number $p$ in the first interval. One of these numbers is the true value of $p$. So the interval for $s$ contains the true value of $s$.
+
+    So each time the interval for $p$ is right, the interval for $s$ is right too. The first happens for 95% of samples, so the second happens for at least 95%.
+
+    **(c)** For example, let the true value be $p = 0.62$. This isn't in the interval from $0.35$ to $0.6$. But $s = 0.62 \times 0.38 = 0.2356$, which is in the interval from $0.2275$ to $0.25$.
+
+    Two different values of $p$, such as $0.62$ and $0.38$, give the same $s$. So the interval for $s$ can be right by luck when the interval for $p$ is wrong. This is why part (b) says "at least": the interval for $s$ may be right for more than 95% of samples.
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        s = p*(1 - p)
+        a, b = Rational(35, 100), Rational(6, 10)
+        tries = [s.subs(p, c) for c in [a, b] + [c for c in solve(diff(s, p), p) if a < c < b]]
+        assert min(tries) <= s.subs(p, Rational(62, 100)) <= max(tries)
+        return {"a": [min(tries), max(tries)]}

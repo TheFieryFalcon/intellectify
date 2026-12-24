@@ -2552,3 +2552,234 @@
         first = integrate(40 - f, (x, 0, 20))
         second = 3*40 + integrate(40 - f.subs(x, x - 3), (x, 3, 23))
         return {"b": second - first}
+
+# Rating: chooses line minus curve and finds where the edge is; nearest anchor: Specialist questions near 1360.
+- id: meth.integrals.areas.between-a-curve-and-the-y-axis
+  title: "A Region Beside the y-axis"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1360
+  responseSkills: { calculation: 1340, reasoning: 1350 }
+  variants:
+    - { F: 'sqrt(x)', f: '\sqrt{x}', c: 3, b: 9, G: '3x - \frac{2}{3}x^{\frac{3}{2} }', w: '27 - 18', k: 9 }
+    - { F: 'x**3', f: 'x^3', c: 8, b: 2, G: '8x - \frac{x^4}{4}', w: '16 - 4', k: 12 }
+    - { F: 'x**2 + 1', f: 'x^2 + 1', c: 10, b: 3, G: '9x - \frac{x^3}{3}', w: '27 - 9', k: 18 }
+    - { F: '2*sqrt(x)', f: '2\sqrt{x}', c: 6, b: 9, G: '6x - \frac{4}{3}x^{\frac{3}{2} }', w: '54 - 36', k: 18 }
+  stem: |
+    Let $x \ge 0$. Find the area of the region enclosed by the curve $y = {{f}}$, the line $y = {{c}}$ and the $y$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The region is to the right of the $y$-axis, *above* the curve and below the line. It ends where the curve meets the line: ${{f}} = {{c}}$ gives $x = {{b}}$.
+
+    So the line is the top edge, the curve is the bottom edge, and $x$ goes from 0 to {{b}}:
+    $$\int_0^{ {{b}} } \left({{c}} - \left({{f}}\right)\right)dx = \left[{{G}}\right]_0^{ {{b}} } = {{w}} = {{k}}.$$
+
+    The area *under* the curve is a different region, between the curve and the $x$-axis.
+  verify: |
+    def answers(F, c, **rest):
+        x, y = symbols("x y", nonnegative=True)
+        # measure across from the y-axis instead: x in terms of y, from the height at x = 0 up to the line
+        f = sympify(F, locals={"x": x})
+        across = [s for s in solve(f - y, x)]
+        g = [s for s in across if s.subs(y, c).is_real and s.subs(y, c) >= 0][0]
+        return {"a": simplify(integrate(g, (y, f.subs(x, 0), c)))}
+
+# Rating: a three-sided region whose top edge changes from a curve to a line; nearest anchor: Specialist questions near 1490.
+- id: meth.integrals.areas.two-parabolas-and-a-lid
+  title: "Two Parabolas Under One Line"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1490 }
+  variants:
+    - { n: 4, c: 4, p: 1, q: 2, i: '3x^2', I: 'x^3', A: '1', J: '4x - \frac{x^3}{3}', B: '\frac{5}{3}', k: '\frac{8}{3}' }
+    - { n: 9, c: 9, p: 1, q: 3, i: '8x^2', I: '\frac{8x^3}{3}', A: '\frac{8}{3}', J: '9x - \frac{x^3}{3}', B: '\frac{28}{3}', k: '12' }
+    - { n: 4, c: 16, p: 2, q: 4, i: '3x^2', I: 'x^3', A: '8', J: '16x - \frac{x^3}{3}', B: '\frac{40}{3}', k: '\frac{64}{3}' }
+    - { n: 9, c: 36, p: 2, q: 6, i: '8x^2', I: '\frac{8x^3}{3}', A: '\frac{64}{3}', J: '36x - \frac{x^3}{3}', B: '\frac{224}{3}', k: '96' }
+  stem: |
+    Look only at $x \ge 0$. A region is enclosed by the curves $y = x^2$ and $y = {{n}}x^2$ and the line $y = {{c}}$. Find its area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curves meet at the origin. The line meets $y = {{n}}x^2$ at $x = {{p}}$ and $y = x^2$ at $x = {{q}}$.
+
+    The bottom edge of the region is always $y = x^2$. But the top edge changes at $x = {{p}}$: first it is the curve $y = {{n}}x^2$, and then it is the line $y = {{c}}$. So split the region there.
+
+    From 0 to {{p}}:
+    $$\int_0^{ {{p}} } ({{n}}x^2 - x^2)\,dx = \int_0^{ {{p}} } {{i}}\,dx = \left[{{I}}\right]_0^{ {{p}} } = {{A}}.$$
+
+    From {{p}} to {{q}}:
+    $$\int_{ {{p}} }^{ {{q}} } ({{c}} - x^2)\,dx = \left[{{J}}\right]_{ {{p}} }^{ {{q}} } = {{B}}.$$
+
+    The area is ${{A}} + {{B}} = {{k}}$.
+  verify: |
+    def answers(n, c, **rest):
+        y = symbols("y", nonnegative=True)
+        # slices across: from x = sqrt(y/n) to x = sqrt(y)
+        return {"a": simplify(integrate(sqrt(y) - sqrt(y)/sqrt(Integer(n)), (y, 0, c)))}
+
+# Rating: finds an unknown point of contact first, then the area between a curve and that tangent; nearest anchor: Specialist questions near 1530.
+- id: meth.integrals.areas.tangent-from-the-origin
+  title: "Under an Exponential, Over Its Tangent"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Area between two curves"
+  rating: 1540
+  responseSkills: { calculation: 1510, reasoning: 1530, synthesis: 1530 }
+  variants:
+    - { A: 3, m: 2, f: '3e^{2x}', d: '6e^{2x}', a: '\frac{1}{2}', h: '3e', g: '6e', G: '\frac{3e^{2x} }{2} - 3ex^2', w: '\left(\frac{3e}{2} - \frac{3e}{4}\right) - \frac{3}{2}', k: '\frac{3e}{4} - \frac{3}{2}' }
+    - { A: 1, m: 2, f: 'e^{2x}', d: '2e^{2x}', a: '\frac{1}{2}', h: 'e', g: '2e', G: '\frac{e^{2x} }{2} - ex^2', w: '\left(\frac{e}{2} - \frac{e}{4}\right) - \frac{1}{2}', k: '\frac{e}{4} - \frac{1}{2}' }
+    - { A: 6, m: 3, f: '6e^{3x}', d: '18e^{3x}', a: '\frac{1}{3}', h: '6e', g: '18e', G: '2e^{3x} - 9ex^2', w: '\left(2e - e\right) - 2', k: 'e - 2' }
+    - { A: 4, m: 2, f: '4e^{2x}', d: '8e^{2x}', a: '\frac{1}{2}', h: '4e', g: '8e', G: '2e^{2x} - 4ex^2', w: '\left(2e - e\right) - 2', k: 'e - 2' }
+  stem: |
+    One tangent to the curve $y = {{f}}$ passes through the origin.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinate of the point where this tangent touches the curve.
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the exact area of the region enclosed by the curve, this tangent and the $y$-axis.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Let the tangent touch the curve at $x = a$. Its gradient is the derivative of ${{f}}$ at $x = a$. The derivative is ${{m}}$ times the function itself. So if the point has height $h$, the gradient is ${{m}}h$.
+
+    The line from the origin to the point $(a, h)$ has gradient $\dfrac{h}{a}$. These are equal:
+    $$\frac{h}{a} = {{m}}h, \qquad a = {{a}}.$$
+
+    **(b)** At $x = {{a}}$ the height is ${{h}}$, and the gradient is ${{g}}$. So the tangent is $y = {{g}}x$. The curve is concave up, so it is above its tangent. The region goes from the $y$-axis, $x = 0$, to the point where they touch:
+    $$\int_0^{ {{a}} } \left({{f}} - {{g}}x\right)dx = \left[{{G}}\right]_0^{ {{a}} } = {{w}} = {{k}}.$$
+  verify: |
+    def answers(A, m, **rest):
+        x, a = symbols("x a", positive=True)
+        f = A*exp(m*x)
+        line = f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+        c = solve(simplify(line.subs(x, 0)/exp(m*a)), a)
+        assert len(c) == 1
+        return {"a": c[0], "b": simplify(integrate(f - line.subs(a, c[0]), (x, 0, c[0])))}
+
+# Rating: an area with an edge that has no usable equation, found by symmetry; nearest anchor: Specialist questions near 1600.
+- id: meth.integrals.areas.a-cubic-and-its-reflection
+  title: "Petals Between a Cubic and Its Reflection"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { a: 1, D: 2, m: 1, f: '\frac{x^3 + x}{2}', c: 'x^3 - x', g: '\frac{x - x^3}{2}', G: '\frac{x^2}{4} - \frac{x^4}{8}', q: '\frac{1}{8}', k: '\frac{1}{2}' }
+    - { a: 4, D: 8, m: 2, f: '\frac{x^3 + 4x}{8}', c: 'x^3 - 4x', g: '\frac{4x - x^3}{8}', G: '\frac{x^2}{4} - \frac{x^4}{32}', q: '\frac{1}{2}', k: '2' }
+    - { a: 3, D: 4, m: 1, f: '\frac{x^3 + 3x}{4}', c: 'x^3 - x', g: '\frac{x - x^3}{4}', G: '\frac{x^2}{8} - \frac{x^4}{16}', q: '\frac{1}{16}', k: '\frac{1}{4}' }
+    - { a: 9, D: 18, m: 3, f: '\frac{x^3 + 9x}{18}', c: 'x^3 - 9x', g: '\frac{9x - x^3}{18}', G: '\frac{x^2}{4} - \frac{x^4}{72}', q: '\frac{9}{8}', k: '\frac{9}{2}' }
+  stem: |
+    The curve $y = {{f}}$ goes up all the way from left to right. It is reflected in the line $y = x$. The reflection has an equation too, but it is too complicated to integrate. You may use the fact that the curve and its reflection meet only at points of the line $y = x$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the points where the curve meets its reflection.
+      rating: 1460
+      answer: { type: set, key: ['-{{m}}', '0', '{{m}}'] }
+    - id: b
+      prompt: |
+        Find the total area of the regions enclosed by the curve and its reflection.
+      rating: 1610
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The points are on the line $y = x$, so solve ${{f}} = x$. This gives ${{c}} = 0$, so $x = -{{m}}$, $0$ or ${{m}}$.
+
+    **(b)** For $0 < x < {{m}}$, the curve is below the line $y = x$. So its reflection is above the line. The line cuts the region between them into two halves that are reflections of each other, with equal areas. So we never need the equation of the reflection.
+
+    The area between the line and the curve from 0 to {{m}} is
+    $$\int_0^{ {{m}} } \left(x - {{f}}\right)dx = \int_0^{ {{m}} } {{g}}\,dx = \left[{{G}}\right]_0^{ {{m}} } = {{q}}.$$
+
+    So the region on the right has an area of $2 \times {{q}}$. The curve has only odd powers of $x$, so the region on the left is the same shape, turned through a half turn. Altogether there are four equal pieces:
+    $$4 \times {{q}} = {{k}}.$$
+  verify: |
+    def answers(a, D, **rest):
+        x = symbols("x", real=True)
+        f = (x**3 + a*x)/Integer(D)
+        meet = sorted(solve(f - x, x))
+        # the area inside the curve and its reflection, by integrating the inverse numerically
+        top = float(meet[-1])
+        n = 2000
+        def inverse(y):
+            lo, hi = 0.0, top
+            for _ in range(60):
+                mid = (lo + hi)/2
+                if (mid**3 + a*mid)/D < y:
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        rough = 2*sum((inverse(top*(i + 0.5)/n) - ((top*(i + 0.5)/n)**3 + a*top*(i + 0.5)/n)/D)*top/n for i in range(n))
+        exact_ = sum(2*abs(integrate(x - f, (x, p, q))) for p, q in zip(meet, meet[1:]))
+        assert abs(rough - float(exact_)) < 1e-3
+        return {"a": meet, "b": exact_}
+
+# Rating: one idea, that an area grows at a rate equal to its width, used to design a shape; nearest anchor: Specialist questions near 1640.
+- id: meth.integrals.areas.a-shape-made-from-its-areas
+  title: "Designing a Shape From Its Areas"
+  skills: { primary: meth.integrals.areas, secondary: [meth.integrals.fundamental-theorem] }
+  subsection: "Finding a limit from an area"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1720, synthesis: 1710 }
+  stem: |
+    The cross-section of a long water channel is symmetrical about the $y$-axis, and its lowest point is at the origin. All lengths are in meters. The channel gets wider toward the top. At a height of $h$ above the lowest point, the inside is $w(h)$ meters wide, and the graph of $w$ has no breaks.
+
+    Let $A(h)$ m² be the area of the part of the cross-section that is below the height $h$.
+  parts:
+    - id: a
+      prompt: |
+        By thinking about a thin horizontal strip, explain why $A'(h) = w(h)$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: strip, description: "Describes the extra area between heights h and h + δh as a thin horizontal strip", points: 1, dimension: reasoning }
+          - { id: size, description: "Says that this area is about w(h) × δh (or traps it between w(h) × δh and w(h + δh) × δh)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Divides by δh and lets it approach 0 to get A′(h) = w(h)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        An engineer wants the area to be $A(h) = 4h\sqrt{h}$ for every $h \ge 0$. Find the equation of the curve that the cross-section must follow, with $y$ in terms of $x$. $y =$
+      rating: 1720
+      answer: { type: expression, key: '\frac{x^2}{9}', vars: { x: { domain: [-5, 5] } } }
+    - id: c
+      prompt: |
+        This channel is 2 m deep. How deep is the water, in meters, when the channel is filled to exactly *half* of its area? Give your answer correct to 2 decimal places.
+      rating: 1600
+      answer: { type: numeric, key: '2^{\frac{1}{3}}' }
+  solution: |
+    **(a)** Raise the level from $h$ to $h + \delta h$. The extra area is $A(h + \delta h) - A(h)$. It is a thin horizontal strip with height $\delta h$. The strip is $w(h)$ wide at the bottom and $w(h + \delta h)$ wide at the top, so
+    $$w(h) \times \delta h \le A(h + \delta h) - A(h) \le w(h + \delta h) \times \delta h.$$
+
+    Divide by $\delta h$, and let $\delta h$ approach 0. The graph of $w$ has no breaks, so $w(h + \delta h)$ approaches $w(h)$. The fraction in the middle is trapped, and it approaches $w(h)$ too. But its limit is $A'(h)$. So $A'(h) = w(h)$.
+
+    **(b)** Write $A(h) = 4h^{\frac{3}{2} }$. By part (a), the width is
+    $$w(h) = A'(h) = 6h^{\frac{1}{2} } = 6\sqrt{h}.$$
+
+    The channel is symmetrical about the $y$-axis. So at the height $y$, the right edge is at half of the width:
+    $$x = 3\sqrt{y}, \qquad x^2 = 9y, \qquad y = \frac{x^2}{9}.$$
+
+    The left edge, $x = -3\sqrt{y}$, gives the same equation. The cross-section must be a parabola.
+
+    **(c)** The full area is $A(2) = 4 \times 2^{\frac{3}{2} }$. We need
+    $$4h^{\frac{3}{2} } = \frac{1}{2} \times 4 \times 2^{\frac{3}{2} }, \qquad h^{\frac{3}{2} } = 2^{\frac{1}{2} }, \qquad h = 2^{\frac{1}{3} } \approx 1.26.$$
+
+    So the water is about $1.26$ m deep, which is more than half of the full depth, because the channel is narrower at the bottom.
+  verify: |
+    def answers():
+        x, h = symbols("x h", positive=True)
+        c = symbols("c", positive=True)
+        # area of y = c x^2 below height h, and the c that makes it 4 h^(3/2)
+        half = sqrt(h/c)
+        area = 2*integrate(h - c*x**2, (x, 0, half))
+        k = solve(simplify(area/(4*h**Rational(3, 2))) - 1, c)[0]
+        A = 4*h**Rational(3, 2)
+        depth = nsimplify(solve(A**2 - (A.subs(h, 2)/2)**2, h)[0])
+        X = symbols("x", real=True)
+        return {"b": k*X**2, "c": depth}

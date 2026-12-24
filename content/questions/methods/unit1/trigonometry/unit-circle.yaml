@@ -1626,3 +1626,255 @@
     So $PQ = \sqrt{3}$.
 
     The two equations treat $\alpha$, $\beta$ and $\gamma$ in the same way. So the same argument, with a different angle moved across, gives $QR = \sqrt{3}$ and $PR = \sqrt{3}$. All three sides are equal, so $PQR$ is equilateral.
+
+# Rating: turns the size of a sine or cosine into limits on a constant, then finds the angle at one end; nearest anchor: Specialist questions near 1420.
+- id: meth.trigonometry.unit-circle.which-numbers-can-be-a-sine
+  title: "Which Numbers Can Be a Sine or a Cosine?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { r: '\sin\theta', F: 's', c: '\frac{k - 3}{5}', a: 3, b: 5, g: 1, u: '-5 \le k - 3 \le 5', p: -2, q: 8, e: '1', t: 90, w: 'The highest point of the circle is at $90°$.', co: 'height' }
+    - { r: '\cos\theta', F: 'c', c: '\frac{4 - k}{2}', a: 4, b: 2, g: -1, u: '-2 \le 4 - k \le 2', p: 2, q: 6, e: '-1', t: 180, w: 'The point furthest to the left is at $180°$.', co: '$x$-coordinate' }
+    - { r: '\sin\theta', F: 's', c: '\frac{1 - k}{6}', a: 1, b: 6, g: -1, u: '-6 \le 1 - k \le 6', p: -5, q: 7, e: '-1', t: 270, w: 'The lowest point of the circle is at $270°$.', co: 'height' }
+    - { r: '\cos\theta', F: 'c', c: '\frac{k + 2}{7}', a: -2, b: 7, g: 1, u: '-7 \le k + 2 \le 7', p: -9, q: 5, e: '1', t: 0, w: 'The point furthest to the right is at $0°$.', co: '$x$-coordinate' }
+  stem: |
+    For some values of the constant $k$, there is an angle $\theta$ with
+    $${{r}} = {{c}}.$$
+    For other values of $k$, there is no angle like this.
+  parts:
+    - id: a
+      prompt: |
+        Find all the values of $k$ for which there is an angle.
+      rating: 1430
+      answer: { type: interval, variable: k, key: '[{{p}}, {{q}}]' }
+    - id: b
+      prompt: |
+        Let $k$ be the largest of these values. Find $\theta$ in degrees, where $0° \le \theta < 360°$.
+      rating: 1410
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** ${{r}}$ is the {{co}} of a point on the unit circle. The circle has radius 1, so this can be any number from $-1$ to $1$, and nothing else. So we need
+    $$-1 \le {{c}} \le 1, \qquad {{u}}.$$
+
+    Solving this for $k$ gives ${{p}} \le k \le {{q}}$.
+
+    **(b)** When $k = {{q}}$, the equation is ${{r}} = {{e}}$. {{w}} So $\theta = {{t}}°$.
+  verify: |
+    def answers(a, b, g, F, **rest):
+        k = symbols("k", real=True)
+        value = g*(k - a)/Integer(b)
+        ends = sorted([solve(value - 1, k)[0], solve(value + 1, k)[0]])
+        ratio = sin if F == "s" else cos
+        top = value.subs(k, ends[1])
+        found = [d for d in range(360) if simplify(ratio(pi*d/180) - top) == 0] if top != 0 else []
+        assert len(found) == 1
+        return {"a": Interval(ends[0], ends[1]), "b": found[0]}
+
+# Rating: adds two sets of exact coordinates measured from different centers, then uses Pythagoras with surds; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.trigonometry.unit-circle.an-arm-with-two-links
+  title: "The Hand of a Robot Arm"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1470
+  responseSkills: { calculation: 1450, reading: 1440, reasoning: 1450 }
+  variants:
+    - { R: 6, al: 60, S: 4, be: 150, x1: '3', y1: '3\sqrt{3}', x2: '-2\sqrt{3}', y2: '2', x: '3 - 2\sqrt{3}', y: '3\sqrt{3} + 2', X: '21 - 12\sqrt{3}', Y: '31 + 12\sqrt{3}', D: 52, d: '2\sqrt{13}' }
+    - { R: 4, al: 30, S: 2, be: 150, x1: '2\sqrt{3}', y1: '2', x2: '-\sqrt{3}', y2: '1', x: '\sqrt{3}', y: '3', X: '3', Y: '9', D: 12, d: '2\sqrt{3}' }
+    - { R: 8, al: 120, S: 6, be: 210, x1: '-4', y1: '4\sqrt{3}', x2: '-3\sqrt{3}', y2: '-3', x: '-4 - 3\sqrt{3}', y: '4\sqrt{3} - 3', X: '43 + 24\sqrt{3}', Y: '57 - 24\sqrt{3}', D: 100, d: '10' }
+    - { R: 6, al: 150, S: 4, be: 210, x1: '-3\sqrt{3}', y1: '3', x2: '-2\sqrt{3}', y2: '-2', x: '-5\sqrt{3}', y: '1', X: '75', Y: '1', D: 76, d: '2\sqrt{19}' }
+  stem: |
+    A robot arm on a wall has two straight links. The first link is {{R}} units long and turns around the point $O(0, 0)$. The second link is {{S}} units long and turns around the far end of the first one. The robot's hand is at the far end of the second link.
+
+    The first link points in the direction ${{al}}°$ and the second in the direction ${{be}}°$. Both are measured counterclockwise from the positive direction of the $x$-axis. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinate of the hand.
+      rating: 1430
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the $y$-coordinate of the hand.
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the distance from $O$ to the hand.
+      rating: 1470
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+  solution: |
+    A point on the unit circle at the angle $\theta$ is $(\cos\theta, \sin\theta)$. A link of length $r$ goes $r$ times as far in the same direction, so it moves $r\cos\theta$ across and $r\sin\theta$ up.
+
+    - First link: ${{R}}\cos {{al}}° = {{x1}}$ across and ${{R}}\sin {{al}}° = {{y1}}$ up.
+    - Second link: ${{S}}\cos {{be}}° = {{x2}}$ across and ${{S}}\sin {{be}}° = {{y2}}$ up.
+
+    **(a)** Add the movements across: $x = {{x}}$.
+
+    **(b)** Add the movements up: $y = {{y}}$.
+
+    **(c)** By Pythagoras, the square of the distance is
+    $$\left({{x}}\right)^2 + \left({{y}}\right)^2 = \left({{X}}\right) + \left({{Y}}\right) = {{D}}.$$
+    So the distance is $\sqrt{ {{D}} } = {{d}}$ units.
+  verify: |
+    def answers(R, al, S, be, **rest):
+        x = R*cos(pi*al/180) + S*cos(pi*be/180)
+        y = R*sin(pi*al/180) + S*sin(pi*be/180)
+        return {"a": x, "b": y, "c": sqrt(expand(x**2 + y**2))}
+
+# Rating: a short identity from complementary angles, then a square that is never negative; nearest anchor: an unusual proof with one step to see (1580).
+- id: meth.trigonometry.unit-circle.a-tangent-and-its-partner
+  title: "A Tangent Plus the Tangent of the Other Angle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Complementary angle relationships"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570 }
+  stem: |
+    The two acute angles of a right-angled triangle are $\theta$ and $90° - \theta$, where $0° < \theta < 90°$. Let
+    $$S = \tan\theta + \tan(90° - \theta).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $S = \dfrac{1}{\sin\theta\cos\theta}$.
+      marks: 3
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: swap, description: "Uses the complementary angle relationships to write tan(90° − θ) as cos θ over sin θ (or uses the sides of the triangle)", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the two fractions with a common denominator", points: 1, dimension: reasoning }
+          - { id: pythagoras, description: "Uses sin²θ + cos²θ = 1 to finish", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $S \ge 2$ for every $\theta$, and find the only $\theta$ for which $S = 2$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: square, description: "Starts from something that is never negative (e.g. (sin θ − cos θ)² ≥ 0, or the square of the difference of the two tangents)", points: 1, dimension: proof }
+          - { id: bound, description: "Deduces that sin θ cos θ ≤ 1/2, and so S ≥ 2, using the fact that sin θ cos θ is positive", points: 1, dimension: reasoning }
+          - { id: equal, description: "Shows that the two sides are equal only when sin θ = cos θ, so θ = 45°", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The angles $\theta$ and $90° - \theta$ are complementary, so $\sin(90° - \theta) = \cos\theta$ and $\cos(90° - \theta) = \sin\theta$. Therefore
+    $$S = \frac{\sin\theta}{\cos\theta} + \frac{\cos\theta}{\sin\theta} = \frac{\sin^2\theta + \cos^2\theta}{\sin\theta\cos\theta} = \frac{1}{\sin\theta\cos\theta}.$$
+
+    **(b)** A square is never negative, so
+    $$0 \le (\sin\theta - \cos\theta)^2 = \sin^2\theta + \cos^2\theta - 2\sin\theta\cos\theta = 1 - 2\sin\theta\cos\theta.$$
+    So $\sin\theta\cos\theta \le \dfrac{1}{2}$. For an acute angle, $\sin\theta\cos\theta$ is also positive. A smaller positive number on the bottom makes a fraction larger, so
+    $$S = \frac{1}{\sin\theta\cos\theta} \ge \frac{1}{\frac{1}{2} } = 2.$$
+
+    The two sides are equal only when the square is 0, which means $\sin\theta = \cos\theta$. Then the point on the unit circle has equal coordinates, and in the first quadrant this happens only at $\theta = 45°$.
+
+# Rating: matches one number read in degrees and in radians through equal heights on the circle; nearest anchor: derangements of 5 and other setups to be seen (1600).
+- id: meth.trigonometry.unit-circle.right-answer-in-the-wrong-mode
+  title: "The Right Answer in the Wrong Mode"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1580, reasoning: 1620 }
+  stem: |
+    {{who}} wants the sine of an angle of $x$ *degrees*, but the calculator is set to radians. So it gives the sine of $x$ *radians*. For most numbers $x$ this is wrong. For example, the sine of 30 degrees is $0.5$, but the sine of 30 radians is about $-0.99$.
+
+    For a few numbers $x > 0$, the calculator's answer happens to be exactly right.
+  parts:
+    - id: a
+      prompt: |
+        Find the smallest number $x > 0$ for which this happens, correct to 2 decimal places.
+      rating: 1590
+      answer: { type: numeric, key: '\frac{180\pi}{180 + \pi}' }
+    - id: b
+      prompt: |
+        Find the second smallest, correct to 2 decimal places.
+      rating: 1620
+      answer: { type: numeric, key: '\frac{360\pi}{180 - \pi}' }
+  words: { who: person }
+  solution: |
+    An angle of $x$ degrees is $\dfrac{\pi x}{180}$ radians. So we need
+    $$\sin x = \sin\frac{\pi x}{180}, \qquad \text{both in radians}.$$
+
+    Two points on the unit circle have the same height in two situations: they are the same point, or they are reflections of each other in the $y$-axis.
+
+    **Reflections.** Then the two angles add to $\pi$, or to $\pi$ plus full turns:
+    $$x + \frac{\pi x}{180} = \pi, \; 3\pi, \; 5\pi, \ldots$$
+
+    The first of these gives $x(180 + \pi) = 180\pi$, so $x = \dfrac{180\pi}{180 + \pi} \approx 3.09$. The second gives three times as much, $x \approx 9.26$.
+
+    **The same point.** Then the two angles differ by full turns:
+    $$x - \frac{\pi x}{180} = 2\pi, \; 4\pi, \ldots$$
+
+    The first of these gives $x(180 - \pi) = 360\pi$, so $x = \dfrac{360\pi}{180 - \pi} \approx 6.39$.
+
+    **(a)** The smallest number is $x \approx 3.09$.
+
+    **(b)** The second smallest is $x \approx 6.39$.
+  verify: |
+    def answers():
+        f = lambda x: sin(x) - sin(pi*x/180)
+        roots, step = [], Rational(1, 50)
+        x = step
+        while len(roots) < 2:
+            a, b = N(f(x), 20), N(f(x + step), 20)
+            if a*b < 0:
+                lo, hi = N(x, 30), N(x + step, 30)
+                for _ in range(80):
+                    mid = (lo + hi)/2
+                    if N(f(mid), 30)*a > 0:
+                        lo = mid
+                    else:
+                        hi = mid
+                roots.append(N(lo, 15))
+            x += step
+        return {"a": roots[0], "b": roots[1]}
+
+# Rating: counts heights by pairing reflected points, with a case that depends on the remainder, and a parity proof; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.unit-circle.how-many-different-heights
+  title: "How Many Different Heights?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1660
+  responseSkills: { calculation: 1560, reasoning: 1640, proof: 1650 }
+  variants:
+    - { m: 12, a: '30°', j: 5, u: 7, n: 10, b: '36°', v: 5 }
+    - { m: 8, a: '45°', j: 3, u: 5, n: 18, b: '20°', v: 9 }
+    - { m: 20, a: '18°', j: 9, u: 11, n: 6, b: '60°', v: 3 }
+    - { m: 24, a: '15°', j: 11, u: 13, n: 30, b: '12°', v: 15 }
+  stem: |
+    Points are placed evenly around the unit circle, and one of them is at $(1, 0)$. So if there are $N$ points, they are at the angles $0°$, $\dfrac{360°}{N}$, $2 \times \dfrac{360°}{N}$, and so on. Some of the points may be at the same height as each other.
+  parts:
+    - id: a
+      prompt: |
+        There are {{m}} points. How many different heights do they have?
+      rating: 1530
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        There are {{n}} points. How many different heights do they have?
+      rating: 1580
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        Prove that if $N$ is odd, all $N$ points are at different heights.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: reflect, description: "Says that two different points at the same height are reflections in the y-axis, so their angles add to 180° or 540°", points: 1, dimension: reasoning }
+          - { id: equation, description: "Writes the angles as multiples of 360°/N and gets an equation between whole numbers (e.g. 2(j + k) = N or 3N)", points: 1, dimension: reasoning }
+          - { id: parity, description: "Reaches a contradiction, because one side is even and the other is odd", points: 1, dimension: proof }
+  solution: |
+    Two different points on the circle are at the same height only if they are reflections of each other in the $y$-axis.
+
+    **(a)** The points are ${{a}}$ apart. The set of {{m}} points is symmetrical about the $y$-axis. It includes the highest point, at $90°$, and the lowest, at $270°$, and each of these is its own reflection. The other points are in {{j}} pairs. So there are $2 + {{j}} = {{u}}$ different heights.
+
+    **(b)** Now the points are ${{b}}$ apart. The set is still symmetrical about the $y$-axis, because it includes $(-1, 0)$ as well as $(1, 0)$. But $90°$ and $270°$ aren't multiples of ${{b}}$, so no point is its own reflection. All {{n}} points are in pairs, and there are {{v}} different heights.
+
+    **(c)** Suppose that two different points are at the same height. Their angles are $j \times \dfrac{360°}{N}$ and $k \times \dfrac{360°}{N}$, where $j$ and $k$ are whole numbers from 0 to $N - 1$. The points are reflections in the $y$-axis, so their angles add to $180°$ (both on the top half) or $540°$ (both on the bottom half):
+    $$(j + k) \times \frac{360°}{N} = 180° \text{ or } 540°, \qquad 2(j + k) = N \text{ or } 3N.$$
+
+    The left side is even. But $N$ is odd, so $N$ and $3N$ are both odd. This is a contradiction. So all $N$ points are at different heights.
+  verify: |
+    def answers(m, n, **rest):
+        count = lambda size: len({round(float(sin(2*pi*k/size)), 9) + 0.0 for k in range(size)})
+        assert all(count(s) == s for s in (3, 5, 7, 9, 15, 21))
+        return {"a": count(m), "b": count(n)}

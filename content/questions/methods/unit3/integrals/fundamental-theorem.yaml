@@ -2441,3 +2441,247 @@
     So
     $$-\frac{M(b - a)^2}{2} \le f(b) - L \le \frac{M(b - a)^2}{2}.$$
     The curve is at height $f(b)$ and the tangent is at height $L$, so the vertical distance between them is at most $\dfrac{M(b - a)^2}{2}$.
+
+# Rating: reads the sign and direction of an area function on both sides of its start; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.fundamental-theorem.left-of-the-start
+  title: "What Must Be True of This Area Function?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1440
+  responseSkills: { reasoning: 1440, reading: 1410 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks, and $f(t) > 0$ for *every* real number $t$. Nothing else is known about $f$. Let
+    $$F(x) = \int_2^x f(t)\,dt \qquad \text{for every real } x.$$
+
+    Which of these must be true? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$F(2) = 0$" }
+        - { id: b, text: "$F(x) > 0$ for every $x \\ne 2$" }
+        - { id: c, text: "$F(0) < 0$" }
+        - { id: d, text: "$F$ is an increasing function" }
+        - { id: e, text: "$F$ becomes greater than any number you choose, if $x$ is large enough" }
+        - { id: f, text: "The graph of $F$ is concave up everywhere" }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    - **$F(2) = 0$** is true. The interval from 2 to 2 has no width.
+    - **$F(x) > 0$ for every $x \ne 2$** is false. To the right of 2 it is true, but to the left the integral goes backward, and $F(x) = -\displaystyle\int_x^2 f(t)\,dt$ is negative.
+    - **$F(0) < 0$** is true, for the same reason.
+    - **$F$ is increasing** is true. By the fundamental theorem, $F'(x) = f(x)$, which is positive for every $x$.
+    - **$F$ becomes greater than any number** can be false. If $f(t) = e^{-t}$, then $F(x) = e^{-2} - e^{-x}$, which is never more than $e^{-2}$.
+    - **The graph is concave up everywhere** can be false. $F''(x) = f'(x)$, and nothing says that $f$ is increasing. For $f(t) = e^{-t}$ the graph of $F$ is concave down.
+
+    So the first, third and fourth must be true.
+
+# Rating: turns a height and an area into a quadratic for the unknown limit, then splits a signed area; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.fundamental-theorem.the-area-and-the-last-height
+  title: "Two Lines That Fit the Same Facts"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { A: 10, B: 7, k: 2, j: 5, c: '-3', z: '\frac{3}{2}', u: '\frac{9}{4}', w: '\frac{49}{4}', T: '\frac{29}{2}' }
+    - { A: 20, B: 9, k: 4, j: 5, c: '-1', z: '\frac{1}{2}', u: '\frac{1}{4}', w: '\frac{81}{4}', T: '\frac{41}{2}' }
+    - { A: 12, B: 8, k: 2, j: 6, c: '-4', z: '2', u: '4', w: '16', T: '20' }
+    - { A: 24, B: 11, k: 3, j: 8, c: '-5', z: '\frac{5}{2}', u: '\frac{25}{4}', w: '\frac{121}{4}', T: '\frac{73}{2}' }
+  stem: |
+    Let $f(x) = 2x + c$, where $c$ is a constant. For some number $k > 0$,
+    $$\int_0^k f(x)\,dx = {{A}} \qquad \text{and} \qquad f(k) = {{B}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find both possible values of $k$.
+      rating: 1540
+      answer: { type: set, key: ['{{k}}', '{{j}}'] }
+    - id: b
+      prompt: |
+        Take the larger value of $k$. Find the total area between the graph of $y = f(x)$ and the $x$-axis from $x = 0$ to $x = k$, counting every part as positive.
+      rating: 1560
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    **(a)** The integral gives $\Big[x^2 + cx\Big]_0^k = k^2 + ck = {{A}}$. The height gives $2k + c = {{B}}$, so $c = {{B}} - 2k$. Substitute:
+    $$k^2 + ({{B}} - 2k)k = {{A}}, \qquad k^2 - {{B}}k + {{A}} = 0, \qquad (k - {{k}})(k - {{j}}) = 0.$$
+
+    So $k = {{k}}$ or $k = {{j}}$. Both are positive, and each has its own value of $c$.
+
+    **(b)** For $k = {{j}}$, $c = {{B}} - 2 \times {{j}} = {{c}}$. The line $y = 2x {{c}}$ crosses the $x$-axis at $x = {{z}}$. It is below the axis before this and above it after.
+
+    Below the axis there is a triangle with an area of ${{u}}$. Above the axis there is a triangle that reaches the height {{B}} at $x = {{j}}$, with an area of ${{w}}$. The difference is {{A}}, as it should be. The total area is
+    $${{u}} + {{w}} = {{T}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        x, k, c = symbols("x k c", real=True)
+        s = solve([integrate(2*x + c, (x, 0, k)) - A, 2*k + c - B], [k, c], dict=True)
+        ks = sorted(r[k] for r in s)
+        assert len(ks) == 2 and ks[0] > 0
+        big = [r for r in s if r[k] == ks[1]][0]
+        zero = -big[c]/2
+        assert 0 < zero < ks[1]
+        f = 2*x + big[c]
+        return {"a": ks, "b": abs(integrate(f, (x, 0, zero))) + abs(integrate(f, (x, zero, ks[1])))}
+
+# Rating: finds which condition of the theorem fails, then repairs the rule for one break; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.fundamental-theorem.a-price-that-jumps
+  title: "A Parking Price That Jumps"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { m: 3, h: '\frac{3t^2}{2}', p: 4, c: 2, b: 4, q: 35, I: 24, d: 31, k: 7 }
+    - { m: 2, h: 't^2', p: 5, c: 1, b: 3, q: 20, I: 9, d: 15, k: 6 }
+    - { m: 4, h: '2t^2', p: 3, c: 3, b: 5, q: 58, I: 50, d: 55, k: 5 }
+    - { m: 1, h: '\frac{t^2}{2}', p: 6, c: 2, b: 6, q: 28, I: 18, d: 22, k: 4 }
+  stem: |
+    A parking garage charges \$4 for any stay of up to 1 hour, and \$7 for any stay of more than 1 hour and up to 3 hours. Let $C(t)$ dollars be the price for a stay of $t$ hours.
+  parts:
+    - id: a
+      prompt: |
+        For $0 < t < 3$, the derivative $C'(t)$ is 0 at every time except $t = 1$. {{who}} says, "So $\displaystyle\int_{0.5}^2 C'(t)\,dt = 0$. But $C(2) - C(0.5) = 3$. The rule $\displaystyle\int_a^b f'(t)\,dt = f(b) - f(a)$ must be wrong." Explain what is really wrong.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: break, description: "Says that the graph of C has a break (a jump) at t = 1, so C has no derivative there", points: 1, dimension: reasoning }
+          - { id: condition, description: "Explains that the rule needs f to have a derivative on the whole interval, so it can't be used from 0.5 to 2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Another graph, $y = g(t)$, has one jump, at $t = {{c}}$. At every other value of $t$ from 0 to {{b}}, $g'(t) = {{m}}t$. Also, $g(0) = {{p}}$ and $g({{b}}) = {{q}}$. How far up does the graph jump at $t = {{c}}$?
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  words: { who: person }
+  solution: |
+    **(a)** The rule isn't wrong, but it has a condition: $f$ must have a derivative at every point from $a$ to $b$. At $t = 1$ the price jumps from \$4 to \$7. The graph of $C$ has a break there, and $C'(1)$ doesn't exist.
+
+    So the rule can't be used from $0.5$ to $2$. The integral adds up only the *gradual* change, which is 0. The whole change of \$3 happens in the jump, and $C'$ doesn't see it.
+
+    **(b)** Use the rule on each side of the jump, where the graph has no breaks. The gradual changes on the two sides add to
+    $$\int_0^{ {{c}} } {{m}}t\,dt + \int_{ {{c}} }^{ {{b}} } {{m}}t\,dt = \int_0^{ {{b}} } {{m}}t\,dt = \left[{{h}}\right]_0^{ {{b}} } = {{I}}.$$
+
+    The total change is ${{q}} - {{p}} = {{d}}$. The rest must come from the jump:
+    $${{d}} - {{I}} = {{k}}.$$
+    The graph jumps up by {{k}}.
+  verify: |
+    def answers(m, p, c, b, q, **rest):
+        t, J = symbols("t J", real=True)
+        left = p + integrate(m*t, (t, 0, c))
+        right = left + J + integrate(m*t, (t, c, b))
+        return {"b": solve(right - q, J)[0]}
+
+# Rating: recognizes a hidden product rule with an unknown function, then uses its sign; nearest anchor: Specialist questions near 1590.
+- id: meth.integrals.fundamental-theorem.a-factor-that-makes-it-fit
+  title: "An Exponential That Completes the Derivative"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Integrating a derivative"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1580, synthesis: 1590 }
+  variants:
+    - { n: 2, b: 1, p: 3, q: 5, e: 'e^{2x}', ne: '2e^{2x}', E: 'e^{2}', l: 'f''(x) + 2f(x)', k: '5e^{2} - 3', r: '3e^{-2}', R: '-2' }
+    - { n: 1, b: 2, p: 4, q: 3, e: 'e^{x}', ne: 'e^{x}', E: 'e^{2}', l: 'f''(x) + f(x)', k: '3e^{2} - 4', r: '4e^{-2}', R: '-2' }
+    - { n: 1, b: 3, p: 2, q: 1, e: 'e^{x}', ne: 'e^{x}', E: 'e^{3}', l: 'f''(x) + f(x)', k: 'e^{3} - 2', r: '2e^{-3}', R: '-3' }
+    - { n: 3, b: 1, p: 6, q: 2, e: 'e^{3x}', ne: '3e^{3x}', E: 'e^{3}', l: 'f''(x) + 3f(x)', k: '2e^{3} - 6', r: '6e^{-3}', R: '-3' }
+  stem: |
+    The function $f$ can be differentiated, the graph of $f'$ has no breaks, and $f(0) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f({{b}}) = {{q}}$. Find the exact value of
+        $$\int_0^{ {{b}} } {{e}}\left({{l}}\right)dx.$$
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Suppose instead that $f({{b}})$ isn't known, but ${{l}} > 0$ for every $x$. Prove that $f({{b}}) > {{r}}$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: positive, description: "Says that the integrand in part (a) is now positive, because the exponential is always positive", points: 1, dimension: reasoning }
+          - { id: integral, description: "Deduces that the integral, written with f at the two ends, is positive", points: 1, dimension: proof }
+          - { id: divide, description: "Rearranges and divides by the positive exponential to get the inequality", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the integrand: ${{e}}f'(x) + {{ne}}f(x)$. This is exactly what the product rule gives for the derivative of ${{e}}f(x)$. So
+    $$\int_0^{ {{b}} } {{e}}\left({{l}}\right)dx = \Big[{{e}}f(x)\Big]_0^{ {{b}} } = {{E}}f({{b}}) - f(0).$$
+
+    With $f({{b}}) = {{q}}$ and $f(0) = {{p}}$, this is ${{k}}$.
+
+    **(b)** The exponential is always positive, and now so is the bracket. So the integrand is positive for every $x$, and its integral from 0 to {{b}} is positive. By part (a),
+    $${{E}}f({{b}}) - {{p}} > 0, \qquad {{E}}f({{b}}) > {{p}}.$$
+
+    Dividing by the positive number ${{E}}$ gives $f({{b}}) > {{p}}e^{ {{R}} }$, which is the result.
+  verify: |
+    def answers(n, b, p, q, **rest):
+        x = symbols("x", real=True)
+        vals = []
+        # two different functions through the same end points must give the same integral
+        for bend in (0, 3):
+            f = p + Rational(q - p, b)*x + bend*x*(x - b)
+            vals.append(simplify(integrate(expand(exp(n*x)*(diff(f, x) + n*f)), (x, 0, b))))
+        assert simplify(vals[0] - vals[1]) == 0
+        return {"a": vals[0]}
+
+# Rating: one idea, choosing the constant in a square that can't be negative, then carrying it to a new case; nearest anchor: Specialist questions near 1660.
+- id: meth.integrals.fundamental-theorem.the-integral-of-a-square
+  title: "The Least Possible Integral of a Square"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1730
+  responseSkills: { calculation: 1660, reasoning: 1720, proof: 1720 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. Let
+    $$A = \int_0^1 f(x)\,dx \qquad \text{and} \qquad B = \int_0^1 \left(f(x)\right)^2dx.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $k$ be any constant. Show that $\displaystyle\int_0^1 \left(f(x) - k\right)^2dx = B - 2kA + k^2$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands the square and splits the integral into three parts", points: 1, dimension: reasoning }
+          - { id: evaluate, description: "Takes out the constants and evaluates the integral of k² from 0 to 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $B \ge A^2$, whatever the function $f$ is.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: never, description: "Says that the integral in part (a) can't be negative, because a square is never negative", points: 1, dimension: proof }
+          - { id: choose, description: "Chooses k = A (or finds the k that makes the expression least) and reaches B ≥ A²", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now suppose that all we know about $f$ is $\displaystyle\int_0^1 xf(x)\,dx = 5$. Use $kx$ in place of $k$ to find the least possible value of $B$.
+      rating: 1730
+      answer: { type: numeric, key: '75' }
+  solution: |
+    **(a)** Expand the square and integrate each part. $k$ is a constant, so it comes outside:
+    $$\int_0^1 \left(f(x)\right)^2dx - 2k\int_0^1 f(x)\,dx + \int_0^1 k^2\,dx = B - 2kA + k^2.$$
+
+    **(b)** $\left(f(x) - k\right)^2$ is never negative, so its graph is never below the $x$-axis, and its integral from 0 to 1 can't be negative. So
+    $$B - 2kA + k^2 \ge 0 \qquad \text{for every constant } k.$$
+
+    This is most useful when the left side is as small as possible, which is at $k = A$. Then $B - 2A^2 + A^2 \ge 0$, so $B \ge A^2$.
+
+    **(c)** In the same way, for every constant $k$,
+    $$0 \le \int_0^1 \left(f(x) - kx\right)^2dx = B - 2k\int_0^1 xf(x)\,dx + k^2\int_0^1 x^2\,dx = B - 10k + \frac{k^2}{3}.$$
+
+    So $B \ge 10k - \dfrac{k^2}{3}$ for every $k$. The derivative of the right side is $10 - \dfrac{2k}{3}$, so it is greatest at $k = 15$, where it is $150 - 75 = 75$. So $B \ge 75$.
+
+    To see that 75 is possible, make the square 0 everywhere: $f(x) = 15x$. Then
+    $$\int_0^1 xf(x)\,dx = \int_0^1 15x^2\,dx = 5 \qquad \text{and} \qquad B = \int_0^1 225x^2\,dx = 75.$$
+    So the least possible value of $B$ is 75.
+  verify: |
+    def answers():
+        x, k, B = symbols("x k B", real=True)
+        lower = 2*k*5 - k**2*integrate(x**2, (x, 0, 1))
+        best = solve(diff(lower, k), k)[0]
+        f = best*x
+        assert integrate(x*f, (x, 0, 1)) == 5
+        assert integrate(f**2, (x, 0, 1)) == lower.subs(k, best)
+        # another function that fits the same condition does worse
+        g = 20*x**2
+        assert integrate(x*g, (x, 0, 1)) == 5 and integrate(g**2, (x, 0, 1)) > lower.subs(k, best)
+        return {"c": lower.subs(k, best)}

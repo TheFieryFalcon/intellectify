@@ -2717,3 +2717,291 @@
             return sum(f(n + 1, a)*f(n, b) for a in range(n + 2) for b in range(n + 1) if a > b)
         assert all(more(n, Rational(1, 2)) == Rational(1, 2) for n in range(1, 8))
         return {"c": more(1, Rational(3, 5))}
+
+# Rating: an "at least" count, then the same count with one trial fixed, then a condition; nearest anchor: Specialist questions near 1440.
+- id: meth.discrete.binomial.a-safe-with-several-keys
+  title: "A Safe That Needs Several Managers"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1430 }
+  variants:
+    - { n: 5, k: 3, p: '0.8', m: 4, j: 2, a: '0.94208', ar: '0.9421', c: '0.9728', b: '0.77824', br: '0.7782', d: '0.826086956522', dr: '0.8261' }
+    - { n: 6, k: 4, p: '0.7', m: 5, j: 3, a: '0.74431', ar: '0.7443', c: '0.8369', b: '0.585844', br: '0.5858', d: '0.787096774194', dr: '0.7871' }
+    - { n: 5, k: 2, p: '0.6', m: 4, j: 1, a: '0.91296', ar: '0.9130', c: '0.9744', b: '0.58464', br: '0.5846', d: '0.640378548896', dr: '0.6404' }
+    - { n: 7, k: 4, p: '0.75', m: 6, j: 3, a: '0.929443359375', ar: '0.9294', c: '0.9624', b: '0.721801757813', br: '0.7218', d: '0.776595744681', dr: '0.7766' }
+  stem: |
+    A bank has {{n}} managers. On any day, each manager is at work with probability ${{p}}$, independently of the others. The safe can be opened only if at least {{k}} of the managers are at work.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the safe can be opened on a given day.
+      rating: 1330
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        The bank adds a new rule. At least {{k}} managers must be at work, and the *senior* manager must be one of them. Find the probability that the safe can be opened now.
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        On one day, at least {{k}} managers are at work. Find the probability that the senior manager is one of them.
+      rating: 1450
+      answer: { type: numeric, key: '{{d}}', rounding: probability }
+  solution: |
+    **(a)** The number at work is $X \sim \text{Bin}({{n}}, {{p}})$, and $P(X \ge {{k}}) \approx {{ar}}$.
+
+    **(b)** The senior manager must be at work, with probability ${{p}}$. Then at least {{j}} of the other {{m}} managers must be there too. The number of these is $Y \sim \text{Bin}({{m}}, {{p}})$, and $P(Y \ge {{j}}) \approx {{c}}$. The senior manager is independent of the others, so multiply:
+    $${{p}} \times P(Y \ge {{j}}) \approx {{br}}.$$
+
+    **(c)** This is a conditional probability. The top is the probability that the senior manager is there *and* at least {{k}} managers are there, which is part (b). The bottom is part (a):
+    $$\frac{ {{br}} }{ {{ar}} } \approx {{dr}}.$$
+
+    This is more than ${{p}}$. Knowing that many managers are at work makes it more likely that any one of them is.
+  verify: |
+    def answers(n, k, p, **rest):
+        from itertools import product
+        p = Rational(str(p))
+        old = new = Integer(0)
+        for day in product((0, 1), repeat=n):
+            chance = p**sum(day)*(1 - p)**(n - sum(day))
+            if sum(day) >= k:
+                old += chance
+                if day[0]:
+                    new += chance
+        return {"a": old, "b": new, "c": new/old}
+
+# Rating: sees that an undetected error means an even number of them, not zero, then a condition; nearest anchor: Specialist questions near 1520.
+- id: meth.discrete.binomial.errors-that-cancel-out
+  title: "When Two Errors Hide Each Other"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1520, reading: 1500 }
+  variants:
+    - { n: 8, p: '0.05', q: '0.95', z: '0.663420431289', zr: '0.6634', a: '0.336579568711', ar: '0.3366', b: '0.051813173711', br: '0.0518', c: '0.072442308847', cr: '0.0724', l: '2, 4, 6 or 8' }
+    - { n: 10, p: '0.04', q: '0.96', z: '0.664832635992', zr: '0.6648', a: '0.335167364008', ar: '0.3352', b: '0.052361591120', br: '0.0524', c: '0.073008941150', cr: '0.0730', l: '2, 4, 6, 8 or 10' }
+    - { n: 12, p: '0.03', q: '0.97', z: '0.693842360995', zr: '0.6938', a: '0.306157639005', ar: '0.3062', b: '0.044117796412', br: '0.0441', c: '0.059783439484', cr: '0.0598', l: '2, 4, 6, 8, 10 or 12' }
+    - { n: 7, p: '0.1', q: '0.9', z: '0.4782969', zr: '0.4783', a: '0.5217031', ar: '0.5217', b: '0.1265607', br: '0.1266', c: '0.209240489001', cr: '0.2092', l: '2, 4 or 6' }
+  stem: |
+    A spacecraft sends a message as a row of {{n}} digits, each 0 or 1. On the way to Earth, each digit is changed to the other one with probability ${{p}}$, independently of the others.
+
+    The messages are made in such a way that the receiver can tell whether the *number* of changed digits is odd or even, but nothing else. So an odd number of changes is always noticed, and an even number never is.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that at least one digit is changed.
+      rating: 1290
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that at least one digit is changed but the receiver doesn't notice.
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        The receiver doesn't notice anything wrong with a message. Find the probability that it has been changed.
+      rating: 1530
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+  solution: |
+    The number of changed digits is $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** $P(X \ge 1) = 1 - P(X = 0) = 1 - {{q}}^{ {{n}} } \approx {{ar}}$.
+
+    **(b)** The receiver doesn't notice if $X$ is even. So $X$ must be {{l}}. Add these probabilities. The first is by far the largest, and the total is about ${{br}}$.
+
+    **(c)** Nothing is noticed when $X$ is even, and this includes $X = 0$. So
+    $$P(X \ge 1 \mid X \text{ is even}) = \frac{ {{br}} }{ {{br}} + P(X = 0)} \approx \frac{ {{br}} }{ {{br}} + {{zr}} } \approx {{cr}},$$
+    where the last step uses unrounded values.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        # follow the message digit by digit: chance of (no change yet), (even and changed), (odd)
+        clean, even, odd = Integer(1), Integer(0), Integer(0)
+        for _ in range(n):
+            clean, even, odd = clean*(1 - p), even*(1 - p) + odd*p, odd*(1 - p) + (clean + even)*p
+        assert clean + even + odd == 1
+        return {"a": even + odd, "b": even, "c": even/(even + clean)}
+
+# Rating: sees that the thrown-away trials leave Bernoulli trials with a new probability, then an "at least"; nearest anchor: Specialist questions near 1560.
+- id: meth.discrete.binomial.ignoring-the-draws
+  title: "Only the Rounds With a Winner Count"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.conditional] }
+  subsection: "Bernoulli trials"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1560, synthesis: 1550 }
+  variants:
+    - { a: '0.4', b: '0.2', d: '0.4', s: '0.6', r: '\frac{2}{3}', k: '0.790123456790', kr: '0.7901' }
+    - { a: '0.3', b: '0.2', d: '0.5', s: '0.5', r: '\frac{3}{5}', k: '0.68256', kr: '0.6826' }
+    - { a: '0.45', b: '0.15', d: '0.4', s: '0.6', r: '\frac{3}{4}', k: '0.896484375', kr: '0.8965' }
+    - { a: '0.2', b: '0.3', d: '0.5', s: '0.5', r: '\frac{2}{5}', k: '0.31744', kr: '0.3174' }
+  stem: |
+    Two players play a card game many times. In each round, player $A$ wins with probability ${{a}}$, player $B$ wins with probability ${{b}}$, and otherwise the round is a draw. The rounds are independent.
+
+    Draws don't count. The match goes on until 5 rounds have had a winner, and the player who has won more of these 5 rounds wins the match.
+  parts:
+    - id: a
+      prompt: |
+        A round has a winner. Find the probability that the winner is $A$.
+      rating: 1400
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        Find the probability that $A$ wins the match.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{who}} says, "Nobody knows how many rounds the match will take, so the number of rounds that $A$ wins isn't binomial." Explain why it *is* binomial.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: trials, description: "Identifies the trials as the 5 rounds that have a winner, so their number is fixed, although the total number of rounds isn't", points: 1, dimension: reasoning }
+          - { id: conditions, description: "Says that each of these is won by A with the same probability, the one in (a), independently of the others", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** A round has a winner with probability ${{a}} + {{b}} = {{s}}$. So
+    $$P(A \text{ wins} \mid \text{the round has a winner}) = \frac{ {{a}} }{ {{s}} } = {{r}}.$$
+
+    **(b)** Look only at the 5 rounds that have a winner. $A$ wins each of them with probability ${{r}}$, independently. So the number that $A$ wins is $X \sim \text{Bin}\left(5, {{r}}\right)$, and $A$ wins the match if $X \ge 3$:
+    $$P(X \ge 3) \approx {{kr}}.$$
+
+    **(c)** {{who}} is counting the wrong trials. The *total* number of rounds isn't fixed, but the draws make no difference to the match. The trials are the rounds that have a winner. There are always exactly 5 of them. Each has two outcomes, is independent of the others, and is won by $A$ with the same probability, ${{r}}$. So they are Bernoulli trials, and the number that $A$ wins is binomial.
+  verify: |
+    def answers(a, b, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        # solve the match as a game of states (wins of A, wins of B), where a draw stays in the same state
+        from functools import lru_cache
+        @lru_cache(None)
+        def win(x, y):
+            if x + y == 5:
+                return Integer(1) if x > y else Integer(0)
+            return (a*win(x + 1, y) + b*win(x, y + 1))/(a + b)
+        w = symbols("w")
+        first = solve(a + (1 - a - b)*w - w, w)[0]
+        return {"a": first, "b": win(0, 0)}
+
+# Rating: finds independence that holds for pairs but not for all three, and what it does to a count; nearest anchor: Specialist questions near 1590.
+- id: meth.discrete.binomial.three-friends-and-their-months
+  title: "Three Friends and Their Birth Months"
+  skills: { primary: meth.discrete.binomial, secondary: [meth.probability.independence] }
+  subsection: "When a binomial model fits"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600, synthesis: 1590 }
+  stem: |
+    Ana, Ben and Cai were each born in one of the 12 months. Every month is equally likely, and the three months are independent. They make three pairs: Ana and Ben, Ben and Cai, and Ana and Cai. Let $X$ be the number of pairs whose two people were born in the same month.
+  parts:
+    - id: a
+      prompt: |
+        Show that "Ana and Ben were born in the same month" and "Ben and Cai were born in the same month" are independent events.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: single, description: "Finds that each event has probability 1/12", points: 1, dimension: reasoning }
+          - { id: both, description: "Finds the probability of both: all three have the same month, 1/144", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares this with the product 1/12 × 1/12 and concludes that the events are independent", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        {{who}} says, "There are three pairs. Each is a match with probability $\frac{1}{12}$, and part (a) works for any two pairs. So $X \sim \text{Bin}\left(3, \frac{1}{12}\right)$." Explain why this is wrong.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: impossible, description: "Finds a fact that a binomial variable can't have: if two pairs match, the third must match too, so X is never 2", points: 1, dimension: reasoning }
+          - { id: condition, description: "Links this to the condition that fails: the three trials together aren't independent, although any two of them are", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Find $E(X)$.
+      rating: 1570
+      answer: { type: numeric, key: '\frac{1}{4}' }
+  words: { who: person }
+  solution: |
+    **(a)** Whatever month Ben was born in, Ana was born in the same month with probability $\dfrac{1}{12}$, and so was Cai. So each event has probability $\dfrac{1}{12}$.
+
+    Both events happen when Ana's month and Cai's month are both the same as Ben's. Ana's and Cai's months are independent, so this has probability
+    $$\frac{1}{12} \times \frac{1}{12} = \frac{1}{144}.$$
+    This is the product of the two probabilities, so the events are independent.
+
+    **(b)** Suppose that two of the pairs match. Then all three friends were born in the same month, so the third pair matches as well. So $X$ can be 0, 1 or 3, but never 2. A $\text{Bin}\left(3, \frac{1}{12}\right)$ variable takes the value 2 with a positive probability. So $X$ isn't binomial.
+
+    For Bernoulli trials, no result may depend on the *others together*. Any two of these pairs are independent, but two of them together decide the third.
+
+    **(c)** Find the distribution of $X$. All three months are the same with probability $\dfrac{1}{144}$, and then $X = 3$. All three are different with probability $\dfrac{11}{12} \times \dfrac{10}{12} = \dfrac{110}{144}$, and then $X = 0$. In all other cases, exactly two are the same, so
+    $$P(X = 1) = 1 - \frac{1}{144} - \frac{110}{144} = \frac{33}{144}.$$
+    So
+    $$E(X) = 1 \times \frac{33}{144} + 3 \times \frac{1}{144} = \frac{36}{144} = \frac{1}{4}.$$
+
+    This is $3 \times \dfrac{1}{12}$, the same mean as the binomial model gives. Only the spread is different.
+  verify: |
+    def answers():
+        total, seen = 0, set()
+        for a in range(12):
+            for b in range(12):
+                for c in range(12):
+                    x = (a == b) + (b == c) + (a == c)
+                    seen.add(x)
+                    total += x
+        assert seen == {0, 1, 3}
+        return {"c": Rational(total, 12**3)}
+
+# Rating: a general ratio of neighbors, shown to fall, which settles the whole shape; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.binomial.once-it-falls-it-keeps-falling
+  title: "Why a Binomial Graph Has Only One Hill"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1660
+  responseSkills: { calculation: 1560, reasoning: 1650, proof: 1650 }
+  stem: |
+    Let $X \sim \text{Bin}(n, p)$ with $0 < p < 1$. The graph of the distribution has a column for each value $x = 0, 1, 2, \ldots, n$, and the height of each column is $P(X = x)$. For $x = 0, 1, \ldots, n - 1$, let
+    $$r(x) = \frac{P(X = x + 1)}{P(X = x)}.$$
+  parts:
+    - id: a
+      prompt: |
+        Show that $r(x) = \dfrac{n - x}{x + 1} \times \dfrac{p}{1 - p}$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: write, description: "Writes both probabilities with the binomial formula and cancels the powers of p and 1 − p correctly", points: 1, dimension: reasoning }
+          - { id: choose, description: "Simplifies the ratio of the two combinations to (n − x)/(x + 1)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that once a column is shorter than the one before it, every later column is shorter than the one before *it*.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: link, description: "Says that a column is shorter than the one before it exactly when r(x) < 1", points: 1, dimension: proof }
+          - { id: falling, description: "Shows that r(x) gets smaller as x increases (e.g. the top falls and the bottom rises)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that once r(x) < 1, it stays below 1, so the columns keep falling", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A teacher records the number of right answers out of 10 for each student in a very large group. The graph of the results rises to a peak at 3, falls to a low point at 5, rises to another peak at 8, and then falls. {{who}} suggests a binomial model with $n = 10$. Use part (b) to explain why no value of $p$ would fit, and suggest a reason for the two peaks.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: shape, description: "Says that a binomial graph can't rise again after it has fallen, whatever p is", points: 1, dimension: reasoning }
+          - { id: reason, description: "Suggests a sensible reason, such as two kinds of student with different probabilities of a right answer", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** Write both probabilities with the formula:
+    $$r(x) = \frac{\binom{n}{x + 1}p^{x + 1}(1 - p)^{n - x - 1} }{\binom{n}{x}p^x(1 - p)^{n - x} } = \frac{\binom{n}{x + 1} }{\binom{n}{x} } \times \frac{p}{1 - p}.$$
+
+    For the combinations,
+    $$\frac{\binom{n}{x + 1} }{\binom{n}{x} } = \frac{n!}{(x + 1)!\,(n - x - 1)!} \times \frac{x!\,(n - x)!}{n!} = \frac{n - x}{x + 1}.$$
+
+    **(b)** The column at $x + 1$ is shorter than the column at $x$ exactly when $r(x) < 1$.
+
+    When $x$ increases, $n - x$ gets smaller and $x + 1$ gets larger. So $\dfrac{n - x}{x + 1}$ gets smaller. The factor $\dfrac{p}{1 - p}$ is positive and doesn't depend on $x$. So $r(x)$ gets smaller each time.
+
+    Suppose that some column is shorter than the one before it, so that $r(x) < 1$ for some $x$. Then $r$ is even smaller for every later $x$, so it is still less than 1. So every later column is shorter than the one before it.
+
+    **(c)** The graph falls from 3 to 5 and then rises again. By part (b), a binomial graph can never rise after it has fallen, whatever $p$ is. So no binomial model fits.
+
+    Perhaps the group is a mixture of two kinds of student. For example, some have studied, and get each question right with a probability of about $0.8$, and others haven't, with a probability of about $0.3$. A binomial model needs the same probability for everyone.

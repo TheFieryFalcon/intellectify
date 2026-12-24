@@ -2441,3 +2441,246 @@
     **(c)** Now $m = n$, so $x^{m - n} = 1$, and the fraction $\dfrac{p(x)}{q(x)}$ approaches the constant $C$ as $x \to \infty$. But $\ln x$ increases without limit. For example, it is greater than $C + 1$ for every $x > e^{C + 1}$. So the two can't be equal for every $x > 0$, and $\ln x$ has no formula of this kind.
 
     (With $m = n$, part (b) also gives $\dfrac{1}{2} \to 1$, which is impossible by itself.)
+
+# Rating: matches a derivative to the gradient of a chord with logarithms in it; nearest anchor: Specialist questions near 1420.
+- id: meth.logarithms.ln-calculus.parallel-to-a-chord
+  title: "Tangent to ln x, Parallel to a Chord"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { a: '2', b: '6', d: '4', g: '\frac{\ln 6 - \ln 2}{6 - 2} = \frac{\ln 3}{4}', k: '\frac{4}{\ln 3}', kr: '3.64' }
+    - { a: '1', b: 'e', d: 'e - 1', g: '\frac{\ln e - \ln 1}{e - 1} = \frac{1}{e - 1}', k: 'e - 1', kr: '1.72' }
+    - { a: '3', b: '15', d: '12', g: '\frac{\ln 15 - \ln 3}{15 - 3} = \frac{\ln 5}{12}', k: '\frac{12}{\ln 5}', kr: '7.46' }
+    - { a: '1', b: 'e^2', d: 'e^2 - 1', g: '\frac{\ln e^2 - \ln 1}{e^2 - 1} = \frac{2}{e^2 - 1}', k: '\frac{e^2 - 1}{2}', kr: '3.19' }
+  stem: |
+    $P$ and $Q$ are the points on the curve $y = \ln x$ where $x = {{a}}$ and $x = {{b}}$. At one point of the curve, the tangent is parallel to the line $PQ$. Find the exact $x$-coordinate of this point.
+  parts:
+    - id: a
+      prompt: "$x =$"
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The gradient of the line $PQ$ is
+    $${{g}}.$$
+
+    The gradient of the curve is $\dfrac{dy}{dx} = \dfrac{1}{x}$. Parallel lines have equal gradients, so $\dfrac{1}{x}$ is equal to the gradient of $PQ$. Turn both fractions upside down:
+    $$x = {{k}} \approx {{kr}}.$$
+
+    This is between ${{a}}$ and ${{b}}$, as a sketch suggests.
+  verify: |
+    def answers(a, b, **rest):
+        t = symbols("t", positive=True)
+        val = lambda s: sympify(s.replace("^", "**").replace("e", "E"))
+        p, q = val(a), val(b)
+        slope = (log(q) - log(p))/(q - p)
+        return {"a": simplify(solve(diff(log(t), t) - slope, t)[0])}
+
+# Rating: explains why two different-looking antiderivatives agree and a third doesn't; nearest anchor: Specialist questions near 1420.
+- id: meth.logarithms.ln-calculus.three-answers-to-one-integral
+  title: "Three Answers to One Integral"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1440
+  responseSkills: { reasoning: 1440, calculation: 1380 }
+  variants:
+    - { n: 3, k: 2, v: '\frac{1}{3}\ln 2' }
+    - { n: 5, k: 4, v: '\frac{1}{5}\ln 4' }
+    - { n: 2, k: 7, v: '\frac{1}{2}\ln 7' }
+    - { n: 4, k: 3, v: '\frac{1}{4}\ln 3' }
+  stem: |
+    Three students find $\displaystyle\int \frac{1}{ {{n}}x}\,dx$ for $x > 0$.
+
+    - Student 1: $\dfrac{1}{ {{n}} }\ln x + c$
+    - Student 2: $\dfrac{1}{ {{n}} }\ln({{n}}x) + c$
+    - Student 3: $\ln({{n}}x) + c$
+  parts:
+    - id: a
+      prompt: |
+        Which students are right? Explain how two answers that look different can both be right, and what the mistake is in the other answer.
+      marks: 3
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: check, description: "Says that students 1 and 2 are right, with a reason (e.g. differentiates both answers)", points: 1, dimension: reasoning }
+          - { id: constant, description: "Explains that ln(nx) = ln n + ln x, so the two answers differ only by a constant, which can be part of c", points: 1, dimension: reasoning }
+          - { id: mistake, description: "Explains that student 3 is wrong: the derivative of ln(nx) is 1/x, so the factor 1/n is missing", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find the exact value of $\displaystyle\int_1^{ {{k}} } \frac{1}{ {{n}}x}\,dx$.
+      rating: 1290
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** Check each answer by differentiating it.
+
+    - Student 1: $\dfrac{1}{ {{n}} } \times \dfrac{1}{x} = \dfrac{1}{ {{n}}x}$, which is right.
+    - Student 2: $\dfrac{1}{ {{n}} } \times \dfrac{ {{n}} }{ {{n}}x} = \dfrac{1}{ {{n}}x}$, which is also right.
+    - Student 3: $\dfrac{ {{n}} }{ {{n}}x} = \dfrac{1}{x}$, which is {{n}} times too large. This student forgot to divide by {{n}}, the derivative of the inside.
+
+    The first two are the same family of functions, because of a logarithm law:
+    $$\frac{1}{ {{n}} }\ln({{n}}x) = \frac{1}{ {{n}} }\ln x + \frac{1}{ {{n}} }\ln {{n}}.$$
+    The last term is a constant. The $+\,c$ can be any constant, so it takes in this one as well.
+
+    **(b)** Using Student 1's answer,
+    $$\left[\frac{1}{ {{n}} }\ln x\right]_1^{ {{k}} } = \frac{1}{ {{n}} }\ln {{k}} - 0 = {{v}}.$$
+
+    Student 2's answer gives the same value, because the extra constant cancels.
+  verify: |
+    def answers(n, k, **rest):
+        x = symbols("x", positive=True)
+        assert simplify(diff(log(n*x)/n, x) - 1/(n*x)) == 0
+        assert simplify(diff(log(n*x), x) - 1/(n*x)) != 0
+        return {"b": integrate(1/(n*x), (x, 1, k))}
+
+# Rating: uses the f′/f pattern for an unknown function, once with a chain rule inside; nearest anchor: Specialist questions near 1470.
+- id: meth.logarithms.ln-calculus.a-table-is-enough
+  title: "A Logarithm From Three Table Values"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { p: 2, q: 6, r: 50, a: '\ln 3', B: '\frac{f(9)}{f(1)} = \frac{50}{2} = 25', b: '\ln 5' }
+    - { p: 3, q: 21, r: 48, a: '\ln 7', B: '\frac{f(9)}{f(1)} = \frac{48}{3} = 16', b: '\ln 4' }
+    - { p: 5, q: 10, r: 45, a: '\ln 2', B: '\frac{f(9)}{f(1)} = \frac{45}{5} = 9', b: '\ln 3' }
+    - { p: 1, q: 11, r: 36, a: '\ln 11', B: '\frac{f(9)}{f(1)} = \frac{36}{1} = 36', b: '\ln 6' }
+  stem: |
+    The table gives all that is known about a function $f$, except that $f(x) > 0$ for every $x$, and that the graph of $f'$ has no breaks.
+
+    | $x$ | 1 | 3 | 9 |
+    |---|---|---|---|
+    | $f(x)$ | ${{p}}$ | ${{q}}$ | ${{r}}$ |
+
+    Write each answer as a single logarithm.
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_1^3 \frac{f'(x)}{f(x)}\,dx$.
+      rating: 1340
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_1^3 \frac{xf'(x^2)}{f(x^2)}\,dx$.
+      rating: 1480
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    **(a)** The top is the derivative of the bottom, and $f$ is positive. So
+    $$\int_1^3 \frac{f'(x)}{f(x)}\,dx = \Big[\ln f(x)\Big]_1^3 = \ln {{q}} - \ln {{p}} = {{a}}.$$
+
+    **(b)** Now the bottom is $f(x^2)$. By the chain rule, its derivative is $2xf'(x^2)$, which is twice the top. So
+    $$\int_1^3 \frac{xf'(x^2)}{f(x^2)}\,dx = \frac{1}{2}\Big[\ln f(x^2)\Big]_1^3 = \frac{1}{2}\left(\ln f(9) - \ln f(1)\right).$$
+
+    This needs the values of $f$ at $3^2 = 9$ and $1^2 = 1$. Here ${{B}}$, so the integral is half of the logarithm of this number:
+    $$\frac{1}{2}\left(\ln {{r}} - \ln {{p}}\right) = {{b}}.$$
+  verify: |
+    def answers(p, q, r, **rest):
+        x = symbols("x", positive=True)
+        # one positive function through the three points: e to a quadratic
+        a, b, c = symbols("a b c")
+        g = a*x**2 + b*x + c
+        s = solve([g.subs(x, 1) - log(p), g.subs(x, 3) - log(q), g.subs(x, 9) - log(r)], [a, b, c])
+        g = g.subs(s)
+        one = integrate(diff(g, x), (x, 1, 3))
+        two = integrate(expand(x*diff(g, x).subs(x, x**2)), (x, 1, 3))
+        return {"a": simplify(one), "b": simplify(two)}
+
+# Rating: turns a product condition into a sum with ln, then differentiates both sides; nearest anchor: Specialist questions near 1590.
+- id: meth.logarithms.ln-calculus.a-function-times-its-reflection
+  title: "When f(x) Times f(−x) Is Always 1"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600, proof: 1590 }
+  variants:
+    - { a: 2, p: 5, q: 15, R: 3, k: '\frac{3}{5}' }
+    - { a: 3, p: 4, q: 8, R: 2, k: '\frac{1}{2}' }
+    - { a: 1, p: 3, q: 12, R: 4, k: '\frac{4}{3}' }
+    - { a: 4, p: 7, q: 14, R: 2, k: '\frac{2}{7}' }
+  stem: |
+    The function $f$ is positive and can be differentiated for every real $x$. Also,
+    $$f(x) \times f(-x) = 1 \qquad \text{for every real } x.$$
+    One function like this is $e^x$, but there are many others.
+  parts:
+    - id: a
+      prompt: |
+        By taking the natural logarithm of both sides, prove that
+        $$\frac{f'(-x)}{f(-x)} = \frac{f'(x)}{f(x)} \qquad \text{for every real } x.$$
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: logs, description: "Takes logarithms and uses the product law to get ln f(x) + ln f(−x) = 0", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates ln f(−x) correctly, with the minus sign from the chain rule", points: 1, dimension: reasoning }
+          - { id: finish, description: "Differentiates the constant to get 0 and rearranges to the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $f({{a}}) = {{p}}$ and $f'({{a}}) = {{q}}$. Find $f'(-{{a}})$.
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Take logarithms. The logarithm of a product is a sum, and $\ln 1 = 0$:
+    $$\ln f(x) + \ln f(-x) = 0.$$
+
+    Differentiate with respect to $x$. In the second term, the inside is $f(-x)$, and its derivative is $-f'(-x)$ by the chain rule. So
+    $$\frac{f'(x)}{f(x)} - \frac{f'(-x)}{f(-x)} = 0, \qquad \frac{f'(-x)}{f(-x)} = \frac{f'(x)}{f(x)}.$$
+
+    **(b)** First, $f(-{{a}}) = \dfrac{1}{f({{a}})} = \dfrac{1}{ {{p}} }$. By part (a),
+    $$\frac{f'(-{{a}})}{f(-{{a}})} = \frac{f'({{a}})}{f({{a}})} = \frac{ {{q}} }{ {{p}} } = {{R}}.$$
+
+    So $f'(-{{a}}) = {{R}} \times \dfrac{1}{ {{p}} } = {{k}}$.
+  verify: |
+    def answers(a, p, q, **rest):
+        x, u, v = symbols("x u v", real=True)
+        # an odd index makes the product 1: f = e^(u x + v x^3), fitted to the two facts
+        g = u*x + v*x**3
+        s = solve([g.subs(x, a) - log(p), diff(g, x).subs(x, a) - Rational(q, p)], [u, v])
+        f = exp(g.subs(s))
+        return {"b": simplify(diff(f, x).subs(x, -a))}
+
+# Rating: one idea, comparing each step of a sum with a strip under 1/x, used for a difference that settles down; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.ln-calculus.a-gap-that-settles-down
+  title: "The Gap Between a Sum and a Logarithm"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    For a positive whole number $n$, let
+    $$H_n = 1 + \frac{1}{2} + \frac{1}{3} + \cdots + \frac{1}{n}.$$
+    As $n$ increases, both $H_n$ and $\ln n$ grow without limit, but very slowly. Let $G_n = H_n - \ln n$ be the gap between them. For example, $G_1 = 1 - \ln 1 = 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the gap always gets smaller: $G_{n+1} < G_n$ for every positive whole number $n$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: difference, description: "Finds the change in the gap: G at n + 1 minus G at n is 1/(n + 1) − (ln(n + 1) − ln n)", points: 1, dimension: proof }
+          - { id: area, description: "Writes ln(n + 1) − ln n as the area under y = 1/x from n to n + 1", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares this strip with a rectangle of height 1/(n + 1) inside it, and concludes that the change is negative", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that even so, the gap is always positive: $G_n > 0$ for every $n$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: rectangles, description: "Compares each term 1/k with the area under y = 1/x from k to k + 1", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds these to show that H at n is more than ln(n + 1)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Uses ln(n + 1) > ln n to conclude that the gap is positive", points: 1, dimension: proof }
+  solution: |
+    The curve $y = \dfrac{1}{x}$ falls as $x$ increases. So on the interval from $k$ to $k + 1$, its height is always between $\dfrac{1}{k + 1}$ and $\dfrac{1}{k}$. The interval is 1 unit wide, so the area under the curve is between the areas of two rectangles:
+    $$\frac{1}{k + 1} < \int_k^{k+1} \frac{1}{x}\,dx < \frac{1}{k}.$$
+
+    **(a)** Going from $n$ to $n + 1$ adds one term to the sum. So the gap changes by
+    $$G_{n+1} - G_n = \frac{1}{n + 1} - \left(\ln(n + 1) - \ln n\right) = \frac{1}{n + 1} - \int_n^{n+1} \frac{1}{x}\,dx.$$
+
+    By the left inequality with $k = n$, the area is more than $\dfrac{1}{n + 1}$. So the change is negative, and $G_{n+1} < G_n$.
+
+    **(b)** Use the right inequality for $k = 1, 2, \ldots, n$ and add:
+    $$H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n} > \int_1^{n+1} \frac{1}{x}\,dx = \ln(n + 1).$$
+
+    Since $\ln(n + 1) > \ln n$, we have $H_n > \ln n$, so $G_n > 0$.
+
+    So the gap keeps falling, but it can never reach 0. It settles down to a number, which is about $0.577$.

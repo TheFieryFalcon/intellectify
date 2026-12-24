@@ -2802,3 +2802,288 @@
         assert best == [simplify(sqrt(3)/3)]
         v = V(best[0])
         return {"a": 2*R*best[0], "b": simplify(v), "c": simplify(v/(4*pi*R**3/3))}
+
+# Rating: a familiar minimum of two reciprocals whose bottoms share a fixed total; nearest anchor: Specialist questions near 1480.
+- id: meth.further-differentiation.optimization.sharing-the-processors
+  title: "Sharing Processors Between Two Jobs"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1490
+  responseSkills: { calculation: 1470, reasoning: 1470, reading: 1450 }
+  variants:
+    - { A: 160, B: 90, N: 35, u: 4, v: 3, k: 20, j: 15, s: 8, t: 6, T: 14, A2: 320, B2: 180 }
+    - { A: 90, B: 40, N: 25, u: 3, v: 2, k: 15, j: 10, s: 6, t: 4, T: 10, A2: 180, B2: 80 }
+    - { A: 250, B: 160, N: 18, u: 5, v: 4, k: 10, j: 8, s: 25, t: 20, T: 45, A2: 500, B2: 320 }
+    - { A: 48, B: 27, N: 14, u: 4, v: 3, k: 8, j: 6, s: 6, t: '4.5', T: '10.5', A2: 96, B2: 54 }
+  stem: |
+    A computer has {{N}} processors to share between two jobs. With $x$ processors, the first job takes $\dfrac{ {{A}} }{x}$ minutes. The second job gets all the other processors. With $y$ processors, it would take $\dfrac{ {{B}} }{y}$ minutes.
+
+    The computer should make the *sum* of the two times as small as possible.
+  parts:
+    - id: a
+      prompt: |
+        How many processors should the first job get?
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find the least possible sum of the two times, in minutes.
+      rating: 1450
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    **(a)** The second job gets ${{N}} - x$ processors, so the sum of the times is
+    $$S = \frac{ {{A}} }{x} + \frac{ {{B}} }{ {{N}} - x}, \qquad 0 < x < {{N}}.$$
+
+    Differentiate. The chain rule makes the second term positive:
+    $$\frac{dS}{dx} = -\frac{ {{A}} }{x^2} + \frac{ {{B}} }{({{N}} - x)^2}.$$
+
+    This is 0 when $\dfrac{({{N}} - x)^2}{x^2} = \dfrac{ {{B}} }{ {{A}} } = \dfrac{ {{v}}^2}{ {{u}}^2}$. Both $x$ and ${{N}} - x$ are positive, so
+    $$\frac{ {{N}} - x}{x} = \frac{ {{v}} }{ {{u}} }.$$
+    So the processors are shared in the ratio ${{u}} : {{v}}$, and $x = {{k}}$.
+
+    The second derivative is $\dfrac{ {{A2}} }{x^3} + \dfrac{ {{B2}} }{({{N}} - x)^3}$, which is positive for every $x$ from 0 to {{N}}. So the curve is concave up all the way, and this is the least value.
+
+    **(b)** The first job takes ${{A}} \div {{k}} = {{s}}$ minutes and the second takes ${{B}} \div {{j}} = {{t}}$ minutes. The sum is ${{T}}$ minutes.
+  verify: |
+    def answers(A, B, N, **rest):
+        x = symbols("x", positive=True)
+        S = Integer(A)/x + Integer(B)/(N - x)
+        c = [r for r in solve(diff(S, x), x) if 0 < r < N]
+        assert len(c) == 1
+        assert all(S.subs(x, k) >= S.subs(x, c[0]) for k in range(1, N))
+        return {"a": c[0], "b": S.subs(x, c[0])}
+
+# Rating: builds a flow from a gap and a length, then a quotient; nearest anchor: Specialist questions near 1500.
+- id: meth.further-differentiation.optimization.cars-through-a-tunnel
+  title: "The Speed That Gets the Most Cars Through"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1510
+  responseSkills: { calculation: 1470, reasoning: 1490, reading: 1500 }
+  variants:
+    - { L: 4, k: 9, q: 36, v: 6, f: '0.75', C: 45, g: 4 }
+    - { L: 5, k: '7.2', q: 36, v: 6, f: '0.6', C: 36, g: 5 }
+    - { L: 6, k: '13.5', q: 81, v: 9, f: '0.75', C: 45, g: 6 }
+    - { L: 5, k: '12.8', q: 64, v: 8, f: '0.8', C: 48, g: 5 }
+  stem: |
+    Cars drive through a long tunnel in one line, all at the same speed of $v$ m/s. Each car is {{L}} m long. To be safe, the gap between each car and the next must be $\dfrac{v^2}{ {{k}} }$ meters, because faster cars need much more room to stop.
+
+    If the cars go too slowly, few of them get through. If they go too fast, the gaps are so large that few get through either.
+  parts:
+    - id: a
+      prompt: |
+        Find the number of cars that pass a fixed point of the tunnel each *second*, in terms of $v$.
+      rating: 1470
+      answer: { type: expression, key: '\frac{v}{ {{L}} + \frac{v^2}{ {{k}} } }', vars: { v: { domain: [1, 20] } } }
+    - id: b
+      prompt: |
+        Find the speed, in m/s, at which the most cars get through.
+      rating: 1510
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        Find the greatest number of cars that can get through each *minute*.
+      rating: 1470
+      answer: { type: numeric, key: '{{C}}' }
+  solution: |
+    **(a)** Each car takes up its own length and the gap behind it: ${{L}} + \dfrac{v^2}{ {{k}} }$ meters of road. In one second, $v$ meters of the line of cars pass the fixed point. So the number of cars per second is
+    $$F = \frac{v}{ {{L}} + \frac{v^2}{ {{k}} } }.$$
+
+    **(b)** Use the quotient rule:
+    $$\frac{dF}{dv} = \frac{\left({{L}} + \frac{v^2}{ {{k}} }\right) - v \times \frac{2v}{ {{k}} } }{\left({{L}} + \frac{v^2}{ {{k}} }\right)^2} = \frac{ {{L}} - \frac{v^2}{ {{k}} } }{\left({{L}} + \frac{v^2}{ {{k}} }\right)^2}.$$
+
+    This is 0 when $v^2 = {{L}} \times {{k}} = {{q}}$, so $v = {{v}}$. The derivative is positive for smaller speeds and negative for larger ones, so this gives the greatest value.
+
+    **(c)** At {{v}} m/s the gap is $\dfrac{ {{q}} }{ {{k}} } = {{g}}$ m, exactly the length of a car. The number of cars per second is $\dfrac{ {{v}} }{ {{L}} + {{g}} } = {{f}}$. Each minute, ${{f}} \times 60 = {{C}}$ cars get through.
+  verify: |
+    def answers(L, k, **rest):
+        v = symbols("v", positive=True)
+        k = Rational(str(k))
+        F = v/(L + v**2/k)
+        c = solve(diff(F, v), v)
+        assert len(c) == 1 and F.subs(v, c[0]) > max(F.subs(v, c[0]/2), F.subs(v, 2*c[0]))
+        return {"a": F, "b": c[0], "c": 60*F.subs(v, c[0])}
+
+# Rating: sets up a trapezium with an angle, then a derivative that becomes a simple trigonometric equation; nearest anchor: Specialist questions near 1540.
+- id: meth.further-differentiation.optimization.three-equal-boards
+  title: "A Channel Made From Three Equal Boards"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1550
+  responseSkills: { calculation: 1520, reasoning: 1540 }
+  variants:
+    - { s: 10, q: 100, k: '75\sqrt{3}' }
+    - { s: 20, q: 400, k: '300\sqrt{3}' }
+    - { s: 12, q: 144, k: '108\sqrt{3}' }
+    - { s: 8, q: 64, k: '48\sqrt{3}' }
+  stem: |
+    A farmer makes a water channel from three long boards, each {{s}} cm wide. One board lies flat on the ground. The other two are joined to its long edges and lean outward, each at an angle of $\theta$ to the ground, where $0 < \theta \le \dfrac{\pi}{2}$. The cross-section of the channel is a trapezium, open along the top.
+  parts:
+    - id: a
+      prompt: |
+        Find the area of the cross-section, $A$ cm², in terms of $\theta$. $A =$
+      rating: 1480
+      answer: { type: expression, key: '{{q}}\sin\theta(1 + \cos\theta)', vars: { theta: { domain: [0.1, 1.5] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $\theta$ that gives the greatest area.
+      rating: 1550
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the exact greatest area, in cm².
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Each leaning board goes ${{s}}\cos\theta$ cm outward and ${{s}}\sin\theta$ cm up. So the parallel sides of the trapezium are ${{s}}$ and ${{s}} + 2 \times {{s}}\cos\theta$, and its height is ${{s}}\sin\theta$. The average of the parallel sides is ${{s}} + {{s}}\cos\theta$, so
+    $$A = ({{s}} + {{s}}\cos\theta) \times {{s}}\sin\theta = {{q}}\sin\theta(1 + \cos\theta).$$
+
+    **(b)** Use the product rule, and then $\sin^2\theta = 1 - \cos^2\theta$:
+    $$\frac{dA}{d\theta} = {{q}}\left(\cos\theta(1 + \cos\theta) - \sin^2\theta\right).$$
+    Here $\sin^2\theta = (1 - \cos\theta)(1 + \cos\theta)$, so
+    $$\frac{dA}{d\theta} = {{q}}(1 + \cos\theta)(\cos\theta - 1 + \cos\theta) = {{q}}(1 + \cos\theta)(2\cos\theta - 1).$$
+
+    For $0 < \theta \le \dfrac{\pi}{2}$ the first bracket is positive. So the derivative is 0 only when $\cos\theta = \dfrac{1}{2}$, at $\theta = \dfrac{\pi}{3}$. It is positive before this and negative after it, so the area is greatest here.
+
+    **(c)** At $\theta = \dfrac{\pi}{3}$,
+    $$A = {{q}} \times \frac{\sqrt{3} }{2} \times \frac{3}{2} = {{k}} \text{ cm}^2.$$
+
+    Boards standing straight up would give only {{q}} cm².
+  verify: |
+    def answers(s, **rest):
+        t = symbols("theta", positive=True)
+        # the area from the corners of the trapezium
+        P = [(0, 0), (s, 0), (s + s*cos(t), s*sin(t)), (-s*cos(t), s*sin(t))]
+        A = sum(P[i][0]*P[(i + 1) % 4][1] - P[(i + 1) % 4][0]*P[i][1] for i in range(4))/2
+        assert simplify(diff(A, t).subs(t, pi/3)) == 0
+        best = float(A.subs(t, pi/3))
+        assert all(float(A.subs(t, pi*i/400)) <= best + 1e-9 for i in range(1, 201))
+        return {"a": simplify(A), "b": pi/3, "c": simplify(A.subs(t, pi/3))}
+
+# Rating: a rule in two pieces with no stationary point, so the best choice is where the pieces meet or at an end; nearest anchor: Specialist questions near 1610.
+- id: meth.further-differentiation.optimization.running-through-the-rain
+  title: "Is It Worth Running in the Rain?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1620, reading: 1600 }
+  variants:
+    - { D: 100, a: 6, b: 4, w: 3, M: 8, A: '\frac{1800}{v} - 400', B: '400 - \frac{600}{v}', da: '-\frac{1800}{v^2}', db: '\frac{600}{v^2}', sg: 'positive', mv: 'increases', k: 3, W: 200, why: 'So the least value is where the two rules meet, at $v = 3$. Going exactly as fast as the wind keeps the front and the back dry.', wk: '\frac{1800}{3} - 400' }
+    - { D: 100, a: 10, b: 2, w: 3, M: 8, A: '\frac{1600}{v} - 200', B: '\frac{400}{v} + 200', da: '-\frac{1600}{v^2}', db: '-\frac{400}{v^2}', sg: 'negative', mv: 'decreases', k: 8, W: 250, why: 'So $W$ decreases all the way, and the least value is at the end of the domain, at $v = 8$. Here it is best to run as fast as possible.', wk: '\frac{400}{8} + 200' }
+    - { D: 60, a: 5, b: 5, w: 2, M: 6, A: '\frac{900}{v} - 300', B: '300 - \frac{300}{v}', da: '-\frac{900}{v^2}', db: '\frac{300}{v^2}', sg: 'positive', mv: 'increases', k: 2, W: 150, why: 'So the least value is where the two rules meet, at $v = 2$. Going exactly as fast as the wind keeps the front and the back dry.', wk: '\frac{900}{2} - 300' }
+    - { D: 200, a: 9, b: 1, w: 5, M: 8, A: '\frac{2800}{v} - 200', B: '\frac{800}{v} + 200', da: '-\frac{2800}{v^2}', db: '-\frac{800}{v^2}', sg: 'negative', mv: 'decreases', k: 8, W: 300, why: 'So $W$ decreases all the way, and the least value is at the end of the domain, at $v = 8$. Here it is best to run as fast as possible.', wk: '\frac{800}{8} + 200' }
+  stem: |
+    {{who}} has to go {{D}} m in the rain without an umbrella, at a constant speed of $v$ m/s, where $0 < v \le {{M}}$. The wind blows at {{w}} m/s in the same direction, and it carries the rain with it.
+
+    - Every second, {{a}} mL of rain lands on {{who}} from above.
+    - Rain also lands on the front if $v > {{w}}$, or on the back if $v < {{w}}$. Every second, this is {{b}} mL for each 1 m/s of difference between $v$ and {{w}}.
+
+    Let $W$ mL be the total amount of rain that lands on {{who}} during the trip.
+  parts:
+    - id: a
+      prompt: |
+        Find $W$ in terms of $v$ for $0 < v \le {{w}}$. $W =$
+      rating: 1530
+      answer: { type: expression, key: '{{A}}', vars: { v: { domain: [0.5, 3] } } }
+    - id: b
+      prompt: |
+        Find $W$ in terms of $v$ for ${{w}} \le v \le {{M}}$. $W =$
+      rating: 1530
+      answer: { type: expression, key: '{{B}}', vars: { v: { domain: [3, 8] } } }
+    - id: c
+      prompt: |
+        Which speed, in m/s, keeps {{who}} the driest?
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}' }
+    - id: d
+      prompt: |
+        How many milliliters of rain land on {{who}} at this speed?
+      rating: 1540
+      answer: { type: numeric, key: '{{W}}' }
+  words: { who: person }
+  solution: |
+    The trip takes $\dfrac{ {{D}} }{v}$ seconds.
+
+    **(a)** If $v \le {{w}}$, the difference between the speeds is ${{w}} - v$. So
+    $$W = \frac{ {{D}} }{v}\left({{a}} + {{b}}({{w}} - v)\right) = {{A}}.$$
+
+    **(b)** If $v \ge {{w}}$, the difference is $v - {{w}}$. So
+    $$W = \frac{ {{D}} }{v}\left({{a}} + {{b}}(v - {{w}})\right) = {{B}}.$$
+
+    **(c)** Differentiate each rule.
+
+    - For $v < {{w}}$, $\dfrac{dW}{dv} = {{da}}$. This is negative, so $W$ decreases.
+    - For $v > {{w}}$, $\dfrac{dW}{dv} = {{db}}$. This is {{sg}}, so $W$ {{mv}}.
+
+    The derivative is never 0, so there is no stationary point. {{why}}
+
+    **(d)** $W = {{wk}} = {{W}}$ mL.
+  verify: |
+    def answers(D, a, b, w, M, **rest):
+        v = symbols("v", positive=True)
+        rain = lambda speed: Integer(D)/speed*(a + b*abs(speed - w))
+        speeds = [Rational(M*i, 240) for i in range(1, 241)] + [Integer(w)]
+        best = min(speeds, key=rain)
+        return {"a": expand(D/v*(a + b*(w - v))), "b": expand(D/v*(a + b*(v - w))), "c": best, "d": rain(best)}
+
+# Rating: a sum of distances whose rate of change only counts houses on each side, with no stationary point; nearest anchor: Specialist questions near 1630.
+- id: meth.further-differentiation.optimization.one-well-for-five-houses
+  title: "Where to Dig a Well for Five Houses"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1630
+  responseSkills: { calculation: 1560, reasoning: 1620, proof: 1620 }
+  variants:
+    - { a: 0, b: 2, c: 3, d: 9, e: 16, T: 23, g: 160 }
+    - { a: 1, b: 4, c: 10, d: 11, e: 14, T: 20, g: 140 }
+    - { a: 0, b: 1, c: 5, d: 12, e: 17, T: 28, g: 170 }
+    - { a: 2, b: 3, c: 4, d: 10, e: 21, T: 26, g: 210 }
+  stem: |
+    Five houses stand along a straight road. Measured from one end of the road, they are at {{a}} km, {{b}} km, {{c}} km, {{d}} km and {{e}} km. A well will be dug beside the road, $x$ km from the same end. Let $S$ km be the *sum* of the distances from the well to the five houses.
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $x$ that makes $S$ as small as possible.
+      rating: 1590
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find the smallest value of $S$.
+      rating: 1480
+      answer: { type: numeric, key: '{{T}}' }
+    - id: c
+      prompt: |
+        The people at {{e}} km move to a new house at {{g}} km, and their old house is empty. Prove that the best place for the well doesn't change, although the mean of the five positions does.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: rate, description: "Finds the rate of change of S between houses as the number of houses to the left minus the number to the right (or compares moving the well a little each way)", points: 1, dimension: reasoning }
+          - { id: count, description: "Shows that moving the house further away on the same side doesn't change these numbers near the middle house", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that S still decreases up to the middle house and increases after it, so the best place is the same", points: 1, dimension: proof }
+  solution: |
+    **(a)** The distance from the well to a house on its left, at $p$, is $x - p$, which has derivative $1$. The distance to a house on its right is $p - x$, which has derivative $-1$. So wherever the well isn't exactly at a house,
+    $$\frac{dS}{dx} = (\text{number of houses to the left}) - (\text{number of houses to the right}).$$
+
+    There are five houses, an odd number, so this is never 0. It is negative while fewer than half of the houses are on the left, and positive once more than half are. So $S$ decreases until the well reaches the *middle* house, and increases after that. The smallest value is at $x = {{c}}$, beside the third house.
+
+    **(b)** Add the distances from {{c}} km:
+    $$S = ({{c}} - {{a}}) + ({{c}} - {{b}}) + 0 + ({{d}} - {{c}}) + ({{e}} - {{c}}) = {{T}}.$$
+
+    **(c)** The rate of change of $S$ depends only on *how many* houses are on each side of the well, not on how far away they are. The new house is still the furthest to the right.
+
+    So just to the left of {{c}} km there are still 2 houses on the left and 3 on the right, and the rate is $-1$. Before that, there are even fewer on the left. Just to the right of {{c}} km there are 3 on the left and 2 on the right, and the rate is $1$. After that, there are even more on the left.
+
+    So $S$ still decreases up to {{c}} km and increases after it, and the best place is still $x = {{c}}$. The mean of the positions does change, because their total increases.
+  verify: |
+    def answers(a, b, c, d, e, g, **rest):
+        def best(houses):
+            total = lambda x: sum(abs(x - Integer(p)) for p in houses)
+            tries = [Rational(i, 10) for i in range(0, 10*max(houses) + 1)]
+            low = min(total(x) for x in tries)
+            where = [x for x in tries if total(x) == low]
+            assert len(where) == 1
+            return where[0], low
+        x, S = best([a, b, c, d, e])
+        assert best([a, b, c, d, g])[0] == x
+        return {"a": x, "b": S}

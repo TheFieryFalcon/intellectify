@@ -1596,3 +1596,262 @@
     So $s(t)$ is constant. It has the same value at $t = 0$ and at $t = \dfrac{T}{2}$:
     $$x(0) + x(T) = x\left(\frac{T}{2}\right) + x\left(\frac{T}{2}\right).$$
     Since $x(0) = 0$, this gives $x\left(\dfrac{T}{2}\right) = \dfrac{1}{2}x(T)$.
+
+# Rating: a trigonometric velocity that changes sign twice in each cycle, integrated in three pieces; nearest anchor: Specialist questions near 1500.
+- id: meth.integrals.kinematics.forward-more-than-back
+  title: "Swinging Back but Drifting Forward"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1510
+  responseSkills: { calculation: 1500, reasoning: 1490 }
+  variants:
+    - { c: 1, n: 1, f: '1 + 2\cos t', F: 't + 2\sin t', T: '2\pi', p: '\frac{2\pi}{3}', q: '\frac{4\pi}{3}', X: '\frac{2\pi}{3} + \sqrt{3}', Y: '\frac{4\pi}{3} - \sqrt{3}', e: '2\pi', b: '2\sqrt{3} - \frac{2\pi}{3}', k: '\frac{2\pi}{3} + 4\sqrt{3}' }
+    - { c: 3, n: 1, f: '3 + 6\cos t', F: '3t + 6\sin t', T: '2\pi', p: '\frac{2\pi}{3}', q: '\frac{4\pi}{3}', X: '2\pi + 3\sqrt{3}', Y: '4\pi - 3\sqrt{3}', e: '6\pi', b: '6\sqrt{3} - 2\pi', k: '2\pi + 12\sqrt{3}' }
+    - { c: 3, n: 2, f: '3 + 6\cos 2t', F: '3t + 3\sin 2t', T: '\pi', p: '\frac{\pi}{3}', q: '\frac{2\pi}{3}', X: '\pi + \frac{3\sqrt{3} }{2}', Y: '2\pi - \frac{3\sqrt{3} }{2}', e: '3\pi', b: '3\sqrt{3} - \pi', k: '\pi + 6\sqrt{3}' }
+    - { c: 6, n: 1, f: '6 + 12\cos t', F: '6t + 12\sin t', T: '2\pi', p: '\frac{2\pi}{3}', q: '\frac{4\pi}{3}', X: '4\pi + 6\sqrt{3}', Y: '8\pi - 6\sqrt{3}', e: '12\pi', b: '12\sqrt{3} - 4\pi', k: '4\pi + 24\sqrt{3}' }
+  stem: |
+    A toy boat is rocked by waves. It starts at a point $O$ and moves along a straight line with velocity $v = {{f}}$ m/s after $t$ seconds. Its velocity repeats every ${{T}}$ seconds.
+  parts:
+    - id: a
+      prompt: |
+        Find its exact distance from $O$, in meters, when $t = {{T}}$.
+      rating: 1390
+      answer: { type: numeric, key: '{{e}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact total distance, in meters, that it travels from $t = 0$ to $t = {{T}}$.
+      rating: 1510
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The displacement after $t$ seconds is
+    $$x = \int_0^t v\,dt = {{F}},$$
+    where the constant is 0 because the boat starts at $O$. The sine is 0 at $t = {{T}}$, so $x = {{e}}$. The boat is ${{e}}$ m from $O$.
+
+    **(b)** The boat turns around when $v = 0$, which means that the cosine is $-\dfrac{1}{2}$. In this time interval, that happens at $t = {{p}}$ and $t = {{q}}$. The velocity is negative between these two times and positive at all the others.
+
+    Find the displacement at each time:
+
+    - at $t = {{p}}$, $x = {{X}}$;
+    - at $t = {{q}}$, $x = {{Y}}$;
+    - at $t = {{T}}$, $x = {{e}}$.
+
+    So the boat goes ${{X}}$ m forward, then ${{b}}$ m back. Then it goes forward again, by ${{e}} - \left({{Y}}\right) = {{X}}$ m. The total distance is
+    $$2\left({{X}}\right) + \left({{b}}\right) = {{k}} \text{ m}.$$
+  verify: |
+    def answers(c, n, **rest):
+        t = symbols("t", real=True)
+        v = c + 2*c*cos(n*t)
+        T = 2*pi/n
+        stops = [0, T/3, 2*T/3, T]
+        assert all(simplify(v.subs(t, s)) == 0 for s in stops[1:3])
+        pieces = [integrate(v, (t, a, b)) for a, b in zip(stops, stops[1:])]
+        return {"a": simplify(sum(pieces)), "b": simplify(sum(abs(p) for p in pieces))}
+
+# Rating: puts an unknown index through two integrations, then compares two powers; nearest anchor: a real factorization to be seen (1580).
+- id: meth.integrals.kinematics.fraction-covered-by-halfway
+  title: "How Much Is Covered in Half the Time?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { D: 16, n: 2, i: 4, s: 3, w: 8 }
+    - { D: 32, n: 3, i: 5, s: 4, w: 16 }
+    - { D: 64, n: 4, i: 6, s: 5, w: 32 }
+    - { D: 8, n: 1, i: 3, s: 2, w: 4 }
+  stem: |
+    A rocket sled starts from rest at a point $O$ and moves along a straight track for $T$ seconds. After $t$ seconds its acceleration is $a = kt^n$ m/s², where $k$ and $n$ are positive constants. In the first *half* of the time, it covers only $\dfrac{1}{ {{D}} }$ of the whole distance.
+  parts:
+    - id: a
+      prompt: |
+        Find $n$.
+      rating: 1560
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        After half of the time, what fraction of its final velocity does the sled have?
+      rating: 1530
+      answer: { type: numeric, key: '\frac{1}{ {{w}} }' }
+  solution: |
+    **(a)** Integrate twice. The sled starts from rest at $O$, so both constants are 0:
+    $$v = \frac{kt^{n+1} }{n + 1}, \qquad x = \frac{kt^{n+2} }{(n + 1)(n + 2)}.$$
+
+    The sled never turns back, so $x$ is the distance covered. It is a constant times $t^{n+2}$. So when the time is halved, the distance is multiplied by
+    $$\left(\frac{1}{2}\right)^{n+2} = \frac{1}{ {{D}} } = \left(\frac{1}{2}\right)^{ {{i}} }.$$
+    So $n + 2 = {{i}}$ and $n = {{n}}$. Neither $k$ nor $T$ matters.
+
+    **(b)** The velocity is a constant times $t^{n+1} = t^{ {{s}} }$. After half of the time it is $\left(\dfrac{1}{2}\right)^{ {{s}} } = \dfrac{1}{ {{w}} }$ of the final velocity.
+  verify: |
+    def answers(D, **rest):
+        t, k, T = symbols("t k T", positive=True)
+        for m in range(1, 12):
+            v = integrate(k*t**m, (t, 0, t))
+            x = integrate(v, (t, 0, t))
+            if simplify(x.subs(t, T/2)/x.subs(t, T)) == Rational(1, D):
+                return {"a": m, "b": simplify(v.subs(t, T/2)/v.subs(t, T))}
+
+# Rating: tracks two moving things from one moment and sees that the shared velocity cancels; nearest anchor: closest approach of two moving particles, with help (1580).
+- id: meth.integrals.kinematics.bolt-from-a-moving-lift
+  title: "A Bolt That Falls Inside a Moving Lift"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1580, reading: 1540 }
+  variants:
+    - { h: '2.45', u: '2', T: '0.7', r: '1.4', d: '1.05', a: '2', A: 12, q: '6', k: '0.6390096504', kr: '0.64' }
+    - { h: '1.8', u: '1.5', T: '0.6', r: '0.9', d: '0.9', a: '1.5', A: '11.5', q: '5.75', k: '0.5595028849', kr: '0.56' }
+    - { h: '3.2', u: '3', T: '0.8', r: '2.4', d: '0.8', a: '2.5', A: '12.5', q: '6.25', k: '0.7155417528', kr: '0.72' }
+    - { h: '2.45', u: '3', T: '0.7', r: '2.1', d: '0.35', a: '1', A: 11, q: '5.5', k: '0.6674238125', kr: '0.67' }
+  stem: |
+    The ceiling of a lift is ${{h}}$ m above its floor. The lift is moving up at ${{u}}$ m/s when a bolt comes loose from the ceiling. From that moment the bolt has a downward acceleration of $10$ m/s², but it starts with the lift's upward velocity.
+  parts:
+    - id: a
+      prompt: |
+        The lift keeps moving up at ${{u}}$ m/s. How many seconds does the bolt take to reach the floor of the lift?
+      rating: 1510
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        In part (a), how many meters below the place where it came loose does the bolt hit the floor? (Measure from outside, against the wall of the building.)
+      rating: 1510
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: |
+        Suppose instead that the lift starts to speed up at the moment when the bolt comes loose, with an upward acceleration of ${{a}}$ m/s². How many seconds does the bolt take now? Give your answer correct to 2 decimal places.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Take up as positive, start the time when the bolt comes loose, and measure heights from the floor's position at that moment.
+
+    **(a)** The bolt's acceleration is $-10$, so its velocity is ${{u}} - 10t$ and its height is ${{h}} + {{u}}t - 5t^2$. The floor's height is ${{u}}t$. They meet when
+    $${{h}} + {{u}}t - 5t^2 = {{u}}t, \qquad 5t^2 = {{h}}, \qquad t = {{T}}.$$
+
+    The velocity of the lift cancels. Inside a lift with a constant velocity, things fall exactly as they do in a room.
+
+    **(b)** In ${{T}}$ s the floor rises ${{u}} \times {{T}} = {{r}}$ m. So the bolt lands at a height of ${{r}}$ m, and it started at ${{h}}$ m. It hits the floor ${{h}} - {{r}} = {{d}}$ m below the place where it came loose.
+
+    **(c)** Now the floor's velocity is ${{u}} + {{a}}t$ and its height is ${{u}}t + \dfrac{ {{a}}t^2}{2}$. They meet when
+    $${{h}} + {{u}}t - 5t^2 = {{u}}t + \frac{ {{a}}t^2}{2}, \qquad {{q}}t^2 = {{h}}, \qquad t \approx {{kr}}.$$
+
+    This is the same as a fall in a room with a downward acceleration of $10 + {{a}} = {{A}}$ m/s².
+  verify: |
+    def answers(h, u, a, **rest):
+        t, s = symbols("t s", positive=True)
+        h, u, a = (Rational(str(z)) for z in (h, u, a))
+        def meet(acc):
+            bolt = h + integrate(u - 10*s, (s, 0, t))
+            floor_ = integrate(u + acc*s, (s, 0, t))
+            r = [z for z in solve(bolt - floor_, t) if z > 0]
+            assert len(r) == 1
+            return r[0], bolt
+        T, bolt = meet(0)
+        return {"a": T, "b": h - bolt.subs(t, T), "c": N(meet(a)[0], 15)}
+
+# Rating: writes one motion as another with a compressed time, and differentiates twice with the chain rule; nearest anchor: Specialist questions near 1590.
+- id: meth.integrals.kinematics.same-trip-in-half-the-time
+  title: "The Same Trip in Half the Time"
+  skills: { primary: meth.integrals.kinematics, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Velocity from acceleration"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600, synthesis: 1590 }
+  variants:
+    - { V: 15, A: '0.8', T: 150, L: '1.25', V2: 30, A2: '3.2', q: '0.64', r: '0.8', c: '1.25', k: 120 }
+    - { V: 20, A: '0.9', T: 160, L: '1.6', V2: 40, A2: '3.6', q: '0.5625', r: '0.75', c: '\frac{4}{3}', k: 120 }
+    - { V: 18, A: '0.49', T: 140, L: '1', V2: 36, A2: '1.96', q: '0.49', r: '0.7', c: '\frac{10}{7}', k: 98 }
+    - { V: 25, A: '0.72', T: 200, L: '1.125', V2: 50, A2: '2.88', q: '0.64', r: '0.8', c: '1.25', k: 160 }
+  stem: |
+    A train travels along a straight track from one station to the next in {{T}} seconds. Its displacement after $t$ seconds is $x(t)$ meters. On this trip its greatest velocity is {{V}} m/s and its greatest acceleration is ${{A}}$ m/s².
+
+    A faster train makes the same trip in *half* the time, in exactly the same pattern. After $t$ seconds it is in the place that the first train had reached after $2t$ seconds.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest velocity of the faster train, in m/s.
+      rating: 1520
+      answer: { type: numeric, key: '{{V2}}' }
+    - id: b
+      prompt: |
+        Find the greatest acceleration of the faster train, in m/s².
+      rating: 1570
+      answer: { type: numeric, key: '{{A2}}' }
+    - id: c
+      prompt: |
+        Passengers are comfortable only if the acceleration is never more than ${{L}}$ m/s². What is the least number of seconds in which a train can make this trip comfortably, in the same pattern?
+      rating: 1600
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The faster train's displacement is $y(t) = x(2t)$. By the chain rule, its velocity is $y'(t) = 2x'(2t)$. So it is always twice the first train's velocity at the matching place, and its greatest value is $2 \times {{V}} = {{V2}}$ m/s.
+
+    **(b)** Differentiate again: $y''(t) = 4x''(2t)$. So every acceleration is *four* times as large, and the greatest is $4 \times {{A}} = {{A2}}$ m/s².
+
+    **(c)** If a train is $c$ times as fast, its displacement is $x(ct)$. In the same way, its acceleration is $c^2x''(ct)$, with greatest value ${{A}}c^2$. We need
+    $${{A}}c^2 \le {{L}}, \qquad \frac{1}{c^2} \ge \frac{ {{A}} }{ {{L}} } = {{q}}, \qquad \frac{1}{c} \ge {{r}}.$$
+
+    A train that is $c$ times as fast takes $\dfrac{ {{T}} }{c}$ seconds. So the least time is ${{T}} \times {{r}} = {{k}}$ seconds.
+  verify: |
+    def answers(V, A, T, L, **rest):
+        t, c = symbols("t c", positive=True)
+        A, L = Rational(str(A)), Rational(str(L))
+        # near a moment with velocity V (or acceleration A), compress the time by a factor c
+        vel = diff((V*t).subs(t, c*t), t)
+        acc = diff((A*t**2/2).subs(t, c*t), t, 2)
+        best = [z for z in solve(acc - L, c) if z > 0][0]
+        return {"a": vel.subs(c, 2), "b": acc.subs(c, 2), "c": T/best}
+
+# Rating: one idea, differentiating a condition on displacement, and a wave that cancels over each second; nearest anchor: Specialist questions near 1640.
+- id: meth.integrals.kinematics.five-meters-in-every-second
+  title: "Exactly 5 Meters in Every Second"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1700 }
+  stem: |
+    A robot moves along a straight track for a long time. After $t$ seconds its displacement is $x(t)$ meters and its velocity is $v(t)$ m/s. The graph of $v$ has no breaks.
+
+    In *every* interval of exactly 1 second, whenever it starts, the robot's displacement changes by exactly 5 m.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $v(t + 1) = v(t)$ for every $t \ge 0$.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes the condition as an equation that is true for every t (e.g. x(t + 1) − x(t) = 5, or an integral of v from t to t + 1)", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates both sides and reaches v(t + 1) = v(t)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        {{who}} says, "Then the robot must always be moving at 5 m/s." Prove that this is wrong, by finding a velocity that isn't constant but satisfies every condition above.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a velocity that isn't constant and repeats every second (e.g. v = 5 + sin 2πt)", points: 1, dimension: reasoning }
+          - { id: start, description: "Checks the change in displacement from t to t + 1 for every t, not only from t = 0", points: 1, dimension: proof }
+          - { id: total, description: "Shows that this change is exactly 5 m", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that in any one-second interval, there is a moment when the robot is moving at exactly 5 m/s.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: both, description: "Shows that v can't be more than 5 for the whole interval, or less than 5 for the whole interval, because the displacement would then change by more or less than 5 m", points: 1, dimension: reasoning }
+          - { id: cross, description: "Uses the fact that the graph has no breaks to conclude that v = 5 at some moment", points: 1, dimension: proof }
+  words: { who: person }
+  solution: |
+    **(a)** The condition says that $x(t + 1) - x(t) = 5$ for *every* $t \ge 0$. So we can differentiate both sides. The derivative of $x(t + 1)$ is $v(t + 1)$, by the chain rule, and the derivative of 5 is 0:
+    $$v(t + 1) - v(t) = 0.$$
+    So $v(t + 1) = v(t)$.
+
+    **(b)** By part (a), the velocity has to repeat every second. So try a wave that repeats every second, added to 5:
+    $$v(t) = 5 + \sin 2\pi t.$$
+
+    This isn't constant, and its graph has no breaks. From any time $t$ to time $t + 1$, the change in displacement is
+    $$\int_t^{t+1} (5 + \sin 2\pi s)\,ds = \left[5s - \frac{\cos 2\pi s}{2\pi}\right]_t^{t+1} = 5 - \frac{\cos(2\pi t + 2\pi) - \cos 2\pi t}{2\pi} = 5,$$
+    because the cosine has the same value at both ends. So {{who}} is wrong.
+
+    **(c)** Look at any interval from $t$ to $t + 1$. If the velocity were more than 5 for the whole interval, the displacement would change by more than 5 m. If it were less than 5 for the whole interval, the displacement would change by less than 5 m. Both are impossible.
+
+    So either the velocity is exactly 5 at some moment, or it is more than 5 at one moment and less than 5 at another. In the second case the graph of $v$ has no breaks, so it must cross the height 5 in between. Either way, the robot is moving at exactly 5 m/s at some moment in the interval.
