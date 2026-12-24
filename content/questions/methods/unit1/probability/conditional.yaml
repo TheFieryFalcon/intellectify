@@ -1940,3 +1940,282 @@
             return Rational(R, R + B) + Rational(B, R + B)*(1 - win(R, B - 1))
         assert all(win(R, B) >= Rational(1, 2) for R in range(1, 8) for B in range(1, 8))
         return {"a": win(r, b)}
+
+# Rating: compares two conditional probabilities, then reads the result in people; nearest anchor: a typical exam question (1420).
+- id: meth.probability.conditional.twice-very-little
+  title: "Several Times as Likely, but Still Unlikely"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420, reading: 1390 }
+  variants:
+    - { a: 16, A: 7984, m: 8000, b: 12, B: 11988, n: 12000, x: '0.002', y: '0.001', k: 2, e: 10, u: 20, v: 10 }
+    - { a: 15, A: 4985, m: 5000, b: 15, B: 14985, n: 15000, x: '0.003', y: '0.001', k: 3, e: 20, u: 30, v: 10 }
+    - { a: 20, A: 3980, m: 4000, b: 16, B: 15984, n: 16000, x: '0.005', y: '0.001', k: 5, e: 40, u: 50, v: 10 }
+  stem: |
+    A study of 20 000 adults recorded who took a certain painkiller, and who had a stomach problem during the year.
+
+    | | Stomach problem | No stomach problem | Total |
+    |---|---|---|---|
+    | **Took the painkiller** | {{a}} | {{A}} | {{m}} |
+    | **Didn't take it** | {{b}} | {{B}} | {{n}} |
+
+    Use the relative frequencies as probabilities.
+  parts:
+    - id: a
+      prompt: |
+        How many times as likely is a stomach problem for someone who took the painkiller as for someone who didn't?
+      marks: 2
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Suppose that 10 000 adults who don't take the painkiller all start to take it. About how many *more* of them would you expect to have a stomach problem in a year?
+      rating: 1420
+      answer: { type: numeric, key: '{{e}}' }
+    - id: c
+      prompt: |
+        A newspaper prints only your answer to part (a). Explain why a reader could get the wrong idea about how dangerous the painkiller is.
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: small, description: "Explains that both probabilities are very small, so a number of times as likely can still mean only a few more people in every 10 000", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Use the total of each row:
+    $$P(\text{problem} \mid \text{painkiller}) = \frac{ {{a}} }{ {{m}} } = {{x}}, \qquad P(\text{problem} \mid \text{no painkiller}) = \frac{ {{b}} }{ {{n}} } = {{y}}.$$
+
+    So it is ${{x}} \div {{y}} = {{k}}$ times as likely.
+
+    **(b)** Out of 10 000 adults, about {{v}} have a problem without the painkiller and about {{u}} with it. That is {{e}} more.
+
+    **(c)** "{{k}} times as likely" sounds alarming, but it doesn't say what the probability was to begin with. Here it was only {{y}}. Even with the painkiller, more than 99% of people have no stomach problem. The reader needs both probabilities, not only how many times larger one is.
+  verify: |
+    def answers(a, A, b, B, **rest):
+        x, y = Rational(a, a + A), Rational(b, b + B)
+        assert a + A + b + B == 20000
+        return {"a": x/y, "b": 10000*(x - y)}
+
+# Rating: counts the innocent people who also match, then names the swapped condition; nearest anchor: a typical exam question near 1480.
+- id: meth.probability.conditional.one-in-ten-thousand
+  title: "What a Rare Match Really Proves"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1490
+  responseSkills: { calculation: 1420, reasoning: 1490, clarity: 1440 }
+  variants:
+    - { r: '10 000', s: '500 000', m: 50, t: 51, k: '\frac{50}{51}', R: 10000, S: 500000, p: '98' }
+    - { r: '20 000', s: '400 000', m: 20, t: 21, k: '\frac{20}{21}', R: 20000, S: 400000, p: '95' }
+    - { r: '5000', s: '300 000', m: 60, t: 61, k: '\frac{60}{61}', R: 5000, S: 300000, p: '98' }
+  stem: |
+    A thief leaves a shoe print at a shop. The shoe is rare: only 1 in every {{r}} people owns shoes that match it. One person in the city is the thief, and the thief's shoes match. The city has {{s}} other people, who are all innocent.
+  parts:
+    - id: a
+      prompt: |
+        About how many innocent people in the city would you expect to have shoes that match?
+      rating: 1250
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Suppose that exactly this number of innocent people have matching shoes. One person is chosen at random from everyone in the city whose shoes match. Find the exact probability that this person is innocent.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: c
+      prompt: |
+        A lawyer says, "This man's shoes match. Only 1 person in {{r}} has shoes like this, so the probability that he is innocent is 1 in {{r}}." Explain the lawyer's mistake.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: given, description: "Says that 1 in that many is the probability of a match, given that a person is innocent", points: 1, dimension: reasoning }
+          - { id: swapped, description: "Says that the lawyer needs the probability that a person is innocent, given a match, which is a different number (here it is close to 1, if the shoes are the only evidence)", points: 1, dimension: clarity }
+  solution: |
+    **(a)** $\dfrac{1}{ {{r}} } \times {{s}} = {{m}}$ people.
+
+    **(b)** There are ${{m}} + 1 = {{t}}$ people with matching shoes: the thief and {{m}} innocent people. So
+    $$P(\text{innocent} \mid \text{match}) = {{k}}.$$
+
+    **(c)** The number 1 in {{r}} is $P(\text{match} \mid \text{innocent})$. It says that an innocent person is very unlikely to match. The lawyer has swapped the condition, and says it as if it were $P(\text{innocent} \mid \text{match})$. By (b), that is about {{p}}%, not close to 0.
+
+    A match alone is weak evidence in a large city, because there are so many innocent people that some of them match by chance. It becomes strong evidence only together with something else, such as a reason to suspect this man before his shoes were checked.
+  verify: |
+    def answers(R, S, **rest):
+        m = Rational(S, R)
+        # One guilty person who matches, S innocent people who each match with probability 1/R
+        return {"a": m, "b": Rational(S, R)/(Rational(S, R) + 1)}
+
+# Rating: turns a reversed condition into an equation for how common the disease is; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.probability.conditional.how-common-must-it-be
+  title: "When Is a Positive Test Probably Wrong?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { s: 90, f: 6, S: '0.9', F: '0.06', t: '0.96', k: '\frac{1}{16}' }
+    - { s: 95, f: 5, S: '0.95', F: '0.05', t: '1', k: '\frac{1}{20}' }
+    - { s: 84, f: 4, S: '0.84', F: '0.04', t: '0.88', k: '\frac{1}{22}' }
+  stem: |
+    A test for a disease is positive for {{s}}% of the people who have the disease. It is also positive for {{f}}% of the people who don't have it. In a certain country, a proportion $p$ of the people have the disease. Someone chosen at random from this country tests positive.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that this person has the disease, in terms of $p$.
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '\frac{ {{S}}p}{ {{S}}p + {{F}}(1 - p)}', vars: { p: { domain: [0.05, 0.95] } } }
+    - id: b
+      prompt: |
+        For small values of $p$, a person who tests positive probably does *not* have the disease. Find the exact value of $p$ for which having it and not having it are equally likely after a positive test.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: c
+      prompt: |
+        The test makes few mistakes. Explain how it is possible that most of the positive results are wrong when the disease is rare.
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: groups, description: "Explains that when the disease is rare, the group without it is so much larger that a small percentage of it is more people than a large percentage of the small group with the disease", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** On a tree diagram, two paths lead to a positive test:
+    - has the disease and tests positive: ${{S}}p$
+    - doesn't have it and tests positive: ${{F}}(1 - p)$.
+
+    So
+    $$P(\text{disease} \mid \text{positive}) = \frac{ {{S}}p}{ {{S}}p + {{F}}(1 - p)}.$$
+
+    **(b)** The two are equally likely when the two paths have the same probability:
+    $${{S}}p = {{F}}(1 - p), \qquad {{t}}p = {{F}}, \qquad p = {{k}}.$$
+
+    **(c)** When the disease is rare, almost everyone is in the group without it. A small percentage of this very large group can be more people than {{s}}% of the small group with the disease. So most of the people who test positive can come from the group without it.
+
+    With this test, that happens whenever fewer than ${{k}}$ of the people have the disease.
+  verify: |
+    def answers(s, f, **rest):
+        p = symbols("p", positive=True)
+        a, b = Rational(s, 100)*p, Rational(f, 100)*(1 - p)
+        post = a/(a + b)
+        return {"a": post, "b": solve(post - Rational(1, 2), p)[0]}
+
+# Rating: sees that the table can't be read down its columns, and builds the right tree; nearest anchor: Specialist questions near 1580.
+- id: meth.probability.conditional.study-with-chosen-groups
+  title: "A Table That Can't Be Read Both Ways"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1550 }
+  words: { who: person }
+  variants:
+    - { a: 60, b: 30, c: 40, d: 70, w: 1, W: '0.01', V: '0.99', A: '0.6', B: '0.3', t: 90, x: '0.006', y: '0.297', z: '0.303', k: '\frac{2}{101}' }
+    - { a: 80, b: 20, c: 20, d: 80, w: 2, W: '0.02', V: '0.98', A: '0.8', B: '0.2', t: 100, x: '0.016', y: '0.196', z: '0.212', k: '\frac{4}{53}' }
+    - { a: 45, b: 15, c: 55, d: 85, w: 1, W: '0.01', V: '0.99', A: '0.45', B: '0.15', t: 60, x: '0.0045', y: '0.1485', z: '0.153', k: '\frac{1}{34}' }
+  stem: |
+    In a large town, {{w}}% of adults have a certain eye infection. To study it, doctors choose 100 adults at random from those who *have* the infection, and 100 at random from those who *don't*. They ask each one about contact lenses.
+
+    | | Wears contact lenses | Doesn't wear them | Total |
+    |---|---|---|---|
+    | **Has the infection** | {{a}} | {{c}} | 100 |
+    | **Doesn't have it** | {{b}} | {{d}} | 100 |
+
+    {{who}} looks at the first column and says, "In this town, someone who wears contact lenses has the infection with probability $\dfrac{ {{a}} }{ {{t}} }$."
+  parts:
+    - id: a
+      prompt: |
+        Explain why {{who}} is wrong. Which conditional probabilities *can* you estimate directly from the table?
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: chosen, description: "Explains that the doctors chose equal numbers with and without the infection, so the infection is far more common in the table than in the town", points: 1, dimension: reasoning }
+          - { id: rows, description: "Says that the rows can be used: the probability of wearing contact lenses, given infection or given no infection", points: 1, dimension: reading }
+    - id: b
+      prompt: |
+        Use the table and the {{w}}% to estimate the probability that an adult in this town who wears contact lenses has the infection. Give an exact fraction.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The doctors decided to have 100 people with the infection and 100 without. So half of the people in the table have it, but only {{w}}% of the town does. The first column mixes the two groups in the wrong proportions, and it makes the infection look far too common among people who wear contact lenses.
+
+    Each row is a random sample from one group, so the rows can be used:
+    $$P(\text{lenses} \mid \text{infection}) \approx {{A}}, \qquad P(\text{lenses} \mid \text{no infection}) \approx {{B}}.$$
+
+    **(b)** Draw a tree that starts with the infection, using the town's proportions. There are two ways to wear contact lenses:
+    - with the infection: ${{W}} \times {{A}} = {{x}}$
+    - without it: ${{V}} \times {{B}} = {{y}}$.
+
+    So
+    $$P(\text{infection} \mid \text{lenses}) \approx \frac{ {{x}} }{ {{x}} + {{y}} } = \frac{ {{x}} }{ {{z}} } = {{k}}.$$
+
+    This is very different from $\dfrac{ {{a}} }{ {{t}} }$.
+  verify: |
+    def answers(a, b, w, **rest):
+        # Fill in a town of 1 000 000 adults
+        ill = 10000*w
+        x, y = Rational(ill*a, 100), Rational((1000000 - ill)*b, 100)
+        return {"b": x/(x + y)}
+
+# Rating: finds a link from each step to the next, and rewrites it around one half; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.conditional.message-down-a-line
+  title: "A Message Passed Down a Line"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1730
+  responseSkills: { calculation: 1620, reasoning: 1710, proof: 1720 }
+  stem: |
+    A message is either "yes" or "no". It is passed down a line of people, from each one to the next. Each person who passes it on changes it to the opposite with probability $q$, where $0 < q < \dfrac{1}{2}$, whatever happened before. Let $c_n$ be the probability that after it has been passed on $n$ times, the message is the same as at the start.
+  parts:
+    - id: a
+      prompt: |
+        Let $q = 0.1$. Find $c_2$.
+      rating: 1420
+      answer: { type: numeric, key: '0.82' }
+    - id: b
+      prompt: |
+        Now let $q$ be any probability between 0 and $\dfrac{1}{2}$. Prove that for every $n \ge 1$,
+        $$c_{n+1} - \frac{1}{2} = (1 - 2q)\left(c_n - \frac{1}{2}\right).$$
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: cases, description: "Splits into two cases: the message was right after n times and isn't changed, or was wrong and is changed back", points: 1, dimension: reasoning }
+          - { id: link, description: "Gets c_(n+1) = (1 − q)c_n + q(1 − c_n)", points: 1, dimension: reasoning }
+          - { id: rearrange, description: "Rearranges this correctly into the form that was asked for", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Use part (b) to find $c_n$ in terms of $q$ and $n$.
+      marks: 2
+      rating: 1730
+      answer: { type: expression, key: '\frac{1}{2} + \frac{1}{2}(1 - 2q)^n', vars: { q: { domain: [0.05, 0.45] }, n: { domain: [1, 6] } } }
+  solution: |
+    **(a)** After two people, the message is right if neither of them changed it, or if both did:
+    $$c_2 = 0.9 \times 0.9 + 0.1 \times 0.1 = 0.82.$$
+
+    **(b)** After it has been passed on $n$ times, the message is right with probability $c_n$ and wrong with probability $1 - c_n$. It is right after the next person in two cases:
+    - it was right, and isn't changed: $c_n(1 - q)$
+    - it was wrong, and is changed back: $(1 - c_n)q$.
+
+    So
+    $$c_{n+1} = c_n(1 - q) + (1 - c_n)q = (1 - 2q)c_n + q.$$
+
+    Take $\dfrac{1}{2}$ from both sides. On the right, $q - \dfrac{1}{2} = -\dfrac{1}{2}(1 - 2q)$, so
+    $$c_{n+1} - \frac{1}{2} = (1 - 2q)c_n - \frac{1}{2}(1 - 2q) = (1 - 2q)\left(c_n - \frac{1}{2}\right).$$
+
+    **(c)** By (b), each person multiplies the difference between the probability and $\dfrac{1}{2}$ by $1 - 2q$. After the first person, $c_1 = 1 - q$, so the difference is
+    $$c_1 - \frac{1}{2} = \frac{1}{2} - q = \frac{1}{2}(1 - 2q).$$
+
+    Then $n - 1$ more people multiply it by $1 - 2q$ another $n - 1$ times:
+    $$c_n - \frac{1}{2} = \frac{1}{2}(1 - 2q)^n, \qquad c_n = \frac{1}{2} + \frac{1}{2}(1 - 2q)^n.$$
+
+    Since $1 - 2q$ is between 0 and 1, its powers get closer and closer to 0. So $c_n$ gets closer and closer to $\dfrac{1}{2}$. After a long line of people, the message is no better than a guess.
+  verify: |
+    def answers():
+        from itertools import product
+        q, n = symbols("q n", positive=True)
+        def right(m, r):
+            return sum(prod([r if s else 1 - r for s in w]) for w in product([0, 1], repeat=m) if sum(w) % 2 == 0)
+        form = Rational(1, 2) + (1 - 2*q)**n/2
+        for m in range(1, 7):
+            assert expand(right(m, q) - form.subs(n, m)) == 0
+        return {"a": right(2, Rational(1, 10)), "c": form}

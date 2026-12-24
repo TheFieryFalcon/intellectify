@@ -1608,3 +1608,273 @@
         assert low < N(log(Rational(11, 10))) < Rational(1, 10)
         assert simplify(diff(log(1 + x) - x + x**2/2, x) - x**2/(1 + x)) == 0
         return {"b": [low, Rational(1, 10)]}
+
+# Rating: explains one derivative in two ways, then finds a translation; nearest anchor: a typical exam question (1420).
+- id: meth.logarithms.ln-calculus.the-multiplier-vanishes
+  title: "Where Did the Number Inside the Logarithm Go?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1420
+  responseSkills: { calculation: 1350, reasoning: 1420, clarity: 1370 }
+  words: { who: person }
+  variants:
+    - { k: 3 }
+    - { k: 5 }
+    - { k: 8 }
+  stem: |
+    {{who}} says, "The derivative of $\ln x$ is $\dfrac{1}{x}$, so the derivative of $\ln({{k}}x)$ is $\dfrac{1}{ {{k}}x}$." Let $x > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find the correct derivative of $\ln({{k}}x)$ in two ways, once with the chain rule and once with a logarithm law. What did {{who}} forget?
+      marks: 3
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: chain, description: "Uses the chain rule, multiplying by the derivative of the inside, to get 1/x", points: 1, dimension: reasoning }
+          - { id: law, description: "Splits the logarithm into the sum of a constant and ln x, and differentiates to get 1/x", points: 1, dimension: reasoning }
+          - { id: mistake, description: "Says that the derivative of the inside function was left out", points: 1, dimension: clarity }
+    - id: b
+      prompt: |
+        The graph of $y = \ln({{k}}x)$ is a translation of the graph of $y = \ln x$ straight up. By exactly how many units?
+      rating: 1350
+      answer: { type: numeric, key: '\ln {{k}}', form: [exact] }
+  solution: |
+    **(a)** By the chain rule, the derivative is
+    $$\frac{1}{ {{k}}x} \times {{k}} = \frac{1}{x}.$$
+
+    By the law for the logarithm of a product, $\ln({{k}}x) = \ln {{k}} + \ln x$. Here $\ln {{k}}$ is a constant, with derivative 0, so the derivative is again $\dfrac{1}{x}$.
+
+    {{who}} forgot to multiply by {{k}}, the derivative of the inside function ${{k}}x$.
+
+    **(b)** $\ln({{k}}x) = \ln x + \ln {{k}}$, so every point is $\ln {{k}}$ units higher.
+
+    This also shows why the derivatives are the same. Moving a graph straight up doesn't change its gradient at any $x$.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", positive=True)
+        up = simplify(expand_log(log(k*x)) - log(x))
+        assert diff(log(k*x) - log(x), x) == 0
+        return {"b": up}
+
+# Rating: links an error in a logarithm to a percentage error with the increments formula, in base 10; nearest anchor: ln-type separable equation (1480).
+- id: meth.logarithms.ln-calculus.small-error-in-a-logarithm
+  title: "A Small Error in a Logarithm"
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.further-differentiation.increments] }
+  subsection: "The derivative of ln x"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1510, synthesis: 1510 }
+  variants:
+    - { e: '0.01', k: '2.302585092994', r: '2.30' }
+    - { e: '0.02', k: '4.605170185988', r: '4.61' }
+    - { e: '0.005', k: '1.151292546497', r: '1.15' }
+  stem: |
+    A scientist reads the value of $y = \log_{10} x$ from a scale, and then works out $x$, where $x > 0$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      rating: 1400
+      answer: { type: expression, key: '\frac{1}{x\ln 10}', vars: { x: { domain: [0.5, 9] } } }
+    - id: b
+      prompt: |
+        The scientist's reading of $y$ is {{e}} too large. Use the increments formula to estimate the percentage by which the value of $x$ is too large. (Leave out the % sign.)
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        The same scale is used for very small and very large values of $x$. Explain why the estimate in part (b) is the same for all of them.
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: ratio, description: "Explains that the error in y fixes the ratio of the error in x to x, so x itself cancels from the percentage (or that adding a fixed amount to a logarithm multiplies the number by a fixed amount)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Change the base: $y = \dfrac{\ln x}{\ln 10}$. Here $\dfrac{1}{\ln 10}$ is a constant, so $\dfrac{dy}{dx} = \dfrac{1}{x\ln 10}$.
+
+    **(b)** The increments formula is
+    $$\delta y \approx \frac{dy}{dx} \times \delta x = \frac{1}{\ln 10} \times \frac{\delta x}{x}.$$
+
+    So $\dfrac{\delta x}{x} \approx \ln 10 \times \delta y = \ln 10 \times {{e}}$. As a percentage this is
+    $$100 \times {{e}} \times \ln 10 \approx {{r}}.$$
+
+    **(c)** The formula links $\delta y$ to the *ratio* $\dfrac{\delta x}{x}$, and there is no other $x$ in it. So the same error in the logarithm always gives the same percentage error in $x$, whether $x$ is small or large.
+  verify: |
+    def answers(e, **rest):
+        x = symbols("x", positive=True)
+        d = diff(log(x, 10), x)
+        # δx = δy ÷ (dy/dx), as a percentage of x
+        return {"a": d, "b": N(simplify(100*Rational(str(e))/d/x), 20)}
+
+# Rating: compares a function with its logarithm, including the second derivatives; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.logarithms.ln-calculus.same-peaks-as-its-logarithm
+  title: "A Function and Its Logarithm Peak Together"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1590
+  responseSkills: { calculation: 1500, reasoning: 1580, proof: 1590 }
+  variants:
+    - { m: 3, k: 2, n: 10, a: 6, l: '3(10 - x) = 2x' }
+    - { m: 4, k: 1, n: 10, a: 8, l: '4(10 - x) = x' }
+    - { m: 2, k: 5, n: 14, a: 4, l: '2(14 - x) = 5x' }
+  stem: |
+    A function $f$ is always positive, and it can be differentiated twice. Let $L(x) = \ln f(x)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $L$ has a stationary point at $x = c$ exactly when $f$ does.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds L′(x) = f′(x)/f(x)", points: 1, dimension: reasoning }
+          - { id: both, description: "Explains that this fraction is 0 exactly when f′(x) = 0, because f(x) is never 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $f'(c) = 0$ and $f''(c) < 0$, so that $f$ has a local maximum at $x = c$. Use the second derivative of $L$ to prove that $L$ has a local maximum there too.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: second, description: "Differentiates L′ with the quotient or product rule to find L″(x)", points: 1, dimension: reasoning }
+          - { id: sign, description: "Puts in f′(c) = 0 to get L″(c) = f″(c)/f(c), and concludes that it is negative", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For $0 < x < {{n}}$, let $f(x) = x^{ {{m}} }({{n}} - x)^{ {{k}} }$. Find the value of $x$ for which $f(x)$ is greatest. (It is easier with $\ln f(x)$.)
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** $L'(x) = \dfrac{f'(x)}{f(x)}$. The bottom is always positive. So $L'(c) = 0$ exactly when $f'(c) = 0$.
+
+    **(b)** Differentiate again, with the quotient rule:
+    $$L''(x) = \frac{f''(x)f(x) - \left(f'(x)\right)^2}{\left(f(x)\right)^2}.$$
+
+    At $x = c$ we have $f'(c) = 0$, so
+    $$L''(c) = \frac{f''(c)f(c)}{\left(f(c)\right)^2} = \frac{f''(c)}{f(c)}.$$
+
+    The top is negative and the bottom is positive, so $L''(c) < 0$. Since $L'(c) = 0$ too, $L$ has a local maximum at $x = c$.
+
+    **(c)** By the logarithm laws, $L(x) = {{m}}\ln x + {{k}}\ln({{n}} - x)$. So
+    $$L'(x) = \frac{ {{m}} }{x} - \frac{ {{k}} }{ {{n}} - x},$$
+    which is 0 when ${{l}}$, so $x = {{a}}$. For smaller $x$ the derivative is positive, and for larger $x$ it is negative. So $L$ is greatest at $x = {{a}}$. When $\ln f(x)$ is as large as possible, so is $f(x)$.
+  verify: |
+    def answers(m, k, n, **rest):
+        x = symbols("x", positive=True)
+        f = x**m*(n - x)**k
+        s = [r for r in solve(diff(f, x), x) if 0 < r < n]
+        assert len(s) == 1 and diff(f, x, 2).subs(x, s[0]) < 0
+        return {"c": s[0]}
+
+# Rating: sees that taking logarithms turns a product identity into a sum of fractions; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.logarithms.ln-calculus.fractions-from-a-product
+  title: "Fractions That Come From One Product"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1610, proof: 1610 }
+  stem: |
+    You may use the fact that for $0 < x < 1$,
+    $$(1 + x)(1 + x^2)(1 + x^4)(1 + x^8) = \frac{1 - x^{16} }{1 - x}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that for $0 < x < 1$,
+        $$\frac{1}{1 + x} + \frac{2x}{1 + x^2} + \frac{4x^3}{1 + x^4} + \frac{8x^7}{1 + x^8} = \frac{1}{1 - x} - \frac{16x^{15} }{1 - x^{16} }.$$
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: logs, description: "Takes the natural logarithm of both sides and splits them with the logarithm laws", points: 1, dimension: reasoning }
+          - { id: left, description: "Differentiates the left side to get the four fractions", points: 1, dimension: reasoning }
+          - { id: right, description: "Differentiates the right side with the signs correct, and equates the two", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The same pattern works with more brackets, and the last fraction on the right then gets closer and closer to 0. Find the number that this sum approaches as more fractions are added.
+        $$\frac{1}{1 + \frac{1}{3} } + \frac{2 \times \frac{1}{3} }{1 + \left(\frac{1}{3}\right)^2} + \frac{4 \times \left(\frac{1}{3}\right)^3}{1 + \left(\frac{1}{3}\right)^4} + \frac{8 \times \left(\frac{1}{3}\right)^7}{1 + \left(\frac{1}{3}\right)^8} + \cdots$$
+      rating: 1500
+      answer: { type: numeric, key: '\frac{3}{2}' }
+  solution: |
+    **(a)** Every bracket is positive, so we can take the natural logarithm of both sides:
+    $$\ln(1 + x) + \ln(1 + x^2) + \ln(1 + x^4) + \ln(1 + x^8) = \ln(1 - x^{16}) - \ln(1 - x).$$
+
+    This is true for every $x$ between 0 and 1, so the derivatives of the two sides are equal as well. The derivative of $\ln f(x)$ is $\dfrac{f'(x)}{f(x)}$. The left side gives
+    $$\frac{1}{1 + x} + \frac{2x}{1 + x^2} + \frac{4x^3}{1 + x^4} + \frac{8x^7}{1 + x^8}.$$
+
+    The right side gives
+    $$\frac{-16x^{15} }{1 - x^{16} } - \frac{-1}{1 - x} = \frac{1}{1 - x} - \frac{16x^{15} }{1 - x^{16} }.$$
+
+    **(b)** This is the sum in part (a) with $x = \dfrac{1}{3}$. The last fraction on the right approaches 0, so the sum approaches
+    $$\frac{1}{1 - \frac{1}{3} } = \frac{3}{2}.$$
+  verify: |
+    def answers():
+        x = Rational(1, 3)
+        s = sum(2**k*x**(2**k - 1)/(1 + x**(2**k)) for k in range(8))
+        return {"b": nsimplify(N(s, 30), rational=True, tolerance=Rational(1, 10**15))}
+
+# Rating: proves that a weighted mean of two rates keeps rising, by turning the top into a perfect square; nearest anchor: Specialist proofs near 1650.
+- id: meth.logarithms.ln-calculus.growth-rate-of-a-total
+  title: "Two Steady Growth Rates, One Rising Total Rate"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1730
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1730 }
+  stem: |
+    The *growth rate* of a positive quantity $P(t)$ is the derivative of $\ln P(t)$. For example, 0.03 means that $P$ is growing at 3% of its value per year.
+
+    Two states have populations $f(t)$ and $g(t)$, where $t$ is in years. Their growth rates are constants, $r$ for $f$ and $s$ for $g$, with $r < s$. Let $R(t)$ be the growth rate of the total population, $f(t) + g(t)$.
+  parts:
+    - id: a
+      prompt: |
+        At one moment the populations are 30 million and 10 million, and the growth rates are $r = 0.01$ and $s = 0.05$. Find $R$ at this moment.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '0.02' }
+    - id: b
+      prompt: |
+        Prove that $R(t)$ is always between $r$ and $s$.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: formula, description: "Shows that R = (rf + sg)/(f + g)", points: 1, dimension: reasoning }
+          - { id: between, description: "Proves that r < R < s (e.g. by replacing s by r on the top, and then r by s)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that $R(t)$ is always increasing, although neither state's growth rate ever changes.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates R with the quotient rule, using f′ = rf and g′ = sg", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the top to fg(s − r)² (or finds another form whose sign is clear)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that the derivative is positive for every t", points: 1, dimension: proof }
+  solution: |
+    **(a)** The growth rate of $f$ is $\dfrac{f'}{f} = r$, so $f' = rf$. In the same way $g' = sg$. The growth rate of the total is
+    $$R = \frac{f' + g'}{f + g} = \frac{rf + sg}{f + g} = \frac{0.01 \times 30 + 0.05 \times 10}{40} = \frac{0.8}{40} = 0.02.$$
+
+    So the total is growing at 2% per year.
+
+    **(b)** Since $r < s$, and $f$ and $g$ are positive,
+    $$rf + rg < rf + sg < sf + sg.$$
+
+    Divide by $f + g$, which is positive: $r < R < s$.
+
+    **(c)** Use the quotient rule on $R = \dfrac{rf + sg}{f + g}$. The derivative of the top is $rf' + sg' = r^2f + s^2g$, and the derivative of the bottom is $rf + sg$. So
+    $$\frac{dR}{dt} = \frac{(r^2f + s^2g)(f + g) - (rf + sg)^2}{(f + g)^2}.$$
+
+    Expand the top. The terms $r^2f^2$ and $s^2g^2$ cancel, which leaves
+    $$r^2fg + s^2fg - 2rsfg = fg(s - r)^2.$$
+
+    So
+    $$\frac{dR}{dt} = \frac{fg(s - r)^2}{(f + g)^2} > 0 \quad \text{for every } t,$$
+    because $f$ and $g$ are positive and $r \ne s$.
+
+    The state that grows faster becomes a larger and larger part of the total, so it pulls the total growth rate up toward its own.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        f, g = 30*exp(t/100), 10*exp(t/20)
+        R = diff(log(f + g), t)
+        assert N(diff(R, t).subs(t, 0)) > 0 and N(diff(R, t).subs(t, 50)) > 0
+        return {"a": simplify(R.subs(t, 0))}

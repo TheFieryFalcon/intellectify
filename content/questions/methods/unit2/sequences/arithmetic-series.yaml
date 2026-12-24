@@ -611,3 +611,268 @@
     **Both factors are greater than 1.** We have $n \ge 2$. Also $2a + n - 1 \ge 2 + 2 - 1 = 3$.
 
     So $2^{k+1}$ has an odd factor greater than 1. But $2^{k+1}$ is a product of 2s only, so its only odd factor is 1. This is a contradiction, so no power of 2 can be written as a sum of two or more consecutive positive whole numbers.
+
+# Rating: compares a total with a steady total, then finds where the gap stops growing; nearest anchor: a typical exam question (1420).
+- id: meth.sequences.arithmetic-series.slow-starter-catches-up
+  title: "The Slow Starter Catches Up"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  words: { p: person, q: person }
+  variants:
+    - { s: 20, a: 8, d: 3, n: 9, D: 24, m: 5, g: 30, L: '12 + 9 + 6 + 3', e: '1.5', r: 12, j: 4 }
+    - { s: 24, a: 10, d: 2, n: 15, D: 28, m: 8, g: 56, L: '14 + 12 + 10 + 8 + 6 + 4 + 2', e: '1', r: 14, j: 7 }
+    - { s: 18, a: 6, d: 4, n: 7, D: 24, m: 4, g: 24, L: '12 + 8 + 4', e: '2', r: 12, j: 3 }
+  stem: |
+    {{p}} and {{q}} leave the same town on the same morning, and walk along the same long road. {{p}} walks {{s}} km every day. {{q}} walks {{a}} km on the first day, and each day walks {{d}} km more than the day before.
+  parts:
+    - id: a
+      prompt: |
+        At the end of which day has {{q}} walked exactly as far in total as {{p}}?
+      marks: 3
+      rating: 1420
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Before that, what is the greatest distance between them at the end of a day, in kilometers?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** After $n$ days {{p}} has walked ${{s}}n$ km. The daily distances of {{q}} are an arithmetic sequence with first term {{a}} and common difference {{d}}. So we need
+    $$\frac{n}{2}\left(2 \times {{a}} + (n - 1) \times {{d}}\right) = {{s}}n.$$
+
+    Since $n \ne 0$, divide by $n$: ${{a}} + {{e}}(n - 1) = {{s}}$. So $n - 1 = {{r}} \div {{e}}$, and $n = {{n}}$.
+
+    **(b)** {{q}} falls further behind on every day with a distance of less than {{s}} km. On day {{m}}, {{q}} walks exactly {{s}} km, so the gap doesn't change that day. After that {{q}} is faster, and the gap gets smaller. So the gap is greatest at the end of day {{j}} (and is the same at the end of day {{m}}).
+
+    The distances that {{q}} loses on the first {{j}} days add to
+    $${{L}} = {{g}} \text{ km}.$$
+  verify: |
+    def answers(s, a, d, **rest):
+        gap, total, n = [], 0, 0
+        while True:
+            total += s - (a + n*d)
+            n += 1
+            if total <= 0:
+                break
+            gap.append(total)
+        assert total == 0
+        return {"a": Integer(n), "b": Integer(max(gap))}
+
+# Rating: sets up a sum of circumferences, then a quadratic for half of the total; nearest anchor: the distance to reach half the terminal speed (1500).
+- id: meth.sequences.arithmetic-series.paper-on-a-roll
+  title: "How Much Paper Is on a Roll?"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1500 }
+  variants:
+    - { r: 2, t: '0.02', N: 300, x: '2.02', z: 8, S: 1503, k: '94.436275166', K: '94.44', H: '751.5', c: '0.01', b: '2.01', m: '191.5', h: 192 }
+    - { r: 3, t: '0.025', N: 200, x: '3.025', z: 8, S: '1102.5', k: '69.272118011', K: '69.27', H: '551.25', c: '0.0125', b: '3.0125', m: '121.6', h: 122 }
+    - { r: '2.5', t: '0.01', N: 400, x: '2.51', z: '6.5', S: 1802, k: '113.222999235', K: '113.22', H: 901, c: '0.005', b: '2.505', m: '242.4', h: 243 }
+  stem: |
+    Paper is wound tightly around a cardboard tube with a radius of {{r}} cm. The paper is {{t}} cm thick, and it goes around the tube {{N}} times. Treat each layer as a separate circle, with a radius of ${{r}} + {{t}}k$ cm for layer $k$, counting from the inside.
+  parts:
+    - id: a
+      prompt: |
+        Find the total length of the paper, in meters, correct to 2 decimal places.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Count the layers from the inside. In which layer is the halfway point of the paper's length?
+      marks: 3
+      rating: 1520
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** Layer $k$ has a length of $2\pi({{r}} + {{t}}k)$ cm. The radii are an arithmetic sequence. The first is {{x}}, the last is {{z}}, and there are {{N}} of them. So they add to
+    $$\frac{ {{N}} }{2}({{x}} + {{z}}) = {{S}}.$$
+
+    The total length is $2\pi \times {{S}}$ cm. Divide by 100 for meters: about {{K}} m.
+
+    **(b)** The factor $2\pi$ is the same for every layer. So look for where the radii add to half of ${{S}}$, which is ${{H}}$. The first $n$ radii add to
+    $$\frac{n}{2}\left({{x}} + {{r}} + {{t}}n\right) = {{c}}n^2 + {{b}}n.$$
+
+    Solve ${{c}}n^2 + {{b}}n = {{H}}$ on a calculator. The positive solution is $n \approx {{m}}$. So the halfway point is in layer {{h}}.
+
+    That is more than half of the {{N}} layers, because the outer layers are longer.
+  verify: |
+    def answers(r, t, N, **rest):
+        R = [Rational(str(r)) + Rational(str(t))*k for k in range(1, N + 1)]
+        T, s = sum(R), 0
+        for k, v in enumerate(R, 1):
+            s += v
+            if s >= T/2:
+                break
+        return {"a": 2*pi*T/100, "b": Integer(k)}
+
+# Rating: pairs up the terms of two blocks in general, then uses the pattern twice; nearest anchor: a Specialist question near 1550.
+- id: meth.sequences.arithmetic-series.blocks-of-terms
+  title: "Adding a Sequence in Blocks of Ten"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1560
+  responseSkills: { calculation: 1490, reasoning: 1550, proof: 1550 }
+  variants:
+    - { x: 120, y: 320, z: 520, w: 720, k: 1680, d: 2, e: 200 }
+    - { x: 85, y: 185, z: 285, w: 385, k: 940, d: 1, e: 100 }
+    - { x: 200, y: 500, z: 800, w: 1100, k: 2600, d: 3, e: 300 }
+  stem: |
+    An arithmetic sequence $t_1, t_2, t_3, \ldots$ has common difference $d$. Its terms are put into blocks of ten: $t_1$ to $t_{10}$, $t_{11}$ to $t_{20}$, $t_{21}$ to $t_{30}$, and so on. Let $B_1, B_2, B_3, \ldots$ be the sums of the terms in each block.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $B_1, B_2, B_3, \ldots$ is also an arithmetic sequence, and find its common difference in terms of $d$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares a term with the term ten places later, which is 10d larger (or writes both block sums with the sum formula)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Shows that each block sum is 100d more than the one before", points: 1, dimension: reasoning }
+          - { id: general, description: "Makes the argument for any two neighboring blocks, and concludes that the sequence of sums is arithmetic", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        In one such sequence, the first ten terms add to {{x}} and the next ten terms add to {{y}}. Find the sum of the first 40 terms.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        Find $d$ for the sequence in part (b).
+      rating: 1450
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** Take any block and the next one. Match the first term of one with the first term of the other, the second with the second, and so on. Matching terms are ten places apart in the sequence, so the later one is always $10d$ larger. There are ten matching pairs, so the next block's sum is larger by
+    $$10 \times 10d = 100d.$$
+
+    This is the same for every block and the next one. So $B_1, B_2, B_3, \ldots$ is arithmetic, with common difference $100d$.
+
+    **(b)** The block sums go up by ${{y}} - {{x}} = {{e}}$ each time. So the third is {{z}} and the fourth is {{w}}. The sum of the first 40 terms is
+    $${{x}} + {{y}} + {{z}} + {{w}} = {{k}}.$$
+
+    **(c)** $100d = {{e}}$, so $d = {{d}}$.
+  verify: |
+    def answers(x, y, **rest):
+        a, d = symbols("a d")
+        S = lambda m, n: sum(a + (i - 1)*d for i in range(m, n + 1))
+        s = solve([S(1, 10) - x, S(11, 20) - y], [a, d])
+        return {"b": S(1, 40).subs(s), "c": s[d]}
+
+# Rating: a proof in two directions, where the formula for a term fails at n = 1; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.sequences.arithmetic-series.constant-in-the-sum
+  title: "The Constant That Spoils the First Term"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Deriving the sum formula"
+  rating: 1590
+  responseSkills: { calculation: 1450, reasoning: 1570, proof: 1590 }
+  stem: |
+    The sum of the first $n$ terms of a sequence is $S_n = An^2 + Bn + C$ for every $n \ge 1$, where $A$, $B$ and $C$ are constants.
+  parts:
+    - id: a
+      prompt: |
+        Let $S_n = 3n^2 + 2n + 5$. Find $t_1$, $t_2$ and $t_3$, in that order.
+      marks: 2
+      rating: 1380
+      answer: { type: list, key: ['10', '11', '17'] }
+    - id: b
+      prompt: |
+        Prove that from the *second* term on, the sequence always has a constant difference, whatever $A$, $B$ and $C$ are.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: term, description: "Finds the nth term for n ≥ 2 from S_n − S_(n − 1), in terms of A and B (2An − A + B)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Shows that the difference between two terms in a row is the constant 2A", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that the *whole* sequence is arithmetic if $C = 0$, and isn't arithmetic if $C \ne 0$.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: first, description: "Finds t₁ = A + B + C from S₁, not from the formula for n ≥ 2", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares t₂ − t₁ = 2A − C with 2A, and concludes that they are equal exactly when C = 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** $S_1 = 10$, $S_2 = 21$ and $S_3 = 38$. So $t_1 = 10$, $t_2 = 21 - 10 = 11$ and $t_3 = 38 - 21 = 17$.
+
+    **(b)** For $n \ge 2$, $t_n = S_n - S_{n-1}$:
+    $$\begin{aligned} t_n &= An^2 + Bn + C - \left(A(n - 1)^2 + B(n - 1) + C\right) \\ &= A(2n - 1) + B \\ &= 2An - A + B. \end{aligned}$$
+
+    When $n$ goes up by 1, this goes up by $2A$. So from the second term on, the difference is always $2A$.
+
+    **(c)** The first term is different, because there is no $S_0$ to subtract: $t_1 = S_1 = A + B + C$. From (b), $t_2 = 4A - A + B = 3A + B$. So
+    $$t_2 - t_1 = 2A - C.$$
+
+    All the later differences are $2A$. If $C = 0$, the first difference is $2A$ too, and the whole sequence is arithmetic. If $C \ne 0$, the first difference isn't equal to the others, so the sequence isn't arithmetic.
+
+    That is why there is no constant term when you expand the formula for an arithmetic series.
+  verify: |
+    def answers():
+        S = lambda n: 3*n**2 + 2*n + 5
+        return {"a": [Integer(S(1)), Integer(S(2) - S(1)), Integer(S(3) - S(2))]}
+
+# Rating: a condition from an even total, then a construction in groups of four; nearest anchor: Specialist proofs near 1650.
+- id: meth.sequences.arithmetic-series.two-fair-piles
+  title: "Sharing Numbered Cards Into Two Equal Piles"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1740
+  responseSkills: { calculation: 1450, reasoning: 1720, proof: 1740 }
+  stem: |
+    There are $n$ cards, numbered 1, 2, 3, …, $n$. You want to put *all* of them into two piles, so that the numbers in one pile have the same total as the numbers in the other. The piles don't need to have the same number of cards.
+
+    For example, with $n = 4$ you can use $1 + 4 = 2 + 3$.
+  parts:
+    - id: a
+      prompt: |
+        If this is possible with $n = 20$, what is the total of each pile?
+      rating: 1250
+      answer: { type: numeric, key: '105' }
+    - id: b
+      prompt: |
+        Prove that it is impossible unless $n$ or $n + 1$ is a multiple of 4.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: total, description: "Uses the sum formula to show that n(n + 1)/2 must be even, so n(n + 1) is a multiple of 4", points: 1, dimension: reasoning }
+          - { id: odd, description: "Notices that one of n and n + 1 is odd", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the other one must be a multiple of 4", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that it is always possible when $n$ or $n + 1$ is a multiple of 4. (Hint: look at four cards with numbers in a row.)
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: four, description: "Shows how to share any four numbers in a row equally, the first and last against the middle two", points: 1, dimension: reasoning }
+          - { id: multiple, description: "Uses this for every group of four when n is a multiple of 4", points: 1, dimension: proof }
+          - { id: other, description: "Deals with the case where n + 1 is a multiple of 4, by sharing 1, 2, 3 as 1 + 2 = 3 first and then using groups of four", points: 1, dimension: proof }
+  solution: |
+    **(a)** All the cards add to $\dfrac{20}{2}(1 + 20) = 210$. Each pile must have half of this, 105.
+
+    **(b)** The cards add to $\dfrac{n(n + 1)}{2}$. The two piles have equal whole-number totals, so this sum is even. So $n(n + 1)$ is a multiple of 4.
+
+    The numbers $n$ and $n + 1$ are next to each other, so one of them is odd. An odd number has no factor of 2. So both of the 2s in the factor 4 must come from the other number. That number is a multiple of 4.
+
+    **(c)** Take any four numbers in a row, $k$, $k + 1$, $k + 2$ and $k + 3$. Then
+    $$k + (k + 3) = 2k + 3 = (k + 1) + (k + 2).$$
+
+    So we can put the first and last in one pile and the middle two in the other, and the piles gain the same amount.
+
+    **If $n$ is a multiple of 4,** the cards split into groups of four in a row: 1 to 4, 5 to 8, and so on, up to $n$. Share out each group like this. Every group adds the same amount to both piles, so the final totals are equal.
+
+    **If $n + 1$ is a multiple of 4,** first share out 1, 2 and 3 as $1 + 2 = 3$. This leaves the cards from 4 to $n$. There are $n - 3 = (n + 1) - 4$ of them, which is a multiple of 4 (it may be 0). So they split into groups of four in a row, and each group can be shared equally as before.
+  verify: |
+    def answers():
+        def fair(n):
+            sums = {0}
+            for c in range(1, n + 1):
+                sums |= {s + c for s in sums}
+            return n*(n + 1) % 4 == 0 and n*(n + 1)//4 in sums
+        assert all(fair(n) == (n % 4 in (0, 3)) for n in range(1, 25))
+        return {"a": Rational(sum(range(1, 21)), 2)}

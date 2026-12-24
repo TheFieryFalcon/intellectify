@@ -1827,3 +1827,244 @@
             if a - 0.5 <= P - E < a + 0.5 and b - 0.5 <= P + E < b + 0.5:
                 ok.append(n)
         return {"a": min(ok), "b": max(ok)}
+
+# Rating: explains a trade-off and compares two values of z; nearest anchor: a typical exam question (1420), one step easier.
+- id: meth.proportions.confidence-intervals.why-not-100-percent
+  title: "Why Not Be 100% Confident?"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1410, clarity: 1370 }
+  words: { who: person }
+  variants:
+    - { c: '99.9', z: '3.291', k: '1.678871018777', r: '1.68' }
+    - { c: '99', z: '2.576', k: '1.314222773412', r: '1.31' }
+    - { c: '99.99', z: '3.891', k: '1.98503233585', r: '1.99' }
+  stem: |
+    {{who}} finds a 95% confidence interval for a population proportion $p$ from a large random sample. "A 95% interval sometimes misses," says {{who}}. "I want an interval that is certain to contain $p$, whatever the sample is."
+  parts:
+    - id: a
+      prompt: |
+        From the same sample, how many times as wide as the 95% interval is the {{c}}% interval? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', places: 2 }
+    - id: b
+      prompt: |
+        Which interval is always certain to contain $p$? Explain why nobody would use it.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: whole, description: "Says that only the interval from 0 to 1 is certain to contain p, whatever the sample is", points: 1, dimension: reasoning }
+          - { id: useless, description: "Explains that it tells us nothing, because every proportion is between 0 and 1 before any sample is taken", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The width is $2z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. The same sample gives the same square root, so only $z$ changes. For 95%, $z \approx 1.960$, and for {{c}}%, $z \approx {{z}}$. The ratio of the widths is
+    $$\frac{ {{z}} }{1.960} \approx {{r}}.$$
+
+    **(b)** The interval $0 \le p \le 1$. Any other interval would leave out some possible proportions, and a very unlucky sample could always lead us to it. But we knew that $p$ is between 0 and 1 before we asked anybody, so this interval tells us nothing.
+
+    A higher confidence level always costs precision. A 95% interval accepts a small chance of missing $p$, and in return it says something useful about where $p$ is.
+  verify: |
+    def answers(c, **rest):
+        z = lambda q: sqrt(2)*erfinv(Rational(str(q))/100)
+        return {"a": N(z(c)/z(95), 20)}
+
+# Rating: works back from each interval to the margin it should have; nearest anchor: μ and σ from two probabilities for X̄ (1480).
+- id: meth.proportions.confidence-intervals.reports-that-cannot-be-right
+  title: "Which Reports Must Contain a Mistake?"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Working back from an interval"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  stem: |
+    Five teams each ask a different question to their own random sample of 400 people. Each team reports an approximate 95% confidence interval for a proportion, found with the usual formula and rounded to 3 decimal places.
+
+    | Team | Interval |
+    |---|---|
+    | A | $0.161 \le p \le 0.239$ |
+    | B | $0.451 \le p \le 0.549$ |
+    | C | $0.660 \le p \le 0.740$ |
+    | D | $0.313 \le p \le 0.407$ |
+    | E | $0.051 \le p \le 0.149$ |
+  parts:
+    - id: a
+      prompt: Which teams must have made a mistake? Select all that apply.
+      options:
+        - { id: a, text: 'Team A' }
+        - { id: b, text: 'Team B' }
+        - { id: c, text: 'Team C' }
+        - { id: d, text: 'Team D' }
+        - { id: e, text: 'Team E' }
+      answer: { type: multi-select, key: [c, e] }
+  solution: |
+    The middle of each interval is $\hat{p}$, and half of its width is the margin of error. With $n = 400$, the margin of error should be $1.96\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{400}}$.
+
+    | Team | $\hat{p}$ | Reported margin | Correct margin |
+    |---|---|---|---|
+    | A | 0.2 | 0.039 | 0.039 |
+    | B | 0.5 | 0.049 | 0.049 |
+    | C | 0.7 | 0.040 | 0.045 |
+    | D | 0.36 | 0.047 | 0.047 |
+    | E | 0.1 | 0.049 | 0.029 |
+
+    Teams C and E have made a mistake. Team C's interval is too narrow for a sample of 400. Team E's interval is as wide as the interval for $\hat{p} = 0.5$, but intervals get narrower as $\hat{p}$ moves away from $0.5$.
+
+# Rating: sees that the number of intervals that contain p is binomial, then uses a small probability as evidence; nearest anchor: a cut-off from two probabilities (1480), with a modeling step.
+- id: meth.proportions.confidence-intervals.testing-a-program
+  title: "Does the Program Have a Mistake in It?"
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.discrete.binomial] }
+  subsection: "Intervals that miss p"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1560, synthesis: 1550 }
+  words: { who: person }
+  variants:
+    - { n: 100, k: 88, m: 95, p: '0.004274182466366', P: '0.0043' }
+    - { n: 60, k: 52, m: 57, p: '0.009789148709941', P: '0.0098' }
+    - { n: 200, k: 181, m: 190, p: '0.005823557967791', P: '0.0058' }
+  stem: |
+    {{who}} writes a computer program that finds 95% confidence intervals for a proportion. To test it, {{who}} chooses the true proportion $p$, and lets the computer take {{n}} independent large random samples. The program finds an interval from each sample, and {{k}} of the {{n}} intervals contain $p$.
+
+    Suppose that the program is correct, and that each interval contains $p$ with probability $0.95$.
+  parts:
+    - id: a
+      prompt: How many of the {{n}} intervals would you expect to contain $p$?
+      rating: 1200
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the probability that {{k}} or fewer of the {{n}} intervals contain $p$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: c
+      prompt: |
+        Do you think that the program is correct? Use your answers to explain. If you think that there is a mistake, are the program's intervals more likely to be too wide or too narrow?
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: evidence, description: "Says that a result this low would be very unlikely for a correct program, so there is strong evidence of a mistake (without claiming proof)", points: 1, dimension: reasoning }
+          - { id: narrow, description: "Says that the intervals are probably too narrow, because they miss p too often", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $0.95 \times {{n}} = {{m}}$.
+
+    **(b)** Let $X$ be the number of intervals that contain $p$. The samples are independent, so $X$ is binomial with $n = {{n}}$ and probability $0.95$. A calculator gives
+    $$P(X \le {{k}}) \approx {{P}}.$$
+
+    **(c)** A correct program would give {{k}} or fewer only about once in more than 100 tests like this. So the result is strong evidence that the program has a mistake in it, although it isn't proof.
+
+    The intervals contain $p$ less often than they should. So they are probably too narrow. For example, the program may use a value of $z$ that is too small.
+  verify: |
+    def answers(n, k, **rest):
+        q = Rational(95, 100)
+        P = sum(binomial(n, i)*q**i*(1 - q)**(n - i) for i in range(k + 1))
+        return {"a": n*q, "b": N(P, 20)}
+
+# Rating: reverses a condition with a tree, where one branch comes from half of the misses; nearest anchor: Specialist questions near 1620.
+- id: meth.proportions.confidence-intervals.new-medicines-that-work
+  title: "How Many of the Announced Medicines Really Work?"
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.probability.conditional] }
+  subsection: "Interpreting a confidence interval"
+  rating: 1630
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1620, synthesis: 1620 }
+  variants:
+    - { w: 10, W: '0.1', V: '0.9', s: 80, S: '0.8', f: '0.0225', g: '0.08', t: '0.1025', k: '0.219512195122', K: '0.2195', q: '\frac{1}{33}', d: '0.825' }
+    - { w: 5, W: '0.05', V: '0.95', s: 60, S: '0.6', f: '0.02375', g: '0.03', t: '0.05375', k: '0.441860465116', K: '0.4419', q: '\frac{1}{25}', d: '0.625' }
+    - { w: 2, W: '0.02', V: '0.98', s: 50, S: '0.5', f: '0.0245', g: '0.01', t: '0.0345', k: '0.710144927536', K: '0.7101', q: '\frac{1}{21}', d: '0.525' }
+  stem: |
+    Without treatment, a known proportion of patients with an illness get better. A laboratory tests many new medicines. For each one, it finds a 95% confidence interval for the proportion of patients who get better with the medicine. It announces the medicine only if the whole interval is *above* the known proportion.
+
+    - {{w}}% of the new medicines work. A medicine that works is announced with probability {{S}}.
+    - All the others make no difference at all. For these, an interval that misses the true proportion is equally likely to be too high or too low.
+  parts:
+    - id: a
+      prompt: Find the probability that a medicine that makes no difference is announced.
+      rating: 1440
+      answer: { type: numeric, key: '0.025' }
+    - id: b
+      prompt: A medicine is announced. Find the probability that it makes no difference.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        Another laboratory works in the same way, but only a proportion $w$ of its new medicines work. Exactly half of the medicines that it announces make no difference. Find $w$ as an exact fraction.
+      marks: 2
+      rating: 1630
+      answer: { type: numeric, key: '{{q}}', form: [exact] }
+  solution: |
+    **(a)** For a medicine that makes no difference, the true proportion is the known one. The interval misses it with probability $0.05$. Half of the misses are too high, so the probability is $0.025$.
+
+    **(b)** There are two ways for a medicine to be announced:
+    - it makes no difference, and is announced: ${{V}} \times 0.025 = {{f}}$
+    - it works, and is announced: ${{W}} \times {{S}} = {{g}}$.
+
+    So the probability that an announced medicine makes no difference is
+    $$\frac{ {{f}} }{ {{f}} + {{g}} } = \frac{ {{f}} }{ {{t}} } \approx {{K}}.$$
+
+    This is much more than 5%. The 95% tells us how often the intervals are right for *all* the medicines tested. It doesn't tell us how many of the *announced* medicines work. That also depends on how many good medicines there were to find.
+
+    **(c)** Now the two ways must have equal probabilities:
+    $$0.025(1 - w) = {{S}}w, \qquad 0.025 = {{d}}w, \qquad w = {{q}}.$$
+
+    If fewer medicines than this work, most of the announcements are wrong.
+  verify: |
+    def answers(w, s, **rest):
+        up = (1 - Rational(95, 100))/2
+        a, b, x = Rational(w, 100), Rational(s, 100), symbols("x")
+        return {"a": up, "b": N((1 - a)*up/((1 - a)*up + a*b), 20), "c": solve((1 - x)*up - x*b, x)[0]}
+
+# Rating: finds the least count that gives a clear interval, then how often that count happens; nearest anchor: the slowest interception speed (1650).
+- id: meth.proportions.confidence-intervals.majority-that-goes-unnoticed
+  title: "A Majority That the Survey Often Misses"
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.discrete.binomial] }
+  subsection: "Calculating a confidence interval"
+  rating: 1660
+  requiresCalculator: true
+  responseSkills: { calculation: 1610, reasoning: 1650, synthesis: 1650 }
+  variants:
+    - { n: 400, P: 54, p: '0.54', x: 220, h: '0.55', y: 219, l: '0.5012', u: '0.4987', k: '0.363212029209', K: '0.3632' }
+    - { n: 1000, P: 53, p: '0.53', x: 531, h: '0.531', y: 530, l: '0.5001', u: '0.4991', k: '0.487617244533', K: '0.4876' }
+    - { n: 500, P: 55, p: '0.55', x: 272, h: '0.544', y: 271, l: '0.5003', u: '0.4983', k: '0.623972181778', K: '0.6240' }
+  stem: |
+    In a very large city, exactly {{P}}% of the adults want a new bridge, but nobody knows this. A newspaper will ask a random sample of {{n}} adults, and find an approximate 95% confidence interval for the proportion who want the bridge. It will print the headline "Most people want the bridge" only if the whole interval is above $0.5$.
+  parts:
+    - id: a
+      prompt: What is the smallest number of people in the sample who must say yes for the headline to be printed?
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: Find the probability that the headline is printed.
+      marks: 3
+      rating: 1660
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        The interval turns out to contain $0.5$, and the newspaper prints "Survey shows that the city is evenly divided" instead. Use your answer to (b) to explain why this headline is a mistake.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: possible, description: "Explains that an interval containing 0.5 doesn't show that p = 0.5, since it happens often even when there is a real majority (as in this city), so the survey just hasn't settled the question", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If $x$ people say yes, then $\hat{p} = \dfrac{x}{ {{n}} }$, and the lower end of the interval is
+    $$\hat{p} - 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{ {{n}} }}.$$
+
+    Try values of $x$ on a calculator. With $x = {{y}}$ the lower end is about ${{u}}$, which is too low. With $x = {{x}}$, $\hat{p} = {{h}}$ and the lower end is about ${{l}}$. So at least {{x}} people must say yes.
+
+    **(b)** Let $X$ be the number of people in the sample who say yes. The city is very large, so $X$ is binomial with $n = {{n}}$ and the *true* probability ${{p}}$. The headline is printed when $X \ge {{x}}$:
+    $$P(X \ge {{x}}) \approx {{K}}.$$
+
+    **(c)** There really is a majority in this city. Even so, the interval contains $0.5$ in a large share of surveys, whenever the headline in (b) isn't printed. So an interval that contains $0.5$ doesn't show that the city is evenly divided. It shows only that this survey was too small to tell.
+  verify: |
+    def answers(n, P, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        low = lambda x: N(Rational(x, n) - z*sqrt(Rational(x, n)*(1 - Rational(x, n))/n), 20)
+        x = next(j for j in range(n//2, n) if low(j) > 0.5)
+        p = Rational(P, 100)
+        return {"a": x, "b": N(sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(x, n + 1)), 20)}

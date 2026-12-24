@@ -1969,3 +1969,304 @@
         s = solve(diff(R, t), t)
         assert len(s) == 1
         return {"a": best, "b": s[0]}
+
+# Rating: a quotient of trigonometric functions, then exact sine from cosine; nearest anchor: ∫ 1/(1 + cos x) dx (1560), but the method is standard.
+- id: meth.further-differentiation.optimization.angle-in-a-honeycomb
+  title: "The Angle That Saves a Bee the Most Wax"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1520
+  responseSkills: { calculation: 1500, reasoning: 1500 }
+  stem: |
+    Each cell of a honeycomb is a tube with six sides, closed at one end by three equal sloping faces. The angle $\theta$ of these faces doesn't change the volume of the cell, but it changes the amount of wax needed. The area of wax is
+    $$A = P + Q \times \frac{\sqrt{3} - \cos\theta}{\sin\theta}, \qquad 0 < \theta \le \frac{\pi}{2},$$
+    where $P$ and $Q$ are positive constants that depend only on the size of the cell.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\cos\theta$ for the cell that needs the least wax.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{3}', form: [exact] }
+    - id: b
+      prompt: |
+        Find this angle in degrees, correct to 1 decimal place.
+      rating: 1200
+      answer: { type: numeric, key: '54.735610317', places: 1, unit: '°' }
+    - id: c
+      prompt: |
+        Find the least area of wax, exactly, in terms of $P$ and $Q$.
+      marks: 2
+      rating: 1520
+      answer: { type: expression, key: 'P + \sqrt{2}Q', vars: { P: { domain: [1, 9] }, Q: { domain: [1, 9] } }, form: [exact] }
+  solution: |
+    **(a)** $P$ and $Q$ are positive constants, so $A$ is least when $g(\theta) = \dfrac{\sqrt{3} - \cos\theta}{\sin\theta}$ is least. By the quotient rule,
+    $$g'(\theta) = \frac{\sin\theta \times \sin\theta - (\sqrt{3} - \cos\theta)\cos\theta}{\sin^2\theta} = \frac{\sin^2\theta + \cos^2\theta - \sqrt{3}\cos\theta}{\sin^2\theta} = \frac{1 - \sqrt{3}\cos\theta}{\sin^2\theta}.$$
+
+    This is 0 when $\cos\theta = \dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3}$. For a smaller angle, $\cos\theta$ is larger, so $g'(\theta) < 0$. For a larger angle, $g'(\theta) > 0$. So this is where $g$ is least.
+
+    **(b)** $\theta = \cos^{-1}\dfrac{1}{\sqrt{3}} \approx 54.7°$.
+
+    **(c)** Since $\sin\theta > 0$,
+    $$\sin\theta = \sqrt{1 - \frac{1}{3}} = \frac{\sqrt{2}}{\sqrt{3}}.$$
+
+    So the least value of $g$ is
+    $$\left(\sqrt{3} - \frac{1}{\sqrt{3}}\right) \div \frac{\sqrt{2}}{\sqrt{3}} = \frac{2}{\sqrt{3}} \times \frac{\sqrt{3}}{\sqrt{2}} = \sqrt{2},$$
+    and the least area is $P + \sqrt{2}Q$.
+
+    The angles in real honeycombs are very close to this one.
+  verify: |
+    def answers():
+        t, P, Q = symbols("t P Q", positive=True)
+        g = (sqrt(3) - cos(t))/sin(t)
+        r = nsolve(diff(g, t), t, (0.3, 1.5), solver="bisect", prec=30)
+        assert N(g.subs(t, r)) < min(N(g.subs(t, 0.5)), N(g.subs(t, pi/2)))
+        c = sqrt(nsimplify(N(cos(r)**2, 25), rational=True, tolerance=Rational(1, 10**12)))
+        least = sqrt(nsimplify(N(g.subs(t, r)**2, 25), rational=True, tolerance=Rational(1, 10**12)))
+        return {"a": c, "b": N(r*180/pi, 20), "c": P + Q*least}
+
+# Rating: finds the global greatest and least values, then sees that the best constant is halfway between them; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.optimization.one-number-for-a-function
+  title: "One Number in Place of a Whole Function"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { f: 'x + \frac{4}{x}', d: '1 - \frac{4}{x^2}', s: 2, a: 1, b: 6, L: 4, A: '5', B: '\frac{20}{3}', G: '\frac{20}{3}', c: '\frac{16}{3}', e: '\frac{4}{3}', k: 4 }
+    - { f: 'x + \frac{9}{x}', d: '1 - \frac{9}{x^2}', s: 3, a: 1, b: 6, L: 6, A: '10', B: '\frac{15}{2}', G: '10', c: '8', e: '2', k: 9 }
+    - { f: 'x + \frac{16}{x}', d: '1 - \frac{16}{x^2}', s: 4, a: 2, b: 5, L: 8, A: '10', B: '\frac{41}{5}', G: '10', c: '9', e: '1', k: 16 }
+    - { f: 'x + \frac{4}{x}', d: '1 - \frac{4}{x^2}', s: 2, a: 1, b: 8, L: 4, A: '5', B: '\frac{17}{2}', G: '\frac{17}{2}', c: '\frac{25}{4}', e: '\frac{9}{4}', k: 4 }
+  stem: |
+    A simple calculator can't work out $f(x) = {{f}}$. So for every $x$ with ${{a}} \le x \le {{b}}$, it uses the same constant $c$ in place of $f(x)$. The error at $x$ is the distance between $c$ and $f(x)$ on the number line.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest value of $f(x)$ on this interval, exactly.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{G}}' }
+    - id: b
+      prompt: |
+        Find the value of $c$ that makes the greatest error as small as possible, exactly.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+    - id: c
+      prompt: |
+        With this $c$, find the greatest error, exactly.
+      rating: 1500
+      answer: { type: numeric, key: '{{e}}', form: [exact] }
+  solution: |
+    **(a)** $f'(x) = {{d}}$, which is 0 at $x = {{s}}$ (since $x > 0$). The derivative is negative before this and positive after it, so $f({{s}}) = {{L}}$ is the least value. The greatest value must be at an endpoint:
+    $$f({{a}}) = {{A}}, \qquad f({{b}}) = {{B}}.$$
+
+    The larger of these is ${{G}}$.
+
+    **(b)** The values of $f(x)$ fill the interval from ${{L}}$ to ${{G}}$. If $c$ is closer to one end, then it is further from the other, and the error there is larger. So the best $c$ is halfway between them:
+    $$c = \frac{1}{2}\left({{L}} + {{G}}\right) = {{c}}.$$
+
+    **(c)** The greatest error happens at both extremes, and it is half the distance between them:
+    $$\frac{1}{2}\left({{G}} - {{L}}\right) = {{e}}.$$
+  verify: |
+    def answers(k, a, b, **rest):
+        x = symbols("x", positive=True)
+        f = x + Rational(k)/x
+        pts = [Integer(a), Integer(b)] + [r for r in solve(diff(f, x), x) if a <= r <= b]
+        vals = [f.subs(x, p) for p in pts]
+        hi, lo = max(vals), min(vals)
+        worst = lambda c: max(abs(v - c) for v in vals)
+        c = min([Rational(n, 60) for n in range(0, 1200)], key=worst)
+        return {"a": hi, "b": c, "c": worst(c)}
+
+# Rating: writes the constant in terms of the best value so that everything else cancels; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.further-differentiation.optimization.missing-the-best-by-a-lot
+  title: "Does Missing the Best Value Matter Much?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1580, proof: 1580 }
+  variants:
+    - { m: 25, k: '1.25', r: '0.8', e: '2.5', s: 80, q: '1.025' }
+    - { m: 60, k: '1.6', r: '0.625', e: '11.25', s: '62.5', q: '1.1125' }
+    - { m: 100, k: '2', r: '0.5', e: '25', s: 50, q: '1.25' }
+  stem: |
+    A shop orders $x$ boxes of paper at a time. Its yearly cost for storage and delivery is $C(x) = ax + \dfrac{b}{x}$ dollars, where $a$ and $b$ are positive constants. The cost is least when $x = m$. Let $k$ be any positive number.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{C(km)}{C(m)} = \dfrac{1}{2}\left(k + \dfrac{1}{k}\right)$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: best, description: "Uses the derivative to link m with the constants (e.g. b = am²)", points: 1, dimension: reasoning }
+          - { id: costs, description: "Writes both costs in terms of the same quantities, such as a, m and k", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Divides, and shows that everything except k cancels", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        By mistake, the shop always orders {{m}}% more boxes than the best number. By what percentage is its cost more than the least cost? (Leave out the % sign.)
+      rating: 1450
+      answer: { type: numeric, key: '{{e}}' }
+    - id: c
+      prompt: |
+        Ordering too few boxes can cause exactly the same extra cost. What percentage of the best number would the shop then be ordering? (Leave out the % sign.)
+      rating: 1540
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** $C'(x) = a - \dfrac{b}{x^2}$, which is 0 at $x = m$. So $b = am^2$. (Also $C''(x) = \dfrac{2b}{x^3} > 0$, which fits with a least value.) Put this in place of $b$:
+    $$C(m) = am + \frac{am^2}{m} = 2am, \qquad C(km) = akm + \frac{am^2}{km} = am\left(k + \frac{1}{k}\right).$$
+
+    Divide:
+    $$\frac{C(km)}{C(m)} = \frac{am\left(k + \frac{1}{k}\right)}{2am} = \frac{1}{2}\left(k + \frac{1}{k}\right).$$
+
+    **(b)** Here $k = {{k}}$ and $\dfrac{1}{k} = {{r}}$. So the cost is $\dfrac{1}{2}({{k}} + {{r}}) = {{q}}$ times the least cost, which is {{e}}% more.
+
+    **(c)** The formula doesn't change if $k$ and $\dfrac{1}{k}$ are swapped. So $k = {{r}}$ gives the same extra cost. The shop would be ordering {{s}}% of the best number.
+
+    A graph is almost flat near its lowest point, so a mistake in $x$ makes a much smaller difference to the cost.
+  verify: |
+    def answers(m, **rest):
+        x, k = symbols("x k", positive=True)
+        C = 3*x + Integer(75)/x
+        best = solve(diff(C, x), x)[0]
+        over = C.subs(x, best*(1 + Rational(m, 100)))
+        low = [r for r in solve(C.subs(x, k*best) - over, k) if r < 1]
+        assert len(low) == 1
+        return {"b": 100*(over/C.subs(x, best) - 1), "c": 100*low[0]}
+
+# Rating: a product minimized through its bottom, then a bound for every number of rinses from a given inequality; nearest anchor: Specialist questions near 1620.
+- id: meth.further-differentiation.optimization.rinsing-a-shirt
+  title: "One Big Rinse or Many Small Ones?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1640
+  responseSkills: { calculation: 1450, reasoning: 1620, proof: 1630 }
+  stem: |
+    However hard you wring out a shirt, it still holds half a liter of soapy water. You then add $x$ liters of clean water, mix it well, and wring the shirt out again. Half a liter out of $x + \frac{1}{2}$ liters stays in the shirt, so the fraction of the soap that is left is
+    $$\frac{\frac{1}{2} }{x + \frac{1}{2} } = \frac{1}{1 + 2x}.$$
+
+    You have 4 liters of clean water altogether.
+  parts:
+    - id: a
+      prompt: |
+        You use all 4 liters in one rinse. What fraction of the soap is left?
+      rating: 1100
+      answer: { type: numeric, key: '\frac{1}{9}', form: [exact] }
+    - id: b
+      prompt: |
+        Instead you rinse twice, with $x$ liters and then with the other $4 - x$ liters. Prove that the least soap is left when the two rinses are equal, and find the fraction that is left then.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes the fraction left after both rinses in terms of x, as the product of the two fractions", points: 1, dimension: reasoning }
+          - { id: least, description: "Finds the stationary point x = 2 and proves that it gives the least fraction (e.g. the product on the bottom has a negative second derivative, so it is greatest there)", points: 1, dimension: proof }
+          - { id: value, description: "Finds the fraction 1/25", points: 1, dimension: calculation }
+    - id: c
+      prompt: |
+        Now you use $n$ equal rinses, with $\dfrac{4}{n}$ liters in each. You may use the fact that $1 + t \le e^t$ for every real number $t$. Prove that however large $n$ is, the fraction left is at least $e^{-8}$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: fraction, description: "Finds the fraction left after n rinses, 1 ÷ (1 + 8/n)ⁿ", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Uses the given fact with a suitable t (e.g. t = 8/n) to get 1 + 8/n ≤ e^(8/n)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Raises both sides to the power n and turns the fractions upside down, with the inequality the right way around", points: 1, dimension: proof }
+  solution: |
+    **(a)** With $x = 4$, the fraction is $\dfrac{1}{1 + 8} = \dfrac{1}{9}$.
+
+    **(b)** The first rinse leaves $\dfrac{1}{1 + 2x}$ of the soap. The second leaves $\dfrac{1}{1 + 2(4 - x)} = \dfrac{1}{9 - 2x}$ of that. Altogether the fraction left is
+    $$\frac{1}{(1 + 2x)(9 - 2x)}, \qquad 0 \le x \le 4.$$
+
+    This is least when the bottom, $g(x) = (1 + 2x)(9 - 2x) = 9 + 16x - 4x^2$, is greatest. Now $g'(x) = 16 - 8x$, which is 0 at $x = 2$, and $g''(x) = -8$ is negative everywhere. So the graph of $g$ is concave down, and $g(2)$ is its greatest value.
+
+    The two rinses are then 2 liters each. The fraction left is $\dfrac{1}{5 \times 5} = \dfrac{1}{25}$, which is much better than $\dfrac{1}{9}$.
+
+    **(c)** With $x = \dfrac{4}{n}$, each rinse leaves $\dfrac{1}{1 + \frac{8}{n} }$ of the soap. After $n$ rinses the fraction left is
+    $$\frac{1}{\left(1 + \frac{8}{n}\right)^n}.$$
+
+    Put $t = \dfrac{8}{n}$ in the given fact: $1 + \dfrac{8}{n} \le e^{\frac{8}{n} }$. Both sides are positive, so we can raise them to the power $n$:
+    $$\left(1 + \frac{8}{n}\right)^n \le e^8.$$
+
+    Turning positive numbers upside down reverses the inequality, so the fraction left is at least $\dfrac{1}{e^8} = e^{-8}$.
+
+    More rinses always help a little, but 4 liters of water can never remove all of the soap.
+  verify: |
+    def answers():
+        x = symbols("x")
+        left = lambda w: Rational(1, 2)/(w + Rational(1, 2))
+        two = left(x)*left(4 - x)
+        assert solve(diff(two, x), x) == [2] and two.subs(x, 2) == Rational(1, 25)
+        assert all(N((1 + Rational(8, n))**(-n)) > N(exp(-8)) for n in (1, 2, 10, 1000))
+        return {"a": left(Integer(4))}
+
+# Rating: sees that a product-rule derivative is the cosine of a single angle; nearest anchor: a Specialist question near 1600.
+- id: meth.further-differentiation.optimization.throwing-up-a-hill
+  title: "Throwing a Ball Up a Hill"
+  skills: { primary: meth.further-differentiation.optimization, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1710
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1700, synthesis: 1710 }
+  stem: |
+    A hill rises at an angle $\alpha$ to the horizontal, where $0 < \alpha < \dfrac{\pi}{2}$. A ball is thrown up the hill from its foot, always at the same speed, at an angle $\theta$ to the horizontal, where $\alpha < \theta < \dfrac{\pi}{2}$. The distance up the hill from the foot to the point where it lands is
+    $$R = K\cos\theta\sin(\theta - \alpha),$$
+    where $K$ is a positive constant that depends on the speed and the hill.
+
+    ```diagram
+    view: [-0.6, 7, -0.6, 5]
+    width: 300
+    alt: "A hill rises to the right from its foot O. A ball leaves O along an arrow that is steeper than the hill, and its curved path lands on the hill"
+    points: { O: [0, 0], H: [6.6, 2.4], G: [6.6, 0], T: [1.7, 2.9], E: [0, 4.6] }
+    draw:
+      - { type: segment, from: O, to: G, color: muted }
+      - { type: segment, from: O, to: H }
+      - { type: segment, from: O, to: E, dashed: true, color: muted }
+      - { type: vector, from: O, to: T, color: accent }
+      - { type: function, fn: '1.7x - 0.2424x^2', domain: [0, 5.51], color: accent }
+      - { type: angle, at: O, from: G, to: H, label: '\alpha', radius: 46 }
+      - { type: angle, at: O, from: G, to: T, label: '\theta', radius: 24 }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that $R$ is greatest when the ball is thrown in the direction exactly halfway between the hill and the vertical.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates R with the product rule and the chain rule", points: 1, dimension: reasoning }
+          - { id: single, description: "Rewrites the derivative as a single cosine, K cos(2θ − α), with an angle sum identity (or solves the equation correctly in another way)", points: 1, dimension: synthesis }
+          - { id: solve, description: "Finds the only stationary point, θ = α/2 + π/4, and shows that it gives the greatest value", points: 1, dimension: proof }
+          - { id: halfway, description: "Shows that this angle is the mean of α and π/2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        A hill rises at an angle of $\dfrac{\pi}{6}$. Find the greatest distance up this hill, exactly, in terms of $K$.
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '\frac{K}{4}', vars: { K: { domain: [1, 9] } } }
+  solution: |
+    **(a)** By the product rule,
+    $$\frac{dR}{d\theta} = K\big(-\sin\theta\sin(\theta - \alpha) + \cos\theta\cos(\theta - \alpha)\big).$$
+
+    The bracket has the form $\cos A\cos B - \sin A\sin B$, with $A = \theta$ and $B = \theta - \alpha$. So it is $\cos(A + B)$, and
+    $$\frac{dR}{d\theta} = K\cos(2\theta - \alpha).$$
+
+    Since $\alpha < \theta < \dfrac{\pi}{2}$, the angle $2\theta - \alpha$ is between $\alpha$ and $\pi - \alpha$, which is inside the interval from 0 to $\pi$. There the cosine is 0 only at $\dfrac{\pi}{2}$. So the only stationary point has
+    $$2\theta - \alpha = \frac{\pi}{2}, \qquad \theta = \frac{1}{2}\left(\alpha + \frac{\pi}{2}\right).$$
+
+    For smaller $\theta$ the derivative is positive, and for larger $\theta$ it is negative. So $R$ is greatest at this angle.
+
+    The hill is at the angle $\alpha$ and the vertical is at the angle $\dfrac{\pi}{2}$. The best angle is the mean of the two, so its direction is exactly halfway between them.
+
+    **(b)** Here $\theta = \dfrac{1}{2}\left(\dfrac{\pi}{6} + \dfrac{\pi}{2}\right) = \dfrac{\pi}{3}$. So
+    $$R = K\cos\frac{\pi}{3}\sin\frac{\pi}{6} = K \times \frac{1}{2} \times \frac{1}{2} = \frac{K}{4}.$$
+
+    On level ground, $\alpha = 0$ and the best angle is $\dfrac{\pi}{4}$, or 45°.
+  verify: |
+    def answers():
+        t, K = symbols("t K", positive=True)
+        f = cos(t)*sin(t - pi/6)
+        r = nsolve(diff(f, t), t, (0.6, 1.5), solver="bisect", prec=30)
+        assert abs(r - N(pi/3, 25)) < 1e-15
+        return {"b": K*nsimplify(N(f.subs(t, r), 20), rational=True, tolerance=Rational(1, 10**12))}

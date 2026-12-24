@@ -581,3 +581,238 @@
     $$\sqrt{6} = \frac{3(1 + r)^2 + 2r^2 - 5}{2r(1 + r)}.$$
 
     Because $r$ is a fraction of whole numbers, so is the right side. But $\sqrt{6}$ is irrational, which is a contradiction. So the three roots can't all be terms of one arithmetic sequence.
+
+# Rating: turns "doubles" into the size of the interest, then explains why the next doubling is slower; nearest anchor: a typical exam question (1420).
+- id: meth.sequences.arithmetic.second-doubling
+  title: "The Second Doubling Takes Longer"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440, clarity: 1390 }
+  variants:
+    - { T: 20, r: 5, n: 60, m: 40 }
+    - { T: 25, r: 4, n: 75, m: 50 }
+    - { T: 40, r: '2.5', n: 120, m: 80 }
+  stem: |
+    An amount of money is invested at simple interest. After exactly {{T}} years, it is worth twice as much as at the start.
+  parts:
+    - id: a
+      prompt: Find the interest rate, as a percentage per year. (Leave out the % sign.)
+      rating: 1340
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: How many years after the start is it worth four times as much as at the start?
+      rating: 1410
+      answer: { type: numeric, key: '{{n}}' }
+    - id: c
+      prompt: |
+        The money doubles once in the first {{T}} years, and then it doubles again. Explain why the second doubling takes longer than the first.
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: constant, description: "Explains that the same number of dollars is added every year, but the second doubling needs twice as many dollars as the first", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let the amount at the start be $P$ dollars. In {{T}} years the interest is another $P$ dollars. Simple interest adds the same amount each year, so each year adds $\dfrac{P}{ {{T}} }$. This is $\dfrac{100}{ {{T}} } = {{r}}$% of $P$.
+
+    **(b)** To be worth $4P$, the money must earn $3P$ of interest. It earns $P$ in every {{T}} years, so this takes $3 \times {{T}} = {{n}}$ years.
+
+    **(c)** Simple interest adds the same number of dollars every year. To go from $P$ to $2P$, it must add $P$ dollars, which takes {{T}} years. To go from $2P$ to $4P$, it must add $2P$ dollars. That is twice as much, so it takes twice as long, {{m}} years.
+  verify: |
+    def answers(T, **rest):
+        r, n = symbols("r n", positive=True)
+        value = lambda y, q: 1 + q*y/100
+        rate = solve(value(T, r) - 2, r)[0]
+        return {"a": rate, "b": solve(value(n, rate) - 4, n)[0]}
+
+# Rating: moves between rows and columns to find more differences until the corner is reached; nearest anchor: a separable equation with care (1480).
+- id: meth.sequences.arithmetic.table-of-sequences
+  title: "Every Row and Every Column Is Arithmetic"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1500
+  responseSkills: { calculation: 1440, reasoning: 1500 }
+  variants:
+    - { p: 8, q: 6, r: 34, s: 21, d: 7, m: 20, e: 6, b: 32, f: 11, k: 54, g: 10, h: 2, t: 2 }
+    - { p: 9, q: 7, r: 23, s: 15, d: 4, m: 15, e: 3, b: 21, f: 6, k: 33, g: 9, h: 1, t: 5 }
+    - { p: 11, q: 9, r: 21, s: 18, d: 3, m: 15, e: 2, b: 19, f: 1, k: 21, g: 17, h: 4, t: 1 }
+  stem: |
+    There is a number in each of the 25 squares of this table. Every row, read from left to right, is an arithmetic sequence. So is every column, read from top to bottom. Only four of the numbers are shown.
+
+    | | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | **Row 1** | | | {{p}} | | |
+    | **Row 2** | | | | | |
+    | **Row 3** | {{q}} | | | | {{r}} |
+    | **Row 4** | | | | | |
+    | **Row 5** | | {{s}} | | | |
+  parts:
+    - id: a
+      prompt: Find the last number in row 5.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the first number in row 1.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    Two numbers in the same row or column are enough to fill it in.
+
+    **(a)** **Row 3** goes from {{q}} to {{r}} in 4 steps, so its common difference is {{d}}. Its middle number, in column 3, is ${{q}} + 2 \times {{d}} = {{m}}$.
+
+    **Column 3** now has {{p}} at the top and {{m}} in row 3. That is 2 steps, so its common difference is {{e}}. Its number in row 5 is ${{m}} + 2 \times {{e}} = {{b}}$.
+
+    **Row 5** now has {{s}} in column 2 and {{b}} in column 3. So its common difference is {{f}}, and its last number is ${{b}} + 2 \times {{f}} = {{k}}$.
+
+    **(b)** The first number in row 5 is ${{s}} - {{f}} = {{g}}$.
+
+    **Column 1** has {{q}} in row 3 and {{g}} in row 5, so its common difference is {{h}}. Its first number is ${{q}} - 2 \times {{h}} = {{t}}$.
+  verify: |
+    def answers(p, q, r, s, **rest):
+        a, b, c, d = symbols("a b c d")
+        # Rows and columns are all arithmetic exactly when the entry is a + b·row + c·col + d·row·col
+        v = lambda i, j: a + b*i + c*j + d*i*j
+        z = solve([v(0, 2) - p, v(2, 0) - q, v(2, 4) - r, v(4, 1) - s], [a, b, c, d], dict=True)
+        assert len(z) == 1
+        return {"a": v(4, 4).subs(z[0]), "b": v(0, 0).subs(z[0])}
+
+# Rating: turns a condition on neighbors into equal differences; nearest anchor: 1420 to 1480, a short proof with no construction.
+- id: meth.sequences.arithmetic.halfway-between-its-neighbors
+  title: "Every Term Is Halfway Between Its Neighbors"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1530
+  responseSkills: { calculation: 1450, reasoning: 1510, proof: 1530 }
+  variants:
+    - { a: 4, b: 11, n: 100, d: 7, k: 697, D: '7', m: 99 }
+    - { a: 20, b: 17, n: 60, d: -3, k: -157, D: '(-3)', m: 59 }
+    - { a: -5, b: 1, n: 80, d: 6, k: 469, D: '6', m: 79 }
+  stem: |
+    In a sequence $t_1, t_2, t_3, \ldots$ that never ends, every term after the first is the mean of the term before it and the term after it. So for every $n \ge 1$,
+    $$t_{n+1} = \frac{t_n + t_{n+2} }{2}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that the sequence is arithmetic.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: rearrange, description: "Rearranges the rule to compare two differences in a row, t_(n+2) − t_(n+1) = t_(n+1) − t_n", points: 1, dimension: reasoning }
+          - { id: all, description: "Explains that this is true for every n, so all the differences are equal to the first one, and the sequence is arithmetic", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $t_1 = {{a}}$ and $t_2 = {{b}}$. Find $t_{ {{n}} }$.
+      rating: 1350
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Multiply by 2: $2t_{n+1} = t_n + t_{n+2}$. Take $t_{n+1}$ and $t_n$ from both sides:
+    $$t_{n+1} - t_n = t_{n+2} - t_{n+1}.$$
+
+    So each difference is equal to the next one. This is true for every $n \ge 1$, so
+    $$t_2 - t_1 = t_3 - t_2 = t_4 - t_3 = \cdots$$
+
+    All the differences are the same number, so the sequence is arithmetic.
+
+    **(b)** The common difference is $t_2 - t_1 = {{d}}$. So $t_{ {{n}} } = {{a}} + {{m}} \times {{D}} = {{k}}$.
+  verify: |
+    def answers(a, b, n, **rest):
+        s = [a, b]
+        while len(s) < n:
+            s.append(2*s[-1] - s[-2])
+        return {"b": Integer(s[n - 1])}
+
+# Rating: works with a difference that repeats every half turn of a clock face; nearest anchor: a Specialist question near 1560.
+- id: meth.sequences.arithmetic.two-clocks-that-drift
+  title: "Two Clocks That Drift Apart"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { g: 4, l: 6, s: 10, a: 72, p: 180, q: 120, k: 360 }
+    - { g: 5, l: 3, s: 8, a: 90, p: 144, q: 240, k: 720 }
+    - { g: 8, l: 10, s: 18, a: 40, p: 90, q: 72, k: 360 }
+  stem: |
+    Two old clocks have ordinary faces with 12 hours. Clock A gains {{g}} minutes every day. (After one day it shows {{g}} minutes more than the right time.) Clock B loses {{l}} minutes every day. Both clocks change steadily, and nobody corrects them. At noon today, both show exactly 12:00.
+  parts:
+    - id: a
+      prompt: |
+        After how many days do the two clocks next show the same time as each other?
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        After how many days do both clocks next show the *right* time at the same moment?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    A clock face starts again after 12 hours, which is $12 \times 60 = 720$ minutes. So two clocks look the same when the difference between them is 0, 720, 1440, and so on, minutes.
+
+    **(a)** Each day the difference between the clocks grows by ${{g}} + {{l}} = {{s}}$ minutes. After $n$ days it is ${{s}}n$ minutes. They first agree when ${{s}}n = 720$, so $n = {{a}}$.
+
+    At that moment they show the same time, but it isn't the right time.
+
+    **(b)** Clock A is right when it has gained a multiple of 720 minutes. This happens every $720 \div {{g}} = {{p}}$ days. Clock B is right every $720 \div {{l}} = {{q}}$ days. So we need the first number that is in both of the arithmetic sequences
+    $${{p}}, 2 \times {{p}}, 3 \times {{p}}, \ldots \qquad \text{and} \qquad {{q}}, 2 \times {{q}}, 3 \times {{q}}, \ldots$$
+
+    The lowest common multiple of {{p}} and {{q}} is {{k}}, so the answer is {{k}} days.
+  verify: |
+    def answers(g, l, **rest):
+        # Errors in minutes after n quarter days (every meeting time here is a whole number of days)
+        same = next(n for n in range(1, 10000) if Rational((g + l)*n, 4) % 720 == 0)
+        right = next(n for n in range(1, 10000) if Rational(g*n, 4) % 720 == 0 and Rational(l*n, 4) % 720 == 0)
+        return {"a": Rational(same, 4), "b": Rational(right, 4)}
+
+# Rating: compares the common difference with the length of a block of numbers that all start the same way; nearest anchor: Specialist proofs near 1650.
+- id: meth.sequences.arithmetic.starts-with-2026
+  title: "A Term That Starts With 2026"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1730
+  responseSkills: { calculation: 1500, reasoning: 1710, proof: 1730 }
+  stem: |
+    The numbers 2026, 20 263 and 2 026 000 all start with the digits 2026, in that order.
+  parts:
+    - id: a
+      prompt: |
+        Find the first term of the sequence $7, 44, 81, 118, \ldots$ that is between 202 600 and 202 699.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '202619' }
+    - id: b
+      prompt: |
+        An arithmetic sequence never ends. Its first term and its common difference are positive whole numbers. Prove that at least one of its terms starts with the digits 2026.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: block, description: "Describes a block of numbers in a row that all start with 2026 (e.g. from 2026 × 10ᵏ to 2026 × 10ᵏ + 10ᵏ − 1)", points: 1, dimension: reasoning }
+          - { id: long, description: "Chooses the block to have at least d numbers in it, where d is the common difference", points: 1, dimension: reasoning }
+          - { id: after, description: "Makes sure that the block is after the first term", points: 1, dimension: reasoning }
+          - { id: hit, description: "Proves that the sequence can't step over the block (e.g. by looking at the first term that isn't before the block)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The common difference is 37, so the terms are $7 + 37m$ for $m = 0, 1, 2, \ldots$ We need $7 + 37m \ge 202\,600$, so
+    $$m \ge \frac{202\,593}{37} \approx 5475.5.$$
+
+    The first is $m = 5476$, and the term is $7 + 37 \times 5476 = 202\,619$.
+
+    **(b)** In part (a) there are 100 numbers from 202 600 to 202 699, and the sequence goes up in steps of only 37. So it can't step over all of them. The same idea works for every sequence, with a long enough block.
+
+    Let the first term be $a$ and the common difference be $d$. Choose a whole number $k$ so large that $10^k$ is greater than both $a$ and $d$. Look at the block of numbers
+    $$\text{from } 2026 \times 10^k \text{ to } 2026 \times 10^k + (10^k - 1).$$
+
+    Each of them is 2026 followed by $k$ more digits, so they all start with 2026. There are $10^k$ numbers in the block, which is more than $d$.
+
+    The first term, $a$, is less than $10^k$, so it is before the block. The terms increase without limit, so at some step the sequence first reaches $2026 \times 10^k$ or passes it. Let $t$ be this term. The term before it, $t - d$, is less than $2026 \times 10^k$. So
+    $$2026 \times 10^k \le t < 2026 \times 10^k + d \le 2026 \times 10^k + 10^k.$$
+
+    So $t$ is in the block, and it starts with the digits 2026.
+
+    There is nothing special about 2026. The sequence has a term that starts with any digits you choose, as long as the first one isn't 0.
+  verify: |
+    def answers():
+        return {"a": Integer(next(7 + 37*m for m in range(10**5) if 202600 <= 7 + 37*m <= 202699))}

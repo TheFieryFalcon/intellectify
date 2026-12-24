@@ -714,3 +714,251 @@
                 b = n * pi / 120
                 p = (Rational(1, 2) - q * cos(b)) / sin(b)
                 return {"b": 2 * pi / b, "c": sqrt(simplify(p**2 + q**2))}
+
+# Rating: finds a cosine from its symmetry and spots the one reading that breaks it; nearest anchor: a typical exam question (1420).
+- id: meth.trigonometry.modeling.one-wrong-reading
+  title: "One Depth Was Copied Wrongly"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { r0: '8', r1: '6.5', r2: '3.5', r3: '2', r4: '3.5', r5: '5.6', w: 10, k: '6.5', d: 5, a: 3, H: 8, L: 2, x1: '6.5', x2: '3.5', g: '5.6' }
+    - { r0: '11', r1: '9', r2: '6', r3: '3', r4: '5', r5: '9', w: 4, k: '5', d: 7, a: 4, H: 11, L: 3, x1: '9', x2: '5', g: '6' }
+    - { r0: '8', r1: '7', r2: '5', r3: '4', r4: '5.8', r5: '7', w: 8, k: '5', d: 6, a: 2, H: 8, L: 4, x1: '7', x2: '5', g: '5.8' }
+  stem: |
+    The depth of water at a dock follows a cosine wave with a period of 12 hours. It is greatest at $t = 0$, where $t$ is in hours. The depth was measured every 2 hours, but when the results were copied into this table, exactly one of them was written down wrongly.
+
+    | $t$ | 0 | 2 | 4 | 6 | 8 | 10 | 12 |
+    |---|---|---|---|---|---|---|---|
+    | Depth (m) | {{r0}} | {{r1}} | {{r2}} | {{r3}} | {{r4}} | {{r5}} | {{r0}} |
+  parts:
+    - id: a
+      prompt: At what value of $t$ is the depth wrong? $t =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: What should the depth be, in meters?
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graph is symmetrical about $t = 6$, halfway between two highest points. So the depths at 0 and 12 should be equal, and so should those at 2 and 10, and those at 4 and 8. Only one pair disagrees, so the mistake is in that pair, and the other readings are right.
+
+    The greatest depth is {{H}} m, and the least, at $t = 6$, is {{L}} m. So the middle value is {{d}} and the amplitude is {{a}}, and the model is
+    $$D = {{d}} + {{a}}\cos\frac{\pi t}{6}.$$
+
+    At $t = 2$ and $t = 10$ the cosine is $\dfrac{1}{2}$, and the depth should be ${{x1}}$ m. At $t = 4$ and $t = 8$ it is $-\dfrac{1}{2}$, and the depth should be ${{x2}}$ m. Every reading fits except one.
+
+    **(a)** The reading of ${{g}}$ m at $t = {{w}}$ is wrong.
+
+    **(b)** It should be ${{k}}$ m.
+  verify: |
+    def answers(r0, r1, r2, r3, r4, r5, **rest):
+        R = [Rational(str(v)) for v in (r0, r1, r2, r3, r4, r5, r0)]
+        c = [cos(pi*2*i/6) for i in range(7)]
+        found = []
+        for w in range(1, 6):
+            rest_ = [i for i in range(7) if i != w]
+            d, a = symbols("d a")
+            s = solve([d + a*c[i] - R[i] for i in rest_], [d, a], dict=True)
+            if s:
+                found.append((2*w, (d + a*c[w]).subs(s[0])))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: builds a model in terms of distance, using arc length; nearest anchor: a typical exam question (1420).
+- id: meth.trigonometry.modeling.valve-on-a-wheel
+  title: "The Valve on a Bicycle Wheel"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { r: 30, h: 45, k: '20\pi', m: '40\pi', w: '20\pi', M: 15 }
+    - { r: 36, h: 54, k: '24\pi', m: '48\pi', w: '24\pi', M: 18 }
+    - { r: 33, h: '49.5', k: '22\pi', m: '44\pi', w: '22\pi', M: '16.5' }
+  stem: |
+    A bicycle wheel has a radius of {{r}} cm. The valve, where the air goes in, is on the edge of the wheel, and at first it is touching the ground. The bicycle moves forward and the wheel rolls without slipping. So when the bicycle has moved $d$ cm, a length of $d$ cm of the edge of the wheel has been on the ground.
+  parts:
+    - id: a
+      prompt: |
+        Find the height of the valve above the ground, $h$ cm, in terms of $d$. $h =$
+      marks: 2
+      rating: 1470
+      answer: { type: expression, key: '{{r}} - {{r}}\cos \frac{d}{ {{r}} }', vars: { d: { domain: [0, 200] } } }
+    - id: b
+      prompt: |
+        How far has the bicycle moved when the valve is {{h}} cm above the ground for the first time? Give an exact answer in centimeters.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: cm }
+  solution: |
+    **(a)** When a length of $d$ cm of the edge has been on the ground, the wheel has turned through an angle of $\dfrac{d}{ {{r}} }$ radians, because arc length is radius times angle. The center of the wheel is always {{r}} cm above the ground. The valve starts at the lowest point, {{r}} cm below the center. So
+    $$h = {{r}} - {{r}}\cos\frac{d}{ {{r}} }.$$
+
+    **(b)** Put $h = {{h}}$: ${{r}}\cos\dfrac{d}{ {{r}} } = -{{M}}$, so $\cos\dfrac{d}{ {{r}} } = -\dfrac{1}{2}$. The first solution is
+    $$\frac{d}{ {{r}} } = \frac{2\pi}{3}, \qquad d = {{k}} \text{ cm}.$$
+  verify: |
+    def answers(r, h, **rest):
+        d = symbols("d", positive=True)
+        # Turn the starting vector from the center to the ground by d/r, measured from straight down
+        height = r + r*sin(-pi/2 + d/r)
+        s = nsolve(height - Rational(str(h)), d, (0.01, float(3.14159*r)), solver="bisect", prec=30)
+        return {"a": height, "b": pi*nsimplify(N(s/pi, 20), rational=True, tolerance=Rational(1, 10**10))}
+
+# Rating: uses the symmetry of a cosine about its peak to find when it is highest; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.trigonometry.modeling.two-equal-temperatures
+  title: "The Same Temperature Twice in One Day"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { p: '11 am', q: '7 pm', r: '7 am', u: 26, v: 18, t: 15, T: '3 pm', d: 22, a: 8, k: 30, x: 11, y: 7 }
+    - { p: '10 am', q: '6 pm', r: '6 am', u: 24, v: 14, t: 14, T: '2 pm', d: 19, a: 10, k: 29, x: 10, y: 6 }
+    - { p: 'noon', q: '8 pm', r: '8 am', u: 31, v: 25, t: 16, T: '4 pm', d: 28, a: 6, k: 34, x: 12, y: 8 }
+  stem: |
+    The temperature on a mountain follows a sine or cosine wave with a period of 24 hours. It is exactly {{u}}°C at {{p}} and again at {{q}}, and it is warmer than this at every time in between. At {{r}} on the same day it is {{v}}°C.
+  parts:
+    - id: a
+      prompt: |
+        When is the temperature highest? Give your answer as a number of hours after midnight.
+      rating: 1480
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        Find the highest temperature of the day, in °C.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** A cosine graph is symmetrical about the vertical line through its highest point. The two times with equal temperatures are the same distance from it, on opposite sides. So the highest temperature is halfway between {{p}} and {{q}}, at {{T}}, which is {{t}} hours after midnight.
+
+    **(b)** Let the model be $T = d + a\cos\dfrac{\pi(t - {{t}})}{12}$, where $t$ is in hours after midnight.
+
+    {{p}} is 4 hours before the peak. The angle is $-\dfrac{\pi}{3}$ and its cosine is $\dfrac{1}{2}$, so
+    $$d + \frac{a}{2} = {{u}}.$$
+
+    {{r}} is 8 hours before the peak. The angle is $-\dfrac{2\pi}{3}$ and its cosine is $-\dfrac{1}{2}$, so
+    $$d - \frac{a}{2} = {{v}}.$$
+
+    Add the equations: $2d = {{u}} + {{v}}$, so $d = {{d}}$. Subtract them: $a = {{u}} - {{v}} = {{a}}$. The highest temperature is $d + a = {{k}}$°C.
+  verify: |
+    def answers(u, v, x, y, **rest):
+        # x and x + 8 are the two equal times, y is the third one; T = d + A cos(wt) + B sin(wt)
+        d, A, B, t = symbols("d A B t")
+        w = pi/12
+        T = lambda h: d + A*cos(w*h) + B*sin(w*h)
+        s = solve([T(x) - u, T(x + 8) - u, T(y) - v], [d, A, B], dict=True)[0]
+        f = T(t).subs(s)
+        best = max((N(f.subs(t, Rational(n, 4)), 20), n) for n in range(96))[1]
+        return {"a": Rational(best, 4), "b": simplify(f.subs(t, Rational(best, 4)))}
+
+# Rating: follows two sets of high tides that drift through the day, where the second is easy to miss; nearest anchor: Specialist questions near 1580.
+- id: meth.trigonometry.modeling.high-tide-moves-through-the-day
+  title: "When Is High Tide Early in the Morning Again?"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580, reading: 1540 }
+  stem: |
+    The depth of water at a beach is modeled by $D = 4 + 2\cos\dfrac{5\pi t}{31}$ meters, where $t$ is the number of hours after 6:00 am on the first day of a holiday. So there is a high tide at exactly 6:00 am on the first day.
+  parts:
+    - id: a
+      prompt: |
+        How many hours are there from one high tide to the next?
+      rating: 1250
+      answer: { type: numeric, key: '12.4' }
+    - id: b
+      prompt: |
+        A swimmer likes to swim when there is a high tide between 6:00 am and 6:30 am. After how many days does this next happen? (Count the first day as day 0, the next day as day 1, and so on.)
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '16' }
+    - id: c
+      prompt: |
+        At how many minutes after 6:00 am is the high tide on that day?
+      rating: 1500
+      answer: { type: numeric, key: '24' }
+  solution: |
+    **(a)** The period is $2\pi \div \dfrac{5\pi}{31} = \dfrac{62}{5} = 12.4$ hours.
+
+    **(b)** Two periods are $24.8$ hours, which is a day and $0.8$ hours (48 minutes). So there are two sets of high tides to follow, and each comes 48 minutes later every day.
+
+    **The first set** is at $24.8n$ hours, which is $n$ days and $0.8n$ hours after 6:00 am on day 0. It is next at a suitable time when $24 \le 0.8n \le 24.5$. So $n = 30$, and $24.8 \times 30 = 744$ hours is exactly 31 days.
+
+    **The second set** is one period later, at $12.4 + 24.8n$ hours, which is $n$ days and $12.4 + 0.8n$ hours. Now we need
+    $$24 \le 12.4 + 0.8n \le 24.5, \qquad 14.5 \le n \le 15.125.$$
+
+    So $n = 15$. This tide is 15 days and $24.4$ hours after the start, which is 16 days and $0.4$ hours.
+
+    This is sooner than the first set, so the answer is 16 days.
+
+    **(c)** $0.4$ hours is 24 minutes, so the high tide is at 6:24 am.
+  verify: |
+    def answers():
+        P = 2*pi/(5*pi/31)
+        t = [k*P for k in range(1, 200)]
+        ok = [h for h in t if h % 24 <= Rational(1, 2)]
+        return {"a": P, "b": ok[0]//24, "c": 60*(ok[0] % 24)}
+
+# Rating: turns two waves at their lowest points into an equation in whole numbers, and sees odd against even; nearest anchor: a Specialist proof near 1650.
+- id: meth.trigonometry.modeling.never-quite-the-lowest
+  title: "The Lowest Tide That Never Comes"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1730
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1730 }
+  stem: |
+    The pull of the moon and the pull of the sun both make tides, with slightly different periods. The depth of water in a bay is modeled by
+    $$D = 6 + 2\cos\frac{5\pi t}{31} + \cos\frac{\pi t}{6} \text{ meters},$$
+    where $t$ is in hours. The first wave comes from the moon, and has a period of $12.4$ hours. The second comes from the sun, and has a period of 12 hours. At $t = 0$ both waves are at their highest.
+  parts:
+    - id: a
+      prompt: |
+        After how many hours are both waves at their highest at the same moment again?
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '372' }
+    - id: b
+      prompt: |
+        Find the depth when exactly half of this time has passed, in meters.
+      rating: 1480
+      answer: { type: numeric, key: '7' }
+    - id: c
+      prompt: |
+        The lowest value of each wave alone suggests that the lowest possible depth is $6 - 2 - 1 = 3$ meters. Prove that the depth is never exactly 3 meters.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: both, description: "Explains that a depth of 3 m needs both cosines to be −1 at the same moment", points: 1, dimension: reasoning }
+          - { id: times, description: "Writes the times when each cosine is −1 with whole numbers (e.g. t = 6 + 12m and t = 6.2 + 12.4n)", points: 1, dimension: reasoning }
+          - { id: equation, description: "Sets them equal and clears the decimals to get an equation in whole numbers", points: 1, dimension: reasoning }
+          - { id: parity, description: "Shows that it has no whole-number solution (e.g. one side is even and the other is odd)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The moon's wave is highest at $t = 12.4n$ and the sun's at $t = 12m$, where $m$ and $n$ are whole numbers. They agree when $12m = 12.4n$, so $60m = 62n$ and $30m = 31n$. Since 30 and 31 have no common factor except 1, the smallest positive solution is $m = 31$, $n = 30$. This gives $t = 372$ hours, or $15.5$ days.
+
+    **(b)** At $t = 186$,
+    $$\cos\frac{5\pi \times 186}{31} = \cos 30\pi = 1, \qquad \cos\frac{\pi \times 186}{6} = \cos 31\pi = -1.$$
+
+    So the depth is $6 + 2 - 1 = 7$ m. At this time the two waves work against each other.
+
+    **(c)** Neither cosine is ever less than $-1$. So a depth of 3 m needs both cosines to be exactly $-1$ at the same moment.
+
+    A wave is lowest half a period after it is highest. The sun's wave is lowest at $t = 6 + 12m$, and the moon's is lowest at $t = 6.2 + 12.4n$, where $m$ and $n$ are whole numbers. Suppose that both are lowest at the same time:
+    $$6 + 12m = 6.2 + 12.4n.$$
+
+    Multiply by 5:
+    $$30 + 60m = 31 + 62n.$$
+
+    The left side is even. On the right, $62n$ is even, so $31 + 62n$ is odd. An even number can't be equal to an odd number. So the two waves are never lowest at the same moment, and the depth is never exactly 3 meters.
+  verify: |
+    def answers():
+        t = symbols("t")
+        M, S = Rational(62, 5), Integer(12)
+        both = next(S*m for m in range(1, 500) if (S*m) % M == 0)
+        D = 6 + 2*cos(5*pi*t/31) + cos(pi*t/6)
+        assert not any((6 + 12*m - Rational(31, 5)) % M == 0 for m in range(500))
+        return {"a": both, "b": D.subs(t, both/2)}
