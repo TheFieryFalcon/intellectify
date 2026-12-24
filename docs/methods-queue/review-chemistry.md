@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 23:42 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -60,6 +60,10 @@ Claim: 2026-12-24 23:42 UTC
 | Rates of chemical reactions: Section Challenge | 2026-12-24 22:43 | 10 | 0 |
 | Unit 2 quiz | 2026-12-24 22:43 | 30 | 0 |
 | `chem.equilibrium.dynamic-equilibrium` | 2026-12-24 22:43 | 11 of 16 and the tutorial | 3: `brown-gas-in-numbers` (1430, now 1380) uses the tutorial's Example 2 with a table, and `four-claims-about-ammonia` (1460, now 1390) asks for what the tutorial says almost word for word, so both are now Tier 2; the title of `reading-the-two-graphs` asked which substance was there first, but two were, and no part asks it. No answers were wrong. The keys of the first 5 questions in the file were seen before they were solved, so they aren't counted |
+| `chem.equilibrium.equilibrium-constant` | 2026-12-24 23:44 | 22 of 27 and the tutorial | 2: `lime-in-a-kiln` (1430, now 1380) asks for what the tutorial says almost word for word, and `ammonia-at-four-temperatures` (1460, now 1390) is the tutorial's Example 3 with new data, so both are now Tier 2. No answers were wrong. The keys of the first 5 questions in the file were seen before they were solved, so they aren't counted |
+| `chem.equilibrium.rates-at-equilibrium` | 2026-12-24 23:44 | 26 and the tutorial | 7: the 86% and 16% of ammonia in `better-but-slower` belong to two different pressures, so the first is now 82%; the solution of `press-and-inject` showed 4 figures and then told the reader to round; `improve-the-answer` had the reaction of the tutorial's Example 3, which gives its answer, so it now has another one (1520, now 1390); `red-gets-deeper` (1440), `brown-tube-in-hot-water` (1460) and `piston-on-ammonia` (1480), now 1390, and `argon-in-the-flask` (1450, now 1380) follow the tutorial's explanations with another system. No answers were wrong |
+| `chem.equilibrium.le-chatelier` | 2026-12-24 23:44 | 40 and the tutorial | 2: the tutorial said that an added substance never falls back to its old concentration, which is false for carbon dioxide over calcium carbonate and calcium oxide, as `pressure-that-comes-back` shows; `ammonia-plant` rated 1480 for what the tutorial says about ammonia, now 1390 (Tier 2). No answers were wrong |
+| `chem.acids.bronsted-lowry` | 2026-12-24 23:44 | 18 and the tutorial | 3: `three-steps-down` (1430, now 1370) is the tutorial's phosphoric acid with arsenic, `white-smoke` (1450, now 1390) is explained in the tutorial, and `two-pairs-in-one-equation` (1410, now 1370) is a routine labeling of pairs, so all are now Tier 2. No answers were wrong |
 
 ## Needs the Owner
 
@@ -109,3 +113,11 @@ Claim: 2026-12-24 23:42 UTC
 - Unit 2 quiz (`silver-in-a-coin`, 1580): one precipitate, a factor of 10 for the sample and a percentage by mass. The practice questions `sulfate-in-a-fertilizer` (1470) and `how-salty-is-the-estuary` (1490) are close to it, so it may be Tier 3 (about 1500). Decide the rating.
 - Unit 2 quiz (`solid-that-formed-in-water`, 1600): the practice question `powder-with-clues` (1760) in `chem.solutions.identifying-ions` also has a powder that may contain barium chloride and sodium sulfate. Decide whether that is different enough for a quiz.
 - The 4 items from the rates section quiz to dynamic equilibrium, logged last on 2026-12-24, took under 10 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, by hand with a short script for some values, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them, and whether to review the 5 uncounted questions in `chem.equilibrium.dynamic-equilibrium` again.
+- `chem.equilibrium.rates-at-equilibrium` (`improve-the-answer`, 1390): changed to a different reaction during a review, so nobody else has checked the new version. Check the question and its rating.
+- `chem.equilibrium.rates-at-equilibrium` (`better-but-slower`): the 82% and 16% are for about 10 MPa, from memory and a rough calculation. Check them against a data source.
+- `chem.equilibrium.equilibrium-constant` (`nitrogen-and-oxygen-in-air`, 1450): it joins the tutorial's Examples 2 and 3 with new data, so it may be Tier 2. It was left alone because it needs both. Decide the rating.
+- `chem.equilibrium.le-chatelier` (`two-yield-curves`): part (b) calls the 450°C curve nearly flat above 8 MPa, but it still rises by about 1% for each MPa there. It was left alone because the reason about cost still holds. Decide whether to flatten the curve.
+- `chem.acids.bronsted-lowry`: with three questions now at Tier 2, 4 are left at Tier 3. Decide whether to add more there.
+- Equilibrium Section Challenge: it has 11 problems, and the content build warns that it should have 10. Decide which one to remove. It hasn't been reviewed yet.
+- The 4 skills from the equilibrium constant to Brønsted-Lowry acids and bases, logged last, took about 10 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, the calculated ones mostly with a script, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them, and whether to review the 5 uncounted questions in `chem.equilibrium.equilibrium-constant` again.
+- CI: the push with these fixes (`9d9548cf`) failed because of a question in the extra Methods lane, which that lane fixed in its next push. SymPy didn't run on the four Chemistry files in CI, so they were checked with `pnpm verify` afterward, and all passed. This is the gap in the checks listed in `extra-methods.md`.
