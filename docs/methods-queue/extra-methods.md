@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 19:09
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -217,6 +217,11 @@ Claim: 2026-12-24 19:09
 | `meth.trigonometry.modeling` | 2026-12-24 19:09 | `farther-up-the-river`, `falls-slowly-rises-fast`, `as-long-hot-as-cold`, `between-the-tips-of-the-hands`, `the-calmest-four-hours` |
 | `meth.continuous.expectation` | 2026-12-24 19:09 | `a-scale-that-reads-high`, `three-shapes-one-mean`, `squaring-a-mean-and-a-median`, `a-slice-of-area-that-moves`, `how-many-can-wait-so-long` |
 | `meth.differentiation.first-principles` | 2026-12-24 19:09 | `two-powers-equally-steep`, `a-thin-slice-of-a-rod`, `chords-on-one-over-x-squared`, `two-derivatives-in-one-fraction`, `trapped-between-two-graphs` |
+| `meth.discrete.binomial-problems` | 2026-12-24 19:11 | `enough-special-meals`, `level-after-the-shootout`, `a-die-decides-the-tosses`, `one-more-ticket-than-seats`, `a-walk-that-ends-where-it-began` |
+| `meth.discrete.expectation` | 2026-12-24 19:11 | `two-average-class-sizes`, `a-prize-that-doubles`, `what-a-check-is-worth`, `bets-that-cannot-lose`, `spread-without-squaring` |
+| `meth.further-differentiation.product-quotient` | 2026-12-24 19:11 | `two-resistors-side-by-side`, `power-rule-for-negative-powers`, `roots-from-the-product-rule`, `sum-equal-to-product`, `a-fraction-from-its-extremes` |
+| `meth.integrals.antidifferentiation` | 2026-12-24 19:11 | `two-indices-one-coefficient`, `a-top-just-short-of-a-square`, `squares-of-two-antiderivatives`, `one-power-higher-in-each-factor`, `integrating-without-a-formula` |
+| `meth.integrals.exp-trig-integrals` | 2026-12-24 19:11 | `one-wave-in-disguise`, `undoing-a-multiplied-input`, `an-exponential-inside-an-index`, `a-wave-added-to-its-integral`, `an-integral-and-its-partner` |
 
 ## Full
 
@@ -331,3 +336,6 @@ None yet.
 - `meth.sequences.arithmetic.one-start-that-works`: part (b) goes from each term to the next. Induction is a Specialist topic, and the question doesn't name it. Decide whether to keep it.
 - `meth.continuous.expectation.how-many-can-wait-so-long`: it proves that P(X ≥ c) is at most the mean divided by c (Markov's inequality, not named). The Discrete Challenge problem `far-from-the-mean` proves a discrete case first. Decide whether to keep both.
 - `meth.differentiation.first-principles.trapped-between-two-graphs`: it traps a difference quotient between two functions with the same limit (the squeeze theorem, not named). The syllabus doesn't list it. Decide whether to keep it.
+- `meth.further-differentiation.product-quotient.roots-from-the-product-rule`: it differentiates both sides of y × y = x. Implicit differentiation is a Specialist topic, and the question doesn't name it. Decide whether to keep it.
+- `meth.integrals.antidifferentiation.integrating-without-a-formula`: it integrates the inverse of a cubic, with the inverse described in the stem and not named. Inverse functions are a Specialist topic. Decide whether to keep it.
+- `meth.discrete.expectation.bets-that-cannot-lose`: it splits a bet so that every result gives the same gain. The syllabus doesn't list this. Decide whether to keep it.
