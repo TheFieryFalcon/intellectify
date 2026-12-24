@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 14:41
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -132,6 +132,16 @@ Claim: 2026-12-24 14:41
 | `meth.continuous.normal-probabilities` | 2026-12-24 14:21 | `tallest-in-town`, `second-try-after-training`, `equal-steps-unknown-values`, `two-places-for-an-interval`, `every-percentile-is-equally-likely` |
 | `meth.further-differentiation.optimization` | 2026-12-24 14:21 | `how-close-does-the-line-get`, `screen-across-a-corner`, `is-the-discount-worth-it`, `peak-after-the-second-dose`, `exponentials-beat-every-power` |
 | `meth.integrals.fundamental-theorem` | 2026-12-24 14:21 | `when-half-is-gone`, `next-piece-many-times-larger`, `when-an-area-function-turns`, `function-that-climbs-in-steps`, `integral-that-forces-a-meeting` |
+| `meth.functions.linear` | 2026-12-24 14:42 | `when-is-the-middle-plan-best`, `three-lines-without-a-triangle`, `corner-of-two-mirrors`, `lines-with-whole-intercepts`, `three-centers-on-one-line` |
+| `meth.probability.events-sets` | 2026-12-24 14:42 | `is-this-a-sample-space`, `every-way-a-match-can-go`, `building-events-to-order`, `when-or-means-and`, `exactly-one-done-twice` |
+| `meth.differentiation.antiderivatives` | 2026-12-24 14:42 | `two-functions-one-derivative`, `volume-from-surface-area`, `gradient-rule-that-switches`, `which-heights-give-three-crossings`, `tied-to-the-square-of-its-derivative` |
+| `meth.differentiation.rates-of-change` | 2026-12-24 14:42 | `colder-on-the-way-up`, `both-sides-of-a-rectangle`, `chords-of-a-hyperbola`, `the-same-rate-everywhere`, `rain-between-the-readings` |
+| `meth.discrete.linear-changes` | 2026-12-24 14:42 | `year-of-birth`, `time-from-a-random-speed`, `shift-to-a-mean-square`, `stretching-scores-to-the-limit`, `a-number-for-lopsidedness` |
+| `meth.discrete.random-variables` | 2026-12-24 14:42 | `last-digit-of-a-square`, `nothing-has-gone-wrong-yet`, `same-table-never-equal`, `when-are-remainders-fair`, `first-of-two-winning-tickets` |
+| `meth.integrals.areas` | 2026-12-24 14:42 | `measured-from-the-lowest-point`, `growth-meets-decay`, `arches-with-the-same-area`, `share-taken-by-the-best-rectangle`, `always-one-third-of-the-rectangle` |
+| `meth.logarithms.ln-calculus` | 2026-12-24 14:42 | `three-changes-to-f`, `energy-from-a-gas`, `endless-region-of-size-one`, `only-the-ends-matter`, `more-often-is-always-better` |
+| `meth.logarithms.natural-log` | 2026-12-24 14:42 | `same-rule-different-graph`, `trapped-between-whole-numbers`, `multiply-then-divide`, `unknown-on-top-and-bottom`, `rounding-off-a-corner` |
+| `meth.proportions.confidence-intervals` | 2026-12-24 14:42 | `pick-the-calculation`, `a-group-inside-the-sample`, `two-out-of-three-intervals`, `a-die-in-place-of-data`, `larger-sample-worse-result` |
 
 ## Full
 
@@ -183,3 +193,11 @@ None yet.
 - `meth.discrete.binomial.mean-limits-the-chance`: it proves that P(X ≥ k) is less than np ÷ k (Markov's inequality, not named). The syllabus doesn't list it. Decide whether to keep it.
 - `meth.integrals.fundamental-theorem.integral-that-forces-a-meeting`: it uses the fact that a differentiable function with equal values at both ends has a stationary point between them (Rolle's theorem, not named), given in the stem. Decide whether to keep it.
 - Few new ideas left: many ideas for these ten skills turned out to be in another skill already. The next runs may have to write fewer than 5 for a skill, or mark it Full.
+- `meth.integrals.areas.always-one-third-of-the-rectangle`: it finds a function from xf′(x) = 2f(x), with the expression to differentiate given in the stem. Differential equations are a Specialist topic. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.endless-region-of-size-one`: it finds the number that an area approaches as its right end moves away without limit, with the limit needed given in the stem. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.proportions.confidence-intervals.a-die-in-place-of-data`: it uses a "95% interval" made without any data to show what the level does and doesn't promise. Decide whether to keep it.
+- `meth.proportions.confidence-intervals.larger-sample-worse-result`: it finds how often intervals from a biased sample contain the true proportion. The syllabus treats bias only in words. Decide whether to keep it.
+- `meth.discrete.linear-changes.a-number-for-lopsidedness`: it defines the mean of the cubes of the standardized values (skewness, not named). The syllabus doesn't list it. Decide whether to keep it.
+- `meth.functions.linear.three-centers-on-one-line`: it proves a result about any triangle (the Euler line, not named), with two of the three points given. Decide whether to keep it.
+- `meth.differentiation.antiderivatives.volume-from-surface-area`: it reads a surface area as the rate of change of a volume with respect to a length, in Year 11. This isn't a related rates question, because time isn't involved. Decide whether to keep it.
+- `meth.probability.events-sets.building-events-to-order`: `events-with-conditions` in the same skill counts events with a similar "in or out" choice, at Tier 5. Decide whether to keep both.
