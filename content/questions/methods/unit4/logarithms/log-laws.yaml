@@ -966,3 +966,223 @@
 
     Here $n(n + 2) = n^2 + 2n < n^2 + 2n + 1 = (n + 1)^2$, so the logarithm in the bracket is less than 2. The product is less than 1. Divide by $\log_{n + 1} n$:
     $$\log_{n + 1} (n + 2) < \frac{1}{\log_{n + 1} n} = \log_n (n + 1).$$
+
+# Rating: counts halvings with a logarithm, then sees that squaring doubles the logarithm before rounding; nearest anchor: a three-set count (1420).
+- id: meth.logarithms.log-laws.yes-or-no-questions
+  title: "How Many Yes-or-No Questions Do You Need?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  words: { who: person }
+  variants:
+    - { N: 300, T: '300', M: '90\,000', l: '8.23', a: 9, t: '16.46', b: 17 }
+    - { N: 5000, T: '5000', M: '25\,000\,000', l: '12.29', a: 13, t: '24.58', b: 25 }
+    - { N: 1200, T: '1200', M: '1\,440\,000', l: '10.23', a: 11, t: '20.46', b: 21 }
+    - { N: 40, T: '40', M: '1600', l: '5.32', a: 6, t: '10.64', b: 11 }
+  stem: |
+    {{who}} thinks of a whole number from 1 to ${{T}}$. You ask questions, and {{who}} answers each one truthfully with "yes" or "no". Each question splits the numbers that are still possible into two groups, as equally as it can. For example, the first question could be, "Is it in the lower half?"
+  parts:
+    - id: a
+      prompt: |
+        What is the smallest number of questions that is certain to be enough?
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        What is the smallest number that is certain to be enough if the number is from 1 to ${{T}}^2 = {{M}}$?
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** One question can tell apart 2 numbers, two questions can tell apart $2 \times 2 = 4$ numbers, and $k$ questions can tell apart $2^k$ numbers. So we need
+    $$2^k \ge {{T}}, \qquad k \ge \log_2 {{T}} \approx {{l}}.$$
+
+    The smallest whole number is $k = {{a}}$.
+
+    **(b)** By the power law, $\log_2 {{T}}^2 = 2\log_2 {{T}} \approx {{t}}$. So {{b}} questions are enough.
+
+    The *logarithm* doubles, but the number of questions doesn't have to, because it is rounded up only once, at the end.
+  verify: |
+    def answers(N, **rest):
+        N = int(N)
+        def questions(n):
+            # The larger group is left each time, until one number is left.
+            k = 0
+            while n > 1:
+                n = (n + 1)//2
+                k += 1
+            return k
+        return {"a": questions(N), "b": questions(N**2)}
+
+# Rating: works outward through three roots, one index law at a time; nearest anchor: a three-set count (1420).
+- id: meth.logarithms.log-laws.roots-inside-roots
+  title: "The Logarithm of Roots Inside Roots"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { e: '\sqrt{a\sqrt{a\sqrt{a} } }', c: '1,1,1', r: '2,2,2', s1: '\sqrt{a} = a^{\frac{1}{2} }', s2: '\sqrt{a \times a^{\frac{1}{2} } } = \sqrt{a^{\frac{3}{2} } } = a^{\frac{3}{4} }', s3: '\sqrt{a \times a^{\frac{3}{4} } } = \sqrt{a^{\frac{7}{4} } } = a^{\frac{7}{8} }', k: '\frac{7}{8}' }
+    - { e: '\sqrt{a^3\sqrt{a\sqrt{a} } }', c: '1,1,3', r: '2,2,2', s1: '\sqrt{a} = a^{\frac{1}{2} }', s2: '\sqrt{a \times a^{\frac{1}{2} } } = \sqrt{a^{\frac{3}{2} } } = a^{\frac{3}{4} }', s3: '\sqrt{a^3 \times a^{\frac{3}{4} } } = \sqrt{a^{\frac{15}{4} } } = a^{\frac{15}{8} }', k: '\frac{15}{8}' }
+    - { e: '\sqrt[3]{a^2\sqrt{a\sqrt[3]{a} } }', c: '1,1,2', r: '3,2,3', s1: '\sqrt[3]{a} = a^{\frac{1}{3} }', s2: '\sqrt{a \times a^{\frac{1}{3} } } = \sqrt{a^{\frac{4}{3} } } = a^{\frac{2}{3} }', s3: '\sqrt[3]{a^2 \times a^{\frac{2}{3} } } = \sqrt[3]{a^{\frac{8}{3} } } = a^{\frac{8}{9} }', k: '\frac{8}{9}' }
+    - { e: '\sqrt{a\sqrt{a^3\sqrt{a} } }', c: '1,3,1', r: '2,2,2', s1: '\sqrt{a} = a^{\frac{1}{2} }', s2: '\sqrt{a^3 \times a^{\frac{1}{2} } } = \sqrt{a^{\frac{7}{2} } } = a^{\frac{7}{4} }', s3: '\sqrt{a \times a^{\frac{7}{4} } } = \sqrt{a^{\frac{11}{4} } } = a^{\frac{11}{8} }', k: '\frac{11}{8}' }
+  stem: |
+    Let $a > 0$ and $a \ne 1$. Find the exact value of $\log_a\left({{e}}\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The logarithm is the index when the number is written as a power of $a$. Start with the innermost root and work outward.
+
+    - The innermost root: ${{s1}}$.
+    - The next root: ${{s2}}$.
+    - The outer root: ${{s3}}$.
+
+    So the logarithm is ${{k}}$.
+  verify: |
+    def answers(c, r, **rest):
+        # c: the power of a under each root, from the inside out; r: which root it is.
+        # Take a = 2^72, so that every root is a whole number.
+        a = Integer(2)**72
+        value = Integer(1)
+        for power, root in zip(str(c).split(","), str(r).split(",")):
+            value = (a**int(power)*value)**Rational(1, int(root))
+        twos = multiplicity(2, value)
+        assert value == Integer(2)**twos
+        return {"a": Rational(twos, 72)}
+
+# Rating: splits the logarithm into a whole number and a remainder, and sees that the remainder fixes the first digit; nearest anchor: Specialist questions near 1560.
+- id: meth.logarithms.log-laws.how-an-enormous-number-starts
+  title: "The First Digit of an Enormous Number"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { a: 7, n: 5000, L: '0.845098040', x: '4225.4902', w: 4225, f: '0.4902', m: '3.09', d: 3 }
+    - { a: 3, n: 5000, L: '0.477121255', x: '2385.6063', w: 2385, f: '0.6063', m: '4.04', d: 4 }
+    - { a: 2, n: 7000, L: '0.301029996', x: '2107.2100', w: 2107, f: '0.2100', m: '1.62', d: 1 }
+    - { a: 13, n: 4000, L: '1.113943352', x: '4455.7734', w: 4455, f: '0.7734', m: '5.94', d: 5 }
+  stem: |
+    The number ${{a}}^{ {{n}} }$ is far too large for most calculators. What is its first digit? Use $\log_{10} {{a}} \approx {{L}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    Find the logarithm of the number first:
+    $$\log_{10} {{a}}^{ {{n}} } = {{n}}\log_{10} {{a}} \approx {{x}}.$$
+
+    So the number is about $10^{ {{x}} }$. Split the index into a whole number and the rest:
+    $$10^{ {{x}} } = 10^{ {{f}} } \times 10^{ {{w}} } \approx {{m}} \times 10^{ {{w}} }.$$
+
+    Multiplying by $10^{ {{w}} }$ only moves the decimal point, so the digits are those of ${{m}}\ldots$ The first digit is {{d}}.
+  verify: |
+    def answers(a, n, w, **rest):
+        # Remove every digit after the first with whole-number division.
+        first = int(a)**int(n)//10**int(w)
+        assert 1 <= first <= 9
+        return {"a": first}
+
+# Rating: rationalizes inside the logarithm, or multiplies the two numbers to get 1; nearest anchor: Specialist questions near 1600.
+- id: meth.logarithms.log-laws.opposite-inputs-opposite-logarithms
+  title: "Opposite Inputs, Opposite Logarithms"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1580 }
+  stem: |
+    Let $a > 0$ and $a \ne 1$, and let
+    $$f(x) = \log_a\left(x + \sqrt{x^2 + 1}\right).$$
+  parts:
+    - id: a
+      prompt: |
+        Explain why $f(x)$ exists for every real number $x$, even when $x$ is negative.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: compare, description: "Shows that the root is greater than the distance of x from 0 (e.g. √(x² + 1) > √(x²) = |x|)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that x + √(x² + 1) is positive for every x, so its logarithm exists", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $f(-x) = -f(x)$ for every real number $x$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: product, description: "Combines the two logarithms, or the two numbers inside them, so that one law can be used (e.g. f(x) + f(−x) as the logarithm of a product)", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows that the product of x + √(x² + 1) and −x + √(x² + 1) is 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses logₐ 1 = 0 (or the logarithm of a reciprocal) to reach f(−x) = −f(x)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Since $x^2 + 1 > x^2$, we have $\sqrt{x^2 + 1} > \sqrt{x^2}$. If $x$ is negative, $\sqrt{x^2} = -x$. So $\sqrt{x^2 + 1} > -x$, which means that $x + \sqrt{x^2 + 1} > 0$. If $x \ge 0$, the sum is clearly positive. The logarithm of a positive number always exists, so $f(x)$ exists for every $x$.
+
+    **(b)** Since $(-x)^2 = x^2$,
+    $$f(-x) = \log_a\left(-x + \sqrt{x^2 + 1}\right).$$
+
+    Add the two values, and use the product law:
+    $$f(x) + f(-x) = \log_a\left(\left(\sqrt{x^2 + 1} + x\right)\left(\sqrt{x^2 + 1} - x\right)\right).$$
+
+    Inside is a difference of two squares:
+    $$\left(\sqrt{x^2 + 1}\right)^2 - x^2 = x^2 + 1 - x^2 = 1.$$
+
+    So $f(x) + f(-x) = \log_a 1 = 0$, and $f(-x) = -f(x)$.
+
+# Rating: pairs each factor with the one that completes the product, inside a sum of logarithms; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-laws.a-logarithm-for-every-factor
+  title: "Adding the Logarithms of Every Factor"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1710 }
+  variants:
+    - { n: 6, k: 49, s: 147, N: '1\,000\,000' }
+    - { n: 4, k: 25, s: 50, N: '10\,000' }
+    - { n: 8, k: 81, s: 324, N: '100\,000\,000' }
+  stem: |
+    A *factor* of a positive whole number $N$ is a positive whole number that divides $N$ exactly. For example, 10 has the four factors 1, 2, 5 and 10.
+  parts:
+    - id: a
+      prompt: |
+        The number $10^{ {{n}} } = {{N}}$ has {{k}} factors. Find the sum of the logarithms, base 10, of all {{k}} factors.
+      marks: 3
+      rating: 1700
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Let $N$ be any whole number greater than 1, with exactly $m$ factors. Prove that the sum of the logarithms, base 10, of its factors is $\dfrac{m}{2}\log_{10} N$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: match, description: "Matches each factor d with the factor N ÷ d, whose logarithm is log N − log d", points: 1, dimension: reasoning }
+          - { id: total, description: "Shows that matching every factor in this way counts the whole sum twice, and that the total is m log N", points: 1, dimension: reasoning }
+          - { id: square, description: "Gives an argument that also works when a factor is matched with itself (when N is a square number), and reaches the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** If $d$ is a factor of $10^{ {{n}} }$, then so is $\dfrac{10^{ {{n}} }}{d}$. The two logarithms add to a number that doesn't depend on $d$:
+    $$\log_{10} d + \log_{10} \frac{10^{ {{n}} }}{d} = \log_{10} 10^{ {{n}} } = {{n}}.$$
+
+    Do this for each of the {{k}} factors. The {{k}} results add to ${{k}} \times {{n}}$. As $d$ runs through all the factors, so does $\dfrac{10^{ {{n}} }}{d}$, so this total contains the logarithm of each factor exactly twice. The sum is
+    $$\frac{ {{k}} \times {{n}} }{2} = {{s}}.$$
+
+    **(b)** Let $S$ be the sum of the logarithms of the $m$ factors of $N$. For each factor $d$, the number $\dfrac{N}{d}$ is also a factor. Different values of $d$ give different values of $\dfrac{N}{d}$, so as $d$ runs through all $m$ factors, $\dfrac{N}{d}$ runs through all of them too, in another order. So the logarithms of the numbers $\dfrac{N}{d}$ also add to $S$.
+
+    Add the two sums, one factor $d$ at a time:
+    $$2S = \text{the sum of } \left(\log_{10} d + \log_{10} \frac{N}{d}\right) \text{ over all } m \text{ factors}.$$
+
+    Each bracket is $\log_{10} N$, by the product law. So $2S = m\log_{10} N$, and $S = \dfrac{m}{2}\log_{10} N$.
+
+    If $N$ is a square number, the factor $\sqrt{N}$ is matched with itself. This doesn't matter, because it has one bracket like every other factor.
+  verify: |
+    def answers(n, k, **rest):
+        N_ = 10**int(n)
+        d = divisors(N_)
+        assert len(d) == int(k)
+        product = 1
+        for x in d:
+            product *= x
+        # The sum of the logarithms is the logarithm of the product, a power of 10.
+        zeros = len(str(product)) - 1
+        assert product == 10**zeros
+        return {"a": zeros}

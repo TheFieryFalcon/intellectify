@@ -1272,3 +1272,296 @@
     All the lengths are positive, so $a \ge \dfrac{b + c}{2}$, or $b + c \le 2a$. So the perimeter $a + b + c$ is at most $3a$.
 
     A perimeter of exactly $3a$ needs $b + c = 2a$, so the given fact must hold with equal sides. This happens only when $b = c$, and then $b = c = a$. The triangle is equilateral, and an equilateral triangle does have an angle of $60°$ at $A$.
+
+# Rating: draws the right angle where the line of sight touches the Earth, then two routine steps; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.trigonometry.triangles.distance-to-the-horizon
+  title: "How Far Away Is the Horizon?"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1430 }
+  variants:
+    - { h: 10, w: 'a plane', H: '6381', d: '357.099425931', dr: '357.1', t: '3.208', s: '356.726164253', sr: '356.7' }
+    - { h: '0.4', w: 'a very tall building', H: '6371.4', d: '71.392996855', dr: '71.4', t: '0.642', s: '71.390008738', sr: '71.4' }
+    - { h: 3, w: 'a hot-air balloon', H: '6374', d: '195.537720146', dr: '195.5', t: '1.758', s: '195.47635669', sr: '195.5' }
+    - { h: 400, w: 'a spacecraft', H: '6771', d: '2292.771248947', dr: '2292.8', t: '19.793', s: '2200.836319386', sr: '2200.8' }
+  stem: |
+    The Earth is close to a sphere with a radius of 6371 km. A person at $P$ is {{h}} km above the surface, in {{w}}. The horizon is at $T$, where the line of sight from $P$ just touches the Earth. There, the line of sight is at right angles to the radius $OT$.
+
+    ```diagram
+    view: [-2.5, 3.1, -0.6, 3.1]
+    width: 340
+    alt: "Part of a circle with center O. The point P is above the top of the circle, and the line from P touches the circle at T, where it makes a right angle with the radius OT"
+    points: { O: [0, 0], P: [0, 2.7], S: [0, 2], T: [1.3436, 1.4815] }
+    draw:
+      - { type: parametric, x: '2cos(t)', y: '2sin(t)', t: [0, pi], color: ink }
+      - { type: segment, from: O, to: P }
+      - { type: segment, from: O, to: T }
+      - { type: segment, from: P, to: T, color: accent }
+      - { type: angle, at: T, from: O, to: P, right: true }
+      - { type: point, at: O, label: O, pos: s }
+      - { type: point, at: P, label: P, pos: nw }
+      - { type: point, at: S, label: S, pos: nw }
+      - { type: point, at: T, label: T, pos: ne }
+    ```
+
+    The diagram isn't to scale.
+  parts:
+    - id: a
+      prompt: |
+        Find the distance $PT$, correct to 1 decimal place.
+      rating: 1410
+      answer: { type: numeric, key: '{{d}}', places: 1, unit: km }
+    - id: b
+      prompt: |
+        $S$ is the point on the surface directly below $P$. Find the distance from $S$ to $T$ *along the surface*, correct to 1 decimal place.
+      rating: 1450
+      answer: { type: numeric, key: '{{s}}', places: 1, unit: km }
+  solution: |
+    **(a)** Triangle $OTP$ has a right angle at $T$, with $OT = 6371$ and hypotenuse $OP = 6371 + {{h}} = {{H}}$. By Pythagoras,
+    $$PT = \sqrt{ {{H}}^2 - 6371^2} \approx {{dr}} \text{ km}.$$
+
+    **(b)** The arc $ST$ is part of a circle with radius 6371 km, so find the angle at $O$:
+    $$\cos O = \frac{6371}{ {{H}} }, \qquad O \approx {{t}}°.$$
+
+    The arc is the same fraction of the whole circle as $O$ is of $360°$. Keep all the decimal places of the angle:
+    $$ST = \frac{O}{360} \times 2\pi \times 6371 \approx {{sr}} \text{ km}.$$
+  verify: |
+    def answers(h, **rest):
+        R, k = 6371, Rational(str(h))
+        # Measure on a figure: O is the origin, P is on the y-axis, and T is where OT and PT are perpendicular.
+        ty = Rational(R**2)/(R + k)
+        tx = sqrt(R**2 - ty**2)
+        PT = sqrt(tx**2 + (R + k - ty)**2)
+        return {"a": N(PT, 25), "b": N(R*atan2(tx, ty), 25)}
+
+# Rating: finds the angles of a triangle that is tilted, then one use of the sine rule; nearest anchor: Specialist questions near 1470.
+- id: meth.trigonometry.triangles.shadow-down-a-slope
+  title: "The Height of a Tree on a Slope"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1460 }
+  variants:
+    - { a: 12, b: 40, L: 25, c: 28, e: 50, k: '15.321290004873', r: '15.32', _T: '0, 3.064', _S: '4.891, -1.040', _U: '-1.369, 0.291', _G: '5.869, -1.247', _view: '-1.8, 6.4, -1.85, 3.86' }
+    - { a: 8, b: 35, L: 30, c: 27, e: 55, k: '16.626601968635', r: '16.63', _T: '0, 2.771', _S: '4.951, -0.696', _U: '-1.386, 0.195', _G: '5.942, -0.835', _view: '-1.8, 6.4, -1.44, 3.57' }
+    - { a: 15, b: 50, L: 18, c: 35, e: 40, k: '16.061877514026', r: '16.06', _T: '0, 4.462', _S: '4.830, -1.294', _U: '-1.352, 0.362', _G: '5.796, -1.553', _view: '-1.8, 6.4, -2.15, 5.26' }
+    - { a: 20, b: 60, L: 22, c: 40, e: 30, k: '28.282654826208', r: '28.28', _T: '0, 6.428', _S: '4.698, -1.710', _U: '-1.316, 0.479', _G: '5.638, -2.052', _view: '-1.8, 6.4, -2.65, 7.23' }
+  stem: |
+    A tree stands vertically on a hillside. The hillside slopes at ${{a}}°$ to the horizontal. When the Sun's rays make an angle of ${{b}}°$ with the horizontal, the tree's shadow falls straight down the slope, and it is {{L}} m long, measured along the slope.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 320
+    alt: "A vertical tree BT on a sloping hillside. Its shadow runs down the slope from the foot B to S, and a ray of sunlight goes from the top T to S"
+    points: { B: [0, 0], T: [{{_T}}], S: [{{_S}}], U: [{{_U}}], G: [{{_G}}] }
+    draw:
+      - { type: segment, from: U, to: G, color: muted }
+      - { type: segment, from: B, to: S, color: ink, label: '{{L}}' }
+      - { type: segment, from: B, to: T, color: good }
+      - { type: segment, from: T, to: S, color: accent, dashed: true }
+      - { type: point, at: B, label: B, pos: w }
+      - { type: point, at: T, label: T, pos: n }
+      - { type: point, at: S, label: S, pos: ne }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the height of the tree, correct to 2 decimal places.
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Let $B$ be the foot of the tree, $T$ its top and $S$ the end of the shadow. Find the angles of triangle $BST$.
+
+    - At $S$, the ray $ST$ rises at ${{b}}°$ to the horizontal, and the slope $SB$ rises at ${{a}}°$. The angle between them is ${{b}}° - {{a}}° = {{c}}°$.
+    - At $T$, the tree is vertical, so its angle with the ray is $90° - {{b}}° = {{e}}°$.
+
+    The tree is opposite the angle at $S$, and the shadow is opposite the angle at $T$. By the sine rule,
+    $$\frac{BT}{\sin {{c}}°} = \frac{ {{L}} }{\sin {{e}}°}, \qquad BT = \frac{ {{L}}\sin {{c}}°}{\sin {{e}}°} \approx {{r}} \text{ m}.$$
+  verify: |
+    def answers(a, b, L, **rest):
+        a, b = a*pi/180, b*pi/180
+        # Coordinates with the foot of the tree at the origin: go down the slope, then back up along the ray.
+        sx, sy = L*cos(a), -L*sin(a)
+        return {"a": N(sy + sx*tan(b), 25)}
+
+# Rating: rules out the obtuse choice of a sine, then turns the angle sum into a condition on the sides; nearest anchor: Specialist questions near 1580.
+- id: meth.trigonometry.triangles.when-the-known-angle-is-obtuse
+  title: "Is the Obtuse Case Ever Ambiguous?"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The ambiguous case"
+  rating: 1580
+  responseSkills: { proof: 1580, reasoning: 1570 }
+  stem: |
+    In triangle $ABC$, the size of $\angle A$ and the lengths $BC = a$ and $AC = b$ are known. When $\angle A$ is acute, there can be two different triangles with these measurements. In this question, $\angle A$ is *obtuse*. You may use this fact: when an acute angle increases, its sine increases.
+  parts:
+    - id: a
+      prompt: |
+        Prove that there is at most one triangle with these measurements.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: sine, description: "Finds sin B from the known measurements (e.g. sin B = b sin A ÷ a, by the sine rule)", points: 1, dimension: reasoning }
+          - { id: acute, description: "Explains that B must be acute, because A is obtuse and the angles add to 180°", points: 1, dimension: reasoning }
+          - { id: one, description: "Concludes that only one acute angle has this sine, so B, C and the whole triangle are fixed", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that there is a triangle with these measurements exactly when $a > b$.
+      marks: 4
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: needed, description: "Shows that a > b in every such triangle (e.g. the longest side is opposite the obtuse angle)", points: 1, dimension: reasoning }
+          - { id: exists, description: "Supposes that a > b and shows that there is an acute angle B with sin B = b sin A ÷ a, which is less than sin A", points: 1, dimension: reasoning }
+          - { id: room, description: "Compares B with 180° − A, which is acute and has the same sine as A, to show that A + B < 180°", points: 1, dimension: reasoning }
+          - { id: both, description: "Proves both directions and concludes that a third angle C is left, so the triangle exists", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the sine rule,
+    $$\frac{\sin B}{b} = \frac{\sin A}{a}, \qquad \sin B = \frac{b\sin A}{a}.$$
+
+    So $\sin B$ is known. Two angles between $0°$ and $180°$ can have this sine: an acute angle, and $180°$ minus it, which is obtuse. (If the sine is 1, the only angle is $90°$.) But a triangle can't have an obtuse angle and another angle of $90°$ or more, because the angles add to $180°$. So $B$ is acute. The sine of an acute angle increases with the angle, so only one acute angle has this sine. So $B$ is fixed, and then $C = 180° - A - B$ is fixed too. Two angles and a side fix a triangle, so there is at most one.
+
+    **(b)** *If there is a triangle, then $a > b$.* The obtuse angle $A$ is the largest angle, and the longest side is opposite the largest angle. So $a > b$.
+
+    *If $a > b$, then there is a triangle.* We have $0 < \dfrac{b\sin A}{a} < \sin A < 1$. So there is an acute angle $B$ with
+    $$\sin B = \frac{b\sin A}{a} < \sin A.$$
+
+    The angle $180° - A$ is acute, and $\sin(180° - A) = \sin A$. So $\sin B < \sin(180° - A)$, where both angles are acute. A smaller sine means a smaller acute angle, so $B < 180° - A$.
+
+    So $A + B < 180°$, and there is room for a third angle $C = 180° - A - B$. Draw a triangle with these three angles, at the size that makes $AC = b$. By the sine rule, $BC = \dfrac{b\sin A}{\sin B} = a$. So the triangle exists.
+
+# Rating: removes three corners whose areas share a sine with the whole triangle, then finds the least value of a quadratic; nearest anchor: Specialist questions near 1630.
+- id: meth.trigonometry.triangles.triangle-inside-a-triangle
+  title: "A Triangle With a Corner on Every Side"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1630
+  responseSkills: { proof: 1620, reasoning: 1630 }
+  stem: |
+    $P$, $Q$ and $R$ are points on the sides $AB$, $BC$ and $CA$ of a triangle. Each one is the same fraction $t$ of the way along its side, where $0 < t < 1$:
+    $$AP = t \times AB, \qquad BQ = t \times BC, \qquad CR = t \times CA.$$
+
+    ```diagram
+    view: [-0.8, 6.8, -0.8, 5.2]
+    width: 320
+    alt: "Triangle ABC with P on AB, Q on BC and R on CA, joined to make a smaller triangle PQR inside"
+    points: { A: [0, 0], B: [6, 0], C: [2, 4.5], P: [1.8, 0], Q: [4.8, 1.35], R: [1.4, 3.15] }
+    draw:
+      - { type: polygon, points: [A, B, C] }
+      - { type: segment, from: P, to: Q, color: accent }
+      - { type: segment, from: Q, to: R, color: accent }
+      - { type: segment, from: R, to: P, color: accent }
+      - { type: point, at: A, label: A, pos: sw }
+      - { type: point, at: B, label: B, pos: se }
+      - { type: point, at: C, label: C, pos: n }
+      - { type: point, at: P, label: P, pos: s }
+      - { type: point, at: Q, label: Q, pos: ne }
+      - { type: point, at: R, label: R, pos: nw }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that the area of triangle $PQR$ is $3t^2 - 3t + 1$ times the area of triangle $ABC$.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: corner, description: "Finds the area of one corner triangle in terms of t and the area of ABC, using the angle that they share (e.g. ½ × tAB × (1 − t)AC × sin A)", points: 2, dimension: reasoning }
+          - { id: all, description: "Shows that the other two corners have the same area", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts the three corners from the whole triangle and simplifies to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that triangle $PQR$ always has at least a quarter of the area of triangle $ABC$, and find the value of $t$ for which it has exactly a quarter.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: least, description: "Finds the least value of 3t² − 3t + 1 (e.g. by completing the square)", points: 1, dimension: reasoning }
+          - { id: half, description: "Concludes that the fraction is at least 1/4, and that it is 1/4 only when t = 1/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $S$ be the area of triangle $ABC$, so $S = \dfrac{1}{2} \times AB \times AC \times \sin A$.
+
+    The corner triangle $APR$ has the same angle at $A$. Its sides there are $AP = t \times AB$ and $AR = CA - CR = (1 - t) \times CA$. So its area is
+    $$\frac{1}{2} \times t\,AB \times (1 - t)\,CA \times \sin A = t(1 - t)S.$$
+
+    The other corners work in the same way. At $B$, the sides are $BQ = t \times BC$ and $BP = (1 - t) \times AB$. At $C$, they are $CR = t \times CA$ and $CQ = (1 - t) \times BC$. So each corner has area $t(1 - t)S$.
+
+    Triangle $PQR$ is what is left:
+    $$S - 3t(1 - t)S = \left(3t^2 - 3t + 1\right)S.$$
+
+    **(b)** Complete the square:
+    $$3t^2 - 3t + 1 = 3\left(t - \frac{1}{2}\right)^2 + \frac{1}{4}.$$
+
+    A square is never negative, so this is at least $\dfrac{1}{4}$. It is exactly $\dfrac{1}{4}$ only when $t = \dfrac{1}{2}$, so that $P$, $Q$ and $R$ are the midpoints of the sides.
+
+# Rating: sees that each new angle and the triangle's own angle add to 180°, then uses it in two formulas; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.triangles.squares-on-every-side
+  title: "The Three Triangles Between Three Squares"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700 }
+  stem: |
+    Triangle $ABC$ has sides $BC = a$, $CA = b$ and $AB = c$. A square is drawn on the outside of each side. Then the neighboring corners of the squares are joined by three new lines, with lengths $p$, $q$ and $r$. This makes three new triangles, shaded in the diagram, with corners at $A$, $B$ and $C$.
+
+    ```diagram
+    view: [-3.9, 7.9, -4.9, 6.9]
+    width: 340
+    alt: "A triangle ABC with a square on the outside of each side. Three lines join the neighboring outer corners of the squares, and the three triangles between the squares are shaded"
+    points: { A: [0, 0], B: [4, 0], C: [1, 3], D: [0, -4], E: [4, -4], F: [7, 3], G: [4, 6], H: [-2, 4], K: [-3, 1] }
+    draw:
+      - { type: polygon, points: [A, K, D], fill: true, color: accent }
+      - { type: polygon, points: [B, E, F], fill: true, color: accent }
+      - { type: polygon, points: [C, G, H], fill: true, color: accent }
+      - { type: polygon, points: [A, B, E, D] }
+      - { type: polygon, points: [B, C, G, F] }
+      - { type: polygon, points: [C, A, K, H] }
+      - { type: segment, from: K, to: D, color: accent, label: p }
+      - { type: segment, from: E, to: F, color: accent, label: q }
+      - { type: segment, from: G, to: H, color: accent, label: r }
+      - { type: text, at: [0.55, 0.45], text: A }
+      - { type: text, at: [3.2, 0.4], text: B }
+      - { type: text, at: [1.1, 2.3], text: C }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that each of the three new triangles has the same area as triangle $ABC$.
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: angle, description: "Finds the angle of a new triangle in terms of the angle of ABC at the same corner (e.g. 360° − 90° − 90° − A = 180° − A)", points: 1, dimension: reasoning }
+          - { id: sides, description: "Uses the fact that the sides of the new triangle at this corner are equal to two sides of ABC", points: 1, dimension: reasoning }
+          - { id: area, description: "Uses sin(180° − A) = sin A to show that the areas are equal, and says that the other corners work in the same way", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $p^2 + q^2 + r^2 = 3\left(a^2 + b^2 + c^2\right)$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: new, description: "Writes the square of one new side with the cosine rule, using cos(180° − A) = −cos A", points: 1, dimension: reasoning }
+          - { id: old, description: "Uses the cosine rule in triangle ABC to remove cos A (e.g. 2bc cos A = b² + c² − a²)", points: 2, dimension: reasoning }
+          - { id: add, description: "Adds the three results to reach the equation", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at the corner $A$. Four angles meet there and add to $360°$: the angle $A$ of triangle $ABC$, two right angles from the squares, and the angle of the new triangle. So the angle of the new triangle is
+    $$360° - 90° - 90° - A = 180° - A.$$
+
+    The two sides of the new triangle that meet at $A$ are sides of the squares, so their lengths are $b$ and $c$. Its area is
+    $$\frac{1}{2}bc\sin(180° - A) = \frac{1}{2}bc\sin A,$$
+    which is the area of triangle $ABC$. The same argument works at $B$ and at $C$.
+
+    **(b)** Let $p$ be the new side of the triangle at $A$. By the cosine rule, with $\cos(180° - A) = -\cos A$,
+    $$p^2 = b^2 + c^2 - 2bc\cos(180° - A) = b^2 + c^2 + 2bc\cos A.$$
+
+    In triangle $ABC$, $a^2 = b^2 + c^2 - 2bc\cos A$, so $2bc\cos A = b^2 + c^2 - a^2$. So
+    $$p^2 = 2b^2 + 2c^2 - a^2.$$
+
+    In the same way, at $B$ and $C$,
+    $$q^2 = 2a^2 + 2c^2 - b^2, \qquad r^2 = 2a^2 + 2b^2 - c^2.$$
+
+    Add the three equations. Each of $a^2$, $b^2$ and $c^2$ appears with $2 + 2 - 1 = 3$ altogether:
+    $$p^2 + q^2 + r^2 = 3\left(a^2 + b^2 + c^2\right).$$

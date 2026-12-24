@@ -441,3 +441,245 @@
     $$\frac{\left(b - \sqrt{N}\right)^2}{2b} = \frac{b - \sqrt{N}}{2b} \times \left(b - \sqrt{N}\right).$$
 
     Now $\sqrt{N} > 0$, so $b - \sqrt{N} < b$ and $\dfrac{b - \sqrt{N}}{2b} < \dfrac{1}{2}$. The error $b - \sqrt{N}$ is positive by part (b). So the new error is less than half of the error in $b$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: keeps a product fixed by balancing two percentages, then compares with the exact value; nearest anchor: a three-set count (1420).
+- id: meth.further-differentiation.increments.wider-but-no-fuller
+  title: "A Wider Can That Holds the Same"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Percentage changes"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: 1, V: 500, u: 2, m: '1.01', e: '1.97039506911', r: '1.97' }
+    - { p: 2, V: 750, u: 4, m: '1.02', e: '3.8831218762', r: '3.88' }
+    - { p: 3, V: 400, u: 6, m: '1.03', e: '5.74040908662', r: '5.74' }
+    - { p: 4, V: 900, u: 8, m: '1.04', e: '7.54437869822', r: '7.54' }
+  stem: |
+    A cylindrical can holds {{V}} cm³. A new can must hold the same volume, but its radius will be {{p}}% larger. So its height, $h = \dfrac{ {{V}} }{\pi r^2}$, must be smaller.
+  parts:
+    - id: a
+      prompt: |
+        Use the increments formula to estimate the percentage *decrease* in the height.
+      rating: 1400
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        Find the exact percentage decrease in the height, correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '{{e}}' }
+  solution: |
+    **(a)** Write $h = kr^{-2}$, where $k = \dfrac{ {{V}} }{\pi}$ is a constant. Then $\dfrac{dh}{dr} = -2kr^{-3}$, so
+    $$\frac{\delta h}{h} \approx \frac{-2kr^{-3}\,\delta r}{kr^{-2} } = -2 \times \frac{\delta r}{r}.$$
+
+    The percentage change in the height is about $-2$ times the percentage change in the radius. So the height decreases by about $2 \times {{p}}\% = {{u}}\%$.
+
+    **(b)** The radius is multiplied by ${{m}}$, so the height is multiplied by $\dfrac{1}{ {{m}}^2}$. The exact percentage decrease is
+    $$\left(1 - \frac{1}{ {{m}}^2}\right) \times 100\% \approx {{r}}\%.$$
+
+    The estimate is a little too large, whatever the volume is.
+  verify: |
+    def answers(p, V, **rest):
+        r = Symbol("r", positive=True)
+        h = V/(pi*r**2)
+        est = -diff(h, r)*(r*Rational(p, 100))/h*100
+        exact = (1 - h.subs(r, r*(1 + Rational(p, 100)))/h)*100
+        return {"a": simplify(est), "b": N(simplify(exact), 20)}
+
+# Rating: uses the formula backward on an equation with no neat solution; nearest anchor: a three-set count (1420).
+- id: meth.further-differentiation.increments.solution-that-moves
+  title: "When the Right Side of an Equation Changes a Little"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Estimating a change"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { f: 'x^3 + x', F: 'x**3 + x', g: '3x^2 + 1', a: 2, A: 10, B: '10.13', d: '0.13', G: 13, h: '0.01', v: '2.01' }
+    - { f: 'x^3 + 3x', F: 'x**3 + 3*x', g: '3x^2 + 3', a: 3, A: 36, B: '36.6', d: '0.6', G: 30, h: '0.02', v: '3.02' }
+    - { f: 'x^3 - 2x', F: 'x**3 - 2*x', g: '3x^2 - 2', a: 2, A: 4, B: '4.3', d: '0.3', G: 10, h: '0.03', v: '2.03' }
+    - { f: 'x^4 + x', F: 'x**4 + x', g: '4x^3 + 1', a: 1, A: 2, B: '2.1', d: '0.1', G: 5, h: '0.02', v: '1.02' }
+  stem: |
+    One solution of ${{f}} = {{A}}$ is $x = {{a}}$. Use the increments formula to estimate the solution of ${{f}} = {{B}}$ that is close to ${{a}}$.
+  parts:
+    - id: a
+      prompt: $x \approx$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Let $y = {{f}}$. When $x = {{a}}$, $y = {{A}}$. We want $y$ to increase to ${{B}}$, so $\delta y = {{d}}$, and we look for $\delta x$.
+
+    The derivative is $\dfrac{dy}{dx} = {{g}}$. At $x = {{a}}$ it is {{G}}. By the increments formula,
+    $${{d}} \approx {{G}} \times \delta x, \qquad \delta x \approx \frac{ {{d}} }{ {{G}} } = {{h}}.$$
+
+    So the solution is about ${{a}} + {{h}} = {{v}}$.
+  verify: |
+    def answers(F, a, B, **rest):
+        x = Symbol("x")
+        f = sympify(F)
+        step = (Rational(str(B)) - f.subs(x, a))/diff(f, x).subs(x, a)
+        root = nsolve(f - Rational(str(B)), x, float(a))
+        assert abs(root - (a + step)) < Rational(1, 1000)
+        return {"a": a + step}
+
+# Rating: meets an estimate of zero, finds the exact change and explains the zero; nearest anchor: Specialist questions near 1470.
+- id: meth.further-differentiation.increments.mistake-that-hardly-matters
+  title: "A Mistake That Hardly Matters"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { P: 80, h: 40, s: 20, A: 400, d: '0.2', q: '0.04', t: '0.01' }
+    - { P: 200, h: 100, s: 50, A: 2500, d: '0.5', q: '0.25', t: '0.01' }
+    - { P: 40, h: 20, s: 10, A: 100, d: '0.1', q: '0.01', t: '0.01' }
+  stem: |
+    A rectangular pen is made with {{P}} m of fence. If one side is $x$ m long, its area is $A = x({{h}} - x)$ m². The greatest area is reached when $x = {{s}}$. By mistake, the builder makes this side 1% too long, but still uses all of the fence.
+  parts:
+    - id: a
+      prompt: |
+        What change in the area does the increments formula give, in m²?
+      rating: 1410
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        By what percentage is the area really smaller than the greatest area?
+      rating: 1460
+      answer: { type: numeric, key: '{{t}}' }
+    - id: c
+      prompt: |
+        Explain why the increments formula gives the answer in part (a) at the greatest value of any differentiable function (away from the ends of its domain), and what this says about small mistakes there.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: zero, description: "Explains that the derivative is 0 at such a point, so the formula gives 0 for every small change (the tangent is horizontal)", points: 1, dimension: reasoning }
+          - { id: small, description: "Explains that the real change isn't exactly 0, but is very small compared with the mistake (e.g. the curve is almost flat there), so small mistakes hardly matter", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $A = {{h}}x - x^2$, so $\dfrac{dA}{dx} = {{h}} - 2x$. At $x = {{s}}$ this is 0. So $\delta A \approx 0 \times \delta x = 0$.
+
+    **(b)** The side is $1\%$ of ${{s}}$ too long, so $x = {{s}} + {{d}}$. The exact area is
+    $$({{s}} + {{d}})({{s}} - {{d}}) = {{A}} - {{q}}.$$
+
+    The loss is ${{q}}$ m² out of ${{A}}$ m², which is ${{t}}\%$.
+
+    **(c)** At the greatest value of a differentiable function, between the ends of its domain, the derivative is 0 and the tangent is horizontal. So the formula gives $0 \times \delta x = 0$ for every small mistake $\delta x$. The real change isn't 0, but the curve is almost flat near its highest point, so the change is tiny. Here, a mistake of 1% in the side costs only 0.01% of the area. It hardly matters if a best value is missed by a little.
+  verify: |
+    def answers(P, **rest):
+        x = Symbol("x")
+        A = x*(Rational(P, 2) - x)
+        best = solve(diff(A, x), x)[0]
+        step = best/100
+        lost = A.subs(x, best) - A.subs(x, best + step)
+        return {"a": diff(A, x).subs(x, best)*step, "b": lost/A.subs(x, best)*100}
+
+# Rating: finds the multiplier that links the two percentages at any x, then solves for where it takes given values; nearest anchor: Specialist questions near 1550.
+- id: meth.further-differentiation.increments.one-percent-in-different-places
+  title: "The Same 1% in Different Places"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Percentage changes"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { n: 2, k: 5, Z: 10, m: 4, D: 30, g: '2xe^{-\frac{x}{5} } - \frac{1}{5}x^2e^{-\frac{x}{5} }', f: 'x^2e^{-\frac{x}{5} }' }
+    - { n: 3, k: 4, Z: 12, m: 2, D: 20, g: '3x^2e^{-\frac{x}{4} } - \frac{1}{4}x^3e^{-\frac{x}{4} }', f: 'x^3e^{-\frac{x}{4} }' }
+    - { n: 2, k: 10, Z: 20, m: 3, D: 50, g: '2xe^{-\frac{x}{10} } - \frac{1}{10}x^2e^{-\frac{x}{10} }', f: 'x^2e^{-\frac{x}{10} }' }
+  stem: |
+    Let $y = {{f}}$ for $x > 0$. For each starting value of $x$, suppose that $x$ increases by 1%. The increments formula then gives an estimate of the percentage change in $y$.
+  parts:
+    - id: a
+      prompt: |
+        Show that the percentage change in $y$ is about $\left({{n}} - \dfrac{x}{ {{k}} }\right)\%$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds dy/dx correctly with the product rule and the chain rule", points: 1, dimension: reasoning }
+          - { id: percent, description: "Uses δx = 0.01x and divides by y to reach the percentage", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        At which value of $x$ does the formula say that a 1% increase makes no difference to $y$?
+      rating: 1440
+      answer: { type: numeric, key: '{{Z}}' }
+    - id: c
+      prompt: |
+        At which value of $x$ does the formula say that a 1% increase makes $y$ *fall* by {{m}}%?
+      rating: 1560
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    **(a)** By the product rule and the chain rule,
+    $$\frac{dy}{dx} = {{g}} = \left(\frac{ {{n}} }{x} - \frac{1}{ {{k}} }\right)y.$$
+
+    A 1% increase means that $\delta x = 0.01x$. So
+    $$\frac{\delta y}{y} \approx \left(\frac{ {{n}} }{x} - \frac{1}{ {{k}} }\right) \times 0.01x = 0.01\left({{n}} - \frac{x}{ {{k}} }\right),$$
+    which is $\left({{n}} - \dfrac{x}{ {{k}} }\right)\%$.
+
+    **(b)** The change is 0 when $\dfrac{x}{ {{k}} } = {{n}}$, so $x = {{Z}}$. This is the stationary point of the graph.
+
+    **(c)** A fall of {{m}}% is a change of $-{{m}}\%$:
+    $${{n}} - \frac{x}{ {{k}} } = -{{m}}, \qquad \frac{x}{ {{k}} } = {{n}} + {{m}}, \qquad x = {{D}}.$$
+
+    For small $x$ the power controls the change, and for large $x$ the exponential does.
+  verify: |
+    def answers(n, k, m, **rest):
+        x = Symbol("x", positive=True)
+        y = x**n*exp(-x/k)
+        change = simplify(diff(y, x)*x/100/y*100)
+        return {"b": solve(change, x)[0], "c": solve(change + m, x)[0]}
+
+# Rating: repeats the formula n times and sees that every step multiplies by the same number; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.increments.many-small-steps-to-e
+  title: "Many Small Steps Toward e"
+  skills: { primary: meth.further-differentiation.increments }
+  subsection: "Comparing with the exact change"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1710 }
+  stem: |
+    The increments formula can be used many times in a row. Start at the point $(0, 1)$ on the curve $y = e^x$, and suppose that the only thing you know about the curve is that $\dfrac{dy}{dx} = y$. Go from $x = 0$ to $x = 1$ in $n$ equal steps. In each step, use the increments formula with your latest *estimate* of $y$ to find the next one.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the final estimate of $y$ at $x = 1$ is $\left(1 + \dfrac{1}{n}\right)^n$.
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: step, description: "Uses the formula for one step, with δx = 1/n and the latest estimate as the gradient", points: 1, dimension: reasoning }
+          - { id: factor, description: "Shows that every step multiplies the estimate by the same number, 1 + 1/n", points: 1, dimension: reasoning }
+          - { id: total, description: "Applies this n times, starting from 1, to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        You may use the fact that $1 + t < e^t$ for every $t > 0$. Prove that the final estimate is always less than the true value, however many steps are used.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: use, description: "Uses the fact with t = 1/n", points: 1, dimension: reasoning }
+          - { id: power, description: "Raises both sides, which are positive, to the power n to get a bound of e, and says that e is the true value", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that using $2n$ steps always gives a better estimate than using $n$ steps.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: pair, description: "Compares two of the small steps with one of the large steps", points: 1, dimension: reasoning }
+          - { id: larger, description: "Shows that two small steps multiply by more than one large step (e.g. (1 + 1/(2n))² = 1 + 1/n + 1/(4n²))", points: 1, dimension: reasoning }
+          - { id: closer, description: "Concludes that the estimate with 2n steps is larger but still less than e, so it is closer to the true value", points: 1, dimension: proof }
+  solution: |
+    **(a)** Each step has $\delta x = \dfrac{1}{n}$. If the latest estimate is $Y$, then the gradient used is also $Y$. By the increments formula, $\delta y \approx Y \times \dfrac{1}{n}$. So the next estimate is
+    $$Y + \frac{Y}{n} = Y\left(1 + \frac{1}{n}\right).$$
+
+    Every step multiplies the estimate by $1 + \dfrac{1}{n}$. The first value is 1, and there are $n$ steps, so the final estimate is $\left(1 + \dfrac{1}{n}\right)^n$.
+
+    **(b)** Put $t = \dfrac{1}{n}$ in the fact: $1 + \dfrac{1}{n} < e^{\frac{1}{n} }$. Both sides are positive, so raising them to the power $n$ keeps the inequality:
+    $$\left(1 + \frac{1}{n}\right)^n < \left(e^{\frac{1}{n} }\right)^n = e.$$
+
+    The true value of $y$ at $x = 1$ is $e$, so the estimate is always too small.
+
+    **(c)** With $2n$ steps, each step multiplies by $1 + \dfrac{1}{2n}$. Two of these steps cover the same distance as one of the larger steps, and they multiply by
+    $$\left(1 + \frac{1}{2n}\right)^2 = 1 + \frac{1}{n} + \frac{1}{4n^2} > 1 + \frac{1}{n}.$$
+
+    There are $n$ such pairs, so
+    $$\left(1 + \frac{1}{2n}\right)^{2n} > \left(1 + \frac{1}{n}\right)^n.$$
+
+    By part (b), both estimates are less than $e$. So the larger one, with $2n$ steps, is closer to $e$.

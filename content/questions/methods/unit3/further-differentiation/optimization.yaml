@@ -2270,3 +2270,271 @@
         r = nsolve(diff(f, t), t, (0.6, 1.5), solver="bisect", prec=30)
         assert abs(r - N(pi/3, 25)) < 1e-15
         return {"b": K*nsimplify(N(f.subs(t, r), 20), rational=True, tolerance=Rational(1, 10**12))}
+
+# Rating: sets up a gap function and finds its least value with the second derivative; nearest anchor: a three-set count (1420).
+- id: meth.further-differentiation.optimization.how-close-does-the-line-get
+  title: "How Close Does the Line Get to the Curve?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { f: 'e^x', F: 'exp(x)', l: 'e^2x - 9', L: 'exp(2)*x - 9', D: 'e^x - e^2x + 9', d: 'e^x - e^2', dd: 'e^x', x: 2, s: 'e^2 - 2e^2 + 9', k: '9 - e^2' }
+    - { f: 'e^{2x}', F: 'exp(2*x)', l: '2e^2x - 8', L: '2*exp(2)*x - 8', D: 'e^{2x} - 2e^2x + 8', d: '2e^{2x} - 2e^2', dd: '4e^{2x}', x: 1, s: 'e^2 - 2e^2 + 8', k: '8 - e^2' }
+    - { f: 'e^{\frac{x}{2} }', F: 'exp(x/2)', l: '\frac{e}{2}x - 5', L: 'E*x/2 - 5', D: 'e^{\frac{x}{2} } - \frac{e}{2}x + 5', d: '\frac{1}{2}e^{\frac{x}{2} } - \frac{e}{2}', dd: '\frac{1}{4}e^{\frac{x}{2} }', x: 2, s: 'e - e + 5', k: '5' }
+    - { f: 'e^{-x}', F: 'exp(-x)', l: '-ex - 4', L: '-E*x - 4', D: 'e^{-x} + ex + 4', d: '-e^{-x} + e', dd: 'e^{-x}', x: -1, s: 'e - e + 4', k: '4' }
+  stem: |
+    The curve $y = {{f}}$ is always above the line $y = {{l}}$. At each value of $x$, the *gap* is the vertical distance from the line up to the curve.
+  parts:
+    - id: a
+      prompt: |
+        At what value of $x$ is the gap smallest?
+      rating: 1390
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        Find the smallest gap. Give the exact value.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The gap is
+    $$D = {{D}}.$$
+
+    Differentiate: $\dfrac{dD}{dx} = {{d}}$. This is 0 when $x = {{x}}$, and for no other $x$. (There, the tangent to the curve is parallel to the line.)
+
+    The second derivative is ${{dd}}$, which is positive for every $x$. So the graph of $D$ is concave up everywhere, and the stationary point is the global minimum.
+
+    **(b)** At $x = {{x}}$, $D = {{s}} = {{k}}$.
+  verify: |
+    def answers(F, L, **rest):
+        x = Symbol("x", real=True)
+        gap = sympify(F, locals={"x": x}) - sympify(L, locals={"x": x})
+        at = solve(diff(gap, x), x)
+        assert len(at) == 1 and simplify(diff(gap, x, 2)).is_positive
+        least = simplify(gap.subs(x, at[0]))
+        assert least > 0
+        return {"a": simplify(at[0]), "b": least}
+
+# Rating: differentiates a trigonometric area and picks the angle in the right quadrant; nearest anchor: Specialist questions near 1470.
+- id: meth.further-differentiation.optimization.screen-across-a-corner
+  title: "A Folding Screen Across a Corner"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { s: 2, H: 2, k: '2 + 2\sqrt{2}' }
+    - { s: 4, H: 8, k: '8 + 8\sqrt{2}' }
+    - { s: 6, H: 18, k: '18 + 18\sqrt{2}' }
+  stem: |
+    A folding screen has two straight panels, each {{s}} m wide, joined by a hinge. It stands across the corner of a room, with one end against each wall, the same distance from the corner. The walls meet at right angles. If the angle between the panels, inside the closed space, is $\theta$, then the area of floor behind the screen is
+    $$A = {{H}}\left(1 - \cos\theta + \sin\theta\right) \text{ m²}, \qquad 0 < \theta \le \pi.$$
+
+    ```diagram
+    view: [-0.6, 5.2, -0.6, 4.6]
+    width: 280
+    alt: "Two walls that meet at right angles, and two equal panels joined at a hinge. The far ends of the panels touch the walls, and the angle theta is marked at the hinge, inside the space"
+    points: { O: [0, 0], X: [4.8, 0], Y: [0, 4.4], P: [2.6, 0], Q: [0, 2.6], H: [2.7, 2.7] }
+    draw:
+      - { type: segment, from: O, to: X }
+      - { type: segment, from: O, to: Y }
+      - { type: segment, from: P, to: H, color: accent }
+      - { type: segment, from: Q, to: H, color: accent }
+      - { type: angle, at: H, from: Q, to: P, label: '\theta', radius: 20 }
+      - { type: point, at: H }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\theta$ that gives the greatest area.
+      rating: 1460
+      answer: { type: numeric, key: '\frac{3\pi}{4}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the greatest area, as an exact value in m².
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Differentiate:
+    $$\frac{dA}{d\theta} = {{H}}(\sin\theta + \cos\theta).$$
+
+    This is 0 when $\sin\theta = -\cos\theta$, so $\tan\theta = -1$. For $0 < \theta \le \pi$ the only solution is $\theta = \dfrac{3\pi}{4}$.
+
+    The second derivative is ${{H}}(\cos\theta - \sin\theta)$. At $\theta = \dfrac{3\pi}{4}$ it is ${{H}}\left(-\dfrac{\sqrt{2} }{2} - \dfrac{\sqrt{2} }{2}\right) < 0$, so this is a local maximum. It is the only stationary point, so it is the global maximum.
+
+    **(b)**
+    $$A = {{H}}\left(1 + \frac{\sqrt{2} }{2} + \frac{\sqrt{2} }{2}\right) = {{H}}\left(1 + \sqrt{2}\right) = {{k}} \text{ m²}.$$
+  verify: |
+    def answers(s, **rest):
+        t = Symbol("t", real=True)
+        # Build the area from its parts: the triangle between the panels, and the right-angled triangle in the corner.
+        d2 = 2*s**2 - 2*s**2*cos(t)
+        A = s**2*sin(t)/2 + d2/4
+        at = [Rational(n, 24)*pi for n in range(1, 25) if simplify(diff(A, t).subs(t, Rational(n, 24)*pi)) == 0]
+        assert len(at) == 1
+        best = at[0]
+        assert all(N(A.subs(t, Rational(j, 200)*pi)) <= N(A.subs(t, best)) + 1e-12 for j in range(1, 201))
+        return {"a": best, "b": simplify(A.subs(t, best))}
+
+# Rating: compares a stationary value with the start of a second interval that has its own formula; nearest anchor: Specialist questions near 1580.
+- id: meth.further-differentiation.optimization.is-the-discount-worth-it
+  title: "Is the Discount for Big Orders Worth It?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, reading: 1550 }
+  variants:
+    - { D: 1000, K: 40, h: 8, u: 20, v: 19, Q: 200, g: 4, KD: 40000, uD: 20000, vD: 19000, x: 100, w: 20800, c: 20000, b: 20000, z: 200, y: 'The discount is worth it, so the store should order 200 bags at a time' }
+    - { D: 800, K: 25, h: 4, u: 15, v: 14, Q: 500, g: 2, KD: 20000, uD: 12000, vD: 11200, x: 100, w: 12400, c: 12240, b: 12240, z: 500, y: 'The discount is worth it, so the store should order 500 bags at a time' }
+    - { D: 600, K: 60, h: 20, u: 30, v: 28, Q: 300, g: 10, KD: 36000, uD: 18000, vD: 16800, x: 60, w: 19200, c: 19920, b: 19200, z: 60, y: 'The discount isn''t worth it, so the store should order 60 bags at a time' }
+  stem: |
+    A store sells {{D}} bags of rice a year. It orders $x$ bags at a time. Each order has a delivery fee of \${{K}}, and storage costs \${{g}} a year for each bag in an order. So with a price of \${{u}} per bag, the total cost per year, in dollars, is
+    $$C(x) = {{uD}} + \frac{ {{KD}} }{x} + {{g}}x.$$
+    The supplier offers a lower price of \${{v}} per bag, but only if $x \ge {{Q}}$.
+  parts:
+    - id: a
+      prompt: |
+        Without the offer, which value of $x$ gives the least total cost?
+      rating: 1400
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        With the offer, what is the least total cost per year that the store can reach, in dollars?
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Which value of $x$ gives the cost in part (b)?
+      rating: 1570
+      answer: { type: numeric, key: '{{z}}' }
+  solution: |
+    **(a)** $C'(x) = -\dfrac{ {{KD}} }{x^2} + {{g}}$, which is 0 when $x^2 = \dfrac{ {{KD}} }{ {{g}} }$, so $x = {{x}}$. Since $C''(x) = \dfrac{2 \times {{KD}} }{x^3} > 0$ for every $x > 0$, this is the least value.
+
+    **(b)** There are now two cases.
+
+    - *Fewer than {{Q}} bags, at the full price.* The least cost is at $x = {{x}}$: $C({{x}}) = {{w}}$ dollars.
+    - *At least {{Q}} bags, at the lower price.* Only the first term changes:
+      $$C_2(x) = {{vD}} + \frac{ {{KD}} }{x} + {{g}}x, \qquad x \ge {{Q}}.$$
+      The derivative is the same as before, so it is positive for every $x > {{x}}$. So $C_2$ is increasing for $x \ge {{Q}}$, and its least value is at the endpoint: $C_2({{Q}}) = {{c}}$ dollars.
+
+    The smaller of the two is ${{b}}$ dollars.
+
+    **(c)** {{y}}.
+  verify: |
+    def answers(D, K, u, v, Q, g, **rest):
+        cost = lambda x: Rational((u if x < Q else v)*D) + Rational(K*D, x) + g*x
+        plain = lambda x: Rational(u*D) + Rational(K*D, x) + g*x
+        sizes = range(1, D + 1)
+        first = min(sizes, key=plain)
+        best = min(sizes, key=cost)
+        return {"a": first, "b": cost(best), "c": best}
+
+# Rating: adds two copies of a decay curve, one of them delayed, and solves for the peak; nearest anchor: Specialist questions near 1600.
+- id: meth.further-differentiation.optimization.peak-after-the-second-dose
+  title: "The Peak After the Second Dose"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1610
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1600, reading: 1560 }
+  variants:
+    - { T: 2, T1: 3, E: 'e^2', x: '\frac{1 + 3e^2}{1 + e^2}', xr: '2.7616', k: '0.530112439513', kr: '0.53' }
+    - { T: 3, T1: 4, E: 'e^3', x: '\frac{1 + 4e^3}{1 + e^3}', xr: '3.8577', k: '0.445243022061', kr: '0.45' }
+    - { T: 1, T1: 2, E: 'e', x: '\frac{1 + 2e}{1 + e}', xr: '1.7311', k: '0.658495961226', kr: '0.66' }
+  stem: |
+    One dose of a medicine gives a level of $te^{-t}$ units in the blood, $t$ hours after it is taken. A patient takes one dose at $t = 0$ and another at $t = {{T}}$. The levels from the two doses add.
+  parts:
+    - id: a
+      prompt: |
+        Write the total level, $L$ units, for $t \ge {{T}}$, in terms of $t$.
+      rating: 1450
+      answer: { type: expression, key: 'te^{-t} + (t - {{T}})e^{-(t - {{T}})}', vars: { t: { domain: [3, 9] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $t$ at which the total level is greatest after the second dose.
+      marks: 3
+      rating: 1610
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find this greatest level, correct to 2 decimal places.
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** At time $t \ge {{T}}$, the second dose was taken $t - {{T}}$ hours ago. So
+    $$L = te^{-t} + (t - {{T}})e^{-(t - {{T}})}.$$
+
+    **(b)** By the product rule, the derivative of $te^{-t}$ is $(1 - t)e^{-t}$. The second term is the same function moved to the right, so
+    $$\frac{dL}{dt} = (1 - t)e^{-t} + (1 - t + {{T}})e^{-(t - {{T}})}.$$
+
+    Since $e^{-(t - {{T}})} = {{E}} \times e^{-t}$, take out the factor $e^{-t}$, which is never 0:
+    $$\frac{dL}{dt} = e^{-t}\left(1 - t + {{E}}({{T1}} - t)\right).$$
+
+    So at a stationary point,
+    $$1 + {{T1}}{{E}} = t\left(1 + {{E}}\right), \qquad t = {{x}} \approx {{xr}}.$$
+
+    The bracket gets smaller as $t$ increases, so $\dfrac{dL}{dt}$ changes from positive to negative there. This is the greatest level after the second dose.
+
+    **(c)** Put this value of $t$, with all its decimal places, into $L$: about ${{kr}}$ units.
+
+    The peak comes a little less than 1 hour after the second dose. The first dose is already falling, so it pulls the peak earlier.
+  verify: |
+    def answers(T, **rest):
+        t = Symbol("t", real=True)
+        L = t*exp(-t) + (t - T)*exp(-(t - T))
+        at = solve(simplify(diff(L, t)*exp(t)), t)
+        assert len(at) == 1
+        level = lambda x: N(L.subs(t, x), 25)
+        top = level(at[0])
+        assert all(level(T + Rational(j, 40)) <= top for j in range(0, 240))
+        return {"a": L, "b": simplify(at[0]), "c": top}
+
+# Rating: finds a least value with a general index, then uses it with the next index up; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.optimization.exponentials-beat-every-power
+  title: "Why Exponentials Beat Every Power"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1710 }
+  stem: |
+    Let $n$ be a positive integer, and for $x > 0$ let
+    $$f(x) = \frac{e^x}{x^n}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that the least value of $f(x)$ is $\left(\dfrac{e}{n}\right)^n$.
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates f correctly and factorizes the derivative", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Finds the only stationary point, x = n", points: 1, dimension: reasoning }
+          - { id: global, description: "Shows that it is the global minimum for x > 0 (e.g. f decreases before x = n and increases after it)", points: 1, dimension: proof }
+          - { id: value, description: "Finds f(n) and writes it in the form given", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        For large $x$, both $e^x$ and $x^n$ are huge. Part (a) is true for every positive integer, so it is also true with $n + 1$ in place of $n$. Use this to prove that $f(x)$ becomes greater than any number you choose, once $x$ is large enough.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: next, description: "Uses part (a) with n + 1 to get eˣ/xⁿ⁺¹ ≥ (e/(n + 1))ⁿ⁺¹ for every x > 0", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Multiplies by x to get f(x) ≥ cx, where c is a positive constant", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that for any number M, f(x) > M when x is large enough (e.g. x > M/c)", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the quotient rule,
+    $$f'(x) = \frac{e^x x^n - e^x \times nx^{n-1} }{x^{2n} } = \frac{e^x(x - n)}{x^{n+1} }.$$
+
+    For $x > 0$, both $e^x$ and $x^{n+1}$ are positive, so $f'(x)$ has the same sign as $x - n$. So $f$ decreases for $0 < x < n$, is stationary at $x = n$, and increases for $x > n$. The least value is
+    $$f(n) = \frac{e^n}{n^n} = \left(\frac{e}{n}\right)^n.$$
+
+    **(b)** Use part (a) with $n + 1$ in place of $n$. For every $x > 0$,
+    $$\frac{e^x}{x^{n+1} } \ge c, \qquad \text{where } c = \left(\frac{e}{n + 1}\right)^{n+1}.$$
+
+    The number $c$ is positive and doesn't depend on $x$. Multiply both sides by $x$, which is positive:
+    $$f(x) = \frac{e^x}{x^n} \ge cx.$$
+
+    Now choose any positive number $M$. Whenever $x > \dfrac{M}{c}$, we have $f(x) \ge cx > M$. So $f(x)$ becomes greater than any number you choose.
+
+    This works for every $n$. Even $x^{1000}$ is left far behind by $e^x$ in the end.

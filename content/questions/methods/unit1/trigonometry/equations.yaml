@@ -1901,3 +1901,240 @@
         assert all(b < a for a, b in zip(g, g[1:]))
         assert max(d for a, d in zip(s, g) if a > 160) < 0.0099
         return {"a": sum(1 for v in s if v <= 10)}
+
+# Rating: solves an equation with x inside and outside a sine, then puts a value in; nearest anchor: a three-set count (1420).
+- id: meth.trigonometry.equations.planet-on-an-oval-path
+  title: "Where Is the Planet After So Many Days?"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reading: 1430 }
+  variants:
+    - { T: 88, e: '0.2', t: 20, M: '1.4280', x: '1.627673249489', xr: '1.63', d: '19.198873001', dr: '19.20', Q: 22 }
+    - { T: 400, e: '0.3', t: 60, M: '0.9425', x: '1.22468778708', xr: '1.22', d: '80.901406828', dr: '80.90', Q: 100 }
+    - { T: 250, e: '0.4', t: 100, M: '2.5133', x: '2.688406894643', xr: '2.69', d: '46.58450569', dr: '46.58', Q: '62.5' }
+    - { T: 120, e: '0.15', t: 45, M: '2.3562', x: '2.451666521693', xr: '2.45', d: '27.135211024', dr: '27.14', Q: 30 }
+  stem: |
+    A planet takes {{T}} days to go around its star once, on an oval path. Its position is given by an angle $x$, in radians, which goes from 0 to $2\pi$ in one trip. At time $t$ days after the planet is closest to the star,
+    $$x - {{e}}\sin x = \frac{2\pi t}{ {{T}} }.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $x$ when $t = {{t}}$, correct to 2 decimal places.
+      rating: 1410
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        After how many days is $x = \dfrac{\pi}{2}$? Give your answer correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** The right side is $\dfrac{2\pi \times {{t}} }{ {{T}} } \approx {{M}}$. The equation $x - {{e}}\sin x = {{M}}\ldots$ has $x$ both inside and outside the sine, so it can't be solved by hand. Use a calculator in radians, with `solve` or the intersection of two graphs: $x \approx {{xr}}$.
+
+    **(b)** Put $x = \dfrac{\pi}{2}$ in the equation. Since $\sin\dfrac{\pi}{2} = 1$,
+    $$\frac{\pi}{2} - {{e}} = \frac{2\pi t}{ {{T}} }, \qquad t = \frac{ {{T}} }{2\pi}\left(\frac{\pi}{2} - {{e}}\right) \approx {{dr}}.$$
+
+    A quarter of the time would be ${{Q}}$ days. The planet gets there sooner, because it moves fastest when it is closest to the star.
+  verify: |
+    def answers(T, e, t, **rest):
+        e = Rational(str(e))
+        f = lambda x: N(x - e*sin(x) - 2*pi*t/T, 30)
+        lo, hi = Float(0, 30), N(2*pi, 30)
+        for _ in range(95):
+            mid = (lo + hi)/2
+            if f(mid) < 0:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": N(lo, 20), "b": N(T*(pi/2 - e*sin(pi/2))/(2*pi), 20)}
+
+# Rating: reads b from the spacing of the solutions, then k from any one of them; nearest anchor: a three-set count (1420).
+- id: meth.trigonometry.equations.rebuilt-from-its-solutions
+  title: "An Equation Rebuilt From Its Solutions"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { l: '\ldots, -3, 1, 5, 9, \ldots', s: 4, x: 1, b: '\frac{\pi}{4}', y: '\frac{\pi}{4}', k: '1' }
+    - { l: '\ldots, -4, 2, 8, 14, \ldots', s: 6, x: 2, b: '\frac{\pi}{6}', y: '\frac{\pi}{3}', k: '\sqrt{3}' }
+    - { l: '\ldots, -2, 6, 14, 22, \ldots', s: 8, x: 6, b: '\frac{\pi}{8}', y: '\frac{3\pi}{4}', k: '-1' }
+    - { l: '\ldots, -1, 2, 5, 8, \ldots', s: 3, x: 2, b: '\frac{\pi}{3}', y: '\frac{2\pi}{3}', k: '-\sqrt{3}' }
+    - { l: '\ldots, -10, 2, 14, 26, \ldots', s: 12, x: 2, b: '\frac{\pi}{12}', y: '\frac{\pi}{6}', k: '\frac{\sqrt{3} }{3}' }
+  stem: |
+    The equation $\tan bx = k$ has the solutions
+    $$x = {{l}}$$
+    and no others, where $b > 0$. The pattern goes on forever in both directions. Give exact answers.
+  parts:
+    - id: a
+      prompt: $b =$
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: b
+      prompt: $k =$
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The solutions of $\tan u = k$ are always exactly $\pi$ apart. Here $u = bx$, and neighboring values of $x$ are {{s}} apart. So
+    $${{s}}b = \pi, \qquad b = {{b}}.$$
+
+    **(b)** Put in any one of the solutions, such as $x = {{x}}$:
+    $$k = \tan\left({{b}} \times {{x}}\right) = \tan {{y}} = {{k}}.$$
+  verify: |
+    def answers(s, x, **rest):
+        b = symbols("b", positive=True)
+        value = solve(b*s - pi, b)[0]
+        k = tan(value*x)
+        # Check a long run of the pattern, and that nothing lies between two neighbors.
+        assert all(simplify(tan(value*(x + n*s)) - k) == 0 for n in range(-3, 4))
+        assert all(abs(N(tan(value*(x + Rational(j, 50)*s)) - k)) > 0.001 for j in range(1, 50) if cos(value*(x + Rational(j, 50)*s)) != 0)
+        return {"a": value, "b": radsimp(k)}
+
+# Rating: turns a ratio of solutions and the symmetry of the graph into one equation; nearest anchor: Specialist questions near 1460.
+- id: meth.trigonometry.equations.one-solution-times-the-other
+  title: "When One Solution Is a Multiple of the Other"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving sin x = k and cos x = k"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { f: '\sin', F: sin, H: 1, h: '\pi', w: 'three', r: 3, m: '\frac{\pi}{2}', q: 4, a: '\frac{\pi}{4}', c: '\frac{3\pi}{4}', k: '\frac{\sqrt{2} }{2}' }
+    - { f: '\sin', F: sin, H: 1, h: '\pi', w: 'five', r: 5, m: '\frac{\pi}{2}', q: 6, a: '\frac{\pi}{6}', c: '\frac{5\pi}{6}', k: '\frac{1}{2}' }
+    - { f: '\cos', F: cos, H: 2, h: '2\pi', w: 'five', r: 5, m: '\pi', q: 6, a: '\frac{\pi}{3}', c: '\frac{5\pi}{3}', k: '\frac{1}{2}' }
+    - { f: '\cos', F: cos, H: 2, h: '2\pi', w: 'two', r: 2, m: '\pi', q: 3, a: '\frac{2\pi}{3}', c: '\frac{4\pi}{3}', k: '-\frac{1}{2}' }
+  stem: |
+    The equation ${{f}} x = k$ has exactly two solutions with $0 \le x \le {{h}}$, and one of them is {{w}} times the other. Find the exact value of $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    For $0 \le x \le {{h}}$, the graph of $y = {{f}} x$ is symmetrical about the line $x = {{m}}$. So the two solutions are the same distance from this line, and they add to ${{h}}$.
+
+    Let the smaller solution be $a$. The other is ${{r}}a$, so
+    $$a + {{r}}a = {{h}}, \qquad {{q}}a = {{h}}, \qquad a = {{a}}.$$
+
+    So $k = {{f}} {{a}} = {{k}}$. The other solution, ${{c}}$, gives the same value.
+  verify: |
+    def answers(F, H, r, **rest):
+        f = {"sin": sin, "cos": cos}[F]
+        a = symbols("a", positive=True)
+        # Search every multiple of pi/60 in the domain for a pair with this ratio and equal values.
+        found = {f(t*pi/60) for t in range(1, 60*int(H) + 1) if int(r)*t <= 60*int(H) and simplify(f(t*pi/60) - f(int(r)*t*pi/60)) == 0}
+        assert len(found) == 1
+        return {"a": found.pop()}
+
+# Rating: treats x + c as a window that slides along, and finds when it catches a solution; nearest anchor: Specialist questions near 1590.
+- id: meth.trigonometry.equations.window-that-slides
+  title: "Which Shifts Give a Solution in the Window?"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a phase shift"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600 }
+  variants:
+    - { k: '\frac{1}{2}', K: '1/2', W: '1/2', w: '\frac{\pi}{2}', p: '\frac{\pi}{6}', q: '\frac{5\pi}{6}', r: '\frac{13\pi}{6}', a: '\frac{\pi}{3}', b: '\frac{5\pi}{3}', key: '\left[0, \frac{\pi}{6}\right] \cup \left[\frac{\pi}{3}, \frac{5\pi}{6}\right] \cup \left[\frac{5\pi}{3}, 2\pi\right)' }
+    - { k: '\frac{1}{2}', K: '1/2', W: '1/3', w: '\frac{\pi}{3}', p: '\frac{\pi}{6}', q: '\frac{5\pi}{6}', r: '\frac{13\pi}{6}', a: '\frac{\pi}{2}', b: '\frac{11\pi}{6}', key: '\left[0, \frac{\pi}{6}\right] \cup \left[\frac{\pi}{2}, \frac{5\pi}{6}\right] \cup \left[\frac{11\pi}{6}, 2\pi\right)' }
+    - { k: '\frac{\sqrt{3} }{2}', K: 'sqrt(3)/2', W: '1/2', w: '\frac{\pi}{2}', p: '\frac{\pi}{3}', q: '\frac{2\pi}{3}', r: '\frac{7\pi}{3}', a: '\frac{\pi}{6}', b: '\frac{11\pi}{6}', key: '\left[0, \frac{2\pi}{3}\right] \cup \left[\frac{11\pi}{6}, 2\pi\right)' }
+  stem: |
+    For some values of $c$, the equation
+    $$\sin(x + c) = {{k}}$$
+    has at least one solution with $0 \le x \le {{w}}$. For others it has none. Find all the values of $c$, with $0 \le c < 2\pi$, for which it has at least one.
+  parts:
+    - id: a
+      answer: { type: interval, variable: c, key: '{{key}}' }
+  solution: |
+    Let $u = x + c$. When $x$ goes from 0 to ${{w}}$, $u$ goes from $c$ to $c + {{w}}$. So the question is: when does this window, which has a width of ${{w}}$, contain a solution of $\sin u = {{k}}$?
+
+    Since $0 \le c < 2\pi$, the window is somewhere from 0 to $2\pi + {{w}}$. The solutions there are
+    $$u = {{p}}, \quad {{q}}, \quad {{r}}.$$
+
+    The window contains a number $u$ when $c \le u \le c + {{w}}$, which is $u - {{w}} \le c \le u$.
+
+    - $u = {{p}}$: $\ 0 \le c \le {{p}}$ (the values of $c$ below 0 aren't allowed).
+    - $u = {{q}}$: $\ {{a}} \le c \le {{q}}$.
+    - $u = {{r}}$: $\ {{b}} \le c < 2\pi$.
+
+    Together, these three give all the values of $c$ (join any pieces that overlap).
+  verify: |
+    def answers(K, W, **rest):
+        k, w = sympify(K), sympify(W)*pi
+        good = EmptySet
+        base = asin(k)
+        for u in [base + 2*pi*n for n in range(-1, 3)] + [pi - base + 2*pi*n for n in range(-1, 3)]:
+            good = Union(good, Interval(u - w, u))
+        out = Intersection(good, Interval.Ropen(0, 2*pi))
+        # Check against a direct search on a grid.
+        for j in range(0, 72):
+            c = j*pi/36 + Rational(1, 100)
+            values = [N(sin(c + w*Rational(i, 40)) - k) for i in range(41)]
+            assert (min(values) <= 0 <= max(values)) == bool(out.contains(c))
+        return {"a": out}
+
+# Rating: solves an equation in two unknowns and sees the solutions as lines in a square; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.equations.solutions-that-draw-a-picture
+  title: "The Picture Drawn by sin y = sin x"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving sin x = k and cos x = k"
+  rating: 1720
+  responseSkills: { calculation: 1650, reasoning: 1720 }
+  stem: |
+    Each pair of numbers $(x, y)$, with $0 \le x \le 2\pi$ and $0 \le y \le 2\pi$, is a point in a square. Mark every point of the square for which
+    $$\sin y = \sin x.$$
+    The marked points make a picture of straight lines, with two extra points that aren't on any line.
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of the two extra points.
+      rating: 1690
+      answer: { type: set, element: point, key: ['(0, 2\pi)', '(2\pi, 0)'] }
+    - id: b
+      prompt: |
+        Find the exact total length of the lines.
+      marks: 3
+      rating: 1720
+      answer: { type: numeric, key: '4\sqrt{2}\pi', form: [exact] }
+  solution: |
+    Choose a value of $x$ and solve for $y$. Two angles have the same sine when they are equal or when they add to $\pi$, and a full turn can be added to either one. So
+    $$y = x + 2\pi n \qquad \text{or} \qquad y = \pi - x + 2\pi n,$$
+    where $n$ is an integer. Now keep only the points in the square.
+
+    - $y = x$ is the diagonal from $(0, 0)$ to $(2\pi, 2\pi)$. Its length is $2\sqrt{2}\pi$.
+    - $y = x + 2\pi$ meets the square only at $(0, 2\pi)$, and $y = x - 2\pi$ only at $(2\pi, 0)$.
+    - $y = \pi - x$ goes from $(0, \pi)$ to $(\pi, 0)$. Its length is $\sqrt{2}\pi$.
+    - $y = 3\pi - x$ goes from $(\pi, 2\pi)$ to $(2\pi, \pi)$. Its length is $\sqrt{2}\pi$.
+
+    For other values of $n$ the lines miss the square.
+
+    ```diagram
+    view: [-1, 7.6, -1, 7.4]
+    width: 300
+    axes: { x: x, y: y, ticks: pi }
+    alt: "A square from 0 to 2 pi in both directions. A diagonal goes from the bottom left corner to the top right corner. Two shorter lines cut across it at right angles, and the other two corners are marked with points"
+    points: { O: [0, 0], A: ['2pi', 0], B: ['2pi', '2pi'], C: [0, '2pi'], P: [0, pi], Q: [pi, 0], R: [pi, '2pi'], S: ['2pi', pi] }
+    draw:
+      - { type: polygon, points: [O, A, B, C], color: muted }
+      - { type: segment, from: O, to: B, color: accent }
+      - { type: segment, from: P, to: Q, color: accent }
+      - { type: segment, from: R, to: S, color: accent }
+      - { type: point, at: C, color: accent }
+      - { type: point, at: A, color: accent }
+    ```
+
+    **(a)** The extra points are $(0, 2\pi)$ and $(2\pi, 0)$.
+
+    **(b)** The total length is $2\sqrt{2}\pi + \sqrt{2}\pi + \sqrt{2}\pi = 4\sqrt{2}\pi$.
+  verify: |
+    def answers():
+        # Every line has gradient 1 or -1, so its length is sqrt(2) times the width that it covers.
+        # Count the lines above each small step in x, by counting sign changes of sin y - sin x.
+        steps = 24
+        width = Integer(0)
+        for i in range(steps):
+            x = 2*3.141592653589793*(i + 0.37)/steps
+            s = [float(sin(2*3.141592653589793*j/997)) - float(sin(x)) for j in range(998)]
+            count = sum(1 for u, v in zip(s, s[1:]) if u*v < 0)
+            width += count*2*pi/steps
+        corners = [(a, b) for a in (0, 2*pi) for b in (0, 2*pi) if a != b]
+        assert all(sin(a) == sin(b) for a, b in corners)
+        return {"a": [Tuple(*c) for c in corners], "b": sqrt(2)*width}

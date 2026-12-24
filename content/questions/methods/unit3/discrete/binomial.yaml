@@ -2169,3 +2169,269 @@
     $$L(n) = \frac{1 - H(n)}{2} + H(n) = \frac{1}{2} + \frac{H(n)}{2}.$$
 
     By part (a), $H(n)$ gets smaller as $n$ increases, so $L(n)$ does too. But $H(n)$ is a probability that is never 0, so $L(n)$ is always more than $\dfrac{1}{2}$.
+
+# Rating: gets all from none with one power, then runs it backward; nearest anchor: a three-set count (1420).
+- id: meth.discrete.binomial.every-part-must-work
+  title: "How Reliable Does Every Part Have to Be?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  variants:
+    - { n: 500, p: '0.999', t: '0.95', q: '0.0010', n1: 499, a: '0.606378944861', ar: '0.6064', b: '0.303492965396', br: '0.3035', c: '0.999897418673', cr: '0.999897' }
+    - { n: 200, p: '0.995', t: '0.9', q: '0.0050', n1: 199, a: '0.366957821726', ar: '0.3670', b: '0.368801830881', br: '0.3688', c: '0.999473336158', cr: '0.999473' }
+    - { n: 1000, p: '0.9995', t: '0.9', q: '0.0005', n1: 999, a: '0.60645482284', ar: '0.6065', b: '0.303379100971', br: '0.3034', c: '0.999894645035', cr: '0.999895' }
+    - { n: 300, p: '0.998', t: '0.99', q: '0.0020', n1: 299, a: '0.548482008434', ar: '0.5485', b: '0.329748702465', br: '0.3297', c: '0.999966499442', cr: '0.999966' }
+  stem: |
+    A machine has {{n}} parts, and it works only if every one of them works. Each part works with probability $p$, independently of the others.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $p = {{p}}$. Find the probability that the machine works.
+      rating: 1290
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Suppose that $p = {{p}}$. Find the probability that exactly one part fails.
+      rating: 1340
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        The machine should work with probability ${{t}}$. What must $p$ be, correct to 6 decimal places?
+      rating: 1420
+      answer: { type: numeric, key: '{{c}}', places: 6 }
+  solution: |
+    The {{n}} parts are Bernoulli trials.
+
+    **(a)** Every part must be a success: ${{p}}^{ {{n}} } \approx {{ar}}$.
+
+    **(b)** There are {{n}} choices for the part that fails, and the other {{n1}} parts work:
+    $${{n}} \times {{q}} \times {{p}}^{ {{n1}} } \approx {{br}}.$$
+
+    **(c)** We need $p^{ {{n}} } = {{t}}$, so
+    $$p = {{t}}^{\frac{1}{ {{n}} } } \approx {{cr}}.$$
+
+    With so many parts, each one has to be almost perfect.
+  verify: |
+    def answers(n, p, t, **rest):
+        p, t = Rational(str(p)), Rational(str(t))
+        lo, hi = Float(0, 40), Float(1, 40)
+        for _ in range(110):
+            mid = (lo + hi)/2
+            if mid**n < t:
+                lo = mid
+            else:
+                hi = mid
+        P = lambda k: binomial(n, k)*(1 - p)**k*p**(n - k)
+        return {"a": N(P(0), 20), "b": N(P(1), 20), "c": N(lo, 20)}
+
+# Rating: adds products of two binomial distributions over every equal score; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.discrete.binomial.level-after-three-shots
+  title: "Level After Three Shots Each"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  words: { who: person, other: person }
+  variants:
+    - { p: '0.8', r: '0.6', x0: '0.008', x1: '0.096', x2: '0.384', x3: '0.512', y0: '0.064', y1: '0.288', y2: '0.432', y3: '0.216', a: '0.30464', ar: '0.3046', b: '0.54272', br: '0.5427' }
+    - { p: '0.7', r: '0.5', x0: '0.027', x1: '0.189', x2: '0.441', x3: '0.343', y0: '0.125', y1: '0.375', y2: '0.375', y3: '0.125', a: '0.2825', ar: '0.2825', b: '0.54425', br: '0.5443' }
+    - { p: '0.9', r: '0.7', x0: '0.001', x1: '0.027', x2: '0.243', x3: '0.729', y0: '0.027', y1: '0.189', y2: '0.441', y3: '0.343', a: '0.36234', ar: '0.3623', b: '0.53217', br: '0.5322' }
+    - { p: '0.6', r: '0.4', x0: '0.064', x1: '0.288', x2: '0.432', x3: '0.216', y0: '0.216', y1: '0.432', y2: '0.288', y3: '0.064', a: '0.27648', ar: '0.2765', b: '0.54432', br: '0.5443' }
+  stem: |
+    {{who}} and {{other}} take 3 penalty shots each. {{who}} scores with probability ${{p}}$ on each shot, and {{other}} scores with probability ${{r}}$. All the shots are independent.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that they score the same number of goals.
+      marks: 3
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that {{who}} scores more goals than {{other}}.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    Let $X \sim \text{Bin}(3, {{p}})$ be the number of goals for {{who}}, and $Y \sim \text{Bin}(3, {{r}})$ the number for {{other}}.
+
+    | Goals | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | $X$ | {{x0}} | {{x1}} | {{x2}} | {{x3}} |
+    | $Y$ | {{y0}} | {{y1}} | {{y2}} | {{y3}} |
+
+    **(a)** They are level at 0, 1, 2 or 3 goals. $X$ and $Y$ are independent, so multiply down each column and add the four products:
+    $${{x0}} \times {{y0}} + {{x1}} \times {{y1}} + {{x2}} \times {{y2}} + {{x3}} \times {{y3}} \approx {{ar}}.$$
+
+    **(b)** For each value of $X$, multiply by the probability that $Y$ is smaller:
+    $${{x1}} \times P(Y \le 0) + {{x2}} \times P(Y \le 1) + {{x3}} \times P(Y \le 2) \approx {{br}}.$$
+  verify: |
+    from itertools import product
+    def answers(p, r, **rest):
+        p, r = Rational(str(p)), Rational(str(r))
+        same = more = 0
+        # Go through all 64 results of the six shots.
+        for shots in product([0, 1], repeat=6):
+            w = 1
+            for i, s in enumerate(shots):
+                c = p if i < 3 else r
+                w *= c if s else 1 - c
+            x, y = sum(shots[:3]), sum(shots[3:])
+            same += w*(x == y)
+            more += w*(x > y)
+        return {"a": N(same, 15), "b": N(more, 15)}
+
+# Rating: finds the greatest value of p(1 − p) to bound n, then solves a quadratic; nearest anchor: Specialist questions near 1470.
+- id: meth.discrete.binomial.fewest-trials-for-the-spread
+  title: "The Fewest Trials for a Given Spread"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { s: 3, v: 9, m: 36, n: 100, w: '0.09', p: '0.1', E: 10, u: '0.9' }
+    - { s: 4, v: 16, m: 64, n: 100, w: '0.16', p: '0.2', E: 20, u: '0.8' }
+    - { s: 6, v: 36, m: 144, n: 400, w: '0.09', p: '0.1', E: 40, u: '0.9' }
+    - { s: 2, v: 4, m: 16, n: 25, w: '0.16', p: '0.2', E: 5, u: '0.8' }
+  stem: |
+    A binomial random variable $X$ has a standard deviation of {{s}}.
+  parts:
+    - id: a
+      prompt: |
+        If nothing else is known, what is the smallest possible number of trials?
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        In fact there are {{n}} trials, and success is less likely than failure. Find the mean of $X$.
+      rating: 1440
+      answer: { type: numeric, key: '{{E}}' }
+  solution: |
+    The variance is ${{s}}^2 = {{v}}$, so $np(1 - p) = {{v}}$.
+
+    **(a)** To make $n$ as small as possible, $p(1 - p)$ must be as large as possible. The parabola $y = p(1 - p)$ has its highest point halfway between its zeros, at $p = \dfrac{1}{2}$, where it is $\dfrac{1}{4}$. So
+    $${{v}} = np(1 - p) \le \frac{n}{4}, \qquad n \ge {{m}}.$$
+
+    The value {{m}} is possible, with $p = \dfrac{1}{2}$.
+
+    **(b)** Now $p(1 - p) = \dfrac{ {{v}} }{ {{n}} } = {{w}}$, so
+    $$p^2 - p + {{w}} = 0, \qquad p = {{p}} \text{ or } p = {{u}}.$$
+
+    Success is less likely than failure, so $p = {{p}}$, and the mean is ${{n}} \times {{p}} = {{E}}$.
+  verify: |
+    def answers(s, n, **rest):
+        p = Symbol("p", real=True)
+        k = 1
+        # n trials are possible when n p (1 - p) = s^2 has a real solution.
+        while discriminant(k*p*(1 - p) - s**2, p) < 0:
+            k += 1
+        small = min(solve(n*p*(1 - p) - s**2, p))
+        return {"a": k, "b": n*small}
+
+# Rating: rebuilds a mean from a distribution with its zeros removed; nearest anchor: Specialist questions near 1560.
+- id: meth.discrete.binomial.average-without-the-zeros
+  title: "An Average That Leaves Out the Zeros"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1570, reading: 1540 }
+  variants:
+    - { n: 5, p: '0.2', q: '0.8', m: '1', t: '0.6723', k: '1.487386958591', kr: '1.49' }
+    - { n: 4, p: '0.1', q: '0.9', m: '0.4', t: '0.3439', k: '1.163128816516', kr: '1.16' }
+    - { n: 6, p: '0.1', q: '0.9', m: '0.6', t: '0.4686', k: '1.280521769937', kr: '1.28' }
+    - { n: 3, p: '0.25', q: '0.75', m: '0.75', t: '0.5781', k: '1.297297297297', kr: '1.30' }
+  stem: |
+    Lottery tickets are sold in packets of {{n}}. Each ticket wins with probability ${{p}}$, independently of the others. A website asks buyers how many winning tickets were in their packet. Everybody with at least one winning ticket answers truthfully, but nobody with none answers at all.
+  parts:
+    - id: a
+      prompt: |
+        Find the expected number of winning tickets in a packet, for *all* packets.
+      rating: 1200
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the mean of the numbers that the website should expect, correct to 2 decimal places.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X \sim \text{Bin}({{n}}, {{p}})$ be the number of winning tickets in a packet.
+
+    **(a)** $E(X) = {{n}} \times {{p}} = {{m}}$.
+
+    **(b)** The website sees only the packets with $X \ge 1$. The probability of this is
+    $$P(X \ge 1) = 1 - {{q}}^{ {{n}} } \approx {{t}}.$$
+
+    Imagine a large number $N$ of packets. They contain about ${{m}}N$ winning tickets. The packets with no winner add nothing to this total, so the website hears about *all* of the winning tickets. But the answers come from only about ${{t}}N$ packets. So the mean of the answers is about
+    $$\frac{ {{m}}N}{ {{t}}N} \approx {{kr}}.$$
+
+    The tickets look better than they are, although everyone who answers tells the truth.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        P = lambda x: binomial(n, x)*p**x*(1 - p)**(n - x)
+        seen = sum(P(x) for x in range(1, n + 1))
+        # The mean of the conditional distribution, one value at a time.
+        return {"a": sum(x*P(x) for x in range(n + 1)), "b": N(sum(x*P(x)/seen for x in range(1, n + 1)), 20)}
+
+# Rating: compares the sum for the mean with a sum of probabilities, term by term; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.binomial.mean-limits-the-chance
+  title: "The Mean Puts a Limit on the Chance"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1710 }
+  stem: |
+    Let $X \sim \text{Bin}(n, p)$, where $n \ge 2$ and $0 < p < 1$. You may use $E(X) = np$.
+  parts:
+    - id: a
+      prompt: |
+        By writing $E(X)$ as a sum, prove that $P(X \ge 1) < np$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: sum, description: "Writes E(X) as the sum of x × P(X = x), and P(X ≥ 1) as a sum of P(X = x)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the two sums term by term, using x ≥ 1", points: 1, dimension: reasoning }
+          - { id: strict, description: "Explains why the inequality is strict (e.g. the terms for x ≥ 2 are strictly greater, and there is at least one), and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $k$ be a whole number with $1 \le k \le n$. Prove that $P(X \ge k) < \dfrac{np}{k}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: drop, description: "Leaves out the terms with x < k, which can't make the sum larger", points: 1, dimension: reasoning }
+          - { id: bound, description: "Replaces x by k in the terms that are left, to compare the sum with k × P(X ≥ k)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by k to reach the result, with a reason why the inequality is strict", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Each of the 500 lights in a stadium fails during a game with probability $0.002$, independently of the others. Use part (b) to show that the probability that 10 or more fail is less than $0.1$. Is this limit close to the true probability? Use a calculator to decide.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: use, description: "Uses np = 1 and k = 10 to get a limit of 0.1", points: 1, dimension: reasoning }
+          - { id: judge, description: "Finds the true probability (about 0.0000001) and says that the limit is correct but not close", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The value $x = 0$ adds nothing to the mean, so
+    $$E(X) = 1 \times P(X = 1) + 2 \times P(X = 2) + \cdots + n \times P(X = n).$$
+
+    Also,
+    $$P(X \ge 1) = P(X = 1) + P(X = 2) + \cdots + P(X = n).$$
+
+    Compare the two sums, one term at a time. The first terms are equal. Every later term is greater in the first sum, because it is multiplied by 2 or more, and none of these probabilities is 0. Since $n \ge 2$, there is at least one later term. So $P(X \ge 1) < E(X) = np$.
+
+    **(b)** All the terms of $E(X)$ are at least 0. Keep only those with $x \ge k$. In each of these, $x$ is at least $k$:
+    $$E(X) \ge k \times P(X = k) + (k + 1) \times P(X = k + 1) + \cdots + n \times P(X = n) \ge k \times P(X \ge k).$$
+
+    At least one of these two steps makes the sum strictly smaller. If $k \ge 2$, the first step leaves out $1 \times P(X = 1)$, which is positive. If $k = 1$, part (a) shows that the second step does. So $np > k \times P(X \ge k)$, and
+    $$P(X \ge k) < \frac{np}{k}.$$
+
+    **(c)** Here $np = 500 \times 0.002 = 1$. With $k = 10$, $P(X \ge 10) < \dfrac{1}{10} = 0.1$.
+
+    The binomial CDF gives $P(X \ge 10) \approx 0.0000001$. So the limit is true, but it is far from the real probability. That is the price of using only the mean.

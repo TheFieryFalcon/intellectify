@@ -1065,3 +1065,274 @@
     $$x > 1.96^2(1 - \hat{p}) = 3.8416(1 - \hat{p}).$$
 
     Now $1 - \hat{p} < 1$, so the right side is less than $3.8416$. If $x \ge 4$, the condition is true, whatever $n$ is. So the lower end is positive.
+
+# Rating: two margins from one report, then reads what the wider one allows; nearest anchor: a three-set count (1420).
+- id: meth.proportions.margin-of-error.small-group-in-a-large-survey
+  title: "A Small Group Inside a Large Survey"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { n: 1000, P: 62, m: 80, Q: 55, p: '0.62', pc: '0.38', q: '0.55', qc: '0.45', e: '0.03008401067271', er: '0.0301', f: '0.10901611452681', fr: '0.1090', lo: '0.4410' }
+    - { n: 1200, P: 65, m: 100, Q: 57, p: '0.65', pc: '0.35', q: '0.57', qc: '0.43', e: '0.02698659978749', er: '0.0270', f: '0.09703306431068', fr: '0.0970', lo: '0.4730' }
+    - { n: 1500, P: 58, m: 150, Q: 54, p: '0.58', pc: '0.42', q: '0.54', qc: '0.46', e: '0.02497704771347', er: '0.0250', f: '0.07975873498915', fr: '0.0798', lo: '0.4602' }
+    - { n: 900, P: 60, m: 75, Q: 56, p: '0.60', pc: '0.40', q: '0.56', qc: '0.44', e: '0.03200607784237', er: '0.0320', f: '0.11234087729875', fr: '0.1123', lo: '0.4477' }
+  stem: |
+    A newspaper asks a random sample of {{n}} adults about a plan to build a stadium. {{P}}% of them agree with it. Of the {{n}} adults, {{m}} are under 25, and {{Q}}% of *these* agree. Use the 95% confidence level.
+  parts:
+    - id: a
+      prompt: |
+        Find the margin of error for the proportion of all adults who agree.
+      rating: 1330
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the margin of error for the proportion of adults under 25 who agree.
+      rating: 1400
+      answer: { type: numeric, key: '{{f}}', rounding: probability }
+    - id: c
+      prompt: |
+        The newspaper writes, "Our survey of {{n}} people shows that most adults under 25 agree." Use part (b) to explain why it shouldn't say this.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: interval, description: "Shows that the confidence interval for adults under 25 goes below 0.5 (e.g. subtracts the margin of error in part (b) from the sample proportion for this group)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the true proportion could be a half or less, and that the large sample doesn't help because only the adults under 25 in it count for this claim", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The margin of error is
+    $$1.96\sqrt{\frac{ {{p}} \times {{pc}} }{ {{n}} }} \approx {{er}}.$$
+
+    **(b)** Only the {{m}} adults under 25 tell us about this group, so $n = {{m}}$:
+    $$1.96\sqrt{\frac{ {{q}} \times {{qc}} }{ {{m}} }} \approx {{fr}}.$$
+
+    **(c)** The lower end of the 95% confidence interval for adults under 25 is ${{q}} - {{fr}} = {{lo}}$, which is below $0.5$. So it is quite possible that no more than half of them agree. The survey is large, but the part of it that this claim is about is small.
+  verify: |
+    def answers(n, m, P, Q, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        E = lambda p, k: N(z*sqrt(p*(1 - p)/k), 20)
+        p, q = Rational(P, 100), Rational(Q, 100)
+        assert (p*n).is_integer and (q*m).is_integer
+        assert q - E(q, m) < Rational(1, 2) < q
+        return {"a": E(p, n), "b": E(q, m)}
+
+# Rating: turns "one miss in 1000" into a level, then compares the two ways of asking for more; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.proportions.margin-of-error.certainty-is-cheap
+  title: "Is Certainty Cheaper Than Precision?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1420 }
+  variants:
+    - { P: 3, E: '0.03', F: '0.003', G: '0.3', x: '751.7', a: 752, y: '3008.5', b: 3009, w: '75167.4', c: 75168 }
+    - { P: 4, E: '0.04', F: '0.004', G: '0.4', x: '422.8', a: 423, y: '1692.3', b: 1693, w: '42281.6', c: 42282 }
+    - { P: 5, E: '0.05', F: '0.005', G: '0.5', x: '270.6', a: 271, y: '1083.1', b: 1084, w: '27060.3', c: 27061 }
+  stem: |
+    A company plans a survey with a margin of error of at most {{P}}%, *whatever* the sample proportion turns out to be. Use $z = 1.645$ for a 90% confidence level and $z = 3.291$ for a 99.9% level.
+  parts:
+    - id: a
+      prompt: |
+        In the long run, the interval may miss the true proportion in 1 survey out of 10. How many people must be asked, at least?
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        The company now wants the interval to miss the true proportion in only 1 survey out of 1000, with the same margin of error. How many people must be asked, at least?
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Instead, it keeps the level in part (a), but wants a margin of error of at most {{G}}%. How many people must be asked, at least?
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The margin of error is largest when $\hat{p} = 0.5$, so use this value to be safe. We need
+    $$z\sqrt{\frac{0.25}{n} } \le E, \qquad n \ge \frac{0.25z^2}{E^2}.$$
+
+    **(a)** Missing in 1 survey out of 10 is a 90% confidence level:
+    $$n \ge \frac{0.25 \times 1.645^2}{ {{E}}^2} \approx {{x}}, \qquad \text{so } n = {{a}}.$$
+
+    **(b)** Missing in 1 survey out of 1000 is a 99.9% confidence level:
+    $$n \ge \frac{0.25 \times 3.291^2}{ {{E}}^2} \approx {{y}}, \qquad \text{so } n = {{b}}.$$
+
+    **(c)** The margin of error is now ${{F}}$:
+    $$n \ge \frac{0.25 \times 1.645^2}{ {{F}}^2} \approx {{w}}, \qquad \text{so } n = {{c}}.$$
+
+    Missing 100 times less often takes only about 4 times as many people. A margin of error 10 times as small takes 100 times as many.
+  verify: |
+    def answers(P, **rest):
+        def least(z, E):
+            n = 1
+            step = 65536
+            while step:
+                # The largest n that is still too small, by halving steps.
+                while z**2*Rational(1, 4)/(n + step) > E**2:
+                    n += step
+                step //= 2
+            return n + 1
+        z, y, E = Rational("1.645"), Rational("3.291"), Rational(P, 100)
+        return {"a": least(z, E), "b": least(y, E), "c": least(z, E/10)}
+
+# Rating: turns a rounded value into a range, then solves two inequalities that swap the ends; nearest anchor: Specialist questions near 1550.
+- id: meth.proportions.margin-of-error.what-the-rounding-hides
+  title: "The Sample Size Behind a Rounded Margin"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { c: 95, z: '1.96', E: '0.02', lo: '0.015', hi: '0.025', x: '1536.6', a: 1537, y: '4268.4', b: 4268 }
+    - { c: 95, z: '1.96', E: '0.05', lo: '0.045', hi: '0.055', x: '317.5', a: 318, y: '474.3', b: 474 }
+    - { c: 98, z: '2.326', E: '0.03', lo: '0.025', hi: '0.035', x: '1104.1', a: 1105, y: '2164.1', b: 2164 }
+    - { c: 90, z: '1.645', E: '0.03', lo: '0.025', hi: '0.035', x: '552.2', a: 553, y: '1082.4', b: 1082 }
+  stem: |
+    A report says that about half of the people in a random sample said yes, "with a margin of error of ${{E}}$ at the {{c}}% confidence level". It doesn't say how many people were asked. The margin of error was rounded to 2 decimal places. Use $\hat{p} = 0.5$.
+  parts:
+    - id: a
+      prompt: |
+        What is the smallest number of people who could have been asked?
+      rating: 1550
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        What is the largest number of people who could have been asked?
+      rating: 1550
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    A number that rounds to ${{E}}$ is at least ${{lo}}$ and less than ${{hi}}$. So the exact margin of error satisfies
+    $${{lo}} \le {{z}}\sqrt{\frac{0.25}{n} } < {{hi}}.$$
+
+    The margin gets smaller as $n$ gets larger. So the *largest* margin gives the smallest sample.
+
+    **(a)** Solve the inequality on the right:
+    $$n > \frac{ {{z}}^2 \times 0.25}{ {{hi}}^2} \approx {{x}}, \qquad \text{so } n \ge {{a}}.$$
+
+    **(b)** Solve the inequality on the left:
+    $$n \le \frac{ {{z}}^2 \times 0.25}{ {{lo}}^2} \approx {{y}}, \qquad \text{so } n \le {{b}}.$$
+
+    The report could be about any sample from {{a}} to {{b}} people. One rounded number hides a lot.
+  verify: |
+    def answers(c, E, **rest):
+        z = N(sqrt(2)*erfinv(Rational(c, 100)), 30)
+        lo, hi = Rational(str(E)) - Rational(5, 1000), Rational(str(E)) + Rational(5, 1000)
+        fits = [n for n in range(200, 5000) if lo <= z/(2*sqrt(Float(n, 30))) < hi]
+        return {"a": fits[0], "b": fits[-1]}
+
+# Rating: carries the margin through the change from "yes" answers to true cases, then finds an equal direct survey; nearest anchor: Specialist questions near 1580.
+- id: meth.proportions.margin-of-error.price-of-privacy
+  title: "How Much Does Privacy Cost a Survey?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { n: 600, Y: 360, r: '0.6', s: '0.4', p: '0.2', q: '0.8', g: '0.0392', e: '0.0783985593816', er: '0.0784', k: 100 }
+    - { n: 700, Y: 490, r: '0.7', s: '0.3', p: '0.4', q: '0.6', g: '0.0339', e: '0.06789514404457', er: '0.0679', k: 200 }
+    - { n: 1300, Y: 845, r: '0.65', s: '0.35', p: '0.3', q: '0.7', g: '0.0259', e: '0.05185577281736', er: '0.0519', k: 300 }
+    - { n: 1100, Y: 605, r: '0.55', s: '0.45', p: '0.1', q: '0.9', g: '0.0294', e: '0.0587989195362', er: '0.0588', k: 100 }
+  stem: |
+    A survey asks people whether they have ever shoplifted. To keep the answers private, each person first tosses a fair coin and doesn't show the result. After heads, the person tells the truth. After tails, the person says "yes", whatever the truth is. So if a proportion $p$ of all people have shoplifted, the proportion who say "yes" is
+    $$r = \frac{1}{2} + \frac{p}{2}.$$
+    Of a random sample of {{n}} people, {{Y}} say "yes".
+  parts:
+    - id: a
+      prompt: |
+        Estimate $p$.
+      rating: 1430
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find the margin of error for this estimate of $p$ at the 95% confidence level.
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: c
+      prompt: |
+        Suppose that everybody could be asked directly, and that they all told the truth. How many people would give the same margin of error? Use your estimate of $p$.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The sample proportion of "yes" answers is $\hat{r} = \dfrac{ {{Y}} }{ {{n}} } = {{r}}$. Make $p$ the subject: $p = 2r - 1$. So the estimate is $2 \times {{r}} - 1 = {{p}}$.
+
+    **(b)** The margin of error for $r$ is
+    $$1.96\sqrt{\frac{ {{r}} \times {{s}} }{ {{n}} }} \approx {{g}}.$$
+
+    Since $p = 2r - 1$, an error in $r$ becomes an error twice as large in $p$. So the margin for $p$ is about $2 \times {{g}} \approx {{er}}$, keeping all the decimal places.
+
+    **(c)** If $m$ people answer directly, the margin is $1.96\sqrt{\dfrac{ {{p}} \times {{q}} }{m} }$. Set the two margins equal and divide by $1.96$:
+    $$\sqrt{\frac{ {{p}} \times {{q}} }{m} } = 2\sqrt{\frac{ {{r}} \times {{s}} }{ {{n}} }}.$$
+
+    Square both sides:
+    $$m = \frac{ {{n}} \times {{p}} \times {{q}} }{4 \times {{r}} \times {{s}} } = {{k}}.$$
+
+    So {{n}} private answers tell us only as much as {{k}} direct ones. But people are more likely to be honest.
+  verify: |
+    def answers(n, Y, **rest):
+        r = Rational(Y, n)
+        p = solve(Rational(1, 2) + Symbol("p")/2 - r, Symbol("p"))[0]
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        # The ends of the interval for r become the ends of an interval for p.
+        half = z*sqrt(r*(1 - r)/n)
+        ends = [2*(r + half) - 1, 2*(r - half) - 1]
+        E = N((ends[0] - ends[1])/2, 25)
+        m = nsimplify(N(z**2*p*(1 - p), 25)/E**2, rational=True, tolerance=Float(10)**-15)
+        return {"a": p, "b": E, "c": m}
+
+# Rating: minimizes a sum of two fractions that share a fixed total; the formula is given, so it is an applied optimization; nearest anchor: Specialist questions near 1640.
+- id: meth.proportions.margin-of-error.where-to-ask
+  title: "Where Should the Interviews Be Done?"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Choosing a sample size"
+  rating: 1640
+  requiresCalculator: true
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1640 }
+  variants:
+    - { T: 800, p: '0.5', q: '0.1', A: '0.25', B: '0.09', a: '0.5', b: '0.3', x: 500, y: 300, e: '0.02771858582251', er: '0.0277' }
+    - { T: 900, p: '0.5', q: '0.2', A: '0.25', B: '0.16', a: '0.5', b: '0.4', x: 500, y: 400, e: '0.0294', er: '0.0294' }
+    - { T: 800, p: '0.1', q: '0.5', A: '0.09', B: '0.25', a: '0.3', b: '0.5', x: 300, y: 500, e: '0.02771858582251', er: '0.0277' }
+  stem: |
+    Half of the adults in a region live in a city, and half live in the country. A survey can ask {{T}} people in all: a random sample of $x$ people from the city, and a random sample of the other ${{T}} - x$ from the country. The proportion for the whole region is estimated by the average of the two sample proportions. At the 95% confidence level, the margin of error of this estimate is
+    $$E = \frac{1.96}{2}\sqrt{\frac{p_1(1 - p_1)}{x} + \frac{p_2(1 - p_2)}{ {{T}} - x} },$$
+    where $p_1$ is the proportion in the city and $p_2$ is the proportion in the country. An earlier survey suggests that $p_1 = {{p}}$ and $p_2 = {{q}}$.
+  parts:
+    - id: a
+      prompt: |
+        How many people should be asked in the city, to make $E$ as small as possible?
+      marks: 4
+      rating: 1640
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        Find this smallest value of $E$.
+      rating: 1500
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+  solution: |
+    **(a)** $E$ is smallest when the expression under the root is smallest. With the given proportions it is
+    $$V = \frac{ {{A}} }{x} + \frac{ {{B}} }{ {{T}} - x}, \qquad 0 < x < {{T}}.$$
+
+    Differentiate, using the chain rule for the second fraction:
+    $$\frac{dV}{dx} = -\frac{ {{A}} }{x^2} + \frac{ {{B}} }{({{T}} - x)^2}.$$
+
+    At a stationary point, $\dfrac{ {{B}} }{({{T}} - x)^2} = \dfrac{ {{A}} }{x^2}$. Both $x$ and ${{T}} - x$ are positive, so take square roots:
+    $$\frac{ {{b}} }{ {{T}} - x} = \frac{ {{a}} }{x}, \qquad {{b}}x = {{a}}({{T}} - x), \qquad x = {{x}}.$$
+
+    It gives the least value, because
+    $$\frac{d^2V}{dx^2} = \frac{2 \times {{A}} }{x^3} + \frac{2 \times {{B}} }{({{T}} - x)^3} > 0$$
+    for every $x$ with $0 < x < {{T}}$. So {{x}} people should be asked in the city, and {{y}} in the country.
+
+    **(b)**
+    $$E = 0.98\sqrt{\frac{ {{A}} }{ {{x}} } + \frac{ {{B}} }{ {{y}} } } \approx {{er}}.$$
+
+    More people are asked in the place where opinions are more evenly divided, because there the sample proportion varies more.
+  verify: |
+    def answers(T, p, q, **rest):
+        p, q = Rational(str(p)), Rational(str(q))
+        V = lambda x: p*(1 - p)/x + q*(1 - q)/(T - x)
+        best = min(range(1, T), key=V)
+        return {"a": best, "b": N(Rational(98, 100)*sqrt(V(Integer(best))), 20)}

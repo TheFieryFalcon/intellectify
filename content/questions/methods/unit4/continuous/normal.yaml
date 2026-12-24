@@ -678,3 +678,263 @@
     **(b)** Let $b$ increase without limit. The integral of $\phi$ approaches the total area under the curve, which is 1. By the second fact, $2b\,\phi(b)$ approaches 0. So $E(Z^2) = 1 - 0 = 1$.
 
     The curve is symmetrical about 0, so the mean of $Z$ is 0. So $\text{Var}(Z) = E(Z^2) - 0^2 = 1$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: adds standard scores from two tests and turns a gap back into points; nearest anchor: a three-set count (1420).
+- id: meth.continuous.normal.two-ways-to-rank
+  title: "Two Ways to Rank the Same Students"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1370 }
+  words: { who: person, other: person }
+  variants:
+    - { m: 70, s: 10, n: 60, t: 5, a: 90, b: 60, c: 76, d: 70, R: 150, Q: 146, z1: '2', z2: '0', z3: '0.6', z4: '2', A: '2', B: '2.6', g: '0.6', k: 3 }
+    - { m: 50, s: 20, n: 65, t: 4, a: 90, b: 67, c: 60, d: 75, R: 157, Q: 135, z1: '2', z2: '0.5', z3: '0.5', z4: '2.5', A: '2.5', B: '3', g: '0.5', k: 2 }
+    - { m: 64, s: 16, n: 72, t: 8, a: 96, b: 72, c: 72, d: 88, R: 168, Q: 160, z1: '2', z2: '0', z3: '0.5', z4: '2', A: '2', B: '2.5', g: '0.5', k: 4 }
+  stem: |
+    A school ranks its students by two tests. The scores on test 1 have mean {{m}} and standard deviation {{s}}. The scores on test 2 have mean {{n}} and standard deviation {{t}}.
+
+    | | Test 1 | Test 2 |
+    |---|---|---|
+    | {{who}} | {{a}} | {{b}} |
+    | {{other}} | {{c}} | {{d}} |
+
+    By total score, {{who}} is ahead of {{other}}, {{R}} to {{Q}}. The school decides to add the two *standard scores* instead.
+  parts:
+    - id: a
+      prompt: |
+        Find the total of the two standard scores for {{who}}.
+      rating: 1300
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Find the total of the two standard scores for {{other}}.
+      rating: 1300
+      answer: { type: numeric, key: '{{B}}' }
+    - id: c
+      prompt: |
+        How many more points on test 2 would {{who}} have needed to draw level with {{other}} in the new ranking?
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The standard scores for {{who}} are $\dfrac{ {{a}} - {{m}} }{ {{s}} } = {{z1}}$ and $\dfrac{ {{b}} - {{n}} }{ {{t}} } = {{z2}}$. Their total is ${{A}}$.
+
+    **(b)** For {{other}}, they are $\dfrac{ {{c}} - {{m}} }{ {{s}} } = {{z3}}$ and $\dfrac{ {{d}} - {{n}} }{ {{t}} } = {{z4}}$. Their total is ${{B}}$, so {{other}} is now ahead.
+
+    **(c)** The gap is ${{B}} - {{A}} = {{g}}$. On test 2, one standard deviation is {{t}} points, so a standard score rises by ${{g}}$ with ${{g}} \times {{t}} = {{k}}$ more points.
+
+    A point is worth more on test 2, because its scores are closer together.
+  verify: |
+    def answers(m, s, n, t, a, b, c, d, **rest):
+        first = Rational(a - m, s) + Rational(b - n, t)
+        second = Rational(c - m, s) + Rational(d - n, t)
+        x = Symbol("x")
+        more = solve(Rational(a - m, s) + (b + x - n)/t - second, x)[0]
+        assert a + b > c + d and second > first
+        return {"a": first, "b": second, "c": more}
+
+# Rating: turns percentages into distances from the mean, and compares the gaps; nearest anchor: a three-set count (1420).
+- id: meth.continuous.normal.five-percentiles
+  title: "Which Percentiles Could Be Normal?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "When a normal model fits"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420 }
+  stem: |
+    The table gives five percentiles of four large sets of data. For example, 16% of the values in set $P$ are below 24.
+
+    | Percentile | 2.5th | 16th | 50th | 84th | 97.5th |
+    |---|---|---|---|---|---|
+    | Set $P$ | 10 | 24 | 30 | 36 | 50 |
+    | Set $Q$ | 10 | 13 | 20 | 33 | 50 |
+    | Set $R$ | 10 | 20 | 30 | 40 | 50 |
+    | Set $S$ | 10 | 27 | 40 | 47 | 50 |
+
+    Use the 68–95–99.7 rule.
+  parts:
+    - id: a
+      prompt: |
+        Only one of the sets could be modeled well by a normal distribution. Which one?
+      marks: 1
+      rating: 1420
+      options:
+        - { id: p, text: "Set $P$" }
+        - { id: q, text: "Set $Q$" }
+        - { id: r, text: "Set $R$" }
+        - { id: s, text: "Set $S$" }
+      answer: { type: mcq, key: r }
+    - id: b
+      prompt: |
+        Find the standard deviation of the normal distribution for that set.
+      rating: 1350
+      answer: { type: numeric, key: '10' }
+    - id: c
+      prompt: |
+        Estimate the percentage of the values in that set that are between 20 and 50. (Leave out the % sign.)
+      rating: 1400
+      answer: { type: numeric, key: '81.5' }
+  solution: |
+    **(a)** For a normal distribution, about 68% of the values are within 1 standard deviation of the mean. That leaves 32%, or 16% on each side. So the 16th percentile is about 1 standard deviation below the mean, and the 84th is about 1 above it. In the same way, 95% leaves 2.5% on each side, so the 2.5th and 97.5th percentiles are about 2 standard deviations from the mean.
+
+    So the five percentiles should be about $\mu - 2\sigma$, $\mu - \sigma$, $\mu$, $\mu + \sigma$ and $\mu + 2\sigma$, which are equally spaced. Only set $R$ is like this.
+
+    Set $P$ is symmetrical, but too many of its values are close to the middle compared with its tails. Sets $Q$ and $S$ aren't symmetrical.
+
+    **(b)** The gaps are all 10, so $\sigma = 10$.
+
+    **(c)** 20 is the 16th percentile and 50 is the 97.5th. So $97.5\% - 16\% = 81.5\%$ of the values are between them.
+  verify: |
+    def answers():
+        rows = {"p": [10, 24, 30, 36, 50], "q": [10, 13, 20, 33, 50], "r": [10, 20, 30, 40, 50], "s": [10, 27, 40, 47, 50]}
+        fits = [k for k, v in rows.items() if len({v[i + 1] - v[i] for i in range(4)}) == 1]
+        assert len(fits) == 1
+        v = rows[fits[0]]
+        percent = dict(zip(v, [Rational(5, 2), 16, 50, 84, Rational(195, 2)]))
+        return {"a": fits[0], "b": v[3] - v[2], "c": percent[50] - percent[20]}
+
+# Rating: turns inequalities for a square and a cube into inequalities for Z, one of them in two pieces; nearest anchor: a three-set count (1420).
+- id: meth.continuous.normal.square-and-cube-of-z
+  title: "The Square and the Cube of a Normal Value"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1450
+  responseSkills: { calculation: 1390, reasoning: 1450 }
+  variants:
+    - { p: '0.9', q: '0.1', d: '0.2', h: '0.4', k: '0.8' }
+    - { p: '0.8', q: '0.2', d: '0.4', h: '0.3', k: '0.6' }
+    - { p: '0.95', q: '0.05', d: '0.1', h: '0.45', k: '0.9' }
+    - { p: '0.7', q: '0.3', d: '0.6', h: '0.2', k: '0.4' }
+  stem: |
+    $Z$ has the standard normal distribution, and $P(Z < a) = {{p}}$ for a certain number $a > 0$.
+  parts:
+    - id: a
+      prompt: $P(Z^3 > a^3) =$
+      rating: 1400
+      answer: { type: numeric, key: '{{q}}' }
+    - id: b
+      prompt: $P(Z^2 > a^2) =$
+      rating: 1430
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: $P(Z^2 < a^2 \mid Z > 0) =$
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** A larger number always has a larger cube, so $Z^3 > a^3$ means exactly $Z > a$. The probability is $1 - {{p}} = {{q}}$.
+
+    **(b)** A square is large on *both* sides of 0. So $Z^2 > a^2$ means $Z > a$ or $Z < -a$. By symmetry, each has probability ${{q}}$, and the total is ${{d}}$.
+
+    **(c)** Given that $Z > 0$, $Z^2 < a^2$ means $0 < Z < a$. So
+    $$\frac{P(0 < Z < a)}{P(Z > 0)} = \frac{ {{p}} - 0.5}{0.5} = \frac{ {{h}} }{0.5} = {{k}}.$$
+  verify: |
+    def answers(p, **rest):
+        p = Rational(str(p))
+        # Any density that is symmetrical about 0 gives the same answers, so use a flat one on [-1, 1].
+        a = 2*p - 1
+        length = lambda s: s.measure/2
+        z = Symbol("z", real=True)
+        all_ = Interval(-1, 1)
+        cube = Intersection(all_, solveset(z**3 > a**3, z, S.Reals))
+        square = Intersection(all_, solveset(z**2 > a**2, z, S.Reals))
+        inside = Intersection(Interval(0, 1), solveset(z**2 < a**2, z, S.Reals))
+        return {"a": length(cube), "b": length(square), "c": length(inside)/length(Interval(0, 1))}
+
+# Rating: proves a standard fact by differentiating a function of a linear function and comparing areas; nearest anchor: Specialist questions near 1600.
+- id: meth.continuous.normal.why-standard-scores-work
+  title: "Why One Normal Curve Is Enough"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1600
+  responseSkills: { proof: 1600, reasoning: 1590 }
+  stem: |
+    Before calculators, people found every normal probability from one table, for the standard normal distribution $Z$. This question shows why that works. The density function of $Z$, and the density function of $X \sim N(\mu, \sigma^2)$, are
+    $$\phi(z) = \frac{1}{\sqrt{2\pi} }\,e^{-\frac{z^2}{2} } \qquad \text{and} \qquad f(x) = \frac{1}{\sigma\sqrt{2\pi} }\,e^{-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2}.$$
+    Let $\Phi(z) = P(Z < z)$. You may use the fact that $\Phi'(z) = \phi(z)$ for every $z$.
+  parts:
+    - id: a
+      prompt: |
+        Let $G(x) = \Phi\left(\dfrac{x - \mu}{\sigma}\right)$. Show that $G'(x) = f(x)$.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates G with the chain rule, with the factor 1/σ from the inside", points: 1, dimension: reasoning }
+          - { id: match, description: "Writes φ((x − μ)/σ) out in full and matches the result with f(x)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Deduce that for any two numbers $a < b$,
+        $$P(a < X < b) = P\left(\frac{a - \mu}{\sigma} < Z < \frac{b - \mu}{\sigma}\right).$$
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: integral, description: "Writes P(a < X < b) as the integral of f from a to b", points: 1, dimension: reasoning }
+          - { id: evaluate, description: "Uses part (a) to evaluate the integral as G(b) − G(a)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Writes the result with Φ and recognizes it as the probability for Z", points: 1, dimension: proof }
+  solution: |
+    **(a)** The inside function is $\dfrac{x - \mu}{\sigma}$, and its derivative is $\dfrac{1}{\sigma}$. By the chain rule,
+    $$G'(x) = \Phi'\left(\frac{x - \mu}{\sigma}\right) \times \frac{1}{\sigma} = \frac{1}{\sigma}\,\phi\left(\frac{x - \mu}{\sigma}\right) = \frac{1}{\sigma} \times \frac{1}{\sqrt{2\pi} }\,e^{-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2} = f(x).$$
+
+    **(b)** A probability for $X$ is an area under its density function. By part (a), $G$ is an antiderivative of $f$. So
+    $$P(a < X < b) = \int_a^b f(x)\,dx = G(b) - G(a) = \Phi\left(\frac{b - \mu}{\sigma}\right) - \Phi\left(\frac{a - \mu}{\sigma}\right).$$
+
+    The right side is the probability that $Z$ is less than $\dfrac{b - \mu}{\sigma}$, minus the probability that it is less than $\dfrac{a - \mu}{\sigma}$. This is $P\left(\dfrac{a - \mu}{\sigma} < Z < \dfrac{b - \mu}{\sigma}\right)$.
+
+    So only the standard scores matter, and one table is enough for every mean and standard deviation.
+
+# Rating: bounds the other deviations with the given fact, using that all the deviations add to 0; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.normal.how-unusual-can-one-be
+  title: "How Far From the Mean Can One Person Be?"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1710
+  responseSkills: { proof: 1700, reasoning: 1700, calculation: 1660 }
+  stem: |
+    For a group of $n$ scores with mean $m$, the *deviation* of a score is the score minus $m$. The deviations always add to 0. The variance of the group is the mean of the squares of the $n$ deviations, and the standard deviation $s$ is its square root. So the standard score of each person is their deviation divided by $s$.
+
+    You may use this fact: if $k$ numbers add to $T$, their squares add to at least $\dfrac{T^2}{k}$, and to exactly this when the $k$ numbers are all equal.
+  parts:
+    - id: a
+      prompt: |
+        Five students take a test, and their scores aren't all equal. Prove that nobody's standard score can be greater than 2.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: rest, description: "Shows that if one deviation is d, the other four add to −d", points: 1, dimension: reasoning }
+          - { id: fact, description: "Uses the fact to show that the squares of the other four add to at least d²/4", points: 1, dimension: reasoning }
+          - { id: variance, description: "Shows that the variance is at least (d² + d²/4)/5 = d²/4", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that s is at least d/2 for positive d, so d/s is at most 2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        What is the greatest possible standard score in a group of $n$ people? Give your answer in terms of $n$.
+      marks: 2
+      rating: 1710
+      answer: { type: expression, key: '\sqrt{n - 1}', vars: { n: { domain: [2, 50] } } }
+  solution: |
+    **(a)** Let one student have a deviation of $d$. If $d \le 0$, the standard score isn't positive, so suppose that $d > 0$. The five deviations add to 0, so the other four add to $-d$. By the fact, with $k = 4$ and $T = -d$, the squares of these four add to at least $\dfrac{d^2}{4}$. So
+    $$s^2 \ge \frac{1}{5}\left(d^2 + \frac{d^2}{4}\right) = \frac{1}{5} \times \frac{5d^2}{4} = \frac{d^2}{4}.$$
+
+    Both $s$ and $d$ are positive, so $s \ge \dfrac{d}{2}$. The standard score is $\dfrac{d}{s} \le 2$.
+
+    **(b)** Do the same with $n$ people. The other $n - 1$ deviations add to $-d$, so
+    $$s^2 \ge \frac{1}{n}\left(d^2 + \frac{d^2}{n - 1}\right) = \frac{1}{n} \times \frac{nd^2}{n - 1} = \frac{d^2}{n - 1}.$$
+
+    So $\dfrac{d}{s} \le \sqrt{n - 1}$. The two sides are equal when the other $n - 1$ people all have the same score, so this value can be reached. The greatest possible standard score is $\sqrt{n - 1}$.
+
+    A normal model gives a small probability to standard scores as large as you like. In a real group of $n$ people, they can't go beyond $\sqrt{n - 1}$.
+  verify: |
+    def answers():
+        n = Symbol("n", positive=True)
+        # The extreme case: n - 1 equal scores of 0 and one score of 1.
+        m = 1/n
+        var = ((1 - m)**2 + (n - 1)*m**2)/n
+        z = simplify((1 - m)/sqrt(simplify(var)))
+        for k in range(2, 9):
+            group = [0]*(k - 1) + [1]
+            mean = Rational(1, k)
+            s = sqrt(sum((g - mean)**2 for g in group)/k)
+            assert simplify((1 - mean)/s - sqrt(k - 1)) == 0
+            assert abs(N(z.subs(n, k) - sqrt(k - 1))) < 1e-12
+        return {"b": sqrt(n - 1)}

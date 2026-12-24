@@ -1943,3 +1943,272 @@
     $$P(Z > c + 1) < e^{-c - \frac{1}{2}} \times P(Z > c).$$
 
     **(c)** The proportion of the values above 2 that are also above 3 is $\dfrac{P(Z > 3)}{P(Z > 2)}$. By part (b) with $c = 2$, this is less than $e^{-2.5} \approx 0.082$, which is less than 10%.
+
+# Rating: turns "expected to be one person" into a tail area, twice; nearest anchor: a three-set count (1420).
+- id: meth.continuous.normal-probabilities.tallest-in-town
+  title: "The Tallest Person in a Town and in a City"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reading: 1440, reasoning: 1450 }
+  variants:
+    - { m: 170, s: '8', a: '194.721858449', ar: '194.72', br: '208.03', d: '13.305536021', dr: '13.31' }
+    - { m: 175, s: '7', a: '196.631626143', ar: '196.63', br: '208.27', d: '11.642344019', dr: '11.64' }
+    - { m: 168, s: '9', a: '195.812090756', ar: '195.81', br: '210.78', d: '14.968728024', dr: '14.97' }
+    - { m: 172, s: '7.5', a: '195.176742296', ar: '195.18', br: '207.65', d: '12.47394002', dr: '12.47' }
+  stem: |
+    The heights of the adults in a country are normally distributed with mean {{m}} cm and standard deviation ${{s}}$ cm. One way to estimate the height of the tallest of $n$ adults is to find the height that you would expect exactly *one* of them to be above.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the height of the tallest adult in a town of 1000 adults, in centimeters.
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        A city has 1000 times as many adults as the town. How many centimeters taller than your answer to part (a) would you expect its tallest adult to be?
+      rating: 1460
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    Let $X \sim N({{m}}, {{s}}^2)$ be the height of an adult.
+
+    **(a)** Expecting one person out of 1000 to be taller than $h$ means that
+    $$1000 \times P(X > h) = 1, \qquad P(X > h) = 0.001.$$
+
+    So the area to the left of $h$ is $0.999$, and the inverse normal command gives $h \approx {{ar}}$.
+
+    **(b)** The city has $1\,000\,000$ adults, so now $P(X > h) = 0.000001$ and $h \approx {{br}}$. Keep all the decimal places. The difference is about ${{dr}}$ cm.
+
+    A thousand times as many people make the tallest only a little taller, because the curve falls away so quickly.
+  verify: |
+    def answers(m, s, **rest):
+        def height(n):
+            lo, hi = Float(0, 40), Float(12, 40)
+            for _ in range(110):
+                mid = (lo + hi)/2
+                if n*erfc(mid/sqrt(Integer(2))).evalf(40)/2 > 1:
+                    lo = mid
+                else:
+                    hi = mid
+            return m + Rational(str(s))*lo
+        return {"a": N(height(1000), 20), "b": N(height(1000000) - height(1000), 20)}
+
+# Rating: a two-stage probability with a normal area at each stage, then a condition run backward; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.second-try-after-training
+  title: "A Second Try After Some Training"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1440 }
+  variants:
+    - { c: 60, m: 55, s: 10, n: 64, t: 8, x: '0.3085', y: '0.6915', a: '0.786657874077', ar: '0.7867', f: '0.4781', b: '0.607786880557', br: '0.6078' }
+    - { c: 50, m: 53, s: 12, n: 58, t: 10, x: '0.5987', y: '0.7881', a: '0.914983768679', ar: '0.9150', f: '0.3163', b: '0.34566453944', br: '0.3457' }
+    - { c: 70, m: 62, s: 9, n: 71, t: 7, x: '0.1870', y: '0.5568', a: '0.639691093883', ar: '0.6397', f: '0.4527', b: '0.707622318751', br: '0.7076' }
+    - { c: 80, m: 75, s: 15, n: 84, t: 10, x: '0.3694', y: '0.6554', a: '0.782723195187', ar: '0.7827', f: '0.4133', b: '0.528005120516', br: '0.5280' }
+  stem: |
+    To join a fire service, people take a fitness test and need a score of at least {{c}}. Scores on the first try are normally distributed with mean {{m}} and standard deviation {{s}}. Everybody who fails trains for a month and has one more try. Scores on the second try are normally distributed with mean {{n}} and standard deviation {{t}}, whatever the first score was.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a person passes, on the first or the second try.
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        A person has passed. Find the probability that this took two tries.
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    The probability of passing on the first try is $P(X \ge {{c}})$ with $X \sim N({{m}}, {{s}}^2)$, which is about ${{x}}$. For the second try, use $N({{n}}, {{t}}^2)$: about ${{y}}$.
+
+    **(a)** A person passes on the first try, or fails it and then passes the second:
+    $${{x}} + (1 - {{x}}) \times {{y}} \approx {{ar}}.$$
+
+    **(b)** The probability of failing first and then passing is about $(1 - {{x}}) \times {{y}} \approx {{f}}$. So
+    $$P(\text{two tries} \mid \text{passes}) \approx \frac{ {{f}} }{ {{ar}} } \approx {{br}}.$$
+  verify: |
+    def answers(c, m, s, n, t, **rest):
+        z = Symbol("z")
+        area = lambda mu, sd: Rational(1, 2) - erf(Rational(c - mu, sd)/sqrt(Integer(2)))/2
+        x, y = area(m, s), area(n, t)
+        fail = (1 - x)*(1 - y)
+        passed = 1 - fail
+        return {"a": N(passed, 20), "b": N(1 - x/passed, 20)}
+
+# Rating: sees that equal steps in X are equal steps in the standard score, with no values given; nearest anchor: Specialist questions near 1550.
+- id: meth.continuous.normal-probabilities.equal-steps-unknown-values
+  title: "Equal Steps With No Values Given"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { p: '0.2', q: '0.6', u: '-0.842', v: '0.253', w: '1.095', x: '1.348', y: '-1.937', a: '0.911221525884', ar: '0.9112', b: '0.026397766948', br: '0.0264' }
+    - { p: '0.3', q: '0.5', u: '-0.524', v: '0.000', w: '0.524', x: '0.524', y: '-1.049', a: '0.7', ar: '0.7000', b: '0.147134852721', br: '0.1471' }
+    - { p: '0.1', q: '0.4', u: '-1.282', v: '-0.253', w: '1.028', x: '0.775', y: '-2.310', a: '0.780788024479', ar: '0.7808', b: '0.010450832494', br: '0.0105' }
+    - { p: '0.25', q: '0.7', u: '-0.674', v: '0.524', w: '1.199', x: '1.723', y: '-1.873', a: '0.957582022479', ar: '0.9576', b: '0.030507963991', br: '0.0305' }
+  stem: |
+    $X$ is normally distributed. For certain numbers $k$ and $d$, with $d > 0$,
+    $$P(X < k) = {{p}} \qquad \text{and} \qquad P(X < k + d) = {{q}}.$$
+    The mean, the standard deviation, $k$ and $d$ are all unknown.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X < k + 2d)$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X < k - d)$.
+      rating: 1560
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    Use standard scores. The inverse normal command with $\mu = 0$ and $\sigma = 1$ gives the standard scores of $k$ and $k + d$:
+    $$z_1 \approx {{u}}, \qquad z_2 \approx {{v}}.$$
+
+    Moving $d$ to the right always adds $\dfrac{d}{\sigma}$ to the standard score, wherever you start. Here this step is $z_2 - z_1 \approx {{w}}$. So the standard scores of $k - d$, $k$, $k + d$ and $k + 2d$ are equally spaced.
+
+    **(a)** The standard score of $k + 2d$ is about ${{v}} + {{w}} = {{x}}$, and $P(Z < {{x}}) \approx {{ar}}$.
+
+    **(b)** The standard score of $k - d$ is about ${{y}}$, and $P(Z < {{y}}) \approx {{br}}$.
+
+    Keep all the decimal places until the end.
+  verify: |
+    def answers(p, q, **rest):
+        Phi = lambda x: erfc(-x/sqrt(Integer(2))).evalf(40)/2
+        def score(area):
+            lo, hi = Float(-9, 40), Float(9, 40)
+            for _ in range(110):
+                mid = (lo + hi)/2
+                if Phi(mid) < area:
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        # Any scale will do, so choose k = 0 and d = 1 and solve for the mean and standard deviation.
+        z1, z2 = score(Rational(str(p))), score(Rational(str(q)))
+        sd = 1/(z2 - z1)
+        mu = -z1*sd
+        return {"a": N(Phi((2 - mu)/sd), 20), "b": N(Phi((-1 - mu)/sd), 20)}
+
+# Rating: solves for a moving interval with technology and needs the symmetry to get the second one; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.normal-probabilities.two-places-for-an-interval
+  title: "Two Places for the Same Interval"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { m: 50, s: 6, w: 10, p: '0.5', T: 90, a: '41.014188194', ar: '41.01', b: '48.985811806', br: '48.99' }
+    - { m: 80, s: 10, w: 12, p: '0.3', T: 148, a: '64.398294237', ar: '64.40', b: '83.601705763', br: '83.60' }
+    - { m: 120, s: 15, w: 30, p: '0.6', T: 210, a: '95.963774688', ar: '95.96', b: '114.036225312', br: '114.04' }
+    - { m: 30, s: 4, w: 5, p: '0.4', T: 55, a: '25.105994647', ar: '25.11', b: '29.894005353', br: '29.89' }
+  stem: |
+    $X \sim N({{m}}, {{s}}^2)$. There are two values of $k$ for which
+    $$P(k < X < k + {{w}}) = {{p}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Without finding either value, explain why the two values of $k$ add to ${{T}}$.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: mirror, description: "Uses the symmetry of the normal curve: the mirror image of one interval in the line x = μ has the same width and the same probability, so it is the other interval", points: 1, dimension: reasoning }
+          - { id: total, description: "Shows that the start of one interval and the end of the other are the same distance from the mean, so they add to 2μ, and deduces the total of the two starts", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find the smaller value of $k$, correct to 2 decimal places.
+      rating: 1520
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: |
+        Find the larger value of $k$, correct to 2 decimal places.
+      rating: 1540
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The normal curve is symmetrical about $x = {{m}}$. Reflect the interval from $k$ to $k + {{w}}$ in this line. The image has the same width and the same area above it, so it is the other interval. Let it go from $j$ to $j + {{w}}$. The reflection swaps the ends, so $k$ and $j + {{w}}$ are the same distance from {{m}}, on opposite sides:
+    $$k + (j + {{w}}) = 2 \times {{m}}, \qquad k + j = {{T}}.$$
+
+    **(b)** Use `solve`, or the graph of $y = P(x < X < x + {{w}})$ and the line $y = {{p}}$. The smaller value is $k \approx {{ar}}$.
+
+    **(c)** By part (a), the larger value is ${{T}} - k \approx {{br}}$. A calculator may show only one of the two, so it helps to know that the other must exist.
+  verify: |
+    def answers(m, s, w, p, **rest):
+        P = lambda k: (erf((k + w - m)/(s*sqrt(Integer(2)))) - erf((k - m)/(s*sqrt(Integer(2))))).evalf(30)/2
+        goal = Rational(str(p))
+        def cross(lo, hi):
+            up = P(lo) < goal
+            for _ in range(80):
+                mid = (lo + hi)/2
+                if (P(mid) < goal) == up:
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        center = Float(m - Rational(w, 2), 30)
+        return {"b": N(cross(center - 8*s, center), 20), "c": N(cross(center, center + 8*s), 20)}
+
+# Rating: turns a statement about F(X) into one about X, because F is increasing; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.every-percentile-is-equally-likely
+  title: "Is Every Percentile Equally Likely?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { proof: 1720, reasoning: 1710, calculation: 1500 }
+  stem: |
+    $X$ is normally distributed, and $F(x) = P(X < x)$ is its cumulative distribution function. $F$ is an increasing function, and it takes every value between 0 and 1. If $x$ is a person's score, then $F(x)$ is the proportion of all people with a lower score. Choose a person at random and let $U = F(X)$, so $U$ is the proportion of people who scored lower than this person.
+  parts:
+    - id: a
+      prompt: |
+        Most scores are close to the mean, so {{who}} says, "Most values of $U$ must be close to $0.5$." Prove that this is wrong, by showing that $P(U < u) = u$ for every $u$ with $0 < u < 1$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: point, description: "For a given u, introduces the value x₀ with F(x₀) = u", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses the fact that F is increasing to show that U < u means exactly that X < x₀", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P(U < u) = P(X < x₀) = F(x₀) = u", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A computer makes random numbers $R$ that are equally likely to be anywhere from 0 to 1, so $P(R < r) = r$ for $0 < r < 1$. It turns each one into a score: the value of $Y$ for which $F(Y) = R$. Prove that $Y$ has the same distribution as $X$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: turn, description: "Shows that Y < y means exactly that R < F(y), because F is increasing", points: 1, dimension: reasoning }
+          - { id: equal, description: "Concludes that P(Y < y) = F(y) = P(X < y) for every y", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The computer uses this method with $X \sim N(50, 10^2)$. Which score does it make from the random number $0.3$? Give your answer correct to 2 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '44.7559948729' }
+  words: { who: person }
+  solution: |
+    **(a)** Take any $u$ between 0 and 1. $F$ takes every value between 0 and 1, so there is a number $x_0$ with $F(x_0) = u$. Since $F$ is increasing, $F(X) < F(x_0)$ happens exactly when $X < x_0$. So
+    $$P(U < u) = P(F(X) < F(x_0)) = P(X < x_0) = F(x_0) = u.$$
+
+    So $U$ is equally likely to be anywhere from 0 to 1. For example, $U$ is between $0.4$ and $0.5$ with probability $0.1$, and between $0.9$ and $1$ with probability $0.1$ too. Many scores are close to the mean, but the people there are crowded together, so a small change in the score passes many people.
+
+    **(b)** Take any number $y$. Since $F$ is increasing, $Y < y$ happens exactly when $F(Y) < F(y)$, which is $R < F(y)$. So
+    $$P(Y < y) = P(R < F(y)) = F(y) = P(X < y).$$
+
+    This is true for every $y$, so $Y$ and $X$ have the same distribution.
+
+    **(c)** We need $P(X < y) = 0.3$. The inverse normal command, with area $0.3$, $\sigma = 10$ and $\mu = 50$, gives $y \approx 44.76$.
+  verify: |
+    def answers():
+        lo, hi = Float(0, 30), Float(100, 30)
+        for _ in range(90):
+            mid = (lo + hi)/2
+            if erfc(-(mid - 50)/(10*sqrt(Integer(2)))).evalf(30)/2 < Rational(3, 10):
+                lo = mid
+            else:
+                hi = mid
+        return {"c": N(lo, 20)}
