@@ -1530,3 +1530,243 @@
         u = symbols("u")
         # With x = u³ + u, g(x) = u and dx = (3u² + 1) du, from u = 0 to u = 2
         return {"b": integrate(u*(3*u**2 + 1), (u, 0, 2))}
+
+# Extra questions, 25 December 2026
+
+# Rating: finds where the gradients agree, then the constant; nearest anchor: a projection used for a distance (1500), and shorter.
+- id: meth.integrals.antidifferentiation.one-curve-touches-the-line
+  title: "Only One of the Curves Touches the Line"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Indefinite integral notation"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { g: '2x - 4', G: 'x^2 - 4x', l: '2x + 1', m: 2, X: 3, Y: 7, V: '9 - 12', c: 10, k: 'x^2 - 4x + 10' }
+    - { g: '6x + 2', G: '3x^2 + 2x', l: '8x', m: 8, X: 1, Y: 8, V: '3 + 2', c: 3, k: '3x^2 + 2x + 3' }
+    - { g: '3 - 2x', G: '3x - x^2', l: '5 - x', m: -1, X: 2, Y: 3, V: '6 - 4', c: 1, k: '3x - x^2 + 1' }
+    - { g: '4x - 1', G: '2x^2 - x', l: '3x + 4', m: 3, X: 1, Y: 7, V: '2 - 1', c: 6, k: '2x^2 - x + 6' }
+  stem: |
+    The indefinite integral $\displaystyle\int ({{g}})\,dx$ stands for a whole family of functions, one for each value of the constant. The graph of exactly one of them *touches* the line $y = {{l}}$, which means that it meets the line at a point where the two have the same gradient. Find this function.
+  parts:
+    - id: a
+      prompt: $y =$
+      marks: 3
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-3, 5] } } }
+  solution: |
+    Every function in the family has the form $y = {{G}} + c$, and its gradient is ${{g}}$, whatever $c$ is.
+
+    The line has gradient ${{m}}$. The gradients are equal when ${{g}} = {{m}}$, which gives $x = {{X}}$. So the curve can touch the line only at $x = {{X}}$, where the line has $y = {{Y}}$.
+
+    The curve must go through $({{X}}, {{Y}})$:
+    $${{V}} + c = {{Y}} \quad\Rightarrow\quad c = {{c}}.$$
+
+    So the function is $y = {{k}}$.
+  verify: |
+    def answers(g, l, **rest):
+        x, c = symbols("x c")
+        def read(s):
+            return sympify(re_sub(s), locals={"x": x})
+        def re_sub(s):
+            out = ""
+            for i, ch in enumerate(s):
+                if ch == "x" and i and s[i - 1].isdigit():
+                    out += "*"
+                out += ch
+            return out
+        F = integrate(read(g), x) + c
+        s = solve(discriminant(expand(F - read(l)), x), c)
+        assert len(s) == 1
+        return {"a": F.subs(c, s[0])}
+
+# Rating: reads the constant from what happens for large x, then one point; nearest anchor: vowels together (1450).
+- id: meth.integrals.antidifferentiation.a-curve-that-settles-down
+  title: "A Curve That Settles Down"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { n: 3, p: 1, q: 10, L: 4, F: '-\frac{k}{2x^2}', e: '-\frac{k}{2} + 4 = 10', k: -12, y: '4 + \frac{6}{x^2}', t: 2, K: '5.5' }
+    - { n: 2, p: 1, q: 8, L: 3, F: '-\frac{k}{x}', e: '-k + 3 = 8', k: -5, y: '3 + \frac{5}{x}', t: 4, K: '4.25' }
+    - { n: 4, p: 1, q: 7, L: -2, F: '-\frac{k}{3x^3}', e: '-\frac{k}{3} - 2 = 7', k: -27, y: '-2 + \frac{9}{x^3}', t: 2, K: '-0.875' }
+    - { n: 3, p: 1, q: -2, L: 6, F: '-\frac{k}{2x^2}', e: '-\frac{k}{2} + 6 = -2', k: 16, y: '6 - \frac{8}{x^2}', t: 4, K: '5.5' }
+  stem: |
+    A curve has $\dfrac{dy}{dx} = \dfrac{k}{x^{{n}} }$ for $x > 0$, where $k$ is a constant. It passes through $({{p}}, {{q}})$, and $y$ gets closer and closer to ${{L}}$ as $x$ gets larger and larger.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the exact value of $y$ when $x = {{t}}$.
+      rating: 1420
+      answer: { type: numeric, key: '{{K}}', form: [exact] }
+  solution: |
+    Integrate $kx^{-{{n}} }$:
+    $$y = {{F}} + c.$$
+
+    As $x$ gets larger, the first term gets closer and closer to 0, so $y$ gets closer to $c$. So $c = {{L}}$.
+
+    **(a)** At $x = {{p}}$, ${{e}}$. So $k = {{k}}$.
+
+    **(b)** The curve is $y = {{y}}$. When $x = {{t}}$, $y = {{K}}$.
+  verify: |
+    def answers(n, p, q, L, t, **rest):
+        x = symbols("x", positive=True)
+        K, C = symbols("K C")
+        y = integrate(x**(-n), x)*K + C
+        s = solve([limit(integrate(x**(-n), x), x, oo)*K + C - L, y.subs(x, p) - q], [K, C])
+        return {"a": s[K], "b": y.subs(x, t).subs(s)}
+
+# Rating: sees a sum or difference of cubes in fractional powers; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: meth.integrals.antidifferentiation.cube-root-on-the-bottom
+  title: "A Cube Root on the Bottom"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { N: 'x - 8', D: '\sqrt[3]{x} - 2', a: 2, T: 'a^3 - 8 = (a - 2)(a^2 + 2a + 4)', q: 'x^{\frac{2}{3} } + 2x^{\frac{1}{3} } + 4', K: '\frac{3}{5}x^{\frac{5}{3} } + \frac{3}{2}x^{\frac{4}{3} } + 4x' }
+    - { N: 'x + 27', D: '\sqrt[3]{x} + 3', a: -3, T: 'a^3 + 27 = (a + 3)(a^2 - 3a + 9)', q: 'x^{\frac{2}{3} } - 3x^{\frac{1}{3} } + 9', K: '\frac{3}{5}x^{\frac{5}{3} } - \frac{9}{4}x^{\frac{4}{3} } + 9x' }
+    - { N: 'x - 1', D: '\sqrt[3]{x} - 1', a: 1, T: 'a^3 - 1 = (a - 1)(a^2 + a + 1)', q: 'x^{\frac{2}{3} } + x^{\frac{1}{3} } + 1', K: '\frac{3}{5}x^{\frac{5}{3} } + \frac{3}{4}x^{\frac{4}{3} } + x' }
+    - { N: 'x + 8', D: '\sqrt[3]{x} + 2', a: -2, T: 'a^3 + 8 = (a + 2)(a^2 - 2a + 4)', q: 'x^{\frac{2}{3} } - 2x^{\frac{1}{3} } + 4', K: '\frac{3}{5}x^{\frac{5}{3} } - \frac{3}{2}x^{\frac{4}{3} } + 4x' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{N}} }{ {{D}} }\,dx$, for $x > 10$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [11, 20] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $a = \sqrt[3]{x}$, so that $x = a^3$. The top is then a cube plus or minus another cube, and it has the bottom as a factor:
+    $${{T}}.$$
+
+    (Expand the right side to check.) So the bottom cancels, and the integrand is a sum of powers:
+    $$\frac{ {{N}} }{ {{D}} } = {{q}}.$$
+
+    Raise each index by 1 and divide by the new index:
+    $$\int \frac{ {{N}} }{ {{D}} }\,dx = {{K}} + c.$$
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", positive=True)
+        r = x**Rational(1, 3)
+        f = r**2 + a*r + a**2
+        assert simplify(expand(f*(r - a)) - (x - a**3)) == 0
+        return {"a": integrate(f, x)}
+
+# Rating: makes a second equation by replacing x with −x; nearest anchor: Tier 4 questions near 1610.
+- id: meth.integrals.antidifferentiation.a-function-and-its-mirror-image
+  title: "A Function Mixed With Its Mirror Image"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Linearity"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { G: '3x^3 - 2x^2', p: '9x^2 - 4x', m: '9x^2 + 4x', d: '9x^2 + 12x', f: '3x^2 + 4x', K: 'x^3 + 2x^2' }
+    - { G: '6x^3 + x^2 + 3x', p: '18x^2 + 2x + 3', m: '18x^2 - 2x + 3', d: '18x^2 - 6x + 3', f: '6x^2 - 2x + 1', K: '2x^3 - x^2 + x' }
+    - { G: '3x^3 - x^4', p: '9x^2 - 4x^3', m: '9x^2 + 4x^3', d: '9x^2 + 12x^3', f: '3x^2 + 4x^3', K: 'x^3 + x^4' }
+    - { G: '-x^2 - 15x', p: '-2x - 15', m: '2x - 15', d: '6x - 15', f: '2x - 5', K: 'x^2 - 5x' }
+  stem: |
+    A function $f$ is defined for every real $x$, and
+    $$\int \left(f(x) + 2f(-x)\right)dx = {{G}} + c.$$
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      marks: 3
+      rating: 1610
+      answer: { type: expression, key: '{{f}}', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Find $\displaystyle\int f(x)\,dx$.
+      rating: 1300
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [-3, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    **(a)** Differentiate both sides:
+    $$f(x) + 2f(-x) = {{p}}. \qquad (1)$$
+
+    This is true for *every* $x$, so it is still true with $-x$ in place of $x$:
+    $$f(-x) + 2f(x) = {{m}}. \qquad (2)$$
+
+    Now there are two equations for the two unknowns $f(x)$ and $f(-x)$. Take twice (2) minus (1), so that $f(-x)$ goes:
+    $$3f(x) = {{d}}, \qquad f(x) = {{f}}.$$
+
+    **(b)** Integrate term by term:
+    $$\int f(x)\,dx = {{K}} + c.$$
+  verify: |
+    def answers(G, **rest):
+        x = symbols("x")
+        # Read the polynomial, then look for f with unknown coefficients
+        text = G.replace("^", "**")
+        text = "".join("*" + ch if ch == "x" and i and text[i - 1].isdigit() else ch for i, ch in enumerate(text))
+        g = diff(sympify(text, locals={"x": x}), x)
+        c = symbols("c0:5")
+        f = sum(c[i]*x**i for i in range(5))
+        s = solve(Poly(expand(f + 2*f.subs(x, -x) - g), x).coeffs(), c, dict=True)
+        assert len(s) == 1 and len(s[0]) == 5
+        r = f.subs(s[0])
+        return {"a": r, "b": integrate(r, x)}
+
+# Rating: one idea, moving the factor to 0 so that the lowest power can be read; nearest: Specialist proofs near 1640. Methods Tier 5 (§7).
+- id: meth.integrals.antidifferentiation.one-factor-more
+  title: "Integrating Adds One More Factor"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1710
+  responseSkills: { calculation: 1440, reasoning: 1700, proof: 1710 }
+  variants:
+    - { m: 2, n: 2, e: 'x^2(1 - x)^2', E: 'x^2 - 2x^3 + x^4', I: '\frac{x^3}{3} - \frac{x^4}{2} + \frac{x^5}{5}', s: '\frac{1}{30}', k: 30, u: 3 }
+    - { m: 1, n: 2, e: 'x(1 - x)^2', E: 'x - 2x^2 + x^3', I: '\frac{x^2}{2} - \frac{2x^3}{3} + \frac{x^4}{4}', s: '\frac{1}{12}', k: 12, u: 3 }
+    - { m: 1, n: 3, e: 'x(1 - x)^3', E: 'x - 3x^2 + 3x^3 - x^4', I: '\frac{x^2}{2} - x^3 + \frac{3x^4}{4} - \frac{x^5}{5}', s: '\frac{1}{20}', k: 20, u: 4 }
+  stem: |
+    Let $p$ be a polynomial, and let $k$ be a positive whole number.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $x^k$ is a factor of $p(x)$, and that $P$ is the antiderivative of $p$ with $P(0) = 0$. Explain why $x^{k + 1}$ is a factor of $P(x)$.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: powers, description: "Says that every term of p(x) has a power of x of at least k, so every term of the integral has a power of at least k + 1", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses P(0) = 0 to show that the constant of integration is 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Now suppose that $(x - a)^k$ is a factor of $p(x)$, and that $P$ is the antiderivative of $p$ with $P(a) = 0$. Use part (a) to prove that $(x - a)^{k + 1}$ is a factor of $P(x)$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: shift, description: "Moves the graph so that a goes to 0 (e.g. looks at r(x) = p(x + a) and R(x) = P(x + a))", points: 1, dimension: reasoning }
+          - { id: conditions, description: "Shows that part (a) applies: xᵏ is a factor of r(x), R is an antiderivative of r, and R(0) = 0", points: 2, dimension: reasoning }
+          - { id: back, description: "Moves back, to conclude that (x − a)ᵏ⁺¹ is a factor of P(x)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A polynomial $S$ has $S'(x) = c{{e}}$, where $c$ is a constant, with $S(0) = 0$ and $S(1) = 1$. Find $c$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Every term of $p(x)$ is a multiple of $x^m$ with $m \ge k$. It integrates to a multiple of $x^{m + 1}$, and $m + 1 \ge k + 1$. The constant of integration is $P(0) = 0$. So every term of $P(x)$ has a factor of $x^{k + 1}$, and so does $P(x)$.
+
+    **(b)** Move everything $a$ units, so that the factor is at 0. Let $r(x) = p(x + a)$ and $R(x) = P(x + a)$. Both are polynomials.
+
+    - $p(x) = (x - a)^kq(x)$ for some polynomial $q$, so $r(x) = x^kq(x + a)$. So $x^k$ is a factor of $r(x)$.
+    - By the chain rule, $R'(x) = P'(x + a) \times 1 = p(x + a) = r(x)$. So $R$ is an antiderivative of $r$.
+    - $R(0) = P(a) = 0$.
+
+    By (a), $x^{k + 1}$ is a factor of $R(x)$, so $R(x) = x^{k + 1}s(x)$ for some polynomial $s$. Now move back by replacing $x$ with $x - a$:
+    $$P(x) = R(x - a) = (x - a)^{k + 1}s(x - a).$$
+
+    So $(x - a)^{k + 1}$ is a factor of $P(x)$.
+
+    **(c)** Expand: ${{e}} = {{E}}$. Since $S(0) = 0$,
+    $$S(x) = c\left({{I}}\right).$$
+
+    Then $S(1) = c \times {{s}} = 1$, so $c = {{k}}$.
+
+    (By (a) and (b), $S(x)$ has a factor of $x^{ {{m}} + 1}$, and $S(x) - 1$ has a factor of $(x - 1)^{{u}}$. So the graph is very flat at both ends, like a smooth step from 0 to 1.)
+  verify: |
+    def answers(m, n, u, **rest):
+        x, c = symbols("x c")
+        S = integrate(expand(c*x**m*(1 - x)**n), x)
+        k = solve(S.subs(x, 1) - 1, c)[0]
+        assert rem(Poly(expand(S.subs(c, k) - 1), x), Poly(expand((x - 1)**u), x)).is_zero
+        return {"c": k}

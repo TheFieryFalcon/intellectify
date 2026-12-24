@@ -1042,3 +1042,239 @@
         assert simplify(integrate(r, (t, a, a + 1)) - 10) == 0
         assert simplify(integrate(r, (t, 0, Rational(5, 2))) - 25 - 10/pi) == 0
         return {"a": integrate(r, (t, 0, 3))}
+
+# Extra questions, 25 December 2026
+
+# Rating: chooses between two routes from two given totals; nearest anchor: a three-set Venn count (1420), with a pattern to see.
+- id: meth.integrals.total-change.cost-of-the-third-batch
+  title: "What Does the Third Batch Cost?"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450, reading: 1420 }
+  variants:
+    - { n: 20, m: 40, w: 60, A: 700, B: 900, C: 1100, p: 30, q: '0.5', h: 200, d: 200, e: 100, H: 600 }
+    - { n: 10, m: 20, w: 30, A: 140, B: 180, C: 220, p: 12, q: '0.4', h: 50, d: 40, e: 20, H: 120 }
+    - { n: 50, m: 100, w: 150, A: 1750, B: 1250, C: 750, p: 40, q: '-0.2', h: 1250, d: -500, e: -250, H: 2000 }
+    - { n: 40, m: 80, w: 120, A: 1080, B: 1240, C: 1400, p: 25, q: '0.1', h: 800, d: 160, e: 80, H: 1000 }
+  stem: |
+    When a workshop has made $x$ chairs in a week, its marginal cost is $C'(x) = p + qx$ dollars per chair, where $p$ and $q$ are constants. The fixed costs are paid whether or not any chairs are made.
+
+    The first {{n}} chairs add \${{A}} to the week's costs. The next {{n}} chairs add \${{B}}.
+  parts:
+    - id: a
+      prompt: How many dollars do the {{n}} chairs after that add?
+      rating: 1440
+      answer: { type: numeric, key: '{{C}}' }
+    - id: b
+      prompt: Find $p$.
+      rating: 1460
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    The cost that a batch adds is the integral of the marginal cost over that batch:
+    $$\int_0^{ {{n}} } (p + qx)\,dx = {{n}}p + {{h}}q = {{A}}, \qquad \int_{ {{n}} }^{ {{m}} } (p + qx)\,dx = {{n}}p + 3 \times {{h}}q = {{B}}.$$
+
+    **(a)** Subtract: $2 \times {{h}}q = {{d}}$. For the third batch,
+    $$\int_{ {{m}} }^{ {{w}} } (p + qx)\,dx = {{n}}p + 5 \times {{h}}q.$$
+
+    This differs from the second batch by $2 \times {{h}}q = {{d}}$ again. So the third batch adds ${{B}} + ({{d}}) = {{C}}$ dollars.
+
+    **(b)** From the subtraction, ${{h}}q = {{e}}$. The first equation gives ${{n}}p = {{A}} - ({{e}}) = {{H}}$, so $p = {{p}}$. (Also, $q = {{q}}$.)
+  verify: |
+    def answers(n, A, B, **rest):
+        p, q, x = symbols("p q x")
+        cost = lambda u, v: integrate(p + q*x, (x, u, v))
+        s = solve([cost(0, n) - A, cost(n, 2*n) - B], [p, q])
+        return {"a": cost(2*n, 3*n).subs(s), "b": s[p]}
+
+# Rating: two maximum profits, each an integral of a marginal profit, then compared; nearest anchor: closest approach set-ups (1550).
+- id: meth.integrals.total-change.a-tax-on-every-item
+  title: "A Tax on Every Item"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Marginal rates"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1530 }
+  variants:
+    - { A: 100, r: '0.5', c: 40, T: 10, g: 60, k: 50, u: 120, n: 100, P: 3600, Q: 2500, D: 1100, W: 1200 }
+    - { A: 50, r: '0.1', c: 20, T: 6, g: 30, k: 24, u: 300, n: 240, P: 4500, Q: 2880, D: 1620, W: 1800 }
+    - { A: 90, r: '0.2', c: 50, T: 8, g: 40, k: 32, u: 200, n: 160, P: 4000, Q: 2560, D: 1440, W: 1600 }
+    - { A: 75, r: '0.25', c: 35, T: 5, g: 40, k: 35, u: 160, n: 140, P: 3200, Q: 2450, D: 750, W: 800 }
+  stem: |
+    A company sells everything it makes. When it makes $x$ items in a week, its marginal revenue is $R'(x) = {{A}} - {{r}}x$ dollars per item, and its marginal cost is a constant \${{c}} per item. It always makes the number of items that gives the greatest weekly profit.
+
+    Then a new tax starts. The company has to pay \${{T}} for every item it makes. Its marginal revenue and its fixed costs don't change.
+  parts:
+    - id: a
+      prompt: How many items a week does the company make now?
+      rating: 1470
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: By how many dollars a week does the tax lower the company's greatest profit?
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    **(a)** The tax adds \${{T}} to the cost of each item, so the marginal cost is now ${{c}} + {{T}}$. The marginal profit is
+    $$P'(x) = {{A}} - {{r}}x - {{c}} - {{T}} = {{k}} - {{r}}x.$$
+
+    It changes from positive to negative at $x = {{n}}$, so the company makes {{n}} items.
+
+    **(b)** Before the tax, the marginal profit was ${{g}} - {{r}}x$, and the company made {{u}} items. The fixed costs are the same both times, so compare the profits from making items:
+    $$\text{before: } \int_0^{ {{u}} } ({{g}} - {{r}}x)\,dx = {{P}}, \qquad \text{after: } \int_0^{ {{n}} } ({{k}} - {{r}}x)\,dx = {{Q}}.$$
+
+    So the greatest profit falls by ${{P}} - {{Q}} = {{D}}$ dollars.
+
+    (This is less than ${{T}} \times {{u}} = {{W}}$ dollars, the tax on the old number of items. The company loses less by making fewer.)
+  verify: |
+    def answers(A, r, c, T, **rest):
+        x = symbols("x")
+        r = Rational(str(r))
+        def best(cost):
+            n = solve(A - r*x - cost, x)[0]
+            return n, integrate(A - r*x - cost, (x, 0, n))
+        n0, p0 = best(c)
+        n1, p1 = best(c + T)
+        return {"a": n1, "b": p0 - p1}
+
+# Rating: sees that the best window has equal prices at its two ends, then integrates; nearest anchor: closest approach (Tier 4, 1550).
+- id: meth.integrals.total-change.cheapest-time-to-charge
+  title: "The Cheapest Time to Charge a Car"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550, reading: 1530 }
+  variants:
+    - { a: 2, m: 4, b: 10, H: 3, P: 10, s: '2.5', e: '5.5', I: '34.5', K: 345, D: '3.45', h: '1.5' }
+    - { a: 2, m: 5, b: 12, H: 6, P: 5, s: '2', e: '8', I: '108', K: 540, D: '5.40', h: '3' }
+    - { a: 3, m: 3, b: 8, H: 4, P: 10, s: '1', e: '5', I: '48', K: 480, D: '4.80', h: '2' }
+    - { a: 4, m: 4, b: 15, H: 3, P: 8, s: '2.5', e: '5.5', I: '54', K: 432, D: '4.32', h: '1.5' }
+  stem: |
+    The price of electricity changes during the night. At $t$ hours after midnight it is $p(t) = {{a}}(t - {{m}})^2 + {{b}}$ cents per unit, for $0 \le t \le 8$.
+
+    An electric car needs to charge for {{H}} hours without a break. It uses electricity at a steady {{P}} units per hour. The charging must start and finish between midnight and 8 am.
+  parts:
+    - id: a
+      prompt: How many hours after midnight should the charging start, to cost as little as possible?
+      marks: 3
+      rating: 1550
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: How many dollars does the charging cost then?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{D}}', rounding: money }
+  solution: |
+    The car uses {{P}} units per hour, so at time $t$ it is costing ${{P}}p(t)$ cents per hour. If the charging starts at time $s$, the total cost in cents is
+    $${{P}}\int_s^{s + {{H}} } p(t)\,dt.$$
+
+    **(a)** Suppose that the charging starts a little later. It loses a short time at the start, at price $p(s)$, and gains the same length of time at the end, at price $p(s + {{H}})$. That saves money as long as $p(s) > p(s + {{H}})$. So the cost is least when the two prices are equal: $p(s) = p(s + {{H}})$.
+
+    The price graph is a parabola that is symmetrical about $t = {{m}}$. So the two ends are equally far from {{m}}, which is {{h}} hours on each side. The charging starts at $s = {{m}} - {{h}} = {{s}}$ and ends at {{e}}.
+
+    **(b)** The integral is
+    $$\int_{ {{s}} }^{ {{e}} } \left({{a}}(t - {{m}})^2 + {{b}}\right)dt = \left[\frac{ {{a}}(t - {{m}})^3}{3} + {{b}}t\right]_{ {{s}} }^{ {{e}} } = {{I}}.$$
+
+    So the cost is ${{P}} \times {{I}} = {{K}}$ cents, which is \${{D}}.
+  verify: |
+    def answers(a, m, b, H, P, **rest):
+        t, s = symbols("t s")
+        cost = expand(P*integrate(expand(a*(t - m)**2 + b), (t, s, s + H)))
+        r = solve(diff(cost, s), s)
+        assert len(r) == 1 and 0 <= r[0] <= 8 - H and diff(cost, s, 2) > 0
+        return {"a": r[0], "b": cost.subs(s, r[0])/100}
+
+# Rating: sees that the rate is 0 at first, so the integral starts later; nearest anchor: dividing cases by a condition (1450 to 1480).
+- id: meth.integrals.total-change.warm-enough-to-grow
+  title: "Warm Enough to Grow"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Amount at a later time"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1460 }
+  variants:
+    - { c: 4, m: 2, B: 10, N: 25, z: 3, k: '8', r: '2t - 6', F: 't^2 - 6t', s: 5, q: 25, H: '' }
+    - { c: 5, m: 2, B: 12, N: 16, z: '3.5', k: '7.5', r: '2t - 7', F: 't^2 - 7t', s: 4, q: 16, H: '' }
+    - { c: 2, m: 3, B: 8, N: 24, z: 2, k: '6', r: '3t - 6', F: '\frac{3t^2}{2} - 6t', s: 4, q: 16, H: '\frac{3}{2}' }
+    - { c: 3, m: 4, B: 11, N: 50, z: 2, k: '7', r: '4t - 8', F: '2t^2 - 8t', s: 5, q: 25, H: '2' }
+  stem: |
+    A seed doesn't grow at all when the temperature is {{B}} °C or less. At a higher temperature of $T$ °C, it collects *growth units* at a rate of $T - {{B}}$ units per hour. It sprouts when it has collected {{N}} units.
+
+    At $t$ hours after 6 am, the temperature is $T = {{c}} + {{m}}t$, for $0 \le t \le 10$. The seed has no growth units at 6 am. At what value of $t$ does it sprout?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The temperature reaches {{B}} °C when ${{c}} + {{m}}t = {{B}}$, which is $t = {{z}}$. Before then the seed collects nothing. After that, the rate is
+    $$T - {{B}} = {{r}} \text{ units per hour}.$$
+
+    Suppose that the seed sprouts at $t = k$. Then
+    $$\int_{ {{z}} }^k ({{r}})\,dt = \Big[{{F}}\Big]_{ {{z}} }^k = {{H}}(k - {{z}})^2 = {{N}}.$$
+
+    So $(k - {{z}})^2 = {{q}}$. Since $k > {{z}}$, $k - {{z}} = {{s}}$ and $k = {{k}}$.
+
+    (Starting the integral at $t = 0$ would be wrong. The rate ${{r}}$ is negative before $t = {{z}}$, but the seed doesn't lose units when it is cold.)
+  verify: |
+    def answers(c, m, B, N, **rest):
+        t, k = symbols("t k", real=True)
+        z = Rational(B - c, m)
+        s = [v for v in solve(integrate(c + m*t - B, (t, z, k)) - N, k) if z < v <= 10]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: one idea, comparing the amount from the start with the amount from the end; nearest: Specialist questions near 1650. Methods Tier 5 (§7).
+- id: meth.integrals.total-change.a-rate-with-a-partner
+  title: "Every Moment Has a Partner"
+  skills: { primary: meth.integrals.total-change }
+  subsection: "Change from a rate"
+  rating: 1710
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1710 }
+  variants:
+    - { T: 10, H: 5, S: 12, V: 60, h: 6, u: 3, w: 7, k: 24, d: 4 }
+    - { T: 12, H: 6, S: 10, V: 60, h: 5, u: 4, w: 8, k: 20, d: 4 }
+    - { T: 8, H: 4, S: 14, V: 56, h: 7, u: 1, w: 7, k: 42, d: 6 }
+    - { T: 20, H: 10, S: 6, V: 60, h: 3, u: 5, w: 15, k: 30, d: 10 }
+  stem: |
+    Water flows into a tank for {{T}} minutes. After $t$ minutes the rate is $r(t)$ liters per minute, and $Q(t)$ liters have flowed in. Nobody knows a formula for $r(t)$, but
+    $$r(t) + r({{T}} - t) = {{S}} \qquad \text{for } 0 \le t \le {{T}}.$$
+  parts:
+    - id: a
+      prompt: Find $r({{H}})$.
+      rating: 1290
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: Prove that exactly {{V}} liters flow in during the {{T}} minutes.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds a way to use the condition for every t at once (e.g. looks at Q(t) − Q(T − t), or says that r(T − t) has the same area under its graph as r(t))", points: 2, dimension: reasoning }
+          - { id: integrate, description: "Uses the condition to get a constant rate, and finds the change that it gives (e.g. the derivative is constant, by the chain rule)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the total is the stated number of liters", points: 1, dimension: proof }
+    - id: c
+      prompt: How many liters flow in between $t = {{u}}$ and $t = {{w}}$?
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put $t = {{H}}$ in the condition: $r({{H}}) + r({{H}}) = {{S}}$, so $r({{H}}) = {{h}}$.
+
+    **(b)** Let $G(t) = Q(t) - Q({{T}} - t)$. We know that $Q'(t) = r(t)$. By the chain rule, the derivative of $Q({{T}} - t)$ is $-r({{T}} - t)$. So
+    $$G'(t) = r(t) + r({{T}} - t) = {{S}}.$$
+
+    So $G$ changes at a steady rate of {{S}}, and from $t = 0$ to $t = {{T}}$ it goes up by ${{S}} \times {{T}}$. But
+    $$G({{T}}) - G(0) = \left(Q({{T}}) - Q(0)\right) - \left(Q(0) - Q({{T}})\right) = 2\left(Q({{T}}) - Q(0)\right).$$
+
+    So the amount that flows in is $\dfrac{ {{S}} \times {{T}} }{2} = {{V}}$ liters.
+
+    **(c)** The times {{u}} and {{w}} are partners, because ${{u}} + {{w}} = {{T}}$. So use the same $G$, from $t = {{u}}$ to $t = {{w}}$. It goes up by ${{S}} \times {{d}}$, and
+    $$G({{w}}) - G({{u}}) = \left(Q({{w}}) - Q({{u}})\right) - \left(Q({{u}}) - Q({{w}})\right) = 2\left(Q({{w}}) - Q({{u}})\right).$$
+
+    So $\dfrac{ {{S}} \times {{d}} }{2} = {{k}}$ liters flow in.
+  verify: |
+    def answers(T, S, H, u, w, **rest):
+        t, a, b = symbols("t a b")
+        # A family of rates that meets the condition, with a and b left free
+        r = Rational(S, 2) + a*(t - Rational(T, 2)) + b*(t - Rational(T, 2))**3
+        assert expand(r + r.subs(t, T - t)) == S
+        assert simplify(integrate(r, (t, 0, T)) - Rational(S*T, 2)) == 0
+        return {"a": r.subs(t, H), "c": simplify(integrate(r, (t, u, w)))}

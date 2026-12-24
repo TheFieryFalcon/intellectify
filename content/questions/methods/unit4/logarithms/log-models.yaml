@@ -963,3 +963,257 @@
         b = 6/log(2, 10)
         f = lambda v: b*log(v, 10)
         return {"a": N(f(21) - f(7), 30)}
+
+# Extra questions, 25 December 2026
+
+# Rating: works with ratios inside the logarithm, not with the distances themselves; nearest anchor: |a − b| given (1450).
+- id: meth.logarithms.log-models.pointing-at-a-button
+  title: "How Long to Reach a Button?"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Logarithmic models"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1430 }
+  variants:
+    - { b: '0.15', w: half, W: 2, d: 4, m: 8, p: 3, k: '0.45', c: '0.2', e: '\frac{0.2}{0.15}', K: '2.52' }
+    - { b: '0.2', w: a quarter, W: 4, d: 2, m: 8, p: 3, k: '0.6', c: '0.5', e: '\frac{0.5}{0.2}', K: '5.66' }
+    - { b: '0.12', w: half, W: 2, d: 8, m: 16, p: 4, k: '0.48', c: '0.2', e: '\frac{0.2}{0.12}', K: '3.17' }
+  stem: |
+    The time that people take to move a mouse pointer to a button on a screen is modeled by
+    $$T = a + {{b}}\log_2 \frac{2D}{W} \text{ seconds},$$
+    where $D$ is the distance to the button, $W$ is the width of the button and $a$ is a constant.
+  parts:
+    - id: a
+      prompt: A button is replaced by one that is {{w}} as wide and {{d}} times as far away. By how many seconds does $T$ go up?
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Another button stays where it is, but it is made wider so that $T$ goes down by {{c}} seconds. How many times as wide must it be? Give your answer correct to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '2^{ {{e}} }' }
+  solution: |
+    Only the ratio $\dfrac{2D}{W}$ matters. When this ratio is multiplied by $m$, $\log_2$ of it goes up by $\log_2 m$, so $T$ goes up by ${{b}}\log_2 m$.
+
+    **(a)** The distance multiplies the ratio by {{d}}, and the width multiplies it by {{W}}. Together that is $m = {{m}}$. So $T$ goes up by
+    $${{b}}\log_2 {{m}} = {{b}} \times {{p}} = {{k}} \text{ seconds}.$$
+
+    **(b)** If the button is $n$ times as wide, the ratio is divided by $n$, so $T$ goes down by ${{b}}\log_2 n$. We need
+    $${{b}}\log_2 n = {{c}} \quad\Rightarrow\quad n = 2^{ {{e}} } \approx {{K}}.$$
+  verify: |
+    def answers(b, W, d, c, **rest):
+        b, c = Rational(str(b)), Rational(str(c))
+        n = symbols("n", positive=True)
+        T = lambda D, w: b*log(2*D/w)/log(2)
+        s = solve(T(7, 3) - T(7, 3*n) - c, n)
+        assert len(s) == 1
+        return {"a": N(T(7*d, Rational(3, W)) - T(7, 3), 30), "b": N(s[0], 30)}
+
+# Rating: turns the inputs into equal steps and tests which three points agree; nearest anchor: tape vowels together (1450) and harder.
+- id: meth.logarithms.log-models.one-reading-is-wrong
+  title: "One of These Readings Is Wrong"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Finding a model's constants"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1450 }
+  variants:
+    - { x1: 2, x2: 8, x3: 16, x4: 64, l1: 1, l2: 3, l3: 4, l4: 6, y1: '8', y2: '14', y3: '18', y4: '23', X: 16, L: 4, Y: '17', a: 5, b: '3', s: 'From $\log_2 x = 1$ to 3 the rise is 6, which is 3 for each step. From 3 to 6 the rise is 9, which is also 3 for each step. But from 3 to 4 the rise is 4.' }
+    - { x1: 1, x2: 4, x3: 32, x4: 64, l1: 0, l2: 2, l3: 5, l4: 6, y1: '40', y2: '30', y3: '20', y4: '16', X: 4, L: 2, Y: '32', a: 40, b: '-4', s: 'From $\log_2 x = 0$ to 5 the fall is 20, which is 4 for each step. From 5 to 6 the fall is also 4. But from 0 to 2 the fall is 10, which is 5 for each step.' }
+    - { x1: 2, x2: 4, x3: 16, x4: 128, l1: 1, l2: 2, l3: 4, l4: 7, y1: '4', y2: '6.5', y3: '11.5', y4: '20', X: 128, L: 7, Y: '19', a: '1.5', b: '2.5', s: 'From $\log_2 x = 1$ to 2 the rise is 2.5. From 2 to 4 the rise is 5, which is also 2.5 for each step. But from 4 to 7 the rise is 8.5, which is more than $3 \times 2.5$.' }
+    - { x1: 4, x2: 8, x3: 32, x4: 256, l1: 2, l2: 3, l3: 5, l4: 8, y1: '18', y2: '15.5', y3: '12.5', y4: '8', X: 4, L: 2, Y: '17', a: 20, b: '-1.5', s: 'From $\log_2 x = 3$ to 5 the fall is 3, which is 1.5 for each step. From 5 to 8 the fall is 4.5, which is also 1.5 for each step. But from 2 to 3 the fall is 2.5.' }
+  stem: |
+    A quantity follows the model $y = a + b\log_2 x$ exactly, where $a$ and $b$ are constants. A student writes down four readings, but makes a mistake with *one* of the values of $y$.
+
+    | $x$ | {{x1}} | {{x2}} | {{x3}} | {{x4}} |
+    |---|---|---|---|---|
+    | $y$ | {{y1}} | {{y2}} | {{y3}} | {{y4}} |
+  parts:
+    - id: a
+      prompt: For which value of $x$ is $y$ wrong?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{X}}' }
+    - id: b
+      prompt: What should $y$ be there?
+      rating: 1440
+      answer: { type: numeric, key: '{{Y}}' }
+  solution: |
+    Add a row for $\log_2 x$. The model says that $y$ changes by $b$ each time $\log_2 x$ goes up by 1.
+
+    | $\log_2 x$ | {{l1}} | {{l2}} | {{l3}} | {{l4}} |
+    |---|---|---|---|---|
+    | $y$ | {{y1}} | {{y2}} | {{y3}} | {{y4}} |
+
+    **(a)** {{s}} Three readings agree with each other, and the one at $x = {{X}}$ doesn't fit. So the mistake is at $x = {{X}}$.
+
+    **(b)** The other readings give $b = {{b}}$ and $a = {{a}}$. So at $x = {{X}}$, where $\log_2 x = {{L}}$,
+    $$y = {{a}} + ({{b}}) \times {{L}} = {{Y}}.$$
+  verify: |
+    def answers(x1, x2, x3, x4, y1, y2, y3, y4, **rest):
+        a, b = symbols("a b")
+        P = [(v, Rational(str(w))) for v, w in ((x1, y1), (x2, y2), (x3, y3), (x4, y4))]
+        lg = lambda v: simplify(log(v)/log(2))
+        found = []
+        for i in range(4):
+            q = [p for j, p in enumerate(P) if j != i]
+            s = solve([a + b*lg(v) - w for v, w in q], [a, b], dict=True)
+            if s:
+                found.append((P[i][0], (a + b*lg(P[i][0])).subs(s[0])))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: sees that the age enters only through a ratio, for a general age; nearest anchor: a lemma proved along the way (1580).
+- id: meth.logarithms.log-models.an-error-in-the-age
+  title: "The Same Error, Whatever the Age"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Solving for time in growth and decay"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1560, proof: 1560 }
+  variants:
+    - { H: 5730, p: 1, r: '0.99', K: 83 }
+    - { H: 5730, p: 2, r: '0.98', K: 167 }
+    - { H: 1250, p: 1, r: '0.99', K: 18 }
+    - { H: 704, p: 3, r: '0.97', K: 31 }
+  stem: |
+    A radioactive substance has a half-life of $H$ years. An object held $N_0$ grams of the substance when it was new, and $N_0$ is known. To find the object's age, a scientist measures the mass that is left now and solves
+    $$N = N_0 \times \left(\frac{1}{2}\right)^{\frac{t}{H} }.$$
+
+    The scientist's scale always shows {{p}}% *less* than the true mass, so the age comes out wrong.
+  parts:
+    - id: a
+      prompt: Prove that the error in the age is the same number of years for every object, however old it is.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: age, description: "Writes the calculated age, or the equation for it, in terms of the measured mass (r times the true mass)", points: 1, dimension: reasoning }
+          - { id: separate, description: "Separates the factor r from the rest (e.g. with a logarithm law, or by dividing the two equations)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the error depends only on H and r, not on the true age", points: 1, dimension: proof }
+    - id: b
+      prompt: For a substance with a half-life of {{H}} years, how many years too old does each object seem to be? Give your answer to the nearest year.
+      rating: 1480
+      answer: { type: numeric, key: '-\frac{ {{H}}\log_{10} {{r}} }{\log_{10} 2}', places: 0 }
+  solution: |
+    **(a)** Let the true age be $t$ and the true mass be $N$. The scale shows ${{r}}N$, and this gives an age $s$, where
+    $${{r}}N = N_0 \times \left(\frac{1}{2}\right)^{\frac{s}{H} }, \qquad N = N_0 \times \left(\frac{1}{2}\right)^{\frac{t}{H} }.$$
+
+    Divide the first equation by the second. Both $N$ and $N_0$ cancel:
+    $${{r}} = \left(\frac{1}{2}\right)^{\frac{s - t}{H} }.$$
+
+    Take logarithms: $\log_{10} {{r}} = -\dfrac{s - t}{H}\log_{10} 2$, so
+    $$s - t = -\frac{H\log_{10} {{r}} }{\log_{10} 2}.$$
+
+    The right side has only $H$ and {{r}} in it. So the error $s - t$ is the same for every object, whatever its true age $t$ is.
+
+    **(b)** With $H = {{H}}$, the error is $-\dfrac{ {{H}}\log_{10} {{r}} }{\log_{10} 2} \approx {{K}}$ years. It is positive, so each object seems too old.
+  verify: |
+    def answers(H, p, **rest):
+        age = lambda ratio: H*log(1/ratio)/log(2)
+        r = 1 - Rational(p, 100)
+        errors = [N(age(r*q) - age(q), 30) for q in (Rational(1, 2), Rational(1, 7), Rational(9, 10))]
+        assert max(errors) - min(errors) < 1e-20
+        return {"b": errors[0]}
+
+# Rating: finds the index in a power law from one ratio, then uses it both ways; nearest anchor: divide before integrating (1500).
+- id: meth.logarithms.log-models.width-of-a-crater
+  title: "How Wide Is the Crater?"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Finding a model's constants"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1530, reading: 1500 }
+  variants:
+    - { m: 16, w: 2, W: twice, b: '\frac{1}{4}', K: '1.78', c: 3, E: 81, r: 4, z: '16 = 2^4', j: 4 }
+    - { m: 8, w: 2, W: twice, b: '\frac{1}{3}', K: '2.15', c: 5, E: 125, r: 3, z: '8 = 2^3', j: 3 }
+    - { m: 81, w: 3, W: 3 times, b: '\frac{1}{4}', K: '1.78', c: 2, E: 16, r: 4, z: '81 = 3^4', j: 4 }
+    - { m: 27, w: 3, W: 3 times, b: '\frac{1}{3}', K: '2.15', c: 4, E: 64, r: 3, z: '27 = 3^3', j: 3 }
+  stem: |
+    When a rock from space hits the ground with energy $E$, it leaves a hole $w$ meters wide. Scientists plot $\log_{10} w$ against $\log_{10} E$, and the points lie on a straight line. So
+    $$\log_{10} w = a + b\log_{10} E,$$
+    where $a$ and $b$ are constants. A rock with {{m}} times the energy of another leaves a hole that is {{W}} as wide.
+  parts:
+    - id: a
+      prompt: Find the exact value of $b$.
+      rating: 1480
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: b
+      prompt: How many times as wide is the hole when the energy is 10 times as large? Give your answer correct to 2 decimal places.
+      rating: 1500
+      answer: { type: numeric, key: '10^{ {{b}} }' }
+    - id: c
+      prompt: How many times as large must the energy be for a hole {{c}} times as wide?
+      rating: 1530
+      answer: { type: numeric, key: '{{E}}' }
+  solution: |
+    Take two rocks and subtract their equations. The constant $a$ goes, and
+    $$\log_{10} \frac{w_2}{w_1} = b\log_{10} \frac{E_2}{E_1}.$$
+
+    **(a)** Here $\dfrac{E_2}{E_1} = {{m}}$ and $\dfrac{w_2}{w_1} = {{w}}$. Since ${{z}}$,
+    $$\log_{10} {{w}} = b\log_{10} {{m}} = {{j}}b\log_{10} {{w}},$$
+    so ${{j}}b = 1$ and $b = {{b}}$.
+
+    **(b)** Now $\log_{10} \dfrac{w_2}{w_1} = {{b}}\log_{10} 10 = {{b}}$. So the hole is $10^{ {{b}} } \approx {{K}}$ times as wide.
+
+    **(c)** We need $\log_{10} {{c}} = {{b}}\log_{10} \dfrac{E_2}{E_1}$. Multiply by {{r}}:
+    $$\log_{10} \frac{E_2}{E_1} = {{r}}\log_{10} {{c}} = \log_{10} {{c}}^{{r}},$$
+    so the energy must be ${{c}}^{{r}} = {{E}}$ times as large.
+  verify: |
+    def answers(m, w, c, **rest):
+        b = nsimplify(N(log(w)/log(m), 40), rational=True, tolerance=1e-20)
+        assert Integer(m)**b == w
+        return {"a": b, "b": N(10**b, 30), "c": Integer(c)**(1/b)}
+
+# Rating: one idea, following the ratio of the two groups in place of the share; nearest: Specialist questions near 1640. Methods Tier 5 (§7).
+- id: meth.logarithms.log-models.from-one-tenth-to-nine-tenths
+  title: "The New App Takes Over"
+  skills: { primary: meth.logarithms.log-models }
+  subsection: "Solving for time in growth and decay"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1710 }
+  variants:
+    - { p: 20, u: '0.8', q: 60, v: '1.6', m: 2, K: '6.34' }
+    - { p: 10, u: '0.9', q: 35, v: '1.35', m: '1.5', K: '10.84' }
+    - { p: 40, u: '0.6', q: 50, v: '1.5', m: '2.5', K: '4.80' }
+  stem: |
+    Everyone in a country uses exactly one of two apps, an old one and a new one. After $t$ years, the old app has $A \times a^t$ users and the new app has $B \times b^t$ users, where $A$, $B$, $a$ and $b$ are positive constants and $b > a$. The *share* of the new app is the fraction of all the users who use it.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the share of the new app takes exactly as long to go from 10% to 50% as it takes to go from 50% to 90%.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: ratio, description: "Looks at the ratio of new users to old users, or gets an equivalent equation for the time from a share", points: 1, dimension: reasoning }
+          - { id: values, description: "Finds this ratio at the three shares (1/9, 1 and 9)", points: 1, dimension: reasoning }
+          - { id: exponential, description: "Shows that the ratio is multiplied by the same number, b/a, every year", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the two times are equal, because the ratio is multiplied by 9 in both", points: 1, dimension: proof }
+    - id: b
+      prompt: The number of people who use the old app falls by {{p}}% each year, and the number who use the new app grows by {{q}}% each year. How many years does the share of the new app take to go from 10% to 90%? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '\frac{\log_{10} 81}{\log_{10} {{m}} }' }
+  solution: |
+    **(a)** The share itself has an awkward formula. Look instead at the ratio of new users to old users:
+    $$R = \frac{B \times b^t}{A \times a^t} = \frac{B}{A} \times \left(\frac{b}{a}\right)^t.$$
+
+    This is exponential growth, because $\dfrac{b}{a} > 1$. The three shares give these ratios:
+
+    - share 10%: 1 new user for every 9 old ones, so $R = \dfrac{1}{9}$
+    - share 50%: equal numbers, so $R = 1$
+    - share 90%: 9 new users for every old one, so $R = 9$.
+
+    From 10% to 50%, $R$ is multiplied by 9. From 50% to 90%, $R$ is multiplied by 9 again. In exponential growth, the time to multiply by 9 is always the same, $\dfrac{\log_{10} 9}{\log_{10} \frac{b}{a} }$, whatever the starting value. So the two times are equal.
+
+    **(b)** Here $\dfrac{b}{a} = \dfrac{ {{v}} }{ {{u}} } = {{m}}$, so $R$ is multiplied by {{m}} each year. It must go from $\dfrac{1}{9}$ to 9, which is a factor of 81. So ${{m}}^t = 81$ and
+    $$t = \frac{\log_{10} 81}{\log_{10} {{m}} } \approx {{K}} \text{ years}.$$
+  verify: |
+    def answers(p, q, **rest):
+        a, b = 1 - Rational(p, 100), 1 + Rational(q, 100)
+        # Start both apps with the same number of users, and find when the share is s
+        when = lambda s: log(s/(1 - s))/log(b/a)
+        s = Rational(1, 10)
+        t = when(s)
+        assert abs(N(b**t/(a**t + b**t) - s, 30)) < 1e-20
+        return {"b": N(when(1 - s) - t, 30)}

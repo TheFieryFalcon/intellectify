@@ -1826,3 +1826,245 @@
                     new[y] = new.get(y, 0) + q/2
             spots = new
         return {"a": spots[0]}
+
+# Extra questions, 25 December 2026
+
+# Rating: finds that the unknown probability cancels from a condition on a total; nearest anchor: groups with no labels (1590).
+- id: meth.discrete.binomial-problems.a-probability-you-dont-need
+  title: "A Probability You Don't Need"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1540 }
+  variants:
+    - { m: 8, n: 12, T: 20, k: 3, j: 2, i: 1, a: 28, b: 12, c: 1140, K: '0.2947', s: 17, u: 6, v: 11 }
+    - { m: 10, n: 20, T: 30, k: 4, j: 2, i: 2, a: 45, b: 190, c: 27405, K: '0.3120', s: 26, u: 8, v: 18 }
+    - { m: 6, n: 9, T: 15, k: 3, j: 1, i: 2, a: 6, b: 36, c: 455, K: '0.4747', s: 12, u: 5, v: 7 }
+    - { m: 12, n: 18, T: 30, k: 4, j: 3, i: 1, a: 220, b: 18, c: 27405, K: '0.1445', s: 26, u: 9, v: 17 }
+  stem: |
+    Two buses take a school to camp, with {{m}} students on the first bus and {{n}} on the second. Each student forgets to bring a hat with the same probability, independently of the others. Nobody knows what this probability is.
+
+    Altogether, exactly {{k}} students forgot their hats. Find the probability that exactly {{j}} of them were on the first bus. Give your answer correct to 4 decimal places.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '\frac{ {{a}} \times {{b}} }{ {{c}} }', rounding: probability }
+  solution: |
+    Let $p$ be the unknown probability, and $q = 1 - p$.
+
+    For exactly {{j}} on the first bus and {{k}} altogether, there must be {{j}} on the first bus and {{i}} on the second. The buses are independent, so this has probability
+    $$\binom{ {{m}} }{ {{j}} }p^{{j}}q^{{u}} \times \binom{ {{n}} }{ {{i}} }p^{{i}}q^{ {{v}} } = {{a}} \times {{b}} \times p^{{k}}q^{ {{s}} }.$$
+
+    The condition is that exactly {{k}} of all {{T}} students forgot their hats:
+    $$\binom{ {{T}} }{ {{k}} }p^{{k}}q^{ {{s}} } = {{c}}\,p^{{k}}q^{ {{s}} }.$$
+
+    Divide. The powers of $p$ and $q$ are the same on the top and the bottom, so they cancel:
+    $$\frac{ {{a}} \times {{b}} }{ {{c}} } \approx {{K}}.$$
+
+    So $p$ isn't needed. Once we know that {{k}} students forgot their hats, every group of {{k}} students is equally likely to be the one that did.
+  verify: |
+    def answers(m, n, k, j, **rest):
+        p = symbols("p", positive=True)
+        P = lambda N0, x: binomial(N0, x)*p**x*(1 - p)**(N0 - x)
+        total = sum(P(m, x)*P(n, k - x) for x in range(0, k + 1))
+        r = cancel(P(m, j)*P(n, k - j)/total)
+        assert not r.free_symbols
+        return {"a": r}
+
+# Rating: an "all work" inequality that rounds down, then again with a probability worked out first; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.how-many-parts-at-most
+  title: "How Many Parts Can a Machine Have?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1450 }
+  variants:
+    - { r: '0.99', f: '0.01', a: '0.9', d: '0.9999', n: 10, x: '0.9044', X: 11, y: '0.8953', N: 1053, t: '1053.6' }
+    - { r: '0.98', f: '0.02', a: '0.9', d: '0.9996', n: 5, x: '0.9039', X: 6, y: '0.8858', N: 263, t: '263.3' }
+    - { r: '0.95', f: '0.05', a: '0.8', d: '0.9975', n: 4, x: '0.8145', X: 5, y: '0.7738', N: 89, t: '89.1' }
+    - { r: '0.97', f: '0.03', a: '0.75', d: '0.9991', n: 9, x: '0.7602', X: 10, y: '0.7374', N: 319, t: '319.5' }
+  stem: |
+    Each part of a machine works for a whole year with probability {{r}}, independently of the other parts. The machine works only if *all* of its parts work. It must work for a whole year with a probability of at least {{a}}.
+  parts:
+    - id: a
+      prompt: What is the greatest number of parts that the machine can have?
+      rating: 1400
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: Now every part is replaced by a pair of these parts. A pair works if at least one of its two parts works, and the machine works if all of its pairs work. What is the greatest number of pairs that the machine can have?
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** With $n$ parts, the probability that all of them work is ${{r}}^n$. We need ${{r}}^n \ge {{a}}$. The left side gets smaller as $n$ grows, so look for the last $n$ that works:
+    $${{r}}^{ {{n}} } \approx {{x}}, \qquad {{r}}^{ {{X}} } \approx {{y}}.$$
+
+    So the machine can have at most {{n}} parts.
+
+    **(b)** A pair fails only if both parts fail, which has probability ${{f}}^2$. So a pair works with probability $1 - {{f}}^2 = {{d}}$.
+
+    With $n$ pairs we need ${{d}}^n \ge {{a}}$. Solving ${{d}}^n = {{a}}$ on a calculator gives $n \approx {{t}}$. The probability falls as $n$ grows, so round *down*: at most {{N}} pairs.
+
+    Using twice as many parts allows a much larger machine.
+  verify: |
+    def answers(r, a, **rest):
+        r, a = Rational(str(r)), Rational(str(a))
+        def most(p):
+            n, v = 0, Integer(1)
+            p = Float(p, 60)
+            while v*p >= a:
+                v, n = v*p, n + 1
+            return n
+        return {"a": most(r), "b": most(1 - (1 - r)**2)}
+
+# Rating: chooses a cut-off from one distribution and tests it on another; nearest anchor: a circle through two corners (1550).
+- id: meth.discrete.binomial-problems.two-ways-to-be-wrong
+  title: "Two Ways to Be Wrong"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1550, reading: 1550 }
+  variants:
+    - { n: 50, g: '0.02', b: '0.1', G: 2, B: 10, c: 3, i: 2, u: '0.0784', v: '0.0178', k: '0.250293905953', K: '0.2503' }
+    - { n: 80, g: '0.01', b: '0.05', G: 1, B: 5, c: 2, i: 1, u: '0.1908', v: '0.0466', k: '0.230620504916', K: '0.2306' }
+    - { n: 40, g: '0.05', b: '0.2', G: 5, B: 20, c: 4, i: 3, u: '0.1381', v: '0.0480', k: '0.0759144954499', K: '0.0759' }
+    - { n: 100, g: '0.02', b: '0.06', G: 2, B: 6, c: 5, i: 4, u: '0.0508', v: '0.0155', k: '0.440692724174', K: '0.4407' }
+  stem: |
+    A store buys phone chargers in very large deliveries. In a *good* delivery {{G}}% of the chargers are faulty, and in a *bad* delivery {{B}}% are faulty. The store tests {{n}} chargers chosen at random, and sends the delivery back if more than $c$ of them are faulty, where $c$ is a whole number.
+  parts:
+    - id: a
+      prompt: The store wants to send back a good delivery with a probability of at most 0.05. Find the smallest value of $c$ that it can use.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: The store uses this value of $c$. Find the probability that it keeps a bad delivery, correct to 4 decimal places.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** For a good delivery, the number of faulty chargers in the test is $X \sim \text{Bin}({{n}}, {{g}})$. We need $P(X > c) \le 0.05$. This probability gets smaller as $c$ grows, so find the first $c$ that works:
+    $$P(X > {{i}}) \approx {{u}}, \qquad P(X > {{c}}) \approx {{v}}.$$
+
+    So $c = {{c}}$.
+
+    **(b)** For a bad delivery, the number of faulty chargers is $Y \sim \text{Bin}({{n}}, {{b}})$. The store keeps the delivery if $Y \le {{c}}$:
+    $$P(Y \le {{c}}) \approx {{K}}.$$
+
+    So there are two ways to be wrong. A smaller $c$ would catch more of the bad deliveries, but it would also send back more of the good ones. Only a larger test makes both mistakes less likely.
+  verify: |
+    def answers(n, g, b, **rest):
+        g, b = Rational(str(g)), Rational(str(b))
+        upto = lambda p, c: sum(binomial(n, x)*p**x*(1 - p)**(n - x) for x in range(c + 1))
+        c = 0
+        while 1 - upto(g, c) > Rational(1, 20):
+            c += 1
+        return {"a": c, "b": N(upto(b, c), 15)}
+
+# Rating: sees that one vote matters only in a tie, then a second binomial step; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.your-vote-decides
+  title: "When Does Your Vote Decide?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1450 }
+  variants:
+    - { n: 20, h: 10, o: 21, k: '0.176197052002', K: '0.1762', p: '0.6', u: '0.117141550536', U: '0.1171', m: 4, w: '0.539432416903', W: '0.5394' }
+    - { n: 10, h: 5, o: 11, k: '0.24609375', K: '0.2461', p: '0.7', u: '0.1029193452', U: '0.1029', m: 3, w: '0.571498811245', W: '0.5715' }
+    - { n: 12, h: 6, o: 13, k: '0.2255859375', K: '0.2256', p: '0.6', u: '0.176579149824', U: '0.1766', m: 5, w: '0.721473736270', W: '0.7215' }
+    - { n: 16, h: 8, o: 17, k: '0.196380615234', K: '0.1964', p: '0.7', u: '0.0486780199976', U: '0.0487', m: 6, w: '0.730659026764', W: '0.7307' }
+  stem: |
+    You are one of the {{o}} members of a club. The club votes "yes" or "no" on each question, and the side with more votes wins. Your vote *decides* the result if changing it would change which side wins. The other {{n}} members vote independently of each other. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: On most questions, each of the others votes "yes" with probability 0.5. Find the probability that your vote decides the result.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: On one question, each of the others votes "yes" with probability {{p}}. Find the probability that your vote decides the result.
+      rating: 1390
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+    - id: c
+      prompt: The club votes on {{m}} questions like the ones in part (a), and the votes on different questions are independent. Find the probability that your vote decides at least one of them.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** Suppose that the other {{n}} votes aren't equal. There is an even number of them, so one side is at least 2 votes ahead, and your vote can't change the winner. So your vote decides the result exactly when the others split {{h}} to {{h}}.
+
+    Let $X$ be the number of the others who vote "yes". $X \sim \text{Bin}({{n}}, 0.5)$, and
+    $$P(X = {{h}}) = \binom{ {{n}} }{ {{h}} } \times 0.5^{ {{n}} } \approx {{K}}.$$
+
+    **(b)** Now $X \sim \text{Bin}({{n}}, {{p}})$, and $P(X = {{h}}) \approx {{U}}$.
+
+    **(c)** Each question is a trial, and a success is a question that your vote decides. The probability of no successes in {{m}} trials is $(1 - {{K}}\ldots)^{{m}}$, using the full value from part (a). So the probability of at least one is
+    $$1 - (1 - {{K}}\ldots)^{{m}} \approx {{W}}.$$
+  verify: |
+    def answers(n, p, m, **rest):
+        def decides(p):
+            total = 0
+            for yes in range(n + 1):
+                if (2*(yes + 1) > n + 1) != (2*yes > n + 1):
+                    total += binomial(n, yes)*p**yes*(1 - p)**(n - yes)
+            return total
+        a = decides(Rational(1, 2))
+        return {"a": N(a, 15), "b": N(decides(Rational(str(p))), 15), "c": N(1 - (1 - a)**m, 15)}
+
+# Rating: one idea, comparing a probability with an expected value term by term; nearest: Specialist proofs near 1640. Methods Tier 5 (§7).
+- id: meth.discrete.binomial-problems.no-more-than-the-mean
+  title: "A Quick Limit on a Small Risk"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1700
+  responseSkills: { calculation: 1400, reasoning: 1690, proof: 1700 }
+  variants:
+    - { p: '0.00002', c: 1, C: '0.01', k: 500 }
+    - { p: '0.00005', c: 2, C: '0.02', k: 400 }
+    - { p: '0.0004', c: 5, C: '0.05', k: 125 }
+  stem: |
+    Let $X \sim \text{Bin}(n, p)$, where $0 < p < 1$.
+  parts:
+    - id: a
+      prompt: By comparing the sums for $P(X \ge 1)$ and $E(X)$, prove that $P(X \ge 1) \le np$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: sums, description: "Writes P(X ≥ 1) as the sum of P(X = x), and E(X) as the sum of x P(X = x), for x from 1 to n", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the sums term by term, using x ≥ 1 and that probabilities aren't negative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P(X ≥ 1) ≤ E(X), and uses E(X) = np", points: 1, dimension: proof }
+    - id: b
+      prompt: Deduce that $(1 - p)^n \ge 1 - np$.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: complement, description: "Uses P(X ≥ 1) = 1 − (1 − p)ⁿ in part (a), and rearranges", points: 1, dimension: proof }
+    - id: c
+      prompt: Each time a safety switch is used, it fails with probability {{p}}, independently of the other times. What is the greatest number of uses for which part (a) guarantees that the probability of any failure is at most {{c}}%?
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Write both as sums. The value $x = 0$ adds nothing to the mean, so
+    $$P(X \ge 1) = \sum_{x = 1}^n P(X = x), \qquad E(X) = \sum_{x = 1}^n x \times P(X = x).$$
+
+    In each term $x \ge 1$, and $P(X = x)$ isn't negative. So $P(X = x) \le x \times P(X = x)$. Every term of the first sum is at most the matching term of the second. So
+    $$P(X \ge 1) \le E(X) = np.$$
+
+    **(b)** "At least one" is the complement of "none", so $P(X \ge 1) = 1 - (1 - p)^n$. By (a), $1 - (1 - p)^n \le np$. Rearrange to get
+    $$(1 - p)^n \ge 1 - np.$$
+
+    **(c)** With $n$ uses, (a) says that the probability of at least one failure is at most ${{p}}n$. This is at most {{C}} when
+    $$n \le \frac{ {{C}} }{ {{p}} } = {{k}}.$$
+
+    So it is guaranteed for up to {{k}} uses, and no power has to be worked out.
+  verify: |
+    def answers(p, c, **rest):
+        p = Rational(p)
+        n = floor(Rational(c, 100)/p)
+        assert 1 - (1 - p)**n <= n*p
+        return {"c": n}

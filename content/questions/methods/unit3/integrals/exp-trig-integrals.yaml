@@ -1467,3 +1467,214 @@
         F = x**2/4 + x*sin(x)*cos(x)/2 - sin(x)**2/4
         assert simplify(diff(F, x) - x*cos(x)**2) == 0
         return {"a": diff(x*sin(x)*cos(x), x), "b": F}
+
+# Extra questions, 25 December 2026
+
+# Rating: checks answers by differentiating, then links their constants with identities; nearest anchor: vowels together (1450).
+- id: meth.integrals.exp-trig-integrals.three-students-one-integral
+  title: "Three Students and One Integral"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating sin x and cos x"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    Four students find $\displaystyle\int \sin x\cos x\,dx$. Their answers look different.
+  parts:
+    - id: a
+      prompt: Which of the answers are right? Select all that apply.
+      marks: 2
+      rating: 1410
+      options:
+        - { id: a, text: "Ann: $\\dfrac{1}{2}\\sin^2 x + c$" }
+        - { id: b, text: "Ben: $-\\dfrac{1}{2}\\cos^2 x + c$" }
+        - { id: c, text: "Cal: $-\\dfrac{1}{4}\\cos 2x + c$" }
+        - { id: d, text: "Dev: $\\dfrac{1}{2}\\sin^2 x\\cos^2 x + c$" }
+      answer: { type: multi-select, key: [a, b, c] }
+    - id: b
+      prompt: Ann and Ben both want the antiderivative whose graph passes through the origin. How much greater is Ben's constant than Ann's?
+      rating: 1440
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: c
+      prompt: How much greater is Cal's constant than Ann's, for the same curve?
+      rating: 1460
+      answer: { type: numeric, key: '\frac{1}{4}' }
+  solution: |
+    **(a)** Differentiate each answer.
+
+    - Ann: $\dfrac{1}{2} \times 2\sin x \times \cos x = \sin x\cos x$, which is right.
+    - Ben: $-\dfrac{1}{2} \times 2\cos x \times (-\sin x) = \sin x\cos x$, which is right.
+    - Cal: $-\dfrac{1}{4} \times (-2\sin 2x) = \dfrac{1}{2}\sin 2x = \sin x\cos x$, which is right, because $\sin 2x = 2\sin x\cos x$.
+    - Dev multiplied the two antiderivatives of the factors. At $x = \dfrac{\pi}{4}$ the graph of $\sin^2 x\cos^2 x$ is at its highest, so its gradient is 0. But $\sin x\cos x = \dfrac{1}{2}$ there. So Dev is wrong.
+
+    **(b)** At the origin, Ann needs $0 + c = 0$, so $c = 0$. Ben needs $-\dfrac{1}{2} + c = 0$, so $c = \dfrac{1}{2}$. Ben's constant is greater by $\dfrac{1}{2}$.
+
+    The reason is that $\dfrac{1}{2}\sin^2 x = \dfrac{1}{2}(1 - \cos^2 x) = -\dfrac{1}{2}\cos^2 x + \dfrac{1}{2}$.
+
+    **(c)** Cal needs $-\dfrac{1}{4} + c = 0$, so $c = \dfrac{1}{4}$. This is $\dfrac{1}{4}$ more than Ann's constant.
+  verify: |
+    def answers():
+        x = symbols("x")
+        given = {"a": sin(x)**2/2, "b": -cos(x)**2/2, "c": -cos(2*x)/4, "d": sin(x)**2*cos(x)**2/2}
+        right = [k for k, F in given.items() if simplify(diff(F, x) - sin(x)*cos(x)) == 0]
+        assert right == ["a", "b", "c"]
+        c = {k: -F.subs(x, 0) for k, F in given.items()}
+        return {"b": c["b"] - c["a"], "c": c["c"] - c["a"]}
+
+# Rating: recognizes a perfect square under a power, then one routine integral; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.exp-trig-integrals.a-square-under-a-power
+  title: "Don't Expand This Power"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrals of f(ax − b)"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { g: '(9x^2 - 12x + 4)^4', q: '9x^2 - 12x + 4', l: '3x - 2', r: '(3x - 2)^8', K: '\frac{(3x - 2)^9}{27}', a: 3, b: -2, n: 8, s: 9 }
+    - { g: '(4x^2 + 4x + 1)^3', q: '4x^2 + 4x + 1', l: '2x + 1', r: '(2x + 1)^6', K: '\frac{(2x + 1)^7}{14}', a: 2, b: 1, n: 6, s: 7 }
+    - { g: '(25x^2 - 10x + 1)^2', q: '25x^2 - 10x + 1', l: '5x - 1', r: '(5x - 1)^4', K: '\frac{(5x - 1)^5}{25}', a: 5, b: -1, n: 4, s: 5 }
+    - { g: '\frac{1}{(4x^2 + 12x + 9)^2}', q: '4x^2 + 12x + 9', l: '2x + 3', r: '(2x + 3)^{-4}', K: '-\frac{1}{6(2x + 3)^3}', a: 2, b: 3, n: -4, s: -3 }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$, for $x > 1$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [1.1, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The quadratic is a perfect square: ${{q}} = ({{l}})^2$. So the integrand is ${{r}}$, a power of a linear function.
+
+    Raise the index to ${{s}}$, divide by ${{s}}$, and divide by the number in front of $x$, which is {{a}}:
+    $$\int {{r}}\,dx = \frac{({{l}})^{ {{s}} } }{ {{a}} \times ({{s}})} + c = {{K}} + c.$$
+  verify: |
+    def answers(a, b, n, **rest):
+        x, u = symbols("x u", positive=True)
+        # Integrate the quadratic form directly, with u = ax + b only for the antiderivative of a power
+        F = integrate(u**n, u).subs(u, a*x + b)/a
+        square = expand((a*x + b)**2)
+        assert simplify(diff(F, x) - square**Rational(n, 2)).subs(x, Rational(3, 2)) == 0
+        return {"a": F}
+
+# Rating: finds which exponentials have equal integral and derivative, then uses two starting values; nearest anchor: vowels together (1450) and longer.
+- id: meth.integrals.exp-trig-integrals.integrating-or-differentiating
+  title: "Was It Integrated or Differentiated?"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating eˣ"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { p: 7, q: 1, a: 4, b: 3, f: '4e^x + 3e^{-x}', d: '4e^x - 3e^{-x}', k: '4e^x - 3e^{-x} - 1' }
+    - { p: 8, q: 2, a: 5, b: 3, f: '5e^x + 3e^{-x}', d: '5e^x - 3e^{-x}', k: '5e^x - 3e^{-x} - 2' }
+    - { p: 9, q: 5, a: 7, b: 2, f: '7e^x + 2e^{-x}', d: '7e^x - 2e^{-x}', k: '7e^x - 2e^{-x} - 5' }
+    - { p: 5, q: 3, a: 4, b: 1, f: '4e^x + e^{-x}', d: '4e^x - e^{-x}', k: '4e^x - e^{-x} - 3' }
+  stem: |
+    For some functions, integrating and differentiating give the same result, apart from the constant:
+    $$\int f(x)\,dx = f'(x) + c.$$
+  parts:
+    - id: a
+      prompt: The function $e^{kx}$ is one of them. Find all possible values of the constant $k$.
+      rating: 1410
+      answer: { type: set, key: ['1', '-1'] }
+    - id: b
+      prompt: |
+        Every function of the form $f(x) = ae^x + be^{-x}$, where $a$ and $b$ are constants, is also one of them. For one of these, $f(0) = {{p}}$ and $f'(0) = {{q}}$. $f(x) =$
+      marks: 2
+      rating: 1440
+      answer: { type: expression, key: '{{f}}', vars: { x: { domain: [-2, 2] } } }
+    - id: c
+      prompt: Find the antiderivative $F$ of this function $f$ with $F(0) = 0$. $F(x) =$
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    **(a)** The integral is $\dfrac{1}{k}e^{kx} + c$ and the derivative is $ke^{kx}$. They match when $\dfrac{1}{k} = k$, so $k^2 = 1$ and $k = 1$ or $k = -1$.
+
+    **(b)** $f(0) = a + b = {{p}}$. Also $f'(x) = ae^x - be^{-x}$, so $f'(0) = a - b = {{q}}$. Add the two equations: $2a = {{p}} + {{q}}$, so $a = {{a}}$ and $b = {{b}}$. So
+    $$f(x) = {{f}}.$$
+
+    **(c)** Every antiderivative is $f'(x) + c$, which is ${{d}} + c$. At $x = 0$ this is ${{q}} + c$, and it must be 0. So $c = -{{q}}$ and
+    $$F(x) = {{k}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        x, k, a, b = symbols("x k a b")
+        ks = solve(1/k - k, k)
+        f = a*exp(x) + b*exp(-x)
+        s = solve([f.subs(x, 0) - p, diff(f, x).subs(x, 0) - q], [a, b])
+        g = f.subs(s)
+        F = integrate(g, x)
+        return {"a": ks, "b": g, "c": F - F.subs(x, 0)}
+
+# Rating: splits off one factor and rewrites it with the inside of the bracket; nearest anchor: Tier 4 questions near 1600.
+- id: meth.integrals.exp-trig-integrals.one-spare-exponential
+  title: "One Exponential Left Over"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { g: 'e^{2x}(e^x + 1)^5', u: 'e^x + 1', b: 1, n: '5', e: '(e^x + 1) - 1', r: 'e^x(e^x + 1)^6 - e^x(e^x + 1)^5', h: '(e^x + 1)^{m + 1}', K: '\frac{(e^x + 1)^7}{7} - \frac{(e^x + 1)^6}{6}' }
+    - { g: 'e^{2x}(e^x + 3)^3', u: 'e^x + 3', b: 3, n: '3', e: '(e^x + 3) - 3', r: 'e^x(e^x + 3)^4 - 3e^x(e^x + 3)^3', h: '(e^x + 3)^{m + 1}', K: '\frac{(e^x + 3)^5}{5} - \frac{3(e^x + 3)^4}{4}' }
+    - { g: 'e^{2x}\sqrt{e^x + 1}', u: 'e^x + 1', b: 1, n: '1/2', e: '(e^x + 1) - 1', r: 'e^x(e^x + 1)^{\frac{3}{2} } - e^x(e^x + 1)^{\frac{1}{2} }', h: '(e^x + 1)^{m + 1}', K: '\frac{2}{5}(e^x + 1)^{\frac{5}{2} } - \frac{2}{3}(e^x + 1)^{\frac{3}{2} }' }
+    - { g: '\frac{e^{2x} }{\sqrt{e^x + 4} }', u: 'e^x + 4', b: 4, n: '-1/2', e: '(e^x + 4) - 4', r: 'e^x(e^x + 4)^{\frac{1}{2} } - 4e^x(e^x + 4)^{-\frac{1}{2} }', h: '(e^x + 4)^{m + 1}', K: '\frac{2}{3}(e^x + 4)^{\frac{3}{2} } - 8\sqrt{e^x + 4}' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [-1, 1] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The derivative of ${{u}}$ is $e^x$. By the chain rule, the derivative of ${{h}}$ is $(m + 1)e^x({{u}})^m$. So a *single* factor of $e^x$ beside the bracket is easy to integrate:
+    $$\int e^x({{u}})^m\,dx = \frac{({{u}})^{m + 1} }{m + 1} + c.$$
+
+    Here there are two factors, because $e^{2x} = e^x \times e^x$. Keep one of them, and write the other one with the bracket: $e^x = {{e}}$. Then
+    $${{g}} = {{r}}.$$
+
+    Each term now has a single factor of $e^x$, so
+    $$\int {{g}}\,dx = {{K}} + c.$$
+  verify: |
+    def answers(b, n, **rest):
+        x, u = symbols("x u", positive=True)
+        n = Rational(n)
+        F = integrate(expand((u - b)*u**n), u).subs(u, exp(x) + b)
+        assert all(abs(N(diff(F, x) - exp(2*x)*(exp(x) + b)**n, 30, subs={x: v})) < 1e-15 for v in (Rational(1, 3), Rational(-2, 3), 1))
+        return {"a": F}
+
+# Rating: one idea, seeing ∫xeˣ dx with another function in place of x; nearest: Specialist questions near 1640. Methods Tier 5 (§7).
+- id: meth.integrals.exp-trig-integrals.an-old-integral-in-disguise
+  title: "An Old Integral in Disguise"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1700
+  responseSkills: { calculation: 1640, reasoning: 1700 }
+  variants:
+    - { g: '\sin x\cos x\,e^{\sin x}', y: '\sin x', d: '\cos x', w: '(\cos x) \times \sin x\,e^{\sin x}', m: '', K: '(\sin x - 1)e^{\sin x}', Y: 'sin(x)', c: '1' }
+    - { g: 'e^{2x}e^{e^x}', y: 'e^x', d: 'e^x', w: '(e^x) \times e^x\,e^{e^x}', m: '', K: '(e^x - 1)e^{e^x}', Y: 'exp(x)', c: '1' }
+    - { g: 'x^3e^{x^2}', y: 'x^2', d: '2x', w: '\frac{1}{2}(2x) \times x^2\,e^{x^2}', m: '\frac{1}{2}', K: '\frac{1}{2}(x^2 - 1)e^{x^2}', Y: 'x**2', c: '1/2' }
+    - { g: '\sin x\cos x\,e^{\cos x}', y: '\cos x', d: '-\sin x', w: '-(-\sin x) \times \cos x\,e^{\cos x}', m: '-', K: '(1 - \cos x)e^{\cos x}', Y: 'cos(x)', c: '-1' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$.
+  parts:
+    - id: a
+      marks: 5
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [-1.2, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The derivative of $(x - 1)e^x$ is $e^x + (x - 1)e^x = xe^x$. So $(x - 1)e^x$ is an antiderivative of $xe^x$.
+
+    Now put a function $y$ in place of $x$. By the chain rule,
+    $$\frac{d}{dx}\left((y - 1)e^y\right) = ye^y \times \frac{dy}{dx}.$$
+
+    Look for this pattern in the integrand. The index of $e$ suggests $y = {{y}}$, with $\dfrac{dy}{dx} = {{d}}$. Then
+    $${{g}} = {{w}}.$$
+
+    So it is ${{m}}ye^y \times \dfrac{dy}{dx}$, and
+    $$\int {{g}}\,dx = {{m}}(y - 1)e^y + c = {{K}} + c.$$
+  verify: |
+    def answers(Y, c, **rest):
+        x, A, B = symbols("x A B")
+        y = sympify(Y, locals={"x": x})
+        g = {"sin(x)": sin(x)*cos(x)*exp(sin(x)), "exp(x)": exp(2*x)*exp(exp(x)), "x**2": x**3*exp(x**2), "cos(x)": sin(x)*cos(x)*exp(cos(x))}[Y]
+        # Write the integrand as k y eʸ dy/dx, and find an antiderivative (Ay + B)eʸ in terms of y
+        k = simplify(g/(y*exp(y)*diff(y, x)))
+        assert k.is_number
+        t = symbols("t")
+        s = solve(Poly(expand(diff((A*t + B)*exp(t), t)*exp(-t) - k*t), t).coeffs(), [A, B])
+        F = (s[A]*y + s[B])*exp(y)
+        assert simplify(diff(F, x) - g) == 0
+        return {"a": F}

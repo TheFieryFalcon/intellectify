@@ -1879,3 +1879,229 @@
         t = {2: Rational(1, 4), 4: Rational(1, 2), 10: Rational(1, 4)}
         m = sum(x*p for x, p in t.items())
         return {"a": sum(Abs(x - m)*p for x, p in t.items()), "b": sqrt(sum((x - m)**2*p for x, p in t.items()))}
+
+# Extra questions, 25 December 2026
+
+# Rating: sees that only the ties are worth something, by symmetry; nearest anchor: a projection used for a distance (1500), and shorter.
+- id: meth.discrete.expectation.a-tie-goes-to-ann
+  title: "A Tie Goes to Ann"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1440 }
+  variants:
+    - { n: 6, W: 12, t: '\frac{1}{6}', l: '\frac{5}{12}', a: '\frac{7}{12}', F: 2, m: 36 }
+    - { n: 10, W: 5, t: '\frac{1}{10}', l: '\frac{9}{20}', a: '\frac{11}{20}', F: '0.5', m: 100 }
+    - { n: 8, W: 20, t: '\frac{1}{8}', l: '\frac{7}{16}', a: '\frac{9}{16}', F: '2.5', m: 64 }
+    - { n: 20, W: 10, t: '\frac{1}{20}', l: '\frac{19}{40}', a: '\frac{21}{40}', F: '0.5', m: 400 }
+  stem: |
+    Ann and Bob each roll a fair die with {{n}} sides, numbered 1 to {{n}}. The player with the higher number wins the game. If the numbers are equal, Ann wins. The loser pays the winner \${{W}}.
+  parts:
+    - id: a
+      prompt: Find the exact probability that Ann wins.
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: How many dollars should Ann pay Bob before each game, to make the game fair?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{F}}' }
+  solution: |
+    **(a)** There are {{m}} equally likely results, and {{n}} of them are ties. So a tie has probability ${{t}}$. If there is no tie, each player is equally likely to have the higher number. So each of them has the higher number with probability
+    $$\frac{1}{2}\left(1 - {{t}}\right) = {{l}}.$$
+
+    Ann also wins the ties, so she wins with probability ${{l}} + {{t}} = {{a}}$.
+
+    **(b)** Before the payment, Ann's expected gain is
+    $${{W}} \times {{a}} - {{W}} \times {{l}} = {{W}} \times {{t}} = {{F}} \text{ dollars}.$$
+
+    The games without a tie cancel, so Ann's advantage comes only from the ties. She should pay Bob \${{F}} before each game. Then both of them have an expected gain of 0.
+  verify: |
+    def answers(n, W, **rest):
+        wins = sum(1 for a in range(1, n + 1) for b in range(1, n + 1) if a >= b)
+        p = Rational(wins, n**2)
+        return {"a": p, "b": W*p - W*(1 - p)}
+
+# Rating: turns three facts into three equations, one of them through E(X²); nearest anchor: a three-set Venn count (1420) and longer.
+- id: meth.discrete.expectation.three-facts-three-unknowns
+  title: "Three Facts for Three Probabilities"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { m: '1.4', v: '1.24', s: '3.2', a: '0.2', b: '0.5', c: '0.3', d: '1.8', M: '1.96' }
+    - { m: '0.9', v: '0.69', s: '1.5', a: '0.3', b: '0.6', c: '0.1', d: '0.6', M: '0.81' }
+    - { m: '1.9', v: '1.29', s: '4.9', a: '0.1', b: '0.4', c: '0.5', d: '3', M: '3.61' }
+    - { m: '1.4', v: '1.84', s: '3.8', a: '0.4', b: '0.2', c: '0.4', d: '2.4', M: '1.96' }
+  stem: |
+    A random variable $X$ takes only the values 0, 1 and 3, with probabilities $a$, $b$ and $c$. Its mean is {{m}} and its variance is {{v}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: $c =$
+      rating: 1440
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The mean gives
+    $$b + 3c = {{m}}.$$
+
+    For a second equation, use $\text{Var}(X) = E(X^2) - \mu^2$. So $E(X^2) = {{v}} + {{m}}^2 = {{v}} + {{M}} = {{s}}$, which gives
+    $$b + 9c = {{s}}.$$
+
+    Subtract the first from the second: $6c = {{d}}$, so $c = {{c}}$. Then $b = {{m}} - 3 \times {{c}} = {{b}}$.
+
+    The probabilities add to 1, so $a = 1 - {{b}} - {{c}} = {{a}}$.
+  verify: |
+    def answers(m, v, **rest):
+        a, b, c = symbols("a b c")
+        m, v = Rational(str(m)), Rational(str(v))
+        var = sum((x - m)**2*p for x, p in ((0, a), (1, b), (3, c)))
+        s = solve([a + b + c - 1, b + 3*c - m, var - v], [a, b, c])
+        return {"a": s[a], "b": s[b], "c": s[c]}
+
+# Rating: sets up a variance with a letter and then finds its largest value from a limit on p; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.expectation.a-little-over-a-little-under
+  title: "A Little Over, a Little Under"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1400 }
+  variants:
+    - { m: 500, d: 10, u: 510, l: 490, s: 4, D: 100, S: 16, E: 200, p: '0.08' }
+    - { m: 750, d: 5, u: 755, l: 745, s: 3, D: 25, S: 9, E: 50, p: '0.18' }
+    - { m: 600, d: 20, u: 620, l: 580, s: 10, D: 400, S: 100, E: 800, p: '0.125' }
+    - { m: 250, d: 5, u: 255, l: 245, s: 2, D: 25, S: 4, E: 50, p: '0.08' }
+  stem: |
+    A machine fills bottles with juice. A bottle gets {{l}} mL with probability $p$, {{u}} mL with probability $p$, and {{m}} mL otherwise. Let $X$ mL be the amount in a bottle.
+  parts:
+    - id: a
+      prompt: The standard deviation of $X$ is {{s}} mL. Find $p$.
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: The machine is getting worse, so $p$ is growing. What is the greatest standard deviation that $X$ could ever have, in mL?
+      rating: 1430
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    The distribution is symmetrical, so the mean is {{m}}. The distances from the mean are {{d}}, {{d}} and 0, so
+    $$\text{Var}(X) = {{d}}^2 \times p + {{d}}^2 \times p + 0 = {{E}}p.$$
+
+    **(a)** The variance is ${{s}}^2 = {{S}}$. So ${{E}}p = {{S}}$ and $p = {{p}}$.
+
+    **(b)** The variance ${{E}}p$ grows with $p$. The probabilities $p$ and $p$ can't add to more than 1, so $p$ is at most $0.5$. Then the variance is {{D}}, and the standard deviation is {{d}} mL.
+
+    This is when no bottle gets {{m}} mL any more, so every bottle is exactly {{d}} mL from the mean.
+  verify: |
+    def answers(m, d, s, **rest):
+        p = symbols("p", positive=True)
+        table = {m - d: p, m + d: p, m: 1 - 2*p}
+        mu = simplify(sum(x*q for x, q in table.items()))
+        var = expand(sum((x - mu)**2*q for x, q in table.items()))
+        return {"a": solve(var - s**2, p)[0], "b": sqrt(var.subs(p, Rational(1, 2)))}
+
+# Rating: compares plans by mean cost over mean life, which the student has to set up; nearest anchor: groups with no labels (1590).
+- id: meth.discrete.expectation.replace-it-before-it-breaks
+  title: "Replace It Before It Breaks?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1570 }
+  variants:
+    - { a: '0.2', b: '0.2', c: '0.6', F: 900, R: 150, E: '2.4', A: 375, s: '0.4', q: '0.8', C: 450, L: '1.8', B: 250, w: 'So it is cheaper to replace the filters early.' }
+    - { a: '0.1', b: '0.1', c: '0.8', F: 540, R: 150, E: '2.7', A: 200, s: '0.2', q: '0.9', C: 228, L: '1.9', B: 120, w: 'So it is cheaper to replace the filters early.' }
+    - { a: '0.4', b: '0.4', c: '0.2', F: 900, R: 600, E: '1.8', A: 500, s: '0.8', q: '0.6', C: 840, L: '1.6', B: 525, w: 'So replacing the filters early costs more here. A planned replacement is expensive, and few filters last until the third month.' }
+    - { a: '0.25', b: '0.25', c: '0.5', F: 900, R: 150, E: '2.25', A: 400, s: '0.5', q: '0.75', C: 525, L: '1.75', B: 300, w: 'So it is cheaper to replace the filters early.' }
+  stem: |
+    A factory always has one filter in use. A new filter breaks at the end of its first month with probability {{a}}, at the end of its second month with probability {{b}}, and otherwise at the end of its third month. When a filter breaks, a new one goes in at once, and this costs \${{F}} altogether.
+
+    - **Plan A:** use every filter until it breaks.
+    - **Plan B:** after 2 months, replace a filter that hasn't broken. This planned replacement costs only \${{R}}. (A filter that breaks at the end of its first or second month still costs \${{F}}.)
+
+    Find the average cost *per month* of each plan over a long time.
+  parts:
+    - id: a
+      prompt: Plan A, in dollars per month
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: Plan B, in dollars per month
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    Think of a large number $N$ of filters, used one after another. Together they cost about $N$ times the mean cost of one filter, and they last about $N$ times the mean life of one filter. So
+    $$\text{average cost per month} = \frac{\text{mean cost of a filter} }{\text{mean life of a filter} }.$$
+
+    **Plan A.** Every filter costs \${{F}}. Its mean life is $1 \times {{a}} + 2 \times {{b}} + 3 \times {{c}} = {{E}}$ months. So the cost is
+    $$\frac{ {{F}} }{ {{E}} } = {{A}} \text{ dollars per month}.$$
+
+    **Plan B.** A filter breaks in the first two months with probability ${{a}} + {{b}} = {{s}}$, and otherwise has a planned replacement. So its mean cost is
+    $${{F}} \times {{s}} + {{R}} \times {{c}} = {{C}} \text{ dollars}.$$
+
+    It lasts 1 month with probability {{a}}, and 2 months otherwise. Its mean life is $1 \times {{a}} + 2 \times {{q}} = {{L}}$ months. So the cost is
+    $$\frac{ {{C}} }{ {{L}} } = {{B}} \text{ dollars per month}.$$
+
+    {{w}}
+  verify: |
+    def answers(a, b, c, F, R, **rest):
+        p = {1: Rational(a), 2: Rational(b), 3: Rational(c)}
+        assert sum(p.values()) == 1
+        A = Integer(F)/sum(m*q for m, q in p.items())
+        # Plan B, one life at a time: (months, cost)
+        plan = {m: (m, F) if m <= 2 else (2, R) for m in p}
+        B = sum(p[m]*plan[m][1] for m in p)/sum(p[m]*plan[m][0] for m in p)
+        return {"a": A, "b": B}
+
+# Rating: one idea, choosing a random place and using its expected value to prove that something exists; nearest: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.discrete.expectation.someone-reaches-the-average
+  title: "Three Neighbors With a Large Total"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    This question uses an expected value to prove that something must exist.
+  parts:
+    - id: a
+      prompt: |
+        A random variable $X$ takes a finite number of values, and its mean is $\mu$. Prove that at least one of the values of $X$ with a positive probability is greater than or equal to $\mu$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that every value with a positive probability is less than μ (or argues directly from the largest value)", points: 1, dimension: proof }
+          - { id: contradiction, description: "Shows that the mean would then be less than μ, using that the probabilities add to 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The numbers 1 to 10 are written around a circle, in any order. Prove that there are always three numbers next to each other with a total of at least 17.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: variable, description: "Defines a random variable that suits the problem (e.g. the total of three neighbors starting from a random place), or considers the average of all ten totals", points: 1, dimension: reasoning }
+          - { id: count, description: "Shows that each number is in exactly three of the ten totals", points: 1, dimension: reasoning }
+          - { id: mean, description: "Finds the mean total, 16.5", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that some total is at least 16.5, and so at least 17 because it is a whole number", points: 1, dimension: proof }
+  solution: |
+    **(a)** Suppose that every value $x$ with a positive probability is less than $\mu$. Then $x \times P(X = x) < \mu \times P(X = x)$ for each of them. Add these up:
+    $$E(X) = \sum x \times P(X = x) < \mu \sum P(X = x) = \mu \times 1 = \mu.$$
+
+    But $E(X) = \mu$, so this is impossible. So at least one of the values is greater than or equal to $\mu$.
+
+    **(b)** Choose one of the 10 places on the circle at random, each with probability $\dfrac{1}{10}$. Let $X$ be the total of the number there and the next two numbers clockwise. So
+    $$E(X) = \frac{1}{10} \times (\text{the sum of all ten totals of three neighbors}).$$
+
+    How large is this sum? Each number on the circle is in exactly three of the totals: once as the first number, once as the second and once as the third. So the sum of all ten totals is
+    $$3 \times (1 + 2 + \cdots + 10) = 3 \times 55 = 165,$$
+    whatever the order of the numbers is. So $E(X) = 16.5$.
+
+    By (a), at least one of the totals is 16.5 or more. The totals are whole numbers, so that one is at least 17.

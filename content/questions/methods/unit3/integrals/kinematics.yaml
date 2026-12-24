@@ -1855,3 +1855,241 @@
     **(c)** Look at any interval from $t$ to $t + 1$. If the velocity were more than 5 for the whole interval, the displacement would change by more than 5 m. If it were less than 5 for the whole interval, the displacement would change by less than 5 m. Both are impossible.
 
     So either the velocity is exactly 5 at some moment, or it is more than 5 at one moment and less than 5 at another. In the second case the graph of $v$ has no breaks, so it must cross the height 5 in between. Either way, the robot is moving at exactly 5 m/s at some moment in the interval.
+
+# Extra questions, 25 December 2026
+
+# Rating: turns "one lap ahead" into a difference of displacements; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.kinematics.one-lap-ahead
+  title: "One Lap Ahead"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1430 }
+  variants:
+    - { L: 400, u: 4, a: '0.02', h: '0.01', t: 200, S: 40000, D: 800, z: '2 laps' }
+    - { L: 250, u: 10, a: '0.05', h: '0.025', t: 100, S: 10000, D: 1000, z: '4 laps' }
+    - { L: 400, u: 8, a: '0.08', h: '0.04', t: 100, S: 10000, D: 800, z: '2 laps' }
+    - { L: 300, u: 6, a: '0.06', h: '0.03', t: 100, S: 10000, D: 600, z: '2 laps' }
+  stem: |
+    Two cyclists start side by side and ride the same way around a closed track, which is {{L}} m long. After $t$ seconds, cyclist $A$ is moving at ${{u}} + {{a}}t$ m/s and cyclist $B$ is moving at a constant {{u}} m/s.
+  parts:
+    - id: a
+      prompt: After how many seconds are they side by side again for the first time?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: How many meters has cyclist $B$ ridden by then?
+      rating: 1290
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    **(a)** Cyclist $A$ is faster the whole time. They are next side by side when $A$ is exactly one lap ahead, so when $A$ has ridden {{L}} m farther than $B$. If that is at $t = T$, then
+    $$\int_0^T ({{u}} + {{a}}t)\,dt - \int_0^T {{u}}\,dt = \int_0^T {{a}}t\,dt = {{h}}T^2 = {{L}}.$$
+
+    So $T^2 = {{S}}$ and $T = {{t}}$.
+
+    **(b)** $B$ has ridden ${{u}} \times {{t}} = {{D}}$ m, which is exactly {{z}}. So they meet at the starting line.
+  verify: |
+    def answers(L, u, a, **rest):
+        t, T = symbols("t T", positive=True)
+        a = Rational(str(a))
+        A = integrate(u + a*t, (t, 0, T))
+        s = solve(A - u*T - L, T)
+        assert len(s) == 1
+        return {"a": s[0], "b": u*s[0]}
+
+# Rating: needs a split integral and two different averages; nearest anchor: a three-set Venn count (1420) and longer.
+- id: meth.integrals.kinematics.average-speed-and-average-velocity
+  title: "Average Speed Isn't Average Velocity"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1440
+  responseSkills: { calculation: 1410, reasoning: 1420, reading: 1410 }
+  variants:
+    - { f: '6t - 12', F: '3t^2 - 12t', T: 6, r: 2, P: -12, Q: 48, x: 36, D: 60, V: 6, S: 10, A: 6, B: -12, C: 0 }
+    - { f: '8 - 2t', F: '8t - t^2', T: 10, r: 4, P: 16, Q: -36, x: -20, D: 52, V: -2, S: '5.2', A: -2, B: 8, C: 0 }
+    - { f: '3t^2 - 12', F: 't^3 - 12t', T: 4, r: 2, P: -16, Q: 32, x: 16, D: 48, V: 4, S: 12, A: 0, B: -12, C: 3 }
+    - { f: '12 - 6t', F: '12t - 3t^2', T: 6, r: 2, P: 12, Q: -48, x: -36, D: 60, V: -6, S: 10, A: -6, B: 12, C: 0 }
+  stem: |
+    A particle moves in a straight line. Its velocity after $t$ seconds is $v = {{f}}$ m/s. Its average *velocity* is its change in displacement divided by the time, and its average *speed* is the distance it travels divided by the time.
+  parts:
+    - id: a
+      prompt: Find its average velocity from $t = 0$ to $t = {{T}}$, in m/s.
+      rating: 1340
+      answer: { type: numeric, key: '{{V}}' }
+    - id: b
+      prompt: Find its average speed from $t = 0$ to $t = {{T}}$, in m/s.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    An antiderivative of $v$ is ${{F}}$.
+
+    **(a)** The change in displacement is $\Big[{{F}}\Big]_0^{ {{T}} } = {{x}}$ m. So the average velocity is ${{x}} \div {{T}} = {{V}}$ m/s.
+
+    **(b)** The velocity is 0 at $t = {{r}}$ and changes sign there, so the particle turns around. Split the time there:
+    $$\Big[{{F}}\Big]_0^{ {{r}} } = {{P}}, \qquad \Big[{{F}}\Big]_{ {{r}} }^{ {{T}} } = {{Q}}.$$
+
+    Count both parts of the trip as positive: the distance is {{D}} m. So the average speed is ${{D}} \div {{T}} = {{S}}$ m/s.
+  verify: |
+    def answers(A, B, C, T, **rest):
+        t = symbols("t", real=True)
+        v = C*t**2 + A*t + B
+        turns = sorted(r for r in solve(v, t) if 0 < r < T)
+        cuts = [0, *turns, T]
+        legs = [integrate(v, (t, p, q)) for p, q in zip(cuts, cuts[1:])]
+        return {"a": sum(legs)/Integer(T), "b": sum(Abs(d) for d in legs)/Integer(T)}
+
+# Rating: reads an acceleration in two pieces and integrates twice, or uses symmetry; nearest anchor: a projection used for a distance (1500) and harder.
+- id: meth.integrals.kinematics.a-gentle-start
+  title: "A Gentle Start for the Train"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1540
+  responseSkills: { calculation: 1500, reasoning: 1530, reading: 1510 }
+  variants:
+    - { A: '1.2', T: 5, D: 10, V: 6, X: 30, H: 3 }
+    - { A: 2, T: 3, D: 6, V: 6, X: 18, H: 3 }
+    - { A: '1.5', T: 4, D: 8, V: 6, X: 24, H: 3 }
+    - { A: '1.8', T: 10, D: 20, V: 18, X: 180, H: 9 }
+  stem: |
+    A sudden change of acceleration makes passengers fall over. So when a train starts from rest, its acceleration goes up at a steady rate from 0 to {{A}} m/s² in the first {{T}} seconds. Then it goes back down to 0 at the same steady rate in the next {{T}} seconds.
+  parts:
+    - id: a
+      prompt: Find the velocity of the train after {{D}} seconds, in m/s.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{V}}' }
+    - id: b
+      prompt: How many meters does the train travel in these {{D}} seconds?
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{X}}' }
+  solution: |
+    **(a)** The change in velocity is the area under the acceleration-time graph. This graph is a triangle with base {{D}} and height {{A}}, so the final velocity is
+    $$\frac{1}{2} \times {{D}} \times {{A}} = {{V}} \text{ m/s}.$$
+
+    **(b)** The acceleration graph is symmetrical about $t = {{T}}$. So the velocity gained in the last $s$ seconds is the same as the velocity gained in the first $s$ seconds. This means that
+    $$v({{D}} - s) = {{V}} - v(s).$$
+
+    So the velocities at $s$ seconds after the start and $s$ seconds before the end always add to {{V}} m/s, and their average is {{H}} m/s. Pair up all the times like this: the average velocity over the {{D}} seconds is {{H}} m/s. So the train travels ${{H}} \times {{D}} = {{X}}$ m.
+
+    **Another way.** Integrate twice. For $0 \le t \le {{T}}$, $a = \dfrac{ {{A}} }{ {{T}} }t$. For ${{T}} \le t \le {{D}}$, $a = \dfrac{ {{A}} }{ {{T}} }({{D}} - t)$. Use the velocity and displacement at $t = {{T}}$ from the first piece to find the constants for the second. This also gives {{X}} m.
+  verify: |
+    def answers(A, T, **rest):
+        t, s = symbols("t s", positive=True)
+        A = Rational(str(A))
+        v1 = integrate(A*s/T, (s, 0, t))
+        x1 = integrate(v1.subs(t, s), (s, 0, T))
+        v2 = v1.subs(t, T) + integrate(A*(2*T - s)/T, (s, T, t))
+        return {"a": simplify(v2.subs(t, 2*T)), "b": simplify(x1 + integrate(v2.subs(t, s), (s, T, 2*T)))}
+
+# Rating: proves a ratio that doesn't depend on the distance, then finds a least time; nearest anchor: Tier 4 set-ups (1570).
+- id: meth.integrals.kinematics.when-to-start-braking
+  title: "When to Start Braking"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560, proof: 1560 }
+  variants:
+    - { p: 2, q: 4, D: 150, V: 20, W: 400, a: 10, b: 5, k: 15, i: '\frac{1}{4} + \frac{1}{8}', c: '\frac{3}{8}' }
+    - { p: 1, q: 3, D: 96, V: 12, W: 144, a: 12, b: 4, k: 16, i: '\frac{1}{2} + \frac{1}{6}', c: '\frac{2}{3}' }
+    - { p: 3, q: 2, D: 60, V: 12, W: 144, a: 4, b: 6, k: 10, i: '\frac{1}{6} + \frac{1}{4}', c: '\frac{5}{12}' }
+    - { p: 2, q: 3, D: 240, V: 24, W: 576, a: 12, b: 8, k: 20, i: '\frac{1}{4} + \frac{1}{6}', c: '\frac{5}{12}' }
+  stem: |
+    A cart moves $D$ meters along a straight track, from rest to rest, in the shortest possible time. So it speeds up with a constant acceleration of $p$ m/s² until it reaches some velocity $V$ m/s. At once it brakes, with a constant acceleration of $-q$ m/s², until it stops at the end of the track. Here $p$ and $q$ are positive.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the cart must start to brake when it has covered the fraction $\dfrac{q}{p + q}$ of the track, whatever $D$ is.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: first, description: "Finds the distance covered while speeding up in terms of V and p, V²/(2p)", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds the distance covered while braking in terms of V and q, V²/(2q)", points: 1, dimension: reasoning }
+          - { id: fraction, description: "Writes the first distance as a fraction of the total, and V² cancels", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the fraction to q/(p + q), so that it doesn't depend on D", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the shortest possible time, in seconds, when $p = {{p}}$, $q = {{q}}$ and $D = {{D}}$.
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** *Speeding up.* The velocity is $pt$, so it reaches $V$ at $t = \dfrac{V}{p}$. The distance covered is
+    $$\int_0^{\frac{V}{p} } pt\,dt = \frac{p}{2} \times \frac{V^2}{p^2} = \frac{V^2}{2p}.$$
+
+    *Braking.* After $s$ seconds of braking the velocity is $V - qs$, so the cart stops at $s = \dfrac{V}{q}$. The distance covered is
+    $$\int_0^{\frac{V}{q} } (V - qs)\,ds = \frac{V^2}{q} - \frac{V^2}{2q} = \frac{V^2}{2q}.$$
+
+    The first distance as a fraction of the total is
+    $$\frac{\frac{V^2}{2p} }{\frac{V^2}{2p} + \frac{V^2}{2q} } = \frac{\frac{1}{p} }{\frac{1}{p} + \frac{1}{q} } = \frac{q}{p + q}.$$
+
+    (The last step multiplies the top and the bottom by $pq$.) There is no $V$ or $D$ in it, so the fraction is the same for every length of track.
+
+    **(b)** The two distances add to {{D}} m:
+    $$V^2\left({{i}}\right) = {{c}}V^2 = {{D}},$$
+    so $V^2 = {{W}}$ and $V = {{V}}$. The cart speeds up for ${{V}} \div {{p}} = {{a}}$ s and brakes for ${{V}} \div {{q}} = {{b}}$ s. The shortest time is {{k}} s.
+  verify: |
+    def answers(p, q, D, **rest):
+        t, x, y = symbols("t x y", positive=True)
+        # x seconds speeding up, then y seconds braking
+        s = solve([p*x - q*y, integrate(p*t, (t, 0, x)) + integrate(p*x - q*t, (t, 0, y)) - D], [x, y], dict=True)
+        assert len(s) == 1
+        first = integrate(p*t, (t, 0, s[0][x]))
+        assert first/D == Rational(q, p + q)
+        return {"b": s[0][x] + s[0][y]}
+
+# Rating: one idea, adding two integrals in which the weights T − t and t add to T; nearest: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.integrals.kinematics.early-pushes-count-more
+  title: "Early Pushes Count More"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1720 }
+  stem: |
+    A sled starts from rest at the origin and moves along a straight line. After $t$ seconds its acceleration is $a(t)$, its velocity is $v(t)$ and its displacement is $x(t)$. It is watched for $T$ seconds.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $(T - t)v(t) + x(t)$, prove that
+        $$x(T) = \int_0^T (T - t)a(t)\,dt.$$
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: derivative, description: "Uses the product rule and x′ = v to show that the derivative is (T − t)a(t)", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates from 0 to T, so that the integral is the change in the expression", points: 1, dimension: reasoning }
+          - { id: ends, description: "Finds the expression at t = T and at t = 0, using v(0) = 0 and x(0) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A second sled also starts from rest at the origin, and has the same accelerations in the opposite order. So its acceleration after $t$ seconds is $a(T - t)$. After $T$ seconds, the two sleds have displacements $x_1$ and $x_2$, and the first has velocity $V$. Prove that $x_1 + x_2 = TV$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: apply, description: "Applies part (a) to the second sled: x₂ is the integral of (T − t)a(T − t)", points: 1, dimension: reasoning }
+          - { id: reflect, description: "Shows that this is equal to the integral of t a(t) (e.g. the graph is reflected in the line t = T/2, so the area is the same)", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the two integrals, so that the factors T − t and t add to T", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Recognizes the integral of a(t) as V, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule, and since $v'(t) = a(t)$ and $x'(t) = v(t)$,
+    $$\frac{d}{dt}\left((T - t)v(t) + x(t)\right) = -v(t) + (T - t)a(t) + v(t) = (T - t)a(t).$$
+
+    Integrate from $t = 0$ to $t = T$:
+    $$\int_0^T (T - t)a(t)\,dt = \Big[(T - t)v(t) + x(t)\Big]_0^T = \left(0 + x(T)\right) - \left(Tv(0) + x(0)\right).$$
+
+    The sled starts from rest at the origin, so $v(0) = 0$ and $x(0) = 0$. So the integral is $x(T)$.
+
+    (The factor $T - t$ is the time that is left. A push early in the trip has more time to move the sled, so it counts more.)
+
+    **(b)** Part (a) works for the second sled too, with its own acceleration:
+    $$x_1 = \int_0^T (T - t)a(t)\,dt, \qquad x_2 = \int_0^T (T - t)a(T - t)\,dt.$$
+
+    Let $g(t) = t\,a(t)$. The function in the second integral is $g(T - t)$. Its graph from 0 to $T$ is the graph of $g$ reflected in the vertical line $t = \dfrac{T}{2}$, so the signed area under it is the same:
+    $$x_2 = \int_0^T t\,a(t)\,dt.$$
+
+    Add the two:
+    $$x_1 + x_2 = \int_0^T \left((T - t) + t\right)a(t)\,dt = T\int_0^T a(t)\,dt.$$
+
+    The integral of the acceleration is the change in velocity of the first sled, which is $V - 0 = V$. So $x_1 + x_2 = TV$.
