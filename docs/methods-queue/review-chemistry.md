@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 14:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -32,6 +32,10 @@ Claim: 2026-12-24 14:40
 | Properties and structure of materials: section quiz | 2026-12-24 13:45 | 16 | 3: `one-metal-three-substances` was the practice question `sodium-chlorine-and-salt` in `chem.materials.bonding-properties` with magnesium for sodium, so `block-that-stopped-conducting` (1460) replaces it; `halogen-meets-benzene` was in the practice question `chlorinate-an-alkane` and in the tutorial, so `every-hydrogen-replaced` (1360) replaces it (both written in this review, so nobody has checked them); two variants of `molecular-formula-from-a-name` were the same as in `alkane-formula-from-name`, now hexane and pent-2-ene. No answers were wrong |
 | Properties and structure of materials: Section Challenge | 2026-12-24 13:45 | 15 | 3: `two-molecules-from-six-carbons` used the same three clues and the same argument as the practice question `four-bottles-of-c4h8` (its answers weren't wrong), so `chlorine-from-the-salt` (1730) replaces it (written in this review, so nobody has checked it); part (c) of `a-line-of-ions` described a push that didn't put ions of the same charge next to each other, now two lines side by side; the title of `solid-carbon-dioxide-glass` said quartz, but the question says diamond |
 | Chemical reactions: section quiz | 2026-12-24 13:45 | 16 | 1: `gas-instead-of-coal` asks for any two improvements, but its rubric gave the first point only for sulfur dioxide |
+| Chemical reactions: Section Challenge | 2026-12-24 14:41 | 10 | 1: part (d) of `no-gain-from-hydrogen` asked for a proof about any factory, whatever its reactions, but its rubric says that all of the carbon becomes carbon dioxide, which is false for a factory that splits methane into solid carbon and hydrogen, so the prompt now names carbon dioxide as a product |
+| Unit 1 quiz | 2026-12-24 14:41 | 30 | 0 |
+| `chem.gases.shapes` | 2026-12-24 14:41 | 25 and the tutorial | 1: `explain-a-bent-chloride` rated 1430 for the tutorial's Example 3 with another molecule, now 1390 (Tier 2) |
+| `chem.gases.polarity` | 2026-12-24 14:41 | 15 and the tutorial | 1: `two-polar-bonds-each` rated 1440 for the tutorial's Example 3 with other molecules, now 1390 (Tier 2) |
 
 ## Needs the Owner
 
@@ -55,3 +59,7 @@ Claim: 2026-12-24 14:40
 - Materials Section Challenge (`taking-rubber-apart`, 1880): part (b) works back from ozone products, like the practice question `cutting-the-double-bond`, and part (a) looks for rings, like `rings-in-a-carrot`. It was left alone because it joins them for a long chain, and part (c) is new. Decide whether the overlap is fine for a Challenge.
 - Materials Section Challenge (`twelve-pentagons`, 1830): a well-known proof, and more maths than chemistry. It was left alone because the formula is given. Decide whether to keep it.
 - The 4 items from the atoms Section Challenge to the reactions section quiz, logged on 2026-12-24, were checked in the same way: short answers and key points from the stems for every variant, by hand or with mental estimates and no script, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
+- `chem.gases.shapes` (`three-angles-that-shrink`, 1470): the tutorial gives the same three angles and the same reason, so it may be Tier 2. It was left alone because it isn't a worked example. Decide the rating.
+- Unit 1 quiz (`mineral-in-a-tablet`): the same task as the practice question `mass-in-a-sample` in `chem.materials.percentage-composition`, with other compounds. Decide whether that is different enough for a quiz.
+- Unit 1 quiz (`can-that-heats-coffee`): the rubric of part (b) gives points only for water that isn't available to react. A student could also say that extra water carries heat to the coffee better. Decide whether to accept that.
+- The 4 items from the reactions Section Challenge to polarity, logged on 2026-12-24, were checked in the same way: calculated answers from the stems for every variant, and key points for the written ones, with proofs in outline, noted before the solutions were opened. For the Unit 1 quiz and some skill questions, the printed variant values included the key or a line of its solution, so those weren't solved blind; the calculated ones were recomputed with a script afterward. Facts were checked from memory. The same decision as above covers them.
