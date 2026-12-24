@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 15:16
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -142,6 +142,16 @@ Claim: 2026-12-24 15:16
 | `meth.logarithms.ln-calculus` | 2026-12-24 14:42 | `three-changes-to-f`, `energy-from-a-gas`, `endless-region-of-size-one`, `only-the-ends-matter`, `more-often-is-always-better` |
 | `meth.logarithms.natural-log` | 2026-12-24 14:42 | `same-rule-different-graph`, `trapped-between-whole-numbers`, `multiply-then-divide`, `unknown-on-top-and-bottom`, `rounding-off-a-corner` |
 | `meth.proportions.confidence-intervals` | 2026-12-24 14:42 | `pick-the-calculation`, `a-group-inside-the-sample`, `two-out-of-three-intervals`, `a-die-in-place-of-data`, `larger-sample-worse-result` |
+| `meth.further-differentiation.exponential-derivatives` | 2026-12-24 15:17 | `which-one-fits-the-model`, `battery-that-never-changes-its-mind`, `height-and-gradient-of-a-cable`, `pressing-the-square-root-key`, `chord-against-the-middle-tangent` |
+| `meth.further-differentiation.trig-derivatives` | 2026-12-24 15:17 | `period-from-two-greatest-values`, `square-without-a-new-rule`, `average-against-greatest-rate`, `cosine-as-a-reflection`, `when-two-tangents-are-perpendicular` |
+| `meth.integrals.area-sums` | 2026-12-24 15:17 | `profit-between-two-numbers`, `error-that-falls-to-a-quarter`, `middles-hidden-in-the-left-ends`, `between-two-speed-readings`, `strips-that-get-narrower` |
+| `meth.continuous.expectation` | 2026-12-24 15:17 | `measured-from-the-other-end`, `below-the-average`, `average-of-the-survivors`, `wait-or-walk`, `two-people-on-a-beach` |
+| `meth.differentiation.first-principles` | 2026-12-24 15:17 | `slabs-rods-and-a-corner`, `smaller-step-that-makes-it-worse`, `squeezing-a-graph-sideways`, `power-rule-by-factors`, `what-makes-the-tangent-special` |
+| `meth.discrete.binomial-problems` | 2026-12-24 15:17 | `better-of-two-rounds`, `p-from-a-ratio`, `saying-everything-three-times`, `sharing-the-spare-beds`, `when-a-bent-coin-is-better` |
+| `meth.discrete.expectation` | 2026-12-24 15:17 | `how-many-different-numbers`, `how-many-winners-can-there-be`, `one-more-sector-at-the-mean`, `every-bet-is-just-as-bad`, `stopping-while-you-are-ahead` |
+| `meth.further-differentiation.product-quotient` | 2026-12-24 15:17 | `powers-from-two-rules`, `fraction-from-its-derivative`, `topping-up-a-salty-tank`, `when-a-share-grows`, `best-corner-is-a-midpoint` |
+| `meth.integrals.antidifferentiation` | 2026-12-24 15:17 | `five-answers-to-check`, `index-from-a-multiplied-input`, `removing-the-awkward-term`, `quotient-rule-backward`, `only-one-term-allowed` |
+| `meth.integrals.exp-trig-integrals` | 2026-12-24 15:17 | `when-the-number-in-front-matches`, `integrating-with-another-base`, `every-integral-is-a-shift`, `two-roots-on-the-bottom`, `ladder-down-the-powers-of-sine` |
 
 ## Full
 
@@ -201,3 +211,11 @@ None yet.
 - `meth.functions.linear.three-centers-on-one-line`: it proves a result about any triangle (the Euler line, not named), with two of the three points given. Decide whether to keep it.
 - `meth.differentiation.antiderivatives.volume-from-surface-area`: it reads a surface area as the rate of change of a volume with respect to a length, in Year 11. This isn't a related rates question, because time isn't involved. Decide whether to keep it.
 - `meth.probability.events-sets.building-events-to-order`: `events-with-conditions` in the same skill counts events with a similar "in or out" choice, at Tier 5. Decide whether to keep both.
+- `meth.integrals.area-sums.strips-that-get-narrower`: it finds the area under y = x² with strips of unequal width and a geometric sum, and takes two limits one after the other. The syllabus names only strips of equal width. Decide whether to keep it.
+- `meth.integrals.area-sums.between-two-speed-readings`: it finds the greatest and least areas under a graph whose gradient has a limit, with trapeziums in place of rectangles. Decide whether to keep it.
+- `meth.continuous.expectation.average-of-the-survivors`: it finds the mean of only the values above a number (a conditional mean, not named). The syllabus doesn't list it. Decide whether to keep it.
+- `meth.continuous.expectation.two-people-on-a-beach`: it averages a mean over a second random position, so it uses two random variables, one at a time. Decide whether to keep it.
+- `meth.differentiation.first-principles.squeezing-a-graph-sideways`: it proves the derivative of g(kx) in Year 11, before the chain rule in Year 12. Keep it as a preview, or move it to `meth.further-differentiation.chain-rule`?
+- `meth.discrete.binomial-problems.when-a-bent-coin-is-better`: it writes a probability in terms of u = pq, with the two identities needed given in the stem. Decide whether to keep it.
+- `meth.integrals.exp-trig-integrals.ladder-down-the-powers-of-sine`: it proves a reduction formula (not named) for the integral of a power of sine, with the function to differentiate given in the stem. Decide whether to keep it.
+- Checker, multi-select: the SymPy step joins a list of options into one string, so it can never match a multi-select key. `five-answers-to-check` and `measured-from-the-other-end` had checks that gave the right options, but the checks had to be removed. No other multi-select question has one. Decide whether to change the step.
