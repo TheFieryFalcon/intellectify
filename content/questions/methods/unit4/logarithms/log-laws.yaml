@@ -765,3 +765,201 @@
     Suppose that one of the indices isn't 0. Then one of the sides is greater than 1. Since $A = B$, both are. So the same number has been written as a product of primes in two ways that have no prime in common. By the fact, this is impossible.
 
     So $p = q = r = 0$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: writes both constants as powers of 10 and joins the indices; nearest anchor: a three-set count (1420).
+- id: meth.logarithms.log-laws.everything-in-base-ten
+  title: "An Exponential Rewritten With Base 10"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { A: 5, b: 2, m: '0.3010', c: '0.6990' }
+    - { A: 7, b: 3, m: '0.4771', c: '0.8451' }
+    - { A: 40, b: 6, m: '0.7782', c: '1.6021' }
+    - { A: 12, b: 5, m: '0.6990', c: '1.0792' }
+  stem: |
+    The function $y = {{A}} \times {{b}}^x$ can be written as $y = 10^{mx + c}$, where $m$ and $c$ are constants. Find the exact values of $m$ and $c$.
+  parts:
+    - id: a
+      prompt: $m =$
+      rating: 1410
+      answer: { type: numeric, key: '\log_{10} {{b}}', form: [exact] }
+    - id: b
+      prompt: $c =$
+      rating: 1400
+      answer: { type: numeric, key: '\log_{10} {{A}}', form: [exact] }
+  solution: |
+    Raising 10 to a power undoes $\log_{10}$, so any positive number can be written as a power of 10:
+    $${{b}} = 10^{\log_{10} {{b}} }, \qquad {{A}} = 10^{\log_{10} {{A}} }.$$
+
+    So
+    $$y = 10^{\log_{10} {{A}} } \times \left(10^{\log_{10} {{b}} }\right)^x = 10^{x\log_{10} {{b}} + \log_{10} {{A}} }.$$
+
+    This gives $m = \log_{10} {{b}} \approx {{m}}$ and $c = \log_{10} {{A}} \approx {{c}}$.
+  verify: |
+    def answers(A, b, **rest):
+        y = lambda x: A*Integer(b)**x
+        L = lambda v: N(ln(v)/ln(10), 30)
+        # The index at x = 0 is c, and it goes up by m when x goes up by 1.
+        return {"a": L(y(1)) - L(y(0)), "b": L(y(0))}
+
+# Rating: turns rounding into an inequality for the index, then counts; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.logarithms.log-laws.rounding-to-the-same-number
+  title: "Logarithms That Round to the Same Number"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1450 }
+  variants:
+    - { a: 5, k: 2, x: '1.5', y: '2.5', l: '11.18', h: '55.90', L: 12, H: 55, n: 44 }
+    - { a: 10, k: 2, x: '1.5', y: '2.5', l: '31.62', h: '316.23', L: 32, H: 316, n: 285 }
+    - { a: 2, k: 5, x: '4.5', y: '5.5', l: '22.63', h: '45.25', L: 23, H: 45, n: 23 }
+    - { a: 3, k: 3, x: '2.5', y: '3.5', l: '15.59', h: '46.77', L: 16, H: 46, n: 31 }
+  stem: |
+    For how many whole numbers $n$ is $\log_{ {{a}} } n$ equal to {{k}} when it is rounded to the nearest whole number?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    A number rounds to {{k}} when it is between ${{x}}$ and ${{y}}$. So we need
+    $${{x}} \le \log_{ {{a}} } n < {{y}}.$$
+
+    Write this in index form. The base is greater than 1, so a larger index gives a larger number:
+    $${{a}}^{ {{x}} } \le n < {{a}}^{ {{y}} }, \qquad {{l}}\ldots \le n < {{h}}\ldots$$
+
+    The whole numbers are {{L}}, …, {{H}}. There are ${{H}} - {{L}} + 1 = {{n}}$ of them.
+  verify: |
+    def answers(a, k, **rest):
+        half = Rational(1, 2)
+        # Compare squares, so that everything is a whole number.
+        return {"a": sum(1 for n in range(1, 2000) if a**(2*k - 1) <= n**2 < a**(2*k + 1))}
+
+# Rating: finds which numbers are built from 2, 3 and 10, then links 7 to them; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.logarithms.log-laws.logarithms-for-free
+  title: "Which Logarithms Do You Get for Free?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  stem: |
+    Before calculators, people worked out tables of logarithms by hand. Suppose that you know only these two values:
+    $$\log_{10} 2 \approx 0.3010, \qquad \log_{10} 3 \approx 0.4771.$$
+  parts:
+    - id: a
+      prompt: |
+        Which of these can you find from the two values with the laws of logarithms? Select all that apply.
+      marks: 2
+      rating: 1450
+      options:
+        - { id: a, text: "$\\log_{10} 5$" }
+        - { id: b, text: "$\\log_{10} 14$" }
+        - { id: c, text: "$\\log_{10} 72$" }
+        - { id: d, text: "$\\log_{10} 0.6$" }
+        - { id: e, text: "$\\log_{10} 11$" }
+      answer: { type: multi-select, key: [a, c, d] }
+    - id: b
+      prompt: |
+        $7^2 = 49$ is very close to 50. Treat them as equal, and use the value of $\log_{10} 2$ above to estimate $\log_{10} 7$. Give your answer to 4 decimal places.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '0.8495', places: 4 }
+  solution: |
+    **(a)** The laws let you multiply, divide and take powers. We also know that $\log_{10} 10 = 1$. So you can find the logarithm of any number that is built from 2, 3 and 10 in these ways.
+
+    - $5 = \dfrac{10}{2}$, so $\log_{10} 5 = 1 - \log_{10} 2$. Yes.
+    - $14 = 2 \times 7$ needs $\log_{10} 7$. No.
+    - $72 = 2^3 \times 3^2$, so $\log_{10} 72 = 3\log_{10} 2 + 2\log_{10} 3$. Yes.
+    - $0.6 = \dfrac{2 \times 3}{10}$, so $\log_{10} 0.6 = \log_{10} 2 + \log_{10} 3 - 1$. Yes.
+    - 11 can't be built from 2, 3 and 10 with multiplying and dividing. No. (It is $10 + 1$, but there is no law for the logarithm of a sum.)
+
+    **(b)** Take logarithms of $7^2 \approx 50 = \dfrac{100}{2}$:
+    $$2\log_{10} 7 \approx \log_{10} 100 - \log_{10} 2 \approx 2 - 0.3010 = 1.6990.$$
+
+    So $\log_{10} 7 \approx 0.8495$. The true value is $0.8451$ to 4 decimal places, so this is close.
+  verify: |
+    def answers():
+        two = Rational("0.3010")
+        return {"b": (2 - two)/2}
+
+# Rating: takes logarithms once and bounds the rest with powers of 2; nearest anchor: Specialist questions near 1620.
+- id: meth.logarithms.log-laws.two-enormous-numbers
+  title: "Comparing Two Enormous Numbers"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1630
+  responseSkills: { proof: 1630, reasoning: 1620 }
+  stem: |
+    Let $A = 2^{\left(2^{100}\right)}$ and $B = 100^{\left(100^{10}\right)}$. Both have far too many digits for a calculator.
+  parts:
+    - id: a
+      prompt: |
+        Which is larger, $A$ or $B$? Prove your answer without using decimal values of logarithms.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: logs, description: "Takes logarithms of both numbers with the same base (e.g. log₂ A = 2¹⁰⁰ and log₂ B = 100¹⁰ log₂ 100)", points: 1, dimension: reasoning }
+          - { id: base, description: "Bounds 100 by a power of 2 (e.g. 100 < 2⁷), to bound both 100¹⁰ and log₂ 100", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that the logarithm of B is less than the logarithm of A, using powers of 2 only", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that A is larger, because the number with the larger logarithm is larger when the base is greater than 1", points: 1, dimension: proof }
+  solution: |
+    Take logarithms with base 2. This undoes the outer power in $A$:
+    $$\log_2 A = 2^{100}, \qquad \log_2 B = 100^{10} \times \log_2 100.$$
+
+    Now compare these with powers of 2. Since $100 < 128 = 2^7$,
+    $$100^{10} < \left(2^7\right)^{10} = 2^{70} \qquad \text{and} \qquad \log_2 100 < 7 < 2^3.$$
+
+    So
+    $$\log_2 B < 2^{70} \times 2^3 = 2^{73} < 2^{100} = \log_2 A.$$
+
+    The base 2 is greater than 1, so the number with the larger logarithm is larger. So $A > B$.
+
+# Rating: writes both logarithms with the shared base and bounds their product; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-laws.three-neighbors
+  title: "Is the Next Logarithm Larger or Smaller?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1710 }
+  stem: |
+    You may use these two facts, where all the numbers are positive and $a$ and $b$ aren't 1:
+    $$\log_a b = \frac{1}{\log_b a} \qquad \text{and} \qquad xy \le \left(\frac{x + y}{2}\right)^2.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove, without using decimal values of logarithms, that $\log_5 6 > \log_6 7$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: base, description: "Writes both logarithms with one base (e.g. log₅ 6 = 1 ÷ log₆ 5), so that a product such as log₆ 5 × log₆ 7 can be studied", points: 1, dimension: reasoning }
+          - { id: fact, description: "Uses the second fact to bound the product by the square of half of log₆ 35 (or an equivalent bound)", points: 1, dimension: reasoning }
+          - { id: less, description: "Uses 35 < 36 to show that the product is less than 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by log₆ 5, which is positive, to reach the inequality in the question", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\log_n (n + 1) > \log_{n + 1} (n + 2)$ for every whole number $n \ge 2$.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: general, description: "Repeats the argument with base n + 1 for a general n", points: 1, dimension: proof }
+          - { id: product, description: "Shows that n(n + 2) = n² + 2n is less than (n + 1)²", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The number 6 is in both logarithms, so use it as the base. By the first fact, $\log_5 6 = \dfrac{1}{\log_6 5}$. So look at the product $\log_6 5 \times \log_6 7$. Both factors are positive, and by the second fact,
+    $$\log_6 5 \times \log_6 7 \le \left(\frac{\log_6 5 + \log_6 7}{2}\right)^2 = \left(\frac{\log_6 35}{2}\right)^2.$$
+
+    Since $35 < 36$, $\log_6 35 < \log_6 36 = 2$. So
+    $$\log_6 5 \times \log_6 7 < \left(\frac{2}{2}\right)^2 = 1.$$
+
+    Divide by $\log_6 5$, which is positive:
+    $$\log_6 7 < \frac{1}{\log_6 5} = \log_5 6.$$
+
+    **(b)** Use $n + 1$ as the base. For $n \ge 2$, $\log_{n + 1} n$ and $\log_{n + 1} (n + 2)$ are both positive. In the same way,
+    $$\log_{n + 1} n \times \log_{n + 1} (n + 2) \le \left(\frac{\log_{n + 1}\left(n(n + 2)\right)}{2}\right)^2.$$
+
+    Here $n(n + 2) = n^2 + 2n < n^2 + 2n + 1 = (n + 1)^2$, so the logarithm in the bracket is less than 2. The product is less than 1. Divide by $\log_{n + 1} n$:
+    $$\log_{n + 1} (n + 2) < \frac{1}{\log_{n + 1} n} = \log_n (n + 1).$$

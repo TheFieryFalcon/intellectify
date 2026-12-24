@@ -916,3 +916,245 @@
         g = solve(y**2/9 - u, y)
         assert len(g) == 1
         return {"b": g[0]}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: keeps the total area while two columns become one; nearest anchor: a three-set count (1420).
+- id: meth.continuous.pdfs.two-columns-into-one
+  title: "When Two Columns Become One"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410, reading: 1390 }
+  variants:
+    - { a: 5, b: 20, w: 15, h: '0.08', g: '0.02', A: '0.4', B: '0.3', T: '0.7', H: '0.035', p: '0.175' }
+    - { a: 4, b: 10, w: 6, h: '0.15', g: '0.05', A: '0.6', B: '0.3', T: '0.9', H: '0.09', p: '0.36' }
+    - { a: 10, b: 25, w: 15, h: '0.01', g: '0.04', A: '0.1', B: '0.6', T: '0.7', H: '0.028', p: '0.28' }
+    - { a: 2, b: 10, w: 8, h: '0.2', g: '0.025', A: '0.4', B: '0.2', T: '0.6', H: '0.06', p: '0.12' }
+  stem: |
+    A help line draws a histogram of the lengths of its calls, in minutes. The area of each column is its relative frequency. The column from 0 to {{a}} minutes has a height of ${{h}}$, and the column from {{a}} to {{b}} minutes has a height of ${{g}}$. There are more columns after these.
+
+    The histogram is drawn again, with a single column from 0 to {{b}} minutes in place of these two.
+  parts:
+    - id: a
+      prompt: Find the height of the new column.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{H}}', places: 4 }
+    - id: b
+      prompt: Use the *new* histogram to estimate the probability that a call lasts less than {{a}} minutes.
+      rating: 1390
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** The areas are the relative frequencies: ${{a}} \times {{h}} = {{A}}$ and ${{w}} \times {{g}} = {{B}}$. The new column holds all of these calls, so its area is ${{A}} + {{B}} = {{T}}$. It is {{b}} wide, so its height is
+    $$\frac{ {{T}} }{ {{b}} } = {{H}}.$$
+
+    This isn't the average of the two heights, because the columns have different widths.
+
+    **(b)** The part of the new column from 0 to {{a}} has an area of ${{a}} \times {{H}} = {{p}}$.
+
+    In the first histogram this probability was ${{A}}$. A wider column spreads its calls evenly, so some of the detail is lost.
+  verify: |
+    def answers(a, b, h, g, **rest):
+        h, g = Rational(str(h)), Rational(str(g))
+        H = symbols("H", positive=True)
+        # The column over [0, b] must have the same area as the two that it replaces.
+        s = solve(integrate(H, (symbols("x"), 0, b)) - a*h - (b - a)*g, H)[0]
+        return {"a": s, "b": a*s}
+
+# Rating: uses heights only as a ratio, then finds the true scale from an area of 1; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.continuous.pdfs.histogram-with-no-scale
+  title: "A Histogram That Lost Its Scale"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470, reading: 1450 }
+  variants:
+    - { b: 10, c: 15, d: 30, r: 3, s: 8, t: 2, w1: 10, w2: 5, w3: 15, A: 30, B: 40, C: 30, T: 100, N: 250, f: '0.4', k: 100, h: '0.08' }
+    - { b: 4, c: 10, d: 20, r: 5, s: 10, t: 2, w1: 4, w2: 6, w3: 10, A: 20, B: 60, C: 20, T: 100, N: 150, f: '0.6', k: 90, h: '0.1' }
+    - { b: 20, c: 30, d: 50, r: 2, s: 9, t: '3.5', w1: 20, w2: 10, w3: 20, A: 40, B: 90, C: 70, T: 200, N: 400, f: '0.45', k: 180, h: '0.045' }
+  words: { who: person }
+  stem: |
+    A printed histogram shows the ages of {{N}} trees, in years. The area of each column is its relative frequency, but the numbers on the vertical axis are missing. {{who}} measures the heights of the columns with a ruler.
+
+    | Age (years) | 0 to {{b}} | {{b}} to {{c}} | {{c}} to {{d}} |
+    |---|---|---|---|
+    | Height on the page (cm) | {{r}} | {{s}} | {{t}} |
+  parts:
+    - id: a
+      prompt: How many of the trees are from {{b}} to {{c}} years old?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: What number on the vertical axis should be level with the top of the column from {{b}} to {{c}} years?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{h}}', places: 4 }
+  solution: |
+    **(a)** The number of trees in a column is proportional to its area, whatever the scale is. Measure each area as years times centimeters:
+    $${{w1}} \times {{r}} = {{A}}, \qquad {{w2}} \times {{s}} = {{B}}, \qquad {{w3}} \times {{t}} = {{C}}.$$
+
+    The total is {{T}}, so the middle column has a fraction $\dfrac{ {{B}} }{ {{T}} } = {{f}}$ of the trees. This is ${{f}} \times {{N}} = {{k}}$ trees.
+
+    **(b)** On the true scale, the area of this column is its relative frequency, ${{f}}$. The column is {{w2}} years wide, so its height is $\dfrac{ {{f}} }{ {{w2}} } = {{h}}$.
+  verify: |
+    def answers(b, c, d, r, s, t, N, **rest):
+        q = symbols("q", positive=True)  # scale units per centimeter
+        r, s, t = (Rational(str(v)) for v in (r, s, t))
+        scale = solve(q*(b*r + (c - b)*s + (d - c)*t) - 1, q)[0]
+        return {"a": N*(c - b)*s*scale, "b": s*scale}
+
+# Rating: reads a density as a rate per hour, then solves for when it is high enough; nearest anchor: a projection used for a distance (1500).
+- id: meth.continuous.pdfs.finishers-each-minute
+  title: "How Many Runners Finish Each Minute?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1470 }
+  variants:
+    - { a: 3, b: 6, k: '\frac{2}{9}', N: 2700, t: 4, s: '4 - 3', r: '6 - 4', f: '\frac{4}{9}', H: 1200, m: 20, p: '\frac{9}{2}', J: '[4, 5]', u: 4, v: 5 }
+    - { a: 2, b: 5, k: '\frac{2}{9}', N: 5400, t: 3, s: '3 - 2', r: '5 - 3', f: '\frac{4}{9}', H: 2400, m: 40, p: '\frac{7}{2}', J: '[3, 4]', u: 3, v: 4 }
+    - { a: 1, b: 3, k: '\frac{3}{4}', N: 1600, t: '1.5', s: '1.5 - 1', r: '3 - 1.5', f: '\frac{9}{16}', H: 900, m: 15, p: '2', J: '[1.5, 2.5]', u: '1.5', v: '2.5' }
+  stem: |
+    {{N}} people run a race. The time that a runner takes, in hours, has the probability density function
+    $$f(t) = {{k}}(t - {{a}})({{b}} - t) \quad \text{for } {{a}} \le t \le {{b}},$$
+    and 0 elsewhere. One minute is so short that $f$ hardly changes during it.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the number of runners who finish in the one minute that starts at $t = {{t}}$. Give your answer to the nearest whole number.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        At what time do runners finish at the greatest rate? Give the value of $t$.
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}' }
+    - id: c
+      prompt: |
+        The finish line needs extra helpers whenever runners finish at a rate of at least {{m}} per minute. For which values of $t$ are extra helpers needed?
+      marks: 2
+      rating: 1500
+      answer: { type: interval, variable: t, key: '{{J}}' }
+  solution: |
+    **(a)** One minute is $\dfrac{1}{60}$ of an hour. The area under $f$ over this minute is close to a rectangle with height $f({{t}})$ and width $\dfrac{1}{60}$. Here
+    $$f({{t}}) = {{k}}({{s}})({{r}}) = {{f}}.$$
+
+    So the number of runners is about ${{N}} \times {{f}} \times \dfrac{1}{60} = \dfrac{ {{H}} }{60} = {{m}}$.
+
+    **(b)** The rate is proportional to $f(t)$. This is a parabola that opens downward, with zeros at {{a}} and {{b}}. Its highest point is halfway between them, at $t = {{p}}$.
+
+    **(c)** By part (a), the rate is {{m}} per minute at $t = {{t}}$. The parabola is symmetrical about $t = {{p}}$, so the other time with this rate is $t = {{v}}$. Between these times the graph is higher. So extra helpers are needed for ${{u}} \le t \le {{v}}$.
+  verify: |
+    def answers(a, b, N, t, m, **rest):
+        T = symbols("T", real=True)
+        g = (T - a)*(b - T)
+        f = g/integrate(g, (T, a, b))
+        t = Rational(str(t))
+        count = N*integrate(f, (T, t, t + Rational(1, 60)))
+        assert N*f.subs(T, t)/60 == m
+        r = sorted(solve(N*f/60 - m, T))
+        return {"a": int(floor(count + Rational(1, 2))), "b": solve(diff(f, T), T)[0], "c": Interval(r[0], r[1])}
+
+# Rating: explains a mixture with the addition and multiplication rules, and finds a combination that fails; nearest anchor: Specialist questions near 1600.
+- id: meth.continuous.pdfs.mixing-two-densities
+  title: "Mixing Two Kinds of Lamp"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1610
+  responseSkills: { proof: 1600, reasoning: 1600 }
+  stem: |
+    Two kinds of lamp are sold in the same box. The life of a lamp of kind $A$, in years, has the probability density function $f(x)$. For kind $B$ it is $g(x)$. No lamp lasts more than 10 years. A fraction $w$ of the lamps are of kind $A$, where $0 < w < 1$, and all the others are of kind $B$. Let
+    $$h(x) = w f(x) + (1 - w) g(x).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $h$ has both properties of a probability density function.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: positive, description: "Shows that h(x) is never negative, using the fact that f, g, w and 1 − w are never negative", points: 1, dimension: proof }
+          - { id: split, description: "Splits the integral of h into w times the area under f plus (1 − w) times the area under g", points: 1, dimension: reasoning }
+          - { id: one, description: "Uses the two areas of 1 to get w + (1 − w) = 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A lamp is chosen at random from the box. Prove that $h$ is the density function of its life.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: cases, description: "Splits the probability that the life is in an interval into two cases, by the kind of lamp", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Multiplies the probability of each kind by the probability for that kind, written as an integral", points: 1, dimension: reasoning }
+          - { id: combine, description: "Joins the two integrals into the integral of h over any interval", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The total area under $2f(x) - g(x)$ is also 1. Give an example of $f$ and $g$ for which it is *not* a probability density function.
+      marks: 1
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two density functions with 2f(x) < g(x) for some x, and points out that 2f(x) − g(x) is negative there", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The numbers $w$, $1 - w$, $f(x)$ and $g(x)$ are never negative, so $h(x) \ge 0$ for every $x$.
+
+    All the area is between 0 and 10, and
+    $$\int_0^{10} h(x)\,dx = w\int_0^{10} f(x)\,dx + (1 - w)\int_0^{10} g(x)\,dx = w \times 1 + (1 - w) \times 1 = 1.$$
+
+    **(b)** Let $X$ be the life of the lamp, and take any interval from $c$ to $d$. The lamp is of kind $A$ with probability $w$ and of kind $B$ with probability $1 - w$. These cases can't both happen, so
+    $$P(c \le X \le d) = w \times P(c \le X \le d \mid A) + (1 - w) \times P(c \le X \le d \mid B).$$
+
+    For each kind, the probability is an area under its own density function:
+    $$P(c \le X \le d) = w\int_c^d f(x)\,dx + (1 - w)\int_c^d g(x)\,dx = \int_c^d h(x)\,dx.$$
+
+    This is true for every interval, so $h$ is the density function of $X$.
+
+    **(c)** Let $f(x) = \dfrac{1}{2}$ for $0 \le x \le 2$, and let $g(x) = 2$ for $0 \le x \le \dfrac{1}{2}$. Both have an area of 1. But for $0 \le x \le \dfrac{1}{2}$,
+    $$2f(x) - g(x) = 1 - 2 = -1.$$
+    A density function can't be negative.
+
+# Rating: turns "the middle one is at most m" into "at least two are at most m"; nearest anchor: Specialist questions near 1620.
+- id: meth.continuous.pdfs.middle-of-three
+  title: "The Middle One of Three Random Numbers"
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.discrete.binomial] }
+  subsection: "Cumulative distribution functions"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1700 }
+  stem: |
+    A computer picks three independent numbers. Each one is equally likely to be anywhere from 0 to 1. $M$ is the middle one when they are put in order of size.
+  parts:
+    - id: a
+      prompt: |
+        For $0 \le m \le 1$, find $P(M \le m)$ in terms of $m$.
+      marks: 3
+      rating: 1710
+      answer: { type: expression, key: '3m^2 - 2m^3', vars: { m: { domain: [0, 1] } } }
+    - id: b
+      prompt: |
+        Find the probability density function of $M$ for $0 \le m \le 1$.
+      rating: 1500
+      answer: { type: expression, key: '6m - 6m^2', vars: { m: { domain: [0, 1] } } }
+    - id: c
+      prompt: |
+        The probability that a single number is between $\dfrac{1}{4}$ and $\dfrac{3}{4}$ is $\dfrac{1}{2}$. Find the exact probability that $M$ is between $\dfrac{1}{4}$ and $\dfrac{3}{4}$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '\frac{11}{16}' }
+  solution: |
+    **(a)** The middle number is at most $m$ exactly when *at least two* of the three numbers are at most $m$. Each number is at most $m$ with probability $m$, independently. So the count of numbers that are at most $m$ is binomial, with 3 trials and probability $m$:
+    $$P(M \le m) = \binom{3}{2}m^2(1 - m) + m^3 = 3m^2 - 3m^3 + m^3 = 3m^2 - 2m^3.$$
+
+    **(b)** Differentiate the cumulative distribution function: $6m - 6m^2$.
+
+    **(c)** Let $F(m) = 3m^2 - 2m^3$. Then
+    $$F\left(\frac{3}{4}\right) = \frac{27}{16} - \frac{27}{32} = \frac{27}{32}, \qquad F\left(\frac{1}{4}\right) = \frac{3}{16} - \frac{1}{32} = \frac{5}{32}.$$
+
+    The probability is $\dfrac{27}{32} - \dfrac{5}{32} = \dfrac{22}{32} = \dfrac{11}{16}$. The middle number is more likely than a single number to be near the center.
+  verify: |
+    def answers():
+        x, m = symbols("x m", positive=True)
+        # Density of the middle value: 6 orders, one value below x, one above, integrated up to m.
+        f = 6*x*(1 - x)
+        F = expand(integrate(f, (x, 0, m)))
+        return {"a": F, "b": diff(F, m), "c": F.subs(m, Rational(3, 4)) - F.subs(m, Rational(1, 4))}

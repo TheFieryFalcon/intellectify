@@ -1504,3 +1504,219 @@
         r = nsolve(diff(W, s), s, 1.4, prec=40)
         assert all(N(W.subs(s, r), 30) > N(W.subs(s, v), 30) for v in (r - 0.1, r + 0.1, 0.3, 10))
         return {"a": r, "b": N(W.subs(s, r), 30)}
+
+# Rating: finds the mean from symmetry, then the spread from one tail; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.equal-tails-give-the-mean
+  title: "What Two Equal Tails Tell You"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 12, b: 20, P: 30, p: '0.3', c: 10, d: 14, m: 16, z: '-0.5244', t: -4, s: '7.62775760715', sr: '7.63', k: '0.180825723413', r: '0.1808' }
+    - { a: 41, b: 53, P: 25, p: '0.25', c: 38, d: 44, m: 47, z: '-0.6745', t: -6, s: '8.89561331103', sr: '8.90', k: '0.212133677982', r: '0.2121' }
+    - { a: 150, b: 190, P: 16, p: '0.16', c: 160, d: 200, m: 170, z: '-0.9945', t: -20, s: '20.1114600605', sr: '20.11', k: '0.622595560459', r: '0.6226' }
+    - { a: 65, b: 77, P: 20, p: '0.2', c: 68, d: 80, m: 71, z: '-0.8416', t: -6, s: '7.12909769936', sr: '7.13', k: '0.559656593569', r: '0.5597' }
+  stem: |
+    $X$ is normally distributed, with $P(X < {{a}}) = {{p}}$ and $P(X > {{b}}) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $X$.
+      rating: 1370
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find $P({{c}} < X < {{d}})$.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The two tails have the same area, and a normal curve is symmetrical. So {{a}} and {{b}} are the same distance from the mean, one on each side. The mean is $\dfrac{ {{a}} + {{b}} }{2} = {{m}}$.
+
+    **(b)** The standard score with an area of ${{p}}$ to its left is $z \approx {{z}}$. So
+    $${{z}} = \frac{ {{a}} - {{m}} }{\sigma}, \qquad \sigma = \frac{ {{t}} }{ {{z}} } \approx {{sr}}.$$
+
+    With $\mu = {{m}}$ and the full calculator value of $\sigma$, $P({{c}} < X < {{d}}) \approx {{r}}$.
+  verify: |
+    def answers(a, b, P, c, d, **rest):
+        z = sqrt(2)*erfinv(2*Rational(P, 100) - 1)
+        m, s = symbols("m s", positive=True)
+        r = solve([m + z*s - a, m - z*s - b], [m, s], dict=True)[0]
+        cdf = lambda x: (1 + erf((x - r[m])/(r[s]*sqrt(2))))/2
+        return {"a": nsimplify(simplify(r[m])), "b": N(cdf(d) - cdf(c), 20)}
+
+# Rating: turns a target for the mean profit into a probability, then a quantile; nearest anchor: a projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.longest-guarantee
+  title: "The Longest Guarantee a Shop Can Afford"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1470 }
+  variants:
+    - { g: 60, r: 400, h: 50, m: 6, s: '1.2', d: 10, q: '0.025', k: '3.64804321855', t: '3.65' }
+    - { g: 30, r: 250, h: 25, m: 8, s: '1.5', d: 5, q: '0.02', k: '4.91937663405', t: '4.92' }
+    - { g: 45, r: 300, h: 36, m: 5, s: '0.9', d: 9, q: '0.03', k: '3.30728575266', t: '3.31' }
+    - { g: 80, r: 500, h: 75, m: 7, s: '1.1', d: 5, q: '0.01', k: '4.44101733856', t: '4.44' }
+  stem: |
+    The number of years that a coffee machine lasts is normally distributed with mean {{m}} and standard deviation ${{s}}$. A shop makes a profit of \${{g}} on each machine that it sells. It also gives a guarantee: if a machine fails within $T$ years, the shop pays \${{r}} to replace it, once only.
+  parts:
+    - id: a
+      prompt: |
+        The shop wants a mean profit of exactly \${{h}} per machine, after paying for replacements. What proportion of the machines can fail within the guarantee?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $T$, correct to 2 decimal places.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $q$ be the proportion that fail within $T$ years. Each machine costs the shop a mean of ${{r}}q$ dollars in replacements. So
+    $${{g}} - {{r}}q = {{h}}, \qquad q = \frac{ {{d}} }{ {{r}} } = {{q}}.$$
+
+    **(b)** Let $X$ be the life of a machine in years. We need $P(X < T) = {{q}}$. The inverse normal, with an area of ${{q}}$ to the left, gives $T \approx {{t}}$.
+
+    A longer guarantee would bring the mean profit below \${{h}}.
+  verify: |
+    def answers(g, r, h, m, s, **rest):
+        q = symbols("q", positive=True)
+        v = solve(g - r*q - h, q)[0]
+        T = m + Rational(str(s))*sqrt(2)*erfinv(2*v - 1)
+        return {"a": v, "b": N(T, 20)}
+
+# Rating: chooses the right condition for each of two similar statements; nearest anchor: a projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.both-of-them-heavy
+  title: "The First One, or at Least One?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1520, reading: 1490 }
+  variants:
+    - { m: 8, s: '1.5', c: 9, p: '0.252492537547', pr: '0.2525', q: '0.0638', u: '0.4412', k: '0.144487244245', r: '0.1445' }
+    - { m: 6, s: '0.8', c: '6.5', p: '0.265985529049', pr: '0.2660', q: '0.0707', u: '0.4612', k: '0.153392911942', r: '0.1534' }
+    - { m: 5, s: '1.2', c: '6.2', p: '0.158655253931', pr: '0.1587', q: '0.0252', u: '0.2921', k: '0.0861627103073', r: '0.0862' }
+    - { m: 9, s: 2, c: 10, p: '0.308537538726', pr: '0.3085', q: '0.0952', u: '0.5219', k: '0.182408741423', r: '0.1824' }
+  stem: |
+    The masses of watermelons are normally distributed with mean {{m}} kg and standard deviation ${{s}}$ kg. Two are chosen at random, and their masses are independent. A watermelon is *heavy* if its mass is more than ${{c}}$ kg.
+  parts:
+    - id: a
+      prompt: |
+        The first watermelon is heavy. Find the probability that both are heavy.
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        Instead, suppose you know only that *at least one* of the two is heavy. Find the probability that both are heavy.
+      marks: 3
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The probability that one watermelon is heavy is $p = P(X > {{c}}) \approx {{pr}}$.
+
+    **(a)** The first is heavy, so both are heavy exactly when the second one is. The masses are independent, so this has probability $p \approx {{pr}}$.
+
+    **(b)** Use the formula for conditional probability. If both are heavy, then at least one is, so the top is just $P(\text{both})$:
+    $$P(\text{both} \mid \text{at least one}) = \frac{p^2}{1 - (1 - p)^2} \approx \frac{ {{q}} }{ {{u}} } \approx {{r}}.$$
+
+    This is smaller than in part (a). "At least one is heavy" can happen in more ways than "the first is heavy", so it says less.
+  verify: |
+    def answers(m, s, c, **rest):
+        s, c = Rational(str(s)), Rational(str(c))
+        p = (1 - erf((c - m)/(s*sqrt(2))))/2
+        both, one = p*p, 2*p*(1 - p)
+        return {"a": N(p, 20), "b": N(both/(both + one), 20)}
+
+# Rating: finds an unknown proportion from an overall percentage, then reverses the condition; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.continuous.normal-probabilities.escaped-fish
+  title: "How Many of the Fish Have Escaped From a Farm?"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.probability.conditional] }
+  subsection: "Conditional normal probabilities"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1570 }
+  variants:
+    - { m: 52, s: 4, n: 45, u: 5, c: 55, P: 12, p: '0.12', f: '0.2266', g: '0.0228', t: '0.0972', d: '0.2039', w: '0.477002128278', wr: '0.4770', k: '0.900847745081', r: '0.9008' }
+    - { m: 48, s: 5, n: 42, u: 4, c: 50, P: 20, p: '0.2', f: '0.3446', g: '0.0228', t: '0.1772', d: '0.3218', w: '0.550759406928', wr: '0.5508', k: '0.948898586156', r: '0.9489' }
+    - { m: 60, s: 6, n: 50, u: 5, c: 62, P: 15, p: '0.15', f: '0.3694', g: '0.0082', t: '0.1418', d: '0.3612', w: '0.392539504911', wr: '0.3925', k: '0.966802138458', r: '0.9668' }
+    - { m: 38, s: 3, n: 33, u: 4, c: 40, P: 14, p: '0.14', f: '0.2525', g: '0.0401', t: '0.0999', d: '0.2124', w: '0.470457339684', wr: '0.4705', k: '0.848478339316', r: '0.8485' }
+  stem: |
+    A bay has wild fish, and fish of the same kind that have escaped from a farm. The two look the same. The lengths of the farmed fish, in centimeters, are normally distributed with mean {{m}} and standard deviation {{s}}. The lengths of the wild fish are normally distributed with mean {{n}} and standard deviation {{u}}. In a very large catch, {{P}}% of all the fish are longer than {{c}} cm.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the proportion of the fish in the bay that have escaped from the farm.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+    - id: b
+      prompt: |
+        A fish from the bay is longer than {{c}} cm. Estimate the probability that it has escaped from the farm.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Find the probability of a length over {{c}} cm for each kind of fish:
+
+    - farmed: ${{f}}$
+    - wild: ${{g}}$
+
+    **(a)** Let $w$ be the proportion of farmed fish. A long fish is either farmed or wild, so
+    $${{f}}w + {{g}}(1 - w) = {{p}}, \qquad {{d}}w = {{t}}, \qquad w \approx {{wr}}.$$
+    (Use the full calculator values.)
+
+    **(b)** The probability that a fish is farmed *and* long is ${{f}} \times {{wr}}$. Divide by the probability that a fish is long:
+    $$\frac{ {{f}} \times {{wr}} }{ {{p}} } \approx {{r}}.$$
+  verify: |
+    def answers(m, s, n, u, c, P, **rest):
+        up = lambda a, b: (1 - erf((c - a)/(b*sqrt(2))))/2
+        w = symbols("w")
+        v = solve(w*N(up(m, s), 30) + (1 - w)*N(up(n, u), 30) - Rational(P, 100), w)[0]
+        return {"a": v, "b": v*N(up(m, s), 30)/Rational(P, 100)}
+
+# Rating: compares two strips of equal width under a falling curve; nearest anchor: Specialist questions near 1620.
+- id: meth.continuous.normal-probabilities.twice-as-wide
+  title: "Twice as Wide Isn't Twice as Likely"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1700
+  responseSkills: { proof: 1700, reasoning: 1690 }
+  stem: |
+    $X$ is normally distributed with mean $\mu$. For $w > 0$, let $A(w) = P(\mu - w < X < \mu + w)$. The graph of the density function is symmetrical about $x = \mu$, and it falls on both sides as you move away from $\mu$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $A(2w) < 2A(w)$ for every $w > 0$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: half, description: "Uses symmetry to work with one side of the mean only (or treats both sides in the same way)", points: 1, dimension: reasoning }
+          - { id: strips, description: "Splits the area from μ to μ + 2w into two strips, each w wide", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that the outer strip has less area, because the curve is lower at every point of it", points: 1, dimension: proof }
+          - { id: conclude, description: "Combines these to get A(2w) < 2A(w)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Describe what happens to $\dfrac{A(2w)}{A(w)}$ when $w$ is very close to 0, and when $w$ is very large. Give reasons.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: small, description: "States that it is close to 2 for small w, because the curve is almost flat near the mean", points: 1, dimension: reasoning }
+          - { id: large, description: "States that it is close to 1 for large w, because both areas are close to 1", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** By symmetry, $A(w)$ is twice the area under the curve from $\mu$ to $\mu + w$. Call this area $S$, so $A(w) = 2S$.
+
+    The area from $\mu$ to $\mu + 2w$ is made of two strips, each $w$ wide: one from $\mu$ to $\mu + w$, with area $S$, and one from $\mu + w$ to $\mu + 2w$. Call the area of the second strip $T$. By symmetry again, $A(2w) = 2(S + T)$.
+
+    Slide the second strip $w$ to the left, so that it lies over the first. The curve falls as you move away from $\mu$, so every height in the second strip is less than the matching height in the first. So $T < S$, and
+    $$A(2w) = 2(S + T) < 2(S + S) = 4S = 2A(w).$$
+
+    **(b)** When $w$ is very close to 0, the curve is almost flat from $\mu$ to $\mu + 2w$. The two strips have almost the same area, so the ratio is close to 2.
+
+    When $w$ is very large, both intervals hold almost all of the area. Both $A(w)$ and $A(2w)$ are close to 1, so the ratio is close to 1.
