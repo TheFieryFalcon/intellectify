@@ -876,3 +876,237 @@
             return n*(n + 1) % 4 == 0 and n*(n + 1)//4 in sums
         assert all(fair(n) == (n % 4 in (0, 3)) for n in range(1, 25))
         return {"a": Rational(sum(range(1, 21)), 2)}
+
+# Rating: sees which number of terms has the known term in the middle; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.arithmetic-series.a-sum-from-one-term
+  title: "One Term Is Enough for a Sum"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1450
+  responseSkills: { calculation: 1390, reasoning: 1450 }
+  variants:
+    - { p: 8, m: 7, x: 12, n: 15, v: 180 }
+    - { p: 6, m: 5, x: 21, n: 11, v: 231 }
+    - { p: 13, m: 12, x: 8, n: 25, v: 200 }
+    - { p: 10, m: 9, x: 7, n: 19, v: 133 }
+  stem: |
+    You know only one thing about an arithmetic sequence: $t_{ {{p}} } = {{x}}$. For one value of $n$, this is enough to find $S_n$, the sum of its first $n$ terms.
+  parts:
+    - id: a
+      prompt: $n =$
+      rating: 1450
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: $S_n =$
+      rating: 1420
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The sum is
+    $$S_n = \frac{n}{2}\left(2t_1 + (n - 1)d\right) = n\left(t_1 + \frac{n - 1}{2}d\right).$$
+
+    We know that $t_{ {{p}} } = t_1 + {{m}}d = {{x}}$. So we know the bracket when $\dfrac{n - 1}{2} = {{m}}$, which gives $n = {{n}}$. For any other $n$, the bracket has a different multiple of $d$, and its value depends on $d$.
+
+    Then $S_{ {{n}} } = {{n}} \times {{x}} = {{v}}$.
+
+    Another way to see it: $t_{ {{p}} }$ is the middle one of the first {{n}} terms. The others come in pairs on either side of it, and the average of each pair is {{x}}. So all {{n}} terms have an average of {{x}}.
+  verify: |
+    def answers(p, x, **rest):
+        a, d = symbols("a d")
+        s = lambda n: expand(sum(a + i*d for i in range(n)).subs(a, x - (p - 1)*d))
+        ns = [n for n in range(1, 80) if not s(n).has(d)]
+        assert len(ns) == 1
+        return {"a": ns[0], "b": s(ns[0])}
+
+# Rating: completes a square from the sum formula, then uses it as a test; nearest anchor: a projection used to find a distance (1500).
+- id: meth.sequences.arithmetic-series.testing-a-total
+  title: "Is It 1 + 2 + 3 + … + n for Some n?"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1500
+  responseSkills: { calculation: 1460, reasoning: 1500 }
+  requiresCalculator: true
+  variants:
+    - { A: 3002, B: 3003, C: 3005, D: 3033, a: 24017, b: 24025, c: 24041, d: 24265, r: 155, n: 77 }
+    - { A: 2414, B: 2415, C: 2417, D: 2445, a: 19313, b: 19321, c: 19337, d: 19561, r: 139, n: 69 }
+    - { A: 4004, B: 4005, C: 4007, D: 4035, a: 32033, b: 32041, c: 32057, d: 32281, r: 179, n: 89 }
+    - { A: 1890, B: 1891, C: 1893, D: 1921, a: 15121, b: 15129, c: 15145, d: 15369, r: 123, n: 61 }
+  stem: |
+    Let $T = 1 + 2 + 3 + \cdots + n$.
+  parts:
+    - id: a
+      prompt: Write $8T + 1$ as the square of an expression in $n$.
+      marks: 2
+      rating: 1460
+      answer: { type: expression, key: '(2n + 1)^2', vars: { n: { domain: [1, 20] } }, form: [factored] }
+    - id: b
+      prompt: Exactly one of these numbers is equal to $1 + 2 + 3 + \cdots + n$ for some whole number $n$. Which one?
+      rating: 1500
+      options:
+        - { id: a, text: '{{A}}' }
+        - { id: b, text: '{{B}}' }
+        - { id: c, text: '{{C}}' }
+        - { id: d, text: '{{D}}' }
+      answer: { type: mcq, key: b }
+    - id: c
+      prompt: What is $n$ for that number?
+      rating: 1470
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** The sum formula gives $T = \dfrac{n(n + 1)}{2}$. So
+    $$8T + 1 = 4n(n + 1) + 1 = 4n^2 + 4n + 1 = (2n + 1)^2.$$
+
+    **(b)** If a number is one of these totals, then 8 times it plus 1 must be a perfect square. This is quick to test:
+
+    | Number | 8 times it, plus 1 | Square root |
+    |---|---|---|
+    | {{A}} | {{a}} | not whole |
+    | {{B}} | {{b}} | {{r}} |
+    | {{C}} | {{c}} | not whole |
+    | {{D}} | {{d}} | not whole |
+
+    So the number is {{B}}.
+
+    **(c)** $2n + 1 = {{r}}$, so $n = {{n}}$.
+  verify: |
+    def answers(A, B, C, D, **rest):
+        n = symbols("n", positive=True)
+        t = summation(symbols("k"), (symbols("k"), 1, n))
+        hits = [(o, i) for o, v in zip("abcd", (A, B, C, D)) for i in range(1, 200) if sum(range(i + 1)) == v]
+        assert len(hits) == 1
+        return {"a": factor(8*t + 1), "b": hits[0][0], "c": hits[0][1]}
+
+# Rating: pairs the terms and sees that each difference of squares is a sum; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.arithmetic-series.squares-added-and-subtracted
+  title: "Squares Added and Subtracted in Turn"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1570 }
+  stem: |
+    Squares of whole numbers are added and subtracted in turn, starting with the largest. For example, $4^2 - 3^2 + 2^2 - 1^2 = 10$.
+  parts:
+    - id: a
+      prompt: Find $100^2 - 99^2 + 98^2 - 97^2 + \cdots + 2^2 - 1^2$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '5050' }
+    - id: b
+      prompt: |
+        Prove that when $n$ is even, $n^2 - (n - 1)^2 + (n - 2)^2 - \cdots + 2^2 - 1^2$ is equal to $1 + 2 + 3 + \cdots + n$.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: pair, description: "Pairs the squares and writes each pair as a sum of two whole numbers next to each other (e.g. k² − (k − 1)² = k + (k − 1))", points: 1, dimension: reasoning }
+          - { id: every, description: "Explains that, because n is even, the pairs use every whole number from 1 to n exactly once, so the total is the sum of them all", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take the squares in pairs. Each pair is a difference of two squares, and the numbers in it differ by 1:
+    $$100^2 - 99^2 = (100 - 99)(100 + 99) = 100 + 99.$$
+
+    In the same way, $98^2 - 97^2 = 98 + 97$, and so on down to $2^2 - 1^2 = 2 + 1$. So the total is
+    $$100 + 99 + 98 + 97 + \cdots + 2 + 1 = \frac{100}{2}(1 + 100) = 5050.$$
+
+    **(b)** For any whole number $k$,
+    $$k^2 - (k - 1)^2 = \left(k - (k - 1)\right)\left(k + (k - 1)\right) = k + (k - 1).$$
+
+    Since $n$ is even, the $n$ squares split into pairs with nothing left over: $n$ with $n - 1$, then $n - 2$ with $n - 3$, down to 2 with 1. Each pair gives the sum of its two numbers. Every whole number from 1 to $n$ is in exactly one pair, so the total is $1 + 2 + 3 + \cdots + n$.
+  verify: |
+    def answers():
+        assert all(sum((-1)**(n - k)*k**2 for k in range(1, n + 1)) == sum(range(n + 1)) for n in range(2, 60, 2))
+        return {"a": sum((-1)**k*k**2 for k in range(1, 101))}
+
+# Rating: adds up open times and sees that the number of taps cancels; nearest anchor: derangements of 5 (1600).
+- id: meth.sequences.arithmetic-series.taps-opened-in-turn
+  title: "Taps Opened One After Another"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1610
+  responseSkills: { calculation: 1520, reasoning: 1610, reading: 1580 }
+  variants:
+    - { T: 24, k: 7, j: 8, l: 6, v: 42, h: 4 }
+    - { T: 30, k: 5, j: 6, l: 10, v: 50, h: 3 }
+    - { T: 20, k: 3, j: 4, l: 10, v: 30, h: 2 }
+    - { T: 18, k: 5, j: 6, l: 6, v: 30, h: 3 }
+  stem: |
+    A swimming pool has several taps, which all run at the same steady rate. With all of them open from the start, the pool fills in {{T}} hours.
+
+    One day the taps are opened one after another, with the same time between each opening and the next. They all stay open until the pool is full. The first tap is then found to have been open for {{k}} times as long as the last one.
+
+    How long did the pool take to fill that day?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: h }
+  solution: |
+    We aren't told how many taps there are, so let there be $n$. One tap would need ${{T}}n$ hours to fill the pool alone. So on any day, the times that the taps are open must add to ${{T}}n$ hours.
+
+    Let the last tap be open for $x$ hours. Then the first is open for ${{k}}x$ hours. The taps are opened at equal steps, so their open times are an arithmetic sequence with $n$ terms, from ${{k}}x$ to $x$. Their sum is
+    $$\frac{n}{2}({{k}}x + x) = {{h}}nx.$$
+
+    So ${{h}}nx = {{T}}n$. The number of taps cancels, and $x = {{l}}$.
+
+    The first tap was open the whole time, so the pool took ${{k}} \times {{l}} = {{v}}$ hours to fill.
+  verify: |
+    def answers(T, k, **rest):
+        x = symbols("x", positive=True)
+        out = set()
+        for n in range(2, 8):
+            times = [k*x - i*(k*x - x)/Integer(n - 1) for i in range(n)]
+            out.add(k*solve(sum(times) - T*n, x)[0])
+        assert len(out) == 1
+        return {"a": out.pop()}
+
+# Rating: one idea, splitting each number into a row part and a column part; nearest anchor: Specialist proofs near 1640.
+- id: meth.sequences.arithmetic-series.one-number-from-every-row
+  title: "One Number From Every Row and Column"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1700
+  responseSkills: { calculation: 1450, reasoning: 1690, proof: 1700 }
+  stem: |
+    The numbers from 1 to 100 are written in a square with 10 rows and 10 columns:
+
+    | | | | | |
+    |---|---|---|---|---|
+    | 1 | 2 | 3 | … | 10 |
+    | 11 | 12 | 13 | … | 20 |
+    | 21 | 22 | 23 | … | 30 |
+    | … | … | … | … | … |
+    | 91 | 92 | 93 | … | 100 |
+
+    You choose 10 numbers so that there is exactly one in every row and exactly one in every column.
+  parts:
+    - id: a
+      prompt: You choose 1, 12, 23 and so on, down to 100. What do your numbers add to?
+      rating: 1290
+      answer: { type: numeric, key: '505' }
+    - id: b
+      prompt: Prove that the total is the same for every choice.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: split, description: "Writes each number as a part that depends only on its row plus a part that depends only on its column (e.g. 10(r − 1) + c)", points: 1, dimension: reasoning }
+          - { id: once, description: "Uses the fact that every row and every column is used exactly once, so each row part and each column part is added exactly once", points: 1, dimension: proof }
+          - { id: total, description: "Concludes that the total doesn't depend on the choice (e.g. it is always 450 + 55 = 505)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** These numbers are an arithmetic sequence with 10 terms, from 1 to 100:
+    $$\frac{10}{2}(1 + 100) = 505.$$
+
+    **(b)** Number the rows and the columns from 1 to 10. Row 1 holds the numbers from 1 to 10. Each row down adds 10, so the number in row $r$ and column $c$ is
+    $$10(r - 1) + c.$$
+
+    The first part depends only on the row, and the second only on the column.
+
+    Now add the 10 chosen numbers. There is one in every row, so $r$ takes each value from 1 to 10 exactly once. The row parts add to
+    $$0 + 10 + 20 + \cdots + 90 = \frac{10}{2}(0 + 90) = 450.$$
+
+    There is also one in every column, so $c$ takes each value from 1 to 10 exactly once. The column parts add to
+    $$1 + 2 + \cdots + 10 = 55.$$
+
+    A different choice puts the rows and columns together in different pairs, but the two sums are the same. So the total is always $450 + 55 = 505$.
+  verify: |
+    def answers():
+        from itertools import permutations
+        for m in (3, 4, 5, 6):
+            assert len({sum(m*r + c + 1 for r, c in enumerate(p)) for p in permutations(range(m))}) == 1
+        return {"a": sum(10*r + r + 1 for r in range(10))}

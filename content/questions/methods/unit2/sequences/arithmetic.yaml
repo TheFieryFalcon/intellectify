@@ -816,3 +816,250 @@
   verify: |
     def answers():
         return {"a": Integer(next(7 + 37*m for m in range(10**5) if 202600 <= 7 + 37*m <= 202699))}
+
+# Rating: keeps every kth term and finds the new rule; nearest anchor: a committee with exactly 2 women (1300), plus a check of what is left.
+- id: meth.sequences.arithmetic.keeping-every-few-terms
+  title: "Keeping Only Some of the Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  variants:
+    - { L: '5,\; 8,\; 11,\; 14', a: 5, d: 3, D: '3', k: 4, P: 't_4,\; t_8,\; t_{12}', c: 'from $t_3 = 11$ to $t_5 = 17$', g: 6, s: 14, e: 12, f: '12n + 2' }
+    - { L: '40,\; 38,\; 36,\; 34', a: 40, d: -2, D: '(-2)', k: 3, P: 't_3,\; t_6,\; t_9', c: 'from $t_2 = 38$ to $t_4 = 34$', g: -4, s: 36, e: -6, f: '42 - 6n' }
+    - { L: '1,\; 7,\; 13,\; 19', a: 1, d: 6, D: '6', k: 5, P: 't_5,\; t_{10},\; t_{15}', c: 'from $t_4 = 19$ to $t_6 = 31$', g: 12, s: 25, e: 30, f: '30n - 5' }
+    - { L: '10,\; 14,\; 18,\; 22', a: 10, d: 4, D: '4', k: 3, P: 't_3,\; t_6,\; t_9', c: 'from $t_2 = 14$ to $t_4 = 22$', g: 8, s: 18, e: 12, f: '12n + 6' }
+  stem: |
+    The terms ${{P}}, \ldots$ of the arithmetic sequence ${{L}}, \ldots$ are written in order on a new list. They are then crossed out of the old list.
+  parts:
+    - id: a
+      prompt: Find a formula for the $n$th number on the new list.
+      rating: 1360
+      answer: { type: expression, key: '{{f}}', vars: { n: { domain: [1, 20] } } }
+    - id: b
+      prompt: Which of the lists are arithmetic sequences?
+      rating: 1370
+      options:
+        - { id: a, text: Only the new list }
+        - { id: b, text: Only what is left of the old list }
+        - { id: c, text: Both }
+        - { id: d, text: Neither }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** The first number on the new list is $t_{{k}} = {{s}}$. Each number on it is {{k}} places after the one before in the old list, so the new common difference is ${{k}} \times {{D}} = {{e}}$. The $n$th number is
+    $${{s}} + (n - 1) \times ({{e}}) = {{f}}.$$
+
+    **(b)** The new list goes up by the same amount every time, so it is arithmetic.
+
+    The old list now has gaps. Most of its steps are still {{d}}, but it goes straight {{c}}, a step of {{g}}. The steps aren't all the same, so it isn't arithmetic.
+  verify: |
+    def answers(a, d, k, **rest):
+        n = symbols("n")
+        old = [a + d*i for i in range(60)]
+        new = old[k - 1::k]
+        left = [v for i, v in enumerate(old) if (i + 1) % k]
+        ap = lambda s: len({y - x for x, y in zip(s, s[1:])}) == 1
+        f = expand(new[0] + (n - 1)*(new[1] - new[0]))
+        assert all(f.subs(n, i + 1) == v for i, v in enumerate(new))
+        return {"a": f, "b": {(True, False): "a", (False, True): "b", (True, True): "c", (False, False): "d"}[ap(new), ap(left)]}
+
+# Rating: sets up two steady decreases with an unknown length that cancels; nearest anchor: the angle between two vectors (1450).
+- id: meth.sequences.arithmetic.two-candles-one-length
+  title: "Two Candles Lit Together"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1450 }
+  variants:
+    - { a: 6, b: 4, k: '3', p: '\frac{2}{4}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
+    - { a: 6, b: 3, k: '2', p: '\frac{2}{3}', l: '\frac{2}{3}', r: '\frac{1}{3}' }
+    - { a: 12, b: 8, k: '6', p: '\frac{2}{8}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
+    - { a: 15, b: 10, k: '7.5', p: '\frac{2}{10}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
+  stem: |
+    Two candles are the same length, but one is thicker. Each gets shorter by the same amount every hour. The thick candle lasts {{a}} hours and the thin one lasts {{b}} hours. They are lit at the same moment.
+
+    After how many hours is the thick candle exactly twice as long as the thin one?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let each candle be $L$ cm long at the start. The thick candle loses $\dfrac{L}{ {{a}} }$ every hour and the thin one loses $\dfrac{L}{ {{b}} }$. After $n$ hours their lengths are
+    $$L - \frac{nL}{ {{a}} } \qquad \text{and} \qquad L - \frac{nL}{ {{b}} }.$$
+
+    The first is twice the second:
+    $$L - \frac{nL}{ {{a}} } = 2L - \frac{2nL}{ {{b}} }.$$
+
+    Divide by $L$. The length cancels, so it isn't needed:
+    $$1 - \frac{n}{ {{a}} } = 2 - \frac{2n}{ {{b}} }, \qquad n\left({{p}} - \frac{1}{ {{a}} }\right) = 1, \qquad n = {{k}}.$$
+
+    As a check, after {{k}} hours the thick candle has ${{l}}$ of its length left and the thin one has ${{r}}$.
+  verify: |
+    def answers(a, b, **rest):
+        n = symbols("n")
+        s = solve((1 - n/Integer(a)) - 2*(1 - n/Integer(b)), n)
+        assert len(s) == 1 and 0 < s[0] < b
+        return {"a": s[0]}
+
+# Rating: sees that the common difference divides every gap, then that one more term is forced; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.arithmetic.the-largest-possible-step
+  title: "The Largest Step That Fits Three Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1550
+  responseSkills: { calculation: 1480, reasoning: 1550 }
+  variants:
+    - { x: 17, y: 95, z: 134, p: 78, q: 39, g: 39, o1: 400, o2: 408, k: 407, u: 390 }
+    - { x: 20, y: 110, z: 146, p: 90, q: 36, g: 18, o1: 201, o2: 210, k: 200, u: 180 }
+    - { x: 12, y: 96, z: 156, p: 84, q: 60, g: 12, o1: 130, o2: 138, k: 132, u: 120 }
+    - { x: 9, y: 79, z: 121, p: 70, q: 42, g: 14, o1: 150, o2: 156, k: 149, u: 140 }
+  stem: |
+    An arithmetic sequence never ends. All its terms are whole numbers and its common difference is positive. Three of its terms are {{x}}, {{y}} and {{z}}, but there may be others between them.
+  parts:
+    - id: a
+      prompt: Find the largest possible common difference.
+      rating: 1500
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: Which number is in *every* sequence that fits this description?
+      rating: 1550
+      options:
+        - { id: a, text: '{{o1}}' }
+        - { id: b, text: '{{k}}' }
+        - { id: c, text: '{{o2}}' }
+        - { id: d, text: None of these }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** To get from one term to another you add the common difference $d$ a whole number of times. So $d$ divides ${{y}} - {{x}} = {{p}}$, and it divides ${{z}} - {{y}} = {{q}}$. The largest number that divides both is {{g}}.
+
+    This works: the sequence that starts at {{x}} and goes up by {{g}} contains all three terms.
+
+    **(b)** The common difference can be {{g}}, or any smaller number that divides both gaps. Every such number also divides {{g}}.
+
+    **{{k}} is always there.** It is ${{x}} + {{u}}$, and {{u}} is a multiple of {{g}}, so it is a multiple of $d$ too. The sequence goes on from {{x}} forever in steps of $d$, so it reaches {{k}}.
+
+    **The others aren't always there.** When $d = {{g}}$, the terms after {{x}} are {{x}} plus a multiple of {{g}}. Neither {{o1}} nor {{o2}} is.
+  verify: |
+    def answers(x, y, z, o1, o2, k, **rest):
+        ds = [d for d in range(1, z) if (y - x) % d == 0 and (z - y) % d == 0]
+        ok = [all((v - x) % d == 0 for d in ds) for v in (o1, k, o2)]
+        assert sum(ok) <= 1
+        return {"a": max(ds), "b": "abc"[ok.index(True)] if any(ok) else "d"}
+
+# Rating: turns "arithmetic" into a condition on the first terms, then proves it for every term; nearest anchor: a lemma proved along the way (1550 to 1600).
+- id: meth.sequences.arithmetic.one-start-that-works
+  title: "The One Start That Makes It Arithmetic"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1590, proof: 1600 }
+  stem: |
+    A sequence has the rule
+    $$t_{n+1} = 2t_n - 3n + 1.$$
+    For most first terms, the sequence isn't arithmetic. For one value of $t_1$, it is.
+  parts:
+    - id: a
+      prompt: Find this value. $t_1 =$
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Prove that with this first term, *every* term of the sequence fits one arithmetic sequence.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: formula, description: "Gives a formula for the terms of the arithmetic sequence (e.g. 3n + 2)", points: 1, dimension: reasoning }
+          - { id: rule, description: "Shows that if a term is given by the formula, then the rule gives the next number from the formula (e.g. 2(3n + 2) − 3n + 1 = 3(n + 1) + 2)", points: 1, dimension: reasoning }
+          - { id: all, description: "Explains that the first terms agree, so the second terms agree, and so on for every term", points: 1, dimension: proof }
+  solution: |
+    **(a)** Write the first three terms using $t_1$. The rule with $n = 1$ and then $n = 2$ gives
+    $$t_2 = 2t_1 - 2, \qquad t_3 = 2t_2 - 5 = 4t_1 - 9.$$
+
+    The first two differences must be equal:
+    $$t_2 - t_1 = t_1 - 2, \qquad t_3 - t_2 = 2t_1 - 7.$$
+
+    So $t_1 - 2 = 2t_1 - 7$, and $t_1 = 5$.
+
+    **(b)** Part (a) only checks three terms. With $t_1 = 5$ the common difference is $5 - 2 = 3$, so the arithmetic sequence is $5, 8, 11, \ldots$, with formula $3n + 2$.
+
+    Suppose that one term of our sequence agrees with this, so $t_n = 3n + 2$. Then the rule gives
+    $$t_{n+1} = 2(3n + 2) - 3n + 1 = 3n + 5 = 3(n + 1) + 2.$$
+
+    That is the formula with $n + 1$ in place of $n$, so the next term agrees too.
+
+    The first term agrees, because $3 \times 1 + 2 = 5$. So the second agrees, and then the third, and so on. Every term is $3n + 2$, and the sequence is arithmetic.
+  verify: |
+    def answers():
+        s = symbols("s")
+        t = [s]
+        for n in range(1, 12):
+            t.append(expand(2*t[-1] - 3*n + 1))
+        r = solve(t[2] - 2*t[1] + t[0], s)
+        assert len(r) == 1
+        v = [x.subs(s, r[0]) for x in t]
+        assert len({b - a for a, b in zip(v, v[1:])}) == 1
+        return {"a": r[0]}
+
+# Rating: one idea, a common denominator that every number up to 100 divides; nearest anchor: Specialist proofs near 1650.
+- id: meth.sequences.arithmetic.fractions-with-one-on-top
+  title: "A Hundred Fractions With 1 on Top"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1720
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1720 }
+  stem: |
+    A *unit* fraction is 1 divided by a positive whole number. So $\dfrac{1}{2}$, $\dfrac{1}{7}$ and $\dfrac{1}{1}$ are unit fractions, and $\dfrac{2}{7}$ isn't.
+  parts:
+    - id: a
+      prompt: |
+        The arithmetic sequence $\dfrac{1}{12},\; \dfrac{1}{6},\; \ldots$ starts with unit fractions. How many of its terms come before the first one that isn't a unit fraction?
+      rating: 1410
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: Prove that there is an arithmetic sequence of 100 different terms that are all unit fractions.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: number, description: "Chooses a whole number N that every whole number from 1 to 100 divides (e.g. the product of all of them)", points: 1, dimension: reasoning }
+          - { id: sequence, description: "Gives an arithmetic sequence of 100 different terms (e.g. 1/N, 2/N, 3/N, …, 100/N)", points: 1, dimension: reasoning }
+          - { id: unit, description: "Proves that every term is a unit fraction (e.g. k/N = 1/(N/k), and N/k is a whole number)", points: 1, dimension: proof }
+    - id: c
+      prompt: Prove that no arithmetic sequence that never ends has terms that are all *different* unit fractions.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: range, description: "States that every unit fraction is more than 0 and at most 1", points: 1, dimension: reasoning }
+          - { id: leaves, description: "Explains that the terms go past 1 if d > 0, or below 0 if d < 0, because the same number is added every time", points: 1, dimension: proof }
+  solution: |
+    **(a)** The common difference is $\dfrac{1}{6} - \dfrac{1}{12} = \dfrac{1}{12}$. So the terms are
+    $$\frac{1}{12},\; \frac{2}{12} = \frac{1}{6},\; \frac{3}{12} = \frac{1}{4},\; \frac{4}{12} = \frac{1}{3},\; \frac{5}{12},\; \ldots$$
+
+    The fifth isn't a unit fraction, so 4 terms come before it.
+
+    **(b)** Part (a) works because 1, 2, 3 and 4 all divide 12. For 100 terms, we need a number that every whole number from 1 to 100 divides. One such number is their product:
+    $$N = 1 \times 2 \times 3 \times \cdots \times 100.$$
+
+    Look at the sequence
+    $$\frac{1}{N},\; \frac{2}{N},\; \frac{3}{N},\; \ldots,\; \frac{100}{N}.$$
+
+    It is arithmetic, with common difference $\dfrac{1}{N}$, and its 100 terms are all different. The $k$th term is
+    $$\frac{k}{N} = \frac{1}{N \div k}.$$
+
+    Since $k$ is one of the numbers from 1 to 100, it divides $N$, so $N \div k$ is a positive whole number. So every term is a unit fraction.
+
+    **(c)** Every unit fraction is more than 0 and at most 1. The terms are different, so the common difference $d$ isn't 0.
+
+    If $d > 0$, the terms go up by the same amount every time, so they get past 1. If $d < 0$, they go down by the same amount every time, so they get below 0. In both cases some term isn't a unit fraction.
+
+    So there can be a hundred of these terms, or a million, but the sequence always has to end.
+  verify: |
+    def answers():
+        t, n = Rational(1, 12), 0
+        while t.p == 1:
+            n += 1
+            t += Rational(1, 12)
+        N = factorial(100)
+        assert all(Rational(k, N).p == 1 for k in range(1, 101))
+        return {"a": n}

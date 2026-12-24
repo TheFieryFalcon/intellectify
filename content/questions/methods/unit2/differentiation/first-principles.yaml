@@ -1409,3 +1409,194 @@
     So for every $h$ close enough to 0, other than 0 itself, the fraction for the tangent has the smaller size. Both fractions have the same bottom, $h$. So the gap between the graph and the tangent is smaller than the gap between the graph and $L$.
 
     This is why the tangent is the best straight line to use in place of a curve near a point.
+
+# Rating: sets two power-rule derivatives equal and rejects 0; nearest anchor: a committee with exactly 2 women (1300), plus an equation.
+- id: meth.differentiation.first-principles.two-powers-equally-steep
+  title: "Where Are Two Powers Equally Steep?"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1350
+  responseSkills: { calculation: 1320, reasoning: 1340 }
+  variants:
+    - { n: 2, m: 3, A: '2x', B: '3x^2', D: 'x', k: '\frac{2}{3}' }
+    - { n: 3, m: 4, A: '3x^2', B: '4x^3', D: 'x^2', k: '\frac{3}{4}' }
+    - { n: 4, m: 5, A: '4x^3', B: '5x^4', D: 'x^3', k: '\frac{4}{5}' }
+    - { n: 5, m: 6, A: '5x^4', B: '6x^5', D: 'x^4', k: '\frac{5}{6}' }
+  stem: |
+    For $x > 0$, the graphs of $y = x^{{n}}$ and $y = x^{{m}}$ have the same gradient at exactly one value of $x$. Find it.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The derivatives are ${{A}}$ and ${{B}}$. Set them equal:
+    $${{A}} = {{B}}.$$
+
+    Since $x > 0$, we can divide both sides by ${{D}}$. This gives ${{n}} = {{m}}x$, so $x = {{k}}$.
+  verify: |
+    def answers(n, m, **rest):
+        x = symbols("x", positive=True)
+        s = solve(diff(x**n, x) - diff(x**m, x), x)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: finds a small change and gives the limit a meaning; nearest anchor: a three-set Venn count (1420), simplified.
+- id: meth.differentiation.first-principles.a-thin-slice-of-a-rod
+  title: "The Mass of a Thin Slice of a Rod"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390, reading: 1410 }
+  variants:
+    - { M: 'x^2 + 4x', a: 1, b: 4, p: 5, Q: 45, E: '(5 + d)^2 + 4(5 + d)', k: '14d + d^2', q: '14 + d', v: 14 }
+    - { M: '2x^2 + 3x', a: 2, b: 3, p: 4, Q: 44, E: '2(4 + d)^2 + 3(4 + d)', k: '19d + 2d^2', q: '19 + 2d', v: 19 }
+    - { M: '3x^2 + x', a: 3, b: 1, p: 2, Q: 14, E: '3(2 + d)^2 + (2 + d)', k: '13d + 3d^2', q: '13 + 3d', v: 13 }
+    - { M: 'x^2 + 6x', a: 1, b: 6, p: 8, Q: 112, E: '(8 + d)^2 + 6(8 + d)', k: '22d + d^2', q: '22 + d', v: 22 }
+  stem: |
+    A metal rod gets heavier toward one end. The part of the rod within $x$ cm of its light end has a mass of $m = {{M}}$ grams.
+
+    A thin slice is cut from $x = {{p}}$ to $x = {{p}} + \delta x$. Its mass is $\delta m$ grams.
+  parts:
+    - id: a
+      prompt: Find $\delta m$ in terms of $\delta x$. Write $d$ for $\delta x$.
+      rating: 1390
+      answer: { type: expression, key: '{{k}}', vars: { d: { domain: [0.1, 3] } } }
+    - id: b
+      prompt: As the slice gets thinner, its mass per centimeter approaches a limit. Find the limit, in grams per centimeter.
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The slice is the difference between two parts of the rod: up to ${{p}} + d$, and up to {{p}}. The second has a mass of {{Q}} grams, so
+    $$\delta m = {{E}} - {{Q}} = {{k}}.$$
+
+    **(b)** The slice is $d$ cm thick, so its mass per centimeter is
+    $$\frac{\delta m}{\delta x} = \frac{ {{k}} }{d} = {{q}}.$$
+
+    As $d$ approaches 0, this approaches {{v}} grams per centimeter. This limit is the value of $\dfrac{dm}{dx}$ at $x = {{p}}$. It says how heavy the metal is, per centimeter, right at that place.
+  verify: |
+    def answers(a, b, p, **rest):
+        x, d = symbols("x d")
+        m = a*x**2 + b*x
+        dm = expand(m.subs(x, p + d) - m.subs(x, p))
+        return {"a": dm, "b": limit(dm/d, d, 0)}
+
+# Rating: simplifies a difference of fractions with two letters and takes the limit; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.first-principles.chords-on-one-over-x-squared
+  title: "Chords on the Graph of y = 1/x²"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  stem: |
+    $A$ and $B$ are the points on the graph of $y = \dfrac{1}{x^2}$ with $x = a$ and $x = b$, where $a$ and $b$ are positive and different.
+  parts:
+    - id: a
+      prompt: Find the gradient of the chord $AB$. Simplify it so that $b - a$ cancels.
+      marks: 2
+      rating: 1560
+      answer: { type: expression, key: '-\frac{a + b}{a^2b^2}', vars: { a: { domain: [0.5, 1.5] }, b: { domain: [2, 3] } } }
+    - id: b
+      prompt: Now let $B$ move along the graph toward $A$. Find the gradient of the graph at $A$, in terms of $a$.
+      rating: 1500
+      answer: { type: expression, key: '-\frac{2}{a^3}', vars: { a: { domain: [0.5, 3] } } }
+  solution: |
+    **(a)** The gradient of the chord is
+    $$\frac{\dfrac{1}{b^2} - \dfrac{1}{a^2} }{b - a} = \frac{a^2 - b^2}{a^2b^2(b - a)}.$$
+
+    The top is a difference of two squares, $(a - b)(a + b)$, and $a - b = -(b - a)$. So $b - a$ cancels:
+    $$-\frac{(b - a)(a + b)}{a^2b^2(b - a)} = -\frac{a + b}{a^2b^2}.$$
+
+    **(b)** As $B$ moves toward $A$, $b$ approaches $a$. In the simplified form nothing on the bottom approaches 0, so we can see the limit:
+    $$-\frac{a + a}{a^2 \times a^2} = -\frac{2a}{a^4} = -\frac{2}{a^3}.$$
+
+    So the derivative of $\dfrac{1}{x^2}$ is $-\dfrac{2}{x^3}$. This is the same limit as the one with $a + h$, using $b$ in place of $a + h$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", positive=True)
+        g = cancel((1/b**2 - 1/a**2)/(b - a))
+        return {"a": g, "b": limit(g, b, a)}
+
+# Rating: sees two derivatives in one fraction by dividing top and bottom; nearest anchor: derangements of 5 (1600).
+- id: meth.differentiation.first-principles.two-derivatives-in-one-fraction
+  title: "Two Derivatives Hidden in One Fraction"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600 }
+  variants:
+    - { a: 2, m: 5, n: 3, A: 32, B: 8, r: 4, s: 2, u: 80, v: 12, k: '\frac{20}{3}' }
+    - { a: 1, m: 7, n: 4, A: 1, B: 1, r: 6, s: 3, u: 7, v: 4, k: '\frac{7}{4}' }
+    - { a: 3, m: 4, n: 3, A: 81, B: 27, r: 3, s: 2, u: 108, v: 27, k: '4' }
+    - { a: 2, m: 6, n: 4, A: 64, B: 16, r: 5, s: 3, u: 192, v: 32, k: '6' }
+  stem: |
+    Find the exact value of $\displaystyle\lim_{x \to {{a}} } \frac{x^{{m}} - {{A}} }{x^{{n}} - {{B}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Both the top and the bottom approach 0, so the limit can't be seen yet. But ${{A}} = {{a}}^{{m}}$ and ${{B}} = {{a}}^{{n}}$. Divide the top and the bottom by $x - {{a}}$:
+    $$\frac{x^{{m}} - {{a}}^{{m}} }{x^{{n}} - {{a}}^{{n}} } = \frac{x^{{m}} - {{a}}^{{m}} }{x - {{a}} } \div \frac{x^{{n}} - {{a}}^{{n}} }{x - {{a}} }.$$
+
+    Each new fraction is the gradient of a chord from $x = {{a}}$. As $x$ approaches {{a}}, it approaches a derivative at {{a}}:
+
+    - the first approaches ${{m}} \times {{a}}^{{r}} = {{u}}$, the derivative of $x^{{m}}$
+    - the second approaches ${{n}} \times {{a}}^{{s}} = {{v}}$, the derivative of $x^{{n}}$.
+
+    So the limit is ${{u}} \div {{v}} = {{k}}$.
+  verify: |
+    def answers(a, m, n, **rest):
+        x = symbols("x")
+        return {"a": limit(cancel((x**m - a**m)/(x**n - a**n)), x, a)}
+
+# Rating: one idea, trapping the difference quotient, with care over the sign of h; nearest anchor: Specialist proofs near 1650.
+- id: meth.differentiation.first-principles.trapped-between-two-graphs
+  title: "A Graph Trapped Between a Line and a Parabola"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1720
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1720 }
+  stem: |
+    All you know about a function $f$ is that
+    $$2x \le f(x) \le x^2 + 1$$
+    for every real number $x$.
+  parts:
+    - id: a
+      prompt: $f(1) =$
+      rating: 1380
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: |
+        Prove from the definition of the derivative that $f'(1)$ exists, and find its value.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: trap, description: "Uses the two inequalities at x = 1 + h to trap f(1 + h) − f(1) between 2h and 2h + h²", points: 1, dimension: reasoning }
+          - { id: positive, description: "Divides by h when h > 0, to trap the difference quotient between 2 and 2 + h", points: 1, dimension: reasoning }
+          - { id: negative, description: "Deals with h < 0 separately, where dividing by h turns the inequalities around", points: 1, dimension: proof }
+          - { id: limit, description: "Concludes that the quotient approaches 2 from both sides, so f′(1) = 2", points: 1, dimension: proof }
+  solution: |
+    **(a)** At $x = 1$ the inequalities say $2 \le f(1) \le 2$. So $f(1) = 2$.
+
+    **(b)** Put $x = 1 + h$ in the inequalities, where $h \ne 0$:
+    $$2 + 2h \le f(1 + h) \le (1 + h)^2 + 1 = 2 + 2h + h^2.$$
+
+    Take away $f(1) = 2$ from each part:
+    $$2h \le f(1 + h) - f(1) \le 2h + h^2.$$
+
+    **If $h > 0$,** dividing by $h$ keeps the inequalities:
+    $$2 \le \frac{f(1 + h) - f(1)}{h} \le 2 + h.$$
+
+    **If $h < 0$,** dividing by $h$ turns them around:
+    $$2 + h \le \frac{f(1 + h) - f(1)}{h} \le 2.$$
+
+    In both cases the difference quotient is between 2 and $2 + h$. As $h$ approaches 0, $2 + h$ approaches 2, so the quotient has no choice but to approach 2 as well. So $f'(1)$ exists, and $f'(1) = 2$.
+
+    This makes sense on a graph. The line $y = 2x$ is the tangent to $y = x^2 + 1$ at $(1, 2)$, and the graph of $f$ is caught between them.
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        lo, hi = 2*x, x**2 + 1
+        assert lo.subs(x, 1) == hi.subs(x, 1)
+        assert diff(lo, x).subs(x, 1) == diff(hi, x).subs(x, 1) == 2
+        return {"a": lo.subs(x, 1)}

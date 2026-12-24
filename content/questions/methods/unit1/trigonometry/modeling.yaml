@@ -962,3 +962,240 @@
         D = 6 + 2*cos(5*pi*t/31) + cos(pi*t/6)
         assert not any((6 + 12*m - Rational(31, 5)) % M == 0 for m in range(500))
         return {"a": both, "b": D.subs(t, both/2)}
+
+# Rating: changes three numbers in a model from a description; nearest anchor: at least one of a group (1380).
+- id: meth.trigonometry.modeling.farther-up-the-river
+  title: "The Tide Farther Up the River"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1360, reading: 1380 }
+  variants:
+    - { D: 6, A: 4, a: 2, e: 3, k: 2, g: '\frac{\pi}{3}', c: '\frac{1}{2}', v: '4' }
+    - { D: 8, A: 6, a: 3, e: 5, k: 4, g: '\frac{2\pi}{3}', c: '-\frac{1}{2}', v: '3.5' }
+    - { D: 7, A: 2, a: 1, e: 4, k: 2, g: '\frac{\pi}{3}', c: '\frac{1}{2}', v: '4.5' }
+    - { D: 9, A: 8, a: 4, e: 6, k: 4, g: '\frac{2\pi}{3}', c: '-\frac{1}{2}', v: '4' }
+  stem: |
+    The depth of water at the mouth of a river, $t$ hours after midnight, is ${{D}} + {{A}}\cos\dfrac{\pi t}{6}$ meters.
+
+    At a bridge farther up the river, the depth is also modeled by a cosine wave with the same period. Every high tide comes {{k}} hours later than at the mouth. The difference between high tide and low tide is half as much. The middle depth is {{e}} m.
+  parts:
+    - id: a
+      prompt: |
+        Write a formula for the depth at the bridge in meters, $B$, in terms of $t$.
+
+        $B =$
+      marks: 2
+      rating: 1380
+      answer: { type: expression, key: '{{e}} + {{a}}\cos\left(\frac{\pi(t - {{k}})}{6}\right)', vars: { t: { domain: [0, 24] } } }
+    - id: b
+      prompt: How deep is the water at the bridge at midnight?
+      rating: 1350
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    **(a)** Change the numbers in the model one at a time.
+
+    - The middle depth is {{e}} m, in place of {{D}} m.
+    - Half the difference between high and low tide means half the amplitude, so the amplitude is ${{A}} \div 2 = {{a}}$.
+    - The period is the same, so $\dfrac{\pi}{6}$ stays.
+    - At the mouth, a high tide is at $t = 0$. At the bridge it is at $t = {{k}}$, so $t$ becomes $t - {{k}}$.
+
+    $$B = {{e}} + {{a}}\cos\frac{\pi(t - {{k}})}{6}$$
+
+    **(b)** At $t = 0$ the angle is $-{{g}}$. Its cosine is the same as the cosine of ${{g}}$, which is ${{c}}$. So the depth is ${{e}} + {{a}} \times \left({{c}}\right) = {{v}}$ m.
+  verify: |
+    def answers(A, e, k, **rest):
+        t = symbols("t", real=True)
+        mouth = A*cos(pi*t/6)
+        b = e + mouth.subs(t, t - k)/2
+        return {"a": b, "b": b.subs(t, 0)}
+
+# Rating: sees that a wave takes equal times to rise and to fall; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.modeling.falls-slowly-rises-fast
+  title: "A Tide That Rises Faster Than It Falls"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420, reading: 1400 }
+  requiresCalculator: true
+  stem: |
+    In a long, shallow bay, high tide is at 2:00 and the next is at 14:00. There is only one low tide between them, at 9:00. The depth is 8 m at high tide and 2 m at low tide. The same pattern repeats every 12 hours.
+  parts:
+    - id: a
+      prompt: Explain why no single sine or cosine wave fits these times exactly.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: equal, description: "States that a sine or cosine wave takes the same time to fall as to rise, half of its period", points: 1, dimension: reasoning }
+          - { id: times, description: "Shows that the two times are different here (7 hours to fall and 5 hours to rise)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        A student still uses a cosine wave with the right period, the right greatest and least depths, and a high tide at 2:00. How many hours too early is the model's low tide?
+      rating: 1370
+      answer: { type: numeric, key: '1', unit: h }
+    - id: c
+      prompt: Find the depth that this model gives at 9:00, correct to 2 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '5 - \frac{3\sqrt{3} }{2}', unit: m }
+  solution: |
+    **(a)** The lowest point of a sine or cosine wave is exactly halfway between two highest points. So the wave takes half of its period to fall and half to rise.
+
+    This tide falls from 2:00 to 9:00, which is 7 hours, and rises from 9:00 to 14:00, which is 5 hours. These aren't equal, so no such wave can match all three times.
+
+    **(b)** The model's low tide is half a period after its high tide, at $2 + 6 = 8$, or 8:00. The real one is at 9:00, so the model is 1 hour too early.
+
+    **(c)** The middle depth is $\dfrac{8 + 2}{2} = 5$ and the amplitude is $\dfrac{8 - 2}{2} = 3$. With $t$ hours after midnight, the model is
+    $$D = 5 + 3\cos\frac{\pi(t - 2)}{6}.$$
+
+    At $t = 9$, $D = 5 + 3\cos\dfrac{7\pi}{6} = 5 - \dfrac{3\sqrt{3} }{2} \approx 2.40$ m. The real depth then is 2 m.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        d = 5 + 3*cos(pi*(t - 2)/6)
+        low = [h for h in range(2, 15) if simplify(d.subs(t, h)) == 2]
+        assert len(low) == 1 and d.subs(t, 2) == 8 and d.subs(t, 14) == 8
+        return {"b": 9 - low[0], "c": d.subs(t, 9)}
+
+# Rating: turns two lengths of time into heights on one wave; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.modeling.as-long-hot-as-cold
+  title: "As Many Hot Hours as Cold Hours"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1540
+  responseSkills: { calculation: 1470, reasoning: 1540, reading: 1500 }
+  variants:
+    - { H: 24, L: 14, d: 19, h: 5, a: 10, k: 29 }
+    - { H: 21, L: 15, d: 18, h: 3, a: 6, k: 24 }
+    - { H: 30, L: 16, d: 23, h: 7, a: 14, k: 37 }
+    - { H: 17, L: 9, d: 13, h: 4, a: 8, k: 21 }
+  stem: |
+    The temperature in a desert follows a sine or cosine wave with a period of 24 hours. In each period it is above {{H}}°C for exactly 8 hours, and below {{L}}°C for exactly 8 hours.
+  parts:
+    - id: a
+      prompt: Find the middle temperature, in °C.
+      rating: 1470
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: Find the highest temperature, in °C.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The graph looks the same above its middle line as it does below, turned upside down. The time spent above {{H}} equals the time spent below {{L}}, so {{H}} is as far above the middle as {{L}} is below it. The middle temperature is
+    $$\frac{ {{H}} + {{L}} }{2} = {{d}}.$$
+
+    **(b)** Measure $t$ in hours from the time of the highest temperature. Then
+    $$T = {{d}} + a\cos\frac{\pi t}{12}.$$
+
+    The 8 hours above {{H}}°C have the highest point in the middle. So the temperature is exactly {{H}} at $t = 4$:
+    $${{d}} + a\cos\frac{\pi}{3} = {{H}}, \qquad \frac{a}{2} = {{h}}, \qquad a = {{a}}.$$
+
+    The highest temperature is ${{d}} + {{a}} = {{k}}$°C.
+  verify: |
+    def answers(H, L, **rest):
+        a, d = symbols("a d", real=True)
+        # Above H for 8 hours, so 4 hours either side of the top; below L for 4 hours either side of the bottom (t = 12)
+        s = solve([d + a*cos(pi*4/12) - H, d + a*cos(pi*8/12) - L], [a, d])
+        return {"a": s[d], "b": s[d] + s[a]}
+
+# Rating: the cosine rule turns a distance into a wave, and the hands' angle needs two turning rates; nearest anchor: derangements of 5 (1600).
+- id: meth.trigonometry.modeling.between-the-tips-of-the-hands
+  title: "Between the Tips of a Clock's Hands"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.triangles] }
+  subsection: "When a model reaches a value"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1610, synthesis: 1620 }
+  variants:
+    - { a: 4, b: 3, s: 25, p: 24, c: 5 }
+    - { a: 12, b: 5, s: 169, p: 120, c: 13 }
+    - { a: 8, b: 6, s: 100, p: 96, c: 10 }
+  stem: |
+    The minute hand of a clock is {{a}} cm long and the hour hand is {{b}} cm long. Both turn steadily about the center. Let $x$ cm be the distance between their tips, $t$ hours after noon.
+  parts:
+    - id: a
+      prompt: |
+        Find a formula for $x^2$ in terms of $t$.
+
+        $x^2 =$
+      marks: 2
+      rating: 1590
+      answer: { type: expression, key: '{{s}} - {{p}}\cos\left(\frac{11\pi t}{6}\right)', vars: { t: { domain: [0, 12] } } }
+    - id: b
+      prompt: How many times between noon and midnight are the tips exactly {{c}} cm apart?
+      marks: 2
+      rating: 1620
+      answer: { type: numeric, key: '22' }
+  solution: |
+    **(a)** The minute hand turns $2\pi$ in an hour. The hour hand turns $2\pi$ in 12 hours, which is $\dfrac{\pi}{6}$ in an hour. They start together at noon, so after $t$ hours the angle from one to the other is
+    $$2\pi t - \frac{\pi t}{6} = \frac{11\pi t}{6}.$$
+
+    The two hands and the line between their tips make a triangle. By the cosine rule,
+    $$x^2 = {{a}}^2 + {{b}}^2 - 2 \times {{a}} \times {{b}}\cos\frac{11\pi t}{6} = {{s}} - {{p}}\cos\frac{11\pi t}{6}.$$
+
+    The angle between the hands may be more than $\pi$ this way. The formula is still right, because $\cos(2\pi - \theta) = \cos\theta$ and cosine repeats every $2\pi$.
+
+    So the *square* of the distance is a cosine wave, although the distance itself isn't.
+
+    **(b)** We need $x^2 = {{c}}^2 = {{s}}$, so $\cos\dfrac{11\pi t}{6} = 0$. This happens twice in every period of the wave: when the hands are at right angles, on one side or the other.
+
+    From $t = 0$ to $t = 12$, the angle $\dfrac{11\pi t}{6}$ goes from 0 to $22\pi$. That is exactly 11 periods, so the tips are {{c}} cm apart $2 \times 11 = 22$ times.
+  verify: |
+    def answers(a, b, c, **rest):
+        t = symbols("t", real=True)
+        m, h = 2*pi*t, pi*t/6
+        sq = trigsimp((a*sin(m) - b*sin(h))**2 + (a*cos(m) - b*cos(h))**2)
+        f = lambdify(t, sq - c**2, "math")
+        v = [f(12*(i + 0.5)/5000) for i in range(5000)]
+        return {"a": a**2 + b**2 - 2*a*b*cos(m - h) if abs(N(sq.subs(t, 1.7) - (a**2 + b**2 - 2*a*b*cos(11*pi*1.7/6)))) < 1e-9 else 0,
+                "b": sum(x*y < 0 for x, y in zip(v, v[1:]))}
+
+# Rating: a case split by whether the four hours include a turning tide; nearest anchor: Specialist proofs near 1660.
+- id: meth.trigonometry.modeling.the-calmest-four-hours
+  title: "The Four Hours With the Least Change"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1740
+  responseSkills: { calculation: 1500, reasoning: 1730, proof: 1740 }
+  stem: |
+    The depth of water at a dock, $t$ hours after midnight, is $D = 7 + 2\cos\dfrac{\pi t}{6}$ meters. Divers need to work for exactly 4 hours in a row, and they want the depth to change as little as possible. The *change* during a period of time is the greatest depth in it minus the least depth in it.
+  parts:
+    - id: a
+      prompt: The divers start 2 hours before a high tide. Find the change during their 4 hours.
+      rating: 1440
+      answer: { type: numeric, key: '1', unit: m }
+    - id: b
+      prompt: |
+        Prove that the change is at least 1 m in *every* period of 4 hours. (Hint: does the period include a high tide or a low tide?)
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: cases, description: "Splits into periods that include a high or low tide and periods that don't, or uses another method that covers every starting time", points: 1, dimension: proof }
+          - { id: far, description: "Explains that if the period includes a high or low tide, then one end of it is at least 2 hours from that tide", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows that the depth is at least 1 m different from its value at the tide, 2 to 4 hours away from it", points: 1, dimension: reasoning }
+          - { id: none, description: "Shows that the change is at least 1 m when the period includes no high or low tide (e.g. the depth goes from above 8 m to below 6 m, or the other way)", points: 1, dimension: reasoning }
+  solution: |
+    The wave has a period of 12 hours, so high tides and low tides take turns, 6 hours apart. High tide is 9 m deep and low tide is 5 m deep.
+
+    **(a)** At high tide the depth is 9 m. The 4 hours start 2 hours before it and end 2 hours after it, and at both of those times the depth is
+    $$7 + 2\cos\frac{\pi}{3} = 8 \text{ m}.$$
+
+    In between, the depth is never less than 8 m. So the change is $9 - 8 = 1$ m.
+
+    **(b)** **The period includes a high tide or a low tide.** The tide cuts the 4 hours into two pieces, so one piece is at least 2 hours long. So one end of the period is $u$ hours from the tide, with $2 \le u \le 4$. The depth there differs from the depth at the tide by
+    $$2 - 2\cos\frac{\pi u}{6}.$$
+
+    For these $u$, the angle is from $\dfrac{\pi}{3}$ to $\dfrac{2\pi}{3}$, so its cosine is at most $\dfrac{1}{2}$. The difference is at least $2 - 1 = 1$ m.
+
+    **It includes neither.** Then the whole period is between a high tide and the low tide next to it. These are 6 hours apart, so the 4 hours start less than 2 hours after one tide and end less than 2 hours before the other. Less than 2 hours from a high tide, the depth is more than 8 m. Less than 2 hours from a low tide, it is less than 6 m. So the change is more than 2 m.
+
+    In both cases the change is at least 1 m. So the divers can't do better than the period in part (a), with a high tide in the middle. A low tide in the middle is just as good.
+  verify: |
+    def answers():
+        import math
+        f = lambda t: 7 + 2*math.cos(math.pi*t/6)
+        change = lambda s: max(f(s + i/50) for i in range(201)) - min(f(s + i/50) for i in range(201))
+        assert min(change(s/50) for s in range(600)) > 1 - 1e-9
+        t = symbols("t")
+        d = 7 + 2*cos(pi*t/6)
+        return {"a": d.subs(t, 12) - d.subs(t, 10)}
