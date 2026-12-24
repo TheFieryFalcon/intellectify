@@ -1816,3 +1816,283 @@
         y = sqrt(a**2 - x**2)
         assert abs(N(y - hb)) < 1e-12
         return {"a": N(180*atan2(y, x)/pi, 20), "b": N(b*y/2, 20)}
+
+# Rating: finds the right-angled triangle inside a regular polygon, twice; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.triangles.socket-for-a-nut
+  title: "What Size of Hole Does the Nut Need?"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1400 }
+  variants:
+    - { w: 19, h: '9.5', a: '21.9393102292', A: '21.94', b: '20.5654518056', B: '20.57' }
+    - { w: 24, h: '12', a: '27.7128129211', A: '27.71', b: '25.9774128070', B: '25.98' }
+    - { w: 30, h: '15', a: '34.6410161514', A: '34.64', b: '32.4717660088', B: '32.47' }
+    - { w: 13, h: '6.5', a: '15.0111069989', A: '15.01', b: '14.0710986038', B: '14.07' }
+  stem: |
+    The end of a metal nut is a regular polygon. The distance between two opposite sides is {{w}} mm. The nut has to fit into a round hole and still be able to turn.
+  parts:
+    - id: a
+      prompt: |
+        Find the smallest possible diameter of the hole for a nut with 6 sides, in millimeters, correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}', unit: mm }
+    - id: b
+      prompt: |
+        Another nut has 8 sides and the same distance between opposite sides. Find the smallest possible diameter for this nut, in millimeters, correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}', unit: mm }
+  solution: |
+    The hole must reach the corners of the polygon. So its diameter is the distance between two opposite corners.
+
+    **(a)** Join the center to the middle of a side and to the corner at one end of that side. This makes a right-angled triangle, with the right angle at the middle of the side.
+
+    - The side from the center to the middle of the polygon's side is half of {{w}}, which is {{h}} mm.
+    - The 6 sides share the full turn at the center equally, so each side takes up $60°$. Half of a side takes up $30°$.
+    - The hypotenuse is the radius $R$ of the hole.
+
+    So $\cos 30° = \dfrac{ {{h}} }{R}$, and the diameter is
+    $$2R = \frac{ {{w}} }{\cos 30°} \approx {{A}} \text{ mm}.$$
+
+    **(b)** With 8 sides, half of a side takes up $360° \div 16 = 22.5°$. The diameter is
+    $$\frac{ {{w}} }{\cos 22.5°} \approx {{B}} \text{ mm}.$$
+  verify: |
+    def answers(w, **rest):
+        def across(n):
+            # corners on a circle of radius 1, then scaled to the right width
+            P = [(cos(2*pi*k/n), sin(2*pi*k/n)) for k in range(n)]
+            mid = ((P[0][0] + P[1][0])/2, (P[0][1] + P[1][1])/2)
+            return N(2*w/(2*sqrt(mid[0]**2 + mid[1]**2)), 20)
+        return {"a": across(6), "b": across(8)}
+
+# Rating: two right-angled triangles that share a side, set up from a description; nearest anchor: tape vowels together (1450).
+- id: meth.trigonometry.triangles.shade-in-summer-sun-in-winter
+  title: "Shade in Summer, Sun in Winter"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1430 }
+  variants:
+    - { H: 180, s: 81, q: 35, d: '28.5091992584', D: '28.51', k: '19.9623562291', K: '19.96' }
+    - { H: 150, s: 78, q: 32, d: '31.8834842505', D: '31.88', k: '19.9230121402', K: '19.92' }
+    - { H: 210, s: 80, q: 38, d: '37.0286659488', D: '37.03', k: '28.9299644745', K: '28.93' }
+    - { H: 120, s: 76, q: 30, d: '29.9193603412', D: '29.92', k: '17.2739507470', K: '17.27' }
+  stem: |
+    A window faces the midday Sun. It is {{H}} cm high. A flat roof sticks straight out from the wall, level with the top of the window, to give shade. At noon the Sun's rays make an angle of ${{s}}°$ with the horizontal in the middle of summer, and ${{q}}°$ in the middle of winter.
+  parts:
+    - id: a
+      prompt: |
+        How far must the roof stick out, so that at noon in the middle of summer its shadow just covers the whole window? Answer in centimeters, correct to 2 decimal places.
+      rating: 1430
+      answer: { type: numeric, key: '{{d}}', unit: cm }
+    - id: b
+      prompt: |
+        The roof is built like this. How much of the height of the window is in shadow at noon in the middle of winter? Answer in centimeters, correct to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', unit: cm }
+  solution: |
+    **(a)** The ray that passes the outer edge of the roof must reach the bottom of the window. The roof, the window and this ray make a right-angled triangle, with the right angle at the top of the window. The angle between the roof and the ray is ${{s}}°$, because the roof is horizontal.
+
+    Let the roof stick out $d$ cm. Then
+    $$\tan {{s}}° = \frac{ {{H}} }{d} \quad\Rightarrow\quad d = \frac{ {{H}} }{\tan {{s}}°} \approx {{D}} \text{ cm}.$$
+
+    **(b)** In winter the ray past the edge of the roof is less steep, so it hits the window higher up. The triangle has the same horizontal side $d$, and its angle is now ${{q}}°$. The height in shadow is
+    $$d\tan {{q}}° \approx {{K}} \text{ cm},$$
+    using the unrounded value of $d$.
+  verify: |
+    def answers(H, s, q, **rest):
+        # the ray leaves the edge of the roof (d, 0) toward the wall x = 0
+        d, t = symbols("d t", positive=True)
+        ray = lambda ang: (d - t*cos(ang*pi/180), -t*sin(ang*pi/180))
+        S = ray(s)
+        time = solve(S[0], t)[0]
+        D = solve(S[1].subs(t, time) + H, d)[0]
+        W = ray(q)
+        low = -W[1].subs(t, solve(W[0], t)[0]).subs(d, D)
+        return {"a": N(D, 20), "b": N(low, 20)}
+
+# Rating: finds two right-angled triangles in different planes and links them; nearest anchor: closest approach of two particles (Tier 4, near 1580).
+- id: meth.trigonometry.triangles.zigzag-up-a-hill
+  title: "A Zigzag Path Up a Steep Hill"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Right-angled triangles"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1570, reading: 1550 }
+  variants:
+    - { A: 20, F: 60, g: 5, a: '9.84655193983', Ar: '9.8', b: '75.2367045270', Br: '75.2', s: '0.1710', c: '0.2548' }
+    - { A: 25, F: 50, g: 8, a: '15.7627002570', Ar: '15.8', b: '70.7730015330', Br: '70.8', s: '0.2717', c: '0.3293' }
+    - { A: 15, F: 70, g: 6, a: '5.07854581597', Ar: '5.1', b: '66.1798549424', Br: '66.2', s: '0.0885', c: '0.4039' }
+    - { A: 30, F: 65, g: 10, a: '12.1990816904', Ar: '12.2', b: '69.6779629835', Br: '69.7', s: '0.2113', c: '0.3473' }
+  stem: |
+    One side of a hill is a flat slope that makes an angle of ${{A}}°$ with the horizontal. Walking straight up it is the steepest way. A path that goes up at an angle to the steepest way is longer, but not as steep.
+  parts:
+    - id: a
+      prompt: |
+        A straight path on the slope makes an angle of ${{F}}°$ with the steepest way. What angle does the path make with the horizontal? Answer in degrees, correct to 1 decimal place.
+      rating: 1570
+      answer: { type: numeric, key: '{{a}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        A path for wheelchairs must make an angle of only ${{g}}°$ with the horizontal. What angle must it make with the steepest way? Answer in degrees, correct to 1 decimal place.
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}', places: 1, unit: '°' }
+  solution: |
+    Imagine walking $L$ meters along a path that makes an angle of $\varphi$ with the steepest way.
+
+    *On the slope itself:* draw a right-angled triangle on the ground, with the path as its hypotenuse and one side in the direction of the steepest way. That side is $L\cos\varphi$ meters long. The other side runs level across the slope, so it doesn't change the height.
+
+    *Seen from the side:* going $L\cos\varphi$ meters the steepest way, at ${{A}}°$ to the horizontal, raises you by $L\cos\varphi\sin {{A}}°$ meters.
+
+    So the path rises $L\cos\varphi\sin {{A}}°$ meters in a length of $L$ meters. If it makes an angle of $\theta$ with the horizontal,
+    $$\sin\theta = \cos\varphi \times \sin {{A}}°.$$
+
+    **(a)** With $\varphi = {{F}}°$, $\sin\theta = \cos {{F}}° \times \sin {{A}}° \approx {{s}}$, so $\theta \approx {{Ar}}°$.
+
+    **(b)** With $\theta = {{g}}°$, $\cos\varphi = \dfrac{\sin {{g}}°}{\sin {{A}}°} \approx {{c}}$, so $\varphi \approx {{Br}}°$.
+  verify: |
+    def answers(A, F, g, **rest):
+        rad = pi/180
+        # directions on the slope as vectors: up the steepest way, and level across it
+        up = Matrix([0, cos(A*rad), sin(A*rad)])
+        across = Matrix([1, 0, 0])
+        path = cos(F*rad)*up + sin(F*rad)*across
+        a = asin(path[2]/path.norm())/rad
+        p = symbols("p")
+        b = nsolve((cos(p*rad)*up)[2] - sin(g*rad), p, (1, 89), solver="bisect", prec=20)
+        return {"a": N(a, 20), "b": b}
+
+# Rating: sees a triangle of centers, then an area left over from three sectors; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.triangles.gap-between-three-coins
+  title: "The Gap Between Three Coins"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1560 }
+  variants:
+    - { a: 3, b: 4, c: 5, x: 7, y: 8, z: 9, m: '73.3984504010', M: '73.4', A: '73.3985', B: '58.4119', C: '48.1897', T: '26.8328', S: '24.4339', k: '2.39892167248', K: '2.40' }
+    - { a: 2, b: 3, c: 4, x: 5, y: 6, z: 7, m: '78.4630409672', M: '78.5', A: '78.4630', B: '57.1217', C: '44.4153', T: '14.6969', S: '13.4267', k: '1.27019072397', K: '1.27' }
+    - { a: 4, b: 6, c: 7, x: 10, y: 11, z: 13, m: '76.3279818956', M: '76.3', A: '76.3280', B: '55.3034', C: '48.3686', T: '53.4416', S: '48.7142', k: '4.72738912279', K: '4.73' }
+    - { a: 5, b: 6, c: 8, x: 11, y: 13, z: 14, m: '70.8118496167', M: '70.8', A: '70.8118', B: '61.2807', C: '47.9075', T: '67.5278', S: '61.4572', k: '6.07054675385', K: '6.07' }
+  stem: |
+    Three round coins lie flat on a table. Their radii are {{a}} mm, {{b}} mm and {{c}} mm. Each coin touches the other two. There is a small gap between the three coins, where the table can be seen.
+  parts:
+    - id: a
+      prompt: |
+        The centers of the coins are the corners of a triangle. Find its largest angle in degrees, correct to 1 decimal place.
+      rating: 1470
+      answer: { type: numeric, key: '{{m}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        Find the area of the gap in square millimeters, correct to 2 decimal places.
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Where two circles touch, the line between their centers passes through the point where they touch. So the distance between the centers is the sum of the radii. The sides of the triangle are
+    $${{a}} + {{b}} = {{x}}, \qquad {{a}} + {{c}} = {{y}}, \qquad {{b}} + {{c}} = {{z}}.$$
+    The largest angle is opposite the side of {{z}} mm, at the center of the smallest coin. By the cosine rule,
+    $$\cos A = \frac{ {{x}}^2 + {{y}}^2 - {{z}}^2}{2 \times {{x}} \times {{y}} } \quad\Rightarrow\quad A \approx {{M}}°.$$
+
+    **(b)** The gap is what is left of the triangle after taking away the part of each coin that is inside it. Each of these parts is a sector: a slice of the coin, with its point at the center.
+
+    The area of the triangle is $\frac{1}{2} \times {{x}} \times {{y}} \times \sin A \approx {{T}}$.
+
+    For the sectors, we need all three angles. The cosine rule gives the angle at the center of the {{b}} mm coin as about ${{B}}°$, and the angles add to $180°$, so the third is about ${{C}}°$. With $A \approx {{A}}°$, the sectors have a total area of
+    $$\frac{ {{A}} }{360} \times \pi \times {{a}}^2 + \frac{ {{B}} }{360} \times \pi \times {{b}}^2 + \frac{ {{C}} }{360} \times \pi \times {{c}}^2 \approx {{S}}.$$
+
+    The gap has an area of about ${{T}} - {{S}} \approx {{K}}$ mm².
+  verify: |
+    def answers(a, b, c, **rest):
+        x, y, z = a + b, a + c, b + c
+        A = acos(Rational(x*x + y*y - z*z, 2*x*y))
+        B = acos(Rational(x*x + z*z - y*y, 2*x*z))
+        C = acos(Rational(y*y + z*z - x*x, 2*y*z))
+        assert abs(N(A + B + C - pi)) < 1e-12
+        h = Rational(x + y + z, 2)
+        T = sqrt(h*(h - x)*(h - y)*(h - z))
+        gap = T - (a**2*A + b**2*B + c**2*C)/2
+        return {"a": N(max([A, B, C], key=N)*180/pi, 20), "b": N(gap, 20)}
+
+# Rating: one idea, similar triangles after an extension that the stem describes, then a short case split; nearest: Specialist questions near 1650.
+- id: meth.trigonometry.triangles.one-angle-double-another
+  title: "When One Angle Is Double Another"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1720
+  responseSkills: { calculation: 1620, reasoning: 1710, proof: 1710 }
+  stem: |
+    In triangle $ABC$, the angle at $A$ is twice the angle at $B$. The sides opposite $A$, $B$ and $C$ have lengths $a$, $b$ and $c$. The side $CA$ is made longer, past $A$, to a point $D$ with $AD = AB$.
+
+    ```diagram
+    view: [-0.8, 6.9, -0.9, 8.3]
+    width: 260
+    alt: "Triangle ABC with B and C on a horizontal line and A above it. The line from C through A continues up to D, and D is joined to B. AD and AB are marked with the same length c"
+    points: { C: [0, 0], B: [6, 0], A: [2.25, 3.3072], D: [5.0625, 7.4412] }
+    draw:
+      - { type: segment, from: C, to: B, label: 'a', side: right }
+      - { type: segment, from: C, to: A, label: 'b', side: left }
+      - { type: segment, from: A, to: B, label: 'c', side: left }
+      - { type: segment, from: A, to: D, dashed: true, label: 'c', side: left }
+      - { type: segment, from: D, to: B, dashed: true }
+      - { type: point, at: A, label: A, pos: w }
+      - { type: point, at: B, label: B, pos: se }
+      - { type: point, at: C, label: C, pos: sw }
+      - { type: point, at: D, label: D, pos: n }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that the angle at $D$ in triangle $BCD$ is equal to the angle at $B$ in triangle $ABC$.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: isosceles, description: "Uses AD = AB to say that triangle ABD has two equal angles, at D and at B", points: 1, dimension: reasoning }
+          - { id: exterior, description: "Uses the angle at A to show that these two add to the angle BAC, which is twice the angle at B, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $a^2 = b(b + c)$.
+      marks: 2
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: similar, description: "Shows that triangles ABC and BDC are similar (equal angles at B and D, and the angle at C in both)", points: 1, dimension: proof }
+          - { id: ratio, description: "Uses the ratio of matching sides, a/b = (b + c)/a, to reach the result", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        The sides of a triangle like this are three whole numbers in a row. Find $a$, $b$ and $c$, in that order.
+      rating: 1720
+      answer: { type: list, key: ['6', '4', '5'] }
+  solution: |
+    **(a)** Let $\angle ABC = \beta$, so $\angle BAC = 2\beta$. Since $AD = AB$, triangle $ABD$ is isosceles, and its angles at $D$ and $B$ are equal. They add to $180° - \angle BAD$. The points $C$, $A$ and $D$ are on a straight line, so $180° - \angle BAD = \angle BAC = 2\beta$. So each of the two angles is $\beta$. In particular, $\angle BDC = \beta$.
+
+    **(b)** Compare triangles $ABC$ and $BDC$. They share the angle at $C$. The angle at $B$ in the first is $\beta$, and the angle at $D$ in the second is $\beta$ too. So the triangles are similar, with $A$, $B$ and $C$ matching $B$, $D$ and $C$.
+
+    The side $BC$ of the first matches $DC$ of the second, and $AC$ matches $BC$. Since $BC = a$, $AC = b$ and $DC = b + c$,
+    $$\frac{a}{b} = \frac{b + c}{a} \quad\Rightarrow\quad a^2 = b(b + c).$$
+
+    **(c)** The angle at $A$ is greater than the angle at $B$, so $a > b$. Let the numbers be $n$, $n + 1$ and $n + 2$. There are three cases.
+
+    - $b = n$, $c = n + 1$, $a = n + 2$: $(n + 2)^2 = n(2n + 1)$, so $n^2 - 3n - 4 = 0$ and $(n - 4)(n + 1) = 0$. So $n = 4$.
+    - $c = n$, $b = n + 1$, $a = n + 2$: $(n + 2)^2 = (n + 1)(2n + 1)$, so $n^2 - n - 3 = 0$. This has no whole-number solution.
+    - $b = n$, $a = n + 1$, $c = n + 2$: $(n + 1)^2 = n(2n + 2)$. Divide by $n + 1$: $n + 1 = 2n$, so $n = 1$. But sides of 1, 2 and 3 don't make a triangle.
+
+    So $a = 6$, $b = 4$ and $c = 5$.
+
+    Check with the cosine rule: $\cos A = \dfrac{16 + 25 - 36}{40} = \dfrac{1}{8}$, so $A \approx 82.8°$. Also, $\cos B = \dfrac{36 + 25 - 16}{60} = \dfrac{3}{4}$, so $B \approx 41.4°$, which is half of $A$.
+  verify: |
+    def answers():
+        found = []
+        for n in range(1, 200):
+            for a, b, c in [(n, n + 1, n + 2), (n, n + 2, n + 1), (n + 1, n, n + 2), (n + 1, n + 2, n), (n + 2, n, n + 1), (n + 2, n + 1, n)]:
+                if n + n + 1 <= n + 2:
+                    continue
+                A = acos(Rational(b*b + c*c - a*a, 2*b*c))
+                B = acos(Rational(a*a + c*c - b*b, 2*a*c))
+                if abs(N(A - 2*B, 20)) < 1e-12:
+                    found.append([a, b, c])
+        assert len(found) == 1
+        return {"c": found[0]}

@@ -1681,3 +1681,239 @@
             u = N(sqrt(q*c*w))*i/60
             assert u + N(sqrt((q - u**2/(c*w))*w*(w - c))) <= best + 1e-9
         return {"a": [T[t], w - T[v]]}
+
+# Rating: weights two histograms by group size, then turns the condition around; nearest anchor: tape vowels together (1450).
+- id: meth.continuous.pdfs.two-histograms-put-together
+  title: "Two Histograms Put Together"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1410 }
+  variants:
+    - { m: 40, n: 60, N: 100, a: '0.05', b: '0.02', p: '0.5', q: '0.2', x: 20, y: 12, t: 32, f: '0.32', h: '0.032', k: '0.625', A: '1/20', B: '1/50' }
+    - { m: 50, n: 150, N: 200, a: '0.06', b: '0.02', p: '0.6', q: '0.2', x: 30, y: 30, t: 60, f: '0.3', h: '0.03', k: '0.5', A: '3/50', B: '1/50' }
+    - { m: 80, n: 20, N: 100, a: '0.01', b: '0.06', p: '0.1', q: '0.6', x: 8, y: 12, t: 20, f: '0.2', h: '0.02', k: '0.4', A: '1/100', B: '3/50' }
+    - { m: 30, n: 90, N: 120, a: '0.04', b: '0.02', p: '0.4', q: '0.2', x: 12, y: 18, t: 30, f: '0.25', h: '0.025', k: '0.4', A: '1/25', B: '1/50' }
+  stem: |
+    Two classes ran a long race. A histogram of the times, in minutes, is drawn for each class, with the same columns. The area of each column is its relative frequency.
+
+    | Class | Number of runners | Height of the column from 20 to 30 minutes |
+    |---|---|---|
+    | Red | {{m}} | {{a}} |
+    | Blue | {{n}} | {{b}} |
+
+    Then a single histogram is drawn for all {{N}} runners.
+  parts:
+    - id: a
+      prompt: |
+        How high is the column from 20 to 30 minutes in the new histogram?
+      rating: 1440
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: |
+        A runner is chosen at random from those who took 20 to 30 minutes. What is the probability that the runner is in the Red class?
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The classes don't have the same number of runners, so don't just take the average of the two heights. Count the runners.
+
+    The column is 10 minutes wide. For Red its area is $10 \times {{a}} = {{p}}$, so ${{p}} \times {{m}} = {{x}}$ Red runners are in it. For Blue, the area is $10 \times {{b}} = {{q}}$, so ${{q}} \times {{n}} = {{y}}$ Blue runners are in it.
+
+    Together that is {{t}} of the {{N}} runners, a relative frequency of {{f}}. The height is ${{f}} \div 10 = {{h}}$.
+
+    **(b)** Of the {{t}} runners in the column, {{x}} are Red. The probability is $\dfrac{ {{x}} }{ {{t}} } = {{k}}$.
+  verify: |
+    def answers(m, n, A, B, **rest):
+        a, b = Rational(A), Rational(B)
+        # weight the heights by the sizes of the classes
+        h = (m*a + n*b)/(m + n)
+        return {"a": h, "b": m*a/((m + n)*h)}
+
+# Rating: uses symmetry to move one known area around, then a condition; nearest anchor: tape vowels together (1450).
+- id: meth.continuous.pdfs.density-that-is-its-own-mirror-image
+  title: "A Density That Is Its Own Mirror Image"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { c: 5, a: 3, b: 7, p: '0.3', P: '3/10', t: '0.2', u: '0.8', w: '0.6', k: '\frac{3}{4}' }
+    - { c: 8, a: 6, b: 10, p: '0.2', P: '1/5', t: '0.3', u: '0.7', w: '0.4', k: '\frac{4}{7}' }
+    - { c: 12, a: 9, b: 15, p: '0.35', P: '7/20', t: '0.15', u: '0.85', w: '0.7', k: '\frac{14}{17}' }
+    - { c: 20, a: 15, b: 25, p: '0.4', P: '2/5', t: '0.1', u: '0.9', w: '0.8', k: '\frac{8}{9}' }
+  stem: |
+    The graph of the probability density function of $X$ is symmetrical about the line $x = {{c}}$. You don't know its formula, but
+    $$P({{a}} \le X \le {{c}}) = {{p}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X > {{b}})$.
+      rating: 1410
+      answer: { type: numeric, key: '{{t}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X < {{b}} \mid X > {{a}})$.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The total area under the graph is 1, and the line $x = {{c}}$ cuts it in half. So $P(X > {{c}}) = 0.5$.
+
+    ${{a}}$ and ${{b}}$ are the same distance from ${{c}}$, on opposite sides. By symmetry, $P({{c}} \le X \le {{b}}) = {{p}}$ too. So
+    $$P(X > {{b}}) = 0.5 - {{p}} = {{t}}.$$
+
+    **(b)** By symmetry again, $P(X < {{a}}) = {{t}}$, so $P(X > {{a}}) = 1 - {{t}} = {{u}}$. The values that are more than {{a}} and also less than {{b}} have probability $2 \times {{p}} = {{w}}$. So
+    $$P(X < {{b}} \mid X > {{a}}) = \frac{ {{w}} }{ {{u}} } = {{k}}.$$
+  verify: |
+    def answers(a, b, c, P, **rest):
+        p = Rational(P)
+        assert c - a == b - c
+        left, mid1, mid2, right = symbols("l m n r")
+        s = solve([mid1 - p, mid2 - mid1, left - right, left + mid1 + mid2 + right - 1], [left, mid1, mid2, right])
+        return {"a": s[right], "b": (s[mid1] + s[mid2])/(1 - s[left])}
+
+# Rating: turns equal areas into a ratio of widths, then uses the total; nearest anchor: tape vowels together (1450).
+- id: meth.continuous.pdfs.two-levels-with-equal-chances
+  title: "Two Levels With Equal Chances"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1440
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { L: 6, m: 2, w: twice, W: two, r: 3, a: 4, s: 2, k: '\frac{1}{8}', d: 8 }
+    - { L: 8, m: 3, w: 'three times', W: three, r: 4, a: 6, s: 2, k: '\frac{1}{12}', d: 12 }
+    - { L: 10, m: 4, w: 'four times', W: four, r: 5, a: 8, s: 2, k: '\frac{1}{16}', d: 16 }
+    - { L: 9, m: 2, w: twice, W: two, r: 3, a: 6, s: 3, k: '\frac{1}{12}', d: 12 }
+  stem: |
+    The probability density function of $X$ is
+    $$f(x) = \begin{cases} k, & 0 \le x \le a \\ {{m}}k, & a < x \le {{L}} \\ 0, & \text{otherwise.} \end{cases}$$
+    $X$ is equally likely to be less than $a$ or more than $a$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $k$. $k =$
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The graph is two rectangles, and they have equal areas. The second one is {{w}} as high, so the first one must be {{w}} as wide:
+    $$a = {{m}}({{L}} - a) \quad\Rightarrow\quad {{r}}a = {{m}} \times {{L}} \quad\Rightarrow\quad a = {{a}}.$$
+
+    **(b)** The areas add to 1, so each is $\dfrac{1}{2}$. The first rectangle is {{a}} wide and $k$ high:
+    $${{a}}k = \frac{1}{2} \quad\Rightarrow\quad k = {{k}}.$$
+    Check with the second: ${{s}} \times {{m}} \times {{k}} = \dfrac{1}{2}$.
+  verify: |
+    def answers(L, m, **rest):
+        a, k = symbols("a k", positive=True)
+        s = solve([a*k - Rational(1, 2), (L - a)*m*k - Rational(1, 2)], [a, k], dict=True)
+        assert len(s) == 1 and s[0][a] < L
+        return {"a": s[0][a], "b": s[0][k]}
+
+# Rating: folds two stretches of a distribution into one, then differentiates; nearest anchor: derangements of 5 (1600).
+- id: meth.continuous.pdfs.waiting-for-the-next-ferry
+  title: "How Long Until the Next Ferry?"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1610, reading: 1580 }
+  stem: |
+    Ferries leave exactly 10 minutes and 20 minutes after noon. A passenger arrives $X$ minutes after noon, where $X$ has the cumulative distribution function
+    $$F(x) = \frac{x^2}{400} \quad\text{for } 0 \le x \le 20.$$
+    The passenger takes the next ferry to leave, after waiting $W$ minutes.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the passenger takes the first ferry.
+      rating: 1400
+      answer: { type: numeric, key: '\frac{1}{4}' }
+    - id: b
+      prompt: |
+        For $0 \le w \le 10$, find $P(W \le w)$ in terms of $w$.
+      rating: 1620
+      answer: { type: expression, key: '\frac{30w - w^2}{200}', vars: { w: { domain: [0.1, 9.9] } } }
+    - id: c
+      prompt: |
+        Find the probability density function of $W$ for $0 \le w \le 10$.
+      rating: 1480
+      answer: { type: expression, key: '\frac{15 - w}{100}', vars: { w: { domain: [0.1, 9.9] } } }
+  solution: |
+    **(a)** The passenger takes the first ferry if $X \le 10$. The probability is $F(10) = \dfrac{100}{400} = \dfrac{1}{4}$.
+
+    **(b)** The wait is at most $w$ minutes if the passenger arrives in the last $w$ minutes before *either* ferry. So $X$ is from $10 - w$ to 10, or from $20 - w$ to 20. Add the two probabilities:
+    $$\begin{aligned} P(W \le w) &= F(10) - F(10 - w) + F(20) - F(20 - w) \\ &= \frac{100 - (10 - w)^2 + 400 - (20 - w)^2}{400} \\ &= \frac{(20w - w^2) + (40w - w^2)}{400} = \frac{30w - w^2}{200}. \end{aligned}$$
+    Check: at $w = 10$ this is $\dfrac{300 - 100}{200} = 1$, because nobody waits more than 10 minutes.
+
+    **(c)** Differentiate the cumulative distribution function:
+    $$\frac{30 - 2w}{200} = \frac{15 - w}{100}.$$
+  verify: |
+    def answers():
+        x, w = symbols("x w", positive=True)
+        f = diff(x**2/400, x)
+        # one density for each ferry, moved so that both are functions of the wait
+        g = f.subs(x, 10 - w) + f.subs(x, 20 - w)
+        assert integrate(g, (w, 0, 10)) == 1
+        t = symbols("t", positive=True)
+        return {"a": integrate(f, (x, 0, 10)), "b": integrate(g, (w, 0, t)).subs(t, w), "c": simplify(g)}
+
+# Rating: one idea, tracing which old values land in the new interval, in two cases; nearest: Specialist questions near 1660.
+- id: meth.continuous.pdfs.first-digits-in-another-currency
+  title: "First Digits in Another Currency"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probability density functions"
+  rating: 1740
+  responseSkills: { calculation: 1620, reasoning: 1730, proof: 1730 }
+  stem: |
+    Write a price as $X \times 10^n$, where $1 \le X < 10$ and $n$ is a whole number. In many long lists of prices, $X$ is close to a random variable with the probability density function
+    $$f(x) = \frac{k}{x} \quad\text{for } 1 \le x < 10,$$
+    and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $k$. $k =$
+      rating: 1410
+      answer: { type: numeric, key: '\frac{1}{\ln 10}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that the first digit of a price is 1. Give your answer correct to 4 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{\ln 2}{\ln 10}', rounding: probability }
+    - id: c
+      prompt: |
+        All the prices are changed to another currency, which doubles them. Now each price starts with $Y$ in place of $X$: $Y = 2X$ if $2X < 10$, and $Y = \dfrac{2X}{10}$ if $2X \ge 10$. Prove that $Y$ has the same cumulative distribution function as $X$, so the first digits follow the same pattern as before.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: cdf, description: "Finds P(X ≤ x) = ln x / ln 10 for x from 1 to 10", points: 1, dimension: reasoning }
+          - { id: low, description: "For y from 1 to 2, shows that Y ≤ y means 5 ≤ X ≤ 5y, and finds the probability", points: 1, dimension: reasoning }
+          - { id: high, description: "For y from 2 to 10, shows that Y ≤ y means X ≤ y/2 or X ≥ 5, and finds the probability", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies both to ln y / ln 10 and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** The total area is 1:
+    $$\int_1^{10} \frac{k}{x}\,dx = k\left[\ln x\right]_1^{10} = k\ln 10 = 1 \quad\Rightarrow\quad k = \frac{1}{\ln 10}.$$
+
+    **(b)** The first digit is 1 when $1 \le X < 2$. The probability is
+    $$\int_1^2 \frac{1}{x\ln 10}\,dx = \frac{\ln 2}{\ln 10} \approx 0.3010.$$
+
+    **(c)** For $1 \le x \le 10$, in the same way, $P(X \le x) = \dfrac{\ln x}{\ln 10}$. We need to show that $P(Y \le y) = \dfrac{\ln y}{\ln 10}$ for $1 \le y < 10$.
+
+    If $X < 5$, then $Y = 2X$, which is from 2 to 10. If $X \ge 5$, then $Y = \dfrac{X}{5}$, which is from 1 to 2.
+
+    *If $1 \le y < 2$:* $Y \le y$ only happens with $X \ge 5$ and $\dfrac{X}{5} \le y$, so $5 \le X \le 5y$. The probability is
+    $$\frac{\ln 5y - \ln 5}{\ln 10} = \frac{\ln y}{\ln 10}.$$
+
+    *If $2 \le y < 10$:* every $X \ge 5$ gives $Y < 2$, so it counts. So does every $X < 5$ with $2X \le y$, which means $X \le \dfrac{y}{2}$. The probability is
+    $$\frac{\ln\frac{y}{2} }{\ln 10} + \frac{\ln 10 - \ln 5}{\ln 10} = \frac{\ln y - \ln 2 + \ln 2}{\ln 10} = \frac{\ln y}{\ln 10}.$$
+
+    In both cases, the result is the same as for $X$. So $Y$ has the same distribution as $X$.
+  verify: |
+    def answers():
+        x, k, y = symbols("x k y", positive=True)
+        K = solve(integrate(k/x, (x, 1, 10)) - 1, k)[0]
+        F = lambda t: K*log(t)
+        assert simplify(expand_log(F(5*y) - F(5) - F(y), force=True)) == 0
+        assert abs(N((F(y/2) + F(10) - F(5) - F(y)).subs(y, 7))) < 1e-12
+        return {"a": K, "b": integrate(K/x, (x, 1, 2))}

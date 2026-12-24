@@ -1731,3 +1731,287 @@
     *The sign of $d$.* Since $d'(x) > 0$ on both sides of $a$, $d$ is increasing on both sides. At $x = a$ it is 0. So $d(x)$ is negative for $x < a$, and positive for $x > a$.
 
     So the curve is below its tangent before the point of inflection and above it afterward. This is why the tangent at a point of inflection crosses the curve, although it has the same gradient there.
+
+# Rating: finds a condition on a parameter, then has to go around a silent test; nearest anchor: tape vowels together (1450).
+- id: meth.further-differentiation.concavity.bowl-with-a-bump
+  title: "A Bowl With a Bump in the Middle"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "The second derivative test"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 1, b: 1, p: 'x^2', c: '\cos x', d: '2x - k\sin x', e: '2 - k\cos x', z: '2 - k', K: '2' }
+    - { a: 2, b: 2, p: '2x^2', c: '\cos 2x', d: '4x - 2k\sin 2x', e: '4 - 4k\cos 2x', z: '4 - 4k', K: '1' }
+    - { a: 3, b: 1, p: '3x^2', c: '\cos x', d: '6x - k\sin x', e: '6 - k\cos x', z: '6 - k', K: '6' }
+    - { a: 6, b: 2, p: '6x^2', c: '\cos 2x', d: '12x - 2k\sin 2x', e: '12 - 4k\cos 2x', z: '12 - 4k', K: '3' }
+  stem: |
+    The shape of a dish is the curve $y = {{p}} + k{{c}}$, where $k$ is a constant. Whatever $k$ is, the curve has a stationary point at $x = 0$. For some values of $k$ this point is a local maximum, a bump in the middle of the dish.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the second derivative test show that there is a bump at $x = 0$?
+      rating: 1460
+      answer: { type: interval, variable: k, key: '({{K}}, \infty)' }
+    - id: b
+      prompt: |
+        For which value of $k$ does the test give no answer at $x = 0$? $k =$
+      rating: 1400
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    **(a)** Differentiate twice:
+    $$\frac{dy}{dx} = {{d}}, \qquad \frac{d^2y}{dx^2} = {{e}}.$$
+    At $x = 0$ the first derivative is 0, because $\sin 0 = 0$. So there is a stationary point there for every $k$. Since $\cos 0 = 1$, the second derivative there is ${{z}}$.
+
+    The point is a local maximum if this is negative: ${{z}} < 0$, which gives $k > {{K}}$.
+
+    **(b)** The test gives no answer when the second derivative is 0 at the stationary point. This happens when ${{z}} = 0$, so $k = {{K}}$.
+  verify: |
+    def answers(a, b, **rest):
+        x, k = symbols("x k", real=True)
+        y = a*x**2 + k*cos(b*x)
+        assert diff(y, x).subs(x, 0) == 0
+        s = diff(y, x, 2).subs(x, 0)
+        r = solve(s, k)
+        assert len(r) == 1 and s.subs(k, r[0] + 1) < 0 < s.subs(k, r[0] - 1)
+        return {"a": Interval.open(r[0], oo), "b": r[0]}
+
+# Rating: reads three signs at once from one graph; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.concavity.three-signs-at-each-point
+  title: "Three Signs at Each Point"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Reading f, f′ and f″ from graphs"
+  rating: 1440
+  responseSkills: { reasoning: 1430, reading: 1420 }
+  stem: |
+    Six points are marked on the graph of $y = f(x)$.
+
+    ```diagram
+    view: [-5.2, 6.4, -3.6, 4]
+    width: 420
+    axes: { x: x, y: y }
+    alt: "A wavy curve that rises overall. A is below the x-axis, just after a peak, on the way down. B is lower, near the end of the same fall, where the curve bends upward. C is below the x-axis on the way up. D is above the x-axis on the way up to a peak. E is above the x-axis just after that peak, on the way down. F is above the x-axis on the way up from the next low point"
+    points: { A: [-3.8, '1.5sin(-3.8) - 1.9'], B: [-2.2, '1.5sin(-2.2) - 1.1'], C: [-0.6, '1.5sin(-0.6) - 0.3'], D: [0.8, '1.5sin(0.8) + 0.4'], E: [2.6, '1.5sin(2.6) + 1.3'], F: [5, '1.5sin(5) + 2.5'] }
+    draw:
+      - { type: function, fn: '1.5sin(x) + 0.5x', domain: [-5, 6], color: accent }
+      - { type: point, at: A, label: 'A', pos: ne }
+      - { type: point, at: B, label: 'B', pos: sw }
+      - { type: point, at: C, label: 'C', pos: se }
+      - { type: point, at: D, label: 'D', pos: nw }
+      - { type: point, at: E, label: 'E', pos: ne }
+      - { type: point, at: F, label: 'F', pos: se }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        At which point are $f(x)$, $f'(x)$ and $f''(x)$ all positive?
+      rating: 1420
+      options:
+        - { id: a, text: "A" }
+        - { id: b, text: "B" }
+        - { id: c, text: "C" }
+        - { id: d, text: "D" }
+        - { id: e, text: "E" }
+        - { id: f, text: "F" }
+      answer: { type: mcq, key: f }
+    - id: b
+      prompt: |
+        At which point are all three negative?
+      rating: 1420
+      options:
+        - { id: a, text: "A" }
+        - { id: b, text: "B" }
+        - { id: c, text: "C" }
+        - { id: d, text: "D" }
+        - { id: e, text: "E" }
+        - { id: f, text: "F" }
+      answer: { type: mcq, key: a }
+    - id: c
+      prompt: |
+        At which points do $f'(x)$ and $f''(x)$ have *opposite* signs? Select all that apply.
+      rating: 1440
+      options:
+        - { id: a, text: "A" }
+        - { id: b, text: "B" }
+        - { id: c, text: "C" }
+        - { id: d, text: "D" }
+        - { id: e, text: "E" }
+        - { id: f, text: "F" }
+      answer: { type: multi-select, key: [b, d] }
+  solution: |
+    Read three things at each point. Is the curve above the $x$-axis ($f > 0$)? Is it rising ($f' > 0$)? Is it bending upward ($f'' > 0$)?
+
+    | Point | $f(x)$ | $f'(x)$ | $f''(x)$ |
+    |---|---|---|---|
+    | A | negative | negative | negative |
+    | B | negative | negative | positive |
+    | C | negative | positive | positive |
+    | D | positive | positive | negative |
+    | E | positive | negative | negative |
+    | F | positive | positive | positive |
+
+    A and E come just after a peak, where the curve is concave down. B is near the end of a fall, where the curve is already bending upward.
+
+    **(a)** All three are positive at F.
+
+    **(b)** All three are negative at A.
+
+    **(c)** $f'(x)$ and $f''(x)$ have opposite signs at B and D. At these points the curve is getting less steep as $x$ increases.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = Rational(3, 2)*sin(x) + x/2
+        P = {"a": -3.8, "b": -2.2, "c": -0.6, "d": 0.8, "e": 2.6, "f": 5}
+        s = {k: [N(diff(f, x, n).subs(x, v)) > 0 for n in range(3)] for k, v in P.items()}
+        up = [k for k in s if all(s[k])]
+        down = [k for k in s if not any(s[k])]
+        assert len(up) == len(down) == 1
+        assert [k for k in s if s[k][1] != s[k][2]] == ["b", "d"]
+        return {"a": up[0], "b": down[0]}
+
+# Rating: builds a sketch from limits and signs, then counts crossings and bends; nearest anchor: a projection used to find a distance (1500).
+- id: meth.further-differentiation.concavity.sketch-from-both-ends
+  title: "A Sketch From Two Turning Points and Two Limits"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Sketching from derivatives"
+  rating: 1530
+  responseSkills: { reasoning: 1520, reading: 1490, calculation: 1480 }
+  variants:
+    - { L: 0, M: 5, m: -2, R: 3 }
+    - { L: 1, M: 8, m: -3, R: 4 }
+    - { L: -2, M: 6, m: -5, R: 1 }
+    - { L: 2, M: 7, m: -1, R: 4 }
+  stem: |
+    A function $f$ can be differentiated twice at every real number. Its only stationary points are a local maximum at $(1, {{M}})$ and a local minimum at $(4, {{m}})$. Also,
+    $$f(x) \to {{L}} \text{ as } x \to -\infty \qquad\text{and}\qquad f(x) \to {{R}} \text{ as } x \to \infty.$$
+    Sketch a graph that $f$ could have.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the equation $f(x) = k$ have exactly three solutions?
+      rating: 1500
+      answer: { type: interval, variable: k, key: '({{L}}, {{R}})' }
+    - id: b
+      prompt: |
+        What is the least number of points of inflection that the graph of $f$ can have?
+      rating: 1530
+      answer: { type: numeric, key: '3' }
+  solution: |
+    The stationary points cut the graph into three pieces, and the gradient doesn't change sign inside a piece.
+
+    - For $x < 1$, the graph rises from close to the line $y = {{L}}$ up to ${{M}}$.
+    - For $1 < x < 4$, it falls from ${{M}}$ to ${{m}}$.
+    - For $x > 4$, it rises from ${{m}}$ toward the line $y = {{R}}$, without reaching it.
+
+    **(a)** Each piece can meet the line $y = k$ at most once. The first piece takes the heights between ${{L}}$ and ${{M}}$, the second those between ${{m}}$ and ${{M}}$, and the third those between ${{m}}$ and ${{R}}$. There are three solutions when $k$ is in all three ranges, which is ${{L}} < k < {{R}}$. (At $k = {{M}}$ and at $k = {{m}}$ there are fewer.)
+
+    **(b)** Follow how the graph must bend, from left to right.
+
+    - Far to the left, it leaves the line $y = {{L}}$ and gets steeper, so it is concave up somewhere there.
+    - At the local maximum it is a cap, so it is concave down near $x = 1$.
+    - At the local minimum it is a cup, so it is concave up near $x = 4$.
+    - Far to the right, it levels off below the line $y = {{R}}$, so it is concave down somewhere there.
+
+    The bend changes at least three times: up, down, up, down. A graph with exactly three changes fits everything, so the least number is 3.
+  verify: |
+    def answers(L, M, m, R, **rest):
+        # the heights taken once by each of the three pieces
+        pieces = [Interval.open(L, M), Interval.open(m, M), Interval.open(m, R)]
+        three = Intersection(*pieces)
+        # signs of the bend that are forced, in order: leaving a line, cap, cup, joining a line from below
+        bend = [1, -1, 1, -1]
+        return {"a": three, "b": sum(1 for p, q in zip(bend, bend[1:]) if p != q)}
+
+# Rating: uses the tangent at one well-chosen point twice, then chooses the function; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.further-differentiation.concavity.middle-sags-below-the-average
+  title: "The Middle Sags Below the Average"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1650
+  responseSkills: { reasoning: 1640, proof: 1640 }
+  stem: |
+    You may use this fact: if $f''(x) > 0$ for every real $x$, then the graph of $y = f(x)$ is above each of its tangents, except at the point of contact.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f''(x) > 0$ for every real $x$. Let $a \ne b$, and let $m = \dfrac{a + b}{2}$. Use the tangent at $x = m$ to prove that
+        $$f(m) < \frac{f(a) + f(b)}{2}.$$
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: tangent, description: "Writes the tangent at x = m as y = f(m) + f′(m)(x − m)", points: 1, dimension: reasoning }
+          - { id: both, description: "Uses the given fact at both x = a and x = b", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Adds the two inequalities and shows that the terms with f′(m) cancel, because (a − m) + (b − m) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $p$ and $q$ be two different positive numbers. By choosing a suitable function $f$, deduce that $\sqrt{pq} < \dfrac{p + q}{2}$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses f(x) = eˣ, says that its second derivative is positive, and writes p = eᵃ and q = eᵇ", points: 1, dimension: reasoning }
+          - { id: deduce, description: "Shows that f(m) = √(pq), and concludes from part (a)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The tangent at $x = m$ is $y = f(m) + f'(m)(x - m)$. Neither $a$ nor $b$ is equal to $m$, so the graph is above this tangent at both:
+    $$\begin{aligned} f(a) &> f(m) + f'(m)(a - m) \\ f(b) &> f(m) + f'(m)(b - m). \end{aligned}$$
+    Add these. Since $a + b = 2m$, the terms with $f'(m)$ add to $f'(m)(a + b - 2m) = 0$. So
+    $$f(a) + f(b) > 2f(m) \quad\Rightarrow\quad f(m) < \frac{f(a) + f(b)}{2}.$$
+
+    **(b)** Let $f(x) = e^x$. Then $f''(x) = e^x$, which is positive for every $x$. The function $e^x$ takes every positive value, so there are numbers $a$ and $b$ with $e^a = p$ and $e^b = q$. They are different, because $p$ and $q$ are.
+
+    Now
+    $$f(m) = e^{\frac{a + b}{2}} = \left(e^a \times e^b\right)^{\frac{1}{2}} = \sqrt{pq}.$$
+    By part (a), $\sqrt{pq} < \dfrac{e^a + e^b}{2} = \dfrac{p + q}{2}$.
+
+# Rating: one idea, that a line doesn't change the second derivative, applied to a factored difference; nearest: Specialist questions near 1650.
+- id: meth.further-differentiation.concavity.where-the-tangent-comes-back
+  title: "Where the Tangent Comes Back to the Cubic"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1710
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1700 }
+  variants:
+    - { p: 1, q: 7, k: 3 }
+    - { p: 2, q: 11, k: 5 }
+    - { p: 5, q: -4, k: 2 }
+    - { p: -1, q: 8, k: 2 }
+  stem: |
+    $f$ is a cubic function. The tangent to its graph at $x = p$ meets the graph again at another point, where $x = q$. The line and the curve touch at $x = p$ and cross at $x = q$, so the difference between them is
+    $$f(x) - (mx + c) = a(x - p)^2(x - q),$$
+    where $y = mx + c$ is the tangent and $a \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the point of inflection of the graph is at $x = \dfrac{2p + q}{3}$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: line, description: "Says that the second derivative of mx + c is 0, so f″(x) is the second derivative of a(x − p)²(x − q)", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates twice correctly, to get a(6x − 4p − 2q) or an equal form", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves f″(x) = 0 to get x = (2p + q)/3", points: 1, dimension: reasoning }
+          - { id: change, description: "Says that f″ changes sign there (e.g. it is a linear function), so it is a point of inflection", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The tangent to a certain cubic at $x = {{p}}$ meets the graph again at $x = {{q}}$. At which value of $x$ is the point of inflection?
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The second derivative of the line $mx + c$ is 0. So $f''(x)$ is the same as the second derivative of the difference, $a(x - p)^2(x - q)$. Expand it:
+    $$a\left(x^2 - 2px + p^2\right)(x - q) = a\left(x^3 - (2p + q)x^2 + (p^2 + 2pq)x - p^2q\right).$$
+    Differentiate twice. Only the first two terms are left:
+    $$f''(x) = a\left(6x - 2(2p + q)\right).$$
+    This is 0 when $6x = 2(2p + q)$, which gives $x = \dfrac{2p + q}{3}$. It is a linear function with gradient $6a \ne 0$, so it changes sign there. So this is a point of inflection, and there is no other.
+
+    **(b)** $x = \dfrac{2 \times ({{p}}) + ({{q}})}{3} = {{k}}$.
+
+    (So the point of inflection is always one third of the way from the point of contact to the point where the tangent comes back.)
+  verify: |
+    def answers(p, q, **rest):
+        x, m, c, a = symbols("x m c a", nonzero=True)
+        f = a*(x - p)**2*(x - q) + m*x + c
+        line = f.subs(x, p) + diff(f, x).subs(x, p)*(x - p)
+        assert expand(line - m*x - c) == 0
+        s = solve(diff(f, x, 2), x)
+        assert len(s) == 1
+        return {"b": s[0]}
