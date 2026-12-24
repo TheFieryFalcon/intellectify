@@ -1570,3 +1570,276 @@
     **(b)** We need a difference whose gradient is 0 at exactly two values of $x$, such as $x^3 - 3x$. Let $f(x) = 2x^3 - 6x$ and $g(x) = x^3 - 3x$. Both graphs pass through the origin.
 
     The gradients are $f'(x) = 6x^2 - 6$ and $g'(x) = 3x^2 - 3$. At $x = 1$ and at $x = -1$ both are 0, so they are equal at two values of $x$. But $f$ and $g$ are different polynomials.
+
+# Rating: applies linearity to a difference and reads the turning point both ways; nearest anchor: tape vowels together (1450).
+- id: meth.differentiation.polynomial-derivatives.gap-between-two-curves
+  title: "Where the Gap Between Two Curves Is Greatest"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { f: '10x - x^2', g: 'x^2 - 2x + 3', F: '10*x - x**2', G: 'x**2 - 2*x + 3', h: '-2x^2 + 12x - 3', d: '-4x + 12', x: 3, v: 15, a: '10 - 2x', b: '2x - 2', m: 4 }
+    - { f: '12x - x^2', g: '2x^2 - 6x + 5', F: '12*x - x**2', G: '2*x**2 - 6*x + 5', h: '-3x^2 + 18x - 5', d: '-6x + 18', x: 3, v: 22, a: '12 - 2x', b: '4x - 6', m: 6 }
+    - { f: '9x - 2x^2', g: '2x^2 - 7x + 6', F: '9*x - 2*x**2', G: '2*x**2 - 7*x + 6', h: '-4x^2 + 16x - 6', d: '-8x + 16', x: 2, v: 10, a: '9 - 4x', b: '4x - 7', m: 1 }
+  stem: |
+    Between the two places where they meet, the curve $y = f(x)$ is above the curve $y = g(x)$, where
+    $$f(x) = {{f}} \qquad\text{and}\qquad g(x) = {{g}}.$$
+    Let $h(x) = f(x) - g(x)$ be the vertical gap between them.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $x$ is the gap greatest?
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        What is the greatest gap?
+      rating: 1420
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        Prove that the two curves have parallel tangents at this value of $x$, and explain why this isn't a coincidence.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: equal, description: "Finds that both curves have the same gradient at this value of x", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that h′(x) = f′(x) − g′(x), so h′(x) = 0 means that the gradients are equal", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $h(x) = ({{f}}) - ({{g}}) = {{h}}$. This is a parabola that opens downward, so its greatest value is at the turning point, where the gradient is 0:
+    $$h'(x) = {{d}} = 0 \quad\Rightarrow\quad x = {{x}}.$$
+
+    **(b)** $h({{x}}) = {{v}}$, so the greatest gap is {{v}} units.
+
+    **(c)** The gradients are $f'(x) = {{a}}$ and $g'(x) = {{b}}$. At $x = {{x}}$ both are ${{m}}$, so the tangents are parallel.
+
+    This had to happen. A difference is differentiated term by term, so $h'(x) = f'(x) - g'(x)$. Where the gap is greatest, $h'(x) = 0$, and so $f'(x) = g'(x)$. If one curve were rising faster than the other there, the gap would still be changing.
+  verify: |
+    def answers(F, G, **rest):
+        x = symbols("x", real=True)
+        f, g = sympify(F, {"x": x}), sympify(G, {"x": x})
+        h = expand(f - g)
+        # complete the square instead of differentiating
+        a, b, c = Poly(h, x).all_coeffs()
+        top = -b/(2*a)
+        assert a < 0 and diff(f, x).subs(x, top) == diff(g, x).subs(x, top)
+        return {"a": top, "b": h.subs(x, top)}
+
+# Rating: sets two rules equal, then compares the rates with letters; nearest anchor: distance to half the terminal speed (Tier 3, near 1480).
+- id: meth.differentiation.polynomial-derivatives.moment-of-catching-up
+  title: "How Fast at the Moment of Catching Up?"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1490
+  responseSkills: { calculation: 1430, reasoning: 1480, proof: 1470 }
+  variants:
+    - { a: '2', A: 2, v: 12, T: 6, d: '4t', s: 24, D: 72 }
+    - { a: '1.5', A: '3/2', v: 15, T: 10, d: '3t', s: 30, D: 150 }
+    - { a: '2.5', A: '5/2', v: 20, T: 8, d: '5t', s: 40, D: 160 }
+    - { a: '1.25', A: '5/4', v: 10, T: 8, d: '2.5t', s: 20, D: 80 }
+  stem: |
+    A police car is parked beside a straight road. A truck passes it at a constant speed of {{v}} m/s. At that moment, $t = 0$, the police car sets off after the truck. After $t$ seconds, the truck has traveled ${{v}}t$ meters and the police car has traveled ${{a}}t^2$ meters.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $t$ does the police car catch up with the truck?
+      rating: 1400
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        How fast is the police car going at that moment, in meters per second?
+      rating: 1420
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: |
+        Now let the truck's speed be $v$ m/s, and let the police car travel $at^2$ meters in $t$ seconds, where $a$ and $v$ are any positive numbers. Prove that when the police car catches up, it is going exactly twice as fast as the truck.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: time, description: "Finds that the catching up happens at t = v/a (or uses at² = vt with t not 0)", points: 1, dimension: reasoning }
+          - { id: speed, description: "Differentiates at² to get 2at, and shows that this is 2v", points: 1, dimension: proof }
+  solution: |
+    **(a)** The police car catches up when both have traveled the same distance:
+    $${{a}}t^2 = {{v}}t \quad\Rightarrow\quad t({{a}}t - {{v}}) = 0.$$
+    $t = 0$ is the start, so $t = {{v}} \div {{a}} = {{T}}$. (Both have then traveled {{D}} m.)
+
+    **(b)** The speed is the rate of change of the distance, which is the derivative of ${{a}}t^2$. That is ${{d}}$. At $t = {{T}}$ it is {{s}} m/s.
+
+    **(c)** They are level when $at^2 = vt$. After the start $t$ isn't 0, so we can divide by it: $at = v$.
+
+    The speed of the police car is the derivative of $at^2$, which is $2at$. At this moment $at = v$, so the speed is $2v$. That is twice the speed of the truck, whatever $a$ and $v$ are.
+  verify: |
+    def answers(A, v, **rest):
+        t = symbols("t", real=True)
+        a = Rational(A)
+        T = max(solve(a*t**2 - v*t, t))
+        # the gradient as a limit, not by the power rule
+        h = symbols("h")
+        s = limit((a*(T + h)**2 - a*T**2)/h, h, 0)
+        return {"a": T, "b": s}
+
+# Rating: compares two solids with letters, then sees which length has to be the variable; nearest anchor: a lemma proved on the way (Tier 4, near 1560).
+- id: meth.differentiation.polynomial-derivatives.when-volume-turns-into-surface
+  title: "When the Derivative of a Volume Is a Surface Area"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1570
+  responseSkills: { calculation: 1450, reasoning: 1560, proof: 1550 }
+  stem: |
+    A ball of radius $r$ has volume $V = \frac{4}{3}\pi r^3$ and surface area $4\pi r^2$. So $\dfrac{dV}{dr}$ is exactly the surface area. Does this work for other solids?
+  parts:
+    - id: a
+      prompt: |
+        A closed cylinder has radius $r$, and its height is equal to its diameter. Prove that $\dfrac{dV}{dr}$ is equal to its total surface area.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: volume, description: "Writes V = 2πr³ and differentiates it to get 6πr²", points: 1, dimension: reasoning }
+          - { id: surface, description: "Finds the total surface area 2πr² + 2πr × 2r = 6πr², and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A cube has edges of length $x$ and volume $V$. Its surface area is $k$ times $\dfrac{dV}{dx}$. $k =$
+      rating: 1400
+      answer: { type: numeric, key: '2' }
+    - id: c
+      prompt: |
+        Choose a different length $s$ in the cube, so that the volume in terms of $s$ has $\dfrac{dV}{ds}$ exactly equal to the surface area. Prove that your choice works, and say what $s$ measures.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses half of the edge, s = x/2", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that V = 8s³ has the derivative 24s², which is the surface area 6(2s)²", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that s is the distance from the center of the cube to each face (like the radius of the ball)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The height is $2r$, so $V = \pi r^2 \times 2r = 2\pi r^3$, and $\dfrac{dV}{dr} = 6\pi r^2$.
+
+    The surface is two circles and a curved part, which unrolls into a rectangle $2\pi r$ long and $2r$ high:
+    $$2 \times \pi r^2 + 2\pi r \times 2r = 2\pi r^2 + 4\pi r^2 = 6\pi r^2.$$
+    The two are equal.
+
+    **(b)** $V = x^3$, so $\dfrac{dV}{dx} = 3x^2$. The cube has 6 faces, each with area $x^2$, so its surface area is $6x^2$. This is 2 times the derivative.
+
+    **(c)** Let $s$ be half of the edge, so $x = 2s$. Then $V = (2s)^3 = 8s^3$, and
+    $$\frac{dV}{ds} = 24s^2.$$
+    The surface area is $6x^2 = 6(2s)^2 = 24s^2$, which is the same.
+
+    The length $s$ is the distance from the center of the cube to each face. It does the job that the radius does in a ball: when $s$ goes up by a little, every face moves outward by that amount. When $x$ goes up by a little, each face moves outward by only half as much, which is why part (b) gives a factor of 2.
+  verify: |
+    def answers():
+        x, r, s = symbols("x r s", positive=True)
+        assert simplify(diff(pi*r**2*2*r, r) - (2*pi*r**2 + 2*pi*r*2*r)) == 0
+        assert expand(diff((2*s)**3, s) - 6*(2*s)**2) == 0
+        return {"b": simplify(6*x**2/diff(x**3, x))}
+
+# Rating: a term-by-term cancellation, then a proof by comparing degrees; nearest anchor: x f′ = 3f in this file (1640), with less algebra.
+- id: meth.differentiation.polynomial-derivatives.almost-its-own-derivative
+  title: "A Polynomial That Is Almost Its Own Derivative"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1590
+  responseSkills: { calculation: 1450, reasoning: 1580, proof: 1580 }
+  stem: |
+    $$f(x) = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \frac{x^4}{24}$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f(x) - f'(x)$ in its simplest form.
+      rating: 1400
+      answer: { type: expression, key: '\frac{x^4}{24}', vars: { x: {} } }
+    - id: b
+      prompt: |
+        Next, $\dfrac{x^5}{k}$ is added to $f(x)$, to make a polynomial $g(x)$ for which $g(x) - g'(x) = \dfrac{x^5}{k}$. Find $k$. $k =$
+      rating: 1480
+      answer: { type: numeric, key: '120' }
+    - id: c
+      prompt: |
+        Could a polynomial be *exactly* equal to its own derivative? Prove that $f(x) = 0$ is the only one.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: degree, description: "Supposes that the polynomial isn't 0 for every x, and looks at its degree or its term with the highest power", points: 1, dimension: proof }
+          - { id: drops, description: "Shows that differentiating lowers the degree by 1, so the two can't be equal when the degree is at least 1", points: 1, dimension: reasoning }
+          - { id: constant, description: "Deals with a constant that isn't 0: its derivative is 0, so they aren't equal", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Differentiate term by term:
+    $$f'(x) = 0 + 1 + \frac{2x}{2} + \frac{3x^2}{6} + \frac{4x^3}{24} = 1 + x + \frac{x^2}{2} + \frac{x^3}{6}.$$
+    Each term of $f(x)$ turns into the term before it. So everything cancels except the last term: $f(x) - f'(x) = \dfrac{x^4}{24}$.
+
+    **(b)** The new term has the derivative $\dfrac{5x^4}{k}$. For everything except $\dfrac{x^5}{k}$ to cancel, this must be equal to the last term of $f(x)$:
+    $$\frac{5x^4}{k} = \frac{x^4}{24} \quad\Rightarrow\quad k = 5 \times 24 = 120.$$
+
+    **(c)** $f(x) = 0$ works, because its derivative is 0. Now suppose that $f$ is any other polynomial.
+
+    - If its degree is $n \ge 1$, its first term is $ax^n$ with $a \ne 0$. All the powers in $f'(x)$ are at most $n - 1$, so $f'(x)$ has no term with $x^n$. Two equal polynomials have the same terms, so $f'(x)$ isn't equal to $f(x)$.
+    - If its degree is 0, $f(x) = c$ with $c \ne 0$. Then $f'(x) = 0$, which isn't $c$.
+
+    So $f(x) = 0$ is the only polynomial that is its own derivative.
+  verify: |
+    def answers():
+        x, k = symbols("x k", positive=True)
+        f = sum(x**n/factorial(n) for n in range(5))
+        g = f + x**5/k
+        s = solve(expand(g - diff(g, x) - x**5/k).coeff(x, 4), k)
+        assert len(s) == 1 and expand((g - diff(g, x) - x**5/k).subs(k, s[0])) == 0
+        return {"a": expand(f - diff(f, x)), "b": s[0]}
+
+# Rating: one idea, that the gradient at a zero is the other factor's value, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.differentiation.polynomial-derivatives.zero-that-is-also-flat
+  title: "When a Zero Is Also Flat"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1710
+  responseSkills: { calculation: 1620, reasoning: 1700, proof: 1700 }
+  stem: |
+    A cubic $f$ has a zero at $x = a$, so $f(x) = (x - a)q(x)$, where $q(x) = kx^2 + mx + n$ and $k \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Expand $f(x)$ and differentiate it. Prove that $f'(a) = q(a)$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands f(x) correctly and differentiates it term by term", points: 1, dimension: reasoning }
+          - { id: substitute, description: "Puts x = a and simplifies to ka² + ma + n, which is q(a)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that if the graph of $f$ also has gradient 0 at $x = a$, then $(x - a)^2$ is a factor of $f(x)$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: zero, description: "Uses part (a) to deduce that q(a) = 0", points: 1, dimension: reasoning }
+          - { id: factor, description: "Deduces that (x − a) is a factor of q(x), so (x − a)² is a factor of f(x)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Use this to find every value of the constant $c$ for which $x^3 - 27x + c$ has a factor of the form $(x - a)^2$.
+      rating: 1710
+      answer: { type: set, key: ['-54', '54'] }
+  solution: |
+    **(a)** Expand:
+    $$f(x) = (x - a)(kx^2 + mx + n) = kx^3 + (m - ak)x^2 + (n - am)x - an.$$
+    Differentiate, and then put $x = a$:
+    $$\begin{aligned} f'(x) &= 3kx^2 + 2(m - ak)x + (n - am) \\ f'(a) &= 3ka^2 + 2am - 2ka^2 + n - am = ka^2 + ma + n = q(a). \end{aligned}$$
+
+    **(b)** If $f'(a) = 0$, then $q(a) = 0$ by part (a). So $a$ is a zero of $q$, and $(x - a)$ is a factor of $q(x)$. Since $f(x) = (x - a)q(x)$, the factor $(x - a)$ appears twice, and $(x - a)^2$ is a factor of $f(x)$.
+
+    **(c)** Let $f(x) = x^3 - 27x + c$. If $(x - a)^2$ is a factor, then $f(x) = (x - a)q(x)$, where $q(x)$ still has the factor $(x - a)$. So $f(a) = 0$, and by part (a) $f'(a) = q(a) = 0$. By part (b), these two conditions are also enough.
+
+    $f'(x) = 3x^2 - 27 = 0$ gives $a = 3$ or $a = -3$. Now use $f(a) = 0$:
+
+    - $a = 3$: $27 - 81 + c = 0$, so $c = 54$.
+    - $a = -3$: $-27 + 81 + c = 0$, so $c = -54$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c", real=True)
+        # match x³ − 27x + c with (x − a)²(x − b), coefficient by coefficient
+        e = Poly(expand((x - a)**2*(x - b)) - (x**3 - 27*x + c), x).all_coeffs()
+        s = solve(e, [a, b, c], dict=True)
+        assert len(s) == 2
+        return {"c": [t[c] for t in s]}

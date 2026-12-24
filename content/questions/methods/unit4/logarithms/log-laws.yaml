@@ -1428,3 +1428,253 @@
         b = a**2
         c = b**2
         return {"a": simplify(expand_log(log(a)/log(c), force=True))}
+
+# Rating: peels off one power of 10 at a time and watches the domain; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-laws.pressing-log-again-and-again
+  title: "Pressing the Log Key Again and Again"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { s: '10^{\left(10^{100}\right)}', t: '100', l1: '10^{100}', l2: '100', a: 2, then: '$\log_{10} 2 \approx 0.301$, and the fifth $\log_{10} 0.301 \approx -0.521$', last: 'negative', b: 6 }
+    - { s: '10^{\left(10^{10}\right)}', t: '10', l1: '10^{10}', l2: '10', a: 1, then: '$\log_{10} 1 = 0$', last: '0', b: 5 }
+    - { s: '10^{\left(10^{1000}\right)}', t: '1000', l1: '10^{1000}', l2: '1000', a: 3, then: '$\log_{10} 3 \approx 0.477$, and the fifth $\log_{10} 0.477 \approx -0.321$', last: 'negative', b: 6 }
+  stem: |
+    Imagine a calculator that can hold any number, however large. It shows
+    $${{s}}.$$
+    You press the $\log_{10}$ key again and again. Each press replaces the number on the screen by its logarithm, base 10.
+  parts:
+    - id: a
+      prompt: |
+        What does the screen show after three presses?
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Sooner or later, a press gives an error. Which press is the first to do this? Give its number, counting from 1.
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Taking a logarithm, base 10, undoes raising 10 to a power: $\log_{10} 10^x = x$. So each press takes away the 10 at the bottom of the power.
+
+    - After one press: ${{l1}}$
+    - After two presses: ${{l2}}$
+    - After three presses: $\log_{10} {{l2}} = {{a}}$
+
+    **(b)** The fourth press gives {{then}}. Now the number on the screen is {{last}}. No power of 10 is 0 or negative, so this number has no logarithm, and press {{b}} gives an error.
+  verify: |
+    def answers(t, **rest):
+        # t is what two presses leave
+        value, presses = Integer(t), 2
+        third = None
+        while N(value, 30) > 0:
+            value = log(value, 10)
+            presses += 1
+            if presses == 3:
+                third = simplify(value)
+                value = third
+        return {"a": third, "b": presses + 1}
+
+# Rating: replaces multiplying by adding indices, with powers of 10 to move the point; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-laws.multiplying-with-a-table-of-powers
+  title: "Multiplying With a Table of Powers"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: '0.35', q: '0.58', s: '0.93', P: '2.239', Q: '3.802', S: '8.511', M: '2239', L: '3.35', D: '-0.23' }
+    - { p: '0.27', q: '0.41', s: '0.68', P: '1.862', Q: '2.570', S: '4.786', M: '1862', L: '3.27', D: '-0.14' }
+    - { p: '0.44', q: '0.52', s: '0.96', P: '2.754', Q: '3.311', S: '9.120', M: '2754', L: '3.44', D: '-0.08' }
+    - { p: '0.19', q: '0.63', s: '0.82', P: '1.549', Q: '4.266', S: '6.607', M: '1549', L: '3.19', D: '-0.44' }
+  stem: |
+    Before calculators, people multiplied large numbers with a table like this one. The values of $10^x$ are rounded to 3 decimal places.
+
+    | $x$ | 0.10 | {{p}} | {{q}} | {{s}} | 0.99 |
+    |---|---|---|---|---|---|
+    | $10^x$ | 1.259 | {{P}} | {{Q}} | {{S}} | 9.772 |
+
+    Use only the table, without multiplying or dividing any of its numbers.
+  parts:
+    - id: a
+      prompt: |
+        Which number in the bottom row is closest to ${{P}} \times {{Q}}$?
+      rating: 1410
+      answer: { type: numeric, key: '{{S}}' }
+    - id: b
+      prompt: |
+        Estimate $\log_{10} {{M}}$.
+      rating: 1420
+      answer: { type: numeric, key: '{{L}}' }
+    - id: c
+      prompt: |
+        Estimate $\log_{10} \dfrac{ {{P}} }{ {{Q}} }$.
+      rating: 1430
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    The table also works backward. For example, $10^{ {{p}} } \approx {{P}}$ says that $\log_{10} {{P}} \approx {{p}}$.
+
+    **(a)** Add the indices:
+    $${{P}} \times {{Q}} \approx 10^{ {{p}} } \times 10^{ {{q}} } = 10^{ {{s}} } \approx {{S}}.$$
+
+    **(b)** ${{M}} = 1000 \times {{P}}$, so
+    $$\log_{10} {{M}} = \log_{10} 1000 + \log_{10} {{P}} \approx 3 + {{p}} = {{L}}.$$
+
+    **(c)** A logarithm of a quotient is a difference:
+    $$\log_{10} \frac{ {{P}} }{ {{Q}} } = \log_{10} {{P}} - \log_{10} {{Q}} \approx {{p}} - {{q}} = {{D}}.$$
+  verify: |
+    def answers(P, Q, S, M, **rest):
+        two = lambda v: Rational(round(float(v)*100), 100)
+        product = float(P)*float(Q)
+        row = ["1.259", P, Q, S, "9.772"]
+        best = min(row, key=lambda r: abs(float(r) - product))
+        return {"a": Rational(best), "b": two(N(log(Rational(M), 10))), "c": two(N(log(Rational(P)/Rational(Q), 10)))}
+
+# Rating: turns a whole-number logarithm into a condition on factors, then meets two primes at once; nearest anchor: derangements of 5 (1600).
+- id: meth.logarithms.log-laws.bases-that-give-whole-numbers
+  title: "Which Bases Give a Whole Number?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1580 }
+  variants:
+    - { n: 12, F: '1, 2, 3, 4, 6 \text{ and } 12', a: 6, u: 12, v: 18, G: '1, 2, 3 \text{ and } 6', b: 4 }
+    - { n: 16, F: '1, 2, 4, 8 \text{ and } 16', a: 5, u: 8, v: 12, G: '1, 2 \text{ and } 4', b: 3 }
+    - { n: 18, F: '1, 2, 3, 6, 9 \text{ and } 18', a: 6, u: 12, v: 30, G: '1, 2, 3 \text{ and } 6', b: 4 }
+    - { n: 20, F: '1, 2, 4, 5, 10 \text{ and } 20', a: 6, u: 16, v: 24, G: '1, 2, 4 \text{ and } 8', b: 4 }
+  stem: |
+    The base $b$ of a logarithm is a whole number greater than 1.
+  parts:
+    - id: a
+      prompt: |
+        For how many values of $b$ is $\log_b\left(2^{ {{n}} }\right)$ a whole number?
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        For how many values of $b$ is $\log_b\left(2^{ {{u}} } \times 3^{ {{v}} }\right)$ a whole number?
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Suppose that $\log_b\left(2^{ {{n}} }\right) = m$, where $m$ is a whole number. Then $b^m = 2^{ {{n}} }$. The only prime that divides $b^m$ is 2, so $b$ is a power of 2: $b = 2^k$ for some whole number $k \ge 1$. Then
+    $$2^{km} = 2^{ {{n}} } \quad\Rightarrow\quad km = {{n}}.$$
+    So $k$ must be a factor of {{n}}, and every factor works. The factors are ${{F}}$, which gives {{a}} bases.
+
+    **(b)** Now $b^m = 2^{ {{u}} } \times 3^{ {{v}} }$, so $b = 2^j \times 3^k$ with $jm = {{u}}$ and $km = {{v}}$. This time $m$ has to be a factor of both {{u}} and {{v}}, and it can be any number that is. Once $m$ is chosen, there is only one base $b$.
+
+    The numbers that are factors of both are ${{G}}$, which gives {{b}} bases.
+  verify: |
+    def answers(n, u, v, **rest):
+        def count(M):
+            # try every whole-number index, with exact whole-number roots
+            return sum(1 for m in range(1, 80) if integer_nthroot(M, m)[1] and integer_nthroot(M, m)[0] > 1)
+        return {"a": count(2**n), "b": count(2**u*3**v)}
+
+# Rating: takes logarithms of both sides and uses the reverse of a logarithm inside a root; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.logarithms.log-laws.square-roots-in-the-index
+  title: "Square Roots of Logarithms in the Index"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1630
+  responseSkills: { calculation: 1500, reasoning: 1620, proof: 1620 }
+  variants:
+    - { a: 2, b: 16, n: 4, r: 2, v: 4 }
+    - { a: 3, b: 81, n: 4, r: 2, v: 9 }
+    - { a: 2, b: 512, n: 9, r: 3, v: 8 }
+    - { a: 5, b: 625, n: 4, r: 2, v: 25 }
+  stem: |
+    Let $a > 1$ and $b > 1$. This question is about the two numbers
+    $$a^{\sqrt{\log_a b} } \qquad\text{and}\qquad b^{\sqrt{\log_b a} }.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $a = {{a}}$ and $b = {{b}}$. Find the value of $a^{\sqrt{\log_a b} }$.
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        For the same $a$ and $b$, find the value of $b^{\sqrt{\log_b a} }$.
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        Prove that the two numbers are equal for all $a > 1$ and $b > 1$. You may use $\log_b a = \dfrac{1}{\log_a b}$.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: same, description: "Writes both numbers with the same base (e.g. b = a^t, where t = log_a b), or takes the logarithm of both", points: 1, dimension: reasoning }
+          - { id: reverse, description: "Uses log_b a = 1/t inside the square root", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies t × √(1/t) to √t, saying or using that t is positive, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** ${{b}} = {{a}}^{ {{n}} }$, so $\log_{ {{a}} } {{b}} = {{n}}$ and its square root is {{r}}. The number is ${{a}}^{ {{r}} } = {{v}}$.
+
+    **(b)** Going the other way, $\log_{ {{b}} } {{a}} = \dfrac{1}{ {{n}} }$, and its square root is $\dfrac{1}{ {{r}} }$. The number is
+    $${{b}}^{\frac{1}{ {{r}} } } = {{v}}.$$
+
+    **(c)** Let $t = \log_a b$. Both $a$ and $b$ are greater than 1, so $t > 0$. The first number is $a^{\sqrt{t} }$.
+
+    For the second, $b = a^t$ and $\log_b a = \dfrac{1}{t}$. So
+    $$b^{\sqrt{\log_b a} } = \left(a^t\right)^{\frac{1}{\sqrt{t} } } = a^{\frac{t}{\sqrt{t} } } = a^{\sqrt{t} },$$
+    because $t = \sqrt{t} \times \sqrt{t}$. The two numbers are equal.
+  verify: |
+    def answers(a, b, **rest):
+        t = simplify(log(b)/log(a))
+        s = simplify(log(a)/log(b))
+        t, s = nsimplify(N(t, 30), rational=True), nsimplify(N(s, 30), rational=True)
+        assert Integer(a)**t == b and t*s == 1
+        return {"a": Integer(a)**sqrt(t), "b": simplify(Integer(b)**sqrt(s))}
+
+# Rating: one idea, writing the number as a power of its own root, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.logarithms.log-laws.nothing-but-the-product-law
+  title: "Nothing but the Product Law"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1710 }
+  stem: |
+    A function $f$ is defined for every positive number. You aren't told that it is a logarithm. You know only that $f(10) = 1$, and that for all positive $x$ and $y$,
+    $$f(xy) = f(x) + f(y).$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f(1)$.
+      rating: 1420
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        Find $f(0.01)$.
+      rating: 1500
+      answer: { type: numeric, key: '-2' }
+    - id: c
+      prompt: |
+        Explain why $f(x^n) = nf(x)$ for every positive $x$ and every positive whole number $n$. Then prove that for all positive whole numbers $p$ and $q$,
+        $$f\left(10^{\frac{p}{q} }\right) = \frac{p}{q}.$$
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: power, description: "Explains f(xⁿ) = n f(x) by using the rule again and again on a product of n equal factors", points: 1, dimension: reasoning }
+          - { id: root, description: "Looks at a number whose q-th power is a power of 10 (e.g. raises 10^(p/q) to the power q)", points: 1, dimension: reasoning }
+          - { id: apply, description: "Uses the first result on both sides, to get q f(10^(p/q)) = p f(10)", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses f(10) = 1 and divides by q to conclude", points: 1, dimension: proof }
+  solution: |
+    **(a)** Put $x = 1$ and $y = 1$: $f(1) = f(1) + f(1)$. Take $f(1)$ from both sides: $f(1) = 0$.
+
+    **(b)** $f(100) = f(10) + f(10) = 2$. Also $100 \times 0.01 = 1$, so $f(100) + f(0.01) = f(1) = 0$. So $f(0.01) = -2$.
+
+    **(c)** $x^n$ is a product of $n$ factors, each equal to $x$. Each time the rule is used, one factor is taken out and adds $f(x)$. So
+    $$f(x^n) = f(x) + f(x) + \cdots + f(x) = nf(x).$$
+
+    Now let $u = 10^{\frac{p}{q} }$. By the index laws, $u^q = 10^p$. So $f(u^q) = f(10^p)$. Use the first result on both sides:
+    $$qf(u) = pf(10) = p.$$
+    Divide by $q$: $f(u) = \dfrac{p}{q}$, which is what we wanted.
+
+    (So $f$ has the same values as $\log_{10}$ at all of these numbers. The laws of logarithms leave it no choice.)
+  verify: |
+    def answers():
+        one, hundredth, ten = symbols("one hundredth ten")
+        s = solve([one - 2*one, ten - 1, 2*ten + hundredth - one], [one, hundredth, ten], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][one], "b": s[0][hundredth]}
