@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 17:11
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -172,6 +172,16 @@ Claim: 2026-12-24 17:11
 | `meth.sequences.geometric-series` | 2026-12-24 16:39 | `rope-in-pieces`, `first-last-and-total`, `trail-that-may-never-end`, `total-of-the-totals`, `both-ends-against-the-middle` |
 | `meth.sequences.growth` | 2026-12-24 16:39 | `half-gone-then-nine-tenths`, `nearly-all-gone`, `small-yearly-fee`, `taxed-now-or-later`, `two-rates-or-their-average` |
 | `meth.differentiation.derivative-meaning` | 2026-12-24 16:39 | `angle-of-a-tangent`, `tank-with-a-step`, `comparing-heights-from-the-gradient`, `leaving-the-curve-smoothly`, `two-seconds-behind` |
+| `meth.differentiation.tangents` | 2026-12-24 17:03 | `tangent-of-a-combination`, `parabolas-that-cross-at-right-angles`, `hidden-behind-the-hill`, `pattern-made-with-straight-threads`, `sliding-a-set-square` |
+| `meth.further-differentiation.second-derivative` | 2026-12-24 17:03 | `matching-a-bell-shaped-power`, `toward-the-origin-and-faster`, `a-lift-without-a-jolt`, `a-quantity-that-stays-at-one`, `a-square-between-two-derivatives` |
+| `meth.integrals.total-change` | 2026-12-24 17:03 | `price-behind-the-marginal-revenue`, `when-did-the-leak-begin`, `people-around-a-town-center`, `one-order-two-factories`, `ten-liters-in-every-hour` |
+| `meth.logarithms.log-models` | 2026-12-24 17:03 | `changing-the-units-of-area`, `years-between-large-earthquakes`, `one-long-menu-or-two-short-ones`, `dropping-an-empty-tank`, `doubling-against-tripling` |
+| `meth.functions.functions` | 2026-12-24 17:11 | `whichever-line-is-higher`, `one-root-minus-another`, `distance-to-the-nearest-station`, `functions-hidden-in-a-relation`, `half-of-a-swap` |
+| `meth.functions.polynomials` | 2026-12-24 17:11 | `cutting-up-a-painted-cube`, `a-slice-off-a-cube`, `changing-every-solution-at-once`, `two-values-give-it-away`, `square-the-output-or-the-input` |
+| `meth.functions.quadratic-graphs` | 2026-12-24 17:11 | `closest-to-the-axis-is-lowest`, `over-the-fence-under-the-roof`, `axis-of-a-sum`, `two-parabolas-of-the-same-shape`, `how-far-a-hose-can-reach` |
+| `meth.functions.transformations` | 2026-12-24 17:11 | `back-to-the-first-graph`, `wrong-clock-wrong-thermometer`, `the-same-two-steps-again`, `do-right-angles-survive`, `a-graph-that-has-to-repeat` |
+| `meth.differentiation.polynomial-derivatives` | 2026-12-24 17:11 | `cost-of-the-next-item`, `a-mean-hidden-in-a-derivative`, `water-in-a-round-bowl`, `meeting-its-derivative-once`, `when-two-gradients-agree-too-often` |
+| `meth.further-differentiation.concavity` | 2026-12-24 17:11 | `a-table-of-gradients`, `quartic-with-two-given-inflections`, `a-road-that-bends-gently`, `one-over-a-concave-down-function`, `a-tangent-that-crosses-the-curve` |
 
 ## Full
 
@@ -250,3 +260,11 @@ None yet.
 - `meth.sequences.geometric.circles-in-a-corner`: it finds the common ratio from touching circles and a 30° angle, with the tangent and radius fact given in the stem. Decide whether to keep it.
 - `meth.differentiation.derivative-meaning.leaving-the-curve-smoothly`: it joins a curve to its tangent, with the derivative of x² given in the stem. Keep it, or move it to `meth.differentiation.tangents`?
 - CI, question files can miss SymPy: each run checks only the files changed since the push before it. If a push fails in the content build, SymPy never checks its files, and the next push can be green without checking them either. It happened on 2026-12-24 with four files, which were then changed again and checked. Files from earlier failed pushes may have been missed. Decide whether CI should compare with the last green commit.
+- `meth.further-differentiation.second-derivative.a-square-between-two-derivatives`: it finds every function with f(x)f″(x) = (f′(x))², using two facts given in the stem. Differential equations are a Specialist topic. Decide whether to keep it.
+- `meth.further-differentiation.second-derivative.a-quantity-that-stays-at-one`: it studies two functions known only from f″(x) = xf(x), without solving anything. Decide whether to keep it.
+- `meth.integrals.total-change.people-around-a-town-center`: it adds thin rings around a center, and the student explains the rate. The syllabus names only rates that are given. Decide whether to keep it.
+- `meth.functions.functions.half-of-a-swap`: the Functions Challenge problem `half-of-plus-one` also asks for a function that does half of a job, on the integers. Decide whether to keep both.
+- `meth.functions.polynomials.changing-every-solution-at-once`: it finds cubics whose zeros are twice, 1 more than, or the reciprocals of the zeros of another cubic. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.functions.quadratic-graphs.how-far-a-hose-can-reach`: it finds the curve above every path of the water (an envelope, not named) from the greatest value of a quadratic in the gradient. Decide whether to keep it.
+- `meth.differentiation.polynomial-derivatives.cost-of-the-next-item`: `meth.integrals.total-change.cost-of-one-more` compares the same two costs in Year 12, with an integral. Decide whether to keep both.
+- `meth.differentiation.polynomial-derivatives.water-in-a-round-bowl`: it shows that dV/dh is the area of the water's surface. It isn't a related rates question, because time isn't involved. Decide whether to keep it.
