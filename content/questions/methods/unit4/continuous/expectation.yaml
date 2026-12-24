@@ -820,3 +820,239 @@
     So the variance is at most $\dfrac{1}{4}$, and the standard deviation is at most $\dfrac{1}{2}$.
 
     **(c)** Let $X$ be a score divided by 80. Then $X$ is from 0 to 1, so its standard deviation is at most $\dfrac{1}{2}$. The score is $80X$, so its standard deviation is 80 times as large, which is at most $80 \times \dfrac{1}{2} = 40$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: the mean and a percentile give two linear equations in a and b; nearest anchor: μ and σ from two probabilities for X̄ (1480).
+- id: meth.continuous.expectation.scaled-to-two-targets
+  title: "Scaling Exam Scores to Two Targets"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { n: '81st', q: '0.81', x: 9, M: 60, P: 74, d: '\frac{7}{3}', D: 14, a: 6, b: 20, c: 50, u: 5, F: '0.25', k: '0.75' }
+    - { n: '64th', q: '0.64', x: 8, M: 50, P: 54, d: '\frac{4}{3}', D: 4, a: 3, b: 30, c: 42, u: 4, F: '0.16', k: '0.84' }
+    - { n: '81st', q: '0.81', x: 9, M: 65, P: 72, d: '\frac{7}{3}', D: 7, a: 3, b: 45, c: 63, u: 6, F: '0.36', k: '0.64' }
+  stem: |
+    Scores $X$ on a test are modeled by the probability density function $f(x) = \dfrac{x}{50}$ for $0 \le x \le 10$, and 0 elsewhere. The scores are changed to $Y = aX + b$, where $a > 0$, so that $Y$ has mean {{M}} and {{n}} percentile {{P}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1480
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: Find $P(Y > {{c}})$.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The mean of $X$ is
+    $$E(X) = \int_0^{10} \frac{x^2}{50}\,dx = \frac{1000}{150} = \frac{20}{3}.$$
+
+    The cumulative distribution function is $F(x) = \dfrac{x^2}{100}$. The {{n}} percentile of $X$ satisfies $\dfrac{x^2}{100} = {{q}}$, so it is $x = {{x}}$.
+
+    Since $a > 0$, the change keeps the scores in order, so the {{n}} percentile of $X$ becomes the {{n}} percentile of $Y$. This gives two equations:
+    $$\frac{20}{3}a + b = {{M}}, \qquad {{x}}a + b = {{P}}.$$
+
+    Subtract the first from the second: ${{d}}a = {{D}}$, so $a = {{a}}$.
+
+    **(b)** $b = {{P}} - {{x}} \times {{a}} = {{b}}$.
+
+    **(c)** $Y > {{c}}$ means ${{a}}X + {{b}} > {{c}}$, so $X > {{u}}$. The probability is $1 - F({{u}}) = 1 - {{F}} = {{k}}$.
+  verify: |
+    def answers(q, M, P, c, **rest):
+        x = symbols("x")
+        a, b = symbols("a b")
+        t = symbols("t", positive=True)
+        f = x/50
+        assert integrate(f, (x, 0, 10)) == 1
+        mean = integrate(x*f, (x, 0, 10))
+        pc = [r for r in solve(integrate(f, (x, 0, t)) - Rational(q), t) if 0 <= r <= 10]
+        assert len(pc) == 1
+        s = solve([a*mean + b - M, a*pc[0] + b - P], [a, b])
+        assert s[a] > 0
+        return {"a": s[a], "b": s[b], "c": integrate(f, (x, (c - s[b])/s[a], 10))}
+
+# Rating: a negative multiplier turns the inequality round, then a total area of 1; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.continuous.expectation.median-under-a-linear-change
+  title: "Does the Median Follow a Linear Change?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550 }
+  stem: |
+    A continuous random variable $X$ has exactly one median, $m$. Let $Y = aX + b$, where $a$ and $b$ are constants.
+  parts:
+    - id: a
+      prompt: Prove that $am + b$ is a median of $Y$ when $a > 0$.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Rewrites the event that Y is at most am + b as an event about X", points: 1, dimension: reasoning }
+          - { id: half, description: "Uses the median of X to get a probability of one half, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $am + b$ is also a median of $Y$ when $a < 0$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: reverse, description: "Rewrites the event about Y as an event about X, with the inequality reversed because a is negative", points: 1, dimension: reasoning }
+          - { id: complement, description: "Finds the probability that X is at least m, using the total area and the fact that X is continuous", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets a probability of one half and concludes", points: 1, dimension: proof }
+  solution: |
+    The median of $X$ satisfies $P(X \le m) = \dfrac{1}{2}$. To show that $am + b$ is a median of $Y$, show that $P(Y \le am + b) = \dfrac{1}{2}$.
+
+    **(a)** $Y \le am + b$ means $aX + b \le am + b$, so $aX \le am$. Dividing by $a > 0$ keeps the direction of the inequality, so this is the same event as $X \le m$. Therefore
+    $$P(Y \le am + b) = P(X \le m) = \frac{1}{2},$$
+    and $am + b$ is a median of $Y$.
+
+    **(b)** As before, $Y \le am + b$ means $aX \le am$. Now dividing by $a < 0$ reverses the inequality, so this is the same event as $X \ge m$. Since $X$ is continuous, $P(X = m) = 0$. So
+    $$P(Y \le am + b) = P(X \ge m) = 1 - P(X \le m) = 1 - \frac{1}{2} = \frac{1}{2},$$
+    and $am + b$ is a median of $Y$.
+
+# Rating: the constant 1/μ comes out of each integral, then E(X²) is rewritten with the variance; nearest anchor: the vector projection found from the projection and the length (1600).
+- id: meth.continuous.expectation.the-panel-that-gets-hit
+  title: "Which Fence Panel Does the Ball Hit?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, proof: 1570 }
+  stem: |
+    A long fence is made of panels of different lengths. The length $X$ meters of a panel has probability density function $f(x)$ for $p \le x \le q$, where $0 < p < q$, and 0 elsewhere. $X$ has mean $\mu$ and standard deviation $\sigma$.
+
+    A ball hits the fence at a random point. A longer panel is more likely to be hit, so the length $L$ meters of the panel that the ball hits has a different density function:
+    $$g(x) = \frac{x f(x)}{\mu} \text{ for } p \le x \le q, \text{ and 0 elsewhere.}$$
+  parts:
+    - id: a
+      prompt: Prove that $g$ is a probability density function.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: positive, description: "Explains why g(x) is never negative", points: 1, dimension: reasoning }
+          - { id: area, description: "Shows that the total area under g is 1, using the integral for the mean of X", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $E(L) = \mu + \dfrac{\sigma^2}{\mu}$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: second, description: "Writes E(L) as E(X²) divided by μ", points: 1, dimension: reasoning }
+          - { id: variance, description: "Replaces E(X²) using the variance and mean of X, and simplifies to the result", points: 1, dimension: proof }
+    - id: c
+      prompt: The panels have a mean length of 2 m and a standard deviation of 0.5 m. Find the mean length of the panel that the ball hits.
+      rating: 1300
+      answer: { type: numeric, key: '2.125', unit: m }
+  solution: |
+    **(a)** Here $x > 0$, $\mu > 0$ and $f(x) \ge 0$, so $g(x) \ge 0$. The total area is
+    $$\int_p^q \frac{x f(x)}{\mu}\,dx = \frac{1}{\mu}\int_p^q x f(x)\,dx = \frac{1}{\mu} \times \mu = 1.$$
+    Both conditions hold, so $g$ is a probability density function.
+
+    **(b)** Multiply $g(x)$ by $x$ and integrate:
+    $$E(L) = \int_p^q x \times \frac{x f(x)}{\mu}\,dx = \frac{1}{\mu}\int_p^q x^2 f(x)\,dx = \frac{E(X^2)}{\mu}.$$
+
+    Since $\sigma^2 = E(X^2) - \mu^2$, $E(X^2) = \sigma^2 + \mu^2$. So
+    $$E(L) = \frac{\sigma^2 + \mu^2}{\mu} = \mu + \frac{\sigma^2}{\mu}.$$
+
+    **(c)** $E(L) = 2 + \dfrac{0.5^2}{2} = 2.125$, so the mean length is $2.125$ m. The panel that the ball hits is longer, on average, than a panel chosen at random from the whole fence.
+  verify: |
+    def answers():
+        # A uniform panel length with mean 2 and standard deviation 1/2, integrated directly against g.
+        x = symbols("x")
+        h = sqrt(3)/2
+        f = 1/(2*h)
+        assert simplify(integrate((x - 2)**2*f, (x, 2 - h, 2 + h))) == Rational(1, 4)
+        return {"c": simplify(integrate(x*x*f/2, (x, 2 - h, 2 + h)))}
+
+# Rating: the density condition limits b, and the least spread is at the ends of that range; nearest anchor: derangements of 5 (1600).
+- id: meth.continuous.expectation.every-straight-line-density
+  title: "Every Straight-Line Density on One Interval"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Let $f(x) = \dfrac{1}{2} + b(x - 1)$ for $0 \le x \le 2$, and 0 elsewhere, where $b$ is a constant. The area under $f$ from 0 to 2 is 1 for every value of $b$.
+  parts:
+    - id: a
+      prompt: Find all the values of $b$ for which $f$ is a probability density function.
+      rating: 1500
+      answer: { type: interval, key: '\left[-\frac{1}{2}, \frac{1}{2}\right]', variable: b }
+    - id: b
+      prompt: For these values of $b$, $X$ has density function $f$. Find $\text{Var}(X)$ in terms of $b$.
+      rating: 1500
+      answer: { type: expression, key: '\frac{1}{3} - \frac{4b^2}{9}', vars: { b: { domain: [-0.5, 0.5] } } }
+    - id: c
+      prompt: Find the exact smallest possible standard deviation of $X$.
+      rating: 1600
+      answer: { type: numeric, key: '\frac{\sqrt{2} }{3}', form: [exact] }
+  solution: |
+    **(a)** The area is already 1, so the only other condition is that $f(x) \ge 0$ from 0 to 2. The graph is a straight line, so it is enough to check the two ends:
+    $$f(0) = \frac{1}{2} - b \ge 0, \qquad f(2) = \frac{1}{2} + b \ge 0.$$
+    So $-\dfrac{1}{2} \le b \le \dfrac{1}{2}$.
+
+    **(b)** Multiply by $x$ and by $x^2$, and integrate:
+    $$E(X) = \int_0^2 \left(\frac{x}{2} + bx^2 - bx\right)dx = 1 + \frac{8b}{3} - 2b = 1 + \frac{2b}{3},$$
+    $$E(X^2) = \int_0^2 \left(\frac{x^2}{2} + bx^3 - bx^2\right)dx = \frac{4}{3} + 4b - \frac{8b}{3} = \frac{4}{3} + \frac{4b}{3}.$$
+
+    Then
+    $$\text{Var}(X) = \frac{4}{3} + \frac{4b}{3} - \left(1 + \frac{4b}{3} + \frac{4b^2}{9}\right) = \frac{1}{3} - \frac{4b^2}{9}.$$
+
+    **(c)** The variance is smallest when $b^2$ is as large as possible. From (a), that is $b^2 = \dfrac{1}{4}$, at $b = \pm\dfrac{1}{2}$. The variance is then $\dfrac{1}{3} - \dfrac{1}{9} = \dfrac{2}{9}$, and the standard deviation is $\dfrac{\sqrt{2} }{3}$.
+  verify: |
+    def answers():
+        x, b = symbols("x b", real=True)
+        f = Rational(1, 2) + b*(x - 1)
+        assert simplify(integrate(f, (x, 0, 2))) == 1
+        lo = solve(f.subs(x, 2), b)[0]
+        hi = solve(f.subs(x, 0), b)[0]
+        v = expand(integrate(x**2*f, (x, 0, 2)) - integrate(x*f, (x, 0, 2))**2)
+        least = min(v.subs(b, lo), v.subs(b, hi), v.subs(b, 0))
+        return {"a": Interval(lo, hi), "b": v, "c": sqrt(least)}
+
+# Rating: the integral of (x − b/2) alone is 0, so the inequality in (a) can be integrated; nearest anchor: Specialist proofs near 1680.
+- id: meth.continuous.expectation.falling-density
+  title: "A Density That Never Rises"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    $X$ takes values from 0 to $b$, and has a continuous probability density function $f$ on this interval. As $x$ goes from 0 to $b$, $f(x)$ never increases. Let $c = \dfrac{b}{2}$, the middle of the interval.
+  parts:
+    - id: a
+      prompt: Explain why $(x - c)\left(f(x) - f(c)\right) \le 0$ for every $x$ from 0 to $b$.
+      marks: 2
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: right, description: "Gives the signs of both factors when x is greater than c", points: 1, dimension: reasoning }
+          - { id: left, description: "Gives the signs of both factors when x is less than c, and covers x = c", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Hence prove that $E(X) \le \dfrac{b}{2}$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: integrate, description: "Integrates the inequality in (a) from 0 to b and separates the terms", points: 1, dimension: proof }
+          - { id: zero, description: "Shows that the term with the constant f(c) is 0, because x − c integrates to 0 over the interval", points: 1, dimension: reasoning }
+          - { id: mean, description: "Uses the total area of 1 to turn the remaining integral into E(X) − c, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** If $x > c$, then $x - c > 0$. Since $f$ never increases, $f(x) \le f(c)$, so $f(x) - f(c) \le 0$. The product is at most 0.
+
+    If $x < c$, then $x - c < 0$ and $f(x) \ge f(c)$, so $f(x) - f(c) \ge 0$. The product is again at most 0. If $x = c$, the product is 0.
+
+    **(b)** The function in (a) is never positive, so its integral from 0 to $b$ is at most 0:
+    $$\int_0^b (x - c)f(x)\,dx - f(c)\int_0^b (x - c)\,dx \le 0.$$
+
+    The second integral is
+    $$\int_0^b (x - c)\,dx = \frac{b^2}{2} - cb = \frac{b^2}{2} - \frac{b^2}{2} = 0.$$
+
+    So $\displaystyle\int_0^b (x - c)f(x)\,dx \le 0$. Split this up, and use the fact that the total area under $f$ is 1:
+    $$\int_0^b x f(x)\,dx - c\int_0^b f(x)\,dx = E(X) - c \le 0.$$
+
+    Therefore $E(X) \le c = \dfrac{b}{2}$.

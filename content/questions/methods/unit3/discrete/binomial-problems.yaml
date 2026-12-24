@@ -915,3 +915,223 @@
     - A *wrong* 2–1 decision is rescued if the fourth judge is right and the coin goes the right way. This has probability $3p(1 - p)^2 \times p \times \frac{1}{2}$.
 
     Both are $\frac{3}{2}p^2(1 - p)^2$. So, on average, the fourth judge spoils as many decisions as are rescued.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: the known trials drop out, leaving a smaller binomial, then compare with the start; nearest anchor: at least one of a group (1380).
+- id: meth.discrete.binomial-problems.a-good-start
+  title: "After a Perfect Start"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { n: 10, p: '0.7', s: 4, t: 8, m: 6, r: 4, k: '0.74431', d: '0.7443', l: '0.38278278639', e: '0.3828' }
+    - { n: 12, p: '0.8', s: 5, t: 10, m: 7, r: 5, k: '0.851968', d: '0.8520', l: '0.55834574848', e: '0.5583' }
+    - { n: 9, p: '0.6', s: 3, t: 7, m: 6, r: 4, k: '0.54432', d: '0.5443', l: '0.231787008', e: '0.2318' }
+    - { n: 15, p: '0.75', s: 6, t: 12, m: 9, r: 6, k: '0.8342742919921875', d: '0.8343', l: '0.46128687635064125', e: '0.4613' }
+  stem: |
+    In a basketball trial, a player takes {{n}} free throws and passes with at least {{t}} goals. Each throw is a goal with probability {{p}}, independently.
+  parts:
+    - id: a
+      prompt: Find the probability that the player passes.
+      rating: 1290
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: b
+      prompt: The first {{s}} throws are all goals. Find the probability that the player passes.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the number of goals. $X \sim \text{Bin}({{n}}, {{p}})$, and $P(X \ge {{t}}) \approx {{e}}$.
+
+    **(b)** The first {{s}} throws are finished, so only {{m}} throws are still random. The player needs at least ${{t}} - {{s}} = {{r}}$ goals from them. The throws are independent, so the good start doesn't change the later ones.
+
+    Let $Y$ be the number of goals in the last {{m}} throws. $Y \sim \text{Bin}({{m}}, {{p}})$, and $P(Y \ge {{r}}) \approx {{d}}$.
+
+    (This isn't $P(X \ge {{t}} \mid X \ge {{s}})$. The condition here says *which* throws were goals, not only how many.)
+  verify: |
+    def answers(n, p, s, t, **rest):
+        p = Rational(p)
+        def pr(k):
+            return binomial(n, k)*p**k*(1 - p)**(n - k)
+        whole = sum(pr(k) for k in range(t, n + 1))
+        # P(first s goals and at least t in total) / P(first s goals), counting orders of the other throws
+        both = sum(binomial(n - s, k - s)*p**k*(1 - p)**(n - k) for k in range(t, n + 1))
+        return {"a": whole, "b": both/p**s}
+
+# Rating: both tails of a fair coin, then a second binomial over the class; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.discrete.binomial-problems.a-class-of-coin-tossers
+  title: "One Strange Coin in a Whole Class"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { n: 20, m: 10, h: 15, g: 5, c: 30, a: '0.04138946533203125', A: '0.0414', k: '0.7186376901', K: '0.7186', E: '1.24' }
+    - { n: 16, m: 8, h: 12, g: 4, c: 25, a: '0.076812744140625', A: '0.0768', k: '0.8644045815', K: '0.8644', E: '1.92' }
+    - { n: 30, m: 15, h: 21, g: 9, c: 25, a: '0.04277394525706768', A: '0.0428', k: '0.6647546373', K: '0.6648', E: '1.07' }
+  stem: |
+    A class of {{c}} students has {{c}} fair coins. Each student tosses a coin {{n}} times. A result is called *strange* if it has {{h}} or more heads, or {{h}} or more tails.
+  parts:
+    - id: a
+      prompt: Find the probability that one student's result is strange.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that at least one student in the class gets a strange result.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: One student gets a strange result and says, "My coin can't be fair." Which reply is best?
+      rating: 1480
+      options:
+        - { id: a, text: "You're right, because a fair coin can't give a strange result" }
+        - { id: b, text: "You're right, because a strange result has a small probability for each student" }
+        - { id: c, text: "With this many students, a strange result somewhere in the class is likely even if every coin is fair" }
+        - { id: d, text: "A strange result is as likely as any other result" }
+      answer: { type: mcq, key: c }
+  solution: |
+    **(a)** Let $X$ be the number of heads. $X \sim \text{Bin}({{n}}, 0.5)$. Getting {{h}} or more tails is the same as $X \le {{g}}$. Heads and tails are equally likely, so both ends have the same probability:
+    $$P(\text{strange}) = 2 \times P(X \ge {{h}}) \approx {{A}}.$$
+
+    **(b)** Let $Y$ be the number of strange results in the class. $Y \sim \text{Bin}({{c}}, {{A}}\ldots)$, using the full calculator value. So
+    $$P(Y \ge 1) = 1 - P(Y = 0) \approx {{K}}.$$
+
+    **(c)** For one student chosen in advance, a strange result would be surprising. But with {{c}} students, the probability that it happens to *someone* is about {{K}}, even though every coin is fair. So one strange result in the class is no reason to doubt that coin. The best reply is the one about the number of students.
+  verify: |
+    def answers(n, h, c, **rest):
+        a = sum(binomial(n, k) for k in range(n + 1) if k >= h or n - k >= h)/Integer(2)**n
+        k = 1 - (1 - a)**c
+        return {"a": a, "b": k, "c": "c" if k > Rational(1, 2) else "b"}
+
+# Rating: turning "wins the series" into a count over the six games left, then a symmetry; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.binomial-problems.winning-the-first-game
+  title: "How Much Is the First Game Worth?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { w: 4, N: 7, m: 6, r: 3, r1: 2, T: 64, S: 42, sum: '20 + 15 + 6 + 1', k: '\frac{21}{32}' }
+    - { w: 3, N: 5, m: 4, r: 2, r1: 1, T: 16, S: 11, sum: '6 + 4 + 1', k: '\frac{11}{16}' }
+    - { w: 5, N: 9, m: 8, r: 4, r1: 3, T: 256, S: 163, sum: '70 + 56 + 28 + 8 + 1', k: '\frac{163}{256}' }
+  stem: |
+    Two equally good teams play a series. The first team to win {{w}} games wins the series. Each team wins each game with probability $\dfrac{1}{2}$, independently.
+  parts:
+    - id: a
+      prompt: Team $A$ wins the first game. Find the exact probability that team $A$ wins the series.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: You hear only that team $A$ won the series. Find the exact probability that team $A$ won the first game.
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The series can last at most {{N}} games. Imagine that all {{N}} are played, even after it has been decided. This doesn't change who wins: team $A$ wins the series exactly when it wins at least {{w}} of the {{N}} games.
+
+    Team $A$ already has one win, so it needs at least {{r}} wins from the other {{m}} games. Let $X$ be its number of wins in those games. $X \sim \text{Bin}({{m}}, 0.5)$, so
+    $$P(X \ge {{r}}) = \frac{ {{sum}} }{ {{T}} } = \frac{ {{S}} }{ {{T}} } = {{k}}.$$
+
+    **(b)** Let $F$ be the event that team $A$ wins the first game, and $S$ the event that it wins the series. The teams are equally good, so $P(F) = P(S) = \dfrac{1}{2}$. Then
+    $$P(F \mid S) = \frac{P(F) \times P(S \mid F)}{P(S)} = P(S \mid F) = {{k}}.$$
+  verify: |
+    def answers(w, **rest):
+        half = Rational(1, 2)
+        def win(a, b):
+            # probability that A wins the series from a wins to b, playing only until it is decided
+            if a == w: return Integer(1)
+            if b == w: return Integer(0)
+            return half*win(a + 1, b) + half*win(a, b + 1)
+        first = win(1, 0)
+        return {"a": first, "b": half*first/win(0, 0)}
+
+# Rating: deciding one spare at a time, by the probability that it is used; nearest anchor: the slowest interception speed (1650).
+- id: meth.discrete.binomial-problems.how-many-spares
+  title: "How Many Spare Batteries to Take"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  variants:
+    - { n: 20, p: '0.1', c: 50, s: 200, j: 2, o: second, k: 3, k1: 4, u: '0.6082530018748327', U: '0.6083', t: '0.25', v: '0.3231', w: '0.1330' }
+    - { n: 12, p: '0.25', c: 30, s: 100, j: 2, o: second, k: 4, k1: 5, u: '0.8416182398796082', U: '0.8416', t: '0.3', v: '0.3512', w: '0.1576' }
+    - { n: 15, p: '0.2', c: 80, s: 200, j: 2, o: second, k: 3, k1: 4, u: '0.8328742325780487', U: '0.8329', t: '0.4', v: '0.6020', w: '0.3518' }
+  stem: |
+    A boat uses {{n}} batteries. On a long trip, each battery fails with probability {{p}}, independently, and has to be replaced. A spare battery costs \${{c}} before the trip, and is worth nothing afterward if it isn't used. If a battery fails and there is no spare left for it, a new one has to be flown in, which costs \${{s}}. Spare batteries never fail.
+  parts:
+    - id: a
+      prompt: The crew takes some spares. Find the probability that the {{o}} spare is used.
+      rating: 1420
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+    - id: b
+      prompt: How many spares should the crew take to make the expected total cost as small as possible?
+      rating: 1710
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the number of batteries that fail. $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** The {{o}} spare is used if at least {{j}} batteries fail: $P(X \ge {{j}}) \approx {{U}}$.
+
+    **(b)** Think about adding one spare at a time. The $k$th spare costs \${{c}}. It is used exactly when $X \ge k$, and then it saves \${{s}}. So adding it lowers the expected cost if
+    $${{s}} \times P(X \ge k) > {{c}}, \qquad \text{that is,} \qquad P(X \ge k) > {{t}}.$$
+
+    As $k$ increases, $P(X \ge k)$ gets smaller. By calculator, $P(X \ge {{k}}) \approx {{v}}$, which is more than {{t}}, but $P(X \ge {{k1}}) \approx {{w}}$, which is less. So every spare up to number {{k}} is worth its cost, and no later one is. The crew should take {{k}} spares.
+  verify: |
+    def answers(n, p, c, s, j, **rest):
+        p = Rational(p)
+        pr = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        costs = [c*m + s*sum((k - m)*pr[k] for k in range(m + 1, n + 1)) for m in range(n + 1)]
+        best = min(costs)
+        assert costs.count(best) == 1
+        return {"a": sum(pr[j:]), "b": costs.index(best)}
+
+# Rating: comparing two conditional probabilities comes down to factoring 1 − q⁴; nearest anchor: Specialist proofs near 1680.
+- id: meth.discrete.binomial-problems.at-least-one-or-the-first-one
+  title: "At Least One, or the First One?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    Four seeds are planted. Each one grows with probability $p$, where $0 < p < 1$, independently of the others. Let $q = 1 - p$, and let $X$ be the number of seeds that grow.
+  parts:
+    - id: a
+      prompt: Show that if the first seed grows, the probability that no other seed grows is $q^3$.
+      marks: 1
+      rating: 1350
+      rubric:
+        criteria:
+          - { id: others, description: "Uses independence to find the probability that all three other seeds fail", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Show that $P(X = 1 \mid X \ge 1) = \dfrac{4pq^3}{1 - q^4}$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: parts, description: "Finds the probability of exactly one and of at least one seed growing", points: 1, dimension: reasoning }
+          - { id: divide, description: "Explains that the event on top is X = 1 alone, and divides", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Anna is told only that at least one seed grew. Ben is told that the first seed grew. Prove that, whatever the value of $p$, Ben has the higher probability that at least two seeds grew. You may use that $1 - q^4 = (1 - q)(1 + q + q^2 + q^3)$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: compare, description: "Turns the claim into a comparison of the probabilities in (a) and (b), using complements", points: 1, dimension: reasoning }
+          - { id: factor, description: "Uses the factorization to cancel p, or to compare 1 − q⁴ with 4p", points: 1, dimension: proof }
+          - { id: bound, description: "Shows that 1 + q + q² + q³ is less than 4 because 0 < q < 1, and concludes with the inequality the right way round", points: 1, dimension: proof }
+  solution: |
+    **(a)** The seeds are independent, so the first one growing doesn't affect the others. The probability that the other three all fail is $q \times q \times q = q^3$.
+
+    **(b)** $X \sim \text{Bin}(4, p)$, so $P(X = 1) = 4pq^3$ and $P(X \ge 1) = 1 - P(X = 0) = 1 - q^4$. If $X = 1$ then $X \ge 1$ is certainly true, so "both" is the same as $X = 1$. Therefore
+    $$P(X = 1 \mid X \ge 1) = \frac{4pq^3}{1 - q^4}.$$
+
+    **(c)** Both people know that at least one seed grew. So for each of them, the probability that at least two grew is 1 minus the probability that exactly one did. For Ben, exactly one grew if no other seed did, which has probability $q^3$. For Anna, it has the probability in (b). So we have to prove that
+    $$\frac{4pq^3}{1 - q^4} > q^3.$$
+
+    Since $1 - q = p$, the bottom is $1 - q^4 = p(1 + q + q^2 + q^3)$. Canceling $p$, which isn't 0,
+    $$\frac{4pq^3}{1 - q^4} = \frac{4}{1 + q + q^2 + q^3} \times q^3.$$
+
+    Since $0 < q < 1$, each of $q$, $q^2$ and $q^3$ is less than 1. So $1 + q + q^2 + q^3 < 4$, and the fraction in front of $q^3$ is more than 1. Therefore Anna's probability that only one seed grew is more than $q^3$, which is Ben's. So Ben has the higher probability that at least two seeds grew.

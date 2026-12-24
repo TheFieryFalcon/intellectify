@@ -755,3 +755,195 @@
     The second term contains only powers $x^{m+1}$ and higher. In the first term, the coefficient of $x^m$ is $-mp(0)r(0)$. None of these three factors is 0, so the lowest power on the left side is $x^m$.
 
     The two sides are the same polynomial, so their lowest powers are the same: $m = 2m$. So $m = 0$, but $m \ge 1$. This is a contradiction, so no such $F$ exists.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: rewrites five integrands and looks for a hidden 1/x term; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.antidifferentiation.hidden-reciprocal
+  title: "Which Integrands Hide a Term in 1/x?"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  stem: |
+    The rule $\displaystyle\int x^n\,dx = \frac{x^{n + 1} }{n + 1} + c$ doesn't work for $n = -1$. Which of these functions can be integrated, for $x > 0$, by rewriting them as a sum of powers and using only this rule on each term? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$\\dfrac{(x + 1)^2}{x}$" }
+        - { id: b, text: "$\\left(x + \\dfrac{1}{x}\\right)^2$" }
+        - { id: c, text: "$\\dfrac{(\\sqrt{x} + 1)^2}{\\sqrt{x} }$" }
+        - { id: d, text: "$\\dfrac{(x - 1)(x^2 + 1)}{x^2}$" }
+        - { id: e, text: "$\\dfrac{(x^3 + 1)^2}{x^3}$" }
+      answer: { type: multi-select, key: [b, c, e] }
+  solution: |
+    Expand and divide each one, and look for a term in $x^{-1}$.
+
+    - $\dfrac{(x + 1)^2}{x} = x + 2 + \dfrac{1}{x}$. This has a term in $x^{-1}$, so the rule isn't enough.
+    - $\left(x + \dfrac{1}{x}\right)^2 = x^2 + 2 + x^{-2}$. Every index is allowed.
+    - $\dfrac{(\sqrt{x} + 1)^2}{\sqrt{x} } = \dfrac{x + 2\sqrt{x} + 1}{\sqrt{x} } = x^{\frac{1}{2} } + 2 + x^{-\frac{1}{2} }$. Every index is allowed.
+    - $\dfrac{(x - 1)(x^2 + 1)}{x^2} = \dfrac{x^3 - x^2 + x - 1}{x^2} = x - 1 + \dfrac{1}{x} - x^{-2}$. This has a term in $x^{-1}$, so the rule isn't enough.
+    - $\dfrac{(x^3 + 1)^2}{x^3} = x^3 + 2 + x^{-3}$. Every index is allowed.
+
+# Rating: two integrations give two constants, found from two points; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.antidifferentiation.integral-of-an-integral
+  title: "An Integral Inside an Integral"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Indefinite integral notation"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { f: '12x', F: '12*x', i: '6x^2', g: '2x^3', y0: 3, y1: 9, s: '2 + c + 3 = 9', c: 4, k: '2x^3 + 4x + 3' }
+    - { f: '(6x - 4)', F: '6*x - 4', i: '3x^2 - 4x', g: 'x^3 - 2x^2', y0: 5, y1: 7, s: '-1 + c + 5 = 7', c: 3, k: 'x^3 - 2x^2 + 3x + 5' }
+    - { f: '24x^2', F: '24*x**2', i: '8x^3', g: '2x^4', y0: -1, y1: 7, s: '2 + c - 1 = 7', c: 6, k: '2x^4 + 6x - 1' }
+  stem: |
+    $$y = \int \left(\int {{f}}\,dx\right)dx$$
+    The graph of $y$ passes through the points $(0, {{y0}})$ and $(1, {{y1}})$. Find $y$ in terms of $x$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    Start with the integral in the brackets:
+    $$\int {{f}}\,dx = {{i}} + c.$$
+
+    The constant $c$ is part of the function that is integrated next, so it becomes $cx$. The second integral has a constant of its own, $d$:
+    $$y = \int \left({{i}} + c\right)dx = {{g}} + cx + d.$$
+
+    At $x = 0$, $y = d$, so $d = {{y0}}$. At $x = 1$, ${{s}}$, so $c = {{c}}$. Therefore
+    $$y = {{k}}.$$
+  verify: |
+    def answers(F, y0, y1, **rest):
+        x, c, d = symbols("x c d")
+        y = integrate(integrate(sympify(F, locals={"x": x}), x) + c, x) + d
+        s = solve([y.subs(x, 0) - y0, y.subs(x, 1) - y1], [c, d])
+        return {"a": expand(y.subs(s))}
+
+# Rating: treats two integrals as the unknowns in simultaneous equations; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.integrals.antidifferentiation.two-unknown-integrals
+  title: "Solving for Two Unknown Integrals"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Linearity"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { P: '5*x**3 + sqrt(x)', Q: 'x**3 - 4*sqrt(x)', p: '5x^3 + \sqrt{x}', q: 'x^3 - 4\sqrt{x}', s: '6x^3 - 3\sqrt{x}', F: '2x^3 - \sqrt{x}', G: 'x^3 + 3\sqrt{x}' }
+    - { P: '7*x**2 + 4/x', Q: '2/x - x**2', p: '7x^2 + \frac{4}{x}', q: '\frac{2}{x} - x^2', s: '6x^2 + \frac{6}{x}', F: '2x^2 + \frac{2}{x}', G: '3x^2' }
+    - { P: 'x**4 + 8*x', Q: '2*x**4 + x', p: 'x^4 + 8x', q: '2x^4 + x', s: '3x^4 + 9x', F: 'x^4 + 3x', G: '2x - x^4' }
+  stem: |
+    Two functions $f$ and $g$ are defined for $x > 0$, and
+    $$\int \left(2f(x) + g(x)\right)dx = {{p}} + c, \qquad \int \left(f(x) - g(x)\right)dx = {{q}} + c.$$
+    The two constants $c$ need not be equal.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int f(x)\,dx =$
+      rating: 1430
+      answer: { type: expression, key: '{{F}} + C', vars: { x: { domain: [0.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+    - id: b
+      prompt: $\displaystyle\int g(x)\,dx =$
+      rating: 1440
+      answer: { type: expression, key: '{{G}} + C', vars: { x: { domain: [0.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Integrals work term by term, and constant factors come outside. So let $F = \displaystyle\int f(x)\,dx$ and $G = \displaystyle\int g(x)\,dx$. Leaving out the constants until the end,
+    $$2F + G = {{p}}, \qquad F - G = {{q}}.$$
+
+    **(a)** Add the two equations: $3F = {{s}}$. So
+    $$\int f(x)\,dx = {{F}} + c.$$
+
+    **(b)** From the second equation, $G = F - \left({{q}}\right)$. So
+    $$\int g(x)\,dx = {{G}} + c.$$
+  verify: |
+    def answers(P, Q, **rest):
+        x = symbols("x", positive=True)
+        p, q = sympify(P, locals={"x": x}), sympify(Q, locals={"x": x})
+        f, g = symbols("f g")
+        s = solve([2*f + g - diff(p, x), f - g - diff(q, x)], [f, g])
+        return {"a": integrate(expand(s[f]), x), "b": integrate(expand(s[g]), x)}
+
+# Rating: finds the product whose derivative contains the integrand, with no hint; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.integrals.antidifferentiation.integral-with-f-dash
+  title: "Integrating x Times an Unknown Derivative"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Reversing differentiation"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1570 }
+  variants:
+    - { H: '(x**2 + 1)**3', h: '(x^2 + 1)^3', f: '6x(x^2 + 1)^2', k: '6x^2(x^2 + 1)^2 - (x^2 + 1)^3' }
+    - { H: '(x**3 + 2)**2', h: '(x^3 + 2)^2', f: '6x^2(x^3 + 2)', k: '6x^3(x^3 + 2) - (x^3 + 2)^2' }
+    - { H: '(x**2 - 3)**4', h: '(x^2 - 3)^4', f: '8x(x^2 - 3)^3', k: '8x^2(x^2 - 3)^3 - (x^2 - 3)^4' }
+  stem: |
+    A function $f$ has $\displaystyle\int f(x)\,dx = {{h}} + c$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      rating: 1290
+      answer: { type: expression, key: '{{f}}', vars: { x: { domain: [-2, 2] } } }
+    - id: b
+      prompt: Find $\displaystyle\int x f'(x)\,dx$. You don't need to find $f'(x)$ or expand any brackets.
+      rating: 1580
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    **(a)** Differentiate the integral, using the chain rule: $f(x) = {{f}}$.
+
+    **(b)** Look for a function whose derivative contains $xf'(x)$. By the product rule, one is $xf(x)$:
+    $$\frac{d}{dx}\left(xf(x)\right) = f(x) + xf'(x).$$
+
+    Integrate both sides, and rearrange:
+    $$xf(x) = \int f(x)\,dx + \int xf'(x)\,dx, \qquad \text{so} \qquad \int xf'(x)\,dx = xf(x) - \int f(x)\,dx.$$
+
+    Both terms on the right are known, so the integral is
+    $${{k}} + c.$$
+  verify: |
+    def answers(H, **rest):
+        x = symbols("x")
+        h = sympify(H, locals={"x": x})
+        f = diff(h, x)
+        return {"a": f, "b": integrate(expand(x*diff(f, x)), x)}
+
+# Rating: recognizing a difference quotient of 2ᵗ in the value of the antiderivative; nearest anchor: Specialist proofs near 1680.
+- id: meth.integrals.antidifferentiation.closing-the-gap-at-minus-one
+  title: "Closing In on the Missing Power"
+  skills: { primary: meth.integrals.antidifferentiation, secondary: [meth.differentiation.first-principles] }
+  subsection: "Integrating powers"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1710, proof: 1710, synthesis: 1710 }
+  stem: |
+    The power rule can't integrate $x^{-1}$, but it can integrate powers with an index very close to $-1$. For $h \ne 0$, let $F_h$ be the antiderivative of $x^{h - 1}$, for $x > 0$, with $F_h(1) = 0$.
+  parts:
+    - id: a
+      prompt: Find $F_h(x)$ in terms of $x$ and $h$.
+      rating: 1480
+      answer: { type: expression, key: '\frac{x^h - 1}{h}', vars: { x: { domain: [0.5, 4] }, h: { domain: [0.2, 3] } } }
+    - id: b
+      prompt: Find $F_h(2)$ when $h = 0.001$, correct to 4 decimal places.
+      rating: 1390
+      answer: { type: numeric, key: '\frac{2^{0.001} - 1}{0.001}', places: 4 }
+    - id: c
+      prompt: Prove that as $h \to 0$, $F_h(2)$ approaches the gradient of the curve $y = 2^t$ at $t = 0$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: value, description: "Writes F_h(2) as a fraction with h on the bottom", points: 1, dimension: reasoning }
+          - { id: quotient, description: "Recognizes this as the difference quotient of 2ᵗ from t = 0 to t = h, using 2⁰ = 1", points: 1, dimension: reasoning }
+          - { id: limit, description: "Uses the definition of the derivative to conclude", points: 1, dimension: proof }
+  solution: |
+    **(a)** Raise the index by 1, from $h - 1$ to $h$, and divide by the new index:
+    $$F_h(x) = \frac{x^h}{h} + c.$$
+    Since $F_h(1) = 0$, $\dfrac{1}{h} + c = 0$, so $c = -\dfrac{1}{h}$. Therefore $F_h(x) = \dfrac{x^h - 1}{h}$.
+
+    **(b)** $F_h(2) = \dfrac{2^{0.001} - 1}{0.001} \approx 0.6934$.
+
+    **(c)** From (a), $F_h(2) = \dfrac{2^h - 1}{h}$. Let $g(t) = 2^t$. Then $g(0) = 1$ and $g(0 + h) = 2^h$, so
+    $$F_h(2) = \frac{g(0 + h) - g(0)}{h}.$$
+
+    This is the difference quotient of $g$ from $t = 0$ to $t = h$. By the definition of the derivative, it approaches $g'(0)$ as $h \to 0$, which is the gradient of $y = 2^t$ at $t = 0$.
+
+    So these antiderivatives don't break down as the index gets close to $-1$. Their values at $x = 2$ close in on a number near $0.693$, which you will meet again in Unit 4 as an antiderivative of $\dfrac{1}{x}$.
+  verify: |
+    def answers():
+        x, h = symbols("x h", positive=True)
+        t = symbols("t", positive=True)
+        F = integrate(t**(h - 1), t)
+        F = simplify(F.subs(t, x) - F.subs(t, 1))
+        return {"a": F, "b": N(F.subs({x: 2, h: Rational(1, 1000)}), 20)}

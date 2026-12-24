@@ -959,3 +959,228 @@
     So the only possible scores are 0 and 10. The mean is $10 \times P(X = 10) = 2$, so $P(X = 10) = 0.2$ and $P(X = 0) = 0.8$.
 
     Check: $E(X^2) = 100 \times 0.2 = 20$, so $\text{Var}(X) = 20 - 4 = 16$ and the standard deviation is 4. This is the only distribution that works.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: sees that a variance can't be negative and says why; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.discrete.expectation.a-mean-square-too-small
+  title: "When E(X²) Is Too Small"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1450
+  responseSkills: { reasoning: 1440, clarity: 1400 }
+  stem: |
+    A student works out that a discrete random variable $X$ has $E(X) = 4$ and $E(X^2) = 15$.
+  parts:
+    - id: a
+      prompt: Explain how you can tell, without seeing the distribution of $X$, that the student has made a mistake.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: variance, description: "Finds that these values would give a variance of −1", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why a variance can't be negative (e.g. it is a mean of squares)", points: 1, dimension: clarity }
+    - id: b
+      prompt: In fact $E(X) = 4$ is right and $E(X^2)$ is as small as it can be. Find $E(X^2)$, and describe the distribution of $X$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: value, description: "Finds that the least possible value of E(X²) is 16, when the variance is 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Says that X must always be 4 (X = 4 with probability 1)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** These values would give $\text{Var}(X) = E(X^2) - \mu^2 = 15 - 4^2 = -1$. But the variance is the mean of $(X - \mu)^2$. A square is never negative, and neither is a probability, so the variance can't be negative. At least one of the two values is wrong.
+
+    **(b)** Since $\text{Var}(X) \ge 0$, $E(X^2) \ge 4^2 = 16$. So the smallest possible value is $E(X^2) = 16$, and then the variance is 0.
+
+    The variance is a sum of terms $(x - 4)^2 \times P(X = x)$, none of them negative. The sum is 0 only if every term is 0, so no value except 4 can have a positive probability. So $X = 4$ with probability 1.
+
+# Rating: writes both distances in terms of one unknown from the mean, then uses the spread; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.expectation.lopsided-two-values
+  title: "Two Values That Aren't Equally Likely"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { p: '0.9', q: '0.1', m: 10, s: 3, r: 9, S: 9, sq: 81, c: 9, u: 1, v: 9, A: 9, B: 19 }
+    - { p: '0.8', q: '0.2', m: 10, s: 4, r: 4, S: 16, sq: 16, c: 4, u: 2, v: 8, A: 8, B: 18 }
+    - { p: '0.9', q: '0.1', m: 20, s: 6, r: 9, S: 36, sq: 81, c: 9, u: 2, v: 18, A: 18, B: 38 }
+    - { p: '0.8', q: '0.2', m: 15, s: 6, r: 4, S: 36, sq: 16, c: 4, u: 3, v: 12, A: 12, B: 27 }
+  stem: |
+    A random variable $X$ takes only two values, $a$ and $b$, where $a < b$. $P(X = a) = {{p}}$ and $P(X = b) = {{q}}$. The mean of $X$ is {{m}} and its standard deviation is {{s}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    The mean is between the two values. Let $a = {{m}} - u$ and $b = {{m}} + v$, where $u$ and $v$ are positive.
+
+    **Use the mean.** The average distance from the mean, with signs, is 0:
+    $$-u \times {{p}} + v \times {{q}} = 0, \qquad \text{so} \qquad v = {{r}}u.$$
+
+    **Use the standard deviation.** The variance is ${{s}}^2 = {{S}}$:
+    $$u^2 \times {{p}} + ({{r}}u)^2 \times {{q}} = {{S}}.$$
+    The left side is $({{p}} + {{sq}} \times {{q}})u^2 = {{c}}u^2$. So $u^2 = {{S}} \div {{c}}$, which gives $u = {{u}}$ and $v = {{v}}$.
+
+    **(a)** $a = {{m}} - {{u}} = {{A}}$.
+
+    **(b)** $b = {{m}} + {{v}} = {{B}}$.
+  verify: |
+    def answers(p, q, m, s, **rest):
+        a, b = symbols("a b", real=True)
+        p, q = Rational(p), Rational(q)
+        found = [r for r in solve([p*a + q*b - m, p*a**2 + q*b**2 - m**2 - s**2], [a, b]) if r[0] < r[1]]
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: one free probability, limited by all three being at least 0; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.expectation.what-the-mean-leaves-open
+  title: "What a Mean Alone Leaves Open"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { m: '2.2', d: '0.2', e: '0.8', L: '0.16', H: '0.96', M: '0.4', c: '0.16', t: '5' }
+    - { m: '2.4', d: '0.4', e: '0.6', L: '0.24', H: '0.84', M: '0.3', c: '0.24', t: '6' }
+    - { m: '2.1', d: '0.1', e: '0.9', L: '0.09', H: '0.99', M: '0.45', c: '0.09', t: '4.5' }
+  stem: |
+    A random variable $X$ takes only the values 1, 2 and 3. Its mean is {{m}}. Let $a = P(X = 1)$.
+  parts:
+    - id: a
+      prompt: Find $P(X = 3)$ in terms of $a$.
+      rating: 1440
+      answer: { type: expression, key: 'a + {{d}}', vars: { a: { domain: [0, 0.3] } } }
+    - id: b
+      prompt: Find the greatest possible value of $a$.
+      rating: 1530
+      answer: { type: numeric, key: '{{M}}' }
+    - id: c
+      prompt: Find the smallest possible variance of $X$. Give the exact value.
+      rating: 1570
+      answer: { type: numeric, key: '{{L}}' }
+    - id: d
+      prompt: Find the greatest possible variance of $X$. Give the exact value.
+      rating: 1590
+      answer: { type: numeric, key: '{{H}}' }
+  solution: |
+    **(a)** Let $c = P(X = 3)$. Then $P(X = 2) = 1 - a - c$, and the mean is
+    $$a + 2(1 - a - c) + 3c = 2 - a + c = {{m}}.$$
+    So $c = a + {{d}}$.
+
+    **(b)** The third probability is $P(X = 2) = 1 - a - (a + {{d}}) = {{e}} - 2a$. It can't be negative, so $a \le {{M}}$. The other two are never negative when $a \ge 0$. So the greatest value of $a$ is {{M}}.
+
+    **(c)** Find the mean of the square:
+    $$E(X^2) = a + 4({{e}} - 2a) + 9(a + {{d}}) = 2a + 4 \times {{e}} + 9 \times {{d}} = 2a + {{t}}.$$
+    So $\text{Var}(X) = 2a + {{t}} - {{m}}^2 = 2a + {{c}}$. This is smallest when $a = 0$, and is then {{L}}.
+
+    **(d)** It is greatest when $a = {{M}}$, and is then $2 \times {{M}} + {{c}} = {{H}}$. In that case $P(X = 2) = 0$, so all of the probability is at the two ends.
+  verify: |
+    def answers(m, **rest):
+        a, c = symbols("a c")
+        m = Rational(m)
+        C = solve(a + 2*(1 - a - c) + 3*c - m, c)[0]
+        B = 1 - a - C
+        top = solve(B, a)[0]
+        assert top > 0 and C.subs(a, 0) > 0
+        v = expand(a + 4*B + 9*C - m**2)
+        ends = [v.subs(a, 0), v.subs(a, top)]
+        return {"a": C, "b": top, "c": min(ends), "d": max(ends)}
+
+# Rating: a fair game keeps the expected amount, then an inequality for a sum with no negative terms; nearest anchor: Specialist proofs near 1680.
+- id: meth.discrete.expectation.no-plan-beats-a-fair-game
+  title: "No Plan Beats a Fair Game"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1730
+  responseSkills: { calculation: 1560, reasoning: 1720, proof: 1720 }
+  stem: |
+    A player starts with \$30 and makes a series of bets. Every bet is a fair game, and the player never bets more than the money left. So whatever plan the player follows, the expected amount of money at the end is still \$30.
+  parts:
+    - id: a
+      prompt: One plan is to go on until the player has either \$100 or nothing. Assume that this always happens in the end. Find the probability that the player ends with \$100.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{3}{10}' }
+    - id: b
+      prompt: Another player starts with \$30 and follows some other plan. The amount at the end is $W$ dollars, which can take several values, none of them negative. Prove that $P(W \ge 60) \le \dfrac{1}{2}$, whatever the plan is.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: split, description: "Writes E(W) = 30 as a sum over the values of W, and separates the values that are at least 60", points: 1, dimension: reasoning }
+          - { id: drop, description: "Explains that the other terms aren't negative, so leaving them out can't make the sum larger", points: 1, dimension: proof }
+          - { id: bound, description: "Replaces each remaining value by 60 to get 60 × P(W ≥ 60) ≤ 30, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $p$ be the probability of ending with \$100. The only other way to end is with nothing. So the expected amount at the end is
+    $$100 \times p + 0 \times (1 - p) = 100p.$$
+    This must still be 30, so $p = \dfrac{3}{10}$. The sizes of the bets make no difference.
+
+    **(b)** The expected value of $W$ is the sum of $w \times P(W = w)$ over all of its values, and it is 30. Split this sum into the values that are less than 60 and the values that are at least 60.
+
+    No value of $W$ is negative, so no term in the first group is negative. Leaving that group out can't make the sum larger, so
+    $$\sum_{w \ge 60} w \times P(W = w) \le 30.$$
+
+    In this sum, every $w$ is at least 60. Replacing each one by 60 can't make the sum larger either:
+    $$\sum_{w \ge 60} 60 \times P(W = w) \le 30, \qquad \text{that is,} \qquad 60 \times P(W \ge 60) \le 30.$$
+
+    Therefore $P(W \ge 60) \le \dfrac{1}{2}$. No plan gives a better than even chance of doubling the money.
+  verify: |
+    def answers():
+        # Betting 10 dollars at a time on a fair coin: solve for the probability of reaching 100 from each amount.
+        h = symbols("h0:11")
+        eqs = [h[0], h[10] - 1] + [h[i] - (h[i - 1] + h[i + 1])/2 for i in range(1, 10)]
+        return {"a": solve(eqs, h)[h[3]]}
+
+# Rating: an inequality true for whole numbers, averaged to bound the variance; nearest anchor: Specialist proofs near 1680.
+- id: meth.discrete.expectation.whole-numbers-must-spread
+  title: "Whole Numbers Can't Stay Close to 2.4"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    $X$ is the number of children in a family chosen at random from a town, so every value of $X$ is a whole number. The mean of $X$ is $2.4$.
+  parts:
+    - id: a
+      prompt: Explain why $(x - 2)(x - 3) \ge 0$ for every whole number $x$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: between, description: "Says that the product is negative only for x between 2 and 3 (e.g. from the signs of the factors)", points: 1, dimension: reasoning }
+          - { id: none, description: "Says that no whole number is between 2 and 3", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Hence prove that $\text{Var}(X) \ge 0.24$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: average, description: "Multiplies the inequality by each probability and adds, to get an inequality for the mean of (X − 2)(X − 3)", points: 1, dimension: proof }
+          - { id: square, description: "Expands and uses the mean and the total probability to find that E(X²) is at least 6", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Subtracts the square of the mean and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: Find the distribution of $X$ for which $\text{Var}(X) = 0.24$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: values, description: "Explains that X can take only the values 2 and 3", points: 1, dimension: reasoning }
+          - { id: probabilities, description: "Uses the mean to find the probabilities 0.6 and 0.4", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The product $(x - 2)(x - 3)$ is negative only when $x$ is between 2 and 3. No whole number is between 2 and 3, so for a whole number the product is 0 or positive.
+
+    **(b)** Multiply the inequality in (a) by $P(X = x)$, which isn't negative, and add over all the values of $X$:
+    $$\sum (x - 2)(x - 3)P(X = x) \ge 0.$$
+
+    Expand the bracket to $x^2 - 5x + 6$ and split the sum:
+    $$\sum x^2 P(X = x) - 5\sum x P(X = x) + 6\sum P(X = x) \ge 0.$$
+
+    The three sums are $E(X^2)$, $2.4$ and 1. So $E(X^2) - 5 \times 2.4 + 6 \ge 0$, which gives $E(X^2) \ge 6$. Therefore
+    $$\text{Var}(X) = E(X^2) - 2.4^2 \ge 6 - 5.76 = 0.24.$$
+
+    **(c)** For the variance to be exactly $0.24$, the sum in (b) must be 0. None of its terms is negative, so every term must be 0. So only values with $(x - 2)(x - 3) = 0$ can have a positive probability, which means that $X$ is 2 or 3.
+
+    Let $P(X = 3) = p$. The mean is $2(1 - p) + 3p = 2 + p = 2.4$, so $p = 0.4$. So $P(X = 2) = 0.6$ and $P(X = 3) = 0.4$.

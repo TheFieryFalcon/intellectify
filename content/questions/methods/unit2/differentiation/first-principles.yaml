@@ -759,3 +759,214 @@
     $$\frac{d}{dx}\left(x^{k+1}\right) = x^k + x \times kx^{k-1} = x^k + kx^k = (k + 1)x^k.$$
 
     This is the rule for the power $k + 1$. So the rule for 1 gives the rule for 2, that gives the rule for 3, and so on. Every positive whole number is reached in this way, so the derivative of $x^n$ is $nx^{n-1}$ for all of them.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: explains why neither the top nor the bottom alone decides the limit; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.first-principles.two-wrong-arguments
+  title: "Two Wrong Arguments About a Limit"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1420
+  responseSkills: { reasoning: 1410, clarity: 1370 }
+  stem: |
+    Kim and Lee are finding the derivative of $f(x) = 2x^2 + 7x$ from first principles. They both reach
+    $$f'(x) = \lim_{h \to 0} \frac{4xh + 2h^2 + 7h}{h}.$$
+
+    Kim says, "The top approaches 0, so the limit is 0." Lee says, "The bottom approaches 0, and you can't divide by 0, so the limit doesn't exist."
+  parts:
+    - id: a
+      prompt: Explain what is wrong with each argument.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: kim, description: "Kim: explains that the bottom approaches 0 as well, so the top alone doesn't decide the limit", points: 1, dimension: reasoning }
+          - { id: lee, description: "Lee: explains that h is never equal to 0 in a limit, so the quotient has a value for every h used", points: 1, dimension: clarity }
+    - id: b
+      prompt: $f'(x) =$
+      rating: 1300
+      answer: { type: expression, key: '4x + 7', vars: { x: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** Kim has looked only at the top. The bottom approaches 0 too, and the value of the quotient depends on how the two compare. For example, $\dfrac{7h}{h}$ is always 7, although its top approaches 0.
+
+    Lee has put $h = 0$ in the bottom. In a limit, $h$ gets close to 0 but is never equal to 0. So the quotient has a value for every $h$ that is used, and the limit is the number that these values approach.
+
+    **(b)** Since $h \ne 0$, it can be canceled first:
+    $$f'(x) = \lim_{h \to 0} (4x + 2h + 7) = 4x + 7.$$
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        f = lambda t: 2*t**2 + 7*t
+        return {"b": limit(expand((f(x + h) - f(x))/h), h, 0)}
+
+# Rating: seeing that the quotient of a quadratic is linear in h, then going back to h = 0; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.first-principles.exact-from-two-estimates
+  title: "An Exact Derivative From Two Estimates"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { p: 2, h: '0.4', k: '0.1', A: '9.2', B: '8.3', D: '0.9', H: '0.3', a: 3, r: '0.3', d: 8 }
+    - { p: 3, h: '0.5', k: '0.2', A: '16', B: '14.8', D: '1.2', H: '0.3', a: 4, r: '0.8', d: 14 }
+    - { p: 5, h: '0.3', k: '0.1', A: '7.6', B: '7.2', D: '0.4', H: '0.2', a: 2, r: '0.2', d: 7 }
+  stem: |
+    $f(x) = ax^2 + bx + c$, where $a$, $b$ and $c$ are constants that you aren't told. The derivative $f'({{p}})$ is estimated twice, using the difference quotient $\dfrac{f({{p}} + h) - f({{p}})}{h}$. With $h = {{h}}$ the estimate is ${{A}}$, and with $h = {{k}}$ it is ${{B}}$. Both estimates are exact values of the quotient, with no rounding.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1540
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Find the exact value of $f'({{p}})$.
+      rating: 1570
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    First find the quotient for any $h \ne 0$:
+    $$\frac{f({{p}} + h) - f({{p}})}{h} = \frac{a\left(2 \times {{p}}h + h^2\right) + bh}{h} = (2 \times {{p}}a + b) + ah.$$
+
+    The bracket is $f'({{p}})$, because it is what is left when $h \to 0$. So each estimate is $f'({{p}}) + ah$.
+
+    **(a)** The two estimates give
+    $$f'({{p}}) + {{h}}a = {{A}}, \qquad f'({{p}}) + {{k}}a = {{B}}.$$
+    Subtract: ${{H}}a = {{D}}$, so $a = {{a}}$.
+
+    **(b)** $f'({{p}}) = {{B}} - {{k}} \times {{a}} = {{B}} - {{r}} = {{d}}$.
+  verify: |
+    def answers(p, h, k, A, B, **rest):
+        a, b, c = symbols("a b c")
+        f = lambda t: a*t**2 + b*t + c
+        q = lambda s: expand((f(p + s) - f(p))/s)
+        s = solve([q(Rational(h)) - Rational(A), q(Rational(k)) - Rational(B)], [a, b])
+        return {"a": s[a], "b": 2*s[a]*p + s[b]}
+
+# Rating: trapping a strip between two rectangles, then the quotient between two limits; nearest anchor: groups with no equal neighbors (1650).
+- id: meth.differentiation.first-principles.growing-region
+  title: "How Fast Does a Region Under a Parabola Grow?"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1630
+  responseSkills: { reasoning: 1620, proof: 1620 }
+  stem: |
+    Let $A$ be the area of the region under the curve $y = t^2$ and above the $t$-axis, from $t = 0$ to $t = x$, where $x > 0$. When $x$ increases by a small amount $\delta x > 0$, the area increases by $\delta A$.
+
+    ```diagram
+    view: [-0.4, 3.2, -0.6, 3.8]
+    width: 280
+    axes: { x: t, y: y }
+    alt: "The curve y = t squared for t from 0 to about 2.6. The region under it from 0 to x is shaded, and next to it a narrow strip from x to x plus delta x is shaded in a second color"
+    points: { A: [2, 0], B: [2, 2], C: [2.4, 0], D: [2.4, 2.88] }
+    draw:
+      - { type: region, fn: 'x^2/2', from: 0, to: 2, color: accent }
+      - { type: region, fn: 'x^2/2', from: 2, to: 2.4, color: good }
+      - { type: function, fn: 'x^2/2', domain: [0, 2.6], color: accent }
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: C, to: D }
+      - { type: text, at: [1.9, -0.3], text: 'x' }
+      - { type: text, at: [2.6, -0.3], text: 'x + \delta x' }
+    ```
+  parts:
+    - id: a
+      prompt: By comparing the new strip with two rectangles, explain why $x^2\,\delta x < \delta A < (x + \delta x)^2\,\delta x$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: lower, description: "Explains that a rectangle of width δx and height x² fits inside the strip, because the curve is rising", points: 1, dimension: reasoning }
+          - { id: upper, description: "Explains that the strip fits inside a rectangle of width δx and height (x + δx)²", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Hence prove that $\dfrac{\delta A}{\delta x}$ approaches $x^2$ as $\delta x$ approaches 0 through positive values.
+      marks: 2
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: divide, description: "Divides the inequality by δx, which is positive, to trap the quotient between two expressions", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows that both ends approach x², and concludes that the quotient must as well", points: 1, dimension: proof }
+  solution: |
+    **(a)** The strip goes from $t = x$ to $t = x + \delta x$, so its width is $\delta x$. The curve $y = t^2$ rises for $t > 0$. So across the strip the curve is lowest on the left, at height $x^2$, and highest on the right, at height $(x + \delta x)^2$.
+
+    A rectangle of width $\delta x$ and height $x^2$ fits inside the strip, with some of the strip left over above it. So $x^2\,\delta x < \delta A$. The strip fits inside a rectangle of width $\delta x$ and height $(x + \delta x)^2$, with some of the rectangle left over. So $\delta A < (x + \delta x)^2\,\delta x$.
+
+    **(b)** Divide by $\delta x$, which is positive:
+    $$x^2 < \frac{\delta A}{\delta x} < (x + \delta x)^2.$$
+
+    As $\delta x \to 0$, the left side stays at $x^2$ and the right side approaches $x^2$. The quotient is always between them, so it approaches $x^2$ as well.
+
+    (The same argument works for a negative $\delta x$, so $\dfrac{dA}{dx} = x^2$: the area grows at a rate equal to the height of the curve at its right-hand end.)
+
+# Rating: turning the quotient upside down so that only a cube has to be expanded; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.differentiation.first-principles.cube-root-upside-down
+  title: "The Derivative of a Cube Root, Upside Down"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  variants:
+    - { x: 8, y: 2, s: 4, k: '\frac{1}{12}' }
+    - { x: 27, y: 3, s: 9, k: '\frac{1}{27}' }
+    - { x: 64, y: 4, s: 16, k: '\frac{1}{48}' }
+    - { x: 125, y: 5, s: 25, k: '\frac{1}{75}' }
+  stem: |
+    Let $y = \sqrt[3]{x}$, so that $x = y^3$. When $x$ changes to $x + \delta x$, $y$ changes to $y + \delta y$. You may use that $\delta y \to 0$ as $\delta x \to 0$, and that $\delta y \ne 0$ when $\delta x \ne 0$.
+  parts:
+    - id: a
+      prompt: Find $\delta x$ in terms of $y$ and $\delta y$. Write $d$ for $\delta y$.
+      rating: 1450
+      answer: { type: expression, key: '3y^2d + 3yd^2 + d^3', vars: { y: { domain: [0.5, 5] }, d: { domain: [0.1, 2] } } }
+    - id: b
+      prompt: Hence find the exact value of $\dfrac{dy}{dx}$ when $x = {{x}}$.
+      rating: 1650
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Both points are on the curve, so $x + \delta x = (y + \delta y)^3$ and $x = y^3$. Subtract:
+    $$\delta x = (y + \delta y)^3 - y^3 = 3y^2\,\delta y + 3y(\delta y)^2 + (\delta y)^3.$$
+
+    **(b)** Divide by $\delta y$, which isn't 0:
+    $$\frac{\delta x}{\delta y} = 3y^2 + 3y\,\delta y + (\delta y)^2.$$
+
+    The derivative needs $\dfrac{\delta y}{\delta x}$, which is this quotient upside down:
+    $$\frac{\delta y}{\delta x} = \frac{1}{3y^2 + 3y\,\delta y + (\delta y)^2}.$$
+
+    As $\delta x \to 0$, $\delta y \to 0$ as well, so
+    $$\frac{dy}{dx} = \frac{1}{3y^2}.$$
+
+    When $x = {{x}}$, $y = {{y}}$, so $\dfrac{dy}{dx} = \dfrac{1}{3 \times {{s}}} = {{k}}$.
+  verify: |
+    def answers(x, **rest):
+        t = symbols("t", positive=True)
+        y, d = symbols("y d")
+        return {"a": expand((y + d)**3 - y**3), "b": simplify(diff(t**Rational(1, 3), t).subs(t, x))}
+
+# Rating: adding and taking away a term so that the difference quotient appears; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.first-principles.crossed-over-limit
+  title: "A Limit With the Values Crossed Over"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  variants:
+    - { a: 3, p: 5, d: 2, m: 6, k: '-1' }
+    - { a: 2, p: 9, d: 3, m: 6, k: '3' }
+    - { a: 4, p: 7, d: 5, m: 20, k: '-13' }
+    - { a: 5, p: 12, d: 2, m: 10, k: '2' }
+  stem: |
+    A function $f$ has $f({{a}}) = {{p}}$ and $f'({{a}}) = {{d}}$. Nothing else is known about $f$. Find
+    $$\lim_{h \to 0} \frac{({{a}} + h)f({{a}}) - {{a}}f({{a}} + h)}{h}.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The derivative at ${{a}}$ is the limit of $\dfrac{f({{a}} + h) - f({{a}})}{h}$, so try to make $f({{a}} + h) - f({{a}})$ appear. Expand the first product on the top, and group the terms with a factor of ${{a}}$:
+    $$({{a}} + h)f({{a}}) - {{a}}f({{a}} + h) = hf({{a}}) - {{a}}\left(f({{a}} + h) - f({{a}})\right).$$
+
+    Divide by $h$:
+    $$f({{a}}) - {{a}} \times \frac{f({{a}} + h) - f({{a}})}{h}.$$
+
+    As $h \to 0$, the quotient approaches $f'({{a}}) = {{d}}$. So the limit is
+    $${{p}} - {{a}} \times {{d}} = {{p}} - {{m}} = {{k}}.$$
+  verify: |
+    def answers(a, p, d, **rest):
+        h, c = symbols("h c")
+        # Any function with the given value and gradient at a; the c term shows that nothing else matters.
+        f = lambda t: p + d*(t - a) + c*(t - a)**2
+        return {"a": limit(expand(((a + h)*f(a) - a*f(a + h))/h), h, 0)}
