@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 08:07
+Claim: 2026-12-24 08:09
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -32,6 +32,16 @@ Claim: 2026-12-24 08:07
 | `meth.probability.independence` | 2026-12-24 07:44 | `new-members-for-independence`, `small-survey-large-survey`, `independent-of-a-union`, `exactly-one-more-likely-than-not`, `only-with-three-children` |
 | `meth.trigonometry.graphs` | 2026-12-24 07:44 | `gap-between-two-waves`, `crossings-of-the-mean-line`, `two-buoys-out-of-step`, `line-through-every-branch`, `two-repeats-force-a-shorter-one` |
 | `meth.trigonometry.unit-circle` | 2026-12-24 07:44 | `equal-jumps-around-the-circle`, `tip-of-a-minute-hand`, `tan-greater-than-sin`, `never-the-same-point-twice`, `fractions-for-both` |
+| `meth.differentiation.rates-of-change` | 2026-12-24 08:07 | `average-speed-camera`, `disc-from-its-increments`, `best-hour-of-the-ride`, `chords-through-one-point`, `rate-smaller-than-the-gap` |
+| `meth.discrete.linear-changes` | 2026-12-24 08:07 | `voucher-before-or-after-tax`, `spread-as-a-share-of-the-mean`, `two-mean-squares`, `multiplied-but-unchanged`, `how-far-out-can-one-card-be` |
+| `meth.discrete.random-variables` | 2026-12-24 08:07 | `what-values-are-possible`, `two-values-become-one`, `combining-two-samples`, `table-that-always-adds-to-one`, `fair-race-to-a-head` |
+| `meth.functions.functions` | 2026-12-24 08:07 | `reversed-pairs`, `parking-by-the-hour`, `input-must-fit`, `rule-from-a-strange-input`, `split-into-two-symmetries` |
+| `meth.functions.polynomials` | 2026-12-24 08:07 | `when-a-cubic-is-positive`, `cubic-from-its-steps`, `root-that-never-moves`, `added-in-pairs-then-multiplied`, `three-positive-clues` |
+| `meth.functions.quadratic-graphs` | 2026-12-24 08:07 | `lens-between-two-parabolas`, `stopping-distance`, `hangers-under-a-cable`, `window-on-a-parabola`, `never-back-to-the-start` |
+| `meth.further-differentiation.exponential-derivatives` | 2026-12-24 08:07 | `percent-at-every-moment`, `three-limits-near-zero`, `gap-before-it-closes`, `line-touching-both-curves`, `outgrowing-any-line` |
+| `meth.further-differentiation.trig-derivatives` | 2026-12-24 08:07 | `speed-from-the-position`, `building-sine-over-its-angle`, `time-spent-rising-fast`, `line-that-just-touches-a-wave`, `sine-above-its-chord` |
+| `meth.integrals.area-sums` | 2026-12-24 08:07 | `readings-at-uneven-times`, `last-height-from-two-estimates`, `cutting-every-strip-in-half`, `squares-that-never-reach-two`, `same-area-further-along` |
+| `meth.trigonometry.equations` | 2026-12-24 08:07 | `two-angles-one-target`, `shift-from-two-solutions`, `when-is-sine-less-than-cosine`, `tan-meets-the-diagonal`, `never-equal-inside-out` |
 
 ## Full
 
@@ -42,3 +52,6 @@ None yet.
 - `meth.differentiation.first-principles.growing-region`: it finds the rate of growth of the area under y = t² in Year 11, before the fundamental theorem in Year 12. Keep it as a preview, or move it to `meth.integrals.fundamental-theorem`?
 - `meth.integrals.exp-trig-integrals.product-of-two-waves`: it turns sin A cos B into a sum by adding the angle sum and difference identities, which the stem tells the student to do. Products to sums is a named Specialist identity. Decide whether to keep it.
 - `meth.differentiation.optimization.two-juice-bars`: it differentiates an income that also depends on another shop's price, and treats that price as a constant, which the solution explains. The syllabus names only functions of one variable. Decide whether to keep it.
+- `meth.integrals.area-sums.same-area-further-along`: it proves A(ab) = A(a) + A(b) for the area under y = 1/x, before natural logarithms in Unit 4. Keep it as a preview, or move it to `meth.logarithms.ln-calculus`?
+- `meth.functions.functions.split-into-two-symmetries`: it defines even and odd functions in the question and proves that every function splits into one of each. The syllabus names neither. Decide whether to keep it.
+- `meth.discrete.random-variables.fair-race-to-a-head`: a game that can go on without end, compared one round at a time. Decide whether to keep it.
