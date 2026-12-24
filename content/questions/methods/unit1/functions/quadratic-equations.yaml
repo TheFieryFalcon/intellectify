@@ -1765,3 +1765,248 @@
     $$(N - 1)^2 = N^2 - 2N + 1 = (N^2 - 1) - (2N - 2).$$
 
     Since $N > 1$, $2N - 2$ is positive. So $(N - 1)^2 < N^2 - 1 < N^2$. The product is strictly between two perfect squares in a row, so it isn't a perfect square.
+
+# Rating: reads a completed square from a picture; nearest anchor: a routine application (1380).
+- id: meth.functions.quadratic-equations.four-missing-corners
+  title: "A Square With Four Missing Corners"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1410
+  responseSkills: { calculation: 1370, reading: 1410 }
+  variants:
+    - { s: 3, b: 12, c: 64, q: 9, k: 36, T: 100, r: 10, w: 6, x: 4, n: -16 }
+    - { s: 2, b: 8, c: 33, q: 4, k: 16, T: 49, r: 7, w: 4, x: 3, n: -11 }
+    - { s: 1, b: 4, c: 45, q: 1, k: 4, T: 49, r: 7, w: 2, x: 5, n: -9 }
+    - { s: 3, b: 12, c: 133, q: 9, k: 36, T: 169, r: 13, w: 6, x: 7, n: -19 }
+  stem: |
+    More than a thousand years ago, equations such as $x^2 + {{b}}x = {{c}}$ were solved with a picture. Start with a square of side $x$. On each of its four sides, add a rectangle that is $x$ long and {{s}} wide. The shape made by the square and the four rectangles has an area of $x^2 + {{b}}x$, so its area is {{c}}.
+
+    ```diagram
+    view: [-3.4, 7.4, -3.4, 7.4]
+    width: 260
+    alt: "A square of side x with a rectangle on each side, making a cross. Dashed lines show the four small squares missing at the corners"
+    points: { A: [0, 0], B: [4, 0], C: [4, 4], D: [0, 4], E: [0, -2.4], F: [4, -2.4], G: [6.4, 0], H: [6.4, 4], I: [4, 6.4], J: [0, 6.4], K: [-2.4, 4], L: [-2.4, 0], M: [-2.4, -2.4], N: [6.4, -2.4], O: [6.4, 6.4], P: [-2.4, 6.4] }
+    draw:
+      - { type: polygon, points: [E, F, B, G, H, C, I, J, D, K, L, A], fill: true, color: accent }
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: B, to: C }
+      - { type: segment, from: C, to: D }
+      - { type: segment, from: D, to: A }
+      - { type: segment, from: M, to: N, dashed: true, color: muted }
+      - { type: segment, from: N, to: O, dashed: true, color: muted }
+      - { type: segment, from: O, to: P, dashed: true, color: muted }
+      - { type: segment, from: P, to: M, dashed: true, color: muted }
+      - { type: text, at: [2, 0.5], text: 'x' }
+      - { type: text, at: [0.5, 2], text: 'x' }
+      - { type: text, at: [5.2, 2], text: '{{s}}' }
+      - { type: text, at: [2, 5.2], text: '{{s}}' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Four small squares are missing at the corners. Find their total area.
+      rating: 1250
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        The four corners are filled in to make one large square. Find the side length of the large square.
+      rating: 1350
+      answer: { type: numeric, key: '{{r}}' }
+    - id: c
+      prompt: |
+        The picture gives the positive solution of $x^2 + {{b}}x = {{c}}$. Find both solutions. $x =$
+      marks: 2
+      rating: 1410
+      answer: { type: set, key: ['{{x}}', '{{n}}'] }
+  solution: |
+    **(a)** Each corner is a square of side {{s}}, with area {{q}}. The total is $4 \times {{q}} = {{k}}$.
+
+    **(b)** The large square has area ${{c}} + {{k}} = {{T}}$, so its side is $\sqrt{ {{T}} } = {{r}}$.
+
+    **(c)** The side of the large square is also $x + {{s}} + {{s}} = x + {{w}}$. In the picture this is a length, so $x + {{w}} = {{r}}$ and $x = {{x}}$.
+
+    The picture shows that $x^2 + {{b}}x + {{k}} = (x + {{w}})^2$. So the equation is
+    $$(x + {{w}})^2 = {{T}}.$$
+    Without the picture, $x + {{w}}$ can also be negative: $x + {{w}} = -{{r}}$ gives $x = {{n}}$. A length can't be negative, so the picture misses this solution.
+  verify: |
+    def answers(s, b, c, **rest):
+        x = symbols("x")
+        z = solve(x**2 + b*x - c, x)
+        p = max(z)
+        assert p**2 + 4*p*s == c
+        return {"a": (p + 2*s)**2 - c, "b": p + 2*s, "c": z}
+
+# Rating: splits a total time into two parts and solves the quadratic that follows; nearest anchor: a typical exam question near 1490.
+- id: meth.functions.quadratic-equations.depth-of-a-well
+  title: "How Deep Is the Well?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1490
+  responseSkills: { calculation: 1460, reading: 1480, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { T: 3, c: 1020, e: 204, D: 1360, u: 37, t: '2.878' }
+    - { T: 2, c: 680, e: 136, D: 1292, u: 36, t: '1.944' }
+    - { T: 4, c: 1360, e: 272, D: 1428, u: 38, t: '3.789' }
+    - { T: 5, c: 1700, e: 340, D: 1496, u: 39, t: '4.678' }
+  stem: |
+    A stone is dropped into a deep well. In $t$ seconds it falls $5t^2$ meters. The sound of the stone hitting the water travels back up the well at 340 m/s. The splash is heard exactly {{T}} seconds after the stone is dropped.
+  parts:
+    - id: a
+      prompt: |
+        How deep is the well, from the top down to the water? Give your answer in meters, to 2 decimal places.
+      marks: 4
+      answer: { type: numeric, key: '340 \times ({{u}} - \sqrt{ {{D}} })', unit: m, places: 2 }
+  solution: |
+    The {{T}} seconds have two parts. Let the stone fall for $t$ seconds. Then the sound travels for ${{T}} - t$ seconds. Both cover the same depth:
+    $$5t^2 = 340({{T}} - t).$$
+
+    Rearrange and divide by 5:
+    $$5t^2 + 340t - {{c}} = 0, \qquad t^2 + 68t - {{e}} = 0.$$
+
+    By the quadratic formula,
+    $$t = \frac{-68 \pm \sqrt{68^2 + 4 \times {{e}} } }{2} = -34 \pm \sqrt{ {{D}} }.$$
+
+    The time is positive, so $t = \sqrt{ {{D}} } - 34$, which is about {{t}} seconds. The depth is
+    $$340({{T}} - t) = 340\left({{u}} - \sqrt{ {{D}} }\right) \text{ meters}.$$
+
+    Use the exact value of $t$ here. The sound takes only a short time, so rounding $t$ too soon changes the depth a lot.
+  verify: |
+    def answers(T, **rest):
+        d = symbols("d", positive=True)
+        # Time to fall plus time for the sound, in terms of the depth
+        r = nsolve(sqrt(d/5) + d/340 - T, d, 40, prec=40)
+        return {"a": r}
+
+# Rating: proves the quadratic formula by a route the course doesn't use, with the first step given; nearest anchor: a Tier 3 proof near 1450.
+- id: meth.functions.quadratic-equations.formula-without-fractions
+  title: "The Quadratic Formula Without Fractions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1470
+  responseSkills: { reasoning: 1460, proof: 1470 }
+  stem: |
+    To prove the quadratic formula, we usually start by dividing $ax^2 + bx + c = 0$ by $a$. This brings in fractions. In this question you multiply by $4a$ instead. The numbers $a$, $b$ and $c$ are real, and $a \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $ax^2 + bx + c = 0$ is true exactly when $(2ax + b)^2 = b^2 - 4ac$.
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the equation by 4a to get 4a²x² + 4abx + 4ac = 0 (or works back to this from the squared form)", points: 1, dimension: reasoning }
+          - { id: square, description: "Makes the perfect square (2ax + b)² by adding b², and reaches (2ax + b)² = b² − 4ac", points: 1, dimension: reasoning }
+          - { id: both, description: "Explains why the two equations have the same solutions (e.g. every step can be reversed, because 4a isn't 0)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use part (a) to prove the quadratic formula when $b^2 - 4ac \ge 0$, and to explain why there are no real solutions when $b^2 - 4ac < 0$.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: formula, description: "Takes both square roots and solves for x to reach the quadratic formula", points: 1, dimension: reasoning }
+          - { id: none, description: "Says that the square of a real number is never negative, so there is no real solution when b² − 4ac < 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Multiply both sides of $ax^2 + bx + c = 0$ by $4a$:
+    $$4a^2x^2 + 4abx + 4ac = 0.$$
+
+    The first two terms are the start of a perfect square, because $(2ax + b)^2 = 4a^2x^2 + 4abx + b^2$. So add $b^2$ to both sides and move $4ac$ across:
+    $$4a^2x^2 + 4abx + b^2 = b^2 - 4ac, \qquad (2ax + b)^2 = b^2 - 4ac.$$
+
+    Every step can be reversed. In the last one we divide by $4a$, which is allowed because $a \ne 0$. So a number $x$ satisfies one equation exactly when it satisfies the other.
+
+    **(b)** If $b^2 - 4ac \ge 0$, then $(2ax + b)^2 = b^2 - 4ac$ means that
+    $$2ax + b = \pm\sqrt{b^2 - 4ac}, \qquad 2ax = -b \pm \sqrt{b^2 - 4ac}, \qquad x = \frac{-b \pm \sqrt{b^2 - 4ac} }{2a}.$$
+
+    If $b^2 - 4ac < 0$, then $(2ax + b)^2$ would have to be negative. The square of a real number is never negative, so there are no real solutions.
+
+# Rating: turns the solutions back into the coefficients and splits into cases without dividing by a letter that may be 0; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.quadratic-equations.solved-by-its-own-coefficients
+  title: "An Equation Solved by Its Own Coefficients"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  stem: |
+    The two solutions of the equation $x^2 + px + q = 0$ are $p$ and $q$ themselves. (If the equation has only one solution, then $p$ and $q$ are both equal to it.)
+  parts:
+    - id: a
+      prompt: |
+        Find all the possible pairs $(p, q)$.
+      marks: 4
+      answer: { type: set, element: point, key: ['(0, 0)', '(1, -2)'] }
+  solution: |
+    An equation with the solutions $p$ and $q$ is
+    $$(x - p)(x - q) = x^2 - (p + q)x + pq = 0.$$
+
+    This must be the same as $x^2 + px + q = 0$. Compare the coefficients:
+    $$-(p + q) = p, \qquad pq = q.$$
+
+    The second equation is $q(p - 1) = 0$. (Don't divide by $q$, because it may be 0.) So $q = 0$ or $p = 1$.
+
+    - If $q = 0$, the first equation is $-p = p$, so $p = 0$.
+    - If $p = 1$, the first equation is $-(1 + q) = 1$, so $q = -2$.
+
+    Check both. $x^2 = 0$ has only the solution 0, and $p = q = 0$. The equation $x^2 + x - 2 = 0$ is $(x - 1)(x + 2) = 0$, with the solutions 1 and $-2$. So the pairs are $(0, 0)$ and $(1, -2)$.
+  verify: |
+    def answers():
+        p, q, x = symbols("p q x")
+        s = solve(Poly((x - p)*(x - q) - (x**2 + p*x + q), x).coeffs(), [p, q], dict=True)
+        return {"a": [Tuple(r[p], r[q]) for r in s]}
+
+# Rating: reads the discriminant of a sum of two squares as an inequality, with the function given; nearest anchor: Specialist questions near 1620.
+- id: meth.functions.quadratic-equations.inequality-from-two-squares
+  title: "What Two Squares Say About the Discriminant"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, proof: 1640 }
+  stem: |
+    $a$, $b$, $p$ and $q$ are real numbers, and $a$ and $b$ aren't both 0. Let
+    $$f(x) = (ax - p)^2 + (bx - q)^2.$$
+  parts:
+    - id: a
+      prompt: |
+        By writing $f(x)$ as a quadratic in $x$, prove that
+        $$(ap + bq)^2 \le (a^2 + b^2)(p^2 + q^2).$$
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes f(x) as (a² + b²)x² − 2(ap + bq)x + (p² + q²)", points: 1, dimension: calculation }
+          - { id: never, description: "Says that f(x) is never negative, because it is a sum of two squares", points: 1, dimension: reasoning }
+          - { id: discriminant, description: "Deduces that the discriminant can't be positive, using a² + b² > 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies the condition on the discriminant to the inequality", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The numbers $p$ and $q$ satisfy $3p + 4q = 20$. Use part (a) to find the least possible value of $p^2 + q^2$.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '16' }
+  solution: |
+    **(a)** Expand both squares and collect the powers of $x$:
+    $$f(x) = (a^2 + b^2)x^2 - 2(ap + bq)x + (p^2 + q^2).$$
+
+    Since $a$ and $b$ aren't both 0, $a^2 + b^2 > 0$, so this is a quadratic and its graph opens upward.
+
+    $f(x)$ is a sum of two squares, so it is never negative. If the discriminant were positive, the graph would cross the $x$-axis at two points and be below it in between. That can't happen, so the discriminant is at most 0:
+    $$4(ap + bq)^2 - 4(a^2 + b^2)(p^2 + q^2) \le 0.$$
+
+    Divide by 4 and rearrange:
+    $$(ap + bq)^2 \le (a^2 + b^2)(p^2 + q^2).$$
+
+    **(b)** Let $a = 3$ and $b = 4$. Then $ap + bq = 20$ and $a^2 + b^2 = 25$, so
+    $$400 \le 25(p^2 + q^2), \qquad p^2 + q^2 \ge 16.$$
+
+    We must check that 16 is reached. The two sides are equal when the discriminant is 0, which means that $f(x) = 0$ for some $x$. Then both squares are 0, so $p = 3x$ and $q = 4x$. With $3p + 4q = 25x = 20$, we get $x = \dfrac{4}{5}$, $p = \dfrac{12}{5}$ and $q = \dfrac{16}{5}$. Then
+    $$p^2 + q^2 = \frac{144 + 256}{25} = 16.$$
+
+    So the least possible value is 16.
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        q = (20 - 3*p)/4
+        g = p**2 + q**2
+        s = solve(diff(g, p), p)
+        return {"b": simplify(g.subs(p, s[0]))}

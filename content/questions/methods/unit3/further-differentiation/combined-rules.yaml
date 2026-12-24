@@ -1927,3 +1927,245 @@
     Both ends are equal, so $g(t) = g(0) = P(0)$ throughout. This means that $P(t)e^{-0.05t} = P(0)$, and $P(t) = P(0)e^{0.05t}$ at every moment of the first 10 years.
 
     A population can reach the limit only by growing at the greatest rate all the time.
+
+# Rating: the chain rule twice, one inside the other; nearest anchor: a typical exam question (1420).
+- id: meth.further-differentiation.combined-rules.root-under-a-root
+  title: "The Gradient of a Root Under Another Root"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1420
+  responseSkills: { calculation: 1410 }
+  variants:
+    - { b: 5, h: 16, s: 4, u: 36, r: 6, d: '\frac{13}{8}', k: '\frac{13}{96}' }
+    - { b: 6, h: 4, s: 2, u: 16, r: 4, d: '\frac{5}{2}', k: '\frac{5}{16}' }
+    - { b: 3, h: 1, s: 1, u: 4, r: 2, d: '\frac{5}{2}', k: '\frac{5}{8}' }
+    - { b: 8, h: 1, s: 1, u: 9, r: 3, d: '5', k: '\frac{5}{6}' }
+  stem: |
+    Find the exact gradient of the curve $y = \sqrt{x + {{b}}\sqrt{x} }$ at the point where $x = {{h}}$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let $u = x + {{b}}\sqrt{x}$, so $y = \sqrt{u}$. Then
+    $$\frac{du}{dx} = 1 + \frac{ {{b}} }{2\sqrt{x} }, \qquad \frac{dy}{du} = \frac{1}{2\sqrt{u} }.$$
+
+    At $x = {{h}}$, $\sqrt{x} = {{s}}$. So
+    $$u = {{h}} + {{b}} \times {{s}} = {{u}}, \qquad \frac{du}{dx} = 1 + \frac{ {{b}} }{2 \times {{s}} } = {{d}}.$$
+
+    By the chain rule,
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{ {{u}} } } \times {{d}} = \frac{1}{2 \times {{r}} } \times {{d}} = {{k}}.$$
+  verify: |
+    def answers(b, h, **rest):
+        x = symbols("x", positive=True)
+        return {"a": simplify(diff(sqrt(x + b*sqrt(x)), x).subs(x, h))}
+
+# Rating: the product and chain rules together on an unknown function, choosing the right values from a table; nearest anchor: a typical exam question near 1450.
+- id: meth.further-differentiation.combined-rules.input-turned-upside-down
+  title: "An Unknown Function With Its Input Turned Upside Down"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { m: 3, F: 6, G: -2, f: 1, g: 4, p: '4', M: '-(-2)', k: 6 }
+    - { m: 2, F: 5, G: 3, f: -1, g: 7, p: '5', M: '- 3', k: 2 }
+    - { m: 4, F: 10, G: 1, f: 3, g: -2, p: '5', M: '- 1', k: 4 }
+    - { m: 5, F: 10, G: -3, f: 2, g: 1, p: '4', M: '-(-3)', k: 7 }
+  stem: |
+    A function $f$ is differentiable for every $x > 0$. The table gives some of its values.
+
+    | $x$ | $\dfrac{1}{ {{m}} }$ | ${{m}}$ |
+    |---|---|---|
+    | $f(x)$ | ${{f}}$ | ${{F}}$ |
+    | $f'(x)$ | ${{g}}$ | ${{G}}$ |
+
+    Let $y = x^2f\left(\dfrac{1}{x}\right)$.
+  parts:
+    - id: a
+      prompt: |
+        Find the gradient of the curve $y = x^2f\left(\dfrac{1}{x}\right)$ at $x = \dfrac{1}{ {{m}} }$.
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First use the chain rule on $f\left(\dfrac{1}{x}\right)$. The derivative of $\dfrac{1}{x}$ is $-\dfrac{1}{x^2}$, so the derivative of $f\left(\dfrac{1}{x}\right)$ is
+    $$f'\left(\frac{1}{x}\right) \times \left(-\frac{1}{x^2}\right).$$
+
+    Now use the product rule:
+    $$\frac{dy}{dx} = 2xf\left(\frac{1}{x}\right) + x^2 \times f'\left(\frac{1}{x}\right) \times \left(-\frac{1}{x^2}\right) = 2xf\left(\frac{1}{x}\right) - f'\left(\frac{1}{x}\right).$$
+
+    At $x = \dfrac{1}{ {{m}} }$, the input of $f$ and $f'$ is $\dfrac{1}{x} = {{m}}$. So we need the values in the last column, $f({{m}}) = {{F}}$ and $f'({{m}}) = {{G}}$:
+    $$\frac{dy}{dx} = \frac{2}{ {{m}} } \times {{F}} {{M}} = {{p}} {{M}} = {{k}}.$$
+  verify: |
+    def answers(m, F, G, f, g, **rest):
+        x, a, b, c, d = symbols("x a b c d", positive=True)
+        # A cubic with the four values in the table
+        A, B, C, D = symbols("A B C D")
+        P = A*x**3 + B*x**2 + C*x + D
+        s = solve([P.subs(x, m) - F, diff(P, x).subs(x, m) - G, P.subs(x, Rational(1, m)) - f, diff(P, x).subs(x, Rational(1, m)) - g], [A, B, C, D], dict=True)[0]
+        P = P.subs(s)
+        return {"a": simplify(diff(x**2*P.subs(x, 1/x), x).subs(x, Rational(1, m)))}
+
+# Rating: rewrites a power of tan and builds the target one power at a time; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.further-differentiation.combined-rules.derivative-exactly-tan-to-the-fourth
+  title: "A Derivative That Is Exactly tan⁴x"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "The derivative of tan x"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    In this question, $-\dfrac{\pi}{2} < x < \dfrac{\pi}{2}$. You may use the identity $1 + \tan^2 x = \dfrac{1}{\cos^2 x}$.
+  parts:
+    - id: a
+      prompt: |
+        Write the derivative of $\tan^3 x$ using only powers of $\tan x$.
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '3\tan^2 x + 3\tan^4 x', vars: { x: { domain: [-1.3, 1.3] } } }
+    - id: b
+      prompt: |
+        The derivative of $y = a\tan^3 x + b\tan x + cx$ is exactly $\tan^4 x$. Find the constants $a$, $b$ and $c$, in that order.
+      marks: 3
+      rating: 1570
+      answer: { type: list, key: ['\frac{1}{3}', '-1', '1'] }
+  solution: |
+    **(a)** By the chain rule,
+    $$\frac{d}{dx}\left(\tan^3 x\right) = 3\tan^2 x \times \frac{1}{\cos^2 x} = 3\tan^2 x\left(1 + \tan^2 x\right) = 3\tan^2 x + 3\tan^4 x.$$
+
+    **(b)** In the same way, the derivative of $\tan x$ is $1 + \tan^2 x$. So
+    $$\begin{aligned} \frac{dy}{dx} &= a\left(3\tan^2 x + 3\tan^4 x\right) + b\left(1 + \tan^2 x\right) + c \\ &= 3a\tan^4 x + (3a + b)\tan^2 x + (b + c). \end{aligned}$$
+
+    This must be $\tan^4 x$. Compare the terms, starting with the highest power.
+
+    - $\tan^4 x$: $3a = 1$, so $a = \dfrac{1}{3}$.
+    - $\tan^2 x$: $3a + b = 0$, so $b = -1$. This removes the $\tan^2 x$ that came with $\tan^3 x$.
+    - Constant: $b + c = 0$, so $c = 1$.
+  verify: |
+    def answers():
+        x, a, b, c, t = symbols("x a b c t")
+        # Differentiate, then write 1/cos^2 in terms of t = tan x
+        in_t = lambda e: expand(diff(e, x).subs(tan(x), t))
+        s = solve(Poly(in_t(a*tan(x)**3 + b*tan(x) + c*x) - t**4, t).coeffs(), [a, b, c], dict=True)[0]
+        return {"a": in_t(tan(x)**3).subs(t, tan(x)), "b": [s[a], s[b], s[c]]}
+
+# Rating: the chain rule on an exponential inside an exponential, then the product rule and a zero to spot without logarithms; nearest anchor: Specialist questions near 1600.
+- id: meth.further-differentiation.combined-rules.exponential-inside-an-exponential
+  title: "An Exponential Inside an Exponential"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Exponentials with the rules"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1590 }
+  variants:
+    - { K: 800, m: 2, r: '0.1', R: '0.01', p: '-\frac{1}{10}', t: 20 }
+    - { K: 600, m: 3, r: '0.2', R: '0.04', p: '-\frac{1}{5}', t: 15 }
+    - { K: 1200, m: 1, r: '0.05', R: '0.0025', p: '-\frac{1}{20}', t: 20 }
+    - { K: 500, m: 4, r: '0.5', R: '0.25', p: '-\frac{1}{2}', t: 8 }
+  stem: |
+    A weed is spreading over a field. After $t$ days it covers an area of
+    $$A = {{K}}e^{-e^{ {{m}} - {{r}}t} } \text{ square meters}.$$
+    As $t \to \infty$, $A$ gets closer and closer to {{K}}.
+  parts:
+    - id: a
+      prompt: |
+        Show that $\dfrac{dA}{dt} = {{r}}e^{ {{m}} - {{r}}t}A$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: inside, description: "Differentiates the inside function −e^(m − rt) correctly, with the constant from its own index", points: 1, dimension: calculation }
+          - { id: chain, description: "Uses the chain rule on the outside exponential, and recognizes A in the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        After how many days is the weed spreading fastest?
+      marks: 3
+      rating: 1600
+      answer: { type: numeric, key: '{{t}}' }
+    - id: c
+      prompt: |
+        Find the exact area that it covers at that moment, in square meters.
+      rating: 1480
+      answer: { type: numeric, key: '\frac{ {{K}} }{e}', form: [exact] }
+  solution: |
+    **(a)** Let $u = -e^{ {{m}} - {{r}}t}$, so $A = {{K}}e^u$. The derivative of ${{m}} - {{r}}t$ is $-{{r}}$, so
+    $$\frac{du}{dt} = -e^{ {{m}} - {{r}}t} \times (-{{r}}) = {{r}}e^{ {{m}} - {{r}}t}.$$
+    By the chain rule,
+    $$\frac{dA}{dt} = {{K}}e^u \times \frac{du}{dt} = {{r}}e^{ {{m}} - {{r}}t}A.$$
+
+    **(b)** The rate $\dfrac{dA}{dt}$ is greatest where its own derivative is 0. It is a product, so use the product rule:
+    $$\begin{aligned} \frac{d^2A}{dt^2} &= {{r}} \times \left(-{{r}}\right)e^{ {{m}} - {{r}}t}A + {{r}}e^{ {{m}} - {{r}}t} \times \frac{dA}{dt} \\ &= -{{R}}e^{ {{m}} - {{r}}t}A + {{r}}e^{ {{m}} - {{r}}t} \times {{r}}e^{ {{m}} - {{r}}t}A \\ &= {{R}}e^{ {{m}} - {{r}}t}A\left(e^{ {{m}} - {{r}}t} - 1\right). \end{aligned}$$
+
+    Everything outside the last bracket is positive. The bracket is 0 when $e^{ {{m}} - {{r}}t} = 1$, so ${{m}} - {{r}}t = 0$ and $t = {{t}}$.
+
+    Before this time the index is positive, so the bracket is positive and the rate is increasing. After it, the rate is decreasing. So the weed spreads fastest after {{t}} days.
+
+    **(c)** At that moment $e^{ {{m}} - {{r}}t} = 1$, so
+    $$A = {{K}}e^{-1} = \frac{ {{K}} }{e} \text{ square meters}.$$
+  verify: |
+    def answers(K, m, r, **rest):
+        t = symbols("t", real=True)
+        q = Rational(str(r))
+        A = K*exp(-exp(m - q*t))
+        g = simplify(diff(A, t, 2)/A)
+        s = nsimplify(nsolve(g, t, 0.5, prec=30), rational=True, tolerance=Rational(1, 10**12))
+        assert g.subs(t, s) == 0
+        assert N(g.subs(t, s - 1)) > 0 > N(g.subs(t, s + 1))
+        return {"b": s, "c": A.subs(t, s)}
+
+# Rating: compares heights through the point that two curves share, without working out any height; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.combined-rules.each-peak-is-on-the-curve-before
+  title: "Each Peak Is on the Curve Before It"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Exponentials with the rules"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1720, proof: 1710 }
+  stem: |
+    For $x \ge 0$, let $f_0(x) = e^{-x}$ and, for every positive whole number $n$, let
+    $$f_n(x) = \frac{x^n}{n!}e^{-x}.$$
+    So $f_1(x) = xe^{-x}$, $f_2(x) = \dfrac{x^2}{2}e^{-x}$, and so on.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f_n'(x) = f_{n-1}(x) - f_n(x)$ for every positive whole number $n$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates f_n(x) correctly with the product rule", points: 1, dimension: calculation }
+          - { id: cancel, description: "Simplifies n/n! to 1/(n − 1)! and recognizes both functions", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that for every positive whole number $n$, the graph of $f_n$ has one highest point, and that this point is also on the graph of $f_{n-1}$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: where, description: "Finds the only stationary point of f_n with x > 0, at x = n", points: 1, dimension: calculation }
+          - { id: highest, description: "Shows that it is the highest point (e.g. by the sign of f_n′ on each side)", points: 1, dimension: reasoning }
+          - { id: shared, description: "Uses f_n′ = 0 to deduce that f_{n−1} and f_n are equal there", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Without calculating any heights, prove that the highest point of each graph is lower than the highest point of the graph before it.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: link, description: "Uses part (b) to write the greatest value of f_n as a value of f_{n−1}, at x = n", points: 1, dimension: reasoning }
+          - { id: not-peak, description: "Says that x = n isn't where f_{n−1} is greatest (its highest point is at x = n − 1)", points: 1, dimension: reasoning }
+          - { id: lower, description: "Concludes that the greatest value of f_n is less than the greatest value of f_{n−1}, including the case n = 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** Use the product rule. Since $n! = n \times (n - 1)!$, $\dfrac{n}{n!} = \dfrac{1}{(n - 1)!}$. So
+    $$f_n'(x) = \frac{nx^{n-1} }{n!}e^{-x} - \frac{x^n}{n!}e^{-x} = \frac{x^{n-1} }{(n - 1)!}e^{-x} - \frac{x^n}{n!}e^{-x} = f_{n-1}(x) - f_n(x).$$
+
+    **(b)** Take out the common factors:
+    $$f_n'(x) = \frac{x^{n-1} }{n!}e^{-x}(n - x).$$
+
+    For $x > 0$, the first part is positive. So $f_n$ is increasing for $0 < x < n$ and decreasing for $x > n$. Its graph has one highest point, at $x = n$.
+
+    At this point $f_n'(n) = 0$. By part (a), $f_{n-1}(n) - f_n(n) = 0$, so $f_{n-1}(n) = f_n(n)$. The two graphs have the same height at $x = n$, so the highest point of $f_n$ is also on the graph of $f_{n-1}$.
+
+    **(c)** The greatest value of $f_n$ is $f_n(n)$, and by part (b) this is equal to $f_{n-1}(n)$. So it is one of the heights on the graph before.
+
+    But it isn't the greatest one. By part (b), the only highest point of $f_{n-1}$ is at $x = n - 1$. (For $n = 1$, the graph before is $f_0(x) = e^{-x}$. It is always decreasing, so its only highest point for $x \ge 0$ is at $x = 0$, which is $n - 1$ again.) So
+    $$f_n(n) = f_{n-1}(n) < f_{n-1}(n - 1).$$
+
+    The right side is the greatest value of $f_{n-1}$. So each highest point is lower than the one before it.

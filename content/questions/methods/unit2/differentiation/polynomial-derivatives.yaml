@@ -1107,3 +1107,241 @@
         g = diff(expand((x - 1)*(x - 4)*(x - r)), x)
         c = Poly(g, x).all_coeffs()
         return {"b": solve(-c[1]/c[0]/2 - 5, r)[0]}
+
+# Rating: two equations from the linearity rule; nearest anchor: a typical exam question near 1420.
+- id: meth.differentiation.polynomial-derivatives.finding-the-mix
+  title: "How Much of Each Function Is in the Mix?"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  variants:
+    - { p: 2, q: 5, r: -1, s: 4, u: 4, v: 23, c: 7, a: 3, b: 2, E: '2a - b = 4', G: '5a + 4b = 23' }
+    - { p: 4, q: 1, r: 3, s: 5, u: 5, v: -3, c: 1, a: 2, b: -1, E: '4a + 3b = 5', G: 'a + 5b = -3' }
+    - { p: 3, q: -2, r: 2, s: 1, u: 5, v: 6, c: 9, a: -1, b: 4, E: '3a + 2b = 5', G: '-2a + b = 6' }
+    - { p: 1, q: 6, r: 2, s: -3, u: -4, v: 21, c: 5, a: 2, b: -3, E: 'a + 2b = -4', G: '6a - 3b = 21' }
+  stem: |
+    $f$ and $g$ are polynomials, and $h(x) = af(x) + bg(x) + {{c}}$, where $a$ and $b$ are constants. The table shows some gradients.
+
+    | $x$ | 1 | 3 |
+    |---|---|---|
+    | $f'(x)$ | ${{p}}$ | ${{q}}$ |
+    | $g'(x)$ | ${{r}}$ | ${{s}}$ |
+    | $h'(x)$ | ${{u}}$ | ${{v}}$ |
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 3
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Differentiate $h$ term by term. The constants $a$ and $b$ stay in front, and the derivative of {{c}} is 0:
+    $$h'(x) = af'(x) + bg'(x).$$
+
+    Put in $x = 1$ and $x = 3$:
+    $${{E}}, \qquad {{G}}.$$
+
+    Solve these simultaneous equations: $a = {{a}}$ and $b = {{b}}$.
+  verify: |
+    def answers(p, q, r, s, u, v, c, **rest):
+        x, a, b = symbols("x a b")
+        line = lambda y1, y3: integrate(y1 + Rational(y3 - y1, 2)*(x - 1), x)
+        h = a*line(p, q) + b*line(r, s) + c
+        t = solve([diff(h, x).subs(x, 1) - u, diff(h, x).subs(x, 3) - v], [a, b], dict=True)[0]
+        return {"a": [t[a], t[b]]}
+
+# Rating: divides two gradients to find an unknown power; nearest anchor: a typical exam question (1420).
+- id: meth.differentiation.polynomial-derivatives.power-from-two-gradients
+  title: "An Unknown Power From Two Gradients"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1440
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  variants:
+    - { u: 12, v: 96, r: 8, m: 3, n: 4, a: '3' }
+    - { u: 15, v: 60, r: 4, m: 2, n: 3, a: '5' }
+    - { u: 10, v: 160, r: 16, m: 4, n: 5, a: '2' }
+    - { u: 3, v: 96, r: 32, m: 5, n: 6, a: '\frac{1}{2}' }
+  stem: |
+    The curve $y = ax^n$, where $a$ is a constant and $n$ is a positive whole number, has a gradient of {{u}} at $x = 1$ and a gradient of {{v}} at $x = 2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $n$. $n =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Find $a$. $a =$
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = anx^{n-1}$. The two gradients are
+    $$an \times 1^{n-1} = an = {{u}}, \qquad an \times 2^{n-1} = {{v}}.$$
+
+    Divide the second by the first, which removes $an$:
+    $$2^{n-1} = \frac{ {{v}} }{ {{u}} } = {{r}} = 2^{ {{m}} }.$$
+    So $n - 1 = {{m}}$ and $n = {{n}}$.
+
+    **(b)** From $an = {{u}}$, $a = {{u}} \div {{n}} = {{a}}$.
+  verify: |
+    def answers(u, v, **rest):
+        x, a = symbols("x a")
+        found = []
+        for n in range(1, 40):
+            d = diff(a*x**n, x)
+            s = solve(d.subs(x, 1) - u, a)[0]
+            if d.subs({x: 2, a: s}) == v:
+                found.append((n, s))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: sets a height equal to a gradient, then uses the discriminant for the constant; nearest anchor: a typical exam question near 1470.
+- id: meth.differentiation.polynomial-derivatives.height-equals-gradient
+  title: "Where the Height Equals the Gradient"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { c: 'x^2 - 4x', C: 'x**2 - 4*x', k: 1, d: '2x - 4', e: 'x^2 - 6x + 5', f: '(x - 1)(x - 5)', u: 1, v: 5, g: 'x^2 - 6x + (k + 4)', D: '36 - 4(k + 4)', m: 5 }
+    - { c: 'x^2 + 6x', C: 'x**2 + 6*x', k: 9, d: '2x + 6', e: 'x^2 + 4x + 3', f: '(x + 1)(x + 3)', u: -1, v: -3, g: 'x^2 + 4x + (k - 6)', D: '16 - 4(k - 6)', m: 10 }
+    - { c: 'x^2 - 2x', C: 'x**2 - 2*x', k: 1, d: '2x - 2', e: 'x^2 - 4x + 3', f: '(x - 1)(x - 3)', u: 1, v: 3, g: 'x^2 - 4x + (k + 2)', D: '16 - 4(k + 2)', m: 2 }
+    - { c: 'x^2 + 4x', C: 'x**2 + 4*x', k: -4, d: '2x + 4', e: 'x^2 + 2x - 8', f: '(x - 2)(x + 4)', u: 2, v: -4, g: 'x^2 + 2x + (k - 4)', D: '4 - 4(k - 4)', m: 5 }
+  stem: |
+    At some points of the curve $y = {{c}} + k$, the $y$-coordinate is equal to the gradient of the curve. Here $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of these points when $k = {{k}}$.
+      marks: 2
+      rating: 1400
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+    - id: b
+      prompt: |
+        For which values of $k$ is there at least one point like this?
+      marks: 2
+      rating: 1480
+      answer: { type: interval, variable: k, key: '(-\infty, {{m}}]' }
+  solution: |
+    The gradient is $\dfrac{dy}{dx} = {{d}}$. The height is equal to the gradient when
+    $${{c}} + k = {{d}}, \qquad {{g}} = 0.$$
+
+    **(a)** With $k = {{k}}$ this is ${{e}} = 0$, or ${{f}} = 0$. So $x = {{u}}$ or $x = {{v}}$.
+
+    **(b)** The quadratic equation has a real solution when its discriminant isn't negative:
+    $${{D}} \ge 0, \qquad k \le {{m}}.$$
+    When $k = {{m}}$ there is one such point, and when $k < {{m}}$ there are two.
+  verify: |
+    def answers(C, k, **rest):
+        x, c = symbols("x c", real=True)
+        f = sympify(C, locals={"x": x}) + c
+        g = f - diff(f, x)
+        # g is c minus something, so the greatest possible c is the greatest value of that
+        h = c - g
+        top = h.subs(x, solve(diff(h, x), x)[0])
+        return {"a": solve(g.subs(c, k), x), "b": Interval(-oo, expand(top))}
+
+# Rating: sees that only one coefficient of a long product matters at the origin; nearest anchor: Specialist questions near 1580.
+- id: meth.differentiation.polynomial-derivatives.only-one-coefficient-matters
+  title: "Only One Coefficient Matters"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  stem: |
+    Both curves in this question are polynomials of high degree. You don't need to expand either of them completely.
+  parts:
+    - id: a
+      prompt: |
+        Find the gradient of the curve $y = x(x - 1)(x - 2)(x - 3)(x - 4)(x - 5)(x - 6)(x - 7)$ at the origin.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '-5040' }
+    - id: b
+      prompt: |
+        Find the gradient of the curve $y = (1 + x)(1 + 2x)(1 + 3x)(1 + 4x) \cdots (1 + 10x)$ at $x = 0$.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '55' }
+  solution: |
+    Suppose that a polynomial is expanded to $y = c_0 + c_1x + c_2x^2 + c_3x^3 + \cdots$ Then
+    $$\frac{dy}{dx} = c_1 + 2c_2x + 3c_3x^2 + \cdots,$$
+    and at $x = 0$ this is $c_1$. So the gradient at $x = 0$ is the coefficient of $x$, and no other term matters.
+
+    **(a)** The first factor is $x$. To get a term in $x$ and no higher power, take the number from every other bracket:
+    $$c_1 = (-1)(-2)(-3)(-4)(-5)(-6)(-7) = -5040.$$
+    There are seven negative numbers, so the product is negative.
+
+    **(b)** To get a term in $x$, take the $x$ term from one bracket and 1 from all the others. This can be done with each bracket in turn, which gives $x, 2x, 3x, \ldots, 10x$. So
+    $$c_1 = 1 + 2 + 3 + \cdots + 10 = 55.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        A = expand(prod([x - k for k in range(8)]))
+        B = expand(prod([1 + k*x for k in range(1, 11)]))
+        return {"a": diff(A, x).subs(x, 0), "b": diff(B, x).subs(x, 0)}
+
+# Rating: a general gradient at a zero, then a sum of three fractions with opposite brackets; nearest anchor: Specialist questions near 1640.
+- id: meth.differentiation.polynomial-derivatives.gradients-at-three-zeros
+  title: "The Gradients at the Three Zeros of a Cubic"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1720
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1720 }
+  stem: |
+    The cubic $f(x) = k(x - p)(x - q)(x - r)$, where $k \ne 0$, has three different zeros $p$, $q$ and $r$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f'(p) = k(p - q)(p - r)$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Expands f(x) (fully, or in part) and differentiates it correctly", points: 1, dimension: calculation }
+          - { id: substitute, description: "Puts x = p into the derivative and shows that it factorizes to k(p − q)(p − r)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that
+        $$\frac{1}{f'(p)} + \frac{1}{f'(q)} + \frac{1}{f'(r)} = 0.$$
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: others, description: "Writes down f′(q) and f′(r) in the same form as part (a)", points: 1, dimension: reasoning }
+          - { id: common, description: "Writes the three fractions over a common denominator, with the correct signs", points: 1, dimension: calculation }
+          - { id: zero, description: "Shows that the numerator is 0", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A cubic curve crosses the $x$-axis three times. Its gradient is 12 at the first crossing and 6 at the last one. Find its gradient at the middle crossing.
+      rating: 1530
+      answer: { type: numeric, key: '-4' }
+  solution: |
+    **(a)** Multiply out the first two brackets, and then the third:
+    $$f(x) = k\left(x^3 - (p + q + r)x^2 + (pq + pr + qr)x - pqr\right).$$
+    So
+    $$f'(x) = k\left(3x^2 - 2(p + q + r)x + pq + pr + qr\right).$$
+
+    At $x = p$ this is
+    $$f'(p) = k\left(3p^2 - 2p^2 - 2pq - 2pr + pq + pr + qr\right) = k\left(p^2 - pq - pr + qr\right) = k(p - q)(p - r).$$
+
+    **(b)** The three zeros play the same part in $f(x)$, so in the same way
+    $$f'(q) = k(q - p)(q - r), \qquad f'(r) = k(r - p)(r - q).$$
+
+    Use $k(p - q)(p - r)(q - r)$ as the common denominator. Changing the order of a difference changes its sign, so $q - p = -(p - q)$, and $(r - p)(r - q) = (p - r)(q - r)$. Then
+    $$\frac{1}{f'(p)} + \frac{1}{f'(q)} + \frac{1}{f'(r)} = \frac{(q - r) - (p - r) + (p - q)}{k(p - q)(p - r)(q - r)}.$$
+
+    The numerator is $q - r - p + r + p - q = 0$. The denominator isn't 0, because the zeros are all different. So the sum is 0.
+
+    **(c)** Let the gradient at the middle crossing be $m$. By (b),
+    $$\frac{1}{12} + \frac{1}{m} + \frac{1}{6} = 0, \qquad \frac{1}{m} = -\frac{1}{4}, \qquad m = -4.$$
+  verify: |
+    def answers():
+        x, k, r, m = symbols("x k r m", real=True)
+        # Zeros at 0, 1 and r: a horizontal scale changes all three gradients by the same factor
+        d = diff(expand(k*x*(x - 1)*(x - r)), x)
+        s = [t for t in solve([d.subs(x, 0) - 12, d.subs(x, r) - 6], [k, r], dict=True) if t[r] > 1]
+        assert len(s) == 1
+        return {"c": simplify(d.subs(x, 1).subs(s[0]))}

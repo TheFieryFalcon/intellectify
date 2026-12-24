@@ -1210,3 +1210,252 @@
     So $P(x) < 0$ for every $x \le 0$. In particular, $P(x)$ is never 0 there. But $P$ is 0 at $a$, $b$ and $c$, so none of them can be 0 or negative. All three are positive.
 
     **(c)** Take $5$, $-1$ and $-1$. The sum is 3 and the product is 5, both positive, but two of the numbers are negative. (Here $ab + bc + ca = -5 + 1 - 5 = -9$.)
+
+# Rating: the degree of a sum, a product and a function of x², with one case where terms cancel; nearest anchor: a typical exam question (1420).
+- id: meth.functions.polynomials.degree-after-combining
+  title: "The Degree After Two Polynomials Are Combined"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { n: 5, p: 8, d: 10 }
+    - { n: 4, p: 7, d: 8 }
+    - { n: 7, p: 10, d: 14 }
+    - { n: 6, p: 9, d: 12 }
+  stem: |
+    $P(x)$ and $R(x)$ are polynomials of degree 3, and $Q(x)$ is a polynomial of degree {{n}}.
+  parts:
+    - id: a
+      prompt: Find the degree of $P(x)Q(x)$.
+      rating: 1280
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Find the degree of $Q(x^2)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: |
+        $P(x) + R(x)$ isn't 0 for every $x$. List every degree that it could have.
+      marks: 2
+      rating: 1430
+      answer: { type: set, key: ['0', '1', '2', '3'] }
+  solution: |
+    **(a)** The highest powers multiply: $x^3 \times x^{ {{n}} } = x^{ {{p}} }$. Its coefficient is the product of the two leading coefficients, which isn't 0. So the degree is {{p}}.
+
+    **(b)** The highest power in $Q(x^2)$ comes from $(x^2)^{ {{n}} } = x^{ {{d}} }$. So the degree is {{d}}.
+
+    **(c)** The degree can't be more than 3. Usually it is 3, but the terms in $x^3$ cancel when the leading coefficients are opposite numbers. Lower terms can cancel as well. For example, with $P(x) = x^3$:
+
+    - $R(x) = x^3$ gives $2x^3$, of degree 3.
+    - $R(x) = -x^3 + x^2$ gives $x^2$, of degree 2.
+    - $R(x) = -x^3 + x$ gives $x$, of degree 1.
+    - $R(x) = -x^3 + 1$ gives $1$, of degree 0.
+
+    So the possible degrees are 0, 1, 2 and 3.
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x")
+        P = 2*x**3 - x + 5
+        Q = 3*x**n - 4*x + 1
+        found = {degree(expand(P + R), x) for a in (-2, 1) for b in (0, 1) for c in (1, 3) for e in (-5, 2)
+                 for R in [a*x**3 + b*x**2 + c*x + e] if expand(P + R) != 0}
+        return {"a": degree(expand(P*Q), x), "b": degree(expand(Q.subs(x, x**2)), x), "c": sorted(found)}
+
+# Rating: reads one factor from the digits, then uses x = 10; nearest anchor: a typical exam question near 1450.
+- id: meth.functions.polynomials.number-that-hides-a-cubic
+  title: "A Number That Hides a Cubic"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { N: 2772, P: '2x^3 + 7x^2 + 7x + 2', e: '2(-1) + 7(1) + 7(-1) + 2', Q: '2x^2 + 5x + 2', F: '(x + 1)(x + 2)(2x + 1)', u: 11, v: 12, w: 21, E: '2*x**3 + 7*x**2 + 7*x + 2' }
+    - { N: 1452, P: 'x^3 + 4x^2 + 5x + 2', e: '(-1) + 4(1) + 5(-1) + 2', Q: 'x^2 + 3x + 2', F: '(x + 1)^2(x + 2)', u: 11, v: 11, w: 12, E: 'x**3 + 4*x**2 + 5*x + 2' }
+    - { N: 1573, P: 'x^3 + 5x^2 + 7x + 3', e: '(-1) + 5(1) + 7(-1) + 3', Q: 'x^2 + 4x + 3', F: '(x + 1)^2(x + 3)', u: 11, v: 11, w: 13, E: 'x**3 + 5*x**2 + 7*x + 3' }
+    - { N: 1584, P: 'x^3 + 5x^2 + 8x + 4', e: '(-1) + 5(1) + 8(-1) + 4', Q: 'x^2 + 4x + 4', F: '(x + 1)(x + 2)^2', u: 11, v: 12, w: 12, E: 'x**3 + 5*x**2 + 8*x + 4' }
+    - { N: 2541, P: '2x^3 + 5x^2 + 4x + 1', e: '2(-1) + 5(1) + 4(-1) + 1', Q: '2x^2 + 3x + 1', F: '(x + 1)^2(2x + 1)', u: 11, v: 11, w: 21, E: '2*x**3 + 5*x**2 + 4*x + 1' }
+  stem: |
+    The digits of the number {{N}} are the coefficients of the cubic
+    $$P(x) = {{P}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Factorize $P(x)$ completely.
+      marks: 3
+      rating: 1440
+      answer: { type: expression, key: '{{F}}', vars: { x: {} }, form: [factored] }
+    - id: b
+      prompt: |
+        Use part (a) to write {{N}} as a product of three whole numbers that are all greater than 10. Give the three numbers from smallest to largest. If a number is used twice, write it twice.
+      marks: 2
+      rating: 1460
+      answer: { type: list, key: ['{{u}}', '{{v}}', '{{w}}'] }
+  solution: |
+    **(a)** All the coefficients are positive, so any zero must be negative. Try $x = -1$:
+    $$P(-1) = {{e}} = 0.$$
+    So $x + 1$ is a factor. Divide by it, and factorize the quadratic that is left:
+    $$P(x) = (x + 1)({{Q}}) = {{F}}.$$
+
+    **(b)** The digits of a number count thousands, hundreds, tens and ones, which are powers of 10. So ${{N}} = P(10)$. Put $x = 10$ into the factors:
+    $${{N}} = {{u}} \times {{v}} \times {{w}}.$$
+  verify: |
+    def answers(N, E, **rest):
+        x = symbols("x")
+        P = sympify(E)
+        assert P.subs(x, 10) == N
+        c, fs = factor_list(P)
+        vals = sorted(f.subs(x, 10) for f, m in fs for _ in range(m))
+        assert c == 1 and len(vals) == 3 and all(v > 10 for v in vals)
+        return {"a": factor(P), "b": vals}
+
+# Rating: sets up and solves a cubic from words, then rules out the other factor; nearest anchor: a typical exam question near 1490.
+- id: meth.functions.polynomials.four-cubes-in-a-row
+  title: "Three Cubes That Add to the Next One"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1500
+  responseSkills: { calculation: 1470, reasoning: 1490, proof: 1500 }
+  stem: |
+    There are four whole numbers in a row, such as 7, 8, 9 and 10. The cubes of the first three add to the cube of the fourth. Let the first number be $n$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that there is only one possible value of $n$, and find it.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes an equation for the four numbers (e.g. n³ + (n + 1)³ + (n + 2)³ = (n + 3)³)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Expands and simplifies it to a cubic equal to 0 (e.g. n³ − 6n − 9 = 0)", points: 1, dimension: calculation }
+          - { id: factor, description: "Finds the solution n = 3 and the quadratic factor that is left", points: 1, dimension: calculation }
+          - { id: no-more, description: "Shows that the quadratic factor is never 0 (e.g. its discriminant is negative)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that n = 3 is the only possible value", points: 1, dimension: proof }
+  solution: |
+    The equation is
+    $$n^3 + (n + 1)^3 + (n + 2)^3 = (n + 3)^3.$$
+
+    Expand both sides:
+    $$\begin{aligned} n^3 + (n^3 + 3n^2 + 3n + 1) + (n^3 + 6n^2 + 12n + 8) &= n^3 + 9n^2 + 27n + 27 \\ 3n^3 + 9n^2 + 15n + 9 &= n^3 + 9n^2 + 27n + 27 \\ 2n^3 - 12n - 18 &= 0. \end{aligned}$$
+
+    Divide by 2: $n^3 - 6n - 9 = 0$. Try the integers that divide 9. With $n = 3$, $27 - 18 - 9 = 0$. So $n - 3$ is a factor:
+    $$(n - 3)(n^2 + 3n + 3) = 0.$$
+
+    The discriminant of $n^2 + 3n + 3$ is $9 - 12 = -3$. It is negative, so this quadratic is never 0. The only solution is $n = 3$, and the four numbers are 3, 4, 5 and 6.
+
+    Check: $27 + 64 + 125 = 216 = 6^3$.
+
+# Rating: sees that the x² terms cancel for every choice of letters, and reads the signs that are left; nearest anchor: Specialist questions near 1560.
+- id: meth.functions.polynomials.longer-wider-and-shorter
+  title: "Longer, Wider and Shorter"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1560 }
+  stem: |
+    A box is made by changing the edges of a cube. The length and the width are increased. The height is decreased by the total of the two increases. So the sum of the length, width and height stays the same.
+  parts:
+    - id: a
+      prompt: |
+        The edges of the cube are $x$ cm long. The length is increased by 2 cm and the width by 3 cm, so the height is decreased by 5 cm. Find the volume of the box in cm³, in expanded form.
+      marks: 2
+      rating: 1330
+      answer: { type: expression, key: 'x^3 - 19x - 30', vars: { x: {} }, form: [expanded] }
+    - id: b
+      prompt: |
+        Now the increases are $a$ cm and $b$ cm, where $a$ and $b$ are any positive numbers with $a + b < x$. Prove that the volume of the box is always less than the volume of the cube.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: volume, description: "Writes the volume as (x + a)(x + b)(x − a − b)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands it correctly, with no x² term (e.g. x³ − (a² + ab + b²)x − ab(a + b)), or compares it with x³ in another valid way", points: 1, dimension: calculation }
+          - { id: signs, description: "Says why every term taken away from x³ is positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the volume is less than x³ for all allowed a, b and x", points: 1, dimension: proof }
+  solution: |
+    **(a)** The edges are $x + 2$, $x + 3$ and $x - 5$:
+    $$(x + 2)(x + 3)(x - 5) = (x^2 + 5x + 6)(x - 5) = x^3 - 25x + 6x - 30 = x^3 - 19x - 30.$$
+    The terms $-5x^2$ and $5x^2$ cancel.
+
+    **(b)** Let $s = a + b$. The volume is
+    $$(x + a)(x + b)(x - s) = (x^2 + sx + ab)(x - s).$$
+
+    Expand. The terms $-sx^2$ and $sx^2$ cancel again:
+    $$x^3 - s^2x + abx - abs = x^3 - (s^2 - ab)x - abs.$$
+
+    Since $s^2 = a^2 + 2ab + b^2$, the bracket $s^2 - ab$ is $a^2 + ab + b^2$. So the volume is
+    $$x^3 - (a^2 + ab + b^2)x - ab(a + b).$$
+
+    The numbers $a$, $b$ and $x$ are positive, so both terms taken away from $x^3$ are positive. So the volume is less than $x^3$, the volume of the cube, whatever the numbers are.
+  verify: |
+    def answers():
+        x = symbols("x")
+        # Fit the volume through four sizes of cube
+        return {"a": expand(interpolate([(n, (n + 2)*(n + 3)*(n - 5)) for n in (6, 7, 8, 9)], x))}
+
+# Rating: uses that a prime has only two factors to fix one bracket, then a product of two neighbors; nearest anchor: Specialist proofs near 1640.
+- id: meth.functions.polynomials.primes-between-two-cubes
+  title: "Primes That Are a Difference of Two Cubes"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1710
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1710 }
+  stem: |
+    Some primes are the difference of two cubes. For example, $19 = 3^3 - 2^3$ and $61 = 5^3 - 4^3$. In this question, $p$ is a prime and
+    $$p = x^3 - y^3,$$
+    where $x$ and $y$ are positive whole numbers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $x = y + 1$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: factor, description: "Factorizes x³ − y³ as (x − y)(x² + xy + y²)", points: 1, dimension: calculation }
+          - { id: prime, description: "Says that one of the two factors must be 1, because p is prime", points: 1, dimension: reasoning }
+          - { id: which, description: "Shows that the second factor is greater than 1, so x − y = 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The prime 271 is a difference of two cubes. Find $x$ and $y$, in that order.
+      marks: 2
+      rating: 1500
+      answer: { type: list, key: ['10', '9'] }
+    - id: c
+      prompt: |
+        Prove that every prime $p$ of this kind is 1 more than a multiple of 6.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: substitute, description: "Uses x = y + 1 to write p in terms of y only (e.g. p = 3y² + 3y + 1)", points: 1, dimension: calculation }
+          - { id: even, description: "Shows that y² + y is even (e.g. it is y(y + 1), and one of two whole numbers in a row is even)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that p − 1 = 3y(y + 1) is a multiple of 6", points: 1, dimension: proof }
+  solution: |
+    **(a)** Factorize:
+    $$p = x^3 - y^3 = (x - y)(x^2 + xy + y^2).$$
+
+    Since $p$ is positive, $x > y$, so both factors are positive whole numbers. A prime has only two factors, 1 and itself, so one of the brackets is 1.
+
+    The second bracket is at least $1 + 1 + 1 = 3$, because $x$ and $y$ are at least 1. So it can't be 1. This means that $x - y = 1$, and $x = y + 1$.
+
+    **(b)** Put $x = y + 1$ into the second bracket. The first bracket is 1, so
+    $$p = (y + 1)^2 + (y + 1)y + y^2 = 3y^2 + 3y + 1.$$
+
+    For $p = 271$, $3y^2 + 3y = 270$, so $y^2 + y - 90 = 0$ and $(y - 9)(y + 10) = 0$. Since $y$ is positive, $y = 9$ and $x = 10$. Check: $1000 - 729 = 271$.
+
+    **(c)** From part (b),
+    $$p - 1 = 3y^2 + 3y = 3y(y + 1).$$
+
+    The numbers $y$ and $y + 1$ are next to each other, so one of them is even, and $y(y + 1)$ is even. So $y(y + 1) = 2k$ for some whole number $k$, and
+    $$p = 3 \times 2k + 1 = 6k + 1.$$
+
+    So $p$ is 1 more than a multiple of 6. This works in only one direction. For example, 13 is prime and is 1 more than 12, but it isn't a difference of two cubes.
+  verify: |
+    def answers():
+        s = [(a, b) for a in range(1, 200) for b in range(1, a) if a**3 - b**3 == 271]
+        assert len(s) == 1
+        for a in range(2, 80):
+            for b in range(1, a):
+                if isprime(a**3 - b**3):
+                    assert a == b + 1 and (a**3 - b**3) % 6 == 1
+        return {"b": list(s[0])}

@@ -1940,3 +1940,294 @@
     $$3(q - p) = 2r - 2p, \qquad q - p = \frac{2}{3}(r - p).$$
 
     So the distance from $p$ to $q$ is two thirds of the distance from $p$ to $r$, in the same direction. The local minimum is exactly two thirds of the way from $p$ to $r$.
+
+# Rating: uses both facts from a stationary point with two unknown constants in a product; nearest anchor: a typical exam question (1420).
+- id: meth.differentiation.curve-sketching.how-long-the-medicine-lasts
+  title: "How Long Does the Medicine Last?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1400 }
+  variants:
+    - { p: 4, M: 64, b: 6, a: '2', q: 16, d: 2, w: 32 }
+    - { p: 2, M: 20, b: 3, a: '5', q: 4, d: 1, w: 4 }
+    - { p: 6, M: 54, b: 9, a: '0.5', q: 36, d: 3, w: 108 }
+    - { p: 4, M: 48, b: 6, a: '1.5', q: 16, d: 2, w: 32 }
+  stem: |
+    After a tablet is swallowed, the amount of medicine in the blood is modeled by
+    $$M = at^2(b - t) \text{ milligrams}, \qquad 0 \le t \le b,$$
+    where $t$ is in hours, and $a$ and $b$ are positive constants. The amount is greatest after {{p}} hours, when it is {{M}} mg.
+  parts:
+    - id: a
+      prompt: |
+        How many hours after the tablet is swallowed does the amount return to 0?
+      marks: 3
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        Find $a$. $a =$
+      rating: 1380
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The amount is 0 when $t = 0$ and when $t = b$, so we need $b$.
+
+    Expand: $M = abt^2 - at^3$, so
+    $$\frac{dM}{dt} = 2abt - 3at^2 = at(2b - 3t).$$
+
+    The greatest amount is inside the interval, so the gradient there is 0. Since $a$ and $t$ aren't 0, $2b - 3t = 0$ when $t = {{p}}$. So $b = \dfrac{3 \times {{p}} }{2} = {{b}}$, and the amount returns to 0 after {{b}} hours. The value of $a$ isn't needed.
+
+    **(b)** The height of the greatest point gives the second fact:
+    $$a \times {{p}}^2 \times ({{b}} - {{p}}) = {{M}}, \qquad {{w}}a = {{M}}, \qquad a = {{a}}.$$
+  verify: |
+    def answers(p, M, **rest):
+        t, a, b = symbols("t a b", positive=True)
+        f = a*t**2*(b - t)
+        s = solve([diff(f, t).subs(t, p), f.subs(t, p) - M], [a, b], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][b], "b": s[0][a]}
+
+# Rating: solves for stationary points with a letter as the index, where even and odd values differ; nearest anchor: a typical exam question (1420), plus a little for the letter.
+- id: meth.differentiation.curve-sketching.a-curve-for-every-power
+  title: "A Curve for Every Whole-Number Power"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    For each whole number $n \ge 2$, there is a curve $y = x^n - nx$.
+  parts:
+    - id: a
+      prompt: |
+        Every one of these curves has exactly one stationary point with $x > 0$. Find its $y$-coordinate in terms of $n$. $y =$
+      marks: 2
+      rating: 1440
+      answer: { type: expression, key: '1 - n', vars: { n: { domain: [2, 12] } } }
+    - id: b
+      prompt: |
+        How many stationary points does the curve have when $n = 10$?
+      rating: 1470
+      answer: { type: numeric, key: '1' }
+    - id: c
+      prompt: |
+        How many stationary points does the curve have when $n = 11$?
+      rating: 1470
+      answer: { type: numeric, key: '2' }
+    - id: d
+      prompt: |
+        When $n$ is odd, how much higher is the local maximum than the local minimum? Answer in terms of $n$.
+      marks: 2
+      rating: 1490
+      answer: { type: expression, key: '2n - 2', vars: { n: { domain: [2, 12] } } }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = nx^{n-1} - n = n(x^{n-1} - 1)$. This is 0 when $x^{n-1} = 1$. The only positive solution is $x = 1$, where $y = 1 - n$.
+
+    **(b)** For $n = 10$ the equation is $x^9 = 1$. An odd power of a negative number is negative, so $x = 1$ is the only solution. There is 1 stationary point.
+
+    **(c)** For $n = 11$ the equation is $x^{10} = 1$. Now $x = -1$ works as well, so there are 2 stationary points.
+
+    **(d)** When $n$ is odd, $n - 1$ is even, so the stationary points are at $x = 1$ and $x = -1$. The heights are
+    $$1 - n \qquad \text{and} \qquad (-1)^n - n \times (-1) = -1 + n.$$
+
+    The curve goes down to the left and up to the right. So the point on the left, at $x = -1$, is the local maximum, and the point at $x = 1$ is the local minimum. The difference in height is
+    $$(n - 1) - (1 - n) = 2n - 2.$$
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        X = symbols("X", real=True)
+        f = x**n - n*x
+        assert simplify(diff(f, x).subs(x, 1)) == 0
+        count = lambda m: len(set(real_roots(Poly(diff(X**m - m*X, X), X))))
+        gaps = []
+        for m in (3, 5, 7, 9, 11):
+            g = X**m - m*X
+            z = sorted(set(real_roots(Poly(diff(g, X), X))))
+            gaps.append((m, g.subs(X, z[0]) - g.subs(X, z[1])))
+        return {"a": f.subs(x, 1), "b": count(10), "c": count(11), "d": interpolate(gaps, n)}
+
+# Rating: three short proofs from the meaning of a local maximum, with a counterexample to find; nearest anchor: Specialist proofs near 1620.
+- id: meth.differentiation.curve-sketching.do-two-peaks-make-a-peak
+  title: "Do Two Peaks Make a Peak?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1630
+  responseSkills: { reasoning: 1610, proof: 1630 }
+  stem: |
+    The polynomials $f$ and $g$ both have a local maximum at $x = 2$. This means that for every $x$ close enough to 2, except 2 itself,
+    $$f(x) < f(2) \qquad \text{and} \qquad g(x) < g(2).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(x) + g(x)$ also has a local maximum at $x = 2$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: add, description: "Adds the two inequalities for x close to 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that f(x) + g(x) < f(2) + g(2) for every x close to 2 except 2, which is a local maximum", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Give an example to show that $f(x)g(x)$ doesn't have to have a local maximum at $x = 2$.
+      marks: 2
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two polynomials that both have a local maximum at x = 2 (e.g. f(x) = g(x) = −(x − 2)²)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that their product doesn't have a local maximum there (e.g. the product (x − 2)⁴ has a local minimum)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Now suppose that $f(x) > 0$ and $g(x) > 0$ for every $x$ close enough to 2. Prove that $f(x)g(x)$ has a local maximum at $x = 2$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares f(x)g(x) with f(2)g(2) in a valid way (e.g. through f(2)g(x), or by multiplying inequalities between positive numbers)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Says where the positive values are used, and concludes that f(x)g(x) < f(2)g(2) for every x close to 2 except 2", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take any $x \ne 2$ that is close enough to 2 for both inequalities to be true. Add them:
+    $$f(x) + g(x) < f(2) + g(2).$$
+    So $f(x) + g(x)$ is less than its value at 2 for every other $x$ close to 2. That is a local maximum.
+
+    **(b)** Let $f(x) = g(x) = -(x - 2)^2$. Both have a local maximum at $x = 2$, with height 0. Their product is
+    $$f(x)g(x) = (x - 2)^4,$$
+    which is 0 at $x = 2$ and positive everywhere else. So the product has a local *minimum* there. The values of $f$ and $g$ are negative near 2, and multiplying two negative numbers that are further from 0 gives a larger number.
+
+    **(c)** Take $x \ne 2$ close to 2. Start with $f(x) < f(2)$ and multiply both sides by $g(x)$. This is positive, so the inequality keeps its direction:
+    $$f(x)g(x) < f(2)g(x).$$
+
+    Now multiply $g(x) < g(2)$ by $f(2)$. This is positive too, because $f(2) > f(x) > 0$:
+    $$f(2)g(x) < f(2)g(2).$$
+
+    Together, $f(x)g(x) < f(2)g(2)$. So the product has a local maximum at $x = 2$.
+
+# Rating: sees that turning points are sign changes of the derivative, and counts them from the two ends; nearest anchor: Specialist proofs near 1600.
+- id: meth.differentiation.curve-sketching.odd-number-of-turning-points
+  title: "Why the Number of Turning Points Must Be Odd"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1610
+  responseSkills: { calculation: 1500, reasoning: 1600, proof: 1610 }
+  stem: |
+    $f$ is a polynomial of degree 6 with a positive leading coefficient. A turning point is a local maximum or a local minimum.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $f$ has an odd number of turning points.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: ends, description: "Finds the sign of f′ far to the left (negative) and far to the right (positive), with a reason (e.g. both ends of the graph go up, or f′ has odd degree)", points: 1, dimension: reasoning }
+          - { id: changes, description: "Says that f′ changes sign at every turning point", points: 1, dimension: reasoning }
+          - { id: flat, description: "Says that f′ doesn't change sign anywhere else (e.g. not at a horizontal point of inflection)", points: 1, dimension: reasoning }
+          - { id: parity, description: "Concludes that the number of sign changes from negative to positive must be odd", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        List every possible number of turning points.
+      marks: 2
+      rating: 1560
+      answer: { type: set, key: ['1', '3', '5'] }
+  solution: |
+    **(a)** Both ends of the graph go up, because the degree is even and the leading coefficient is positive. So far to the left the graph is falling, and $f'(x) < 0$. Far to the right it is rising, and $f'(x) > 0$.
+
+    Move along the graph from left to right and watch the sign of $f'(x)$. At a turning point the graph changes from rising to falling, or from falling to rising, so the sign changes. At a horizontal point of inflection the sign is the same on both sides. The sign can't change anywhere else, because $f'(x)$ must pass through 0 to change sign.
+
+    So the number of turning points is the number of times the sign changes. The sign starts as negative. After one change it is positive, after two it is negative again, and so on. It is positive only after an odd number of changes. Since it ends as positive, the number of turning points is odd.
+
+    **(b)** $f'$ has degree 5, so there are at most 5 stationary points. By (a), the number of turning points is 1, 3 or 5.
+
+    All three are possible. For example, $x^6$ has 1 turning point. A polynomial with $f'(x) = x(x^2 - 1)(x^2 + 1)$ has 3, and one with $f'(x) = x(x^2 - 1)(x^2 - 4)$ has 5.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        found = set()
+        # Derivatives of degree 5 with positive leading coefficient, built from real zeros and factors with none
+        for m in (0, 1, 2):
+            k = 5 - 2*m
+            d = expand(prod([x - i for i in range(k)])*(x**2 + 1)**m)
+            f = integrate(d, x)
+            assert degree(f, x) == 6
+            z = sorted(set(real_roots(Poly(diff(f, x), x))))
+            e = Rational(1, 100)
+            found.add(sum(1 for r in z if d.subs(x, r - e)*d.subs(x, r + e) < 0))
+        # An even number of sign changes would give both ends the same sign
+        assert found == {n for n in range(6) if n % 2 == 1}
+        return {"b": sorted(found)}
+
+# Rating: finds the common factor of the derivative that decides the kind of both points, and rules out every other cubic; nearest anchor: Specialist questions near 1640.
+- id: meth.differentiation.curve-sketching.same-turning-points-different-curve
+  title: "The Same Turning Points on a Different Curve"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, proof: 1600 }
+  stem: |
+    The cubic $y = x^3 - 3x^2 + 4$ has a local maximum at $(0, 4)$ and a local minimum at $(2, 0)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that no other cubic has stationary points at $(0, 4)$ and $(2, 0)$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes down what the two stationary points say about a general cubic (e.g. its derivative is kx(x − 2), or four equations for its four coefficients)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Uses the points to find every constant", points: 1, dimension: calculation }
+          - { id: only, description: "Concludes that the constants have only one possible set of values, which gives y = x³ − 3x² + 4", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For each number $c$, let
+        $$g(x) = x^3 - 3x^2 + 4 + cx^2(x - 2)^2.$$
+        Prove that the graph of $g$ has stationary points at $(0, 4)$ and $(2, 0)$, whatever the value of $c$ is.
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: points, description: "Shows that the graph of g passes through both points for every c", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Shows that g′(0) = 0 and g′(2) = 0 for every c", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        For which values of $c$ is $(0, 4)$ a local maximum and $(2, 0)$ a local minimum of $g$?
+      marks: 4
+      rating: 1710
+      answer: { type: interval, variable: c, key: '(-\frac{3}{4}, \frac{3}{4})' }
+  solution: |
+    **(a)** The derivative of a cubic is a quadratic. Here its zeros are 0 and 2, so it is $kx(x - 2) = kx^2 - 2kx$ for some $k \ne 0$. The cubic is therefore
+    $$y = \frac{k}{3}x^3 - kx^2 + d$$
+    for some constant $d$. It passes through $(0, 4)$, so $d = 4$. It passes through $(2, 0)$, so
+    $$\frac{8k}{3} - 4k + 4 = 0, \qquad -\frac{4k}{3} = -4, \qquad k = 3.$$
+    There is only one possible value of each constant, and they give $y = x^3 - 3x^2 + 4$. So no other cubic works.
+
+    **(b)** The extra term $cx^2(x - 2)^2$ is 0 at $x = 0$ and at $x = 2$, so the graph still passes through both points.
+
+    Expand the extra term: $c(x^4 - 4x^3 + 4x^2)$. Its derivative is
+    $$c(4x^3 - 12x^2 + 8x) = 4cx(x^2 - 3x + 2) = 4cx(x - 1)(x - 2).$$
+    This is 0 at $x = 0$ and at $x = 2$ as well. So $g'(0) = 0$ and $g'(2) = 0$ for every $c$.
+
+    **(c)** The derivative of the cubic is $3x^2 - 6x = 3x(x - 2)$. Add the two parts and take out the common factor:
+    $$g'(x) = 3x(x - 2) + 4cx(x - 1)(x - 2) = x(x - 2)\left(3 + 4c(x - 1)\right).$$
+
+    Look at the last bracket near each point.
+
+    - Near $x = 0$ it is close to $3 - 4c$. The factor $x(x - 2)$ changes from positive to negative at 0. So there is a local maximum when $3 - 4c > 0$ and a local minimum when $3 - 4c < 0$.
+    - Near $x = 2$ it is close to $3 + 4c$. The factor $x(x - 2)$ changes from negative to positive at 2. So there is a local minimum when $3 + 4c > 0$ and a local maximum when $3 + 4c < 0$.
+
+    We need $3 - 4c > 0$ and $3 + 4c > 0$, so $-\dfrac{3}{4} < c < \dfrac{3}{4}$.
+
+    Check the two ends. If $c = \dfrac{3}{4}$, then $g'(x) = 3x^2(x - 2)$, which doesn't change sign at 0. If $c = -\dfrac{3}{4}$, then $g'(x) = -3x(x - 2)^2$, which doesn't change sign at 2. So neither end is included. Each of the other values of $c$, except 0, gives a different quartic with the same two turning points.
+  verify: |
+    def answers():
+        x, c = symbols("x c", real=True)
+        g = x**3 - 3*x**2 + 4 + c*x**2*(x - 2)**2
+        d = factor(diff(g, x))
+        assert d.subs(x, 0) == 0 and d.subs(x, 2) == 0
+        assert g.subs(x, 0) == 4 and g.subs(x, 2) == 0
+        def ok(v):
+            h = d.subs(c, v)
+            e = Rational(1, 1000)
+            s = [h.subs(x, t) for t in (-e, e, 2 - e, 2 + e)]
+            return s[0] > 0 and s[1] < 0 and s[2] < 0 and s[3] > 0
+        good = [v for v in [Rational(j, 20) for j in range(-40, 41)] if ok(v)]
+        edges = sorted(solve(cancel(d/(x*(x - 2))).subs(x, t), c)[0] for t in (0, 2))
+        assert good == [v for v in [Rational(j, 20) for j in range(-40, 41)] if edges[0] < v < edges[1]]
+        return {"c": Interval.open(edges[0], edges[1])}

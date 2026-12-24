@@ -1272,3 +1272,263 @@
         ds = [f(Rational(j, 7)) - 2*Rational(j, 7) for j in range(-100, 100)]
         assert all(-6 < d <= Rational(1, 4) for d in ds)
         return {"a": f(20)}
+
+# Rating: turns two changes of unit into a horizontal dilation, a vertical dilation and a translation; nearest anchor: a typical exam question (1420).
+- id: meth.functions.transformations.one-day-in-other-units
+  title: "One Day of Temperatures in Other Units"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1440
+  responseSkills: { calculation: 1400, reading: 1430, reasoning: 1430 }
+  variants:
+    - { l: 10, h: 25, t: 15, L: '50', H: '77', m: 900 }
+    - { l: 5, h: 20, t: 14, L: '41', H: '68', m: 840 }
+    - { l: -5, h: 10, t: 13, L: '23', H: '50', m: 780 }
+    - { l: 15, h: 35, t: 16, L: '59', H: '95', m: 960 }
+  stem: |
+    The graph of $y = f(t)$ shows the temperature in °C, $t$ hours after midnight, for one day. Its range is ${{l}} \le y \le {{h}}$, and its only highest point is at $t = {{t}}$. A temperature of $C$ °C is $1.8C + 32$ in degrees Fahrenheit.
+
+    The same temperatures are drawn again as $y = g(x)$, in degrees Fahrenheit, $x$ *minutes* after midnight.
+  parts:
+    - id: a
+      prompt: |
+        Which rule is correct?
+      rating: 1440
+      options:
+        - { id: a, text: '$g(x) = 1.8f(60x) + 32$' }
+        - { id: b, text: '$g(x) = 1.8f\left(\dfrac{x}{60}\right) + 32$' }
+        - { id: c, text: '$g(x) = 1.8\left(f\left(\dfrac{x}{60}\right) + 32\right)$' }
+        - { id: d, text: '$g(x) = 60f(1.8x) + 32$' }
+      answer: { type: mcq, key: b }
+    - id: b
+      prompt: |
+        Find the coordinates of the highest point of the new graph.
+      marks: 2
+      rating: 1410
+      answer: { type: features, features: [{ id: p, label: 'Highest point', element: point, key: ['({{m}}, {{H}})'] }] }
+    - id: c
+      prompt: |
+        Find the range of $g$.
+      rating: 1390
+      answer: { type: interval, variable: y, key: '[{{L}}, {{H}}]' }
+  solution: |
+    **(a)** $x$ minutes is $\dfrac{x}{60}$ hours, so the temperature at that time is $f\left(\dfrac{x}{60}\right)$ in °C. To change it to degrees Fahrenheit, multiply by 1.8 and *then* add 32:
+    $$g(x) = 1.8f\left(\frac{x}{60}\right) + 32.$$
+
+    As transformations, this is a horizontal dilation by a factor of 60, a vertical dilation by a factor of 1.8, and a translation of 32 units up.
+
+    **(b)** The highest point of the first graph is $({{t}}, {{h}})$. Its $x$-coordinate becomes $60 \times {{t}} = {{m}}$, and its height becomes $1.8 \times {{h}} + 32 = {{H}}$. The new point is $({{m}}, {{H}})$.
+
+    **(c)** The least value becomes $1.8 \times ({{l}}) + 32 = {{L}}$, so the range is ${{L}} \le y \le {{H}}$.
+  verify: |
+    def answers(l, h, t, **rest):
+        x = symbols("x")
+        # A sample day with this range and highest point
+        f = lambda s: h - Rational(h - l, t**2)*(s - t)**2
+        F = lambda c: Rational(9, 5)*c + 32
+        g = F(f(x/60))
+        rules = {"a": F(f(60*x)), "b": F(f(x/60)), "c": Rational(9, 5)*(f(x/60) + 32), "d": 60*f(Rational(9, 5)*x) + 32}
+        ok = [k for k, r in rules.items() if expand(r - g) == 0]
+        assert len(ok) == 1
+        top = solve(diff(g, x), x)[0]
+        return {"a": ok[0], "b": [Tuple(top, g.subs(x, top))], "c": Interval(g.subs(x, 0), g.subs(x, top))}
+
+# Rating: chooses the best translation, then a dilation, from the range alone; nearest anchor: a typical exam question near 1450.
+- id: meth.functions.transformations.as-close-to-the-axis-as-possible
+  title: "As Close to the Axis as Possible"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical translations"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { l: -3, h: 11, a: -4, D: 7, c: '\frac{1}{7}', w: 14, m: 4, S: '-3 - 4 = -7', T: '11 - 4 = 7' }
+    - { l: 2, h: 12, a: -7, D: 5, c: '\frac{1}{5}', w: 10, m: 7, S: '2 - 7 = -5', T: '12 - 7 = 5' }
+    - { l: -9, h: 1, a: 4, D: 5, c: '\frac{1}{5}', w: 10, m: -4, S: '-9 + 4 = -5', T: '1 + 4 = 5' }
+    - { l: -10, h: 6, a: 2, D: 8, c: '\frac{1}{8}', w: 16, m: -2, S: '-10 + 2 = -8', T: '6 + 2 = 8' }
+  stem: |
+    The range of $y = f(x)$ is ${{l}} \le y \le {{h}}$. The graph is moved $a$ units up (or down, if $a$ is negative).
+  parts:
+    - id: a
+      prompt: |
+        For the new graph, look at the greatest distance of any of its points from the $x$-axis. Find the value of $a$ that makes this greatest distance as small as possible.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find this greatest distance for your value of $a$.
+      rating: 1390
+      answer: { type: numeric, key: '{{D}}' }
+    - id: c
+      prompt: |
+        With your value of $a$, the graph of $y = c\left(f(x) + a\right)$ has the range $-1 \le y \le 1$, where $c > 0$. Find $c$.
+      rating: 1410
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The point furthest from the $x$-axis is always at the top or the bottom of the graph. These two heights are ${{h}} - ({{l}}) = {{w}}$ apart, whatever $a$ is. So at least one of them is {{D}} or more from the axis. The best we can do is to make both distances equal, with the middle of the range on the axis.
+
+    The middle of the range is $\dfrac{ {{l}} + {{h}} }{2} = {{m}}$, so $a = {{a}}$.
+
+    **(b)** The new range goes from ${{S}}$ to ${{T}}$. The greatest distance is {{D}}.
+
+    **(c)** A vertical dilation by a factor of $c$ changes the range to $-{{D}}c \le y \le {{D}}c$. This is $-1 \le y \le 1$ when ${{D}}c = 1$, so $c = {{c}}$.
+  verify: |
+    def answers(l, h, **rest):
+        far = lambda a: max(abs(l + a), abs(h + a))
+        best = min([Rational(j, 4) for j in range(-80, 81)], key=far)
+        return {"a": best, "b": far(best), "c": 1/far(best)}
+
+# Rating: sees that symmetry forces two graphs to meet when no rule is known; nearest anchor: Specialist questions near 1560.
+- id: meth.functions.transformations.where-they-must-meet
+  title: "Two Graphs That Must Meet"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal dilations"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580 }
+  variants:
+    - { s: 6, k: 3, h: 4, d: 12, n: 4, x: 3, y: 8, e: 16 }
+    - { s: 3, k: 2, h: 10, d: 6, n: 3, x: 2, y: 8, e: 16 }
+    - { s: 10, k: 4, h: 6, d: 20, n: 5, x: 4, y: 13, e: 26 }
+    - { s: 4, k: 3, h: 2, d: 8, n: 4, x: 2, y: 5, e: 10 }
+  stem: |
+    A function $f$ is defined for every real number, and its graph is symmetrical about the line $x = {{s}}$. Nothing else is known about $f$. Even so, some pairs of graphs must meet at certain values of $x$, whatever the rule for $f$ is.
+  parts:
+    - id: a
+      prompt: |
+        The graphs of $y = f(x)$ and $y = f({{k}}x)$ must meet at $x = 0$. At which other value of $x$ must they meet?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        The graph of $y = f(x)$ is moved {{h}} units to the right. At which value of $x$ must the new graph meet the graph of $y = f(x)$?
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    The symmetry is the only thing we know: two inputs give the same output if they are the same distance from {{s}} on opposite sides. That means that their average is {{s}}, so they add to {{d}}.
+
+    **(a)** The graphs meet where $f(x) = f({{k}}x)$. This must be true if the two inputs are equal, which gives $x = 0$, or if they add to {{d}}:
+    $$x + {{k}}x = {{d}}, \qquad {{n}}x = {{d}}, \qquad x = {{x}}.$$
+
+    **(b)** The new graph is $y = f(x - {{h}})$. The inputs $x$ and $x - {{h}}$ are never equal, so they must add to {{d}}:
+    $$x + x - {{h}} = {{d}}, \qquad 2x = {{e}}, \qquad x = {{y}}.$$
+
+    The graphs may meet at other points as well, but that depends on $f$.
+  verify: |
+    def answers(s, k, h, **rest):
+        x = symbols("x", real=True)
+        # Points shared for two very different symmetrical functions
+        fs = [lambda v: (v - s)**2, lambda v: (v - s)**4 - 7*(v - s)**2]
+        meet = lambda g: set.intersection(*[set(r for r in solve(expand(f(x) - f(g)), x) if r.is_real) for f in fs])
+        A = meet(k*x) - {0}
+        B = meet(x - h)
+        assert len(A) == len(B) == 1
+        return {"a": A.pop(), "b": B.pop()}
+
+# Rating: sets up "ends where it started" for each coordinate, then proves it in general; nearest anchor: a Tier 4 proof near 1560.
+- id: meth.functions.transformations.point-that-does-not-move
+  title: "The One Point That Ends Where It Started"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1560 }
+  stem: |
+    Several transformations are applied to every point of the plane, one after the other.
+  parts:
+    - id: a
+      prompt: |
+        First, a horizontal dilation by a factor of 3 and a vertical dilation by a factor of 2. Then a translation of 8 units to the left and 5 units up. Which point ends exactly where it started?
+      marks: 2
+      rating: 1510
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['(4, -5)'] }] }
+    - id: b
+      prompt: |
+        Now the horizontal dilation has a factor of $c$, the vertical dilation has a factor of $d$, and the translation is $p$ units to the right and $q$ units up. Prove that if $c \ne 1$ and $d \ne 1$, exactly one point ends where it started.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: image, description: "Writes where the point (x, y) ends up, as (cx + p, dy + q)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves cx + p = x and dy + q = y", points: 1, dimension: calculation }
+          - { id: one, description: "Explains why each equation has exactly one solution, using c ≠ 1 and d ≠ 1", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The transformations in part (a) are changed so that the horizontal dilation has a factor of 1. Everything else is the same. How many points end where they started?
+      rating: 1480
+      answer: { type: numeric, key: '0' }
+  solution: |
+    **(a)** The point $(x, y)$ goes to $(3x, 2y)$, and then to $(3x - 8, 2y + 5)$. It ends where it started if
+    $$3x - 8 = x, \qquad 2y + 5 = y.$$
+    So $x = 4$ and $y = -5$. The point is $(4, -5)$.
+
+    **(b)** The point $(x, y)$ goes to $(cx + p, dy + q)$. It ends where it started exactly when
+    $$cx + p = x \quad \text{and} \quad dy + q = y, \qquad \text{so} \qquad (1 - c)x = p \quad \text{and} \quad (1 - d)y = q.$$
+
+    Since $c \ne 1$ and $d \ne 1$, we can divide by $1 - c$ and by $1 - d$:
+    $$x = \frac{p}{1 - c}, \qquad y = \frac{q}{1 - d}.$$
+
+    Each equation has exactly one solution, so exactly one point ends where it started.
+
+    **(c)** With a factor of 1, the $x$-coordinate goes from $x$ to $x - 8$. This is never equal to $x$: every point moves 8 units to the left. So no point ends where it started.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        s = solve([3*x - 8 - x, 2*y + 5 - y], [x, y], dict=True)
+        assert len(s) == 1
+        return {"a": [Tuple(s[0][x], s[0][y])], "c": len(solve([x - 8 - x, 2*y + 5 - y], [x, y], dict=True))}
+
+# Rating: two factors chosen together so that two coefficients become 1, with cases by sign; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.transformations.three-kinds-of-cubic
+  title: "Only Three Kinds of Cubic"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1740
+  responseSkills: { calculation: 1660, reasoning: 1730, proof: 1740 }
+  stem: |
+    Any cubic graph can be moved by a translation so that its equation is $y = ax^3 + kx$, where $a \ne 0$. (You don't need to prove this.) This question is about what dilations can do to it. For a function $f$ and numbers $c$ and $d$ that aren't 0, the graph of $y = cf(dx)$ is made from the graph of $y = f(x)$ by a vertical and a horizontal dilation. Negative values of $c$ and $d$ also reflect the graph.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = 2x^3 - 18x$. Find positive numbers $c$ and $d$ for which $cf(dx) = x^3 - x$. Give $c$ and $d$, in that order.
+      marks: 3
+      rating: 1570
+      answer: { type: list, key: ['\frac{1}{54}', '3'] }
+    - id: b
+      prompt: |
+        Prove that every graph $y = ax^3 + kx$ with $a \ne 0$ can be changed by these dilations into one of
+        $$y = x^3, \qquad y = x^3 + x, \qquad y = x^3 - x.$$
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: compare, description: "Writes cf(dx) for f(x) = ax³ + kx and finds what the coefficients of x³ and x must be", points: 1, dimension: calculation }
+          - { id: zero, description: "Deals with k = 0 (e.g. d = 1 and c = 1/a)", points: 1, dimension: reasoning }
+          - { id: choose, description: "For k ≠ 0, finds values of c and d that make the coefficients 1 and 1, or 1 and −1 (e.g. d² = |k/a| and c = 1/(ad³))", points: 1, dimension: reasoning }
+          - { id: signs, description: "Explains which graph is reached for each sign of k/a, so that every case is covered", points: 1, dimension: proof }
+  solution: |
+    **(a)** $cf(dx) = c\left(2d^3x^3 - 18dx\right)$. This must be $x^3 - x$, so
+    $$2cd^3 = 1, \qquad 18cd = 1.$$
+    Divide the first by the second: $\dfrac{d^2}{9} = 1$, so $d = 3$, since $d > 0$. Then $c = \dfrac{1}{18 \times 3} = \dfrac{1}{54}$.
+
+    **(b)** For $f(x) = ax^3 + kx$,
+    $$cf(dx) = acd^3x^3 + kcdx.$$
+
+    **If $k = 0$**, take $d = 1$ and $c = \dfrac{1}{a}$. The result is $x^3$.
+
+    **If $k \ne 0$**, choose $c = \dfrac{1}{ad^3}$, so that the coefficient of $x^3$ is 1. Then the coefficient of $x$ is
+    $$kcd = \frac{kd}{ad^3} = \frac{k}{a} \times \frac{1}{d^2}.$$
+    We can still choose $d$, and we want this to be 1 or $-1$. Its sign is the sign of $\dfrac{k}{a}$, because $d^2 > 0$.
+
+    - If $\dfrac{k}{a} > 0$, take $d = \sqrt{\dfrac{k}{a} }$. Then $d^2 = \dfrac{k}{a}$, the coefficient is 1, and the result is $x^3 + x$.
+    - If $\dfrac{k}{a} < 0$, take $d = \sqrt{-\dfrac{k}{a} }$. Then $d^2 = -\dfrac{k}{a}$, the coefficient is $-1$, and the result is $x^3 - x$.
+
+    These are all the cases, so every graph $y = ax^3 + kx$ can be changed into one of the three. The numbers $a$ and $k$ don't matter, only whether $\dfrac{k}{a}$ is zero, positive or negative.
+  verify: |
+    def answers():
+        x = symbols("x")
+        c, d = symbols("c d", positive=True)
+        f = lambda t: 2*t**3 - 18*t
+        s = solve(Poly(expand(c*f(d*x) - x**3 + x), x).coeffs(), [c, d], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][c], s[0][d]]}
