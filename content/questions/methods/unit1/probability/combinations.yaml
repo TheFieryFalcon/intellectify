@@ -724,3 +724,251 @@
         best = max(range(T + c - k, 1200), key=P)
         assert sum(1 for n in range(T + c - k, 1200) if P(n) == P(best)) == 1
         return {"a": P(L), "b": best}
+
+# Rating: lists the ways to split the places among three groups, then finds why a tempting count is too large; nearest anchor: Specialist questions near 1510.
+- id: meth.probability.combinations.one-from-each-year-first
+  title: "At Least One From Each Year"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1530
+  words: { who: person }
+  responseSkills: { calculation: 1470, reasoning: 1530, proof: 1510 }
+  variants:
+    - { a: 3, b: 4, c: 5, r: 9, w: 540, x: 60, y: 90, z: 120, k: 270 }
+    - { a: 4, b: 4, c: 3, r: 8, w: 384, x: 72, y: 72, z: 48, k: 192 }
+    - { a: 5, b: 3, c: 4, r: 9, w: 540, x: 120, y: 60, z: 90, k: 270 }
+    - { a: 2, b: 5, c: 6, r: 10, w: 600, x: 30, y: 120, z: 150, k: 300 }
+  stem: |
+    A school play needs 4 students to build the set. The volunteers are {{a}} from Year 10, {{b}} from Year 11 and {{c}} from Year 12. The group of 4 must have at least one student from each year.
+  parts:
+    - id: a
+      prompt: |
+        How many different groups are possible?
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        {{who}} counts like this: "First choose one student from each year. Then choose the fourth from the {{r}} students who are left. That gives ${{a}} \times {{b}} \times {{c}} \times {{r}} = {{w}}$ groups." Explain the mistake, and prove that this counts every group exactly the same number of times.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: order, description: "Says that the method can reach the same group in more than one way", points: 1, dimension: reasoning }
+          - { id: two, description: "Uses the fact that every group has exactly two students from one of the years", points: 1, dimension: reasoning }
+          - { id: twice, description: "Concludes that every group is counted exactly twice, because either of these two can be the one chosen last", points: 1, dimension: proof }
+  solution: |
+    **(a)** There are 4 places and 3 years, and every year gets at least one. So exactly one year has two students, and the others have one each.
+
+    | Year with two | Number of groups |
+    |---|---|
+    | 10 | $\dbinom{ {{a}} }{2} \times {{b}} \times {{c}} = {{x}}$ |
+    | 11 | ${{a}} \times \dbinom{ {{b}} }{2} \times {{c}} = {{y}}$ |
+    | 12 | ${{a}} \times {{b}} \times \dbinom{ {{c}} }{2} = {{z}}$ |
+
+    Altogether there are ${{x}} + {{y}} + {{z}} = {{k}}$ groups.
+
+    **(b)** In a group, order doesn't matter. But this method treats the first student chosen from a year differently from the student who is chosen last.
+
+    Every group has exactly two students, $A$ and $B$, from the same year. The method can choose $A$ for that year and $B$ last, or $B$ for that year and $A$ last. The other two students are the only ones from their years, so they must be chosen first. So every group is counted exactly twice, and the right number is ${{w}} \div 2 = {{k}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        from itertools import combinations
+        people = [(y, i) for y, n in ((10, a), (11, b), (12, c)) for i in range(n)]
+        return {"a": sum(1 for g in combinations(people, 4) if len({p[0] for p in g}) == 3)}
+
+# Rating: counts triangles by which line has two corners, then matches crossings to pairs of pairs; nearest anchor: Specialist questions near 1560.
+- id: meth.probability.combinations.points-on-two-parallel-lines
+  title: "Points on Two Parallel Lines"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { m: 4, n: 5, t: 9, p: 30, q: 40, k: 70, T: 84, v: '\frac{5}{6}', f: 6, g: 10, x: 60 }
+    - { m: 3, n: 6, t: 9, p: 18, q: 45, k: 63, T: 84, v: '\frac{3}{4}', f: 3, g: 15, x: 45 }
+    - { m: 5, n: 6, t: 11, p: 60, q: 75, k: 135, T: 165, v: '\frac{9}{11}', f: 10, g: 15, x: 150 }
+    - { m: 4, n: 6, t: 10, p: 36, q: 60, k: 96, T: 120, v: '\frac{4}{5}', f: 6, g: 15, x: 90 }
+  stem: |
+    There are {{m}} points on a line, and {{n}} points on another line that is parallel to it.
+  parts:
+    - id: a
+      prompt: |
+        How many triangles have all their corners at these points?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Three of the {{t}} points are chosen at random. Find the exact probability that they are the corners of a triangle.
+      rating: 1460
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        Every point on the first line is joined to every point on the second by a straight line segment. The points are spaced so that no three of these segments cross at the same place. How many crossing points are there between the two lines?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    **(a)** Three points on the same line don't make a triangle. So two corners are on one line and one is on the other:
+    $$\binom{ {{m}} }{2} \times {{n}} + {{m}} \times \binom{ {{n}} }{2} = {{p}} + {{q}} = {{k}}.$$
+
+    **(b)** There are $\dbinom{ {{t}} }{3} = {{T}}$ equally likely groups of three points. The probability is $\dfrac{ {{k}} }{ {{T}} } = {{v}}$.
+
+    **(c)** Two segments that cross between the lines have four different ends, two on each line. Now go the other way. Choose any two points on the first line and any two on the second. They are the corners of a shape with four sides. Of the segments that join them across, exactly one pair crosses: the two diagonals. So each choice of two points and two points gives exactly one crossing, and every crossing comes from exactly one choice:
+    $$\binom{ {{m}} }{2} \times \binom{ {{n}} }{2} = {{f}} \times {{g}} = {{x}}.$$
+  verify: |
+    def answers(m, n, **rest):
+        from itertools import combinations
+        top, low = [(i, 1) for i in range(m)], [(i, 0) for i in range(n)]
+        area = lambda a, b, c: (b[0] - a[0])*(c[1] - a[1]) - (c[0] - a[0])*(b[1] - a[1])
+        groups = list(combinations(top + low, 3))
+        good = sum(1 for g in groups if area(*g) != 0)
+        joins = [(i, j) for i in range(m) for j in range(n)]
+        cross = sum(1 for (i, j), (p, q) in combinations(joins, 2) if (i - p)*(j - q) < 0)
+        return {"a": good, "b": Rational(good, len(groups)), "c": cross}
+
+# Rating: counts groups of every size by deciding each person, then pairs each group with the people left out; nearest anchor: Specialist questions near 1590.
+- id: meth.probability.combinations.groups-of-every-size
+  title: "Groups of Every Size at Once"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1600
+  words: { p1: person, p2: person }
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1600 }
+  variants:
+    - { n: 6, T: 64, m: 4, A: 16 }
+    - { n: 8, T: 256, m: 6, A: 64 }
+    - { n: 10, T: 1024, m: 8, A: 256 }
+    - { n: 7, T: 128, m: 5, A: 32 }
+  stem: |
+    {{p1}} has {{n}} friends, and may invite any of them to dinner. {{p1}} may invite all of them, some of them or nobody. {{p2}} is one of the friends, and so is Dana.
+  parts:
+    - id: a
+      prompt: |
+        How many different groups of friends could {{p1}} invite? Count the group with nobody in it.
+      rating: 1410
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        How many of these groups include {{p2}} but not Dana?
+      rating: 1450
+      answer: { type: numeric, key: '{{A}}' }
+    - id: c
+      prompt: |
+        Now there are $n$ friends. Prove that the average size of all the possible groups is $\dfrac{n}{2}$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to compare or count the sizes (e.g. pairs each group with the group of friends who are left out, or counts the groups that include each friend)", points: 1, dimension: reasoning }
+          - { id: use, description: "Uses it correctly (e.g. the two sizes in each pair add to n, or each friend is in half of the groups)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the average is n/2, with every group used the same number of times", points: 1, dimension: proof }
+  solution: |
+    **(a)** Go through the friends one at a time. Each one is either invited or not, which is 2 choices, whatever was decided about the others. So there are $2^{ {{n}} } = {{T}}$ groups.
+
+    **(b)** {{p2}} must be in and Dana must be out, so there is nothing to decide for them. Each of the other {{m}} friends is in or out, which gives $2^{ {{m}} } = {{A}}$ groups.
+
+    **(c)** For every possible group, look at the friends who are *left out*. They are also a possible group, so match the two. If one group has $r$ friends, the other has $n - r$, so the two sizes add to $n$ and their average is $\dfrac{n}{2}$.
+
+    When $n \ge 1$, no group is matched with itself, so this splits all the groups into pairs. The average size in every pair is $\dfrac{n}{2}$. So the average size of all the groups is $\dfrac{n}{2}$ as well.
+  verify: |
+    def answers(n, **rest):
+        groups = range(2**n)
+        assert sum(bin(g).count("1") for g in groups) == n*2**n/Integer(2)
+        return {"a": len(groups), "b": sum(1 for g in groups if g & 1 and not g & 2)}
+
+# Rating: one idea, putting the chosen days into the gaps between the others; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.combinations.no-two-days-in-a-row
+  title: "Training Days With Rest in Between"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1700
+  words: { who: person }
+  responseSkills: { calculation: 1650, reasoning: 1700 }
+  variants:
+    - { n: 14, k: 5, r: 9, g: 10, v: 252, t: 2002, p: '\frac{18}{143}' }
+    - { n: 12, k: 4, r: 8, g: 9, v: 126, t: 495, p: '\frac{14}{55}' }
+    - { n: 10, k: 4, r: 6, g: 7, v: 35, t: 210, p: '\frac{1}{6}' }
+    - { n: 15, k: 4, r: 11, g: 12, v: 495, t: 1365, p: '\frac{33}{91}' }
+  stem: |
+    {{who}} will train on {{k}} of the next {{n}} days, but never on two days in a row.
+  parts:
+    - id: a
+      prompt: |
+        In how many ways can {{who}} choose the training days?
+      marks: 4
+      rating: 1700
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Instead, {{who}} chooses {{k}} of the {{n}} days completely at random. Find the exact probability that no two of them are in a row.
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+  solution: |
+    **(a)** There are ${{n}} - {{k}} = {{r}}$ rest days. Write them in a line first, with a gap before, between and after them:
+    $$\_\;R\;\_\;R\;\_\;\cdots\;\_\;R\;\_$$
+
+    There are {{g}} gaps. Two training days are never in a row, so each gap holds at most one training day. So choose {{k}} of the {{g}} gaps, and put one training day in each. Every such choice gives a different plan, and every allowed plan comes from one choice. The number of ways is
+    $$\binom{ {{g}} }{ {{k}} } = {{v}}.$$
+
+    **(b)** There are $\dbinom{ {{n}} }{ {{k}} } = {{t}}$ equally likely choices of {{k}} days, and {{v}} of them have no two days in a row. The probability is $\dfrac{ {{v}} }{ {{t}} } = {{p}}$.
+  verify: |
+    def answers(n, k, **rest):
+        from itertools import combinations
+        days = list(combinations(range(n), k))
+        good = sum(1 for d in days if all(b - a > 1 for a, b in zip(d, d[1:])))
+        return {"a": good, "b": Rational(good, len(days))}
+
+# Rating: counts the places left after fixing one person, then three people; nearest anchor: Specialist questions near 1470.
+- id: meth.probability.combinations.friends-on-the-same-team
+  title: "Will Friends Be on the Same Team?"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1490
+  words: { p1: person, p2: person, p3: person }
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { N: 10, m: 5, T: 252, a: 3, b: 8, x: 56, k: '\frac{4}{9}', c: 2, d: 7, y: 21, l: '\frac{1}{6}', e: 4, o: 9 }
+    - { N: 12, m: 6, T: 924, a: 4, b: 10, x: 210, k: '\frac{5}{11}', c: 3, d: 9, y: 84, l: '\frac{2}{11}', e: 5, o: 11 }
+    - { N: 8, m: 4, T: 70, a: 2, b: 6, x: 15, k: '\frac{3}{7}', c: 1, d: 5, y: 5, l: '\frac{1}{7}', e: 3, o: 7 }
+    - { N: 14, m: 7, T: 3432, a: 5, b: 12, x: 792, k: '\frac{6}{13}', c: 4, d: 11, y: 330, l: '\frac{5}{26}', e: 6, o: 13 }
+  stem: |
+    {{N}} players are split at random into a red team and a blue team, with {{m}} players in each. Three of the players, {{p1}}, {{p2}} and {{p3}}, are friends. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that {{p1}} and {{p2}} are on the same team.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that all three friends are on the same team.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+    - id: c
+      prompt: |
+        {{p3}} says, "There are two teams, so the probability in part (a) must be $\frac{1}{2}$." Explain why it is less than this.
+      marks: 1
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: places, description: "Explains that once one friend is on a team, that team has fewer places left than the other (or fewer teammates than opponents remain)", points: 1, dimension: reasoning }
+  solution: |
+    The red team is a group of {{m}} chosen from {{N}}, and all $\dbinom{ {{N}} }{ {{m}} } = {{T}}$ groups are equally likely.
+
+    **(a)** If both friends are on the red team, the other {{a}} red players come from the other {{b}} people. This gives $\dbinom{ {{b}} }{ {{a}} } = {{x}}$ groups. If both are on the blue team, there are {{x}} groups as well. The probability is
+    $$\frac{2 \times {{x}} }{ {{T}} } = {{k}}.$$
+
+    **(b)** In the same way, if all three are red, the other {{c}} red players come from the other {{d}} people, in $\dbinom{ {{d}} }{ {{c}} } = {{y}}$ ways. The probability is
+    $$\frac{2 \times {{y}} }{ {{T}} } = {{l}}.$$
+
+    **(c)** Once {{p1}} is on a team, that team has only {{e}} places left, but the other team still has {{m}}. {{p2}} is equally likely to get any of these {{o}} places. So {{p2}} is less likely to be on the same team than on the other one, and the probability is $\dfrac{ {{e}} }{ {{o}} }$.
+  verify: |
+    def answers(N, m, **rest):
+        from itertools import combinations
+        teams = [set(t) for t in combinations(range(N), m)]
+        same = lambda k: sum(1 for t in teams if len(t & set(range(k))) in (0, k))
+        return {"a": Rational(same(2), len(teams)), "b": Rational(same(3), len(teams))}

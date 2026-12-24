@@ -698,3 +698,260 @@
     The first term is $2 \times 50 \times 100^{49} = 100 \times 100^{49} = 100^{50}$. All the terms after it are positive. So
     $$101^{50} - 99^{50} > 100^{50},$$
     which means that $101^{50} > 100^{50} + 99^{50}$. The single power is larger.
+
+# Rating: collects one power from two sources and solves for a constant; nearest anchor: Specialist questions near 1470.
+- id: meth.probability.binomial-expansion.making-a-term-disappear
+  title: "Choosing a Bracket to Make a Term Disappear"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { a: 2, n: 5, p: 10, q: 40, r: 80, k: -4, c: -80 }
+    - { a: 3, n: 5, p: 15, q: 90, r: 270, k: -6, c: -270 }
+    - { a: 2, n: 7, p: 14, q: 84, r: 280, k: -6, c: -224 }
+    - { a: 4, n: 3, p: 12, q: 48, r: 64, k: -4, c: -128 }
+  stem: |
+    When $(1 + kx)(1 + {{a}}x)^{ {{n}} }$ is expanded and simplified, there is no term in $x^2$. Here $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find $k$. $k =$
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find the coefficient of $x^3$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The first terms of the second bracket's expansion are
+    $$(1 + {{a}}x)^{ {{n}} } = 1 + {{p}}x + {{q}}x^2 + {{r}}x^3 + \cdots$$
+
+    Multiplying by $1 + kx$ adds $k$ times each term, with its power raised by 1.
+
+    **(a)** There are two sources of $x^2$: $1 \times {{q}}x^2$ and $kx \times {{p}}x$. So the coefficient of $x^2$ is ${{q}} + {{p}}k$. This is 0 when $k = {{k}}$.
+
+    **(b)** In the same way, the coefficient of $x^3$ is
+    $${{r}} + {{q}}k = {{r}} + {{q}} \times ({{k}}) = {{c}}.$$
+  verify: |
+    def answers(a, n, **rest):
+        x, k = symbols("x k")
+        f = Poly(expand((1 + k*x)*(1 + a*x)**n), x)
+        r = solve(f.coeff_monomial(x**2), k)
+        assert len(r) == 1
+        return {"a": r[0], "b": f.coeff_monomial(x**3).subs(k, r[0])}
+
+# Rating: writes a power as (1 + m)ⁿ so that every later term has a factor m²; nearest anchor: Specialist questions near 1620.
+- id: meth.probability.binomial-expansion.remainder-of-a-huge-power
+  title: "The Remainder of a Huge Power"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, proof: 1620 }
+  variants:
+    - { m: 7, b: 8, s: 49, N: 50, v: 351, q: 7, r: 8 }
+    - { m: 9, b: 10, s: 81, N: 40, v: 361, q: 4, r: 37 }
+    - { m: 6, b: 7, s: 36, N: 100, v: 601, q: 16, r: 25 }
+    - { m: 11, b: 12, s: 121, N: 30, v: 331, q: 2, r: 89 }
+  stem: |
+    Let $m$ and $n$ be whole numbers, with $m \ge 2$ and $n \ge 2$.
+  parts:
+    - id: a
+      prompt: |
+        By expanding $(1 + m)^n$, prove that $(1 + m)^n - mn - 1$ is always divisible by $m^2$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes the first terms of the expansion as 1 + mn, and the rest with m² or higher powers", points: 1, dimension: reasoning }
+          - { id: factor, description: "Takes out m² from every term that is left", points: 1, dimension: reasoning }
+          - { id: whole, description: "Says that the other factor is a whole number, because every nCr is a whole number", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the remainder when ${{b}}^{ {{N}} }$ is divided by {{s}}.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** By the binomial expansion,
+    $$(1 + m)^n = 1 + nm + \binom{n}{2}m^2 + \binom{n}{3}m^3 + \cdots + \binom{n}{n}m^n.$$
+
+    So
+    $$(1 + m)^n - mn - 1 = m^2\left(\binom{n}{2} + \binom{n}{3}m + \cdots + \binom{n}{n}m^{n - 2}\right).$$
+
+    Every $\binom{n}{r}$ is a whole number, so the bracket is a whole number. So the left side is divisible by $m^2$.
+
+    **(b)** Here ${{b}} = 1 + {{m}}$ and ${{s}} = {{m}}^2$. Part (a), with $m = {{m}}$ and $n = {{N}}$, says that ${{b}}^{ {{N}} }$ and
+    $${{m}} \times {{N}} + 1 = {{v}}$$
+    differ by a multiple of {{s}}. So they leave the same remainder. Since ${{v}} = {{q}} \times {{s}} + {{r}}$, the remainder is {{r}}.
+  verify: |
+    def answers(b, N, s, **rest):
+        return {"b": Integer(b**N % s)}
+
+# Rating: writes six entries with factorials and sees that both products use the same ones; nearest anchor: Specialist questions near 1590.
+- id: meth.probability.binomial-expansion.six-numbers-around-an-entry
+  title: "Six Numbers Around an Entry"
+  skills: { primary: meth.probability.binomial-expansion, secondary: [meth.probability.combinations] }
+  subsection: "Pascal's triangle"
+  rating: 1610
+  responseSkills: { reasoning: 1600, proof: 1610, synthesis: 1600 }
+  stem: |
+    Every entry inside Pascal's triangle has six others around it. This part of the triangle shows the six around 10, which is $\dbinom{5}{2}$.
+
+    ```diagram
+    view: [-1.7, 1.7, -1.2, 1.2]
+    width: 220
+    alt: "Three rows of Pascal's triangle. The top row shows 4 and 6, the middle row 5, 10 and 10, and the bottom row 15 and 20"
+    points: {  }
+    draw:
+      - { type: text, at: [-0.5, 0.8], text: '4', pos: c }
+      - { type: text, at: [0.5, 0.8], text: '6', pos: c }
+      - { type: text, at: [-1, 0], text: '5', pos: c }
+      - { type: text, at: [0, 0], text: '10', pos: c }
+      - { type: text, at: [1, 0], text: '10', pos: c }
+      - { type: text, at: [-0.5, -0.8], text: '15', pos: c }
+      - { type: text, at: [0.5, -0.8], text: '20', pos: c }
+    ```
+
+    Go around the six and take every second number. That gives 4, 10 and 15 one way, and 6, 20 and 5 the other way. The products are equal: $4 \times 10 \times 15 = 6 \times 20 \times 5 = 600$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that this works around every entry $\dbinom{n}{r}$ with six others around it. That is,
+        $$\binom{n - 1}{r - 1}\binom{n}{r + 1}\binom{n + 1}{r} = \binom{n - 1}{r}\binom{n + 1}{r + 1}\binom{n}{r - 1}.$$
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes each entry with factorials", points: 1, dimension: reasoning }
+          - { id: bottoms, description: "Gets the numbers that aren't chosen right in all six (e.g. n − r, n − r − 1 and n + 1 − r on the left)", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that both sides have the same factorials on the top and on the bottom", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the two products are equal for every such entry", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Deduce that the product of all six numbers is always the square of a whole number.
+      marks: 1
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: square, description: "Says that the product of all six is the product of three whole numbers, multiplied by itself", points: 1, dimension: proof }
+  solution: |
+    **(a)** Use $\dbinom{n}{r} = \dfrac{n!}{r!\,(n - r)!}$. The left side is
+    $$\frac{(n - 1)!}{(r - 1)!\,(n - r)!} \times \frac{n!}{(r + 1)!\,(n - r - 1)!} \times \frac{(n + 1)!}{r!\,(n + 1 - r)!}.$$
+
+    The right side is
+    $$\frac{(n - 1)!}{r!\,(n - 1 - r)!} \times \frac{(n + 1)!}{(r + 1)!\,(n - r)!} \times \frac{n!}{(r - 1)!\,(n + 1 - r)!}.$$
+
+    Compare them.
+
+    - Both tops are $(n - 1)!\;n!\;(n + 1)!$.
+    - Both bottoms have $(r - 1)!\;r!\;(r + 1)!$.
+    - Both bottoms also have $(n - r - 1)!\;(n - r)!\;(n + 1 - r)!$.
+
+    The factorials are the same, only in a different order. So the two products are equal.
+
+    **(b)** Let $P$ be the product of the three entries on the left side. It is a whole number. By part (a), the other three entries also have the product $P$. So the product of all six is $P \times P = P^2$.
+
+# Rating: compares two coefficients, then solves two equations with a quadratic and keeps the integer pair; nearest anchor: Specialist questions near 1560.
+- id: meth.probability.binomial-expansion.two-brackets-two-clues
+  title: "Two Brackets and Two Clues"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1560 }
+  variants:
+    - { n: 4, P: '+ 2', Q: '- 6', p: 2, q: -6, a: 2, b: -1, t: 6, T: 18, eq: '7b^2 - 4b - 11', o: '\frac{11}{7}', w: 6 }
+    - { n: 5, P: '- 7', Q: '+ 13', p: -7, q: 13, a: 1, b: -2, t: 10, T: 30, eq: '4b^2 + 7b - 2', o: '\frac{1}{4}', w: 3 }
+    - { n: 4, P: '+ 6', Q: '- 6', p: 6, q: -6, a: -2, b: 3, t: 6, T: 18, eq: '7b^2 - 12b - 27', o: '-\frac{9}{7}', w: -6 }
+    - { n: 6, P: '+ 6', Q: '- 9', p: 6, q: -9, a: 4, b: -1, t: 15, T: 45, eq: '3b^2 - 4b - 7', o: '\frac{7}{3}', w: 12 }
+  stem: |
+    $a$ and $b$ are integers. The expansion of $(1 + ax)^3(1 + bx)^{ {{n}} }$ begins
+    $$1 {{P}}x {{Q}}x^2 + \cdots$$
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 4
+      rating: 1570
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Expand each bracket as far as $x^2$:
+    $$(1 + ax)^3 = 1 + 3ax + 3a^2x^2 + \cdots, \qquad (1 + bx)^{ {{n}} } = 1 + {{n}}bx + {{t}}b^2x^2 + \cdots$$
+
+    Multiply, and compare the coefficients:
+    $$\begin{aligned}
+    x: \quad & 3a + {{n}}b = {{p}} \\
+    x^2: \quad & 3a^2 + {{t}}b^2 + 3a \times {{n}}b = {{q}}
+    \end{aligned}$$
+
+    The first equation gives $3a = {{p}} - {{n}}b$. Multiply the second by 3, so that $3a$ appears everywhere, and substitute:
+    $$({{p}} - {{n}}b)^2 + {{T}}b^2 + 3({{p}} - {{n}}b) \times {{n}}b = 3 \times ({{q}}).$$
+
+    This simplifies to
+    $${{eq}} = 0, \qquad \text{so} \qquad b = {{b}} \quad \text{or} \quad b = {{o}}.$$
+
+    Only $b = {{b}}$ is an integer. Then $3a = {{p}} - {{n}} \times ({{b}}) = {{w}}$, so $a = {{a}}$.
+  verify: |
+    def answers(n, p, q, **rest):
+        x = symbols("x")
+        found = []
+        for a in range(-40, 41):
+            for b in range(-40, 41):
+                if 3*a + n*b == p:
+                    f = Poly((1 + a*x)**3*(1 + b*x)**n, x)
+                    if f.coeff_monomial(x) == p and f.coeff_monomial(x**2) == q:
+                        found.append([a, b])
+        assert len(found) == 1
+        return {"a": found[0]}
+
+# Rating: one idea, expanding the same power in two ways and comparing one coefficient; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.binomial-expansion.squares-of-a-row
+  title: "Adding the Squares of a Whole Row"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1710
+  responseSkills: { calculation: 1400, reasoning: 1700, proof: 1710 }
+  stem: |
+    Row 4 of Pascal's triangle is 1, 4, 6, 4, 1. The squares of these numbers add to
+    $$1 + 16 + 36 + 16 + 1 = 70,$$
+    which is the number in the middle of row 8.
+  parts:
+    - id: a
+      prompt: |
+        Add the squares of the numbers in row 6.
+      rating: 1280
+      answer: { type: numeric, key: 924 }
+    - id: b
+      prompt: |
+        Prove that for every positive whole number $n$,
+        $$\binom{n}{0}^2 + \binom{n}{1}^2 + \binom{n}{2}^2 + \cdots + \binom{n}{n}^2 = \binom{2n}{n}.$$
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds one thing to count or expand in two ways (e.g. (1 + x)²ⁿ and (1 + x)ⁿ(1 + x)ⁿ, or groups of n from n + n people)", points: 1, dimension: reasoning }
+          - { id: one, description: "Gets the right side from it", points: 1, dimension: reasoning }
+          - { id: other, description: "Gets the sum of the products nCr × nC(n − r) from it", points: 1, dimension: reasoning }
+          - { id: symmetry, description: "Uses nC(n − r) = nCr to turn each product into a square, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Row 6 is 1, 6, 15, 20, 15, 6, 1. The squares add to
+    $$1 + 36 + 225 + 400 + 225 + 36 + 1 = 924.$$
+    This is $\dbinom{12}{6}$, the number in the middle of row 12.
+
+    **(b)** Look at the coefficient of $x^n$ in $(1 + x)^{2n}$. By the binomial expansion, it is $\dbinom{2n}{n}$.
+
+    But $(1 + x)^{2n} = (1 + x)^n \times (1 + x)^n$. When these two brackets are multiplied, $x^n$ comes from $x^r$ in the first and $x^{n - r}$ in the second, for $r = 0, 1, 2, \ldots, n$. So the coefficient of $x^n$ is also
+    $$\binom{n}{0}\binom{n}{n} + \binom{n}{1}\binom{n}{n - 1} + \cdots + \binom{n}{n}\binom{n}{0}.$$
+
+    Each row reads the same in both directions, so $\dbinom{n}{n - r} = \dbinom{n}{r}$. Every product is therefore a square, and the sum is
+    $$\binom{n}{0}^2 + \binom{n}{1}^2 + \cdots + \binom{n}{n}^2.$$
+
+    Both expressions are the coefficient of $x^n$ in the same expansion, so they are equal.
+  verify: |
+    def answers():
+        for n in range(1, 9):
+            assert sum(binomial(n, r)**2 for r in range(n + 1)) == binomial(2*n, n)
+        return {"a": sum(binomial(6, r)**2 for r in range(7))}

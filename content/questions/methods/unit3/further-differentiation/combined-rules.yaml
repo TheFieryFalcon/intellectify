@@ -2419,3 +2419,278 @@
     So $h'(x) > \dfrac{x^6}{9} > 0$ for $0 < x < \dfrac{\pi}{2}$, and $h$ is increasing. Since $h(0) = 0$, $h(x) > 0$, which is the result.
 
     (The new bound could be squared in the same way, to find an even better one.)
+
+# Rating: uses the quotient, chain and power rules together, then factorizes a fractional power; nearest anchor: Specialist questions near 1560.
+- id: meth.further-differentiation.combined-rules.strongest-pull-from-a-ring
+  title: "The Strongest Pull From a Charged Ring"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1580
+  responseSkills: { calculation: 1560, reasoning: 1570, reading: 1520 }
+  variants:
+    - { a: 2, A: 4, k: 36, x: '\sqrt{2}', s: 2, S: 6, v: '2\sqrt{3}' }
+    - { a: 4, A: 16, k: 72, x: '2\sqrt{2}', s: 8, S: 24, v: '\sqrt{3}' }
+    - { a: 6, A: 36, k: 162, x: '3\sqrt{2}', s: 18, S: 54, v: '\sqrt{3}' }
+    - { a: 2, A: 4, k: 90, x: '\sqrt{2}', s: 2, S: 6, v: '5\sqrt{3}' }
+  stem: |
+    A ring with a radius of {{a}} cm carries an electric charge. It pulls on a small bead that slides along a wire. The wire goes through the center of the ring, at right angles to it. When the bead is $x$ cm from the center, the pull is
+    $$F = \frac{ {{k}}x}{\left(x^2 + {{A}}\right)^{\frac{3}{2} } } \text{ units}, \qquad x \ge 0.$$
+    The pull is 0 at the center, and it approaches 0 far away.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $x$ for which the pull is greatest.
+      marks: 4
+      rating: 1580
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact greatest pull.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** Write $F = {{k}}x\left(x^2 + {{A}}\right)^{-\frac{3}{2} }$. Use the product rule, with the chain rule for the second factor:
+    $$\begin{aligned}
+    \frac{dF}{dx} &= {{k}}\left(x^2 + {{A}}\right)^{-\frac{3}{2} } + {{k}}x \times \left(-\frac{3}{2}\right)\left(x^2 + {{A}}\right)^{-\frac{5}{2} } \times 2x \\
+    &= {{k}}\left(x^2 + {{A}}\right)^{-\frac{5}{2} }\left(x^2 + {{A}} - 3x^2\right) \\
+    &= \frac{ {{k}}\left({{A}} - 2x^2\right)}{\left(x^2 + {{A}}\right)^{\frac{5}{2} } }.
+    \end{aligned}$$
+
+    The bottom is always positive. So the derivative is 0 when $x^2 = {{s}}$, and it changes from positive to negative there. The pull is greatest at $x = {{x}}$.
+
+    **(b)** At this point $x^2 + {{A}} = {{S}}$, so
+    $$F = \frac{ {{k}} \times {{x}} }{ {{S}}^{\frac{3}{2} } } = \frac{ {{k}}{{x}} }{ {{S}}\sqrt{ {{S}} } } = {{v}}.$$
+  verify: |
+    def answers(A, k, **rest):
+        x = symbols("x", positive=True)
+        F = k*x/(x**2 + A)**Rational(3, 2)
+        r = solve(numer(together(simplify(diff(F, x)))), x)
+        r = [v for v in r if v.is_positive]
+        assert len(r) == 1 and N(F.subs(x, r[0]) - F.subs(x, r[0] + Rational(1, 100))) > 0 and N(F.subs(x, r[0]) - F.subs(x, r[0] - Rational(1, 100))) > 0
+        return {"a": r[0], "b": N(F.subs(x, r[0]), 25)}
+
+# Rating: sets a false rule equal to the true one and solves for a constant, then checks an example with negative powers; nearest anchor: Specialist questions near 1500.
+- id: meth.further-differentiation.combined-rules.right-answer-by-a-false-rule
+  title: "The Right Answer From a False Rule"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Negative powers"
+  rating: 1510
+  words: { who: person }
+  responseSkills: { calculation: 1430, reasoning: 1500, proof: 1510 }
+  variants:
+    - { k: 3, m: '\frac{3}{2}', j: 2 }
+    - { k: 2, m: '2', j: 1 }
+    - { k: 5, m: '\frac{5}{4}', j: 4 }
+    - { k: 4, m: '\frac{4}{3}', j: 3 }
+  stem: |
+    {{who}} thinks that the derivative of a product is the product of the derivatives: $(uv)' = u'v'$. This rule is false. But for some functions $u$ and $v$ it gives the right answer by luck.
+  parts:
+    - id: a
+      prompt: |
+        Let $u = e^{mx}$ and $v = e^{ {{k}}x}$. Find the value of the constant $m$ for which the false rule gives the right derivative of $uv$. $m =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Let $u = \dfrac{1}{(2 - x)^2}$ and $v = x^2$. Prove that the false rule gives the right derivative of $uv$ for these functions too.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: false, description: "Finds u′v′ (e.g. u′ = 2(2 − x)⁻³ and v′ = 2x, so u′v′ = 4x/(2 − x)³)", points: 1, dimension: calculation }
+          - { id: true, description: "Finds the true derivative of uv with a correct rule", points: 1, dimension: calculation }
+          - { id: same, description: "Simplifies to show that the two are the same", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now let $v = e^x$. Prove that the false rule never gives the right derivative of $uv$, unless $u$ is 0 for every $x$.
+      marks: 2
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: compare, description: "Writes both derivatives with v = v′ = eˣ, and sets them equal", points: 1, dimension: reasoning }
+          - { id: zero, description: "Concludes that u eˣ = 0, and so u = 0 for every x", points: 1, dimension: proof }
+  solution: |
+    **(a)** The product is $uv = e^{(m + {{k}})x}$, so its true derivative is $(m + {{k}})e^{(m + {{k}})x}$. The false rule gives $me^{mx} \times {{k}}e^{ {{k}}x} = {{k}}me^{(m + {{k}})x}$. These are equal when
+    $$m + {{k}} = {{k}}m, \qquad {{j}} \times m = {{k}}, \qquad m = {{m}}.$$
+
+    **(b)** Write $u = (2 - x)^{-2}$. By the chain rule, $u' = -2(2 - x)^{-3} \times (-1) = \dfrac{2}{(2 - x)^3}$. Also $v' = 2x$, so the false rule gives
+    $$u'v' = \frac{4x}{(2 - x)^3}.$$
+
+    The product rule gives
+    $$u'v + uv' = \frac{2x^2}{(2 - x)^3} + \frac{2x}{(2 - x)^2} = \frac{2x^2 + 2x(2 - x)}{(2 - x)^3} = \frac{4x}{(2 - x)^3}.$$
+
+    The two answers are the same.
+
+    **(c)** Here $v' = e^x$ as well. The true derivative is $u'e^x + ue^x$, and the false rule gives $u'e^x$. If these are equal for every $x$, then $ue^x = 0$. Since $e^x$ is never 0, $u = 0$ for every $x$.
+  verify: |
+    def answers(k, **rest):
+        x, m = symbols("x m", real=True)
+        u, v = exp(m*x), exp(k*x)
+        r = solve(simplify((diff(u*v, x) - diff(u, x)*diff(v, x)).subs(x, 0)), m)
+        assert len(r) == 1
+        u, v = (2 - x)**-2, x**2
+        assert simplify(diff(u*v, x) - diff(u, x)*diff(v, x)) == 0
+        return {"a": r[0]}
+
+# Rating: applies the chain rule to a function of itself, then multiplies gradients around a loop; nearest anchor: Specialist questions near 1580.
+- id: meth.further-differentiation.combined-rules.applying-f-over-and-over
+  title: "The Gradient After Applying f Over and Over"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600 }
+  variants:
+    - { p: 2, d: '\frac{1}{2}', n: 5, r: '\frac{1}{32}', u: 1, v: 4, a: 3, b: '-\frac{1}{2}', c: '-\frac{3}{2}', m: 6, h: 3, w: '-\frac{27}{8}' }
+    - { p: 3, d: '-\frac{1}{3}', n: 4, r: '\frac{1}{81}', u: 0, v: 5, a: 4, b: '\frac{1}{2}', c: '2', m: 8, h: 4, w: '16' }
+    - { p: 1, d: '-2', n: 5, r: '-32', u: 2, v: 7, a: 6, b: '-\frac{1}{4}', c: '-\frac{3}{2}', m: 4, h: 2, w: '\frac{9}{4}' }
+    - { p: 4, d: '\frac{2}{3}', n: 3, r: '\frac{8}{27}', u: 1, v: 6, a: 2, b: '\frac{1}{4}', c: '\frac{1}{2}', m: 10, h: 5, w: '\frac{1}{32}' }
+  stem: |
+    A function $f$ is differentiable for every real $x$. We put a number into $f$, put the result into $f$ again, and so on. For example, applying $f$ three times gives $f\left(f\left(f(x)\right)\right)$. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f({{p}}) = {{p}}$ and $f'({{p}}) = {{d}}$. Let $y = g(x)$ be the result of applying $f$ to $x$ exactly {{n}} times. Find $g'({{p}})$.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+    - id: b
+      prompt: |
+        Suppose instead that $f({{u}}) = {{v}}$ and $f({{v}}) = {{u}}$, with $f'({{u}}) = {{a}}$ and $f'({{v}}) = {{b}}$. Let $y = h(x)$ be the result of applying $f$ to $x$ exactly {{m}} times. Find $h'({{u}})$.
+      marks: 3
+      rating: 1600
+      answer: { type: numeric, key: '{{w}}', form: [exact] }
+  solution: |
+    **(a)** By the chain rule, the derivative of $f\left(f(x)\right)$ is $f'\left(f(x)\right) \times f'(x)$. At $x = {{p}}$ the inside is again ${{p}}$, so this is $f'({{p}}) \times f'({{p}})$. In the same way, each time that $f$ is applied brings one more factor of $f'({{p}})$. After {{n}} times,
+    $$g'({{p}}) = \left({{d}}\right)^{ {{n}} } = {{r}}.$$
+
+    **(b)** Each time that $f$ is applied brings a factor of $f'$ at the number that goes in. Starting from ${{u}}$, these numbers are ${{u}}, {{v}}, {{u}}, {{v}}, \ldots$ So the factors take turns, ${{a}}$ and then ${{b}}$. Applying $f$ twice multiplies the gradient by
+    $${{a}} \times \left({{b}}\right) = {{c}}.$$
+
+    Applying $f$ {{m}} times does this {{h}} times:
+    $$h'({{u}}) = \left({{c}}\right)^{ {{h}} } = {{w}}.$$
+  verify: |
+    def answers(p, d, n, u, v, a, b, m, **rest):
+        value = lambda s: Rational(re_frac(s))
+        def slope(start, times, step):
+            t, g = start, Integer(1)
+            for _ in range(times):
+                t, s = step[t]
+                g *= s
+            return g
+        return {"a": slope(p, n, {p: (p, value(d))}), "b": slope(u, m, {u: (v, value(a)), v: (u, value(b))})}
+
+    def re_frac(s):
+        s = str(s).replace("\\frac{", "").replace("}{", "/").replace("}", "")
+        return s
+
+# Rating: differentiates a given expression to show that it is constant, then chooses values to reach an identity; nearest anchor: Specialist questions near 1620.
+- id: meth.further-differentiation.combined-rules.identity-from-a-zero-derivative
+  title: "The Angle Sum Identity From a Derivative of Zero"
+  skills: { primary: meth.further-differentiation.combined-rules, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Trigonometric functions with the rules"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1620, synthesis: 1610 }
+  stem: |
+    In this question you prove the angle sum identity for sine again, with calculus and without a diagram. You may use the derivatives of sine and cosine, and the fact that a function whose derivative is always 0 is constant.
+
+    Let $a$ be a constant, and let
+    $$h(x) = \sin x\cos(a - x) + \cos x\sin(a - x).$$
+  parts:
+    - id: a
+      prompt: |
+        Without using any angle sum identity, prove that $h'(x) = 0$ for every $x$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: product, description: "Uses the product rule on both products", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates cos(a − x) and sin(a − x) with the right signs", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that all four terms cancel", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Deduce that $\sin(x + y) = \sin x\cos y + \cos x\sin y$ for all real numbers $x$ and $y$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: constant, description: "Finds the constant value of h (e.g. h(0) = sin a)", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses a = x + y, so that a − x = y", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why this gives the identity for every x and y", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the chain rule, the derivative of $\cos(a - x)$ is $-\sin(a - x) \times (-1) = \sin(a - x)$, and the derivative of $\sin(a - x)$ is $-\cos(a - x)$. Use the product rule on each product:
+    $$\begin{aligned}
+    h'(x) = {}& \cos x\cos(a - x) + \sin x\sin(a - x) \\
+    & - \sin x\sin(a - x) - \cos x\cos(a - x) = 0.
+    \end{aligned}$$
+
+    **(b)** The derivative is always 0, so $h$ is constant. Its value is
+    $$h(0) = \sin 0\cos a + \cos 0\sin a = \sin a.$$
+    So for every $x$ and every constant $a$,
+    $$\sin x\cos(a - x) + \cos x\sin(a - x) = \sin a.$$
+
+    Now take any two real numbers $x$ and $y$, and choose $a = x + y$. Then $a - x = y$, and the last line becomes
+    $$\sin x\cos y + \cos x\sin y = \sin(x + y).$$
+
+# Rating: one idea, that each piece of the graph falls through every height once; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.combined-rules.always-three-crossings
+  title: "Always Exactly Three Crossings"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Negative powers"
+  rating: 1720
+  responseSkills: { calculation: 1560, reasoning: 1710, proof: 1720 }
+  stem: |
+    Let
+    $$f(x) = \frac{1}{x - 1} + \frac{1}{x - 2} + \frac{1}{x - 4},$$
+    where $x$ isn't 1, 2 or 4.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the gradient of $y = f(x)$ is negative wherever $f(x)$ is defined.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds the derivative as three negative powers", points: 1, dimension: calculation }
+          - { id: sign, description: "Explains why it is always negative", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        How many real solutions does the equation $f(x) = 0$ have?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: 2 }
+    - id: c
+      prompt: |
+        Prove that for every positive number $c$, the equation $f(x) = c$ has exactly three real solutions.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: pieces, description: "Splits the domain into the four intervals between and beyond x = 1, 2 and 4", points: 1, dimension: reasoning }
+          - { id: ends, description: "Finds how f(x) behaves at the ends of the intervals: it goes to ∞ on the right of each value and −∞ on the left, and approaches 0 far away", points: 1, dimension: reasoning }
+          - { id: once, description: "Uses part (a) to show that there is exactly one solution in each of the three intervals where f(x) falls from ∞ past c", points: 1, dimension: proof }
+          - { id: none, description: "Shows that there is no solution with x < 1, because f(x) is negative there", points: 1, dimension: proof }
+  solution: |
+    **(a)** Write $f(x) = (x - 1)^{-1} + (x - 2)^{-1} + (x - 4)^{-1}$. Then
+    $$f'(x) = -\frac{1}{(x - 1)^2} - \frac{1}{(x - 2)^2} - \frac{1}{(x - 4)^2}.$$
+    Every square is positive, so each term is negative, and so is their sum.
+
+    The graph has four separate pieces: $x < 1$, $1 < x < 2$, $2 < x < 4$ and $x > 4$. By part (a), $f(x)$ always decreases along each piece. So each piece meets a horizontal line at most once. Near $x = 1$, 2 or 4, one of the fractions is much larger in size than the others. It goes to $\infty$ just to the right of the value and to $-\infty$ just to the left.
+
+    **(b)** On $1 < x < 2$, $f(x)$ falls from $\infty$ to $-\infty$, so it is 0 exactly once. The same is true on $2 < x < 4$. When $x > 4$ all three fractions are positive, and when $x < 1$ all three are negative, so there are no solutions there. Altogether there are 2.
+
+    **(c)** Let $c > 0$, and look at each piece.
+
+    - On $1 < x < 2$ and on $2 < x < 4$, $f(x)$ falls from $\infty$ to $-\infty$ without a break. So it is equal to $c$ exactly once on each.
+    - On $x > 4$, $f(x)$ falls from $\infty$ toward 0, because all three fractions approach 0 as $x \to \infty$. Since $c > 0$, it passes $c$ exactly once.
+    - On $x < 1$, all three fractions are negative. So $f(x)$ is never equal to $c$.
+
+    So there are exactly three solutions, whatever the positive number $c$ is.
+  verify: |
+    def answers():
+        x = symbols("x")
+        top = lambda c: Poly(numer(together(1/(x - 1) + 1/(x - 2) + 1/(x - 4) - c)), x)
+        for c in (Rational(1, 100), 1, 50):
+            assert top(c).count_roots() == 3
+        return {"b": top(0).count_roots()}

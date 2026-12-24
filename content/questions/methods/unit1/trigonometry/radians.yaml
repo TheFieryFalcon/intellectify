@@ -923,3 +923,263 @@
     $$wL - wR = w(L - R).$$
 
     The car makes one full turn to the left altogether, so $L - R = 2\pi$. So the right wheels travel exactly $2\pi w$ meters farther. The radii and the number of bends don't appear, so this is true whatever the shape of the circuit.
+
+# Rating: moves an angle to the center with parallel lines, then uses l = rθ; nearest anchor: Specialist questions near 1420.
+- id: meth.trigonometry.radians.measuring-earth-with-a-shadow
+  title: "Measuring Earth With a Shadow"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Converting degrees and radians"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1440 }
+  variants:
+    - { S: 800, d: '7.2', q: 25, k: '6366.19772368', K: '6366' }
+    - { S: 1110, d: '10', q: 18, k: '6359.83152595', K: '6360' }
+    - { S: 1000, d: '9', q: 20, k: '6366.19772368', K: '6366' }
+    - { S: 665, d: '6', q: 30, k: '6350.28222937', K: '6350' }
+  stem: |
+    More than 2000 years ago, Eratosthenes used shadows to find the size of Earth. Here is the same idea with modern units.
+
+    City $B$ is {{S}} km due north of city $A$, measured along Earth's surface. At noon one day, the Sun is straight above city $A$, so an upright pole there has no shadow. At the same moment, the Sun's rays make an angle of ${{d}}°$ with an upright pole in city $B$. The Sun is so far away that its rays at the two cities are parallel. An upright pole points directly away from Earth's center.
+  parts:
+    - id: a
+      prompt: |
+        Find the angle between the two cities at Earth's center. Give an exact answer in radians.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '\frac{\pi}{ {{q}} }', form: [exact] }
+    - id: b
+      prompt: |
+        Find Earth's radius, to the nearest kilometer.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', places: 0, unit: km }
+  solution: |
+    **(a)** Extend both poles down to Earth's center $O$. The ray at $A$ goes along the line $AO$. The ray at $B$ is parallel to it, and it makes an angle of ${{d}}°$ with the line $BO$. These two angles are equal because the rays are parallel, so $\angle AOB = {{d}}°$. In radians this is
+    $${{d}} \times \frac{\pi}{180} = \frac{\pi}{ {{q}} }.$$
+
+    **(b)** The distance between the cities is an arc of a circle with center $O$, so $l = r\theta$:
+    $${{S}} = r \times \frac{\pi}{ {{q}} }, \qquad r = \frac{ {{S}} \times {{q}} }{\pi} \approx {{K}} \text{ km}.$$
+  verify: |
+    def answers(S, d, **rest):
+        t = Rational(str(d))*pi/180
+        return {"a": t, "b": N(S/t, 20)}
+
+# Rating: treats two hands as angles that change at steady rates, and counts how often the gap is a right angle; nearest anchor: Specialist questions near 1560.
+- id: meth.trigonometry.radians.when-the-hands-meet
+  title: "When Do the Hands of a Clock Meet?"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Radian measure"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { h: 3, a: '\frac{\pi}{2}', v: '\frac{180}{11}', w: '16.4' }
+    - { h: 5, a: '\frac{5\pi}{6}', v: '\frac{300}{11}', w: '27.3' }
+    - { h: 4, a: '\frac{2\pi}{3}', v: '\frac{240}{11}', w: '21.8' }
+    - { h: 7, a: '\frac{7\pi}{6}', v: '\frac{420}{11}', w: '38.2' }
+  stem: |
+    The hour hand and the minute hand of a clock both turn at steady rates. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        How many radians does the minute hand gain on the hour hand each minute?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '\frac{11\pi}{360}', form: [exact] }
+    - id: b
+      prompt: |
+        At {{h}} o'clock, how many minutes will it be until the two hands next point in the same direction?
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        Start watching just after 12 o'clock, when the hands are together, and stop when they are together at 12 o'clock again, 12 hours later. How many times are the hands at right angles to each other?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: 22 }
+  solution: |
+    **(a)** The minute hand turns $2\pi$ in 60 minutes, which is $\dfrac{\pi}{30}$ each minute. The hour hand turns $2\pi$ in 720 minutes, which is $\dfrac{\pi}{360}$ each minute. The gain is
+    $$\frac{\pi}{30} - \frac{\pi}{360} = \frac{11\pi}{360}.$$
+
+    **(b)** At {{h}} o'clock the hour hand is ${{h}} \times \dfrac{2\pi}{12} = {{a}}$ ahead. The minute hand has to gain this much:
+    $$t = {{a}} \div \frac{11\pi}{360} = {{v}} \approx {{w}} \text{ minutes}.$$
+
+    **(c)** In 12 hours the minute hand makes 12 full turns and the hour hand makes 1. So the minute hand gains 11 full turns. During each full turn that it gains, the hands are at right angles twice: when the minute hand is a quarter of a turn ahead, and when it is three quarters of a turn ahead. That makes $11 \times 2 = 22$ times.
+
+    (It isn't 24, because the minute hand gains only 11 full turns in 12 hours, not 12.)
+  verify: |
+    def answers(h, **rest):
+        minute, hour = 2*pi/60, 2*pi/720
+        gain = minute - hour
+        # Times when the gap is an odd number of quarter turns, in 0 < t < 720.
+        times = [t for t in (Rational(2*j + 1, 4)*2*pi/gain for j in range(40)) if t < 720]
+        return {"a": gain, "b": h*2*pi/12/gain, "c": len(times)}
+
+# Rating: finds a radius from a width and a height with Pythagoras, then the angle and the segment; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.radians.wall-under-a-curved-roof
+  title: "The Wall Under a Curved Roof"
+  skills: { primary: meth.trigonometry.radians, secondary: [meth.trigonometry.triangles] }
+  subsection: "Area of a segment"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1560, synthesis: 1550 }
+  variants:
+    - { w: 16, h: 4, c: 8, H: 8, s: 16, f: 64, g: 80, r: 10, t: '1.8546', k: '44.7295218', K: '44.73' }
+    - { w: 24, h: 8, c: 12, H: 16, s: 64, f: 144, g: 208, r: 13, t: '2.3520', k: '138.74488', K: '138.74' }
+    - { w: 30, h: 9, c: 15, H: 18, s: 81, f: 225, g: 306, r: 17, t: '2.1617', k: '192.36247116', K: '192.36' }
+    - { w: 12, h: 2, c: 6, H: 4, s: 4, f: 36, g: 40, r: 10, t: '1.2870', k: '16.35011088', K: '16.35' }
+  stem: |
+    The roof of a hall is an arc of a circle. The wall at one end of the hall fills the space between this arc and the ground. The wall is {{w}} m wide at the ground and {{h}} m high in the middle, and the arc is less than a semicircle.
+
+    ```diagram
+    view: [-1.15, 1.15, -0.25, 0.75]
+    width: 300
+    alt: "A segment of a circle: a horizontal chord at the ground, with an arc above it and the height in the middle marked"
+    points: { A: [-0.8, 0], B: [0.8, 0], M: [0, 0], T: [0, 0.4] }
+    draw:
+      - { type: segment, from: A, to: B }
+      - { type: parametric, x: 'cos(t)', y: 'sin(t) - 0.6', t: [0.6435, 2.4981], color: accent }
+      - { type: segment, from: M, to: T, dashed: true, label: 'h' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the radius of the circle.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{r}}', unit: m }
+    - id: b
+      prompt: |
+        Find the area of the wall, correct to 2 decimal places.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', unit: 'm^2' }
+  solution: |
+    **(a)** Let the center of the circle be $C$ and the radius $r$. The center is directly below the middle of the arc, so it is $r - {{h}}$ below the ground. Half of the wall's width is {{c}} m. In the right-angled triangle made by $C$, the middle of the chord and one end of the chord,
+    $$(r - {{h}})^2 + {{c}}^2 = r^2.$$
+
+    Expand: $-{{H}}r + {{s}} + {{f}} = 0$, so $r = \dfrac{ {{g}} }{ {{H}} } = {{r}}$ m.
+
+    **(b)** Let $\theta$ be the angle of the arc at the center. In the same triangle,
+    $$\sin\frac{\theta}{2} = \frac{ {{c}} }{ {{r}} }, \qquad \theta \approx {{t}} \text{ radians}.$$
+
+    The wall is a segment of the circle:
+    $$\frac{1}{2}r^2(\theta - \sin\theta) \approx {{K}} \text{ m}^2.$$
+
+    Use the full value of $\theta$ in the calculator, not the rounded one.
+  verify: |
+    def answers(w, h, **rest):
+        r, x = symbols("r x", positive=True)
+        R = solve((r - h)**2 + Rational(w, 2)**2 - r**2, r)[0]
+        wall = Integral(sqrt(R**2 - x**2) - (R - h), (x, 0, Rational(w, 2)))
+        return {"a": R, "b": 2*wall.evalf(25)}
+
+# Rating: follows one corner through three quarter turns with different radii; nearest anchor: Specialist questions near 1610.
+- id: meth.trigonometry.radians.corner-of-a-tipping-box
+  title: "The Path of a Corner as a Box Tips Over"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Arc length"
+  rating: 1630
+  responseSkills: { calculation: 1580, reading: 1600, reasoning: 1630 }
+  variants:
+    - { a: 4, b: 3, d: 5, s: 12, k: '6\pi', S: 50, A: 12, v: '\frac{25\pi}{2} + 12' }
+    - { a: 12, b: 5, d: 13, s: 30, k: '15\pi', S: 338, A: 60, v: '\frac{169\pi}{2} + 60' }
+    - { a: 8, b: 6, d: 10, s: 24, k: '12\pi', S: 200, A: 48, v: '50\pi + 48' }
+    - { a: 15, b: 8, d: 17, s: 40, k: '20\pi', S: 578, A: 120, v: '\frac{289\pi}{2} + 120' }
+  stem: |
+    Seen from the side, a box is a rectangle {{a}} cm long and {{b}} cm high. It stands on level ground on one of its long sides. It is tipped over to the right again and again, always turning about the corner that is at its lower right, without slipping. $P$ is the corner at the lower left at the start. The box is tipped until $P$ is on the ground again.
+  parts:
+    - id: a
+      prompt: |
+        How far does $P$ travel altogether? Give an exact answer.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: cm }
+    - id: b
+      prompt: |
+        Find the exact area between the path of $P$ and the ground.
+      marks: 3
+      rating: 1630
+      answer: { type: numeric, key: '{{v}}', form: [exact], unit: 'cm^2' }
+  solution: |
+    **(a)** Each time the box is tipped, it turns through a right angle, $\dfrac{\pi}{2}$, about a corner that stays still. So $P$ moves along a quarter of a circle, with a radius equal to its distance from that corner.
+
+    - First the box turns about the corner at the other end of the long side: the radius is {{a}} cm.
+    - Next it turns about the corner opposite $P$. The radius is the diagonal, $\sqrt{ {{a}}^2 + {{b}}^2} = {{d}}$ cm.
+    - Then it turns about the last corner, which is at the other end of a short side from $P$: the radius is {{b}} cm. Now $P$ is on the ground.
+
+    The total distance is
+    $$\frac{\pi}{2}({{a}} + {{d}} + {{b}}) = \frac{\pi}{2} \times {{s}} = {{k}} \text{ cm}.$$
+
+    **(b)** Under the path there are three quarter circles, with radii {{a}}, {{d}} and {{b}}. Between one and the next there is a right-angled triangle. Its corners are $P$ and the two corners that the box turns about before and after, so its shorter sides are {{a}} and {{b}}. There are two of these triangles.
+
+    The quarter circles have a total area of
+    $$\frac{\pi}{4}\left({{a}}^2 + {{d}}^2 + {{b}}^2\right) = \frac{\pi}{4} \times {{S}}.$$
+    The two triangles have a total area of $2 \times \dfrac{1}{2} \times {{a}} \times {{b}} = {{A}}$. Altogether the area is ${{v}}$ cm².
+  verify: |
+    def answers(a, b, **rest):
+        # Follow P with coordinates: turn it clockwise by a right angle about each corner on the ground in turn.
+        t = symbols("t", real=True)
+        P, corner, path, area = (Integer(0), Integer(0)), Integer(a), Integer(0), Integer(0)
+        for step in (b, a, 0):
+            x, y = P[0] - corner, P[1]
+            X = corner + x*cos(t) + y*sin(t)
+            Y = -x*sin(t) + y*cos(t)
+            path += integrate(simplify(sqrt(simplify(diff(X, t)**2 + diff(Y, t)**2))), (t, 0, pi/2))
+            area += integrate(expand(Y*diff(X, t)), (t, 0, pi/2))
+            P = (simplify(X.subs(t, pi/2)), simplify(Y.subs(t, pi/2)))
+            corner += step
+        assert P[1] == 0
+        return {"a": simplify(path), "b": simplify(area)}
+
+# Rating: one idea, that the corner pieces of the border fit together into one whole circle; nearest anchor: Specialist proofs near 1640.
+- id: meth.trigonometry.radians.border-around-any-polygon
+  title: "A Border Around Any Polygon"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Area of a sector"
+  rating: 1700
+  responseSkills: { calculation: 1450, reasoning: 1690, proof: 1700 }
+  variants:
+    - { L: 20, W: 10, w: 3, P: 60, S: 180, c: '9\pi', k: '180 + 9\pi' }
+    - { L: 12, W: 8, w: 2, P: 40, S: 80, c: '4\pi', k: '80 + 4\pi' }
+    - { L: 30, W: 14, w: 5, P: 88, S: 440, c: '25\pi', k: '440 + 25\pi' }
+    - { L: 25, W: 15, w: 4, P: 80, S: 320, c: '16\pi', k: '320 + 16\pi' }
+  stem: |
+    A flower bed is surrounded by grass. The *border* is all the grass that is no more than a certain distance from the bed.
+  parts:
+    - id: a
+      prompt: |
+        The bed is a rectangle {{L}} m long and {{W}} m wide, and the border is all the grass within {{w}} m of it. Find the exact area of the border.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: 'm^2' }
+    - id: b
+      prompt: |
+        Now the bed is a polygon with $n$ sides and perimeter $P$ meters, and all its interior angles are less than $\pi$ radians. The border is all the grass within $w$ meters of it. Prove that the area of the border is $Pw + \pi w^2$, whatever the shape of the polygon is. You may use the fact that the interior angles of a polygon with $n$ sides add to $(n - 2)\pi$ radians.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: pieces, description: "Splits the border into rectangles of width w along the sides and a sector of radius w at each corner", points: 1, dimension: reasoning }
+          - { id: rectangles, description: "Finds that the rectangles have a total area of Pw", points: 1, dimension: reasoning }
+          - { id: angle, description: "Finds that the sector at a corner with interior angle α has angle π − α", points: 1, dimension: reasoning }
+          - { id: total, description: "Shows that the angles of all the sectors add to 2π, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Along each side of the bed, the border is a rectangle {{w}} m wide. The four rectangles have a total area of ${{P}} \times {{w}} = {{S}}$ m², where {{P}} m is the perimeter.
+
+    At each corner, the grass within {{w}} m of the corner is a quarter of a circle with a radius of {{w}} m. The four quarters make one whole circle, with area ${{c}}$ m². So the border has an area of ${{k}}$ m².
+
+    **(b)** On each side of the polygon, draw a rectangle outward with width $w$. If the side has length $s$, the area is $sw$. The lengths of the sides add to $P$, so all the rectangles have a total area of $Pw$.
+
+    What is left of the border is near the corners. At a corner with interior angle $\alpha$, the closest point of the bed is the corner itself, so this piece is a sector with radius $w$. The angles around the corner are $\alpha$ inside the polygon, a right angle $\dfrac{\pi}{2}$ in each of the two rectangles, and the angle of the sector. They add to $2\pi$, so the angle of the sector is
+    $$2\pi - \alpha - \frac{\pi}{2} - \frac{\pi}{2} = \pi - \alpha.$$
+
+    There are $n$ corners, and the interior angles add to $(n - 2)\pi$. So the angles of the sectors add to
+    $$n\pi - (n - 2)\pi = 2\pi.$$
+
+    A sector with angle $\theta$ has area $\dfrac{1}{2}w^2\theta$. So the total area of the sectors is $\dfrac{1}{2}w^2 \times 2\pi = \pi w^2$, the same as a whole circle. The area of the border is $Pw + \pi w^2$.
+  verify: |
+    def answers(L, W, w, **rest):
+        corner = Integral(sqrt(w**2 - symbols("x")**2), (symbols("x"), 0, w)).doit()
+        return {"a": (L + 2*w)*(W + 2*w) - L*W - 4*(w**2 - corner)}
