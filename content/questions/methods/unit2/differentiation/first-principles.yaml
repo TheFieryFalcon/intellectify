@@ -1600,3 +1600,222 @@
         assert lo.subs(x, 1) == hi.subs(x, 1)
         assert diff(lo, x).subs(x, 1) == diff(hi, x).subs(x, 1) == 2
         return {"a": lo.subs(x, 1)}
+
+# Extra questions, 25 December 2026
+
+# Rating: recognizes a derivative when the step is written as k/n; nearest anchor: tape vowels together (1450).
+- id: meth.differentiation.first-principles.step-of-one-over-n
+  title: "A Step That Shrinks as n Grows"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { a: 3, m: 2, k: 1, A: 9, h: '\frac{1}{n}', w: '', d: '2x', g: 6, K: 6 }
+    - { a: 2, m: 3, k: 5, A: 8, h: '\frac{5}{n}', w: '5 \times ', d: '3x^2', g: 12, K: 60 }
+    - { a: 2, m: 4, k: 3, A: 16, h: '\frac{3}{n}', w: '3 \times ', d: '4x^3', g: 32, K: 96 }
+    - { a: 1, m: 5, k: 2, A: 1, h: '\frac{2}{n}', w: '2 \times ', d: '5x^4', g: 5, K: 10 }
+  stem: |
+    For each positive whole number $n$, let
+    $$S_n = n\left(\left({{a}} + {{h}}\right)^{{m}} - {{A}}\right).$$
+    What number does $S_n$ approach as $n$ gets larger and larger?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    Let $h = {{h}}$. As $n$ gets larger, $h$ approaches 0. Also $n = \dfrac{ {{k}} }{h}$, so
+    $$S_n = {{w}}\frac{({{a}} + h)^{{m}} - {{A}} }{h}.$$
+
+    Since ${{a}}^{{m}} = {{A}}$, the fraction is the difference quotient of $f(x) = x^{{m}}$ at $x = {{a}}$. As $h \to 0$ it approaches $f'({{a}})$, and $f'(x) = {{d}}$, so $f'({{a}}) = {{g}}$.
+
+    So $S_n$ approaches ${{w}}{{g}} = {{K}}$.
+  verify: |
+    def answers(a, m, k, **rest):
+        n = symbols("n", positive=True)
+        return {"a": limit(expand(n*((a + Rational(k)/n)**m - Integer(a)**m)), n, oo)}
+
+# Rating: rearranges a ratio of ratios so that one factor is δy/δx; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.first-principles.ratio-of-percentage-changes
+  title: "The Index as a Ratio of Changes"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1550
+  responseSkills: { calculation: 1300, reasoning: 1540, proof: 1540 }
+  variants:
+    - { x: 2, X: '2.2', y: 8, Y: '10.648', p: '33.1', k: '3.31' }
+    - { x: 5, X: '5.5', y: 125, Y: '166.375', p: '33.1', k: '3.31' }
+    - { x: 10, X: 11, y: 1000, Y: '1331', p: '33.1', k: '3.31' }
+  stem: |
+    When $x$ changes to $x + \delta x$, $y$ changes to $y + \delta y$. The *relative change* in $x$ is $\dfrac{\delta x}{x}$ and the relative change in $y$ is $\dfrac{\delta y}{y}$. A relative change of $0.1$ is the same as a rise of 10%.
+  parts:
+    - id: a
+      prompt: |
+        Let $y = x^3$. When $x$ goes up from {{x}} to {{X}}, find the exact value of $\dfrac{\delta y}{y} \div \dfrac{\delta x}{x}$.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Let $y = x^n$, where $n$ is a positive whole number and $x > 0$. Prove that $\dfrac{\delta y}{y} \div \dfrac{\delta x}{x}$ approaches $n$ as $\delta x \to 0$, whatever $x$ is.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: rearrange, description: "Rearranges the expression so that δy/δx is a factor (e.g. (δy/δx) × (x/y))", points: 1, dimension: reasoning }
+          - { id: limit, description: "Uses that δy/δx approaches dy/dx = nxⁿ⁻¹ while x and y stay fixed", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the limit to n, with no x left in it", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\delta x = {{X}} - {{x}}$, so the relative change in $x$ is $0.1$. The value of $y$ goes from {{y}} to ${{Y}}$, which is a rise of {{p}}%, so the relative change in $y$ is $0.331$. The answer is $0.331 \div 0.1 = {{k}}$.
+
+    **(b)** Dividing by a fraction means multiplying by its reciprocal:
+    $$\frac{\delta y}{y} \div \frac{\delta x}{x} = \frac{\delta y}{y} \times \frac{x}{\delta x} = \frac{\delta y}{\delta x} \times \frac{x}{y}.$$
+
+    As $\delta x \to 0$, $x$ and $y$ stay the same, and $\dfrac{\delta y}{\delta x}$ approaches $\dfrac{dy}{dx} = nx^{n - 1}$. So the limit is
+    $$nx^{n - 1} \times \frac{x}{x^n} = \frac{nx^n}{x^n} = n.$$
+
+    So for a very small change, a rise of 1% in $x$ gives a rise of about $n$% in $x^n$. In (a) the change wasn't very small, so the answer is a little more than 3.
+  verify: |
+    def answers(x, X, **rest):
+        a, b = Rational(str(x)), Rational(str(X))
+        return {"a": ((b**3 - a**3)/a**3)/((b - a)/a)}
+
+# Rating: finds an index from a ratio of gradients; nearest anchor: a three-set Venn count (1420), and shorter.
+- id: meth.differentiation.first-principles.how-much-steeper
+  title: "Twice as Far, 32 Times as Steep"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { c: 2, C: '2a', M: 32, n: 6, H: 64, i: 5 }
+    - { c: 3, C: '3a', M: 81, n: 5, H: 243, i: 4 }
+    - { c: 2, C: '2a', M: 8, n: 4, H: 16, i: 3 }
+    - { c: 3, C: '3a', M: 27, n: 4, H: 81, i: 3 }
+  stem: |
+    Let $n$ be a positive whole number. For every $a > 0$, the graph of $y = x^n$ is {{M}} times as steep at $x = {{C}}$ as it is at $x = a$.
+  parts:
+    - id: a
+      prompt: Find $n$.
+      rating: 1410
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: How many times as high is the graph at $x = {{C}}$ as at $x = a$?
+      rating: 1330
+      answer: { type: numeric, key: '{{H}}' }
+  solution: |
+    **(a)** The gradient at $x$ is $nx^{n - 1}$. So
+    $$\frac{\text{gradient at } {{C}} }{\text{gradient at } a} = \frac{n({{C}})^{n - 1} }{na^{n - 1} } = {{c}}^{n - 1}.$$
+
+    We need ${{c}}^{n - 1} = {{M}} = {{c}}^{{i}}$, so $n - 1 = {{i}}$ and $n = {{n}}$.
+
+    **(b)** The heights are $({{C}})^{{n}}$ and $a^{{n}}$, so the graph is ${{c}}^{{n}} = {{H}}$ times as high.
+
+    The gradient has one power of $x$ fewer than the height, so it grows by one factor of {{c}} less.
+  verify: |
+    def answers(c, M, **rest):
+        x, a = symbols("x a", positive=True)
+        n = [k for k in range(1, 40) if simplify(diff(x**k, x).subs(x, c*a)/diff(x**k, x).subs(x, a)) == M]
+        assert len(n) == 1
+        return {"a": n[0], "b": simplify((c*a)**n[0]/a**n[0])}
+
+# Rating: sees where an estimate is exact, then works back from two such places; nearest anchor: Tier 4 set-ups (1560).
+- id: meth.differentiation.first-principles.exact-in-the-middle
+  title: "An Estimate That Is Exact Somewhere Else"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560, proof: 1500 }
+  variants:
+    - { p: 2, r: 5, h: '0.4', P: '2.4', R: '5.4', E: 13, F: 25, u: '2.2', w: '5.2', d: 3, D: 12, g: 4, z: '0.2', k: '12.2' }
+    - { p: 1, r: 4, h: '0.2', P: '1.2', R: '4.2', E: '7.8', F: '1.8', u: '1.1', w: '4.1', d: 3, D: '-6', g: -2, z: '0.1', k: '8' }
+    - { p: 1, r: 3, h: 1, P: 2, R: 4, E: '6.5', F: '12.5', u: '1.5', w: '3.5', d: 2, D: 6, g: 3, z: '0.5', k: '5' }
+    - { p: 2, r: 3, h: '0.1', P: '2.1', R: '3.1', E: '19.5', F: '29.5', u: '2.05', w: '3.05', d: 1, D: 10, g: 10, z: '0.05', k: '19' }
+  stem: |
+    The distance that a sled has slid after $t$ seconds is $s(t) = at^2 + bt + c$ meters, where $a$, $b$ and $c$ are constants. You may use that $s'(t) = 2at + b$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the difference quotient $\dfrac{s(t + h) - s(t)}{h}$ is *exactly* equal to the speed of the sled at the time $t + \dfrac{h}{2}$, for every $h \ne 0$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands s(t + h) − s(t) and divides by h, to get 2at + ah + b", points: 2, dimension: reasoning }
+          - { id: compare, description: "Shows that this is the same as s′(t + h/2)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Nobody knows $a$, $b$ or $c$, but cameras give the average speed of the sled over two short times. From $t = {{p}}$ to $t = {{P}}$ it is ${{E}}$ m/s, and from $t = {{r}}$ to $t = {{R}}$ it is ${{F}}$ m/s. Find the exact speed of the sled at $t = {{p}}$, in m/s.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Expand:
+    $$s(t + h) - s(t) = a(t + h)^2 + b(t + h) - at^2 - bt = 2ath + ah^2 + bh.$$
+
+    Divide by $h$: the quotient is $2at + ah + b$. The speed at $t + \dfrac{h}{2}$ is
+    $$s'\left(t + \frac{h}{2}\right) = 2a\left(t + \frac{h}{2}\right) + b = 2at + ah + b,$$
+    which is the same.
+
+    **(b)** By (a), each average speed is the exact speed in the middle of its time interval:
+    $$s'({{u}}) = {{E}}, \qquad s'({{w}}) = {{F}}.$$
+
+    The speed $s'(t) = 2at + b$ changes at a steady rate. In {{d}} s it changes by ${{D}}$ m/s, which is ${{g}}$ m/s in each second. The time $t = {{p}}$ is ${{z}}$ s before $t = {{u}}$. So
+    $$s'({{p}}) = {{E}} - ({{g}}) \times {{z}} = {{k}} \text{ m/s}.$$
+  verify: |
+    def answers(p, r, h, E, F, **rest):
+        a, b, c, t = symbols("a b c t")
+        h, E, F = (Rational(str(v)) for v in (h, E, F))
+        s = a*t**2 + b*t + c
+        q = lambda v: expand((s.subs(t, v + h) - s.subs(t, v))/h)
+        r0 = solve([q(p) - E, q(r) - F], [a, b])
+        return {"b": diff(s, t).subs(t, p).subs(r0)}
+
+# Rating: one idea, that each quotient belongs to one of the two graphs, so both limits must agree; nearest: Specialist proofs near 1640. Methods Tier 5 (§7).
+- id: meth.differentiation.first-principles.the-higher-of-two-graphs
+  title: "Always Following the Higher Graph"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    $f$ and $g$ are functions whose derivatives exist at every point. For each $x$, let $M(x)$ be the larger of $f(x)$ and $g(x)$. If they are equal, $M(x)$ is that number.
+  parts:
+    - id: a
+      prompt: Let $f(x) = x^2$ and $g(x) = x$. Use the difference quotient of $M$ to prove that $M'(1)$ doesn't exist.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: right, description: "Shows that M(x) = x² just to the right of 1, and finds the limit 2 of the quotient for h > 0", points: 1, dimension: reasoning }
+          - { id: left, description: "Shows that M(x) = x just to the left of 1, and finds that the quotient is 1 for small h < 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that there is no single limit, so the derivative doesn't exist", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now let $f$ and $g$ be any two functions of this kind, with $f(a) = g(a)$ and $f'(a) = g'(a) = m$. Prove that $M'(a)$ exists and is equal to $m$. The graphs may cross each other many times near $x = a$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: start, description: "Uses M(a) = f(a) = g(a)", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows that, for each h, the quotient of M is equal to the quotient of f or the quotient of g", points: 2, dimension: reasoning }
+          - { id: limit, description: "Concludes that it approaches m, because both of those quotients are as close to m as we like once h is small enough", points: 1, dimension: proof }
+  solution: |
+    **(a)** At $x = 1$ both functions are 1, so $M(1) = 1$.
+
+    *For $h > 0$:* $x = 1 + h$ is greater than 1, so $x^2 > x$ and $M(1 + h) = (1 + h)^2$. The quotient is
+    $$\frac{(1 + h)^2 - 1}{h} = 2 + h,$$
+    which approaches 2.
+
+    *For $-1 < h < 0$:* $x = 1 + h$ is between 0 and 1, so $x^2 < x$ and $M(1 + h) = 1 + h$. The quotient is
+    $$\frac{(1 + h) - 1}{h} = 1.$$
+
+    From the two sides, the quotient approaches different numbers, 2 and 1. So it has no limit as $h \to 0$, and $M'(1)$ doesn't exist. (The graph of $M$ has a corner there.)
+
+    **(b)** Since $f(a) = g(a)$, $M(a)$ is equal to both of them.
+
+    Take any $h \ne 0$. Then $M(a + h)$ is either $f(a + h)$ or $g(a + h)$, whichever is larger. So
+    $$\frac{M(a + h) - M(a)}{h} \quad \text{is either} \quad \frac{f(a + h) - f(a)}{h} \quad \text{or} \quad \frac{g(a + h) - g(a)}{h}.$$
+
+    Which of the two it is may change again and again as $h$ gets smaller. That doesn't matter. As $h \to 0$, *both* of these quotients approach $m$. So once $h$ is close enough to 0, both are as close to $m$ as we like, and so is the quotient of $M$, because it is always one of them.
+
+    So the quotient of $M$ approaches $m$, which means that $M'(a) = m$.
