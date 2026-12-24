@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 18:46
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -207,6 +207,11 @@ Claim: 2026-12-24 18:46
 | `meth.exponentials.exponential-models` | 2026-12-24 18:40 | `one-reading-copied-wrongly`, `how-deep-the-light-goes`, `small-doubt-large-range`, `leaving-and-decaying`, `a-mixture-that-slows-down` |
 | `meth.exponentials.index-laws` | 2026-12-24 18:40 | `units-with-negative-indices`, `why-large-animals-eat-slowly`, `what-the-figures-promise`, `which-roots-are-whole`, `two-powers-one-sum` |
 | `meth.integrals.definite-integrals` | 2026-12-24 18:40 | `level-that-balances`, `symmetrical-about-another-line`, `two-places-to-stop`, `a-circle-in-disguise`, `two-regions-cover-a-rectangle` |
+| `meth.integrals.initial-conditions` | 2026-12-24 18:49 | `gradient-where-it-crosses`, `three-unknowns-three-points`, `a-diving-board-that-bends`, `one-line-two-curves`, `when-the-gradient-has-a-mirror` |
+| `meth.logarithms.log-graphs` | 2026-12-24 18:49 | `a-base-smaller-than-one`, `points-with-integer-coordinates`, `reflecting-a-moved-graph`, `one-gap-closes-one-stays`, `counting-dots-under-the-graph` |
+| `meth.proportions.sampling` | 2026-12-24 18:49 | `shares-that-are-not-whole`, `rounding-spoils-the-die`, `two-phones-two-chances`, `largest-value-in-a-sample`, `why-equal-groups-are-steadier` |
+| `meth.trigonometry.equations` | 2026-12-24 18:49 | `solutions-that-are-not-allowed`, `searchlight-that-faces-away`, `a-pole-around-a-corner`, `equations-that-share-a-solution`, `a-number-and-its-square` |
+| `meth.logarithms.ln-problems` | 2026-12-24 18:49 | `between-two-hyperbolas`, `rate-that-matches-the-average`, `lowest-points-in-a-line`, `twice-as-much-takes-longer`, `a-score-that-rewards-honesty` |
 
 ## Full
 
@@ -313,3 +318,8 @@ None yet.
 - `meth.trigonometry.angle-sums.sum-that-folds-up`: it proves a formula for a sum of cosines, with the identity to use proved in part (a). Products to sums is a named Specialist identity. Decide whether to keep it.
 - `meth.probability.binomial-expansion.squares-of-a-row`: it finds one coefficient in two ways. The syllabus doesn't list this. Decide whether to keep it.
 - Order of topics: `meth.probability.binomial-expansion.two-brackets-two-clues` solves a quadratic equation in topic 1.1, before quadratics in topic 1.2. Year 10 covers it. Decide whether to keep it there.
+- `meth.exponentials.exponential-graphs.whole-numbers-from-an-awkward-base`: it proves that every value is a whole number by going from each two values to the next. Induction is a Specialist topic, and the question doesn't name it. Decide whether to keep it.
+- `meth.proportions.sampling.why-equal-groups-are-steadier`: it adds the variances of independent people, a fact given in the stem. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.logarithms.ln-problems.a-score-that-rewards-honesty`: it finds the best announced probability for a score that uses ln, with the mean from Unit 3. The syllabus doesn't list this use. Decide whether to keep it.
+- `meth.integrals.definite-integrals.two-regions-cover-a-rectangle`: it proves an inequality between two integrals from areas (Young's inequality, not named). `area-from-the-other-axis` uses the same two regions in the case where the sides are equal. Decide whether to keep both.
+- `meth.exponentials.exponential-models.leaving-and-decaying`: it combines two half-lives, with the rule for multiplying the fractions given in the stem. The syllabus doesn't list this. Decide whether to keep it.
