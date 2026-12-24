@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-24 01:39
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -59,6 +59,11 @@ Claim: 2026-12-24 01:39
 | Continuous random variables and the normal distribution: Section Challenge | 2026-12-23 21:46 | 10 | 1: part (c) of `how-much-to-bid` didn't say that k must work for every v, and without that other values of k work when v = 100. Its solution said the best bid is 2v/3 whatever k is, which is false when 2v/3 is more than 100k |
 | Interval estimates for proportions: section quiz | 2026-12-23 21:46 | 16 | 4: a comma without quotes cut off the ends of 2 options in `what-a-larger-sample-fixes` and 2 in `which-statements-are-true`, where "apart from rounding" was lost and made a right option false (35% of 550 isn't a whole number); `how-many-possible-values` and `too-many-misses` were parts of the practice questions `small-sample-exactly` and `all-of-them-contain-p`, so `higher-the-second-time` and `one-miss-in-two-classes` replace them (written in this review, so nobody has checked them) |
 | Interval estimates for proportions: Section Challenge | 2026-12-23 21:46 | 10 | 0 |
+| Unit 4 quiz | 2026-12-24 01:44 | 3 of 30 | 2: `one-logarithm-minus-another` was the practice question `two-into-one` in `meth.logarithms.log-laws`, with one variant the same (its answers weren't wrong), so `whole-number-just-below` replaces it (1170, written in this review, so nobody has checked it); one variant of `two-readings-of-a-colony` said "after 1 days" and showed e^(1k), and now has other numbers. The other 27 aren't counted: the printout used to solve them also showed values that were their keys. Their answers were worked out again without the keys' help, most with a script, and no other error was found |
+
+## Review Again
+
+- Unit 4 quiz: only 3 of its 30 questions were solved before their answers were seen. Once nothing else is waiting, review it again and add a new row.
 
 ## Needs the Owner
 
@@ -109,3 +114,5 @@ Claim: 2026-12-24 01:39
 - For the review of the Unit 4 quiz: `share-of-old-trees` and the new section quiz question `fish-that-slip-through-the-net` both find the share of one kind in a mix of two normal distributions, from different facts. No decision is needed.
 - Checks: an option with a comma and no quotes, such as `text: The bias stays, because …`, loses everything after the comma, and the content build doesn't notice. No other question file has this now. Should the build reject it?
 - The 4 items logged on 2026-12-23 at 21:46 took under 15 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the numeric ones with scripts and the rest by hand with the proofs in outline, before the solutions were opened. The scratch files kept final answers and key steps, not full working. The decision above covers them too.
+- Unit 4 quiz (`whole-number-just-below`, 1170): written during a review, so nobody else has solved it. Check the question and its rating.
+- Unit 4 quiz (`from-proportion-to-people`, 1250): turns an interval for a proportion into one for a number of people, like the practice question `the-other-proportion` in `meth.proportions.confidence-intervals`, but in one step. Decide whether that is different enough for a quiz.
