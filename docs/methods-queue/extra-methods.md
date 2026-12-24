@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 23:10 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -272,6 +272,16 @@ Claim: 2026-12-24 23:10 UTC
 | `meth.integrals.fundamental-theorem` | 2026-12-24 22:47 | `two-constants-you-never-need`, `area-under-a-falling-graph`, `symmetry-passed-on`, `growing-in-both-directions`, `does-the-window-decide` |
 | `meth.logarithms.ln-calculus` | 2026-12-24 22:47 | `wave-inside-a-logarithm`, `line-cuts-a-hyperbola`, `same-gradient-as-its-logarithm`, `balloon-near-its-ceiling`, `how-large-is-a-factorial` |
 | `meth.proportions.confidence-intervals` | 2026-12-24 22:47 | `yes-interval-no-interval`, `size-of-a-group-in-the-sample`, `the-question-nobody-asked`, `count-the-cases`, `publishing-the-higher-result` |
+| `meth.further-differentiation.increments` | 2026-12-24 23:12 | `two-nearby-values`, `two-sensors-on-a-road`, `cost-of-a-faster-ship`, `there-and-back-again`, `start-below-or-above` |
+| `meth.functions.hyperbolas-powers` | 2026-12-24 23:12 | `watering-down-a-drink`, `why-giants-cannot-stand`, `crossings-a-known-distance-apart`, `always-two-crossings`, `points-in-groups-of-four` |
+| `meth.probability.probability-rules` | 2026-12-24 23:12 | `probabilities-that-shrink`, `three-ways-to-school`, `two-teachers-mark-essays`, `how-many-of-three-happen`, `habits-that-must-overlap` |
+| `meth.exponentials.exponential-equations` | 2026-12-24 23:12 | `back-to-the-same-total`, `ways-to-write-a-power`, `square-root-minus-cube-root`, `equation-that-factorizes`, `third-solution-is-not-a-fraction` |
+| `meth.sequences.geometric` | 2026-12-24 23:12 | `replaced-with-water`, `sum-and-sum-of-squares`, `three-or-four-of-each-length`, `ratio-barely-above-one`, `hidden-in-an-arithmetic-sequence` |
+| `meth.sequences.geometric-series` | 2026-12-24 23:12 | `fixed-raise-or-percentage`, `training-for-a-long-walk`, `decimals-that-close-in`, `series-that-adds-to-zero`, `total-that-never-reaches-three` |
+| `meth.sequences.growth` | 2026-12-24 23:12 | `monthly-and-yearly-rates`, `when-to-sell-the-car`, `towns-that-swap-people`, `bonus-every-few-years`, `doubled-by-then` |
+| `meth.differentiation.derivative-meaning` | 2026-12-24 23:12 | `water-in-water-out`, `gradient-graph-touches-the-axis`, `playing-a-video-differently`, `swapping-the-axes`, `graph-that-must-cross` |
+| `meth.differentiation.tangents` | 2026-12-24 23:12 | `angle-between-two-curves`, `how-many-tangents-with-this-gradient`, `tangent-after-tangent`, `ball-stuck-in-a-bowl`, `gradients-at-three-zeros` |
+| `meth.further-differentiation.second-derivative` | 2026-12-24 23:12 | `speeding-up-on-a-swing`, `boat-with-its-engine-off`, `one-ball-seen-from-another`, `polynomial-from-its-gradient-squared`, `pinned-at-both-ends` |
 
 ## Full
 
@@ -411,3 +421,5 @@ None yet.
 - `meth.continuous.normal-probabilities.median-of-two-groups-together`: it finds the median of two normal groups put together. The syllabus covers one normal distribution at a time. Decide whether to keep it.
 - `extra-specialist.md` has a stopped run: its claim is from 20:10 UTC on 2026-12-24. Its push `f34909ed` added 50 questions that aren't in its table, and CI failed on that push. Three checks in `differential-equations/modeling.yaml` (`price-that-settles`, `enzyme-breaking-down-a-drug`, `share-of-a-new-strain`) return a natural logarithm that the checker reads as base 10. The three keys are right. The checks need to return decimals. Later pushes are green only because they didn't check that file. This run left them alone, because they are in another lane.
 - `meth.logarithms.ln-calculus.balloon-near-its-ceiling`: it finds a time by integrating 1 ÷ speed, where the speed depends on height. The stem explains the idea, but it is close to separable differential equations, a Specialist topic. Decide whether to keep it.
+- `meth.sequences.geometric-series.decimals-that-close-in`: part (c) finds the fraction that a repeating decimal approaches. It uses only sums of n terms, but it is close to the sum of an infinite series, which the course doesn't name. Decide whether to keep it.
+- CI compares each push only with the push before it. If a push fails and the fix touches fewer files, the other files never get their SymPy check, although CI is green. That happened here: `65ad8387` stopped at two badly written keys in `growth.yaml`, and the green run on `843b84e4` checked only that file. This run checked the other nine files with `pnpm verify` afterwards, and all passed. Decide whether CI should compare with the last green push.
