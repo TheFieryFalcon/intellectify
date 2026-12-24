@@ -5,7 +5,7 @@ terms:
   - term: hydrocarbon
     definition: A compound of carbon and hydrogen only.
   - term: alkane
-    definition: A hydrocarbon with only single bonds between its carbon atoms.
+    definition: A hydrocarbon with only single bonds between its carbon atoms, which form a chain, with or without branches, and not a ring.
   - term: alkene
     definition: A hydrocarbon with a double bond between two of its carbon atoms.
   - term: full structural formula
@@ -21,7 +21,7 @@ terms:
 
 **Hydrocarbons.** A **hydrocarbon** is a compound of carbon and hydrogen only. Each carbon atom forms [4 covalent bonds](/chemistry/learn/chem.materials.covalent-molecular) and each hydrogen atom forms 1. Carbon atoms can join in long chains, so there are a great many hydrocarbons, and they need a system of names.
 
-- An **alkane** has only single bonds between its carbon atoms.
+- An **alkane** has only single bonds between its carbon atoms, which form a chain, with or without branches.
 - An **alkene** has one double bond between two of its carbon atoms.
 
 **Three ways to write a molecule.** The molecular formula of propane is $\ce{C3H8}$. It doesn't show how the atoms are joined.
@@ -66,7 +66,7 @@ A **condensed structural formula** lists the carbon atoms in order, each followe
 
 The ending gives the type: *-ane* for an alkane and *-ene* for an alkene. So $\ce{CH4}$ is methane, $\ce{C5H12}$ is pentane and $\ce{CH2=CH2}$ is ethene.
 
-**General formulas.** In a chain of $n$ carbon atoms with single bonds, each carbon atom has 2 hydrogen atoms, and each end has 1 more. So an alkane is $\ce{C_nH_{2n+2} }$. In an alkene, two carbon atoms use one more bond for each other, so there are 2 fewer hydrogen atoms: $\ce{C_nH_{2n} }$.
+**General formulas.** In a chain of $n$ carbon atoms with single bonds, each carbon atom has 2 hydrogen atoms, and each end has 1 more. So an alkane is $\ce{C_nH_{2n+2} }$. In an alkene, two carbon atoms use one more bond for each other, so there are 2 fewer hydrogen atoms: $\ce{C_nH_{2n} }$. Branches don't change these formulas.
 
 **Branches.** The **main chain** is the longest continuous chain of carbon atoms. A smaller group joined to it is an **alkyl group**. Its name has the ending *-yl*: $\ce{-CH3}$ is methyl and $\ce{-CH2CH3}$ is ethyl.
 
