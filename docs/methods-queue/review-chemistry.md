@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 11:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -20,6 +20,10 @@ Claim: 2026-12-24 11:40
 | `chem.materials.covalent-networks` | 2026-12-24 08:42 | 16 and the tutorial | 0 |
 | `chem.materials.bonding-properties` | 2026-12-24 08:42 | 25 and the tutorial | 1: `two-chlorides` rated 1430 for the tutorial's Example 2 with other substances, now 1390 (Tier 2) |
 | `chem.materials.percentage-composition` | 2026-12-24 08:42 | 13 and the tutorial | 1: `ore-for-a-target` asks for the appropriate number of significant figures, but one variant gave a mass of 250 kg, which could have 2 or 3, now 245 kg |
+| `chem.materials.naming-hydrocarbons` | 2026-12-24 11:43 | 17 and the tutorial | 5: the tutorial defined an alkane as any hydrocarbon with only single bonds, which includes rings, so CₙH₂ₙ₊₂ was wrong for some of them and `only-one-product` had a second answer (cyclooctane), and an alkane is now a chain; two variants of `branched-alkene-structure` rejected correct formulas such as `CH3CH=C(CH2CH3)CH3`; the title of `carbon-atoms-from-a-mass` said "alkene" for the alkane variants too; `branched-alkene-structure` rated 1470 for the tutorial's Example 3 with another molecule, now 1390 (Tier 2), and `structure-with-branches`, which is easier, 1410, now 1380 |
+| `chem.materials.hydrocarbon-reactions` | 2026-12-24 11:43 | 16 and the tutorial | 0 |
+| `chem.reactions.equations` | 2026-12-24 11:43 | 19 and the tutorial | 1: `a-precipitate-forms` rated 1440 for the tutorial's Example 3 with other substances, now 1390 (Tier 2) |
+| `chem.reactions.enthalpy` | 2026-12-24 11:43 | 16 and the tutorial | 1: `heat-for-a-given-amount` rated 1400 for the tutorial's Example 3 with other values, now 1390 (Tier 2) |
 
 ## Needs the Owner
 
@@ -31,3 +35,7 @@ Claim: 2026-12-24 11:40
 - `chem.materials.percentage-composition` (`water-in-the-crystals`, 1580): it finds x from a percentage of water in a few routine steps, but `crucible-data` in `chem.reactions.mass-stoichiometry`, which finds x from measured masses, is rated 1520. So it may be Tier 3 (about 1500). Decide the rating.
 - `chem.materials.percentage-composition` (`nitrogen-for-the-money`, 1450) and `chem.reactions.mole` (`cheapest-magnesium`, 1480): both compare two solids by the cost of one element in them. Decide whether to keep both.
 - The 3 skills logged last on 2026-12-24 (covalent networks to percentage composition) were checked in the same way: calculated answers from the stems for every variant, with a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision covers them.
+- `chem.reactions.equations`: only `vinegar-reactions` needs an organic salt written, and the tutorial doesn't mention the metal-last rule (the ionic formulas tutorial does). `docs/science-questions.md` wants such questions at more than one tier in every skill where these salts appear. Decide whether to add one, and a line in the tutorial.
+- `chem.materials.hydrocarbon-reactions` (`four-bottles-of-c4h8`): the rubric also accepts a ring of 3 carbon atoms with a methyl group for S, which stays orange with bromine water. Such small rings do react slowly with bromine. Decide whether to accept only the ring of 4.
+- `chem.materials.naming-hydrocarbons`: the tutorial's definition of an alkene still covers rings such as cyclohexene, which don't fit CₙH₂ₙ. Decide whether to limit it to chains, as for alkanes.
+- The 4 skills from naming hydrocarbons to energy changes, logged on 2026-12-24, were checked in under 10 minutes by the clock, CI included. Short answers for the questions, with written ones in outline and some equations balanced by hand without notes, were written down before the solutions were opened, and facts were checked from memory. The same decision as above covers them.
