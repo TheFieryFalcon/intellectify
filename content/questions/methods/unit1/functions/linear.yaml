@@ -479,3 +479,257 @@
         for i in range(p): regions += 1; drawn += 1
         for i in range(n - p): regions += drawn + 1; drawn += 1
         return {"a": regions}
+
+# Rating: compares three lines in pairs, then slides the middle one until it no longer goes below the other two; nearest anchor: Specialist questions near 1460.
+- id: meth.functions.linear.when-is-the-middle-plan-best
+  title: "When Is the Middle Phone Plan Best?"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1440 }
+  variants:
+    - { a: 5, f: 15, b: 2, c: 50, lo: 5, hi: '17.5', key: '(5, 17.5)', d: 3, g: 35, x: 10, F: 30, t: 20 }
+    - { a: 7, f: 15, b: 2, c: 49, lo: 3, hi: 17, key: '(3, 17)', d: 5, g: 34, x: 7, F: 35, t: 14 }
+    - { a: 6, f: 20, b: 2, c: 60, lo: 5, hi: 20, key: '(5, 20)', d: 4, g: 40, x: 10, F: 40, t: 20 }
+    - { a: 8, f: 18, b: 2, c: 40, lo: 3, hi: 11, key: '(3, 11)', d: 6, g: 22, x: 5, F: 30, t: 10 }
+  stem: |
+    A phone company has three plans for a month in which you use $x$ GB of data, where $x$ can be any positive number.
+
+    - **Light:** no fixed fee, and \${{a}} per GB
+    - **Middle:** a fixed fee of \${{f}}, and \${{b}} per GB
+    - **Unlimited:** \${{c}}, however much you use
+  parts:
+    - id: a
+      prompt: |
+        For which values of $x$ is the Middle plan cheaper than both of the others?
+      marks: 3
+      rating: 1420
+      answer: { type: interval, variable: x, key: '{{key}}' }
+    - id: b
+      prompt: |
+        The company raises the fixed fee of the Middle plan, but not its price per GB. What is the lowest fixed fee, in dollars, for which the Middle plan is *never* cheaper than both of the others?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{F}}' }
+  solution: |
+    The costs are the lines $y = {{a}}x$, $y = {{f}} + {{b}}x$ and $y = {{c}}$.
+
+    **(a)** Middle is cheaper than Light when ${{f}} + {{b}}x < {{a}}x$. So ${{d}}x > {{f}}$, and $x > {{lo}}$.
+
+    Middle is cheaper than Unlimited when ${{f}} + {{b}}x < {{c}}$. So ${{b}}x < {{g}}$, and $x < {{hi}}$.
+
+    Both are true for ${{lo}} < x < {{hi}}$.
+
+    **(b)** A higher fee moves the Middle line straight up. The lower of the other two lines rises along Light, and then stays flat along Unlimited. Its highest point is where they meet: ${{a}}x = {{c}}$, so $x = {{x}}$.
+
+    The Middle line is less steep than Light, so it stops going below the other two exactly when it passes through this point, $({{x}}, {{c}})$. With a fee of $F$,
+    $$F + {{b}} \times {{x}} = {{c}}, \qquad F = {{c}} - {{t}} = {{F}}.$$
+  verify: |
+    def answers(a, f, b, c, **rest):
+        x = symbols("x", real=True)
+        best = Interval.open(solve(a*x - f - b*x, x)[0], solve(f + b*x - c, x)[0])
+        # The fee at which Middle just touches the cheaper of the others: the greatest gap min(ax, c) - bx.
+        fee = max(min(a*Rational(k, 100), c) - b*Rational(k, 100) for k in range(1, 10001))
+        return {"a": best, "b": fee}
+
+# Rating: finds three separate ways for the triangle to fail, one of them easy to miss; nearest anchor: Specialist questions near 1550.
+- id: meth.functions.linear.three-lines-without-a-triangle
+  title: "Three Lines That Make No Triangle"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { l: 'y = x + 1', m: 'y = -2x + 7', n: 'y = kx - 3', p: 1, P: 1, q: -2, Q: 7, d: -3, X: 2, Y: 3, e: '2k - 3 = 3', k: 3 }
+    - { l: 'y = 2x - 1', m: 'y = -x + 8', n: 'y = kx - 4', p: 2, P: -1, q: -1, Q: 8, d: -4, X: 3, Y: 5, e: '3k - 4 = 5', k: 3 }
+    - { l: 'y = -x + 6', m: 'y = 3x - 2', n: 'y = kx + 10', p: -1, P: 6, q: 3, Q: -2, d: 10, X: 2, Y: 4, e: '2k + 10 = 4', k: -3 }
+    - { l: 'y = 4x - 3', m: 'y = x + 3', n: 'y = kx + 1', p: 4, P: -3, q: 1, Q: 3, d: 1, X: 2, Y: 5, e: '2k + 1 = 5', k: 2 }
+  stem: |
+    Three lines have equations
+    $${{l}}, \qquad {{m}}, \qquad {{n}}.$$
+    For most values of the constant $k$, the three lines enclose a triangle. Find every value of $k$ for which they don't.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: set, key: ['{{p}}', '{{q}}', '{{k}}'] }
+  solution: |
+    Three lines enclose a triangle when every two of them meet, at three different points. So it can fail in two ways.
+
+    **Two of the lines are parallel.** The first two lines have gradients {{p}} and {{q}}, so they aren't parallel to each other. The third is parallel to one of them when $k = {{p}}$ or $k = {{q}}$.
+
+    **All three lines pass through one point.** The first two meet at $({{X}}, {{Y}})$. The third line passes through this point when
+    $${{e}}, \qquad \text{so} \qquad k = {{k}}.$$
+
+    So there is no triangle when $k$ is {{p}}, {{q}} or {{k}}.
+  verify: |
+    def answers(p, P, q, Q, d, **rest):
+        x, y, k = symbols("x y k")
+        # The area of the triangle is 0 or undefined exactly when this product is.
+        c = lambda m1, c1, m2, c2: (c2 - c1)/(m1 - m2)
+        ab = solve([y - p*x - P, y - q*x - Q], [x, y])
+        through = solve(ab[y] - k*ab[x] - d, k)
+        return {"a": [p, q] + through}
+
+# Rating: follows a reflected ray with gradients that change sign, then finds the distance between parallel lines; nearest anchor: Specialist questions near 1580.
+- id: meth.functions.linear.corner-of-two-mirrors
+  title: "A Ray of Light in a Corner"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, proof: 1580 }
+  stem: |
+    Two flat mirrors meet at a right angle. In the diagram they lie along the positive $x$-axis and the positive $y$-axis. A ray of light comes down along a line with gradient $m > 0$ and hits the first mirror at $A(a, 0)$. It bounces to $B$ on the second mirror, and bounces again.
+
+    When light bounces off a mirror that lies along one of the axes, the gradient of its path changes sign but keeps its size.
+
+    ```diagram
+    view: [-1, 9, -1, 8.4]
+    width: 320
+    axes: { x: x, y: y }
+    alt: "A ray of light comes down to a point A on the x-axis, bounces up to the left to a point B on the y-axis, and then goes up to the right"
+    points: { A: [4, 0], B: [0, 4], P: [8, 4], Q: [4, 8] }
+    draw:
+      - { type: vector, from: P, to: A, color: accent }
+      - { type: vector, from: A, to: B, color: accent }
+      - { type: vector, from: B, to: Q, color: accent }
+      - { type: point, at: A, label: A, pos: s }
+      - { type: point, at: B, label: B, pos: w }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that the ray leaves along a line that is parallel to the one it came in on, whatever $m$ and $a$ are. Find the equations of both lines.
+      marks: 4
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: in, description: "Finds the equation of the incoming ray (e.g. y = m(x − a))", points: 1, dimension: reasoning }
+          - { id: between, description: "Finds the path from A to B, with gradient −m, and that B is (0, ma)", points: 1, dimension: reasoning }
+          - { id: out, description: "Finds the equation of the outgoing ray (e.g. y = mx + ma)", points: 1, dimension: reasoning }
+          - { id: parallel, description: "Concludes that both lines have gradient m but different intercepts, so they are parallel", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the shortest distance between these two lines when $m = \dfrac{3}{4}$ and $a = 5$.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: 6 }
+  solution: |
+    **(a)** The ray comes in through $A(a, 0)$ with gradient $m$, so its line is $y = m(x - a) = mx - ma$.
+
+    After the first bounce the gradient is $-m$. The path from $A$ is $y = -m(x - a)$. It meets the $y$-axis where $x = 0$, so $B$ is $(0, ma)$.
+
+    After the second bounce the gradient changes sign again, back to $m$. Through $B$, the line is $y = mx + ma$.
+
+    The two lines have the same gradient, $m$. Their $y$-intercepts, $-ma$ and $ma$, are different, because $m$ and $a$ aren't 0. So the lines are parallel. This doesn't depend on $m$ or $a$.
+
+    **(b)** The lines are $y = \dfrac{3}{4}x - \dfrac{15}{4}$ and $y = \dfrac{3}{4}x + \dfrac{15}{4}$. The shortest distance is along a perpendicular line, with gradient $-\dfrac{4}{3}$. Through $A(5, 0)$, this is $y = -\dfrac{4}{3}(x - 5)$. It meets the second line where
+    $$-\frac{4}{3}x + \frac{20}{3} = \frac{3}{4}x + \frac{15}{4}.$$
+
+    Multiply by 12: $-16x + 80 = 9x + 45$, so $x = \dfrac{35}{25} = 1.4$ and $y = -\dfrac{4}{3} \times (-3.6) = 4.8$. The distance from $A(5, 0)$ to $(1.4, 4.8)$ is
+    $$\sqrt{3.6^2 + 4.8^2} = \sqrt{36} = 6.$$
+
+    Three mirrors that meet at right angles send light straight back in the same way. This is how the reflectors on a bicycle work.
+  verify: |
+    def answers():
+        m, a = Rational(3, 4), 5
+        P = Point(a, 0)
+        return {"b": Line(Point(0, m*a), slope=m).distance(P)}
+
+# Rating: writes the condition as a product of two whole numbers and counts factor pairs; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.linear.lines-with-whole-intercepts
+  title: "Lines With Whole Number Intercepts"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1620
+  responseSkills: { calculation: 1550, reasoning: 1620 }
+  variants:
+    - { h: 3, k: 2, x: 4, y: 8, n: 6, F: '1 \times 6, \ 2 \times 3, \ 3 \times 2, \ 6 \times 1', N: 4 }
+    - { h: 4, k: 3, x: 5, y: 15, n: 12, F: '1 \times 12, \ 2 \times 6, \ 3 \times 4, \ 4 \times 3, \ 6 \times 2, \ 12 \times 1', N: 6 }
+    - { h: 5, k: 2, x: 6, y: 12, n: 10, F: '1 \times 10, \ 2 \times 5, \ 5 \times 2, \ 10 \times 1', N: 4 }
+    - { h: 3, k: 6, x: 4, y: 24, n: 18, F: '1 \times 18, \ 2 \times 9, \ 3 \times 6, \ 6 \times 3, \ 9 \times 2, \ 18 \times 1', N: 6 }
+  stem: |
+    A line passes through $({{h}}, {{k}})$. It crosses the $x$-axis at $(a, 0)$ and the $y$-axis at $(0, b)$, where $a$ and $b$ are positive whole numbers.
+  parts:
+    - id: a
+      prompt: |
+        One of these lines has $a = {{x}}$. Find its value of $b$.
+      rating: 1390
+      answer: { type: numeric, key: '{{y}}' }
+    - id: b
+      prompt: |
+        How many lines like this are there altogether?
+      marks: 4
+      rating: 1620
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** The gradient from $({{h}}, {{k}})$ to $({{x}}, 0)$ is $-{{k}}$. Going back from $x = {{h}}$ to $x = 0$ raises the line by ${{h}} \times {{k}} = {{n}}$. So $b = {{k}} + {{n}} = {{y}}$.
+
+    **(b)** The line falls from $(0, b)$ through $({{h}}, {{k}})$ to $(a, 0)$, so $a > {{h}}$ and $b > {{k}}$. The gradient is the same on both pieces:
+    $$\frac{ {{k}} - b}{ {{h}} } = \frac{0 - {{k}} }{a - {{h}} }, \qquad \text{so} \qquad (a - {{h}})(b - {{k}}) = {{n}}.$$
+
+    Both brackets are positive whole numbers, so they are a pair of factors of {{n}}:
+    $${{F}}.$$
+
+    Each pair gives one line. So there are {{N}} lines.
+  verify: |
+    def answers(h, k, x, **rest):
+        pairs = [(a, b) for a in range(1, 400) for b in range(1, 400) if h*b + k*a == a*b]
+        return {"a": [b for a, b in pairs if a == x][0], "b": len(pairs)}
+
+# Rating: finds one center with letters, then compares gradients or shares, with the other two centers given; nearest anchor: Specialist questions near 1660.
+- id: meth.functions.linear.three-centers-on-one-line
+  title: "Three Centers of a Triangle on One Line"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1730
+  responseSkills: { reasoning: 1700, proof: 1730 }
+  stem: |
+    A triangle has corners $A(0, a)$, $B(b, 0)$ and $C(c, 0)$, where $a \ne 0$ and $b \ne c$. Here are three points that could be called its "center".
+
+    - $H$ is where the lines from each corner, perpendicular to the opposite side, meet. You may use the fact that $H$ is $\left(0, -\dfrac{bc}{a}\right)$.
+    - $G$ is the average of the three corners: $\left(\dfrac{b + c}{3}, \dfrac{a}{3}\right)$.
+    - $K$ is the point that is the same distance from all three corners.
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of $K$ in terms of $a$, $b$ and $c$.
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: idea, description: "Uses the fact that K is the same distance from two corners, for two different pairs (e.g. it is on the perpendicular bisectors of BC and AB)", points: 1, dimension: reasoning }
+          - { id: across, description: "Finds the x-coordinate (b + c)/2", points: 1, dimension: reasoning }
+          - { id: equation, description: "Writes a correct equation for the y-coordinate", points: 1, dimension: reasoning }
+          - { id: up, description: "Finds the y-coordinate (a² + bc)/(2a)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $H$, $G$ and $K$ always lie on one straight line (unless they are all the same point).
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds the steps across and up from H to G and from H to K (or the two gradients)", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that one step is always the same multiple of the other (e.g. HG is two thirds of HK), or that the gradients are equal", points: 1, dimension: proof }
+          - { id: all, description: "Concludes for every triangle, including when b + c = 0 and the line is vertical", points: 1, dimension: proof }
+  solution: |
+    **(a)** $K$ is the same distance from $B$ and $C$, which are both on the $x$-axis. So it is on the vertical line halfway between them, $x = \dfrac{b + c}{2}$.
+
+    $K$ is also the same distance from $A$ and $B$. Let $K$ be $(x, y)$. Then
+    $$x^2 + (y - a)^2 = (x - b)^2 + y^2.$$
+
+    Expand and cancel $x^2$ and $y^2$: $-2ay + a^2 = -2bx + b^2$. So
+    $$y = \frac{a^2 - b^2 + 2bx}{2a} = \frac{a^2 - b^2 + b(b + c)}{2a} = \frac{a^2 + bc}{2a}.$$
+
+    So $K$ is $\left(\dfrac{b + c}{2}, \dfrac{a^2 + bc}{2a}\right)$.
+
+    **(b)** Compare the steps from $H$ to the other two points.
+
+    From $H$ to $G$: across $\dfrac{b + c}{3}$, and up
+    $$\frac{a}{3} + \frac{bc}{a} = \frac{a^2 + 3bc}{3a}.$$
+
+    From $H$ to $K$: across $\dfrac{b + c}{2}$, and up
+    $$\frac{a^2 + bc}{2a} + \frac{bc}{a} = \frac{a^2 + 3bc}{2a}.$$
+
+    Both parts of the first step are exactly $\dfrac{2}{3}$ of the second. So to get from $H$ to $G$, you go in the direction of $K$, two thirds of the way. $G$ is on the line segment from $H$ to $K$, and the three points lie on one line.
+
+    We never divided by $b + c$, so this also works when $b + c = 0$ and the line is vertical. If both steps are 0, then the three points are the same.

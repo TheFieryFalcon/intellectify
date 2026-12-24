@@ -2052,3 +2052,239 @@
     $$\frac{27}{4}(2a)^4 = 16 \times \frac{27}{4}a^4.$$
 
     So the second region is 16 times as large as the first, for every $a$. If we go on from $R$ in the same way, each region is 16 times the one before.
+
+# Rating: turns the least and greatest values into rectangles, whatever the sign of f; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.areas.measured-from-the-lowest-point
+  title: "Areas Measured From the Lowest and Highest Points"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440 }
+  variants:
+    - { w: 6, l: 4, h: 7, I: 5, s: 24, a: 29, t: 42, b: 37 }
+    - { w: 5, l: 3, h: 8, I: 11, s: 15, a: 26, t: 40, b: 29 }
+    - { w: 8, l: 2, h: 5, I: 9, s: 16, a: 25, t: 40, b: 31 }
+    - { w: 4, l: 6, h: 9, I: -7, s: 24, a: 17, t: 36, b: 43 }
+  stem: |
+    The graph of $y = f(x)$ for $0 \le x \le {{w}}$ has no breaks. It goes above and below the $x$-axis. Its lowest point has height $-{{l}}$ and its highest point has height ${{h}}$. Also, $\displaystyle\int_0^{ {{w}} } f(x)\,dx = {{I}}$.
+
+    Find the area between each line and the graph of $y = f(x)$, from $x = 0$ to $x = {{w}}$.
+  parts:
+    - id: a
+      prompt: |
+        The line $y = -{{l}}$
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        The line $y = {{h}}$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    The area between two graphs is the integral of the top one minus the bottom one. It doesn't matter where the $x$-axis is.
+
+    **(a)** The graph is never below $y = -{{l}}$, so the area is
+    $$\int_0^{ {{w}} } \left(f(x) - (-{{l}})\right)dx = \int_0^{ {{w}} } f(x)\,dx + \int_0^{ {{w}} } {{l}}\,dx = {{I}} + {{s}} = {{a}}.$$
+
+    **(b)** The graph is never above $y = {{h}}$, so the area is
+    $$\int_0^{ {{w}} } \left({{h}} - f(x)\right)dx = {{t}} - ({{I}}) = {{b}}.$$
+
+    To check, the two areas fill the whole rectangle between the lines. Its area is ${{w}} \times ({{h}} + {{l}})$, which is ${{a}} + {{b}}$.
+  verify: |
+    def answers(w, l, h, I, **rest):
+        # The heights and the integral fix both areas, so any curve with this integral gives them: here, a parabola.
+        x, k = symbols("x k")
+        f = -l + (h + l)*x/w + k*x*(w - x)
+        K = solve(integrate(f, (x, 0, w)) - I, k)[0]
+        g = f.subs(k, K)
+        return {"a": integrate(g + l, (x, 0, w)), "b": integrate(h - g, (x, 0, w))}
+
+# Rating: finds which curve is on top on each side of the crossing, then adds two exponential integrals; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.areas.growth-meets-decay
+  title: "Between a Growth Curve and a Decay Curve"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1440
+  responseSkills: { calculation: 1430, reasoning: 1420 }
+  variants:
+    - { a: 1, b: 2, A: 'e + e^{-1} - 2', B: 'e^2 + e^{-2} - 2', k: 'e^2 + e + e^{-1} + e^{-2} - 4' }
+    - { a: 1, b: 3, A: 'e + e^{-1} - 2', B: 'e^3 + e^{-3} - 2', k: 'e^3 + e + e^{-1} + e^{-3} - 4' }
+    - { a: 2, b: 3, A: 'e^2 + e^{-2} - 2', B: 'e^3 + e^{-3} - 2', k: 'e^3 + e^2 + e^{-2} + e^{-3} - 4' }
+    - { a: 4, b: 2, A: 'e^4 + e^{-4} - 2', B: 'e^2 + e^{-2} - 2', k: 'e^4 + e^2 + e^{-2} + e^{-4} - 4' }
+  stem: |
+    Find the exact total area between the curves $y = e^x$ and $y = e^{-x}$ from $x = -{{a}}$ to $x = {{b}}$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curves cross where $e^x = e^{-x}$, which is $e^{2x} = 1$, so only at $x = 0$. To the left of 0, $e^{-x}$ is larger. To the right, $e^x$ is larger. So split the area at 0.
+
+    From $x = -{{a}}$ to 0:
+    $$\int_{-{{a}} }^0 \left(e^{-x} - e^x\right)dx = \left[-e^{-x} - e^x\right]_{-{{a}} }^0 = {{A}}.$$
+
+    From 0 to $x = {{b}}$:
+    $$\int_0^{ {{b}} } \left(e^x - e^{-x}\right)dx = \left[e^x + e^{-x}\right]_0^{ {{b}} } = {{B}}.$$
+
+    The total area is ${{k}}$.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        left = integrate(exp(-x) - exp(x), (x, -a, 0))
+        right = integrate(exp(x) - exp(-x), (x, 0, b))
+        assert N(left) > 0 and N(right) > 0
+        return {"a": N(left + right, 25)}
+
+# Rating: finds the arch in terms of k, then sees that every k cancels; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.areas.arches-with-the-same-area
+  title: "Taller, Thinner, but the Same Area"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1560
+  responseSkills: { calculation: 1510, proof: 1550 }
+  stem: |
+    For each number $k > 0$, the curve $y = k^2x - k^3x^2$ and the $x$-axis enclose an arch. As $k$ increases, the arch gets taller and thinner.
+  parts:
+    - id: a
+      prompt: |
+        Prove that every one of these arches has the same area, and find the area.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: ends, description: "Finds both ends of the arch, x = 0 and x = 1/k", points: 1, dimension: proof }
+          - { id: integral, description: "Integrates k²x − k³x² correctly between these limits (e.g. k²x²/2 − k³x³/3)", points: 1, dimension: proof }
+          - { id: cancel, description: "Substitutes 1/k and shows that every k cancels", points: 1, dimension: proof }
+          - { id: area, description: "Concludes that the area is 1/6 for every k > 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        One of the arches is exactly as tall as it is wide. Find $k$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: 2 }
+  solution: |
+    **(a)** The curve meets the $x$-axis where $k^2x(1 - kx) = 0$, at $x = 0$ and $x = \dfrac{1}{k}$. Between these, $y$ is positive. So the area is
+    $$\int_0^{\frac{1}{k}} \left(k^2x - k^3x^2\right)dx = \left[\frac{k^2x^2}{2} - \frac{k^3x^3}{3}\right]_0^{\frac{1}{k}} = \frac{k^2}{2k^2} - \frac{k^3}{3k^3} = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}.$$
+
+    There is no $k$ left, so the area is $\dfrac{1}{6}$ for every $k > 0$.
+
+    **(b)** The width is $\dfrac{1}{k}$. By symmetry, the highest point is halfway along, at $x = \dfrac{1}{2k}$, and its height is
+    $$k^2 \times \frac{1}{2k} - k^3 \times \frac{1}{4k^2} = \frac{k}{2} - \frac{k}{4} = \frac{k}{4}.$$
+
+    The arch is as tall as it is wide when $\dfrac{k}{4} = \dfrac{1}{k}$. So $k^2 = 4$, and $k = 2$ because $k > 0$.
+  verify: |
+    def answers():
+        x, k = symbols("x k", positive=True)
+        y = k**2*x - k**3*x**2
+        end = solve(y, x)[0]
+        assert simplify(integrate(y, (x, 0, end)) - Rational(1, 6)) == 0
+        top = y.subs(x, solve(diff(y, x), x)[0])
+        return {"b": solve(simplify(top - end), k)[0]}
+
+# Rating: finds a greatest area in terms of a letter, then compares it with an integral in the same letter; nearest anchor: Specialist questions near 1580.
+- id: meth.integrals.areas.share-taken-by-the-best-rectangle
+  title: "The Share Taken by the Best Rectangle"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1580 }
+  stem: |
+    The curve $y = a^2 - x^2$, where $a > 0$, and the $x$-axis enclose a region. A rectangle is drawn inside the region. Two of its corners are on the $x$-axis, at $x = -t$ and $x = t$, and the other two are on the curve.
+
+    ```diagram
+    view: [-2.7, 2.7, -0.8, 4.8]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "A parabola that opens downward, with a rectangle inside it. Two corners of the rectangle are on the x-axis and two are on the curve"
+    points: { P: [-1.1, 0], Q: [1.1, 0], R: [1.1, 2.79], S: [-1.1, 2.79] }
+    draw:
+      - { type: function, fn: '4 - x^2', domain: [-2, 2], color: accent }
+      - { type: polygon, points: [P, Q, R, S], fill: true, color: good }
+      - { type: text, at: [-1.1, -0.4], text: '-t', pos: c }
+      - { type: text, at: [1.1, -0.4], text: 't', pos: c }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find, in terms of $a$, the value of $t$ for which the rectangle has the greatest area. $t =$
+      marks: 2
+      rating: 1520
+      answer: { type: expression, key: '\frac{a}{\sqrt{3}}', vars: { a: { domain: [0.5, 5] } } }
+    - id: b
+      prompt: |
+        This largest rectangle takes up the same fraction of the region, whatever $a$ is. Find the fraction exactly.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    **(a)** The rectangle is $2t$ wide and $a^2 - t^2$ high, so its area is $R = 2a^2t - 2t^3$, for $0 < t < a$. Then
+    $$\frac{dR}{dt} = 2a^2 - 6t^2 = 0 \qquad \text{when} \qquad t^2 = \frac{a^2}{3}, \quad t = \frac{a}{\sqrt{3}}.$$
+
+    $\dfrac{dR}{dt}$ is positive before this value and negative after it, so $R$ is greatest here.
+
+    **(b)** The largest rectangle has area
+    $$2t(a^2 - t^2) = \frac{2a}{\sqrt{3}} \times \frac{2a^2}{3} = \frac{4a^3}{3\sqrt{3}}.$$
+
+    The curve meets the $x$-axis at $x = -a$ and $x = a$, so the region has area
+    $$\int_{-a}^a (a^2 - x^2)\,dx = \left[a^2x - \frac{x^3}{3}\right]_{-a}^a = \frac{4a^3}{3}.$$
+
+    The fraction is $\dfrac{4a^3}{3\sqrt{3}} \div \dfrac{4a^3}{3} = \dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3}$, about 58%. The $a^3$ cancels, so it is the same for every $a$.
+  verify: |
+    def answers():
+        a, t, x = symbols("a t x", positive=True)
+        R = 2*t*(a**2 - t**2)
+        s = solve(diff(R, t), t)
+        assert len(s) == 1 and diff(R, t, 2).subs(t, s[0]).is_negative
+        region = integrate(a**2 - x**2, (x, -a, a))
+        return {"a": s[0], "b": radsimp(simplify(R.subs(t, s[0])/region))}
+
+# Rating: writes an area with an unknown function as an equation, then differentiates it; the function to study next is given; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.areas.always-one-third-of-the-rectangle
+  title: "A Curve That Always Takes One Third"
+  skills: { primary: meth.integrals.areas, secondary: [meth.integrals.fundamental-theorem] }
+  subsection: "Area under a curve"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710, synthesis: 1710 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $x \ge 0$. For $x > 0$, $f$ is positive and can be differentiated. Take any point $P$ on the graph with $x > 0$. The axes and the horizontal and vertical lines through $P$ form a rectangle.
+
+    Wherever $P$ is, the area under the graph from 0 to $P$ is exactly *one third* of the area of the rectangle. The graph passes through $(1, 5)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $xf'(x) = 2f(x)$ for every $x > 0$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes the condition as an equation with an integral (e.g. ∫₀ˣ f(t) dt = x f(x)/3)", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates both sides, using the fundamental theorem on the left and the product rule on the right", points: 1, dimension: proof }
+          - { id: rearrange, description: "Rearranges f(x) = (f(x) + x f′(x))/3 to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        By differentiating $\dfrac{f(x)}{x^2}$, find $f(x)$.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: quotient, description: "Differentiates f(x)/x² correctly (e.g. (x²f′(x) − 2x f(x))/x⁴)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses part (a) to show that this derivative is 0, so f(x)/x² is constant", points: 1, dimension: proof }
+          - { id: function, description: "Uses the point (1, 5) to conclude that f(x) = 5x²", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $P$ be the point $(x, f(x))$. The rectangle has area $xf(x)$. So for every $x > 0$,
+    $$\int_0^x f(t)\,dt = \frac{1}{3}xf(x).$$
+
+    Differentiate both sides. The left side gives $f(x)$, by the fundamental theorem of calculus. The right side needs the product rule:
+    $$f(x) = \frac{1}{3}\left(f(x) + xf'(x)\right).$$
+
+    So $3f(x) = f(x) + xf'(x)$, and $xf'(x) = 2f(x)$.
+
+    **(b)** By the quotient rule,
+    $$\frac{d}{dx}\left(\frac{f(x)}{x^2}\right) = \frac{x^2f'(x) - 2xf(x)}{x^4} = \frac{x\left(xf'(x) - 2f(x)\right)}{x^4} = 0,$$
+    using part (a). A function whose derivative is always 0 is constant, so $\dfrac{f(x)}{x^2} = c$ for every $x > 0$.
+
+    The point $(1, 5)$ gives $c = 5$. So $f(x) = 5x^2$.
+
+    This does work: $\displaystyle\int_0^x 5t^2\,dt = \frac{5x^3}{3}$, which is a third of $x \times 5x^2$.
