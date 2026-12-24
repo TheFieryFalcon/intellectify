@@ -2212,3 +2212,268 @@
             else:
                 hi = mid
         return {"c": N(lo, 20)}
+
+# Rating: replaces two unknowns by one through a fixed ratio; nearest anchor: a typical exam question near 1470.
+- id: meth.continuous.normal-probabilities.spread-that-grows-with-the-mean
+  title: "Spread That Grows With the Mean"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  variants:
+    - { R: 10, r: '0.1', c: 180, Q: 5, a: '0.95', z: '1.6449', f: '1.1645', m: '154.574720959', mr: '154.57', y: '-1', b: '0.158655253931', br: '0.1587' }
+    - { R: 8, r: '0.08', c: 150, Q: 10, a: '0.9', z: '1.2816', f: '1.1025', m: '136.051444649', mr: '136.05', y: '-1.25', b: '0.105649773667', br: '0.1056' }
+    - { R: 12, r: '0.12', c: 220, Q: 2, a: '0.98', z: '2.0537', f: '1.2464', m: '176.5012821', mr: '176.50', y: '-0.8333', b: '0.202328380964', br: '0.2023' }
+    - { R: 15, r: '0.15', c: 90, Q: 20, a: '0.8', z: '0.8416', f: '1.1262', m: '79.911693314', mr: '79.91', y: '-0.6667', b: '0.252492537547', br: '0.2525' }
+  stem: |
+    A farm grows many kinds of apple. For every kind, the masses are normally distributed, and the standard deviation is {{R}}% of the mean.
+  parts:
+    - id: a
+      prompt: |
+        For one kind, {{Q}}% of the apples have a mass of more than {{c}} g. Find the mean mass of this kind, in grams.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        For *any* kind, what proportion of the apples have a mass of less than 90% of the mean for their kind?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** Let the mean be $\mu$, so the standard deviation is ${{r}}\mu$. The area below {{c}} is ${{a}}$, and the standard score with this area below it is ${{z}}$. So
+    $$\frac{ {{c}} - \mu}{ {{r}}\mu} = {{z}}, \qquad {{c}} = \mu + {{r}}\mu \times {{z}} = {{f}}\mu, \qquad \mu \approx {{mr}} \text{ g}.$$
+
+    **(b)** The standard score of $0.9\mu$ is
+    $$\frac{0.9\mu - \mu}{ {{r}}\mu} = \frac{-0.1}{ {{r}} } \approx {{y}}.$$
+    The mean cancels, so the proportion is the same for every kind: $P(Z < {{y}}) \approx {{br}}$.
+  verify: |
+    def answers(R, c, Q, **rest):
+        z = N(sqrt(2)*erfinv(1 - 2*Rational(Q, 100)), 30)
+        r = Rational(R, 100)
+        m = symbols("m")
+        mean = solve(m + z*r*m - c, m)[0]
+        cdf = lambda x, u, s: (1 + erf((x - u)/(s*sqrt(2))))/2
+        return {"a": mean, "b": N(cdf(Rational(9, 10)*70, 70, r*70), 20)}
+
+# Rating: adds two tails and then conditions on them; nearest anchor: a typical exam question near 1440.
+- id: meth.continuous.normal-probabilities.too-long-or-too-short
+  title: "Too Long or Too Short?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { m: '50.3', s: '0.5', lo: '49', hi: '51', mid: '50', a: '0.0047', b: '0.0808', t: '0.0854178472575', tr: '0.0854', k: '0.9454307481', kr: '0.9454' }
+    - { m: '100.4', s: '0.8', lo: '98.5', hi: '101.5', mid: '100', a: '0.0088', b: '0.0846', t: '0.0933401974471', tr: '0.0933', k: '0.905994680366', kr: '0.9060' }
+    - { m: '20.1', s: '0.2', lo: '19.6', hi: '20.4', mid: '20', a: '0.0062', b: '0.0668', t: '0.0730168665946', tr: '0.0730', k: '0.914955740839', kr: '0.9150' }
+    - { m: '299', s: '1.5', lo: '297', hi: '303', mid: '300', a: '0.0912', b: '0.0038', t: '0.0950416002935', tr: '0.0950', k: '0.0403021472257', kr: '0.0403' }
+  stem: |
+    A machine cuts rods. Their lengths are normally distributed with mean ${{m}}$ mm and standard deviation ${{s}}$ mm. A rod is rejected if it is shorter than ${{lo}}$ mm or longer than ${{hi}}$ mm.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a rod is rejected.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{t}}', rounding: probability }
+    - id: b
+      prompt: |
+        A rod has been rejected. Find the probability that it is too long.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        The owner resets the machine, with the same standard deviation, so that a rejected rod is equally likely to be too long or too short. What is the new mean, in millimeters?
+      rating: 1400
+      answer: { type: numeric, key: '{{mid}}' }
+  solution: |
+    **(a)** Let $X$ be the length. There are two separate ways to be rejected:
+    $$P(X < {{lo}}) + P(X > {{hi}}) \approx {{a}} + {{b}}.$$
+    With full calculator values, the total is about ${{tr}}$.
+
+    **(b)** A rod that is too long is always rejected. So
+    $$P(\text{too long} \mid \text{rejected}) = \frac{P(X > {{hi}})}{P(\text{rejected})} \approx {{kr}},$$
+    with full calculator values.
+
+    **(c)** The two tails must have equal areas. The normal curve is symmetrical about its mean, so the mean must be halfway between ${{lo}}$ and ${{hi}}$, at ${{mid}}$ mm.
+  verify: |
+    def answers(m, s, lo, hi, **rest):
+        m, s, lo, hi = (Rational(str(v)) for v in (m, s, lo, hi))
+        below = lambda x, u: N(erfc((u - x)/(s*sqrt(2)))/2, 25)
+        above = lambda x, u: N(erfc((x - u)/(s*sqrt(2)))/2, 25)
+        u = symbols("u")
+        new = solve((u - lo) - (hi - u), u)[0]
+        assert abs(below(lo, new) - above(hi, new)) < 1e-20
+        total = below(lo, m) + above(hi, m)
+        return {"a": total, "b": above(hi, m)/total, "c": new}
+
+# Rating: sets two standard scores equal in size, then reverses a condition; nearest anchor: Specialist questions near 1550.
+- id: meth.continuous.normal-probabilities.equally-wrong-both-ways
+  title: "A Test That Is Equally Wrong Both Ways"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { m: 50, s: 8, n: 80, t: 12, w: 10, wd: '0.1', wc: '0.9', c: 62, z: '1.5', e: '0.0668072012689', er: '0.0668', o: '0.9332', sum: 20, num: 1240, g: '0.608158083063', gr: '0.6082' }
+    - { m: 40, s: 5, n: 70, t: 10, w: 5, wd: '0.05', wc: '0.95', c: 50, z: '2', e: '0.0227501319482', er: '0.0228', o: '0.9772', sum: 15, num: 750, g: '0.693329706525', gr: '0.6933' }
+    - { m: 100, s: 12, n: 140, t: 20, w: 25, wd: '0.25', wc: '0.75', c: 115, z: '1.25', e: '0.105649773667', er: '0.1056', o: '0.8944', sum: 32, num: 3680, g: '0.738339437426', gr: '0.7383' }
+    - { m: 30, s: 4, n: 51, t: 10, w: 2, wd: '0.02', wc: '0.98', c: 36, z: '1.5', e: '0.0668072012689', er: '0.0668', o: '0.9332', sum: 14, num: 504, g: '0.221832474305', gr: '0.2218' }
+  stem: |
+    A blood test measures the level of a protein. For healthy people the level is normally distributed with mean {{m}} and standard deviation {{s}}. For people with a certain disease it is normally distributed with mean {{n}} and standard deviation {{t}}. The test is *positive* if the level is above a number $c$.
+
+    The doctors choose $c$ so that the probability of a positive test for a healthy person is the same as the probability of a negative test for a person with the disease.
+  parts:
+    - id: a
+      prompt: |
+        $c =$
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find the probability that the test gives the wrong result for a healthy person.
+      rating: 1450
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{w}}% of the people who take the test have the disease. A person's test is positive. Find the probability that this person has the disease.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{g}}', rounding: probability }
+  solution: |
+    **(a)** For a healthy person, a wrong result is an area *above* $c$. For a person with the disease, it is an area *below* $c$. The two areas are equal, so $c$ is the same number of standard deviations above the first mean as it is below the second:
+    $$\frac{c - {{m}} }{ {{s}} } = \frac{ {{n}} - c}{ {{t}} }.$$
+
+    Multiply both sides by ${{s}} \times {{t}}$ and solve: ${{t}}c - {{m}} \times {{t}} = {{n}} \times {{s}} - {{s}}c$, so ${{sum}}c = {{num}}$ and $c = {{c}}$.
+
+    **(b)** The standard score of {{c}} for healthy people is $\dfrac{ {{c}} - {{m}} }{ {{s}} } = {{z}}$. The probability of a wrong result is $P(Z > {{z}}) \approx {{er}}$.
+
+    **(c)** A positive test comes from a person with the disease (probability ${{wd}}$, positive with probability $1 - {{er}} = {{o}}$) or from a healthy person (probability ${{wc}}$, positive with probability ${{er}}$). So
+    $$P(\text{disease} \mid \text{positive}) = \frac{ {{wd}} \times {{o}} }{ {{wd}} \times {{o}} + {{wc}} \times {{er}} } \approx {{gr}}.$$
+
+    The test makes the same small proportion of mistakes in both groups. But there are many more healthy people, so many of the positive tests are theirs.
+  verify: |
+    def answers(m, s, n, t, w, **rest):
+        c = symbols("c")
+        cut = solve(Rational(1, s)*(c - m) - Rational(1, t)*(n - c), c)[0]
+        above = lambda x, u, d: N(erfc((x - u)/(d*sqrt(2)))/2, 25)
+        wrong = above(cut, m, s)
+        right = above(cut, n, t)
+        assert abs(1 - right - wrong) < 1e-20
+        w = Rational(w, 100)
+        return {"a": cut, "b": wrong, "c": w*right/(w*right + (1 - w)*wrong)}
+
+# Rating: turns a time into a speed, which reverses the inequality, and tests for symmetry; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.normal-probabilities.normal-speeds-strange-times
+  title: "Normal Speeds, Strange Times"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { d: 120, m: 80, s: 8, t: '1.6', x: 75, ex: '=', p: '0.265985529049', pr: '0.2660', u: '66.84', v: '93.16', l: '1.28812267466', lr: '1.2881', h: '1.79530068419', hr: '1.7953', M: '1.5', e: '0.212', f: '0.295' }
+    - { d: 90, m: 60, s: 5, t: '1.6', x: '56.25', ex: '=', p: '0.226627352377', pr: '0.2266', u: '51.78', v: '68.22', l: '1.31917868026', lr: '1.3192', h: '1.73826610958', hr: '1.7383', M: '1.5', e: '0.181', f: '0.238' }
+    - { d: 200, m: 100, s: 10, t: '2.5', x: 80, ex: '=', p: '0.0227501319482', pr: '0.0228', u: '83.55', v: '116.45', l: '1.71749689955', lr: '1.7175', h: '2.39373424558', hr: '2.3937', M: '2', e: '0.283', f: '0.394' }
+    - { d: 300, m: 75, s: 6, t: '4.4', x: '68.18', ex: '\approx', p: '0.127902203988', pr: '0.1279', u: '65.13', v: '84.87', l: '3.5348545357', lr: '3.5349', h: '4.60611016026', hr: '4.6061', M: '4', e: '0.465', f: '0.606' }
+  stem: |
+    Trucks drive {{d}} km from a mine to a port, each at its own steady speed. The speeds are normally distributed with mean {{m}} km/h and standard deviation {{s}} km/h. Let $T$ be the time that a truck takes, in hours.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(T > {{t}})$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        5% of the trucks take less than $a$ hours. Find $a$, correct to 4 decimal places.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{l}}', places: 4 }
+    - id: c
+      prompt: |
+        5% of the trucks take more than $b$ hours. Find $b$, correct to 4 decimal places.
+      rating: 1530
+      answer: { type: numeric, key: '{{h}}', places: 4 }
+    - id: d
+      prompt: |
+        Half of the trucks take longer than ${{M}}$ hours. Use this and your answers to (b) and (c) to explain why $T$ isn't normally distributed.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: distances, description: "Compares how far a and b are from the median and finds that the distances are different", points: 1, dimension: reasoning }
+          - { id: symmetry, description: "Explains that for a normal distribution the 5th and 95th percentiles are equally far from the median, because the curve is symmetrical", points: 1, dimension: reasoning }
+  solution: |
+    Let $X$ be the speed, so $T = \dfrac{ {{d}} }{X}$. A *longer* time means a *lower* speed.
+
+    **(a)** $T > {{t}}$ when $X < \dfrac{ {{d}} }{ {{t}} } {{ex}} {{x}}$. So $P(T > {{t}}) = P\left(X < \dfrac{ {{d}} }{ {{t}} }\right) \approx {{pr}}$.
+
+    **(b)** The 5% of trucks with the shortest times have the *highest* speeds. 5% of the speeds are above ${{v}}$ km/h, so
+    $$a = \frac{ {{d}} }{ {{v}} } \approx {{lr}} \text{ hours},$$
+    with the full calculator value of the speed.
+
+    **(c)** 5% of the speeds are below ${{u}}$ km/h, so $b = \dfrac{ {{d}} }{ {{u}} } \approx {{hr}}$ hours.
+
+    **(d)** The median of $T$ is ${{M}}$. The value $a$ is about ${{e}}$ below it, but $b$ is about ${{f}}$ above it. A normal curve is symmetrical about its center, so the 5th and 95th percentiles would be the same distance from the median. They aren't, so $T$ isn't normal. The long times are more spread out than the short ones.
+  verify: |
+    def answers(d, m, s, t, **rest):
+        z = N(sqrt(2)*erfinv(Rational(9, 10)), 30)
+        t = Rational(str(t))
+        # Chance that a time is above y, from the speed
+        above = lambda y: N(erfc((m - d/y)/(s*sqrt(2)))/2, 25)
+        a, b = d/(m + z*s), d/(m - z*s)
+        assert abs(above(a) - 0.95) < 1e-12 and abs(above(b) - 0.05) < 1e-12
+        return {"a": above(t), "b": a, "c": b}
+
+# Rating: turns repeated halving into a tail area and a power of a half; nearest anchor: a typical exam question near 1490.
+- id: meth.continuous.normal-probabilities.only-the-top-half-goes-through
+  title: "Only the Top Half Goes Through"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1500 }
+  variants:
+    - { m: 1500, s: 200, L: 2000, c: '1872.54637348', cr: '1872.55', p: '0.00621', i: '161.0', n: 8, nm: 7, A: 128, B: 256 }
+    - { m: 1200, s: 150, L: 1650, c: '1479.40978011', cr: '1479.41', p: '0.00135', i: '740.8', n: 10, nm: 9, A: 512, B: 1024 }
+    - { m: 1400, s: 250, L: 1900, c: '1865.68296686', cr: '1865.68', p: '0.0228', i: '44.0', n: 6, nm: 5, A: 32, B: 64 }
+    - { m: 1600, s: 180, L: 2230, c: '1935.29173614', cr: '1935.29', p: '0.000233', i: '4298.7', n: 13, nm: 12, A: 4096, B: 8192 }
+  stem: |
+    A very large number of players enter an online game contest. Their ratings are normally distributed with mean {{m}} and standard deviation {{s}}. In each round, the players who are still in the contest are split at the median of *their* ratings. The half with the higher ratings goes through, and the other half is out. Ratings don't change during the contest.
+  parts:
+    - id: a
+      prompt: |
+        Find the lowest rating that goes through round 5.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        After how many rounds do all the players who are left have ratings above {{L}} for the first time?
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Each round keeps the top half of the players who are left. After 5 rounds, the players left are the top $\left(\dfrac{1}{2}\right)^5 = \dfrac{1}{32}$ of *all* the players. So find the rating $k$ with $P(X > k) = \dfrac{1}{32}$, which is $P(X < k) = \dfrac{31}{32}$. The inverse normal command gives $k \approx {{cr}}$.
+
+    **(b)** The proportion of all players with ratings above {{L}} is $P(X > {{L}}) \approx {{p}}$, which is 1 in about ${{i}}$. After $n$ rounds, the top $\dfrac{1}{2^n}$ are left. All of them are above {{L}} when
+    $$\frac{1}{2^n} \le P(X > {{L}}), \qquad \text{that is,} \qquad 2^n \ge {{i}}.$$
+
+    Since $2^{ {{nm}} } = {{A}}$ is too small and $2^{ {{n}} } = {{B}}$ is large enough, this first happens after {{n}} rounds.
+  verify: |
+    def answers(m, s, L, **rest):
+        above = lambda x: N(erfc((x - m)/(s*sqrt(2)))/2, 25)
+        cut = m + s*N(sqrt(2)*erfinv(1 - 2*Rational(1, 32)), 25)
+        assert abs(above(cut) - Rational(1, 32)) < 1e-15
+        left, n = Rational(1), 0
+        while left > above(L):
+            left, n = left/2, n + 1
+        return {"a": cut, "b": n}

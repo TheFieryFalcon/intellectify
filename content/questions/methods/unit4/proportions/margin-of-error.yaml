@@ -1367,7 +1367,7 @@
       answer: { type: numeric, key: '{{e}}', rounding: probability }
     - id: c
       prompt: |
-        Which of these guesses is certain to avoid a margin of error above the target, whatever the sample shows?
+        The library wants to be certain that the margin of error isn't above its target, whatever the sample shows. Which guess should it use to choose the sample size?
       rating: 1400
       options:
         - { id: a, text: 'A guess that is a little too low' }
@@ -1496,9 +1496,15 @@
     So the result doesn't show that the medicine is perfectly safe. It fits quite well with any proportion of bad reactions up to about ${{cr}}$.
   verify: |
     def answers(n, p, **rest):
-        x = symbols("x", positive=True)
-        root = nsolve((1 - x)**n - 0.05, x, 3.0/n, prec=25)
-        return {"b": (1 - Rational(str(p)))**n, "c": root}
+        # Halve the interval that contains the greatest p again and again
+        lo, hi = Float(0, 40), Float(1, 40)
+        for _ in range(100):
+            mid = (lo + hi)/2
+            if (1 - mid)**n >= Rational(1, 20):
+                lo = mid
+            else:
+                hi = mid
+        return {"b": (1 - Rational(str(p)))**n, "c": lo}
 
 # Rating: bounds the formula at both ends of a range of proportions; nearest anchor: Specialist questions near 1560.
 - id: meth.proportions.margin-of-error.one-over-the-square-root

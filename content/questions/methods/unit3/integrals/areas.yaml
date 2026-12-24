@@ -2288,3 +2288,267 @@
     The point $(1, 5)$ gives $c = 5$. So $f(x) = 5x^2$.
 
     This does work: $\displaystyle\int_0^x 5t^2\,dt = \frac{5x^3}{3}$, which is a third of $x \times 5x^2$.
+
+# Rating: sees that the lower boundary changes, so one integral isn't enough; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.areas.floor-that-changes
+  title: "The Region Whose Floor Changes"
+  skills: { primary: meth.integrals.areas, secondary: [meth.functions.circles] }
+  subsection: "Area between two curves"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560, synthesis: 1540 }
+  variants:
+    - { c: 2, b: 2, p: 1, q: 4, z: 'x^2 - 5x + 4 = 0', f: '(x - 1)(x - 4) = 0', u: '\frac{4}{3}', v: '\frac{19}{6}', k: '\frac{9}{2}', ma: '-1' }
+    - { c: 6, b: 3, p: 4, q: 9, z: 'x^2 - 13x + 36 = 0', f: '(x - 4)(x - 9) = 0', u: '\frac{32}{3}', v: '\frac{61}{6}', k: '\frac{125}{6}', ma: '-2' }
+    - { c: 12, b: 4, p: 9, q: 16, z: 'x^2 - 25x + 144 = 0', f: '(x - 9)(x - 16) = 0', u: '36', v: '\frac{127}{6}', k: '\frac{343}{6}', ma: '-3' }
+    - { c: 20, b: 5, p: 16, q: 25, z: 'x^2 - 41x + 400 = 0', f: '(x - 16)(x - 25) = 0', u: '\frac{256}{3}', v: '\frac{217}{6}', k: '\frac{243}{2}', ma: '-4' }
+  stem: |
+    The graph of $y^2 = x$ is made of two curves: $y = \sqrt{x}$ and $y = -\sqrt{x}$. The line $y = x - {{c}}$ cuts off a region from it.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of the two points where the line meets the graph of $y^2 = x$.
+      marks: 2
+      rating: 1440
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        Find the area of the region enclosed by the line and the graph of $y^2 = x$.
+      marks: 4
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Substitute $y = x - {{c}}$: $(x - {{c}})^2 = x$, so ${{z}}$ and ${{f}}$. The solutions are $x = {{p}}$ and $x = {{q}}$.
+
+    At $x = {{p}}$ the line gives $y = {{ma}}$, on the lower curve. At $x = {{q}}$ it gives $y = {{b}}$, on the upper curve.
+
+    **(b)** The top of the region is always $y = \sqrt{x}$, but the bottom changes at $x = {{p}}$. From $x = 0$ to $x = {{p}}$ it is the lower curve $y = -\sqrt{x}$. From $x = {{p}}$ to $x = {{q}}$ it is the line. So use two integrals:
+    $$\int_0^{ {{p}} } \left(\sqrt{x} - (-\sqrt{x})\right)dx = \left[\frac{4}{3}x^{\frac{3}{2} }\right]_0^{ {{p}} } = {{u}},$$
+    $$\int_{ {{p}} }^{ {{q}} } \left(\sqrt{x} - (x - {{c}})\right)dx = \left[\frac{2}{3}x^{\frac{3}{2} } - \frac{x^2}{2} + {{c}}x\right]_{ {{p}} }^{ {{q}} } = {{v}}.$$
+
+    The area is ${{u}} + {{v}} = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        # Measure across instead: for each y the region goes from x = y**2 to x = y + c
+        y = symbols("y", real=True)
+        ends = sorted(solve(y**2 - y - c, y))
+        return {"a": [e**2 for e in ends], "b": integrate(y + c - y**2, (y, ends[0], ends[1]))}
+
+# Rating: finds a common factor in a general area and turns it into a condition; nearest anchor: a typical exam question near 1530.
+- id: meth.integrals.areas.strips-that-shrink-by-one-factor
+  title: "Strips That Shrink by One Factor"
+  skills: { primary: meth.integrals.areas, secondary: [meth.sequences.geometric] }
+  subsection: "Area under a curve"
+  rating: 1540
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1540, synthesis: 1520 }
+  variants:
+    - { a: 6, n1: 1, d1: 2, K: '-\frac{x}{2}', e: '-\frac{1}{2}', A: 12, v: '9.21', n: 11, m: 10, R: '0.6065' }
+    - { a: 4, n1: 1, d1: 5, K: '-\frac{x}{5}', e: '-\frac{1}{5}', A: 20, v: '23.03', n: 25, m: 24, R: '0.8187' }
+    - { a: 3, n1: 1, d1: 1, K: '-x', e: '-1', A: 3, v: '4.61', n: 6, m: 5, R: '0.3679' }
+    - { a: 5, n1: 1, d1: 4, K: '-\frac{x}{4}', e: '-\frac{1}{4}', A: 20, v: '18.42', n: 20, m: 19, R: '0.7788' }
+  stem: |
+    The region under the curve $y = {{a}}e^{ {{K}} }$ for $x \ge 0$ is cut by vertical lines into strips that are 1 unit wide. $A_1$ is the area of the strip from $x = 0$ to $x = 1$, $A_2$ is the area of the strip from $x = 1$ to $x = 2$, and so on.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $A_1$.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{A}}\left(1 - e^{ {{e}} }\right)', form: [exact] }
+    - id: b
+      prompt: |
+        Each strip's area is $r$ times the area of the strip before it. Find the exact value of $r$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: 'e^{ {{e}} }', form: [exact] }
+    - id: c
+      prompt: |
+        Which is the first strip whose area is less than 1% of $A_1$? Give the value of $n$ for this strip, $A_n$.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** $A_1 = \displaystyle\int_0^1 {{a}}e^{ {{K}} }\,dx = \Big[-{{A}}e^{ {{K}} }\Big]_0^1 = {{A}}\left(1 - e^{ {{e}} }\right).$
+
+    **(b)** Take any strip, from $x = m$ to $x = m + 1$, and the next one, from $x = m + 1$ to $x = m + 2$. The next one is the same piece of the graph moved 1 unit along. Moving 1 unit to the right multiplies every height by the same number:
+    $${{a}}e^{ {{K}} } \quad \text{becomes} \quad {{a}}e^{ {{K}} } \times e^{ {{e}} }.$$
+    So every area is multiplied by $r = e^{ {{e}} }$ as well.
+
+    **(c)** The areas are a geometric sequence, so $A_n = A_1r^{n-1}$. We need $r^{n-1} < 0.01$, where $r \approx {{R}}$. Solving $r^{n-1} = 0.01$ on a calculator gives $n - 1 \approx {{v}}$. The powers of $r$ get smaller as the index goes up, so the first whole number that works is $n - 1 = {{m}}$, and $n = {{n}}$.
+  verify: |
+    def answers(a, n1, d1, **rest):
+        x = symbols("x", real=True)
+        f = a*exp(-Rational(n1, d1)*x)
+        A = lambda n: integrate(f, (x, n - 1, n))
+        r = simplify(A(2)/A(1))
+        assert abs(N(A(7)/A(6) - r)) < 1e-12
+        n = 1
+        while N(A(n)/A(1)) >= 0.01:
+            n += 1
+        return {"a": A(1), "b": exp(-Rational(n1, d1)) if abs(N(r - exp(-Rational(n1, d1)))) < 1e-12 else r, "c": n}
+
+# Rating: uses equal areas to find a level, then a second area above it; nearest anchor: a typical exam question near 1530.
+- id: meth.integrals.areas.leveling-a-heap-of-sand
+  title: "Leveling a Heap of Sand"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1530
+  responseSkills: { calculation: 1500, reasoning: 1520, reading: 1490 }
+  variants:
+    - { w: 6, s: 6, h: '1', A: '12', g: '6', L: '2', up: '1', W: 6, z: 'x^2 - 6x + 6 = 0', a: '\sqrt{3}', c: 3, I: '4\sqrt{3}', k: '\frac{2\sqrt{3} }{3}', hw: '6' }
+    - { w: 6, s: 12, h: '0.5', A: '6', g: '3', L: '1', up: '0.5', W: 6, z: 'x^2 - 6x + 6 = 0', a: '\sqrt{3}', c: 3, I: '4\sqrt{3}', k: '\frac{\sqrt{3} }{3}', hw: '3' }
+    - { w: 12, s: 12, h: '1', A: '36', g: '24', L: '3', up: '2', W: 24, z: 'x^2 - 12x + 24 = 0', a: '2\sqrt{3}', c: 6, I: '32\sqrt{3}', k: '\frac{8\sqrt{3} }{3}', hw: '12' }
+    - { w: 12, s: 24, h: '2', A: '36', g: '12', L: '3', up: '1', W: 24, z: 'x^2 - 12x + 24 = 0', a: '2\sqrt{3}', c: 6, I: '32\sqrt{3}', k: '\frac{4\sqrt{3} }{3}', hw: '24' }
+  stem: |
+    Sand lies between two vertical walls, {{w}} m apart. Seen from the front, the top of the sand is the curve
+    $$y = {{h}} + \frac{x({{w}} - x)}{ {{s}} }, \qquad 0 \le x \le {{w}},$$
+    where the floor is the $x$-axis, the walls are at $x = 0$ and $x = {{w}}$, and lengths are in meters. A worker rakes the sand until its top is flat. The heap looks the same all the way back, and no sand is added or taken away.
+  parts:
+    - id: a
+      prompt: |
+        Find the height of the flat top above the floor.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{L}}', unit: m }
+    - id: b
+      prompt: |
+        Look at the front view before the raking. Find the exact area of the sand that was above the height in part (a), in m².
+      marks: 4
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The area of the front view doesn't change. Before the raking it is
+    $$\int_0^{ {{w}} } \left({{h}} + \frac{ {{w}}x - x^2}{ {{s}} }\right)dx = {{h}} \times {{w}} + \frac{1}{ {{s}} }\left[\frac{ {{w}}x^2}{2} - \frac{x^3}{3}\right]_0^{ {{w}} } = {{hw}} + {{g}} = {{A}}.$$
+    Afterward it is a rectangle {{w}} m wide, so its height is ${{A}} \div {{w}} = {{L}}$ m.
+
+    **(b)** The curve is at the new height when $\dfrac{ {{w}}x - x^2}{ {{s}} } = {{L}} - {{h}} = {{up}}$. This gives ${{w}}x - x^2 = {{W}}$, so
+    $${{z}}, \qquad x = {{c}} \pm {{a}}.$$
+
+    Between these values the curve is above the flat top. Its height above it is
+    $$\frac{ {{w}}x - x^2 - {{W}} }{ {{s}} } = \frac{\left({{a}}\right)^2 - (x - {{c}})^2}{ {{s}} }.$$
+    Move the graph {{c}} units to the left, so that the limits are $\pm{{a}}$. This doesn't change the area:
+    $$\frac{1}{ {{s}} }\int_{-{{a}} }^{ {{a}} } \left(\left({{a}}\right)^2 - x^2\right)dx = \frac{1}{ {{s}} } \times \frac{4}{3}\left({{a}}\right)^3 = \frac{ {{I}} }{ {{s}} } = {{k}} \text{ m}^2.$$
+  verify: |
+    def answers(w, s, h, **rest):
+        x = symbols("x", real=True)
+        y = Rational(str(h)) + x*(w - x)/s
+        level = integrate(y, (x, 0, w))/w
+        r = sorted(solve(y - level, x))
+        above = simplify(integrate(expand(y - level), (x, r[0], r[1])))
+        below = simplify(integrate(expand(level - y), (x, 0, r[0])) + integrate(expand(level - y), (x, r[1], w)))
+        assert simplify(above - below) == 0
+        return {"a": level, "b": above}
+
+# Rating: counts whole arches and then solves for part of one; nearest anchor: a typical exam question near 1480.
+- id: meth.integrals.areas.how-far-until-the-area-is-reached
+  title: "How Far Until the Area Is Reached?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1490 }
+  variants:
+    - { T: '5', F: 4, fp: '2\pi', r: '1', cu: '0', u: '\frac{\pi}{2}', k: '\frac{5\pi}{2}', g: '1', w: 'two complete arches' }
+    - { T: '2.5', F: 2, fp: '\pi', r: '0.5', cu: '\frac{1}{2}', u: '\frac{\pi}{3}', k: '\frac{4\pi}{3}', g: '1.5', w: 'one complete arch' }
+    - { T: '7.5', F: 6, fp: '3\pi', r: '1.5', cu: '-\frac{1}{2}', u: '\frac{2\pi}{3}', k: '\frac{11\pi}{3}', g: '0.5', w: 'three complete arches' }
+    - { T: '4.5', F: 4, fp: '2\pi', r: '0.5', cu: '\frac{1}{2}', u: '\frac{\pi}{3}', k: '\frac{7\pi}{3}', g: '0.5', w: 'two complete arches' }
+    - { T: '3.5', F: 2, fp: '\pi', r: '1.5', cu: '-\frac{1}{2}', u: '\frac{2\pi}{3}', k: '\frac{5\pi}{3}', g: '0.5', w: 'one complete arch' }
+  stem: |
+    The total area between the curve $y = \sin x$ and the $x$-axis, from $x = 0$ to $x = k$, is exactly ${{T}}$. (Areas above and below the axis both count as positive.)
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $k$.
+      marks: 4
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_0^k \sin x\,dx$.
+      rating: 1400
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** The arch from $x = 0$ to $x = \pi$ has an area of
+    $$\int_0^{\pi} \sin x\,dx = \Big[-\cos x\Big]_0^{\pi} = 1 + 1 = 2.$$
+    Every other arch, above or below the axis, has the same shape, so its area is 2 as well.
+
+    So ${{T}}$ is made of {{w}}, with a total area of {{F}}, and an area of ${{r}}$ from the next arch. Let the part of the next arch be $u$ units wide. It has the same area as the first $u$ units of the first arch:
+    $$\int_0^u \sin x\,dx = 1 - \cos u = {{r}}, \qquad \cos u = {{cu}}, \qquad u = {{u}}.$$
+    So $k = {{fp}} + {{u}} = {{k}}$.
+
+    **(b)** Here areas below the axis count as negative, but the antiderivative takes care of that:
+    $$\int_0^k \sin x\,dx = 1 - \cos k = {{g}}.$$
+  verify: |
+    def answers(T, **rest):
+        T = Rational(str(T))
+        # Try every multiple of pi/6 and add up the area one arch at a time
+        def total(j):
+            whole, part = divmod(j, 6)
+            return 2*whole + 1 - cos(pi*part/6)
+        ks = [Rational(j, 6)*pi for j in range(1, 60) if total(j) == T]
+        assert len(ks) == 1
+        x = symbols("x")
+        return {"a": ks[0], "b": integrate(sin(x), (x, 0, ks[0]))}
+
+# Rating: sees one region as a moved copy of another and compares what is left; nearest anchor: Specialist questions near 1600.
+- id: meth.integrals.areas.path-with-one-width
+  title: "A Winding Path With One Width"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1610
+  responseSkills: { calculation: 1480, reasoning: 1590, proof: 1610 }
+  stem: |
+    The function $f$ is increasing for $0 \le x \le b$, and its graph has no breaks. Also, $f(0) = 0$ and $f(b) = h$. The graph of $y = f(x)$ is one edge of a path. The other edge is the same graph moved $c$ units to the right, where $c > 0$. The path runs from the line $y = 0$ up to the line $y = h$.
+
+    ```diagram
+    view: [-0.6, 7.6, -0.7, 4.9]
+    width: 360
+    axes: { x: x, y: y }
+    alt: "A rising curve from the origin to the horizontal line y = h, and the same curve moved c units to the right. The region between the curves is the path"
+    points: { A: [4, 4], B: [6, 4], O: [0, 0], C: [2, 0] }
+    draw:
+      - { type: line, y: 4, dashed: true, color: muted }
+      - { type: function, fn: 'x^2/4', domain: [0, 4], color: accent }
+      - { type: function, fn: '(x - 2)^2/4', domain: [2, 6], color: accent }
+      - { type: segment, from: O, to: C, color: good, label: 'c' }
+      - { type: segment, from: A, to: B, color: good, label: 'c' }
+      - { type: text, at: [-0.3, 4.35], text: 'h' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that the area of the path is $ch$, whatever the function $f$ is.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: region, description: "Chooses regions whose difference is the path (e.g. the regions between the y-axis and each edge, below y = h)", points: 1, dimension: reasoning }
+          - { id: first, description: "Finds the area of the first region in terms of the integral of f (e.g. bh minus the integral of f from 0 to b), or names it", points: 1, dimension: reasoning }
+          - { id: moved, description: "Explains that moving the graph doesn't change the area, so the second region is the first one plus a rectangle c wide and h high", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Subtracts to get ch, and points out that nothing else about f is left", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A path crosses a park between the lines $y = 0$ and $y = 40$. Its edges are $y = \dfrac{x^2}{10}$, for $x \ge 0$, and the same curve moved 3 units to the right. Lengths are in meters. Find the area of the path, in m².
+      rating: 1470
+      answer: { type: numeric, key: '120' }
+  solution: |
+    **(a)** Look at the region between the $y$-axis and the first edge, below $y = h$. It is a rectangle $b$ wide and $h$ high without the part under the graph, so its area is
+    $$S = bh - \int_0^b f(x)\,dx.$$
+
+    Now look at the region between the $y$-axis and the *second* edge, below $y = h$. Cut it with the vertical line $x = c$.
+
+    - To the left of $x = c$ is a rectangle $c$ wide and $h$ high, with area $ch$.
+    - To the right of $x = c$ is the first region again, moved $c$ units to the right. Moving a region doesn't change its area, so this is $S$.
+
+    So the second region has area $ch + S$. The path is what is left when the first region is taken away from the second:
+    $$(ch + S) - S = ch.$$
+    The integral of $f$ has canceled, so the area is the same for every such function.
+
+    **(b)** Here $c = 3$ and $h = 40$. The function $f(x) = \dfrac{x^2}{10}$ is increasing from 0 at $x = 0$ to 40 at $x = 20$. So the area is $3 \times 40 = 120$ m².
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**2/10
+        # Under y = 40 and above the first edge, less the part above the second edge
+        first = integrate(40 - f, (x, 0, 20))
+        second = 3*40 + integrate(40 - f.subs(x, x - 3), (x, 3, 23))
+        return {"b": second - first}
