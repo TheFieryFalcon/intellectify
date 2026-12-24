@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 09:13
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -52,6 +52,16 @@ Claim: 2026-12-24 09:13
 | `meth.logarithms.log-laws` | 2026-12-24 08:40 | `everything-in-base-ten`, `rounding-to-the-same-number`, `logarithms-for-free`, `two-enormous-numbers`, `three-neighbors` |
 | `meth.proportions.margin-of-error` | 2026-12-24 08:40 | `which-survey-was-larger`, `five-percent-more-confidence`, `sharing-the-interviews`, `small-margin-large-doubt`, `four-is-enough` |
 | `meth.trigonometry.triangles` | 2026-12-24 08:40 | `hundred-percent-road`, `signal-along-a-road`, `perpendicular-inclinations`, `larger-angle-longer-side`, `greatest-perimeter-from-sixty` |
+| `meth.differentiation.derivative-meaning` | 2026-12-24 09:14 | `ahead-but-slower`, `gradient-in-steps`, `if-nothing-changed`, `which-is-the-gradient`, `always-getting-faster` |
+| `meth.exponentials.exponential-equations` | 2026-12-24 09:14 | `years-of-the-planets`, `bases-with-nothing-in-common`, `square-against-exponential`, `multiply-the-equations`, `half-the-rate-twice-the-time` |
+| `meth.integrals.areas` | 2026-12-24 09:14 | `areas-after-transformations`, `between-two-parabolas-and-the-axis`, `two-thirds-of-the-box`, `one-wave-twice-as-fast`, `equal-areas-must-meet` |
+| `meth.integrals.fundamental-theorem` | 2026-12-24 09:14 | `subtracting-at-the-start`, `integrals-from-two-tangents`, `function-behind-an-exponential`, `choosing-both-ends`, `matching-pairs-from-the-ends` |
+| `meth.logarithms.ln-calculus` | 2026-12-24 09:14 | `left-side-of-the-axis`, `equal-shares-under-one-over-x`, `area-that-stops-at-ln-two`, `antiderivative-of-one-over-cosine`, `trapping-a-logarithm` |
+| `meth.probability.probability-rules` | 2026-12-24 09:14 | `square-on-a-spinner`, `fewest-trials-behind-a-decimal`, `two-people-choose-the-same`, `both-against-neither`, `how-much-one-trial-can-change` |
+| `meth.proportions.confidence-intervals` | 2026-12-24 09:14 | `using-only-the-lower-end`, `people-who-did-not-answer`, `asking-whole-households`, `intervals-that-do-not-meet`, `what-rounding-hides` |
+| `meth.sequences.geometric` | 2026-12-24 09:14 | `new-sequences-from-old`, `first-term-far-below-zero`, `notes-on-a-piano`, `paper-cut-in-half`, `faster-kind-takes-over` |
+| `meth.sequences.geometric-series` | 2026-12-24 09:14 | `ahead-today-ahead-in-total`, `tree-of-pipes`, `odd-places-and-even-places`, `larger-than-all-before`, `product-that-becomes-a-sum` |
+| `meth.sequences.growth` | 2026-12-24 09:14 | `count-in-the-missing-year`, `two-ways-to-lose-value`, `when-prices-rise-too`, `buying-a-car-that-is-not-new`, `money-that-lasts-forever` |
 
 ## Full
 
@@ -66,3 +76,6 @@ None yet.
 - `meth.functions.functions.split-into-two-symmetries`: it defines even and odd functions in the question and proves that every function splits into one of each. The syllabus names neither. Decide whether to keep it.
 - `meth.discrete.random-variables.fair-race-to-a-head`: a game that can go on without end, compared one round at a time. Decide whether to keep it.
 - `meth.discrete.binomial.value-of-p-that-explains-it-best`: it proves that p = x/n makes the result of a binomial experiment most likely, with no name for the method. The syllabus doesn't list this use of a stationary point. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.area-that-stops-at-ln-two`: it integrates 1/(x(x + 1)) with the split into two fractions given in the stem. Partial fractions is a Specialist technique. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.antiderivative-of-one-over-cosine`: it finds the integral of 1/cos x by differentiating a given logarithm. The syllabus doesn't name this integral. Decide whether to keep it.
+- CI gap: if the content build fails, SymPy doesn't run, and the next push checks only the files that push changes. So a green run can leave question files from the failed push unchecked. This run changed those files again to get them checked. Decide whether the check should start from the last green commit.
