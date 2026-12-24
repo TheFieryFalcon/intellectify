@@ -735,3 +735,264 @@
         while worst(n) > Rational(1, 100):
             n += 1
         return {"b": n}
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: turns a run of successes into an inequality with the unknown on top and bottom; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.probability-rules.how-many-wins-in-a-row
+  title: "How Many Wins in a Row?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1420, reading: 1390 }
+  variants:
+    - { s: 24, n: 40, e: '28', t: '0.7', u: '0.3', g: 4, k: 14, z: 8, m: 9, h: 48 }
+    - { s: 26, n: 40, e: '28', t: '0.7', u: '0.3', g: 2, k: 7, z: 12, m: 13, h: 52 }
+    - { s: 28, n: 50, e: '35', t: '0.7', u: '0.3', g: 7, k: 24, z: 6, m: 7, h: 56 }
+    - { s: 32, n: 50, e: '35', t: '0.7', u: '0.3', g: 3, k: 10, z: 14, m: 15, h: 64 }
+  words: { who: person }
+  stem: |
+    {{who}} has won {{s}} of {{n}} games of chess against a computer.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that {{who}} wins every game from now on. After how many more games does the relative frequency of a win first reach at least ${{t}}$?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Suppose instead that {{who}} loses every game from now on. After how many more games does the relative frequency of a win first fall below $0.5$?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Every extra win adds 1 to the number of wins *and* 1 to the number of games. After $k$ more wins we need
+    $$\frac{ {{s}} + k}{ {{n}} + k} \ge {{t}}.$$
+
+    Multiply both sides by ${{n}} + k$, which is positive:
+    $${{s}} + k \ge {{e}} + {{t}}k, \qquad {{u}}k \ge {{g}}, \qquad k \ge \frac{ {{g}} }{ {{u}} }.$$
+
+    The smallest whole number is $k = {{k}}$.
+
+    **(b)** A loss adds 1 to the number of games only. After $m$ more losses we need
+    $$\frac{ {{s}} }{ {{n}} + m} < 0.5, \qquad {{n}} + m > {{h}}, \qquad m > {{z}}.$$
+
+    So it first happens after {{m}} more games.
+  verify: |
+    def answers(s, n, t, **rest):
+        k = 0
+        while Rational(s + k, n + k) < Rational(t):
+            k += 1
+        m = 0
+        while Rational(s, n + m) >= Rational(1, 2):
+            m += 1
+        return {"a": k, "b": m}
+
+# Rating: sees that the complement is easier to count, then repeats it for other lengths; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.probability.probability-rules.codes-with-a-seven
+  title: "Codes With at Least One 7"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The complement rule"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  variants:
+    - { L: 4, W: '10\,000', V: '6561', p: '0.3439', q: '0.6561' }
+    - { L: 3, W: '1000', V: '729', p: '0.271', q: '0.729' }
+    - { L: 5, W: '100\,000', V: '59\,049', p: '0.40951', q: '0.59049' }
+  stem: |
+    A lock has a code of {{L}} digits. Each digit can be anything from 0 to 9, and every code is equally likely.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the code has at least one 7.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        A company wants locks with longer codes. What is the smallest number of digits for which a code is more likely to have a 7 than not to have one?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '7' }
+  solution: |
+    **(a)** Count the codes with *no* 7. Each digit then has 9 choices in place of 10, so there are $9^{ {{L}} } = {{V}}$ of these, out of $10^{ {{L}} } = {{W}}$ codes. By the complement rule,
+    $$P(\text{at least one 7}) = 1 - \frac{9^{ {{L}} }}{10^{ {{L}} }} = 1 - {{q}} = {{p}}.$$
+
+    **(b)** With $n$ digits, the probability of no 7 is $0.9^n$. A 7 is more likely than not when this is less than 0.5. Try values:
+    $$0.9^6 \approx 0.5314, \qquad 0.9^7 \approx 0.4783.$$
+
+    So 7 digits are needed. It is tempting to say 5, because each digit adds $\dfrac{1}{10}$ to the chance. But codes with more than one 7 would then be counted more than once.
+  verify: |
+    def answers(L, **rest):
+        with7 = sum(1 for c in range(10**L) if "7" in str(c))
+        n = 1
+        while 1 - Rational(9, 10)**n <= Rational(1, 2):
+            n += 1
+        return {"a": Rational(with7, 10**L), "b": n}
+
+# Rating: finds the least and greatest size of one entry and counts between them; nearest anchor: solve XA = X + B (1480).
+- id: meth.probability.probability-rules.tables-that-fit-the-totals
+  title: "How Many Tables Fit the Totals?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Two-way tables"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1430 }
+  variants:
+    - { T: 100, A: 80, B: 45, nA: 20, nB: 55, x: 30, y: 5, p: '\frac{1}{20}', lo: 25, hi: 45, k: 21, e: 25 }
+    - { T: 100, A: 70, B: 55, nA: 30, nB: 45, x: 40, y: 15, p: '\frac{3}{20}', lo: 25, hi: 55, k: 31, e: 25 }
+    - { T: 120, A: 90, B: 50, nA: 30, nB: 70, x: 32, y: 12, p: '\frac{1}{10}', lo: 20, hi: 50, k: 31, e: 20 }
+    - { T: 60, A: 45, B: 35, nA: 15, nB: 25, x: 26, y: 6, p: '\frac{1}{10}', lo: 20, hi: 35, k: 16, e: 20 }
+  stem: |
+    {{T}} students were asked whether they own a phone and whether they own a tablet. A report gives only the totals.
+
+    | | Tablet | No tablet | Total |
+    |---|---|---|---|
+    | Phone | | | {{A}} |
+    | No phone | | | {{nA}} |
+    | Total | {{B}} | {{nB}} | {{T}} |
+  parts:
+    - id: a
+      prompt: |
+        Suppose that {{x}} students own both. One of the {{T}} students is chosen at random. Find the probability that this student owns neither.
+      marks: 2
+      rating: 1340
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Now suppose that you know only the totals. In how many ways can the four empty entries be filled in?
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The tablet column adds to {{B}}, so ${{B}} - {{x}}$ students own a tablet but no phone. The "No phone" row adds to {{nA}}, so the number who own neither is ${{nA}} - ({{B}} - {{x}}) = {{y}}$. The probability is $\dfrac{ {{y}} }{ {{T}} } = {{p}}$.
+
+    **(b)** Part (a) shows that one entry fixes the other three. Let $x$ be the number who own both. Then the table is
+
+    | | Tablet | No tablet |
+    |---|---|---|
+    | Phone | $x$ | ${{A}} - x$ |
+    | No phone | ${{B}} - x$ | $x - {{e}}$ |
+
+    where the last entry is ${{nA}} - ({{B}} - x) = x - {{e}}$.
+
+    No entry can be negative. So $x \ge {{e}}$ from the last entry, and $x \le {{B}}$ from the one before it. The other two conditions, $x \ge 0$ and $x \le {{A}}$, add nothing new. So $x$ can be any whole number from {{lo}} to {{hi}}, which is ${{hi}} - {{lo}} + 1 = {{k}}$ ways.
+  verify: |
+    def answers(T, A, B, x, **rest):
+        fits = [(b, A - b, B - b, T - A - B + b) for b in range(T + 1)]
+        fits = [f for f in fits if min(f) >= 0]
+        return {"a": Rational([f for f in fits if f[0] == x][0][3], T), "b": len(fits)}
+
+# Rating: proves a bound from the addition rule and repeats it for many events; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.probability-rules.many-small-risks
+  title: "Many Small Risks Added Together"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1600
+  responseSkills: { calculation: 1500, reasoning: 1590, proof: 1580 }
+  variants:
+    - { n: 200, d: '0.0002', g: '0.04' }
+    - { n: 300, d: '0.0001', g: '0.03' }
+    - { n: 150, d: '0.0004', g: '0.06' }
+    - { n: 250, d: '0.0002', g: '0.05' }
+  stem: |
+    You may use the addition rule: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ for any two events.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $P(A \cup B \cup C) \le P(A) + P(B) + P(C)$ for any three events $A$, $B$ and $C$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: two, description: "Explains that P(A ∪ B) ≤ P(A) + P(B), because the probability of the intersection is never negative", points: 1, dimension: reasoning }
+          - { id: group, description: "Treats A ∪ B as a single event and uses the result for two events again, with C", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Combines the two inequalities to reach the result for three events", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A satellite has {{n}} parts. Each part fails during a flight with probability ${{d}}$. Nothing is known about how the failures affect each other. What is the greatest possible probability that at least one part fails?
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{g}}', rounding: probability }
+    - id: c
+      prompt: |
+        What is the least possible probability that at least one part fails?
+      rating: 1600
+      answer: { type: numeric, key: '{{d}}', rounding: probability }
+  solution: |
+    **(a)** A probability is never negative, so $P(A \cap B) \ge 0$. The addition rule then gives, for any two events,
+    $$P(A \cup B) = P(A) + P(B) - P(A \cap B) \le P(A) + P(B).$$
+
+    Now let $D = A \cup B$. This is an event too, so the same result works for $D$ and $C$:
+    $$P(D \cup C) \le P(D) + P(C) \le P(A) + P(B) + P(C).$$
+    Since $D \cup C = A \cup B \cup C$, this is the result.
+
+    **(b)** The step in part (a) can be repeated, adding one more event each time. So the probability that at least one of the {{n}} parts fails is at most ${{n}} \times {{d}} = {{g}}$.
+
+    It can really be this large. If no two parts ever fail on the same flight, the events are mutually exclusive, and their probabilities add exactly.
+
+    **(c)** The event "at least one part fails" contains the event "part 1 fails", so its probability is at least {{d}}. It is exactly {{d}} if the parts always fail together: either all of them fail or none do.
+  verify: |
+    def answers(n, d, **rest):
+        # Model a flight as a random point on [0, 1); each part fails on an interval of length d.
+        d = Rational(d)
+        apart = Union(*[Interval.Ropen(i*d, (i + 1)*d) for i in range(n)]).measure
+        together = Union(*[Interval.Ropen(0, d) for i in range(n)]).measure
+        return {"b": apart, "c": together}
+
+# Rating: has to see that a difference of two probabilities leaves the overlap out; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.probability.probability-rules.nearly-the-same-event
+  title: "Events That Nearly Always Agree"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1630
+  responseSkills: { calculation: 1560, reasoning: 1620, proof: 1620 }
+  variants:
+    - { p: '0.6', d: '0.05', lo: '0.55', hi: '0.65' }
+    - { p: '0.4', d: '0.03', lo: '0.37', hi: '0.43' }
+    - { p: '0.7', d: '0.08', lo: '0.62', hi: '0.78' }
+    - { p: '0.3', d: '0.04', lo: '0.26', hi: '0.34' }
+  stem: |
+    Let $d$ be the probability that *exactly one* of the events $A$ and $B$ happens.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $P(A) - P(B) \le d$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: split, description: "Splits A and B into the part they share and the part they don't (e.g. P(A) = P(A ∩ B) + P(A ∩ not B)), or draws a Venn diagram with letters for the regions", points: 1, dimension: reasoning }
+          - { id: difference, description: "Shows that P(A) − P(B) = P(A ∩ not B) − P(not A ∩ B)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Compares this with d = P(A ∩ not B) + P(not A ∩ B), using that probabilities are never negative", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A cheap test and an expensive test for the same illness give different results for only a fraction ${{d}}$ of all people. The expensive test is positive for a fraction ${{p}}$ of people. Let $q$ be the fraction of people for whom the cheap test is positive. Find all possible values of $q$.
+      marks: 2
+      rating: 1630
+      answer: { type: interval, variable: q, key: '[{{lo}}, {{hi}}]' }
+  solution: |
+    **(a)** Let $x = P(A \cap \overline{B})$, $y = P(\overline{A} \cap B)$ and $z = P(A \cap B)$. Then
+    $$P(A) = x + z, \qquad P(B) = y + z, \qquad d = x + y.$$
+
+    The shared part $z$ cancels when we subtract:
+    $$P(A) - P(B) = x - y.$$
+
+    Since $y \ge 0$, $x - y \le x + y = d$. So $P(A) - P(B) \le d$.
+
+    **(b)** Choose a person at random. Let $A$ be "the expensive test is positive" and $B$ be "the cheap test is positive". The tests differ when exactly one of these happens, so $d = {{d}}$.
+
+    From part (a), ${{p}} - q \le {{d}}$, so $q \ge {{lo}}$. Swapping the names of the two events gives $q - {{p}} \le {{d}}$ as well, so $q \le {{hi}}$.
+
+    Every value in between is possible. In part (a), $x$ and $y$ can be any two numbers that add to {{d}}, and $q = {{p}} - x + y$. When $x = {{d}}$ and $y = 0$, $q = {{lo}}$. When $x = 0$ and $y = {{d}}$, $q = {{hi}}$.
+  verify: |
+    def answers(p, d, **rest):
+        p, d = Rational(p), Rational(d)
+        # x = P(A only), y = P(B only), z = P(both), w = P(neither), all at least 0
+        vals = []
+        for i in range(101):
+            x = d*Rational(i, 100); y = d - x; z = p - x; w = 1 - x - y - z
+            assert min(x, y, z, w) >= 0
+            vals.append(y + z)
+        return {"b": Interval(min(vals), max(vals))}

@@ -1156,3 +1156,239 @@
             return tuple(sorted((p, e//g) for p, e in f.items()))
         S = [shape(n) for n in range(2, 101)]
         return {"a": nsimplify(N(log(8)/log(4), 30), rational=True), "b": sum(1 for u in S for v in S if u == v)}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: finds a sign that should have turned and says why; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-equations.sign-that-should-have-turned
+  title: "The Inequality Sign That Should Have Turned"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { r: '0.6', s: '0.01', c: '9.02', w: 9, n: 10 }
+    - { r: '0.8', s: '0.02', c: '17.53', w: 17, n: 18 }
+    - { r: '0.7', s: '0.005', c: '14.85', w: 14, n: 15 }
+    - { r: '0.9', s: '0.05', c: '28.43', w: 28, n: 29 }
+  words: { who: person }
+  stem: |
+    {{who}} wants every whole number $n$ for which ${{r}}^n < {{s}}$, and writes:
+
+    > **Line 1:** $\log_{10}\left({{r}}^n\right) < \log_{10} {{s}}$
+    >
+    > **Line 2:** $n\log_{10} {{r}} < \log_{10} {{s}}$
+    >
+    > **Line 3:** $n < \dfrac{\log_{10} {{s}} }{\log_{10} {{r}} }$
+    >
+    > **Line 4:** $n < {{c}}$, so $n$ is at most {{w}}
+  parts:
+    - id: a
+      prompt: |
+        Which line has the mistake? Explain what is wrong with it.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: line, description: "Says that the mistake is in Line 3", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that the logarithm divided by is negative because the base of the power is less than 1, so the inequality sign must turn around", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find the smallest whole number $n$ for which ${{r}}^n < {{s}}$. $n =$
+      rating: 1390
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** The mistake is in Line 3. Since ${{r}} < 1$, $\log_{10} {{r}}$ is negative. Dividing both sides of an inequality by a negative number turns the sign around, so Line 3 should be
+    $$n > \frac{\log_{10} {{s}} }{\log_{10} {{r}} }.$$
+
+    A quick test shows that something is wrong: when $n = 1$, the power is {{r}}, which isn't less than {{s}}.
+
+    **(b)** The correct result is $n > {{c}}$, so the smallest whole number is $n = {{n}}$. The powers of {{r}} get smaller and smaller, so every larger $n$ works too.
+  verify: |
+    def answers(r, s, **rest):
+        a, t, n = Rational(r), Rational(s), 1
+        while a**n >= t:
+            n += 1
+        return {"b": n}
+
+# Rating: turns every logarithm into base 2, then solves a pair of linear equations; nearest anchor: solve XA = X + B (1480).
+- id: meth.logarithms.log-equations.two-bases-two-unknowns
+  title: "Two Bases and Two Unknowns"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1490
+  responseSkills: { calculation: 1480, reasoning: 1450 }
+  variants:
+    - { A: 4, B: 5, C: 8, D: 10, p: 2, q: 4, x: 4, y: 16, S: 6 }
+    - { A: 5, B: 4, C: 10, D: 8, p: 4, q: 2, x: 16, y: 4, S: 12 }
+    - { A: 5, B: 7, C: 10, D: 14, p: 2, q: 6, x: 4, y: 64, S: 6 }
+    - { A: 8, B: 7, C: 16, D: 14, p: 6, q: 4, x: 64, y: 16, S: 18 }
+  stem: |
+    Solve the simultaneous equations
+    $$\log_2 x + \log_4 y = {{A}}, \qquad \log_4 x + \log_2 y = {{B}}.$$
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      marks: 2
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        $y =$
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    Write everything in base 2. By the change of base rule,
+    $$\log_4 y = \frac{\log_2 y}{\log_2 4} = \frac{\log_2 y}{2},$$
+    and in the same way $\log_4 x = \dfrac{\log_2 x}{2}$.
+
+    Let $p = \log_2 x$ and $q = \log_2 y$. The equations are $p + \dfrac{q}{2} = {{A}}$ and $\dfrac{p}{2} + q = {{B}}$. Multiply both by 2:
+    $$2p + q = {{C}}, \qquad p + 2q = {{D}}.$$
+
+    Double the first and subtract the second: $3p = 2 \times {{C}} - {{D}} = {{S}}$, so $p = {{p}}$. Then $q = {{C}} - 2 \times {{p}} = {{q}}$.
+
+    So $x = 2^{ {{p}} } = {{x}}$ and $y = 2^{ {{q}} } = {{y}}$.
+  verify: |
+    def answers(A, B, **rest):
+        p, q = symbols("p q", real=True)
+        s = solve([p + q*log(2)/log(4) - A, p*log(2)/log(4) + q - B], [p, q])
+        return {"a": simplify(2**s[p]), "b": simplify(2**s[q])}
+
+# Rating: works outward through three logarithms, then asks what each one needs; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.log-equations.three-logarithms-deep
+  title: "Three Logarithms Deep"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1550
+  responseSkills: { calculation: 1480, reasoning: 1540 }
+  variants:
+    - { a: 2, b: 3, c: 4, x: 64 }
+    - { a: 3, b: 2, c: 5, x: 25 }
+    - { a: 5, b: 4, c: 2, x: 16 }
+    - { a: 2, b: 5, c: 3, x: 243 }
+  stem: |
+    Let $y = \log_{ {{a}} }\left(\log_{ {{b}} }\left(\log_{ {{c}} } x\right)\right)$.
+  parts:
+    - id: a
+      prompt: |
+        Find $x$ when $y = 0$. $x =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        For which values of $x$ does $y$ exist?
+      marks: 2
+      rating: 1550
+      answer: { type: interval, variable: x, key: '({{c}}, \infty)' }
+  solution: |
+    **(a)** Undo one logarithm at a time, from the outside.
+
+    - $\log_{ {{a}} }(\ldots) = 0$, so $\log_{ {{b}} }\left(\log_{ {{c}} } x\right) = {{a}}^0 = 1$.
+    - So $\log_{ {{c}} } x = {{b}}^1 = {{b}}$.
+    - So $x = {{c}}^{ {{b}} } = {{x}}$.
+
+    **(b)** You can take the logarithm of a positive number only.
+
+    - The outside logarithm needs $\log_{ {{b}} }\left(\log_{ {{c}} } x\right) > 0$. This means $\log_{ {{c}} } x > 1$.
+    - $\log_{ {{c}} } x > 1$ means $x > {{c}}$.
+
+    When $x > {{c}}$, the numbers inside the other two logarithms are positive as well. So $y$ exists for $x > {{c}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x", positive=True)
+        X = solve(log(x)/log(c) - b, x)[0]
+        inner = lambda v: log(v)/log(c)
+        ok = lambda v: N(v) > 0 and N(inner(v)) > 0 and N(log(inner(v))/log(b)) > 0
+        assert simplify(log(log(inner(X))/log(b))) == 0
+        edge = [Rational(k, 100) for k in range(1, 1000) if ok(Rational(k, 100))][0]
+        lo = edge - Rational(1, 100)
+        assert not ok(lo) and ok(lo + Rational(1, 10**6)) and not ok(lo - Rational(1, 10**6))
+        return {"a": X, "b": Interval.open(lo, oo)}
+
+# Rating: turns a famous wrong law into an equation and finds when it has a positive solution; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.logarithms.log-equations.when-the-wrong-law-works
+  title: "When Does the Wrong Law Give the Right Answer?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { n: 3, k: '\frac{3}{2}', m: 2 }
+    - { n: 4, k: '\frac{4}{3}', m: 3 }
+    - { n: 5, k: '\frac{5}{4}', m: 4 }
+    - { n: 6, k: '\frac{6}{5}', m: 5 }
+  stem: |
+    A common mistake is to write $\log_{10}(x + y) = \log_{10} x + \log_{10} y$. This is false for most numbers, but for some positive numbers $x$ and $y$ it happens to be true.
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $y$ that makes it true when $x = {{n}}$. $y =$
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find $y$ in terms of $x$. $y =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '\frac{x}{x - 1}', vars: { x: { domain: [1.5, 8] } } }
+    - id: c
+      prompt: |
+        For which positive numbers $x$ is there a positive number $y$ that makes it true?
+      marks: 2
+      rating: 1580
+      answer: { type: interval, variable: x, key: '(1, \infty)' }
+  solution: |
+    By the product law, $\log_{10} x + \log_{10} y = \log_{10}(xy)$. Two numbers with equal logarithms are equal, so the equation is true exactly when
+    $$x + y = xy.$$
+
+    **(a)** With $x = {{n}}$, this is ${{n}} + y = {{n}}y$. So ${{m}}y = {{n}}$ and $y = {{k}}$.
+
+    **(b)** Collect the terms with $y$:
+    $$xy - y = x, \qquad y(x - 1) = x, \qquad y = \frac{x}{x - 1}.$$
+
+    **(c)** If $x = 1$, the equation is $1 + y = y$, which is impossible. For any other positive $x$, the only possible $y$ is $\dfrac{x}{x - 1}$. Its top is positive, so $y$ is positive only when $x - 1 > 0$. So there is such a $y$ exactly when $x > 1$.
+  verify: |
+    def answers(n, **rest):
+        x, y = symbols("x y", positive=True)
+        s = solve(Eq(x + y, x*y), y)
+        assert len(s) == 1
+        Y = s[0]
+        assert abs(N(log(n + Y.subs(x, n)) - log(n) - log(Y.subs(x, n)))) < 1e-12
+        t = symbols("t", real=True)
+        good = Intersection(solveset(Y.subs(x, t) > 0, t, Reals), Interval.open(0, oo))
+        return {"a": Y.subs(x, n), "b": Y, "c": good}
+
+# Rating: one idea, swapping the roles of the two coordinates; nearest anchor: Specialist questions near 1640.
+- id: meth.logarithms.log-equations.two-solutions-that-add-to-seven
+  title: "Two Solutions That Add to Seven"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1700 }
+  stem: |
+    Look at these two equations:
+    $$2^x = 7 - x \qquad \text{and} \qquad \log_2 x = 7 - x.$$
+
+    Each of them has exactly one solution, and neither solution is a whole number. Let $p$ be the solution of the first equation, and let $q$ be the solution of the second. Prove that $p + q = 7$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: meaning, description: "Writes what it means for p to be a solution of the first equation (or q of the second)", points: 1, dimension: reasoning }
+          - { id: swap, description: "Changes between index form and logarithmic form, or reflects both graphs in the line y = x, to link the two equations", points: 1, dimension: reasoning }
+          - { id: solves, description: "Shows that 7 − p is a solution of the second equation (or 7 − q of the first)", points: 1, dimension: proof }
+          - { id: unique, description: "Uses the fact that there is only one solution to conclude that p + q = 7", points: 1, dimension: proof }
+  solution: |
+    Since $p$ is a solution of the first equation, $2^p = 7 - p$. Let $r = 7 - p$. We will show that $r$ is a solution of the second equation.
+
+    The equation $2^p = 7 - p$ says that $2^p = r$. In logarithmic form, this is
+    $$\log_2 r = p.$$
+
+    Also, $r = 7 - p$ gives $p = 7 - r$. So
+    $$\log_2 r = 7 - r.$$
+
+    This is the second equation with $x = r$, so $r$ is a solution of it. But the second equation has only one solution, which is $q$. So $r = q$. This means that $7 - p = q$, and so $p + q = 7$.
+
+    **Another way.** The graph of $y = \log_2 x$ is the reflection of $y = 2^x$ in the line $y = x$. The line $y = 7 - x$ is its own reflection. So the point $(p, 7 - p)$, where $y = 2^x$ meets the line, reflects to $(7 - p, p)$, and this is where $y = \log_2 x$ meets the line. There is only one such point, so $q = 7 - p$.

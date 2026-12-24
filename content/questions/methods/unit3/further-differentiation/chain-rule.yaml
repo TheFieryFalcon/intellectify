@@ -1380,3 +1380,256 @@
         x = symbols("x")
         inner = 3 - 2*(x - 1)
         return {"a": solve(diff(1 + a*(inner - 3), x) - 1, a)[0]}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: a height and a gradient give two equations, solved one after the other; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.cube-from-its-start
+  title: "Finding a Cube From Where It Starts"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1400 }
+  variants:
+    - { a: 3, b: 2, B: 8, g: 36, q: 4, t: 12 }
+    - { a: 2, b: 3, B: 27, g: 54, q: 9, t: 27 }
+    - { a: 4, b: 2, B: 8, g: 48, q: 4, t: 12 }
+    - { a: -5, b: -1, B: -1, g: -15, q: 1, t: 3 }
+  stem: |
+    The graph of $y = (ax + b)^3$ crosses the $y$-axis at $(0, {{B}})$, and its gradient there is ${{g}}$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      marks: 2
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $b =$
+      rating: 1300
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    At $x = 0$ the height is $b^3 = {{B}}$, so $b = {{b}}$.
+
+    By the chain rule,
+    $$\frac{dy}{dx} = 3(ax + b)^2 \times a.$$
+
+    At $x = 0$ this is $3ab^2 = 3a \times {{q}} = {{t}}a$. So ${{t}}a = {{g}}$, and $a = {{a}}$.
+  verify: |
+    def answers(B, g, **rest):
+        x, a, b = symbols("x a b", real=True)
+        y = (a*x + b)**3
+        s = solve([y.subs(x, 0) - B, diff(y, x).subs(x, 0) - g], [a, b], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][a], "b": s[0][b]}
+
+# Rating: the sign of a product of two gradients, applied to several composite functions; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.chain-rule.two-falls-make-a-rise
+  title: "Two Falling Functions Make a Rising One"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1530 }
+  stem: |
+    $f$ and $g$ are differentiable for every real $x$, and their derivatives are negative everywhere: $f'(x) < 0$ and $g'(x) < 0$ for every $x$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the derivative of $g(f(x))$ is positive for every $x$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: chain, description: "Writes the derivative as g′(f(x)) × f′(x)", points: 1, dimension: reasoning }
+          - { id: signs, description: "Explains that both factors are negative, including that g′ is negative at the input f(x), so the product is positive", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Which of these must have a positive derivative for every $x$? Select all that apply.
+      marks: 2
+      rating: 1550
+      options:
+        - { id: a, text: '$f(-x)$' }
+        - { id: b, text: '$f(f(f(x)))$' }
+        - { id: c, text: '$\left(f(x)\right)^2$' }
+        - { id: d, text: '$g(f(x)) - g(x)$' }
+        - { id: e, text: '$f(x^2)$' }
+        - { id: f, text: '$f(5 - g(x))$' }
+      answer: { type: multi-select, key: [a, d] }
+  solution: |
+    **(a)** By the chain rule, the derivative of $g(f(x))$ is
+    $$g'(f(x)) \times f'(x).$$
+
+    The derivative of $g$ is negative at every input, and $f(x)$ is one of these inputs, so $g'(f(x)) < 0$. Also, $f'(x) < 0$. The product of two negative numbers is positive.
+
+    **(b)** Find each derivative and look at its sign.
+
+    - $f(-x)$ has the derivative $-f'(-x)$, which is always positive.
+    - $f(f(f(x)))$ has the derivative $f'(f(f(x))) \times f'(f(x)) \times f'(x)$. Three negative numbers have a negative product, so this is always negative.
+    - $(f(x))^2$ has the derivative $2f(x)f'(x)$, which is negative wherever $f(x) > 0$. For example, if $f(x) = -x$, the square is $x^2$, which falls for $x < 0$.
+    - $g(f(x)) - g(x)$ has the derivative $g'(f(x))f'(x) - g'(x)$. The first part is positive by part (a), and subtracting a negative number makes it larger. So it is always positive.
+    - $f(x^2)$ has the derivative $2xf'(x^2)$, which is negative for $x > 0$.
+    - $f(5 - g(x))$ has the derivative $f'(5 - g(x)) \times (-g'(x))$, which is a negative number times a positive one. It is always negative.
+
+    So the answers are $f(-x)$ and $g(f(x)) - g(x)$.
+
+# Rating: undoes the chain rule and changes the input, neither of which is routine; nearest anchor: ∫ tan⁴x dx from 0 to π/4 (1560).
+- id: meth.further-differentiation.chain-rule.derivative-of-a-hidden-function
+  title: "Taking the Chain Rule Apart"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  variants:
+    - { A: 8, B: 6, p: 4, q: 3, k: 9, r: 3, v: 39 }
+    - { A: 6, B: 10, p: 3, q: 5, k: 16, r: 4, v: 53 }
+    - { A: 4, B: 14, p: 2, q: 7, k: 25, r: 5, v: 57 }
+    - { A: 10, B: 4, p: 5, q: 2, k: 4, r: 2, v: 22 }
+  stem: |
+    You aren't told the rule for a differentiable function $f$. But for every $x > 0$, the derivative of $f(x^2)$ is
+    $${{A}}x^3 + {{B}}x.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f'({{k}})$.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Find $f'(x)$ in terms of $x$, for $x > 0$. $f'(x) =$
+      marks: 2
+      rating: 1560
+      answer: { type: expression, key: '{{p}}x + {{q}}', vars: { x: { domain: [0.5, 6] } } }
+  solution: |
+    By the chain rule, the derivative of $f(x^2)$ is $2x \times f'(x^2)$. So
+    $$2x \times f'(x^2) = {{A}}x^3 + {{B}}x.$$
+
+    Divide by $2x$, which isn't 0:
+    $$f'(x^2) = {{p}}x^2 + {{q}}.$$
+
+    **(a)** To get the input {{k}}, use $x = {{r}}$. Then $f'({{k}}) = {{p}} \times {{k}} + {{q}} = {{v}}$.
+
+    **(b)** The rule says that when the input is $x^2$, the output is {{p}} times this input, plus {{q}}. Every positive number is the square of some positive $x$, so the rule works for every positive input:
+    $$f'(x) = {{p}}x + {{q}}.$$
+
+    The derivative of $f(x^2)$ is not the same thing as $f'(x^2)$. The first one has the extra factor $2x$.
+  verify: |
+    def answers(A, B, k, **rest):
+        x, u = symbols("x u", positive=True)
+        F = integrate(A*x**3 + B*x, x).subs(x, sqrt(u))
+        d = simplify(diff(F, u))
+        return {"a": d.subs(u, k), "b": d.subs(u, x)}
+
+# Rating: compares two gradients in letters and reads the result as a condition on the height; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.chain-rule.when-a-root-flattens-a-graph
+  title: "When Does a Square Root Flatten a Graph?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, proof: 1500 }
+  stem: |
+    $f$ is a differentiable function, and $f(x) > 0$ for every $x$. Let $g(x) = \sqrt{f(x)}$ and $h(x) = (f(x))^2$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graphs of $f$ and $g$ have stationary points at exactly the same values of $x$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds g′(x) = f′(x) ÷ (2√f(x)), or an equal form", points: 1, dimension: reasoning }
+          - { id: nonzero, description: "Explains that the bottom is positive (or that the factor multiplying f′(x) is never 0)", points: 1, dimension: reasoning }
+          - { id: both, description: "Concludes in both directions: g′(x) = 0 exactly when f′(x) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        At a point where $f'(x) \ne 0$, the height of the graph of $f$ is $k$. For which values of $k$ is the graph of $g$ less steep than the graph of $f$ at this $x$?
+      marks: 2
+      rating: 1570
+      answer: { type: interval, variable: k, key: '\left(\frac{1}{4}, \infty\right)' }
+    - id: c
+      prompt: |
+        For which values of $k$ is the graph of $h$ less steep than the graph of $f$ at this $x$?
+      marks: 2
+      rating: 1560
+      answer: { type: interval, variable: k, key: '\left(0, \frac{1}{2}\right)' }
+  solution: |
+    **(a)** Write $g(x) = (f(x))^{\frac{1}{2}}$. By the chain rule,
+    $$g'(x) = \frac{1}{2}(f(x))^{-\frac{1}{2}} \times f'(x) = \frac{f'(x)}{2\sqrt{f(x)}}.$$
+
+    The bottom of this fraction is positive, because $f(x) > 0$. So the fraction is 0 when its top is 0, and at no other time. In other words, $g'(x) = 0$ exactly when $f'(x) = 0$.
+
+    **(b)** At a point where $f(x) = k$, the gradient of $g$ is the gradient of $f$ multiplied by $\dfrac{1}{2\sqrt{k}}$. The graph of $g$ is less steep when this number is less than 1:
+    $$\frac{1}{2\sqrt{k}} < 1, \qquad \sqrt{k} > \frac{1}{2}, \qquad k > \frac{1}{4}.$$
+
+    **(c)** By the chain rule, $h'(x) = 2f(x)f'(x)$. So the gradient of $f$ is multiplied by $2k$. The graph of $h$ is less steep when $2k < 1$. Since $k$ is a height of $f$, it is positive, so $0 < k < \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        k = symbols("k", positive=True)
+        t = symbols("t", positive=True)
+        root = diff(sqrt(t), t).subs(t, k)
+        square = diff(t**2, t).subs(t, k)
+        x = symbols("x", real=True)
+        b = solve(root - 1, k)[0]
+        c = solve(square - 1, k)[0]
+        assert root.subs(k, 2*b) < 1 < root.subs(k, b/2) and square.subs(k, c/2) < 1 < square.subs(k, 2*c)
+        return {"b": Interval.open(b, oo), "c": Interval.open(0, c)}
+
+# Rating: puts one tangent inside another in letters and checks both the point and the gradient; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.further-differentiation.chain-rule.one-tangent-inside-another
+  title: "Putting One Tangent Inside Another"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1620
+  responseSkills: { calculation: 1500, reasoning: 1610, proof: 1620 }
+  variants:
+    - { m: 2, c: '- 1', a: 3, b: 5, n: -4, d: 3, K: -8, D: '+ 7', cc: -1, w: '3 - 4(2x - 1)' }
+    - { m: 3, c: '- 4', a: 2, b: 2, n: -5, d: 6, K: -15, D: '+ 26', cc: -4, w: '6 - 5(3x - 4)' }
+    - { m: 4, c: '- 3', a: 1, b: 1, n: -2, d: 9, K: -8, D: '+ 15', cc: -3, w: '9 - 2(4x - 3)' }
+    - { m: 2, c: '+ 1', a: 4, b: 9, n: -3, d: 8, K: -6, D: '+ 5', cc: 1, w: '8 - 3(2x + 1)' }
+  stem: |
+    $f$ and $g$ are differentiable functions. The tangent to $y = f(x)$ at $x = a$ is $y = L(x)$. The tangent to $y = g(x)$ at $x = f(a)$ is $y = M(x)$. So $L$ and $M$ are linear functions.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the tangent to $y = g(f(x))$ at $x = a$ is $y = M(L(x))$.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: facts, description: "States what the two tangents give: L(a) = f(a) with gradient f′(a), and M(f(a)) = g(f(a)) with gradient g′(f(a))", points: 1, dimension: reasoning }
+          - { id: line, description: "Explains that M(L(x)) is a linear function, and that its gradient is the product of the gradients of L and M", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Uses the chain rule to show that this equals the gradient of g(f(x)) at x = a", points: 1, dimension: proof }
+          - { id: point, description: "Shows that the line and the curve have the same height at x = a, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The tangent to $y = f(x)$ at $x = {{a}}$ is $y = {{m}}x {{c}}$, and the tangent to $y = g(x)$ at $x = {{b}}$ is $y = {{d}} {{n}}x$. Find the equation of the tangent to $y = g(f(x))$ at $x = {{a}}$. $y =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '{{K}}x {{D}}', vars: { x: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** A tangent has the same height and the same gradient as the curve at the point where it touches. So:
+
+    - $L(a) = f(a)$, and the gradient of $L$ is $f'(a)$
+    - $M(f(a)) = g(f(a))$, and the gradient of $M$ is $g'(f(a))$.
+
+    *The gradient.* Putting one linear function into another gives a linear function. If $L(x) = px + q$ and $M(x) = rx + s$, then $M(L(x)) = r(px + q) + s$, with gradient $rp$. So the gradient of $y = M(L(x))$ is
+    $$g'(f(a)) \times f'(a).$$
+    By the chain rule, this is the gradient of $y = g(f(x))$ at $x = a$.
+
+    *The point.* At $x = a$, the height of the line is
+    $$M(L(a)) = M(f(a)) = g(f(a)),$$
+    which is the height of the curve.
+
+    The line $y = M(L(x))$ goes through the right point with the right gradient, so it is the tangent.
+
+    **(b)** At $x = {{a}}$ the first tangent has height ${{m}} \times {{a}} {{c}} = {{b}}$, so $f({{a}}) = {{b}}$. This is where the second tangent touches $y = g(x)$, so part (a) applies. Put the first line into the second:
+    $$y = {{w}} = {{K}}x {{D}}.$$
+  verify: |
+    def answers(m, cc, a, n, d, **rest):
+        # any curves with these tangents will do: add a squared term that is flat at the point
+        x = symbols("x")
+        b = m*a + cc
+        f = m*x + cc + 7*(x - a)**2
+        g = d + n*x + 3*(x - b)**2
+        y = g.subs(x, f)
+        return {"b": expand(y.subs(x, a) + diff(y, x).subs(x, a)*(x - a))}

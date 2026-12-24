@@ -1368,3 +1368,272 @@
     - **If $k > \dfrac{3}{4}$**, use $x = \dfrac{1}{2}$: $f\left(\dfrac{1}{2}\right) = \dfrac{1}{8} - \dfrac{k}{2} < \dfrac{1}{8} - \dfrac{3}{8} = -\dfrac{1}{4}$.
 
     In both cases the graph is more than $\dfrac{1}{4}$ from the axis somewhere, so $M > \dfrac{1}{4}$. So $k = \dfrac{3}{4}$ keeps the graph closest to zero.
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: a standard box problem with a letter for the size of the card, then a ratio; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.optimization.card-thrown-away
+  title: "How Much of the Card Is Thrown Away?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  stem: |
+    A square sheet of card has sides of $s$ cm. A square of side $x$ cm is cut from each corner and thrown away, and the edges are folded up to make an open box. The box has the greatest volume possible.
+  parts:
+    - id: a
+      prompt: |
+        Find $x$ in terms of $s$. $x =$
+      marks: 3
+      rating: 1470
+      answer: { type: expression, key: '\frac{s}{6}', vars: { s: { domain: [1, 10] } } }
+    - id: b
+      prompt: |
+        What fraction of the card is thrown away?
+      rating: 1480
+      answer: { type: numeric, key: '\frac{1}{9}', form: [exact] }
+  solution: |
+    **(a)** The base of the box is a square of side $s - 2x$ and the height is $x$, so
+    $$V = x(s - 2x)^2 = s^2x - 4sx^2 + 4x^3, \qquad 0 \le x \le \frac{s}{2}.$$
+
+    Here $s$ is a constant, so
+    $$\frac{dV}{dx} = s^2 - 8sx + 12x^2 = (s - 2x)(s - 6x).$$
+
+    This is 0 at $x = \dfrac{s}{2}$ and $x = \dfrac{s}{6}$. The volume is 0 at both ends of the domain, $x = 0$ and $x = \dfrac{s}{2}$, and it is positive in between. So the greatest volume is at $x = \dfrac{s}{6}$.
+
+    **(b)** Four squares are thrown away, with a total area of
+    $$4x^2 = 4 \times \frac{s^2}{36} = \frac{s^2}{9}.$$
+
+    The whole card has an area of $s^2$, so $\dfrac{1}{9}$ of it is thrown away. The size of the card makes no difference.
+  verify: |
+    def answers():
+        x, s = symbols("x s", positive=True)
+        V = x*(s - 2*x)**2
+        c = [r for r in solve(diff(V, x), x) + [s/2] if simplify(V.subs(x, r)) != 0]
+        assert len(c) == 1
+        return {"a": c[0], "b": simplify(4*c[0]**2/s**2)}
+
+# Rating: compares a local maximum with an end that moves, and solves a cubic whose double root is known; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.how-far-before-the-end-wins
+  title: "How Far Before the End Wins?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  variants:
+    - { t: 6, s: 36, d: 12, m: 2, M: 32, a: 8, T: 24 }
+    - { t: 3, s: 9, d: 6, m: 1, M: 4, a: 4, T: 12 }
+    - { t: 9, s: 81, d: 18, m: 3, M: 108, a: 12, T: 36 }
+    - { t: 12, s: 144, d: 24, m: 4, M: 256, a: 16, T: 48 }
+  stem: |
+    Let $f(x) = x(x - {{t}})^2$ for $0 \le x \le a$, where $a$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest value of $f(x)$ when $a = {{t}}$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: |
+        For which values of $a$ is the greatest value of $f(x)$ the same as in part (a)?
+      marks: 3
+      rating: 1580
+      answer: { type: interval, variable: a, key: '[{{m}}, {{a}}]' }
+  solution: |
+    **(a)** Expand: $f(x) = x^3 - {{d}}x^2 + {{s}}x$. So
+    $$f'(x) = 3x^2 - {{T}}x + {{s}} = 3(x - {{m}})(x - {{t}}).$$
+
+    The stationary points are at $x = {{m}}$ and $x = {{t}}$. Compare the values there and at the ends: $f(0) = 0$, $f({{m}}) = {{M}}$ and $f({{t}}) = 0$. The greatest value is {{M}}.
+
+    **(b)** The value {{M}} is first reached at $x = {{m}}$, so $a$ must be at least {{m}}.
+
+    After $x = {{m}}$ the graph falls to 0 at $x = {{t}}$, and then it rises without limit. So once $a$ is large enough, the right end is higher than the local maximum. To find where this starts, solve
+    $$x^3 - {{d}}x^2 + {{s}}x = {{M}}.$$
+
+    The line $y = {{M}}$ touches the graph at its turning point, where $x = {{m}}$, so $(x - {{m}})^2$ is a factor:
+    $$x^3 - {{d}}x^2 + {{s}}x - {{M}} = (x - {{m}})^2(x - {{a}}).$$
+
+    So the graph is back at height {{M}} when $x = {{a}}$, and it is higher after that. The greatest value is {{M}} for ${{m}} \le a \le {{a}}$.
+  verify: |
+    def answers(t, **rest):
+        x = symbols("x", real=True)
+        f = x*(x - t)**2
+        M = max(f.subs(x, r) for r in solve(diff(f, x), x) + [0, t])
+        lo, hi = sorted(set(solve(f - M, x)))
+        for k in range(1, 40*t):
+            a = Rational(k, 10)
+            top = max(f.subs(x, r) for r in [r for r in solve(diff(f, x), x) if r <= a] + [0, a])
+            assert (top == M) == (lo <= a <= hi)
+        return {"a": M, "b": Interval(lo, hi)}
+
+# Rating: an area with a choice between a stationary point and an end of the domain; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.shape-inside-a-rectangle
+  title: "The Smallest Shape Inside a Rectangle"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1520 }
+  stem: |
+    Go around a rectangle in one direction, and mark a point on each side, $x$ cm after the corner where that side starts. Join the four points in order, as shown.
+
+    ```diagram
+    view: [-1, 11, -1.2, 7]
+    width: 340
+    alt: "A rectangle with one point marked on each side. Each point is the same distance x after a corner, going around in one direction. The four points are joined to make a tilted four-sided shape"
+    points: { A: [0, 0], B: [10, 0], C: [10, 6], D: [0, 6], P: [2.5, 0], Q: [10, 2.5], R: [7.5, 6], S: [0, 3.5] }
+    draw:
+      - { type: polygon, points: [A, B, C, D] }
+      - { type: polygon, points: [P, Q, R, S], color: accent }
+      - { type: point, at: P }
+      - { type: point, at: Q }
+      - { type: point, at: R }
+      - { type: point, at: S }
+      - { type: text, at: [1.25, -0.6], text: 'x' }
+      - { type: text, at: [10.5, 1.25], text: 'x' }
+      - { type: text, at: [8.75, 6.5], text: 'x' }
+      - { type: text, at: [-0.5, 4.75], text: 'x' }
+    ```
+
+    Since $x$ is the same on every side, it can't be longer than the shorter sides of the rectangle.
+  parts:
+    - id: a
+      prompt: |
+        The rectangle is 10 cm by 6 cm. Find the value of $x$ that gives the inside shape the least area.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: |
+        The rectangle is 20 cm by 4 cm. Find the least area of the inside shape, in square centimeters.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '16' }
+  solution: |
+    Take away the four corner triangles from the rectangle.
+
+    **(a)** Each triangle has a right angle. Two of them have short sides $x$ and $6 - x$, and the other two have short sides $x$ and $10 - x$. So the area of the inside shape is
+    $$A = 60 - x(6 - x) - x(10 - x) = 60 - 16x + 2x^2, \qquad 0 \le x \le 6.$$
+
+    Then $\dfrac{dA}{dx} = 4x - 16$, which is 0 at $x = 4$. The graph of $A$ is a parabola that opens upward, so this gives the least area.
+
+    **(b)** In the same way,
+    $$A = 80 - x(4 - x) - x(20 - x) = 80 - 24x + 2x^2, \qquad 0 \le x \le 4.$$
+
+    Now $\dfrac{dA}{dx} = 4x - 24$, which is 0 only at $x = 6$. This is outside the domain. For $0 \le x \le 4$ the derivative is negative, so $A$ falls all the way, and it is least at the end, $x = 4$:
+    $$A = 80 - 96 + 32 = 16 \text{ cm}^2.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        def area(a, b):
+            P = [(x, 0), (a, x), (a - x, b), (0, b - x)]
+            return expand(sum(P[i][0]*P[(i + 1) % 4][1] - P[(i + 1) % 4][0]*P[i][1] for i in range(4))/2)
+        def least(a, b):
+            A = area(a, b)
+            c = [r for r in solve(diff(A, x), x) if 0 <= r <= b] + [Integer(0), Integer(b)]
+            r = min(c, key=lambda v: A.subs(x, v))
+            return r, A.subs(x, r)
+        return {"a": least(10, 6)[0], "b": least(20, 4)[1]}
+
+# Rating: a proof with four letters that has to be read back in words, then used; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.passing-on-a-cost
+  title: "When a Shop's Costs Go Up"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1590
+  responseSkills: { calculation: 1500, reasoning: 1580, proof: 1580 }
+  variants:
+    - { r: 6, h: 3 }
+    - { r: 8, h: 4 }
+    - { r: 5, h: '2.5' }
+    - { r: 10, h: 5 }
+  stem: |
+    A shop buys hats for $c$ dollars each and sells them for $p$ dollars each. At this price it sells $a - bp$ hats a week, where $a$ and $b$ are positive constants. Nobody buys a hat if the price is $\dfrac{a}{b}$ dollars or more. The cost $c$ is less than $\dfrac{a}{b}$, and the shop chooses the price that gives the greatest weekly profit.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the best price is exactly halfway between the cost $c$ and the price $\dfrac{a}{b}$ at which nobody buys.
+      marks: 4
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: profit, description: "Writes the weekly profit as a function of p: (p − c)(a − bp), or an equal form", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Finds where the profit is stationary (e.g. a + bc − 2bp = 0), or uses the axis of symmetry of the parabola", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Explains why this gives the greatest profit (e.g. the parabola opens downward)", points: 1, dimension: proof }
+          - { id: halfway, description: "Writes the price as the average of c and a/b", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The cost of each hat goes up by \${{r}}, and it is still less than $\dfrac{a}{b}$. By how many dollars should the shop raise its price?
+      rating: 1590
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** The shop makes $p - c$ dollars on each hat, so its weekly profit is
+    $$P = (p - c)(a - bp) = -bp^2 + (a + bc)p - ac.$$
+
+    The variable is $p$, and the other letters are constants:
+    $$\frac{dP}{dp} = -2bp + a + bc.$$
+
+    This is 0 when
+    $$p = \frac{a + bc}{2b} = \frac{1}{2}\left(\frac{a}{b} + c\right).$$
+
+    This is the average of $c$ and $\dfrac{a}{b}$, so it is halfway between them. Since $-b < 0$, the graph of $P$ is a parabola that opens downward, so this price gives the greatest profit.
+
+    **(b)** The price $\dfrac{a}{b}$ hasn't changed, because it depends only on the customers. When $c$ goes up by {{r}}, the average of $c$ and $\dfrac{a}{b}$ goes up by half as much. So the shop should raise its price by \${{h}}. It does best by paying half of the extra cost itself.
+  verify: |
+    def answers(r, **rest):
+        p, c, a, b = symbols("p c a b", positive=True)
+        best = lambda cost: solve(diff((p - cost)*(a - b*p), p), p)[0]
+        return {"b": simplify(best(c + r) - best(c))}
+
+# Rating: sees that one variable can be removed and that a general power still differentiates term by term; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.differentiation.optimization.one-number-to-a-power
+  title: "Sharing a Number When One Part Has a Power"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1630
+  responseSkills: { calculation: 1560, reasoning: 1610, proof: 1620 }
+  variants:
+    - { S: 20, n: 4, x: 16 }
+    - { S: 24, n: 5, x: 20 }
+    - { S: 30, n: 9, x: 27 }
+    - { S: 28, n: 6, x: 24 }
+  stem: |
+    Two numbers $x \ge 0$ and $y \ge 0$ add to $S$, where $S$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        Let $n$ be a positive whole number. Prove that the product $x^ny$ is greatest when $x$ is exactly $n$ times as large as $y$.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: one, description: "Writes the product in terms of one variable (e.g. Sxⁿ − xⁿ⁺¹)", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Differentiates and finds the stationary point inside the domain (e.g. x = nS/(n + 1))", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Justifies that this gives the greatest value (e.g. the product is 0 at both ends and positive between them, or a sign check)", points: 1, dimension: proof }
+          - { id: ratio, description: "Finds the other number and concludes that x = ny", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find $x$ when $S = {{S}}$ and $x^{ {{n}} }y$ is as large as possible. $x =$
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    **(a)** Since $y = S - x$, the product is
+    $$P = x^n(S - x) = Sx^n - x^{n + 1}, \qquad 0 \le x \le S.$$
+
+    Differentiate each term with the power rule:
+    $$\frac{dP}{dx} = nSx^{n - 1} - (n + 1)x^n = x^{n - 1}\left(nS - (n + 1)x\right).$$
+
+    For $x > 0$, this is 0 only when $x = \dfrac{nS}{n + 1}$, which is between 0 and $S$. The product is 0 at both ends of the domain and positive in between. So its greatest value is at this stationary point, the only one between the ends.
+
+    The other number is
+    $$y = S - \frac{nS}{n + 1} = \frac{S}{n + 1}.$$
+
+    So $x = ny$.
+
+    **(b)** Here $x$ is {{n}} times $y$, so $x$ is $\dfrac{ {{n}} }{ {{n}} + 1}$ of the total: $x = {{x}}$.
+  verify: |
+    def answers(S, n, **rest):
+        x = symbols("x", real=True)
+        P = x**n*(S - x)
+        c = [r for r in solve(diff(P, x), x) if 0 <= r <= S]
+        return {"b": max(c, key=lambda r: P.subs(x, r))}
