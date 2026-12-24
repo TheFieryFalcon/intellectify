@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 13:42
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -28,6 +28,10 @@ Claim: 2026-12-24 13:42
 | `chem.reactions.mole` | 2026-12-24 12:42 | 17 and the tutorial | 4: `atoms-in-a-mass` (1410, now 1380) and `ethanoate-ions` (1450, now 1390) are the tutorial's Example 3 with other salts, and `atoms-in-a-tiny-piece` (1410, now 1370) is two routine steps, so all three are now Tier 2; the tutorial didn't say that the metal is last in an organic salt, though two questions need one |
 | `chem.reactions.mass-stoichiometry` | 2026-12-24 12:42 | 40 and the tutorial | 5: `three-used-twice` said that 28.0 + 6.0 = 34.1; the rubric of `best-antacid-tablet` gave 9.62 × 10⁻³ mol for 9.61 × 10⁻³; the key of `magnesium-and-the-other-gas` was wrong in its 5th figure (28.9207, now 28.9157), which changed no marking; the title of `product-of-a-decomposition` said four compounds, but a student sees one; the tutorial didn't say that the metal is last in an organic salt, though three questions need one |
 | Properties and structure of atoms: section quiz | 2026-12-24 12:42 | 16 | 0 |
+| Properties and structure of atoms: Section Challenge | 2026-12-24 13:45 | 10 | 0 |
+| Properties and structure of materials: section quiz | 2026-12-24 13:45 | 16 | 3: `one-metal-three-substances` was the practice question `sodium-chlorine-and-salt` in `chem.materials.bonding-properties` with magnesium for sodium, so `block-that-stopped-conducting` (1460) replaces it; `halogen-meets-benzene` was in the practice question `chlorinate-an-alkane` and in the tutorial, so `every-hydrogen-replaced` (1360) replaces it (both written in this review, so nobody has checked them); two variants of `molecular-formula-from-a-name` were the same as in `alkane-formula-from-name`, now hexane and pent-2-ene. No answers were wrong |
+| Properties and structure of materials: Section Challenge | 2026-12-24 13:45 | 15 | 3: `two-molecules-from-six-carbons` used the same three clues and the same argument as the practice question `four-bottles-of-c4h8` (its answers weren't wrong), so `chlorine-from-the-salt` (1730) replaces it (written in this review, so nobody has checked it); part (c) of `a-line-of-ions` described a push that didn't put ions of the same charge next to each other, now two lines side by side; the title of `solid-carbon-dioxide-glass` said quartz, but the question says diamond |
+| Chemical reactions: section quiz | 2026-12-24 13:45 | 16 | 1: `gas-instead-of-coal` asks for any two improvements, but its rubric gave the first point only for sulfur dioxide |
 
 ## Needs the Owner
 
@@ -46,3 +50,8 @@ Claim: 2026-12-24 13:42
 - `chem.reactions.mole`: with three questions now at Tier 2, only `a-mole-of-oxygen` and `cheapest-magnesium` are left at Tier 3. Decide whether to add more there.
 - Properties and structure of atoms section quiz (`never-na-two-plus`, 1460): rests on the same idea as the practice question `highest-second-ionization` in `chem.atoms.periodic-trends`, that the second electron of sodium comes from an inner shell. Decide whether that is different enough for a quiz.
 - The 4 items from fuels to the atoms section quiz, logged on 2026-12-24, were checked in the same way: calculated answers from the stems for every variant, most with a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
+- Materials section quiz (`block-that-stopped-conducting`, 1460, and `every-hydrogen-replaced`, 1360) and Section Challenge (`chlorine-from-the-salt`, 1730): written during a review, so nobody else has solved them. Check the questions and their ratings.
+- Materials section quiz (`formula-with-brackets` and `percentage-of-an-element`): the same tasks as the practice questions `formula-with-brackets` and `percentage-of-one-element`, with other compounds. Decide whether that is different enough for a quiz.
+- Materials Section Challenge (`taking-rubber-apart`, 1880): part (b) works back from ozone products, like the practice question `cutting-the-double-bond`, and part (a) looks for rings, like `rings-in-a-carrot`. It was left alone because it joins them for a long chain, and part (c) is new. Decide whether the overlap is fine for a Challenge.
+- Materials Section Challenge (`twelve-pentagons`, 1830): a well-known proof, and more maths than chemistry. It was left alone because the formula is given. Decide whether to keep it.
+- The 4 items from the atoms Section Challenge to the reactions section quiz, logged on 2026-12-24, were checked in the same way: short answers and key points from the stems for every variant, by hand or with mental estimates and no script, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
