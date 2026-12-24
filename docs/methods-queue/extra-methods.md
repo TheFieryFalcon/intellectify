@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 22:43 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -262,6 +262,16 @@ Claim: 2026-12-24 22:43 UTC
 | `meth.further-differentiation.trig-derivatives` | 2026-12-24 22:12 | `where-two-waves-are-parallel`, `a-moved-wave-by-expanding`, `a-triangle-over-one-arch`, `greatest-value-of-two-waves`, `tangents-from-the-origin-to-a-wave` |
 | `meth.integrals.area-sums` | 2026-12-24 22:12 | `counting-squares-on-a-map`, `constant-from-an-estimate`, `two-estimates-that-agree`, `a-height-from-anywhere`, `a-circle-cut-into-rings` |
 | `meth.continuous.normal-probabilities` | 2026-12-24 22:12 | `a-band-that-is-off-center`, `one-reject-in-ten-thousand`, `how-much-of-each-kind`, `both-measurements-must-fit`, `median-of-two-groups-together` |
+| `meth.functions.quadratic-equations` | 2026-12-24 22:47 | `radius-from-the-metal`, `smallest-sum-of-two-squares`, `solutions-that-make-a-triangle`, `when-is-the-value-prime`, `one-irrational-solution-is-enough` |
+| `meth.probability.conditional` | 2026-12-24 22:47 | `who-can-give-blood-to-whom`, `which-die-was-rolled`, `chance-that-grows-every-try`, `one-test-for-two-people`, `color-left-in-the-bag` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 22:47 | `too-small-to-see`, `equally-far-from-the-axis`, `fourth-power-plus-a-line`, `the-power-decides`, `where-level-lines-cross-a-cubic` |
+| `meth.discrete.binomial` | 2026-12-24 22:47 | `score-at-half-time`, `pairs-who-voted-differently`, `is-this-table-binomial`, `what-one-extra-shot-is-worth`, `when-everyone-agrees` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 22:47 | `two-routes-to-one-derivative`, `shadow-before-noon`, `which-power-was-it`, `second-derivative-for-free`, `an-old-estimate-for-sine` |
+| `meth.further-differentiation.optimization` | 2026-12-24 22:47 | `how-many-painters`, `peak-without-its-time`, `picture-hanging-crooked`, `two-best-speeds-for-a-bird`, `how-long-should-a-bee-stay` |
+| `meth.integrals.areas` | 2026-12-24 22:47 | `how-far-apart-are-the-zeros`, `parabola-against-a-fourth-power`, `when-area-catches-up-with-height`, `line-that-shares-an-arch`, `more-than-half-the-box` |
+| `meth.integrals.fundamental-theorem` | 2026-12-24 22:47 | `two-constants-you-never-need`, `area-under-a-falling-graph`, `symmetry-passed-on`, `growing-in-both-directions`, `does-the-window-decide` |
+| `meth.logarithms.ln-calculus` | 2026-12-24 22:47 | `wave-inside-a-logarithm`, `line-cuts-a-hyperbola`, `same-gradient-as-its-logarithm`, `balloon-near-its-ceiling`, `how-large-is-a-factorial` |
+| `meth.proportions.confidence-intervals` | 2026-12-24 22:47 | `yes-interval-no-interval`, `size-of-a-group-in-the-sample`, `the-question-nobody-asked`, `count-the-cases`, `publishing-the-higher-result` |
 
 ## Full
 
@@ -400,3 +410,4 @@ None yet.
 - `meth.integrals.area-sums.a-circle-cut-into-rings`: it proves the area of a circle from its circumference, with rings in place of strips. Decide whether to keep it.
 - `meth.continuous.normal-probabilities.median-of-two-groups-together`: it finds the median of two normal groups put together. The syllabus covers one normal distribution at a time. Decide whether to keep it.
 - `extra-specialist.md` has a stopped run: its claim is from 20:10 UTC on 2026-12-24. Its push `f34909ed` added 50 questions that aren't in its table, and CI failed on that push. Three checks in `differential-equations/modeling.yaml` (`price-that-settles`, `enzyme-breaking-down-a-drug`, `share-of-a-new-strain`) return a natural logarithm that the checker reads as base 10. The three keys are right. The checks need to return decimals. Later pushes are green only because they didn't check that file. This run left them alone, because they are in another lane.
+- `meth.logarithms.ln-calculus.balloon-near-its-ceiling`: it finds a time by integrating 1 ÷ speed, where the speed depends on height. The stem explains the idea, but it is close to separable differential equations, a Specialist topic. Decide whether to keep it.
