@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 19:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -48,6 +48,10 @@ Claim: 2026-12-24 19:40 UTC
 | `chem.solutions.ph-scale` | 2026-12-24 18:45 | 6 of 12 and the tutorial | 2: `trap-the-ph` (1420, now 1380) and `colorless-means-acidic` (1450, now 1390) follow the tutorial's Example 2, so both are now Tier 2. No answers were wrong. The keys of the other 6 questions were seen before they were solved, so they aren't counted |
 | `chem.solutions.acid-reactions` | 2026-12-24 18:45 | 25 and the tutorial | 6: the tutorial said that any strong acid with any alkali leaves only H⁺ + OH⁻ → H₂O, which is false when the salt is insoluble (`same-ionic-equation` tests this) or the alkali is weak; `baking-soda-and-vinegar` gave the formula of ethanoic acid, which students should know, and rated 1410 for a routine equation, now 1350 (Tier 2); `ionic-with-a-strong-acid` (1420, now 1370), `ionic-with-a-weak-acid` (1480, now 1390) and `green-powder-in-acid` (1430, now 1390) repeat the tutorial's examples with other substances, so they are now Tier 2. No answers were wrong |
 | `chem.solutions.solution-stoichiometry` | 2026-12-24 18:45 | 40 and the tutorial | 7: one variant of `water-in-washing-soda` had x = 8, a hydrate that doesn't exist, now 10; `equal-concentrations` gave an equation that students should write, so it is now 1270 (Tier 2, was 1240), and its variant with phosphoric acid is replaced; the rubrics of `hydrogen-for-a-balloon`, `tablet-against-stomach-acid` and `percentage-of-the-shell` rounded so early that their next line didn't follow; `volume-to-neutralize` (1420, now 1380) and `weighing-a-white-precipitate` (1440, now 1390) repeat the tutorial's Examples 1 and 2, so both are now Tier 2. No other answers were wrong |
+| `chem.rates.measuring-rates` | 2026-12-24 19:42 | 12 and the tutorial | 0 |
+| `chem.rates.collision-theory` | 2026-12-24 19:42 | 27 and the tutorial | 1: `exhaust-gas-in-a-syringe` rated 1420 for the tutorial's Example 2 with other gases, now 1390 (Tier 2). No answers were wrong |
+| `chem.rates.activation-energy` | 2026-12-24 19:42 | 19 and the tutorial | 1: `going-backward` rated 1410 for the tutorial's Example 2 with other values, now 1390 (Tier 2). No answers were wrong |
+| `chem.rates.catalysts` | 2026-12-24 19:42 | 13 and the tutorial | 1: `enzyme-gets-hot` rated 1450 for what the tutorial says almost word for word, now 1390 (Tier 2). No answers were wrong |
 
 ## Needs the Owner
 
@@ -86,3 +90,6 @@ Claim: 2026-12-24 19:40 UTC
 - `chem.solutions.arrhenius` (`more-water-more-ionized`): part (c) gives its point for saying that strength is compared at ordinary, equal concentrations. A student could also say that the acid is still only partly ionized in the table. Decide whether to accept that.
 - `chem.solutions.solution-stoichiometry` (`extra-water-in-the-flask`, 1450): the tutorial gives the answer to its first half almost word for word. It was left alone because the second half is new. Decide the rating.
 - The 4 skills from strong and weak acids to stoichiometry with solutions, logged last on 2026-12-24, took about 10 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the stoichiometry with a script, and key points noted for the written ones, before the solutions were opened, except in the 11 questions above. The notes aren't full working, and facts were checked from memory. The same decision as above covers them.
+- `chem.rates.activation-energy` (`two-products-compete`, 1800): its percentages don't fit its activation energies. By the formula in `ten-times-for-each-step`, a gap of 19 kJ makes B form thousands of times as fast as C at 0°C, not about 16 times (94% and 6%), unless orientation matters far more for C. The explanations are right. It was left alone because no part uses the percentages in a calculation. Decide whether to change the data, for example to 68 kJ and −41 kJ for C, which fits about 93% and 7% at 0°C, and 91% C at 90°C.
+- `chem.rates.catalysts`: with `enzyme-gets-hot` at Tier 2, only `find-it-in-the-steps` and `gold-that-works` are left at Tier 3. Decide whether to add more there.
+- The 4 skills on rates, from measuring rates to catalysts, logged last on 2026-12-24, took about 5 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, mostly by hand, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them.
